@@ -48,6 +48,18 @@ let players = {};
 try { players = JSON.parse(fs.readFileSync(PLAYERS_FILE, 'utf8')) || {}; } catch { players = {}; }
 let saveT = null;
 function savePlayers() { clearTimeout(saveT); saveT = setTimeout(() => { const tmp = PLAYERS_FILE + '.tmp'; fs.writeFile(tmp, JSON.stringify(players), e => { if (!e) fs.rename(tmp, PLAYERS_FILE, () => {}); }); }, 1500); }
+// ---------------------------------------------------------------- hesaplar (kullanıcı adı + şifre). Uygulama silinse de ilerleme sunucuda kalır.
+const ACC_FILE = path.join(DATA, 'hesaplar.json');
+let accounts = {}; // ad(küçük harf) -> { ad, salt, hash, tok, prof, t }
+try { accounts = JSON.parse(fs.readFileSync(ACC_FILE, 'utf8')) || {}; } catch { accounts = {}; }
+const tokIdx = new Map(); for (const k in accounts) tokIdx.set(accounts[k].tok, k);
+let accT = null;
+function saveAccounts() { clearTimeout(accT); accT = setTimeout(() => { const tmp = ACC_FILE + '.tmp'; fs.writeFile(tmp, JSON.stringify(accounts), { mode: 0o600 }, e => { if (!e) fs.rename(tmp, ACC_FILE, () => {}); }); }, 800); }
+const AD_RE = /^[A-Za-z0-9_]{3,20}$/;
+const failIp = new Map(); // ip -> { n, t }  (10 dakikada 10 hatalı giriş)
+function ipBlocked(ip) { const f = failIp.get(ip); if (!f) return false; if (Date.now() - f.t > 600000) { failIp.delete(ip); return false; } return f.n >= 10; }
+function ipFail(ip) { const f = failIp.get(ip); if (!f || Date.now() - f.t > 600000) failIp.set(ip, { n: 1, t: Date.now() }); else f.n++; }
+function scryptP(pw, salt) { return new Promise((res, rej) => crypto.scrypt(pw, salt, 32, { N: 16384, r: 8, p: 1 }, (e, k) => e ? rej(e) : res(k.toString('hex')))); }
 const subs = new Set(); // { conn, id }
 let snapT = null;
 function snapshotDocs() { return Object.entries(players).slice(-500).map(([id, data]) => ({ id, data })); }
@@ -66,21 +78,23 @@ function send(c, o) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(o)); }
 
 // ---------------------------------------------------------------- HTTP + WebSocket
 const server = http.createServer((req, res) => {
-  if (req.url === '/saglik') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, cevrimici: rooms.get('')?.size || 0, oyuncu_kaydi: Object.keys(players).length })); }
+  if (req.url === '/saglik') { res.writeHead(200, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ ok: true, cevrimici: rooms.get('')?.size || 0, oyuncu_kaydi: Object.keys(players).length, hesap: Object.keys(accounts).length })); }
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
   serveStatic(req, res);
 });
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
-wss.on('connection', ws => {
-  const c = { ws, id: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), alive: true, tokens: 80, last: Date.now() };
+wss.on('connection', (ws, req) => {
+  const ra = String(req.socket.remoteAddress || ''), local = /^(::ffff:)?127\.0\.0\.1$|^::1$/.test(ra); // yalnız yerel ters vekil (Caddy/nginx) X-Forwarded-For gönderebilir
+  const ip = local && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',').pop().trim() : ra;
+  const c = { ws, ip, tok: null, id: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), alive: true, tokens: 80, last: Date.now() };
   ws.on('pong', () => { c.alive = true; });
   ws.on('message', raw => {
     // basit hız sınırı: saniyede ~40 mesaj, 80'lik patlama
     const now = Date.now(); c.tokens = Math.min(80, c.tokens + (now - c.last) * 0.04); c.last = now; if (c.tokens < 1) return; c.tokens--;
     let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
-    if (m.t === 'hello') { if (c.id || typeof m.tok !== 'string' || !/^[0-9a-f]{32,128}$/.test(m.tok)) return; c.id = crypto.createHash('sha256').update('soncephe:' + m.tok).digest('hex').slice(0, 24); send(c, { t: 'welcome', id: c.id, peer: c.peer }); roomJoin(c, ''); return; }
+    if (m.t === 'hello') { if (c.id || typeof m.tok !== 'string' || !/^[0-9a-f]{32,128}$/.test(m.tok)) return; c.tok = m.tok; c.id = crypto.createHash('sha256').update('soncephe:' + m.tok).digest('hex').slice(0, 24); const ak = tokIdx.get(m.tok), a = ak && accounts[ak]; send(c, { t: 'welcome', id: c.id, peer: c.peer, acct: a ? { ad: a.ad, prof: a.prof || null } : null }); roomJoin(c, ''); return; }
     if (!c.id) return;
-    const ack = (ok, code, msg) => m.id && send(c, { t: 'ack', id: m.id, ok, code, msg });
+    const ack = (ok, code, msg, data) => m.id && send(c, { t: 'ack', id: m.id, ok, code, msg, data });
     switch (m.t) {
       case 'pres': { const name = typeof m.room === 'string' ? m.room : ''; if (!c.rooms.has(name) || !m.data || typeof m.data !== 'object') return; if (JSON.stringify(m.data).length > 4096) return; c.pres.set(name, m.data); scheduleBroadcast(name); return; }
       case 'join': { if (typeof m.room !== 'string' || !ROOM_RE.test(m.room) || c.rooms.size >= 17) return; roomJoin(c, m.room); return; }
@@ -89,6 +103,16 @@ wss.on('connection', ws => {
         if (!players[c.id] && Object.keys(players).length >= 20000) return ack(false, 'quota_exceeded', 'kayıt sınırı'); players[c.id] = m.merge ? { ...(players[c.id] || {}), ...m.data } : m.data; savePlayers(); notifySubs(); return ack(true); }
       case 'del': { if (m.path !== 'oyuncular/' + c.id) return ack(false, 'invalid_argument'); delete players[c.id]; savePlayers(); notifySubs(); return ack(true); }
       case 'sub': { if (m.coll !== 'oyuncular' || !Number.isFinite(m.id)) return; if ([...subs].filter(s => s.conn === c).length >= 8) return; subs.add({ conn: c, id: m.id }); send(c, { t: 'snap', id: m.id, docs: snapshotDocs() }); return; }
+      case 'kayit': { const ad = String(m.ad || ''), pw = String(m.sifre || ''); if (!AD_RE.test(ad)) return ack(false, 'invalid_argument', 'Kullanıcı adı 3-20 harf/rakam/_ olmalı'); if (pw.length < 6 || pw.length > 72) return ack(false, 'invalid_argument', 'Şifre en az 6 karakter olmalı');
+        const k = ad.toLowerCase(); if (accounts[k]) return ack(false, 'already_exists', 'Bu kullanıcı adı alınmış'); if (tokIdx.has(c.tok)) return ack(false, 'already_exists', 'Bu cihaz zaten bir hesaba bağlı'); if (Object.keys(accounts).length >= 50000) return ack(false, 'quota_exceeded', 'kayıt sınırı');
+        const salt = crypto.randomBytes(16).toString('hex'); accounts[k] = { ad, salt, hash: '', tok: c.tok, prof: m.prof && typeof m.prof === 'object' && JSON.stringify(m.prof).length <= 32768 ? m.prof : null, t: Date.now() }; tokIdx.set(c.tok, k);
+        scryptP(pw, salt).then(h => { accounts[k].hash = h; saveAccounts(); ack(true, null, null, { ad }); }).catch(() => { delete accounts[k]; tokIdx.delete(c.tok); ack(false, 'internal', 'hata') }); return; }
+      case 'giris': { if (ipBlocked(c.ip)) return ack(false, 'resource_exhausted', 'Çok fazla hatalı deneme. 10 dakika sonra tekrar dene.'); const k = String(m.ad || '').toLowerCase(), a = accounts[k], pw = String(m.sifre || '');
+        if (!a || !a.hash) { ipFail(c.ip); return ack(false, 'not_found', 'Kullanıcı adı veya şifre hatalı'); }
+        scryptP(pw, a.salt).then(h => { if (!crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(a.hash, 'hex'))) { ipFail(c.ip); return ack(false, 'not_found', 'Kullanıcı adı veya şifre hatalı'); } ack(true, null, null, { ad: a.ad, tok: a.tok, prof: a.prof || null }); }).catch(() => ack(false, 'internal', 'hata')); return; }
+      case 'psave': { const k = tokIdx.get(c.tok); if (!k) return ack(false, 'not_permitted', 'hesap yok'); if (!m.prof || typeof m.prof !== 'object' || Array.isArray(m.prof) || JSON.stringify(m.prof).length > 32768) return ack(false, 'invalid_argument', 'çok büyük'); accounts[k].prof = m.prof; accounts[k].t = Date.now(); saveAccounts(); return ack(true); }
+      case 'sifre': { const k = tokIdx.get(c.tok), a = k && accounts[k]; if (!a) return ack(false, 'not_permitted', 'hesap yok'); const pw = String(m.sifre || ''); if (pw.length < 6 || pw.length > 72) return ack(false, 'invalid_argument', 'Şifre en az 6 karakter olmalı');
+        const salt = crypto.randomBytes(16).toString('hex'); scryptP(pw, salt).then(h => { a.salt = salt; a.hash = h; saveAccounts(); ack(true); }).catch(() => ack(false, 'internal', 'hata')); return; }
       case 'unsub': { for (const s of subs) if (s.conn === c && s.id === m.id) subs.delete(s); return; }
     }
   });
@@ -97,4 +121,4 @@ wss.on('connection', ws => {
 const hb = setInterval(() => { wss.clients.forEach(ws => { if (ws._dead) return ws.terminate(); ws._dead = true; ws.ping(); }); }, 30000);
 wss.on('connection', ws => ws.on('pong', () => { ws._dead = false; }));
 server.listen(PORT, HOST, () => console.log(`SON CEPHE sunucusu: http://${HOST}:${PORT}  (web: ${WEB})`));
-process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { fs.writeFileSync(PLAYERS_FILE, JSON.stringify(players)); } catch {} process.exit(0); });
+process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { fs.writeFileSync(PLAYERS_FILE, JSON.stringify(players)); fs.writeFileSync(ACC_FILE, JSON.stringify(accounts), { mode: 0o600 }); } catch {} process.exit(0); });

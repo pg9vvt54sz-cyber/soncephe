@@ -25,7 +25,7 @@
     ws.onmessage = function (ev) {
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'welcome') {
-        myId = m.id; myPeer = m.peer; connected = true; backoff = 1000;
+        myId = m.id; myPeer = m.peer; connected = true; backoff = 1000; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
         idWait.splice(0).forEach(function (f) { f(myId); });
         rooms.forEach(function (r) { if (!r.active) return; if (r.name) send({ t: 'join', room: r.name }); if (Object.keys(r.pres).length) send({ t: 'pres', room: r.name, data: r.pres }); });
         subs.forEach(function (s, id) { send({ t: 'sub', id: id, coll: s.coll }); });
@@ -39,7 +39,7 @@
         var docs = (m.docs || []).map(function (d) { var data = Object.freeze(d.data || {}); return Object.freeze({ id: String(d.id), exists: true, data: function () { return data; }, metadata: { fromCache: false, hasPendingWrites: false } }); });
         s.next({ docs: docs, size: docs.length, empty: !docs.length, docChanges: function () { return []; }, metadata: { fromCache: false, hasPendingWrites: false } });
       } else if (m.t === 'ack') {
-        var w = pend.get(m.id); if (!w) return; pend.delete(m.id); if (m.ok) w[0](); else w[1]({ code: m.code || 'invalid_argument', message: m.msg || '' });
+        var w = pend.get(m.id); if (!w) return; pend.delete(m.id); if (m.ok) w[0](m.data); else w[1]({ code: m.code || 'invalid_argument', message: m.msg || '' });
       }
     };
     ws.onclose = function () { if (connected) connFns.forEach(function (f) { f(false); }); connected = false; retry(); };
@@ -78,6 +78,15 @@
       delete: function () { return req({ t: 'del', path: path }); }, get: function () { return Promise.resolve({ id: path.split('/').pop(), exists: false, data: function () {}, metadata: { fromCache: false, hasPendingWrites: false } }); } }; },
     collection: function (coll) { var q = { path: coll, limit: function () { return q; }, where: function () { return q; }, orderBy: function () { return q; },
       onSnapshot: function (next, err) { var id = ++subN; subs.set(id, { coll: coll, next: next, err: err }); send({ t: 'sub', id: id, coll: coll }); return function () { subs.delete(id); send({ t: 'unsub', id: id }); }; } }; return q; }
+  };
+
+  // hesap: kayıt / giriş / profil yedeği (sunucuda saklanır; uygulama silinse de kaybolmaz)
+  window.SC_NET = {
+    kayit: function (ad, sifre, prof) { return req({ t: 'kayit', ad: ad, sifre: sifre, prof: prof }).then(function (d) { window.SC_ACCT = { ad: d && d.ad || ad, prof: prof || null }; return window.SC_ACCT; }); },
+    giris: function (ad, sifre) { return req({ t: 'giris', ad: ad, sifre: sifre }).then(function (d) { if (!d || !/^[0-9a-f]{48}$/.test(d.tok || '')) throw { code: 'internal', message: 'yanıt' }; try { localStorage.setItem('sc_tok', d.tok); if (d.prof) localStorage.setItem('sc_profil', JSON.stringify(d.prof)); } catch (e) {} return d; }); },
+    psave: function (prof) { return req({ t: 'psave', prof: prof }); },
+    sifre: function (sifre) { return req({ t: 'sifre', sifre: sifre }); },
+    cikis: function () { try { localStorage.removeItem('sc_tok'); localStorage.removeItem('sc_profil'); } catch (e) {} }
   };
   var api = { user: user, room: room, db: db };
   window.SC_VPS = true;
