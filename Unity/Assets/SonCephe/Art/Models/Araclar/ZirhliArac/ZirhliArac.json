@@ -1,0 +1,182 @@
+{
+ "id": "ZirhliArac",
+ "displayName": "Zırhlı Araç",
+ "kind": 2,
+ "mass": 12000,
+ "size": {
+  "x": 3.429,
+  "y": 3.272,
+  "z": 6.197
+ },
+ "centerOfMass": {
+  "x": 0,
+  "y": 0.95,
+  "z": 0
+ },
+ "maxHealth": 2500,
+ "fuelCapacity": 300,
+ "fuelPerKm": 0.6,
+ "maxSpeedKmh": 95,
+ "enginePower": 1.6,
+ "wheels": [
+  {
+   "name": "Teker_0",
+   "pos": {
+    "x": -1.256,
+    "y": 0.691,
+    "z": 1.654
+   },
+   "radius": 0.691,
+   "width": 0.4,
+   "steer": true,
+   "drive": true
+  },
+  {
+   "name": "Teker_1",
+   "pos": {
+    "x": 1.256,
+    "y": 0.691,
+    "z": 1.654
+   },
+   "radius": 0.691,
+   "width": 0.4,
+   "steer": true,
+   "drive": true
+  },
+  {
+   "name": "Teker_2",
+   "pos": {
+    "x": -1.256,
+    "y": 0.691,
+    "z": -1.633
+   },
+   "radius": 0.691,
+   "width": 0.4,
+   "steer": false,
+   "drive": true
+  },
+  {
+   "name": "Teker_3",
+   "pos": {
+    "x": 1.256,
+    "y": 0.691,
+    "z": -1.633
+   },
+   "radius": 0.691,
+   "width": 0.4,
+   "steer": false,
+   "drive": true
+  }
+ ],
+ "seats": [
+  {
+   "role": 0,
+   "pos": {
+    "x": -0.5,
+    "y": 1.25,
+    "z": 1.2
+   },
+   "yaw": 0,
+   "exit": {
+    "x": -2.2,
+    "y": 0,
+    "z": 1.2
+   },
+   "exposed": false
+  },
+  {
+   "role": 2,
+   "pos": {
+    "x": 0,
+    "y": 1.35,
+    "z": -0.45
+   },
+   "yaw": 0,
+   "exit": {
+    "x": 2.2,
+    "y": 0,
+    "z": -0.0
+   },
+   "exposed": false
+  },
+  {
+   "role": 1,
+   "pos": {
+    "x": -0.55,
+    "y": 1.25,
+    "z": -1.6
+   },
+   "yaw": 90,
+   "exit": {
+    "x": -0.6,
+    "y": 0,
+    "z": -3.9
+   },
+   "exposed": false
+  },
+  {
+   "role": 1,
+   "pos": {
+    "x": 0.55,
+    "y": 1.25,
+    "z": -1.6
+   },
+   "yaw": -90,
+   "exit": {
+    "x": 0.6,
+    "y": 0,
+    "z": -3.9
+   },
+   "exposed": false
+  }
+ ],
+ "rotors": [],
+ "turretPivot": {
+  "x": 0,
+  "y": 2.6,
+  "z": -0.55
+ },
+ "muzzle": {
+  "x": 0,
+  "y": 3.08,
+  "z": 1.97
+ },
+ "weaponId": "Makineli_127",
+ "cameraOffset": {
+  "x": 0,
+  "y": 3.5,
+  "z": -9.5
+ },
+ "smokePoint": {
+  "x": -1.4,
+  "y": 2.2,
+  "z": -1.9
+ },
+ "materials": {
+  "ZirhliArac_Govde": {
+   "baseColor": "ZirhliArac_BaseColor.png",
+   "normal": "ZirhliArac_Normal.png",
+   "metallicSmoothness": "ZirhliArac_MetallicSmoothness.png",
+   "enkazBaseColor": "ZirhliArac_Enkaz_BaseColor.png"
+  },
+  "ZirhliArac_Parca": {
+   "baseColor": "ZirhliArac_Parca_BaseColor.png",
+   "normal": "ZirhliArac_Parca_Normal.png",
+   "metallicSmoothness": "ZirhliArac_Parca_MetallicSmoothness.png"
+  },
+  "ZirhliArac_Enkaz": {
+   "baseColor": "ZirhliArac_Enkaz_BaseColor.png",
+   "normal": "ZirhliArac_Normal.png"
+  }
+ },
+ "tris": {
+  "LOD0": 37999,
+  "LOD1": 9499,
+  "LOD2": 2279,
+  "COL": 240,
+  "Enkaz": 9960,
+  "Teker": 560,
+  "parca": 10998
+ },
+ "source": "Tripo Studio text-to-3D (HD) + Blender işleme (Tools/HaritaUretici/vehicle_proc.py); tekerlek/kule/pervane prosedürel"
+}

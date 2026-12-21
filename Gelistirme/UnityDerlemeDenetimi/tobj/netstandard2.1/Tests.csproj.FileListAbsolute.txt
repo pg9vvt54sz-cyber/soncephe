@@ -1,0 +1,8 @@
+/tmp/claude-0/s/063057783081/scratchpad/compile/tbin/netstandard2.1/SonCephe.Tests.Editor.deps.json
+/tmp/claude-0/s/063057783081/scratchpad/compile/tbin/netstandard2.1/SonCephe.Tests.Editor.dll
+/tmp/claude-0/s/063057783081/scratchpad/compile/tbin/netstandard2.1/SonCephe.Tests.Editor.pdb
+/tmp/claude-0/s/063057783081/scratchpad/compile/tobj/netstandard2.1/Tests.csproj.AssemblyReference.cache
+/tmp/claude-0/s/063057783081/scratchpad/compile/tobj/netstandard2.1/Tests.GeneratedMSBuildEditorConfig.editorconfig
+/tmp/claude-0/s/063057783081/scratchpad/compile/tobj/netstandard2.1/Tests.csproj.CoreCompileInputs.cache
+/tmp/claude-0/s/063057783081/scratchpad/compile/tobj/netstandard2.1/SonCephe.Tests.Editor.dll
+/tmp/claude-0/s/063057783081/scratchpad/compile/tobj/netstandard2.1/SonCephe.Tests.Editor.pdb

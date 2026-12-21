@@ -1,0 +1,144 @@
+using SonCephe.Weapons;
+using UnityEngine;
+
+namespace SonCephe.Character
+{
+    /// <summary>
+    /// CharacterMotor ve WeaponHolder durumunu Animator parametrelerine çevirir.
+    /// Hareket parametreleri humanScale'e bölünür: blend tree pozisyonları klip hızlarıdır (AnimationClip.averageSpeed),
+    /// böylece Erkek, Aşkım ve Terörist aynı hızda yürürken ayakları kaymaz.
+    /// </summary>
+    [DefaultExecutionOrder(10)]
+    public class CharacterAnimatorDriver : MonoBehaviour
+    {
+        public Animator animator;
+        public CharacterMotor motor;
+        public WeaponHolder weapons;
+
+        [Tooltip("Blend tree'nin en yüksek hızları (normalize). Editör oluşturucu yazar; aşılırsa oynatma hızı artırılır.")]
+        public float standMaxTreeSpeed = 5.6f, crouchMaxTreeSpeed = 0.7f, proneMaxTreeSpeed = 0.3f;
+        public float moveDamp = 0.08f;
+        public float upperLayerBlendSpeed = 6f;
+        public Vector2 idleLookInterval = new Vector2(9f, 16f);
+
+        /// <summary>Hareket etmeden animasyon önizleme (test sırasındaki karakterler).</summary>
+        [System.NonSerialized] public bool previewMode;
+        [System.NonSerialized] public Vector3 previewLocalVelocity;
+        [System.NonSerialized] public float lean;   // -1..1
+        [System.NonSerialized] public int seat;     // 0 sürücü, 1 yolcu
+        /// <summary>Önizlemede mod zorlama (-1 kapalı): serbest düşüş/paraşüt/koltuk pozlarını yerinde göstermek için.</summary>
+        [System.NonSerialized] public int previewModeOverride = -1;
+
+        public MoveMode EffectiveMode => previewMode && previewModeOverride >= 0 ? (MoveMode)previewModeOverride : motor.Mode;
+
+        AnimatorParams m_P;
+        float m_HumanScale = 1f;
+        float m_UpperWeight;
+        float m_IdleTimer;
+        bool m_WasDead;
+
+        public bool IsUpperBodyBusy { get; private set; }
+        public bool IsReloading { get; private set; }
+        public float ReloadNormalizedTime { get; private set; }
+
+        void Awake()
+        {
+            if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (motor == null) motor = GetComponent<CharacterMotor>();
+            if (weapons == null) weapons = GetComponent<WeaponHolder>();
+            animator.applyRootMotion = false;
+            m_P = new AnimatorParams(animator);
+            m_HumanScale = animator.isHuman && animator.humanScale > 0.01f ? animator.humanScale : 1f;
+            m_IdleTimer = Random.Range(idleLookInterval.x, idleLookInterval.y);
+            if (m_P.Has(SCAnim.LocoMul)) animator.SetFloat(SCAnim.LocoMul, 1f);
+        }
+
+        void Update()
+        {
+            if (animator == null || motor == null) return;
+            float dt = Time.deltaTime;
+
+            Vector3 lv = previewMode ? previewLocalVelocity : motor.LocalVelocity;
+            Vector3 n = lv / m_HumanScale;
+            float speed = n.magnitude;
+            float treeMax = motor.Stance == Stance.Crouch ? crouchMaxTreeSpeed : motor.Stance == Stance.Prone ? proneMaxTreeSpeed : standMaxTreeSpeed;
+            float mul = 1f;
+            if (speed > treeMax && treeMax > 0.01f)
+            {
+                // ağacın üstündeki hız: yönü koru, büyüklüğü sınırla, oynatmayı hızlandır
+                mul = Mathf.Min(speed / treeMax, 2.5f);
+                n = n / speed * treeMax;
+            }
+            m_P.Float(SCAnim.MoveX, n.x, moveDamp, dt);
+            m_P.Float(SCAnim.MoveZ, n.z, moveDamp, dt);
+            m_P.Float(SCAnim.Speed, speed, moveDamp, dt);
+            m_P.Float(SCAnim.LocoMul, mul, 0.15f, dt);
+
+            m_P.Int(SCAnim.StanceP, (int)motor.Stance);
+            m_P.Bool(SCAnim.Grounded, previewMode || motor.IsGrounded || motor.Mode != MoveMode.Normal);
+            MoveMode mode = EffectiveMode;
+            m_P.Float(SCAnim.VertSpeed, previewMode ? 0f : motor.Velocity.y);
+            m_P.Int(SCAnim.ModeP, (int)mode);
+            m_P.Int(SCAnim.Seat, seat);
+            m_P.Bool(SCAnim.Sprint, motor.IsSprinting && motor.Stance == Stance.Stand);
+            m_P.Float(SCAnim.Lean, lean, 0.1f, dt);
+
+            HoldType hold = weapons != null ? weapons.CurrentHold : HoldType.None;
+            m_P.Int(SCAnim.WeaponType, (int)hold);
+            m_P.Bool(SCAnim.Aim, motor.IsAiming);
+
+            bool dead = mode == MoveMode.Dead;
+            if (dead != m_WasDead)
+            {
+                if (!dead) m_P.Trigger(SCAnim.Revive);
+                m_WasDead = dead;
+            }
+
+            UpdateUpperLayer(hold, mode, dt);
+            UpdateIdle(speed, dt);
+        }
+
+        void UpdateUpperLayer(HoldType hold, MoveMode mode, float dt)
+        {
+            if (animator.layerCount <= SCAnim.UpperLayer) return;
+            var st = animator.GetCurrentAnimatorStateInfo(SCAnim.UpperLayer);
+            bool inTransition = animator.IsInTransition(SCAnim.UpperLayer);
+            var next = animator.GetNextAnimatorStateInfo(SCAnim.UpperLayer);
+            bool reload = st.tagHash == SCAnim.TagReloadHash || (inTransition && next.tagHash == SCAnim.TagReloadHash);
+            bool action = reload || st.tagHash == SCAnim.TagSwitchHash || st.tagHash == SCAnim.TagActionHash ||
+                          (inTransition && (next.tagHash == SCAnim.TagSwitchHash || next.tagHash == SCAnim.TagActionHash));
+            IsReloading = reload;
+            ReloadNormalizedTime = st.tagHash == SCAnim.TagReloadHash ? Mathf.Repeat(st.normalizedTime, 1f) : 0f;
+            IsUpperBodyBusy = action;
+
+            bool modeAllows = mode == MoveMode.Normal && motor.Stance != Stance.Prone;
+            float target = modeAllows && (hold != HoldType.None || action) ? 1f : 0f;
+            if (mode == MoveMode.Normal && action) target = 1f;
+            m_UpperWeight = Mathf.MoveTowards(m_UpperWeight, target, upperLayerBlendSpeed * dt);
+            animator.SetLayerWeight(SCAnim.UpperLayer, m_UpperWeight);
+        }
+
+        void UpdateIdle(float speed, float dt)
+        {
+            bool idle = speed < 0.05f && EffectiveMode == MoveMode.Normal && !motor.IsAiming && !IsUpperBodyBusy;
+            if (!idle) { m_IdleTimer = Mathf.Max(m_IdleTimer, 3f); return; }
+            m_IdleTimer -= dt;
+            if (m_IdleTimer <= 0f)
+            {
+                m_P.Trigger(SCAnim.LookAround);
+                m_IdleTimer = Random.Range(idleLookInterval.x, idleLookInterval.y);
+            }
+        }
+
+        // ---------------------------------------------------------------- tetikleyiciler
+        public void PlayReload() => m_P.Trigger(SCAnim.Reload);
+        public void PlaySwitch() => m_P.Trigger(SCAnim.Switch);
+        public void PlayKnifeAttack() => m_P.Trigger(SCAnim.Knife);
+        public void PlayThrow() => m_P.Trigger(SCAnim.Throw);
+        public void PlayHit() => m_P.Trigger(SCAnim.Hit);
+        public void PlayFire() => m_P.Trigger(SCAnim.Fire);
+        public void PlayJump() => m_P.Trigger(SCAnim.Jump);
+        public void PlayLookAround() => m_P.Trigger(SCAnim.LookAround);
+        public void SetDeathType(int t) => m_P.Int(SCAnim.DeathType, t);
+    }
+}

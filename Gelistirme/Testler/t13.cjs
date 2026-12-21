@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  await ctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => true }; });
+  const p = await ctx.newPage(); const logs = [];
+  p.on('pageerror', e => logs.push('ERR ' + e.message));
+  await p.goto('http://localhost:8099/');
+  await p.waitForFunction(() => document.getElementById('lobby').classList.contains('on'), null, { timeout: 180000 });
+  await p.waitForTimeout(1500);
+  logs.push('app=' + await p.evaluate(() => window.SC_APP) + ' server="' + await p.evaluate(() => window.SC_SERVER) + '" onl=' + await p.evaluate(() => document.getElementById('onl')?.textContent));
+  await p.click('#addFr'); await p.waitForTimeout(800);
+  logs.push('note: ' + await p.evaluate(() => document.querySelector('#frLists .note')?.textContent.slice(0, 80)));
+  await p.fill('#srvIn', 'kotu adres'); await p.click('#srvGo'); await p.waitForTimeout(300);
+  logs.push('bad msg: ' + await p.evaluate(() => document.getElementById('srvMsg').textContent));
+  await p.screenshot({ path: 'v13_srv.png' });
+  await p.fill('#srvIn', 'ws://localhost:8099/ws');
+  await Promise.all([p.waitForNavigation({ timeout: 60000 }), p.click('#srvGo')]);
+  await p.waitForFunction(() => document.getElementById('lobby').classList.contains('on'), null, { timeout: 180000 });
+  await p.waitForTimeout(3000);
+  logs.push('after: server="' + await p.evaluate(() => window.SC_SERVER) + '" vps=' + await p.evaluate(() => window.SC_VPS) + ' onl=' + await p.evaluate(() => document.getElementById('onl')?.textContent));
+  console.log(logs.join('\n')); await b.close();
+})();

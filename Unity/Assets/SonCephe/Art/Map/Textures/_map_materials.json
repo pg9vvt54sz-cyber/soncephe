@@ -1,0 +1,386 @@
+{
+ "Asfalt": {
+  "baseColor": "Asfalt_BaseColor.jpg",
+  "normal": "Asfalt_Normal.png",
+  "ms": "Asfalt_MetallicSmoothness.png",
+  "tile_m": 6.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "yol, kavşak, otopark"
+ },
+ "Yol_4Serit": {
+  "baseColor": "Yol_4Serit_BaseColor.jpg",
+  "normal": "Yol_4Serit_Normal.png",
+  "ms": "Yol_4Serit_MetallicSmoothness.png",
+  "tile_m": 14.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "4 şeritli yol, U=enine"
+ },
+ "Yol_2Serit": {
+  "baseColor": "Yol_2Serit_BaseColor.jpg",
+  "normal": "Yol_2Serit_Normal.png",
+  "ms": "Yol_2Serit_MetallicSmoothness.png",
+  "tile_m": 7.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "2 şeritli yol, U=enine"
+ },
+ "Yol_YayaGecidi": {
+  "baseColor": "Yol_YayaGecidi_BaseColor.jpg",
+  "normal": "Yol_YayaGecidi_Normal.png",
+  "ms": "Yol_YayaGecidi_MetallicSmoothness.png",
+  "tile_m": 4.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "yaya geçidi şeritleri"
+ },
+ "Kaldirim": {
+  "baseColor": "Kaldirim_BaseColor.jpg",
+  "normal": "Kaldirim_Normal.png",
+  "ms": "Kaldirim_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "kaldırım taşı 50 cm"
+ },
+ "Beton": {
+  "baseColor": "Beton_BaseColor.jpg",
+  "normal": "Beton_Normal.png",
+  "ms": "Beton_MetallicSmoothness.png",
+  "tile_m": 4.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "beton duvar/zemin"
+ },
+ "Siva": {
+  "baseColor": "Siva_BaseColor.jpg",
+  "normal": "Siva_Normal.png",
+  "ms": "Siva_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "açık sıva; renkler malzeme tonuyla verilir"
+ },
+ "Tugla": {
+  "baseColor": "Tugla_BaseColor.jpg",
+  "normal": "Tugla_Normal.png",
+  "ms": "Tugla_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "kırmızı tuğla"
+ },
+ "Cati": {
+  "baseColor": "Cati_BaseColor.jpg",
+  "normal": "Cati_Normal.png",
+  "ms": "Cati_MetallicSmoothness.png",
+  "tile_m": 4.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "düz çatı bitüm/çakıl"
+ },
+ "Kiremit": {
+  "baseColor": "Kiremit_BaseColor.jpg",
+  "normal": "Kiremit_Normal.png",
+  "ms": "Kiremit_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "kiremit çatı"
+ },
+ "Metal_Oluklu": {
+  "baseColor": "Metal_Oluklu_BaseColor.jpg",
+  "normal": "Metal_Oluklu_Normal.png",
+  "ms": "Metal_Oluklu_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "paslı oluklu sac"
+ },
+ "Metal_Boyali": {
+  "baseColor": "Metal_Boyali_BaseColor.jpg",
+  "normal": "Metal_Boyali_Normal.png",
+  "ms": "Metal_Boyali_MetallicSmoothness.png",
+  "tile_m": 1.5,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "boyalı metal, renk tonla"
+ },
+ "Yanik_Metal": {
+  "baseColor": "Yanik_Metal_BaseColor.jpg",
+  "normal": "Yanik_Metal_Normal.png",
+  "ms": "Yanik_Metal_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "yanmış araç"
+ },
+ "Ahsap_Zemin": {
+  "baseColor": "Ahsap_Zemin_BaseColor.jpg",
+  "normal": "Ahsap_Zemin_Normal.png",
+  "ms": "Ahsap_Zemin_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "parke"
+ },
+ "Fayans": {
+  "baseColor": "Fayans_BaseColor.jpg",
+  "normal": "Fayans_Normal.png",
+  "ms": "Fayans_MetallicSmoothness.png",
+  "tile_m": 1.2,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "seramik karo (mutfak, banyo, hastane)"
+ },
+ "Ic_Duvar": {
+  "baseColor": "Ic_Duvar_BaseColor.jpg",
+  "normal": "Ic_Duvar_Normal.png",
+  "ms": "Ic_Duvar_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "iç duvar boyası (tonlanır)"
+ },
+ "Ahsap": {
+  "baseColor": "Ahsap_BaseColor.jpg",
+  "normal": "Ahsap_Normal.png",
+  "ms": "Ahsap_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "mobilya, kapı, kasa"
+ },
+ "Kumas": {
+  "baseColor": "Kumas_BaseColor.jpg",
+  "normal": "Kumas_Normal.png",
+  "ms": "Kumas_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "kanepe, yatak, perde (tonlanır)"
+ },
+ "Toprak": {
+  "baseColor": "Toprak_BaseColor.jpg",
+  "normal": "Toprak_Normal.png",
+  "ms": "Toprak_MetallicSmoothness.png",
+  "tile_m": 5.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "toprak"
+ },
+ "Cim": {
+  "baseColor": "Cim_BaseColor.jpg",
+  "normal": "Cim_Normal.png",
+  "ms": "Cim_MetallicSmoothness.png",
+  "tile_m": 5.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "çimen zemin"
+ },
+ "Orman_Zemini": {
+  "baseColor": "Orman_Zemini_BaseColor.jpg",
+  "normal": "Orman_Zemini_Normal.png",
+  "ms": "Orman_Zemini_MetallicSmoothness.png",
+  "tile_m": 5.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "orman zemini"
+ },
+ "Cakil": {
+  "baseColor": "Cakil_BaseColor.jpg",
+  "normal": "Cakil_Normal.png",
+  "ms": "Cakil_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "çakıl"
+ },
+ "Moloz": {
+  "baseColor": "Moloz_BaseColor.jpg",
+  "normal": "Moloz_Normal.png",
+  "ms": "Moloz_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "moloz, kırık beton"
+ },
+ "Cuval": {
+  "baseColor": "Cuval_BaseColor.jpg",
+  "normal": "Cuval_Normal.png",
+  "ms": "Cuval_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "kum torbası, branda"
+ },
+ "Kabuk": {
+  "baseColor": "Kabuk_BaseColor.jpg",
+  "normal": "Kabuk_Normal.png",
+  "ms": "Kabuk_MetallicSmoothness.png",
+  "tile_m": 1.5,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "ağaç kabuğu"
+ },
+ "Yaprak": {
+  "baseColor": "Yaprak_BaseColor.png",
+  "normal": "Yaprak_Normal.png",
+  "ms": "Yaprak_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "cutout",
+  "notes": "2x2 yaprak kümesi atlası"
+ },
+ "Cim_Detay": {
+  "baseColor": "Cim_Detay.png",
+  "kind": "detail",
+  "notes": "arazi çim detayı"
+ },
+ "Cam": {
+  "kind": "transparent",
+  "color": [
+   0.55,
+   0.62,
+   0.62,
+   0.28
+  ],
+  "smoothness": 0.92,
+  "notes": "kırık cam (dokusuz)"
+ },
+ "Is_Lekesi": {
+  "kind": "solid",
+  "color": [
+   0.06,
+   0.055,
+   0.05,
+   1
+  ],
+  "smoothness": 0.05
+ },
+ "Kagit": {
+  "kind": "solid",
+  "color": [
+   0.78,
+   0.76,
+   0.7,
+   1
+  ],
+  "smoothness": 0.1
+ },
+ "Lamba": {
+  "kind": "emissive",
+  "color": [
+   1.0,
+   0.86,
+   0.62,
+   1
+  ],
+  "smoothness": 0.5
+ }
+}

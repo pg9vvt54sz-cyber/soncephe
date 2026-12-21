@@ -1,0 +1,92 @@
+#!/usr/bin/env bash
+# SON CEPHE – VPS kurulumu (Ubuntu 20.04+ / Debian 11+)
+# Kullanım:
+#   sudo bash kurulum.sh                      -> http://SUNUCU_IP:8080
+#   sudo bash kurulum.sh oyun.alanadin.com    -> https://oyun.alanadin.com (Caddy ile otomatik SSL)
+# Alan adı kullanacaksan önce alan adının A kaydını VPS'in IP adresine yönlendir.
+set -euo pipefail
+SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DOMAIN="${1:-}"; PORT="${PORT:-8080}"; TARGET=/opt/soncephe
+[ "$(id -u)" -eq 0 ] || { echo "Root olarak çalıştır: sudo bash kurulum.sh"; exit 1; }
+command -v apt-get >/dev/null || { echo "Bu betik Ubuntu/Debian içindir. Diğer sistemlerde Docker kullan (BENIOKU.md)."; exit 1; }
+
+echo "==> Gerekli paketler"
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y curl ca-certificates gnupg unzip rsync
+
+echo "==> Node.js (18 veya üstü)"
+NODE_OK=0
+if command -v node >/dev/null 2>&1; then [ "$(node -p 'process.versions.node.split(".")[0]')" -ge 18 ] && NODE_OK=1; fi
+if [ "$NODE_OK" -eq 0 ]; then
+  CAND="$(apt-cache policy nodejs 2>/dev/null | awk '/Candidate/{print $2}' | sed 's/^[0-9]*://' | cut -d. -f1)"
+  if [ "${CAND:-0}" -ge 18 ] 2>/dev/null; then apt-get install -y nodejs npm
+  else curl -fsSL https://deb.nodesource.com/setup_20.x | bash -; apt-get install -y nodejs; fi
+fi
+node --version
+
+echo "==> Dosyalar: $TARGET"
+mkdir -p "$TARGET"
+if [ "$SRC" != "$TARGET" ]; then rsync -a --delete --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' "$SRC"/ "$TARGET"/; fi
+cd "$TARGET/sunucu" && npm install --omit=dev --no-audit --no-fund
+id soncephe >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin soncephe
+mkdir -p "$TARGET/sunucu/veri"; chmod -R a+rX "$TARGET"; chown -R soncephe: "$TARGET/sunucu/veri"
+
+BIND=0.0.0.0; [ -n "$DOMAIN" ] && BIND=127.0.0.1
+cat > /etc/systemd/system/soncephe.service <<EOF
+[Unit]
+Description=SON CEPHE oyun sunucusu
+After=network.target
+
+[Service]
+User=soncephe
+WorkingDirectory=$TARGET/sunucu
+Environment=PORT=$PORT
+Environment=HOST=$BIND
+ExecStart=$(command -v node) $TARGET/sunucu/server.js
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+if [ -d /run/systemd/system ]; then
+  systemctl daemon-reload
+  systemctl enable soncephe >/dev/null
+  systemctl restart soncephe
+else
+  echo "UYARI: systemd yok; sunucu arka planda başlatılıyor (yeniden başlatmada elle: bash $TARGET/sunucu/baslat.sh)"
+  printf '#!/bin/sh\nsu -s /bin/sh soncephe -c "cd %s/sunucu && PORT=%s HOST=%s nohup node server.js >> veri/sunucu.log 2>&1 &"\n' "$TARGET" "$PORT" "$BIND" > "$TARGET/sunucu/baslat.sh"
+  pkill -f "$TARGET/sunucu/server.js" 2>/dev/null || true
+  su -s /bin/sh soncephe -c "cd $TARGET/sunucu && PORT=$PORT HOST=$BIND nohup node $TARGET/sunucu/server.js >> veri/sunucu.log 2>&1 &"
+fi
+
+if [ -n "$DOMAIN" ]; then
+  echo "==> Caddy (HTTPS) – $DOMAIN"
+  if ! command -v caddy >/dev/null 2>&1; then
+    apt-get install -y debian-keyring debian-archive-keyring apt-transport-https
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
+    curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
+    apt-get update -y && apt-get install -y caddy
+  fi
+  cat > /etc/caddy/Caddyfile <<EOF
+$DOMAIN {
+	encode gzip
+	reverse_proxy 127.0.0.1:$PORT
+}
+EOF
+  if [ -d /run/systemd/system ]; then systemctl enable caddy >/dev/null; systemctl restart caddy; else caddy start --config /etc/caddy/Caddyfile; fi
+fi
+
+if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
+  ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; [ -z "$DOMAIN" ] && ufw allow "$PORT"/tcp >/dev/null
+fi
+
+sleep 2
+echo "==> Kontrol"
+curl -fsS "http://127.0.0.1:$PORT/saglik" && echo
+IP="$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
+echo
+if [ -n "$DOMAIN" ]; then echo "Hazır: https://$DOMAIN   (SSL sertifikası ilk açılışta birkaç saniye sürebilir)"; else echo "Hazır: http://$IP:$PORT"; echo "Not: iPhone'da ana ekrana tam ekran uygulama olarak eklemek ve jiroskop için HTTPS gerekir: sudo bash kurulum.sh alan.adin.com"; fi
+if [ -d /run/systemd/system ]; then echo "Kayıtlar: journalctl -u soncephe -f    Yeniden başlat: systemctl restart soncephe"; else echo "Kayıtlar: $TARGET/sunucu/veri/sunucu.log"; fi

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>SonCephe.Runtime</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0414;CS1591</NoWarn>
+    <DefineConstants>$(ExtraDefines)</DefineConstants>
+    <Nullable>disable</Nullable>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>bin/$(Variant)</OutputPath>
+    
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/home/user/SonCephe/Assets/SonCephe/Scripts/Runtime/**/*.cs" />
+    <Compile Include="stubs/*.cs" />
+    <Reference Include="dll/mods/lib/net45/*.dll" Exclude="dll/mods/lib/net45/UnityEngine.dll" Private="false" />
+  </ItemGroup>
+</Project>

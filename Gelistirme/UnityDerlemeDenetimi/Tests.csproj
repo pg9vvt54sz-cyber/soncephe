@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>SonCephe.Tests.Editor</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>tbin</OutputPath>
+    <IntermediateOutputPath>tobj/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/home/user/SonCephe/Assets/SonCephe/Tests/Editor/**/*.cs" />
+    <Reference Include="dll/mods/lib/net45/*.dll" Private="false" />
+    <Reference Include="dll/sdk/lib/UnityEditor.dll" Private="false" />
+    <Reference Include="dll/nunit/lib/netstandard2.0/nunit.framework.dll" Private="false" />
+    <Reference Include="bin/new/netstandard2.1/SonCephe.Runtime.dll" Private="false" />
+    <Reference Include="ebin/netstandard2.1/SonCephe.Editor.dll" Private="false" />
+  </ItemGroup>
+</Project>

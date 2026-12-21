@@ -1,0 +1,231 @@
+{
+ "id": "NakliyeUcagi",
+ "displayName": "Nakliye Uçağı",
+ "kind": 4,
+ "mass": 40000,
+ "size": {
+  "x": 36.105,
+  "y": 12.898,
+  "z": 30.002
+ },
+ "centerOfMass": {
+  "x": -0.2,
+  "y": 3.5,
+  "z": 2.5
+ },
+ "maxHealth": 6000,
+ "fuelCapacity": 5000,
+ "fuelPerKm": 3.0,
+ "maxSpeedKmh": 480,
+ "enginePower": 3.0,
+ "wheels": [
+  {
+   "name": "Teker_0",
+   "pos": {
+    "x": -0.41,
+    "y": 0.55,
+    "z": 11.14
+   },
+   "radius": 0.55,
+   "width": 0.42,
+   "steer": true,
+   "drive": false
+  },
+  {
+   "name": "Teker_1",
+   "pos": {
+    "x": -1.02,
+    "y": 0.64,
+    "z": 0.534
+   },
+   "radius": 0.64,
+   "width": 0.48,
+   "steer": false,
+   "drive": false
+  },
+  {
+   "name": "Teker_2",
+   "pos": {
+    "x": 0.77,
+    "y": 0.64,
+    "z": 0.774
+   },
+   "radius": 0.64,
+   "width": 0.48,
+   "steer": false,
+   "drive": false
+  },
+  {
+   "name": "Teker_3",
+   "pos": {
+    "x": -1.02,
+    "y": 0.64,
+    "z": -0.82
+   },
+   "radius": 0.64,
+   "width": 0.48,
+   "steer": false,
+   "drive": false
+  },
+  {
+   "name": "Teker_4",
+   "pos": {
+    "x": 0.77,
+    "y": 0.64,
+    "z": -0.55
+   },
+   "radius": 0.64,
+   "width": 0.48,
+   "steer": false,
+   "drive": false
+  }
+ ],
+ "seats": [
+  {
+   "role": 0,
+   "pos": {
+    "x": -0.75,
+    "y": 2.9,
+    "z": 11.8
+   },
+   "yaw": 0,
+   "exit": {
+    "x": -4.0,
+    "y": 0,
+    "z": 10.0
+   },
+   "exposed": false
+  },
+  {
+   "role": 1,
+   "pos": {
+    "x": 0.35,
+    "y": 2.9,
+    "z": 11.8
+   },
+   "yaw": 0,
+   "exit": {
+    "x": 3.6,
+    "y": 0,
+    "z": 10.0
+   },
+   "exposed": false
+  }
+ ],
+ "rotors": [
+  {
+   "name": "Pervane_0",
+   "pivot": {
+    "x": -8.51,
+    "y": 4.562,
+    "z": 6.53
+   },
+   "axis": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "maxRpm": 1000
+  },
+  {
+   "name": "Pervane_1",
+   "pivot": {
+    "x": -5.12,
+    "y": 4.507,
+    "z": 6.75
+   },
+   "axis": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "maxRpm": 1000
+  },
+  {
+   "name": "Pervane_2",
+   "pivot": {
+    "x": 5.432,
+    "y": 4.603,
+    "z": 7.207
+   },
+   "axis": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "maxRpm": 1000
+  },
+  {
+   "name": "Pervane_3",
+   "pivot": {
+    "x": 9.035,
+    "y": 4.711,
+    "z": 5.885
+   },
+   "axis": {
+    "x": 0,
+    "y": 0,
+    "z": 1
+   },
+   "maxRpm": 1000
+  }
+ ],
+ "turretPivot": {
+  "x": 0,
+  "y": 0,
+  "z": 0
+ },
+ "muzzle": {
+  "x": 0,
+  "y": 0,
+  "z": 0
+ },
+ "weaponId": "",
+ "cameraOffset": {
+  "x": 0,
+  "y": 8.0,
+  "z": -34.0
+ },
+ "smokePoint": {
+  "x": -5.12,
+  "y": 4.5,
+  "z": 5.0
+ },
+ "jumpPoint": {
+  "x": -0.2,
+  "y": 3.6,
+  "z": -10.5
+ },
+ "rampHinge": {
+  "x": -0.2,
+  "y": 1.8,
+  "z": -4.0
+ },
+ "materials": {
+  "NakliyeUcagi_Govde": {
+   "baseColor": "NakliyeUcagi_BaseColor.png",
+   "normal": "NakliyeUcagi_Normal.png",
+   "metallicSmoothness": "NakliyeUcagi_MetallicSmoothness.png",
+   "enkazBaseColor": "NakliyeUcagi_Enkaz_BaseColor.png"
+  },
+  "NakliyeUcagi_Parca": {
+   "baseColor": "NakliyeUcagi_Parca_BaseColor.png",
+   "normal": "NakliyeUcagi_Parca_Normal.png",
+   "metallicSmoothness": "NakliyeUcagi_Parca_MetallicSmoothness.png"
+  },
+  "NakliyeUcagi_Enkaz": {
+   "baseColor": "NakliyeUcagi_Enkaz_BaseColor.png",
+   "normal": "NakliyeUcagi_Normal.png"
+  }
+ },
+ "tris": {
+  "LOD0": 57999,
+  "LOD1": 14499,
+  "LOD2": 3479,
+  "COL": 240,
+  "Enkaz": 9000,
+  "Teker": 1164,
+  "parca": 1568
+ },
+ "source": "Tripo Studio text-to-3D (HD) + Blender işleme (Tools/HaritaUretici/vehicle_proc.py); tekerlek/kule/pervane prosedürel"
+}

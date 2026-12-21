@@ -1,0 +1,22 @@
+{
+ "name": "Otobus_Enkaz_1",
+ "cat": "enkaz",
+ "dims": [
+  7.5,
+  2.74,
+  3.34
+ ],
+ "scale": 7.5,
+ "tris": {
+  "LOD0": 37068,
+  "LOD1": 7999,
+  "LOD2": 999,
+  "COL": 1200
+ },
+ "textures": {
+  "baseColor": "Otobus_Enkaz_1_BaseColor.png",
+  "normal": "Otobus_Enkaz_1_Normal.png",
+  "metallicSmoothness": "Otobus_Enkaz_1_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

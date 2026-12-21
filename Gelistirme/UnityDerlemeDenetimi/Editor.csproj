@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>SonCephe.Editor</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>CS0649;CS0414;CS1591</NoWarn>
+    <DefineConstants>$(ExtraDefines)</DefineConstants>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <OutputPath>ebin</OutputPath>
+    <IntermediateOutputPath>eobj/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/home/user/SonCephe/Assets/SonCephe/Scripts/Editor/**/*.cs" Exclude="$(ShimExclude)" />
+    <Compile Include="$(ShimInclude)" Condition="'$(ShimInclude)' != ''" />
+    <Compile Include="estubs/*.cs" />
+    <Reference Include="dll/mods/lib/net45/*.dll" Private="false" />
+    <Reference Include="dll/sdk/lib/UnityEditor.dll" Private="false" />
+    <Reference Include="bin/new/netstandard2.1/SonCephe.Runtime.dll" Private="false" />
+  </ItemGroup>
+</Project>

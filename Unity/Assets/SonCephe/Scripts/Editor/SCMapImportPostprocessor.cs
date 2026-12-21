@@ -1,0 +1,109 @@
+using UnityEditor;
+using UnityEngine;
+
+namespace SonCephe.EditorTools
+{
+    /// <summary>
+    /// Harita varlıklarının içe aktarma ayarları (Art/Map ve Art/UI/Harita):
+    /// FBX'ler gerçek ölçüde (1 birim = 1 m), animasyon/kamera/ışık yok, normaller dosyadan, teğetler MikkTSpace;
+    /// dokular mobil için ASTC; normal haritaları "Normal map", metal/pürüzsüzlük doğrusal (sRGB kapalı);
+    /// arazi splat ve harita dokuları ayrı ayar.
+    /// </summary>
+    public class SCMapImportPostprocessor : AssetPostprocessor
+    {
+        public const string MapRoot = "Assets/SonCephe/Art/Map/";
+        public const string MapUI = "Assets/SonCephe/Art/UI/Harita/";
+        /// <summary>Uzak görünüm modelleri birleştirilirken ağ verisi geçici olarak okunabilir yapılır.</summary>
+        public const string ReadablePref = "SonCephe.HaritaAglariOkunabilir";
+
+        static bool IsMap(string p) => p.StartsWith(MapRoot);
+
+        void OnPreprocessModel()
+        {
+            if (!IsMap(assetPath)) return;
+            var mi = (ModelImporter)assetImporter;
+            mi.globalScale = 1f;
+            mi.useFileScale = true;
+            mi.importAnimation = false;
+            mi.animationType = ModelImporterAnimationType.None;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.importBlendShapes = false;
+            mi.importVisibility = false;
+            mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            mi.importNormals = ModelImporterNormals.Import;
+            mi.importTangents = ModelImporterTangents.CalculateMikk;
+            mi.meshCompression = ModelImporterMeshCompression.Off;
+            mi.optimizeMeshPolygons = true;
+            mi.optimizeMeshVertices = true;
+            mi.weldVertices = true;
+            mi.addCollider = false;
+            mi.generateSecondaryUV = false;
+            mi.isReadable = EditorPrefs.GetBool(ReadablePref, false);
+        }
+
+        void OnPreprocessTexture()
+        {
+            bool map = IsMap(assetPath), ui = assetPath.StartsWith(MapUI);
+            if (!map && !ui) return;
+            var ti = (TextureImporter)assetImporter;
+            string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+            int max = 1024;
+            var fmt = TextureImporterFormat.ASTC_6x6;
+
+            if (ui)
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = true;
+                ti.mipmapEnabled = false;
+                ti.wrapMode = TextureWrapMode.Clamp;
+                ti.maxTextureSize = 2048;
+                max = 2048; fmt = TextureImporterFormat.ASTC_4x4;
+            }
+            else if (assetPath.Contains("/Duzen/"))
+            {
+                // arazi splat: editör okur, oyunda kullanılmaz
+                ti.textureType = TextureImporterType.Default;
+                ti.isReadable = true;
+                ti.sRGBTexture = false;
+                ti.mipmapEnabled = false;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.maxTextureSize = 2048;
+                return;
+            }
+            else if (file.EndsWith("_Normal"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+            }
+            else if (file.EndsWith("_MetallicSmoothness"))
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = false;
+                fmt = TextureImporterFormat.ASTC_8x8;
+            }
+            else
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = true;
+                if (file.StartsWith("Yaprak") || file.StartsWith("Cim_Detay")) { ti.alphaIsTransparency = true; fmt = TextureImporterFormat.ASTC_4x4; }
+            }
+            if (map)
+            {
+                ti.mipmapEnabled = true;
+                ti.streamingMipmaps = true;           // doku akışı (Texture Streaming)
+                ti.wrapMode = assetPath.Contains("/Tripo/") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+                ti.anisoLevel = 4;
+                ti.maxTextureSize = 2048;
+            }
+            foreach (var plat in new[] { "Android", "iPhone" })
+            {
+                var s = ti.GetPlatformTextureSettings(plat);
+                s.overridden = true;
+                s.maxTextureSize = max;
+                s.format = fmt;
+                s.compressionQuality = 50;
+                ti.SetPlatformTextureSettings(s);
+            }
+        }
+    }
+}

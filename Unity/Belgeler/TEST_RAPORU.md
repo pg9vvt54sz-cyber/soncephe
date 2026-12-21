@@ -1,0 +1,255 @@
+# SON CEPHE – Test Raporu (Aşama 1, 2 ve 3)
+
+Tarih: 21.12.2026 · Kapsam: Karakter ve animasyon sistemi
+
+## Test ortamının sınırı (önce bunu okuyun)
+
+Bu aşama, **Unity Editor'ün, Android SDK'nın, Xcode'un ve gerçek telefonun olmadığı** bir Linux bulut ortamında hazırlandı.
+Bu yüzden:
+
+- Kodlar gerçek bir C# derleyicisi ile Unity kütüphanelerine karşı derlendi, ama **Unity'nin içinde Play modunda çalıştırılmadı**.
+- Sahne, prefab ve Animator dosyaları Unity açıldığında otomatik kurulum ile oluşur; bunların sonucu burada görülemedi.
+- **APK, AAB, Xcode projesi ve IPA üretilmedi.** Cihaz üzerinde FPS, ısınma ve pil ölçümü yapılmadı.
+
+Aşağıda "Geçti" yazan her şey burada gerçekten çalıştırıldı. "Test edilmedi" yazanlar sizin Unity'nizde kontrol edilmeli.
+
+## 1. C# derleme testleri
+
+Derleyici: .NET 8 SDK (C# 9), referanslar: UnityEngine 2021.3 modülleri, UnityEditor 2021.1, paketler için arayüz taslakları
+(Input System, Animation Rigging, AI Navigation, URP, uGUI).
+
+| Derleme | Tanımlar | Sonuç |
+|---|---|---|
+| SonCephe.Runtime (23 dosya) | Input System + Animation Rigging + AI Navigation | **Geçti** – 0 hata, 0 uyarı |
+| SonCephe.Runtime | Eski giriş sistemi, paketler yok | **Geçti** – 0 hata |
+| SonCephe.Editor (8 dosya) | Bütün paketler | **Geçti*** – 0 hata, 0 uyarı |
+| SonCephe.Editor | Paketler yok | **Geçti*** – 0 hata |
+| SonCephe.Tests.Editor | NUnit 3.13 | **Geçti** – 0 hata |
+
+\* `SCSetup.cs` içindeki 8 satır `NamedBuildTarget` ve `PlayerSettings.SetIcons(NamedBuildTarget, …)` kullanıyor. Bu API'ler
+Unity 2021.2'de eklendi ve Unity 6'da önerilen yoldur; elimdeki UnityEditor 2021.1 kütüphanesinde olmadığı için
+derleme testinde bu 8 satır eşdeğer eski API'ye çevrilerek denendi. Unity 6'da hatasız derlenmesi beklenir.
+
+Unity 6'da kaldırılmış veya eskimiş API taraması (FindObjectOfType, Rigidbody.velocity, renderPipelineAsset, BuildTargetGroup
+tabanlı PlayerSettings): **kullanım yok**.
+
+## 2. Model ve animasyon testleri (Blender 5)
+
+| Test | Sonuç |
+|---|---|
+| 15 FBX'in yeniden içe aktarılıp kemik, animasyon ve LOD sayısının kontrolü | **Geçti** |
+| Erkek: 69 kemik, Humanoid adlandırma, 32 klip (3 orijinal + 29 üretilen) | **Geçti** |
+| Köpek: 41 kemik (temiz adlar), 6 klip, LOD 91 849 / 18 325 / 4 581 üçgen | **Geçti** |
+| Her animasyon klibinin 5 kareden render edilip gözle kontrolü (ayak zemin teması, kol/silah pozu) | **Geçti** |
+| Köpek koşusu yerinde oynayacak şekilde düzeltildi (kök kayması −0,9 → 0) | **Geçti** |
+| Aşkım onarımı: dosya hatasız açılıyor, 92 248 üçgen, skin ağırlıkları sağlam | **Geçti** |
+| Köpek yürüyüşü adım boyu | **Uyarı:** orijinal klipte adım çok küçük, yürürken hafif kayma olabilir |
+
+## 3. Unity içinde yapılması gereken testler
+
+Unity'yi açıp kurulum bittikten sonra **Test Runner → EditMode → Run All** çalıştırın. Bu testler şunları otomatik kontrol eder:
+
+- 4 insan modelinin Humanoid avatarı geçerli mi
+- 17 ana kemik eşlenmiş mi, karakter boyu ve ayak yüksekliği gerçek ölçüde mi
+- 3 Animator Controller'daki bütün durumların klibi var mı
+- Yürüme kliplerinin hız verisi var mı (ayak kaymasını önlemek için)
+- Oyuncu prefablarında bütün bileşenler var mı
+- 5 silah prefabında kabza, namlu ucu ve tutuş profili var mı
+- Köpek prefabı, hareket profili, katmanlar, test sahnesi
+
+Elle kontrol listesi (Play modu, `Sahne_KarakterTest`):
+
+| Kontrol | Durum |
+|---|---|
+| Yürü/koş/depar, ayak kayması yok | Test edilmedi |
+| Merdiven, rampalar, 58° rampada kayma | Test edilmedi |
+| Eğilme/yatma tünelleri, tavan kontrolü (tünelde ayağa kalkamamak) | Test edilmedi |
+| Silah elde doğru oturuyor mu (AKM, M416), sol el ön tutamakta | Test edilmedi – **ince ayar gerekebilir** |
+| Şarjör değiştirmede sol elin şarjöre gidişi | Test edilmedi |
+| FPP'de kafa/gövde kameraya girmiyor | Test edilmedi |
+| Kamera duvara girmiyor (TPP çarpışma) | Test edilmedi |
+| 150 m serbest düşüş + paraşüt + iniş | Test edilmedi |
+| Köpek takibi, oturma, havlama, merdiven | Test edilmedi |
+| Aşkım/Terörist/Zombi kuklalarında bütün animasyonlar | Test edilmedi |
+
+## 4. Bilinen riskler
+
+- El IK hedefleri ve ekipman yuva konumları hesapla belirlendi; gerçek modelde **birkaç santimlik ince ayar** gerekebilir
+  (`Data/Tutus_*.asset`, Play modunda canlı ayarlanabilir).
+- Blend tree hızları `AnimationClip.averageSpeed` ile Unity'de hesaplanıyor; değer 0 gelirse yedek hız tablosu kullanılır.
+- Üretilen animasyonlar anahtar kare ile yapıldı, motion capture kalitesinde değil.
+
+## 5. Performans
+
+Cihaz testi yapılmadı. Bu aşamada alınan önlemler: her modelde 3 LOD, ASTC doku sıkıştırma, doku akışı, görünmeyen
+karakterlerde Animator'ün kemik güncellemesini durdurması (culling), statik proplarda GPU instancing, mobil URP ayarı.
+Gerçek FPS ölçümü (iPhone 11 hedefi) mobil derleme aşamasında yapılacak.
+
+
+---
+
+# Aşama 2 – Harita
+
+## A. Derleme testleri
+| Derleme | Sonuç |
+|---|---|
+| SonCephe.Runtime (harita betikleri dahil: MapStreamer, MapDoor, MapLight, MapLightManager, MapInfoAsset, DoorInteractor, SCJson…) | **Geçti** – AI Navigation tanımlı ve tanımsız, 0 hata |
+| SonCephe.Editor (SCMapBuilder, SCMapImportPostprocessor) | **Geçti** – 0 hata |
+| SonCephe.Tests.Editor (Asama2HaritaTestleri dahil) | **Geçti** |
+
+Bu aşamada bulunup düzeltilen eski bir hata: `SCSceneBuilder.cs` NavMesh kodunda `using UnityEngine.AI;` eksikti
+(test taslağı bunu gizliyordu). Gerçek Unity'de AI Navigation paketiyle derleme hatası verirdi; düzeltildi.
+
+## B. Blender'da yapılan testler
+| Test | Sonuç |
+|---|---|
+| 13 bina tipinde yürünebilirlik (her odaya, her kata ve çatıya kapılardan ve merdivenlerden ulaşılabiliyor mu) | **Geçti** – ulaşılamayan oda yok |
+| Kapı menteşe konumu ve açılma yönü | **Geçti** |
+| Düzen verisi: 3 411 yerleşimin hepsinin modeli var | **Geçti** |
+| Düzen verisi: yerleşimler harita içinde ve doğru hücrede | **Geçti** |
+| Yollar: kavşak, yaya geçidi, refüj, kaldırım köşeleri (render kontrolü) | **Geçti** |
+| Yıkık köprü açıklığı nehre doğru çökmüş (render kontrolü) | **Geçti** |
+| Şehrin Cycles ile tam render'ı (dokular, Tripo modelleri, yollar, arazi) | **Geçti** – `Belgeler/Onizleme/Render_*.jpg` |
+
+## C. Unity'de yapılacak testler
+Test Runner → EditMode → `Asama2HaritaTestleri`:
+- düzen, arazi, malzeme ve bina verisi testleri (kurulumdan önce de çalışır),
+- kurulumdan sonra: bina prefablarında LOD, collider, kapı ve yağma noktası sayısı, malzemelerde shader hatası yok,
+  hücre sahneleri ve ana sahne derleme listesinde, harita bilgisi dolu, arazide ağaçlar var.
+
+Elle kontrol listesi (Play modu, `Harita_SonCephe`):
+
+| Kontrol | Durum |
+|---|---|
+| Oyuncu bulvarın güney ucunda doğuyor, zemine basıyor | Test edilmedi |
+| Yürüdükçe hücreler yükleniyor, uzaktakiler boşalıyor (takılma yok) | Test edilmedi |
+| Binalara girme, merdivenden çıkma, çatıya ulaşma | Test edilmedi |
+| Kapıyı F ile açma/kapama, otomatik kapı ayarı | Test edilmedi |
+| Malzemeler doğru (pembe/boş doku yok) | Test edilmedi |
+| Yıkık köprüden düşme, nehir | Test edilmedi |
+| NavMesh fırınlama süresi ve köpeğin binaya girmesi | Test edilmedi |
+| Mobilde FPS (iPhone 11 hedefi) | Test edilmedi – cihaz yok |
+
+## D. Bilinen riskler
+- Unity ile Blender arasındaki eksen dönüşümü (FBX) önizlemede doğru; Unity'de bir binanın ters dönük görünmesi
+  durumunda `SCMapBuilder` yerleştirme açısı tek satırda düzeltilir.
+- NavMesh tüm haritada tek seferde fırınlanıyor; makinenize göre 5–20 dakika sürebilir.
+- Uzak görünüm modelleri hücre başına birleştiriliyor; yaklaşık 400 bin üçgen. Cihazda ağır gelirse LOD2'ye düşürülebilir.
+
+
+---
+
+# Aşama 3 – Oynanış
+
+Üç sistem paralel yazıldı (savaş; envanter ve yağma; bomba, iyileştirme ve maç) ve ortak arayüzler üzerinden birleştirildi
+(`Scripts/Runtime/Combat/CombatContracts.cs`).
+
+## A. Derleme testleri (birleştirilmiş proje)
+| Derleme | Sonuç |
+|---|---|
+| SonCephe.Runtime – AI Navigation + Input System + Animation Rigging tanımlı | **Geçti** – 0 hata |
+| SonCephe.Runtime – paket tanımı yok | **Geçti** – 0 hata |
+| SonCephe.Editor – iki tanım seti | **Geçti** – 0 hata |
+| SonCephe.Tests.Editor (Aşama 1-3) | **Geçti** – 0 hata |
+
+## B. Unity'de çalıştırılacak testler (Test Runner → EditMode)
+- `Asama3SavasTestleri` (11): bölge çarpanları, menzil düşüşü, zırh azaltma, ölüm, iyileştirme sınırı, düşme hasarı, yayılma.
+- `Asama3EnvanterTestleri` (11): kapasite, yığın, mermi alma, zırh azaltma ve dayanıklılık, otomatik toplama kuralı.
+- `Asama3MacTestleri` (4): XP formülü, iyileştirme sınırları, takım elenmesi ve kazanan, yeniden doğmama.
+Bu ortamda Unity olmadığı için testler **derlendi ama çalıştırılmadı**.
+
+## C. Elle kontrol listesi
+| Kontrol | Durum |
+|---|---|
+| Ateş: mermi izi, isabet, kafa vuruşu, menzil | Test edilmedi |
+| Şarjör değiştirme mermiyi envanterden alıyor | Test edilmedi |
+| Envanter ekranı: sürükle-bırak, yere bırakma, silah değiştirme | Test edilmedi |
+| Otomatik toplama ve "AL:" istemi | Test edilmedi |
+| El bombası sekmesi, patlama, duvar arkasında hasar almama | Test edilmedi |
+| Bandaj/ilk yardım/sağlık çantası süreleri ve iptali | Test edilmedi |
+| Ölüm ekranı, izleme, maç sonu ekranı | Test edilmedi |
+| 10 m ve 14 m düşme hasarı (≈49 ve ≈100) | Test edilmedi |
+
+## D. Bilinen riskler
+- İsabet kutuları tetik (trigger) collider; mermi ışınları onları tetiklerle birlikte sorgular. Kapı/duvar tetiklerine takılma olursa
+  `Ballistics.ShotMask` ayarlanmalı.
+- Ses dosyası olmadığı için atış ve patlama sessiz.
+
+
+# Aşama 4 – Araçlar, uçaktan atlama ve paraşüt
+
+Üç iş paralel yapıldı (araç sistemi; uçaktan atlama ve paraşüt; araç modelleri) ve ortak sözleşme
+(`Scripts/Runtime/Vehicles/VehicleSpec.cs`) üzerinden birleştirildi. Bağlantılar: `Scripts/Editor/SCPhase4Integration.cs`.
+
+## A. Derleme testleri (birleştirilmiş proje)
+| Derleme | Sonuç |
+|---|---|
+| SonCephe.Runtime – AI Navigation + Input System + Animation Rigging tanımlı | **Geçti** – 0 hata |
+| SonCephe.Runtime – paket tanımı yok | **Geçti** – 0 hata |
+| SonCephe.Editor – iki tanım seti | **Geçti** – 0 hata |
+| SonCephe.Tests.Editor (Aşama 1-4) | **Geçti** – 0 hata |
+
+## B. Unity dışında çalıştırılan kontroller
+- Araç testlerinin 4'ü (yakıt, hasar eşikleri, koltuk atama/değiştirme, km/s) Unity dışında çalıştırıldı: **geçti**.
+- Atlama: otomatik paraşüt kararı ve takip hedefi seçimi Unity dışında çalıştırıldı: **geçti**. Rota üretimi Python'a aktarılıp
+  20.000 rastgele rotada denendi: hepsi haritayı kesiyor, harita içi en kısa uzunluk 1487 m.
+- Araç modelleri Blender'da yeniden içe aktarıldı: nesne adları, konumlar, tekerleklerin gövde boşluklarına oturması kontrol edildi;
+  Cycles önizlemeleri `Belgeler/Onizleme/Arac_*.jpg`.
+
+## C. Unity'de çalıştırılacak testler (Test Runner → EditMode)
+- `Asama4AracTestleri` (9), `Asama4AtlamaTestleri` (7). Unity olmadığı için burada tamamı çalıştırılamadı.
+
+## D. Elle kontrol listesi
+| Kontrol | Durum |
+|---|---|
+| "Son Cephe → Araçlar → 1 - Araç Prefablarını Kur": 5 prefab, malzemeler doğru | Test edilmedi |
+| Araca bin/in, koltuk değiştir, araçtan inince doğru yerde durma | Test edilmedi |
+| Sürüş: tekerlek dönmesi, süspansiyon, devrilme ve çevirme | Test edilmedi |
+| Helikopter kalkış/iniş, uçak kalkış/iniş | Test edilmedi |
+| Zırhlı araç makineli tüfeği, ısınma | Test edilmedi |
+| Hasar: duman (%50), ateş (%20), patlama ve enkaz | Test edilmedi |
+| Harita sahnesi: uçakta başlama, ATLA, serbest düşüş, paraşüt, iniş | Test edilmedi |
+| Otomatik paraşüt 150 m, takip modu | Test edilmedi |
+
+## E. Bilinen riskler
+- ZIP araçlarının koltuk, tekerlek ve namlu ölçüleri tahmini: Play modunda ince ayar gerekebilir.
+- Uçağın çarpışma gövdesi yalnızca gövdeyi kapsar (kanatlar ve kuyruk dahil değil).
+- F tuşu: yakında eşya ya da kapı varsa önce onlar seçilir; araçtan inilen karede bir kapı nadiren açılıp kapanabilir.
+- Ses dosyası olmadığı için araçlar ve uçak sessiz.
+
+
+# Aşama 5 – Düşmanlar ve dünya
+
+## A. Derleme testleri
+| Derleme | Sonuç |
+|---|---|
+| SonCephe.Runtime – iki tanım seti | **Geçti** – 0 hata |
+| SonCephe.Editor – iki tanım seti | **Geçti** – 0 hata |
+| SonCephe.Tests.Editor (Aşama 1-5) | **Geçti** – 0 hata |
+
+## B. Unity'de çalıştırılacak testler
+- `Asama5DunyaTestleri` (6): zorluk değerleri ve karışımı, zombi türleri, gece/sabah zombi sayısı, güneş yüksekliği ve karanlık, hava durumu.
+Unity olmadığı için **derlendi ama çalıştırılmadı**.
+
+## C. Elle kontrol listesi
+| Kontrol | Durum |
+|---|---|
+| Botlar devriye geziyor, oyuncuyu görünce ateş ediyor, duvar arkasından görmüyor | Test edilmedi |
+| Botlar kapı açıp binaya giriyor, merdiven çıkıyor (NavMesh fırınlandıktan sonra) | Test edilmedi |
+| Füze uyarısı ve hasar | Test edilmedi |
+| Gün batımı → gece → sabah geçişi, sokak lambaları | Test edilmedi |
+| Yağmur/sis/rüzgâr | Test edilmedi |
+| Gece zombi sürüleri, botlarla çatışma, sabah azalma | Test edilmedi |
+| 50 bot + 60 zombi ile iPhone 11'de FPS | Test edilmedi |
+
+## D. Bilinen riskler
+- NavMesh fırınlanmamışsa botlar ve zombiler düz yürür, binalara giremez.
+- Bot ateşi silah namlusundan değil göğüs hizasından hedefe hesaplanır (namlu engel kontrolü yapılır).
+- 50 bot + 60 zombi mobilde ağır olabilir: sayılar `Teroristler` ve `Zombiler` nesnelerinden düşürülebilir.
+
+## Aşama 6 (2026-12-21)
+- Derleme: Runtime + Editor (Input System/NavMesh/Animation Rigging tanımlı ve tanımsız) ve Tests – **hatasız**.
+- Yeni EditMode testleri (Tests/Editor/Asama6ArayuzTestleri.cs, 6 test): seviye atlama, günlük görev sıfırlama, FPS seçenekleri,
+  otomatik grafik önerisi (iPhone 11 → Orta), 2-5 parmak HUD düzenleri, pusula. **Yazıldı, Unity'de çalıştırılmadı.**
+- Unity'de açılmadı; lobi görünümü, dokunmatik kontroller, jiroskop, gerçek cihaz FPS/ısınma **test edilmedi**.
+- Bulut derleme iş akışı (.github/workflows/derleme.yml): YAML sözdizimi doğrulandı; **hiç çalıştırılmadı.**

@@ -1,0 +1,9 @@
+sunucu/node_modules/
+sunucu/veri/
+uygulama/www/
+uygulama/ios/
+uygulama/android/
+uygulama/node_modules/
+unity/
+*.ipa
+*.apk

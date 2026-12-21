@@ -1,0 +1,8 @@
+/tmp/claude-0/s/063057783081/scratchpad/compile/eobj/netstandard2.1/Editor.csproj.AssemblyReference.cache
+/tmp/claude-0/s/063057783081/scratchpad/compile/eobj/netstandard2.1/Editor.GeneratedMSBuildEditorConfig.editorconfig
+/tmp/claude-0/s/063057783081/scratchpad/compile/eobj/netstandard2.1/Editor.csproj.CoreCompileInputs.cache
+/tmp/claude-0/s/063057783081/scratchpad/compile/ebin/netstandard2.1/SonCephe.Editor.deps.json
+/tmp/claude-0/s/063057783081/scratchpad/compile/ebin/netstandard2.1/SonCephe.Editor.dll
+/tmp/claude-0/s/063057783081/scratchpad/compile/ebin/netstandard2.1/SonCephe.Editor.pdb
+/tmp/claude-0/s/063057783081/scratchpad/compile/eobj/netstandard2.1/SonCephe.Editor.dll
+/tmp/claude-0/s/063057783081/scratchpad/compile/eobj/netstandard2.1/SonCephe.Editor.pdb

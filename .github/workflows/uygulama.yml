@@ -1,0 +1,108 @@
+# SON CEPHE – iPhone (imzasız IPA) ve Android (APK) derlemesi.
+# GitHub'da: Actions -> "SON CEPHE Uygulama Derleme" -> Run workflow -> sunucu adresini yaz -> Run.
+# Bitince aynı sayfanın altındaki "Artifacts" bölümünden SonCephe_iOS_imzasiz ve SonCephe_Android dosyalarını indir.
+# Açık (public) depoda macOS dakikaları ücretsizdir; gizli depoda aylık ücretsiz dakikadan düşer.
+name: SON CEPHE Uygulama Derleme
+
+on:
+  workflow_dispatch:
+    inputs:
+      sunucu:
+        description: "Oyun sunucusu adresi (ör. wss://oyun.alanadin.com/ws veya ws://SUNUCU_IP:8080/ws). Boş: tek oyunculu"
+        required: false
+        default: ""
+      ios:
+        description: "iPhone IPA derle"
+        type: boolean
+        default: true
+      android:
+        description: "Android APK derle"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  ios:
+    if: ${{ inputs.ios }}
+    runs-on: macos-14
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Bağımlılıklar
+        run: npm install --no-audit --no-fund
+      - name: Oyunu kopyala ve sunucu adresini yaz
+        env:
+          SUNUCU: ${{ inputs.sunucu }}
+        run: bash hazirla.sh "$SUNUCU"
+      - name: iOS projesi
+        run: |
+          npx cap add ios
+          bash ios_ayarla.sh
+          npx cap sync ios
+      - name: Derle (imzasız)
+        working-directory: uygulama/ios/App
+        run: |
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 40
+          test -d build/Build/Products/Release-iphoneos/App.app
+      - name: IPA paketle
+        working-directory: uygulama/ios/App
+        run: |
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/SonCephe_imzasiz.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/SonCephe_imzasiz.ipa"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe_iOS_imzasiz
+          path: SonCephe_imzasiz.ipa
+          retention-days: 30
+
+  android:
+    if: ${{ inputs.android }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: uygulama
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Bağımlılıklar
+        run: npm install --no-audit --no-fund
+      - name: Oyunu kopyala ve sunucu adresini yaz
+        env:
+          SUNUCU: ${{ inputs.sunucu }}
+        run: bash hazirla.sh "$SUNUCU"
+      - name: Android projesi
+        run: |
+          npx cap add android
+          bash android_ayarla.sh
+          npx cap sync android
+      - name: Derle (APK)
+        working-directory: uygulama/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SonCephe.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe_Android
+          path: SonCephe.apk
+          retention-days: 30

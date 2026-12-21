@@ -1,0 +1,202 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+namespace SonCephe.EditorTools
+{
+    /// <summary>
+    /// SON CEPHE modelleri ve dokuları için otomatik içe aktarma ayarları.
+    /// - İnsan karakterler: Humanoid avatar (her biri kendi avatarı), gerçek boy ölçeği, eksen dönüşümü fırınlanmış.
+    ///   Animasyonlar Erkek'ten (ve Zombi'den) gelir; Humanoid retarget ile Aşkım ve Terörist'e aktarılır.
+    /// - Köpek: Generic rig. Silah/prop: rig yok.
+    /// - Klipler: "Armature|" öneki silinir, döngü ve root motion ayarları yapılır, Kneel_Shoot ikiye bölünür.
+    /// Ayarlar yalnızca ilk içe aktarmada yazılır; sonradan Inspector'da yapılan değişiklikler korunur.
+    /// </summary>
+    public class SCImportPostprocessor : AssetPostprocessor
+    {
+        public const string Marker = "soncephe-import-v1";
+
+        static readonly HashSet<string> Loop = new HashSet<string>
+        {
+            "Idle", "Walk_F", "Walk_L", "Crouch_Idle", "Crouch_Walk_F", "Crouch_Walk_L", "Prone_Idle", "Prone_Crawl_F",
+            "Jump_Air", "Rifle_Hold", "Rifle_Sprint", "Pistol_Hold", "Pistol_Aim", "Knife_Hold", "Grenade_Hold", "Unarmed_Arms",
+            "Freefall", "Parachute", "Vehicle_Driver", "Vehicle_Passenger", "Fire_Rifle", "Run_F", "Kneel_Aim", "Zombie_Walk",
+            "Dog_Idle", "Dog_Walk", "Dog_Run", "Dog_Sit",
+        };
+
+        /// <summary>Yatay kök hareketi pozda fırınlanmayan (averageSpeed ölçülen) yürüyüş klipleri.</summary>
+        static readonly HashSet<string> Locomotion = new HashSet<string>
+        {
+            "Walk_F", "Walk_L", "Crouch_Walk_F", "Crouch_Walk_L", "Prone_Crawl_F", "Run_F", "Zombie_Walk",
+        };
+
+        string ModelName => Path.GetFileNameWithoutExtension(assetPath);
+        bool IsOurModel => assetPath.StartsWith(SCPaths.Models + "/") && assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase);
+
+        void OnPreprocessModel()
+        {
+            if (!IsOurModel) return;
+            var mi = (ModelImporter)assetImporter;
+            if (mi.userData != null && mi.userData.Contains(Marker)) return;
+            string n = ModelName;
+
+            mi.useFileScale = true;
+            mi.bakeAxisConversion = true;
+            mi.materialImportMode = ModelImporterMaterialImportMode.None;
+            mi.importBlendShapes = false;
+            mi.importCameras = false;
+            mi.importLights = false;
+            mi.importVisibility = false;
+            mi.isReadable = false;
+            mi.importNormals = ModelImporterNormals.Import;
+            mi.importTangents = ModelImporterTangents.CalculateMikk;
+            mi.meshCompression = ModelImporterMeshCompression.Off;
+            mi.addCollider = false;
+
+            if (SCPaths.IsHuman(n))
+            {
+                mi.globalScale = SCPaths.GlobalScale[n];
+                mi.animationType = ModelImporterAnimationType.Human;
+                mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                mi.optimizeGameObjects = false;     // kemiklere yuva/IK bağlanacak
+                mi.importAnimation = n == "Erkek" || n == "Zombi";
+                mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+                mi.resampleCurves = true;
+            }
+            else if (n == SCPaths.Dog)
+            {
+                mi.globalScale = SCPaths.GlobalScale[n];
+                mi.animationType = ModelImporterAnimationType.Generic;
+                mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                mi.optimizeGameObjects = false;
+                mi.importAnimation = true;
+                mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+            }
+            else
+            {
+                mi.globalScale = 1f;
+                mi.animationType = ModelImporterAnimationType.None;
+                mi.importAnimation = false;
+            }
+            mi.userData = Marker;
+        }
+
+        void OnPreprocessAnimation()
+        {
+            if (!IsOurModel) return;
+            var mi = (ModelImporter)assetImporter;
+            if (!mi.importAnimation) return;
+            if (mi.clipAnimations != null && mi.clipAnimations.Length > 0) return; // kullanıcı ayarlarını ezme
+            bool human = mi.animationType == ModelImporterAnimationType.Human;
+            var result = new List<ModelImporterClipAnimation>();
+            foreach (var src in mi.defaultClipAnimations)
+            {
+                string clean = CleanName(src.takeName);
+                if (clean == "Kneel_Shoot")
+                {
+                    var a = Make(src, "Slide_To_Kneel", human);
+                    a.lastFrame = Mathf.Min(src.lastFrame, src.firstFrame + 48);
+                    result.Add(a);
+                    var b = Make(src, "Kneel_Aim", human);
+                    b.firstFrame = Mathf.Min(src.lastFrame - 1, src.firstFrame + 50);
+                    result.Add(b);
+                    continue;
+                }
+                result.Add(Make(src, clean, human));
+            }
+            mi.clipAnimations = result.ToArray();
+        }
+
+        public static string CleanName(string take)
+        {
+            if (string.IsNullOrEmpty(take)) return take;
+            int i = take.LastIndexOf('|');
+            return i >= 0 ? take.Substring(i + 1) : take;
+        }
+
+        static ModelImporterClipAnimation Make(ModelImporterClipAnimation src, string name, bool human)
+        {
+            var c = new ModelImporterClipAnimation
+            {
+                name = name,
+                takeName = src.takeName,
+                firstFrame = src.firstFrame,
+                lastFrame = src.lastFrame,
+                loopTime = Loop.Contains(name),
+                loopPose = false,
+                wrapMode = WrapMode.Default,
+            };
+            if (human)
+            {
+                bool loco = Locomotion.Contains(name);
+                c.lockRootRotation = true;
+                c.keepOriginalOrientation = true;
+                c.lockRootHeightY = true;
+                c.keepOriginalPositionY = true;
+                c.heightFromFeet = false;
+                c.lockRootPositionXZ = !loco;
+                c.keepOriginalPositionXZ = true;
+                // durağan döngülerde başlangıç/bitiş farkını yumuşat
+                c.loopPose = c.loopTime && !loco;
+            }
+            return c;
+        }
+
+        void OnPreprocessTexture()
+        {
+            if (!assetPath.StartsWith(SCPaths.Root + "/Art/")) return;
+            var ti = (TextureImporter)assetImporter;
+            if (!ti.importSettingsMissing) return; // yalnızca ilk içe aktarmada
+            string file = Path.GetFileNameWithoutExtension(assetPath);
+            bool ui = assetPath.StartsWith(SCPaths.UI + "/");
+            if (ui)
+            {
+                ti.textureType = TextureImporterType.Sprite;
+                ti.spriteImportMode = SpriteImportMode.Single;
+                ti.mipmapEnabled = false;
+                ti.alphaIsTransparency = true;
+                ti.sRGBTexture = true;
+                ti.maxTextureSize = 2048;
+                Mobile(ti, TextureImporterFormat.ASTC_6x6, 2048);
+                return;
+            }
+            ti.mipmapEnabled = true;
+            ti.streamingMipmaps = true;
+            ti.maxTextureSize = 2048;
+            ti.anisoLevel = 4;
+            if (file.EndsWith("_Normal"))
+            {
+                ti.textureType = TextureImporterType.NormalMap;
+                ti.sRGBTexture = false;
+                Mobile(ti, TextureImporterFormat.ASTC_6x6, 2048);
+            }
+            else if (file.EndsWith("_MetallicSmoothness"))
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
+                Mobile(ti, TextureImporterFormat.ASTC_6x6, 1024);
+            }
+            else
+            {
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = true;
+                Mobile(ti, TextureImporterFormat.ASTC_6x6, 2048);
+            }
+        }
+
+        static void Mobile(TextureImporter ti, TextureImporterFormat fmt, int max)
+        {
+            foreach (var platform in new[] { "Android", "iPhone" })
+            {
+                var s = ti.GetPlatformTextureSettings(platform);
+                s.overridden = true;
+                s.format = fmt;
+                s.maxTextureSize = max;
+                s.compressionQuality = 50;
+                ti.SetPlatformTextureSettings(s);
+            }
+        }
+    }
+}

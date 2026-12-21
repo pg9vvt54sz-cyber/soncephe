@@ -1,0 +1,22 @@
+{
+ "name": "Kamyon_Enkaz_1",
+ "cat": "enkaz",
+ "dims": [
+  3.49,
+  8.0,
+  3.65
+ ],
+ "scale": 8.0,
+ "tris": {
+  "LOD0": 57324,
+  "LOD1": 10000,
+  "LOD2": 1200,
+  "COL": 1500
+ },
+ "textures": {
+  "baseColor": "Kamyon_Enkaz_1_BaseColor.png",
+  "normal": "Kamyon_Enkaz_1_Normal.png",
+  "metallicSmoothness": "Kamyon_Enkaz_1_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

@@ -1,0 +1,22 @@
+{
+ "name": "Depo_Tripo_1",
+ "cat": "depo",
+ "dims": [
+  30.0,
+  16.89,
+  5.56
+ ],
+ "scale": 28.3515,
+ "tris": {
+  "LOD0": 59462,
+  "LOD1": 12000,
+  "LOD2": 1500,
+  "COL": 2500
+ },
+ "textures": {
+  "baseColor": "Depo_Tripo_1_BaseColor.png",
+  "normal": "Depo_Tripo_1_Normal.png",
+  "metallicSmoothness": "Depo_Tripo_1_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

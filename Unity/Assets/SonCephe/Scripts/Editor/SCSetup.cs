@@ -1,0 +1,243 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text;
+using SonCephe.Core;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+namespace SonCephe.EditorTools
+{
+    /// <summary>
+    /// Tek tıkla kurulum: "Son Cephe/Kurulumu Çalıştır".
+    /// Katmanlar → oyuncu ayarları (Android/iOS, yatay ekran, IL2CPP ARM64, Vulkan/Metal, mikrofon izni metni) →
+    /// URP → model ayarları ve avatar doğrulama → malzemeler → Animator'lar → prefablar → test sahnesi.
+    /// Proje ilk açıldığında (test sahnesi yoksa) otomatik çalışır.
+    /// </summary>
+    [InitializeOnLoad]
+    public static class SCSetup
+    {
+        const string AutoKey = "SonCephe.AutoSetupDone.";
+
+        static SCSetup()
+        {
+            EditorApplication.delayCall += TryAutoRun;
+        }
+
+        static void TryAutoRun()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += TryAutoRun; return; }
+            string key = AutoKey + Application.dataPath.GetHashCode();
+            if (!EditorPrefs.GetBool(key, false) && !File.Exists(SCPaths.TestScene) && File.Exists(SCPaths.ModelPath("Erkek")))
+            {
+                EditorPrefs.SetBool(key, true);
+                Debug.Log("[SonCephe] İlk açılış: kurulum otomatik çalıştırılıyor…");
+                RunAll(false);
+            }
+            // Aşama 2: harita bir kez otomatik kurulur (karakter kurulumundan sonra; araç prefabları gerekir)
+            string mapKey = key + ".Harita";
+            if (!EditorPrefs.GetBool(mapKey, false) && File.Exists(SCPaths.TestScene) && !File.Exists(SCMapBuilder.MasterScene)
+                && File.Exists(SCMapBuilder.ArtMap + "/Duzen/_harita_duzeni.json"))
+            {
+                EditorPrefs.SetBool(mapKey, true);
+                Debug.Log("[SonCephe] Harita ilk kez kuruluyor (birkaç dakika sürebilir)…");
+                SCMapBuilder.BuildAllAuto();
+            }
+            // Aşama 6: harita kurulduktan sonra lobi, haritanın gerçek modelleriyle bir kez yeniden kurulur
+            string lobbyKey = key + ".Lobi2";
+            if (!EditorPrefs.GetBool(lobbyKey, false) && File.Exists(SCMapBuilder.MasterScene))
+            {
+                EditorPrefs.SetBool(lobbyKey, true);
+                SCPhase6Integration.BuildLobbyScene();
+            }
+        }
+
+        [MenuItem("Son Cephe/Kurulumu Çalıştır", priority = 0)]
+        public static void RunAllMenu() => RunAll(true);
+
+        [MenuItem("Son Cephe/Test Sahnesini Aç", priority = 1)]
+        public static void OpenTestScene()
+        {
+            if (!File.Exists(SCPaths.TestScene)) { RunAll(true); return; }
+            if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(SCPaths.TestScene);
+        }
+
+        [MenuItem("Son Cephe/Araçlar/Sadece Animator'ları Yeniden Kur")]
+        public static void RebuildAnimators()
+        {
+            var r = SCAnimatorBuilder.BuildHuman();
+            SCAnimatorBuilder.BuildZombie(r.missing);
+            SCAnimatorBuilder.BuildDog(r.missing);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[SonCephe] Animator'lar kuruldu. Eksik klip: " + (r.missing.Count == 0 ? "yok" : string.Join(", ", r.missing)));
+        }
+
+        public static void RunAll(bool interactive)
+        {
+            var log = new StringBuilder();
+            try
+            {
+                Step("Katmanlar", 0.05f); EnsureLayers(log);
+                Step("Oyuncu ayarları", 0.1f); PlayerSettingsSetup(log);
+                Step("URP", 0.15f); EnsureURP(log);
+                Step("Modeller", 0.25f); EnsureModelImport(log);
+                Step("Avatarlar", 0.35f); log.AppendLine("Avatarlar:\n" + SCAvatarTools.ValidateAndFix(true));
+                Step("Malzemeler", 0.45f); SCMaterialBuilder.BuildAll(); log.AppendLine("Malzemeler: URP/Lit PBR oluşturuldu.");
+                Step("Animator", 0.55f);
+                var anim = SCAnimatorBuilder.BuildHuman();
+                SCAnimatorBuilder.BuildZombie(anim.missing);
+                SCAnimatorBuilder.BuildDog(anim.missing);
+                log.AppendLine("Animator: SC_Insan, SC_Zombi, SC_Kopek. Eksik klip: " + (anim.missing.Count == 0 ? "yok" : string.Join(", ", anim.missing)));
+                log.AppendLine($"Blend tree hızları (normalize): ayakta {anim.standMax:0.00}, çömelme {anim.crouchMax:0.00}, yatma {anim.proneMax:0.00}");
+                Step("Prefablar", 0.7f);
+                foreach (var l in SCPrefabBuilder.BuildAll(anim)) log.AppendLine(l);
+                Step("Test sahnesi", 0.85f);
+                SCSceneBuilder.Build();
+                log.AppendLine("Test sahnesi: " + SCPaths.TestScene);
+                Step("Lobi", 0.92f);
+                SCPhase6Integration.BuildLobbyScene();
+                log.AppendLine("Lobi sahnesi: " + SCPhase6Integration.LobbyScene);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogException(e);
+                log.AppendLine("HATA: " + e.Message);
+            }
+            finally { EditorUtility.ClearProgressBar(); }
+            Debug.Log("[SonCephe] Kurulum özeti:\n" + log);
+            if (interactive) EditorUtility.DisplayDialog("Son Cephe – Kurulum", log.ToString(), "Tamam");
+        }
+
+        static void Step(string name, float p) => EditorUtility.DisplayProgressBar("Son Cephe – Kurulum", name + "…", p);
+
+        // ------------------------------------------------------------ katmanlar
+        public static void EnsureLayers(StringBuilder log)
+        {
+            var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset");
+            if (assets == null || assets.Length == 0) return;
+            var so = new SerializedObject(assets[0]);
+            var layers = so.FindProperty("layers");
+            var added = new List<string>();
+            foreach (var name in SCLayers.All)
+            {
+                bool exists = false;
+                for (int i = 0; i < layers.arraySize; i++) if (layers.GetArrayElementAtIndex(i).stringValue == name) { exists = true; break; }
+                if (exists) continue;
+                for (int i = SCLayers.FirstLayerIndex; i < layers.arraySize; i++)
+                {
+                    var sp = layers.GetArrayElementAtIndex(i);
+                    if (string.IsNullOrEmpty(sp.stringValue)) { sp.stringValue = name; added.Add(name + "=" + i); break; }
+                }
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            log.AppendLine("Katmanlar: " + (added.Count == 0 ? "hazır" : string.Join(", ", added)));
+        }
+
+        // ------------------------------------------------------------ oyuncu ayarları
+        public static void PlayerSettingsSetup(StringBuilder log)
+        {
+            PlayerSettings.companyName = "SonCephe";
+            PlayerSettings.productName = "Son Cephe";
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.soncephe.oyun");
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.soncephe.oyun");
+            PlayerSettings.bundleVersion = "0.1.0";
+
+            // yalnızca yatay ekran
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            PlayerSettings.Android.minSdkVersion = (AndroidSdkVersions)26;
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.iOS, new[] { GraphicsDeviceType.Metal });
+            PlayerSettings.iOS.targetOSVersionString = "13.0";
+            PlayerSettings.iOS.microphoneUsageDescription = "Takım arkadaşlarınla sesli konuşabilmen için mikrofon kullanılır. Mikrofon yalnızca sen açtığında çalışır.";
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
+
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(SCPaths.UI + "/Ikon.png");
+            if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+            log.AppendLine("Oyuncu ayarları: Son Cephe, com.soncephe.oyun, yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 13+.");
+        }
+
+        // ------------------------------------------------------------ URP
+        public static void EnsureURP(StringBuilder log)
+        {
+            var current = GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset;
+            if (current != null) { log.AppendLine("URP: mevcut varlık kullanılıyor (" + current.name + ")."); ApplyToQuality(current); return; }
+            Directory.CreateDirectory(SCPaths.Settings);
+            string rdPath = SCPaths.Settings + "/SC_URP_Renderer.asset";
+            string assetPath = SCPaths.Settings + "/SC_URP_Mobil.asset";
+            var rd = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(rdPath);
+            if (rd == null)
+            {
+                rd = ScriptableObject.CreateInstance<UniversalRendererData>();
+                AssetDatabase.CreateAsset(rd, rdPath);
+            }
+            if (rd.postProcessData == null)
+                rd.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            EditorUtility.SetDirty(rd);
+            var asset = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(assetPath);
+            if (asset == null)
+            {
+                asset = UniversalRenderPipelineAsset.Create(rd);
+                AssetDatabase.CreateAsset(asset, assetPath);
+            }
+            asset.supportsHDR = true;
+            asset.msaaSampleCount = 1;
+            asset.renderScale = 1f;
+            asset.shadowDistance = 60f;
+            asset.shadowCascadeCount = 2;
+            EditorUtility.SetDirty(asset);
+            GraphicsSettings.defaultRenderPipeline = asset;
+            ApplyToQuality(asset);
+            AssetDatabase.SaveAssets();
+            log.AppendLine("URP: SC_URP_Mobil oluşturuldu ve etkinleştirildi.");
+        }
+
+        static void ApplyToQuality(RenderPipelineAsset asset)
+        {
+            int cur = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                if (QualitySettings.renderPipeline == null) QualitySettings.renderPipeline = asset;
+            }
+            QualitySettings.SetQualityLevel(cur, false);
+        }
+
+        // ------------------------------------------------------------ modeller
+        static void EnsureModelImport(StringBuilder log)
+        {
+            int re = 0;
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { SCPaths.Models }))
+            {
+                string path = AssetDatabase.GUIDToAssetPath(guid);
+                if (!(AssetImporter.GetAtPath(path) is ModelImporter mi)) continue;
+                if (mi.userData != null && mi.userData.Contains(SCImportPostprocessor.Marker)) continue;
+                // proje SON CEPHE betikleri derlenmeden önce içe aktarılmış: ayarları yeniden uygula
+                mi.userData = "";
+                mi.clipAnimations = new ModelImporterClipAnimation[0];
+                mi.SaveAndReimport();
+                re++;
+            }
+            foreach (var n in SCPaths.Humans)
+                if (!File.Exists(SCPaths.ModelPath(n))) log.AppendLine("EKSİK MODEL: " + n);
+            log.AppendLine("Modeller: içe aktarma ayarları " + (re == 0 ? "doğru" : re + " model yeniden içe aktarıldı"));
+        }
+    }
+}

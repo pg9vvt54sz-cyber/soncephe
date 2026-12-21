@@ -1,0 +1,754 @@
+{
+ "hucreler": [
+  {
+   "dosya": "Yol_2_0.fbx",
+   "hucre": [
+    2,
+    0
+   ],
+   "koken": [
+    512,
+    0,
+    0
+   ],
+   "tris": 52,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_0.fbx",
+   "hucre": [
+    3,
+    0
+   ],
+   "koken": [
+    768,
+    0,
+    0
+   ],
+   "tris": 238,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_0.fbx",
+   "hucre": [
+    4,
+    0
+   ],
+   "koken": [
+    1024,
+    0,
+    0
+   ],
+   "tris": 268,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_0.fbx",
+   "hucre": [
+    5,
+    0
+   ],
+   "koken": [
+    1280,
+    0,
+    0
+   ],
+   "tris": 52,
+   "su": false
+  },
+  {
+   "dosya": "Yol_0_1.fbx",
+   "hucre": [
+    0,
+    1
+   ],
+   "koken": [
+    0,
+    0,
+    256
+   ],
+   "tris": 16,
+   "su": false
+  },
+  {
+   "dosya": "Yol_1_1.fbx",
+   "hucre": [
+    1,
+    1
+   ],
+   "koken": [
+    256,
+    0,
+    256
+   ],
+   "tris": 64,
+   "su": false
+  },
+  {
+   "dosya": "Yol_2_1.fbx",
+   "hucre": [
+    2,
+    1
+   ],
+   "koken": [
+    512,
+    0,
+    256
+   ],
+   "tris": 314,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_1.fbx",
+   "hucre": [
+    3,
+    1
+   ],
+   "koken": [
+    768,
+    0,
+    256
+   ],
+   "tris": 1280,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_1.fbx",
+   "hucre": [
+    4,
+    1
+   ],
+   "koken": [
+    1024,
+    0,
+    256
+   ],
+   "tris": 1280,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_1.fbx",
+   "hucre": [
+    5,
+    1
+   ],
+   "koken": [
+    1280,
+    0,
+    256
+   ],
+   "tris": 350,
+   "su": false
+  },
+  {
+   "dosya": "Yol_6_1.fbx",
+   "hucre": [
+    6,
+    1
+   ],
+   "koken": [
+    1536,
+    0,
+    256
+   ],
+   "tris": 28,
+   "su": false
+  },
+  {
+   "dosya": "Yol_0_2.fbx",
+   "hucre": [
+    0,
+    2
+   ],
+   "koken": [
+    0,
+    0,
+    512
+   ],
+   "tris": 24,
+   "su": false
+  },
+  {
+   "dosya": "Yol_1_2.fbx",
+   "hucre": [
+    1,
+    2
+   ],
+   "koken": [
+    256,
+    0,
+    512
+   ],
+   "tris": 96,
+   "su": false
+  },
+  {
+   "dosya": "Yol_2_2.fbx",
+   "hucre": [
+    2,
+    2
+   ],
+   "koken": [
+    512,
+    0,
+    512
+   ],
+   "tris": 330,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_2.fbx",
+   "hucre": [
+    3,
+    2
+   ],
+   "koken": [
+    768,
+    0,
+    512
+   ],
+   "tris": 1124,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_2.fbx",
+   "hucre": [
+    4,
+    2
+   ],
+   "koken": [
+    1024,
+    0,
+    512
+   ],
+   "tris": 1124,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_2.fbx",
+   "hucre": [
+    5,
+    2
+   ],
+   "koken": [
+    1280,
+    0,
+    512
+   ],
+   "tris": 348,
+   "su": false
+  },
+  {
+   "dosya": "Yol_6_2.fbx",
+   "hucre": [
+    6,
+    2
+   ],
+   "koken": [
+    1536,
+    0,
+    512
+   ],
+   "tris": 32,
+   "su": false
+  },
+  {
+   "dosya": "Yol_0_3.fbx",
+   "hucre": [
+    0,
+    3
+   ],
+   "koken": [
+    0,
+    0,
+    768
+   ],
+   "tris": 24,
+   "su": false
+  },
+  {
+   "dosya": "Yol_1_3.fbx",
+   "hucre": [
+    1,
+    3
+   ],
+   "koken": [
+    256,
+    0,
+    768
+   ],
+   "tris": 96,
+   "su": false
+  },
+  {
+   "dosya": "Yol_2_3.fbx",
+   "hucre": [
+    2,
+    3
+   ],
+   "koken": [
+    512,
+    0,
+    768
+   ],
+   "tris": 82,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_3.fbx",
+   "hucre": [
+    3,
+    3
+   ],
+   "koken": [
+    768,
+    0,
+    768
+   ],
+   "tris": 1168,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_3.fbx",
+   "hucre": [
+    4,
+    3
+   ],
+   "koken": [
+    1024,
+    0,
+    768
+   ],
+   "tris": 1346,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_3.fbx",
+   "hucre": [
+    5,
+    3
+   ],
+   "koken": [
+    1280,
+    0,
+    768
+   ],
+   "tris": 416,
+   "su": false
+  },
+  {
+   "dosya": "Yol_6_3.fbx",
+   "hucre": [
+    6,
+    3
+   ],
+   "koken": [
+    1536,
+    0,
+    768
+   ],
+   "tris": 406,
+   "su": false
+  },
+  {
+   "dosya": "Yol_7_3.fbx",
+   "hucre": [
+    7,
+    3
+   ],
+   "koken": [
+    1792,
+    0,
+    768
+   ],
+   "tris": 154,
+   "su": false
+  },
+  {
+   "dosya": "Yol_0_4.fbx",
+   "hucre": [
+    0,
+    4
+   ],
+   "koken": [
+    0,
+    0,
+    1024
+   ],
+   "tris": 24,
+   "su": false
+  },
+  {
+   "dosya": "Yol_1_4.fbx",
+   "hucre": [
+    1,
+    4
+   ],
+   "koken": [
+    256,
+    0,
+    1024
+   ],
+   "tris": 96,
+   "su": false
+  },
+  {
+   "dosya": "Yol_2_4.fbx",
+   "hucre": [
+    2,
+    4
+   ],
+   "koken": [
+    512,
+    0,
+    1024
+   ],
+   "tris": 328,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_4.fbx",
+   "hucre": [
+    3,
+    4
+   ],
+   "koken": [
+    768,
+    0,
+    1024
+   ],
+   "tris": 1124,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_4.fbx",
+   "hucre": [
+    4,
+    4
+   ],
+   "koken": [
+    1024,
+    0,
+    1024
+   ],
+   "tris": 1124,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_4.fbx",
+   "hucre": [
+    5,
+    4
+   ],
+   "koken": [
+    1280,
+    0,
+    1024
+   ],
+   "tris": 348,
+   "su": false
+  },
+  {
+   "dosya": "Yol_0_5.fbx",
+   "hucre": [
+    0,
+    5
+   ],
+   "koken": [
+    0,
+    0,
+    1280
+   ],
+   "tris": 8,
+   "su": false
+  },
+  {
+   "dosya": "Yol_1_5.fbx",
+   "hucre": [
+    1,
+    5
+   ],
+   "koken": [
+    256,
+    0,
+    1280
+   ],
+   "tris": 32,
+   "su": false
+  },
+  {
+   "dosya": "Yol_2_5.fbx",
+   "hucre": [
+    2,
+    5
+   ],
+   "koken": [
+    512,
+    0,
+    1280
+   ],
+   "tris": 48,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_5.fbx",
+   "hucre": [
+    3,
+    5
+   ],
+   "koken": [
+    768,
+    0,
+    1280
+   ],
+   "tris": 1108,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_5.fbx",
+   "hucre": [
+    4,
+    5
+   ],
+   "koken": [
+    1024,
+    0,
+    1280
+   ],
+   "tris": 1108,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_5.fbx",
+   "hucre": [
+    5,
+    5
+   ],
+   "koken": [
+    1280,
+    0,
+    1280
+   ],
+   "tris": 34,
+   "su": false
+  },
+  {
+   "dosya": "Yol_6_5.fbx",
+   "hucre": [
+    6,
+    5
+   ],
+   "koken": [
+    1536,
+    0,
+    1280
+   ],
+   "tris": 32,
+   "su": false
+  },
+  {
+   "dosya": "Yol_7_5.fbx",
+   "hucre": [
+    7,
+    5
+   ],
+   "koken": [
+    1792,
+    0,
+    1280
+   ],
+   "tris": 12,
+   "su": false
+  },
+  {
+   "dosya": "Yol_0_6.fbx",
+   "hucre": [
+    0,
+    6
+   ],
+   "koken": [
+    0,
+    0,
+    1536
+   ],
+   "tris": 0,
+   "su": true
+  },
+  {
+   "dosya": "Yol_1_6.fbx",
+   "hucre": [
+    1,
+    6
+   ],
+   "koken": [
+    256,
+    0,
+    1536
+   ],
+   "tris": 0,
+   "su": true
+  },
+  {
+   "dosya": "Yol_2_6.fbx",
+   "hucre": [
+    2,
+    6
+   ],
+   "koken": [
+    512,
+    0,
+    1536
+   ],
+   "tris": 24,
+   "su": true
+  },
+  {
+   "dosya": "Yol_3_6.fbx",
+   "hucre": [
+    3,
+    6
+   ],
+   "koken": [
+    768,
+    0,
+    1536
+   ],
+   "tris": 122,
+   "su": true
+  },
+  {
+   "dosya": "Yol_4_6.fbx",
+   "hucre": [
+    4,
+    6
+   ],
+   "koken": [
+    1024,
+    0,
+    1536
+   ],
+   "tris": 120,
+   "su": true
+  },
+  {
+   "dosya": "Yol_5_6.fbx",
+   "hucre": [
+    5,
+    6
+   ],
+   "koken": [
+    1280,
+    0,
+    1536
+   ],
+   "tris": 0,
+   "su": true
+  },
+  {
+   "dosya": "Yol_6_6.fbx",
+   "hucre": [
+    6,
+    6
+   ],
+   "koken": [
+    1536,
+    0,
+    1536
+   ],
+   "tris": 0,
+   "su": true
+  },
+  {
+   "dosya": "Yol_7_6.fbx",
+   "hucre": [
+    7,
+    6
+   ],
+   "koken": [
+    1792,
+    0,
+    1536
+   ],
+   "tris": 0,
+   "su": true
+  },
+  {
+   "dosya": "Yol_2_7.fbx",
+   "hucre": [
+    2,
+    7
+   ],
+   "koken": [
+    512,
+    0,
+    1792
+   ],
+   "tris": 52,
+   "su": false
+  },
+  {
+   "dosya": "Yol_3_7.fbx",
+   "hucre": [
+    3,
+    7
+   ],
+   "koken": [
+    768,
+    0,
+    1792
+   ],
+   "tris": 62,
+   "su": false
+  },
+  {
+   "dosya": "Yol_4_7.fbx",
+   "hucre": [
+    4,
+    7
+   ],
+   "koken": [
+    1024,
+    0,
+    1792
+   ],
+   "tris": 32,
+   "su": false
+  },
+  {
+   "dosya": "Yol_5_7.fbx",
+   "hucre": [
+    5,
+    7
+   ],
+   "koken": [
+    1280,
+    0,
+    1792
+   ],
+   "tris": 18,
+   "su": false
+  }
+ ],
+ "kopruler": [
+  {
+   "dosya": "Kuzey_Koprusu_Yikik.fbx",
+   "konum": [
+    1024.0,
+    0,
+    1644.8
+   ],
+   "tris": 1354,
+   "yikik": true
+  },
+  {
+   "dosya": "Bati_Koprusu.fbx",
+   "konum": [
+    600.0,
+    0,
+    1708.6
+   ],
+   "tris": 182,
+   "yikik": false
+  }
+ ]
+}

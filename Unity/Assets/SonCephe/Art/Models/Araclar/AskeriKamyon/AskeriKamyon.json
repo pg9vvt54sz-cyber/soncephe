@@ -1,0 +1,206 @@
+{
+ "id": "AskeriKamyon",
+ "displayName": "Askerî Kamyon",
+ "kind": 1,
+ "mass": 9000,
+ "size": {
+  "x": 2.866,
+  "y": 3.111,
+  "z": 6.999
+ },
+ "centerOfMass": {
+  "x": 0,
+  "y": 1.0,
+  "z": 0.2
+ },
+ "maxHealth": 1800,
+ "fuelCapacity": 250,
+ "fuelPerKm": 0.5,
+ "maxSpeedKmh": 85,
+ "enginePower": 1.3,
+ "wheels": [
+  {
+   "name": "Teker_0",
+   "pos": {
+    "x": -0.897,
+    "y": 0.586,
+    "z": 2.441
+   },
+   "radius": 0.586,
+   "width": 0.376,
+   "steer": true,
+   "drive": true
+  },
+  {
+   "name": "Teker_1",
+   "pos": {
+    "x": 0.897,
+    "y": 0.586,
+    "z": 2.441
+   },
+   "radius": 0.586,
+   "width": 0.376,
+   "steer": true,
+   "drive": true
+  },
+  {
+   "name": "Teker_2",
+   "pos": {
+    "x": -0.897,
+    "y": 0.586,
+    "z": -1.048
+   },
+   "radius": 0.586,
+   "width": 0.376,
+   "steer": false,
+   "drive": true
+  },
+  {
+   "name": "Teker_3",
+   "pos": {
+    "x": 0.897,
+    "y": 0.586,
+    "z": -1.048
+   },
+   "radius": 0.586,
+   "width": 0.376,
+   "steer": false,
+   "drive": true
+  },
+  {
+   "name": "Teker_4",
+   "pos": {
+    "x": -0.897,
+    "y": 0.586,
+    "z": -2.376
+   },
+   "radius": 0.586,
+   "width": 0.376,
+   "steer": false,
+   "drive": true
+  },
+  {
+   "name": "Teker_5",
+   "pos": {
+    "x": 0.897,
+    "y": 0.586,
+    "z": -2.376
+   },
+   "radius": 0.586,
+   "width": 0.376,
+   "steer": false,
+   "drive": true
+  }
+ ],
+ "seats": [
+  {
+   "role": 0,
+   "pos": {
+    "x": -0.42,
+    "y": 1.45,
+    "z": 1.3
+   },
+   "yaw": 0,
+   "exit": {
+    "x": -1.9,
+    "y": 0,
+    "z": 1.3
+   },
+   "exposed": false
+  },
+  {
+   "role": 1,
+   "pos": {
+    "x": 0.42,
+    "y": 1.45,
+    "z": 1.3
+   },
+   "yaw": 0,
+   "exit": {
+    "x": 1.9,
+    "y": 0,
+    "z": 1.3
+   },
+   "exposed": false
+  },
+  {
+   "role": 1,
+   "pos": {
+    "x": -0.8,
+    "y": 1.6,
+    "z": -1.2
+   },
+   "yaw": 90,
+   "exit": {
+    "x": -0.5,
+    "y": 0,
+    "z": -4.1
+   },
+   "exposed": true
+  },
+  {
+   "role": 1,
+   "pos": {
+    "x": 0.8,
+    "y": 1.6,
+    "z": -2.2
+   },
+   "yaw": -90,
+   "exit": {
+    "x": 0.5,
+    "y": 0,
+    "z": -4.1
+   },
+   "exposed": true
+  }
+ ],
+ "rotors": [],
+ "turretPivot": {
+  "x": 0,
+  "y": 0,
+  "z": 0
+ },
+ "muzzle": {
+  "x": 0,
+  "y": 0,
+  "z": 0
+ },
+ "weaponId": "",
+ "cameraOffset": {
+  "x": 0,
+  "y": 4.0,
+  "z": -11.0
+ },
+ "smokePoint": {
+  "x": 0.95,
+  "y": 2.4,
+  "z": 0.9
+ },
+ "materials": {
+  "AskeriKamyon_Govde": {
+   "baseColor": "AskeriKamyon_BaseColor.png",
+   "normal": "AskeriKamyon_Normal.png",
+   "metallicSmoothness": "AskeriKamyon_MetallicSmoothness.png",
+   "enkazBaseColor": "AskeriKamyon_Enkaz_BaseColor.png"
+  },
+  "AskeriKamyon_Parca": {
+   "baseColor": "AskeriKamyon_Parca_BaseColor.png",
+   "normal": "AskeriKamyon_Parca_Normal.png",
+   "metallicSmoothness": "AskeriKamyon_Parca_MetallicSmoothness.png"
+  },
+  "AskeriKamyon_Enkaz": {
+   "baseColor": "AskeriKamyon_Enkaz_BaseColor.png",
+   "normal": "AskeriKamyon_Normal.png"
+  }
+ },
+ "tris": {
+  "LOD0": 37999,
+  "LOD1": 9499,
+  "LOD2": 2279,
+  "COL": 240,
+  "Enkaz": 7440,
+  "Teker": 560,
+  "parca": 0
+ },
+ "source": "Tripo Studio text-to-3D (HD) + Blender işleme (Tools/HaritaUretici/vehicle_proc.py); tekerlek/kule/pervane prosedürel"
+}

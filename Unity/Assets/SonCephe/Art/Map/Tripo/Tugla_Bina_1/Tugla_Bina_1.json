@@ -1,0 +1,22 @@
+{
+ "name": "Tugla_Bina_1",
+ "cat": "dukkan",
+ "dims": [
+  20.0,
+  14.62,
+  7.79
+ ],
+ "scale": 17.8849,
+ "tris": {
+  "LOD0": 57240,
+  "LOD1": 12000,
+  "LOD2": 1500,
+  "COL": 2500
+ },
+ "textures": {
+  "baseColor": "Tugla_Bina_1_BaseColor.png",
+  "normal": "Tugla_Bina_1_Normal.png",
+  "metallicSmoothness": "Tugla_Bina_1_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

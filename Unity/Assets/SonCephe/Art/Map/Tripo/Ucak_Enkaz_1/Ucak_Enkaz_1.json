@@ -1,0 +1,22 @@
+{
+ "name": "Ucak_Enkaz_1",
+ "cat": "enkaz",
+ "dims": [
+  31.26,
+  34.0,
+  15.05
+ ],
+ "scale": 34.0,
+ "tris": {
+  "LOD0": 59828,
+  "LOD1": 14000,
+  "LOD2": 1800,
+  "COL": 3000
+ },
+ "textures": {
+  "baseColor": "Ucak_Enkaz_1_BaseColor.png",
+  "normal": "Ucak_Enkaz_1_Normal.png",
+  "metallicSmoothness": "Ucak_Enkaz_1_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

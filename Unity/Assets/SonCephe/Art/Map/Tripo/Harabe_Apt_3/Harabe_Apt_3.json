@@ -1,0 +1,22 @@
+{
+ "name": "Harabe_Apt_3",
+ "cat": "harabe",
+ "dims": [
+  17.13,
+  16.92,
+  19.5
+ ],
+ "scale": 19.5,
+ "tris": {
+  "LOD0": 74814,
+  "LOD1": 13999,
+  "LOD2": 1800,
+  "COL": 3000
+ },
+ "textures": {
+  "baseColor": "Harabe_Apt_3_BaseColor.png",
+  "normal": "Harabe_Apt_3_Normal.png",
+  "metallicSmoothness": "Harabe_Apt_3_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

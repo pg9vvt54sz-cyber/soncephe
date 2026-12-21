@@ -1,0 +1,1245 @@
+{
+ "Sokak_Lambasi": {
+  "name": "Sokak_Lambasi",
+  "cat": "sokak",
+  "dims": [
+   2.43,
+   0.36,
+   8.55
+  ],
+  "bounds_unity": [
+   [
+    0.18,
+    0.0,
+    0.18
+   ],
+   [
+    -2.25,
+    8.55,
+    -0.18
+   ]
+  ],
+  "tris": {
+   "LOD0": 200,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [
+   {
+    "pos": [
+     -1.9,
+     8.2,
+     0
+    ],
+    "kind": "sokak",
+    "range": 18,
+    "intensity": 1.0,
+    "flicker": false
+   }
+  ],
+  "notes": ""
+ },
+ "Sokak_Lambasi_Bozuk": {
+  "name": "Sokak_Lambasi_Bozuk",
+  "cat": "sokak",
+  "dims": [
+   2.43,
+   0.36,
+   8.55
+  ],
+  "bounds_unity": [
+   [
+    0.18,
+    0.0,
+    0.18
+   ],
+   [
+    -2.25,
+    8.55,
+    -0.18
+   ]
+  ],
+  "tris": {
+   "LOD0": 200,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [
+   {
+    "pos": [
+     -1.9,
+     8.2,
+     0
+    ],
+    "kind": "sokak",
+    "range": 14,
+    "intensity": 0.6,
+    "flicker": true
+   }
+  ],
+  "notes": "lamba kırık; gece titreyen ışık için flicker=true"
+ },
+ "Sokak_Lambasi_Egik": {
+  "name": "Sokak_Lambasi_Egik",
+  "cat": "sokak",
+  "dims": [
+   5.1,
+   0.36,
+   7.47
+  ],
+  "bounds_unity": [
+   [
+    0.18,
+    0.0,
+    0.18
+   ],
+   [
+    -4.916,
+    7.474,
+    -0.18
+   ]
+  ],
+  "tris": {
+   "LOD0": 236,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "eğilmiş direk, lamba bozuk"
+ },
+ "Elektrik_Diregi": {
+  "name": "Elektrik_Diregi",
+  "cat": "sokak",
+  "dims": [
+   2.2,
+   0.34,
+   10.0
+  ],
+  "bounds_unity": [
+   [
+    1.1,
+    0.0,
+    0.17
+   ],
+   [
+    -1.1,
+    10.0,
+    -0.17
+   ]
+  ],
+  "tris": {
+   "LOD0": 172,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Elektrik_Diregi_Trafolu": {
+  "name": "Elektrik_Diregi_Trafolu",
+  "cat": "sokak",
+  "dims": [
+   2.2,
+   0.95,
+   10.0
+  ],
+  "bounds_unity": [
+   [
+    1.1,
+    0.0,
+    0.17
+   ],
+   [
+    -1.1,
+    10.0,
+    -0.78
+   ]
+  ],
+  "tris": {
+   "LOD0": 312,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "trafolu direk"
+ },
+ "Elektrik_Diregi_Yatik": {
+  "name": "Elektrik_Diregi_Yatik",
+  "cat": "sokak",
+  "dims": [
+   2.2,
+   3.35,
+   9.59
+  ],
+  "bounds_unity": [
+   [
+    1.1,
+    -0.053,
+    3.185
+   ],
+   [
+    -1.1,
+    9.541,
+    -0.162
+   ]
+  ],
+  "tris": {
+   "LOD0": 172,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "18° yatmış"
+ },
+ "Beton_Bariyer": {
+  "name": "Beton_Bariyer",
+  "cat": "bariyer",
+  "dims": [
+   3.0,
+   0.62,
+   0.81
+  ],
+  "bounds_unity": [
+   [
+    1.5,
+    0.0,
+    0.31
+   ],
+   [
+    -1.5,
+    0.81,
+    -0.31
+   ]
+  ],
+  "tris": {
+   "LOD0": 52,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Beton_Bariyer_Kirmizi": {
+  "name": "Beton_Bariyer_Kirmizi",
+  "cat": "bariyer",
+  "dims": [
+   3.0,
+   0.62,
+   0.81
+  ],
+  "bounds_unity": [
+   [
+    1.5,
+    0.0,
+    0.31
+   ],
+   [
+    -1.5,
+    0.81,
+    -0.31
+   ]
+  ],
+  "tris": {
+   "LOD0": 52,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Beton_Bariyer_Kirik": {
+  "name": "Beton_Bariyer_Kirik",
+  "cat": "bariyer",
+  "dims": [
+   3.16,
+   0.62,
+   0.85
+  ],
+  "bounds_unity": [
+   [
+    1.5,
+    0.0,
+    0.31
+   ],
+   [
+    -1.656,
+    0.854,
+    -0.31
+   ]
+  ],
+  "tris": {
+   "LOD0": 96,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Kum_Torbasi_Duz": {
+  "name": "Kum_Torbasi_Duz",
+  "cat": "askeri",
+  "dims": [
+   2.84,
+   0.71,
+   0.53
+  ],
+  "bounds_unity": [
+   [
+    1.515,
+    0.0,
+    0.354
+   ],
+   [
+    -1.321,
+    0.53,
+    -0.353
+   ]
+  ],
+  "tris": {
+   "LOD0": 1188,
+   "LOD1": 475,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Kum_Torbasi_Alcak": {
+  "name": "Kum_Torbasi_Alcak",
+  "cat": "askeri",
+  "dims": [
+   1.71,
+   0.71,
+   0.4
+  ],
+  "bounds_unity": [
+   [
+    1.1,
+    0.0,
+    0.353
+   ],
+   [
+    -0.607,
+    0.4,
+    -0.353
+   ]
+  ],
+  "tris": {
+   "LOD0": 572,
+   "LOD1": 228,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Kum_Torbasi_Mevzi": {
+  "name": "Kum_Torbasi_Mevzi",
+  "cat": "askeri",
+  "dims": [
+   4.11,
+   3.67,
+   0.79
+  ],
+  "bounds_unity": [
+   [
+    2.055,
+    0.0,
+    1.612
+   ],
+   [
+    -2.057,
+    0.79,
+    -2.056
+   ]
+  ],
+  "tris": {
+   "LOD0": 5544,
+   "LOD1": 2217,
+   "COL": 144
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "mevzi; giriş -y (Unity +z) tarafında"
+ },
+ "Tanksavar_Kirpi": {
+  "name": "Tanksavar_Kirpi",
+  "cat": "askeri",
+  "dims": [
+   1.58,
+   1.58,
+   1.18
+  ],
+  "bounds_unity": [
+   [
+    0.791,
+    0.006,
+    0.791
+   ],
+   [
+    -0.791,
+    1.191,
+    -0.791
+   ]
+  ],
+  "tris": {
+   "LOD0": 116,
+   "COL": 36
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Dikenli_Tel": {
+  "name": "Dikenli_Tel",
+  "cat": "askeri",
+  "dims": [
+   4.05,
+   0.91,
+   1.0
+  ],
+  "bounds_unity": [
+   [
+    2.025,
+    0.0,
+    0.456
+   ],
+   [
+    -2.02,
+    1.0,
+    -0.454
+   ]
+  ],
+  "tris": {
+   "LOD0": 2130,
+   "LOD1": 1065,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "dikenli tel; COL sadece engel (oyuncu üstünden atlayamaz)"
+ },
+ "Konteyner_Mavi": {
+  "name": "Konteyner_Mavi",
+  "cat": "konteyner",
+  "dims": [
+   6.12,
+   2.44,
+   2.59
+  ],
+  "bounds_unity": [
+   [
+    3.03,
+    0.0,
+    1.22
+   ],
+   [
+    -3.092,
+    2.59,
+    -1.22
+   ]
+  ],
+  "tris": {
+   "LOD0": 168,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Konteyner_Kirmizi": {
+  "name": "Konteyner_Kirmizi",
+  "cat": "konteyner",
+  "dims": [
+   6.12,
+   2.44,
+   2.59
+  ],
+  "bounds_unity": [
+   [
+    3.03,
+    0.0,
+    1.22
+   ],
+   [
+    -3.092,
+    2.59,
+    -1.22
+   ]
+  ],
+  "tris": {
+   "LOD0": 168,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Konteyner_Yesil_Acik": {
+  "name": "Konteyner_Yesil_Acik",
+  "cat": "konteyner",
+  "dims": [
+   6.09,
+   4.6,
+   2.59
+  ],
+  "bounds_unity": [
+   [
+    3.03,
+    0.0,
+    2.298
+   ],
+   [
+    -3.06,
+    2.59,
+    -2.298
+   ]
+  ],
+  "tris": {
+   "LOD0": 144,
+   "COL": 60
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "kapıları açık; içine girilebilir (boş)"
+ },
+ "Konteyner_Turuncu": {
+  "name": "Konteyner_Turuncu",
+  "cat": "konteyner",
+  "dims": [
+   6.12,
+   2.44,
+   2.59
+  ],
+  "bounds_unity": [
+   [
+    3.03,
+    0.0,
+    1.22
+   ],
+   [
+    -3.092,
+    2.59,
+    -1.22
+   ]
+  ],
+  "tris": {
+   "LOD0": 168,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Konteyner_Yanik": {
+  "name": "Konteyner_Yanik",
+  "cat": "konteyner",
+  "dims": [
+   6.12,
+   2.44,
+   2.59
+  ],
+  "bounds_unity": [
+   [
+    3.03,
+    0.0,
+    1.22
+   ],
+   [
+    -3.092,
+    2.59,
+    -1.22
+   ]
+  ],
+  "tris": {
+   "LOD0": 168,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Varil_Mavi": {
+  "name": "Varil_Mavi",
+  "cat": "kucuk",
+  "dims": [
+   0.6,
+   0.58,
+   0.88
+  ],
+  "bounds_unity": [
+   [
+    0.3,
+    0.0,
+    0.292
+   ],
+   [
+    -0.3,
+    0.88,
+    -0.292
+   ]
+  ],
+  "tris": {
+   "LOD0": 156,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [],
+  "notes": ""
+ },
+ "Varil_Kirmizi": {
+  "name": "Varil_Kirmizi",
+  "cat": "kucuk",
+  "dims": [
+   0.6,
+   0.58,
+   0.88
+  ],
+  "bounds_unity": [
+   [
+    0.3,
+    0.0,
+    0.292
+   ],
+   [
+    -0.3,
+    0.88,
+    -0.292
+   ]
+  ],
+  "tris": {
+   "LOD0": 156,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [],
+  "notes": ""
+ },
+ "Varil_Yanan": {
+  "name": "Varil_Yanan",
+  "cat": "kucuk",
+  "dims": [
+   0.6,
+   0.58,
+   0.96
+  ],
+  "bounds_unity": [
+   [
+    0.3,
+    0.0,
+    0.292
+   ],
+   [
+    -0.3,
+    0.957,
+    -0.292
+   ]
+  ],
+  "tris": {
+   "LOD0": 250,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [
+   {
+    "pos": [
+     0,
+     1.1,
+     0
+    ],
+    "kind": "ates",
+    "range": 7,
+    "intensity": 1.2,
+    "flicker": true
+   }
+  ],
+  "notes": "yanan varil: ışık + ateş/duman efekti noktası",
+  "vfx": {
+   "kind": "ates",
+   "pos": [
+    0,
+    0.9,
+    0
+   ]
+  }
+ },
+ "Ahsap_Kasalar": {
+  "name": "Ahsap_Kasalar",
+  "cat": "kucuk",
+  "dims": [
+   2.17,
+   1.26,
+   2.0
+  ],
+  "bounds_unity": [
+   [
+    0.569,
+    0.0,
+    0.632
+   ],
+   [
+    -1.6,
+    2.0,
+    -0.632
+   ]
+  ],
+  "tris": {
+   "LOD0": 276,
+   "COL": 36
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "",
+  "loot": [
+   [
+    -0.5,
+    2.0,
+    -0.0
+   ]
+  ]
+ },
+ "Paletler": {
+  "name": "Paletler",
+  "cat": "kucuk",
+  "dims": [
+   1.25,
+   1.16,
+   0.58
+  ],
+  "bounds_unity": [
+   [
+    0.627,
+    0.0,
+    0.579
+   ],
+   [
+    -0.627,
+    0.58,
+    -0.579
+   ]
+  ],
+  "tris": {
+   "LOD0": 384,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Cop_Konteyneri": {
+  "name": "Cop_Konteyneri",
+  "cat": "sokak",
+  "dims": [
+   1.96,
+   1.56,
+   1.29
+  ],
+  "bounds_unity": [
+   [
+    0.98,
+    0.01,
+    0.8
+   ],
+   [
+    -0.98,
+    1.298,
+    -0.763
+   ]
+  ],
+  "tris": {
+   "LOD0": 216,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Otobus_Duragi": {
+  "name": "Otobus_Duragi",
+  "cat": "sokak",
+  "dims": [
+   4.79,
+   1.8,
+   2.8
+  ],
+  "bounds_unity": [
+   [
+    2.15,
+    0.0,
+    0.95
+   ],
+   [
+    -2.644,
+    2.8,
+    -0.85
+   ]
+  ],
+  "tris": {
+   "LOD0": 262,
+   "COL": 60
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Trafik_Lambasi": {
+  "name": "Trafik_Lambasi",
+  "cat": "sokak",
+  "dims": [
+   0.36,
+   0.44,
+   3.95
+  ],
+  "bounds_unity": [
+   [
+    0.18,
+    0.0,
+    0.3
+   ],
+   [
+    -0.18,
+    3.95,
+    -0.14
+   ]
+  ],
+  "tris": {
+   "LOD0": 248,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Trafik_Lambasi_Devrik": {
+  "name": "Trafik_Lambasi_Devrik",
+  "cat": "sokak",
+  "dims": [
+   0.4,
+   4.14,
+   0.78
+  ],
+  "bounds_unity": [
+   [
+    0.2,
+    -0.076,
+    0.2
+   ],
+   [
+    -0.2,
+    0.706,
+    -3.94
+   ]
+  ],
+  "tris": {
+   "LOD0": 260,
+   "COL": 24
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "devrilmiş"
+ },
+ "Tabela_Dur": {
+  "name": "Tabela_Dur",
+  "cat": "sokak",
+  "dims": [
+   0.7,
+   0.09,
+   2.6
+  ],
+  "bounds_unity": [
+   [
+    0.351,
+    0.0,
+    0.05
+   ],
+   [
+    -0.351,
+    2.6,
+    -0.035
+   ]
+  ],
+  "tris": {
+   "LOD0": 40,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Tabela_Mavi": {
+  "name": "Tabela_Mavi",
+  "cat": "sokak",
+  "dims": [
+   0.9,
+   0.1,
+   2.6
+  ],
+  "bounds_unity": [
+   [
+    0.45,
+    0.0,
+    0.06
+   ],
+   [
+    -0.45,
+    2.6,
+    -0.035
+   ]
+  ],
+  "tris": {
+   "LOD0": 40,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Beton_Duvar": {
+  "name": "Beton_Duvar",
+  "cat": "duvar",
+  "dims": [
+   4.36,
+   0.36,
+   2.55
+  ],
+  "bounds_unity": [
+   [
+    2.18,
+    0.0,
+    0.18
+   ],
+   [
+    -2.18,
+    2.55,
+    -0.18
+   ]
+  ],
+  "tris": {
+   "LOD0": 216,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": ""
+ },
+ "Beton_Duvar_Yikik": {
+  "name": "Beton_Duvar_Yikik",
+  "cat": "duvar",
+  "dims": [
+   4.36,
+   2.49,
+   2.62
+  ],
+  "bounds_unity": [
+   [
+    2.18,
+    -0.066,
+    1.367
+   ],
+   [
+    -2.18,
+    2.55,
+    -1.123
+   ]
+  ],
+  "tris": {
+   "LOD0": 692,
+   "COL": 36
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "yıkık duvar; delikten geçilebilir"
+ },
+ "Moloz_Yigini_Kucuk": {
+  "name": "Moloz_Yigini_Kucuk",
+  "cat": "moloz",
+  "dims": [
+   4.05,
+   4.19,
+   1.63
+  ],
+  "bounds_unity": [
+   [
+    2.253,
+    -0.424,
+    2.2
+   ],
+   [
+    -1.792,
+    1.205,
+    -1.99
+   ]
+  ],
+  "tris": {
+   "LOD0": 1394,
+   "LOD1": 487,
+   "COL": 94
+  },
+  "col": "mesh",
+  "lights": [],
+  "notes": "üstüne çıkılabilir moloz yığını (COL kaba yükseklik ağı)"
+ },
+ "Moloz_Yigini_Buyuk": {
+  "name": "Moloz_Yigini_Buyuk",
+  "cat": "moloz",
+  "dims": [
+   8.75,
+   8.25,
+   2.58
+  ],
+  "bounds_unity": [
+   [
+    4.248,
+    -0.245,
+    4.5
+   ],
+   [
+    -4.5,
+    2.338,
+    -3.752
+   ]
+  ],
+  "tris": {
+   "LOD0": 2528,
+   "LOD1": 884,
+   "COL": 96
+  },
+  "col": "mesh",
+  "lights": [],
+  "notes": "üstüne çıkılabilir moloz yığını (COL kaba yükseklik ağı)"
+ },
+ "Moloz_Tugla": {
+  "name": "Moloz_Tugla",
+  "cat": "moloz",
+  "dims": [
+   5.71,
+   5.44,
+   1.91
+  ],
+  "bounds_unity": [
+   [
+    3.0,
+    -0.248,
+    2.438
+   ],
+   [
+    -2.714,
+    1.66,
+    -3.0
+   ]
+  ],
+  "tris": {
+   "LOD0": 2058,
+   "LOD1": 720,
+   "COL": 94
+  },
+  "col": "mesh",
+  "lights": [],
+  "notes": "üstüne çıkılabilir moloz yığını (COL kaba yükseklik ağı)"
+ },
+ "Beton_Doseme_Parca": {
+  "name": "Beton_Doseme_Parca",
+  "cat": "moloz",
+  "dims": [
+   5.8,
+   3.39,
+   1.58
+  ],
+  "bounds_unity": [
+   [
+    3.664,
+    -0.605,
+    1.679
+   ],
+   [
+    -2.137,
+    0.976,
+    -1.708
+   ]
+  ],
+  "tris": {
+   "LOD0": 540,
+   "LOD1": 324,
+   "COL": 12
+  },
+  "col": "box",
+  "lights": [],
+  "notes": "eğik beton döşeme parçası (rampa gibi üstüne çıkılır)"
+ },
+ "Agac_1": {
+  "name": "Agac_1",
+  "cat": "bitki",
+  "dims": [
+   8.15,
+   8.52,
+   11.02
+  ],
+  "bounds_unity": [
+   [
+    4.609,
+    -0.206,
+    4.595
+   ],
+   [
+    -3.543,
+    10.812,
+    -3.923
+   ]
+  ],
+  "tris": {
+   "LOD0": 1942,
+   "LOD1": 360,
+   "LOD2": 20,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [],
+  "notes": "yapraklı ağaç; Yaprak malzemesi çift yüzlü cutout + rüzgâr shader; boy 9 m"
+ },
+ "Agac_2": {
+  "name": "Agac_2",
+  "cat": "bitki",
+  "dims": [
+   7.65,
+   6.55,
+   8.92
+  ],
+  "bounds_unity": [
+   [
+    3.645,
+    -0.206,
+    2.971
+   ],
+   [
+    -4.01,
+    8.714,
+    -3.574
+   ]
+  ],
+  "tris": {
+   "LOD0": 1738,
+   "LOD1": 282,
+   "LOD2": 20,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [],
+  "notes": "yapraklı ağaç; Yaprak malzemesi çift yüzlü cutout + rüzgâr shader; boy 8 m"
+ },
+ "Agac_3": {
+  "name": "Agac_3",
+  "cat": "bitki",
+  "dims": [
+   12.03,
+   12.23,
+   13.13
+  ],
+  "bounds_unity": [
+   [
+    5.591,
+    -0.206,
+    6.506
+   ],
+   [
+    -6.442,
+    12.927,
+    -5.725
+   ]
+  ],
+  "tris": {
+   "LOD0": 3918,
+   "LOD1": 416,
+   "LOD2": 20,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [],
+  "notes": "yapraklı ağaç; Yaprak malzemesi çift yüzlü cutout + rüzgâr shader; boy 11 m"
+ },
+ "Agac_Kuru": {
+  "name": "Agac_Kuru",
+  "cat": "bitki",
+  "dims": [
+   6.23,
+   4.97,
+   8.87
+  ],
+  "bounds_unity": [
+   [
+    3.429,
+    -0.206,
+    2.129
+   ],
+   [
+    -2.801,
+    8.664,
+    -2.841
+   ]
+  ],
+  "tris": {
+   "LOD0": 3068,
+   "LOD1": 364,
+   "LOD2": 8,
+   "COL": 12
+  },
+  "col": "capsule",
+  "lights": [],
+  "notes": "kuru ağaç; boy 8 m"
+ },
+ "Cali_1": {
+  "name": "Cali_1",
+  "cat": "bitki",
+  "dims": [
+   2.58,
+   2.49,
+   1.79
+  ],
+  "bounds_unity": [
+   [
+    1.235,
+    -0.198,
+    1.473
+   ],
+   [
+    -1.349,
+    1.596,
+    -1.013
+   ]
+  ],
+  "tris": {
+   "LOD0": 42,
+   "LOD1": 12
+  },
+  "col": "none",
+  "lights": [],
+  "notes": "çalı; collider yok (içinden geçilir, görüşü kapatır)"
+ },
+ "Cali_2": {
+  "name": "Cali_2",
+  "cat": "bitki",
+  "dims": [
+   2.12,
+   2.12,
+   1.41
+  ],
+  "bounds_unity": [
+   [
+    1.063,
+    -0.211,
+    1.14
+   ],
+   [
+    -1.058,
+    1.202,
+    -0.979
+   ]
+  ],
+  "tris": {
+   "LOD0": 44,
+   "LOD1": 12
+  },
+  "col": "none",
+  "lights": [],
+  "notes": "çalı; collider yok (içinden geçilir, görüşü kapatır)"
+ }
+}

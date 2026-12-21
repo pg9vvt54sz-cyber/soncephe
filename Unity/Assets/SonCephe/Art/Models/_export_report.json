@@ -1,0 +1,439 @@
+{
+ "Erkek": {
+  "height_units": 0.9789,
+  "unity_global_scale": 1.8387,
+  "lods": [
+   [
+    "Erkek_LOD0",
+    80260
+   ],
+   [
+    "Erkek_LOD1",
+    17490
+   ],
+   [
+    "Erkek_LOD2",
+    4770
+   ]
+  ],
+  "actions": [
+   "Crouch_Idle",
+   "Crouch_Walk_F",
+   "Crouch_Walk_L",
+   "Death_Forward",
+   "Fire_Rifle",
+   "Freefall",
+   "Grenade_Hold",
+   "Grenade_Throw",
+   "Hit_React",
+   "Idle",
+   "Idle_LookAround",
+   "Jump_Air",
+   "Jump_Land",
+   "Jump_Start",
+   "Kneel_Shoot",
+   "Knife_Attack",
+   "Knife_Hold",
+   "Parachute",
+   "Pistol_Aim",
+   "Pistol_Hold",
+   "Prone_Crawl_F",
+   "Prone_Idle",
+   "Reload_Rifle",
+   "Rifle_Hold",
+   "Rifle_Sprint",
+   "Run_F",
+   "Unarmed_Arms",
+   "Vehicle_Driver",
+   "Vehicle_Passenger",
+   "Walk_F",
+   "Walk_L",
+   "Weapon_Switch"
+  ]
+ },
+ "Askim": {
+  "height_units": 0.9779,
+  "unity_global_scale": 1.7179,
+  "lods": [
+   [
+    "Askim_LOD0",
+    92247
+   ],
+   [
+    "Askim_LOD1",
+    20093
+   ],
+   [
+    "Askim_LOD2",
+    5480
+   ]
+  ],
+  "actions": []
+ },
+ "Tererist": {
+  "height_units": 0.9788,
+  "unity_global_scale": 1.8185,
+  "lods": [
+   [
+    "Tererist_LOD0",
+    90856
+   ],
+   [
+    "Tererist_LOD1",
+    19794
+   ],
+   [
+    "Tererist_LOD2",
+    5398
+   ]
+  ],
+  "actions": []
+ },
+ "Zombi": {
+  "height_units": 0.9992,
+  "unity_global_scale": 1.7615,
+  "lods": [
+   [
+    "Zombi_LOD0",
+    86461
+   ],
+   [
+    "Zombi_LOD1",
+    18965
+   ],
+   [
+    "Zombi_LOD2",
+    5171
+   ]
+  ],
+  "actions": [
+   "Zombie_Death",
+   "Zombie_Walk"
+  ]
+ },
+ "Kopek": {
+  "height_units": 0.6643,
+  "unity_global_scale": 1.0236,
+  "lods": [
+   [
+    "Kopek_LOD0",
+    91849
+   ],
+   [
+    "Kopek_LOD1",
+    18325
+   ],
+   [
+    "Kopek_LOD2",
+    4581
+   ]
+  ],
+  "actions": [
+   "Dog_Bark",
+   "Dog_Idle",
+   "Dog_LookAround",
+   "Dog_Run",
+   "Dog_Sit",
+   "Dog_Walk"
+  ]
+ },
+ "Araba": {
+  "rig_removed": true,
+  "ground_plate_verts_removed": 6744,
+  "size_m": [
+   5.9,
+   3.021,
+   2.378
+  ],
+  "lods": [
+   [
+    "Araba_LOD0",
+    124480
+   ],
+   [
+    "Araba_LOD1",
+    24256
+   ],
+   [
+    "Araba_LOD2",
+    6063
+   ]
+  ]
+ },
+ "PatlamisAraba": {
+  "size_m": [
+   4.8,
+   1.843,
+   3.317
+  ],
+  "lods": [
+   [
+    "PatlamisAraba_LOD0",
+    120540
+   ],
+   [
+    "PatlamisAraba_LOD1",
+    17974
+   ],
+   [
+    "PatlamisAraba_LOD2",
+    4792
+   ]
+  ]
+ },
+ "Helikopter": {
+  "rotors": {
+   "Rotor_Main": {
+    "unity_pivot": [
+     -1.586,
+     3.74,
+     -0.0
+    ],
+    "faces": 27154
+   },
+   "Rotor_Tail": {
+    "unity_pivot": [
+     6.077,
+     3.144,
+     -0.439
+    ],
+    "faces": 8503
+   }
+  },
+  "size_m": [
+   14.217,
+   4.678,
+   10.51
+  ],
+  "lods": [
+   [
+    "Helikopter_LOD0",
+    84064
+   ],
+   [
+    "Helikopter_LOD1",
+    15089
+   ],
+   [
+    "Helikopter_LOD2",
+    4190
+   ]
+  ]
+ },
+ "YikikBina": {
+  "size_m": [
+   18.956,
+   21.0,
+   20.592
+  ],
+  "lods": [
+   [
+    "YikikBina_LOD0",
+    111556
+   ],
+   [
+    "YikikBina_LOD1",
+    16720
+   ],
+   [
+    "YikikBina_LOD2",
+    3343
+   ]
+  ]
+ },
+ "Kask": {
+  "size_m": [
+   0.28,
+   0.268,
+   0.217
+  ],
+  "lods": [
+   [
+    "Kask_LOD0",
+    102430
+   ],
+   [
+    "Kask_LOD1",
+    19506
+   ],
+   [
+    "Kask_LOD2",
+    5850
+   ]
+  ]
+ },
+ "ElBombasi": {
+  "size_m": [
+   0.067,
+   0.11,
+   0.058
+  ],
+  "lods": [
+   [
+    "ElBombasi_LOD0",
+    93958
+   ],
+   [
+    "ElBombasi_LOD1",
+    5931
+   ],
+   [
+    "ElBombasi_LOD2",
+    1977
+   ]
+  ]
+ },
+ "AKM": {
+  "unity_points": {
+   "fore": [
+    0.0,
+    0.0792,
+    0.2816
+   ],
+   "muzzle": [
+    0.0,
+    0.1056,
+    0.5016
+   ],
+   "mag": [
+    0.0,
+    0.0044,
+    0.1056
+   ],
+   "sight": [
+    -0.0,
+    0.1452,
+    -0.044
+   ]
+  },
+  "lods": [
+   [
+    "AKM_LOD0",
+    21992
+   ],
+   [
+    "AKM_LOD1",
+    3821
+   ],
+   [
+    "AKM_LOD2",
+    1409
+   ]
+  ]
+ },
+ "M416": {
+  "unity_points": {
+   "fore": [
+    0.0,
+    -0.0168,
+    0.3108
+   ],
+   "muzzle": [
+    0.0,
+    0.0924,
+    0.5208
+   ],
+   "mag": [
+    0.0,
+    -0.0336,
+    0.1764
+   ],
+   "sight": [
+    0.0,
+    0.21,
+    0.1176
+   ]
+  },
+  "lods": [
+   [
+    "M416_LOD0",
+    23352
+   ],
+   [
+    "M416_LOD1",
+    5276
+   ],
+   [
+    "M416_LOD2",
+    1477
+   ]
+  ]
+ },
+ "M16": {
+  "rig_removed": true,
+  "unity_points": {
+   "fore": [
+    0.0,
+    0.07,
+    0.32
+   ],
+   "muzzle": [
+    0.0,
+    0.095,
+    0.559
+   ],
+   "mag": [
+    0.0,
+    -0.01,
+    0.11
+   ],
+   "sight": [
+    -0.0,
+    0.207,
+    -0.03
+   ]
+  },
+  "lods": [
+   [
+    "M16_LOD0",
+    106339
+   ],
+   [
+    "M16_LOD1",
+    26038
+   ],
+   [
+    "M16_LOD2",
+    7291
+   ]
+  ]
+ },
+ "Bicak": {
+  "unity_points": {
+   "fore": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "muzzle": [
+    0.0,
+    -0.009,
+    0.225
+   ],
+   "mag": [
+    -0.0,
+    0.0,
+    -0.0
+   ],
+   "sight": [
+    0.0,
+    0.021,
+    0.075
+   ]
+  },
+  "lods": [
+   [
+    "Bicak_LOD0",
+    95040
+   ],
+   [
+    "Bicak_LOD1",
+    14258
+   ],
+   [
+    "Bicak_LOD2",
+    3992
+   ]
+  ]
+ }
+}

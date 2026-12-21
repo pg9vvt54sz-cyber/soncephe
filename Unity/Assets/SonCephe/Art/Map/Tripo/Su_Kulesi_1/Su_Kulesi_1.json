@@ -1,0 +1,22 @@
+{
+ "name": "Su_Kulesi_1",
+ "cat": "sanayi",
+ "dims": [
+  7.42,
+  7.5,
+  18.0
+ ],
+ "scale": 18.0,
+ "tris": {
+  "LOD0": 45892,
+  "LOD1": 10000,
+  "LOD2": 1200,
+  "COL": 799
+ },
+ "textures": {
+  "baseColor": "Su_Kulesi_1_BaseColor.png",
+  "normal": "Su_Kulesi_1_Normal.png",
+  "metallicSmoothness": "Su_Kulesi_1_MetallicSmoothness.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

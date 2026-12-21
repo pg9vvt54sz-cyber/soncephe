@@ -1,0 +1,161 @@
+{
+ "Erkek": {
+  "metallic": 0,
+  "roughness": 0.8999999761581421,
+  "maps": [
+   "Erkek_BaseColor.jpg",
+   "Erkek_Normal.jpg"
+  ]
+ },
+ "Askim": {
+  "metallic": 0,
+  "roughness": 0.5,
+  "maps": [
+   "Askim_BaseColor.jpg",
+   "Askim_Normal.jpg"
+  ]
+ },
+ "Tererist": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Tererist_BaseColor.jpg",
+   "Tererist_Normal.jpg",
+   "Tererist_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.021,
+  "avg_smooth": 0.16
+ },
+ "Zombi": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Zombi_BaseColor.jpg",
+   "Zombi_Normal.jpg",
+   "Zombi_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.027,
+  "avg_smooth": 0.176
+ },
+ "Kopek": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Kopek_BaseColor.jpg",
+   "Kopek_Normal.jpg",
+   "Kopek_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.041,
+  "avg_smooth": 0.235
+ },
+ "Araba": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Araba_BaseColor.jpg",
+   "Araba_Normal.jpg",
+   "Araba_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.176,
+  "avg_smooth": 0.405
+ },
+ "PatlamisAraba": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "PatlamisAraba_BaseColor.jpg",
+   "PatlamisAraba_Normal.jpg",
+   "PatlamisAraba_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.083,
+  "avg_smooth": 0.311
+ },
+ "Helikopter": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Helikopter_BaseColor.jpg",
+   "Helikopter_Normal.jpg",
+   "Helikopter_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.058,
+  "avg_smooth": 0.588
+ },
+ "YikikBina": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "YikikBina_BaseColor.jpg",
+   "YikikBina_Normal.jpg",
+   "YikikBina_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.051,
+  "avg_smooth": 0.199
+ },
+ "Kask": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Kask_BaseColor.jpg",
+   "Kask_Normal.jpg",
+   "Kask_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.181,
+  "avg_smooth": 0.531
+ },
+ "ElBombasi": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "ElBombasi_BaseColor.jpg",
+   "ElBombasi_Normal.jpg",
+   "ElBombasi_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.389,
+  "avg_smooth": 0.628
+ },
+ "AKM": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "AKM_BaseColor.jpg",
+   "AKM_Normal.jpg",
+   "AKM_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.474,
+  "avg_smooth": 0.634
+ },
+ "M416": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "M416_BaseColor.jpg",
+   "M416_Normal.jpg",
+   "M416_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.452,
+  "avg_smooth": 0.504
+ },
+ "M16": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "M16_BaseColor.jpg",
+   "M16_Normal.jpg",
+   "M16_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.409,
+  "avg_smooth": 0.61
+ },
+ "Bicak": {
+  "metallic": 1.0,
+  "roughness": 1.0,
+  "maps": [
+   "Bicak_BaseColor.jpg",
+   "Bicak_Normal.jpg",
+   "Bicak_MetallicSmoothness.png"
+  ],
+  "avg_metal": 0.053,
+  "avg_smooth": 0.494
+ }
+}

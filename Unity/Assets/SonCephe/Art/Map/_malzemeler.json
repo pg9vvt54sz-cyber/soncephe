@@ -1,0 +1,707 @@
+{
+ "Siva_Bej": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.93,
+   0.85,
+   0.72
+  ],
+  "tile_m": 3.0
+ },
+ "Siva_Gri": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.78,
+   0.78,
+   0.76
+  ],
+  "tile_m": 3.0
+ },
+ "Siva_Sari": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.95,
+   0.84,
+   0.58
+  ],
+  "tile_m": 3.0
+ },
+ "Siva_Pembe": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.92,
+   0.74,
+   0.68
+  ],
+  "tile_m": 3.0
+ },
+ "Siva_Mavi": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.7,
+   0.78,
+   0.82
+  ],
+  "tile_m": 3.0
+ },
+ "Siva_Yesil": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.72,
+   0.8,
+   0.66
+  ],
+  "tile_m": 3.0
+ },
+ "Siva_Beyaz": {
+  "kind": "opaque",
+  "tex": "Siva",
+  "tint": [
+   0.97,
+   0.96,
+   0.93
+  ],
+  "tile_m": 3.0
+ },
+ "Tugla": {
+  "kind": "opaque",
+  "tex": "Tugla",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 2.0
+ },
+ "Beton": {
+  "kind": "opaque",
+  "tex": "Beton",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 4.0
+ },
+ "Beton_Koyu": {
+  "kind": "opaque",
+  "tex": "Beton",
+  "tint": [
+   0.62,
+   0.62,
+   0.6
+  ],
+  "tile_m": 4.0
+ },
+ "Cati": {
+  "kind": "opaque",
+  "tex": "Cati",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 4.0
+ },
+ "Kiremit": {
+  "kind": "opaque",
+  "tex": "Kiremit",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 2.0
+ },
+ "Metal_Oluklu": {
+  "kind": "opaque",
+  "tex": "Metal_Oluklu",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 2.0
+ },
+ "Metal_Oluklu_Kirmizi": {
+  "kind": "opaque",
+  "tex": "Metal_Oluklu",
+  "tint": [
+   1.15,
+   0.62,
+   0.52
+  ],
+  "tile_m": 2.0
+ },
+ "Metal_Beyaz": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.95,
+   0.95,
+   0.93
+  ],
+  "tile_m": 1.5
+ },
+ "Metal_Gri": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.55,
+   0.57,
+   0.58
+  ],
+  "tile_m": 1.5
+ },
+ "Metal_Yesil": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.42,
+   0.48,
+   0.32
+  ],
+  "tile_m": 1.5
+ },
+ "Metal_Mavi": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.35,
+   0.48,
+   0.62
+  ],
+  "tile_m": 1.5
+ },
+ "Metal_Kirmizi": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.72,
+   0.18,
+   0.14
+  ],
+  "tile_m": 1.5
+ },
+ "Metal_Sari": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.88,
+   0.7,
+   0.18
+  ],
+  "tile_m": 1.5
+ },
+ "Yanik_Metal": {
+  "kind": "opaque",
+  "tex": "Yanik_Metal",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 2.0
+ },
+ "Ahsap": {
+  "kind": "opaque",
+  "tex": "Ahsap",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 1.0
+ },
+ "Ahsap_Koyu": {
+  "kind": "opaque",
+  "tex": "Ahsap",
+  "tint": [
+   0.62,
+   0.55,
+   0.5
+  ],
+  "tile_m": 1.0
+ },
+ "Ahsap_Zemin": {
+  "kind": "opaque",
+  "tex": "Ahsap_Zemin",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 2.0
+ },
+ "Fayans": {
+  "kind": "opaque",
+  "tex": "Fayans",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 1.2
+ },
+ "Fayans_Mavi": {
+  "kind": "opaque",
+  "tex": "Fayans",
+  "tint": [
+   0.78,
+   0.88,
+   0.95
+  ],
+  "tile_m": 1.2
+ },
+ "Ic_Beyaz": {
+  "kind": "opaque",
+  "tex": "Ic_Duvar",
+  "tint": [
+   0.98,
+   0.97,
+   0.94
+  ],
+  "tile_m": 3.0
+ },
+ "Ic_Krem": {
+  "kind": "opaque",
+  "tex": "Ic_Duvar",
+  "tint": [
+   0.98,
+   0.92,
+   0.8
+  ],
+  "tile_m": 3.0
+ },
+ "Ic_Yesil": {
+  "kind": "opaque",
+  "tex": "Ic_Duvar",
+  "tint": [
+   0.8,
+   0.9,
+   0.78
+  ],
+  "tile_m": 3.0
+ },
+ "Ic_Mavi": {
+  "kind": "opaque",
+  "tex": "Ic_Duvar",
+  "tint": [
+   0.8,
+   0.86,
+   0.94
+  ],
+  "tile_m": 3.0
+ },
+ "Ic_Pembe": {
+  "kind": "opaque",
+  "tex": "Ic_Duvar",
+  "tint": [
+   0.96,
+   0.84,
+   0.82
+  ],
+  "tile_m": 3.0
+ },
+ "Tavan": {
+  "kind": "opaque",
+  "tex": "Ic_Duvar",
+  "tint": [
+   1.0,
+   1.0,
+   0.98
+  ],
+  "tile_m": 3.0
+ },
+ "Kumas_Kirmizi": {
+  "kind": "opaque",
+  "tex": "Kumas",
+  "tint": [
+   0.72,
+   0.28,
+   0.24
+  ],
+  "tile_m": 1.0
+ },
+ "Kumas_Mavi": {
+  "kind": "opaque",
+  "tex": "Kumas",
+  "tint": [
+   0.34,
+   0.44,
+   0.62
+  ],
+  "tile_m": 1.0
+ },
+ "Kumas_Bej": {
+  "kind": "opaque",
+  "tex": "Kumas",
+  "tint": [
+   0.86,
+   0.78,
+   0.64
+  ],
+  "tile_m": 1.0
+ },
+ "Kumas_Yesil": {
+  "kind": "opaque",
+  "tex": "Kumas",
+  "tint": [
+   0.44,
+   0.52,
+   0.34
+  ],
+  "tile_m": 1.0
+ },
+ "Kumas_Gri": {
+  "kind": "opaque",
+  "tex": "Kumas",
+  "tint": [
+   0.55,
+   0.55,
+   0.56
+  ],
+  "tile_m": 1.0
+ },
+ "Kumas_Beyaz": {
+  "kind": "opaque",
+  "tex": "Kumas",
+  "tint": [
+   0.96,
+   0.96,
+   0.95
+  ],
+  "tile_m": 1.0
+ },
+ "Moloz": {
+  "kind": "opaque",
+  "tex": "Moloz",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 3.0
+ },
+ "Cuval": {
+  "kind": "opaque",
+  "tex": "Cuval",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 1.0
+ },
+ "Toprak": {
+  "kind": "opaque",
+  "tex": "Toprak",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 5.0
+ },
+ "Kaldirim": {
+  "kind": "opaque",
+  "tex": "Kaldirim",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 2.0
+ },
+ "Asfalt": {
+  "kind": "opaque",
+  "tex": "Asfalt",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 6.0
+ },
+ "Cam": {
+  "kind": "transparent"
+ },
+ "Pencere_Uzak": {
+  "kind": "solid",
+  "color": [
+   0.06,
+   0.07,
+   0.08,
+   1
+  ],
+  "smooth": 0.6
+ },
+ "Is_Lekesi": {
+  "kind": "solid",
+  "color": [
+   0.05,
+   0.045,
+   0.04,
+   1
+  ],
+  "smooth": 0.05
+ },
+ "Kagit": {
+  "kind": "solid",
+  "color": [
+   0.8,
+   0.78,
+   0.72,
+   1
+  ],
+  "smooth": 0.1
+ },
+ "Siyah_Plastik": {
+  "kind": "solid",
+  "color": [
+   0.05,
+   0.05,
+   0.055,
+   1
+  ],
+  "smooth": 0.45
+ },
+ "Beyaz_Seramik": {
+  "kind": "solid",
+  "color": [
+   0.92,
+   0.92,
+   0.9,
+   1
+  ],
+  "smooth": 0.8
+ },
+ "Krom": {
+  "kind": "solid",
+  "color": [
+   0.75,
+   0.75,
+   0.75,
+   1
+  ],
+  "smooth": 0.85,
+  "metallic": 1.0
+ },
+ "Lamba": {
+  "kind": "emissive",
+  "color": [
+   1.0,
+   0.86,
+   0.62,
+   1
+  ]
+ },
+ "Kara_Tahta": {
+  "kind": "solid",
+  "color": [
+   0.12,
+   0.2,
+   0.16,
+   1
+  ],
+  "smooth": 0.2
+ },
+ "Kirmizi_Isaret": {
+  "kind": "solid",
+  "color": [
+   0.75,
+   0.08,
+   0.08,
+   1
+  ],
+  "smooth": 0.4
+ },
+ "COL": {
+  "kind": "collider"
+ },
+ "Kabuk": {
+  "kind": "opaque",
+  "tex": "Kabuk",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 1.5
+ },
+ "Yaprak": {
+  "kind": "cutout",
+  "tex": "Yaprak",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 1.0
+ },
+ "Oluklu_Mavi": {
+  "kind": "opaque",
+  "tex": "Metal_Oluklu",
+  "tint": [
+   0.45,
+   0.62,
+   0.85
+  ],
+  "tile_m": 2.0
+ },
+ "Oluklu_Yesil": {
+  "kind": "opaque",
+  "tex": "Metal_Oluklu",
+  "tint": [
+   0.55,
+   0.75,
+   0.5
+  ],
+  "tile_m": 2.0
+ },
+ "Oluklu_Turuncu": {
+  "kind": "opaque",
+  "tex": "Metal_Oluklu",
+  "tint": [
+   1.25,
+   0.72,
+   0.38
+  ],
+  "tile_m": 2.0
+ },
+ "Oluklu_Kirmizi": {
+  "kind": "opaque",
+  "tex": "Metal_Oluklu",
+  "tint": [
+   1.1,
+   0.5,
+   0.42
+  ],
+  "tile_m": 2.0
+ },
+ "Metal_Koyu": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.3,
+   0.31,
+   0.32
+  ],
+  "tile_m": 1.5
+ },
+ "Metal_Turuncu": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.95,
+   0.48,
+   0.15
+  ],
+  "tile_m": 1.5
+ },
+ "Pasli_Metal": {
+  "kind": "opaque",
+  "tex": "Yanik_Metal",
+  "tint": [
+   1.25,
+   0.85,
+   0.65
+  ],
+  "tile_m": 2.0
+ },
+ "Beton_Acik": {
+  "kind": "opaque",
+  "tex": "Beton",
+  "tint": [
+   1.08,
+   1.06,
+   1.02
+  ],
+  "tile_m": 4.0
+ },
+ "Kirmizi_Beyaz": {
+  "kind": "opaque",
+  "tex": "Metal_Boyali",
+  "tint": [
+   0.85,
+   0.2,
+   0.16
+  ],
+  "tile_m": 1.5
+ },
+ "Ates": {
+  "kind": "emissive",
+  "color": [
+   1.0,
+   0.45,
+   0.12,
+   1
+  ]
+ },
+ "Lastik": {
+  "kind": "solid",
+  "color": [
+   0.035,
+   0.035,
+   0.035,
+   1
+  ],
+  "smooth": 0.25
+ },
+ "Isik_Kapali": {
+  "kind": "solid",
+  "color": [
+   0.1,
+   0.09,
+   0.06,
+   1
+  ],
+  "smooth": 0.8
+ },
+ "Yol_2Serit": {
+  "kind": "opaque",
+  "tex": "Yol_2Serit",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 7.0
+ },
+ "Yol_YayaGecidi": {
+  "kind": "opaque",
+  "tex": "Yol_YayaGecidi",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 4.0
+ },
+ "Cim": {
+  "kind": "opaque",
+  "tex": "Cim",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tile_m": 5.0
+ },
+ "Su": {
+  "kind": "water",
+  "color": [
+   0.14,
+   0.22,
+   0.24,
+   0.85
+  ],
+  "smooth": 0.95
+ }
+}

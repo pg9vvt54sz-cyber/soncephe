@@ -1,0 +1,128 @@
+# SON CEPHE – ücretsiz bulut derlemesi (GitHub Actions + GameCI)
+# Üretir: imzasız IPA (iOS), APK (Android), tarayıcı sürümü (WebGL → GitHub Pages)
+# Gerekli depo gizli ayarları (Settings → Secrets and variables → Actions):
+#   UNITY_LICENSE  : Unity_lic.ulf dosyasının tüm içeriği
+#   UNITY_EMAIL    : Unity hesabı e-postası
+#   UNITY_PASSWORD : Unity hesabı şifresi
+# Çalıştırma: Actions → "SON CEPHE Derleme" → Run workflow
+name: SON CEPHE Derleme
+
+on:
+  workflow_dispatch:
+    inputs:
+      hedefler:
+        description: "Hedefler (virgülle): iOS,Android,WebGL"
+        default: "iOS,Android,WebGL"
+      navmesh:
+        description: "NavMesh fırınlansın mı? (uzun sürer)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+env:
+  UNITY_VERSION: 6000.0.32f1   # ProjectSettings/ProjectVersion.txt ile aynı tutun
+
+jobs:
+  unity:
+    name: Unity ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: iOS
+            platform: iOS
+            out: Derleme/iOS
+          - target: Android
+            platform: Android
+            out: Derleme/Android
+          - target: WebGL
+            platform: WebGL
+            out: Derleme/WebGL
+    steps:
+      - name: Hedef seçili mi?
+        id: sec
+        run: |
+          if [[ ",${{ github.event.inputs.hedefler }}," == *",${{ matrix.target }},"* ]]; then echo "calis=1" >> $GITHUB_OUTPUT; fi
+      - name: Disk alanı aç
+        if: steps.sec.outputs.calis == '1'
+        uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          android: ${{ matrix.target != 'Android' }}
+          large-packages: false
+      - uses: actions/checkout@v4
+        if: steps.sec.outputs.calis == '1'
+      - uses: actions/cache@v4
+        if: steps.sec.outputs.calis == '1'
+        with:
+          path: Library
+          key: Library-${{ matrix.target }}-${{ hashFiles('Packages/manifest.json') }}
+          restore-keys: Library-${{ matrix.target }}-
+      - name: Unity derlemesi
+        if: steps.sec.outputs.calis == '1'
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          SC_SKIP_NAVMESH: ${{ github.event.inputs.navmesh == 'true' && '0' || '1' }}
+        with:
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: ${{ matrix.platform }}
+          buildMethod: SonCephe.EditorTools.SCBuild.CI
+          customParameters: -scTarget ${{ matrix.target }}
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        if: steps.sec.outputs.calis == '1'
+        with:
+          name: SonCephe-${{ matrix.target }}
+          path: ${{ matrix.out }}
+          retention-days: 7
+
+  ipa:
+    name: İmzasız IPA (macOS + Xcode)
+    needs: unity
+    if: contains(github.event.inputs.hedefler, 'iOS')
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Tools
+      - uses: actions/download-artifact@v4
+        with:
+          name: SonCephe-iOS
+          path: Derleme/iOS
+      - name: Xcode ile paketle (imzasız)
+        run: |
+          if [ -f Derleme/iOS/Podfile ]; then (cd Derleme/iOS && pod install); fi
+          bash Tools/Derleme/ipa_olustur.sh Derleme/iOS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe-IPA-imzasiz
+          path: Derleme/SonCephe_imzasiz.ipa
+          retention-days: 7
+
+  web:
+    name: Tarayıcı sürümünü yayınla (GitHub Pages)
+    needs: unity
+    if: contains(github.event.inputs.hedefler, 'WebGL')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SonCephe-WebGL
+          path: site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,416 @@
+using System;
+using SonCephe.Core;
+using UnityEngine;
+
+namespace SonCephe.Character
+{
+    public enum Stance { Stand = 0, Crouch = 1, Prone = 2 }
+    public enum MoveMode { Normal = 0, Freefall = 1, Parachute = 2, Seated = 3, Dead = 4 }
+
+    /// <summary>
+    /// CharacterController tabanlı hareket. Kod sürüşlü (root motion yok): hız buradan gelir, animasyon hızı
+    /// CharacterAnimatorDriver tarafından bu hıza eşlenir, böylece ayak kayması olmaz.
+    /// Duvar/zemin içine girme CharacterController ve yatma gövde kontrolü ile engellenir.
+    /// </summary>
+    [DefaultExecutionOrder(-50)]
+    [RequireComponent(typeof(CharacterController))]
+    public class CharacterMotor : MonoBehaviour
+    {
+        public LocomotionProfile profile;
+
+        public Stance Stance { get; private set; }
+        public MoveMode Mode { get; private set; }
+        public Vector3 Velocity => m_Velocity;
+        public Vector3 LocalVelocity => transform.InverseTransformDirection(new Vector3(m_Velocity.x, 0f, m_Velocity.z));
+        public bool IsGrounded { get; private set; }
+        public bool IsSprinting { get; private set; }
+        public bool IsAiming { get; set; }
+        public Vector3 GroundNormal { get; private set; } = Vector3.up;
+        public float AirTime { get; private set; }
+        public float CurrentHeight => m_Controller.height;
+        public CharacterController Controller => m_Controller;
+
+        /// <summary>Yere iniş: düşülen yükseklik (m).</summary>
+        public event Action<float> Landed;
+        public event Action<Stance> StanceChanged;
+        public event Action Jumped;
+
+        CharacterController m_Controller;
+        Vector3 m_Velocity;
+        Vector3 m_MoveInput;           // dünya uzayı, büyüklük 0..1
+        bool m_SprintRequest, m_WalkRequest, m_JumpRequest;
+        float m_TargetHeight;
+        float m_FallStartY;
+        float m_ParachuteYaw;
+        bool m_WasGrounded;
+        float m_JumpCooldown;
+        static readonly Collider[] s_Overlap = new Collider[8];
+
+        void Reset()
+        {
+            var cc = GetComponent<CharacterController>();
+            if (profile != null) ApplyCapsule(cc, profile.standHeight);
+        }
+
+        void Awake()
+        {
+            m_Controller = GetComponent<CharacterController>();
+            if (profile == null) profile = ScriptableObject.CreateInstance<LocomotionProfile>();
+            m_Controller.radius = profile.radius;
+            m_Controller.stepOffset = profile.stepOffset;
+            m_Controller.slopeLimit = profile.slopeLimit;
+            m_Controller.skinWidth = Mathf.Max(0.02f, profile.radius * 0.1f);
+            m_Controller.minMoveDistance = 0f;
+            m_TargetHeight = profile.standHeight;
+            ApplyCapsule(m_Controller, m_TargetHeight);
+            m_FallStartY = transform.position.y;
+        }
+
+        static void ApplyCapsule(CharacterController cc, float h)
+        {
+            cc.height = h;
+            cc.center = new Vector3(0f, h * 0.5f + cc.skinWidth, 0f);
+        }
+
+        // ------------------------------------------------------------ giriş API'si
+        /// <summary>Dünya uzayında istenen hareket yönü (büyüklük 0..1 = joystick ne kadar itildi).</summary>
+        public void SetMoveInput(Vector3 worldMove, bool sprint, bool walk)
+        {
+            worldMove.y = 0f;
+            m_MoveInput = Vector3.ClampMagnitude(worldMove, 1f);
+            m_SprintRequest = sprint;
+            m_WalkRequest = walk;
+        }
+
+        /// <summary>Gövdeyi verilen yöne döndürür (derece/sn sınırıyla). instant=true anında çevirir.</summary>
+        public void FaceYaw(float yaw, bool instant = false)
+        {
+            if (Mode == MoveMode.Dead || Mode == MoveMode.Seated) return;
+            float cur = transform.eulerAngles.y;
+            float next = instant ? yaw : Mathf.MoveTowardsAngle(cur, yaw, profile.turnSpeed * Time.deltaTime);
+            if (Stance == Stance.Prone && !instant && !ProneBodyClear(transform.position, next)) return;
+            transform.rotation = Quaternion.Euler(0f, next, 0f);
+        }
+
+        public bool RequestJump()
+        {
+            if (Mode != MoveMode.Normal) return false;
+            if (Stance == Stance.Prone) return TrySetStance(Stance.Crouch);
+            if (Stance == Stance.Crouch) return TrySetStance(Stance.Stand);
+            if (!IsGrounded || m_JumpCooldown > 0f) return false;
+            m_JumpRequest = true;
+            return true;
+        }
+
+        public bool TrySetStance(Stance s)
+        {
+            if (Mode != MoveMode.Normal || s == Stance) return false;
+            if (!IsGrounded && s != Stance.Stand) return false;
+            float h = HeightFor(s);
+            if (h > m_Controller.height + 0.01f && !HasHeadroom(h)) return false;
+            if (s == Stance.Prone && !ProneBodyClear(transform.position, transform.eulerAngles.y)) return false;
+            Stance = s;
+            m_TargetHeight = h;
+            StanceChanged?.Invoke(s);
+            return true;
+        }
+
+        public void SetMode(MoveMode m)
+        {
+            if (Mode == m) return;
+            Mode = m;
+            switch (m)
+            {
+                case MoveMode.Normal:
+                    m_Controller.enabled = true;
+                    break;
+                case MoveMode.Freefall:
+                case MoveMode.Parachute:
+                    m_Controller.enabled = true;
+                    if (Stance != Stance.Stand) { Stance = Stance.Stand; m_TargetHeight = profile.standHeight; StanceChanged?.Invoke(Stance); }
+                    m_ParachuteYaw = transform.eulerAngles.y;
+                    if (m == MoveMode.Parachute) m_Velocity.y = Mathf.Max(m_Velocity.y, -profile.parachuteDiveFall);
+                    break;
+                case MoveMode.Seated:
+                    m_Velocity = Vector3.zero;
+                    m_Controller.enabled = false;
+                    break;
+                case MoveMode.Dead:
+                    m_Velocity = new Vector3(0f, Mathf.Min(0f, m_Velocity.y), 0f);
+                    break;
+            }
+        }
+
+        /// <summary>Işınlama (yeniden doğma, araçtan inme vb.). CharacterController çakışmasını önler.</summary>
+        public void Teleport(Vector3 position, float yaw)
+        {
+            bool was = m_Controller.enabled;
+            m_Controller.enabled = false;
+            transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+            m_Controller.enabled = was;
+            m_Velocity = Vector3.zero;
+            m_FallStartY = position.y;
+        }
+
+        public float HeightFor(Stance s) => s == Stance.Stand ? profile.standHeight : s == Stance.Crouch ? profile.crouchHeight : profile.proneHeight;
+
+        // ------------------------------------------------------------ güncelleme
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f) return;
+            m_JumpCooldown -= dt;
+
+            if (Mode == MoveMode.Seated) return;
+
+            UpdateCapsule(dt);
+            switch (Mode)
+            {
+                case MoveMode.Normal: UpdateNormal(dt); break;
+                case MoveMode.Freefall: UpdateFreefall(dt); break;
+                case MoveMode.Parachute: UpdateParachute(dt); break;
+                case MoveMode.Dead: UpdateDead(dt); break;
+            }
+        }
+
+        void UpdateCapsule(float dt)
+        {
+            if (Mathf.Approximately(m_Controller.height, m_TargetHeight)) return;
+            float h = Mathf.MoveTowards(m_Controller.height, m_TargetHeight, profile.stanceChangeSpeed * dt);
+            ApplyCapsule(m_Controller, h);
+        }
+
+        float TargetSpeed(Vector3 localDir)
+        {
+            float s;
+            IsSprinting = false;
+            switch (Stance)
+            {
+                case Stance.Crouch: s = profile.crouchSpeed; break;
+                case Stance.Prone: s = profile.proneSpeed; break;
+                default:
+                    bool canSprint = m_SprintRequest && !IsAiming && localDir.z > 0.6f;
+                    if (canSprint) { s = profile.sprintSpeed; IsSprinting = true; }
+                    else s = m_WalkRequest ? profile.walkSpeed : profile.runSpeed;
+                    break;
+            }
+            if (!IsSprinting)
+            {
+                // yön çarpanları: yana ve geriye daha yavaş
+                float side = Mathf.Abs(localDir.x);
+                float back = Mathf.Max(0f, -localDir.z);
+                float mul = Mathf.Lerp(1f, profile.strafeMultiplier, side);
+                mul = Mathf.Lerp(mul, profile.backwardMultiplier, back);
+                s *= mul;
+                if (IsAiming) s *= profile.aimMultiplier;
+            }
+            return s;
+        }
+
+        void UpdateNormal(float dt)
+        {
+            GroundCheck();
+            Vector3 input = m_MoveInput;
+            Vector3 localDir = input.sqrMagnitude > 1e-4f ? transform.InverseTransformDirection(input.normalized) : Vector3.zero;
+            float speed = TargetSpeed(localDir) * input.magnitude;
+            if (Stance == Stance.Prone)
+            {
+                // yatarken yalnızca ileri/geri sürünme; yana giriş gövdeyi döndürür (PlayerController)
+                Vector3 fwd = transform.forward;
+                input = fwd * Vector3.Dot(input, fwd);
+            }
+            Vector3 targetH = input.sqrMagnitude > 1e-4f ? input.normalized * speed : Vector3.zero;
+            Vector3 curH = new Vector3(m_Velocity.x, 0f, m_Velocity.z);
+            float rate = targetH.sqrMagnitude > curH.sqrMagnitude ? profile.acceleration : profile.deceleration;
+            if (!IsGrounded) rate *= profile.airControl;
+            if (IsGrounded && GroundNormal.y > 0.2f)
+            {
+                // eğimde hızı yüzeye paralel yap (rampa çıkarken/inerken kopma olmasın)
+                targetH = Vector3.ProjectOnPlane(targetH, GroundNormal);
+                targetH = new Vector3(targetH.x, 0f, targetH.z).normalized * targetH.magnitude;
+            }
+            curH = Vector3.MoveTowards(curH, targetH, rate * dt);
+
+            if (IsGrounded)
+            {
+                if (m_JumpRequest && Stance == Stance.Stand)
+                {
+                    m_Velocity.y = Mathf.Sqrt(2f * -profile.gravity * profile.jumpHeight);
+                    IsGrounded = false;
+                    m_JumpCooldown = 0.35f;
+                    Jumped?.Invoke();
+                }
+                else m_Velocity.y = Mathf.Min(m_Velocity.y, -2f); // zemine bastır
+            }
+            m_JumpRequest = false;
+            if (!IsGrounded) m_Velocity.y = Mathf.Max(m_Velocity.y + profile.gravity * dt, -profile.maxFallSpeed);
+
+            // çok dik eğimde kayma
+            if (IsGrounded && Vector3.Angle(GroundNormal, Vector3.up) > m_Controller.slopeLimit + 2f)
+            {
+                Vector3 slide = Vector3.ProjectOnPlane(Vector3.down, GroundNormal).normalized * 4f;
+                curH += new Vector3(slide.x, 0f, slide.z) * dt * 6f;
+            }
+
+            m_Velocity.x = curH.x; m_Velocity.z = curH.z;
+            Vector3 startPos = transform.position;
+            Vector3 delta = m_Velocity * dt;
+            m_Controller.Move(delta);
+
+            if (Stance == Stance.Prone && !ProneBodyClear(transform.position, transform.eulerAngles.y))
+            {
+                // gövde duvara girecekse hareketi geri al
+                Teleport(startPos, transform.eulerAngles.y);
+            }
+
+            // merdiven/rampa inerken zemine yapış
+            if (m_WasGrounded && m_Velocity.y <= 0f && m_JumpCooldown <= 0.2f && (m_Controller.collisionFlags & CollisionFlags.Below) == 0)
+            {
+                if (Physics.SphereCast(transform.position + Vector3.up * (m_Controller.radius + 0.05f), m_Controller.radius * 0.95f,
+                        Vector3.down, out var hit, profile.groundSnapDistance + 0.05f, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore))
+                {
+                    m_Controller.Move(Vector3.down * Mathf.Max(0f, hit.distance - 0.05f + 0.01f));
+                }
+            }
+
+            bool grounded = GroundCheck();
+            HandleLanding(grounded);
+            // tavana çarpınca dikey hızı kes
+            if ((m_Controller.collisionFlags & CollisionFlags.Above) != 0 && m_Velocity.y > 0f) m_Velocity.y = 0f;
+            // gerçek hız (duvara çarpınca animasyon da dursun)
+            Vector3 real = (transform.position - startPos) / dt;
+            m_Velocity.x = Mathf.Abs(real.x) < Mathf.Abs(m_Velocity.x) ? real.x : m_Velocity.x;
+            m_Velocity.z = Mathf.Abs(real.z) < Mathf.Abs(m_Velocity.z) ? real.z : m_Velocity.z;
+        }
+
+        void HandleLanding(bool grounded)
+        {
+            if (!grounded)
+            {
+                AirTime += Time.deltaTime;
+                if (m_WasGrounded) m_FallStartY = transform.position.y;
+                m_FallStartY = Mathf.Max(m_FallStartY, transform.position.y);
+            }
+            else
+            {
+                if (!m_WasGrounded && AirTime > 0.05f)
+                {
+                    float h = m_FallStartY - transform.position.y;
+                    Landed?.Invoke(Mathf.Max(0f, h));
+                }
+                AirTime = 0f;
+                m_FallStartY = transform.position.y;
+            }
+            m_WasGrounded = grounded;
+        }
+
+        void UpdateFreefall(float dt)
+        {
+            Vector3 fwd = transform.forward, right = transform.right;
+            float push = Vector3.Dot(m_MoveInput, fwd);
+            float side = Vector3.Dot(m_MoveInput, right);
+            // ileri itmek: dalış (daha hızlı düşüş + ileri süzülme); geri çekmek: frenleme
+            float targetFall = push >= 0f
+                ? Mathf.Lerp(profile.freefallSpeed, profile.freefallDiveSpeed, push)
+                : Mathf.Lerp(profile.freefallSpeed, profile.freefallSpeed * 0.8f, -push);
+            Vector3 targetH = fwd * (profile.freefallHorizontal * Mathf.Max(0f, push))
+                              + right * (profile.freefallHorizontal * 0.5f * side)
+                              - fwd * (profile.freefallHorizontal * 0.25f * Mathf.Max(0f, -push));
+            Vector3 h = Vector3.MoveTowards(new Vector3(m_Velocity.x, 0, m_Velocity.z), targetH, 8f * dt);
+            m_Velocity = new Vector3(h.x, Mathf.MoveTowards(m_Velocity.y, -targetFall, 20f * dt), h.z);
+            m_Controller.Move(m_Velocity * dt);
+            if (GroundCheck()) LandFromAir();
+        }
+
+        void UpdateParachute(float dt)
+        {
+            Vector3 fwd = Quaternion.Euler(0, m_ParachuteYaw, 0) * Vector3.forward;
+            float push = Vector3.Dot(m_MoveInput, fwd);
+            float side = Vector3.Dot(m_MoveInput, Quaternion.Euler(0, m_ParachuteYaw, 0) * Vector3.right);
+            m_ParachuteYaw += side * profile.parachuteTurnSpeed * dt;
+            transform.rotation = Quaternion.Euler(0, m_ParachuteYaw, 0);
+            float fwdSpeed = push >= 0 ? Mathf.Lerp(profile.parachuteForward, profile.parachuteMaxForward, push) : Mathf.Lerp(profile.parachuteForward, 3f, -push);
+            float fall = push > 0 ? Mathf.Lerp(profile.parachuteFallSpeed, profile.parachuteDiveFall, push) : Mathf.Lerp(profile.parachuteFallSpeed, profile.parachuteFallSpeed * 0.75f, -push);
+            Vector3 targetH = transform.forward * fwdSpeed;
+            Vector3 h = Vector3.MoveTowards(new Vector3(m_Velocity.x, 0, m_Velocity.z), targetH, 6f * dt);
+            m_Velocity = new Vector3(h.x, Mathf.MoveTowards(m_Velocity.y, -fall, 25f * dt), h.z);
+            m_Controller.Move(m_Velocity * dt);
+            if (GroundCheck()) LandFromAir();
+        }
+
+        void LandFromAir()
+        {
+            float speed = -m_Velocity.y;
+            Mode = MoveMode.Normal;
+            m_Velocity = new Vector3(m_Velocity.x * 0.2f, -2f, m_Velocity.z * 0.2f);
+            // serbest düşüşte paraşütsüz yere çarpma hesabı için eşdeğer yükseklik: v^2 / 2g
+            Landed?.Invoke(speed * speed / (2f * -profile.gravity));
+            m_FallStartY = transform.position.y;
+            m_WasGrounded = true;
+        }
+
+        void UpdateDead(float dt)
+        {
+            if (!m_Controller.enabled) return;
+            GroundCheck();
+            m_Velocity.x = Mathf.MoveTowards(m_Velocity.x, 0, 10f * dt);
+            m_Velocity.z = Mathf.MoveTowards(m_Velocity.z, 0, 10f * dt);
+            m_Velocity.y = IsGrounded ? -2f : Mathf.Max(m_Velocity.y + profile.gravity * dt, -profile.maxFallSpeed);
+            m_Controller.Move(m_Velocity * dt);
+        }
+
+        bool GroundCheck()
+        {
+            if (!m_Controller.enabled) { IsGrounded = false; return false; }
+            float r = m_Controller.radius * 0.9f;
+            Vector3 origin = transform.position + Vector3.up * (r + m_Controller.skinWidth + 0.05f);
+            bool hit = Physics.SphereCast(origin, r, Vector3.down, out var info, 0.05f + m_Controller.skinWidth + 0.08f,
+                SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore);
+            if (hit && m_Velocity.y <= 0.1f)
+            {
+                IsGrounded = true;
+                GroundNormal = info.normal;
+            }
+            else
+            {
+                IsGrounded = (m_Controller.collisionFlags & CollisionFlags.Below) != 0 && m_Velocity.y <= 0.1f;
+                GroundNormal = Vector3.up;
+            }
+            return IsGrounded;
+        }
+
+        bool HasHeadroom(float height)
+        {
+            float r = m_Controller.radius * 0.95f;
+            Vector3 bottom = transform.position + Vector3.up * (r + m_Controller.skinWidth + 0.02f);
+            Vector3 top = transform.position + Vector3.up * (height - r);
+            int n = Physics.OverlapCapsuleNonAlloc(bottom, top, r, s_Overlap, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (s_Overlap[i] != m_Controller && !s_Overlap[i].transform.IsChildOf(transform)) return false;
+            return true;
+        }
+
+        /// <summary>Yatar pozisyondaki gövde (yatay kapsül) duvara/engel içine giriyor mu?</summary>
+        public bool ProneBodyClear(Vector3 pos, float yaw)
+        {
+            Vector3 fwd = Quaternion.Euler(0f, yaw, 0f) * Vector3.forward;
+            float half = profile.proneBodyLength * 0.5f - 0.2f;
+            const float r = 0.2f;
+            Vector3 c = pos + Vector3.up * (r + 0.08f);
+            int n = Physics.OverlapCapsuleNonAlloc(c + fwd * half, c - fwd * half, r, s_Overlap, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (s_Overlap[i] != m_Controller && !s_Overlap[i].transform.IsChildOf(transform)) return false;
+            return true;
+        }
+
+        void OnDrawGizmosSelected()
+        {
+            if (profile == null || Stance != Stance.Prone) return;
+            Gizmos.color = Color.yellow;
+            Vector3 fwd = transform.forward * (profile.proneBodyLength * 0.5f - 0.2f);
+            Vector3 c = transform.position + Vector3.up * 0.28f;
+            Gizmos.DrawWireSphere(c + fwd, 0.2f);
+            Gizmos.DrawWireSphere(c - fwd, 0.2f);
+        }
+    }
+}
