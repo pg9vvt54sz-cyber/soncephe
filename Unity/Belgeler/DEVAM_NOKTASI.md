@@ -159,3 +159,28 @@ TAMAMLANDI (entegrasyon: Editor/SCPhase3Integration.cs; HUD bağlantısı: Runti
 - Uygulama modunda (Capacitor) sunucu adresi Arkadaşlar panelinden girilebilir (localStorage sc_sunucu).
 - Testler: iki tarayıcı gerçek sunucuda (arkadaş/takım/maç), harita yürüyüşü, kurulum.sh boş Ubuntu 24.04 konteynerinde, Docker imajı. Test edilmedi: systemd/Caddy gerçek VPS'te, GitHub IPA/APK iş akışı.
 - APK derlendi (dl.google.com izni verildi; cimg/android Docker imajı, Gradle vekil sunucu üzerinden): SonCephe_VPS/derlenmis/SonCephe.apk ve /home/user/SonCephe.apk. Gerçek cihazda denenmedi.
+
+## v11 (21.12.2026) – tamamlandı
+- Silah gövdeye bağlı + iki el IK (holdWeapon), FPP varsayılan, TPP yakın, eğilme sesi yok.
+- Ayarlar: HESAP / OYNANIŞ / JİROSKOP / KONTROLLER / SES / ANA EKRAN. Grafik sabit en yüksek.
+- Sunucu: kayit / giris / psave / sifre (scrypt, veri/hesaplar.json, IP başına 10 hatalı giriş / 10 dk).
+- Takımda yaralanma + KALDIR (4 sn), 4 rehine + 2'şer bekçi, KURTAR (3 sn), geçen nakliye uçakları.
+- Harita 920 m, 9x9 yol, çarpışma ızgarası (40 m), parçalı instancing. Yağmur yok, 09:00 başlangıç, gece 7 dk.
+- GitHub: pg9vvt54sz-cyber/soncephe, dal claude/oyun. VPS: cd ~/soncephe && git pull && bash kurulum.sh agsohbet.app
+- Açık: sesli sohbet yok; IPA yalnızca GitHub Actions (macOS) ile.
+
+## Web v12 (21.12.2026) – tamamlandı
+- Hareket (PUBG gibi): joystick az itilince yürüme (1,9 m/s), çok itilince koşu (4,7), depar (6,3; silah sırttayken 7,0). Animasyon hızı gerçek hıza eşlenir; kök hareketi (kalça kayması) klip içinden silinir. Depar klibi = Run_F bacakları + Rifle_Sprint üst gövde (eski depar klibinde bacak hareketi yoktu). Yana yürürken bacaklar hareket yönüne döner, gövde nişan yönünde kalır; geri yürürken klip tersine oynar.
+- Silahı indirme: yeni buton (bHol) / X tuşu / dolu silah yuvasına tekrar dokunma. Silah sırtta çapraz; ateşe basınca silah ele alınır. Atış modu tuşu artık T. Ağda `u` bayrağı.
+- Silah tutuşu: dirsek yön kontrolü (elbowPole), sağ el kabzayla aynı yönde, IK iki geçiş. Lobide karakter sabit (Idle pozunda donar), silah çapraz hazır tutuşta.
+- Karakter adları: Ali (Erkek), Esma (Askim). Profil butonu → PROFİL paneli: ad değiştirme + kaydet (sunucuya pubNow), ID, seviye, karakter seçimi, istatistikler.
+- Lobi arkadaş kareleri: takım üyeleri yoksa çevrim içi arkadaşlar (yeşil çerçeve, “● Çevrim içi”), dokununca takıma davet.
+- Jiroskop: iOS izni ilk dokunuşta (capture) tekrar istenir; yumuşatma + ölü bölge; ayarlarda canlı “Sensör çalışıyor” durumu. Headless testte izin verilince bakış dönüyor.
+- Çoklu dokunuş: her parmak ayrı izlenir (lookTs Map), ateş butonu bakışı çalmaz, touchcancel, gesture olayları engellenir. Test: joystick + bakış + ateş aynı anda çalıştı.
+- Görünürlük: karakterlere kenar ışığı (düşman kırmızımsı, lobide kapalı), nişangâh çevresinde ateş yönü göstergesi (#shotRing), haritada ateş eden düşmana kırmızı halka, bot mermi izi 170 m. Gündüz sisi açık mavi, zemin yeşil.
+- Harita: renkli, bir kez çizilen katman (buildMapCanvas): yeşil zemin, parklar, kaldırımlı yollar + sarı şerit, turuncu binalar, gri enkazlar, mavi araçlar.
+- Çarpışma: Tripo modellerinin taban alanı geometriden (0,25–2 m bandı, 0,5 m ızgara, iç doldurma, dikdörtgen birleştirme), döndürülmüş modeller 1 m parçalar; sürülebilir araçlar döndürülmüş kutu; 0,85 m üstü taşlar katı; rayBoxes ızgara boyunca yürür (DDA); birinci şahısta kamera duvara girmez, eğilirken duvar arkası görünmez.
+- Girilebilir evler: site/evler.js (buildHouse/makeMaterials). Yuvaların ~%62'si prosedürel ev (ev 1–2 kat, apartman 2–3 kat + balkon, dükkân vitrinli), kalanı Tripo harabeleri (içi dolu). Kapı, pencere çerçeveleri, iç odalar, merdiven (rampa fizik + basamak görüntü + yan duvar), çatı korkuluğu, eşyalar, içeride ganimet. Döşemeler groundAt ile (0,45 m basamak), döşemeler mermi/görüş için ray kutusu. Yüksekten düşme hasarı. Aynı bölgedeki evler malzemeye göre birleştirilir. Test: 6 adet 3 katlı apartmanda kapı→merdiven→3→6→9 m çatı, düşme yok, duvar engelliyor.
+- Gerçek silah sesleri (CC0, The Free Firearm Sound Library): ates_m416, ates_akm, sarjor_degistir, bos_tetik (+ tabanca/pompalı/keskin dosyaları). Lisans: s/SES_LISANS.md. Araç/uçak/patlama sesleri hâlâ sentez (gerçek CC0 kayıt bulunamadı).
+- Performans (swiftshader ölçümü): kare başına 450–800 çizim çağrısı, 2,6–3,5 milyon üçgen (gölge dahil); evlerin payı ~%12, asıl yük Tripo modelleri ve karakterler.
+- Testler: scratchpad/web/t21–t27.cjs (repo: Gelistirme/WebOyun/).

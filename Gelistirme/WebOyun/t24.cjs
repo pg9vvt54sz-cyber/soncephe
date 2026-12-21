@@ -1,0 +1,26 @@
+const { chromium } = require('playwright');
+(async () => {
+  const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] });
+  const ctx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1 });
+  const p = await ctx.newPage(); const logs = [];
+  p.on('pageerror', e => logs.push('ERR ' + e.message));
+  await p.goto('http://localhost:8765/test.html#test');
+  await p.waitForFunction(() => document.getElementById('lobby').classList.contains('on'), null, { timeout: 180000 });
+  await p.click('#profBtn'); await p.waitForTimeout(400);
+  await p.fill('#pfName', 'Kartal 07'); await p.click('#pfSave'); await p.waitForTimeout(400);
+  logs.push('profil adı: ' + await p.evaluate(() => (document.getElementById('profBtn').textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60)));
+  logs.push('kayıtlı: ' + await p.evaluate(() => { for (const k of Object.keys(localStorage)) { const v = localStorage.getItem(k); if (v && v.includes('Kartal 07')) return k; } return 'yok'; }));
+  await p.screenshot({ path: 'v24_profil.png' });
+  logs.push('karakter adları: ' + await p.evaluate(() => [...document.querySelectorAll('#pbox .tile b')].map(e => e.textContent).join(',')));
+  await p.click('#pbox .x'); await p.waitForTimeout(300);
+  await p.click('#startBtn');
+  await p.waitForFunction(() => window.__sc && document.getElementById('hud').classList.contains('on'), null, { timeout: 180000 });
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => { const P = __sc.player; P.fpp = false; P.state = 'ground'; P.pos.y = 0; for (const b of __sc.bots) { b.alive = false; b.rig.root.visible = false; } });
+  await p.tap('#bHol'); await p.waitForTimeout(1500);
+  logs.push('sırt: ' + await p.evaluate(() => __sc.player.holstered));
+  await p.screenshot({ path: 'v24_sirt.png', clip: { x: 250, y: 60, width: 340, height: 330 } });
+  await p.tap('#bHol'); await p.waitForTimeout(800);
+  logs.push('elde: ' + await p.evaluate(() => !__sc.player.holstered));
+  console.log(logs.join('\n')); await b.close();
+})();
