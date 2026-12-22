@@ -1,0 +1,59 @@
+# Tripo AI kredi defteri
+
+Kural (kullanıcı, 2026-12-22): Tripo AI için **toplam en fazla 2.000 kredi**. Aynı model ikinci kez üretilmez.
+Önce ücretsiz kaynak aranır; Tripo yalnızca ücretsiz bulunamayan ya da kalitesi yetmeyen önemli modeller içindir.
+
+## Bakiye neden "tahmini"
+Bağlayıcıda hesabın bakiyesini ya da bir üretimin gerçekte kaç kredi düştüğünü gösteren bir araç yok
+(araç açıklaması: "does not verify account balance … cannot guarantee a spending cap").
+Bu yüzden defter **üretim sayısı × üst sınır tahmini** ile tutulur. Kesin rakam Tripo Studio > hesap sayfasında görünür.
+
+Üst sınır tahmini: dokulu + PBR'li bir HD üretim için **50 kredi** (Tripo'nun duyurduğu taban fiyatlar bunun altındadır;
+bilerek yüksek tutuldu ki sınır aşılmasın). Dışa aktarma (GLB indirme) görevleri kredi harcamıyor sayıldı.
+
+## Bugüne kadar yapılan üretimler (hesaptaki görev listesinden, 2026-12-22 04:15 UTC)
+
+| # | Saat (UTC, 2026-12-21) | Tür | Sürüm | Model | Durum |
+|---|---|---|---|---|---|
+| 1 | 07:47 | görselden | v3.5 | Yüksek apartman (kuşbakışı kırpıntı) | Kötü çıktı, kullanılmadı |
+| 2 | 07:51 | görselden | v3.5 | Harabe_Apt_1 | Kullanılıyor |
+| 3 | 07:51 | görselden | v3.5 | Depo_Tripo_1 | Kullanılıyor (arka plan) |
+| 4 | 07:51 | görselden | v3.5 | Tugla_Bina_1 | Kullanılıyor |
+| 5 | 07:53 | metinden | v3.5 | Ucak_Enkaz_1 (nakliye uçağı enkazı) | Kullanılıyor |
+| 6 | 07:57 | metinden | v3.5 | Harabe_Apt_2 | Kullanılıyor |
+| 7 | 07:57 | metinden | v3.5 | Otobus_Enkaz_1 | Kullanılıyor |
+| 8 | 07:57 | metinden | v3.5 | Harabe_Ev_1 | Kullanılıyor (arka plan) |
+| 9 | 08:01 | metinden | v3.5 | Kamyon_Enkaz_1 (yanmış askerî kamyon) | Kullanılıyor |
+| 10 | 08:01 | metinden | v3.5 | Tank_Enkaz_1 | Kullanılıyor |
+| 11 | 08:07 | metinden | v3.5 | Su_Kulesi_1 | Kullanılıyor |
+| 12 | 08:07 | metinden | v3.5 | Harabe_Apt_3 | Kullanılıyor |
+| 13 | 13:27 | metinden | v3.1 | ZirhliArac (sürülebilir) | Kullanılıyor |
+| 14 | 13:27 | metinden | v3.1 | AskeriKamyon (sürülebilir) | Kullanılıyor |
+| 15 | 13:27 | metinden | v3.1 | NakliyeUcagi (atlama uçağı) | Kullanılıyor |
+
+Sıra 6–8, 9–10, 11–12 ve 13–15 aynı dakikada gönderildiği için o grupların içindeki eşleşme sıra tahminidir; toplam sayı kesindir.
+
+**Toplam: 15 üretim → üst sınır tahminiyle en çok 750 kredi.**
+**2.000 sınırından kalan (tahmini, güvenli taraf): 1.250 kredi → en çok 25 yeni üretim.**
+
+## Yeniden ÜRETİLMEYECEK modeller (zaten var)
+Yıkık apartman (3 çeşit), tuğla bina, depo, harabe ev, nakliye uçağı enkazı, yanmış otobüs, yanmış askerî kamyon,
+tank enkazı, su kulesi, zırhlı araç, askerî kamyon, nakliye uçağı.
+Ayrıca kullanıcının özgün dosyalarında: PatlamisAraba, YikikBina, Helikopter, Araba.
+
+## Bu talimattan sonraki üretimler
+(Her üretimden ÖNCE buraya satır eklenir: tarih, model, neden ücretsiz kaynak yetmedi, tahmini kredi, kalan.)
+
+| Tarih | Model | Neden Tripo | Tahmini kredi | Kalan (tahmini) |
+|---|---|---|---|---|
+| 2026-12-22 | Helikopter_Enkaz_1 (düşmüş askerî helikopter) | Ücretsiz kaynaklarda (Poly Haven, OpenGameArt) gerçekçi helikopter enkazı yok; elimizdeki helikopter sağlam | 50 | 1.200 |
+| 2026-12-22 | Kum_Torbasi_Siper_1 (kum torbası duvarı) | OpenGameArt'ta yalnız 256 px tek torba var; Poly Haven'da yok | 50 | 1.150 |
+| 2026-12-22 | Ucak_Parca_1 (kopmuş kanat + motor enkazı) | Büyük uçak enkazı bölgesi için saçılmış parça gerekli; ücretsiz kaynakta yok | 50 | 1.100 |
+
+**Sonuç (2026-12-22):** Üç üretim de ilk denemede başarılı oldu; yeniden üretim yapılmadı.
+Görev kimlikleri: Helikopter_Enkaz_1 `01a29ce3-ff3f-7291-a1a2-a918a4058896`, Kum_Torbasi_Siper_1 `01a29ce4-196d-7b30-be3b-56047d78b219`,
+Ucak_Parca_1 `01a29ce4-35f0-7b94-a010-d46345e1bd4e`. Ayar: HD v3.5, standart (2K) doku, PBR; yüz sınırı 60.000 / 30.000 / 40.000.
+Dışa aktarma (GLB, 2048 doku) ayrıca kredi düşürmez varsayıldı; bağlayıcı bakiye göstermediği için kesin rakam Tripo Studio hesap sayfasındadır.
+
+**Toplam (tahmini):** 18 üretim × en çok 50 = en çok 900 kredi kullanıldı; 2.000 sınırından en az 1.100 kaldı.
+Bu üç model de artık "yeniden üretilmeyecekler" listesindedir.

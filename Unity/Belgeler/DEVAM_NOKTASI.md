@@ -247,3 +247,24 @@ Derleme: `compile_V` içindeki üç proje (Runtime, Editor, Tests) hatasız.
 
 Bilinen eksikler: pompalıda fişek modeli yok (el hareketi var); AKM/M416/M16'da şarjör ayrı parça değil (el gider, şarjör yerinde kalır);
 klip olay zamanı normalize varsayıldı; Mecanim yedek IK yolunda el dönüşü doğrulanmadı; köprücük/ön kol burulması tarayıcıdaki gibi dağıtılmıyor.
+
+## Harita v2 (2026-12-22): tarayıcı v18 TAMAM, Unity tarafı sürüyor
+
+Kullanıcı talimatı (bölüm 19–25 + ek mesaj): Tripo toplam en çok 2.000 kredi, aynı model iki kez üretilmez, önce ücretsiz
+CC0 kaynak; aynı model çeşitlemeyle tekrar kullanılır; sekiz bölge; harita gerçek şehir planından esinlensin.
+Kredi/limit bitince SORMADAN devam edilecek. Sonuç raporu: `Belgeler/HARITA_RAPORU.md`, kredi: `Belgeler/KREDI_DEFTERI.md`.
+
+Tarayıcı (yayında: artifact sürüm 1797933600-81c7, depo `1bd1218`):
+- `Web/sehir.js` (şehir + ayrıntı düzeyleri), `Web/doku.js` (fotoğraf dokular), `Web/kitveri.js` (üretilir), `Web/evler.js` (yamalandı).
+- `game.js` ELLE DEĞİL: `Gelistirme/WebOyun/yama18.py` + `game_v17.js` → `python3 yama18.py` (site/ klasöründe üretir).
+- Kit paketleme: `Tools/HaritaUretici/web_paketle.py <ph/out> <site> <Uzak.glb> <ad>=<glb>…`; lisans dökümü `lisans_uret.py`.
+- Testler (depoda `Gelistirme/WebOyun/v18_*.cjs`): t31 = aynı şehir + yerleşim + kapı önü; t33 = bütün evlerde yürüyüş;
+  t30 = 18 bakış + yük ölçümü; t35v = VPS derlemesi duman testi. Yerel sunucu: site/ içinde `python3 -m http.server 8765`.
+- VPS derlemesi: `vps_build.sh` (sehir.js/doku.js/kitveri.js eklendi) → `SonCephe_VPS/web` → depo `web/`.
+- Kit kaynakları geçici klasörde (scratchpad `ph/out/<Kit>`); kalıcı kopyalar: `Web/mj/Kit_*.json` ve Unity `Art/Map/Kitler/`.
+
+Unity (SÜRÜYOR, görev #29): `Art/Map/Duzen/sehir_duzeni.json` (tarayıcıdan `SEHIR.dok()` ile alınan döküm) → yeni editör aracı
+`SCSehirKurucu.cs` ("Son Cephe/Harita/Şehri Kur (v2)"), kitlerin `Art/Map/Kitler/` altına alınması, üç yeni Tripo modelinin
+`tripo_proc.py` ile işlenmesi, EditMode testleri. Yalnız derleme denetimi yapılabilir (Editor yok).
+
+Kalan: Unity ajanının çıktısını denetle + derle + depoya gönder; hafıza notunu güncelle; kullanıcıya son rapor.

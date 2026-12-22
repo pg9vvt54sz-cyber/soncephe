@@ -69,6 +69,31 @@ function ruzgarla(mat, guc) { if (mat.userData.rz) return; mat.userData.rz = 1;
   transformed.x += sin(rzF + transformed.y * 0.35) * ${guc.toFixed(4)} * rzH; transformed.z += cos(rzF * 0.8 + transformed.y * 0.2) * ${(guc * 0.6).toFixed(4)} * rzH;
 #endif`); }; mat.needsUpdate = true; }
 
+// ------------------------------------------------------------------ trafik levhaları (prosedürel: direk + levha, tek atlas)
+const LEVHA = ['P_Levha_Dur', 'P_Levha_Hiz', 'P_Levha_Park', 'P_Levha_Yaya'];
+function levhaKur() { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), C = i => i * 128 + 64;
+  const sekil = (i, y) => { g.beginPath(); if (i === 0) { for (let k = 0; k < 8; k++) { const a = Math.PI / 8 + k * Math.PI / 4; g[k ? 'lineTo' : 'moveTo'](C(0) + Math.cos(a) * 60, y + Math.sin(a) * 60); } g.closePath(); } else if (i === 3) g.rect(C(3) - 56, y - 56, 112, 112); else g.arc(C(i), y, 58, 0, 6.3); };
+  for (let i = 0; i < 4; i++) { g.fillStyle = '#84878b'; sekil(i, 192); g.fill(); } // arka yüz: aynı biçim, gri
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = '#c3261c'; sekil(0, 64); g.fill(); g.strokeStyle = '#f4f4f0'; g.lineWidth = 5; g.stroke(); g.fillStyle = '#f4f4f0'; g.font = 'bold 44px Arial, sans-serif'; g.fillText('DUR', C(0), 67);
+  g.fillStyle = '#f4f4f0'; sekil(1, 64); g.fill(); g.strokeStyle = '#c3261c'; g.lineWidth = 12; g.beginPath(); g.arc(C(1), 64, 50, 0, 6.3); g.stroke(); g.fillStyle = '#151515'; g.font = 'bold 54px Arial, sans-serif'; g.fillText('50', C(1), 68);
+  g.fillStyle = '#1d4c9e'; sekil(2, 64); g.fill(); g.strokeStyle = '#c3261c'; g.lineWidth = 11; g.beginPath(); g.arc(C(2), 64, 51, 0, 6.3); g.stroke(); g.beginPath(); g.moveTo(C(2) - 36, 28); g.lineTo(C(2) + 36, 100); g.stroke();
+  g.fillStyle = '#1d4c9e'; sekil(3, 64); g.fill(); g.fillStyle = '#f4f4f0'; g.beginPath(); g.moveTo(C(3), 18); g.lineTo(C(3) + 48, 106); g.lineTo(C(3) - 48, 106); g.closePath(); g.fill();
+  g.fillStyle = '#151515'; g.beginPath(); g.arc(C(3), 50, 7, 0, 6.3); g.fill(); g.fillRect(C(3) - 4, 58, 8, 22); g.lineWidth = 5; g.strokeStyle = '#151515'; g.beginPath(); g.moveTo(C(3), 80); g.lineTo(C(3) - 12, 98); g.moveTo(C(3), 80); g.lineTo(C(3) + 12, 98); g.moveTo(C(3) - 14, 70); g.lineTo(C(3) + 14, 64); g.stroke();
+  g.globalCompositeOperation = 'source-atop'; for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${70 + Math.random() * 60 | 0},${45 + Math.random() * 35 | 0},30,${Math.random() * 0.16})`; g.fillRect(Math.random() * 512, Math.random() * 256, 2 + Math.random() * 6, 2 + Math.random() * 12); } g.globalCompositeOperation = 'source-over';
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const mat = new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, roughness: 0.6, metalness: 0.35 });
+  LEVHA.forEach((ad, i) => { const direk = new THREE.BoxGeometry(0.06, 2.3, 0.06); direk.translate(0, 1.15, 0); const U = direk.attributes.uv; for (let k = 0; k < U.count; k++) U.setXY(k, (i + 0.5) / 4, 0.25);
+    const on = new THREE.PlaneGeometry(0.62, 0.62); on.translate(0, 2.42, 0.036); const u1 = on.attributes.uv; for (let k = 0; k < u1.count; k++) u1.setXY(k, (i + u1.getX(k)) / 4, 0.5 + u1.getY(k) / 2);
+    const ar = new THREE.PlaneGeometry(0.62, 0.62); ar.rotateY(Math.PI); ar.translate(0, 2.42, 0.03); const u2 = ar.attributes.uv; for (let k = 0; k < u2.count; k++) u2.setXY(k, (i + u2.getX(k)) / 4, u2.getY(k) / 2);
+    const geo = mergeGeometries([direk, on, ar], false); geo.computeBoundingBox(); const bb = geo.boundingBox.clone();
+    MODELLER.set(ad, { ad, kit: 'Levha', sev: [{ geo, mat }], M: new THREE.Matrix4(), bb, boy: bb.getSize(new V3()), col: 'capsule', r: 0.05, isik: null, ses: 'metal', gor: 1 }); }); }
+// kendi tohumuyla en sonda yerleşir: şehrin geri kalanı değişmez
+function levhalar() { const eski = R; R = tohumla(TOHUM + 7); const renk = () => sec([0xffffff, 0xe0dad2, 0xc4bcb2]), egim = () => ({ pay: 0.02, ez: olas(0.18) ? ra(-0.22, 0.22) : 0, ex: olas(0.05) ? 1.5 : 0, renk: renk() });
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) for (const sx of [-1, 1]) for (const sz of [-1, 1]) { if (!olas(0.42)) continue; const x = ANA_X[i] + sx * (GEN_X[i] / 2 + 1.3), z = ANA_Z[j] + sz * (GEN_Z[j] / 2 + 1.3); if (Math.abs(x) > D.HALF - 8 || Math.abs(z) > D.HALF - 8) continue; koyA(olas(0.5) ? LEVHA[0] : LEVHA[3], x, z, ri(4) * Math.PI / 2, egim()); }
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) for (const f of [0.36, 0.66]) { if (olas(0.55)) { const yn = olas(0.5) ? 1 : -1; koyA(olas(0.6) ? LEVHA[1] : LEVHA[2], ANA_X[i] + yn * (GEN_X[i] / 2 + 1.2), ANA_Z[j] + (ANA_Z[j + 1] - ANA_Z[j]) * f + ra(-6, 6), yn > 0 ? 0 : Math.PI, egim()); }
+    if (olas(0.55)) { const yn = olas(0.5) ? 1 : -1; koyA(olas(0.6) ? LEVHA[1] : LEVHA[2], ANA_X[j] + (ANA_X[j + 1] - ANA_X[j]) * f + ra(-6, 6), ANA_Z[i] + yn * (GEN_Z[i] / 2 + 1.2), yn > 0 ? -Math.PI / 2 : Math.PI / 2, egim()); } }
+  R = eski; }
+
 // ------------------------------------------------------------------ çarpışma
 function kutular(rects, x, z, yaw, s, h, mat, nm, y0) { const c = Math.cos(yaw), sn = Math.sin(yaw), q90 = Math.abs(Math.sin(2 * yaw)) < 0.04;
   for (const [lx0, lz0, hx0, hz0] of rects) { const lx = lx0 * s, lz = lz0 * s, hx = hx0 * s, hz = hz0 * s, nx = q90 ? 1 : Math.max(1, Math.ceil(hx * 2)), nz = q90 ? 1 : Math.max(1, Math.ceil(hz * 2)), px = hx / nx, pz = hz / nz;
@@ -298,14 +323,14 @@ function cevre() { // çevre yolunun dışı: ağaç kuşağı, kayalar
 // ------------------------------------------------------------------ kurulum
 export function kur(d) {
   D = d; R = tohumla(TOHUM); if (D.TOUCH) Object.assign(MES, { K: 22, Y: 26, O: 90, A: 65, E: 105, I: 30, G: 24, U: 75 });
-  kitleriTara(); anaYollar();
+  kitleriTara(); levhaKur(); anaYollar();
   for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) { const B = { x0: ANA_X[i] + GEN_X[i] / 2, x1: ANA_X[i + 1] - GEN_X[i + 1] / 2, z0: ANA_Z[j] + GEN_Z[j] / 2, z1: ANA_Z[j + 1] - GEN_Z[j + 1] / 2, tip: PLAN[j][i], i, j }, t = B.tip;
     if (t === 'merkez') merkez(B, i === 1 && j === 2); else if (t === 'apartman') apartman(B); else if (t === 'mahalle') mahalle(B); else if (t === 'sanayi') sanayi(B, j); else if (t === 'park') park(B); else if (t === 'yanik') yanikCadde(B); else if (t === 'us') askeriUs(B);
     else if (j === 2) mahalle(B, (x, z) => { const [dd] = izUzak(x, z); return dd < 24 ? 1 : dd < 60 ? 0.5 : 0.2; }); else ucakAlani(B); }
   { const L = ucakIzi(), dx = L.x1 - L.x0, dz = L.z1 - L.z0; for (let t = 0.05; t < 0.5; t += 0.04) { const x = L.x0 + dx * t, z = L.z0 + dz * t; yanik(x + ra(-3, 3), z + ra(-3, 3), ra(10, 16), 0.8); boyaD(2, x, z, 14, 0.9); if (olas(0.3)) ates(x + ra(-8, 8), z + ra(-8, 8), 1.3, 0.3); } duman(L.x0 + dx * 0.2, L.z0 + dz * 0.2, 3.5, 40); duman(L.x0 + dx * 0.38, L.z0 + dz * 0.38, 3, 36); }
   for (const [bx, bz, yat, i] of [[ANA_X[2], -128, false, 2], [ANA_X[2], 95, false, 2], [ANA_X[1], -120, false, 1], [-95, ANA_Z[2], true, 2], [120, ANA_Z[2], true, 2], [ANA_X[3], 300, false, 3], [-300, ANA_Z[1], true, 1], [310, ANA_Z[3], true, 3]]) barikat(bx, bz, yat, (yat ? GEN_Z : GEN_X)[i]);
   for (const f of SONRA) f(); SONRA.length = 0;
-  cevre();
+  cevre(); levhalar();
   // sürülebilir araç noktaları (yolların kenarı)
   ARAC_YER.push(['ZirhliArac', ANA_X[1] + 4, 60, 0], ['AskeriKamyon', ANA_X[3] - 4, -150, Math.PI], ['AskeriKamyon', -110, ANA_Z[1] + 4, Math.PI / 2], ['ZirhliArac', -100, ANA_Z[3] - 4, Math.PI / 2], ['ZirhliArac', 300, ANA_Z[1] + 4, Math.PI / 2], ['AskeriKamyon', -300, ANA_Z[3] + 4, Math.PI / 2], ['ZirhliArac', ANA_X[4] - 4, 120, 0], ['ZirhliArac', ANA_X[0] + 4, 120, Math.PI]);
   const evler = D.evleriBitir(); // birleştirilmiş ev ağları; mobilyalar D.mobilya listesinde

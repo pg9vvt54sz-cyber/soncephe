@@ -1,0 +1,87 @@
+# Harita v2 raporu (2026-12-22)
+
+Kapsam: kullanıcının 19–25. bölüm talimatı (Tripo kredi sınırı, ücretsiz kaynaklar, tekrar kullanım, sekiz bölge,
+mobil iyileştirme, maliyet raporu). Tarayıcı oyunu v18 olarak güncellendi; Unity tarafı ayrı bölümde.
+
+## 1. Tripo AI kredisi
+| | |
+|---|---|
+| İzin verilen üst sınır | 2.000 kredi |
+| Bu talimattan önce | 15 üretim (en çok 750 kredi) |
+| Bu talimatla | 3 üretim (en çok 150 kredi): Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1 |
+| Toplam kullanılan (tahmini üst değer) | en çok 900 |
+| Sınırdan kalan | en az 1.100 |
+
+Bağlayıcı hesap bakiyesini göstermiyor; kesin rakam Tripo Studio hesap sayfasındadır. Üç üretim de ilk denemede oldu,
+hiçbir model ikinci kez üretilmedi. Ayrıntı: `KREDI_DEFTERI.md`.
+
+## 2. Tripo ile üretilmiş modeller ve haritadaki kullanım sayıları
+PatlamisAraba (kullanıcının kendi modeli) ×256 · Harabe_Ev_1 ×17 · Kamyon_Enkaz_1 ×16 · Harabe_Apt_3 ×15 · Harabe_Apt_2 ×10 ·
+Kum_Torbasi_Siper_1 ×9 · Tank_Enkaz_1 ×8 · Harabe_Apt_1 ×8 · Ucak_Parca_1 ×6 · Tugla_Bina_1 ×5 · Otobus_Enkaz_1 ×5 ·
+Depo_Tripo_1 ×4 · Su_Kulesi_1 ×3 · Helikopter ×1 · Helikopter_Enkaz_1 ×1 · Ucak_Enkaz_1 ×1.
+Her kopya ortak ağ + ortak malzeme kullanır; fark dönüş, ölçek (0,94–1,08), renk tonu ve çevresindeki moloz/yanık izidir.
+
+## 3. Ücretsiz kaynaklardan alınan içerik (hepsi CC0, ticari kullanım serbest)
+| Kit | Model | Haritada örnek | Kaynak |
+|---|---|---|---|
+| Sokak | 19 | 934 | Poly Haven |
+| Bitki | 12 | 3.331 | Poly Haven |
+| Agac | 6 | 567 | Poly Haven |
+| Esya | 16 | 418 | Poly Haven |
+| Doga | 15 | 108 | Poly Haven |
+| Mobilya | 16 | ~3.100 (ev içleri) | Poly Haven |
+| Yikinti | 11 | 263 | OpenGameArt: Fleurman "Destroyed City Assets" (dokular Poly Haven) |
+| Askeri | 7 | 81 | OpenGameArt: Yughues (Nobiax), rubberduck, Mixazzz |
+| Dokular | 15 renk + 5 normal | yol, kaldırım, zemin, duvar, çatı | Poly Haven |
+
+Model başına kaynak bağlantısı, yapan ve lisans: `Web/LISANSLAR.md` (kit kayıtlarından `Tools/HaritaUretici/lisans_uret.py` ile üretilir).
+En çok tekrar kullanılanlar: çim/ot kartları (4 model, 2.672 örnek), PH_Elektrik_Diregi ×191, PH_Tel_Cit_1 ×159,
+PH_Agac_Kucuk ×157, PH_Cop_Bidonu ×142, PH_Sokak_Lambasi_1 ×138.
+
+Hesap istediği için KULLANILMAYAN kaynaklar: Sketchfab (indirme için hesap/anahtar), Unity Asset Store, Fab.
+ambientCG ve Kenney bu ortamın ağ izinlerinde yok; gerek kalmadı.
+
+## 4. Şehir
+- Boyut 920 × 920 m, sabit tohum (20261222): her oyuncuda ve her açılışta aynı şehir (iki ayrı açılışta parmak izi eşit).
+- Plan: 5 × 5 ana cadde (14–22 m), aralarında 16 ada; adalar ara sokaklarla bölünür. Ortada 22 m'lik bulvar ve meydan.
+- Bölgeler: yıkık şehir merkezi (4 ada + Cumhuriyet Meydanı), hasarlı apartmanlar (2), terk edilmiş mahalleler (5; biri uçak izinde),
+  harabe sanayi (2; duvarlı avlular, baca, depolar, hurdalık), Millet Parkı (helikopter enkazı), yanık cadde (araç kuyrukları),
+  uçak enkazı alanı (sürüklenme izi, gövde, kopmuş kanatlar, yangın), askerî üs (duvar, nöbet binaları, çadırlar, tanklar, helikopter pisti).
+- 418 girilebilir ev: dükkân 98, tek katlı ev 84, iki katlı ev 100, 2 katlı apartman 70, 3 katlı apartman 66
+  (kapı, pencere, oda, koridor, merdiven, çatı; içlerinde kit mobilyaları).
+- 6.142 çevre nesnesi + ev mobilyaları, 161 duvar parçası, 55 yangın, 27 duman sütunu, 141 sokak lambası, 8 yol barikatı, 75 trafik levhası (DUR, 50, park yasağı, yaya geçidi; oyun içinde çizilir, dış kaynak değil).
+- Çarpışma: 71.433 kutu (bina tabanları gerçek taban alanından; küçük eşya kutu, ağaç gövdesi kapsül).
+
+## 5. Mobil iyileştirme (tarayıcı)
+- Model başına tek ağ + tek atlas; kopyalar GPU örneklemesiyle (InstancedMesh) çizilir.
+- 57,5 m ve 115 m'lik iki parça ızgarası; nesneler mesafeye göre gizlenir (küçük eşya 22–32 m, mobilya ve ev içleri 30–45 m).
+- Üç ayrıntı düzeyi: büyük modeller (yakın / ~3.000 üçgen / ~1.000 üçgen), ağaçlar (tam ağ / 11 üçgenlik kart, parça başına tek çizim),
+  evler (tam / pencereli kutu, ev başına ~40 üçgen). Gölge yalnız yakın parçalarda.
+- Uzak ganimet çizilmez (çizim çağrılarının yarısından fazlası buydu).
+- Kamera uzaklığı dışındaki parçalar hiç çizilmez; büyük modeller dışında "occlusion culling" yok (tarayıcıda yok).
+
+Ölçümler (bu makinede yazılım çizici ile; kare hızı anlamlı değil, yük sayıları anlamlı):
+| | İlk sürüm | Şimdi (masaüstü) | Şimdi (telefon boyutu, dokunmatik ayar) |
+|---|---|---|---|
+| Çizim çağrısı / kare | 133–1.524 | 55–471 | 110–383 |
+| Üçgen / kare | 0,32–5,0 milyon | 0,26–1,2 milyon | 0,28–1,04 milyon |
+
+- Bellek (Chromium, telefon boyutu): lobi 88 MB, maçta 316 MB JS belleği. Ekran kartı belleği ölçülmedi.
+- İndirme: oyun seti 69,7 MB + lobi 19,7 MB (ilk açılışta; sonra önbellekten). v17'ye göre +19,4 MB.
+- En ağır yer yanık cadde (yakındaki çok sayıda araç enkazı): ~1 milyon üçgen.
+
+## 6. Yapılan testler (tarayıcı, otomatik)
+- Aynı şehir: iki ayrı açılışta (masaüstü + telefon) parmak izi, ev ve nesne sayıları eşit.
+- Yerleşim: ana yol üstünde bina/ağaç 0, dünya dışı nesne 0, yola taşan ev 0, çakışan ev çifti 0, ana yol ekseninin %99,6'sı açık (barikat boşlukları).
+- Evler: 418 evin 418'inde kapı önü boş; fizik kopyasıyla kapı → koridor → merdiven → her kat → çatı yürüyüşü 418/418.
+- Eski testler yeniden: çarpışma/araç (t22), hesap-rehine-uçak-gece (t15), yürüyüş/tırmanma/hasar animasyonları (t28): geçti.
+- VPS derlemesi (yerel three.js + sunucu ağ katmanı): sayfa açılıyor, maç başlıyor, konsol hatası yok.
+- Görsel: 18 bakış açısı + tam harita ekran görüntüleriyle bakıldı.
+
+## 7. Eksikler ve bilinen kusurlar
+- iPhone'da DENENMEDİ; gerçek kare hızı, ısınma ve bellek sınırı bilinmiyor.
+- Plan düzgün ızgara (planlı şehir düzeni); eğri sokak, köprü, tünel, hastane/okul gibi özel yapılar tarayıcı şehrinde yok
+  (Unity'deki eski 2 km haritada var).
+- Uzak evler düz pencereli kutu olarak görünür. Yıkık bina kabuğunun dokusu yakından bulanık.
+- Bazı hasarlı evlerde kendi moloz yığını (0,5 m) geçidi daraltır; zıplayarak aşılır.
+- Araç ve patlama sesleri hâlâ sentez. Ateş/duman basit parçacık kartlarıdır.
