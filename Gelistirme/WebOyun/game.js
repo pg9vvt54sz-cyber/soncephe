@@ -7,6 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildHouse, makeMaterials } from './evler.js';
 import * as KV from './kavrama.js';
 import * as SEHIR from './sehir.js';
+import { Kalite } from './kalite.js';
 import { KITLER } from './kitveri.js';
 import { dokuYukle } from './doku.js';
 const SILAH = KV.SILAH, UZUN = ['M416', 'AKM', 'M16', 'VZ61', 'R870', 'M60', 'KSR29'];
@@ -70,9 +71,12 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+let kaliteB = { olcek: 1, golge: 1 }, golgeSay = 0;
+const kalite = new Kalite(b => { kaliteB = b; const [pr] = GFX[clamp(settings.gfxS, 0, 5)]; if (gfxCtx === 'savas') renderer.setPixelRatio(Math.min(devicePixelRatio, pr) * b.olcek); });
+renderer.shadowMap.autoUpdate = false;
 function applyQuality() {
   const lv = clamp(gfxCtx === 'lobi' ? settings.gfxL : settings.gfxS, 0, 5), [pr, sh] = GFX[lv];
-  renderer.setPixelRatio(Math.min(devicePixelRatio, pr));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, pr) * (gfxCtx === 'savas' ? kaliteB.olcek : 1)); golgeSay = 0;
   renderer.shadowMap.enabled = sh > 0 && settings.shadows;
   if (sun) { sun.castShadow = sh > 0 && settings.shadows && gfxCtx === 'savas'; sun.shadow.mapSize.set(sh || 512, sh || 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   const f = typeof nvgOn !== 'undefined' && nvgOn ? 'grayscale(1) sepia(1) hue-rotate(62deg) saturate(4.2) brightness(1.12) contrast(1.28)' : STIL[settings.stil]?.[1] || 'none'; canvas.style.filter = f === 'none' ? '' : f; const la = document.getElementById('lobiArka'); if (la) la.style.filter = canvas.style.filter;
@@ -815,7 +819,7 @@ async function startMatch() {
   rainInit();
   state = 'game'; showScr('hud'); scopeBtn(); updateFm(); $('bLeanL').classList.remove('on'); $('bLeanR').classList.remove('on'); updateHud(true); msg(TOUCH ? 'PARAŞÜT butonuna bas · joystick ile yönlen' : 'Space: paraşüt · WASD: yönlen · fareyi kilitlemek için tıkla', 5);
   $('tName').textContent = prof.name; clearMates(); NET.shots = 0; pubNow();
-  if (location.hash === '#test') window.__sc = { VM, get player() { return player; }, get bots() { return units.bots; }, get cam() { return camera; }, hostages, flyers, boxes, get clock() { return clockH; }, spawnFlyer, startAct, get act() { return act; }, get match() { return match; }, vehicles, rayBoxes, collide, get settings() { return settings; }, enableGyro, get gstate() { return state; }, get editing() { return editing; }, groundAt, HOUSES, SEHIR, blocked, wg: worldGroup, get houseObjs() { return HOBJ; }, hide(k, v) { worldGroup.traverse(o => { if (o.userData[k]) o.visible = v; }); }, stat() { const st = {}; worldGroup.traverse(o => { if (!o.isMesh) return; const k = o.userData.tripo || (o.userData.ev ? 'ev' : 'diger'); const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.count || 1); st[k] = (st[k] || 0) + Math.round(t); }); return st; }, get rinfo() { const ar = renderer.info.autoReset; renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera); const r = { calls: renderer.info.render.calls, tri: renderer.info.render.triangles }; renderer.info.autoReset = ar; return r; } }; // yalnız yerel test
+  if (location.hash === '#test') window.__sc = { VM, get player() { return player; }, get bots() { return units.bots; }, get cam() { return camera; }, hostages, flyers, boxes, get clock() { return clockH; }, spawnFlyer, startAct, get act() { return act; }, get match() { return match; }, vehicles, rayBoxes, collide, get settings() { return settings; }, enableGyro, get gstate() { return state; }, get editing() { return editing; }, groundAt, HOUSES, SEHIR, kalite, renderer, blocked, wg: worldGroup, get houseObjs() { return HOBJ; }, hide(k, v) { worldGroup.traverse(o => { if (o.userData[k]) o.visible = v; }); }, stat() { const st = {}; worldGroup.traverse(o => { if (!o.isMesh) return; const k = o.userData.tripo || (o.userData.ev ? 'ev' : 'diger'); const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.count || 1); st[k] = (st[k] || 0) + Math.round(t); }); return st; }, get rinfo() { const ar = renderer.info.autoReset; renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera); const r = { calls: renderer.info.render.calls, tri: renderer.info.render.triangles }; renderer.info.autoReset = ar; return r; } }; // yalnız yerel test
 }
 
 function spawnBotAt(x, z) { const r = new Rig('Tererist', CLIPS); r.root.position.set(x, 0, z); scene.add(r.root); const b = new Bot(r, settings.diff); b.yaw = rand(0, 6.28); r.play('Rifle_Hold'); units.bots.push(b); return b; }
@@ -893,7 +897,8 @@ const clock = new THREE.Clock();
 let lastFrame = 0, perfAcc = 0, perfN = 0;
 function frame(now = 0) {
   requestAnimationFrame(frame);
-  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (cap < displayHz - 5 && now - lastFrame < 1000 / cap - 2) return; lastFrame = now;
+  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (cap < displayHz - 5 && now - lastFrame < 1000 / cap - 2) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; if (state === 'game' && !editing) kalite.kare(hamDt, Math.min(cap, displayHz));
+  if (gfxCtx !== 'savas' || golgeSay++ % kaliteB.golge === 0) renderer.shadowMap.needsUpdate = true;
   const dt = Math.min(clock.getDelta(), 0.05);
   if (settings.fpsMode === 'akilli' && state === 'game' && !editing) { perfAcc += dt; perfN++; if (perfN >= 180) { const fps = perfN / perfAcc; if (fps < Math.min(cap, displayHz) * 0.7 && settings.gfxS > 0) { settings.gfxS--; settings.gpref = 'ozel'; saveSet(); applyQuality(); } perfAcc = 0; perfN = 0; } }
   if (state === 'lobby') updateLobby(dt);

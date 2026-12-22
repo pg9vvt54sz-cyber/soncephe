@@ -3,7 +3,7 @@
 set -e
 S=/tmp/claude-0/s/063057783081/scratchpad/web/site; V=/tmp/claude-0/s/063057783081/scratchpad/web/vps; W=/home/user/SonCephe_VPS/web
 rm -rf "$W"; mkdir -p "$W/lib"
-cp -r "$S/mj" "$S/s" "$S/img" "$W/"; cp "$S/game.js" "$S/manifest.json" "$S/sw.js" "$W/"; [ -f "$S/evler.js" ] && cp "$S/evler.js" "$W/"; cp "$S/tutus.js" "$S/kavrama.js" "$S/sehir.js" "$S/doku.js" "$S/kitveri.js" "$S/LISANSLAR.md" "$W/"; cp "$S/lib/three.module.js" "$W/lib/"; cp -r "$S/lib/x" "$W/lib/x"
+cp -r "$S/mj" "$S/s" "$S/img" "$W/"; cp "$S/game.js" "$S/manifest.json" "$S/sw.js" "$W/"; [ -f "$S/evler.js" ] && cp "$S/evler.js" "$W/"; cp "$S/tutus.js" "$S/kavrama.js" "$S/sehir.js" "$S/doku.js" "$S/kitveri.js" "$S/kalite.js" "$S/LISANSLAR.md" "$W/"; cp "$S/lib/three.module.js" "$W/lib/"; cp -r "$S/lib/x" "$W/lib/x"
 cp "$V/net-vps.js" "$W/"
 cat > "$W/config.js" <<'EOC'
 // Oyun sunucusu adresi. Boş bırakırsan oyunu açtığın adresteki /ws kullanılır (VPS'te doğrusu budur).

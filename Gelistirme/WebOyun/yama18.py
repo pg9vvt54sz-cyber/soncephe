@@ -58,6 +58,12 @@ R("groundAt, HOUSES, get houseObjs()", "groundAt, HOUSES, SEHIR, blocked, wg: wo
 R("for (const l of loot) { const w = l.kind.startsWith('w_'); if (!w) l.m.rotation.y += dt;", "const lg2 = (TOUCH ? 55 : 75) ** 2; for (const l of loot) { const w = l.kind.startsWith('w_'), ldx = l.m.position.x - player.pos.x, ldz = l.m.position.z - player.pos.z, lg = ldx * ldx + ldz * ldz < lg2; if (l.m.visible !== lg) { l.m.visible = lg; if (l.m.userData.halka) l.m.userData.halka.visible = lg; } if (!w) l.m.rotation.y += dt;")
 # addHouse kapı önü noktasını döndürür (şehir modülü orayı boş bırakır)
 R("a.push(g); });\n  return true; }", "a.push(g); });\n  return H.nav?.out ? [H.nav.out[0], H.nav.out[1]] : []; }")
+# uyarlamalı kalite (kalite.js): kare hızı düşerse çözünürlük ve gölge sıklığı kendiliğinden kısılır
+R("import * as SEHIR from './sehir.js';", "import * as SEHIR from './sehir.js';\nimport { Kalite } from './kalite.js';")
+R("  renderer.setPixelRatio(Math.min(devicePixelRatio, pr));", "  renderer.setPixelRatio(Math.min(devicePixelRatio, pr) * (gfxCtx === 'savas' ? kaliteB.olcek : 1)); golgeSay = 0;")
+R("function applyQuality() {", "let kaliteB = { olcek: 1, golge: 1 }, golgeSay = 0;\nconst kalite = new Kalite(b => { kaliteB = b; const [pr] = GFX[clamp(settings.gfxS, 0, 5)]; if (gfxCtx === 'savas') renderer.setPixelRatio(Math.min(devicePixelRatio, pr) * b.olcek); });\nrenderer.shadowMap.autoUpdate = false;\nfunction applyQuality() {")
+R("now - lastFrame < 1000 / cap - 2) return; lastFrame = now;", "now - lastFrame < 1000 / cap - 2) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; if (state === 'game' && !editing) kalite.kare(hamDt, Math.min(cap, displayHz));\n  if (gfxCtx !== 'savas' || golgeSay++ % kaliteB.golge === 0) renderer.shadowMap.needsUpdate = true;")
+R("groundAt, HOUSES, SEHIR,", "groundAt, HOUSES, SEHIR, kalite, renderer,")
 # lisans metni ve yükleme çubuğu toplamı
 R("Animasyonlar: Quaternius (CC0) ve CMU Mocap. Ayrıntı: LISANSLAR.md", "Animasyonlar: Quaternius (CC0) ve CMU Mocap. Harita: Poly Haven modelleri ve dokuları (CC0), OpenGameArt: Fleurman, Yughues (Nobiax), rubberduck, Mixazzz (CC0). Ayrıntı: LISANSLAR.md")
 import re as _re, os as _os

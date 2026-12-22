@@ -60,6 +60,10 @@ ambientCG ve Kenney bu ortamın ağ izinlerinde yok; gerek kalmadı.
 - Uzak ganimet çizilmez (çizim çağrılarının yarısından fazlası buydu).
 - Kamera uzaklığı dışındaki parçalar hiç çizilmez; büyük modeller dışında "occlusion culling" yok (tarayıcıda yok).
 
+- Uyarlamalı kalite (`Web/kalite.js`, v18.3): kare hızı hedefin %82'sinin altına inerse çözünürlük basamak basamak (1 → 0,5) ve gölge
+  yenileme sıklığı kısılır, cihaz rahatlayınca geri açılır. Çözünürlüğü kısmak işe yaramıyorsa tam kaliteye dönülür.
+  7 cihaz modeliyle benzetim yapıldı; oyunda yazılım çiziciyle denendi (yaklaşık 1 → 2 kare/sn). Gerçek telefonda ölçülmedi.
+
 Ölçümler (bu makinede yazılım çizici ile; kare hızı anlamlı değil, yük sayıları anlamlı):
 | | İlk sürüm | Şimdi (masaüstü) | Şimdi (telefon boyutu, dokunmatik ayar) |
 |---|---|---|---|

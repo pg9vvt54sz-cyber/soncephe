@@ -254,7 +254,7 @@ Kullanıcı talimatı (bölüm 19–25 + ek mesaj): Tripo toplam en çok 2.000 k
 CC0 kaynak; aynı model çeşitlemeyle tekrar kullanılır; sekiz bölge; harita gerçek şehir planından esinlensin.
 Kredi/limit bitince SORMADAN devam edilecek. Sonuç raporu: `Belgeler/HARITA_RAPORU.md`, kredi: `Belgeler/KREDI_DEFTERI.md`.
 
-Tarayıcı (yayında: artifact sürüm 1797933600-81c7, depo `1bd1218`):
+Tarayıcı (yayında: artifact sürüm v18.3, depo claude/oyun dalının ucu; uyarlamalı çözünürlük `Web/kalite.js`):
 - `Web/sehir.js` (şehir + ayrıntı düzeyleri), `Web/doku.js` (fotoğraf dokular), `Web/kitveri.js` (üretilir), `Web/evler.js` (yamalandı).
 - `game.js` ELLE DEĞİL: `Gelistirme/WebOyun/yama18.py` + `game_v17.js` → `python3 yama18.py` (site/ klasöründe üretir).
 - Kit paketleme: `Tools/HaritaUretici/web_paketle.py <ph/out> <site> <Uzak.glb> <ad>=<glb>…`; lisans dökümü `lisans_uret.py`.
