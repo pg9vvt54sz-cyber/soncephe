@@ -193,3 +193,5 @@ TAMAMLANDI (entegrasyon: Editor/SCPhase3Integration.cs; HUD bağlantısı: Runti
 - Eksik: yatarak ateş/şarjör, merdiven, pencereden geçme, araca binme/inme (web), tabanca (web'de tabanca yok), yüzme, kask/bandaj, 180° dönüş. Mixamo için kullanıcının Adobe hesabı gerekir.
 - v14: OpenGameArt'tan 8 CC0 klip daha (toplam 64). Yönlü hasar tepkisi web + Unity, çapraz yürüyüş yalnız Unity.
 - v15: birinci şahısta silah koşarken kaybolmuyor; karakterin kendi kolları/elleri görünüyor, şarjör değiştirme hareketi var; sağ el kabzayı kavrıyor (iki kamerada).
+- v16 (web): M1911 tabanca eklendi (CC0 model, Quaternius CC0 klipleri: Pistol_Hold/Fire/Reload → mj/AnimTabanca.json). Üçüncü silah yuvası, tek atış, 7+35 mermi, kendi gez-arpacığı, sürgü/şarjör hareketi, kalçada taşıma, takım arkadaşında doğru silah modeli. AnimEk.json kayıpsız küçültüldü (8 → 1,9 MB).
+  - Bilinen kusur (v16 öncesinden): yatarken gövde yerden birkaç cm yüksekte duruyor.
