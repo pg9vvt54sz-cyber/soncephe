@@ -1,0 +1,3 @@
+(async()=>{const o=await require('./h_ortak.cjs')('vadi');const {p}=o;console.log(JSON.stringify(await p.evaluate(()=>({o:window.__sehir,kutu:__sc.boxes.length,loot:__scL.loot.length,nokta:__dok.ganimet.length,ev:__sc.HOUSES.length,arac:__scL.SEHIR.ARAC_YER.length,HALF:__dok.X}))));
+await o.git(12,20,Math.PI,0);await o.cek('v1');console.log(JSON.stringify(await p.evaluate(()=>{__c(5);return __sc.rinfo})));
+await o.kam('v_ust',0,260,300,0,0,-20);await o.kam('v_kale',60,30,-60,0,3,-135);console.log('hata',o.hata().length);await o.b.close()})().catch(e=>{console.log('SON',e.message.slice(0,600));process.exit(1)});

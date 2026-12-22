@@ -1,0 +1,25 @@
+/* v26: araç kontrolleri, hız/can göstergesi, garaj */
+body:not(.aracta):not(.edArac) .arc,body.editing:not(.edArac) .arc{display:none!important}body.aracta .arc{display:grid}
+/* şoförde bütün piyade butonları ve joystick gizli; yolcuda ateş, nişan, şarjör, dürbün kalır */
+body.a-sof:not(.editing) #hud .tb:not(.arc),body.a-sof:not(.editing) #altBar .slots,body.a-sof:not(.editing) #hud .qs,body.aracta:not(.editing) #joy,body.aracta:not(.editing) #kosCiz,body.aracta:not(.editing) #bUse,body.aracta:not(.editing) #pick{display:none!important}
+body.a-yol:not(.editing) #bJump,body.a-yol:not(.editing) #bCrouch,body.a-yol:not(.editing) #bProne,body.a-yol:not(.editing) #bLeanL,body.a-yol:not(.editing) #bLeanR,body.a-yol:not(.editing) #bKnife,body.a-yol:not(.editing) #bAuto,body.a-yol:not(.editing) #bCam,body.a-yol:not(.editing) #sNade,body.a-yol:not(.editing) .arcS{display:none!important}
+.tb.arcO{border-radius:16px;background:linear-gradient(180deg,rgba(26,31,36,.60),rgba(12,15,18,.52));border:1.5px solid rgba(255,255,255,.42)}.tb.arcO .ic{width:56%;height:56%}.tb.arcO::after{border-radius:18px;inset:-8px}
+.tb.arcO.on,.tb.arc.on{background:rgba(242,178,50,.42);border-color:var(--altin,#f2b632);color:#fff4d4;transform:scale(.96)}
+.tb.arc .tl{bottom:3px;font-size:9px}.tb.arcK{border-radius:12px}.tb.arcK .ic{width:54%;height:54%;transform:translateY(-4px)}
+#aGos{position:absolute;left:50%;bottom:calc(25px + var(--sab));transform:translateX(-50%);display:none;align-items:center;gap:7px;height:27px;padding:0 14px;white-space:nowrap;color:#fff;text-shadow:0 1px 3px #000;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(10,13,15,.6) 14%,rgba(10,13,15,.6) 86%,transparent)}
+body.aracta #aGos{display:flex}#aHiz{font:700 25px/1 "Barlow Condensed",Oswald,sans-serif;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}#aGos small{font:600 11px/1 "Barlow Condensed",sans-serif;opacity:.75}
+#aGos .sg{display:flex;align-items:center;gap:7px}#aGos .sg em{font:600 12px/1 "Barlow Condensed",sans-serif;opacity:.9}
+#aGos .cb{position:relative;width:62px;height:5px;background:rgba(255,255,255,.22);border-radius:2px;overflow:hidden}#aCan{position:absolute;inset:0 auto 0 0;width:100%;background:#e9e6da;transition:width .2s}#aCan.az{background:#ff5a3c}
+#aKolL{display:flex;gap:3px}#aKolL i{width:9px;height:9px;border-radius:2px 2px 4px 4px;border:1px solid rgba(255,255,255,.7)}#aKolL i.ben{background:var(--altin,#f2b632);border-color:var(--altin,#f2b632)}
+body.a-yol:not(.editing) #aGos{left:calc(14px + var(--sal,0px));bottom:calc(58px + var(--sab));transform:none;padding:0 10px}body.a-yol:not(.editing) #aAd{display:none}body.a-yol:not(.editing) #aGos .cb{width:40px}
+body.izle .arc,body.izle #aGos,body.ucus .arc{display:none!important}
+body:not(.touch):not(.edArac) .arc{display:none!important}
+@media (orientation:landscape) and (max-width:680px),(orientation:portrait) and (max-height:680px){#aAd{display:none}#aGos{padding:0 8px;gap:5px}}
+/* düzenleyici: araç butonları ayrı düzende gösterilir */
+/* index.html'deki 'body.editing #hud .tc{display:block!important}' kuralını geçmek için #hud ile */
+body.editing:not(.edArac) #hud .arc{display:none!important}body.editing.edArac #hud .arc{display:grid!important}body.editing.edArac #aGos{display:flex}body.editing.edArac #hud .tb:not(.arc),body.editing.edArac #joy,body.editing.edArac #kosCiz,body.editing.edArac #hud .qs,body.editing.edArac #hud .tr,body.editing.edArac #altBar .slots,body.editing.edArac #pick,body.editing.edArac #feed,body.editing.edArac #takipB,body.editing.edArac #sayac{display:none!important}
+#edArac{white-space:nowrap}body.edArac #edArac{background:var(--altin,#f2b632);color:#1c1605}
+/* garaj */
+.esya.arac img{object-fit:contain;padding:2px}.esya .kldt{position:absolute;right:6px;top:6px;width:18px;height:18px;color:#ffd98a;filter:drop-shadow(0 1px 2px #000)}.esya.kilit.arac i{color:#ffb7a8}
+/* araçta öldürme yazıları sol okların üstünde durur */
+body.aracta:not(.editing) .feed{left:calc(118px + var(--sal,0px));bottom:calc(266px + var(--sab))}

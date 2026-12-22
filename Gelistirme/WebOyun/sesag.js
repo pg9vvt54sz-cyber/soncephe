@@ -1,5 +1,5 @@
 import { mikAl } from './izin.js';
-// Sesli sohbet (kendi LiveKit sunucumuz). İki oda: "takim" (yalnız takım, hep bağlı) ve "mac" (bütün maç; yalnız kanal yakin/tumu iken bağlı).
+// Sesli sohbet (kendi LiveKit sunucumuz). İki oda: "takim" (yalnız takım, hep bağlı) ve "mac" (bütün maç; herkesi duymak ya da herkese konuşmak için).
 // Mikrofon YALNIZ mikAc() / basKonus(true) ile, yani oyuncunun dokunuşuyla açılır; mikKapa() izi gerçekten durdurur. Ses hiçbir yerde kaydedilmez.
 const TAM_M = 5, KES_M = 60, GIR_M = 58, YAKIN_COK = 8, TUMU_COK = 24, ARALIK = 300, GIZLI_KAPA = 60000;
 const KANAL = ['takim', 'yakin', 'tumu'];
@@ -13,7 +13,7 @@ export const yakinDuzey = m => m <= TAM_M ? 1 : m >= KES_M ? 0 : ((KES_M - m) / 
 
 export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesafe(kimlik) → m|null, durum(tur), ctx() → AudioContext
   constructor(C) {
-    this.C = C; this._kanal = 'takim'; this._mod = 'surekli'; this._hop = true; this._duzey = 1; this._mikDuzey = 1;
+    this.C = C; this._kanal = 'takim'; this._dinle = 'tumu'; this._mod = 'surekli'; this._hop = true; this._duzey = 1; this._mikDuzey = 1;
     this._sessiz = new Set(); this._engel = new Set(); this._hata = ''; this._kesik = false;
     const o = tur => ({ tur, iste: false, st: 'kapali', room: null, nesil: 0, deneme: 0, saat: 0, bag: null, konusan: new Set(), iz: new Map() }); // iz: yayın → { g, track }
     this.oda = { takim: o('takim'), mac: o('mac') };
@@ -34,7 +34,7 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
   _st(o, st, hata) { const d = o.st !== st || (hata !== undefined && hata !== this._hata); o.st = st; if (hata !== undefined) this._hata = hata; if (d) this._bildir('baglanti'); }
 
   // ---------------------------------------------------------------- bağlantı
-  _gerek(o) { return o.iste && (o.tur === 'takim' || this._kanal !== 'takim'); }
+  _gerek(o) { return o.iste && (o.tur === 'takim' || this._kanal !== 'takim' || (this._hop && this._duzey > 0)); } // maç odası: konuşmak ya da duymak için bağlı kalır, abone olunmayan ses inmez
   _hedef() { return this.oda[this._kanal === 'takim' ? 'takim' : 'mac']; } // mikrofonun gideceği oda
   async bagla(tur) { const o = this.oda[tur]; if (!o) return false; this._dinleyici(true); o.iste = true; if (!this._gerek(o)) return true; return this._baglan(o); }
   async ayril(tur) { const o = this.oda[tur]; if (!o) return; o.iste = false; if (this._hedef() === o) this.mikKapa(); await this._kop(o); } // hedef oda kapanınca mikrofon da kapanır: ses başka odaya kaymaz
@@ -42,9 +42,13 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
   kanal(k) {
     if (!KANAL.includes(k) || k === this._kanal) return; this._kanal = k;
     if (this._mikIste && !this._hedef().iste) this.mikKapa();
-    const m = this.oda.mac; if (this._gerek(m)) this._baglan(m); else this._kop(m);
+    this._macBag();
     this._mikUygula(); this._degerlendir(); this._bildir('kanal');
   }
+  // hoparlör: 'tumu' maçtaki herkesi, 'takim' yalnız takım arkadaşlarını duyurur (takım arkadaşı herkese konuşsa da duyulur)
+  dinle(k) { if ((k !== 'takim' && k !== 'tumu') || k === this._dinle) return; this._dinle = k; this._macBag(); this._degerlendir(); this._bildir('hoparlor'); }
+  get dinlenen() { return this._dinle; }
+  _macBag() { const m = this.oda.mac; if (this._gerek(m)) { if (!m.room && !m.bag && !m.saat) this._baglan(m); } else if (m.room || m.bag || m.saat) this._kop(m); }
   _baglan(o) { if (o.room && !o.bag) return Promise.resolve(true); if (o.bag) return o.bag; const b = this._baglanIs(o).finally(() => { if (o.bag === b) o.bag = null; }); return o.bag = b; }
   async _baglanIs(o) {
     const n = ++o.nesil; clearTimeout(o.saat); o.saat = 0; this._st(o, o.deneme ? 'yeniden' : 'baglaniyor'); let room = null;
@@ -93,8 +97,8 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
     if (!o.room || o.st !== 'bagli') return; const ist = new Map(), yakin = [], tumu = [], duy = this._hop && this._duzey > 0;
     const tum = []; for (const p of o.room.remoteParticipants.values()) for (const pub of p.audioTrackPublications.values()) {
       tum.push(pub); if (!duy || this._sessiz.has(p.identity) || this._engel.has(p.identity)) continue; const var_ = pub._sc === true;
-      if (o.tur === 'takim') ist.set(pub, 1);
-      else if (pub.trackName === 'tumu') { if (this._kanal === 'tumu') tumu.push({ pub, d: pub.isMuted ? 2 : var_ ? 0 : 1 }); }
+      if (o.tur === 'takim') ist.set(pub, 1); else if (this._dinle !== 'tumu' && !this.C.takimda?.(p.identity)) continue;
+      else if (pub.trackName === 'tumu') tumu.push({ pub, d: (pub.isMuted ? 2 : var_ ? 0 : 1) - (this.C.takimda?.(p.identity) ? 3 : 0) }); // takım arkadaşı her zaman önce
       else if (pub.trackName === 'yakin') { const m = this.C.mesafe(p.identity); if (typeof m === 'number' && m < (var_ ? KES_M : GIR_M)) yakin.push({ pub, m, d: (pub.isMuted ? 1000 : 0) + m - (var_ ? 3 : 0) }); }
     }
     for (const pub of [...o.iz.keys()]) if (!tum.includes(pub)) this._izBirak(o, pub);
@@ -102,9 +106,9 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
     for (const pub of tum) { const al = ist.has(pub); if ((pub._sc === true) !== al) { pub._sc = al; pub.setSubscribed(al); if (!al) this._izBirak(o, pub); } // abone değilse sunucu göndermez (indirme yok)
       const z = al && o.iz.get(pub); if (z) { const v = ist.get(pub) * this._duzey; if (z.v !== v) { z.v = v; z.g.gain.setTargetAtTime(v, z.g.context.currentTime, .06); } } }
   }
-  hoparlor(b) { this._hop = !!b; this._degerlendir(); this._bildir('hoparlor'); }
+  hoparlor(b) { this._hop = !!b; this._macBag(); this._degerlendir(); this._bildir('hoparlor'); }
   get hoparlorAcik() { return this._hop; }
-  duzey(v) { this._duzey = kis(+v); this._degerlendir(); }
+  duzey(v) { this._duzey = kis(+v); this._macBag(); this._degerlendir(); }
   sessiz(kim, b = true) { this._sessiz[b ? 'add' : 'delete'](String(kim)); this._degerlendir(); this._bildir('sessiz'); }
   engelle(kim, b = true) { this._engel[b ? 'add' : 'delete'](String(kim)); this._degerlendir(); this._bildir('sessiz'); }
   sessizMi(kim) { return this._sessiz.has(String(kim)) || this._engel.has(String(kim)); }

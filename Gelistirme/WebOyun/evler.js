@@ -35,6 +35,13 @@ function plaster(base, holes, worn) {
     if (k !== 1) g.restore();
   });
 }
+// sağlam evler için temiz sıva (hasar, kurşun izi, dökük yok)
+function temizSiva(renk) { return tex(256, (g, n) => { grain(g, n, renk, 16, 5200); for (let i = 0; i < 7; i++) leke(g, n, Math.random() * n, Math.random() * n, 20 + Math.random() * 50, 30 + Math.random() * 60, '120,104,80', 0.05); for (let i = 0; i < 5; i++) leke(g, n, Math.random() * n, Math.random() * n, 30 + Math.random() * 50, 20 + Math.random() * 40, '255,255,250', 0.1); }); }
+export function temizMalzeme() { const E = makeMaterials(), M = (map, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.93, metalness: 0, ...o }), eski = [E.ext, E.ic, E.ceil, E.frame, E.wood, E.conc]; for (const m of eski) { m.map.dispose(); m.dispose(); }
+  const cati = tex(IMG.cati ? 512 : 128, (g, n) => { if (!foto(g, n, 'cati', '#e8c4b0', 0.55)) { grain(g, n, '#9a4a34', 40, 1600); g.fillStyle = 'rgba(40,12,6,.5)'; for (let y = 0; y < n; y += 16) g.fillRect(0, y, n, 2); } });
+  const tahta = tex(IMG.ahsap_zemin ? 256 : 128, (g, n) => { if (!foto(g, n, 'ahsap_zemin', '#efe2d0', 0.6)) { grain(g, n, '#9a7248', 30, 1400); g.fillStyle = 'rgba(40,24,10,.4)'; for (let y = 0; y < n; y += 16) g.fillRect(0, y, n, 1.2); } });
+  return { ...E, ext: M(temizSiva('#f7f3ea'), { vertexColors: true }), tints: ['#f3ead2', '#dfe8d4', '#f0d4bc', '#f4f1ea', '#f1e2b8', '#d5e0e8', '#ecccc0', '#e6d8bc'].map(c => new THREE.Color(c)), ic: M(temizSiva('#ece5d6'), { emissive: new THREE.Color('#3a342b'), emissiveIntensity: 0.55 }), ceil: M(temizSiva('#f1ede2'), { emissive: new THREE.Color('#a89f8e'), emissiveIntensity: 0.75 }),
+    wood: M(tahta, { roughness: 0.75 }), frame: M(tex(64, (g, n) => grain(g, n, '#f0ece2', 18, 300)), { roughness: 0.7 }), conc: M(temizSiva('#b9b4a8')), cati: M(cati, { roughness: 0.88, side: THREE.DoubleSide }) }; }
 export function makeMaterials() {
   const M = (map, o = {}) => new THREE.MeshStandardMaterial({ map, roughness: 0.93, metalness: 0, ...o });
   const planks = tex(IMG.ahsap_zemin ? 256 : 128, (g, n) => { if (foto(g, n, 'ahsap_zemin', '#a59a8e', 0.9)) { g.fillStyle = 'rgba(104,94,82,.38)'; g.fillRect(0, 0, n, n); for (let i = 0; i < 7; i++) leke(g, n, Math.random() * n, Math.random() * n, 14 + Math.random() * 40, 10 + Math.random() * 30, '34,28,22', 0.3); return; } grain(g, n, '#6a4a31', 40, 1600); g.fillStyle = 'rgba(20,12,6,.55)'; for (let y = 0; y < n; y += 16) g.fillRect(0, y, n, 1.5); for (let y = 0; y < n; y += 16) { const x = Math.random() * n; g.fillRect(x, y, 1.5, 16); } });
@@ -89,7 +96,7 @@ export function buildHouse(o) {
   const xm = KOR ? sx0 - 4.4 : Math.max(ix0 + 2.6, Math.min(sx0 - 1.3, ix0 + (sx0 - ix0) * rr(0.42, 0.58)));
   const KH = 1.25, KN = KOR ? Math.max(2, Math.round((xm - ix0) / 5.6)) : 0, KW = KOR ? (xm - TI / 2 - ix0) / KN : 0, kap = i => ix0 + KW * (i + 0.5); // koridor yarı genişliği, oda sayısı
   const zm = (iz0 + iz1) / 2 + rr(-0.8, 0.8), xd = Math.max(xm + 1.0, Math.min(sx1 - 0.9, (xm + sx1) / 2));
-  const Y = k => k === 0 ? 0.12 : k * FH, roof = n * FH;
+  const Y = k => k === 0 ? 0.12 : k * FH, roof = n * FH, kiremit = !!(o.cati && M.cati), CR = 2.1 + Math.min(w, d) * 0.06; // kiremitli evde çatıya merdiven çıkmaz
 
   // duvar: ax='x' → z=cc boyunca x∈[a,b]; ax='z' → x=cc boyunca z∈[a,b]. Boşluk: {c, w, b(alt), t(üst), f(çerçeve)}
   const wall = (m, ax, cc, a, b, y0, y1, ops, th, mat) => {
@@ -128,10 +135,11 @@ export function buildHouse(o) {
     // kat çizgisi (dışta beton bant)
     if (!ground) { vis(M.conc, -w / 2 - 0.05, w / 2 + 0.05, y0 - 0.22, y0 + 0.04, -d / 2 - 0.05, -d / 2 + 0.02, 3); vis(M.conc, -w / 2 - 0.05, w / 2 + 0.05, y0 - 0.22, y0 + 0.04, d / 2 - 0.02, d / 2 + 0.05, 3); vis(M.conc, -w / 2 - 0.05, -w / 2 + 0.02, y0 - 0.22, y0 + 0.04, -d / 2, d / 2, 3); vis(M.conc, w / 2 - 0.02, w / 2 + 0.05, y0 - 0.22, y0 + 0.04, -d / 2, d / 2, 3); }
     // merdiven: rampa (fizik) + basamaklar (görüntü) + korkuluk duvarı
+    if (!(kiremit && k === n - 1)) {
     const ya = Y(k), yb = (k + 1) * FH, surf = z => ya + (yb - ya) * Math.max(0, Math.min(1, (z - zs0) / L));
     rampAt(sx0, sx1, zs0, zs1, ya, yb);
     for (let i = 0; i < NS; i++) { const za = zs0 + L * i / NS, zb = zs0 + L * (i + 1) / NS, top = ya + (yb - ya) * (i + 0.5) / NS; vis(M.conc, sx0, sx1, Math.max(ya - 0.05, top - 0.34), top, za, zb, 1.2); }
-    for (let z = zs0 + 0.6; z < zs1 - 0.01; z += 1.0) { const zb = Math.min(zs1, z + 1.0); solid(M.ic, sx0 - 0.12, sx0, ya, surf(zb) + 1.0, z, zb); } // merdiven yan duvarı (altına girilmez, üst katta boşluk korkuluğu)
+    for (let z = zs0 + 0.6; z < zs1 - 0.01; z += 1.0) { const zb = Math.min(zs1, z + 1.0); solid(M.ic, sx0 - 0.12, sx0, ya, surf(zb) + 1.0, z, zb); } } // merdiven yan duvarı (altına girilmez, üst katta boşluk korkuluğu)
     // balkon
     if (balc != null && !ground) { const bz0 = -d / 2 - 1.3, bx0 = balc - 1.4, bx1 = balc + 1.4; vis(M.conc, bx0, bx1, y0 - 0.22, y0, bz0, -d / 2, 3); floorAt(bx0, bx1, bz0, -d / 2, y0);
       solid(M.conc, bx0, bx1, y0 - 0.22, y0 + 1.0, bz0, bz0 + 0.12); solid(M.conc, bx0, bx0 + 0.12, y0 - 0.22, y0 + 1.0, bz0, -d / 2); solid(M.conc, bx1 - 0.12, bx1, y0 - 0.22, y0 + 1.0, bz0, -d / 2); }
@@ -139,13 +147,28 @@ export function buildHouse(o) {
     furnish(k, fy0, y1);
   }
   // çatı: döşeme, korkuluk (hasarlı yerlerde eksik), merdiven boşluğu çevresi
+  if (kiremit) { // beşik çatı: iki eğimli yüzey (üstüne inilebilir), kalkan duvarları, saçak
+    const X = w >= d, a = (X ? w : d) / 2, b = (X ? d : w) / 2, sc = 0.5, eg = CR / b, dusuk = roof - sc * eg, P = (u, y, v) => X ? [u, y, v] : [v, y, u];
+    vis(M.ceil, -w / 2 + 0.02, w / 2 - 0.02, roof - 0.2, roof - 0.02, -d / 2 + 0.02, d / 2 - 0.02, 3);
+    const yuz = (m, dizi, uvO, renk) => { if (o.kabuk) return; const g = new THREE.BufferGeometry(), p = [], u = [], idx = []; for (const q of dizi) { const i0 = p.length / 3; q.forEach(v => { p.push(...v[0]); u.push(...v[1].map(t => t / uvO)); }); for (let i = 2; i < q.length; i++) idx.push(i0, i0 + i - 1, i0 + i); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(p.length, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(idx); g.computeVertexNormals(); if (renk) { const n2 = p.length / 3, ca = new Float32Array(n2 * 3); for (let i = 0; i < n2; i++) ca.set([renk.r, renk.g, renk.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); } let L = geo.get(m); if (!L) geo.set(m, L = []); L.push(g); };
+    const ek = b + sc, LS = Math.hypot(ek, CR + sc * eg), U = a + sc, dis = [], ic2 = [], kal = [];
+    for (const s2 of [-1, 1]) { const q = [[P(-U, dusuk, s2 * ek), [0, 0]], [P(U, dusuk, s2 * ek), [2 * U, 0]], [P(U, roof + CR, 0), [2 * U, LS]], [P(-U, roof + CR, 0), [0, LS]]]; if ((s2 > 0) !== X) q.reverse(); dis.push(q);
+      const k2 = [[P(s2 * (a - 0.02), roof - 0.05, -b), [-b, 0]], [P(s2 * (a - 0.02), roof - 0.05, b), [b, 0]], [P(s2 * (a - 0.02), roof + CR - 0.02, 0), [0, CR]]]; if ((s2 > 0) === X) k2.reverse(); kal.push(k2); }
+    yuz(M.cati, dis, 2.6); yuz(ext, kal, 5.2, tint);
+    for (const s2 of [-1, 1]) { if (X) { vis(M.frame, -U, U, dusuk - 0.14, dusuk + 0.03, s2 * ek - 0.05, s2 * ek + 0.05, 1); } else vis(M.frame, s2 * ek - 0.05, s2 * ek + 0.05, dusuk - 0.14, dusuk + 0.03, -U, U, 1); }
+    if (R() < 0.6) { const u = a * 0.5, v = b * 0.45, [cx, , cz2] = P(u, 0, v); vis(M.conc, cx - 0.35, cx + 0.35, roof + 0.4, roof + CR + 0.7, cz2 - 0.35, cz2 + 0.35, 2); } // baca
+    const ramp2 = (x0, x1, z0, z1, eksen, ya, yb) => { const [A, B, E, F2] = wrect(x0, x1, z0, z1), p0 = W(eksen === 'x' ? x0 : (x0 + x1) / 2, eksen === 'x' ? (z0 + z1) / 2 : z0), p1 = W(eksen === 'x' ? x1 : (x0 + x1) / 2, eksen === 'x' ? (z0 + z1) / 2 : z1), dx = Math.abs(p1[0] - p0[0]) > Math.abs(p1[1] - p0[1]), ters = dx ? p1[0] < p0[0] : p1[1] < p0[1]; ramps.push({ x0: A, x1: B, z0: E, z1: F2, axis: dx ? 'x' : 'z', y0: ters ? yb : ya, y1: ters ? ya : yb }); };
+    if (X) { ramp2(-w / 2, w / 2, -d / 2, 0, 'z', roof, roof + CR); ramp2(-w / 2, w / 2, 0, d / 2, 'z', roof + CR, roof); } else { ramp2(-w / 2, 0, -d / 2, d / 2, 'x', roof, roof + CR); ramp2(0, w / 2, -d / 2, d / 2, 'x', roof + CR, roof); }
+    const [A, B, E, F2] = wrect(-w / 2, w / 2, -d / 2, d / 2); boxes.push({ x0: A, x1: B, z0: E, z1: F2, y0: roof - 0.2, h: roof - 0.01, mat: 'beton', ray: 1 }); for (const t of [0.25, 0.5, 0.75]) { const v = b * (1 - t), [q0, q1, q2, q3] = X ? wrect(-w / 2, w / 2, -v, v) : wrect(-v, v, -d / 2, d / 2); boxes.push({ x0: q0, x1: q1, z0: q2, z1: q3, y0: roof, h: roof + CR * t - 0.05, mat: 'beton', ray: 1 }); }
+    const KR = { r: 0.47, g: 0.115, b: 0.045 }, ny = 0.86, nh = 0.5; for (const s2 of [-1, 1]) { const q = [P(-U, dusuk, s2 * ek), P(U, dusuk, s2 * ek), P(U, roof + CR, 0), P(-U, roof + CR, 0)]; if ((s2 > 0) !== X) q.reverse(); uzQ(q[0], q[1], q[2], q[3], X ? 0 : s2 * nh, ny, X ? s2 * nh : 0, KR); const k2 = [P(s2 * a, roof, -b), P(s2 * a, roof, b), P(s2 * a, roof + CR, 0)]; if ((s2 > 0) === X) k2.reverse(); uzQ(k2[0], k2[1], k2[2], k2[2], X ? s2 : 0, 0, X ? 0 : s2, tint); }
+  } else {
   for (const [a, b, e, f] of [[-w / 2, sx0, -d / 2, d / 2], [sx0, w / 2, -d / 2, zs0], [sx0, w / 2, zs1, d / 2]]) { vis(M.ceil, a, b, roof - 0.22, roof - 0.03, e, f, 3); vis(M.conc, a, b, roof - 0.03, roof, e, f, 3); }
   floorAt(-w / 2, sx0, -d / 2, d / 2, roof); floorAt(sx0, w / 2, -d / 2, zs0, roof); floorAt(sx0, w / 2, zs1, d / 2, roof);
   const par = (x0, x1, z0, z1) => { if (R() < dmg * 0.45) return; solid(M.conc, x0, x1, roof - 0.05, roof + 0.95, z0, z1); };
   for (let x = -w / 2; x < w / 2 - 0.01; x += 2) { const xb = Math.min(w / 2, x + 2); par(x, xb, -d / 2, -d / 2 + 0.2); par(x, xb, d / 2 - 0.2, d / 2); }
   for (let z = -d / 2 + 0.2; z < d / 2 - 0.21; z += 2) { const zb = Math.min(d / 2 - 0.2, z + 2); par(-w / 2, -w / 2 + 0.2, z, zb); par(w / 2 - 0.2, w / 2, z, zb); }
   solid(M.metal, sx0 - 0.08, sx0, roof - 0.05, roof + 1.0, zs0, zs1); solid(M.metal, sx0, sx1, roof - 0.05, roof + 1.0, zs0 - 0.08, zs0);
-  if (R() < 0.5) solid(M.metal, -w / 2 + 1, -w / 2 + 2.2, roof, roof + 1.2, -d / 2 + 1, -d / 2 + 2.4); // su deposu
+  if (R() < 0.5) solid(M.metal, -w / 2 + 1, -w / 2 + 2.2, roof, roof + 1.2, -d / 2 + 1, -d / 2 + 2.4); } // su deposu
   // dışarıda moloz
   for (let i = 0, cnt = Math.round(dmg * 6); i < cnt; i++) { const sd = R() < 0.5 ? -1 : 1, along = R() < 0.5, sz = rr(0.35, 0.8), p = rr(-0.4, 0.4); const lx = along ? p * w : sd * (w / 2 + sz + 0.03), lz = along ? sd * (d / 2 + sz * 0.8 + 0.03) : p * d; /* yalnız sokak cephesi: yan ve arkada komşu ev var */ if (along && sd < 0 && Math.abs(lx - xd) > 1.6 + sz) solid(M.conc, lx - sz, lx + sz, 0, sz * 0.7, lz - sz * 0.8, lz + sz * 0.8); }
 
@@ -177,8 +200,8 @@ export function buildHouse(o) {
     else vis(M.wood, x0, x1, y, y + H, z0, z1, 1.2);
   }
 
-  { const hh = roof + 0.9; uzD('x', -d / 2, -w / 2, w / 2, 0, hh, -1, tint); uzD('x', d / 2, -w / 2, w / 2, 0, hh, 1, tint); uzD('z', -w / 2, -d / 2, d / 2, 0, hh, -1, tint); uzD('z', w / 2, -d / 2, d / 2, 0, hh, 1, tint);
-    uzQ([-w / 2, hh, -d / 2], [-w / 2, hh, d / 2], [w / 2, hh, d / 2], [w / 2, hh, -d / 2], 0, 1, 0, CATI); }
+  { const hh = kiremit ? roof : roof + 0.9; uzD('x', -d / 2, -w / 2, w / 2, 0, hh, -1, tint); uzD('x', d / 2, -w / 2, w / 2, 0, hh, 1, tint); uzD('z', -w / 2, -d / 2, d / 2, 0, hh, -1, tint); uzD('z', w / 2, -d / 2, d / 2, 0, hh, 1, tint);
+    if (!kiremit) uzQ([-w / 2, hh, -d / 2], [-w / 2, hh, d / 2], [w / 2, hh, d / 2], [w / 2, hh, -d / 2], 0, 1, 0, CATI); }
   const uzak = new THREE.BufferGeometry(); uzak.setAttribute('position', new THREE.Float32BufferAttribute(UZ.p, 3)); uzak.setAttribute('normal', new THREE.Float32BufferAttribute(UZ.n, 3)); uzak.setAttribute('uv', new THREE.Float32BufferAttribute(UZ.u, 2)); uzak.setAttribute('color', new THREE.Float32BufferAttribute(UZ.c, 3));
   // malzeme başına tek parça
   const group = new THREE.Group(); group.position.set(o.x, 0, o.z); group.rotation.y = yaw;

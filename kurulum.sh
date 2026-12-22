@@ -108,6 +108,8 @@ echo "==> Kontrol"
 curl -fsS "http://127.0.0.1:$PORT/saglik" && echo
 # "görme" yetkisi: yalnız bir kez ve yalnız bu adla kayıtlı hesap varsa verilir. Geri almak: node sunucu/yetki.js al Ali
 (cd "$TARGET/sunucu" && node yetki.js ilk Ali) || true
+# özel araçlar ve desenler: yalnız bu adlarla kayıtlı hesaplara, ad başına bir kez. Geri almak: node sunucu/yetki.js ozel al Esma
+(cd "$TARGET/sunucu" && node yetki.js ozelilk Ali Esma) || true
 IP="$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
 echo
 if [ -n "$DOMAIN" ]; then echo "Hazır: https://$DOMAIN   (SSL sertifikası ilk açılışta birkaç saniye sürebilir)"; else echo "Hazır: http://$IP:$PORT"; echo "Not: iPhone'da ana ekrana tam ekran uygulama olarak eklemek ve jiroskop için HTTPS gerekir: sudo bash kurulum.sh alan.adin.com"; fi

@@ -148,3 +148,49 @@ Denemeler (bu makinede, gerçek oyun sunucusuyla; telefon ve VPS DEĞİL):
 - Yeni özellikler: profil 24/24, izin penceresi 6/6, saat/bildirim/silahsız atlayış 9/9, kopma ve maça dönüş (iki satır testin kendi ayarından kaldı; aynı ikisi çevrimdışı denemede geçti). Eski sistemler: hesap 37/37, giriş 23/23, sosyal 50/50, arkadaş paneli 18/18, harita 12/12, işaret 12/12, sis 8/8, çevrimdışı 9/9, üç oyunculu maç 15/15, maça dönüş ve sonuç 19/19. Sesli konuşma 18/18; mikrofon artık önce "Son Cephe" penceresinde DEVAM isteyerek açılıyor.
 - Denenmedi: gerçek telefon, kullanıcının VPS'i, Caddy ayarı.
 Tripo: 0 kredi.
+
+
+
+## v26 (2026-12-22) – yeni harita, araçlar, kademe, desenler, uçakta ortak ses
+
+Yedek: v26/site_yedek, v26/sunucu_yedek (çalışma klasöründe), depo geçmişi (v25 = edd3197).
+
+Ana oturumun yaptıkları:
+- Görme (Ali hesabı): yalnız kişiler, 50 m içinde, başlarının üstünde can çubuğu. Uzaklık sınırı sunucudadır; daha uzaktaki kişinin yeri gönderilmez.
+- Büyük harita ekranın ortasında kare açılır; yakınlaştırma, işaret ve ayak izleri çalışır.
+- Ayak izi: kendi izin hiç çıkmaz. 10 m içindeki başka birinin adımı ekranda yönüyle, mini haritada ve büyük haritada görünür.
+- Yerdeki eşya: üstüne gelince resmi ve adı listelenir (en çok 5), dokununca alınır; bilgisayarda F.
+- Mikrofon ve hoparlör: dokununca sola küçük seçim açılır: Tümü / Takım. Seçiliye dokunmak kapatır.
+- Uçakta herkes (rakipler dahil) birbirini duyar; atlayınca mikrofon önceki kanala döner. Takım kanalında açık olan mikrofon uçakta da takımda kalır (gizlilik).
+- Uçak artık haritayı baştan sona geçer; 6. saniyeden sonra atlanır, haritanın sonunda kalanlar otomatik atlar. Füze ve bina patlamaları iki haritadan da kaldırıldı.
+- Kontroller düzenleyicisinde ayarlar butonu ve ekrandaki bütün butonlar taşınabilir.
+- Düzeltilen eski hata: takımda lider olmayan oyuncuda dünya kurulduktan sonra sahneden çıkarılıyordu; maçta zemin ve binaları göremiyordu (v25'te de vardı). Takımda lider olmayan oyuncunun ekranı normal akışla yeniden denendi.
+- Havadan bakınca ufuk sisle aynı renge döner; yerin bittiği sert çizgi kalktı.
+
+Yeni harita "Yeşil Vadi" (haritalar.js, vadi.js; sunucu: vadi.json.gz):
+- 900×900 m ada; 14 bölge, 174 girilebilir ev (tek katlıdan üç katlıya), yıkık kale, liman (hangar, konteyner), askerî üs, depo, pazar, çiftlik, sahil, havaalanı. Hep gündüz, 15 dakikalık daralan bölge, patlama ve yanmış araç yok. Gerçek bir haritanın kopyası değildir.
+- Lobide harita kartından seçilir; takımda liderin seçimi geçerlidir. İki harita ayrı maç açar.
+- Eşyalar evlerin içindedir (vadide odaların yaklaşık %92'si, şehirde %60'ı dolu).
+
+Araçlar (arac.js, garaj.js): Kızıl GT, Mavi Hatch (yalnız özel hesaplar: Ali ve Esma adlı hesaplar; sunucu denetler), Toros, Taksi, Motosiklet, zırhlı araç, askerî kamyon. Solda ileri/geri, sağda sol/sağ okları; şoförde ateş ve diğer butonlar gizlenir; koltuk değiştirme, yolcunun camdan ateş etmesi, 1. şahısta direksiyon ve gösterge, 3. şahısta yakın kamera. Marka adı ve logosu kullanılmadı.
+
+Kademe (kademe.js, istemci ve sunucuda aynı tablo): Gümüş I–V, Altın (500), Platin (1100), Taç (1850), As (2850), Fatih (4100). Puanı yalnız sunucu yazar. Benzetimde ortalama oyuncu Altın II'de, iyi oyuncu Platin IV–V civarında durur; Fatih için yüzlerce iyi maç gerekir.
+Desenler (desen.js, serit.js): 11 silah deseni, 8 sandık deseni, Taç/As/Fatih çerçeveleri, silah desenine uyan öldürme şeridi (soldan sağa, 3 sn). Kilitler sunucuda denetlenir.
+Hareket (hareket.js, golge.js): depar 2,27 → 3,12 adım/sn, koşu 1,75 → 2,72 adım/sn. 3. şahıstaki çift görüntünün nedeni gölge haritası yenilenmeyen karede gövdenin eski yerde çizilmesiydi (deparda 20–21 cm fark → 0). Duruşta nefes hareketi ve soluma sesi kaldırıldı. Uçaktan atlayınca ileri süzülme, dalış, düzleme; paraşüt pozu ve inişte takla.
+Tripo: 6 model (sandık, hatchback, klasik sedan, motosiklet, spor araba, traktör), en çok 300 kredi; toplam en çok 1.425, 2.000 sınırına en az 575 var.
+
+Denemeler (bu makinede, gerçek oyun sunucusuyla; gerçek telefon ve VPS DEĞİL):
+- İki oyuncu normal akış (ada → uçak → atlayış → iniş): şehir ve Yeşil Vadi'de ikisi de zemini ve binaları görüyor, sayfa hatası yok.
+- Yeşil Vadi: iki oyuncuyla 13/13; evlere giriş 174/174 (şehirde 980/980); 99 botla hızlandırılmış maç 13,7 dakikada bitti; harita/mod eşleştirme 6/6.
+- Araç: sunucu kuralları 13/13, düzen 16/16, iki oyuncu 26 satır; tek kalan satır (merminin araca işlemesi) denemenin sunucuya silah bildirmemesindendi, kural ayrıca geçti.
+- Desen/kademe: 18/18, güvenlik 14/14. Görme, kare harita, ayak izi, eşya kartı, mikrofon/hoparlör menüsü, buton taşıma geçti. Uçakta ortak ses 28/28 (kendi ses sunucusuyla, yapay mikrofonla).
+- Tarayıcılar: Safari'nin motoru WebKit ve Firefox'ta kayıttan maça kadar hatasız. Gerçek Safari değildir.
+- Eski sistemler: hesap 37/37, giriş 23/23, sosyal 50/50, sis 8/8, bilgisayar/ses 9/9, işaret, izin, menü, profil, uçak, çevrimdışı akış, bozuk paket dayanıklılığı geçti.
+
+Bilinen eksikler / denenmeyenler:
+- Gerçek telefon, gerçek Safari, kullanıcının VPS'i ve gerçek FPS denenmedi.
+- Başka oyuncunun dalış/düzleme/paraşüt pozu çevrim içi görüntüyle doğrulanamadı (tek başına oynarken doğrulandı).
+- Kızıl GT'de 1. şahısta eller direksiyona tam oturmuyor. Bilgisayarda klavyeyle sürüş ve korna sesi denenmedi.
+- Aynı oturumda haritalar arasında geçince bellek ilk değerine tam dönmüyor; uzun oturumda izlenmeli.
+- Kademe eski hesaplarda 0 puandan başlar. Özel araç/desen hakkı ada göredir: Ali ve Esma adlı hesaplar.
+

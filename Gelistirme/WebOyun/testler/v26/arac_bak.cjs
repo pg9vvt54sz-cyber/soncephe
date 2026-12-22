@@ -1,0 +1,11 @@
+// araçların 3. ve 1. şahıs görüntüsü (tek kişilik)
+const { ac, basla, cek, W, K, ozet } = require('./arac_ortak.cjs');
+(async () => { const p = await ac(); await basla(p); await W(1500);
+  const L = (process.argv[2] || 'Toros,Taksi,Motosiklet').split(','), ek = (process.argv[3] || '3,1').split(',');
+  await p.evaluate(async L => { const S = __scL; await S.loadSet(L.map(n => S.ARACLAR[n].model || n), '', () => {}); for (const b of S.units.bots) { b.alive = false; b.rig.root.visible = false; } S.units.bots.length = 0; S.saat = 11; const q = S.player; window.__yer = q.pos.clone(); }, L);
+  for (const n of L) { const r = await p.evaluate(n => { const S = __scL, q = S.player; if (q.vehicle) S.ARAC.in(1); S.ARAC.temizle(); const v = new S.ARAC.Vehicle(n, __yer.x + 2, __yer.z, .4); S.vehicles.push(v); q.pos.copy(v.pos); S.ARAC.bindi(v, 0); q.fpp = false; return [n, v.gor, v.len, v.hgt, v.pos.y]; }, n); console.log(r.join(' ')); await W(1200);
+    if (ek.includes('3')) { await cek(p, n + '_3.jpg'); await p.evaluate(() => { const q = __scL.player; q.yaw = q.vehicle.yaw + Math.PI + 2.3; q.pitch = -.2; __scL.ARAC.bakT = 9; }); await cek(p, n + '_3on.jpg'); }
+    if (ek.includes('b')) { await p.setViewportSize({ width: 1100, height: 620 }); await p.evaluate(() => { document.getElementById('hud').style.opacity = 0; const q = __scL.player; q.fpp = true; q.yaw = q.vehicle.yaw + Math.PI; q.pitch = __scL.ARAC.onP(q); }); await W(500); await cek(p, n + '_b1.jpg'); await p.evaluate(() => { document.getElementById('hud').style.opacity = 1; }); await p.setViewportSize({ width: 844, height: 390 }); }
+    if (ek.includes('1')) { await p.evaluate(() => { const q = __scL.player; q.fpp = true; q.yaw = q.vehicle.yaw + Math.PI; q.pitch = __scL.ARAC.onP(q); }); await W(500); await cek(p, n + '_1.jpg'); }
+    if (ek.includes('y')) { await p.evaluate(() => { const q = __scL.player; q.fpp = false; __scL.ARAC.koltukOl(1); q.yaw = q.vehicle.yaw + Math.PI - 1.2; q.pitch = -.05; __scL.ates = true; }); await W(1500); await cek(p, n + '_y3.jpg'); await p.evaluate(() => { const q = __scL.player; q.fpp = true; }); await W(800); await cek(p, n + '_y1.jpg'); await p.evaluate(() => { __scL.ates = false; }); } }
+  K('hata yok', !p.hata.length, p.hata.slice(0, 3)); ozet(); await p.b.close(); })().catch(e => { console.log('ÇÖKTÜ', e.message); process.exit(1); });

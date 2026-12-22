@@ -5,6 +5,7 @@
 import * as THREE from './lib/three.module.js';
 import { SILAH, KAR, EL } from './tutus.js';
 export { SILAH, KAR, EL };
+export { dondur, kolIK, dirsek }; // araç oturma pozu (arac.js) aynı yardımcıları kullanır
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, ease = (dt, r) => 1 - Math.exp(-dt * r);
 const Y = new V3(0, 1, 0), Z = new V3(0, 0, 1);
@@ -23,8 +24,9 @@ export const PROFIL = {
 };
 export const turAd = { taarruz: 'Taarruz tüfeği', keskin: 'Keskin nişancı tüfeği', hafif: 'Hafif makineli', pompali: 'Pompalı tüfek', agir: 'Ağır makineli', tabanca: 'Tabanca', bicak: 'Bıçak', bomba: 'El bombası' };
 // Klip kuralları. sirt: iki el başka işte, silah sırta gider. sagel: silah sağ elde animasyonu izler. tekel: silah sol elde, sağ el bıçak/bomba kullanır
-const SIRT = new Set(['Climb_1m', 'Heal_Use', 'Revive_Kneel', 'Pickup', 'Loot_Open', 'Interact', 'Punch_Jab', 'Punch_Cross', 'Emote_Dance', 'Emote_Yes', 'Lobby_FoldArms', 'Swim_F', 'Swim_Idle', 'Freefall', 'Parachute', 'Vehicle_Driver', 'Vehicle_Passenger', 'Seat_Enter', 'Seat_Exit', 'Downed_Crawl']);
-const SAGEL = new Set(['Roll', 'Hit_Knockback', 'Death_Back', 'Death_Forward', 'Get_Up_Prone', 'Get_Up_Back']);
+const SIRT = new Set(['Climb_1m', 'Heal_Use', 'Revive_Kneel', 'Pickup', 'Loot_Open', 'Interact', 'Punch_Jab', 'Punch_Cross', 'Emote_Dance', 'Emote_Yes', 'Lobby_FoldArms', 'Swim_F', 'Swim_Idle', 'Freefall', 'Dive', 'Parachute', 'Vehicle_Driver', 'Vehicle_Passenger', 'Seat_Enter', 'Seat_Exit', 'Downed_Crawl']);
+const SAGEL = new Set(['Roll', 'Takla', 'Hit_Knockback', 'Death_Back', 'Death_Forward', 'Get_Up_Prone', 'Get_Up_Back']);
+const BICAKLI = /^(Idle|Walk_|Run_F|Sprint_F|Crouch_|Jump_)/;
 export const EL_ISI = { Knife_Attack: 'Bicak', Grenade_Throw: 'ElBombasi' };
 const PAR = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], BOG = ['Proximal', 'Intermediate', 'Distal'];
 const GOVDE = ['Spine', 'Chest', 'UpperChest', 'Neck', 'Head'];
@@ -121,10 +123,11 @@ function onYuzey(Y, x, y) { const i = (x - Y.x0) / Y.a, j = (y - Y.y0) / Y.a; if
 export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   const T = rig.T; if (!T || !T.ad) return; const B = rig.bones, S = T.S, klip = rig.curName || 'Rifle_Hold'; dt = clamp(dt, 1 / 240, .25); if (T.ilk) dt = 9;
   animPozu(T); rig.root.updateMatrixWorld(true); rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert();
+  if (klip === 'Knife_Attack') rig.bicakT = 8; else if (rig.bicakT > 0) rig.bicakT -= dt; // silahsızken bıçak vuruştan sonra bir süre elde kalır (bıçaklı depar)
   // hangi silah elde: önce eskisi sırta gider, sonra yenisi gelir
   const cur = T.sil[T.ad]; if (!cur) return; const sirtK = rig.holstered || SIRT.has(klip); let eski = null; for (const k in T.sil) if (k !== T.ad && T.sil[k].ks < .999) eski = T.sil[k];
   const hiz = dt / .36; for (const k in T.sil) { const o = T.sil[k]; if (o === cur && !sirtK) { if (!eski || eski.ks > .8 || T.ilk) o.ks = Math.max(0, o.ks - hiz); } else o.ks = Math.min(1, o.ks + hiz); }
-  const o = eski && eski.ks < .8 ? eski : cur, Pf = o.P, tab = o.S.tur === 'tabanca', w = o.w, ks = o.ks, isi = EL_ISI[klip], sagel = SAGEL.has(klip) && !sirtK;
+  const o = eski && eski.ks < .8 ? eski : cur, Pf = o.P, tab = o.S.tur === 'tabanca', w = o.w, ks = o.ks, isi = EL_ISI[klip] || (rig.bicakT > 0 && sirtK && BICAKLI.test(klip) ? 'Bicak' : undefined), sagel = SAGEL.has(klip) && !sirtK;
   const prone = klip.startsWith('Prone'), crouch = klip.startsWith('Crouch'), ly = rig.legYaw || 0, rl = T.rl >= 0 && T.rl < 1 && ks < .1 && !isi ? T.rl : -1, nis = rig.nisanda || /^(Fire_Rifle|Pistol_Fire)$/.test(klip) || rl >= 0;
   const mod = rig.carry === 'lobi' && !isi ? 'lobi' : isi ? 'tekel' : prone ? 'yat' : klip === 'Rifle_Sprint' || (rig.carry === 'depar' && rl < 0) ? 'depar' : nis ? 'nisan' : klip === 'Run_F' || klip === 'Jump_Air' ? 'kos' : 'hazir';
   const p = Pf[mod], r = ease(dt, nis ? 14 : 9), gov = ks < .5 && !sagel && !prone && mod !== 'depar' && mod !== 'lobi' ? 1 : 0;

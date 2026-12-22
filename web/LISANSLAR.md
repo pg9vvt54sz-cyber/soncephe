@@ -189,7 +189,7 @@ Modeller oyuna uyarlanmıştır: gerçek ölçü, tek doku atlası, ayrıntı d�
 
 ### Yapay zekâ ile üretilen modeller (Tripo AI, proje sahibinin hesabı)
 
-Harabe_Apt_1/2/3, Harabe_Ev_1, Tugla_Bina_1, Depo_Tripo_1, Su_Kulesi_1, Ucak_Enkaz_1, Tank_Enkaz_1, Kamyon_Enkaz_1, Otobus_Enkaz_1,
+Traktor, Harabe_Apt_1/2/3, Harabe_Ev_1, Tugla_Bina_1, Depo_Tripo_1, Su_Kulesi_1, Ucak_Enkaz_1, Tank_Enkaz_1, Kamyon_Enkaz_1, Otobus_Enkaz_1,
 Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1, ZirhliArac, AskeriKamyon, NakliyeUcagi. Ayrıntı: Belgeler/KREDI_DEFTERI.md
 
 ## Yazı tipleri
@@ -203,6 +203,8 @@ Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1, ZirhliArac, AskeriKamyon,
 Bütün sesler ücretsiz ve ticari kullanıma açık kaynaklardandır (CC0, CC BY 3.0, CC BY 4.0). Silah atışlarının çoğu ve kaynak ayrıntısı: `s/SES_LISANS.md`; yeni sesler: `s/SES_LISANS_EK.md`.
 
 ### Oyunda gösterilmesi ZORUNLU atıflar (CC BY)
+
+`korna.mp3` (v26) dış kaynaktan alınmadı: oyun için toplamalı sentezle üretildi (408 + 512 Hz iki ses), CC0.
 
 CC BY lisanslı sesler kullanıldığı sürece aşağıdaki metin oyunun "Emeği geçenler / Lisanslar" ekranında bulunmalı:
 

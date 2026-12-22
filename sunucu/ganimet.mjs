@@ -4,18 +4,19 @@ export const LOOT_RND = ['med', 'bandaj', 'bandaj', 'enerji', 'm_M416', 'm_M416'
 // yerdeki mermi kutusunda kaç mermi var
 const MERMI_N = { M416: 60, AKM: 60, KSR29: 15, VZ61: 40, R870: 14, M1911: 30 };
 export const mermiSay = k => k.startsWith('m_') ? MERMI_N[k.slice(2)] || 1 : 1;
-const SILAHLAR = ['M16', 'M16', 'VZ61', 'VZ61', 'R870', 'R870', 'M60', 'KSR29', 'KSR29', 'AKM', 'M416'];
+const SILAHLAR = ['M416', 'M416', 'M416', 'AKM', 'AKM', 'AKM', 'M16', 'M16', 'VZ61', 'VZ61', 'R870', 'R870', 'KSR29', 'M60', 'M1911', 'M1911'];
 export const tohumla = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; };
-// Maç yağması. Rastgele sayılar engel denetiminden önce çekilir: iki taraftaki ufak yuvarlama farkı sırayı kaydırmaz.
-export function macGanimet(tohum, { nokta, dolu, X, Z }) { const R = tohumla(tohum), L = [], ek = (no, kind, x, z, y = 0) => L.push({ kind, x, z, y, n: mermiSay(kind), id: 'g' + no }), kose = (a, b) => a + R() * (b - a);
-  nokta.forEach((p, i) => { const a = R(), k = LOOT_RND[R() * LOOT_RND.length | 0]; if (a < 0.3) ek('n' + i, k, p[0], p[2], p[1]); });
-  for (let i = 0; i < 340; i++) { const x = kose(-X + 10, X - 10), z = kose(-Z + 10, Z - 10), k = LOOT_RND[R() * LOOT_RND.length | 0]; if (!dolu(x, z, 0.8)) ek('y' + i, k, x, z); }
-  for (let i = 0; i < 170; i++) { const ev = R() < 0.7, q = nokta[R() * nokta.length | 0], x = ev ? q[0] + kose(-0.5, 0.5) : kose(-X + 10, X - 10), z = ev ? q[2] + kose(-0.5, 0.5) : kose(-Z + 10, Z - 10), k = 'w_' + SILAHLAR[R() * SILAHLAR.length | 0]; if (ev || !dolu(x, z, 0.8)) ek('s' + i, k, x, z, ev ? q[1] : 0); }
-  // her silahın yanında mermisi; ayrıca evlerde ek silahlar (uçaktan silahsız inilir). Sona eklenir: eski kayıtların numaraları değişmez.
-  const mer = w => 'm_' + (MERMI_TUR[w] || w), once = L.filter(l => l.kind[0] === 'w'); once.forEach((l, i) => ek('a' + i, mer(l.kind.slice(2)), l.x + 0.55, l.z + 0.2, l.y));
-  for (let i = 0; i < 230; i++) { const q = nokta[R() * nokta.length | 0], x = q[0] + kose(-0.6, 0.6), z = q[2] + kose(-0.6, 0.6), w = SILAHLAR2[R() * SILAHLAR2.length | 0]; ek('b' + i, 'w_' + w, x, z, q[1]); ek('c' + i, mer(w), x + 0.5, z - 0.25, q[1]); }
+// Maç yağması: uçaktan herkes silahsız atlar, bu yüzden evlerin hemen her odasında bir öbek eşya vardır (silah + yanında mermisi, can, yelek, kask, çanta, bomba, eklenti).
+// nokta: oda ortaları · dolu(x, z, r, y): o yükseklikte engel var mı · dis: açık alandaki eşya sayısı.
+// Nokta başına çekilen rastgele sayı adedi ve kimlikler sabittir: iki taraftaki ufak yuvarlama farkı ne sırayı ne de listeyi değiştirir, en çok eşyanın yeri 60 cm oynar.
+export function macGanimet(tohum, { nokta, dolu, X, Z, dis }) { const R = tohumla(tohum), L = [], ek = (id, kind, x, z, y = 0) => L.push({ kind, x, z, y, n: mermiSay(kind), id: 'g' + id }), al = (l, r) => l[r * l.length | 0], yog = Math.min(0.92, Math.max(0.6, 2900 / (nokta.length || 1)));
+  nokta.forEach((p, i) => { const r = []; for (let k = 0; k < 16; k++) r.push(R()); if (r[0] > yog) return; const [x, y, z] = p, bas = r[1] * 6.283; let no = 0, yon = 0;
+    const koy = kind => { let px = x, pz = z; if (no) for (; yon < 8;) { const a = bas + yon++ * 0.785 * 3, qx = x + Math.cos(a) * 0.62, qz = z + Math.sin(a) * 0.62; if (!dolu(qx, qz, 0.2, y)) { px = qx; pz = qz; break; } } ek(i + '_' + no++, kind, px, pz, y); };
+    if (r[2] < 0.5) { const w = al(SILAHLAR, r[3]); koy('w_' + w); koy(mer(w)); if (r[4] < 0.45) koy(mer(w)); }
+    const n = 1 + (r[5] < 0.6) + (r[6] < 0.22); for (let k = 0; k < n; k++) { const t = r[7 + k * 2], q = r[8 + k * 2]; koy(t < 0.32 ? al(CAN, q) : t < 0.47 ? mer(al(SILAHLAR, q)) : t < 0.68 ? al(ZIRH, q) : t < 0.77 ? al(CANTA, q) : t < 0.87 ? al(BOMBA, q) : al(EKLER, q)); } });
+  dis ??= Math.round(X * Z * 4 / 9000); for (let i = 0; i < dis; i++) { const x = -X + 10 + R() * (2 * X - 20), z = -Z + 10 + R() * (2 * Z - 20), a = R(), b = R(); if (dolu(x, z, 0.8)) continue; if (a < 0.3) { const w = al(SILAHLAR, b); ek('y' + i, 'w_' + w, x, z); ek('z' + i, mer(w), x + 0.6, z + 0.2); } else ek('y' + i, al(LOOT_RND, b), x, z); }
   return L; }
-const MERMI_TUR = { M16: 'M416', M60: 'AKM' }, SILAHLAR2 = ['AKM', 'AKM', 'M416', 'M416', 'M16', 'VZ61', 'VZ61', 'R870', 'M1911', 'M1911', 'KSR29', 'M60'];
+const MERMI_TUR = { M16: 'M416', M60: 'AKM' }, mer = w => 'm_' + (MERMI_TUR[w] || w), CAN = ['bandaj', 'bandaj', 'bandaj', 'med', 'med', 'enerji', 'enerji'], ZIRH = ['armor', 'armor', 'helmet2', 'helmet2', 'helmet3'], CANTA = ['canta2', 'canta2', 'canta3'], BOMBA = ['nade', 'nade', 'sis'], EKLER = [...Object.keys(EK_YUVA), 'x2', 'x3', 'x4', 'x4', 'x6', 'x8'];
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
 // düşman sandığının içi
 export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], mr = ar(a, b), bn = ar(1, 5), L = silah ? [['w_' + silah, 1], ['m_' + silah, mr], ['bandaj', bn]] : [['bandaj', bn]]; // silahsız elenenin sandığında silah olmaz
