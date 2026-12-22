@@ -38,7 +38,7 @@ body.sayfada:not(.onizle) canvas#c{visibility:hidden}
 .invOrta{flex:1;min-height:0;display:flex}.invSol{flex:1;min-width:0;display:flex;flex-direction:column}
 .filtre{display:flex;align-items:center;gap:5px;padding:6px 8px;flex:none}.filtre b{flex:1;font:700 13px Oswald,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sayfa .filtre button{min-height:24px;height:24px;font-size:11px;padding:0 9px;background:none;border-color:rgba(255,255,255,.18);color:#c3c8ce}#sayfa .filtre button.on{background:var(--gold2);color:#1b1305}
-.izgara{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:2px 8px 8px;align-content:start}
+.izgara{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;padding:2px 8px 8px;align-content:start;grid-auto-rows:max-content}
 #sayfa .esya{position:relative;aspect-ratio:1;padding:0;min-height:0;border:1px solid rgba(255,255,255,.12);border-bottom:3px solid #b23a86;background:radial-gradient(circle at 50% 38%,#58304f,#2b1a2b 75%);overflow:hidden;display:block}
 .esya img{position:absolute;inset:4% 4% 14%;width:92%;height:82%;object-fit:contain;pointer-events:none}
 .esya b{position:absolute;left:0;right:0;bottom:0;font:600 10px/14px Barlow,sans-serif;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.45);text-align:left}
@@ -52,9 +52,9 @@ body.sayfada:not(.onizle) canvas#c{visibility:hidden}
 .esyaAlt span{flex:1;min-width:0}.esyaAlt b{display:block;font:700 14px Oswald,sans-serif}.esyaAlt small{display:block;font-size:11px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ara{display:flex;align-items:center;gap:6px;margin:0;background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.16);border-radius:3px;padding:0 8px;height:30px}.ara svg{width:14px;height:14px;opacity:.7}.ara input{border:0;background:none;padding:0;width:130px;font-size:16px;color:#fff}.ara input:focus{outline:none}
 /* karakter */
-.karSag{margin-left:auto;width:46%;display:flex;flex-direction:column;min-height:0}.karL{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0;flex:1;align-content:stretch}
+.karSag{margin-left:auto;width:46%;display:flex;flex-direction:column;min-height:0}.karL{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;min-height:0;flex:1;align-content:stretch;grid-auto-rows:minmax(146px,1fr)}
 #sayfa .kar{position:relative;height:100%;min-height:150px;padding:0;overflow:hidden;background:linear-gradient(rgba(58,64,72,.75),rgba(18,20,24,.92));border:1px solid rgba(255,255,255,.14)}
-.kar img{position:absolute;inset:0 0 40px;width:100%;height:calc(100% - 40px);object-fit:contain;object-position:50% 100%}.kar span{position:absolute;left:10px;bottom:6px;text-align:left}.kar span b{display:block;font:700 18px/1.1 Oswald,sans-serif}.kar span small{font:500 11px Barlow,sans-serif;opacity:.7}
+.kar img{position:absolute;inset:0 0 40px;width:100%;height:calc(100% - 40px);object-fit:contain;object-position:50% 100%}.kar span{position:absolute;left:10px;bottom:6px;text-align:left}.kar span b{display:block;font:700 18px/1.1 Oswald,sans-serif}.kar span{right:8px}.kar span small{display:block;font:500 11px Barlow,sans-serif;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kar i{position:absolute;right:8px;top:8px;font:700 11px Oswald,sans-serif;font-style:normal;padding:3px 7px;background:rgba(0,0,0,.5)}#sayfa .kar.sec{border:2px solid var(--gold2)}.kar.sec i{background:var(--gold2);color:#1b1305}
 .not{font-size:11px;opacity:.65;margin:6px 0 0}
 /* profil */

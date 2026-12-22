@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Son Cephe">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="img/ikon192.png">
-<meta name="claude:search" content="SON CEPHE, tarayıcıda oynanan üçüncü şahıs savaş oyunu. Gün batımında yıkık bir şehre paraşütle iniyorsun, terörist botlarla ve gece çıkan zombilerle savaşıyorsun; köpeğin seni takip ediyor, zırhlı araç ve kamyon kullanılabiliyor. Lobi, karakter seçimi, görevler, dokunmatik kontroller ve mini harita var. Battle royale ve hayatta kalma nişancı oyunu.">
+<meta name="claude:search" content="SON CEPHE, tarayıcıda oynanan üçüncü şahıs savaş oyunu. Gün batımında yıkık bir şehre paraşütle iniyorsun, düşman botlarla ve gerçek oyuncularla savaşıyorsun; köpeğin seni takip ediyor, zırhlı araç ve kamyon kullanılabiliyor. Lobi, karakter seçimi, görevler, dokunmatik kontroller ve mini harita var. Battle royale ve hayatta kalma nişancı oyunu.">
 <style>
 :root{color-scheme:dark;--gold:#e8b23a;--gold2:#ffd36b;--dark:#14171b;--panel:rgba(16,19,23,.86);--line:rgba(232,178,58,.35);--ink:#eef0f2;--red:#e5483b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -208,9 +208,7 @@ body.editing #hudEd{display:flex}
 #end .box{text-align:center}
 #end h2{justify-content:center;font-size:34px}
 .big{font:700 54px Oswald;color:var(--gold2)}
-#fullmap{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;z-index:15;align-items:center;justify-content:center}
-#fullmap.on{display:flex}
-#fullmap canvas{width:min(calc(var(--vw)*90),calc(var(--vh)*90));height:min(calc(var(--vw)*90),calc(var(--vh)*90));border:2px solid var(--gold);border-radius:8px}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* v9: profesyonel lobi */
@@ -313,7 +311,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <div id="scope"><div class="glass"></div><div class="ret"></div><div class="rd"></div><div class="lbl" id="scopeLbl"></div></div>
   <div class="team" id="teamBox"><div class="trow"><i class="tn" id="tNo">1</i><b id="tName">Asker</b><span id="tState">Hayatta</span><div class="thb"><i id="tHp"></i></div></div><div id="mates"></div></div>
   <div class="compass" id="compass">K</div>
-  <div class="mmInfo"><span>Kalan<b id="alive">0</b></span><span>Öldürme<b id="kills">0</b></span><span>Zombi<b id="zkills">0</b></span><span id="rehS">Rehine<b id="reh">0/0</b></span><em id="clock">17:30</em></div>
+  <div class="mmInfo"><span>Kalan<b id="alive">0</b></span><span>Öldürme<b id="kills">0</b></span><em id="clock">17:30</em></div>
   <div id="nvg"></div>
   <canvas class="mm p" id="mm" width="300" height="300"></canvas>
   <div class="topIc"><button class="ib p" id="pauseBtn" aria-label="Ayarlar"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.600 4h6.800l1 5.200c1.400.4 2.700 1 3.900 1.700l4.400-3 4.800 4.800-3 4.400c.7 1.200 1.300 2.500 1.700 3.900l5.200 1v6.800l-5.200 1c-.4 1.400-1 2.700-1.700 3.900l3 4.400-4.800 4.800-4.400-3c-1.200.7-2.500 1.300-3.900 1.700l-1 5.200h-6.800l-1-5.200c-1.400-.4-2.700-1-3.900-1.700l-4.400 3-4.800-4.800 3-4.400c-.7-1.200-1.300-2.500-1.700-3.900l-5.200-1V22l5.200-1c.4-1.400 1-2.700 1.700-3.900l-3-4.400 4.800-4.800 4.400 3c1.200-.7 2.500-1.300 3.900-1.700zM24 17.500a7.900 7.900 0 1 0 0 15.800 7.900 7.900 0 0 0 0-15.800z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg></button></div>
@@ -366,7 +364,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
     <label>Saydamlık<button data-kd="a,-1">−</button><input type="range" id="edAlpha" min="0.15" max="1" step="0.05" value="0.85"><button data-kd="a,1">+</button><b id="edAlphaV">85%</b></label></div></div>
 
 <div id="sisPerde"></div><div id="etiketler"></div><div id="geri"></div><div id="alarm"></div><div id="irt"><b id="irtM"></b><i></i><small id="irtK"></small></div><div id="izleP"></div><div id="karart"></div>
-<div id="fullmap"><canvas id="fm" width="800" height="800"></canvas></div>
+<div id="fullmap"><canvas id="fm"></canvas><button id="fmKapat" aria-label="Haritayı kapat">✕</button><div id="fmZum"><button id="fmArti" aria-label="Yakınlaştır">+</button><button id="fmEksi" aria-label="Uzaklaştır">−</button></div><button id="fmSil">İŞARETİ KALDIR</button><p id="fmNot">Dokun: işaretle · İki parmak: yakınlaştır</p></div>
 
 <div class="panel" id="panel"><div class="box" id="pbox"></div></div>
 

@@ -46,3 +46,14 @@ body.soAc #lobby #onl,body.soAc #lobby .logo,body.soAc #lobby .menu,body.soAc #l
 @media (prefers-reduced-motion:reduce){#lobby>#sosyal,#lobby>#sosyal.on{transition:none}}
 body.soAc #toast{left:calc(var(--vw)*78);max-width:calc(var(--vw)*38);white-space:normal}
 #hud #bChute{min-width:132px;height:46px;font-size:19px;background:rgba(12,15,18,.7)}
+
+/* v24: büyük harita (tam ekran) ve mermi renkleri */
+#fullmap{position:fixed;inset:0;background:#20241f;display:none;z-index:15}#fullmap.on{display:block}
+#fullmap canvas{position:absolute;left:var(--sal,0px);right:var(--sar,0px);top:0;width:calc(100% - var(--sal,0px) - var(--sar,0px));height:100%;touch-action:none;cursor:crosshair}
+#fullmap button{position:absolute;pointer-events:auto;border:1px solid rgba(255,255,255,.28);background:rgba(12,15,18,.78);color:#fff;border-radius:8px;display:grid;place-items:center;padding:0;font:700 24px/1 "Barlow Condensed",system-ui,sans-serif;touch-action:manipulation}
+#fmKapat{right:calc(14px + var(--sar,0px));top:12px;width:48px;height:48px}
+#fmZum{position:absolute;right:calc(14px + var(--sar,0px));bottom:16px;display:grid;gap:8px}#fmZum button{position:static;width:48px;height:48px;font-size:30px}
+#fullmap #fmSil{left:calc(14px + var(--sal,0px));bottom:16px;height:44px;padding:0 16px;font-size:18px;border-color:#ffc94d}
+#fmNot{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:4px 12px;border-radius:6px;background:rgba(12,15,18,.62);color:#e9ecee;font:600 15px/1.3 "Barlow Condensed",system-ui,sans-serif;pointer-events:none;white-space:nowrap}
+.ckI[style*="--mr"]{border-left:4px solid var(--mr)}.ckI[style*="--mr"] em{color:var(--mr);filter:brightness(1.25)}
+.mrm::before{content:"";display:inline-block;width:6px;height:12px;border-radius:4px 4px 1px 1px;background:var(--mr);margin-right:5px;vertical-align:-1px}

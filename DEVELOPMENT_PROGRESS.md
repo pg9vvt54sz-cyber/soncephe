@@ -102,3 +102,21 @@ Bilinen eksikler:
 - iPhone: v21 ve v22 derlemelerinde GitHub 15 dakika içinde boş Mac makinesi veremediği için işler iptal oldu ve IPA çıkmadı. Kod hatası görülmedi; yeni eklentilerin Xcode'da derlendiği de henüz doğrulanmadı.
 - Gerçek telefonda deneme yapılmadı; sesleri kulakla dinleyen olmadı.
 Tripo: 0 kredi.
+
+
+## v24 – Düşman yazıları, tam görünen harita, renkli mermiler, 3 sivil karakter ve kıyafetler (2026-12-22)
+
+Yedek: değişiklikten önce v23 kaynakları ayrı klasöre alındı; v23 depoda 486603c kaydında durur.
+
+- Oyundaki ve sunucudaki bütün "Terörist" yazıları "Düşman" oldu. Rehine kurtarma ve zombiler oyundan ve sunucudan kaldırıldı (özgün model dosyaları silinmedi). Unity projesinde bu değişiklik yapılmadı.
+- Büyük harita (web/harita.js): açılınca bütün bölge görünür; iki parmak ya da + / - ile yakınlaşır; parmakla kaydırma yoktur. Dokununca işaret konur, takım arkadaşları görür, İŞARETİ KALDIR ile kalkar; rengi takım numarasının rengidir.
+- Mermi renkleri: 5.56 yeşil, 7.62 (AKM) kahverengi, keskin nişancı kırmızı, diğerleri sarı. Yerdeki kutu, çanta ve sandıkta aynı.
+- Üç yeni karakter (Tripo: 3 üretim + 3 iskelet = 225 kredi): Can, Mert, Elif. El tutuşları her silah için yeniden hesaplandı. Mert ve Elif'in sağ elleri Tripo iskeletinde bozuktu, sol elden aynalandı.
+- Kıyafetler (web/kiyafet.js): düz, çizgili ve uzun kollu üstler, şort, pantolon, kısa etek (yalnız Elif), spor ayakkabı. Bunları yalnız Can, Mert ve Elif giyer; Ali ve Esma asker kıyafetiyle kalır. Sivil karakterin yüzü lobide görünsün diye varsayılan kask lobide gizlenir, maçta takılır.
+- Bulunan eski hata: oyuncunun karakteri, kıyafeti ve silahı maç sunucusuna hiç gönderilmiyordu; çevrim içi maçta herkes Ali görünüyordu. Düzeltildi.
+- Envanter kartlarının üst üste binmesi düzeltildi.
+
+Denemeler (bu makinede, tarayıcı + gerçek oyun sunucusu; telefon ve VPS DEĞİL):
+- Harita 12/12; iki oyuncuyla karakter, işaret ve mermi 12/12; sosyal sunucu 50/50, arkadaş paneli 18/18; hesap 37/37; giriş 23/23; sesli konuşma 17/17; çevrimdışı 9/9; sis 8/8; v23 üç oyunculu maç 15/15.
+- Maça dönüş ve sonuç denemesi 230 sn sınırında kesildi; o ana kadarki adımları geçti. Süzülme denemesi paraşüt açıldıktan sonraki son ekran görüntülerinde süre sınırına takıldı.
+- Denenmedi: gerçek telefon, kullanıcının VPS'i.

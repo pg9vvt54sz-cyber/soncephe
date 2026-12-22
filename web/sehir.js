@@ -477,7 +477,6 @@ export function haritaCiz(g, X, k, N, Z, NY) {
   g.fillStyle = '#6e5a40'; g.fillRect(X(-D.HALF), Z(RAY_Z[0]), D.WORLD * k, (RAY_Z[1] - RAY_Z[0]) * k); g.strokeStyle = '#1c1c1c'; g.lineWidth = 3 * k; g.setLineDash([2 * k, 2 * k]); g.beginPath(); g.moveTo(X(-D.HALF), Z(422)); g.lineTo(X(D.HALF), Z(422)); g.stroke(); g.setLineDash([]); g.fillStyle = '#9a9a98'; g.fillRect(X(16), Z(-850), 8 * k, 246 * k); g.fillRect(X(16), Z(-584), 8 * k, 154 * k);
   g.fillStyle = '#2f7230'; for (const [ad, a] of YER) if (KITM[ad]?.kit === 'Agac') for (const it of a) { g.beginPath(); g.arc(X(it[0]), Z(it[2]), 2.2 * k, 0, 7); g.fill(); }
 }
-export function haritaYazi(g, X, k, Z) { g.font = `800 ${Math.round(15 * k)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3 * k; for (const [ad, x, z] of ETIKET) { g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(ad, X(x), Z(z)); g.fillStyle = '#fff6d8'; g.fillText(ad, X(x), Z(z)); } }
 export function bolgeAdi(x, z) { if (Math.abs(x) > 407 || Math.abs(z) > 897) return 'ŞEHİR DIŞI'; let i = 0, j = 0; while (i < NX - 2 && x > ANA_X[i + 1]) i++; while (j < NZ - 2 && z > ANA_Z[j + 1]) j++; return BOLGE[PLAN[j][i]][0]; }
 
 // ayak sesi için zemin türü (yalnız yer seviyesi)

@@ -110,7 +110,7 @@ const server = http.createServer((req, res) => {
 // ---------------------------------------------------------------- WebSocket
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 40 * 1024, perMessageDeflate: false });
 H.kapandi = sid => { for (const c of acik.values()) if (c.sid === sid) { c.cikti = true; send(c, { t: 'oturum_yok' }); c.ws.close(4003); } };
-const kisiTemiz = (m, c) => { c.kisi = { n: adTemiz(m.n), ch: m.ch === 'Askim' ? 'Askim' : 'Erkek', eq: typeof m.eq === 'string' && /^[\w:;,.|=#-]{0,200}$/.test(m.eq) ? m.eq : '', w: ['M416', 'AKM', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'].includes(m.w) ? m.w : 'M416', lv: c.hesap?.prof?.level || 1 }; };
+const kisiTemiz = (m, c) => { c.kisi = { n: adTemiz(m.n), ch: ['Erkek', 'Askim', 'Can', 'Mert', 'Elif'].includes(m.ch) ? m.ch : 'Erkek', eq: typeof m.eq === 'string' && /^[\w:;,.|=#-]{0,200}$/.test(m.eq) ? m.eq : '', w: ['M416', 'AKM', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'].includes(m.w) ? m.w : 'M416', lv: c.hesap?.prof?.level || 1 }; };
 wss.on('connection', (ws, req) => {
   const c = { ws, ip: gercekIp(req), id: null, gid: null, sid: null, hesap: null, kisi: null, mac: null, birim: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), taban: new Map(), subs: new Set(), aranan: new Set(), tokens: 120, last: Date.now(), kHak: 60, kT: Date.now() };
   const gec = setTimeout(() => { if (!c.gid) ws.close(4000); }, 10000); // kimliğini bildirmeyen bağlantı kapatılır

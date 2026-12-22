@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { EK_YUVA, CAP } from './canta.js';
 
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
-// terörist sandığının içi: tohum aynıysa takımdaki herkeste aynı eşyalar çıkar
+// düşman sandığının içi: tohum aynıysa takımdaki herkeste aynı eşyalar çıkar
 export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], L = [['w_' + silah, 1], ['m_' + silah, ar(a, b)], ['bandaj', ar(1, 5)]];
   if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]);
   if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x2', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);

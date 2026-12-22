@@ -1,12 +1,13 @@
 // SON CEPHE – "görme" özelliği: yalnız sunucunun yetki verdiği hesapta çalışır. İki parmakla art arda iki dokunuş açar/kapatır.
 // Kişilerin yeri sunucudan gelir (k:'gr'); yetkisiz bir oyuncunun telefonuna bu bilgi hiç yollanmaz.
+import { mermiRenk } from './canta.js';
 export function gormeKur(C) { // C: $, V3, camera, EK, loot(), sandik(), ad(i), esyaAd(k), player(), izinli(), iste(ac), cevrimdisi(), msg, KUTU
   const cv = document.createElement('canvas'); cv.id = 'gorCv'; document.getElementById('hud').prepend(cv); const g = cv.getContext('2d'), v = new C.V3(), G = { acik: false, L: new Map(), cv }; let ciT = 0, no = 0;
   const ekran = (x, y, z) => { v.set(x, y, z).applyMatrix4(C.camera.matrixWorldInverse); if (v.z > -.2) return null; v.applyMatrix4(C.camera.projectionMatrix); return [(v.x * .5 + .5) * C.EK.W, (.5 - v.y * .5) * C.EK.H]; };
   G.durum = a => { a = !!a; if (a === G.acik) return; G.acik = a; G.L.clear(); cv.classList.toggle('on', a); g.clearRect(0, 0, cv.width, cv.height); C.msg(a ? 'Görme açık · kişiler ve eşyalar görünüyor' : 'Görme kapalı', 1.6); };
   G.degis = () => { if (!C.izinli()) return; if (C.cevrimdisi()) G.durum(!G.acik); else C.iste(G.acik ? 0 : 1); };
   G.gelen = L => { no++; for (const [i, x, y, z, hp, dn] of L) { const e = G.L.get(i) || { x, y, z }; Object.assign(e, { hx: x, hy: y, hz: z, hp, dn, no }); G.L.set(i, e); } for (const [i, e] of G.L) if (e.no !== no) G.L.delete(i); };
-  const RENK = k => k.startsWith('w_') ? '#ffc94d' : k === 'med' || k === 'bandaj' || k === 'enerji' ? '#7be07a' : k === 'armor' || k.startsWith('helmet') ? '#6fb7ff' : k === 'ammo' || k.startsWith('m_') ? '#e8d9b0' : '#d9dde2';
+  const RENK = k => k.startsWith('w_') ? '#ffc94d' : k === 'med' || k === 'bandaj' || k === 'enerji' ? '#7be07a' : k === 'armor' || k.startsWith('helmet') ? '#6fb7ff' : k.startsWith('m_') ? mermiRenk(k.slice(2)) : k === 'ammo' ? '#f3c431' : '#d9dde2';
   G.guncelle = dt => { if (!G.acik) return; if (!C.izinli()) return G.durum(false); const W = C.EK.W, H = C.EK.H, o = Math.min(2, devicePixelRatio || 1), p = C.player(); if (cv.width !== Math.round(W * o) || cv.height !== Math.round(H * o)) { cv.width = Math.round(W * o); cv.height = Math.round(H * o); }
     const k = Math.min(1, dt * 5); for (const e of G.L.values()) { if (Math.hypot(e.hx - e.x, e.hz - e.z) > 30) { e.x = e.hx; e.y = e.hy; e.z = e.hz; } e.x += (e.hx - e.x) * k; e.y += (e.hy - e.y) * k; e.z += (e.hz - e.z) * k; } if (C.cevrimdisi()) C.yerel(G.L); if ((ciT -= dt) > 0) return; ciT = 1 / 30; g.setTransform(o, 0, 0, o, 0, 0); g.clearRect(0, 0, W, H); g.textAlign = 'center'; g.lineJoin = 'round';
     const yz = (t, x, y, c, s = 11) => { g.font = `700 ${s}px "Barlow Condensed",Oswald,Arial,sans-serif`; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(t, x, y); g.fillStyle = c; g.fillText(t, x, y); };

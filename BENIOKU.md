@@ -143,8 +143,7 @@ Bu paketin kendi testleri (bulut ortamında, 21.12.2026):
 
 Bilinen sorunlar:
 - Askerin sağ kalçasının yanında küçük, havada duran bir parça görünebiliyor; kaynağı bulunamadı.
-- Takımda düşmanlar ve zombiler her cihazda ayrı hesaplanır. Takım arkadaşlarının konumu, canı ve atışları paylaşılır.
-- Sesli sohbet yok.
+- Çevrimiçi maçta düşmanlar, hasar ve ganimet sunucuda hesaplanır; herkes aynısını görür.
 
 ## 6. APK'yı sunucuda derleme
 ```bash
