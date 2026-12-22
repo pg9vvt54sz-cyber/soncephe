@@ -111,3 +111,6 @@ body.ucus #hud .tb:not(#bBag):not(#bCam),body.ucus #hud .ws,body.ucus #xh,body.u
 #bMic.acik{background:rgba(60,190,90,.75)!important}#bMic.acik path[stroke='#e5483b']{display:none}
 
 .frh button{white-space:nowrap;flex:none}.frh{gap:4px}.frh b{font-size:calc(var(--u)*14.5);min-width:0;white-space:nowrap}.frh button{padding-inline:6px}#sayfa .ara input,.ara input{font:500 13px Barlow,system-ui,Arial,sans-serif}
+/* lobi: yazıların arkasında kutu yok; okunurluk gölgeyle sağlanır */
+#lobby .logo{background:none}#lobby .logo img{filter:drop-shadow(0 2px 6px rgba(0,0,0,.75))}#lobby .logo h1{text-shadow:0 2px 4px rgba(0,0,0,.85),0 0 16px rgba(0,0,0,.55)}
+#lobby .friends{background:none!important;border:0;box-shadow:none}#lobby .friends::after{display:none}#lobby .friends .frh{text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.6)}

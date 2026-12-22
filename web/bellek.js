@@ -1,0 +1,55 @@
+// SON CEPHE – telefon belleği. iPhone, sayfa belleği dolunca uygulamayı uyarısız kapatıp baştan açar; bu modül onu önler:
+//  - model dosyaları metne çevrilmeden, sırayla açılır (aynı anda en çok 2)
+//  - dokular cihaza uygun boya küçültülür, ekran kartına geçince işlemcideki kopyası bırakılır
+//  - maçın ortasında kapanan sayfa bir sonraki açılışta daha küçük dokularla başlar
+import * as THREE from 'three';
+
+// düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model, çevre modeli, yardımcı doku]
+const SINIR = [null, [1024, 1024, 512], [1024, 512, 256]];
+const YAKIN = /^(Erkek|Askim|M416|AKM|M16|KSR29|Kask|Tererist)$/;
+export const Bellek = { duzey: 0, es: Infinity };
+export function bellekKur(duzey) { Bellek.duzey = duzey; Bellek.es = duzey ? 2 : 6; }
+
+// ---- sıra: aynı anda en çok "es" model açılır
+let acik = 0; const bekleyen = [];
+export async function sirada(is) { if (acik >= Bellek.es) await new Promise(r => bekleyen.push(r)); acik++; try { return await is(); } finally { acik--; bekleyen.shift()?.(); } }
+
+// ---- {"glb": "<base64>"} -> ArrayBuffer; ara metin oluşturmaz
+const B64 = new Uint8Array(256); 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => { B64[c.charCodeAt(0)] = i; });
+export function glbAc(buf) {
+  const u = new Uint8Array(buf); let a = u.indexOf(58) + 1; a = u.indexOf(34, a) + 1; let b = u.indexOf(34, a); while (u[b - 1] === 61) b--; // : " … "
+  const n = b - a, out = new Uint8Array(Math.floor(n * 3 / 4)); let o = 0, i = a;
+  for (const s = b - n % 4; i < s; i += 4) { const v = B64[u[i]] << 18 | B64[u[i + 1]] << 12 | B64[u[i + 2]] << 6 | B64[u[i + 3]]; out[o++] = v >> 16; out[o++] = v >> 8; out[o++] = v; }
+  if (n % 4 > 1) { const v = B64[u[i]] << 18 | B64[u[i + 1]] << 12 | (n % 4 > 2 ? B64[u[i + 2]] << 6 : 0); out[o++] = v >> 16; if (n % 4 > 2) out[o++] = v >> 8; }
+  return out.buffer;
+}
+
+// ---- doku küçültme + yüklenince işlemci kopyasını bırakma
+export function modelHafiflet(ad, g, renderer) {
+  g.parser = null; const S = SINIR[Bellek.duzey]; if (!S) return g;
+  const kaynak = new Map(); // Source -> { renk, dokular }
+  g.scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const t = m[k]; if (!t?.isTexture || !t.source?.data) continue; let e = kaynak.get(t.source); if (!e) kaynak.set(t.source, e = { renk: false, t: new Set() }); e.t.add(t); if (k === 'map' || k === 'emissiveMap') e.renk = true; } });
+  for (const [src, e] of kaynak) {
+    const im = src.data, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w) continue;
+    const s = Math.min(1, (e.renk ? S[YAKIN.test(ad) ? 0 : 1] : S[2]) / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); im.close?.(); if (im.src) im.removeAttribute('src');
+    src.data = c; src.needsUpdate = true; const kalan = new Set(e.t);
+    for (const t of e.t) { t.needsUpdate = true; t.onUpdate = () => { kalan.delete(t); t.onUpdate = null; if (!kalan.size) c.width = c.height = 0; }; }
+    for (const t of e.t) renderer.initTexture(t); // hemen ekran kartına geçer; bekleyen kopya birikmez
+  }
+  return g;
+}
+
+// ---- beklenmedik kapanma bekçisi
+export class Bekci {
+  constructor(store) {
+    this.store = store; this.mac = this.kilit = false; const k = store.get('macta'); this.coktu = !!(k && Date.now() - k < 15 * 60000); store.set('macta', 0);
+    addEventListener('pagehide', () => this.yaz(false)); // kullanıcının kapatması ya da başka uygulamaya geçmesi çökme sayılmaz
+    document.addEventListener('visibilitychange', () => this.yaz(this.mac && !document.hidden));
+    setInterval(() => this.yaz(this.mac && !document.hidden), 60000);
+  }
+  yaz(v) { if (!this.kilit) this.store.set('macta', v ? Date.now() : 0); }
+  ekranKoptu() { this.yaz(this.mac); this.kilit = true; }
+  basladi() { this.mac = true; this.yaz(true); }
+  bitti() { this.mac = false; this.yaz(false); }
+}

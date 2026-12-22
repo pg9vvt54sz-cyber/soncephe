@@ -19,7 +19,9 @@ Son güncelleme: 2026-12-22. Aşamalar önce tarayıcı/sunucu sürümünde yap�
 | 16 | İzleyici | Yapıldı, test edildi |
 | 17 | Jiroskop | Eksen hesabı benzetimle doğrulandı; gerçek telefonda denenmedi |
 | 18 | Animasyonlar | 64 gerçek klip bağlı; eksikler Belgeler/EKSIKLER.md |
-| 19 | APK / IPA | Derlenmiş dosya YOK (iş akışı hazır, çalıştırılmadı) |
+| 19 | APK / IPA | GitHub Actions'ta derleniyor: APK ve imzasız IPA (19.1-2) başarıyla derlendi; telefona kurulup denenmedi |
 | 20 | Testler | Tarayıcı testleri yapıldı (Belgeler/TEST_RAPORU.md, v19 bölümü); telefon testi kullanıcıda |
 
 Test betikleri: Gelistirme/WebOyun/testler.
+
+v19.2 (2026-12-22): telefonda maç/uçak açılışındaki bellek çökmesine karşı `bellek.js` (küçük dokular, sıralı yükleme, çökme bekçisi), temizlenmiş lobi arka planı, eğilme butonunu basılı tutunca dürbün açma (Ayarlar > Genel).

@@ -17,6 +17,7 @@ import { EQ0, KATALOG, giydir, kemikSakla, kodla, coz } from './kiyafet.js';
 import { Parasut } from './parasut.js';
 import { Takim, evTemiz } from './takim.js';
 import { Giris, BEKLE } from './giris.js';
+import { Bellek, bellekKur, sirada, glbAc, modelHafiflet, Bekci } from './bellek.js';
 import { gostergeKur } from './gosterge.js';
 import { Ses } from './ses.js';
 import { sayfalarKur } from './sayfalar.js';
@@ -36,6 +37,7 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem('sc_' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem('sc_' + k, JSON.stringify(v)); } catch {} }
 };
+const BEKCI = new Bekci(store);
 const prof = Object.assign({ name: 'AG SOBHET', id: String(100000000 + Math.floor(Math.random() * 899999999)), level: 1, xp: 0, char: 'Erkek', weapon: 'M416',
   matches: 0, kills: 0, wins: 0, dmg: 0, best: 0, time: 0, history: [], qday: '', quests: {} }, store.get('profil', {}));
 if (prof.name === 'Asker') prof.name = 'AG SOBHET';
@@ -52,7 +54,7 @@ const STIL = { klasik: ['Klasik', 'none'], renkli: ['Renkli', 'saturate(1.35) co
 const GFX_DEF = { gpref: 'ozel', gfxS: TOUCH ? 4 : 5, gfxL: 5, fpsS: 60, fpsL: 60, fpsMode: 'akilli', stil: 'klasik', bright: 1.15, fov: 72, viewDist: 1.25, shadows: true, aa: true };
 const _st = store.get('ayarlar', {});
 const settings = Object.assign({ sesDuzey: 1, vertMul: 1, invert: false, gyroMode: 'kapali', gyroInvX: false, gyroInvY: false, gtab: 'savas', ...GFX_DEF,
-  hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, aimMode: 'dokun', startCam: 'tpp', rotMap: true,
+  hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, aimMode: 'dokun', leanAds: true, bellek: false, startCam: 'tpp', rotMap: true,
   btnScale: 1, btnAlpha: 0.85, joySize: 1, vol: 0.8, sfxVol: 1, ambVol: 0.8, hudP: null }, _st);
 settings.sx = Object.assign(JSON.parse(JSON.stringify(SENS_DEF)), _st.sx || {});
 settings.gx = Object.assign({}, GYRO_DEF, _st.gx || {});
@@ -75,6 +77,7 @@ window.claude?.hot?.snapshot?.(() => ({ prof, settings }));
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.aa, alpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); BEKCI.ekranKoptu(); setTimeout(() => location.reload(), 400); }); // bırakılan doku kopyaları geri yüklenemez: temiz açılış
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.05;
@@ -145,12 +148,10 @@ async function fetchBuf(url, onBytes) {
 async function loadSet(names, label, onP) {
   let got = 0;
   const tick = b => { got += b; onP(got); };
-  await Promise.all(names.map(n => ASSETS[n] ? null : (PEND[n] ??= (async () => {
-    const txt = new TextDecoder().decode(await fetchBuf('mj/' + n + '.json', tick));
-    const b64 = JSON.parse(txt).glb, bin = atob(b64), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
-    const buf = u8.buffer;
-    ASSETS[n] = await new Promise((res, rej) => loader.parse(buf, '', res, rej));
-  })())));
+  await Promise.all(names.map(n => ASSETS[n] ? null : (PEND[n] ??= sirada(async () => {
+    const buf = glbAc(await fetchBuf('mj/' + n + '.json', tick));
+    ASSETS[n] = modelHafiflet(n, await new Promise((res, rej) => loader.parse(buf, '', res, rej)), renderer);
+  }))));
 }
 function normalized(name, opts = {}) {
   const g = ASSETS[name]; const skinned = !!g.animations?.length || ['Askim', 'Tererist', 'Erkek', 'Zombi', 'Kopek'].includes(name);
@@ -697,9 +698,9 @@ function updateVehicle(v, dt, inp) {
 const keys = {}; let mouseDown = false, aimHeld = false;
 addEventListener('keydown', e => { keys[e.code] = true; if (state !== 'game' || editing) return;
   if (e.code === 'KeyR') reloadGun(); if (e.code === 'KeyC') setStance(player.stance === 1 ? 0 : 1); if (e.code === 'KeyZ') setStance(player.stance === 2 ? 0 : 2);
-  if (/^Digit[123]$/.test(e.code)) switchGun(player.slots[+e.code.slice(5) - 1]); if (e.code === 'KeyG') nade(); if (e.code === 'KeyH') useMed(); if (e.code === 'KeyF') { if (!startAct()) useVehicle(); } if (e.code === 'KeyX') holster(); if (e.code === 'KeyQ') leanTo(-1); if (e.code === 'KeyE') leanTo(1); if (e.code === 'KeyK') knife(); if (e.code === 'Tab') { e.preventDefault(); openBag(); }
+  if (/^Digit[123]$/.test(e.code)) switchGun(player.slots[+e.code.slice(5) - 1]); if (e.code === 'KeyG') nade(); if (e.code === 'KeyH') useMed(); if (e.code === 'KeyF') { if (!startAct()) useVehicle(); } if (e.code === 'KeyX') holster(); if (e.code === 'KeyQ' && !e.repeat) egilBas(-1); if (e.code === 'KeyE' && !e.repeat) egilBas(1); if (e.code === 'KeyK') knife(); if (e.code === 'Tab') { e.preventDefault(); openBag(); }
   if (e.code === 'KeyV') player.fpp = !player.fpp; if (e.code === 'KeyL') toggleLight(); if (e.code === 'KeyN') toggleNvg(); if (e.code === 'Space') jump(); if (e.code === 'KeyM') toggleMap(); if (e.code === 'KeyB') cycleScope(); if (e.code === 'KeyT') toggleFireMode(); if (e.code === 'Escape') openPause(); });
-addEventListener('keyup', e => keys[e.code] = false);
+addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyQ') egilBirak(-1); if (e.code === 'KeyE') egilBirak(1); });
 canvas.addEventListener('mousedown', e => { if (state !== 'game' || TOUCH) return; if (document.pointerLockElement !== canvas) { canvas.requestPointerLock?.()?.catch?.(() => {}); return; } if (e.button === 0) mouseDown = true; if (e.button === 2) aimHeld = true; });
 addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) aimHeld = false; });
 addEventListener('contextmenu', e => e.preventDefault());
@@ -727,11 +728,14 @@ function bindTouch() {
     const up = e => { if (e.touches && [...e.touches].some(t => t.target === b || b.contains(t.target))) return; btnHeld[key] = false; b.classList.remove('on'); e.preventDefault(); }; b.addEventListener('touchend', up, { passive: false }); b.addEventListener('touchcancel', up, { passive: false }); };
   hold('bFire', 'fire', true); hold('bFire2', 'fire', false);
   const tap = (id, fn) => $(id).addEventListener('touchstart', e => { fn(); e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  for (const [id, d] of [['bLeanL', -1], ['bLeanR', 1]]) { const b = $(id); // basılı tutarken aynı parmakla nişan da çevrilir
+    b.addEventListener('touchstart', e => { egilBas(d); if (settings.leanAds) for (const t of e.changedTouches) lookTs.set(t.identifier, nok(t)); e.preventDefault(); e.stopPropagation(); }, { passive: false });
+    const up = e => { if ([...e.touches].some(t => b.contains(t.target))) return; egilBirak(d); e.preventDefault(); }; b.addEventListener('touchend', up, { passive: false }); b.addEventListener('touchcancel', up, { passive: false }); }
   const bA = $('bAim'); bA.addEventListener('touchstart', e => { if (settings.aimMode === 'tut') aimHeld = true; else aimHeld = !aimHeld; bA.classList.toggle('on', aimHeld); e.preventDefault(); e.stopPropagation(); }, { passive: false });
   bA.addEventListener('touchend', e => { if (settings.aimMode === 'tut') { aimHeld = false; bA.classList.remove('on'); } e.preventDefault(); }, { passive: false });
   tap('bJump', jump); tap('bCrouch', () => setStance(player.stance === 1 ? 0 : 1)); tap('bProne', () => setStance(player.stance === 2 ? 0 : 2)); tap('bReload', reloadGun);
   tap('bNade', nade); tap('bUse', useVehicle); tap('bHol', () => holster()); tap('bAct', startAct); tap('bCam', () => player.fpp = !player.fpp); tap('bLight', toggleLight); tap('bNvg', () => toggleNvg()); tap('bChute', openChute);
-  tap('bAuto', () => { joy.auto = !joy.auto; $('bAuto').classList.toggle('on', joy.auto); }); tap('bScope', cycleScope); tap('bLeanL', () => leanTo(-1)); tap('bLeanR', () => leanTo(1)); tap('bKnife', knife); tap('bBag', openBag);
+  tap('bAuto', () => { joy.auto = !joy.auto; $('bAuto').classList.toggle('on', joy.auto); }); tap('bScope', cycleScope); tap('bKnife', knife); tap('bBag', openBag);
 }
 for (const [id, si] of [['s1', 0], ['s2', 1], ['s3', 2]]) { const fn = e => { if (!player) return; const g = player.slots[si]; if (e.target.closest('.fm') && player.gun === g && !player.holstered) toggleFireMode(); else if (player.gun === g && !player.holstered) holster(true); else switchGun(g); };
   $(id).addEventListener('click', fn); $(id).addEventListener('touchstart', e => { fn(e); e.preventDefault(); }, { passive: false }); }
@@ -798,6 +802,10 @@ function cycleScope() { if (!player) return; if (GUNS[player.gun].semi) return m
 function scopeBtn() { if (player) $('bScopeT').textContent = SCOPES[player.scope][2]; }
 function updateFm() { for (const f of document.querySelectorAll('.ws .fm')) f.innerHTML = (player?.auto === false ? 'Tek' : 'Oto') + ' <span>&#x21E2;</span>'; }
 function toggleFireMode() { if (!player) return; if (GUNS[player.gun].semi || GUNS[player.gun].tek) return msg('Bu silah yalnız tek atış yapar', 1.2); player.auto = !player.auto; updateFm(); msg(player.auto ? 'Atış modu: otomatik' : 'Atış modu: tek atış', 1); }
+// basılı tutunca eğilir ve dürbün açılır, bırakınca ikisi de kapanır (Ayarlar > Genel > "Eğilince dürbün açılsın"); kapalıysa eski aç/kapa
+let egDurbun = false;
+function egilBas(d) { if (!settings.leanAds) return leanTo(d); const p = player; if (!p || p.vehicle || p.state !== 'ground' || !p.alive || p.downed) return; if (p.lean !== d) leanTo(d); if (p.holstered) holster(false); if (!aimHeld) { aimHeld = egDurbun = true; $('bAim').classList.add('on'); } }
+function egilBirak(d) { if (!settings.leanAds) return; if (player && player.lean === d) leanTo(d); if (player && player.lean) return; if (egDurbun) { aimHeld = egDurbun = false; $('bAim').classList.remove('on'); } }
 function leanTo(d) { if (!player || player.vehicle || player.state !== 'ground' || !player.alive) return; player.lean = player.lean === d ? 0 : d; $('bLeanL').classList.toggle('on', player.lean === -1); $('bLeanR').classList.toggle('on', player.lean === 1); }
 function knife() { const p = player; if (!p || !p.alive || p.downed || p.vehicle || p.state !== 'ground' || p.knifeT > 0 || p.nadeAn > 0) return; p.knifeT = 0.8; p.reload = 0; p.rig.esyaGitti = false; p.rig.play('Knife_Attack', 0.08, 1.4, true); p.animLock = 0.6; play('bicak', p.pos, 0.8);
   const f = new V3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)); let hit = null, bd = 2.3;
@@ -825,7 +833,7 @@ function msg(t, s = 2) { const m = $('msg'); m.textContent = t; clearTimeout(m._
 function feed(t) { const f = $('feed'); const d = document.createElement('div'); d.textContent = t; f.prepend(d); setTimeout(() => d.remove(), 6000); while (f.children.length > 5) f.lastChild.remove(); }
 
 async function startMatch() { SAYFA.kapat(); closePanel(); $('invToast').classList.remove('on');
-  state = 'loading'; showScr('load'); $('loadTxt').textContent = 'Şehir yükleniyor…';
+  BEKCI.basladi(); state = 'loading'; showScr('load'); $('loadTxt').textContent = 'Şehir yükleniyor…';
   const total = 69668261; await loadSet(GAME_SET, 'oyun', b => { $('loadBar').style.width = clamp(b / total * 100, 0, 100) + '%'; });
   if (soundsLoading) await soundsLoading;
   await dokuYukle();
@@ -938,7 +946,7 @@ function endMatch(won) {
 }
 // ölünce hayattaki takım arkadaşları izlenir (numarayla geçiş); hepsi ölünce maç sonu açılır
 function izle() { state = 'spec'; $('vig').style.boxShadow = ''; GOS.izleBasla(); }
-function toLobby() {
+function toLobby() { BEKCI.bitti();
   state = 'lobby'; document.body.classList.remove('ucus'); GOS.kapat(); GIRIS.kapat(); clearMates(); NET.hz = NET.bk = 0; TAK.basla([], 0); NET.sqRoom?.presence({ g: null, go: null, mi: null, ev: null, bt: null }).catch(() => {}); setTimeout(pubNow, 50);
   for (const u of allUnits()) scene.remove(u.rig.root); for (const v of vehicles) { scene.remove(v.root); v.snd?.stop(); } vehicles.length = 0;
   if (dog) scene.remove(dog.rig.root); clearFlyers(); for (const h of hostages) scene.remove(h.rig.root); hostages.length = 0; act = null; for (const k in amb) amb[k]?.stop(); for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0;
@@ -1302,7 +1310,7 @@ function settingsHtml() {
       <div class="shead">Grafikler</div><div class="opts">${GFX_N.map((n, i) => `<button data-gl="${i}" class="${settings[lvK] === i ? 'gold' : ''}">${n}${i === 0 ? ' <sup>BETA</sup>' : ''}</button>`).join('')}</div>
       <div class="shead">Stil</div><div class="stils">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
       <div class="shead">Özelleştir</div>${SLD('bright', 'Parlaklık', 0.6, 1.8, 0.05, pct)}${SLD('viewDist', 'Görüş mesafesi', 0.5, 1.5, 0.05, pct)}
-      ${TGL('shadows', 'Gölgeler')}${TGL('aa', 'Kenar yumuşatma', 'Değişiklik sayfa yeniden açılınca uygulanır')}
+      ${TGL('bellek', 'Yüksek bellek tasarrufu', 'Oyun maça girerken kapanıyorsa aç; dokular küçülür. Oyun yeniden açılınca uygulanır')}${TGL('shadows', 'Gölgeler')}${TGL('aa', 'Kenar yumuşatma', 'Değişiklik sayfa yeniden açılınca uygulanır')}
       <div class="row" style="justify-content:center"><button data-greset="1">GRAFİKLERİ SIFIRLA</button></div>`,
     fps: `${ctxB}<div class="shead">Kare Hızı <small style="opacity:.7;font-weight:500">(yalnız ekranın desteklediği seçenekler açık · ekran ~${displayHz} Hz)</small></div><div class="opts">${FPS_O.map(([f, n]) => `<button data-fr="${f}" class="${settings[fpK] === f ? 'gold' : ''}" ${f > displayHz + 5 ? 'disabled' : ''}>${n}</button>`).join('')}</div>
       <div class="shead">Kare Hızı Ayarlama</div><div class="opts">${[['manuel', 'Manuel Ayarla'], ['akilli', 'Akıllı Ayarla']].map(([v, n]) => `<button data-s="fpsMode" data-v="${v}" class="${settings.fpsMode === v ? 'gold' : ''}">${n}</button>`).join('')}</div>
@@ -1310,7 +1318,7 @@ function settingsHtml() {
     dil: `<div class="shead">Oyun dili</div><div class="opts"><button class="gold">Türkçe</button></div><p class="mut">Oyun şu an yalnız Türkçe. Başka dil eklenmedi.</p>`,
     mikrofon: mikrofonHtml(),
     genel: `${TGL('hideHelmet', 'Kaskı gizle', 'Kask kafada görünmez, koruması devam eder')}${TGL('aimAssist', 'Nişan yardımı', 'Nişangâha çok yakın düşmana mermiyi hafifçe yönlendirir')}${TGL('autoPick', 'Otomatik eşya toplama')}${TGL('autoHelmet', 'Daha iyi kaskı otomatik tak')}
-      ${TGL('vibrate', 'Titreşim', 'Hasar alınca (destekleyen cihazlarda; iPhone Safari titreşimi desteklemez)')}${SEG('aimMode', 'Nişan alma', [['dokun', 'DOKUN (aç/kapa)'], ['tut', 'BASILI TUT']])}${SEG('startCam', 'Başlangıç kamerası', [['tpp', '3. ŞAHIS'], ['fpp', '1. ŞAHIS']])}${SLD('fov', 'Görüş açısı (FOV)', 60, 95, 1, v => Math.round(v) + '°')}
+      ${TGL('vibrate', 'Titreşim', 'Hasar alınca (destekleyen cihazlarda; iPhone Safari titreşimi desteklemez)')}${TGL('leanAds', 'Eğilince dürbün açılsın', 'Sağa/sola eğil butonunu basılı tut: eğilir ve dürbün açılır, parmağını çekince kapanır. Kapalıysa eğilme aç/kapa çalışır')}${SEG('aimMode', 'Nişan alma', [['dokun', 'DOKUN (aç/kapa)'], ['tut', 'BASILI TUT']])}${SEG('startCam', 'Başlangıç kamerası', [['tpp', '3. ŞAHIS'], ['fpp', '1. ŞAHIS']])}${SLD('fov', 'Görüş açısı (FOV)', 60, 95, 1, v => Math.round(v) + '°')}
       ${TGL('rotMap', 'Mini harita oyuncuyla dönsün')}${app}${LISANS}`,
     kontrol: `<div class="row"><button class="gold" id="openEd" style="flex:1">BUTONLARIN YERİNİ DEĞİŞTİR</button></div><p class="mut">Her butonu ayrı ayrı taşı, büyüt, saydamlaştır ya da gizle. KAYDET'e basınca buraya dönersin.</p>
       ${SLD('btnScale', 'Buton boyutu (varsayılan düzen)', 0.7, 1.4, 0.05, pct)}${SLD('btnAlpha', 'Buton şeffaflığı (varsayılan düzen)', 0.3, 1, 0.05, pct)}${SLD('joySize', 'Joystick boyutu', 0.7, 1.4, 0.05, pct)}
@@ -1704,6 +1712,8 @@ function clearLobby() { if (lobby) { scene.remove(lobby.group); lobby = null; } 
 
 // ------------------------------------------------------------------ başlangıç
 async function boot() {
+  if (BEKCI.coktu && !settings.bellek) { settings.bellek = true; saveSet(); }
+  bellekKur(settings.bellek ? 2 : TOUCH || TEST && location.search.includes('telefon') ? 1 : 0);
   resize(); bindTouch(); refreshProfile(); applySettings(); netInit().catch(() => { NET.st = 'yok'; netUi(); });
   if (settings.gyroMode !== 'kapali') enableGyro();
   const total = 25e6;
@@ -1711,6 +1721,7 @@ async function boot() {
   catch (e) { $('loadTxt').textContent = 'Yükleme hatası: ' + e.message; return; }
   state = 'lobby'; buildLobby(); showScr('lobby'); applyHud(settings.hudP);
   frame();
+  if (BEKCI.coktu) toast('Son maçta telefonun belleği doldu; bellek tasarrufu açıldı');
   setTimeout(measureHz, 1500);
   // oyun dosyalarını arka planda önceden indir
   loadSet(GAME_SET, 'oyun', () => {}).catch(() => {});

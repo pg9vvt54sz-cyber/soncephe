@@ -311,4 +311,24 @@ Ortam: Chromium, yazılım çizici, telefon boyutu 844×390. Kare hızı bu orta
 | Botlar (22 sn) | 34/34 yer değiştirdi; duvar içinde 0, zemin altında 0 |
 | Bellek | Lobi 57 MB, maç 276 MB JS; ekran kartı belleği ölçülmedi |
 
-YAPILMADI: gerçek iPhone/Android, telefonda sesli sohbet ve jiroskop, ikiden fazla oyuncu, Unity Editor, APK/IPA derlemesi.
+YAPILMADI: gerçek iPhone/Android, telefonda sesli sohbet ve jiroskop, ikiden fazla oyuncu, Unity Editor, derlenen APK/IPA'nın telefona kurulması.
+
+## G. v19.2: telefon belleği, lobi, eğilince dürbün (2026-12-22)
+
+Ölçüm: Chromium'da telefon ayarıyla, ekran kartına yüklenen dokuların toplamı (MB). Gerçek iPhone'da ölçülmedi.
+
+| An | Önce | Sonra |
+|---|---|---|
+| Bekleme alanı | 277 | 338 |
+| Uçak | 869 | 354 |
+| Atlayış | 874 | 355 |
+| JavaScript belleği | 157 | 60 |
+
+| Test | Sonuç |
+|---|---|
+| Basılı tut: eğil + dürbün, bırak: ikisi de kapanır (sol, sağ, çömelme, yatma) | Geçti |
+| Aynı parmakla nişan çevirme; ayar kapalıyken eski aç/kapa | Geçti |
+| Maçta beklenmedik kapanma sonrası tasarruf modu ve bildirim (benzetim) | Geçti |
+| Giriş akışı, kontrol düzenleyici, çanta | Geçti |
+| İki oyuncu, gerçek sunucu (doğrudan maç ve tam giriş akışı) | Geçti |
+| Araç 15/15; botlar 25 sn'de 34/34 hareket etti | Geçti |
