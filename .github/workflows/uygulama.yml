@@ -25,30 +25,19 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
-  # Boş Mac bulunamazsa sıradaki tür denenir
+  # Hangi Mac türünün boş olduğu önceden bilinmez: hepsi aynı anda istenir, ilk biten IPA'yı yükler, sonrakiler hemen durur.
   ios:
     if: ${{ github.event_name == 'push' || inputs.ios }}
+    strategy:
+      fail-fast: false
+      matrix:
+        makine: [macos-15-intel, macos-15, macos-26, macos-latest]
     uses: ./.github/workflows/ios-derle.yml
     with:
-      makine: macos-15
-      sunucu: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
-
-  ios_yedek1:
-    needs: [ios]
-    if: ${{ always() && (github.event_name == 'push' || inputs.ios) && needs.ios.result != 'success' }}
-    uses: ./.github/workflows/ios-derle.yml
-    with:
-      makine: macos-latest
-      sunucu: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
-
-  ios_yedek2:
-    needs: [ios, ios_yedek1]
-    if: ${{ always() && (github.event_name == 'push' || inputs.ios) && needs.ios.result != 'success' && needs.ios_yedek1.result != 'success' }}
-    uses: ./.github/workflows/ios-derle.yml
-    with:
-      makine: macos-15-intel
+      makine: ${{ matrix.makine }}
       sunucu: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
 
   android:

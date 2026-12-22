@@ -1,4 +1,4 @@
-# iPhone (imzasız IPA) derleme adımları. uygulama iş akışı bunu sırayla farklı Mac türlerinde dener.
+# iPhone (imzasız IPA) derleme adımları. uygulama iş akışı bunu farklı Mac türlerinde aynı anda dener.
 name: iPhone IPA adimlari
 on:
   workflow_call:
@@ -7,6 +7,7 @@ on:
       sunucu: { type: string, required: false, default: "" }
 permissions:
   contents: read
+  actions: read
 jobs:
   derle:
     runs-on: ${{ inputs.makine }}
@@ -15,22 +16,36 @@ jobs:
       run:
         working-directory: uygulama
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: IPA başka Mac'te hazırlandı mı
+        id: bak
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          N=$(curl -fsS -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" | grep -c '"SonCephe_iOS_imzasiz"' || true)
+          if [ "${N:-0}" -gt 0 ]; then echo "var=1" >> "$GITHUB_OUTPUT"; echo "IPA zaten hazır, bu makine duruyor"; else echo "var=0" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.bak.outputs.var != '1'
+        uses: actions/checkout@v4
+      - if: steps.bak.outputs.var != '1'
+        uses: actions/setup-node@v4
         with:
           node-version: 20
       - name: Bağımlılıklar
+        if: steps.bak.outputs.var != '1'
         run: npm install --no-audit --no-fund
       - name: Oyunu kopyala ve sunucu adresini yaz
+        if: steps.bak.outputs.var != '1'
         env:
           SUNUCU: ${{ inputs.sunucu }}
         run: bash hazirla.sh "$SUNUCU"
       - name: iOS projesi
+        if: steps.bak.outputs.var != '1'
         run: |
           npx cap add ios
           bash ios_ayarla.sh
           npx cap sync ios
       - name: Derle (imzasız)
+        if: steps.bak.outputs.var != '1'
         working-directory: uygulama/ios/App
         run: |
           xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
@@ -39,14 +54,17 @@ jobs:
             build | tail -n 40
           test -d build/Build/Products/Release-iphoneos/App.app
       - name: IPA paketle
+        if: steps.bak.outputs.var != '1'
         working-directory: uygulama/ios/App
         run: |
           rm -rf Payload && mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -qry "$GITHUB_WORKSPACE/SonCephe_imzasiz.ipa" Payload
           ls -lh "$GITHUB_WORKSPACE/SonCephe_imzasiz.ipa"
-      - uses: actions/upload-artifact@v4
+      - if: steps.bak.outputs.var != '1'
+        uses: actions/upload-artifact@v4
         with:
           name: SonCephe_iOS_imzasiz
           path: SonCephe_imzasiz.ipa
           retention-days: 30
+          overwrite: true
