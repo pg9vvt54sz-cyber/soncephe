@@ -2,8 +2,8 @@
 // Sabit tohumlu tek şehir (herkes aynı haritayı görür): çevre yolu + bulvar + caddeler + ara sokaklar,
 // sekiz bölge, gerçek modellerin (Tripo + ücretsiz CC0 kitler) dönüş/ölçek/renk çeşitlemesiyle tekrar kullanımı,
 // 115 m'lik parçalara bölünmüş çizim (yakın / orta / uzak ayrıntı), kalıcı ateş ve duman.
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three.module.js';
+import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { KITV } from './kitveri.js';
 import { tuval, normalDoku, boya } from './doku.js';
 import { bolgelerKur, RAY_Z } from './bolgeler.js';

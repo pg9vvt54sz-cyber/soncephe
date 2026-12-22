@@ -1,3 +1,4 @@
+import { mikAl } from './izin.js';
 // Takım sesli sohbeti (yalnız kendi sunucumuzda): mikrofon → 16 kHz IMA-ADPCM (~8 KB/sn, konuşurken) → sunucu → takım odası.
 // Mikrofon yalnız oyuncu düğmeye basınca açılır, kapatınca iz tamamen durdurulur. Ses sunucuda saklanmaz.
 const HZ = 16000, N = 640, ADIM = [7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19, 21, 23, 25, 28, 31, 34, 37, 41, 45, 50, 55, 60, 66, 73, 80, 88, 97, 107, 118, 130, 143, 157, 173, 190, 209, 230, 253, 279, 307, 337, 371, 408, 449, 494, 544, 598, 658, 724, 796, 876, 963, 1060, 1166, 1282, 1411, 1552, 1707, 1878, 2066, 2272, 2499, 2749, 3024, 3327, 3660, 4026, 4428, 4871, 5358, 5894, 6484, 7132, 7845, 8630, 9493, 10442, 11487, 12635, 13899, 15289, 16818, 18500, 20350, 22385, 24623, 27086, 29794, 32767], IDX = [-1, -1, -1, -1, 2, 4, 6, 8];
@@ -10,7 +11,7 @@ const ISCI = `registerProcessor('sc-mik', class extends AudioWorkletProcessor { 
 export class Ses { // C: ctx() → AudioContext, gonder(Uint8Array), acikMi(durum)
   constructor(C) { this.C = C; this.d = { p: 0, i: 0 }; this.uye = new Map(); this.duzey = 1; this.kapali = false; this.sus = 0; this.acik = false; this.konus = 0; }
   static get destek() { return !!window.SC_SES && !!navigator.mediaDevices?.getUserMedia && !!window.AudioWorkletNode; }
-  async ac() { if (this.acik || this.aciliyor) return; this.aciliyor = true; try { const ctx = this.C.ctx(); this.iz = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); if (!ctx._mik) { const u = URL.createObjectURL(new Blob([ISCI], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } ctx._mik = true; }
+  async ac() { if (this.acik || this.aciliyor) return; this.aciliyor = true; try { const ctx = this.C.ctx(); this.iz = await mikAl({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 }); if (!ctx._mik) { const u = URL.createObjectURL(new Blob([ISCI], { type: 'text/javascript' })); try { await ctx.audioWorklet.addModule(u); } finally { URL.revokeObjectURL(u); } ctx._mik = true; }
       this.src = ctx.createMediaStreamSource(this.iz); this.w = new AudioWorkletNode(ctx, 'sc-mik', { numberOfOutputs: 0 }); this.w.port.onmessage = e => this.parca(e.data); this.src.connect(this.w); this.iz.getAudioTracks()[0].onended = () => this.kapa(); this.acik = true; this.C.acikMi(true); } catch (e) { this.birak(); throw e; } finally { this.aciliyor = false; } }
   birak() { try { this.src?.disconnect(); this.w?.disconnect(); } catch {} this.iz?.getTracks().forEach(t => t.stop()); this.iz = this.src = this.w = null; }
   kapa() { if (!this.acik) return; this.acik = false; this.birak(); this.C.acikMi(false); }

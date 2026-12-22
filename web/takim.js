@@ -18,7 +18,7 @@ export class Takim {
   baglandi() { if (this.acik && !this.sunucu) { this.donus = performance.now(); this.sonBt = null; } }
   olay(tur, ...v) { if (!this.acik || this.sunucu) return; this.ev.push([++this.seq, tur, ...v.map(x => typeof x === 'number' ? Math.round(x * 100) / 100 : x)]); if (this.ev.length > EV_N) this.ev.shift(); this.kirli = true; }
   // yetkilinin yayını: "x,z,y,yön,klip,can,atış,silah" ; ölü bot: "x<öldüren>"
-  durum() { const { units, ANIM_ID, GUN_ID } = this.C; const bot = units.bots.map(b => !b.alive ? 'x' + (b.oldK || 0) : [s36(b.pos.x * 10), s36(b.pos.z * 10), s36(b.pos.y * 10), s36(((b.rig.root.rotation.y % 6.2832) + 6.2832) % 6.2832 * 10), s36(Math.max(0, ANIM_ID.indexOf(b.rig.curName))), s36(b.downed ? 0 : Math.max(1, b.hp)), s36((b.atis || 0) % 1000), s36(Math.max(0, GUN_ID.indexOf(b.gun)))].join(','));
+  durum() { const { units, ANIM_ID, GUN_ID } = this.C; const bot = units.bots.map(b => !b.alive ? 'x' + (b.oldK || 0) : [s36(b.pos.x * 10), s36(b.pos.z * 10), s36(b.pos.y * 10), s36(((b.rig.root.rotation.y % 6.2832) + 6.2832) % 6.2832 * 10), s36(Math.max(0, ANIM_ID.indexOf(b.rig.curName))), s36(b.downed ? 0 : Math.max(1, b.hp)), s36((b.atis || 0) % 1000), s36(b.rig.yok ? 20 : Math.max(0, GUN_ID.indexOf(b.gun)))].join(','));
     return bot.join(';') + '|'; }
   // her ağ adımında gönderilecek ek alanlar
   yayin() { if (!this.acik) return {}; this.t++; const o = { mi: this.mi, ev: this.ev, sz: this.donus ? 1 : null }; if (this.yetkili()) { if (this.t % 2) o.bt = this.durum(); } else if (this.bt) { o.bt = null; this.bt = 0; } if (o.bt) this.bt = 1; return o; }
@@ -32,6 +32,6 @@ export class Takim {
  }
   oku(txt) { const C = this.C, { units, ANIM_ID, GUN_ID } = C; if (typeof txt !== 'string' || txt.length > 3500) return; const [B, Z = ''] = txt.split('|'); let i = 0;
     for (const q of B.split(';')) { const b = units.bots[i++]; if (!b) break; if (q[0] === 'x' && q.length < 4) { if (b.alive) C.botOldu(b, +q[1] || 0); continue; } const v = q.split(',').map(i36); if (v.length !== 8 || v.some(n => !Number.isFinite(n)) || !b.alive) continue;
-      b.h = { x: v[0] / 10, z: v[1] / 10, y: v[2] / 10, r: v[3] / 10, c: ANIM_ID[v[4]] || 'Rifle_Hold' }; b.hp = v[5]; b.downed = v[5] <= 0; b.stance = b.downed ? 2 : 0; const g = GUN_ID[v[7]]; if (g && g !== b.gun) C.botSilah(b, g); if (b.atis != null && v[6] !== b.atis) C.atisGoster(b); b.atis = v[6]; }
+      b.h = { x: v[0] / 10, z: v[1] / 10, y: v[2] / 10, r: v[3] / 10, c: ANIM_ID[v[4]] || 'Rifle_Hold' }; b.hp = v[5]; b.downed = v[5] <= 0; b.stance = b.downed ? 2 : 0; const g = GUN_ID[v[7]]; b.rig.yok = b.rig.holstered = !g; if (g && g !== b.gun) C.botSilah(b, g); if (b.atis != null && v[6] !== b.atis) C.atisGoster(b); b.atis = v[6]; }
  }
 }

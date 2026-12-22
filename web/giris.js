@@ -1,6 +1,6 @@
 // Maç girişi: 40 sn'lik bekleme alanı → nakliye uçağı → füze isabeti → atlayış. Süreler gerçek saate bağlıdır, takımda aynı anda ilerler.
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three.module.js';
+import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { IMG } from './doku.js';
 export const BEKLE = 40, ALAN = { x: 0, z: 1600, r: 44 };
 const FUZE = 6.4, ISABET = 9.2, ATLA = ISABET + .05, KONUM = 10.4, OTO = 17, HIZ = 58, IRTIFA = 340;

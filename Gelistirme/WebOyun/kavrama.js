@@ -171,7 +171,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
     let ek = 0; if (T.wR > .5 && tur === 0) ek = 0;
     if (T.wL > .5 && rl < 0 && ev.L) { _a.copy(ev.L.p); _a.z += pd; _a.applyMatrix4(_m2); T.el.Left.U.getWorldPosition(_b); const d = _a.distanceTo(_b) - T.kolB * (lod ? .99 : 1.03 + .06 * S.pr); if (d > 0 && !tab) ek = d; }
     if (!ek) break; _a.sub(_b).normalize().applyQuaternion(_qri); _t.addScaledVector(_a, -ek * T.wL); }
-  _m.compose(_t, _q, _one); w.matrix.copy(_m); w.matrixWorldNeedsUpdate = true; w.updateMatrixWorld(true); w.visible = rig.silahGizli !== true;
+  _m.compose(_t, _q, _one); w.matrix.copy(_m); w.matrixWorldNeedsUpdate = true; w.updateMatrixWorld(true); w.visible = !(rig.silahGizli || rig.yok);
   _m2.copy(w.matrixWorld);
   if (T.wR > .002) T.hataR = el(rig, T, 'Right', _m3.multiplyMatrices(_m2, ev.R.m), ev.R, null, 0, T.wR, mod, lod, nis && rl < 0 ? 0 : 1);
   if (T.wL > .002 && ev.L) { const M = ev.M; let h = ev.L, a = 0; _a.copy(ev.L.p); _q1.copy(ev.L.q); _a.z += pd;
@@ -186,7 +186,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   if (isi && T.esya[isi]) { T.esya[isi].visible = !rig.esyaGitti && !rig.silahGizli; const e = elVeri(rig.kar, isi); S.tel = Math.min(1, S.tel + dt * 9); parmak(T, T.el.Right, e.R, null, 0, S.tel, 0); } else S.tel = 0;
   // 6) sırttaki / kalçadaki diğer silahlar
   let sira = 0; for (const k of T.tasi) { const q = T.sil[k]; if (!q || q.S.tur === 'tabanca') continue; q.yan = sira++; let ust = 0; for (const j of T.tasi) { const z = T.sil[j]; if (j === k) break; if (z && z.S.tur !== 'tabanca' && z.ks > .5) ust = 1; } q.kl = T.ilk || q.kl === undefined ? ust : q.kl + (ust - q.kl) * ease(dt, 8); } // her silahın sırtta kendi yanı var
-  for (const k in T.sil) { const q = T.sil[k]; if (q === o) continue; q.w.visible = rig.silahGizli !== true; if (q.ks < 1) { w.matrix.decompose(_tg, _qg, _s); gecis(rig, T, q, q.ks, _tg, _qg); q.w.matrix.compose(_tg, _qg, _one); } else { sirtPozu(rig, T, q, _m2); q.w.matrix.copy(_m2); } q.w.matrixWorldNeedsUpdate = true; if (q.w.userData.sar) for (const m of q.w.userData.sar) { m.visible = true; oteles(m, null); } }
+  for (const k in T.sil) { const q = T.sil[k]; if (q === o) continue; q.w.visible = !(rig.silahGizli || rig.yok); if (q.ks < 1) { w.matrix.decompose(_tg, _qg, _s); gecis(rig, T, q, q.ks, _tg, _qg); q.w.matrix.compose(_tg, _qg, _one); } else { sirtPozu(rig, T, q, _m2); q.w.matrix.copy(_m2); } q.w.matrixWorldNeedsUpdate = true; if (q.w.userData.sar) for (const m of q.w.userData.sar) { m.visible = true; oteles(m, null); } }
   yazPozu(T); T.ilk = false; }
 
 function govde(rig, T, S, Pf, pt, pitch, lod, prone) { const B = rig.bones, sp = B.Spine, N = B.Neck, H = B.Head, L = T.el.Left.U, R = T.el.Right.U, ly = S.y; const f = _g.set(Math.sin(ly), 0, Math.cos(ly)).applyQuaternion(_qr); f.y = 0; f.normalize();

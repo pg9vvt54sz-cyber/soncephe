@@ -1,5 +1,5 @@
 // SON CEPHE – fotoğraf tabanlı dokular (Poly Haven, CC0). Dosya yoksa çağıran taraf prosedürel yedeğini kullanır.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 
 export const IMG = {};
 const ADLAR = ['yol', 'kaldirim', 'zemin_cim', 'zemin_toprak', 'beton', 'siva', 'tugla', 'cati', 'ahsap_zemin', 'ic_duvar', 'fayans', 'moloz', 'yanik', 'metal_pas', 'kabuk',

@@ -1,6 +1,6 @@
 // SON CEPHE – ölüm sandığı: ölen kişinin eşyaları yeşil ışıklı sandıkta durur; yanına gidip açınca liste görünür, tek tek ya da topluca alınır.
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three.module.js';
+import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { EK_YUVA, CAP } from './canta.js';
 
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };

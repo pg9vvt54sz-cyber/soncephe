@@ -120,3 +120,31 @@ Denemeler (bu makinede, tarayıcı + gerçek oyun sunucusu; telefon ve VPS DEĞ�
 - Harita 12/12; iki oyuncuyla karakter, işaret ve mermi 12/12; sosyal sunucu 50/50, arkadaş paneli 18/18; hesap 37/37; giriş 23/23; sesli konuşma 17/17; çevrimdışı 9/9; sis 8/8; v23 üç oyunculu maç 15/15.
 - Maça dönüş ve sonuç denemesi 230 sn sınırında kesildi; o ana kadarki adımları geçti. Süzülme denemesi paraşüt açıldıktan sonraki son ekran görüntülerinde süre sınırına takıldı.
 - Denenmedi: gerçek telefon, kullanıcının VPS'i.
+
+
+## v25 – Kopma düzeltmesi, maça dönüş, gündüz/gece sırası, silahsız atlayış, profil ve maç geçmişi (2026-12-22)
+
+Yedek: değişiklikten önce v24 kaynakları ayrı klasöre alındı; v24 depoda b250f4c kaydında durur.
+
+Bağlantı:
+- Bulunan asıl hata: bozuk ya da çok büyük tek bir ağ paketi bütün oyun sunucusunu kapatıyordu; o an oynayan herkes "bağlantı koptu" görüp lobiye düşüyordu. Artık yalnız o bağlantı kapanır, sunucu çalışmaya devam eder. (Kullanıcının sunucusundaki kayıtlar görülmedi; oradaki kopmaların tek nedeni bu olmayabilir.)
+- Kısa kesintiler artık lobiye atmaz: oyun kendisi yeniden bağlanır, 2,5 saniyeden uzun sürerse küçük bir yazı ve LOBİ butonu çıkar. Karakter ve silahlar sunucuda 25 dakika saklanır; maçta bağlı gerçek oyuncu kalmazsa maç 7 dakika sonra kapanır.
+- Caddy ayarına stream_close_delay eklendi (Caddy 2.7+): web ayarı yenilenince açık oyun bağlantıları hemen kesilmez.
+- Oyunu kapatıp açan ya da lobiye dönen oyuncuya, maçı sürüyorsa "MAÇIN DEVAM EDİYOR" penceresi çıkar: MAÇA TEKRAR GİR / LOBİ. LOBİ seçilirse maçtan ayrılır.
+Maç:
+- Saat sırası (uçağa binişten sayılır): 5 dk gündüz, 5 dk gece, 10 dk gündüz, 5 dk gece, sonra maç bitene kadar gündüz. Bekleme alanı gündüzdür.
+- Uçaktan herkes silahsız atlar (oyuncular ve düşmanlar). Silahlar yerden alınır; haritaya 230 ek silah kondu. Silahsızken ateş butonu bıçak kullanır. Bekleme alanında silah denemesi sürer.
+- Öldürme bildirimleri soldan girer, 3 saniye sonra kaybolur, en çok 4 satırdır.
+Lobi:
+- Profil sayfası yeniden yapıldı: ortada karakter; solda kimlik, sayılar, arkadaş/mesaj/karakter butonları; sağda rütbe, istatistikler, üç başarım ve üç silah. Bütün sayılar gerçek maç kayıtlarından gelir.
+- K/D ve leş kutusuna basınca tam sayfa maç geçmişi açılır (son 20 maç, satıra dokununca ayrıntı). Takım sayısı, kişisel sıra ve mod bilgisi v25'ten önceki maçlarda kayıtlı değildir.
+İzinler ve tarayıcılar:
+- Mikrofon ve jiroskop için önce oyunun kendi "Son Cephe" penceresi çıkar (web/izin.js). Tarayıcının kendi izin penceresindeki site adresini hiçbir site değiştiremez; uygulamada (APK/IPA) telefon izin penceresinde "Son Cephe" yazar.
+- Paketlenen web sürümünden "import map" kaldırıldı; Safari'nin 16.4'ten eski sürümleri de modülleri yükleyebilsin diye. Eski iPhone'da denenmedi.
+
+Denemeler (bu makinede, gerçek oyun sunucusuyla; telefon ve VPS DEĞİL):
+- Safari'nin motoru WebKit (MiniBrowser 2.52.6) ve Firefox 162: kayıt → lobi → profil → maç → uçak, ikisinde de sayfa hatası yok. Gerçek Safari değildir.
+- Kopma: bekleme alanında ve maçta 25 sn sessiz kesinti, sayfayı yenileme, maça dönüş, lobiye çıkış. Çevrimdışı akış (saat, bildirim, silahsız atlayış) hatasız. Profil sayfası 6 ekran boyunda denendi.
+- Yeni özellikler: profil 24/24, izin penceresi 6/6, saat/bildirim/silahsız atlayış 9/9, kopma ve maça dönüş (iki satır testin kendi ayarından kaldı; aynı ikisi çevrimdışı denemede geçti). Eski sistemler: hesap 37/37, giriş 23/23, sosyal 50/50, arkadaş paneli 18/18, harita 12/12, işaret 12/12, sis 8/8, çevrimdışı 9/9, üç oyunculu maç 15/15, maça dönüş ve sonuç 19/19. Sesli konuşmanın lobi bölümü geçti; bir kişinin mikrofonu artık önce "Son Cephe" penceresinde DEVAM isteyerek açılıyor.
+- Denenmedi: gerçek telefon, kullanıcının VPS'i, Caddy ayarı.
+Tripo: 0 kredi.

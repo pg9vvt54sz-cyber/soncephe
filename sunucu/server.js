@@ -108,13 +108,19 @@ const server = http.createServer((req, res) => {
 });
 
 // ---------------------------------------------------------------- WebSocket
-const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 40 * 1024, perMessageDeflate: false });
+const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024, perMessageDeflate: false });
 H.kapandi = sid => { for (const c of acik.values()) if (c.sid === sid) { c.cikti = true; send(c, { t: 'oturum_yok' }); c.ws.close(4003); } };
 const kisiTemiz = (m, c) => { c.kisi = { n: adTemiz(m.n), ch: ['Erkek', 'Askim', 'Can', 'Mert', 'Elif'].includes(m.ch) ? m.ch : 'Erkek', eq: typeof m.eq === 'string' && /^[\w:;,.|=#-]{0,200}$/.test(m.eq) ? m.eq : '', w: ['M416', 'AKM', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'].includes(m.w) ? m.w : 'M416', lv: c.hesap?.prof?.level || 1 }; };
+// Tek bir bozuk paket ya da beklenmeyen hata bütün maçları düşürmesin: yalnız o bağlantı etkilenir, hata kayda geçer.
+const hataYaz = (() => { let n = 0, t = 0; return (ad, e) => { const s = Date.now(); if (s - t > 60000) { t = s; n = 0; } if (++n <= 10) console.error(new Date().toISOString(), ad, e?.stack || e); }; })();
+process.on('uncaughtException', e => { if (e?.code === 'EADDRINUSE' || e?.code === 'EACCES') { console.error(e); process.exit(1); } hataYaz('yakalanmamış hata', e); });
+process.on('unhandledRejection', e => hataYaz('yakalanmamış söz', e));
+wss.on('error', e => { if (e?.code === 'EADDRINUSE' || e?.code === 'EACCES') { console.error(e); process.exit(1); } hataYaz('ws sunucusu', e); });
 wss.on('connection', (ws, req) => {
+  ws.on('error', e => hataYaz('bağlantı', e?.code || e?.message)); // dinleyicisi olmayan 'error' olayı süreci kapatıyordu
   const c = { ws, ip: gercekIp(req), id: null, gid: null, sid: null, hesap: null, kisi: null, mac: null, birim: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), taban: new Map(), subs: new Set(), aranan: new Set(), tokens: 120, last: Date.now(), kHak: 60, kT: Date.now() };
   const gec = setTimeout(() => { if (!c.gid) ws.close(4000); }, 10000); // kimliğini bildirmeyen bağlantı kapatılır
-  ws.on('message', (raw, ikili) => { const now = Date.now();
+  ws.on('message', (raw, ikili) => { try { ws._sus = 0; const now = Date.now();
     if (ikili) { if (!c.gid || raw.length < 2) return;
       if (raw[0] === 2) { c.kHak = Math.min(60, c.kHak + (now - c.kT) * .035); c.kT = now; if (c.kHak < 1 || !c.birim) return; c.kHak--; return c.mac.durumAl(c.birim, raw, now); }
       if (raw[0] !== 1) return; c.sesHak = Math.min(60, (c.sesHak ?? 60) + (now - (c.sesT || now)) * .032); c.sesT = now; if (c.sesHak < 1 || raw.length < 20 || raw.length > 600) return; c.sesHak--; // LiveKit kurulu değilse takım sesi: yalnız aynı takıma aktarılır, kaydedilmez
@@ -144,12 +150,12 @@ wss.on('connection', (ws, req) => {
       case 'unsub': { c.subs.delete(m.id); return; }
       case 'psave': return H.profYaz(c.hesap, m.prof) ? ack(true) : ack(false, 'invalid_argument', 'Kayıt çok büyük');
     }
-  });
+  } catch (e) { hataYaz('mesaj', e); } });
   ws.on('close', () => { clearTimeout(gec); if (c.gid) birak(c); });
 });
 function birak(c, yerine) { if (c.gitti) return; c.gitti = true; const L = ilgililer(c); M.kopan(c); c.mac = c.birim = null; for (const n of [...c.rooms]) roomLeave(c, n); if (acik.get(c.gid) === c) acik.delete(c.gid); clearTimeout(c.tzT); if (!yerine) for (const g of L) tazele(acik.get(g)); }
-const hb = setInterval(() => { wss.clients.forEach(ws => { if (ws._dead) return ws.terminate(); ws._dead = true; ws.ping(); }); }, 15000);
-wss.on('connection', ws => ws.on('pong', () => { ws._dead = false; }));
+const hb = setInterval(() => { wss.clients.forEach(ws => { if ((ws._sus = (ws._sus || 0) + 1) > 3) return ws.terminate(); if (ws.readyState === 1) ws.ping(); }); }, 15000); // 45 sn hiç ses gelmezse ölü sayılır
+wss.on('connection', ws => ws.on('pong', () => { ws._sus = 0; }));
 hazir.then(() => server.listen(PORT, HOST, () => gunluk(`SON CEPHE sunucusu: http://${HOST}:${PORT}  (web: ${WEB}, ses: ${LK?.acik ? 'LiveKit' : 'aktarma'})`)));
 process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { H.yaz(true); SOS.yaz(true); fs.writeFileSync(PLAYERS_FILE, JSON.stringify(players)); } catch (e) { console.error(e); } process.exit(0); });
 process.on('SIGINT', () => process.emit('SIGTERM'));

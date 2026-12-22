@@ -2,7 +2,7 @@
 //  - model dosyaları metne çevrilmeden, sırayla açılır (aynı anda en çok 2)
 //  - dokular cihaza uygun boya küçültülür, ekran kartına geçince işlemcideki kopyası bırakılır
 //  - maçın ortasında kapanan sayfa bir sonraki açılışta daha küçük dokularla başlar
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 
 // düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
 const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];

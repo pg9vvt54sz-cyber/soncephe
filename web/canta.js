@@ -1,5 +1,5 @@
 // Maç içi çanta: eşya tanımları, silah eklentileri, kapasite ve tam ekran çanta arayüzü.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 import { EK } from './yatay.js';
 
 // ad, ağırlık (çanta puanı), kart görseli, açıklama
@@ -65,7 +65,7 @@ export function cantaKur(C) { // C: oyuncu, GUNS, SILAH, turAd, SCOPES, msg, kul
     if (x.id !== 'kirmizi') { if (x.n > 1) B.push(`<button data-at="${x.id}" data-n="${Math.ceil(x.n / 2)}">YARISINI AT</button>`); B.push(`<button data-at="${x.id}" data-n="${x.n}">${x.n > 1 ? 'TÜMÜNÜ AT' : 'AT'}</button>`); } return B.join(''); }
   function ciz() { const p = C.oyuncu(); if (!p || !p.alive) return kapat(); const L = satirlar(p); if (!L.some(x => x.id === sec)) sec = null; const kay = el.querySelector('.ckL')?.scrollTop || 0;
     const sil = p.slots.map((g, i) => { if (!g) return `<div class="ckS bosS"><b>${i + 1}</b><span>Boş silah yuvası</span></div>`; const e = p.ekler[g] || {}, v = C.deger(g), Y = YUVALAR[g] || [], du = C.GUNS[g].durbun || (C.GUNS[g].semi ? null : C.curScope());
-      return `<div class="ckS ${p.gun === g ? 'sel' : ''} ${i === 2 ? 'kuc' : ''}" data-sil="${g}"><b>${i + 1}</b><div class="ckB"><span>${C.SILAH[g].ad}</span><i class="mrm" style="--mr:${mermiRenk(g)}">${CAP[g]}</i><i class="ckM">${p.ammo[g][0]}<small>/${p.ammo[g][1]}</small></i>${i < 2 ? `<button data-bir="${i}" aria-label="Silahı bırak">BIRAK</button>` : ''}</div>${silahImg(g)}
+      return `<div class="ckS ${p.gun === g ? 'sel' : ''} ${i === 2 ? 'kuc' : ''}" data-sil="${g}"><b>${i + 1}</b><div class="ckB"><span>${C.SILAH[g].ad}</span><i class="mrm" style="--mr:${mermiRenk(g)}">${CAP[g]}</i><i class="ckM">${p.ammo[g][0]}<small>/${p.ammo[g][1]}</small></i>${i < 3 ? `<button data-bir="${i}" aria-label="Silahı bırak">BIRAK</button>` : ''}</div>${silahImg(g)}
       <div class="ckE">${du ? `<div class="ckK dolu" title="Dürbün">${ESYA[du] ? img(ESYA[du][2]) : ''}<small>${C.SCOPES[du][2]}</small></div>` : ''}${Y.map(y => e[y] ? `<button class="ckK dolu" data-cik="${y}" data-g="${g}" title="Çıkar">${img(ESYA[e[y]][2])}<small>${YUVA_AD[y]}</small></button>` : `<div class="ckK"><small>${YUVA_AD[y]}</small></div>`).join('')}</div><div class="ckD">Hasar ${v.dmg}${v.sacma ? '×' + v.sacma : ''} · Şarjör ${v.mag} · Menzil ${v.range} m</div></div>`; }).join('');
     const y = yuk(p), dol = Math.min(100, y / p.kapasite * 100), zr = Math.round(p.armor * 2), kd = Math.round(p.helmet.dur);
     el.innerHTML = `<div class="ckU"><div class="ckP">${img(C.kask(), kd > 0 ? '' : 'sonuk')}<b>Kask Sv.${p.helmet.lvl}</b><i style="--d:${kd}%"></i><small>${kd}%</small></div><div class="ckP">${img('ek_yelek', zr ? '' : 'sonuk')}<b>${zr ? 'Zırh Sv.2' : 'Zırh yok'}</b><i style="--d:${zr}%"></i><small>${zr}%</small></div><div class="ckP">${C.canta() ? img('canta_' + C.canta()) : ''}<b>${/^buyuk/.test(C.canta()) ? 'Büyük çanta' : C.canta() ? 'Çanta' : 'Çanta yok'}</b><small>${p.kapasite}</small></div><div class="ckP">${img('bicak_Bicak')}<b>Bıçak</b></div></div>

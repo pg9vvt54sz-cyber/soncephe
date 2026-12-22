@@ -74,12 +74,16 @@ if [ -n "$DOMAIN" ]; then
   # Oyunun ayarı ayrı dosyadadır; Caddy'de başka sitelerin varsa onlara dokunulmaz. Eski ayar her seferinde yedeklenir.
   CF=/etc/caddy/Caddyfile; SC=/etc/caddy/soncephe.caddy; mkdir -p /etc/caddy; touch "$CF" "$SC"
   ZAMAN="$(date +%Y%m%d-%H%M%S)"; cp -p "$CF" "$CF.yedek-$ZAMAN"; cp -p "$SC" "$SC.yedek-$ZAMAN"
+  # Caddy ayarı yenilenince (sertifika, başka site eklenmesi) oyundakilerin bağlantısı kopmasın: açık bağlantılar 1 saat korunur (Caddy 2.7+)
+  KORU=""; CV="$(caddy version 2>/dev/null | sed 's/^v//; s/[^0-9.].*//')"; if [ -n "$CV" ] && [ "$(printf '2.7.0\n%s\n' "$CV" | sort -V | head -1)" = "2.7.0" ]; then KORU=" {
+		stream_close_delay 1h
+	}"; fi
   cat > "$SC" <<EOF
 $DOMAIN {
 	encode gzip
 	@ses path /rtc /rtc/*
 	reverse_proxy @ses 127.0.0.1:7880
-	reverse_proxy 127.0.0.1:$PORT
+	reverse_proxy 127.0.0.1:$PORT$KORU
 }
 EOF
   chmod 644 "$SC"

@@ -1,5 +1,5 @@
 // SON CEPHE – sis bombası: gövde modeli, yayılan ve 7 sn sonra yavaşça dağılan perde, içindeyken görüşün kapanması.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 export const SIS = { ac: 2.2, yay: 1.3, dur: 7, sol: 4.5, r: 4.4 };
 const V3 = THREE.Vector3; let govde = null, doku = null;
 // yoğun pamuksu bulut dokusu: kenarı dağınık, ortası dolu, altı hafif gölgeli

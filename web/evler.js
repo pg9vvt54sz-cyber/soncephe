@@ -1,8 +1,8 @@
 // SON CEPHE – girilebilir, savaştan hasar görmüş binalar (prosedürel).
 // Her bina: dış ve iç duvarlar (kapı/pencere boşluklu), kat döşemeleri, merdivenler, çatı, eşyalar.
 // Oyuna çarpışma kutuları {x0,x1,z0,z1,y0?,h,mat}, yürünebilir döşemeler {x0,x1,z0,z1,y} ve rampalar {x0,x1,z0,z1,axis,y0,y1} döner.
-import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as THREE from './lib/three.module.js';
+import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { IMG } from './doku.js';
 
 const FH = 3.0, T = 0.25, TI = 0.14, SW = 1.3, NS = 15;

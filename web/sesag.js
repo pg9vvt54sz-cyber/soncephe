@@ -1,3 +1,4 @@
+import { mikAl } from './izin.js';
 // Sesli sohbet (kendi LiveKit sunucumuz). İki oda: "takim" (yalnız takım, hep bağlı) ve "mac" (bütün maç; yalnız kanal yakin/tumu iken bağlı).
 // Mikrofon YALNIZ mikAc() / basKonus(true) ile, yani oyuncunun dokunuşuyla açılır; mikKapa() izi gerçekten durdurur. Ses hiçbir yerde kaydedilmez.
 const TAM_M = 5, KES_M = 60, GIR_M = 58, YAKIN_COK = 8, TUMU_COK = 24, ARALIK = 300, GIZLI_KAPA = 60000;
@@ -132,7 +133,7 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
   async _mikAdim() {
     if (!this._mikIste) { await this._yayinBirak(); return; }
     if (!this._ham || this._ham.readyState === 'ended' || this._yenile) { const no = this._mikNo; this._yenile = false; let iz;
-      try { iz = (await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } })).getAudioTracks()[0]; }
+      try { iz = (await mikAl({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 })).getAudioTracks()[0]; }
       catch (e) { if (no !== this._mikNo || !this._mikIste) return; const izin = e?.name === 'NotAllowedError' || e?.name === 'SecurityError'; this._mikIste = this._bas = false; this._mikDur(); this._kirli = true; this._hata = izin ? 'Mikrofon izni verilmedi. Telefon ayarlarından izin ver.' : e?.name === 'NotFoundError' ? 'Mikrofon bulunamadı.' : 'Mikrofon açılamadı.'; return; }
       if (!this._mikIste || no !== this._mikNo) { iz.stop(); this._kirli = true; return; } // pencere açıkken vazgeçildi
       this._mikDur(); this._ham = iz; iz.onended = () => this._mikKesildi(); iz.onmute = () => { this._kesik = true; this._bildir('mik'); }; iz.onunmute = () => { this._kesik = false; this._bildir('mik'); };

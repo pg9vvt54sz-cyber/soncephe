@@ -3,9 +3,10 @@
 const H = require('./harita.js');
 const rnd = (a, b) => a + Math.random() * (b - a), sin = (v, a, b) => v < a ? a : v > b ? b : v, aci = a => Math.atan2(Math.sin(a), Math.cos(a));
 // botların silahları: hasar, atış aralığı, şarjör, tercih ettiği menzil
-const BS = { AKM: [31, .1, 30, 34], VZ61: [17, .066, 20, 20], R870: [70, .85, 5, 12], M16: [26, .08, 30, 40], M60: [29, .105, 100, 36] };
+const BS = { AKM: [31, .1, 30, 34], VZ61: [17, .066, 20, 20], R870: [70, .85, 5, 12], M16: [26, .08, 30, 40], M60: [29, .105, 100, 36], M416: [25, .085, 30, 42], KSR29: [60, 1.4, 5, 62], M1911: [22, .2, 7, 14] };
+const silahla = (b, g) => { b.silah = BS[g] ? g : 'AKM'; b.mermi = BS[b.silah][2]; b.tercih = BS[b.silah][3] * rnd(.7, 1.2); b.dolT = 0; b.git = b.yol = null; b.hal = 'devriye'; b.tepki = .8; };
 const silahSec = () => { const r = Math.random(); return r < .5 ? 'AKM' : r < .68 ? 'VZ61' : r < .82 ? 'R870' : r < .93 ? 'M16' : 'M60'; };
-function botKur(b) { Object.assign(b, { hal: 'devriye', hedef: null, git: null, yol: null, yi: 0, yt: 0, dus: rnd(0, 1), tepki: 0, cat: 0, seri: 0, cool: 0, mermi: 30, dolT: 0, gor: 0, yan: 0, dur: 0, sen: 0, takil: 0, tx: b.x, tz: b.z, klipT: 0, bekT: 0, zT: 0, hizC: rnd(.92, 1.08), usta: rnd(.75, 1.2), tercih: BS[b.silah][3] * rnd(.7, 1.2), fuze: Math.random() < .12, fuzeT: rnd(25, 60), kalT: 0, durus: 0 }); b.mermi = BS[b.silah][2]; }
+function botKur(b) { Object.assign(b, { hal: 'devriye', hedef: null, git: null, yol: null, yi: 0, yt: 0, dus: rnd(0, 1), tepki: 0, cat: 0, seri: 0, cool: 0, mermi: 30, dolT: 0, gor: 0, yan: 0, dur: 0, sen: 0, takil: 0, tx: b.x, tz: b.z, klipT: 0, bekT: 0, zT: 0, hizC: rnd(.92, 1.08), usta: rnd(.75, 1.2), tercih: (BS[b.silah]?.[3] || 30) * rnd(.7, 1.2), fuze: Math.random() < .12, fuzeT: rnd(25, 60), kalT: 0, durus: 0 }); b.mermi = BS[b.silah]?.[2] || 0; }
 
 function yolIste(M, b, x, z) { if (M.yolHak <= 0) return false; M.yolHak--; const q = H.yol(b.x, b.z, x, z); b.yt = M.t; if (!q) { b.git = null; b.yol = null; return false; } b.yol = q.yol; b.yi = 1; b.yTam = q.tam && !q.kaba; return true; }
 // hedefe yürü: yol varsa izler, takılırsa yeniden arar. Dönen: kalan mesafe
@@ -21,7 +22,7 @@ function devriyeSec(M, b) { // nereye: takım lideri, bir evi yağmalamak ya da 
   const o = M.odak(), r = M.toplan(); for (let i = 0; i < 6; i++) { let x, z; if (r < 700 && Math.random() < .7) { x = o.x + rnd(-r, r); z = o.z + rnd(-r, r); } else { x = b.x + rnd(-150, 150); z = b.z + rnd(-150, 150); } x = sin(x, -H.X + 12, H.X - 12); z = sin(z, -H.Z + 12, H.Z - 12); const p = H.yakinBos(x, z, 10); if (p) return { x: p.x, z: p.z, tur: 'gez', kos: Math.random() < .35 }; } return null; }
 
 function gorebilir(M, b, u, d) { const uh = u.zid != null ? 1.3 : u.dn || u.durus === 2 ? .4 : u.durus === 1 ? .95 : 1.4; const by = b.y + (b.durus === 2 ? .4 : b.durus === 1 ? 1.1 : 1.6); return H.gorur(b.x, by, b.z, u.x, u.y + uh, u.z) && !M.sisli(b.x, by, b.z, u.x, u.y + uh, u.z); }
-function dusun(M, b) { const menzil = M.karanlik > .6 ? 38 : 95; let en = null, ed = 1e9; const bx = Math.sin(b.yaw), bz = Math.cos(b.yaw);
+function dusun(M, b) { if (!b.silah) { b.hedef = null; if (b.hal !== 'devriye') { b.hal = 'devriye'; b.git = b.git?.tur === 'silah' ? b.git : null; } return; } const menzil = M.karanlik > .6 ? 38 : 95; let en = null, ed = 1e9; const bx = Math.sin(b.yaw), bz = Math.cos(b.yaw);
   const adaylar = []; for (const u of M.birim) { if (!u.al || u.dn || u.tk === b.tk || u.durum < 2 || u.y > 60) continue; const dx = u.x - b.x, dz = u.z - b.z, d = Math.hypot(dx, dz); if (d > menzil * (u.durus === 2 ? .55 : u.durus === 1 ? .8 : 1)) continue; if ((dx * bx + dz * bz) / (d || 1) < -.2 && d > 12 && b.hal !== 'catisma' && !(M.t - (u.atT || -9) < 1.5 && d < 60)) continue; adaylar.push([d - (u === b.hedef ? 12 : 0), u]); }
   adaylar.sort((p, q) => p[0] - q[0]); for (let i = 0; i < Math.min(4, adaylar.length); i++) if (gorebilir(M, b, adaylar[i][1])) { [ed, en] = adaylar[i]; break; }
   if (en) { if (b.hal !== 'catisma') { b.tepki = rnd(.7, 1.3) / b.usta; b.cat = 0; b.durus = 0; } b.hedef = en; b.hal = 'catisma'; b.gor = 5; b.yol = null; b.sonG = [en.x, en.z]; return; }
@@ -34,6 +35,13 @@ function bot(M, b, dt) { if (!b.al) return; b.dus -= dt; b.fuzeT -= dt; b.cool -
     const yer = H.zemin(b.x, b.z, b.y); b.vy += ((b.pr ? (b.y < 6 ? -2.8 : -6.4) : -40) - b.vy) * (1 - Math.exp(-dt * (b.pr ? 2.2 : .55))); b.y += b.vy * dt; if (!b.pr && b.y < b.acY) b.pr = 1; const dx = b.ix - b.x, dz = b.iz - b.z, L = Math.hypot(dx, dz); if (L > .5) { const v = Math.min(b.pr ? 9 : 15, L) * dt; b.x += dx / L * v; b.z += dz / L * v; b.yaw += aci(Math.atan2(dx, dz) - b.yaw) * Math.min(1, dt * 2); } b.klip = b.pr ? 'Parachute' : 'Freefall'; if (b.y <= yer) { b.y = yer; b.durum = 3; b.pr = 0; H.it(b, .36, b.y); const p = H.yurunur(b.x, b.z) ? null : H.yakinBos(b.x, b.z, 20); if (p) { b.x = p.x; b.z = p.z; } b.y = H.zemin(b.x, b.z, 0); M.klip(b, 'Jump_Land', .45); } return; }
   if (b.dn) { b.durus = 2; const k = b.sonV; if (k && b.kan > 8 && !b.kurtaran) { b.yaw = Math.atan2(b.x - k.x, b.z - k.z); b.x += Math.sin(b.yaw) * .45 * dt; b.z += Math.cos(b.yaw) * .45 * dt; H.it(b, .36, b.y); b.klip = 'Downed_Crawl'; } else b.klip = 'Prone_Idle'; return; }
   if (b.sen > 0) { b.sen -= dt; return; } if (b.dus <= 0) { b.araD = b.yakin < 90 ? .16 : b.yakin < 220 ? .45 : 1.1; b.dus = b.araD; dusun(M, b); }
+  if (!b.silah) { // uçaktan silahsız inilir: önce silah bulur, o zamana kadar ateş edemez
+    if (M.t < (b.inT || 0) + 36) { b.klip = 'Idle'; b.rl = 0; return; } // uzaktakiler de paraşütle iniyormuş kadar bekler; kimse erken silahlanmaz
+    b.silT = (b.silT || 0) + dt; b.pitch = 0; b.durus = 0; b.rl = 0; if (b.hal === 'catisma') { b.hal = 'devriye'; b.hedef = null; }
+    if (b.git?.tur !== 'silah') { if (M.t >= (b.silB || 0)) { const l = M.botSilahBul(b); b.silB = M.t + 3; b.git = l ? { x: l.x, z: l.z, tur: 'silah', id: l.id } : null; b.yol = null; } }
+    else if (!M.ganimet.has(b.git.id)) b.git = null; else { const q = b.git, kal = yuru(M, b, q.x, q.z, 3.5, dt); if (b.git) { b.klip = 'Run_F'; if (kal < 1.6 || (kal < 6 && M.t - (q.t ||= M.t) > 25)) { if (M.botSilahAl(b, q.id)) M.klip(b, 'Pickup', .7); return; } if (M.t - (q.t ||= M.t) > 60) { b.git = null; b.silB = M.t + 1; } } return; }
+    if (b.silT > 110) return silahla(b, silahSec()); // çevrede silah kalmadıysa evlerden birinden bulmuş sayılır
+    if (!b.git) { if (M.t >= b.kilT) b.klip = 'Idle'; } return; }
   let klip = 'Rifle_Hold'; b.rl = 0;
   if (b.hal === 'catisma' && b.hedef?.al) { const t = b.hedef, dx = t.x - b.x, dz = t.z - b.z, d = Math.hypot(dx, dz) || .01, z = t.zid != null, S = BS[b.silah]; b.yaw += aci(Math.atan2(dx, dz) - b.yaw) * Math.min(1, dt * 10); b.pitch = Math.atan2(t.y + (t.durus === 2 ? .3 : 1.2) - b.y - 1.45, d); b.cat += dt; b.tepki -= dt; let kos = 0; const fx = dx / d, fz = dz / d, kay = (ax, az, v) => { b.x += ax * v * dt; b.z += az * v * dt; H.it(b, .36, b.y); b.y = H.zemin(b.x, b.z, b.y); };
     if (b.dolT > 0) { b.dolT -= dt; b.rl = sin(1 - b.dolT / 2.4, .01, 1); klip = 'Reload_Rifle'; if (b.dolT <= 0) b.mermi = S[2]; if (d < 25) { kay(-fx, -fz, 1.2); klip = 'Walk_B'; } else if (b.durus === 1) klip = 'Crouch_Idle'; }
@@ -51,4 +59,4 @@ function bot(M, b, dt) { if (!b.al) return; b.dus -= dt; b.fuzeT -= dt; b.cool -
     else { b.yagma = 0; b.git = devriyeSec(M, b); if (!b.git) b.bekT = 1; } }
   if (M.t < b.kilT) return; b.klip = klip; }
 
-module.exports = { bot, botKur, silahSec, BS };
+module.exports = { bot, botKur, silahSec, silahla, BS };

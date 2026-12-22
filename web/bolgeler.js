@@ -1,6 +1,6 @@
 // Şehrin yeni bölgeleri: hastane, okul, benzinlik, pazar, gar, stadyum, orman, viyadük ve demiryolu (tüneller).
 // Yardımcılar sehir.js'ten gelir; rastgelelik tohumludur, herkeste aynı şehir çıkar.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 
 export const RAY_Z = [411, 433], RAY_Y = 5.6, VIYADUK = { x0: 16, x1: 24, y: 6.4, a: -850, b: -785, c: -604, d: -584, e: -500, f: -430 };
 

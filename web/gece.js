@@ -1,7 +1,7 @@
 // SON CEPHE – gece görüşü ve ortak saat.
 // Kasktaki dörtlü gözlük modelin kendi parçasıdır: yükleme sırasında bir kez menteşeden ayrılır, gece gözün önüne iner, gündüz kalkar.
 // Görüntünün yeşile dönmesi ton eşlemenin içinde yapılır: ek çizim geçişi, ikinci kamera ya da ekran filtresi yoktur.
-import * as T from 'three';
+import * as T from './lib/three.module.js';
 
 // ---------------------------------------------------------------- ton eşleme: pozlama sayısının 100'lükleri gece görüşü oranını taşır (0..10 → %0..%100)
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `vec3 CustomToneMapping( vec3 color ) {
@@ -14,8 +14,10 @@ T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragmen
 export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.ShaderChunk.tonemapping_pars_fragment);
 export const pozlama = (e, k) => Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
 
-// ---------------------------------------------------------------- ortak saat: gündüz 13 dk (06:00–18:30), gece 7 dk (18:30–06:00). Saati sunucu verir; herkes aynı anı görür.
-export function ortakSaat(ms = Date.now() + (window.SC_PING?.fark || 0)) { const t = (ms / 1000 % 1200 + 1200) % 1200; return t < 780 ? 6 + t / 780 * 12.5 : (18.5 + (t - 780) / 420 * 11.5) % 24; }
+// ---------------------------------------------------------------- maç saati: gündüz başlar · 5. dakikada 5 dk gece · 10 dk gündüz · 5 dk gece · sonra maç bitene kadar gündüz
+// t: uçağa binildiğinden beri geçen saniye (sunucudan; herkeste aynı). Sunucudaki mac.js ile aynı tablo: [saniye, saat]
+const SAAT = [[0, 10], [290, 17.2], [310, 18.4], [590, 29.6], [610, 30.7], [1190, 41.2], [1210, 42.4], [1490, 53.6], [1510, 54.7], [3000, 63]];
+export const macSaat = t => { if (!(t > 0)) return 10; for (let i = 1; i < SAAT.length; i++) if (t < SAAT[i][0]) { const [a, x] = SAAT[i - 1], [b, y] = SAAT[i]; return (x + (y - x) * (t - a) / (b - a)) % 24; } return 15; };
 
 // ---------------------------------------------------------------- gözlük
 const PIV = [-0.092, 0.2125, 0.0036], ACI = 2.16, KAY = [-0.021, -0.019, 0]; // kaskın ölçülü uzayında (ön = −x)

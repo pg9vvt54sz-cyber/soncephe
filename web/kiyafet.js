@@ -1,6 +1,6 @@
 // SON CEPHE – kıyafet ve teçhizat: katalog + karaktere giydirme.
 // Orijinal karakter modelleri değişmez: renkler, kemik ağırlığından bulunan bölgelere (üst, pantolon, bot, eldiven) gölgelendiricide uygulanır.
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 import { KARLAR, sivilMi } from './karakterler.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 export const RENK = { std: ['Standart', null, null, 1], orman: ['Orman', 0x26331a, 0x6d7a45, 1], col: ['Çöl', 0x8c6a40, 0xdcc08c, 1], gece: ['Gece', 0x0b0c0e, 0x33363b, 2], sehir: ['Şehir', 0x33373d, 0x9aa1a8, 3], kar: ['Kar', 0x8f9aa2, 0xf4f7f9, 4], deniz: ['Lacivert', 0x0e182b, 0x425c84, 6], bordo: ['Bordo', 0x360a10, 0x8e2b35, 8] };

@@ -1,5 +1,5 @@
 // SON CEPHE – paraşüt: hücreli kanat, ip takımı, açılma / süzülme / fren / kapanma. Model kodla üretilir (dış dosya ve kredi yok).
-import * as THREE from 'three';
+import * as THREE from './lib/three.module.js';
 import { PRENK } from './kiyafet.js';
 const HUC = 24, ALT = 3, ACI = 1.24, YAR = 5.6, KIRIS = 3.0, YUK = 7.4; // hücre, hücre başı bölme, yarım açı (rad), yay yarıçapı, kiriş, kanat yüksekliği (m)
 const PROF = [[0, 0], [.02, .07], [.08, .135], [.2, .175], [.36, .17], [.55, .13], [.75, .075], [.92, .025], [1, 0], [.8, -.012], [.5, -.022], [.25, -.026], [.07, -.03]]; // kanat kesiti (hücum kenarından firar kenarına, üst sonra alt)

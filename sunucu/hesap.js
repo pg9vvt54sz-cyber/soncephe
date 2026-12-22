@@ -98,7 +98,7 @@ class Hesaplar {
   // ---- oyun içi
   profYaz(a, p) { if (!profGecer(p)) return false; a.prof = profBirlestir(a.prof, p); a.t = Date.now(); this.kirli.add(a); return true; }
   // maç sonucu: tek doğru kaynak maç sunucusu
-  macYaz(a, s) { const p = a.prof ||= {}; for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }
+  macYaz(a, s) { const p = a.prof ||= {}; for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }
   ara(q) { q = String(q || '').trim().toLowerCase(); const a = this.gid.get(q) || this.ad.get(q); return a ? { gid: a.gid, ad: a.ad, n: a.prof?.name || a.ad, lv: a.prof?.level || 1 } : null; }
 }
 module.exports = { Hesaplar, gidOf, uidOf, topXp, xpYaz };
