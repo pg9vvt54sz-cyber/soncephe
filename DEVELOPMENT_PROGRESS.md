@@ -195,3 +195,8 @@ Bilinen eksikler / denenmeyenler:
 - Aynı oturumda haritalar arasında geçince bellek ilk değerine tam dönmüyor; uzun oturumda izlenmeli.
 - Kademe eski hesaplarda 0 puandan başlar. Özel araç/desen hakkı ada göredir: Ali ve Esma adlı hesaplar.
 
+## v26.1 – Sunucu donmasına karşı ara düzeltme (2026-12-22)
+
+- `sunucu/harita.js`: geçersiz ya da çok büyük bir koordinat (NaN, sonsuz, 1e17) gelince üç döngü hiç bitmiyordu ve bütün sunucu donuyordu. Döngüler sınırlandı, geçersiz koordinat hesaba girmiyor ve kayda geçiyor. Canlı sunucudaki donmanın kesin nedeni bu mu, kanıtlanamadı: donma burada kendiliğinden yeniden oluşturulamadı.
+- `sunucu/bekci.js`, `tani.js`: ana işlem 8 saniye takılırsa neden (çağrı yığını) `veri/tani` klasörüne yazılır ve yalnız takılan iş kesilir.
+- Test: bilerek dondurulan sunucu 7,4 saniyede kendiliğinden yanıt verdi (sınır 4 sn ile); geçersiz koordinat denemeleri, 37 hesap, 50 sosyal, eleme ve bozuk paket denemeleri geçti.

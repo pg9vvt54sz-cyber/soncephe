@@ -89,6 +89,9 @@ const M = new Maclar({ gunluk, gorYetki: g => SOS.gorur(g), ozelYetki: g => SOS.
 function sesOdalari(c) { if (!LK?.acik) return { tur: 'aktarma' }; const u = c.birim, m = c.mac, ad = c.kisi.n, o = { tur: 'livekit', url: LK.url || null, takim: null, mac: null }; let t = null; if (u && m) { t = `m${m.id}-t${u.tk}`; o.mac = { oda: 'm' + m.id, jeton: LK.token(c.gid, ad, 'm' + m.id) }; } else for (const n of c.rooms) t = 'p-' + n.slice(6); if (t) o.takim = { oda: t, jeton: LK.token(c.gid, ad, t) }; return o; }
 
 // ---------------------------------------------------------------- HTTP
+// Ana işlem bekçisi (bekci.js): sunucu bir işte takılırsa nedeni veri/tani klasörüne yazılır ve yalnız o iş kesilir; olmazsa işlem kapanır, systemd yeniden başlatır.
+{ const NBZ = new SharedArrayBuffer(4), nbz = new Int32Array(NBZ); setInterval(() => Atomics.add(nbz, 0, 1), 500); const { Worker } = require('worker_threads'), b = new Worker(path.join(__dirname, 'bekci.js'), { workerData: { nabiz: NBZ, veri: DATA, sinir: +process.env.ANA_TAKIL_MS || 0 } }); b.on('error', e => console.error('bekçi durdu', e)); b.unref(); }
+if (process.env.DONMA_DENEME === '1') process.on('SIGUSR2', () => { const t = Date.now(); while (Date.now() - t < 60000); });
 const UYG = new Set(['capacitor://localhost', 'https://localhost', 'http://localhost', 'ionic://localhost']);
 const gercekIp = req => { const ra = String(req.socket.remoteAddress || ''), yerel = /^(::ffff:)?127\.0\.0\.1$|^::1$/.test(ra); return yerel && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',').pop().trim() : ra; }; // yalnız yerel ters vekil (Caddy/nginx) X-Forwarded-For gönderebilir
 const cerez = req => { const m = /(?:^|;\s*)sc_yt=([^;]+)/.exec(req.headers.cookie || ''); return m ? m[1] : null; };
