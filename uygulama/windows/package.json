@@ -1,0 +1,60 @@
+{
+  "name": "soncephe-windows",
+  "productName": "SON CEPHE",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SON CEPHE Windows oyunu",
+  "author": "SON CEPHE",
+  "main": "ana.js",
+  "scripts": {
+    "hazirla": "bash hazirla.sh",
+    "kur": "electron-builder --win nsis --x64 --publish never",
+    "baslat": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.soncephe.oyun",
+    "productName": "SON CEPHE",
+    "copyright": "SON CEPHE",
+    "directories": { "output": "cikti", "buildResources": "simge" },
+    "files": ["ana.js", "onyuk.cjs", "yardimci.js", "ortak/guncelle.js", "ortak/node-depo.js", "ortak/package.json", "simge/icon.png", "package.json"],
+    "extraResources": [{ "from": "www", "to": "www" }],
+    "asar": true,
+    "electronLanguages": ["tr", "en-US"],
+    "npmRebuild": false,
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true,
+      "enableCookieEncryption": true,
+      "grantFileProtocolExtraPrivileges": false
+    },
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "simge/icon.ico",
+      "executableName": "SonCephe",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "artifactName": "SON_CEPHE_Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "SON CEPHE",
+      "uninstallDisplayName": "SON CEPHE",
+      "installerLanguages": ["tr_TR"],
+      "language": "1055",
+      "differentialPackage": false,
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

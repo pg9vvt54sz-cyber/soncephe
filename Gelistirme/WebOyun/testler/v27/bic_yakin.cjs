@@ -1,0 +1,5 @@
+// envanterde bıçaklı/eldivenli kişi: her model bir kare
+const O = require('./bic_ortak.cjs'); (async () => { const { b, p, cek } = await O.ac({ lobi: 1 });
+ await p.evaluate(() => { const S = __scL.SAYFA; S.S.sekme = 'muhimmat'; S.S.kat = 'bicak'; __scL.prof.ed = 'kaplan'; __scL.prof.name = 'Ali'; __scL.prof.sd = { Bicak: 'anka' }; S.ac('inv'); }); await p.waitForTimeout(1500);
+ for (const t of (process.env.L || 'komando,karambit,avci,kelebek,pala').split(',')) { await p.evaluate(t => { const S = __scL.SAYFA; S.S.des = null; __scL.prof.bm = t; S.ac('inv'); document.querySelector(`[data-d="${t}"]`).click(); }, t); await cek(`bic_y_${t}.png`, 14, 1500); console.log(t, await p.evaluate(() => { const r = __scL.lobby.rig; return r.ds + ' ' + Object.entries(r.T.esya).map(([k, w]) => k + ' ' + w.userData.tur + ' ' + w.visible); })); }
+ await p.evaluate(() => { const S = __scL.SAYFA; S.S.des = null; S.S.kat = 'eldd'; S.ac('inv'); }); await cek('bic_y_eld.png', 14, 1500); await b.close(); process.exit(p.hata.length); })();

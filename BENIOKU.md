@@ -8,8 +8,8 @@ Bu paket, oyunun tarayıcı sürümünü ve çok oyunculu sunucusunu içerir:
 | `sunucu/` | Node.js sunucusu: oyunu yayınlar, arkadaş ekleme, hesapları tutar ve 100 kişilik maçları (botlar, hasar, araçlar, ganimet) hesaplar (WebSocket `/ws`). |
 | `kurulum.sh` | Ubuntu/Debian VPS'e tek komutla kurulum (Node.js, servis, isteğe bağlı HTTPS). |
 | `Dockerfile`, `docker-compose.yml` | Docker ile çalıştırmak istersen. |
-| `uygulama/` | iPhone (imzasız IPA) ve Android (APK) uygulama kabuğu (Capacitor). |
-| `.github/workflows/uygulama.yml` | GitHub'da IPA ve APK'yı otomatik derleyen iş akışı. |
+| `uygulama/` | iPhone (imzasız IPA), Android (APK) ve Windows (`uygulama/windows`, Electron) uygulamaları; ortak güncelleme kodu `uygulama/ortak`. |
+| `.github/workflows/uygulama.yml` | GitHub'da IPA, APK ve Windows kurulumunu otomatik derleyen iş akışı. |
 | `derlenmis/SonCephe.apk` | Hazır Android APK (bu ortamda derlendi). Sunucu adresi uygulamada **Arkadaşlar → Oyun sunucusu** alanından girilir. |
 
 Gereken: Ubuntu 20.04+ veya Debian 11+ bir VPS, en az 1 GB RAM. Oyun dosyaları yaklaşık 96 MB.
@@ -103,8 +103,9 @@ IPA'yı yalnızca Mac'teki Xcode derleyebilir. Bu yüzden derleme GitHub'ın üc
 
    Boş da bırakabilirsin: adres sonradan uygulamada **Arkadaşlar → Oyun sunucusu** alanından girilebilir.
 5. Yaklaşık 10–20 dakika sonra sayfanın altındaki **Artifacts** bölümünden indir:
-   - `SonCephe_iOS_imzasiz` içinde `SonCephe_imzasiz.ipa`
-   - `SonCephe_Android` içinde `SonCephe.apk`
+   - `SonCephe_iOS_imzasiz` içinde `SON_CEPHE.ipa`
+   - `SonCephe_Android` içinde `SON_CEPHE.apk`
+   - `SonCephe_Windows` içinde `SON_CEPHE_Setup.exe`
 6. IPA'yı kendi yönteminle imzala ve yükle.
 
 Uygulama ayarları:
@@ -125,6 +126,37 @@ npx cap open ios
 ```
 
 Ayrıca: Unity sürümü (ayrı ZIP'teki `SonCephe` klasörü) için de `SonCephe/.github/workflows/derleme.yml` ve `SonCephe/Tools/Derleme/ipa_olustur.sh` vardır. O yol Unity lisansı ister.
+
+### Windows kurulumu (SON_CEPHE_Setup.exe)
+
+Windows 10 veya 11, 64 bit. Dosyaya çift tıkla, klasörü seç, kur. Masaüstüne ve Başlat menüsüne **SON CEPHE** kısayolu gelir. "Yalnız benim için" seçilirse yönetici izni gerekmez.
+
+**"Windows kişisel bilgisayarınızı korudu" uyarısı:** Kurulumun ücretli kod imza sertifikası yoktur, bu yüzden SmartScreen ilk açılışta mavi bir uyarı gösterebilir. **Ek bilgi (Diğer bilgiler)** → **Yine de çalıştır**. Tarayıcı "yaygın olarak indirilmiyor" derse indirilen dosyanın menüsünden **Sakla** seç. Dosyayı yalnız kendi derlemenden ya da güvendiğin yerden al. Uyarıyı kaldırmanın yolu sertifika almaktır.
+
+- Tam ekran açılır. **F11** ya da **Alt+Enter** pencere kipine geçirir; Ayarlar → Grafik → Ekran bölümünde pencere boyu ve 3B çözünürlük seçilir.
+- Oyun dosyaları bilgisayardaki klasörden okunur; işlemci, bellek ve ekran kartı oyuncunun bilgisayarındandır.
+- Güncellenen dosyalar, ayar ve günlük: `%APPDATA%\SON CEPHE` (günlük: `gunluk.txt`). Kaldırma bu klasörü silmez.
+
+Elle derlemek için (Windows'ta Git Bash ya da Linux):
+
+```bash
+cd uygulama/windows
+npm install
+bash hazirla.sh wss://oyun.alanadin.com/ws
+npm run kur        # çıktı: cikti/SON_CEPHE_Setup.exe
+```
+
+### Uygulamalar nasıl güncellenir
+
+Uygulama (APK, IPA, EXE) bütün oyun dosyalarını içinde taşır. Her açılışta sunucudaki `/paket.json` listesine (her dosyanın yolu, boyutu, SHA-256 özeti) bakar:
+
+- Değişen dosya yoksa hiçbir şey inmez ve indirme yazısı çıkmaz.
+- Varsa yalnız değişen dosyalar iner, uygulamanın kalıcı klasöründe saklanır. Yarım kalan indirme kaldığı yerden sürer, her dosyanın özeti denetlenir.
+- Yeni sürüm açılamazsa uygulama önceki sürüme kendisi döner. Sunucuya ulaşılamazsa eldeki sürüm açılır. Maç sırasında güncelleme yapılmaz.
+
+Liste `kurulum.sh` çalışınca kendiliğinden yenilenir. Elle: `node sunucu/paket_uret.js web`. Dosyaları elle değiştirirsen listeyi yeniden üret; yoksa uygulamalar değişikliği almaz.
+
+Şartlar: güncelleme yalnız `wss://` (HTTPS) adresiyle derlenen uygulamada çalışır. Uygulama kabuğunun kendisi değiştiğinde (`sunucu/paket_uret.js` ve `uygulama/ortak/guncelle.js` içindeki `KABUK` birlikte artırılır) eski uygulamalar "yeni uygulamayı kur" der.
 
 ## 5. Neyin test edildiği
 

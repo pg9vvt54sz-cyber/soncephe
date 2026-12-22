@@ -13,7 +13,7 @@ export const nok = e => EK.don ? { x: e.clientY, y: innerWidth - e.clientX } : {
 export function kutu(el) { const r = el.getBoundingClientRect(); return EK.don ? { left: r.top, top: innerWidth - r.right, width: r.height, height: r.width } : r; }
 // Android tarayıcıda ilk dokunuşta tam ekran + yatay kilit (iPhone desteklemez; orada döndürme devrededir)
 let cerceve = false; try { cerceve = window.top !== window; } catch { cerceve = true; }
-if (kaba && !cerceve && !window.Capacitor && document.documentElement.requestFullscreen && !matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)
+if (kaba && !cerceve && !window.Capacitor && !window.SC_KABUK && document.documentElement.requestFullscreen && !matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)
   addEventListener('click', () => { document.documentElement.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => {}); }, { once: true, capture: true });
 else if (kaba) { try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {} }
 ekranOlc();

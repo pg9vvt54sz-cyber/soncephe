@@ -200,3 +200,89 @@ Bilinen eksikler / denenmeyenler:
 - `sunucu/harita.js`: geçersiz ya da çok büyük bir koordinat (NaN, sonsuz, 1e17) gelince üç döngü hiç bitmiyordu ve bütün sunucu donuyordu. Döngüler sınırlandı, geçersiz koordinat hesaba girmiyor ve kayda geçiyor. Canlı sunucudaki donmanın kesin nedeni bu mu, kanıtlanamadı: donma burada kendiliğinden yeniden oluşturulamadı.
 - `sunucu/bekci.js`, `tani.js`: ana işlem 8 saniye takılırsa neden (çağrı yığını) `veri/tani` klasörüne yazılır ve yalnız takılan iş kesilir.
 - Test: bilerek dondurulan sunucu 7,4 saniyede kendiliğinden yanıt verdi (sınır 4 sn ile); geçersiz koordinat denemeleri, 37 hesap, 50 sosyal, eleme ve bozuk paket denemeleri geçti.
+
+## v28-B/C – Windows uygulaması ve parçalı güncelleme (2026-12-22)
+
+Yapılanlar:
+- `uygulama/windows`: Electron uygulaması ve `SON_CEPHE_Setup.exe` kurulumu. Oyun dosyaları bilgisayardan okunur (`soncephe://oyun`), sunucudan sayfa açılmaz. Tam ekran, F11, pencere boyu ve 3B çözünürlük ayarı, tek kopya, maçta Alt+F4 onayı, şifreli oturum.
+- `uygulama/ortak/guncelle.js`: üç uygulamanın ortak güncelleme kodu. `sunucu/paket_uret.js`: kaynak listesi (`/paket.json`). Android ve iPhone kabuğunda güncellenen dosyayı uygulama klasöründen okuyan küçük yerel kod (`uygulama/yerel`).
+- GitHub iş akışına Windows işi eklendi; `sunucu/server.js` Range ve uygulama kökeni başlıklarını verir.
+
+Ölçülen boyutlar (geliştirme makinesinde derlendi): `SON_CEPHE_Setup.exe` 171,5 MB, kurulu 420 MB; hata ayıklama imzalı APK 83,2 MB; paketteki oyun dosyaları 112 MB. IPA ölçülmedi.
+
+Test edildi:
+- Güncelleme çekirdeği gerçek sunucuya karşı 58/58. İkinci açılışta yalnız `/paket.json` soruldu (yaklaşık 28 KB). 111,6 MB'lık oyunda 4,7 MB'lık tek dosya değişince ağdan 2,7 MB indi. Kesilen indirme 982.758. bayttan sürdü. Bozuk dosya onarımı, bozuk sürümden dönüş, kötü dosya adları ve HTTPS şartı da denendi.
+- Windows uygulamasının kodu Linux'ta Electron 45 ile, yerel sunucuya karşı: kayıt, lobi, 100 kişilik maç, ikinci açılış, tek dosya güncelleme, bozuk dosya, bozuk sürüm, sayfa çökmesi, pencere ayarları, kısayollar, izinler, Alt+F4 ve maçta indirme yapılmaması.
+- Kurulum dosyası Wine 9'da sessiz kuruldu ve kaldırıldı (Wine'da çalışmayan PowerShell denetimi taklit edildi). Kurulan oyun Wine'da başladı ama sayfası açılmadı.
+- Telefon yolu Chromium'da, dosya eklentisi ve yerel yönlendirme taklit edilerek 7/7. Android yönlendirme kodu Java'da, iPhone yönlendirme kodu Linux'ta Swift 5.10 ile çalıştırıldı.
+
+Denenmedi:
+- Gerçek Windows, gerçek Android ve iPhone. IPA derlemesi (Mac gerekir). GitHub'daki yeni Windows işi henüz çalıştırılmadı.
+- Gerçek ekran kartında FPS, sıcaklık ve bellek; 60 dakikalık oyun ve arka arkaya 10 maç bu bölümde yapılmadı.
+- Kurulum imzasızdır: SmartScreen uyarısı çıkabilir (BENIOKU.md bölüm 4).
+
+## v27 – Koşu, desen ızgarası, bıçak/eldiven, 8v8 arena, bilgisayar tuşları (2026-12-22)
+
+- Koşu ve depar gerçek insan kayıtlarından (CMU hareket yakalama) yeniden kuruldu, koşu hızı artırıldı.
+- Envanterde silah desenleri aşağı doğru kayan ızgara oldu. Karambit ve diğer bıçaklar, bıçak desenleri, eldivenler, bıçak sallama; desene göre öldürme efekti ve ganimet sandığı. Desenler, sandıklar, efektler ve araç kaplamaları diğer oyunculara sunucudan gider; açık olmayan desen sunucuda reddedilir.
+- 8'e 8 arena "Kum Kale" (kendi tasarımımız): raunt, satın alma, takım kıyafetleri, sunucu botları.
+- Şehirde daralan bölge; geri sayım mini haritanın altında; büyük harita ortada ve boşluksuz; üstte yön şeridi; dar lobi paneli.
+- Bilgisayar/emülatör: tuş atama, fare kilitleme ve gizleme, sol tuş ateş, sağ tuş dürbün.
+- Bilinenler: yürürken ayak kayması ~9 cm, geri koşuda 2–4 cm, yön değiştirirken 11–60 cm. Arena botları raundu çoğu zaman süreyle bitiriyor.
+
+## v28-A – Sunucu: her maç ayrı iş parçacığında (2026-12-22)
+
+- `sunucu/yonetici.js` + `isci.js`: maçlar ana işlemden ayrıldı; bir maç takılırsa yalnız o işçi kurtarılır ya da kapatılır, sağlık denetimi ve lobi yanıt vermeye devam eder. `sikistir.js`: dosyalar önceden sıkıştırılır. `bekci.js`/`tani.js`: takılma nedeni `veri/tani` klasörüne yazılır.
+- Ölçüm (bu makine): 40 bağlantı, 3 × 100 kişilik maç: işlemci %12, oyuncu başına 2,8 KB/sn, en uzun adım 73 ms.
+- Canlı sunucudaki donmanın kesin tetikleyicisi yeniden üretilemedi; tekrarlarsa neden kendiliğinden kaydedilir.
+
+## v28-D – Boyut, bellek ve grafik düzeyleri (2026-12-22)
+
+- 56 model ikili `.glb` (Meshopt + KTX2). Model dosyaları 103,9 → 92,8 MB. Ekran kartı doku belleği: telefon şehir 409 → 161 MB, telefon vadi 311 → 137 MB, bilgisayar şehir 1082 → 306 MB. Özgün modeller duruyor.
+- Maç sonunda model, harita, ses ve gölge bırakılıyor: arka arkaya 10 maçta lobide doku 39,4 MB'ta sabit, hata 0. Uzak bölgenin tamponu atılıp yaklaşınca yerel depodan okunuyor.
+- Çok düşük / Düşük / Orta / Yüksek / Ultra / Otomatik; 30–120 FPS; dinamik çözünürlük (Ultra'da kısma yok).
+- Telefonun "bellek azaldı" uyarısı oyuna iletiliyor (Android `onTrimMemory`, iPhone `didReceiveMemoryWarning`).
+- Ölçümler yazılımsal ekran kartlı tarayıcıda yapıldı. Yapılmadı: gerçek cihazda FPS, ısı, pil, RAM; 60 dakikalık oyun (en uzun kesintisiz deneme 283 sn).
+
+## v29-A – Dürbün ve nişangâh sistemi (2026-12-22)
+
+- 8 Tripo dürbün modeli (kırmızı nokta, holo, 2x, 3x, 4x, 6x, 8x, yan) her silahın kendi rayına oturur. 6x 3–6, 8x 4–8 arası kademesiz: solda kaydırıcı, bilgisayarda tekerlek/tuş; değer hatırlanır.
+- Dürbünsüz silah kendi gez-arpacığını kullanır. 2x ve üstünde yuvarlak optik görüntü ve dürbüne özel çizgiler. Ana dürbün ve yan nişangâh arasında geçiş (`U` ya da düğme). Dürbünler ganimet; savaşa dürbünsüz başlanır. Dürbün başına ayrı hassasiyet.
+- Test: oturma 64/64 (boşluk 0,00 mm, gömülme 0,30 mm), ana + yan 56/56, oyun içi 27/27, ayarlar 8/8, bilgisayar 4/4, gerçek sunucuda iki oyuncu 16/16, eski istemci 11/11.
+- Birleştirmede düzeltilen: arenaya girerken lobideki köpeğin dokusu erken bırakılıyordu; rozet dosyası aynı anda iki kez iniyordu.
+- Denenmedi: gerçek cihaz, araç yolcusunun dürbünlü nişanı, izleme modu. Sunucu, bildirilen dürbünün oyuncuda gerçekten olduğunu denetlemiyor.
+
+## v29-B – Rank, sezon ve çerçeveler (2026-12-22)
+
+- Bronz 0, Gümüş 400, Altın 900, Platin 1500, Elmas 2250, Taç 3150, As 4150, As Ustası 4750, As Hâkimi 5450, Fatih (en az 5450 puan ve ilk 100). Puanı yalnız sunucu verir. Sezon, liderlik tablosu, çerçeve seçme, yükselme animasyonu.
+- Eski hesaplar bir kez aktarılır; önce `rank_yedek_<tarih>.json` alınır, geri dönüş `node sunucu/rank.js geri <dosya>`.
+- Test: birim 61/61, sunucu 41/41, görünüm 10/10, sosyal 8/8, maç 9/9, güvenlik 14/14.
+
+## v30 – Karakter görünürlüğü, kamera ve netlik (2026-12-22)
+
+Karşılaştırma aynı haritada, aynı yerde, aynı 8 mesafede (10–500 m) v26 ile yapıldı. Ölçümler yazılımla çizen başsız tarayıcıdandır; **gerçek telefon veya ekran kartı FPS, RAM ve ısı değeri yoktur.**
+
+**Nedenler ve düzeltmeler**
+- Dikey görüş açısı çok genişti (72°), kişiler bu yüzden küçük görünüyordu. Şimdi FPP 58,7°, TPP 50,5°, 4x 13,5°, 8x 6,8°. FPP ve TPP açısı Ayarlar'da ayrı. Kişilerin boyu büyütülmedi (1,8 m; kapı 2,25 m, kat 3 m).
+- Sis 50 m'de başlıyordu; şimdi 140–190 m'de başlıyor ve dürbünle bakınca uzuyor.
+- Düşmanların turuncu kenar ışığı uzakta kırmızı lekeye dönüyordu; ince, doğal bir ışık oldu.
+- Uzak çalılardaki siyah noktalar ve gece görüşünde lila görünen sis, deniz ve ufuk düzeltildi.
+- Ayrıntı düzeyi (LOD 0–3) ekrandaki boya göre seçiliyor; dürbünde yüksek ayrıntılı model geliyor.
+- Uzak kişilerin animasyonu saniyede 4–12 yerine 55–60 kez yenileniyor. Seyrek gelen konumlar eğriyle birleştiriliyor.
+- Sunucu dürbünle bakılan yöndeki kişileri 640 m'ye kadar, saniyede 12,5 kez gönderiyor (önceden 380 m, 3,1 kez).
+
+| Aynı kare | Eski | Yeni |
+|---|---|---|
+| 100 m'deki kişi, TPP / 4x / 8x (ekran noktası) | 10 / 47 / 95 | 15 / 63 / 127 |
+| 500 m'deki kişi, 4x / 8x | 9 / 19 | 13 / 25 |
+| Üçgen, vadi TPP / 4x / 8x | 1,32 / 1,01 / 0,96 milyon | 0,60 / 0,40 / 0,40 milyon |
+| Üçgen, şehir TPP / 4x | 1,67 / 1,20 milyon | 0,80 / 0,64 milyon |
+| Çizim çağrısı, şehir TPP / 4x | 525 / 285 | 383 / 239 |
+
+**Testler**
+- Gerçek sunucu, 5 düşman (koşma, eğilme, yatarak ve ayakta ateş, şarjör), 60 m 2x, 150 m 4x, 300 m 8x: 60 ve 150 m'de donma ya da sıçrama yok, sayfa hatası 0. 300 m'de koşan kişi görüşten çıkarken 4 saniyede üç kez 0,5 m atladı.
+- Ara değer: 1,58 milyon rastgele karede geçersiz sayı 0. İlk yazımda bir sıra hatası vardı ve kişiyi donduruyordu; bu test yakaladı, düzeltildi.
+- Nişangâhın gösterdiği yere isabet (yayılma kapalı; TPP, FPP, 4x; 25–200 m; iki harita): 24 atışın 24'ü isabet.
+- Sunucu: 40 bağlantı, 3 × 100 kişilik maç, işlemci %12, kişi başı 2,8 KB/sn. Yakın çatışmada kişi başı trafik ölçümü 11,8 → 15,2 KB/sn, dürbünde 20,3 KB/sn.
+
+**Bilinmesi gereken:** Silah menzilleri değişmedi (M416 220 m, keskin nişancı 420 m). 4x ile 300 m'deki kişi artık net görülüyor ama M416 mermisi oraya ulaşmıyor.

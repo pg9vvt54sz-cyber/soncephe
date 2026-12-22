@@ -3,12 +3,13 @@
 //  - dokular cihaza uygun boya küçültülür, ekran kartına geçince işlemcideki kopyası bırakılır
 //  - maçın ortasında kapanan sayfa bir sonraki açılışta daha küçük dokularla başlar
 import * as THREE from './lib/three.module.js';
+import { AZ } from './akis.js';
 
 // düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
 const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];
-const YAKIN = /^(Erkek|Askim|Can|Mert|Elif|M416|AKM|Tererist)$/;
+const YAKIN = /^(Erkek|Askim|Can|Mert|Elif|M416|AKM|Tererist|Techizat|Kask|M1911|M16|VZ61|R870|M60|KSR29|Bicak|Durbunler)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
 export const Bellek = { duzey: 0, es: Infinity };
-export function bellekKur(duzey) { Bellek.duzey = duzey; Bellek.es = duzey ? 2 : 6; }
+export function bellekKur(duzey, ultra) { Bellek.duzey = duzey; Bellek.ultra = !!ultra; Bellek.es = duzey ? 2 : 6; }
 
 // ---- sıra: aynı anda en çok "es" model açılır
 let acik = 0; const bekleyen = [];
@@ -26,11 +27,11 @@ export function glbAc(buf) {
 
 // ---- doku küçültme + yüklenince işlemci kopyasını bırakma
 export function modelHafiflet(ad, g, renderer) {
-  g.parser = null; const S = SINIR[Bellek.duzey]; if (!S) return g;
+  g.parser = null; const S = SINIR[Bellek.duzey];
   const kaynak = new Map(); // Source -> { renk, dokular }
   g.scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const t = m[k]; if (!t?.isTexture || !t.source?.data) continue; let e = kaynak.get(t.source); if (!e) kaynak.set(t.source, e = { renk: false, t: new Set() }); e.t.add(t); if (k === 'map' || k === 'emissiveMap') e.renk = true; } });
   for (const [src, e] of kaynak) {
-    const im = src.data, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w) continue;
+    const im = src.data; if ([...e.t][0].isCompressedTexture) { sikisik(e.t, e.renk, YAKIN.test(ad) ? 0 : 2, renderer); continue; } const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !S) continue; // bilgisayarda JPG dokular olduğu gibi kalır
     const s = Math.min(1, S[(YAKIN.test(ad) ? 0 : 2) + (e.renk ? 0 : 1)] / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
     const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); im.close?.(); if (im.src) im.removeAttribute('src');
     src.data = c; src.needsUpdate = true; const kalan = new Set(e.t);
@@ -39,6 +40,15 @@ export function modelHafiflet(ad, g, renderer) {
   }
   return g;
 }
+
+// KTX2: ekran kartında sıkışık durur (2048² = 2,8–5,6 MB, RGBA'da 22 MB). Yüksek tasarrufta en üst düzey(ler) hiç yüklenmez. Yüklenince işlemci kopyası bırakılır.
+const kirpBoy = (m, enb) => { while (m.length > 3 && Math.max(m[0].width, m[0].height) > enb) m = m.slice(1); return m; };
+// sıkışık doku 4–8 kat küçük: çevre dokuları telefonda eskisinin iki katı çözünürlükte, yine de yarı bellekte. Ultra: sınır yok (özgün boy).
+const KSINIR = [null, [2048, 1024, 2048, 1024], [1024, 512, 1024, 512]], enbBoy = (renk, sira) => { const S = KSINIR[Bellek.duzey]; return S && !(Bellek.ultra && Bellek.duzey < 2) ? S[sira + (renk ? 0 : 1)] : Infinity; };
+export const kirp = (t, k, ad) => kirpBoy(t.mipmaps, enbBoy(k === 'map' || k === 'emissiveMap', YAKIN.test(ad) ? 0 : 2)); // doku akışı (akis.js) aynı sınırı kullanır
+function sikisik(T, renk, sira, renderer) { const enb = enbBoy(renk, sira);
+  for (const t of T) { let m = kirpBoy(t.mipmaps, enb); if (sira && m[0].width > AZ) t.userData.az = kirpBoy(m, AZ).map(q => ({ ...q, data: q.data.slice() })); // uzaktayken kalacak küçük düzeyler (kendi kopyası: büyük dizi serbest kalır)
+ if (m !== t.mipmaps) { t.mipmaps = m; t.image.width = m[0].width; t.image.height = m[0].height; } if (renk) t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.mipmaps = []; }; renderer.initTexture(t); } }
 
 // ---- beklenmedik kapanma bekçisi
 export class Bekci {

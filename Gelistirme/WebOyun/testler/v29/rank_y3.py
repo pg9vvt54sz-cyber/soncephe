@@ -1,0 +1,3 @@
+import sys; sys.path.insert(0,'/tmp/claude-0/s/063057783081/scratchpad/v26'); from yama import *
+with F(V+'kademe.js') as g: g.r("for (let i = 0; i < 13; i++) { const c = ds[i] || '-', [T, K]","for (let i = 0; i < 13; i++) { if (i === 9) { o += CERCEVE[cerGor(p).split('.')[0]]?.[0] || '-'; continue; } /* çerçeveyi istemci söylemez */ const c = ds[i] || '-', [T, K]"); g.r(" : i === 9 ? [CERCEVE, CK]",""); g.r("CK = kodAd(CERCEVE), ",""); g.r("gecer(T, K[c], p, i !== 9 && oz)","gecer(T, K[c], p, oz)")
+with F(V+'server.js') as g: g.x("cerDegisti: c => { if (c.kisi)"," for (const g of ilgililer(c)) tazele","cerDegisti: c => { if (c.kisi) c.kisi.ds = KDM.kodTemiz(c.kisi.ds, c.hesap.prof, SOS.ozelMi(c.gid));")

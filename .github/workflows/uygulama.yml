@@ -1,6 +1,6 @@
-# SON CEPHE – iPhone (imzasız IPA) ve Android (APK) derlemesi.
+# SON CEPHE – iPhone (imzasız IPA), Android (APK) ve Windows (kurulum EXE) derlemesi.
 # GitHub'da: Actions -> "SON CEPHE Uygulama Derleme" -> Run workflow -> sunucu adresini yaz -> Run.
-# Bitince aynı sayfanın altındaki "Artifacts" bölümünden SonCephe_iOS_imzasiz ve SonCephe_Android dosyalarını indir.
+# Bitince aynı sayfanın altındaki "Artifacts" bölümünden SonCephe_iOS_imzasiz, SonCephe_Android ve SonCephe_Windows dosyalarını indir.
 # Açık (public) depoda macOS dakikaları ücretsizdir; gizli depoda aylık ücretsiz dakikadan düşer.
 name: SON CEPHE Uygulama Derleme
 
@@ -20,6 +20,10 @@ on:
         default: true
       android:
         description: "Android APK derle"
+        type: boolean
+        default: true
+      windows:
+        description: "Windows kurulum EXE derle"
         type: boolean
         default: true
 
@@ -72,9 +76,44 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SonCephe.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SON_CEPHE.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: SonCephe_Android
-          path: SonCephe.apk
+          path: SON_CEPHE.apk
           retention-days: 30
+
+  # İmza sertifikası yoktur: SON_CEPHE_Setup.exe imzasızdır, Windows ilk açılışta SmartScreen uyarısı gösterebilir (BENIOKU.md).
+  windows:
+    if: ${{ github.event_name == 'push' || inputs.windows }}
+    runs-on: windows-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: uygulama/windows
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bağımlılıklar
+        run: npm install --no-audit --no-fund
+      - name: Oyunu kopyala ve sunucu adresini yaz
+        env:
+          SUNUCU: ${{ inputs.sunucu || vars.SUNUCU_ADRESI }}
+        run: bash hazirla.sh "$SUNUCU"
+      - name: Derle (kurulum EXE)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm run kur
+          test -s cikti/SON_CEPHE_Setup.exe
+          ls -la cikti
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe_Windows
+          path: uygulama/windows/cikti/SON_CEPHE_Setup.exe
+          retention-days: 30
+      - name: Kur, aç ve dene # sessiz kurar, uygulamayı bir kez açar, açılış günlüğünü okur
+        run: bash kurulum_dene.sh

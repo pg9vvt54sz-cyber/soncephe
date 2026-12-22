@@ -19,4 +19,5 @@ export function golgeKur(C) { // C: renderer, gunes(): yönlü ışık, savasta(
       // hareketliler: aynı ışık çerçevesiyle, saklanan şehrin üstüne
       const hd = R.getRenderTarget(), kup = R.getActiveCubeFace(), mip = R.getActiveMipmapLevel(); kopya(sakli, sh.map, w, h); R.setRenderTarget(hd, kup, mip); a0.copy(g.matrixWorld); b0.copy(g.target.matrixWorld); g.matrixWorld.copy(A); g.target.matrixWorld.copy(B); const sil = R.clear; R.clear = () => {}; try { cagir(L, kok, k); } finally { R.clear = sil; g.matrixWorld.copy(a0); g.target.matrixWorld.copy(b0); } G.sayac.ara++;
     } catch (e) { if (!bozuk) console.warn('gölge saklama kapatıldı', e.message); bozuk = true; cagir(L, s, k); } finally { for (const o of gizli) o.visible = true; } };
+  G.birak = () => { sakli?.dispose(); sakli = null; const g = C.gunes(); g?.shadow.map?.dispose(); if (g) g.shadow.map = null; }; // lobide ve arka planda gölge yüzeyleri (2048² = 67 MB) ekran kartında tutulmaz
   return G; }

@@ -6,7 +6,7 @@
   if (window.claude && window.claude.use) return;
   var CFG = window.SC_CONFIG || {};
   // iOS/Android uygulamasında (Capacitor) sayfa telefondan açılır: sunucu adresi config.js'den ya da oyundaki Arkadaşlar > Sunucu adresi alanından gelir.
-  var inApp = !!window.Capacitor || location.protocol === 'capacitor:' || (location.hostname === 'localhost' && !location.port && location.protocol === 'https:');
+  var KB = window.SC_KABUK, inApp = !!window.Capacitor || !!KB || location.protocol === 'capacitor:' || (location.hostname === 'localhost' && !location.port && location.protocol === 'https:');
   window.SC_APP = inApp;
   var saved = ''; try { saved = localStorage.getItem('sc_sunucu') || ''; } catch (e) {}
   var url = inApp ? (saved || CFG.server || '') : (CFG.server || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
@@ -14,16 +14,16 @@
   window.SC_VPS = true; // oyun kendi sunucusundan çalışır: giriş yapılmadan lobi açılmaz (kapi.js)
   var gecerli = /^wss?:\/\/[^/]/.test(url);
   // ---------------------------------------------------------------- oturum (giriş, kayıt, çıkış)
-  // Tarayıcı: yenileme anahtarı HttpOnly çerezdedir, sayfa kodu okuyamaz. Uygulama: iOS Keychain / Android Keystore'da durur. Erişim anahtarı yalnız bellektedir.
+  // Tarayıcı: yenileme anahtarı HttpOnly çerezdedir, sayfa kodu okuyamaz. Uygulama: iOS Keychain / Android Keystore'da, Windows'ta DPAPI ile şifreli dosyada durur. Erişim anahtarı yalnız bellektedir.
   var API = gecerli ? url.replace(/^ws/, 'http').replace(/\/ws\/?$|\/$/, '') + '/api/' : null, et = null, etT = 0, K = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, sil: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var native = function (m, a) { var C = window.Capacitor; return C && C.nativePromise ? C.nativePromise('SecureStoragePlugin', m, a) : Promise.reject(new Error('yok')); }, ytBellek = null;
-  var KASA = { al: function () { return native('get', { key: 'sc_yt' }).then(function (r) { return r && r.value || null; }).catch(function () { return ytBellek; }); }, koy: function (v) { ytBellek = v; return native('set', { key: 'sc_yt', value: v }).catch(function () {}); }, sil: function () { ytBellek = null; return native('remove', { key: 'sc_yt' }).catch(function () {}); } };
+  var KASA = KB && KB.kasa || { al: function () { return native('get', { key: 'sc_yt' }).then(function (r) { return r && r.value || null; }).catch(function () { return ytBellek; }); }, koy: function (v) { ytBellek = v; return native('set', { key: 'sc_yt', value: v }).catch(function () {}); }, sil: function () { ytBellek = null; return native('remove', { key: 'sc_yt' }).catch(function () {}); } };
   function cagir(ad, b, sure) { var ac = new AbortController(), z = setTimeout(function () { ac.abort(); }, sure || 12000); if (!API) return Promise.reject({ ag: true, msj: 'Sunucu adresi yok' });
     return fetch(API + ad, b ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(inApp ? { uyg: 1 } : {}, b)), credentials: inApp ? 'omit' : 'same-origin', cache: 'no-store', signal: ac.signal } : { cache: 'no-store', credentials: 'omit', signal: ac.signal })
       .then(function (r) { return r.json().catch(function () { throw { ag: true, msj: 'Sunucu yanıt vermedi' }; }).then(function (j) { if (!r.ok) throw Object.assign({ kod: r.status, msj: 'Bir hata oldu' }, j, r.status >= 500 && !j.msj ? { ag: true } : {}); return j; }); }, function () { throw { ag: true, msj: 'Sunucuya ulaşılamadı' }; })
       .finally(function () { clearTimeout(z); }); }
   function oturum(j) { et = j.et; etT = Date.now(); HS.hesap = j.hesap; HS.yeni = !!j.yeni; K.set('sc_girdi', '1'); K.sil('sc_tok'); return (inApp && j.yt ? KASA.koy(j.yt) : Promise.resolve()).then(function () { return j.hesap; }); }
-  var cihaz = (/iPhone|iPad|Android/.exec(navigator.userAgent) || ['Tarayıcı'])[0] + (inApp ? ' uygulama' : ''), yenT = null;
+  var cihaz = (/iPhone|iPad|Android/.exec(navigator.userAgent) || [KB ? 'Windows' : 'Tarayıcı'])[0] + (inApp ? ' uygulama' : ''), yenT = null;
   var HS = window.SC_HS = { hesap: null, api: API, adres: url,
     durum: function () { return cagir('durum', null, 9000); },
     // Uygulama silinip yeniden kurulduysa iOS Keychain'de eski anahtar kalmış olabilir: ilk açılışta temizlenir.
@@ -67,6 +67,7 @@
       if (bu !== ws) return; sonGel = performance.now(); if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q[0] === 2) { if (macDin) macDin.ikili(ev.data); } else if (q[0] === 1 && q.length > 10 && window.SC_SES.al) window.SC_SES.al(String.fromCharCode.apply(null, q.subarray(1, 10)), q.slice(10)); return; }
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'm') { if (macDin) macDin.olay(m); return; }
+      if (m.t === 'rk') { if (window.SC_RK) window.SC_RK(m); return; }
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
       if (m.t === 'welcome') {
@@ -142,6 +143,7 @@
   window.SC_NET = {
     psave: function (prof) { return req({ t: 'psave', prof: prof }); },
     ara: function (q) { return req({ t: 'ara', q: q }); },
+    rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
     ses: function () { return req({ t: 'ses' }); },
     yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar
     sikayet: function (gid, neden) { return req({ t: 'sikayet', gid: gid, neden: neden }); },

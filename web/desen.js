@@ -1,11 +1,16 @@
 // SON CEPHE – silah ve sandık desenleri. Desen, silahın kendi dokusunun üstüne çalışma anında işlenir: ayrıntı, çizik ve normal haritası kalır,
 // renk/metal/parlama desenden gelir. Dokular tuvalde çizilir (indirme yok), bütün desenler tek gölgelendirici programını paylaşır.
-// Kilitleri sunucu da denetler (sunucu/kademe.js ile aynı tablo). Kısa kod: 8 silah + sandık + çerçeve = 10 harf, '-' = standart.
+// Kilitleri sunucu da denetler (sunucu/kademe.js ile aynı tablo). Kısa kod: 8 silah + sandık + çerçeve + bıçak modeli + bıçak deseni + eldiven = 13 harf, '-' = standart.
 import * as THREE from './lib/three.module.js';
-import { kademeNo, grupNo, GRAD, CERCEVE, cerAcik } from './kademe.js';
-// silah + desen önizleme resmi. Tarayıcı önizlemesinde (oyun sunucusu yokken) dosya sayısı sınırı var: resimler tek pakette gelir. Sunucuda ve uygulamada tek tek yüklenir.
-let PAKET = null; if (typeof window !== 'undefined' && !window.SC_CONFIG) fetch('desen_paket.json').then(r => r.ok ? r.json() : null).then(j => { PAKET = j; }).catch(() => {});
-export const desenGorsel = (ad, id) => { const n = `${ad}_${id || 'std'}`; return PAKET?.[n] || `img/desen/${n}.webp`; };
+import { GRAD, kilitAcik, cerGor } from './kademe.js';
+import { DESEN2, EF0, ciz2 } from './desen2.js';
+import { BICAK, bicakTur, bicakModel } from './bicak.js';
+import { eldivenGiy } from './eldiven.js';
+// önizleme resimleri: eşya başına tek sayfa resmi (img/desen/t_<ad>.webp), her desen bir göz. Az dosya, az istek; tarayıcı önizlemesindeki dosya sınırına takılmaz.
+const SUT = 6, goz = (dosya, i, n, cls = '') => { const st = Math.ceil(n / SUT); return `<i class="dsR ${cls}" style="background-image:url(img/desen/${dosya}.webp);background-size:${SUT * 100}% ${st * 100}%;background-position:${(i % SUT) / (SUT - 1) * 100}% ${st > 1 ? (i / SUT | 0) / (st - 1) * 100 : 0}%"></i>`; };
+export const desenResim = (ad, id) => { const i = id ? DSIRA.indexOf(id) + 1 : 0; return goz('t_' + ad, i, DSIRA.length + 1); };
+export const kasaResim = id => goz('t_kasa', id ? KSIRA.indexOf(id) + 1 : 0, KSIRA.length + 1, 'kasaR'), eldivenResim = id => goz('t_eldiven', id ? ESIRA.indexOf(id) + 1 : 0, ESIRA.length + 1, 'eldR');
+export const seritZemin = id => { const i = DSIRA.indexOf(id), n = DSIRA.length; return i < 0 ? 'none' : `url(img/desen/t_serit.webp) 0 ${i / (n - 1) * 100}%/100% ${n * 100}%`; };
 export const SIRA = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'];
 // k: kod harfi · sart: açılma koşulu (sv seviye, kd kademe grubu, oz özel hesap) · c: şerit renkleri · m/r: metal ve pürüz · e: ışıma gücü · t: ışıltı [süpürme, nabız, akış]
 export const DESEN = {
@@ -19,20 +24,27 @@ export const DESEN = {
   fatih: { k: 'f', ad: 'Fatih Altını', sart: { kd: 5 }, c: ['#ffd24a', '#5a0710'], m: .8, r: .24, e: .35, t: [1, 0, 0] },
   buz: { k: 'z', ad: 'Buz Kristali', sart: { oz: 1 }, c: ['#a9f1ff', '#0b2f4c'], m: .35, r: .16, e: .6, t: [.8, .25, 0] },
   alev: { k: 'a', ad: 'Alev', sart: { oz: 1 }, c: ['#ff8a1f', '#3a0500'], m: .35, r: .34, e: 1.15, t: [0, .2, 1] },
-  ejder: { k: 'e', ad: 'Altın Ejder', sart: { oz: 1 }, c: ['#ffc93d', '#1a0d02'], m: .72, r: .27, e: .55, t: [1, .25, 0] }
+  ejder: { k: 'e', ad: 'Altın Ejder', sart: { oz: 1 }, c: ['#ffc93d', '#1a0d02'], m: .72, r: .27, e: .55, t: [1, .25, 0] },
+  ...DESEN2
 };
 export const KASA = {
   karbon: { k: 'k', ad: 'Karbon Sandık', sart: {}, d: 'karbon' }, gece: { k: 'g', ad: 'Gece Sandığı', sart: { sv: 4 }, d: 'gece' }, altin: { k: 'l', ad: 'Altın Sandık', sart: { kd: 2 }, d: 'altin' }, neon: { k: 'n', ad: 'Neon Sandık', sart: { kd: 3 }, d: 'neon' },
   fatih: { k: 'f', ad: 'Fatih Sandığı', sart: { kd: 5 }, d: 'fatih' }, buz: { k: 'z', ad: 'Buz Sandığı', sart: { oz: 1 }, d: 'buz' }, alev: { k: 'a', ad: 'Alev Sandığı', sart: { oz: 1 }, d: 'alev' }, ejder: { k: 'e', ad: 'Ejder Sandığı', sart: { oz: 1 }, d: 'ejder' }
 };
+for (const [id, d] of Object.entries(DESEN)) KASA[id] ||= { k: d.k, ad: { orman: 'Orman Sandığı', bayrak: 'Al Bayrak Sandığı', col: 'Çöl Sandığı', yildirim: 'Yıldırım Sandığı', damask: 'Çelik Sandık', pembe: 'Şeker Sandık', safak: 'Şafak Sandığı', kaplan: 'Kaplan Sandığı', gumus: 'Telkâri Sandık', zumrut: 'Zümrüt Sandık', okyanus: 'Okyanus Sandığı', zehir: 'Zehir Sandığı', cini: 'Çini Sandık', kiraz: 'Kiraz Sandığı', yakut: 'Yakut Sandık', kuzey: 'Kuzey Sandığı', mermer: 'Altın Damar Sandığı', galaksi: 'Galaksi Sandığı', lav: 'Lav Sandığı', anka: 'Anka Sandığı' }[id], sart: d.sart, d: id };
+export const ELDIVEN = { karbon: ['Karbon', {}], pembe: ['Şeker', {}], bayrak: ['Al Bayrak', { sv: 3 }], kaplan: ['Kaplan', { sv: 4 }], safak: ['Şafak', { sv: 6 }], okyanus: ['Okyanus', { sv: 9 }], cini: ['Çini', { kd: 1 }], gece: ['Gece', { kd: 1 }], neon: ['Neon', { kd: 2 }], yakut: ['Yakut', { kd: 2 }], kuzey: ['Kuzey', { kd: 3 }], fatih: ['Fatih', { kd: 5 }], buz: ['Buz', { oz: 1 }], ejder: ['Ejder', { oz: 1 }], anka: ['Anka', { oz: 1 }] };
+for (const id in ELDIVEN) ELDIVEN[id] = { k: DESEN[id].k, ad: ELDIVEN[id][0] + ' Eldiven', sart: ELDIVEN[id][1], d: id };
+export { BICAK, bicakTur }; const DSIRA = Object.keys(DESEN), KSIRA = Object.keys(KASA), ESIRA = Object.keys(ELDIVEN);
 const YALNIZ_KASA = { altin: { ad: 'Altın', c: ['#ffd54f', '#4a2f05'], m: .8, r: .26, e: .2, t: [.8, 0, 0] } }, bilgi = id => DESEN[id] || YALNIZ_KASA[id];
-const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), CH = { t: 'tac', s: 'as', f: 'fatih' }, CK = { tac: 't', as: 's', fatih: 'f' };
+export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? 0;
+const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { b: 'bronz', g: 'gumus', a: 'altin', p: 'platin', e: 'elmas', t: 'tac', s: 'as', u: 'asusta', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
 export const sartYazi = s => s.oz ? 'Özel desen' : s.kd ? `${GRAD[s.kd]} kademe` : s.sv ? `Seviye ${s.sv}` : 'Herkese açık';
-export const acikMi = (s, p, oz) => !!oz || (s.oz ? false : s.kd ? grupNo(kademeNo(Math.max(p.kp || 0, p.kpEn || 0))) >= s.kd : s.sv ? (p.level || 1) >= s.sv : true);
+export const acikMi = (s, p, oz) => !!oz || (s.oz ? false : s.kd ? kilitAcik(s.kd, p) : s.sv ? (p.level || 1) >= s.sv : true);
 // kısa kod ↔ seçim
-export function kodla(p, oz) { let s = ''; for (const g of SIRA) { const d = DESEN[p.sd?.[g]]; s += d && acikMi(d.sart, p, oz) ? d.k : '-'; } const k = KASA[p.sk]; return s + (k && acikMi(k.sart, p, oz) ? k.k : '-') + (cerAcik(p.cr, p) ? CK[p.cr] : '-'); }
-export const kodDuz = s => typeof s === 'string' && /^[a-z-]{10}$/.test(s) ? s : '';
-export const silahDesen = (ds, ad) => DH[ds?.[SIRA.indexOf(ad)]] || '', kasaDesen = h => KH[h] || '', cerDesen = ds => CH[ds?.[9]] || '', harfDesen = h => DH[h] || '';
+export function kodla(p, oz) { let s = ''; for (const g of SIRA) { const d = DESEN[p.sd?.[g]]; s += d && acikMi(d.sart, p, oz) ? d.k : '-'; } const k = KASA[p.sk]; return s + (k && acikMi(k.sart, p, oz) ? k.k : '-') + (CK[cerGor(p).split('.')[0]] || '-') + bicakKod(p, oz); }
+function bicakKod(p, oz) { const b = BICAK[p.bm], d = DESEN[p.sd?.Bicak], e = ELDIVEN[p.ed]; return (b && p.bm !== 'komando' && acikMi(b.sart, p, oz) ? b.k : '-') + (d && acikMi(d.sart, p, oz) ? d.k : '-') + (e && acikMi(e.sart, p, oz) ? e.k : '-'); }
+export const kodDuz = s => typeof s === 'string' && /^[a-zA-Z-]{10}([a-zA-Z-]{3})?$/.test(s) ? s : '';
+export const silahDesen = (ds, ad) => DH[ds?.[SIRA.indexOf(ad)]] || '', kasaDesen = h => KH[h] || '', cerDesen = ds => CH[ds?.[9]] || '', harfDesen = h => DH[h] || '', bicakDesen = ds => DH[ds?.[11]] || '', eldivenId = ds => EH[ds?.[12]] || '', oldurenDesen = (ds, silah, tur) => tur === 'bicak' ? bicakDesen(ds) : silahDesen(ds, silah);
 
 // ---------------------------------------------------------------- desen çizimi: renk tuvali + ışıma tuvali (gri)
 const W = 1024, H = 512, TAU = Math.PI * 2, rng = s => () => { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; return ((s ^ s >>> 14) >>> 0) / 4294967296; };
@@ -88,15 +100,16 @@ const CIZ = {
     iki(X, G, x => { x.beginPath(); x.ellipse(a + 44, b - 22, 11, 7, .3, 0, TAU); x.fill(); }, '#ff3a10', '#ffffff', 14); for (let i = 0; i < 3; i++) iki(X, G, x => { x.lineWidth = 5 - i; x.lineCap = 'round'; x.beginPath(); x.moveTo(a + 130, b + 6 + i * 6); x.bezierCurveTo(a + 170, b - 30 + i * 30, a + 190, b + 30 - i * 20, a + 220, b - 20 + i * 24); x.stroke(); }, ['#ffd84a', '#ff8a12', '#ff4a08'][i], '#e0e0e0', 14); },
   altin(X, G, R) { altinZemin(X, R, ['#5e3605', '#c08012', '#f2ba42', '#a3680c', '#4f2d04']); X.strokeStyle = 'rgba(88,52,6,.7)'; X.lineWidth = 3; for (let i = -6; i < 20; i++) for (const s of [1, -1]) { yol(X, [[i * 74, 0], [i * 74 + s * H * .72, H]]); X.stroke(); } X.fillStyle = '#fff3c0'; for (let j = 0; j < 11; j++) for (let i = 0; i < 28; i++) { X.beginPath(); X.arc(i * 37 + (j % 2) * 18, j * 51, 3.4, 0, TAU); X.fill(); } X.lineWidth = 10; X.strokeStyle = '#5a3406'; X.strokeRect(26, 26, W - 52, H - 52); X.lineWidth = 4; X.strokeStyle = '#fff0b4'; X.strokeRect(26, 26, W - 52, H - 52); }
 };
+Object.assign(CIZ, ciz2({ W, H, TAU, yol, gecisli, bulut, iki, yildizD, simsek }));
 function altinZemin(X, R, K) { X.fillStyle = gecisli(X, 0, 0, W, H, K.map((r, i) => [i / 4, r])); X.fillRect(0, 0, W, H); X.globalAlpha = .22; for (let i = 0; i < 260; i++) { X.strokeStyle = R() < .5 ? '#fff6c8' : '#5c3706'; X.lineWidth = .8 + R() * 1.8; const y = R() * H; yol(X, [[0, y], [W, y + (R() - .5) * 22]]); X.stroke(); } X.globalAlpha = 1; }
 
-const DOKU = new Map(); let BOY = 1; // telefonda 1, yüksek tasarrufta yarım
+const DOKU = new Map(), BENIM = new Set(); let BOY = 1; // telefonda 1, yüksek tasarrufta yarım
 export const boyKur = k => { BOY = k; };
 // tuval: küçük resim ve şerit için (yalnız renk)
 export function tuval(id, w = W, h = H) { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.scale(w / W, h / H); const g = document.createElement('canvas'); g.width = g.height = 2; CIZ[id](x, g.getContext('2d'), rng(7 + id.length * 31)); return c; }
-export function doku(id) { let t = DOKU.get(id); if (t) return t; const w = W * BOY, h = H * BOY, C = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(BOY, BOY); return [c, x]; }); C[1][1].fillStyle = '#000'; C[1][1].fillRect(0, 0, W, H); CIZ[id](C[0][1], C[1][1], rng(7 + id.length * 31));
+export function doku(id) { let t = DOKU.get(id); if (t) return t; const BY = BENIM.has(id) || typeof N?.benim !== 'function' ? BOY : Math.min(BOY, .5), w = W * BY, h = H * BY, C = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(BY, BY); return [c, x]; }); C[1][1].fillStyle = '#000'; C[1][1].fillRect(0, 0, W, H); CIZ[id](C[0][1], C[1][1], rng(7 + id.length * 31));
   const a = C[0][1].getImageData(0, 0, w, h).data, b = C[1][1].getImageData(0, 0, w, h).data, d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let i = (h - 1 - y) * w * 4, o = y * w * 4, s = o + w * 4; o < s; i += 4, o += 4) { d[o] = a[i]; d[o + 1] = a[i + 1]; d[o + 2] = a[i + 2]; d[o + 3] = b[i]; } for (const [c] of C) c.width = c.height = 0;
-  t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; DOKU.set(id, t); return t; }
+  t = new THREE.DataTexture(d, w, h, THREE.RGBAFormat); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.image = { data: null, width: w, height: h }; }; /* işlemci kopyası ekran kartına geçince bırakılır */ DOKU.set(id, t); return t; }
 
 // ---------------------------------------------------------------- malzeme: asıl malzemenin kopyası + ortak ek
 export const ZAMAN = { value: 0 }; const MAL = new Map();
@@ -111,7 +124,7 @@ function ekle(m, U, harita) { m.customProgramCacheKey = () => 'ds2' + (harita ? 
   { float dsU = (vDs.z - uDk.x) * uDk.y, dsV = (vDs.y - uDk.z) * uDk.w; float ak = .55 + .45 * sin(dsU * 26. - uDz * 4.2 + sin(dsV * 17. + uDz * 1.7) * 1.4), na = .5 + .5 * sin(uDz * 2.1 + dsU * 5.);
     float su = fract(dsU * .5 + dsV * .22 - uDz * .16), pa = smoothstep(.0, .05, su) * smoothstep(.12, .05, su);
     totalEmissiveRadiance += dsR.rgb * dsR.a * uDm.z * (1. - .55 * uDt.y * na) * mix(1., .35 + 1.1 * ak, uDt.z) + (dsR.rgb * .75 + .12) * pa * uDt.x * .7; }`); }; return m; }
-export function malzeme(asil, id, sinir) { const k = asil.uuid + id; let m = MAL.get(k); if (m) return m; const b = bilgi(id), boy = Math.max(.05, sinir[1] - sinir[0]); m = asil.clone(); m.envMapIntensity = Math.max(.9, asil.envMapIntensity || 0); m.metalness = Math.max(m.metalness, 0); ekle(m, { uDs: { value: doku(id) }, uDk: { value: new THREE.Vector4(sinir[0], 1 / boy, sinir[2], 2 / boy) }, uDt: { value: new THREE.Vector3(...b.t) }, uDm: { value: new THREE.Vector3(b.m, b.r, b.e) }, uDz: ZAMAN }, !!asil.map); MAL.set(k, m); return m; }
+export function malzeme(asil, id, sinir, ek = '') { const k = asil.uuid + id + ek; let m = MAL.get(k); if (m) return m; const b = bilgi(id), boy = Math.max(.05, sinir[1] - sinir[0]); m = asil.clone(); m.envMapIntensity = Math.max(.9, asil.envMapIntensity || 0); m.metalness = Math.max(m.metalness, 0); ekle(m, { uDs: { value: doku(id) }, uDk: { value: new THREE.Vector4(sinir[0], 1 / boy, sinir[2], 2 / boy) }, uDt: { value: new THREE.Vector3(...b.t) }, uDm: { value: new THREE.Vector3(b.m, b.r, b.e) }, uDz: ZAMAN }, !!asil.map); MAL.set(k, m); return m; }
 
 // ---------------------------------------------------------------- silah uzayı koordinatı: konum dizisi başına bir kez pişirilir (şarjörü ayrılan parçalar aynı diziyi paylaşır)
 const PIS = new WeakMap(), SIN = {}; let N = null; const _v = new THREE.Vector3();
@@ -121,7 +134,14 @@ export const desenKur = C => { N = C; };
 export function uygula(w, ad, id = '') { if (!w || (w.userData._ds || '') === id) return; if (id && !DESEN[id]) return; w.userData._ds = id; const S = id ? pisir(ad, N.normalized(ad), false, N.SILAH?.[ad] ? N.SILAH[ad].muz[1] - (N.SILAH[ad].tur === 'tabanca' ? .004 : .02) : undefined) : null;
   w.traverse(o => { if (!o.isMesh) return; if (!id) { if (o.userData.dsM) o.material = o.userData.dsM; return; } const a = PIS.get(o.geometry.attributes.position); if (!a) return; if (!o.geometry.attributes.dsp) o.geometry.setAttribute('dsp', a); o.userData.dsM ||= o.material; o.material = malzeme(o.userData.dsM, id, S); }); }
 export function kasaUygula(o, id, kok) { const S = pisir('_kasa', kok, true); o.traverse(m => { if (!m.isMesh) return; m.userData.dsM ||= m.material; if (!id) { m.material = m.userData.dsM; return; } const a = PIS.get(m.geometry.attributes.position); if (!a) return; if (!m.geometry.attributes.dsp) m.geometry.setAttribute('dsp', a); m.material = malzeme(m.userData.dsM, KASA[id].d, S); }); }
-export function rigUygula(rig) { const T = rig?.T; if (!T) return; for (const a in T.sil) uygula(T.sil[a].w, a, silahDesen(rig.ds, a)); }
+export function rigUygula(rig) { const T = rig?.T; if (!T) return; for (const a in T.sil) uygula(T.sil[a].w, a, silahDesen(rig.ds, a)); const b = T.esya?.Bicak; if (b) { if (b.userData.tur !== bicakTur(rig.ds?.[10])) { b.parent?.remove(b); delete T.esya.Bicak; } else bicakUygula(b, b.userData.tur, bicakDesen(rig.ds)); } eldivenGiy(rig, eldivenId(rig.ds)); }
+// ---- bıçak: yalnız madeni parçalar desenlenir (kelebekte kollar da); her modelin kendi ölçüsü vardır
+export function bicakUygula(w, tur, id = '') { if (!w || (w.userData._ds || '') === id || (id && !DESEN[id])) return w; w.userData._ds = id; const S = id ? pisir('_b' + tur, bicakModel(tur, N.normalized), false) : null;
+  w.traverse(o => { if (!o.isMesh || o.name === 'Bicak_sap') return; if (!id) { if (o.userData.dsM) o.material = o.userData.dsM; return; } const a = PIS.get(o.geometry.attributes.position); if (!a) return; if (!o.geometry.attributes.dsp) o.geometry.setAttribute('dsp', a); o.userData.dsM ||= o.material; o.material = malzeme(o.userData.dsM, id, S, tur); }); return w; }
+export const bicakKur = ds => { const t = bicakTur(ds?.[10]); return bicakUygula(bicakModel(t, N.normalized), t, bicakDesen(ds)); };
+export function benimKur(ds) { for (let i = 0; i < 13; i++) { const id = i < 8 || i === 11 ? DH[ds?.[i]] : i === 8 ? KASA[KH[ds?.[8]]]?.d : i === 12 ? EH[ds?.[12]] : ''; if (id && !BENIM.has(id)) BENIM.add(id); } }
+// maç bitti: yalnız başkalarının taşıdığı desenlerin dokusu (≈2,7 MB/desen) ve malzemesi ekran kartından silinir
+export function desenBirak() { for (const [id, t] of DOKU) { if (BENIM.has(id)) continue; t.dispose(); DOKU.delete(id); for (const [k, m] of MAL) if (k.startsWith(id, 36)) { m.dispose(); MAL.delete(k); } } }
 // maça girerken görülecek desenlerin dokusu önceden çizilir: ilk karşılaşmada takılma olmaz
-export function hazirla(dsL) { const S = new Set(); for (const ds of dsL) for (let i = 0; i < 9; i++) { const id = i < 8 ? DH[ds?.[i]] : KASA[KH[ds?.[8]]]?.d; if (id && !DOKU.has(id)) S.add(id); } const L = [...S]; const ilk = L[0], bir = () => { const id = L.shift(); if (!id) { if (ilk && N.ASSETS?.M416 && DESEN[ilk]) { const w = N.normalized('M416'); uygula(w, 'M416', ilk); N.renderer.compile(w, N.camera, N.scene); } return; } const t = doku(id); N.renderer?.initTexture(t); setTimeout(bir, 60); }; if (L.length) setTimeout(bir, 30); }
+export function hazirla(dsL) { const S = new Set(); for (const ds of dsL) for (let i = 0; i < 13; i++) { const id = i < 8 || i === 11 ? DH[ds?.[i]] : i === 8 ? KASA[KH[ds?.[8]]]?.d : i === 12 ? EH[ds?.[12]] : ''; if (id && !DOKU.has(id)) S.add(id); } const L = [...S]; const ilk = L[0], bir = () => { const id = L.shift(); if (!id) { if (ilk && N.ASSETS?.M416 && DESEN[ilk]) { const w = N.normalized('M416'); uygula(w, 'M416', ilk); N.renderer.compile(w, N.camera, N.scene); } return; } const t = doku(id); N.renderer?.initTexture(t); setTimeout(bir, 60); }; if (L.length) setTimeout(bir, 30); }
 export const renkler = id => bilgi(id)?.c || ['#c9d2da', '#1a1f24'];

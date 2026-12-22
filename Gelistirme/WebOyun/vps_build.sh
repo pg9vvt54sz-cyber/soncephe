@@ -2,9 +2,11 @@
 # site/ -> SonCephe_VPS/web (yerel three.js, VPS ağ katmanı)
 set -e
 S=/tmp/claude-0/s/063057783081/scratchpad/web/site; V=/tmp/claude-0/s/063057783081/scratchpad/web/vps; W=/home/user/SonCephe_VPS/web
+EP=$(mktemp); cp "$W/paket.json" "$EP" 2>/dev/null || true
 rm -rf "$W"; mkdir -p "$W/lib"
 cp -r "$S/mj" "$S/s" "$S/img" "$W/"; rm -f "$W/mj/Zombi.json"; cp "$S/game.js" "$S/manifest.json" "$S/sw.js" "$S/agir.json" "$W/"; [ -f "$S/evler.js" ] && cp "$S/evler.js" "$W/"; cp "$S/stil23.css" "$S/stil26.css" "$S/stil26arac.css" "$S/stil26d.css" "$S/yerde.js" "$W/"; cp "$S/bellek.js" "$S/sandik.js" "$S/tutus.js" "$S/kavrama.js" "$S/sehir.js" "$S/bolgeler.js" "$S/doku.js" "$S/kitveri.js" "$S/kalite.js" "$S/LISANSLAR.md" "$W/"; for y in "$S"/*.js; do f=$(basename "$y" .js) # bütün oyun modülleri
- cp "$S/$f.js" "$W/"; done; cp "$S"/stil*.css "$W/"; cp "$S/lib/three.module.js" "$W/lib/"; cp -r "$S/lib/x" "$W/lib/x"
+ cp "$S/$f.js" "$W/"; done; cp "$S"/stil*.css "$W/"; cp "$S"/*.bin "$W/"; cp "$S/lib/three.module.js" "$W/lib/"; cp -r "$S/lib/x" "$W/lib/x"
+find "$W/img/desen" -type f ! -name 't_*' -delete # tek tek eski desen resimleri kullanılmıyor (t_ sayfaları yerini aldı); asılları site klasöründe durur
 cp "$V/net-vps.js" "$V/kapi.js" "$V/kapi.css" "$W/"; cp "$S/ganimet.js" /home/user/SonCephe_VPS/sunucu/ganimet.mjs; sed "s#./ganimet.js#./ganimet.mjs#" "$S/bolge.js" > /home/user/SonCephe_VPS/sunucu/bolge.mjs; cp "$S"/lib/livekit-client* "$W/lib/"
 cat > "$W/config.js" <<'EOC'
 // Oyun sunucusu adresi. Boş bırakırsan oyunu açtığın adresteki /ws kullanılır (VPS'te doğrusu budur).
@@ -32,4 +34,8 @@ for p in glob.glob(W+'/*.js')+glob.glob(W+'/lib/x/**/*.js',recursive=True):
     if t!=s: open(p,'w').write(t); n+=1
 print('three yolu yazılan dosya',n)
 EOP
+# modeller: base64 JSON yerine ikili .glb (Meshopt + KTX2; v28/boyut). Eski biçim için: IKILI=0 bash vps_build.sh
+[ "${IKILI:-1}" = 0 ] || bash "$S/../../v28/boyut/ikili_paket.sh" "$W"
+# uygulamaların parçalı güncelleme listesi (yol, boyut, SHA-256, değiştiği sürüm)
+[ -s "$EP" ] && cp "$EP" "$W/paket.json"; rm -f "$EP"; node /home/user/SonCephe_VPS/sunucu/paket_uret.js "$W" "$(cat /home/user/soncephe/uygulama/surum.txt 2>/dev/null)"
 echo "web hazır: $(du -sh $W | cut -f1)"

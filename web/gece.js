@@ -10,7 +10,15 @@ T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragmen
   const mat3 B = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
   color *= ex / 0.6; color = A * color; color = RRTAndODTFit( color ); color = clamp( B * color, 0.0, 1.0 );
   float l = dot( color, vec3( 0.34, 0.5, 0.16 ) ); l = pow( l, 0.82 ) * 1.18; vec3 y = vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l );
-  return mix( color, clamp( y, 0.0, 1.0 ), nk ); }`);
+  return mix( color, clamp( y, 0.0, 1.0 ), nk ); }
+vec3 geceRenk( vec3 c ) { float nk = floor( toneMappingExposure / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
+  return mix( c, clamp( vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l ), 0.0, 1.0 ), nk ); }`);
+// sis ton eşlemeden sonra karışır: gözlük takılıyken o da yeşile döner (uzak ağaç ve kişiler lila görünmez)
+T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `vec3 sisR = fogColor;
+#ifdef TONE_MAPPING
+  sisR = geceRenk( fogColor );
+#endif
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, sisR, fogFactor );`);
 export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.ShaderChunk.tonemapping_pars_fragment);
 export const pozlama = (e, k) => Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
 

@@ -27,7 +27,7 @@ class Sosyal {
   oynadi(L, mod) { const t = Date.now(); for (const [g, tk] of L) { const k = this.kisi(g), E = L.filter(q => q[0] !== g).sort((a, b) => (b[1] === tk) - (a[1] === tk)).slice(0, 12); if (!E.length) continue; const yeni = new Set(E.map(q => q[0])); k.son = [...E.map(q => ({ g: q[0], t, k: q[1] === tk ? 1 : 0, m: mod })), ...k.son.filter(s => !yeni.has(s.g))].slice(0, SON); } this.yaz(); }
 
   ozel(g) { const o = {}, ok = this.kisi(g).ok; for (const [k, L] of this.dm) { const [a, b] = k.split('_'); if (a !== g && b !== g) continue; const d = a === g ? b : a; if (this.kisi(g).eng.includes(d)) continue; o[d] = { n: this.ad(d), L, yeni: L.filter(m => m.f === d && m.i > (ok[d] || 0)).length }; } return o; }
-  liste(g) { const k = this.kisi(g), acik = this.C.acik; return { son: k.son.filter(s => !this.engelli(g, s.g) && this.C.H.gid.has(s.g)).map(s => { const o = acik.get(s.g), a = this.C.H.gid.get(s.g); return { ...s, n: this.ad(s.g), lv: a.prof?.level || 1, kd: KDM.kademe(a.prof?.kp || 0), cr: a.prof?.cr || '', on: o ? (o.mac ? 2 : 1) : 0 }; }), eng: k.eng.map(e => ({ g: e, n: this.ad(e) })) }; }
+  liste(g) { const k = this.kisi(g), acik = this.C.acik; return { son: k.son.filter(s => !this.engelli(g, s.g) && this.C.H.gid.has(s.g)).map(s => { const o = acik.get(s.g), a = this.C.H.gid.get(s.g); return { ...s, n: this.ad(s.g), lv: a.prof?.level || 1, kd: KDM.rutbe(a.prof), cr: KDM.cerGor(a.prof), on: o ? (o.mac ? 2 : 1) : 0 }; }), eng: k.eng.map(e => ({ g: e, n: this.ad(e) })) }; }
 
   // istemciden gelen istek; ack(ok, kod, mesaj, veri)
   mesaj(c, m, ack) { const { H, acik, send } = this.C, g = c.gid, k = this.kisi(g), hata = (a, b) => ack(false, a, b);

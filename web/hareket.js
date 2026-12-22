@@ -1,6 +1,6 @@
 // SON CEPHE – hareket: depar/koşu klipleri (adım boyu gerçek hıza göre), duruşların sabitlenmesi (nefes yok), serbest düşüş ve paraşüt pozları.
 // Kaynak klipler: Quaternius Universal Animation Library (CC0). Burada bacaklar iki kemikli IK ile yeniden çözülür; dosya inmez.
-import * as THREE from './lib/three.module.js';
+import * as THREE from './lib/three.module.js'; import { kosuKlip } from './kosuklip.js';
 const lerp = (a, b, k) => a + (b - a) * k, V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const BACAK = ['Left', 'Right'].map(y => [y + '_UpperLeg', y + '_LowerLeg', y + '_Foot', y + '_Toes']);
 const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new V3(), _f = new V3(), _q = new Q4(), _q1 = new Q4(), _q2 = new Q4();
@@ -87,12 +87,16 @@ export function ruzgarKur(scene) { const N = 44, g = new THREE.BufferGeometry(),
 
 // oyundaki klip kümesine uygulanır (clipsFrom('Erkek') sonucu)
 let HAZIR = null; export function hareketKur(o, kaynak) { if (HAZIR && HAZIR.k === kaynak) return Object.assign(o, HAZIR.o); const y = {}; try {
-    const kos = o.Run_F, dep = o.Sprint_F; if (dep?.userData?.lib) { y.Sprint_F = adimBuk(dep, 'Sprint_F', kaynak, DEPAR.bos); y.Rifle_Sprint = adimBuk(dep, 'Rifle_Sprint', kaynak, DEPAR.tufek); } if (kos?.userData?.lib) { y.Run_F = adimBuk(kos, 'Run_F', kaynak, DEPAR.kosu); y.Kosu_Y = adimBuk(kos, 'Kosu_Y', kaynak, DEPAR.yavas); } if (o.Walk_F?.userData?.lib) y.Walk_F = adimBuk(o.Walk_F, 'Walk_F', kaynak, DEPAR.yuru);
+    if (o.Walk_F?.userData?.lib) y.Walk_F = adimBuk(o.Walk_F, 'Walk_F', kaynak, YURU); const ev = y.Walk_F ? evreBul(y.Walk_F, kaynak) : 0, pm = o.Sprint_F; for (const [k, ad] of KOSU) y[ad] = kosuKlip(k, ad, ev, pm); // koşu ve depar: gerçek insan kaydı (kosuklip.js), yürüyüşle aynı evrede
     if (o.Freefall && o.Parachute && o.Idle) POZ = pozlar(o, kaynak);
     for (const n of DURUS) if (o[n]) y[n] = sabitle(o[n]); if (o.Roll) y.Takla = kes(o.Roll, 'Takla', .46, o.Roll.duration); } catch (e) { console.warn('hareket klipleri', e); } HAZIR = { k: kaynak, o: y }; return Object.assign(o, y); }
-export const DEPAR = { bos: { boy: .69, tempo: 1.12, zip: .66, on: .05, egim: .10, diz: .30, kol: 1.38, omuz: .14, bas: .9 }, tufek: { boy: .69, tempo: 1.12, zip: .66, on: .05, egim: .12, diz: .30, kol: 1, omuz: -.04, bas: .9 }, kosu: { boy: .60, tempo: 1.3, zip: .42, on: .02, egim: -.05, diz: 0, kol: .85, omuz: .08, bas: 1 },
-  yavas: { boy: .41, tempo: 1.3, zip: .30, on: .0, egim: -.09, diz: 0, kol: .7, omuz: .05, bas: 1 }, yuru: { boy: 1.26, tempo: 1.12, zip: 1.1, on: 0, egim: 0, diz: 0, kol: 1.1, omuz: 0, bas: 1, gergi: .992 } };
+const YURU = { boy: 1.26, tempo: 1.12, zip: 1.1, on: 0, egim: 0, diz: 0, kol: 1.1, omuz: 0, bas: 1, gergi: .992 }, KOSU = [['Sprint_F', 'Sprint_F'], ['Sprint_F', 'Rifle_Sprint'], ['Run_F', 'Run_F'], ['Kosu_Y', 'Kosu_Y'], ['Run_B', 'Run_B']];
+// döngüde sol ayağın sağın önüne geçtiği an (0..1)
+function evreBul(c, kaynak) { const { kok, K } = iskelet(kaynak), mx = new THREE.AnimationMixer(kok), a = mx.clipAction(c), N = 60; a.play(); let o = null; for (let i = 0; i <= N; i++) { a.time = Math.min(c.duration * i / N, c.duration - 1e-4); mx.update(0); kok.updateMatrixWorld(true); const d = K.Left_Foot.getWorldPosition(_a).z - K.Right_Foot.getWorldPosition(_b).z; if (o != null && o <= 0 && d > 0) return (i - d / (d - o)) / N; o = d; } return 0; }
+// ivmeye göre gövde eğimi: hızlanırken öne, dururken geriye, dönerken içe yatar (kendisi ve uzaktakiler aynı hesap). v: hız, vx/vz: gidiş yönü, kok: kökün y dönüşü. Dönen: { x, z } kök eğimi ('YXZ')
+export function ivmeEgim(rig, v, vx, vz, kok, dt) { const E = rig.ivE ||= { v, a: 0, y: kok, w: 0, ex: 0, ez: 0, x: 0, z: 0 }, d = Math.max(dt, .004), k = r => 1 - Math.exp(-dt * r); E.a += (clamp((v - E.v) / d, -22, 22) - E.a) * k(14); E.v = v; let f = 0; if (v > 1.2 && vx * vx + vz * vz > 1e-8) { const y = Math.atan2(vx, vz); f = Math.atan2(Math.sin(y - E.y), Math.cos(y - E.y)); E.y = y; } E.w += (clamp(f / d, -5, 5) - E.w) * k(7);
+  E.ex += (clamp(E.a * .0085, -.12, .13) - E.ex) * k(12); E.ez += (clamp(-E.w * v * .0045, -.13, .13) - E.ez) * k(8); const c = Math.cos(E.y - kok); E.x = E.ex * c; E.z = E.ez * c; return E; }
 // adım klipleri arasında aynı evrede geçiş: bacaklar çaprazlanmaz, ayak sırası bozulmaz
 export const EVRE = /^(Walk_F|Run_F|Sprint_F|Rifle_Sprint)$/;
 // depar kamerası: görüş açısı biraz açılır; 1. şahısta adımla kilitli küçük sallanma (yürürken ve dururken yok)
-export function deparKam(K, rig, ac, fpp, dt) { K.k = (K.k || 0) + ((ac ? 1 : 0) - (K.k || 0)) * (1 - Math.exp(-dt * 6)); const a = rig.cur, u = a && EVRE.test(rig.curName || '') ? a.time / a.getClip().duration * 6.2832 : 0, k = K.k; K.fov = 6 * k; K.y = fpp ? -Math.cos(u * 2) * .020 * k : 0; K.x = fpp ? Math.sin(u) * .014 * k : 0; K.z = fpp ? Math.sin(u) * .0065 * k : 0; K.p = fpp ? Math.cos(u * 2 + .6) * .0035 * k : 0; return K; }
+export function deparKam(K, rig, ac, fpp, dt) { K.k = (K.k || 0) + ((ac ? 1 : 0) - (K.k || 0)) * (1 - Math.exp(-dt * 6)); const a = rig.cur, u = a && EVRE.test(rig.curName || '') ? (a.time / a.getClip().duration - (a.getClip().userData?.ev || 0)) * 6.2832 : 0, k = K.k; K.fov = 2.5 * k; /* v30: koşarken görüş açısı az açılır, sallanma yarıya indi */ K.y = fpp ? -Math.cos(u * 2) * .010 * k : 0; K.x = fpp ? Math.sin(u) * .007 * k : 0; K.z = fpp ? Math.sin(u) * .003 * k : 0; K.p = fpp ? Math.cos(u * 2 + .6) * .0015 * k : 0; return K; }

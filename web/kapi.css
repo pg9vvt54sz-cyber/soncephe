@@ -34,3 +34,4 @@ body:not(.oyunda) #load{visibility:hidden}
 @media (max-height:340px){#kapi label.al{margin-bottom:5px}#kapi input[type=text],#kapi input[type=password],#kapi .goz,#kapi .btn{height:32px}#kapi .kpForm h2{margin-bottom:6px;font-size:18px}#kapi .kosul{margin:2px 0 6px}}
 @media (prefers-reduced-motion:reduce){#kapi .ark{animation:none}}
 #kapi.bas .ark:after{background:radial-gradient(ellipse 60% 70% at 50% 58%,rgba(8,10,12,.82),rgba(8,10,12,.45) 70%)}
+#kapi .kpCik{position:absolute;left:18px;top:16px}#kapi.git .kpCik{display:none}

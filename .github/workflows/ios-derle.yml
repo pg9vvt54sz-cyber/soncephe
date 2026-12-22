@@ -59,12 +59,12 @@ jobs:
         run: |
           rm -rf Payload && mkdir Payload
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
-          zip -qry "$GITHUB_WORKSPACE/SonCephe_imzasiz.ipa" Payload
-          ls -lh "$GITHUB_WORKSPACE/SonCephe_imzasiz.ipa"
+          zip -qry "$GITHUB_WORKSPACE/SON_CEPHE.ipa" Payload
+          ls -lh "$GITHUB_WORKSPACE/SON_CEPHE.ipa"
       - if: steps.bak.outputs.var != '1'
         uses: actions/upload-artifact@v4
         with:
           name: SonCephe_iOS_imzasiz
-          path: SonCephe_imzasiz.ipa
+          path: SON_CEPHE.ipa
           retention-days: 30
           overwrite: true

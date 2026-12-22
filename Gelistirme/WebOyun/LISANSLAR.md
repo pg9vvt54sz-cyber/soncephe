@@ -17,6 +17,7 @@ AKM, M416, M16, bıçak ve el bombası modelleri proje sahibinin kendi varlıkla
 ## Animasyonlar
 - Quaternius "Universal Animation Library" (CC0)
 - CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; serbest kullanım)
+  - Koşu ve depar (kosuklip.js): 102_10 (depar), 16_45 (koşu), 35_22 (hafif ve geri koşu). Kayıtlar kopyalanabilir, değiştirilebilir ve ticari üründe kullanılabilir; ham veri olarak satılamaz. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 Klipler oyunun iskeletine aktarılmıştır (Tools/Animasyon).
 
 ## Harita modelleri ve dokuları
@@ -192,6 +193,20 @@ Modeller oyuna uyarlanmıştır: gerçek ölçü, tek doku atlası, ayrıntı d�
 Traktor, Harabe_Apt_1/2/3, Harabe_Ev_1, Tugla_Bina_1, Depo_Tripo_1, Su_Kulesi_1, Ucak_Enkaz_1, Tank_Enkaz_1, Kamyon_Enkaz_1, Otobus_Enkaz_1,
 Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1, ZirhliArac, AskeriKamyon, NakliyeUcagi. Ayrıntı: Belgeler/KREDI_DEFTERI.md
 
+## Kum Kale arena dokuları (v27, img/ar)
+
+Haritanın planı, geometrisi, işaretleri ve arayüzü bu proje için sıfırdan yapıldı. Yalnız yüzey dokuları dışarıdan alındı (küçültüldü, kontrastı ayarlandı).
+
+| Dosya | Kaynak | Yazar | Lisans |
+|---|---|---|---|
+| img/ar/siva.jpg, siva_n.jpg | https://polyhaven.com/a/rough_plaster_broken | Rob Tuytel (Poly Haven) | CC0 |
+| img/ar/tas.jpg, tas_n.jpg | https://polyhaven.com/a/white_sandstone_bricks_03 | Rob Tuytel (Poly Haven) | CC0 |
+| img/ar/blok.jpg, blok_n.jpg | https://polyhaven.com/a/sandstone_blocks_08 | Rob Tuytel (Poly Haven) | CC0 |
+| img/ar/kum.jpg, kum_n.jpg | https://polyhaven.com/a/sandy_gravel_02 | Dario Barresi (Poly Haven) | CC0 |
+| img/ar/doseme.jpg, doseme_n.jpg | https://polyhaven.com/a/stone_pathway | Amal Kumar (Poly Haven) | CC0 |
+| img/ar/ahsap.jpg, ahsap_n.jpg | https://polyhaven.com/a/brown_planks_03 | Rob Tuytel (Poly Haven) | CC0 |
+| img/ar/kiremit.jpg, kiremit_n.jpg | https://polyhaven.com/a/clay_roof_tiles_02 | Amal Kumar (Poly Haven) | CC0 |
+
 ## Yazı tipleri
 - Barlow, Barlow Condensed (Jeremy Tribby) ve Oswald (Vernon Adams vd.): SIL Open Font License 1.1, @fontsource paketleri.
 
@@ -221,3 +236,12 @@ Lisans metinleri: https://creativecommons.org/licenses/by/3.0/ , https://creativ
 
 ## Sesli konuşma
 LiveKit sunucusu ve istemcisi: Apache 2.0 (`lib/livekit-client.LICENSE`).
+
+## v27 – bıçaklar, eldivenler, desenler, efektler
+- Karambit, avcı, kelebek ve pala bıçak modelleri (bicak.js), eldiven katmanı (eldiven.js), 16 yeni desen (desen2.js), bıçak hareketleri (bicakvur.js), sandık ışığı (sandik.js) ve öldürme efektleri (efekt.js): SON CEPHE için kodla üretilmiş özgün çalışmalar; dışarıdan model, doku ya da resim kullanılmadı.
+- Bıçak sesleri: oyunda önceden bulunan `bicak.mp3`, `carpma_et.mp3`, `carpma_metal.mp3`, `silah_cek.mp3` farklı perdede çalınır (yeni ses dosyası yok).
+
+## v28 – model paketleme ve bellek
+- Basis Universal çözücü (`lib/x/libs/basis/`) ve modelleri hazırlayan KTX-Software (toktx 4.3.2, Khronos Group): Apache License 2.0. `ktx-parse` (Don McCurdy) ve `zstddec`: MIT (zstd: BSD-3-Clause).
+- meshoptimizer çözücüsü (`lib/x/libs/meshopt_decoder.module.js`, Arseny Kapoulkine): MIT. `KTX2Loader.js`, `WorkerPool.js`: three.js, MIT.
+- Kendi sunucumuzdaki ve uygulamalardaki `.glb` dosyaları yukarıda lisansı yazılı modellerin sıkıştırılmış hâlidir; modeller değiştirilmemiştir.

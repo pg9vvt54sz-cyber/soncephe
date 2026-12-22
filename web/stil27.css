@@ -1,0 +1,35 @@
+/* v27: pusula şeridi, bölge sayacı (mini haritanın altında), büyük harita penceresi, dar lobi paneli, klavye-fare ayarları */
+.compass{width:min(330px,calc(var(--vw,1vw)*38));height:30px;padding:0;top:calc(3px + var(--sat));background:linear-gradient(90deg,rgba(8,11,14,0),rgba(8,11,14,.34) 22%,rgba(8,11,14,.34) 78%,rgba(8,11,14,0));border-radius:0}
+.compass canvas{display:block;width:100%;height:100%}
+.compass b{position:absolute;left:50%;top:31px;transform:translateX(-50%);font:700 13px/17px "Barlow Condensed",Oswald,sans-serif;padding:0 8px;background:rgba(8,11,14,.6);white-space:nowrap}.compass b:empty{display:none}
+#clock{display:none!important}
+#bolgeT,.dar #bolgeT{left:auto;top:calc(8px + var(--sat) + var(--mmw));right:calc(8px + var(--sar));width:var(--mmw);box-sizing:border-box;transform:none;padding:0 6px;font-size:13px;line-height:19px;border-radius:0 0 3px 3px;background:rgba(14,40,84,.86);display:flex;justify-content:space-between;align-items:center;overflow:hidden}
+#bolgeT i{position:absolute;left:0;bottom:0;height:2px;background:#5fb0ff;transition:width .25s linear}#bolgeT b{font-weight:700;color:#fff;font-size:14px}#bolgeT.darl{background:rgba(176,50,24,.9)}#bolgeT.darl i{background:#ffd06a}
+#bolgeU{top:calc(56px + var(--sat))}
+/* büyük harita: pencere haritanın kendi biçimini alır, kenarda boşluk kalmaz */
+#fullmap{--hw:var(--hk);--hh:var(--hk)}
+#fullmap::before{width:calc(var(--hw) + 8px);height:calc(var(--hh) + 8px)}
+#fullmap canvas{width:var(--hw);height:var(--hh)}
+#fullmap #fmKapat{left:calc(50% + var(--hw)/2 + 12px);top:calc(50% - var(--hh)/2)}
+#fullmap #fmZum{left:calc(50% + var(--hw)/2 + 12px);bottom:calc(50% - var(--hh)/2)}
+#fullmap #fmSil{right:calc(50% + var(--hw)/2 + 12px);bottom:calc(50% - var(--hh)/2)}
+#fullmap #fmNot{bottom:calc(50% - var(--hh)/2 + 8px)}
+/* lobi: arkadaş ve sohbet paneli dar, yüzen kart */
+#lobby>#sosyal{left:calc(var(--sl) + 8px);top:8px;bottom:calc(8px + var(--sab,0px));width:min(332px,calc(var(--vw)*44));border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.5);transform:translateX(calc(-100% - var(--sl) - 60px));transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
+#lobby>#sosyal.on{transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.soT{width:46px;padding-left:0;border-radius:12px 0 0 12px;overflow:hidden}.soT button{height:54px}.soT svg{width:21px;height:21px}.soT span{font-size:11px;min-height:11px}.soT em{right:3px;top:5px}
+.soP{border-radius:0 12px 12px 0;overflow:hidden;background:rgba(17,20,25,.93)}.soP header{height:42px;padding:0 2px 0 12px}.soP h3{font-size:17px}.soH>button{width:38px;height:42px}.soM{top:42px}
+.soL{padding:7px 8px}.soC{border-radius:7px;column-gap:8px}.soAv{width:36px;height:36px;font-size:18px;border-radius:7px}.soI b{font-size:14.5px}.soI small{font-size:12px}
+.soP footer{gap:7px;padding:7px 8px 8px}.soP footer button{height:38px;font-size:14.5px;border-radius:7px!important;padding:0 4px;white-space:nowrap}
+.soK{width:26px;height:58px}.soK svg{width:16px;height:16px}
+#sosyal[data-tab=msj] .soY{padding:6px 8px 8px}.soCh{padding:7px 8px 4px}.soCh button{height:33px;padding:0 10px;font-size:14px}
+body.soAc #toast{left:calc(var(--vw)*70);max-width:calc(var(--vw)*50)}
+/* klavye ve fare */
+.tusL{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 12px}.tusL>div{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;padding:2px 4px 2px 10px;background:rgba(255,255,255,.05);border-radius:5px;font-size:15px}
+.tusL button{min-width:92px;min-height:36px;padding:0 10px;font:700 14px/1 "Barlow Condensed",Oswald,sans-serif}.tusL button.bek{background:var(--gold);color:#15181c;animation:tusB .8s infinite alternate}@keyframes tusB{to{opacity:.55}}
+.tusE{display:none;position:absolute;left:50%;top:-7px;transform:translateX(-50%);font:700 11px/14px "Barlow Condensed",Oswald,sans-serif;color:#15181c;background:rgba(255,207,87,.95);border-radius:3px;padding:0 4px;white-space:nowrap;pointer-events:none;z-index:2}body.kf.tusG .tusE{display:block}
+#fareN{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:none;padding:12px 22px;border-radius:8px;background:rgba(8,11,14,.82);border:1px solid rgba(255,255,255,.2);text-align:center;font:600 16px/1.4 Barlow,sans-serif;color:#fff;pointer-events:none;z-index:14}#fareN.on{display:block}#fareN small{display:block;font-size:13px;opacity:.75}
+.pcR{display:inline-block;font:700 10px/14px "Barlow Condensed",Oswald,sans-serif;letter-spacing:.05em;padding:0 4px;border-radius:3px;background:#2d6cdf;color:#fff;margin-left:5px;vertical-align:middle}
+/* bilgisayarda dokunmatik butonlar yer kaplamaz (Ayarlar > Klavye ve fare'den açılabilir) */
+body.kf:not(.pcB):not(.editing) :is(#bFire,#bFire2,#bAim,#bScope,#bReload,#bJump,#bCrouch,#bProne,#bLeanL,#bLeanR,#bKnife,#bAuto,#bHol,#bCam,#bLight,#bNvg,#kosCiz){display:none!important}
+.fslot .fn>.pcR{position:absolute;top:2px;right:2px;margin:0;font-size:9px;line-height:12px;padding:0 3px;font-style:normal}

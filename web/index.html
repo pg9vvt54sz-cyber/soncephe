@@ -114,11 +114,6 @@ input[type=text]{font:16px Barlow;background:#0f1114;color:var(--ink);border:1px
 .stil.sel{border-color:var(--gold2);box-shadow:0 0 0 2px var(--gold2) inset}
 .steps{margin:6px 0 10px 18px;padding:0;line-height:1.7}
 .tb.dim{filter:brightness(.55)}
-#scope>div{display:none}
-#scope.s-mag .glass,#scope.s-mag .ret,#scope.s-mag .rd{display:block}
-#scope.s-mag .rd{width:4px;height:4px;margin:-2px 0 0 -2px}
-#scope.s-kirmizi .rd{display:block}
-#scope.on .lbl{display:block}
 /* oyun arayüzü */
 #hud{pointer-events:none}
 #hud .p{pointer-events:auto}
@@ -132,16 +127,6 @@ input[type=text]{font:16px Barlow;background:#0f1114;color:var(--ink);border:1px
 .xh i:nth-child(5){left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%}
 .xh.red i{background:#ff4a3a}
 /* dürbün / nişangâh katmanı */
-#scope{position:absolute;inset:0;display:none;pointer-events:none}
-#scope.on{display:block}
-#scope .rd{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#ff2a1a;box-shadow:0 0 6px 2px rgba(255,40,20,.8)}
-#scope .ring{position:absolute;left:50%;top:50%;width:min(calc(var(--vh)*22),160px);height:min(calc(var(--vh)*22),160px);transform:translate(-50%,-50%);border-radius:50%;border:3px solid rgba(20,20,20,.75);box-shadow:0 0 0 1px rgba(255,255,255,.15)}
-#scope .glass{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,transparent 0,transparent calc(var(--vh)*41),rgba(0,0,0,.92) calc(var(--vh)*41.5),#000 calc(var(--vh)*60))}
-#scope .ret{position:absolute;left:50%;top:50%;width:calc(var(--vh)*82);height:calc(var(--vh)*82);transform:translate(-50%,-50%)}
-#scope .ret:before,#scope .ret:after{content:"";position:absolute;background:#111}
-#scope .ret:before{left:50%;top:0;width:2px;height:100%;margin-left:-1px;clip-path:polygon(0 0,100% 0,100% 47%,0 47%,0 53%,100% 53%,100% 100%,0 100%)}
-#scope .ret:after{top:50%;left:0;height:2px;width:100%;margin-top:-1px;clip-path:polygon(0 0,47% 0,47% 100%,0 100%,0 0,53% 0,100% 0,100% 100%,53% 100%)}
-#scope .lbl{position:absolute;left:50%;top:calc(64px + var(--sat));transform:translateX(-50%);font:700 14px Oswald;color:#fff;text-shadow:0 1px 3px #000;opacity:.8}
 .iron{position:absolute;left:50%;top:50%;width:0;height:0}
 .iron:before{content:"";position:absolute;left:-14px;top:2px;width:28px;height:26px;background:#1d1e20;clip-path:polygon(0 0,38% 0,38% 40%,62% 40%,62% 0,100% 0,100% 100%,0 100%)}
 .iron:after{content:"";position:absolute;left:-3px;top:-2px;width:6px;height:16px;background:#2a2b2e;border-top:3px solid #ffd36b}
@@ -279,7 +264,8 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <link rel="stylesheet" href="stil26.css">
 <link rel="stylesheet" href="stil26arac.css">
 <link rel="stylesheet" href="stil26d.css">
-<link rel="stylesheet" href="stil26h.css">
+<link rel="stylesheet" href="stil27b.css">
+<link rel="stylesheet" href="stil26h.css"><link rel="stylesheet" href="stil27.css"><link rel="stylesheet" href="stil27arena.css"><link rel="stylesheet" href="stil29rank.css"><link rel="stylesheet" href="stil29durbun.css">
 </head>
 <body>
 <script>/* ilk kareden itibaren yatay: ayrıntı yatay.js */(function(){var w=innerWidth,h=innerHeight,d=(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)&&h>w*1.05,W=d?h:w,H=d?w:h,r=document.documentElement.style;r.setProperty('--vw',W/100+'px');r.setProperty('--vh',H/100+'px');r.setProperty('--ew',w+'px');var c=document.body.classList;if(d)c.add('don');if(H<=450)c.add('kisa');if(H<=450||W<=700)c.add('dar')})()</script>
@@ -317,7 +303,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <div id="edDim"></div>
 <div id="hud" class="scr">
   <div class="look tc p" id="look"></div>
-  <div id="scope"><div class="glass"></div><div class="ret"></div><div class="rd"></div><div class="lbl" id="scopeLbl"></div></div>
+  <div id="scope"></div>
   <div class="team" id="teamBox"><div class="trow"><i class="tn" id="tNo">1</i><b id="tName">Asker</b><span id="tState">Hayatta</span><div class="thb"><i id="tHp"></i></div></div><div id="mates"></div></div>
   <div class="compass" id="compass">K</div><div id="bolgeT"></div><div id="bolgeU"></div>
   <div class="mmInfo" id="sayac"><span>Kalan<b id="alive">0</b></span><span>Öldürme<b id="kills">0</b></span><em id="clock">17:30</em></div>
@@ -349,7 +335,8 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="tb tc p sg" id="bAim" aria-label="Nişan al" style="--sz:74px;--x:150px;--y:172px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="14" stroke-width="3"/><path d="M24 3v14M24 31v14M3 24h14M31 24h14" stroke-width="2.200"/><path d="M5 5h6L5 11zM43 5h-6l6 6zM5 43h6l-6-6zM43 43h-6l6-6z" fill="currentColor" stroke="none" opacity=".6"/><circle cx="24" cy="24" r="1.800" fill="currentColor" stroke="none"/></svg></button>
   <button class="tb tc p sg" id="bLeanL" aria-label="Sola eğil" style="--sz:38px;--x:210px;--y:196px"><i class="ic hi flip" style="--i:0;--j:1"></i></button>
   <button class="tb tc p sg" id="bLeanR" aria-label="Sağa eğil" style="--sz:38px;--x:210px;--y:150px"><i class="ic hi" style="--i:0;--j:1"></i></button>
-  <button class="tb tc p sg yazi" id="bScope" aria-label="Dürbün değiştir" style="--sz:38px;--x:170px;--y:231px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17.500" fill="none" stroke-width="2.4"/><path d="M24 2.500v7M24 38.500v7M2.500 24h7M38.500 24h7" stroke-width="2.4"/></svg><b id="bScopeT">KN</b></button>
+  <button class="tb tc p sg yazi" id="bScope" aria-label="Dürbün değiştir" style="--sz:38px;--x:170px;--y:231px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17.500" fill="none" stroke-width="2.4"/><path d="M24 2.500v7M24 38.500v7M2.500 24h7M38.500 24h7" stroke-width="2.4"/></svg><b id="bScopeT">DN</b></button>
+  <button class="tb tc p sg yok" id="bYan" aria-label="Yan nişangâh" style="--sz:34px;--x:131px;--y:244px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="22" height="22" rx="6" transform="rotate(45 24 24)" stroke-width="3"/><path d="M17 29l7-8 7 8" stroke-width="3"/><path d="M8 40l7-7" stroke-width="4"/></svg></button>
   <button class="tb tc p sg" id="bBag" aria-label="Çanta" style="--sz:38px;--x:92px;--y:219px"><i class="ic hi" style="--i:2;--j:2"></i></button>
   <button class="tb tc p sg" id="bJump" aria-label="Zıpla / tırman" style="--sz:44px;--x:35px;--y:196px"><i class="ic hi" style="--i:1;--j:0"></i></button>
   <button class="tb tc p sg" id="bCrouch" aria-label="Eğil" style="--sz:44px;--x:84px;--y:170px"><i class="ic hi" style="--i:2;--j:0"></i></button>

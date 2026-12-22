@@ -60,5 +60,7 @@ export class Giris {
     const e = Math.max(-1.15, Math.min(.35, p.pitch)), o1 = P.clone().addScaledVector(y, L * (1.1 - t * .12)).addScaledVector(s, L * (.6 + t * .05)).add(v(0, L * .16, 0)), b = v(-Math.sin(p.yaw) * Math.cos(e), Math.sin(e), -Math.cos(p.yaw) * Math.cos(e)), o2 = P.clone().addScaledVector(b, -L * 1.45).add(v(0, L * .2, 0));
     cam.position.copy(o1).lerp(o2, k); cam.up.set(0, 1, 0); cam.lookAt(P.clone().addScaledVector(b, L * 1.2 * k)); if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); } return true; }
   bitir() { const C = this.C; if (this.uc) C.scene.remove(this.uc); this.uc = null; this.sesU?.stop(); this.sesU = null; this.faz = 'savas'; }
+  // maç bitti: bekleme alanı bellekten çıkar (sonraki maçta yeniden kurulur). Çarpışma kutularını oyun siler.
+  sil() { if (!this.g) return; this.g.removeFromParent(); this.g.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k of ['map', 'normalMap']) m[k]?.dispose(); m.dispose(); } }); this.g = null; }
   kapat() { if (this.g) this.g.visible = false; this.C.worldGroup.visible = true; this.C.el('geri').classList.remove('on', 'uc'); this.C.el('karart').style.opacity = 0; this.bitir(); }
 }

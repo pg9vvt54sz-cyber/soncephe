@@ -7,3 +7,9 @@ uygulama/node_modules/
 unity/
 *.ipa
 *.apk
+uygulama/windows/node_modules/
+uygulama/windows/www/
+uygulama/windows/ortak/
+uygulama/windows/cikti/
+*.exe
+web/**/*.gz

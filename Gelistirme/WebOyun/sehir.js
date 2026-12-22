@@ -31,6 +31,8 @@ const V3 = THREE.Vector3, PB = 115;
 let D = null, R = Math.random;
 // görünürlük mesafeleri (parça kenarına uzaklık, m): K küçük eşya/mobilya · Y büyük model yakın · O orta · A ağaç · E orta boy eşya · I ev içi · G gölge
 const MES = { K: 32, Y: 42, O: 125, A: 95, E: 150, I: 45, G: 40, U: 105 };
+let uzakK = 1; export const mesafe = k => { uzakK = k; }; // grafik düzeyi (duzey.js): sonraki harita kurulumunda geçerli
+function mesKur() { Object.assign(MES, D.TOUCH ? { K: 22, Y: 26, O: 90, A: 65, E: 105, I: 30, G: 24, U: 75 } : { K: 32, Y: 42, O: 125, A: 95, E: 150, I: 45, G: 40, U: 105 }); if (uzakK !== 1) for (const k in MES) if (k !== 'G') MES[k] *= uzakK; }
 const YOL = [], CIZGI = [], KALD = [], HUCRE = [], YER = new Map(), MODELLER = new Map(), KITM = {}, parcalar = new Map(), uyari = new Set();
 const SONRA = [], ATES = [], DUMAN = [], YANIK = [], BOYA = [], YAPI = new Map(), DOLU = new Map(), PARKLAR = [], EVLER = [], DUVAR = [], OZEL = [];
 const ruzgarU = { value: 0 }, efU = { uT: { value: 0 }, uIsik: { value: 1 } };
@@ -74,7 +76,10 @@ function ruzgarla(mat, guc) { if (mat.userData.rz) return; mat.userData.rz = 1;
 #ifdef USE_INSTANCING
   float rzF = uRz * 1.4 + instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.29, rzH = max(0., transformed.y);
   transformed.x += sin(rzF + transformed.y * 0.35) * ${guc.toFixed(4)} * rzH; transformed.z += cos(rzF * 0.8 + transformed.y * 0.2) * ${(guc * 0.6).toFixed(4)} * rzH;
-#endif`); }; mat.needsUpdate = true; }
+#endif`);
+    // yaprak kartının arka yüzü de ön yüz gibi aydınlanır: uzaktaki çalılarda siyah nokta ve karıncalanma olmaz
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+  { vec3 yN = normalize(vNormal); float yD = dot(normal, yN); normal = yD < 0. ? normal - 2. * yD * yN : normal; if (!(dot(normal, normal) > .5)) normal = yN; }`); }; mat.needsUpdate = true; }
 
 // ------------------------------------------------------------------ trafik levhaları (prosedürel: direk + levha, tek atlas)
 const LEVHA = ['P_Levha_Dur', 'P_Levha_Hiz', 'P_Levha_Park', 'P_Levha_Yaya'];
@@ -335,7 +340,7 @@ function suKur() { if (!SU.length) return; const dT = tuval('', 128, (g, n) => {
   const pg = new THREE.PlaneGeometry(2, 2); pg.rotateX(-Math.PI / 2); const im = new THREE.InstancedMesh(pg, new THREE.MeshStandardMaterial({ map: dT, color: 0x39424a, roughness: 0.06, metalness: 0.55, transparent: true, opacity: 0.82, depthWrite: false, envMapIntensity: 1.6, polygonOffset: true, polygonOffsetFactor: -5, polygonOffsetUnits: -5 }), SU.length), m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), yy = new V3(0, 1, 0);
   SU.forEach(([x, z, r, a, e], i) => im.setMatrixAt(i, m4.compose(new V3(x, 0.045, z), q.setFromAxisAngle(yy, a), new V3(r, 1, r * e)))); im.renderOrder = 3; im.frustumCulled = false; D.grup.add(im); }
 export function kur(d) {
-  D = d; R = tohumla(TOHUM); if (D.TOUCH) Object.assign(MES, { K: 22, Y: 26, O: 90, A: 65, E: 105, I: 30, G: 24, U: 75 });
+  D = d; R = tohumla(TOHUM); mesKur();
   kitleriTara(); levhaKur(); anaYollar();
   const BL = bolgelerKur({ ra, ri, sec, olas, K, koy, koyA, kutuG, yapiG, ayir, moloz, agac, cim, cali, serp, ates, duman, yanik, boyaR, boyaD, halka, altBol, kaldirimEsya, cevreDuvar, cadir, cit, parseller, ev, bina, mahalleParsel, nokta, model, SOLUK, ARABA_R, YOL, CIZGI, PARKLAR, OZEL, EVLER, ANA_X, ANA_Z, GEN_X, D: () => D });
   BL.demiryolu(); BL.viyaduk(); sinirDuvari();
@@ -428,14 +433,18 @@ function parcalariKur(evler) { const m4 = new THREE.Matrix4(), q = new THREE.Qua
       ilk.instanceMatrix.needsUpdate = true; ilk.instanceColor.needsUpdate = true; ilk.computeBoundingSphere();
       const pay = sv => { const im = yap(sv); im.instanceMatrix = ilk.instanceMatrix; im.instanceColor = ilk.instanceColor; if (sv.geo === m.sev[0].geo) im.boundingSphere = ilk.boundingSphere; else im.computeBoundingSphere(); return im; };
       const golge = m.boy.y > 0.5 && m.kit !== 'Bitki' && m.kit !== 'Mobilya';
-      if (m.buyuk) { ekle(p, ilk, 0, MES.Y, true); ekle(p, pay(m.sev[1]), MES.Y, MES.O, false); ekle(p, pay(m.sev[2]), MES.O, Infinity, false); }
+      if (m.buyuk) { ekle(p, ilk, 0, MES.Y, true).m = m; ekle(p, pay(m.sev[1]), MES.Y, MES.O, false); ekle(p, pay(m.sev[2]), MES.O, Infinity, false); }
       else if (m.uzak) { ekle(p, ilk, 0, MES.A, true); let u = uzakAgac.get(p); if (!u) uzakAgac.set(p, u = { mat: m.uzak.mat, g: [] }); for (let i = 0; i < a.length; i++) { ilk.getMatrixAt(i, m4); const g = m.uzak.geo.clone().applyMatrix4(m4); for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n); u.g.push(g); } }
       else ekle(p, ilk, 0, m.gor === 0 ? MES.K : m.gor === 1 ? MES.E : Infinity, golge); } }
   for (const [p, u] of uzakAgac) { const me = new THREE.Mesh(mergeGeometries(u.g, false), u.mat); for (const g of u.g) g.dispose(); me.userData.ad = 'uzak-agac'; ekle(p, me, MES.A, Infinity, false); } }
+// büyük yapıların en yakın örneğine uzaklık (doku akışı, akis.js)
+export function yakinlik() { const L = []; for (const [ad, m] of MODELLER) if (m?.buyuk && m.yd !== undefined) L.push([ad, m.yd]); return L; }
+export const uzakSinir = () => MES.O;
 export function guncelle(dt, cam, t, isik) { lodT -= dt;
-  if (lodT <= 0) { lodT = 0.2; const cx = cam.position.x, cy = Math.max(0, cam.position.y - 25), czz = cam.position.z, uzakS = cam.far + 20;
+  if (lodT <= 0) { lodT = 0.2; for (const m of MODELLER.values()) if (m?.buyuk) m.yd = Infinity; const cx = cam.position.x, cy = Math.max(0, cam.position.y - 25), czz = cam.position.z, uzakS = cam.far + 20, YAK = Math.max(1, Math.min(2.2, cam.buyut || 1)); // YAK: dürbünle bakarken uzaktaki yapı yakındaki ayrıntısıyla çizilir (görüş dar olduğu için parça sayısı azdır)
     for (const p of parcalar.values()) { const dx = Math.max(p.x0 - cx, 0, cx - p.x0 - p.B), dz = Math.max(p.z0 - czz, 0, czz - p.z0 - p.B), d = Math.hypot(dx, dz, cy), gz = d < uzakS;
-      for (const k of p.L) { k.o.visible = gz && d >= k.a && d < k.b; if (k.g) k.o.castShadow = d < MES.G; } } }
+      if (d > uzakS + 80) { if (p.gpu && (p.uz = (p.uz || 0) + 1) > 30) { p.gpu = 0; for (const k of p.L) { if (k.o.isInstancedMesh) k.o.dispose(); else if (k.o.userData.ad === 'uzak-agac' || k.o.userData.ev) k.o.geometry.dispose(); } } } else { p.uz = 0; if (gz) p.gpu = 1; } // sisin ötesindeki bölgenin tamponları ekran kartından atılır; yaklaşınca kendiliğinden geri yüklenir
+      for (const k of p.L) { k.o.visible = gz && d / YAK >= k.a && d / YAK < k.b; if (k.g) k.o.castShadow = d < MES.G; if (k.m && d < k.m.yd) k.m.yd = d; } } }
   efU.uT.value = t; efU.uIsik.value = isik; ruzgarU.value = t; }
 
 // şehir dökümü (test/araç): Unity tarafı aynı şehri bu veriden kurar
@@ -490,7 +499,7 @@ export const atesler = () => ATES;
 
 // ------------------------------------------------------------------ ikinci harita (vadi.js) aynı takımı kullanır
 export const TAKIM = { ra, ri, sec, olas, clamp, tohumla, model, koy, koyA, ayir, bosMu, serp, K, agac, cali, cit, ruzgarU, YER, EVLER, SOLUK, YESIL, mobilyaKoy, parcalariKur, parcaAl, ekle, lambaKur, levhaKur, gurultu, MES, efU,
-  basla(d, tohum) { D = d; R = tohumla(tohum); if (D.TOUCH) Object.assign(MES, { K: 22, Y: 26, O: 90, A: 65, E: 105, I: 30, G: 24, U: 75 }); kitleriTara(); levhaKur(); },
+  basla(d, tohum) { D = d; R = tohumla(tohum); mesKur(); kitleriTara(); levhaKur(); },
   bitir() { for (const [ad, a] of YER) SAYIM[ad] = a.length; let iz = 0; for (const [ad, a] of YER) for (const it of a) iz = (iz * 31 + Math.round(it[0] * 100) * 7 + Math.round(it[2] * 100) * 13 + Math.round(it[3] * 1000) + ad.length) | 0; for (const e of EVLER) iz = (iz * 31 + Math.round(e.x * 100) + Math.round(e.z * 100) * 3 + e.w * 5 + e.d * 7 + e.floors) | 0; guncelle(0, { position: new V3(0, 0, 0), far: 420 }, 0, 1);
     return { iz, ev: EVLER.length, parca: parcalar.size, ornek: [...YER.values()].reduce((s, a) => s + a.length, 0), model: YER.size, ates: 0, duman: 0, lamba: D.lamps.length }; } };
 // kullanılmayan büyük modeller (enkazlar vb.) bellekten çıkarken bu modüldeki kayıtları da silinir

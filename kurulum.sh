@@ -25,9 +25,21 @@ if [ "$NODE_OK" -eq 0 ]; then
 fi
 node --version
 
+# Dosyaların sıkıştırılmış kopyaları önceden, düşük öncelikle hazırlanır: oyun süreci dosya sıkıştırmakla uğraşmaz
+nice -n 15 node "$SRC/sunucu/sikistir.js" "$SRC/web" || echo "UYARI: sıkıştırılmış kopyalar hazırlanamadı (oyun yine çalışır)"
+
 echo "==> Dosyalar: $TARGET"
 mkdir -p "$TARGET"
-if [ "$SRC" != "$TARGET" ]; then rsync -a --delete --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' "$SRC"/ "$TARGET"/; fi
+rm -f "$TARGET/web/paket.json" # kopyalama sürerken uygulamalara güncelleme sunulmaz (liste en son yazılır)
+# Güncellemeden önce hesap verisinin yedeği alınır; en yeni 5 yedek tutulur. Geri dönmek için: oyunu durdur, arşivi "$TARGET/sunucu" içine aç, oyunu başlat
+if [ -n "$(ls -A "$TARGET/sunucu/veri" 2>/dev/null)" ]; then
+  YD="${TARGET}_yedek"; mkdir -p "$YD"; chmod 700 "$YD"
+  if tar -C "$TARGET/sunucu" --warning=no-file-changed --exclude='veri/sunucu.log' -czf "$YD/hesaplar-$(date +%Y%m%d-%H%M%S).tar.gz" veri || [ $? = 1 ]; then echo "Hesaplar yedeklendi: $YD"; else echo "HATA: hesaplar yedeklenemedi, kurulum durduruldu (oyun çalışmaya devam ediyor)."; exit 1; fi
+  ls -1t "$YD"/hesaplar-*.tar.gz | tail -n +6 | while read -r E; do rm -f -- "$E"; done
+fi
+if [ "$SRC" != "$TARGET" ]; then rsync -a --delete --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' --exclude '/web/paket.json' "$SRC"/ "$TARGET"/; fi
+# Uygulamaların (APK, IPA, EXE) parçalı güncellemesi için kaynak listesi: her dosyanın yolu, boyutu ve SHA-256 özeti
+node "$TARGET/sunucu/paket_uret.js" "$TARGET/web" "$(cat "$TARGET/uygulama/surum.txt" 2>/dev/null | tr -d ' \r\n')" || echo "UYARI: kaynak listesi üretilemedi (oyun çalışır, uygulamalar güncelleme almaz)"
 cd "$TARGET/sunucu" && npm install --omit=dev --no-audit --no-fund
 id soncephe >/dev/null 2>&1 || useradd --system --no-create-home --shell /usr/sbin/nologin soncephe
 mkdir -p "$TARGET/sunucu/veri"; chmod -R a+rX "$TARGET"; chown -R soncephe: "$TARGET/sunucu/veri"
@@ -78,7 +90,50 @@ if [ -n "$DOMAIN" ]; then
   KORU=""; CV="$(caddy version 2>/dev/null | sed 's/^v//; s/[^0-9.].*//')"; if [ -n "$CV" ] && [ "$(printf '2.7.0\n%s\n' "$CV" | sort -V | head -1)" = "2.7.0" ]; then KORU=" {
 		stream_close_delay 1h
 	}"; fi
-  cat > "$SC" <<EOF
+  # Oyun dosyalarını Caddy diskten verir; oyun sürecine yalnız bağlantı, hesap ve sağlık istekleri gider.
+  caddy_yaz() { if [ "$1" = ayri ]; then cat > "$SC" <<EOF
+$DOMAIN {
+	@ses path /rtc /rtc/*
+	handle @ses {
+		reverse_proxy 127.0.0.1:7880
+	}
+	@oyun path /ws /api/* /saglik
+	handle @oyun {
+		reverse_proxy 127.0.0.1:$PORT$KORU
+	}
+	handle {
+		root * $TARGET/web
+		header X-Content-Type-Options nosniff
+		@kisa not path /mj/* /m/* /s/* /img/* /lib/*
+		header @kisa Cache-Control no-cache
+		@uzun path /mj/* /m/* /s/* /img/* /lib/*
+		header @uzun Cache-Control "public, max-age=604800"
+		header /sw.js Service-Worker-Allowed /
+		@uyg header_regexp Origin ^(soncephe://oyun|capacitor://localhost|ionic://localhost|https?://localhost)\$
+		header @uyg Access-Control-Allow-Origin {http.request.header.Origin}
+		header @uyg Access-Control-Expose-Headers "Content-Range, Content-Length, ETag"
+		header @uyg +Vary Origin
+		@sor method OPTIONS
+		handle @sor {
+			header Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+			header Access-Control-Allow-Headers Range
+			header Access-Control-Max-Age 86400
+			respond 204
+		}
+		@aralik header Range *
+		handle @aralik {
+			file_server
+		}
+		handle {
+			encode gzip
+			file_server {
+				precompressed gzip
+			}
+		}
+	}
+}
+EOF
+  else cat > "$SC" <<EOF
 $DOMAIN {
 	encode gzip
 	@ses path /rtc /rtc/*
@@ -86,13 +141,19 @@ $DOMAIN {
 	reverse_proxy 127.0.0.1:$PORT$KORU
 }
 EOF
-  chmod 644 "$SC"
+  fi; chmod 644 "$SC"; }
+  caddy_yenile() { if [ -d /run/systemd/system ]; then systemctl enable caddy >/dev/null; systemctl reload-or-restart caddy; else caddy reload --config "$CF" 2>/dev/null || caddy start --config "$CF"; fi; }
+  caddy_yaz ayri
+  if ! caddy validate --config "$SC" --adapter caddyfile >/dev/null 2>&1; then caddy_yaz tek; fi
   if ! grep -qxF "import $SC" "$CF"; then node "$TARGET/sunucu/caddy_ayar.js" "$CF" "$DOMAIN" "$SC"; fi
   if ! caddy validate --config "$CF" --adapter caddyfile >/dev/null 2>&1; then
     cp -p "$CF.yedek-$ZAMAN" "$CF"; cp -p "$SC.yedek-$ZAMAN" "$SC"
     echo "HATA: Caddy ayarı doğrulanamadı; eski ayar geri yüklendi. Oyun sunucusu çalışıyor ama HTTPS ayarı değişmedi."; exit 1
   fi
-  if [ -d /run/systemd/system ]; then systemctl enable caddy >/dev/null; systemctl reload-or-restart caddy; else caddy reload --config "$CF" 2>/dev/null || caddy start --config "$CF"; fi
+  caddy_yenile
+  # Caddy dosyaları okuyamıyorsa (izin vb.) eski düzene dönülür: site açık kalır
+  sleep 2; KOD="$(curl -s -o /dev/null -m 10 -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/index.html" || true)"
+  case "$KOD" in 403|404|500) echo "UYARI: Caddy oyun dosyalarını okuyamadı ($KOD); dosyaları oyun sunucusu verecek."; caddy_yaz tek; caddy_yenile;; esac
   # Sesli konuşma sunucusu (LiveKit, ücretsiz, bu makinede). Kurulamazsa oyun etkilenmez. İstemiyorsan: SES=0 bash kurulum.sh alan.adi
   if [ "${SES:-1}" = 1 ] && [ -d /run/systemd/system ]; then
     if bash "$TARGET/livekit_kur.sh" "$DOMAIN"; then systemctl restart soncephe; else echo "Sesli konuşma sunucusu kurulamadı; oyun, yalnız takıma açık eski ses yoluyla çalışmayı sürdürür."; fi

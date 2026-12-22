@@ -7,24 +7,34 @@ import { RoomEnvironment } from './lib/x/environments/RoomEnvironment.js';
 import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { haritaKur } from './harita.js';
 import { KARLAR, karTemiz, sivilMi } from './karakterler.js';
-import { macGanimet } from './ganimet.js';
+import { macGanimet, botDurbun } from './ganimet.js'; import * as DR from './durbun.js'; import { durbunCantaKur, durbunMu } from './durbuncanta.js'; import { optikKur, DEGISKEN } from './optik.js';
 import { buildHouse, makeMaterials, temizMalzeme } from './evler.js';
 import * as KV from './kavrama.js';
 import * as KD from './kademe.js';
 import * as DS from './desen.js';
+import * as BV from './bicakvur.js';
+import './kaydir.js';
+import { efektKur } from './efekt.js';
+import { eldivenGiy } from './eldiven.js';
 import { seritKur } from './serit.js';
 import { bolgeCizKur } from './bolgeciz.js';
+import { pusulaKur } from './pusula.js';
+import { tuslarKur } from './tuslar.js';
+import { depoKur } from './depo.js';
+import { pencereKur } from './pencere.js';
+import { BOYUT, DIGER } from './boyut.js';
 import { SEHIR, HARITALAR, haritaAc, haritaTemiz, haritaBilgi, modelBirak } from './haritalar.js';
 import { Kalite } from './kalite.js';
+import { DUZEY, OTO, ULTRA, FPS, eskiDuzey, yakinFps, duzeyTemiz, cihazDuzey, cihazBilgi, Otomatik, KareSinir } from './duzey.js';
 import { KITLER } from './kitveri.js';
-import { dokuYukle } from './doku.js';
+import { dokuYukle, dokuBirak } from './doku.js';
 import { EK, ekranOlc, nok, kutu } from './yatay.js';
 import { yerdeKur } from './yerde.js';
 import { Jiroskop } from './jiroskop.js';
 import { ESYA, EK_YUVA, YUVALAR, CAP, KAPASITE, silahDegeri, yuk, sigar, ekModel, cantaKur, mermiEkle, mermiKur, mermiRenk, mermiImg } from './canta.js';
 import { Sandiklar, botIcerik, oyuncuIcerik, paketle, paketAc } from './sandik.js';
 import { golgeKur } from './golge.js';
-import { hareketKur, EVRE, havaDurum, havaUzak, havaPoz, havaBitti, ruzgarKur, deparKam } from './hareket.js';
+import { hareketKur, EVRE, ivmeEgim, havaDurum, havaUzak, havaPoz, havaBitti, ruzgarKur, deparKam } from './hareket.js';
 import { EQ0, KATALOG, giydir, kemikSakla, kodla, coz } from './kiyafet.js';
 import { Parasut } from './parasut.js';
 import { sisKur, sisModel, SIS } from './sis.js';
@@ -32,21 +42,28 @@ import { gormeKur } from './gorme.js';
 import { takipKur } from './takip.js';
 import { sosyalKur } from './sosyal.js';
 import { macKur } from './mac.js';
+import { arenaKur } from './arenaui.js';
 import { seslerKur } from './sesler.js';
 import { sohbetKur } from './sohbet.js';
 import { Takim, evTemiz } from './takim.js';
 import { Giris, BEKLE, rota } from './giris.js';
-import { Bellek, bellekKur, sirada, glbAc, modelHafiflet, Bekci } from './bellek.js';
+import { Bellek, bellekKur, sirada, glbAc, modelHafiflet, kirp, Bekci } from './bellek.js';
 import { izinIste, izinAcik } from './izin.js';
 import { kaskAyir, gozlukGuncelle, pozlama, macSaat } from './gece.js';
 import { modelIndir, toplam, inen } from './yukle.js';
+import { modelAc, modelYol } from './ikili.js';
+import { havuzKur } from './havuz.js';
+import { DokuAkis } from './akis.js';
 import { Ara } from './ara.js';
+import { lodYukle, lodSec, kareBasi, pikselBoy, ekranda, animAra, lodDurum } from './karlod.js';
 import { gostergeKur } from './gosterge.js';
 import { sayfalarKur } from './sayfalar.js';
+import { rutbeKur } from './rutbe.js';
 const SILAH = KV.SILAH, UZUN = ['M416', 'AKM', 'M16', 'VZ61', 'R870', 'M60', 'KSR29'];
 
 const $ = id => document.getElementById(id);
-const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
+// kontrol şekli: ayardan seçilebilir; otomatikte ince imleçli (fareli) bilgisayar dokunmatik ekranlı olsa da klavye-fare sayılır
+const TOUCH = (() => { let k = ''; try { k = JSON.parse(localStorage.getItem('sc_ayarlar') || '{}').kontrolT; } catch {} if (location.search.includes('telefon') || k === 'dokun') return true; if (k === 'kf' || location.search.includes('bilgisayar')) return false; return matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches); })();
 if (TOUCH) document.body.classList.add('touch');
 const TEST = location.hash.startsWith('#test'), GIRIS_VAR = location.hash !== '#test', SILAHLI = TEST && (!GIRIS_VAR || location.search.includes('silahli')); // '#test': yalnız otomatik testler (girişi atlar)
 const tohumla = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; };
@@ -66,19 +83,19 @@ if (prof.name === 'Asker' && !prof.adT) prof.name = 'AG SOBHET';
 function profDuzelt() { prof.kp = Math.max(0, +prof.kp || 0); prof.kpEn = Math.max(prof.kp, +prof.kpEn || 0); if (!prof.sd || typeof prof.sd !== 'object') prof.sd = {}; prof.eq = { ...EQ0, ...(prof.eq || {}) }; if (!Number.isFinite(prof.deaths)) prof.deaths = Math.max(0, prof.matches - prof.wins); if (!UZUN.includes(prof.weapon)) prof.weapon = 'M416'; if (!UZUN.includes(prof.weapon2) || prof.weapon2 === prof.weapon) prof.weapon2 = prof.weapon === 'AKM' ? 'M416' : 'AKM'; }
 profDuzelt();
 // hassasiyet yüzdeleri (tasarımdaki varsayılanlar): [dürbün modu, ateş]
-const SENS_DEF = { tpp: 120, fpp: 90, tppOmuz: 120, fppOmuz: 91, demir: [70, 70], kirmizi: [70, 70], x2: [65, 65], x3: [70, 70], x4: [72, 72], x6: [75, 75], x8: [75, 75] };
-const GYRO_DEF = { tpp: 120, fpp: 120, demir: 100, kirmizi: 100, x2: 90, x3: 80, x4: 70, x6: 60, x8: 50 };
-const SCOPES = { demir: ['Demir nişangâh', 1.2, 'DN'], kirmizi: ['Kırmızı nokta', 1.35, 'KN'], x2: ['2x dürbün', 2, '2x'], x3: ['3x dürbün', 3, '3x'], x4: ['4x dürbün', 4, '4x'], x6: ['6x dürbün', 6, '6x'], x8: ['8x dürbün', 8, '8x'] };
-const GFX = [[0.6, 0], [0.8, 512], [1, 1024], [1.3, 1024], [1.6, 2048], [2, 2048]], GFX_N = ['Süper Akıcı', 'Akıcı', 'Dengeli', 'HD', 'HDR', 'Ultra HD'];
-const FPS_O = [[20, 'Güç Tasarrufu'], [25, 'Orta'], [30, 'Yüksek'], [40, 'Aşırı Yüksek'], [60, 'Aşırı'], [90, '90 FPS'], [120, '120 FPS']];
-const GPREF = { grafik: ['Daha İyi Grafikler', 4, 30], dengeli: ['Dengeli', 2, 40], kare: ['Daha İyi Kare Hızı', 1, 60], ozel: ['Özelleştir'] };
+const SENS_DEF = { tpp: 120, fpp: 90, tppOmuz: 120, fppOmuz: 91, demir: [70, 70], kirmizi: [70, 70], holo: [70, 70], yan: [75, 75], x2: [65, 65], x3: [70, 70], x4: [72, 72], x6: [75, 75], x8: [75, 75] };
+const GYRO_DEF = { tpp: 120, fpp: 120, demir: 100, kirmizi: 100, holo: 100, yan: 105, x2: 90, x3: 80, x4: 70, x6: 60, x8: 50 };
+const SCOPES = { demir: ['Demir nişangâh', 1.2, 'DN'], kirmizi: ['Kırmızı nokta', 1.35, 'KN'], holo: ['Holografik nişangâh', 1.35, 'HN'], yan: ['Yan nişangâh', 1.25, 'YN'], x2: ['2x dürbün', 2, '2x'], x3: ['3x dürbün', 3, '3x'], x4: ['4x dürbün', 4, '4x'], x6: ['6x dürbün', 6, '6x'], x8: ['8x dürbün', 8, '8x'] };
+const FPS_O = FPS.map(f => [f, f + ' FPS']);
+const GPREF = { grafik: ['Daha İyi Grafikler', 3, 30], dengeli: ['Dengeli', 2, 45], kare: ['Daha İyi Kare Hızı', 1, 60], ozel: ['Özelleştir'] };
 const STIL = { klasik: ['Klasik', 'none'], renkli: ['Renkli', 'saturate(1.35) contrast(1.05)'], gercekci: ['Gerçekçi', 'saturate(.88) contrast(1.12) brightness(.97)'], yumusak: ['Yumuşak', 'contrast(.9) brightness(1.06) saturate(.92)'], sinematik: ['Sinematik', 'contrast(1.15) saturate(.8) sepia(.18) brightness(.95)'] };
-const GFX_DEF = { gpref: 'ozel', gfxS: 5, gfxL: 5, fpsS: 60, fpsL: 60, fpsMode: 'akilli', stil: 'klasik', bright: 1.15, fov: 72, viewDist: 1.25, shadows: true, aa: true };
+const GFX_DEF = { gpref: 'ozel', gfxS: OTO, gfxL: OTO, fpsS: 60, fpsL: 60, fpsMode: 'akilli', stil: 'klasik', bright: 1.15, fovT: 80, fovF: 90, viewDist: 1.25, shadows: true, aa: true };
 const _st = store.get('ayarlar', {});
 const settings = Object.assign({ sesDuzey: 1, mikDuzey: 1, adimVol: 0.9, aracVol: 0.9, muzikVol: 0.5, uiVol: 0.7, hopKapali: false, kanal: 'takim', sesMod: 'surekli', mod: 'manga', doldur: true, vertMul: 1, invert: false, gyroMode: 'kapali', gyroInvX: false, gyroInvY: false, gtab: 'savas', ...GFX_DEF,
-  hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, aimMode: 'dokun', leanAds: true, kosHas: 45, bellek: false, startCam: 'tpp', rotMap: true,
-  btnScale: 1, btnAlpha: 0.85, joySize: 1, vol: 0.8, sfxVol: 1, ambVol: 0.8, hudP: null }, _st); settings.muted = false; settings.sesDuzey = Math.min(1, settings.sesDuzey ?? 1); // hoparlör artık yalnız oyuncu seslerini kapatır
-if (_st.gv !== 20) { settings.gv = 20; settings.gfxS = settings.gfxL = 5; settings.bellek = false; } // eski sürümler grafik düzeyini kendiliğinden düşürüp kaydediyordu: bir kez en yükseğe alınır
+  hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, aimMode: 'dokun', leanAds: true, kosHas: 45, bellek: false, startCam: 'tpp', rotMap: true, kontrolT: 'oto', fareHiz: 1, fareHam: false, tusGoster: true, pcButon: false, tus: {},
+  zoomS: { x6: 6, x8: 8 }, btnScale: 1, btnAlpha: 0.85, joySize: 1, vol: 0.8, sfxVol: 1, ambVol: 0.8, hudP: null }, _st); settings.muted = false; settings.sesDuzey = Math.min(1, settings.sesDuzey ?? 1); // hoparlör artık yalnız oyuncu seslerini kapatır
+if (_st.gv !== 28) { if (_st.gv === 20) for (const k of ['gfxS', 'gfxL']) settings[k] = _st[k] == null || _st[k] === 5 ? OTO : eskiDuzey(_st[k]); /* 5 eski varsayılandı: cihaza göre Otomatik */ else { settings.gfxS = settings.gfxL = OTO; settings.bellek = false; } settings.gv = 28; }
+for (const k of ['gfxS', 'gfxL']) settings[k] = duzeyTemiz(settings[k]); for (const k of ['fpsS', 'fpsL']) settings[k] = yakinFps(settings[k]);
 settings.sx = Object.assign(JSON.parse(JSON.stringify(SENS_DEF)), _st.sx || {});
 settings.gx = Object.assign({}, GYRO_DEF, _st.gx || {});
 for (const k of ['sens', 'aimSens', 'fireSens', 'scope2', 'scope4', 'gyroSens', 'gyroAimSens', 'quality', 'autoGfx', 'fps']) delete settings[k];
@@ -94,7 +111,7 @@ const saveProf = () => { prof.sv = Date.now(); store.set('profil', prof); if (wi
 function hesapVeri() { const { bellek, gtab, ...s } = settings; return JSON.parse(JSON.stringify({ ...prof, ay: { t: settings.ts || 0, s, f: typeof FR === 'undefined' ? null : FR } })); }
 const AYAR_V = JSON.parse(JSON.stringify(settings));
 function ayarAl(ay) { if (!ay || typeof ay !== 'object' || !ay.s || typeof ay.s !== 'object' || !((+ay.t || 0) > (settings.ts || 0))) return false; let s = ay.s; const m = (a, b) => { for (const k in a) if (Array.isArray(a[k]) ? Array.isArray(b?.[k]) && b[k].length === a[k].length && b[k].every(Number.isFinite) : Number.isFinite(b?.[k])) a[k] = b[k]; };
-  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
+  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? s.gv === 28 ? duzeyTemiz(s[k]) : s[k] === 5 ? OTO : eskiDuzey(s[k]) : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
   if (s.hudYedek && typeof s.hudYedek === 'object') settings.hudYedek = s.hudYedek; if (!(s.v >= 21)) { if (s.hudP) settings.hudYedek = s.hudP; s = { ...s, hudP: null }; }
   if (s.hudP === null) settings.hudP = null; else if (typeof s.hudP === 'object') { const o = {}; for (const id of ED_IDS) { const c = s.hudP[id], y = q => Array.isArray(q) && ['b', 's', 'o'].includes(q[0]) && Number.isFinite(q[1]); if (c && y(c.x) && y(c.y)) o[id] = { x: c.x.slice(0, 2), y: c.y.slice(0, 2), s: clamp(+c.s || 1, 0.5, 2), a: clamp(+c.a || 1, 0.15, 1), ...(c.g ? { g: 1 } : {}) }; } settings.hudP = Object.keys(o).length ? o : null; }
   settings.ts = +ay.t; store.set('ayarlar', settings); if (ay.f && typeof ay.f === 'object' && typeof FR !== 'undefined' && !Object.keys(FR.list).length) { for (const y of ['list', 'out', 'red']) for (const g in ay.f[y] || {}) if (GID_RE.test(g)) FR[y][g] = { n: cleanName(ay.f[y][g]?.n) }; saveFr(); }
@@ -104,7 +121,7 @@ function ayarBulut() { if (window.SC_VPS || typeof NET === 'undefined' || !NET.d
 // sunucudaki hesap profili daha yeniyse onu kullan (uygulama silinip yeniden kurulduğunda ilerleme geri gelir)
 // ad en son hangi cihazda değiştirildiyse o geçerlidir (adT). Kayıt: cihaz + sunucudaki kendi kaydın / hesabın
 function adAl(n, t) { if (!Number.isFinite(t) || t <= (prof.adT || 0) || typeof n !== 'string') return false; prof.name = cleanName(n); prof.adT = t; store.set('profil', prof); try { refreshProfile(); } catch {} return true; }
-function onAcct(a) { if (!a) return; setTimeout(() => { kisiSon = ''; kisiYolla(); }, 0); const eskiAd = [prof.name, prof.adT || 0]; if (a.prof?.ay && ayarAl(a.prof.ay)) toast('Kayıtlı ayarların yüklendi'); if (a.prof && typeof a.prof === 'object') delete a.prof.ay; if (a.prof && typeof a.prof === 'object' && (a.prof.sv || 0) > (prof.sv || 0)) { Object.assign(prof, a.prof); if (eskiAd[1] > (a.prof.adT || 0)) { prof.name = eskiAd[0]; prof.adT = eskiAd[1]; setTimeout(saveProf, 0); } profDuzelt(); store.set('profil', prof); try { refreshProfile(); } catch {} } else { if (a.prof) adAl(a.prof.name, a.prof.adT); saveProf(); } if (a.prof) { prof.kp = +a.prof.kp || 0; prof.kpEn = Math.max(prof.kp, +a.prof.kpEn || 0); try { refreshProfile(); benDs(); } catch {} } }
+function onAcct(a) { if (!a) return; setTimeout(() => { kisiSon = ''; kisiYolla(); }, 0); const eskiAd = [prof.name, prof.adT || 0]; if (a.prof?.ay && ayarAl(a.prof.ay)) toast('Kayıtlı ayarların yüklendi'); if (a.prof && typeof a.prof === 'object') delete a.prof.ay; if (a.prof && typeof a.prof === 'object' && (a.prof.sv || 0) > (prof.sv || 0)) { Object.assign(prof, a.prof); if (eskiAd[1] > (a.prof.adT || 0)) { prof.name = eskiAd[0]; prof.adT = eskiAd[1]; setTimeout(saveProf, 0); } profDuzelt(); store.set('profil', prof); try { refreshProfile(); } catch {} } else { if (a.prof) adAl(a.prof.name, a.prof.adT); saveProf(); } if (a.prof) { prof.kp = +a.prof.kp || 0; prof.kpEn = Math.max(prof.kp, +a.prof.kpEn || 0); for (const k of ['kn', 'enk', 'cv', 'cr']) if (a.prof[k] != null) prof[k] = a.prof[k]; try { refreshProfile(); benDs(); } catch {} } }
 addEventListener('sc-acct', e => onAcct(e.detail)); if (window.SC_ACCT) setTimeout(() => onAcct(window.SC_ACCT), 0);
 const xpFor = l => 400 + (l - 1) * 150;
 function addXp(n) { prof.xp += n; while (prof.xp >= xpFor(prof.level) && prof.level < 100) { prof.xp -= xpFor(prof.level); prof.level++; } }
@@ -114,7 +131,7 @@ window.claude?.hot?.snapshot?.(() => ({ prof, settings }));
 const canvas = $('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: settings.aa, alpha: true, powerPreference: 'high-performance' });
 renderer.setClearColor(0x000000, 0);
-canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); BEKCI.ekranKoptu(); setTimeout(() => location.reload(), 400); }); // bırakılan doku kopyaları geri yüklenemez: temiz açılış
+canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); BEKCI.ekranKoptu(); const ac = () => setTimeout(() => location.reload(), 400); if (document.hidden) document.addEventListener('visibilitychange', ac, { once: true }); else ac(); }); // bırakılan doku kopyaları geri yüklenemez: temiz açılış
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.debug.checkShaderErrors = false; // hata denetimi her yeni gölgelendiricide ekran kartını bekletir (anlık donma)
 renderer.toneMapping = THREE.CustomToneMapping; // ACES + gece görüşü (gece.js)
@@ -122,13 +139,18 @@ renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 let kaliteB = { olcek: 1, golge: 1 }, golgeSay = 0;
-const kalite = new Kalite(b => { kaliteB = b; const [pr] = GFX[clamp(settings.gfxS, 0, 5)]; if (gfxCtx === 'savas') renderer.setPixelRatio(pikselOran(pr, b.olcek)); });
+const kalite = new Kalite(b => { kaliteB = b; if (gfxCtx === 'savas') renderer.setPixelRatio(pikselOran(prSinir(), b.olcek)); });
+// Otomatik düzey: cihazın ekran kartı, belleği ve çekirdeğine göre (denemelerde en yüksek; ?oto ile gerçek algılama)
+const CIHAZ = cihazDuzey(cihazBilgi(renderer.getContext(), TOUCH)); if (TEST && !location.search.includes('oto')) CIHAZ.d = ULTRA;
+const OTOD = new Otomatik({ store, cihaz: CIHAZ }), gfxSec = c => c === 'lobi' ? settings.gfxL : settings.gfxS, gfxDuzey = (c = gfxCtx) => gfxSec(c) === OTO ? OTOD.d : gfxSec(c);
+const prSinir = () => { const d = DUZEY[gfxDuzey()]; return gfxSec(gfxCtx) === OTO ? Math.min(2, d.pr) : d.pr; }, kisilir = () => gfxSec('savas') === OTO || !!DUZEY[gfxDuzey('savas')].kis;
+kalite.dinle = (sn, fps, hedef, dayandi) => settings.gfxS === OTO && OTOD.olc(sn, fps, hedef, dayandi) && (applyQuality(), true);
 // uyarlama en çok buraya kadar iner: görüntü bulanıklaşmaz. Kullanıcının seçtiği grafik düzeyi hiçbir zaman kendiliğinden değişmez.
-function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr); return Math.max(t * olcek, Math.min(t, 1.3)); }
+function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * olcek, Math.min(t, 1.3)); }
 renderer.shadowMap.autoUpdate = false;
 function applyQuality() {
-  const lv = clamp(gfxCtx === 'lobi' ? settings.gfxL : settings.gfxS, 0, 5), [pr, sh] = GFX[lv];
-  renderer.setPixelRatio(pikselOran(pr, gfxCtx === 'savas' ? kaliteB.olcek : 1)); golgeSay = 0;
+  const lv = gfxDuzey(), sh = gfxSec(gfxCtx) === OTO ? Math.max(512, DUZEY[lv].golge) : DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; // Ultra: hiçbir kısma yok
+  renderer.setPixelRatio(pikselOran(pr, gfxCtx === 'savas' ? kaliteB.olcek : 1)); golgeSay = 0; SEHIR.mesafe?.(DUZEY[lv].uzak);
   renderer.shadowMap.enabled = sh > 0 && settings.shadows;
   if (sun) { sun.castShadow = sh > 0 && settings.shadows && gfxCtx === 'savas'; sun.shadow.mapSize.set(sh || 512, sh || 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
   const f = STIL[settings.stil]?.[1] || 'none'; canvas.style.filter = f === 'none' ? '' : f; const la = document.getElementById('lobiArka'); if (la) la.style.filter = canvas.style.filter;
@@ -157,7 +179,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(600, 32, 16), new THREE.Shad
 sky.renderOrder = -1; sky.frustumCulled = false;
 scene.add(sky);
 scene.fog = new THREE.Fog(0x8a6a50, 60, 330); skyU.sisC.value = scene.fog.color;
-const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+const pmrem = new THREE.PMREMGenerator(renderer); scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture; pmrem.dispose(); // ara yüzey (6 MB) bir kez gerekir
 const hemi = new THREE.HemisphereLight(0xffd9b0, 0x3a3128, 0.8); scene.add(hemi);
 var sun = new THREE.DirectionalLight(0xffc58a, 2.2);
 sun.castShadow = true;
@@ -170,7 +192,7 @@ applyQuality();
 const loader = new GLTFLoader();
 const ASSETS = {}, PEND = {};
 const LOBBY_SET = ['Erkek', 'Techizat', 'AnimEk', 'AnimTabanca', 'M416', 'Kask']; // seçiliyse Askim/Kopek de eklenir
-const GAME_SET = ['Askim', 'Kopek', 'Harabe_Apt_1', 'Harabe_Apt_2', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Tererist', 'AKM', 'M1911', 'M16', 'VZ61', 'R870', 'M60', 'KSR29', 'Bicak', 'ElBombasi', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1',
+const GAME_SET = ['Askim', 'Kopek', 'Durbunler', 'Harabe_Apt_1', 'Harabe_Apt_2', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Tererist', 'AKM', 'M1911', 'M16', 'VZ61', 'R870', 'M60', 'KSR29', 'Bicak', 'ElBombasi', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1',
   'ZirhliArac', 'AskeriKamyon', 'Toros', 'Motosiklet', 'NakliyeUcagi', 'Helikopter', 'Helikopter_Enkaz_1', 'Kum_Torbasi_Siper_1', 'Ucak_Parca_1', 'Traktor', 'Uzak', 'Ganimet_Sandigi', ...KITLER.map(k => 'Kit_' + k)];
 const SIZE = { // metre: [ölçüt, değer]  (Tripo/araç ölçüleri Unity projesinden)
   Erkek: ['h', 1.8], Askim: ['h', 1.7], Tererist: ['h', 1.8], Can: ['h', 1.8], Mert: ['h', 1.8], Elif: ['h', 1.7], Kopek: ['h', 0.85], Kask: ['m', 0.3], M416: ['m', 0.82], AKM: ['m', 0.88], M1911: ['m', 0.239],
@@ -179,10 +201,10 @@ const SIZE = { // metre: [ölçüt, değer]  (Tripo/araç ölçüleri Unity proj
   ZirhliArac: ['m', 6.2], AskeriKamyon: ['m', 7], Toros: ['m', 4.4], SporAraba: ['m', 4.5], Hatchback: ['m', 4.1], Motosiklet: ['m', 2.1], NakliyeUcagi: ['m', 36], Helikopter: ['m', 16], Helikopter_Enkaz_1: ['m', 17], Kum_Torbasi_Siper_1: ['m', 4.2], Ucak_Parca_1: ['m', 13], Traktor: ['m', 3.7], Ganimet_Sandigi: ['m', .96]
 };
 // Bir dosya bozuksa oyun yine açılır: yerine sade bir vekil konur. Bağlantı kesikse hata + TEKRAR DENE gösterilir.
-function vekilModel(n) { if (n === 'Kopek' || n === 'AnimTabanca') return null; if (n === 'Kask' || n === 'Bicak' || n === 'ElBombasi') { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(n === 'Kask' ? 0.15 : 0.035, 14, 8), new THREE.MeshStandardMaterial({ color: 0x3f443a, roughness: 0.8 }))); return { scene: g, animations: [] }; } if (n.startsWith('Kit_') || n === 'Uzak') return { scene: new THREE.Group(), animations: [] };
+function vekilModel(n) { if (n === 'Kopek' || n === 'AnimTabanca') return null; if (n === 'Durbunler') return { scene: new THREE.Group(), animations: [] }; if (n === 'Kask' || n === 'Bicak' || n === 'ElBombasi') { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.SphereGeometry(n === 'Kask' ? 0.15 : 0.035, 14, 8), new THREE.MeshStandardMaterial({ color: 0x3f443a, roughness: 0.8 }))); return { scene: g, animations: [] }; } if (n.startsWith('Kit_') || n === 'Uzak') return { scene: new THREE.Group(), animations: [] };
   if (['Askim', 'Tererist'].includes(n) || sivilMi(n)) return ASSETS.Erkek; if (SILAH[n]) return ASSETS.M416; if (!SIZE[n] || n === 'Erkek') return undefined; const s = new THREE.Group(); s.add(new THREE.Mesh(new THREE.BoxGeometry(1, 0.6, 1), new THREE.MeshStandardMaterial({ color: 0x6d6a64, roughness: 0.95 }))); return { scene: s, animations: [] }; }
 async function modelAl(n) {
-  try { const A = await modelIndir(n, async buf => modelHafiflet(n, await new Promise((res, rej) => loader.parse(glbAc(buf), '', res, rej)), renderer)); ASSETS[n] = A; if (n === 'Kask') kaskAyir(A.scene, normalized('Kask')); }
+  try { const A = await modelIndir(n, async buf => modelHafiflet(n, await modelAc(buf, glbAc, loader, renderer, TOUCH), renderer)); ASSETS[n] = A; if (n === 'Kask') kaskAyir(A.scene, normalized('Kask')); else if (n === 'Durbunler') DR.paketKur(A); else if (SILAH[n]) DR.modelKur(n, A.scene, normalized); }
   catch (e) { const v = e.dosya ? vekilModel(n) : undefined; if (v === undefined) throw e; console.warn('model açılamadı, vekil kullanılıyor:', e.message); if (v) ASSETS[n] = v; } }
 async function loadSet(names, label, onP) { const top = toplam(names), say = () => onP(inen(names, n => !!ASSETS[n]), top), z = setInterval(say, 150); say();
   try { await Promise.all(names.map(n => ASSETS[n] ? null : (PEND[n] ??= sirada(() => modelAl(n)).catch(e => { delete PEND[n]; throw e; })))); } finally { clearInterval(z); } onP(top, top); }
@@ -237,7 +259,7 @@ const LIB_OVERRIDE = new Set(['Idle', 'Walk_F', 'Run_F', 'Crouch_Idle', 'Crouch_
 // CMU çömelme yan/geri kayıtları yeterince çömelik değil (kalça 0,42-0,46; doğrusu 0,28): karakter ayağa kalkmış görünür, kullanılmaz
 const LIB_SKIP = new Set(['Crouch_Walk_B', 'Crouch_Walk_L', 'Crouch_Walk_R']);
 // kliplerin ölçülen gerçek gidiş yönü (0 ileri, + sağ; radyan): bacak yönü bu farkla düzeltilir, ayak yana kaymaz
-const KLIP_YON = { Walk_F: 0, Run_F: 0, Crouch_Walk_F: -0.157, Walk_R: 1.798, Walk_L: -1.798, Walk_B: Math.PI };
+const KLIP_YON = { Walk_F: 0, Run_F: 0, Crouch_Walk_F: -0.157, Walk_R: 1.798, Walk_L: -1.798, Walk_B: Math.PI, Run_B: Math.PI };
 // klibin sağ-sol aynası: her kemiğin duruştan sapması dünya uzayında YZ düzlemine göre yansıtılıp karşı kemiğe verilir
 function aynaKlip(c, ad, kaynak) {
   const kok = kaynak.clone(true), K = {}; kok.traverse(o => { if (o.isBone) K[o.name] = o; }); kok.updateMatrixWorld(true); const Q = () => new THREE.Quaternion(), es = n => n.startsWith('Left_') ? 'Right_' + n.slice(5) : n.startsWith('Right_') ? 'Left_' + n.slice(6) : n;
@@ -256,18 +278,21 @@ function libClips() { if (LIBC) return LIBC; const A = ASSETS.AnimEk; if (!A) re
   return LIBC; }
 // başaşağı dalış: serbest düşüş klibinin gövde yönü, ayakta duruşun düz bacakları ve yana yapışık kollarıyla
 function dalisKlip(ff, id) { const t = [], q = new THREE.Quaternion(), h = new THREE.Quaternion(); for (const k of ff.tracks) { const i = id.tracks.find(x => x.name === k.name), y = k.clone(); if (i && k.name.endsWith('.quaternion') && !/hips|root|armature|pelvis/i.test(k.name)) { h.fromArray(i.values, 0); const pay = /arm|hand|leg|foot|toe/i.test(k.name) ? 0.86 : 0.6; for (let n = 0; n < y.values.length; n += 4) { q.fromArray(y.values, n).slerp(h, pay); q.toArray(y.values, n); } } t.push(y); } return new THREE.AnimationClip('Dive', ff.duration, t); }
+// bıçak klibi: gövde ve baş dik duruşa yaklaştırılır (yana kapanmasın); dönüşü kavrama.js verir
+function bicakKlip(k, id) { const q = new THREE.Quaternion(), h = new THREE.Quaternion(), c = k.clone(); for (const t of c.tracks) { const pay = /^(Neck|Head)\.q/.test(t.name) ? 0.85 : /^(Spine|Chest|UpperChest)\.q/.test(t.name) ? 0.72 : 0; if (!pay) continue; const i = id.tracks.find(x => x.name === t.name); if (!i) continue; h.fromArray(i.values, 0); t.values = t.values.slice(); for (let n = 0; n < t.values.length; n += 4) { q.fromArray(t.values, n).slerp(h, pay); q.toArray(t.values, n); } } return c; }
 function clipsFrom(name) { prepClips(name); const o = {}; for (const c of ASSETS[name].animations) { c.tracks = c.tracks.filter(t => !t.name.startsWith('neutral_bone')); o[c.name] = c; }
   if (o.Freefall && o.Idle && !o.Dive) o.Dive = dalisKlip(o.Freefall, o.Idle);
   const L = name === 'Erkek' && libClips(); if (L) { for (const n in L) if (!o[n] || LIB_OVERRIDE.has(n)) o[n] = L[n]; if (L.Sprint_F) o.Rifle_Sprint = L.Sprint_F; }
+  if (o.Knife_Attack && !o.Knife_Stab) { if (o.Idle) o.Knife_Attack = bicakKlip(o.Knife_Attack, o.Idle); for (const n of ['Knife_Slash_L', 'Knife_Stab']) { const c = o[n] = o.Knife_Attack.clone(); c.name = n; } } // kol yolu bicakvur.js'ten gelir; bacaklar ortak
   if (name === 'Erkek') hareketKur(o, ASSETS.Erkek.scene); // depar/koşu adımı gerçek hıza göre, duruşlar nefessiz (hareket.js)
   return o; }
 // yön kliplerinden biri: hareket açısına (0 ileri, + sağ) göre F/B/L/R ve kalan açı (bacak yönü)
 function dirClip(clips, base, a, fwdOnly) { const F = base + '_F'; if (!clips[base + '_L']) return [F, a - (KLIP_YON[F] || 0)];
   // koşarken yanlara gövde dönerek koşulur (PUBG gibi), geri geri yürüme klibiyle
-  const fw = fwdOnly ? 1.62 : 0.8; if (Math.abs(a) <= fw) return [F, a - KLIP_YON[F]]; if ((fwdOnly || Math.abs(a) >= 2.35) && clips[base + '_B']) return [base + '_B', a > 0 ? a - Math.PI : a + Math.PI];
+  const fw = fwdOnly ? 1.62 : 0.8; if (Math.abs(a) <= fw) return [F, a - KLIP_YON[F]]; if ((fwdOnly || Math.abs(a) >= 2.35) && clips[base + '_B']) return [fwdOnly && clips.Run_B ? 'Run_B' : base + '_B', a > 0 ? a - Math.PI : a + Math.PI];
   return a > 0 ? [base + '_R', a - KLIP_YON[base + '_R']] : [base + '_L', a - KLIP_YON[base + '_L']]; }
 const RIMK = { value: 0 };
-function rimify(name) { const A = ASSETS[name]; if (!A || A._rim) return; A._rim = true; const dsm = name === 'Tererist', col = dsm ? 0xff5a36 : 0xfff1dc, st = dsm ? 0.7 : 0.09, us = dsm ? 2.6 : 3.4; // dost karakterde kenar ışığı ince: geniş olunca gövdenin çevresinde saydam ikinci bir gövde gibi duruyordu
+function rimify(name) { const A = ASSETS[name]; if (!A || A._rim) return; A._rim = true; const dsm = name === 'Tererist', col = dsm ? 0xffe2c4 : 0xfff1dc, st = dsm ? 0.2 : 0.09, us = dsm ? 3.0 : 3.4; /* v30: düşmandaki turuncu, pikselli parlama kalktı; doğal ince kenar ışığı */ // dost karakterde kenar ışığı ince: geniş olunca gövdenin çevresinde saydam ikinci bir gövde gibi duruyordu
   A.scene.traverse(o => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || m._rim) continue; m._rim = 1;
     m.onBeforeCompile = sh => { sh.uniforms.rimC = { value: new THREE.Color(col) }; sh.uniforms.rimK = RIMK; sh.fragmentShader = 'uniform vec3 rimC; uniform float rimK;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
       { float rr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); totalEmissiveRadiance += rimC * (rimK * ${st.toFixed(2)}) * pow(rr, ${us.toFixed(1)}); }`); };
@@ -285,8 +310,8 @@ class Rig {
   act(n) { if (!this.clips[n]) return null; return this.actions[n] ??= this.mixer.clipAction(this.clips[n]); }
   play(n, fade = 0.2, speed = 1, once = false) {
     let a = this.act(n); if (!a) return; if (n === 'Run_F' && this.clips.Kosu_Y) { const v = speed * this.natSpeed(n); this.kosuY = v > 0 && v < (this.kosuY ? 4 : 3.7); if (this.kosuY) { a = this.act('Kosu_Y'); speed = v / this.natSpeed('Kosu_Y'); } } a.timeScale = speed; // hafif koşuda kısa adım
-    if (this.cur === a) { this.curName = n; return; } const o = this.cur, ev = o && EVRE.test(n) && EVRE.test(this.curName || '') ? o.time / o.getClip().duration % 1 : 0;
-    a.reset(); a.time = ev * a.getClip().duration; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
+    if (this.cur === a) { this.curName = n; const e = this.esE; if (e) { if (e.getEffectiveWeight() > 0.01 && e.isRunning()) e.time = a.time / a.getClip().duration * e.getClip().duration; else this.esE = null; } return; } const o = this.cur, ev = o && EVRE.test(n) && EVRE.test(this.curName || '') ? o.time / o.getClip().duration % 1 : 0;
+    this.esE = o && EVRE.test(n) && EVRE.test(this.curName || '') ? o : null; a.reset(); a.time = ev * a.getClip().duration; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1);
     if (this.cur) a.crossFadeFrom(this.cur, fade, false); a.play(); this.cur = a; this.curName = n;
   }
   // anim: eski silah sırta gider, yenisi sırttan/kılıftan ele gelir. Tutuş profili ve el pozları silahla birlikte değişir (kavrama.js)
@@ -309,7 +334,7 @@ class Rig {
 // ------------------------------------------------------------------ silah tutuşu (ayrıntısı kavrama.js, el/parmak verisi tutus.js)
 // eldeki bomba: el bombası ya da sis bombası gövdesi
 function bombaGorunum(w, sis) { const u = w.userData; if (!!u.sisli === sis) return; if (sis && !u.sm) { w.updateWorldMatrix(true, true); const c = w.worldToLocal(new THREE.Box3().setFromObject(w).getCenter(new V3())); u.sm = sisModel(); u.sm.position.copy(c); w.add(u.sm); } u.sisli = sis; for (const o of w.children) o.visible = (o === u.sm) === sis; }
-function holdWeapon(rig, pitch = 0, dt = 1 / 60, lod = 0) { if (!rig.T) return; const e = KV.EL_ISI[rig.curName]; if (e && !rig.T.esya[e] && ASSETS[e]) KV.esyaTak(rig, e, normalized); if (e === 'ElBombasi' && rig.T.esya[e]) bombaGorunum(rig.T.esya[e], rig.bombaTur === 'sis'); KV.tutus(rig, pitch, dt, lod); }
+function holdWeapon(rig, pitch = 0, dt = 1 / 60, lod = 0) { if (!rig.T) return; const e = KV.EL_ISI[rig.curName] || (rig.bicakT > 0 ? 'Bicak' : null); if (e && !rig.T.esya[e] && ASSETS[e]) KV.esyaTak(rig, e, e === 'Bicak' ? () => DS.bicakKur(rig.ds) : normalized); if (e === 'ElBombasi' && rig.T.esya[e]) bombaGorunum(rig.T.esya[e], rig.bombaTur === 'sis'); KV.tutus(rig, pitch, dt, lod); }
 const silahAd = g => SILAH[g]?.ad || g;
 // ölenin silahı yere düşer; bot silahları alınabilir
 const dusen = [];
@@ -351,7 +376,25 @@ function buildWorld() { mapCv = null;
 }
 let lampLights = [], dunyaAd = 'sehir';
 // harita değişimi: eski dünyanın ağları, dokuları ve çarpışması silinir (iki harita aynı anda bellekte durmaz); bekleme alanı (z > 1000) kalır
-function haritaSec(ad) { ad = haritaTemiz(ad); if (ad === dunyaAd) return; if (worldBuilt) dunyaYik(); const B = haritaAc(dunyaAd = ad); WORLD = B.WORLD; HALF = WORLD / 2; HALFZ = B.HALFZ; roadsX = SEHIR.ANA_X; roadsZ = SEHIR.ANA_Z; NR = roadsX.length; mapCv = null; modelBirak(ASSETS, PEND, B.haric); }
+function haritaSec(ad) { ad = haritaTemiz(ad); if (ad === dunyaAd) return; if (worldBuilt) dunyaYik(); const B = haritaAc(dunyaAd = ad); WORLD = B.WORLD; HALF = WORLD / 2; HALFZ = B.HALFZ; roadsX = SEHIR.ANA_X; roadsZ = SEHIR.ANA_Z; NR = roadsX.length; mapCv = null; birakModel(lobby?.dog ? B.haric.filter(n => n !== 'Kopek') : B.haric); } // lobideki köpek yükleme ekranında hâlâ çiziliyor; sahnesi kapanınca maç sonu temizliği bırakır
+// yerel depo: uygulamada dosyalar paketin içindedir, kendi sunucumuzda sw.js diske yazar. İkisinde de lobide hiçbir maç modeli RAM'e açılmaz; maç yüklenirken okunur, maç bitince bırakılır.
+const YEREL = !!window.Capacitor || !!window.SC_KABUK || (!!window.SC_VPS && 'serviceWorker' in navigator && isSecureContext && window.top === window) || (TEST && location.search.includes('yerel'));
+const LOBI_KORU = ['M1911', 'M16', 'VZ61', 'R870', 'M60', 'KSR29', 'AKM', 'Bicak', 'ElBombasi', 'Ganimet_Sandigi']; // envanterde ve garajda gösterilenler
+function birakModel(adlar) { const kal = new Set(Object.keys(ASSETS).filter(n => !adlar.includes(n)).map(n => ASSETS[n]?.scene)); ARAC.modelBirak(); if (adlar.includes('Durbunler')) { DR.birak(); OPTIK.birak(); for (const k in _lm) if (durbunMu(k)) delete _lm[k]; } modelBirak(ASSETS, PEND, adlar.filter(n => ASSETS[n] && !kal.has(ASSETS[n].scene))); }
+// sahneden çıkan karakterin iskelet dokusu ve ışıkların gölge yüzeyi çöp toplayıcı beklenmeden silinir
+function kokSil(r) { r?.traverse(o => { if (o.isSkinnedMesh) o.skeleton?.dispose(); else if (o.isLight) o.dispose(); }); }
+const AKIS = new DokuAkis({ ASSETS, renderer, kirp, oku: async n => { const g = await modelIndir(n, buf => modelAc(buf, glbAc, loader, renderer, TOUCH)); g.parser = null; return g; } }); let akT = 0;
+function dokuAkis() { const n = performance.now(); if (n - akT < 1000 || !SEHIR.yakinlik) return; AKIS.acik = gfxSec('savas') !== ULTRA; AKIS.guncelle(Math.min(2, (n - akT) / 1000), SEHIR.yakinlik(), SEHIR.uzakSinir()); akT = n; } // Ultra: bütün dokular hep tam
+function macBirak() { AKIS.sifirla(); GOLGE.birak(); chute?.sil(); chute = null; GIRIS.sil(); if (worldBuilt) dunyaYik(); boxes.length = 0; bgrid.clear(); fgrid.clear(); _yelek = null; SESLER.birak?.(); dokuBirak(); DS.desenBirak(); if (VM.gun) VM.root.remove(VM.gun); VM.gun = null; VM.guns = {}; HAVUZ.bosalt(); AKIS.sik = 1; azN = 0;
+  if (YEREL) { const kor = new Set([...LOBBY_SET, ...LOBI_KORU, karTemiz(prof.char), prof.weapon, prof.eq?.kopek ? 'Kopek' : '']); birakModel(Object.keys(ASSETS).filter(n => !kor.has(n))); } renderer.renderLists.dispose(); }
+// düşük bellek uyarısı (uygulama köprüsü scBellekAz olayını yollar): önce görünmeyen kopyalar atılır, uyarı sürerse çözünürlük kısılır ve sonraki açılış küçük dokularla başlar. Oyun durmaz, eşya/oyuncu silinmez.
+let azT = -1e9, azN = 0; const arkKar = () => { try { return NET.sqPeers.map(m => karTemiz(m.ch)); } catch { return []; } };
+function bellekAz() { const n = performance.now(); if (n - azT < 15000) return; azT = n; azN++; HAVUZ.bosalt(); renderer.renderLists.dispose(); AKIS.sik = .6; if (state === 'lobby') { SESLER.birak?.(); if (YEREL) { ++isinT; const kor = new Set([...LOBBY_SET, ...LOBI_KORU, karTemiz(prof.char), prof.weapon, ...arkKar(), 'Kopek']); birakModel(Object.keys(ASSETS).filter(a => !kor.has(a))); } }
+  if (azN > 1) { if (state === 'game' && kisilir()) kalite.gec(Math.min(5, kalite.i + 2)); if (!settings.bellek) { settings.bellek = true; saveSet(); } } }
+addEventListener('scBellekAz', bellekAz);
+document.addEventListener('visibilitychange', () => { if (document.hidden && worldBuilt) { HAVUZ.bosalt(); GOLGE.birak(); } }); // arka planda gölge yüzeyi tutulmaz (dönünce ilk karede kurulur)
+let isinT = 0; async function disk(names) { const no = ++isinT; try { if (window.Capacitor || window.SC_KABUK) return; await Promise.race([navigator.serviceWorker?.ready, new Promise(r => setTimeout(r, 6000))]); for (const n of names) { if (no !== isinT || state !== 'lobby') return; if (!ASSETS[n]) { const r = await fetch(modelYol(n)), o = r.body?.getReader(); if (o) while (!(await o.read()).done); else await r.blob(); } } } catch {} } // yalnız diske iner, belleğe açılmaz
+const onYukle = h => YEREL ? disk(macSeti(h)) : loadSet(macSeti(h), 'oyun', () => {});
 function dunyaYik() { const kb = boxes.filter(b => b.z0 > 1000), kf = new Set([...fgrid.values()].flat().filter(f => f.z0 > 1000)); boxes.length = 0; bgrid.clear(); fgrid.clear(); for (const b of kb) pushBox(b); for (const f of kf) pushFloor(f);
   for (const h of evHucre.values()) if (h.L) for (const L of h.L.values()) for (const g of L) g.dispose(); for (const a of [HOUSES, HLOOT, HOBJ, lamps]) a.length = 0; evHucre.clear(); hUzak.clear(); evUzak = []; evIs = null; evSay = evT = 0; hSeed = 1; for (const l of lampLights) { scene.remove(l); l.dispose(); } lampLights = [];
   SEHIR.sifirla(); if (HMAT) for (const m of [...Object.values(HMAT), HTAS?.ext]) if (m?.isMaterial) { m.map?.dispose(); m.dispose(); } HMAT = HTAS = null; worldGroup.clear(); scene.remove(worldGroup); mapCv = null; worldBuilt = false; }
@@ -456,14 +499,15 @@ function rayBoxes(o, d, maxT) { // ilk engel mesafesi (ızgara hücreleri boyunc
 function los(a, b) { const d = new V3().subVectors(b, a), L = d.length(); d.divideScalar(L); return rayBoxes(a, d, L).t >= L - 0.3; }
 
 // ------------------------------------------------------------------ efektler
-const fx = [];
+const fx = [], HAVUZ = havuzKur(scene);
 const IZ_AK = new THREE.Color(0xffffff), tracerM = new THREE.LineBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0.9 });
-function tracer(a, b, s) { const g = new THREE.BufferGeometry().setFromPoints([a.clone(), b.clone()]); const l = new THREE.Line(g, tracerM.clone()); if (s && CAP[s]) l.material.color.set(mermiRenk(s)).lerp(IZ_AK, .35); scene.add(l); fx.push({ o: l, t: 0.07, kind: 'line' }); }
+function tracer(a, b, s) { const l = HAVUZ.iz(a, b, tracerM); if (s && CAP[s]) l.material.color.set(mermiRenk(s)).lerp(IZ_AK, .35); fx.push({ o: l, t: 0.07, kind: 'line' }); }
 const flashTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,240,200,1)'); gr.addColorStop(0.3, 'rgba(255,170,60,.8)'); gr.addColorStop(1, 'rgba(255,120,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
 const smokeTex = canvasTex(64, 64, (g, w, h) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(120,115,110,.7)'); gr.addColorStop(1, 'rgba(120,115,110,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
-function sprite(tex, pos, size, life, opts = {}) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: opts.add ? THREE.AdditiveBlending : THREE.NormalBlending, color: opts.color || 0xffffff, opacity: opts.op ?? 1 })); s.position.copy(pos); s.scale.setScalar(size); scene.add(s); fx.push({ o: s, t: life, life, kind: 'sprite', grow: opts.grow || 0, vy: opts.vy || 0, op: opts.op }); return s; }
+function sprite(tex, pos, size, life, opts = {}) { const s = HAVUZ.sprite(tex, opts); s.position.copy(pos); s.scale.setScalar(size); fx.push({ o: s, t: life, life, kind: 'sprite', grow: opts.grow || 0, vy: opts.vy || 0, op: opts.op }); return s; }
 const flashLight = new THREE.PointLight(0xffaa55, 0, 14, 2); scene.add(flashLight); let flashT = 0;
-function muzzle(pos) { sprite(flashTex, pos, 0.55, 0.05, { add: true }); flashLight.position.copy(pos); flashLight.intensity = 6; flashT = 0.05; }
+function muzzle(pos) { const px = pikselBoy(pos, .55); sprite(flashTex, pos, px >= 5 ? 0.55 : Math.min(1.5, 2.75 / Math.max(px, .1)), 0.05, { add: true }); // çok uzaktaki namlu alevi en az ~5 nokta kalır (en çok 1,5 m): kim nereden ateş ediyor seçilir, kişiyi örtmez
+  flashLight.position.copy(pos); flashLight.intensity = 6; flashT = 0.05; }
 function impact(pos, mat) { const blood = mat === 'et'; for (let i = 0; i < (blood ? 3 : 2); i++) sprite(smokeTex, pos.clone().add(new V3(rand(-.1, .1), rand(0, .2), rand(-.1, .1))), blood ? 0.5 : 0.7, 0.5, { color: blood ? 0x8a0b0b : 0xb0a898, grow: 1.5, vy: 0.3 });
   play(blood ? 'carpma_et' : mat === 'metal' ? 'carpma_metal' : mat === 'tahta' ? 'carpma_tahta' : mat === 'toprak' ? 'carpma_toprak' : 'carpma_beton', pos, 0.5, rand(0.9, 1.15), 50); if (!blood && (mat === 'metal' || mat === 'beton') && Math.random() < 0.22) play('sekme', pos, 0.35, rand(0.9, 1.15), 40); }
 const shake = { t: 0, a: 0 };
@@ -480,7 +524,7 @@ function explosion(pos, radius, maxDmg, by) {
 function updateFx(dt) {
   for (let i = fx.length - 1; i >= 0; i--) { const f = fx[i]; f.t -= dt;
     if (f.kind === 'sprite') { const k = f.t / f.life; f.o.material.opacity = clamp(k, 0, 1) * (f.op ?? 1); f.o.scale.multiplyScalar(1 + f.grow * dt); f.o.position.y += f.vy * dt; }
-    if (f.t <= 0) { scene.remove(f.o); f.o.material?.dispose(); f.o.geometry?.dispose?.(); fx.splice(i, 1); } }
+    if (f.t <= 0) { HAVUZ.birak(f.o); fx.splice(i, 1); } }
   if (flashT > 0) { flashT -= dt; if (flashT <= 0) { flashLight.intensity = 0; flashLight.distance = 14; } }
 }
 
@@ -533,7 +577,7 @@ class Player extends Unit {
     super(rig, 'oyuncu', 100); this.vel = new V3(); this.pitch = -0.05; this.stance = 0; this.onGround = true; this.ammo = {}; this.slots = [UZUN.includes(prof.weapon) ? prof.weapon : 'M416', prof.weapon2, 'M1911']; for (const g of this.slots) mermiEkle(this.ammo, g, GUNS[g].mag, GUNS[g].yed); this.gun = this.slots[0]; rig.yuvalar = this.slots; rig.ds = DS.kodla(prof, ozelMi()); rig.attachWeapon(this.gun);
     this.esya = { med: 2, bandaj: 5, enerji: 1, nade: 2 }; this.ekler = {}; this.gst = {}; this.kapasite = KAPASITE[prof.eq.canta || ''] || 150; this.heal = null; this.enerjiT = 0; this.cool = 0; this.reload = 0; this.kills = 0; this.dmgDone = 0; this.spawnT = performance.now(); this.fpp = false; this.state = 'air'; this.chute = false;
     this.deathClip = 'Death_Forward'; this.stepT = 0; this.vehicle = null; this.recoil = 0; this.helmet = { lvl: 1, dur: 100 }; rig.attachHelmet();
-    this.scopes = ['demir', 'kirmizi']; this.scope = 'kirmizi'; this.auto = true; this.kick = 0; this.trigPrev = false; this.lean = 0; this.leanS = 0; this.knifeT = 0;
+    this.scopes = []; this.tk = {}; this.scope = 'demir'; DB.hazir(this, this.slots, 'kirmizi'); /* bekleme alanında denenir; uçağa binince sıfırlanır */ this.auto = true; this.kick = 0; this.trigPrev = false; this.lean = 0; this.leanS = 0; this.knifeT = 0;
   }
   onHit(n, by, from) { $('vig').style.boxShadow = 'inset 0 0 140px rgba(200,20,20,.75)'; setTimeout(() => $('vig').style.boxShadow = 'inset 0 0 120px rgba(200,20,20,0)', 260);
     if (from) { const a = Math.atan2(from.x - this.pos.x, from.z - this.pos.z) - this.yaw; $('dmgDir').style.transform = `rotate(${-a + Math.PI}rad)`; $('dmgI').style.opacity = 1; clearTimeout(this._dt); this._dt = setTimeout(() => $('dmgI').style.opacity = 0, 500); }
@@ -542,7 +586,7 @@ class Player extends Unit {
   die(by, kind) {
     // takımda ayakta bir arkadaş varsa önce yaralanır: 45 sn içinde kaldırılabilir
     if (!MC.acik && !this.bledOut && !this.kaldirildi && ayakta().length) return this.yarala();
-    this.downed = false; super.die(by, kind); this.rig.root.visible = true; silahDusur(this, false); CANTA.kapat(); if (MC.acik) MC.m({ k: 'sn', L: oyuncuIcerik(this) }); else { const L = oyuncuIcerik(this), no = TAK.no(NET.gid) || 1; sandikBirak('p' + no, this, prof.name + ' · sandık', L); const s = SANDIK.L.find(s => s.id === 'p' + no); if (s) TAK.olay('sn', no, s.pos.x, s.pos.y, s.pos.z, paketle(L)); } feed(this.kaldirildi && !MC.acik ? 'Etkisiz hale getirildin (maçta bir kez kaldırılabilirsin)' : 'Etkisiz hale getirildin'); setTimeout(() => { if (state !== 'game') return; if (GOS.izlenecek().length) izle(); else endMatch(false); }, 2200); }
+    this.downed = false; super.die(by, kind); this.rig.root.visible = true; silahDusur(this, false); CANTA.kapat(); if (MC.acik) MC.m({ k: 'sn', L: oyuncuIcerik(this) }); else { const L = oyuncuIcerik(this), no = TAK.no(NET.gid) || 1; sandikBirak('p' + no, this, prof.name + ' · sandık', L); const s = SANDIK.L.find(s => s.id === 'p' + no); if (s) TAK.olay('sn', no, s.pos.x, s.pos.y, s.pos.z, paketle(L)); } if (AR.acik) { feed('Etkisiz hale getirildin · tur bitene kadar takımını izle'); AR.oldu(); return; } feed(this.kaldirildi && !MC.acik ? 'Etkisiz hale getirildin (maçta bir kez kaldırılabilirsin)' : 'Etkisiz hale getirildin'); setTimeout(() => { if (state !== 'game') return; if (GOS.izlenecek().length) izle(); else endMatch(false); }, 2200); }
 }
 
 // takımda ayakta olan (yaralı olmayan) arkadaşlar
@@ -551,13 +595,13 @@ const ayakta = () => TAK.acik ? [...NET.mates.values()].filter(o => o.m?.g && o.
 class Bot extends Unit {
   constructor(rig, diff) {
     super(rig, 'dusman', 100); this.diff = diff; this.state = 'devriye'; this.target = null; this.goal = null; this.ammo = 30; this.cool = rand(0, 1); this.think = 0; this.strafe = 0; this.burst = 0; this.seenT = 0; this.reloadT = 0; this.speedMul = rand(0.9, 1.1); this.react = 0; this.engT = 0; this.pref = rand(18, 34);
-    const r0 = Math.random(); this.gun = r0 < 0.5 ? 'AKM' : r0 < 0.68 ? 'VZ61' : r0 < 0.82 ? 'R870' : r0 < 0.93 ? 'M16' : 'M60'; if (!ASSETS[this.gun]) this.gun = 'AKM'; rig.attachWeapon(this.gun); if (!SILAHLI) { this.yokT = 0; rig.yok = rig.holstered = true; }
+    const r0 = Math.random(); this.gun = r0 < 0.5 ? 'AKM' : r0 < 0.68 ? 'VZ61' : r0 < 0.82 ? 'R870' : r0 < 0.93 ? 'M16' : 'M60'; if (!ASSETS[this.gun]) this.gun = 'AKM'; rig.attachWeapon(this.gun); rig.du = DR.ANA.indexOf(botDurbun(units.bots.length)) + 1; if (!SILAHLI) { this.yokT = 0; rig.yok = rig.holstered = true; }
   }
   // takım maçında bir kez bayılır (ayakta başka düşman varsa): sürünür, yakındaki arkadaşı kaldırabilir; tek kişilikte doğrudan ölür
   bayil(by) { this.alive = this.downed = this.bayildi = true; this.hp = 0; this.stance = 2; this.bleed = 35; this.bayiltan = by; this.target = null; this.state = 'devriye'; this.goal = null; this.reloadT = this.stagger = 0; this.dusT = 0.9; this.rig.play('Death_Forward', 0.12, 1.3, true); if (by === player) { feed(`${prof.name} bir düşmanı bayılttı`); hitMarker(true); } else if (by?.o) feed(`${by.o.m.n} bir düşmanı bayılttı`); }
   kalk() { this.downed = false; this.stance = 0; this.hp = 40; this.bayiltan = null; this.rig.play('Rifle_Hold', 0.4); }
   die(by, kind) { const no = units.bots.indexOf(this); if (TAK.acik && !this.uzak && !this.bayildi && units.bots.some(b => b !== this && b.alive && !b.downed)) return this.bayil(by);
-    if (this.downed) { this.downed = false; by = this.bayiltan || by; } super.die(by, kind); if (this.stance === 2) this.rig.play('Prone_Idle', 0.2); this.oldK = by === player ? TAK.no(NET.gid) || 1 : by?.no || 0; silahDusur(this, false); sandikBirak('s' + no, this, 'Düşman · sandık', botIcerik(this.gun, tohumla((TAK.mi || match.tohum || 1) % 1e9 * 31 + no * 7919)), by === player ? player.rig.ds?.[8] : by?.o?.m.ds?.[8]); if (by?.o) SERIT.at({ kim: by.o.m.n, olen: 'Düşman', silah: by.o.m.w, desen: DS.silahDesen(by.o.m.ds, by.o.m.w), tur: 'mermi', dost: 1 }); if (by === player) { player.kills++; SERIT.at({ kim: prof.name, olen: 'Düşman', silah: player.gun, desen: DS.silahDesen(player.rig.ds, player.gun), tur: kind, ben: 1, kafa: this.sonKf, sayi: player.kills }); hitMarker(true); }
+    if (this.downed) { this.downed = false; by = this.bayiltan || by; } super.die(by, kind); this.rig.root.rotation.x = this.rig.root.rotation.z = 0; if (this.stance === 2) this.rig.play('Prone_Idle', 0.2); this.oldK = by === player ? TAK.no(NET.gid) || 1 : by?.no || 0; silahDusur(this, false); sandikBirak('s' + no, this, 'Düşman · sandık', [...botIcerik(this.gun, tohumla((TAK.mi || match.tohum || 1) % 1e9 * 31 + no * 7919)), ...(botDurbun(no) ? [[botDurbun(no), 1]] : [])], by === player ? player.rig.ds?.[8] : by?.o?.m.ds?.[8]); if (by?.o) SERIT.at({ kim: by.o.m.n, olen: 'Düşman', silah: by.o.m.w, desen: DS.silahDesen(by.o.m.ds, by.o.m.w), tur: 'mermi', dost: 1 }); if (by === player) oldurEfekt(this.pos, player.rig.ds, player.gun, kind); else if (by?.o) oldurEfekt(this.pos, by.o.m.ds, by.o.m.w, 'mermi'); if (by === player) { player.kills++; SERIT.at({ kim: prof.name, olen: 'Düşman', silah: player.gun, desen: DS.oldurenDesen(player.rig.ds, player.gun, kind), tur: kind, ben: 1, kafa: this.sonKf, sayi: player.kills }); hitMarker(true); }
     setTimeout(() => { scene.remove(this.rig.root); }, 7000); checkWin(); }
   onHit(n, by, from) { const src = by && by.pos ? by.pos : from; if (by && by.alive) { if (this.state !== 'catisma') { this.react = rand(0.45, 0.9); this.engT = 0; } this.target = by; this.state = 'catisma'; this.seenT = 6; this.strafe = 0; } const hc = this.rig.clips.Hit_Front ? hitClip(this.pos, this.yaw, src) : 'Hit_React'; this.rig.play(hc, 0.08, 1.3, true); this.stagger = 0.35; }
 }
@@ -566,46 +610,38 @@ class Bot extends Unit {
 var vmScene = new THREE.Scene(), vmCam = new THREE.PerspectiveCamera(50, EK.W / EK.H, 0.01, 10); vmScene.environment = scene.environment;
 vmScene.add(new THREE.HemisphereLight(0xfff0e0, 0x3a3530, 1.5)); { const l = new THREE.DirectionalLight(0xffe4c8, 2.2); l.position.set(1.5, 2, 1); vmScene.add(l); }
 const VM = { on: false, root: new THREE.Group(), guns: {}, kick: 0, t: 0, flashT: 0 }; vmScene.add(VM.root);
-const vmMat = new THREE.MeshStandardMaterial({ color: 0x1a1b1d, roughness: 0.5, metalness: 0.55 });
 function rrect(path, x, y, w, h, r) { path.moveTo(x + r, y); path.lineTo(x + w - r, y); path.quadraticCurveTo(x + w, y, x + w, y + r); path.lineTo(x + w, y + h - r); path.quadraticCurveTo(x + w, y + h, x + w - r, y + h); path.lineTo(x + r, y + h); path.quadraticCurveTo(x, y + h, x, y + h - r); path.lineTo(x, y + r); path.quadraticCurveTo(x, y, x + r, y); return path; }
-function makeRedDot() { const g = new THREE.Group(), sh = rrect(new THREE.Shape(), -0.032, -0.028, 0.064, 0.056, 0.014); sh.holes.push(rrect(new THREE.Path(), -0.026, -0.021, 0.052, 0.043, 0.009));
-  const fr = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.014, bevelEnabled: true, bevelSize: 0.0015, bevelThickness: 0.0015, bevelSegments: 2 }), vmMat); fr.position.z = -0.007; g.add(fr);
-  const base = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.014, 0.07), vmMat); base.position.set(0, -0.034, -0.02); g.add(base);
-  const lens = new THREE.Mesh(new THREE.PlaneGeometry(0.052, 0.043), new THREE.MeshBasicMaterial({ color: 0x8fc8ff, transparent: true, opacity: 0.12, depthWrite: false })); g.add(lens);
-  g.position.set(0, 0, -0.3); return g; }
-function makeIron() { const g = new THREE.Group(); const rear = new THREE.Mesh(new THREE.TorusGeometry(0.0055, 0.0016, 8, 28), vmMat); rear.position.set(0, 0, -0.24); g.add(rear);
-  const rb = new THREE.Mesh(new THREE.BoxGeometry(0.006, 0.014, 0.006), vmMat); rb.position.set(0, -0.0135, -0.24); g.add(rb);
-  const post = new THREE.Mesh(new THREE.BoxGeometry(0.0022, 0.016, 0.003), vmMat); post.position.set(0, -0.008, -0.66); g.add(post);
-  const hood = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.0018, 8, 24, Math.PI), vmMat); hood.position.set(0, -0.004, -0.66); g.add(hood);
-  const fb = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.024, 0.008), vmMat); fb.position.set(0, -0.028, -0.66); g.add(fb); return g; }
 function vmGun(name) { if (VM.guns[name]) return VM.guns[name]; const holder = new THREE.Group(), g = normalized(name, { shadow: false }); g.rotation.y = Math.PI; holder.add(g); g.updateMatrixWorld(true);
   const b = new THREE.Box3().setFromObject(g), S = SILAH[name]; g.position.set(0, -0.04 - b.max.y * 0.92, -0.1 - b.max.z); if (!S.dip && S.tur !== 'tabanca') g.position.z = -0.37 + S.kabza[2]; KV.parcala(g, name); holder.userData.o = { ad: name, w: g, S };
   const pis = !!GUNS[name].semi; if (pis) { g.position.set(0, 0.001 - b.max.y, -0.37 - b.max.z); holder.userData.pis = { slide: [] }; // kendi gez-arpacığı ekran ortasına gelir
     g.traverse(o => { if (/^Pistol_(Slide|Slide4)$/.test(o.name)) holder.userData.pis.slide.push([o, o.position.x]); }); }
   g.traverse(o => { if (o.isMesh) { o.castShadow = o.receiveShadow = false; } });
   const fl = new THREE.Sprite(new THREE.SpriteMaterial({ map: flashTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); fl.position.set(0, g.position.y + S.muz[1], g.position.z - S.muz[2] - 0.03); fl.scale.setScalar(0.16); if (pis) { fl.position.set(0, -0.016, -0.39 - (b.max.z - b.min.z)); fl.scale.setScalar(0.12); } fl.visible = false; holder.add(fl);
-  holder.userData.flash = fl; holder.userData.red = makeRedDot(); holder.userData.iron = makeIron(); holder.add(holder.userData.red, holder.userData.iron); VM.guns[name] = holder; return holder; }
+  holder.userData.flash = fl; VM.guns[name] = holder; return holder; }
 function vmShot() { VM.slide = 1; VM.pompaT = 0; VM.kick = Math.min(VM.kick + 0.016 * clamp(gst(player.gun).kick || 1, 0.6, 2.2), 0.05); VM.flashT = 0.05; }
-function vmUpdate(dt) { const p = player, h = vmGun(p.gun); DS.uygula(h.userData.o.w, p.gun, DS.silahDesen(p.rig.ds, p.gun)); VM.pompaT = (VM.pompaT ?? 9) + dt; if (VM.gun !== h) { if (VM.gun) VM.root.remove(VM.gun); VM.root.add(h); VM.gun = h; VM.cek = 1; } VM.cek = Math.max(0, (VM.cek || 0) - dt / 0.42);
-  h.userData.red.visible = p.scope === 'kirmizi'; h.userData.iron.visible = p.scope === 'demir' && !h.userData.pis;
+// nişan: silahın gözle hizalanan noktası (dürbünün optik ekseni ya da gez-arpacık hattı, durbun.js) tam ekran ortasına, gözden ölçülü uzaklığa gelir
+const _nq = new THREE.Quaternion(), _nq2 = new THREE.Quaternion(), _np = new V3(), _nz = new V3(0, 0, 1);
+function vmNisan(h, ad, k) { const p = player, t = p.tk?.[ad], H = DR.hat(ad, p.scope === 'yan' ? t?.a : t?.a || null, p.scope === 'yan'); if (!H) return; const e = k * k * (3 - 2 * k), G = h.children[0].position; _nq2.setFromEuler(_ve.set(-H.rx, 0, 0)); _nq.setFromAxisAngle(_nz, H.rz).multiply(_nq2); _np.set(G.x - H.p[0], G.y + H.p[1], G.z - H.p[2]).applyQuaternion(_nq).negate(); _np.z -= H.d; h.quaternion.identity().slerp(_nq, e); h.position.set(0, 0, 0).lerp(_np, e); const f = 50 + ((p.scope === 'demir' ? 42 : 36) - 50) * e; if (Math.abs(vmCam.fov - f) > 0.01) { vmCam.fov = f; vmCam.updateProjectionMatrix(); } }
+function vmUpdate(dt) { const p = player, gad = p.gun === 'YOK' ? 'M416' : p.gun, h = vmGun(gad); DS.uygula(h.userData.o.w, gad, DS.silahDesen(p.rig.ds, gad)); VM.bcK = (VM.bcK || 0) + ((p.bicakta ? 1 : 0) - (VM.bcK || 0)) * (1 - Math.exp(-dt * 16)); h.visible = VM.bcK < 0.85 && p.gun !== 'YOK'; VM.pompaT = (VM.pompaT ?? 9) + dt; if (VM.gun !== h) { if (VM.gun) VM.root.remove(VM.gun); VM.root.add(h); VM.gun = h; VM.cek = 1; } VM.cek = Math.max(0, (VM.cek || 0) - dt / 0.42);
+  { const t = p.tk?.[gad]; DR.tak(h.userData.o.w, gad, t?.a || null, !!t?.y); }
   VM.t += dt; VM.kick *= Math.exp(-dt * 13); VM.flashT -= dt; h.userData.flash.visible = VM.flashT > 0; if (VM.flashT > 0) h.userData.flash.material.rotation = Math.random() * 6;
   const mv = Math.hypot(joy.x + ((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0)), joy.y + ((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0))) > 0.1 ? 1 : 0;
-  const hipW = adsOn() ? 0 : 1, spr = !adsOn() && !(p.reload > 0) && p.rig.curName === 'Rifle_Sprint' ? 1 : 0, run = !adsOn() && p.rig.curName === 'Run_F' ? 1 : 0; VM.run = (VM.run || 0) + (run - (VM.run || 0)) * (1 - Math.exp(-dt * 8)); VM.hip = VM.hip == null ? hipW : VM.hip + (hipW - VM.hip) * (1 - Math.exp(-dt * 12)); VM.spr = (VM.spr || 0) + (spr - (VM.spr || 0)) * (1 - Math.exp(-dt * 8)); const hp = VM.hip, sw = (hp * 2.2 + 1) * mv;
-  if (hp > 0.5) { h.userData.red.visible = false; h.userData.iron.visible = false; }
+  const spr = !adsOn() && !(p.reload > 0) && p.rig.curName === 'Rifle_Sprint' ? 1 : 0, run = !adsOn() && p.rig.curName === 'Run_F' ? 1 : 0; VM.run = (VM.run || 0) + (run - (VM.run || 0)) * (1 - Math.exp(-dt * 8)); VM.hip = 1 - OPTIK.s.k; VM.spr = (VM.spr || 0) + (spr - (VM.spr || 0)) * (1 - Math.exp(-dt * 8)); const hp = VM.hip, sw = (hp * 2.2 + 1) * mv;
+  vmNisan(h, gad, 1 - hp);
   const hz = 7 + VM.run * 3 + VM.spr * 4, bx = 1 + VM.run * 2.5 + VM.spr * 5; VM.ph = (VM.ph || 0) + dt * hz;
   // şarjör: 0→1→0 eğri; silah yana yatar, sol el şarjöre gider, iner, geri gelir
   const rl = p.reload > 0 ? 1 - clamp(p.reload / (VM.rlT = Math.max(VM.rlT || 0, p.reload)), 0, 1) : (VM.rlT = 0); VM.rl = rl; const rk = p.reload > 0 ? Math.min(1, Math.sin(rl * Math.PI) * 1.8) : 0; VM.rk = (VM.rk || 0) + (rk - (VM.rk || 0)) * (1 - Math.exp(-dt * 14));
-  _vq.setFromEuler(_ve.set(VM.kick * 1.1 - VM.spr * 0.3 - VM.run * 0.05 + VM.rk * 0.16, hp * 0.09 + VM.spr * 0.72 + VM.run * 0.08, VM.spr * 0.3 - VM.rk * 0.38, 'YXZ'));
+  const kk = VM.kick * (0.22 + 0.78 * hp); _vq.setFromEuler(_ve.set(kk * 1.1 - VM.spr * 0.3 - VM.run * 0.05 + VM.rk * 0.16, hp * 0.09 + VM.spr * 0.72 + VM.run * 0.08, VM.spr * 0.3 - VM.rk * 0.38, 'YXZ'));
   // dönüş kabzanın etrafında: silah koşarken ekrandan çıkmaz
   _vp.copy(VM_PIV).applyQuaternion(_vq).negate().add(VM_PIV);
-  VM.root.position.set(Math.sin(VM.ph) * 0.0012 * sw * bx + hp * 0.105 - VM.spr * 0.03, Math.abs(Math.cos(VM.ph)) * -0.0014 * sw * bx - VM.kick * 0.25 - hp * 0.005 + VM.spr * 0.0, VM.kick - hp * 0.2 - VM.spr * 0.02).add(_vp);
+  VM.root.position.set(Math.sin(VM.ph) * 0.0012 * sw * bx + hp * 0.105 - VM.spr * 0.03, Math.abs(Math.cos(VM.ph)) * -0.0014 * sw * bx - kk * 0.25 - hp * 0.005 + VM.spr * 0.0, VM.kick * (0.45 + 0.55 * hp) - hp * 0.2 - VM.spr * 0.02).add(_vp);
   if (h.userData.o.S.dip) { VM.root.position.x += hp * 0.01; VM.root.position.y -= hp * 0.02; VM.root.position.z += hp * 0.13; } // dipçik omuzda: ekranda arkası görünmez
   const pis = h.userData.pis; if (pis) { VM.root.position.x -= hp * 0.03; VM.root.position.y -= hp * 0.045; VM.root.position.z += hp * 0.08;
     // sürgü: her atışta geri gider; şarjör boşsa geride kilitli kalır
-    const lock = p.ammo[p.gun][0] <= 0 && !(p.reload > 0 && VM.rl > 0.8); VM.slide = lock ? 1 : (VM.slide || 0) * Math.exp(-dt * 22); for (const [o, x] of pis.slide) o.position.x = x - VM.slide * 0.036; }
-  { const c = VM.cek * VM.cek * (3 - 2 * VM.cek), oz = vmOzel(dt); VM.alc = (VM.alc || 0) + ((oz ? 1 : 0) - (VM.alc || 0)) * (1 - Math.exp(-dt * 14)); VM.root.position.y -= c * 0.34 + VM.alc * 0.13; VM.root.position.x -= VM.alc * 0.05; _vq.multiply(_ku.setFromEuler(_ve.set(-c * 0.7 - VM.alc * 0.18, VM.alc * 0.25, 0, 'YXZ'))); }
+    const lock = (p.ammo[p.gun]?.[0] ?? 1) <= 0 && !(p.reload > 0 && VM.rl > 0.8); VM.slide = lock ? 1 : (VM.slide || 0) * Math.exp(-dt * 22); for (const [o, x] of pis.slide) o.position.x = x - VM.slide * 0.036; }
+  { const c = VM.cek * VM.cek * (3 - 2 * VM.cek), oz = vmOzel(dt); VM.alc = (VM.alc || 0) + ((oz ? 1 : 0) - (VM.alc || 0)) * (1 - Math.exp(-dt * 14)); VM.root.position.y -= c * 0.34 + VM.alc * 0.13 + VM.bcK * 0.4; VM.root.position.x -= VM.alc * 0.05; _vq.multiply(_ku.setFromEuler(_ve.set(-c * 0.7 - VM.alc * 0.18, VM.alc * 0.25, 0, 'YXZ'))); }
   VM.root.quaternion.copy(_vq); vmArms(h); }
-const _ku = new THREE.Quaternion();
+const _ku = new THREE.Quaternion(), BOSVUR = { k: null, t: 0 };
 // birinci şahıs kolları: karakterin kendi modelinden yalnız kol/el üçgenleri, eller silahın kabza ve kundağında (iki kemikli IK)
 const hpArm = () => VM.hip ?? 1;
 const VM_PIV = new V3(0, -0.12, -0.38), _vq = new THREE.Quaternion(), _ve = new THREE.Euler(), _vp = new V3(), _vt = new V3();
@@ -616,19 +652,21 @@ function buildArms(ch) { const r = new Rig(ch, CLIPS); r.play('Rifle_Hold'); r.m
     const ix = g.index, m = ix ? ix.count : n, out = []; for (let i = 0; i < m; i += 3) { const a = ix ? ix.getX(i) : i, b = ix ? ix.getX(i + 1) : i + 1, c = ix ? ix.getX(i + 2) : i + 2; if (v[a] && v[b] && v[c]) out.push(a, b, c); }
     const ng = new THREE.BufferGeometry(); for (const k in g.attributes) ng.setAttribute(k, g.attributes[k]); ng.setIndex(out); o.geometry = ng; o.castShadow = o.receiveShadow = false; });
   r.root.rotation.y = Math.PI - 0.5; r.pose0 = Object.values(r.bones).map(b => [b, b.quaternion.clone()]); return r; }
-function vmArms(h) { const p = player, ch = p.rig === undefined ? 'Erkek' : p.rig.kar, ak = ch + (sivilMi(ch) ? prof.eq.ust : '');
-  if (VM.armsCh !== ak) { if (VM.arms) vmScene.remove(VM.arms.root); VM.arms = buildArms(ch); VM.armsCh = ak; if (sivilMi(ch)) giydir(VM.arms, prof.eq, null); vmScene.add(VM.arms.root); }
-  const r = VM.arms, w = h.children[0], tab = !!h.userData.pis; for (const [b, q] of r.pose0) b.quaternion.copy(q);
+function vmArms(h) { const p = player, ch = p.rig === undefined ? 'Erkek' : p.rig.kar, ak = ch + (AR.acik ? 'ar' + AR.tk : sivilMi(ch) ? prof.eq.ust : '');
+  if (VM.armsCh !== ak) { if (VM.arms) vmScene.remove(VM.arms.root); VM.arms = buildArms(ch); VM.armsCh = ak; if (AR.acik) giydir(VM.arms, AR.forma(prof.eq, AR.tk), null); else if (sivilMi(ch)) giydir(VM.arms, prof.eq, null); vmScene.add(VM.arms.root); }
+  eldivenGiy(VM.arms, DS.eldivenId(p.rig.ds)); const r = VM.arms, w = h.children[0], tab = !!h.userData.pis; for (const [b, q] of r.pose0) b.quaternion.copy(q);
   VM.root.updateMatrixWorld(true); const C = r.bones.UpperChest || r.bones.Chest;
   // gövde silahla dönmez: göğüs kameranın altında durur, sol omuz önde; eller silahı izler
   _vt.set(hpArm() * 0.05 - 0.02, -0.43, 0.02 - hpArm() * 0.24); if (tab) _vt.set(hpArm() * 0.04, -0.5, -0.1 - hpArm() * 0.06);
   r.root.position.set(0, 0, 0); r.root.updateMatrixWorld(true); C.getWorldPosition(_vp); r.root.position.subVectors(_vt, _vp); r.root.updateMatrixWorld(true);
-  const z = VM.ozel, oz = z && z.w > 0.02 ? z.m : null; KV.fppEller(r, p.gun, w.matrixWorld, p.reload > 0 ? VM.rl : -1, 0.016, { o: h.userData.o, tetik: p.shotT > 0 || adsOn(), pompaT: VM.pompaT, sag: oz, sagAd: z?.ad }); }
+  const z = VM.ozel, oz = z && z.w > 0.02 ? z.m : null; KV.fppEller(r, p.gun === 'YOK' ? 'M416' : p.gun, w.matrixWorld, p.reload > 0 ? VM.rl : -1, 0.016, { o: h.userData.o, tetik: p.shotT > 0 || adsOn(), pompaT: VM.pompaT, sag: oz, sagAd: z?.ad, ac: z?.ac || 0, solIn: VM.bcK }); }
 // birinci şahısta bıçak ve bomba: sağ el silahı bırakır, eşya elde hareket eder, sonra el silaha döner. [zaman, x, y, z, eğim, dönüş, yatış]
-const VM_YOL = { Bicak: [[0, .16, -.30, -.30, .2, .3, 0], [.22, .26, -.06, -.36, .5, -.5, -.9], [.48, -.06, -.12, -.58, -.1, .9, -1.3], [.68, -.16, -.20, -.46, -.2, 1.2, -1.2], [1, .14, -.36, -.28, .2, .3, 0]],
+const VM_YOL = {
   ElBombasi: [[0, .16, -.34, -.30, 0, 0, 0], [.30, .24, .02, -.20, .5, 0, 0], [.46, .12, .06, -.56, -.6, 0, 0], [.70, .02, -.22, -.56, -1.1, 0, 0], [1, .12, -.38, -.30, 0, 0, 0]] };
-function vmOzel(dt) { const p = player, ad = p.knifeT > 0 ? 'Bicak' : p.nadeAn > 0 ? 'ElBombasi' : null, Z = VM.ozel ||= { m: new THREE.Matrix4(), w: 0, e: {} }; for (const k in Z.e) Z.e[k].visible = false; if (!ad || !ASSETS[ad]) { Z.w = 0; return false; }
-  Z.ad = ad; Z.w = 1; const u = clamp(ad === 'Bicak' ? 1 - p.knifeT / 0.8 : 1 - p.nadeAn / 0.85, 0, 1), Y = VM_YOL[ad]; let i = 0; while (i < Y.length - 2 && u > Y[i + 1][0]) i++; const A = Y[i], B = Y[i + 1], k0 = clamp((u - A[0]) / (B[0] - A[0]), 0, 1), k = k0 * k0 * (3 - 2 * k0), L = j => A[j] + (B[j] - A[j]) * k;
+function vmBicak(dt, Z) { const p = player, tur = bTur(p); let w = Z.e.Bicak; if (!w || w.userData.tur !== tur) { if (w) vmScene.remove(w); w = Z.e.Bicak = DS.bicakKur(p.rig.ds); w.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = false; }); w.matrixAutoUpdate = false; vmScene.add(w); } DS.bicakUygula(w, tur, DS.bicakDesen(p.rig.ds)); const s = VM.bst ||= { sn: 0, yur: 0, kos: 0, faz: 0 }; s.sn += dt; s.k = p.bc?.k || null; s.t = p.bc?.t || 0; s.tur = tur; s.ters = !!DS.BICAK[tur].ters; const v = p.onGround ? p.curSpeed || 0 : 0, e = 1 - Math.exp(-dt * 8); s.yur += ((v > 0.3 ? 1 : 0) - s.yur) * e; s.kos += ((v > 5.2 ? 1 : 0) - s.kos) * e; s.faz += dt * (5 + v * 1.1);
+  BV.fppPoz(s, Z.m); Z.ac = BV.incele(s, w, Z.m, w.matrix); w.matrixWorldNeedsUpdate = true; w.visible = true; return true; }
+function vmOzel(dt) { const p = player, ad = p.knifeT > 0 || p.bicakta || p.bc ? 'Bicak' : p.nadeAn > 0 ? 'ElBombasi' : null, Z = VM.ozel ||= { m: new THREE.Matrix4(), w: 0, e: {} }; for (const k in Z.e) Z.e[k].visible = false; if (!ad || !ASSETS[ad]) { Z.w = 0; return false; }
+  Z.ad = ad; Z.w = 1; if (ad === 'Bicak') return vmBicak(dt, Z); Z.ac = 0; const u = clamp(1 - p.nadeAn / 0.85, 0, 1), Y = VM_YOL[ad]; let i = 0; while (i < Y.length - 2 && u > Y[i + 1][0]) i++; const A = Y[i], B = Y[i + 1], k0 = clamp((u - A[0]) / (B[0] - A[0]), 0, 1), k = k0 * k0 * (3 - 2 * k0), L = j => A[j] + (B[j] - A[j]) * k;
   Z.m.compose(_vt.set(L(1), L(2), L(3)), _ku.setFromEuler(_ve.set(L(4), Math.PI + L(5), L(6), 'YXZ')), _vp.set(1, 1, 1)); let w = Z.e[ad]; if (!w) { w = Z.e[ad] = normalized(ad, { shadow: false }); w.matrixAutoUpdate = false; vmScene.add(w); } w.matrix.copy(Z.m); if (ad === 'ElBombasi') bombaGorunum(w, p.atilan === 'sis'); w.matrixWorldNeedsUpdate = true; w.visible = !(ad === 'ElBombasi' && p.nadeAt); return true; }
 
 // ------------------------------------------------------------------ silah
@@ -677,20 +715,20 @@ function throwNade(from, dir, by, uzak, tur = 'nade') { const sis = tur === 'sis
 function updateNades(dt) {
   for (let i = nades.length - 1; i >= 0; i--) { const n = nades[i]; n.v.y -= 9.8 * dt; const p = n.m.position, prev = p.clone(); p.addScaledVector(n.v, dt); n.m.rotation.x += dt * n.v.length() * 0.9; n.m.rotation.z += dt * n.v.length() * 0.4;
     if (p.y < 0.05) { p.y = 0.05; if (n.v.y < -1.5) play('bomba_sekme', p, 0.6); n.v.y *= -0.38; n.v.x *= 0.7; n.v.z *= 0.7; }
-    for (const b of boxes) if (p.y < b.h && p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1) { if (prev.x <= b.x0 || prev.x >= b.x1) n.v.x *= -0.45; else n.v.z *= -0.45; p.copy(prev); play('bomba_sekme', p, 0.6); break; }
+    for (const b of boxes) if (p.y < b.h && !(b.y0 > p.y) && p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1) { if (prev.x <= b.x0 || prev.x >= b.x1) n.v.x *= -0.45; else n.v.z *= -0.45; p.copy(prev); play('bomba_sekme', p, 0.6); break; }
     n.t -= dt; if (n.t <= 0) { scene.remove(n.m); nades.splice(i, 1); if (n.sis) { if (!MC.acik || !sahada()) SISLER.ekle(p.clone()); } else if (!MC.acik || !sahada()) explosion(p.clone(), 8, n.uzak ? 0 : 120, n.by); } }
 }
 
 
 // yağma
 const loot = [];
-const LOOT_T = { med: ['İlk yardım çantası', 0xd23b3b], ammo: ['Mermi kutusu', 0xc9a33a], nade: ['El bombası', 0x4b6b2e], armor: ['Zırh (Sv.2)', 0x3d6fb3], helmet2: ['Kask Sv.2', 0x6b6f45], helmet3: ['Kask Sv.3', 0x2f3a2a], x2: ['2x dürbün', 0x1e2a33], x3: ['3x dürbün', 0x1e2a33], x4: ['4x dürbün', 0x1e2a33], x6: ['6x dürbün', 0x1e2a33], x8: ['8x dürbün', 0x1e2a33], ...Object.fromEntries(Object.entries(ESYA).filter(([k]) => k !== 'kirmizi' && k !== 'med' && k !== 'nade' && k[0] !== 'x').map(([k, v]) => [k, [v[0], 0x555555]])) };
+const LOOT_T = { med: ['İlk yardım çantası', 0xd23b3b], ammo: ['Mermi kutusu', 0xc9a33a], nade: ['El bombası', 0x4b6b2e], armor: ['Zırh (Sv.2)', 0x3d6fb3], helmet2: ['Kask Sv.2', 0x6b6f45], helmet3: ['Kask Sv.3', 0x2f3a2a], x2: ['2x dürbün', 0x1e2a33], x3: ['3x dürbün', 0x1e2a33], x4: ['4x dürbün', 0x1e2a33], x6: ['6x dürbün', 0x1e2a33], x8: ['8x dürbün', 0x1e2a33], ...Object.fromEntries(Object.entries(ESYA).filter(([k]) => k !== 'med' && k !== 'nade' && k[0] !== 'x').map(([k, v]) => [k, [v[0], 0x555555]])) };
 const CANTA_KAP = { canta2: 250, canta3: 350 }; LOOT_T.canta2 = ['Sırt çantası Sv.2 · 250 yer', 0x2b2f33]; LOOT_T.canta3 = ['Sırt çantası Sv.3 · 350 yer', 0x8a7a5a];
 const LOOT_MODEL = { canta2: 'Canta_Kucuk_Siyah', canta3: 'Canta_Buyuk_Col', med: 'Ilkyardim_Kutu', ammo: 'Mermi_Kutusu', bandaj: 'Bandaj', enerji: 'Enerji_Icecegi' }, _lm = {};
 // yerdeki eşyanın gerçek modeli (tek kez kurulur, sonra paylaşılır)
-function lootModel(kind) { if (!_lm[kind]) { let o; const k = kind.startsWith('m_') ? 'ammo' : kind; if (LOOT_MODEL[k]) o = ASSETS.Techizat.scene.getObjectByName(LOOT_MODEL[k]).clone(); else if (k === 'nade') o = normalized('ElBombasi'); else if (k === 'sis') o = sisModel(); else if (k.startsWith('helmet')) { o = ASSETS.Kask.scene.clone(true); if (k === 'helmet3') o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(0x59614a); } }); } else if (k === 'armor') o = yelekModel(); else o = ekModel(k);
+function lootModel(kind) { if (!_lm[kind]) { let o; const k = kind.startsWith('m_') ? 'ammo' : kind; if (LOOT_MODEL[k]) o = ASSETS.Techizat.scene.getObjectByName(LOOT_MODEL[k]).clone(); else if (k === 'nade') o = normalized('ElBombasi'); else if (k === 'sis') o = sisModel(); else if (k.startsWith('helmet')) { o = ASSETS.Kask.scene.clone(true); if (k === 'helmet3') o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color.set(0x59614a); } }); } else if (k === 'armor') o = yelekModel(); else if (durbunMu(k) && DR.hazir()) o = DR.model(k); else o = ekModel(k === 'holo' || k === 'yan' ? 'kirmizi' : k);
     if (kind.startsWith('m_')) { const r = new THREE.Color(mermiRenk(kind.slice(2))); if (r.getHex() === 0xa8683a) r.set(0x6e3c1a); /* güneşte turuncuya kaçmasın */ o.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.map = null; m.material.metalness = .15; m.material.roughness = .55; m.material.color.copy(r); m.material.emissive = r.clone(); m.material.emissiveMap = null; m.material.emissiveIntensity = .16; } }); }
-    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V3()), z = b.getSize(new V3()), hedef = k === 'armor' ? 0.55 : k === 'canta2' ? 0.46 : k === 'canta3' ? 0.58 : k.startsWith('helmet') ? 0.36 : LOOT_MODEL[k] === 'Mermi_Kutusu' ? 0.32 : k === 'med' ? 0.34 : 0.24, g = new THREE.Group(), f = hedef / Math.max(z.x, z.y, z.z); o.position.sub(c); g.add(o); g.scale.setScalar(f); g.traverse(m => { if (m.isMesh) m.castShadow = true; }); g.userData.yar = z.y * f / 2; _lm[kind] = g; }
+    const b = new THREE.Box3().setFromObject(o), c = b.getCenter(new V3()), z = b.getSize(new V3()), hedef = k === 'armor' ? 0.55 : k === 'canta2' ? 0.46 : k === 'canta3' ? 0.58 : k.startsWith('helmet') ? 0.36 : LOOT_MODEL[k] === 'Mermi_Kutusu' ? 0.32 : k === 'med' ? 0.34 : { kirmizi: 0.17, holo: 0.17, yan: 0.18, x6: 0.28, x8: 0.32 }[k] || 0.24, g = new THREE.Group(), f = hedef / Math.max(z.x, z.y, z.z); o.position.sub(c); g.add(o); g.scale.setScalar(f); g.traverse(m => { if (m.isMesh) m.castShadow = true; }); g.userData.yar = z.y * f / 2; _lm[kind] = g; }
   const m = new THREE.Group(); m.add(_lm[kind].clone()); m.children[0].position.y = _lm[kind].userData.yar + 0.05; return m; }
 const lootAd = k => k.startsWith('m_') ? CAP[k.slice(2)] + ' mermi' : k.startsWith('w_') ? SILAH[k.slice(2)].ad + ' · ' + KV.turAd[SILAH[k.slice(2)].tur] : LOOT_T[k][0];
 let lootTur = 0, lootNo = 0, lootCanli = false; const yeniId = () => (lootCanli ? (TAK.no(NET.gid) || 1) + '_' : '') + ++lootNo;
@@ -718,19 +756,19 @@ function silahAl(l) { const p = player, ad = l.kind.slice(2); if (!p.alive || (!
   if (p.gun === eski || p.gun === 'YOK') silahSec(ad); else p.rig.attachWeapon(p.gun, true); msg(SILAH[ad].ad + ' alındı', 1.4); updateHud(true); }
 // çevrim içi maçta eşyayı ilk alan sunucuda belirlenir: önce sorulur, onay gelince çantaya girer
 function alinirMi(p, l) { const k = l.kind, zor = keys.KeyF || l.sandik; if (!p.alive || p.downed || p.vehicle || p.state !== 'ground') return false; if (k.startsWith('w_')) return true; if ((ESYA[k] && !sigar(p, k, l.n || 1)) || ((k === 'ammo' || k.startsWith('m_')) && yuk(p) >= p.kapasite)) { if (keys.KeyF || !l.dolu) msg('Çanta dolu', 1.2); if (!l.sandik) l.dolu = 1; return false; }
-  if (k === 'armor' && p.armor >= 50) { if (zor) msg('Zırhın sağlam', 1.2); return false; } if (k.startsWith('helmet') && +k.slice(-1) <= p.helmet.lvl && p.helmet.dur > (+k.slice(-1) === p.helmet.lvl ? 60 : 0)) { if (zor) msg('Daha iyi bir kaskın var', 1.2); return false; } if (k[0] === 'x' && p.scopes.includes(k)) { if (zor) msg('Bu dürbün sende var', 1.2); return false; } if (CANTA_KAP[k] <= p.kapasite) { if (zor) msg('Çantan bundan küçük değil', 1.2); return false; } return true; }
+  if (k === 'armor' && p.armor >= 50) { if (zor) msg('Zırhın sağlam', 1.2); return false; } if (k.startsWith('helmet') && +k.slice(-1) <= p.helmet.lvl && p.helmet.dur > (+k.slice(-1) === p.helmet.lvl ? 60 : 0)) { if (zor) msg('Daha iyi bir kaskın var', 1.2); return false; } if (durbunMu(k) && !DB.alinir(p, k)) { if (zor) msg('Bu dürbün sende var', 1.2); return false; } if (CANTA_KAP[k] <= p.kapasite) { if (zor) msg('Çantan bundan küçük değil', 1.2); return false; } return true; }
 function pickUp(l) { const p = player, k = l.kind; if (MC.acik && !l.onay && !l.deneme) { const n = performance.now(); if (n - (l.ist || -9e9) > 900 && alinirMi(p, l)) { l.ist = n; MC.m({ k: 'al', id: String(l.id) }); } return; } if (l.onay && k.startsWith('helmet')) { p.helmet = { lvl: 0, dur: 0 }; } if (l.onay && k === 'armor') p.armor = 0; if (k.startsWith('w_')) return silahAl(l);
   if ((ESYA[k] && !sigar(p, k, l.n || 1)) || ((k === 'ammo' || k.startsWith('m_')) && yuk(p) >= p.kapasite)) { if (keys.KeyF || !l.dolu) msg('Çanta dolu', 1.2); if (!l.sandik) l.dolu = 1; return; }
-  if (k === 'ammo') { for (const g of p.slots) if (g) p.ammo[g][1] += Math.ceil(GUNS[g].mag * (g === 'M60' ? 0.5 : 2)); } else if (k.startsWith('m_')) mermiEkle(p.ammo, k.slice(2), 0, l.n); else if (k === 'armor') { if (l.sandik && p.armor >= 50) return msg('Zırhın sağlam', 1.2); p.armor = 50; } else if (ESYA[k] && k[0] !== 'x') { p.esya[k] = (p.esya[k] || 0) + (l.n || 1); if (EK_YUVA[k]) { const y = EK_YUVA[k], g = [p.gun, ...p.slots].find(g => g && YUVALAR[g].includes(y) && !p.ekler[g]?.[y]); if (g) { p.esya[k]--; (p.ekler[g] ||= {})[y] = k; ekDegisti(g); msg(`${ESYA[k][0]} · ${SILAH[g].ad} silahına takıldı`, 1.6); } } }
+  if (k === 'ammo') { for (const g of p.slots) if (g) p.ammo[g][1] += Math.ceil(GUNS[g].mag * (g === 'M60' ? 0.5 : 2)); } else if (k.startsWith('m_')) mermiEkle(p.ammo, k.slice(2), 0, l.n); else if (k === 'armor') { if (l.sandik && p.armor >= 50) return msg('Zırhın sağlam', 1.2); p.armor = 50; } else if (ESYA[k] && !durbunMu(k)) { p.esya[k] = (p.esya[k] || 0) + (l.n || 1); if (EK_YUVA[k]) { const y = EK_YUVA[k], g = [p.gun, ...p.slots].find(g => g && YUVALAR[g].includes(y) && !p.ekler[g]?.[y]); if (g) { p.esya[k]--; (p.ekler[g] ||= {})[y] = k; ekDegisti(g); msg(`${ESYA[k][0]} · ${SILAH[g].ad} silahına takıldı`, 1.6); } } }
   if (CANTA_KAP[k]) { if (CANTA_KAP[k] <= p.kapasite) { if (keys.KeyF || l.sandik) msg('Çantan bundan küçük değil', 1.2); return; } p.kapasite = CANTA_KAP[k]; for (const q of loot) q.dolu = 0; p.rig.giy({ ...p.rig.eq, canta: k === 'canta2' ? 'kucuk_siyah' : 'buyuk_col' }); msg(`${lootAd(k).split(' · ')[0]} takıldı`, 1.6); }
   if (l.kind.startsWith('helmet')) { const lv = +l.kind.slice(-1); if (lv <= p.helmet.lvl && p.helmet.dur > 0) { if (l.sandik) return msg('Daha iyi bir kaskın var', 1.2); if (!keys.KeyF) return; } p.helmet = { lvl: lv, dur: 100 }; msg('Kask Sv.' + lv + ' takıldı' + (settings.hideHelmet ? ' (gizli)' : ''), 1.6); }
-  if (l.kind[0] === 'x') { if (p.scopes.includes(l.kind)) { if (l.sandik) return msg('Bu dürbün sende var', 1.2); if (!keys.KeyF) return; } else { p.scopes.push(l.kind); setScope(l.kind); msg(SCOPES[l.kind][0] + (GUNS[p.gun].semi ? ' alındı · tüfeğe takıldı' : ' takıldı · DÜRBÜN ile değiştir'), 2); } }
+  if (durbunMu(k)) { if (!DB.alinir(p, k)) { if (l.sandik) return msg('Bu dürbün sende var', 1.2); if (!keys.KeyF && !l.onay) return; p.scopes.push(k); } else DB.al(k); }
   esyaCikar(l); play('esya_al', null, 0.6); if (p.rig.clips.Pickup && p.state === 'ground' && !p.vehicle && !(p.animLock > 0) && p.curSpeed < 0.1) { p.rig.play('Pickup', 0.12, 1.6, true); p.animLock = 0.55; }; updateHud(true); }
 
 // ------------------------------------------------------------------ araçlar
 const vehicles = [];
 // Modeller, sürüş, koltuklar, kamera ve araç HUD'u arac.js'te; burada yalnız oyuna bağlanır
-const ARAC = aracKur({ THREE, scene, camera, $, clamp, rand, msg, play, loop, vehicles, units, ASSETS, normalized, loadSet, collide, groundAt, rayBoxes, settings, TOUCH, prof, nok, kutu, get keys() { return keys; }, player: () => player, MC: () => MC, GOS: () => GOS, ozelMi: () => ozelMi(),
+const ARAC = aracKur({ tabanFov: () => tabanFov(), THREE, scene, camera, $, clamp, rand, msg, play, loop, vehicles, units, ASSETS, normalized, loadSet, collide, groundAt, rayBoxes, settings, TOUCH, prof, nok, kutu, get keys() { return keys; }, player: () => player, MC: () => MC, GOS: () => GOS, ozelMi: () => ozelMi(),
   ates: () => mouseDown || btnHeld.fire, aim: () => aimHeld, sars(a, t) { shake.a = Math.max(shake.a, a); shake.t = Math.max(shake.t, t); }, gurultu: q => noise(q, 90), duman: q => sprite(smokeTex, q, 0.9, 1.5, { color: 0x2c2a28, grow: 1.1, vy: 1.5 }),
   birak() { mouseDown = false; btnHeld.fire = false; aimHeld = false; $('bAim').classList.remove('on'); $('bCrouch').classList.remove('on'); $('bProne').classList.remove('on'); kosKilit(false); joyBirak(); ARAC.sifirla(); } });
 const Vehicle = ARAC.Vehicle;
@@ -738,18 +776,22 @@ function updateVehicle(v, dt, inp) { ARAC.sur(v, dt, inp); }
 
 // ------------------------------------------------------------------ giriş
 const keys = {}; let mouseDown = false, aimHeld = false;
-addEventListener('keydown', e => { keys[e.code] = true; if (state !== 'game' || editing) return; if (ARAC.klavye(e)) return;
-  if (e.code === 'KeyR') reloadGun(); if (e.code === 'KeyC') setStance(player.stance === 1 ? 0 : 1); if (e.code === 'KeyZ') setStance(player.stance === 2 ? 0 : 2);
-  if (/^Digit[123]$/.test(e.code)) switchGun(player.slots[+e.code.slice(5) - 1]); if (e.code === 'KeyG') nade(); if (e.code === 'KeyT' && !e.repeat) bombaDegis(); if (e.code === 'KeyH') useMed(); if (e.code === 'KeyF') { if (!startAct()) useVehicle(); } if (e.code === 'KeyX') holster(); if (e.code === 'KeyQ' && !e.repeat) egilBas(-1); if (e.code === 'KeyE' && !e.repeat) egilBas(1); if (e.code === 'KeyK') knife(); if (e.code === 'Tab') { e.preventDefault(); openBag(); }
-  if (e.code === 'KeyV') player.fpp = !player.fpp; if (e.code === 'KeyL') toggleLight(); if (e.code === 'KeyN') toggleNvg(); if (e.code === 'Space') jump(); if (e.code === 'KeyM') toggleMap(); if (e.code === 'KeyB') cycleScope(); if (e.code === 'KeyT') toggleFireMode(); if (e.code === 'Escape') openPause(); });
-addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyQ') egilBirak(-1); if (e.code === 'KeyE') egilBirak(1); });
-canvas.addEventListener('mousedown', e => { if (state !== 'game' || TOUCH) return; if (document.pointerLockElement !== canvas) { canvas.requestPointerLock?.()?.catch?.(() => {}); return; } if (e.button === 0) mouseDown = true; if (e.button === 2) aimHeld = true; });
-addEventListener('mouseup', e => { if (e.button === 0) mouseDown = false; if (e.button === 2) aimHeld = false; });
-addEventListener('contextmenu', e => e.preventDefault());
-addEventListener('mousemove', e => { if (state === 'game' && document.pointerLockElement === canvas) look(e.movementX, e.movementY, 0.0022); });
-function adsOn() { return !!(player && aimHeld && player.alive && player.state === 'ground' && (!player.vehicle || (ARAC.yolcu(player) && !player.holstered && player.gun !== 'YOK'))); }
+function tusBas(c, e) { // c: iş adı (tuslar.js); gerçek tuş ayarlardaki eşleşmeden gelir
+  keys[c] = true; if (c === 'Ates') { if (state === 'game' && !editing) mouseDown = true; return; } if (c === 'Nisan') { if (state === 'game' && !editing) aimHeld = true; return; }
+  if (state !== 'game' || editing) return; const r = e.repeat; if (ARAC.klavye({ code: c, repeat: r, shiftKey: e.shiftKey })) return; if (r && !/^Key[WASD]$/.test(c)) return;
+  if (c === 'KeyR') { if (player.bicakta) bicakBak(); else reloadGun(); } if (c === 'KeyC') setStance(player.stance === 1 ? 0 : 1); if (c === 'KeyZ') setStance(player.stance === 2 ? 0 : 2);
+  if (/^Digit[123]$/.test(c)) switchGun(player.slots[+c.slice(5) - 1]); if (c === 'SilahSon' || c === 'SilahOnc') { const L = player.slots.filter(Boolean), i = L.indexOf(player.gun); if (L.length > 1 || i < 0) switchGun(L[(i + (c === 'SilahSon' ? 1 : -1) + L.length) % L.length]); }
+  if (c === 'KeyG') nade(); if (c === 'KeyJ') bombaDegis(); if (c === 'KeyH') useMed(); if (c === 'KeyF') { if (!startAct()) useVehicle(); } if (c === 'KeyX') holster(); if (c === 'KeyQ') egilBas(-1); if (c === 'KeyE') egilBas(1); if (c === 'KeyK' && !r) { if (player.gun === 'YOK') knife(); else bicakAl(!player.bicakta); } if (c === 'Tab') openBag();
+  if (c === 'KeyV') player.fpp = !player.fpp; if (c === 'KeyL') toggleLight(); if (c === 'KeyN') toggleNvg(); if (c === 'Space') jump(); if (c === 'KeyM') toggleMap(); if (c === 'KeyB') cycleScope(); if (c === 'YanNisan') DB.yan(); if (c === 'KeyT') toggleFireMode(); if (c === 'Mik' || c === 'Hop') sesDugme(c === 'Mik' ? 'bMic' : 'bSpk'); }
+function tusBirak(c) { keys[c] = false; if (c === 'Ates') mouseDown = false; if (c === 'Nisan') aimHeld = false; if (c === 'KeyQ') egilBirak(-1); if (c === 'KeyE') egilBirak(1); }
+// klavyeden mikrofon/hoparlör: butona dokunmakla aynı yol (izin penceresi ve kanal seçimi dahil)
+function sesDugme(id) { const b = $(id); for (const t of ['pointerdown', 'pointerup']) b.dispatchEvent(new PointerEvent(t, { bubbles: true, cancelable: true, pointerId: 77, pointerType: 'mouse' })); b.click(); }
+const arayuzAcik = () => editing || CANTA.acik || SANDIK.acik || HARITA.acik || SAYFA.acik || !!document.querySelector('.onay, .arayuzPen.on'); // açıkken fare serbest kalır
+const TUS = tuslarKur({ canvas, TOUCH, settings, toast: t => toast(t), oyunda: () => state === 'game' || state === 'spec', arayuz: arayuzAcik, bas: tusBas, birak: tusBirak, kaydet: () => saveSet(), kapat() { if (HARITA.acik) return HARITA.ac(false); if (CANTA.acik) return CANTA.kapat(); if (SANDIK.acik) return SANDIK.kapat(); if (!SAYFA.acik) openPause(); } });
+addEventListener('mousemove', e => { if (state === 'game' && document.pointerLockElement === canvas && !arayuzAcik()) look(e.movementX, e.movementY, 0.0022 * settings.fareHiz); });
+function adsOn() { return !!(player && aimHeld && !player.bicakta && player.alive && player.state === 'ground' && (!player.vehicle || (ARAC.yolcu(player) && !player.holstered && player.gun !== 'YOK'))); }
 function sensNow() { const sx = settings.sx, fp = player.fpp, firing = mouseDown || btnHeld.fire;
-  if (adsOn()) { const v = sx[player.scope] || sx.kirmizi; return (firing ? v[1] : v[0]) / 100 * (camera.fov / settings.fov); }
+  if (OPTIK.s.ads) { const v = sx[player.scope] || sx.kirmizi; return (firing ? v[1] : v[0]) / 100 * (camera.fov / tabanFov()); }
   return (firing ? (fp ? sx.fppOmuz : sx.tppOmuz) : (fp ? sx.fpp : sx.tpp)) / 100; }
 function look(dx, dy, k) { if (!player || editing) return; const s = sensNow() * k; player.yaw -= dx * s; player.pitch = clamp(player.pitch - dy * s * settings.vertMul * (settings.invert ? -1 : 1), -1.2, 1.0); }
 // dokunmatik
@@ -785,9 +827,9 @@ function bindTouch() {
     const up = e => { if ([...e.touches].some(t => b.contains(t.target))) return; egilBirak(d); e.preventDefault(); }; b.addEventListener('touchend', up, { passive: false }); b.addEventListener('touchcancel', up, { passive: false }); }
   const bA = $('bAim'); bA.addEventListener('touchstart', e => { if (settings.aimMode === 'tut') aimHeld = true; else aimHeld = !aimHeld; bA.classList.toggle('on', aimHeld); e.preventDefault(); e.stopPropagation(); }, { passive: false });
   bA.addEventListener('touchend', e => { if (settings.aimMode === 'tut') { aimHeld = false; bA.classList.remove('on'); } e.preventDefault(); }, { passive: false });
-  tap('bJump', jump); tap('bCrouch', () => setStance(player.stance === 1 ? 0 : 1)); tap('bProne', () => setStance(player.stance === 2 ? 0 : 2)); tap('bReload', reloadGun);
+  tap('bJump', jump); tap('bCrouch', () => setStance(player.stance === 1 ? 0 : 1)); tap('bProne', () => setStance(player.stance === 2 ? 0 : 2)); tap('bReload', () => { if (player?.bicakta) bicakBak(); else reloadGun(); });
   ARAC.dokun(); tap('bUse', useVehicle); tap('bHol', () => holster()); tap('bAct', startAct); tap('bCam', () => player.fpp = !player.fpp); tap('bLight', toggleLight); tap('bNvg', () => toggleNvg()); tap('bChute', openChute);
-  tap('bAuto', () => { if (joy.auto) kosKilit(false); else { if (player?.stance) setStance(0); kosKilit(true); } }); tap('bScope', cycleScope); tap('bKnife', knife); tap('bBag', openBag);
+  tap('bAuto', () => { if (joy.auto) kosKilit(false); else { if (player?.stance) setStance(0); kosKilit(true); } }); tap('bScope', cycleScope); tap('bYan', () => DB.yan()); { let z = 0; const b = $('bKnife'); tap('bKnife', () => { clearTimeout(z); if (player?.bicakta && player.gun !== 'YOK') return bicakAl(false); knife(); z = setTimeout(() => bicakAl(true), 330); /* basılı tutunca bıçak elde kalır */ }); for (const e of ['touchend', 'touchcancel']) b.addEventListener(e, () => clearTimeout(z)); } tap('bBag', openBag);
 }
 for (const [id, si] of [['s1', 0], ['s2', 1], ['s3', 2]]) { const fn = e => { if (!player) return; const g = player.slots[si]; if (e.target.closest('.fm') && player.gun === g && !player.holstered) toggleFireMode(); else if (player.gun === g && !player.holstered) holster(true); else switchGun(g); };
   $(id).addEventListener('click', fn); $(id).addEventListener('touchstart', e => { fn(e); e.preventDefault(); }, { passive: false }); }
@@ -798,7 +840,7 @@ $('mm').addEventListener('click', toggleMap); $('mm').addEventListener('touchsta
 $('pauseBtn').addEventListener('click', openPause); $('pauseBtn').addEventListener('touchstart', e => { openPause(); e.preventDefault(); }, { passive: false });
 
 function setStance(s) { if (!player.alive || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s) kosKilit(false); player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
-function jump() { if (player.state === 'air' && !player.chute) return openChute(); if (!player.onGround || player.vehicle || !player.alive || player.climb) return; if (player.stance) return setStance(0); if (player.downed) return;
+function jump() { if (AR.don) return; if (player.state === 'air' && !player.chute) return openChute(); if (!player.onGround || player.vehicle || !player.alive || player.climb) return; if (player.stance) return setStance(0); if (player.downed) return;
   if (tryClimb(player)) return; player.vel.y = 5.2; player.onGround = false; }
 // ------------------------------------------------------------------ tırmanma / engel aşma (PUBG gibi: zıplama tuşu)
 // önde 0,5–2,3 m yüksekliğinde, üstü düz ve boş bir engel varsa karakter tırmanır. Hareketi kod yapar, klip (Climb_1m) süreye eşlenir.
@@ -826,15 +868,17 @@ const SARJOR = { M1911: 'tabanca', KSR29: 'keskin', R870: 'pompali', M60: 'makin
 function holster(on) { const p = player; if (!p || !p.alive || ARAC.sofor(p) || p.state !== 'ground' || p.downed) return; if (p.gun === 'YOK') return msg('Silahın yok · evlerden silah bul', 1.4); on = on ?? !p.holstered; if (on === p.holstered) return; p.holstered = p.rig.holstered = on; p.reload = 0; if (!on) p.drawT = 0.34; play('silah_cek', null, 0.5, on ? 0.85 : 1.05); $('bHol')?.classList.toggle('on', on); msg(on ? 'Silah sırtta · daha hızlı koşarsın' : 'Silah elde', 1.2); updateHud(true); }
 function switchGun(g) { if (!player || !g) return; if (player.holstered) { holster(false); if (g === player.gun) return; } if (g === player.gun || ARAC.sofor(player) || player.downed) return; silahSec(g); }
 // elde silah yok: gövde silahı sırtta sayar ama çizmez, ateş yerine bıçak vurulur
-function silahsiz(p) { p.gun = 'YOK'; p.reload = 0; p.shotT = 0; p.holstered = p.rig.holstered = true; p.rig.yok = true; p.rig.yuvalar = p.slots; $('bHol')?.classList.remove('on'); }
-function silahSec(g) { const p = player, sc = curScope(p); if (p.gun === 'YOK') { p.rig.yok = false; p.holstered = p.rig.holstered = false; } p.gun = g; p.reload = 0; p.shotT = 0; p.drawT = 0.56; p.rig.yuvalar = p.slots; p.rig.attachWeapon(g, true); setScope(sc); play('silah_cek', null, 0.6); updateHud(true); }
-// dürbünler tüfeğe takılır; tabancada kendi gez-arpacığı, keskin nişancıda kendi dürbünü kullanılır; diğerine dönünce seçili dürbün geri gelir
-function curScope(p) { const g = GUNS[p.gun]; return g.semi || g.durbun ? p.rifleScope || 'kirmizi' : p.scope; }
-function setScope(k) { const p = player, g = GUNS[p.gun]; p.rifleScope = k; p.scope = g.semi ? 'demir' : g.durbun || k; scopeBtn(); }
+function silahsiz(p) { p.gun = 'YOK'; p.reload = 0; p.shotT = 0; p.holstered = p.rig.holstered = true; p.rig.yok = true; p.rig.yuvalar = p.slots; $('bHol')?.classList.remove('on'); DB.yenile(); }
+function silahSec(g) { const p = player; if (p.gun === 'YOK') { p.rig.yok = false; p.holstered = p.rig.holstered = false; } p.gun = g; p.reload = 0; p.shotT = 0; p.drawT = 0.56; p.rig.yuvalar = p.slots; p.rig.attachWeapon(g, true); p.yanA = false; DB.yenile(); play('silah_cek', null, 0.6); updateHud(true); }
+// her silahın kendi dürbünü ve yan nişangâhı vardır (durbuncanta.js); dürbün yoksa silahın kendi gez-arpacığı kullanılır
+const DB = durbunCantaKur({ $, GUNS, SCOPES, SILAH, msg, play, oyuncu: () => player });
+// nişandaki görüntü ve kademesiz yakınlaştırma (optik.js). Şarjör ve silah değişirken silah gözden iner.
+const nisanda = () => { const p = player; return adsOn() && !(p.reload > 0) && !(p.drawT > 0) && !(p.nadeAn > 0) && !(p.vehicle && !((p.sark || 0) > 0.55)); };
+const OPTIK = optikKur({ $, settings, SCOPES, player: () => player, ads: nisanda, kaydet: () => saveSet() });
 // bomba önce ele alınır, kol ileri giderken (atış anında) elden çıkar
-function nade() { const p = player; if (p.downed || p.nades <= 0 || !p.alive || p.vehicle || p.state !== 'ground' || p.nadeAn > 0 || p.knifeT > 0) return; p.atilan = p.bombaTur; p.esya[p.atilan]--; p.rig.bombaTur = p.atilan; p.nadeAn = 0.85; p.nadeAt = false; p.reload = 0; p.rig.esyaGitti = false; p.rig.play('Grenade_Throw', 0.1, 1.3, true); p.animLock = 0.75; updateHud(true); }
+function nade() { const p = player; if (AR.don || p.downed || p.nades <= 0 || !p.alive || p.vehicle || p.state !== 'ground' || p.nadeAn > 0 || p.knifeT > 0) return; p.atilan = p.bombaTur; p.esya[p.atilan]--; p.rig.bombaTur = p.atilan; p.nadeAn = 0.85; p.nadeAt = false; p.reload = 0; p.rig.esyaGitti = false; p.rig.play('Grenade_Throw', 0.1, 1.3, true); p.animLock = 0.75; updateHud(true); }
 function bombaDegis() { const p = player, e = p?.esya; if (!e) return; const y = p.bombaTur === 'sis' ? 'nade' : 'sis'; if (!(e[y] > 0)) return msg(ESYA[y][0] + ' yok', 1); p._bt = y; play('ui_tik', null, 0.5); updateHud(true); }
-function vmHazir() { for (const n of player.slots) if (n && ASSETS[n]) DS.uygula(vmGun(n).userData.o.w, n, DS.silahDesen(player.rig.ds, n)); renderer.compile(vmScene, vmCam); }
+function vmHazir() { for (const n of player.slots) if (n && ASSETS[n]) DS.uygula(vmGun(n).userData.o.w, n, DS.silahDesen(player.rig.ds, n)); const is = DR.isinma(); for (const [s, c] of [[vmScene, vmCam], [scene, camera]]) { s.add(is); renderer.compile(s, c); s.remove(is); } is.traverse(o => { for (const k of ['map', 'normalMap', 'roughnessMap']) if (o.material?.[k]) renderer.initTexture(o.material[k]); }); }
 function updateNadeHand(dt) { const p = player; if (!(p.nadeAn > 0)) return; p.nadeAn -= dt; if (!p.nadeAt && p.nadeAn < 0.85 - 0.40) { p.nadeAt = p.rig.esyaGitti = true; if (!p.alive) return; const d = camDir(); let o; const e = p.rig.T?.esya.ElBombasi; if (p.rig.root.visible && e) o = e.getWorldPosition(new V3()); else o = camera.position.clone().addScaledVector(d, 0.4); throwNade(o, d, p, false, p.atilan); } }
 const IYI = { med: [4, 60], bandaj: [2.5, 15], enerji: [3, 0] };
 const kullanilir = k => { const p = player; return !!p && p.alive && !p.downed && !p.heal && p.state === 'ground' && p.esya[k] > 0 && (k === 'enerji' ? p.enerjiT <= 0 : p.hp < 100); };
@@ -845,8 +889,7 @@ function toggleNvg(force) { const on = force === undefined ? !nvgOn : force; if 
 function toggleLight() { lightOn = !lightOn; flashlight.intensity = lightOn ? 60 : 0; $('bLight').classList.toggle('on', lightOn); }
 function openChute() { if (player.state === 'ucak') { GIRIS.iste = true; GIRIS.atla(); return; } if (player.state !== 'air' || player.chute) return; player.chute = true; player.vel.y = -5; play('parasut_ac', null, 0.9); $('bChute').style.display = 'none'; chute.acil(); }
 function useVehicle() { ARAC.use(); }
-function cycleScope() { if (!player) return; if (player.gun === 'YOK') return msg('Önce bir silah bul', 1.2); if (GUNS[player.gun].semi) return msg('Tabancaya dürbün takılmaz', 1.2); if (GUNS[player.gun].durbun) return msg('Bu silahın kendi 6x dürbünü var', 1.2); const i = player.scopes.indexOf(player.scope); player.scope = player.scopes[(i + 1) % player.scopes.length]; msg(SCOPES[player.scope][0], 1); scopeBtn(); }
-function scopeBtn() { if (player) $('bScopeT').textContent = SCOPES[player.scope][2]; }
+const cycleScope = () => DB.cevir(), scopeBtn = () => DB.yenile();
 function updateFm() { for (const f of document.querySelectorAll('.ws .fm')) f.innerHTML = (player?.auto === false ? 'Tekli' : 'Oto') + ' <span>&#x21E2;</span>'; }
 function toggleFireMode() { if (!player || player.gun === 'YOK') return; if (GUNS[player.gun].semi || GUNS[player.gun].tek) return msg('Bu silah yalnız tek atış yapar', 1.2); player.auto = !player.auto; updateFm(); msg(player.auto ? 'Atış modu: otomatik' : 'Atış modu: tek atış', 1); }
 // basılı tutunca eğilir ve dürbün açılır, bırakınca ikisi de kapanır (Ayarlar > Genel > "Eğilince dürbün açılsın"); kapalıysa eski aç/kapa
@@ -854,12 +897,19 @@ let egDurbun = false;
 function egilBas(d) { if (!settings.leanAds) return leanTo(d); const p = player; if (!p || p.vehicle || p.state !== 'ground' || !p.alive || p.downed) return; if (p.lean !== d) leanTo(d); if (p.holstered) holster(false); if (!aimHeld) { aimHeld = egDurbun = true; $('bAim').classList.add('on'); } }
 function egilBirak(d) { if (!settings.leanAds) return; if (player && player.lean === d) leanTo(d); if (player && player.lean) return; if (egDurbun) { aimHeld = egDurbun = false; $('bAim').classList.remove('on'); } }
 function leanTo(d) { if (!player || player.vehicle || player.state !== 'ground' || !player.alive) return; player.lean = player.lean === d ? 0 : d; $('bLeanL').classList.toggle('on', player.lean === -1); $('bLeanR').classList.toggle('on', player.lean === 1); }
-function knife() { const p = player; if (!p || !p.alive || p.downed || p.vehicle || p.state !== 'ground' || p.knifeT > 0 || p.nadeAn > 0) return; p.knifeT = 0.8; p.reload = 0; p.rig.esyaGitti = false; p.rig.play('Knife_Attack', 0.08, 1.4, true); p.animLock = 0.6; play('bicak', p.pos, 0.8);
-  const f = new V3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)); let hit = null, bd = 2.3;
-  for (const u of allUnits()) { if (u === p || !u.alive) continue; const d = new V3().subVectors(u.pos, p.pos); d.y = 0; const L = d.length(); if (L < bd && d.normalize().dot(f) > 0.45) { bd = L; hit = u; } }
-  if (hit) { const done = hit.damage(60, p, p.pos, 'bicak'); p.dmgDone += done; impact(hit.pos.clone().add(new V3(0, 1.2, 0)), 'et'); hitMarker(!hit.alive); } }
+// bıçak: hafif vuruş sırayla sağdan/soldan, ağır vuruş saplama. Vuruş anı hareketin içindedir; hasar ve menzili çevrim içinde sunucu denetler.
+const bTur = p => DS.bicakTur(p.rig.ds?.[10]), bSure = (p, k) => BV.VURUS[k].T * (DS.BICAK[bTur(p)].agir || 1);
+function knife(agir = false) { const p = player; if (!p || !p.alive || p.downed || p.vehicle || p.state !== 'ground' || p.knifeT > 0 || p.nadeAn > 0) return; const k = agir === true ? 'agir' : (p.bcY = !p.bcY) ? 'sag' : 'sol', T = bSure(p, k); p.bc = { k, t: 0, T }; p.knifeT = T; p.reload = 0; p.rig.esyaGitti = false; p.rig.play(BV.KLIP[k], 0.06, 0.5 / T * 1.4, true); p.animLock = T * 0.8; play('bicak', p.pos, k === 'agir' ? 0.75 : 0.6, k === 'agir' ? 0.78 : k === 'sag' ? 1.12 : 1.0); }
+function bicakAl(on) { const p = player; if (!p || !p.alive || p.vehicle || p.downed || p.state !== 'ground' || !!p.bicakta === on) return; if (!on) { if (p.gun !== 'YOK') holster(false); return; } p.bicakta = true; if (!p.holstered && p.gun !== 'YOK') holster(true); p.bicakta = true; aimHeld = false; $('bAim').classList.remove('on'); if (!(p.knifeT > 0)) { p.bc = { k: 'cek', t: 0, T: BV.VURUS.cek.T }; play('silah_cek', null, 0.35, 1.5); } $('bKnife').classList.add('on'); msg('Bıçak elde · ateş: savur · nişan: sapla · şarjör: incele', 2.2); }
+function bicakBak() { const p = player; if (!p?.bicakta || p.knifeT > 0 || p.bc?.k === 'bak') return; p.bc = { k: 'bak', t: 0, T: BV.VURUS.bak.T }; play('silah_cek', null, 0.2, 1.8); }
+function bicakAdim(dt) { const p = player; if (p.bicakta && !p.holstered) { p.bicakta = false; $('bKnife').classList.remove('on'); } if (p.gun === 'YOK' && p.state === 'ground' && !p.vehicle && !p.bicakta) p.bicakta = true; if (p.bicakta && p.state === 'ground' && !p.vehicle && !p.downed) p.rig.bicakT = 1; p.bcIs = Math.max(0, (p.bcIs || 0) - dt * 3.2);
+  const b = p.bc; if (!b) return; b.t += dt / b.T; const V = BV.VURUS[b.k]; if (V.an && !b.vurdu && b.t >= V.an) { b.vurdu = 1; bicakIsabet(V); } if (b.t >= 1) p.bc = null; }
+function bicakIsabet(V) { const p = player; if (!p.alive) return; const f = new V3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)); let hit = null, bd = V.erim;
+  for (const u of allUnits()) { if (u === p || !u.alive) continue; const d = new V3().subVectors(u.pos, p.pos); if (Math.abs(d.y) > 1.9) continue; d.y = 0; const L = d.length(); if (L < bd && (L < 0.5 || d.normalize().dot(f) > (V.ag ? 0.7 : 0.45))) { bd = L; hit = u; } }
+  if (hit) { const done = (p.bcAg = V.ag, hit.damage(V.ag ? 105 : 60, p, p.pos, 'bicak')); p.dmgDone += done; p.bcIs = 1; impact(hit.pos.clone().add(new V3(0, 1.2, 0)), 'et'); play('carpma_et', null, V.ag ? 1 : 0.85, V.ag ? 0.8 : 1.15); hitMarker(!hit.alive); return; }
+  const o = p.pos.clone().add(new V3(0, p.stance === 2 ? 0.4 : p.stance === 1 ? 1 : 1.45, 0)), d = f.clone(); d.y = Math.tan(clamp(p.pitch, -1.1, 0.9)); d.normalize(); const w = rayBoxes(o, d, 1.5); if (w.t < 1.45) { p.bcIs = 0.7; impact(o.addScaledVector(d, w.t - 0.02), w.b?.mat === 'metal' ? 'metal' : 'beton'); play('carpma_metal', null, 0.5, 1.35); } }
 function ekDegisti(g) { const p = player; p.gst[g] = silahDegeri(GUNS[g], p.ekler[g]); const a = p.ammo[g], f = a ? a[0] - p.gst[g].mag : 0; if (f > 0) { a[0] -= f; a[1] += f; } updateHud(true); }
-function ekSok(g) { const p = player, e = p.ekler[g]; if (!e) return; for (const y in e) p.esya[e[y]] = (p.esya[e[y]] || 0) + 1; delete p.ekler[g]; delete p.gst[g]; } // silah bırakılınca eklentiler çantada kalır
+function ekSok(g) { const p = player, e = p.ekler[g]; DB.sok(g); if (!e) return; for (const y in e) p.esya[e[y]] = (p.esya[e[y]] || 0) + 1; delete p.ekler[g]; delete p.gst[g]; } // silah bırakılınca eklentiler ve dürbün çantada kalır
 function yereAt(kind, n = 1) { const p = player, a = p.yaw + rand(-0.7, 0.7), x = p.pos.x - Math.sin(a) * 1.1, z = p.pos.z - Math.cos(a) * 1.1; spawnLoot(kind, x, z, groundAt(x, z, p.pos.y + 0.3), n); if (!MC.acik) loot[loot.length - 1].at = 1; play('esya_al', null, 0.5, 0.85); }
 const esyaGorsel = k => k.startsWith('w_') ? kartAdi(k.slice(2)) : 'img/esya/' + (k.startsWith('m_') ? mermiImg(k.slice(2)) : k === 'ammo' ? 'diger_Mermi_Kutusu' : k === 'armor' ? 'ek_yelek' : k === 'helmet2' ? 'kask_orman' : k === 'helmet3' ? 'kask_gece' : k === 'canta2' ? 'canta_kucuk_siyah' : k === 'canta3' ? 'canta_buyuk_col' : ESYA[k]?.[2] || 'diger_Mermi_Kutusu') + '.webp';
 const YERDE = yerdeKur({ $, dokunmatik: TOUCH, ad: k => lootAd(k), gorsel: k => esyaGorsel(k), renk: k => k.startsWith('m_') ? mermiRenk(k.slice(2)) : k.startsWith('w_') ? '#7fc4ff' : /^(med|bandaj|enerji)$/.test(k) ? '#7de07f' : '#ffc94d', al: l => { if (state !== 'game' || !player?.alive || player.downed) return; alZorla(l); } });
@@ -867,8 +917,8 @@ const SANDIK = new Sandiklar({ model: () => ASSETS.Ganimet_Sandigi ? normalized(
   al(i) { const once = alSay; if (player?.alive && !player.downed) pickUp(i); return alSay !== once; } });
 const esyaGecer = k => !!(LOOT_T[k] || (/^[wm]_/.test(k) && GUNS[k.slice(2)]));
 function sandikBirak(id, u, ad, L, sk) { const x = u.pos.x + 0.7, z = u.pos.z + 0.3, y = groundAt(x, z, u.pos.y + 0.4); SANDIK.ekle(id, x, Math.abs(y - u.pos.y) < 1 ? y : u.pos.y, z, ad, L, sk); }
-const CANTA = cantaKur({ oyuncu: () => player, GUNS, SILAH, SCOPES, msg, kullan, kullanilir, ekDegisti, deger: g => gst(g), kart: g => `<img src="${kartAdi(g)}" alt="" draggable="false">`, kask: () => 'kask_' + (prof.eq.kask || 'std'), canta: () => prof.eq.canta || '', curScope: () => curScope(player), durbunTak: setScope, silahSec: g => { if (player.gun !== g || player.holstered) switchGun(g); },
-  at(id, n) { const p = player; if (p.state !== 'ground' || p.vehicle) return msg('Eşya yalnız yerdeyken atılır', 1.2); if (id.startsWith('m_')) { const a = p.ammo[id.slice(2)]; n = Math.min(n, a[1]); a[1] -= n; } else if (p.scopes.includes(id)) { p.scopes.splice(p.scopes.indexOf(id), 1); if (curScope(p) === id) setScope('kirmizi'); n = 1; } else { n = Math.min(n, p.esya[id]); p.esya[id] -= n; } if (n > 0) yereAt(id, n); updateHud(true); },
+const CANTA = cantaKur({ oyuncu: () => player, GUNS, SILAH, SCOPES, msg, kullan, kullanilir, ekDegisti, deger: g => gst(g), kart: g => `<img src="${kartAdi(g)}" alt="" draggable="false">`, kask: () => 'kask_' + (prof.eq.kask || 'std'), canta: () => prof.eq.canta || '', durbun: DB, silahSec: g => { if (player.gun !== g || player.holstered) switchGun(g); },
+  at(id, n) { const p = player; if (p.state !== 'ground' || p.vehicle) return msg('Eşya yalnız yerdeyken atılır', 1.2); if (id.startsWith('m_')) { const a = p.ammo[id.slice(2)]; n = Math.min(n, a[1]); a[1] -= n; } else if (durbunMu(id)) { const i = p.scopes.indexOf(id); if (i < 0) return; p.scopes.splice(i, 1); n = 1; } else { n = Math.min(n, p.esya[id]); p.esya[id] -= n; } if (n > 0) yereAt(id, n); updateHud(true); },
   silahAt(i) { const p = player, g = p.slots[i]; if (!g || p.state !== 'ground' || p.vehicle || p.downed) return; ekSok(g); p.slots[i] = null; if (p.gun === g) { const y = p.slots.find(Boolean); y ? silahSec(y) : silahsiz(p); } else { p.rig.yuvalar = p.slots; p.rig.attachWeapon(p.gun, true); } yereAt('w_' + g); yuvaUi(); updateHud(true); } });
 function openBag() { if (CANTA.acik) return CANTA.kapat(); const p = player; if (!p || state !== 'game' || !p.alive || editing) return; CANTA.ac(); }
 let _yelek = null;
@@ -886,31 +936,32 @@ const SAATT = { ortak: false }; // testler saati kendisi seçebilsin diye
 let state = 'load', clockH = 17.5, dayLen = 20 * 60, match = null, chute = null, plane = null, planeSnd = null, amb = {};
 function msg(t, s = 2) { const m = $('msg'); m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => m.textContent = '', s * 1000); }
 const SERIT = seritKur({ $, esc: t => esc(t) });
+const EFEKT = efektKur(scene), oldurEfekt = (pos, ds, silah, tur) => EFEKT.at(pos, DS.oldurenDesen(ds, silah, tur)); // öldürme efekti: öldürenin desenine göre (efekt.js)
 function feed(t, ben) { const f = $('feed'), d = document.createElement('div'); d.textContent = t; if (ben) d.className = 'ben'; f.append(d); setTimeout(() => d.remove(), 3000); while (f.children.length > 4) f.firstChild.remove(); } // soldan girer, 3 sn sonra kaybolur
 
 function dunyaKur() { buildWorld(); worldGroup.updateMatrixWorld(true); worldGroup.traverse(o => { if (o.material && o.material.envMapIntensity !== undefined) o.material.envMapIntensity = 0.28; }); }
-async function startMatch() { kisiYolla(); SAYFA.kapat(); closePanel(); $('invToast').classList.remove('on');
-  BEKCI.basladi(); state = 'loading'; showScr('load'); const hr0 = haritaTemiz(MC.B?.hr || (MC.donT ? MC.don()?.hr : NET.spawn?.hr) || settings.harita), hAd = HARITALAR[hr0].yukle; $('loadTxt').textContent = hAd + ' yükleniyor…';
+async function startMatch() { if (!MC.cevrim && haritaTemiz(settings.harita) === 'arena') { state = 'lobby'; return toast('Kum Kale 8v8 yalnız çevrim içi oynanır · başka bir harita seç'); } kisiYolla(); SAYFA.kapat(); closePanel(); $('invToast').classList.remove('on');
+  bellekDuzeyi(); /* düzey lobide değiştiyse bu maçın dokuları ona göre açılır */ BEKCI.basladi(); state = 'loading'; showScr('load'); yukTakim(NET.sq ? sqMembers() : [{ gid: NET.gid, n: cleanName(prof.name), kd: KD.kno(prof) }]); const hr0 = haritaTemiz(MC.B?.hr || (MC.donT ? MC.don()?.hr : NET.spawn?.hr) || settings.harita), hAd = HARITALAR[hr0].yukle; $('loadTxt').textContent = hAd + ' yükleniyor…';
   try { await loadSet([...new Set(macSeti(hr0))], 'oyun', yukGoster(hAd + ' yükleniyor…')); } catch (e) { return yukHata(e, macaGir, () => { state = 'lobby'; BEKCI.bitti(); showScr('lobby'); }); }
   $('loadTxt').textContent = hAd + ' kuruluyor…'; initAudio(); await enCok(Promise.resolve(SESLER.baslat()), 5000); SESLER.muzik(false); // ses dosyası takılırsa maç beklemez
   await dokuYukle();
   const B = MC.cevrim ? await (async () => { try { if (!MC.donT || MC.don()?.hr) haritaSec(hr0); if (!worldBuilt && !MC.B && !MC.donT) { dunyaKur(); scene.remove(worldGroup); /* sıra beklenirken lobide çizilmesin; maç açılırken geri eklenir */ } return await MC.bul(MC.donT ? { is: 'bagla' } : { is: 'ara', hr: hr0, mod: macModu(), doldur: settings.doldur ? 1 : 0, zorla: MC.zorla ? 1 : 0 }); } catch (e) { MC.hata = e; return null; } })() : null; MC.donT = false;
   if (MC.cevrim && !B) { state = 'lobby'; BEKCI.bitti(); showScr('lobby'); const e = MC.hata; MC.hata = null; if (e?.code === 'hazir') { MC.zorla = true; setTimeout(() => MC.zorla = false, 8000); toast(e.message + ' · yine de başlatmak için tekrar bas'); } else if (e) toast(e.message || 'Maç bulunamadı'); return; }
   const hr = haritaTemiz(B ? B.hr : hr0); if (hr !== hr0) try { await loadSet([...new Set(macSeti(hr))], 'oyun', yukGoster(HARITALAR[hr].yukle + ' yükleniyor…')); } catch (e) { return yukHata(e, macaGir, () => location.reload()); } haritaSec(hr);
-  if (B) MC.basla();
+  if (B) { MC.basla(); yukTakim(B.uye); } AR.basla(B);
   clearLobby(); applyQuality(); sky.visible = true; if (worldBuilt) scene.add(worldGroup);
   if (!worldBuilt) dunyaKur();
   CLIPS = clipsFrom('Erkek');
   // oyuncu
   const prig = new Rig(ASSETS[karTemiz(prof.char)] ? karTemiz(prof.char) : 'Erkek', CLIPS); scene.add(prig.root);
-  player = new Player(prig); prig.giy(); yuvaUi(); player.fpp = settings.startCam === 'fpp';
+  player = new Player(prig); AR.acik ? AR.giydir(prig, prof.eq, AR.tk) : prig.giy(); yuvaUi(); player.fpp = AR.acik || settings.startCam === 'fpp';
   const go = B ? { ...B.go, t: B.mi, s: B.tohum } : NET.spawn || { ...inisYeri(), t: Date.now(), s: Math.random() * 1e9 | 0 }; NET.spawn = null; const RT = tohumla(go.s), rr = (a, b) => a + RT() * (b - a);
   if (!B) TAK.basla(NET.sq ? go.k || sqMembers().map(m => m.gid) : [NET.gid || prof.id], go.t); const si = Math.max(0, TAK.no(NET.gid) - 1); NET.rd = NET.rv = null; NET.wn = 0; NET.mk = null; NET.isaret = null; lootCanli = false; lootNo = 0;
   const sx = go.x, sz = go.z; player.pos.set(sx + si * 3, GIRIS_VAR ? 0 : 0.5, sz + si * 2); player.yaw = go.y;
   // paraşüt
   chute?.sil(); chute = new Parasut(prof.eq.parasut); prig.root.add(chute.kok);
   // köpek
-  if (prof.eq.kopek) { dog = { rig: new Rig('Kopek', clipsFrom('Kopek')), barkT: 3, mode: 'Dog_Idle' }; dog.pos = dog.rig.root.position; dog.pos.set(sx + 2, 0, sz + 2); scene.add(dog.rig.root); dog.rig.play('Dog_Idle'); }
+  if (prof.eq.kopek && !AR.acik) { dog = { rig: new Rig('Kopek', clipsFrom('Kopek')), barkT: 3, mode: 'Dog_Idle' }; dog.pos = dog.rig.root.position; dog.pos.set(sx + 2, 0, sz + 2); scene.add(dog.rig.root); dog.rig.play('Dog_Idle'); }
   // botlar
   units.bots = [];
   const realN = NET.sq ? sqMembers().length : 1, nBots = go.nb || Math.max(10, (TOUCH ? 18 : 26) - (realN - 1) * 3); if (realN > 1 && !B) feed(`Takımda ${realN} gerçek oyuncu · düşman sayısı ${nBots}`);
@@ -921,8 +972,8 @@ async function startMatch() { kisiYolla(); SAYFA.kapat(); closePanel(); $('invTo
   if (!B) for (const [n, x, z, y] of [['ZirhliArac', sx + 8, sz - 6, 0.3], ...SEHIR.ARAC_YER]) {
     const p = new V3(x, 0, z); let tries = 0; while (blocked(p.x, p.z, 3) && tries++ < 30) { p.x += rr(-6, 6); p.z += rr(-6, 6); } vehicles.push(new Vehicle(n, p.x, p.z, y)); }
   // yağma
-  for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0; SANDIK.temizle();
-  for (const l of macGanimet(go.s, { nokta: HLOOT, dolu: engelY, X: HALF, Z: HALFZ, dis: haritaBilgi().dis })) spawnLoot(l.kind, l.x, l.z, l.y, l.n || 1, l.id, 1); // sunucu aynı listeyi aynı tohumla çıkarır
+  for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0; SANDIK.temizle(); EFEKT.temizle();
+  if (!AR.acik) for (const l of macGanimet(go.s, { nokta: HLOOT, dolu: engelY, X: HALF, Z: HALFZ, dis: haritaBilgi().dis })) spawnLoot(l.kind, l.x, l.z, l.y, l.n || 1, l.id, 1); // sunucu aynı listeyi aynı tohumla çıkarır
   lootCanli = true; BLG.basla(go.s, HALF, HALFZ, haritaBilgi().bolge);
   // fener
   flashlight = new THREE.SpotLight(0xfff2d8, 0, 45, 0.45, 0.5, 1.4); scene.add(flashlight, flashlight.target);
@@ -930,8 +981,8 @@ async function startMatch() { kisiYolla(); SAYFA.kapat(); closePanel(); $('invTo
   clockH = haritaBilgi().gunduz ? GUNDUZ(0) : TEST && !SAATT.ortak ? 9.0 : macSaat(0); match = { t: 0, rain: false, rainT: Infinity, flyT: rand(25, 45) }; clearFlyers(); player.state = 'air'; player.chute = false; $('bChute').style.display = 'none'; player.basla = { slots: [...player.slots], ammo: JSON.stringify(player.ammo), esya: { ...player.esya } }; if (!SILAHLI) player.basla = { slots: [null, null, null], ammo: '{}', esya: { ...player.esya, nade: 0, sis: 0 } }; // uçaktan silahsız atlanır; can malzemesi ve bıçak kalır
   rainInit();
   // gölgelendiriciler maç başlamadan hazırlanır; yoksa her yeni nesne ilk göründüğünde kısa bir donma olur
-  $('loadTxt').textContent = 'Görüntü hazırlanıyor…'; try { updateSky(); await enCok(renderer.compileAsync(scene, camera), 7000); vmHazir(); } catch (e) { console.warn('ön hazırlık atlandı', e.message); }
-  state = 'game'; showScr('hud'); GOS.basla(); GIRIS.bekle = B?.bek || 40; GIRIS.ek = ''; if (GIRIS_VAR || B) { GIRIS.basla(go, si); if (B) { GIRIS.t0 = MC.t0(); if (B.don && B.durum >= 2) GIRIS.atlaGec(); else if (!B.don) { player.pos.x = B.yer[0]; player.pos.z = B.yer[1]; } } GIRIS.tut = TAK.acik && !B; NET.hz = go.t; NET.bk = 0; GIRIS.tutT = performance.now(); } scopeBtn(); updateFm(); $('bLeanL').classList.remove('on'); $('bLeanR').classList.remove('on'); updateHud(true); msg(GIRIS_VAR ? 'Bekleme alanı: silahları masalardan al ve dene' : 'Maç başladı', 4);
+  $('loadTxt').textContent = 'Görüntü hazırlanıyor…'; const onN = [HAVUZ.iz(player.pos, player.pos, tracerM), HAVUZ.sprite(flashTex, { add: true }), HAVUZ.sprite(smokeTex, {})]; for (const o of onN) if (o.isSprite) o.scale.setScalar(.001); /* ilk ateş ve ilk biniş takılmasın */ try { updateSky(); await ARAC.isindir(() => enCok(renderer.compileAsync(scene, camera), 7000)); await enCok(renderer.compileAsync(scene, camera), 7000); vmHazir(); } catch (e) { console.warn('ön hazırlık atlandı', e.message); } for (const o of onN) HAVUZ.birak(o);
+  state = 'game'; showScr('hud'); GOS.basla(); GIRIS.bekle = B?.bek || 40; GIRIS.ek = ''; if (AR.acik) { GIRIS.faz = 'savas'; GIRIS.tut = false; player.state = 'ground'; } else if (GIRIS_VAR || B) { GIRIS.basla(go, si); if (B) { GIRIS.t0 = MC.t0(); if (B.don && B.durum >= 2) GIRIS.atlaGec(); else if (!B.don) { player.pos.x = B.yer[0]; player.pos.z = B.yer[1]; } } GIRIS.tut = TAK.acik && !B; NET.hz = go.t; NET.bk = 0; GIRIS.tutT = performance.now(); } scopeBtn(); updateFm(); $('bLeanL').classList.remove('on'); $('bLeanR').classList.remove('on'); updateHud(true); msg(AR.acik ? '' : GIRIS_VAR ? 'Bekleme alanı: silahları masalardan al ve dene' : 'Maç başladı', 4);
   $('tName').textContent = prof.name; clearMates(); NET.shots = 0; pubNow(); if (B) { MC.basladi(); SOH.yenile(); }
   if (TEST) window.__sc = { VM, get player() { return player; }, get bots() { return units.bots; }, get cam() { return camera; }, flyers, boxes, get clock() { return clockH; }, spawnFlyer, startAct, get act() { return act; }, get match() { return match; }, vehicles, rayBoxes, collide, get settings() { return settings; }, enableGyro, get gstate() { return state; }, get editing() { return editing; }, groundAt, HOUSES, SEHIR, kalite, renderer, blocked, wg: worldGroup, get houseObjs() { return HOBJ; }, hide(k, v) { worldGroup.traverse(o => { if (o.userData[k]) o.visible = v; }); }, stat() { const st = {}; worldGroup.traverse(o => { if (!o.isMesh) return; const k = o.userData.tripo || (o.userData.ev ? 'ev' : 'diger'); const t = (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3 * (o.count || 1); st[k] = (st[k] || 0) + Math.round(t); }); return st; }, get rinfo() { const ar = renderer.info.autoReset; renderer.info.autoReset = false; renderer.info.reset(); renderer.render(scene, camera); const r = { calls: renderer.info.render.calls, tri: renderer.info.render.triangles }; renderer.info.autoReset = ar; return r; } }; // yalnız yerel test
 }
@@ -939,12 +990,12 @@ async function startMatch() { kisiYolla(); SAYFA.kapat(); closePanel(); $('invTo
 // iniş bölgesi: şehrin kenarında, çevresi en boş nokta; uçuş yönü şehir merkezine doğru
 function inisYeri() { if (SEHIR.INIS) { const [x, z, y] = SEHIR.INIS[Math.random() * SEHIR.INIS.length | 0]; return { x, z, y }; } let en = null; for (let i = 0; i < 90; i++) { const k = Math.random() * 6 | 0, a = rand(-330, 330), b = rand(330, 392), x = k < 2 ? a : k & 1 ? -b : b, z = k === 0 ? -rand(800, 880) : k === 1 ? rand(800, 880) : rand(-820, 820); if (Math.abs(z - 422) < 22) continue; if (blocked(x, z, 2)) continue; let n = 0; for (const q of boxesNear(x, z, 26)) if (q.h > 1.2 && q.x1 > x - 26 && q.x0 < x + 26 && q.z1 > z - 26 && q.z0 < z + 26) n++; if (!en || n < en.n) en = { x, z, n }; } en ||= { x: 0, z: 380 }; return { x: Math.round(en.x), z: Math.round(en.z), y: Math.round((Math.atan2(-en.x, -en.z) + rand(-0.4, 0.4)) * 100) / 100 }; }
 const macT = () => MC.acik ? MC.savasSn() : GIRIS_VAR ? GIRIS.faz === 'bekle' ? 0 : GIRIS.sure : match.t; // uçağa binildiğinden beri saniye
-const BLG = bolgeCizKur({ $, scene, camera, TOUCH, player: () => player, T: macT, saha: () => (state === 'game' || state === 'spec') && GIRIS.faz !== 'bekle', hasar(n) { if (MC.acik) return; player.damage(n, null, null, 'bolge'); for (const b of units.bots) if (b.alive && !b.kukla && Math.hypot(b.pos.x - BLG.D.x, b.pos.z - BLG.D.z) > BLG.D.r) b.damage(n, null, null, 'bolge'); } });
+const BLG = bolgeCizKur({ $, kutu, scene, camera, TOUCH, player: () => player, T: macT, saha: () => (state === 'game' || state === 'spec') && GIRIS.faz !== 'bekle', hasar(n) { if (MC.acik) return; player.damage(n, null, null, 'bolge'); for (const b of units.bots) if (b.alive && !b.kukla && Math.hypot(b.pos.x - BLG.D.x, b.pos.z - BLG.D.z) > BLG.D.r) b.damage(n, null, null, 'bolge'); } });
 const GIRIS = new Giris({ rota: () => rota(HALF, HALFZ), ses: () => MC.acik && SOH?.tur === 'livekit' ? 'Uçakta herkes birbirini duyar' : '', scene, normalized, ASSETS, pushBox, spawnLoot, loot, lootSil, play, loop, sprite, flashTex, smokeTex, explosion, shake, msg, feed, rand, worldGroup, units, el: $, player: () => player,
-  birak() { const p = player, B = p.basla; for (let i = loot.length - 1; i >= 0; i--) if (loot[i].m.position.z > 1000) { lootSil(loot[i]); loot.splice(i, 1); } for (const n of nades) scene.remove(n.m); nades.length = 0; SISLER.temizle(); CANTA.kapat(); p.slots = B.slots; p.ammo = mermiKur(JSON.parse(B.ammo)); p.esya = B.esya; p.ekler = {}; p.gst = {}; p.scopes = ['demir', 'kirmizi']; p.hp = 100; p.armor = 0; p.heal = null; p.enerjiT = 0; p.reload = 0; p.stance = 0; p.lean = 0; p.climb = null; p.holstered = p.rig.holstered = false; p.helmet = { lvl: 1, dur: 100 }; p.dmgDone = 0; NET.shots = 0; p.rig.yuvalar = p.slots; if (p.slots[0]) { p.gun = p.slots[0]; p.rig.yok = false; p.rig.attachWeapon(p.gun); } else silahsiz(p); setScope('kirmizi'); yuvaUi(); updateHud(true); setTimeout(isindir, 60); },
+  birak() { const p = player, B = p.basla; for (let i = loot.length - 1; i >= 0; i--) if (loot[i].m.position.z > 1000) { lootSil(loot[i]); loot.splice(i, 1); } for (const n of nades) scene.remove(n.m); nades.length = 0; SISLER.temizle(); CANTA.kapat(); p.slots = B.slots; p.ammo = mermiKur(JSON.parse(B.ammo)); p.esya = B.esya; p.ekler = {}; p.gst = {}; DB.sifirla(p); if (SILAHLI) DB.hazir(p, p.slots, 'kirmizi'); p.hp = 100; p.armor = 0; p.heal = null; p.enerjiT = 0; p.reload = 0; p.stance = 0; p.lean = 0; p.climb = null; p.holstered = p.rig.holstered = false; p.helmet = { lvl: 1, dur: 100 }; p.dmgDone = 0; NET.shots = 0; p.rig.yuvalar = p.slots; if (p.slots[0]) { p.gun = p.slots[0]; p.rig.yok = false; p.rig.attachWeapon(p.gun); } else silahsiz(p); DB.yenile(); yuvaUi(); updateHud(true); setTimeout(isindir, 60); },
   atla(h) { const p = player; p.state = 'air'; p.vel.set(0, -6, 0); p.av = h; p.chute = false; p.rig.root.visible = true; p.spawnT = performance.now(); p.pitch = -0.35; $('bChute').textContent = 'PARAŞÜT AÇ'; $('bChute').style.display = 'block'; msg('Aşağı bakıp ileri: hızlı dalış · ufka bakıp ileri: uzun süzülme', 3.4); } });
 // uçağa binerken (ekran karanlıkken) atlayış ve patlamada ilk kez görünecek malzemeler derlenir: ATLA deyince takılma olmaz
-function isindir() { if (!player) return; const kok = player.rig.root, g = [kok, chute?.kok].filter(Boolean).map(o => [o, o.visible]); for (const [o] of g) o.visible = true; const f = [sprite(flashTex, camera.position, 0.001, 0.2, { add: true }), sprite(smokeTex, camera.position, 0.001, 0.2)]; for (const o of [scene, vmScene]) try { renderer.compile(o, camera); } catch {} kok.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) if (m[k]?.isTexture) renderer.initTexture(m[k]); }); for (const [o, v] of g) o.visible = v; }
+function isindir() { if (!player) return; const kok = player.rig.root, g = [kok, chute?.kok].filter(Boolean).map(o => [o, o.visible]); for (const [o] of g) o.visible = true; const f = [sprite(flashTex, camera.position, 0.001, 0.2, { add: true }), sprite(smokeTex, camera.position, 0.001, 0.2)]; for (const o of [scene, vmScene]) try { renderer.compile(o, camera); } catch {} ARAC.isindir(L => L.forEach(o => renderer.compile(o, camera, scene))).catch(() => {}); kok.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) if (m[k]?.isTexture) renderer.initTexture(m[k]); }); for (const [o, v] of g) o.visible = v; }
 const TAK = new Takim({ gid: () => NET.gid, uyeler: () => NET.sqPeers, units, player: () => player, get ANIM_ID() { return ANIM_ID; }, GUN_ID, botOldu(u, k) { const ben = k && k === TAK.no(NET.gid), o = !ben && k ? [...NET.mates.values()].find(o => TAK.no(o.m?.gid) === k) : null; u.kukla = false; u.uzak = true; u.hp = 0; u.alive = false; u.die(ben ? player : o ? { o, no: k } : null, 'mermi'); }, botSilah(b, g) { b.gun = g; if (ASSETS[g]) b.rig.attachWeapon(g); },
   atisGoster(b) { b.lastShot = performance.now(); const mz = b.rig.muzzleWorld(new V3()); muzzle(mz); const y = b.rig.root.rotation.y; tracer(mz, mz.clone().add(new V3(Math.sin(y) * 60, rand(-1, 1), Math.cos(y) * 60)), b.gun); const G = GUNS[b.gun]; play(atisKayit(G), mz, 0.9, rand(0.92, 1.05) * (G.hiz || 1), 260); KV.atis(b.rig); GOS.iz('mermi', b.pos, b); },
   isle: { d(m, tur, id, n, kind) { if (!TAK.yetkili()) return; const u = units.bots[id]; if (!u || !u.alive) return; const o = [...NET.mates.values()].find(o => o.m?.gid === m.gid); u.damage(clamp(+n || 0, 0, 1000), o ? (o.vk ||= new Vekil(o)) : null, o?.rig.root.position, kind); if (u.alive && u.state && u.state !== 'catisma' && o) { u.state = 'arama'; u.goal = o.rig.root.position.clone(); } },
@@ -994,27 +1045,27 @@ function endMatch(won) {
   $('lobbyBtn').onclick = () => { $('end').classList.remove('on'); toLobby(); };
 }
 // çevrim içi maç sonucu: bütün sayılar sunucudan gelir ve hesaba orada yazılır
-function macSonu(S) { GOS.izleBitir(); CANTA.kapat(); SANDIK.kapat(); GIRIS.kapat(); state = 'end'; document.exitPointerLock?.(); if (S.prof) { for (const k of ['matches', 'wins', 'deaths', 'kills', 'dmg', 'time', 'best', 'level', 'xp', 'history', 'kp', 'kpEn']) if (S.prof[k] != null) prof[k] = S.prof[k]; saveProf(); refreshProfile(); } const dk = Math.floor(S.surv / 60), sn = String(Math.round(S.surv % 60)).padStart(2, '0'), tek = S.boy === 1;
-  $('ebox').innerHTML = `<h2>${S.won ? 'ZAFER! SON CEPHE SENİN' : 'ETKİSİZ HALE GETİRİLDİN'}</h2><div class="big">#${S.place}</div><p>${tek ? '100 oyuncu' : S.takim + ' takım'} arasında · gerçek ${S.g ?? MC.durum?.g ?? 1}, bot ${S.b ?? MC.durum?.b ?? 99}</p>
-  <div class="stat"><div><b>${S.kills}</b>Etkisiz hale getirme</div><div><b>${S.dmg}</b>Hasar</div><div><b>${dk}:${sn}</b>Hayatta kalma</div><div><b>+${S.xp}</b>XP</div></div>${KD.sonKart(S, foto(), KD.cerAcik(prof.cr, prof) ? prof.cr : '')}<div class="row" style="justify-content:center;margin-top:16px"><button class="gold" id="lobbyBtn">LOBİYE DÖN</button></div>`; $('end').classList.add('on'); if (Number.isFinite(S.kpd)) setTimeout(() => state === 'end' && KD.kutla(S, $('end'), () => play('esya_al', null, 0.9)), 900); $('lobbyBtn').onclick = () => { $('end').querySelector('.kutla')?.remove(); $('end').classList.remove('on'); toLobby(); }; }
+function macSonu(S) { GOS.izleBitir(); CANTA.kapat(); SANDIK.kapat(); GIRIS.kapat(); state = 'end'; document.exitPointerLock?.(); if (S.prof) { for (const k of ['matches', 'wins', 'deaths', 'kills', 'dmg', 'time', 'best', 'level', 'xp', 'history', 'kp', 'kpEn', 'kn', 'enk', 'cv']) if (S.prof[k] != null) prof[k] = S.prof[k]; saveProf(); refreshProfile(); } const dk = Math.floor(S.surv / 60), sn = String(Math.round(S.surv % 60)).padStart(2, '0'), tek = S.boy === 1;
+  $('ebox').innerHTML = `${S.arena ? AR.sonHtml(S) + '<div hidden>' : ''}<h2>${S.won ? 'ZAFER! SON CEPHE SENİN' : 'ETKİSİZ HALE GETİRİLDİN'}</h2><div class="big">#${S.place}</div><p>${tek ? '100 oyuncu' : S.takim + ' takım'} arasında · gerçek ${S.g ?? MC.durum?.g ?? 1}, bot ${S.b ?? MC.durum?.b ?? 99}</p>
+  <div class="stat"><div><b>${S.kills}</b>Etkisiz hale getirme</div><div><b>${S.dmg}</b>Hasar</div><div><b>${dk}:${sn}</b>Hayatta kalma</div><div><b>+${S.xp}</b>XP</div></div>${S.arena ? '</div>' : ''}${KD.sonKart(S, foto(), KD.cerGor(prof))}<div class="row" style="justify-content:center;margin-top:16px"><button class="gold" id="lobbyBtn">LOBİYE DÖN</button></div>`; $('end').classList.add('on'); if (Number.isFinite(S.kpd)) setTimeout(() => state === 'end' && RUTBE.kutla(S), 900); $('lobbyBtn').onclick = () => { document.querySelector('.ruY')?.kapa(); $('end').classList.remove('on'); toLobby(); }; }
 // ölünce hayattaki takım arkadaşları izlenir (numarayla geçiş); hepsi ölünce maç sonu açılır
 function izle() { state = 'spec'; $('vig').style.boxShadow = ''; GOS.izleBasla(); }
-function toLobby() { BLG.bitir(); BEKCI.bitti();
+function toLobby() { AR.bitir(); BLG.bitir(); BEKCI.bitti();
   state = 'lobby'; document.body.classList.remove('ucus'); GOS.kapat(); GIRIS.kapat(); MC.kapat(); $('end').classList.remove('on'); clearMates(); NET.hz = NET.bk = 0; TAK.basla([], 0); NET.sqRoom?.presence({ g: null, go: null, mi: null, ev: null, bt: null }).catch(() => {}); if (MC.cevrim) { sqPres(); SOH.yenile(); setTimeout(() => SOS.yenile(), 300); } setTimeout(pubNow, 50);
-  for (const u of allUnits()) scene.remove(u.rig.root); ARAC.temizle(); document.body.classList.remove('aracta', 'a-sof', 'a-yol');
-  if (dog) scene.remove(dog.rig.root); clearFlyers(); act = null; for (const k in amb) amb[k]?.stop(); for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0; SANDIK.temizle();
+  for (const u of allUnits()) { scene.remove(u.rig.root); kokSil(u.rig.root); } ARAC.temizle(); document.body.classList.remove('aracta', 'a-sof', 'a-yol');
+  if (dog) { scene.remove(dog.rig.root); kokSil(dog.rig.root); } clearFlyers(); act = null; for (const k in amb) amb[k]?.stop(); for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0; SANDIK.temizle(); EFEKT.temizle();
   for (const n of nades) scene.remove(n.m); nades.length = 0; SISLER.temizle(); GORME.kapat(); TAKIP.kapat();
-  if (flashlight) { scene.remove(flashlight, flashlight.target); } lightOn = false; toggleNvg(false); units.bots = []; player = null; dog = null;
+  if (flashlight) { scene.remove(flashlight, flashlight.target); flashlight.dispose(); } lightOn = false; toggleNvg(false); units.bots = []; player = null; dog = null;
   scene.remove(worldGroup); if (rain) rain.visible = false;
-  SESLER.muzik(true); buildLobby(); showScr('lobby'); refreshProfile(); applyQuality();
+  macBirak(); SESLER.muzik(true); buildLobby(); showScr('lobby'); refreshProfile(); applyQuality(); yukTakim(); setTimeout(() => RUTBE.bekle(), 900);
 }
 
 // ------------------------------------------------------------------ güncelleme
 const clock = new THREE.Clock();
-let lastFrame = 0;
+let lastFrame = 0; const KSINIR = new KareSinir();
 function frame(now = 0) {
   requestAnimationFrame(frame);
-  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (cap < displayHz - 5 && now - lastFrame < 1000 / cap - 2) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; if (settings.fpsMode === 'akilli' && state === 'game' && !editing && player?.state === 'ground' && GIRIS.faz === 'savas') kalite.kare(hamDt, Math.min(cap, displayHz));
+  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; if ((settings.fpsMode === 'akilli' || settings.gfxS === OTO) && kisilir() && state === 'game' && !editing && player?.state === 'ground' && GIRIS.faz === 'savas') kalite.kare(hamDt, Math.min(cap, displayHz));
   renderer.shadowMap.needsUpdate = true; GOLGE.her = kaliteB.golge; GOLGE.tam = golgeSay++ % kaliteB.golge === 0;
   const dt = Math.min(clock.getDelta(), 0.05);
   if (state === 'lobby') updateLobby(dt);
@@ -1033,33 +1084,33 @@ function updateGame(dt) {
   updateDog(dt); netTick(dt); chute?.guncelle(dt, player.yonX || 0, player.fren || 0);
   if (!MC.acik) for (const v of vehicles) if (v !== player.vehicle) { if (Math.abs(v.speed) > 0.1) updateVehicle(v, dt, { x: 0, y: 0, brake: true }); else v.snd?.set(v.pos, v.snd ? 0.12 : 0, 0.6); }
   ARAC.guncelle(dt);
-  updateNades(dt); updateNadeHand(dt); SISLER.guncelle(dt); TAKIP.guncelle(dt); GORME.guncelle(dt); updateDusen(dt); updateFx(dt); if (player.alive) updateLoot(dt); SANDIK.guncelle(dt); if (sv) { updateFlyers(dt); } GOS.guncelle(dt); BLG.guncelle(dt); updateAct(dt);
+  updateNades(dt); updateNadeHand(dt); SISLER.guncelle(dt); TAKIP.guncelle(dt); GORME.guncelle(dt); updateDusen(dt); updateFx(dt); EFEKT.guncelle(dt); if (player.alive) updateLoot(dt); SANDIK.guncelle(dt); if (sv) { updateFlyers(dt); } GOS.guncelle(dt); BLG.guncelle(dt); updateAct(dt);
   // mikserler: yakın ve görünür olanlar her kare, uzaktakiler seyrek
-  const camP = camera.position;
-  for (const u of allUnits()) { const d = u.pos.distanceTo(camP); if (u !== player) { const yk = d < camera.far + 25 || u._mt > 1; if (u.rig.root.matrixWorldAutoUpdate !== yk) u.rig.root.matrixWorldAutoUpdate = yk; } u._mt = (u._mt || 0) + dt; const step = d < 40 ? 0 : d < 90 ? 0.05 : 0.15; if (d < 180 && u._mt >= step) { const mt = u._mt; u.rig.mixer.update(mt); if (u.rig.hv) havaPoz(u.rig, mt); u._mt = 0; const ap = u.vehicle ? ARAC.poz(u, mt, u === player ? u.yaw + Math.PI : u.yaw, u === player ? u.pitch : u.aimP || 0) : 0; if (d < 48 && u.alive && !u.vehicle && (u === player || u.rig.root.visible)) adimSes(u.rig, u.pos, u === player, u); if (u.rig.T?.ad && d < 90 && u.alive) { if (u === player) { u.rig.T.rl = u.reload > 0 ? 1 - u.reload / (u.reloadT || 2.2) : -1; u.rig.nisanda = adsOn() || u.nisT > 0; } holdWeapon(u.rig, u.vehicle ? ap : u === player ? player.pitch : u.aimP || 0, mt, d < 22 ? 0 : d < 50 ? 1 : 2); if (u.vehicle) ARAC.eller(u, mt, d < 30); } } }
+  const camP = camera.position, camNow = performance.now(); kareBasi(camera, EK.H * renderer.getPixelRatio());
+  for (const u of allUnits()) { const d = u.pos.distanceTo(camP), ben = u === player, boy = ben ? 999 : pikselBoy(u.pos), gor = ben || ekranda(u.pos); if (!ben) lodSec(u.rig, boy, camNow); u._mt = (u._mt || 0) + dt; const step = ben ? 0 : animAra(boy, gor, d), yen = u._mt >= step; if (!ben) { const yk = d < camera.far + 25 && (gor || yen); if (u.rig.root.matrixWorldAutoUpdate !== yk) u.rig.root.matrixWorldAutoUpdate = yk; } if (d < camera.far + 25 && yen) { const mt = u._mt; u.rig.mixer.update(mt); if (u.rig.hv) havaPoz(u.rig, mt); u._mt = 0; const ap = u.vehicle ? ARAC.poz(u, mt, u === player ? u.yaw + Math.PI : u.yaw, u === player ? u.pitch : u.aimP || 0) : 0; if (d < 48 && u.alive && !u.vehicle && (u === player || u.rig.root.visible)) adimSes(u.rig, u.pos, u === player, u); if (u.rig.T?.ad && (ben || gor && boy > 9 || d < 60) && u.alive) { DB.rig(u, ben); if (u === player) { u.rig.T.rl = u.reload > 0 ? 1 - u.reload / (u.reloadT || 2.2) : -1; u.rig.nisanda = adsOn() || u.nisT > 0; } holdWeapon(u.rig, u.vehicle ? ap : u === player ? player.pitch : u.aimP || 0, mt, boy > 95 ? 0 : boy > 42 ? 1 : 2); if (u.vehicle) ARAC.eller(u, mt, boy > 70); } } }
   if (dog) dog.rig.mixer.update(dt);
-  document.body.classList.toggle('ucus', player.state === 'ucak' || player.state === 'air'); if (GIRIS.kamera(camera)) VM.on = false; else updateCamera(dt); { const hz = player.state === 'air' && player.alive && player.av; RUZGAR.guncelle(dt, camera, hz ? _ruz.set(player.av.x, player.vel.y, player.av.z) : _ruz, hz && !player.chute ? 0.35 + 0.65 * (player.rig.hv?.dal || 0) : 0); } if (window.__sc?.camHook) window.__sc.camHook(camera, player, dt); SESLER.dinleyici(dt); updateRain(dt); ortamSes(dt); updateShotRing();
+  document.body.classList.toggle('ucus', player.state === 'ucak' || player.state === 'air'); if (GIRIS.kamera(camera)) VM.on = false; else { OPTIK.kare(dt); updateCamera(dt); } { const hz = player.state === 'air' && player.alive && player.av; RUZGAR.guncelle(dt, camera, hz ? _ruz.set(player.av.x, player.vel.y, player.av.z) : _ruz, hz && !player.chute ? 0.35 + 0.65 * (player.rig.hv?.dal || 0) : 0); } if (window.__sc?.camHook) window.__sc.camHook(camera, player, dt); SESLER.dinleyici(dt); updateRain(dt); ortamSes(dt); updateShotRing();
   if (shake.t > 0) { shake.t -= dt; camera.position.add(new V3(rand(-1, 1), rand(-1, 1), rand(-1, 1)).multiplyScalar(shake.a * shake.t)); } else shake.a = 0;
   // fener ve ışıklar
   if (flashlight && player) { flashlight.position.copy(camera.position); flashlight.target.position.copy(camera.position).addScaledVector(camDir(), 10); }
-  updateLamps(dt); if (worldGroup.visible) evAkis(dt), SEHIR.guncelle(dt, camera, match.t, 1 - darkness() * 0.8);
+  updateLamps(dt); if (worldGroup.visible) evAkis(dt), camera.buyut = BUYUT, SEHIR.guncelle(dt, camera, match.t, 1 - darkness() * 0.8), dokuAkis(dt);
   { // gece olunca gözlük kendiliğinden iner, gündüz kalkar; elle açıp kapatılırsa bir sonraki geçişe kadar öyle kalır
     const g = darkness() > (nvgGece ? 0.45 : 0.6); if (g !== nvgGece) { const ilk = nvgGece === null; nvgGece = g; document.body.classList.toggle('gece', g); if (g !== nvgOn && player.alive) { toggleNvg(g); play(g ? 'nvg_ac' : 'nvg_kapa', null, 0.6); if (!ilk || g) msg(g ? 'Hava karardı · gece görüşü indi' : 'Gün ağardı · gece görüşü kalktı', 2); } }
     const h = nvgOn ? 1 : 0; if (nvgK !== h) nvgK = h > nvgK ? Math.min(1, nvgK + dt / 0.5) : Math.max(0, nvgK - dt / 0.5); skyU.nvg.value = nvgK; renderer.toneMappingExposure = pozlama(baseExposure * settings.bright, nvgK); gozlukGuncelle(player.rig, nvgOn, dt); }
   nvgLight.intensity = nvgK ? nvgK * (0.5 + 3.4 * darkness()) : 0;
-  updateHud(false);
-  if (state === 'game' && keys.Escape) {}
+  updateHud(false); if (player) PUS.ciz(player, performance.now()); TUS.kare(); AR.guncelle();
 }
 // geri sayım: herkes kendinden önceki numaranın saatini izler (sapma 0,25 sn'yi geçerse düzeltilir)
 function saatEsitle() { const no = TAK.no(NET.gid); for (let i = 0; i < no - 1; i++) { const m = TAK.uye(TAK.kadro[i]); if (m && m.bs >= 0) { if (m.bs !== GIRIS.sonBs) { GIRIS.sonBs = m.bs; if (Math.abs(m.bs - GIRIS.sure) > 0.25) GIRIS.t0 = performance.now() - m.bs * 1000 - 40; } return; } } }
 function bekleEsitle() { const uy = TAK.kadro.filter(g => g !== NET.gid).map(g => NET.sqPeers.find(m => m.gid === g)), hazir = uy.filter(m => m?.hz === TAK.mi).length + 1, t = (performance.now() - GIRIS.tutT) / 1000; GIRIS.t0 = performance.now() - 1;
   if (uy.some(m => m?.bk === TAK.mi) || (TAK.no(NET.gid) === 1 ? hazir === TAK.kadro.length || t > 30 : t > 45)) { NET.bk = TAK.mi; GIRIS.tut = false; GIRIS.t0 = performance.now(); return; } msg(`Takım arkadaşları bekleniyor · ${hazir}/${TAK.kadro.length} hazır`, 0.5); }
+const HIZ = { kosu: 4.9, kosuBos: 5.4, depar: 7.2, deparBos: 7.5 }; // m/sn (sunucu sınırı: V/mac.js durumAl)
 function updatePlayer(dt) {
   const p = player, r = p.rig;
   if (p.nisT > 0) p.nisT -= dt; if (p.heal) { p.heal.t += dt; const h = p.heal; msg(`${h.ad} · ${Math.max(0, h.sure - h.t).toFixed(1)} sn`, 0.25); if (p.downed) p.heal = null; else if (h.t >= h.sure) { p.heal = null; p.esya[h.k]--; if (MC.acik && sahada()) MC.m({ k: 'iyi', e: h.k }); if (h.hp) p.hp = Math.min(100, p.hp + h.hp); else p.enerjiT = 40; updateHud(true); } } if (p.enerjiT > 0 && !p.downed) { p.enerjiT -= dt; p.hp = Math.min(100, p.hp + 0.6 * dt); }
   // giriş
   let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, my = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joy.y;
-  const tus = keys.KeyD || keys.KeyA || keys.KeyW || keys.KeyS; if (joy.auto && joy.id == null && !tus) { mx = 0; my = 1; }
+  const tus = keys.KeyD || keys.KeyA || keys.KeyW || keys.KeyS; if (joy.auto && joy.id == null && !tus) { mx = 0; my = 1; } if (AR.don) mx = my = 0; // tur başı: yer değiştirilemez
   let L = Math.hypot(mx, my); if (L > 1) { mx /= L; my /= L; }
   if (joy.auto && (p.vehicle || p.downed || p.state !== 'ground')) kosKilit(false);
   if (p.vehicle) { if (ARAC.oyuncu(dt, mx, my)) return; mx = my = L = 0; }
@@ -1082,9 +1133,10 @@ function updatePlayer(dt) {
   // hız: joystick'in merkeze uzaklığı kadar (hafif: yürüyüş, orta: koşu, eşik sonrası: depar); yön depara engel değildir
   const H = p.holstered, ates = mouseDown || btnHeld.fire, istek = L > 0.12, es = kosEsik(), k = !istek ? 0 : keys.AltLeft || keys.ControlLeft ? 0.2 : tus || joy.auto ? 1 : clamp((L - 0.12) / (es - 0.12), 0, 1);
   const depar = istek && (keys.ShiftLeft || joy.sprint || joy.auto) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal, geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
-  const hedefHiz = p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.stance === 2 ? 0.55 + 0.5 * k : p.stance === 1 ? 0.9 + 1.6 * k : depar ? (H ? 7 : 6.3) * (geriMi ? 0.7 : 1) : aimHeld ? 0.9 + 1.4 * k : (1.3 + ((H ? 5.2 : 4.7) - 1.3) * k) * (geriMi ? 0.72 : 1) * (p.enerjiT > 0 ? 1.05 : 1) * (p.heal ? 0.55 : 1);
-  p.hiz = (p.hiz || 0) + (hedefHiz - (p.hiz || 0)) * (1 - Math.exp(-dt * (hedefHiz > (p.hiz || 0) ? 9 : 13))); // yumuşak hızlanma ve durma
-  { p.yon ||= { x: 0, y: 0 }; const l = Math.hypot(mx, my); if (istek) { const e = p.hiz < 0.6 ? 1 : 1 - Math.exp(-dt * 16), x = p.yon.x + (mx / l - p.yon.x) * e, y = p.yon.y + (my / l - p.yon.y) * e, n = Math.hypot(x, y); if (n > 0.15) { p.yon.x = x / n; p.yon.y = y / n; } else { p.yon.x = mx / l; p.yon.y = my / l; } } mx = p.yon.x; my = p.yon.y; }
+  const hedefHiz = p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.stance === 2 ? 0.55 + 0.5 * k : p.stance === 1 ? 0.9 + 1.6 * k : depar ? (H ? HIZ.deparBos : HIZ.depar) * (geriMi ? 0.6 : 1) : aimHeld ? 0.9 + 1.4 * k : (1.3 + ((H ? HIZ.kosuBos : HIZ.kosu) - 1.3) * k) * (geriMi ? 0.72 : 1) * (p.enerjiT > 0 ? 1.05 : 1) * (p.heal ? 0.55 : 1);
+  const hiz0 = p.hiz || 0; p.hiz = hiz0 + (hedefHiz - (p.hiz || 0)) * (1 - Math.exp(-dt * (hedefHiz > (p.hiz || 0) ? 9 : p.hiz > 5.5 ? 9 : 13))); // yumuşak hızlanma ve durma (depardan duruşta kısa fren adımı)
+  { p.yon ||= { x: 0, y: 0 }; const l = Math.hypot(mx, my); if (istek) { // yön açıyla döner; tam tersine basınca önce frenler, sonra döner (eskiden ileri koşarken geriye basınca yön hiç değişmiyordu)
+      const h = Math.atan2(mx, my), y0 = Math.atan2(p.yon.x, p.yon.y), da = Math.atan2(Math.sin(h - y0), Math.cos(h - y0)); if (Math.abs(da) > 2.2 && hiz0 > 1.2) p.hiz = hiz0 * Math.exp(-dt * 20); else { const y = hiz0 < 0.6 || Math.abs(da) > 2.2 || !(p.yon.x || p.yon.y) ? h : y0 + da * (1 - Math.exp(-dt * 16)); p.yon.x = Math.sin(y); p.yon.y = Math.cos(y); } } mx = p.yon.x; my = p.yon.y; }
   if (!istek && p.hiz < 0.35) p.hiz = 0; L = p.hiz > 0 ? 1 : 0; const speed = p.curSpeed = p.hiz, sprint = depar; p.kosu = p.stance === 0 && !ates && !aimHeld && speed > (p.kosu ? 2.6 : 3); const walkT = !p.kosu; // 3 m/sn üstü koşu klibi, altı yürüyüş
   $('bAuto').classList.toggle('hazir', depar && !joy.auto);
   if (L) p.pos.addScaledVector(move.set(0, 0, 0).addScaledVector(fwd, my).addScaledVector(right, mx).normalize(), speed * dt);
@@ -1105,24 +1157,25 @@ function updatePlayer(dt) {
       if (r.clips[base + '_L']) { const run = p.kosu; const [c, rest] = dirClip(r.clips, base, ang, run); p.dirClip = run && c === 'Walk_F' ? 'Run_F' : c; a = clamp(rest, -1.65, 1.65); }
       else { a = ang; if (my < -0.05) { p.moveBack = true; a = Math.atan2(-mx, -my); } a = clamp(a - (KLIP_YON[base + '_F'] || 0), -1.65, 1.65); } }
     r.legYaw += (a - r.legYaw) * Math.min(1, dt * 9); }
-  r.root.rotation.y = p.yaw + Math.PI - r.legYaw; r.root.rotation.z = p.leanS * 0.28;
+  { const ky = p.yaw + Math.PI - r.legYaw, E = ivmeEgim(r, p.stance ? 0 : p.hiz || 0, move.x, move.z, ky, dt); r.root.rotation.set(E.x, ky, p.leanS * 0.28 + E.z, 'YXZ'); }
   // ateş
   p.cool -= dt; p.recoil = Math.max(0, p.recoil - dt * 3);
   if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) { const a = p.ammo[p.gun], need = Math.max(0, gst(p.gun).mag - a[0]), take = Math.min(need, a[1]); a[0] += take; a[1] -= take; updateHud(true); } }
   if (p.downed) { p.stance = 2; p.bleed -= dt; if (!GOS.kurtaran()) msg(`YARALI · kaldırılmazsan ${Math.max(0, Math.ceil(p.bleed))} sn`, 0.4); if (!MC.acik && (p.bleed <= 0 || !ayakta().length)) { p.downed = false; p.bledOut = true; p.alive = false; p.die(p.lastAttacker); return; } }
   if (p.drawT > 0) p.drawT -= dt;
-  if ((mouseDown || btnHeld.fire) && p.gun === 'YOK') { if (!(p.knifeT > 0)) knife(); } else if ((mouseDown || btnHeld.fire) && p.holstered) holster(false); // ateşe basınca silah ele alınır
-  const trig = (mouseDown || btnHeld.fire) && !p.downed && !p.holstered && !(p.drawT > 0), firing = trig && p.reload <= 0, semi = GUNS[p.gun].semi, tek = semi || GUNS[p.gun].tek, fireNow = firing && ARAC.atesHazir(p) && !(p.knifeT > 0) && !(p.nadeAn > 0) && ((p.auto && !tek) || !p.trigPrev); if (trig) p.nisT = 0.9; if (p.shotT > 0) p.shotT -= dt; p.trigPrev = trig;
+  bicakAdim(dt); if (p.bicakta && aimHeld && !(p.knifeT > 0)) { knife(true); if (settings.aimMode !== 'tut' && TOUCH) { aimHeld = false; $('bAim').classList.remove('on'); } }
+  if ((mouseDown || btnHeld.fire) && (p.gun === 'YOK' || p.bicakta)) { if (!(p.knifeT > 0)) knife(); } else if ((mouseDown || btnHeld.fire) && p.holstered) holster(false); // ateşe basınca silah ele alınır
+  const trig = (mouseDown || btnHeld.fire) && !AR.don && !p.downed && !p.holstered && !(p.drawT > 0), firing = trig && p.reload <= 0, semi = GUNS[p.gun].semi, tek = semi || GUNS[p.gun].tek, fireNow = firing && ARAC.atesHazir(p) && !(p.knifeT > 0) && !(p.nadeAn > 0) && ((p.auto && !tek) || !p.trigPrev); if (trig) p.nisT = 0.9; if (p.shotT > 0) p.shotT -= dt; p.trigPrev = trig;
   if (!trig && p.kick > 0) { const rr = Math.min(p.kick, dt * 0.3); p.pitch -= rr; p.kick -= rr; } // geri tepme toparlanır
   const sm = spreadMul(p, L > 0.2); xhGap(gst(p.gun).spread * sm);
   if (fireNow && p.cool <= 0) { const a = p.ammo[p.gun]; if (a[0] <= 0) { play('bos_tetik', p.pos, 0.5); p.cool = 0.3; reloadGun(); }
     else { a[0]--; p.cool = GUNS[p.gun].rate; const mz = r.muzzleWorld(new V3()); muzzle(mz); const cd = camDir();
-      let origin, dir; if (adsOn() || p.fpp) { origin = camera.position.clone(); dir = cd; } // nişan/FPP: tam ekran ortasına
+      let origin, dir; if ((OPTIK.s.ads && OPTIK.tppGec() >= 0.6) || p.fpp) { origin = camera.position.clone(); dir = cd; } // nişan/FPP: tam ekran ortasına
       else { const tgt = crossPoint(); origin = p.pos.clone().add(new V3(0, p.stance === 2 ? 0.35 : p.stance === 1 ? 1.05 : 1.45, 0)); dir = tgt.sub(origin).normalize(); }
       dir = aimAssist(origin, dir); for (let k = GUNS[p.gun].sacma || 1; k > 0; k--) shoot(p, origin, dir, p.gun, sm, mz); NET.shots++; KV.atis(r);
       const kick = 0.011 * (adsOn() ? 0.55 : 1) * (gst(p.gun).kick || 1) * (p.stance ? 0.7 : 1);
-      if (VM.on) vmShot(); p.shotT = 0.45; if (semi && r.curName === 'Pistol_Fire') r.cur.time = 0;
-      { const ss = gst(p.gun).namlu === 'susturucu'; play(GUNS[p.gun].snd, null, ss ? 0.2 : 0.75, rand(0.95, 1.05) * (GUNS[p.gun].hiz || 1) * (ss ? 1.35 : 1)); if (!ss) NET.gurultu = (NET.gurultu || 0) + 1; } if (p.gun === 'R870')  p.pitch = Math.min(1, p.pitch + kick); p.kick += kick; p.yaw += rand(-0.004, 0.004) * (adsOn() ? 0.5 : 1); p.recoil = Math.min(1.5, p.recoil + 0.15); updateHud(true); } }
+      if (VM.on) vmShot(); OPTIK.atis(gst(p.gun).kick || 1); p.shotT = 0.45; if (semi && r.curName === 'Pistol_Fire') r.cur.time = 0;
+      { const ss = gst(p.gun).namlu === 'susturucu'; play(GUNS[p.gun].snd, null, ss ? 0.2 : 0.75, rand(0.95, 1.05) * (GUNS[p.gun].hiz || 1) * (ss ? 1.35 : 1)); if (!ss) NET.gurultu = (NET.gurultu || 0) + 1; } p.pitch = Math.min(1, p.pitch + kick); p.kick += kick; p.yaw += rand(-0.004, 0.004) * (adsOn() ? 0.5 : 1); p.recoil = Math.min(1.5, p.recoil + 0.15); updateHud(true); } }
   // animasyon
   if (p.vehicle && !ARAC.disari(p)) { r.play('Vehicle_Driver', 0.2); return; }
   if (p.animLock > 0) { p.animLock -= dt; return; }
@@ -1146,24 +1199,28 @@ function updateCamera(dt) {
   const p = target.pos;
   if (player.vehicle && target === player && ARAC.kamera(dt, adsOn())) return;
   const yaw = target === player ? player.yaw : target.yaw + Math.PI, pitch = target === player ? player.pitch : -0.15;
-  const ads = adsOn() && target === player, zoom = ads ? SCOPES[player.scope][1] : 1; const hvd = player.state === 'air' && target === player, hvh = hvd ? player.rig.hv : null, DK = deparKam(KAMD, player.rig, target === player && player.state === 'ground' && !player.vehicle && !ads && player.alive && player.curSpeed > 5.2 && player.stance === 0, player.fpp, dt); KAMD.hava = (KAMD.hava || 0) + ((hvd ? 1 : 0) - (KAMD.hava || 0)) * (1 - Math.exp(-dt * 5)); const fovW = settings.fov / zoom + DK.fov + (hvh ? hvh.dal * 9 + hvh.il * 3 : 0); camera.fov += (fovW - camera.fov) * (1 - Math.exp(-dt * 14)); camera.updateProjectionMatrix();
+  const ads = OPTIK.s.ads && target === player, zoom = ads ? OPTIK.zoom() : 1, gec = OPTIK.tppGec(); const hvd = player.state === 'air' && target === player, hvh = hvd ? player.rig.hv : null, DK = deparKam(KAMD, player.rig, target === player && player.state === 'ground' && !player.vehicle && !ads && player.alive && player.curSpeed > 5.2 && player.stance === 0, player.fpp, dt); KAMD.hava = (KAMD.hava || 0) + ((hvd ? 1 : 0) - (KAMD.hava || 0)) * (1 - Math.exp(-dt * 5)); BUYUT += (zoom - BUYUT) * (1 - Math.exp(-dt * 14)); const fovW = optikFov(zoom) + DK.fov + (hvh ? hvh.dal * 9 + hvh.il * 3 : 0); camera.fov += (fovW - camera.fov) * (1 - Math.exp(-dt * 14)); camera.updateProjectionMatrix();
   const eyeW = target.stance === 2 ? 0.55 : target.stance === 1 ? 1.25 : 1.6; target.eyeS = target.eyeS == null ? eyeW : target.eyeS + (eyeW - target.eyeS) * (1 - Math.exp(-dt * 9)); const eyeH = target.eyeS;
   const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
-  VM.on = target === player && player.state === 'ground' && !ARAC.sofor(player) && player.alive && !player.holstered && ((ads && zoom < 2) || (player.fpp && !ads));
-  if ((player.fpp || ads) && target === player && player.state === 'ground') { camera.position.copy(p).add(new V3(0, eyeH + 0.05, 0)); { const fw = new V3(0, 0, -1).applyQuaternion(q); const hz = fw.clone().setY(0); const room = hz.lengthSq() > 1e-4 ? rayBoxes(camera.position, hz.normalize(), 0.9).t : 0.9; camera.position.addScaledVector(fw, Math.max(0, Math.min(0.32, room - 0.2))); } if (DK.k > 0.01) { q.multiply(KAMD.q.setFromEuler(KAMD.e.set(DK.p, 0, DK.z))); camera.position.y += DK.y; camera.position.addScaledVector(KAMD.v.set(1, 0, 0).applyQuaternion(q), DK.x); } camera.quaternion.copy(q); applyLean(q); player.rig.root.visible = false; return; }
+  VM.on = target === player && player.state === 'ground' && !ARAC.sofor(player) && player.alive && (!player.holstered || (player.bicakta && player.fpp)) && OPTIK.silahGor(ads, player.fpp);
+  if ((player.fpp || (ads && gec >= 0.6)) && target === player && player.state === 'ground') { camera.position.copy(p).add(new V3(0, eyeH + 0.05, 0)); { const fw = new V3(0, 0, -1).applyQuaternion(q); const hz = fw.clone().setY(0); const room = hz.lengthSq() > 1e-4 ? rayBoxes(camera.position, hz.normalize(), 0.9).t : 0.9; camera.position.addScaledVector(fw, Math.max(0, Math.min(0.32, room - 0.2))); } if (DK.k > 0.01) { q.multiply(KAMD.q.setFromEuler(KAMD.e.set(DK.p, 0, DK.z))); camera.position.y += DK.y; camera.position.addScaledVector(KAMD.v.set(1, 0, 0).applyQuaternion(q), DK.x); } if (player.bc || player.bcIs > 0) { BV.kameraTep(player.bc || BOSVUR, player.bcIs || 0, KAMD.e); q.multiply(KAMD.q.setFromEuler(KAMD.e)); } camera.quaternion.copy(q); applyLean(q); player.rig.root.visible = false; return; }
   if (target === player && !player.vehicle) player.rig.root.visible = true;
-  const kh = target === player ? KAMD.hava : 0, dist = (ads ? 1.4 : 2.2) + kh * (hvd && player.chute ? 6.2 : 3.9); KAMD.uz = (KAMD.uz ?? dist) + (dist - (KAMD.uz ?? dist)) * (1 - Math.exp(-dt * (ads ? 14 : 4)));
+  const kh = target === player ? KAMD.hava : 0, dist = (3.05 + 0.35 * DK.k) * (1 - 0.72 * (ads ? gec / 0.6 : gec * gec)) + kh * (hvd && player.chute ? 6.2 : 3.9); KAMD.uz = (KAMD.uz ?? dist) + (dist - (KAMD.uz ?? dist)) * (1 - Math.exp(-dt * 4));
   camTarget.copy(p).add(new V3(0, eyeH - kh * 0.35 + (hvh ? hvh.salla * 0.3 : 0), 0)); // paraşüt açılınca kamera da hafif sarsılır
-  camOff.set((ads ? 0.5 : 0.52) * (1 - kh), 0.18 + kh * 0.9, kh > 0.01 ? KAMD.uz : dist).applyQuaternion(q); if (kh <= 0.01) KAMD.uz = dist;
+  camOff.set(0.62 * (1 - 0.6 * gec) * (1 - kh), 0.2 + kh * 0.9, kh > 0.01 ? KAMD.uz : dist).applyQuaternion(q); if (kh <= 0.01) KAMD.uz = dist;
   const dir = camOff.clone().normalize(), want = camOff.length(); const hit = rayBoxes(camTarget, dir, want).t; const d = Math.max(0.4, Math.min(want, hit - 0.25));
   camera.position.copy(camTarget).addScaledVector(dir, d); camera.quaternion.copy(q); applyLean(q);
 }
+// görüş açısı: ayar yatay (16:9) derecedir, dikeye çevrilir; geniş ekran yanlarda daha çok görür ama kişiler küçülmez. Dürbün gerçek optik büyütmedir.
+const tabanFov = () => { const y = player?.fpp && !(state === 'spec') ? clamp(settings.fovF || 90, 80, 103) : clamp(settings.fovT || 80, 70, 95); return 2 * Math.atan(Math.tan(y * Math.PI / 360) * 9 / 16) * 180 / Math.PI; };
+const optikFov = z => z === 1 ? tabanFov() : 2 * Math.atan(Math.tan(tabanFov() * Math.PI / 360) / z) * 180 / Math.PI;
+let BUYUT = 1; // o anki dürbün büyütmesi: sis ve çevre ayrıntısı buna göre uzar
 function applyLean(q) { const l = player?.leanS || 0; if (Math.abs(l) < 0.01) return; const sd = new V3(Math.sign(l), 0, 0).applyQuaternion(q).setY(0).normalize(); camera.position.addScaledVector(sd, Math.max(0, Math.min(Math.abs(l) * 0.42, rayBoxes(camera.position, sd, 0.8).t - 0.2))); camera.quaternion.multiply(new THREE.Quaternion().setFromAxisAngle(new V3(0, 0, 1), -l * 0.13)); }
 // silahsız inen düşman en yakın silaha koşar; silah bulana kadar ateş edemez
 function botSilahAl(b, g) { const r = b.rig; if (g && ASSETS[g]) b.gun = g; r.yok = r.holstered = false; r.attachWeapon(b.gun); b.ammo = GUNS[b.gun].mag; b.react = 0.8; }
 function botSilahAra(b, dt) { const r = b.rig; r.legYaw = 0; r.root.rotation.y = b.yaw; if (GIRIS.faz === 'bekle' && GIRIS_VAR) { r.play('Idle', 0.3); return; } b.yokT += dt; b.araT = (b.araT || 0) - dt; const uy = l => l.kind.startsWith('w_') && l.kind !== 'w_KSR29' && l.m.position.z < 1000;
   if (b.sil && !loot.includes(b.sil)) b.sil = null; if (!b.sil && b.araT <= 0) { b.araT = 2; b.silT = 0; let d = 220; for (const l of loot) { if (!uy(l) || (l.sahip && l.sahip !== b && l.sahip.alive && l.sahip.rig.yok)) continue; const q = Math.hypot(l.m.position.x - b.pos.x, l.m.position.z - b.pos.z); if (q < d) { d = q; b.sil = l; } } if (b.sil) b.sil.sahip = b; }
-  const l = b.sil; if (l) { const d = Math.hypot(l.m.position.x - b.pos.x, l.m.position.z - b.pos.z); b.silT += dt; if (d < 1.6 || (d < 6 && b.silT > 14)) { b.sil = null; const g = l.kind.slice(2); esyaCikar(l); return botSilahAl(b, g); } moveBot(b, l.m.position, 3.6, dt); r.root.rotation.y = b.yaw; r.play('Run_F', 0.2, 0.72); } else r.play('Idle', 0.3);
+  const l = b.sil; if (l) { const d = Math.hypot(l.m.position.x - b.pos.x, l.m.position.z - b.pos.z); b.silT += dt; if (d < 1.6 || (d < 6 && b.silT > 14)) { b.sil = null; const g = l.kind.slice(2); esyaCikar(l); return botSilahAl(b, g); } moveBot(b, l.m.position, 4.6, dt); r.root.rotation.y = b.yaw; r.play('Run_F', 0.2, 4.6 * b.speedMul / (r.natSpeed('Run_F') || 4.9)); } else r.play('Idle', 0.3);
   if (b.yokT > 75) botSilahAl(b); } // çevrede silah kalmadıysa evlerden birinden bulmuş sayılır
 function updateBot(b, dt) {
   const r = b.rig; if (!b.alive) return;
@@ -1172,7 +1229,7 @@ function updateBot(b, dt) {
   if (b.downed) { b.bleed -= dt; if (b.dusT > 0) { b.dusT -= dt; return; } if (b.bleed <= 0 || !units.bots.some(q => q.alive && !q.downed)) { b.alive = false; b.hp = 0; b.die(b.lastAttacker, 'mermi'); return; }
     const k = b.lastAttacker?.pos || b.bayiltan?.pos; if (k && !b.kurtaran && b.bleed > 8) { b.yaw = Math.atan2(b.pos.x - k.x, b.pos.z - k.z); b.pos.x += Math.sin(b.yaw) * 0.45 * dt; b.pos.z += Math.cos(b.yaw) * 0.45 * dt; collide(b.pos, b.radius); r.play(r.clips.Downed_Crawl ? 'Downed_Crawl' : 'Prone_Crawl_F', 0.3, 0.8); } else r.play('Prone_Idle', 0.3); b.kurtaran = null; r.legYaw = 0; r.root.rotation.y = b.yaw; return; }
   if (TAK.acik && b.state !== 'catisma') { b.yarT = (b.yarT || 0) - dt; if (b.yarT <= 0) { b.yarT = 0.6; b.yar = units.bots.find(q => q !== b && q.downed && q.alive && q.pos.distanceTo(b.pos) < 28) || null; } // yakındaki bayılan arkadaşını kaldırır
-    const y = b.yar; if (y?.downed && y.alive) { const d = Math.hypot(y.pos.x - b.pos.x, y.pos.z - b.pos.z); if (d > 1.5) { b.kalT = 0; moveBot(b, y.pos, 3.2, dt); r.legYaw = 0; r.root.rotation.y = b.yaw; r.play('Run_F', 0.2, 0.62); } else { y.kurtaran = b; b.kalT = (b.kalT || 0) + dt; r.play(r.clips.Revive_Kneel ? 'Revive_Kneel' : 'Crouch_Idle', 0.25); if (b.kalT > 5) { b.kalT = 0; y.kalk(); } } b.think -= dt; if (b.think > 0) return; } }
+    const y = b.yar; if (y?.downed && y.alive) { const d = Math.hypot(y.pos.x - b.pos.x, y.pos.z - b.pos.z); if (d > 1.5) { b.kalT = 0; moveBot(b, y.pos, 4.6, dt); r.legYaw = 0; r.root.rotation.y = b.yaw; r.play('Run_F', 0.2, 4.6 * b.speedMul / (r.natSpeed('Run_F') || 4.9)); } else { y.kurtaran = b; b.kalT = (b.kalT || 0) + dt; r.play(r.clips.Revive_Kneel ? 'Revive_Kneel' : 'Crouch_Idle', 0.25); if (b.kalT > 5) { b.kalT = 0; y.kalk(); } } b.think -= dt; if (b.think > 0) return; } }
   const VK = vekiller(); let dCam = b.pos.distanceTo(player.pos); for (const v of VK) dCam = Math.min(dCam, b.pos.distanceTo(v.pos)); b.think -= dt; const thinkRate = dCam < 70 ? 0.12 : dCam < 200 ? 0.4 : 1.2;
   if (b.think <= 0) { b.think = thinkRate;
     // hedef seç (görüş hattı)
@@ -1194,7 +1251,7 @@ function updateBot(b, dt) {
     const sk = [0.6, 1, 1.4][b.diff], fwd = new V3(Math.sin(b.yaw), 0, Math.cos(b.yaw));
     if (b.reloadT > 0) { b.reloadT -= dt; clip = 'Reload_Rifle'; if (b.reloadT <= 0) b.ammo = 30;
       if (d < 25) { b.pos.addScaledVector(fwd, -1.2 * dt); collide(b.pos, b.radius); } } // şarjör değiştirirken geri çekil
-    else if (d > 70) { moveBot(b, t.pos, 3.4, dt); moving = 2; } // uzaktaysa yaklaş (koşarken ateş etmez)
+    else if (d > 70) { b.mspd = d > 105 ? 6.2 : 4.6; moveBot(b, t.pos, b.mspd, dt); b.mspd *= b.speedMul; moving = 2; } // uzaktaysa yaklaş (koşarken ateş etmez)
     else if (d > b.pref + 10) { moveBot(b, t.pos, 1.5, dt); moving = 1; } // yürüyerek yaklaş
     else { // tercih ettiği mesafede durur, yana adım atar; çok yakınsa geri çekilir (oyuncunun üstüne koşmaz)
       if (d < 9) { b.pos.addScaledVector(fwd, -1.6 * dt); collide(b.pos, b.radius); moving = 1; b.mdir = 'Walk_B'; b.mspd = 1.6; }
@@ -1207,10 +1264,10 @@ function updateBot(b, dt) {
         const dir = aimP.sub(o).normalize(); KV.atis(r); shoot(b, o, dir, 'AKM', (3.4 + d / 20) / sk * warm * mv * (darkness() > 0.6 ? 1.5 : 1)); muzzle(r.muzzleWorld(new V3())); atisSes(b.gun, o, false); if (!moving) clip = 'Fire_Rifle'; }
       else if (b.ammo <= 0) { b.reloadT = 2.4; sarjorSes(b.gun, b.pos, 0.7, 2.4); }
       if (!moving && clip === 'Rifle_Hold') clip = b.react > 0 ? 'Rifle_Hold' : 'Fire_Rifle'; }
-  } else if (b.goal) { moveBot(b, b.goal, b.state === 'arama' ? 2.8 : 1.4, dt); moving = b.state === 'arama' ? 2 : 1; }
-  if (moving === 2) clip = 'Run_F'; else if (moving === 1) clip = b.mdir && r.clips[b.mdir] ? b.mdir : 'Walk_F';
+  } else if (b.goal) { moveBot(b, b.goal, b.state === 'arama' ? 3.9 : 1.4, dt); moving = b.state === 'arama' ? 2 : 1; }
+  if (moving === 2) clip = b.mspd > 5.5 ? 'Rifle_Sprint' : 'Run_F'; else if (moving === 1) clip = b.mdir && r.clips[b.mdir] ? b.mdir : 'Walk_F';
   // oynatma hızı gerçek hıza oranlı: ayaklar kaymaz (yan adım/geri çekilmede yön klipleri)
-  let bsp = b.speedMul; if (moving) { const ns = r.natSpeed(clip), v = b.mspd || (moving === 2 ? (b.state === 'arama' ? 2.8 : 3.4) : 1.5); if (ns > 0) bsp = clamp(v / ns, 0.6, 2.6); }
+  let bsp = b.speedMul; if (moving) { const ns = r.natSpeed(clip), v = b.mspd || (moving === 2 ? 3.9 * b.speedMul : 1.5); if (ns > 0) bsp = clamp(v / ns, 0.6, 2.6); }
   const by = !b.mdir || clip !== b.mdir || clip === 'Walk_B' ? 0 : (clip === 'Walk_L' ? -1 : 1) * Math.PI / 2 - KLIP_YON[clip]; r.legYaw += (by - r.legYaw) * Math.min(1, dt * 9);
   b.mdir = null; b.mspd = 0; if (moving === 2) GOS.iz('adim', b.pos, b);
   r.play(clip, 0.25, bsp); r.root.rotation.y = b.yaw - r.legYaw;
@@ -1257,7 +1314,7 @@ function updateSky() {
   sun.target.position.copy(p);
   hemi.intensity = 0.4 + 0.9 * day; hemi.color.copy(C(0x6c7fa8)).lerp(C(0xffe0c0), day);
   const fogC = C(0x0c0f16).lerp(C(0xb4c2cc), day).lerp(C(0xc98a5a), dusk * 0.5); if (match?.rain) fogC.lerp(C(0x5a5f66), 0.5);
-  scene.fog.color.copy(fogC); scene.fog.far = haritaBilgi().sis * (match?.rain ? 170 : 330) * (0.62 + 0.38 * day) * settings.viewDist; if (player?.state === 'air' || player?.state === 'ucak') scene.fog.far += Math.max(0, player.pos.y - 60) * (haritaBilgi().gunduz ? 4.4 : 0.6); camera.far = scene.fog.far + 90; camera.updateProjectionMatrix(); scene.fog.near = match?.rain ? 20 : 50;
+  scene.fog.color.copy(fogC); scene.fog.far = haritaBilgi().sis * (match?.rain ? 170 : 330) * (0.62 + 0.38 * day) * settings.viewDist * (1 + Math.min(.62, (BUYUT - 1) * .14)); if (player?.state === 'air' || player?.state === 'ucak') scene.fog.far += Math.max(0, player.pos.y - 60) * (haritaBilgi().gunduz ? 4.4 : 0.6); camera.far = scene.fog.far + 90; camera.updateProjectionMatrix(); scene.fog.near = match?.rain ? 20 : Math.min(190, scene.fog.far * .34);
   baseExposure = 1.0 + 0.3 * day;
   const hh = Math.floor(clockH), mm = Math.floor((clockH % 1) * 60); $('clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${night > 0.6 ? '· Gece' : ''}`;
 }
@@ -1288,17 +1345,16 @@ for (const [id, v, var_] of [['gK', Math.round(p.helmet.dur), p.helmet.lvl > 0 &
   yaz('tState', !p.alive ? 'Öldü' : p.downed ? 'YARALI' : ''); yaz('bCamT', p.fpp ? '1. Şahıs' : '3. Şahıs'); if (cizK) kosCizgi();
   p.slots.forEach((g, i) => { yaz('a' + (i + 1), g ? `${p.ammo[g][0]} / ${p.ammo[g][1]}` : '—'); $('s' + (i + 1)).classList.toggle('sel', p.gun === g); }); { const m = p.meds + p.esya.bandaj; yaz('aMed', m); yaz('aNade', p.nades); { const t = p.bombaTur, b = $('sNade'); b.classList.toggle('sis', t === 'sis'); b.classList.toggle('iki', p.esya.nade > 0 && p.esya.sis > 0); } $('sMed').classList.toggle('bos', !m); $('sNade').classList.toggle('bos', !p.nades); }
   const alive = MC.acik ? MC.sayi.s : units.bots.filter(b => b.alive).length + (p.alive ? 1 : 0); $('alive').textContent = alive; $('kills').textContent = p.kills;
-  const deg = ((-p.yaw * 180 / Math.PI) % 360 + 360) % 360; $('compass').textContent = `${DIRS[Math.round(deg / 45) % 8]}  ${Math.round(deg)}°${p.state === 'air' ? '   ' + Math.round(p.pos.y) + ' m' : ''}`;
+
   scopeUi(); CANTA.guncelle(0.1);
   $('bUse').classList.toggle('ctxoff', !!p.vehicle || p.state !== 'ground' || p.downed || !ARAC.yakin(p));
-  drawMap($('mm'), 85, settings.rotMap);
+  drawMap($('mm'), AR.acik ? 36 : 85, settings.rotMap);
   HARITA.ciz();
 }
-let lastScope = '', lastGap = -1;
-function scopeUi() { const p = player, ads = adsOn(), k = ads ? (SCOPES[p.scope][1] >= 2 ? 'mag' : p.scope) : '';
-  $('xh').style.display = !p || !p.alive || ARAC.sofor(p) || p.state === 'air' || ads ? 'none' : 'block';
-  if (k !== lastScope) { lastScope = k; $('scope').className = k ? 'on s-' + k : ''; $('scopeLbl').textContent = ads ? SCOPES[p.scope][0] : ''; } }
+let lastGap = -1;
+function scopeUi() { const p = player; $('xh').style.display = !p || !p.alive || ARAC.sofor(p) || p.state === 'air' || OPTIK.s.ads ? 'none' : 'block'; }
 function xhGap(sp) { const g = Math.round(clamp(sp * (EK.H / 2) / Math.tan(camera.fov * Math.PI / 360), 3, 60)); if (g !== lastGap) { lastGap = g; $('xh').style.setProperty('--g', g + 'px'); } scopeUi(); }
+TUS.dinle('YakinArti', () => state === 'game' && OPTIK.adim(1)); TUS.dinle('YakinEksi', () => state === 'game' && OPTIK.adim(-1));
 const HARITA = haritaKur({ $, nok, kutu, get NET() { return NET; }, get HALF() { return HALF; }, get HALFZ() { return HALFZ; }, player: () => player, taban: () => mapCv || (buildMapCanvas(), mapCv), icerik: haritaIc, degisti: () => play('ui_tik', null, .5) });
 // iki haritanın ortak içeriği; aci: çizimin dönüşü (yazı ve numaralar dik kalır), b: ölçek, yazi: yer adı boyu
 function haritaIc(g, tx, tz, aci, b, yazi, mm) { const p = player.pos, dik = (x, z, f) => { g.save(); g.translate(tx(x), tz(z)); g.rotate(-aci); f(); g.restore(); };
@@ -1310,7 +1366,7 @@ function haritaIc(g, tx, tz, aci, b, yazi, mm) { const p = player.pos, dik = (x,
 function drawMap(cv, range, rotate) { // mini harita: oyuncu ortada
   const g = cv.getContext('2d'), W = cv.width, s = W / 2 / range, p = player.pos, aci = rotate ? player.yaw : 0; if (!mapCv) buildMapCanvas();
   g.save(); g.fillStyle = haritaBilgi().gunduz ? 'rgb(52,118,150)' : '#20241f'; g.fillRect(0, 0, W, W); g.translate(W / 2, W / 2); g.rotate(aci); const tx = x => (x - p.x) * s, tz = z => (z - p.z) * s;
-  g.imageSmoothingEnabled = true; g.drawImage(mapCv, tx(-HALF), tz(-HALFZ), WORLD * s, 2 * HALFZ * s); haritaIc(g, tx, tz, aci, 1, 13 * s, 1); g.restore(); GOS.haritaUst(g, W, rotate); }
+  g.imageSmoothingEnabled = true; g.drawImage(mapCv, tx(-HALF), tz(-HALFZ), WORLD * s, 2 * HALFZ * s); haritaIc(g, tx, tz, aci, 1, Math.min(26, 13 * s), 1); g.restore(); GOS.haritaUst(g, W, rotate); }
 const SHOTR = []; function updateShotRing() { const el = $('shotRing'); if (!el || !player) return; if (!SHOTR.length) for (let i = 0; i < 6; i++) { const e = document.createElement('i'); el.append(e); SHOTR.push(e); }
   const now = performance.now(), p = player.pos, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw); let k = 0;
   if (state === 'game' && player.alive && sahada()) for (const b of units.bots) { if (k >= 6) break; const age = now - (b.lastShot || -1e9); if (!b.alive || age > 1600) continue; const dx = b.pos.x - p.x, dz = b.pos.z - p.z, d = Math.hypot(dx, dz); if (d > 190 || d < 2) continue;
@@ -1327,7 +1383,8 @@ function buildMapCanvas() { // statik harita katmanı: bir kez çizilir
   g.fillStyle = '#2b3036'; for (const b of met) g.fillRect(X(b.x0) - 1, Z(b.z0) - 1, (b.x1 - b.x0) * k + 2, (b.z1 - b.z0) * k + 2); g.fillStyle = '#9fb0bf'; for (const b of met) g.fillRect(X(b.x0), Z(b.z0), (b.x1 - b.x0) * k, (b.z1 - b.z0) * k);
   g.fillStyle = '#cfc8b6'; for (const b of low) g.fillRect(X(b.x0), Z(b.z0), Math.max(1, (b.x1 - b.x0) * k), Math.max(1, (b.z1 - b.z0) * k));
   mapCv = c; }
-function toggleMap() { if (state !== 'game' && !HARITA.acik) return; HARITA.ac(); updateHud(true); }
+function toggleMap() { if (state !== 'game' && !HARITA.acik) return; HARITA.ac(); if (HARITA.acik) TUS.birak(); updateHud(true); }
+const PUS = pusulaKur({ el: $('compass'), isaret() { const L = GOS.isaretler().map(([n, m]) => [m[0], m[1], GOS.RENK[n], 0]); for (const o of NET.mates.values()) if (o.m?.g?.al && !o.m.g.kop && Number.isFinite(o.m.g.x)) L.push([o.m.g.x, o.m.g.z, GOS.RENK[TAK.no(o.m.gid)] || '#fff', 1]); return L; } });
 function showScr(id) { RIMK.value = id === 'hud' ? 1 : 0; for (const s of ['load', 'lobby', 'hud']) $(s).classList.toggle('on', s === id); document.body.classList.toggle('inLobby', id === 'lobby'); }
 
 // ------------------------------------------------------------------ paneller
@@ -1347,14 +1404,14 @@ const getP = path => path.split('.').reduce((o, k) => o[k], settings);
 function setP(path, v) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], settings)[last] = v; }
 // tasarımdaki satır: ad, değer, − kaydırıcı +
 const SROW = (path, label, max = 300) => { const v = getP(path); return `<div class="srow"><div class="sl"><span>${label}</span><b data-o2="${path}">${v}%</b></div><div class="sc"><button class="pm" data-pm="${path}" data-d="-1" aria-label="azalt">−</button><input type="range" min="1" max="${max}" step="1" value="${v}" data-p="${path}" data-max="${max}"><button class="pm" data-pm="${path}" data-d="1" aria-label="artır">+</button></div></div>`; };
-const TABS = [['genel', 'Genel'], ['grafik', 'Grafik'], ['fps', 'FPS'], ['ses', 'Ses'], ['mikrofon', 'Mikrofon'], ['kontrol', 'Kontroller'], ['hassasiyet', 'Hassasiyet'], ['jiroskop', 'Jiroskop'], ['dil', 'Dil'], ['hesap', 'Hesap']];
-const SC_KEYS = ['demir', 'kirmizi', 'x2', 'x3', 'x4', 'x6', 'x8'];
+const TABS = [['genel', 'Genel'], ['grafik', 'Grafik'], ['fps', 'FPS'], ['ses', 'Ses'], ['mikrofon', 'Mikrofon'], ['kontrol', 'Kontroller'], ['klavye', 'Klavye ve fare'], ['hassasiyet', 'Hassasiyet'], ['jiroskop', 'Jiroskop'], ['dil', 'Dil'], ['hesap', 'Hesap']];
+const SC_KEYS = ['demir', 'kirmizi', 'holo', 'yan', 'x2', 'x3', 'x4', 'x6', 'x8'];
 function settingsHtml() {
   const ctx = settings.gtab, lvK = ctx === 'lobi' ? 'gfxL' : 'gfxS', fpK = ctx === 'lobi' ? 'fpsL' : 'fpsS';
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   let framed = false; try { framed = window.top !== window; } catch { framed = true; }
   const ctxB = `<div class="row gsub">${[['savas', 'Savaş'], ['lobi', 'Lobi']].map(([k, n]) => `<button data-gtab="${k}" class="${ctx === k ? 'gold' : ''}">${n}</button>`).join('')}</div>`;
-  const app = standalone ? `<p><b>Oyun şu an ana ekrandan, uygulama olarak açık.</b> Tam ekran çalışıyor.</p>`
+  const app = window.SC_APP ? PENCERE.cikisHtml() : standalone ? `<p><b>Oyun şu an ana ekrandan, uygulama olarak açık.</b> Tam ekran çalışıyor.</p>`
       : `${framed ? `<div class="q" style="display:block"><b>Şu an oyun Claude sayfasının içinde açık.</b><small style="display:block;opacity:.8;margin-top:4px">Bu bağlantıyı ana ekrana eklersen Claude sayfası açılır, tam ekran oyun değil. Tam ekran uygulama için ZIP'teki <b>Web</b> klasörünü bir web adresinde (ör. ücretsiz GitHub Pages) yayınla, o adresi Safari'de aç ve aşağıdaki adımları uygula.</small></div>` : ''}
       <div class="shead">iPhone / iPad (Safari)</div><ol class="steps"><li>Oyunu <b>Safari</b>'de aç.</li><li>Alttaki <b>Paylaş</b> düğmesine dokun (kare ve yukarı ok).</li><li><b>Ana Ekrana Ekle</b> → <b>Ekle</b>.</li><li>Ana ekrandaki <b>Son Cephe</b> simgesiyle aç: adres çubuğu olmadan tam ekran açılır.</li></ol>
       <div class="shead">Android (Chrome)</div><ol class="steps"><li>Sağ üstteki <b>⋮</b> menü → <b>Ana ekrana ekle</b> / <b>Uygulamayı yükle</b>.</li></ol>
@@ -1370,24 +1427,26 @@ function settingsHtml() {
       <div class="shead">JİROSKOP HASSASİYETİ</div><div class="scol">${SROW('gx.tpp', 'TPP · dürbünsüz', 400)}${SROW('gx.fpp', 'FPP · dürbünsüz', 400)}${SC_KEYS.map(k => SROW('gx.' + k, SCOPES[k][0], 400)).join('')}</div>
       ${TGL('gyroInvX', 'Yatay jiroskobu ters çevir')}${TGL('gyroInvY', 'Dikey jiroskobu ters çevir')}<div class="row"><button data-def="gx">VARSAYILANA DÖN</button></div>
       <p id="gyroInfo" style="font-size:14px;opacity:.8">${gyroInfo}</p><p style="font-size:14px">${performance.now() - gyroLast < 1500 ? '<b style="color:#6fdc7a">● Sensör çalışıyor</b>' : settings.gyroMode === 'kapali' ? '' : '<b style="color:#ffb347">● Sensörden veri gelmiyor: maçta telefonu oynat; gelmezse Safari ayarlarında Hareket ve Yön erişimini aç.</b>'}</p>`,
-    grafik: `${ctxB}
-      <div class="shead">Grafik Tercihleri</div><div class="gcards">${Object.entries(GPREF).map(([k, v]) => `<button data-gp="${k}" class="gcard ${settings.gpref === k ? 'sel' : ''}"><b>${v[0]}</b>${v[1] != null ? `<small>${GFX_N[v[1]]} · ${v[2]} FPS</small>` : '<small>kendin seç</small>'}</button>`).join('')}</div>
-      <div class="shead">Grafikler</div><div class="opts">${GFX_N.map((n, i) => `<button data-gl="${i}" class="${settings[lvK] === i ? 'gold' : ''}">${n}${i === 0 ? ' <sup>BETA</sup>' : ''}</button>`).join('')}</div>
+    grafik: `${PENCERE.html()}${ctxB}
+      <div class="shead">Grafik Tercihleri</div><div class="gcards">${Object.entries(GPREF).map(([k, v]) => `<button data-gp="${k}" class="gcard ${settings.gpref === k ? 'sel' : ''}"><b>${v[0]}</b>${v[1] != null ? `<small>${DUZEY[v[1]].ad} · ${v[2]} FPS</small>` : '<small>kendin seç</small>'}</button>`).join('')}</div>
+      <div class="shead">Grafikler</div><div class="opts">${[[OTO, 'Otomatik'], ...DUZEY.map((d, i) => [i, d.ad])].map(([i, n]) => `<button data-gl="${i}" class="${settings[lvK] === i ? 'gold' : ''}">${n}</button>`).join('')}</div>
+      <small style="opacity:.7">${settings[lvK] === OTO ? `Otomatik: bu cihazda şu an <b>${DUZEY[gfxDuzey(ctx)].ad}</b> (${esc(CIHAZ.neden)}). Kare hızı düşerse çözünürlük kısılır; yavaşlama uzun sürerse (ısınma) bir kademe iner.` : settings[lvK] === ULTRA ? 'Ultra: özgün kalite, ekranın tam çözünürlüğü. Hiçbir şey kendiliğinden kısılmaz; telefon ısınabilir.' : `${DUZEY[settings[lvK]].ad}: seçtiğin düzey değişmez. Akıllı kare hızında yalnız çözünürlük geçici olarak kısılır.`} Doku boyu bir sonraki maçta değişir.</small>
       <div class="shead">Stil</div><div class="stils">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
-      <div class="shead">Özelleştir</div>${SLD('bright', 'Parlaklık', 0.6, 1.8, 0.05, pct)}${SLD('viewDist', 'Görüş mesafesi', 0.5, 1.5, 0.05, pct)}
+      <div class="shead">Özelleştir</div>${SLD('bright', 'Parlaklık', 0.6, 1.8, 0.05, pct)}${SLD('viewDist', 'Görüş mesafesi', 0.5, 1.5, 0.05, pct)}${SLD('fovT', 'Görüş açısı (3. şahıs)', 70, 95, 1, v => Math.round(v) + '°')}${SLD('fovF', 'Görüş açısı (1. şahıs)', 80, 103, 1, v => Math.round(v) + '°')}
       ${TGL('bellek', 'Yüksek bellek tasarrufu', 'Oyun maça girerken kapanıyorsa aç; dokular küçülür. Oyun yeniden açılınca uygulanır')}${TGL('shadows', 'Gölgeler')}${TGL('aa', 'Kenar yumuşatma', 'Değişiklik sayfa yeniden açılınca uygulanır')}
       <div class="row" style="justify-content:center"><button data-greset="1">GRAFİKLERİ SIFIRLA</button></div>`,
     fps: `${ctxB}<div class="shead">Kare Hızı <small style="opacity:.7;font-weight:500">(yalnız ekranın desteklediği seçenekler açık · ekran ~${displayHz} Hz)</small></div><div class="opts">${FPS_O.map(([f, n]) => `<button data-fr="${f}" class="${settings[fpK] === f ? 'gold' : ''}" ${f > displayHz + 5 ? 'disabled' : ''}>${n}</button>`).join('')}</div>
       <div class="shead">Kare Hızı Ayarlama</div><div class="opts">${[['manuel', 'Manuel Ayarla'], ['akilli', 'Akıllı Ayarla']].map(([v, n]) => `<button data-s="fpsMode" data-v="${v}" class="${settings.fpsMode === v ? 'gold' : ''}">${n}</button>`).join('')}</div>
-      <small style="opacity:.7">Akıllı: kare hızı düşerse ya da telefon ısınıp yavaşlarsa çözünürlük ve grafik seviyesi kendiliğinden düşürülür.</small>`,
+      <small style="opacity:.7">Akıllı: kare hızı düşerse ya da telefon ısınıp yavaşlarsa çözünürlük geçici olarak düşürülür. Otomatik grafikte düzey de bir kademe inebilir; Ultra seçiliyken hiçbir şey kısılmaz. 90 ve 120, ancak ekran bu hızda yenileniyorsa açılır.</small>`,
     dil: `<div class="shead">Oyun dili</div><div class="opts"><button class="gold">Türkçe</button></div><p class="mut">Oyun şu an yalnız Türkçe. Başka dil eklenmedi.</p>`,
     mikrofon: mikrofonHtml(),
     genel: `${TGL('hideHelmet', 'Kaskı gizle', 'Kask kafada görünmez, koruması devam eder')}${TGL('aimAssist', 'Nişan yardımı', 'Nişangâha çok yakın düşmana mermiyi hafifçe yönlendirir')}${TGL('autoPick', 'Otomatik eşya toplama')}${TGL('autoHelmet', 'Daha iyi kaskı otomatik tak')}
       ${TGL('vibrate', 'Titreşim', 'Hasar alınca (destekleyen cihazlarda; iPhone Safari titreşimi desteklemez)')}${TGL('leanAds', 'Eğilince dürbün açılsın', 'Sağa/sola eğil butonunu basılı tut: eğilir ve dürbün açılır, parmağını çekince kapanır. Kapalıysa eğilme aç/kapa çalışır')}${SEG('aimMode', 'Nişan alma', [['dokun', 'DOKUN (aç/kapa)'], ['tut', 'BASILI TUT']])}${SEG('startCam', 'Başlangıç kamerası', [['tpp', '3. ŞAHIS'], ['fpp', '1. ŞAHIS']])}${SLD('fov', 'Görüş açısı (FOV)', 60, 95, 1, v => Math.round(v) + '°')}
-      ${TGL('rotMap', 'Mini harita oyuncuyla dönsün')}${app}${LISANS}`,
+      ${TGL('rotMap', 'Mini harita oyuncuyla dönsün')}${setTab === 'genel' ? DEPO.html() : ''}${app}${LISANS}`,
     kontrol: `<div class="row"><button class="gold" id="openEd" style="flex:1">BUTONLARIN YERİNİ DEĞİŞTİR</button></div>${gizliSay() || settings.hudYedek ? `<div class="row">${gizliSay() ? `<button id="hudAc">GİZLENEN BUTONLARI GÖSTER (${gizliSay()})</button>` : ''}${settings.hudYedek ? '<button id="hudEskiB">ESKİ DÜZENİMİ GERİ YÜKLE</button>' : ''}</div>` : ''}<p class="mut">Her butonu ayrı ayrı taşı, büyüt, saydamlaştır ya da gizle. KAYDET'e basınca buraya dönersin.</p>
       ${SLD('btnScale', 'Buton boyutu (varsayılan düzen)', 0.7, 1.4, 0.05, pct)}${SLD('btnAlpha', 'Buton şeffaflığı (varsayılan düzen)', 0.3, 1, 0.05, pct)}${SLD('joySize', 'Joystick boyutu', 0.7, 1.4, 0.05, pct)}${SLD('kosHas', 'Koşma Hassasiyeti', 0, 100, 1, v => '%' + Math.round(v))}<small style="opacity:.7">Yüksek: joystick\'i daha kısa çekince hızlı koşu başlar. Düşük: daha fazla çekmen gerekir. En yüksek hızı değiştirmez.</small>
-      <p style="font-size:14px;opacity:.8">Klavye: WASD hareket · Fare bakış · Sol tık ateş · Sağ tık nişan · B dürbün · X atış modu · R şarjör · C eğil · Z yat · Space zıpla/paraşüt · Q/E sola/sağa eğil · K bıçak · Tab çanta · G bomba · H sağlık · F araca bin · V kamera · L fener · M harita · 1/2 silah</p>`,
+`,
+    klavye: setTab === 'klavye' ? TUS.html({ SEG, TGL, SLD }) : '',
     ses: `<div class="sesA">${[['vol', 'Genel ses'], ['mikDuzey', 'Mikrofon düzeyi'], ['sesDuzey', 'Sesli konuşma'], ['sfxVol', 'Silah ve patlama'], ['adimVol', 'Ayak ve hareket'], ['aracVol', 'Araç ve uçak'], ['ambVol', 'Çevre'], ['muzikVol', 'Lobi müziği'], ['uiVol', 'Arayüz']].map(([k, a]) => SLD(k, a, 0, 1, 0.01, pct)).join('')}</div><p class="mut">Hoparlör butonu yalnız oyuncu seslerini kapatır; oyun sesleri buradaki düzeyle sürer.</p>`,
   }[setTab];
   return body;
@@ -1415,7 +1474,7 @@ function bindHesap(rerender) { const H = window.SC_HS; if (!H) return; const yaz
   if ($('hsKodB')) $('hsKodB').onclick = () => { const a = $('hsKs').value; if (!a) return yaz('hsKod', 'Şifreni yaz'); H.kod(a).then(r => { $('hsKs').value = ''; if (window.SC_ACCT) window.SC_ACCT.kurtarma = true; $('hsKod').innerHTML = `Kodun: <b class="kod">${esc(r.kod)}</b><br>Ekran görüntüsü al ya da bir yere yaz.`; }, e => yaz('hsKod', e.msj || 'Bağlantı hatası')); };
 }
 function bindSettings(b, rerender) {
-  if (setTab === 'hesap') bindHesap(rerender); if (setTab === 'mikrofon') SOH.bagla(b, rerender);
+  if (setTab === 'hesap') bindHesap(rerender); if (setTab === 'mikrofon') SOH.bagla(b, rerender); if (setTab === 'klavye') TUS.bagla(b, rerender); if (setTab === 'genel') DEPO.bagla(); PENCERE.bagla(b, rerender);
   for (const i of b.querySelectorAll('[data-k]')) i.oninput = () => { const k = i.dataset.k; settings[k] = +i.value; rerenderLabel(k); saveSet(); applySettings(); };
   const setPct = (path, v, max) => { v = clamp(Math.round(v), 1, max); setP(path, v); const o = b.querySelector(`[data-o2="${path}"]`); if (o) o.textContent = v + '%'; const r = b.querySelector(`[data-p="${path}"]`); if (r) r.value = v; saveSet(); };
   for (const i of b.querySelectorAll('[data-p]')) i.oninput = () => setPct(i.dataset.p, +i.value, +i.dataset.max);
@@ -1436,18 +1495,20 @@ function bindSettings(b, rerender) {
   $('instBtn')?.addEventListener('click', async () => { try { installEvt.prompt(); await installEvt.userChoice; } catch {} installEvt = null; rerender(); });
 }
 function rerenderLabel(k) { const o = $('ayGov')?.querySelector(`[data-o="${k}"]`); if (!o) return; const v = settings[k];
-  o.textContent = ['bright', 'viewDist', 'vol', 'sfxVol', 'ambVol', 'adimVol', 'aracVol', 'muzikVol', 'uiVol', 'mikDuzey', 'sesDuzey', 'btnScale', 'btnAlpha', 'joySize'].includes(k) ? pct(v) : k === 'kosHas' ? '%' + Math.round(v) : k === 'fov' ? Math.round(v) + '°' : (+v).toFixed(2); }
+  o.textContent = ['bright', 'viewDist', 'vol', 'sfxVol', 'ambVol', 'adimVol', 'aracVol', 'muzikVol', 'uiVol', 'mikDuzey', 'sesDuzey', 'btnScale', 'btnAlpha', 'joySize'].includes(k) ? pct(v) : k === 'kosHas' ? '%' + Math.round(v) : k === 'fovT' || k === 'fovF' ? Math.round(v) + '°' : (+v).toFixed(2); }
 function gizliSay() { return Object.values(settings.hudP || {}).filter(c => c.g).length; }
 function openSettings() { SAYFA.ac('set'); }
+const DEPO = depoKur({ BOYUT, DIGER, toast: t => toast(t), onayla, store });
+const PENCERE = pencereKur({ uygula: () => applyQuality(), macta: () => state === 'game' || state === 'spec', onayla });
 function applySettings() {
-  applyQuality();
+  applyQuality(); TUS.yenile();
   SESLER.duzey(); SOH.duzey();
   renderer.toneMappingExposure = baseExposure * settings.bright;
   document.documentElement.style.setProperty('--bs', settings.btnScale); document.documentElement.style.setProperty('--ba', settings.btnAlpha); document.documentElement.style.setProperty('--js', settings.joySize); cizK = true;
   for (const r of [player?.rig, lobby?.rig]) if (r?.helmetMesh) r.helmetMesh.visible = r.kaskVar && !settings.hideHelmet;
 }
 // ------------------------------------------------------------------ HUD düzenleyici (tek düzen; her buton ayrı taşınır, boyutlanır, saydamlaşır, gizlenir)
-const ED_N = { joy: 'Joystick', bFire: 'Ateş', bFire2: 'Sol ateş', bAim: 'Nişan', bScope: 'Dürbün', bReload: 'Şarjör', bJump: 'Zıpla', bCrouch: 'Eğil', bProne: 'Yat', bLeanL: 'Sola eğil', bLeanR: 'Sağa eğil', bKnife: 'Bıçak', bAuto: 'Koş (otomatik)', bHol: 'Silahı indir', bUse: 'Bin / İn', bCam: 'Kamera', bLight: 'Fener', bNvg: 'Gece görüşü', bBag: 'Çanta', bSpk: 'Hoparlör', bMic: 'Mikrofon', sMed: 'İlk yardım', sNade: 'Bomba', altBar: 'Silahlar ve can', msG: 'MS göstergesi', teamBox: 'Takım', mm: 'Mini harita', pauseBtn: 'Ayarlar', pick: 'Yerdeki eşyalar', bAct: 'Kaldır (arkadaş)', bChute: 'Atla / Paraşüt', compass: 'Pusula', sayac: 'Kalan / Öldürme', takipB: 'Takip et', feed: 'Öldürme yazıları', aIleri: 'Araç: ileri', aGeri: 'Araç: geri', aSol: 'Araç: sola dön', aSag: 'Araç: sağa dön', aFren: 'Araç: el freni', aKorna: 'Araç: korna', aIn: 'Araç: in', aKoltuk: 'Araç: koltuk değiştir', aKam: 'Araç: kamera', aGos: 'Araç: hız ve can' };
+const ED_N = { joy: 'Joystick', bFire: 'Ateş', bFire2: 'Sol ateş', bAim: 'Nişan', bScope: 'Dürbün', bYan: 'Yan nişangâh', zmK: 'Yakınlaştırma', bReload: 'Şarjör', bJump: 'Zıpla', bCrouch: 'Eğil', bProne: 'Yat', bLeanL: 'Sola eğil', bLeanR: 'Sağa eğil', bKnife: 'Bıçak', bAuto: 'Koş (otomatik)', bHol: 'Silahı indir', bUse: 'Bin / İn', bCam: 'Kamera', bLight: 'Fener', bNvg: 'Gece görüşü', bBag: 'Çanta', bSpk: 'Hoparlör', bMic: 'Mikrofon', sMed: 'İlk yardım', sNade: 'Bomba', altBar: 'Silahlar ve can', msG: 'MS göstergesi', teamBox: 'Takım', mm: 'Mini harita', pauseBtn: 'Ayarlar', pick: 'Yerdeki eşyalar', bAct: 'Kaldır (arkadaş)', bChute: 'Atla / Paraşüt', compass: 'Pusula', sayac: 'Kalan / Öldürme', takipB: 'Takip et', feed: 'Öldürme yazıları', aIleri: 'Araç: ileri', aGeri: 'Araç: geri', aSol: 'Araç: sola dön', aSag: 'Araç: sağa dön', aFren: 'Araç: el freni', aKorna: 'Araç: korna', aIn: 'Araç: in', aKoltuk: 'Araç: koltuk değiştir', aKam: 'Araç: kamera', aGos: 'Araç: hız ve can' };
 const ED_GOR = new Set(['pick', 'bAct', 'bChute']), /* görünürlüğünü oyun belirler */ ED_IDS = Object.keys(ED_N), ED_KAL = new Set(['joy', 'mm', 'altBar', 'pauseBtn', 'pick', 'bAct', 'bChute', 'aIleri', 'aGeri', 'aSol', 'aSag', 'aIn']); // bunlar gizlenemez
 for (const id of ED_IDS) { const el = $(id); el.dataset.ed = id; el.dataset.def = el.getAttribute('style') || ''; }
 // yer, en yakın kenardan piksel olarak saklanır: başka ekranda da parmağa aynı uzaklıkta kalır
@@ -1458,7 +1519,7 @@ function kosCizgi() { const a = kutu($('bAuto')), j = kutu($('joy')), e = $('kos
   e.style.height = Math.max(0, s) + 'px'; e.style.transform = `translate(${ax + dx / L * b}px,${ay + dy / L * b}px) rotate(${-Math.atan2(dx, dy)}rad)`; }
 function applyHud(L) { cizK = true; if (L?.joy && !L.bAuto) { const j = L.joy, y = kenarAc(j.y, EK.H) - 62 * settings.joySize * j.s - 83; L = { ...L, bAuto: { x: j.x, y: kenar(clamp(y, 27, EK.H), EK.H), s: 1, a: j.a } }; } // yeri ayrıca seçilmediyse Koş butonu joystick'in tam üstünde durur
   for (const id of ED_IDS) { const el = $(id), c = L?.[id], gr = ED_GOR.has(id) ? el.style.display : ''; el.setAttribute('style', el.dataset.def); if (gr) el.style.display = gr; el.classList.toggle('gizli', !!c?.g); if (!c) continue;
-  Object.assign(el.style, { left: kenarAc(c.x, EK.W) + 'px', top: kenarAc(c.y, EK.H) + 'px', right: 'auto', bottom: 'auto', transform: `translate(-50%,-50%) scale(${c.s})`, opacity: c.a }); } }
+  Object.assign(el.style, { left: kenarAc(c.x, EK.W) + 'px', top: kenarAc(c.y, EK.H) + 'px', right: 'auto', bottom: 'auto', transform: `translate(-50%,-50%) scale(${c.s})`, opacity: c.a }); } BLG.yer(); }
 if (settings.hudEski) { const o = {}; for (const id of ED_IDS) { const c = settings.hudEski[id]; if (c) o[id] = { x: kenar(c.x * EK.W, EK.W), y: kenar(c.y * EK.H, EK.H), s: c.s, a: c.a }; } settings.hudP = Object.keys(o).length ? o : null; delete settings.hudEski; store.set('ayarlar', settings); } // eski düzeni taşı
 let edWork = null, edSel = null, edDrag = null, edGeri = null;
 const edKayit = id => { if (edWork[id]) return edWork[id]; const r = kutu($(id)); return edWork[id] = { x: kenar(r.left + r.width / 2, EK.W), y: kenar(r.top + r.height / 2, EK.H), s: 1, a: settings.btnAlpha }; };
@@ -1505,7 +1566,7 @@ function onMotion(e) {
   const on = state === 'game' && p && !p.vehicle && !editing && !SAYFA.acik && (settings.gyroMode === 'her' || (settings.gyroMode === 'nisan' && adsOn()));
   if (on && !gyroAcik) JIRO.sifirla(); gyroAcik = on; const iv = e.interval || 16, dt = Math.min(0.05, iv > 1 ? iv / 1000 : iv); // Chrome ms, eski iOS saniye verir
   const o = JIRO.adim(rr, e.accelerationIncludingGravity, ekranAci(), dt); if (!on) return;
-  const k = (settings.gx[adsOn() ? p.scope : p.fpp ? 'fpp' : 'tpp'] || 100) / 100 * Math.PI / 180 * dt;
+  const nis = OPTIK.s.ads, k = (settings.gx[nis ? p.scope : p.fpp ? 'fpp' : 'tpp'] || 100) / 100 * Math.PI / 180 * dt * (nis && DEGISKEN[p.scope] ? Math.sqrt(SCOPES[p.scope][1] / OPTIK.zoom()) : 1); // 6x/8x kısılınca jiroskop da orantılı hızlanır
   p.yaw += o.yaw * k * (settings.gyroInvX ? -1 : 1); p.pitch = clamp(p.pitch + o.pitch * k * (settings.gyroInvY ? -1 : 1), -1.2, 1.0);
 }
 // ekran yenileme hızını ölç (FPS seçenekleri yalnız desteklenenler)
@@ -1514,10 +1575,14 @@ function measureHz() { let n = 0, t0 = 0; const f = t => { if (!t0) t0 = t; if (
 measureHz();
 
 // ------------------------------------------------------------------ tam ekran sayfalar (sayfalar.js)
-const SAYFA = sayfalarKur({ sosyal: t => SOS.ac(t), SILAH, prof, esc, canvas, xpFor, foto: () => foto(),
+const RUTBE = rutbeKur({ prof, esc: t => esc(t), foto: () => foto(), toast: t => toast(t), gid: () => NET.gid, net: () => window.SC_VPS && window.SC_NET, az: () => gfxDuzey('lobi') < 2, ses: () => ({ ctx: SESLER.AC, cikis: SESLER.ana }), lobide: () => state === 'lobby', degisti() { store.set('profil', prof); refreshProfile(); benDs(); sqPres(); } }); window.SC_RK = m => RUTBE.mesaj(m); // rütbe, sezon, sıralama, çerçeve (rutbe.js)
+// maç yükleme ekranında takım: çerçeveli resim, rütbe
+function yukTakim(L) { let e = $('yukTk'); if (!e) { e = document.createElement('div'); e.id = 'yukTk'; $('loadTxt').after(e); } e.innerHTML = (L || []).slice(0, 8).map(u => `<div>${RUTBE.yuz(u.gid, u.n, u.gid === NET.gid ? KD.cerGor(prof) : u.cr || DS.cerDesen(u.ds))}<span class="yA">${esc(u.n)}</span><small>${KD.rozet(u.kd, 20)}${KD.kademeAd(KD.knDuz(u.kd))}</small></div>`).join(''); }
+const SAYFA = sayfalarKur({ RUTBE, sosyal: t => SOS.ac(t), SILAH, prof, esc, canvas, xpFor, foto: () => foto(),
   gorunum(v) { if (!lobby) return; lobiIsik(v && SAYFA?.acik === 'prof'); lobby.hv = { ...VLOBI, ...(v ? { cx: v.cx, ust: v.ust, alt: v.alt, z: v.z, odak: v.odak } : {}) }; lobby.rotH = v?.rot ?? 0; lobby.kopekG = SAYFA?.S.kat === 'aksesuar' && SAYFA?.acik === 'inv'; if (!v) { lobby.eqO = null; lobby.idle = 0; } },
   giy(eq) { if (!lobby) return; lobby.eqO = eq || null; lobby.rig?.giy(eq || prof.eq); if (!eq) { try { sqPres(); } catch {} } },
-  silahTak(id) { lobiSilah(lobby?.rig, id, true); }, ozel: () => ozelMi(), desenGoster(ad, id) { const r = lobby?.rig; if (!r) return; let d = DS.kodla(prof, ozelMi()).split(''); const i = DS.SIRA.indexOf(ad); if (id !== undefined && i >= 0) d[i] = DS.DESEN[id]?.k || '-'; r.ds = d.join(''); DS.rigUygula(r); }, kaydet() { saveProf(); refreshProfile(); try { sqPres(); } catch {} },
+  silahTak(id) { lobiSilah(lobby?.rig, id, true); }, ozel: () => ozelMi(), desenGoster(ad, id) { const r = lobby?.rig; if (!r) return; let d = DS.kodla(prof, ozelMi()).split(''); const i = ad === 'Bicak' ? 11 : ad === 'eldiven' ? 12 : DS.SIRA.indexOf(ad); if (lobby.bTur) d[10] = DS.BICAK[lobby.bTur].k; if (id !== undefined && i >= 0) d[i] = (i === 12 ? DS.ELDIVEN : DS.DESEN)[id]?.k || '-'; r.ds = d.join(''); DS.rigUygula(r); }, kaydet() { saveProf(); refreshProfile(); try { sqPres(); } catch {} },
+  bicakGoster(t) { const r = lobby?.rig; if (!r) return; const on = t !== null; lobby.bTur = t || null; if (!on && !r.bicakLobi) return; r.bicakLobi = on; r.holstered = on; r.bicakT = on ? 1e9 : 0; if (on && !ASSETS.Bicak) loadSet(['Bicak'], 'oyun', () => {}).catch(() => {}); this.desenGoster(); },
   aracGoster(ad) { ARAC.vitrin(lobby, ad); }, karakterDegis() { setLobbyChar(); }, cevir(d) { if (lobby) { lobby.rotH = null; lobby.rot += d; } },
   yakin(d) { if (lobby) { if (!d) { lobby.hv.z = 1; lobby.hv.odak = 0.5; lobby.rotH = 0; } else this.yakinK(d > 0 ? 1.3 : 1 / 1.3); } }, yakinK(f) { if (lobby) lobby.hv.z = clamp(lobby.hv.z * f, 0.8, 3.6); },
   adKaydet(v, sessiz) { v = String(v ?? '').trim() ? cleanName(v) : ''; if (v.length < 2) { if (!sessiz) toast('Ad en az 2 karakter olmalı'); return false; } if (v !== prof.name || !prof.adT) { prof.name = v; prof.adT = Date.now(); saveProf(); refreshProfile(); if ($('tName')) $('tName').textContent = v; try { pubNow(); sqPres(); } catch {} } if (!sessiz) toast('Ad kaydedildi: ' + v); return true; },
@@ -1532,13 +1597,13 @@ $('profBtn').onclick = () => SAYFA.ac('prof'); $('gearBtn').onclick = openSettin
 for (const b of document.querySelectorAll('.fslot')) b.onclick = () => { const g = b.dataset.g; if (g && NET.pres.has(g)) { inviteFr(g); setTimeout(slotsUi, 300); } else openFriends(); };
 $('addFr').onclick = openFriends;
 let liderHr = ''; const gosterHr = () => { let L = null; try { L = !isLeader() && NET.sqPeers.find(m => m.gid === NET.sq.leader); } catch {} /* ilk çağrıda ağ bölümü henüz kurulmamıştır */ return L ? L.hr : secHarita(); }; // takımda liderin seçimi geçerlidir; üyenin kartında da o görünür ve modelleri önceden iner
-const haritaUi = () => { const h = gosterHr(), B = HARITALAR[h]; if (h !== liderHr) { if (h !== secHarita() && MC.yuklu) loadSet(macSeti(h), 'oyun', () => {}).catch(() => {}); liderHr = h; } $('mapName').textContent = B.ad; const i = $('mapCard').querySelector('img'); if (i.getAttribute('src') !== B.img) i.src = B.img; }; haritaUi();
-$('mapCard').onclick = () => { const ld = !NET.sq || isLeader(), h = gosterHr(); panel(`<h2>HARİTA SEÇİMİ <button class="x">KAPAT</button></h2><div class="grid hrG">${Object.entries(HARITALAR).map(([k, B]) => `<button class="tile hrK ${k === h ? 'sel' : ''}" data-hr="${k}" ${ld ? '' : 'disabled'}><img src="${B.img}" alt=""><b>${B.ad}</b><span>${B.acik}</span>${k === h ? '<em>SEÇİLİ</em>' : ''}</button>`).join('')}</div><p class="mut">Aynı haritayı ve maç türünü seçen oyuncular aynı maça girer.${ld ? '' : ' Haritayı takım lideri seçer.'}</p>`);
-  for (const b of $('pbox').querySelectorAll('[data-hr]')) b.onclick = () => { settings.harita = b.dataset.hr; saveSet(); haritaUi(); try { sqPres(); } catch {} play('ui_tik', null, .5); loadSet(macSeti(settings.harita), 'oyun', () => {}).catch(() => {}); $('mapCard').onclick(); }; };
+const haritaUi = () => { const h = gosterHr(), B = HARITALAR[h]; if (h !== liderHr) { if (h !== secHarita() && MC.yuklu) onYukle(h).catch(() => {}); liderHr = h; } $('mapName').textContent = B.ad; const i = $('mapCard').querySelector('img'); if (i.getAttribute('src') !== B.img) i.src = B.img; }; haritaUi();
+$('mapCard').onclick = () => { const ld = !NET.sq || isLeader(), h = gosterHr(); panel(`<h2>HARİTA SEÇİMİ <button class="x">KAPAT</button></h2><div class="grid hrG">${Object.entries(HARITALAR).map(([k, B]) => `<button class="tile hrK ${k === h ? 'sel' : ''}" data-hr="${k}" ${ld ? '' : 'disabled'}><img src="${B.img}" alt=""><b>${B.ad}</b><span>${B.acik}${k === 'arena' && !MC.cevrim ? ' · yalnız çevrim içi' : ''}</span>${k === h ? '<em>SEÇİLİ</em>' : ''}</button>`).join('')}</div><p class="mut">Aynı haritayı ve maç türünü seçen oyuncular aynı maça girer.${ld ? '' : ' Haritayı takım lideri seçer.'}</p>`);
+  for (const b of $('pbox').querySelectorAll('[data-hr]')) b.onclick = () => { settings.harita = b.dataset.hr; saveSet(); haritaUi(); slotsUi(); try { sqPres(); } catch {} play('ui_tik', null, .5); onYukle(settings.harita).catch(() => {}); $('mapCard').onclick(); }; };
 // maç türü: Tekli / İkili / Manga ve "eksikleri tamamla"
 const MODLAR = { tekli: ['Tekli', 1, 'Tek başına 99 rakibe karşı'], ikili: ['İkili', 2, 'İki kişilik 50 takım'], manga: ['Manga', 4, 'Dört kişilik 25 takım'] };
 const macModu = () => { const n = NET.sq ? sqMembers().length : 1; return n > (MODLAR[settings.mod]?.[1] || 4) ? (n > 2 ? 'manga' : 'ikili') : MODLAR[settings.mod] ? settings.mod : 'manga'; };
-$('modeCard').onclick = () => { if (!MC.cevrim) { panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid"><div class="tile ${NET.sq ? '' : 'sel'}"><b>Tek kişilik</b>Düşman botlara karşı</div><div class="tile ${NET.sq ? 'sel' : ''}"><b>Takım (en fazla 4)</b>ARKADAŞLAR'dan arkadaşını davet et; lider başlatınca birlikte aynı noktaya inersiniz</div></div><div class="row"><button class="gold" id="goFr">ARKADAŞLAR</button></div>`); $('goFr').onclick = openFriends; return; }
+$('modeCard').onclick = () => { if (gosterHr() === 'arena') { panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid"><div class="tile sel"><b>Arena 8v8</b>Mavi Takım ve Kızıl Takım, sekizer kişi. Boş yerleri botlar doldurur, oyuncu geldikçe bot çıkar.</div><div class="tile"><b>Turlar</b>8 sn satın alma, 1:45 tur. Elenen, tur bitene kadar takımını izler. 7 tur kazanan maçı alır, 6. turdan sonra taraflar değişir.</div></div><p class="mut">Lobideki arkadaşların seninle aynı takımda oynar. Tekli, ikili ve manga için Yıkık Şehir ya da Yeşil Vadi haritasını seç.${MC.cevrim ? '' : ' Arena yalnız çevrim içi oynanır.'}</p>`); return; } if (!MC.cevrim) { panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid"><div class="tile ${NET.sq ? '' : 'sel'}"><b>Tek kişilik</b>Düşman botlara karşı</div><div class="tile ${NET.sq ? 'sel' : ''}"><b>Takım (en fazla 4)</b>ARKADAŞLAR'dan arkadaşını davet et; lider başlatınca birlikte aynı noktaya inersiniz</div></div><div class="row"><button class="gold" id="goFr">ARKADAŞLAR</button></div>`); $('goFr').onclick = openFriends; return; }
   const n = NET.sq ? sqMembers().length : 1, m = macModu(), ld = isLeader(); panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid">${Object.entries(MODLAR).map(([k, [a, b, c]]) => `<button class="tile ${k === m ? 'sel' : ''}" data-mod="${k}" ${b < n || !ld ? 'disabled' : ''}><b>${a}</b>${c}</button>`).join('')}</div>${TGL('doldur', 'Eksik takımı tamamla', 'Takımında boş yer varsa aynı türü arayan gerçek oyuncular eklenir. Kapalıysa yalnız kendi arkadaşlarınla girersin.')}<p class="mut">Her maç 100 kişiliktir. Gerçek oyuncular aynı haritada karşılaşır, boş kalan yerler botla dolar.${ld ? '' : ' Maç türünü takım lideri seçer.'}</p>`);
   for (const b of $('pbox').querySelectorAll('[data-mod]')) b.onclick = () => { settings.mod = b.dataset.mod; saveSet(); slotsUi(); $('modeCard').onclick(); }; $('pbox').querySelector('[data-b=doldur]').onclick = () => { settings.doldur = !settings.doldur; saveSet(); $('modeCard').onclick(); }; };
 $('startBtn').onclick = (auto) => { initAudio(); if (state !== 'lobby') return;
@@ -1546,8 +1611,8 @@ $('startBtn').onclick = (auto) => { initAudio(); if (state !== 'lobby') return;
   if (NET.sq && auto !== true && !MC.cevrim) { const uy = sqMembers(); haritaSec(settings.harita); NET.goBekle = { hr: secHarita(), t: Date.now(), ...(worldBuilt || SEHIR.INIS ? inisYeri() : KENAR[Math.random() * KENAR.length | 0]), s: Math.random() * 1e9 | 0, nb: 24 - uy.length * 2, k: [NET.gid, ...uy.map(m => m.gid).filter(g => g !== NET.gid).sort()] }; NET.spawn = NET.goBekle; NET.seenGo = NET.spawn.t; sqPres({ go: NET.spawn }); }
   macaGir(); };
 function macaGir() { startMatch().catch(e => { console.error(e); yukHata(e, macaGir, () => location.reload()); }); }
-function benDs() { if (state === 'lobby' && lobby?.rig) { lobby.rig.ds = DS.kodla(prof, ozelMi()); DS.rigUygula(lobby.rig); } }
-function refreshProfile() { $('pName').textContent = prof.name; $('pId').textContent = 'ID ' + prof.id; $('pLv').textContent = `Sv. ${prof.level}`; $('profBtn').title = `${prof.xp}/${xpFor(prof.level)} XP`; $('pXp').style.width = prof.xp / xpFor(prof.level) * 100 + '%'; { const k = $('pImg').parentNode, c = KD.cerAcik(prof.cr, prof) ? prof.cr : '', a = c + foto(); if (k.dataset.a !== a) { k.dataset.a = a; if (k.id === 'profBtn') { const s = document.createElement('span'); s.className = 'avK'; s.id = 'pAv'; $('pImg').replaceWith(s); s.append(Object.assign(new Image(), { id: 'pImg', alt: '' })); s.dataset.a = a; } const s = $('pAv'); s.querySelectorAll('.cer,.cerP').forEach(e => e.remove()); s.insertAdjacentHTML('beforeend', KD.cerceve(c)); $('pImg').src = foto(); } let r = $('pKd'); if (!r) { r = document.createElement('i'); r.id = 'pKd'; $('profBtn').append(r); } const n = KD.kademeNo(prof.kp || 0); if (r.dataset.k !== String(n)) { r.dataset.k = n; r.title = KD.kademeAd(n); r.innerHTML = KD.rozet(n, 40) + `<small>${KD.kademeAd(n)}</small>`; } } }
+function benDs() { if (state === 'lobby' && lobby?.rig) { lobby.rig.ds = DS.kodla(prof, ozelMi()); DS.benimKur(lobby.rig.ds); DS.rigUygula(lobby.rig); } }
+function refreshProfile() { document.body.classList.toggle('rkAz', gfxDuzey('lobi') < 2); /* düşük grafikte çerçeve hareketleri kapalı */ $('pName').textContent = prof.name; $('pId').textContent = 'ID ' + prof.id; $('pLv').textContent = `Sv. ${prof.level}`; $('profBtn').title = `${prof.xp}/${xpFor(prof.level)} XP`; $('pXp').style.width = prof.xp / xpFor(prof.level) * 100 + '%'; { const k = $('pImg').parentNode, c = KD.cerGor(prof), a = c + foto(); if (k.dataset.a !== a) { k.dataset.a = a; if (k.id === 'profBtn') { const s = document.createElement('span'); s.className = 'avK'; s.id = 'pAv'; $('pImg').replaceWith(s); s.append(Object.assign(new Image(), { id: 'pImg', alt: '' })); s.dataset.a = a; } const s = $('pAv'); s.className = 'avK ' + (c ? 'avC' : 'avB'); s.querySelectorAll('.cerK').forEach(e => e.remove()); s.insertAdjacentHTML('beforeend', KD.cerceve(c, true)); $('pImg').src = foto(); } let r = $('pKd'); if (!r) { r = document.createElement('i'); r.id = 'pKd'; $('profBtn').append(r); } const n = KD.kno(prof); if (r.dataset.k !== String(n)) { r.dataset.k = n; r.title = KD.kademeAd(n); r.innerHTML = KD.rozet(n, 32) + `<small>${KD.kademeAd(n)}</small>`; } } }
 // harita henüz kurulmadıysa kullanılan, önceden seçilmiş boş iniş noktaları
 const KENAR = [[-420,630,2.9],[191,-910,0.13],[353,384,-2.11],[425,-537,-0.35],[-425,259,2.32],[-424,-346,1.25],[424,46,-1.71],[-262,-907,0.29],[-422,-742,0.16],[-408,789,2.78],[-414,-596,0.43],[415,546,-2.49],[65,910,-3.36],[421,-160,-1.2],[-419,-140,0.9],[-423,480,2.52],[419,-689,-0.73],[-422,46,1.64]].map(([x, z, y]) => ({ x: clamp(x, 14 - HALF, HALF - 14), z: clamp(z, 14 - HALFZ, HALFZ - 14), y })); // sınırın içinde: takım arkadaşına giden nokta kırpılınca şehirler farklılaşıyordu
 const foto = () => /^img\/[\w\/.-]+$/.test(prof.foto || '') ? prof.foto : 'img/avatar.jpg';
@@ -1578,7 +1643,7 @@ function buildLobby() {
   applyQuality(); lobbyCam();
   const down = (x) => { lobby.drag = x; lobby.dragSum = 0; lobby.idle = 0; }, move = (x) => { if (lobby?.drag != null) { lobby.rot += (x - lobby.drag) * 0.012; lobby.dragSum += Math.abs(x - lobby.drag); lobby.drag = x; } }, up = () => { if (lobby && lobby.drag != null && lobby.dragSum < 6 && !(lobby.emoteT > 0)) { const pool = lobby.rig.clips.Emote_Yes ? ['Reload_Rifle', 'Emote_Yes', 'Fire_Rifle', 'Lobby_FoldArms', 'Emote_Dance'] : ['Reload_Rifle', 'Idle', 'Fire_Rifle']; const e = pool[Math.random() * pool.length | 0];
     lobby.rig.play(e, 0.25, 1, !/Idle|FoldArms|Dance/.test(e)); lobby.emoteT = e === 'Fire_Rifle' ? 1.2 : e === 'Emote_Dance' ? 4 : e === 'Lobby_FoldArms' ? 3.5 : 2.6; } if (lobby) lobby.drag = null; };
-  canvas.onpointerdown = e => state === 'lobby' && !editing && !SAYFA.acik && down(nok(e).x);
+  canvas.onpointerdown = e => { if (state === 'lobby' && !editing && !SAYFA.acik) down(nok(e).x); }; // false dönerse tarayıcı fare tıklamasını iptal eder
   if (!buildLobby.bound) { buildLobby.bound = true; addEventListener('pointermove', e => state === 'lobby' && !SAYFA.acik && move(nok(e).x)); addEventListener('pointerup', up); }
 }
 // lobideki silah: model henüz inmediyse önce M416 görünür, inince seçilen silah gelir
@@ -1613,15 +1678,15 @@ function gidOf(uid) { let h = 2166136261 >>> 0; for (let i = 0; i < uid.length; 
 const FR = Object.assign({ list: {}, out: {}, red: {} }, store.get('arkadas', {})); // gid -> { n: ad }
 const saveFr = () => store.set('arkadas', FR);
 const NET = { st: 'bekle', conn: false, uid: null, gid: null, room: null, db: null, pres: new Map(), docs: new Map(), sq: null, sqRoom: null, sqPeers: [], inv: new Set(), ignInv: new Set(), dbOk: true, dbBusy: false, lastDb: '', mates: new Map(), seenGo: 0, spawn: null, goSent: null, shots: 0, tickT: 0, toastFor: '' };
-const GOS = gostergeKur({ gorHarita: (...a) => GORME.harita(...a), konusuyor: k => SES.konusuyor(k), THREE, camera, $, EK, NET, SILAH, GUN_ID, esc: t => esc(t), TAK: () => TAK, player: () => player, state: () => state, units, vehicles, groundAt, rayBoxes, endMatch, toLobby, GIRIS: () => GIRIS, get HALF() { return HALF; }, boxTopAt, nok });
+const GOS = gostergeKur({ tabanFov: () => tabanFov(), arena: () => AR, gorHarita: (...a) => GORME.harita(...a), konusuyor: k => SES.konusuyor(k), THREE, camera, $, EK, NET, SILAH, GUN_ID, esc: t => esc(t), TAK: () => TAK, player: () => player, state: () => state, units, vehicles, groundAt, rayBoxes, endMatch, toLobby, GIRIS: () => GIRIS, get HALF() { return HALF; }, boxTopAt, nok });
 const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 16) || 'Oyuncu';
 const gids = (a, n) => Array.isArray(a) ? a.filter(x => typeof x === 'string' && GID_RE.test(x)).slice(0, n) : [];
 function cleanPub(o, uid) { // başkasından gelen veri: doğrula, sadeleştir (güvenilmez)
   if (!o || typeof o !== 'object' || !GID_RE.test(o.gid || '')) return null; if (uid && gidOf(uid) !== o.gid) return null; // ID kimliğe bağlı: taklit edilemez
-  return { gid: o.gid, n: cleanName(o.n), lv: clamp(Math.floor(+o.lv) || 1, 1, 999), fr: gids(o.fr, 60), rd: gids(o.rd, 60), inv: gids(o.inv, 8), sq: SQ_RE.test(o.sq || '') ? o.sq : null, st: o.st === 'mac' ? 'mac' : 'lobi', kd: clamp(o.kd | 0, 0, 25), cr: KD.CERCEVE[o.cr] ? o.cr : '', ok: !!uid }; }
+  return { gid: o.gid, n: cleanName(o.n), lv: clamp(Math.floor(+o.lv) || 1, 1, 999), fr: gids(o.fr, 60), rd: gids(o.rd, 60), inv: gids(o.inv, 8), sq: SQ_RE.test(o.sq || '') ? o.sq : null, st: o.st === 'mac' ? 'mac' : 'lobi', kd: KD.knDuz(o.kd), cr: KD.cerCoz(o.cr) ? o.cr : '', pc: o.pc ? 1 : 0, ok: !!uid }; }
 function known(g) { return NET.pres.get(g) || NET.docs.get(g) || null; }
 function allKnown() { const m = new Map(NET.docs); for (const [g, v] of NET.pres) m.set(g, v); return [...m.values()]; }
-function myPub() { return { gid: NET.gid, n: cleanName(prof.name), lv: prof.level, fr: Object.keys(FR.list).concat(Object.keys(FR.out)).slice(0, 60), rd: Object.keys(FR.red).slice(-60), inv: [...NET.inv].slice(0, 8), sq: NET.sq?.code || null, st: state === 'game' ? 'mac' : 'lobi', kd: KD.kademeNo(prof.kp || 0), cr: KD.cerAcik(prof.cr, prof) ? prof.cr : '' }; }
+function myPub() { return { gid: NET.gid, n: cleanName(prof.name), lv: prof.level, fr: Object.keys(FR.list).concat(Object.keys(FR.out)).slice(0, 60), rd: Object.keys(FR.red).slice(-60), inv: [...NET.inv].slice(0, 8), sq: NET.sq?.code || null, st: state === 'game' ? 'mac' : 'lobi', kd: KD.kno(prof), cr: KD.cerGor(prof), pc: TOUCH ? 0 : 1 }; }
 async function pubNow() {
   if (NET.st !== 'bagli') return; const p = myPub(); NET.room.presence({ sc: p }).catch(() => {});
   if (!NET.db || !NET.dbOk || NET.dbBusy || !NET.ilk) return; const { st, ...keep } = p; // önce kendi kaydımız okunur, sonra yazılır: yeni cihaz eski adı ezmesin
@@ -1637,7 +1702,7 @@ async function netInit() {
   clearTimeout(tm); NET.room = room; NET.db = db;
   const uid = user ? await user.id().catch(() => null) : null;
   if (!uid || !room) { NET.st = 'yok'; netUi(); return; }
-  NET.uid = uid; NET.gid = gidOf(uid); prof.id = NET.gid; saveProf(); refreshProfile(); NET.st = 'bagli';
+  NET.uid = uid; NET.gid = gidOf(uid); prof.id = NET.gid; saveProf(); refreshProfile(); NET.st = 'bagli'; setTimeout(() => { if (state === 'lobby' && !MC.acik && !SAYFA.acik && !document.querySelector('.onay')) DEPO.sor(); }, 6000);
   room.onConnection(c => { if (c && NET.conn === false && player && (state === 'game' || state === 'spec')) TAK.baglandi(); NET.conn = c; netUi(); });
   room.onPeers(ch => readPeers(ch.peers), () => { NET.st = 'yok'; NET.pres.clear(); netUi(); });
   if (db) { let first = true; const lt = setTimeout(() => { if (first) { NET.ilk = true; pubNow(); netUi(); } }, 10000);
@@ -1684,12 +1749,12 @@ async function joinSquad(code, leader) {
 async function leaveSquad(silent) { SES.kapa(); const r = NET.sqRoom; NET.sqRoom = null; NET.sq = null; if (r) SOH.yenile(); NET.inv.clear(); NET.sqPeers = []; clearMates(); if (r) { try { await r.leave(); } catch {} }
   if (!silent) { pubNow(); netUi(); lobbyMates(); } }
 // seçilen karakter, kıyafet ve silah maç sunucusuna bildirilir: maçta herkes seni böyle görür
-let kisiSon = ''; function kisiYolla() { const N = window.SC_NET; if (!N?.kisi) return; const k = { n: cleanName(prof.name), ch: karTemiz(prof.char), w: UZUN.includes(prof.weapon) ? prof.weapon : 'M416', eq: kodla(prof.eq), ds: DS.kodla(prof, ozelMi()) }, s = JSON.stringify(k); if (s !== kisiSon) { kisiSon = s; N.kisi(k); } }
-function sqPres(extra = {}) { kisiYolla(); if (!NET.sqRoom) return; NET.sqRoom.presence({ ...(MC.cevrim ? { hz: MC.yuklu && state === 'lobby' ? 1 : null } : {}), u: { gid: NET.gid, n: cleanName(prof.name), lv: prof.level, ch: karTemiz(prof.char), w: UZUN.includes(prof.weapon) ? prof.weapon : 'M416', eq: kodla(prof.eq), ds: DS.kodla(prof, ozelMi()), kd: KD.kademeNo(prof.kp || 0), hr: secHarita() }, ...extra }).catch(() => {}); }
+let kisiSon = ''; function kisiYolla() { const N = window.SC_NET; if (!N?.kisi) return; const k = { n: cleanName(prof.name), ch: karTemiz(prof.char), w: UZUN.includes(prof.weapon) ? prof.weapon : 'M416', eq: kodla(prof.eq), ds: DS.kodla(prof, ozelMi()), pc: TOUCH ? 0 : 1 }, s = JSON.stringify(k); if (s !== kisiSon) { kisiSon = s; N.kisi(k); } }
+function sqPres(extra = {}) { kisiYolla(); if (!NET.sqRoom) return; NET.sqRoom.presence({ ...(MC.cevrim ? { hz: MC.yuklu && state === 'lobby' ? 1 : null } : {}), u: { gid: NET.gid, n: cleanName(prof.name), lv: prof.level, ch: karTemiz(prof.char), w: UZUN.includes(prof.weapon) ? prof.weapon : 'M416', eq: kodla(prof.eq), ds: DS.kodla(prof, ozelMi()), kd: KD.kno(prof), pc: TOUCH ? 0 : 1, hr: secHarita() }, ...extra }).catch(() => {}); }
 function sqRead(peers) { const out = [];
   for (const p of peers) { if (p.kind !== 'viewer' || p.isMe) continue; const u = p.presence?.u; if (!u || !GID_RE.test(u.gid || '') || (p.by && gidOf(p.by) !== u.gid) || u.gid === NET.gid) continue;
     const go = p.presence.go, g = p.presence.g;
-    out.push({ peer: p.peer, gid: u.gid, n: cleanName(u.n), lv: clamp(Math.floor(+u.lv) || 1, 1, 999), ch: karTemiz(u.ch), w: UZUN.includes(u.w) ? u.w : 'M416', eq: coz(typeof u.eq === 'string' ? u.eq.slice(0, 200) : ''), ds: DS.kodDuz(u.ds), kd: clamp(u.kd | 0, 0, 25), hr: haritaTemiz(u.hr),
+    out.push({ peer: p.peer, gid: u.gid, n: cleanName(u.n), lv: clamp(Math.floor(+u.lv) || 1, 1, 999), ch: karTemiz(u.ch), w: UZUN.includes(u.w) ? u.w : 'M416', eq: coz(typeof u.eq === 'string' ? u.eq.slice(0, 200) : ''), ds: DS.kodDuz(u.ds), kd: KD.knDuz(u.kd), pc: u.pc ? 1 : 0, hr: haritaTemiz(u.hr),
       go: go && Number.isFinite(go.t) && Number.isFinite(go.x) && Number.isFinite(go.z) && Number.isFinite(go.y) ? { t: go.t, hr: haritaTemiz(go.hr), x: clamp(go.x, -450, 450), z: clamp(go.z, -902, 902), y: go.y, s: go.s >>> 0, nb: clamp(go.nb | 0, 4, 40), k: Array.isArray(go.k) ? go.k.filter(g => GID_RE.test(g || '')).slice(0, 4) : null } : null,
       sz: p.presence.sz ? 1 : 0, mi: Number.isFinite(p.presence.mi) ? p.presence.mi : 0, bt: typeof p.presence.bt === 'string' ? p.presence.bt : null, ev: evTemiz(p.presence.ev), hz: +p.presence.hz || 0, bk: +p.presence.bk || 0, bs: Number.isFinite(p.presence.bs) ? p.presence.bs : -1,
       g: g && [g.x, g.y, g.z, g.r, g.p, g.h, g.s].every(Number.isFinite) ? { ...g, dn: g.dn ? 1 : 0, kl: g.kl ? 1 : 0, f: [0, 1, 2].includes(g.f) ? g.f : 2, wn: +g.wn || 0, mc: g.mc ? 1 : 0, mk: Array.isArray(g.mk) && g.mk.length === 2 && g.mk.every(Number.isFinite) ? g.mk : null, vh: Array.isArray(g.vh) && g.vh.length >= 5 && g.vh.slice(0, 6).every(Number.isFinite) ? [...g.vh.slice(0, 6), ARACLAR[g.vh[6]] ? g.vh[6] : ''] : null, u: g.u ? 1 : 0, rl: Number.isFinite(g.rl) ? clamp(g.rl, -1, 1) : -1, ni: g.ni ? 1 : 0, rv: GID_RE.test(g.rv || '') ? g.rv : null, rd: GID_RE.test(g.rd || '') ? g.rd : null, rt: Number.isFinite(g.rt) ? g.rt : 0 } : null }); }
@@ -1700,7 +1765,7 @@ function sqRead(peers) { const out = [];
   const L = out.find(m => m.gid === NET.sq?.leader);
   if (L?.go && L.go.t > NET.seenGo && state === 'lobby' && Date.now() - L.go.t < 30000) { NET.seenGo = L.go.t; NET.spawn = L.go; toast('Lider maçı başlattı'); $('startBtn').onclick(true); }
   netUi(); lobbyMates(); haritaUi(); }
-function sqMembers() { return NET.sq ? [{ gid: NET.gid, n: cleanName(prof.name), lv: prof.level, me: true }, ...NET.sqPeers] : []; }
+function sqMembers() { return NET.sq ? [{ gid: NET.gid, n: cleanName(prof.name), lv: prof.level, kd: KD.kno(prof), cr: KD.cerGor(prof), me: true }, ...NET.sqPeers] : []; }
 const isLeader = () => !NET.sq || NET.sq.leader === NET.gid;
 // maç içi: konum yayını ve takım arkadaşlarının çizimi
 // hasar tepkisi: kurşunun geldiği yöne göre (modelde ileri +Z, sol +X)
@@ -1709,49 +1774,49 @@ function hitClip(pos, yaw, src) { if (!src) return 'Hit_Front'; const dx = src.x
 const MATE_ANIM = new Set(['Rifle_Hold', 'Fire_Rifle', 'Run_F', 'Walk_F', 'Rifle_Sprint', 'Crouch_Idle', 'Crouch_Walk_F', 'Prone_Idle', 'Prone_Crawl_F', 'Reload_Rifle', 'Freefall', 'Parachute', 'Jump_Air', 'Death_Forward', 'Knife_Attack', 'Grenade_Throw', 'Vehicle_Driver', 'Idle',
   // kütüphane klipleri (eski sürümlerin sıra numaraları bozulmasın diye sona eklendi)
   'Walk_B', 'Walk_L', 'Walk_R', 'Sprint_F', 'Crouch_Walk_B', 'Crouch_Walk_L', 'Crouch_Walk_R', 'Climb_1m', 'Roll', 'Jump_Land', 'Death_Back', 'Hit_Knockback',
-  'Heal_Use', 'Revive_Kneel', 'Pickup', 'Downed_Crawl', 'Hit_Chest', 'Hit_Head', 'Hit_Front', 'Hit_Back', 'Hit_Left', 'Hit_Right', 'Pistol_Hold', 'Pistol_Fire', 'Pistol_Reload', 'Dive', 'Takla']);
+  'Heal_Use', 'Revive_Kneel', 'Pickup', 'Downed_Crawl', 'Hit_Chest', 'Hit_Head', 'Hit_Front', 'Hit_Back', 'Hit_Left', 'Hit_Right', 'Pistol_Hold', 'Pistol_Fire', 'Pistol_Reload', 'Dive', 'Takla', 'Run_B', 'Knife_Slash_L', 'Knife_Stab']);
 const ANIM_ID = [...MATE_ANIM];
 function netTick(dt) { if ((!NET.sqRoom && !MC.acik) || !player) return; NET.tickT -= dt; const LU = MC.acik ? MC.uyeler : NET.sqPeers;
   if (!MC.acik && NET.tickT <= 0) { const p = player, r2 = v => Math.round(v * 100) / 100, iz = `${r2(p.pos.x)},${r2(p.pos.z)},${r2(p.yaw)},${p.rig.curName},${NET.shots},${p.hp | 0}`; if (iz !== NET.iz) { NET.iz = iz; NET.durT = 0; } else NET.durT = (NET.durT || 0) + 1; NET.tickT = NET.durT > 8 && !TAK.yetkili() ? 0.35 : 0.1; // hiçbir şey değişmiyorsa daha seyrek
-    const vh = p.vehicle; NET.sqRoom.presence({ ...TAK.yayin(), hz: NET.hz || 0, bk: NET.bk || 0, bs: GIRIS.faz === 'bekle' && !GIRIS.tut ? r2(GIRIS.sure) : -1, g: { f: sahada() ? 2 : p.state === 'ucak' ? 1 : 0, kl: p.kaldirildi ? 1 : 0, wn: NET.wn || 0, mc: NET.mic ? 1 : 0, mk: NET.mk || null, vh: vh ? [vehicles.indexOf(vh), r2(vh.pos.x), r2(vh.pos.z), r2(vh.yaw), r2(vh.speed), p.koltuk || 0, vh.gor] : null, x: r2(p.pos.x), y: r2(p.pos.y), z: r2(p.pos.z), r: r2(p.yaw), p: r2(p.pitch), h: Math.round(p.hp), s: NET.shots, a: Math.max(0, ANIM_ID.indexOf(p.rig.curName)), k: p.kills, gn: GUN_ID.indexOf(p.gun), al: p.alive ? 1 : 0, dn: p.downed ? 1 : 0, u: p.holstered ? 1 : 0, ly: r2(p.rig.legYaw || 0), rl: p.reload > 0 ? r2(1 - p.reload / (p.reloadT || 2.2)) : -1, ni: adsOn() || p.nisT > 0 ? 1 : 0, nv: nvgOn ? 1 : 0, q: Math.round(performance.now()), rv: NET.rv || null, rd: NET.rd || null, rt: NET.rt || 0 } }).catch(() => {}); }
+    const vh = p.vehicle; NET.sqRoom.presence({ ...TAK.yayin(), hz: NET.hz || 0, bk: NET.bk || 0, bs: GIRIS.faz === 'bekle' && !GIRIS.tut ? r2(GIRIS.sure) : -1, g: { f: sahada() ? 2 : p.state === 'ucak' ? 1 : 0, kl: p.kaldirildi ? 1 : 0, wn: NET.wn || 0, mc: NET.mic ? 1 : 0, mk: NET.mk || null, vh: vh ? [vehicles.indexOf(vh), r2(vh.pos.x), r2(vh.pos.z), r2(vh.yaw), r2(vh.speed), p.koltuk || 0, vh.gor] : null, x: r2(p.pos.x), y: r2(p.pos.y), z: r2(p.pos.z), r: r2(p.yaw), p: r2(p.pitch), h: Math.round(p.hp), s: NET.shots, a: Math.max(0, ANIM_ID.indexOf(p.rig.curName)), k: p.kills, gn: GUN_ID.indexOf(p.gun), al: p.alive ? 1 : 0, dn: p.downed ? 1 : 0, u: p.holstered ? 1 : 0, ly: r2(p.rig.legYaw || 0), rl: p.reload > 0 ? r2(1 - p.reload / (p.reloadT || 2.2)) : -1, ni: adsOn() || p.nisT > 0 ? 1 : 0, du: DB.kodu(), nv: nvgOn ? 1 : 0, q: Math.round(performance.now()), rv: NET.rv || null, rd: NET.rd || null, rt: NET.rt || 0 } }).catch(() => {}); }
   const seen = new Set();
   for (const m of LU) { if (!m.g) continue; seen.add(m.peer); let o = NET.mates.get(m.peer);
-    if (!o) { const rig = new Rig(karModel(m.ch, () => { const x = NET.mates.get(m.peer); if (x?.rig === rig) { scene.remove(rig.root); NET.mates.delete(m.peer); } }, false), CLIPS); /* karakteri inince gövde yenilenir */ rig.ds = m.ds; rig.attachWeapon(m.w); rig.attachHelmet(); rig.giy(m.eq); scene.add(rig.root); rig.root.position.set(m.g.x, m.g.y, m.g.z); o = { rig, s: m.g.s, dead: false, rtSeen: m.g.rt }; NET.mates.set(m.peer, o); }
-    o.m = m; const rp = o.rig.root.position; { const nw = performance.now(), A = o.ara ||= new Ara(); if (Number.isFinite(m.g.q)) { if (o.sq !== m.g.q) { o.sq = m.g.q; A.ekle(m.g.q, m.g.x, m.g.y, m.g.z, m.g.r, nw); } const k = A.oku(nw, dt); rp.set(k.x, k.y, k.z); o.ry = k.r; } else { const hh = new V3(m.g.x, m.g.y, m.g.z); if (rp.distanceTo(hh) > 25) rp.copy(hh); else rp.lerp(hh, Math.min(1, dt * 10)); o.ry = m.g.r; } } o.vehicle = m.g.vh && m.g.al && !m.g.dn && vehicles[m.g.vh[0]] || null; o.koltuk = o.vehicle ? (MC.acik ? m.g.kol : m.g.vh[5]) || 0 : 0; if (!o.vehicle) o.sark = 0; o.rig.root.visible = m.g.f !== 1 && (!o.vehicle || ARAC.gorunur(o)) && (m.g.f === 0) === (player.pos.z > 1000); arkadasParasut(o, m, dt); if (m.g.vh && !MC.acik && !m.g.vh[5]) { const v = vehicles[m.g.vh[0]]; if (v && m.g.vh[6] && v.gor !== m.g.vh[6] && v.istG !== m.g.vh[6]) v.gorunum(m.g.vh[6]); if (v && (v !== player.vehicle || player.koltuk > 0)) { v.uzak = performance.now(); v.speed = m.g.vh[4]; const k = Math.min(1, dt * 10), hd = new V3(m.g.vh[1], v.pos.y, m.g.vh[2]); if (v.pos.distanceTo(hd) > 20) v.pos.copy(hd); else v.pos.lerp(hd, k); v.yaw += Math.atan2(Math.sin(m.g.vh[3] - v.yaw), Math.cos(m.g.vh[3] - v.yaw)) * k; ARAC.uzak(v, dt); ARAC.ses(v, dt); v.speed = 0; } } if (m.g.wn && m.g.wn === TAK.mi && sahada() && (state === 'game' || state === 'spec')) endMatch(true); { const ly = clamp(+m.g.ly || 0, -1.7, 1.7), son = o.sp || (o.sp = rp.clone()), v = Math.hypot(rp.x - son.x, rp.z - son.z) / Math.max(dt, 1e-3); son.copy(rp); o.hz = (o.hz || 0) + (Math.min(v, 12) - (o.hz || 0)) * Math.min(1, dt * 6); o.rig.legYaw += (ly - o.rig.legYaw) * Math.min(1, dt * 9); { const hk = m.g.al && !m.g.vh && /^(Freefall|Dive|Parachute)$/.test(an0(m.g.a)), h = hk ? havaUzak(o.rig, rp.x, rp.y, rp.z, o.ry + Math.PI, !!m.g.par || an0(m.g.a) === 'Parachute', dt) : null; if (!hk && o.rig.hv) havaBitti(o.rig); o.rig.root.rotation.set(h ? h.x : 0, o.ry + Math.PI - (h ? 0 : o.rig.legYaw), h ? h.z : 0, 'YXZ'); } }
+    if (!o) { const rig = new Rig(karModel(m.ch, () => { const x = NET.mates.get(m.peer); if (x?.rig === rig) { scene.remove(rig.root); NET.mates.delete(m.peer); } }, false), CLIPS); /* karakteri inince gövde yenilenir */ rig.ds = m.ds; rig.attachWeapon(m.w); rig.attachHelmet(); AR.acik ? AR.giydir(rig, m.eq, AR.tk) : rig.giy(m.eq); scene.add(rig.root); rig.root.position.set(m.g.x, m.g.y, m.g.z); o = { rig, s: m.g.s, dead: false, rtSeen: m.g.rt }; NET.mates.set(m.peer, o); }
+    o.m = m; const rp = o.rig.root.position; { const nw = performance.now(), A = o.ara ||= new Ara(); if (Number.isFinite(m.g.q)) { if (o.sq !== m.g.q) { o.sq = m.g.q; A.ekle(m.g.q, m.g.x, m.g.y, m.g.z, m.g.r, nw); } const k = A.oku(nw, dt); rp.set(k.x, k.y, k.z); o.ry = k.r; } else { const hh = new V3(m.g.x, m.g.y, m.g.z); if (rp.distanceTo(hh) > 25) rp.copy(hh); else rp.lerp(hh, Math.min(1, dt * 10)); o.ry = m.g.r; } } o.vehicle = m.g.vh && m.g.al && !m.g.dn && vehicles[m.g.vh[0]] || null; o.koltuk = o.vehicle ? (MC.acik ? m.g.kol : m.g.vh[5]) || 0 : 0; if (!o.vehicle) o.sark = 0; o.rig.root.visible = m.g.f !== 1 && (!o.vehicle || ARAC.gorunur(o)) && (m.g.f === 0) === (player.pos.z > 1000); arkadasParasut(o, m, dt); if (m.g.vh && !MC.acik && !m.g.vh[5]) { const v = vehicles[m.g.vh[0]]; if (v && m.g.vh[6] && v.gor !== m.g.vh[6] && v.istG !== m.g.vh[6]) v.gorunum(m.g.vh[6]); if (v && (v !== player.vehicle || player.koltuk > 0)) { v.uzak = performance.now(); v.speed = m.g.vh[4]; const k = Math.min(1, dt * 10), hd = new V3(m.g.vh[1], v.pos.y, m.g.vh[2]); if (v.pos.distanceTo(hd) > 20) v.pos.copy(hd); else v.pos.lerp(hd, k); v.yaw += Math.atan2(Math.sin(m.g.vh[3] - v.yaw), Math.cos(m.g.vh[3] - v.yaw)) * k; ARAC.uzak(v, dt); ARAC.ses(v, dt); v.speed = 0; } } if (m.g.wn && m.g.wn === TAK.mi && sahada() && (state === 'game' || state === 'spec')) endMatch(true); { const ly = clamp(+m.g.ly || 0, -1.7, 1.7), son = o.sp || (o.sp = rp.clone()), v = Math.hypot(rp.x - son.x, rp.z - son.z) / Math.max(dt, 1e-3); son.copy(rp); o.hz = (o.hz || 0) + (Math.min(v, 12) - (o.hz || 0)) * Math.min(1, dt * 6); o.rig.legYaw += (ly - o.rig.legYaw) * Math.min(1, dt * 9); { const hk = m.g.al && !m.g.vh && /^(Freefall|Dive|Parachute)$/.test(an0(m.g.a)), h = hk ? havaUzak(o.rig, rp.x, rp.y, rp.z, o.ry + Math.PI, !!m.g.par || an0(m.g.a) === 'Parachute', dt) : null; if (!hk && o.rig.hv) havaBitti(o.rig); o.rig.root.rotation.set(h ? h.x : 0, o.ry + Math.PI - (h ? 0 : o.rig.legYaw), h ? h.z : 0, 'YXZ'); if (!h && m.g.al && !m.g.vh) { const R = o.rig.root.rotation, E = ivmeEgim(o.rig, o.hz, rp.x - (o.ox ?? rp.x), rp.z - (o.oz ?? rp.z), R.y, dt); R.x = E.x; R.z = E.z; } o.ox = rp.x; o.oz = rp.z; } }
     gozlukGuncelle(o.rig, m.g.nv && m.g.al, dt);
     const an = ANIM_ID[clamp(m.g.a | 0, 0, ANIM_ID.length - 1)];
     if (!m.g.al) { if (!o.dead) { o.dead = true; silahDusur({ rig: o.rig, pos: o.rig.root.position }, false); o.w = null; o.rig.play('Death_Forward', 0.15, 1, true); feed(`${m.n} etkisiz hale getirildi`); } }
     else if (m.g.dn) { o.dead = false; o.rig.play(an === 'Downed_Crawl' ? an : 'Prone_Idle', 0.2); }
     else { o.dead = false; const ns = o.rig.natSpeed(an); o.rig.play(an, 0.2, ns > 0 ? clamp(o.hz / ns, 0.5, 3.9) : 1); }
-    { o.rig.yok = m.g.gn < 0; const w = GUN_ID[m.g.gn | 0] || o.w || 'M416'; if (o.w !== w && ASSETS[w]) { o.rig.attachWeapon(w, !!o.w); o.w = w; } } // arkadaş silah değiştirince elindeki model de değişir
+    { o.rig.du = m.g.du | 0; o.rig.yok = m.g.gn < 0; const w = GUN_ID[m.g.gn | 0] || o.w || 'M416'; if (o.w !== w && ASSETS[w]) { o.rig.attachWeapon(w, !!o.w); o.w = w; } } // arkadaş silah değiştirince elindeki model de değişir
     o.rig.holstered = !!m.g.u;
     if (m.g.rd === NET.gid && m.g.rt && m.g.rt !== o.rtSeen) { o.rtSeen = m.g.rt; if (player.downed && !player.kaldirildi) revivePlayer(m.n); }
     if (m.g.s !== o.s) { o.s = m.g.s; const mz = o.rig.muzzleWorld(new V3()); muzzle(mz); const d = new V3(Math.sin(m.g.r) * Math.cos(m.g.p), Math.sin(m.g.p), Math.cos(m.g.r) * Math.cos(m.g.p)).normalize(); tracer(mz, mz.clone().addScaledVector(d, 70), GUN_ID[m.g.gn | 0]); { const G = GUNS[GUN_ID[m.g.gn | 0] || 'M416']; play(atisKayit(G), mz, 0.8, rand(0.95, 1.05) * (G.hiz || 1), 260); } KV.atis(o.rig); }
-    o.rig.mixer.update(dt); if (o.rig.hv) havaPoz(o.rig, dt); const oap = o.vehicle ? ARAC.poz(o, dt, m.g.r + Math.PI, m.g.p) : 0; if (!o.dead && !m.g.vh && o.rig.root.visible && camera.position.distanceTo(o.rig.root.position) < 48) adimSes(o.rig, o.rig.root.position, false, null); if (!o.dead && o.rig.T) { const T = o.rig.T; o.rig.nisanda = !!m.g.ni; if (m.g.rl < 0) T.rl = -1; else T.rl = T.rl < 0 || Math.abs(T.rl - m.g.rl) > 0.25 ? m.g.rl : T.rl + dt / (GUNS[GUN_ID[m.g.gn | 0] || 'M416'].reload || 2.2); holdWeapon(o.rig, o.vehicle ? oap : m.g.p, dt); if (o.vehicle) ARAC.eller(o, dt); } }
+    { const bo = pikselBoy(o.rig.root.position); lodSec(o.rig, bo, performance.now()); o._mt = (o._mt || 0) + dt; if (o._mt < animAra(bo, ekranda(o.rig.root.position), 30)) continue; } const dm = o._mt; o._mt = 0; o.rig.mixer.update(dm); if (o.rig.hv) havaPoz(o.rig, dt); const oap = o.vehicle ? ARAC.poz(o, dt, m.g.r + Math.PI, m.g.p) : 0; if (!o.dead && !m.g.vh && o.rig.root.visible && camera.position.distanceTo(o.rig.root.position) < 48) adimSes(o.rig, o.rig.root.position, false, null); if (!o.dead && o.rig.T) { const T = o.rig.T; o.rig.nisanda = !!m.g.ni; if (m.g.rl < 0) T.rl = -1; else T.rl = T.rl < 0 || Math.abs(T.rl - m.g.rl) > 0.25 ? m.g.rl : T.rl + dt / (GUNS[GUN_ID[m.g.gn | 0] || 'M416'].reload || 2.2); DB.rig(o); holdWeapon(o.rig, o.vehicle ? oap : m.g.p, dt); if (o.vehicle) ARAC.eller(o, dt); } }
   for (const [k, o] of NET.mates) if (!seen.has(k)) { scene.remove(o.rig.root); NET.mates.delete(k); }
   mateRows(); }
 const an0 = a => ANIM_ID[clamp(a | 0, 0, ANIM_ID.length - 1)];
 function arkadasParasut(o, m, dt) { if (m.g.par && m.g.al) { if (!o.par) { o.par = new Parasut('haki'); o.rig.root.add(o.par.kok); o.par.acil(); } } else if (o.par && o.par.durum !== 'kapaniyor' && o.par.durum !== 'kapali') o.par.kapan(); if (o.par && !o.par.guncelle(dt)) { o.par.sil(); o.par = null; } }
-function clearMates() { for (const o of NET.mates.values()) scene.remove(o.rig.root); NET.mates.clear(); mateRows(); }
+function clearMates() { for (const o of NET.mates.values()) { scene.remove(o.rig.root); kokSil(o.rig.root); } NET.mates.clear(); mateRows(); }
 function nameTag(text) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '700 30px Oswald, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, 128, 42); g.fillStyle = '#8fd0ff'; g.fillText(text, 128, 42);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(1.6, 0.4, 1); s.position.y = 2.25; s.renderOrder = 10; return s; }
 function mateRows() { const box = $('mates'); if (!box) return; const list = [...NET.mates.values()].map(o => o.m).filter(Boolean);
   if (box.childElementCount !== list.length) { box.textContent = ''; list.forEach((m, i) => { const r = document.createElement('div'); r.className = 'trow'; r.innerHTML = `<i class="tn n${TAK.no(m.gid) || i + 2}">${TAK.no(m.gid) || i + 2}</i><b></b><span></span><div class="thb"><i></i></div>`; box.append(r); }); }
-  list.forEach((m, i) => { const r = box.children[i]; r.querySelector('b').textContent = m.n; r.querySelector('span').textContent = m.g.al ? m.g.kop ? 'Koptu' : m.g.dn ? 'YARALI' : '' : 'Öldü'; r.querySelector('.thb i').style.width = clamp(m.g.h, 0, 100) + '%'; }); }
+  list.forEach((m, i) => { const r = box.children[i]; { const e = r.querySelector('b'), a = m.n + (m.pc ? '|' : ''); if (e.dataset.a !== a) { e.dataset.a = a; e.textContent = m.n; if (m.pc) e.insertAdjacentHTML('beforeend', '<i class="pcR">PC</i>'); } } r.querySelector('span').textContent = m.g.al ? m.g.kop ? 'Koptu' : m.g.dn ? 'YARALI' : '' : 'Öldü'; r.querySelector('.thb i').style.width = clamp(m.g.h, 0, 100) + '%'; }); }
 // lobi: takım arkadaşları yuvalarda ve 3B olarak karakterin yanında
 const MATE_SPOT = [[-1.3, -1.3, 0.3], [1.95, -1.6, -0.3], [-2.4, -2.1, 0.45]];
 function lobbyMates() { slotsUi(); if (!lobby) return; lobby.mates ||= new Map(); const want = new Map(NET.sqPeers.map(m => [m.peer, m]));
   for (const [k, o] of lobby.mates) if (!want.has(k)) { lobby.group.remove(o.root); lobby.mates.delete(k); }
-  let i = 0; for (const [k, m] of want) { let o = lobby.mates.get(k); if (!o) { const r = new Rig(karModel(m.ch, () => { lobby?.mates?.forEach(o => o.rig.root.parent?.remove(o.rig.root)); lobby?.mates?.clear(); lobbyMates(); }), clipsFrom('Erkek')); r.ds = m.ds; lobiSilah(r, m.w); r.attachHelmet(); r.giy(m.eq); r.play('Idle'); const tg = nameTag(m.n); tg.position.y = 2.0; r.root.add(tg); lobby.group.add(r.root); o = { root: r.root, rig: r, eq: '' }; lobby.mates.set(k, o); } { const e = kodla(m.eq); if (o.eq !== e) { o.eq = e; o.rig.giy(m.eq); } if (o.rig.ds !== m.ds) { o.rig.ds = m.ds; DS.rigUygula(o.rig); } }
+  let i = 0; for (const [k, m] of want) { let o = lobby.mates.get(k); if (!o) { const r = new Rig(karModel(m.ch, () => { lobby?.mates?.forEach(o => o.rig.root.parent?.remove(o.rig.root)); lobby?.mates?.clear(); lobbyMates(); }), clipsFrom('Erkek')); r.ds = m.ds; lobiSilah(r, m.w); r.attachHelmet(); r.giy(m.eq); r.play('Idle'); const tg = nameTag(m.n + (m.pc ? ' · PC' : '')); tg.position.y = 2.0; r.root.add(tg); lobby.group.add(r.root); o = { root: r.root, rig: r, eq: '' }; lobby.mates.set(k, o); } { const e = kodla(m.eq); if (o.eq !== e) { o.eq = e; o.rig.giy(m.eq); } if (o.rig.ds !== m.ds) { o.rig.ds = m.ds; DS.rigUygula(o.rig); } }
     const [x, z, ry] = MATE_SPOT[i++ % 3]; o.root.position.set(x, 0, z); o.root.rotation.y = ry; } }
 function slotsUi() { const s = document.querySelectorAll('.fslot'), mem = NET.sqPeers;
   const onl = Object.keys(FR.list).filter(g => NET.pres.has(g) && !mem.some(m => m.gid === g)).map(g => NET.pres.get(g)); let k = 0;
   s.forEach((b, i) => { const m = mem[i], f = m ? null : onl[k++]; b.classList.toggle('full', !!m); b.classList.toggle('onf', !!f); b.dataset.g = f ? f.gid : ''; b.querySelector('.fn')?.remove();
-    if (m || f) { const d = document.createElement('div'); d.className = 'fn'; d.innerHTML = '<i></i><b></b><small></small>'; const v = m || f; d.querySelector('i').textContent = (v.n || '?').slice(0, 1).toUpperCase(); d.querySelector('b').textContent = v.n;
-      d.querySelector('small').textContent = m ? (m.gid === NET.sq?.leader ? '★ Lider · ' : '') + 'Sv.' + m.lv : (NET.inv.has(f.gid) ? 'Davet edildi' : '● Çevrim içi'); b.append(d); } });
+    if (m || f) { const d = document.createElement('div'); const v = m || f; d.className = 'fn rk'; d.innerHTML = `<i></i>${RUTBE.yuz(v.gid, v.n, m ? DS.cerDesen(m.ds) : v.cr)}${KD.rozet(v.kd, 24)}<b></b><small></small>`; if (window.SC_VPS) d.title = KD.kademeAd(v.kd); d.querySelector('i').textContent = (v.n || '?').slice(0, 1).toUpperCase(); d.querySelector(':scope>b').textContent = v.n;
+      d.querySelector(':scope>small').textContent = m ? (m.gid === NET.sq?.leader ? '★ Lider · ' : '') + 'Sv.' + m.lv : (NET.inv.has(f.gid) ? 'Davet edildi' : '● Çevrim içi'); if (v.pc) d.insertAdjacentHTML('beforeend', '<em class="pcR">PC</em>'); b.append(d); } });
   const n = incoming().length + (NET.toastFor ? 1 : 0); $('frBadge').textContent = n || ''; $('frBadge').style.display = n ? 'grid' : 'none';
   $('onl').textContent = NET.st === 'bagli' ? `ÇEVRİM İÇİ · ${Math.max(1, NET.online || 1)}` : NET.st === 'baglaniyor' || NET.st === 'yavas' ? 'BAĞLANIYOR…' : 'ÇEVRİMDIŞI MOD'; $('onl').classList.toggle('off', NET.st !== 'bagli');
-  if (MC.cevrim) { $('modeName').textContent = MODLAR[macModu()][0] + (NET.sq ? ` (${sqMembers().length}/${MODLAR[macModu()][1]})` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (NET.sq) { $('modeName').textContent = `Takım (${sqMembers().length}/4)`; $('startBtn').firstChild.textContent = isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else { $('modeName').textContent = 'Tek kişilik'; $('startBtn').firstChild.textContent = 'BAŞLAT '; } }
+  if (gosterHr() === 'arena') { $('modeName').textContent = 'Arena 8v8' + (NET.sq ? ` (${sqMembers().length}/4)` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (MC.cevrim) { $('modeName').textContent = MODLAR[macModu()][0] + (NET.sq ? ` (${sqMembers().length}/${MODLAR[macModu()][1]})` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (NET.sq) { $('modeName').textContent = `Takım (${sqMembers().length}/4)`; $('startBtn').firstChild.textContent = isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else { $('modeName').textContent = 'Tek kişilik'; $('startBtn').firstChild.textContent = 'BAŞLAT '; } }
 let toastT = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2800); }
 // ARKADAŞLAR paneli
@@ -1760,7 +1825,7 @@ function netUi() { if (state === 'lobby' || state === 'load') slotsUi(); SOS?.ci
 function openFriends() { closePanel(); SOS?.ac('ark'); } // soldan açılan yarım panel: sosyal.js
 // lobi kıvılcımları (yangından yükselen közler)
 { const e = $('embers'); for (let i = 0; i < (TOUCH ? 16 : 26); i++) { const k = document.createElement('i'); const big = Math.random() < 0.25; k.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(6 + Math.random() * 7).toFixed(1)}s;animation-delay:${(-Math.random() * 12).toFixed(1)}s;--dx:${(Math.random() * 160 - 60).toFixed(0)}px;${big ? 'width:4px;height:4px;' : ''}`; e.append(k); } }
-function clearLobby() { if (lobby) { scene.remove(lobby.group); lobby = null; } sky.visible = true; for (const f of fx) scene.remove(f.o); fx.length = 0; gfxCtx = 'savas'; }
+function clearLobby() { if (lobby) { scene.remove(lobby.group); kokSil(lobby.group); { const y = lobby.group.children[0]; y.geometry.dispose(); y.material.dispose(); } /* yer gölgesi */ lobby = null; } sky.visible = true; for (const f of fx) HAVUZ.birak(f.o); fx.length = 0; gfxCtx = 'savas'; }
 
 // ------------------------------------------------------------------ çevrim içi maç (mac.js)
 function binSonuc(m) { ARAC.sonuc(m); }
@@ -1774,14 +1839,15 @@ const gorIzin = () => !!window.SC_ACCT?.gor || (!window.SC_VPS && prof.name === 
 const GORME = gormeKur({ $, V3, camera, EK, msg, player: () => player, izinli: gorIzin, oyunda: () => state === 'game', cevrimdisi: () => !MC.acik, iste: a => MC.m({ k: 'gor', a }), ad: i => MC.acik ? (MC.K[i]?.b ? 'Bot' : MC.ad(i)) : 'Bot', esyaAd: lootAd, loot: () => loot, sandik: () => SANDIK.L.filter(s => !s.bos).map(s => s.pos),
   yerel(L) { L.clear(); if (sahada()) units.bots.forEach((b, i) => { if (b.alive) L.set(i, { x: b.pos.x, y: b.pos.y, z: b.pos.z, hp: b.hp, dn: b.downed ? 1 : 0 }); }); } });
 const TAKIP = takipKur({ $, V3, MC: () => MC, GIRIS: () => GIRIS, GOS, RENK: GOS.RENK, player: () => player, msg, esc: t => esc(t), paraAc: () => openChute() });
-DS.desenKur({ normalized, renderer, SILAH, ASSETS, camera, scene }); if (Bellek.duzey > 1) DS.boyKur(.5);
-const MC = macKur({ arac: ARAC, DS, SERIT, macaDon: () => macaDon(), karModel: (ch, f) => karModel(ch, f, false), THREE, scene, camera, Unit, Rig, Vehicle, $, NET, TAK, GIRIS, GOS, SANDIK, units, vehicles, loot, ANIM_ID, GUN_ID, GUNS, ASSETS, KV, TOUCH, prof, clamp, rand, msg, feed, play, muzzle, tracer, hitMarker, coz, esc: t => esc(t), player: () => player, state: () => state, CLIPS: () => CLIPS, gst, lamba: () => lightOn, nisan: () => adsOn(), nvg: () => nvgOn, gozluk: gozlukGuncelle, groundAt, zemin(x, z, y) { const h = groundAt(x, z, y + 0.4); return Math.abs(h - y) < 1 ? h : y; }, sahada, spawnLoot, lootSil, esyaGecer, pickUp, ekDegisti, setScope, yuvaUi, updateHud, izle, endMatch, toLobby, toast, revivePlayer, silahAd, silahDusur: u => silahDusur(u, false), binSonuc, atisSes, motor,
+DS.desenKur({ normalized, renderer, SILAH, ASSETS, camera, scene, benim: () => 1 }); DS.benimKur(DS.kodla(prof, ozelMi())); // kendi desenlerin tam boy, ötekiler yarım boy doku if (Bellek.duzey > 1) DS.boyKur(.5);
+const MC = macKur({ oldurEfekt, get arena() { return AR; }, arac: ARAC, DS, SERIT, macaDon: () => macaDon(), karModel: (ch, f) => karModel(ch, f, false), THREE, scene, camera, Unit, Rig, Vehicle, $, NET, TAK, GIRIS, GOS, SANDIK, units, vehicles, loot, ANIM_ID, GUN_ID, GUNS, ASSETS, KV, TOUCH, prof, clamp, rand, msg, feed, play, muzzle, tracer, hitMarker, coz, esc: t => esc(t), player: () => player, state: () => state, CLIPS: () => CLIPS, gst, lamba: () => lightOn, nisan: () => adsOn(), nvg: () => nvgOn, gozluk: gozlukGuncelle, groundAt, zemin(x, z, y) { const h = groundAt(x, z, y + 0.4); return Math.abs(h - y) < 1 ? h : y; }, sahada, spawnLoot, lootSil, esyaGecer, pickUp, ekDegisti, durbun: DB, yuvaUi, updateHud, izle, endMatch, toLobby, toast, revivePlayer, silahAd, silahDusur: u => silahDusur(u, false), binSonuc, atisSes, motor,
   takip: TAKIP, gorme: GORME, sisAc(v) { const i = nades.findIndex(n => n.sis && n.m.position.distanceTo(v) < 12); if (i >= 0) { scene.remove(nades[i].m); nades.splice(i, 1); } SISLER.ekle(v); },
   throwNade: (o, d, tur) => throwNade(o, d, null, true, tur), patla(v, r) { let k = -1, m = 9; nades.forEach((n, i) => { if (n.sis) return; const d = n.m.position.distanceTo(v); if (d < m) { m = d; k = i; } }); if (k >= 0) { scene.remove(nades[k].m); nades.splice(k, 1); } explosion(v, r, 0, null); }, actBitti(t) { if (act) { act = null; if (t) msg(t, 1.2); } }, liderBasladi() { toast('Lider maçı başlattı'); $('startBtn').onclick(true); }, vizilti(m) { play('mermi_vizilti', player.pos.clone().add(new V3(rand(-1.5, 1.5), 1.6, rand(-1.5, 1.5))), 0.6); },
   adim() {}, sarjorSes });
+const AR = arenaKur({ THREE, $, TOUCH, TUS, GUNS, SILAH, prof, GOS, NET, MC: () => MC, player: () => player, state: () => state, setState: s => { state = s; }, kartAdi, durbun: DB, yuvaUi, updateHud, msg, toast: t => toast(t), play, esc: t => esc(t), izle, endMatch }); // 8v8 arena (arenaui.js)
 const SOH = sohbetKur({ $, settings, saveSet: () => saveSet(), ctx: () => initAudio(), de: t => state === 'lobby' ? toast(t) : msg(t, 2), takimVar: () => !!NET.sq || (MC.acik && MC.uyeler.length > 0), macVar: () => MC.acik && !!player?.alive, mesafe: g => MC.mesafe(g), NET, uyeler: () => MC.acik ? MC.uyeler : NET.sqPeers, ad: g => (MC.acik && MC.K.find(k => k?.gid === g)?.n) || NET.sqPeers.find(m => m.gid === g)?.n || 'Oyuncu ' + g, esc: t => esc(t), acikMi: a => { NET.mic = a; }, duzenle: () => editing, kutu, ucakta: () => player?.state === 'ucak' }), SES = { get acik() { return SOH.acik; }, kapa: () => SOH.kapat(), konusuyor: g => SOH.konusuyor(g) };
 // arkadaşlar, son oynananlar, istekler ve yazışma
-var SOS = sosyalKur({ NET, FR, prof, settings, saveSet: () => saveSet(), esc: t => esc(t), toast, play, known, incoming, sendReq, acceptReq, rejectReq, removeFr, inviteFr, joinSquad, leaveSquad, makeCode, sqMembers, isLeader, netUi, lobbyMates, frStatus, kopyala, state: () => state, gorunum(v) { if (lobby && state === 'lobby') lobby.hv = { ...VLOBI, ...(v || {}) }; },
+var SOS = sosyalKur({ oyuncuKarti: g => RUTBE.kart(g), NET, FR, prof, settings, saveSet: () => saveSet(), esc: t => esc(t), toast, play, known, incoming, sendReq, acceptReq, rejectReq, removeFr, inviteFr, joinSquad, leaveSquad, makeCode, sqMembers, isLeader, netUi, lobbyMates, frStatus, kopyala, state: () => state, gorunum(v) { if (lobby && state === 'lobby') lobby.hv = { ...VLOBI, ...(v || {}) }; },
   kart(r) { if (!known(r.gid)) NET.docs.set(r.gid, { gid: r.gid, n: cleanName(r.n), lv: r.lv || 1, fr: [], rd: [], inv: [], sq: null, st: 'lobi', ok: true }); return known(r.gid); },
   davetSor(m) { const t = $('invToast'), k = m.g + ':' + m.sq; if (NET.sq?.code === m.sq || NET.ignInv.has(k) || !/^[a-z0-9]{8}$/.test(m.sq)) return; NET.toastFor = k; t.querySelector('b').textContent = cleanName(m.n); t.classList.add('on'); play('esya_al', null, 0.6); $('invYes').onclick = () => { t.classList.remove('on'); NET.toastFor = ''; joinSquad(m.sq, m.g); }; $('invNo').onclick = () => { NET.ignInv.add(k); t.classList.remove('on'); NET.toastFor = ''; }; } });
 // uygulama kapanıp açıldıysa süren maça dönülebilir
@@ -1789,22 +1855,23 @@ function macaDon() { const m = MC.cevrim && MC.don(); if (!m || state !== 'lobby
   panel(`<h2>MAÇIN DEVAM EDİYOR</h2><p>${MODLAR[m.mod]?.[0] || ''} maçından çıktın ama maç hâlâ sürüyor. Kaldığın yerden devam edebilirsin. Lobiyi seçersen maçtan ayrılırsın.</p><div class="row"><button id="mdA">LOBİ</button><button class="gold" id="mdD">MAÇA TEKRAR GİR</button></div>`);
   $('mdA').onclick = () => { MC.birak(); closePanel(); }; $('mdD').onclick = () => { closePanel(); MC.donT = true; macaGir(); }; }
 // ------------------------------------------------------------------ başlangıç
+const bellekDuzeyi = () => bellekKur(settings.bellek || DUZEY[gfxDuzey('savas')].doku > 1 || (navigator.deviceMemory || 8) <= 3 ? 2 : TOUCH || TEST && location.search.includes('telefon') ? 1 : 0, gfxSec('savas') === ULTRA);
 async function boot() {
   if (BEKCI.coktu && !settings.bellek) { settings.bellek = true; store.set('ayarlar', settings); }
-  bellekKur(settings.bellek ? 2 : TOUCH || TEST && location.search.includes('telefon') ? 1 : 0);
+  bellekDuzeyi();
   resize(); bindTouch(); refreshProfile(); applySettings(); netInit().catch(() => { NET.st = 'yok'; netUi(); });
   if (settings.gyroMode !== 'kapali' && typeof DeviceMotionEvent?.requestPermission !== 'function') enableGyro(); // iPhone izni yalnız dokunuşla verir: ilk dokunuşta sorulur
   const gerek = [...LOBBY_SET, ...(karTemiz(prof.char) !== 'Erkek' ? [karTemiz(prof.char)] : []), ...(prof.eq?.kopek ? ['Kopek'] : [])];
-  for (;;) { try { await loadSet(gerek, 'lobi', yukGoster('Modeller yükleniyor…')); break; } catch (e) { await new Promise(r => yukHata(e, r)); } }
+  lodYukle(); for (;;) { try { await loadSet(gerek, 'lobi', yukGoster('Modeller yükleniyor…')); break; } catch (e) { await new Promise(r => yukHata(e, r)); } }
   state = 'lobby'; buildLobby(); showScr('lobby'); applyHud(settings.hudP);
-  frame();
+  frame(); window.SC_KABUK?.bildir?.('hazir'); // uygulama: yeni sürüm sorunsuz açıldı, eskisi silinebilir
   if (BEKCI.coktu) toast('Son maçta telefonun belleği doldu; bellek tasarrufu açıldı');
   setTimeout(measureHz, 1500);
   // oyun dosyalarını arka planda önceden indir
-  loadSet(macSeti(settings.harita), 'oyun', () => {}).then(() => { MC.yuklu = true; if (MC.cevrim) sqPres(); }).catch(() => {}); macaDon(); PEND.Kopek?.then(lobiKopek, () => {});
+  onYukle(settings.harita).then(() => { MC.yuklu = true; if (MC.cevrim) sqPres(); }).catch(() => {}); macaDon(); PEND.Kopek?.then(lobiKopek, () => {});
 }
 try { if ('serviceWorker' in navigator && window.top === window && (!window.claude || window.SC_VPS) && !window.Capacitor && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
 if (TEST) window.__dok = { get kat() { return [...new Set([...fgrid.values()].flat())]; }, get ganimet() { return HLOOT; }, get X() { return HALF; }, get Z() { return HALFZ; }, haritaSec, dunyaKur }; // sunucu çarpışma verisi (sehir.json.gz, vadi.json.gz) buradan dökülür
 document.addEventListener('click', e => { if (e.target.closest?.('button,.tile,.chip,.lpan') && (state === 'lobby' || state === 'end')) play(e.target.closest('.gold,#startBtn') ? 'ui_onay' : 'ui_tik', null, 0.5); }, true);
-if (TEST) window.__scL = { joy, ARAC, ARACLAR, vehicles, collide, get keys() { return keys; }, get btnHeld() { return btnHeld; }, set aim(v) { aimHeld = v; }, set ates(v) { mouseDown = v; }, feed, SERIT, DS, KD, vmGun, VM, lootModel, SISLER, GORME, TAKIP, SOS, SESLER, SOH, zeminAd, basisAn, ortamSes, MC, joinSquad, macaGir, pickUp, throwNade, shoot, SEHIR, useVehicle, get mapCv() { mapCv || buildMapCanvas(); return mapCv; }, saveSet, SANDIK, updateBot, startAct, updateVehicle, evAkis, evHucre, get evSay() { return evSay; }, HARITA, SES, TAK, GIRIS, GOS, BLG, haritaSec, dunyaKur, vekiller, sahada, inisYeri, endMatch, toLobby, get state() { return state; }, get player() { return player; }, units, openChute, camera, useVehicle, ekModel, yelekModel, CANTA, spawnLoot, loot, NET, FR, slotsUi, get SAYFA() { return SAYFA; }, get lobby() { return lobby; }, prof, settings, EK, openEditor, giyim: { KATALOG }, SAATT, gozlukGuncelle, toggleNvg, set saat(v) { clockH = v; }, get saat() { return clockH; }, get nvg() { return [nvgOn, nvgK]; }, Parasut, Rig, normalized, ASSETS, clipsFrom, KV, holdWeapon, loadSet, GAME_SET, LOBBY_SET, GUNS, THREE, scene, renderer, knife, setStance };
+if (TEST) window.__scL = { DB, DR, OPTIK, vmCam, vmScene, adsOn, spawnLoot, loot, camera, scene, SCOPES, saveSet, EFEKT, SERIT, SANDIK, bicakAl, bicakBak, knife, joy, ARAC, ARACLAR, vehicles, collide, get keys() { return keys; }, get btnHeld() { return btnHeld; }, set aim(v) { aimHeld = v; }, set ates(v) { mouseDown = v; }, feed, SERIT, DS, KD, vmGun, VM, lootModel, SISLER, GORME, TAKIP, SOS, SESLER, SOH, zeminAd, basisAn, ortamSes, MC, joinSquad, macaGir, pickUp, throwNade, shoot, SEHIR, useVehicle, get mapCv() { mapCv || buildMapCanvas(); return mapCv; }, saveSet, SANDIK, updateBot, startAct, updateVehicle, evAkis, evHucre, get evSay() { return evSay; }, HARITA, SES, TAK, GIRIS, GOS, BLG, haritaSec, dunyaKur, vekiller, sahada, inisYeri, endMatch, toLobby, get state() { return state; }, get player() { return player; }, units, openChute, camera, useVehicle, ekModel, yelekModel, CANTA, spawnLoot, loot, NET, FR, slotsUi, get SAYFA() { return SAYFA; }, get lobby() { return lobby; }, prof, settings, EK, openEditor, giyim: { KATALOG }, SAATT, gozlukGuncelle, toggleNvg, set saat(v) { clockH = v; }, get saat() { return clockH; }, get nvg() { return [nvgOn, nvgK]; }, Parasut, Rig, normalized, ASSETS, clipsFrom, KV, holdWeapon, loadSet, GAME_SET, LOBBY_SET, GUNS, THREE, scene, renderer, knife, setStance };
 window.claude?.hot?.ready ? window.claude.hot.ready(() => boot()) : boot();

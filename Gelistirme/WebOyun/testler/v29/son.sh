@@ -1,0 +1,1 @@
+S=/tmp/claude-0/s/063057783081/scratchpad; $S/v26/webyap.sh rank; $S/v26/kos.sh 280 $S/v29/t/rank_sos.cjs > $S/v29/log/rank_sos.log 2>&1; $S/v26/kos.sh 280 $S/v29/t/rank_gor.cjs 640 300 1 > $S/v29/log/rank_gor640.log 2>&1; $S/v26/kos.sh 280 $S/v29/t/rank_mac.cjs > $S/v29/log/rank_mac.log 2>&1; echo son >> $S/v29/log/rank_mac.log

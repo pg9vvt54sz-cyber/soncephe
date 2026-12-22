@@ -1,0 +1,29 @@
+/* SON CEPHE – dürbün görüntüsü, yakınlaştırma kaydırıcısı, çantada dürbün yuvaları (optik.js, durbuncanta.js) */
+#scope{position:absolute;inset:0;display:none;pointer-events:none;overflow:hidden}#scope.on{display:block}
+#scope>div,#scope>canvas{display:none}#scope.s-mag>.oT,#scope.on>.oR{display:block}
+#scope .oT{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
+#scope .oG{position:absolute;left:0;top:0;transform:translate(-50%,-50%);box-shadow:0 0 0 200vmax #040506}
+#scope .oC{position:absolute;left:0;top:0;transform:translate(-50%,-50%);border-radius:50%;overflow:hidden}
+#scope .oS{position:absolute;left:50%;top:50%;width:130%;height:130%;transform:translate(-50%,-50%);will-change:transform}
+#scope .oK{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+#scope .oR{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+#scope>.lbl{position:absolute;left:50%;top:calc(58px + var(--sat));transform:translateX(-50%);font:600 13px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000;opacity:.75}
+#scope.on>.lbl{display:block}
+/* kaydırıcı: görüş dairesinin hemen solunda */
+#zmK{position:absolute;left:max(calc(50% - var(--vh)*56),calc(174px + 62px*var(--js,1)));top:54%;transform:translate(-50%,-50%);width:44px;height:calc(var(--vh)*60);min-height:168px;max-height:330px;display:none;flex-direction:column;align-items:center;gap:5px;z-index:6;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#zmK.on,body.editing:not(.edArac) #zmK{display:flex}
+#zmK b{min-width:44px;padding:3px 0;text-align:center;font:700 17px/1 Oswald,"Barlow Condensed",sans-serif;color:#fff;background:rgba(10,13,16,.72);border:1px solid rgba(255,207,87,.55);border-radius:5px;font-variant-numeric:tabular-nums}
+#zmK button{width:38px;height:27px;padding:0;flex:none;display:grid;place-items:center;font:700 20px/1 "Barlow Condensed",sans-serif;color:#fff;background:rgba(10,13,16,.6);border:1px solid rgba(255,255,255,.22);border-radius:6px;pointer-events:auto;touch-action:none}#zmK button:active{background:rgba(255,207,87,.85);color:#15181c}
+#zmK .zR{position:relative;flex:1;width:44px;margin:9px 0;cursor:ns-resize;touch-action:none}
+#zmK .zR:before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:6px;margin-left:-3px;border-radius:4px;background:linear-gradient(to top,#ffcf57 var(--d,100%),rgba(10,13,16,.72) var(--d,100%));box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+#zmK .zR i{position:absolute;inset:0;pointer-events:none}#zmK .zR i s{position:absolute;right:calc(50% + 9px);transform:translateY(50%);text-decoration:none;font:600 11px/1 "Barlow Condensed",sans-serif;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000;font-style:normal}#zmK .zR i s:after{content:"";position:absolute;left:calc(100% + 2px);top:50%;width:4px;height:1px;background:rgba(255,255,255,.65)}
+#zmK .zR u{position:absolute;left:50%;width:30px;height:16px;transform:translate(-50%,50%);border-radius:5px;background:linear-gradient(#f4f6f8,#b9c0c8);box-shadow:0 1px 5px rgba(0,0,0,.65),inset 0 -1px 0 rgba(0,0,0,.25);pointer-events:none;text-decoration:none}#zmK .zR u:after{content:"";position:absolute;left:7px;right:7px;top:7px;height:2px;background:#59616a;border-radius:1px}
+#zmK.tut .zR u{background:linear-gradient(#ffe7a6,#ffcf57);transform:translate(-50%,50%) scale(1.12)}
+body.ucus #zmK,body.izle #zmK{display:none}
+#bYan.yok{display:none}body.editing #bYan.yok{display:block}#bYan.on{color:#46ff6a}
+body.kf:not(.pcB):not(.editing) #bYan{display:none!important}
+/* çanta: dürbün yuvası */
+.ckK.drb{border-color:rgba(255,207,87,.45)}
+
+/* dar (16:9) telefonda silah indirme düğmesi ve silah çubuğuna binmesin */
+@media (max-height:450px) and (max-aspect-ratio:19/10){#zmK{top:42%;height:calc(var(--vh)*57)}#zmK button{height:24px;flex:none}}

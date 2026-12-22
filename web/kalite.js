@@ -4,7 +4,8 @@ export const BASAMAK = [ // olcek: çözünürlük çarpanı, golge: kaç karede
   { olcek: 1, golge: 1 }, { olcek: 1, golge: 2 }, { olcek: 0.9, golge: 2 }, { olcek: 0.8, golge: 2 }, { olcek: 0.72, golge: 3 }, { olcek: 0.65, golge: 3 }];
 const PENCERE = 1.5, DUSUK = 0.82, IYI = 0.95, DENEME = 2, KAZANC = 1.08;
 export class Kalite {
-  constructor(uygula) { this.uygula = uygula; this.sifirla(false); }
+  constructor(uygula) { this.uygula = uygula; this.dinle = null; // dinle(sn, fps, hedef, dayandi): Otomatik düzey takibi (duzey.js)
+    this.sifirla(false); }
   sifirla(cagir = true) { this.i = 0; this.t = 0; this.n = 0; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; if (cagir) this.uygula(BASAMAK[0]); }
   gec(i) { this.i = i; this.atla = 1; this.iyi = 0; this.uygula(BASAMAK[i]); }
   // dt: iki kare arası gerçek süre (sn), hedef: istenen kare hızı
@@ -13,6 +14,7 @@ export class Kalite {
     this.t += dt; this.n++; if (this.t < PENCERE) return;
     const sure = this.t, fps = this.fps = this.n / this.t; this.t = this.n = 0;
     if (this.atla > 0) { this.atla--; return; } // geçişin kendi takılması ölçülmesin
+    if (this.dinle?.(sure, fps, hedef, this.kilit > 0 || this.i >= BASAMAK.length - 1)) { this.sifirla(); return; }
     if (this.kilit > 0) { this.kilit -= sure; return; }
     if (fps < hedef * DUSUK) {
       if (this.yeniAcildi) { this.yeniAcildi = false; this.bekle = Math.min(160, this.bekle * 2); } // yükseltme tutmadı: bir daha daha geç dene

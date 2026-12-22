@@ -34,7 +34,7 @@ export const kodla = eq => SIRA.map(k => eq?.[k] || '').join(',');
 export function coz(s) { const p = String(s || '').split(','), o = { ...EQ0 }; SIRA.forEach((k, i) => { const v = p[i]; if (v === undefined) return; if (v === '' ? ['kask', 'maske', 'gozluk', 'canta', 'aksesuar'].includes(k) : KATALOG.some(e => e.kat === k && e.id === v)) o[k] = v; }); return o; }
 
 // ---- bölge maskesi: köşe başına (üst, pantolon, bot, eldiven) ağırlığı
-function bolgeKur(mesh) { const g = mesh.geometry; if (g.attributes.bolge) return; const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count, a = new Uint8Array(n * 4);
+export function bolgeKur(mesh) { const g = mesh.geometry; if (g.attributes.bolge) return; const si = g.attributes.skinIndex, sw = g.attributes.skinWeight, n = si.count, a = new Uint8Array(n * 4);
   const kb = mesh.skeleton.bones.map(b => /Head|Neck|Eye|neutral/.test(b.name) ? -1 : /Foot|Toes/.test(b.name) ? 2 : /UpperLeg|LowerLeg|Hips/.test(b.name) ? 1 : /Hand|Thumb|Index|Middle|Ring|Pinky/.test(b.name) ? 3 : 0);
   for (let i = 0; i < n; i++) { const w = [0, 0, 0, 0]; for (let j = 0; j < 4; j++) { const k = kb[si.getComponent(i, j)]; if (k >= 0) w[k] += sw.getComponent(i, j); } for (let j = 0; j < 4; j++) a[i * 4 + j] = Math.round(Math.min(1, w[j]) * 255); }
   // bot konçları alt bacağın en altındadır: bağlama pozunda ayak bileğinin üstündeki 16 cm bot sayılır
@@ -86,6 +86,8 @@ function parca(kit, ad) { const n = kit?.scene.getObjectByName(ad); if (!n) retu
 const boya = (g, renk, metal, ruf) => { g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (renk != null) o.material.color.set(renk); if (metal != null) o.material.metalness = metal; if (ruf != null) o.material.roughness = ruf; } }); return g; };
 const EGIM = -0.13; // çanta sırta yaslanır
 const MODEL = { kucuk_col: 'Canta_Kucuk_Col', kucuk_siyah: 'Canta_Kucuk_Siyah', buyuk_col: 'Canta_Buyuk_Col', buyuk_siyah: 'Canta_Buyuk_Siyah' };
+// kıyafet malzemesini (bir kez) kurar: eldiven.js kendi katmanını her zaman bunun üstüne koyar
+export const kiyKur = rig => { if (rig?.T && rig.kbag) (sivilMi(rig.kar) ? sivilMalzeme : malzeme)(rig); };
 export function giydir(rig, eq, kit, ops = {}) { if (!rig?.T || !rig.kbag) return; eq = { ...EQ0, ...eq }; if (sivilMi(rig.kar)) sivilGiydir(rig, eq); else { const U = malzeme(rig);
   BOLGE.forEach((b, i) => { const r = RENK[eq[b]] || RENK.std; U.kK.value.setComponent(i, r[1] == null ? 0 : 0.94); if (r[1] != null) { U.kC1.value[i].set(r[1]); U.kC2.value[i].set(r[2]); } }); }
   if (rig.helmetMesh) { rig.kaskVar = !!eq.kask && !ops.kaskYok; rig.helmetMesh.visible = rig.kaskVar && !ops.kaskGizli; if (rig.kaskRenk !== eq.kask) { rig.kaskRenk = eq.kask; const r = RENK[eq.kask]; rig.helmetMesh.traverse(o => { if (!o.isMesh || o.userData.nvg) return; o.userData.m0 ||= o.material; o.material = !r || r[1] == null ? o.userData.m0 : o.userData.m0.clone(); if (r && r[1] != null) o.material.color.set(r[2]).multiplyScalar(eq.kask === 'gece' ? 1.4 : 1.9); }); } }

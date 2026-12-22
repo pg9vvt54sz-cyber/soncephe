@@ -13,12 +13,15 @@ const r = (a, b) => a + Math.random() * (b - a);
 export function seslerKur(C) { // C: settings, camera, V3, TEL, engel(p, q) → duvar var mı, icerde(x, z) → bina içi mi
   const BUF = {}, G = {}, canli = new Set(), SINIR = C.TEL ? 22 : 40; let AC = null, ana = null, yanki = null, yankiG = null, icte = 0, icT = 0, muzik = null, muzikG = null, muzikIst = false, bekle = null;
   const S = { BUF, get AC() { return AC; }, get ana() { return ana; }, get canli() { return canli.size; }, sayac: { calinan: 0, atlanan: 0, boguk: 0 }, get icte() { return icte; } }, v = k => C.settings[k] ?? 1;
-  S.baslat = () => { if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return bekle; } try { AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch { return; }
+  S.baslat = () => { if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return bekle ||= hepsi(); } try { AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch { return; }
     ana = AC.createGain(); const sik = AC.createDynamicsCompressor(); sik.threshold.value = -9; sik.knee.value = 8; sik.ratio.value = 8; sik.attack.value = .002; sik.release.value = .16; ana.connect(sik); sik.connect(AC.destination); // aynı anda çok ateş edilince çatlama olmasın
     for (const g in GRUP) { G[g] = AC.createGain(); G[g].connect(ana); }
     const n = AC.sampleRate * .7 | 0, ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let k = 0; for (let i = 0; i < n; i++) { k += (Math.random() * 2 - 1 - k) * .45; d[i] = k * Math.exp(-i / n * 6.5); } } yanki = AC.createConvolver(); yanki.buffer = ir; yankiG = AC.createGain(); yankiG.gain.value = 0; yanki.connect(yankiG); yankiG.connect(ana); S.duzey();
-    const al = async a => { try { const q = await fetch('s/' + a + '.mp3'); if (q.ok) BUF[a] = await AC.decodeAudioData(await q.arrayBuffer()); } catch { /* ses inmezse oyun sessiz sürer */ } };
-    bekle = (async () => { await Promise.all(ON.map(al)); const L = TUM.filter(a => !BUF[a]); await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await al(L.shift()); })); })(); if (muzikIst) S.muzik(true); return bekle; };
+    bekle = hepsi(); if (muzikIst) S.muzik(true); return bekle; };
+  const al = async a => { if (BUF[a]) return; try { const q = await fetch('s/' + a + '.mp3'); if (q.ok) BUF[a] = await AC.decodeAudioData(await q.arrayBuffer()); } catch { /* ses inmezse oyun sessiz sürer */ } };
+  const hepsi = async () => { await Promise.all(ON.map(al)); const L = TUM.filter(a => !BUF[a]); await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await al(L.shift()); })); };
+  // lobiye dönünce açılmış maç sesleri bellekten çıkar (≈40 MB; dosyalar cihazda durur, maç yüklenirken yeniden açılır)
+  S.birak = () => { if (!AC) return; const k = new Set(ON); for (const a in BUF) if (!k.has(a)) delete BUF[a]; bekle = null; };
   S.duzey = () => { if (!AC) return; ana.gain.value = C.settings.muted ? 0 : v('vol'); for (const g in GRUP) G[g].gain.value = v(GRUP[g]); if (muzik) muzik.muted = !!C.settings.muted || !(v('muzikVol') * v('vol') > 0); };
   const sesAdi = n => CESIT[n] ? `${n}_${1 + Math.random() * CESIT[n] | 0}` : n;
   // tek atımlık ses. pos yoksa oyuncunun kendisinden gelir (3B değil).

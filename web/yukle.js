@@ -1,5 +1,6 @@
 // SON CEPHE – dosya indirme: takılan bağlantıyı fark eder, yeniden dener, gerçek ilerlemeyi bildirir.
 import { BOYUT } from './boyut.js';
+import { modelYol } from './ikili.js';
 export const INEN = {}; // ad -> inen bayt
 const TAKILMA = 15000, DENEME = 3, bekle = ms => new Promise(r => setTimeout(r, ms));
 export class AgHatasi extends Error { constructor(m) { super(m); this.ag = true; } }
@@ -16,7 +17,7 @@ export async function indir(url, onBytes = () => {}, takilma = TAKILMA) {
   } finally { clearTimeout(z); } }
 // is(buf) -> model. Ağ hatasında artan aralıkla, dosya hatasında bir kez daha dener.
 export async function modelIndir(ad, is) { let e;
-  for (let i = 0; i < DENEME; i++) { INEN[ad] = 0; try { return await is(await indir('mj/' + ad + '.json', b => INEN[ad] += b)); } catch (x) { e = x; if (!x.ag && i) break; if (i < DENEME - 1) await bekle(700 * 2 ** i); } }
+  for (let i = 0; i < DENEME; i++) { INEN[ad] = 0; try { return await is(await indir(modelYol(ad), b => INEN[ad] += b)); } catch (x) { e = x; if (!x.ag && i) break; if (i < DENEME - 1) await bekle(700 * 2 ** i); } }
   INEN[ad] = 0; throw e.ag ? e : new DosyaHatasi(ad + ': ' + e.message); }
 export const toplam = l => l.reduce((a, n) => a + (BOYUT[n] || 1e6), 0);
 export const inen = (l, bitti) => l.reduce((a, n) => a + (bitti(n) ? BOYUT[n] || 1e6 : Math.min(INEN[n] || 0, BOYUT[n] || 1e6) * 0.95), 0);

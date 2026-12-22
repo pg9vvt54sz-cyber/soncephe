@@ -1,16 +1,25 @@
 #!/usr/bin/env bash
-# Oyunu (../web) uygulama klasörüne (www) kopyalar ve sunucu adresini yazar.
+# Oyunu (../web) uygulamanın içine (www/oyun) koyar, açılış ekranını (www/index.html) hazırlar ve sunucu adresini gömer.
 # Kullanım: bash hazirla.sh wss://oyun.alanadin.com/ws
-#           bash hazirla.sh ws://SUNUCU_IP:8080/ws      (alan adı yoksa)
+#           bash hazirla.sh ws://SUNUCU_IP:8080/ws      (alan adı yoksa; parçalı güncelleme yalnız wss:// adresinde çalışır)
+# WEB=klasör ile oyun dosyaları başka yerden, HEDEF=klasör ile çıktı başka yere alınabilir.
 set -euo pipefail
 cd "$(dirname "$0")"
-SUNUCU="${1:-}"
+SUNUCU="${1:-}"; WEB="${WEB:-../web}"; HEDEF="${HEDEF:-www}"; SURUM="$(tr -d ' \r\n' < surum.txt)"
 if [ -n "$SUNUCU" ] && ! [[ "$SUNUCU" =~ ^wss?://[A-Za-z0-9.:-]+(/[A-Za-z0-9._/-]*)?$ ]]; then
   echo "Sunucu adresi wss://alan.adi/ws veya ws://IP:8080/ws biçiminde olmalı"; exit 1
 fi
-rm -rf www && mkdir www
-cp -R ../web/. www/
-rm -f www/sw.js
-printf "window.SC_CONFIG = { server: '%s' };\n" "$SUNUCU" > www/config.js
-[ -z "$SUNUCU" ] && echo "Sunucu adresi verilmedi: uygulama ilk açılışta oyunun alan adını bir kez sorar."
-echo "www hazır ($(du -sh www | cut -f1)), sunucu: ${SUNUCU:-yok}"
+rm -rf "$HEDEF"; mkdir -p "$HEDEF/oyun" "$HEDEF/acilis"
+cp -RL "$WEB"/. "$HEDEF/oyun/"
+rm -rf "$HEDEF/oyun/sw.js" "$HEDEF/oyun/indir"
+find "$HEDEF/oyun" \( -name '*.gz' -o -name '*.br' -o -name '*.tmp' \) -delete   # sunucunun önceden sıkıştırdığı kopyalar pakete girmez
+{ printf "window.SC_CONFIG = { server: '%s', uygulama: '%s' };\n" "$SUNUCU" "$SURUM"; cat ortak/kabuk-mobil.js; } > "$HEDEF/oyun/config.js"
+cp ortak/acilis.html "$HEDEF/index.html"
+cp ortak/acilis.js ortak/guncelle.js ortak/capacitor.js "$HEDEF/acilis/"
+grep '^@font-face' "$HEDEF/oyun/stil19.css" | sed 's#url(img/#url(/oyun/img/#g' > "$HEDEF/acilis/yazi.css"
+printf '{"sunucu":"%s","surum":"%s"}\n' "$SUNUCU" "$SURUM" > "$HEDEF/acilis/ayar.json"
+node ../sunucu/paket_uret.js "$HEDEF/oyun" "$SURUM"
+node ortak/paket-denetle.js "$HEDEF/oyun"
+[ -z "$SUNUCU" ] && echo "Sunucu adresi verilmedi: uygulama ilk açılışta oyunun alan adını bir kez sorar; parçalı güncelleme çalışmaz."
+case "$SUNUCU" in ws://*) echo "UYARI: şifresiz (ws://) adreste parçalı güncelleme kapalıdır; alan adı ve HTTPS kur.";; esac
+echo "$HEDEF hazır ($(du -sh "$HEDEF" | cut -f1)), sunucu: ${SUNUCU:-yok}"

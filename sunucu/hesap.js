@@ -5,7 +5,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let argon = null, bcrypt = null; try { argon = require('@node-rs/argon2'); } catch { try { bcrypt = require('bcryptjs'); } catch {} }
 
-const KDM = require('./kademe.js');
+const KDM = require('./kademe.js'), RNK = require('./rank.js');
 const AD_RE = /^[A-Za-z0-9_]{3,20}$/, ERISIM_SN = 900, OTURUM_MS = 60 * 86400000, OTURUM_SAY = 8, PROF_BOY = 32768;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const rast = n => crypto.randomBytes(n).toString('hex');
@@ -15,13 +15,13 @@ function gidOf(uid) { let h = 2166136261 >>> 0; for (let i = 0; i < uid.length; 
 const uidOf = tok => sha('soncephe:' + tok).slice(0, 24); // v21 ve öncesi: kimlik cihaz anahtarından türerdi
 
 // ---------------------------------------------------------------- istatistik denetimi
-const SAYAC = ['matches', 'wins', 'kills', 'deaths', 'dmg', 'time', 'best', 'kp', 'kpEn']; // kp: kademe puanı, kpEn: ulaşılan en yüksek puan (kilitler bununla açılır)
+const SAYAC = ['matches', 'wins', 'kills', 'deaths', 'dmg', 'time', 'best', 'kp', 'kpEn', 'kn', 'enk']; // kp: kademe puanı, kpEn: ulaşılan en yüksek puan (kilitler bununla açılır)
 const sayi = v => Number.isFinite(v) && v > 0 ? v : 0, topXp = p => { const l = Math.min(100, Math.max(1, Math.floor(sayi(p.level)) || 1)); return 400 * (l - 1) + 75 * (l - 1) * (l - 2) + sayi(p.xp); };
 function xpYaz(p, t) { let l = 1; while (l < 100 && t >= 400 + (l - 1) * 150) { t -= 400 + (l - 1) * 150; l++; } p.level = l; p.xp = Math.round(t); }
 // Sayaçları yalnız maç sunucusu artırır; telefondan gelen profilde sayaçlar yok sayılır.
-function profBirlestir(eski, yeni) { const e = eski || {}, y = { ...yeni }; for (const k of SAYAC) y[k] = sayi(e[k]); y.level = Math.max(1, sayi(e.level)); y.xp = sayi(e.xp); y.history = Array.isArray(e.history) ? e.history : []; return y; }
+function profBirlestir(eski, yeni) { const e = eski || {}, y = { ...yeni }; for (const k of SAYAC) y[k] = sayi(e[k]); y.level = Math.max(1, sayi(e.level)); y.xp = sayi(e.xp); y.history = Array.isArray(e.history) ? e.history : []; y.cv = Array.isArray(e.cv) ? e.cv : []; return y; }
 // Eski sürümden gelen ilk kayıtta yerel ilerleme makul sınırlarla kabul edilir.
-function profIlk(p) { const y = { ...p }, m = Math.min(sayi(y.matches), 2000); y.matches = m; y.kp = y.kpEn = 0; y.wins = Math.min(sayi(y.wins), m); y.deaths = Math.min(sayi(y.deaths), m); y.kills = Math.min(sayi(y.kills), m * 40); y.dmg = Math.min(sayi(y.dmg), m * 6000); y.time = Math.min(sayi(y.time), m * 1800); y.best = Math.min(sayi(y.best), 60, y.kills); xpYaz(y, Math.min(topXp(y), m * 4000)); y.history = Array.isArray(y.history) ? y.history.slice(0, 20) : []; return y; }
+function profIlk(p) { const y = { ...p }, m = Math.min(sayi(y.matches), 2000); y.matches = m; y.kp = y.kpEn = y.kn = y.enk = 0; y.cv = []; y.wins = Math.min(sayi(y.wins), m); y.deaths = Math.min(sayi(y.deaths), m); y.kills = Math.min(sayi(y.kills), m * 40); y.dmg = Math.min(sayi(y.dmg), m * 6000); y.time = Math.min(sayi(y.time), m * 1800); y.best = Math.min(sayi(y.best), 60, y.kills); xpYaz(y, Math.min(topXp(y), m * 4000)); y.history = Array.isArray(y.history) ? y.history.slice(0, 20) : []; return y; }
 const profGecer = p => p && typeof p === 'object' && !Array.isArray(p) && JSON.stringify(p).length <= PROF_BOY;
 
 // ---------------------------------------------------------------- parola özeti
@@ -64,7 +64,7 @@ class Hesaplar {
   oturumAc(a, cihaz) { const s = rast(8), y = rast(32), n = Date.now(); a.oturum = a.oturum.filter(o => n - o.t < OTURUM_MS); while (a.oturum.length >= OTURUM_SAY) { const e = a.oturum.shift(); this.kapandi(e.s); } a.oturum.push({ s, h: sha(y), t: n, ilk: n, c: String(cihaz || '').replace(/[^\w .,()-]/g, '').slice(0, 40) }); this.kirli.add(a); return { et: this.erisim(a, s), yt: a.gid + '.' + s + '.' + y }; }
   oturumBul(yt) { if (typeof yt !== 'string' || !/^\d{9}\.[0-9a-f]{16}\.[0-9a-f]{64}$/.test(yt)) return null; const [g, s, y] = yt.split('.'), a = this.gid.get(g), o = a?.oturum.find(o => o.s === s); return o ? { a, o, h: sha(y) } : null; }
   oturumSil(a, sid) { a.oturum = a.oturum.filter(o => o.s !== sid); this.kirli.add(a); this.kapandi(sid); }
-  ozet(a) { return { ad: a.ad, id: a.gid, prof: a.prof || null, kurtarma: !!a.kurtar }; }
+  ozet(a) { this.rk?.al(a); return { ad: a.ad, id: a.gid, prof: a.prof || null, kurtarma: !!a.kurtar }; }
   // ---- HTTP uçları: { kod, gövde }
   async kayit(b, ip) { const ad = String(b.ad || ''), pw = String(b.sifre || '');
     if (!AD_RE.test(ad)) return [400, { hata: 'ad', msj: 'Kullanıcı adı 3-20 karakter olmalı: harf, rakam ve _' }]; if (/^\d+$/.test(ad)) return [400, { hata: 'ad', msj: 'Kullanıcı adında en az bir harf olmalı' }];
@@ -72,7 +72,7 @@ class Hesaplar {
     const k = ad.toLowerCase(); if (this.ad.has(k)) return [409, { hata: 'ad', msj: 'Bu kullanıcı adı alınmış' }]; if (this.dolu('k' + ip, this.sec.kayitSaat, 3600000)) return [429, { hata: 'sinir', msj: 'Bu bağlantıdan çok fazla kayıt yapıldı. Bir saat sonra tekrar dene.' }]; if (this.ad.size >= 200000) return [503, { hata: 'sinir', msj: 'Sunucu şu an yeni kayıt almıyor' }];
     let uid = null, prof = null; if (typeof b.eski === 'string' && /^[0-9a-f]{48}$/.test(b.eski)) { const u = uidOf(b.eski); if (this.eskiVar?.(u) && !this.uid.has(u) && !this.gid.has(gidOf(u))) { uid = u; if (profGecer(b.prof)) prof = profIlk(b.prof); } } // v21'de hesapsız oynayan: ID ve ilerleme korunur
     if (!prof && b.prof?.ay && profGecer(b.prof.ay)) prof = { ay: b.prof.ay }; uid ||= this.bosUid(); if (prof) KDM.temizle(prof, false);
-    const a = { ad, uid, gid: gidOf(uid), hash: '', prof, t: Date.now(), kt: Date.now(), oturum: [] }; this.dizin(a);
+    const a = { ad, uid, gid: gidOf(uid), hash: '', prof, t: Date.now(), kt: Date.now(), oturum: [], rank: RNK.yeni(this.rk?.s.no || 1) }; this.dizin(a);
     try { a.hash = await parolaYaz(pw); } catch (e) { this.ad.delete(k); this.gid.delete(a.gid); this.uid.delete(uid); throw e; }
     this.art('k' + ip, 3600000); const o = this.oturumAc(a, b.cihaz); this.yaz(); return [200, { ...o, hesap: this.ozet(a), yeni: true }]; }
   async giris(b, ip) { let k = String(b.ad || '').trim().toLowerCase(); const pw = String(b.sifre || ''), a = this.ad.get(k) || (/^\d{9}$/.test(k) ? this.gid.get(k) : null), h = 'g' + (a?.gid || k.slice(0, 20));
@@ -97,10 +97,10 @@ class Hesaplar {
     if (pw.length < 6 || pw.length > 72) return [400, { hata: 'sifre', msj: 'Yeni şifre 6-72 karakter olmalı' }]; if (!a?.kurtar || !esit(sha('kurtar:' + a.gid + ':' + kod), a.kurtar)) { this.art(h, 3600000); this.art('r' + ip, 3600000); return [401, { hata: 'kod', msj: 'Kullanıcı adı veya kurtarma kodu hatalı' }]; }
     a.kurtar = null; a.hash = await parolaYaz(pw); delete a.salt; for (const o of [...a.oturum]) this.oturumSil(a, o.s); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; }
   // ---- oyun içi
-  profYaz(a, p) { if (!profGecer(p)) return false; a.prof = KDM.temizle(profBirlestir(a.prof, p), this.ozelMi?.(a.gid)); // kilitli desen, sandık ya da çerçeve yazılamaz
+  profYaz(a, p) { if (!profGecer(p)) return false; a.prof = profBirlestir(a.prof, p); (this.rk || RNK.YALIN).yansit(a); KDM.temizle(a.prof, this.ozelMi?.(a.gid)); // kilitli desen, sandık ya da çerçeve yazılamaz
     a.t = Date.now(); this.kirli.add(a); return true; }
   // maç sonucu: tek doğru kaynak maç sunucusu
-  macYaz(a, s) { const p = a.prof ||= {}; for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); s.kp0 = p.kp; s.kpd = s.puansiz ? 0 : KDM.puan(s, p.kp); p.kp = s.kp1 = Math.max(0, p.kp + s.kpd); p.kpEn = Math.max(p.kpEn, p.kp); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b, kp: s.kp1, kpd: s.kpd, hr: s.hr }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }
-  ara(q) { q = String(q || '').trim().toLowerCase(); const a = this.gid.get(q) || this.ad.get(q); return a ? { gid: a.gid, ad: a.ad, n: a.prof?.name || a.ad, lv: a.prof?.level || 1, kd: KDM.kademe(a.prof?.kp || 0), cr: a.prof?.cr || '' } : null; }
+  macYaz(a, s) { const p = a.prof ||= {}; for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); (this.rk || RNK.YALIN).mac(a, s); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b, kp: s.kp1, kpd: s.kpd, kn: s.kn1, rm: s.rm, hr: s.hr }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }
+  ara(q) { q = String(q || '').trim().toLowerCase(); const a = this.gid.get(q) || this.ad.get(q); return a ? { gid: a.gid, ad: a.ad, n: a.prof?.name || a.ad, lv: a.prof?.level || 1, kd: KDM.rutbe(a.prof), cr: KDM.cerGor(a.prof) } : null; }
 }
 module.exports = { Hesaplar, gidOf, uidOf, topXp, xpYaz };

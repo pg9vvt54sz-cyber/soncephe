@@ -15,7 +15,11 @@ export function macGanimet(tohum, { nokta, dolu, X, Z, dis }) { const R = tohuml
     if (r[2] < 0.5) { const w = al(SILAHLAR, r[3]); koy('w_' + w); koy(mer(w)); if (r[4] < 0.45) koy(mer(w)); }
     const n = 1 + (r[5] < 0.6) + (r[6] < 0.22); for (let k = 0; k < n; k++) { const t = r[7 + k * 2], q = r[8 + k * 2]; koy(t < 0.32 ? al(CAN, q) : t < 0.47 ? mer(al(SILAHLAR, q)) : t < 0.68 ? al(ZIRH, q) : t < 0.77 ? al(CANTA, q) : t < 0.87 ? al(BOMBA, q) : al(EKLER, q)); } });
   dis ??= Math.round(X * Z * 4 / 9000); for (let i = 0; i < dis; i++) { const x = -X + 10 + R() * (2 * X - 20), z = -Z + 10 + R() * (2 * Z - 20), a = R(), b = R(); if (dolu(x, z, 0.8)) continue; if (a < 0.3) { const w = al(SILAHLAR, b); ek('y' + i, 'w_' + w, x, z); ek('z' + i, mer(w), x + 0.6, z + 0.2); } else ek('y' + i, al(LOOT_RND, b), x, z); }
+  // nişangâhlar: ayrı tohum ve ayrı kimlik ('gn'); yukarıdaki sıra değişmez, bu türleri tanımayan eski uygulama yalnız bunları görmez
+  const N = tohumla((tohum ^ 0x5D1E) >>> 0); nokta.forEach(([x, y, z], i) => { const a = N(), b = N(), c = N() * 6.283; if (a > 0.2) return; let px = x, pz = z; for (let k = 0; k < 6; k++) { const q = c + k * 1.047, qx = x + Math.cos(q) * 1.05, qz = z + Math.sin(q) * 1.05; if (!dolu(qx, qz, 0.2, y)) { px = qx; pz = qz; break; } } ek('n' + i, b < .34 ? 'kirmizi' : b < .62 ? 'holo' : b < .76 ? 'yan' : b < .88 ? 'x2' : 'x3', px, pz, y); });
   return L; }
+// düşmanın silahındaki dürbün: numarasından belli olur (herkes aynı dürbünü görür), elenince sandığından çıkar
+export const botDurbun = no => { const r = tohumla(no * 7919 + 13)(); return r < .34 ? null : r < .62 ? 'kirmizi' : r < .78 ? 'holo' : r < .87 ? 'x2' : r < .94 ? 'x3' : 'x4'; };
 const MERMI_TUR = { M16: 'M416', M60: 'AKM' }, mer = w => 'm_' + (MERMI_TUR[w] || w), CAN = ['bandaj', 'bandaj', 'bandaj', 'med', 'med', 'enerji', 'enerji'], ZIRH = ['armor', 'armor', 'helmet2', 'helmet2', 'helmet3'], CANTA = ['canta2', 'canta2', 'canta3'], BOMBA = ['nade', 'nade', 'sis'], EKLER = [...Object.keys(EK_YUVA), 'x2', 'x3', 'x4', 'x4', 'x6', 'x8'];
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
 // düşman sandığının içi

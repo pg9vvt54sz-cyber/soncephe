@@ -1,0 +1,76 @@
+// SON CEPHE – maç yöneticisi (ana işlem): eşleştirme burada, maç hesabı ayrı iş parçacıklarında (isci.js).
+// Bir maç takılırsa ana işlem, diğer maçlar ve lobi etkilenmez: takılan işin yığını kaydedilir, yalnız o iş kesilir.
+'use strict';
+const { Worker } = require('worker_threads'), os = require('os'), path = require('path'), T = require('./tani.js');
+const MOD = { tekli: 1, ikili: 2, manga: 4, arena: 8 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
+
+// yalnız sınama için: işçi aynı parçacıkta çalışır (MAC_ICERIDE=1), maç nesnelerine testten erişilebilir
+function iceride(s) { const { port1, port2 } = new (require('worker_threads').MessageChannel)(); globalThis.__isciIc = { parentPort: port2, workerData: { nabiz: s } }; require('./isci.js'); port1.threadId = 0; port1.terminate = () => port1.close(); return port1; }
+
+class Isci {
+  constructor(Y) { this.Y = Y; this.no = ++Y.isciNo; this.mac = new Set(); this.gelen = []; this.bek = new Map(); this.rid = 0; this.o = null; this.takilma = []; this.bosT = Date.now(); this.sonV = -1; this.sonT = Date.now(); this.kisma = new Set(); const s = new SharedArrayBuffer(8); this.N = new Int32Array(s);
+    this.w = process.env.MAC_ICERIDE === '1' ? iceride(s) : new Worker(path.join(__dirname, 'isci.js'), { workerData: { nabiz: s, deneme: process.env.DONMA_DENEME === '1' }, resourceLimits: { maxOldGenerationSizeMb: 768 } }); this.tid = this.w.threadId;
+    this.hazir = new Promise(r => { this._h = r; }); this.w.on('message', L => { try { Y.al(this, L); } catch (e) { console.error('yönetici', e); } }); this.w.on('error', e => console.error(new Date().toISOString(), 'maç işçisi', this.no, 'kapandı:', e?.message || e)); this.w.on('exit', k => Y.isciBitti(this, k)); }
+  at(...q) { this.gelen.push(q); if (!this.z) this.z = setImmediate(() => { this.z = null; const L = this.gelen; this.gelen = []; this.w.postMessage(L); }); } // aynı anda gelen paketler tek seferde aktarılır
+  sor(k, ...q) { return new Promise(r => { const i = ++this.rid, z = setTimeout(() => { this.bek.delete(i); r(0); }, 9000); this.bek.set(i, v => { clearTimeout(z); r(v); }); this.at(k, i, ...q); }); }
+  get yuk() { return (this.o?.yuk || 0) / 100; }
+}
+
+class Yonetici {
+  constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || Math.max(6, ISCI * 3); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.isciAc(); this.zar = setInterval(() => this.bekci(), 500); }
+  gunluk(t) { this.C.gunluk(t); }
+  isciAc() { const w = new Isci(this); this.W.push(w); return w; }
+  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) ? 1 : 0 }; }
+
+  // ---- işçiden gelenler
+  al(w, L) { for (const q of L) switch (q[0]) {
+    case 0: for (const id of q[1]) { const c = this.bag.get(id); if (c?.ws.readyState === 1) c.ws.send(q[2]); } break;
+    case 1: { const c = this.bag.get(q[1]); if (c?.ws.readyState !== 1) break; c.ws.send(q[2], { binary: true, compress: false }); const b = c.ws.bufferedAmount; if (b > 40000 || w.kisma.has(q[1])) { w.at('tampon', q[1], b); if (b > 40000) w.kisma.add(q[1]); else w.kisma.delete(q[1]); } break; }
+    case 2: this.sonuc(q[1], q[2], q[3], q[4]); break;
+    case 3: { const c = this.bag.get(q[1]); if (!c || (c.isci && c.isci !== w)) break; if (q[2]) { c.isci = w; c.mac = q[2]; c.birim = { tk: q[2].tk }; if (c.gitti) this.kopan(c); } else { c.mac = c.birim = c.isci = null; this.bag.delete(q[1]); w.kisma.delete(q[1]); } break; }
+    case 4: this.C.basladi?.(q[1], q[2]); break;
+    case 5: this.mac.delete(q[1]); w.mac.delete(q[1]); if (!w.mac.size) w.bosT = Date.now(); this.C.macBitti?.(q[1], q[2]); break;
+    case 6: if (q[2]) this.uye.set(q[1], { w, ...q[2] }); else if (this.uye.get(q[1])?.w === w) this.uye.delete(q[1]); break;
+    case 7: w.o = q[1]; break;
+    case 8: this.gunluk(q[1]); break;
+    case 9: w.bek.get(q[1])?.(q[2]); w.bek.delete(q[1]); break;
+    case 10: w.acik = true; w._h(); break; } }
+  sonuc(gid, cid, s, ek) { const p = this.C.sonucYaz(gid, s), c = this.bag.get(cid); if (c?.ws.readyState === 1) c.ws.send(JSON.stringify({ t: 'm', k: 'son', ...s, ...ek, prof: p ? { matches: p.matches, wins: p.wins, deaths: p.deaths, kills: p.kills, dmg: p.dmg, time: p.time, best: p.best, kp: p.kp, kpEn: p.kpEn, kn: p.kn, enk: p.enk, cv: p.cv, level: p.level, xp: p.xp, history: p.history, sv: p.sv } : null })); }
+
+  // ---- oyuncudan gelenler
+  konum(c, raw, now) { c.isci?.at('b', c.cid, new Uint8Array(raw), now); }
+  mesaj(c, m, now) { c.isci?.at('m', c.cid, m, now, m.k === 'gor' || m.k === 'bin' || m.k === 'agor' ? [this.C.gorYetki?.(c.gid) ? 1 : 0, this.C.ozelYetki?.(c.gid) ? 1 : 0] : undefined); }
+  takimi(c) { const L = []; for (const o of this.bag.values()) if (o.mac && o.mac.id === c.mac.id && o.birim.tk === c.birim.tk) L.push(o); return L; }
+
+  // ---- eşleştirme: parti asla bölünmez; aynı türdeki en kalabalık uygun maça girer, yoksa yeni maç açılır
+  gir(P, mod, doldur, hr = 'sehir') { if (hr === 'arena') mod = 'arena'; else if (mod === 'arena') return false; if (!Object.hasOwn(MOD, mod) || !P.length || P.length > MOD[mod]) return false; P = P.filter(c => !c.mac); if (!P.length) return false; for (const c of P) this.cik(c); const s = { P, mod, doldur: !!doldur, hr }; for (const c of P) c.giris = s; this.zincir = this.zincir.then(() => this.yerlestir(s)).catch(e => console.error('eşleştirme', e)); return true; }
+  get dolu() { if (this.mac.size >= this.enCok) return true; return this.mac.size > 0 && this.W.length >= ISCI && this.W.every(w => w.yuk > .6); }
+  async yerlestir(s) { const canli = () => s.P = s.P.filter(c => c.ws.readyState === 1 && !c.mac && !c.gitti && c.giris === s); if (!canli().length) return true;
+    const dene = async (w, id) => { const L = s.P.map(c => this.kimlik(c)); s.P.forEach(c => this.bag.set(c.cid, c)); const r = await w.sor('gir', L, s.mod, s.doldur, s.hr, id, id || (this.sonId = Math.max(Date.now(), this.sonId + 1))); if (r) { if (!this.mac.has(r)) { this.mac.set(r, { w, mod: s.mod, hr: s.hr, n: 0 }); w.mac.add(r); this.toplam++; } this.mac.get(r).n += L.length; for (const c of s.P) if (c.giris === s) c.giris = null; return true; } for (const c of s.P) if (!c.mac) this.bag.delete(c.cid); return false; };
+    for (const [id, m] of [...this.mac].filter(([, m]) => m.mod === s.mod && m.hr === s.hr).sort((a, b) => b[1].n - a[1].n)) { if (await dene(m.w, id)) return true; if (!canli().length) return true; }
+    if (this.dolu) { if (!this.sira.includes(s)) this.sira.push(s); this.siraSoyle(); return false; }
+    for (let i = 0; i < 2; i++) { let w = this.W.filter(q => !q.bozuk).sort((a, b) => a.mac.size - b.mac.size || a.yuk - b.yuk)[0]; if (!w || (w.mac.size && this.W.length < ISCI)) w = this.isciAc(); await Promise.race([w.hazir, new Promise(r => setTimeout(r, 15000))]); if (!canli().length) return true; if (await dene(w, 0)) return true; }
+    for (const c of s.P) { c.giris = null; if (c.ws.readyState === 1) c.ws.send('{"t":"m","k":"bitti"}'); } return true; }
+  async siraBak() { if (this.siraB || !this.sira.length) return; this.siraB = true; try { while (this.sira.length) { const s = this.sira[0]; let ok = false; await (this.zincir = this.zincir.then(async () => { ok = await this.yerlestir(s); }).catch(() => {})); if (!ok) break; this.sira = this.sira.filter(q => q !== s); this.siraSoyle(); } } finally { this.siraB = false; } }
+  siraSoyle() { this.sira.forEach((s, i) => { for (const c of s.P) if (c.ws.readyState === 1 && c._sy !== i + 1) { c._sy = i + 1; c.ws.send(JSON.stringify({ t: 'm', k: 'sira', yer: i + 1 })); } }); }
+  cik(c) { c.giris = null; c._sy = 0; for (const s of this.sira) s.P = s.P.filter(q => q !== c); this.sira = this.sira.filter(s => s.P.length); }
+  kopan(c) { this.cik(c); if (c.isci) c.isci.at('kopan', c.cid, !!c.yumusak); c.mac = c.birim = c.isci = null; if (c.cid) this.bag.delete(c.cid); }
+
+  // ---- süren maça dönme / bırakma
+  bul(gid) { const s = this.uye.get(gid); return s ? { id: s.id, mod: s.mod, hr: s.hr, faz: s.faz } : null; }
+  async bagla(c, birak) { const s = this.uye.get(c.gid); if (!s || c.mac) return false; this.cik(c); const k = this.kimlik(c); this.bag.set(c.cid, c); const r = await s.w.sor('bagla', k, birak ? 1 : 0); if (!r && !c.mac) this.bag.delete(c.cid); return !!r; }
+  async terk(gid) { const s = this.uye.get(gid); if (s) await s.w.sor('terk', gid); }
+
+  // ---- bekçi: nabzı duran işçi
+  bekci() { const n = Date.now(), gec = n - this.bakT > 1500; this.bakT = n; for (const w of [...this.W]) { const v = Atomics.load(w.N, 0); if (gec || v !== w.sonV || !w.acik) { w.sonV = v; w.sonT = n; if (w.acik && !w.mac.size && !w.kurtar && this.W.length > 1 && n - w.bosT > BOS_MS) { w.bozuk = true; w.w.terminate(); } continue; } if (n - w.sonT > TAKIL && !w.kurtar) this.kurtar(w, n - w.sonT).catch(e => { console.error('kurtarma', e); w.w.terminate(); }); } this.siraBak(); }
+  async kurtar(w, sure) { w.kurtar = true; this.takilma++; const n = Date.now(); w.takilma = w.takilma.filter(t => n - t < 60000); w.takilma.push(n); let K = null, R = { yigin: [] };
+    try { K = await T.isciAc(w.tid); if (!K.var()) throw new Error('işçi oturumu açılamadı'); R = await T.incele(K); } catch (e) { console.error('tanı', e.message); }
+    const f = T.yaz(this.C.veri, 'mac', { yer: 'maç işçisi ' + w.no, maclar: [...w.mac], takiliMs: sure, kacinci: w.takilma.length, ...R }); this.gunluk(`MAÇ İŞÇİSİ ${w.no} TAKILDI ${sure} ms: ${T.ozetle(R)} → ${f}`);
+    if (K?.var() && w.takilma.length < 4) { await T.kes(K); K.kapat(); await new Promise(r => setTimeout(r, 1200)); if (Atomics.load(w.N, 0) !== w.sonV) { w.kurtar = false; w.sonT = Date.now(); return; } } else K?.kapat();
+    this.gunluk(`maç işçisi ${w.no} düzelmedi: yalnız o işçi kapatılıyor`); w.bozuk = true; w.w.terminate(); }
+  isciBitti(w) { w.bozuk = true; this.W = this.W.filter(q => q !== w); w._h(); for (const f of w.bek.values()) f(0); w.bek.clear(); for (const id of w.mac) { this.mac.delete(id); this.C.macBitti?.(id, []); this.gunluk(`maç ${id} kapandı: işçi durdu`); } for (const [g, s] of this.uye) if (s.w === w) this.uye.delete(g);
+    for (const [id, c] of this.bag) if (c.isci === w) { this.bag.delete(id); c.mac = c.birim = c.isci = null; if (c.ws.readyState === 1) c.ws.send('{"t":"m","k":"bitti"}'); } if (!this.kapali && !this.W.length) setTimeout(() => { if (!this.W.length) this.isciAc(); }, 500); }
+  kapat() { this.kapali = true; clearInterval(this.zar); }
+  ozet() { const L = this.W.map(w => w.o).filter(Boolean); return { mac: this.mac.size, enCok: this.enCok, sirada: this.sira.length, oyuncu: L.reduce((a, o) => a + o.oyuncu, 0), yuk: Math.max(0, ...L.map(o => o.yuk)), enUzunMs: Math.max(0, ...L.map(o => o.enUzunMs)), takilma: this.takilma, isci: this.W.map(w => ({ no: w.no, mac: w.mac.size, yuk: w.o?.yuk || 0, bellekMB: w.o?.bellekMB || 0 })), L: L.flatMap(o => o.L) }; }
+}
+module.exports = { Yonetici };

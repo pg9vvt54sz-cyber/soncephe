@@ -1,0 +1,6 @@
+# dosyalar Caddy'den: soğuk açılışta 4 oyuncu bütün oyunu indirirken oyun sürecinin işlemcisi ve yanıtı
+S=/tmp/claude-0/s/063057783081/scratchpad/v28; W=/home/user/SonCephe_VPS/web; rm -rf $S/veri_y8591; mkdir -p $S/veri_y8591
+PORT=8591 HOST=127.0.0.1 DATA_DIR=$S/veri_y8591 WEB_DIR=$W node /home/user/SonCephe_VPS/sunucu/server.js > $S/log/ay.txt 2>&1 & N=$!
+XDG_DATA_HOME=$S/caddy/d XDG_CONFIG_HOME=$S/caddy/d $S/caddy/usr/bin/caddy run --config $S/caddy/sc.caddy --adapter caddyfile > $S/caddy/run.log 2>&1 & C=$!; sleep 4
+a=$(awk '{print $14+$15}' /proc/$N/stat); (cd $W; ls mj/*.json img/*.webp s/* *.js) | sed 's#^#http://127.0.0.1:8590/#' > $S/log/urls; t0=$(date +%s%N); for i in 1 2 3 4; do xargs -P 6 -n 8 curl -s -H 'Accept-Encoding: gzip' -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null < $S/log/urls & I="$I $!"; done
+for i in $(seq 1 15); do curl -s -o /dev/null -w '%{time_total}\n' http://127.0.0.1:8590/saglik; sleep .1; done | sort -n | tail -1 | sed 's/^/en uzun saglik sn: /'; wait $I; t1=$(date +%s%N); b=$(awk '{print $14+$15}' /proc/$N/stat); echo "indirme $(( (t1-t0)/1000000 )) ms, oyun sürecinin işlemcisi $((b-a)) x10 ms, caddy $(awk '{print $14+$15}' /proc/$C/stat) x10 ms"; curl -s http://127.0.0.1:8590/saglik | cut -c1-200; kill $N $C

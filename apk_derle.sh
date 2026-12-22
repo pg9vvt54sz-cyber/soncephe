@@ -26,7 +26,7 @@ bash android_ayarla.sh
 npx cap sync android
 cd android && chmod +x gradlew && ./gradlew --no-daemon assembleDebug
 mkdir -p "$ROOT/derlenmis" "$ROOT/web/indir"
-cp app/build/outputs/apk/debug/app-debug.apk "$ROOT/derlenmis/SonCephe.apk"
+cp app/build/outputs/apk/debug/app-debug.apk "$ROOT/derlenmis/SonCephe.apk"; cp "$ROOT/derlenmis/SonCephe.apk" "$ROOT/derlenmis/SON_CEPHE.apk"
 cp "$ROOT/derlenmis/SonCephe.apk" "$ROOT/web/indir/SonCephe.apk"
 [ -d /opt/soncephe/web ] && mkdir -p /opt/soncephe/web/indir && cp "$ROOT/derlenmis/SonCephe.apk" /opt/soncephe/web/indir/ || true
 echo "APK hazır: $ROOT/derlenmis/SonCephe.apk"
