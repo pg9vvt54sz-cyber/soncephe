@@ -66,6 +66,17 @@ namespace SonCephe.EditorTools
             if (EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) EditorSceneManager.OpenScene(SCPaths.TestScene);
         }
 
+        [MenuItem("Son Cephe/Araçlar/Animasyon Kütüphanesini Kur")]
+        public static void SetupAnimationLibrary()
+        {
+            if (!SCAnimLibrary.Exists) { Debug.LogError("[SonCephe] Kütüphane yok: " + SCAnimLibrary.ModelPath + " (Tools/Animasyon/BENIOKU.md)"); return; }
+            SCAnimLibrary.ClearCache();
+            AssetDatabase.ImportAsset(SCAnimLibrary.ModelPath, ImportAssetOptions.ForceUpdate);
+            SCAvatarTools.Fix(SCAnimLibrary.ModelPath);
+            RebuildAnimators();
+            Debug.Log("[SonCephe] Animasyon kütüphanesi kuruldu.\n" + SCAnimLibrary.Validate());
+        }
+
         [MenuItem("Son Cephe/Araçlar/Sadece Animator'ları Yeniden Kur")]
         public static void RebuildAnimators()
         {
@@ -92,6 +103,8 @@ namespace SonCephe.EditorTools
                 SCAnimatorBuilder.BuildZombie(anim.missing);
                 SCAnimatorBuilder.BuildDog(anim.missing);
                 log.AppendLine("Animator: SC_Insan, SC_Zombi, SC_Kopek. Eksik klip: " + (anim.missing.Count == 0 ? "yok" : string.Join(", ", anim.missing)));
+                log.AppendLine("Animasyon kütüphanesi (Quaternius CC0 + CMU mocap):\n" + SCAnimLibrary.Validate() +
+                               $"Kütüphaneden kullanılan klip: {anim.fromLibrary.Count}");
                 log.AppendLine($"Blend tree hızları (normalize): ayakta {anim.standMax:0.00}, çömelme {anim.crouchMax:0.00}, yatma {anim.proneMax:0.00}");
                 Step("Prefablar", 0.7f);
                 foreach (var l in SCPrefabBuilder.BuildAll(anim)) log.AppendLine(l);

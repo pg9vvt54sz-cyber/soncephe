@@ -26,6 +26,12 @@ namespace SonCephe.Character
         [System.NonSerialized] public Vector3 previewLocalVelocity;
         [System.NonSerialized] public float lean;   // -1..1
         [System.NonSerialized] public int seat;     // 0 sürücü, 1 yolcu
+        /// <summary>Nişan yüksekliği (derece, yukarı +). Oyuncuda kamera, botta hedef açısı yazar.</summary>
+        [System.NonSerialized] public float aimPitch;
+        /// <summary>Takım arkadaşını kaldırıyor (diz çökme animasyonu).</summary>
+        [System.NonSerialized] public bool reviving;
+        [Tooltip("Bu yükseklikten (m) sert düşüşte iniş yuvarlanması oynar.")]
+        public float rollFallHeight = 4.5f;
         /// <summary>Önizlemede mod zorlama (-1 kapalı): serbest düşüş/paraşüt/koltuk pozlarını yerinde göstermek için.</summary>
         [System.NonSerialized] public int previewModeOverride = -1;
 
@@ -51,6 +57,14 @@ namespace SonCephe.Character
             m_HumanScale = animator.isHuman && animator.humanScale > 0.01f ? animator.humanScale : 1f;
             m_IdleTimer = Random.Range(idleLookInterval.x, idleLookInterval.y);
             if (m_P.Has(SCAnim.LocoMul)) animator.SetFloat(SCAnim.LocoMul, 1f);
+        }
+
+        void OnEnable() { if (motor != null) motor.Landed += OnLanded; }
+        void OnDisable() { if (motor != null) motor.Landed -= OnLanded; }
+
+        void OnLanded(float fallHeight)
+        {
+            if (fallHeight >= rollFallHeight && motor.Stance == Stance.Stand) m_P.Trigger(SCAnim.Roll);
         }
 
         void Update()
@@ -86,6 +100,10 @@ namespace SonCephe.Character
             HoldType hold = weapons != null ? weapons.CurrentHold : HoldType.None;
             m_P.Int(SCAnim.WeaponType, (int)hold);
             m_P.Bool(SCAnim.Aim, motor.IsAiming);
+            m_P.Float(SCAnim.AimPitch, Mathf.Clamp(aimPitch / 80f, -1f, 1f), 0.05f, dt);
+            m_P.Bool(SCAnim.Reviving, reviving && mode == MoveMode.Normal);
+            if (mode == MoveMode.Climb)
+                m_P.Float(SCAnim.ClimbSpeed, SCAnim.ClimbClipLength / Mathf.Max(0.1f, motor.ClimbDuration));
 
             bool dead = mode == MoveMode.Dead;
             if (dead != m_WasDead)
@@ -133,9 +151,14 @@ namespace SonCephe.Character
         // ---------------------------------------------------------------- tetikleyiciler
         public void PlayReload() => m_P.Trigger(SCAnim.Reload);
         public void PlaySwitch() => m_P.Trigger(SCAnim.Switch);
-        public void PlayKnifeAttack() => m_P.Trigger(SCAnim.Knife);
+        public void PlayKnifeAttack() { m_P.Int(SCAnim.Variant, Random.Range(0, 2)); m_P.Trigger(SCAnim.Knife); }
         public void PlayThrow() => m_P.Trigger(SCAnim.Throw);
-        public void PlayHit() => m_P.Trigger(SCAnim.Hit);
+        public void PlayHit() { m_P.Int(SCAnim.Variant, Random.Range(0, 2)); m_P.Trigger(SCAnim.Hit); }
+        /// <summary>Üst gövde eylemi: SCAnim.UsePickup / UseHeal / UseLoot / UseDoor.</summary>
+        public void PlayUse(int useType) { m_P.Int(SCAnim.UseType, useType); m_P.Trigger(SCAnim.Use); }
+        /// <summary>Lobi/maç içi hareket: SCAnim.EmoteDance / EmoteYes / EmoteFoldArms.</summary>
+        public void PlayEmote(int id) { m_P.Int(SCAnim.EmoteId, id); m_P.Trigger(SCAnim.Emote); }
+        public void PlayRoll() => m_P.Trigger(SCAnim.Roll);
         public void PlayFire() => m_P.Trigger(SCAnim.Fire);
         public void PlayJump() => m_P.Trigger(SCAnim.Jump);
         public void PlayLookAround() => m_P.Trigger(SCAnim.LookAround);

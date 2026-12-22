@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SonCephe.Character
 {
     public enum Stance { Stand = 0, Crouch = 1, Prone = 2 }
-    public enum MoveMode { Normal = 0, Freefall = 1, Parachute = 2, Seated = 3, Dead = 4 }
+    public enum MoveMode { Normal = 0, Freefall = 1, Parachute = 2, Seated = 3, Dead = 4, Climb = 5 }
 
     /// <summary>
     /// CharacterController tabanlı hareket. Kod sürüşlü (root motion yok): hız buradan gelir, animasyon hızı
@@ -34,6 +34,22 @@ namespace SonCephe.Character
         public event Action<float> Landed;
         public event Action<Stance> StanceChanged;
         public event Action Jumped;
+        /// <summary>Tırmanma başladı: engel yüksekliği (m).</summary>
+        public event Action<float> ClimbStarted;
+
+        [Header("Tırmanma / engel aşma")]
+        [Tooltip("Bu yükseklikten alçak engeller normal zıplamayla aşılır.")]
+        public float climbMinHeight = 0.5f;
+        public float climbMaxHeight = 2.3f;
+        [Tooltip("Gövde önündeki en fazla duvar mesafesi (kapsül yarıçapına ek).")]
+        public float climbReach = 0.75f;
+        public LayerMask climbMask = ~0;
+        public bool IsClimbing => Mode == MoveMode.Climb;
+        public float ClimbHeight { get; private set; }
+        public float ClimbDuration { get; private set; } = 0.7f;
+        public float ClimbProgress { get; private set; }
+        Vector3 m_ClimbFrom, m_ClimbTo;
+        float m_ClimbT;
 
         CharacterController m_Controller;
         Vector3 m_Velocity;
@@ -98,6 +114,8 @@ namespace SonCephe.Character
             if (Stance == Stance.Prone) return TrySetStance(Stance.Crouch);
             if (Stance == Stance.Crouch) return TrySetStance(Stance.Stand);
             if (!IsGrounded || m_JumpCooldown > 0f) return false;
+            // PUBG gibi: önünde tırmanılabilir engel varsa zıplama tuşu tırmanır / engeli aşar
+            if (TryStartClimb()) return true;
             m_JumpRequest = true;
             return true;
         }
@@ -138,6 +156,74 @@ namespace SonCephe.Character
                 case MoveMode.Dead:
                     m_Velocity = new Vector3(0f, Mathf.Min(0f, m_Velocity.y), 0f);
                     break;
+                case MoveMode.Climb:
+                    m_Velocity = Vector3.zero;
+                    m_Controller.enabled = false;
+                    break;
+            }
+        }
+
+        // ------------------------------------------------------------ tırmanma
+        /// <summary>Önde tırmanılabilir bir kenar arar: duvar + üstünde düz, kapsülün sığdığı yüzey.</summary>
+        public bool FindLedge(out Vector3 top, out float height)
+        {
+            top = default; height = 0f;
+            Vector3 p = transform.position, fwd = transform.forward;
+            float r = m_Controller.radius;
+            RaycastHit wall = default;
+            bool hitWall = false;
+            for (float y = 0.3f; y <= climbMaxHeight - 0.05f && !hitWall; y += 0.3f)
+                hitWall = Physics.Raycast(p + Vector3.up * y, fwd, out wall, r + climbReach, climbMask, QueryTriggerInteraction.Ignore)
+                          && wall.normal.y < 0.5f && !wall.collider.transform.IsChildOf(transform);
+            if (!hitWall) return false;
+            Vector3 inward = -new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
+            Vector3 probe = wall.point + inward * (r + 0.12f);
+            probe.y = p.y + climbMaxHeight + 0.35f;
+            if (!Physics.Raycast(probe, Vector3.down, out var topHit, climbMaxHeight + 0.35f, climbMask, QueryTriggerInteraction.Ignore)) return false;
+            if (topHit.normal.y < 0.7f) return false;
+            height = topHit.point.y - p.y;
+            if (height < climbMinHeight || height > climbMaxHeight) return false;
+            float h = profile.standHeight;
+            Vector3 a = topHit.point + Vector3.up * (r + 0.06f), b = topHit.point + Vector3.up * Mathf.Max(r + 0.07f, h - r);
+            if (Physics.CheckCapsule(a, b, r * 0.92f, climbMask, QueryTriggerInteraction.Ignore)) return false;
+            // baş üstü boş mu (kenara kadar yükselirken tavana çarpmasın)
+            if (Physics.Raycast(p + Vector3.up * (h - 0.1f), Vector3.up, height + 0.1f, climbMask, QueryTriggerInteraction.Ignore)) return false;
+            top = topHit.point;
+            return true;
+        }
+
+        public bool TryStartClimb()
+        {
+            if (Mode != MoveMode.Normal || Stance != Stance.Stand || !IsGrounded) return false;
+            if (!FindLedge(out var top, out float h)) return false;
+            m_ClimbFrom = transform.position;
+            m_ClimbTo = top;
+            ClimbHeight = h;
+            // alçak engel hızlı aşılır, yüksek duvara tırmanmak daha uzun sürer (klip hızı buna göre ayarlanır)
+            ClimbDuration = Mathf.Lerp(0.55f, 1.15f, Mathf.InverseLerp(climbMinHeight, climbMaxHeight, h));
+            m_ClimbT = 0f;
+            ClimbProgress = 0f;
+            SetMode(MoveMode.Climb);
+            ClimbStarted?.Invoke(h);
+            return true;
+        }
+
+        void UpdateClimb(float dt)
+        {
+            m_ClimbT += dt / Mathf.Max(0.1f, ClimbDuration);
+            float t = Mathf.Clamp01(m_ClimbT);
+            ClimbProgress = t;
+            // önce kendini yukarı çek, kenarı geçince öne geç: duvarın içinden geçmez
+            float up = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.7f));
+            float fw = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.55f) / 0.45f));
+            transform.position = new Vector3(Mathf.Lerp(m_ClimbFrom.x, m_ClimbTo.x, fw), Mathf.Lerp(m_ClimbFrom.y, m_ClimbTo.y, up),
+                                             Mathf.Lerp(m_ClimbFrom.z, m_ClimbTo.z, fw));
+            if (t >= 1f)
+            {
+                SetMode(MoveMode.Normal);
+                m_FallStartY = transform.position.y;
+                IsGrounded = true;
+                m_JumpCooldown = 0.2f;
             }
         }
 
@@ -170,6 +256,7 @@ namespace SonCephe.Character
                 case MoveMode.Freefall: UpdateFreefall(dt); break;
                 case MoveMode.Parachute: UpdateParachute(dt); break;
                 case MoveMode.Dead: UpdateDead(dt); break;
+                case MoveMode.Climb: UpdateClimb(dt); break;
             }
         }
 

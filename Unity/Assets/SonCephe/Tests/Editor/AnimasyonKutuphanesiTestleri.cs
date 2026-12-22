@@ -1,0 +1,95 @@
+using System.IO;
+using NUnit.Framework;
+using SonCephe.Character;
+using SonCephe.EditorTools;
+using UnityEditor;
+using UnityEngine;
+
+namespace SonCephe.Tests
+{
+    /// <summary>Ortak animasyon kütüphanesi (Quaternius CC0 + CMU mocap): dosya, rapor, hızlar, avatar ve Animator bağlantıları.</summary>
+    public class AnimasyonKutuphanesiTestleri
+    {
+        static readonly string[] Gerekli =
+        {
+            "Idle", "Walk_F", "Walk_B", "Walk_L", "Walk_R", "Run_F", "Sprint_F",
+            "Crouch_Idle", "Crouch_Walk_F",
+            "Jump_Start", "Jump_Air", "Jump_Land", "Climb_1m", "Roll",
+            "Pistol_Hold", "Pistol_Aim", "Pistol_Aim_Up", "Pistol_Aim_Down", "Pistol_Fire", "Pistol_Reload",
+            "Death_Back", "Death_Forward", "Hit_Chest", "Hit_Head", "Get_Up_Prone",
+            "Vehicle_Driver", "Vehicle_Passenger", "Seat_Enter", "Seat_Exit", "Revive_Kneel", "Heal_Use", "Pickup",
+        };
+
+        [Test]
+        public void KutuphaneVeRaporVar()
+        {
+            Assert.IsTrue(File.Exists(SCAnimLibrary.ModelPath), SCAnimLibrary.ModelPath);
+            Assert.IsTrue(File.Exists(SCAnimLibrary.ReportPath), SCAnimLibrary.ReportPath);
+            SCAnimLibrary.ClearCache();
+            foreach (var n in Gerekli) Assert.IsNotNull(SCAnimLibrary.Find(n), "raporda yok: " + n);
+        }
+
+        [Test]
+        public void YuruyusHizlariMantikli()
+        {
+            SCAnimLibrary.ClearCache();
+            Assert.That(SCAnimLibrary.NaturalVelocity("Walk_F").z, Is.InRange(0.6f, 1.8f));
+            Assert.Less(SCAnimLibrary.NaturalVelocity("Walk_B").z, -0.5f);
+            Assert.Less(SCAnimLibrary.NaturalVelocity("Walk_L").x, -0.4f);
+            Assert.Greater(SCAnimLibrary.NaturalVelocity("Walk_R").x, 0.4f);
+            Assert.Greater(SCAnimLibrary.NaturalVelocity("Sprint_F").z, SCAnimLibrary.NaturalVelocity("Run_F").z);
+            Assert.Greater(SCAnimLibrary.NaturalVelocity("Run_F").z, SCAnimLibrary.NaturalVelocity("Walk_F").z);
+            Assert.IsTrue(SCAnimLibrary.IsLoop("Walk_F"));
+            Assert.IsFalse(SCAnimLibrary.IsLoop("Climb_1m"));
+        }
+
+        [Test]
+        public void KutuphaneHumanoidVeKlipleriIceAktarildi()
+        {
+            var avatar = SCAvatarTools.LoadAvatar(SCAnimLibrary.ModelPath);
+            Assert.IsNotNull(avatar, "avatar yok — Son Cephe/Araçlar/Animasyon Kütüphanesini Kur");
+            Assert.IsTrue(avatar.isValid && avatar.isHuman);
+            var clips = SCAnimatorBuilder.LoadClips(SCAnimLibrary.ModelPath);
+            foreach (var n in Gerekli) Assert.IsTrue(clips.ContainsKey(n), "klip içe aktarılmadı: " + n);
+            // klip adı yetmez: hareketli klibin eğrileri gerçekten değişmeli (boş/sabit dışa aktarma yakalanır)
+            foreach (var n in new[] { "Walk_F", "Run_F", "Sprint_F", "Climb_1m", "Death_Back" })
+            {
+                float range = 0f;
+                foreach (var b in AnimationUtility.GetCurveBindings(clips[n]))
+                {
+                    var c = AnimationUtility.GetEditorCurve(clips[n], b);
+                    float lo = float.MaxValue, hi = float.MinValue;
+                    foreach (var k in c.keys) { lo = Mathf.Min(lo, k.value); hi = Mathf.Max(hi, k.value); }
+                    range = Mathf.Max(range, hi - lo);
+                }
+                Assert.Greater(range, 0.2f, "klip hareketsiz: " + n);
+            }
+        }
+
+        [Test]
+        public void AnimatorKutuphaneDurumlariniIceriyor()
+        {
+            var r = SCAnimatorBuilder.BuildHuman();
+            Assert.Greater(r.fromLibrary.Count, 30);
+            var c = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(SCAnimatorBuilder.HumanControllerPath);
+            Assert.IsNotNull(c);
+            bool climb = false, roll = false;
+            foreach (var st in c.layers[0].stateMachine.states)
+            {
+                climb |= st.state.name == "Tirmanma";
+                roll |= st.state.name == "Yuvarlanma";
+            }
+            Assert.IsTrue(climb, "Tirmanma durumu yok");
+            Assert.IsTrue(roll, "Yuvarlanma durumu yok");
+            foreach (var p in new[] { SCAnim.P_AimPitch, SCAnim.P_ClimbSpeed, SCAnim.P_UseType, SCAnim.T_Use, SCAnim.T_Roll })
+                Assert.IsTrue(System.Array.Exists(c.parameters, x => x.name == p), "parametre yok: " + p);
+        }
+
+        [Test]
+        public void TirmanmaModuSirali()
+        {
+            Assert.AreEqual(5, (int)MoveMode.Climb);
+            Assert.Greater(SCAnim.ClimbClipLength, 0.3f);
+        }
+    }
+}

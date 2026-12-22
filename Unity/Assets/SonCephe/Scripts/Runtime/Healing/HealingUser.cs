@@ -71,6 +71,8 @@ namespace SonCephe.Healing
             m_Item = spec; m_Elapsed = 0f; IsHealing = true;
             LastMessage = spec.displayName + " kullanılıyor…";
             Started?.Invoke(spec);
+            var anim = GetComponent<CharacterAnimatorDriver>();
+            if (anim != null) anim.PlayUse(SCAnim.UseHeal);
             return true;
         }
 

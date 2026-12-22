@@ -1,0 +1,370 @@
+{
+ "target_glb": "Kaynak/Erkek_hedef.glb",
+ "real_scale": 1.8387,
+ "cmu_dir": "Kaynak/CMU",
+ "sources": {
+  "UAL1": "Kaynak/Quaternius/UAL1_Standard.fbx",
+  "UAL2": "Kaynak/Quaternius/UAL2_Standard.fbx"
+ },
+ "out_glb": "Cikti/SC_AnimKutuphanesi.glb",
+ "out_fbx": "../../Assets/SonCephe/Art/Animations/Kutuphane/SC_AnimKutuphanesi.fbx",
+ "report": "../../Assets/SonCephe/Art/Animations/Kutuphane/SC_AnimKutuphanesi_rapor.json",
+ "clips": [
+  {
+   "name": "Idle",
+   "src": "UAL1",
+   "take": "Idle_Loop",
+   "loop": true
+  },
+  {
+   "name": "Walk_F",
+   "src": "UAL1",
+   "take": "Walk_Loop",
+   "loop": true
+  },
+  {
+   "name": "Run_F",
+   "src": "UAL1",
+   "take": "Jog_Fwd_Loop",
+   "loop": true
+  },
+  {
+   "name": "Sprint_F",
+   "src": "UAL1",
+   "take": "Sprint_Loop",
+   "loop": true
+  },
+  {
+   "name": "Crouch_Idle",
+   "src": "UAL1",
+   "take": "Crouch_Idle_Loop",
+   "loop": true
+  },
+  {
+   "name": "Crouch_Walk_F",
+   "src": "UAL1",
+   "take": "Crouch_Fwd_Loop",
+   "loop": true
+  },
+  {
+   "name": "Jump_Start",
+   "src": "UAL1",
+   "take": "Jump_Start",
+   "loop": false
+  },
+  {
+   "name": "Jump_Air",
+   "src": "UAL1",
+   "take": "Jump_Loop",
+   "loop": true
+  },
+  {
+   "name": "Jump_Land",
+   "src": "UAL1",
+   "take": "Jump_Land",
+   "loop": false
+  },
+  {
+   "name": "Pistol_Hold",
+   "src": "UAL1",
+   "take": "Pistol_Idle_Loop",
+   "loop": true
+  },
+  {
+   "name": "Pistol_Aim",
+   "src": "UAL1",
+   "take": "Pistol_Aim_Neutral",
+   "loop": true
+  },
+  {
+   "name": "Pistol_Aim_Up",
+   "src": "UAL1",
+   "take": "Pistol_Aim_Up",
+   "loop": true
+  },
+  {
+   "name": "Pistol_Aim_Down",
+   "src": "UAL1",
+   "take": "Pistol_Aim_Down",
+   "loop": true
+  },
+  {
+   "name": "Pistol_Fire",
+   "src": "UAL1",
+   "take": "Pistol_Shoot",
+   "loop": false
+  },
+  {
+   "name": "Pistol_Reload",
+   "src": "UAL1",
+   "take": "Pistol_Reload",
+   "loop": false
+  },
+  {
+   "name": "Roll",
+   "src": "UAL1",
+   "take": "Roll",
+   "loop": false
+  },
+  {
+   "name": "Death_Back",
+   "src": "UAL1",
+   "take": "Death01",
+   "loop": false
+  },
+  {
+   "name": "Hit_Chest",
+   "src": "UAL1",
+   "take": "Hit_Chest",
+   "loop": false
+  },
+  {
+   "name": "Hit_Head",
+   "src": "UAL1",
+   "take": "Hit_Head",
+   "loop": false
+  },
+  {
+   "name": "Vehicle_Driver",
+   "src": "UAL1",
+   "take": "Driving_Loop",
+   "loop": true
+  },
+  {
+   "name": "Vehicle_Passenger",
+   "src": "UAL1",
+   "take": "Sitting_Idle_Loop",
+   "loop": true
+  },
+  {
+   "name": "Seat_Enter",
+   "src": "UAL1",
+   "take": "Sitting_Enter",
+   "loop": false
+  },
+  {
+   "name": "Seat_Exit",
+   "src": "UAL1",
+   "take": "Sitting_Exit",
+   "loop": false
+  },
+  {
+   "name": "Interact",
+   "src": "UAL1",
+   "take": "Interact",
+   "loop": false
+  },
+  {
+   "name": "Pickup",
+   "src": "UAL1",
+   "take": "PickUp_Table",
+   "loop": false
+  },
+  {
+   "name": "Revive_Kneel",
+   "src": "UAL1",
+   "take": "Fixing_Kneeling",
+   "loop": false
+  },
+  {
+   "name": "Punch_Jab",
+   "src": "UAL1",
+   "take": "Punch_Jab",
+   "loop": false
+  },
+  {
+   "name": "Punch_Cross",
+   "src": "UAL1",
+   "take": "Punch_Cross",
+   "loop": false
+  },
+  {
+   "name": "Swim_F",
+   "src": "UAL1",
+   "take": "Swim_Fwd_Loop",
+   "loop": true
+  },
+  {
+   "name": "Swim_Idle",
+   "src": "UAL1",
+   "take": "Swim_Idle_Loop",
+   "loop": true
+  },
+  {
+   "name": "Emote_Dance",
+   "src": "UAL1",
+   "take": "Dance_Loop",
+   "loop": true
+  },
+  {
+   "name": "Door_Push",
+   "src": "UAL1",
+   "take": "Push_Loop",
+   "loop": true
+  },
+  {
+   "name": "Climb_1m",
+   "src": "UAL2",
+   "take": "ClimbUp_1m",
+   "loop": false
+  },
+  {
+   "name": "Hit_Knockback",
+   "src": "UAL2",
+   "take": "Hit_Knockback",
+   "loop": false
+  },
+  {
+   "name": "Get_Up_Back",
+   "src": "UAL2",
+   "take": "LayToIdle",
+   "loop": false
+  },
+  {
+   "name": "Heal_Use",
+   "src": "UAL2",
+   "take": "Consume",
+   "loop": false
+  },
+  {
+   "name": "Loot_Open",
+   "src": "UAL2",
+   "take": "Chest_Open",
+   "loop": false
+  },
+  {
+   "name": "Grenade_Throw",
+   "src": "UAL2",
+   "take": "OverhandThrow",
+   "loop": false
+  },
+  {
+   "name": "Slide_Start",
+   "src": "UAL2",
+   "take": "Slide_Start",
+   "loop": false
+  },
+  {
+   "name": "Slide_Loop",
+   "src": "UAL2",
+   "take": "Slide_Loop",
+   "loop": true
+  },
+  {
+   "name": "Slide_Exit",
+   "src": "UAL2",
+   "take": "Slide_Exit",
+   "loop": false
+  },
+  {
+   "name": "Zombie_Idle",
+   "src": "UAL2",
+   "take": "Zombie_Idle_Loop",
+   "loop": true
+  },
+  {
+   "name": "Zombie_Attack",
+   "src": "UAL2",
+   "take": "Zombie_Scratch",
+   "loop": false
+  },
+  {
+   "name": "Zombie_Walk",
+   "src": "UAL2",
+   "take": "Zombie_Walk_Fwd_Loop",
+   "loop": true
+  },
+  {
+   "name": "Lobby_FoldArms",
+   "src": "UAL2",
+   "take": "Idle_FoldArms_Loop",
+   "loop": true
+  },
+  {
+   "name": "Emote_Yes",
+   "src": "UAL2",
+   "take": "Yes",
+   "loop": false
+  },
+  {
+   "name": "Walk_L",
+   "src": "CMU",
+   "take": "143_40",
+   "loop": true,
+   "dir": "L"
+  },
+  {
+   "name": "Walk_R",
+   "src": "CMU",
+   "take": "143_40",
+   "loop": true,
+   "dir": "R"
+  },
+  {
+   "name": "Walk_B",
+   "src": "CMU",
+   "take": "143_39",
+   "loop": true,
+   "dir": "B"
+  },
+  {
+   "name": "Crouch_Walk_B",
+   "src": "CMU",
+   "take": "136_11",
+   "loop": true,
+   "dir": "B",
+   "min_speed": 0.15
+  },
+  {
+   "name": "Crouch_Walk_L",
+   "src": "CMU",
+   "take": "139_14",
+   "loop": true,
+   "dir": "L",
+   "min_speed": 0.15
+  },
+  {
+   "name": "Crouch_Walk_R",
+   "src": "CMU",
+   "take": "139_14",
+   "loop": true,
+   "dir": "R",
+   "min_speed": 0.15
+  },
+  {
+   "name": "Downed_Crawl",
+   "src": "CMU",
+   "take": "111_03",
+   "loop": true,
+   "dir": "F",
+   "cycle": [
+    0.8,
+    2.2
+   ],
+   "min_speed": 0.1
+  },
+  {
+   "name": "Walk_Wounded",
+   "src": "CMU",
+   "take": "77_19",
+   "loop": true,
+   "dir": "F",
+   "cycle": [
+    0.9,
+    2.0
+   ]
+  },
+  {
+   "name": "Get_Up_Prone",
+   "src": "CMU",
+   "take": "140_01",
+   "auto_trim": true
+  },
+  {
+   "name": "Death_Forward",
+   "src": "CMU",
+   "take": "90_16",
+   "auto_trim": true
+  }
+ ]
+}

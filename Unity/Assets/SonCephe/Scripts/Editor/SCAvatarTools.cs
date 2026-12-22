@@ -22,9 +22,11 @@ namespace SonCephe.EditorTools
         public static string ValidateAndFix(bool fix)
         {
             var sb = new StringBuilder();
-            foreach (var n in SCPaths.Humans)
+            var paths = new List<(string name, string path)>();
+            foreach (var n in SCPaths.Humans) paths.Add((n, SCPaths.ModelPath(n)));
+            if (SCAnimLibrary.Exists) paths.Add(("Animasyon kütüphanesi", SCAnimLibrary.ModelPath));
+            foreach (var (n, path) in paths)
             {
-                string path = SCPaths.ModelPath(n);
                 var avatar = LoadAvatar(path);
                 bool ok = avatar != null && avatar.isValid && avatar.isHuman;
                 if (!ok && fix)

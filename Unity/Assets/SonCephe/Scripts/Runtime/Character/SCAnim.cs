@@ -12,6 +12,10 @@ namespace SonCephe.Character
         public const string T_Jump = "Jump", T_Reload = "Reload", T_Switch = "Switch", T_Knife = "KnifeAttack", T_Throw = "Throw";
         public const string T_Hit = "Hit", T_LookAround = "LookAround", T_Fire = "Fire", T_Revive = "Revive";
         public const string P_DeathType = "DeathType";
+        // Animasyon kütüphanesi (Quaternius CC0 + CMU mocap) ile gelenler
+        public const string P_AimPitch = "AimPitch", P_Variant = "Variant", P_UseType = "UseType", P_EmoteId = "EmoteId";
+        public const string P_Reviving = "Reviving", P_ClimbSpeed = "ClimbSpeed";
+        public const string T_Use = "Use", T_Emote = "Emote", T_Roll = "Roll";
         // Köpek
         public const string P_Sit = "Sit", T_Bark = "Bark";
 
@@ -25,6 +29,17 @@ namespace SonCephe.Character
         public static readonly int Knife = Animator.StringToHash(T_Knife), Throw = Animator.StringToHash(T_Throw), Hit = Animator.StringToHash(T_Hit);
         public static readonly int LookAround = Animator.StringToHash(T_LookAround), Fire = Animator.StringToHash(T_Fire), Revive = Animator.StringToHash(T_Revive);
         public static readonly int DeathType = Animator.StringToHash(P_DeathType);
+        public static readonly int AimPitch = Animator.StringToHash(P_AimPitch), Variant = Animator.StringToHash(P_Variant);
+        public static readonly int UseType = Animator.StringToHash(P_UseType), EmoteId = Animator.StringToHash(P_EmoteId);
+        public static readonly int Reviving = Animator.StringToHash(P_Reviving), ClimbSpeed = Animator.StringToHash(P_ClimbSpeed);
+        public static readonly int Use = Animator.StringToHash(T_Use), Emote = Animator.StringToHash(T_Emote), Roll = Animator.StringToHash(T_Roll);
+
+        /// <summary>UseType değerleri (üst gövde eylemleri).</summary>
+        public const int UsePickup = 0, UseHeal = 1, UseLoot = 2, UseDoor = 3;
+        /// <summary>EmoteId değerleri.</summary>
+        public const int EmoteDance = 0, EmoteYes = 1, EmoteFoldArms = 2;
+        /// <summary>Tırmanma klibinin süresi (sn, Climb_1m). Hız çarpanı = bu / gerçek tırmanma süresi.</summary>
+        public const float ClimbClipLength = 0.667f;
         public static readonly int Sit = Animator.StringToHash(P_Sit), Bark = Animator.StringToHash(T_Bark);
 
         // Durum etiketleri (üst gövde katmanı)

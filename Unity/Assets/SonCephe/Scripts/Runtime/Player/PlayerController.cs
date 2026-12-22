@@ -100,7 +100,7 @@ namespace SonCephe.Player
             m_Lean = Mathf.MoveTowards(m_Lean, leanIn, dt * 5f);
             rig.Lean = m_Lean;
             if (ik != null) ik.lean = m_Lean;
-            if (animDriver != null) animDriver.lean = m_Lean;
+            if (animDriver != null) { animDriver.lean = m_Lean; animDriver.aimPitch = -rig.Pitch; } // kamera aşağı +, animasyon yukarı +
 
             // ---------------- nişan
             bool aim;

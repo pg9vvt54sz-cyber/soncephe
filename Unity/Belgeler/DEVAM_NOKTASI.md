@@ -184,3 +184,10 @@ TAMAMLANDI (entegrasyon: Editor/SCPhase3Integration.cs; HUD bağlantısı: Runti
 - Gerçek silah sesleri (CC0, The Free Firearm Sound Library): ates_m416, ates_akm, sarjor_degistir, bos_tetik (+ tabanca/pompalı/keskin dosyaları). Lisans: s/SES_LISANS.md. Araç/uçak/patlama sesleri hâlâ sentez (gerçek CC0 kayıt bulunamadı).
 - Performans (swiftshader ölçümü): kare başına 450–800 çizim çağrısı, 2,6–3,5 milyon üçgen (gölge dahil); evlerin payı ~%12, asıl yük Tripo modelleri ve karakterler.
 - Testler: scratchpad/web/t21–t27.cjs (repo: Gelistirme/WebOyun/).
+
+## Animasyon sistemi (2026-12-22, web v13)
+
+- 56 gerçek klip (Quaternius CC0 + CMU mocap) Erkek iskeletine aktarıldı. Ayrıntı ve lisans: `Tools/Animasyon/BENIOKU.md`.
+- Unity: `SCAnimLibrary.cs`, menü **Son Cephe → Araçlar → Animasyon Kütüphanesini Kur**. Yalnız derleme kontrolü yapıldı; Unity Editor'da ÇALIŞTIRILMADI.
+- Web v13: yön yürüyüşleri, koşu/depar, tırmanma (zıplama tuşu, 0,5-2,3 m), iniş/yuvarlanma, ölüm çeşitleri, iyileştirme, kaldırma. Tüfek duruşu (`rifleStance`, `leftPalm`). İki oyuncuyla sunucuda denendi.
+- Eksik: yatarak ateş/şarjör, yönlü hasar, merdiven, pencereden geçme, araca binme/inme (web), tabanca (web'de tabanca yok), yüzme, kask/bandaj, 180° dönüş. Mixamo için kullanıcının Adobe hesabı gerekir.

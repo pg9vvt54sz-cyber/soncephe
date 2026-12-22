@@ -35,6 +35,8 @@ namespace SonCephe.EditorTools
         {
             public float standMax, crouchMax, proneMax;
             public List<string> missing;
+            /// <summary>Ortak animasyon kütüphanesinden (gerçek mocap / elle animasyon) gelen klipler.</summary>
+            public List<string> fromLibrary;
         }
 
         public static Dictionary<string, AnimationClip> LoadClips(string modelPath)
@@ -46,6 +48,9 @@ namespace SonCephe.EditorTools
             return d;
         }
 
+        /// <summary>Humanoid normalize birimi (Erkek avatarının humanScale'i): m/sn → blend tree birimi.</summary>
+        static float s_Norm = 1f;
+
         static Vector3 Speed(Dictionary<string, AnimationClip> clips, string name)
         {
             if (clips.TryGetValue(name, out var c))
@@ -53,7 +58,38 @@ namespace SonCephe.EditorTools
                 Vector3 v = c.averageSpeed;
                 if (v.sqrMagnitude > 1e-4f) return v;
             }
+            Vector3 lib = SCAnimLibrary.NaturalVelocity(name);
+            if (lib.sqrMagnitude > 1e-4f) return lib / s_Norm;
             return FallbackSpeed.TryGetValue(name, out var f) ? f : Vector3.zero;
+        }
+
+        /// <summary>Avatar.humanScale (Unity sürümüne göre özellik olmayabilir: yansıma ile okunur, yoksa 1).</summary>
+        static float HumanScale(Avatar a)
+        {
+            if (a == null || !a.isHuman) return 1f;
+            var p = typeof(Avatar).GetProperty("humanScale");
+            if (p != null && p.GetValue(a) is float f && f > 0.01f) return f;
+            return 1f;
+        }
+
+        static AnimationClip Opt(Dictionary<string, AnimationClip> clips, string name) => clips.TryGetValue(name, out var c) ? c : null;
+
+        static LocomotionProfile Profile()
+        {
+            foreach (var g in AssetDatabase.FindAssets("t:LocomotionProfile"))
+            {
+                var p = AssetDatabase.LoadAssetAtPath<LocomotionProfile>(AssetDatabase.GUIDToAssetPath(g));
+                if (p != null) return p;
+            }
+            return ScriptableObject.CreateInstance<LocomotionProfile>();
+        }
+
+        /// <summary>Klibi oyunun hızına yerleştirir; oynatma hızı doğal hızına oranlanır → ayak kaymaz.</summary>
+        static void AddAtSpeed(BlendTree tree, AnimationClip clip, Vector2 dir, float gameSpeed, float naturalSpeed, bool mirror = false)
+        {
+            if (clip == null || naturalSpeed < 0.05f) return;
+            float ts = Mathf.Clamp(gameSpeed / naturalSpeed, 0.4f, 2.6f);
+            AddChild(tree, clip, dir.normalized * gameSpeed, ts, mirror);
         }
 
         static AnimatorController NewController(string path)
@@ -156,8 +192,11 @@ namespace SonCephe.EditorTools
         // ================================================================== İNSAN
         public static Result BuildHuman()
         {
-            var res = new Result { missing = new List<string>() };
-            var clips = LoadClips(SCPaths.ModelPath("Erkek"));
+            var res = new Result { missing = new List<string>(), fromLibrary = new List<string>() };
+            var clips = SCAnimLibrary.MergedHumanClips(res.fromLibrary);
+            var erkekAvatar = SCAvatarTools.LoadAvatar(SCPaths.ModelPath("Erkek"));
+            s_Norm = HumanScale(erkekAvatar);
+            var prof = Profile();
             var miss = res.missing;
             var c = NewController(HumanControllerPath);
 
@@ -175,7 +214,13 @@ namespace SonCephe.EditorTools
             P(c, SCAnim.P_Sprint, AnimatorControllerParameterType.Bool);
             P(c, SCAnim.P_Lean, AnimatorControllerParameterType.Float);
             P(c, SCAnim.P_DeathType, AnimatorControllerParameterType.Int);
-            foreach (var trig in new[] { SCAnim.T_Jump, SCAnim.T_Reload, SCAnim.T_Switch, SCAnim.T_Knife, SCAnim.T_Throw, SCAnim.T_Hit, SCAnim.T_LookAround, SCAnim.T_Fire, SCAnim.T_Revive })
+            P(c, SCAnim.P_AimPitch, AnimatorControllerParameterType.Float);
+            P(c, SCAnim.P_Variant, AnimatorControllerParameterType.Int);
+            P(c, SCAnim.P_UseType, AnimatorControllerParameterType.Int);
+            P(c, SCAnim.P_EmoteId, AnimatorControllerParameterType.Int);
+            P(c, SCAnim.P_Reviving, AnimatorControllerParameterType.Bool);
+            P(c, SCAnim.P_ClimbSpeed, AnimatorControllerParameterType.Float, 1f);
+            foreach (var trig in new[] { SCAnim.T_Jump, SCAnim.T_Reload, SCAnim.T_Switch, SCAnim.T_Knife, SCAnim.T_Throw, SCAnim.T_Hit, SCAnim.T_LookAround, SCAnim.T_Fire, SCAnim.T_Revive, SCAnim.T_Use, SCAnim.T_Emote, SCAnim.T_Roll })
                 P(c, trig, AnimatorControllerParameterType.Trigger);
 
             // ---------------- temel katman
@@ -193,25 +238,46 @@ namespace SonCephe.EditorTools
             var stand = Tree(c, "Ayakta", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ);
             AddChild(stand, C(clips, "Idle", miss), Vector2.zero);
             var walkClip = C(clips, "Walk_F", miss); var strafeClip = C(clips, "Walk_L", miss); var runClip = C(clips, "Run_F", miss);
+            var strafeR = Opt(clips, "Walk_R"); var walkB = Opt(clips, "Walk_B"); var sprintClip = Opt(clips, "Sprint_F");
+            Vector3 walkR = strafeR != null ? Speed(clips, "Walk_R") : new Vector3(-walkL.x, 0f, walkL.z);
+            Vector3 walkBk = walkB != null ? Speed(clips, "Walk_B") : -walkF;
+            // yürüme hızları: klibin kendi (ayak kaymayan) hızı
             AddChild(stand, walkClip, XZ(walkF));
-            AddChild(stand, walkClip, -XZ(walkF), -1f);
+            if (walkB != null) AddChild(stand, walkB, XZ(walkBk)); else AddChild(stand, walkClip, -XZ(walkF), -1f);
             AddChild(stand, strafeClip, XZ(walkL));
-            AddChild(stand, strafeClip, new Vector2(-walkL.x, walkL.z), 1f, true);
-            AddChild(stand, runClip, XZ(runF));
-            AddChild(stand, runClip, XZ(runF) * sprintMul, sprintMul);
-            AddChild(stand, walkClip, -XZ(walkF) * sideRunMul, -sideRunMul);
-            AddChild(stand, strafeClip, XZ(walkL) * sideRunMul, sideRunMul);
-            AddChild(stand, strafeClip, new Vector2(-walkL.x, walkL.z) * sideRunMul, sideRunMul, true);
-            res.standMax = runF.magnitude * sprintMul;
+            if (strafeR != null) AddChild(stand, strafeR, XZ(walkR)); else AddChild(stand, strafeClip, XZ(walkR), 1f, true);
+            // koşu/depar: oyunun hızlarında (LocomotionProfile), oynatma hızı doğal hıza oranlı
+            float runG = prof.runSpeed / s_Norm, sprintG = prof.sprintSpeed / s_Norm;
+            AddAtSpeed(stand, runClip, Vector2.up, runG, runF.magnitude);
+            if (sprintClip != null) AddAtSpeed(stand, sprintClip, Vector2.up, sprintG, Speed(clips, "Sprint_F").magnitude);
+            else AddChild(stand, runClip, XZ(runF) * sprintMul, sprintMul);
+            float sideG = runG * prof.strafeMultiplier, backG = runG * prof.backwardMultiplier;
+            AddAtSpeed(stand, strafeClip, XZ(walkL), sideG, walkL.magnitude);
+            if (strafeR != null) AddAtSpeed(stand, strafeR, XZ(walkR), sideG, walkR.magnitude);
+            else AddAtSpeed(stand, strafeClip, XZ(walkR), sideG, walkL.magnitude, true);
+            if (walkB != null) AddAtSpeed(stand, walkB, XZ(walkBk), backG, walkBk.magnitude);
+            else AddChild(stand, walkClip, -XZ(walkF) * sideRunMul, -sideRunMul);
+            res.standMax = sprintClip != null ? sprintG : runF.magnitude * sprintMul;
 
             var crouch = Tree(c, "Comelme", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ);
             var cw = C(clips, "Crouch_Walk_F", miss); var cl = C(clips, "Crouch_Walk_L", miss);
+            var cr2 = Opt(clips, "Crouch_Walk_R"); var cb = Opt(clips, "Crouch_Walk_B");
+            Vector3 cwR = cr2 != null ? Speed(clips, "Crouch_Walk_R") : new Vector3(-cwL.x, 0f, cwL.z);
+            Vector3 cwB = cb != null ? Speed(clips, "Crouch_Walk_B") : -cwF;
             AddChild(crouch, C(clips, "Crouch_Idle", miss), Vector2.zero);
             AddChild(crouch, cw, XZ(cwF));
-            AddChild(crouch, cw, -XZ(cwF), -1f);
+            if (cb != null) AddChild(crouch, cb, XZ(cwB)); else AddChild(crouch, cw, -XZ(cwF), -1f);
             AddChild(crouch, cl, XZ(cwL));
-            AddChild(crouch, cl, new Vector2(-cwL.x, cwL.z), 1f, true);
-            res.crouchMax = Mathf.Max(cwF.magnitude, 0.1f);
+            if (cr2 != null) AddChild(crouch, cr2, XZ(cwR)); else AddChild(crouch, cl, XZ(cwR), 1f, true);
+            float crouchG = prof.crouchSpeed / s_Norm;
+            if (crouchG > cwF.magnitude * 1.15f)
+            {
+                AddAtSpeed(crouch, cw, Vector2.up, crouchG, cwF.magnitude);
+                AddAtSpeed(crouch, cl, XZ(cwL), crouchG * prof.strafeMultiplier, cwL.magnitude);
+                if (cr2 != null) AddAtSpeed(crouch, cr2, XZ(cwR), crouchG * prof.strafeMultiplier, cwR.magnitude);
+                if (cb != null) AddAtSpeed(crouch, cb, XZ(cwB), crouchG * prof.backwardMultiplier, cwB.magnitude);
+            }
+            res.crouchMax = Mathf.Max(crouchG, cwF.magnitude, 0.1f);
 
             var prone = Tree(c, "Yatma", BlendTreeType.Simple1D, SCAnim.P_MoveZ);
             var cr = C(clips, "Prone_Crawl_F", miss);
@@ -228,6 +294,12 @@ namespace SonCephe.EditorTools
             sm.defaultState = sStand;
 
             var sJumpStart = S(sm, "Zipla_Basla", C(clips, "Jump_Start", miss), new Vector2(600, -120));
+            if (res.fromLibrary.Contains("Jump_Start"))
+            {
+                // Quaternius Jump_Start hazırlık çömelmesiyle başlar; zıplama kuvveti anında uygulandığı için kalkıştan başlat
+                sJumpStart.cycleOffset = 0.22f;
+                sJumpStart.speed = 1.3f;
+            }
             var sAir = S(sm, "Havada", C(clips, "Jump_Air", miss), new Vector2(850, -120));
             var sLand = S(sm, "Inis", C(clips, "Jump_Land", miss), new Vector2(850, 0));
             var sLook = S(sm, "Etrafa_Bak", C(clips, "Idle_LookAround", miss), new Vector2(0, -120));
@@ -247,7 +319,7 @@ namespace SonCephe.EditorTools
 
             // zıplama / düşme
             T(sStand, sJumpStart, 0.08f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Jump);
-            T(sJumpStart, sAir, 0.1f, true, 0.85f);
+            T(sJumpStart, sAir, 0.1f, true, res.fromLibrary.Contains("Jump_Start") ? 0.55f : 0.85f);
             var tStandFall = T(sStand, sAir, 0.2f);
             tStandFall.AddCondition(AnimatorConditionMode.IfNot, 0, SCAnim.P_Grounded);
             tStandFall.AddCondition(AnimatorConditionMode.Less, -2.5f, SCAnim.P_VertSpeed);
@@ -275,19 +347,123 @@ namespace SonCephe.EditorTools
             // modlar (Any State)
             Any(sm, sFree, 0.3f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Freefall, SCAnim.P_Mode);
             Any(sm, sChute, 0.4f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Parachute, SCAnim.P_Mode);
-            var tDrv = Any(sm, sDriver, 0.3f);
-            tDrv.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Seated, SCAnim.P_Mode);
-            tDrv.AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Seat);
-            var tPas = Any(sm, sPass, 0.3f);
-            tPas.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Seated, SCAnim.P_Mode);
-            tPas.AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Seat);
-            Any(sm, sDeath, 0.15f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Dead, SCAnim.P_Mode);
-            T(sDeath, sStand, 0.4f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Revive);
+            var seatEnter = Opt(clips, "Seat_Enter");
+            if (seatEnter != null)
+            {
+                // koltuğa oturma hareketi (Quaternius Sitting_Enter), sonra koltuk pozu
+                var sEnter = S(sm, "Koltuga_Otur", seatEnter, new Vector2(0, 480));
+                sEnter.speed = 1.6f;
+                // Any State değil: koltuk pozundayken (Seated sürerken) oturma hareketi tekrar başlamasın
+                foreach (var from in new[] { sStand, sCrouch, sProne, sAir, sLand, sJumpStart, sLook, sFree, sChute })
+                    T(from, sEnter, 0.15f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Seated, SCAnim.P_Mode);
+                T(sEnter, sDriver, 0.2f, true, 0.8f).AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Seat);
+                T(sEnter, sPass, 0.2f, true, 0.8f).AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Seat);
+                T(sEnter, sStand, 0.2f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+            }
+            else
+            {
+                var tDrv = Any(sm, sDriver, 0.3f);
+                tDrv.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Seated, SCAnim.P_Mode);
+                tDrv.AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Seat);
+                var tPas = Any(sm, sPass, 0.3f);
+                tPas.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Seated, SCAnim.P_Mode);
+                tPas.AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Seat);
+            }
+            var deaths = new List<AnimatorState> { sDeath };
+            var tDeath0 = Any(sm, sDeath, 0.15f);
+            tDeath0.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Dead, SCAnim.P_Mode);
+            var deathBack = Opt(clips, "Death_Back"); var knock = Opt(clips, "Hit_Knockback");
+            if (deathBack != null || knock != null) tDeath0.AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_DeathType);
+            int di = 1;
+            foreach (var (clip, name) in new[] { (deathBack, "Olum_Arkaya"), (knock ?? deathBack, "Olum_Patlama") })
+            {
+                if (clip == null) { di++; continue; }
+                var sd = S(sm, name, clip, new Vector2(600, 240 + di * 60));
+                var td = Any(sm, sd, 0.12f);
+                td.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Dead, SCAnim.P_Mode);
+                td.AddCondition(AnimatorConditionMode.Equals, di, SCAnim.P_DeathType);
+                deaths.Add(sd);
+                di++;
+            }
+            // canlanma: yüzüstü yatıştan kalkma (CMU mocap), yoksa doğrudan ayağa
+            var getUp = Opt(clips, "Get_Up_Prone");
+            AnimatorState sGetUp = null;
+            if (getUp != null)
+            {
+                sGetUp = S(sm, "Yerden_Kalk", getUp, new Vector2(850, 240));
+                sGetUp.speed = 2.2f;
+                T(sGetUp, sStand, 0.3f, true, 0.9f);
+                T(sGetUp, sStand, 0.2f).AddCondition(AnimatorConditionMode.Greater, 0.5f, SCAnim.P_Speed);
+            }
+            foreach (var sd in deaths) T(sd, sGetUp ?? sStand, 0.4f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Revive);
             T(sFree, sChute, 0.4f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Parachute, SCAnim.P_Mode);
             T(sFree, sLand, 0.1f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
             T(sChute, sLand, 0.15f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
-            T(sDriver, sStand, 0.3f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
-            T(sPass, sStand, 0.3f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+            var seatExit = Opt(clips, "Seat_Exit");
+            AnimatorState sExit = null;
+            if (seatExit != null)
+            {
+                sExit = S(sm, "Koltuktan_Kalk", seatExit, new Vector2(250, 540));
+                sExit.speed = 1.7f;
+                T(sExit, sStand, 0.2f, true, 0.75f);
+                T(sExit, sStand, 0.15f).AddCondition(AnimatorConditionMode.Greater, 0.5f, SCAnim.P_Speed);
+            }
+            T(sDriver, sExit ?? sStand, 0.25f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+            T(sPass, sExit ?? sStand, 0.25f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+
+            // ---- tırmanma / engel aşma (Quaternius ClimbUp_1m). Hareketi CharacterMotor yapar (kod sürüşlü kök),
+            //      klip hızı tırmanma süresine eşlenir (ClimbSpeed). Üst gövde katmanı kapanır: silah tırmanırken askıda.
+            var climb = C(clips, "Climb_1m", miss);
+            if (climb != null)
+            {
+                var sClimb = S(sm, "Tirmanma", climb, new Vector2(-250, 0));
+                sClimb.speedParameterActive = true; sClimb.speedParameter = SCAnim.P_ClimbSpeed;
+                Any(sm, sClimb, 0.08f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Climb, SCAnim.P_Mode);
+                T(sClimb, sStand, 0.15f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+            }
+
+            // ---- sert inişte yuvarlanma
+            var roll = Opt(clips, "Roll");
+            if (roll != null)
+            {
+                var sRoll = S(sm, "Yuvarlanma", roll, new Vector2(1100, 0));
+                sRoll.speed = 1.25f;
+                foreach (var from in new[] { sLand, sAir, sStand })
+                {
+                    var tr = T(from, sRoll, 0.05f);
+                    tr.AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Roll);
+                    tr.AddCondition(AnimatorConditionMode.If, 0, SCAnim.P_Grounded);
+                }
+                T(sRoll, sStand, 0.2f, true, 0.88f);
+            }
+
+            // ---- takım arkadaşını kaldırma (Quaternius Fixing_Kneeling)
+            var revive = Opt(clips, "Revive_Kneel");
+            if (revive != null)
+            {
+                var sRevive = S(sm, "Canlandirma", revive, new Vector2(0, 240));
+                foreach (var from in new[] { sStand, sCrouch })
+                    T(from, sRevive, 0.25f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.P_Reviving);
+                T(sRevive, sStand, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0, SCAnim.P_Reviving);
+                T(sRevive, sStand, 0.3f, true, 0.97f);
+            }
+
+            // ---- lobi / maç içi hareketler (emote)
+            var emotes = new[] { ("Emote_Dance", SCAnim.EmoteDance, true), ("Emote_Yes", SCAnim.EmoteYes, false), ("Lobby_FoldArms", SCAnim.EmoteFoldArms, true) };
+            int ei = 0;
+            foreach (var (clipName, id, looping) in emotes)
+            {
+                var ec = Opt(clips, clipName);
+                if (ec == null) continue;
+                var se = S(sm, "Hareket_" + clipName, ec, new Vector2(-250, 120 + ei++ * 60));
+                var te = T(sStand, se, 0.25f);
+                te.AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Emote);
+                te.AddCondition(AnimatorConditionMode.Equals, id, SCAnim.P_EmoteId);
+                te.AddCondition(AnimatorConditionMode.Less, 0.1f, SCAnim.P_Speed);
+                T(se, sStand, 0.2f).AddCondition(AnimatorConditionMode.Greater, 0.2f, SCAnim.P_Speed);
+                T(se, sCrouch, 0.25f).AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Stance);
+                if (!looping) T(se, sStand, 0.3f, true, 0.95f);
+            }
             T(sDriver, sPass, 0.3f).AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Seat);
             T(sPass, sDriver, 0.3f).AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Seat);
 
@@ -308,7 +484,7 @@ namespace SonCephe.EditorTools
                 (S(up, "Tufek_Nisan", C(clips, "Fire_Rifle", miss), new Vector2(300, 160)), 1, 1, -1),
                 (S(up, "Tufek_Kos", C(clips, "Rifle_Sprint", miss), new Vector2(300, 240)), 1, 0, 1),
                 (S(up, "Tabanca", C(clips, "Pistol_Hold", miss), new Vector2(300, 320)), 2, 0, -1),
-                (S(up, "Tabanca_Nisan", C(clips, "Pistol_Aim", miss), new Vector2(300, 400)), 2, 1, -1),
+                (S(up, "Tabanca_Nisan", PistolAim(c, clips, miss), new Vector2(300, 400)), 2, 1, -1),
                 (S(up, "Bicak", C(clips, "Knife_Hold", miss), new Vector2(300, 480)), 3, -1, -1),
                 (S(up, "Bomba", C(clips, "Grenade_Hold", miss), new Vector2(300, 560)), 4, -1, -1),
             };
@@ -330,20 +506,55 @@ namespace SonCephe.EditorTools
                     Conds(T(from.state, to.state, 0.2f), to.weapon, to.aim, to.sprint);
                 }
 
-            var actions = new List<AnimatorState>
+            // (durum, tetik, üst üste tetiklenebilir mi, ek koşullar)
+            var actions = new List<(AnimatorState state, string trigger, bool self, (AnimatorConditionMode mode, float value, string param)[] extra)>();
+            void Act(string name, AnimationClip clip, string tag, string trigger, bool self, params (AnimatorConditionMode, float, string)[] extra)
             {
-                S(up, "Sarjor_Degistir", C(clips, "Reload_Rifle", miss), new Vector2(700, 0), SCAnim.TagReload),
-                S(up, "Silah_Degistir", C(clips, "Weapon_Switch", miss), new Vector2(700, 100), SCAnim.TagSwitch),
-                S(up, "Bicak_Saldiri", C(clips, "Knife_Attack", miss), new Vector2(700, 200), SCAnim.TagAction),
-                S(up, "Bomba_At", C(clips, "Grenade_Throw", miss), new Vector2(700, 300), SCAnim.TagAction),
-                S(up, "Hasar", C(clips, "Hit_React", miss), new Vector2(700, 400), SCAnim.TagAction),
-            };
-            string[] triggers = { SCAnim.T_Reload, SCAnim.T_Switch, SCAnim.T_Knife, SCAnim.T_Throw, SCAnim.T_Hit };
-            for (int i = 0; i < actions.Count; i++)
+                if (clip == null) return;
+                actions.Add((S(up, name, clip, new Vector2(700, actions.Count * 70), tag), trigger, self, extra));
+            }
+            var pistolReload = Opt(clips, "Pistol_Reload");
+            var rifleReload = C(clips, "Reload_Rifle", miss);
+            if (pistolReload != null)
             {
-                bool self = i >= 2; // bıçak/bomba/hasar üst üste tetiklenebilir
-                Any(up, actions[i], 0.1f, self).AddCondition(AnimatorConditionMode.If, 0, triggers[i]);
-                foreach (var to in holds) Conds(T(actions[i], to.state, 0.2f, true, 0.9f), to.weapon, to.aim, to.sprint);
+                Act("Tabanca_Sarjor", pistolReload, SCAnim.TagReload, SCAnim.T_Reload, false, (AnimatorConditionMode.Equals, 2, SCAnim.P_WeaponType));
+                Act("Sarjor_Degistir", rifleReload, SCAnim.TagReload, SCAnim.T_Reload, false, (AnimatorConditionMode.NotEqual, 2, SCAnim.P_WeaponType));
+            }
+            else Act("Sarjor_Degistir", rifleReload, SCAnim.TagReload, SCAnim.T_Reload, false);
+            Act("Silah_Degistir", C(clips, "Weapon_Switch", miss), SCAnim.TagSwitch, SCAnim.T_Switch, false);
+            // silahsızken bıçak tuşu = yumruk (Quaternius Punch_Jab / Punch_Cross)
+            var jab = Opt(clips, "Punch_Jab"); var cross = Opt(clips, "Punch_Cross");
+            if (jab != null)
+            {
+                Act("Yumruk_Duz", jab, SCAnim.TagAction, SCAnim.T_Knife, true, (AnimatorConditionMode.Equals, 0, SCAnim.P_WeaponType), (AnimatorConditionMode.Equals, 0, SCAnim.P_Variant));
+                Act("Yumruk_Capraz", cross ?? jab, SCAnim.TagAction, SCAnim.T_Knife, true, (AnimatorConditionMode.Equals, 0, SCAnim.P_WeaponType), (AnimatorConditionMode.Equals, 1, SCAnim.P_Variant));
+                Act("Bicak_Saldiri", C(clips, "Knife_Attack", miss), SCAnim.TagAction, SCAnim.T_Knife, true, (AnimatorConditionMode.NotEqual, 0, SCAnim.P_WeaponType));
+            }
+            else Act("Bicak_Saldiri", C(clips, "Knife_Attack", miss), SCAnim.TagAction, SCAnim.T_Knife, true);
+            Act("Bomba_At", C(clips, "Grenade_Throw", miss), SCAnim.TagAction, SCAnim.T_Throw, true);
+            // hasar: göğüs / baş (Quaternius), yoksa eski klip
+            var hitChest = Opt(clips, "Hit_Chest"); var hitHead = Opt(clips, "Hit_Head");
+            if (hitChest != null)
+            {
+                Act("Hasar_Govde", hitChest, SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, 0, SCAnim.P_Variant));
+                Act("Hasar_Bas", hitHead ?? hitChest, SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, 1, SCAnim.P_Variant));
+            }
+            else Act("Hasar", C(clips, "Hit_React", miss), SCAnim.TagAction, SCAnim.T_Hit, true);
+            // tabanca atışı (geri tepme): eylem etiketi yok, ateş etmeyi engellemez
+            Act("Tabanca_Ates", Opt(clips, "Pistol_Fire"), null, SCAnim.T_Fire, true, (AnimatorConditionMode.Equals, 2, SCAnim.P_WeaponType));
+            // eşya kullanımı
+            Act("Esya_Al", Opt(clips, "Pickup"), SCAnim.TagAction, SCAnim.T_Use, false, (AnimatorConditionMode.Equals, SCAnim.UsePickup, SCAnim.P_UseType));
+            Act("Saglik_Kullan", Opt(clips, "Heal_Use"), SCAnim.TagAction, SCAnim.T_Use, false, (AnimatorConditionMode.Equals, SCAnim.UseHeal, SCAnim.P_UseType));
+            Act("Sandik_Ac", Opt(clips, "Loot_Open"), SCAnim.TagAction, SCAnim.T_Use, false, (AnimatorConditionMode.Equals, SCAnim.UseLoot, SCAnim.P_UseType));
+            Act("Kapi_Ac", Opt(clips, "Interact"), SCAnim.TagAction, SCAnim.T_Use, false, (AnimatorConditionMode.Equals, SCAnim.UseDoor, SCAnim.P_UseType));
+
+            foreach (var a in actions)
+            {
+                var t = Any(up, a.state, a.trigger == SCAnim.T_Fire ? 0.04f : 0.1f, a.self);
+                t.AddCondition(AnimatorConditionMode.If, 0, a.trigger);
+                if (a.extra != null) foreach (var (mode, value, param) in a.extra) t.AddCondition(mode, value, param);
+                float exit = a.trigger == SCAnim.T_Fire ? 0.8f : 0.9f;
+                foreach (var to in holds) Conds(T(a.state, to.state, 0.2f, true, exit), to.weapon, to.aim, to.sprint);
             }
 
             EditorUtility.SetDirty(c);
@@ -351,11 +562,26 @@ namespace SonCephe.EditorTools
             return res;
         }
 
+        /// <summary>Tabanca nişanı: aşağı / düz / yukarı (Quaternius) AimPitch ile karışır; yoksa tek poz.</summary>
+        static Motion PistolAim(AnimatorController c, Dictionary<string, AnimationClip> clips, List<string> miss)
+        {
+            var mid = C(clips, "Pistol_Aim", miss);
+            var upC = Opt(clips, "Pistol_Aim_Up"); var downC = Opt(clips, "Pistol_Aim_Down");
+            if (mid == null || upC == null || downC == null) return mid;
+            var t = Tree(c, "Tabanca_Nisan_Yukseklik", BlendTreeType.Simple1D, SCAnim.P_AimPitch);
+            t.AddChild(downC, -1f);
+            t.AddChild(mid, 0f);
+            t.AddChild(upC, 1f);
+            return t;
+        }
+
         // ================================================================== ZOMBİ
         public static void BuildZombie(List<string> missing)
         {
             var zc = LoadClips(SCPaths.ModelPath("Zombi"));
-            var hc = LoadClips(SCPaths.ModelPath("Erkek"));
+            var hc = SCAnimLibrary.MergedHumanClips();
+            // kütüphanedeki zombi klipleri (Quaternius) Zombi modelinin kendi kliplerinden sonra gelir
+            foreach (var n in new[] { "Zombie_Idle", "Zombie_Attack" }) if (!zc.ContainsKey(n) && hc.TryGetValue(n, out var zclip)) zc[n] = zclip;
             var c = NewController(ZombieControllerPath);
             P(c, SCAnim.P_Speed, AnimatorControllerParameterType.Float);
             P(c, SCAnim.P_Mode, AnimatorControllerParameterType.Int);
@@ -367,7 +593,7 @@ namespace SonCephe.EditorTools
             var sm = c.layers[0].stateMachine;
 
             var loco = Tree(c, "Hareket", BlendTreeType.Simple1D, SCAnim.P_Speed);
-            var idle = C(hc, "Idle", missing);
+            var idle = Opt(zc, "Zombie_Idle") ?? C(hc, "Idle", missing);
             var walk = C(zc, "Zombie_Walk", missing);
             var run = C(hc, "Run_F", missing);
             float ws = Mathf.Max(0.2f, Speed(zc, "Zombie_Walk").magnitude);
@@ -390,7 +616,7 @@ namespace SonCephe.EditorTools
             var up = c.layers[1].stateMachine;
             var empty = S(up, "Bos", null, new Vector2(300, 0));
             up.defaultState = empty;
-            var atk = S(up, "Saldir", C(hc, "Knife_Attack", missing), new Vector2(600, 0), SCAnim.TagAction);
+            var atk = S(up, "Saldir", Opt(zc, "Zombie_Attack") ?? C(hc, "Knife_Attack", missing), new Vector2(600, 0), SCAnim.TagAction);
             var hit = S(up, "Hasar", C(hc, "Hit_React", missing), new Vector2(600, 100), SCAnim.TagAction);
             Any(up, atk, 0.1f, true).AddCondition(AnimatorConditionMode.If, 0, "Attack");
             Any(up, hit, 0.1f, true).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Hit);

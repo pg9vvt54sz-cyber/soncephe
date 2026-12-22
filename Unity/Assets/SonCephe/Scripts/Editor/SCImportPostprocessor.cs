@@ -32,7 +32,8 @@ namespace SonCephe.EditorTools
         };
 
         string ModelName => Path.GetFileNameWithoutExtension(assetPath);
-        bool IsOurModel => assetPath.StartsWith(SCPaths.Models + "/") && assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase);
+        bool IsLibrary => SCAnimLibrary.IsLibraryAsset(assetPath);
+        bool IsOurModel => IsLibrary || (assetPath.StartsWith(SCPaths.Models + "/") && assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase));
 
         void OnPreprocessModel()
         {
@@ -54,7 +55,19 @@ namespace SonCephe.EditorTools
             mi.meshCompression = ModelImporterMeshCompression.Off;
             mi.addCollider = false;
 
-            if (SCPaths.IsHuman(n))
+            if (IsLibrary)
+            {
+                // Ortak animasyon kütüphanesi: Erkek iskeleti (yalnız kemikler), Erkek ile aynı ölçek, kendi Humanoid avatarı
+                mi.globalScale = SCPaths.GlobalScale["Erkek"];
+                mi.animationType = ModelImporterAnimationType.Human;
+                mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
+                mi.optimizeGameObjects = false;
+                mi.importAnimation = true;
+                mi.animationCompression = ModelImporterAnimationCompression.Optimal;
+                mi.resampleCurves = true;
+                SCAnimLibrary.ClearCache();
+            }
+            else if (SCPaths.IsHuman(n))
             {
                 mi.globalScale = SCPaths.GlobalScale[n];
                 mi.animationType = ModelImporterAnimationType.Human;
@@ -103,7 +116,7 @@ namespace SonCephe.EditorTools
                     result.Add(b);
                     continue;
                 }
-                result.Add(Make(src, clean, human));
+                result.Add(Make(src, clean, human, IsLibrary));
             }
             mi.clipAnimations = result.ToArray();
         }
@@ -115,7 +128,7 @@ namespace SonCephe.EditorTools
             return i >= 0 ? take.Substring(i + 1) : take;
         }
 
-        static ModelImporterClipAnimation Make(ModelImporterClipAnimation src, string name, bool human)
+        static ModelImporterClipAnimation Make(ModelImporterClipAnimation src, string name, bool human, bool library = false)
         {
             var c = new ModelImporterClipAnimation
             {
@@ -123,7 +136,7 @@ namespace SonCephe.EditorTools
                 takeName = src.takeName,
                 firstFrame = src.firstFrame,
                 lastFrame = src.lastFrame,
-                loopTime = Loop.Contains(name),
+                loopTime = library ? SCAnimLibrary.IsLoop(name) : Loop.Contains(name),
                 loopPose = false,
                 wrapMode = WrapMode.Default,
             };
@@ -139,6 +152,13 @@ namespace SonCephe.EditorTools
                 c.keepOriginalPositionXZ = true;
                 // durağan döngülerde başlangıç/bitiş farkını yumuşat
                 c.loopPose = c.loopTime && !loco;
+                if (library)
+                {
+                    // kütüphane klipleri yerinde (Blender'da kayma çıkarıldı, doğal hız rapora yazıldı): hepsi pozda fırınlanır.
+                    // Hareketi CharacterMotor yapar; animasyon karakteri ikinci kez taşımaz.
+                    c.lockRootPositionXZ = true;
+                    c.loopPose = c.loopTime;
+                }
             }
             return c;
         }
