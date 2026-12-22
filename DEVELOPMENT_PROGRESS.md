@@ -145,6 +145,6 @@ Lobi:
 Denemeler (bu makinede, gerçek oyun sunucusuyla; telefon ve VPS DEĞİL):
 - Safari'nin motoru WebKit (MiniBrowser 2.52.6) ve Firefox 162: kayıt → lobi → profil → maç → uçak, ikisinde de sayfa hatası yok. Gerçek Safari değildir.
 - Kopma: bekleme alanında ve maçta 25 sn sessiz kesinti, sayfayı yenileme, maça dönüş, lobiye çıkış. Çevrimdışı akış (saat, bildirim, silahsız atlayış) hatasız. Profil sayfası 6 ekran boyunda denendi.
-- Yeni özellikler: profil 24/24, izin penceresi 6/6, saat/bildirim/silahsız atlayış 9/9, kopma ve maça dönüş (iki satır testin kendi ayarından kaldı; aynı ikisi çevrimdışı denemede geçti). Eski sistemler: hesap 37/37, giriş 23/23, sosyal 50/50, arkadaş paneli 18/18, harita 12/12, işaret 12/12, sis 8/8, çevrimdışı 9/9, üç oyunculu maç 15/15, maça dönüş ve sonuç 19/19. Sesli konuşmanın lobi bölümü geçti; bir kişinin mikrofonu artık önce "Son Cephe" penceresinde DEVAM isteyerek açılıyor.
+- Yeni özellikler: profil 24/24, izin penceresi 6/6, saat/bildirim/silahsız atlayış 9/9, kopma ve maça dönüş (iki satır testin kendi ayarından kaldı; aynı ikisi çevrimdışı denemede geçti). Eski sistemler: hesap 37/37, giriş 23/23, sosyal 50/50, arkadaş paneli 18/18, harita 12/12, işaret 12/12, sis 8/8, çevrimdışı 9/9, üç oyunculu maç 15/15, maça dönüş ve sonuç 19/19. Sesli konuşma 18/18; mikrofon artık önce "Son Cephe" penceresinde DEVAM isteyerek açılıyor.
 - Denenmedi: gerçek telefon, kullanıcının VPS'i, Caddy ayarı.
 Tripo: 0 kredi.
