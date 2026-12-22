@@ -20,7 +20,8 @@ namespace SonCephe.EditorTools
 
         public static readonly string[] Humans = { "Erkek", "Askim", "Tererist", "Zombi" };
         public const string Dog = "Kopek";
-        public static readonly string[] Weapons = { "AKM", "M416", "M16", "Bicak", "ElBombasi" };
+        /// <summary>Bütün silahlar. İlk beşi özgün modeller; sonrakiler tür silahları (keskin nişancı, pompalı, ağır makineli, hafif makineli, tabanca).</summary>
+        public static readonly string[] Weapons = { "AKM", "M416", "M16", "Bicak", "ElBombasi", "KSR29", "R870", "M60", "VZ61", "M1911" };
         public static readonly string[] Props = { "Araba", "PatlamisAraba", "Helikopter", "YikikBina", "Kask" };
         public static readonly string[] AnimatedModels = { "Erkek", "Zombi", "Kopek" };
 

@@ -9,6 +9,9 @@ namespace SonCephe.Character
         public const string P_MoveX = "MoveX", P_MoveZ = "MoveZ", P_Speed = "Speed", P_LocoMul = "LocoMul";
         public const string P_Stance = "Stance", P_Grounded = "Grounded", P_VertSpeed = "VertSpeed", P_Mode = "Mode", P_Seat = "Seat";
         public const string P_WeaponType = "WeaponType", P_Aim = "Aim", P_Sprint = "Sprint", P_Lean = "Lean";
+        /// <summary>Silah türü (SonCephe.Weapons.GripType): türe özel şarjör değiştirme durumlarını seçer.</summary>
+        public const string P_GripType = "GripType";
+        public static readonly int GripType = Animator.StringToHash(P_GripType);
         public const string T_Jump = "Jump", T_Reload = "Reload", T_Switch = "Switch", T_Knife = "KnifeAttack", T_Throw = "Throw";
         public const string T_Hit = "Hit", T_LookAround = "LookAround", T_Fire = "Fire", T_Revive = "Revive";
         public const string P_DeathType = "DeathType";

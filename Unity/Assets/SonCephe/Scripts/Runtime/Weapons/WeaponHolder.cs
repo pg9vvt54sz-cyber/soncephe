@@ -16,7 +16,7 @@ namespace SonCephe.Weapons
     /// Prosedürel: yürüme sallantısı, bakış gecikmesi (sway), geri tepme, şarjör değiştirme ve duvara yaklaşınca silahı indirme.
     /// </summary>
     [DefaultExecutionOrder(0)]
-    public class WeaponHolder : MonoBehaviour
+    public partial class WeaponHolder : MonoBehaviour
     {
         public CharacterMotor motor;
         public CharacterAnimatorDriver animDriver;
@@ -37,6 +37,12 @@ namespace SonCephe.Weapons
         public float switchDuration = 1.0f;
         [Range(0f, 1f)] public float switchSwapPoint = 0.45f;
         public float wallCheckRadius = 0.06f;
+
+        [Header("Tutuş sistemi (Weapon Grip Profile + hesaplanmış el bağlantıları)")]
+        [Tooltip("Karakter kimliği: silahın el bağlantıları bu ada göre seçilir (Erkek, Askim, Tererist). Boşsa CharacterIdentity'den alınır.")]
+        public string characterId = "";
+        [Tooltip("Karakterin vücut ölçüleri: omuz cebi, göz hizası, kol boyu.")]
+        public CharacterGripMetrics metrics;
 
         /// <summary>Nişan noktası (dünya). PlayerController/bot her kare yazar.</summary>
         [NonSerialized] public Vector3 aimPoint;
@@ -68,6 +74,17 @@ namespace SonCephe.Weapons
         float m_BobPhase;
         float m_RightW, m_LeftW;
 
+        // tutuş sistemi
+        Transform m_Chest, m_Head, m_Neck, m_Hips, m_HandBoneR;
+        Quaternion m_RestChest = Quaternion.identity, m_RestHead = Quaternion.identity;
+        CharacterGrip m_Grip;
+        Transform m_TR, m_TL, m_TM, m_Mag;
+        Vector3 m_GripLocal, m_StockLocal, m_SightLocal, m_MagRestPos;
+        Quaternion m_MagRestRot = Quaternion.identity;
+        float m_Trigger, m_FireTimer, m_FingerR, m_FingerL;
+        float m_EventR = 1f, m_EventL = 1f, m_EventRTarget = 1f, m_EventLTarget = 1f, m_EventIdle, m_EventHold = 0.25f;
+        bool m_MagEvents, m_MagEventOut, m_LeftOnMagazine;
+
         public WeaponModel CurrentWeapon => m_Current;
         public int CurrentSlotIndex => m_CurrentSlot;
         public HoldType CurrentHold => m_Current != null ? m_Current.Hold : HoldType.None;
@@ -85,6 +102,21 @@ namespace SonCephe.Weapons
         public Quaternion LeftGoalRotation { get; private set; } = Quaternion.identity;
         public float RightHandWeight => m_RightW;
         public float LeftHandWeight => m_LeftW;
+
+        /// <summary>Eldeki silahın bu karakter için el bağlantıları (yoksa null).</summary>
+        public CharacterGrip CharacterGrip => m_Grip;
+        /// <summary>Eldeki silah yeni tutuş sistemini kullanıyor mu (profil + hesaplanmış bağlantılar).</summary>
+        public bool UsesGripSystem => m_Current != null && m_Current.gripProfile != null && m_Grip != null && m_Grip.right.valid;
+        public HandGrip RightFingerGrip => m_Grip != null ? m_Grip.right : null;
+        public HandGrip LeftFingerGrip => m_Grip == null ? null : (m_LeftOnMagazine && m_Grip.magazine.valid ? m_Grip.magazine : m_Grip.left);
+        public float RightFingerWeight => m_FingerR;
+        public float LeftFingerWeight => m_FingerL;
+        /// <summary>İşaret parmağı: 0 tetiğin dışında, 1 tetikte (nişan alırken / ateş ederken).</summary>
+        public float TriggerFinger => m_Trigger;
+        public float EventRightWeight => m_EventR;
+        public float EventLeftWeight => m_EventL;
+        /// <summary>Şarjör şu an silahtan ayrı ve sol elde mi.</summary>
+        public bool MagazineDetached { get; private set; }
 
         void Awake()
         {
@@ -117,6 +149,20 @@ namespace SonCephe.Weapons
                     m_ShoulderLLocal = transform.InverseTransformPoint(m_ShoulderL.position);
                     m_HaveShoulders = true;
                 }
+                m_Chest = animator.GetBoneTransform(HumanBodyBones.UpperChest);
+                if (m_Chest == null) m_Chest = animator.GetBoneTransform(HumanBodyBones.Chest);
+                m_Head = animator.GetBoneTransform(HumanBodyBones.Head);
+                m_Neck = animator.GetBoneTransform(HumanBodyBones.Neck);
+                m_Hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+                m_HandBoneR = rh; m_HandBoneL = lh;
+                Quaternion invRoot = Quaternion.Inverse(transform.rotation);
+                if (m_Chest != null) m_RestChest = invRoot * m_Chest.rotation;
+                if (m_Head != null) m_RestHead = invRoot * m_Head.rotation;
+            }
+            if (string.IsNullOrEmpty(characterId))
+            {
+                var id = GetComponent<CharacterIdentity>();
+                characterId = id != null ? id.kind.ToString() : "Erkek";
             }
             aimPoint = transform.position + transform.forward * 50f + Vector3.up * 1.5f;
         }
@@ -175,7 +221,7 @@ namespace SonCephe.Weapons
             var w = m_Slots[i];
             if (w == null) return null;
             m_Slots[i] = null;
-            if (m_Current == w) { m_Current = null; m_CurrentSlot = -1; }
+            if (m_Current == w) { ReleaseMagazine(); m_Grip = null; m_Mag = null; m_Current = null; m_CurrentSlot = -1; }
             w.transform.SetParent(null, true);
             foreach (var c in w.GetComponentsInChildren<Collider>()) c.enabled = true;
             return w;
@@ -183,18 +229,12 @@ namespace SonCephe.Weapons
 
         void Holster(WeaponModel w, WeaponSlot slot)
         {
-            SocketId sid = slot switch
-            {
-                WeaponSlot.Primary => SocketId.BackPrimary,
-                WeaponSlot.Secondary => SocketId.BackSecondary,
-                WeaponSlot.Pistol => SocketId.PistolHolster,
-                WeaponSlot.Knife => SocketId.KnifeSheath,
-                _ => SocketId.GrenadeBelt,
-            };
+            SocketId sid = SlotSocket(slot);
             Transform s = sockets != null ? sockets.Get(sid) : null;
             if (s == null) { w.gameObject.SetActive(false); return; }
             w.gameObject.SetActive(true);
             w.transform.SetParent(s, false);
+            w.transform.localScale = Vector3.one;
             var p = w.pose;
             w.transform.localPosition = p != null ? p.holsterPosition : Vector3.zero;
             w.transform.localRotation = p != null ? Quaternion.Euler(p.holsterEuler) : Quaternion.identity;
@@ -218,9 +258,11 @@ namespace SonCephe.Weapons
 
         public void EquipImmediate(int slot)
         {
+            ReleaseMagazine();
             if (m_Current != null) Holster(m_Current, (WeaponSlot)m_CurrentSlot);
             m_Current = slot >= 0 ? m_Slots[slot] : null;
             m_CurrentSlot = m_Current != null ? slot : -1;
+            BindGrip();
             if (m_Current != null)
             {
                 m_Current.gameObject.SetActive(true);
@@ -244,6 +286,17 @@ namespace SonCephe.Weapons
         {
             var hand = sockets != null ? sockets.Get(SocketId.RightHandItem) : null;
             if (hand == null) return;
+            // hesaplanmış kavrama varsa: bıçak/bomba avucun içine, parmakların sardığı yere oturur
+            if (m_Grip != null && m_Grip.right.valid && m_HandBoneR != null)
+            {
+                Quaternion localRot = Quaternion.Inverse(m_Grip.right.rotation * m_RestLocalR);   // silahDönüşü = elDönüşü × localRot
+                float ls = Mathf.Max(1e-4f, m_HandBoneR.lossyScale.x);
+                w.transform.SetParent(m_HandBoneR, false);
+                w.transform.localRotation = localRot;
+                w.transform.localPosition = -(localRot * m_Grip.right.wrist) * (m_GripScale / ls);
+                w.transform.localScale = Vector3.one * (m_GripScale / ls);
+                return;
+            }
             w.transform.SetParent(hand, false);
             w.transform.localPosition = Vector3.zero;
             w.transform.localRotation = Quaternion.identity;
@@ -260,10 +313,14 @@ namespace SonCephe.Weapons
         /// <summary>Görsel ateş: geri tepme + animasyon tetikleyicisi. Mermi/hasar oynanış aşamasında WeaponController'dadır.</summary>
         public void FireVisual()
         {
-            if (m_Current == null || m_Current.pose == null || IsSwitching) return;
-            var p = m_Current.pose;
-            m_RecoilPos += new Vector3(0f, 0f, -p.recoilBack);
-            m_RecoilRot += new Vector3(-p.recoilPitch, UnityEngine.Random.Range(-p.recoilYawRandom, p.recoilYawRandom), UnityEngine.Random.Range(-1f, 1f));
+            if (m_Current == null || IsSwitching) return;
+            var p = m_Current.pose; var gp = m_Current.gripProfile;
+            if (p == null && gp == null) return;
+            float back = gp != null ? gp.recoilBack : p.recoilBack, kick = gp != null ? gp.recoilPitch : p.recoilPitch, yawR = p != null ? p.recoilYawRandom : 1.2f;
+            m_RecoilPos += new Vector3(0f, 0f, -back);
+            m_RecoilRot += new Vector3(-kick, UnityEngine.Random.Range(-yawR, yawR), UnityEngine.Random.Range(-1f, 1f));
+            m_FireTimer = 0.35f;
+            if (gp != null && gp.gripType == GripType.Shotgun) m_PumpT = 0f;
             animDriver?.PlayFire();
         }
 
@@ -277,9 +334,18 @@ namespace SonCephe.Weapons
             {
                 m_RightW = Mathf.MoveTowards(m_RightW, 0f, dt * 8f);
                 m_LeftW = Mathf.MoveTowards(m_LeftW, 0f, dt * 8f);
+                // elde bıçak/bomba: sağ el parmakları eşyayı kavrar
+                m_FingerR = Mathf.MoveTowards(m_FingerR, m_Current != null && m_Grip != null && m_Grip.right.valid ? 1f : 0f, dt * 8f);
+                m_FingerL = Mathf.MoveTowards(m_FingerL, 0f, dt * 8f);
                 return;
             }
-            PoseWeapon(dt);
+            if (UsesGripSystem) PoseWithGrip(dt);
+            else
+            {
+                m_FingerR = Mathf.MoveTowards(m_FingerR, 0f, dt * 8f);
+                m_FingerL = Mathf.MoveTowards(m_FingerL, 0f, dt * 8f);
+                PoseWeapon(dt);
+            }
         }
 
         void UpdateSwitch(float dt)
@@ -309,10 +375,21 @@ namespace SonCephe.Weapons
             m_ReloadW = Mathf.MoveTowards(m_ReloadW, reloading ? 1f : 0f, 6f * dt);
             float sw = IsSwitching ? Mathf.Sin(Mathf.Clamp01(m_SwitchTimer / switchDuration) * Mathf.PI) : 0f;
             m_SwitchW = Mathf.MoveTowards(m_SwitchW, sw, 10f * dt);
+
+            // Animation Event ile verilen el IK ağırlıkları: özel animasyon bitince kendiliğinden silaha döner
+            bool busy = animDriver != null && animDriver.IsUpperBodyBusy;
+            MoveMode em = animDriver != null ? animDriver.EffectiveMode : (motor != null ? motor.Mode : MoveMode.Normal);
+            m_EventIdle = busy || em != MoveMode.Normal ? 0f : m_EventIdle + dt;
+            if (m_EventIdle > m_EventHold) { m_EventRTarget = 1f; m_EventLTarget = 1f; m_MagEvents = false; m_MagEventOut = false; }
+            float es = m_Current != null && m_Current.gripProfile != null ? m_Current.gripProfile.ikBlendSpeed : 8f;
+            m_EventR = Mathf.MoveTowards(m_EventR, m_EventRTarget, es * dt);
+            m_EventL = Mathf.MoveTowards(m_EventL, m_EventLTarget, es * dt);
+            m_FireTimer = Mathf.Max(0f, m_FireTimer - dt);
         }
 
         void LateUpdate()
         {
+            LateUpdateGrip();
             // omuz konumlarını (animasyon + IK sonrası) kök uzayında düzleştirerek sakla: sonraki karenin pivotu
             if (!m_HaveShoulders) return;
             float k = 1f - Mathf.Exp(-25f * TimeDeltaTimeSafe());

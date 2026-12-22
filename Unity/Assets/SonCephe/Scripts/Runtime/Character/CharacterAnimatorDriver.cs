@@ -99,6 +99,7 @@ namespace SonCephe.Character
 
             HoldType hold = weapons != null ? weapons.CurrentHold : HoldType.None;
             m_P.Int(SCAnim.WeaponType, (int)hold);
+            m_P.Int(SCAnim.GripType, weapons != null ? (int)weapons.CurrentGrip : 0);
             m_P.Bool(SCAnim.Aim, motor.IsAiming);
             m_P.Float(SCAnim.AimPitch, Mathf.Clamp(aimPitch / 80f, -1f, 1f), 0.05f, dt);
             m_P.Bool(SCAnim.Reviving, reviving && mode == MoveMode.Normal);

@@ -34,8 +34,14 @@ namespace SonCephe.Items
         {
             new Entry(ItemIds.AKM, 1, 1, 3f), new Entry(ItemIds.M416, 1, 1, 3f), new Entry(ItemIds.M16, 1, 1, 2.5f),
             new Entry(ItemIds.Bicak, 1, 1, 1f),
+            new Entry(ItemIds.M1911, 1, 1, 2.5f), new Entry(ItemIds.VZ61, 1, 1, 2f), new Entry(ItemIds.R870, 1, 1, 1.5f),
+            new Entry(ItemIds.KSR29, 1, 1, 0.8f, 2), new Entry(ItemIds.M60, 1, 1, 0.5f, 3),
         };
-        static readonly Entry[] Ammo = { new Entry(ItemIds.Mermi762, 20, 40, 3f), new Entry(ItemIds.Mermi556, 20, 40, 3f) };
+        static readonly Entry[] Ammo =
+        {
+            new Entry(ItemIds.Mermi762, 20, 40, 3f), new Entry(ItemIds.Mermi556, 20, 40, 3f),
+            new Entry(ItemIds.Mermi9mm, 20, 40, 2.5f), new Entry(ItemIds.Mermi12, 5, 10, 1.5f),
+        };
         static readonly Entry[] Heal =
         {
             new Entry(ItemIds.Bandaj, 2, 5, 5f), new Entry(ItemIds.IlkYardim, 1, 1, 2.5f), new Entry(ItemIds.SaglikCantasi, 1, 1, 0.8f, 2),

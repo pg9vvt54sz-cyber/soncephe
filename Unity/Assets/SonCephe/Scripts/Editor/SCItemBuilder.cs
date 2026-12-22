@@ -41,6 +41,11 @@ namespace SonCephe.EditorTools
             list.Add(Weapon(ItemIds.AKM, "AKM", "7.62 mm saldırı tüfeği. Yüksek hasar, belirgin geri tepme.", WeaponSlot.Primary, ItemIds.Mermi762, 30));
             list.Add(Weapon(ItemIds.M416, "M416", "5.56 mm saldırı tüfeği. Dengeli ve kontrol edilebilir.", WeaponSlot.Primary, ItemIds.Mermi556, 30));
             list.Add(Weapon(ItemIds.M16, "M16", "5.56 mm tüfek. Uzak mesafede isabetli.", WeaponSlot.Primary, ItemIds.Mermi556, 30));
+            list.Add(Weapon(ItemIds.KSR29, "KSR-29", "Sürgülü keskin nişancı tüfeği. Tek atış, x6 dürbün.", WeaponSlot.Primary, ItemIds.Mermi762, 5));
+            list.Add(Weapon(ItemIds.R870, "R870", "Pompalı tüfek. Yakın mesafede çok güçlü.", WeaponSlot.Primary, ItemIds.Mermi12, 5));
+            list.Add(Weapon(ItemIds.M60, "M60", "Ağır makineli tüfek. 100 mermilik şerit.", WeaponSlot.Primary, ItemIds.Mermi762, 100));
+            list.Add(Weapon(ItemIds.VZ61, "Skorpion", "Hafif makineli tabanca. Çok hızlı atış.", WeaponSlot.Primary, ItemIds.Mermi9mm, 20));
+            list.Add(Weapon(ItemIds.M1911, "M1911", "Yarı otomatik tabanca. Yedek silah.", WeaponSlot.Pistol, ItemIds.Mermi9mm, 7));
             list.Add(Weapon(ItemIds.Bicak, "Bıçak", "Yakın dövüş bıçağı.", WeaponSlot.Knife, null, 0));
 
             // Atılabilir (çantada durur, bomba yuvasında elde görünür)
@@ -48,8 +53,10 @@ namespace SonCephe.EditorTools
             list.Add(Throwable(ItemIds.SisBombasi, "Sis Bombası", "Hasar vermez; görüşü kapatan sis bulutu çıkarır.", 16f, 10, new Color(0.55f, 0.57f, 0.6f)));
 
             // Mermi
-            list.Add(Simple(ItemIds.Mermi762, "7.62 mm Mermi", "AKM için mermi.", ItemKind.Ammo, 0, 60, 0.7f, Shape.Box, new Vector3(0.22f, 0.12f, 0.14f), new Color(0.55f, 0.42f, 0.18f)));
+            list.Add(Simple(ItemIds.Mermi762, "7.62 mm Mermi", "AKM, M60 ve KSR-29 için mermi.", ItemKind.Ammo, 0, 60, 0.7f, Shape.Box, new Vector3(0.22f, 0.12f, 0.14f), new Color(0.55f, 0.42f, 0.18f)));
             list.Add(Simple(ItemIds.Mermi556, "5.56 mm Mermi", "M416 ve M16 için mermi.", ItemKind.Ammo, 0, 60, 0.5f, Shape.Box, new Vector3(0.22f, 0.12f, 0.14f), new Color(0.3f, 0.42f, 0.25f)));
+            list.Add(Simple(ItemIds.Mermi9mm, "9 mm Mermi", "Tabanca ve hafif makineli için mermi.", ItemKind.Ammo, 0, 60, 0.35f, Shape.Box, new Vector3(0.18f, 0.10f, 0.12f), new Color(0.62f, 0.55f, 0.3f)));
+            list.Add(Simple(ItemIds.Mermi12, "12 Kalibre Fişek", "Pompalı tüfek için av fişeği.", ItemKind.Ammo, 0, 30, 1.2f, Shape.Box, new Vector3(0.2f, 0.12f, 0.14f), new Color(0.62f, 0.16f, 0.12f)));
 
             // Kask / zırh / çanta
             float[] helmDur = { 80f, 150f, 230f };

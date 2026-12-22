@@ -168,6 +168,14 @@ namespace SonCephe.EditorTools
             return t;
         }
 
+        /// <summary>Türe özel şarjör değiştirme durumları: (durum adı, silah türü, klip hızı).</summary>
+        public static readonly (string state, SonCephe.Weapons.GripType grip, float speed)[] GripReloads =
+        {
+            ("Keskin_Sarjor", SonCephe.Weapons.GripType.Sniper, 0.85f),
+            ("Pompali_Sarjor", SonCephe.Weapons.GripType.Shotgun, 0.55f),
+            ("Agir_Sarjor", SonCephe.Weapons.GripType.LMG, 0.62f),
+        };
+
         public static AvatarMask UpperMask()
         {
             var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperMaskPath);
@@ -216,6 +224,7 @@ namespace SonCephe.EditorTools
             P(c, SCAnim.P_DeathType, AnimatorControllerParameterType.Int);
             P(c, SCAnim.P_AimPitch, AnimatorControllerParameterType.Float);
             P(c, SCAnim.P_Variant, AnimatorControllerParameterType.Int);
+            P(c, SCAnim.P_GripType, AnimatorControllerParameterType.Int);
             P(c, SCAnim.P_UseType, AnimatorControllerParameterType.Int);
             P(c, SCAnim.P_EmoteId, AnimatorControllerParameterType.Int);
             P(c, SCAnim.P_Reviving, AnimatorControllerParameterType.Bool);
@@ -511,19 +520,30 @@ namespace SonCephe.EditorTools
 
             // (durum, tetik, üst üste tetiklenebilir mi, ek koşullar)
             var actions = new List<(AnimatorState state, string trigger, bool self, (AnimatorConditionMode mode, float value, string param)[] extra)>();
-            void Act(string name, AnimationClip clip, string tag, string trigger, bool self, params (AnimatorConditionMode, float, string)[] extra)
+            AnimatorState Act(string name, AnimationClip clip, string tag, string trigger, bool self, params (AnimatorConditionMode, float, string)[] extra)
             {
-                if (clip == null) return;
-                actions.Add((S(up, name, clip, new Vector2(700, actions.Count * 70), tag), trigger, self, extra));
+                if (clip == null) return null;
+                var st = S(up, name, clip, new Vector2(700, actions.Count * 70), tag);
+                actions.Add((st, trigger, self, extra));
+                return st;
             }
             var pistolReload = Opt(clips, "Pistol_Reload");
             var rifleReload = C(clips, "Reload_Rifle", miss);
+            // silah türüne göre şarjör değiştirme (GripType): pompalıda fişekler tek tek, makinelide şerit kutusu → daha uzun.
+            // Eller IK ile silahtaki şarjör yolunu izler (WeaponHolder); klip gövdeyi ve süreyi verir, olaylar şarjörün çıkış/takılış karesini.
+            foreach (var (stateName, grip, speed) in GripReloads)
+            {
+                var st = Act(stateName, rifleReload, SCAnim.TagReload, SCAnim.T_Reload, false, (AnimatorConditionMode.Equals, (int)grip, SCAnim.P_GripType));
+                if (st != null) st.speed = speed;
+            }
+            var general = new List<(AnimatorConditionMode, float, string)>();
+            foreach (var (_, grip, _) in GripReloads) general.Add((AnimatorConditionMode.NotEqual, (int)grip, SCAnim.P_GripType));
             if (pistolReload != null)
             {
                 Act("Tabanca_Sarjor", pistolReload, SCAnim.TagReload, SCAnim.T_Reload, false, (AnimatorConditionMode.Equals, 2, SCAnim.P_WeaponType));
-                Act("Sarjor_Degistir", rifleReload, SCAnim.TagReload, SCAnim.T_Reload, false, (AnimatorConditionMode.NotEqual, 2, SCAnim.P_WeaponType));
+                general.Add((AnimatorConditionMode.NotEqual, 2, SCAnim.P_WeaponType));
             }
-            else Act("Sarjor_Degistir", rifleReload, SCAnim.TagReload, SCAnim.T_Reload, false);
+            Act("Sarjor_Degistir", rifleReload, SCAnim.TagReload, SCAnim.T_Reload, false, general.ToArray());
             Act("Silah_Degistir", C(clips, "Weapon_Switch", miss), SCAnim.TagSwitch, SCAnim.T_Switch, false);
             // silahsızken bıçak tuşu = yumruk (Quaternius Punch_Jab / Punch_Cross)
             var jab = Opt(clips, "Punch_Jab"); var cross = Opt(clips, "Punch_Cross");

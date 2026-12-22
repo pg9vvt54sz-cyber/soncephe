@@ -64,6 +64,22 @@ namespace SonCephe.EditorTools
                     p.hipPosition = new Vector3(0.02f, -0.10f, 0.22f);
                     p.recoilPitch = 3.2f; p.cameraRecoilPitch = 0.8f;
                     break;
+                case "KSR29":
+                    p.adsZoom = 6f; p.recoilPitch = 5.5f; p.cameraRecoilPitch = 2.2f; p.fppHipPosition = new Vector3(0.13f, -0.16f, 0.26f);
+                    break;
+                case "R870":
+                    p.recoilPitch = 6f; p.cameraRecoilPitch = 2.6f;
+                    break;
+                case "M60":
+                    p.recoilPitch = 2.4f; p.fppHipPosition = new Vector3(0.14f, -0.20f, 0.28f);
+                    break;
+                case "VZ61":
+                    p.recoilPitch = 1.8f; p.cameraRecoilPitch = 0.4f; p.fppHipPosition = new Vector3(0.12f, -0.15f, 0.36f);
+                    break;
+                case "M1911":
+                    p.holdType = HoldType.Pistol; p.recoilPitch = 5f; p.cameraRecoilPitch = 1.2f;
+                    p.fppHipPosition = new Vector3(0.09f, -0.13f, 0.44f); p.fppAdsEyeDistance = 0.34f;
+                    break;
             }
             AssetDatabase.CreateAsset(p, path);
             return p;
@@ -84,7 +100,7 @@ namespace SonCephe.EditorTools
             return go;
         }
 
-        static void TuneLods(GameObject model, float l0, float l1, float l2)
+        internal static void TuneLods(GameObject model, float l0, float l1, float l2)
         {
             var lg = model.GetComponentInChildren<LODGroup>();
             if (lg == null) return;
@@ -98,7 +114,7 @@ namespace SonCephe.EditorTools
             }
         }
 
-        static GameObject Save(GameObject root, string path)
+        internal static GameObject Save(GameObject root, string path)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
@@ -106,7 +122,7 @@ namespace SonCephe.EditorTools
             return prefab;
         }
 
-        static Transform Point(Transform parent, string name, Vector3 local)
+        internal static Transform Point(Transform parent, string name, Vector3 local)
         {
             var t = new GameObject(name).transform;
             t.SetParent(parent, false);
@@ -117,8 +133,19 @@ namespace SonCephe.EditorTools
         // ------------------------------------------------------------ silahlar
         public static void BuildWeapons()
         {
+            // tutuş verisi varsa silahlar yeni sistemle kurulur (10 silah, el hedefleri ve tür profilleriyle)
+            var gripLog = new List<string>();
+            var withGrips = new HashSet<string>();
+            if (SCGripBuilder.Available)
+            {
+                gripLog = SCGripBuilder.BuildAll();
+                foreach (string id in SCGripBuilder.WeaponIds())
+                    if (File.Exists(WeaponPrefabPath(id))) withGrips.Add(id);
+                foreach (string l in gripLog) Debug.Log("[SonCephe] " + l);
+            }
             foreach (var n in SCPaths.Weapons)
             {
+                if (withGrips.Contains(n)) continue;
                 var root = new GameObject(n);
                 var model = InstModel(n, root.transform);
                 if (model == null) { Object.DestroyImmediate(root); continue; }
@@ -129,7 +156,7 @@ namespace SonCephe.EditorTools
                 wm.category = n switch { "Bicak" => WeaponCategory.Knife, "ElBombasi" => WeaponCategory.Grenade, _ => WeaponCategory.AssaultRifle };
                 wm.pose = PoseProfile(n);
                 wm.icon = AssetDatabase.LoadAssetAtPath<Sprite>(SCPaths.UI + "/Icons/" + n + ".png");
-                var pts = SCPaths.WeaponPointTable[n];
+                if (!SCPaths.WeaponPointTable.TryGetValue(n, out var pts)) { Debug.LogWarning("[SonCephe] " + n + ": tutuş verisi de nokta tablosu da yok, silah prefabı kurulmadı."); Object.DestroyImmediate(root); continue; }
                 wm.grip = Point(root.transform, "Kabza", Vector3.zero);
                 wm.muzzle = Point(root.transform, "NamluUcu", pts.muzzle);
                 if (wm.category == WeaponCategory.AssaultRifle)
@@ -207,6 +234,7 @@ namespace SonCephe.EditorTools
             if (n != "Zombi")
             {
                 var holder = root.AddComponent<WeaponHolder>();
+                holder.startPistol = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("M1911"));
                 holder.motor = motor; holder.animDriver = driver; holder.sockets = sockets; holder.animator = animator;
                 driver.weapons = holder;
                 string primary = n == "Tererist" ? "M16" : "AKM";
@@ -218,6 +246,7 @@ namespace SonCephe.EditorTools
                 vis.sockets = sockets;
                 vis.helmetPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropPrefabPath("Kask"));
                 vis.helmetLevel = n == "Tererist" ? 0 : 1;
+                SCGripBuilder.InstallOnCharacter(root, model, n);
             }
             root.AddComponent<FirstPersonBodyHider>().animator = animator;
             var id = root.AddComponent<CharacterIdentity>();

@@ -184,3 +184,23 @@ Tripo Studio hesabınızdan görülmeli.
 | Sesler | Sentezlenmiş (kayıt değil). Gerçek silah kayıtları bu ortamdan indirilemedi. |
 | Tarayıcı sürümü | Unity derlemesi değil, aynı varlıklarla ayrı bir three.js oyunu. Binalara girilemiyor; harita 520 m; botlar yol bulma yerine basit kaçınma kullanıyor. Masaüstü Chromium'da (yazılımsal WebGL) test edildi; iPhone'da denenmedi. |
 | IPA / APK | Hâlâ derlenmedi; GitHub Actions iş akışı hazır, Unity lisansı gerekli. |
+
+## Silah tutuş sistemi (2026-12-22)
+
+Yapılan: 8 tutuş profili, 10 silah × 3 karakter için hesaplanmış el bağlantıları (bilek + 15 parmak), silah prefablarında bağlantı noktaları
+ve karakter başına el hedefleri, Animation Rigging ile iki kol IK'si, parmak pozlayıcı, şarjör yolu, Animation Event'ler, tür başına şarjör durumu.
+Tarayıcı sürümünde çalışır durumda ve ölçüldü (bkz. TEST_RAPORU.md).
+
+Eksik / doğrulanmamış:
+- **Unity Editor'de hiç çalıştırılmadı.** Prefablar ve varlıklar `Son Cephe > Kurulumu Çalıştır` ile oluşur; oyun içi görünüş Unity'de görülmedi.
+- **iPhone'da (ve hiçbir gerçek cihazda) denenmedi.**
+- Pompalı tüfekte fişek modeli Unity'de yok: sol el kemer–yükleme ağzı arasında gider gelir, elde fişek görünmez (tarayıcıda var).
+- AKM, M416, M16 modelleri tek parça: şarjör değiştirirken el şarjöre gider ama şarjör silahtan ayrılmaz
+  (tarayıcıda çalışma anında ayrılıyor; Unity'de modelin şarjörünü ayrı nesne yapmak gerekir). KSR29, M60, VZ61, M1911'de şarjör ayrı parça.
+- Ağır makinelide şerit değiştirme için ayrı klip yok: tüfek şarjör klibi yavaşlatılarak kullanılıyor.
+- Yatarak ateş/şarjör, merdiven, pencereden geçme, 180° dönüş klipleri yok (Mixamo için Adobe hesabı gerekir).
+- Yana koşarken ve deparda ayak kayması (tarayıcıda görüldü).
+- Aşkım ve Terörist'in sol el parmakları bazı silahlarda yüzeyden birkaç mm açık.
+- Kliplere yazılan Animation Event zamanı klibin normalize zamanı (0–1) varsayıldı; Unity'de klip önizlemesinde doğrulanmalı.
+- Animation Rigging paketi yoksa devreye giren Mecanim yedek yolunda el dönüşü doğrulanmadı.
+- Yuvarlanma ve ölümde silah tarayıcıda sağ elde kalıyor; Unity'de sırta gidiyor.

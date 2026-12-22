@@ -114,6 +114,11 @@ namespace SonCephe.Audio
                 case Items.ItemIds.AKM: return "ates_akm";
                 case Items.ItemIds.M416: return "ates_m416";
                 case Items.ItemIds.M16: return "ates_m16";
+                case Items.ItemIds.M1911: return "ates_tabanca";
+                case Items.ItemIds.R870: return "ates_pompali";
+                case Items.ItemIds.KSR29: return "ates_keskin";
+                case Items.ItemIds.M60: return "ates_makineli";
+                case Items.ItemIds.VZ61: return "ates_tabanca";
                 default:
                     if (id != null && id.Contains("Tabanca")) return "ates_tabanca";
                     if (id != null && id.Contains("Pompali")) return "ates_pompali";

@@ -195,3 +195,55 @@ TAMAMLANDI (entegrasyon: Editor/SCPhase3Integration.cs; HUD bağlantısı: Runti
 - v15: birinci şahısta silah koşarken kaybolmuyor; karakterin kendi kolları/elleri görünüyor, şarjör değiştirme hareketi var; sağ el kabzayı kavrıyor (iki kamerada).
 - v16 (web): M1911 tabanca eklendi (CC0 model, Quaternius CC0 klipleri: Pistol_Hold/Fire/Reload → mj/AnimTabanca.json). Üçüncü silah yuvası, tek atış, 7+35 mermi, kendi gez-arpacığı, sürgü/şarjör hareketi, kalçada taşıma, takım arkadaşında doğru silah modeli. AnimEk.json kayıpsız küçültüldü (8 → 1,9 MB).
   - Bilinen kusur (v16 öncesinden): yatarken gövde yerden birkaç cm yüksekte duruyor.
+
+## Silah tutuş sistemi (2026-12-22, web v17)
+
+- Web tamam ve yayında (artifact + depo `ba91912`). Modül: `Web/kavrama.js` (mantık) + `Web/tutus.js` (üretilmiş veri). `game.js` elle değil
+  `Tools/Silah/tutus/web/yama17.py` ile v16'dan üretildi.
+- Veri: `Tools/Silah/tutus/` (çözücü, sonuçlar, `tutus_unity.json`). Okuma kılavuzu: `Tools/Silah/tutus/BENIOKU.md`.
+- 8 profil: taarruz, keskin, hafif, pompali, agir, tabanca, bicak, bomba. Yeni silahlar: M16, KSR29, R870, M60, VZ61 (+ gerçek Bicak/ElBombasi modeli).
+- Ölçüm (312 durum = 3 karakter × 8 silah × 13 hareket): `Belgeler/Olcum_SilahTutusu_v17.txt`. El sapması ≤ 3,7 mm (Aşkım M60 deparda 15,5 mm),
+  silah zemine girmiyor, şarjörde gövdeye girme 0. Dipçik omuz kumaşına 1–5 cm giriyor (bilerek: omuza yaslı).
+- Oyun içi testler (hepsi geçti): t50 (FPP), t51 (TPP ön/yan/arka), t52 (bıçak/bomba/değiştirme sonrası el dönüşü, silahlı botlar), t53 (şarjör),
+  t41b (iki oyuncu, gerçek sunucu, yeni silahlar), eski t28/t30/t40/t41.
+- Kalan kusurlar: yana koşarken/deparda ayak kayması; bazı Aşkım/Terörist sol el parmakları hafif açık; iPhone'da denenmedi.
+- Unity aktarımı: aşağıdaki "Unity silah tutuşu" bölümüne bak (bu dosyanın sonu).
+
+## Unity silah tutuşu (2026-12-22) – kod ve varlıklar hazır, Unity Editor'de HİÇ çalıştırılmadı
+
+Tarayıcıdaki sistemin (kavrama.js + tutus.js) Unity karşılığı. Bu ortamda Unity Editor yok: betikler yalnızca derlendi, matematik
+Python'la tarayıcı sürümüne karşı doğrulandı. Prefablar/varlıklar editör aracı çalışınca oluşur.
+
+**Unity'de yapılacak tek şey:** `Son Cephe > Kurulumu Çalıştır` (ya da yalnızca tutuş için `Son Cephe > Araçlar > Silah Tutuşlarını Kur`),
+ardından `Window > General > Test Runner > EditMode > SilahTutusTestleri`.
+
+Veri akışı: `Tools/Silah/tutus/tutus_unity.json` (tarayıcı uzayı) → `unity_aktar.py` → `Assets/SonCephe/Data/Tutus/tutus_unity.json`
+(Unity prefab uzayı: +X sağ, kök kabza noktasında, +Z namlu). `SCGripBuilder` bunu varlıklara çevirir.
+
+Çalışma zamanı (`Scripts/Runtime`):
+- `Weapons/WeaponGripProfile.cs`: 8 tür profili (taarruz, keskin nişancı, hafif makineli, pompalı, ağır makineli, tabanca, bıçak, bomba):
+  hazır/nişan/koşu/depar/yatma/lobi pozları, dirsek ipuçları, geri tepme, şarjör zamanları. `ApplyDefaults` değerleri kavrama.js `PROFIL`'den.
+- `Weapons/WeaponGripSet.cs`: silah başına 3 karakterin el bağlantıları (bilek + 15 parmak, "dinlenme pozundan fark").
+- `Weapons/CharacterGripMetrics.cs`: karakter başına omuz cebi, göz, kol boyu, gövde ön yüzeyi ızgarası.
+- `Weapons/WeaponHolder.Grip.cs`: silahın yeri (dipçik omuz cebinde, tabanca kol boyunda, depar çapraz taşıma, yatarken zemin, göğse girmeme,
+  erişemeyen el için geri çekme), el hedefleri, şarjör yolu (`ReloadCurve`), şarjörün sol ele yapışması, sırta alma (eller serbestken).
+- `Character/HandGripPoser.cs`: parmak pozları (LateUpdate, IK'den sonra). `Character/WeaponAnimationEvents.cs`: `SC_SarjorCikar/Tak`,
+  `SC_EllerBirak/Tut`, `SC_SolElBirak/Tut`, `SC_SagElBirak/Tut`.
+- IK: `HandIKRig` (Animation Rigging: RigBuilder + iki TwoBoneIKConstraint + dirsek ipucu). Yedek: `HumanoidIK.OnAnimatorIK`.
+- Animator: `GripType` int parametresi; keskin/pompalı/ağır için ayrı şarjör durumları (`SCAnimatorBuilder.GripReloads`).
+
+Editör (`Scripts/Editor/SCGripBuilder.cs`): 8 `Profil_*.asset`, 3 `Olcu_*.asset`, 10 `Kavrama_*.asset`, 10 silah prefabı
+(noktalar: Kabza, NamluUcu, Dipcik, Tetik, KovanYuvasi, Nisangah, Sarjor, OnTutamak; `ElHedefleri/<Karakter>/SagEl|SolEl|SarjorEli`),
+kliplere Animation Event, karakter prefablarına HandGripPoser + WeaponAnimationEvents + ölçüler. `SCPrefabBuilder.BuildWeapons` ve `SCSetup.RunAll` buna bağlı.
+Var olan profil varlığındaki elle ayar korunur (`Araçlar > Tutuş Profillerini Varsayılana Döndür` sıfırlar).
+
+Yeni silahlar (Unity'de ilk kez): KSR29, R870, M60, VZ61, M1911 → `Art/Models/*.fbx`, `Art/Textures/<ad>*`, `Data/Tutus/silah_modelleri.json`
+(malzeme yuvaları), `GunStats` varsayılanları, `ItemIds`, `SCItemBuilder` (9 mm ve 12 kalibre mermi dahil), `LootSpawner`, `SoundBank`.
+FBX üretimi: `Tools/Silah/unity_fbx_yap.py`.
+
+Editor'süz denetimler: `bash Tools/Silah/tutus/unity_denetle.sh <numpy+scipy python> <bpy python>` (6 adım, hepsi UYGUN):
+el/parmak aynası 78 tutuş 0,000 mm; yerleşim 576 durum 0,000 mm / 0,0000°; karakter FBX dinlenme pozu 0,01 mm; silah FBX ↔ veri kutusu 0–3,8 mm.
+Derleme: `compile_V` içindeki üç proje (Runtime, Editor, Tests) hatasız.
+
+Bilinen eksikler: pompalıda fişek modeli yok (el hareketi var); AKM/M416/M16'da şarjör ayrı parça değil (el gider, şarjör yerinde kalır);
+klip olay zamanı normalize varsayıldı; Mecanim yedek IK yolunda el dönüşü doğrulanmadı; köprücük/ön kol burulması tarayıcıdaki gibi dağıtılmıyor.

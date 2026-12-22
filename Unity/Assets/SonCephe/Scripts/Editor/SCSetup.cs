@@ -98,6 +98,10 @@ namespace SonCephe.EditorTools
                 Step("Modeller", 0.25f); EnsureModelImport(log);
                 Step("Avatarlar", 0.35f); log.AppendLine("Avatarlar:\n" + SCAvatarTools.ValidateAndFix(true));
                 Step("Malzemeler", 0.45f); SCMaterialBuilder.BuildAll(); log.AppendLine("Malzemeler: URP/Lit PBR oluşturuldu.");
+                Step("Animasyon olayları", 0.5f);
+                var gripLog = new System.Collections.Generic.List<string>();
+                SCGripBuilder.ApplyClipEvents(gripLog);
+                foreach (var l in gripLog) log.AppendLine(l);
                 Step("Animator", 0.55f);
                 var anim = SCAnimatorBuilder.BuildHuman();
                 SCAnimatorBuilder.BuildZombie(anim.missing);

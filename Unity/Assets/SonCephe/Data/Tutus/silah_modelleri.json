@@ -1,0 +1,183 @@
+{
+ "modeller": [
+  {
+   "ad": "KSR29",
+   "parcalar": [
+    {
+     "nesne": "KSR29_Govde_LOD0",
+     "ucgen": 15724,
+     "malzemeler": [
+      "KSR29_celik",
+      "KSR29_haki",
+      "KSR29_polimer"
+     ]
+    },
+    {
+     "nesne": "KSR29_Govde_LOD1",
+     "ucgen": 6604,
+     "malzemeler": [
+      "KSR29_celik",
+      "KSR29_haki",
+      "KSR29_polimer"
+     ]
+    },
+    {
+     "nesne": "KSR29_Govde_LOD2",
+     "ucgen": 2515,
+     "malzemeler": [
+      "KSR29_celik",
+      "KSR29_haki",
+      "KSR29_polimer"
+     ]
+    },
+    {
+     "nesne": "KSR29_Sarjor",
+     "ucgen": 148,
+     "malzemeler": [
+      "KSR29_polimer"
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "R870",
+   "parcalar": [
+    {
+     "nesne": "R870_Govde",
+     "ucgen": 1018,
+     "malzemeler": [
+      "R870_celik",
+      "R870_ahsap"
+     ]
+    },
+    {
+     "nesne": "R870_Pompa",
+     "ucgen": 51,
+     "malzemeler": [
+      "R870_ahsap"
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "M60",
+   "parcalar": [
+    {
+     "nesne": "M60_Govde_LOD0",
+     "ucgen": 6408,
+     "malzemeler": [
+      "M60"
+     ]
+    },
+    {
+     "nesne": "M60_Govde_LOD1",
+     "ucgen": 2691,
+     "malzemeler": [
+      "M60"
+     ]
+    },
+    {
+     "nesne": "M60_Govde_LOD2",
+     "ucgen": 1025,
+     "malzemeler": [
+      "M60"
+     ]
+    },
+    {
+     "nesne": "M60_Sarjor",
+     "ucgen": 120,
+     "malzemeler": [
+      "M60"
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "VZ61",
+   "parcalar": [
+    {
+     "nesne": "VZ61_Govde_LOD0",
+     "ucgen": 4854,
+     "malzemeler": [
+      "VZ61"
+     ]
+    },
+    {
+     "nesne": "VZ61_Govde_LOD1",
+     "ucgen": 2038,
+     "malzemeler": [
+      "VZ61"
+     ]
+    },
+    {
+     "nesne": "VZ61_Govde_LOD2",
+     "ucgen": 1086,
+     "malzemeler": [
+      "VZ61"
+     ]
+    },
+    {
+     "nesne": "VZ61_Sarjor",
+     "ucgen": 904,
+     "malzemeler": [
+      "VZ61"
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "M1911",
+   "parcalar": [
+    {
+     "nesne": "M1911_Govde",
+     "ucgen": 896,
+     "malzemeler": [
+      "M1911"
+     ]
+    },
+    {
+     "nesne": "M1911_Horoz",
+     "ucgen": 80,
+     "malzemeler": [
+      "M1911"
+     ]
+    },
+    {
+     "nesne": "M1911_Namlu",
+     "ucgen": 130,
+     "malzemeler": [
+      "M1911"
+     ]
+    },
+    {
+     "nesne": "M1911_Sarjor",
+     "ucgen": 294,
+     "malzemeler": [
+      "M1911"
+     ]
+    },
+    {
+     "nesne": "M1911_Surgu",
+     "ucgen": 777,
+     "malzemeler": [
+      "M1911"
+     ]
+    },
+    {
+     "nesne": "M1911_SurguArka",
+     "ucgen": 12,
+     "malzemeler": [
+      "M1911"
+     ]
+    },
+    {
+     "nesne": "M1911_Tetik",
+     "ucgen": 54,
+     "malzemeler": [
+      "M1911"
+     ]
+    }
+   ]
+  }
+ ]
+}

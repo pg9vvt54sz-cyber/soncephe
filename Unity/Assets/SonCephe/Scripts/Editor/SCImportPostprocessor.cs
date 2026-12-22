@@ -159,6 +159,9 @@ namespace SonCephe.EditorTools
                     c.lockRootPositionXZ = true;
                     c.loopPose = c.loopTime;
                 }
+                // silah tutuşu: şarjör çıkar/tak ve el bırak/tut olayları (WeaponAnimationEvents)
+                var ev = SCGripBuilder.EventsFor(name);
+                if (ev != null) c.events = ev;
             }
             return c;
         }

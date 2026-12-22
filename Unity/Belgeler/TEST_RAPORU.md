@@ -253,3 +253,44 @@ Unity olmadığı için **derlendi ama çalıştırılmadı**.
   otomatik grafik önerisi (iPhone 11 → Orta), 2-5 parmak HUD düzenleri, pusula. **Yazıldı, Unity'de çalıştırılmadı.**
 - Unity'de açılmadı; lobi görünümü, dokunmatik kontroller, jiroskop, gerçek cihaz FPS/ısınma **test edilmedi**.
 - Bulut derleme iş akışı (.github/workflows/derleme.yml): YAML sözdizimi doğrulandı; **hiç çalıştırılmadı.**
+
+# Silah tutuş sistemi (2026-12-22)
+
+## A. Tarayıcı sürümünde yapılan testler (çalıştırıldı)
+- 312 durum ölçüldü (3 karakter × 8 silah × 13 hareket: bekleme, yürüme, koşu, depar, eğilme, eğilerek yürüme, zıplama, yatma, sürünme,
+  nişan, ateş, şarjör, silah değiştirme). Tablo: `Belgeler/Olcum_SilahTutusu_v17.txt`.
+  Sağ el bağlantı noktasından en çok 3,7 mm (tek istisna: Aşkım + M60 deparda 15,5 mm), sol el en çok 2,2 mm, açı en çok 1,6°.
+- Oyun içi: birinci şahıs, üçüncü şahıs (ön/yan/arka görüntüler), bıçak/bomba/silah değiştirme/şarjör sonrası elin geri dönüşü,
+  silahlı botlar, iki oyuncu gerçek sunucuda. Hepsi geçti.
+
+## B. Unity – derleme (çalıştırıldı)
+Runtime, Editor ve Tests projeleri hatasız derlendi (UnityEngine başvuru derlemeleri + paket taklitleri ile; kod çalıştırılamaz, yalnızca derlenir).
+
+## C. Unity – Editor gerektirmeyen denetimler (çalıştırıldı, `Tools/Silah/tutus/unity_denetle.sh`)
+| Denetim | Sonuç |
+|---|---|
+| El/parmak eklemleri: tarayıcı verisi ↔ Unity'ye aktarılan veri (78 el tutuşu) | fark 0,000 mm |
+| Silahın gövdeye yerleşimi: kavrama.js ↔ WeaponHolder.Grip.cs formülleri (576 durum: 3 karakter × 8 silah × 6 duruş × 4 nişan yönü) | 0,000 mm, 0,0000° |
+| Karakter FBX'lerinde varsayılan poz = bağlama pozu | 0° |
+| Karakter FBX dinlenme pozu = tutuş verisinin pozu (32 kemik × 3 karakter) | en çok 0,01 mm |
+| 10 silah FBX'i veri kutusuna oturunca tarayıcı geometrisiyle çakışma | yön aynı, ortalama 0,0–3,8 mm |
+
+Not: yerleşim denetiminde C# formülleri Python'a elle aktarıldı (poz değerleri doğrudan kaynak dosyalardan okunur). İşaret/ayna/sabit
+hatalarını yakalar; Unity'nin kendi IK çözümünü ve animasyonla birlikte görünüşü ölçmez.
+
+## D. Unity'de çalıştırılacak testler (ÇALIŞTIRILMADI – Editor yok)
+`Window > General > Test Runner > EditMode > SilahTutusTestleri`:
+veri tamlığı, dönüşlerin birim olması, ayna yönü, 8 profil varsayılanı, profil/ölçü varlıkları, şarjör eğrisi (kutu ve fişek),
+gövde ön yüzeyi aradeğeri, 10 silah prefabında noktalar + 3 karakter el hedefi + model kutusu, karakter dinlenme pozu, karakter bileşenleri,
+Animation Event tablosu, Animator `GripType` parametresi ve üst gövde Avatar Mask'i.
+
+## E. Unity'de elle kontrol listesi (YAPILMADI)
+Test sahnesinde her karakter (Erkek, Aşkım, Terörist) × her silah için, üçüncü şahıs ön/yan/arka ve birinci şahıs:
+1. Bekleme, yürüme, koşu, depar: iki el silahta mı, dipçik omuzda mı, silah gövdeye giriyor mu.
+2. Eğilme, eğilerek yürüme, yatma, sürünme: silah zemine giriyor mu, eller kopuyor mu.
+3. Zıplama ve iniş: silah sıçrıyor mu.
+4. Nişan ve ateş: gez göz hizasında mı, işaret parmağı tetikte mi, geri tepmede eller silahla geliyor mu.
+5. Şarjör: sol el şarjöre → kese → şarjöre → ön tutamağa dönüyor mu; ayrı şarjörlü silahlarda şarjör elde gidiyor mu.
+6. Silah değiştirme, bıçak, bomba: sonrasında eller bağlantı noktalarına dönüyor mu.
+7. Tırmanma, paraşüt, yuvarlanma: silah sırta gidip geri geliyor mu.
+8. Silah modelinin yönü: namlu ileri (+Z) bakıyor mu (model ters durursa prefab kurucusu bunu kutudan anlayamaz).
