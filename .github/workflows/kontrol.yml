@@ -1,0 +1,18 @@
+# Hızlı denetim: sunucu dosyalarının yazım denetimi (birkaç saniye). Sunucu kodu ya da bu dosya değişince çalışır.
+name: SON CEPHE Kontrol
+on:
+  push:
+    branches: [claude/oyun]
+    paths: ['.github/workflows/kontrol.yml', 'sunucu/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  kontrol:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: sunucu
+      - run: for f in sunucu/*.js; do node --check "$f"; done
