@@ -1,6 +1,6 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const p=await c.newPage();p.on('pageerror',e=>console.log('HATA',e.message,e.stack?.split('\n')[1]));
-await p.goto('http://localhost:8765/test.html#test');await p.waitForFunction(()=>window.__scL?.lobby?.rig,{timeout:60000});await p.waitForTimeout(800);
-await p.evaluate(()=>{__scL.settings.gfxS=0;__scL.settings.fpsS=30;document.getElementById('startBtn').click()});await p.waitForFunction(()=>window.__sc?.player?.state==='ground',{timeout:90000});
+await p.goto('http://localhost:8765/test.html#test');await p.waitForFunction(()=>window.__scL?.lobby?.rig,null,{timeout:60000});await p.waitForTimeout(800);
+await p.evaluate(()=>{__scL.settings.gfxS=0;__scL.settings.fpsS=30;document.getElementById('startBtn').click()});await p.waitForFunction(()=>window.__sc?.player?.state==='ground',null,{timeout:120000});
 const ok=(a,n)=>console.log(a?'TAMAM':'HATA ',n);
 const r=await p.evaluate(()=>{const P=__sc.player,L=__scL;for(const k of ['susturucu','dikey','genis','telafi'])P.esya[k]=1;P.scopes.push('x4','x8');P.hp=40;P.armor=50;document.getElementById('bBag').dispatchEvent(new Event('touchstart',{cancelable:true}));return [L.CANTA.acik,P.kapasite]});ok(r[0],'çanta açıldı, kapasite '+r[1]);
 const tik=async s=>{await p.evaluate(s=>document.querySelector(s).click(),s);await p.waitForTimeout(60)};

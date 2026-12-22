@@ -1,7 +1,7 @@
 // SON CEPHE – uyarlamalı kalite: kare hızı düşerse önce çözünürlük, sonra gölge yükü kısılır; cihaz rahatlayınca geri açılır.
 // Çözünürlüğü kısmak kare hızını artırmıyorsa (işlemci sınırı ya da düşük güç modundaki 30 kare kilidi) tam kaliteye dönülür.
 export const BASAMAK = [ // olcek: çözünürlük çarpanı, golge: kaç karede bir gölge çizilir
-  { olcek: 1, golge: 1 }, { olcek: 0.88, golge: 1 }, { olcek: 0.77, golge: 2 }, { olcek: 0.67, golge: 2 }, { olcek: 0.58, golge: 3 }, { olcek: 0.5, golge: 3 }];
+  { olcek: 1, golge: 1 }, { olcek: 1, golge: 2 }, { olcek: 0.9, golge: 2 }, { olcek: 0.8, golge: 2 }, { olcek: 0.72, golge: 3 }, { olcek: 0.65, golge: 3 }];
 const PENCERE = 1.5, DUSUK = 0.82, IYI = 0.95, DENEME = 2, KAZANC = 1.08;
 export class Kalite {
   constructor(uygula) { this.uygula = uygula; this.sifirla(false); }

@@ -8,7 +8,7 @@ let bekleyen = null;
 export function dokuYukle() { // maç yüklenirken bir kez
   return bekleyen ??= Promise.all(ADLAR.map(n => new Promise(res => { const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = () => res(); im.src = 'img/d/' + n + '.jpg'; })));
 }
-function bitir(t, tekrar, renk) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (tekrar) t.repeat.set(tekrar, tekrar); return t; }
+function bitir(t, tekrar, renk) { t.wrapS = t.wrapT = THREE.RepeatWrapping; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; if (tekrar) t.repeat.set(tekrar, tekrar); return t; }
 // fotoğraf (varsa) + üstüne çizim; yoksa yalnız çizim. ciz(g, n, fotoVar)
 export function tuval(ad, n, ciz, tekrar) {
   const c = document.createElement('canvas'); c.width = c.height = n; const g = c.getContext('2d'), im = IMG[ad];

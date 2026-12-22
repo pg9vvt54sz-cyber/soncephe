@@ -4,9 +4,9 @@
 //  - maçın ortasında kapanan sayfa bir sonraki açılışta daha küçük dokularla başlar
 import * as THREE from 'three';
 
-// düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model, çevre modeli, yardımcı doku]
-const SINIR = [null, [1024, 1024, 512], [1024, 512, 256]];
-const YAKIN = /^(Erkek|Askim|M416|AKM|M16|KSR29|Kask|Tererist)$/;
+// düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
+const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];
+const YAKIN = /^(Erkek|Askim|M416|AKM|Tererist)$/;
 export const Bellek = { duzey: 0, es: Infinity };
 export function bellekKur(duzey) { Bellek.duzey = duzey; Bellek.es = duzey ? 2 : 6; }
 
@@ -31,10 +31,10 @@ export function modelHafiflet(ad, g, renderer) {
   g.scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const t = m[k]; if (!t?.isTexture || !t.source?.data) continue; let e = kaynak.get(t.source); if (!e) kaynak.set(t.source, e = { renk: false, t: new Set() }); e.t.add(t); if (k === 'map' || k === 'emissiveMap') e.renk = true; } });
   for (const [src, e] of kaynak) {
     const im = src.data, w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w) continue;
-    const s = Math.min(1, (e.renk ? S[YAKIN.test(ad) ? 0 : 1] : S[2]) / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    const s = Math.min(1, S[(YAKIN.test(ad) ? 0 : 2) + (e.renk ? 0 : 1)] / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
     const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); im.close?.(); if (im.src) im.removeAttribute('src');
     src.data = c; src.needsUpdate = true; const kalan = new Set(e.t);
-    for (const t of e.t) { t.needsUpdate = true; t.onUpdate = () => { kalan.delete(t); t.onUpdate = null; if (!kalan.size) c.width = c.height = 0; }; }
+    for (const t of e.t) { if (e.renk) t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { kalan.delete(t); t.onUpdate = null; if (!kalan.size) c.width = c.height = 0; }; }
     for (const t of e.t) renderer.initTexture(t); // hemen ekran kartına geçer; bekleyen kopya birikmez
   }
   return g;

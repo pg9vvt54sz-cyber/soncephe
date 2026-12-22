@@ -52,7 +52,10 @@ function savePlayers() { clearTimeout(saveT); saveT = setTimeout(() => { const t
 const ACC_FILE = path.join(DATA, 'hesaplar.json');
 let accounts = {}; // ad(küçük harf) -> { ad, salt, hash, tok, prof, t }
 try { accounts = JSON.parse(fs.readFileSync(ACC_FILE, 'utf8')) || {}; } catch { accounts = {}; }
-const tokIdx = new Map(); for (const k in accounts) tokIdx.set(accounts[k].tok, k);
+const tokIdx = new Map(), gidIdx = new Map(); // oyuncu ID'si (istemcideki hesapla aynı) -> hesap: ID ile de giriş yapılabilir
+function gidOf(tok) { const uid = crypto.createHash('sha256').update('soncephe:' + tok).digest('hex').slice(0, 24); let h = 2166136261 >>> 0; for (let i = 0; i < uid.length; i++) { h ^= uid.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return String(100000000 + h % 900000000); }
+function hesapIdx(tok, k) { tokIdx.set(tok, k); const g = gidOf(tok); if (!gidIdx.has(g)) gidIdx.set(g, k); }
+for (const k in accounts) hesapIdx(accounts[k].tok, k);
 let accT = null;
 function saveAccounts() { clearTimeout(accT); accT = setTimeout(() => { const tmp = ACC_FILE + '.tmp'; fs.writeFile(tmp, JSON.stringify(accounts), { mode: 0o600 }, e => { if (!e) fs.rename(tmp, ACC_FILE, () => {}); }); }, 800); }
 // İstatistik denetimi: telefon ne gönderirse göndersin sayaçlar yalnız oynanabilecek kadar artar, hiç azalmaz.
@@ -124,11 +127,11 @@ wss.on('connection', (ws, req) => {
         if (!players[c.id] && Object.keys(players).length >= 20000) return ack(false, 'quota_exceeded', 'kayıt sınırı'); players[c.id] = m.merge ? { ...(players[c.id] || {}), ...m.data } : m.data; savePlayers(); notifySubs(); return ack(true); }
       case 'del': { if (m.path !== 'oyuncular/' + c.id) return ack(false, 'invalid_argument'); delete players[c.id]; savePlayers(); notifySubs(); return ack(true); }
       case 'sub': { if (m.coll !== 'oyuncular' || !Number.isFinite(m.id)) return; if ([...subs].filter(s => s.conn === c).length >= 8) return; subs.add({ conn: c, id: m.id }); send(c, { t: 'snap', id: m.id, docs: snapshotDocs() }); return; }
-      case 'kayit': { const ad = String(m.ad || ''), pw = String(m.sifre || ''); if (!AD_RE.test(ad)) return ack(false, 'invalid_argument', 'Kullanıcı adı 3-20 harf/rakam/_ olmalı'); if (pw.length < 6 || pw.length > 72) return ack(false, 'invalid_argument', 'Şifre en az 6 karakter olmalı');
+      case 'kayit': { const ad = String(m.ad || ''), pw = String(m.sifre || ''); if (!AD_RE.test(ad)) return ack(false, 'invalid_argument', 'Kullanıcı adı 3-20 harf/rakam/_ olmalı'); if (/^\d{9}$/.test(ad)) return ack(false, 'invalid_argument', 'Kullanıcı adında en az bir harf olmalı'); if (pw.length < 6 || pw.length > 72) return ack(false, 'invalid_argument', 'Şifre en az 6 karakter olmalı');
         const k = ad.toLowerCase(); if (accounts[k]) return ack(false, 'already_exists', 'Bu kullanıcı adı alınmış'); if (tokIdx.has(c.tok)) return ack(false, 'already_exists', 'Bu cihaz zaten bir hesaba bağlı'); if (Object.keys(accounts).length >= 50000) return ack(false, 'quota_exceeded', 'kayıt sınırı');
-        const salt = crypto.randomBytes(16).toString('hex'); accounts[k] = { ad, salt, hash: '', tok: c.tok, prof: m.prof && typeof m.prof === 'object' && JSON.stringify(m.prof).length <= 32768 ? profDenetle(null, m.prof, 86400000 * 30) : null, t: Date.now() }; tokIdx.set(c.tok, k);
-        scryptP(pw, salt).then(h => { accounts[k].hash = h; saveAccounts(); ack(true, null, null, { ad }); }).catch(() => { delete accounts[k]; tokIdx.delete(c.tok); ack(false, 'internal', 'hata') }); return; }
-      case 'giris': { if (ipBlocked(c.ip)) return ack(false, 'resource_exhausted', 'Çok fazla hatalı deneme. 10 dakika sonra tekrar dene.'); const k = String(m.ad || '').toLowerCase(), a = accounts[k], pw = String(m.sifre || '');
+        const salt = crypto.randomBytes(16).toString('hex'); accounts[k] = { ad, salt, hash: '', tok: c.tok, prof: m.prof && typeof m.prof === 'object' && JSON.stringify(m.prof).length <= 32768 ? profDenetle(null, m.prof, 86400000 * 30) : null, t: Date.now() }; hesapIdx(c.tok, k);
+        scryptP(pw, salt).then(h => { accounts[k].hash = h; saveAccounts(); ack(true, null, null, { ad }); }).catch(() => { delete accounts[k]; tokIdx.delete(c.tok); gidIdx.delete(gidOf(c.tok)); ack(false, 'internal', 'hata') }); return; }
+      case 'giris': { if (ipBlocked(c.ip)) return ack(false, 'resource_exhausted', 'Çok fazla hatalı deneme. 10 dakika sonra tekrar dene.'); let k = String(m.ad || '').trim().toLowerCase(); if (!accounts[k] && /^\d{9}$/.test(k)) k = gidIdx.get(k) || k; const a = Object.hasOwn(accounts, k) ? accounts[k] : null, pw = String(m.sifre || '');
         if (!a || !a.hash) { ipFail(c.ip); return ack(false, 'not_found', 'Kullanıcı adı veya şifre hatalı'); }
         scryptP(pw, a.salt).then(h => { if (!crypto.timingSafeEqual(Buffer.from(h, 'hex'), Buffer.from(a.hash, 'hex'))) { ipFail(c.ip); return ack(false, 'not_found', 'Kullanıcı adı veya şifre hatalı'); } ack(true, null, null, { ad: a.ad, tok: a.tok, prof: a.prof || null }); }).catch(() => ack(false, 'internal', 'hata')); return; }
       case 'psave': { const k = tokIdx.get(c.tok); if (!k) return ack(false, 'not_permitted', 'hesap yok'); if (!m.prof || typeof m.prof !== 'object' || Array.isArray(m.prof) || JSON.stringify(m.prof).length > 32768) return ack(false, 'invalid_argument', 'çok büyük'); accounts[k].prof = profDenetle(accounts[k].prof, m.prof, Math.max(0, Date.now() - (accounts[k].t || 0))); accounts[k].t = Date.now(); saveAccounts(); return ack(true); }

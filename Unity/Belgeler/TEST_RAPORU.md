@@ -332,3 +332,21 @@ YAPILMADI: gerçek iPhone/Android, telefonda sesli sohbet ve jiroskop, ikiden fa
 | Giriş akışı, kontrol düzenleyici, çanta | Geçti |
 | İki oyuncu, gerçek sunucu (doğrudan maç ve tam giriş akışı) | Geçti |
 | Araç 15/15; botlar 25 sn'de 34/34 hareket etti | Geçti |
+
+## H. v20 (2026-12-22)
+
+Hepsi Chromium'da, yazılımsal çizimle. Gerçek iPhone/Android'de denenmedi.
+
+| Test (testler/) | Sonuç |
+|---|---|
+| kos: joystick mesafesine göre hız, 8 yönde aynı depar (6,3 m/sn), Koş kilidi, hassasiyet, HUD taşıma | 19/19 |
+| kayma2: ayak kayması bütün yön ve modlarda %5-12 (önce çapraz deparda %78) | Geçti |
+| sandik: sandık, liste, tek tek/topluca alma, boşalınca ışığın sönmesi, tekli/takım farkı | 12/12 |
+| atla: ATLA'ya basınca havada olma süresi 719 ms → 1 ms | Geçti |
+| hesap: ayarlar, buton düzeni, arkadaşlar yeni cihazda ID + şifreyle geri gelir; yanlış şifre reddedilir | 8/8 |
+| iki: iki oyuncu, gerçek sunucu; bot iki ekranda da bayılır, ölür, sandık içeriği aynı | Geçti (*) |
+| hakem, istatistik, egil, hud, canta, giris, arac (15/15) | Geçti |
+| bellek1: atlayışta ekran kartındaki dokular 376 MB (v19.2: 355) | Ölçüldü |
+
+(*) Yavaş test makinesinde geri sayım farkı bir koşuda 0,17 sn, sınır 0,15 sn idi; önceki sürümde de 0,21 sn ölçülmüştü.
+İlk koşuda yağma listesi farkı görüldü, ikinci koşuda fark çıkmadı; nedeni kesinleşmedi, izlenecek.

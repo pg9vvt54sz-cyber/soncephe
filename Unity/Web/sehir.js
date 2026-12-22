@@ -9,21 +9,21 @@ import { tuval, normalDoku, boya } from './doku.js';
 import { bolgelerKur, RAY_Z } from './bolgeler.js';
 
 export const TOHUM = 20261222;
-export const ANA_X = [-400, -200, 20, 220, 400], ANA_Z = [-890, -640, -400, -220, -30, 180, 400, 660, 890], HALFZ = 950;
+export const ANA_X = [-400, -200, 20, 220, 400], ANA_Z = [-890, -640, -400, -220, -30, 180, 400, 660, 890], HALFZ = 902; // harita, evlerin bittiği çevre yolunda biter
 const GEN_X = [14, 14, 22, 14, 14], GEN_Z = [14, 14, 14, 14, 18, 14, 14, 14, 14], NX = ANA_X.length, NZ = ANA_Z.length;
 const PLAN = [ // satırlar kuzeyden güneye, sütunlar batıdan doğuya
-  ['orman', 'okul', 'mahalle', 'sanayi'],
+  ['mahalle', 'okul', 'mahalle', 'sanayi'],
   ['mahalle', 'hastane', 'apartman', 'pazar'],
   ['us', 'apartman', 'apartman', 'sanayi'],
   ['mahalle', 'merkez', 'merkez', 'sanayi'],
   ['mahalle', 'merkez', 'yanik', 'ucak'],
   ['park', 'mahalle', 'mahalle', 'ucak'],
-  ['mahalle', 'gar', 'merkez', 'yanikorman'],
-  ['orman', 'stadyum', 'okul2', 'mahalle']];
+  ['mahalle', 'gar', 'merkez', 'apartman'],
+  ['mahalle', 'stadyum', 'okul2', 'mahalle']];
 const KARMA = { okul: ['okul', 'ev', 'benzin', 'ev'], hastane: ['ev', 'hastane', 'pazar', 'ev'], pazar: ['pazar', 'benzin', 'ev', 'okul'], okul2: ['ev', 'okul', 'pazar', 'benzin'] };
 const ILK = 2; // ilk üretilen şehir satırları (eski çekirdek)
 export const BOLGE = { us: ['ASKERÎ ÜS', '#8f8a62'], apartman: ['APARTMANLAR', '#9aa3ad'], sanayi: ['SANAYİ', '#8d8478'], mahalle: ['MAHALLE', '#93a676'], merkez: ['MERKEZ', '#b3a68e'], yanik: ['YANIK CADDE', '#7a6d66'], ucak: ['UÇAK ENKAZI', '#6f6558'], park: ['MİLLET PARKI', '#5f9a52'], orman: ['ORMAN', '#4c8444'], yanikorman: ['YANIK ORMAN', '#6b6a48'], okul: ['OKUL MAHALLESİ', '#a8a070'], okul2: ['OKUL MAHALLESİ', '#a8a070'], hastane: ['HASTANE', '#b8a8a4'], pazar: ['PAZAR YERİ', '#b89a6a'], gar: ['TREN GARI', '#8a8088'], stadyum: ['STADYUM', '#7f9a78'] };
-export const ETIKET = [['ASKERÎ ÜS', -300, -310], ['APARTMANLAR', 10, -312], ['SANAYİ', 310, -215], ['MAHALLE', -300, -30], ['MERKEZ', -90, -125], ['YANIK CADDE', 122, 78], ['UÇAK ENKAZI', 310, 285], ['MİLLET PARKI', -300, 290], ['MAHALLE', 20, 292], ['ORMAN', -300, -765], ['OKUL', -90, -765], ['MAHALLE', 120, -765], ['FABRİKALAR', 310, -765], ['MAHALLE', -300, -520], ['HASTANE', -90, -520], ['APARTMANLAR', 122, -520], ['PAZAR YERİ', 310, -520], ['MAHALLE', -300, 548], ['TREN GARI', -90, 548], ['ÇARŞI', 122, 548], ['YANIK ORMAN', 310, 548], ['ORMAN', -300, 775], ['STADYUM', -90, 775], ['OKUL', 122, 775], ['MAHALLE', 310, 775]];
+export const ETIKET = [['ASKERÎ ÜS', -300, -310], ['APARTMANLAR', 10, -312], ['SANAYİ', 310, -215], ['MAHALLE', -300, -30], ['MERKEZ', -90, -125], ['YANIK CADDE', 122, 78], ['UÇAK ENKAZI', 310, 285], ['MİLLET PARKI', -300, 290], ['MAHALLE', 20, 292], ['MAHALLE', -300, -765], ['OKUL', -90, -765], ['MAHALLE', 120, -765], ['FABRİKALAR', 310, -765], ['MAHALLE', -300, -520], ['HASTANE', -90, -520], ['APARTMANLAR', 122, -520], ['PAZAR YERİ', 310, -520], ['MAHALLE', -300, 548], ['TREN GARI', -90, 548], ['ÇARŞI', 122, 548], ['APARTMANLAR', 310, 548], ['MAHALLE', -300, 775], ['STADYUM', -90, 775], ['OKUL', 122, 775], ['MAHALLE', 310, 775]];
 export const ARAC_YER = []; // sürülebilir araç noktaları [ad, x, z, yaw]
 export const SAYIM = {}; // rapor için: model başına örnek sayısı
 
@@ -322,10 +322,9 @@ function askeriUs(B) { const c = halka({ ...B, dis: [true, true, true, true] }),
   for (const [fx, fz] of [[0.04, 0.05], [0.96, 0.05], [0.96, 0.95], [0.5, 0.94]]) { const [sx, sz] = I(fx, fz); koyA(ks, sx, sz + (fz < 0.5 ? 3 : -3), 0, {}); koyA(ks, sx + (fx < 0.5 ? 3 : -3), sz, Math.PI / 2, {}); }
   for (let i = 0; i < hes.length * 4; i++) koyA(sec(hes), x0 + 3 + i * 1.5, z0 + (z1 - z0) * 0.56, 0, {});
   moloz(...I(0.6, 0.85), 0.8); for (let i = 0; i < 6; i++) agac(...I(ra(0.03, 0.97), ra(0.03, 0.97)), { kuru: olas(0.4), s0: 0.7, s1: 1 }); }
-function cevre() { // çevre yolunun dışı: ağaç kuşağı, kayalar
-  for (let i = 0; i < 900; i++) { const yan = olas(0.66), sg = olas(0.5) ? 1 : -1, x = yan ? sg * ra(411, 452) : ra(-452, 452), z = yan ? ra(-942, 942) : sg * ra(901, 942), q = R(); if (z > RAY_Z[0] - 2 && z < RAY_Z[1] + 2) continue;
-    if (q < 0.5) agac(x, z, { kuru: olas(0.12), s0: 0.9, s1: 1.5 }); else if (q < 0.62) serp(K('Doga', /Kaya/), 1, x, z, 1, { s0: 0.6, s1: 1.6, yolYok: false }); else if (q < 0.8) cali(x, z, 2, 3); else cim(x, z, 5, 5); }
-  for (let i = 0; i < 90; i++) { const x = ra(-440, 440), z = ra(-930, 930); if (Math.abs(x) > 410 || Math.abs(z) > 900) boyaD(0, x, z, ra(8, 20), 0.7); } }
+function sinirDuvari() { // haritanın sınırı: beton panel duvar (çevre yolunun hemen dışında), aralarda ayaklar
+  const X = D.HALF - 0.4, Z = HALFZ - 0.4, P = 23, H = 4.4, tel = 0.7; const cek = (yat, s, L) => { for (let a = -L; a < L - 0.1; a += P) { const b = Math.min(L, a + P), k = (m, y0, y1, e) => yat ? kutuG(m, a, b, y0, y1, s - e, s + e) : kutuG(m, s - e, s + e, y0, y1, a, b); k('beton', 0, H, 0.2); k('acik', H, H + 0.22, 0.32); k('metal', H + tel, H + tel + 0.05, 0.03); if (yat) kutuG('acik', a - 0.4, a + 0.4, 0, H + 0.6, s - 0.45, s + 0.45); else kutuG('acik', s - 0.45, s + 0.45, 0, H + 0.6, a - 0.4, a + 0.4); } };
+  cek(true, -Z, X); cek(true, Z, X); cek(false, -X, Z); cek(false, X, Z); }
 
 // ------------------------------------------------------------------ kurulum
 // yağmurdan kalma su birikintileri: parlak, koyu, kenarı düzensiz (tek çizim)
@@ -338,14 +337,14 @@ export function kur(d) {
   D = d; R = tohumla(TOHUM); if (D.TOUCH) Object.assign(MES, { K: 22, Y: 26, O: 90, A: 65, E: 105, I: 30, G: 24, U: 75 });
   kitleriTara(); levhaKur(); anaYollar();
   const BL = bolgelerKur({ ra, ri, sec, olas, K, koy, koyA, kutuG, yapiG, ayir, moloz, agac, cim, cali, serp, ates, duman, yanik, boyaR, boyaD, halka, altBol, kaldirimEsya, cevreDuvar, cadir, cit, parseller, ev, bina, mahalleParsel, nokta, model, SOLUK, ARABA_R, YOL, CIZGI, PARKLAR, OZEL, EVLER, ANA_X, ANA_Z, GEN_X, D: () => D });
-  BL.demiryolu(); BL.viyaduk();
+  BL.demiryolu(); BL.viyaduk(); sinirDuvari();
   for (const j of [2, 3, 4, 5, 1, 0, 6, 7]) for (let i = 0; i < NX - 1; i++) { const B = { x0: ANA_X[i] + GEN_X[i] / 2, x1: ANA_X[i + 1] - GEN_X[i + 1] / 2, z0: j === 6 ? RAY_Z[1] + 2 : ANA_Z[j] + GEN_Z[j] / 2, z1: ANA_Z[j + 1] - GEN_Z[j + 1] / 2, tip: PLAN[j][i], i, j }, t = B.tip;
     if (KARMA[t]) BL.karma(B, KARMA[t]); else if (t === 'orman' || t === 'yanikorman') BL.orman(B, t === 'yanikorman'); else if (t === 'stadyum') BL.stadyum(B); else if (t === 'gar') BL.gar(B); else if (t === 'merkez') merkez(B, i === 1 && j === 4); else if (t === 'apartman') apartman(B); else if (t === 'mahalle') mahalle(B); else if (t === 'sanayi') sanayi(B, j); else if (t === 'park') park(B); else if (t === 'yanik') yanikCadde(B); else if (t === 'us') askeriUs(B);
     else if (j === 4) mahalle(B, (x, z) => { const [dd] = izUzak(x, z); return dd < 24 ? 1 : dd < 60 ? 0.5 : 0.2; }); else ucakAlani(B); }
   { const L = ucakIzi(), dx = L.x1 - L.x0, dz = L.z1 - L.z0; for (let t = 0.05; t < 0.5; t += 0.04) { const x = L.x0 + dx * t, z = L.z0 + dz * t; yanik(x + ra(-3, 3), z + ra(-3, 3), ra(10, 16), 0.8); boyaD(2, x, z, 14, 0.9); if (olas(0.3)) ates(x + ra(-8, 8), z + ra(-8, 8), 1.3, 0.3); } duman(L.x0 + dx * 0.2, L.z0 + dz * 0.2, 3.5, 40); duman(L.x0 + dx * 0.38, L.z0 + dz * 0.38, 3, 36); }
   for (const [bx, bz, yat, i] of [[ANA_X[2], -128, false, 2], [ANA_X[2], 95, false, 2], [ANA_X[1], -120, false, 1], [-95, ANA_Z[4], true, 4], [120, ANA_Z[4], true, 4], [ANA_X[3], 300, false, 3], [-300, ANA_Z[3], true, 3], [310, ANA_Z[5], true, 5], [ANA_X[1], -740, false, 1], [120, ANA_Z[1], true, 1], [ANA_X[3], 560, false, 3], [-90, ANA_Z[7], true, 7]]) barikat(bx, bz, yat, (yat ? GEN_Z : GEN_X)[i]);
   for (const f of SONRA) f(); SONRA.length = 0;
-  cevre(); levhalar(); birikintiler();
+  levhalar(); birikintiler();
   // sürülebilir araç noktaları (yolların kenarı)
   ARAC_YER.push(['ZirhliArac', ANA_X[1] + 4, 60, 0], ['AskeriKamyon', ANA_X[3] - 4, -150, Math.PI], ['AskeriKamyon', -110, ANA_Z[3] + 4, Math.PI / 2], ['ZirhliArac', -100, ANA_Z[5] - 4, Math.PI / 2], ['ZirhliArac', 300, ANA_Z[3] + 4, Math.PI / 2], ['AskeriKamyon', -300, ANA_Z[5] + 4, Math.PI / 2], ['ZirhliArac', -110, ANA_Z[1] + 4, Math.PI / 2], ['AskeriKamyon', ANA_X[1] + 4, -520, 0], ['ZirhliArac', ANA_X[3] - 4, -770, 0], ['ZirhliArac', ANA_X[1] - 4, 540, 0], ['AskeriKamyon', 120, ANA_Z[7] - 4, Math.PI / 2], ['ZirhliArac', ANA_X[3] + 4, 780, 0], ['ZirhliArac', ANA_X[4] - 4, 120, 0], ['ZirhliArac', ANA_X[0] + 4, 120, Math.PI]);
   const evler = D.evleriBitir(); // birleştirilmiş ev ağları; mobilyalar D.mobilya listesinde
@@ -474,7 +473,7 @@ export function haritaCiz(g, X, k, N, Z, NY) {
   g.fillStyle = '#a7a59c'; for (const y of YOL) if (y.t !== 'ara' && y.t !== 'otopark') g.fillRect(X(y.x0 - 3), Z(y.z0 - 3), (y.x1 - y.x0 + 6) * k, (y.z1 - y.z0 + 6) * k);
   for (const y of YOL) { g.fillStyle = y.t === 'ara' ? '#4a4d52' : '#34373c'; g.fillRect(X(y.x0), Z(y.z0), (y.x1 - y.x0) * k, (y.z1 - y.z0) * k); }
   g.strokeStyle = '#f2c94c'; g.lineWidth = Math.max(1, 0.7 * k); g.setLineDash([5 * k, 5 * k]); for (const x of ANA_X) { g.beginPath(); g.moveTo(X(x), Z(ANA_Z[0])); g.lineTo(X(x), Z(ANA_Z[NZ - 1])); g.stroke(); } for (const z of ANA_Z) { g.beginPath(); g.moveTo(X(-400), Z(z)); g.lineTo(X(400), Z(z)); g.stroke(); } g.setLineDash([]);
-  g.fillStyle = '#6e5a40'; g.fillRect(X(-460), Z(RAY_Z[0]), 920 * k, (RAY_Z[1] - RAY_Z[0]) * k); g.strokeStyle = '#1c1c1c'; g.lineWidth = 3 * k; g.setLineDash([2 * k, 2 * k]); g.beginPath(); g.moveTo(X(-460), Z(422)); g.lineTo(X(460), Z(422)); g.stroke(); g.setLineDash([]); g.fillStyle = '#9a9a98'; g.fillRect(X(16), Z(-850), 8 * k, 246 * k); g.fillRect(X(16), Z(-584), 8 * k, 154 * k);
+  g.fillStyle = '#6e5a40'; g.fillRect(X(-D.HALF), Z(RAY_Z[0]), D.WORLD * k, (RAY_Z[1] - RAY_Z[0]) * k); g.strokeStyle = '#1c1c1c'; g.lineWidth = 3 * k; g.setLineDash([2 * k, 2 * k]); g.beginPath(); g.moveTo(X(-D.HALF), Z(422)); g.lineTo(X(D.HALF), Z(422)); g.stroke(); g.setLineDash([]); g.fillStyle = '#9a9a98'; g.fillRect(X(16), Z(-850), 8 * k, 246 * k); g.fillRect(X(16), Z(-584), 8 * k, 154 * k);
   g.fillStyle = '#2f7230'; for (const [ad, a] of YER) if (KITM[ad]?.kit === 'Agac') for (const it of a) { g.beginPath(); g.arc(X(it[0]), Z(it[2]), 2.2 * k, 0, 7); g.fill(); }
 }
 export function haritaYazi(g, X, k, Z) { g.font = `800 ${Math.round(15 * k)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3 * k; for (const [ad, x, z] of ETIKET) { g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(ad, X(x), Z(z)); g.fillStyle = '#fff6d8'; g.fillText(ad, X(x), Z(z)); } }

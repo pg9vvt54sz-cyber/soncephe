@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { IMG } from './doku.js';
 export const BEKLE = 40, ALAN = { x: 0, z: 1600, r: 44 };
-const FUZE = 6.4, ISABET = 9.2, ATLA = 10.4, OTO = 17, HIZ = 58, IRTIFA = 260;
+const FUZE = 6.4, ISABET = 9.2, ATLA = ISABET + .05, KONUM = 10.4, OTO = 17, HIZ = 58, IRTIFA = 260;
 const V = THREE.Vector3, v = (x, y, z) => new V(x, y, z), kar = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Giris {
   // C: scene, camera, normalized, ASSETS, pushBox, spawnLoot, loot, lootSil, play, loop, sprite, flashTex, smokeTex, explosion, shake, msg, feed, el(id), player(), worldGroup, units, rand, birak(), atla(), dokunmatik
@@ -40,8 +40,8 @@ export class Giris {
   ucakKur() { const C = this.C, h = this.hedef, d = this.yon = v(Math.sin(h.y), 0, Math.cos(h.y)); this.J = v(h.x, IRTIFA, h.z).addScaledVector(d, -40); this.uc = C.normalized('NakliyeUcagi'); this.uc.rotation.order = 'YXZ'; const s = this.uc.userData.size; this.mot = v(s.x * .23, s.y * .58, s.z * .08); C.scene.add(this.uc); this.sesU = C.loop('ucak_motor', 1);
     const f = this.fz = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0xd8dad6, roughness: .5, metalness: .4 }), k = new THREE.MeshStandardMaterial({ color: 0x9a2d22, roughness: .6 }); const gv = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 2.6, 16).rotateX(Math.PI / 2), m), uc = new THREE.Mesh(new THREE.ConeGeometry(.14, .55, 16).rotateX(Math.PI / 2), k); uc.position.z = 1.57; f.add(gv, uc);
     for (let i = 0; i < 4; i++) { const w = new THREE.Mesh(new THREE.BoxGeometry(.02, .42, .5), k); w.position.set(Math.sin(i * Math.PI / 2) * .25, Math.cos(i * Math.PI / 2) * .25, -1.0); w.rotation.z = -i * Math.PI / 2; f.add(w); } f.visible = false; f.scale.setScalar(1.7); C.scene.add(f);
-    this.vur = false; this.fzSes = false; this.alarm = 0; this.atildi = false; this.dustu = false; }
-  konum(t, o = new V()) { o.copy(this.J).addScaledVector(this.yon, (t - ATLA) * HIZ); const s = Math.max(0, t - ISABET); o.y -= s * 2.2 + s * s * .55; return o; }
+    this.vur = false; this.fzSes = false; this.alarm = 0; this.atildi = false; this.dustu = false; this.dugme = false; }
+  konum(t, o = new V()) { o.copy(this.J).addScaledVector(this.yon, (t - KONUM) * HIZ); const s = Math.max(0, t - ISABET); o.y -= s * 2.2 + s * s * .55; return o; }
   guncelle(dt) { const C = this.C, p = C.player(); if (this.faz === 'savas') return; const t = this.sure;
     if (this.faz === 'bekle') { const k = Math.max(0, BEKLE - t), sn = Math.ceil(k), e = C.el('geri'); if (sn !== this.sn) { this.sn = sn; e.innerHTML = `<b>${sn}</b><span>saniye sonra uçağa bineceksiniz</span><small>Silahları dene · atışlar can ve istatistiklere sayılmaz</small>`; e.classList.add('on'); if (sn <= 5 && sn > 0) C.play('bos_tetik', null, .7, 1.6); } C.el('karart').style.opacity = kar(BEKLE - .7, BEKLE, t);
       p.hp = 100; const a = p.ammo[p.gun]; if (a && a[1] < 200) a[1] = 200; if (t >= BEKLE) { e.classList.remove('on'); this.bitirBekle(); this.ucakKur(); p.state = 'ucak'; p.vel.set(0, 0, 0); this.faz = 'ucak'; this.t0 += BEKLE * 1000; } return; }
@@ -55,7 +55,7 @@ export class Giris {
     if (this.vur && !this.dustu) { if ((this.izT -= dt) <= 0) { this.izT = .045; C.sprite(C.smokeTex, M.clone().add(v(C.rand(-.5, .5), C.rand(-.3, .5), C.rand(-.5, .5))), 3.2, 3.6, { color: 0x24211f, grow: .75, vy: .8, op: .9 }); C.sprite(C.flashTex, M.clone().addScaledVector(this.yon, -1.5), C.rand(3.5, 6), .14, { add: true }); }
       if (p.state === 'ucak') { if ((this.alarm -= dt) <= 0) { this.alarm = 1.5; C.play('uyari', null, .5); } C.shake.t = Math.max(C.shake.t, .3); C.shake.a = Math.max(C.shake.a, .3); C.el('alarm').classList.add('on'); }
       if (P.y < 4) { this.dustu = true; C.explosion(v(P.x, 0, P.z), 0.1, 0, null); u.visible = false; this.sesU?.stop(); this.sesU = null; } }
-    if (p.state === 'ucak') { p.pos.copy(P).y -= 3; p.rig.root.visible = false; const b = C.el('bChute'); if (t > ATLA && !this.atildi) { b.style.display = 'block'; b.textContent = 'ATLA'; } if (t >= OTO || (t > ATLA && this.iste)) this.atla(); }
+    if (p.state === 'ucak') { p.pos.copy(P).y -= 3; p.rig.root.visible = false; const b = C.el('bChute'); if (t > ATLA && !this.atildi && !this.dugme) { this.dugme = true; b.textContent = 'ATLA'; b.style.display = 'block'; } if (t >= OTO || (t > ATLA && this.iste)) this.atla(); }
     else if (this.dustu || t > 40) this.bitir(); }
   atla() { if (this.atildi) return; if (this.sure < ATLA) return; this.atildi = true; this.iste = false; const C = this.C, p = C.player(); C.el('alarm').classList.remove('on'); C.atla(this.yon.clone().multiplyScalar(HIZ * .35)); }
   // sahne kamerası; false dönerse oyuncu kamerası çalışır
