@@ -71,6 +71,7 @@
         rooms.forEach(function (r) { if (!r.active) return; if (r.name) send({ t: 'join', room: r.name }); if (Object.keys(r.pres).length) send({ t: 'pres', room: r.name, data: r.pres }); });
         subs.forEach(function (s, id) { send({ t: 'sub', id: id, coll: s.coll }); });
         connFns.forEach(function (f) { f(true); }); if (macDin) macDin.baglandi(m.mac);
+      } else if (m.t === 'yz') { if (window.SC_YZ) window.SC_YZ(m);
       } else if (m.t === 'peers') {
         var r = rooms.get(m.room); if (!r || !r.active) return; var now = Date.now(); if (!m.room && m.say) window.SC_CEVRIM = m.say;
         r.peers = Object.freeze((m.peers || []).map(function (p) { return Object.freeze({ peer: String(p.peer), by: p.by == null ? null : String(p.by), isMe: p.by === myId, sameTab: p.peer === myPeer, kind: 'viewer', guest: false, presence: Object.freeze(p.presence && typeof p.presence === 'object' ? p.presence : {}), updatedAt: now }); }));
@@ -135,6 +136,7 @@
     psave: function (prof) { return req({ t: 'psave', prof: prof }); },
     ara: function (q) { return req({ t: 'ara', q: q }); },
     ses: function () { return req({ t: 'ses' }); },
+    yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar
     sikayet: function (gid, neden) { return req({ t: 'sikayet', gid: gid, neden: neden }); },
     kisi: function (k) { kisi = k; send(Object.assign({ t: 'kisi' }, k)); },
     // maç: istek (ara/iptal/bagla/birak), olay gönderimi, konum paketi, dinleyici { olay, ikili, baglandi, koptu }

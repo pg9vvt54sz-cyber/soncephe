@@ -35,8 +35,10 @@ All paths below are inside https://github.com/buddingmonkey/FreeFirearmsSFXLibra
 
 | Output file | Original file | Recording (library description) | Part used |
 |---|---|---|---|
-| `ates_m416.mp3` | `Prepared SFX/AR-15/D_32P.wav` | "AR-15, M4, rifle, carbine, semi automatic, assault rifle, .223, 5.56x45, gunshot, near distance, front of shooter" | shot at 0.703 s, 0.75 s long |
-| `ates_akm.mp3` | `Prepared SFX/AK-47/C_28P.wav` | "AK-47, rifle, … assault rifle, 7.62x39, gunshot, near distance, front of shooter" | shot at 3.253 s, 0.80 s long |
+| `ates_m416.mp3`, `_2`, `_3` | `Prepared SFX/AR-15/D_32P.wav`, `D_29.wav` + `D_24P.wav` | AR-15/M4 (5.56x45): near shot + mid-distance shot. The library has no HK416; the AR-15/M4 fires the same cartridge from the same rifle family | three different shots (0.70 s, 5.64 s, 5.58 s), layered with the mid-distance take, equalised, 0.85 s |
+| `uzak_m416.mp3` | `Prepared SFX/AR-15/D_24P.wav` | same rifle, mid distance | shot at 3.91 s, high end removed for distance |
+| `ates_akm.mp3`, `_2`, `_3` | `Prepared SFX/AK-47/C_28P.wav` + `C_31P.wav` | AK-47 (7.62x39): near shot + mid-distance shot. The AKM is the modernised AK-47 and fires the same cartridge | three different shots (0.61 s, 3.26 s, 6.02 s), layered with the mid-distance take, equalised, 1.05 s |
+| `uzak_akm.mp3` | `Prepared SFX/AK-47/C_31P.wav` | same rifle, mid distance | shot at 4.40 s, high end removed for distance |
 | `ates_tabanca.mp3` | `Prepared SFX/Walther PPQ/X_39P.wav` | "Walther PPQ, handgun, pistol, semi automatic, striker, 9mm, gunshot, near distance" | shot at 6.440 s, 0.60 s long |
 | `ates_pompali.mp3` | `Prepared SFX/Nova/O_21P.wav` | "Benelli, Nova, shotgun, pump action, 12 gauge, gunshot, near distance" | shot at 0.429 s, 0.90 s long |
 | `ates_keskin.mp3` | `Prepared SFX/Tikka/W_29P.wav` | "Tikka Model T3, rifle, bolt action, .30-06, gunshot, near distance" | shot at 0.574 s, 1.20 s long |

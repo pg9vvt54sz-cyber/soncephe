@@ -77,3 +77,28 @@ Bilinen eksikler:
 - Evlerde açılır kapı olmadığı için kapı sesi yalnız araçlardadır.
 - Birebir kaydı bulunamayan sesler benzer kayıtla karşılandı: Skorpion vz. 61, M60, paraşüt açılması, gece gözlüğü, zırhlı araç motoru, toprak/tahta mermi çarpması, mermi sekmesi.
 Tripo: 0 kredi.
+
+## v23 – Yarım arkadaş/mesaj paneli, takip-devret, süzülme, sis bombası, gerçek AKM/M416 sesleri (2026-12-22)
+
+Yedek: değişiklikten önce v22 kaynakları ayrı klasöre alındı; v22 depoda f22e382 kaydında durur.
+
+Lobi (web/sosyal.js, sunucu/sosyal.js):
+- Arkadaşlar artık tam sayfa değil: soldan açılan yarım panel. Sekmeler: Arkadaşlar, Son oynananlar, İstekler, Mesajlar. Ad ya da ID ile arama, istek gönder/kabul/ret, takıma davet, sil, engelle, sabitle, takım liderliğini devret.
+- Mesajlar butonu kalktı; lobinin altında tek satırlık sohbet var. Global ve arkadaş mesajları aynı yarım panelde. Mesajlar sunucuda saklanır (Global son 60, arkadaş başına son 60), hız sınırı vardır, özel mesaj yalnız karşılıklı arkadaşa gider, engellenen kişiden hiçbir şey ulaşmaz.
+Maç:
+- Bekleme alanında Takip et / Devret (web/takip.js): takip eden, öndeki atlayınca kendiliğinden atlar ve yanında uçar.
+- Süzülme: düz bakınca ileri uzun süzülme, aşağı bakıp ileri itince başaşağı hızlı dalış. Uçak yüksekliği 260 → 340 m. Dalış pozu, serbest düşüş ve ayakta duruş kliplerinin karışımıdır (ayrı bir hareket kaydı değildir).
+- Büyük ve mini haritada takım numaraları ve bakış yönü.
+- Sis bombası (web/sis.js): yayılır, 7 sn yoğun kalır, 4,5 sn'de dağılır. Botlar ve nişan yardımı sisin arkasını görmez. Bomba butonundaki EL/SİS ile tür değişir.
+- Çantada aynı çaptaki mermi tek satır; aynı çaptaki silahlar ortak yedek kullanır.
+- AKM: gerçek AK-47 kaydı; M416: gerçek AR-15/M4 (5.56) kaydı. İkisi de CC0, üçer değişik atış + uzak sesi. HK416'nın kendi ücretsiz kaydı bulunamadı. Sis bombası tıslaması bizim üretimimizdir, kayıt değildir.
+- Görme özelliği (web/gorme.js): iki parmakla art arda iki dokunuş. Kişilerin yeri yalnız sunucuda yetki verilen hesaba yollanır (sunucu/yetki.js: ver / al / liste). Kurulum betiği yetkiyi bir kez, "Ali" adıyla kayıtlı hesap varsa verir. Gerçek oyunculara karşı üstünlük sağlar.
+
+Denemeler (bu makinede, tarayıcı + gerçek oyun sunucusu; telefon ve VPS DEĞİL):
+- Sosyal sunucu 50/50, yarım panel iki oyuncuyla 18/18, maç üç oyuncuyla 15/15, sis + çanta 8/8, görme hareketi 4/4.
+- Eski sistemler: hesap 37/37, giriş ekranları 23/23, sesli konuşma 17/17, çevrimdışı kip 9/9, maça dönüş ve sonuç 19/19, eleme denemesi geçti. Uzun üç oyunculu eski deneme 300 sn süre sınırında kesildi; o ana kadarki bütün adımları geçti, kalan adımları maça dönüş denemesi kapsar.
+
+Bilinen eksikler:
+- iPhone: v21 ve v22 derlemelerinde GitHub 15 dakika içinde boş Mac makinesi veremediği için işler iptal oldu ve IPA çıkmadı. Kod hatası görülmedi; yeni eklentilerin Xcode'da derlendiği de henüz doğrulanmadı.
+- Gerçek telefonda deneme yapılmadı; sesleri kulakla dinleyen olmadı.
+Tripo: 0 kredi.

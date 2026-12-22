@@ -1,0 +1,46 @@
+// SON CEPHE – lobi yazışması (Global ve arkadaşa özel), engelleme, son oynananlar ve takım liderliğinin devri.
+// Bütün denetimler burada: özel mesaj yalnız karşılıklı arkadaşlara gider, engellenen kişi ne mesaj ne davet ne istek ulaştırabilir.
+'use strict';
+const fs = require('fs'), path = require('path');
+const GID = /^\d{9}$/, UZUN = 160, GENEL = 60, OZEL = 60, SON = 20, KISI_OZEL = 80;
+const TEMIZ = /[\u0000-\u001f\u007f-\u009f\u200b-\u200c\u200e-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g; // u200d (emoji birleştirici) kalır
+const metin = v => { const s = String(v ?? '').replace(TEMIZ, ' ').replace(/\s+/g, ' ').trim(); return [...s].slice(0, UZUN).join(''); };
+const cift = (a, b) => a < b ? a + '_' + b : b + '_' + a;
+
+class Sosyal {
+  // C: H (hesaplar), acik (gid→bağlantı), send, arkadas(a,b), yeniden(gid)
+  constructor(veri, C) { this.C = C; this.f = path.join(veri, 'sosyal.json'); this.yf = path.join(veri, 'yetki.json'); this.gm = []; this.dm = new Map(); this.k = new Map(); this.no = 1; this.zar = null; this.gor = new Set(); this.gorT = 0;
+    let v = null; try { v = JSON.parse(fs.readFileSync(this.f, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') { console.error('sosyal.json okunamadı', e.message); try { fs.copyFileSync(this.f, this.f + '.bozuk'); } catch {} } }
+    if (v) { this.no = v.no || 1; this.gm = Array.isArray(v.gm) ? v.gm.slice(-GENEL) : []; for (const k in v.dm || {}) this.dm.set(k, v.dm[k]); for (const g in v.k || {}) this.k.set(g, v.k[g]); } }
+  kisi(g) { let k = this.k.get(g); if (!k) this.k.set(g, k = { eng: [], son: [], ok: {} }); return k; }
+  yaz(hemen) { const is = () => { this.zar = null; const s = JSON.stringify({ no: this.no, gm: this.gm, dm: Object.fromEntries(this.dm), k: Object.fromEntries(this.k) }), t = this.f + '.tmp'; if (hemen) { fs.writeFileSync(t, s, { mode: 0o600 }); fs.renameSync(t, this.f); } else fs.writeFile(t, s, { mode: 0o600 }, e => { if (!e) fs.rename(t, this.f, () => {}); }); }; if (hemen) { if (this.zar) { clearTimeout(this.zar); is(); } return; } this.zar ||= setTimeout(is, 4000); }
+  engelli(a, b) { return !!this.k.get(a)?.eng.includes(b) || !!this.k.get(b)?.eng.includes(a); } // iki yönden biri yeter
+  ad(g) { const a = this.C.H.gid.get(g); return a?.prof?.name || a?.ad || 'Oyuncu'; }
+
+  // ---- görme yetkisi: yalnız sunucudaki yetki.json (node yetki.js ver <kullanıcı adı>)
+  gorur(g) { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; try { this.gor = new Set((JSON.parse(fs.readFileSync(this.yf, 'utf8')).gor || []).filter(x => GID.test(x))); } catch { this.gor = new Set(); } } return this.gor.has(g); }
+
+  // ---- maç başlayınca gerçek oyuncular birbirinin "son oynananlar" listesine girer
+  oynadi(L, mod) { const t = Date.now(); for (const [g, tk] of L) { const k = this.kisi(g), E = L.filter(q => q[0] !== g).sort((a, b) => (b[1] === tk) - (a[1] === tk)).slice(0, 12); if (!E.length) continue; const yeni = new Set(E.map(q => q[0])); k.son = [...E.map(q => ({ g: q[0], t, k: q[1] === tk ? 1 : 0, m: mod })), ...k.son.filter(s => !yeni.has(s.g))].slice(0, SON); } this.yaz(); }
+
+  ozel(g) { const o = {}, ok = this.kisi(g).ok; for (const [k, L] of this.dm) { const [a, b] = k.split('_'); if (a !== g && b !== g) continue; const d = a === g ? b : a; if (this.kisi(g).eng.includes(d)) continue; o[d] = { n: this.ad(d), L, yeni: L.filter(m => m.f === d && m.i > (ok[d] || 0)).length }; } return o; }
+  liste(g) { const k = this.kisi(g), acik = this.C.acik; return { son: k.son.filter(s => !this.engelli(g, s.g) && this.C.H.gid.has(s.g)).map(s => { const o = acik.get(s.g), a = this.C.H.gid.get(s.g); return { ...s, n: this.ad(s.g), lv: a.prof?.level || 1, on: o ? (o.mac ? 2 : 1) : 0 }; }), eng: k.eng.map(e => ({ g: e, n: this.ad(e) })) }; }
+
+  // istemciden gelen istek; ack(ok, kod, mesaj, veri)
+  mesaj(c, m, ack) { const { H, acik, send } = this.C, g = c.gid, k = this.kisi(g), hata = (a, b) => ack(false, a, b);
+    switch (m.is) {
+      case 'al': return ack(true, null, null, { gm: this.gm.filter(q => !k.eng.includes(q.f)), dm: this.ozel(g), ...this.liste(g) });
+      case 'liste': return ack(true, null, null, this.liste(g));
+      case 'gonder': { const s = metin(m.m); if (!s) return hata('bos', 'Mesaj boş');
+        if (m.kime === 'global') { if (H.dolu('yg' + g, 6, 30000)) return hata('hiz', 'Çok hızlı yazıyorsun, biraz bekle'); const e = this.gm.at(-1); if (e && e.f === g && e.m === s) return hata('ayni', 'Aynı mesajı üst üste gönderemezsin'); H.art('yg' + g, 30000); const q = { i: this.no++, f: g, n: c.kisi?.n || this.ad(g), m: s, t: Date.now() }; this.gm.push(q); if (this.gm.length > GENEL) this.gm.shift(); for (const o of acik.values()) if (!o.mac && !this.k.get(o.gid)?.eng.includes(g)) send(o, { t: 'yz', k: 'msg', kime: 'global', q }); this.yaz(); return ack(true); }
+        const d = String(m.kime || ''); if (!GID.test(d) || d === g || !H.gid.has(d)) return hata('yok', 'Oyuncu bulunamadı'); if (this.engelli(g, d) || !this.C.arkadas(g, d)) return hata('arkadas', 'Yalnız arkadaşlarına mesaj gönderebilirsin'); if (H.dolu('yo' + g, 20, 20000)) return hata('hiz', 'Çok hızlı yazıyorsun, biraz bekle'); H.art('yo' + g, 20000);
+        const ck = cift(g, d); let L = this.dm.get(ck); if (!L) { this.dm.set(ck, L = []); const B = [...this.dm.entries()].filter(([x]) => x.includes(g)); if (B.length > KISI_OZEL) { B.sort((a, b) => (a[1].at(-1)?.t || 0) - (b[1].at(-1)?.t || 0)); for (const [x, l] of B) if (l.length) { this.dm.delete(x); break; } } }
+        const q = { i: this.no++, f: g, m: s, t: Date.now() }; L.push(q); if (L.length > OZEL) L.shift(); const hedef = acik.get(d); if (hedef) send(hedef, { t: 'yz', k: 'msg', kime: g, ad: c.kisi?.n || this.ad(g), q }); send(c, { t: 'yz', k: 'msg', kime: d, ad: this.ad(d), q }); this.yaz(); return ack(true); }
+      case 'okundu': { const d = String(m.kim || ''), L = GID.test(d) && this.dm.get(cift(g, d)); if (L?.length) { k.ok[d] = L.at(-1).i; this.yaz(); } return ack(true); }
+      case 'engel': { const d = String(m.gid || ''); if (!GID.test(d) || d === g || !H.gid.has(d)) return hata('yok', 'Oyuncu bulunamadı'); k.eng = k.eng.filter(e => e !== d); if (m.ac) { if (k.eng.length >= 100) return hata('sinir', 'Engel listen dolu'); k.eng.unshift(d); } this.yaz(); this.C.yeniden(g); this.C.yeniden(d); return ack(true, null, null, this.liste(g)); }
+      // son oynanan birine takım daveti (arkadaş davetleri kartlar üzerinden gider)
+      case 'davet': { const d = String(m.gid || ''), o = GID.test(d) && acik.get(d); if (!o || this.engelli(g, d)) return hata('yok', 'Oyuncu şu an çevrim içi değil'); if (o.mac) return hata('macta', 'Oyuncu şu an maçta'); if (!k.son.some(s => s.g === d) && !this.C.arkadas(g, d)) return hata('yok', 'Bu oyuncuya davet gönderilemez'); const oda = [...c.rooms][0]; if (!oda) return hata('takim', 'Önce takım kurulmalı'); if (H.dolu('dv' + g + d, 3, 60000) || H.dolu('dv' + g, 12, 60000)) return hata('hiz', 'Az önce davet gönderdin, biraz bekle'); H.art('dv' + g + d, 60000); H.art('dv' + g, 60000); send(o, { t: 'yz', k: 'davet', g, n: c.kisi?.n || this.ad(g), sq: oda.slice(6) }); return ack(true); }
+      case 'devret': { const r = this.C.oda(c); if (!r || r.lider !== g) return hata('lider', 'Liderliği yalnız takım lideri devredebilir'); const o = [...r].find(q => q.gid === m.gid && q !== c); if (!o) return hata('yok', 'Bu oyuncu takımda değil'); r.lider = o.gid; for (const q of r) send(q, { t: 'yz', k: 'lider', g: o.gid }); return ack(true); }
+    } return hata('is', 'Bilinmeyen istek'); }
+}
+module.exports = { Sosyal, metin };

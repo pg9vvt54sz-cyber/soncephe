@@ -1,7 +1,7 @@
 // SON CEPHE – ölüm sandığı: ölen kişinin eşyaları yeşil ışıklı sandıkta durur; yanına gidip açınca liste görünür, tek tek ya da topluca alınır.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { EK_YUVA } from './canta.js';
+import { EK_YUVA, CAP } from './canta.js';
 
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
 // terörist sandığının içi: tohum aynıysa takımdaki herkeste aynı eşyalar çıkar
@@ -10,7 +10,7 @@ export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * 
   if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x2', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
   if (R() < 0.3) L.push(['armor', 1]); if (R() < 0.25) L.push([R() < 0.7 ? 'helmet2' : 'helmet3', 1]); return L; }
 // oyuncunun üzerindekiler
-export function oyuncuIcerik(p) { const L = []; for (const g of p.slots) if (g) L.push(['w_' + g, 1]); for (const g in p.ammo) { const n = p.ammo[g][0] + p.ammo[g][1]; if (n > 0) L.push(['m_' + g, n]); }
+export function oyuncuIcerik(p) { const L = []; for (const g of p.slots) if (g) L.push(['w_' + g, 1]); { const T = {}; for (const g in p.ammo) { const e = T[CAP[g]] ||= [g, p.ammo[g][1]]; if (p.slots.includes(g)) e[0] = g; e[1] += p.ammo[g][0]; } for (const [g, n] of Object.values(T)) if (n > 0) L.push(['m_' + g, n]); }
   for (const k in p.esya) if (p.esya[k] > 0) L.push([k, p.esya[k]]); for (const g in p.ekler) for (const y in p.ekler[g]) L.push([p.ekler[g][y], 1]); for (const k of p.scopes) if (k[0] === 'x') L.push([k, 1]);
   if (p.armor > 5) L.push(['armor', 1]); if (p.helmet.lvl > 1 && p.helmet.dur > 0) L.push(['helmet' + p.helmet.lvl, 1]); return L; }
 export const paketle = L => L.map(([k, n]) => k + ':' + n).join(';').slice(0, 230);

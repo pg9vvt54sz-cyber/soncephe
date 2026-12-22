@@ -1,6 +1,6 @@
 // SON CEPHE – yağma dağılımı ve sandık içeriği. Oyun ile maç sunucusu aynı dosyayı kullanır: tohum aynıysa liste de aynıdır.
 export const EK_YUVA = { susturucu: 'namlu', telafi: 'namlu', alev: 'namlu', dikey: 'kabza', acili: 'kabza', genis: 'sarjor', hizli: 'sarjor', dipcik: 'dipcik' };
-export const LOOT_RND = ['med', 'bandaj', 'bandaj', 'enerji', 'ammo', 'ammo', 'ammo', 'nade', 'armor', 'helmet2', 'helmet3', 'x2', 'x3', 'x4', 'x6', 'x8', ...Object.keys(EK_YUVA)];
+export const LOOT_RND = ['med', 'bandaj', 'bandaj', 'enerji', 'ammo', 'ammo', 'ammo', 'nade', 'sis', 'armor', 'helmet2', 'helmet3', 'x2', 'x3', 'x4', 'x6', 'x8', ...Object.keys(EK_YUVA)];
 const SILAHLAR = ['M16', 'M16', 'VZ61', 'VZ61', 'R870', 'R870', 'M60', 'KSR29', 'KSR29', 'AKM', 'M416'];
 export const tohumla = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; };
 // Maç yağması. Rastgele sayılar engel denetiminden önce çekilir: iki taraftaki ufak yuvarlama farkı sırayı kaydırmaz.
@@ -12,6 +12,6 @@ export function macGanimet(tohum, { nokta, dolu, X, Z }) { const R = tohumla(toh
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
 // terörist sandığının içi
 export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], L = [['w_' + silah, 1], ['m_' + silah, ar(a, b)], ['bandaj', ar(1, 5)]];
-  if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]);
+  if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]); if (R() < 0.25) L.push(['sis', 1]);
   if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x2', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
   if (R() < 0.3) L.push(['armor', 1]); if (R() < 0.25) L.push([R() < 0.7 ? 'helmet2' : 'helmet3', 1]); return L; }

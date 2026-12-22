@@ -2,7 +2,8 @@
 // burada oyuncunun kendi hareketi önceden oynatılır, ötekiler gelen konumların arası doldurularak gösterilir.
 import { Ara } from './ara.js';
 import { macGanimet, botIcerik, tohumla } from './ganimet.js';
-import { Parasut } from './parasut.js';
+import { Parasut, dususEgim } from './parasut.js';
+import { mermiKur } from './canta.js';
 const TEKSEFER = /^(Death|Hit_|Jump_Land|Roll|Pickup|Knife|Grenade|Climb|Reload|Pistol_Reload|Heal_Use)/;
 export function macKur(C) {
   const { THREE, scene, camera, Unit, Rig, $, NET, TAK, GIRIS, GOS, SANDIK, units, vehicles, hostages, loot, ANIM_ID, GUN_ID, GUNS, KV, clamp, rand, msg, feed, play } = C, V3 = THREE.Vector3, N = window.SC_NET, TEL = C.TOUCH;
@@ -40,7 +41,7 @@ export function macKur(C) {
     for (const u of [...units.bots]) kisi(u, dt, now); takim(); zombi(dt, now); araclar(dt, now);
     const q = p(), o = GOS.izlenen?.m.i ?? -1; if (o !== izS) { izS = o; if (o >= 0) M.m({ k: 'izle', i: o }); } const mk = JSON.stringify(NET.mk || null); if (mk !== mkS && q.alive) { mkS = mk; M.m({ k: 'isr', p: NET.mk }); } const mi = NET.mic ? 1 : 0; if (mi !== mikS) { mikS = mi; M.m({ k: 'mik', a: mi }); }
     if ((cntT -= dt) <= 0) { cntT = 3; if (q.alive && C.sahada()) { const v = { s: q.slots, a: q.ammo, g: q.gun, e: q.esya, k: q.ekler, d: q.scopes, c: q.scope }, t = JSON.stringify(v); if (t !== sonCnt) { sonCnt = t; M.m({ k: 'cnt', v }); } } } };
-  function kisi(u, dt, now) { const d = u.d, r = u.rig, kok = r.root; if (!u.alive) return; const k = d.ara.oku(now, dt); if (!k) return; const x0 = u.pos.x, z0 = u.pos.z; u.pos.set(k.x, k.y, k.z); const v = Math.min(12, Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, .001)); u.vv += (v - u.vv) * Math.min(1, dt * 7); u.hp = d.hp; u.downed = !!d.dn; u.stance = d.durus; u.aimP = clamp(d.pitch, -1, 1); u.yaw = k.r; r.legYaw += (clamp(d.leg, -1.7, 1.7) - r.legYaw) * Math.min(1, dt * 9); kok.rotation.set(0, k.r - r.legYaw, 0); kok.visible = d.vh === 255 && (GIRIS.faz !== 'bekle' || d.durum === 0);
+  function kisi(u, dt, now) { const d = u.d, r = u.rig, kok = r.root; if (!u.alive) return; const k = d.ara.oku(now, dt); if (!k) return; const x0 = u.pos.x, z0 = u.pos.z; u.pos.set(k.x, k.y, k.z); const v = Math.min(12, Math.hypot(k.x - x0, k.z - z0) / Math.max(dt, .001)); u.vv += (v - u.vv) * Math.min(1, dt * 7); u.hp = d.hp; u.downed = !!d.dn; u.stance = d.durus; u.aimP = clamp(d.pitch, -1, 1); u.yaw = k.r; r.legYaw += (clamp(d.leg, -1.7, 1.7) - r.legYaw) * Math.min(1, dt * 9); kok.rotation.set(d.durum === 2 && !d.par ? dususEgim(u, v, k.y, dt) : 0, k.r - r.legYaw, 0, 'YXZ'); kok.visible = d.vh === 255 && (GIRIS.faz !== 'bekle' || d.durum === 0);
     const g = GUN_ID[d.g]; if (g && g !== u.gun && C.ASSETS[g]) { u.gun = g; r.attachWeapon(g, !u.bot); } r.holstered = !!d.sirt; r.nisanda = !!d.nisan; if (d.rl > 0 && !(u.rlO > 0)) C.sarjorSes(u.gun, u.pos, .7, GUNS[u.gun]?.reload); u.rlO = d.rl; if (r.T) r.T.rl = d.rl > 0 ? (r.T.rl < 0 || Math.abs(r.T.rl - d.rl) > .25 ? d.rl : Math.min(1, r.T.rl + dt / (GUNS[u.gun]?.reload || 2.2))) : -1;
     let c = ANIM_ID[d.klip] || 'Rifle_Hold'; const ns = r.natSpeed(c), bir = TEKSEFER.test(c); r.play(c, .2, bir ? 1.2 : ns > 0 ? clamp(u.vv / ns, .5, 3.9) : 1, bir);
     if (d.par) { if (!u.chute) { u.chute = new Parasut('haki'); kok.add(u.chute.kok); u.chute.acil(); } } else if (u.chute && u.chute.durum !== 'kapaniyor' && u.chute.durum !== 'kapali') u.chute.kapan(); if (u.chute && !u.chute.guncelle(dt)) { u.chute.sil(); u.chute = null; }
@@ -72,7 +73,7 @@ export function macKur(C) {
   M.basladi = () => { const B = M.B, q = p(); M.hazir = true; if (B.arac) savasKur(B); if (B.don) geriDon(B, q); const L = kuyruk; kuyruk = []; for (const o of L) isle(o); };
   function savasKur(B) { for (const k of B.kisi || []) M.K[k.i] = k; if (!vehicles.length) for (const [a, x, z, y] of B.arac) vehicles.push(new C.Vehicle(a, x, z, y)); if (!hostages.length) C.rehineKur(B.reh); }
   function geriDon(B, q) { const al = new Set(B.alinan || []); for (const id of al) { eksilt(id); } for (const l of B.dusen || []) if (!loot.some(e => e.id === l.id)) C.spawnLoot(l.kind, l.x, l.z, l.y, l.n, l.id); for (const s of B.sandik || []) sandik(s); (B.rehK || []).forEach((k, i) => { const h = hostages[i]; if (k && h && h.state === 'tutsak') { h.state = 'gitti'; scene.remove(h.rig.root); } }); for (const i of B.olu || []) { const d = M.U.get(i); if (d) d.al = 0; }
-    if (B.faz !== 'savas') return; [q.kills, q.zkills, q.dmgDone, q.rescued, q.revives] = B.st; const v = B.cnt; if (v && !M.canta) { try { q.slots = v.s; q.ammo = v.a; q.esya = { ...q.esya, ...v.e }; q.ekler = v.k || {}; q.scopes = v.d; q.gst = {}; for (const g in q.ekler) C.ekDegisti(g); q.rig.yuvalar = q.slots; q.gun = v.g; q.rig.attachWeapon(v.g); C.setScope(v.c); C.yuvaUi(); } catch (e) { console.warn('çanta', e.message); } } M.canta = false;
+    if (B.faz !== 'savas') return; [q.kills, q.zkills, q.dmgDone, q.rescued, q.revives] = B.st; const v = B.cnt; if (v && !M.canta) { try { q.slots = v.s; q.ammo = mermiKur(v.a); q.esya = { ...q.esya, ...v.e }; q.ekler = v.k || {}; q.scopes = v.d; q.gst = {}; for (const g in q.ekler) C.ekDegisti(g); q.rig.yuvalar = q.slots; q.gun = v.g; q.rig.attachWeapon(v.g); C.setScope(v.c); C.yuvaUi(); } catch (e) { console.warn('çanta', e.message); } } M.canta = false;
     if (B.durum >= 2) { q.pos.set(...B.konum); q.yaw = B.konum[3]; q.state = B.durum === 3 ? 'ground' : 'air'; } if (!B.al) { q.alive = false; q.hp = 0; q.rig.root.visible = false; setTimeout(() => GOS.izlenecek().length ? C.izle() : bekleSon(), 900); } else if (B.dn) q.yarala(true); q.kaldirildi = !!B.kal; C.updateHud(true); }
   const eksilt = id => { if (SANDIK.cikar(id)) return true; const i = loot.findIndex(l => String(l.id) === id); if (i >= 0) { C.lootSil(loot[i]); loot.splice(i, 1); } };
   function sandik(s) { const [id, x, y, z, a, L] = s; if (id[0] === 's') { const i = +id.slice(1); SANDIK.ekle(id, x + .7, C.zemin(x + .7, z + .3, y), z + .3, 'Terörist · sandık', botIcerik(GUN_ID[a], tohumla((M.B.mi % 1e9) * 31 + i * 7919))); } else SANDIK.ekle(id, x + .7, C.zemin(x + .7, z + .3, y), z + .3, C.esc(a) + ' · sandık', L.filter(([k]) => C.esyaGecer(k))); }
@@ -98,13 +99,14 @@ export function macKur(C) {
       if (m.kim === ben() && m.i !== ben()) { q.kills++; feed(`${prof()} → ${ad(m.i)} (${N1})`); C.hitMarker(true); } else if (m.i !== ben() && (gercek || takimda(m.kim) || takimda(m.i))) feed(m.kim >= 0 ? `${ad(m.kim)} → ${ad(m.i)} (${N1})` : `${ad(m.i)} elendi`);
       if (m.i === ben()) { if (!q.alive) return; q.alive = false; q.downed = false; q.hp = 0; q.pos.set(m.x, m.y, m.z); q.vehicle = null; q.die(null, m.tur); return; }
       if (M.K[m.i]?.b) sandik(['s' + m.i, m.x, m.y, m.z, m.g]); if (d) d.al = 0; const u = d?.u; if (u && u.alive) { u.alive = false; u.downed = false; u.olT = performance.now(); u.chute?.sil(); u.chute = null; u.rig.play(u.stance === 2 ? 'Prone_Idle' : m.tur === 'patlama' && u.rig.clips.Hit_Knockback ? 'Hit_Knockback' : Math.random() < .5 && u.rig.clips.Death_Back ? 'Death_Back' : 'Death_Forward', .15, 1, true); C.silahDusur(u); } C.updateHud(true); },
-    tk(m) { for (const t of m.L) { const o = takimda(t[0]); if (o) o.t = t; } },
+    tk(m) { for (const t of m.L) { const o = takimda(t[0]); if (o) o.t = t; } C.takip.gelen(m.L); },
+    sis(m) { C.sisAc(new V3(m.x, m.y, m.z)); }, gorS(m) { C.gorme.durum(m.a); }, gr(m) { C.gorme.gelen(m.L); },
     isb(m) { p().dmgDone += m.n; C.hitMarker(m.o > 0); },
     vz(m) { C.vizilti(m); },
     al(m) { const q = p(), l = m.i === ben() && (loot.find(l => String(l.id) === m.id) || sandikta(m.id)); if (l) { l.onay = true; C.pickUp(l); } SANDIK.alinan.add(m.id); eksilt(m.id); },
     alyok(m) { const l = loot.find(l => String(l.id) === m.id) || sandikta(m.id); if (l) l.ist = 0; if (m.yok) eksilt(m.id); },
     dr(m) { C.spawnLoot(m.kind, m.x, m.z, m.y, m.n, m.id); const l = loot.at(-1); if (l?.id === m.id) l.at = 1; },
-    nd(m) { if (m.i !== ben()) C.throwNade(new V3(m.x, m.y, m.z), new V3(m.a, m.b, m.c)); }, pat(m) { C.patla(new V3(m.x, m.y, m.z), m.r); },
+    nd(m) { if (m.i !== ben()) C.throwNade(new V3(m.x, m.y, m.z), new V3(m.a, m.b, m.c), m.sis ? 'sis' : 'nade'); }, pat(m) { C.patla(new V3(m.x, m.y, m.z), m.r); },
     fuze(m) { C.missileStrike(new V3(m.x, 0, m.z)); feed('Uyarı: düşman füze saldırısı istedi!'); }, sn(m) { sandik(m.s); },
     reh(m) { const h = hostages[m.n]; if (h && h.state === 'tutsak') C.rescueHostage(h, m.i === ben() ? null : ad(m.i)); }, binS(m) { C.binSonuc(m); },
     duz(m) { const q = p(); if (!q.alive || GIRIS.faz === 'bekle' || q.state === 'ucak') return; M.duz = (M.duz || 0) + 1; if (q.vehicle) { q.vehicle.pos.set(m.x, 0, m.z); q.vehicle.speed *= .3; } q.pos.set(m.x, m.y, m.z); q.vel.y = 0; },

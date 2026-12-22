@@ -1,9 +1,9 @@
 // SON CEPHE – ses motoru: ayrı ses düzeyi olan gruplar, 3B konum, uzaklığa göre azalma ve gecikme, duvar arkası boğukluk,
 // bina içi yankı, zemine göre ayak sesi, aynı anda çalan ses sınırı. Çevrim içi maçta sunucu yalnız olayı yollar, ses telefonda çalar.
 export const GRUP = { silah: 'sfxVol', adim: 'adimVol', arac: 'aracVol', ortam: 'ambVol', muzik: 'muzikVol', ui: 'uiVol' };
-const ON = ['ates_m416', 'ates_akm', 'ates_tabanca', 'ates_m16', 'ates_keskin', 'ates_pompali', 'ates_makineli', 'ates_vz61', 'bos_tetik', 'ui_tik', 'ui_onay', 'esya_al'];
+const ON = ['ates_m416', 'ates_m416_2', 'ates_m416_3', 'ates_akm', 'ates_akm_2', 'ates_akm_3', 'ates_tabanca', 'ates_m16', 'ates_keskin', 'ates_pompali', 'ates_makineli', 'ates_vz61', 'bos_tetik', 'ui_tik', 'ui_onay', 'esya_al'];
 const CESIT = { ad_asfalt: 4, ad_beton: 4, ad_toprak: 4, ad_cimen: 4, ad_metal: 4, ad_tahta: 4, ad_moloz: 4, ad_su: 4, ekipman: 3, surun: 2, sekme: 2, uzak_ates: 2, gok_gurultu: 2, zombi: 3, kopek_havla: 2 };
-const TEK = ['sarjor_tabanca', 'sarjor_tufek', 'sarjor_keskin', 'sarjor_pompali', 'sarjor_makineli', 'silah_cek', 'patlama', 'bomba_sekme', 'fuze_islik', 'uyari', 'bicak', 'iyiles', 'mermi_vizilti', 'carpma', 'carpma_et', 'carpma_beton', 'carpma_metal', 'carpma_tahta', 'carpma_toprak',
+const TEK = ['sarjor_tabanca', 'sarjor_tufek', 'sarjor_keskin', 'sarjor_pompali', 'sarjor_makineli', 'silah_cek', 'patlama', 'bomba_sekme', 'fuze_islik', 'uyari', 'sis_bomba', 'uzak_akm', 'uzak_m416', 'bicak', 'iyiles', 'mermi_vizilti', 'carpma', 'carpma_et', 'carpma_beton', 'carpma_metal', 'carpma_tahta', 'carpma_toprak',
   'zipla', 'inis', 'inis_sert', 'tirman', 'nefes', 'araba_motor', 'kamyon_motor', 'zirhli_motor', 'arac_motor_dizel', 'helikopter_motor', 'ucak_motor', 'arac_kapi', 'fren', 'parasut_ac', 'parasut_ruzgar', 'kapi_ac', 'kapi_kapa', 'nvg_ac', 'nvg_kapa', 'zombi_saldiri', 'ates_yanma', 'ruzgar', 'yagmur', 'uzak_savas', 'gunduz_ortam', 'gece_ortam'];
 export const TUM = [...ON, ...TEK, ...Object.entries(CESIT).flatMap(([k, n]) => Array.from({ length: n }, (_, i) => `${k}_${i + 1}`))];
 const grupBul = n => /^(ad_|ekipman|surun|zipla|inis|tirman|nefes)/.test(n) ? 'adim' : /motor|^fren|arac_kapi|^carpma$/.test(n) ? 'arac' : /ortam|ruzgar|yagmur|uzak_savas|yanma|gurultu|kapi_|zombi|kopek/.test(n) ? 'ortam' : /^ui_|esya_al|uyari/.test(n) ? 'ui' : 'silah';

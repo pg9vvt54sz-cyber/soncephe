@@ -3,7 +3,7 @@
 set -e
 S=/tmp/claude-0/s/063057783081/scratchpad/web/site; V=/tmp/claude-0/s/063057783081/scratchpad/web/vps; W=/home/user/SonCephe_VPS/web
 rm -rf "$W"; mkdir -p "$W/lib"
-cp -r "$S/mj" "$S/s" "$S/img" "$W/"; cp "$S/game.js" "$S/manifest.json" "$S/sw.js" "$S/agir.json" "$W/"; [ -f "$S/evler.js" ] && cp "$S/evler.js" "$W/"; cp "$S/bellek.js" "$S/sandik.js" "$S/tutus.js" "$S/kavrama.js" "$S/sehir.js" "$S/bolgeler.js" "$S/doku.js" "$S/kitveri.js" "$S/kalite.js" "$S/LISANSLAR.md" "$W/"; for f in yatay jiroskop kiyafet parasut sayfalar canta giris takim gosterge ses gece yukle boyut ara mac sesag sesler sohbet ganimet; do [ -f "$S/$f.js" ] || continue; cp "$S/$f.js" "$W/"; done; cp "$S/stil19.css" "$W/"; cp "$S/lib/three.module.js" "$W/lib/"; cp -r "$S/lib/x" "$W/lib/x"
+cp -r "$S/mj" "$S/s" "$S/img" "$W/"; cp "$S/game.js" "$S/manifest.json" "$S/sw.js" "$S/agir.json" "$W/"; [ -f "$S/evler.js" ] && cp "$S/evler.js" "$W/"; cp "$S/stil23.css" "$W/"; cp "$S/bellek.js" "$S/sandik.js" "$S/tutus.js" "$S/kavrama.js" "$S/sehir.js" "$S/bolgeler.js" "$S/doku.js" "$S/kitveri.js" "$S/kalite.js" "$S/LISANSLAR.md" "$W/"; for f in sis gorme takip sosyal yatay jiroskop kiyafet parasut sayfalar canta giris takim gosterge ses gece yukle boyut ara mac sesag sesler sohbet ganimet; do [ -f "$S/$f.js" ] || continue; cp "$S/$f.js" "$W/"; done; cp "$S/stil19.css" "$W/"; cp "$S/lib/three.module.js" "$W/lib/"; cp -r "$S/lib/x" "$W/lib/x"
 cp "$V/net-vps.js" "$V/kapi.js" "$V/kapi.css" "$W/"; cp "$S/ganimet.js" /home/user/SonCephe_VPS/sunucu/ganimet.mjs; cp "$S"/lib/livekit-client* "$W/lib/"
 cat > "$W/config.js" <<'EOC'
 // Oyun sunucusu adresi. Boş bırakırsan oyunu açtığın adresteki /ws kullanılır (VPS'te doğrusu budur).

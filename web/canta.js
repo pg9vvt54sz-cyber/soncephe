@@ -5,7 +5,7 @@ import { EK } from './yatay.js';
 // ad, ağırlık (çanta puanı), kart görseli, açıklama
 export const ESYA = {
   bandaj: ['Bandaj', 2, 'diger_Bandaj', '2,5 sn · +15 can'], med: ['İlk yardım çantası', 10, 'diger_Ilkyardim_Kutu', '4 sn · +60 can'], enerji: ['Enerji içeceği', 4, 'diger_Enerji_Icecegi', '3 sn · 40 sn boyunca yavaş iyileşme ve %5 hız'],
-  nade: ['El bombası', 12, 'bomba_ElBombasi', 'Bomba butonuyla atılır'],
+  nade: ['El bombası', 12, 'bomba_ElBombasi', 'Bomba butonuyla atılır'], sis: ['Sis bombası', 8, 'bomba_Sis', '7 sn görüşü kapatan sis perdesi'],
   susturucu: ['Susturucu', 8, 'ek_susturucu', 'Atış yeri haritada görünmez, ses kısılır'], telafi: ['Kompansatör', 8, 'ek_telafi', 'Geri tepme −%22'], alev: ['Alev gizleyen', 6, 'ek_alev', 'Namlu alevi küçülür, dağılma −%10'],
   dikey: ['Dikey kabza', 6, 'ek_dikey', 'Geri tepme −%15'], acili: ['Açılı kabza', 6, 'ek_acili', 'Dağılma −%12'],
   genis: ['Genişletilmiş şarjör', 8, 'ek_genis', 'Şarjör +%33 mermi'], hizli: ['Hızlı şarjör', 7, 'ek_hizli', 'Değiştirme süresi −%30'], dipcik: ['Taktik dipçik', 8, 'ek_dipcik', 'Geri tepme −%10, dağılma −%10'],
@@ -14,6 +14,12 @@ export const EK_YUVA = { susturucu: 'namlu', telafi: 'namlu', alev: 'namlu', dik
 const YUVA_AD = { namlu: 'Namlu', kabza: 'Kabza', sarjor: 'Şarjör', dipcik: 'Dipçik' };
 export const YUVALAR = { M416: ['namlu', 'kabza', 'sarjor', 'dipcik'], M16: ['namlu', 'kabza', 'sarjor', 'dipcik'], AKM: ['namlu', 'kabza', 'sarjor'], VZ61: ['namlu', 'sarjor'], KSR29: ['namlu', 'sarjor'], M1911: ['namlu', 'sarjor'], R870: [], M60: [] };
 export const CAP = { M416: '5.56 mm', M16: '5.56 mm', AKM: '7.62 mm', M60: '7.62 mm', KSR29: '7.62 mm', VZ61: '7.65 mm', R870: '12 kalibre', M1911: '.45 ACP' };
+// Aynı mermiyi kullanan silahlar yedeği paylaşır: ammo[silah] = [şarjördeki, ortak yedek]. JSON'a düz dizi olarak yazılır.
+export function mermiEkle(A, g, sarjor, yedek) { const e = Object.keys(A).find(q => CAP[q] === CAP[g]), k = e ? A[e].kutu : { n: 0 }, d = [A[g] ? A[g][0] : sarjor]; k.n += yedek; Object.defineProperty(d, 1, { enumerable: true, get: () => k.n, set: v => { k.n = v; } }); Object.defineProperty(d, 'kutu', { value: k }); A[g] = d; return A; }
+// kayıttan yükleme: ortak yedek her silahta aynı yazılıdır, bir kez alınır
+export function mermiKur(v) { const A = {}, Y = {}; for (const g in v) if (CAP[g]) Y[CAP[g]] = Math.max(Y[CAP[g]] || 0, v[g][1] || 0); for (const g in v) if (CAP[g]) { mermiEkle(A, g, v[g][0] || 0, Y[CAP[g]]); Y[CAP[g]] = 0; } return A; }
+// kalibre başına tek satır: [silah, yedek, bu mermiyi kullanan taşınan silahlar]
+export const mermiler = p => { const L = {}; for (const g in p.ammo) { const e = L[CAP[g]] ||= [g, p.ammo[g][1], []]; if (p.slots.includes(g)) { if (!e[2].length) e[0] = g; e[2].push(g); } } return Object.values(L); };
 const MERMI_AG = { R870: 0.5, KSR29: 0.5, M60: 0.3 };
 export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 350, buyuk_siyah: 350 };
 
@@ -21,7 +27,7 @@ export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 
 export function silahDegeri(G, e = {}) { const v = { ...G }; let k = G.kick || 1, s = G.spread; v.namlu = e.namlu || '';
   if (e.namlu === 'telafi') k *= 0.78; if (e.namlu === 'susturucu') k *= 0.95; if (e.namlu === 'alev') s *= 0.9; if (e.kabza === 'dikey') k *= 0.85; if (e.kabza === 'acili') s *= 0.88; if (e.dipcik) { k *= 0.9; s *= 0.9; }
   if (e.sarjor === 'genis') v.mag = Math.round(G.mag * 4 / 3); if (e.sarjor === 'hizli') v.reload = (G.reload || 2.2) * 0.7; v.kick = k; v.spread = s; return v; }
-export const yuk = p => { let t = 0; for (const [k, n] of Object.entries(p.esya)) t += n * (ESYA[k]?.[1] || 0); for (const g in p.ammo) t += p.ammo[g][1] * (MERMI_AG[g] || 0.12); return Math.round(t); };
+export const yuk = p => { let t = 0; for (const [k, n] of Object.entries(p.esya)) t += n * (ESYA[k]?.[1] || 0); for (const [g, n] of mermiler(p)) t += n * (MERMI_AG[g] || 0.12); return Math.round(t); };
 export const sigar = (p, k, n = 1) => yuk(p) + n * (ESYA[k]?.[1] ?? 0) <= p.kapasite;
 
 // eklenti ve dürbün modelleri (oyunun kendi geometrisi)
@@ -47,8 +53,8 @@ export function cantaKur(C) { // C: oyuncu, GUNS, SILAH, turAd, SCOPES, msg, kul
   const el = document.createElement('div'); el.id = 'canta'; document.body.append(el); let acik = false, sec = null, t = 0;
   const img = (n, c = '') => `<img class="${c}" src="img/esya/${n}.webp" alt="" draggable="false">`;
   const silahImg = g => C.kart(g);
-  function satirlar(p) { const L = []; for (const g of Object.keys(p.ammo)) if (p.ammo[g][1] > 0) L.push({ id: 'm_' + g, ad: CAP[g] + ' · ' + C.SILAH[g].ad, n: p.ammo[g][1], im: 'diger_Mermi_Kutusu', alt: 'Mermi' });
-    for (const k of ['med', 'bandaj', 'enerji', 'nade', ...Object.keys(EK_YUVA)]) if (p.esya[k] > 0) L.push({ id: k, ad: ESYA[k][0], n: p.esya[k], im: ESYA[k][2], alt: ESYA[k][3] });
+  function satirlar(p) { const L = []; for (const [g, n, K] of mermiler(p)) if (n > 0) L.push({ id: 'm_' + g, ad: CAP[g] + ' mermi', n, im: 'diger_Mermi_Kutusu', alt: K.map(q => C.SILAH[q].ad).join(', ') || 'Üzerinde uyan silah yok' });
+    for (const k of ['med', 'bandaj', 'enerji', 'nade', 'sis', ...Object.keys(EK_YUVA)]) if (p.esya[k] > 0) L.push({ id: k, ad: ESYA[k][0], n: p.esya[k], im: ESYA[k][2], alt: ESYA[k][3] });
     for (const k of p.scopes) if (ESYA[k]) L.push({ id: k, ad: ESYA[k][0], n: 1, im: ESYA[k][2], alt: C.curScope() === k ? 'Takılı' : 'Dürbün' }); return L; }
   function islem(p, x) { const B = []; if (['med', 'bandaj', 'enerji'].includes(x.id)) B.push(`<button data-kul="${x.id}" ${C.kullanilir(x.id) ? '' : 'disabled'}>KULLAN</button>`);
     if (EK_YUVA[x.id]) { for (const g of p.slots) if (g && YUVALAR[g]?.includes(EK_YUVA[x.id])) B.push(`<button data-tak="${x.id}" data-g="${g}">${C.SILAH[g].ad}’${'e TAK'}</button>`); if (!B.length) B.push('<small>Üzerindeki silahlara takılmaz</small>'); }

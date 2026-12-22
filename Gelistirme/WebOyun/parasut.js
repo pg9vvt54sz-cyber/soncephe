@@ -38,3 +38,6 @@ export class Parasut {
     const k = Math.min(1, dt * 5), h = (e, v) => e.value += (v - e.value) * k; u.pAc.value = this.ac; u.pKap.value = Math.min(1, this.kap); h(u.pSol, Math.max(0, -yon) + fren * .8); h(u.pSag, Math.max(0, yon) + fren * .8); this.ip.material.opacity = .8 * (1 - Math.min(1, this.kap)); return true; }
   sil() { this.kok.parent?.remove(this.kok); this.kanat.material.dispose(); this.ip.material.dispose(); }
 }
+// serbest düşüşte gövdenin öne eğimi: yavaş düşüşte yüzüstü süzülür, hızlandıkça başaşağı dalar (kendisi ve uzaktakiler için aynı hesap)
+export function dususEgim(o, yatay, y, dt) { const vy = o.dusY == null ? 0 : (o.dusY - y) / Math.max(dt, .001); o.dusY = y; o.dusV = (o.dusV ?? 34) + (Math.min(80, Math.max(0, vy)) - (o.dusV ?? 34)) * Math.min(1, dt * 4); const d = Math.min(1, Math.max(0, (o.dusV - 31) / 28)), g = Math.min(1, yatay / 22) * (1 - d); const h = EGIM[0] + g * EGIM[1] + d * EGIM[2]; return o.egim = (o.egim ?? h) + (h - (o.egim ?? h)) * Math.min(1, dt * 4); }
+export const EGIM = [0, .22, 1.05];

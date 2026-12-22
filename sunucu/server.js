@@ -6,7 +6,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
-const { Hesaplar } = require('./hesap.js'), { Maclar, hazir } = require('./mac.js');
+const { Hesaplar } = require('./hesap.js'), { Maclar, hazir } = require('./mac.js'), { Sosyal } = require('./sosyal.js');
 let LK = null; try { LK = require('./sesoda.js').kur(); } catch {}
 
 const PORT = +process.env.PORT || 8080;
@@ -58,13 +58,14 @@ H.eskiVar = u => Object.hasOwn(players, u);
 const ADT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, adTemiz = v => String(v ?? '').replace(ADT, '').trim().slice(0, 16) || 'Oyuncu';
 function kartYaz(c, d) { const e = c.id, q = { gid: c.gid, n: adTemiz(d.n), lv: Math.max(1, H.gid.get(c.gid)?.prof?.level | 0), fr: gidler(d.fr, 60), rd: gidler(d.rd, 60), inv: gidler(d.inv, 8), sq: /^[a-z0-9]{8}$/.test(d.sq || '') ? d.sq : null, nt: +d.nt || 0, t: Date.now() }; const once = ilgililer(c); anma(e, false); players[e] = q; kart.set(c.gid, e); anma(e, true); savePlayers(); for (const g of new Set([...once, ...ilgililer(c)])) tazele(acik.get(g)); tazele(c); }
 // Bir oyuncu yalnız kendisiyle ilgili kişileri görür: listesindekiler, ona istek gönderenler, takımındakiler ve aradıkları.
-function ilgililer(c) { const s = new Set(gidler(players[c.id]?.fr, 60)); for (const g of anan.get(c.gid) || []) { if (s.size >= 200) break; s.add(g); } for (const g of c.aranan) s.add(g); for (const n of c.rooms) if (n) for (const o of rooms.get(n) || []) s.add(o.gid); s.delete(c.gid); return s; }
+function ilgililer(c) { const s = new Set(gidler(players[c.id]?.fr, 60)); for (const g of anan.get(c.gid) || []) { if (s.size >= 200) break; s.add(g); } for (const g of c.aranan) s.add(g); for (const n of c.rooms) if (n) for (const o of rooms.get(n) || []) s.add(o.gid); s.delete(c.gid); for (const g of s) if (SOS.engelli(c.gid, g)) s.delete(g); return s; }
 function tazele(c) { if (!c || c.tzT) return; c.tzT = setTimeout(() => { c.tzT = null; if (c.ws.readyState !== 1) return; const P = [], D = []; for (const g of ilgililer(c)) { const o = acik.get(g), u = kart.get(g); if (u) D.push({ id: u, data: players[u] }); if (o) P.push({ peer: o.peer, by: o.id, presence: o.pres.get('') || {} }); } P.push({ peer: c.peer, by: c.id, presence: c.pres.get('') || {} }); if (players[c.id]) D.push({ id: c.id, data: players[c.id] }); send(c, { t: 'peers', room: '', peers: P, say: acik.size }); for (const id of c.subs) send(c, { t: 'snap', id, docs: D }); }, 200); }
 
 // ---------------------------------------------------------------- takım odaları (takim-<kod>)
 const rooms = new Map(), bcT = new Map(), ROOM_RE = /^takim-[a-z0-9]{8}$/;
 function roomJoin(c, name) { let r = rooms.get(name); if (!r) { rooms.set(name, r = new Set()); r.lider = c.gid; } if (!r.has(c) && r.size >= 4) return false; r.add(c); c.rooms.add(name); scheduleBroadcast(name); for (const o of r) tazele(o); return true; }
 function roomLeave(c, name) { const r = rooms.get(name); c.rooms.delete(name); c.pres.delete(name); c.taban.delete(name); if (!r) return; r.delete(c); if (!r.size) { rooms.delete(name); sonYayin.delete(name); return; } if (r.lider === c.gid) r.lider = [...r][0].gid; scheduleBroadcast(name); }
+const SOS = new Sosyal(DATA, { H, acik, send, oda: c => parti(c), arkadas: (a, b) => gidler(players[kart.get(a)]?.fr, 60).includes(b) && gidler(players[kart.get(b)]?.fr, 60).includes(a), yeniden: g => { const c = acik.get(g); if (c) tazele(c); } });
 const parti = c => { for (const n of c.rooms) return rooms.get(n); return null; };
 function scheduleBroadcast(name) { if (bcT.has(name)) return; bcT.set(name, setTimeout(() => { bcT.delete(name); broadcast(name); }, 40)); }
 // Fark yayını: yeni istemcilere yalnız değişen alanlar gider ({t:'pd'}). İlk mesaj, eski istemciler ve geride kalanlar tam liste ({t:'peers'}) alır.
@@ -82,7 +83,7 @@ function send(c, o) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(o)); }
 
 // ---------------------------------------------------------------- maçlar ve ses odaları
 const gunluk = t => console.log(new Date().toISOString().slice(0, 19), t);
-const M = new Maclar({ gunluk, sonucYaz: (a, s) => H.macYaz(a, s), macBitti: m => { if (!LK?.acik) return; LK.odaSil('m' + m.id); for (const t of m.takim) LK.odaSil(`m${m.id}-t${t.id}`); } });
+const M = new Maclar({ gunluk, gorYetki: g => SOS.gorur(g), basladi: m => SOS.oynadi(m.gercek.map(u => [u.gid, u.tk]), m.mod), sonucYaz: (a, s) => H.macYaz(a, s), macBitti: m => { if (!LK?.acik) return; LK.odaSil('m' + m.id); for (const t of m.takim) LK.odaSil(`m${m.id}-t${t.id}`); } });
 // Ses odasını sunucu seçer: istemci oda adı veremez, bu yüzden başka takımın kanalına girilemez.
 function sesOdalari(c) { if (!LK?.acik) return { tur: 'aktarma' }; const u = c.birim, m = c.mac, ad = c.kisi.n, o = { tur: 'livekit', url: LK.url || null, takim: null, mac: null }; let t = null; if (u && m) { t = `m${m.id}-t${u.tk}`; o.mac = { oda: 'm' + m.id, jeton: LK.token(c.gid, ad, 'm' + m.id) }; } else for (const n of c.rooms) t = 'p-' + n.slice(6); if (t) o.takim = { oda: t, jeton: LK.token(c.gid, ad, t) }; return o; }
 
@@ -93,7 +94,7 @@ const cerez = req => { const m = /(?:^|;\s*)sc_yt=([^;]+)/.exec(req.headers.cook
 const govdeOku = req => new Promise((res, rej) => { let n = 0; const p = []; req.on('data', d => { n += d.length; if (n > 65536) { rej(413); req.destroy(); } else p.push(d); }); req.on('end', () => { try { const j = JSON.parse(Buffer.concat(p).toString() || '{}'); j && typeof j === 'object' && !Array.isArray(j) ? res(j) : rej(400); } catch { rej(400); } }); req.on('error', () => rej(400)); });
 async function api(req, res, ad) { const o = req.headers.origin, B = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', Vary: 'Origin' }; if (UYG.has(o)) { B['Access-Control-Allow-Origin'] = o; B['Access-Control-Allow-Headers'] = 'Content-Type'; B['Access-Control-Allow-Methods'] = 'POST, GET, OPTIONS'; B['Access-Control-Max-Age'] = '86400'; }
   const son = (k, g) => { res.writeHead(k, B); res.end(g === undefined ? undefined : JSON.stringify(g)); }; if (req.method === 'OPTIONS') return son(204);
-  if (ad === 'durum' && req.method === 'GET') return son(200, { ok: true, surum: 22, saat: Date.now(), cevrimici: acik.size, ses: LK?.acik ? 'livekit' : 'aktarma' });
+  if (ad === 'durum' && req.method === 'GET') return son(200, { ok: true, surum: 23, saat: Date.now(), cevrimici: acik.size, ses: LK?.acik ? 'livekit' : 'aktarma' });
   if (req.method !== 'POST' || !/^application\/json/.test(req.headers['content-type'] || '')) return son(405, { hata: 'yontem' });
   if (o && !UYG.has(o)) { let h = ''; try { h = new URL(o).host; } catch {} if (h !== req.headers.host) return son(403, { hata: 'kaynak' }); } // başka siteler hesap uçlarını çağıramaz
   let b; try { b = await govdeOku(req); } catch (k) { return son(k === 413 ? 413 : 400, { hata: 'istek', msj: 'Geçersiz istek' }); } const ip = gercekIp(req), uyg = UYG.has(o) || b.uyg === 1, yt = uyg ? b.yt : cerez(req); let r;
@@ -122,7 +123,7 @@ wss.on('connection', (ws, req) => {
     let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
     if (m.t === 'hello') { if (c.gid) return; if (!(m.v >= 3)) { send(c, { t: 'eski_surum' }); return ws.close(4004); } const q = H.bak(m.et); if (!q) { send(c, { t: 'oturum_yok' }); return ws.close(4003); }
       clearTimeout(gec); const e = acik.get(q.a.gid); if (e) { send(e, { t: 'baska' }); birak(e, true); e.ws.close(4001); } c.gid = q.a.gid; c.id = q.a.uid; c.hesap = q.a; c.sid = q.sid; kisiTemiz({ n: q.a.prof?.name || q.a.ad, ...m.kisi }, c); acik.set(c.gid, c); const s = M.bul(c.gid);
-      send(c, { t: 'welcome', id: c.id, gid: c.gid, peer: c.peer, acct: H.ozet(q.a), s: now, mac: s ? { mi: s.m.id, mod: s.m.mod, faz: s.m.faz } : null }); for (const g of ilgililer(c)) tazele(acik.get(g)); tazele(c); return; }
+      send(c, { t: 'welcome', id: c.id, gid: c.gid, peer: c.peer, acct: { ...H.ozet(q.a), ...(SOS.gorur(q.a.gid) ? { gor: 1 } : {}) }, s: now, mac: s ? { mi: s.m.id, mod: s.m.mod, faz: s.m.faz } : null }); for (const g of ilgililer(c)) tazele(acik.get(g)); tazele(c); return; }
     if (!c.gid) return; const ack = (ok, code, msg, data) => m.id && send(c, { t: 'ack', id: m.id, ok, code, msg, data });
     switch (m.t) {
       case 'm': { if (c.birim && typeof m.k === 'string') c.mac.mesaj(c.birim, m, now); return; }
@@ -130,12 +131,13 @@ wss.on('connection', (ws, req) => {
       case 'mac': { if (m.is === 'iptal') { const p = parti(c); for (const o of p && p.lider === c.gid ? p : [c]) if (!o.mac) M.cik(o, 1); return ack(true); } if (m.is === 'bagla') { const s = M.bul(c.gid); if (!s) return ack(false, 'yok', 'Maç sona ermiş'); M.bagla(c, s); s.m.basla(s.u, 1); return ack(true); } if (m.is === 'birak') { const s = M.bul(c.gid); if (s) { M.bagla(c, s); s.m.ayril(s.u); } return ack(true); }
         if (m.is !== 'ara') return; if (c.mac) return ack(false, 'macta', 'Zaten maçtasın'); const P = parti(c), L = P ? [...P] : [c], boy = { tekli: 1, ikili: 2, manga: 4 }[m.mod]; if (!boy) return ack(false, 'mod', 'Geçersiz maç türü'); if (P && P.lider !== c.gid) return ack(false, 'lider', 'Maçı takım lideri başlatır'); if (L.length > boy) return ack(false, 'boy', `Takımın ${L.length} kişi: bu maç türü en çok ${boy} kişilik`); if (L.some(o => o.mac)) return ack(false, 'macta', 'Takım arkadaşın hâlâ maçta'); const h = L.find(o => o !== c && !o.pres.get([...c.rooms][0])?.hz); if (h && !m.zorla) return ack(false, 'hazir', `${h.kisi.n} hazır değil`);
         const s = L.map(o => M.bul(o.gid)).filter(Boolean); for (const q of s) q.m.ayril(q.u); return ack(M.gir(L, m.mod, !!m.doldur)); }
+      case 'yz': return SOS.mesaj(c, m, ack); // yazışma, engelleme, son oynananlar, liderlik devri → sosyal.js
       case 'kisi': { kisiTemiz(m, c); return; }
       case 'ses': return ack(true, null, null, sesOdalari(c));
       case 'sikayet': { if (!GID.test(m.gid || '') || !H.gid.has(m.gid) || H.dolu('sk' + c.gid, 10, 3600000)) return ack(false, 'sinir', 'Şikâyet gönderilemedi'); H.art('sk' + c.gid, 3600000); fs.appendFile(path.join(DATA, 'sikayet.jsonl'), JSON.stringify({ t: now, kim: c.gid, gid: m.gid, neden: String(m.neden || '').replace(ADT, '').slice(0, 120), mac: c.mac?.id || null }) + '\n', () => {}); return ack(true); }
-      case 'ara': { const r = H.ara(m.q); if (!r || r.gid === c.gid) return ack(false, 'yok', r ? 'Bu senin ID\'n' : 'Oyuncu bulunamadı'); c.aranan.add(r.gid); if (c.aranan.size > 12) c.aranan.delete([...c.aranan][0]); if (!kart.has(r.gid)) { const a = H.gid.get(r.gid); players[a.uid] = { gid: r.gid, n: adTemiz(r.n), lv: r.lv, fr: [], rd: [], inv: [], sq: null, nt: 0, t: now }; kart.set(r.gid, a.uid); savePlayers(); } tazele(c); return ack(true, null, null, { ...r, on: acik.has(r.gid) }); }
+      case 'ara': { const r = H.ara(m.q); if (!r || r.gid === c.gid || SOS.engelli(r.gid, c.gid)) return ack(false, 'yok', r?.gid === c.gid ? 'Bu senin ID\'n' : 'Oyuncu bulunamadı'); c.aranan.add(r.gid); if (c.aranan.size > 12) c.aranan.delete([...c.aranan][0]); if (!kart.has(r.gid)) { const a = H.gid.get(r.gid); players[a.uid] = { gid: r.gid, n: adTemiz(r.n), lv: r.lv, fr: [], rd: [], inv: [], sq: null, nt: 0, t: now }; kart.set(r.gid, a.uid); savePlayers(); } tazele(c); return ack(true, null, null, { ...r, on: acik.has(r.gid) }); }
       case 'pres': { const name = typeof m.room === 'string' ? m.room : '', d = m.data; if (!d || typeof d !== 'object' || (name && !c.rooms.has(name)) || JSON.stringify(d).length > 4096) return; if (name) { c.pres.set(name, d); return scheduleBroadcast(name); } if (!d.sc || typeof d.sc !== 'object') return; c.pres.set('', { sc: { gid: c.gid, n: adTemiz(d.sc.n), lv: c.hesap.prof?.level || 1, fr: gidler(d.sc.fr, 60), rd: gidler(d.sc.rd, 60), inv: gidler(d.sc.inv, 8), sq: d.sc.sq, st: d.sc.st === 'mac' ? 'mac' : 'lobi' } }); for (const g of ilgililer(c)) tazele(acik.get(g)); return; }
-      case 'join': { if (typeof m.room !== 'string' || !ROOM_RE.test(m.room)) return; for (const n of [...c.rooms]) if (n !== m.room) roomLeave(c, n); if (!roomJoin(c, m.room)) send(c, { t: 'peers', room: m.room, peers: [], dolu: 1 }); return; }
+      case 'join': { if (typeof m.room !== 'string' || !ROOM_RE.test(m.room)) return; for (const n of [...c.rooms]) if (n !== m.room) roomLeave(c, n); if (!roomJoin(c, m.room)) send(c, { t: 'peers', room: m.room, peers: [], dolu: 1 }); else { const r = parti(c); if (r?.lider) send(c, { t: 'yz', k: 'lider', g: r.lider, sus: 1 }); } return; }
       case 'leave': { if (typeof m.room === 'string' && m.room) roomLeave(c, m.room); return; }
       case 'set': { if (m.path !== 'oyuncular/' + c.id || !m.data || typeof m.data !== 'object') return ack(false, 'invalid_argument', 'yalnızca kendi kaydın'); kartYaz(c, m.data); return ack(true); }
       case 'sub': { if (m.coll !== 'oyuncular' || !Number.isFinite(m.id) || c.subs.size >= 4) return; c.subs.add(m.id); return tazele(c); }
@@ -149,5 +151,5 @@ function birak(c, yerine) { if (c.gitti) return; c.gitti = true; const L = ilgil
 const hb = setInterval(() => { wss.clients.forEach(ws => { if (ws._dead) return ws.terminate(); ws._dead = true; ws.ping(); }); }, 15000);
 wss.on('connection', ws => ws.on('pong', () => { ws._dead = false; }));
 hazir.then(() => server.listen(PORT, HOST, () => gunluk(`SON CEPHE sunucusu: http://${HOST}:${PORT}  (web: ${WEB}, ses: ${LK?.acik ? 'LiveKit' : 'aktarma'})`)));
-process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { H.yaz(true); fs.writeFileSync(PLAYERS_FILE, JSON.stringify(players)); } catch (e) { console.error(e); } process.exit(0); });
+process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { H.yaz(true); SOS.yaz(true); fs.writeFileSync(PLAYERS_FILE, JSON.stringify(players)); } catch (e) { console.error(e); } process.exit(0); });
 process.on('SIGINT', () => process.emit('SIGTERM'));

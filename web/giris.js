@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { IMG } from './doku.js';
 export const BEKLE = 40, ALAN = { x: 0, z: 1600, r: 44 };
-const FUZE = 6.4, ISABET = 9.2, ATLA = ISABET + .05, KONUM = 10.4, OTO = 17, HIZ = 58, IRTIFA = 260;
+const FUZE = 6.4, ISABET = 9.2, ATLA = ISABET + .05, KONUM = 10.4, OTO = 17, HIZ = 58, IRTIFA = 340;
 const V = THREE.Vector3, v = (x, y, z) => new V(x, y, z), kar = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Giris {
   // C: scene, camera, normalized, ASSETS, pushBox, spawnLoot, loot, lootSil, play, loop, sprite, flashTex, smokeTex, explosion, shake, msg, feed, el(id), player(), worldGroup, units, rand, birak(), atla(), dokunmatik
