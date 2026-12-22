@@ -89,6 +89,19 @@ namespace SonCephe.Tests
         }
 
         [Test]
+        public void Mermi_HerSilahinMermisiEslenmis()
+        {
+            // başlangıç mermisi, otomatik toplama ve yağma bu eşlemeyi kullanır: silah tablosundaki mermiyle aynı olmalı
+            foreach (string id in GunStats.DefaultIds)
+            {
+                if (id == "Tabanca") continue;   // eski genel tabanca kaydı: eşya olarak yok
+                var s = GunStats.CreateDefault(id); m_Created.Add(s);
+                Assert.AreEqual(s.ammoId, ItemIds.AmmoFor(id), id + ": mermi eşlemesi");
+            }
+            Assert.IsNull(ItemIds.AmmoFor(ItemIds.Bicak));
+        }
+
+        [Test]
         public void Kask_YalnizKafayiKorur_DayaniklilikDuser()
         {
             var m = new InventoryModel();

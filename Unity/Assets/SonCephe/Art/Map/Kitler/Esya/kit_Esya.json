@@ -1,0 +1,620 @@
+{
+ "kit": "Esya",
+ "mat": "PH_Esya",
+ "atlas": 2048,
+ "alfa": false,
+ "lisans": "CC0 (Poly Haven, https://polyhaven.com/license)",
+ "web": {
+  "glb": "Kit_Esya.glb"
+ },
+ "textures": {
+  "baseColor": "PH_Esya_BaseColor.jpg",
+  "normal": "PH_Esya_Normal.png",
+  "ms": "PH_Esya_MetallicSmoothness.png"
+ },
+ "models": {
+  "PH_Varil_Patlayici": {
+   "name": "PH_Varil_Patlayici",
+   "cat": "sanayi",
+   "dims": [
+    0.56,
+    0.56,
+    0.88
+   ],
+   "bounds_unity": [
+    [
+     0.282,
+     0.0,
+     0.282
+    ],
+    [
+     -0.282,
+     0.88,
+     -0.282
+    ]
+   ],
+   "tris": {
+    "LOD0": 1800,
+    "LOD1": 600,
+    "LOD2": 150,
+    "COL": 12,
+    "WEB": 600
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "Barrel_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"Barrel_01\" (Jorge Camacho), CC0",
+   "author": "Jorge Camacho",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/Barrel_01"
+  },
+  "PH_Varil_Plastik": {
+   "name": "PH_Varil_Plastik",
+   "cat": "sanayi",
+   "dims": [
+    0.49,
+    0.48,
+    0.88
+   ],
+   "bounds_unity": [
+    [
+     0.244,
+     0.0,
+     0.242
+    ],
+    [
+     -0.244,
+     0.88,
+     -0.242
+    ]
+   ],
+   "tris": {
+    "LOD0": 1499,
+    "LOD1": 500,
+    "LOD2": 125,
+    "COL": 12,
+    "WEB": 500
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "Barrel_02",
+   "scale": 1.0,
+   "notes": "Poly Haven \"Barrel_02\" (Jorge Camacho), CC0",
+   "author": "Jorge Camacho",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/Barrel_02"
+  },
+  "PH_Varil_Mavi": {
+   "name": "PH_Varil_Mavi",
+   "cat": "sanayi",
+   "dims": [
+    0.61,
+    0.62,
+    0.9
+   ],
+   "bounds_unity": [
+    [
+     0.307,
+     0.0,
+     0.309
+    ],
+    [
+     -0.307,
+     0.9,
+     -0.309
+    ]
+   ],
+   "tris": {
+    "LOD0": 1473,
+    "LOD1": 699,
+    "LOD2": 174,
+    "COL": 12,
+    "WEB": 699
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "barrel_03",
+   "scale": 0.9672,
+   "notes": "Poly Haven \"barrel_03\" (Serhii Khromov), CC0",
+   "author": "Serhii Khromov",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/barrel_03"
+  },
+  "PH_Sandik_Ahsap_1": {
+   "name": "PH_Sandik_Ahsap_1",
+   "cat": "sanayi",
+   "dims": [
+    0.83,
+    0.41,
+    0.35
+   ],
+   "bounds_unity": [
+    [
+     0.413,
+     0.0,
+     0.204
+    ],
+    [
+     -0.413,
+     0.35,
+     -0.204
+    ]
+   ],
+   "tris": {
+    "LOD0": 1199,
+    "LOD1": 400,
+    "LOD2": 100,
+    "COL": 12,
+    "WEB": 400
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "wooden_crate_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wooden_crate_01\" (James Ray Cock), CC0",
+   "author": "James Ray Cock",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/wooden_crate_01"
+  },
+  "PH_Sandik_Ahsap_2": {
+   "name": "PH_Sandik_Ahsap_2",
+   "cat": "sanayi",
+   "dims": [
+    0.53,
+    1.17,
+    0.46
+   ],
+   "bounds_unity": [
+    [
+     0.265,
+     0.0,
+     0.583
+    ],
+    [
+     -0.265,
+     0.464,
+     -0.583
+    ]
+   ],
+   "tris": {
+    "LOD0": 1200,
+    "LOD1": 400,
+    "LOD2": 99,
+    "COL": 12,
+    "WEB": 400
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "wooden_crate_02",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wooden_crate_02\" (James Ray Cock, Jurita Burger), CC0",
+   "author": "James Ray Cock, Jurita Burger",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/wooden_crate_02"
+  },
+  "PH_Sandik_Askeri_1": {
+   "name": "PH_Sandik_Askeri_1",
+   "cat": "askeri",
+   "dims": [
+    0.8,
+    0.47,
+    0.3
+   ],
+   "bounds_unity": [
+    [
+     0.402,
+     0.0,
+     0.233
+    ],
+    [
+     -0.402,
+     0.301,
+     -0.233
+    ]
+   ],
+   "tris": {
+    "LOD0": 1350,
+    "LOD1": 450,
+    "LOD2": 112,
+    "COL": 12,
+    "WEB": 450
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "old_military_crate",
+   "scale": 1.0,
+   "notes": "Poly Haven \"old_military_crate\" (Jack Mava), CC0",
+   "author": "Jack Mava",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/old_military_crate"
+  },
+  "PH_Sandik_Askeri_2": {
+   "name": "PH_Sandik_Askeri_2",
+   "cat": "askeri",
+   "dims": [
+    1.24,
+    0.52,
+    0.46
+   ],
+   "bounds_unity": [
+    [
+     0.621,
+     0.0,
+     0.26
+    ],
+    [
+     -0.621,
+     0.465,
+     -0.26
+    ]
+   ],
+   "tris": {
+    "LOD0": 1349,
+    "LOD1": 450,
+    "LOD2": 112,
+    "COL": 12,
+    "WEB": 450
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "wooden_military_crate",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wooden_military_crate\" (Prabhjinder Singh), CC0",
+   "author": "Prabhjinder Singh",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/wooden_military_crate"
+  },
+  "PH_Cephane_Kutusu": {
+   "name": "PH_Cephane_Kutusu",
+   "cat": "ganimet",
+   "dims": [
+    0.09,
+    0.26,
+    0.18
+   ],
+   "bounds_unity": [
+    [
+     0.043,
+     0.0,
+     0.129
+    ],
+    [
+     -0.043,
+     0.177,
+     -0.129
+    ]
+   ],
+   "tris": {
+    "LOD0": 780,
+    "LOD1": 260,
+    "LOD2": 65,
+    "COL": 12,
+    "WEB": 260
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "ammo_box",
+   "scale": 1.0,
+   "notes": "Poly Haven \"ammo_box\" (DanKit), CC0",
+   "author": "DanKit",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/ammo_box"
+  },
+  "PH_Ilkyardim_Kutusu": {
+   "name": "PH_Ilkyardim_Kutusu",
+   "cat": "ganimet",
+   "dims": [
+    0.53,
+    0.35,
+    0.1
+   ],
+   "bounds_unity": [
+    [
+     0.263,
+     0.0,
+     0.175
+    ],
+    [
+     -0.263,
+     0.098,
+     -0.175
+    ]
+   ],
+   "tris": {
+    "LOD0": 779,
+    "LOD1": 260,
+    "LOD2": 65,
+    "COL": 12,
+    "WEB": 260
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "medical_box",
+   "scale": 1.0,
+   "notes": "Poly Haven \"medical_box\" (Ulan Cabanilla), CC0",
+   "author": "Ulan Cabanilla",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/medical_box"
+  },
+  "PH_Alet_Sandigi": {
+   "name": "PH_Alet_Sandigi",
+   "cat": "ganimet",
+   "dims": [
+    0.69,
+    0.41,
+    0.65
+   ],
+   "bounds_unity": [
+    [
+     0.343,
+     0.0,
+     0.204
+    ],
+    [
+     -0.343,
+     0.652,
+     -0.204
+    ]
+   ],
+   "tris": {
+    "LOD0": 1350,
+    "LOD1": 448,
+    "LOD2": 111,
+    "COL": 12,
+    "WEB": 448
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "metal_tool_chest",
+   "scale": 1.0,
+   "notes": "Poly Haven \"metal_tool_chest\" (Yann Kervran, John Hutcheson), CC0",
+   "author": "Yann Kervran, John Hutcheson",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/metal_tool_chest"
+  },
+  "PH_Bidon_Yesil": {
+   "name": "PH_Bidon_Yesil",
+   "cat": "askeri",
+   "dims": [
+    0.34,
+    0.17,
+    0.47
+   ],
+   "bounds_unity": [
+    [
+     0.171,
+     0.0,
+     0.083
+    ],
+    [
+     -0.171,
+     0.47,
+     -0.083
+    ]
+   ],
+   "tris": {
+    "LOD0": 1200,
+    "LOD1": 400,
+    "LOD2": 100,
+    "COL": 12,
+    "WEB": 400
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "metal_jerrycan_green",
+   "scale": 0.9735,
+   "notes": "Poly Haven \"metal_jerrycan_green\" (Ulan Cabanilla), CC0",
+   "author": "Ulan Cabanilla",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/metal_jerrycan_green"
+  },
+  "PH_Cimento_Torbasi": {
+   "name": "PH_Cimento_Torbasi",
+   "cat": "sanayi",
+   "dims": [
+    0.46,
+    0.7,
+    0.18
+   ],
+   "bounds_unity": [
+    [
+     0.231,
+     0.0,
+     0.35
+    ],
+    [
+     -0.231,
+     0.18,
+     -0.35
+    ]
+   ],
+   "tris": {
+    "LOD0": 599,
+    "LOD1": 200,
+    "LOD2": 60,
+    "COL": 12,
+    "WEB": 200
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "cement_bag",
+   "scale": 1.0,
+   "notes": "Poly Haven \"cement_bag\" (PierreB3D), CC0",
+   "author": "PierreB3D",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/cement_bag"
+  },
+  "PH_Jenerator": {
+   "name": "PH_Jenerator",
+   "cat": "askeri",
+   "dims": [
+    0.82,
+    0.56,
+    0.58
+   ],
+   "bounds_unity": [
+    [
+     0.409,
+     0.0,
+     0.282
+    ],
+    [
+     -0.409,
+     0.577,
+     -0.282
+    ]
+   ],
+   "tris": {
+    "LOD0": 4800,
+    "LOD1": 1600,
+    "LOD2": 399,
+    "COL": 12,
+    "WEB": 1600
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "portable_generator",
+   "scale": 1.0,
+   "notes": "Poly Haven \"portable_generator\" (James Ray Cock), CC0",
+   "author": "James Ray Cock",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/portable_generator"
+  },
+  "PH_Projektor_Ayakli": {
+   "name": "PH_Projektor_Ayakli",
+   "cat": "askeri",
+   "dims": [
+    0.75,
+    0.74,
+    1.66
+   ],
+   "bounds_unity": [
+    [
+     0.374,
+     0.0,
+     0.369
+    ],
+    [
+     -0.374,
+     1.657,
+     -0.369
+    ]
+   ],
+   "tris": {
+    "LOD0": 2100,
+    "LOD1": 700,
+    "LOD2": 175,
+    "COL": 12,
+    "WEB": 700
+   },
+   "col": "box",
+   "lights": [
+    {
+     "pos": [
+      0.05,
+      1.57,
+      0.08
+     ],
+     "kind": "sokak",
+     "range": 16,
+     "intensity": 1.0,
+     "flicker": false
+    }
+   ],
+   "mat": "PH_Esya",
+   "slug": "flood_lights",
+   "scale": 1.0,
+   "notes": "Poly Haven \"flood_lights\" (James Ray Cock), CC0",
+   "author": "James Ray Cock",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/flood_lights"
+  },
+  "PH_Cop_Torbasi": {
+   "name": "PH_Cop_Torbasi",
+   "cat": "sokak",
+   "dims": [
+    0.53,
+    0.46,
+    0.57
+   ],
+   "bounds_unity": [
+    [
+     0.264,
+     0.0,
+     0.231
+    ],
+    [
+     -0.264,
+     0.575,
+     -0.231
+    ]
+   ],
+   "tris": {
+    "LOD0": 899,
+    "LOD1": 299,
+    "LOD2": 75,
+    "WEB": 299
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "trashbag",
+   "scale": 1.0,
+   "notes": "Poly Haven \"trashbag\" (Benny Weimer), CC0",
+   "author": "Benny Weimer",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/trashbag"
+  },
+  "PH_Merdiven_Ahsap": {
+   "name": "PH_Merdiven_Ahsap",
+   "cat": "sanayi",
+   "dims": [
+    0.96,
+    0.5,
+    1.33
+   ],
+   "bounds_unity": [
+    [
+     0.48,
+     0.0,
+     0.25
+    ],
+    [
+     -0.48,
+     1.335,
+     -0.25
+    ]
+   ],
+   "tris": {
+    "LOD0": 1050,
+    "LOD1": 349,
+    "LOD2": 87,
+    "WEB": 349
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Esya",
+   "slug": "wooden_ladder",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wooden_ladder\" (Miroslav Turura), CC0",
+   "author": "Miroslav Turura",
+   "licence": "CC0",
+   "url": "https://polyhaven.com/a/wooden_ladder"
+  }
+ },
+ "uyarilar": []
+}

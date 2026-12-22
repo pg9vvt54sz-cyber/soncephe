@@ -1,0 +1,21 @@
+{
+ "name": "Helikopter_Enkaz_1",
+ "cat": "enkaz",
+ "dims": [
+  17.0,
+  11.53,
+  5.02
+ ],
+ "scale": 16.9852,
+ "tris": {
+  "LOD0": 12000,
+  "LOD1": 10000,
+  "LOD2": 1200,
+  "COL": 1500
+ },
+ "textures": {
+  "baseColor": "Helikopter_Enkaz_1_BaseColor.png",
+  "normal": "Helikopter_Enkaz_1_Normal.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

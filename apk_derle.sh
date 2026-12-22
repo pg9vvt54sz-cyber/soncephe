@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SON CEPHE – Android APK'yı bu sunucuda derler (Ubuntu/Debian).
-# Kullanım: bash apk_derle.sh [sunucu_adresi]   ör. bash apk_derle.sh ws://185.157.217.5:8080/ws
+# Kullanım: bash apk_derle.sh [sunucu_adresi]   ör. bash apk_derle.sh wss://alan.adin/ws
 # Çıktı: derlenmis/SonCephe.apk  (ayrıca oyun sitesinden indirilebilir: /indir/SonCephe.apk)
 set -euo pipefail
 cd "$(dirname "$0")"; ROOT="$PWD"; SUNUCU="${1:-}"

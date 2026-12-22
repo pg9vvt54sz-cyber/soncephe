@@ -63,16 +63,16 @@ function boxG(x0, x1, y0, y1, z0, z1, tile) {
 export function buildHouse(o) {
   const R = rng(o.seed || 1), rr = (a, b) => a + R() * (b - a), M = o.mats || makeMaterials();
   const w = Math.max(8, o.w || 10), d = Math.max(8.6, o.d || 10), n = Math.max(1, Math.min(3, o.floors | 0 || 1)), style = o.style || 'ev', dmg = o.damage ?? 0.4, yaw = o.yaw || 0;
-  const ext = M.ext, tint = M.tints[Math.floor(R() * M.tints.length)], flr = style === 'ev' ? M.wood : M.tile;
+  const KOR = style === 'hastane' || style === 'okul', ext = M.ext, tint0 = M.tints[Math.floor(R() * M.tints.length)], tint = style === 'hastane' ? new THREE.Color(1, 1, 0.98) : tint0, flr = style === 'ev' ? M.wood : M.tile;
   const UZ = { p: [], n: [], u: [], c: [] }, KOYU = { r: 0.06, g: 0.06, b: 0.07 }, CATI = { r: 0.5, g: 0.49, b: 0.47 };
   const geo = new Map(), boxes = [], floors = [], ramps = [], spawn = [], doors = [], mob = o.mobilya || null;
   const c = Math.round(Math.cos(yaw)), s = Math.round(Math.sin(yaw));
   const W = (lx, lz) => [o.x + lx * c + lz * s, o.z - lx * s + lz * c];
   const wrect = (x0, x1, z0, z1) => { const a = W(x0, z0), b = W(x1, z1); return [Math.min(a[0], b[0]), Math.max(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[1], b[1])]; };
-  const vis = (m, x0, x1, y0, y1, z0, z1, tile = 2.4) => { if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || z1 - z0 < 0.01) return; let a = geo.get(m); if (!a) geo.set(m, a = []); const g = boxG(x0, x1, y0, y1, z0, z1, tile);
+  const vis = (m, x0, x1, y0, y1, z0, z1, tile = 2.4) => { if (o.kabuk) return; if (m === ext) tile = 5.2; if (x1 - x0 < 0.01 || y1 - y0 < 0.01 || z1 - z0 < 0.01) return; let a = geo.get(m); if (!a) geo.set(m, a = []); const g = boxG(x0, x1, y0, y1, z0, z1, tile);
     if (m === ext) { const n = g.attributes.position.count, ca = new Float32Array(n * 3); for (let i = 0; i < n; i++) { ca[i * 3] = tint.r; ca[i * 3 + 1] = tint.g; ca[i * 3 + 2] = tint.b; } g.setAttribute('color', new THREE.BufferAttribute(ca, 3)); } a.push(g); };
   // uzak görünüm: dört duvar + çatı + koyu pencere dörtgenleri (ev başına ~40 üçgen)
-  const uzQ = (A, B, C, Dd, nx, ny, nz, col) => { for (const v of [A, B, C, A, C, Dd]) { UZ.p.push(v[0], v[1], v[2]); UZ.n.push(nx, ny, nz); UZ.u.push((Math.abs(nx) > 0.5 ? v[2] : v[0]) / 2.4, (Math.abs(ny) > 0.5 ? v[2] : v[1]) / 2.4); UZ.c.push(col.r, col.g, col.b); } };
+  const uzQ = (A, B, C, Dd, nx, ny, nz, col) => { for (const v of [A, B, C, A, C, Dd]) { UZ.p.push(v[0], v[1], v[2]); UZ.n.push(nx, ny, nz); UZ.u.push((Math.abs(nx) > 0.5 ? v[2] : v[0]) / 5.2, (Math.abs(ny) > 0.5 ? v[2] : v[1]) / 5.2); UZ.c.push(col.r, col.g, col.b); } };
   const uzD = (ax, sb, u0, u1, v0, v1, sg, col) => { if (ax === 'x') { const q = [[u0, v0, sb], [u0, v1, sb], [u1, v1, sb], [u1, v0, sb]]; if (sg > 0) q.reverse(); uzQ(q[0], q[1], q[2], q[3], 0, 0, sg, col); } else { const q = [[sb, v0, u0], [sb, v1, u0], [sb, v1, u1], [sb, v0, u1]]; if (sg < 0) q.reverse(); uzQ(q[0], q[1], q[2], q[3], sg, 0, 0, col); } };
   const col = (x0, x1, y0, y1, z0, z1, mat = 'beton') => { if (x1 - x0 < 0.01 || z1 - z0 < 0.01) return; const [a, b, e, f] = wrect(x0, x1, z0, z1); const bx = { x0: a, x1: b, z0: e, z1: f, h: y1, mat }; if (y0 > 0.05) bx.y0 = y0; boxes.push(bx); };
   const solid = (m, x0, x1, y0, y1, z0, z1, mat, tile) => { vis(m, x0, x1, y0, y1, z0, z1, tile); col(x0, x1, y0, y1, z0, z1, mat); };
@@ -86,7 +86,8 @@ export function buildHouse(o) {
   // düzen (yerel): ön yüz -z, merdiven sağ arka köşede, +z yönünde çıkar
   const ix0 = -w / 2 + T, ix1 = w / 2 - T, iz0 = -d / 2 + T, iz1 = d / 2 - T;
   const sx1 = ix1, sx0 = ix1 - SW, zs1 = iz1 - 1.25, L = Math.min(4.6, zs1 - iz0 - 1.5), zs0 = zs1 - L;
-  const xm = Math.max(ix0 + 2.6, Math.min(sx0 - 1.3, ix0 + (sx0 - ix0) * rr(0.42, 0.58)));
+  const xm = KOR ? sx0 - 4.4 : Math.max(ix0 + 2.6, Math.min(sx0 - 1.3, ix0 + (sx0 - ix0) * rr(0.42, 0.58)));
+  const KH = 1.25, KN = KOR ? Math.max(2, Math.round((xm - ix0) / 5.6)) : 0, KW = KOR ? (xm - TI / 2 - ix0) / KN : 0, kap = i => ix0 + KW * (i + 0.5); // koridor yarı genişliği, oda sayısı
   const zm = (iz0 + iz1) / 2 + rr(-0.8, 0.8), xd = Math.max(xm + 1.0, Math.min(sx1 - 0.9, (xm + sx1) / 2));
   const Y = k => k === 0 ? 0.12 : k * FH, roof = n * FH;
 
@@ -115,8 +116,11 @@ export function buildHouse(o) {
     wall(ext, 'z', w / 2 - T / 2, iz0, iz1, y0, y1, wins(iz0, iz1, [[zs0 - 0.3, iz1]]), T);
     // iç duvarlar: x=xm (ön tarafta kapı), sol yarıda z=zm (ortada kapı)
     const fy0 = Y(k);
+    if (KOR) { const ust = y1 - 0.2, kt = 2.2 - (fy0 - y0), kp = Array.from({ length: KN }, (_, i) => ({ c: kap(i), w: 1.15, b: 0, t: kt })); // orta koridor, iki yanda odalar
+      wall(M.ic, 'z', xm, iz0, iz1, fy0, ust, [{ c: 0, w: 1.9, b: 0, t: 2.4 - (fy0 - y0) }], TI); for (const q of [-1, 1]) { wall(M.ic, 'x', q * KH, ix0, xm - TI / 2, fy0, ust, kp, TI); for (let i = 1; i < KN; i++) { const x = ix0 + KW * i; if (R() < dmg * 0.25) continue; if (q < 0) wall(M.ic, 'z', x, iz0, -KH - TI / 2, fy0, ust, [], TI); else wall(M.ic, 'z', x, KH + TI / 2, iz1, fy0, ust, [], TI); } } }
+    else {
     wall(M.ic, 'z', xm, iz0, iz1, fy0, y1 - (k === n - 1 ? 0 : 0.2), [{ c: iz0 + 1.45, w: 1.15, b: 0, t: 2.2 - (fy0 - y0) }], TI);
-    wall(M.ic, 'x', zm, ix0, xm - TI / 2, fy0, y1 - 0.2, [{ c: (ix0 + xm) / 2, w: 1.1, b: 0, t: 2.2 - (fy0 - y0) }], TI);
+    wall(M.ic, 'x', zm, ix0, xm - TI / 2, fy0, y1 - 0.2, [{ c: (ix0 + xm) / 2, w: 1.1, b: 0, t: 2.2 - (fy0 - y0) }], TI); }
     // döşeme (merdiven boşluğu hariç)
     const fin = (x0, x1, z0, z1, y) => { vis(M.ceil, x0, x1, y - 0.22, y - 0.03, z0, z1, 3); vis(flr, x0, x1, y - 0.03, y, z0, z1, style === 'ev' ? 2 : 1.6); floorAt(x0, x1, z0, z1, y); };
     if (ground) { vis(flr, ix0, ix1, 0, 0.12, iz0, iz1, style === 'ev' ? 2 : 1.6); floorAt(ix0, ix1, iz0, iz1, 0.12); }
@@ -143,16 +147,17 @@ export function buildHouse(o) {
   solid(M.metal, sx0 - 0.08, sx0, roof - 0.05, roof + 1.0, zs0, zs1); solid(M.metal, sx0, sx1, roof - 0.05, roof + 1.0, zs0 - 0.08, zs0);
   if (R() < 0.5) solid(M.metal, -w / 2 + 1, -w / 2 + 2.2, roof, roof + 1.2, -d / 2 + 1, -d / 2 + 2.4); // su deposu
   // dışarıda moloz
-  for (let i = 0, cnt = Math.round(dmg * 6); i < cnt; i++) { const sd = R() < 0.5 ? -1 : 1, along = R() < 0.5, sz = rr(0.35, 0.8), p = rr(-0.4, 0.4); const lx = along ? p * w : sd * (w / 2 + 0.7), lz = along ? sd * (d / 2 + 0.7) : p * d; if (!along || Math.abs(lx - xd) > 1.6 || sd > 0) solid(M.conc, lx - sz, lx + sz, 0, sz * 0.7, lz - sz * 0.8, lz + sz * 0.8); }
+  for (let i = 0, cnt = Math.round(dmg * 6); i < cnt; i++) { const sd = R() < 0.5 ? -1 : 1, along = R() < 0.5, sz = rr(0.35, 0.8), p = rr(-0.4, 0.4); const lx = along ? p * w : sd * (w / 2 + sz + 0.03), lz = along ? sd * (d / 2 + sz * 0.8 + 0.03) : p * d; /* yalnız sokak cephesi: yan ve arkada komşu ev var */ if (along && sd < 0 && Math.abs(lx - xd) > 1.6 + sz) solid(M.conc, lx - sz, lx + sz, 0, sz * 0.7, lz - sz * 0.8, lz + sz * 0.8); }
 
   function furnish(k, fy, ceil) {
-    const rooms = [[ix0, xm - TI / 2, iz0, zm - TI / 2], [ix0, xm - TI / 2, zm + TI / 2, iz1], [xm + TI / 2, sx0 - 0.15, iz0, iz1]];
+    const rooms = KOR ? Array.from({ length: KN * 2 }, (_, i) => { const a = ix0 + KW * (i >> 1) + TI, b = a + KW - TI * 2; return i & 1 ? [a, b, KH + TI, iz1] : [a, b, iz0, -KH - TI]; }) : [[ix0, xm - TI / 2, iz0, zm - TI / 2], [ix0, xm - TI / 2, zm + TI / 2, iz1], [xm + TI / 2, sx0 - 0.15, iz0, iz1]];
     const keep = [[xd - 0.8, ix1, iz0, iz0 + 1.7], [sx0 - 1.0, ix1, iz0, iz1], [xm - 1.1, xm + 1.1, iz0, iz0 + 2.6], [(ix0 + xm) / 2 - 1, (ix0 + xm) / 2 + 1, zm - 1.1, zm + 1.1], [sx0 - 1.2, ix1, zs0 - 1.8, iz1]];
     if (k === 0) keep.push([xd - 1.3, xd + 1.3, iz0, iz0 + 2.2]); if (balc != null && k > 0) keep.push([balc - 1, balc + 1, iz0, iz0 + 1.6]);
+    if (KOR) for (let i = 0; i < KN; i++) keep.push([kap(i) - 0.8, kap(i) + 0.8, -KH - 1.3, KH + 1.3]);
     const placed = [], over = (a, b, m = 0) => a[0] < b[1] + m && a[1] > b[0] - m && a[2] < b[3] + m && a[3] > b[2] - m;
-    const kinds = style === 'dukkan' && k === 0 ? ['raf', 'raf', 'tezgah', 'sandik', 'sandik'] : (mob ? ['masa', 'yatak', 'kanepe', 'dolap', 'sandik', 'kanepe', 'sandik', 'dolap'] : ['masa', 'yatak', 'kanepe', 'dolap', 'sandik', 'masa', 'sandik']);
+    const kinds = style === 'hastane' ? ['yatak', 'yatak', 'dolap', 'yatak', 'raf', 'sandik'] : style === 'okul' ? ['masa', 'masa', 'tezgah', 'dolap', 'raf'] : style === 'dukkan' && k === 0 ? ['raf', 'raf', 'tezgah', 'sandik', 'sandik'] : (mob ? ['masa', 'yatak', 'kanepe', 'dolap', 'sandik', 'kanepe', 'sandik', 'dolap'] : ['masa', 'yatak', 'kanepe', 'dolap', 'sandik', 'masa', 'sandik']);
     for (const rm of rooms) { if (rm[1] - rm[0] < 1.4 || rm[3] - rm[2] < 1.4) continue;
-      let got = 0; for (let t = 0; t < 14 && got < (mob ? 2 : 3); t++) { const kind = kinds[Math.floor(R() * kinds.length)];
+      let got = 0; for (let t = 0; t < 14 && got < (KOR ? 3 : mob ? 2 : 3); t++) { const kind = kinds[Math.floor(R() * kinds.length)];
         const [fw, fd] = (mob ? { masa: [1.7, 1.05], yatak: [2.0, 0.95], kanepe: [1.85, 0.85], dolap: [1.3, 0.62], sandik: [0.8, 0.8], raf: [1.0, 0.5], tezgah: [1.9, 0.9] } : { masa: [1.2, 0.8], yatak: [2.0, 1.4], kanepe: [2.0, 0.9], dolap: [1.0, 0.5], sandik: [0.8, 0.8], raf: [1.8, 0.5], tezgah: [2.0, 0.7] })[kind];
         const side = Math.floor(R() * 4), alongX = side < 2; const lw = alongX ? fw : fd, ld = alongX ? fd : fw;
         let x0, z0; if (alongX) { x0 = rr(rm[0] + 0.05, rm[1] - lw - 0.05); z0 = side === 0 ? rm[2] + 0.05 : rm[3] - ld - 0.05; } else { z0 = rr(rm[2] + 0.05, rm[3] - ld - 0.05); x0 = side === 2 ? rm[0] + 0.05 : rm[1] - lw - 0.05; }

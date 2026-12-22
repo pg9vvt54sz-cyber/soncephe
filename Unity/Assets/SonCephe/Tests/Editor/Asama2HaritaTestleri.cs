@@ -130,7 +130,7 @@ namespace SonCephe.Tests
                 var lg = pf.GetComponent<LODGroup>();
                 Assert.IsNotNull(lg, name + ": LODGroup yok");
                 Assert.GreaterOrEqual(lg.lodCount, 2, name + ": LOD seviyesi az");
-                Assert.IsNotNull(pf.GetComponentInChildren<MeshCollider>(), name + ": collider yok");
+                Assert.IsNotNull(pf.GetComponentInChildren<MeshCollider>(true), name + ": collider yok");
                 Assert.AreEqual(L(Get(O(bin[name]), "doors")).Count, pf.GetComponentsInChildren<MapDoor>(true).Length, name + ": kapı bileşeni sayısı");
                 Assert.AreEqual(L(Get(O(bin[name]), "loot")).Count, pf.GetComponentsInChildren<MapLootPoint>(true).Length, name + ": yağma noktası sayısı");
                 foreach (var r in pf.GetComponentsInChildren<Renderer>(true))

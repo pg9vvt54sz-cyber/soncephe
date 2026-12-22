@@ -1,0 +1,591 @@
+{
+ "kit": "Bitki",
+ "mat": "PH_Bitki",
+ "atlas": 2048,
+ "alfa": true,
+ "lisans": "CC0 (Poly Haven, https://polyhaven.com/license)",
+ "web": {
+  "glb": "Kit_Bitki.glb",
+  "alphaMode": "MASK",
+  "alphaCutoff": 0.5,
+  "doubleSided": true
+ },
+ "textures": {
+  "baseColor": "PH_Bitki_BaseColor.png",
+  "normal": "PH_Bitki_Normal.png",
+  "ms": "PH_Bitki_MetallicSmoothness.png"
+ },
+ "models": {
+  "PH_Egrelti_2": {
+   "name": "PH_Egrelti_2",
+   "cat": "ot",
+   "dims": [
+    1.19,
+    1.07,
+    0.51
+   ],
+   "bounds_unity": [
+    [
+     0.594,
+     0.0,
+     0.536
+    ],
+    [
+     -0.594,
+     0.513,
+     -0.536
+    ]
+   ],
+   "tris": {
+    "LOD0": 2099,
+    "LOD1": 699,
+    "WEB": 699
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "fern_02",
+   "scale": 1.2,
+   "notes": "Poly Haven \"fern_02\" (Rob Tuytel, Rico Cilliers), CC0",
+   "tip": "geometri",
+   "sources": [
+    "fern_02"
+   ],
+   "author": "Rob Tuytel, Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/fern_02"
+   ]
+  },
+  "PH_Egrelti_1": {
+   "name": "PH_Egrelti_1",
+   "cat": "ot",
+   "dims": [
+    0.83,
+    0.92,
+    0.43
+   ],
+   "bounds_unity": [
+    [
+     0.414,
+     0.0,
+     0.46
+    ],
+    [
+     -0.414,
+     0.43,
+     -0.46
+    ]
+   ],
+   "tris": {
+    "LOD0": 784,
+    "WEB": 700
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "fern_02",
+   "scale": 1.5,
+   "notes": "Poly Haven \"fern_02\" (Rob Tuytel, Rico Cilliers), CC0",
+   "tip": "geometri",
+   "sources": [
+    "fern_02"
+   ],
+   "author": "Rob Tuytel, Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/fern_02"
+   ]
+  },
+  "PH_Cim_1": {
+   "name": "PH_Cim_1",
+   "cat": "cim",
+   "dims": [
+    1.01,
+    1.01,
+    0.51
+   ],
+   "bounds_unity": [
+    [
+     0.507,
+     0.0,
+     0.505
+    ],
+    [
+     -0.507,
+     0.51,
+     -0.505
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cim_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"grass_medium_02\" (Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     1.013,
+     0.515
+    ],
+    "olcek": 1.0753,
+    "ucgen": 16,
+    "duzen": "kafes"
+   },
+   "tip": "kart",
+   "sources": [
+    "grass_medium_02"
+   ],
+   "author": "Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/grass_medium_02"
+   ]
+  },
+  "PH_Cim_2": {
+   "name": "PH_Cim_2",
+   "cat": "cim",
+   "dims": [
+    0.93,
+    0.92,
+    0.37
+   ],
+   "bounds_unity": [
+    [
+     0.463,
+     0.0,
+     0.461
+    ],
+    [
+     -0.463,
+     0.367,
+     -0.461
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cim_2",
+   "scale": 1.0,
+   "notes": "Poly Haven \"grass_medium_01\" (Rob Tuytel, Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     0.927,
+     0.371
+    ],
+    "olcek": 1.4489,
+    "ucgen": 16,
+    "duzen": "kafes"
+   },
+   "tip": "kart",
+   "sources": [
+    "grass_medium_01"
+   ],
+   "author": "Rob Tuytel, Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/grass_medium_01"
+   ]
+  },
+  "PH_Cim_3": {
+   "name": "PH_Cim_3",
+   "cat": "cim",
+   "dims": [
+    0.95,
+    0.94,
+    0.59
+   ],
+   "bounds_unity": [
+    [
+     0.473,
+     0.0,
+     0.472
+    ],
+    [
+     -0.473,
+     0.592,
+     -0.472
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cim_3",
+   "scale": 1.0,
+   "notes": "Poly Haven \"grass_medium_01\" (Rob Tuytel, Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     0.946,
+     0.597
+    ],
+    "olcek": 1.7143,
+    "ucgen": 16,
+    "duzen": "kafes"
+   },
+   "tip": "kart",
+   "sources": [
+    "grass_medium_01"
+   ],
+   "author": "Rob Tuytel, Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/grass_medium_01"
+   ]
+  },
+  "PH_Cali_Sik_1": {
+   "name": "PH_Cali_Sik_1",
+   "cat": "cali",
+   "dims": [
+    2.66,
+    2.66,
+    1.95
+   ],
+   "bounds_unity": [
+    [
+     1.328,
+     0.0,
+     1.328
+    ],
+    [
+     -1.328,
+     1.947,
+     -1.328
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cali_sik_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"shrub_02\" (Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     2.669,
+     1.957
+    ],
+    "olcek": 1.1249,
+    "ucgen": 16,
+    "duzen": "yildiz"
+   },
+   "tip": "kart",
+   "sources": [
+    "shrub_02"
+   ],
+   "author": "Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/shrub_02"
+   ]
+  },
+  "PH_Cali_Seyrek_1": {
+   "name": "PH_Cali_Seyrek_1",
+   "cat": "cali",
+   "dims": [
+    1.39,
+    1.39,
+    1.43
+   ],
+   "bounds_unity": [
+    [
+     0.694,
+     0.0,
+     0.694
+    ],
+    [
+     -0.694,
+     1.435,
+     -0.694
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cali_2",
+   "scale": 1.0,
+   "notes": "Poly Haven \"shrub_02\" (Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     1.415,
+     1.442
+    ],
+    "olcek": 0.8289,
+    "ucgen": 16,
+    "duzen": "yildiz"
+   },
+   "tip": "kart",
+   "sources": [
+    "shrub_02"
+   ],
+   "author": "Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/shrub_02"
+   ]
+  },
+  "PH_Funda_1": {
+   "name": "PH_Funda_1",
+   "cat": "cali",
+   "dims": [
+    1.77,
+    1.76,
+    1.12
+   ],
+   "bounds_unity": [
+    [
+     0.883,
+     0.0,
+     0.882
+    ],
+    [
+     -0.883,
+     1.122,
+     -0.882
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_funda_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wild_rooibos_bush\" (James Ray Cock, Jenelle van Heerden), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     1.788,
+     1.133
+    ],
+    "olcek": 2.0389,
+    "ucgen": 16,
+    "duzen": "kafes"
+   },
+   "tip": "kart",
+   "sources": [
+    "wild_rooibos_bush"
+   ],
+   "author": "James Ray Cock, Jenelle van Heerden",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/wild_rooibos_bush"
+   ]
+  },
+  "PH_Cali_Alcak_1": {
+   "name": "PH_Cali_Alcak_1",
+   "cat": "cali",
+   "dims": [
+    1.06,
+    1.06,
+    0.87
+   ],
+   "bounds_unity": [
+    [
+     0.531,
+     0.0,
+     0.531
+    ],
+    [
+     -0.531,
+     0.867,
+     -0.531
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cali_alcak_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"shrub_03\" (Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     1.072,
+     0.876
+    ],
+    "olcek": 1.9446,
+    "ucgen": 16,
+    "duzen": "yildiz"
+   },
+   "tip": "kart",
+   "sources": [
+    "shrub_03"
+   ],
+   "author": "Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/shrub_03"
+   ]
+  },
+  "PH_Isirgan_1": {
+   "name": "PH_Isirgan_1",
+   "cat": "ot",
+   "dims": [
+    1.07,
+    1.07,
+    1.02
+   ],
+   "bounds_unity": [
+    [
+     0.536,
+     0.0,
+     0.536
+    ],
+    [
+     -0.536,
+     1.02,
+     -0.536
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_isirgan_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"nettle_plant\" (Rob Tuytel, Rico Cilliers), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     1.083,
+     1.03
+    ],
+    "olcek": 4.5285,
+    "ucgen": 16,
+    "duzen": "yildiz"
+   },
+   "tip": "kart",
+   "sources": [
+    "nettle_plant"
+   ],
+   "author": "Rob Tuytel, Rico Cilliers",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/nettle_plant"
+   ]
+  },
+  "PH_Cicekli_Ot_1": {
+   "name": "PH_Cicekli_Ot_1",
+   "cat": "ot",
+   "dims": [
+    0.81,
+    0.81,
+    0.56
+   ],
+   "bounds_unity": [
+    [
+     0.407,
+     0.0,
+     0.407
+    ],
+    [
+     -0.407,
+     0.561,
+     -0.407
+    ]
+   ],
+   "tris": {
+    "LOD0": 16,
+    "WEB": 16
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "kart_cicek_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"periwinkle_plant\" (Amal Kumar), CC0; render edilmiş çapraz kart",
+   "kart": {
+    "boyut": [
+     0.822,
+     0.567
+    ],
+    "olcek": 1.2694,
+    "ucgen": 16,
+    "duzen": "yildiz"
+   },
+   "tip": "kart",
+   "sources": [
+    "periwinkle_plant"
+   ],
+   "author": "Amal Kumar",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/periwinkle_plant"
+   ]
+  },
+  "PH_Tel_Cit_1": {
+   "name": "PH_Tel_Cit_1",
+   "cat": "cit",
+   "dims": [
+    2.99,
+    0.07,
+    2.48
+   ],
+   "bounds_unity": [
+    [
+     1.495,
+     0.0,
+     0.036
+    ],
+    [
+     -1.495,
+     2.48,
+     -0.036
+    ]
+   ],
+   "tris": {
+    "LOD0": 104,
+    "COL": 12,
+    "WEB": 104
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Bitki",
+   "slug": "cit_tel_1",
+   "scale": 1.0,
+   "notes": "Poly Haven \"modular_chainlink_fence\" (James Ray Cock, Amal Kumar), CC0; doku Poly Haven, geometri yeniden kuruldu",
+   "kart": {
+    "ucgen": 104,
+    "adim": 2.914,
+    "boy": 2.99,
+    "yukseklik": 2.48,
+    "not_": "adim = direk ekseninden direk eksenine; paneller bu adımla dizilirse komşu direkler üst üste gelir"
+   },
+   "tip": "kurulu",
+   "sources": [
+    "modular_chainlink_fence"
+   ],
+   "author": "James Ray Cock, Amal Kumar",
+   "licence": "CC0",
+   "url": [
+    "https://polyhaven.com/a/modular_chainlink_fence"
+   ]
+  }
+ },
+ "uyarilar": []
+}

@@ -81,8 +81,10 @@ namespace SonCephe.Tests
         [Test]
         public void AnimatorKutuphaneDurumlariniIceriyor()
         {
-            var r = SCAnimatorBuilder.BuildHuman();
-            Assert.Greater(r.fromLibrary.Count, 30);
+            // denetleyici burada yeniden kurulmaz (test yan etkisiz olmalı): kurulumun ürettiği varlık denetlenir
+            var fromLibrary = new System.Collections.Generic.List<string>();
+            SCAnimLibrary.MergedHumanClips(fromLibrary);
+            Assert.Greater(fromLibrary.Count, 30);
             var c = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(SCAnimatorBuilder.HumanControllerPath);
             Assert.IsNotNull(c);
             bool climb = false, roll = false;
@@ -93,7 +95,7 @@ namespace SonCephe.Tests
             }
             Assert.IsTrue(climb, "Tirmanma durumu yok");
             Assert.IsTrue(roll, "Yuvarlanma durumu yok");
-            foreach (var p in new[] { SCAnim.P_AimPitch, SCAnim.P_ClimbSpeed, SCAnim.P_UseType, SCAnim.T_Use, SCAnim.T_Roll })
+            foreach (var p in new[] { SCAnim.P_AimPitch, SCAnim.P_ClimbSpeed, SCAnim.P_ReloadSpeed, SCAnim.P_UseType, SCAnim.T_Use, SCAnim.T_Roll })
                 Assert.IsTrue(System.Array.Exists(c.parameters, x => x.name == p), "parametre yok: " + p);
         }
 

@@ -1,0 +1,12 @@
+// gerçek sürüş: araç oyunun kendi fiziğiyle 5 tünelden ve bulvardan geçer; botlar 25 sn boyunca izlenir
+const { chromium } = require('playwright');
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), p = await (await b.newContext({ viewport: { width: 640, height: 300 } })).newPage(); const L = []; p.on('pageerror', e => L.push('HATA ' + e.message));
+  await p.goto('http://localhost:8765/test.html#test'); await p.waitForFunction(() => document.getElementById('lobby').classList.contains('on'), null, { timeout: 60000 }); await p.evaluate(() => document.getElementById('startBtn').click()); await p.waitForFunction(() => window.__sc && document.getElementById('hud').classList.contains('on'), null, { timeout: 60000 });
+  const anahtar = await p.evaluate(() => [Object.keys(__scL).join(), Object.keys(__sc).join()]);
+  if (process.argv[2]) console.log(anahtar.join('\n'));
+  console.log(await p.evaluate(() => { const S = __scL, sc = __sc, uv = S.updateVehicle || sc.updateVehicle, V = (S.vehicles || sc.vehicles); if (!uv || !V) return 'updateVehicle/vehicles açık değil'; const out = [];
+    for (const v of V.slice(0, 3)) { const s0 = v.pos.clone(), y0 = v.yaw; for (const x of [-400, -200, 20, 220, 400]) { let en = null; for (const dx of [0, -3, 3, -5, 5]) { v.pos.set(x + dx, 0, 380); v.yaw = 0; v.speed = 0; let t = 0; while (t < 20 && v.pos.z < 465) { uv(v, 1 / 30, { x: 0, y: 1, brake: false }); t += 1 / 30; } if (v.pos.z >= 465) { en = dx + ' ' + t.toFixed(1) + 'sn'; break; } else en = 'TAKILDI z=' + v.pos.z.toFixed(0); } out.push(`${v.wid.toFixed(1)}m araç x=${x}: ${en}`); } v.pos.copy(s0); v.yaw = y0; v.speed = 0; }
+    return out.join('\n'); }));
+  await p.evaluate(() => { const P = __sc.player; P.pos.set(20, 0, 470); P.state = 'ground'; P.hp = 1e6; window.__b0 = __sc.bots.map(b => [b.pos.x, b.pos.z]); }); await p.waitForTimeout(500);
+  console.log(await p.evaluate(() => { let hareket = 0, ic = 0, dusen = 0, n = 0; __sc.bots.forEach((b, i) => { if (!b.alive) return; n++; if (Math.hypot(b.pos.x - __b0[i][0], b.pos.z - __b0[i][1]) > 1) hareket++; const q = b.pos.clone(); __sc.collide(q, 0.3, b.pos.y); if (q.distanceTo(b.pos) > 0.2) ic++; if (b.pos.y < -0.5 || !isFinite(b.pos.y)) dusen++; }); return `botlar: ${n} canlı, ${hareket} yer değiştirdi, ${ic} duvar içinde, ${dusen} zemin altında`; }));
+  console.log(L.join('\n') || 'sayfa hatası yok'); await b.close(); })();

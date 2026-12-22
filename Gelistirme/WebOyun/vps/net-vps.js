@@ -21,8 +21,10 @@
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function open() {
     try { ws = new WebSocket(url); } catch (e) { return retry(); }
+    ws.binaryType = 'arraybuffer';
     ws.onopen = function () { send({ t: 'hello', tok: tok }); };
     ws.onmessage = function (ev) {
+      if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q.length > 8 && window.SC_SES.al) window.SC_SES.al(Array.prototype.map.call(q.subarray(0, 8), function (x) { return x.toString(16).padStart(2, '0'); }).join(''), q.slice(8)); return; }
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'welcome') {
         myId = m.id; myPeer = m.peer; connected = true; backoff = 1000; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
@@ -31,7 +33,7 @@
         subs.forEach(function (s, id) { send({ t: 'sub', id: id, coll: s.coll }); });
         connFns.forEach(function (f) { f(true); });
       } else if (m.t === 'peers') {
-        var r = rooms.get(m.room); if (!r || !r.active) return; var now = Date.now();
+        var r = rooms.get(m.room); if (!r || !r.active) return; var now = Date.now(); if (m.room) window.SC_HAKEM = m.hk || {}; // sunucu hakemi: onaylanan kaldırmalar
         r.peers = Object.freeze((m.peers || []).map(function (p) { return Object.freeze({ peer: String(p.peer), by: p.by == null ? null : String(p.by), isMe: p.by === myId, sameTab: p.peer === myPeer, kind: 'viewer', guest: false, presence: Object.freeze(p.presence && typeof p.presence === 'object' ? p.presence : {}), updatedAt: now }); }));
         r.fns.forEach(function (f) { f({ peers: r.peers, joined: [], left: [], updated: [] }); });
       } else if (m.t === 'snap') {
@@ -45,6 +47,7 @@
     ws.onclose = function () { if (connected) connFns.forEach(function (f) { f(false); }); connected = false; retry(); };
     ws.onerror = function () {};
   }
+  window.SC_SES = { al: null, gonder: function (u8) { if (connected && ws && ws.readyState === 1 && ws.bufferedAmount < 32768) ws.send(u8); } }; // takım sesi (ses.js)
   function retry() { setTimeout(open, backoff); backoff = Math.min(backoff * 1.7, 15000); }
   function req(o) { return new Promise(function (res, rej) { if (!connected) return rej({ code: 'unavailable', message: 'bağlantı yok' }); var id = ++reqN; pend.set(id, [res, rej]); o.id = id; send(o); setTimeout(function () { if (pend.has(id)) { pend.delete(id); rej({ code: 'unavailable', message: 'zaman aşımı' }); } }, 10000); }); }
   function roomApi(r) {

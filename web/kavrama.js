@@ -209,7 +209,7 @@ function sirtPozu(rig, T, o, out) { const B = rig.bones, S = o.S, kat = o.yan ||
     const U = B.Right_UpperLeg; fark(U, T.qB, _q3); kokNokta(rig, U, _g); _g.add(_f.copy(T.kalca).add(_e.set(-.018, 0, .01)).applyQuaternion(_q3)); _q1.setFromEuler(_eu.set(Math.PI / 2 - .08, 0, 0, 'YXZ')).premultiply(_q3); _f.set(...S.kabza).applyQuaternion(_q1); out.compose(_g.sub(_f), _q1, _one); return out; }
   const C = B.UpperChest; fark(C, T.qC, _q3); kokNokta(rig, C, _g); const x0 = -S.kutu[0][0], sag = kat % 2 ? 1 : -1; // silah yassı yatar; şarjör kutusu dışa bakar
   _f.set(sag * .42, .9, 0).normalize(); _e.set(0, 0, -1); _d.crossVectors(_f, _e).normalize(); _m3.makeBasis(_e, _d, _f); _q1.setFromRotationMatrix(_m3).premultiply(_q3); // X: arkaya, Z: namlu yukarı
-  const mid = (S.kutu[0][2] + S.kutu[1][2]) / 2, L = S.kutu[1][2] - S.kutu[0][2]; _f.set(0, -.10 + (L > 1 ? .04 : 0), T.sirtZ - x0 - .012 - (o.kl || 0) * .055).applyQuaternion(_q3).add(_g); _d.set(0, (S.dip?.[1] ?? S.kabza[1]) + .02, mid).applyQuaternion(_q1); out.compose(_f.sub(_d), _q1, _one); return out; }
+  const mid = (S.kutu[0][2] + S.kutu[1][2]) / 2, L = S.kutu[1][2] - S.kutu[0][2]; _f.set(0, -.10 + (L > 1 ? .04 : 0), T.sirtZ - (T.sirtEk || 0) - x0 - .012 - (o.kl || 0) * .055).applyQuaternion(_q3).add(_g); _d.set(0, (S.dip?.[1] ?? S.kabza[1]) + .02, mid).applyQuaternion(_q1); out.compose(_f.sub(_d), _q1, _one); return out; }
 
 function cekme(o, d, out) { // şarjörün çıkma yönü (silah uzayı)
   const S = o.S, t = S.tur; if (t === 'tabanca') return out.set(0, -.115 * d, -.041 * d); if (t === 'pompali') return out.set(0, -.05 * d, .0); if (t === 'agir') return out.set(.05 * d, -.12 * d, 0); return out.set(0, -.15 * d, (S.sarP ? .035 : .0) * d); }

@@ -1,0 +1,494 @@
+{
+ "kit": "Yikinti",
+ "mat": "PH_Yikinti",
+ "atlas": 2048,
+ "alfa": false,
+ "lisans": "CC0 (OpenGameArt: Destroyed City Assets - Fleurman; dokular Poly Haven CC0, https://polyhaven.com/license)",
+ "web": {
+  "glb": "Kit_Yikinti.glb"
+ },
+ "textures": {
+  "baseColor": "PH_Yikinti_BaseColor.jpg",
+  "normal": "PH_Yikinti_Normal.png",
+  "ms": "PH_Yikinti_MetallicSmoothness.png"
+ },
+ "models": {
+  "OGA_Yikik_Bina_1": {
+   "name": "OGA_Yikik_Bina_1",
+   "cat": "yikinti",
+   "dims": [
+    6.9,
+    5.7,
+    6.28
+   ],
+   "bounds_unity": [
+    [
+     3.45,
+     0.0,
+     2.85
+    ],
+    [
+     -3.45,
+     6.28,
+     -2.85
+    ]
+   ],
+   "tris": {
+    "LOD0": 1886,
+    "LOD1": 949,
+    "LOD2": 320,
+    "COL": 150,
+    "WEB": 1886
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_bina_1",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Moloz_Buyuk": {
+   "name": "OGA_Moloz_Buyuk",
+   "cat": "yikinti",
+   "dims": [
+    9.13,
+    7.69,
+    3.05
+   ],
+   "bounds_unity": [
+    [
+     4.565,
+     0.0,
+     3.847
+    ],
+    [
+     -4.565,
+     3.047,
+     -3.847
+    ]
+   ],
+   "tris": {
+    "LOD0": 2409,
+    "LOD1": 1199,
+    "LOD2": 380,
+    "COL": 150,
+    "WEB": 2409
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_moloz_b",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Moloz_Orta": {
+   "name": "OGA_Moloz_Orta",
+   "cat": "yikinti",
+   "dims": [
+    5.53,
+    3.97,
+    1.82
+   ],
+   "bounds_unity": [
+    [
+     2.763,
+     0.0,
+     1.986
+    ],
+    [
+     -2.763,
+     1.818,
+     -1.986
+    ]
+   ],
+   "tris": {
+    "LOD0": 1011,
+    "LOD1": 500,
+    "LOD2": 160,
+    "COL": 100,
+    "WEB": 1011
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_moloz_o",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Moloz_Kucuk": {
+   "name": "OGA_Moloz_Kucuk",
+   "cat": "yikinti",
+   "dims": [
+    2.24,
+    1.53,
+    0.84
+   ],
+   "bounds_unity": [
+    [
+     1.122,
+     0.0,
+     0.767
+    ],
+    [
+     -1.122,
+     0.836,
+     -0.767
+    ]
+   ],
+   "tris": {
+    "LOD0": 384,
+    "LOD1": 200,
+    "LOD2": 80,
+    "COL": 50,
+    "WEB": 384
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_moloz_k",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Yikik_Duvar_1": {
+   "name": "OGA_Yikik_Duvar_1",
+   "cat": "yikinti",
+   "dims": [
+    4.63,
+    1.47,
+    2.9
+   ],
+   "bounds_unity": [
+    [
+     2.314,
+     0.0,
+     0.736
+    ],
+    [
+     -2.314,
+     2.9,
+     -0.736
+    ]
+   ],
+   "tris": {
+    "LOD0": 317,
+    "LOD1": 220,
+    "LOD2": 90,
+    "COL": 90,
+    "WEB": 317
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_duvar_1",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Yikik_Duvar_2": {
+   "name": "OGA_Yikik_Duvar_2",
+   "cat": "yikinti",
+   "dims": [
+    3.9,
+    1.2,
+    2.32
+   ],
+   "bounds_unity": [
+    [
+     1.948,
+     0.0,
+     0.602
+    ],
+    [
+     -1.948,
+     2.323,
+     -0.602
+    ]
+   ],
+   "tris": {
+    "LOD0": 425,
+    "LOD1": 220,
+    "LOD2": 90,
+    "COL": 80,
+    "WEB": 425
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_duvar_2",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Yikik_Duvar_3": {
+   "name": "OGA_Yikik_Duvar_3",
+   "cat": "yikinti",
+   "dims": [
+    3.56,
+    3.01,
+    2.73
+   ],
+   "bounds_unity": [
+    [
+     1.778,
+     0.0,
+     1.506
+    ],
+    [
+     -1.778,
+     2.73,
+     -1.506
+    ]
+   ],
+   "tris": {
+    "LOD0": 431,
+    "LOD1": 220,
+    "LOD2": 90,
+    "COL": 110,
+    "WEB": 431
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_duvar_3",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Egik_Doseme": {
+   "name": "OGA_Egik_Doseme",
+   "cat": "yikinti",
+   "dims": [
+    4.14,
+    3.6,
+    2.03
+   ],
+   "bounds_unity": [
+    [
+     2.071,
+     0.0,
+     1.801
+    ],
+    [
+     -2.071,
+     2.029,
+     -1.801
+    ]
+   ],
+   "tris": {
+    "LOD0": 610,
+    "LOD1": 300,
+    "LOD2": 100,
+    "COL": 100,
+    "WEB": 610
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_doseme",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Devrik_Kolon": {
+   "name": "OGA_Devrik_Kolon",
+   "cat": "yikinti",
+   "dims": [
+    4.91,
+    1.19,
+    0.76
+   ],
+   "bounds_unity": [
+    [
+     2.454,
+     0.0,
+     0.595
+    ],
+    [
+     -2.454,
+     0.762,
+     -0.595
+    ]
+   ],
+   "tris": {
+    "LOD0": 293,
+    "LOD1": 200,
+    "LOD2": 80,
+    "COL": 59,
+    "WEB": 293
+   },
+   "col": "mesh",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_kolon",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Beton_Blok_1": {
+   "name": "OGA_Beton_Blok_1",
+   "cat": "yikinti",
+   "dims": [
+    1.0,
+    1.2,
+    0.59
+   ],
+   "bounds_unity": [
+    [
+     0.499,
+     0.0,
+     0.602
+    ],
+    [
+     -0.499,
+     0.59,
+     -0.602
+    ]
+   ],
+   "tris": {
+    "LOD0": 208,
+    "LOD1": 110,
+    "LOD2": 50,
+    "COL": 12,
+    "WEB": 208
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_blok_1",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Beton_Blok_2": {
+   "name": "OGA_Beton_Blok_2",
+   "cat": "yikinti",
+   "dims": [
+    1.15,
+    0.9,
+    0.49
+   ],
+   "bounds_unity": [
+    [
+     0.576,
+     0.0,
+     0.45
+    ],
+    [
+     -0.576,
+     0.491,
+     -0.45
+    ]
+   ],
+   "tris": {
+    "LOD0": 166,
+    "LOD1": 90,
+    "LOD2": 40,
+    "COL": 12,
+    "WEB": 166
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Yikinti",
+   "slug": "yik_blok_2",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Destroyed City Assets\" - Fleurman (CC0) https://opengameart.org/content/destroyed-city-assets; kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)",
+   "kaynak": {
+    "url": "https://opengameart.org/content/destroyed-city-assets",
+    "yazar": "Fleurman",
+    "lisans": "CC0"
+   }
+  }
+ },
+ "uyarilar": [],
+ "dokular": [
+  {
+   "slug": "dirty_concrete",
+   "kaynak": "https://polyhaven.com/a/dirty_concrete",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "concrete_wall_008",
+   "kaynak": "https://polyhaven.com/a/concrete_wall_008",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "concrete_debris",
+   "kaynak": "https://polyhaven.com/a/concrete_debris",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "damaged_plaster",
+   "kaynak": "https://polyhaven.com/a/damaged_plaster",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "rough_plaster_broken",
+   "kaynak": "https://polyhaven.com/a/rough_plaster_broken",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "peeling_painted_wall",
+   "kaynak": "https://polyhaven.com/a/peeling_painted_wall",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "red_brick_03",
+   "kaynak": "https://polyhaven.com/a/red_brick_03",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "brick_wall_02",
+   "kaynak": "https://polyhaven.com/a/brick_wall_02",
+   "lisans": "CC0"
+  },
+  {
+   "slug": "rusty_metal_04",
+   "kaynak": "https://polyhaven.com/a/rusty_metal_04",
+   "lisans": "CC0"
+  }
+ ]
+}

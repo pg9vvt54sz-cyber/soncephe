@@ -14,7 +14,7 @@ fs.mkdirSync(DATA, { recursive: true });
 
 // ---------------------------------------------------------------- statik dosyalar
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css',
-  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
+  '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
 const ZIP = new Set(['.html', '.js', '.mjs', '.json', '.css', '.svg']);
 const gzCache = new Map(); // dosya -> { mtime, buf }
 function serveStatic(req, res) {
@@ -70,10 +70,19 @@ const rooms = new Map(); // ad -> Set(conn)
 const bcT = new Map();
 const ROOM_RE = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
 function roomJoin(c, name) { let r = rooms.get(name); if (!r) rooms.set(name, r = new Set()); r.add(c); c.rooms.add(name); scheduleBroadcast(name); }
-function roomLeave(c, name) { const r = rooms.get(name); c.rooms.delete(name); c.pres.delete(name); if (!r) return; r.delete(c); if (!r.size) { rooms.delete(name); return; } scheduleBroadcast(name); }
+function roomLeave(c, name) { const r = rooms.get(name); c.rooms.delete(name); c.pres.delete(name); if (!r) return; r.delete(c); if (!r.size) { rooms.delete(name); hakemler.delete(name); return; } scheduleBroadcast(name); }
 function scheduleBroadcast(name) { if (bcT.has(name)) return; bcT.set(name, setTimeout(() => { bcT.delete(name); broadcast(name); }, 40)); }
 function broadcast(name) { const r = rooms.get(name); if (!r) return; const peers = []; for (const c of r) { if (peers.length >= 256) break; peers.push({ peer: c.peer, by: c.id, presence: c.pres.get(name) || {} }); }
-  const msg = JSON.stringify({ t: 'peers', room: name, peers }); for (const c of r) if (c.ws.readyState === 1) c.ws.send(msg); }
+  const msg = JSON.stringify({ t: 'peers', room: name, peers, hk: hakemler.get(name)?.yayin }); for (const c of r) if (c.ws.readyState === 1) c.ws.send(msg); }
+// Hakem: yaralı arkadaşı kaldırmayı sunucu doğrular. Kurallar: ikisi de aynı maçta ve hayatta, hedef gerçekten yaralı,
+// aradaki mesafe < 4,5 m, en az 3,5 sn kesintisiz, her oyuncu maçta yalnız bir kez kaldırılabilir.
+const hakemler = new Map(); // oda -> { mi, bas: Map(kurtaran>hedef -> ms), yayin: { mi, kal: { gid: { k: kurtaran, t } } } }
+function hakem(c, name) { if (!name) return; const p = c.pres.get(name), g = p.g, ben = p.u?.gid, mi = p.mi; if (!g || typeof ben !== 'string' || !Number.isFinite(mi) || mi <= 0) return;
+  let R = hakemler.get(name); if (!R || (R.mi < mi)) hakemler.set(name, R = { mi, bas: new Map(), yayin: { mi, kal: {} } }); if (R.mi !== mi) return;
+  const now = Date.now(), k = R.yayin.kal; if (g.dn && k[ben] && now - k[ben].t > 4000) { g.dn = 0; g.al = 0; } // ikinci kez yaralanılamaz: doğrudan ölüm
+  let anahtar = null; if (typeof g.rv === 'string' && g.rv !== ben && g.al && !g.dn && !k[g.rv]) for (const o of rooms.get(name) || []) { const q = o.pres.get(name), h = q?.g; if (o === c || q?.u?.gid !== g.rv || q.mi !== mi || !h || !h.dn || !h.al) continue; if (Math.hypot(h.x - g.x, h.z - g.z) < 4.5 && Math.abs(h.y - g.y) < 3) anahtar = ben + '>' + g.rv; }
+  for (const a of R.bas.keys()) if (a.startsWith(ben + '>') && a !== anahtar) R.bas.delete(a);
+  if (!anahtar) return; if (!R.bas.has(anahtar)) R.bas.set(anahtar, now); else if (now - R.bas.get(anahtar) >= 3500) { k[g.rv] = { k: ben, t: now }; R.bas.delete(anahtar); } }
 function send(c, o) { if (c.ws.readyState === 1) c.ws.send(JSON.stringify(o)); }
 
 // ---------------------------------------------------------------- HTTP + WebSocket
@@ -88,7 +97,10 @@ wss.on('connection', (ws, req) => {
   const ip = local && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',').pop().trim() : ra;
   const c = { ws, ip, tok: null, id: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), alive: true, tokens: 80, last: Date.now() };
   ws.on('pong', () => { c.alive = true; });
-  ws.on('message', raw => {
+  ws.on('message', (raw, ikili) => {
+    if (ikili) { // takım sesi: aynı takım odasındakilere aktarılır, kaydedilmez. [8 bayt gönderen][paket]
+      const t = Date.now(); c.sesHak = Math.min(60, (c.sesHak ?? 60) + (t - (c.sesT || t)) * 0.032); c.sesT = t; if (!c.id || c.sesHak < 1 || raw.length < 20 || raw.length > 600) return; c.sesHak--;
+      const kendi = Buffer.from(c.peer, 'hex'), pk = Buffer.concat([kendi, raw]); for (const name of c.rooms) if (name.startsWith('takim-')) for (const o of rooms.get(name) || []) if (o !== c && o.ws.readyState === 1 && o.ws.bufferedAmount < 65536) o.ws.send(pk, { binary: true }); return; }
     // basit hız sınırı: saniyede ~40 mesaj, 80'lik patlama
     const now = Date.now(); c.tokens = Math.min(80, c.tokens + (now - c.last) * 0.04); c.last = now; if (c.tokens < 1) return; c.tokens--;
     let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
@@ -96,7 +108,7 @@ wss.on('connection', (ws, req) => {
     if (!c.id) return;
     const ack = (ok, code, msg, data) => m.id && send(c, { t: 'ack', id: m.id, ok, code, msg, data });
     switch (m.t) {
-      case 'pres': { const name = typeof m.room === 'string' ? m.room : ''; if (!c.rooms.has(name) || !m.data || typeof m.data !== 'object') return; if (JSON.stringify(m.data).length > 4096) return; c.pres.set(name, m.data); scheduleBroadcast(name); return; }
+      case 'pres': { const name = typeof m.room === 'string' ? m.room : ''; if (!c.rooms.has(name) || !m.data || typeof m.data !== 'object') return; if (JSON.stringify(m.data).length > 4096) return; c.pres.set(name, m.data); hakem(c, name); scheduleBroadcast(name); return; }
       case 'join': { if (typeof m.room !== 'string' || !ROOM_RE.test(m.room) || c.rooms.size >= 17) return; roomJoin(c, m.room); return; }
       case 'leave': { if (typeof m.room === 'string' && m.room) roomLeave(c, m.room); return; }
       case 'set': { const want = 'oyuncular/' + c.id; if (m.path !== want || !m.data || typeof m.data !== 'object' || Array.isArray(m.data)) return ack(false, 'invalid_argument', 'yalnızca kendi kaydın'); const txt = JSON.stringify(m.data); if (txt.length > 16384) return ack(false, 'invalid_argument', 'çok büyük');

@@ -1,0 +1,1432 @@
+{
+ "lisans": "CC0 1.0 (Poly Haven, https://polyhaven.com/license) - atıf zorunlu değil",
+ "unity": {
+  "Asfalt": {
+   "kaynak": [
+    "asphalt_02"
+   ],
+   "yazar": {
+    "asphalt_02": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 6.0,
+   "tekrar": 1,
+   "kaynak_m": 3.0,
+   "yerine": "Asfalt (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    49,
+    49,
+    47
+   ],
+   "ort_renk": [
+    49,
+    49,
+    47
+   ],
+   "ort_puruzsuzluk": 0.121,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Asfalt_BaseColor.jpg",
+    "Asfalt_Normal.png",
+    "Asfalt_MetallicSmoothness.png"
+   ],
+   "not": "3 m çatlak asfalt 6 m'ye yayıldı (çatlak 6 m'de bir tekrar eder)"
+  },
+  "Yol_4Serit": {
+   "kaynak": [
+    "asphalt_02",
+    "aerial_asphalt_01"
+   ],
+   "yazar": {
+    "asphalt_02": [
+     "Rob Tuytel"
+    ],
+    "aerial_asphalt_01": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 14.0,
+   "tekrar": 2,
+   "kaynak_m": 3.0,
+   "yerine": "Yol_4Serit (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    50,
+    50,
+    48
+   ],
+   "ort_renk": [
+    51,
+    51,
+    49
+   ],
+   "ort_puruzsuzluk": 0.129,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Yol_4Serit_BaseColor.jpg",
+    "Yol_4Serit_Normal.png",
+    "Yol_4Serit_MetallicSmoothness.png"
+   ],
+   "not": "U=enine 14 m; çizgi yerleşimi tex_lib.tex_road ile aynı; büyük ölçek 30 m hava çekimi asfalt"
+  },
+  "Yol_2Serit": {
+   "kaynak": [
+    "asphalt_02",
+    "aerial_asphalt_01"
+   ],
+   "yazar": {
+    "asphalt_02": [
+     "Rob Tuytel"
+    ],
+    "aerial_asphalt_01": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 7.0,
+   "tekrar": 1,
+   "kaynak_m": 3.0,
+   "yerine": "Yol_2Serit (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    51,
+    51,
+    48
+   ],
+   "ort_renk": [
+    51,
+    51,
+    49
+   ],
+   "ort_puruzsuzluk": 0.127,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Yol_2Serit_BaseColor.jpg",
+    "Yol_2Serit_Normal.png",
+    "Yol_2Serit_MetallicSmoothness.png"
+   ],
+   "not": "U=enine 7 m; ortada kesik çizgi"
+  },
+  "Yol_YayaGecidi": {
+   "kaynak": [
+    "asphalt_02"
+   ],
+   "yazar": {
+    "asphalt_02": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 4.0,
+   "tekrar": 1,
+   "kaynak_m": 3.0,
+   "yerine": "Yol_YayaGecidi (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    89,
+    88,
+    84
+   ],
+   "ort_renk": [
+    80,
+    79,
+    75
+   ],
+   "ort_puruzsuzluk": 0.174,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Yol_YayaGecidi_BaseColor.jpg",
+    "Yol_YayaGecidi_Normal.png",
+    "Yol_YayaGecidi_MetallicSmoothness.png"
+   ],
+   "not": "4 m; 0.5 m şerit / 0.5 m boşluk, V 0.4..3.6 m"
+  },
+  "Kaldirim": {
+   "kaynak": [
+    "concrete_pavers"
+   ],
+   "yazar": {
+    "concrete_pavers": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 1.92,
+   "yerine": "Kaldirim (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    127,
+    123,
+    115
+   ],
+   "ort_renk": [
+    128,
+    123,
+    114
+   ],
+   "ort_puruzsuzluk": 0.219,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Kaldirim_BaseColor.jpg",
+    "Kaldirim_Normal.png",
+    "Kaldirim_MetallicSmoothness.png"
+   ],
+   "not": "kilitli beton parke (Türkiye kaldırımı)"
+  },
+  "Beton": {
+   "kaynak": [
+    "concrete_wall_008"
+   ],
+   "yazar": {
+    "concrete_wall_008": [
+     "Charlotte Baglioni",
+     "Dario Barresi"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 4.0,
+   "tekrar": 1,
+   "kaynak_m": 2.71,
+   "yerine": "Beton (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    134,
+    133,
+    128
+   ],
+   "ort_renk": [
+    134,
+    133,
+    128
+   ],
+   "ort_puruzsuzluk": 0.212,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Beton_BaseColor.jpg",
+    "Beton_Normal.png",
+    "Beton_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Siva": {
+   "kaynak": [
+    "white_stucco",
+    "red_brick_03"
+   ],
+   "yazar": {
+    "white_stucco": [
+     "Amal Kumar"
+    ],
+    "red_brick_03": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Siva (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    193,
+    187,
+    177
+   ],
+   "ort_renk": [
+    196,
+    186,
+    177
+   ],
+   "ort_puruzsuzluk": 0.164,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Siva_BaseColor.jpg",
+    "Siva_Normal.png",
+    "Siva_MetallicSmoothness.png"
+   ],
+   "not": "nötr açık sıva + dökülen yerlerde tuğla; renk malzeme tonundan"
+  },
+  "Tugla": {
+   "kaynak": [
+    "red_brick_03"
+   ],
+   "yazar": {
+    "red_brick_03": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 2,
+   "kaynak_m": 1.0,
+   "yerine": "Tugla (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    135,
+    88,
+    69
+   ],
+   "ort_renk": [
+    133,
+    89,
+    71
+   ],
+   "ort_puruzsuzluk": 0.132,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Tugla_BaseColor.jpg",
+    "Tugla_Normal.png",
+    "Tugla_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Cati": {
+   "kaynak": [
+    "tarred_gravel"
+   ],
+   "yazar": {
+    "tarred_gravel": [
+     "Dimitrios Savva"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 4.0,
+   "tekrar": 2,
+   "kaynak_m": 2.2,
+   "yerine": "Cati (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    65,
+    64,
+    60
+   ],
+   "ort_renk": [
+    65,
+    64,
+    60
+   ],
+   "ort_puruzsuzluk": 0.189,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Cati_BaseColor.jpg",
+    "Cati_Normal.png",
+    "Cati_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Kiremit": {
+   "kaynak": [
+    "clay_roof_tiles_03"
+   ],
+   "yazar": {
+    "clay_roof_tiles_03": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 2.6,
+   "yerine": "Kiremit (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    139,
+    72,
+    46
+   ],
+   "ort_renk": [
+    138,
+    73,
+    46
+   ],
+   "ort_puruzsuzluk": 0.229,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Kiremit_BaseColor.jpg",
+    "Kiremit_Normal.png",
+    "Kiremit_MetallicSmoothness.png"
+   ],
+   "not": "kiremit yüzleri gerçekten eğik: normal ortalaması korunur; saçak görüntünün altında (V aşağı)"
+  },
+  "Metal_Oluklu": {
+   "kaynak": [
+    "worn_corrugated_iron"
+   ],
+   "yazar": {
+    "worn_corrugated_iron": [
+     "Dimitrios Savva",
+     "Jenelle van Heerden"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 1.8,
+   "yerine": "Metal_Oluklu (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    97,
+    93,
+    90
+   ],
+   "ort_renk": [
+    97,
+    93,
+    90
+   ],
+   "ort_puruzsuzluk": 0.445,
+   "ort_metal": 0.576,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Metal_Oluklu_BaseColor.jpg",
+    "Metal_Oluklu_Normal.png",
+    "Metal_Oluklu_MetallicSmoothness.png"
+   ],
+   "not": "oluklar V boyunca (dikey)"
+  },
+  "Metal_Boyali": {
+   "kaynak": [
+    "rusty_metal_sheet"
+   ],
+   "yazar": {
+    "rusty_metal_sheet": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.5,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Metal_Boyali (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    167,
+    163,
+    156
+   ],
+   "ort_renk": [
+    167,
+    163,
+    156
+   ],
+   "ort_puruzsuzluk": 0.355,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Metal_Boyali_BaseColor.jpg",
+    "Metal_Boyali_Normal.png",
+    "Metal_Boyali_MetallicSmoothness.png"
+   ],
+   "not": "nötrleştirilmiş boyalı sac; renk malzeme tonundan"
+  },
+  "Yanik_Metal": {
+   "kaynak": [
+    "rusty_metal_04"
+   ],
+   "yazar": {
+    "rusty_metal_04": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Yanik_Metal (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    67,
+    40,
+    27
+   ],
+   "ort_renk": [
+    64,
+    41,
+    30
+   ],
+   "ort_puruzsuzluk": 0.155,
+   "ort_metal": 0.094,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Yanik_Metal_BaseColor.jpg",
+    "Yanik_Metal_Normal.png",
+    "Yanik_Metal_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Ahsap_Zemin": {
+   "kaynak": [
+    "wood_floor"
+   ],
+   "yazar": {
+    "wood_floor": [
+     "Dimitrios Savva"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 1.7,
+   "yerine": "Ahsap_Zemin (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    129,
+    89,
+    55
+   ],
+   "ort_renk": [
+    129,
+    89,
+    56
+   ],
+   "ort_puruzsuzluk": 0.276,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Ahsap_Zemin_BaseColor.jpg",
+    "Ahsap_Zemin_Normal.png",
+    "Ahsap_Zemin_MetallicSmoothness.png"
+   ],
+   "not": "tahtalar V boyunca"
+  },
+  "Fayans": {
+   "kaynak": [
+    "floor_tiles_08"
+   ],
+   "yazar": {
+    "floor_tiles_08": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.2,
+   "tekrar": 1,
+   "kaynak_m": 1.5,
+   "yerine": "Fayans (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    184,
+    184,
+    178
+   ],
+   "ort_renk": [
+    184,
+    184,
+    178
+   ],
+   "ort_puruzsuzluk": 0.514,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Fayans_BaseColor.jpg",
+    "Fayans_Normal.png",
+    "Fayans_MetallicSmoothness.png"
+   ],
+   "not": "5x5 karo (24 cm); nötrleştirildi, renk malzeme tonundan"
+  },
+  "Ic_Duvar": {
+   "kaynak": [
+    "painted_plaster_wall"
+   ],
+   "yazar": {
+    "painted_plaster_wall": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Ic_Duvar (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    191,
+    186,
+    175
+   ],
+   "ort_renk": [
+    191,
+    186,
+    176
+   ],
+   "ort_puruzsuzluk": 0.2,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Ic_Duvar_BaseColor.jpg",
+    "Ic_Duvar_Normal.png",
+    "Ic_Duvar_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Ahsap": {
+   "kaynak": [
+    "dark_wood"
+   ],
+   "yazar": {
+    "dark_wood": [
+     "Dario Barresi",
+     "Dimitrios Savva",
+     "Rico Cilliers"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Ahsap (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    124,
+    86,
+    53
+   ],
+   "ort_renk": [
+    125,
+    86,
+    53
+   ],
+   "ort_puruzsuzluk": 0.263,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Ahsap_BaseColor.jpg",
+    "Ahsap_Normal.png",
+    "Ahsap_MetallicSmoothness.png"
+   ],
+   "not": "damar U boyunca (yatay)"
+  },
+  "Kumas": {
+   "kaynak": [
+    "rough_linen"
+   ],
+   "yazar": {
+    "rough_linen": [
+     "Rico Cilliers",
+     "colormass"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.0,
+   "tekrar": 4,
+   "kaynak_m": 0.27,
+   "yerine": "Kumas (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    168,
+    163,
+    156
+   ],
+   "ort_renk": [
+    168,
+    163,
+    156
+   ],
+   "ort_puruzsuzluk": 0.079,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Kumas_BaseColor.jpg",
+    "Kumas_Normal.png",
+    "Kumas_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Toprak": {
+   "kaynak": [
+    "brown_mud_dry"
+   ],
+   "yazar": {
+    "brown_mud_dry": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 5.0,
+   "tekrar": 4,
+   "kaynak_m": 1.3,
+   "yerine": "Toprak (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    116,
+    100,
+    76
+   ],
+   "ort_renk": [
+    117,
+    100,
+    75
+   ],
+   "ort_puruzsuzluk": 0.143,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Toprak_BaseColor.jpg",
+    "Toprak_Normal.png",
+    "Toprak_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Cim": {
+   "kaynak": [
+    "grass_ground"
+   ],
+   "yazar": {
+    "grass_ground": [
+     "Charlotte Baglioni"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 5.0,
+   "tekrar": 2,
+   "kaynak_m": 2.51,
+   "yerine": "Cim (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    90,
+    99,
+    48
+   ],
+   "ort_renk": [
+    91,
+    98,
+    49
+   ],
+   "ort_puruzsuzluk": 0.143,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Cim_BaseColor.jpg",
+    "Cim_Normal.png",
+    "Cim_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Orman_Zemini": {
+   "kaynak": [
+    "forest_leaves_02"
+   ],
+   "yazar": {
+    "forest_leaves_02": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 5.0,
+   "tekrar": 2,
+   "kaynak_m": 3.0,
+   "yerine": "Orman_Zemini (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    86,
+    70,
+    45
+   ],
+   "ort_renk": [
+    86,
+    70,
+    45
+   ],
+   "ort_puruzsuzluk": 0.143,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Orman_Zemini_BaseColor.jpg",
+    "Orman_Zemini_Normal.png",
+    "Orman_Zemini_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Cakil": {
+   "kaynak": [
+    "rocky_gravel"
+   ],
+   "yazar": {
+    "rocky_gravel": [
+     "Dario Barresi",
+     "Dimitrios Savva"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 2,
+   "kaynak_m": 1.81,
+   "yerine": "Cakil (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    130,
+    124,
+    113
+   ],
+   "ort_renk": [
+    131,
+    124,
+    111
+   ],
+   "ort_puruzsuzluk": 0.143,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Cakil_BaseColor.jpg",
+    "Cakil_Normal.png",
+    "Cakil_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Moloz": {
+   "kaynak": [
+    "rubble"
+   ],
+   "yazar": {
+    "rubble": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Moloz (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    114,
+    105,
+    96
+   ],
+   "ort_renk": [
+    114,
+    105,
+    96
+   ],
+   "ort_puruzsuzluk": 0.118,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Moloz_BaseColor.jpg",
+    "Moloz_Normal.png",
+    "Moloz_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Cuval": {
+   "kaynak": [
+    "hessian_230"
+   ],
+   "yazar": {
+    "hessian_230": [
+     "Rico Cilliers",
+     "colormass"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.0,
+   "tekrar": 4,
+   "kaynak_m": 0.27,
+   "yerine": "Cuval (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    134,
+    117,
+    85
+   ],
+   "ort_renk": [
+    134,
+    117,
+    85
+   ],
+   "ort_puruzsuzluk": 0.08,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Cuval_BaseColor.jpg",
+    "Cuval_Normal.png",
+    "Cuval_MetallicSmoothness.png"
+   ],
+   "not": ""
+  },
+  "Kabuk": {
+   "kaynak": [
+    "pine_bark"
+   ],
+   "yazar": {
+    "pine_bark": [
+     "Dimitrios Savva"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.5,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "Kabuk (prosedürel, tex_lib.py)",
+   "ort_renk_once": [
+    85,
+    76,
+    63
+   ],
+   "ort_renk": [
+    85,
+    76,
+    62
+   ],
+   "ort_puruzsuzluk": 0.098,
+   "ort_metal": 0.0,
+   "boyut": [
+    1024,
+    1024,
+    512
+   ],
+   "dosyalar": [
+    "Kabuk_BaseColor.jpg",
+    "Kabuk_Normal.png",
+    "Kabuk_MetallicSmoothness.png"
+   ],
+   "not": ""
+  }
+ },
+ "web": {
+  "yol": {
+   "kaynak": [
+    "asphalt_02"
+   ],
+   "yazar": {
+    "asphalt_02": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 6.0,
+   "tekrar": 1,
+   "kaynak_m": 3.0,
+   "yerine": "game.js roadT canvas'ının asfaltı (14 m enine; yeni doku çizgisiz, 6 m'de bir tekrar)",
+   "unity_karsiligi": "Asfalt",
+   "ort_renk": [
+    49,
+    49,
+    47
+   ],
+   "onerilen_puruz": 0.88,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "yol.jpg",
+    "yol_n.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 53369
+  },
+  "kaldirim": {
+   "kaynak": [
+    "concrete_pavers"
+   ],
+   "yazar": {
+    "concrete_pavers": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 1.92,
+   "yerine": "game.js walkM canvas (kaldırım)",
+   "unity_karsiligi": "Kaldirim",
+   "ort_renk": [
+    128,
+    123,
+    114
+   ],
+   "onerilen_puruz": 0.78,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "kaldirim.jpg",
+    "kaldirim_n.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 51283
+  },
+  "beton": {
+   "kaynak": [
+    "concrete_wall_008"
+   ],
+   "yazar": {
+    "concrete_wall_008": [
+     "Charlotte Baglioni",
+     "Dario Barresi"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 4.0,
+   "tekrar": 1,
+   "kaynak_m": 2.71,
+   "yerine": "game.js barM canvas + evler.js conc",
+   "unity_karsiligi": "Beton",
+   "ort_renk": [
+    134,
+    133,
+    128
+   ],
+   "onerilen_puruz": 0.79,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "beton.jpg",
+    "beton_n.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 32189
+  },
+  "siva": {
+   "kaynak": [
+    "white_stucco",
+    "red_brick_03"
+   ],
+   "yazar": {
+    "white_stucco": [
+     "Amal Kumar"
+    ],
+    "red_brick_03": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "evler.js plaster(c,26,3) dış sıva (mats.ext): map + material.color = sıva rengi",
+   "unity_karsiligi": "Siva",
+   "ort_renk": [
+    195,
+    186,
+    176
+   ],
+   "onerilen_puruz": 0.84,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "siva.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 24364
+  },
+  "tugla": {
+   "kaynak": [
+    "red_brick_03"
+   ],
+   "yazar": {
+    "red_brick_03": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 2,
+   "kaynak_m": 1.0,
+   "yerine": "yeni: tuğla duvar",
+   "unity_karsiligi": "Tugla",
+   "ort_renk": [
+    133,
+    89,
+    71
+   ],
+   "onerilen_puruz": 0.87,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "tugla.jpg",
+    "tugla_n.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 69394
+  },
+  "cati": {
+   "kaynak": [
+    "clay_roof_tiles_03"
+   ],
+   "yazar": {
+    "clay_roof_tiles_03": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 2.6,
+   "yerine": "yeni: kiremit çatı (saçak görüntünün altında)",
+   "unity_karsiligi": "Kiremit",
+   "ort_renk": [
+    138,
+    73,
+    46
+   ],
+   "onerilen_puruz": 0.77,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "cati.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 59749
+  },
+  "ahsap_zemin": {
+   "kaynak": [
+    "wood_floor"
+   ],
+   "yazar": {
+    "wood_floor": [
+     "Dimitrios Savva"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 1,
+   "kaynak_m": 1.7,
+   "yerine": "evler.js planks (mats.wood); tahtalar V boyunca",
+   "unity_karsiligi": "Ahsap_Zemin",
+   "ort_renk": [
+    129,
+    89,
+    55
+   ],
+   "onerilen_puruz": 0.72,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "ahsap_zemin.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 37266
+  },
+  "fayans": {
+   "kaynak": [
+    "floor_tiles_08"
+   ],
+   "yazar": {
+    "floor_tiles_08": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.2,
+   "tekrar": 1,
+   "kaynak_m": 1.5,
+   "yerine": "evler.js tiles",
+   "unity_karsiligi": "Fayans",
+   "ort_renk": [
+    184,
+    184,
+    178
+   ],
+   "onerilen_puruz": 0.49,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "fayans.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 31328
+  },
+  "ic_duvar": {
+   "kaynak": [
+    "painted_plaster_wall"
+   ],
+   "yazar": {
+    "painted_plaster_wall": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "evler.js plaster('#d9d1c0',6,1) iç duvar/tavan (mats.ic, mats.ceil): map + material.color",
+   "unity_karsiligi": "Ic_Duvar",
+   "ort_renk": [
+    191,
+    186,
+    175
+   ],
+   "onerilen_puruz": 0.8,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "ic_duvar.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 20757
+  },
+  "zemin_cim": {
+   "kaynak": [
+    "grass_ground"
+   ],
+   "yazar": {
+    "grass_ground": [
+     "Charlotte Baglioni"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 5.0,
+   "tekrar": 2,
+   "kaynak_m": 2.51,
+   "yerine": "game.js groundT canvas (ana zemin)",
+   "unity_karsiligi": "Cim",
+   "ort_renk": [
+    91,
+    98,
+    49
+   ],
+   "onerilen_puruz": 0.86,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "zemin_cim.jpg",
+    "zemin_cim_n.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 39082
+  },
+  "moloz": {
+   "kaynak": [
+    "rubble"
+   ],
+   "yazar": {
+    "rubble": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 3.0,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "yeni: moloz zemin",
+   "unity_karsiligi": "Moloz",
+   "ort_renk": [
+    114,
+    105,
+    96
+   ],
+   "onerilen_puruz": 0.88,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "moloz.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 50552
+  },
+  "kabuk": {
+   "kaynak": [
+    "pine_bark"
+   ],
+   "yazar": {
+    "pine_bark": [
+     "Dimitrios Savva"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.5,
+   "tekrar": 1,
+   "kaynak_m": 2.0,
+   "yerine": "yeni: ağaç gövdesi (oluklar V boyunca)",
+   "unity_karsiligi": "Kabuk",
+   "ort_renk": [
+    85,
+    76,
+    62
+   ],
+   "onerilen_puruz": 0.9,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "kabuk.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 52179
+  },
+  "zemin_toprak": {
+   "kaynak": [
+    "brown_mud_dry"
+   ],
+   "yazar": {
+    "brown_mud_dry": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.6,
+   "tekrar": 2,
+   "kaynak_m": 1.3,
+   "yerine": "yeni: kuru toprak zemin (Unity karşılığı Toprak, burada 2.6 m)",
+   "unity_karsiligi": "",
+   "ort_renk": [
+    117,
+    100,
+    74
+   ],
+   "onerilen_puruz": 0.53,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "zemin_toprak.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 102481
+  },
+  "yanik": {
+   "kaynak": [
+    "burned_ground_01"
+   ],
+   "yazar": {
+    "burned_ground_01": [
+     "Rob Tuytel"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 2.0,
+   "tekrar": 2,
+   "kaynak_m": 1.0,
+   "yerine": "yeni: yanık zemin (game.js scorch() çevresi/krater)",
+   "unity_karsiligi": "",
+   "ort_renk": [
+    58,
+    52,
+    45
+   ],
+   "onerilen_puruz": 0.52,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "yanik.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 70327
+  },
+  "metal_pas": {
+   "kaynak": [
+    "rusty_metal_05"
+   ],
+   "yazar": {
+    "rusty_metal_05": [
+     "Amal Kumar"
+    ]
+   },
+   "lisans": "CC0",
+   "tile_m": 1.25,
+   "tekrar": 1,
+   "kaynak_m": 1.25,
+   "yerine": "yeni: paslı sac (Unity karşılığı yok)",
+   "unity_karsiligi": "",
+   "ort_renk": [
+    103,
+    63,
+    39
+   ],
+   "onerilen_puruz": 0.86,
+   "onerilen_metal": 0.0,
+   "dosyalar": [
+    "metal_pas.jpg"
+   ],
+   "not": "",
+   "jpg_kalite": 82,
+   "bayt": 59477
+  }
+ },
+ "web_toplam_bayt": 854775,
+ "web_butce_bayt": 1600000,
+ "karsiligi_olmayan_setler": {
+  "Yaprak": "kesme (cutout) yaprak atlası; Poly Haven dokularında karşılığı yok",
+  "Cim_Detay": "çim kartı (alfa)",
+  "Cam": "saydam",
+  "Is_Lekesi": "çıkartma (decal)",
+  "Kagit": "çıkartma",
+  "Lamba": "ışıma"
+ },
+ "aciklama": "unity/: mevcut prosedürel setlerle birebir aynı dosya adları (BaseColor 1024 sRGB, Normal 1024 OpenGL/yeşil yukarı, MetallicSmoothness 512: RGB=metal, A=1-pürüz). web/: 512 sRGB jpg (+ _n.jpg 256 OpenGL normal). tile_m = bir döşemenin metre karşılığı; tekrar = kaynak fotoğrafın döşeme içinde kaç kez yinelendiği; kaynak_m = kaynağın gerçek boyu. ort_renk = ortalama sRGB (0-255)."
+}

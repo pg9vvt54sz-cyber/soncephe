@@ -1,0 +1,21 @@
+{
+ "name": "Kum_Torbasi_Siper_1",
+ "cat": "askeri",
+ "dims": [
+  4.2,
+  0.94,
+  1.25
+ ],
+ "scale": 4.2104,
+ "tris": {
+  "LOD0": 3500,
+  "LOD1": 3500,
+  "LOD2": 1200,
+  "COL": 1500
+ },
+ "textures": {
+  "baseColor": "Kum_Torbasi_Siper_1_BaseColor.png",
+  "normal": "Kum_Torbasi_Siper_1_Normal.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

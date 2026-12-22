@@ -143,7 +143,7 @@ namespace SonCephe.Tests
             Assert.NotNull(w.muzzle, "Namlu ucu noktası yok");
             Assert.NotNull(w.pose, "Tutuş profili yok");
             Assert.Greater(w.muzzle.localPosition.magnitude, 0.01f, "Namlu ucu kabza ile aynı yerde");
-            Assert.NotNull(p.GetComponentInChildren<Renderer>(), "Görsel model yok");
+            Assert.NotNull(p.GetComponentInChildren<Renderer>(true), "Görsel model yok");   // prefab varlığı etkin sayılmaz
         }
 
         [Test]

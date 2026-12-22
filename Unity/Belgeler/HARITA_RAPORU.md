@@ -84,8 +84,15 @@ ambientCG ve Kenney bu ortamın ağ izinlerinde yok; gerek kalmadı.
 
 ## 7. Eksikler ve bilinen kusurlar
 - iPhone'da DENENMEDİ; gerçek kare hızı, ısınma ve bellek sınırı bilinmiyor.
-- Plan düzgün ızgara (planlı şehir düzeni); eğri sokak, köprü, tünel, hastane/okul gibi özel yapılar tarayıcı şehrinde yok
-  (Unity'deki eski 2 km haritada var).
+- Plan düzgün ızgara (planlı şehir düzeni); eğri sokak yok. Hastane, okul, viyadük ve tünel v19'da eklendi (aşağıda).
 - Uzak evler düz pencereli kutu olarak görünür. Yıkık bina kabuğunun dokusu yakından bulanık.
 - Bazı hasarlı evlerde kendi moloz yığını (0,5 m) geçidi daraltır; zıplayarak aşılır.
 - Araç ve patlama sesleri hâlâ sentez. Ateş/duman basit parçacık kartlarıdır.
+
+## 8. v19: büyütülmüş şehir (2026-12-22, yalnız tarayıcı/sunucu sürümü)
+- Boyut 0,92 × 1,9 km (öncesi 0,92 × 0,92). 877 ev, 115 hücre; hücre içleri 35 m kala yüklenir, uzaklaşınca atılır.
+- Yeni bölgeler (`Web/bolgeler.js`): hastane, okullar, benzinlik, pazar, stadyum, gar, demiryolu seti ve 5 araç tüneli, ortası çökmüş viyadük, orman, yanık orman. Hepsi kodla kuruldu; yeni Tripo kredisi harcanmadı.
+- Akış ölçümü (20 m/sn ile kuzeyden güneye, yazılım çizici): adım %95'te 4,0 ms, en çok 25 ms; aynı anda en çok 14/115 hücre; 45 m içinde ayrıntısız kare 0/2.715.
+- Yük: çizim çağrısı 77–317, üçgen 178–709 bin; maçta 254–269 MB, baştan sona sürüş sonunda 386 MB JS belleği.
+- Fizik: çakışan ev 0, yolda ev 0, kapısı kapalı ev 0; 5 tünelden 3 araçla geçiş 15/15.
+- Unity tarafındaki şehir hâlâ 920 m'lik sürümdür.

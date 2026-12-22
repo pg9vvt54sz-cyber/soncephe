@@ -166,7 +166,7 @@ TAMAMLANDI (entegrasyon: Editor/SCPhase3Integration.cs; HUD bağlantısı: Runti
 - Sunucu: kayit / giris / psave / sifre (scrypt, veri/hesaplar.json, IP başına 10 hatalı giriş / 10 dk).
 - Takımda yaralanma + KALDIR (4 sn), 4 rehine + 2'şer bekçi, KURTAR (3 sn), geçen nakliye uçakları.
 - Harita 920 m, 9x9 yol, çarpışma ızgarası (40 m), parçalı instancing. Yağmur yok, 09:00 başlangıç, gece 7 dk.
-- GitHub: pg9vvt54sz-cyber/soncephe, dal claude/oyun. VPS: cd ~/soncephe && git pull && bash kurulum.sh agsohbet.app
+- GitHub: pg9vvt54sz-cyber/soncephe, dal claude/oyun. VPS: cd ~/soncephe && git pull && bash kurulum.sh <alan adı>
 - Açık: sesli sohbet yok; IPA yalnızca GitHub Actions (macOS) ile.
 
 ## Web v12 (21.12.2026) – tamamlandı
@@ -268,3 +268,9 @@ Unity (SÜRÜYOR, görev #29): `Art/Map/Duzen/sehir_duzeni.json` (tarayıcıdan 
 `tripo_proc.py` ile işlenmesi, EditMode testleri. Yalnız derleme denetimi yapılabilir (Editor yok).
 
 Kalan: Unity ajanının çıktısını denetle + derle + depoya gönder; hafıza notunu güncelle; kullanıcıya son rapor.
+
+## v19 (20 aşamalık plan)
+Güncel durum: /home/user/SonCephe/DEVELOPMENT_PROGRESS.md. Kaynak: scratchpad/web/site (game.js elle düzenlenir), testler scratchpad/v19.
+
+v19 kaynakları depoda: `Gelistirme/WebOyun/*.js` (elle düzenlenir), testler `Gelistirme/WebOyun/testler/`. Büyük harita modülü `bolgeler.js`.
+test.html üretimi `testler/testhtml.py`; derleme `vps_build.sh`. Kalan: telefon geri bildirimi, sunucuda bot/hasar hesabı, Unity şehrini 1,9 km'ye taşımak, Unity Editor testleri, APK/IPA derlemesi.

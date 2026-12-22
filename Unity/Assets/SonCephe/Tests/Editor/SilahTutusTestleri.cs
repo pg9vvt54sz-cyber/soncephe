@@ -69,6 +69,12 @@ namespace SonCephe.Tests
             // Unity'de +X sağ: tüfeklerde sol el (ön tutamak) sağ elden (kabza) daha önde olmalı; ayna hatası burada yakalanır
             foreach (var e in Veri().eller)
             {
+                // iki elli tutuşta sağ bilek silahın sağında (+X), sol bilek solunda: yalnız ellerde yapılacak bir ayna hatası burada yakalanır
+                if (e.L.gecerli)
+                {
+                    Assert.Greater(e.R.p[0], 0.01f, $"{e.karakter} × {e.silah}: sağ el silahın sağında değil");
+                    Assert.Less(e.L.p[0], -0.01f, $"{e.karakter} × {e.silah}: sol el silahın solunda değil");
+                }
                 if (!e.L.gecerli || e.silah == "M1911") continue;
                 Assert.Greater(e.L.p[2], e.R.p[2] + 0.05f, $"{e.karakter} × {e.silah}: sol el sağ elin önünde değil");
             }
@@ -97,7 +103,8 @@ namespace SonCephe.Tests
                     Assert.AreNotEqual(p.ready.euler, p.aim.euler, t + ": hazır ve nişan pozu aynı");
                     Assert.AreNotEqual(p.run.euler, p.sprint.euler, t + ": koşu ve depar pozu aynı");
                     Assert.Greater(p.ready.euler.x, 5f, t + ": hazırda namlu aşağı bakmalı");
-                    Assert.Less(p.ready.euler.y, -3f, t + ": hazırda namlu sola dönük olmalı (Unity'de sola = eksi)");
+                    // tabancada sapma küçüktür (kavrama.js tabanca.hazir: 0,03 rad = 1,7°)
+                    Assert.Less(p.ready.euler.y, t == GripType.Pistol ? -1f : -3f, t + ": hazırda namlu sola dönük olmalı (Unity'de sola = eksi)");
                     Assert.AreNotEqual(ReloadStyle.None, p.reloadStyle, t + ": şarjör biçimi");
                     Assert.Less(p.rightElbowHint.y, 0f); Assert.Greater(p.rightElbowHint.x, 0f); Assert.Less(p.leftElbowHint.x, 0f);
                 }
@@ -158,6 +165,12 @@ namespace SonCephe.Tests
                 if (!takili) Assert.Greater(a, 0.5f, "Şarjör çıkmışken el şarjörde olmalı, t=" + i / 200f);
                 oa = a; od = d; ok = k;
             }
+            // Animator şarjör durumundan exitTime 0,9 + kısa geçişle çıkar: sol el o ana kadar ön tutamağa dönmüş olmalı
+            foreach (GripType t in new[] { GripType.AssaultRifle, GripType.Sniper, GripType.SMG, GripType.LMG, GripType.Pistol })
+            {
+                WeaponHolder.ReloadCurve(Varsayilan(t), 0.94f, out a, out d, out k, out takili, out gorunur);
+                Assert.AreEqual(0f, a, 1e-3f, t + ": durum biterken sol el hâlâ şarjörde"); Assert.IsTrue(takili, t + ": durum biterken şarjör takılı değil");
+            }
         }
 
         [Test]
@@ -174,6 +187,30 @@ namespace SonCephe.Tests
                 if (k < 0.2f) kesede = false;
             }
             Assert.AreEqual(4, keseyeGidis, "Dört fişek tek tek sürülmeli");
+            // Animator durumdan exitTime 0,9'da çıkar: sol el o ana kadar kundağa dönmüş olmalı (yoksa tek karede atlar)
+            WeaponHolder.ReloadCurve(p, 0.9f, out float sa, out float sd, out float sk, out _, out _);
+            Assert.AreEqual(0f, sa, 1e-4f, "Durum biterken sol el hâlâ fişek yuvasında"); Assert.AreEqual(0f, sd, 1e-4f); Assert.AreEqual(0f, sk, 1e-4f);
+        }
+
+        // ---------------------------------------------------------------- el erişimi
+        [Test]
+        public void ElErisimi_KundakBoyuncaKaydirma()
+        {
+            Vector3 omuz = new Vector3(0.1f, 1.4f, 0f), geri = Vector3.back;
+            // erişim içinde: kaydırma yok
+            Assert.AreEqual(0f, WeaponHolder.SlideToReach(omuz + new Vector3(0f, 0f, 0.4f), geri, omuz, 0.5f, 0.3f), 1e-5f);
+            // eksen üzerinde 0,7 m ileride, kol 0,5 m: 0,2 m geri kayar; sınır varsa sınır kadar
+            Assert.AreEqual(0.2f, WeaponHolder.SlideToReach(omuz + new Vector3(0f, 0f, 0.7f), geri, omuz, 0.5f, 0.3f), 1e-4f);
+            Assert.AreEqual(0.1f, WeaponHolder.SlideToReach(omuz + new Vector3(0f, 0f, 0.7f), geri, omuz, 0.5f, 0.1f), 1e-5f);
+            // yandan: kaydırılmış nokta tam erişim uzaklığında kalır
+            Vector3 p = omuz + new Vector3(0.3f, -0.1f, 0.6f);
+            float s = WeaponHolder.SlideToReach(p, geri, omuz, 0.5f, 1f);
+            Assert.Greater(s, 0f);
+            Assert.AreEqual(0.5f, (p + geri * s - omuz).magnitude, 1e-4f);
+            // eksen omuzdan uzaklaştırıyorsa kaydırma yok
+            Assert.AreEqual(0f, WeaponHolder.SlideToReach(omuz + new Vector3(0f, 0f, 0.7f), Vector3.forward, omuz, 0.5f, 0.3f), 1e-5f);
+            // eksen omzun 0,6 m yanından geçiyor (hiç erişilemez): omuza en yakın noktaya kadar
+            Assert.AreEqual(0.4f, WeaponHolder.SlideToReach(omuz + new Vector3(0.6f, 0f, 0.4f), geri, omuz, 0.5f, 1f), 1e-4f);
         }
 
         // ---------------------------------------------------------------- gövde ön yüzeyi

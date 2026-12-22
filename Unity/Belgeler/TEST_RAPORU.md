@@ -294,3 +294,20 @@ Test sahnesinde her karakter (Erkek, Aşkım, Terörist) × her silah için, ü�
 6. Silah değiştirme, bıçak, bomba: sonrasında eller bağlantı noktalarına dönüyor mu.
 7. Tırmanma, paraşüt, yuvarlanma: silah sırta gidip geri geliyor mu.
 8. Silah modelinin yönü: namlu ileri (+Z) bakıyor mu (model ters durursa prefab kurucusu bunu kutudan anlayamaz).
+
+## F. v19 – 20 aşamalık plan (2026-12-22, tarayıcı + gerçek sunucu; ÇALIŞTIRILDI)
+Ortam: Chromium, yazılım çizici, telefon boyutu 844×390. Kare hızı bu ortamda anlamlı değildir; telefonda ölçülmedi.
+| Konu | Sonuç |
+|---|---|
+| Aynı şehir (iki ayrı açılış) | Parmak izi eşit; 877 ev, 662 parça, 18.747 örnek |
+| Evlerde yürüyüş: kapı → merdiven → kat → çatı | 877/877 |
+| Tünel, set, viyadük, hastane, okul, stadyum yürüyüşü | Geçti |
+| Araçla tüneller | 3 araç × 5 tünel: 15/15 |
+| 40 sn bekleme → uçak → füze → paraşüt → iniş | Geçti |
+| İki oyuncu, gerçek sunucu | Geri sayım farkı 0,25 sn; düşman konum farkı ortanca 0,21 m; kaldırma, izleyici, ortak zafer geçti |
+| Çanta, kontrol düzenleyici, tek bomba butonu | Geçti |
+| Tırmanma, çömelme, rehine, gece, uçak | Geçti |
+| Botlar (22 sn) | 34/34 yer değiştirdi; duvar içinde 0, zemin altında 0 |
+| Bellek | Lobi 57 MB, maç 276 MB JS; ekran kartı belleği ölçülmedi |
+
+YAPILMADI: gerçek iPhone/Android, telefonda sesli sohbet ve jiroskop, ikiden fazla oyuncu, Unity Editor, APK/IPA derlemesi.

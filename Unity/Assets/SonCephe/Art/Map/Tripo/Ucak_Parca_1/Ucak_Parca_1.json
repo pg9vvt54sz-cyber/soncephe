@@ -1,0 +1,21 @@
+{
+ "name": "Ucak_Parca_1",
+ "cat": "enkaz",
+ "dims": [
+  13.0,
+  10.59,
+  4.51
+ ],
+ "scale": 12.985,
+ "tris": {
+  "LOD0": 8000,
+  "LOD1": 8000,
+  "LOD2": 1200,
+  "COL": 1500
+ },
+ "textures": {
+  "baseColor": "Ucak_Parca_1_BaseColor.png",
+  "normal": "Ucak_Parca_1_Normal.png"
+ },
+ "source": "Tripo Studio (image/text to 3D)"
+}

@@ -1,0 +1,690 @@
+{
+ "kit": "Mobilya",
+ "mat": "PH_Mobilya",
+ "atlas": 2048,
+ "alfa": false,
+ "lisans": "CC0 (Poly Haven, https://polyhaven.com/license)",
+ "web": {
+  "glb": "Kit_Mobilya.glb"
+ },
+ "textures": {
+  "baseColor": "PH_Mobilya_BaseColor.jpg",
+  "normal": "PH_Mobilya_Normal.png",
+  "ms": "PH_Mobilya_MetallicSmoothness.png"
+ },
+ "models": {
+  "PH_Kanepe_1": {
+   "name": "PH_Kanepe_1",
+   "cat": "mobilya",
+   "dims": [
+    1.81,
+    0.82,
+    0.71
+   ],
+   "bounds_unity": [
+    [
+     0.904,
+     0.0,
+     0.409
+    ],
+    [
+     -0.904,
+     0.709,
+     -0.409
+    ]
+   ],
+   "tris": {
+    "LOD0": 1800,
+    "LOD1": 599,
+    "LOD2": 199,
+    "COL": 12,
+    "WEB": 599
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "sofa_02",
+   "scale": 1.0,
+   "notes": "Poly Haven \"sofa_02\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    1.81,
+    0.82
+   ]
+  },
+  "PH_Koltuk_1": {
+   "name": "PH_Koltuk_1",
+   "cat": "mobilya",
+   "dims": [
+    0.82,
+    0.99,
+    1.02
+   ],
+   "bounds_unity": [
+    [
+     0.41,
+     0.0,
+     0.493
+    ],
+    [
+     -0.41,
+     1.023,
+     -0.493
+    ]
+   ],
+   "tris": {
+    "LOD0": 1500,
+    "LOD1": 499,
+    "LOD2": 166,
+    "COL": 12,
+    "WEB": 499
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "modern_arm_chair_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"modern_arm_chair_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.82,
+    0.99
+   ]
+  },
+  "PH_Yemek_Masasi_1": {
+   "name": "PH_Yemek_Masasi_1",
+   "cat": "mobilya",
+   "dims": [
+    2.14,
+    1.32,
+    0.83
+   ],
+   "bounds_unity": [
+    [
+     1.072,
+     0.0,
+     0.66
+    ],
+    [
+     -1.072,
+     0.833,
+     -0.66
+    ]
+   ],
+   "tris": {
+    "LOD0": 1048,
+    "LOD1": 400,
+    "LOD2": 132,
+    "COL": 12,
+    "WEB": 400
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "dining_table",
+   "scale": 0.95,
+   "notes": "Poly Haven \"dining_table\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    2.14,
+    1.32
+   ]
+  },
+  "PH_Sandalye_1": {
+   "name": "PH_Sandalye_1",
+   "cat": "mobilya",
+   "dims": [
+    0.43,
+    0.54,
+    0.96
+   ],
+   "bounds_unity": [
+    [
+     0.216,
+     0.0,
+     0.27
+    ],
+    [
+     -0.216,
+     0.956,
+     -0.27
+    ]
+   ],
+   "tris": {
+    "LOD0": 724,
+    "LOD1": 350,
+    "LOD2": 120,
+    "COL": 12,
+    "WEB": 350
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "painted_wooden_chair_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"painted_wooden_chair_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.43,
+    0.54
+   ]
+  },
+  "PH_Sandalye_2": {
+   "name": "PH_Sandalye_2",
+   "cat": "mobilya",
+   "dims": [
+    0.64,
+    0.63,
+    0.88
+   ],
+   "bounds_unity": [
+    [
+     0.321,
+     0.0,
+     0.314
+    ],
+    [
+     -0.321,
+     0.88,
+     -0.314
+    ]
+   ],
+   "tris": {
+    "LOD0": 1800,
+    "LOD1": 600,
+    "LOD2": 200,
+    "COL": 12,
+    "WEB": 600
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "plastic_monobloc_chair_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"plastic_monobloc_chair_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.64,
+    0.63
+   ]
+  },
+  "PH_Yatak_1": {
+   "name": "PH_Yatak_1",
+   "cat": "mobilya",
+   "dims": [
+    1.97,
+    0.85,
+    1.13
+   ],
+   "bounds_unity": [
+    [
+     0.986,
+     0.0,
+     0.427
+    ],
+    [
+     -0.986,
+     1.127,
+     -0.427
+    ]
+   ],
+   "tris": {
+    "LOD0": 1799,
+    "LOD1": 600,
+    "LOD2": 198,
+    "COL": 12,
+    "WEB": 600
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "vintage_day_bed",
+   "scale": 1.0,
+   "notes": "Poly Haven \"vintage_day_bed\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    1.97,
+    0.85
+   ]
+  },
+  "PH_Yatak_2": {
+   "name": "PH_Yatak_2",
+   "cat": "mobilya",
+   "dims": [
+    0.9,
+    2.0,
+    1.17
+   ],
+   "bounds_unity": [
+    [
+     0.448,
+     0.0,
+     0.998
+    ],
+    [
+     -0.448,
+     1.168,
+     -0.998
+    ]
+   ],
+   "tris": {
+    "LOD0": 1800,
+    "LOD1": 599,
+    "LOD2": 217,
+    "COL": 12,
+    "WEB": 599
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "old_bed_frame",
+   "scale": 1.0,
+   "notes": "Poly Haven \"old_bed_frame\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.9,
+    2.0
+   ]
+  },
+  "PH_Dolap_1": {
+   "name": "PH_Dolap_1",
+   "cat": "mobilya",
+   "dims": [
+    1.19,
+    0.62,
+    1.18
+   ],
+   "bounds_unity": [
+    [
+     0.597,
+     0.0,
+     0.308
+    ],
+    [
+     -0.597,
+     1.182,
+     -0.308
+    ]
+   ],
+   "tris": {
+    "LOD0": 1500,
+    "LOD1": 500,
+    "LOD2": 165,
+    "COL": 12,
+    "WEB": 500
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "painted_wooden_cabinet",
+   "scale": 1.0,
+   "notes": "Poly Haven \"painted_wooden_cabinet\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    1.19,
+    0.62
+   ]
+  },
+  "PH_Kitaplik_1": {
+   "name": "PH_Kitaplik_1",
+   "cat": "mobilya",
+   "dims": [
+    1.37,
+    0.58,
+    2.06
+   ],
+   "bounds_unity": [
+    [
+     0.687,
+     0.0,
+     0.291
+    ],
+    [
+     -0.687,
+     2.063,
+     -0.291
+    ]
+   ],
+   "tris": {
+    "LOD0": 1200,
+    "LOD1": 399,
+    "LOD2": 133,
+    "COL": 12,
+    "WEB": 399
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "wooden_bookshelf_worn",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wooden_bookshelf_worn\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    1.37,
+    0.58
+   ]
+  },
+  "PH_Metal_Raf_1": {
+   "name": "PH_Metal_Raf_1",
+   "cat": "mobilya",
+   "dims": [
+    0.97,
+    0.45,
+    1.9
+   ],
+   "bounds_unity": [
+    [
+     0.487,
+     0.0,
+     0.223
+    ],
+    [
+     -0.487,
+     1.9,
+     -0.223
+    ]
+   ],
+   "tris": {
+    "LOD0": 1200,
+    "LOD1": 400,
+    "LOD2": 174,
+    "COL": 12,
+    "WEB": 400
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "steel_frame_shelves_01",
+   "scale": 0.0888,
+   "notes": "Poly Haven \"steel_frame_shelves_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.97,
+    0.45
+   ]
+  },
+  "PH_Komodin_1": {
+   "name": "PH_Komodin_1",
+   "cat": "mobilya",
+   "dims": [
+    0.5,
+    0.51,
+    0.62
+   ],
+   "bounds_unity": [
+    [
+     0.252,
+     0.0,
+     0.254
+    ],
+    [
+     -0.252,
+     0.616,
+     -0.254
+    ]
+   ],
+   "tris": {
+    "LOD0": 470,
+    "LOD1": 250,
+    "LOD2": 120,
+    "COL": 12,
+    "WEB": 250
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "painted_wooden_nightstand",
+   "scale": 1.0,
+   "notes": "Poly Haven \"painted_wooden_nightstand\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.5,
+    0.51
+   ]
+  },
+  "PH_Televizyon_1": {
+   "name": "PH_Televizyon_1",
+   "cat": "mobilya",
+   "dims": [
+    0.5,
+    0.44,
+    0.51
+   ],
+   "bounds_unity": [
+    [
+     0.25,
+     0.0,
+     0.219
+    ],
+    [
+     -0.25,
+     0.514,
+     -0.219
+    ]
+   ],
+   "tris": {
+    "LOD0": 900,
+    "LOD1": 300,
+    "LOD2": 119,
+    "COL": 12,
+    "WEB": 300
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "television_02",
+   "scale": 1.25,
+   "notes": "Poly Haven \"television_02\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.5,
+    0.44
+   ]
+  },
+  "PH_Okul_Sirasi_1": {
+   "name": "PH_Okul_Sirasi_1",
+   "cat": "mobilya",
+   "dims": [
+    0.61,
+    0.47,
+    0.76
+   ],
+   "bounds_unity": [
+    [
+     0.306,
+     0.0,
+     0.235
+    ],
+    [
+     -0.306,
+     0.76,
+     -0.235
+    ]
+   ],
+   "tris": {
+    "LOD0": 1200,
+    "LOD1": 399,
+    "LOD2": 133,
+    "COL": 12,
+    "WEB": 399
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "SchoolDesk_01",
+   "scale": 0.8611,
+   "notes": "Poly Haven \"SchoolDesk_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.61,
+    0.47
+   ]
+  },
+  "PH_Okul_Sandalyesi_1": {
+   "name": "PH_Okul_Sandalyesi_1",
+   "cat": "mobilya",
+   "dims": [
+    0.48,
+    0.57,
+    0.85
+   ],
+   "bounds_unity": [
+    [
+     0.239,
+     0.0,
+     0.285
+    ],
+    [
+     -0.239,
+     0.85,
+     -0.285
+    ]
+   ],
+   "tris": {
+    "LOD0": 1350,
+    "LOD1": 450,
+    "LOD2": 150,
+    "COL": 12,
+    "WEB": 450
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "SchoolChair_01",
+   "scale": 0.8449,
+   "notes": "Poly Haven \"SchoolChair_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.48,
+    0.57
+   ]
+  },
+  "PH_Ofis_Masasi_1": {
+   "name": "PH_Ofis_Masasi_1",
+   "cat": "mobilya",
+   "dims": [
+    1.9,
+    0.9,
+    0.75
+   ],
+   "bounds_unity": [
+    [
+     0.95,
+     0.0,
+     0.45
+    ],
+    [
+     -0.95,
+     0.748,
+     -0.45
+    ]
+   ],
+   "tris": {
+    "LOD0": 1800,
+    "LOD1": 599,
+    "LOD2": 199,
+    "COL": 12,
+    "WEB": 599
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "metal_office_desk",
+   "scale": 0.95,
+   "notes": "Poly Haven \"metal_office_desk\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    1.9,
+    0.9
+   ]
+  },
+  "PH_Tekerlekli_Sandalye_1": {
+   "name": "PH_Tekerlekli_Sandalye_1",
+   "cat": "mobilya",
+   "dims": [
+    0.7,
+    0.93,
+    0.94
+   ],
+   "bounds_unity": [
+    [
+     0.35,
+     0.0,
+     0.464
+    ],
+    [
+     -0.35,
+     0.938,
+     -0.464
+    ]
+   ],
+   "tris": {
+    "LOD0": 2592,
+    "LOD1": 1100,
+    "LOD2": 781,
+    "COL": 12,
+    "WEB": 1100
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Mobilya",
+   "slug": "wheelchair_01",
+   "scale": 0.85,
+   "notes": "Poly Haven \"wheelchair_01\" (CC0)",
+   "yer": "zemin",
+   "arka": "+y",
+   "arka_three": "-z",
+   "arka_unity": "-z",
+   "taban": [
+    0.7,
+    0.93
+   ]
+  }
+ },
+ "uyarilar": []
+}

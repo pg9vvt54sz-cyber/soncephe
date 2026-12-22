@@ -1,0 +1,683 @@
+{
+ "kit": "Sokak",
+ "mat": "PH_Sokak",
+ "atlas": 2048,
+ "alfa": false,
+ "lisans": "CC0 (Poly Haven, https://polyhaven.com/license)",
+ "web": {
+  "glb": "Kit_Sokak.glb"
+ },
+ "textures": {
+  "baseColor": "PH_Sokak_BaseColor.jpg",
+  "normal": "PH_Sokak_Normal.png",
+  "ms": "PH_Sokak_MetallicSmoothness.png"
+ },
+ "models": {
+  "PH_Ortulu_Araba": {
+   "name": "PH_Ortulu_Araba",
+   "cat": "arac",
+   "dims": [
+    1.8,
+    4.4,
+    1.42
+   ],
+   "bounds_unity": [
+    [
+     0.899,
+     0.0,
+     2.2
+    ],
+    [
+     -0.899,
+     1.417,
+     -2.2
+    ]
+   ],
+   "tris": {
+    "LOD0": 6571,
+    "LOD1": 2350,
+    "LOD2": 734,
+    "COL": 12,
+    "WEB": 2350
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "covered_car",
+   "scale": 1.0045,
+   "notes": "Poly Haven \"covered_car\" (CC0)"
+  },
+  "PH_Sokak_Lambasi_1": {
+   "name": "PH_Sokak_Lambasi_1",
+   "cat": "sokak",
+   "dims": [
+    0.81,
+    0.44,
+    4.45
+   ],
+   "bounds_unity": [
+    [
+     0.405,
+     0.0,
+     0.222
+    ],
+    [
+     -0.405,
+     4.451,
+     -0.222
+    ]
+   ],
+   "tris": {
+    "LOD0": 3570,
+    "LOD1": 1188,
+    "LOD2": 261,
+    "COL": 12,
+    "WEB": 1174
+   },
+   "col": "box",
+   "lights": [
+    {
+     "pos": [
+      0.0,
+      3.755,
+      0.0
+     ],
+     "kind": "sokak",
+     "range": 16,
+     "intensity": 1.0,
+     "flicker": false
+    }
+   ],
+   "mat": "PH_Sokak",
+   "slug": "street_lamp_01",
+   "scale": 1.15,
+   "notes": "Poly Haven \"street_lamp_01\" (CC0)"
+  },
+  "PH_Duvar_Lambasi_1": {
+   "name": "PH_Duvar_Lambasi_1",
+   "cat": "duvar",
+   "dims": [
+    0.29,
+    0.61,
+    1.26
+   ],
+   "bounds_unity": [
+    [
+     0.145,
+     0.0,
+     0.303
+    ],
+    [
+     -0.145,
+     1.256,
+     -0.303
+    ]
+   ],
+   "tris": {
+    "LOD0": 2057,
+    "LOD1": 698,
+    "LOD2": 162,
+    "WEB": 702
+   },
+   "col": "none",
+   "lights": [
+    {
+     "pos": [
+      0.0,
+      0.802,
+      0.158
+     ],
+     "kind": "sokak",
+     "range": 16,
+     "intensity": 1.0,
+     "flicker": false
+    }
+   ],
+   "mat": "PH_Sokak",
+   "slug": "street_lamp_02",
+   "scale": 0.75,
+   "notes": "Poly Haven \"street_lamp_02\" (CC0)"
+  },
+  "PH_Beton_Bariyer_1": {
+   "name": "PH_Beton_Bariyer_1",
+   "cat": "sokak",
+   "dims": [
+    1.55,
+    0.64,
+    0.83
+   ],
+   "bounds_unity": [
+    [
+     0.773,
+     0.0,
+     0.319
+    ],
+    [
+     -0.773,
+     0.831,
+     -0.319
+    ]
+   ],
+   "tris": {
+    "LOD0": 998,
+    "LOD1": 348,
+    "LOD2": 120,
+    "COL": 12,
+    "WEB": 348
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "concrete_road_barrier",
+   "scale": 1.0,
+   "notes": "Poly Haven \"concrete_road_barrier\" (CC0)"
+  },
+  "PH_Beton_Bariyer_2": {
+   "name": "PH_Beton_Bariyer_2",
+   "cat": "sokak",
+   "dims": [
+    1.57,
+    0.44,
+    1.11
+   ],
+   "bounds_unity": [
+    [
+     0.783,
+     0.0,
+     0.221
+    ],
+    [
+     -0.783,
+     1.112,
+     -0.221
+    ]
+   ],
+   "tris": {
+    "LOD0": 998,
+    "LOD1": 348,
+    "LOD2": 78,
+    "COL": 12,
+    "WEB": 348
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "concrete_road_barrier_02",
+   "scale": 1.0,
+   "notes": "Poly Haven \"concrete_road_barrier_02\" (CC0)"
+  },
+  "PH_Yangin_Muslugu": {
+   "name": "PH_Yangin_Muslugu",
+   "cat": "sokak",
+   "dims": [
+    0.27,
+    0.32,
+    0.8
+   ],
+   "bounds_unity": [
+    [
+     0.137,
+     0.0,
+     0.159
+    ],
+    [
+     -0.137,
+     0.799,
+     -0.159
+    ]
+   ],
+   "tris": {
+    "LOD0": 2082,
+    "LOD1": 696,
+    "LOD2": 242,
+    "COL": 12,
+    "WEB": 696
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "fire_hydrant",
+   "scale": 1.0,
+   "notes": "Poly Haven \"fire_hydrant\" (CC0)"
+  },
+  "PH_Cop_Bidonu": {
+   "name": "PH_Cop_Bidonu",
+   "cat": "sokak",
+   "dims": [
+    0.77,
+    0.55,
+    0.91
+   ],
+   "bounds_unity": [
+    [
+     0.387,
+     0.0,
+     0.275
+    ],
+    [
+     -0.387,
+     0.906,
+     -0.275
+    ]
+   ],
+   "tris": {
+    "LOD0": 1789,
+    "LOD1": 628,
+    "LOD2": 170,
+    "COL": 12,
+    "WEB": 628
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "metal_trash_can",
+   "scale": 1.0,
+   "notes": "Poly Haven \"metal_trash_can\" (CC0)"
+  },
+  "PH_Elektrik_Kutusu_1": {
+   "name": "PH_Elektrik_Kutusu_1",
+   "cat": "sokak",
+   "dims": [
+    0.52,
+    0.43,
+    1.12
+   ],
+   "bounds_unity": [
+    [
+     0.26,
+     0.0,
+     0.216
+    ],
+    [
+     -0.26,
+     1.12,
+     -0.216
+    ]
+   ],
+   "tris": {
+    "LOD0": 851,
+    "LOD1": 292,
+    "LOD2": 57,
+    "COL": 12,
+    "WEB": 292
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "utility_box_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"utility_box_01\" (CC0)"
+  },
+  "PH_Elektrik_Kutusu_2": {
+   "name": "PH_Elektrik_Kutusu_2",
+   "cat": "sokak",
+   "dims": [
+    0.92,
+    0.43,
+    1.12
+   ],
+   "bounds_unity": [
+    [
+     0.46,
+     0.0,
+     0.216
+    ],
+    [
+     -0.46,
+     1.12,
+     -0.216
+    ]
+   ],
+   "tris": {
+    "LOD0": 942,
+    "LOD1": 345,
+    "LOD2": 69,
+    "COL": 12,
+    "WEB": 345
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "utility_box_02",
+   "scale": 1.0,
+   "notes": "Poly Haven \"utility_box_02\" (CC0)"
+  },
+  "PH_Rogar_Kapagi": {
+   "name": "PH_Rogar_Kapagi",
+   "cat": "zemin",
+   "dims": [
+    0.69,
+    0.69,
+    0.07
+   ],
+   "bounds_unity": [
+    [
+     0.345,
+     0.0,
+     0.345
+    ],
+    [
+     -0.345,
+     0.068,
+     -0.345
+    ]
+   ],
+   "tris": {
+    "LOD0": 1195,
+    "LOD1": 394,
+    "LOD2": 75,
+    "WEB": 394
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "water_manhole_cover",
+   "scale": 1.0,
+   "notes": "Poly Haven \"water_manhole_cover\" (CC0)"
+  },
+  "PH_Eski_Lastik": {
+   "name": "PH_Eski_Lastik",
+   "cat": "cop",
+   "dims": [
+    0.6,
+    0.6,
+    0.17
+   ],
+   "bounds_unity": [
+    [
+     0.3,
+     0.0,
+     0.3
+    ],
+    [
+     -0.3,
+     0.165,
+     -0.3
+    ]
+   ],
+   "tris": {
+    "LOD0": 898,
+    "LOD1": 318,
+    "LOD2": 78,
+    "WEB": 318
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "sokak_lastik",
+   "scale": 1.0,
+   "notes": "Poly Haven \"sokak_lastik\" (CC0)"
+  },
+  "PH_Pasli_Jant": {
+   "name": "PH_Pasli_Jant",
+   "cat": "cop",
+   "dims": [
+    0.4,
+    0.4,
+    0.15
+   ],
+   "bounds_unity": [
+    [
+     0.202,
+     0.0,
+     0.202
+    ],
+    [
+     -0.202,
+     0.15,
+     -0.202
+    ]
+   ],
+   "tris": {
+    "LOD0": 1496,
+    "LOD1": 552,
+    "LOD2": 326,
+    "WEB": 552
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "sokak_jant",
+   "scale": 1.0,
+   "notes": "Poly Haven \"sokak_jant\" (CC0)"
+  },
+  "PH_Ankesorlu_Telefon": {
+   "name": "PH_Ankesorlu_Telefon",
+   "cat": "duvar",
+   "dims": [
+    0.4,
+    0.3,
+    0.74
+   ],
+   "bounds_unity": [
+    [
+     0.2,
+     0.0,
+     0.151
+    ],
+    [
+     -0.2,
+     0.74,
+     -0.151
+    ]
+   ],
+   "tris": {
+    "LOD0": 1461,
+    "LOD1": 512,
+    "LOD2": 144,
+    "COL": 12,
+    "WEB": 518
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "korean_public_payphone_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"korean_public_payphone_01\" (CC0)"
+  },
+  "PH_Sokak_Banki": {
+   "name": "PH_Sokak_Banki",
+   "cat": "sokak",
+   "dims": [
+    2.4,
+    0.67,
+    0.87
+   ],
+   "bounds_unity": [
+    [
+     1.2,
+     0.0,
+     0.335
+    ],
+    [
+     -1.2,
+     0.867,
+     -0.335
+    ]
+   ],
+   "tris": {
+    "LOD0": 2076,
+    "LOD1": 677,
+    "LOD2": 164,
+    "COL": 12,
+    "WEB": 659
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "sokak_bank",
+   "scale": 1.0,
+   "notes": "Poly Haven \"sokak_bank\" (CC0)"
+  },
+  "PH_Klima_Dis_Unite": {
+   "name": "PH_Klima_Dis_Unite",
+   "cat": "duvar",
+   "dims": [
+    0.8,
+    0.37,
+    0.93
+   ],
+   "bounds_unity": [
+    [
+     0.4,
+     0.0,
+     0.187
+    ],
+    [
+     -0.4,
+     0.928,
+     -0.187
+    ]
+   ],
+   "tris": {
+    "LOD0": 1727,
+    "LOD1": 1006,
+    "LOD2": 953,
+    "COL": 12,
+    "WEB": 1141
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "exterior_aircon_unit",
+   "scale": 1.0,
+   "notes": "Poly Haven \"exterior_aircon_unit\" (CC0)"
+  },
+  "PH_Demir_Kapi": {
+   "name": "PH_Demir_Kapi",
+   "cat": "sokak",
+   "dims": [
+    2.95,
+    0.1,
+    2.93
+   ],
+   "bounds_unity": [
+    [
+     1.475,
+     0.0,
+     0.049
+    ],
+    [
+     -1.475,
+     2.929,
+     -0.049
+    ]
+   ],
+   "tris": {
+    "LOD0": 7435,
+    "LOD1": 2565,
+    "LOD2": 905,
+    "COL": 12,
+    "WEB": 2565
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "large_iron_gate",
+   "scale": 1.0,
+   "notes": "Poly Haven \"large_iron_gate\" (CC0)"
+  },
+  "PH_Piknik_Masasi": {
+   "name": "PH_Piknik_Masasi",
+   "cat": "park",
+   "dims": [
+    2.24,
+    3.02,
+    0.75
+   ],
+   "bounds_unity": [
+    [
+     1.12,
+     0.0,
+     1.511
+    ],
+    [
+     -1.12,
+     0.746,
+     -1.511
+    ]
+   ],
+   "tris": {
+    "LOD0": 1773,
+    "LOD1": 578,
+    "LOD2": 190,
+    "COL": 12,
+    "WEB": 585
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "wooden_picnic_table",
+   "scale": 1.0,
+   "notes": "Poly Haven \"wooden_picnic_table\" (CC0)"
+  },
+  "PH_Guvenlik_Kamerasi": {
+   "name": "PH_Guvenlik_Kamerasi",
+   "cat": "duvar",
+   "dims": [
+    0.17,
+    0.55,
+    0.29
+   ],
+   "bounds_unity": [
+    [
+     0.085,
+     0.0,
+     0.277
+    ],
+    [
+     -0.085,
+     0.286,
+     -0.277
+    ]
+   ],
+   "tris": {
+    "LOD0": 1182,
+    "LOD1": 383,
+    "LOD2": 76,
+    "WEB": 383
+   },
+   "col": "none",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "security_camera_01",
+   "scale": 1.0,
+   "notes": "Poly Haven \"security_camera_01\" (CC0)"
+  },
+  "PH_Elektrik_Diregi": {
+   "name": "PH_Elektrik_Diregi",
+   "cat": "sokak",
+   "dims": [
+    1.66,
+    0.78,
+    8.5
+   ],
+   "bounds_unity": [
+    [
+     0.832,
+     0.0,
+     0.392
+    ],
+    [
+     -0.832,
+     8.5,
+     -0.392
+    ]
+   ],
+   "tris": {
+    "LOD0": 5514,
+    "LOD1": 2258,
+    "LOD2": 1173,
+    "COL": 12,
+    "WEB": 2602
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Sokak",
+   "slug": "modular_electricity_poles",
+   "scale": 1.3866,
+   "notes": "Poly Haven \"modular_electricity_poles\" (CC0)"
+  }
+ },
+ "uyarilar": []
+}

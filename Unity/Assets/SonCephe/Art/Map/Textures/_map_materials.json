@@ -382,5 +382,355 @@
    1
   ],
   "smoothness": 0.5
+ },
+ "Foto_Asfalt": {
+  "baseColor": "Foto_Asfalt_BaseColor.jpg",
+  "normal": "Foto_Asfalt_Normal.png",
+  "ms": "Foto_Asfalt_MetallicSmoothness.png",
+  "tile_m": 6.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: asphalt_02); 'Asfalt' setinin karşılığı",
+  "yerine": "Asfalt"
+ },
+ "Foto_Yol_4Serit": {
+  "baseColor": "Foto_Yol_4Serit_BaseColor.jpg",
+  "normal": "Foto_Yol_4Serit_Normal.png",
+  "ms": "Foto_Yol_4Serit_MetallicSmoothness.png",
+  "tile_m": 14.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: asphalt_02, aerial_asphalt_01); 'Yol_4Serit' setinin karşılığı",
+  "yerine": "Yol_4Serit"
+ },
+ "Foto_Yol_2Serit": {
+  "baseColor": "Foto_Yol_2Serit_BaseColor.jpg",
+  "normal": "Foto_Yol_2Serit_Normal.png",
+  "ms": "Foto_Yol_2Serit_MetallicSmoothness.png",
+  "tile_m": 7.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: asphalt_02, aerial_asphalt_01); 'Yol_2Serit' setinin karşılığı",
+  "yerine": "Yol_2Serit"
+ },
+ "Foto_Yol_YayaGecidi": {
+  "baseColor": "Foto_Yol_YayaGecidi_BaseColor.jpg",
+  "normal": "Foto_Yol_YayaGecidi_Normal.png",
+  "ms": "Foto_Yol_YayaGecidi_MetallicSmoothness.png",
+  "tile_m": 4.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: asphalt_02); 'Yol_YayaGecidi' setinin karşılığı",
+  "yerine": "Yol_YayaGecidi"
+ },
+ "Foto_Kaldirim": {
+  "baseColor": "Foto_Kaldirim_BaseColor.jpg",
+  "normal": "Foto_Kaldirim_Normal.png",
+  "ms": "Foto_Kaldirim_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: concrete_pavers); 'Kaldirim' setinin karşılığı",
+  "yerine": "Kaldirim"
+ },
+ "Foto_Beton": {
+  "baseColor": "Foto_Beton_BaseColor.jpg",
+  "normal": "Foto_Beton_Normal.png",
+  "ms": "Foto_Beton_MetallicSmoothness.png",
+  "tile_m": 4.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: concrete_wall_008); 'Beton' setinin karşılığı",
+  "yerine": "Beton"
+ },
+ "Foto_Siva": {
+  "baseColor": "Foto_Siva_BaseColor.jpg",
+  "normal": "Foto_Siva_Normal.png",
+  "ms": "Foto_Siva_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: white_stucco, red_brick_03); 'Siva' setinin karşılığı",
+  "yerine": "Siva"
+ },
+ "Foto_Tugla": {
+  "baseColor": "Foto_Tugla_BaseColor.jpg",
+  "normal": "Foto_Tugla_Normal.png",
+  "ms": "Foto_Tugla_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: red_brick_03); 'Tugla' setinin karşılığı",
+  "yerine": "Tugla"
+ },
+ "Foto_Cati": {
+  "baseColor": "Foto_Cati_BaseColor.jpg",
+  "normal": "Foto_Cati_Normal.png",
+  "ms": "Foto_Cati_MetallicSmoothness.png",
+  "tile_m": 4.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: tarred_gravel); 'Cati' setinin karşılığı",
+  "yerine": "Cati"
+ },
+ "Foto_Kiremit": {
+  "baseColor": "Foto_Kiremit_BaseColor.jpg",
+  "normal": "Foto_Kiremit_Normal.png",
+  "ms": "Foto_Kiremit_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: clay_roof_tiles_03); 'Kiremit' setinin karşılığı",
+  "yerine": "Kiremit"
+ },
+ "Foto_Metal_Oluklu": {
+  "baseColor": "Foto_Metal_Oluklu_BaseColor.jpg",
+  "normal": "Foto_Metal_Oluklu_Normal.png",
+  "ms": "Foto_Metal_Oluklu_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: worn_corrugated_iron); 'Metal_Oluklu' setinin karşılığı",
+  "yerine": "Metal_Oluklu"
+ },
+ "Foto_Metal_Boyali": {
+  "baseColor": "Foto_Metal_Boyali_BaseColor.jpg",
+  "normal": "Foto_Metal_Boyali_Normal.png",
+  "ms": "Foto_Metal_Boyali_MetallicSmoothness.png",
+  "tile_m": 1.5,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: rusty_metal_sheet); 'Metal_Boyali' setinin karşılığı",
+  "yerine": "Metal_Boyali"
+ },
+ "Foto_Yanik_Metal": {
+  "baseColor": "Foto_Yanik_Metal_BaseColor.jpg",
+  "normal": "Foto_Yanik_Metal_Normal.png",
+  "ms": "Foto_Yanik_Metal_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: rusty_metal_04); 'Yanik_Metal' setinin karşılığı",
+  "yerine": "Yanik_Metal"
+ },
+ "Foto_Ahsap_Zemin": {
+  "baseColor": "Foto_Ahsap_Zemin_BaseColor.jpg",
+  "normal": "Foto_Ahsap_Zemin_Normal.png",
+  "ms": "Foto_Ahsap_Zemin_MetallicSmoothness.png",
+  "tile_m": 2.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: wood_floor); 'Ahsap_Zemin' setinin karşılığı",
+  "yerine": "Ahsap_Zemin"
+ },
+ "Foto_Fayans": {
+  "baseColor": "Foto_Fayans_BaseColor.jpg",
+  "normal": "Foto_Fayans_Normal.png",
+  "ms": "Foto_Fayans_MetallicSmoothness.png",
+  "tile_m": 1.2,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: floor_tiles_08); 'Fayans' setinin karşılığı",
+  "yerine": "Fayans"
+ },
+ "Foto_Ic_Duvar": {
+  "baseColor": "Foto_Ic_Duvar_BaseColor.jpg",
+  "normal": "Foto_Ic_Duvar_Normal.png",
+  "ms": "Foto_Ic_Duvar_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: painted_plaster_wall); 'Ic_Duvar' setinin karşılığı",
+  "yerine": "Ic_Duvar"
+ },
+ "Foto_Ahsap": {
+  "baseColor": "Foto_Ahsap_BaseColor.jpg",
+  "normal": "Foto_Ahsap_Normal.png",
+  "ms": "Foto_Ahsap_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: dark_wood); 'Ahsap' setinin karşılığı",
+  "yerine": "Ahsap"
+ },
+ "Foto_Kumas": {
+  "baseColor": "Foto_Kumas_BaseColor.jpg",
+  "normal": "Foto_Kumas_Normal.png",
+  "ms": "Foto_Kumas_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: rough_linen); 'Kumas' setinin karşılığı",
+  "yerine": "Kumas"
+ },
+ "Foto_Toprak": {
+  "baseColor": "Foto_Toprak_BaseColor.jpg",
+  "normal": "Foto_Toprak_Normal.png",
+  "ms": "Foto_Toprak_MetallicSmoothness.png",
+  "tile_m": 5.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: brown_mud_dry); 'Toprak' setinin karşılığı",
+  "yerine": "Toprak"
+ },
+ "Foto_Cim": {
+  "baseColor": "Foto_Cim_BaseColor.jpg",
+  "normal": "Foto_Cim_Normal.png",
+  "ms": "Foto_Cim_MetallicSmoothness.png",
+  "tile_m": 5.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: grass_ground); 'Cim' setinin karşılığı",
+  "yerine": "Cim"
+ },
+ "Foto_Orman_Zemini": {
+  "baseColor": "Foto_Orman_Zemini_BaseColor.jpg",
+  "normal": "Foto_Orman_Zemini_Normal.png",
+  "ms": "Foto_Orman_Zemini_MetallicSmoothness.png",
+  "tile_m": 5.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: forest_leaves_02); 'Orman_Zemini' setinin karşılığı",
+  "yerine": "Orman_Zemini"
+ },
+ "Foto_Cakil": {
+  "baseColor": "Foto_Cakil_BaseColor.jpg",
+  "normal": "Foto_Cakil_Normal.png",
+  "ms": "Foto_Cakil_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: rocky_gravel); 'Cakil' setinin karşılığı",
+  "yerine": "Cakil"
+ },
+ "Foto_Moloz": {
+  "baseColor": "Foto_Moloz_BaseColor.jpg",
+  "normal": "Foto_Moloz_Normal.png",
+  "ms": "Foto_Moloz_MetallicSmoothness.png",
+  "tile_m": 3.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: rubble); 'Moloz' setinin karşılığı",
+  "yerine": "Moloz"
+ },
+ "Foto_Cuval": {
+  "baseColor": "Foto_Cuval_BaseColor.jpg",
+  "normal": "Foto_Cuval_Normal.png",
+  "ms": "Foto_Cuval_MetallicSmoothness.png",
+  "tile_m": 1.0,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: hessian_230); 'Cuval' setinin karşılığı",
+  "yerine": "Cuval"
+ },
+ "Foto_Kabuk": {
+  "baseColor": "Foto_Kabuk_BaseColor.jpg",
+  "normal": "Foto_Kabuk_Normal.png",
+  "ms": "Foto_Kabuk_MetallicSmoothness.png",
+  "tile_m": 1.5,
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "kind": "opaque",
+  "notes": "fotoğraf dokusu (Poly Haven CC0: pine_bark); 'Kabuk' setinin karşılığı",
+  "yerine": "Kabuk"
  }
 }

@@ -1,0 +1,289 @@
+{
+ "kit": "Askeri",
+ "mat": "PH_Askeri",
+ "atlas": 2048,
+ "alfa": false,
+ "lisans": "CC0 (OpenGameArt: Yughues/Nobiax, rubberduck, Mixazzz - model basina 'kaynak' alanina bakin)",
+ "web": {
+  "glb": "Kit_Askeri.glb"
+ },
+ "textures": {
+  "baseColor": "PH_Askeri_BaseColor.jpg",
+  "normal": "PH_Askeri_Normal.png",
+  "ms": "PH_Askeri_MetallicSmoothness.png"
+ },
+ "models": {
+  "OGA_Konteyner_20ft": {
+   "name": "OGA_Konteyner_20ft",
+   "cat": "askeri",
+   "dims": [
+    6.06,
+    2.44,
+    2.59
+   ],
+   "bounds_unity": [
+    [
+     3.03,
+     0.0,
+     1.22
+    ],
+    [
+     -3.03,
+     2.59,
+     -1.22
+    ]
+   ],
+   "tris": {
+    "LOD0": 308,
+    "LOD1": 150,
+    "LOD2": 60,
+    "COL": 12,
+    "WEB": 308
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "konteyner",
+   "scale": 1.0,
+   "notes": "OpenGameArt \"Container\" - rubberduck (CC0) https://opengameart.org/content/container-0; gercek 20 ft olcusune eksen bazinda olceklendi; sablon yazilar dokudan silindi",
+   "kaynak": {
+    "url": "https://opengameart.org/content/container-0",
+    "yazar": "rubberduck",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Hesco_Kum": {
+   "name": "OGA_Hesco_Kum",
+   "cat": "askeri",
+   "dims": [
+    1.46,
+    1.46,
+    1.37
+   ],
+   "bounds_unity": [
+    [
+     0.728,
+     0.0,
+     0.728
+    ],
+    [
+     -0.728,
+     1.37,
+     -0.728
+    ]
+   ],
+   "tris": {
+    "LOD0": 306,
+    "LOD1": 150,
+    "LOD2": 60,
+    "COL": 12,
+    "WEB": 306
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "hesco",
+   "scale": 0.0248,
+   "notes": "OpenGameArt \"Hesco box\" - Yughues (Nobiax) (CC0) https://opengameart.org/content/hesco-box",
+   "kaynak": {
+    "url": "https://opengameart.org/content/hesco-box",
+    "yazar": "Yughues (Nobiax)",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Hesco_Tas": {
+   "name": "OGA_Hesco_Tas",
+   "cat": "askeri",
+   "dims": [
+    1.46,
+    1.46,
+    1.37
+   ],
+   "bounds_unity": [
+    [
+     0.728,
+     0.0,
+     0.728
+    ],
+    [
+     -0.728,
+     1.37,
+     -0.728
+    ]
+   ],
+   "tris": {
+    "LOD0": 306,
+    "LOD1": 150,
+    "LOD2": 60,
+    "COL": 12,
+    "WEB": 306
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "hesco",
+   "scale": 0.0248,
+   "notes": "OpenGameArt \"Hesco box\" - Yughues (Nobiax) (CC0) https://opengameart.org/content/hesco-box",
+   "kaynak": {
+    "url": "https://opengameart.org/content/hesco-box",
+    "yazar": "Yughues (Nobiax)",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_T_Duvar": {
+   "name": "OGA_T_Duvar",
+   "cat": "askeri",
+   "dims": [
+    1.39,
+    1.0,
+    3.6
+   ],
+   "bounds_unity": [
+    [
+     0.696,
+     0.0,
+     0.501
+    ],
+    [
+     -0.696,
+     3.6,
+     -0.501
+    ]
+   ],
+   "tris": {
+    "LOD0": 464,
+    "LOD1": 230,
+    "LOD2": 90,
+    "COL": 12,
+    "WEB": 464
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "t_duvar",
+   "scale": 0.0139,
+   "notes": "OpenGameArt \"Concrete barriers\" - Yughues (Nobiax) (CC0) https://opengameart.org/content/concrete-barriers",
+   "kaynak": {
+    "url": "https://opengameart.org/content/concrete-barriers",
+    "yazar": "Yughues (Nobiax)",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Beton_Kup": {
+   "name": "OGA_Beton_Kup",
+   "cat": "askeri",
+   "dims": [
+    1.0,
+    1.0,
+    1.14
+   ],
+   "bounds_unity": [
+    [
+     0.5,
+     0.0,
+     0.5
+    ],
+    [
+     -0.5,
+     1.136,
+     -0.5
+    ]
+   ],
+   "tris": {
+    "LOD0": 172,
+    "LOD1": 90,
+    "LOD2": 40,
+    "COL": 12,
+    "WEB": 172
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "beton_kup",
+   "scale": 0.016,
+   "notes": "OpenGameArt \"Concrete barriers\" - Yughues (Nobiax) (CC0) https://opengameart.org/content/concrete-barriers",
+   "kaynak": {
+    "url": "https://opengameart.org/content/concrete-barriers",
+    "yazar": "Yughues (Nobiax)",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Tetrapod": {
+   "name": "OGA_Tetrapod",
+   "cat": "askeri",
+   "dims": [
+    1.5,
+    1.36,
+    1.26
+   ],
+   "bounds_unity": [
+    [
+     0.751,
+     0.0,
+     0.678
+    ],
+    [
+     -0.751,
+     1.263,
+     -0.678
+    ]
+   ],
+   "tris": {
+    "LOD0": 292,
+    "LOD1": 150,
+    "LOD2": 60,
+    "COL": 12,
+    "WEB": 292
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "tetrapod",
+   "scale": 0.015,
+   "notes": "OpenGameArt \"Concrete barriers\" - Yughues (Nobiax) (CC0) https://opengameart.org/content/concrete-barriers",
+   "kaynak": {
+    "url": "https://opengameart.org/content/concrete-barriers",
+    "yazar": "Yughues (Nobiax)",
+    "lisans": "CC0"
+   }
+  },
+  "OGA_Beton_Cit_PO2": {
+   "name": "OGA_Beton_Cit_PO2",
+   "cat": "askeri",
+   "dims": [
+    3.07,
+    0.52,
+    2.5
+   ],
+   "bounds_unity": [
+    [
+     1.533,
+     0.0,
+     0.258
+    ],
+    [
+     -1.533,
+     2.5,
+     -0.258
+    ]
+   ],
+   "tris": {
+    "LOD0": 32,
+    "COL": 12,
+    "WEB": 32
+   },
+   "col": "box",
+   "lights": [],
+   "mat": "PH_Askeri",
+   "slug": "po2_cit",
+   "scale": 0.7458,
+   "notes": "OpenGameArt \"Post-soviet fence PO-2 and grate\" - Mixazzz (Khludeev M.) (CC0) https://opengameart.org/content/post-soviet-fence-po-2-and-grate; sahneden tek panel ayiklandi",
+   "kaynak": {
+    "url": "https://opengameart.org/content/post-soviet-fence-po-2-and-grate",
+    "yazar": "Mixazzz (Khludeev M.)",
+    "lisans": "CC0"
+   }
+  }
+ },
+ "uyarilar": []
+}

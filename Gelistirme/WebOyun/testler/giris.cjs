@@ -1,0 +1,19 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true});const p=await c.newPage();const say={};p.on('pageerror',e=>{const k=e.message;say[k]=(say[k]||0)+1;if(say[k]===1)console.log('HATA',k,e.stack?.split('\n').slice(1,3).join(' '))});p.on('console',m=>{if(m.type()==='warning'&&/olay/.test(m.text()))console.log(m.text())});
+await p.goto('http://localhost:8765/test.html#test1');await p.waitForFunction(()=>window.__scL?.lobby?.rig,{timeout:40000});await p.waitForTimeout(800);
+await p.evaluate(()=>{__scL.settings.gfxS=0;__scL.settings.fpsS=30;document.getElementById('startBtn').click()});
+const ok=(a,n)=>console.log(a?'TAMAM':'HATA ',n);
+await p.waitForFunction(()=>window.__scL?.GIRIS?.faz==='bekle',{timeout:90000});await p.waitForTimeout(1500);
+const s1=await p.evaluate(()=>{const L=__scL,P=L.player;const h=P.hp;P.damage(50,null,null);return {st:P.state,z:P.pos.z,hp:P.hp,h,loot:L.loot.filter(l=>l.deneme).length,sahada:L.sahada(),geri:document.getElementById('geri').innerText}});ok(s1.st==='ground'&&s1.z>1000&&s1.hp===100&&!s1.sahada&&s1.loot>=5,'bekleme alanı '+JSON.stringify(s1));await p.screenshot({path:'g1.png'});
+await p.evaluate(()=>{const P=__scL.player;P.dmgDone=7;P.slots[0]='AKM';__scL.NET.shots=9;__scL.GIRIS.t0=performance.now()-38500});await p.waitForFunction(()=>__scL.GIRIS.faz==='ucak',{timeout:20000});
+const s2=await p.evaluate(()=>{const P=__scL.player;return [P.state,P.slots.join(),__scL.NET.shots,P.dmgDone,__scL.loot.filter(l=>l.m.position.z>1000).length]});ok(s2[0]==='ucak'&&s2[2]===0&&s2[4]===0,'uçağa geçiş, silahlar sıfırlandı '+s2);
+for(const [t,n] of [[2,'g2'],[5.5,'g3'],[8,'g4'],[9.6,'g5'],[11.5,'g6']]){await p.evaluate(t=>{__scL.GIRIS.t0=performance.now()-t*1000},t-0.25);await p.waitForTimeout(450);await p.screenshot({path:n+'.png'});}
+await p.evaluate(()=>__scL.openChute());await p.waitForFunction(()=>__scL.player.state==='air',{timeout:15000});await p.waitForTimeout(900);await p.screenshot({path:'g7.png'});
+const y0=await p.evaluate(()=>[__scL.player.pos.y,__scL.player.vel.y]);ok(true,'atladı '+y0.map(v=>v.toFixed(1)));
+await p.waitForFunction(()=>__scL.player.chute,{timeout:40000});await p.waitForTimeout(2500);await p.screenshot({path:'g8.png'});ok(true,'paraşüt açıldı y='+await p.evaluate(()=>__scL.player.pos.y.toFixed(1)));
+await p.evaluate(()=>{__scL.player.pos.y=Math.min(__scL.player.pos.y,14)});await p.waitForFunction(()=>__scL.player.state==='ground',{timeout:40000});await p.waitForTimeout(500);await p.screenshot({path:'g9.png'});
+const s3=await p.evaluate(()=>{const L=__scL,P=L.player,g=L.GIRIS.hedef;return {d:Math.hypot(P.pos.x-g.x,P.pos.z-g.z).toFixed(0),x:P.pos.x.toFixed(0),z:P.pos.z.toFixed(0),y:P.pos.y.toFixed(2),bots:L.units.bots.length,enYakin:Math.min(...L.units.bots.map(b=>b.pos.distanceTo(P.pos))).toFixed(0),sahada:L.sahada(),slots:P.slots.join(),irt:document.getElementById('irt').classList.contains('on')}});ok(s3.sahada&&!s3.irt,'indi '+JSON.stringify(s3));
+await p.evaluate(()=>{__scL.GIRIS.t0=performance.now()-41000});await p.waitForTimeout(1500);ok(await p.evaluate(()=>__scL.GIRIS.faz==='savas'),'giriş bitti');
+await p.evaluate(()=>{for(const b of __scL.units.bots){b.hp=0;b.alive=false}});await p.evaluate(()=>{__scL.endMatch(false)});await p.waitForTimeout(500);await p.evaluate(()=>__scL.toLobby());await p.waitForTimeout(1500);ok(await p.evaluate(()=>__scL.state==='lobby'),'lobiye dönüş');
+console.log('sayfa hataları',JSON.stringify(say));
+// iniş yeri adayları
+const K=await p.evaluate(()=>Array.from({length:16},()=>__scL.inisYeri()));console.log('KENAR',JSON.stringify(K));await b.close()})().catch(e=>{console.log('DURDU',e.message.slice(0,300));process.exit(1)});

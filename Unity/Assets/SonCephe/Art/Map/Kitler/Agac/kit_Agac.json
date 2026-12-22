@@ -1,0 +1,344 @@
+{
+ "kit": "Agac",
+ "mat": "PH_Agac",
+ "atlas": 2048,
+ "alfa": true,
+ "alfa_esik": 0.5,
+ "cift_yuzlu": false,
+ "iki_yonlu_geometri": true,
+ "lisans": "CC0 (Poly Haven, https://polyhaven.com/license)",
+ "web": {
+  "glb": "Kit_Agac.glb"
+ },
+ "textures": {
+  "baseColor": "PH_Agac_BaseColor.png",
+  "normal": "PH_Agac_Normal.png",
+  "ms": "PH_Agac_MetallicSmoothness.png"
+ },
+ "uzak_ek": "_L",
+ "ipucu": {
+  "web": "Kartlar ön+arka çift sarımlı geometri: malzeme tek yüzlü (FrontSide) yeterli ve aşırı çizimi yarıya indirir; DoubleSide zorlanırsa da doğru görünür. Öneri: castShadow=true, receiveShadow=false (kartlar birbirini karartmasın). <ad>_L = uzak ağ (2 çapraz kart + sivri gövde, 11 üçgen).",
+  "unity": "URP Lit, Alpha Clipping 0.5, Render Face: Front (geometri iki yönlü); Normal dokusu Normal map olarak içe aktarılmalı; FBX normalleri \"Import\" kalsın (tepe kubbesinin alt yüzü bilerek yukarı normalli)."
+ },
+ "models": {
+  "PH_Agac_Jakaranda": {
+   "name": "PH_Agac_Jakaranda",
+   "cat": "agac",
+   "dims": [
+    12.12,
+    10.06,
+    11.02
+   ],
+   "bounds_unity": [
+    [
+     6.248,
+     -0.006,
+     5.154
+    ],
+    [
+     -5.87,
+     11.011,
+     -4.906
+    ]
+   ],
+   "tris": {
+    "LOD0": 1416,
+    "LOD1": 536,
+    "LOD2": 63,
+    "WEB": 536,
+    "UZAK": 11
+   },
+   "uzak": "PH_Agac_Jakaranda_L",
+   "col": "capsule",
+   "govde_r": 0.558,
+   "govde_h": 5.85,
+   "govde_merkez_unity": [
+    -0.262,
+    0.0,
+    -0.032
+   ],
+   "tac_merkez_unity": [
+    0.08,
+    6.1,
+    0.01
+   ],
+   "tac_yaricap": 6.23,
+   "tac_alt": 1.48,
+   "yapraksiz": false,
+   "lights": [],
+   "mat": "PH_Agac",
+   "slug": "jacaranda_tree",
+   "scale": 0.565,
+   "yazar": "Rico Cilliers, Rob Tuytel",
+   "lisans": "CC0",
+   "kaynak": "https://polyhaven.com/a/jacaranda_tree",
+   "notes": "Poly Haven \"jacaranda_tree\" (CC0, Rico Cilliers, Rob Tuytel); melez ağaç: gerçek gövde + alfa-testli taç kartları"
+  },
+  "PH_Agac_Kucuk": {
+   "name": "PH_Agac_Kucuk",
+   "cat": "agac",
+   "dims": [
+    4.22,
+    6.04,
+    6.52
+   ],
+   "bounds_unity": [
+    [
+     1.63,
+     -0.004,
+     4.109
+    ],
+    [
+     -2.59,
+     6.513,
+     -1.934
+    ]
+   ],
+   "tris": {
+    "LOD0": 1115,
+    "LOD1": 456,
+    "LOD2": 63,
+    "WEB": 456,
+    "UZAK": 11
+   },
+   "uzak": "PH_Agac_Kucuk_L",
+   "col": "capsule",
+   "govde_r": 0.125,
+   "govde_h": 4.35,
+   "govde_merkez_unity": [
+    -0.116,
+    0.0,
+    0.039
+   ],
+   "tac_merkez_unity": [
+    -0.27,
+    4.35,
+    0.74
+   ],
+   "tac_yaricap": 2.81,
+   "tac_alt": 2.32,
+   "yapraksiz": false,
+   "lights": [],
+   "mat": "PH_Agac",
+   "slug": "tree_small_02",
+   "scale": 1.4265,
+   "yazar": "Rico Cilliers",
+   "lisans": "CC0",
+   "kaynak": "https://polyhaven.com/a/tree_small_02",
+   "notes": "Poly Haven \"tree_small_02\" (CC0, Rico Cilliers); melez ağaç: gerçek gövde + alfa-testli taç kartları"
+  },
+  "PH_Agac_Kiyi": {
+   "name": "PH_Agac_Kiyi",
+   "cat": "agac",
+   "dims": [
+    4.82,
+    5.24,
+    5.81
+   ],
+   "bounds_unity": [
+    [
+     2.399,
+     -0.001,
+     2.456
+    ],
+    [
+     -2.419,
+     5.814,
+     -2.78
+    ]
+   ],
+   "tris": {
+    "LOD0": 1415,
+    "LOD1": 536,
+    "LOD2": 64,
+    "WEB": 536,
+    "UZAK": 11
+   },
+   "uzak": "PH_Agac_Kiyi_L",
+   "col": "capsule",
+   "govde_r": 0.42,
+   "govde_h": 3.3,
+   "govde_merkez_unity": [
+    0.083,
+    0.0,
+    -0.403
+   ],
+   "tac_merkez_unity": [
+    -0.17,
+    3.3,
+    -0.23
+   ],
+   "tac_yaricap": 2.59,
+   "tac_alt": 0.98,
+   "yapraksiz": false,
+   "lights": [],
+   "mat": "PH_Agac",
+   "slug": "island_tree_01",
+   "scale": 1.1934,
+   "yazar": "Rob Tuytel, Rico Cilliers",
+   "lisans": "CC0",
+   "kaynak": "https://polyhaven.com/a/island_tree_01",
+   "notes": "Poly Haven \"island_tree_01\" (CC0, Rob Tuytel, Rico Cilliers); melez ağaç: gerçek gövde + alfa-testli taç kartları"
+  },
+  "PH_Agac_Koknar": {
+   "name": "PH_Agac_Koknar",
+   "cat": "agac",
+   "dims": [
+    5.15,
+    5.57,
+    13.36
+   ],
+   "bounds_unity": [
+    [
+     2.516,
+     -0.003,
+     2.645
+    ],
+    [
+     -2.637,
+     13.361,
+     -2.929
+    ]
+   ],
+   "tris": {
+    "LOD0": 979,
+    "LOD1": 440,
+    "LOD2": 64,
+    "WEB": 440,
+    "UZAK": 11
+   },
+   "uzak": "PH_Agac_Koknar_L",
+   "col": "capsule",
+   "govde_r": 0.117,
+   "govde_h": 8.6,
+   "govde_merkez_unity": [
+    0.059,
+    0.0,
+    0.01
+   ],
+   "tac_merkez_unity": [
+    -0.08,
+    8.6,
+    -0.31
+   ],
+   "tac_yaricap": 2.63,
+   "tac_alt": 4.05,
+   "yapraksiz": false,
+   "lights": [],
+   "mat": "PH_Agac",
+   "slug": "fir_tree_01",
+   "scale": 0.9605,
+   "yazar": "Rico Cilliers, Rob Tuytel",
+   "lisans": "CC0",
+   "kaynak": "https://polyhaven.com/a/fir_tree_01",
+   "notes": "Poly Haven \"fir_tree_01\" (CC0, Rico Cilliers, Rob Tuytel); melez ağaç: gerçek gövde + alfa-testli taç kartları"
+  },
+  "PH_Agac_Kuru": {
+   "name": "PH_Agac_Kuru",
+   "cat": "agac",
+   "dims": [
+    6.31,
+    6.36,
+    5.39
+   ],
+   "bounds_unity": [
+    [
+     3.042,
+     -0.014,
+     4.689
+    ],
+    [
+     -3.27,
+     5.372,
+     -1.669
+    ]
+   ],
+   "tris": {
+    "LOD0": 1413,
+    "LOD1": 533,
+    "LOD2": 64,
+    "WEB": 533,
+    "UZAK": 11
+   },
+   "uzak": "PH_Agac_Kuru_L",
+   "col": "capsule",
+   "govde_r": 0.539,
+   "govde_h": 3.73,
+   "govde_merkez_unity": [
+    0.077,
+    0.0,
+    0.409
+   ],
+   "tac_merkez_unity": [
+    -0.09,
+    3.73,
+    1.88
+   ],
+   "tac_yaricap": 3.43,
+   "tac_alt": 2.2,
+   "yapraksiz": true,
+   "lights": [],
+   "mat": "PH_Agac",
+   "slug": "island_tree_02",
+   "scale": 1.6145,
+   "yazar": "Rob Tuytel, Rico Cilliers",
+   "lisans": "CC0",
+   "kaynak": "https://polyhaven.com/a/island_tree_02",
+   "notes": "Poly Haven \"island_tree_02\" (CC0, Rob Tuytel, Rico Cilliers); melez ağaç: gerçek gövde + alfa-testli taç kartları"
+  },
+  "PH_Agac_Yanik": {
+   "name": "PH_Agac_Yanik",
+   "cat": "agac",
+   "dims": [
+    9.76,
+    8.32,
+    9.03
+   ],
+   "bounds_unity": [
+    [
+     4.939,
+     -0.005,
+     4.283
+    ],
+    [
+     -4.819,
+     9.021,
+     -4.036
+    ]
+   ],
+   "tris": {
+    "LOD0": 1516,
+    "LOD1": 575,
+    "LOD2": 64,
+    "WEB": 575,
+    "UZAK": 11
+   },
+   "uzak": "PH_Agac_Yanik_L",
+   "col": "capsule",
+   "govde_r": 0.523,
+   "govde_h": 4.78,
+   "govde_merkez_unity": [
+    -0.312,
+    0.0,
+    -0.014
+   ],
+   "tac_merkez_unity": [
+    0.11,
+    5.0,
+    0.03
+   ],
+   "tac_yaricap": 5.01,
+   "tac_alt": 1.25,
+   "yapraksiz": true,
+   "lights": [],
+   "mat": "PH_Agac",
+   "slug": "jacaranda_tree",
+   "scale": 0.4623,
+   "yazar": "Rico Cilliers, Rob Tuytel",
+   "lisans": "CC0",
+   "kaynak": "https://polyhaven.com/a/jacaranda_tree",
+   "notes": "Poly Haven \"jacaranda_tree\" (CC0, Rico Cilliers, Rob Tuytel); melez ağaç: gerçek gövde + alfa-testli taç kartları"
+  }
+ },
+ "uyarilar": []
+}
