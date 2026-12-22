@@ -136,7 +136,7 @@ namespace SonCephe.Combat
         float m_LastShot = -10f;
         float m_Bloom;
         bool m_Reloading, m_ReloadSawAnim;
-        float m_ReloadStart;
+        float m_ReloadStart, m_ReloadMaxT;
         WeaponModel m_ReloadWeapon;
         float m_MeleeAt = -1f, m_NextMelee;
         static readonly RaycastHit[] s_Melee = new RaycastHit[12];
@@ -189,7 +189,8 @@ namespace SonCephe.Combat
 
         void Start()
         {
-            if (rig == null) rig = FindFirstObjectByType<CameraRig>();
+            // kamera yalnız oyuncuya aittir: botta bıçak yönü oyuncunun nişan noktasına dönmesin
+            if (rig == null && GetComponent<SonCephe.Player.PlayerController>() != null) rig = FindFirstObjectByType<CameraRig>();
         }
 
         void OnDestroy() { if (weapons != null) weapons.Equipped -= OnEquipped; }
@@ -228,6 +229,8 @@ namespace SonCephe.Combat
 
         /// <summary>Envanterden atılan/bırakılan silahın şarjörünü bilmek için (yere düşen silah mermisini korur).</summary>
         public int GetMagazine(WeaponModel w) => w != null && m_Mag.TryGetValue(w, out var m) ? m : 0;
+        /// <summary>Silahın şarjör sayısı biliniyor mu (hiç kuşanılmamış silah için GetMagazine 0 döndürür, oysa şarjörü doludur).</summary>
+        public bool HasMagazine(WeaponModel w) => w != null && m_Mag.ContainsKey(w);
         public void SetMagazine(WeaponModel w, int rounds) { if (w != null) { m_Mag[w] = Mathf.Max(0, rounds); AmmoChanged?.Invoke(); } }
 
         public void CycleFireMode()
@@ -247,6 +250,8 @@ namespace SonCephe.Combat
             var w = Current;
             if (w == null || weapons.IsSwitching) return;
             if (w.Hold == HoldType.Knife) { if (pressed) MeleeAttack(); return; }
+            // silah sırtta/kılıftayken (yuvarlanma: eller serbest) ateş edilmez; namlu o sırada sırttadır
+            if (weapons.UsesGripSystem && weapons.BackWeight > 0.1f) { m_BurstLeft = 0; return; }
             var s = StatsFor(w);
             if (s == null) return;
             EnsureMag(w);
@@ -342,8 +347,8 @@ namespace SonCephe.Combat
             if (s == null || m_Reloading) return false;
             EnsureMag(w);
             if (MagazineAmmo >= s.magazineSize || ReserveAmmo <= 0) return false;
-            if (!weapons.Reload()) return false;
-            m_Reloading = true; m_ReloadSawAnim = false; m_ReloadStart = Time.time; m_ReloadWeapon = w; m_BurstLeft = 0;
+            if (!weapons.Reload(s.reloadTime)) return false;
+            m_Reloading = true; m_ReloadSawAnim = false; m_ReloadMaxT = 0f; m_ReloadStart = Time.time; m_ReloadWeapon = w; m_BurstLeft = 0;
             if (audioSource != null && s.reloadSound != null) audioSource.PlayOneShot(s.reloadSound);
             ReloadStarted?.Invoke(s.weaponId);
             return true;
@@ -424,11 +429,17 @@ namespace SonCephe.Combat
                 float elapsed = Time.time - m_ReloadStart;
                 var rs = StatsFor(m_ReloadWeapon);
                 float fallback = rs != null ? rs.reloadTime : 2.4f;
-                if (animDriver != null && animDriver.IsReloading) m_ReloadSawAnim = true;
+                if (animDriver != null && animDriver.IsReloading)
+                {
+                    m_ReloadSawAnim = true;
+                    m_ReloadMaxT = Mathf.Max(m_ReloadMaxT, animDriver.ReloadNormalizedTime);
+                }
                 if (m_ReloadSawAnim)
                 {
-                    // animasyon biterken (ya da %90'da) mermi aktarılır
-                    if (!animDriver.IsReloading || animDriver.ReloadNormalizedTime >= 0.9f || elapsed > fallback * 2f) FinishReload();
+                    // animasyonun %90'ında mermi aktarılır. Animasyon o ana varmadan kesildiyse (silah değiştirme, isabet tepkisi,
+                    // eşya kullanma) şarjör dolmuş sayılmaz: iptal edilir. 0,8: uzun bir karede %90 eşiği atlanmış olabilir.
+                    if (animDriver.ReloadNormalizedTime >= 0.9f || elapsed > fallback * 2f) FinishReload();
+                    else if (!animDriver.IsReloading) { if (m_ReloadMaxT >= 0.8f) FinishReload(); else CancelReload(); }
                 }
                 else if (elapsed >= fallback) FinishReload();   // Animator'da şarjör durumu yoksa sabit süre
             }

@@ -95,8 +95,16 @@ namespace SonCephe.EditorTools
         static AnimatorController NewController(string path)
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(path) != null) AssetDatabase.DeleteAsset(path);
-            return AnimatorController.CreateAnimatorControllerAtPath(path);
+            var c = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
+            if (c == null) return AnimatorController.CreateAnimatorControllerAtPath(path);
+            // var olan denetleyici silinmez, yerinde boşaltılır: silinirse GUID değişir ve prefablardaki Animator başvurusu kopar
+            for (int i = c.layers.Length - 1; i >= 0; i--) c.RemoveLayer(i);
+            c.parameters = new AnimatorControllerParameter[0];
+            foreach (var o in AssetDatabase.LoadAllAssetsAtPath(path))
+                if (o != null && o != c) Object.DestroyImmediate(o, true);
+            c.AddLayer("Base Layer");
+            EditorUtility.SetDirty(c);
+            return c;
         }
 
         static void P(AnimatorController c, string name, AnimatorControllerParameterType t, float def = 0f)
@@ -229,6 +237,7 @@ namespace SonCephe.EditorTools
             P(c, SCAnim.P_EmoteId, AnimatorControllerParameterType.Int);
             P(c, SCAnim.P_Reviving, AnimatorControllerParameterType.Bool);
             P(c, SCAnim.P_ClimbSpeed, AnimatorControllerParameterType.Float, 1f);
+            P(c, SCAnim.P_ReloadSpeed, AnimatorControllerParameterType.Float, 1f);
             foreach (var trig in new[] { SCAnim.T_Jump, SCAnim.T_Reload, SCAnim.T_Switch, SCAnim.T_Knife, SCAnim.T_Throw, SCAnim.T_Hit, SCAnim.T_LookAround, SCAnim.T_Fire, SCAnim.T_Revive, SCAnim.T_Use, SCAnim.T_Emote, SCAnim.T_Roll })
                 P(c, trig, AnimatorControllerParameterType.Trigger);
 
@@ -581,6 +590,8 @@ namespace SonCephe.EditorTools
 
             foreach (var a in actions)
             {
+                // şarjör durumları: hız çarpanı çalışma anında silahın şarjör süresine eşlenir (CharacterAnimatorDriver.UpdateReloadSpeed)
+                if (a.state.tag == SCAnim.TagReload) { a.state.speedParameterActive = true; a.state.speedParameter = SCAnim.P_ReloadSpeed; }
                 var t = Any(up, a.state, a.trigger == SCAnim.T_Fire ? 0.04f : 0.1f, a.self);
                 t.AddCondition(AnimatorConditionMode.If, 0, a.trigger);
                 if (a.extra != null) foreach (var (mode, value, param) in a.extra) t.AddCondition(mode, value, param);

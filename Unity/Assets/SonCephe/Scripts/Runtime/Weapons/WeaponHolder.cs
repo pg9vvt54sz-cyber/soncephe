@@ -83,7 +83,8 @@ namespace SonCephe.Weapons
         Quaternion m_MagRestRot = Quaternion.identity;
         float m_Trigger, m_FireTimer, m_FingerR, m_FingerL;
         float m_EventR = 1f, m_EventL = 1f, m_EventRTarget = 1f, m_EventLTarget = 1f, m_EventIdle, m_EventHold = 0.25f;
-        bool m_MagEvents, m_MagEventOut, m_LeftOnMagazine;
+        int m_EventLayer = -1, m_EventState;   // el bırakma olayını gönderen Animator katmanı ve durumu
+        bool m_MagEvents, m_MagEventOut, m_LeftOnMagazine, m_WasReloading;
 
         public WeaponModel CurrentWeapon => m_Current;
         public int CurrentSlotIndex => m_CurrentSlot;
@@ -108,7 +109,12 @@ namespace SonCephe.Weapons
         /// <summary>Eldeki silah yeni tutuş sistemini kullanıyor mu (profil + hesaplanmış bağlantılar).</summary>
         public bool UsesGripSystem => m_Current != null && m_Current.gripProfile != null && m_Grip != null && m_Grip.right.valid;
         public HandGrip RightFingerGrip => m_Grip != null ? m_Grip.right : null;
-        public HandGrip LeftFingerGrip => m_Grip == null ? null : (m_LeftOnMagazine && m_Grip.magazine.valid ? m_Grip.magazine : m_Grip.left);
+        /// <summary>Sol elin ön tutamaktaki parmak pozu. Şarjör değiştirirken LeftFingerGripB ile LeftFingerBlend oranında karışır.</summary>
+        public HandGrip LeftFingerGrip => m_Grip != null ? m_Grip.left : null;
+        /// <summary>Sol elin şarjör tutuşu (parmak verisi yoksa null).</summary>
+        public HandGrip LeftFingerGripB => m_Grip != null && m_Grip.magazine.valid && m_Grip.magazine.HasFingers ? m_Grip.magazine : null;
+        /// <summary>0 sol el ön tutamak pozunda, 1 şarjör tutuşunda (bilek hedefiyle aynı oranda ilerler).</summary>
+        public float LeftFingerBlend => m_LeftMagBlend;
         public float RightFingerWeight => m_FingerR;
         public float LeftFingerWeight => m_FingerL;
         /// <summary>İşaret parmağı: 0 tetiğin dışında, 1 tetikte (nişan alırken / ateş ederken).</summary>
@@ -302,11 +308,14 @@ namespace SonCephe.Weapons
             w.transform.localRotation = Quaternion.identity;
         }
 
-        public bool Reload()
+        public bool Reload() => Reload(0f);
+
+        /// <param name="duration">Şarjör değiştirme süresi (sn, GunStats.reloadTime): klip bu süreye göre hızlanır/yavaşlar. 0 = klibin kendi hızı.</param>
+        public bool Reload(float duration)
         {
             if (m_Current == null || IsSwitching || m_Current.IsHandAttached) return false;
             if (animDriver != null && animDriver.IsReloading) return false;
-            animDriver?.PlayReload();
+            animDriver?.PlayReload(duration);
             return true;
         }
 
@@ -321,7 +330,8 @@ namespace SonCephe.Weapons
             m_RecoilRot += new Vector3(-kick, UnityEngine.Random.Range(-yawR, yawR), UnityEngine.Random.Range(-1f, 1f));
             m_FireTimer = 0.35f;
             if (gp != null && gp.gripType == GripType.Shotgun) m_PumpT = 0f;
-            animDriver?.PlayFire();
+            // Fire tetikleyicisini yalnız Tabanca_Ates tüketir; tüfekte kurulursa açık kalır ve tabancaya geçince kendiliğinden oynar
+            if (m_Current.Hold == HoldType.Pistol) animDriver?.PlayFire();
         }
 
         // ------------------------------------------------------------ güncelleme
@@ -367,7 +377,8 @@ namespace SonCephe.Weapons
             bool prone = motor != null && motor.Stance == Stance.Prone;
             bool sprint = motor != null && motor.IsSprinting && !prone;
             bool reloading = animDriver != null && animDriver.IsReloading;
-            bool aim = wantsAim && !sprint && !reloading && !IsSwitching && m_Current != null && !m_Current.IsHandAttached;
+            bool onBack = UsesGripSystem && m_BackW > 0.1f;   // silah sırtta/kılıfta (yuvarlanma, tırmanma): nişan alınmaz
+            bool aim = wantsAim && !sprint && !reloading && !IsSwitching && !onBack && m_Current != null && !m_Current.IsHandAttached;
             if (motor != null) motor.IsAiming = aim;
             m_AimW = Mathf.MoveTowards(m_AimW, aim ? 1f : 0f, aimBlendSpeed * dt);
             m_SprintW = Mathf.MoveTowards(m_SprintW, sprint ? 1f : 0f, 5f * dt);
@@ -381,6 +392,15 @@ namespace SonCephe.Weapons
             MoveMode em = animDriver != null ? animDriver.EffectiveMode : (motor != null ? motor.Mode : MoveMode.Normal);
             m_EventIdle = busy || em != MoveMode.Normal ? 0f : m_EventIdle + dt;
             if (m_EventIdle > m_EventHold) { m_EventRTarget = 1f; m_EventLTarget = 1f; m_MagEvents = false; m_MagEventOut = false; }
+            // eli bırakan klip "tut" olayına varmadan kesildiyse (iyileşirken şarjör, isabet tepkisi…) el beklemeden silaha döner
+            if (m_EventLayer >= 0 && (m_EventRTarget < 1f || m_EventLTarget < 1f))
+            {
+                int state = ActiveStateHash(m_EventLayer);
+                if (state != 0 && m_EventState != 0 && state != m_EventState) { m_EventRTarget = 1f; m_EventLTarget = 1f; m_EventLayer = -1; }
+            }
+            // yeni şarjör değiştirme: yarıda kesilmiş bir öncekinden kalan "şarjör dışarıda" bilgisi taşınmaz
+            if (reloading && !m_WasReloading) { m_MagEvents = false; m_MagEventOut = false; }
+            m_WasReloading = reloading;
             float es = m_Current != null && m_Current.gripProfile != null ? m_Current.gripProfile.ikBlendSpeed : 8f;
             m_EventR = Mathf.MoveTowards(m_EventR, m_EventRTarget, es * dt);
             m_EventL = Mathf.MoveTowards(m_EventL, m_EventLTarget, es * dt);

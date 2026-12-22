@@ -17,10 +17,20 @@ namespace SonCephe.Weapons
         [Tooltip("Bu hızın üstünde koşu taşıma pozu kullanılır (m/sn).")]
         public float runPoseSpeed = 2.2f;
 
+        /// <summary>Yetişmeyen sol el için silahın en çok geri çekileceği uzaklık (m); kalan fark el kundak boyunca kaydırılarak kapatılır.</summary>
+        const float MaxReachPull = 0.05f;
+        /// <summary>Sol el, ön tutamak ile kabza eli arasındaki uzaklığın en çok bu oranı kadar kabzaya kayar (şarjör yuvasının önünde kalır).</summary>
+        const float MaxLeftSlide = 0.6f;
+        /// <summary>Birinci şahısta yetişmeyen el için silahın kamera ekseninde en çok geri çekileceği uzaklık (m).</summary>
+        const float MaxFppPull = 0.10f;
+
         GripPose m_Pose;
         bool m_PoseInit, m_HasStock, m_MagWantDetach, m_MagVisible = true;
         float m_GripScale = 1f, m_ArmLen = 0.54f;
-        float m_PitchW, m_NisW, m_DepW, m_YawS, m_BackW, m_PumpT = 9f;
+        float m_PitchW, m_NisW, m_DepW, m_YawS, m_PitchS, m_BackW, m_PumpT = 9f;
+        float m_LeftSlide, m_LeftMagBlend;
+        Vector3 m_ChestPosL;
+        Quaternion m_ChestRotD = Quaternion.identity;
         Transform m_HandBoneL, m_Pump;
         Vector3 m_PumpRest, m_MagLocalPos, m_MuzzleLocal;
         Quaternion m_MagLocalRot = Quaternion.identity;
@@ -69,7 +79,8 @@ namespace SonCephe.Weapons
         {
             m_Grip = null; m_TR = m_TL = m_TM = null; m_Mag = null; m_Pump = null;
             m_PoseInit = false; m_LeftOnMagazine = false; m_MagWantDetach = false; m_MagVisible = true; MagazineDetached = false;
-            m_MagEvents = false; m_MagEventOut = false; m_EventR = m_EventL = m_EventRTarget = m_EventLTarget = 1f;
+            m_LeftSlide = 0f; m_LeftMagBlend = 0f;
+            m_MagEvents = false; m_MagEventOut = false; m_EventR = m_EventL = m_EventRTarget = m_EventLTarget = 1f; m_EventLayer = -1;
             WeaponModel w = m_Current;
             if (w == null) return;
 
@@ -123,7 +134,7 @@ namespace SonCephe.Weapons
                 if (!m_Mag.gameObject.activeSelf) m_Mag.gameObject.SetActive(true);
             }
             if (m_Pump != null) m_Pump.localPosition = m_PumpRest;
-            MagazineDetached = false; m_MagWantDetach = false; m_MagVisible = true; m_LeftOnMagazine = false;
+            MagazineDetached = false; m_MagWantDetach = false; m_MagVisible = true; m_LeftOnMagazine = false; m_LeftMagBlend = 0f;
         }
 
         // ------------------------------------------------------------ Animation Event girişleri
@@ -134,7 +145,21 @@ namespace SonCephe.Weapons
             if (right) m_EventRTarget = Mathf.Clamp01(weight); else m_EventLTarget = Mathf.Clamp01(weight);
             m_EventIdle = 0f;
             // üst gövde aksiyonunda (eşya alma vb.) aksiyon bitince hemen; taban katmanı klibinde (yuvarlanma vb.) klip süresi kadar beklenir
-            m_EventHold = animDriver != null && animDriver.IsUpperBodyBusy ? 0.25f : 1.6f;
+            bool upper = animDriver != null && animDriver.IsUpperBodyBusy;
+            m_EventHold = upper ? 0.25f : 1.6f;
+            // bırakma olayını gönderen durum saklanır: klip "tut" olayına varmadan kesilirse el beklemeden silaha döner (UpdateWeights)
+            if (weight < 0.5f)
+            {
+                m_EventLayer = upper ? SCAnim.UpperLayer : SCAnim.BaseLayer;
+                m_EventState = ActiveStateHash(m_EventLayer);
+            }
+        }
+
+        /// <summary>Katmanda oynayan durum (geçiş sürüyorsa gidilen durum); Animator yoksa 0.</summary>
+        int ActiveStateHash(int layer)
+        {
+            if (animator == null || layer < 0 || animator.runtimeAnimatorController == null || animator.layerCount <= layer) return 0;
+            return animator.IsInTransition(layer) ? animator.GetNextAnimatorStateInfo(layer).fullPathHash : animator.GetCurrentAnimatorStateInfo(layer).fullPathHash;
         }
 
         /// <summary>Animation Event: şarjörün çıktığı / takıldığı kare. Olay gelmezse profildeki zamanlar kullanılır.</summary>
@@ -224,25 +249,57 @@ namespace SonCephe.Weapons
             HandGrip gr = m_Grip.right, gl = m_Grip.left, gm = m_Grip.magazine.valid ? m_Grip.magazine : null;
             bool two = gp.twoHanded && gl.valid;
 
-            // yetişmeyen el varsa silah o kadar geri çekilir: eller boşta kalmaz
-            if (!fpp && m_HaveShoulders && m_BackW < 0.01f && !lobbyPose)
+            // ---- yetişmeyen el. Tarayıcı sürümündeki gövde çevirme (kavrama.js govde(): omuz hattı nişana döner) burada yok;
+            // gövde kareyken sol el ön tutamağa yetişmez ve silahı o kadar geri çekmek dipçiği göğsün içine sokar.
+            // Bu yüzden: geri çekme birkaç cm ile sınırlıdır, ardından göğüs denetimi yeniden çalışır,
+            // kalan fark sol el hedefi kundak boyunca kabzaya kaydırılarak kapatılır.
+            float slideTarget = 0f;
+            if (m_HaveShoulders && m_BackW < 0.01f)
             {
-                for (int pass = 0; pass < 2; pass++)
+                bool leftGuard = two && !pistol;
+                float reachL = m_ArmReach * (1f + 0.04f * m_ProneW);
+                if (fpp)
                 {
-                    Vector3 shift = Vector3.zero;
-                    if (two && !pistol && !path)
-                    {
-                        Vector3 to = LeftWrist(wt, gl) + wrot * new Vector3(0f, 0f, pd) - m_ShoulderL.position;
-                        float over = to.magnitude - m_ArmReach * (1f + 0.04f * m_ProneW);
-                        if (over > 0f) shift -= to.normalized * over;
-                    }
-                    Vector3 tr = (m_TR != null ? m_TR.position : wt.TransformPoint(gr.wrist)) + shift - m_ShoulderR.position;
-                    float overR = tr.magnitude - m_ArmReach;
-                    if (overR > 0f) shift -= tr.normalized * overR;
-                    if (shift.sqrMagnitude < 1e-8f) break;
-                    wpos += shift; wt.position = wpos;
+                    // birinci şahıs: silah kamera ekseninde geri gelir; nişanda gez göze yaklaşmasın diye çekme kapanır
+                    Vector3 back = -(fppCamera.rotation * Vector3.forward);
+                    float maxPull = MaxFppPull * k * (1f - m_AimW);
+                    float pull = SlideToReach(RightWrist(wt, gr), back, m_ShoulderR.position, m_ArmReach, maxPull);
+                    if (two && pistol) pull = Mathf.Max(pull, SlideToReach(LeftWrist(wt, gl), back, m_ShoulderL.position, reachL, maxPull));
+                    if (pull > 0f) { wpos += back * pull; wt.position = wpos; }
                 }
+                else
+                {
+                    float pullLeft = leftGuard ? MaxReachPull * k * (1f - m_ReloadW) : 0f;
+                    bool moved = false;
+                    for (int pass = 0; pass < 2; pass++)
+                    {
+                        Vector3 shift = Vector3.zero;
+                        if (pullLeft > 1e-4f)
+                        {
+                            Vector3 to = LeftWrist(wt, gl) + wrot * new Vector3(0f, 0f, pd) - m_ShoulderL.position;
+                            float over = Mathf.Min(to.magnitude - reachL, pullLeft);
+                            if (over > 0f) { shift -= to.normalized * over; pullLeft -= over; }
+                        }
+                        shift += RightReachShift(wt, gr, shift);
+                        if (shift.sqrMagnitude < 1e-8f) break;
+                        wpos += shift; wt.position = wpos; moved = true;
+                    }
+                    if (moved)
+                    {
+                        // kaydırmadan sonra dipçik göğse girmesin; sağ el yine de kabzadan kopmaz
+                        Vector3 push = ChestPush(Metrics, transform.InverseTransformPoint(wpos), Quaternion.Inverse(rootRot) * wrot, m_ChestPosL, m_ChestRotD, k);
+                        if (push.sqrMagnitude > 1e-10f)
+                        {
+                            wpos += transform.TransformVector(push); wt.position = wpos;
+                            wpos += RightReachShift(wt, gr, Vector3.zero); wt.position = wpos;
+                        }
+                    }
+                }
+                if (leftGuard)
+                    slideTarget = SlideToReach(LeftWrist(wt, gl) + wrot * new Vector3(0f, 0f, pd), -(wrot * Vector3.forward), m_ShoulderL.position, reachL,
+                        Mathf.Max(0f, gl.wrist.z - gr.wrist.z) * MaxLeftSlide * k);
             }
+            m_LeftSlide = first ? slideTarget : Mathf.MoveTowards(m_LeftSlide, slideTarget, dt * 2f);
 
             Vector3 wristR = m_TR != null ? m_TR.position : wt.TransformPoint(gr.wrist);
             Quaternion goalR = m_TR != null ? m_TR.rotation : wrot * gr.rotation;
@@ -250,17 +307,17 @@ namespace SonCephe.Weapons
             m_RHandRig.SetPositionAndRotation(wristR, goalR * m_RestLocalR);
             RightGoalRotation = goalR;
 
-            m_LeftOnMagazine = false;
+            m_LeftOnMagazine = false; m_LeftMagBlend = 0f;
             if (two)
             {
-                Vector3 lp = LeftWrist(wt, gl) + wrot * new Vector3(0f, 0f, pd);
+                Vector3 lp = LeftWrist(wt, gl) + wrot * new Vector3(0f, 0f, pd - m_LeftSlide);
                 Quaternion lq = m_TL != null ? m_TL.rotation : wrot * gl.rotation;
                 if (ra > 0f && gm != null)
                 {
                     Vector3 mp = (m_TM != null ? m_TM.position : wt.TransformPoint(gm.wrist)) + wrot * (gp.magazinePull * (rd * k));
                     Quaternion mq = m_TM != null ? m_TM.rotation : wrot * gm.rotation;
                     lp = Vector3.Lerp(lp, mp, ra); lq = Quaternion.Slerp(lq, mq, ra);
-                    m_LeftOnMagazine = ra > 0.5f;
+                    m_LeftOnMagazine = ra > 0.5f; m_LeftMagBlend = ra;
                 }
                 if (rk > 0f && m_Hips != null)
                 {
@@ -297,6 +354,28 @@ namespace SonCephe.Weapons
         }
 
         Vector3 LeftWrist(Transform wt, HandGrip gl) => m_TL != null ? m_TL.position : wt.TransformPoint(gl.wrist);
+        Vector3 RightWrist(Transform wt, HandGrip gr) => m_TR != null ? m_TR.position : wt.TransformPoint(gr.wrist);
+
+        /// <summary>Sağ el kabzaya yetişmiyorsa silahın sağ omuza doğru çekileceği kayma (dünya). pending: bu karede henüz uygulanmamış kayma.</summary>
+        Vector3 RightReachShift(Transform wt, HandGrip gr, Vector3 pending)
+        {
+            Vector3 tr = RightWrist(wt, gr) + pending - m_ShoulderR.position;
+            float over = tr.magnitude - m_ArmReach;
+            return over > 0f ? tr.normalized * -over : Vector3.zero;
+        }
+
+        /// <summary>
+        /// p noktası axis (birim vektör) boyunca en az ne kadar kaydırılırsa omuza uzaklığı reach olur (0..max).
+        /// Nokta zaten erişim içindeyse ya da eksen omuzdan uzaklaştırıyorsa 0; hiç erişilemiyorsa omuza en yakın yere kadar.
+        /// </summary>
+        public static float SlideToReach(Vector3 p, Vector3 axis, Vector3 shoulder, float reach, float max)
+        {
+            Vector3 v = p - shoulder;
+            float b = Vector3.Dot(v, axis), c = v.sqrMagnitude - reach * reach;
+            if (c <= 0f || b >= 0f || max <= 0f) return 0f;
+            float disc = b * b - c;
+            return Mathf.Clamp(disc > 0f ? -b - Mathf.Sqrt(disc) : -b, 0f, max);
+        }
 
         /// <summary>Üçüncü şahıs: dipçik omuz cebinde (tabanca kol boyu kadar ileride), deparda göğüs önünde çapraz.</summary>
         void PlaceThirdPerson(WeaponModel w, WeaponGripProfile gp, float k, bool pistol, bool first, float dt, out Vector3 wpos, out Quaternion wrot, out float yawDeg)
@@ -315,13 +394,18 @@ namespace SonCephe.Weapons
             // nişan yönü: yükseliş nişandan, sapma gövdeye göre sınırlı
             Vector3 pocket = chestL + chestD * (mt.shoulderPocket * k);
             Vector3 toAim = rootInv * (aimPoint - transform.TransformPoint(pocket));
-            if (toAim.sqrMagnitude < 4f) toAim = Vector3.forward;
-            toAim.Normalize();
-            float pitchUp = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(toAim.y, -0.95f, 0.95f)) * Mathf.Rad2Deg, -55f, 55f);
-            float yaw = Mathf.Clamp(Mathf.Atan2(toAim.x, toAim.z) * Mathf.Rad2Deg, -50f, 50f);
-            m_YawS = first ? yaw : Mathf.LerpAngle(m_YawS, yaw, 1f - Mathf.Exp(-20f * dt));
+            // yakın nişan noktasında (zemin, duvar dibi) da gerçek yön kullanılır; yön ancak cebin hemen önünde (0,35 m) anlamsızlaşır
+            // ve orada düz ileriye yumuşakça döner. Yükseliş de sapma gibi yumuşatılır: eşik çevresinde silah tek karede sıçramaz.
+            // Lobide nişan noktasını yazan yok: silah gövdeye göre sabit durur.
+            float aimDist = toAim.magnitude, nearW = lobbyPose ? 0f : SS(0.35f, 1f, aimDist);
+            toAim = aimDist > 1e-3f ? toAim / aimDist : Vector3.forward;
+            float pitchUp = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(toAim.y, -0.95f, 0.95f)) * Mathf.Rad2Deg, -55f, 55f) * nearW;
+            float yaw = Mathf.Clamp(Mathf.Atan2(toAim.x, toAim.z) * Mathf.Rad2Deg, -50f, 50f) * nearW;
+            float aimK = 1f - Mathf.Exp(-20f * dt);
+            m_YawS = first ? yaw : Mathf.LerpAngle(m_YawS, yaw, aimK);
+            m_PitchS = first ? pitchUp : Mathf.Lerp(m_PitchS, pitchUp, aimK);
             yawDeg = m_YawS;
-            float pt = pitchUp * m_PitchW;
+            float pt = m_PitchS * m_PitchW;
             Quaternion yawQ = Quaternion.Euler(0f, m_YawS, 0f);
 
             // yatarken omuz cebi: omuz ekleminin önü
@@ -411,22 +495,30 @@ namespace SonCephe.Weapons
             }
 
             // dipçik/gövde göğse girmez: karakterin ölçülmüş ön yüzeyine göre öne itilir
-            if (m_ProneW < 0.98f && mt.HasFront)
-            {
-                float g = 0f; Quaternion chestInv = Quaternion.Inverse(chestD);
-                for (int i = 0; i < m_Inner.Length; i++)
-                {
-                    Vector4 n = m_Inner[i];
-                    Vector3 c = chestInv * (origin + rot * (new Vector3(n.x, n.y, n.z) * k) - chestL) / k;
-                    if (c.z <= -0.12f) continue;
-                    float s = mt.FrontSurface(c.x, c.y);
-                    if (s > -5f) g = Mathf.Max(g, s + n.w + 0.035f * m_DepW - c.z);
-                }
-                if (g > 0f) origin += chestD * new Vector3(0f, 0f, Mathf.Min(g, 0.22f) * k * (1f - m_ProneW));
-            }
+            m_ChestPosL = chestL; m_ChestRotD = chestD;
+            origin += ChestPush(mt, origin, rot, chestL, chestD, k);
 
             wpos = transform.TransformPoint(origin);
             wrot = rootRot * rot;
+        }
+
+        /// <summary>
+        /// Dipçik/gövde göğse giriyorsa silahın öne itileceği kayma (kök uzayı). origin/rot: silahın kök uzayındaki yeri,
+        /// chestL/chestD: göğüs kemiğinin kök uzayındaki konumu ve dinlenme pozuna göre dönüşü.
+        /// </summary>
+        Vector3 ChestPush(CharacterGripMetrics mt, Vector3 origin, Quaternion rot, Vector3 chestL, Quaternion chestD, float k)
+        {
+            if (m_ProneW >= 0.98f || !mt.HasFront) return Vector3.zero;
+            float g = 0f; Quaternion chestInv = Quaternion.Inverse(chestD);
+            for (int i = 0; i < m_Inner.Length; i++)
+            {
+                Vector4 n = m_Inner[i];
+                Vector3 c = chestInv * (origin + rot * (new Vector3(n.x, n.y, n.z) * k) - chestL) / k;
+                if (c.z <= -0.12f) continue;
+                float s = mt.FrontSurface(c.x, c.y);
+                if (s > -5f) g = Mathf.Max(g, s + n.w + 0.035f * m_DepW - c.z);
+            }
+            return g > 0f ? chestD * new Vector3(0f, 0f, Mathf.Min(g, 0.22f) * k * (1f - m_ProneW)) : Vector3.zero;
         }
 
         /// <summary>Birinci şahıs: silah kameraya göre durur, nişanda gez kamera eksenindedir; eller yine bağlantı noktalarındadır.</summary>
@@ -480,10 +572,11 @@ namespace SonCephe.Weapons
             if (gp.reloadStyle == ReloadStyle.Shell)
             {
                 // her fişek: kemer → yükleme ağzı → içeri (4 fişek)
-                const float a0 = 0.06f, a1 = 0.92f;
+                // Animator şarjör durumundan exitTime 0,9'da çıkar: sol elin kundağa dönüşü o ana kadar bitmiş olmalı (yoksa el tek karede atlar)
+                const float a0 = 0.06f, a1 = 0.84f;
                 float u = Mathf.Clamp((t - a0) / (a1 - a0), 0f, 0.9999f) * 4f;
                 int i = (int)u; float s = u - i;
-                a = SS(0f, a0 + 0.06f, t) * (1f - SS(0.92f, 1f, t));
+                a = SS(0f, a0 + 0.06f, t) * (1f - SS(a1, 0.90f, t));
                 k = (i == 0 ? SS(0f, 0.34f, s) : 1f) * (1f - SS(0.42f, 0.74f, s));
                 if (i > 0 && s < 0.3f) k = SS(0f, 0.28f, s);
                 d = 1f - SS(0.72f, 0.92f, s);

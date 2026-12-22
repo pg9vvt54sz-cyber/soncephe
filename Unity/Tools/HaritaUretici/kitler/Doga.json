@@ -1,0 +1,17 @@
+{"kit": "Doga", "atlas": 2048, "alfa": false, "puruz": 0.9, "models": [
+ {"ad": "PH_Kaya_Dev_1", "slug": "doga_boulder_01", "kat": "doga", "col": "mesh", "col_tri": 120, "uzunluk": 3.5, "tri": [1800, 5400, 1800, 400], "tile": 1024},
+ {"ad": "PH_Kaya_Blok_1", "slug": "doga_namaq_03", "kat": "doga", "col": "mesh", "col_tri": 100, "uzunluk": 2.6, "tri": [900, 2700, 900, 220], "tile": 512},
+ {"ad": "PH_Kaya_Yassi_1", "slug": "doga_namaq_05", "kat": "doga", "col": "mesh", "col_tri": 90, "uzunluk": 2.0, "tri": [700, 2100, 700, 180], "tile": 512},
+ {"ad": "PH_Kaya_Orta_1", "slug": "doga_rock_07", "kat": "doga", "col": "mesh", "col_tri": 80, "uzunluk": 1.2, "tri": [500, 1500, 500, 120], "tile": 512},
+ {"ad": "PH_Kaya_Yosunlu_1", "slug": "doga_moss1_r04", "kat": "doga", "col": "mesh", "col_tri": 90, "uzunluk": 2.0, "tri": [700, 2100, 700, 180], "tile": 512},
+ {"ad": "PH_Kaya_Yosunlu_2", "slug": "doga_moss1_r02", "kat": "doga", "col": "mesh", "col_tri": 90, "uzunluk": 3.0, "tri": [800, 2400, 800, 200], "tile": 512},
+ {"ad": "PH_Kaya_Yosunlu_3", "slug": "doga_moss2_r13", "kat": "doga", "col": "mesh", "col_tri": 80, "uzunluk": 1.6, "tri": [600, 1800, 600, 150], "tile": 512},
+ {"ad": "PH_Kaya_Yosunlu_4", "slug": "doga_moss2_r10", "kat": "doga", "col": "mesh", "col_tri": 70, "uzunluk": 1.2, "tri": [450, 1350, 450, 110], "tile": 512},
+ {"ad": "PH_Tas_Yosunlu_1", "slug": "doga_moss2_r08", "kat": "doga", "col": "none", "uzunluk": 0.6, "tri": [220, 660, 220, 60], "tile": 256},
+ {"ad": "PH_Tas_Yassi_1", "slug": "doga_rock_09", "kat": "doga", "col": "none", "uzunluk": 0.6, "tri": [200, 600, 200, 60], "tile": 256},
+ {"ad": "PH_Tas_Kucuk_1", "slug": "doga_stone_01", "kat": "doga", "col": "none", "uzunluk": 0.35, "tri": [180, 540, 180, 60], "tile": 256},
+ {"ad": "PH_Kutuk_1", "slug": "doga_stump_01", "kat": "doga", "col": "mesh", "col_tri": 80, "olcek": 1.3, "tri": [800, 2400, 800, 200], "tile": 512},
+ {"ad": "PH_Kutuk_2", "slug": "doga_stump_02", "kat": "doga", "col": "mesh", "col_tri": 80, "olcek": 1.3, "tri": [700, 2100, 700, 180], "tile": 512},
+ {"ad": "PH_Govde_Devrik_1", "slug": "doga_trunk_01", "kat": "doga", "col": "mesh", "col_tri": 80, "uzunluk": 3.6, "tri": [600, 1800, 600, 150], "tile": 512},
+ {"ad": "PH_Govde_Devrik_2", "slug": "doga_trunk_02", "kat": "doga", "col": "mesh", "col_tri": 100, "uzunluk": 4.0, "tri": [900, 2700, 900, 220], "tile": 512}
+]}

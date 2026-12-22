@@ -10,7 +10,7 @@ namespace SonCephe.Items
         public const string SisBombasi = "SisBombasi";      // modeli yok: el bombası modeli gri renkle kullanılır
 
         // mermi
-        public const string Mermi762 = "Mermi_762";      // AKM
+        public const string Mermi762 = "Mermi_762";      // AKM, KSR29, M60
         public const string Mermi556 = "Mermi_556";      // M416, M16
         public const string Mermi9mm = "Mermi_9mm";      // M1911, VZ61
         public const string Mermi12 = "Mermi_12";        // R870 (av fişeği)
@@ -27,9 +27,14 @@ namespace SonCephe.Items
         {
             switch (weaponId)
             {
-                case AKM: return Mermi762;
+                case AKM:
+                case KSR29:
+                case M60: return Mermi762;
                 case M416:
                 case M16: return Mermi556;
+                case R870: return Mermi12;
+                case VZ61:
+                case M1911: return Mermi9mm;
                 default: return null;
             }
         }

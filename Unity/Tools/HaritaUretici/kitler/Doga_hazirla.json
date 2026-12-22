@@ -1,0 +1,17 @@
+[
+ {"ad": "doga_boulder_01", "slug": "boulder_01", "kaynak": "2k", "kes": 0.0, "tri": 5400, "px": 1024},
+ {"ad": "doga_namaq_03", "slug": "namaqualand_boulder_03", "kes": 0.0, "tri": 2700, "px": 1024, "doygunluk": 0.5, "parlaklik": 0.92},
+ {"ad": "doga_namaq_05", "slug": "namaqualand_boulder_05", "kes": 0.0, "tri": 2100, "px": 1024, "doygunluk": 0.6},
+ {"ad": "doga_rock_07", "slug": "rock_07", "tri": 1500, "px": 1024},
+ {"ad": "doga_rock_09", "slug": "rock_09", "tri": 600, "px": 512},
+ {"ad": "doga_stone_01", "slug": "stone_01", "tri": 540, "px": 512},
+ {"ad": "doga_moss1_r04", "slug": "rock_moss_set_01", "kaynak": "2k", "nesne": ["rock_moss_set_01_rock04"], "kes": 0.0, "tri": 2100, "px": 1024},
+ {"ad": "doga_moss1_r02", "slug": "rock_moss_set_01", "kaynak": "2k", "nesne": ["rock_moss_set_01_rock02"], "kes": 0.0, "tri": 2400, "px": 1024},
+ {"ad": "doga_moss2_r13", "slug": "rock_moss_set_02", "kaynak": "2k", "nesne": ["rock_moss_set_02_rock13"], "kes": 0.0, "tri": 1800, "px": 1024},
+ {"ad": "doga_moss2_r10", "slug": "rock_moss_set_02", "kaynak": "2k", "nesne": ["rock_moss_set_02_rock10"], "kes": 0.0, "tri": 1350, "px": 1024},
+ {"ad": "doga_moss2_r08", "slug": "rock_moss_set_02", "kaynak": "2k", "nesne": ["rock_moss_set_02_rock08"], "kes": 0.0, "tri": 660, "px": 512},
+ {"ad": "doga_stump_01", "slug": "tree_stump_01", "kes": 0.0, "tri": 2400, "px": 1024},
+ {"ad": "doga_stump_02", "slug": "tree_stump_02", "kes": 0.0, "tri": 2100, "px": 1024},
+ {"ad": "doga_trunk_01", "slug": "dead_tree_trunk", "kes": 0.0, "tri": 1800, "px": 1024},
+ {"ad": "doga_trunk_02", "slug": "dead_tree_trunk_02", "kes": 0.0, "tri": 2700, "px": 1024}
+]

@@ -22,6 +22,14 @@ namespace SonCephe.EditorTools
             bool a = MakeVariant(SCPrefabBuilder.CharPrefabPath("Tererist"), BotPrefab, go =>
             {
                 go.AddComponent<AIMover>();
+                // BotBrain ateş, şarjör ve bıçak için WeaponController ister; Karakter_* prefabında yoktur (yalnız oyuncuya eklenir)
+                var wc = go.GetComponent<SonCephe.Combat.WeaponController>();
+                if (wc == null) wc = go.AddComponent<SonCephe.Combat.WeaponController>();
+                wc.stats = SCCombatSetup.BuildGunStats();
+                var src = go.GetComponent<AudioSource>();
+                if (src == null) src = go.AddComponent<AudioSource>();
+                src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 3f; src.maxDistance = 400f; src.rolloffMode = AudioRolloffMode.Logarithmic;
+                wc.audioSource = src;
                 go.AddComponent<BotBrain>();
             });
             bool b = MakeVariant(SCPrefabBuilder.CharPrefabPath("Zombi"), ZombiePrefab, go =>

@@ -1,0 +1,13 @@
+{"lisans": "CC0 (OpenGameArt: Destroyed City Assets - Fleurman; dokular Poly Haven CC0, https://polyhaven.com/license)",
+ "varsayilan": {"baslik": "Destroyed City Assets", "url": "https://opengameart.org/content/destroyed-city-assets", "yazar": "Fleurman", "lisans": "CC0",
+  "not": "kaynak mesh parcalari + prosedurel moloz; Poly Haven CC0 dokulariyla yeniden kaplanip Cycles ile pisirildi (T/kitler/Yikinti_hazirla.py)"},
+ "dokular": [
+  {"slug": "dirty_concrete", "kaynak": "https://polyhaven.com/a/dirty_concrete", "lisans": "CC0"},
+  {"slug": "concrete_wall_008", "kaynak": "https://polyhaven.com/a/concrete_wall_008", "lisans": "CC0"},
+  {"slug": "concrete_debris", "kaynak": "https://polyhaven.com/a/concrete_debris", "lisans": "CC0"},
+  {"slug": "damaged_plaster", "kaynak": "https://polyhaven.com/a/damaged_plaster", "lisans": "CC0"},
+  {"slug": "rough_plaster_broken", "kaynak": "https://polyhaven.com/a/rough_plaster_broken", "lisans": "CC0"},
+  {"slug": "peeling_painted_wall", "kaynak": "https://polyhaven.com/a/peeling_painted_wall", "lisans": "CC0"},
+  {"slug": "red_brick_03", "kaynak": "https://polyhaven.com/a/red_brick_03", "lisans": "CC0"},
+  {"slug": "brick_wall_02", "kaynak": "https://polyhaven.com/a/brick_wall_02", "lisans": "CC0"},
+  {"slug": "rusty_metal_04", "kaynak": "https://polyhaven.com/a/rusty_metal_04", "lisans": "CC0"}]}

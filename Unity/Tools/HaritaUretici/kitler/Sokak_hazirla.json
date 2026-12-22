@@ -1,0 +1,10 @@
+{"bagla": ["street_lamp_01", "street_lamp_02", "concrete_road_barrier", "concrete_road_barrier_02", "fire_hydrant", "metal_trash_can",
+           "utility_box_01", "utility_box_02", "water_manhole_cover", "korean_public_payphone_01", "exterior_aircon_unit",
+           "large_iron_gate", "covered_car", "painted_wooden_bench", "wooden_picnic_table", "security_camera_01", "modular_electricity_poles"],
+ "isler": [
+  {"ad": "sokak_lastik", "slug": "old_tyre", "dondur": [90, 0, 0]},
+  {"ad": "sokak_jant", "slug": "rusted_wheel_rim_01", "dondur": [90, 0, 0]},
+  {"ad": "sokak_bank", "slug": "modular_street_seating",
+   "nesne": ["legs_single", "seat", "seat_back", "back_support_l", "back_support_r", "arm_rest_01", "crossbar"],
+   "ayna": [{"nesne": ["legs_single", "arm_rest_01"], "x": -1.16}]}
+ ]}

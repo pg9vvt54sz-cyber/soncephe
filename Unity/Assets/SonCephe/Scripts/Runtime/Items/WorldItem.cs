@@ -16,6 +16,7 @@ namespace SonCephe.Items
         [Min(1)] public int count = 1;
         [Tooltip("Kask/zırh için kalan dayanıklılık (-1 = tam)")] public float durability = -1f;
         [Tooltip("Yağma noktası anahtarı (toplanınca bir daha doğmasın diye)")] public string lootKey;
+        [Tooltip("Silah için şarjörde kalan mermi (-1 = bilinmiyor: dolu şarjör)")] public int magazine = -1;
 
         GameObject m_Visual;
         bool m_Pooled;
@@ -51,6 +52,7 @@ namespace SonCephe.Items
             wi.count = count;
             wi.durability = durability;
             wi.lootKey = null;
+            wi.magazine = -1;   // havuzdan gelen eşyada eski değer kalmasın
             wi.gameObject.SetActive(true);
             return wi;
         }

@@ -42,6 +42,8 @@ namespace SonCephe.Character
         float m_UpperWeight;
         float m_IdleTimer;
         bool m_WasDead;
+        float m_ReloadDuration;
+        int m_ReloadSpeedState;
 
         public bool IsUpperBodyBusy { get; private set; }
         public bool IsReloading { get; private set; }
@@ -129,12 +131,30 @@ namespace SonCephe.Character
             IsReloading = reload;
             ReloadNormalizedTime = st.tagHash == SCAnim.TagReloadHash ? Mathf.Repeat(st.normalizedTime, 1f) : 0f;
             IsUpperBodyBusy = action;
+            UpdateReloadSpeed(reload, st, next);
 
             bool modeAllows = mode == MoveMode.Normal && motor.Stance != Stance.Prone;
             float target = modeAllows && (hold != HoldType.None || action) ? 1f : 0f;
             if (mode == MoveMode.Normal && action) target = 1f;
             m_UpperWeight = Mathf.MoveTowards(m_UpperWeight, target, upperLayerBlendSpeed * dt);
             animator.SetLayerWeight(SCAnim.UpperLayer, m_UpperWeight);
+        }
+
+        /// <summary>
+        /// Şarjör klibinin hızı silahın şarjör süresine eşlenir: mermi aktarımı durumun %90'ında yapıldığı için
+        /// çarpan = 0,9 × klip süresi / (şarjör süresi × durumun kendi hızı). Süre verilmemişse (0) klip kendi hızında oynar.
+        /// </summary>
+        void UpdateReloadSpeed(bool reload, AnimatorStateInfo st, AnimatorStateInfo next)
+        {
+            if (!reload) { m_ReloadSpeedState = 0; return; }
+            if (m_ReloadDuration < 0.05f || !m_P.Has(SCAnim.ReloadSpeed)) return;
+            bool current = st.tagHash == SCAnim.TagReloadHash;
+            AnimatorStateInfo info = current ? st : next;
+            if (info.fullPathHash == m_ReloadSpeedState || info.speed < 0.01f) return;
+            var clips = current ? animator.GetCurrentAnimatorClipInfo(SCAnim.UpperLayer) : animator.GetNextAnimatorClipInfo(SCAnim.UpperLayer);
+            if (clips == null || clips.Length == 0 || clips[0].clip == null) return;
+            m_ReloadSpeedState = info.fullPathHash;
+            animator.SetFloat(SCAnim.ReloadSpeed, Mathf.Clamp(0.9f * clips[0].clip.length / (m_ReloadDuration * info.speed), 0.3f, 3f));
         }
 
         void UpdateIdle(float speed, float dt)
@@ -150,7 +170,16 @@ namespace SonCephe.Character
         }
 
         // ---------------------------------------------------------------- tetikleyiciler
-        public void PlayReload() => m_P.Trigger(SCAnim.Reload);
+        public void PlayReload() => PlayReload(0f);
+
+        /// <param name="duration">Şarjör değiştirme süresi (sn); klip hızı buna eşlenir. 0 = klibin kendi hızı.</param>
+        public void PlayReload(float duration)
+        {
+            m_ReloadDuration = duration;
+            m_ReloadSpeedState = 0;
+            m_P.Float(SCAnim.ReloadSpeed, 1f);
+            m_P.Trigger(SCAnim.Reload);
+        }
         public void PlaySwitch() => m_P.Trigger(SCAnim.Switch);
         public void PlayKnifeAttack() { m_P.Int(SCAnim.Variant, Random.Range(0, 2)); m_P.Trigger(SCAnim.Knife); }
         public void PlayThrow() => m_P.Trigger(SCAnim.Throw);

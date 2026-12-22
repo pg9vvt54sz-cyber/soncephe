@@ -1,0 +1,409 @@
+{
+ "katalog": "/tmp/claude-0/s/063057783081/scratchpad/ph/textures.json",
+ "aciklama": "Poly Haven (CC0) fotoğraf dokularından SON CEPHE doku setleri. n = kaynak dokunun set içinde kaç kez döşendiği; hedef = ortalama sRGB (verilmezse prosedürel setin ortalaması).",
+ "unity": [
+  {
+   "ad": "Asfalt",
+   "slug": "asphalt_02",
+   "n": 1,
+   "tile_m": 6.0,
+   "renk": 0.6,
+   "makro": 0.05,
+   "tohum": 10,
+   "not": "3 m çatlak asfalt 6 m'ye yayıldı (çatlak 6 m'de bir tekrar eder)"
+  },
+  {
+   "ad": "Yol_4Serit",
+   "slug": "asphalt_02",
+   "n": 2,
+   "tile_m": 14.0,
+   "renk": 0.6,
+   "hedef": [
+    49,
+    49,
+    47
+   ],
+   "makro": 0.04,
+   "makro_slug": "aerial_asphalt_01",
+   "makro_guc": 0.55,
+   "ozel": "yol",
+   "serit": 4,
+   "orta": "solid",
+   "tohum": 20,
+   "not": "U=enine 14 m; çizgi yerleşimi tex_lib.tex_road ile aynı; büyük ölçek 30 m hava çekimi asfalt"
+  },
+  {
+   "ad": "Yol_2Serit",
+   "slug": "asphalt_02",
+   "n": 1,
+   "tile_m": 7.0,
+   "renk": 0.6,
+   "hedef": [
+    49,
+    49,
+    47
+   ],
+   "makro": 0.04,
+   "makro_slug": "aerial_asphalt_01",
+   "makro_guc": 0.55,
+   "ozel": "yol",
+   "serit": 2,
+   "orta": "dashed",
+   "tohum": 25,
+   "not": "U=enine 7 m; ortada kesik çizgi"
+  },
+  {
+   "ad": "Yol_YayaGecidi",
+   "slug": "asphalt_02",
+   "n": 1,
+   "tile_m": 4.0,
+   "renk": 0.6,
+   "hedef": [
+    49,
+    49,
+    47
+   ],
+   "ozel": "yaya",
+   "tohum": 40,
+   "boya": 0.8,
+   "not": "4 m; 0.5 m şerit / 0.5 m boşluk, V 0.4..3.6 m"
+  },
+  {
+   "ad": "Kaldirim",
+   "slug": "concrete_pavers",
+   "n": 1,
+   "tile_m": 2.0,
+   "renk": 0.5,
+   "not": "kilitli beton parke (Türkiye kaldırımı)"
+  },
+  {
+   "ad": "Beton",
+   "slug": "concrete_wall_008",
+   "n": 1,
+   "tile_m": 4.0,
+   "renk": 0.8,
+   "ozel": "beton",
+   "tohum": 60,
+   "catlak": 4,
+   "kir": 0.35
+  },
+  {
+   "ad": "Siva",
+   "slug": "white_stucco",
+   "n": 1,
+   "tile_m": 3.0,
+   "renk": 0.85,
+   "doygunluk": 0.6,
+   "ozel": "siva",
+   "tohum": 70,
+   "akinti": 0.3,
+   "kir": 0.2,
+   "dokuk": 0.86,
+   "catlak": 4,
+   "tugla": {
+    "slug": "red_brick_03",
+    "n": 3,
+    "hedef": [
+     134,
+     88,
+     69
+    ],
+    "renk": 0.5
+   },
+   "not": "nötr açık sıva + dökülen yerlerde tuğla; renk malzeme tonundan"
+  },
+  {
+   "ad": "Tugla",
+   "slug": "red_brick_03",
+   "n": 2,
+   "tile_m": 2.0,
+   "renk": 0.5
+  },
+  {
+   "ad": "Cati",
+   "slug": "tarred_gravel",
+   "n": 2,
+   "tile_m": 4.0,
+   "renk": 0.7,
+   "makro": 0.08,
+   "tohum": 90
+  },
+  {
+   "ad": "Kiremit",
+   "slug": "clay_roof_tiles_03",
+   "n": 1,
+   "tile_m": 2.0,
+   "renk": 0.6,
+   "doygunluk": 0.9,
+   "normal_ort": false,
+   "not": "kiremit yüzleri gerçekten eğik: normal ortalaması korunur; saçak görüntünün altında (V aşağı)"
+  },
+  {
+   "ad": "Metal_Oluklu",
+   "slug": "worn_corrugated_iron",
+   "n": 1,
+   "tile_m": 2.0,
+   "renk": 0.5,
+   "metal": "gri",
+   "not": "oluklar V boyunca (dikey)"
+  },
+  {
+   "ad": "Metal_Boyali",
+   "slug": "rusty_metal_sheet",
+   "n": 1,
+   "tile_m": 1.5,
+   "renk": 0.75,
+   "doygunluk": 0.35,
+   "kontrast": 0.8,
+   "not": "nötrleştirilmiş boyalı sac; renk malzeme tonundan"
+  },
+  {
+   "ad": "Yanik_Metal",
+   "slug": "rusty_metal_04",
+   "n": 1,
+   "tile_m": 2.0,
+   "renk": 0.6,
+   "metal": true,
+   "ozel": "yanik",
+   "tohum": 130,
+   "is": 0.7
+  },
+  {
+   "ad": "Ahsap_Zemin",
+   "slug": "wood_floor",
+   "n": 1,
+   "tile_m": 2.0,
+   "renk": 0.6,
+   "not": "tahtalar V boyunca"
+  },
+  {
+   "ad": "Fayans",
+   "slug": "floor_tiles_08",
+   "n": 1,
+   "tile_m": 1.2,
+   "renk": 0.85,
+   "doygunluk": 0.25,
+   "kontrast": 0.6,
+   "not": "5x5 karo (24 cm); nötrleştirildi, renk malzeme tonundan"
+  },
+  {
+   "ad": "Ic_Duvar",
+   "slug": "painted_plaster_wall",
+   "n": 1,
+   "tile_m": 3.0,
+   "renk": 0.85,
+   "doygunluk": 0.5,
+   "ozel": "ic_duvar",
+   "tohum": 160,
+   "catlak": 3,
+   "nem": 0.35,
+   "kontrast": 0.7,
+   "is": 0.2
+  },
+  {
+   "ad": "Ahsap",
+   "slug": "dark_wood",
+   "n": 1,
+   "tile_m": 1.0,
+   "renk": 0.7,
+   "not": "damar U boyunca (yatay)"
+  },
+  {
+   "ad": "Kumas",
+   "slug": "rough_linen",
+   "n": 4,
+   "tile_m": 1.0,
+   "renk": 0.9,
+   "doygunluk": 0.15,
+   "makro": 0.0,
+   "tohum": 180
+  },
+  {
+   "ad": "Toprak",
+   "slug": "brown_mud_dry",
+   "n": 4,
+   "tile_m": 5.0,
+   "renk": 0.5,
+   "makro": 0.05,
+   "tohum": 185
+  },
+  {
+   "ad": "Cim",
+   "slug": "grass_ground",
+   "n": 2,
+   "tile_m": 5.0,
+   "renk": 0.5,
+   "makro": 0.03,
+   "tohum": 186
+  },
+  {
+   "ad": "Orman_Zemini",
+   "slug": "forest_leaves_02",
+   "n": 2,
+   "tile_m": 5.0,
+   "renk": 0.4,
+   "doygunluk": 0.8,
+   "makro": 0.03,
+   "tohum": 187,
+   "duzle": 0.85
+  },
+  {
+   "ad": "Cakil",
+   "slug": "rocky_gravel",
+   "n": 2,
+   "tile_m": 3.0,
+   "renk": 0.75,
+   "makro": 0.04,
+   "tohum": 188
+  },
+  {
+   "ad": "Moloz",
+   "slug": "rubble",
+   "n": 1,
+   "tile_m": 3.0,
+   "renk": 0.5
+  },
+  {
+   "ad": "Cuval",
+   "slug": "hessian_230",
+   "n": 4,
+   "tile_m": 1.0,
+   "renk": 0.5,
+   "makro": 0.02,
+   "tohum": 200
+  },
+  {
+   "ad": "Kabuk",
+   "slug": "pine_bark",
+   "n": 1,
+   "tile_m": 1.5,
+   "renk": 0.6
+  }
+ ],
+ "web": [
+  {
+   "ad": "yol",
+   "unity": "Asfalt",
+   "normal_web": true,
+   "yerine": "game.js roadT canvas'ının asfaltı (14 m enine; yeni doku çizgisiz, 6 m'de bir tekrar)",
+   "normal_web_guc": 2.0
+  },
+  {
+   "ad": "kaldirim",
+   "unity": "Kaldirim",
+   "normal_web": true,
+   "yerine": "game.js walkM canvas (kaldırım)",
+   "normal_web_guc": 1.3
+  },
+  {
+   "ad": "zemin_cim",
+   "unity": "Cim",
+   "normal_web": true,
+   "yerine": "game.js groundT canvas (ana zemin)",
+   "normal_web_guc": 1.5
+  },
+  {
+   "ad": "zemin_toprak",
+   "slug": "brown_mud_dry",
+   "n": 2,
+   "tile_m": 2.6,
+   "renk": 0.5,
+   "hedef": [
+    116,
+    100,
+    75
+   ],
+   "makro": 0.0,
+   "tohum": 185,
+   "yerine": "yeni: kuru toprak zemin (Unity karşılığı Toprak, burada 2.6 m)"
+  },
+  {
+   "ad": "beton",
+   "unity": "Beton",
+   "normal_web": true,
+   "yerine": "game.js barM canvas + evler.js conc",
+   "normal_web_guc": 2.0
+  },
+  {
+   "ad": "siva",
+   "unity": "Siva",
+   "yerine": "evler.js plaster(c,26,3) dış sıva (mats.ext): map + material.color = sıva rengi"
+  },
+  {
+   "ad": "tugla",
+   "unity": "Tugla",
+   "normal_web": true,
+   "yerine": "yeni: tuğla duvar",
+   "normal_web_guc": 1.3
+  },
+  {
+   "ad": "cati",
+   "unity": "Kiremit",
+   "yerine": "yeni: kiremit çatı (saçak görüntünün altında)"
+  },
+  {
+   "ad": "ahsap_zemin",
+   "unity": "Ahsap_Zemin",
+   "yerine": "evler.js planks (mats.wood); tahtalar V boyunca"
+  },
+  {
+   "ad": "ic_duvar",
+   "unity": "Ic_Duvar",
+   "yerine": "evler.js plaster('#d9d1c0',6,1) iç duvar/tavan (mats.ic, mats.ceil): map + material.color"
+  },
+  {
+   "ad": "fayans",
+   "unity": "Fayans",
+   "yerine": "evler.js tiles"
+  },
+  {
+   "ad": "moloz",
+   "unity": "Moloz",
+   "yerine": "yeni: moloz zemin"
+  },
+  {
+   "ad": "yanik",
+   "slug": "burned_ground_01",
+   "n": 2,
+   "tile_m": 2.0,
+   "hedef": [
+    58,
+    52,
+    46
+   ],
+   "renk": 0.3,
+   "makro": 0.0,
+   "yerine": "yeni: yanık zemin (game.js scorch() çevresi/krater)",
+   "duzle": 0.7
+  },
+  {
+   "ad": "metal_pas",
+   "slug": "rusty_metal_05",
+   "n": 1,
+   "tile_m": 1.25,
+   "hedef": [
+    104,
+    62,
+    42
+   ],
+   "renk": 0.2,
+   "duzle": 0.5,
+   "metal": false,
+   "yerine": "yeni: paslı sac (Unity karşılığı yok)"
+  },
+  {
+   "ad": "kabuk",
+   "unity": "Kabuk",
+   "yerine": "yeni: ağaç gövdesi (oluklar V boyunca)"
+  }
+ ],
+ "atlanan": {
+  "Yaprak": "kesme (cutout) yaprak atlası; Poly Haven dokularında karşılığı yok",
+  "Cim_Detay": "çim kartı (alfa)",
+  "Cam": "saydam",
+  "Is_Lekesi": "çıkartma (decal)",
+  "Kagit": "çıkartma",
+  "Lamba": "ışıma"
+ },
+ "manifest_aciklama": "unity/: mevcut prosedürel setlerle birebir aynı dosya adları (BaseColor 1024 sRGB, Normal 1024 OpenGL/yeşil yukarı, MetallicSmoothness 512: RGB=metal, A=1-pürüz). web/: 512 sRGB jpg (+ _n.jpg 256 OpenGL normal). tile_m = bir döşemenin metre karşılığı; tekrar = kaynak fotoğrafın döşeme içinde kaç kez yinelendiği; kaynak_m = kaynağın gerçek boyu. ort_renk = ortalama sRGB (0-255)."
+}

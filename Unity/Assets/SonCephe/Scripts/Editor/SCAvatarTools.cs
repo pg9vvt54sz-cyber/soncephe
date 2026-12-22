@@ -7,7 +7,7 @@ namespace SonCephe.EditorTools
 {
     /// <summary>
     /// Humanoid avatar doğrulama ve onarma. Tripo iskeletindeki kemik adları Unity'nin insan kemiği adlarıyla aynıdır
-    /// (alt çizgiler hariç: "Left_UpperArm" → LeftUpperArm). Otomatik eşleştirme başarısız olursa
+    /// (alt çizgiler hariç: "Left_UpperArm" → LeftUpperArm; tek istisna serçe parmak: "Pinky" → Unity'de "Little"). Otomatik eşleştirme başarısız olursa
     /// HumanDescription bu kurala göre ve modelin T-pozundan kurulur.
     /// </summary>
     public static class SCAvatarTools
@@ -54,6 +54,9 @@ namespace SonCephe.EditorTools
             string key = boneName.Replace("_", "");
             int colon = key.LastIndexOf(':');
             if (colon >= 0) key = key.Substring(colon + 1);
+            // serçe parmak: iskelette "Left_PinkyProximal", Unity'de "Left Little Proximal"
+            int pinky = key.IndexOf("Pinky", System.StringComparison.OrdinalIgnoreCase);
+            if (pinky >= 0) key = key.Substring(0, pinky) + "Little" + key.Substring(pinky + 5);
             foreach (var hn in HumanTrait.BoneName)
                 if (string.Equals(hn.Replace(" ", ""), key, System.StringComparison.OrdinalIgnoreCase)) return hn;
             return null;

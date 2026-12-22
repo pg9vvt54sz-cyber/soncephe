@@ -20,6 +20,9 @@ namespace SonCephe.Character
         public const int HitFront = 0, HitBack = 1, HitLeft = 2, HitRight = 3, HitHead = 4;
         public const string P_AimPitch = "AimPitch", P_Variant = "Variant", P_UseType = "UseType", P_EmoteId = "EmoteId";
         public const string P_Reviving = "Reviving", P_ClimbSpeed = "ClimbSpeed";
+        /// <summary>Şarjör değiştirme durumlarının hız çarpanı: klip, silahın şarjör süresine (GunStats.reloadTime) eşlenir.</summary>
+        public const string P_ReloadSpeed = "ReloadSpeed";
+        public static readonly int ReloadSpeed = Animator.StringToHash(P_ReloadSpeed);
         public const string T_Use = "Use", T_Emote = "Emote", T_Roll = "Roll";
         // Köpek
         public const string P_Sit = "Sit", T_Bark = "Bark";

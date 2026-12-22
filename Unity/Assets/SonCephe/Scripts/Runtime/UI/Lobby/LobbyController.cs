@@ -140,6 +140,9 @@ namespace SonCephe.UI.Lobby
             bool a = id == "Askim" && askim != null;
             if (erkek != null) erkek.SetActive(!a);
             if (askim != null) askim.SetActive(a);
+            // lobide silah göğüs önünde çapraz, sabit durur (WeaponGripProfile.lobby pozu)
+            var holder = ActiveHolder();
+            if (holder != null) holder.lobbyPose = true;
             var dog = FindFirstObjectByType<Dog.DogCompanion>();
             if (dog != null) dog.owner = a ? askim.transform : erkek != null ? erkek.transform : null;
         }

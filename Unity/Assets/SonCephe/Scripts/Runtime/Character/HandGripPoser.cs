@@ -96,20 +96,29 @@ namespace SonCephe.Character
                 if (m_Cam == null) m_Cam = Camera.main;
                 if (m_Cam != null && (m_Cam.transform.position - m_Root.position).sqrMagnitude > maxFingerDistance * maxFingerDistance) return;
             }
-            Apply(m_R, m_Weapons.RightFingerGrip, m_Weapons.RightFingerWeight, m_Weapons.TriggerFinger);
-            Apply(m_L, m_Weapons.LeftFingerGrip, m_Weapons.LeftFingerWeight, 1f);
+            Apply(m_R, m_Weapons.RightFingerGrip, null, 0f, m_Weapons.RightFingerWeight, m_Weapons.TriggerFinger);
+            // sol el: şarjör değiştirirken ön tutamak pozu ile şarjör tutuşu bilek hedefiyle aynı oranda karışır (tek karede sıçramaz)
+            Apply(m_L, m_Weapons.LeftFingerGrip, m_Weapons.LeftFingerGripB, m_Weapons.LeftFingerBlend, m_Weapons.LeftFingerWeight, 1f);
         }
 
-        void Apply(Hand h, HandGrip g, float weight, float trigger)
+        void Apply(Hand h, HandGrip g, HandGrip gB, float blend, float weight, float trigger)
         {
             if (g == null || !g.valid || !g.HasFingers || weight <= 0.001f) return;
             if (!ReferenceEquals(g, h.cached)) Cache(h, g);
             Quaternion handRot = h.hand.rotation;
+            bool mix = gB != null && gB.HasFingers && blend > 0.001f;
+            Quaternion restInv = mix ? Quaternion.Inverse(h.restHand) : Quaternion.identity, chain = Quaternion.identity;
             for (int i = 0; i < WeaponGripSet.FingerCount; i++)
             {
+                // iki poz eklem farklarında karıştırılır, sonra zincirlenir (ele göre birikmiş dönüşler karıştırılırsa uç boğumlar savrulur)
+                if (mix)
+                {
+                    if (i % 3 == 0) chain = Quaternion.identity;
+                    chain = chain * Quaternion.Slerp(g.fingers[i], gB.fingers[i], blend);
+                }
                 Transform b = h.bones[i];
                 if (b == null) continue;
-                Quaternion target = handRot * h.rel[i];
+                Quaternion target = handRot * (mix ? restInv * chain * h.rest[i] : h.rel[i]);
                 // işaret parmağı (3..5): ateş etmiyor/nişan almıyorken tetiğin dışında, düz
                 if (h.hasOff && i >= 3 && i <= 5 && trigger < 0.999f) target = Quaternion.Slerp(handRot * h.relOff[i - 3], target, trigger);
                 b.rotation = weight >= 0.999f ? target : Quaternion.Slerp(b.rotation, target, weight);

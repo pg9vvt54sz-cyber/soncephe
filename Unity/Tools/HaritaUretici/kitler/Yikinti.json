@@ -1,0 +1,13 @@
+{"kit": "Yikinti", "atlas": 2048, "alfa": false, "puruz": 0.92, "models": [
+ {"ad": "OGA_Yikik_Bina_1", "slug": "yik_bina_1", "kat": "yikinti", "col": "mesh", "col_tri": 150, "olcek": 1.0, "tri": [1900, 1900, 950, 320], "tile": 1024},
+ {"ad": "OGA_Moloz_Buyuk", "slug": "yik_moloz_b", "kat": "yikinti", "col": "mesh", "col_tri": 150, "olcek": 1.0, "tri": [2450, 2450, 1200, 380], "tile": 1024},
+ {"ad": "OGA_Moloz_Orta", "slug": "yik_moloz_o", "kat": "yikinti", "col": "mesh", "col_tri": 100, "olcek": 1.0, "tri": [1020, 1020, 500, 160], "tile": 512},
+ {"ad": "OGA_Moloz_Kucuk", "slug": "yik_moloz_k", "kat": "yikinti", "col": "mesh", "col_tri": 50, "olcek": 1.0, "tri": [400, 400, 200, 80], "tile": 512},
+ {"ad": "OGA_Yikik_Duvar_1", "slug": "yik_duvar_1", "kat": "yikinti", "col": "mesh", "col_tri": 90, "olcek": 1.0, "tri": [450, 450, 220, 90], "tile": 512},
+ {"ad": "OGA_Yikik_Duvar_2", "slug": "yik_duvar_2", "kat": "yikinti", "col": "mesh", "col_tri": 80, "olcek": 1.0, "tri": [450, 450, 220, 90], "tile": 512},
+ {"ad": "OGA_Yikik_Duvar_3", "slug": "yik_duvar_3", "kat": "yikinti", "col": "mesh", "col_tri": 110, "olcek": 1.0, "tri": [450, 450, 220, 90], "tile": 512},
+ {"ad": "OGA_Egik_Doseme", "slug": "yik_doseme", "kat": "yikinti", "col": "mesh", "col_tri": 100, "olcek": 1.0, "tri": [620, 620, 300, 100], "tile": 512},
+ {"ad": "OGA_Devrik_Kolon", "slug": "yik_kolon", "kat": "yikinti", "col": "mesh", "col_tri": 60, "olcek": 1.0, "tri": [400, 400, 200, 80], "tile": 512},
+ {"ad": "OGA_Beton_Blok_1", "slug": "yik_blok_1", "kat": "yikinti", "col": "box", "olcek": 1.0, "tri": [220, 220, 110, 50], "tile": 256},
+ {"ad": "OGA_Beton_Blok_2", "slug": "yik_blok_2", "kat": "yikinti", "col": "box", "olcek": 1.0, "tri": [180, 180, 90, 40], "tile": 256}
+]}

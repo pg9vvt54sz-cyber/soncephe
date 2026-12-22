@@ -231,7 +231,7 @@ namespace SonCephe.EditorTools
             var model = (GameObject)PrefabUtility.InstantiatePrefab(fbx, root.transform);
             model.name = "Model";
             model.transform.localPosition = Vector3.zero;
-            model.transform.localRotation = Quaternion.identity;
+            // dönüş sıfırlanmaz: tek kök düğümlü FBX'te (M1911) kök düğümün kendi dönüşü modelin yönüdür; silinirse model yan yatar
             AssignMaterials(model, s.ad);
 
             Vector3 kmin = V(s.kutuMin), kmax = V(s.kutuMax);
@@ -267,7 +267,8 @@ namespace SonCephe.EditorTools
                 if (s.dipcikVar) wm.stock = SCPrefabBuilder.Point(root.transform, "Dipcik", V(s.dipcik));
                 if (s.tetikVar) wm.trigger = SCPrefabBuilder.Point(root.transform, "Tetik", V(s.tetik));
                 if (s.kovanVar) wm.ejection = SCPrefabBuilder.Point(root.transform, "KovanYuvasi", V(s.kovan));
-                float sightZ = SCPaths.WeaponPointTable.TryGetValue(s.ad, out var old) ? old.sight.z : 0f;
+                // eski tablo FBX orijini uzayındadır; model kutuya oturtulurken ölçeklenip kaydırıldı → aynı dönüşüm gez noktasına da uygulanır
+                float sightZ = SCPaths.WeaponPointTable.TryGetValue(s.ad, out var old) ? old.sight.z * model.transform.localScale.z + model.transform.localPosition.z : 0f;
                 wm.sight = SCPrefabBuilder.Point(root.transform, "Nisangah", new Vector3(0f, s.nisangahY, sightZ));
                 if (s.sarjorVar)
                 {

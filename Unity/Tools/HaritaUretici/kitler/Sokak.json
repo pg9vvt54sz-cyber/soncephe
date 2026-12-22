@@ -1,0 +1,21 @@
+{"kit": "Sokak", "atlas": 2048, "alfa": false, "puruz": 0.8, "jpeg": 80, "models": [
+ {"ad": "PH_Ortulu_Araba", "slug": "covered_car", "kat": "arac", "col": "box", "uzunluk": 4.4, "tri": [2200, 6600, 2200, 400], "tile": 1024},
+ {"ad": "PH_Sokak_Lambasi_1", "slug": "street_lamp_01", "kat": "sokak", "col": "box", "olcek": 1.15, "at": ["glass"], "tri": [1200, 3600, 1200, 250], "tile": 256, "isik": [0, 0, 3.265]},
+ {"ad": "PH_Duvar_Lambasi_1", "slug": "street_lamp_02", "kat": "duvar", "col": "none", "olcek": 0.75, "at": ["glass"], "tri": [700, 2100, 700, 150], "tile": 256, "isik": [0, -0.21, 1.07]},
+ {"ad": "PH_Beton_Bariyer_1", "slug": "concrete_road_barrier", "kat": "sokak", "col": "box", "tri": [350, 1000, 350, 80], "tile": 512},
+ {"ad": "PH_Beton_Bariyer_2", "slug": "concrete_road_barrier_02", "kat": "sokak", "col": "box", "tri": [350, 1000, 350, 80], "tile": 512},
+ {"ad": "PH_Yangin_Muslugu", "slug": "fire_hydrant", "nesne": ["fire_hydrant_aged", "fire_hydrant_cap_01_aged", "fire_hydrant_cap_02_aged", "fire_hydrant_cap_03_aged"], "kat": "sokak", "col": "box", "tri": [700, 2100, 700, 150], "tile": 256},
+ {"ad": "PH_Cop_Bidonu", "slug": "metal_trash_can", "nesne": ["metal_trash_can_rust", "metal_trash_can_rust_handle_left", "metal_trash_can_rust_handle_right", "metal_trash_can_rust_lid"], "kat": "sokak", "col": "box", "tri": [600, 1800, 600, 120], "tile": 512},
+ {"ad": "PH_Elektrik_Kutusu_1", "slug": "utility_box_01", "kat": "sokak", "col": "box", "tri": [300, 900, 300, 60], "tile": 512},
+ {"ad": "PH_Elektrik_Kutusu_2", "slug": "utility_box_02", "kat": "sokak", "col": "box", "tri": [350, 1000, 350, 60], "tile": 512},
+ {"ad": "PH_Rogar_Kapagi", "slug": "water_manhole_cover", "kat": "zemin", "col": "none", "tri": [400, 1200, 400, 80], "tile": 256},
+ {"ad": "PH_Eski_Lastik", "slug": "sokak_lastik", "kat": "cop", "col": "none", "tri": [320, 900, 320, 80], "tile": 256},
+ {"ad": "PH_Pasli_Jant", "slug": "sokak_jant", "kat": "cop", "col": "none", "tri": [500, 1500, 500, 100], "tile": 256},
+ {"ad": "PH_Ankesorlu_Telefon", "slug": "korean_public_payphone_01", "kat": "duvar", "col": "box", "tri": [500, 1500, 500, 100], "tile": 256},
+ {"ad": "PH_Sokak_Banki", "slug": "sokak_bank", "kat": "sokak", "col": "box", "tri": [700, 2100, 700, 150], "tile": 256},
+ {"ad": "PH_Klima_Dis_Unite", "slug": "exterior_aircon_unit", "nesne": ["exterior_aircon_unit_rusted"], "at": ["_02"], "kat": "duvar", "col": "box", "tri": [500, 1500, 500, 100], "tile": 512},
+ {"ad": "PH_Demir_Kapi", "slug": "large_iron_gate", "kat": "sokak", "col": "box", "tri": [2500, 7500, 2500, 400], "tile": 256},
+ {"ad": "PH_Piknik_Masasi", "slug": "wooden_picnic_table", "kat": "park", "col": "box", "tri": [600, 1800, 600, 150], "tile": 256},
+ {"ad": "PH_Guvenlik_Kamerasi", "slug": "security_camera_01", "kat": "duvar", "col": "none", "tri": [400, 1200, 400, 80], "tile": 256},
+ {"ad": "PH_Elektrik_Diregi", "slug": "modular_electricity_poles", "kat": "sokak", "col": "box", "yukseklik": 8.5, "tile": 512, "nesne": ["preset_01_pole", "preset_01_cap", "preset_01_connection_large_02", "preset_01_connection_small_02", "preset_01_connection_single_01", "preset_01_fuse_01", "preset_01_fuse_02", "preset_01_transformer_01", "preset_01_transformer_02", "preset_01_ring_large", "preset_01_ring_small", "preset_01_ring_small_01", "preset_01_ring_small_02", "preset_01_ring_small_03"], "tri": [1800, 5400, 1800, 350]}
+]}

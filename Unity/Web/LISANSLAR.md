@@ -18,3 +18,176 @@ AKM, M416, M16, bıçak ve el bombası modelleri proje sahibinin kendi varlıkla
 - Quaternius "Universal Animation Library" (CC0)
 - CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; serbest kullanım)
 Klipler oyunun iskeletine aktarılmıştır (Tools/Animasyon).
+
+## Harita modelleri ve dokuları
+
+Haritadaki hazır modellerin tamamı CC0 (kamu malı) lisanslıdır; atıf zorunlu değildir, kaynaklar teşekkür için yazılmıştır.
+Modeller oyuna uyarlanmıştır: gerçek ölçü, tek doku atlası, ayrıntı düzeyleri, çarpışma kutuları.
+
+### Agac kiti (6 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| PH_Agac_Jakaranda | jacaranda_tree · https://polyhaven.com/a/jacaranda_tree | Poly Haven | CC0 |
+| PH_Agac_Kucuk | tree_small_02 · https://polyhaven.com/a/tree_small_02 | Poly Haven | CC0 |
+| PH_Agac_Kiyi | island_tree_01 · https://polyhaven.com/a/island_tree_01 | Poly Haven | CC0 |
+| PH_Agac_Koknar | fir_tree_01 · https://polyhaven.com/a/fir_tree_01 | Poly Haven | CC0 |
+| PH_Agac_Kuru | island_tree_02 · https://polyhaven.com/a/island_tree_02 | Poly Haven | CC0 |
+| PH_Agac_Yanik | jacaranda_tree · https://polyhaven.com/a/jacaranda_tree | Poly Haven | CC0 |
+
+### Askeri kiti (7 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| OGA_Konteyner_20ft | Container · https://opengameart.org/content/container-0 | rubberduck | CC0 |
+| OGA_Hesco_Kum | Hesco box · https://opengameart.org/content/hesco-box | Yughues (Nobiax) | CC0 |
+| OGA_Hesco_Tas | Hesco box · https://opengameart.org/content/hesco-box | Yughues (Nobiax) | CC0 |
+| OGA_T_Duvar | Concrete barriers · https://opengameart.org/content/concrete-barriers | Yughues (Nobiax) | CC0 |
+| OGA_Beton_Kup | Concrete barriers · https://opengameart.org/content/concrete-barriers | Yughues (Nobiax) | CC0 |
+| OGA_Tetrapod | Concrete barriers · https://opengameart.org/content/concrete-barriers | Yughues (Nobiax) | CC0 |
+| OGA_Beton_Cit_PO2 | Post-soviet fence PO-2 and grate · https://opengameart.org/content/post-soviet-fence-po-2-and-grate | Mixazzz (Khludeev M.) | CC0 |
+
+### Bitki kiti (12 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| PH_Egrelti_2 | fern_02 · https://polyhaven.com/a/fern_02 | Rob Tuytel, Rico Cilliers | CC0 |
+| PH_Egrelti_1 | fern_02 · https://polyhaven.com/a/fern_02 | Rob Tuytel, Rico Cilliers | CC0 |
+| PH_Cim_1 | grass_medium_02 · https://polyhaven.com/a/grass_medium_02 | Rico Cilliers | CC0 |
+| PH_Cim_2 | grass_medium_01 · https://polyhaven.com/a/grass_medium_01 | Rob Tuytel, Rico Cilliers | CC0 |
+| PH_Cim_3 | grass_medium_01 · https://polyhaven.com/a/grass_medium_01 | Rob Tuytel, Rico Cilliers | CC0 |
+| PH_Cali_Sik_1 | shrub_02 · https://polyhaven.com/a/shrub_02 | Rico Cilliers | CC0 |
+| PH_Cali_Seyrek_1 | shrub_02 · https://polyhaven.com/a/shrub_02 | Rico Cilliers | CC0 |
+| PH_Funda_1 | wild_rooibos_bush · https://polyhaven.com/a/wild_rooibos_bush | James Ray Cock, Jenelle van Heerden | CC0 |
+| PH_Cali_Alcak_1 | shrub_03 · https://polyhaven.com/a/shrub_03 | Rico Cilliers | CC0 |
+| PH_Isirgan_1 | nettle_plant · https://polyhaven.com/a/nettle_plant | Rob Tuytel, Rico Cilliers | CC0 |
+| PH_Cicekli_Ot_1 | periwinkle_plant · https://polyhaven.com/a/periwinkle_plant | Amal Kumar | CC0 |
+| PH_Tel_Cit_1 | modular_chainlink_fence · https://polyhaven.com/a/modular_chainlink_fence | James Ray Cock, Amal Kumar | CC0 |
+
+### Doga kiti (15 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| PH_Kaya_Dev_1 | doga_boulder_01 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Blok_1 | doga_namaq_03 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Yassi_1 | doga_namaq_05 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Orta_1 | doga_rock_07 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Yosunlu_1 | doga_moss1_r04 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Yosunlu_2 | doga_moss1_r02 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Yosunlu_3 | doga_moss2_r13 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kaya_Yosunlu_4 | doga_moss2_r10 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Tas_Yosunlu_1 | doga_moss2_r08 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Tas_Yassi_1 | doga_rock_09 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Tas_Kucuk_1 | doga_stone_01 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kutuk_1 | doga_stump_01 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Kutuk_2 | doga_stump_02 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Govde_Devrik_1 | doga_trunk_01 · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Govde_Devrik_2 | doga_trunk_02 · https://polyhaven.com/models | Poly Haven | CC0 |
+
+### Esya kiti (16 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| PH_Varil_Patlayici | Barrel_01 · https://polyhaven.com/a/Barrel_01 | Jorge Camacho | CC0 |
+| PH_Varil_Plastik | Barrel_02 · https://polyhaven.com/a/Barrel_02 | Jorge Camacho | CC0 |
+| PH_Varil_Mavi | barrel_03 · https://polyhaven.com/a/barrel_03 | Serhii Khromov | CC0 |
+| PH_Sandik_Ahsap_1 | wooden_crate_01 · https://polyhaven.com/a/wooden_crate_01 | James Ray Cock | CC0 |
+| PH_Sandik_Ahsap_2 | wooden_crate_02 · https://polyhaven.com/a/wooden_crate_02 | James Ray Cock, Jurita Burger | CC0 |
+| PH_Sandik_Askeri_1 | old_military_crate · https://polyhaven.com/a/old_military_crate | Jack Mava | CC0 |
+| PH_Sandik_Askeri_2 | wooden_military_crate · https://polyhaven.com/a/wooden_military_crate | Prabhjinder Singh | CC0 |
+| PH_Cephane_Kutusu | ammo_box · https://polyhaven.com/a/ammo_box | DanKit | CC0 |
+| PH_Ilkyardim_Kutusu | medical_box · https://polyhaven.com/a/medical_box | Ulan Cabanilla | CC0 |
+| PH_Alet_Sandigi | metal_tool_chest · https://polyhaven.com/a/metal_tool_chest | Yann Kervran, John Hutcheson | CC0 |
+| PH_Bidon_Yesil | metal_jerrycan_green · https://polyhaven.com/a/metal_jerrycan_green | Ulan Cabanilla | CC0 |
+| PH_Cimento_Torbasi | cement_bag · https://polyhaven.com/a/cement_bag | PierreB3D | CC0 |
+| PH_Jenerator | portable_generator · https://polyhaven.com/a/portable_generator | James Ray Cock | CC0 |
+| PH_Projektor_Ayakli | flood_lights · https://polyhaven.com/a/flood_lights | James Ray Cock | CC0 |
+| PH_Cop_Torbasi | trashbag · https://polyhaven.com/a/trashbag | Benny Weimer | CC0 |
+| PH_Merdiven_Ahsap | wooden_ladder · https://polyhaven.com/a/wooden_ladder | Miroslav Turura | CC0 |
+
+### Mobilya kiti (16 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| PH_Kanepe_1 | sofa_02 · https://polyhaven.com/a/sofa_02 | Poly Haven | CC0 |
+| PH_Koltuk_1 | modern_arm_chair_01 · https://polyhaven.com/a/modern_arm_chair_01 | Poly Haven | CC0 |
+| PH_Yemek_Masasi_1 | dining_table · https://polyhaven.com/a/dining_table | Poly Haven | CC0 |
+| PH_Sandalye_1 | painted_wooden_chair_01 · https://polyhaven.com/a/painted_wooden_chair_01 | Poly Haven | CC0 |
+| PH_Sandalye_2 | plastic_monobloc_chair_01 · https://polyhaven.com/a/plastic_monobloc_chair_01 | Poly Haven | CC0 |
+| PH_Yatak_1 | vintage_day_bed · https://polyhaven.com/a/vintage_day_bed | Poly Haven | CC0 |
+| PH_Yatak_2 | old_bed_frame · https://polyhaven.com/a/old_bed_frame | Poly Haven | CC0 |
+| PH_Dolap_1 | painted_wooden_cabinet · https://polyhaven.com/a/painted_wooden_cabinet | Poly Haven | CC0 |
+| PH_Kitaplik_1 | wooden_bookshelf_worn · https://polyhaven.com/a/wooden_bookshelf_worn | Poly Haven | CC0 |
+| PH_Metal_Raf_1 | steel_frame_shelves_01 · https://polyhaven.com/a/steel_frame_shelves_01 | Poly Haven | CC0 |
+| PH_Komodin_1 | painted_wooden_nightstand · https://polyhaven.com/a/painted_wooden_nightstand | Poly Haven | CC0 |
+| PH_Televizyon_1 | television_02 · https://polyhaven.com/a/television_02 | Poly Haven | CC0 |
+| PH_Okul_Sirasi_1 | SchoolDesk_01 · https://polyhaven.com/a/SchoolDesk_01 | Poly Haven | CC0 |
+| PH_Okul_Sandalyesi_1 | SchoolChair_01 · https://polyhaven.com/a/SchoolChair_01 | Poly Haven | CC0 |
+| PH_Ofis_Masasi_1 | metal_office_desk · https://polyhaven.com/a/metal_office_desk | Poly Haven | CC0 |
+| PH_Tekerlekli_Sandalye_1 | wheelchair_01 · https://polyhaven.com/a/wheelchair_01 | Poly Haven | CC0 |
+
+### Sokak kiti (19 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| PH_Ortulu_Araba | covered_car · https://polyhaven.com/a/covered_car | Poly Haven | CC0 |
+| PH_Sokak_Lambasi_1 | street_lamp_01 · https://polyhaven.com/a/street_lamp_01 | Poly Haven | CC0 |
+| PH_Duvar_Lambasi_1 | street_lamp_02 · https://polyhaven.com/a/street_lamp_02 | Poly Haven | CC0 |
+| PH_Beton_Bariyer_1 | concrete_road_barrier · https://polyhaven.com/a/concrete_road_barrier | Poly Haven | CC0 |
+| PH_Beton_Bariyer_2 | concrete_road_barrier_02 · https://polyhaven.com/a/concrete_road_barrier_02 | Poly Haven | CC0 |
+| PH_Yangin_Muslugu | fire_hydrant · https://polyhaven.com/a/fire_hydrant | Poly Haven | CC0 |
+| PH_Cop_Bidonu | metal_trash_can · https://polyhaven.com/a/metal_trash_can | Poly Haven | CC0 |
+| PH_Elektrik_Kutusu_1 | utility_box_01 · https://polyhaven.com/a/utility_box_01 | Poly Haven | CC0 |
+| PH_Elektrik_Kutusu_2 | utility_box_02 · https://polyhaven.com/a/utility_box_02 | Poly Haven | CC0 |
+| PH_Rogar_Kapagi | water_manhole_cover · https://polyhaven.com/a/water_manhole_cover | Poly Haven | CC0 |
+| PH_Eski_Lastik | sokak_lastik · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Pasli_Jant | sokak_jant · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Ankesorlu_Telefon | korean_public_payphone_01 · https://polyhaven.com/a/korean_public_payphone_01 | Poly Haven | CC0 |
+| PH_Sokak_Banki | sokak_bank · https://polyhaven.com/models | Poly Haven | CC0 |
+| PH_Klima_Dis_Unite | exterior_aircon_unit · https://polyhaven.com/a/exterior_aircon_unit | Poly Haven | CC0 |
+| PH_Demir_Kapi | large_iron_gate · https://polyhaven.com/a/large_iron_gate | Poly Haven | CC0 |
+| PH_Piknik_Masasi | wooden_picnic_table · https://polyhaven.com/a/wooden_picnic_table | Poly Haven | CC0 |
+| PH_Guvenlik_Kamerasi | security_camera_01 · https://polyhaven.com/a/security_camera_01 | Poly Haven | CC0 |
+| PH_Elektrik_Diregi | modular_electricity_poles · https://polyhaven.com/a/modular_electricity_poles | Poly Haven | CC0 |
+
+### Yikinti kiti (11 model)
+
+| Oyundaki ad | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| OGA_Yikik_Bina_1 | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Moloz_Buyuk | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Moloz_Orta | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Moloz_Kucuk | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Yikik_Duvar_1 | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Yikik_Duvar_2 | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Yikik_Duvar_3 | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Egik_Doseme | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Devrik_Kolon | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Beton_Blok_1 | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+| OGA_Beton_Blok_2 | Destroyed City Assets · https://opengameart.org/content/destroyed-city-assets | Fleurman | CC0 |
+
+### Zemin ve duvar dokuları (Poly Haven, CC0)
+
+| Oyundaki ad | Kaynak | Yapan |
+|---|---|---|
+| yol | https://polyhaven.com/a/asphalt_02 | Rob Tuytel |
+| kaldirim | https://polyhaven.com/a/concrete_pavers | Amal Kumar |
+| beton | https://polyhaven.com/a/concrete_wall_008 | Charlotte Baglioni, Dario Barresi |
+| siva | https://polyhaven.com/a/white_stucco | Amal Kumar |
+| siva | https://polyhaven.com/a/red_brick_03 | Rob Tuytel |
+| tugla | https://polyhaven.com/a/red_brick_03 | Rob Tuytel |
+| cati | https://polyhaven.com/a/clay_roof_tiles_03 | Amal Kumar |
+| ahsap_zemin | https://polyhaven.com/a/wood_floor | Dimitrios Savva |
+| fayans | https://polyhaven.com/a/floor_tiles_08 | Rob Tuytel |
+| ic_duvar | https://polyhaven.com/a/painted_plaster_wall | Amal Kumar |
+| zemin_cim | https://polyhaven.com/a/grass_ground | Charlotte Baglioni |
+| moloz | https://polyhaven.com/a/rubble | Amal Kumar |
+| kabuk | https://polyhaven.com/a/pine_bark | Dimitrios Savva |
+| zemin_toprak | https://polyhaven.com/a/brown_mud_dry | Rob Tuytel |
+| yanik | https://polyhaven.com/a/burned_ground_01 | Rob Tuytel |
+| metal_pas | https://polyhaven.com/a/rusty_metal_05 | Amal Kumar |
+
+### Yapay zekâ ile üretilen modeller (Tripo AI, proje sahibinin hesabı)
+
+Harabe_Apt_1/2/3, Harabe_Ev_1, Tugla_Bina_1, Depo_Tripo_1, Su_Kulesi_1, Ucak_Enkaz_1, Tank_Enkaz_1, Kamyon_Enkaz_1, Otobus_Enkaz_1,
+Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1, ZirhliArac, AskeriKamyon, NakliyeUcagi. Ayrıntı: Belgeler/KREDI_DEFTERI.md

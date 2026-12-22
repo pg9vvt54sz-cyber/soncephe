@@ -1,0 +1,16 @@
+{"kit": "Bitki", "atlas": 2048, "alfa": true, "puruz": 0.9,
+ "_not": "PH_Egrelti_2 BASTA kalmali: ph_kit.py ilk modelde hic decimate yapilmazsa o modelin FBX dosyasini bos yaziyor (kartlar decimate edilmez).",
+ "models": [
+ {"ad": "PH_Egrelti_2", "slug": "fern_02", "nesne": ["fern_02_b"], "kat": "ot", "col": "none", "olcek": 1.2, "tri": [700, 2100, 700, 0], "tile": 512},
+ {"ad": "PH_Egrelti_1", "slug": "fern_02", "nesne": ["fern_02_a"], "kat": "ot", "col": "none", "olcek": 1.5, "tri": [700, 2100, 700, 0], "tile": 512},
+ {"ad": "PH_Cim_1", "slug": "kart_cim_1", "kat": "cim", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Cim_2", "slug": "kart_cim_2", "kat": "cim", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Cim_3", "slug": "kart_cim_3", "kat": "cim", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Cali_Sik_1", "slug": "kart_cali_sik_1", "kat": "cali", "col": "none", "tri": [16, 16, 16, 0], "tile": 1024},
+ {"ad": "PH_Cali_Seyrek_1", "slug": "kart_cali_2", "kat": "cali", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Funda_1", "slug": "kart_funda_1", "kat": "cali", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Cali_Alcak_1", "slug": "kart_cali_alcak_1", "kat": "cali", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Isirgan_1", "slug": "kart_isirgan_1", "kat": "ot", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Cicekli_Ot_1", "slug": "kart_cicek_1", "kat": "ot", "col": "none", "tri": [16, 16, 16, 0], "tile": 512},
+ {"ad": "PH_Tel_Cit_1", "slug": "cit_tel_1", "kat": "cit", "col": "box", "tri": [200, 200, 200, 0], "tile": 512}
+]}

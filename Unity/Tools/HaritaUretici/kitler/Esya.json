@@ -1,0 +1,18 @@
+{"kit": "Esya", "atlas": 2048, "alfa": false, "puruz": 0.8, "models": [
+ {"ad": "PH_Varil_Patlayici", "slug": "Barrel_01", "kat": "sanayi", "col": "box", "yukseklik": 0.88, "tri": [600, 1800, 600, 150], "tile": 512},
+ {"ad": "PH_Varil_Plastik", "slug": "Barrel_02", "kat": "sanayi", "col": "box", "yukseklik": 0.88, "tri": [500, 1500, 500, 125], "tile": 512},
+ {"ad": "PH_Varil_Mavi", "slug": "barrel_03", "kat": "sanayi", "col": "box", "yukseklik": 0.9, "tri": [700, 2100, 700, 175], "tile": 512},
+ {"ad": "PH_Sandik_Ahsap_1", "slug": "wooden_crate_01", "kat": "sanayi", "col": "box", "tri": [400, 1200, 400, 100], "tile": 512},
+ {"ad": "PH_Sandik_Ahsap_2", "slug": "wooden_crate_02", "kat": "sanayi", "col": "box", "tri": [400, 1200, 400, 100], "tile": 512},
+ {"ad": "PH_Sandik_Askeri_1", "slug": "old_military_crate", "kat": "askeri", "col": "box", "tri": [450, 1350, 450, 112], "tile": 512},
+ {"ad": "PH_Sandik_Askeri_2", "slug": "wooden_military_crate", "kat": "askeri", "col": "box", "tri": [450, 1350, 450, 112], "tile": 512},
+ {"ad": "PH_Cephane_Kutusu", "slug": "ammo_box", "kat": "ganimet", "col": "box", "tri": [260, 780, 260, 65], "tile": 512},
+ {"ad": "PH_Ilkyardim_Kutusu", "slug": "medical_box", "kat": "ganimet", "col": "box", "tri": [260, 780, 260, 65], "tile": 512},
+ {"ad": "PH_Alet_Sandigi", "slug": "metal_tool_chest", "kat": "ganimet", "col": "box", "tri": [450, 1350, 450, 112], "tile": 512},
+ {"ad": "PH_Bidon_Yesil", "slug": "metal_jerrycan_green", "kat": "askeri", "col": "box", "nesne": ["metal_jerrycan_green_body"], "yukseklik": 0.47, "tri": [400, 1200, 400, 100], "tile": 512},
+ {"ad": "PH_Cimento_Torbasi", "slug": "cement_bag", "kat": "sanayi", "col": "box", "tri": [200, 600, 200, 60], "tile": 512},
+ {"ad": "PH_Jenerator", "slug": "portable_generator", "kat": "askeri", "col": "box", "at": ["glass"], "tri": [1600, 4800, 1600, 400], "tile": 512},
+ {"ad": "PH_Projektor_Ayakli", "slug": "flood_lights", "kat": "askeri", "col": "box", "at": ["glass"], "isik": [-0.05, -0.08, 1.57], "tri": [700, 2100, 700, 175], "tile": 512},
+ {"ad": "PH_Cop_Torbasi", "slug": "trashbag", "kat": "sokak", "col": "none", "tri": [300, 900, 300, 75], "tile": 512},
+ {"ad": "PH_Merdiven_Ahsap", "slug": "wooden_ladder", "kat": "sanayi", "col": "none", "tri": [350, 1050, 350, 87], "tile": 512}
+]}

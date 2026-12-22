@@ -1,0 +1,9 @@
+{"kit": "Askeri", "atlas": 2048, "alfa": false, "puruz": 0.85, "models": [
+ {"ad": "OGA_Konteyner_20ft", "slug": "konteyner", "kat": "askeri", "col": "box", "olcek": 1.0, "tri": [308, 308, 150, 60], "tile": 1024},
+ {"ad": "OGA_Hesco_Kum", "slug": "hesco", "nesne": ["hesco_kum"], "kat": "askeri", "col": "box", "yukseklik": 1.37, "tri": [306, 306, 150, 60], "tile": 1024},
+ {"ad": "OGA_Hesco_Tas", "slug": "hesco", "nesne": ["hesco_tas"], "kat": "askeri", "col": "box", "yukseklik": 1.37, "tri": [306, 306, 150, 60], "tile": 1024},
+ {"ad": "OGA_T_Duvar", "slug": "t_duvar", "kat": "askeri", "col": "box", "yukseklik": 3.6, "tri": [464, 464, 230, 90], "tile": 512},
+ {"ad": "OGA_Beton_Kup", "slug": "beton_kup", "kat": "askeri", "col": "box", "olcek": 0.016, "tri": [172, 172, 90, 40], "tile": 512},
+ {"ad": "OGA_Tetrapod", "slug": "tetrapod", "kat": "askeri", "col": "box", "olcek": 0.015, "tri": [292, 292, 150, 60], "tile": 512},
+ {"ad": "OGA_Beton_Cit_PO2", "slug": "po2_cit", "kat": "askeri", "col": "box", "yukseklik": 2.5, "tri": [60, 60, 60, 30], "tile": 512}
+]}

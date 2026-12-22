@@ -124,13 +124,23 @@ namespace SonCephe.Items
         }
 
         /// <summary>Silahı yuvaya koyar; yuvadaki eski silah yere bırakılır.</summary>
-        public bool EquipWeapon(ItemDefinition def, WeaponSlot slot)
+        public bool EquipWeapon(ItemDefinition def, WeaponSlot slot) => EquipWeapon(def, slot, -1);
+
+        /// <param name="magazine">Yerden alınan silahın şarjöründeki mermi (-1 = dolu şarjör).</param>
+        public bool EquipWeapon(ItemDefinition def, WeaponSlot slot, int magazine)
         {
             if (weapons == null || def == null || def.weaponPrefab == null) return false;
             bool hadNothingInHand = weapons.CurrentWeapon == null;
             bool wasCurrent = weapons.CurrentSlotIndex == (int)slot;
             DropWeapon(slot, false);
             weapons.Give(def.weaponPrefab, slot);
+            // yere bırakılırken şarjörde kalan mermi geri yazılır (kuşanmadan önce: WeaponController dolu şarjör yazmasın)
+            var inst = weapons.GetSlot(slot);
+            if (magazine >= 0 && inst != null)
+            {
+                var wc = GetComponent<WeaponController>();
+                if (wc != null) wc.SetMagazine(inst, magazine);
+            }
             if (hadNothingInHand || wasCurrent) weapons.EquipImmediate((int)slot);
             Changed?.Invoke();
             return true;
@@ -143,8 +153,15 @@ namespace SonCephe.Items
             var w = weapons.Take(slot);
             if (w == null) return false;
             var def = Def(w.weaponId);
+            // şarjördeki mermi yerdeki eşyaya yazılır: boş silahı bırakıp almak dolu şarjör vermez
+            var wc = GetComponent<WeaponController>();
+            int mag = wc != null && wc.HasMagazine(w) ? wc.GetMagazine(w) : -1;
             Destroy(w.gameObject);
-            if (def != null) WorldItem.Spawn(def, 1, DropPoint(), Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 90f));
+            if (def != null)
+            {
+                var wi = WorldItem.Spawn(def, 1, DropPoint(), Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 90f));
+                if (wi != null) wi.magazine = mag;
+            }
             if (notify) Changed?.Invoke();
             return true;
         }
@@ -213,9 +230,10 @@ namespace SonCephe.Items
             int taken = 0;
             if (def.IsWeapon)
             {
-                var slot = forcedSlot.HasValue && (IsLongGunSlot(forcedSlot.Value) == IsLongGunSlot(def.weaponSlot) || forcedSlot.Value == def.weaponSlot)
+                // zorlanan yuva yalnız silahın kendi yuvasıysa ya da ikisi de uzun silah yuvasıysa geçerlidir (tabanca bıçak yuvasına girmez)
+                var slot = forcedSlot.HasValue && (forcedSlot.Value == def.weaponSlot || (IsLongGunSlot(forcedSlot.Value) && IsLongGunSlot(def.weaponSlot)))
                     ? forcedSlot.Value : TargetSlotFor(def);
-                if (EquipWeapon(def, slot)) taken = 1;
+                if (EquipWeapon(def, slot, wi.magazine)) taken = 1;
             }
             else if (def.IsEquipment)
             {
