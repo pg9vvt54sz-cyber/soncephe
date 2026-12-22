@@ -279,3 +279,5 @@ test.html üretimi `testler/testhtml.py`; derleme `vps_build.sh`. Kalan: telefon
 Kod: site/*.js (depoda Gelistirme/WebOyun). Yeni modül sandik.js. Ayarlar hesapta: game.js hesapVeri()/ayarAl(); sunucuda ID ile giriş gidIdx.
 Harita 824 × 1.804 m (WORLD, sehir.js HALFZ); boş ormanlar mahalle/apartman oldu; Unity şehri eski düzende.
 Uygulama sürümü 20.0-1 (uygulama/surum.txt değişince APK + imzasız IPA derlenir). Kalan: telefon geri bildirimi.
+
+## v21 (2026-12-22): web + sunucu tamam. Sıradaki: IPA/APK derlemesini izle, telefondan gelen geri bildirim, düşman yapay zekâsını sunucuya taşıma.

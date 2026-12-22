@@ -350,3 +350,23 @@ Hepsi Chromium'da, yazılımsal çizimle. Gerçek iPhone/Android'de denenmedi.
 
 (*) Yavaş test makinesinde geri sayım farkı bir koşuda 0,17 sn, sınır 0,15 sn idi; önceki sürümde de 0,21 sn ölçülmüştü.
 İlk koşuda yağma listesi farkı görüldü, ikinci koşuda fark çıkmadı; nedeni kesinleşmedi, izlenecek.
+
+## v21 – Mobil optimizasyon, otomatik gece görüşü, yeni HUD, ağ (2026-12-22)
+
+Bulunan gerçek kasma nedenleri ve düzeltmeler (yazılımsal ekran kartlı test ortamında ölçüldü, telefonda değil):
+- Sahne kökü her karede ~27.900 nesneyi zorla yeniden hesaplatıyordu (sabit şehir + 55 m ötedeki gizli eşyalar). Artık ~2.560 nesne: 7,42 ms → 0,34 ms/kare.
+- Yeni gölgelendiriciler maç içinde derleniyordu (anlık donma). Maç öncesi hazırlanıyor: girişten sonra 19 → 4, çatışma sırasında 7 → 0 derleme.
+- "Modeller yükleniyor…" sonsuza kadar kalabiliyordu: duran indirme fark edilmiyordu ve başarısız dosya bir daha denenmiyordu. Artık 15 sn veri gelmezse kesilir, 3 kez denenir, hata + TEKRAR DENE çıkar. Bozuk model yerine vekil model konur.
+- Lobi için indirilen 21 MB → 13 MB (seçilmeyen karakter ve köpek sonra iner). İlerleme çubuğu gerçek bayt.
+- Oyun güncellenince bütün modeller (90 MB) yeniden iniyordu; artık yalnız değişen dosya (agir.json özeti).
+Ağ:
+- Sunucu yalnız değişen alanları yollar: oyuncu başına 17,5 → 6,5 KB/sn. 40 oyuncu: tek çekirdeğin %4,6'sı; 200 oyuncu: %11,4, 81 MB bellek (bu makinede, sahte istemcilerle).
+- Zayıf hatta paket birikmez, en son durum gider. Hareketsiz oyuncu daha seyrek yollar.
+- Diğer oyuncular iki paket arasında oynatılır (ara.js, 90–320 ms gecikme): %8 kayıplı hatta bile geri sıçrama yok.
+- Kopan oyuncu aynı maça döner; dönen lider önce güncel durumu öğrenir (ölü düşman dirilmez).
+- Hata: takım liderinin başlangıç noktası sınır dışında kalıp kırpılınca arkadaşlarda farklı yağma/rehine oluşuyordu. Düzeltildi.
+Gece görüşü: kasktaki dörtlü gözlük modelden ayrıldı (Tripo kredisi yok), karanlıkta kendiliğinden iner, mercek ışığı yanar, gündüz kalkar; takımda eşitlenir. Yeşil görüntü ton eşlemede yapılır, ek çizim yok. Saat sunucudan gelir, herkeste aynıdır (gündüz 13 dk, gece 7 dk).
+HUD: oyunun kendi askerinden üretilen simgeler, tek yerleşim, gerçek MS göstergesi, isim değiştirme düzeltmesi, köpek satırı kaldırıldı.
+Testler: ad 9/9, HUD düzenleyici, 7 ekran boyu çakışmasız, koşma 19/19, sandık 12/12, çanta 8/8, kopma/dönme 11/11, gece eşitleme 5/5, yükleme 2/2+2/2+3/3, hesap 8/8, giriş, eğilme, araç, ayak kayması %5–10.
+Kalan: düşman yapay zekâsı ve hasar hâlâ takımın lider telefonunda hesaplanır, sunucuda değil. Gerçek telefon FPS/ısı/pil ölçümü yapılmadı. Unity projesi bu sürümde değişmedi.
+Tripo: 0 kredi.

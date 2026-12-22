@@ -82,10 +82,20 @@ const rooms = new Map(); // ad -> Set(conn)
 const bcT = new Map();
 const ROOM_RE = /^[a-z0-9][a-z0-9_.-]{0,47}$/;
 function roomJoin(c, name) { let r = rooms.get(name); if (!r) rooms.set(name, r = new Set()); r.add(c); c.rooms.add(name); scheduleBroadcast(name); }
-function roomLeave(c, name) { const r = rooms.get(name); c.rooms.delete(name); c.pres.delete(name); if (!r) return; r.delete(c); if (!r.size) { rooms.delete(name); hakemler.delete(name); return; } scheduleBroadcast(name); }
-function scheduleBroadcast(name) { if (bcT.has(name)) return; bcT.set(name, setTimeout(() => { bcT.delete(name); broadcast(name); }, 40)); }
-function broadcast(name) { const r = rooms.get(name); if (!r) return; const peers = []; for (const c of r) { if (peers.length >= 256) break; peers.push({ peer: c.peer, by: c.id, presence: c.pres.get(name) || {} }); }
-  const msg = JSON.stringify({ t: 'peers', room: name, peers, hk: hakemler.get(name)?.yayin }); for (const c of r) if (c.ws.readyState === 1) c.ws.send(msg); }
+function roomLeave(c, name) { const r = rooms.get(name); c.rooms.delete(name); c.pres.delete(name); c.taban.delete(name); if (!r) return; r.delete(c); if (!r.size) { rooms.delete(name); hakemler.delete(name); sonYayin.delete(name); return; } scheduleBroadcast(name); }
+// Lobi kalabalıklaştıkça daha seyrek yayılır (herkese herkesin bilgisi gider); takım odaları 40 ms'de bir.
+function scheduleBroadcast(name) { if (bcT.has(name)) return; bcT.set(name, setTimeout(() => { bcT.delete(name); broadcast(name); }, name ? 40 : Math.min(1500, 60 + (rooms.get('')?.size || 0) * 10))); }
+// Fark yayını: yeni istemcilere yalnız değişen alanlar gider ({t:'pd'}). İlk mesaj, eski istemciler ve geride kalanlar tam liste ({t:'peers'}) alır.
+const sonYayin = new Map(); // oda -> { u: Map(peer -> Map(alan -> json)), hk, no }
+const duz = p => { const m = new Map(); for (const k in p) { const v = p[k]; if (v && typeof v === 'object' && !Array.isArray(v) && k !== 'u') { m.set(k, '{}'); for (const a in v) m.set(k + '.' + a, JSON.stringify(v[a])); } else m.set(k, JSON.stringify(v)); } return m; };
+function broadcast(name) { const r = rooms.get(name); if (!r) return; const L = []; for (const c of r) { if (L.length >= 256) break; L.push(c); }
+  const e = sonYayin.get(name) || { u: new Map(), hk: '', no: 0 }, y = { u: new Map(), hk: JSON.stringify(hakemler.get(name)?.yayin) || '', no: e.no + 1 }, d = [];
+  for (const c of L) { const a = duz(c.pres.get(name) || {}), b = e.u.get(c.peer); y.u.set(c.peer, a); let g = '', x = []; for (const [k, v] of a) if (!b || b.get(k) !== v) g += (g ? ',' : '') + JSON.stringify(k) + ':' + v; if (b) for (const k of b.keys()) if (!a.has(k)) x.push(k);
+    if (!b || g || x.length) d.push(`{"p":"${c.peer}"${b ? '' : `,"by":${JSON.stringify(c.id)}`},"d":{${g}}${x.length ? ',"x":' + JSON.stringify(x) : ''}}`); }
+  const git = [...e.u.keys()].filter(k => !y.u.has(k)); sonYayin.set(name, y);
+  const fark = `{"t":"pd","room":${JSON.stringify(name)},"d":[${d}]${git.length ? ',"git":' + JSON.stringify(git) : ''}${y.hk !== e.hk ? ',"hk":' + (y.hk || 'null') : ''}}`, bos = !d.length && !git.length && y.hk === e.hk; let tam = null;
+  for (const c of r) { if (c.ws.readyState !== 1) continue; if (c.ws.bufferedAmount > 131072) { c.taban.delete(name); continue; } // yavaş bağlantı: birikme yerine sonraki turda tam liste
+    if (c.fark && c.taban.get(name) === e.no) { if (!bos) c.ws.send(fark); } else c.ws.send(tam ??= JSON.stringify({ t: 'peers', room: name, peers: L.map(q => ({ peer: q.peer, by: q.id, presence: q.pres.get(name) || {} })), hk: hakemler.get(name)?.yayin })); c.taban.set(name, y.no); } }
 // Hakem: yaralı arkadaşı kaldırmayı sunucu doğrular. Kurallar: ikisi de aynı maçta ve hayatta, hedef gerçekten yaralı,
 // aradaki mesafe < 4,5 m, en az 3,5 sn kesintisiz, her oyuncu maçta yalnız bir kez kaldırılabilir.
 const hakemler = new Map(); // oda -> { mi, bas: Map(kurtaran>hedef -> ms), yayin: { mi, kal: { gid: { k: kurtaran, t } } } }
@@ -107,7 +117,7 @@ const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 32 * 1024 });
 wss.on('connection', (ws, req) => {
   const ra = String(req.socket.remoteAddress || ''), local = /^(::ffff:)?127\.0\.0\.1$|^::1$/.test(ra); // yalnız yerel ters vekil (Caddy/nginx) X-Forwarded-For gönderebilir
   const ip = local && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',').pop().trim() : ra;
-  const c = { ws, ip, tok: null, id: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), alive: true, tokens: 80, last: Date.now() };
+  const c = { ws, ip, tok: null, id: null, peer: crypto.randomBytes(8).toString('hex'), rooms: new Set(), pres: new Map(), taban: new Map(), fark: false, alive: true, tokens: 80, last: Date.now() };
   ws.on('pong', () => { c.alive = true; });
   ws.on('message', (raw, ikili) => {
     if (ikili) { // takım sesi: aynı takım odasındakilere aktarılır, kaydedilmez. [8 bayt gönderen][paket]
@@ -116,10 +126,11 @@ wss.on('connection', (ws, req) => {
     // basit hız sınırı: saniyede ~40 mesaj, 80'lik patlama
     const now = Date.now(); c.tokens = Math.min(80, c.tokens + (now - c.last) * 0.04); c.last = now; if (c.tokens < 1) return; c.tokens--;
     let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
-    if (m.t === 'hello') { if (c.id || typeof m.tok !== 'string' || !/^[0-9a-f]{32,128}$/.test(m.tok)) return; c.tok = m.tok; c.id = crypto.createHash('sha256').update('soncephe:' + m.tok).digest('hex').slice(0, 24); const ak = tokIdx.get(m.tok), a = ak && accounts[ak]; send(c, { t: 'welcome', id: c.id, peer: c.peer, acct: a ? { ad: a.ad, prof: a.prof || null } : null }); roomJoin(c, ''); return; }
+    if (m.t === 'hello') { if (c.id || typeof m.tok !== 'string' || !/^[0-9a-f]{32,128}$/.test(m.tok)) return; c.fark = m.v >= 2; c.tok = m.tok; c.id = crypto.createHash('sha256').update('soncephe:' + m.tok).digest('hex').slice(0, 24); const ak = tokIdx.get(m.tok), a = ak && accounts[ak]; send(c, { t: 'welcome', id: c.id, peer: c.peer, acct: a ? { ad: a.ad, prof: a.prof || null } : null }); roomJoin(c, ''); return; }
     if (!c.id) return;
     const ack = (ok, code, msg, data) => m.id && send(c, { t: 'ack', id: m.id, ok, code, msg, data });
     switch (m.t) {
+      case 'ping': { if (Number.isFinite(m.c)) send(c, { t: 'pong', c: m.c, s: Date.now() }); return; } // MS göstergesi
       case 'pres': { const name = typeof m.room === 'string' ? m.room : ''; if (!c.rooms.has(name) || !m.data || typeof m.data !== 'object') return; if (JSON.stringify(m.data).length > 4096) return; c.pres.set(name, m.data); hakem(c, name); scheduleBroadcast(name); return; }
       case 'join': { if (typeof m.room !== 'string' || !ROOM_RE.test(m.room) || c.rooms.size >= 17) return; roomJoin(c, m.room); return; }
       case 'leave': { if (typeof m.room === 'string' && m.room) roomLeave(c, m.room); return; }

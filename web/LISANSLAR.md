@@ -191,3 +191,9 @@ Modeller oyuna uyarlanmıştır: gerçek ölçü, tek doku atlası, ayrıntı d�
 
 Harabe_Apt_1/2/3, Harabe_Ev_1, Tugla_Bina_1, Depo_Tripo_1, Su_Kulesi_1, Ucak_Enkaz_1, Tank_Enkaz_1, Kamyon_Enkaz_1, Otobus_Enkaz_1,
 Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1, ZirhliArac, AskeriKamyon, NakliyeUcagi. Ayrıntı: Belgeler/KREDI_DEFTERI.md
+
+## Yazı tipleri
+- Barlow, Barlow Condensed (Jeremy Tribby) ve Oswald (Vernon Adams vd.): SIL Open Font License 1.1, @fontsource paketleri.
+
+## Maç içi ikonlar
+- `img/hud.webp`: bu oyunun kendi 3B asker, silah ve teçhizat modellerinden üretildi; başka oyundan dosya kullanılmadı.

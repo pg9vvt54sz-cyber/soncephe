@@ -13,8 +13,6 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="img/ikon192.png">
 <meta name="claude:search" content="SON CEPHE, tarayıcıda oynanan üçüncü şahıs savaş oyunu. Gün batımında yıkık bir şehre paraşütle iniyorsun, terörist botlarla ve gece çıkan zombilerle savaşıyorsun; köpeğin seni takip ediyor, zırhlı araç ve kamyon kullanılabiliyor. Lobi, karakter seçimi, görevler, dokunmatik kontroller ve mini harita var. Battle royale ve hayatta kalma nişancı oyunu.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Barlow:wght@500;700&family=Barlow+Condensed:ital,wght@0,600;1,700;1,800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--gold:#e8b23a;--gold2:#ffd36b;--dark:#14171b;--panel:rgba(16,19,23,.86);--line:rgba(232,178,58,.35);--ink:#eef0f2;--red:#e5483b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -124,17 +122,8 @@ input[type=text]{font:16px Barlow;background:#0f1114;color:var(--ink);border:1px
 /* oyun arayüzü */
 #hud{pointer-events:none}
 #hud .p{pointer-events:auto}
-.team{position:absolute;left:calc(10px + var(--sal));top:calc(26px + var(--sat));width:186px;font-size:12px;display:flex;flex-direction:column;gap:3px}
-.trow{position:relative;display:flex;align-items:center;gap:6px;height:22px;background:rgba(40,43,48,.72);padding-right:6px;overflow:hidden}
-.trow b{font:600 13px Barlow;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;position:relative}.trow span{font-size:11px;opacity:.75;position:relative}
-.tn{width:18px;height:22px;display:grid;place-items:center;background:#e0b12a;color:#111;font:700 13px Oswald;font-style:normal;flex:none;position:relative}.tn.dogn{background:#4a8fd8;color:#fff}
 .thb{position:absolute;left:18px;right:0;bottom:0;height:3px;background:rgba(0,0,0,.4)}.thb i{display:block;height:100%;background:#7ee07e}
-.team small{opacity:.8;text-shadow:0 1px 2px #000}
-.mm{position:absolute;right:calc(10px + var(--sar));top:calc(10px + var(--sat));width:150px;height:150px;border-radius:50%;overflow:hidden;border:2px solid rgba(232,178,58,.7);background:#1a1d20;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 .mmInfo{position:absolute;left:calc(10px + var(--sal));top:calc(4px + var(--sat));display:flex;align-items:center;gap:3px;font:600 11px/17px "Barlow Condensed",Oswald,sans-serif;white-space:nowrap;pointer-events:none;color:#e9ebee}.mmInfo span{display:flex;background:rgba(14,16,19,.55);padding-left:5px}.mmInfo b{margin-left:5px;padding:0 5px;min-width:17px;text-align:center;background:rgba(0,0,0,.5);color:#fff;font-weight:700}.mmInfo em{font-style:normal;margin-left:4px;opacity:.85;text-shadow:0 1px 2px #000}
-.compass{position:absolute;left:50%;top:calc(6px + var(--sat));transform:translateX(-50%);font:700 16px Oswald;background:rgba(0,0,0,.35);padding:3px 14px;border-radius:6px;letter-spacing:.1em}
-.topIc{position:absolute;right:calc(170px + var(--sar));top:calc(8px + var(--sat));display:flex;flex-direction:column;gap:6px}
-.ib{width:38px;height:38px;min-height:0;padding:7px;border:0;background:rgba(20,22,26,.35);border-radius:50%}.ib svg{width:100%;height:100%}
 #bSpk .mute{display:none}#bSpk.off .mute{display:inline}#bSpk.off .w{display:none}
 .xh{position:absolute;left:50%;top:50%;width:0;height:0;--g:6px}
 .xh i{position:absolute;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.9)}
@@ -178,7 +167,7 @@ body.editing #hudEd{display:flex}
 #hudEd .edsel{border-radius:10px;padding:3px 10px;gap:10px;font-size:11px;flex-wrap:nowrap;max-width:calc(var(--vw)*96);white-space:nowrap}
 #hudEd .edsel input{width:78px}
 #hudEd #edName{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-#bAct{display:none;min-width:150px;font:700 18px Oswald;letter-spacing:1px;background:rgba(20,22,26,.78);border:2px solid var(--gold2);color:#ffd36b;border-radius:12px;padding:10px 18px}
+#bAct{display:none}
 /* v18 */
 .pfhead{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
 .av.big{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;font:700 32px Oswald;background:linear-gradient(135deg,#ffd36b,#b8862b);color:#1b1408;flex:0 0 auto}
@@ -190,9 +179,6 @@ body.editing #hudEd{display:flex}
 .fslot.onf .fn i{background:#2f7d3c}
 .fslot.onf .fn small{color:#7fe08c}
 .fslot.onf>svg,.fslot.onf>i,.fslot.full>svg,.fslot.full>i{display:none}
-#bHol{width:58px;height:58px;border-radius:50%;display:grid;place-items:center}
-#bHol.on{border-color:#ffd36b;box-shadow:0 0 0 2px rgba(255,211,107,.6)}
-#bHol svg{width:60%;height:60%}
 #edDim{position:fixed;inset:0;background:linear-gradient(#2a2d33,#15171a);display:none}
 .edbar{display:flex;gap:6px;align-items:center;padding:calc(6px + var(--sat)) calc(10px + var(--sar)) 6px calc(10px + var(--sal));background:rgba(12,13,15,.92);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .edbar button{min-height:38px;padding:0 12px;font-size:14px}
@@ -210,38 +196,13 @@ body.editing #hudEd{display:flex}
 #shotRing i.near{background:radial-gradient(ellipse at 50% 100%,rgba(255,50,30,1),rgba(255,40,20,0) 70%);height:13px}
 .dmgDir{position:absolute;left:50%;top:50%;width:0;height:0}
 .dmgDir i{position:absolute;left:-30px;top:-130px;width:60px;height:26px;background:radial-gradient(ellipse at 50% 100%,rgba(230,40,30,.9),transparent 70%);opacity:0;transition:opacity .6s}
-.bottom{position:absolute;left:50%;bottom:calc(6px + var(--sab));transform:translateX(-50%);display:flex;flex-direction:column;align-items:stretch;gap:4px;width:min(360px,calc(var(--vw)*44))}
-.slots{display:flex;gap:5px;align-items:flex-end}
-.qs{position:relative;width:40px;height:44px;background:rgba(20,22,26,.6);display:grid;place-items:center;padding:5px}.qs svg{width:26px;height:26px}.qs small{position:absolute;right:3px;bottom:1px;font:700 11px Oswald}
-.ws{flex:1;min-width:104px;display:flex;flex-direction:column;align-items:flex-start}
-.ws .fm{font:700 13px Oswald;padding:1px 18px 1px 10px;background:rgba(20,22,26,.6);clip-path:polygon(0 0,82% 0,100% 100%,0 100%);opacity:.75}
-.ws .wp{width:100%;height:42px;background:rgba(20,22,26,.6);display:grid;grid-template-columns:36px 1fr;grid-template-rows:1fr 1fr;align-items:center;column-gap:6px;padding:2px 8px;border-bottom:3px solid transparent}
-.ws .wr{grid-row:1/3;width:36px;height:30px;opacity:.85}.ws b{font:700 14px Oswald;line-height:1}.ws small{white-space:nowrap;font:600 12px Oswald;opacity:.85;line-height:1}
-.ws.pst{flex:0 0 50px;min-width:0}.ws.pst .wp{height:44px;grid-template-columns:1fr;grid-template-rows:26px 1fr;justify-items:center;padding:2px 3px;column-gap:0}.ws.pst .wr{grid-row:1;width:30px;height:24px}.ws.pst small{font-size:11px;white-space:nowrap}
-.ws.sel .wp{border-bottom-color:#f0a020;background:rgba(30,32,36,.75)}.ws.sel .fm{opacity:1}
-.hpb{width:100%;height:9px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
-.hpb i{display:block;height:100%;background:linear-gradient(90deg,#e9e9e9,#ffffff);transition:width .2s}
-.arb{width:100%;height:5px;background:rgba(0,0,0,.5);border-radius:3px;overflow:hidden}.arb i{display:block;height:100%;background:#5aa9ff}
 .msg{position:absolute;left:50%;top:24%;transform:translateX(-50%);font:700 22px Oswald;text-shadow:0 2px 8px #000;text-align:center;white-space:nowrap}
 .warn{position:absolute;left:50%;top:15%;transform:translateX(-50%);font:700 24px Oswald;color:#fff;background:rgba(190,30,20,.85);padding:6px 18px;border-radius:8px;display:none}
 .pick{pointer-events:auto;cursor:pointer;position:absolute;left:50%;bottom:calc(140px + var(--sab));transform:translateX(-50%);background:rgba(0,0,0,.6);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:14px;display:none}
-.feed{position:absolute;right:calc(10px + var(--sar));top:calc(215px + var(--sat));font-size:13px;text-align:right;text-shadow:0 1px 3px #000;width:240px}
 /* dokunmatik */
 .tc{display:none}
 .touch .tc{display:block}
-.joy{position:absolute;left:calc(60px + var(--sal));bottom:calc(36px + var(--sab));width:calc(140px*var(--js,1));height:calc(140px*var(--js,1));opacity:var(--ba,.85);border-radius:50%;background:radial-gradient(circle,rgba(30,32,36,.25),rgba(30,32,36,.5));border:2px solid rgba(255,255,255,.16)}
-.jarr{position:absolute;inset:0;width:100%;height:100%}
-.joy i{position:absolute;left:calc(50% - 25px);top:calc(50% - 25px);width:50px;height:50px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(120,124,130,.75),rgba(50,53,58,.8));border:1px solid rgba(255,255,255,.25)}
-.tb{position:absolute;width:calc(var(--sz,58px)*var(--bs,1));height:calc(var(--sz,58px)*var(--bs,1));opacity:var(--ba,.85);border-radius:50%;background:radial-gradient(circle at 50% 40%,rgba(52,56,62,.62),rgba(18,20,24,.62));border:1.5px solid rgba(255,255,255,.16);color:#fff;display:grid;place-items:center;padding:0;min-height:0}
-.tb .ic{width:56%;height:56%;pointer-events:none}.tb .ic.flip{transform:scaleX(-1)}
-.tb .tl{position:absolute;left:50%;top:100%;transform:translateX(-50%);font:600 12px Oswald;text-shadow:0 1px 3px #000;white-space:nowrap;margin-top:2px}
-.tb.fire{border:2px solid rgba(255,255,255,.4);background:radial-gradient(circle at 50% 40%,rgba(70,74,80,.6),rgba(22,24,28,.62))}.tb.fire .ic{width:62%;height:62%}
-.tr{position:absolute;height:44px;min-height:0;padding:0 16px 0 10px;display:flex;align-items:center;gap:8px;border:2px solid #e8b23a;border-radius:2px;background:rgba(14,15,17,.55);font:700 17px Oswald;color:#fff;opacity:var(--ba,.9)}
-.tr .ic{width:26px;height:26px}
 .tr.ctxoff{display:none!important}body.editing .tr.ctxoff{display:flex!important}
-.tb.on{border:3px solid #f0b429;box-shadow:0 0 12px rgba(240,180,41,.45)}
-#bAuto.hazir{border:2px solid #f0b429;color:#ffd257}#bAuto.on{background:radial-gradient(circle at 50% 35%,#ffd95e,#e09a10);color:#1c1404;border-color:#fff3c4;box-shadow:0 0 16px rgba(255,196,40,.75);opacity:1}
-#bAuto .ic *{transition:none}#bAuto.hazir .ic path{stroke:#ffd257}#bAuto.hazir .ic circle{fill:#ffd257}#bAuto.on .ic path{stroke:#1c1404}#bAuto.on .ic circle{fill:#1c1404}#bAuto.on .tl,#bAuto.hazir .tl{color:#ffd257}
 .look{position:absolute;right:0;top:0;width:58%;height:100%}
 /* maç sonu */
 #end .box{text-align:center}
@@ -250,7 +211,6 @@ body.editing #hudEd{display:flex}
 #fullmap{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;z-index:15;align-items:center;justify-content:center}
 #fullmap.on{display:flex}
 #fullmap canvas{width:min(calc(var(--vw)*90),calc(var(--vh)*90));height:min(calc(var(--vw)*90),calc(var(--vh)*90));border:2px solid var(--gold);border-radius:8px}
-.dar .mm{width:118px;height:118px}.dar .topIc{right:calc(136px + var(--sar))}.dar .feed{top:calc(178px + var(--sat))}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 /* v9: profesyonel lobi */
@@ -311,11 +271,7 @@ body.inLobby #lobiVig{display:block}
 #mates .trow .tn{background:#3aa8ff}
 
 /* v10: gece görüşü, düzenlenebilir takım paneli */
-#nvg{position:absolute;inset:0;pointer-events:none;display:none;background:radial-gradient(ellipse 62% 74% at 50% 50%,transparent 58%,rgba(0,18,4,.92) 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,transparent 1px 3px);animation:nvgn .12s steps(2) infinite}
-#nvg.on{display:block}
-#nvg b{position:absolute;left:50%;top:calc(46px + var(--sat));transform:translateX(-50%);font:700 11px Oswald;letter-spacing:.3em;color:#7dff9a;opacity:.8;text-shadow:0 0 6px #3be06a}
 @keyframes nvgn{0%{background-position:0 0,0 0}100%{background-position:0 0,0 1px}}
-#bNvg.on{box-shadow:0 0 0 3px #3be06a,0 0 14px #3be06a}
 body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 #hudEd.bot{top:auto;bottom:0;display:none}body.editing #hudEd.bot{display:flex;flex-direction:column-reverse}#hudEd.bot .edbar{border-bottom:0;border-top:1px solid var(--line);padding-bottom:calc(6px + var(--sab))}
 </style>
@@ -327,7 +283,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <canvas id="c"></canvas>
 <div id="lobiVig"></div>
 
-<div id="load" class="scr on"><h1>SON CEPHE</h1><div class="bar"><i id="loadBar"></i></div><div id="loadTxt">Modeller yükleniyor…</div></div>
+<div id="load" class="scr on"><h1>SON CEPHE</h1><div class="bar"><i id="loadBar"></i></div><div id="loadTxt">Modeller yükleniyor…</div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div></div>
 
 <div id="lobby" class="scr">
   <div id="embers"></div><div id="onl" class="off">BAĞLANIYOR…</div>
@@ -355,14 +311,14 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <div id="hud" class="scr">
   <div class="look tc p" id="look"></div>
   <div id="scope"><div class="glass"></div><div class="ret"></div><div class="rd"></div><div class="lbl" id="scopeLbl"></div></div>
-  <div class="team" id="teamBox"><div class="trow"><i class="tn" id="tNo">1</i><b id="tName">Asker</b><span id="tState">Hayatta</span><div class="thb"><i id="tHp"></i></div></div><div class="trow"><i class="tn dogn">K</i><b>Köpek</b><span id="tDog">yanında</span></div><div id="mates"></div><small id="tGear"></small></div>
+  <div class="team" id="teamBox"><div class="trow"><i class="tn" id="tNo">1</i><b id="tName">Asker</b><span id="tState">Hayatta</span><div class="thb"><i id="tHp"></i></div></div><div id="mates"></div></div>
   <div class="compass" id="compass">K</div>
   <div class="mmInfo"><span>Kalan<b id="alive">0</b></span><span>Öldürme<b id="kills">0</b></span><span>Zombi<b id="zkills">0</b></span><span id="rehS">Rehine<b id="reh">0/0</b></span><em id="clock">17:30</em></div>
-  <div id="nvg"><b>GECE GÖRÜŞÜ</b></div>
+  <div id="nvg"></div>
   <canvas class="mm p" id="mm" width="300" height="300"></canvas>
-  <div class="topIc"><button class="ib p" id="pauseBtn" aria-label="Ayarlar"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M38.8 26a15 15 0 0 0 0-4l4.2-3.2-4-7-5 2a15 15 0 0 0-3.4-2L29.9 6.6h-8l-.8 5.2a15 15 0 0 0-3.4 2l-5-2-4 7 4.2 3.2a15 15 0 0 0 0 4l-4.2 3.2 4 7 5-2a15 15 0 0 0 3.4 2l.8 5.2h8l.8-5.2a15 15 0 0 0 3.4-2l5 2 4-7zM25.9 31a7 7 0 1 1 0-14 7 7 0 0 1 0 14z" fill="#fff" transform="translate(-2 0)"/></svg></button></div>
-  <button class="ib p serbest" id="bSpk" aria-label="Hoparlör"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M7 18h8l11-8v28l-11-8H7z" fill="#fff"/><path class="w" d="M32 17a10 10 0 0 1 0 14M36 12a16 16 0 0 1 0 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path class="mute" d="M33 18l11 12M44 18 33 30" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></button>
-  <button class="ib p serbest" id="bMic" aria-label="Mikrofon"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="23" rx="6" fill="#fff"/><path d="M12 22a12 12 0 0 0 24 0M24 34v7M17 42h14" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M8 8l32 32" stroke="#e5483b" stroke-width="3.6" stroke-linecap="round"/></svg></button>
+  <div class="topIc"><button class="ib p" id="pauseBtn" aria-label="Ayarlar"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.600 4h6.800l1 5.200c1.400.4 2.700 1 3.900 1.700l4.400-3 4.800 4.800-3 4.400c.7 1.200 1.300 2.500 1.700 3.900l5.200 1v6.800l-5.200 1c-.4 1.400-1 2.700-1.700 3.900l3 4.400-4.800 4.800-4.400-3c-1.200.7-2.500 1.300-3.900 1.700l-1 5.200h-6.800l-1-5.200c-1.400-.4-2.700-1-3.900-1.700l-4.400 3-4.800-4.800 3-4.400c-.7-1.200-1.300-2.500-1.700-3.900l-5.200-1V22l5.200-1c.4-1.400 1-2.700 1.700-3.900l-3-4.400 4.800-4.800 4.400 3c1.200-.7 2.500-1.300 3.900-1.700zM24 17.500a7.900 7.900 0 1 0 0 15.800 7.900 7.900 0 0 0 0-15.800z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg></button></div>
+  <button class="ib p serbest" id="bSpk" aria-label="Hoparlör"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.500h8.500L24 8.500v31l-10.500-9H5z" fill="currentColor" stroke="none"/><g class="w"><path d="M30 17.500a9 9 0 0 1 0 13M35.500 12a17 17 0 0 1 0 24" stroke-width="2.8"/></g><g class="mute"><path d="M31 18.500l11 11M42 18.500l-11 11" stroke-width="2.8"/></g></svg></button>
+  <button class="ib p serbest" id="bMic" aria-label="Mikrofon"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4a6.500 6.500 0 0 1 6.500 6.500v12a6.500 6.500 0 0 1-13 0v-12A6.500 6.500 0 0 1 24 4z" fill="currentColor" stroke="none"/><path d="M11.500 21.500a12.500 12.500 0 0 0 25 0M24 34v8M16.500 43h15" stroke-width="2.8"/><path class="kap" d="M8 6l32 36" stroke="#ff6a5c" stroke-width="3.4"/></svg></button>
   <div class="feed" id="feed"></div>
   <div class="vig" id="vig"></div>
   <div class="dmgDir" id="dmgDir"><i id="dmgI"></i></div>
@@ -371,39 +327,36 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <div class="msg" id="msg"></div>
   <div class="warn" id="warn">FÜZE SALDIRISI! KIRMIZI ALANDAN ÇIK</div>
   <div class="pick" id="pick"></div>
+  <button class="qs p" id="sMed" aria-label="İyileştir" style="--c:-146px"><i class="ic hi" style="--i:1;--j:2"></i><small id="aMed">2</small></button>
+  <button class="qs p" id="sNade" aria-label="El bombası" style="--c:146px"><i class="ic hi" style="--i:0;--j:2"></i><small id="aNade">2</small></button>
   <div class="bottom" id="altBar">
-    <div class="slots">
-      <div class="qs p" id="sNade"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="29" rx="10.5" ry="12.5" fill="#fff"/><rect x="18" y="12" width="9" height="6" rx="1" fill="#fff"/><path d="M27 14l9 7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="11" r="3.4" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M14 29h16M22 18v22" stroke="#2a2c30" stroke-width="1.6"/></svg><small id="aNade">2</small></div>
-      <div class="qs p" id="sMed"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="14" width="34" height="25" rx="3" fill="#fff"/><path d="M18 14v-4h12v4" fill="none" stroke="#fff" stroke-width="3"/><path d="M24 20v13M17.5 26.5h13" stroke="#2a2c30" stroke-width="4.5"/></svg><small id="aMed">2</small></div>
-      <div class="ws p sel" id="s1"><div class="fm">Oto <span>&#x21E2;</span></div><div class="wp"><svg class="ic wr" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 20h30l2-3h10v3h4v4H36l-3 3h-6l-2 8h-6l1-8h-4l-3 5h-5l2-5H2z" fill="#fff"/></svg><b>M416</b><small id="a1">30 / 150</small></div></div>
-      <div class="ws p" id="s2"><div class="fm">Oto <span>&#x21E2;</span></div><div class="wp"><svg class="ic wr" viewBox="0 0 48 48" aria-hidden="true"><path d="M2 20h30l2-3h10v3h4v4H36l-3 3h-6l-2 8h-6l1-8h-4l-3 5h-5l2-5H2z" fill="#fff"/></svg><b>AKM</b><small id="a2">30 / 90</small></div></div>
-      <div class="ws pst p" id="s3" aria-label="Tabanca M1911"><div class="wp"><svg class="ic wr" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 12h37v3h2v6H27l-1 5c-.3 1.4-1.300 2-2.600 2H18l-3 11H5l4-16c-2-.5-3.500-1.500-4-3z" fill="#fff"/><path d="M19 21.500h5l-.8 3.500h-5z" fill="#2a2c30"/></svg><small id="a3">7 / 35</small></div></div>
-    </div>
-    <div class="arb"><i id="arm" style="width:0"></i></div>
-    <div class="hpb"><i id="hp" style="width:100%"></i></div>
+    <div class="slots"><div class="ws p sel" id="s1"><div class="fm">Oto <span>&#x21E2;</span></div><div class="wp"><b>M416</b><small id="a1">30 / 150</small></div></div><div class="ws p" id="s2"><div class="fm">Oto <span>&#x21E2;</span></div><div class="wp"><b>AKM</b><small id="a2">30 / 90</small></div></div><div class="ws pst p" id="s3" aria-label=Tabanca><div class="wp"><small id="a3">7 / 35</small></div></div></div>
+    <div class="canS"><div class="canB"><div class="arb"><i id="arm" style="width:0"></i></div><div class="hpb"><i id="hp" style="width:100%"></i></div></div>
+      <span class="gr" id="gK"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 28C6 16 13.500 8 24 8s18 8 18 20v4h-9.500l-2-4.500H15L13 34H6z" fill="currentColor" stroke="none"/><path d="M13 35l3 6h8" stroke-width="2.4"/></svg><b>0</b></span><span class="gr" id="gY"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M14 6h5c.7 3.600 2.300 5.500 5 5.500S28.300 9.600 29 6h5l1 10 5 5v19a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V21l5-5z" fill="currentColor" stroke="none"/><path d="M14 27h20M14 34h20M24 22v18" stroke-width="1.6" stroke="#23272c" opacity=".65"/></svg><b>0</b></span></div>
   </div>
-  <div class="joy tc p" id="joy"><svg class="jarr" viewBox="0 0 100 100" aria-hidden="true"><path d="M44 12l6-6 6 6M44 88l6 6 6-6M12 44l-6 6 6 6M88 44l6 6-6 6" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5"/><circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.5"/></svg><i id="joyK"></i></div>
-  <button class="tb tc p fire big" id="bFire" aria-label="Ateş" style="--sz:86px;right:calc(31px + var(--sar));bottom:calc(92px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(45 24 24)"><path d="M24 3c4.5 4 5.5 9.5 5.5 14h-11c0-4.5 1-10 5.5-14z" fill="#e3a46e"/><rect x="18.5" y="17" width="11" height="21" rx="1.2" fill="#d6dadf"/><rect x="17.5" y="38" width="13" height="4.5" rx="1" fill="#9aa1a8"/></g></svg></button>
-  <button class="tb tc p " id="bAim" aria-label="Nişan al" style="--sz:80px;right:calc(184px + var(--sar));bottom:calc(210px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M7 14V7h7M34 7h7v7M41 34v7h-7M14 41H7v-7" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="24" cy="24" r="11" fill="none" stroke="#fff" stroke-width="2.8"/><path d="M24 8v9M24 31v9M8 24h9M31 24h9" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="24" r="2.2" fill="#fff"/></svg></button>
-  <button class="tb tc p " id="bLeanL" aria-label="Sola eğil" style="--sz:52px;right:calc(253px + var(--sar));bottom:calc(149px + var(--sab))"><svg class="ic flip" viewBox="0 0 48 48" aria-hidden="true"><circle cx="31" cy="9" r="4.2" fill="#fff"/><path d="M28 15l-8 14 2 13M20 29l8 13M26 18l-12-2M26 18l-6 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13h12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <button class="tb tc p " id="bLeanR" aria-label="Sağa eğil" style="--sz:52px;right:calc(143px + var(--sar));bottom:calc(149px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="31" cy="9" r="4.2" fill="#fff"/><path d="M28 15l-8 14 2 13M20 29l8 13M26 18l-12-2M26 18l-6 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 13h12" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <button class="tb tc p " id="bScope" aria-label="Dürbün" style="--sz:44px;right:calc(82px + var(--sar));bottom:calc(198px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="12" fill="none" stroke="#fff" stroke-width="3"/><path d="M24 7v9M24 32v9M7 24h9M32 24h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg><span class="tl" id="bScopeT">KN</span></button>
-  <button class="tb tc p " id="bJump" aria-label="Zıpla" style="--sz:52px;right:calc(13px + var(--sar));bottom:calc(184px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="26" cy="7" r="4.2" fill="#fff"/><path d="M25 13l-3 11M23 16l-9-4M23 16l9 5M22 24l8 6-2 10M22 24l-8 4-4 8" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="tb tc p " id="bCrouch" aria-label="Eğil" style="--sz:62px;right:calc(113px + var(--sar));bottom:calc(21px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="27" cy="9" r="4.2" fill="#fff"/><path d="M8 17h30" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M25 15l-4 12 9 4v11M21 27l-6 9 6 5M24 18l8 1" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-  <button class="tb tc p " id="bProne" aria-label="Yat" style="--sz:52px;right:calc(33px + var(--sar));bottom:calc(14px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="9" cy="27" r="4.2" fill="#fff"/><path d="M14 30l20 2 9 4M22 31l6-4" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 24h18" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M4 40h40" stroke="#fff" stroke-width="1.6" opacity=".5"/></svg></button>
-  <button class="tb tc p " id="bReload" aria-label="Şarjör değiştir" style="--sz:50px;right:calc(189px + var(--sar));bottom:calc(20px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M19 12h9l2.5 16-4 11h-7.5l2.5-11z" fill="#fff"/><path d="M38 15a15 15 0 1 1-7-5" fill="none" stroke="#fff" stroke-width="3"/><path d="M29 4l7 5-6 5z" fill="#fff"/></svg></button>
-  <button class="tb tc p " id="bKnife" aria-label="Bıçak" style="--sz:44px;right:calc(190px + var(--sar));bottom:calc(96px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M9 39 31 17l10-10-2 12-22 22z" fill="#fff"/><path d="M6 42l7-7 4 4-7 7z" fill="#8b9096"/></svg></button>
-  <button class="tb tc p " id="bNade" aria-label="El bombası" style="--sz:48px;right:calc(260px + var(--sar));bottom:calc(94px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="22" cy="29" rx="10.5" ry="12.5" fill="#fff"/><rect x="18" y="12" width="9" height="6" rx="1" fill="#fff"/><path d="M27 14l9 7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="11" r="3.4" fill="none" stroke="#fff" stroke-width="2.2"/><path d="M14 29h16M22 18v22" stroke="#2a2c30" stroke-width="1.6"/></svg></button>
-  <button class="tb tc p " id="bCam" aria-label="Kamera (1./3. şahıs)" style="--sz:42px;right:calc(318px + var(--sar));bottom:calc(299px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M4 24s7-12 20-12 20 12 20 12-7 12-20 12S4 24 4 24z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="6.5" fill="#fff"/></svg></button>
-  <button class="tb tc p " id="bLight" aria-label="Fener" style="--sz:42px;right:calc(318px + var(--sar));bottom:calc(249px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M8 19h17l9-6v22l-9-6H8z" fill="#fff"/><path d="M38 16l6-3M38 24h7M38 32l6 3" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <button class="tb tc p " id="bNvg" aria-label="Gece görüşü" style="--sz:42px;right:calc(318px + var(--sar));bottom:calc(199px + var(--sab))"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 20c0-3 2-5 5-5h26c3 0 5 2 5 5v9c0 2-2 4-4 4h-7l-3-4h-8l-3 4h-7c-2 0-4-2-4-4z" fill="#fff"/><circle cx="16" cy="24" r="4.5" fill="#3be06a"/><circle cx="32" cy="24" r="4.5" fill="#3be06a"/><path d="M14 15l3-6h14l3 6" fill="none" stroke="#fff" stroke-width="3"/></svg></button>
-  <button class="tb tc p fire" id="bFire2" aria-label="Sol ateş" style="--sz:92px;left:calc(169px + var(--sal));bottom:calc(226px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><g transform="rotate(45 24 24)"><path d="M24 3c4.5 4 5.5 9.5 5.5 14h-11c0-4.5 1-10 5.5-14z" fill="#e3a46e"/><rect x="18.5" y="17" width="11" height="21" rx="1.2" fill="#d6dadf"/><rect x="17.5" y="38" width="13" height="4.5" rx="1" fill="#9aa1a8"/></g></svg></button>
-  <button class="tb tc p " id="bAuto" aria-label="Otomatik koşu" style="--sz:50px;left:calc(35px + 70px*var(--js,1) + var(--sal));bottom:calc(43px + 140px*var(--js,1) + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="30" cy="8" r="4.2" fill="#fff"/><path d="M27 15l-6 11 8 6-2 10M21 26l-7 6-7-1M26 16l7 6 6-2M26 16l-8 2-4 6" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tl">Koş</span></button>
-  <button class="tb tc p " id="bBag" aria-label="Çanta" style="--sz:44px;left:calc(12px + var(--sal));bottom:calc(8px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><path d="M16 14a8 8 0 0 1 16 0v3h2a5 5 0 0 1 5 5v18a3 3 0 0 1-3 3H12a3 3 0 0 1-3-3V22a5 5 0 0 1 5-5h2z" fill="#fff"/><path d="M19 14a5 5 0 0 1 10 0" stroke="#2a2c30" stroke-width="2.6" fill="none"/><rect x="15" y="27" width="18" height="9" rx="2" fill="#2a2c30"/></svg></button>
-  <button class="tr tc p ctxoff" id="bUse" style="right:calc(364px + var(--sar));bottom:calc(254px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15" fill="none" stroke="#fff" stroke-width="3.6"/><circle cx="24" cy="24" r="4" fill="#fff"/><path d="M10 22h10M28 22h10M24 28v10" stroke="#fff" stroke-width="3.6"/></svg><span id="bUseT">BİN</span></button>
-  <button class="tr tc p" id="bHol" title="Silahı indir / al (X)" style="left:calc(50% - 178px);bottom:calc(80px + var(--sab))"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 30l22-22 4 4-6 6 3 3-4 4-3-3-12 12z" fill="currentColor"/><path d="M30 40c4-6 6-9 12-10" stroke="currentColor" stroke-width="3" fill="none"/><path d="M33 33l9 9M42 33l-9 9" stroke="#ffd36b" stroke-width="3"/></svg></button>
-  <button class="tr tc p" id="bAct" style="left:50%;bottom:calc(200px + var(--sab));transform:translateX(-50%)">KALDIR</button>
-  <button class="tr tc p" id="bChute" style="left:50%;bottom:calc(120px + var(--sab));transform:translateX(-50%);display:none">PARAŞÜT AÇ</button>
+  <div class="ms p" id="msG" role="status" aria-label="Sunucu gecikmesi"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 8h2.600v3H1zM5 5.500h2.600V11H5zM9 3h2.600v8H9zM13 0.500h2.600V11H13z" fill="currentColor"/></svg><b id="msT">bağlantı yok</b></div>
+  <i class="kosCiz tc" id="kosCiz" aria-hidden="true"></i>
+  <div class="joy tc p" id="joy"><svg class="jarr" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="50" cy="50" r="49" stroke-width=".8" opacity=".45"/><circle cx="50" cy="50" r="39" stroke-width="1.200" opacity=".7"/><path d="M46.500 7.500 50 4l3.500 3.500M46.500 92.500 50 96l3.500-3.500M7.500 46.500 4 50l3.500 3.500M92.500 46.500 96 50l-3.500 3.500" stroke-width="1.500"/></svg><i id="joyK"></i></div>
+  <button class="tb tc p sg fire" id="bFire" aria-label="Ateş" style="--sz:76px;--x:108px;--y:86px"><i class="ic hi" style="--i:1;--j:1"></i></button>
+  <button class="tb tc p sg" id="bAim" aria-label="Nişan al" style="--sz:74px;--x:150px;--y:172px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><circle cx="24" cy="24" r="14" stroke-width="3"/><path d="M24 3v14M24 31v14M3 24h14M31 24h14" stroke-width="2.200"/><path d="M5 5h6L5 11zM43 5h-6l6 6zM5 43h6l-6-6zM43 43h-6l6-6z" fill="currentColor" stroke="none" opacity=".6"/><circle cx="24" cy="24" r="1.800" fill="currentColor" stroke="none"/></svg></button>
+  <button class="tb tc p sg" id="bLeanL" aria-label="Sola eğil" style="--sz:38px;--x:210px;--y:196px"><i class="ic hi flip" style="--i:0;--j:1"></i></button>
+  <button class="tb tc p sg" id="bLeanR" aria-label="Sağa eğil" style="--sz:38px;--x:210px;--y:150px"><i class="ic hi" style="--i:0;--j:1"></i></button>
+  <button class="tb tc p sg yazi" id="bScope" aria-label="Dürbün değiştir" style="--sz:38px;--x:170px;--y:231px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17.500" fill="none" stroke-width="2.4"/><path d="M24 2.500v7M24 38.500v7M2.500 24h7M38.500 24h7" stroke-width="2.4"/></svg><b id="bScopeT">KN</b></button>
+  <button class="tb tc p sg" id="bBag" aria-label="Çanta" style="--sz:38px;--x:92px;--y:219px"><i class="ic hi" style="--i:2;--j:2"></i></button>
+  <button class="tb tc p sg" id="bJump" aria-label="Zıpla / tırman" style="--sz:44px;--x:35px;--y:196px"><i class="ic hi" style="--i:1;--j:0"></i></button>
+  <button class="tb tc p sg" id="bCrouch" aria-label="Eğil" style="--sz:44px;--x:84px;--y:170px"><i class="ic hi" style="--i:2;--j:0"></i></button>
+  <button class="tb tc p sg" id="bProne" aria-label="Yat" style="--sz:44px;--x:35px;--y:142px"><i class="ic hi" style="--i:3;--j:0"></i></button>
+  <button class="tb tc p sg" id="bReload" aria-label="Şarjör değiştir" style="--sz:42px;--x:178px;--y:80px"><svg class="ic hal" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><path d="M43.500 17.500A20.500 20.500 0 1 0 44 29" stroke-width="2"/><path d="M38.500 17.800l8.500-3.300-.8 8.800z" fill="currentColor" stroke="none"/></svg><i class="ic hi" style="--i:2;--j:1"></i></button>
+  <button class="tb tc p sg" id="bKnife" aria-label="Bıçak" style="--sz:36px;--x:228px;--y:104px"><i class="ic hi" style="--i:3;--j:1"></i></button>
+  <button class="tb tc p sg" id="bLight" aria-label="Fener" style="--sz:32px;--x:210px;--y:298px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18.500h15l8.500-5.500v22L20 29.500H5a1.500 1.500 0 0 1-1.500-1.500v-8A1.500 1.500 0 0 1 5 18.500z" fill="currentColor" stroke="none"/><path d="M34 16.500l7.500-4M35 24h9M34 31.500l7.500 4" stroke-width="2.6"/><path d="M10 21.500h5v2.400h-5z" fill="currentColor" stroke="none" style="fill:#23272c" opacity=".7"/></svg></button>
+  <button class="tb tc p sg" id="bNvg" aria-label="Gece görüşü" style="--sz:32px;--x:210px;--y:258px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15.500h18v4H15z" fill="currentColor" stroke="none"/><path d="M20.500 5h7v9.500h-7z" fill="currentColor" stroke="none"/><circle cx="14" cy="29" r="8.500" fill="currentColor" stroke="none"/><circle cx="34" cy="29" r="8.500" fill="currentColor" stroke="none"/><circle cx="14" cy="29" r="4.600" fill="#23272c" stroke="none"/><circle cx="34" cy="29" r="4.600" fill="#23272c" stroke="none"/><path d="M22 24h4v6h-4z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="tb tc p sl yazi" id="bCam" aria-label="Kamera: 1. / 3. şahıs" style="--sz:40px;--x:32px;--y:199px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M40 15.500A18 18 0 0 0 8 15M8 32.500a18 18 0 0 0 32 .5" stroke-width="2.4"/><path d="M42 8.500v9.500h-9.500zM6 39.500V30h9.500z" fill="currentColor" stroke="none"/></svg><b id="bCamT">1. Şahıs</b></button>
+  <button class="tb tc p sl fire" id="bFire2" aria-label="Sol ateş" style="--sz:58px;--x:184px;--y:min(320px,calc(var(--vh)*100 - 58px - var(--sab)))"><i class="ic hi" style="--i:1;--j:1"></i></button>
+  <button class="tb tc p sl" id="bAuto" aria-label="Otomatik koşu" style="--sz:52px;--x:135px;--y:calc(135px + 124px*var(--js,1))"><i class="ic hi" style="--i:0;--j:0"></i><span class="tl">Koş</span></button>
+  <button class="tr tc p ctxoff" id="bUse" style="left:calc(50% - 142px);bottom:calc(196px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17" fill="none" stroke-width="4"/><circle cx="24" cy="24" r="4.600" fill="currentColor" stroke="none"/><path d="M8 21.500l12 1.500M40 21.500 28 23M24 28v12" stroke-width="4"/></svg><span id="bUseT">BİN</span></button>
+  <button class="tb tc p" id="bHol" aria-label="Silahı indir / al" title="Silahı indir / al (X)" style="--sz:34px;left:calc(50% - 119px);bottom:calc(76px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 31L36 9" stroke-width="3"/><path d="M8 26l6-1 5 8-7 6z" fill="currentColor" stroke="none"/><path d="M22 24l5-3.500 4 6-3.500 2.500z" fill="currentColor" stroke="none"/><path d="M39 24v15M32.500 33 39 39.500l6.500-6.500" stroke-width="3"/></svg></button>
+  <button class="tr tc p" id="bAct" style="left:50%;bottom:calc(150px + var(--sab));transform:translateX(-50%)">KALDIR</button>
+  <button class="tr tc p" id="bChute" style="left:50%;bottom:calc(104px + var(--sab));transform:translateX(-50%);display:none">PARAŞÜT AÇ</button>
 </div>
 
 <div id="hudEd"><div class="edUst"><i class="edTut" id="edTut" aria-label="Paneli taşı">⠿</i><b id="edName">Bir butona dokun</b><button id="edReset">SIFIRLA</button><button class="gold" id="edSave">KAYDET</button></div>

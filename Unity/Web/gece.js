@@ -1,0 +1,44 @@
+// SON CEPHE – gece görüşü ve ortak saat.
+// Kasktaki dörtlü gözlük modelin kendi parçasıdır: yükleme sırasında bir kez menteşeden ayrılır, gece gözün önüne iner, gündüz kalkar.
+// Görüntünün yeşile dönmesi ton eşlemenin içinde yapılır: ek çizim geçişi, ikinci kamera ya da ekran filtresi yoktur.
+import * as T from 'three';
+
+// ---------------------------------------------------------------- ton eşleme: pozlama sayısının 100'lükleri gece görüşü oranını taşır (0..10 → %0..%100)
+T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `vec3 CustomToneMapping( vec3 color ) {
+  float nk = floor( toneMappingExposure / 100.0 ); float ex = toneMappingExposure - nk * 100.0; nk *= 0.1;
+  const mat3 A = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );
+  const mat3 B = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
+  color *= ex / 0.6; color = A * color; color = RRTAndODTFit( color ); color = clamp( B * color, 0.0, 1.0 );
+  float l = dot( color, vec3( 0.34, 0.5, 0.16 ) ); l = pow( l, 0.82 ) * 1.18; vec3 y = vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l );
+  return mix( color, clamp( y, 0.0, 1.0 ), nk ); }`);
+export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.ShaderChunk.tonemapping_pars_fragment);
+export const pozlama = (e, k) => Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
+
+// ---------------------------------------------------------------- ortak saat: gündüz 13 dk (06:00–18:30), gece 7 dk (18:30–06:00). Saati sunucu verir; herkes aynı anı görür.
+export function ortakSaat(ms = Date.now() + (window.SC_PING?.fark || 0)) { const t = (ms / 1000 % 1200 + 1200) % 1200; return t < 780 ? 6 + t / 780 * 12.5 : (18.5 + (t - 780) / 420 * 11.5) % 24; }
+
+// ---------------------------------------------------------------- gözlük
+const PIV = [-0.092, 0.2125, 0.0036], ACI = 2.16, KAY = [-0.021, -0.019, 0]; // kaskın ölçülü uzayında (ön = −x)
+// objektif uçları (merkez, yarıçap); inik hâlde öne bakar
+const UC = [[-0.0905, 0.2795, 0.0398, 0.0095], [-0.0905, 0.2795, -0.0326, 0.0095]];
+let isima = null; function isimaDoku() { if (isima) return isima; const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'), r = g.createRadialGradient(32, 32, 1, 32, 32, 31); r.addColorStop(0, 'rgba(190,255,200,1)'); r.addColorStop(0.22, 'rgba(70,255,110,.75)'); r.addColorStop(1, 'rgba(20,220,70,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); isima = new T.CanvasTexture(c); isima.colorSpace = T.SRGBColorSpace; return isima; }
+// sahne: ASSETS.Kask.scene (bir kez değiştirilir), olculu: normalized('Kask') kopyası
+export function kaskAyir(sahne, olculu) {
+  let m = null, n = null; sahne.traverse(o => { if (o.isMesh && !m) m = o; }); olculu.updateMatrixWorld(true); olculu.traverse(o => { if (o.isMesh && !n) n = o; });
+  if (!m || !n || m.getObjectByName('nvgM')) return false; const G = m.geometry, A = G.attributes.position, I = G.index; if (!I) return false;
+  const M = n.matrixWorld, ters = M.clone().invert(), a = new T.Vector3(), govde = [], gozluk = [], v = new T.Vector3();
+  for (let i = 0; i < I.count; i += 3) { v.set(0, 0, 0); for (let k = 0; k < 3; k++) v.add(a.fromBufferAttribute(A, I.getX(i + k))); v.multiplyScalar(1 / 3).applyMatrix4(M);
+    const s = (v.x + 0.088) * -0.62 + (v.y - 0.211) * 0.785 > 0.002 && v.x < -0.0765 && !(Math.abs(v.z - 0.0036) > 0.047 && v.x > -0.1 && v.y < 0.243); (s ? gozluk : govde).push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
+  if (gozluk.length < 3000 || gozluk.length > 12000) return false; // model değiştiyse dokunma
+  G.computeBoundingBox(); const yeni = d => { const g = new T.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(d); g.boundingBox = G.boundingBox.clone(); g.computeBoundingSphere(); return g; };
+  m.geometry = yeni(govde); const P = new T.Vector3(...PIV).applyMatrix4(ters), O = new T.Vector3(), eks = new T.Vector3(0, 0, 1).transformDirection(ters), kay = new T.Vector3(...KAY).applyMatrix4(ters).sub(O.set(0, 0, 0).applyMatrix4(ters)), olc = 1 / new T.Vector3().setFromMatrixScale(M).x;
+  const H = new T.Group(); H.name = 'nvgM'; H.position.copy(P); H.userData = { nvg: 1, p: P.toArray(), e: eks.toArray(), k: kay.toArray() };
+  const gz = new T.Mesh(yeni(gozluk), m.material); gz.position.copy(P).negate(); gz.castShadow = m.castShadow; gz.name = 'nvgG'; H.add(gz);
+  const L = new T.Group(); L.name = 'nvgL'; L.visible = false; const cam = new T.MeshBasicMaterial({ color: 0x46ff78, toneMapped: false, side: T.DoubleSide }), par = new T.SpriteMaterial({ map: isimaDoku(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false });
+  const yon = new T.Vector3(0.555, 0.832, 0).transformDirection(ters); for (const [x, y, z, r] of UC) { const u = new T.Vector3(x, y, z).applyMatrix4(ters).sub(P), d = new T.Mesh(new T.CircleGeometry(r * olc, 18), cam); d.position.copy(u); d.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), yon); d.userData.nvg = 1; L.add(d); const s = new T.Sprite(par); s.position.copy(u).addScaledVector(yon, 0.003 * olc); s.scale.setScalar(0.055 * olc); s.userData.nvg = 1; L.add(s); }
+  H.add(L); m.add(H); return true; }
+const q = new T.Quaternion(), e = new T.Vector3();
+// hedef: gözlük insin mi. 0,45 sn'de iner; değişmiyorsa hiç hesap yapmaz.
+export function gozlukGuncelle(rig, hedef, dt) { const k0 = rig.nvgK ?? 0, hd = hedef ? 1 : 0; if (k0 === hd && rig.nvgH) return; const k = rig.nvgK = hd > k0 ? Math.min(1, k0 + dt / 0.45) : Math.max(0, k0 - dt / 0.45);
+  const h = rig.nvgH ??= rig.helmetMesh?.getObjectByName('nvgM') || null; if (!h) return; const s = k * k * (3 - 2 * k), U = h.userData; h.quaternion.copy(q.setFromAxisAngle(e.fromArray(U.e), ACI * s)); const t = Math.max(0, s * 1.6 - 0.6); h.position.set(U.p[0] + U.k[0] * t, U.p[1] + U.k[1] * t, U.p[2] + U.k[2] * t);
+  const L = h.getObjectByName('nvgL'); if (L) L.visible = k > 0.55; }
