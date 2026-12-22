@@ -182,13 +182,14 @@ Tripo: 6 model (sandık, hatchback, klasik sedan, motosiklet, spor araba, trakt�
 Denemeler (bu makinede, gerçek oyun sunucusuyla; gerçek telefon ve VPS DEĞİL):
 - İki oyuncu normal akış (ada → uçak → atlayış → iniş): şehir ve Yeşil Vadi'de ikisi de zemini ve binaları görüyor, sayfa hatası yok.
 - Yeşil Vadi: iki oyuncuyla 13/13; evlere giriş 174/174 (şehirde 980/980); 99 botla hızlandırılmış maç 13,7 dakikada bitti; harita/mod eşleştirme 6/6.
-- Araç: sunucu kuralları 13/13, düzen 16/16, iki oyuncu 26 satır; tek kalan satır (merminin araca işlemesi) denemenin sunucuya silah bildirmemesindendi, kural ayrıca geçti.
+- Araç: sunucu kuralları 13/13, düzen 16/16, iki oyuncu 27/27. Merminin araca işlemesi ayrıca ölçüldü (9 m ve 5 m'den, gövdeye giden her mermi hasar verdi).
 - Desen/kademe: 18/18, güvenlik 14/14. Görme, kare harita, ayak izi, eşya kartı, mikrofon/hoparlör menüsü, buton taşıma geçti. Uçakta ortak ses 28/28 (kendi ses sunucusuyla, yapay mikrofonla).
 - Tarayıcılar: Safari'nin motoru WebKit ve Firefox'ta kayıttan maça kadar hatasız. Gerçek Safari değildir.
 - Eski sistemler: hesap 37/37, giriş 23/23, sosyal 50/50, sis 8/8, bilgisayar/ses 9/9, işaret, izin, menü, profil, uçak, çevrimdışı akış, bozuk paket dayanıklılığı geçti.
 
 Bilinen eksikler / denenmeyenler:
 - Gerçek telefon, gerçek Safari, kullanıcının VPS'i ve gerçek FPS denenmedi.
+- Tarayıcı önizlemesinde dosya sayısı sınırı (512) yüzünden silah deseni resimleri tek pakette gelir (desen_paket.json); sunucuda ve uygulamada tek tek yüklenir.
 - Başka oyuncunun dalış/düzleme/paraşüt pozu çevrim içi görüntüyle doğrulanamadı (tek başına oynarken doğrulandı).
 - Kızıl GT'de 1. şahısta eller direksiyona tam oturmuyor. Bilgisayarda klavyeyle sürüş ve korna sesi denenmedi.
 - Aynı oturumda haritalar arasında geçince bellek ilk değerine tam dönmüyor; uzun oturumda izlenmeli.

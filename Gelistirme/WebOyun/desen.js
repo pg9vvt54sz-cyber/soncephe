@@ -3,6 +3,9 @@
 // Kilitleri sunucu da denetler (sunucu/kademe.js ile aynı tablo). Kısa kod: 8 silah + sandık + çerçeve = 10 harf, '-' = standart.
 import * as THREE from 'three';
 import { kademeNo, grupNo, GRAD, CERCEVE, cerAcik } from './kademe.js';
+// silah + desen önizleme resmi. Tarayıcı önizlemesinde (oyun sunucusu yokken) dosya sayısı sınırı var: resimler tek pakette gelir. Sunucuda ve uygulamada tek tek yüklenir.
+let PAKET = null; if (typeof window !== 'undefined' && !window.SC_CONFIG) fetch('desen_paket.json').then(r => r.ok ? r.json() : null).then(j => { PAKET = j; }).catch(() => {});
+export const desenGorsel = (ad, id) => { const n = `${ad}_${id || 'std'}`; return PAKET?.[n] || `img/desen/${n}.webp`; };
 export const SIRA = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'];
 // k: kod harfi · sart: açılma koşulu (sv seviye, kd kademe grubu, oz özel hesap) · c: şerit renkleri · m/r: metal ve pürüz · e: ışıma gücü · t: ışıltı [süpürme, nabız, akış]
 export const DESEN = {

@@ -1,12 +1,12 @@
 // SON CEPHE – öldürme bildirimi: soldan girip sağa kayan, 3 saniye sonra kaybolan şerit. Zemini öldürenin silah desenidir.
 // Kendi öldürmelerinde ayrıca kısa süreli büyük "ETKİSİZ + sayı" şeridi çıkar. Dokunuşu hiç engellemez (pointer-events none).
-import { DESEN, renkler } from './desen.js';
+import { DESEN, renkler, desenGorsel } from './desen.js';
 const S = (d, x = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" ${x}>${d}</svg>`;
 // silah dışı ölümler ve kafadan vuruş: kendi çizimlerimiz
 const IK = { bomba: S('<path d="M10 3h5v3h-5zM15 4h4l1 4M12.500 7a7 7.500 0 1 0 .1 0z" fill="currentColor" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round"/>'), bicak: S('<path d="M2 21l6-6 2.500 2.500L4.500 22zM9 14L20 2c2 5-1.500 11-7.500 15.500z" fill="currentColor"/>'), arac: S('<path d="M3 16v-4l3-1 2.500-5h8L19 11l2.500 1v4h-2a2.500 2.500 0 0 1-5 0h-5a2.500 2.500 0 0 1-5 0zM9.500 7.500L8 11h8.500L15 7.500z" fill="currentColor"/>'), alan: S('<path d="M12 2l9 5v10l-9 5-9-5V7zM12 6v7M12 16v1.500" fill="none" stroke="currentColor" stroke-width="2.200"/>'),
   kafa: S('<path d="M12 2a8 8 0 0 0-8 8c0 3 1.300 4.800 3 6v3.500h10V16c1.700-1.200 3-3 3-6a8 8 0 0 0-8-8z" fill="currentColor"/><circle cx="12" cy="10.500" r="4" fill="none" stroke="#1a0503" stroke-width="1.800"/><path d="M12 4.500v3.500M12 13v3.500M6 10.500h3.500M14.500 10.500H18" stroke="#1a0503" stroke-width="1.800"/>', 'class="srK"'), bayil: S('<path d="M12 21S3 15 3 8.800A4.800 4.800 0 0 1 12 6.500a4.800 4.800 0 0 1 9 2.300C21 15 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 12h4l1.500-3 3 6 1.500-3h4" fill="none" stroke="currentColor" stroke-width="1.800"/>') };
 export const TUR = t => t === 'patlama' || t === 'bomba' ? 'bomba' : t === 'bicak' ? 'bicak' : t === 'arac' ? 'arac' : t === 'mermi' ? '' : t ? 'alan' : '';
-export const silahResmi = (ad, id) => ad ? `img/desen/${ad}_${id || 'std'}.webp` : '';
+export const silahResmi = (ad, id) => ad ? desenGorsel(ad, id) : '';
 export function seritKur({ $, esc }) {
   const f = $('feed'); let buy = null, bt = 0;
   // o: kim, olen (adlar) · silah, desen (öldürenin) · tur · kafa · ben: ben öldürdüm · bana: ben öldüm · dost: takımdan · bayil · sayi: toplam öldürmem
