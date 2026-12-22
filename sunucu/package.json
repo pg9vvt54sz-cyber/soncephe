@@ -4,7 +4,15 @@
   "private": true,
   "description": "SON CEPHE çok oyunculu sunucu (web + WebSocket)",
   "main": "server.js",
-  "scripts": { "start": "node server.js" },
-  "engines": { "node": ">=18" },
-  "dependencies": { "ws": "^8.18.0" }
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "bcryptjs": "^2.4.3",
+    "ws": "^8.18.0"
+  }
 }

@@ -47,3 +47,33 @@ HUD: oyunun kendi askerinden üretilen simgeler, tek yerleşim, gerçek MS göst
 Testler: ad 9/9, HUD düzenleyici, 7 ekran boyu çakışmasız, koşma 19/19, sandık 12/12, çanta 8/8, kopma/dönme 11/11, gece eşitleme 5/5, yükleme 2/2+2/2+3/3, hesap 8/8, giriş, eğilme, araç, ayak kayması %5–10.
 Kalan: düşman yapay zekâsı ve hasar hâlâ takımın lider telefonunda hesaplanır, sunucuda değil. Gerçek telefon FPS/ısı/pil ölçümü yapılmadı. Unity projesi bu sürümde değişmedi.
 Tripo: 0 kredi.
+
+## v22 – 100 kişilik sunucu maçı, hesap sistemi, sesli konuşma, yeni sesler (2026-12-22)
+
+Yedek: değişiklikten önce v21 kaynakları ayrı klasöre alındı; v21 depoda 1010bca kaydında durur.
+
+Maç sunucusu (sunucu/mac.js, bot.js, harita.js, ganimet.mjs):
+- Botlar, hasar, bayılma, kaldırma, eleme, ganimet, araçlar, zombiler ve füze artık VPS'te hesaplanır; telefon yalnız kendi hareketini ve atış isteğini yollar. v21'deki "takım liderinin telefonu hesaplar" kısıtı kalktı.
+- Gerçek oyuncu + bot = 100. Tekli / İkili / Manga; aynı kipteki takımlar 40 saniyelik bekleme alanında aynı maçta toplanır, bot sayısı her gelenle azalır. Takım bölünmez. Süren maça yeni oyuncu alınmaz; kopan oyuncu kendi maçına döner.
+- Birden çok maç aynı anda çalışır; sunucu doluysa sıra bildirilir.
+Hesap (sunucu/hesap.js, web/kapi.js): logo → sunucu denetimi → oturum denetimi → giriş/kayıt → lobi. Argon2id, 15 dakikalık erişim anahtarı, tek kullanımlık yenileme anahtarı, deneme sınırı, sunucunun verdiği sayısal oyuncu ID'si, Hesap > Çıkış Yap (onaylı), kurtarma kodu. Eski hesaplar korunur ve ilk girişte yeni şifre biçimine geçer. Uygulamada oturum anahtarı Android Keystore / iOS Keychain'de tutulur.
+Sesli konuşma (sunucu/sesoda.js, web/sesag.js, web/sohbet.js, livekit_kur.sh): kullanıcının VPS'inde ücretsiz LiveKit. Takım / Yakındakiler / Herkes kanalı, sürekli ya da bas-konuş, kişi susturma, engelleme, şikâyet. Hoparlör butonu yalnız oyuncu seslerini kapatır. Kurulu değilse takım için eski yol çalışır.
+Sesler (web/sesler.js): 95 yeni ücretsiz kayıt; silah türüne göre şarjör, zemine göre ayak sesi (asfalt, beton, toprak, çimen, metal, tahta, moloz, su) animasyondaki gerçek basış anında; 3B yön, duvar arkası boğukluğu, bina içi yankı, uzak atış sesi, gündüz/gece ortamı, yangın, paraşüt, nefes, fren, kapı, lobi müziği. Ayarlar > Ses: 9 ayrı düzey.
+
+Denemeler (bu makinede, tarayıcı + gerçek oyun sunucusu; telefon ve VPS DEĞİL):
+- Hesap: 37/37 (kayıt, aynı ad, yanlış şifre, oturum yenileme, çıkış, ikinci cihaz, sunucu kapalı) ve giriş ekranları 23/23.
+- Üç gerçek tarayıcı, aynı maç (ikili + tek): takım kurma, bekleme alanı, vurma, bayılma, kaldırma, ikinci bayılmada eleme, izleyici, ölüm sandığı, eşya, araç: geçti. Maça dönüş (44 sn, yavaş test tarayıcısında), sonuç ekranları ve istatistik kaydı ayrı denemede 19/19. Tek uzun koşuda dönüş 60 saniyelik deneme süresini aştığı için iki parçaya bölündü.
+- Sesli konuşma, gerçek LiveKit sunucusuyla 17/17: takım özel, karşı takım duymaz, Herkes, Yakındakiler, susturma, bas-konuş, maçtan çıkınca oda kapanır. Tek yön gecikme 69–80 ms.
+- Çevrimdışı kip ve sesler 9/9.
+- Yük (sahte istemcilerle, tek çekirdek yüzdesi): 4+4 manga aynı maçta, 92 bot: %5. 20 gerçek + 80 bot: %8. 50 + 50: %11. 100 gerçek + 0 bot: %9, 4,9 Mbit/sn, oyuncu başına 6 KB/sn. Aynı anda 3 maç (27 gerçek + 273 bot): %8.
+- LiveKit yükü: 8 kişilik 25 oda, bir çekirdeğin %84'ü ve 415 MB.
+- HTTPS ayarı gerçek Caddy 2.10 ile doğrulandı; sunucudaki başka siteler korunur.
+
+Bilinen eksikler:
+- iOS: v21 derlemesinde GitHub hiç Mac makinesi vermediği için IPA çıkmadı; v22 sonucu derleme ekranından izlenir.
+- Gerçek telefonda kare hızı, bellek, ısı, Bluetooth kulaklık ve telefon araması sırasında ses DENENMEDİ. Uygulamada Keychain/Keystore yolu yalnız kod olarak hazır, cihazda denenmedi.
+- VPS'te LiveKit kurulumu, dış kapılar ve sertifika kullanıcının sunucusunda DENENMEDİ.
+- Mangada tek başına giren oyuncunun takımı bir kişilik kalır; o durumda takım sayısı 26 olur.
+- Evlerde açılır kapı olmadığı için kapı sesi yalnız araçlardadır.
+- Birebir kaydı bulunamayan sesler benzer kayıtla karşılandı: Skorpion vz. 61, M60, paraşüt açılması, gece gözlüğü, zırhlı araç motoru, toprak/tahta mermi çarpması, mermi sekmesi.
+Tripo: 0 kredi.

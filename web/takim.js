@@ -7,23 +7,23 @@ export function evTemiz(a) { // karşıdan gelen olaylar: yalnız sayı ve kısa
 export class Takim {
   // C: gid(), kadro (gid listesi), uyeler() → [{gid, g, bt, ev, mi}], mates(), units, player(), ANIM_ID, GUN_ID, isle: {tür: fn}, botVur, zombiYap, atisGoster, botOldu
   constructor(C) { this.C = C; this.kadro = []; this.mi = 0; this.ev = []; this.seq = 0; this.son = new Map(); this.yet = null; this.t = 0; }
-  basla(kadro, mi) { this.kadro = kadro; this.mi = mi; this.ev = []; this.seq = 0; this.son.clear(); this.yet = null; this.donus = 0; }
+  basla(kadro, mi) { this.kadro = kadro; this.mi = mi; this.ev = []; this.seq = 0; this.son.clear(); this.yet = null; this.donus = 0; this.sunucu = false; }
   get acik() { return this.kadro.length > 1; }
   no(gid) { const i = this.kadro.indexOf(gid); return i < 0 ? 0 : i + 1; } // 1–4, maç boyunca sabit
   uye(gid) { return this.C.uyeler().find(m => m.gid === gid && m.mi === this.mi && m.g); }
   // yetkili: listedeki ilk maçta olan oyuncu (lider başta)
-  yetkili() { if (!this.acik) return true; const ben = this.C.gid(); if (this.donus) { if (this.kadro.some(g => g !== ben && this.uye(g) && !this.uye(g).sz)) return false; if (performance.now() - this.donus < 4000) return false; this.donus = 0; }
+  yetkili() { if (this.sunucu) return false; if (!this.acik) return true; const ben = this.C.gid(); if (this.donus) { if (this.kadro.some(g => g !== ben && this.uye(g) && !this.uye(g).sz)) return false; if (performance.now() - this.donus < 4000) return false; this.donus = 0; }
     for (const g of this.kadro) { if (g === ben) return true; const u = this.uye(g); if (u && !u.sz) return false; } return true; }
   // bağlantısı kopup dönen oyuncu önce güncel durumu öğrenir, sonra yetkiyi geri alır (yoksa kopukken ölen düşmanlar dirilirdi)
-  baglandi() { if (this.acik) { this.donus = performance.now(); this.sonBt = null; } }
-  olay(tur, ...v) { if (!this.acik) return; this.ev.push([++this.seq, tur, ...v.map(x => typeof x === 'number' ? Math.round(x * 100) / 100 : x)]); if (this.ev.length > EV_N) this.ev.shift(); this.kirli = true; }
+  baglandi() { if (this.acik && !this.sunucu) { this.donus = performance.now(); this.sonBt = null; } }
+  olay(tur, ...v) { if (!this.acik || this.sunucu) return; this.ev.push([++this.seq, tur, ...v.map(x => typeof x === 'number' ? Math.round(x * 100) / 100 : x)]); if (this.ev.length > EV_N) this.ev.shift(); this.kirli = true; }
   // yetkilinin yayını: "x,z,y,yön,klip,can,atış,silah" ; ölü bot: "x<öldüren>"
   durum() { const { units, ANIM_ID, GUN_ID } = this.C; const bot = units.bots.map(b => !b.alive ? 'x' + (b.oldK || 0) : [s36(b.pos.x * 10), s36(b.pos.z * 10), s36(b.pos.y * 10), s36(((b.rig.root.rotation.y % 6.2832) + 6.2832) % 6.2832 * 10), s36(Math.max(0, ANIM_ID.indexOf(b.rig.curName))), s36(b.downed ? 0 : Math.max(1, b.hp)), s36((b.atis || 0) % 1000), s36(Math.max(0, GUN_ID.indexOf(b.gun)))].join(','));
     const zom = units.zombies.filter(z => z.alive || performance.now() - (z.olT || 0) < 3000).map(z => [s36(z.zid), z.alive ? 1 : 0, s36(z.pos.x * 10), s36(z.pos.z * 10), s36(((z.rig.root.rotation.y % 6.2832) + 6.2832) % 6.2832 * 10), { yavas: 0, kosan: 1, guclu: 2 }[z.type] || 0, z.oldK || 0].join(',')); return bot.join(';') + '|' + zom.join(';'); }
   // her ağ adımında gönderilecek ek alanlar
   yayin() { if (!this.acik) return {}; this.t++; const o = { mi: this.mi, ev: this.ev, sz: this.donus ? 1 : null }; if (this.yetkili()) { if (this.t % 2) o.bt = this.durum(); } else if (this.bt) { o.bt = null; this.bt = 0; } if (o.bt) this.bt = 1; return o; }
   // gelenleri işle
-  guncelle(dt) { if (!this.acik) return; const C = this.C, ben = C.gid(), y = this.yetkili();
+  guncelle(dt) { if (!this.acik || this.sunucu) return; const C = this.C, ben = C.gid(), y = this.yetkili();
     if (y !== this.yet) { this.yet = y; for (const u of [...C.units.bots, ...C.units.zombies]) u.kukla = !y; }
     for (const m of C.uyeler()) { if (m.mi !== this.mi || !this.kadro.includes(m.gid)) continue; let s = this.son.get(m.gid) || 0;
       for (const e of m.ev) { if (e[0] <= s) continue; s = e[0]; try { C.isle[e[1]]?.(m, ...e.slice(2)); } catch (x) { console.warn('olay', e[1], x.message); } } this.son.set(m.gid, s); }

@@ -5,14 +5,14 @@ Bu paket, oyunun tarayıcı sürümünü ve çok oyunculu sunucusunu içerir:
 | Klasör | Ne işe yarar |
 |---|---|
 | `web/` | Oyunun kendisi (three.js, modeller, sesler). Telefonda tarayıcıdan oynanır. |
-| `sunucu/` | Node.js sunucusu: oyunu yayınlar, arkadaş ekleme, takım ve takım arkadaşlarının canlı konumunu taşır (WebSocket `/ws`). |
+| `sunucu/` | Node.js sunucusu: oyunu yayınlar, arkadaş ekleme, hesapları tutar ve 100 kişilik maçları (botlar, hasar, araçlar, ganimet) hesaplar (WebSocket `/ws`). |
 | `kurulum.sh` | Ubuntu/Debian VPS'e tek komutla kurulum (Node.js, servis, isteğe bağlı HTTPS). |
 | `Dockerfile`, `docker-compose.yml` | Docker ile çalıştırmak istersen. |
 | `uygulama/` | iPhone (imzasız IPA) ve Android (APK) uygulama kabuğu (Capacitor). |
 | `.github/workflows/uygulama.yml` | GitHub'da IPA ve APK'yı otomatik derleyen iş akışı. |
 | `derlenmis/SonCephe.apk` | Hazır Android APK (bu ortamda derlendi). Sunucu adresi uygulamada **Arkadaşlar → Oyun sunucusu** alanından girilir. |
 
-Gereken: Ubuntu 20.04+ veya Debian 11+ bir VPS, en az 1 GB RAM. Oyun dosyaları yaklaşık 55 MB.
+Gereken: Ubuntu 20.04+ veya Debian 11+ bir VPS, en az 1 GB RAM. Oyun dosyaları yaklaşık 96 MB.
 
 ---
 
@@ -51,6 +51,18 @@ sudo bash kurulum.sh
 Oyun adresi: **http://SUNUCU_IP:8080**
 
 > HTTPS olmadan iPhone'da oyun açılır ve oynanır. Ancak **ana ekrana tam ekran uygulama gibi ekleme** ve **jiroskop** için HTTPS (alan adı) gerekir.
+
+### Sesli konuşma için kapılar
+Alan adıyla kurulumda ücretsiz ses sunucusu (LiveKit) da kendi VPS'ine kurulur; anahtarı VPS'te üretilir, depoya ve uygulamaya yazılmaz. VPS sağlayıcının panelinde ayrı bir güvenlik duvarı varsa şu kapıları aç:
+
+| Kapı | Neden |
+|---|---|
+| 80/TCP, 443/TCP | Oyun, hesap ve ses bağlantısının kurulması |
+| 7882/UDP | Ses (asıl yol) |
+| 7881/TCP | UDP kapalı ağlarda ses |
+| 3478/UDP | Bazı mobil ağlarda ses (TURN) |
+
+7880 kapısını dışarı açma. Ses sunucusunu istemiyorsan: `SES=0 bash kurulum.sh oyun.alanadin.com`. Kaldırmak için: `bash livekit_kaldir.sh`. Caddy'de başka sitelerin varsa korunur; eski ayar `/etc/caddy/Caddyfile.yedek-…` olarak saklanır.
 
 Kurulum bitince betik oyun adresini yazar. Sunucu her açılışta kendiliğinden başlar.
 

@@ -1,0 +1,18 @@
+<!doctype html><meta charset="utf-8"><title>ses testi</title><button id="b">dokun</button>
+<script type="module">
+import { SesAg, yakinDuzey } from '../sesag.js';
+window.yakinDuzey = yakinDuzey; window.mes = {}; window.odalar = {}; window.gum = 0; window.durumlar = [];
+const g0 = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); window.izler = [];
+navigator.mediaDevices.getUserMedia = async a => { window.gum++; window.sonIstek = a; const s = await g0(a); window.izler.push(...s.getTracks()); return s; };
+window.kurTest = kim => { const ctx = new AudioContext(); window.ctx = ctx; window.kim = kim;
+  window.ses = new SesAg({ ctx: () => ctx, mesafe: k => window.mes[k] ?? null, durum: n => window.durumlar.push([Math.round(performance.now()), n, window.ses?.st]),
+    token: async tur => window.odalar[tur] ? (await fetch(`/jeton?k=${kim}&o=${odalar[tur]}&s=${window.jsn || 600}`)).json() : null }); };
+// Gerçekten çalınan ses: bizim GainNode çıkışındaki enerji (RMS), kişiye göre
+const an = new WeakMap();
+window.olc = async (ms = 1500) => { const t = {}; const bit = performance.now() + ms; while (performance.now() < bit) { for (const o of Object.values(ses.oda)) for (const z of o.iz.values()) { let a = an.get(z.g); if (!a) { a = ctx.createAnalyser(); a.fftSize = 2048; z.g.connect(a); an.set(z.g, a); } const b = new Float32Array(2048); a.getFloatTimeDomainData(b); let e = 0; for (const v of b) e += v * v; (t[z.kim] ||= []).push(e / b.length); } await new Promise(r => setTimeout(r, 40)); } return Object.fromEntries(Object.entries(t).map(([k, l]) => [k, Math.sqrt(l.reduce((a, b) => a + b, 0) / l.length)])); };
+// Kazanç oranı: aynı anda kaynağın ve GainNode çıkışının enerjisi (konuşmanın iniş çıkışından etkilenmez)
+window.oran = async (ms = 4000) => { const z = [...Object.values(ses.oda)].flatMap(o => [...o.iz.values()])[0], mk = n => { const a = ctx.createAnalyser(); a.fftSize = 2048; n.connect(a); return a; }, A = mk(z.track.sourceNode), B = mk(z.g), b = new Float32Array(2048); let x = 0, y = 0; const bit = performance.now() + ms; while (performance.now() < bit) { A.getFloatTimeDomainData(b); for (const v of b) x += v * v; B.getFloatTimeDomainData(b); for (const v of b) y += v * v; await new Promise(r => setTimeout(r, 30)); } return Math.sqrt(y / x); };
+// WebRTC sayaçları: gönderilen/alınan ses paketleri
+window.rtp = async () => { const s = { gp: 0, gb: 0, ap: 0, ab: 0, kayip: 0, enerji: 0, rtt: null, jb: 0, jbn: 0, tur: null, kodek: null, playout: null }; for (const o of Object.values(ses.oda)) { const pm = o.room?.engine?.pcManager; if (!pm) continue; for (const pc of new Set([pm.publisher, pm.subscriber].filter(Boolean))) { const r = await pc.getStats(); const h = {}; r.forEach(x => { h[x.id] = x; }); r.forEach(x => { if (x.type === 'outbound-rtp') { s.gp += x.packetsSent; s.gb += x.bytesSent + (x.headerBytesSent || 0); if (h[x.codecId]) s.kodek = h[x.codecId].mimeType + ' ' + (h[x.codecId].sdpFmtpLine || ''); } if (x.type === 'inbound-rtp') { s.ap += x.packetsReceived; s.ab += x.bytesReceived + (x.headerBytesReceived || 0); s.kayip += x.packetsLost; s.enerji += x.totalAudioEnergy || 0; s.jb += x.jitterBufferDelay || 0; s.jbn += x.jitterBufferEmittedCount || 0; } if (x.type === 'candidate-pair' && x.state === 'succeeded' && x.nominated) { s.rtt = x.currentRoundTripTime; s.tur = (h[x.localCandidateId]?.candidateType) + '/' + (h[x.localCandidateId]?.protocol) + '→' + h[x.remoteCandidateId]?.port; } }); } } return s; };
+window.hazir = true;
+</script>

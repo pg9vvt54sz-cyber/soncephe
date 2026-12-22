@@ -11,48 +11,96 @@
   var saved = ''; try { saved = localStorage.getItem('sc_sunucu') || ''; } catch (e) {}
   var url = inApp ? (saved || CFG.server || '') : (CFG.server || (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
   window.SC_SERVER = url;
-  if (!/^wss?:\/\/[^/]/.test(url)) return; // sunucu adresi yoksa çevrimdışı mod
-  var tok = null;
-  try { tok = localStorage.getItem('sc_tok'); } catch (e) {}
-  if (!tok || !/^[0-9a-f]{48}$/.test(tok)) { var a = crypto.getRandomValues(new Uint8Array(24)); tok = Array.prototype.map.call(a, function (x) { return x.toString(16).padStart(2, '0'); }).join(''); try { localStorage.setItem('sc_tok', tok); } catch (e) {} }
+  window.SC_VPS = true; // oyun kendi sunucusundan çalışır: giriş yapılmadan lobi açılmaz (kapi.js)
+  var gecerli = /^wss?:\/\/[^/]/.test(url);
+  // ---------------------------------------------------------------- oturum (giriş, kayıt, çıkış)
+  // Tarayıcı: yenileme anahtarı HttpOnly çerezdedir, sayfa kodu okuyamaz. Uygulama: iOS Keychain / Android Keystore'da durur. Erişim anahtarı yalnız bellektedir.
+  var API = gecerli ? url.replace(/^ws/, 'http').replace(/\/ws\/?$|\/$/, '') + '/api/' : null, et = null, etT = 0, K = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, sil: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
+  var native = function (m, a) { var C = window.Capacitor; return C && C.nativePromise ? C.nativePromise('SecureStoragePlugin', m, a) : Promise.reject(new Error('yok')); }, ytBellek = null;
+  var KASA = { al: function () { return native('get', { key: 'sc_yt' }).then(function (r) { return r && r.value || null; }).catch(function () { return ytBellek; }); }, koy: function (v) { ytBellek = v; return native('set', { key: 'sc_yt', value: v }).catch(function () {}); }, sil: function () { ytBellek = null; return native('remove', { key: 'sc_yt' }).catch(function () {}); } };
+  function cagir(ad, b, sure) { var ac = new AbortController(), z = setTimeout(function () { ac.abort(); }, sure || 12000); if (!API) return Promise.reject({ ag: true, msj: 'Sunucu adresi yok' });
+    return fetch(API + ad, b ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(inApp ? { uyg: 1 } : {}, b)), credentials: inApp ? 'omit' : 'same-origin', cache: 'no-store', signal: ac.signal } : { cache: 'no-store', credentials: 'omit', signal: ac.signal })
+      .then(function (r) { return r.json().catch(function () { throw { ag: true, msj: 'Sunucu yanıt vermedi' }; }).then(function (j) { if (!r.ok) throw Object.assign({ kod: r.status, msj: 'Bir hata oldu' }, j, r.status >= 500 && !j.msj ? { ag: true } : {}); return j; }); }, function () { throw { ag: true, msj: 'Sunucuya ulaşılamadı' }; })
+      .finally(function () { clearTimeout(z); }); }
+  function oturum(j) { et = j.et; etT = Date.now(); HS.hesap = j.hesap; HS.yeni = !!j.yeni; K.set('sc_girdi', '1'); K.sil('sc_tok'); return (inApp && j.yt ? KASA.koy(j.yt) : Promise.resolve()).then(function () { return j.hesap; }); }
+  var cihaz = (/iPhone|iPad|Android/.exec(navigator.userAgent) || ['Tarayıcı'])[0] + (inApp ? ' uygulama' : ''), yenT = null;
+  var HS = window.SC_HS = { hesap: null, api: API, adres: url,
+    durum: function () { return cagir('durum', null, 9000); },
+    // Uygulama silinip yeniden kurulduysa iOS Keychain'de eski anahtar kalmış olabilir: ilk açılışta temizlenir.
+    basla: function () { var ilk = inApp && !K.get('sc_kurulu'); K.set('sc_kurulu', '1'); return (ilk && !K.get('sc_tok') ? KASA.sil() : Promise.resolve()).then(function () { return HS.yenile(); }).catch(function (e) { var eski = K.get('sc_tok'); if (e.kod !== 401 || !eski) throw e; return cagir('gecis', { eski: eski, cihaz: cihaz }).then(oturum); }); },
+    yenile: function () { if (yenT) return yenT; return yenT = (inApp ? KASA.al() : Promise.resolve('-')).then(function (yt) { if (!yt) throw { kod: 401, msj: '' }; return cagir('yenile', inApp ? { yt: yt } : {}); }).then(oturum).finally(function () { yenT = null; }); },
+    kayit: function (ad, sifre, sifre2, kosul, prof) { return cagir('kayit', { ad: ad, sifre: sifre, sifre2: sifre2, kosul: kosul ? 1 : 0, cihaz: cihaz, prof: prof || undefined, eski: K.get('sc_tok') || undefined }).then(oturum); },
+    giris: function (ad, sifre) { return cagir('giris', { ad: ad, sifre: sifre, cihaz: cihaz }).then(oturum); },
+    kurtar: function (ad, kod, yeni) { return cagir('kurtar', { ad: ad, kod: kod, yeni: yeni, cihaz: cihaz }).then(oturum); },
+    sifre: function (eski, yeni) { return taze().then(function () { return cagir('sifre', { et: et, sifre: eski, yeni: yeni }); }); },
+    kod: function (sifre) { return taze().then(function () { return cagir('kod', { et: et, sifre: sifre }); }); },
+    cikis: function () { return (inApp ? KASA.al() : Promise.resolve(null)).then(function (yt) { return cagir('cikis', { et: et, yt: yt || undefined }, 8000); }).then(function () { bitti = true; et = null; try { ws && ws.close(); } catch (e) {} return KASA.sil(); }).then(HS.temizle); },
+    temizle: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sc_') === 0 && ['sc_sunucu', 'sc_kurulu', 'sc_girdi'].indexOf(k) < 0) localStorage.removeItem(k); }); } catch (e) {} },
+    baglan: function () { bitti = false; open(); return new Promise(function (res, rej) { var z = setTimeout(function () { rej({ ag: true, msj: 'Oyun sunucusuna bağlanılamadı' }); }, 12000); HS.ilk = function (e) { clearTimeout(z); e ? rej(e) : res(); }; }); },
+    olay: function () {} }; // kapi.js: 'baska' | 'oturum' | 'surum'
+  function taze() { return et && Date.now() - etT < 780000 ? Promise.resolve() : HS.yenile(); }
+  var bitti = true, macDin = null, kisi = null;
   var ws = null, myId = null, myPeer = null, connected = false, backoff = 1000, reqN = 0, subN = 0;
   var idWait = [], connFns = new Set(), rooms = new Map(), subs = new Map(), pend = new Map();
   function R(name) { var r = rooms.get(name); if (!r) { r = { name: name, pres: {}, peers: Object.freeze([]), fns: new Set(), active: name === '' }; rooms.set(name, r); } return r; }
+  // MS ölçümü: saniyede bir küçük paket; sunucu aynısını geri yollar. Yanıt 8 sn gelmezse ölü bağlantı kapatılıp yeniden kurulur.
+  var olcum = [], P = window.SC_PING = { ms: null, t: 0, bagli: false, yanit: false, giden: 0, alinan: 0 };
+  function pingle() { if (!connected) return; P.giden++; send({ t: 'ping', c: performance.now() }); }
+  var sonTik = performance.now(); setInterval(function () { var sm = performance.now(), dondu = sm - sonTik > 2500; sonTik = sm; if (dondu) { P.t = sm; P.yanit = false; pingle(); return; } if (connected && P.yanit && performance.now() - P.t > 8000 && !document.hidden) { P.t = performance.now(); try { ws.close(); } catch (e) {} return; } pingle(); }, 1000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { P.t = performance.now(); if (!connected) hemen(); } });
+  window.addEventListener('online', function () { if (!connected) hemen(); });
+  function fark(e, q) { var y = Object.assign({}, e), yeni = {}; (q.x || []).forEach(function (k) { var i = k.indexOf('.'); if (i < 0) { delete y[k]; return; } var a = k.slice(0, i); if (!y[a]) return; if (!yeni[a]) { y[a] = Object.assign({}, y[a]); yeni[a] = 1; } delete y[a][k.slice(i + 1)]; });
+    for (var k in q.d) { var i = k.indexOf('.'); if (i < 0) { y[k] = q.d[k]; if (q.d[k] && typeof q.d[k] === 'object') yeni[k] = 1; continue; } var a = k.slice(0, i); if (!yeni[a]) { y[a] = Object.assign({}, y[a]); yeni[a] = 1; } y[a][k.slice(i + 1)] = q.d[k]; } return Object.freeze(y); }
+  // Zayıf internette durum paketleri kuyrukta birikmez: hat doluysa beklenir, boşalınca yalnız en son durum gider.
+  var sonraki = 0; function durumGonder(r) { if (!connected) return; if (ws.bufferedAmount > 6000) { r.bekliyor = true; if (!sonraki) sonraki = setTimeout(function () { sonraki = 0; rooms.forEach(function (q) { if (q.bekliyor && q.active) { q.bekliyor = false; durumGonder(q); } }); }, 60); return; } send({ t: 'pres', room: r.name, data: r.pres }); }
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
-  function open() {
-    try { ws = new WebSocket(url); } catch (e) { return retry(); }
+  function open() { if (bitti) return; taze().then(bagla, function (e) { if (e.kod === 401) { bitti = true; HS.ilk ? HS.ilk(e) : 0; HS.olay('oturum', e.msj); } else retry(); }); }
+  function bagla() { if (bitti || ws && ws.readyState < 2) return; var bu;
+    try { bu = ws = new WebSocket(url); } catch (e) { return retry(); }
     ws.binaryType = 'arraybuffer';
-    ws.onopen = function () { send({ t: 'hello', tok: tok }); };
+    ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 3, kisi: kisi || undefined }); };
     ws.onmessage = function (ev) {
-      if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q.length > 8 && window.SC_SES.al) window.SC_SES.al(Array.prototype.map.call(q.subarray(0, 8), function (x) { return x.toString(16).padStart(2, '0'); }).join(''), q.slice(8)); return; }
+      if (bu !== ws) return; if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q[0] === 2) { if (macDin) macDin.ikili(ev.data); } else if (q[0] === 1 && q.length > 10 && window.SC_SES.al) window.SC_SES.al(String.fromCharCode.apply(null, q.subarray(1, 10)), q.slice(10)); return; }
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+      if (m.t === 'm') { if (macDin) macDin.olay(m); return; }
+      if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
+      if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
       if (m.t === 'welcome') {
-        myId = m.id; myPeer = m.peer; connected = true; backoff = 1000; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
+        myId = m.id; myPeer = m.peer; HS.mac = m.mac; if (HS.ilk) { setTimeout(HS.ilk, 0); HS.ilk = null; } connected = true; olcum = []; P.bagli = true; P.ms = null; P.t = performance.now(); pingle(); backoff = 1000; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
         idWait.splice(0).forEach(function (f) { f(myId); });
         rooms.forEach(function (r) { if (!r.active) return; if (r.name) send({ t: 'join', room: r.name }); if (Object.keys(r.pres).length) send({ t: 'pres', room: r.name, data: r.pres }); });
         subs.forEach(function (s, id) { send({ t: 'sub', id: id, coll: s.coll }); });
-        connFns.forEach(function (f) { f(true); });
+        connFns.forEach(function (f) { f(true); }); if (macDin) macDin.baglandi(m.mac);
       } else if (m.t === 'peers') {
-        var r = rooms.get(m.room); if (!r || !r.active) return; var now = Date.now(); if (m.room) window.SC_HAKEM = m.hk || {}; // sunucu hakemi: onaylanan kaldırmalar
+        var r = rooms.get(m.room); if (!r || !r.active) return; var now = Date.now(); if (!m.room && m.say) window.SC_CEVRIM = m.say;
         r.peers = Object.freeze((m.peers || []).map(function (p) { return Object.freeze({ peer: String(p.peer), by: p.by == null ? null : String(p.by), isMe: p.by === myId, sameTab: p.peer === myPeer, kind: 'viewer', guest: false, presence: Object.freeze(p.presence && typeof p.presence === 'object' ? p.presence : {}), updatedAt: now }); }));
         r.fns.forEach(function (f) { f({ peers: r.peers, joined: [], left: [], updated: [] }); });
+      } else if (m.t === 'pd') { // yalnız değişen alanlar
+        var o = rooms.get(m.room); if (!o || !o.active) return; var git = m.git || [], ek = {}, simdi = Date.now(); (m.d || []).forEach(function (q) { ek[q.p] = q; });
+        var L = o.peers.filter(function (p) { return git.indexOf(p.peer) < 0; }).map(function (p) { var q = ek[p.peer]; if (!q) return p; delete ek[p.peer]; return Object.freeze(Object.assign({}, p, { presence: fark(p.presence, q), updatedAt: simdi })); });
+        for (var k in ek) L.push(Object.freeze({ peer: k, by: ek[k].by == null ? null : String(ek[k].by), isMe: ek[k].by === myId, sameTab: k === myPeer, kind: 'viewer', guest: false, presence: fark({}, ek[k]), updatedAt: simdi }));
+        o.peers = Object.freeze(L); o.fns.forEach(function (f) { f({ peers: o.peers, joined: [], left: [], updated: [] }); });
       } else if (m.t === 'snap') {
         var s = subs.get(m.id); if (!s) return;
         var docs = (m.docs || []).map(function (d) { var data = Object.freeze(d.data || {}); return Object.freeze({ id: String(d.id), exists: true, data: function () { return data; }, metadata: { fromCache: false, hasPendingWrites: false } }); });
         s.next({ docs: docs, size: docs.length, empty: !docs.length, docChanges: function () { return []; }, metadata: { fromCache: false, hasPendingWrites: false } });
+      } else if (m.t === 'pong') { // gerçek gidiş-dönüş süresi: son üç ölçümün ortancası
+        var g = performance.now() - m.c; if (!(g >= 0 && g < 60000)) return; olcum.push(g); if (olcum.length > 3) olcum.shift(); P.ms = olcum.slice().sort(function (a, b) { return a - b; })[olcum.length >> 1]; P.t = performance.now(); P.yanit = true; P.alinan++; if (typeof m.s === 'number' && (P.enAz == null || g < P.enAz + 5)) { P.enAz = Math.min(P.enAz == null ? g : P.enAz, g); P.fark = Math.round(m.s + g / 2 - Date.now()); } // sunucu saati (gece/gündüz)
       } else if (m.t === 'ack') {
         var w = pend.get(m.id); if (!w) return; pend.delete(m.id); if (m.ok) w[0](m.data); else w[1]({ code: m.code || 'invalid_argument', message: m.msg || '' });
       }
     };
-    ws.onclose = function () { if (connected) connFns.forEach(function (f) { f(false); }); connected = false; retry(); };
+    ws.onclose = function () { if (bu !== ws) return; if (connected) connFns.forEach(function (f) { f(false); }); connected = false; P.bagli = false; P.ms = null; pend.forEach(function (q) { q[1]({ code: 'unavailable', message: 'bağlantı koptu' }); }); pend.clear(); if (macDin) macDin.koptu(); retry(); };
     ws.onerror = function () {};
   }
-  window.SC_SES = { al: null, gonder: function (u8) { if (connected && ws && ws.readyState === 1 && ws.bufferedAmount < 32768) ws.send(u8); } }; // takım sesi (ses.js)
-  function retry() { setTimeout(open, backoff); backoff = Math.min(backoff * 1.7, 15000); }
+  window.SC_SES = { al: null, gonder: function (u8) { if (connected && ws && ws.readyState === 1 && ws.bufferedAmount < 32768) { var b = new Uint8Array(u8.length + 1); b[0] = 1; b.set(u8, 1); ws.send(b); } } }; // takım sesi (ses.js)
+  var bekle = 0;
+  function retry() { clearTimeout(bekle); if (bitti) return; bekle = setTimeout(open, backoff * (0.8 + Math.random() * 0.4)); backoff = Math.min(backoff * 1.7, 15000); } // herkes aynı anda yüklenmesin
+  function hemen() { if (bitti || ws && ws.readyState < 2) return; clearTimeout(bekle); backoff = 1000; open(); }
   function req(o) { return new Promise(function (res, rej) { if (!connected) return rej({ code: 'unavailable', message: 'bağlantı yok' }); var id = ++reqN; pend.set(id, [res, rej]); o.id = id; send(o); setTimeout(function () { if (pend.has(id)) { pend.delete(id); rej({ code: 'unavailable', message: 'zaman aşımı' }); } }, 10000); }); }
   function roomApi(r) {
     return {
-      presence: function (patch) { var next = Object.assign({}, r.pres); for (var k in (patch || {})) { if (patch[k] === null) delete next[k]; else next[k] = patch[k]; } if (JSON.stringify(next).length > 4096) return Promise.reject({ code: 'invalid_argument', message: 'presence 4 KiB sınırını aşıyor' }); r.pres = next; send({ t: 'pres', room: r.name, data: r.pres }); return Promise.resolve(); },
+      presence: function (patch) { var next = Object.assign({}, r.pres); for (var k in (patch || {})) { if (patch[k] === null) delete next[k]; else next[k] = patch[k]; } if (JSON.stringify(next).length > 4096) return Promise.reject({ code: 'invalid_argument', message: 'presence 4 KiB sınırını aşıyor' }); r.pres = next; durumGonder(r); return Promise.resolve(); },
       peers: function () { return r.peers; },
       onPeers: function (fn) { r.fns.add(fn); Promise.resolve().then(function () { if (r.fns.has(fn)) fn({ peers: r.peers, joined: r.peers, left: [], updated: [] }); }); return function () { r.fns.delete(fn); }; },
       onConnection: function (fn) { connFns.add(fn); Promise.resolve().then(function () { fn(connected); }); return function () { connFns.delete(fn); }; },
@@ -83,16 +131,15 @@
       onSnapshot: function (next, err) { var id = ++subN; subs.set(id, { coll: coll, next: next, err: err }); send({ t: 'sub', id: id, coll: coll }); return function () { subs.delete(id); send({ t: 'unsub', id: id }); }; } }; return q; }
   };
 
-  // hesap: kayıt / giriş / profil yedeği (sunucuda saklanır; uygulama silinse de kaybolmaz)
   window.SC_NET = {
-    kayit: function (ad, sifre, prof) { return req({ t: 'kayit', ad: ad, sifre: sifre, prof: prof }).then(function (d) { window.SC_ACCT = { ad: d && d.ad || ad, prof: prof || null }; return window.SC_ACCT; }); },
-    giris: function (ad, sifre) { return req({ t: 'giris', ad: ad, sifre: sifre }).then(function (d) { if (!d || !/^[0-9a-f]{48}$/.test(d.tok || '')) throw { code: 'internal', message: 'yanıt' }; try { localStorage.setItem('sc_tok', d.tok); if (d.prof) localStorage.setItem('sc_profil', JSON.stringify(d.prof)); } catch (e) {} return d; }); },
     psave: function (prof) { return req({ t: 'psave', prof: prof }); },
-    sifre: function (sifre) { return req({ t: 'sifre', sifre: sifre }); },
-    cikis: function () { try { localStorage.removeItem('sc_tok'); localStorage.removeItem('sc_profil'); } catch (e) {} }
+    ara: function (q) { return req({ t: 'ara', q: q }); },
+    ses: function () { return req({ t: 'ses' }); },
+    sikayet: function (gid, neden) { return req({ t: 'sikayet', gid: gid, neden: neden }); },
+    kisi: function (k) { kisi = k; send(Object.assign({ t: 'kisi' }, k)); },
+    // maç: istek (ara/iptal/bagla/birak), olay gönderimi, konum paketi, dinleyici { olay, ikili, baglandi, koptu }
+    mac: function (o) { return req(Object.assign({ t: 'mac' }, o)); }, m: function (o) { if (connected) send(Object.assign({ t: 'm' }, o)); }, konum: function (b) { if (connected && ws.bufferedAmount < 4000) { ws.send(b); return true; } return false; }, dinle: function (d) { macDin = d; }, bagli: function () { return connected; }
   };
   var api = { user: user, room: room, db: db };
-  window.SC_VPS = true;
   window.claude = Object.freeze({ use: function (name) { return Promise.resolve(api[name] || null); } });
-  open();
 })();

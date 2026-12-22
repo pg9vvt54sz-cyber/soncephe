@@ -1,0 +1,36 @@
+/* SON CEPHE – açılış, kayıt ve giriş ekranı. Şehir, karakter ya da bot yüklenmez; yalnız bir arka plan resmi. */
+#kapi{position:fixed;inset:0;z-index:200;overflow:hidden;background:#0c0e10;color:#e9ecef;font:500 13px/1.45 Barlow,system-ui,sans-serif;transition:opacity .35s ease;user-select:none;-webkit-user-select:none}
+#kapi.git{opacity:0;pointer-events:none}#kapi.yok{display:none}
+body:not(.oyunda) #load{visibility:hidden}
+#kapi .ark{position:absolute;inset:-2%;background:url(img/lobi_arka.jpg) 50% 40%/cover;animation:kpYak 26s ease-in-out infinite alternate;opacity:0;transition:opacity .6s}
+#kapi .ark.var{opacity:1}
+@keyframes kpYak{to{transform:scale(1.05) translateX(-1%)}}
+#kapi .ark:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.35),rgba(8,10,12,.1) 38%,rgba(8,10,12,.78) 72%,rgba(8,10,12,.9)),linear-gradient(0deg,rgba(8,10,12,.75),transparent 40%)}
+#kapi .kpLogo{position:absolute;left:max(calc(env(safe-area-inset-left) + 26px),5%);bottom:max(calc(env(safe-area-inset-bottom) + 24px),9%);display:flex;align-items:center;gap:14px;transition:all .5s cubic-bezier(.2,.7,.2,1)}
+#kapi .kpLogo img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6))}
+#kapi .kpLogo h1{font:700 38px/1 Oswald,sans-serif;letter-spacing:.07em;color:#f1c65c;text-shadow:0 3px 22px rgba(0,0,0,.65)}
+#kapi .kpLogo p{margin:6px 0 0;font-size:12px;color:#c9ced4;letter-spacing:.02em}
+#kapi.bas .kpLogo{left:50%;bottom:50%;transform:translate(-50%,36%)}
+#kapi .kpDur{position:absolute;left:50%;bottom:max(calc(env(safe-area-inset-bottom) + 26px),13%);transform:translateX(-50%);width:min(300px,60%);text-align:center;font-size:12px;color:#c9ced4;opacity:0;transition:opacity .3s}
+#kapi.bas .kpDur{opacity:1}
+#kapi .kpCub{height:2px;margin-bottom:9px;background:rgba(255,255,255,.16);overflow:hidden}#kapi .kpCub i{display:block;height:100%;width:100%;background:#f1c65c;transform:scaleX(0);transform-origin:0 0;transition:transform .35s}
+#kapi .kpDur .hata{color:#ffb4a4}#kapi .kpDur button{margin:12px 4px 0}
+#kapi .kpForm{position:absolute;right:max(calc(env(safe-area-inset-right) + 18px),5.5%);top:0;bottom:0;width:min(318px,46%);display:flex;flex-direction:column;justify-content:center;transform:translateX(30px);opacity:0;pointer-events:none;transition:opacity .3s,transform .35s cubic-bezier(.2,.7,.2,1)}
+#kapi.form .kpForm{opacity:1;transform:translateY(var(--kpK,0));pointer-events:auto}
+#kapi .kpForm h2{font:700 21px/1.1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em;margin:0 0 10px;color:#fff}
+#kapi label.al{position:relative;display:block;margin-bottom:8px}
+#kapi input[type=text],#kapi input[type=password]{width:100%;height:36px;box-sizing:border-box;padding:0 38px 0 12px;border:0;border-bottom:1px solid rgba(255,255,255,.28);border-radius:3px 3px 0 0;background:rgba(255,255,255,.09);color:#fff;font:500 14px Barlow,system-ui,sans-serif;outline:none;transition:background .15s,border-color .15s;user-select:text;-webkit-user-select:text;-webkit-appearance:none;appearance:none}
+#kapi input::placeholder{color:#a6adb5}#kapi input:focus{background:rgba(255,255,255,.15);border-color:#f1c65c}#kapi label.yan input{border-color:#ff7c62}
+#kapi .goz{position:absolute;right:0;top:0;width:38px;height:36px;padding:0;border:0;background:none;color:#aeb5bd;display:flex;align-items:center;justify-content:center;min-height:0}#kapi .goz svg{width:18px;height:18px}#kapi .goz[aria-pressed=true]{color:#f1c65c}
+#kapi .kosul{display:flex;gap:8px;align-items:center;font-size:11.5px;color:#c3c9cf;margin:4px 0 10px}#kapi .kosul input{width:17px;height:17px;margin:0;accent-color:#d9a62e;flex:none}
+#kapi a{color:#f1c65c;text-decoration:none;cursor:pointer}#kapi a:active{opacity:.7}
+#kapi .btn{height:36px;border:0;border-radius:3px;background:#e2ad36;color:#1a1306;font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em;width:100%;cursor:pointer;transition:filter .15s,transform .1s}#kapi .btn:active{transform:scale(.985);filter:brightness(1.1)}#kapi .btn[disabled]{filter:saturate(.3) brightness(.75)}
+#kapi .btn.ince{width:auto;padding:0 18px;height:32px;font-size:14px}#kapi .btn.bos{background:rgba(255,255,255,.12);color:#fff}
+#kapi .kpAlt{display:flex;justify-content:space-between;gap:10px;margin-top:10px;font-size:12px;color:#b9c0c7}
+#kapi .kpMs{min-height:17px;margin:7px 0 0;font-size:12px;color:#ffb4a4}#kapi .kpMs.iyi{color:#b9e3a0}
+#kapi .btn .dn{display:inline-block;width:12px;height:12px;border:2px solid rgba(0,0,0,.3);border-top-color:#1a1306;border-radius:50%;animation:kpDon .7s linear infinite;vertical-align:-1px;margin-right:8px}@keyframes kpDon{to{transform:rotate(1turn)}}
+#kapi .kpMetin{position:absolute;inset:0;background:rgba(9,11,13,.95);display:none;flex-direction:column;padding:max(env(safe-area-inset-top),14px) max(env(safe-area-inset-right),8%) max(env(safe-area-inset-bottom),14px) max(env(safe-area-inset-left),8%)}#kapi .kpMetin.on{display:flex}
+#kapi .kpMetin div{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13px;color:#cfd4d9;max-width:70ch}#kapi .kpMetin h2{font:700 20px Oswald,sans-serif;margin:0 0 6px}#kapi .kpMetin h3{font:700 14px Barlow,sans-serif;margin:12px 0 2px;color:#fff}#kapi .kpMetin p{margin:0 0 6px}
+@media (max-height:340px){#kapi label.al{margin-bottom:5px}#kapi input[type=text],#kapi input[type=password],#kapi .goz,#kapi .btn{height:32px}#kapi .kpForm h2{margin-bottom:6px;font-size:18px}#kapi .kosul{margin:2px 0 6px}}
+@media (prefers-reduced-motion:reduce){#kapi .ark{animation:none}}
+#kapi.bas .ark:after{background:radial-gradient(ellipse 60% 70% at 50% 58%,rgba(8,10,12,.82),rgba(8,10,12,.45) 70%)}

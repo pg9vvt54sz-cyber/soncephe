@@ -182,7 +182,8 @@ function ev(l, o = {}) { const w = Math.round(clamp(l.w - (o.bosluk ?? 1.2), 9, 
 function bina(ad, x, z, uzunX, o = {}) { const m = model(ad); if (!m) return null; const yaw = ((m.boy.x >= m.boy.z) === uzunX ? 0 : Math.PI / 2) + (olas(0.5) ? Math.PI : 0); return koyA(ad, x, z, yaw, { pay: 1.2, s: ra(0.94, 1.08), renk: sec(SOLUK), ...o }); }
 // bir noktanın çevresine küçük eşya serpiştirir
 function serp(adlar, n, x, z, r, o = {}) { if (!adlar.length) return; for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d; if (o.yolYok !== false && yolda(px, pz, 0.4)) continue; koyA(sec(adlar), px, pz, R() * 6.283, { s: ra(o.s0 || 0.85, o.s1 || 1.2), renk: o.renkler ? sec(o.renkler) : 0xffffff, pay: o.pay ?? 0.1, ...o.ek }); } }
-function moloz(x, z, buyukluk = 1) { const y = K('Yikinti', /Moloz|Yigin/); if (y.length) { koyA(sec(y), x, z, R() * 6.283, { s: ra(0.8, 1.25) * buyukluk, renk: sec(SOLUK), pay: 0.1 }); serp(K('Yikinti', /Blok|Parca|Kolon|Kiris/), 2 + ri(3), x, z, 5 * buyukluk, { s0: 0.7, s1: 1.3 }); }
+const MOLOZ = [];
+function moloz(x, z, buyukluk = 1) { MOLOZ.push([x, z, 3.2 * buyukluk]); const y = K('Yikinti', /Moloz|Yigin/); if (y.length) { koyA(sec(y), x, z, R() * 6.283, { s: ra(0.8, 1.25) * buyukluk, renk: sec(SOLUK), pay: 0.1 }); serp(K('Yikinti', /Blok|Parca|Kolon|Kiris/), 2 + ri(3), x, z, 5 * buyukluk, { s0: 0.7, s1: 1.3 }); }
   else serp(K('Doga', /Kaya_(Blok|Yassi|Orta)|Tas/), 4 + ri(4), x, z, 4 * buyukluk, { s0: 0.6, s1: 1.3, renkler: [0xb8b2a8, 0x9c968c, 0xcfc8bc] });
   const yd = K('Yikinti', /Yikik_Duvar|Egik/); if (yd.length && olas(0.6)) koyA(sec(yd), x + ra(-4.5, 4.5) * buyukluk, z + ra(-4.5, 4.5) * buyukluk, ri(4) * Math.PI / 2 + ra(-0.2, 0.2), { renk: sec(SOLUK), s: ra(0.95, 1.2), pay: 0.1 });
   boyaD(2, x, z, 5 * buyukluk, 0.6); }
@@ -478,3 +479,9 @@ export function haritaCiz(g, X, k, N, Z, NY) {
 }
 export function haritaYazi(g, X, k, Z) { g.font = `800 ${Math.round(15 * k)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 3 * k; for (const [ad, x, z] of ETIKET) { g.strokeStyle = 'rgba(0,0,0,.7)'; g.strokeText(ad, X(x), Z(z)); g.fillStyle = '#fff6d8'; g.fillText(ad, X(x), Z(z)); } }
 export function bolgeAdi(x, z) { if (Math.abs(x) > 407 || Math.abs(z) > 897) return 'ŞEHİR DIŞI'; let i = 0, j = 0; while (i < NX - 2 && x > ANA_X[i + 1]) i++; while (j < NZ - 2 && z > ANA_Z[j + 1]) j++; return BOLGE[PLAN[j][i]][0]; }
+
+// ayak sesi için zemin türü (yalnız yer seviyesi)
+const icinde = (L, x, z) => { for (const q of L) if (x >= q.x0 && x <= q.x1 && z >= q.z0 && z <= q.z1) return q; return null; };
+export function zeminTur(x, z) { for (const q of SU) if (Math.abs(x - q[0]) < q[2] && Math.abs(z - q[1]) < q[2] * q[4]) return 'su'; for (const q of MOLOZ) if (Math.hypot(x - q[0], z - q[1]) < q[2]) return 'moloz'; if (icinde(YOL, x, z)) return 'asfalt'; for (const [a, b, c, d] of KALD) if (x >= a && x <= b && z >= c && z <= d) return 'beton';
+  if (Math.abs(x) > 407 || Math.abs(z) > 897) return 'cimen'; let i = 0, j = 0; while (i < NX - 2 && x > ANA_X[i + 1]) i++; while (j < NZ - 2 && z > ANA_Z[j + 1]) j++; const t = PLAN[j][i]; for (const [a, b, c] of PARKLAR) if (Math.hypot(x - a, z - b) < c) return 'cimen'; return t === 'park' || t === 'orman' ? 'cimen' : t === 'us' || t === 'sanayi' || t === 'fabrika' || t === 'gar' ? 'beton' : t === 'mahalle' || t === 'okul' ? 'cimen' : 'toprak'; }
+export const atesler = () => ATES;

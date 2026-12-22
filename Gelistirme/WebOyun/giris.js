@@ -7,7 +7,7 @@ const FUZE = 6.4, ISABET = 9.2, ATLA = ISABET + .05, KONUM = 10.4, OTO = 17, HIZ
 const V = THREE.Vector3, v = (x, y, z) => new V(x, y, z), kar = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 export class Giris {
   // C: scene, camera, normalized, ASSETS, pushBox, spawnLoot, loot, lootSil, play, loop, sprite, flashTex, smokeTex, explosion, shake, msg, feed, el(id), player(), worldGroup, units, rand, birak(), atla(), dokunmatik
-  constructor(C) { this.C = C; this.g = null; this.faz = 'savas'; this.t0 = 0; this.izT = 0; }
+  constructor(C) { this.C = C; this.g = null; this.faz = 'savas'; this.t0 = 0; this.izT = 0; this.bekle = BEKLE; this.ek = ''; }
   get sure() { return (performance.now() - this.t0) / 1000; }
   // ---- bekleme alanı (haritadan uzakta, ayrı bir askerî pist)
   kur() { if (this.g) return; const { C } = this, G = this.g = new THREE.Group(), R = ALAN.r, { x: X, z: Z } = ALAN; G.name = 'bekleme';
@@ -35,6 +35,8 @@ export class Giris {
     this.kur(); const C = this.C, p = C.player(); this.hedef = hedef; this.g.visible = true; C.worldGroup.visible = false; for (const u of C.units.bots) u.rig.root.visible = false;
     this.faz = 'bekle'; this.t0 = performance.now(); this.sn = -1; p.state = 'ground'; p.pos.set(ALAN.x - 4.5 + si * 3, 0, ALAN.z + 6); p.yaw = 0; p.pitch = -0.04;
     this.deneme = []; const n0 = C.loot.length; for (const [s, x, z] of this.masa) if (C.ASSETS[s]) C.spawnLoot('w_' + s, x, z, .82); for (const l of C.loot.slice(n0)) { l.deneme = 1; l.m.userData.halka && (l.m.userData.halka.visible = false); } }
+  // süren maça dönüş: uçak bölümü bittiyse doğrudan şehre
+  atlaGec() { this.bitirBekle(); this.C.el('geri').classList.remove('on'); this.C.el('karart').style.opacity = 0; this.faz = 'savas'; }
   // maça ait eşyalar beklerken görünmez/alınmaz: updateLoot yalnız deneme eşyalarına bakar
   bitirBekle() { const C = this.C; for (let i = C.loot.length - 1; i >= 0; i--) if (C.loot[i].deneme) { C.lootSil(C.loot[i]); C.loot.splice(i, 1); } this.g.visible = false; C.worldGroup.visible = true; for (const u of C.units.bots) u.rig.root.visible = true; C.birak(); }
   ucakKur() { const C = this.C, h = this.hedef, d = this.yon = v(Math.sin(h.y), 0, Math.cos(h.y)); this.J = v(h.x, IRTIFA, h.z).addScaledVector(d, -40); this.uc = C.normalized('NakliyeUcagi'); this.uc.rotation.order = 'YXZ'; const s = this.uc.userData.size; this.mot = v(s.x * .23, s.y * .58, s.z * .08); C.scene.add(this.uc); this.sesU = C.loop('ucak_motor', 1);
@@ -43,8 +45,8 @@ export class Giris {
     this.vur = false; this.fzSes = false; this.alarm = 0; this.atildi = false; this.dustu = false; this.dugme = false; }
   konum(t, o = new V()) { o.copy(this.J).addScaledVector(this.yon, (t - KONUM) * HIZ); const s = Math.max(0, t - ISABET); o.y -= s * 2.2 + s * s * .55; return o; }
   guncelle(dt) { const C = this.C, p = C.player(); if (this.faz === 'savas') return; const t = this.sure;
-    if (this.faz === 'bekle') { const k = Math.max(0, BEKLE - t), sn = Math.ceil(k), e = C.el('geri'); if (sn !== this.sn) { this.sn = sn; e.innerHTML = `<b>${sn}</b><span>saniye sonra uçağa bineceksiniz</span><small>Silahları dene · atışlar can ve istatistiklere sayılmaz</small>`; e.classList.add('on'); if (sn <= 5 && sn > 0) C.play('bos_tetik', null, .7, 1.6); } C.el('karart').style.opacity = kar(BEKLE - .7, BEKLE, t);
-      p.hp = 100; const a = p.ammo[p.gun]; if (a && a[1] < 200) a[1] = 200; if (t >= BEKLE) { e.classList.remove('on'); this.bitirBekle(); this.ucakKur(); p.state = 'ucak'; p.vel.set(0, 0, 0); this.faz = 'ucak'; this.t0 += BEKLE * 1000; } return; }
+    if (this.faz === 'bekle') { const k = Math.max(0, this.bekle - t), sn = Math.ceil(k), e = C.el('geri'); if (sn !== this.sn) { this.sn = sn; e.innerHTML = `<b>${sn}</b><span>saniye sonra uçağa bineceksiniz</span><small>Silahları dene · atışlar can ve istatistiklere sayılmaz${this.ek ? '<br>' + this.ek : ''}</small>`; e.classList.add('on'); if (sn <= 5 && sn > 0) C.play('bos_tetik', null, .7, 1.6); } C.el('karart').style.opacity = kar(this.bekle - .7, this.bekle, t);
+      p.hp = 100; const a = p.ammo[p.gun]; if (a && a[1] < 200) a[1] = 200; if (t >= this.bekle) { e.classList.remove('on'); this.bitirBekle(); this.ucakKur(); p.state = 'ucak'; p.vel.set(0, 0, 0); this.faz = 'ucak'; this.t0 += this.bekle * 1000; } return; }
     // ---- uçak
     const u = this.uc, P = this.konum(t, u.position), sr = Math.max(0, t - ISABET), h = this.hedef; u.rotation.set(kar(ISABET, OTO, t) * .16 + Math.sin(t * 1.3) * .012, h.y, Math.sin(t * .9) * .02 - kar(ISABET, ISABET + 3, t) * .2 + (sr > 0 ? Math.sin(t * 9) * .02 * Math.exp(-sr * .5) : 0)); u.updateMatrixWorld(true); this.sesU?.set(P, 1, sr > 0 ? .82 : 1);
     const M = u.localToWorld(this.mot.clone()); C.el('karart').style.opacity = 1 - kar(.1, 1.1, t);
@@ -57,7 +59,7 @@ export class Giris {
       if (P.y < 4) { this.dustu = true; C.explosion(v(P.x, 0, P.z), 0.1, 0, null); u.visible = false; this.sesU?.stop(); this.sesU = null; } }
     if (p.state === 'ucak') { p.pos.copy(P).y -= 3; p.rig.root.visible = false; const b = C.el('bChute'); if (t > ATLA && !this.atildi && !this.dugme) { this.dugme = true; b.textContent = 'ATLA'; b.style.display = 'block'; } if (t >= OTO || (t > ATLA && this.iste)) this.atla(); }
     else if (this.dustu || t > 40) this.bitir(); }
-  atla() { if (this.atildi) return; if (this.sure < ATLA) return; this.atildi = true; this.iste = false; const C = this.C, p = C.player(); C.el('alarm').classList.remove('on'); C.atla(this.yon.clone().multiplyScalar(HIZ * .35)); }
+  atla() { if (this.atildi) return; if (this.sure < ATLA) return; this.atildi = true; this.iste = false; const C = this.C, p = C.player(); if (this.sure > 24) p.pos.copy(this.konum(24)).y -= 3; C.el('alarm').classList.remove('on'); C.atla(this.yon.clone().multiplyScalar(HIZ * .35)); }
   // sahne kamerası; false dönerse oyuncu kamerası çalışır
   kamera(cam) { const p = this.C.player(); if (this.faz !== 'ucak' || p?.state !== 'ucak' || !this.uc) return false; const t = this.sure, P = this.uc.position, y = this.yon, s = v(Math.cos(this.hedef.y), 0, -Math.sin(this.hedef.y)), o = v(), L = this.uc.userData.size.z; let bak = P.clone();
     if (t < 4) o.copy(P).addScaledVector(y, L * (1.05 - t * .1)).addScaledVector(s, L * (.62 + t * .06)).add(v(0, L * .16, 0));

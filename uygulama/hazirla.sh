@@ -12,5 +12,5 @@ rm -rf www && mkdir www
 cp -R ../web/. www/
 rm -f www/sw.js
 printf "window.SC_CONFIG = { server: '%s' };\n" "$SUNUCU" > www/config.js
-[ -z "$SUNUCU" ] && echo "UYARI: sunucu adresi verilmedi; uygulamada arkadaş/takım özellikleri çalışmaz (tek oyunculu oynanır)."
+[ -z "$SUNUCU" ] && echo "Sunucu adresi verilmedi: uygulama ilk açılışta oyunun alan adını bir kez sorar."
 echo "www hazır ($(du -sh www | cut -f1)), sunucu: ${SUNUCU:-yok}"

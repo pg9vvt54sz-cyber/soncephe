@@ -1,0 +1,18 @@
+# Yalnız yerel test (geliştirme anahtarı ortam değişkeninden gelir)
+port: 7880
+bind_addresses: ["127.0.0.1"]
+rtc:
+  tcp_port: 7881
+  udp_port: 7882
+  use_external_ip: false
+room:
+  auto_create: true
+  empty_timeout: 60
+  departure_timeout: 10
+  max_participants: 110
+  enabled_codecs: [{ mime: audio/opus }, { mime: audio/red }]
+audio: { update_interval: 300 }
+turn: { enabled: true, udp_port: 7883, relay_range_start: 7893, relay_range_end: 7899 }
+token_revocation: { enabled: true, ttl: 65m }
+limit: { num_tracks: -1, subscription_limit_audio: 40, subscription_limit_video: 1 }
+logging: { level: info, pion_level: error }

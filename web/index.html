@@ -276,14 +276,19 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 #hudEd.bot{top:auto;bottom:0;display:none}body.editing #hudEd.bot{display:flex;flex-direction:column-reverse}#hudEd.bot .edbar{border-bottom:0;border-top:1px solid var(--line);padding-bottom:calc(6px + var(--sab))}
 </style>
 <link rel="stylesheet" href="stil19.css">
+<link rel="stylesheet" href="kapi.css">
 </head>
 <body>
 <script>/* ilk kareden itibaren yatay: ayrıntı yatay.js */(function(){var w=innerWidth,h=innerHeight,d=(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)&&h>w*1.05,W=d?h:w,H=d?w:h,r=document.documentElement.style;r.setProperty('--vw',W/100+'px');r.setProperty('--vh',H/100+'px');r.setProperty('--ew',w+'px');var c=document.body.classList;if(d)c.add('don');if(H<=450)c.add('kisa');if(H<=450||W<=700)c.add('dar')})()</script>
+<div id="kapi" class="bas"><div class="ark"></div>
+<div class="kpLogo"><img src="img/amblem.png" alt=""><div><h1>SON CEPHE</h1></div></div>
+<div class="kpDur" role="status"><div class="kpCub"><i></i></div><span id="kpYazi">Başlatılıyor…</span></div>
+<form class="kpForm" novalidate></form><div class="kpMetin"></div></div>
 <div id="lobiArka"></div>
 <canvas id="c"></canvas>
 <div id="lobiVig"></div>
 
-<div id="load" class="scr on"><h1>SON CEPHE</h1><div class="bar"><i id="loadBar"></i></div><div id="loadTxt">Modeller yükleniyor…</div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div></div>
+<div id="load" class="scr on"><h1>SON CEPHE</h1><div class="bar"><i id="loadBar"></i></div><div id="loadTxt">Modeller yükleniyor…</div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div><button id="macIptal" style="display:none">İPTAL</button></div>
 
 <div id="lobby" class="scr">
   <div id="embers"></div><div id="onl" class="off">BAĞLANIYOR…</div>
@@ -318,6 +323,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <canvas class="mm p" id="mm" width="300" height="300"></canvas>
   <div class="topIc"><button class="ib p" id="pauseBtn" aria-label="Ayarlar"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.600 4h6.800l1 5.200c1.400.4 2.700 1 3.900 1.700l4.400-3 4.800 4.800-3 4.400c.7 1.200 1.300 2.500 1.700 3.900l5.200 1v6.800l-5.200 1c-.4 1.400-1 2.700-1.700 3.900l3 4.400-4.800 4.800-4.400-3c-1.200.7-2.500 1.300-3.900 1.700l-1 5.200h-6.800l-1-5.200c-1.400-.4-2.700-1-3.900-1.700l-4.400 3-4.800-4.800 3-4.400c-.7-1.200-1.300-2.500-1.700-3.900l-5.200-1V22l5.200-1c.4-1.400 1-2.700 1.700-3.900l-3-4.400 4.800-4.800 4.400 3c1.200-.7 2.500-1.300 3.900-1.700zM24 17.500a7.900 7.900 0 1 0 0 15.800 7.900 7.900 0 0 0 0-15.800z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg></button></div>
   <button class="ib p serbest" id="bSpk" aria-label="Hoparlör"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.500h8.500L24 8.500v31l-10.500-9H5z" fill="currentColor" stroke="none"/><g class="w"><path d="M30 17.500a9 9 0 0 1 0 13M35.500 12a17 17 0 0 1 0 24" stroke-width="2.8"/></g><g class="mute"><path d="M31 18.500l11 11M42 18.500l-11 11" stroke-width="2.8"/></g></svg></button>
+  <div id="sesMenu"></div>
   <button class="ib p serbest" id="bMic" aria-label="Mikrofon"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4a6.500 6.500 0 0 1 6.500 6.500v12a6.500 6.500 0 0 1-13 0v-12A6.500 6.500 0 0 1 24 4z" fill="currentColor" stroke="none"/><path d="M11.500 21.500a12.500 12.500 0 0 0 25 0M24 34v8M16.500 43h15" stroke-width="2.8"/><path class="kap" d="M8 6l32 36" stroke="#ff6a5c" stroke-width="3.4"/></svg></button>
   <div class="feed" id="feed"></div>
   <div class="vig" id="vig"></div>
@@ -374,6 +380,6 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <script src="config.js"></script>
 <script src="net-vps.js"></script>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/x/"}}</script>
-<script type="module" src="game.js"></script>
+<script type="module" src="kapi.js"></script>
 </body>
 </html>

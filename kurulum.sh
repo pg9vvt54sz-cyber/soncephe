@@ -43,6 +43,7 @@ User=soncephe
 WorkingDirectory=$TARGET/sunucu
 Environment=PORT=$PORT
 Environment=HOST=$BIND
+EnvironmentFile=-/etc/soncephe/livekit.env
 ExecStart=$(command -v node) $TARGET/sunucu/server.js
 Restart=always
 RestartSec=3
@@ -70,20 +71,35 @@ if [ -n "$DOMAIN" ]; then
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
     apt-get update -y && apt-get install -y caddy
   fi
-  cat > /etc/caddy/Caddyfile <<EOF
+  # Oyunun ayarı ayrı dosyadadır; Caddy'de başka sitelerin varsa onlara dokunulmaz. Eski ayar her seferinde yedeklenir.
+  CF=/etc/caddy/Caddyfile; SC=/etc/caddy/soncephe.caddy; mkdir -p /etc/caddy; touch "$CF" "$SC"
+  ZAMAN="$(date +%Y%m%d-%H%M%S)"; cp -p "$CF" "$CF.yedek-$ZAMAN"; cp -p "$SC" "$SC.yedek-$ZAMAN"
+  cat > "$SC" <<EOF
 $DOMAIN {
 	encode gzip
+	@ses path /rtc /rtc/*
+	reverse_proxy @ses 127.0.0.1:7880
 	reverse_proxy 127.0.0.1:$PORT
 }
 EOF
-  if [ -d /run/systemd/system ]; then systemctl enable caddy >/dev/null; systemctl restart caddy; else caddy start --config /etc/caddy/Caddyfile; fi
+  chmod 644 "$SC"
+  if ! grep -qxF "import $SC" "$CF"; then node "$TARGET/sunucu/caddy_ayar.js" "$CF" "$DOMAIN" "$SC"; fi
+  if ! caddy validate --config "$CF" --adapter caddyfile >/dev/null 2>&1; then
+    cp -p "$CF.yedek-$ZAMAN" "$CF"; cp -p "$SC.yedek-$ZAMAN" "$SC"
+    echo "HATA: Caddy ayarı doğrulanamadı; eski ayar geri yüklendi. Oyun sunucusu çalışıyor ama HTTPS ayarı değişmedi."; exit 1
+  fi
+  if [ -d /run/systemd/system ]; then systemctl enable caddy >/dev/null; systemctl reload-or-restart caddy; else caddy reload --config "$CF" 2>/dev/null || caddy start --config "$CF"; fi
+  # Sesli konuşma sunucusu (LiveKit, ücretsiz, bu makinede). Kurulamazsa oyun etkilenmez. İstemiyorsan: SES=0 bash kurulum.sh alan.adi
+  if [ "${SES:-1}" = 1 ] && [ -d /run/systemd/system ]; then
+    if bash "$TARGET/livekit_kur.sh" "$DOMAIN"; then systemctl restart soncephe; else echo "Sesli konuşma sunucusu kurulamadı; oyun, yalnız takıma açık eski ses yoluyla çalışmayı sürdürür."; fi
+  fi
 fi
 
 if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
   ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; [ -z "$DOMAIN" ] && ufw allow "$PORT"/tcp >/dev/null
 fi
 
-sleep 2
+sleep 3
 echo "==> Kontrol"
 curl -fsS "http://127.0.0.1:$PORT/saglik" && echo
 IP="$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"

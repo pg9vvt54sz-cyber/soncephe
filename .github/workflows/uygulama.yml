@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       sunucu:
-        description: "Oyun sunucusu adresi (ör. wss://oyun.alanadin.com/ws veya ws://SUNUCU_IP:8080/ws). Boş: tek oyunculu"
+        description: "Oyun sunucusu adresi (ör. wss://oyun.alanadin.com/ws veya ws://SUNUCU_IP:8080/ws). Boş: uygulama ilk açılışta sorar"
         required: false
         default: ""
       ios:
@@ -33,7 +33,7 @@ jobs:
     uses: ./.github/workflows/ios-derle.yml
     with:
       makine: macos-15
-      sunucu: ${{ inputs.sunucu || '' }}
+      sunucu: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
 
   ios_yedek1:
     needs: [ios]
@@ -41,7 +41,7 @@ jobs:
     uses: ./.github/workflows/ios-derle.yml
     with:
       makine: macos-latest
-      sunucu: ${{ inputs.sunucu || '' }}
+      sunucu: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
 
   ios_yedek2:
     needs: [ios, ios_yedek1]
@@ -49,7 +49,7 @@ jobs:
     uses: ./.github/workflows/ios-derle.yml
     with:
       makine: macos-15-intel
-      sunucu: ${{ inputs.sunucu || '' }}
+      sunucu: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
 
   android:
     if: ${{ github.event_name == 'push' || inputs.android }}
@@ -71,7 +71,7 @@ jobs:
         run: npm install --no-audit --no-fund
       - name: Oyunu kopyala ve sunucu adresini yaz
         env:
-          SUNUCU: ${{ inputs.sunucu }}
+          SUNUCU: ${{ inputs.sunucu || vars.SUNUCU_ADRESI }}
         run: bash hazirla.sh "$SUNUCU"
       - name: Android projesi
         run: |

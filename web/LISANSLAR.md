@@ -197,3 +197,25 @@ Helikopter_Enkaz_1, Kum_Torbasi_Siper_1, Ucak_Parca_1, ZirhliArac, AskeriKamyon,
 
 ## Maç içi ikonlar
 - `img/hud.webp`: bu oyunun kendi 3B asker, silah ve teçhizat modellerinden üretildi; başka oyundan dosya kullanılmadı.
+
+## Ses kayıtları (v22)
+
+Bütün sesler ücretsiz ve ticari kullanıma açık kaynaklardandır (CC0, CC BY 3.0, CC BY 4.0). Silah atışlarının çoğu ve kaynak ayrıntısı: `s/SES_LISANS.md`; yeni sesler: `s/SES_LISANS_EK.md`.
+
+### Oyunda gösterilmesi ZORUNLU atıflar (CC BY)
+
+CC BY lisanslı sesler kullanıldığı sürece aşağıdaki metin oyunun "Emeği geçenler / Lisanslar" ekranında bulunmalı:
+
+- "Oculus Audio Pack 01" by Oculus VR, LLC (https://developers.meta.com/vr/downloads/package/oculus-audio-pack-1/), licensed under CC BY 4.0. Files renamed to the UCS naming convention; OGG previews transcoded from the original WAVs. Modified (trimmed, filtered, layered).
+- "Super Foley Pack" by dklon (https://opengameart.org/content/super-foley-pack), CC BY 3.0. Modified.
+- "Footsteps on different surfaces" by congusbongus (https://opengameart.org/content/footsteps-on-different-surfaces), CC BY 3.0, from recordings by Eelke, EminYILDIRIM and swuing (freesound.org). Modified.
+- "Car tire squeal skid loop" by qubodup, from a recording by audible-edge (https://opengameart.org/content/car-tire-squeal-skid-loop), CC BY 3.0. Modified.
+- "Engine-loop heavy vehicle/tank" by Nayckron (https://opengameart.org/content/engine-loop-heavy-vehicletank), CC BY 3.0. Modified.
+- "Airplane Prop Loop" by AntumDeluge, from a recording by jakobthiesen (https://opengameart.org/content/airplane-prop-loop), CC BY 3.0. Modified.
+- "ESC-50: Dataset for Environmental Sound Classification" (ESC-10 subset) by Karol J. Piczak (https://github.com/karolpiczak/ESC-50), CC BY 3.0; clip "Helicopter Fly By" by altfuture. Modified.
+
+Lisans metinleri: https://creativecommons.org/licenses/by/3.0/ , https://creativecommons.org/licenses/by/4.0/ , https://creativecommons.org/publicdomain/zero/1.0/
+
+
+## Sesli konuşma
+LiveKit sunucusu ve istemcisi: Apache 2.0 (`lib/livekit-client.LICENSE`).
