@@ -305,6 +305,7 @@ Ortam: Chromium, yazılım çizici, telefon boyutu 844×390. Kare hızı bu orta
 | Araçla tüneller | 3 araç × 5 tünel: 15/15 |
 | 40 sn bekleme → uçak → füze → paraşüt → iniş | Geçti |
 | İki oyuncu, gerçek sunucu | Geri sayım farkı 0,25 sn; düşman konum farkı ortanca 0,21 m; kaldırma, izleyici, ortak zafer geçti |
+| Sunucuda istatistik denetimi (5) ve kaldırma hakemi (4) | 9/9; hileli kayıt sınırlandı, dürüst kayıt değişmedi |
 | Çanta, kontrol düzenleyici, tek bomba butonu | Geçti |
 | Tırmanma, çömelme, rehine, gece, uçak | Geçti |
 | Botlar (22 sn) | 34/34 yer değiştirdi; duvar içinde 0, zemin altında 0 |

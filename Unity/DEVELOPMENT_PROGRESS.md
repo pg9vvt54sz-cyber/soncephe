@@ -5,7 +5,7 @@ Son güncelleme: 2026-12-22. Aşamalar önce tarayıcı/sunucu sürümünde yap�
 
 | # | Aşama | Durum |
 |---|---|---|
-| 1 | Performans + sunucu | Kısmen: takımda düşmanlar tek cihazda hesaplanır, herkes aynısını görür; kaldırma sunucuda doğrulanır; ses sunucudan aktarılır; evler oyuncu yaklaştıkça yüklenir. Botlar ve hasar sunucuda DEĞİL, takım liderinin cihazında hesaplanır. Telefonda kare hızı/ısınma ÖLÇÜLMEDİ |
+| 1 | Performans + sunucu | Kısmen: takımda düşmanlar tek cihazda hesaplanır, herkes aynısını görür; kaldırma ve kayıtlı istatistikler sunucuda doğrulanır; ses sunucudan aktarılır; evler oyuncu yaklaştıkça yüklenir. Botlar ve hasar sunucuda DEĞİL, takım liderinin cihazında hesaplanır. Telefonda kare hızı/ısınma ÖLÇÜLMEDİ |
 | 2 | Şehir | Yapıldı: 0,92 × 1,9 km, 877 girilebilir ev, hastane, 4 okul, stadyum, gar, pazar, benzinlik, yıkık viyadük, demiryolu + 5 tünel, orman/yanık orman, 210 su birikintisi. Yürüyüş ve araç testleri geçti |
 | 3 | Tripo | 18 üretim, en çok 900 kredi (defter: Belgeler/KREDI_DEFTERI.md) |
 | 4 | Yatay açılış | Yapıldı, test edildi |
