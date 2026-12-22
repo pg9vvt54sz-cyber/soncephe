@@ -5,6 +5,9 @@
 name: SON CEPHE Uygulama Derleme
 
 on:
+  push:               # uygulama/surum.txt değişince kendiliğinden derlenir (iş akışı ana dalda olmasa da çalışır)
+    branches: [claude/oyun]
+    paths: ['uygulama/surum.txt']
   workflow_dispatch:
     inputs:
       sunucu:
@@ -25,8 +28,8 @@ permissions:
 
 jobs:
   ios:
-    if: ${{ inputs.ios }}
-    runs-on: macos-14
+    if: ${{ github.event_name == 'push' || inputs.ios }}
+    runs-on: macos-15
     timeout-minutes: 45
     defaults:
       run:
@@ -69,7 +72,7 @@ jobs:
           retention-days: 30
 
   android:
-    if: ${{ inputs.android }}
+    if: ${{ github.event_name == 'push' || inputs.android }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
