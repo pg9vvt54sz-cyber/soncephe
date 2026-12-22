@@ -1,0 +1,6 @@
+// node g2.cjs '<js gövdesi>' [çıktı.json] : sahnede kod çalıştır (D, L hazır), sonucu yaz
+const { chromium } = require('playwright'), fs = require('fs'); const [, , kod, cik] = process.argv;
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'] }); const p = await (await b.newContext({ viewport: { width: 400, height: 240 } })).newPage(); p.on('pageerror', e => console.log('HATA', e.message.slice(0, 300)));
+  await p.goto('http://localhost:8765/test.html#test'); await p.waitForFunction(() => window.__scL && __scL.ASSETS.AnimTabanca && __scL.ASSETS.Askim && __scL.ASSETS.M416, null, { timeout: 100000 });
+  const src = fs.existsSync(kod) ? fs.readFileSync(kod, 'utf8') : kod; const r = await p.evaluate(async ([k, arg]) => { const D = window.D = await import('./dene.mjs'); D.kur(); await D.yukle(['Tererist', 'AKM', 'M1911', 'M16', 'VZ61', 'R870', 'M60', 'KSR29', 'Bicak', 'ElBombasi']); return JSON.stringify(await (new (Object.getPrototypeOf(async function () { }).constructor)('D', 'L', 'arg', k))(D, window.__scL, arg)); }, [src, process.argv.slice(4)]);
+  if (cik) { fs.writeFileSync(cik, r); console.log(cik, r.length); } else console.log(r); await b.close(); })();

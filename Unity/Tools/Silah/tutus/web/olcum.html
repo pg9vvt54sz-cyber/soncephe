@@ -1,0 +1,12 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./lib/three.module.js","three/addons/":"./lib/x/"}}</script><canvas id=c></canvas><script type="module">
+import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; const V3=THREE.Vector3;
+const L=new GLTFLoader(); const SIZE={Erkek:['h',1.8],Askim:['h',1.7],Tererist:['h',1.8],M416:['m',.82],AKM:['m',.88],M1911:['m',.239]};
+async function al(n){const t=await (await fetch('mj/'+n+'.json')).json(); const u=Uint8Array.from(atob(t.glb),c=>c.charCodeAt(0)); return new Promise((r,j)=>L.parse(u.buffer,'',r,j));}
+function norm(g,n){const src=g.scene,h=new THREE.Group();h.add(src);src.updateMatrixWorld(true); if(!SIZE[n]) {h.updateMatrixWorld(true);return h;}
+ const sz=new THREE.Box3().setFromObject(src).getSize(new V3()),[m,v]=SIZE[n]; src.scale.multiplyScalar(v/(m==='h'?sz.y:Math.max(sz.x,sz.y,sz.z)));src.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(src),c=b.getCenter(new V3());src.position.x-=c.x;src.position.z-=c.z;src.position.y-=b.min.y;h.updateMatrixWorld(true);return h;}
+window.silah=async n=>{const h=norm(await al(n),n),P=[],I=[],G=[];h.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,b=P.length/3,v=new V3(),i0=I.length;for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);P.push(+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFixed(5));}const x=o.geometry.index;for(let i=0;i<(x?x.count:p.count);i++)I.push(b+(x?x.getX(i):i));G.push([o.name,i0/3,I.length/3]);});return {P,I,G};};
+window.kar=async n=>{const h=norm(await al(n),n),R={P:[],I:[],SI:[],SW:[],B:[]};let sk=null;h.traverse(o=>{if(!o.isSkinnedMesh)return;const p=o.geometry.attributes.position,si=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight,b=R.P.length/3,v=new V3();
+ if(!sk){sk=o.skeleton;for(let i=0;i<sk.bones.length;i++){const m=o.matrixWorld.clone().multiply(o.bindMatrixInverse).multiply(sk.boneInverses[i].clone().invert());R.B.push({n:sk.bones[i].name,p:sk.bones.indexOf(sk.bones[i].parent),m:m.toArray(),w:sk.bones[i].matrixWorld.toArray()});}}
+ for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);o.applyBoneTransform(i,v);v.applyMatrix4(o.matrixWorld);R.P.push(+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFixed(5));for(let k=0;k<4;k++){R.SI.push(si.getComponent(i,k));R.SW.push(+sw.getComponent(i,k).toFixed(4));}}
+ const x=o.geometry.index;for(let i=0;i<(x?x.count:p.count);i++)R.I.push(b+(x?x.getX(i):i));});return R;};window.ok=1;
+</script>
