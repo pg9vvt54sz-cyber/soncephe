@@ -12,7 +12,8 @@ namespace SonCephe.Tests
     {
         static readonly string[] Gerekli =
         {
-            "Idle", "Walk_F", "Walk_B", "Walk_L", "Walk_R", "Run_F", "Sprint_F",
+            "Idle", "Walk_F", "Walk_B", "Walk_L", "Walk_R", "Walk_FL", "Walk_FR", "Walk_BL", "Walk_BR", "Run_F", "Sprint_F",
+            "Hit_Front", "Hit_Back", "Hit_Left", "Hit_Right",
             "Crouch_Idle", "Crouch_Walk_F",
             "Jump_Start", "Jump_Air", "Jump_Land", "Climb_1m", "Roll",
             "Pistol_Hold", "Pistol_Aim", "Pistol_Aim_Up", "Pistol_Aim_Down", "Pistol_Fire", "Pistol_Reload",
@@ -27,6 +28,17 @@ namespace SonCephe.Tests
             Assert.IsTrue(File.Exists(SCAnimLibrary.ReportPath), SCAnimLibrary.ReportPath);
             SCAnimLibrary.ClearCache();
             foreach (var n in Gerekli) Assert.IsNotNull(SCAnimLibrary.Find(n), "raporda yok: " + n);
+        }
+
+        [Test]
+        public void HasarYonuDogruCesidiSecer()
+        {
+            // yön kaynaktan kurbana doğrudur: önden vurulan karakterde yerel yön geriye bakar
+            Assert.AreEqual(SCAnim.HitFront, CharacterAnimatorDriver.HitVariant(Vector3.back));
+            Assert.AreEqual(SCAnim.HitBack, CharacterAnimatorDriver.HitVariant(Vector3.forward));
+            Assert.AreEqual(SCAnim.HitLeft, CharacterAnimatorDriver.HitVariant(Vector3.right));
+            Assert.AreEqual(SCAnim.HitRight, CharacterAnimatorDriver.HitVariant(Vector3.left));
+            Assert.AreEqual(SCAnim.HitFront, CharacterAnimatorDriver.HitVariant(Vector3.zero));
         }
 
         [Test]

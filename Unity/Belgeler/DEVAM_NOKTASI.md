@@ -190,4 +190,5 @@ TAMAMLANDI (entegrasyon: Editor/SCPhase3Integration.cs; HUD bağlantısı: Runti
 - 56 gerçek klip (Quaternius CC0 + CMU mocap) Erkek iskeletine aktarıldı. Ayrıntı ve lisans: `Tools/Animasyon/BENIOKU.md`.
 - Unity: `SCAnimLibrary.cs`, menü **Son Cephe → Araçlar → Animasyon Kütüphanesini Kur**. Yalnız derleme kontrolü yapıldı; Unity Editor'da ÇALIŞTIRILMADI.
 - Web v13: yön yürüyüşleri, koşu/depar, tırmanma (zıplama tuşu, 0,5-2,3 m), iniş/yuvarlanma, ölüm çeşitleri, iyileştirme, kaldırma. Tüfek duruşu (`rifleStance`, `leftPalm`). İki oyuncuyla sunucuda denendi.
-- Eksik: yatarak ateş/şarjör, yönlü hasar, merdiven, pencereden geçme, araca binme/inme (web), tabanca (web'de tabanca yok), yüzme, kask/bandaj, 180° dönüş. Mixamo için kullanıcının Adobe hesabı gerekir.
+- Eksik: yatarak ateş/şarjör, merdiven, pencereden geçme, araca binme/inme (web), tabanca (web'de tabanca yok), yüzme, kask/bandaj, 180° dönüş. Mixamo için kullanıcının Adobe hesabı gerekir.
+- v14: OpenGameArt'tan 8 CC0 klip daha (toplam 64). Yönlü hasar tepkisi web + Unity, çapraz yürüyüş yalnız Unity.

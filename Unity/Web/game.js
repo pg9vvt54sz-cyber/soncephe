@@ -582,7 +582,7 @@ class Bot extends Unit {
   }
   die(by, kind) { super.die(by, kind); this.rig.weapon && (this.rig.weapon.visible = false); if (by === player) { player.kills++; quest('kill', 1); feed(`${prof.name} → Terörist (${player.gun})`); hitMarker(true); }
     dropLoot(this.pos); setTimeout(() => { scene.remove(this.rig.root); }, 15000); checkWin(); }
-  onHit(n, by) { if (by && by.alive) { if (this.state !== 'catisma') { this.react = rand(0.45, 0.9); this.engT = 0; } this.target = by; this.state = 'catisma'; this.seenT = 6; this.strafe = 0; } const hc = this.rig.clips.Hit_Chest ? (Math.random() < 0.3 ? 'Hit_Head' : 'Hit_Chest') : 'Hit_React'; this.rig.play(hc, 0.08, 1.3, true); this.stagger = 0.35; }
+  onHit(n, by, from) { const src = by && by.pos ? by.pos : from; if (by && by.alive) { if (this.state !== 'catisma') { this.react = rand(0.45, 0.9); this.engT = 0; } this.target = by; this.state = 'catisma'; this.seenT = 6; this.strafe = 0; } const hc = this.rig.clips.Hit_Front ? hitClip(this.pos, this.yaw, src) : 'Hit_React'; this.rig.play(hc, 0.08, 1.3, true); this.stagger = 0.35; }
 }
 
 // zombi
@@ -1597,10 +1597,13 @@ function sqRead(peers) { const out = [];
 function sqMembers() { return NET.sq ? [{ gid: NET.gid, n: cleanName(prof.name), lv: prof.level, me: true }, ...NET.sqPeers] : []; }
 const isLeader = () => !NET.sq || NET.sq.leader === NET.gid;
 // maç içi: konum yayını ve takım arkadaşlarının çizimi
+// hasar tepkisi: kurşunun geldiği yöne göre (modelde ileri +Z, sol +X)
+function hitClip(pos, yaw, src) { if (!src) return 'Hit_Front'; const dx = src.x - pos.x, dz = src.z - pos.z, f = dx * Math.sin(yaw) + dz * Math.cos(yaw), l = dx * Math.cos(yaw) - dz * Math.sin(yaw);
+  return Math.abs(f) >= Math.abs(l) ? (f >= 0 ? 'Hit_Front' : 'Hit_Back') : (l > 0 ? 'Hit_Left' : 'Hit_Right'); }
 const MATE_ANIM = new Set(['Rifle_Hold', 'Fire_Rifle', 'Run_F', 'Walk_F', 'Rifle_Sprint', 'Crouch_Idle', 'Crouch_Walk_F', 'Prone_Idle', 'Prone_Crawl_F', 'Reload_Rifle', 'Freefall', 'Parachute', 'Jump_Air', 'Death_Forward', 'Knife_Attack', 'Grenade_Throw', 'Vehicle_Driver', 'Idle',
   // kütüphane klipleri (eski sürümlerin sıra numaraları bozulmasın diye sona eklendi)
   'Walk_B', 'Walk_L', 'Walk_R', 'Sprint_F', 'Crouch_Walk_B', 'Crouch_Walk_L', 'Crouch_Walk_R', 'Climb_1m', 'Roll', 'Jump_Land', 'Death_Back', 'Hit_Knockback',
-  'Heal_Use', 'Revive_Kneel', 'Pickup', 'Downed_Crawl', 'Hit_Chest', 'Hit_Head']);
+  'Heal_Use', 'Revive_Kneel', 'Pickup', 'Downed_Crawl', 'Hit_Chest', 'Hit_Head', 'Hit_Front', 'Hit_Back', 'Hit_Left', 'Hit_Right']);
 const ANIM_ID = [...MATE_ANIM];
 function netTick(dt) { if (!NET.sqRoom || !player) return; NET.tickT -= dt;
   if (NET.tickT <= 0) { NET.tickT = 0.1; const p = player, r2 = v => Math.round(v * 100) / 100;

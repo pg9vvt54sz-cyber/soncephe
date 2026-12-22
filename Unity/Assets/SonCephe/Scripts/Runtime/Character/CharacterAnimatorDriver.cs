@@ -153,7 +153,23 @@ namespace SonCephe.Character
         public void PlaySwitch() => m_P.Trigger(SCAnim.Switch);
         public void PlayKnifeAttack() { m_P.Int(SCAnim.Variant, Random.Range(0, 2)); m_P.Trigger(SCAnim.Knife); }
         public void PlayThrow() => m_P.Trigger(SCAnim.Throw);
-        public void PlayHit() { m_P.Int(SCAnim.Variant, Random.Range(0, 2)); m_P.Trigger(SCAnim.Hit); }
+        public void PlayHit() { m_P.Int(SCAnim.Variant, SCAnim.HitFront); m_P.Trigger(SCAnim.Hit); }
+
+        /// <summary>Hasarın geldiği yöne uygun tepki. worldDirection: kaynaktan kurbana doğru yön.</summary>
+        public void PlayHit(Vector3 worldDirection, bool head)
+        {
+            m_P.Int(SCAnim.Variant, head ? SCAnim.HitHead : HitVariant(transform.InverseTransformDirection(worldDirection)));
+            m_P.Trigger(SCAnim.Hit);
+        }
+
+        /// <summary>Yerel yön (kaynaktan kurbana) → tepki çeşidi. Yön yoksa ön.</summary>
+        public static int HitVariant(Vector3 localDirection)
+        {
+            float x = localDirection.x, z = localDirection.z;
+            if (x * x + z * z < 1e-4f) return SCAnim.HitFront;
+            if (Mathf.Abs(z) >= Mathf.Abs(x)) return z < 0f ? SCAnim.HitFront : SCAnim.HitBack;
+            return x > 0f ? SCAnim.HitLeft : SCAnim.HitRight;
+        }
         /// <summary>Üst gövde eylemi: SCAnim.UsePickup / UseHeal / UseLoot / UseDoor.</summary>
         public void PlayUse(int useType) { m_P.Int(SCAnim.UseType, useType); m_P.Trigger(SCAnim.Use); }
         /// <summary>Lobi/maç içi hareket: SCAnim.EmoteDance / EmoteYes / EmoteFoldArms.</summary>

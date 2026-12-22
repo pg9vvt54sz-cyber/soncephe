@@ -36,6 +36,16 @@ MAP_CMU = {
     'LeftShoulder': 'Left_Shoulder', 'LeftArm': 'Left_UpperArm', 'LeftForeArm': 'Left_LowerArm', 'LeftHand': 'Left_Hand',
     'RightShoulder': 'Right_Shoulder', 'RightArm': 'Right_UpperArm', 'RightForeArm': 'Right_LowerArm', 'RightHand': 'Right_Hand',
 }
+# OpenGameArt "Humanoid SoulsLike Animations" (Gres, CC0) - Blender insan iskeleti
+MAP_SLS = {'spine': 'Hips', 'spine.001': 'Spine', 'spine.002': 'Chest', 'spine.003': 'UpperChest', 'spine.005': 'Neck', 'spine.006': 'Head'}
+# OpenGameArt "Character: US soldier" (CC-BY 3.0) - Rigify deform kemikleri
+MAP_RIG = {'DEF-' + k: v for k, v in MAP_SLS.items()}
+for s, S in (('L', 'Left'), ('R', 'Right')):
+    for k, v in (('shoulder', 'Shoulder'), ('upper_arm', 'UpperArm'), ('forearm', 'LowerArm'), ('hand', 'Hand'),
+                 ('thigh', 'UpperLeg'), ('shin', 'LowerLeg'), ('foot', 'Foot'), ('toe', 'Toes')):
+        MAP_SLS[f'{k}.{s}'] = f'{S}_{v}'
+        MAP_RIG[f'DEF-{k}.{s}'] = f'{S}_{v}'
+MAPS = {'UAL': MAP_UAL, 'SLS': MAP_SLS, 'RIG': MAP_RIG}
 NO_ALIGN = {'Hips'}            # kök: yön hizalaması yok, yalnız dünya farkı
 FEAT = ('Left_UpperLeg', 'Left_LowerLeg', 'Left_Foot', 'Right_UpperLeg', 'Right_LowerLeg', 'Right_Foot',
         'Left_UpperArm', 'Right_UpperArm', 'Spine', 'Chest')
@@ -78,7 +88,7 @@ TMW_q_inv = q_of(TMW).inverted()
 
 
 class Source:
-    def __init__(self, kind, path):
+    def __init__(self, kind, path, amap=None, fps=None, obj=None):
         self.kind = kind
         before = set(bpy.data.objects)
         acts_before = set(bpy.data.actions)
@@ -86,16 +96,25 @@ class Source:
             bpy.ops.import_anim.bvh(filepath=path, global_scale=1.0, frame_start=0, use_fps_scale=False,
                                     update_scene_fps=False, update_scene_duration=False, rotate_mode='QUATERNION')
             self.fps = 1.0 / float([l for l in open(path) if l.startswith('Frame Time')][0].split(':')[1])
+        elif kind == 'BLEND':
+            with bpy.data.libraries.load(path, link=False) as (_, to):
+                to.objects = [obj]
+                to.actions = [n for n in _.actions]
+            for o in to.objects:
+                bpy.context.scene.collection.objects.link(o)
+                o.hide_viewport = False
+                o.hide_set(False)
+            self.fps = fps
         else:
             bpy.ops.import_scene.fbx(filepath=path, automatic_bone_orientation=False)
             self.fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
         new = [o for o in bpy.data.objects if o not in before]
-        self.obj = [o for o in new if o.type == 'ARMATURE'][0]
+        self.obj = [o for o in new if o.type == 'ARMATURE' and (obj is None or o.name.split('.')[0] == obj)][0]
         for o in new:
-            if o.type == 'MESH':
+            if o.type == 'MESH' and kind != 'BLEND':
                 bpy.data.objects.remove(o)
         self.actions = {a.name.split('|')[-1]: a for a in bpy.data.actions if a not in acts_before}
-        self.map = MAP_CMU if kind == 'BVH' else MAP_UAL
+        self.map = MAP_CMU if kind == 'BVH' else MAPS[amap or 'UAL']
         self.obj.animation_data_create()
         bones = self.obj.data.bones
         self.map = {k: v for k, v in self.map.items() if k in bones and v in TB}
@@ -366,7 +385,11 @@ for clip in CFG['clips']:
             sources[key] = Source('BVH', os.path.join(CFG['cmu_dir'], clip['take'] + '.bvh'))
             sources[key].actions = {clip['take']: list(sources[key].actions.values())[0]}
         else:
-            sources[key] = Source('FBX', CFG['sources'][clip['src']])
+            sd = CFG['sources'][clip['src']]
+            if isinstance(sd, str):
+                sources[key] = Source('FBX', sd)
+            else:
+                sources[key] = Source(sd.get('kind', 'FBX'), sd['path'], sd.get('map'), sd.get('fps'), sd.get('obj'))
     src = sources[key]
     if clip['take'] not in src.actions:
         report['atlanan'].append({'ad': clip['name'], 'neden': 'kaynakta yok: ' + clip['take']})

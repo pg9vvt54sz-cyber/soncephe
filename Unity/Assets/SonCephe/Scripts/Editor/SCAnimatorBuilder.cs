@@ -246,6 +246,9 @@ namespace SonCephe.EditorTools
             if (walkB != null) AddChild(stand, walkB, XZ(walkBk)); else AddChild(stand, walkClip, -XZ(walkF), -1f);
             AddChild(stand, strafeClip, XZ(walkL));
             if (strafeR != null) AddChild(stand, strafeR, XZ(walkR)); else AddChild(stand, strafeClip, XZ(walkR), 1f, true);
+            // çapraz yürüme (varsa gerçek klip; yoksa ağaç komşu yönleri karıştırır)
+            foreach (var d in new[] { "Walk_FL", "Walk_FR", "Walk_BL", "Walk_BR" })
+                if (Opt(clips, d) != null) AddChild(stand, Opt(clips, d), XZ(Speed(clips, d)));
             // koşu/depar: oyunun hızlarında (LocomotionProfile), oynatma hızı doğal hıza oranlı
             float runG = prof.runSpeed / s_Norm, sprintG = prof.sprintSpeed / s_Norm;
             AddAtSpeed(stand, runClip, Vector2.up, runG, runF.magnitude);
@@ -534,10 +537,18 @@ namespace SonCephe.EditorTools
             Act("Bomba_At", C(clips, "Grenade_Throw", miss), SCAnim.TagAction, SCAnim.T_Throw, true);
             // hasar: göğüs / baş (Quaternius), yoksa eski klip
             var hitChest = Opt(clips, "Hit_Chest"); var hitHead = Opt(clips, "Hit_Head");
-            if (hitChest != null)
+            var hitDir = new[] { Opt(clips, "Hit_Front"), Opt(clips, "Hit_Back"), Opt(clips, "Hit_Left"), Opt(clips, "Hit_Right") };
+            if (System.Array.TrueForAll(hitDir, h => h != null))
             {
-                Act("Hasar_Govde", hitChest, SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, 0, SCAnim.P_Variant));
-                Act("Hasar_Bas", hitHead ?? hitChest, SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, 1, SCAnim.P_Variant));
+                // yönlü hasar: 0 ön, 1 arka, 2 sol, 3 sağ, 4 baş (CharacterAnimatorDriver.PlayHit)
+                string[] ad = { "Hasar_On", "Hasar_Arka", "Hasar_Sol", "Hasar_Sag" };
+                for (int i = 0; i < 4; i++) Act(ad[i], hitDir[i], SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, i, SCAnim.P_Variant));
+                Act("Hasar_Bas", hitHead ?? hitChest ?? hitDir[0], SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, SCAnim.HitHead, SCAnim.P_Variant));
+            }
+            else if (hitChest != null)
+            {
+                Act("Hasar_Govde", hitChest, SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Less, SCAnim.HitHead, SCAnim.P_Variant));
+                Act("Hasar_Bas", hitHead ?? hitChest, SCAnim.TagAction, SCAnim.T_Hit, true, (AnimatorConditionMode.Equals, SCAnim.HitHead, SCAnim.P_Variant));
             }
             else Act("Hasar", C(clips, "Hit_React", miss), SCAnim.TagAction, SCAnim.T_Hit, true);
             // tabanca atışı (geri tepme): eylem etiketi yok, ateş etmeyi engellemez

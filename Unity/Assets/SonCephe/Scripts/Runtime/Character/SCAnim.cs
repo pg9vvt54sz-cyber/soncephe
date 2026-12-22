@@ -13,6 +13,8 @@ namespace SonCephe.Character
         public const string T_Hit = "Hit", T_LookAround = "LookAround", T_Fire = "Fire", T_Revive = "Revive";
         public const string P_DeathType = "DeathType";
         // Animasyon kütüphanesi (Quaternius CC0 + CMU mocap) ile gelenler
+        /// <summary>Hasar tepkisi çeşitleri (Variant): hasarın geldiği yön ya da baş.</summary>
+        public const int HitFront = 0, HitBack = 1, HitLeft = 2, HitRight = 3, HitHead = 4;
         public const string P_AimPitch = "AimPitch", P_Variant = "Variant", P_UseType = "UseType", P_EmoteId = "EmoteId";
         public const string P_Reviving = "Reviving", P_ClimbSpeed = "ClimbSpeed";
         public const string T_Use = "Use", T_Emote = "Emote", T_Roll = "Roll";

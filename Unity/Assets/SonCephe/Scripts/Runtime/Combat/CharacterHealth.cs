@@ -138,7 +138,7 @@ namespace SonCephe.Combat
             CombatEvents.RaiseDamaged(gameObject, d, applied);
 
             if (Health <= 0f) Die(d);
-            else if (animDriver != null && d.type != DamageType.Fall) animDriver.PlayHit();
+            else if (animDriver != null && d.type != DamageType.Fall) animDriver.PlayHit(d.direction, d.zone == HitZone.Head);
             return applied;
         }
 

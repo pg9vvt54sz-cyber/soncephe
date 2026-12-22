@@ -74,6 +74,11 @@ namespace SonCephe.EditorTools
             if (k == null) return Vector3.zero;
             float v = Mathf.Max(k.ayak_hizi_m_sn, k.dogal_hiz_m_sn);
             if (v < 0.05f) return Vector3.zero;
+            float c = v * 0.70711f;
+            if (name.EndsWith("_FL")) return new Vector3(-c, 0f, c);
+            if (name.EndsWith("_FR")) return new Vector3(c, 0f, c);
+            if (name.EndsWith("_BL")) return new Vector3(-c, 0f, -c);
+            if (name.EndsWith("_BR")) return new Vector3(c, 0f, -c);
             if (name.EndsWith("_L")) return new Vector3(-v, 0f, 0f);
             if (name.EndsWith("_R")) return new Vector3(v, 0f, 0f);
             if (name.EndsWith("_B")) return new Vector3(0f, 0f, -v);

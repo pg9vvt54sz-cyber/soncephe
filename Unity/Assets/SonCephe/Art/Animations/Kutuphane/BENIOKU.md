@@ -1,7 +1,7 @@
 # SON CEPHE – Animasyon kütüphanesi
 
 Ortak animasyon kütüphanesi `Assets/SonCephe/Art/Animations/Kutuphane/SC_AnimKutuphanesi.fbx`.
-Bu dosyada 56 gerçek animasyon klibi var: elle yapılmış animasyonlar ve hareket yakalama (mocap) kayıtları.
+Bu dosyada 64 gerçek animasyon klibi var: elle yapılmış animasyonlar ve hareket yakalama (mocap) kayıtları.
 Klipler Erkek (Ali) iskeletine aktarıldı. Unity Humanoid sistemi aynı klipleri şu karakterlerde oynatır:
 
 - Aşkım (Esma)
@@ -17,8 +17,9 @@ Her karakter için ayrı dosya yok. Orijinal modeller değiştirilmedi.
 |---|---|---|
 | Quaternius – Universal Animation Library 1 + 2 (Standard) | 46 | CC0 (kamu malı), `Kaynak/Quaternius/LISANS_CC0.md` |
 | CMU Graphics Lab Motion Capture Database (BVH dönüşümü) | 10 | Araştırma ve ticari kullanımda ücretsiz. Verinin kendisi satılamaz. `Kaynak/CMU/READMEFIRST.txt` |
+| OpenGameArt – Humanoid SoulsLike Animations (Gres) | 8 (4 yönlü hasar, 4 çapraz yürüyüş) | CC0, `Kaynak/OpenGameArt/LISANS_CC0.md` |
 
-Kaynak dosyalar GitHub aynalarından indirildi:
+Quaternius ve CMU dosyaları GitHub aynalarından indirildi:
 
 - IAFahim/humanoid-clips (Quaternius, CC0)
 - una-dinosauria/cmu-mocap
@@ -29,10 +30,12 @@ Hiçbir ücretli içerik satın alınmadı.
 
 | Kaynak | Durum |
 |---|---|
-| Mixamo | Adobe hesabıyla giriş gerekiyor. Bu ortamda site ağ tarafından engelli. |
+| Mixamo | Site açılıyor ama indirmek için Adobe hesabıyla giriş gerekiyor. |
 | Unity Asset Store | Unity hesabı gerekiyor. |
 | ActorCore | Reallusion hesabı gerekiyor. |
-| quaternius.com, opengameart.org, itch.io, cgtrader | Ağ tarafından engelli. Quaternius içeriği GitHub aynasından alındı. |
+| itch.io, cgtrader | Otomatik erişimi reddediyor (403/429, bot kontrolü). Aşılmaya çalışılmadı. |
+| quaternius.com | Diğer paketleri Google Drive üzerinden veriyor; bu ortamdan indirilemedi. |
+| opengameart.org | Tarandı, 8 klip alındı. "Character: US soldier" paketindeki emekleme (CC-BY 3.0) denendi: eller ve ayaklar üzerinde, kalça yüksek olduğu için kullanılmadı. |
 
 ## Klipleri yeniden üretme (Blender 4.x / 5.x)
 
@@ -74,7 +77,7 @@ Kütüphanedeki bir klip, Erkek.fbx'teki aynı adlı prosedürel klibin yerine g
 
 ### Animator'a eklenenler
 
-- **Yürüme:** İleri, geri, sol ve sağ için ayrı mocap klibi var. Ayna veya tersine oynatma kullanılmıyor.
+- **Yürüme:** İleri, geri, sol, sağ ve dört çapraz yön için ayrı klip var. Ayna veya tersine oynatma kullanılmıyor.
 - **Koşu ve depar:** Oyun hızına yerleştirilir. Oynatma hızı, klibin doğal hızına oranlanır. Bu sayede ayak kaymaz.
 - **Çömelerek yürüme:** İleri için kütüphane klibi kullanılır. CMU'nun yan ve geri kayıtları yeterince çömelik olmadığı için devre dışı (`SCAnimLibrary.Skipped`). Yan ve geri yürüme `Erkek.fbx` klipleriyle yapılır.
 - **Zıplama:** Başlama, havada kalma ve iniş klipleri. Sert inişte yuvarlanma oynar (`Roll` tetiği, 4.5 m üstü düşüş).
@@ -85,7 +88,8 @@ Kütüphanedeki bir klip, Erkek.fbx'teki aynı adlı prosedürel klibin yerine g
 - **Ölüm:** Öne, arkaya ve patlamayla geriye savrulma. Canlanınca yüzüstü yatıştan kalkma klibi oynar.
 - **Araç:** Koltuğa oturma ve koltuktan kalkma klipleri. Ardından sürücü ya da yolcu pozu.
 - **Tabanca:** Nişan alma, yukarı/aşağı açıyla karışır (`AimPitch`). Ayrıca ateş ve şarjör değiştirme klipleri var.
-- **Silahsız:** Yumruk (düz ve çapraz). Hasar alınca gövde ya da baş tepkisi oynar.
+- **Silahsız:** Yumruk (düz ve çapraz). 
+- **Hasar:** Tepki, kurşunun geldiği yöne göre seçilir (ön, arka, sol, sağ). Kafadan vurulmada baş tepkisi oynar.
 - **Eşya ve iyileştirme:** Eşya alma, sağlık kiti kullanma (`HealingUser` başlatır), sandık açma ve kapı.
 - **Takım arkadaşını kaldırma:** Diz çökme klibi (`reviving`).
 - **Lobi hareketleri:** Dans, onaylama ve kollarını kavuşturma.
@@ -97,7 +101,7 @@ Bunlar ücretsiz kaynaklarda bulunamadı:
 
 - Tüfekle yürüme/koşma için mocap. Tüfek tutuşu üst gövde katmanıyla ve el IK'sıyla yapılıyor.
 - Yüzüstü askerî sürünme, yatarak ateş etme, yatarak şarjör değiştirme.
-- Yönlü hasar tepkileri (arkadan, sağdan, soldan) ve yana düşerek ölme.
+- Yana düşerek ölme.
 - Merdiven çıkma ve inme. CMU 143_37 kaydı kullanılamaz durumdaydı.
 - Pencereden geçme, duvara asılı kalma, araç kapısından binip inme.
 - Kask takma, bandaj sarma, kapı kapatma, silahı inceleme, tabancayı kılıfa koyma ve kılıftan çekme.

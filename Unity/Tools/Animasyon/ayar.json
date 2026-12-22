@@ -4,7 +4,15 @@
  "cmu_dir": "Kaynak/CMU",
  "sources": {
   "UAL1": "Kaynak/Quaternius/UAL1_Standard.fbx",
-  "UAL2": "Kaynak/Quaternius/UAL2_Standard.fbx"
+  "UAL2": "Kaynak/Quaternius/UAL2_Standard.fbx",
+  "SLS_HASAR": {
+   "path": "Kaynak/OpenGameArt/DamageAnimations.fbx",
+   "map": "SLS"
+  },
+  "SLS_CORE": {
+   "path": "Kaynak/OpenGameArt/SS_CORE.fbx",
+   "map": "SLS"
+  }
  },
  "out_glb": "Cikti/SC_AnimKutuphanesi.glb",
  "out_fbx": "../../Assets/SonCephe/Art/Animations/Kutuphane/SC_AnimKutuphanesi.fbx",
@@ -365,6 +373,58 @@
    "src": "CMU",
    "take": "90_16",
    "auto_trim": true
+  },
+  {
+   "name": "Hit_Front",
+   "src": "SLS_HASAR",
+   "take": "DamageReact_M_F1",
+   "loop": false,
+   "inplace": true
+  },
+  {
+   "name": "Hit_Back",
+   "src": "SLS_HASAR",
+   "take": "DamageReact_M_B1",
+   "loop": false,
+   "inplace": true
+  },
+  {
+   "name": "Hit_Left",
+   "src": "SLS_HASAR",
+   "take": "DamageReact_M_L1",
+   "loop": false,
+   "inplace": true
+  },
+  {
+   "name": "Hit_Right",
+   "src": "SLS_HASAR",
+   "take": "DamageReact_M_R1",
+   "loop": false,
+   "inplace": true
+  },
+  {
+   "name": "Walk_FL",
+   "src": "SLS_CORE",
+   "take": "Walk_FL",
+   "loop": true
+  },
+  {
+   "name": "Walk_FR",
+   "src": "SLS_CORE",
+   "take": "Walk_FR",
+   "loop": true
+  },
+  {
+   "name": "Walk_BL",
+   "src": "SLS_CORE",
+   "take": "Walk_BL",
+   "loop": true
+  },
+  {
+   "name": "Walk_BR",
+   "src": "SLS_CORE",
+   "take": "Walk_BR",
+   "loop": true
   }
  ]
 }
