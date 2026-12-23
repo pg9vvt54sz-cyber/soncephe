@@ -2,6 +2,25 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 37
+
+| Test | Sonuç |
+|---|---|
+| Sunucu: birim, hatalar, sıra, bozuk veri | 9/9, 9/9, 5/5, 10/10 |
+| Ajans | 94/94 |
+| Şans sandığı: birim (200 bin çekiliş dahil), tarayıcı, Kum Kale, ekran boyları | 256/256, 20/20, 13/13, 27/27 |
+| Lobi: yerleşim, iki kişi, eşleştirme, maça geçiş, kopma | 15/15, 35/35, 12/12, 5/5, 5/5 |
+| Nişangâh 8 silahta; çanta ve otomatik toplama | 8/8, 14/14 |
+| Gündüz, HIZ/KOŞ, kare harita, ayrılma onayı | 15/15 |
+| HIZ ve KOŞ, gerçek dokunma olayları | 7/7 |
+| Yetkili hesap kartı | 13/13 |
+| İki oyuncu: hareketler; can çubuğu ve ilk yardım; bomba | 15/15, 10/10, 17/17 |
+| Maç ekranı (844 ve 667) | 39/39, 39/39 |
+| Arena, bilgisayar, çentik | 16/16, 34/34, 12/12 |
+| Bütün düğmelere basma (667×375) | 0 sayfa hatası |
+
+Gerçek telefonda deneme yapılmadı. Mikrofon simgesi gerçek sesle değil, taklit edilen "konuşuyor" bilgisiyle denendi. Büyük maçta kazanılan UC yalnız birim testinde denendi.
+
 ## Sürüm 36
 
 | Test | Sonuç |

@@ -47,19 +47,20 @@ class Rank {
   yansit(a) { const p = a.prof; if (!p) return; const R = a.rank ||= yeni(this.s.no), [m, kn] = enIyi(R); R.en = Math.max(R.en, kn); p.kp = R.m[m].kp; p.kpEn = Math.max(say(p.kpEn), p.kp); p.kn = kn; p.enk = R.en; p.cv = R.cv; }
 
   // ---- maç sonucu. s: sunucudaki maçın ölçtükleri (mac.js/arena.js). s.kp0/kp1/kpd/kn0/kn1/rm/kis doldurulur.
-  mac(a, s, now = Date.now()) { a.prof ||= {}; const R = this.al(a), m = s.arena ? 'manga' : { 1: 'tekli', 2: 'ikili', 4: 'manga' }[s.boy] || 'manga', q = R.m[m], kis = []; let G = R.g; if (!G || now - G.t > GUN_MS || now < G.t) G = R.g = { t: now, kur: {}, poz: 0, terk: 0, ard: 0 };
+  // Kum Kale (arena) rütbeyi hiç etkilemez: puan, sezon istatistiği, günlük sayaçlar ve sıralama değişmez, sonuçta puan alanı bulunmaz.
+  mac(a, s, now = Date.now()) { a.prof ||= {}; if (s.arena) { this.al(a); this.yansit(a); delete s.ol; delete s.gd; return s; } const R = this.al(a), m = { 1: 'tekli', 2: 'ikili', 4: 'manga' }[s.boy] || 'manga', q = R.m[m], kis = []; let G = R.g; if (!G || now - G.t > GUN_MS || now < G.t) G = R.g = { t: now, kur: {}, poz: 0, terk: 0, ard: 0 };
     s.rm = m; s.kp0 = q.kp; s.kn0 = modKn(q); const enk0 = R.en;
     // aynı kişiyi tekrar tekrar etkisiz hale getirmek: günde ilk 2 tam, 3. yarım, sonrası 0
     let gk = Math.min(say(s.kills), say(s.gk)), gd = s.gd == null ? say(s.dmg) : Math.min(say(s.gd), say(s.dmg)); if (Array.isArray(s.ol)) { let e = 0, n = 0; for (const g of s.ol.slice(0, 100)) { const k = G.kur[g] = (G.kur[g] || 0) + 1; e += k <= 2 ? 1 : k === 3 ? .5 : 0; n++; } if (n && e < n) { kis.push('tekrar'); gd *= e / n; } gk = Math.min(gk, e); const L = Object.keys(G.kur); if (L.length > 400) for (const g of L.slice(0, L.length - 400)) delete G.kur[g]; }
     const bot = Math.max(0, say(s.kills) - Math.min(say(s.kills), say(s.gk))), o = { ...s, kills: gk + bot, gk, dmg: gd + (say(s.dmg) - (s.gd == null ? say(s.dmg) : Math.min(say(s.gd), say(s.dmg)))) * .5 }; let d = 0;
     if (!s.puansiz) { d = KDM.puan(o, q.kp); const g = grup(kademe(q.kp));
-      if (d > 0 && !s.arena) { const kisi = say(s.g) + say(s.b), r = Math.min(1, say(s.dusman) / 8); // gerçek rakip azsa üst rütbelerde kazanç küçülür: botlarla As'a kadar çıkılabilir ama yavaşlar
+      if (d > 0) { const kisi = say(s.g) + say(s.b), r = Math.min(1, say(s.dusman) / 8); // gerçek rakip azsa üst rütbelerde kazanç küçülür: botlarla As'a kadar çıkılabilir ama yavaşlar
         if (kisi && kisi < 30) { d *= kisi / 30; kis.push('az'); } if (g >= 4 && s.dusman != null && r < 1) { d *= g >= 6 ? .35 + .65 * r : .6 + .4 * r; kis.push('bot'); } }
-      if (!s.arena && d > 0) { if (s.won && s.surv < 180) { d = Math.min(d, 3); kis.push('kisa'); } else if (!s.won && s.surv < 60) { d = 0; kis.push('kisa'); } G.ard = s.surv < 300 ? G.ard + 1 : 0; if (G.ard >= 3) { d *= .25; kis.push('seri'); } }
+      if (d > 0) { if (s.won && s.surv < 180) { d = Math.min(d, 3); kis.push('kisa'); } else if (!s.won && s.surv < 60) { d = 0; kis.push('kisa'); } G.ard = s.surv < 300 ? G.ard + 1 : 0; if (G.ard >= 3) { d *= .25; kis.push('seri'); } }
       if (d > 0 && G.poz >= 400) { d *= G.poz >= 900 ? 0 : G.poz >= 600 ? .2 : .5; kis.push('gunluk'); }
-      if (s.terk && !s.arena) { G.terk++; d = Math.min(d, 0) - (3 + g * 2) * Math.min(2, 1 + (G.terk - 1) * .25); kis.push('terk'); }
+      if (s.terk) { G.terk++; d = Math.min(d, 0) - (3 + g * 2) * Math.min(2, 1 + (G.terk - 1) * .25); kis.push('terk'); }
       d = Math.max(-Math.round(q.kp), Math.round(d)); if (d > 0) G.poz += d; }
-    q.kp = Math.max(0, q.kp + d); q.en = Math.max(q.en, q.kp); q.t = now; if (!s.arena) { q.mac++; if (s.won) q.win++; else q.olum++; q.kill += say(s.kills); q.dmg += Math.round(say(s.dmg)); q.sure += Math.round(say(s.surv)); }
+    q.kp = Math.max(0, q.kp + d); q.en = Math.max(q.en, q.kp); q.t = now; q.mac++; if (s.won) q.win++; else q.olum++; q.kill += say(s.kills); q.dmg += Math.round(say(s.dmg)); q.sure += Math.round(say(s.surv));
     if (q.kp < HAKIM) delete q.ft; s.kpd = d; s.kp1 = q.kp; s.kn1 = modKn(q); R.sen = Math.max(R.sen, s.kn1); this.yansit(a); if (kis.length && !s.puansiz) s.kis = kis; if (grup(R.en) > grup(enk0)) s.cy = KDM.CER_AD[grup(R.en)]; // yeni açılan çerçeve
     delete s.ol; delete s.gd; if (this.C.H) this.aday(a); this.kirli = true; return s; }
 
@@ -96,7 +97,7 @@ class Rank {
       // başka oyuncunun tam profil sayfası: yalnız aşağıda tek tek yazılan alanlar gider (kullanıcı adı, şifre özeti, oturum, IP, ayarlar, arkadaş listesi asla)
       case 'profil': { const o = typeof m.gid === 'string' ? H.gid.get(m.gid) : null; if (!o || (o !== a && this.C.engelli?.(o.gid, a.gid))) return ack(false, 'yok', 'Oyuncu bulunamadı'); const R = this.al(o), p = o.prof || {}, [ana, kn] = enIyi(R), z = R.gs.find(k => k.en > 0), c2 = this.C.acik?.get(o.gid), kisa = (v, d = '') => typeof v === 'string' && /^[\w-]{1,24}$/.test(v) ? v : d;
         const eq = {}, sd = {}; let n = 0; for (const [k, v] of Object.entries(p.eq && typeof p.eq === 'object' ? p.eq : {})) if (/^\w{1,16}$/.test(k) && (v === '' || v === 0 || v === 1 || v === true || v === false || kisa(v)) && n++ < 30) eq[k] = v; for (const g of [...KDM.GUN, 'Bicak']) if (kisa(p.sd?.[g])) sd[g] = p.sd[g];
-        const S1 = ['place', 'kills', 'dmg', 'surv', 'xp', 'boy', 'takim', 'kisi', 'kal', 'g', 'b', 'kp', 'kpd', 'kn'], hist = (Array.isArray(p.history) ? p.history : []).slice(0, 20).map(h => { const x = { d: String(h?.d ?? '').slice(0, 32), won: !!h?.won, hr: kisa(h?.hr), rm: kisa(h?.rm) }; for (const k of S1) if (Number.isFinite(h?.[k])) x[k] = h[k]; return x; });
+        const S1 = ['place', 'kills', 'dmg', 'surv', 'xp', 'uc', 'boy', 'takim', 'kisi', 'kal', 'g', 'b', 'kp', 'kpd', 'kn'], hist = (Array.isArray(p.history) ? p.history : []).slice(0, 20).map(h => { const x = { d: String(h?.d ?? '').slice(0, 32), won: !!h?.won, hr: kisa(h?.hr), rm: kisa(h?.rm) }; for (const k of S1) if (Number.isFinite(h?.[k])) x[k] = h[k]; return x; });
         return ack(true, null, null, { id: o.gid, name: this.ad(o), level: p.level || 1, xp: say(p.xp), foto: typeof p.foto === 'string' && /^img\/[\w\/-]+\.(webp|jpg|png)$/.test(p.foto) ? p.foto : '', char: kisa(c2?.kisi?.ch || p.char, 'Erkek'), weapon: kisa(p.weapon, 'M416'), weapon2: kisa(p.weapon2), eq, sd, sk: kisa(p.sk), bm: kisa(p.bm), ed: kisa(p.ed), cr: KDM.cerGor(p), ...Object.fromEntries(['matches', 'wins', 'kills', 'deaths', 'dmg', 'time', 'best'].map(k => [k, say(p[k])])), kp: R.m[ana].kp, kn, enk: R.en, ana, m: Object.fromEntries(MODLAR.map(m => [m, (({ kp, kn, mac, win, kill, olum, sira }) => ({ kp, kn, mac, win, kill, olum, sira }))(this.mod(o, m))])), gs: z ? { no: z.no, en: z.en } : null, history: hist, on: c2 ? (c2.mac ? 2 : 1) : 0, pc: c2?.kisi?.pc || 0 }); }
     } return ack(false, 'is', 'Bilinmeyen istek'); }
   kapat() { clearInterval(this.z); clearTimeout(this.sz); this.sz = 1; }

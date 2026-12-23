@@ -1,3 +1,36 @@
+# SON CEPHE 37.0-1 – Yenilikler
+
+**Uygulama ve sunucu birlikte güncellenmeli:** ganimet, silah kuralları ve şans sandığı iki tarafta da değişti.
+
+## Silah ve çanta
+- Her silahta açık kırmızı nokta nişangâh takılı gelir. 8x yalnız keskin nişancıya, 3x/4x/6x yalnız taarruz tüfeklerine takılır.
+- Dürbün butonu küçük bir liste açar; her dürbünün kaç x olduğu yazar.
+- Çantada ürün sağa sürüklenince yere atılır, silaha sürüklenince takılır. Silahın eksik parçası kendiliğinden takılır, fazlası alınmaz.
+- Otomatik toplama sınırı: ilk yardım 3, enerji içeceği 3, bomba 2, sis 2, mermi 30 + 120.
+
+## Maç
+- Gece modu, gece gözlüğü ve fener kalktı; bütün haritalar hep gündüz.
+- HIZ (basınca açık kalır) ve KOŞ (kendi kendine koşar) iki ayrı buton.
+- Araçta 1. ve 3. şahıs kamerası yükseldi, yol görünür.
+- Şehir büyük haritası kare açılır. Şehrin kuzey–güney ölçüsü kareye sığsın diye kısaltılmış görünür.
+- 500 metreden uzaktaki yapı ve araçlar çizilmez.
+- Sol üstteki takım listesinde can çubuğu; bayılan arkadaş için bir kez İLK YARDIM uyarısı.
+- Maçtan ayrılırken onay sorulur. Kum Kale rütbe puanı vermez.
+
+## Lobi
+- Genel sohbet SIRALAMA'nın solunda. Tekli / 2'li / 4'lü yalnız harita sayfasında.
+- Otomatik takım anahtarı: kapalıyken 2'li ve 4'lü maça yanına kimse eklenmeden girilir.
+- Arkadaş listesi soldan tam boy açılır, hiçbir şeyi itmez. İsim menüsünde Ayrıl.
+- Karakterlerin üstünde Çevrim içi / Çevrim dışı; konuşanın adının yanında mikrofon simgesi.
+- Şans sandığı: 60 UC tek, 500 UC on çevirme; olasılıklar sayfada yazar. UC yalnız oynayarak kazanılır, parayla satılmaz. Seviye ve rütbe şartı kalktı; daha önce açılmış eşyalar korunur.
+
+## Bağlantı
+- MS ölçümü ve ağ trafiği oyunun çiziminden ayrıldı; ağır karede paketler beklemez.
+
+Hatalar: BUG_FIX_REPORT.md. Ölçümler: PERFORMANCE_REPORT.md. Testler: TEST_REPORT.md.
+
+---
+
 # SON CEPHE 36.0-1 – Yenilikler
 
 ## Lobi

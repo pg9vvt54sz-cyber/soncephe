@@ -50,7 +50,13 @@
   function R(name) { var r = rooms.get(name); if (!r) { r = { name: name, pres: {}, peers: Object.freeze([]), fns: new Set(), active: name === '' }; rooms.set(name, r); } return r; }
   // MS ölçümü: saniyede bir küçük paket; sunucu aynısını geri yollar. Yanıt 8 sn gelmezse ölü bağlantı kapatılıp yeniden kurulur.
   var olcum = [], P = window.SC_PING = { ms: null, t: 0, bagli: false, yanit: false, giden: 0, alinan: 0 };
-  function pingle() { if (!connected) return; P.giden++; send({ t: 'ping', c: performance.now() }); }
+  function pingle() { if (!connected) return; if (ws && ws.isci) return; P.giden++; send({ t: 'ping', c: performance.now() }); }
+  // Ayrı iş parçacığındaki bağlantı (ws-isci.js): WebSocket ile aynı arayüz. İş parçacığı açılamazsa bildiğimiz WebSocket kullanılır.
+  var ISCI = null, isciNo = 0, isciBu = null; try { if (window.Worker && !/[?&]duzws/.test(location.search)) { ISCI = new Worker('ws-isci.js'); ISCI.onerror = function () { var b = isciBu; ISCI = null; isciBu = null; if (b && b.readyState < 2) b.kapan(); }; ISCI.onmessage = function (e) { var m = e.data, b = isciBu; if (m.k === 'p') { P.giden++; return; } if (!b || m.n !== b.n) return; if (m.k === 'm') { b.onmessage && b.onmessage({ data: m.d }); } else if (m.k === 'g') { sonGel = performance.now(); msYaz(m.g, m.s); } else if (m.k === 'b') b.bufferedAmount = m.v; else if (m.k === 'o') { b.readyState = 1; b.onopen && b.onopen(); } else if (m.k === 'k') b.kapan(); }; } } catch (e) { ISCI = null; }
+  function IsciWs(u) { this.n = ++isciNo; this.isci = true; this.readyState = 0; this.bufferedAmount = 0; isciBu = this; ISCI.postMessage({ k: 'ac', n: this.n, u: u }); }
+  IsciWs.prototype = { kapan: function () { if (this.readyState === 3) return; this.readyState = 3; this.onclose && this.onclose(); }, close: function () { if (this.readyState === 3) return; this.readyState = 3; if (ISCI) ISCI.postMessage({ k: 'kapat', n: this.n }); this.onclose && this.onclose(); }, send: function (d) { if (this.readyState !== 1 || !ISCI) return; if (typeof d !== 'string') { d = !d.buffer ? d : d.slice ? d.slice().buffer : d.buffer.slice(d.byteOffset, d.byteOffset + d.byteLength); } ISCI.postMessage({ k: 'g', n: this.n, d: d }); } };
+  // son üç ölçümün ortancası + sunucu saati
+  function msYaz(g, s) { if (!(g >= 0 && g < 60000)) return; olcum.push(g); if (olcum.length > 3) olcum.shift(); P.ms = olcum.slice().sort(function (a, b) { return a - b; })[olcum.length >> 1]; P.t = performance.now(); P.yanit = true; P.alinan++; if (typeof s === 'number' && (P.enAz == null || g < P.enAz + 5)) { P.enAz = Math.min(P.enAz == null ? g : P.enAz, g); P.fark = Math.round(s + g / 2 - Date.now()); } }
   // Ölü bağlantı: 16 sn boyunca sunucudan HİÇBİR paket gelmezse (yalnız yanıt değil, herhangi bir veri) hat bırakılıp hemen yenisi kurulur.
   var sonGel = 0, sonTik = performance.now(), OLU = 16000;
   setInterval(function () { var sm = performance.now(), dondu = sm - sonTik > 2500; sonTik = sm; if (dondu || document.hidden) sonGel = Math.max(sonGel, sm - OLU + 6000); // telefon uykudan döndü: yanıt için 6 sn daha
@@ -65,7 +71,7 @@
   function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
   function open() { if (bitti) return; taze().then(bagla, function (e) { if (e.kod === 401) { bitti = true; HS.ilk ? HS.ilk(e) : 0; HS.olay('oturum', e.msj); } else retry(); }); }
   function bagla() { if (bitti || ws && ws.readyState < 2) return; var bu;
-    try { bu = ws = new WebSocket(url); } catch (e) { return retry(); }
+    try { bu = ws = ISCI ? new IsciWs(url) : new WebSocket(url); } catch (e) { return retry(); }
     ws.binaryType = 'arraybuffer'; clearTimeout(kurT); kurT = setTimeout(function () { if (bu === ws && !connected) kop(); }, 12000); // kurulamayan ya da karşılanmayan bağlantıda takılıp kalma
     ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 3, kisi: kisi || undefined }); };
     ws.onmessage = function (ev) {
@@ -98,7 +104,7 @@
         var docs = (m.docs || []).map(function (d) { var data = Object.freeze(d.data || {}); return Object.freeze({ id: String(d.id), exists: true, data: function () { return data; }, metadata: { fromCache: false, hasPendingWrites: false } }); });
         s.next({ docs: docs, size: docs.length, empty: !docs.length, docChanges: function () { return []; }, metadata: { fromCache: false, hasPendingWrites: false } });
       } else if (m.t === 'pong') { // gerçek gidiş-dönüş süresi: son üç ölçümün ortancası
-        var g = performance.now() - m.c; if (!(g >= 0 && g < 60000)) return; olcum.push(g); if (olcum.length > 3) olcum.shift(); P.ms = olcum.slice().sort(function (a, b) { return a - b; })[olcum.length >> 1]; P.t = performance.now(); P.yanit = true; P.alinan++; if (typeof m.s === 'number' && (P.enAz == null || g < P.enAz + 5)) { P.enAz = Math.min(P.enAz == null ? g : P.enAz, g); P.fark = Math.round(m.s + g / 2 - Date.now()); } // sunucu saati (gece/gündüz)
+        msYaz(performance.now() - m.c, m.s);
       } else if (m.t === 'ack') {
         var w = pend.get(m.id); if (!w) return; pend.delete(m.id); if (m.ok) w[0](m.data); else w[1]({ code: m.code || 'invalid_argument', message: m.msg || '' });
       }
@@ -152,6 +158,7 @@
     ara: function (q) { return req({ t: 'ara', q: q }); },
     rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
     aj: function (o) { return req(Object.assign({ t: 'aj' }, o)); }, // ajanslar
+    sans: function (o) { return req(Object.assign({ t: 'sa' }, o)); }, // şans sandığı: bakiye ve çekiliş sunucudadır
     yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
     ses: function () { return req({ t: 'ses' }); },
     yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar

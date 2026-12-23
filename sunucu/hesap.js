@@ -7,7 +7,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let argon = null, bcrypt = null; try { argon = require('@node-rs/argon2'); } catch { try { bcrypt = require('bcryptjs'); } catch {} }
 
-const KDM = require('./kademe.js'), RNK = require('./rank.js');
+const KDM = require('./kademe.js'), RNK = require('./rank.js'), { eskiHak } = require('./sans.js');
 const AD_RE = /^[A-Za-z0-9_]{3,20}$/, ERISIM_SN = 900, OTURUM_MS = 180 * 86400000, OTURUM_SAY = 8, PROF_BOY = 32768;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const rast = n => crypto.randomBytes(n).toString('hex');
@@ -17,13 +17,13 @@ function gidOf(uid) { let h = 2166136261 >>> 0; for (let i = 0; i < uid.length; 
 const uidOf = tok => sha('soncephe:' + tok).slice(0, 24); // v21 ve öncesi: kimlik cihaz anahtarından türerdi
 
 // ---------------------------------------------------------------- istatistik denetimi
-const SAYAC = ['matches', 'wins', 'kills', 'deaths', 'dmg', 'time', 'best', 'kp', 'kpEn', 'kn', 'enk']; // kp: kademe puanı, kpEn: ulaşılan en yüksek puan (kilitler bununla açılır)
+const SAYAC = ['matches', 'wins', 'kills', 'deaths', 'dmg', 'time', 'best', 'kp', 'kpEn', 'kn', 'enk']; // kp: kademe puanı, kpEn: ulaşılan en yüksek puan
 const sayi = v => Number.isFinite(v) && v > 0 ? v : 0, topXp = p => { const l = Math.min(100, Math.max(1, Math.floor(sayi(p.level)) || 1)); return 400 * (l - 1) + 75 * (l - 1) * (l - 2) + sayi(p.xp); };
 function xpYaz(p, t) { let l = 1; while (l < 100 && t >= 400 + (l - 1) * 150) { t -= 400 + (l - 1) * 150; l++; } p.level = l; p.xp = Math.round(t); }
 // görünen ad başkalarına da gider: metin, denetim ve yön karakteri yok, en çok 16 harf
 const adSade = v => typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 16) : '', adDuzelt = p => { if (p && Object.hasOwn(p, 'name') && p.name !== adSade(p.name)) { const n = adSade(p.name); if (n) p.name = n; else delete p.name; } return p; };
 // Sayaçları yalnız maç sunucusu artırır; telefondan gelen profilde sayaçlar yok sayılır.
-function profBirlestir(eski, yeni) { const e = eski || {}, y = { ...yeni }; for (const k of SAYAC) y[k] = sayi(e[k]); y.level = Math.max(1, sayi(e.level)); y.xp = sayi(e.xp); y.history = Array.isArray(e.history) ? e.history : []; y.cv = Array.isArray(e.cv) ? e.cv : []; y.hk = Array.isArray(e.hk) ? e.hk : []; return adDuzelt(y); } // hk: yöneticinin gönderdiği eşyalar (yonet.js)
+function profBirlestir(eski, yeni) { const e = eski || {}, y = { ...yeni }; for (const k of SAYAC) y[k] = sayi(e[k]); y.level = Math.max(1, sayi(e.level)); y.xp = sayi(e.xp); y.history = Array.isArray(e.history) ? e.history : []; y.cv = Array.isArray(e.cv) ? e.cv : []; y.hk = Array.isArray(e.hk) ? e.hk : []; return adDuzelt(y); } // hk: sandıktan çıkan ve yöneticinin gönderdiği eşyalar (sans.js, yonet.js)
 // Eski sürümden gelen ilk kayıtta yerel ilerleme makul sınırlarla kabul edilir.
 function profIlk(p) { const y = { ...p }, m = Math.min(sayi(y.matches), 2000); y.matches = m; y.kp = y.kpEn = y.kn = y.enk = 0; y.cv = []; y.hk = []; y.wins = Math.min(sayi(y.wins), m); y.deaths = Math.min(sayi(y.deaths), m); y.kills = Math.min(sayi(y.kills), m * 40); y.dmg = Math.min(sayi(y.dmg), m * 6000); y.time = Math.min(sayi(y.time), m * 1800); y.best = Math.min(sayi(y.best), 60, y.kills); xpYaz(y, Math.min(topXp(y), m * 4000)); y.history = Array.isArray(y.history) ? y.history.slice(0, 20) : []; return adDuzelt(y); }
 const profGecer = p => p && typeof p === 'object' && !Array.isArray(p) && JSON.stringify(p).length <= PROF_BOY;
@@ -88,7 +88,7 @@ class Hesaplar {
     if (pw.length < 6 || pw.length > 72) return [400, { hata: 'sifre', msj: 'Şifre 6-72 karakter olmalı' }]; if (pw.toLowerCase() === ad.toLowerCase()) return [400, { hata: 'sifre', msj: 'Şifre kullanıcı adınla aynı olamaz' }]; if (b.sifre2 !== undefined && b.sifre2 !== pw) return [400, { hata: 'sifre2', msj: 'Şifreler birbiriyle aynı değil' }]; if (!b.kosul) return [400, { hata: 'kosul', msj: 'Kullanım koşullarını onaylamalısın' }];
     const k = ad.toLowerCase(); if (this.ad.has(k)) return [409, { hata: 'ad', msj: 'Bu kullanıcı adı alınmış' }]; if (this.dolu('k' + ip, this.sec.kayitSaat, 3600000)) return [429, { hata: 'sinir', msj: 'Bu bağlantıdan çok fazla kayıt yapıldı. Bir saat sonra tekrar dene.' }]; if (this.ad.size >= 200000) return [503, { hata: 'sinir', msj: 'Sunucu şu an yeni kayıt almıyor' }];
     let uid = null, prof = null; if (typeof b.eski === 'string' && /^[0-9a-f]{48}$/.test(b.eski)) { const u = uidOf(b.eski); if (this.eskiVar?.(u) && !this.uid.has(u) && !this.gid.has(gidOf(u))) { uid = u; if (profGecer(b.prof)) prof = profIlk(b.prof); } } // v21'de hesapsız oynayan: ID ve ilerleme korunur
-    if (!prof && b.prof?.ay && profGecer(b.prof.ay)) prof = { ay: b.prof.ay }; uid ||= this.bosUid(); if (prof) KDM.temizle(prof, false);
+    if (!prof && b.prof?.ay && profGecer(b.prof.ay)) prof = { ay: b.prof.ay }; uid ||= this.bosUid(); if (prof) { KDM.hakEkle(prof, eskiHak(prof)); KDM.temizle(prof, false); }
     const a = { ad, uid, gid: gidOf(uid), hash: '', prof, t: Date.now(), kt: Date.now(), oturum: [], rank: RNK.yeni(this.rk?.s.no || 1) }; this.dizin(a); this.art('k' + ip, 3600000);
     try { a.hash = await parolaYaz(pw); } catch (e) { this.gerial('k' + ip); this.ad.delete(k); this.gid.delete(a.gid); this.uid.delete(uid); throw e; }
     const o = this.oturumAc(a, b.cihaz); this.yaz(); return [200, { ...o, hesap: this.ozet(a), yeni: true }]; }

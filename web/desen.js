@@ -2,7 +2,7 @@
 // renk/metal/parlama desenden gelir. Dokular tuvalde çizilir (indirme yok), bütün desenler tek gölgelendirici programını paylaşır.
 // Kilitleri sunucu da denetler (sunucu/kademe.js ile aynı tablo). Kısa kod: 8 silah + sandık + çerçeve + bıçak modeli + bıçak deseni + eldiven = 13 harf, '-' = standart.
 import * as THREE from './lib/three.module.js';
-import { GRAD, kilitAcik, cerGor } from './kademe.js';
+import { cerGor } from './kademe.js';
 import { DESEN2, EF0, ciz2 } from './desen2.js';
 import { BICAK, bicakTur, bicakModel } from './bicak.js';
 import { eldivenGiy } from './eldiven.js';
@@ -12,37 +12,37 @@ export const desenResim = (ad, id) => { const i = id ? DSIRA.indexOf(id) + 1 : 0
 export const kasaResim = id => goz('t_kasa', id ? KSIRA.indexOf(id) + 1 : 0, KSIRA.length + 1, 'kasaR'), eldivenResim = id => goz('t_eldiven', id ? ESIRA.indexOf(id) + 1 : 0, ESIRA.length + 1, 'eldR');
 export const seritZemin = id => { const i = DSIRA.indexOf(id), n = DSIRA.length; return i < 0 ? 'none' : `url(img/desen/t_serit.webp) 0 ${i / (n - 1) * 100}%/100% ${n * 100}%`; };
 export const SIRA = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'];
-// k: kod harfi · sart: açılma koşulu (sv seviye, kd kademe grubu, oz özel hesap) · c: şerit renkleri · m/r: metal ve pürüz · e: ışıma gücü · t: ışıltı [süpürme, nabız, akış]
+// k: kod harfi · sart: {} herkese açık, sn = yalnız şans sandığından çıkar (1 Sıradan, 2 Nadir, 3 Destansı, 4 Efsane) · c: şerit renkleri · m/r: metal ve pürüz · e: ışıma gücü · t: ışıltı [süpürme, nabız, akış]
 export const DESEN = {
   karbon: { k: 'k', ad: 'Karbon Kırmızı', sart: {}, c: ['#ff3b30', '#2a0a0a'], m: .55, r: .34, e: .55, t: [0, .35, 0] },
   orman: { k: 'o', ad: 'Orman Dijital', sart: {}, c: ['#9cc26a', '#16240f'], m: .12, r: .72, e: 0, t: [0, 0, 0] },
-  bayrak: { k: 'r', ad: 'Al Bayrak', sart: { sv: 3 }, c: ['#ff2f3f', '#4a0209'], m: .35, r: .36, e: .12, t: [.35, 0, 0] },
-  col: { k: 'c', ad: 'Çöl Fırtınası', sart: { sv: 6 }, c: ['#ffc36b', '#3b220c'], m: .15, r: .62, e: 0, t: [0, 0, 0] },
-  gece: { k: 'g', ad: 'Gece Mavisi', sart: { kd: 1 }, c: ['#5aa2ff', '#06112e'], m: .5, r: .3, e: .9, t: [.25, .35, 0] },
-  neon: { k: 'n', ad: 'Neon Devre', sart: { kd: 2 }, c: ['#23f0ff', '#1a0630'], m: .45, r: .36, e: 1.5, t: [0, .2, .8] },
-  yildirim: { k: 'm', ad: 'Mor Yıldırım', sart: { kd: 3 }, c: ['#c46bff', '#160330'], m: .5, r: .3, e: 1.7, t: [0, .7, .3] },
-  fatih: { k: 'f', ad: 'Fatih Altını', sart: { kd: 5 }, c: ['#ffd24a', '#5a0710'], m: .8, r: .24, e: .35, t: [1, 0, 0] },
-  buz: { k: 'z', ad: 'Buz Kristali', sart: { oz: 1 }, c: ['#a9f1ff', '#0b2f4c'], m: .35, r: .16, e: .6, t: [.8, .25, 0] },
-  alev: { k: 'a', ad: 'Alev', sart: { oz: 1 }, c: ['#ff8a1f', '#3a0500'], m: .35, r: .34, e: 1.15, t: [0, .2, 1] },
-  ejder: { k: 'e', ad: 'Altın Ejder', sart: { oz: 1 }, c: ['#ffc93d', '#1a0d02'], m: .72, r: .27, e: .55, t: [1, .25, 0] },
+  bayrak: { k: 'r', ad: 'Al Bayrak', sart: { sn: 1 }, c: ['#ff2f3f', '#4a0209'], m: .35, r: .36, e: .12, t: [.35, 0, 0] },
+  col: { k: 'c', ad: 'Çöl Fırtınası', sart: { sn: 1 }, c: ['#ffc36b', '#3b220c'], m: .15, r: .62, e: 0, t: [0, 0, 0] },
+  gece: { k: 'g', ad: 'Gece Mavisi', sart: { sn: 2 }, c: ['#5aa2ff', '#06112e'], m: .5, r: .3, e: .9, t: [.25, .35, 0] },
+  neon: { k: 'n', ad: 'Neon Devre', sart: { sn: 3 }, c: ['#23f0ff', '#1a0630'], m: .45, r: .36, e: 1.5, t: [0, .2, .8] },
+  yildirim: { k: 'm', ad: 'Mor Yıldırım', sart: { sn: 3 }, c: ['#c46bff', '#160330'], m: .5, r: .3, e: 1.7, t: [0, .7, .3] },
+  fatih: { k: 'f', ad: 'Fatih Altını', sart: { sn: 4 }, c: ['#ffd24a', '#5a0710'], m: .8, r: .24, e: .35, t: [1, 0, 0] },
+  buz: { k: 'z', ad: 'Buz Kristali', sart: { sn: 4 }, c: ['#a9f1ff', '#0b2f4c'], m: .35, r: .16, e: .6, t: [.8, .25, 0] },
+  alev: { k: 'a', ad: 'Alev', sart: { sn: 4 }, c: ['#ff8a1f', '#3a0500'], m: .35, r: .34, e: 1.15, t: [0, .2, 1] },
+  ejder: { k: 'e', ad: 'Altın Ejder', sart: { sn: 4 }, c: ['#ffc93d', '#1a0d02'], m: .72, r: .27, e: .55, t: [1, .25, 0] },
   ...DESEN2
 };
 export const KASA = {
-  karbon: { k: 'k', ad: 'Karbon Sandık', sart: {}, d: 'karbon' }, gece: { k: 'g', ad: 'Gece Sandığı', sart: { sv: 4 }, d: 'gece' }, altin: { k: 'l', ad: 'Altın Sandık', sart: { kd: 2 }, d: 'altin' }, neon: { k: 'n', ad: 'Neon Sandık', sart: { kd: 3 }, d: 'neon' },
-  fatih: { k: 'f', ad: 'Fatih Sandığı', sart: { kd: 5 }, d: 'fatih' }, buz: { k: 'z', ad: 'Buz Sandığı', sart: { oz: 1 }, d: 'buz' }, alev: { k: 'a', ad: 'Alev Sandığı', sart: { oz: 1 }, d: 'alev' }, ejder: { k: 'e', ad: 'Ejder Sandığı', sart: { oz: 1 }, d: 'ejder' }
+  karbon: { k: 'k', ad: 'Karbon Sandık', sart: {}, d: 'karbon' }, gece: { k: 'g', ad: 'Gece Sandığı', sart: { sn: 1 }, d: 'gece' }, altin: { k: 'l', ad: 'Altın Sandık', sart: { sn: 3 }, d: 'altin' }, neon: { k: 'n', ad: 'Neon Sandık', sart: { sn: 3 }, d: 'neon' },
+  fatih: { k: 'f', ad: 'Fatih Sandığı', sart: { sn: 4 }, d: 'fatih' }, buz: { k: 'z', ad: 'Buz Sandığı', sart: { sn: 4 }, d: 'buz' }, alev: { k: 'a', ad: 'Alev Sandığı', sart: { sn: 4 }, d: 'alev' }, ejder: { k: 'e', ad: 'Ejder Sandığı', sart: { sn: 4 }, d: 'ejder' }
 };
 for (const [id, d] of Object.entries(DESEN)) KASA[id] ||= { k: d.k, ad: { orman: 'Orman Sandığı', bayrak: 'Al Bayrak Sandığı', col: 'Çöl Sandığı', yildirim: 'Yıldırım Sandığı', damask: 'Çelik Sandık', pembe: 'Şeker Sandık', safak: 'Şafak Sandığı', kaplan: 'Kaplan Sandığı', gumus: 'Telkâri Sandık', zumrut: 'Zümrüt Sandık', okyanus: 'Okyanus Sandığı', zehir: 'Zehir Sandığı', cini: 'Çini Sandık', kiraz: 'Kiraz Sandığı', yakut: 'Yakut Sandık', kuzey: 'Kuzey Sandığı', mermer: 'Altın Damar Sandığı', galaksi: 'Galaksi Sandığı', lav: 'Lav Sandığı', anka: 'Anka Sandığı' }[id], sart: d.sart, d: id };
-export const ELDIVEN = { karbon: ['Karbon', {}], pembe: ['Şeker', {}], bayrak: ['Al Bayrak', { sv: 3 }], kaplan: ['Kaplan', { sv: 4 }], safak: ['Şafak', { sv: 6 }], okyanus: ['Okyanus', { sv: 9 }], cini: ['Çini', { kd: 1 }], gece: ['Gece', { kd: 1 }], neon: ['Neon', { kd: 2 }], yakut: ['Yakut', { kd: 2 }], kuzey: ['Kuzey', { kd: 3 }], fatih: ['Fatih', { kd: 5 }], buz: ['Buz', { oz: 1 }], ejder: ['Ejder', { oz: 1 }], anka: ['Anka', { oz: 1 }] };
+export const ELDIVEN = { karbon: ['Karbon', {}], pembe: ['Şeker', {}], bayrak: ['Al Bayrak', { sn: 1 }], kaplan: ['Kaplan', { sn: 1 }], safak: ['Şafak', { sn: 1 }], okyanus: ['Okyanus', { sn: 2 }], cini: ['Çini', { sn: 2 }], gece: ['Gece', { sn: 2 }], neon: ['Neon', { sn: 3 }], yakut: ['Yakut', { sn: 3 }], kuzey: ['Kuzey', { sn: 3 }], fatih: ['Fatih', { sn: 4 }], buz: ['Buz', { sn: 4 }], ejder: ['Ejder', { sn: 4 }], anka: ['Anka', { sn: 4 }] };
 for (const id in ELDIVEN) ELDIVEN[id] = { k: DESEN[id].k, ad: ELDIVEN[id][0] + ' Eldiven', sart: ELDIVEN[id][1], d: id };
 export { BICAK, bicakTur }; const DSIRA = Object.keys(DESEN), KSIRA = Object.keys(KASA), ESIRA = Object.keys(ELDIVEN);
 const YALNIZ_KASA = { altin: { ad: 'Altın', c: ['#ffd54f', '#4a2f05'], m: .8, r: .26, e: .2, t: [.8, 0, 0] } }, bilgi = id => DESEN[id] || YALNIZ_KASA[id];
 export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? 0;
 const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { b: 'bronz', g: 'gumus', a: 'altin', p: 'platin', e: 'elmas', t: 'tac', s: 'as', u: 'asusta', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
-export const sartYazi = s => s.oz ? 'Özel desen' : s.kd ? `${GRAD[s.kd]} kademe` : s.sv ? `Seviye ${s.sv}` : 'Herkese açık';
-// hk: yöneticinin bu hesaba gönderdiği eşyalar (sunucu/yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
+export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane'], sartYazi = s => s.sn ? `${NADIR[s.sn]} · şans sandığından çıkar` : 'Herkese açık';
+// hk: bu hesabın şans sandığından çıkan ya da yöneticinin gönderdiği eşyaları (sunucu/sans.js, yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
 for (const [h, T] of [['d', DESEN], ['k', KASA], ['b', BICAK], ['e', ELDIVEN]]) for (const id in T) T[id].sart = { ...T[id].sart, hk: h + '.' + id };
-export const kilitliMi = s => !!(s.oz || s.kd || s.sv);
-export const acikMi = (s, p, oz) => !!oz || !!p?.hk?.includes(s.hk) || (s.oz ? false : s.kd ? kilitAcik(s.kd, p) : s.sv ? (p.level || 1) >= s.sv : true);
+export const kilitliMi = s => !!s.sn;
+export const acikMi = (s, p, oz) => !s.sn || !!oz || !!p?.hk?.includes(s.hk) || !window.SC_VPS; // sunucusuz (tek başına) sürümde sandık yoktur, hepsi açıktır
 // kısa kod ↔ seçim
 export function kodla(p, oz) { let s = ''; for (const g of SIRA) { const d = DESEN[p.sd?.[g]]; s += d && acikMi(d.sart, p, oz) ? d.k : '-'; } const k = KASA[p.sk]; return s + (k && acikMi(k.sart, p, oz) ? k.k : '-') + (CK[cerGor(p).split('.')[0]] || '-') + bicakKod(p, oz); }
 function bicakKod(p, oz) { const b = BICAK[p.bm], d = DESEN[p.sd?.Bicak], e = ELDIVEN[p.ed]; return (b && p.bm !== 'komando' && acikMi(b.sart, p, oz) ? b.k : '-') + (d && acikMi(d.sart, p, oz) ? d.k : '-') + (e && acikMi(e.sart, p, oz) ? e.k : '-'); }

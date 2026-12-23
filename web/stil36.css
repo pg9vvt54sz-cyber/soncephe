@@ -19,10 +19,6 @@
 #lobby .play{left:calc(var(--sl) + var(--u)*8);right:auto;bottom:var(--bb);gap:calc(var(--u)*6)}
 #lobby .mapc{height:calc(var(--u)*54)!important}
 #lobby .mapc small{color:var(--gold2);opacity:1;font-size:max(10px,calc(var(--u)*11));text-transform:uppercase}
-.modS{display:flex;gap:calc(var(--u)*4);margin-bottom:calc(var(--u)*-2)}.modS.yok{display:none}
-.modS button{position:relative;flex:1;height:max(30px,calc(var(--u)*30));min-height:0;padding:0;border:1px solid rgba(255,255,255,.2);border-radius:0;background:rgba(16,19,23,.82);color:#dfe4e8;font:700 italic max(12px,calc(var(--u)*14.5))/1 "Barlow Condensed",Oswald,sans-serif}
-.modS button::after{content:"";position:absolute;inset:-5px -1px -3px}
-.modS button.sel{background:linear-gradient(100deg,#ffd21f,#ffb10f);border-color:#ffd970;color:#16130a}.modS button.kap:not(.sel){opacity:.45}
 #lobby.on .play>*{animation-name:lin}
 #lobby .menu{left:auto;top:auto!important;right:calc(var(--sr) + var(--u)*8);bottom:var(--bb);flex-direction:row;gap:calc(var(--u)*6)!important}
 #lobby .menu button{flex-direction:column;justify-content:center;gap:calc(var(--u)*3)!important;width:calc(var(--u)*82)!important;height:var(--bh)!important;min-height:0!important;padding:0!important;border-left:0!important;font-size:max(11px,calc(var(--u)*12.5))!important;text-align:center;white-space:nowrap;background:linear-gradient(180deg,rgba(30,33,38,.88),rgba(16,18,21,.88));border:1px solid rgba(255,255,255,.13)!important}
@@ -37,7 +33,7 @@
 #lobUst #lbJest{order:2;position:static}
 #lobUst #lobSes button,#lobUst #lbJest{flex:none;position:relative;width:max(44px,calc(var(--u)*48));height:max(42px,calc(var(--u)*44));min-height:0;padding:2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid rgba(255,255,255,.2);border-radius:4px;background:rgba(16,20,25,.86);font:700 11px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:0}
 #lobUst #lbJest{color:#fff}#lobUst #lbJest svg{width:23px;height:23px}
-body.soAc #lobby .play,body.soAc #lobby #indirBtn{visibility:hidden}body.soAc #lobby .menu{visibility:visible}
+
 .modA{display:block;margin-bottom:8px}
 #lobUst:has(#lobSes:not(.yok)){width:calc(var(--u)*300)}
 @supports not selector(:has(*)){#lobUst{width:calc(var(--u)*300)}}

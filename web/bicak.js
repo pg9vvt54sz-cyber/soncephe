@@ -2,13 +2,13 @@
 // Uzay: tutucu = eski komando bıçağının uzayı (+Z uç, +Y sırt, kabza ortası [0, .017, 0]); el tutuşu (tutus.js "Bicak") hepsinde aynıdır.
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
-// k: kod harfi · sart: açılma koşulu (sunucu/kademe.js ile aynı) · boy: savuruş çarpanı (ağır bıçak yavaş başlar)
+// k: kod harfi · sart: {} açık, sn = şans sandığındaki nadirliği (sunucu/kademe.js ile aynı) · boy: savuruş çarpanı (ağır bıçak yavaş başlar)
 export const BICAK = {
   komando: { k: 'k', ad: 'Komando', acik: 'Testere sırtlı komando bıçağı', sart: {}, agir: 1 },
   karambit: { k: 'r', ad: 'Karambit', acik: 'Parmak halkalı, pençe gibi kıvrık · incelerken parmakta döner', sart: {}, agir: .92, ters: 1 },
-  avci: { k: 'a', ad: 'Avcı', acik: 'Geniş karınlı av bıçağı, ahşap kabza', sart: { sv: 4 }, agir: 1 },
-  kelebek: { k: 'b', ad: 'Kelebek', acik: 'İki kollu, açılıp kapanan bıçak', sart: { sv: 8 }, agir: .95 },
-  pala: { k: 'p', ad: 'Pala', acik: 'Ucu genişleyen kıvrık pala', sart: { kd: 1 }, agir: 1.12 }
+  avci: { k: 'a', ad: 'Avcı', acik: 'Geniş karınlı av bıçağı, ahşap kabza', sart: { sn: 1 }, agir: 1 },
+  kelebek: { k: 'b', ad: 'Kelebek', acik: 'İki kollu, açılıp kapanan bıçak', sart: { sn: 2 }, agir: .95 },
+  pala: { k: 'p', ad: 'Pala', acik: 'Ucu genişleyen kıvrık pala', sart: { sn: 3 }, agir: 1.12 }
 };
 const HARF = Object.fromEntries(Object.entries(BICAK).map(([id, b]) => [b.k, id])); export const bicakTur = h => HARF[h] || 'komando';
 const V3 = THREE.Vector3, PI = Math.PI, ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); }, mix = (a, b, t) => a + (b - a) * t;

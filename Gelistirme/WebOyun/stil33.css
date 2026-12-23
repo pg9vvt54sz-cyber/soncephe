@@ -4,7 +4,7 @@
 #indirBtn::before{content:"";position:absolute;inset:-7px}
 #indirBtn u{position:absolute;left:0;bottom:0;height:3px;width:calc(var(--o,0)*100%);background:var(--gold);display:none}#indirBtn.iniyor u{display:block}
 #indirBtn i{position:absolute;right:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#e5483d;border:2px solid #14171a;display:none;box-sizing:content-box}#indirBtn.eks:not(.iniyor) i{display:block}
-#indirBtn:active{filter:brightness(1.3)}body.soAc #lobby #indirBtn{visibility:hidden}
+#indirBtn:active{filter:brightness(1.3)}
 .box.pkK{width:min(430px,100%);max-height:calc(var(--vh,1vh)*84);padding:12px 14px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .box.pkK .mut{margin:6px 0;font-size:12.5px;line-height:1.35}.box.pkK .pkL{grid-template-columns:1fr;gap:6px}.box.pkK .row{margin:6px 0}.box.pkK .dpI{width:100%;min-height:40px;height:40px;padding:0;font-size:15px}.box.pkK h2{margin-bottom:4px}
 .pkT{display:grid;gap:5px}.pkT b{font-size:14px}.pkT em{display:block;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden}.pkT u{display:block;height:100%;width:0;background:var(--gold)}.pkT.tam u{background:#5fc46e}

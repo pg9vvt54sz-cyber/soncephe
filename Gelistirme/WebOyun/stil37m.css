@@ -1,0 +1,25 @@
+/* v37 – maç: dürbün penceresi, çantada sürükleme */
+#durSec{position:fixed;z-index:22;display:none;gap:4px;padding:5px;background:rgba(14,17,21,.86);border:1px solid rgba(255,255,255,.16);border-radius:6px;touch-action:none}
+#durSec.on{display:flex}
+#durSec button{width:52px;height:50px;padding:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(255,255,255,.06);border:1px solid transparent;border-radius:4px;color:#fff}
+#durSec button.on{border-color:#ffc928;background:rgba(255,201,40,.18)}
+#durSec img{width:40px;height:28px;object-fit:contain;pointer-events:none}#durSec b{font:700 14px/1 "Barlow Condensed",Oswald,sans-serif}
+.ckI,.ckK.dolu{touch-action:pan-y;-webkit-user-select:none;user-select:none}
+#ckHay{position:fixed;z-index:26;width:64px;height:54px;margin:-34px 0 0 -32px;pointer-events:none;background:rgba(255,201,40,.2);border:1px solid #ffc928;border-radius:6px;display:none;align-items:center;justify-content:center}
+#ckHay.on{display:flex}#ckHay img{width:54px;height:44px;object-fit:contain}
+#ckAtY{position:absolute;right:0;top:0;bottom:0;width:max(74px,calc(var(--sar) + 62px));display:none;align-items:center;justify-content:center;text-align:center;font:700 14px/1.15 "Barlow Condensed",Oswald,sans-serif;color:#fff;background:linear-gradient(90deg,rgba(200,52,40,.12),rgba(200,52,40,.55));border-left:2px dashed rgba(255,130,110,.8);pointer-events:none}
+#canta.sur #ckAtY{display:flex}#canta.sur.atS #ckAtY{background:rgba(214,56,42,.85)}
+#canta.sur .ckKap{visibility:hidden}
+#canta.sur .ckS.uygun{box-shadow:inset 0 0 0 2px rgba(120,220,120,.7)}#canta.sur .ckS.ustu{background:rgba(60,120,60,.6)}
+#canta.sur .ckI.tut{opacity:.4}
+.ckIp{padding:5px 10px;font-size:11px;opacity:.62;border-top:1px solid rgba(255,255,255,.08)}
+/* takım canı: ismin altında dolu çubuk (yeşil, sarı, kırmızı) */
+#teamBox .trow{height:23px;padding-bottom:5px;box-sizing:border-box;border-bottom:0}#teamBox .trow .thb{left:18px;right:3px;bottom:2px;height:3.500px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}#teamBox .trow .thb i{border-radius:2px;background:#6fdc6a;transition:width .2s}#teamBox .trow .thb i.az{background:#ffc94d}#teamBox .trow .thb i.kr{background:#ff5340}
+/* HIZ ve KOŞ */
+#bKos .ic.hi{width:70%;height:70%;transform:translateY(-4px)}#bKos.on{background:rgba(24,92,52,.8);border-color:#6fdc6a;color:#dcffd8;opacity:1}#bAuto svg{width:58%;height:58%;transform:translateY(-5px)}
+body.a-yol:not(.editing) #bKos,body.kf:not(.pcB):not(.editing) #bKos{display:none!important}
+/* yetkili hesabın ayar kartı */
+#gorK{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(380px,calc(100% - 24px));max-height:calc(100% - 16px);overflow:auto;box-sizing:border-box;padding:10px 14px 12px;background:rgba(16,19,23,.95);border:1px solid rgba(255,201,77,.45);border-radius:8px;color:#f2efe6;font:600 15px/1.2 "Barlow Condensed",Oswald,sans-serif;touch-action:pan-y}
+#gorK header{display:flex;align-items:center;justify-content:space-between;font-size:18px;color:#ffd67a}#gorK .gkX{width:44px;height:40px;margin:-6px -10px 0 0;background:none;border:0;color:#fff;font-size:18px}#gorK .gkG{padding:4px 0}#gorK .gkG+.gkG{border-top:1px solid rgba(255,255,255,.14)}
+#gorK .gkA{display:flex;align-items:center;justify-content:space-between;width:100%;height:42px;padding:0;margin:0;background:none;border:0;color:inherit;font:700 17px/1 "Barlow Condensed",Oswald,sans-serif;text-align:left}#gorK .gkA i{width:44px;height:24px;border-radius:12px;background:#454b54;position:relative;transition:background .15s}#gorK .gkA i::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}#gorK .gkA[aria-checked=true] i{background:#3fae52}#gorK .gkA[aria-checked=true] i::after{left:23px}
+#gorK .gkS{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:0;color:#cfd3d8}#gorK .gkS output{color:#fff;font-weight:700}#gorK .gkS input{grid-column:1/3;width:100%;height:30px;margin:0;accent-color:#ffc94d;touch-action:none}

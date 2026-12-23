@@ -96,3 +96,10 @@ Kalan en az 575 kredi en çok 11 üretime yeter (üretim başına 50 üst sını
 | 2026-12-22 | Cerceve_Sade (iki yuvarlak çerçeve: yıldız/defneli + kristalli; alt ve orta rütbeler) | Kullanıcı Tripo istedi | 50 | 75 |
 
 **Sonuç (2026-12-22, v29):** 10 üretimin hepsi ilk denemede tamamlandı, yeniden üretim yapılmadı. Üst sınır hesabıyla 500 kredi; toplam en çok 1.925 kullanıldı, 2.000 sınırından en az 75 kaldı. Başka üretim yapılmayacak. Kesin bakiye Tripo Studio hesap sayfasındadır.
+
+## v37: nişangâh (kullanıcının açık isteği: "sana attığım nişangah takılı olsun tripodan aynısını üret")
+| Tarih | Model | Neden Tripo | Tahmini kredi (üst sınır) | Kalan (tahmini) |
+|---|---|---|---|---|
+| 2026-12-23 | Nisangah_Refleks (kullanıcının gönderdiği fotoğraftan) | Kullanıcı Tripo istedi | 50 | 25 |
+
+Toplam en çok 1.975. Bundan sonra ÜRETİM YOK (kalan 25 bir üretime yetmeyebilir).

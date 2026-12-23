@@ -3,32 +3,33 @@
 import * as THREE from './lib/three.module.js';
 import { KARLAR, sivilMi } from './karakterler.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
-export const RENK = { std: ['Standart', null, null, 1], orman: ['Orman', 0x26331a, 0x6d7a45, 1], col: ['Çöl', 0x8c6a40, 0xdcc08c, 1], gece: ['Gece', 0x0b0c0e, 0x33363b, 2], sehir: ['Şehir', 0x33373d, 0x9aa1a8, 3], kar: ['Kar', 0x8f9aa2, 0xf4f7f9, 4], deniz: ['Lacivert', 0x0e182b, 0x425c84, 6], bordo: ['Bordo', 0x360a10, 0x8e2b35, 8] };
+// son sayı sn: 0 herkese açık, 1-4 yalnız şans sandığından çıkar (nadirlik; sunucu/kademe.js › GIYSI ile aynı)
+export const RENK = { std: ['Standart', null, null, 0], orman: ['Orman', 0x26331a, 0x6d7a45, 0], col: ['Çöl', 0x8c6a40, 0xdcc08c, 0], gece: ['Gece', 0x0b0c0e, 0x33363b, 1], sehir: ['Şehir', 0x33373d, 0x9aa1a8, 1], kar: ['Kar', 0x8f9aa2, 0xf4f7f9, 2], deniz: ['Lacivert', 0x0e182b, 0x425c84, 2], bordo: ['Bordo', 0x360a10, 0x8e2b35, 2] };
 export const BOLGE = ['ust', 'pantolon', 'ayakkabi', 'eldiven'];
-export const PRENK = { haki: ['Haki', 0x5d6740, 0x3c4429, 1], siyah: ['Siyah', 0x24272b, 0x121417, 1], kum: ['Kum', 0xc2a572, 0x8d7444, 2], lacivert: ['Lacivert', 0x2b4272, 0x17233f, 3], bayrak: ['Kırmızı beyaz', 0xc8202c, 0xe9e9ea, 5], turuncu: ['Turuncu', 0xe07a1c, 0x2c2e33, 7] };
+export const PRENK = { haki: ['Haki', 0x5d6740, 0x3c4429, 0], siyah: ['Siyah', 0x24272b, 0x121417, 0], kum: ['Kum', 0xc2a572, 0x8d7444, 1], lacivert: ['Lacivert', 0x2b4272, 0x17233f, 1], bayrak: ['Kırmızı beyaz', 0xc8202c, 0xe9e9ea, 2], turuncu: ['Turuncu', 0xe07a1c, 0x2c2e33, 2] };
 export const KATEGORI = [ // [anahtar, ad, sekme]
   ['set', 'Kıyafet setleri', 'giysi'], ['ust', 'Üst kıyafetler', 'giysi'], ['pantolon', 'Pantolonlar', 'giysi'], ['ayakkabi', 'Ayakkabılar', 'giysi'], ['eldiven', 'Eldivenler', 'giysi'], ['kask', 'Kasklar', 'giysi'], ['maske', 'Maskeler', 'giysi'], ['gozluk', 'Gözlükler', 'giysi'], ['canta', 'Çantalar', 'giysi'], ['parasut', 'Paraşütler', 'giysi'], ['aksesuar', 'Aksesuarlar', 'giysi'],
   ['tufek', 'Tüfekler', 'muhimmat'], ['keskin', 'Keskin nişancı tüfekleri', 'muhimmat'], ['diger', 'Diğer silahlar', 'muhimmat'], ['tabanca', 'Tabancalar', 'muhimmat'], ['bicak', 'Bıçaklar', 'muhimmat'], ['bomba', 'Bombalar', 'muhimmat']];
-export const KATALOG = []; const ekle = (kat, id, ad, sv = 1, o = {}) => KATALOG.push({ kat, id, ad, sv, img: `img/esya/${kat}_${id}.webp`, ...o });
-for (const [k, [ad, , , sv]] of Object.entries(RENK)) { ekle('set', k, ad + ' takım', sv); ekle('ust', k, ad + ' üst', sv); ekle('pantolon', k, ad + ' pantolon', sv); ekle('ayakkabi', k, ad + ' bot', sv); ekle('eldiven', k, ad + ' eldiven', sv); }
+export const KATALOG = []; const ekle = (kat, id, ad, sn = 0, o = {}) => KATALOG.push({ kat, id, ad, sn, img: `img/esya/${kat}_${id}.webp`, ...o });
+for (const [k, [ad, , , sn]] of Object.entries(RENK)) { ekle('set', k, ad + ' takım', sn && 3); ekle('ust', k, ad + ' üst', sn); ekle('pantolon', k, ad + ' pantolon', sn); ekle('ayakkabi', k, ad + ' bot', sn); ekle('eldiven', k, ad + ' eldiven', sn); }
 for (const k of ['std', 'orman', 'col', 'gece', 'kar']) ekle('kask', k, k === 'std' ? 'Taktik kask' : RENK[k][0] + ' kask', RENK[k][3]);
-ekle('maske', 'gaz', 'Gaz maskesi', 2); ekle('gozluk', 'siyah', 'Güneş gözlüğü', 1); ekle('gozluk', 'altin', 'Altın çerçeve gözlük', 5);
-ekle('canta', 'kucuk_col', 'Taktik çanta · çöl', 1); ekle('canta', 'kucuk_siyah', 'Taktik çanta · siyah', 2); ekle('canta', 'buyuk_col', 'Büyük sırt çantası · çöl', 3); ekle('canta', 'buyuk_siyah', 'Büyük sırt çantası · siyah', 4);
-for (const [k, [ad, , , sv]] of Object.entries(PRENK)) ekle('parasut', k, ad + ' paraşüt', sv);
-ekle('aksesuar', 'ilkyardim', 'Kemer ilk yardım çantası', 1); ekle('aksesuar', 'mermi', 'Kemer mermi kutusu', 3); ekle('aksesuar', 'kopek', 'Savaş köpeği', 1, { ayri: 1 });
+ekle('maske', 'gaz', 'Gaz maskesi', 1); ekle('gozluk', 'siyah', 'Güneş gözlüğü'); ekle('gozluk', 'altin', 'Altın çerçeve gözlük', 2);
+ekle('canta', 'kucuk_col', 'Taktik çanta · çöl'); ekle('canta', 'kucuk_siyah', 'Taktik çanta · siyah', 1); ekle('canta', 'buyuk_col', 'Büyük sırt çantası · çöl', 1); ekle('canta', 'buyuk_siyah', 'Büyük sırt çantası · siyah', 2);
+for (const [k, [ad, , , sn]] of Object.entries(PRENK)) ekle('parasut', k, ad + ' paraşüt', sn);
+ekle('aksesuar', 'ilkyardim', 'Kemer ilk yardım çantası'); ekle('aksesuar', 'mermi', 'Kemer mermi kutusu', 1); ekle('aksesuar', 'kopek', 'Savaş köpeği', 0, { ayri: 1 });
 // sivil (düşük bütçeli) kıyafetler: Can, Mert ve Elif giyer. [ad, renk, ikinci renk]
 const SR = { beyaz: ['Beyaz', 0xe8e6e0], siyah: ['Siyah', 0x24262b], gri: ['Gri', 0x8b8f94], kirmizi: ['Kırmızı', 0xb5262c], mavi: ['Mavi', 0x24508f], yesil: ['Yeşil', 0x33693d], sari: ['Sarı', 0xe5b52c], pembe: ['Pembe', 0xd98aa4], lacivert: ['Lacivert', 0x1c2b50], haki: ['Haki', 0x8f8159], kot: ['Kot', 0x2e4a70], kahve: ['Kahverengi', 0x6d4a31] };
-const siv = (kat, tur, L, ad, o) => { for (const r of L) ekle(kat, tur + '_' + r, SR[r][0] + ' ' + ad, 1, { sivil: 1, tur, renk: SR[r][1], ...o }); };
+const siv = (kat, tur, L, ad, o) => { for (const r of L) ekle(kat, tur + '_' + r, SR[r][0] + ' ' + ad, 0, { sivil: 1, tur, renk: SR[r][1], ...o }); };
 siv('ust', 't', ['beyaz', 'siyah', 'gri', 'kirmizi', 'mavi', 'yesil', 'sari', 'pembe'], 'tişört'); siv('ust', 'c', ['lacivert', 'kirmizi'], 'çizgili tişört', { cizgi: 1 }); siv('ust', 'u', ['gri', 'siyah', 'haki'], 'uzun kollu tişört', { uzun: 1 });
 siv('pantolon', 's', ['siyah', 'haki', 'kot', 'gri', 'kirmizi'], 'şort'); siv('pantolon', 'p', ['kot', 'siyah', 'haki', 'gri', 'kahve'], 'pantolon', { uzun: 1 }); siv('pantolon', 'e', ['siyah', 'kot', 'kirmizi', 'pembe'], 'kısa etek', { etek: 1 });
 siv('ayakkabi', 'a', ['beyaz', 'siyah', 'kirmizi', 'mavi'], 'spor ayakkabı');
 // bu karakter bu eşyayı giyebilir mi (etek yalnız Elif'te, kamuflaj takımları herkeste)
 export const giyerMi = (e, kar) => !e.sivil || (sivilMi(kar) && (!e.etek || kar === 'Elif'));
 export function silahKatalogu(SILAH) { const K = { taarruz: 'tufek', keskin: 'keskin', tabanca: 'tabanca', bicak: 'bicak', bomba: 'bomba' };
-  for (const [id, S] of Object.entries(SILAH)) if (!KATALOG.some(e => e.silah === id)) ekle(K[S.tur] || 'diger', id, S.ad, 1, { silah: id }); }
+  for (const [id, S] of Object.entries(SILAH)) if (!KATALOG.some(e => e.silah === id)) ekle(K[S.tur] || 'diger', id, S.ad, 0, { silah: id }); }
 export const EQ0 = { ust: 'std', pantolon: 'std', ayakkabi: 'std', eldiven: 'std', kask: 'std', maske: '', gozluk: '', canta: 'kucuk_col', parasut: 'haki', aksesuar: 'ilkyardim', kopek: 1 };
-let hakP = null; export const hakKur = p => { hakP = p; }; // p.hk: yöneticinin gönderdiği eşyalar (yonetim.js)
-export const sahipMi = (e, sv) => sv >= e.sv || !!hakP?.hk?.includes(`y.${e.kat}.${e.id}`);
+let hakP = null, hakOz = () => false; export const hakKur = (p, ozel) => { hakP = p; hakOz = ozel; }; // p.hk: sandıktan çıkan ya da yöneticinin gönderdiği eşyalar (yonetim.js)
+export const sahipMi = e => !e.sn || !!hakP?.hk?.includes(`y.${e.kat}.${e.id}`) || hakOz() || !window.SC_VPS;
 // ağ üzerinden kısa gösterim ("std,std,…") ve geri çözme (bilinmeyen değer standart sayılır)
 const SIRA = ['ust', 'pantolon', 'ayakkabi', 'eldiven', 'kask', 'maske', 'gozluk', 'canta', 'parasut', 'aksesuar'];
 export const kodla = eq => SIRA.map(k => eq?.[k] || '').join(',');

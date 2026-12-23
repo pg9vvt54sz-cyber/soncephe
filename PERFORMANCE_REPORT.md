@@ -1,6 +1,17 @@
-# SON CEPHE – Performans raporu (sürüm 36)
+# SON CEPHE – Performans raporu (sürüm 37)
 
 **Gerçek telefonda FPS, sıcaklık, RAM ve pil ölçülmedi. Canlı VPS'e yük testi yapılmadı.** Bütün sayılar 4 çekirdekli, 16 GB bellekli bulut bilgisayarında alındı.
+
+## Sürüm 37: ağ gecikmesi ve 500 metre sınırı
+
+Ana iş parçacığı bilerek meşgul edilerek ölçülen MS (aynı bilgisayarda çalışan sunucu, gerçek uzaklık yok): eski yöntem 91,5 ms, yeni yöntem 0,9 ms. Telefon ile sunucu arasındaki gerçek hat süresi değişmez.
+
+| Harita, 20 bakışın ortalaması | Çizim çağrısı, önce → sonra | Üçgen, önce → sonra |
+|---|---|---|
+| Yıkık Şehir | 227 → 223 | 430.455 → 414.372 |
+| Yeşil Vadi | 156 → 142 | 360.692 → 336.992 |
+
+Kazanç küçük: yerde görüş zaten 503 ve 585 metreydi. Asıl fark uçakta ve paraşütte beklenir, orada ölçülmedi.
 
 ## Sürüm 36: ekran kartı yükü
 

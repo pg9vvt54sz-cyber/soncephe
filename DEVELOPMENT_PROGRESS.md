@@ -357,3 +357,15 @@ Gerçek telefonda DENENMEDİ; telefon ölçümü artık oyunun kendisinden geliy
 - **Sıralama** (`rutbe.js`, `sayfalar.js`, `sunucu/rank.js` → `genel`): herkes en iyi moduyla.
 - **Kasma** (`isik.js`, `duzey.js`, `kalite.js`): ışık ve gölge işi azaltıldı, ağır seçimler bir kez Otomatik'e alındı.
 - **Ölçüm** (`olcum.js`, `sunucu/olcum.js`): maçta 40 saniyede bir kare hızı; son 120 kayıt, ad ve kimlik yok.
+
+## v37 – Nişangâh, çanta, hep gündüz, araç kamerası, şans sandığı, lobi (2026-12-23)
+
+Gerçek telefonda DENENMEDİ.
+
+- **Nişangâh ve dürbün** (`durbun.js`, `durbunray.js`, `durbuncanta.js`, `otoal.js`, `mj/Durbunler.json`): yeni model Tripo ile bir kez üretildi (kredi defterinde).
+- **Çanta** (`canta.js`, `ganimet.js`): sürükleyip atma/takma, otomatik toplama sınırları.
+- **Maç** (`gece.js`, `game.js`, `harita.js`, `bolgeciz.js`, `sehir.js`, `arac.js`, `gosterge.js`): hep gündüz, HIZ + KOŞ, kare harita, 500 m, kamera, can çubuğu, ayrılma onayı.
+- **Lobi** (`stil37.css`, `lobiad.js`, `sosyal.js`; `sunucu/server.js`, `sunucu/sosyal.js`): otomatik takım, tam boy arkadaş listesi, Ayrıl, çevrim içi/dışı, mikrofon simgesi.
+- **Şans sandığı** (`sans.js`, `stil38sans.css`, `sunucu/sans.js`): çekiliş ve bakiye yalnız sunucuda; seviye/rütbe kilitleri kalktı, eski açılmış eşyalar bir kez hesaba yazıldı.
+- **Ağ** (`vps/ws-isci.js`, `vps/net-vps.js`): bağlantı ayrı iş parçacığında.
+- **Yetkili hesap** (`gorme.js`, `sunucu/mac.js`): ayar kartı.

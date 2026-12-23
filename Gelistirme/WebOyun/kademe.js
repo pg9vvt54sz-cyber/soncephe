@@ -10,9 +10,7 @@ export const kno = p => Number.isInteger(p?.kn) ? p.kn : kademeNo(p?.kp || 0), k
 export const taban = k => k >= FATIH ? HAKIM : k >= 40 ? HAKIM + (k - 40) * 150 : ESIK[k]; // rütbenin başladığı puan
 // kademe içindeki ilerleme: [oran 0-1, sonrakine kalan puan]; Fatih'te ve son yıldızda ilerleme yok
 export const ilerleme = (kp, k = kademeNo(kp)) => { if (k >= 89) return [1, 0]; const a = taban(k), b = taban(k + 1); return [Math.min(1, Math.max(0, (kp - a) / (b - a))), Math.max(0, b - kp)]; };
-// Silah deseni, sandık, bıçak ve eldiven kilitleri eski kd numaralarını kullanır (0 Gümüş, 1 Altın, 2 Platin, 3 Taç, 4 As, 5 Fatih); KILIT: rütbe grubu → açtığı en yüksek kd
-export const GRAD = ['Gümüş', 'Altın', 'Platin', 'Taç', 'As', 'Fatih'], KILIT = [0, 0, 1, 2, 2, 3, 4, 4, 4, 5];
-export const enGrup = p => Math.max(grupNo(p?.enk | 0), grupNo(kademeNo(Math.max(p?.kp || 0, p?.kpEn || 0)))), kilitAcik = (kd, p) => KILIT[enGrup(p)] >= kd;
+export const enGrup = p => Math.max(grupNo(p?.enk | 0), grupNo(kademeNo(Math.max(p?.kp || 0, p?.kpEn || 0))));
 
 // ---------------------------------------------------------------- rozet
 // büyük resimlerden bir hücre. <cer-p>: sayfaların <i>/<b>/<img> kuralları etkilemesin diye ayrı ad

@@ -16,6 +16,6 @@ export const RAY = {
 // Dürbünler: h = optik eksenin raydan yüksekliği, a/b = arka göz ve ön mercek düzlemi (z), r = arka göz yarıçapı, cam = oyunda çizilen cam [z, r] ya da holo penceresi [z, y0, y1, yarı en, eğim]
 // yz: yan nişangâhın bu dürbünle birlikte oturduğu yer (dürbüne göre z). d = nişandayken gözden arka göze uzaklık
 export const DURBUN = {
-  kirmizi: { h: .0365, a: -.0279, b: .0363, r: .0151, d: .092, yz: -.052 }, holo: { h: .0465, a: -.022, b: .022, r: .0150, d: .125, yz: -.046 },
+  kirmizi: { h: .0382, a: .0328, b: .0409, r: .0125, d: .158, yz: -.058 }, holo: { h: .0465, a: -.022, b: .022, r: .0150, d: .125, yz: -.046 },
   x2: { h: .0280, a: -.0562, b: .0562, r: .0142, d: .055, yz: .052 }, x3: { h: .0295, a: -.0684, b: .0684, r: .0140, d: .055, yz: .055 }, x4: { h: .0300, a: -.0816, b: .0801, r: .0160, d: .06, yz: .046 },
   x6: { h: .0340, a: -.1119, b: .1129, r: .0215, d: .07, yz: .060 }, x8: { h: .0410, a: -.135, b: .135, r: .0245, d: .08, yz: .040 }, yan: { h: .066, a: -.0230, b: .0230, r: .0118, d: .085, egik: Math.PI / 4 } };

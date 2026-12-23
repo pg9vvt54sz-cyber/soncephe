@@ -4,11 +4,11 @@
 'use strict';
 const fs = require('fs'), path = require('path'), KDM = require('./kademe.js');
 const GID = /^\d{9}$/, SURE = { 1: 86400000, 7: 7 * 86400000, 365: 365 * 86400000 }, ADT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
-// Seviyeyle açılan kıyafetler (telefondaki kiyafet.js KATALOG'unda sv > 1 olanlar; aynı oldukları v31/t/yon_birim.cjs ile denetlenir)
-const RENKLI = ['gece', 'sehir', 'kar', 'deniz', 'bordo'], GIYSI = [...['set', 'ust', 'pantolon', 'ayakkabi', 'eldiven'].flatMap(k => RENKLI.map(r => k + '.' + r)), 'kask.gece', 'kask.kar', 'maske.gaz', 'gozluk.altin', 'canta.kucuk_siyah', 'canta.buyuk_col', 'canta.buyuk_siyah', 'parasut.kum', 'parasut.lacivert', 'parasut.bayrak', 'parasut.turuncu', 'aksesuar.mermi'];
+// Sandıktan çıkan kıyafetler (telefondaki kiyafet.js KATALOG'unda sn > 0 olanlar)
+const GIYSI = Object.keys(KDM.GIYSI);
 const kural = T => Object.keys(T).filter(a => Object.keys(T[a][1]).some(k => T[a][1][k] > 0));
 // gönderilebilen bütün anahtarlar: d desen, k sandık, b bıçak, e eldiven, c çerçeve, a araç, y giysi
-const HEDIYE = new Set([...kural(KDM.DESEN).map(a => 'd.' + a), ...kural(KDM.KASA).map(a => 'k.' + a), ...kural(KDM.BICAK).map(a => 'b.' + a), ...kural(KDM.ELDIVEN).map(a => 'e.' + a), ...kural(KDM.CERCEVE).map(a => 'c.' + a), 'a.SporAraba', 'a.Hatchback', ...GIYSI.map(a => 'y.' + a)]);
+const HEDIYE = new Set([...kural(KDM.DESEN).map(a => 'd.' + a), ...kural(KDM.KASA).map(a => 'k.' + a), ...kural(KDM.BICAK).map(a => 'b.' + a), ...kural(KDM.ELDIVEN).map(a => 'e.' + a), ...kural(KDM.CERCEVE).map(a => 'c.' + a), ...Object.keys(KDM.ARAC).map(a => 'a.' + a), ...GIYSI.map(a => 'y.' + a)]);
 const nedenTemiz = v => [...String(v ?? '').replace(ADT, ' ').replace(/\s+/g, ' ').trim()].slice(0, 120).join('');
 
 class Yonetim {
@@ -26,8 +26,7 @@ class Yonetim {
         const t = Date.now(); a.ban = { bit: t + ms, neden, kim: c.gid, t }; H.kirli.add(a); this.kaydet(c, a, 'ban', { gun: +m.gun, bit: new Date(a.ban.bit).toISOString(), neden }); at(a.gid); return ack(true, null, null, { ...this.durum(a), on: 0 }); }
       case 'banac': { const b = H.banBak(a); if (!b) return hata('yok', 'Bu hesap zaten açık'); delete a.ban; H.kirli.add(a); this.kaydet(c, a, 'ban kaldırıldı', { eskiNeden: b.neden, eskiBit: new Date(b.bit).toISOString() }); return ack(true, null, null, this.durum(a)); }
       case 'hediye': { const L = Array.isArray(m.L) ? [...new Set(m.L.slice(0, 400).filter(k => typeof k === 'string' && (HEDIYE.has(k) || k === 'ozel')))] : []; if (!L.length) return hata('esya', 'Gönderilecek eşya seçilmedi');
-        const oz = L.includes('ozel') && !SOS.ozelMi(a.gid); if (oz && !SOS.ozelVer(a.gid)) return hata('yazma', 'Özel hesap yetkisi yazılamadı'); const E = L.filter(k => k !== 'ozel'), p = a.prof ||= {}, hk = p.hk = Array.isArray(p.hk) ? p.hk : []; for (const k of [...E]) if (k.startsWith('y.set.')) for (const b of ['ust', 'pantolon', 'ayakkabi', 'eldiven']) E.push(`y.${b}.${k.slice(6)}`); // takım gönderilince parçaları da açılır
-        const yeni = [...new Set(E)].filter(k => !hk.includes(k)); hk.push(...yeni); H.kirli.add(a); this.kaydet(c, a, 'hediye', { L, yeni: yeni.length + (oz ? 1 : 0) }); const o = acik.get(a.gid); if (o) send(o, { t: 'yon', k: 'hediye', L, hk, oz: SOS.ozelMi(a.gid) ? 1 : 0 }); return ack(true, null, null, { ...this.durum(a), yeni: yeni.length + (oz ? 1 : 0), bildirim: o ? 1 : 0 }); }
+        const oz = L.includes('ozel') && !SOS.ozelMi(a.gid); if (oz && !SOS.ozelVer(a.gid)) return hata('yazma', 'Özel hesap yetkisi yazılamadı'); const E = L.filter(k => k !== 'ozel'), p = a.prof ||= {}, yeni = KDM.hakEkle(p, E), hk = p.hk; H.kirli.add(a); this.kaydet(c, a, 'hediye', { L, yeni: yeni.length + (oz ? 1 : 0) }); const o = acik.get(a.gid); if (o) send(o, { t: 'yon', k: 'hediye', L, hk, oz: SOS.ozelMi(a.gid) ? 1 : 0 }); return ack(true, null, null, { ...this.durum(a), yeni: yeni.length + (oz ? 1 : 0), bildirim: o ? 1 : 0 }); }
     } return hata('is', 'Bilinmeyen istek'); }
 }
 module.exports = { Yonetim, HEDIYE, GIYSI, SURE };

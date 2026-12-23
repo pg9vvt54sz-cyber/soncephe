@@ -2,6 +2,16 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 37
+
+| Hata | Düzeltme |
+|---|---|
+| Ağ, oyunla aynı iş parçacığındaydı; ağır karede paketler bekliyor, MS olduğundan yüksek görünüyordu | Bağlantı ayrı iş parçacığında (`web/ws-isci.js`) |
+| Takım listesindeki can çubuğu kutunun dışında kalıp görünmüyordu | Satır düzeni düzeltildi |
+| Araç kamerası alçaktı, araba yolu kapatıyordu | Yükseltildi; sürücü gözü cama yaklaştırıldı (`arac.js`) |
+| Çantadan çapraz sürükleme algılanmıyordu, atılan eşya hemen geri toplanıyordu | Algılama genişletildi, elle atılan 30 saniye toplanmaz |
+| Başkasının üstündeki kıyafetin sahibine ait olduğu sunucuda denetlenmiyordu | Denetleniyor |
+
 ## Sürüm 36
 
 | Hata | Düzeltme |

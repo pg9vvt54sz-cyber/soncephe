@@ -5,7 +5,7 @@ import * as M0 from './sehir.js';
 import * as M1 from './vadi.js';
 import * as M2 from './arena.js';
 export const HARITALAR = {
-  sehir: { m: M0, ad: 'Yıkık Şehir', acik: '824 m × 1,8 km · 16 bölge · gündüz ve gece · daralan bölge, 25 dk', img: 'img/harita.jpg', WORLD: 824, HALFZ: M0.HALFZ, sis: 1, bolge: 1, yukle: 'Şehir', haric: ['Traktor'] },
+  sehir: { m: M0, ad: 'Yıkık Şehir', acik: '824 m × 1,8 km · 16 bölge · hep gündüz · daralan bölge, 25 dk', img: 'img/harita.jpg', WORLD: 824, HALFZ: M0.HALFZ, sis: 1, bolge: 1, yukle: 'Şehir', haric: ['Traktor'] },
   vadi: { m: M1, ad: 'Yeşil Vadi', acik: '900 m × 900 m · 14 bölge · hep gündüz · daralan bölge, 15 dk', img: 'img/harita_vadi.jpg', WORLD: M1.WORLD, HALFZ: M1.HALFZ, sis: 1.2, gunduz: 1, bolge: 1, temiz: 1, dis: 0, yukle: 'Yeşil Vadi',
     haric: SEHIR_OZEL },
   arena: { m: M2, ad: 'Kum Kale', acik: '8’e 8 · 5 dakikalık turlu arena · para ve satın alma · çok tur alan kazanır', img: 'img/harita_arena.jpg', WORLD: M2.WORLD, HALFZ: M2.HALFZ, sis: 1.2, gunduz: 1, bolge: 0, temiz: 1, dis: 0, arena: 1, yukle: 'Kum Kale',

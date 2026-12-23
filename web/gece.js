@@ -24,10 +24,9 @@ export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.Shade
 export const TON = { hdr: 0 };
 export const pozlama = (e, k = 0) => (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
 
-// ---------------------------------------------------------------- maç saati: gündüz başlar · 5. dakikada 5 dk gece · 10 dk gündüz · 5 dk gece · sonra maç bitene kadar gündüz
-// t: uçağa binildiğinden beri geçen saniye (sunucudan; herkeste aynı). Sunucudaki mac.js ile aynı tablo: [saniye, saat]
-const SAAT = [[0, 10], [290, 17.2], [310, 18.4], [590, 29.6], [610, 30.7], [1190, 41.2], [1210, 42.4], [1490, 53.6], [1510, 54.7], [3000, 63]];
-export const macSaat = t => { if (!(t > 0)) return 10; for (let i = 1; i < SAAT.length; i++) if (t < SAAT[i][0]) { const [a, x] = SAAT[i - 1], [b, y] = SAAT[i]; return (x + (y - x) * (t - a) / (b - a)) % 24; } return 15; };
+// ---------------------------------------------------------------- maç saati: bütün haritalarda hep gündüz
+// t: uçağa binildiğinden beri geçen saniye (sunucudan; herkeste aynı): sabahtan öğleden sonraya
+export const macSaat = t => 9.6 + 5 * Math.min(1, Math.max(0, t || 0) / 1500);
 
 // ---------------------------------------------------------------- gözlük
 const PIV = [-0.092, 0.2125, 0.0036], ACI = 2.16, KAY = [-0.021, -0.019, 0]; // kaskın ölçülü uzayında (ön = −x)

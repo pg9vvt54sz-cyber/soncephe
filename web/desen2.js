@@ -3,20 +3,20 @@
 export const DESEN2 = {
   damask: { k: 'd', ad: 'Dalgalı Çelik', sart: {}, c: ['#e2e9ef', '#23292f'], m: .92, r: .28, e: 0, t: [.5, 0, 0], ef: 0 },
   pembe: { k: 'p', ad: 'Şeker Pembe', sart: {}, c: ['#ff8fc6', '#4a1236'], m: .2, r: .38, e: .35, t: [.3, .2, 0], ef: 7 },
-  safak: { k: 's', ad: 'Şafak Geçişi', sart: { sv: 5 }, c: ['#ff7a5c', '#2a1268'], m: .9, r: .20, e: .12, t: [.9, 0, 0], ef: 4 },
-  kaplan: { k: 't', ad: 'Kaplan Çizgisi', sart: { sv: 8 }, c: ['#ff9a2b', '#1c0c02'], m: .35, r: .36, e: .25, t: [.4, .3, 0], ef: 0 },
-  gumus: { k: 'u', ad: 'Gümüş Telkâri', sart: { sv: 9 }, c: ['#eef3f8', '#1b2027'], m: .88, r: .24, e: .12, t: [.7, 0, 0], ef: 4 },
-  zumrut: { k: 'v', ad: 'Zümrüt', sart: { sv: 10 }, c: ['#38f29a', '#032a1b'], m: .45, r: .14, e: .5, t: [.8, .25, 0], ef: 2 },
-  okyanus: { k: 'w', ad: 'Derin Okyanus', sart: { sv: 12 }, c: ['#3fd0e6', '#04203f'], m: .4, r: .24, e: .4, t: [.35, 0, .7], ef: 6 },
-  zehir: { k: 'x', ad: 'Zehir', sart: { sv: 15 }, c: ['#a6ff2e', '#0c1c05'], m: .3, r: .26, e: 1.2, t: [0, .5, .5], ef: 6 },
-  cini: { k: 'i', ad: 'Çini', sart: { kd: 1 }, c: ['#4fb3ff', '#0a245c'], m: .1, r: .16, e: .1, t: [.6, 0, 0], ef: 5 },
-  kiraz: { k: 'h', ad: 'Kiraz Dalı', sart: { kd: 1 }, c: ['#ffb7d3', '#33101f'], m: .2, r: .34, e: .3, t: [.3, .25, 0], ef: 5 },
-  yakut: { k: 'y', ad: 'Yakut', sart: { kd: 2 }, c: ['#ff3a5e', '#36020f'], m: .5, r: .13, e: .55, t: [.9, .25, 0], ef: 2 },
-  kuzey: { k: 'b', ad: 'Kuzey Işığı', sart: { kd: 3 }, c: ['#5dffb0', '#0b1440'], m: .45, r: .26, e: 1.2, t: [0, .2, .9], ef: 7 },
-  mermer: { k: 'q', ad: 'Altın Damar', sart: { kd: 3 }, c: ['#ffd98a', '#26221c'], m: .4, r: .18, e: .25, t: [.7, 0, 0], ef: 4 },
-  galaksi: { k: 'j', ad: 'Galaksi', sart: { kd: 4 }, c: ['#d58bff', '#0a0524'], m: .5, r: .24, e: 1.2, t: [.2, .5, .3], ef: 7 },
-  lav: { k: 'V', ad: 'Lav Çatlağı', sart: { kd: 4 }, c: ['#ff5a14', '#170604'], m: .2, r: .58, e: 1.7, t: [0, .45, .7], ef: 1 },
-  anka: { k: 'A', ad: 'Anka', sart: { oz: 1 }, c: ['#ffb02e', '#4a0716'], m: .6, r: .24, e: .7, t: [.8, .2, .5], ef: 1 }
+  safak: { k: 's', ad: 'Şafak Geçişi', sart: { sn: 1 }, c: ['#ff7a5c', '#2a1268'], m: .9, r: .20, e: .12, t: [.9, 0, 0], ef: 4 },
+  kaplan: { k: 't', ad: 'Kaplan Çizgisi', sart: { sn: 1 }, c: ['#ff9a2b', '#1c0c02'], m: .35, r: .36, e: .25, t: [.4, .3, 0], ef: 0 },
+  gumus: { k: 'u', ad: 'Gümüş Telkâri', sart: { sn: 2 }, c: ['#eef3f8', '#1b2027'], m: .88, r: .24, e: .12, t: [.7, 0, 0], ef: 4 },
+  zumrut: { k: 'v', ad: 'Zümrüt', sart: { sn: 2 }, c: ['#38f29a', '#032a1b'], m: .45, r: .14, e: .5, t: [.8, .25, 0], ef: 2 },
+  okyanus: { k: 'w', ad: 'Derin Okyanus', sart: { sn: 2 }, c: ['#3fd0e6', '#04203f'], m: .4, r: .24, e: .4, t: [.35, 0, .7], ef: 6 },
+  zehir: { k: 'x', ad: 'Zehir', sart: { sn: 2 }, c: ['#a6ff2e', '#0c1c05'], m: .3, r: .26, e: 1.2, t: [0, .5, .5], ef: 6 },
+  cini: { k: 'i', ad: 'Çini', sart: { sn: 2 }, c: ['#4fb3ff', '#0a245c'], m: .1, r: .16, e: .1, t: [.6, 0, 0], ef: 5 },
+  kiraz: { k: 'h', ad: 'Kiraz Dalı', sart: { sn: 2 }, c: ['#ffb7d3', '#33101f'], m: .2, r: .34, e: .3, t: [.3, .25, 0], ef: 5 },
+  yakut: { k: 'y', ad: 'Yakut', sart: { sn: 3 }, c: ['#ff3a5e', '#36020f'], m: .5, r: .13, e: .55, t: [.9, .25, 0], ef: 2 },
+  kuzey: { k: 'b', ad: 'Kuzey Işığı', sart: { sn: 3 }, c: ['#5dffb0', '#0b1440'], m: .45, r: .26, e: 1.2, t: [0, .2, .9], ef: 7 },
+  mermer: { k: 'q', ad: 'Altın Damar', sart: { sn: 3 }, c: ['#ffd98a', '#26221c'], m: .4, r: .18, e: .25, t: [.7, 0, 0], ef: 4 },
+  galaksi: { k: 'j', ad: 'Galaksi', sart: { sn: 4 }, c: ['#d58bff', '#0a0524'], m: .5, r: .24, e: 1.2, t: [.2, .5, .3], ef: 7 },
+  lav: { k: 'V', ad: 'Lav Çatlağı', sart: { sn: 4 }, c: ['#ff5a14', '#170604'], m: .2, r: .58, e: 1.7, t: [0, .45, .7], ef: 1 },
+  anka: { k: 'A', ad: 'Anka', sart: { sn: 4 }, c: ['#ffb02e', '#4a0716'], m: .6, r: .24, e: .7, t: [.8, .2, .5], ef: 1 }
 };
 export const EF0 = { karbon: 0, orman: 5, bayrak: 5, col: 4, gece: 7, neon: 3, yildirim: 3, fatih: 4, buz: 2, alev: 1, ejder: 1, altin: 4 };
 export function ciz2({ W, H, TAU, yol, gecisli, bulut, iki, yildizD, simsek }) {

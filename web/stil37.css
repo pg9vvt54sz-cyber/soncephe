@@ -1,0 +1,35 @@
+/* v37 lobi: global mesaj satırı SIRALAMA'nın solunda, OTOMATİK TAKIM anahtarı, tam boy arkadaş paneli, çevrim içi yazısı, konuşan mikrofonu */
+#otoT{display:block;margin-top:calc(var(--u)*2);font:600 max(9.5px,calc(var(--u)*11))/1.1 Barlow,sans-serif;font-style:normal;color:#aeb6bd;white-space:nowrap}#otoT.yok{display:none}#otoT.ac{color:#86e29a}
+#lobby .mapc{height:max(51px,calc(var(--u)*64))!important}#lobby .mapc>div{min-width:0}#lobby .mapc small,#lobby .mapc b{white-space:nowrap}#lobby .mapc b{line-height:1.12}
+/* alt sıra: mesaj satırı + butonlar */
+#lobby .menu{left:calc(var(--sl) + var(--u)*258);justify-content:flex-end;pointer-events:none}#lobby .menu>*{pointer-events:auto}#lobby .menu button{flex:none}
+#lobby .menu>#sohSat{position:relative;left:auto;right:auto;bottom:auto;flex:0 1 calc(var(--u)*300);min-width:0;height:var(--bh);box-sizing:border-box;align-self:stretch;background:linear-gradient(180deg,rgba(30,33,38,.88),rgba(16,18,21,.88));border:1px solid rgba(255,255,255,.13)}
+#lobUst{width:auto!important}
+/* arkadaş listesi: ekranın soluna dayalı, üstten alta tam boy, lobinin üstüne biner; içerik çentikten kaçar */
+#lobby>#sosyal{left:0;top:0;bottom:0;width:calc(var(--sl) + min(340px,calc(var(--vw)*50)));border-radius:0;z-index:12;transform:translateX(calc(-100% - 60px));box-shadow:none}
+#lobby>#sosyal.on{transform:none;box-shadow:10px 0 34px rgba(0,0,0,.55)}
+#sosyal .soT{background:#0b0e11;width:calc(var(--sl) + 48px);padding-left:var(--sl);box-sizing:border-box;border-radius:0;padding-bottom:var(--sab)}
+#sosyal .soP{border-radius:0;background:#12161b}
+#sosyal .soP footer,#sosyal[data-tab=msj] .soY{padding-bottom:calc(8px + var(--sab))}
+#sosyal .soK{background:rgba(17,20,25,.97)!important}
+/* baş üstünde durum */
+#lbAd .lbD{position:absolute;left:0;top:0;display:flex;align-items:center;gap:4px;height:15px;padding:0 6px;border-radius:8px;background:rgba(8,11,14,.62);color:#8df0a2;font:600 11px/15px Barlow,sans-serif;white-space:nowrap;pointer-events:none}
+#lbAd .lbD::before{content:"";width:6px;height:6px;border-radius:50%;background:#3ad65a;box-shadow:0 0 5px #3ad65a}
+#lbAd .lbD.kop{color:#b4bac0}#lbAd .lbD.kop::before{background:#8b9197;box-shadow:none}#lbAd .lbD.yok{display:none}
+#lbAd .lbA.kop b{color:#a9b0b6}
+/* konuşan: isminin yanında yeşil mikrofon */
+#lbAd .lbK{display:none;width:13px;height:13px;color:#5ff07f;filter:drop-shadow(0 0 3px rgba(80,240,120,.7))}#lbAd .lbA.kon .lbK{display:block}
+#teamBox .lbK{display:none;flex:none;width:11px;height:11px;color:#5ff07f;filter:drop-shadow(0 0 2px rgba(80,240,120,.8))}#teamBox .trow.kon .lbK{display:block}#teamBox .trow.kon>b{flex:0 1 auto}#teamBox .trow.kon>.lbK{margin-right:auto}
+/* harita sayfası: otomatik takım anahtarı */
+.otoB{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:8px 12px;min-height:52px;border:1px solid #3a4149;border-radius:10px;background:#1b1f24;color:#eef1f3;text-align:left}
+.otoB>span{flex:1;min-width:0}.otoB b{display:block;font:700 16px/1.2 Oswald,sans-serif;letter-spacing:.02em}.otoB small{display:block;margin-top:2px;font:500 12.5px/1.3 Barlow,sans-serif;color:#aab3ba;text-transform:none;letter-spacing:0}
+.otoB i{flex:none;min-width:52px;text-align:right;font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;color:#aab3ba}
+.otoB u{flex:none;position:relative;width:50px;height:28px;border-radius:14px;background:#4a525a;text-decoration:none;transition:background .15s}.otoB u::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);transition:transform .15s}
+.otoB.ac{border-color:rgba(70,205,105,.75)}.otoB.ac i{color:#7fe596}.otoB.ac u{background:#2fae52}.otoB.ac u::after{transform:translateX(22px)}.otoB:disabled{opacity:.55}
+#otoT s{text-decoration:none}
+/* alçak ekranlar */
+@media (max-height:399px){#otoT s{display:none}#lbAd.kalabalik .lbA{max-width:98px}#lobby .mapc{gap:calc(var(--u)*9)}#lobby .mapc img{aspect-ratio:1.15}}
+@media (max-height:379px){#lbAd.kalabalik .lbA{max-width:92px}}
+@media (max-height:339px){#lbAd.takim:not(.kalabalik) .lbA.ben{margin-top:8px}#lobby .mapc img{aspect-ratio:1.15}#lbAd.kalabalik .lbA{max-width:66px}#lbAd .lbD{height:13px;line-height:13px;font-size:10px}#lbAd.kalabalik .lbD{height:12px;padding:0 3px;gap:2px;font-size:8.5px;line-height:12px;background:rgba(8,11,14,.72)}#lbAd.kalabalik .lbD::before{width:4px;height:4px}}
+/* tablet ve bilgisayar: yazılar ekranla büyür */
+@media (min-height:500px){#lbAd .lbA{height:calc(var(--u)*21);line-height:calc(var(--u)*21);font-size:calc(var(--u)*15);max-width:calc(var(--u)*190)}#lbAd .lbD{height:calc(var(--u)*16);line-height:calc(var(--u)*16);font-size:calc(var(--u)*11.5);border-radius:calc(var(--u)*8)}#lbAd .lbK{width:calc(var(--u)*14);height:calc(var(--u)*14)}#lobby .menu>#sohSat{font-size:calc(var(--u)*14)}#lobby .menu>#sohSat>svg,#lobby .menu>#sohSat>u svg{width:calc(var(--u)*19);height:calc(var(--u)*19)}#lobUst #lobSes button,#lobUst #lbJest{font-size:calc(var(--u)*11.5)}}
