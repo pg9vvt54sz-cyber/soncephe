@@ -319,3 +319,10 @@ Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefo
 - **Başka**: kask ayrıntı düzeyi bütün uzaklıklarda işliyor (karakter başına daha az üçgen); küçültülmüş mini haritada "DARALIYOR" yazısı sığıyor.
 - v31 denemeleri yeniden: arena 17/17, lobi 40/40, beş parmak 16/16, yönetim birim 22/22.
 - Bellek (v31): 25 dakikada üç uzun maç sonrası lobide doku sayısı sabit (65/65/65).
+
+## v33 – Lobide indirme butonu ve telefona inen paketler (2026-12-23)
+- **Lobi**: sol üstte, logonun yanında İNDİR butonu. Eksik paket varsa kırmızı nokta, inerken yüzde ve çubuk gösterir. Dokununca küçük bir sayfa açılır: 7 paket, her birinde boyut + İNDİR / DURDUR, üstte toplam ve HEPSİNİ İNDİR. Ayarlar › Paketler aynı listeyi gösterir.
+- **APK / IPA artık küçük**: haritalar, araçlar, karakterler ve desenler (85 dosya, 55 MB) uygulamanın içinde değil. Oyuncu lobiden telefonuna indirir; dosyalar uygulamanın kalıcı klasörüne yazılır, SHA-256 ile doğrulanır, yarıda kalan indirme kaldığı yerden sürer. Haritası inmemiş maça girilmez, sorulur; inmeyen karakterin yerine asker görünür, inmeyen desen görünmez.
+- Güncellemede yalnız inmiş paketlerin değişen dosyaları iner; uygulama yeniden kurulunca (silinmeden) paketler kalır. Eksik ya da bozuk paket oyunun açılışını engellemez. Paketleri içinde gelen eski uygulamalar (v32 ve öncesi) ve Windows sürümü değişmeden çalışır.
+- Yeni: `web/paketler.js` (tanım), `web/paketler.json` (derlemede üretilir), `uygulama/ortak/paket-ayir.js`, `uygulama/deneme/paket.deneme.mjs`; `paket.json` içinde `istege` ve (uygulamada) `dis` alanları.
+- Denemeler: indirme çekirdeği 24/24 (gerçek sunucu ve disk: durdur/sürdür, güncelleme, internetsiz, yeniden kurulum), eski güncelleme denemesi 64/64, uygulama kipi 17/17, az paketle maç 10/10, tarayıcıda paket 8/8, altı ekran boyutunda yerleşim, üç oyunculu lobi 40/40, iki oyunculu maç. Gerçek telefonda denenmedi (iPhone ve Android köprüsü tarayıcıda taklit edildi).

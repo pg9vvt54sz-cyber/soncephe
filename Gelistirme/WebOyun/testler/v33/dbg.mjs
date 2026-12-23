@@ -1,0 +1,2 @@
+import http from 'node:http'; const s=http.createServer((q,r)=>{r.end(Buffer.alloc(4e6))}).listen(0,async()=>{const u=`http://127.0.0.1:${s.address().port}`;
+const ac=new AbortController();const r=await fetch(u,{signal:ac.signal});const rd=r.body.getReader();let n=0;try{for(;;){const q=await rd.read();if(q.done)break;n+=q.value.length;if(n>5e5)ac.abort();}console.log('bitti',n)}catch(e){console.log('kesildi',n,e.name)}process.exit()})

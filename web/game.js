@@ -209,8 +209,11 @@ function vekilModel(n) { if (n === 'Kopek' || n === 'AnimTabanca') return null; 
 async function modelAl(n) {
   try { const A = await modelIndir(n, async buf => modelHafiflet(n, await modelAc(buf, glbAc, loader, renderer, TOUCH), renderer)); ASSETS[n] = A; if (n === 'Kask') kaskAyir(A.scene, normalized('Kask')); else if (n === 'Durbunler') DR.paketKur(A); else if (SILAH[n]) DR.modelKur(n, A.scene, normalized); }
   catch (e) { const v = e.dosya ? vekilModel(n) : undefined; if (v === undefined) throw e; console.warn('model açılamadı, vekil kullanılıyor:', e.message); if (v) ASSETS[n] = v; } }
+const VEK = new Set(); // telefona inmemiş paketin modeli: yerine geçen sade model (paket inince bırakılır)
+async function vekilKoy(n) { if (['Askim', 'Tererist'].includes(n) || sivilMi(n)) await loadSet(['Erkek'], '', () => {}); const v = vekilModel(n); if (v) ASSETS[n] = v; VEK.add(n); }
+function vekilSil() { for (const n of [...VEK]) if (!DEPO.yok(n)) { VEK.delete(n); delete ASSETS[n]; delete PEND[n]; } }
 async function loadSet(names, label, onP) { const top = toplam(names), say = () => onP(inen(names, n => !!ASSETS[n]), top), z = setInterval(say, 150); say();
-  try { await Promise.all(names.map(n => ASSETS[n] ? null : (PEND[n] ??= sirada(() => modelAl(n)).catch(e => { delete PEND[n]; throw e; })))); } finally { clearInterval(z); } onP(top, top); }
+  try { await Promise.all(names.map(n => ASSETS[n] ? null : (PEND[n] ??= (DEPO.yok(n) ? vekilKoy(n) : sirada(() => modelAl(n))).catch(e => { delete PEND[n]; throw e; })))); } finally { clearInterval(z); } onP(top, top); }
 // uygulamada (ya da bütün paketler cihazdaysa tarayıcıda) dosyalar inmez, cihazdan açılır: indirme gibi görünen MB sayacı gösterilmez
 const cihazda = () => { try { return DEPO.uyg || DEPO.durum.t > 0 && DEPO.hepsi(); } catch { return false; } };
 const yukGoster = baslik => (b, t) => { $('loadBar').style.width = (b / t * 100).toFixed(1) + '%'; $('loadTxt').textContent = cihazda() ? `${baslik.replace('Modeller', 'Oyun').replace('yükleniyor', 'telefondan açılıyor')} %${Math.floor(b / t * 100)}` : `${baslik} %${Math.floor(b / t * 100)} · ${(b / 1e6).toFixed(1)} / ${(t / 1e6).toFixed(0)} MB`; };
@@ -406,7 +409,7 @@ let isinT = 0; async function disk(names) { const no = ++isinT; try { if (window
 // uygulamada maçın modelleri lobideyken telefondan belleğe açılır ve maçlar arasında bellekte kalır: maça her girişte yeniden yüklenmez. Bellek tasarrufu açıksa, telefon bellek uyarısı verdiyse ya da oyun önceki maçta kapandıysa yapılmaz.
 const APP = !!window.Capacitor || !!window.SC_KABUK || (TEST && location.search.includes('uygulama')), ramKal = () => APP && !settings.bellek && !ramDar && !BEKCI.coktu && Bellek.duzey < 2;
 let ramT = 0; async function rameAc(h) { const no = ++ramT; await new Promise(r => setTimeout(r, 2500)); if (no !== ramT || state !== 'lobby' || !ramKal()) return; BEKCI.basladi(); /* bu sırada kapanırsa sonraki açılışta bellek tasarrufuna geçilir */ try { await loadSet(macSeti(h), 'oyun', () => {}); } catch { /* maç başlarken yeniden denenir */ } setTimeout(() => { if (state === 'lobby') BEKCI.bitti(); }, 4000); }
-const onYukle = h => ramKal() ? (rameAc(h), Promise.resolve()) : YEREL ? disk(macSeti(h)) : loadSet(macSeti(h), 'oyun', () => {});
+const onYukle = h => !DEPO.hazir(haritaTemiz(h)) ? Promise.resolve() : ramKal() ? (rameAc(h), Promise.resolve()) : YEREL ? disk(macSeti(h)) : loadSet(macSeti(h), 'oyun', () => {});
 function dunyaYik() { const kb = boxes.filter(b => b.z0 > 1000), kf = new Set([...fgrid.values()].flat().filter(f => f.z0 > 1000)); boxes.length = 0; bgrid.clear(); fgrid.clear(); for (const b of kb) pushBox(b); for (const f of kf) pushFloor(f);
   for (const h of evHucre.values()) if (h.L) for (const L of h.L.values()) for (const g of L) g.dispose(); for (const a of [HOUSES, HLOOT, HOBJ, lamps]) a.length = 0; evHucre.clear(); hUzak.clear(); evUzak = []; evIs = null; evSay = evT = 0; hSeed = 1; for (const l of lampLights) { scene.remove(l); l.dispose(); } lampLights = [];
   SEHIR.sifirla(modelDoku()); if (HMAT) for (const m of [...Object.values(HMAT), HTAS?.ext]) if (m?.isMaterial) { m.map?.dispose(); m.dispose(); } HMAT = HTAS = null; worldGroup.clear(); scene.remove(worldGroup); mapCv = null; worldBuilt = false; }
@@ -975,7 +978,7 @@ async function startMatch() { if (!MC.cevrim && haritaTemiz(settings.harita) ===
   // paraşüt
   chute?.sil(); chute = new Parasut(prof.eq.parasut); prig.root.add(chute.kok);
   // köpek
-  if (prof.eq.kopek && !AR.acik) { dog = { rig: new Rig('Kopek', clipsFrom('Kopek')), barkT: 3, mode: 'Dog_Idle' }; dog.pos = dog.rig.root.position; dog.pos.set(sx + 2, 0, sz + 2); scene.add(dog.rig.root); dog.rig.play('Dog_Idle'); }
+  if (prof.eq.kopek && !AR.acik && ASSETS.Kopek) { dog = { rig: new Rig('Kopek', clipsFrom('Kopek')), barkT: 3, mode: 'Dog_Idle' }; dog.pos = dog.rig.root.position; dog.pos.set(sx + 2, 0, sz + 2); scene.add(dog.rig.root); dog.rig.play('Dog_Idle'); }
   // botlar
   units.bots = [];
   const realN = NET.sq ? sqMembers().length : 1, nBots = go.nb || Math.max(10, (TOUCH ? 18 : 26) - (realN - 1) * 3); if (realN > 1 && !B) feed(`Takımda ${realN} gerçek oyuncu · düşman sayısı ${nBots}`);
@@ -1517,7 +1520,9 @@ function rerenderLabel(k) { const o = $('ayGov')?.querySelector(`[data-o="${k}"]
   o.textContent = ['bright', 'viewDist', 'vol', 'sfxVol', 'ambVol', 'adimVol', 'aracVol', 'muzikVol', 'uiVol', 'mikDuzey', 'sesDuzey', 'btnScale', 'btnAlpha', 'joySize'].includes(k) ? pct(v) : k === 'kosHas' ? '%' + Math.round(v) : k === 'fovT' || k === 'fovF' ? Math.round(v) + '°' : (+v).toFixed(2); }
 function gizliSay() { return Object.values(settings.hudP || {}).filter(c => c.g).length; }
 function openSettings() { SAYFA.ac('set'); }
-const DEPO = depoKur({ BOYUT, DIGER, toast: t => toast(t), onayla, store, panel: h => panel(`<h2>PAKET İNİYOR <button class="x">KAPAT</button></h2>${h}`), kapat: () => closePanel(), degisti(D) { const v = D.desenVar(); if (v === DS.paketVar()) return; DS.paketVar(v); if (lobby?.rig) DS.rigUygula(lobby.rig); if (player?.rig) DS.rigUygula(player.rig); } });
+$('indirBtn').onclick = () => { play('ui_tik', null, .5); DEPO.ac(); };
+const DEPO = depoKur({ BOYUT, DIGER, toast: t => toast(t), onayla, store, kucuk: h => panel(h, 'pkK'), kapat: () => closePanel(), ilerle(D) { const b = $('indirBtn'); if (!D.var_ && !D.uyg) return; b.style.display = ''; const t = D.hepsi(), in_ = D.iniyor(); b.classList.toggle('eks', !t && D.durum.t > 0); b.classList.toggle('iniyor', in_); if (in_) { const o = D.yuzde(); b.style.setProperty('--o', o.toFixed(3)); b.children[1].textContent = '%' + Math.floor(o * 100); } else b.children[1].textContent = 'İNDİR'; },
+  degisti(D) { if (VEK.size) { const n = VEK.size, k = karTemiz(prof.char), kv = VEK.has(k); vekilSil(); if (n !== VEK.size && state === 'lobby') { if (kv && !VEK.has(k)) setLobbyChar(); if (prof.eq?.kopek && !ASSETS.Kopek && !DEPO.yok('Kopek')) loadSet(['Kopek'], '', () => {}).then(lobiKopek, () => {}); if (MC.yuklu) onYukle(settings.harita).catch(() => {}); } } const v = D.desenVar(); if (v === DS.paketVar()) return; DS.paketVar(v); if (lobby?.rig) DS.rigUygula(lobby.rig); if (player?.rig) DS.rigUygula(player.rig); } });
 const SURUM = surumKur({ lobide: () => state === 'lobby', macta: () => state === 'game' || state === 'spec', kaydet: () => window.SC_NET?.psave(hesapVeri()) }); // yeni sürüm yalnız lobide sorulur (surum.js)
 const PENCERE = pencereKur({ uygula: () => applyQuality(), macta: () => state === 'game' || state === 'spec', onayla });
 function applySettings() {
@@ -1603,7 +1608,7 @@ const SAYFA = sayfalarKur({ RUTBE, sosyal: t => SOS.ac(t), SILAH, prof, esc, can
   giy(eq) { if (!lobby) return; lobby.eqO = eq || null; lobby.rig?.giy(eq || prof.eq); if (!eq) { try { sqPres(); } catch {} } },
   silahTak(id) { lobiSilah(lobby?.rig, id, true); }, ozel: () => ozelMi(), desenGoster(ad, id) { const r = lobby?.rig; if (!r) return; let d = DS.kodla(prof, ozelMi()).split(''); const i = ad === 'Bicak' ? 11 : ad === 'eldiven' ? 12 : DS.SIRA.indexOf(ad); if (lobby.bTur) d[10] = DS.BICAK[lobby.bTur].k; if (id !== undefined && i >= 0) d[i] = (i === 12 ? DS.ELDIVEN : DS.DESEN)[id]?.k || '-'; r.ds = d.join(''); DS.rigUygula(r); }, kaydet() { saveProf(); refreshProfile(); try { sqPres(); } catch {} },
   bicakGoster(t) { const r = lobby?.rig; if (!r) return; const on = t !== null; lobby.bTur = t || null; if (!on && !r.bicakLobi) return; r.bicakLobi = on; r.holstered = on; r.bicakT = on ? 1e9 : 0; if (on && !ASSETS.Bicak) loadSet(['Bicak'], 'oyun', () => {}).catch(() => {}); this.desenGoster(); },
-  aracGoster(ad) { ARAC.vitrin(lobby, ad); }, karakterDegis() { setLobbyChar(); }, cevir(d) { if (lobby) { lobby.rotH = null; lobby.rot += d; } },
+  aracGoster(ad) { ARAC.vitrin(lobby, ad); }, karakterDegis() { setLobbyChar(); if (DEPO.yok(prof.char)) toast('Bu karakter telefonunda yok. Lobide İNDİR butonundan Karakterler paketini indir.'); }, cevir(d) { if (lobby) { lobby.rotH = null; lobby.rot += d; } },
   yakin(d) { if (lobby) { if (!d) { lobby.hv.z = 1; lobby.hv.odak = 0.5; lobby.rotH = 0; } else this.yakinK(d > 0 ? 1.3 : 1 / 1.3); } }, yakinK(f) { if (lobby) lobby.hv.z = clamp(lobby.hv.z * f, 0.8, 3.6); },
   adKaydet(v, sessiz) { v = String(v ?? '').trim() ? cleanName(v) : ''; if (v.length < 2) { if (!sessiz) toast('Ad en az 2 karakter olmalı'); return false; } if (v !== prof.name || !prof.adT) { prof.name = v; prof.adT = Date.now(); saveProf(); refreshProfile(); if ($('tName')) $('tName').textContent = v; try { pubNow(); sqPres(); } catch {} } if (!sessiz) toast('Ad kaydedildi: ' + v); return true; },
   get kopyaIkon() { return KOPYA; },
@@ -1635,7 +1640,7 @@ $('startBtn').onclick = (auto) => { initAudio(); if (state !== 'lobby') return;
   if (DEPO.var_ && auto !== true && pakTm !== secHarita()) { const h = secHarita(), git = () => { pakTm = h; $('startBtn').onclick(); }; DEPO.haritaHazir(h, git).then(ok => { if (ok) git(); }); return; }
   if (NET.sq && auto !== true && !MC.cevrim) { const uy = sqMembers(); haritaSec(settings.harita); NET.goBekle = { hr: secHarita(), t: Date.now(), ...(worldBuilt || SEHIR.INIS ? inisYeri() : KENAR[Math.random() * KENAR.length | 0]), s: Math.random() * 1e9 | 0, nb: 24 - uy.length * 2, k: [NET.gid, ...uy.map(m => m.gid).filter(g => g !== NET.gid).sort()] }; NET.spawn = NET.goBekle; NET.seenGo = NET.spawn.t; sqPres({ go: NET.spawn }); }
   macaGir(); };
-function macaGir() { startMatch().catch(e => { console.error(e); yukHata(e, macaGir, () => location.reload()); }); }
+function macaGir(gec) { const h = MC.donT ? MC.don()?.hr : MC.B?.hr || gosterHr(); if (h && gec !== 1 && !DEPO.hazir(haritaTemiz(h))) { DEPO.haritaHazir(haritaTemiz(h), macaGir).then(ok => { if (ok) macaGir(1); }); return; } /* haritası telefonda olmayan oyuncu maça girmez: önce indirir */ startMatch().catch(e => { console.error(e); yukHata(e, macaGir, () => location.reload()); }); }
 function benDs() { if (state === 'lobby' && lobby?.rig && !lobby.kim) { lobby.rig.ds = DS.kodla(prof, ozelMi()); DS.benimKur(lobby.rig.ds); DS.rigUygula(lobby.rig); } }
 function refreshProfile() { document.body.classList.toggle('rkAz', gfxDuzey('lobi') < 2); /* düşük grafikte çerçeve hareketleri kapalı */ $('pName').textContent = prof.name; $('pId').textContent = 'ID ' + prof.id; $('pLv').textContent = `Sv. ${prof.level}`; $('profBtn').title = `${prof.xp}/${xpFor(prof.level)} XP`; $('pXp').style.width = prof.xp / xpFor(prof.level) * 100 + '%'; { const k = $('pImg').parentNode, c = KD.cerGor(prof), a = c + foto(); if (k.dataset.a !== a) { k.dataset.a = a; if (k.id === 'profBtn') { const s = document.createElement('span'); s.className = 'avK'; s.id = 'pAv'; $('pImg').replaceWith(s); s.append(Object.assign(new Image(), { id: 'pImg', alt: '' })); s.dataset.a = a; } const s = $('pAv'); s.className = 'avK ' + (c ? 'avC' : 'avB'); s.querySelectorAll('.cerK').forEach(e => e.remove()); s.insertAdjacentHTML('beforeend', KD.cerceve(c, true)); $('pImg').src = foto(); } let r = $('pKd'); if (!r) { r = document.createElement('i'); r.id = 'pKd'; $('profBtn').append(r); } const n = KD.kno(prof); if (r.dataset.k !== String(n)) { r.dataset.k = n; r.title = KD.kademeAd(n); r.innerHTML = KD.rozet(n, 32) + `<small>${KD.kademeAd(n)}</small>`; } } }
 // harita henüz kurulmadıysa kullanılan, önceden seçilmiş boş iniş noktaları
@@ -1893,6 +1898,8 @@ async function boot() {
   bellekDuzeyi();
   resize(); bindTouch(); refreshProfile(); applySettings(); netInit().catch(() => { NET.st = 'yok'; netUi(); });
   if (settings.gyroMode !== 'kapali' && typeof DeviceMotionEvent?.requestPermission !== 'function') enableGyro(); // iPhone izni yalnız dokunuşla verir: ilk dokunuşta sorulur
+  if (DEPO.var_ || DEPO.uyg) $('indirBtn').style.display = '';
+  if (window.SC_KABUK?.paket) await enCok(DEPO.say().catch(e => console.warn('[paket]', e)), 5000);
   const gerek = [...LOBBY_SET, ...(karTemiz(prof.char) !== 'Erkek' ? [karTemiz(prof.char)] : []), ...(prof.eq?.kopek ? ['Kopek'] : [])];
   lodYukle(); for (;;) { try { await loadSet(gerek, 'lobi', yukGoster('Modeller yükleniyor…')); break; } catch (e) { await new Promise(r => yukHata(e, r)); } }
   state = 'lobby'; buildLobby(); showScr('lobby'); applyHud(settings.hudP);

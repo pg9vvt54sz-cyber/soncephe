@@ -175,7 +175,7 @@ npm run kur        # çıktı: cikti/SON_CEPHE_Setup.exe
 
 ### Uygulamalar nasıl güncellenir
 
-Uygulama (APK, IPA, EXE) bütün oyun dosyalarını içinde taşır. Her açılışta sunucudaki `/paket.json` listesine (her dosyanın yolu, boyutu, SHA-256 özeti) bakar:
+APK ve IPA temel oyunu içinde taşır; haritalar, araçlar, karakterler ve desenler oyuncu lobideki **İNDİR** butonuna basınca telefona iner (tanım: `web/paketler.js`, `web/paketler.json`; hepsini içine koymak için `TAM=1 bash hazirla.sh …`). EXE bütün dosyaları taşır. Uygulama her açılışta sunucudaki `/paket.json` listesine (her dosyanın yolu, boyutu, SHA-256 özeti) bakar:
 
 - Değişen dosya yoksa hiçbir şey inmez ve indirme yazısı çıkmaz.
 - Varsa "Yeni sürüm" ekranı çıkar; "Oyunu güncelle"ye basılınca yalnız değişen dosyalar iner, uygulamanın kalıcı klasöründe saklanır. Yarım kalan indirme kaldığı yerden sürer, her dosyanın özeti denetlenir.

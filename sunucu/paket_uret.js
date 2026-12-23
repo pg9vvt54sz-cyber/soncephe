@@ -24,7 +24,8 @@ function uret(kok, ad = '') {
   const d = {}; let toplam = 0; ad = ad || new Date().toISOString().slice(0, 16);
   for (const [y, t] of L.sort((a, b) => a[0] < b[0] ? -1 : 1)) { if (!UZANTI.test(y)) { if (!/LICENSE$|\.(gz|br)$/.test(y)) console.error('Listeye alınmadı (bilinmeyen tür): ' + y); continue; } if (!YOL.test(y)) throw new Error('Dosya adı uygun değil (harf, rakam, _ . - olmalı): ' + y); const b = fs.readFileSync(t), h = sha(b), e = eski.dosyalar?.[y]; toplam += b.length; d[y] = [b.length, h, e && e[1] === h && e[2] ? e[2] : ad]; }
   if (!d['index.html'] || !d['game.js']) throw new Error('Oyun dosyaları bulunamadı: ' + kok);
-  const o = { bicim: 1, surum: kimlik(d), ad, kabuk: KABUK, toplam, dosyalar: d }; // dosya: [boyut, SHA-256, içeriğinin değiştiği sürüm]
+  let istege; try { const q = JSON.parse(fs.readFileSync(path.join(kok, 'paketler.json'), 'utf8')); istege = {}; for (const a of Object.keys(q)) istege[a] = q[a].filter(y => d[y]); } catch (e) { if (e.code !== 'ENOENT') throw e; } // oyuncunun lobiden indirdiği paketler (telefon uygulaması)
+  const o = { bicim: 1, surum: kimlik(d), ad, kabuk: KABUK, toplam, istege, dosyalar: d }; // dosya: [boyut, SHA-256, içeriğinin değiştiği sürüm]
   const g = path.join(kok, '.paket.' + process.pid), f = fs.openSync(g, 'w', 0o644); fs.writeFileSync(f, JSON.stringify(o)); fs.fsyncSync(f); fs.closeSync(f); fs.renameSync(g, path.join(kok, 'paket.json')); return o;
 }
 module.exports = { uret, kimlik, KABUK };

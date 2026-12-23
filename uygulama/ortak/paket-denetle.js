@@ -1,4 +1,4 @@
 // Derlemeden önce: uygulamanın içindeki liste, uygulamanın kendi denetiminden geçiyor mu ve her dosya listedekiyle aynı mı
 import path from 'node:path'; import { Guncelleyici } from './guncelle.js'; import { nodeDepo, ozetle } from './node-depo.js';
-const D = nodeDepo(path.resolve(process.argv[2], '.yok'), path.resolve(process.argv[2])), g = new Guncelleyici({ D, ozetle }), P = await g.dogrula(await D.paketOku()); let n = 0;
-for (const [y, [b, s]] of Object.entries(P.dosyalar)) { if (!await D.paketVar(y, b, s)) { console.error('Dosya listeyle uyuşmuyor:', y); process.exit(1); } n++; } console.log(`Paket denetlendi: ${n} dosya, sürüm ${P.surum}`);
+const D = nodeDepo(path.resolve(process.argv[2], '.yok'), path.resolve(process.argv[2])), g = new Guncelleyici({ D, ozetle }), P = await g.dogrula(await D.paketOku()); let n = 0, dis = 0; g.P = P; const DIS = g.disAl();
+for (const [y, [b, s]] of Object.entries(P.dosyalar)) { if (DIS.has(y)) { dis++; if (await D.paketVar(y, b)) { console.error('İsteğe bağlı dosya uygulamanın içinde kalmış:', y); process.exit(1); } continue; } if (!await D.paketVar(y, b, s)) { console.error('Dosya listeyle uyuşmuyor:', y); process.exit(1); } n++; } console.log(`Paket denetlendi: ${n} dosya içinde, ${dis} dosya telefona sonradan iner, sürüm ${P.surum}`);

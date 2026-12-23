@@ -44,6 +44,8 @@ j=json.dumps(L,separators=(',',':')).encode(); open(D+'/ses.bin','wb').write(str
 EOP
 # modeller: base64 JSON yerine ikili .glb (Meshopt + KTX2; v28/boyut). Eski biçim için: IKILI=0 bash vps_build.sh
 [ "${IKILI:-1}" = 0 ] || bash "$S/../../v28/boyut/ikili_paket.sh" "$W"
+# lobiden indirilen paketler: { paket: [yollar] }  (tanım: paketler.js)
+node --input-type=module -e "import fs from 'fs'; const { istegeBagli } = await import(process.argv[1] + '/paketler.mjs'); const L = []; (function g(d, o) { for (const e of fs.readdirSync(d, { withFileTypes: true })) e.isDirectory() ? g(d + '/' + e.name, o + e.name + '/') : L.push(o + e.name); })(process.argv[1], ''); const p = istegeBagli(L); fs.writeFileSync(process.argv[1] + '/paketler.json', JSON.stringify(p)); console.log('paketler', Object.entries(p).map(([a, l]) => a + ' ' + l.length).join(', '));" "$(cp "$W/paketler.js" "$W/paketler.mjs"; echo "$W")"; rm -f "$W/paketler.mjs"
 # uygulamaların parçalı güncelleme listesi (yol, boyut, SHA-256, değiştiği sürüm)
 [ -s "$EP" ] && cp "$EP" "$W/paket.json"; rm -f "$EP"; node /home/user/SonCephe_VPS/sunucu/paket_uret.js "$W" "$(cat /home/user/soncephe/uygulama/surum.txt 2>/dev/null)"
 echo "web hazır: $(du -sh $W | cut -f1)"

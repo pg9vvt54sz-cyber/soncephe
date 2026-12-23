@@ -7,10 +7,15 @@
 //   depo/<sha256>       inmiş ve özeti doğrulanmış dosyalar (adı içeriğinin özetidir: yol kaçışı olamaz, aynı dosya iki kez durmaz)
 //   inen/<sha256>       yarım kalan indirmeler
 // Uygulamanın içindeki dosyalar kopyalanmaz: yalnız paketten farklı olan dosyalar depo/ içindedir.
+//
+// İsteğe bağlı paketler (haritalar, araçlar, karakterler, desenler): listede "istege": { paket: [yollar] } olarak yazar. Uygulamanın içine konmayanlar
+// uygulamanın kendi listesinde "dis" altındadır. Oyuncu bunları lobiden indirir (paketIndir); inen paketin adı durum.json "pk" içinde durur ve güncellemelerde o da yenilenir.
+// İnmemiş paket açılışı ve güncellemeyi hiç engellemez.
 export const KABUK = 1; // uygulama kabuğunun sürümü; sunucudaki paket.json "kabuk" bundan büyükse yeni uygulama kurulmalıdır
 export const KABUGUN = new Set(['config.js', 'sw.js', 'paket.json']); // güncellemeyle asla değişmeyenler (sunucu adresi uygulamaya gömülüdür)
 const YOL = /^[A-Za-z0-9_][A-Za-z0-9_.-]*(\/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$/, UZANTI = /\.(js|mjs|json|html|css|png|jpe?g|webp|svg|ico|mp3|ogg|opus|m4a|wav|woff2?|wasm|ktx2|glb|bin|md|txt)$/i;
 const SHA = /^[0-9a-f]{64}$/, KIM = /^[0-9a-f]{16}$/, EN_DOSYA = 64 * 1048576, EN_TOPLAM = 1024 * 1048576, EN_SAYI = 6000, EN_LISTE = 4 * 1048576;
+const ISTEGE = /^(mj|img)\/.+\.(glb|webp|jpe?g|png|ktx2|bin)$/i, PKAD = /^[a-z]{2,20}$/; // kod, sayfa ve ses dosyaları hiçbir zaman isteğe bağlı olamaz
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 export class GuncelleHatasi extends Error { constructor(tur, m) { super(m); this.tur = tur; } } // tur: ag | dosya | disk | liste
 
@@ -36,13 +41,34 @@ export class Guncelleyici {
   async durumOku() { let s = null; try { s = JSON.parse(await this.D.oku('durum.json')); } catch {} const k = v => v === null || KIM.test(v || ''); return s && k(s.etkin) && k(s.onceki) && Array.isArray(s.kotu) && Array.isArray(s.onar) ? s : { paket: null, etkin: null, onceki: null, deneme: null, kotu: [], onar: [], tam: 0 }; }
   durumYaz() { return this.D.yaz('durum.json', JSON.stringify(this.S)); }
   async surumOku(id) { if (!id) return this.P; try { const o = await this.dogrula(JSON.parse(await this.D.oku(`surum/${id}.json`))); return o.surum === id ? o : null; } catch { return null; } }
+  // --- isteğe bağlı paketler
+  disAl() { return this._dis ||= new Set((Array.isArray(this.P?.dis) ? this.P.dis : []).filter(y => this.P.dosyalar[y] && ISTEGE.test(y))); }
+  istegeAl(m) { const r = {}; if (m?.istege && typeof m.istege === 'object') for (const p of Object.keys(m.istege)) if (PKAD.test(p) && Array.isArray(m.istege[p])) r[p] = m.istege[p].filter(y => typeof y === 'string' && Object.hasOwn(m.dosyalar, y) && ISTEGE.test(y)); return r; }
+  pkAl() { return Array.isArray(this.S.pk) ? this.S.pk.filter(p => PKAD.test(p)) : []; }
+  // Oyuncunun indirmediği paketlerin dosyaları. Paketleri içinde gelen uygulamada (dis yok) boştur.
+  gecilen(m) { const dis = this.disAl(), r = new Set(); if (!dis.size) return r; const I = this.istegeAl(m), pk = this.pkAl(); for (const p in I) for (const y of I[p]) if (dis.has(y) || !this.P.dosyalar[y]) r.add(y); for (const p of pk) for (const y of I[p] || []) r.delete(y); return r; }
+  async hazirla() { this.P ||= await this.dogrula(await this.D.paketOku()); this.S ||= await this.durumOku(); return await this.surumOku(this.S.etkin) || this.P; }
+  // { tam: uygulama bütün dosyalarla geldi, eksik: telefonda olmayan isteğe bağlı dosyalar, pk: inmiş paketler }
+  async paketDurum() {
+    const M = await this.hazirla(), dis = this.disAl(), I = this.istegeAl(M), E = []; if (!dis.size) return { tam: true, eksik: [], pk: Object.keys(I) };
+    const Y = [...new Set(Object.values(I).flat())].filter(y => dis.has(y) || this.P.dosyalar[y]?.[1] !== M.dosyalar[y][1]);
+    await Promise.all(Y.map(async y => { if (await this.D.boy('depo/' + M.dosyalar[y][1]) !== M.dosyalar[y][0]) E.push(y); })); return { tam: false, eksik: E, pk: this.pkAl() };
+  }
+  // Bir paketi telefona indirir. Etkin sürümün dosyaları iner; rota.json bu dosyaları zaten gösterdiği için oyun yeniden açılmadan kullanılır.
+  async paketIndir(ad, ilerle, dur) {
+    const M = await this.hazirla(), L = this.istegeAl(M)[ad]; if (!L) throw new GuncelleHatasi('liste', 'Paket bulunamadı: ' + ad); if (!this.taban) throw new GuncelleHatasi('ag', 'Sunucu adresi yok');
+    const { eksik } = await this.paketDurum(), V = new Set(eksik), E = new Map(); for (const y of L) if (V.has(y)) { const [boy, sha] = M.dosyalar[y]; E.set(sha, { y, boy, sha }); }
+    if (E.size) await this.indir([...E.values()], ilerle, dur); if (!this.pkAl().includes(ad)) { this.S.pk = [...this.pkAl(), ad]; await this.durumYaz(); } this.gunluk(`paket ${ad}: ${E.size} dosya indi`); return E.size;
+  }
+
   // Bu sürümde paketten değil depo/ klasöründen okunacak dosyalar: yol → özet (onar: uygulamanın içindeki kopyası bozulmuş dosyalar)
-  rotaYap(m) { const r = {}; for (const [y, [, sha]] of Object.entries(m.dosyalar)) if (this.P.dosyalar[y]?.[1] !== sha || this.S.onar.includes(y)) r[y] = sha; return r; }
+  rotaYap(m) { const r = {}, dis = this.disAl(); for (const [y, [, sha]] of Object.entries(m.dosyalar)) if (dis.has(y) || this.P.dosyalar[y]?.[1] !== sha || this.S.onar.includes(y)) r[y] = sha; return r; }
   // Eksik ya da bozuk dosyalar. tam: her inmiş dosyanın SHA-256 özeti yeniden hesaplanır; değilse varlık ve boyuta bakılır.
   async eksikler(m, tam) {
-    const L = new Map(), S = this.S;
+    const L = new Map(), S = this.S, dis = this.disAl(), gec = this.gecilen(m);
     for (const [y, [boy, sha]] of Object.entries(m.dosyalar)) {
-      if (this.P.dosyalar[y]?.[1] === sha && !S.onar.includes(y)) { if (await this.D.paketVar(y, boy, tam ? sha : null)) continue; this.gunluk('uygulamadaki dosya bozuk: ' + y); S.onar.push(y); }
+      if (gec.has(y)) continue;
+      if (!dis.has(y) && this.P.dosyalar[y]?.[1] === sha && !S.onar.includes(y)) { if (await this.D.paketVar(y, boy, tam ? sha : null)) continue; this.gunluk('uygulamadaki dosya bozuk: ' + y); S.onar.push(y); }
       if (L.has(sha)) continue; const b = await this.D.boy('depo/' + sha); if (b === boy && (!tam || await this.D.ozet('depo/' + sha) === sha)) continue;
       if (b >= 0) { this.gunluk('bozuk dosya: ' + y); await this.D.sil('depo/' + sha); } L.set(sha, { y, boy, sha }); }
     return [...L.values()];
@@ -90,7 +116,7 @@ export class Guncelleyici {
   // onay({ yeni, eski, boy, dosya }): indirme başlamadan sorulur, false dönerse bu açılışta indirilmez. atla: yarım kalan maça dönülüyor, sunucuya sürüm hiç sorulmaz.
   // Açılışta bir kez çağrılır (maçta asla). Sonuç: { id, ad, sunucu (sunucudaki sürümün kimliği), durum, inen, kabuk, hata }. durum: guncel | yeni | onarildi | cevrimdisi | kaldi | ertelendi
   async ac({ ilerle, dur, onay, atla = false, tam = false } = {}) {
-    this.P = await this.dogrula(await this.D.paketOku()); const S = this.S = await this.durumOku(); let geri = false, degisti = false, inen = 0, hata = null, durum = 'guncel';
+    this.P = await this.dogrula(await this.D.paketOku()); this._dis = null; const S = this.S = await this.durumOku(); let geri = false, degisti = false, inen = 0, hata = null, durum = 'guncel';
     if (S.paket !== this.P.surum) { Object.assign(S, { paket: this.P.surum, etkin: null, onceki: null, deneme: null, kotu: [], onar: [] }); degisti = true; await this.durumYaz(); } // uygulamanın kendisi yenilendi: içindeki sürüm esas alınır
     if (S.deneme >= 2) { await this.geriAl(); geri = true; tam = true; } // yeni sürüm iki kez açıldı ama "hazır" demedi
     let M = await this.surumOku(S.etkin); if (!M) { this.gunluk('etkin sürümün listesi okunamadı'); S.etkin = S.onceki = S.deneme = null; M = this.P; }
@@ -108,7 +134,9 @@ export class Guncelleyici {
     }
     if (H === M && eksik.length) { // etkin sürümde bozuk dosya var: aynı sürüm sunucudaysa yalnız onlar yeniden iner
       try { if (!this.taban || !L) throw new GuncelleHatasi('ag', 'Bozuk dosyaları onarmak için internet gerekiyor'); const s = L.dosyalar; if (eksik.some(e => s[e.y]?.[1] !== e.sha)) throw new GuncelleHatasi('dosya', 'Bozuk dosyanın bu sürümü sunucuda yok'); inen = await this.indir(eksik, ilerle, dur); durum = 'onarildi'; }
-      catch (e) { hata = e; let bulundu = false; for (const id of new Set([S.onceki, null])) { const m = await this.surumOku(id); if (m && m !== M && !(await this.eksikler(m, false)).length) { S.etkin = id; S.onceki = null; S.deneme = null; H = m; bulundu = true; durum = 'kaldi'; break; } } if (!bulundu) throw e; } }
+      catch (e) { const I = this.istegeAl(M), O = new Set(Object.values(I).flat());
+        if (eksik.every(x => O.has(x.y))) { const E = new Set(eksik.map(x => x.sha)); S.pk = this.pkAl().filter(p => !(I[p] || []).some(y => E.has(M.dosyalar[y][1]))); this.gunluk('eksik paket: ' + eksik.length + ' dosya'); } // yalnız isteğe bağlı paket eksik: oyun açılır, paket lobide yeniden indirilir
+        else { hata = e; let bulundu = false; for (const id of new Set([S.onceki, null])) { const m = await this.surumOku(id); if (m && m !== M && !(await this.eksikler(m, false)).length) { S.etkin = id; S.onceki = null; S.deneme = null; H = m; bulundu = true; durum = 'kaldi'; break; } } if (!bulundu) throw e; } } }
     if (S.deneme !== null) S.deneme++; await this.durumYaz(); this.etkin = H; this.rota = this.rotaYap(H);
     await this.D.yaz('rota.json', JSON.stringify({ surum: H.surum, dosyalar: this.rota })); // Android ve iPhone kabuğu dosyayı buradan bulur
     if ((degisti || geri) && S.deneme === null && durum !== 'kaldi' && durum !== 'ertelendi') await this.temizle();
