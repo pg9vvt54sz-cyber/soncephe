@@ -2,7 +2,6 @@
 // S.des: { ad: 'M416' | 'Bicak' } açıkken sağ panelin tamamı o silahın desenleridir; başlıktaki okla silah listesine dönülür.
 import * as KD from './kademe.js';
 import * as DS from './desen.js';
-import { EFEKT_AD, efektOnizle } from './silahefekt.js';
 const KIL = '<svg class="kil" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11V8a6 6 0 0 1 12 0v3h2v11H4V11zm3 0h6V8a3 3 0 0 0-6 0z" fill="currentColor"/></svg>', OK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 export function desenIzgaraKur(S, C, q, qa, X) { const { prof, esc } = C, acik = s => DS.acikMi(s, prof, C.ozel()), kilY = s => s.oz ? 'Özel' : s.kd ? KD.GRAD[s.kd] : s.sv ? 'Sv.' + s.sv : '';
   const takili = ad => { const d = prof.sd?.[ad]; return DS.DESEN[d] && acik(DS.DESEN[d].sart) ? d : ''; }, bicak = () => DS.BICAK[prof.bm] && acik(DS.BICAK[prof.bm].sart) ? prof.bm : 'komando', eldiven = () => DS.ELDIVEN[prof.ed] && acik(DS.ELDIVEN[prof.ed].sart) ? prof.ed : '';
@@ -14,13 +13,13 @@ export function desenIzgaraKur(S, C, q, qa, X) { const { prof, esc } = C, acik =
   const kilitY = s => DS.sartYazi(s) + (s.oz ? ' · yalnız özel hesaplarda' : ' gerekli');
   const kapa = () => { S.des = null; S.ds = null; q('.izgara').scrollTop = 0; C.desenGoster(); X.izgara(); X.alt(); };
   // seçilen desenin efekti: adı ve küçük canlı görüntüsü
-  const efektGoster = (id, ne) => { const s = q('.esyaAlt span'); if (!id || !s) return; const c = document.createElement('canvas'), y = document.createElement('small'); c.className = 'dsEf'; c.width = 150; c.height = 44; c.setAttribute('aria-hidden', 'true'); y.className = 'dsEfY'; y.textContent = `Efekt: ${EFEKT_AD[DS.efTur(id)]} · ${ne}`; s.append(y); s.after(c); efektOnizle(c, id); };
+
   // ---- bir silahın desenleri
   function desenler() { const { ad } = S.des, bc = ad === 'Bicak', t = takili(ad), sec = S.ds ?? t, L = [['', { ad: 'Standart', sart: {} }], ...Object.entries(DS.DESEN)], tur = bc ? S.des.tur || bicak() : '', isim = bc ? DS.BICAK[tur].ad : S.sec?.ad || ad;
     baslik(`${isim} · ${L.filter(([, x]) => acik(x.sart)).length}/${L.length}`, kapa); yaz(suz(L).map(([id, x]) => kart(id, x, DS.desenResim(bc ? 'b_' + tur : ad, id), t, sec)).join(''), id => { S.ds = id; C.desenGoster(ad, id); desenler(); });
     const x = L.find(([id]) => id === sec)[1], a = acik(x.sart), var_ = sec === t, uz = !bc && ['tufek', 'keskin', 'diger'].includes(S.sec?.kat), bk = bc && !acik(DS.BICAK[tur].sart), bTak = bc && bicak() === tur;
     let b = `<button data-ku class="${a && !var_ ? 'gold' : ''}" ${a && !var_ ? '' : 'disabled'}>${!a ? 'KİLİTLİ' : var_ ? 'TAKILI' : 'KULLAN'}</button>`; if (uz) b += `<button data-y="1" class="dsY ${prof.weapon === S.sec.id ? 'on' : ''}" aria-label="1. silah yap">1</button><button data-y="2" class="dsY ${prof.weapon2 === S.sec.id ? 'on' : ''}" aria-label="2. silah yap">2</button>`; if (bc && !bTak) b += `<button data-bm class="${bk ? '' : 'gold'}" ${bk ? 'disabled' : ''}>${bk ? kilY(DS.BICAK[tur].sart) : 'KUŞAN'}</button>`;
-    altYaz(x.ad, !a ? kilitY(x.sart) : bk ? isim + ': ' + kilitY(DS.BICAK[tur].sart) : uz ? `${isim} · 1 ve 2: hangi silah olarak taşınacağı` : isim + ' · herkes görür', b); efektGoster(sec, bc ? 'savuruş ve isabet' : 'namlu, mermi izi ve isabet'); const d = q('.esyaAlt');
+    altYaz(x.ad, !a ? kilitY(x.sart) : bk ? isim + ': ' + kilitY(DS.BICAK[tur].sart) : uz ? `${isim} · 1 ve 2: hangi silah olarak taşınacağı` : isim + ' · herkes görür', b); const d = q('.esyaAlt');
     d.querySelector('[data-ku]').onclick = () => { if (sec) (prof.sd ||= {})[ad] = sec; else delete prof.sd?.[ad]; S.ds = null; C.kaydet(); C.desenGoster(ad, sec); desenler(); }; const m = d.querySelector('[data-bm]'); if (m) m.onclick = () => { prof.bm = tur; C.kaydet(); desenler(); };
     for (const y of d.querySelectorAll('[data-y]')) y.onclick = () => { X.kusan(S.sec, y.dataset.y); desenler(); }; }
   // ---- bıçak modelleri

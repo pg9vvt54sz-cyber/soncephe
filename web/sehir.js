@@ -508,6 +508,6 @@ export function birak(adlar) { for (const [ad, m] of MODELLER) if (!m || adlar.i
 export function sifirla(koru = new Set()) { if (!D) return; for (const m of MODELLER.values()) if (m && m.kit !== 'Levha') for (const s of [...m.sev, m.uzak]) if (s) { koru.add(s.geo); koru.add(s.mat); }
   const doku = new Set(), mat = new Set(), dokuT = t => { if (t?.isTexture) doku.add(t); };
   D.grup.traverse(o => { if (!o.isMesh) return; if (o.isInstancedMesh) o.dispose(); if (!koru.has(o.geometry)) o.geometry.dispose(); for (const m of [].concat(o.material)) if (!koru.has(m)) mat.add(m); });
-  for (const m of mat) { for (const k in m) dokuT(m[k]); for (const u of Object.values(m.uniforms || m.userData.uni || {})) dokuT(u?.value); m.dispose(); } for (const t of doku) t.dispose();
+  for (const m of mat) { for (const k in m) dokuT(m[k]); for (const u of Object.values(m.uniforms || m.userData.uni || {})) dokuT(u?.value); m.dispose(); } for (const t of doku) if (!koru.has(t)) t.dispose(); // modellerin kendi dokusu model bırakılırken silinir
   D.grup.clear(); for (const a of [YOL, CIZGI, KALD, HUCRE, SONRA, ATES, DUMAN, YANIK, BOYA, PARKLAR, EVLER, DUVAR, OZEL, MOLOZ, SU, ARAC_YER]) a.length = 0; for (const m of [YER, parcalar, YAPI, DOLU]) m.clear(); for (const k in SAYIM) delete SAYIM[k];
   for (const ad of LEVHA) MODELLER.delete(ad); lambaIM = null; lambaAcik = null; lodT = 0; D = null; }

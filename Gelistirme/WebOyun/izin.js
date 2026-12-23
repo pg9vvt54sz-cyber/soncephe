@@ -18,5 +18,7 @@ export function izinIste(tur, is) {
     d.querySelector('[data-h]').onclick = () => { bit(); rej(Object.assign(new Error('izin verilmedi'), { name: 'NotAllowedError', vaz: true })); };
     d.querySelector('[data-e]').onclick = () => { bit(); yaz(tur); let r; try { r = is(); } catch (e) { return rej(e); } Promise.resolve(r).then(res, rej); }; document.body.append(d); });
 }
+// iPhone: oyunun sesi telefonun sessiz anahtarından etkilenmesin; mikrofon açıkken konuşma düzenine geçilir (yoksa mikrofon susar)
+export function sesOturum(mik) { try { if (navigator.audioSession) navigator.audioSession.type = mik ? 'play-and-record' : 'playback'; } catch { /* eski iOS */ } }
 // mikrofon akışı; izin daha önce verildiyse pencere açılmaz
-export async function mikAl(ses) { let var_ = false; try { var_ = (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch {} const al = () => navigator.mediaDevices.getUserMedia({ audio: ses }); return var_ ? al() : izinIste('mik', al); }
+export async function mikAl(ses) { let var_ = false; try { var_ = (await navigator.permissions.query({ name: 'microphone' })).state === 'granted'; } catch {} const al = async () => { sesOturum(true); try { return await navigator.mediaDevices.getUserMedia({ audio: ses }); } catch (e) { sesOturum(false); throw e; } }; return var_ ? al() : izinIste('mik', al); }

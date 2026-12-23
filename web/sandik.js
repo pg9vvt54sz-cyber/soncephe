@@ -2,7 +2,8 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { EK_YUVA, CAP } from './canta.js';
-import { kasaDesen, kasaUygula, renkler, KASA, efTur } from './desen.js';
+import { kasaDesen, kasaUygula, heykelMal, renkler, KASA, efTur } from './desen.js';
+import { heykelPisir, kaide, BOY } from './heykel.js';
 
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
 // düşman sandığının içi: tohum aynıysa takımdaki herkeste aynı eşyalar çıkar
@@ -29,7 +30,7 @@ const IVS = `attribute vec4 aT; uniform float uZ; varying vec2 vU; varying vec4 
   if (aT.x > 1.5) { if (vY <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; } float a = aT.y * 6.2832 + uZ * (.5 + aT.z), y = fract(aT.w + uZ * (.22 + aT.y * .16)), r = .62 + .22 * sin(uZ * .9 + aT.z * 9.); vT.w = y; vec4 m = modelViewMatrix * vec4(cos(a) * r, .1 + y * 1.5, sin(a) * r, 1.); m.xy += position.xy * (.08 + .08 * aT.z) * (1. - y * .6); gl_Position = projectionMatrix * m; return; }
   gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
 const IFS = `precision highp float; uniform float uZ; uniform vec3 uA; uniform vec3 uB; uniform float uE; varying vec2 vU; varying vec4 vT; varying float vY; float gur(vec2 p){ return fract(sin(dot(floor(p), vec2(12.99, 78.23))) * 43758.5); } float yum(vec2 p){ vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(gur(p), gur(p + vec2(1., 0.)), f.x), mix(gur(p + vec2(0., 1.)), gur(p + 1.), f.x), f.y); }
-void main(){ vec3 c = uA; float a; if (vT.x < .5) { float u = abs(vU.x * 2. - 1.), v = vU.y; a = pow(1. - u, 2.2) * pow(1. - v, 1.3) * min(1., v * 30.) * (.82 + .14 * sin(uZ * 3.)); c = mix(uA, vec3(1.), pow(1. - u, 8.) * .5);
+void main(){ vec3 c = uA; float a; if (vT.x < .5) { float u = abs(vU.x * 2. - 1.), v = vU.y; a = pow(1. - u, 2.2) * pow(1. - v, 1.3) * min(1., v * 30.) * (.82 + .14 * sin(uZ * 3.)); c = mix(uA, vec3(1.), pow(1. - u, 8.) * .5); a *= mix(1., smoothstep(.07, .24, v), .9 * vY); /* yakında huzme heykelin üstünden başlar */
     if (vY > 0. && uE > -.5) { float f = uE > .5 && uE < 1.5 ? yum(vec2(vU.x * 5., v * 14. - uZ * 2.6)) : uE > 2.5 && uE < 3.5 ? smoothstep(.45, .75, yum(vec2(vU.x * 4. + floor(uZ * 9.) * .37, v * 26. - uZ * 6.))) : .5 + .5 * sin(v * 46. - uZ * 4. + vU.x * 3.); a *= 1. + vY * (f - .4) * .9; c = mix(c, uB, vY * .25 * f); } }
   else if (vT.x < 1.5) { vec2 q = vU * 2. - 1.; float r = length(q), k = atan(q.y, q.x); float h = smoothstep(.05, .0, abs(r - .60)); if (uE < -.5) { a = h * .75; } else { float d = smoothstep(.30, .55, abs(fract(k * .9549 + uZ * .22) - .5) + .12), e = smoothstep(.028, .0, abs(r - .74)) * smoothstep(.35, .5, abs(fract(k * .4775 - uZ * .15) - .5)), n = smoothstep(.035, 0., abs(r - fract(uZ * .45) * .95)) * (1. - fract(uZ * .45)); a = h * (.35 + .65 * d) + e * .9 + n * .5 + smoothstep(1., 0., r) * .16; c = mix(uA, vec3(1.), h * d * .35); } a *= .8 + .2 * sin(uZ * 3.); }
   else { vec2 q = vU * 2. - 1.; float r = length(q), y = vT.w; if (uE > 1.5 && uE < 2.5 || uE > 3.5 && uE < 4.5) a = smoothstep(1., .2, abs(q.x) * 1.5 + abs(q.y)); else if (uE > 5.5 && uE < 6.5) a = smoothstep(1., .9, r) * smoothstep(.5, .95, r); else if (uE > 6.5) a = max(0., 1. - abs(q.x) * abs(q.y) * 22. - r) * 1.6; else a = pow(max(0., 1. - r), 1.6) * 1.4; a *= smoothstep(0., .12, y) * (1. - y) * vY; if (uE < -.5) a *= .5; c = mix(uA, vec3(1.), .35 + .3 * sin(uZ * 9. + vT.y * 40.)); }
@@ -47,7 +48,10 @@ export class Sandiklar {
     const s = { id, ad, g, h, k, ds, fz: (x * 3.7 + z * 1.9) % 6.28, yk: null, pos: g.position, esya: L.map(([kind, n], i) => ({ id: `${id}_${i}`, kind, n, sandik: true })).filter(i => !this.alinan.has(i.id)) }; this.L.push(s); if (!s.esya.length) this.bosalt(s); return s; }
   // yakında ayrıntılı sandık modeli (öldürenin deseniyle), uzakta aynı renkte sade kutu
   uzakMat(ds) { if (!ds) return this.mat; const M = this.uz ||= {}; if (M[ds]) return M[ds]; const c = renkler(KASA[ds].d); return M[ds] = new THREE.MeshStandardMaterial({ color: new THREE.Color(c[1]).lerp(new THREE.Color(c[0]), .45), roughness: .45, metalness: .4 }); }
-  yakinModel(s) { const m = this.C.model?.(); if (!m) return; const kok = this.kok ||= this.C.model(); m.rotation.y = s.k.rotation.y; s.yk = m; kasaUygula(m, s.ds, kok); s.g.add(m); }
+  yakinModel(s) { const m = this.C.model?.(); if (!m) return; const kok = this.kok ||= this.C.model(); m.rotation.y = s.k.rotation.y; s.yk = m; kasaUygula(m, s.ds, kok); s.g.add(m); this.heykelKoy(s, m); }
+  // karakterli sandık: kapağın üstünde aynı desende, elinde tüfekle duran asker heykeli
+  heykelHazir() { if (this.hey === undefined) { let r = null; try { r = this.C.asker?.(); this.hey = r ? heykelPisir(r) : null; } catch (e) { console.warn('heykel', e.message); this.hey = null; } if (this.hey) this.kad = kaide(); } if (this.hey && this.kapak === undefined) { const k = this.kok ||= this.C.model(); if (k) this.kapak = new THREE.Box3().setFromObject(k).max.y; } return this.hey && this.kapak !== undefined ? this.hey : null; }
+  heykelKoy(s, m) { if (!this.heykelHazir()) return; const M = heykelMal(s.ds, BOY), h = s.hy = new THREE.Group(); for (const [g, y] of [[this.kad, .02], [this.hey, .07]]) { const o = new THREE.Mesh(g, M); o.position.y = y; o.castShadow = true; h.add(o); } h.position.y = this.kapak; m.add(h); }
   al(i, toplu) { if (!this.C.al(i, toplu)) return; this.cikar(i.id); }
   cikar(id) { this.alinan.add(id); for (const s of this.L) { const n = s.esya.findIndex(i => i.id === id); if (n < 0) continue; s.esya.splice(n, 1); if (!s.esya.length) this.bosalt(s); if (this.acik === s) this.ciz(); return true; } return false; }
   bosalt(s) { s.bos = true; s.h.visible = false; if (s.yk) s.yk.position.y = 0; if (this.acik === s) this.kapat(); } // boş sandıkta ışık söner

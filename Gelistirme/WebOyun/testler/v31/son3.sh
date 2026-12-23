@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/063057783081/scratchpad; while [ ! -f v31/log/son_bitti2.txt ]; do sleep 2; done; v26/kos.sh 300 v31/t/bic_tus31.cjs > v31/log/son_tus31.txt 2>&1; echo bitti > v31/log/son_bitti3.txt

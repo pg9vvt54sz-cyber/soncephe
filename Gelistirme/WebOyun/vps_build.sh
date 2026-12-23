@@ -34,6 +34,14 @@ for p in glob.glob(W+'/*.js')+glob.glob(W+'/lib/x/**/*.js',recursive=True):
     if t!=s: open(p,'w').write(t); n+=1
 print('three yolu yazılan dosya',n)
 EOP
+# sesler tek pakette (sesler.js): uygulama kabuğu mp3'e özel davransa da modeller gibi okunur
+python3 -I - "$W/s" <<'EOP'
+import sys,os,json,struct
+D=sys.argv[1]; L={}; b=b''
+for f in sorted(os.listdir(D)):
+    if f.endswith('.mp3'): d=open(D+'/'+f,'rb').read(); L[f[:-4]]=[len(b),len(d)]; b+=d
+j=json.dumps(L,separators=(',',':')).encode(); open(D+'/ses.bin','wb').write(struct.pack('<I',len(j))+j+b); print('ses paketi',len(L),'ses',len(b)//1024,'KB')
+EOP
 # modeller: base64 JSON yerine ikili .glb (Meshopt + KTX2; v28/boyut). Eski biçim için: IKILI=0 bash vps_build.sh
 [ "${IKILI:-1}" = 0 ] || bash "$S/../../v28/boyut/ikili_paket.sh" "$W"
 # uygulamaların parçalı güncelleme listesi (yol, boyut, SHA-256, değiştiği sürüm)

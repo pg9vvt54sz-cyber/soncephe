@@ -1,5 +1,12 @@
 // SON CEPHE – ses motoru: ayrı ses düzeyi olan gruplar, 3B konum, uzaklığa göre azalma ve gecikme, duvar arkası boğukluk,
 // bina içi yankı, zemine göre ayak sesi, aynı anda çalan ses sınırı. Çevrim içi maçta sunucu yalnız olayı yollar, ses telefonda çalar.
+import { sesOturum } from './izin.js';
+// Uygulamanın içindeki ses dosyası. iPhone kabuğu yerel mp3'ü HTTP durumu olmadan (0) verir: 'ok' yanlış görünse de içerik doğrudur.
+export async function sesOku(yol) { let b = null; try { const q = await fetch(yol); if (q.ok || q.status === 0) b = await q.arrayBuffer(); } catch { /* aşağıda ikinci yol */ }
+  if (!b?.byteLength) b = await new Promise((tm, ht) => { const x = new XMLHttpRequest(); x.open('GET', yol); x.responseType = 'arraybuffer'; x.onload = () => (x.status === 0 || x.status === 200) && x.response?.byteLength ? tm(x.response) : ht(new Error('ses yok')); x.onerror = () => ht(new Error('ses yok')); x.send(); }); return b; }
+// bütün sesler tek dosyada (s/ses.bin; modeller gibi okunur): 120 ayrı istek yerine bir istek. Yoksa tek tek mp3 okunur.
+let PKT = null; const paket = () => PKT ||= (async () => { try { const b = await sesOku('s/ses.bin'), n = new DataView(b).getUint32(0, true), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), o = {}; for (const k in L) o[k] = [b, 4 + n + L[k][0], L[k][1]]; return o; } catch { return {}; } })();
+export async function sesDosya(a) { const q = (await paket())[a]; return q ? q[0].slice(q[1], q[1] + q[2]) : sesOku('s/' + a + '.mp3'); }
 export const GRUP = { silah: 'sfxVol', adim: 'adimVol', arac: 'aracVol', ortam: 'ambVol', muzik: 'muzikVol', ui: 'uiVol' };
 const ON = ['ates_m416', 'ates_m416_2', 'ates_m416_3', 'ates_akm', 'ates_akm_2', 'ates_akm_3', 'ates_tabanca', 'ates_m16', 'ates_keskin', 'ates_pompali', 'ates_makineli', 'ates_vz61', 'bos_tetik', 'ui_tik', 'ui_onay', 'esya_al'];
 const CESIT = { ad_asfalt: 4, ad_beton: 4, ad_toprak: 4, ad_cimen: 4, ad_metal: 4, ad_tahta: 4, ad_moloz: 4, ad_su: 4, ekipman: 3, surun: 2, sekme: 2, uzak_ates: 2, gok_gurultu: 2, kopek_havla: 2 };
@@ -13,15 +20,16 @@ const r = (a, b) => a + Math.random() * (b - a);
 export function seslerKur(C) { // C: settings, camera, V3, TEL, engel(p, q) → duvar var mı, icerde(x, z) → bina içi mi
   const BUF = {}, G = {}, canli = new Set(), SINIR = C.TEL ? 22 : 40; let AC = null, ana = null, yanki = null, yankiG = null, icte = 0, icT = 0, muzik = null, muzikG = null, muzikIst = false, bekle = null;
   const S = { BUF, get AC() { return AC; }, get ana() { return ana; }, get canli() { return canli.size; }, sayac: { calinan: 0, atlanan: 0, boguk: 0 }, get icte() { return icte; } }, v = k => C.settings[k] ?? 1;
-  S.baslat = () => { if (AC) { if (AC.state !== 'running') AC.resume().catch(() => {}); return bekle ||= hepsi(); } try { AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch { return; }
+  S.baslat = () => { if (AC) { if (AC.state !== 'running' && !document.hidden) AC.resume().catch(() => {}); return bekle ||= hepsi(); } sesOturum(false); try { AC = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); } catch { return; }
     ana = AC.createGain(); const sik = AC.createDynamicsCompressor(); sik.threshold.value = -9; sik.knee.value = 8; sik.ratio.value = 8; sik.attack.value = .002; sik.release.value = .16; ana.connect(sik); sik.connect(AC.destination); // aynı anda çok ateş edilince çatlama olmasın
     for (const g in GRUP) { G[g] = AC.createGain(); G[g].connect(ana); }
     const n = AC.sampleRate * .7 | 0, ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let k = 0; for (let i = 0; i < n; i++) { k += (Math.random() * 2 - 1 - k) * .45; d[i] = k * Math.exp(-i / n * 6.5); } } yanki = AC.createConvolver(); yanki.buffer = ir; yankiG = AC.createGain(); yankiG.gain.value = 0; yanki.connect(yankiG); yankiG.connect(ana); S.duzey();
     bekle = hepsi(); if (muzikIst) S.muzik(true); return bekle; };
-  const al = async a => { if (BUF[a]) return; try { const q = await fetch('s/' + a + '.mp3'); if (q.ok) BUF[a] = await AC.decodeAudioData(await q.arrayBuffer()); } catch { /* ses inmezse oyun sessiz sürer */ } };
-  const hepsi = async () => { await Promise.all(ON.map(al)); const L = TUM.filter(a => !BUF[a]); await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await al(L.shift()); })); };
+  const al = async a => { if (BUF[a]) return; try { const b = await sesDosya(a); BUF[a] = await new Promise((tm, ht) => { const p = AC.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); }); } catch { /* ses inmezse oyun sessiz sürer */ } };
+  const hepsi = async () => { await Promise.all(ON.map(al)); const L = TUM.filter(a => !BUF[a]); await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await al(L.shift()); })); PKT = null; };
   // lobiye dönünce açılmış maç sesleri bellekten çıkar (≈40 MB; dosyalar cihazda durur, maç yüklenirken yeniden açılır)
   S.birak = () => { if (!AC) return; const k = new Set(ON); for (const a in BUF) if (!k.has(a)) delete BUF[a]; bekle = null; };
+  S.bilgi = () => { const n = TUM.filter(a => BUF[a]).length; return { durum: AC?.state || 'yok', n, t: TUM.length, hazir: AC?.state === 'running' && n > 0 }; };
   S.duzey = () => { if (!AC) return; ana.gain.value = C.settings.muted ? 0 : v('vol'); for (const g in GRUP) G[g].gain.value = v(GRUP[g]); if (muzik) muzik.muted = !!C.settings.muted || !(v('muzikVol') * v('vol') > 0); };
   const sesAdi = n => CESIT[n] ? `${n}_${1 + Math.random() * CESIT[n] | 0}` : n;
   // tek atımlık ses. pos yoksa oyuncunun kendisinden gelir (3B değil).
@@ -37,7 +45,7 @@ export function seslerKur(C) { // C: settings, camera, V3, TEL, engel(p, q) → 
   S.dinleyici = dt => { if (!AC) return; const l = AC.listener, p = C.camera.position, f = new C.V3(0, 0, -1).applyQuaternion(C.camera.quaternion); if (l.positionX) { l.positionX.value = p.x; l.positionY.value = p.y; l.positionZ.value = p.z; l.forwardX.value = f.x; l.forwardY.value = f.y; l.forwardZ.value = f.z; l.upX.value = 0; l.upY.value = 1; l.upZ.value = 0; } else { l.setPosition(p.x, p.y, p.z); l.setOrientation(f.x, f.y, f.z, 0, 1, 0); }
     if ((icT -= dt) <= 0) { icT = .25; const k = C.icerde(p.x, p.z, p.y) ? 1 : 0; if (k !== icte) { icte = k; yankiG.gain.setTargetAtTime(k ? .34 : 0, AC.currentTime, .15); S.icDegisti?.(k); } } };
   // lobi müziği dosyadan akar (belleğe açılmaz)
-  S.muzik = ac => { muzikIst = ac; if (!AC) return; if (!muzik) { if (!ac) return; muzik = new Audio('s/lobi_muzik.mp3'); muzik.loop = true; muzik.preload = 'auto'; muzikG = AC.createGain(); muzikG.gain.value = 0; try { AC.createMediaElementSource(muzik).connect(muzikG); } catch { return; } muzikG.connect(G.muzik); S.duzey(); } const t = AC.currentTime; muzikG.gain.cancelScheduledValues(t); if (ac) { muzik.play().catch(() => {}); muzikG.gain.setTargetAtTime(.5, t, .8); } else { muzikG.gain.setTargetAtTime(0, t, .4); setTimeout(() => { if (!muzikIst) muzik.pause(); }, 1600); } };
+  S.muzik = ac => { muzikIst = ac; if (!AC) return; if (!muzik) { if (!ac) return; muzik = new Audio(); muzik.loop = true; if (window.Capacitor || window.SC_KABUK) sesDosya('lobi_muzik').then(b => { muzik.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); if (muzikIst) muzik.play().catch(() => {}); }, () => {}); /* uygulamada akış yerine dosyanın kendisi */ else muzik.src = 's/lobi_muzik.mp3'; muzik.preload = 'auto'; muzikG = AC.createGain(); muzikG.gain.value = 0; try { AC.createMediaElementSource(muzik).connect(muzikG); } catch { return; } muzikG.connect(G.muzik); S.duzey(); } const t = AC.currentTime; muzikG.gain.cancelScheduledValues(t); if (ac) { if (muzik.src) muzik.play().catch(() => {}); muzikG.gain.setTargetAtTime(.5, t, .8); } else { muzikG.gain.setTargetAtTime(0, t, .4); setTimeout(() => { if (!muzikIst) muzik.pause(); }, 1600); } };
   document.addEventListener('visibilitychange', () => { if (!AC) return; if (document.hidden) { muzik?.pause(); C.arkada?.() || AC.suspend().catch(() => {}); } else { AC.resume().catch(() => {}); if (muzikIst) muzik?.play().catch(() => {}); } });
   return S;
 }

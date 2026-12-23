@@ -1,0 +1,8 @@
+/* v32: kaynak paketleri */
+.pkL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:8px;margin:8px 0}
+.pkS{display:flex;align-items:center;gap:10px;min-width:0;padding:8px;border:1px solid rgba(255,255,255,.13);border-radius:6px;background:rgba(255,255,255,.05)}
+.pkS img,.pkS>i{flex:none;width:62px;height:44px;border-radius:4px;object-fit:cover;background:rgba(255,255,255,.09)}
+.pkS span{flex:1;min-width:0;display:grid;gap:2px}.pkS b{font-size:15px;line-height:1.15}.pkS small{opacity:.72;font-size:12px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkS em{display:block;height:4px;margin-top:3px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}.pkS u{display:block;height:100%;width:0;background:var(--gold)}
+.pkS button{flex:none;min-width:112px;min-height:40px;margin:0;padding:0 8px;font-size:13px;white-space:nowrap}
+.pkS.tam u{background:#5fc46e}.pkS.tam button{border-color:transparent;background:none;color:#8fe39b;opacity:1}

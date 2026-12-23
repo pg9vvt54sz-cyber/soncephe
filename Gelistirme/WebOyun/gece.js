@@ -37,13 +37,14 @@ export function kaskAyir(sahne, olculu) {
   let m = null, n = null; sahne.traverse(o => { if (o.isMesh && !m) m = o; }); olculu.updateMatrixWorld(true); olculu.traverse(o => { if (o.isMesh && !n) n = o; });
   if (!m || !n || m.getObjectByName('nvgM')) return false; const G = m.geometry, A = G.attributes.position, I = G.index; if (!I) return false;
   const M = n.matrixWorld, ters = M.clone().invert(), a = new T.Vector3(), govde = [], gozluk = [], v = new T.Vector3();
-  for (let i = 0; i < I.count; i += 3) { v.set(0, 0, 0); for (let k = 0; k < 3; k++) v.add(a.fromBufferAttribute(A, I.getX(i + k))); v.multiplyScalar(1 / 3).applyMatrix4(M);
-    const s = (v.x + 0.088) * -0.62 + (v.y - 0.211) * 0.785 > 0.002 && v.x < -0.0765 && !(Math.abs(v.z - 0.0036) > 0.047 && v.x > -0.1 && v.y < 0.243); (s ? gozluk : govde).push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
+  const gozlukMu = (I, i) => { v.set(0, 0, 0); for (let k = 0; k < 3; k++) v.add(a.fromBufferAttribute(A, I.getX(i + k))); v.multiplyScalar(1 / 3).applyMatrix4(M); return (v.x + 0.088) * -0.62 + (v.y - 0.211) * 0.785 > 0.002 && v.x < -0.0765 && !(Math.abs(v.z - 0.0036) > 0.047 && v.x > -0.1 && v.y < 0.243); };
+  for (let i = 0; i < I.count; i += 3) { const s = gozlukMu(I, i); (s ? gozluk : govde).push(I.getX(i), I.getX(i + 1), I.getX(i + 2)); }
   if (gozluk.length < 3000 || gozluk.length > 12000) return false; // model değiştiyse dokunma
   G.computeBoundingBox(); const yeni = d => { const g = new T.BufferGeometry(); for (const k in G.attributes) g.setAttribute(k, G.attributes[k]); g.setIndex(d); g.boundingBox = G.boundingBox.clone(); g.computeBoundingSphere(); return g; };
-  m.geometry = yeni(govde); const P = new T.Vector3(...PIV).applyMatrix4(ters), O = new T.Vector3(), eks = new T.Vector3(0, 0, 1).transformDirection(ters), kay = new T.Vector3(...KAY).applyMatrix4(ters).sub(O.set(0, 0, 0).applyMatrix4(ters)), olc = 1 / new T.Vector3().setFromMatrixScale(M).x;
+  const bol = istenen => ({ ad: A.count + ':' + I.count, al: (ix, i) => gozlukMu(ix, i) === istenen }); // uzak ayrıntı düzeyleri (lod.bin) bölünmüş kaska da uygulansın (karlod.js)
+  m.geometry = yeni(govde); m.geometry.userData.lodBol = bol(false); const P = new T.Vector3(...PIV).applyMatrix4(ters), O = new T.Vector3(), eks = new T.Vector3(0, 0, 1).transformDirection(ters), kay = new T.Vector3(...KAY).applyMatrix4(ters).sub(O.set(0, 0, 0).applyMatrix4(ters)), olc = 1 / new T.Vector3().setFromMatrixScale(M).x;
   const H = new T.Group(); H.name = 'nvgM'; H.position.copy(P); H.userData = { nvg: 1, p: P.toArray(), e: eks.toArray(), k: kay.toArray() };
-  const gz = new T.Mesh(yeni(gozluk), m.material); gz.position.copy(P).negate(); gz.castShadow = m.castShadow; gz.name = 'nvgG'; H.add(gz);
+  const gz = new T.Mesh(yeni(gozluk), m.material); gz.geometry.userData.lodBol = bol(true); gz.position.copy(P).negate(); gz.castShadow = m.castShadow; gz.name = 'nvgG'; H.add(gz);
   const L = new T.Group(); L.name = 'nvgL'; L.visible = false; const cam = new T.MeshBasicMaterial({ color: 0x46ff78, toneMapped: false, side: T.DoubleSide }), par = new T.SpriteMaterial({ map: isimaDoku(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false });
   const yon = new T.Vector3(0.555, 0.832, 0).transformDirection(ters); for (const [x, y, z, r] of UC) { const u = new T.Vector3(x, y, z).applyMatrix4(ters).sub(P), d = new T.Mesh(new T.CircleGeometry(r * olc, 18), cam); d.position.copy(u); d.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), yon); d.userData.nvg = 1; L.add(d); const s = new T.Sprite(par); s.position.copy(u).addScaledVector(yon, 0.003 * olc); s.scale.setScalar(0.055 * olc); s.userData.nvg = 1; L.add(s); }
   H.add(L); m.add(H); return true; }

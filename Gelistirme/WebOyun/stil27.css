@@ -3,8 +3,8 @@
 .compass canvas{display:block;width:100%;height:100%}
 .compass b{position:absolute;left:50%;top:31px;transform:translateX(-50%);font:700 13px/17px "Barlow Condensed",Oswald,sans-serif;padding:0 8px;background:rgba(8,11,14,.6);white-space:nowrap}.compass b:empty{display:none}
 #clock{display:none!important}
-#bolgeT,.dar #bolgeT{left:auto;top:calc(8px + var(--sat) + var(--mmw));right:calc(8px + var(--sar));width:var(--mmw);box-sizing:border-box;transform:none;padding:0 6px;font-size:13px;line-height:19px;border-radius:0 0 3px 3px;background:rgba(14,40,84,.86);display:flex;justify-content:space-between;align-items:center;overflow:hidden}
-#bolgeT i{position:absolute;left:0;bottom:0;height:2px;background:#5fb0ff;transition:width .25s linear}#bolgeT b{font-weight:700;color:#fff;font-size:14px}#bolgeT.darl{background:rgba(176,50,24,.9)}#bolgeT.darl i{background:#ffd06a}
+#bolgeT,.dar #bolgeT{left:auto;top:calc(8px + var(--sat) + var(--mmw));right:calc(8px + var(--sar));width:var(--mmw);box-sizing:border-box;transform:none;padding:0 .45em;font-size:13px;line-height:19px;border-radius:0 0 3px 3px;background:rgba(14,40,84,.86);display:flex;justify-content:space-between;align-items:center;overflow:hidden}
+#bolgeT i{position:absolute;left:0;bottom:0;height:2px;background:#5fb0ff;transition:width .25s linear}#bolgeT b{font-weight:700;color:#fff;font-size:1.08em}#bolgeT.darl{background:rgba(176,50,24,.9)}#bolgeT.darl i{background:#ffd06a}
 #bolgeU{top:calc(56px + var(--sat))}
 /* büyük harita: pencere haritanın kendi biçimini alır, kenarda boşluk kalmaz */
 #fullmap{--hw:var(--hk);--hh:var(--hk)}

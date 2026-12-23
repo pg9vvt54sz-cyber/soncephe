@@ -304,3 +304,18 @@ Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefo
 - **Güncelleme**: sunucu yeniden kurulunca/çökünce hesap açık kalır (eski sürüm 6 adımda kalıyordu, şimdi 17/17); "Oyunu güncelle" ekranı ve sürüm; Android'de APK indir + kur (son onay oyuncuda); CDN'in eski kodu saatlerce göstermesi düzeltildi.
 - **Bellek**: maçta görünüp kaybolan karakterlerin iskelet dokuları artık bırakılıyor. v30 dayanıklılık ölçümü: 62,8 dk, 11 maç, hata 0.
 - **Bilinen**: arenada iki sandığın kenarından oyuncu kayabiliyor. Android sessiz kuruluma, iPhone uygulama içinden IPA kurmaya izin vermez.
+
+## v32 – Silah desenli ölüm sandığı, kaynak paketleri, uygulama sesi, kaydırma (2026-12-23)
+
+Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefonda DENENMEDİ.
+
+- **Ölüm sandığı**: sandık artık silahın desenini taşır; üstünde aynı desende, elinde tüfekli asker heykeli var (`heykel.js`, oyunun kendi askerinden bir kez pişirilir, yeni model dosyası yok). Sıra: ölenin elindeki silah → öldürenin silahı → ölenin sandık deseni → öldürenin sandık deseni. Kural sunucuda ve oyunda aynı; iki oyunculu 23/23.
+- **Yönetim penceresi**: sekmeler yana, eşya listesi aşağı parmakla kayıyor (gerçek dokunuş olayıyla: v31'de 0 piksel, şimdi kayıyor, 3/3). Neden: oyunun genel dokunma engeli kaydırmayı da durduruyordu.
+- **Ateş efekti**: desene bağlı namlu/iz/isabet efekti kaldırıldı, normal ateş kaldı.
+- **Görme**: bot yazısı ve metre kaldırıldı; yalnız gerçek oyuncunun adı.
+- **Uygulama sesi**: iPhone kabuğunun mp3 için verdiği "durum 0" yanıtı taklit edildi: v31'de 0 ses açılıyordu, şimdi 110/110 ses ve ölçülen gerçek ses çıkışı. Bütün sesler tek pakette (`s/ses.bin`). Ayarlar › Ses › SESİ DENE düğmesi durumu yazar. Android'deki sessizliğin kesin nedeni bulunamadı; aynı düzeltmeler ona da uygulanıyor.
+- **Kaynak paketleri**: Ayarlar › Paketler. Uygulamada hepsi telefonda; tarayıcıda harita/desen/araç/karakter ayrı ayrı iner, desen paketi olmayan desenleri göremez, inmemiş haritaya girerken sorulur (8/8).
+- **Yükleme**: uygulamada modeller lobide telefondan belleğe açılır ve maçlar arasında kalır (yalnız seçili harita; bellek tasarrufu, düşük bellek uyarısı ve çökme sonrası kapanır). Ölçüm: ikinci maçta model beklemesi 17,1 sn → 0 sn, maça giriş 23,7 → 7,2 sn; harita değiştirince sayfa hatası yok.
+- **Başka**: kask ayrıntı düzeyi bütün uzaklıklarda işliyor (karakter başına daha az üçgen); küçültülmüş mini haritada "DARALIYOR" yazısı sığıyor.
+- v31 denemeleri yeniden: arena 17/17, lobi 40/40, beş parmak 16/16, yönetim birim 22/22.
+- Bellek (v31): 25 dakikada üç uzun maç sonrası lobide doku sayısı sabit (65/65/65).

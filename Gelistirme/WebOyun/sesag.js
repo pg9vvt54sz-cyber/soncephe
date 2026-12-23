@@ -1,4 +1,4 @@
-import { mikAl } from './izin.js';
+import { mikAl, sesOturum } from './izin.js';
 // Sesli sohbet (kendi LiveKit sunucumuz). İki oda: "takim" (yalnız takım, hep bağlı) ve "mac" (bütün maç; herkesi duymak ya da herkese konuşmak için).
 // Mikrofon YALNIZ mikAc() / basKonus(true) ile, yani oyuncunun dokunuşuyla açılır; mikKapa() izi gerçekten durdurur. Ses hiçbir yerde kaydedilmez.
 const TAM_M = 5, KES_M = 60, GIR_M = 58, YAKIN_COK = 8, TUMU_COK = 24, ARALIK = 300, GIZLI_KAPA = 60000;
@@ -127,7 +127,7 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
   mod(m) { if ((m !== 'surekli' && m !== 'bas') || m === this._mod) return; this.mikKapa(); this._mod = m; this._bildir('mik'); } // kip değişince mikrofon kapanır: kendiliğinden açık kalmaz
   mikDuzey(v) { this._mikDuzey = kis(+v); if (this._graf) this._graf.g.gain.value = this._mikDuzey; else if (this._mikDuzey !== 1 && this._ham) this._mikUygula(); }
   _susHemen() { if (this._susMu() && this._yayin) this._yayin.iz.enabled = false; } // sunucuya bildirim beklenmeden ses hemen kesilir
-  _mikDur() { this._kesik = false; if (this._ham) { this._ham.onended = this._ham.onmute = this._ham.onunmute = null; this._ham.stop(); this._ham = null; } if (this._graf) { try { this._graf.s.disconnect(); this._graf.g.disconnect(); this._graf.iz.stop(); } catch { /* */ } this._graf = null; } }
+  _mikDur() { this._kesik = false; if (this._ham) { this._ham.onended = this._ham.onmute = this._ham.onunmute = null; this._ham.stop(); this._ham = null; sesOturum(false); } if (this._graf) { try { this._graf.s.disconnect(); this._graf.g.disconnect(); this._graf.iz.stop(); } catch { /* */ } this._graf = null; } }
   _cikis() { // yayımlanacak iz: düzey 1 ise ham iz, değilse GainNode'dan geçen iz
     if (this._graf) return this._graf.iz; if (this._mikDuzey === 1) return this._ham;
     const c = this._ctx(), s = c.createMediaStreamSource(new MediaStream([this._ham])), g = c.createGain(), d = c.createMediaStreamDestination(); d.channelCount = 1; g.gain.value = this._mikDuzey; s.connect(g); g.connect(d); this._graf = { s, g, iz: d.stream.getAudioTracks()[0] }; return this._graf.iz;
@@ -139,7 +139,7 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
     if (!this._ham || this._ham.readyState === 'ended' || this._yenile) { const no = this._mikNo; this._yenile = false; let iz;
       try { iz = (await mikAl({ echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 })).getAudioTracks()[0]; }
       catch (e) { if (no !== this._mikNo || !this._mikIste) return; const izin = e?.name === 'NotAllowedError' || e?.name === 'SecurityError'; this._mikIste = this._bas = false; this._mikDur(); this._kirli = true; this._hata = izin ? 'Mikrofon izni verilmedi. Telefon ayarlarından izin ver.' : e?.name === 'NotFoundError' ? 'Mikrofon bulunamadı.' : 'Mikrofon açılamadı.'; return; }
-      if (!this._mikIste || no !== this._mikNo) { iz.stop(); this._kirli = true; return; } // pencere açıkken vazgeçildi
+      if (!this._mikIste || no !== this._mikNo) { iz.stop(); sesOturum(false); this._kirli = true; return; } // pencere açıkken vazgeçildi
       this._mikDur(); this._ham = iz; iz.onended = () => this._mikKesildi(); iz.onmute = () => { this._kesik = true; this._bildir('mik'); }; iz.onunmute = () => { this._kesik = false; this._bildir('mik'); };
       this._aygitlar().then(a => { this._ayg = a; }); this._bildir('mik'); }
     const o = this._hedef(), y = this._yayin, iz = this._cikis();
