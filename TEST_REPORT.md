@@ -2,6 +2,24 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 41
+
+| Test | Sonuç |
+|---|---|
+| Sunucu: birim, hatalar, sıra, bozuk veri; ajans | 9/9, 9/9, 5/5, 10/10; 94/94 |
+| Hızlandırılmış tam maç (yalnız sunucu, botlarla) | Yeşil Vadi 814 sn, Yıkık Şehir 1.722 sn; suya giren ya da gömülen bot yok |
+| İki oyuncu, gerçek sunucu, iki yeni harita: uçak, atlayış, iniş, uzak köşe, eşya, silah, araç | Hatasız; eşyaların birkaçında iki taraf arasında en çok 1,8 m yer farkı (alma sınırı 6 m) |
+| Yardım sandığı | 12/12 |
+| Maç ortasında kopma, kendiliğinden dönme, sayfayı yenileyip dönme (iki yeni harita) | 10/10, 10/10 (geri bağlanma yaklaşık 0,4 sn) |
+| Uygulama paketi: üç harita uygulamanın içinden, sunucudan dosya inmeden | 11/11 |
+| Bilgisayar tuşları | 34/34 |
+| Arena, iki oyuncu, bomba, silah/yumruk | 16/16, 15/15, 17/17, 23/23 |
+| Maç ekranı (844), çentik, koşma/butonlar, sesler | 39/39, 12/12, 15/15, 20/20 |
+| Bellek (maçta, JS + tampon) | Şehir 191 MB (v40: 144), Vadi 79 MB; haritayı iki kez dolaşınca artmadı |
+| Çizim yükü | Yeni bölgeler 168–376 çizim (v40 şehri 380–427); eski şehir merkezi %5–12 ağırlaştı |
+
+Gerçek iPhone ve Android'de kare hızı ölçülmedi.
+
 ## Sürüm 38
 
 | Test | Sonuç |

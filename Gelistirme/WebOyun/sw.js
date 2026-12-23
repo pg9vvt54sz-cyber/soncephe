@@ -10,7 +10,7 @@ self.addEventListener('activate', e => e.waitUntil(agirDenetle().then(() => cach
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url), same = u.origin === location.origin; if (same && /^\/(indir|api)\//.test(u.pathname)) return; // APK ve hesap yanıtları önbelleğe girmez
-  const heavy = same && /\/(mj|s|img)\//.test(u.pathname);
+  const heavy = same && /\/(mj|s|img|harita)\//.test(u.pathname);
   if (!same && !u.host.includes('cdn.jsdelivr.net')) return;
   e.respondWith((async () => { const c = await caches.open(heavy ? AGIR : CACHE);
     if (heavy || !same) { const hit = await c.match(r); if (hit) return hit; const h = same && r.mode !== 'navigate' && (await ozetAl(c))[u.pathname.slice(new URL(self.registration.scope).pathname.length)];

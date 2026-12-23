@@ -39,7 +39,7 @@ export function dropKur(C) { // C: scene, SANDIK, GIRIS, normalized, ASSETS, loo
     if (yas < 5) { C.msg('Yardım sandığı indi · haritadaki kırmızı işarete git', 3); } };
   const topla = d => { if (d.dm) { C.scene.remove(d.dm); d.dm.material.dispose(); d.dm = null; } };
   D.guncelle = dt => { const p = C.player(); if (!p) return; U.value = (U.value + dt) % 7200;
-    if (!C.cevrimici()) { const t = C.T(); if (t >= sonraki * DROP.ara && t < DROP.son) cevrimdisi(sonraki); if (t >= sonraki * DROP.ara) sonraki++; }
+    if (!C.cevrimici()) { const t = C.T(); if (t >= sonraki * DROP.ara && t < (C.son?.() || DROP.son)) cevrimdisi(sonraki); if (t >= sonraki * DROP.ara) sonraki++; }
     for (const d of L) { d.t += dt; if (d.durum !== 'yer') yerles(d); else { if (d.ucak) yerles(d); d.yas += dt; if (d.kub) { const k = Math.min(1, d.yas / 1.6); d.kub.position.set(Math.sin(d.a) * k * 1.7, -k * 3.9, Math.cos(d.a) * k * 1.7); d.kub.scale.set(1 + k * .1, 1 - k * .86, 1 + k * .1); if (d.yas > 14) { d.kutu.remove(d.kub); d.kub = null; } } if (d.dm) { if (d.s?.bos) d.sn ??= d.yas; const u = d.dm.material.uniforms.uG; u.value = Math.min(1, d.yas / 5) * Math.max(0, Math.min(1, (DUMAN_SN - d.yas) / 15)) * (d.sn != null ? Math.max(0, 1 - (d.yas - d.sn) / 8) : 1); if (d.yas > DUMAN_SN || (d.sn != null && d.yas - d.sn > 8)) topla(d); } }
       if (d.yerel && d.t >= GEL + IN) { const E = d.yerel; d.yerel = null; D.indi(['h' + d.n, d.x, d.y, d.z, '', E]); } } };
   // sunucusuz oyun: herkeste aynı sonuç için maçın tohumu kullanılır

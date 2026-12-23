@@ -15,7 +15,7 @@ const KILIT = [0, 0, 1, 2, 2, 3, 4, 4, 4, 5], enGrup = p => Math.max(grup(p?.enk
 
 // Maç başarımı (0-100): takım sırası 46, etkisiz hale getirme 24 (gerçek oyuncu 5, bot 1,6), hasar 10, hayatta kalma 10, kaldırılan takım arkadaşı 4 (kişi başı 2), galibiyet 6.
 function basari(s) { const n = Math.max(2, s.takim || 25), p = Math.min(1, Math.max(0, (s.place - 1) / (n - 1))), gk = Math.min(s.kills || 0, s.gk || 0), bk = Math.max(0, (s.kills || 0) - gk);
-  return 46 * Math.pow(1 - p, 1.6) + Math.min(24, gk * 5 + bk * 1.6) + Math.min(10, (s.dmg || 0) / 120) + Math.min(1, (s.surv || 0) / (s.hr === 'vadi' ? 840 : 1200)) * 10 + Math.min(4, (s.kal || 0) * 2) + (s.won ? 6 : 0); }
+  return 46 * Math.pow(1 - p, 1.6) + Math.min(24, gk * 5 + bk * 1.6) + Math.min(10, (s.dmg || 0) / 120) + Math.min(1, (s.surv || 0) / (s.hr === 'vadi' ? 840 : 1680)) * 10 + Math.min(4, (s.kal || 0) * 2) + (s.won ? 6 : 0); }
 // Her rütbenin beklediği başarım, kazanç/kayıp çarpanı ve bir maçtaki en çok kazanç/kayıp: yukarı çıktıkça beklenti ve kayıp büyür, kazanç küçülür.
 const AYAR = [[10, .60, .20, 30, 4], [16, .56, .30, 28, 6], [30, .50, .50, 24, 14], [42, .45, .68, 21, 20], [48, .42, .77, 20, 24], [54, .40, .85, 18, 27], [63, .35, 1, 15, 33], [67, .32, 1.08, 13, 37], [70, .30, 1.15, 12, 40]];
 // Kum Kale (8v8 arena) rütbe puanı vermez: ne artar ne azalır (rank.js › mac).

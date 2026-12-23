@@ -1,3 +1,17 @@
+# SON CEPHE 41.0-1 – Yenilikler
+
+**Uygulama ve sunucu birlikte güncellenmeli:** haritalar iki tarafta da değişti, eski uygulama maça giremez ve güncelleme ister.
+
+- **Yıkık Şehir** 8 × 8 km, 100 oyuncu, yaklaşık 30 dakika. 16 yerleşim, nehir ve 3 köprü, dağlar, göller, orman. Eski şehir ortada duruyor.
+- **Yeşil Vadi** 2 × 2 km, 52 oyuncu, yaklaşık 15 dakika. 10 yerleşim: kasaba, kale, liman, çiftlik, sahil köyü, askerî üs…
+- Gerçek fotoğraflardan ağaç, çalı, taş, çimen, zemin, duvar ve kiremit (Poly Haven, CC0). Tripo kredisi harcanmadı.
+- Engebeli arazi, deniz ve yüzme. Evlerin içine girilir, çitlerin üstünden atlanır.
+- Yerdeki eşyaların kontrolü hafifledi.
+
+Hatalar: BUG_FIX_REPORT.md. Testler: TEST_REPORT.md. Harita ayrıntıları: Unity/Belgeler/HARITA_RAPORU.md.
+
+---
+
 # SON CEPHE 38.0-1 – Yenilikler
 
 **Uygulama ve sunucu birlikte güncellenmeli:** arenada yerden silah alma ve hızlı konum iletimi iki tarafta da değişti.

@@ -1,9 +1,10 @@
 // SON CEPHE – sunucudaki haritalar: çarpışma, görüş hattı, zemin yüksekliği ve yol bulma.
-// Veri (sehir.json.gz, vadi.json.gz) oyunun kendi haritasından dökülür; tarayıcıdaki kutularla birebir aynıdır. haritaAl('vadi') ilk istekte yükler, sonra hazır verir.
+// Veri (arena.json.gz) oyunun kendi haritasından dökülür; tarayıcıdaki kutularla birebir aynıdır. Yıkık Şehir ile Yeşil Vadi buyukharita.js'tedir. haritaAl(ad) ilk istekte yükler, sonra hazır verir.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const HARITA = ['sehir', 'vadi', 'arena'], HAZIR = {};
-function haritaAl(ad) { if (!HARITA.includes(ad)) ad = 'sehir'; return HAZIR[ad] ||= kur(ad); }
+const HARITA = ['sehir', 'vadi', 'arena'], HAZIR = {}, { kurBuyuk, AYAR } = require('./buyukharita.js');
+let ARAZI = null; const araziHazir = import('./buyuk/arazi.mjs').then(m => { ARAZI = m; }); // büyük haritalar bu yüklenmeden kurulamaz: önce araziHazir beklenir
+function haritaAl(ad) { if (!HARITA.includes(ad)) ad = 'sehir'; return HAZIR[ad] ||= AYAR[ad] ? kurBuyuk(ad, ARAZI) : kur(ad); }
 // geçersiz (NaN, sonsuz) koordinat gelirse hesap yapılmaz ve nereden geldiği kayda geçer (saatte en çok 5)
 let bzT = 0, bzN = 0; function bozuk(yer) { const s = Date.now(); if (s - bzT > 3600000) { bzT = s; bzN = 0; } if (++bzN <= 5) console.error('geçersiz koordinat', yer, new Error().stack.split('\n').slice(3, 7).join(' <')); }
 function kur(ad) {
@@ -71,4 +72,4 @@ function yol(x0, z0, x1, z1) { if (!SN(x0) || !SN(z0) || !SN(x1) || !SN(z1)) { b
   const a = enYakin(kaba, KW, KH, Math.floor((x0 + X) / KS), Math.floor((z0 + Z) / KS), 5), b = enYakin(kaba, KW, KH, Math.floor((x1 + X) / KS), Math.floor((z1 + Z) / KS), 5); if (a < 0 || b < 0) return null; const q = araKaba(a, b, 14000); return q.yol.length > 1 ? { yol: duzelt(q.yol), tam: q.tam, kaba: true } : null; }
 const yakinBos = (x, z, r = 12) => { if (!SN(x) || !SN(z)) { bozuk('yakinBos'); return null; } const v = enYakin(ince, FW, FH, Math.floor((x + X) / S), Math.floor((z + Z) / S), r); return v < 0 ? null : { x: (v % FW + 0.5) * S - X, z: (Math.floor(v / FW) + 0.5) * S - Z }; };
 D.kutu = null; const ganimet = D.ganimet; return { ad, X, Z, dogus: D.dogus || null, inis: D.inis || null, dis: D.dis, gunduz: !!D.gunduz, bolge: !!D.bolge || ad === 'sehir', engel, suda, yer: (x, z) => zemin(x, z, tepeY(x, z)), mat: D.mat, MAT, ganimet, evNokta: ganimet.filter(g => g[1] < 0.6 && yurunur(g[0], g[2])), yolX: D.yolX, yolZ: D.yolZ, arac: D.arac, zemin, dolu, it, isin, sonIsin, gorur, yol, yurunur, yakinBos, yuksekSay, B }; }
-module.exports = { ...haritaAl('sehir'), haritaAl, HARITA };
+module.exports = { haritaAl, araziHazir, HARITA };

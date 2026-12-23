@@ -1,6 +1,6 @@
 // Son Cephe: önbellek. Modeller/sesler/görseller önbellekten, sayfa ve kod ağdan (çevrim dışıysa önbellekten).
 // Ağır dosyalar ayrı ve kalıcı bir önbellektedir: oyun güncellenince yalnız içeriği değişen dosya (agir.json özeti) yeniden iner.
-const CACHE = 'soncephe-v35', AGIR = 'soncephe-agir', OZET = new URL('__ozet', self.registration.scope).href; const SURUM = '0ff980f3cc902366'; let ozet = null; // SURUM: paket_uret.js yazar; içerik değişince bu dosya da değişir ve yeni servis çalışanı kurulur
+const CACHE = 'soncephe-v35', AGIR = 'soncephe-agir', OZET = new URL('__ozet', self.registration.scope).href; const SURUM = '4624da7f94a98d06'; let ozet = null; // SURUM: paket_uret.js yazar; içerik değişince bu dosya da değişir ve yeni servis çalışanı kurulur
 self.addEventListener('install', () => self.skipWaiting());
 async function agirDenetle() { try { const yeni = await (await fetch('agir.json', { cache: 'no-store' })).json(), c = await caches.open(AGIR), e = await c.match(OZET), eski = e ? await e.json() : {};
   for (const r of await c.keys()) { const k = r.url.slice(self.registration.scope.length); if (k !== '__ozet' && yeni[k] !== eski[k]) await c.delete(r); }
@@ -10,7 +10,7 @@ self.addEventListener('activate', e => e.waitUntil(agirDenetle().then(() => cach
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET') return;
   const u = new URL(r.url), same = u.origin === location.origin; if (same && /^\/(indir|api)\//.test(u.pathname)) return; // APK ve hesap yanıtları önbelleğe girmez
-  const heavy = same && /\/(mj|s|img)\//.test(u.pathname);
+  const heavy = same && /\/(mj|s|img|harita)\//.test(u.pathname);
   if (!same && !u.host.includes('cdn.jsdelivr.net')) return;
   e.respondWith((async () => { const c = await caches.open(heavy ? AGIR : CACHE);
     if (heavy || !same) { const hit = await c.match(r); if (hit) return hit; const h = same && r.mode !== 'navigate' && (await ozetAl(c))[u.pathname.slice(new URL(self.registration.scope).pathname.length)];

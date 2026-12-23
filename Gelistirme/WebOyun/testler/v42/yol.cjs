@@ -1,0 +1,1 @@
+const H=require('/home/user/SonCephe_VPS/sunucu/harita.js');(async()=>{await H.araziHazir;const M=H.haritaAl('sehir');const x=-2091.9;for(let z=-2375;z<-2360;z+=1)console.log(z,M.engel(x,z,.8,M.yer(x,z)+.8),M.yer(x,z).toFixed(2),M.zemin(x,z,30).toFixed(2))})()

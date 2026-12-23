@@ -3,11 +3,11 @@ export const model = k => k.startsWith('mj/') ? k.slice(3).replace(/\.\w+$/, '')
 // Yeşil Vadi'de bulunmayan, yalnız Yıkık Şehir'de kullanılan modeller
 export const SEHIR_OZEL = ['Harabe_Apt_1', 'Harabe_Apt_2', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1', 'Helikopter_Enkaz_1', 'Ucak_Parca_1', 'Kit_Yikinti'];
 const ARAC = ['ZirhliArac', 'AskeriKamyon', 'Toros', 'Motosiklet', 'SporAraba', 'Hatchback', 'NakliyeUcagi', 'Helikopter', 'Traktor'], KAR = ['Askim', 'Can', 'Mert', 'Elif', 'Kopek'];
-const COGRAFYA = n => /^(Kit_|Uzak$|Kum_Torbasi)/.test(n), YALNIZ = n => SEHIR_OZEL.includes(n), ortakHar = k => k.startsWith('img/d/') || COGRAFYA(model(k)) && !YALNIZ(model(k));
+const COGRAFYA = n => /^(Kit_|Uzak$|Kum_Torbasi)/.test(n), YALNIZ = n => SEHIR_OZEL.includes(n), ortakHar = k => k.startsWith('img/d/') || k.startsWith('harita/d/') || COGRAFYA(model(k)) && !YALNIZ(model(k));
 // paket: [ad, açıklama, dosya bu pakette mi, küçük resim]
 export const PAKET = {
-  sehir: ['Yıkık Şehir', 'Harita', k => ortakHar(k) || !!model(k) && YALNIZ(model(k)), 'img/harita.jpg'],
-  vadi: ['Yeşil Vadi', 'Harita', k => ortakHar(k), 'img/harita_vadi.jpg'],
+  sehir: ['Yıkık Şehir', 'Harita', k => ortakHar(k) || k.startsWith('harita/sehir.') || !!model(k) && YALNIZ(model(k)), 'img/harita.jpg'],
+  vadi: ['Yeşil Vadi', 'Harita', k => ortakHar(k) || k.startsWith('harita/vadi.'), 'img/harita_vadi.jpg'],
   arena: ['Kum Kale 8v8', 'Harita', k => k.startsWith('img/ar/'), 'img/harita_arena.jpg'],
   desen: ['Desenler', 'Silah, bıçak, eldiven ve ölüm sandığı desenleri', k => k.startsWith('img/desen/') && !k.endsWith('/t_serit.webp'), 'img/desen/t_serit.webp'],
   arac: ['Araçlar', 'Arabalar, motosiklet, zırhlı, helikopter, uçak', k => ARAC.includes(model(k)), 'img/pk_arac.jpg'],
@@ -16,4 +16,4 @@ export const PAKET = {
 export const PK = Object.keys(PAKET), BASKA = PK.filter(p => PAKET[p][2]);
 export const paketleri = k => { const L = BASKA.filter(p => PAKET[p][2](k)); return L.length ? L : ['temel']; };
 // uygulamanın (APK / IPA) içine konmayan, oyuncunun lobiden telefonuna indirdiği dosyalar: { paket: [yollar] }
-export const istegeBagli = yollar => Object.fromEntries(BASKA.map(p => [p, yollar.filter(k => /^(mj|img)\//.test(k) && PAKET[p][2](k)).sort()]));
+export const istegeBagli = yollar => Object.fromEntries(BASKA.map(p => [p, yollar.filter(k => /^(mj|img|harita)\//.test(k) && PAKET[p][2](k)).sort()]));

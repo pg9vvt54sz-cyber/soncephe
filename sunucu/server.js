@@ -31,7 +31,7 @@ function serveStatic(req, res) {
   fs.stat(f, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Bulunamadı'); }
     const ext = path.extname(f).toLowerCase(), type = MIME[ext] || 'application/octet-stream';
-    const agir = /^\/(mj|m|s|img)\//.test(u), onbellek = agir ? (/[?&]v=/.test(req.url) ? 'public, max-age=604800' : 'public, no-cache') : /\.html$/.test(u) ? 'no-cache, no-transform' : 'private, no-cache'; // kod 'private': aradaki CDN saklamasın, süresini değiştirmesin
+    const agir = /^\/(mj|m|s|img|harita)\//.test(u), onbellek = agir ? (/[?&]v=/.test(req.url) ? 'public, max-age=604800' : 'public, no-cache') : /\.html$/.test(u) ? 'no-cache, no-transform' : 'private, no-cache'; // kod 'private': aradaki CDN saklamasın, süresini değiştirmesin
     const headers = { 'Content-Type': type, 'Cache-Control': onbellek, 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes', ...uyg };
     if (u === '/sw.js') headers['Service-Worker-Allowed'] = '/';
     const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`; headers.ETag = etag;
@@ -165,7 +165,7 @@ wss.on('connection', (ws, req) => {
       const pk = Buffer.concat([Buffer.from([1]), Buffer.from(c.gid), raw.subarray(1)]), A = c.birim ? M.takimi(c) : [...(parti(c) || [])]; for (const o of A) if (o && o !== c && o.ws.readyState === 1 && o.ws.bufferedAmount < 65536) o.ws.send(pk, { binary: true }); return; }
     c.tokens = Math.min(120, c.tokens + (now - c.last) * .06); c.last = now; if (c.tokens < 1) return; c.tokens -= 1 + (raw.length >> 13); // büyük paket hız hakkından büyüklüğü kadar yer
     let m; try { m = JSON.parse(raw); } catch { return; } if (!m || typeof m !== 'object') return;
-    if (m.t === 'hello') { if (c.gid) return; if (!(m.v >= 3)) { send(c, { t: 'eski_surum' }); return ws.close(4004); } const q = H.bak(m.et); if (!q) { send(c, { t: 'oturum_yok' }); return ws.close(4003); }
+    if (m.t === 'hello') { if (c.gid) return; if (!(m.v >= 4)) { send(c, { t: 'eski_surum' }); return ws.close(4004); } const q = H.bak(m.et); if (!q) { send(c, { t: 'oturum_yok' }); return ws.close(4003); }
       clearTimeout(gec); birakt(); const e = acik.get(q.a.gid); if (e) { send(e, { t: 'baska' }); birak(e, true); e.ws.close(4001); } c.gid = q.a.gid; c.id = q.a.uid; c.hesap = q.a; c.sid = q.sid; kisiTemiz({ n: q.a.prof?.name || q.a.ad, ...m.kisi }, c); acik.set(c.gid, c); const s = M.bul(c.gid);
       send(c, { t: 'welcome', id: c.id, gid: c.gid, peer: c.peer, acct: { ...H.ozet(q.a), ...(SOS.gorur(q.a.gid) ? { gor: 1 } : {}), ...(SOS.ozelMi(q.a.gid) ? { ozel: 1 } : {}), ...(SOS.yonetici(q.a.gid) ? { yon: 1 } : {}), sans: SANS.girdi(q.a) }, s: now, mac: s ? { mi: s.id, mod: s.mod, hr: s.hr, faz: s.faz } : null }); for (const g of ilgililer(c)) tazele(acik.get(g)); tazele(c); AJ.gorundu(c.gid); kopDon(c.gid); return; }
     if (!c.gid) return; const ack = (ok, code, msg, data) => (typeof m.id === 'number' || typeof m.id === 'string' && m.id.length < 65) && m.id && send(c, { t: 'ack', id: m.id, ok, code, msg, data });

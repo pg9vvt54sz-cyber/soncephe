@@ -2,7 +2,7 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { IMG } from './doku.js';
-export const BEKLE = 40, ALAN = { x: 0, z: 1600, r: 44 };
+export const BEKLE = 40, ALAN = { x: 0, z: 6000, r: 44 };
 const ATLA = 6, HIZ = 58, IRTIFA = 340; // sunucudaki mac.js ile aynı sayılar
 // uçuş çizgisi [giriş x, giriş z, yön, uzunluk] (çevrim içinde sunucu yollar)
 export function rota(X, Z, R = Math.random) { const rn = (a, b) => a + R() * (b - a); let en = null; const enaz = Math.hypot(X, Z); for (let i = 0; i < 40; i++) { const px = rn(-.45, .45) * X, pz = rn(-.35, .35) * Z, a = rn(0, 6.283), sx = Math.sin(a), sz = Math.cos(a), k = (s, p, E) => Math.abs(s) < 1e-6 ? 1e9 : (E - Math.sign(s) * p) / Math.abs(s), ileri = Math.min(k(sx, px, X), k(sz, pz, Z)), geri = Math.min(k(-sx, px, X), k(-sz, pz, Z)), L = ileri + geri; if (!en || L > en[3]) en = [px - sx * geri, pz - sz * geri, a, L]; if (en[3] >= enaz) break; } return en; }
@@ -34,7 +34,7 @@ export class Giris {
     this.masa = []; const ma = []; ['M416', 'AKM', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'].forEach((s, i) => { const x = -9 + i * 3, z = -8, q = new THREE.BoxGeometry(2.2, .06, .8); q.translate(X + x, .82, Z + z); ma.push(q); for (const a of [-1, 1]) { const b = new THREE.BoxGeometry(.06, .8, .7); b.translate(X + x + a * 1, .4, Z + z); ma.push(b); } C.pushBox({ x0: X + x - 1.1, x1: X + x + 1.1, z0: Z + z - .4, z1: Z + z + .4, h: .85, mat: 'ahsap' }); this.masa.push([s, X + x, Z + z]); });
     const mM = new THREE.Mesh(mergeGeometries(ma), new THREE.MeshStandardMaterial({ map: doku('ahsap_zemin', 1, 1), color: 0x8d7a5c, roughness: .85 })); mM.castShadow = mM.receiveShadow = true; G.add(mM); C.scene.add(G); }
   basla(hedef, si) { // hedef {x,z,y}: iniş noktası ve uçuş yönü (herkeste aynı)
-    this.kur(); const C = this.C, p = C.player(); this.hedef = hedef; this.r = hedef.r || C.rota(); this.oto = ATLA + this.r[3] / HIZ; this.g.visible = true; C.worldGroup.visible = false; for (const u of C.units.bots) u.rig.root.visible = false;
+    this.kur(); const C = this.C, p = C.player(); this.hedef = hedef; this.r = hedef.r || C.rota(); this.hiz = C.hiz?.() || HIZ; this.oto = ATLA + this.r[3] / this.hiz; this.g.visible = true; C.worldGroup.visible = false; for (const u of C.units.bots) u.rig.root.visible = false;
     this.faz = 'bekle'; this.t0 = performance.now(); this.sn = -1; p.state = 'ground'; p.pos.set(ALAN.x - 4.5 + si * 3, 0, ALAN.z + 6); p.yaw = 0; p.pitch = -0.04;
     this.deneme = []; const n0 = C.loot.length; for (const [s, x, z] of this.masa) if (C.ASSETS[s]) C.spawnLoot('w_' + s, x, z, .82); for (const l of C.loot.slice(n0)) { l.deneme = 1; l.m.userData.halka && (l.m.userData.halka.visible = false); } }
   // süren maça dönüş: uçak bölümü bittiyse doğrudan şehre
@@ -43,7 +43,7 @@ export class Giris {
   bitirBekle() { const C = this.C; for (let i = C.loot.length - 1; i >= 0; i--) if (C.loot[i].deneme) { C.lootSil(C.loot[i]); C.loot.splice(i, 1); } this.g.visible = false; C.worldGroup.visible = true; for (const u of C.units.bots) u.rig.root.visible = true; C.birak(); }
   ucakKur() { const C = this.C, [x, z, y] = this.r, d = this.yon = v(Math.sin(y), 0, Math.cos(y)); this.J = v(x, IRTIFA, z); this.uc = C.normalized('NakliyeUcagi'); this.uc.rotation.order = 'YXZ'; C.scene.add(this.uc); this.sesU = C.loop('ucak_motor', 1);
     this.atildi = false; this.dugme = false; this.uS = -1; const p = C.player(); p.yaw = Math.atan2(-d.x, -d.z); p.pitch = -.22; }
-  konum(t, o = new V()) { return o.copy(this.J).addScaledVector(this.yon, (t - ATLA) * HIZ); }
+  konum(t, o = new V()) { return o.copy(this.J).addScaledVector(this.yon, (t - ATLA) * this.hiz); }
   guncelle(dt) { const C = this.C, p = C.player(); if (this.faz === 'savas') return; const t = this.sure;
     if (this.faz === 'bekle') { const k = Math.max(0, this.bekle - t), sn = Math.ceil(k), e = C.el('geri'); if (sn !== this.sn) { this.sn = sn; e.innerHTML = `<b>${sn}</b><span>saniye sonra uçağa bineceksiniz</span><small>Silahları dene · atışlar can ve istatistiklere sayılmaz${this.ek ? '<br>' + this.ek : ''}</small>`; e.classList.add('on'); if (sn <= 5 && sn > 0) C.play('bos_tetik', null, .7, 1.6); } C.el('karart').style.opacity = kar(this.bekle - .7, this.bekle, t);
       p.hp = 100; const a = p.ammo[p.gun]; if (a && a[1] < 200) a[1] = 200; if (t >= this.bekle) { e.classList.remove('on'); this.bitirBekle(); this.ucakKur(); p.state = 'ucak'; p.vel.set(0, 0, 0); this.faz = 'ucak'; this.t0 += this.bekle * 1000; } return; }

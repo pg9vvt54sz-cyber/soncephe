@@ -73,7 +73,7 @@
   function bagla() { if (bitti || ws && ws.readyState < 2) return; var bu;
     try { bu = ws = ISCI ? new IsciWs(url) : new WebSocket(url); } catch (e) { return retry(); }
     ws.binaryType = 'arraybuffer'; clearTimeout(kurT); kurT = setTimeout(function () { if (bu === ws && !connected) kop(); }, 12000); // kurulamayan ya da karşılanmayan bağlantıda takılıp kalma
-    ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 3, kisi: kisi || undefined }); };
+    ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 4, kisi: kisi || undefined }); };
     ws.onmessage = function (ev) {
       if (bu !== ws) return; sonGel = performance.now(); if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q[0] === 2) { if (macDin) macDin.ikili(ev.data); } else if (q[0] === 1 && q.length > 10 && window.SC_SES.al) window.SC_SES.al(String.fromCharCode.apply(null, q.subarray(1, 10)), q.slice(10)); return; }
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }

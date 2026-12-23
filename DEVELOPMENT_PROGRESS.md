@@ -402,3 +402,26 @@ Genel testler (16 grup) hatasız. Bilinen sınırlar: AUG/Groza/AWM ve yardım s
 | Hız butonu ve çizgisi | Oyunda görünüyordu | Oyunda gizli; yalnız düzenleyicide görünür, yalnız yukarı/aşağı taşınır, yüksekliği hızlı koşunun başladığı yerdir | 9/9 |
 
 Hızlı koşu yalnız yukarı itince açılır; yana ve geriye çekmek açmaz. Gerçek iPhone'da denenmedi.
+
+## v41 – büyük haritalar (2026-12-23)
+
+| | Yıkık Şehir | Yeşil Vadi |
+|---|---|---|
+| Boyut / alan | 8 × 8 km / 64 km² (deniz dahil) | 2 × 2 km / 4 km² (deniz dahil) |
+| Oyuncu | 100 | 52 |
+| Hızlandırılmış deneme maçında süre | 1.722 sn (28,7 dk) | 814 sn (13,6 dk) |
+| Yerleşim | 16 | 10 |
+| Girilebilir ev | 1.933 yeni + 418 eski merkez | 209 |
+| Eşya noktası | 12.550 | 833 |
+| Araç | 141 | 50 |
+| Köprü | 3 | 4 |
+
+- Eski şehir (0,82 × 1,8 km) değişmeden yeni haritanın ortasında duruyor. Eski Yeşil Vadi'nin yerini yeni harita aldı.
+- Ağaç, çalı, taş, çimen, zemin, duvar ve çatı dokuları Poly Haven (CC0); kaynak listesi LISANSLAR.md içinde. Tripo kredisi harcanmadı.
+- Arazi 8 m (şehir) / 4 m (vadi) aralıklı yükseklik verisi; evler ve ağaçlar oyuncu yaklaştıkça kuruluyor. Yerde görüş 500 m sınırında, uçaktan yaklaşık 1.900 m.
+- Sunucu aynı arazi, ev, ağaç, taş ve çit çarpışmasını kullanıyor: harita yükleme 0,14 sn (vadi) / 1,1 sn (şehir), maç adımı ortalama 0,18–0,25 ms.
+- Eşya taraması yalnız yakındakilere bakıyor: şehirde kare başına 0,95 → 0,19 ms (bu makinede).
+- Protokol 4: eski uygulamalar maça giremez, "Oyunu güncelle" ekranı çıkar.
+
+Çevrim içi deneme (gerçek sunucu kodu, iki oyuncu): uçak konumu, atlayış, iniş yüksekliği, uzak köşede takım arkadaşını görme, eşya listesi, silah alma, araç sürme iki haritada da çalıştı.
+Yapılmayanlar: gerçek iPhone/Android'de kare hızı ölçülmedi; haritalar yalnız tarayıcı/uygulama sürümünde, Unity projesinde yok.

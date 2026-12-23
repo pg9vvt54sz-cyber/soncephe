@@ -7,7 +7,7 @@ s='// üretilir: boyut.py\nexport const BOYUT = '+json.dumps(b,separators=(',','
 p=K+'/boyut.js'
 if not os.path.exists(p) or open(p).read()!=s: open(p,'w').write(s)
 a={}
-for d in ('mj','s','img'):
+for d in ('mj','s','img','harita'):
     for kok,_,L in sorted(os.walk(f'{K}/{d}')):
         for f in sorted(L):
             q=f'{kok}/{f}'

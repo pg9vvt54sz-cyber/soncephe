@@ -1,13 +1,15 @@
 // SON CEPHE – harita kaydı ve seçimi. Oyunun kalanı yalnız SEHIR adını kullanır; bu ad seçili haritanın modülüne yönlenir.
-// Yeni harita eklemek: sehir.js / vadi.js ile aynı dışa açılan adları veren bir modül + buraya bir satır + sunucuya <ad>.json.gz.
+// Yeni harita eklemek: sehir.js ile aynı dışa açılan adları veren bir modül + buraya bir satır + sunucuya <ad>.json.gz.
 import { SEHIR_OZEL } from './paketler.js';
 import * as M0 from './sehir.js';
-import * as M1 from './vadi.js';
+import { buyukHarita } from './buyuk.js';
 import * as M2 from './arena.js';
+const B0 = buyukHarita('sehir', M0), B1 = buyukHarita('vadi', null);
+B0.INIS = [[0,-30,0],[-200,180,1.6],[220,-400,3.1],[20,660,0],[-2350,-2350,0.79],[-420,3180,3.01],[2480,-2720,-0.74],[780,-2380,-0.32],[2450,2250,-2.31],[-2620,300,1.68],[1480,-760,-1.1],[-1500,1500,2.36],[2820,-520,-1.39],[-900,-2820,0.31],[1330,1250,-2.33],[-2900,-950,1.25],[-2350,2420,2.37],[1180,2780,-2.74],[-1330,-1230,0.82]]; B1.INIS = [[60,60,-2.36],[-120,-520,0.23],[-560,120,1.78],[-640,720,2.41],[330,690,-2.7],[470,-590,-0.67],[-640,-480,0.93],[690,80,-1.69],[-200,440,2.71],[700,520,-2.21]]; // sunucudaki listeyle aynı
 export const HARITALAR = {
-  sehir: { m: M0, ad: 'Yıkık Şehir', acik: '824 m × 1,8 km · 16 bölge · hep gündüz · daralan bölge, 25 dk', img: 'img/harita.jpg', WORLD: 824, HALFZ: M0.HALFZ, sis: 1, bolge: 1, yukle: 'Şehir', haric: ['Traktor'] },
-  vadi: { m: M1, ad: 'Yeşil Vadi', acik: '900 m × 900 m · 14 bölge · hep gündüz · daralan bölge, 15 dk', img: 'img/harita_vadi.jpg', WORLD: M1.WORLD, HALFZ: M1.HALFZ, sis: 1.2, gunduz: 1, bolge: 1, temiz: 1, dis: 0, yukle: 'Yeşil Vadi',
-    haric: SEHIR_OZEL },
+  sehir: { m: B0, ad: 'Yıkık Şehir', acik: '8 × 8 km · 100 oyuncu · yaklaşık 30 dakika · 16 bölge', img: 'img/harita.jpg', WORLD: 8000, HALFZ: 4000, sis: 1.25, bolge: 1, dis: 0, ucak: 110, dropSon: 1560, yukle: 'Şehir', haric: ['Traktor'] },
+  vadi: { m: B1, ad: 'Yeşil Vadi', acik: '2 × 2 km · 52 oyuncu · yaklaşık 15 dakika · 10 bölge', img: 'img/harita_vadi.jpg', WORLD: 2000, HALFZ: 1000, sis: 1.25, gunduz: 1, bolge: 1, temiz: 1, dis: 0, ucak: 58, yukle: 'Yeşil Vadi',
+    haric: [...new Set([...SEHIR_OZEL, 'Traktor', 'Uzak', 'Kum_Torbasi_Siper_1', ...['Agac', 'Askeri', 'Bitki', 'Esya', 'Mobilya', 'Sokak', 'Yikinti'].map(k => 'Kit_' + k)])] },
   arena: { m: M2, ad: 'Kum Kale', acik: '8’e 8 · 5 dakikalık turlu arena · para ve satın alma · çok tur alan kazanır', img: 'img/harita_arena.jpg', WORLD: M2.WORLD, HALFZ: M2.HALFZ, sis: 1.2, gunduz: 1, bolge: 0, temiz: 1, dis: 0, arena: 1, yukle: 'Kum Kale',
     haric: ['Kopek', 'Harabe_Apt_1', 'Harabe_Apt_2', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1', 'Helikopter_Enkaz_1', 'Ucak_Parca_1', 'Kum_Torbasi_Siper_1', 'ZirhliArac', 'AskeriKamyon', 'Toros', 'Motosiklet', 'NakliyeUcagi', 'Helikopter', 'Traktor', 'Uzak', 'Ganimet_Sandigi', ...['Agac', 'Askeri', 'Bitki', 'Doga', 'Esya', 'Mobilya', 'Sokak', 'Yikinti'].map(k => 'Kit_' + k)] } };
 let A = 'sehir';

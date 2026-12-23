@@ -343,7 +343,7 @@ export function kur(d) {
   D = d; R = tohumla(TOHUM); mesKur();
   kitleriTara(); levhaKur(); anaYollar();
   const BL = bolgelerKur({ ra, ri, sec, olas, K, koy, koyA, kutuG, yapiG, ayir, moloz, agac, cim, cali, serp, ates, duman, yanik, boyaR, boyaD, halka, altBol, kaldirimEsya, cevreDuvar, cadir, cit, parseller, ev, bina, mahalleParsel, nokta, model, SOLUK, ARABA_R, YOL, CIZGI, PARKLAR, OZEL, EVLER, ANA_X, ANA_Z, GEN_X, D: () => D });
-  BL.demiryolu(); BL.viyaduk(); sinirDuvari();
+  BL.demiryolu(); BL.viyaduk(); if (!D.duvarsiz) sinirDuvari();
   for (const j of [2, 3, 4, 5, 1, 0, 6, 7]) for (let i = 0; i < NX - 1; i++) { const B = { x0: ANA_X[i] + GEN_X[i] / 2, x1: ANA_X[i + 1] - GEN_X[i + 1] / 2, z0: j === 6 ? RAY_Z[1] + 2 : ANA_Z[j] + GEN_Z[j] / 2, z1: ANA_Z[j + 1] - GEN_Z[j + 1] / 2, tip: PLAN[j][i], i, j }, t = B.tip;
     if (KARMA[t]) BL.karma(B, KARMA[t]); else if (t === 'orman' || t === 'yanikorman') BL.orman(B, t === 'yanikorman'); else if (t === 'stadyum') BL.stadyum(B); else if (t === 'gar') BL.gar(B); else if (t === 'merkez') merkez(B, i === 1 && j === 4); else if (t === 'apartman') apartman(B); else if (t === 'mahalle') mahalle(B); else if (t === 'sanayi') sanayi(B, j); else if (t === 'park') park(B); else if (t === 'yanik') yanikCadde(B); else if (t === 'us') askeriUs(B);
     else if (j === 4) mahalle(B, (x, z) => { const [dd] = izUzak(x, z); return dd < 24 ? 1 : dd < 60 ? 0.5 : 0.2; }); else ucakAlani(B); }
@@ -355,6 +355,7 @@ export function kur(d) {
   ARAC_YER.push(['ZirhliArac', ANA_X[1] + 4, 60, 0], ['AskeriKamyon', ANA_X[3] - 4, -150, Math.PI], ['AskeriKamyon', -110, ANA_Z[3] + 4, Math.PI / 2], ['ZirhliArac', -100, ANA_Z[5] - 4, Math.PI / 2], ['ZirhliArac', 300, ANA_Z[3] + 4, Math.PI / 2], ['AskeriKamyon', -300, ANA_Z[5] + 4, Math.PI / 2], ['ZirhliArac', -110, ANA_Z[1] + 4, Math.PI / 2], ['AskeriKamyon', ANA_X[1] + 4, -520, 0], ['ZirhliArac', ANA_X[3] - 4, -770, 0], ['ZirhliArac', ANA_X[1] - 4, 540, 0], ['AskeriKamyon', 120, ANA_Z[7] - 4, Math.PI / 2], ['ZirhliArac', ANA_X[3] + 4, 780, 0], ['ZirhliArac', ANA_X[4] - 4, 120, 0], ['ZirhliArac', ANA_X[0] + 4, 120, Math.PI],
     // sivil araçlar: yol kenarında, evlerin önünde (modeli yüklü değilse oyun atlar)
     ['Toros', ANA_X[1] + 5, -60, 0], ['Taksi', ANA_X[2] + 8.5, 130, Math.PI], ['Motosiklet', ANA_X[1] - 5, 250, 0], ['Toros', -320, ANA_Z[5] + 5, Math.PI / 2], ['Taksi', 90, ANA_Z[4] + 7, Math.PI / 2], ['Motosiklet', 60, ANA_Z[3] - 5, Math.PI / 2], ['Toros', ANA_X[3] + 5, 480, Math.PI], ['Taksi', -60, ANA_Z[7] + 5, Math.PI / 2], ['Motosiklet', ANA_X[2] - 8.5, 760, 0], ['Toros', -290, ANA_Z[1] - 5, Math.PI / 2], ['Taksi', ANA_X[1] + 5, -700, 0], ['Motosiklet', 300, ANA_Z[1] + 5, Math.PI / 2], ['Toros', ANA_X[2] - 8.5, -460, 0], ['Motosiklet', ANA_X[0] + 5, 600, 0], ['Taksi', ANA_X[3] - 5, -330, 0], ['Motosiklet', -90, ANA_Z[8] - 5, Math.PI / 2]);
+  D.ekYer?.({ model, koy }); // büyük haritada şehrin çevresindeki enkaz ve yıkıntılar
   const evler = D.evleriBitir(); // birleştirilmiş ev ağları; mobilyalar D.mobilya listesinde
   mobilyaKoy(); zeminKur(); yolKur(); suKur(); yapiKur(); parcalariKur(evler); efektKur(); lambaKur();
   for (const [ad, a] of YER) SAYIM[ad] = a.length;
@@ -370,7 +371,7 @@ function mobilyaKoy() { if (!D.mobilya) return; for (const f of D.mobilya) { con
 
 // ------------------------------------------------------------------ zemin, yol, kaldırım, yapı ağları
 function gurultu(g, n, taban, v, adet) { g.fillStyle = taban; g.fillRect(0, 0, n, n); for (let i = 0; i < adet; i++) { const c = Math.random() * v - v / 2, s = Math.random() * 3 + 1; g.fillStyle = `rgba(${c > 0 ? 255 : 0},${c > 0 ? 255 : 0},${c > 0 ? 255 : 0},${Math.abs(c) / 255})`; g.fillRect(Math.random() * n, Math.random() * n, s, s); } }
-function zeminKur() { const G = D.WORLD + 400, GZ = 2 * HALFZ + 400, N = 512, NY = Math.round(N * GZ / G), c = document.createElement('canvas'); c.width = N; c.height = NY; const g = c.getContext('2d'), kS = N / G, X = v => (v + G / 2) * kS, Z = v => (v + GZ / 2) * NY / GZ;
+function zeminKur() { const G = D.duvarsiz ? 836 : D.WORLD + 400, GZ = D.duvarsiz ? 1812 : 2 * HALFZ + 400, N = 512, NY = Math.round(N * GZ / G), c = document.createElement('canvas'); c.width = N; c.height = NY; const g = c.getContext('2d'), kS = N / G, X = v => (v + G / 2) * kS, Z = v => (v + GZ / 2) * NY / GZ;
   g.fillStyle = '#000'; g.fillRect(0, 0, N, NY); g.globalCompositeOperation = 'lighter'; const RNK = ['255,0,0', '0,255,0', '0,0,255'];
   const rr = tohumla(77); for (let i = 0; i < 860; i++) { g.fillStyle = `rgba(255,0,0,${0.1 + rr() * 0.3})`; g.beginPath(); g.arc(rr() * N, rr() * NY, 2 + rr() * 9, 0, 7); g.fill(); }
   for (const b of BOYA) { if (b[6]) { g.fillStyle = `rgba(${RNK[b[0]]},${b[5]})`; g.fillRect(X(b[1]), Z(b[3]), (b[2] - b[1]) * kS, (b[4] - b[3]) * kS); } else { const x = X(b[1]), z = Z(b[2]), r = Math.max(1.2, b[3] * kS), gr = g.createRadialGradient(x, z, r * 0.35, x, z, r); gr.addColorStop(0, `rgba(${RNK[b[0]]},${b[4]})`); gr.addColorStop(1, `rgba(${RNK[b[0]]},0)`); g.fillStyle = gr; g.fillRect(x - r, z - r, r * 2, r * 2); } }

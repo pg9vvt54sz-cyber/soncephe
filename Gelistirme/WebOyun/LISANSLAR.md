@@ -250,3 +250,42 @@ LiveKit sunucusu ve istemcisi: Apache 2.0 (`lib/livekit-client.LICENSE`).
 - Basis Universal çözücü (`lib/x/libs/basis/`) ve modelleri hazırlayan KTX-Software (toktx 4.3.2, Khronos Group): Apache License 2.0. `ktx-parse` (Don McCurdy) ve `zstddec`: MIT (zstd: BSD-3-Clause).
 - meshoptimizer çözücüsü (`lib/x/libs/meshopt_decoder.module.js`, Arseny Kapoulkine): MIT. `KTX2Loader.js`, `WorkerPool.js`: three.js, MIT.
 - Kendi sunucumuzdaki ve uygulamalardaki `.glb` dosyaları yukarıda lisansı yazılı modellerin sıkıştırılmış hâlidir; modeller değiştirilmemiştir.
+
+
+## v41 – büyük haritalar (ağaç, çalı, taş, zemin, duvar, çatı, gökyüzü)
+`harita/d/` klasöründeki dokular ve ağaç/taş modelleri aşağıdaki Poly Haven içeriklerinden küçültülerek hazırlanmıştır. Hepsi CC0 1.0 (ticari kullanım serbest).
+
+| İçerik | Kaynak | Yapan | Lisans |
+|---|---|---|---|
+| asphalt_02 | https://polyhaven.com/a/asphalt_02 | Rob Tuytel | CC0 |
+| brick_wall_006 | https://polyhaven.com/a/brick_wall_006 | Jan Burghardt | CC0 |
+| clay_roof_tiles_02 | https://polyhaven.com/a/clay_roof_tiles_02 | Amal Kumar | CC0 |
+| concrete_floor_damaged_01 | https://polyhaven.com/a/concrete_floor_damaged_01 | Rob Tuytel | CC0 |
+| damaged_plaster | https://polyhaven.com/a/damaged_plaster | Amal Kumar | CC0 |
+| dead_tree_trunk_02 | https://polyhaven.com/a/dead_tree_trunk_02 | Jenelle van Heerden, Rico Cilliers | CC0 |
+| dry_mud_field_001 | https://polyhaven.com/a/dry_mud_field_001 | Rob Tuytel, Rico Cilliers | CC0 |
+| fern_02 | https://polyhaven.com/a/fern_02 | Rob Tuytel, Rico Cilliers | CC0 |
+| fir_sapling_medium | https://polyhaven.com/a/fir_sapling_medium | Rob Tuytel, Rico Cilliers | CC0 |
+| forest_ground_04 | https://polyhaven.com/a/forest_ground_04 | Rob Tuytel, Rico Cilliers | CC0 |
+| forrest_ground_01 | https://polyhaven.com/a/forrest_ground_01 | Rob Tuytel | CC0 |
+| grass_medium_02 | https://polyhaven.com/a/grass_medium_02 | Rico Cilliers | CC0 |
+| island_tree_02 | https://polyhaven.com/a/island_tree_02 | Rob Tuytel, Rico Cilliers | CC0 |
+| kloofendal_38d_partly_cloudy_puresky | https://polyhaven.com/a/kloofendal_38d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 |
+| kloofendal_48d_partly_cloudy_puresky | https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky | Greg Zaal, Jarod Guest | CC0 |
+| namaqualand_boulder_02 | https://polyhaven.com/a/namaqualand_boulder_02 | Greg Zaal, Rico Cilliers | CC0 |
+| namaqualand_boulder_04 | https://polyhaven.com/a/namaqualand_boulder_04 | Jenelle van Heerden | CC0 |
+| painted_plaster_wall | https://polyhaven.com/a/painted_plaster_wall | Amal Kumar | CC0 |
+| rock_face_03 | https://polyhaven.com/a/rock_face_03 | Dario Barresi, Rico Cilliers | CC0 |
+| rock_moss_set_01 | https://polyhaven.com/a/rock_moss_set_01 | Kless Gyzen | CC0 |
+| roof_slates_02 | https://polyhaven.com/a/roof_slates_02 | Rob Tuytel | CC0 |
+| rough_plaster_brick_04 | https://polyhaven.com/a/rough_plaster_brick_04 | Rob Tuytel | CC0 |
+| shrub_02 | https://polyhaven.com/a/shrub_02 | Rico Cilliers | CC0 |
+| shrub_04 | https://polyhaven.com/a/shrub_04 | Rico Cilliers | CC0 |
+| stone_wall_04 | https://polyhaven.com/a/stone_wall_04 | Amal Kumar | CC0 |
+| tree_small_02 | https://polyhaven.com/a/tree_small_02 | Rico Cilliers | CC0 |
+| tree_stump_01 | https://polyhaven.com/a/tree_stump_01 | Rob Tuytel | CC0 |
+| weathered_planks | https://polyhaven.com/a/weathered_planks | Dario Barresi, Dimitrios Savva | CC0 |
+| weed_plant_02 | https://polyhaven.com/a/weed_plant_02 | Rob Tuytel, Rico Cilliers | CC0 |
+| withered_grass | https://polyhaven.com/a/withered_grass | Charlotte Baglioni | CC0 |
+
+Arazi, yollar, yerleşimler, evlerin gövdeleri ve kale (arazi.js, buyuk.js, evler.js ve harita/*.bin): SON CEPHE için kodla üretilmiş özgün çalışmalar.
