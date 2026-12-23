@@ -9,7 +9,7 @@ Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te den
 | 4 çekirdekte en çok 12 maç açılıyordu, 1.000 oyuncu sığmıyordu | Sınır işlemci ve belleğe göre hesaplanıyor (56 maç), gerçek yükü izleyen koruma var | 1.000 oyuncu, 26 maç, 0 takılma |
 | Koruma tek maçta bile oyuncuyu sıraya alabilirdi (yedek ya da derleme işlemciyi doldurunca) | Yalnız maç sayısı çekirdek sayısına ulaşınca devreye giriyor | 21/21 |
 | Elenip yeniden giren oyuncular az kişili maçlar açtırıyor, sunucu 300 oyuncuyla doluyordu | Sunucunun maç yeri %40'ı geçince yeni maç 40 yerine en çok 80 saniye bekleyip daha çok oyuncu toplar | 6/6 |
-| Birinci şahıs kolları yeniden kurulunca eski kopya bellekte kalıyordu | Eski kopya siliniyor | bellek testi sürüyor |
+| Birinci şahıs kolları yeniden kurulunca eski kopya bellekte kalıyordu | Eski kopya siliniyor | Maç ekranı 39/39, bomba 15/15; kazanılan bellek ayrıca ölçülmedi |
 | İkinci maç sunucusu kendi kurallarıyla çalışıyordu | Kurallar ana sunucudan geliyor, farklı oyun sürümü reddediliyor | 21/21 |
 | Zayıf hatta karşı oyuncu donup sıçrıyordu | Geciken paketten sonra yumuşak yetişiyor | Zayıf 4G'de donuk kare %3,19 → %0,46 |
 | Gölge ve dürbün çiziminde aynı malzeme karede 36 kez yeniden seçiliyordu | Ayrı malzemeler | 36 → 4 |

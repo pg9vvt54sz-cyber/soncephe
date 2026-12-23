@@ -18,7 +18,7 @@ Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testleri
 | Hareket çarkı | 10/10 |
 | İki oyuncu | 15/15 |
 | Dolarken uzayan bekleme | 6/6 |
-| 10 maç bellek | bellek testi sürüyor |
+| 10 maç bellek | 9/10. JS belleği, doku, sahne, ses ve dinleyici artmıyor; geometri sayısı 1. maçta 41, 10. maçta 98 (20 maçlık tekrar sürüyor) |
 | Bütün düğmelere basma (667×375 ve 1280×720) | 0 sayfa hatası; profil envanterinde iki uzun kıyafet adı kısaltılıyor |
 | Silah tutuşu | 6 karakter, 528 durum, en çok 9,8 mm |
 | Kötü hat benzetimi | 4 hattan 3'ü sınırın içinde; çok kötü hatta hâlâ sıçrama var |
