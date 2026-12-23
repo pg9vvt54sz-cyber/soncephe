@@ -2,6 +2,24 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 36
+
+| Test | Sonuç |
+|---|---|
+| Sunucu: birim, hatalar, sıra, bozuk veri | 9/9, 9/9, 5/5, 10/10 |
+| Genel sıralama birim | 6/6 |
+| Ajans | 94/94 |
+| Lobi: at, devret, davet, isim | 40/40 |
+| Lobi yerleşimi, 4 kişi, 640×300 – 1280×720 | çakışma yok |
+| KOŞ butonu, gerçek dokunma olayları | 7/7 |
+| Telefon ölçümü: sunucu ve maç içi | 4/4, 3/3 |
+| Maç ekranı (844 ve 667) | 39/39, 39/39 |
+| İki oyuncu, iki oyuncu bomba, bomba, çark | 15/15, 17/17, 15/15, 10/10 |
+| Arena, bilgisayar, çentik, sesli konuşma | 17/17, 35/35, 12/12, 20/20 |
+| Bütün düğmelere basma (667×375 ve 1280×720) | 0 sayfa hatası |
+
+Kadın karakterde yeni koşu duruşu ayrıca görüntülenmedi. Gerçek telefonda deneme yapılmadı.
+
 ## Sürüm 35
 
 | Test | Sonuç |

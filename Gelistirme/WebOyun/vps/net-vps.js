@@ -156,6 +156,7 @@
     ses: function () { return req({ t: 'ses' }); },
     yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar
     sikayet: function (gid, neden) { return req({ t: 'sikayet', gid: gid, neden: neden }); },
+    olc: function (o) { send(Object.assign({ t: 'olc' }, o)); }, // akıcılık ölçümü (olcum.js)
     kisi: function (k) { kisi = k; send(Object.assign({ t: 'kisi' }, k)); },
     // maç: istek (ara/iptal/bagla/birak), olay gönderimi, konum paketi, dinleyici { olay, ikili, baglandi, koptu }
     mac: function (o) { return req(Object.assign({ t: 'mac' }, o)); }, m: function (o) { if (connected) send(Object.assign({ t: 'm' }, o)); }, konum: function (b) { if (connected && ws.bufferedAmount < 4000) { ws.send(b); return true; } return false; }, dinle: function (d) { macDin = d; }, bagli: function () { return connected; }

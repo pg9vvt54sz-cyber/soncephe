@@ -20,7 +20,7 @@ export class Kalite {
       if (this.yeniAcildi) { this.yeniAcildi = false; this.bekle = Math.min(160, this.bekle * 2); } // yükseltme tutmadı: bir daha daha geç dene
       this.iyi = 0; if (this.bas < 0) { this.bas = this.i; this.basFps = fps; }
       else if (this.i - this.bas >= DENEME) { if (fps < this.basFps * KAZANC) { const b = this.bas; this.bas = -1; this.kilit = this.kilitSure; this.kilitSure = Math.min(480, this.kilitSure * 2); this.gec(b); return; } this.bas = this.i; this.basFps = fps; }
-      if (this.i < BASAMAK.length - 1) this.gec(this.i + 1);
+      if (this.i < BASAMAK.length - 1) this.gec(Math.min(BASAMAK.length - 1, this.i + (fps < hedef * .6 ? 2 : 1))); // çok yavaşsa iki basamak birden
     } else { this.bas = -1; if (fps >= hedef * IYI) { if (++this.iyi >= 2) this.yeniAcildi = false; if (this.i > 0 && this.iyi >= this.bekle) { this.gec(this.i - 1); this.yeniAcildi = true; } } else this.iyi = 0; }
   }
 }

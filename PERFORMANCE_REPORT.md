@@ -1,6 +1,17 @@
-# SON CEPHE – Performans raporu (sürüm 35)
+# SON CEPHE – Performans raporu (sürüm 36)
 
 **Gerçek telefonda FPS, sıcaklık, RAM ve pil ölçülmedi. Canlı VPS'e yük testi yapılmadı.** Bütün sayılar 4 çekirdekli, 16 GB bellekli bulut bilgisayarında alındı.
+
+## Sürüm 36: ekran kartı yükü
+
+Aynı kare yazılımla çizildi (844×390). Bu sayılar telefon FPS'i değildir, yalnız iki yöntemi karşılaştırır.
+
+| Kare | Önce | Sonra | Görüntü farkı |
+|---|---|---|---|
+| Gündüz, şehir | 358 ms | 323 ms | %0,6 |
+| Gece, gözlük açık | 320 ms | 334 ms | %0,3 |
+
+Ölçümler başka testler çalışırken alındı, birkaç yüzdelik oynama olabilir. Gündüz kazanç var, gece yok. Kasmanın telefonda ne kadar azaldığı ölçülmedi; oyun artık maçtaki kare hızını kendi sunucusuna bildiriyor (`/saglik` içindeki `telefon`).
 
 ## Sunucu: 10 oyuncudan 2.000 oyuncuya
 

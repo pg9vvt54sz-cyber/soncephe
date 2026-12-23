@@ -25,15 +25,15 @@ export function cihazDuzey(B) {
   else { d = /NVIDIA|GeForce|Quadro|Radeon (RX|Pro)|Apple M\d/i.test(g) ? 5 : /Iris|Arc|Radeon|AMD/i.test(g) ? 3 : /Intel|UHD|HD Graphics/i.test(g) ? 2 : 3; if (/GT [67]\d\d|GeForce (MX1|[2-8]\d\dM? )/i.test(g)) d = 2; neden = g.replace(/^ANGLE \(([^,]*, )?/, '').slice(0, 44) || 'bilgisayar'; }
   const sinir = (s, n) => { if (d > s) { d = s; neden += ' · ' + n; } };
   if (B.mem) sinir(B.mem <= 2 ? 0 : B.mem <= 3 ? 1 : B.mem <= 4 && B.dokunma ? 2 : B.mem <= 4 ? 3 : 5, `${B.mem} GB bellek`); if (B.cekirdek && B.cekirdek <= 4 && !B.ios) sinir(B.dokunma ? 1 : 3, B.cekirdek + ' çekirdek');
-  return { d, neden };
+  return { d, neden, bas: B.ios && d === 3 && B.kisa < 700 ? 2 : d }; // bas: ilk maçın düzeyi. iPhone X–11 sınıfı Dengeli başlar, maç rahat geçerse HD'ye çıkar
 }
 export const cihazBilgi = (gl, dokunma) => ({ gpu: gpuAdi(gl), mem: +navigator.deviceMemory || 0, cekirdek: navigator.hardwareConcurrency || 0, dokunma, ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1), kisa: Math.min(screen.width, screen.height), uzun: Math.max(screen.width, screen.height), dpr: devicePixelRatio });
 
 // Otomatik: başlangıç düzeyi + ısınma/uzun yavaşlama takibi. Maç içinde yalnız İNER (en çok bir kez/dk, iki kademe); çıkış ancak yeni maçta ve bir önceki maç rahat geçtiyse denenir: titreşim olmaz.
 export class Otomatik {
-  constructor(C) { this.C = C; const k = C.store.get('otoDuzey', null), taze = k && Date.now() - k.t < 864e5 && k.c === C.cihaz.d; this.d = taze ? Math.min(C.cihaz.d, Math.max(0, k.d | 0)) : C.cihaz.d; this.macBasi(true); }
+  constructor(C) { this.C = C; const k = C.store.get('otoDuzey2', null), taze = k && Date.now() - k.t < 864e5 && k.c === C.cihaz.d; this.d = taze ? Math.min(C.cihaz.d, Math.max(0, k.d | 0)) : Math.min(C.cihaz.d, C.cihaz.bas ?? C.cihaz.d); this.macBasi(true); }
   macBasi(ilk) { if (!ilk && this.d < this.C.cihaz.d && this.rahat) this.yaz(this.d + 1); this.rahat = false; this.kotu = 0; this.iyi = 0; this.bekle = 25; this.ilk = 0; this.n = 0; this.indi = 0; this.once = 0; }
-  yaz(d) { this.d = d; this.C.store.set('otoDuzey', { d, t: Date.now(), c: this.C.cihaz.d }); }
+  yaz(d) { this.d = d; this.C.store.set('otoDuzey2', { d, t: Date.now(), c: this.C.cihaz.d }); }
   // kalite.js her pencerede (≈1,5 sn) bildirir: fps, hedef, sonuna gelindi mi (çözünürlük artık kısılamıyor ya da kısmak işe yaramıyor)
   olc(sure, fps, hedef, dayandi) {
     if ((this.bekle -= sure) > 0) return false; const o = fps / hedef; if (this.n < 20) { this.ilk += o; this.n++; }

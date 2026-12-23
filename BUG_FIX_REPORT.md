@@ -2,6 +2,17 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 36
+
+| Hata | Düzeltme |
+|---|---|
+| Gündüz sönük duran 4 sokak lambası, fener ve namlu ışığı her pikselde hesaplanıyordu | Sönük ve menzil dışı ışık atlanıyor (`web/isik.js`) |
+| Güneşe arkası dönük yüzeylerde gölge haritası boşuna okunuyordu | Okuma atlanıyor |
+| Otomatik grafik, çözünürlüğü telefonda belli bir sınırın altına indiremiyordu | Sınır düşürüldü |
+| Ekran boyutu değişince lobideki karakterler ve isimler eski yerinde kalıyordu | Lobi kamerası yeniden hesaplanıyor |
+| Silahla koşu gereğinden hızlıydı; çubuğu yukarı çekmek hızlı koşuya kilitliyordu | Hız ayrıldı, silahlıyken kilit yalnız KOŞ butonunda |
+| 4 kişilik lobide isimler butonların üstüne biniyordu | Yerleşim ekran boyutuna göre ayarlandı |
+
 ## Sürüm 35
 
 | Sorun | Düzeltme | Kanıt |

@@ -83,6 +83,7 @@ function roomLeave(c, name, koptu) { const r = rooms.get(name); c.rooms.delete(n
 // odadan atma (sosyal.js › at): ses odasındaki jetonu da geçersiz olur; eski istemciler boş liste alınca tek kalır
 function odadanAt(o, r) { for (const n of [...o.rooms]) if (rooms.get(n) === r) { (r.atilan ||= new Set()).add(o.gid); roomLeave(o, n); send(o, { t: 'peers', room: n, peers: [] }); if (LK?.acik) LK.cikar('p-' + n.slice(6), o.gid); } }
 const SOS = new Sosyal(DATA, { H, acik, send, odadanAt, oda: c => parti(c), arkadas: (a, b) => gidler(players[kart.get(a)]?.fr, 60).includes(b) && gidler(players[kart.get(b)]?.fr, 60).includes(a), yeniden: g => { const c = acik.get(g); if (c) tazele(c); } });
+const OLC = new (require('./olcum.js').Olcum)(DATA); // telefonlardan akıcılık ölçümü
 const RK = H.rk = new Rank(DATA, { H, acik, gunluk: t => console.log(new Date().toISOString().slice(0, 19), t), engelli: (a, b) => SOS.engelli(a, b), bildir: (g, m) => { const c = acik.get(g); if (!c) return; if (c.kisi) c.kisi.kd = m.kn1; send(c, m); tazele(c); }, sezonBitti: () => { for (const c of acik.values()) send(c, { t: 'rk', k: 'sezon' }); }, // rütbe, sezon, sıralama, çerçeve
   cerDegisti: c => { if (c.kisi) c.kisi.ds = KDM.kodTemiz(c.kisi.ds, c.hesap.prof, SOS.ozelMi(c.gid)); for (const g of ilgililer(c)) tazele(acik.get(g)); tazele(c); } });
 const parti = c => { for (const n of c.rooms) return rooms.get(n); return null; };
@@ -131,7 +132,7 @@ async function api(req, res, ad) { const o = req.headers.origin, B = { 'Content-
   const [k, g] = r; if (!uyg) { const guv = req.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''; if (g.yt) { B['Set-Cookie'] = `sc_yt=${g.yt}; Path=/api; HttpOnly; SameSite=Strict; Max-Age=15552000${guv}`; delete g.yt; } else if (ad === 'cikis' || (ad === 'yenile' && k === 401 && g.hata !== 'ban')) B['Set-Cookie'] = `sc_yt=; Path=/api; HttpOnly; SameSite=Strict; Max-Age=0${guv}`; } return son(k, g); }
 const server = http.createServer((req, res) => {
   const u = String(req.url).split('?')[0]; if (u.startsWith('/api/')) return void api(req, res, u.slice(5));
-  if (u === '/saglik') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ ok: true, cevrimici: acik.size, hesap: H.gid.size, bellekMB: Math.round(process.memoryUsage().rss / 1e6), ses: !!LK?.acik, gecikmeMs: { orta: Math.round(GEC.mean / 1e6), enCok: Math.round(GEC.max / 1e6) }, mac: M.ozet() })); }
+  if (u === '/saglik') { res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); return res.end(JSON.stringify({ ok: true, cevrimici: acik.size, hesap: H.gid.size, bellekMB: Math.round(process.memoryUsage().rss / 1e6), ses: !!LK?.acik, gecikmeMs: { orta: Math.round(GEC.mean / 1e6), enCok: Math.round(GEC.max / 1e6) }, mac: M.ozet(), telefon: OLC.ozet() })); }
   if (req.method !== 'GET' && req.method !== 'HEAD' && req.method !== 'OPTIONS') { res.writeHead(405); return res.end(); }
   serveStatic(req, res);
 });
@@ -169,6 +170,7 @@ wss.on('connection', (ws, req) => {
       case 'mac': { if (m.is === 'iptal') { const p = parti(c); for (const o of p && p.lider === c.gid ? p : [c]) if (!o.mac) M.cik(o); return ack(true); } if (m.is === 'bagla') { return void M.bagla(c).then(ok => ok ? ack(true) : ack(false, 'yok', 'Maç sona ermiş')); } if (m.is === 'birak') { return void M.bagla(c, 1).then(() => ack(true)); }
         if (m.is !== 'ara') return; if (c.mac) return ack(false, 'macta', 'Zaten maçtasın'); const P = parti(c), L = P ? [...P] : [c], boy = m.hr === 'arena' ? 4 : { tekli: 1, ikili: 2, manga: 4 }[m.mod]; if (!boy) return ack(false, 'mod', 'Geçersiz maç türü'); if (P && P.lider !== c.gid) return ack(false, 'lider', 'Maçı takım lideri başlatır'); if (L.length > boy) return ack(false, 'boy', `Takımın ${L.length} kişi: bu maç türü en çok ${boy} kişilik`); if (L.some(o => o.mac)) return ack(false, 'macta', 'Takım arkadaşın hâlâ maçta'); const h = L.find(o => o !== c && !o.pres.get([...c.rooms][0])?.hz); if (h && !m.zorla) return ack(false, 'hazir', `${h.kisi.n} hazır değil`);
         return void Promise.all(L.map(o => M.terk(o.gid))).then(() => ack(M.gir(L, m.mod, !!m.doldur, m.hr === 'vadi' || m.hr === 'arena' ? m.hr : 'sehir'))); }
+      case 'olc': { OLC.al(c.gid, m); return; } // telefondan akıcılık ölçümü → olcum.js
       case 'yz': return SOS.mesaj(c, m, ack); // yazışma, engelleme, son oynananlar, liderlik devri → sosyal.js
       case 'rk': return RK.mesaj(c, m, ack); // rütbe, sezon, sıralama, çerçeve seçimi → rank.js
       case 'aj': return AJ.mesaj(c, m, ack); // ajanslar → ajans.js (yetki orada denetlenir)

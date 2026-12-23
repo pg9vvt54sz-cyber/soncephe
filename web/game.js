@@ -26,7 +26,7 @@ import { pencereKur } from './pencere.js';
 import { surumKur } from './surum.js';
 import { BOYUT, DIGER } from './boyut.js';
 import { kiyi as VADI_KIYI } from './vadi.js'; import { SEHIR, HARITALAR, haritaAc, haritaTemiz, haritaBilgi, modelBirak } from './haritalar.js';
-import { Kalite } from './kalite.js';
+import { Kalite } from './kalite.js'; import { olcumKur } from './olcum.js';
 import { DUZEY, OTO, ULTRA, FPS, eskiDuzey, yakinFps, duzeyTemiz, cihazDuzey, cihazBilgi, Otomatik, KareSinir, HzOlcer } from './duzey.js';
 import { KITLER } from './kitveri.js';
 import { dokuYukle, dokuBirak } from './doku.js';
@@ -52,7 +52,7 @@ import { Takim, evTemiz } from './takim.js';
 import { Giris, BEKLE, rota } from './giris.js';
 import { Bellek, bellekKur, sirada, glbAc, modelHafiflet, kirp, Bekci } from './bellek.js';
 import { izinIste, izinAcik } from './izin.js';
-import { TON, kaskAyir, gozlukGuncelle, pozlama, macSaat } from './gece.js';
+import { golgeTuru } from './isik.js'; import { TON, kaskAyir, gozlukGuncelle, pozlama, macSaat } from './gece.js';
 import { modelIndir, toplam, inen } from './yukle.js';
 import { modelAc, modelYol } from './ikili.js';
 import { havuzKur } from './havuz.js';
@@ -97,7 +97,8 @@ const _st = store.get('ayarlar', {});
 const settings = Object.assign({ sesDuzey: 1, mikDuzey: 1, adimVol: 0.9, aracVol: 0.9, muzikVol: 0.5, uiVol: 0.7, hopKapali: false, kanal: 'takim', sesMod: 'surekli', mod: 'manga', doldur: true, vertMul: 1, invert: false, gyroMode: 'kapali', gyroInvX: false, gyroInvY: false, gtab: 'savas', ...GFX_DEF,
   hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, gorme: false, tirman: true, aimMode: 'dokun', leanAds: true, kosHas: 45, bellek: false, startCam: 'tpp', rotMap: true, kontrolT: 'oto', fareHiz: 1, fareHam: false, tusGoster: true, pcButon: false, tus: {},
   zoomS: { x6: 6, x8: 8 }, btnScale: 1, btnAlpha: 0.85, joySize: 1, vol: 0.8, sfxVol: 1, ambVol: 0.8, hudP: null }, _st); settings.muted = false; settings.sesDuzey = Math.min(1, settings.sesDuzey ?? 1); // hoparlör artık yalnız oyuncu seslerini kapatır
-if (_st.gv !== 35) { if (_st.gv === 28) for (const k of ['gfxS', 'gfxL']) settings[k] = eskiDuzey(_st[k]); else { settings.gfxS = settings.gfxL = OTO; settings.bellek = false; } settings.gv = 35; }
+const gvGec = (v, gv) => { v = gv === 36 || gv === 35 ? duzeyTemiz(v) : gv === 28 ? eskiDuzey(v) : OTO; return gv !== 36 && TOUCH && v >= 4 ? OTO : v; }; // v36: telefonda HDR ve Ultra HD seçili kalmışsa bir kez Otomatik'e döner (kasma); isteyen yeniden seçer
+if (_st.gv !== 36) { for (const k of ['gfxS', 'gfxL']) settings[k] = gvGec(_st[k], _st.gv); if (![28, 35].includes(_st.gv)) settings.bellek = false; settings.gv = 36; }
 for (const k of ['gfxS', 'gfxL']) settings[k] = duzeyTemiz(settings[k]); for (const k of ['fpsS', 'fpsL']) settings[k] = yakinFps(settings[k]);
 settings.sx = Object.assign(JSON.parse(JSON.stringify(SENS_DEF)), _st.sx || {});
 settings.gx = Object.assign({}, GYRO_DEF, _st.gx || {});
@@ -114,7 +115,7 @@ const saveProf = () => { prof.sv = Date.now(); store.set('profil', prof); if (wi
 function hesapVeri() { const { bellek, gtab, ...s } = settings; return JSON.parse(JSON.stringify({ ...prof, ay: { t: settings.ts || 0, s, f: typeof FR === 'undefined' ? null : FR } })); }
 const AYAR_V = JSON.parse(JSON.stringify(settings));
 function ayarAl(ay) { if (!ay || typeof ay !== 'object' || !ay.s || typeof ay.s !== 'object' || !((+ay.t || 0) > (settings.ts || 0))) return false; let s = ay.s; const m = (a, b) => { for (const k in a) if (Array.isArray(a[k]) ? Array.isArray(b?.[k]) && b[k].length === a[k].length && b[k].every(Number.isFinite) : Number.isFinite(b?.[k])) a[k] = b[k]; };
-  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? s.gv === 35 ? duzeyTemiz(s[k]) : s.gv === 28 ? eskiDuzey(s[k]) : OTO : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
+  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? gvGec(s[k], s.gv) : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
   if (s.hudYedek && typeof s.hudYedek === 'object') settings.hudYedek = s.hudYedek; if (!(s.v >= 21)) { if (s.hudP) settings.hudYedek = s.hudP; s = { ...s, hudP: null }; }
   if (s.hudP === null) settings.hudP = null; else if (typeof s.hudP === 'object') { const o = {}; for (const id of ED_IDS) { const c = s.hudP[id], y = q => Array.isArray(q) && ['b', 's', 'o'].includes(q[0]) && Number.isFinite(q[1]); if (c && y(c.x) && y(c.y)) o[id] = { x: c.x.slice(0, 2), y: c.y.slice(0, 2), s: clamp(+c.s || 1, 0.5, 2), a: clamp(+c.a || 1, 0.15, 1), ...(c.g ? { g: 1 } : {}) }; } settings.hudP = Object.keys(o).length ? o : null; }
   settings.ts = +ay.t; store.set('ayarlar', settings); if (ay.f && typeof ay.f === 'object' && typeof FR !== 'undefined' && !Object.keys(FR.list).length) { for (const y of ['list', 'out', 'red']) for (const g in ay.f[y] || {}) if (GID_RE.test(g)) FR[y][g] = { n: cleanName(ay.f[y][g]?.n) }; saveFr(); }
@@ -140,16 +141,16 @@ renderer.debug.checkShaderErrors = false; // hata denetimi her yeni gölgelendir
 renderer.toneMapping = THREE.CustomToneMapping; // ACES + gece görüşü (gece.js)
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap; golgeTuru(renderer, TOUCH);
 let kaliteB = { olcek: 1, golge: 1 }, golgeSay = 0;
 const kalite = new Kalite(b => { kaliteB = b; if (gfxCtx === 'savas') renderer.setPixelRatio(pikselOran(prSinir(), b.olcek)); });
 // Otomatik düzey: cihazın ekran kartı, belleği ve çekirdeğine göre (denemelerde en yüksek; ?oto ile gerçek algılama)
-const CIHAZ = cihazDuzey(cihazBilgi(renderer.getContext(), TOUCH)); if (TEST && !location.search.includes('oto')) CIHAZ.d = ULTRA;
+const CIHAZ = cihazDuzey(cihazBilgi(renderer.getContext(), TOUCH)); CIHAZ.ios = /iPhone|iPad|iPod/.test(navigator.userAgent); if (TEST && !location.search.includes('oto')) CIHAZ.d = CIHAZ.bas = ULTRA;
 const OTOD = new Otomatik({ store, cihaz: CIHAZ }), gfxSec = c => c === 'lobi' ? settings.gfxL : settings.gfxS, gfxDuzey = (c = gfxCtx) => gfxSec(c) === OTO ? OTOD.d : gfxSec(c);
 const prSinir = () => { const d = DUZEY[gfxDuzey()]; return gfxSec(gfxCtx) === OTO ? Math.min(2, d.pr) : d.pr; }, kisilir = () => gfxSec('savas') === OTO || !!DUZEY[gfxDuzey('savas')].kis;
 kalite.dinle = (sn, fps, hedef, dayandi) => settings.gfxS === OTO && OTOD.olc(sn, fps, hedef, dayandi) && (applyQuality(), true);
 // uyarlama en çok buraya kadar iner: görüntü bulanıklaşmaz. Kullanıcının seçtiği grafik düzeyi hiçbir zaman kendiliğinden değişmez.
-function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * olcek, Math.min(t, 1.3)); }
+function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * olcek, Math.min(t, gfxSec('savas') === OTO ? 1 : 1.3)); }
 renderer.shadowMap.autoUpdate = false;
 function applyQuality() {
   const lv = gfxDuzey(), sh = gfxSec(gfxCtx) === OTO ? Math.max(512, DUZEY[lv].golge) : DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; TON.hdr = DUZEY[lv].hdr ? 1 : 0; // Ultra: hiçbir kısma yok
@@ -161,7 +162,7 @@ function applyQuality() {
 }
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 700);
-function resize() { ekranOlc(); const w = EK.W, h = EK.H; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (typeof vmCam !== 'undefined') { vmCam.aspect = w / h; vmCam.updateProjectionMatrix(); } if (gfxCtx === 'lobi' && lobby) lobbyCam(); }
+function resize() { ekranOlc(); const w = EK.W, h = EK.H; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (typeof vmCam !== 'undefined') { vmCam.aspect = w / h; vmCam.updateProjectionMatrix(); } if (gfxCtx === 'lobi' && lobby) lobbyCam();  if (typeof lobby !== 'undefined' && lobby?.v && !SAYFA?.acik && !SOS?.acik) { lobby.hv = { ...VLOBI }; lobby.v = { ...VLOBI }; lobbyCam(); } }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
 
 // gökyüzü: güneş yüksekliğine göre renk değiştiren küre
@@ -822,15 +823,17 @@ function look(dx, dy, k) { if (!player || editing) return; const s = sensNow() *
 // dokunmatik
 // joystick: x,y birim çember içinde; büyüklüğü (0-1) hızı belirler. Eşik (Koşma Hassasiyeti) aşılınca hangi yön olursa olsun depar başlar.
 // Parmak Koş butonuna kadar sürüklenince koşu kilitlenir; joystick'e yeniden dokununca, butona basınca ya da eğilince çözülür.
-const joy = { id: null, x: 0, y: 0, cx: 0, cy: 0, R: 55, o: 1, auto: false, sprint: false };
+const joy = { id: null, x: 0, y: 0, cx: 0, cy: 0, R: 55, o: 1, auto: false, sprint: false, hizli: false }; // hizli: KOŞ butonu açık (silah eldeyken depar yalnız bununla ya da yukarı kilitle)
 const kosEsik = () => 0.97 - 0.0047 * settings.kosHas; // %0: neredeyse sonuna kadar çek, %100: yarı yolda depar
-function kosKilit(on) { joy.auto = !!on; const b = $('bAuto'); b.classList.toggle('on', joy.auto); b.setAttribute('aria-pressed', joy.auto); }
-function joyTut(t) { const J = $('joy'), r = kutu(J); joy.id = t.identifier; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; joy.R = Math.max(34, r.width * 0.39); joy.o = r.width / (J.offsetWidth || r.width) || 1; kosKilit(false); joyCek(nok(t)); }
+function kosKilit(on) { joy.auto = !!on; if (on) joy.hizli = false; const b = $('bAuto'); b.classList.toggle('on', joy.auto || joy.hizli); b.setAttribute('aria-pressed', joy.auto || joy.hizli); }
+function joyTut(t) { const J = $('joy'), r = kutu(J); joy.id = t.identifier; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; joy.R = Math.max(34, r.width * 0.39); joy.o = r.width / (J.offsetWidth || r.width) || 1; const oto = joy.auto; kosKilit(false); if (oto) kosHizli(true); joyCek(nok(t)); }
 function joyCek(N) { let dx = N.x - joy.cx, dy = N.y - joy.cy; const L = Math.hypot(dx, dy), m = joy.R, b = $('bAuto'), kr = b.classList.contains('gizli') ? null : kutu(b);
   const bt = kr && kr.width && Math.hypot(N.x - kr.left - kr.width / 2, N.y - kr.top - kr.height / 2) < kr.width / 2 + 10; // parmak Koş butonunun üstünde
-  const kilit = !!player && player.state === 'ground' && !player.vehicle && !player.stance && L > m && (bt || (-dy > m * 1.6 && Math.abs(dx) < m * 0.75)); if (kilit !== joy.auto) { kosKilit(kilit); if (kilit && settings.vibrate) navigator.vibrate?.(15); }
+  const kilit = !!player && player.state === 'ground' && !player.vehicle && !player.stance && L > m && (bt || (player.holstered && -dy > m * 1.6 && Math.abs(dx) < m * 0.75)); if (kilit !== joy.auto) { kosKilit(kilit); if (kilit && settings.vibrate) navigator.vibrate?.(15); }
   if (L > m) { dx *= m / L; dy *= m / L; } joy.x = dx / m; joy.y = -dy / m; const b2 = Math.min(1, L / m), es = kosEsik(); joy.sprint = b2 >= (joy.sprint ? es - 0.05 : es); $('joyK').style.transform = `translate(${dx / joy.o}px,${dy / joy.o}px)`; }
-function joyBirak() { joy.id = null; joy.x = joy.y = 0; joy.sprint = false; $('joyK').style.transform = ''; }
+function kosButon() { const p = player; if (joy.auto || joy.hizli) { kosHizli(false); kosKilit(false); return; } if (p?.stance) setStance(0); if (joy.id !== null || keys.KeyW || keys.KeyA || keys.KeyS || keys.KeyD) kosHizli(true); else kosKilit(true); } // çubuk tutuluyken: o yöne hızlı koş; boştayken: kendi kendine ileri koş
+function kosHizli(on) { joy.hizli = !!on; const b = $('bAuto'); b.classList.toggle('on', joy.auto || joy.hizli); b.setAttribute('aria-pressed', joy.auto || joy.hizli); }
+function joyBirak() { if (joy.hizli) kosHizli(false); joy.id = null; joy.x = joy.y = 0; joy.sprint = false; $('joyK').style.transform = ''; }
 const lookT = { id: null, x: 0, y: 0 }, lookTs = new Map();
 const btnHeld = {}, DOK = dokunKur({ oyunda: () => state === 'game' || state === 'spec' });
 DOK.iz(c => { if (joy.id != null && !c.has(joy.id)) joyBirak(); for (const i of lookTs.keys()) if (!c.has(i)) lookTs.delete(i); }); // kalkan ya da kaybolan parmak
@@ -851,7 +854,7 @@ function bindTouch() {
   const bA = $('bAim'), aimUi = () => bA.classList.toggle('on', aimHeld); DOK.tut(bA, 'nisan', (t, e, ilk) => { if (ilk) aimHeld = settings.aimMode === 'tut' ? true : !aimHeld; queueMicrotask(aimUi); }, () => { if (settings.aimMode === 'tut') aimHeld = false; aimUi(); });
   tap('bJump', jump); tap('bCrouch', () => setStance(player.stance === 1 ? 0 : 1)); tap('bProne', () => setStance(player.stance === 2 ? 0 : 2)); tap('bReload', () => { if (player?.bicakta) bicakBak(); else reloadGun(); });
   ARAC.dokun(); tap('bUse', useVehicle); tap('bHol', () => holster()); tap('bJest', () => JST.ac()); tap('bAct', startAct); tap('bCam', () => player.fpp = !player.fpp); tap('bLight', toggleLight); tap('bNvg', () => toggleNvg()); tap('bChute', openChute);
-  tap('bAuto', () => { if (joy.auto) kosKilit(false); else { if (player?.stance) setStance(0); kosKilit(true); } }); tap('bScope', cycleScope); tap('bYan', () => DB.yan()); tap('bKnife', () => bicakAl(!player?.bicakta)); tap('bBag', openBag);
+  tap('bAuto', kosButon); tap('bScope', cycleScope); tap('bYan', () => DB.yan()); tap('bKnife', () => bicakAl(!player?.bicakta)); tap('bBag', openBag);
 }
 for (const [id, si] of [['s1', 0], ['s2', 1], ['s3', 2]]) { const fn = e => { if (!player) return; const g = player.slots[si]; if (e.target.closest('.fm') && player.gun === g && !player.holstered) toggleFireMode(); else if (player.gun === g && !player.holstered) holster(true); else switchGun(g); };
   $(id).addEventListener('click', fn); $(id).addEventListener('touchstart', e => { fn(e); e.preventDefault(); }, { passive: false }); }
@@ -861,7 +864,7 @@ for (const [id, fn] of [['sMed', () => useMed()], ['sNade', e => e?.target?.clos
 $('mm').addEventListener('click', toggleMap); $('mm').addEventListener('touchstart', e => { toggleMap(); e.preventDefault(); }, { passive: false });
 $('pauseBtn').addEventListener('click', openPause); $('pauseBtn').addEventListener('touchstart', e => { openPause(); e.preventDefault(); }, { passive: false });
 
-function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s) kosKilit(false); player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
+function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s) { kosHizli(false); kosKilit(false); } player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
 function jump() { if (AR.don) return; if (player.state === 'air' && !player.chute) return openChute(); if (!player.onGround || player.su || player.vehicle || !player.alive || player.climb) return; if (player.stance) return setStance(0); if (player.downed) return;
   if (tryClimb(player)) return; player.vel.y = 5.2; player.onGround = false; }
 // ------------------------------------------------------------------ tırmanma / engel aşma (PUBG gibi: zıplama tuşu)
@@ -1093,22 +1096,25 @@ function toLobby() { AR.bitir(); BLG.bitir(); BEKCI.bitti();
   for (const n of nades) scene.remove(n.m); nades.length = 0; SISLER.temizle(); GORME.kapat(); TAKIP.kapat();
   if (flashlight) { scene.remove(flashlight, flashlight.target); flashlight.dispose(); } lightOn = false; toggleNvg(false); units.bots = []; player = null; dog = null;
   scene.remove(worldGroup); if (rain) rain.visible = false;
-  macBirak(); SESLER.muzik(true); buildLobby(); showScr('lobby'); refreshProfile(); applyQuality(); yukTakim(); setTimeout(() => RUTBE.bekle(), 900);
+  macBirak(); SESLER.muzik(true); buildLobby(); showScr('lobby'); refreshProfile(); applyQuality(); yukTakim(); setTimeout(() => RUTBE.bekle(), 900); if (kastiO) { const o = kastiO; kastiO = null; setTimeout(() => state === 'lobby' && settings.gfxS !== OTO && onayla(`Son maçta oyun saniyede ${Math.round(o.fps)} karede kaldı (grafik: ${DUZEY[o.d].ad}). Grafik Otomatik'e alınsın mı? Telefonuna göre ayarlanır, daha akıcı olur.`, 'OTOMATİK YAP', () => { settings.gfxS = settings.gfxL = OTO; saveSet(); applySettings(); toast('Grafik: Otomatik'); }), 2500); }
 }
 
 // ------------------------------------------------------------------ güncelleme
 const clock = new THREE.Clock();
 let lastFrame = 0; const KSINIR = new KareSinir(), HZ = new HzOlcer();
+const OLC = olcumKur({ yolla: o => { if (!TEST || location.search.includes('olcum')) window.SC_NET?.olc?.(o); }, bilgi: () => ({ d: gfxDuzey('savas'), oto: gfxSec('savas') === OTO ? 1 : 0, cizim: olcC, ucgen: olcU, olcek: +renderer.getPixelRatio().toFixed(2), hedef: Math.min(settings.fpsS, displayHz), en: screen.width, boy: screen.height, dpr: devicePixelRatio, kisi: allUnits().filter(u => u.alive && u.pos.distanceTo(camera.position) < 150).length, gpu: CIHAZ.ios ? 'iPhone/iPad' : CIHAZ.neden, ist: navigator.standalone || window.SC_KABUK ? 'uygulama' : 'tarayıcı', hr: String(settings.harita || ''), tur: String(MC.B?.mod || '') }), kasti: o => { kastiO = o; } });
+let olcC = 0, olcU = 0, kastiO = null;
 function frame(now = 0) {
   requestAnimationFrame(frame); if (HZ.kare(now)) displayHz = HZ.hz;
-  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; if ((settings.fpsMode === 'akilli' || settings.gfxS === OTO) && kisilir() && state === 'game' && !editing && player?.state === 'ground' && GIRIS.faz === 'savas') kalite.kare(hamDt, Math.min(cap, displayHz));
+  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; const isT = performance.now(); if ((settings.fpsMode === 'akilli' || settings.gfxS === OTO) && kisilir() && state === 'game' && !editing && player && sahada()) kalite.kare(hamDt, Math.min(cap, displayHz));
   renderer.shadowMap.needsUpdate = true; GOLGE.her = kaliteB.golge; GOLGE.tam = golgeSay++ % kaliteB.golge === 0;
   const dt = Math.min(clock.getDelta(), 0.05);
   if (state === 'lobby') updateLobby(dt);
   else if ((state === 'game' || state === 'spec' || state === 'end') && !editing) updateGame(dt);
   ATS.kare();
-  renderer.render(scene, camera); if (state !== 'lobby') GORME.boya();
+  renderer.render(scene, camera); olcC = renderer.info.render.calls; olcU = renderer.info.render.triangles; if (state !== 'lobby') GORME.boya();
   DS.ZAMAN.value = (DS.ZAMAN.value + dt) % 3600; if (VM.on && state === 'game' && player?.alive) { vmUpdate(dt); renderer.autoClear = false; renderer.clearDepth(); renderer.render(vmScene, vmCam); renderer.autoClear = true; }
+  OLC.kare(now, performance.now() - isT, state === 'game' && !editing);
 }
 // şehrin gölgesi seyrek, karakter ve araçlarınki her kare çizilir (golge.js)
 const GOLGE = golgeKur({ renderer, gunes: () => sun, savasta: () => gfxCtx === 'savas' && !!player && state !== 'lobby', merkez: () => sun.target.position, liste(L) { if (player?.rig) L.push(player.rig.root); for (const b of units.bots) L.push(b.rig.root); for (const o of NET.mates.values()) L.push(o.rig.root); if (dog) L.push(dog.rig.root); for (const v of vehicles) { const q = v.root.position, g = v._gl ||= { x: q.x, z: q.z, n: 0 }; if (Math.abs(g.x - q.x) + Math.abs(g.z - q.z) > 1e-3) { g.x = q.x; g.z = q.z; g.n = 20; } if (g.n-- > 0) L.push(v.root); } } });
@@ -1143,7 +1149,7 @@ function updateGame(dt) {
 function saatEsitle() { const no = TAK.no(NET.gid); for (let i = 0; i < no - 1; i++) { const m = TAK.uye(TAK.kadro[i]); if (m && m.bs >= 0) { if (m.bs !== GIRIS.sonBs) { GIRIS.sonBs = m.bs; if (Math.abs(m.bs - GIRIS.sure) > 0.25) GIRIS.t0 = performance.now() - m.bs * 1000 - 40; } return; } } }
 function bekleEsitle() { const uy = TAK.kadro.filter(g => g !== NET.gid).map(g => NET.sqPeers.find(m => m.gid === g)), hazir = uy.filter(m => m?.hz === TAK.mi).length + 1, t = (performance.now() - GIRIS.tutT) / 1000; GIRIS.t0 = performance.now() - 1;
   if (uy.some(m => m?.bk === TAK.mi) || (TAK.no(NET.gid) === 1 ? hazir === TAK.kadro.length || t > 30 : t > 45)) { NET.bk = TAK.mi; GIRIS.tut = false; GIRIS.t0 = performance.now(); return; } msg(`Takım arkadaşları bekleniyor · ${hazir}/${TAK.kadro.length} hazır`, 0.5); }
-const HIZ = { kosu: 4.9, kosuBos: 5.4, depar: 7.2, deparBos: 7.5 }; // m/sn (sunucu sınırı: V/mac.js durumAl)
+const HIZ = { kosu: 4.2, kosuBos: 5.4, depar: 6.4, deparBos: 7.5 }; // m/sn (sunucu sınırı: V/mac.js durumAl)
 function updatePlayer(dt) {
   const p = player, r = p.rig;
   if (p.nisT > 0) p.nisT -= dt; if (p.heal) { p.heal.t += dt; const h = p.heal, net = MC.acik && sahada(), ip = p.downed || !p.alive ? 'yaralandın' : (mouseDown || btnHeld.fire) && !p.holstered && !p.vehicle ? 'ateş' : p.gun !== h.g ? 'silah değişti' : p.nadeAn > 0 ? 'bomba' : p.knifeT > 0 || p.yuT > 0 ? 'vuruş' : p.vel.y > 2 && !p.vehicle ? 'zıplama' : '';
@@ -1172,7 +1178,7 @@ function updatePlayer(dt) {
   if (p.climb) { updateClimb(p, dt); return; }
   // hız: joystick'in merkeze uzaklığı kadar (hafif: yürüyüş, orta: koşu, eşik sonrası: depar); yön depara engel değildir
   const H = p.holstered, ates = mouseDown || btnHeld.fire, istek = L > 0.12, es = kosEsik(), k = !istek ? 0 : keys.AltLeft || keys.ControlLeft ? 0.2 : tus || joy.auto ? 1 : clamp((L - 0.12) / (es - 0.12), 0, 1);
-  const depar = istek && (keys.ShiftLeft || joy.sprint || joy.auto) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal, geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
+  const depar = istek && (keys.ShiftLeft || joy.auto || joy.hizli || (H && joy.sprint)) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal, geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
   const hedefHiz = p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.su ? (depar ? 2.5 : 0.9 + 0.9 * k) : p.stance === 2 ? 0.55 + 0.5 * k : p.stance === 1 ? 0.9 + 1.6 * k : depar ? (H ? HIZ.deparBos : HIZ.depar) * (geriMi ? 0.6 : 1) : aimHeld ? 0.9 + 1.4 * k : (1.3 + ((H ? HIZ.kosuBos : HIZ.kosu) - 1.3) * k) * (geriMi ? 0.72 : 1) * enHiz(p.en) * (p.heal ? 0.55 : 1);
   const hiz0 = p.hiz || 0; p.hiz = hiz0 + (hedefHiz - (p.hiz || 0)) * (1 - Math.exp(-dt * (hedefHiz > (p.hiz || 0) ? 9 : p.hiz > 5.5 ? 9 : 13))); // yumuşak hızlanma ve durma (depardan duruşta kısa fren adımı)
   { p.yon ||= { x: 0, y: 0 }; const l = Math.hypot(mx, my); if (istek) { // yön açıyla döner; tam tersine basınca önce frenler, sonra döner (eskiden ileri koşarken geriye basınca yön hiç değişmiyordu)
@@ -1496,7 +1502,7 @@ function settingsHtml() {
       ${TGL('vibrate', 'Titreşim', 'Hasar alınca (destekleyen cihazlarda; iPhone Safari titreşimi desteklemez)')}${TGL('tirman', 'Tırmanma', 'Açıkken Zıpla butonu önündeki pencereden geçirir, alçak duvar ve çitten atlatır, sandığın üstüne çıkarır. Kapalıyken yalnız zıplar')}${TGL('leanAds', 'Eğilince dürbün açılsın', 'Sağa/sola eğil butonunu basılı tut: eğilir ve dürbün açılır, parmağını çekince kapanır. Kapalıysa eğilme aç/kapa çalışır')}${SEG('aimMode', 'Nişan alma', [['dokun', 'DOKUN (aç/kapa)'], ['tut', 'BASILI TUT']])}${SEG('startCam', 'Başlangıç kamerası', [['tpp', '3. ŞAHIS'], ['fpp', '1. ŞAHIS']])}
       ${TGL('rotMap', 'Mini harita oyuncuyla dönsün')}${app}${LISANS}`,
     kontrol: `<div class="row"><button class="gold" id="openEd" style="flex:1">BUTONLARIN YERİNİ DEĞİŞTİR</button></div>${gizliSay() || settings.hudYedek ? `<div class="row">${gizliSay() ? `<button id="hudAc">GİZLENEN BUTONLARI GÖSTER (${gizliSay()})</button>` : ''}${settings.hudYedek ? '<button id="hudEskiB">ESKİ DÜZENİMİ GERİ YÜKLE</button>' : ''}</div>` : ''}<p class="mut">Her butonu ayrı ayrı taşı, büyüt, saydamlaştır ya da gizle. KAYDET'e basınca buraya dönersin.</p>
-      ${SLD('btnScale', 'Buton boyutu (varsayılan düzen)', 0.7, 1.4, 0.05, pct)}${SLD('btnAlpha', 'Buton şeffaflığı (varsayılan düzen)', 0.3, 1, 0.05, pct)}${SLD('joySize', 'Joystick boyutu', 0.7, 1.4, 0.05, pct)}${SLD('kosHas', 'Koşma Hassasiyeti', 0, 100, 1, v => '%' + Math.round(v))}<small style="opacity:.7">Yüksek: joystick\'i daha kısa çekince hızlı koşu başlar. Düşük: daha fazla çekmen gerekir. En yüksek hızı değiştirmez.</small>
+      ${SLD('btnScale', 'Buton boyutu (varsayılan düzen)', 0.7, 1.4, 0.05, pct)}${SLD('btnAlpha', 'Buton şeffaflığı (varsayılan düzen)', 0.3, 1, 0.05, pct)}${SLD('joySize', 'Joystick boyutu', 0.7, 1.4, 0.05, pct)}${SLD('kosHas', 'Koşma Hassasiyeti', 0, 100, 1, v => '%' + Math.round(v))}<small style="opacity:.7">Silahsızken joystick\'i ne kadar çekince hızlı koşunun başlayacağı. Silah elindeyken hızlı koşmak için KOŞ butonuna bas.</small>
 `,
     klavye: setTab === 'klavye' ? TUS.html({ SEG, TGL, SLD }) : '',
     paket: setTab === 'paket' ? DEPO.html() : '',
@@ -1652,20 +1658,22 @@ const SAYFA = sayfalarKur({ RUTBE, AJANS, sosyal: t => SOS.ac(t), SILAH, prof, e
   async profilAl(g) { const N = window.SC_VPS && window.SC_NET; if (!N) throw { message: 'Oyuncu profili sunucuya bağlıyken açılır' }; const p = await N.rk({ is: 'profil', gid: g }); return { ...p, name: cleanName(p.name), id: GID_RE.test(p.id) ? p.id : '', foto: /^img\/[\w\/.-]+$/.test(p.foto || '') ? p.foto : 'img/avatar.jpg', char: karTemiz(p.char), weapon: UZUN.includes(p.weapon) ? p.weapon : 'M416', weapon2: UZUN.includes(p.weapon2) ? p.weapon2 : '', eq: coz(kodla(p.eq)), cr: KD.cerCoz(p.cr) ? p.cr : '', history: Array.isArray(p.history) ? p.history : [] }; },
   baskaGoster(p) { if (lobby && (lobby.kim || null) !== (p || null)) { lobby.kim = p || null; setLobbyChar(); } }, lobide: () => state === 'lobby', toast: t => toast(t),
   iliski: g => FR.list[g] ? 'ark' : FR.out[g] ? 'gid' : incoming().some(v => v.gid === g) ? 'gel' : '', arkadasIste: g => SOS.iste(g), davet: g => SOS.davet(g), takimda: g => NET.sqPeers.some(m => m.gid === g), mesaj: g => SOS.ac('msj', g) });
-for (const b of document.querySelectorAll('.menu button')) b.onclick = () => SAYFA.ac(b.dataset.p);
-$('profBtn').onclick = () => SAYFA.ac('prof'); $('gearBtn').onclick = openSettings;
+for (const b of document.querySelectorAll('.menu button[data-p]')) b.onclick = () => SAYFA.ac(b.dataset.p);
+$('sirBtn').onclick = () => SAYFA.ac('kad', 'sira'); $('profBtn').onclick = () => SAYFA.ac('prof'); $('gearBtn').onclick = openSettings;
 for (const b of document.querySelectorAll('.fslot')) b.onclick = () => { const g = b.dataset.g; if (g && NET.pres.has(g)) { inviteFr(g); setTimeout(slotsUi, 300); } else openFriends(); };
 $('addFr').onclick = openFriends;
 let liderHr = ''; const gosterHr = () => { let L = null; try { L = !isLeader() && NET.sqPeers.find(m => m.gid === NET.sq.leader); } catch {} /* ilk çağrıda ağ bölümü henüz kurulmamıştır */ return L ? L.hr : secHarita(); }; // takımda liderin seçimi geçerlidir; üyenin kartında da o görünür ve modelleri önceden iner
 const haritaUi = () => { const h = gosterHr(), B = HARITALAR[h]; if (h !== liderHr) { if (h !== secHarita() && MC.yuklu) onYukle(h).catch(() => {}); liderHr = h; } $('mapName').textContent = B.ad; const i = $('mapCard').querySelector('img'); if (i.getAttribute('src') !== B.img) i.src = B.img; }; haritaUi();
-$('mapCard').onclick = () => { const ld = !NET.sq || isLeader(), h = gosterHr(); panel(`<h2>HARİTA SEÇİMİ <button class="x">KAPAT</button></h2><div class="grid hrG">${Object.entries(HARITALAR).map(([k, B]) => `<button class="tile hrK ${k === h ? 'sel' : ''}" data-hr="${k}" ${ld ? '' : 'disabled'}><img src="${B.img}" alt=""><b>${B.ad}</b><span>${B.acik}${k === 'arena' && !MC.cevrim ? ' · yalnız çevrim içi' : ''}</span>${k === h ? '<em>SEÇİLİ</em>' : ''}</button>`).join('')}</div><p class="mut">Aynı haritayı ve maç türünü seçen oyuncular aynı maça girer.${ld ? '' : ' Haritayı takım lideri seçer.'}</p>`);
-  for (const b of $('pbox').querySelectorAll('[data-hr]')) b.onclick = () => { settings.harita = b.dataset.hr; saveSet(); haritaUi(); slotsUi(); try { sqPres(); } catch {} play('ui_tik', null, .5); onYukle(settings.harita).catch(() => {}); $('mapCard').onclick(); }; };
+$('mapCard').onclick = () => { const ld = !NET.sq || isLeader(), h = gosterHr(); panel(`<h2>HARİTA VE MAÇ TÜRÜ <button class="x">KAPAT</button></h2>${modHtml()}<div class="grid hrG">${Object.entries(HARITALAR).map(([k, B]) => `<button class="tile hrK ${k === h ? 'sel' : ''}" data-hr="${k}" ${ld ? '' : 'disabled'}><img src="${B.img}" alt=""><b>${B.ad}</b><span>${B.acik}${k === 'arena' && !MC.cevrim ? ' · yalnız çevrim içi' : ''}</span>${k === h ? '<em>SEÇİLİ</em>' : ''}</button>`).join('')}</div><p class="mut">Aynı haritayı ve maç türünü seçen oyuncular aynı maça girer.${ld ? '' : ' Haritayı takım lideri seçer.'}</p>`);
+  for (const b of $('pbox').querySelectorAll('[data-hr]')) b.onclick = () => { settings.harita = b.dataset.hr; saveSet(); haritaUi(); slotsUi(); try { sqPres(); } catch {} play('ui_tik', null, .5); onYukle(settings.harita).catch(() => {}); $('mapCard').onclick(); }; for (const b of $('pbox').querySelectorAll('[data-mod]')) b.onclick = () => { modSec(b.dataset.mod); $('mapCard').onclick(); }; const d = $('pbox').querySelector('[data-b=doldur]'); if (d) d.onclick = () => { settings.doldur = !settings.doldur; saveSet(); $('mapCard').onclick(); }; };
 // maç türü: Tekli / İkili / Manga ve "eksikleri tamamla"
 const MODLAR = { tekli: ['Tekli', 1, 'Tek başına 99 rakibe karşı'], ikili: ['İkili', 2, 'İki kişilik 50 takım'], manga: ['Manga', 4, 'Dört kişilik 25 takım'] };
 const macModu = () => { const n = NET.sq ? sqMembers().length : 1; return n > (MODLAR[settings.mod]?.[1] || 4) ? (n > 2 ? 'manga' : 'ikili') : MODLAR[settings.mod] ? settings.mod : 'manga'; };
-$('modeCard').onclick = () => { if (gosterHr() === 'arena') { panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid"><div class="tile sel"><b>Arena 8v8</b>Mavi Takım ve Kızıl Takım, sekizer kişi. Boş yerleri botlar doldurur, oyuncu geldikçe bot çıkar.</div><div class="tile"><b>Turlar</b>Maç 5 dakika sürer; süre bitince çok tur alan takım kazanır. Tur 1:45, önce 8 sn satın alma. Elenen, tur bitene kadar takımını izler. Maçın yarısında taraflar değişir.</div></div><p class="mut">Lobideki arkadaşların seninle aynı takımda oynar. Tekli, ikili ve manga için Yıkık Şehir ya da Yeşil Vadi haritasını seç.${MC.cevrim ? '' : ' Arena yalnız çevrim içi oynanır.'}</p>`); return; } if (!MC.cevrim) { panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid"><div class="tile ${NET.sq ? '' : 'sel'}"><b>Tek kişilik</b>Düşman botlara karşı</div><div class="tile ${NET.sq ? 'sel' : ''}"><b>Takım (en fazla 4)</b>ARKADAŞLAR'dan arkadaşını davet et; lider başlatınca birlikte aynı noktaya inersiniz</div></div><div class="row"><button class="gold" id="goFr">ARKADAŞLAR</button></div>`); $('goFr').onclick = openFriends; return; }
-  const n = NET.sq ? sqMembers().length : 1, m = macModu(), ld = isLeader(); panel(`<h2>OYUN MODU <button class="x">KAPAT</button></h2><div class="grid">${Object.entries(MODLAR).map(([k, [a, b, c]]) => `<button class="tile ${k === m ? 'sel' : ''}" data-mod="${k}" ${b < n || !ld ? 'disabled' : ''}><b>${a}</b>${c}</button>`).join('')}</div>${TGL('doldur', 'Eksik takımı tamamla', 'Takımında boş yer varsa aynı türü arayan gerçek oyuncular eklenir. Kapalıysa yalnız kendi arkadaşlarınla girersin.')}<p class="mut">Her maç 100 kişiliktir. Gerçek oyuncular aynı haritada karşılaşır, boş kalan yerler botla dolar.${ld ? '' : ' Maç türünü takım lideri seçer.'}</p>`);
-  for (const b of $('pbox').querySelectorAll('[data-mod]')) b.onclick = () => { settings.mod = b.dataset.mod; saveSet(); slotsUi(); $('modeCard').onclick(); }; $('pbox').querySelector('[data-b=doldur]').onclick = () => { settings.doldur = !settings.doldur; saveSet(); $('modeCard').onclick(); }; };
+const modSec = k => { const ld = !NET.sq || isLeader(), n = NET.sq ? sqMembers().length : 1; if (!ld) return toast('Maç türünü takım lideri seçer.'); if (MODLAR[k][1] < n) return toast(`Takımın ${n} kişi: ${MODLAR[k][0]} seçilemez.`); settings.mod = k; saveSet(); slotsUi(); try { sqPres(); } catch {} play('ui_tik', null, .5); };
+for (const b of $('modS').querySelectorAll('[data-mod]')) b.onclick = () => modSec(b.dataset.mod);
+// harita sayfasının üstündeki maç türü bölümü (eski MOD butonunun yerine)
+const modHtml = () => { if (gosterHr() === 'arena') return `<div class="tile sel modA"><b>Arena 8v8</b>Mavi Takım ve Kızıl Takım, sekizer kişi; boş yerleri botlar doldurur. Maç 5 dakika sürer, tur 1:45, önce 8 sn satın alma. Lobideki arkadaşların seninle aynı takımda oynar.${MC.cevrim ? '' : ' Arena yalnız çevrim içi oynanır.'}</div>`; if (!MC.cevrim) return '<p class="mut">Sunucuya bağlı değilsin: düşman botlara karşı tek kişilik oynarsın.</p>';
+  const n = NET.sq ? sqMembers().length : 1, m = macModu(), ld = isLeader(); return `<div class="grid hrG">${Object.entries(MODLAR).map(([k, [a, b, c]]) => `<button class="tile ${k === m ? 'sel' : ''}" data-mod="${k}" ${b < n || !ld ? 'disabled' : ''}><b>${a}</b>${c}</button>`).join('')}</div>${TGL('doldur', 'Eksik takımı tamamla', 'Takımında boş yer varsa aynı türü arayan gerçek oyuncular eklenir. Kapalıysa yalnız kendi arkadaşlarınla girersin.')}`; };
 let pakTm = null; // paketi denetlenmiş harita
 $('startBtn').onclick = (auto) => { initAudio(); if (state !== 'lobby') return;
   if (NET.sq && !isLeader() && auto !== true) { toast('Maçı takım lideri başlatır. Hazırsın.'); return; }
@@ -1684,7 +1692,7 @@ const foto = () => /^img\/[\w\/.-]+$/.test(prof.foto || '') ? prof.foto : 'img/a
 const LB = { w: 1846, h: 852, cx: 0.478 };
 function imgPx(u, v) { const W = EK.W, H = EK.H, s = Math.max(W / LB.w, H / LB.h); return [(W - LB.w * s) / 2 + u * LB.w * s, (H - LB.h * s) / 2 + v * LB.h * s]; }
 // görünüm: cx = karakterin yatay yeri, ust/alt = baş ve ayakların ekran yüksekliğindeki yeri, z = yakınlık, odak = yakınlaşınca ortaya gelen yükseklik (boy oranı)
-const VLOBI = { get cx() { return NET.sqPeers.length > 2 ? 0.53 : 0.478; } /* dört kişide sahne sağa kayar, soldaki ad arkadaş kutularına değmez */, ust: 0.135, get alt() { return EK.H < 340 ? 0.79 : 0.845; }, z: 1, odak: 0.5 }; // alçak ekranda adlar ses butonlarına değmesin
+const VLOBI = { get cx() { return NET.sqPeers.length > 2 ? EK.H < 400 || EK.W < EK.H * 1.9 ? .485 : .46 : .478; }, ust: 0.135, get alt() { return NET.sqPeers.length > 1 ? EK.H < 340 ? .53 : EK.H < 380 ? .665 : .7 : EK.H < 400 ? 0.785 : 0.815; } /* kalabalık takımda adlar sohbet satırının üstünde kalır */, z: 1, odak: 0.5 }; // alçak ekranda adlar ses butonlarına değmesin
 function lobbyCam() { const v = lobby?.v || VLOBI, W = EK.W, H = EK.H, h = lobby?.h || 1.8, t = Math.tan(Math.PI / 12), oran = (v.alt - v.ust) * v.z, D = h / (2 * t * oran), yf = v.odak * h;
   const pf = (v.alt - (v.alt - v.ust) * v.odak) * (1 - clamp(v.z - 1, 0, 1)) + 0.5 * clamp(v.z - 1, 0, 1); camera.fov = 30; camera.aspect = W / H; camera.updateProjectionMatrix();
   camera.position.set(-(v.cx - 0.5) * 2 * D * t * camera.aspect, yf - (0.5 - pf) * 2 * D * t, D); camera.rotation.set(0, 0, 0); camera.updateMatrixWorld(); }
@@ -1868,8 +1876,8 @@ function mateRows() { const box = $('mates'); if (!box) return; const list = [..
   numara($('tNo').parentNode, TAK.no(NET.gid) || 1); while (box.childElementCount > list.length) box.lastChild.remove(); while (box.childElementCount < list.length) { const r = document.createElement('div'); r.className = 'trow'; r.innerHTML = '<i class="tn"></i><b></b><span></span><div class="thb"><i></i></div>'; box.append(r); }
   list.forEach((m, i) => { const r = box.children[i]; numara(r, TAK.no(m.gid) || i + 2); { const e = r.querySelector('b'), a = m.n + (m.pc ? '|' : ''); if (e.dataset.a !== a) { e.dataset.a = a; e.textContent = m.n; if (m.pc) e.insertAdjacentHTML('beforeend', '<i class="pcR">PC</i>'); } } r.querySelector('span').textContent = m.g.al ? m.g.kop ? 'Koptu' : m.g.dn ? 'YARALI' : '' : 'Öldü'; r.querySelector('.thb i').style.width = clamp(m.g.h, 0, 100) + '%'; }); }
 // lobi: takım arkadaşları yuvalarda ve 3B olarak karakterin yanında
-const MATE_SPOT = [[-1.02, -0.9, 0.22], [1.02, -0.9, -0.22], [-1.95, -1.75, 0.34]];
-function lobbyMates() { slotsUi(); LBA?.ciz(); if (!lobby) return; if (state === 'lobby' && lobby.hv && !SAYFA?.acik && !SOS?.acik) lobby.hv = { ...VLOBI }; lobby.mates ||= new Map(); if (lobby.dog) lobby.dog.root.position.set(NET.sqPeers.length > 1 ? 1.72 : 0.88, 0, NET.sqPeers.length > 1 ? -1.9 : 0.3); const want = new Map(NET.sqPeers.map(m => [m.peer, m]));
+const MATE_SPOT = [[-1.02,-0.9,0.22],[1.02,-0.9,-0.22],[2.42,-1.55,-0.3]];
+function lobbyMates() { slotsUi(); LBA?.ciz(); if (!lobby) return; if (state === 'lobby' && lobby.hv && !SAYFA?.acik && !SOS?.acik) lobby.hv = { ...VLOBI }; lobby.mates ||= new Map(); if (lobby.dog) lobby.dog.root.position.set(NET.sqPeers.length > 2 ? 3.3 : NET.sqPeers.length > 1 ? 1.72 : 0.88, 0, NET.sqPeers.length > 1 ? -1.9 : 0.3); const want = new Map(NET.sqPeers.map(m => [m.peer, m]));
   for (const [k, o] of lobby.mates) if (!want.has(k) || want.get(k).ch !== o.ch) { lobby.group.remove(o.root); lobby.mates.delete(k); }
   let i = 0; for (const [k, m] of want) { let o = lobby.mates.get(k); if (!o) { const r = new Rig(karModel(m.ch, () => { lobby?.mates?.forEach(o => o.rig.root.parent?.remove(o.rig.root)); lobby?.mates?.clear(); lobbyMates(); }), clipsFrom('Erkek')); r.ds = m.ds; lobiSilah(r, m.w); r.attachHelmet(); r.giy(m.eq); r.play('Idle'); lobby.group.add(r.root); o = { root: r.root, rig: r, eq: '', gid: m.gid, ch: m.ch, w: m.w }; lobby.mates.set(k, o); } if (o.w !== m.w) { o.w = m.w; lobiSilah(o.rig, m.w); } { const e = kodla(m.eq); if (o.eq !== e) { o.eq = e; o.rig.giy(m.eq); } if (o.rig.ds !== m.ds) { o.rig.ds = m.ds; DS.rigUygula(o.rig); } }
     JST?.uzak(m.gid, m.je, o.rig);
@@ -1881,7 +1889,8 @@ function slotsUi() { const s = document.querySelectorAll('.fslot'), mem = NET.sq
       d.querySelector(':scope>small').textContent = m ? (m.gid === NET.sq?.leader ? '★ Lider · ' : '') + 'Sv.' + m.lv : (NET.inv.has(f.gid) ? 'Davet edildi' : '● Çevrim içi'); if (v.pc) d.insertAdjacentHTML('beforeend', '<em class="pcR">PC</em>'); b.append(d); } });
   const n = incoming().length + (NET.toastFor ? 1 : 0); $('frBadge').textContent = n || ''; $('frBadge').style.display = n ? 'grid' : 'none';
   $('onl').textContent = NET.st === 'bagli' ? `ÇEVRİM İÇİ · ${Math.max(1, NET.online || 1)}` : NET.st === 'baglaniyor' || NET.st === 'yavas' ? 'BAĞLANIYOR…' : 'ÇEVRİMDIŞI MOD'; $('onl').classList.toggle('off', NET.st !== 'bagli');
-  if (gosterHr() === 'arena') { $('modeName').textContent = 'Arena 8v8' + (NET.sq ? ` (${sqMembers().length}/4)` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (MC.cevrim) { $('modeName').textContent = MODLAR[macModu()][0] + (NET.sq ? ` (${sqMembers().length}/${MODLAR[macModu()][1]})` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (NET.sq) { $('modeName').textContent = `Takım (${sqMembers().length}/4)`; $('startBtn').firstChild.textContent = isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else { $('modeName').textContent = 'Tek kişilik'; $('startBtn').firstChild.textContent = 'BAŞLAT '; } }
+  { const A = gosterHr() === 'arena', M = $('modS'), ld = !NET.sq || isLeader(), n = NET.sq ? sqMembers().length : 1, m = MC.cevrim ? macModu() : ''; M.classList.toggle('yok', A || !MC.cevrim); for (const b of M.children) { const o = b.dataset.mod === m; b.classList.toggle('sel', o); b.setAttribute('aria-pressed', o); b.classList.toggle('kap', !ld || MODLAR[b.dataset.mod][1] < n); } }
+  if (gosterHr() === 'arena') { $('modeName').textContent = 'Arena 8v8' + (NET.sq ? ` (${sqMembers().length}/4)` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (MC.cevrim) { $('modeName').textContent = MODLAR[macModu()][0] + (NET.sq ? ` (${sqMembers().length}/${MODLAR[macModu()][1]})` : ''); $('startBtn').firstChild.textContent = !NET.sq || isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else if (NET.sq) { $('modeName').textContent = `Takım (${sqMembers().length}/4)`; $('startBtn').firstChild.textContent = isLeader() ? 'BAŞLAT ' : 'HAZIR '; } else { $('modeName').textContent = 'TEK KİŞİLİK'; $('startBtn').firstChild.textContent = 'BAŞLAT '; } }
 let toastT = 0;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2800); }
 // ARKADAŞLAR paneli
@@ -1922,7 +1931,7 @@ var SOS = sosyalKur({ oyuncuKarti: g => SAYFA.baska(g), NET, FR, prof, settings,
 const lbV = new V3();
 var LBA = lobiAdKur({ NET, esc: t => esc(t), toast, SOH: () => SOH, hopKapali: () => !!settings.hopKapali, lider: () => isLeader(), yz: o => window.SC_NET.yz(o), profil: g => g === NET.gid ? SAYFA.ac('prof') : SAYFA.baska(g),
   uyeler: () => { const L = sqMembers(); return L.length ? L : [{ gid: NET.gid || prof.id, n: cleanName(prof.name), me: true }]; },
-  yansit(g) { if (state !== 'lobby' || !lobby || SAYFA.acik) return null; let r = null; if (g === (NET.gid || prof.id)) r = lobby.stage; else for (const o of lobby.mates?.values() || []) if (o.gid === g) r = o.root; if (!r) return null; lbV.set(r.position.x, 0, r.position.z).project(camera); return [(lbV.x + 1) / 2 * EK.W + (EK.H < 340 ? Math.sign(r.position.x) * (r.position.x < -1.5 ? 4 : 10) : 0), (1 - lbV.y) / 2 * EK.H - (EK.H < 340 && r.position.x < -1.5 ? 11 : 3)]; } });
+  yansit(g) { if (state !== 'lobby' || !lobby || SAYFA.acik) return null; let r = null; if (g === (NET.gid || prof.id)) r = lobby.stage; else for (const o of lobby.mates?.values() || []) if (o.gid === g) r = o.root; if (!r) return null; lbV.set(r.position.x, 0, r.position.z).project(camera); return [(lbV.x + 1) / 2 * EK.W + 0, (1 - lbV.y) / 2 * EK.H - 3]; } });
 // uygulama kapanıp açıldıysa süren maça dönülebilir
 function macaDon() { const m = MC.cevrim && MC.don(); if (!m || state !== 'lobby' || MC.donSor === m.mi && $('panel').classList.contains('on')) return; MC.donSor = m.mi;
   panel(`<h2>MAÇIN DEVAM EDİYOR</h2><p>${MODLAR[m.mod]?.[0] || ''} maçından çıktın ama maç hâlâ sürüyor. Kaldığın yerden devam edebilirsin. Lobiyi seçersen maçtan ayrılırsın.</p><div class="row"><button id="mdA">LOBİ</button><button class="gold" id="mdD">MAÇA TEKRAR GİR</button></div>`);

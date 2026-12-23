@@ -347,3 +347,13 @@ Ayrıntı: PERFORMANCE_REPORT.md, BUG_FIX_REPORT.md, TEST_REPORT.md. Gerçek tel
 - **Oyun**: gölge malzemeleri ayrıldı (`golge.js`), uzak parmaklar (`karlod.js`), dürbün malzemesi (`durbun.js`), mermi yolu ve lambalar (`game.js`), kötü hatta yumuşak yetişme (`ara.js`).
 - **Grafik**: altı düzey ve HDR (`duzey.js`, `gece.js`).
 - **Unity**: aynı düzey adları ve FPS seçenekleri, derleme ayarları (`SCBuild.cs`, `SCSetup.cs`), dinamik çözünürlük, bellek uyarısında doku bütçesini kısma. Yalnız derlendi.
+
+## v36 – Yeni lobi düzeni, silahlı koşu, genel sıralama, kasma (2026-12-23)
+
+Gerçek telefonda DENENMEDİ; telefon ölçümü artık oyunun kendisinden geliyor (`/saglik` → `telefon`).
+
+- **Lobi** (`stil36.css`, `index.html`, `lobiad.js`, `jest.js`, `sosyal.js`): profil solda, BAŞLAT + harita + mod sol altta, beş buton sağ altta, ses butonları yalnız takımda.
+- **Koşu** (`kavrama.js`, `game.js`): göğüs önünde iki elle, namlu sola; 4,2 / 6,4 m/sn.
+- **Sıralama** (`rutbe.js`, `sayfalar.js`, `sunucu/rank.js` → `genel`): herkes en iyi moduyla.
+- **Kasma** (`isik.js`, `duzey.js`, `kalite.js`): ışık ve gölge işi azaltıldı, ağır seçimler bir kez Otomatik'e alındı.
+- **Ölçüm** (`olcum.js`, `sunucu/olcum.js`): maçta 40 saniyede bir kare hızı; son 120 kayıt, ad ve kimlik yok.

@@ -1,3 +1,29 @@
+# SON CEPHE 36.0-1 – Yenilikler
+
+## Lobi
+- Profil sol üstte, arkadaş listesi onun altında dikey ve küçük. SON CEPHE yazısı kaldırıldı.
+- BAŞLAT sol altta, üstünde harita; TEKLİ / 2'Lİ / 4'LÜ haritanın üstünden seçilir. Eski mod butonu kaldırıldı.
+- Sağ altta sırayla SIRALAMA, AJANS, KARAKTER, ENVANTER, AYARLAR.
+- Mikrofon ve hoparlör yalnız takımdayken görünür. Genel sohbet satırı yanlarında, Hareket butonu sağ köşede.
+
+## Sıralama
+- Yeni Genel sıralama: oyuncu adı, rütbesi ve puanı. Herkes en yüksek puanlı moduyla bir kez listelenir.
+
+## Koşma
+- Silahla koşarken silah iki elle göğüs önünde, namlu sola bakar.
+- Silahla normal koşu yavaşladı (saniyede 4,2 metre). KOŞ butonu hızlı koşturur (6,4), yeniden basınca normale döner.
+
+## Akıcılık
+- Gündüz sönük lambalar ve uzak ışıklar ekran kartını artık yormuyor; telefonda gölge kenarı daha az işlemle çiziliyor.
+- HDR ya da Ultra HD seçili telefonlarda grafik bir kez Otomatik'e alınır; Ayarlar'dan yeniden seçilebilir.
+- Otomatik düzey iPhone X–11 sınıfında Dengeli başlar, rahatsa HD'ye çıkar; ağır kasmada iki kademe birden iner.
+- Elle seçilen grafik telefona ağır gelirse maçtan sonra Otomatik önerilir.
+- Oyun, maçtaki gerçek kare hızını kendi sunucusuna bildirir (ad, kimlik ve konum gönderilmez).
+
+Hatalar: BUG_FIX_REPORT.md. Ölçümler: PERFORMANCE_REPORT.md. Testler: TEST_REPORT.md.
+
+---
+
 # SON CEPHE 35.0-1 – Yenilikler
 
 ## Grafik
