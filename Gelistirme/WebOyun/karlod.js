@@ -1,6 +1,7 @@
 // SON CEPHE – karakter ayrıntı düzeyi (LOD) ve uzak animasyon hızı. Ölçüt uzaklık değil, karakterin EKRANDAKİ PİKSEL BOYU:
 // dürbünle bakınca boy büyür, tam ayrıntılı model ve akıcı animasyon kendiliğinden gelir. Düzeyler aynı köşeleri ve dokuları kullanır; yalnız üçgen dizini (lod.bin) değişir.
 import * as THREE from 'three';
+import { iskeletSar } from './golge.js';
 const ESIK = [170, 70, 22], PAY = 1.14; // piksel: 0 tam · 1 ~6.500 üçgen · 2 ~2.200 · 3 ~700. PAY: sınırda gidip gelme (titreme) olmaz
 const HAR = new Map(), TUREV = new WeakMap(); let hazir = false, sayac = 0;
 export async function lodYukle(url = 'lod.bin') { try { const r = await fetch(url); if (!r.ok) return false; const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), L = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), bas = 4 + n;
@@ -22,9 +23,10 @@ const PARMAK = /Thumb|Index|Middle|Ring|Pinky/, BACAK = /UpperLeg|LowerLeg|Foot|
 export function kemikKur(rig) { const el = []; let n = 0; for (const b of Object.values(rig.bones)) { if (PARMAK.test(b.name) && b.children.every(c => c.isBone)) { b.visible = false; n++; if (/_Hand$/.test(b.parent?.name || '')) { let q = el.find(e => e.el === b.parent); if (!q) el.push(q = { el: b.parent, p: [] }); q.p.push(b); } } else if (BACAK.test(b.name)) { let dolu = false; b.traverse(c => { if (!c.isBone) dolu = true; }); if (!dolu) b.visible = false; } }
   if (!n || !el.length) return; const S = []; rig.root.traverse(o => { if (o.isSkinnedMesh && !S.includes(o.skeleton)) S.push(o.skeleton); }); rig.elK = { el, S, uzak: false }; }
 function uzakGuncelle() { const B = this.bones, I = this.boneInverses, M = this.boneMatrices, U = this.uzakE; for (let i = 0; i < B.length; i++) if (U[i] < 0) _sm.multiplyMatrices(B[i].matrixWorld, I[i]).toArray(M, i * 16); for (let i = 0; i < B.length; i++) if (U[i] >= 0) M.copyWithin(i * 16, U[i] * 16, U[i] * 16 + 16); if (this.boneTexture !== null) this.boneTexture.needsUpdate = true; }
+const uzakSar = iskeletSar(uzakGuncelle);
 const bosver = () => {};
 export function elUzak(rig, uzak) { const K = rig.elK; if (!K || K.uzak === uzak) return; K.uzak = uzak; for (const { p } of K.el) for (const b of p) if (uzak) b.updateMatrixWorld = bosver; else { delete b.updateMatrixWorld; b.updateMatrixWorld(true); }
-  for (const s of K.S) { if (!uzak) { delete s.update; continue; } if (!s.uzakE) s.uzakE = Int16Array.from(s.bones, b => { if (!PARMAK.test(b.name)) return -1; let e = b; while (e && !/_Hand$/.test(e.name)) e = e.parent; return e ? s.bones.indexOf(e) : -1; }); s.update = uzakGuncelle; } }
+  for (const s of K.S) { if (!uzak) { delete s.update; continue; } if (!s.uzakE) s.uzakE = Int16Array.from(s.bones, b => { if (!PARMAK.test(b.name)) return -1; let e = b; while (e && !/_Hand$/.test(e.name)) e = e.parent; return e ? s.bones.indexOf(e) : -1; }); s.update = uzakSar; } }
 // yarı saydam/ölü/lobi gibi özel durumlar için tam ayrıntıya dönüş
 export function lodTam(rig) { elUzak(rig, false); if (rig.lodL && rig.lodS) uygula(rig, 0); }
 const FR = new THREE.Frustum(), PM = new THREE.Matrix4(), KU = new THREE.Sphere(new THREE.Vector3(), 1.7); let P = 1, C = new THREE.Vector3();

@@ -12,7 +12,11 @@ export const RAY = {
   R870: { y: .1055, z0: -.188, z1: -.052, yb: .092, zc: -.120, goz: [.1035, -.05, .0985, .557, .27] },
   M60: { y: .3235, z0: -.235, z1: -.098, yb: .309, zc: -.166, goz: [.3350, -.069, .3325, .460, .24], kat: [[[-.086, .3112], [-.052, .3112], [-.052, .37], [-.086, .37]]], kapak: [[-.084, -.056, .3085, .3135, .008]] },
   M1911: { y: .1680, z0: -.052, z1: .074, yb: .156, zc: .012, goz: [.1672, -.065, .1662, .106, .30] },
-  VZ61: { y: .0945, z0: -.078, z1: .048, yb: .078, zc: -.015, goz: [.0932, -.092, .0905, .068, .26] } };
+  VZ61: { y: .0945, z0: -.078, z1: .048, yb: .078, zc: -.015, goz: [.0932, -.092, .0905, .068, .26] },
+  // yardım sandığından çıkanlar: rayları modelin kendisinde (sabit), ayrıca ray parçası çizilmez
+  AUG: { y: .1082, z0: -.121, z1: .125, yb: .095, zc: .002, sabit: 1, goz: [.1280, -.110, .1260, .110, .22] },
+  Groza: { y: .1422, z0: -.100, z1: .112, yb: .130, zc: .008, sabit: 1, goz: [.1620, -.090, .1600, .100, .22] },
+  AWM: { y: .1078, z0: -.285, z1: -.045, yb: .095, zc: -.165, sabit: 1, goz: [.1280, -.260, .1260, -.050, .12] } };
 // Dürbünler: h = optik eksenin raydan yüksekliği, a/b = arka göz ve ön mercek düzlemi (z), r = arka göz yarıçapı, cam = oyunda çizilen cam [z, r] ya da holo penceresi [z, y0, y1, yarı en, eğim]
 // yz: yan nişangâhın bu dürbünle birlikte oturduğu yer (dürbüne göre z). d = nişandayken gözden arka göze uzaklık
 export const DURBUN = {

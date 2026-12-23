@@ -21,8 +21,12 @@ export function macGanimet(tohum, { nokta, dolu, X, Z, dis }) { const R = tohuml
   return L; }
 // düşmanın silahındaki dürbün: numarasından belli olur (herkes aynı dürbünü görür), elenince sandığından çıkar
 export const botDurbun = no => { const r = tohumla(no * 7919 + 13)(); return r < .62 ? null : r < .78 ? 'holo' : r < .87 ? 'x2' : r < .94 ? 'x3' : 'x4'; };
-const MERMI_TUR = { M16: 'M416', M60: 'AKM' }, mer = w => 'm_' + (MERMI_TUR[w] || w), CAN = ['bandaj', 'bandaj', 'bandaj', 'med', 'med', 'enerji', 'enerji'], ZIRH = ['armor', 'armor', 'helmet2', 'helmet2', 'helmet3'], CANTA = ['canta2', 'canta2', 'canta3'], BOMBA = ['nade', 'nade', 'sis'], EKLER = [...Object.keys(EK_YUVA), 'x2', 'x3', 'x4', 'x4', 'x6', 'x8'];
+const MERMI_TUR = { M16: 'M416', M60: 'AKM', AUG: 'M416', Groza: 'AKM', AWM: 'KSR29' }, mer = w => 'm_' + (MERMI_TUR[w] || w), CAN = ['bandaj', 'bandaj', 'bandaj', 'med', 'med', 'enerji', 'enerji'], ZIRH = ['armor', 'armor', 'helmet2', 'helmet2', 'helmet3'], CANTA = ['canta2', 'canta2', 'canta3'], BOMBA = ['nade', 'nade', 'sis'], EKLER = [...Object.keys(EK_YUVA), 'x2', 'x3', 'x4', 'x4', 'x6', 'x8'];
 const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
+// uçaktan düşen yardım sandığı: ara ve son = maç saniyesi, gel = uçağın sandığı bırakmasına, in = paraşütle inişe kadar geçen saniye
+export const DROP = { ara: 300, son: 1360, hiz: 82, y: 130, gel: 12, in: 13 };
+// içinde her zaman: yalnız buradan çıkan üç silahtan biri + mermisi + dürbünü, 3. seviye kask ve yelek, ilk yardım
+export function dropIcerik(R) { const w = ['Groza', 'AUG', 'AWM'][Math.min(2, R() * 3 | 0)], k = w === 'AWM'; return [['w_' + w, 1], [mer(w), k ? 25 : 120], [k ? 'x8' : R() < .5 ? 'x4' : 'x6', 1], ['helmet3', 1], ['armor3', 1], ['med', 2], ['enerji', 3]]; }
 // düşman sandığının içi
 export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], mr = ar(a, b), bn = ar(1, 5), L = silah ? [['w_' + silah, 1], ['m_' + silah, mr], ['bandaj', bn]] : [['bandaj', bn]]; // silahsız elenenin sandığında silah olmaz
   if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]); if (R() < 0.25) L.push(['sis', 1]);

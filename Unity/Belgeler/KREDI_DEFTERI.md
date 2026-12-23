@@ -103,3 +103,13 @@ Kalan en az 575 kredi en çok 11 üretime yeter (üretim başına 50 üst sını
 | 2026-12-23 | Nisangah_Refleks (kullanıcının gönderdiği fotoğraftan) | Kullanıcı Tripo istedi | 50 | 25 |
 
 Toplam en çok 1.975. Bundan sonra ÜRETİM YOK (kalan 25 bir üretime yetmeyebilir).
+
+## v39: AUG ve Groza (kullanıcının açık isteği, 2026-12-23: "tripodan yapabilirsin modelleri 3d gerçek şekilde")
+| Tarih | Model | Neden Tripo | Tahmini kredi (üst sınır) |
+|---|---|---|---|
+| 2026-12-23 | AUG | Ücretsiz lisanslı gerçekçi model bulunamadı; kullanıcı Tripo istedi | 50 |
+| 2026-12-23 | Groza | Tripo içerik denetimi isteği REDDETTİ, üretim yapılmadı; model elle (Blender) yapıldı | 0 |
+
+AWM Tripo'dan ÜRETİLMEDİ (Pichuliru "Ultimate Low Poly Guns" L115A3, CC-BY 4.0). Not: üretim başına 50 bilerek yüksek tutulan bir üst sınırdır; bu hesapla defter toplamı 2.025 görünür, gerçek toplam bunun altındadır. Kesin rakam Tripo Studio hesap sayfasındadır. Yeniden deneme yok, başka üretim yok.
+
+Sonuç: Tripo'nun AUG çıktısı M4 benzeri bir tüfek oldu; oyunda KULLANILMADI. AUG ve Groza Blender'da elle yapıldı. Bundan sonra kullanıcıya sormadan ÜRETİM YOK.

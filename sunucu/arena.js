@@ -3,7 +3,7 @@
 // Maçın toplam süresi SURE'dir (5 dakika; ilk turun başından işler, tur aralarında da durmaz). Süre bitince turu çok olan kazanır; eşitse yarım kalan turda ayakta kalanı çok olan, o da eşitse berabere (galip = -1).
 // Taraflar maçın yarısında (ya da 6. turdan sonra) değişir.
 'use strict';
-const { sandikHarf } = require('./kademe.js');
+const { sandikHarf, dsYer } = require('./kademe.js');
 const HIZ = Math.max(1, +process.env.ARENA_HIZ || 1), SN = { bekle: Math.min(12, +process.env.BEKLE_SN || 12), don: 8 / HIZ, oyna: 105 / HIZ, ara: 5 / Math.min(HIZ, 2.5), son: 12 }, ALIS_EK = 12 / HIZ, KISI = 8, KAZAN = 7, YARI = 6, SURE = Math.max(5, +process.env.ARENA_SURE || 300), SON_TUR = SN.don + 12 / HIZ, /* bundan az süre kaldıysa yeni tur açılmaz */ BOS = Math.min(90, +process.env.BOS_SN || 90);
 const PARA = { bas: 900, enCok: 12000, galip: 3000, yenik: 1600, seri: 400, seriEn: 3200 };
 // satılan eşyalar: [fiyat, tür, öldürme ödülü, en çok]. İstemcideki arenaui.js ile aynı tablo; geçerli olan buradakidir.
@@ -74,7 +74,7 @@ module.exports = ({ Mac, bot, botKur, silahla, GN }) => class ArenaMac extends M
   hasar(u, n, by, tur, kafa, s) { if (this.afaz !== 'oyna' || (by && by !== u && by.tk === u.tk)) return 0; if (by?.bot && tur === 'mermi') n *= u.bot ? 3.6 : 1.7; const h = super.hasar(u, n, by, tur, kafa, s); if (h > 0 && by && by !== u) by.turDmg = (by.turDmg || 0) + h; return h; }
   bayilt(u, by, tur) { this.ele(u, by, tur); }
   // elenenin satın aldığı silah yere düşer; o turda isteyen (dost ya da düşman) alır, elindeki uzun silahı onun yerine bırakır
-  yereBirak(u, g, n) { const l = { id: 'd' + (++this.dno), kind: 'w_' + g, n: Math.max(1, Math.min(MERMI[g] || 30, Math.ceil(n))), x: y2(u.x), y: y2(u.y), z: y2(u.z) }, c = u.ds?.[GN[g]]; if (c && c !== '-') l.ds = c; this.ganimet.set(l.id, l); this.herkes({ k: 'dr', ...l, i: u.i }); }
+  yereBirak(u, g, n) { const l = { id: 'd' + (++this.dno), kind: 'w_' + g, n: Math.max(1, Math.min(MERMI[g] || 30, Math.ceil(n))), x: y2(u.x), y: y2(u.y), z: y2(u.z) }, c = u.ds?.[dsYer(g)]; if (c && c !== '-') l.ds = c; this.ganimet.set(l.id, l); this.herkes({ k: 'dr', ...l, i: u.i }); }
   yerdenAl(u, id) { const l = this.ganimet.get(id); if (!l || !u.al || (this.afaz !== 'oyna' && this.afaz !== 'ara') || Math.hypot(l.x - u.x, l.z - u.z) > 6 || Math.abs(l.y - u.y) > 3.5) return this.yolla(u, { k: 'alyok', id, yok: l ? 0 : 1 }); const g = l.kind.slice(2), eski = u.uzun, em = u.mer[eski] ?? 0;
     this.ganimet.delete(id); u.uzun = g; u.mer[g] = eski === g ? Math.min(MERMI[g], em + l.n) : l.n; this.herkes({ k: 'al', id, i: u.i, g: GN[g], n: Math.floor(u.mer[g]) }); if (eski && eski !== g) this.yereBirak(u, eski, em); this.kirli = true; }
   ele(u, by, tur) { if (!u.al) return; if (u.uzun && tur !== 'terk') this.yereBirak(u, u.uzun, u.mer[u.uzun] ?? MERMI[u.uzun]); u.al = 0; u.dn = 0; u.hp = 0; u.olT = this.t; u.olum++; const kim = by && by !== u && by.tk !== u.tk ? by : null; if (kim) { kim.kills++; kim.turOl = (kim.turOl || 0) + 1; if (!u.bot && !kim.bot) { kim.gk = (kim.gk || 0) + 1; (kim.ol ||= []).push(u.gid); } const od = tur === 'bicak' || tur === 'yumruk' ? 1000 : tur === 'patlama' ? 300 : MAL[kim.silah]?.[2] || 300; kim.para = Math.min(PARA.enCok, kim.para + od); if (!kim.bot) this.yolla(kim, { k: 'arp', p: kim.para, a: od }); } u.sk = sandikHarf(u.ds, u.silah, kim?.ds, kim?.silah); u.klip = u.durus === 2 ? 'Prone_Idle' : tur === 'patlama' ? 'Hit_Knockback' : 'Death_Forward';

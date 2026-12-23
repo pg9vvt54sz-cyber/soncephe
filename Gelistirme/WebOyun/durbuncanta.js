@@ -4,7 +4,7 @@ import * as DR from './durbun.js';
 import { ANA, RAY, durbunMu } from './durbun.js';
 export { durbunMu };
 // Refleks nişangâh ('kirmizi') her silahta takılıdır. 3x/4x/6x yalnız taarruz tüfeklerine, 8x yalnız keskin nişancıya; tabanca ve pompalıya yalnız küçük nişangâh takılır.
-const TAARRUZ = ['M416', 'AKM', 'M16'], KISIT = { x2: ['M416', 'AKM', 'M16', 'M60', 'VZ61', 'KSR29'], x3: TAARRUZ, x4: TAARRUZ, x6: TAARRUZ, x8: ['KSR29'], yan: ['M416', 'AKM', 'M16', 'M60', 'VZ61', 'KSR29', 'R870'] };
+const TAARRUZ = ['M416', 'AKM', 'M16', 'AUG', 'Groza'], KISIT = { x2: ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M60', 'VZ61', 'KSR29', 'AWM'], x3: TAARRUZ, x4: TAARRUZ, x6: TAARRUZ, x8: ['KSR29', 'AWM'], yan: ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M60', 'VZ61', 'KSR29', 'AWM', 'R870'] };
 export const uyar = (g, k) => !!RAY[g] && durbunMu(k) && (!KISIT[k] || KISIT[k].includes(g));
 const kod = t => t ? (ANA.indexOf(t.a) + 1) | (t.y ? 8 : 0) : 0; // ağda 4 bit: 0-7 ana dürbün, 8 yan nişangâh
 export const kodu = p => kod(p?.tk?.[p.gun]);

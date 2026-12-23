@@ -145,7 +145,7 @@ const server = http.createServer((req, res) => {
 // ---------------------------------------------------------------- WebSocket
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 256 * 1024, perMessageDeflate: false });
 H.kapandi = sid => { for (const c of acik.values()) if (c.sid === sid) { c.cikti = true; send(c, { t: 'oturum_yok' }); c.ws.close(4003); } };
-const kisiTemiz = (m, c) => { c.kisi = { n: adTemiz(m.n), ch: ['Erkek', 'Askim', 'Can', 'Mert', 'Elif'].includes(m.ch) ? m.ch : 'Erkek', eq: typeof m.eq === 'string' && /^[\w:;,.|=#-]{0,200}$/.test(m.eq) ? KDM.eqTemiz(m.eq, c.hesap?.prof, SOS.ozelMi(c.gid)) : '', w: ['M416', 'AKM', 'M16', 'KSR29', 'R870', 'M60', 'VZ61'].includes(m.w) ? m.w : 'M416', lv: c.hesap?.prof?.level || 1, ds: KDM.kodTemiz(m.ds, c.hesap?.prof, SOS.ozelMi(c.gid)), kd: KDM.rutbe(c.hesap?.prof), pc: m.pc ? 1 : 0 }; };
+const kisiTemiz = (m, c) => { c.kisi = { n: adTemiz(m.n), ch: ['Erkek', 'Askim', 'Can', 'Mert', 'Elif'].includes(m.ch) ? m.ch : 'Erkek', eq: typeof m.eq === 'string' && /^[\w:;,.|=#-]{0,200}$/.test(m.eq) ? KDM.eqTemiz(m.eq, c.hesap?.prof, SOS.ozelMi(c.gid)) : '', w: ['M416', 'AKM', 'M16', 'KSR29', 'R870', 'M60', 'VZ61', 'AUG', 'Groza', 'AWM'].includes(m.w) ? m.w : 'M416', lv: c.hesap?.prof?.level || 1, ds: KDM.kodTemiz(m.ds, c.hesap?.prof, SOS.ozelMi(c.gid)), kd: KDM.rutbe(c.hesap?.prof), pc: m.pc ? 1 : 0 }; };
 // Tek bir bozuk paket ya da beklenmeyen hata bütün maçları düşürmesin: yalnız o bağlantı etkilenir, hata kayda geçer.
 const hataYaz = (() => { let n = 0, t = 0; return (ad, e) => { const s = Date.now(); if (s - t > 60000) { t = s; n = 0; } if (++n <= 10) console.error(new Date().toISOString(), ad, e?.stack || e); }; })();
 process.on('uncaughtException', e => { if (e?.code === 'EADDRINUSE' || e?.code === 'EACCES') { console.error(e); process.exit(1); } hataYaz('yakalanmamış hata', e); });
@@ -201,5 +201,7 @@ const hb = setInterval(() => { wss.clients.forEach(ws => { if ((ws._sus = (ws._s
 wss.on('connection', ws => ws.on('pong', d => { ws._sus = 0; const s = Date.now() - +String(d); if (s >= 0 && s < 20000) { (ws._hat ||= []).push(s); if (ws._hat.length > 6) ws._hat.shift(); } })); // ağ katmanının yanıtı: oyunun kendi işi karışmadan hattın gerçek gidiş-dönüş süresi
 M.W[0].hazir.then(() => server.listen(PORT, HOST, () => gunluk(`SON CEPHE sunucusu: http://${HOST}:${PORT}  (web: ${WEB}, ses: ${LK?.acik ? 'LiveKit' : 'aktarma'})`)));
 if (process.env.YEDEK_DIR) require('./yedek.js').zamanla(path.resolve(process.env.YEDEK_DIR), DATA); // systemd olmayan kurulum: günlük yedek (systemd'de soncephe-yedek.timer)
+// gece 00.00 (Türkiye): son oynananlar ve ajans sohbetleri sıfırlanır
+(function gece() { const n = Date.now(), k = 86400000 - (n + 10800000) % 86400000 + 500; setTimeout(() => { try { SOS.gunSil(); AJ.gece(); } catch (e) { console.error('gece sıfırlama', e.message); } gece(); }, k).unref(); })();
 process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { H.yaz(true); SOS.yaz(true); AJ.yaz(true); { const t = PLAYERS_FILE + '.simdi'; fs.writeFileSync(t, JSON.stringify(players), { mode: 0o600 }); fs.renameSync(t, PLAYERS_FILE); } } catch (e) { console.error(e); } process.exit(0); });
 process.on('SIGINT', () => process.emit('SIGTERM'));

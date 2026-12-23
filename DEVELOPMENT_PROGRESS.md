@@ -376,3 +376,17 @@ Gerçek telefonda DENENMEDİ.
 - **Ağ** (`sunucu/mac.js`, `sunucu/isci.js`, `ara.js`): iki adımın ortasında ek görüntü, yakında gerçek oyuncu varken sık gönderim; hat süresi ayrıca ölçülür.
 - **Akıcılık** (`pusula.js`, `gorme.js`, `duzey.js`, `olcum.js`): pusula ve can çubukları hafifledi, 60 Hz ekran doğru tanınıyor.
 - Kalan: telefondaki yeni kare hızı ve hat süresi, kullanıcı sunucuyu ve uygulamayı güncelleyince okunacak.
+
+## v39 – AUG, Groza, AWM; yardım uçağı ve sandığı; lobi düzeni (2026-12-23)
+
+| İstek | Yapılan | Test (yazılımsal ekran kartlı tarayıcı, gerçek sunucu kodu) |
+|---|---|---|
+| AUG, Groza, AWM | Modeller, 6 karakterde el tutuşu, kendi sesleri, 28'er desen, dürbün rayı, simge, uzak modeller, sunucu hasar değerleri. Yalnız yardım sandığından çıkar | Eller 18/18 hesaplandı ve gözle bakıldı; ateş, dürbün, şarjör çalıştı; desenli öldürme efekti ve sandık iki oyuncuda da göründü |
+| Gökyüzündeki uçaklar | Kalktı | Görüntü |
+| Yardım sandığı | 5 dakikada bir uçak, paraşütlü sandık, kırmızı duman, uçak sesi, harita işareti. İçinde üç silahtan biri + mermi + dürbün + 3. seviye kask ve yelek | İki oyuncu 12/12; yeni gölgelendirici derlemesi 3 → 0 (ilk sandıkta takılma olmasın) |
+| Lobi | GLOBAL ve ÖZEL ayrı buton, global mesaj bildirimi yok, son oynananlar en çok 10 kişi ve gece 00.00'da (Türkiye) sıfırlanır, satırda DAVET ET / İSTEK YOLLA / KATIL, ajans sohbeti 00.00'da sıfırlanır, şans sandığı gizli | Üç oyuncu 12/12, sunucu 15/15 |
+| Sıralama | Seçili mod ile gelen liste karışıyordu; düzeltildi | 6/6 |
+| Envanter | Yalnız sahip olunan eşya ve desen görünür | Bütün bölümler gezildi, kilitli eşya 0 |
+| iPhone kasması | Karakter iskelet verisi çizimden önce gönderiliyor; çizim geçişi bölünmüyor (kare başına 4 → 0) | Telefonda ÖLÇÜLMEDİ, güncellemeden sonra okunacak |
+
+Genel testler (16 grup) hatasız. Bilinen sınırlar: AUG/Groza/AWM ve yardım sandığı yalnız tarayıcı/uygulama sürümünde, Unity projesinde yok. AUG ve Groza elde yapılmış modellerdir (Tripo'nun AUG çıktısı AUG'ye benzemedi, Groza isteğini Tripo reddetti). IPA imzasız, EXE imzasız.
