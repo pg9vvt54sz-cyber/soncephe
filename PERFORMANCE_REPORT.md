@@ -1,6 +1,17 @@
-# SON CEPHE – Performans raporu (sürüm 37)
+# SON CEPHE – Performans raporu (sürüm 38)
 
 **Gerçek telefonda FPS, sıcaklık, RAM ve pil ölçülmedi. Canlı VPS'e yük testi yapılmadı.** Bütün sayılar 4 çekirdekli, 16 GB bellekli bulut bilgisayarında alındı.
+
+## Sürüm 38: telefondan gelen ölçümler ve konum iletimi
+
+Gerçek iPhone'dan gelen 12 ölçüm (sürüm 37, 8v8 arena): 40–56 kare/sn, oyunun kendi hesabı kare başına 3,8–7,8 ms, MS 121–143. Oyunun hesabı 16,7 ms'lik kare süresinin çok altında; gecikme ekrana çizme aşamasında. Bu yüzden arayüz çizimi hafifletildi. **Sürüm 38'in telefondaki kare hızı henüz ölçülmedi.**
+
+| Konumun gönderilip karşı oyuncuya yollanması (sunucu tarafı, bulut makinesi, arena) | Ortalama | En kötü %5 |
+|---|---|---|
+| Sürüm 37 | 82 ms | 118 ms |
+| Sürüm 38 | 34 ms | 49 ms |
+
+Bu süre telefon ile sunucu arasındaki hat süresini içermez. Hat süresi oyun kodundan bağımsızdır; artık `/saglik` yanıtında `hat` olarak ayrıca görünür.
 
 ## Sürüm 37: ağ gecikmesi ve 500 metre sınırı
 

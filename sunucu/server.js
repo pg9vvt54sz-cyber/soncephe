@@ -160,7 +160,7 @@ wss.on('connection', (ws, req) => {
   const gec = setTimeout(() => { if (!c.gid) ws.close(4000); }, 10000); // kimliğini bildirmeyen bağlantı kapatılır
   ws.on('message', (raw, ikili) => { try { ws._sus = 0; const now = Date.now();
     if (ikili) { if (!c.gid || raw.length < 2) return;
-      if (raw[0] === 2) { c.kHak = Math.min(60, c.kHak + (now - c.kT) * .035); c.kT = now; if (c.kHak < 1 || !c.birim) return; c.kHak--; return M.konum(c, raw, now); }
+      if (raw[0] === 2) { c.kHak = Math.min(60, c.kHak + (now - c.kT) * .045); c.kT = now; if (c.kHak < 1 || !c.birim) return; c.kHak--; return M.konum(c, raw, now); }
       if (raw[0] !== 1) return; c.sesHak = Math.min(60, (c.sesHak ?? 60) + (now - (c.sesT || now)) * .032); c.sesT = now; if (c.sesHak < 1 || raw.length < 20 || raw.length > 600) return; c.sesHak--; // LiveKit kurulu değilse takım sesi: yalnız aynı takıma aktarılır, kaydedilmez
       const pk = Buffer.concat([Buffer.from([1]), Buffer.from(c.gid), raw.subarray(1)]), A = c.birim ? M.takimi(c) : [...(parti(c) || [])]; for (const o of A) if (o && o !== c && o.ws.readyState === 1 && o.ws.bufferedAmount < 65536) o.ws.send(pk, { binary: true }); return; }
     c.tokens = Math.min(120, c.tokens + (now - c.last) * .06); c.last = now; if (c.tokens < 1) return; c.tokens -= 1 + (raw.length >> 13); // büyük paket hız hakkından büyüklüğü kadar yer
@@ -175,7 +175,7 @@ wss.on('connection', (ws, req) => {
       case 'mac': { if (m.is === 'iptal') { const p = parti(c); for (const o of p && p.lider === c.gid ? p : [c]) if (!o.mac) M.cik(o); return ack(true); } if (m.is === 'bagla') { return void M.bagla(c).then(ok => ok ? ack(true) : ack(false, 'yok', 'Maç sona ermiş')); } if (m.is === 'birak') { return void M.bagla(c, 1).then(() => ack(true)); }
         if (m.is !== 'ara') return; if (c.mac) return ack(false, 'macta', 'Zaten maçtasın'); const P = parti(c), L = P ? [...P] : [c], boy = m.hr === 'arena' ? 4 : { tekli: 1, ikili: 2, manga: 4 }[m.mod]; if (!boy) return ack(false, 'mod', 'Geçersiz maç türü'); if (P && P.lider !== c.gid) return ack(false, 'lider', 'Maçı takım lideri başlatır'); if (L.length > boy) return ack(false, 'boy', `Takımın ${L.length} kişi: bu maç türü en çok ${boy} kişilik`); if (L.some(o => o.mac)) return ack(false, 'macta', 'Takım arkadaşın hâlâ maçta'); const h = L.find(o => o !== c && !o.pres.get([...c.rooms][0])?.hz); if (h && !m.zorla) return ack(false, 'hazir', `${h.kisi.n} hazır değil`);
         return void Promise.all(L.map(o => M.terk(o.gid))).then(() => ack(M.gir(L, m.mod, !!m.doldur, m.hr === 'vadi' || m.hr === 'arena' ? m.hr : 'sehir'))); }
-      case 'olc': { OLC.al(c.gid, m); return; } // telefondan akıcılık ölçümü → olcum.js
+      case 'olc': { const h = c.ws._hat; m.hat = h?.length ? Math.min(...h) : undefined; m.hatO = h?.length ? [...h].sort((a, b) => a - b)[h.length >> 1] : undefined; OLC.al(c.gid, m); return; } // telefondan akıcılık ölçümü → olcum.js
       case 'yz': return SOS.mesaj(c, m, ack); // yazışma, engelleme, son oynananlar, liderlik devri → sosyal.js
       case 'rk': return RK.mesaj(c, m, ack); // rütbe, sezon, sıralama, çerçeve seçimi → rank.js
       case 'sa': return SANS.mesaj(c, m, ack); // şans sandığı → sans.js (bakiye ve çekiliş yalnız orada)
@@ -197,8 +197,8 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => { clearTimeout(gec); if (c.gid) birak(c); });
 });
 function birak(c, yerine) { if (c.gitti) return; c.gitti = true; const L = ilgililer(c); M.kopan(c); c.mac = c.birim = null; for (const n of [...c.rooms]) roomLeave(c, n, true); if (acik.get(c.gid) === c) acik.delete(c.gid); clearTimeout(c.tzT); if (!yerine) { for (const g of L) tazele(acik.get(g)); AJ.gorundu(c.gid); } }
-const hb = setInterval(() => { wss.clients.forEach(ws => { if ((ws._sus = (ws._sus || 0) + 1) > 3 || ws.bufferedAmount > SISKIN) return ws.terminate(); if (ws.readyState === 1) ws.ping(); }); }, 15000); // 45 sn hiç ses gelmezse ölü sayılır
-wss.on('connection', ws => ws.on('pong', () => { ws._sus = 0; }));
+const hb = setInterval(() => { wss.clients.forEach(ws => { if ((ws._sus = (ws._sus || 0) + 1) > 3 || ws.bufferedAmount > SISKIN) return ws.terminate(); if (ws.readyState === 1) ws.ping(String(Date.now())); }); }, 15000); // 45 sn hiç ses gelmezse ölü sayılır
+wss.on('connection', ws => ws.on('pong', d => { ws._sus = 0; const s = Date.now() - +String(d); if (s >= 0 && s < 20000) { (ws._hat ||= []).push(s); if (ws._hat.length > 6) ws._hat.shift(); } })); // ağ katmanının yanıtı: oyunun kendi işi karışmadan hattın gerçek gidiş-dönüş süresi
 M.W[0].hazir.then(() => server.listen(PORT, HOST, () => gunluk(`SON CEPHE sunucusu: http://${HOST}:${PORT}  (web: ${WEB}, ses: ${LK?.acik ? 'LiveKit' : 'aktarma'})`)));
 if (process.env.YEDEK_DIR) require('./yedek.js').zamanla(path.resolve(process.env.YEDEK_DIR), DATA); // systemd olmayan kurulum: günlük yedek (systemd'de soncephe-yedek.timer)
 process.on('SIGTERM', () => { clearInterval(hb); clearTimeout(saveT); try { H.yaz(true); SOS.yaz(true); AJ.yaz(true); { const t = PLAYERS_FILE + '.simdi'; fs.writeFileSync(t, JSON.stringify(players), { mode: 0o600 }); fs.renameSync(t, PLAYERS_FILE); } } catch (e) { console.error(e); } process.exit(0); });

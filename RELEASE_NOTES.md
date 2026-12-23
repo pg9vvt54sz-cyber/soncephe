@@ -1,3 +1,18 @@
+# SON CEPHE 38.0-1 – Yenilikler
+
+**Uygulama ve sunucu birlikte güncellenmeli:** arenada yerden silah alma ve hızlı konum iletimi iki tarafta da değişti.
+
+- Bekleme alanında karakterin yere gömülmesi düzeldi (Yeşil Vadi).
+- 8v8 arena: ölenin satın aldığı silah yere düşer, isteyen alır. Elindeki uzun silah onun yerine yere kalır. Yeni turda yer temizlenir.
+- 8v8 arena: joystick'in yanındaki para yazısı kalktı; para SATIN AL butonunda, dükkânda ve puan tablosunda durur.
+- Yakındaki oyuncuların hareketi daha erken görünür.
+- Pusula, can çubukları, nişan dairesi ve mini harita telefonu daha az yorar.
+- Telefon ölçümüne iki yeni değer eklendi: hattın gerçek süresi ve tarayıcının ekranı hazırlama süresi.
+
+Hatalar: BUG_FIX_REPORT.md. Ölçümler: PERFORMANCE_REPORT.md. Testler: TEST_REPORT.md.
+
+---
+
 # SON CEPHE 37.0-1 – Yenilikler
 
 **Uygulama ve sunucu birlikte güncellenmeli:** ganimet, silah kuralları ve şans sandığı iki tarafta da değişti.

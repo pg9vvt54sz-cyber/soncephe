@@ -2,6 +2,16 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 38
+
+| Hata | Düzeltme |
+|---|---|
+| Yeşil Vadi'de bekleme alanı "deniz" sayılıyordu: karakter pistte yüzüyor, 1,3 metre yere batıyordu | Kıyı hesabı yalnız haritanın içinde yapılır (`game.js`) |
+| 60 Hz iPhone ekranı 67–72 Hz sanılıyordu; otomatik grafik ulaşılamayacak bir hedefe göre kaliteyi düşürüyordu | Kare zamanlarının ekran adımlarına oturması aranır (`duzey.js`) |
+| Görme katmanı ekran boyu bir tuvali saniyede 30 kez silip çiziyordu | Can çubukları ve daire küçük öğeler oldu (`gorme.js`) |
+| Pusulanın gölgeli yazıları her karede yeniden çiziliyordu | Şerit bir kez çizilir, sonra kaydırılır (`pusula.js`) |
+| Görünmeyen saat yazısı her karede, sayaçlar değişmese de saniyede 10 kez yeniden yazılıyordu | Saat yazısı kalktı, sayaçlar yalnız değişince yazılır |
+
 ## Sürüm 37
 
 | Hata | Düzeltme |

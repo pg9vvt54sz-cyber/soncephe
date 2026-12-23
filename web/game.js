@@ -774,7 +774,7 @@ function updateLoot(dt) {
 }
 let yakinSilah = null, yakinEsya = null;
 // yerdeki silah: eldeki uzun silahın yerine geçer, eski silah yere bırakılır
-function silahAl(l) { const p = player, ad = l.kind.slice(2); if (!p.alive || (!l.onay && (p.downed || p.vehicle || p.state !== 'ground'))) return; const var_ = p.slots.indexOf(ad); esyaCikar(l); play('esya_al', null, 0.7);
+function silahAl(l) { const p = player, ad = l.kind.slice(2); if (!p.alive || (!l.onay && (p.downed || p.vehicle || p.state !== 'ground'))) return; const var_ = p.slots.indexOf(ad); esyaCikar(l); play('esya_al', null, 0.7); if (AR.acik) return AR.yerden(ad, l.mer || GUNS[ad].mag);
   if (var_ >= 0) { p.ammo[ad][1] += GUNS[ad].mag * 2; msg(SILAH[ad].ad + ' mermisi alındı', 1.4); updateHud(true); return; }
   const bosY = ad === 'M1911' ? 2 : p.slots[0] ? p.slots[1] ? -1 : 1 : 0, i = bosY >= 0 ? bosY : p.slots.indexOf(p.gun) < 2 ? p.slots.indexOf(p.gun) : 0, eski = p.slots[i], f = new V3(-Math.sin(p.yaw), 0, -Math.cos(p.yaw)); p.slots[i] = ad; if (!p.ammo[ad]) mermiEkle(p.ammo, ad, GUNS[ad].mag, Math.min(60, Math.round(GUNS[ad].yed * 0.6))); if (eski) { ekSok(eski); spawnLoot('w_' + eski, p.pos.x + f.x * 0.8, p.pos.z + f.z * 0.8, p.pos.y); } p.rig.yuvalar = p.slots; donat(p, ad, DB, ekDegisti); yuvaUi();
   if (p.gun === eski || p.gun === 'YOK') silahSec(ad); else p.rig.attachWeapon(p.gun, true); msg(SILAH[ad].ad + ' alındı', 1.4); updateHud(true); }
@@ -1186,7 +1186,7 @@ function updatePlayer(dt) {
   if (!istek && p.hiz < 0.35) p.hiz = 0; L = p.hiz > 0 ? 1 : 0; const speed = p.curSpeed = p.hiz, sprint = depar; p.kosu = p.stance === 0 && !ates && !aimHeld && speed > (p.kosu ? 2.6 : 3); const walkT = !p.kosu; // 3 m/sn üstü koşu klibi, altı yürüyüş
   $('bAuto').classList.toggle('hazir', depar && !joy.kilit);
   if (L) p.pos.addScaledVector(move.set(0, 0, 0).addScaledVector(fwd, my).addScaledVector(right, mx).normalize(), speed * dt);
-  { const de = p.vehicle || p.downed || dunyaAd !== 'vadi' ? 0 : -VADI_KIYI(p.pos.x, p.pos.z) - (p.su ? 2.2 : 3), su = de > 0 && p.pos.y < 0.3 && playerGround(p) < 0.05; // Vadi'nin denizi: kıyıdan 3 m açıkta yüzme başlar, kıyıya dönünce ayağa kalkar
+  { const de = p.vehicle || p.downed || dunyaAd !== 'vadi' || p.pos.z > 1000 ? 0 : -VADI_KIYI(p.pos.x, p.pos.z) - (p.su ? 2.2 : 3), su = de > 0 && p.pos.y < 0.3 && playerGround(p) < 0.05; // (z > 1000 bekleme alanı: deniz sayılmaz) Vadi'nin denizi: kıyıdan 3 m açıkta yüzme başlar, kıyıya dönünce ayağa kalkar
     if (su !== !!p.su) { p.su = su; if (su) { if (p.stance) setStance(0); p.suH = !p.holstered && p.gun !== 'YOK'; if (p.suH) holster(true); p.heal = null; p.suY = Math.min(0, p.pos.y); play('inis', null, 0.5, 1.2); } else { p.pos.y = Math.max(0, p.pos.y); if (p.suH && p.holstered) holster(false); p.suH = false; } } }
   if (p.su) { const t = L ? -0.34 : -1.28 + Math.sin(performance.now() / 620) * 0.035; p.suY += (t - p.suY) * (1 - Math.exp(-dt * 3.2)); p.pos.y = p.suY; p.vel.y = 0; p.onGround = true; }
   else if (!p.vehicle) { const gh = playerGround(p); p.vel.y -= 14 * dt; p.pos.y += p.vel.y * dt; if (p.pos.y <= gh || (p.onGround && p.vel.y <= 0 && p.pos.y - gh < 0.45)) { const vy = p.vel.y; if (vy < -11) p.damage(Math.min(60, (-vy - 11) * 9), null);
@@ -1375,7 +1375,6 @@ function updateSky() {
   const fogC = C(0x0c0f16).lerp(C(0xb4c2cc), day).lerp(C(0xc98a5a), dusk * 0.5); if (match?.rain) fogC.lerp(C(0x5a5f66), 0.5);
   scene.fog.color.copy(fogC); scene.fog.far = haritaBilgi().sis * (match?.rain ? 170 : 330) * (0.62 + 0.38 * day) * settings.viewDist * (1 + Math.min(.62, (BUYUT - 1) * .14)); if (player?.state === 'air' || player?.state === 'ucak') scene.fog.far += Math.max(0, player.pos.y - 60) * (haritaBilgi().gunduz ? 4.4 : 0.6); const yerde = player?.state !== 'air' && player?.state !== 'ucak'; if (yerde && scene.fog.far > 480) scene.fog.far = 480; camera.far = yerde ? Math.min(500, scene.fog.far + 90) : scene.fog.far + 90; camera.updateProjectionMatrix(); scene.fog.near = match?.rain ? 20 : Math.min(190, scene.fog.far * .34);
   baseExposure = 1.0 + 0.3 * day;
-  const hh = Math.floor(clockH), mm = Math.floor((clockH % 1) * 60); $('clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')} ${night > 0.6 ? '· Gece' : ''}`;
 }
 // yağmur
 // ortam: gündüz/gece kendiliğinden değişir, bina içinde boğuklaşır; yakındaki yangınlar, paraşüt rüzgârı
@@ -1403,7 +1402,7 @@ function updateHud(force) {
 for (const [id, v, var_] of [['gK', Math.round(p.helmet.dur), p.helmet.lvl > 0 && p.helmet.dur > 0], ['gY', Math.round(p.armor * 2), p.armor > 0]]) { yaz(id, var_ ? v : 0, 'b'); $(id).className = 'gr' + (var_ ? v < 35 ? ' az' : '' : ' yok'); }
   yaz('tState', !p.alive ? 'Öldü' : p.downed ? 'YARALI' : ''); yaz('bCamT', p.fpp ? '1. Şahıs' : '3. Şahıs'); if (cizK) kosCizgi();
   p.slots.forEach((g, i) => { yaz('a' + (i + 1), g ? `${p.ammo[g][0]} / ${p.ammo[g][1]}` : '—'); $('s' + (i + 1)).classList.toggle('sel', p.gun === g); }); { const m = p.meds + p.esya.bandaj + (p.esya.enerji || 0); yaz('aMed', m); yaz('aNade', p.nades); $('sNade').classList.toggle('sel', !!p.nd); { const t = p.bombaTur, b = $('sNade'); b.classList.toggle('sis', t === 'sis'); b.classList.toggle('iki', p.esya.nade > 0 && p.esya.sis > 0); } $('sMed').classList.toggle('bos', !m); $('sNade').classList.toggle('bos', !p.nades); }
-  const alive = MC.acik ? MC.sayi.s : units.bots.filter(b => b.alive).length + (p.alive ? 1 : 0); $('alive').textContent = alive; $('kills').textContent = p.kills;
+  const alive = MC.acik ? MC.sayi.s : units.bots.filter(b => b.alive).length + (p.alive ? 1 : 0); yaz('alive', alive); yaz('kills', p.kills);
 
   scopeUi(); CANTA.guncelle(0.1);
   $('bUse').classList.toggle('ctxoff', !!p.vehicle || p.state !== 'ground' || p.downed || !ARAC.yakin(p));
@@ -1425,7 +1424,7 @@ function haritaIc(g, tx, tz, aci, b, yazi, mm) { const p = player.pos, dik = (x,
 function drawMap(cv, range, rotate) { // mini harita: oyuncu ortada
   const g = cv.getContext('2d'), W = cv.width, s = W / 2 / range, p = player.pos, aci = rotate ? player.yaw : 0; if (!mapCv) buildMapCanvas();
   g.save(); g.fillStyle = haritaBilgi().gunduz ? 'rgb(52,118,150)' : '#20241f'; g.fillRect(0, 0, W, W); g.translate(W / 2, W / 2); g.rotate(aci); const tx = x => (x - p.x) * s, tz = z => (z - p.z) * s;
-  g.imageSmoothingEnabled = true; g.drawImage(mapCv, tx(-HALF), tz(-HALFZ), WORLD * s, 2 * HALFZ * s); haritaIc(g, tx, tz, aci, 1, Math.min(26, 13 * s), 1); g.restore(); GOS.haritaUst(g, W, rotate); }
+  g.imageSmoothingEnabled = true; { const k = mapCv.width / WORLD, r = range * 1.45, x0 = Math.max(-HALF, p.x - r), x1 = Math.min(HALF, p.x + r), z0 = Math.max(-HALFZ, p.z - r), z1 = Math.min(HALFZ, p.z + r); if (x1 > x0 && z1 > z0) g.drawImage(mapCv, (x0 + HALF) * k, (z0 + HALFZ) * k, (x1 - x0) * k, (z1 - z0) * k, tx(x0), tz(z0), (x1 - x0) * s, (z1 - z0) * s); } /* yalnız görünen parça kopyalanır */ haritaIc(g, tx, tz, aci, 1, Math.min(26, 13 * s), 1); g.restore(); GOS.haritaUst(g, W, rotate); }
 const SHOTR = []; function updateShotRing() { const el = $('shotRing'); if (!el || !player) return; if (!SHOTR.length) for (let i = 0; i < 6; i++) { const e = document.createElement('i'); el.append(e); SHOTR.push(e); }
   const now = performance.now(), p = player.pos, fx = -Math.sin(player.yaw), fz = -Math.cos(player.yaw), rx = Math.cos(player.yaw), rz = -Math.sin(player.yaw); let k = 0;
   if (state === 'game' && player.alive && sahada()) for (const b of units.bots) { if (k >= 6) break; const age = now - (b.lastShot || -1e9); if (!b.alive || age > 1600) continue; const dx = b.pos.x - p.x, dz = b.pos.z - p.z, d = Math.hypot(dx, dz); if (d > 190 || d < 2) continue;
@@ -1930,7 +1929,7 @@ const MC = macKur({ kokSil, oldurEfekt, get arena() { return AR; }, arac: ARAC, 
   takip: TAKIP, gorme: GORME, sisAc(v) { const i = nades.findIndex(n => n.sis && n.m.position.distanceTo(v) < 12); if (i >= 0) { scene.remove(nades[i].m); nades.splice(i, 1); } SISLER.ekle(v); },
   throwNade: (o, d, tur) => throwNade(o, d, null, true, tur), patla(v, r) { let k = -1, m = 9; nades.forEach((n, i) => { if (n.sis) return; const d = n.m.position.distanceTo(v); if (d < m) { m = d; k = i; } }); if (k >= 0) { scene.remove(nades[k].m); nades.splice(k, 1); } explosion(v, r, 0, null); }, actBitti(t) { if (act) { act = null; if (t) msg(t, 1.2); } }, liderBasladi() { toast('Lider maçı başlattı'); $('startBtn').onclick(true); }, vizilti(m) { play('mermi_vizilti', player.pos.clone().add(new V3(rand(-1.5, 1.5), 1.6, rand(-1.5, 1.5))), 0.6); },
   adim() {}, sarjorSes });
-const AR = arenaKur({ kokSil, THREE, $, TOUCH, TUS, GUNS, SILAH, prof, GOS, NET, MC: () => MC, player: () => player, state: () => state, setState: s => { state = s; }, kartAdi, durbun: DB, yuvaUi, updateHud, msg, toast: t => toast(t), play, esc: t => esc(t), izle, endMatch }); // 8v8 arena (arenaui.js)
+const AR = arenaKur({ yerTemizle() { for (const l of loot) lootSil(l); loot.length = 0; YERDE.gizle(); }, kokSil, THREE, $, TOUCH, TUS, GUNS, SILAH, prof, GOS, NET, MC: () => MC, player: () => player, state: () => state, setState: s => { state = s; }, kartAdi, durbun: DB, yuvaUi, updateHud, msg, toast: t => toast(t), play, esc: t => esc(t), izle, endMatch }); // 8v8 arena (arenaui.js)
 const SOH = sohbetKur({ $, settings, saveSet: () => saveSet(), ctx: () => initAudio(), de: t => state === 'lobby' ? toast(t) : msg(t, 2), takimVar: () => !!NET.sq || (MC.acik && MC.uyeler.length > 0), macVar: () => MC.acik && !!player?.alive, mesafe: g => MC.mesafe(g), NET, uyeler: () => MC.acik ? MC.uyeler : NET.sqPeers, ad: g => (MC.acik && MC.K.find(k => k?.gid === g)?.n) || NET.sqPeers.find(m => m.gid === g)?.n || 'Oyuncu ' + g, esc: t => esc(t), acikMi: a => { NET.mic = a; }, duzenle: () => editing, kutu, ucakta: () => player?.state === 'ucak' }), SES = { get acik() { return SOH.acik; }, kapa: () => SOH.kapat(), konusuyor: g => SOH.konusuyor(g) };
 // arkadaşlar, son oynananlar, istekler ve yazışma
 var SOS = sosyalKur({ oyuncuKarti: g => SAYFA.baska(g), NET, FR, prof, settings, saveSet: () => saveSet(), esc: t => esc(t), toast, play, known, incoming, sendReq, acceptReq, rejectReq, removeFr, inviteFr, joinSquad, leaveSquad, makeCode, sqMembers, isLeader, netUi, lobbyMates, frStatus, kopyala, yayinla: () => pubNow(), state: () => state, kop: m => kopUye(m),

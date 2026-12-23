@@ -2,6 +2,21 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 38
+
+| Test | Sonuç |
+|---|---|
+| Sunucu: birim, hatalar, sıra, bozuk veri; ajans | 9/9, 9/9, 5/5, 10/10; 94/94 |
+| Bekleme alanı, serbest düşüş, paraşüt (Yeşil Vadi iki karakter, şehir bir karakter) | 9/9, görüntüyle de bakıldı |
+| Arenada ölenin silahını alma, değiştirme, yeni tur | 9/9 |
+| Yeni can çubukları ve nişan dairesi | 2/2, 23/23 |
+| Arena, iki oyuncu, takım canı, bomba | 16/16, 15/15, 10/10, 17/17 |
+| Maç ekranı (844), çentik, HIZ/KOŞ, sesler | 39/39, 12/12, 7/7, 20/20 |
+| Bilgisayar | Testler birlikte çalışırken 29/34, tek başına 34/34 |
+| Yük: 4 maç, 100 gerçek + 300 bot | Takılma 0. Maç başına işlemci: bir çekirdeğin %7,5'i → %10,4'ü |
+
+Gerçek telefonda deneme yapılmadı. Bütün düğmelere basma taraması bu sürümde tekrarlanmadı.
+
 ## Sürüm 37
 
 | Test | Sonuç |

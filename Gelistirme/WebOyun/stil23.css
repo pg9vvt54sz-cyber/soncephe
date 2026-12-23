@@ -1,6 +1,8 @@
 /* v23: yarım sosyal panel, alttaki sohbet satırı, takip/devret, sis perdesi, görme katmanı */
 #sisPerde{position:fixed;inset:0;background:radial-gradient(circle at 50% 45%,#b9bfc3,#8f979c);opacity:0;pointer-events:none;z-index:1}
-#gorCv{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:none}#gorCv.on{display:block}
+#gorCv{position:absolute;inset:0;overflow:hidden;width:100%;height:100%;pointer-events:none;display:none}#gorCv.on{display:block}
+.gorD{position:absolute;left:50%;top:50%;box-sizing:border-box;border:1.5px solid rgba(255,255,255,.45);border-radius:50%;display:none}.gorD.kil{border-color:rgba(255,80,60,.85)}
+.gorB{position:absolute;left:0;top:0;height:3px;will-change:transform}.gorB i{position:absolute;inset:-1px;background:rgba(0,0,0,.72)}.gorB u{position:absolute;left:1px;top:1px;bottom:1px;max-width:calc(100% - 2px)}.gorB b{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);font:700 11px/13px "Barlow Condensed",Oswald,Arial,sans-serif;white-space:nowrap;text-shadow:0 0 2px #000,0 1px 2px #000}
 #nTur{display:none}#sNade.iki #nTur{position:absolute;left:50%;bottom:-13px;transform:translateX(-50%);display:flex;font:700 10px/1 "Barlow Condensed",Oswald,sans-serif;font-style:normal;background:rgba(12,15,18,.86);border:1px solid rgba(255,255,255,.28);border-radius:3px;overflow:hidden;pointer-events:auto}
 #nTur::after{content:"";position:absolute;inset:-10px -8px}#nTur s{text-decoration:none;padding:4px 6px;color:#aeb6bd}#sNade.iki:not(.sis) #nTur s:first-child,#sNade.iki.sis #nTur s:last-child{background:var(--gold);color:#15181c}
 /* alttaki sohbet satırı */

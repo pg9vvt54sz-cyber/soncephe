@@ -369,3 +369,10 @@ Gerçek telefonda DENENMEDİ.
 - **Şans sandığı** (`sans.js`, `stil38sans.css`, `sunucu/sans.js`): çekiliş ve bakiye yalnız sunucuda; seviye/rütbe kilitleri kalktı, eski açılmış eşyalar bir kez hesaba yazıldı.
 - **Ağ** (`vps/ws-isci.js`, `vps/net-vps.js`): bağlantı ayrı iş parçacığında.
 - **Yetkili hesap** (`gorme.js`, `sunucu/mac.js`): ayar kartı.
+
+## v38 – Bekleme alanı duruşu, arenada silah alma, hızlı konum iletimi, hafif arayüz (2026-12-23)
+- **Karakter** (`game.js`): Yeşil Vadi'de bekleme alanı deniz sayılmıyor, karakter yere gömülmüyor.
+- **Arena** (`sunucu/arena.js`, `arenaui.js`, `mac.js`): elenenin silahı yere düşer, sunucu onayıyla alınır; joystick yanındaki para yazısı kalktı.
+- **Ağ** (`sunucu/mac.js`, `sunucu/isci.js`, `ara.js`): iki adımın ortasında ek görüntü, yakında gerçek oyuncu varken sık gönderim; hat süresi ayrıca ölçülür.
+- **Akıcılık** (`pusula.js`, `gorme.js`, `duzey.js`, `olcum.js`): pusula ve can çubukları hafifledi, 60 Hz ekran doğru tanınıyor.
+- Kalan: telefondaki yeni kare hızı ve hat süresi, kullanıcı sunucuyu ve uygulamayı güncelleyince okunacak.
