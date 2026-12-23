@@ -6,7 +6,7 @@ export function dokunKur({ oyunda }) { const P = new Map(), IZ = []; // P: parma
     // el: buton; bas(dokunuş, olay) ilk parmakta, bit() son parmak kalkınca; k: aynı işi yapan butonların ortak adı
     tut(el, k, bas, bit) { el.addEventListener('touchstart', e => { for (const t of D.benim(e, el)) { const ilk = ![...P.values()].some(q => q.k === k); P.set(t.identifier, { el, k, bit }); el.classList.add('on'); bas(t, e, ilk); } e.preventDefault(); e.stopPropagation(); }, { passive: false }); },
     birak(ids) { for (const id of ids) { const q = P.get(id); if (!q) continue; P.delete(id); const L = [...P.values()]; if (!L.some(o => o.el === q.el)) q.el.classList.remove('on'); if (!L.some(o => o.k === q.k)) q.bit?.(); } },
-    hepsi() { D.birak([...P.keys()]); for (const f of IZ) f(new Set()); BK.clear(); } };
+    hepsi() { D.birak([...P.keys()]); for (const f of IZ) f(new Set(), true); BK.clear(); } };
   const uz = e => { const c = new Set([...e.touches].map(t => t.identifier)); if (e.type === 'touchstart') for (const t of e.changedTouches) c.delete(t.identifier); D.birak([...P.keys()].filter(i => !c.has(i))); for (const f of IZ) f(c); };
   for (const o of ['touchstart', 'touchend', 'touchcancel']) addEventListener(o, uz, { capture: true, passive: true });
   addEventListener('blur', () => D.hepsi()); document.addEventListener('visibilitychange', () => { if (document.hidden) D.hepsi(); });

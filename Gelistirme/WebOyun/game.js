@@ -826,33 +826,33 @@ function sensNow() { const sx = settings.sx, fp = player.fpp, firing = mouseDown
 function look(dx, dy, k) { if (!player || editing) return; const s = sensNow() * k; player.yaw -= dx * s; player.pitch = clamp(player.pitch - dy * s * settings.vertMul * (settings.invert ? -1 : 1), -1.2, 1.0); }
 // dokunmatik
 // joystick: x,y birim çember içinde; büyüklüğü (0-1) hızı belirler. Eşik (Koşma Hassasiyeti) aşılınca hangi yön olursa olsun depar başlar.
-// Parmak Koş butonuna kadar sürüklenince koşu kilitlenir; joystick'e yeniden dokununca, butona basınca ya da eğilince çözülür.
-const joy = { id: null, x: 0, y: 0, cx: 0, cy: 0, R: 55, o: 1, auto: false, sprint: false, hizli: false, kilit: false }; // hizli: HIZ butonu açık (silah eldeyken depar yalnız bununla ya da yukarı kilitle) · auto: kendi kendine ileri koşu (KOŞ butonu ya da kilit) · kilit: çubuk yukarı kilitlendi (depar)
+// Parmak hız çizgisini YUKARI doğru geçince depar başlar, çizginin altına inince biter; çizginin üstündeyken bırakılırsa koşu sürer (joystick'e ya da KOŞ'a dokununca biter). Çizginin yeri düzenleyicideki Hız işaretinden gelir; oyunda görünmez.
+const joy = { id: null, x: 0, y: 0, cx: 0, cy: 0, R: 55, o: 1, auto: false, sprint: false, kilit: false, ust: false, hz: 88, bx: 0, by: 0, yan: null }; // auto: kendi kendine ileri koşu (KOŞ butonu ya da kilit) · kilit: çizginin üstünde bırakıldı (depar) · ust: parmak şu an çizginin üstünde · hz: çizginin joystick ortasından yüksekliği (px) · yan: dairenin hemen dışında başlayan parmak
 const kosEsik = () => 0.97 - 0.0047 * settings.kosHas; // %0: neredeyse sonuna kadar çek, %100: yarı yolda depar
-function kosUi() { const h = joy.kilit || joy.hizli, a = $('bAuto'), k = $('bKos'); a.classList.toggle('on', h); a.setAttribute('aria-pressed', h); k.classList.toggle('on', joy.auto); k.setAttribute('aria-pressed', joy.auto); }
+function kosUi() { const k = $('bKos'); k.classList.toggle('on', joy.auto); k.setAttribute('aria-pressed', joy.auto); }
 function kosKilit(on) { joy.auto = joy.kilit = !!on; kosUi(); }
 function otoKos() { const p = player; if (!p || p.vehicle || p.downed || p.state !== 'ground') return; if (joy.auto) return kosKilit(false); if (p.stance) setStance(0); joy.auto = true; joy.kilit = false; kosUi(); } // KOŞ: bırakana kadar ileri koşar; bakış yönü çevirir, çubuğa dokununca biter
-function joyTut(t) { const J = $('joy'), r = kutu(J); joy.id = t.identifier; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; joy.R = Math.max(34, r.width * 0.39); joy.o = r.width / (J.offsetWidth || r.width) || 1; const oto = joy.kilit; kosKilit(false); if (oto) kosHizli(true); joyCek(nok(t)); }
-function joyCek(N) { let dx = N.x - joy.cx, dy = N.y - joy.cy; const L = Math.hypot(dx, dy), m = joy.R, b = $('bAuto'), kr = b.classList.contains('gizli') ? null : kutu(b);
-  const bt = kr && kr.width && Math.hypot(N.x - kr.left - kr.width / 2, N.y - kr.top - kr.height / 2) < kr.width / 2 + 10; // parmak Koş butonunun üstünde
-  const kilit = !!player && player.state === 'ground' && !player.vehicle && !player.stance && L > m && (bt || (player.holstered && -dy > m * 1.6 && Math.abs(dx) < m * 0.75)); if (kilit !== joy.kilit) { kosKilit(kilit); if (kilit && settings.vibrate) navigator.vibrate?.(15); }
+function hizEsik(j) { const a = kutu($('bAuto')), d = j.top + j.height / 2 - a.top - a.height / 2; return Math.max(joy.R + 4, a.width && d > j.height * 0.6 ? d - a.height / 2 - 10 : j.height * 0.71); }
+function joyTut(t) { const r = kutu($('joy')), N = nok(t); joy.id = t.identifier; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2; joy.R = Math.max(34, r.width * 0.39); joy.o = r.width / ($('joy').offsetWidth || r.width) || 1; joy.hz = hizEsik(r); joy.ust = false; joy.bx = N.x; joy.by = N.y; kosKilit(false); joyCek(N); }
+function joyCek(N) { let dx = N.x - joy.cx, dy = N.y - joy.cy; const L = Math.hypot(dx, dy), m = joy.R;
+  const ust = (joy.ust || Math.hypot(N.x - joy.bx, N.y - joy.by) > 12) && -dy > joy.hz * (joy.ust ? 0.88 : 1) && Math.abs(dx) < -dy * (joy.ust ? 1.1 : 0.75); // yalnız yukarı: yana ya da geri çekmek hızı açmaz
+  if (ust && !joy.ust) { const p = player; if (p && p.state === 'ground' && !p.vehicle && !p.downed) { if (p.stance === 1) setStance(0); if (p.lean && !settings.leanAds) leanTo(p.lean); if (settings.vibrate) navigator.vibrate?.(15); } } joy.ust = ust; // çömelikken yukarı itince ayağa kalkıp koşar
   if (L > m) { dx *= m / L; dy *= m / L; } joy.x = dx / m; joy.y = -dy / m; const b2 = Math.min(1, L / m), es = kosEsik(); joy.sprint = b2 >= (joy.sprint ? es - 0.05 : es); $('joyK').style.transform = `translate(${dx / joy.o}px,${dy / joy.o}px)`; }
-function kosButon() { const p = player; if (joy.kilit || joy.hizli) { kosHizli(false); if (joy.kilit) kosKilit(false); return; } if (p?.stance) setStance(0); kosHizli(true); } // HIZ: açıkken her yöne hızlı koşulur; yeniden basınca kapanır
-function kosHizli(on) { joy.hizli = !!on; kosUi(); }
-function joyBirak() { joy.id = null; joy.x = joy.y = 0; joy.sprint = false; $('joyK').style.transform = ''; }
+const joyYakin = N => { const r = kutu($('joy')); return r.width > 0 && Math.hypot(N.x - r.left - r.width / 2, N.y - r.top - r.height / 2) < r.width * 0.675; }; // dairenin hemen dışına basan başparmak da joystick sayılır
+function joyBirak(kilitle) { const p = player, k = kilitle && joy.ust && p && p.state === 'ground' && !p.vehicle && !p.downed && !p.stance; joy.id = joy.yan = null; joy.x = joy.y = 0; joy.sprint = joy.ust = false; $('joyK').style.transform = ''; if (k) kosKilit(true); }
 const lookT = { id: null, x: 0, y: 0 }, lookTs = new Map();
 const btnHeld = {}, DOK = dokunKur({ oyunda: () => state === 'game' || state === 'spec' });
-DOK.iz(c => { if (joy.id != null && !c.has(joy.id)) joyBirak(); for (const i of lookTs.keys()) if (!c.has(i)) lookTs.delete(i); }); // kalkan ya da kaybolan parmak
+DOK.iz((c, hepsi) => { if (joy.id != null && !c.has(joy.id)) joyBirak(!hepsi); for (const i of lookTs.keys()) if (!c.has(i)) lookTs.delete(i); }); // kalkan ya da kaybolan parmak
 function bindTouch() {
   const J = $('joy');
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-  J.addEventListener('touchstart', e => { if (joy.id == null) joyTut(DOK.benim(e, J)[0]); e.preventDefault(); }, { passive: false });
+  J.addEventListener('touchstart', e => { for (const t of DOK.benim(e, J)) joyTut(t); e.preventDefault(); }, { passive: false });
   // kayan bir listenin (oyunun herhangi bir sayfasında) içinde başlayan parmak engellenmez
   const KAYAR = new WeakMap(); addEventListener('touchstart', e => { for (const t of e.changedTouches) if (!t.target.closest?.('#look,#joy')) KAYAR.set(t.target, !!kaydirilan(t.target)); }, { capture: true, passive: true });
-  $('look').addEventListener('touchstart', e => { for (const t of DOK.benim(e, $('look'))) lookTs.set(t.identifier, nok(t)); e.preventDefault(); }, { passive: false });
+  $('look').addEventListener('touchstart', e => { for (const t of DOK.benim(e, $('look'))) { const N = nok(t); if (joy.id == null && joyYakin(N)) { joyTut(t); joy.yan = t.identifier; } else lookTs.set(t.identifier, N); } e.preventDefault(); }, { passive: false });
   addEventListener('touchmove', e => { for (const t of e.changedTouches) { const N = nok(t);
-    if (t.identifier === joy.id) joyCek(N);
-    else { const L = lookTs.get(t.identifier); if (L) { look(N.x - L.x, N.y - L.y, 0.0048); L.x = N.x; L.y = N.y; } } } if (!e.target.closest?.('#pbox, .box, .kay, #hudEd, input, textarea') && !KAYAR.get(e.target)) e.preventDefault(); }, { passive: false });
+    if (t.identifier === joy.id) joyCek(N); else if (joy.id == null && J.contains(t.target)) joyTut(t); // sahipsiz kalan joystick parmağı kıpırdayınca yeniden tutulur
+    else { const L = lookTs.get(t.identifier); if (L) { look(N.x - L.x, N.y - L.y, 0.0048); L.x = N.x; L.y = N.y; } else if ($('look').contains(t.target)) lookTs.set(t.identifier, N); } } if (!e.target.closest?.('#pbox, .box, .kay, #hudEd, input, textarea') && !KAYAR.get(e.target)) e.preventDefault(); }, { passive: false });
   const hold = (id, key, alsoLook) => DOK.tut($(id), key, t => { btnHeld[key] = true; ATS.bas(); if (alsoLook) lookTs.set(t.identifier, nok(t)); }, () => ATS.birak()); // yalnız ateş düğmeleri
   hold('bFire', 'fire', true); hold('bFire2', 'fire', false);
   const tap = (id, fn) => $(id).addEventListener('touchstart', e => { fn(); e.preventDefault(); e.stopPropagation(); }, { passive: false });
@@ -860,7 +860,7 @@ function bindTouch() {
   const bA = $('bAim'), aimUi = () => bA.classList.toggle('on', aimHeld); DOK.tut(bA, 'nisan', (t, e, ilk) => { if (ilk) aimHeld = settings.aimMode === 'tut' ? true : !aimHeld; queueMicrotask(aimUi); }, () => { if (settings.aimMode === 'tut') aimHeld = false; aimUi(); });
   tap('bJump', jump); tap('bCrouch', () => setStance(player.stance === 1 ? 0 : 1)); tap('bProne', () => setStance(player.stance === 2 ? 0 : 2)); tap('bReload', () => { if (player?.bicakta) bicakBak(); else reloadGun(); });
   ARAC.dokun(); tap('bUse', useVehicle); tap('bHol', () => holster()); tap('bJest', () => JST.ac()); tap('bAct', startAct); tap('bCam', () => player.fpp = !player.fpp); tap('bChute', openChute);
-  tap('bAuto', kosButon); tap('bKos', otoKos); tap('bScope', () => DSEC.ac()); tap('bYan', () => DB.yan()); tap('bKnife', () => bicakAl(!player?.bicakta)); tap('bBag', openBag);
+  tap('bKos', otoKos); tap('bScope', () => DSEC.ac()); tap('bYan', () => DB.yan()); tap('bKnife', () => bicakAl(!player?.bicakta)); tap('bBag', openBag);
 }
 for (const [id, si] of [['s1', 0], ['s2', 1], ['s3', 2]]) { const fn = e => { if (!player) return; const g = player.slots[si]; if (e.target.closest('.fm') && player.gun === g && !player.holstered) toggleFireMode(); else if (player.gun === g && !player.holstered) holster(true); else switchGun(g); };
   $(id).addEventListener('click', fn); $(id).addEventListener('touchstart', e => { fn(e); e.preventDefault(); }, { passive: false }); }
@@ -870,7 +870,7 @@ for (const [id, fn] of [['sMed', () => useMed()], ['sNade', e => e?.target?.clos
 $('mm').addEventListener('click', toggleMap); $('mm').addEventListener('touchstart', e => { toggleMap(); e.preventDefault(); }, { passive: false });
 $('pauseBtn').addEventListener('click', openPause); $('pauseBtn').addEventListener('touchstart', e => { openPause(); e.preventDefault(); }, { passive: false });
 
-function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s) { kosHizli(false); kosKilit(false); } player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
+function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s) kosKilit(false); player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
 function jump() { if (AR.don) return; if (player.state === 'air' && !player.chute) return openChute(); if (!player.onGround || player.su || player.vehicle || !player.alive || player.climb) return; if (player.stance) return setStance(0); if (player.downed) return;
   if (tryClimb(player)) return; player.vel.y = 5.2; player.onGround = false; }
 // ------------------------------------------------------------------ tırmanma / engel aşma (PUBG gibi: zıplama tuşu)
@@ -1162,7 +1162,7 @@ function updatePlayer(dt) {
     if (ip) healIptal(ip); else if (h.t >= h.sure) { p.heal = null; p.esya[h.k]--; if (net) MC.m({ k: 'iyi', e: h.k }); if (h.hp) { if (!net) p.hp = Math.min(100, p.hp + h.hp); } else p.en = 100; updateHud(true); } } ENERJI.halka(p.heal); { enAdim(p, dt, MC.acik && sahada()); }
   // giriş
   let mx = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x, my = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) + joy.y;
-  const tus = keys.KeyD || keys.KeyA || keys.KeyW || keys.KeyS; if (joy.auto && joy.id == null && !tus) { mx = 0; my = 1; } if (AR.don) mx = my = 0; // tur başı: yer değiştirilemez
+  const tus = keys.KeyD || keys.KeyA || keys.KeyW || keys.KeyS; if (joy.auto && !tus && Math.hypot(joy.x, joy.y) < 0.15) { mx = 0; my = 1; } if (AR.don) mx = my = 0; // tur başı: yer değiştirilemez
   let L = Math.hypot(mx, my); if (L > 1) { mx /= L; my /= L; }
   if (joy.auto && (p.vehicle || p.downed || p.state !== 'ground')) kosKilit(false);
   if (p.vehicle) { if (ARAC.oyuncu(dt, mx, my)) return; mx = my = L = 0; }
@@ -1184,13 +1184,13 @@ function updatePlayer(dt) {
   if (p.climb) { updateClimb(p, dt); return; }
   // hız: joystick'in merkeze uzaklığı kadar (hafif: yürüyüş, orta: koşu, eşik sonrası: depar); yön depara engel değildir
   const H = p.holstered, ates = mouseDown || btnHeld.fire, istek = L > 0.12, es = kosEsik(), k = !istek ? 0 : keys.AltLeft || keys.ControlLeft ? 0.2 : tus || joy.auto ? 1 : clamp((L - 0.12) / (es - 0.12), 0, 1);
-  const depar = istek && (keys.ShiftLeft || joy.kilit || joy.hizli || (H && joy.sprint)) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal, geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
+  const depar = istek && (keys.ShiftLeft || joy.kilit || joy.ust || (H && joy.sprint)) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal && !(p.lean && !settings.leanAds), geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
   const hedefHiz = p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.su ? (depar ? 2.5 : 0.9 + 0.9 * k) : p.stance === 2 ? 0.55 + 0.5 * k : p.stance === 1 ? 0.9 + 1.6 * k : depar ? (H ? HIZ.deparBos : HIZ.depar) * (geriMi ? 0.6 : 1) : aimHeld ? 0.9 + 1.4 * k : (1.3 + ((H ? HIZ.kosuBos : HIZ.kosu) - 1.3) * k) * (geriMi ? 0.72 : 1) * enHiz(p.en) * (p.heal ? 0.55 : 1);
   const hiz0 = p.hiz || 0; p.hiz = hiz0 + (hedefHiz - (p.hiz || 0)) * (1 - Math.exp(-dt * (hedefHiz > (p.hiz || 0) ? 9 : p.hiz > 5.5 ? 9 : 13))); // yumuşak hızlanma ve durma (depardan duruşta kısa fren adımı)
   { p.yon ||= { x: 0, y: 0 }; const l = Math.hypot(mx, my); if (istek) { // yön açıyla döner; tam tersine basınca önce frenler, sonra döner (eskiden ileri koşarken geriye basınca yön hiç değişmiyordu)
       const h = Math.atan2(mx, my), y0 = Math.atan2(p.yon.x, p.yon.y), da = Math.atan2(Math.sin(h - y0), Math.cos(h - y0)); if (Math.abs(da) > 2.2 && hiz0 > 1.2) p.hiz = hiz0 * Math.exp(-dt * 20); else { const y = hiz0 < 0.6 || Math.abs(da) > 2.2 || !(p.yon.x || p.yon.y) ? h : y0 + da * (1 - Math.exp(-dt * 16)); p.yon.x = Math.sin(y); p.yon.y = Math.cos(y); } } mx = p.yon.x; my = p.yon.y; }
   if (!istek && p.hiz < 0.35) p.hiz = 0; L = p.hiz > 0 ? 1 : 0; const speed = p.curSpeed = p.hiz, sprint = depar; p.kosu = p.stance === 0 && !ates && !aimHeld && speed > (p.kosu ? 2.6 : 3); const walkT = !p.kosu; // 3 m/sn üstü koşu klibi, altı yürüyüş
-  $('bAuto').classList.toggle('hazir', depar && !joy.kilit);
+  if (p.depG !== depar) { p.depG = depar; $('joy').classList.toggle('dep', depar); }
   if (L) p.pos.addScaledVector(move.set(0, 0, 0).addScaledVector(fwd, my).addScaledVector(right, mx).normalize(), speed * dt);
   { const de = p.vehicle || p.downed || dunyaAd !== 'vadi' || p.pos.z > 1000 ? 0 : -VADI_KIYI(p.pos.x, p.pos.z) - (p.su ? 2.2 : 3), su = de > 0 && p.pos.y < 0.3 && playerGround(p) < 0.05; // (z > 1000 bekleme alanı: deniz sayılmaz) Vadi'nin denizi: kıyıdan 3 m açıkta yüzme başlar, kıyıya dönünce ayağa kalkar
     if (su !== !!p.su) { p.su = su; if (su) { if (p.stance) setStance(0); p.suH = !p.holstered && p.gun !== 'YOK'; if (p.suH) holster(true); p.heal = null; p.suY = Math.min(0, p.pos.y); play('inis', null, 0.5, 1.2); } else { p.pos.y = Math.max(0, p.pos.y); if (p.suH && p.holstered) holster(false); p.suH = false; } } }
@@ -1508,7 +1508,7 @@ function settingsHtml() {
       ${TGL('vibrate', 'Titreşim', 'Hasar alınca (destekleyen cihazlarda; iPhone Safari titreşimi desteklemez)')}${TGL('tirman', 'Tırmanma', 'Açıkken Zıpla butonu önündeki pencereden geçirir, alçak duvar ve çitten atlatır, sandığın üstüne çıkarır. Kapalıyken yalnız zıplar')}${TGL('leanAds', 'Eğilince dürbün açılsın', 'Sağa/sola eğil butonunu basılı tut: eğilir ve dürbün açılır, parmağını çekince kapanır. Kapalıysa eğilme aç/kapa çalışır')}${SEG('aimMode', 'Nişan alma', [['dokun', 'DOKUN (aç/kapa)'], ['tut', 'BASILI TUT']])}${SEG('startCam', 'Başlangıç kamerası', [['tpp', '3. ŞAHIS'], ['fpp', '1. ŞAHIS']])}
       ${TGL('rotMap', 'Mini harita oyuncuyla dönsün')}${app}${LISANS}`,
     kontrol: `<div class="row"><button class="gold" id="openEd" style="flex:1">BUTONLARIN YERİNİ DEĞİŞTİR</button></div>${gizliSay() || settings.hudYedek ? `<div class="row">${gizliSay() ? `<button id="hudAc">GİZLENEN BUTONLARI GÖSTER (${gizliSay()})</button>` : ''}${settings.hudYedek ? '<button id="hudEskiB">ESKİ DÜZENİMİ GERİ YÜKLE</button>' : ''}</div>` : ''}<p class="mut">Her butonu ayrı ayrı taşı, büyüt, saydamlaştır ya da gizle. KAYDET'e basınca buraya dönersin.</p>
-      ${SLD('btnScale', 'Buton boyutu (varsayılan düzen)', 0.7, 1.4, 0.05, pct)}${SLD('btnAlpha', 'Buton şeffaflığı (varsayılan düzen)', 0.3, 1, 0.05, pct)}${SLD('joySize', 'Joystick boyutu', 0.7, 1.4, 0.05, pct)}${SLD('kosHas', 'Koşma Hassasiyeti', 0, 100, 1, v => '%' + Math.round(v))}<small style="opacity:.7">Silahsızken joystick\'i ne kadar çekince hızlı koşunun başlayacağı. Silah elindeyken hızlı koşmak için KOŞ butonuna bas.</small>
+      ${SLD('btnScale', 'Buton boyutu (varsayılan düzen)', 0.7, 1.4, 0.05, pct)}${SLD('btnAlpha', 'Buton şeffaflığı (varsayılan düzen)', 0.3, 1, 0.05, pct)}${SLD('joySize', 'Joystick boyutu', 0.7, 1.4, 0.05, pct)}${SLD('kosHas', 'Koşma Hassasiyeti', 0, 100, 1, v => '%' + Math.round(v))}<small style="opacity:.7">Silahsızken joystick\'i ne kadar çekince hızlı koşunun başlayacağı. Silah elindeyken hızlı koşmak için joystick\'i yukarı, hız çizgisinin üstüne it. Çizginin yerini buton düzenleyicide ayarlarsın.</small>
 `,
     klavye: setTab === 'klavye' ? TUS.html({ SEG, TGL, SLD }) : '',
     paket: setTab === 'paket' ? DEPO.html() : '',
@@ -1577,8 +1577,8 @@ function applySettings() {
   for (const r of [player?.rig, lobby?.rig]) if (r?.helmetMesh) r.helmetMesh.visible = r.kaskVar && !settings.hideHelmet;
 }
 // ------------------------------------------------------------------ HUD düzenleyici (tek düzen; her buton ayrı taşınır, boyutlanır, saydamlaşır, gizlenir)
-const ED_N = { joy: 'Joystick', bFire: 'Ateş', bFire2: 'Sol ateş', bAim: 'Nişan', bScope: 'Dürbün', bYan: 'Yan nişangâh', zmK: 'Yakınlaştırma', bReload: 'Şarjör', bJump: 'Zıpla', bCrouch: 'Eğil', bProne: 'Yat', bLeanL: 'Sola eğil', bLeanR: 'Sağa eğil', bKnife: 'Bıçak', bAuto: 'Hız', bKos: 'Koş (otomatik)', bHol: 'Silahı indir', bJest: 'Hareketler', bUse: 'Bin / İn', bCam: 'Kamera', bBag: 'Çanta', bSpk: 'Hoparlör', bMic: 'Mikrofon', sMed: 'İlk yardım', sNade: 'Bomba', altBar: 'Silahlar ve can', msG: 'MS göstergesi', teamBox: 'Takım', mm: 'Mini harita', pauseBtn: 'Ayarlar', pick: 'Yerdeki eşyalar', bAct: 'Kaldır (arkadaş)', bChute: 'Atla / Paraşüt', compass: 'Pusula', sayac: 'Kalan / Öldürme', takipB: 'Takip et', feed: 'Öldürme yazıları', aIleri: 'Araç: ileri', aGeri: 'Araç: geri', aSol: 'Araç: sola dön', aSag: 'Araç: sağa dön', aFren: 'Araç: el freni', aKorna: 'Araç: korna', aIn: 'Araç: in', aKoltuk: 'Araç: koltuk değiştir', aKam: 'Araç: kamera', aGos: 'Araç: hız ve can' };
-const ED_GOR = new Set(['pick', 'bAct', 'bChute']), /* görünürlüğünü oyun belirler */ ED_IDS = Object.keys(ED_N), ED_KAL = new Set(['joy', 'mm', 'altBar', 'pauseBtn', 'pick', 'bAct', 'bChute', 'aIleri', 'aGeri', 'aSol', 'aSag', 'aIn']); // bunlar gizlenemez
+const ED_N = { joy: 'Joystick', bFire: 'Ateş', bFire2: 'Sol ateş', bAim: 'Nişan', bScope: 'Dürbün', bYan: 'Yan nişangâh', zmK: 'Yakınlaştırma', bReload: 'Şarjör', bJump: 'Zıpla', bCrouch: 'Eğil', bProne: 'Yat', bLeanL: 'Sola eğil', bLeanR: 'Sağa eğil', bKnife: 'Bıçak', bAuto: 'Hızlı koşu çizgisi', bKos: 'Koş (otomatik)', bHol: 'Silahı indir', bJest: 'Hareketler', bUse: 'Bin / İn', bCam: 'Kamera', bBag: 'Çanta', bSpk: 'Hoparlör', bMic: 'Mikrofon', sMed: 'İlk yardım', sNade: 'Bomba', altBar: 'Silahlar ve can', teamBox: 'Takım', mm: 'Mini harita', pauseBtn: 'Ayarlar', pick: 'Yerdeki eşyalar', bAct: 'Kaldır (arkadaş)', bChute: 'Atla / Paraşüt', compass: 'Pusula', sayac: 'Kalan / Öldürme', takipB: 'Takip et', feed: 'Öldürme yazıları', aIleri: 'Araç: ileri', aGeri: 'Araç: geri', aSol: 'Araç: sola dön', aSag: 'Araç: sağa dön', aFren: 'Araç: el freni', aKorna: 'Araç: korna', aIn: 'Araç: in', aKoltuk: 'Araç: koltuk değiştir', aKam: 'Araç: kamera', aGos: 'Araç: hız ve can' };
+const ED_GOR = new Set(['pick', 'bAct', 'bChute']), /* görünürlüğünü oyun belirler */ ED_IDS = Object.keys(ED_N), ED_KAL = new Set(['joy', 'bAuto', 'mm', 'altBar', 'pauseBtn', 'pick', 'bAct', 'bChute', 'aIleri', 'aGeri', 'aSol', 'aSag', 'aIn']); // bunlar gizlenemez
 for (const id of ED_IDS) { const el = $(id); el.dataset.ed = id; el.dataset.def = el.getAttribute('style') || ''; }
 // yer, en yakın kenardan piksel olarak saklanır: başka ekranda da parmağa aynı uzaklıkta kalır
 const kenar = (v, L) => v < L * 0.36 ? ['b', v] : v > L * 0.64 ? ['s', L - v] : ['o', v - L / 2], kenarAc = ([k, d], L) => clamp(k === 'b' ? d : k === 's' ? L - d : L / 2 + d, 14, L - 14);
@@ -1587,14 +1587,16 @@ function kosCizgi() { const a = kutu($('bAuto')), j = kutu($('joy')), e = $('kos
   const ax = a.left + a.width / 2, ay = a.top + a.height / 2, jx = j.left + j.width / 2, jy = j.top + j.height / 2, dx = jx - ax, dy = jy - ay, L = Math.hypot(dx, dy) || 1, b = a.width / 2 + 1, s = L - b - 24 * (j.width / 124); // topuzun üstünde biter
   e.style.height = Math.max(0, s) + 'px'; e.style.transform = `translate(${ax + dx / L * b}px,${ay + dy / L * b}px) rotate(${-Math.atan2(dx, dy)}rad)`; }
 function applyHud(L) { cizK = true; if (L?.joy && !L.bAuto) { const j = L.joy, y = kenarAc(j.y, EK.H) - 62 * settings.joySize * j.s - 83; L = { ...L, bAuto: { x: j.x, y: kenar(clamp(y, 27, EK.H), EK.H), s: 1, a: j.a } }; } // yeri ayrıca seçilmediyse Koş butonu joystick'in tam üstünde durur
-  for (const id of ED_IDS) { const el = $(id), c = L?.[id], gr = ED_GOR.has(id) ? el.style.display : ''; el.setAttribute('style', el.dataset.def); if (gr) el.style.display = gr; el.classList.toggle('gizli', !!c?.g); if (!c) continue;
+  for (const id of ED_IDS) { const el = $(id), c = L?.[id], gr = ED_GOR.has(id) ? el.style.display : ''; el.setAttribute('style', el.dataset.def); if (gr) el.style.display = gr; el.classList.toggle('gizli', !!c?.g && id !== 'bAuto'); if (!c) continue;
   Object.assign(el.style, { left: kenarAc(c.x, EK.W) + 'px', top: kenarAc(c.y, EK.H) + 'px', right: 'auto', bottom: 'auto', transform: `translate(-50%,-50%) scale(${c.s})`, opacity: c.a }); } BLG.yer(); }
 if (settings.hudEski) { const o = {}; for (const id of ED_IDS) { const c = settings.hudEski[id]; if (c) o[id] = { x: kenar(c.x * EK.W, EK.W), y: kenar(c.y * EK.H, EK.H), s: c.s, a: c.a }; } settings.hudP = Object.keys(o).length ? o : null; delete settings.hudEski; store.set('ayarlar', settings); } // eski düzeni taşı
 let edWork = null, edSel = null, edDrag = null, edGeri = null;
 const edKayit = id => { if (edWork[id]) return edWork[id]; const r = kutu($(id)); return edWork[id] = { x: kenar(r.left + r.width / 2, EK.W), y: kenar(r.top + r.height / 2, EK.H), s: 1, a: settings.btnAlpha }; };
 function edTasi(id, x, y) { const c = edKayit(id), jo = id === 'joy' && edWork.bAuto ? [kenarAc(c.x, EK.W), kenarAc(c.y, EK.H)] : null; c.x = kenar(clamp(x, 16, EK.W - 16), EK.W); c.y = kenar(clamp(y, 16, EK.H - 16), EK.H);
   if (jo) { const b = edWork.bAuto; b.x = kenar(clamp(kenarAc(b.x, EK.W) + kenarAc(c.x, EK.W) - jo[0], 16, EK.W - 16), EK.W); b.y = kenar(clamp(kenarAc(b.y, EK.H) + kenarAc(c.y, EK.H) - jo[1], 16, EK.H - 16), EK.H); } } // joystick taşınınca Koş butonu da birlikte gider
-function edCiz() { applyHud(edWork); for (const x of ED_IDS) $(x).classList.toggle('sel', x === edSel); const c = edSel && edWork[edSel]; $('edAlt').classList.toggle('on', !!edSel); $('edName').textContent = edSel ? ED_N[edSel] : 'Bir butona dokun';
+// Hız işareti her zaman joystick'in tam üstünde durur: yalnız yukarı ve aşağı taşınır
+function hizHiza() { const j = kutu($('joy')), b = edWork.bAuto; if (b && j.width) { const y = j.top + j.height / 2; b.x = kenar(j.left + j.width / 2, EK.W); b.y = kenar(clamp(kenarAc(b.y, EK.H), 16, Math.max(16, y - j.height * 0.66)), EK.H); applyHud(edWork); } kosCizgi(); }
+function edCiz() { applyHud(edWork); hizHiza(); for (const x of ED_IDS) $(x).classList.toggle('sel', x === edSel); const c = edSel && edWork[edSel]; $('edAlt').classList.toggle('on', !!edSel); $('edName').textContent = edSel ? ED_N[edSel] : 'Bir butona dokun';
   if (edSel) { const s = c?.s ?? 1, a = c?.a ?? settings.btnAlpha; $('edSize').value = s; $('edAlpha').value = a; $('edSizeV').textContent = pct(s); $('edAlphaV').textContent = pct(a); $('edGiz').textContent = c?.g ? 'GÖSTER' : 'GİZLE'; $('edGiz').disabled = ED_KAL.has(edSel); } }
 function openEditor() { edGeri = SAYFA.acik; SAYFA.kapat(); closePanel(); editing = true; document.body.classList.add('editing'); if (!TOUCH) document.body.classList.add('touch'); document.exitPointerLock?.(); edSel = null; $('hudEd').style.cssText = ''; edWork = JSON.parse(JSON.stringify(settings.hudP || {})); edCiz(); }
 function closeEditor() { editing = false; edDrag = null; document.body.classList.remove('editing', 'edArac'); $('edArac').textContent = 'ARAÇ DÜZENİ'; if (!TOUCH) document.body.classList.remove('touch'); for (const x of ED_IDS) $(x).classList.remove('sel'); applyHud(settings.hudP); if (edGeri) SAYFA.ac(edGeri); }
@@ -1616,7 +1618,7 @@ for (const ev of ['touchstart', 'touchend', 'click', 'mousedown']) addEventListe
 addEventListener('resize', () => setTimeout(() => editing ? edCiz() : applyHud(settings.hudP), 60));
 // ------------------------------------------------------------------ MS göstergesi: oyun sunucusuna gidip gelme süresi (net-vps.js saniyede bir ölçer). Ölçüm yoksa sayı uydurulmaz.
 function msGoster() { const P = window.SC_PING, e = $('msG'), d = P && P.bagli && P.ms != null && performance.now() - P.t < 4500 ? Math.max(1, Math.round(P.ms)) : null;
-  yaz('msT', d == null ? 'bağlantı yok' : d + ' ms'); const c = 'ms p ' + (d == null ? 'yok' : d <= 40 ? 'm1' : d <= 80 ? 'm2' : d <= 120 ? 'm3' : d <= 180 ? 'm4' : 'm5'); if (YZ.msC !== c) { YZ.msC = c; e.classList.remove('yok', 'm1', 'm2', 'm3', 'm4', 'm5'); e.classList.add(c.slice(5)); } }
+  e.classList.toggle('on', state !== 'load'); yaz('msT', d == null ? 'bağlantı yok' : d + ' ms'); const c = 'ms p ' + (d == null ? 'yok' : d <= 40 ? 'm1' : d <= 80 ? 'm2' : d <= 120 ? 'm3' : d <= 180 ? 'm4' : 'm5'); if (YZ.msC !== c) { YZ.msC = c; e.classList.remove('yok', 'm1', 'm2', 'm3', 'm4', 'm5'); e.classList.add(c.slice(5)); } }
 setInterval(msGoster, 1000); msGoster();
 // ------------------------------------------------------------------ jiroskop (eksen hesabı: jiroskop.js). iOS'ta izin bir dokunuşla istenir.
 let gyroRet = false, gyroOk = false, gyroInfo = 'Jiroskop kapalı.', gyroLast = 0, gyroAcik = false; const JIRO = new Jiroskop();

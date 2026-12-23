@@ -1,5 +1,5 @@
 /* v36 lobi düzeni: solda profil, arkadaşlar, harita ve BAŞLAT; sağ altta SIRALAMA · AJANS · KARAKTER · ENVANTER · AYARLAR; üstlerinde sohbet, ses ve hareket */
-#lobby{--bb:calc(var(--u)*12);--bh:max(43px,calc(var(--u)*46))}
+#lobby{--bb:max(calc(var(--u)*12),20px);--bh:max(43px,calc(var(--u)*46))}
 #lobby .prof{left:calc(var(--sl) + var(--u)*8);right:auto;width:calc(var(--u)*204)!important}
 #lobby #indirBtn{left:calc(var(--sl) + var(--u)*222);top:calc(var(--u)*17)}
 #lobby .friends{left:calc(var(--sl) + var(--u)*8);top:calc(var(--u)*66);bottom:auto;width:calc(var(--u)*150)!important;padding:0!important}

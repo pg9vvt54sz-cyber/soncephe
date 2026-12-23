@@ -390,3 +390,15 @@ Gerçek telefonda DENENMEDİ.
 | iPhone kasması | Karakter iskelet verisi çizimden önce gönderiliyor; çizim geçişi bölünmüyor (kare başına 4 → 0) | Telefonda ÖLÇÜLMEDİ, güncellemeden sonra okunacak |
 
 Genel testler (16 grup) hatasız. Bilinen sınırlar: AUG/Groza/AWM ve yardım sandığı yalnız tarayıcı/uygulama sürümünde, Unity projesinde yok. AUG ve Groza elde yapılmış modellerdir (Tripo'nun AUG çıktısı AUG'ye benzemedi, Groza isteğini Tripo reddetti). IPA imzasız, EXE imzasız.
+
+## v40 – Koşma ve buton hataları, sabit MS, gizli Hız çizgisi (2026-12-23)
+
+| Sorun / istek | Neden | Yapılan | Test (gerçek dokunma olaylarıyla, bilgisayarda) |
+|---|---|---|---|
+| Bazen koşmuyor | Hızlı koşu yalnız parmak Hız butonunun tam üstündeyken açıktı; biraz yukarı kaçınca kapanıyordu. Eğilip kalkınca geri gelmiyordu, çömelikken yukarı itince çömelik kalıyordu | Çizginin üstündeki her yer sayılır; durum her karede hesaplanır; çömelikken yukarı itince ayağa kalkıp koşar | Eski sürüm 13 koşma durumunun 5'inde kaldı, yenisi hepsini geçti (dürbünsüz yana eğilme ile birlikte 15 satır) |
+| Joystick bazen ölü | Kaybolan ilk parmak ya da odak kaybı joystick'i kilitliyordu; dairenin hemen dışına basınca kamera dönüyordu | Yeni parmak devralır, kıpırdayan parmak yeniden tutulur, dairenin çevresi de joystick sayılır | Aynı test |
+| Butonlar birbirini engelliyor | Açık sandık penceresi dürbün, bıçak ve iki yana eğilme butonunu tamamen, nişan ve şarjörü kısmen örtüyordu | Pencere butonların soluna alındı | Dolu sandıkta örtülen buton 6 -> 0; joystick basılıyken 17 buton yürürken, hızlı koşarken, telefon dik tutulurken ve üç parmakla işini yaptı |
+| MS | Düzenleyicideydi | Sol en alt köşede sabit (lobi + oyun), düzenleyicide yok | 9/9 |
+| Hız butonu ve çizgisi | Oyunda görünüyordu | Oyunda gizli; yalnız düzenleyicide görünür, yalnız yukarı/aşağı taşınır, yüksekliği hızlı koşunun başladığı yerdir | 9/9 |
+
+Hızlı koşu yalnız yukarı itince açılır; yana ve geriye çekmek açmaz. Gerçek iPhone'da denenmedi.
