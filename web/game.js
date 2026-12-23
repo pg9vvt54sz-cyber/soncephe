@@ -670,10 +670,12 @@ function buildArms(ch) { const r = new Rig(ch, CLIPS); r.play('Rifle_Hold'); r.m
   r.model.traverse(o => { if (!o.isSkinnedMesh) { if (o.isMesh) o.visible = false; return; } const g = o.geometry, si = g.attributes.skinIndex, sw = g.attributes.skinWeight, ok = o.skeleton.bones.map(b => keep.test(b.name)), n = si.count, v = new Uint8Array(n);
     for (let i = 0; i < n; i++) { let t = 0; for (let k = 0; k < 4; k++) if (ok[si.getComponent(i, k)]) t += sw.getComponent(i, k); v[i] = t > 0.5 ? 1 : 0; }
     const ix = g.index, m = ix ? ix.count : n, out = []; for (let i = 0; i < m; i += 3) { const a = ix ? ix.getX(i) : i, b = ix ? ix.getX(i + 1) : i + 1, c = ix ? ix.getX(i + 2) : i + 2; if (v[a] && v[b] && v[c]) out.push(a, b, c); }
-    const ng = new THREE.BufferGeometry(); for (const k in g.attributes) ng.setAttribute(k, g.attributes[k]); ng.setIndex(out); o.geometry = ng; o.castShadow = o.receiveShadow = false; });
+    const ng = new THREE.BufferGeometry(); for (const k in g.attributes) ng.setAttribute(k, g.attributes[k]); ng.setIndex(out); ng.userData.kol = 1; o.geometry = ng; o.castShadow = o.receiveShadow = false; });
   r.root.rotation.y = Math.PI - 0.5; r.pose0 = Object.values(r.bones).map(b => [b, b.quaternion.clone()]); return r; }
+// eski kollar bırakılır: köşe verisi karakterin kendisiyle ortak olduğu için önce ayrılır, yalnız kolun kendi üçgen listesi ve iskelet dokusu silinir
+function kolBirak(r) { r.root.traverse(o => { if (!o.isSkinnedMesh) return; const g = o.geometry; if (g.userData.kol) { for (const k of Object.keys(g.attributes)) g.deleteAttribute(k); g.dispose(); } o.skeleton.dispose(); }); }
 function vmArms(h) { const p = player, ch = p.rig === undefined ? 'Erkek' : p.rig.kar, ak = ch + (AR.acik ? 'ar' + AR.tk : sivilMi(ch) ? prof.eq.ust : '');
-  if (VM.armsCh !== ak) { if (VM.arms) vmScene.remove(VM.arms.root); VM.arms = buildArms(ch); VM.armsCh = ak; if (AR.acik) giydir(VM.arms, AR.forma(prof.eq, AR.tk), null); else if (sivilMi(ch)) giydir(VM.arms, prof.eq, null); vmScene.add(VM.arms.root); }
+  if (VM.armsCh !== ak) { if (VM.arms) { vmScene.remove(VM.arms.root); kolBirak(VM.arms); } VM.arms = buildArms(ch); VM.armsCh = ak; if (AR.acik) giydir(VM.arms, AR.forma(prof.eq, AR.tk), null); else if (sivilMi(ch)) giydir(VM.arms, prof.eq, null); vmScene.add(VM.arms.root); }
   eldivenGiy(VM.arms, DS.eldivenId(p.rig.ds)); const r = VM.arms, w = h.children[0], tab = !!h.userData.pis; for (const [b, q] of r.pose0) b.quaternion.copy(q);
   VM.root.updateMatrixWorld(true); const C = r.bones.UpperChest || r.bones.Chest;
   // gövde silahla dönmez: göğüs kameranın altında durur, sol omuz önde; eller silahı izler

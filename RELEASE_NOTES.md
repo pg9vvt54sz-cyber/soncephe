@@ -11,6 +11,7 @@
 
 ## Sunucu
 - Aynı makinede 12 yerine en çok 56 maç. 1.000 oyuncu rahat, 2.000 oyuncu sınırda denendi.
+- Sunucu dolmaya başlayınca maç öncesi bekleme 40 saniyeden en çok 80 saniyeye uzar, maçlar daha dolu başlar.
 - Aşırı yükte yeni oyuncular sıraya alınır, süren maçlar bozulmaz.
 - İstenirse ikinci bir maç sunucusu eklenebilir (BENIOKU.md).
 

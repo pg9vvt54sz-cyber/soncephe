@@ -20,7 +20,7 @@ function durumBak() { // bağlantı → maç/takım ve "süren maçı var mı" b
 function gonder() { if (O.length) { P.postMessage(O); O = []; } }
 
 const ISLE = {
-  gir([rid, L, mod, doldur, hr, id, yeniId]) { if (L.some(q => bag.get(q.cid)?.mac)) return O.push([9, rid, 0]); let m = id ? S.L.find(q => q.id === id) : null; if (id ? !m?.yerVar(L.length) : false) return O.push([9, rid, 0]); if (!m) { m = S.ac(mod, hr, yeniId); } m.kat(L.map(q => new Bag(q)), doldur); O.push([9, rid, m.id]); },
+  gir([rid, L, mod, doldur, hr, id, yeniId, kat]) { if (L.some(q => bag.get(q.cid)?.mac)) return O.push([9, rid, 0]); let m = id ? S.L.find(q => q.id === id) : null; if (id ? !m?.yerVar(L.length) : false) return O.push([9, rid, 0]); if (!m) { S.bekKat = kat > 1 && kat <= 2 ? kat : 1; m = S.ac(mod, hr, yeniId); } m.kat(L.map(q => new Bag(q)), doldur); O.push([9, rid, m.id]); },
   bagla([rid, q, birak]) { const s = S.bul(q.gid); if (!s) return O.push([9, rid, 0]); if (s.u.conn) { const e = s.u.conn; if (e.cid !== q.cid) { bag.delete(e.cid); O.push([3, e.cid, null]); } } const b = new Bag(q); S.bagla(b, s); if (birak) s.m.ayril(s.u); else s.m.basla(s.u, 1); O.push([9, rid, s.m.id]); },
   terk([rid, gid]) { const s = S.bul(gid); if (s) s.m.ayril(s.u); O.push([9, rid, 1]); },
   m([cid, m, now, y]) { const b = bag.get(cid); if (!b?.mac) return; if (y) yetki.set(b.gid, y); iz.m = m; iz.mac = b.mac.id; b.mac.mesaj(b.birim, m, now); iz.m = null; },

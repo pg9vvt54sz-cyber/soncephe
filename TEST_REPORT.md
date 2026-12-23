@@ -16,8 +16,10 @@ Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testleri
 | Arena, ses | 17/17, 20/20 |
 | Bomba (tek), bomba (iki oyuncu) | 15/15 ve 3/3, 17/17 |
 | Hareket çarkı | 10/10 |
-| İki oyuncu | 14/14 |
-| Bütün düğmelere basma | ölçüm sürüyor |
+| İki oyuncu | 15/15 |
+| Dolarken uzayan bekleme | 6/6 |
+| 10 maç bellek | bellek testi sürüyor |
+| Bütün düğmelere basma (667×375 ve 1280×720) | 0 sayfa hatası; profil envanterinde iki uzun kıyafet adı kısaltılıyor |
 | Silah tutuşu | 6 karakter, 528 durum, en çok 9,8 mm |
 | Kötü hat benzetimi | 4 hattan 3'ü sınırın içinde; çok kötü hatta hâlâ sıçrama var |
 | Grafik düzeyleri | 14/15; kalan madde (çözünürlük artışı) 3x telefon ekranında ayrıca denendi ve geçti |
