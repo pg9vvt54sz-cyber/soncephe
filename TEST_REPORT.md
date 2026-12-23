@@ -2,6 +2,28 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 44
+
+| Test | Sonuç |
+|---|---|
+| Oda sunucusu: numara, şifre, sınırlar (100/52/16/8), davet, atma, devir, kapalı maç, puan yazılmaması | 35/35 |
+| İki telefon ekranı: Ambar odası kur, numara ve şifreyle gir, karşı takım, silah seç, öl, yeniden doğ, maç sonu, ikinci maç | 23/23 |
+| Aynı anda üç oda: Yıkık Şehir 100, Yeşil Vadi 52, Kum Kale 16 kişi | 9/9 |
+| Ambar planı: çarpışma, yollar, üsten üsse görüş olmaması | 5/5 |
+| Uçak yolu: 40'ar maçta son üç uçuştan en az 25° farklı | 2/2 |
+| Bot hızı: çatışırken %75'i 1,5, %95'i 1,8 m/sn altında | 6/6 |
+| Hızlandırılmış tam maç: şehir 30, vadi 14 dakikada bitti; botlar alana yetişti | Uygun |
+| Sol üst satırlar: takip, devir ve yürüme sırasında aynı yerde (iki oyuncu) | 9/9 |
+| Uçak çizgisi, iyileştirme oku, sabit sayaç | 9/9 |
+| Lobi: tek mesaj satırı, yalnız yazışılanlar, gece sıfırlaması, sormadan ayrılma | 14/14 |
+| Sunucu: birim, hatalar, bozuk veri, sıra, yedek; ajans | 9/9, 9/9, 10/10, 5/5, 13/13; 94/94 |
+| Oda mesajlarına bozuk ve yetkisiz veri (yaklaşık 6.000 mesaj) | 9/9 |
+| Kum Kale, iki oyuncu, bomba, yardım sandığı, silah ve ölüm sandığı | 16/16, 15/15, 17/17, 12/12, 23/23 |
+| Maç ekranı butonları (667 ve 844), çentik, bilgisayar tuşları, sesler, çanta, birlikte basılan butonlar, hareket, hareket çarkı, hasar | 38/39, 38/39, 12/12, 34/34, 20/20, 22/22, 3/3, 12/12, 10/10, 9/9 |
+| Telefon paketi: üç harita açılıyor, dosya eksik değil, sunucudan dosya inmiyor | 11/11 |
+
+Maç ekranı denemesindeki tek eksik, bekleme alanında can hep 100 olduğu için sargının kullanılmamasıdır; sargı ayrı denemede çalıştı. Gerçek iPhone ve Android telefonda denenmedi. Unity projesinde bu değişiklikler yok.
+
 ## Sürüm 43
 
 | Test | Sonuç |

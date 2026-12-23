@@ -1,6 +1,6 @@
 /* SON CEPHE v31 – takım satırı (takip / devret), devretme onayı */
-#takipB,body.editing #takipB{display:none;font-family:"Barlow Condensed",Oswald,sans-serif}
-#takipB.on,body.editing #takipB{position:absolute;display:flex;align-items:center;gap:6px;left:50%;top:calc(34px + var(--sat,0px));transform:translateX(-50%);height:auto;min-width:0;padding:0;background:none;border:0;border-radius:0;color:#fff;pointer-events:none;z-index:9;white-space:nowrap;width:max-content;max-width:calc(100% - 300px)}
+#takipB{display:none;font-family:"Barlow Condensed",Oswald,sans-serif}
+#takipB.on{position:absolute;display:flex;align-items:center;gap:6px;left:calc(116px + var(--sal));top:calc(27px + var(--sat,0px));height:auto;min-width:0;padding:0;background:none;border:0;border-radius:0;color:#fff;pointer-events:none;z-index:9;white-space:nowrap;width:max-content;max-width:calc(100% - 300px)}
 #takipB .tkK{flex:0 1 auto;min-width:0;display:flex;align-items:center;height:22px;background:rgba(10,13,16,.58);border-radius:3px;box-shadow:inset 0 -1.5px 0 var(--r)}
 #takipB .tkK.birak{background:rgba(74,57,18,.78)}
 #takipB .tkK i{flex:none;width:17px;height:22px;display:grid;place-items:center;background:var(--r);color:#15171a;font:700 13px/1 "Barlow Condensed",sans-serif;border-radius:3px 0 0 3px}
@@ -9,7 +9,6 @@
 #takipB button{flex:none;position:relative;min-height:0;min-width:0;height:22px;padding:0 9px;margin:0;background:none;border:0;border-left:1px solid rgba(255,255,255,.16);border-radius:0;color:#ffd777;font:600 13px/22px "Barlow Condensed",Oswald,sans-serif;letter-spacing:.01em;pointer-events:auto;touch-action:none;cursor:pointer}
 #takipB button::after{content:"";position:absolute;inset:-9px -3px -11px -8px}
 #takipB .birak button{color:#fff}#takipB .devret button{color:#9fd4ff}#takipB .bek button{color:#c3cad0}#takipB button:active{background:rgba(255,255,255,.16)}
-body.editing #takipB{pointer-events:auto;min-width:120px;min-height:22px;justify-content:center;background:rgba(12,15,18,.6);border-radius:3px}
 #takipO{display:none}#takipO.on{position:absolute;left:50%;top:calc(122px + var(--sat,0px));transform:translateX(-50%);display:block;z-index:12;width:292px;padding:7px 10px 10px;background:rgba(12,15,18,.92);border-radius:5px;overflow:hidden;font-family:"Barlow Condensed",Oswald,sans-serif;color:#fff;pointer-events:auto}
 #takipO p{margin:0 0 6px;font-size:16px;line-height:19px;text-align:center}#takipO p b{color:#ffd777}
 #takipO div{display:grid;grid-template-columns:1fr 1fr;gap:8px}

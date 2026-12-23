@@ -2,7 +2,7 @@
 // Bir maç takılırsa ana işlem, diğer maçlar ve lobi etkilenmez: takılan işin yığını kaydedilir, yalnız o iş kesilir.
 'use strict';
 const { Worker } = require('worker_threads'), os = require('os'), path = require('path'), T = require('./tani.js'), U = require('./uzak.js'), IZ = require('./izle.js');
-const MOD = { tekli: 1, ikili: 2, manga: 4, arena: 8 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
+const MOD = { tekli: 1, ikili: 2, manga: 4, arena: 8, ambar: 4 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
 
 // Aynı anda en çok kaç maç: işlemci çekirdeği başına 14 (en az 6) ve belleğin elverdiği kadar. Ölçüm (v35, 4 çekirdek, 26 maç, 1.000 gerçek oyuncu + 1.600 bot): toplam işlemci %46, 1,0 GB. Elenip yeniden giren oyuncular az kişili maç bırakır; 7 iken sınır 300 oyuncuda, işlemci %20 iken doluyordu.
 // Bu yalnız üst sınırdır; asıl karar gerçek yüke göre verilir (asiri, dolu). Dolunca oyuncu sıraya alınır, reddedilmez. Elle: MAC_SINIR=…
@@ -47,7 +47,7 @@ class Yonetici {
   takimi(c) { const L = []; for (const o of this.bag.values()) if (o.mac && o.mac.id === c.mac.id && o.birim.tk === c.birim.tk) L.push(o); return L; }
 
   // ---- eşleştirme: parti asla bölünmez; aynı türdeki en kalabalık uygun maça girer, yoksa yeni maç açılır
-  gir(P, mod, doldur, hr = 'sehir') { if (hr === 'arena') mod = 'arena'; else if (mod === 'arena') return false; if (!Object.hasOwn(MOD, mod) || !P.length || P.length > MOD[mod]) return false; P = P.filter(c => !c.mac); if (!P.length) return false; for (const c of P) this.cik(c); const s = { P, mod, doldur: !!doldur, hr }; for (const c of P) c.giris = s; this.zincir = this.zincir.then(() => this.yerlestir(s)).catch(e => console.error('eşleştirme', e)); return true; }
+  gir(P, mod, doldur, hr = 'sehir') { if (hr === 'arena' || hr === 'ambar') mod = hr; else if (mod === 'arena' || mod === 'ambar') return false; if (!Object.hasOwn(MOD, mod) || !P.length || P.length > MOD[mod]) return false; P = P.filter(c => !c.mac); if (!P.length) return false; for (const c of P) this.cik(c); const s = { P, mod, doldur: !!doldur, hr }; for (const c of P) c.giris = s; this.zincir = this.zincir.then(() => this.yerlestir(s)).catch(e => console.error('eşleştirme', e)); return true; }
   get yerel() { return this.W.reduce((a, w) => a + (w.uzak ? 0 : 1), 0); }
   uygun() { return this.W.filter(q => !q.bozuk && (q.uzak ? q.acik : !this.asiri)); } // makine aşırı yüklüyken yeni maç yalnız ikinci sunuculara verilir
   get dolu() { if (this.mac.size >= this.enCok) return true; if (!this.mac.size || (!this.asiri && this.yerel < ISCI)) return false; return this.uygun().every(w => w.yuk > .6); }
@@ -57,10 +57,15 @@ class Yonetici {
   get bekKat() { return Math.round((1 + Math.max(0, Math.min(1, (this.mac.size / this.enCok - .4) / .4))) * 20) / 20; }
   async yerlestir(s) { const canli = () => s.P = s.P.filter(c => c.ws.readyState === 1 && !c.mac && !c.gitti && c.giris === s); if (!canli().length) return true;
     const dene = async (w, id) => { const L = s.P.map(c => this.kimlik(c)); s.P.forEach(c => this.bag.set(c.cid, c)); const r = await w.sor('gir', L, s.mod, s.doldur, s.hr, id, id || (this.sonId = Math.max(Date.now(), this.sonId + 1)), id ? 1 : this.bekKat); if (r) { if (!this.mac.has(r)) { this.mac.set(r, { w, mod: s.mod, hr: s.hr, n: 0 }); w.mac.add(r); this.toplam++; } this.mac.get(r).n += L.length; for (const c of s.P) if (c.giris === s) c.giris = null; return true; } for (const c of s.P) if (!c.mac) this.bag.delete(c.cid); return false; };
-    for (const [id, m] of [...this.mac].filter(([, m]) => m.mod === s.mod && m.hr === s.hr).sort((a, b) => b[1].n - a[1].n)) { if (await dene(m.w, id)) return true; if (!canli().length) return true; }
+    for (const [id, m] of [...this.mac].filter(([, m]) => !m.ozel && m.mod === s.mod && m.hr === s.hr).sort((a, b) => b[1].n - a[1].n)) { if (await dene(m.w, id)) return true; if (!canli().length) return true; }
     if (this.dolu) { if (!this.sira.includes(s)) this.sira.push(s); this.siraSoyle(); return false; }
     for (let i = 0; i < 2; i++) { const Q = this.uygun(); let w = (Q.length ? Q : this.W.filter(q => !q.bozuk)).sort((a, b) => a.mac.size - b.mac.size || a.yuk - b.yuk)[0]; if (!w || (w.mac.size && !this.asiri && this.yerel < ISCI)) w = this.isciAc(); await Promise.race([w.hazir, new Promise(r => setTimeout(r, 15000))]); if (!canli().length) return true; if (await dene(w, 0)) return true; }
     for (const c of s.P) { c.giris = null; if (c.ws.readyState === 1) c.ws.send('{"t":"m","k":"bitti"}'); } return true; }
+  // oda maçı: takımları belli, dışarıya kapalı. G: [[takım no, [bağlantı…]]…]. Dönen: maç no, 0 (kurulamadı), -1 (sunucu dolu)
+  odaAc(G, mod, hr, ayar) { return this.zincir = this.zincir.then(() => this.odaKur(G, mod, hr, ayar)).catch(e => { console.error('oda maçı', e); return 0; }); }
+  async odaKur(G, mod, hr, ayar) { G = G.map(([t, L]) => [t, L.filter(c => c.ws.readyState === 1 && !c.mac && !c.gitti)]).filter(([, L]) => L.length); const T = G.flatMap(([, L]) => L); if (!T.length) return 0; if (this.dolu) return -1; for (const c of T) this.cik(c);
+    const Q = this.uygun(); let w = (Q.length ? Q : this.W.filter(q => !q.bozuk)).sort((a, b) => a.mac.size - b.mac.size || a.yuk - b.yuk)[0]; if (!w || (w.mac.size && !this.asiri && this.yerel < ISCI)) w = this.isciAc(); await Promise.race([w.hazir, new Promise(r => setTimeout(r, 15000))]);
+    const id = this.sonId = Math.max(Date.now(), this.sonId + 1); for (const c of T) this.bag.set(c.cid ||= ++this.cid, c); const r = await w.sor('oda', G.map(([t, L]) => [t, L.map(c => this.kimlik(c))]), mod, hr, id, ayar); if (!r) { for (const c of T) if (!c.mac) this.bag.delete(c.cid); return 0; } this.mac.set(r, { w, mod, hr, n: T.length, ozel: 1 }); w.mac.add(r); this.toplam++; return r; }
   async siraBak() { if (this.siraB || !this.sira.length) return; this.siraB = true; try { while (this.sira.length) { const s = this.sira[0]; let ok = false; await (this.zincir = this.zincir.then(async () => { ok = await this.yerlestir(s); }).catch(() => {})); if (!ok) break; this.sira = this.sira.filter(q => q !== s); this.siraSoyle(); } } finally { this.siraB = false; } }
   siraSoyle() { this.sira.forEach((s, i) => { for (const c of s.P) if (c.ws.readyState === 1 && c._sy !== i + 1) { c._sy = i + 1; c.ws.send(JSON.stringify({ t: 'm', k: 'sira', yer: i + 1 })); } }); }
   cik(c) { c.giris = null; c._sy = 0; for (const s of this.sira) s.P = s.P.filter(q => q !== c); this.sira = this.sira.filter(s => s.P.length); }

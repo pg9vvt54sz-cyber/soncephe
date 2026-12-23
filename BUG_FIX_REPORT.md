@@ -2,6 +2,17 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 44
+
+| Hata | Düzeltme |
+|---|---|
+| Botlar gerçek oyuncudan hızlı hareket ediyordu | Yürüme, koşma ve yana kaçma hızları düşürüldü (`bot.js`) |
+| Paraşütle inerken mini haritada alan çizgisi seçilmiyordu | Kalın, kenarlı çizgi ve yüksekliğe göre açılan mini harita (`bolgeciz.js`, `rota.js`) |
+| Art arda maçlarda uçak benzer yoldan geçebiliyordu | Son üç uçuştan en az 25° farklı yön (`mac.js`) |
+| Takip edince sol üstteki satır yana kayıyordu | Satır sabitlendi (`takip.js`, `stil44.css`) |
+| Hiç yazışılmayan arkadaşlar özel mesaj listesinde görünüyordu | Yalnız yazışması olanlar listelenir (`sosyal.js`) |
+| Docker kurulumu yalnız `server.js` dosyasını kopyalıyordu | Bütün sunucu dosyaları kopyalanır (`Dockerfile`; Docker'da denenmedi) |
+
 ## Sürüm 43
 
 | Hata | Düzeltme |

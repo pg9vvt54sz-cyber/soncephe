@@ -25,6 +25,6 @@ body.editing #bChute,body.editing #bAct{display:block!important}body.editing #pi
 @media (max-height:340px){.yrS{height:34px}.yrS img{height:28px;width:38px}}
 body.editing #sayac,body.editing #compass,body.editing #feed,body.editing #pick{pointer-events:auto!important}body.editing #sayac{display:flex!important}
 body.editing #feed:empty{height:26px;width:190px}body.editing #feed:empty::before{content:"Öldürme yazıları";display:grid;align-items:center;height:26px;padding-left:10px;border-left:3px solid #f2b632;background:rgba(10,14,12,.7)}
-body.editing #takipB{position:absolute;display:flex!important;align-items:center;left:calc(var(--sal) + 112px);top:27px;height:34px;min-width:80px;padding:0 10px;background:rgba(12,15,18,.72);border:1px solid rgba(255,255,255,.3);color:#fff;pointer-events:auto}body.editing #takipB:empty::before{content:"Takip et"}
+
 @media (max-width:760px){#pick{left:auto;right:calc(50% + 34px);width:126px}}
 body.ucus #msg{font-size:17px;max-width:52vw;line-height:1.2}

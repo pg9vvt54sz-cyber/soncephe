@@ -1,9 +1,4 @@
 /* v39: lobide ayrı GLOBAL ve ÖZEL butonları, takıma katılma isteği penceresi */
-#lobby .menu>#sohSat{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;display:flex;gap:6px;flex:0 1 auto;clip-path:none!important}
-#sohSat>button{position:relative;display:flex;align-items:center;justify-content:center;gap:7px;height:100%;min-width:44px;padding:0 calc(var(--u)*14);background:linear-gradient(180deg,rgba(30,33,38,.92),rgba(16,18,21,.94));border:1px solid rgba(255,255,255,.14);color:#e6eaed;font:700 max(12px,calc(var(--u)*16))/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em}
-#sohSat>button>svg{width:18px;height:18px;flex:none}#sohSat>button[data-sc=global]>svg{color:#7fd08a}#sohSat>button[data-sc=ozel]>svg{color:#7cc4ff}
-#sohSat>button>span{flex:none!important}#sohSat>button>em{position:absolute;right:-5px;top:-6px;min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Barlow,sans-serif;font-style:normal;text-align:center}#sohSat>button>em:empty{display:none}
-#sosyal.glb .soCh{display:none!important}
 #istToast{position:fixed;right:calc(var(--sar) + 14px);top:84px;width:min(330px,calc(var(--vw)*80));background:linear-gradient(100deg,#1b1f24,#15181c);border:1px solid var(--gold);padding:12px 14px;z-index:42;display:none;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #istToast.on{display:block}#istToast p{margin:0 0 10px;font:600 14px Barlow,sans-serif}#istToast p b{color:var(--gold2)}#istToast .row{margin:0}#istToast small{display:block;font:700 italic 12px "Barlow Condensed",Oswald;color:var(--gold);letter-spacing:.1em;margin-bottom:4px}
 

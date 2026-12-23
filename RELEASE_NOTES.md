@@ -1,3 +1,34 @@
+# SON CEPHE 44.0-1 – Yenilikler
+
+**Uygulama ve sunucu birlikte güncellenmeli:** oda sistemi, Ambar haritası, uçak yolu ve bot hızı sunucudadır.
+
+## Oda kur
+- Lobideki ODA KUR butonuyla 6 haneli numarası olan özel oda açılır; istenirse şifre konur. Arkadaş numarayla, listeden ya da davetle girer.
+- Yıkık Şehir 100, Yeşil Vadi 52, Kum Kale 8'e 8 (16), Ambar 4'e 4 (8) kişi. Kum Kale ve Ambar'da takımlar ayrı sütunlardadır; boş yere dokununca yer ve takım değişir.
+- Oda sahibi ayarları değiştirir, oyuncu atar, odayı devreder, maçı başlatır. Boş yerleri botlar doldurur; bot kapatılabilir.
+- Oda maçına dışarıdan kimse giremez. Bu maçlar rütbe, seviye ve UC değiştirmez, yalnız geçmişte görünür. Maçtan sonra oda açık kalır.
+
+## Ambar (4'e 4)
+- Kapalı, küçük yeni harita. İlk 40 öldürmeye ulaşan ya da 8 dakika sonunda önde olan takım kazanır.
+- Ölen 4 saniye sonra kendi üssünde yeniden doğar. Silah üste ücretsiz seçilir.
+- Oda kurmadan, harita sayfasından da oynanır.
+
+## Uçak ve alan
+- Bekleme alanında, uçakta ve havada mini haritada uçağın yolu beyaz oklu çizgiyle görünür. Yol her maç değişir.
+- Güvenli alanın beyaz çizgisi ve daralan alanın mavi çizgisi kalınlaştı; havadayken mini harita daha geniş alanı gösterir.
+
+## Botlar
+- Botlar belirgin biçimde yavaşladı: çatışırken çoğunlukla 1,5–1,9 m/sn, koşarken 2,8 m/sn.
+
+## Maç ekranı
+- Sol üstteki kalan/öldürme sayacı, takım satırları ve takip satırı sabit; kontrol düzenleyicide yer almaz.
+- İyileştirme butonunun üstündeki oktan sargı, ilk yardım ya da enerji içeceği seçilir. Seçilen bitince sıradakine geçer.
+
+## Lobi
+- Tek mesaj satırı geri geldi. Mesajlarda yalnız yazışılan arkadaşlar görünür.
+- Global sohbet her gece 00.00'da (Türkiye saati) sıfırlanır.
+- Ayrıl'a basınca sormadan ayrılır.
+
 # SON CEPHE 43.0-1 – Yenilikler
 
 Uygulama ve tarayıcı sürümü değişti; sunucu kodu aynı. Sunucuyu güncellemek tarayıcı sürümünü ve sürüm numarasını yeniler.

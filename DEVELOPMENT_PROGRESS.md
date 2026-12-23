@@ -438,3 +438,6 @@ Gerçek iPhone/Android'de denenmedi. Bu değişiklikler Unity projesinde yok.
 
 ## Sürüm 43
 Tamamlandı: kendiliğinden silah alma, aynı silahtan iki tane, birleşik ölüm sandığı penceresi (üçlü sıra), namlu yönünde alev ve uçan mermi izi, çubuğu az itince hızlı hareket. Yeni dosyalar: `ikiz.js`, `ates.js`. Tripo kredisi harcanmadı.
+
+## Sürüm 44
+Tamamlandı: özel oda sistemi (`oda.js`, `odaui.js`), 4'e 4 Ambar haritası (`ambarplan.js`, `ambar.js`, `ambarmac.js`), mini haritada uçak yolu (`rota.js`) ve belirgin alan çizgileri, yavaşlatılmış botlar, sabit sol üst satırlar, iyileştirme seçme oku (`iyisec.js`), tek mesaj satırı, gece sıfırlanan Global sohbet, sormadan ayrılma. Ambar kendi kodumuz ve oyunun mevcut dokularıyla yapıldı; Tripo kredisi harcanmadı.
