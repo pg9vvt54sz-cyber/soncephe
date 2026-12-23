@@ -27,7 +27,7 @@ Sahte telefon bağlantıları gerçek oyuncu gibi yürür, ateş eder ve konum y
 
 **Önceki sürümde sınır:** 4 çekirdekte en çok 12 maç açılıyordu; 1.000 oyuncunun bir kısmı sırada kalırdı. Yeni sınır 56 maç; işlemci %80'i geçince yeni maçlar sıraya alınır. 28 sınırı da denendi: 300 oyuncu elenip yeniden girdikçe az kişili maçlar birikiyor ve sınır, işlemcinin yalnız beşte biri kullanılırken doluyordu.
 
-**Dayanıklılık:** ölçüm sürüyor
+**Dayanıklılık:** 300 oyuncu, 27 dakika: 0 takılma, 0 kopma, en uzun adım 171 ms (ilk dakika), bellek 717 MB'den 1.291 MB'ye çıkıp yavaşladı. Test makinesi yeniden başladığı için kesildi; 60 dakikalık tekrar sürüyor. 3 ve 24 saatlik testler yapılmadı.
 
 ### Kötü mobil hat
 

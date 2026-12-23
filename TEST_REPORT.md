@@ -18,12 +18,12 @@ Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testleri
 | Hareket çarkı | 10/10 |
 | İki oyuncu | 15/15 |
 | Dolarken uzayan bekleme | 6/6 |
-| 10 maç bellek | 9/10. JS belleği, doku, sahne, ses ve dinleyici artmıyor; geometri sayısı 1. maçta 41, 10. maçta 98 (20 maçlık tekrar sürüyor) |
+| 20 maç bellek | 9/10. JS belleği, doku, sahne, ses ve dinleyici artmıyor; geometri sayısı 11. maçta 111'e çıkıp 20. maça kadar aynı kalıyor, yani sınırsız büyüme yok; testin eşiğini aştığı için madde kaldı sayılıyor |
 | Bütün düğmelere basma (667×375 ve 1280×720) | 0 sayfa hatası; profil envanterinde iki uzun kıyafet adı kısaltılıyor |
 | Silah tutuşu | 6 karakter, 528 durum, en çok 9,8 mm |
 | Kötü hat benzetimi | 4 hattan 3'ü sınırın içinde; çok kötü hatta hâlâ sıçrama var |
 | Grafik düzeyleri | 14/15; kalan madde (çözünürlük artışı) 3x telefon ekranında ayrıca denendi ve geçti |
-| Dayanıklılık | ölçüm sürüyor |
+| Dayanıklılık (300 oyuncu) | 27 dakika: 0 takılma, 0 kopma, bellek 1.291 MB; test makinesi yeniden başladığı için kesildi, 60 dakikalık tekrar sürüyor |
 | Unity | Üç proje derlendi, Editor'de çalıştırılmadı |
 
 ## Sürüm 34 (tekrarlanmayanlar için)
