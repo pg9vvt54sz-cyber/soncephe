@@ -4,6 +4,10 @@
 const { Worker } = require('worker_threads'), os = require('os'), path = require('path'), T = require('./tani.js');
 const MOD = { tekli: 1, ikili: 2, manga: 4, arena: 8 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
 
+// Aynı anda en çok kaç maç: işlemci çekirdeği başına 3 (en az 6) ve belleğin elverdiği kadar. Ölçüm (v34, 100 kişilik maç): maç başına ~65 MB, temel ~220 MB.
+// 1 GB'lık sunucuda 6, 2 GB ve üstünde sınırı çekirdek sayısı belirler. Dolunca oyuncu sıraya alınır, reddedilmez. Elle: MAC_SINIR=…
+function macSiniri(cek = ISCI, mb = Math.min(os.totalmem(), process.constrainedMemory?.() || Infinity) / 1e6) { return Math.max(2, Math.min(Math.max(6, cek * 3), Math.floor((mb - 450) / 80))); }
+
 // yalnız sınama için: işçi aynı parçacıkta çalışır (MAC_ICERIDE=1), maç nesnelerine testten erişilebilir
 function iceride(s) { const { port1, port2 } = new (require('worker_threads').MessageChannel)(); globalThis.__isciIc = { parentPort: port2, workerData: { nabiz: s } }; require('./isci.js'); port1.threadId = 0; port1.terminate = () => port1.close(); return port1; }
 
@@ -17,17 +21,17 @@ class Isci {
 }
 
 class Yonetici {
-  constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || Math.max(6, ISCI * 3); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.isciAc(); this.zar = setInterval(() => this.bekci(), 500); }
+  constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || macSiniri(); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.isciAc(); this.zar = setInterval(() => this.bekci(), 500); }
   gunluk(t) { this.C.gunluk(t); }
   isciAc() { const w = new Isci(this); this.W.push(w); return w; }
   kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
 
   // ---- işçiden gelenler
   al(w, L) { for (const q of L) switch (q[0]) {
-    case 0: for (const id of q[1]) { const c = this.bag.get(id); if (c?.ws.readyState === 1) c.ws.send(q[2]); } break;
+    case 0: for (const id of q[1]) { const c = this.bag.get(id); if (c?.ws.readyState === 1) { if (c.ws.bufferedAmount > 4 << 20) c.ws.terminate(); else c.ws.send(q[2]); } } break; // okumayan bağlantı belleği şişirmesin
     case 1: { const c = this.bag.get(q[1]); if (c?.ws.readyState !== 1) break; c.ws.send(q[2], { binary: true, compress: false }); const b = c.ws.bufferedAmount; if (b > 40000 || w.kisma.has(q[1])) { w.at('tampon', q[1], b); if (b > 40000) w.kisma.add(q[1]); else w.kisma.delete(q[1]); } break; }
     case 2: this.sonuc(q[1], q[2], q[3], q[4]); break;
-    case 3: { const c = this.bag.get(q[1]); if (!c || (c.isci && c.isci !== w)) break; if (q[2]) { c.isci = w; c.mac = q[2]; c.birim = { tk: q[2].tk }; if (c.gitti) this.kopan(c); } else { c.mac = c.birim = c.isci = null; this.bag.delete(q[1]); w.kisma.delete(q[1]); } break; }
+    case 3: { const c = this.bag.get(q[1]); if (!c || (c.isci && c.isci !== w)) { if (q[2]) w.at('kopan', q[1]); break; } /* maç kurulurken kopan (ya da başka maça bağlanan) oyuncu: işçi onu bağlı sanıp maçı 45 dk açık tutmasın */ if (q[2]) { c.isci = w; c.mac = q[2]; c.birim = { tk: q[2].tk }; if (c.gitti) this.kopan(c); } else { c.mac = c.birim = c.isci = null; this.bag.delete(q[1]); w.kisma.delete(q[1]); } break; }
     case 4: this.C.basladi?.(q[1], q[2]); break;
     case 5: this.mac.delete(q[1]); w.mac.delete(q[1]); if (!w.mac.size) w.bosT = Date.now(); this.C.macBitti?.(q[1], q[2]); break;
     case 6: if (q[2]) this.uye.set(q[1], { w, ...q[2] }); else if (this.uye.get(q[1])?.w === w) this.uye.delete(q[1]); break;
@@ -73,4 +77,4 @@ class Yonetici {
   kapat() { this.kapali = true; clearInterval(this.zar); }
   ozet() { const L = this.W.map(w => w.o).filter(Boolean); return { mac: this.mac.size, enCok: this.enCok, sirada: this.sira.length, oyuncu: L.reduce((a, o) => a + o.oyuncu, 0), yuk: Math.max(0, ...L.map(o => o.yuk)), enUzunMs: Math.max(0, ...L.map(o => o.enUzunMs)), takilma: this.takilma, isci: this.W.map(w => ({ no: w.no, mac: w.mac.size, yuk: w.o?.yuk || 0, bellekMB: w.o?.bellekMB || 0 })), L: L.flatMap(o => o.L) }; }
 }
-module.exports = { Yonetici };
+module.exports = { Yonetici, macSiniri };

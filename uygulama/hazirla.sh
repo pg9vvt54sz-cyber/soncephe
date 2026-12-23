@@ -19,8 +19,9 @@ cp ortak/acilis.js ortak/guncelle.js ortak/capacitor.js ortak/apk.js "$HEDEF/aci
 grep '^@font-face' "$HEDEF/oyun/stil19.css" | sed 's#url(img/#url(/oyun/img/#g' > "$HEDEF/acilis/yazi.css"
 printf '{"sunucu":"%s","surum":"%s"}\n' "$SUNUCU" "$SURUM" > "$HEDEF/acilis/ayar.json"
 node ../sunucu/paket_uret.js "$HEDEF/oyun" "$SURUM"
-# Haritalar, araçlar, karakterler ve desenler uygulamanın içine konmaz: oyuncu lobiden telefonuna indirir. TAM=1 ya da HTTPS'siz adres: hepsi uygulamanın içinde kalır.
-case "${TAM:-0}$SUNUCU" in 0wss://*) node ortak/paket-ayir.js "$HEDEF/oyun";; esac
+# Bütün haritalar, araçlar, karakterler ve desenler uygulamanın içindedir: oyuncu bir kez kurar, bir daha indirmez.
+# KUCUK=1 (yalnız wss:// adresinde): bunlar uygulamanın dışında kalır, oyuncu lobideki İNDİR sayfasından telefonuna indirir.
+case "${KUCUK:-0}$SUNUCU" in 1wss://*) node ortak/paket-ayir.js "$HEDEF/oyun";; esac
 node ortak/paket-denetle.js "$HEDEF/oyun"
 [ -z "$SUNUCU" ] && echo "Sunucu adresi verilmedi: uygulama ilk açılışta oyunun alan adını bir kez sorar; parçalı güncelleme çalışmaz."
 case "$SUNUCU" in ws://*) echo "UYARI: şifresiz (ws://) adreste parçalı güncelleme kapalıdır; alan adı ve HTTPS kur.";; esac

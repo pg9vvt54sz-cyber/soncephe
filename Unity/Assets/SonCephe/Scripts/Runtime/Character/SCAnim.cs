@@ -45,7 +45,7 @@ namespace SonCephe.Character
         /// <summary>UseType değerleri (üst gövde eylemleri).</summary>
         public const int UsePickup = 0, UseHeal = 1, UseLoot = 2, UseDoor = 3;
         /// <summary>EmoteId değerleri.</summary>
-        public const int EmoteDance = 0, EmoteYes = 1, EmoteFoldArms = 2;
+        public const int EmoteDance = 0, EmoteYes = 1, EmoteFoldArms = 2, EmoteWave = 3, EmoteVictory = 4, EmoteChicken = 5, EmoteSalsa = 6, EmoteCartwheel = 7, EmoteDrink = 8;
         /// <summary>Tırmanma klibinin süresi (sn, Climb_1m). Hız çarpanı = bu / gerçek tırmanma süresi.</summary>
         public const float ClimbClipLength = 0.667f;
         public static readonly int Sit = Animator.StringToHash(P_Sit), Bark = Animator.StringToHash(T_Bark);

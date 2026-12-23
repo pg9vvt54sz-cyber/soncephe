@@ -73,6 +73,7 @@
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'm') { if (macDin) macDin.olay(m); return; }
       if (m.t === 'rk') { if (window.SC_RK) window.SC_RK(m); return; }
+      if (m.t === 'aj') { if (window.SC_AJ) window.SC_AJ(m); return; }
       if (m.t === 'yon') { if (window.SC_YON) window.SC_YON(m); return; } // yönetici eşya gönderdi (yonetim.js)
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
@@ -150,6 +151,7 @@
     psave: function (prof) { return req({ t: 'psave', prof: prof }); },
     ara: function (q) { return req({ t: 'ara', q: q }); },
     rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
+    aj: function (o) { return req(Object.assign({ t: 'aj' }, o)); }, // ajanslar
     yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
     ses: function () { return req({ t: 'ses' }); },
     yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar

@@ -470,7 +470,8 @@ namespace SonCephe.EditorTools
             }
 
             // ---- lobi / maç içi hareketler (emote)
-            var emotes = new[] { ("Emote_Dance", SCAnim.EmoteDance, true), ("Emote_Yes", SCAnim.EmoteYes, false), ("Lobby_FoldArms", SCAnim.EmoteFoldArms, true) };
+            var emotes = new[] { ("Emote_Dance", SCAnim.EmoteDance, true), ("Emote_Yes", SCAnim.EmoteYes, false), ("Lobby_FoldArms", SCAnim.EmoteFoldArms, true),
+                ("El_Salla", SCAnim.EmoteWave, false), ("Zafer", SCAnim.EmoteVictory, false), ("Dans_Tavuk", SCAnim.EmoteChicken, false), ("Dans_Salsa", SCAnim.EmoteSalsa, false), ("Perende", SCAnim.EmoteCartwheel, false), ("Icecek", SCAnim.EmoteDrink, false) };
             int ei = 0;
             foreach (var (clipName, id, looping) in emotes)
             {

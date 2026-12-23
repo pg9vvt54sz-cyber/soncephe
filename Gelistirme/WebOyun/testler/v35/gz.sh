@@ -1,0 +1,3 @@
+# gözden geçirme: gz.sh <silahli 1/0> <kam>
+cd /tmp/claude-0/s/063057783081/scratchpad/v35/t; SEN='[[2,{"KeyS":1}],[70,{"KeyS":0}],[76,{"KeyC":1}],[78,{"KeyC":0}],[100,{"KeyW":1}],[155,{"KeyW":0,"KeyS":1}],[205,{"KeyS":0,"KeyD":1}],[245,{"KeyD":0}],[255,{"KeyC":1}],[257,{"KeyC":0}],[280,{"KeyQ":1}],[282,{"KeyQ":0}],[320,{"KeyQ":1}],[322,{"KeyQ":0,"KeyE":1}],[324,{"KeyE":0}],[365,{"KeyE":1}],[367,{"KeyE":0}],[375,{"Space":1}],[378,{"Space":0}]]'
+HP=8790 D=site timeout 240 node kosu_oyun.cjs gz_$1_$2 $2 13 "$SEN" 420 $1 > ../log_gz_$1_$2.txt 2>&1; grep basış ../log_gz_$1_$2.txt | cut -c1-300; tail -1 ../log_gz_$1_$2.txt | cut -c1-120

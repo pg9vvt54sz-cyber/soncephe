@@ -326,3 +326,15 @@ Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefo
 - Güncellemede yalnız inmiş paketlerin değişen dosyaları iner; uygulama yeniden kurulunca (silinmeden) paketler kalır. Eksik ya da bozuk paket oyunun açılışını engellemez. Paketleri içinde gelen eski uygulamalar (v32 ve öncesi) ve Windows sürümü değişmeden çalışır.
 - Yeni: `web/paketler.js` (tanım), `web/paketler.json` (derlemede üretilir), `uygulama/ortak/paket-ayir.js`, `uygulama/deneme/paket.deneme.mjs`; `paket.json` içinde `istege` ve (uygulamada) `dis` alanları.
 - Denemeler: indirme çekirdeği 24/24 (gerçek sunucu ve disk: durdur/sürdür, güncelleme, internetsiz, yeniden kurulum), eski güncelleme denemesi 64/64, uygulama kipi 17/17, az paketle maç 10/10, tarayıcıda paket 8/8, altı ekran boyutunda yerleşim, üç oyunculu lobi 40/40, iki oyunculu maç. Gerçek telefonda denenmedi (iPhone ve Android köprüsü tarayıcıda taklit edildi).
+
+## v34 – Ajans, bütün sistemlerin denetimi, yeni hareketler, bomba (2026-12-23)
+
+Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefonda DENENMEDİ. Ayrıntı: BUG_FIX_REPORT.md, PERFORMANCE_REPORT.md, TEST_REPORT.md, RELEASE_NOTES.md, Belgeler/ANIMASYON_RAPORU.md.
+
+- **Ajans**: kurma, katılma, yönetim ve puan (sunucu 94/94, puan 13/13, ekran 32/32).
+- **Hareketler**: silahsız ve silahlı koşu gönderilen iki videoya göre; ayak kilidi (`salin.js`), belden eğilme, merdiven ayağı, zıplama, araca binme, yüzme, hareket çarkı (`jest.js`, `sosyalklip.js`). Ücretsiz ve ticari kullanıma açık kayıtlar; Tripo 0 kredi.
+- **Bomba** (`bombaat.js`): ele alınır, ateş basılıyken kırmızı çizgi ve işaret, yalnız bırakınca atılır, çarpıyla iptal. İki oyuncuda 17/17. Paket: 19. bayt bit 4 bomba, bit 5-6 eğilme; sunucudan 20. bayt bit 7, 21. bayt bit 6-7.
+- **Sunucu denetimi**: 12 tür hata (hesap klasörü izni, deneme sınırı yarışı, eşya çoğaltma, bellek şişmesi, hayalet oyuncu…); her gece yedek ve `kurulum.sh --geri`.
+- **Oyun denetimi**: 1.336 düğme basışı, 0 sayfa hatası; yutulan ateş basışı, 120/144 Hz ölçümü ve ekran kusurları düzeltildi; Windows'ta kenarlıksız pencere ve VSync.
+- **Uygulama**: v33'teki "paketler sonradan iner" kararı kullanıcının yeni isteğiyle değişti: bütün paketler yeniden uygulamanın içinde. İNDİR sayfası duruyor.
+- **Eksik**: hareketli kapı, fizikli düşme, dalma, telefon ölçümü; Unity'ye bomba tutuşu ve belden eğilme aktarılmadı.

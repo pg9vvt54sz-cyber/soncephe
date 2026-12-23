@@ -45,3 +45,10 @@ export class Otomatik {
 }
 // kare hızı sınırı: ekran 60 Hz iken 45 seçilince ortalama gerçekten 45 olsun (tam bölünmeyen değerlerde kayma birikir)
 export class KareSinir { constructor() { this.s = 0; } gec(now, cap, hz) { if (cap >= hz - 5) { this.s = now; return true; } const a = 1000 / cap; if (now < this.s - 2) return false; this.s = Math.max(this.s + a, now - a * .5); return true; } }
+// Ekranın yenileme hızı, oyun sürerken sürekli ölçülür (yüklenirken bir kez ölçmek 90/120 Hz ekranı 60 sanıyordu). Kare isteği ekran adımlarına oturur; yavaş karelerde aralık iki, üç adım olur,
+// bu yüzden pencerenin en kısa çeyreğine bakılır. Yükselme hemen, düşme ancak uzun süre (≈12 pencere) hep düşükse kabul edilir. En az 60 sayılır.
+const HZLER = [60, 72, 75, 90, 100, 120, 144, 165, 180, 240, 360];
+export class HzOlcer { constructor() { this.hz = 60; this.o = 0; this.d = []; this.son = []; }
+  kare(now) { const f = now - this.o; this.o = now; if (!(f > .5 && f < 200)) return false; this.d.push(f); if (this.d.length < 60) return false; const L = this.d.sort((a, b) => a - b).slice(3, 18), ort = L.reduce((a, b) => a + b, 0) / L.length; this.d = [];
+    const ham = 1000 / ort, yak = HZLER.reduce((a, b) => Math.abs(b - ham) < Math.abs(a - ham) ? b : a), h = ham < 66 ? 60 : Math.abs(yak - ham) < ham * .06 ? yak : Math.round(ham); this.son.push(h); if (this.son.length > 12) this.son.shift();
+    const y = h > this.hz ? (this.son.length > 1 && this.son[this.son.length - 2] >= h * .94 ? h : this.hz) : this.son.length === 12 ? Math.max(...this.son) : this.hz; if (y === this.hz) return false; this.hz = y; return true; } }

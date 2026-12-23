@@ -110,3 +110,7 @@ Bunlar ücretsiz kaynaklarda bulunamadı:
 
 Mixamo hesabı bağlanırsa bu klipler aynı betikle eklenebilir.
 Mixamo FBX'leri için `ayar.json` dosyasına yeni bir `sources` girdisi ve `MAP_MIXAMO` kemik eşlemesi eklenmesi gerekir.
+
+## sosyal_paketle.py (sürüm 34)
+
+Ek klipleri tarayıcı oyununun `sosyalklip.js` dosyasına paketler. Oyun sürümünün hareket üst katmanları (`salin.js`, `kavrama.js`, `bombaat.js`) klip değil, kod olarak hesaplanır.

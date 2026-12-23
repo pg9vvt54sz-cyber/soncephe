@@ -57,3 +57,42 @@ Dışa aktarma (GLB, 2048 doku) ayrıca kredi düşürmez varsayıldı; bağlay�
 
 **Toplam (tahmini):** 18 üretim × en çok 50 = en çok 900 kredi kullanıldı; 2.000 sınırından en az 1.100 kaldı.
 Bu üç model de artık "yeniden üretilmeyecekler" listesindedir.
+
+## v24: üç yeni sivil karakter (kullanıcının açık isteği: "tripodan 3 tane karakter geliştir")
+| Tarih | Model | Neden Tripo | Tahmini kredi (üst sınır) | Kalan (tahmini) |
+|---|---|---|---|---|
+| 2026-12-22 | Kar_Can (genç erkek, tişört + şort) | Kullanıcı Tripo istedi | 50 | 1.050 |
+| 2026-12-22 | Kar_Mert (sakallı erkek, tişört + şort) | Kullanıcı Tripo istedi | 50 | 1.000 |
+| 2026-12-22 | Kar_Elif (kadın, tişört + şort) | Kullanıcı Tripo istedi | 50 | 950 |
+| 2026-12-22 | Aynı üç karakterin iskeleti (Can, Mert, Elif; 3 işlem) | Oyunun kemik düzeniyle birebir uyumlu iskelet | 3 × 25 | 875 |
+
+Üç model ve üç iskelet ilk denemede başarılı oldu, yeniden üretim yapılmadı. Mert'in sağ elinde eksik gelen serçe parmak ağırlıkları kredi harcamadan, sol elden aynalanarak düzeltildi.
+**Toplam (tahmini üst sınır):** 1.125 kredi kullanıldı; 2.000 sınırından en az 875 kaldı. Kesin bakiye Tripo Studio hesap sayfasındadır. Kıyafetler (tişört, uzun kol, şort, pantolon, etek, ayakkabı) kredi harcamadan oyunun içinde yapıldı.
+
+## v26: araçlar ve özel sandık (kullanıcının açık isteği: "Tripo ai kullanabilirsin ferarri aracı yap pejo aracı yap motor yap normal toros taksi yap")
+Marka logosu/amblemi istenmedi; tasarımlar genel tarzdadır. Taksi ayrıca ÜRETİLMEZ: Toros tarzı modelin sarı boyalı, tabelalı hâlidir.
+| Tarih | Model | Neden Tripo | Tahmini kredi (üst sınır) | Kalan (tahmini) |
+|---|---|---|---|---|
+| 2026-12-22 | Spor_Araba (kırmızı, alçak spor araba) | Kullanıcı Tripo istedi | 50 | 825 |
+| 2026-12-22 | Hatchback (modern Fransız tarzı) | Kullanıcı Tripo istedi | 50 | 775 |
+| 2026-12-22 | Motosiklet | Kullanıcı Tripo istedi | 50 | 725 |
+| 2026-12-22 | Klasik_Sedan (Toros tarzı; taksi de bundan) | Kullanıcı Tripo istedi | 50 | 675 |
+| 2026-12-22 | Ganimet_Sandigi (süslü askerî sandık; desenler bunun üstünde) | Kullanıcı sandık deseni istedi | 50 | 625 |
+| 2026-12-22 | Traktor (çiftlik) | Ücretsiz kitlerde gerçekçi traktör yok | 50 | 575 |
+
+## v29: dürbünler, kademe rozetleri, çerçeve parçaları (kullanıcının açık isteği)
+Kalan en az 575 kredi en çok 11 üretime yeter (üretim başına 50 üst sınırıyla). Bu yüzden bir üretimde iki nesne yan yana istenir ve sonra ayrılır. Ortak süs parçaları (kanat, taç, taş) bütün çerçevelerde yeniden kullanılır. Marka/amblem istenmez.
+| Tarih | Model | Neden Tripo | Tahmini kredi (üst sınır) | Kalan (tahmini) |
+|---|---|---|---|---|
+| 2026-12-22 | Durbun_A (kırmızı nokta + holografik) | Kullanıcı Tripo istedi; hesapta dürbün modeli yok | 50 | 525 |
+| 2026-12-22 | Rozet_E (As Hâkimi + Fatih) | Kullanıcı Tripo istedi; hesapta rozet modeli yok | 50 | 475 |
+| 2026-12-22 | Durbun_B (2x + 3x) | Kullanıcı Tripo istedi | 50 | 425 |
+| 2026-12-22 | Durbun_C (4x + 6x) | Kullanıcı Tripo istedi | 50 | 375 |
+| 2026-12-22 | Durbun_D (8x + yan nişangâh) | Kullanıcı Tripo istedi | 50 | 325 |
+| 2026-12-22 | Rozet_A (Bronz + Gümüş + Altın) | Kullanıcı Tripo istedi | 50 | 275 |
+| 2026-12-22 | Rozet_B (Platin + Elmas + Taç) | Kullanıcı Tripo istedi | 50 | 225 |
+| 2026-12-22 | Rozet_C (As + As Ustası) | Kullanıcı Tripo istedi | 50 | 175 |
+| 2026-12-22 | Cerceve_Fatih (kanatlı yuvarlak çerçeve; parçaları As Hâkimi/As Ustası'nda yeniden kullanılır) | Kullanıcı Tripo istedi | 50 | 125 |
+| 2026-12-22 | Cerceve_Sade (iki yuvarlak çerçeve: yıldız/defneli + kristalli; alt ve orta rütbeler) | Kullanıcı Tripo istedi | 50 | 75 |
+
+**Sonuç (2026-12-22, v29):** 10 üretimin hepsi ilk denemede tamamlandı, yeniden üretim yapılmadı. Üst sınır hesabıyla 500 kredi; toplam en çok 1.925 kullanıldı, 2.000 sınırından en az 75 kaldı. Başka üretim yapılmayacak. Kesin bakiye Tripo Studio hesap sayfasındadır.

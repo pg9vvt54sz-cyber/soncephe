@@ -1,0 +1,83 @@
+{
+ "klipler": [
+  {
+   "ad": "El_Salla",
+   "kaynak": "CMU",
+   "cekim": "13_26",
+   "dongu": false,
+   "sure_sn": 1.833,
+   "kare": 56,
+   "yerinde": false,
+   "dogal_hiz_hedef_birim": 0.0183,
+   "dogal_hiz_m_sn": 0.034,
+   "ayak_hizi_hedef_birim": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Zafer",
+   "kaynak": "CMU",
+   "cekim": "13_26",
+   "dongu": false,
+   "sure_sn": 2.133,
+   "kare": 65,
+   "yerinde": false,
+   "dogal_hiz_hedef_birim": 0.0287,
+   "dogal_hiz_m_sn": 0.053,
+   "ayak_hizi_hedef_birim": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Dans_Tavuk",
+   "kaynak": "CMU",
+   "cekim": "18_15",
+   "dongu": false,
+   "sure_sn": 4.9,
+   "kare": 148,
+   "yerinde": false,
+   "dogal_hiz_hedef_birim": 0.0016,
+   "dogal_hiz_m_sn": 0.003,
+   "ayak_hizi_hedef_birim": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Dans_Salsa",
+   "kaynak": "CMU",
+   "cekim": "60_01",
+   "dongu": false,
+   "sure_sn": 4.067,
+   "kare": 123,
+   "yerinde": false,
+   "dogal_hiz_hedef_birim": 0.1242,
+   "dogal_hiz_m_sn": 0.228,
+   "ayak_hizi_hedef_birim": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Icecek",
+   "kaynak": "CMU",
+   "cekim": "13_09",
+   "dongu": false,
+   "sure_sn": 4.2,
+   "kare": 127,
+   "yerinde": false,
+   "dogal_hiz_hedef_birim": 0.0011,
+   "dogal_hiz_m_sn": 0.002,
+   "ayak_hizi_hedef_birim": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Perende",
+   "kaynak": "CMU",
+   "cekim": "49_06",
+   "dongu": false,
+   "sure_sn": 3.7,
+   "kare": 112,
+   "yerinde": false,
+   "dogal_hiz_hedef_birim": 0.4032,
+   "dogal_hiz_m_sn": 0.741,
+   "ayak_hizi_hedef_birim": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  }
+ ],
+ "atlanan": []
+}

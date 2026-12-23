@@ -110,3 +110,7 @@ Bunlar ücretsiz kaynaklarda bulunamadı:
 
 Mixamo hesabı bağlanırsa bu klipler aynı betikle eklenebilir.
 Mixamo FBX'leri için `ayar.json` dosyasına yeni bir `sources` girdisi ve `MAP_MIXAMO` kemik eşlemesi eklenmesi gerekir.
+
+## SC_AnimSosyal.fbx (sürüm 34)
+
+Altı ek klip: el sallama, zafer, tavuk dansı, salsa, perende ve içecek içme. Kaynak ve lisans her klip için `SC_AnimSosyal_rapor.json` içinde, özet tablo `Belgeler/ANIMASYON_RAPORU.md` içinde.

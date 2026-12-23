@@ -1,0 +1,11 @@
+/* v34 istemci denetimi: küçük yerleşim düzeltmeleri */
+.soC .soI small{display:flex;align-items:baseline;gap:6px;min-width:0}.soC .soI small em{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.soC .soI small u{flex:none;white-space:nowrap} /* arkadaş kartı: durum yazısı "yeni mesaj" sayısının üstüne biniyordu */
+.hrK{display:flex;flex-direction:column;justify-content:flex-start} /* harita kartları: kısa açıklamalı kart aşağı kayıyordu */
+@media (max-height:430px){.karL{grid-auto-rows:minmax(0,1fr)}} /* alçak ekranda ikinci sıra alttaki yazının altında kesiliyordu */
+#sayfa .karL .kar{min-height:0} /* asgari 150 px yükseklik alçak ekranda ikinci sırayı alttaki notun altına itiyordu */
+#sesSec{border-radius:8px;background:rgba(10,13,16,.92);box-shadow:0 2px 10px rgba(0,0,0,.5)} /* maçta kanal seçimi alttaki fener düğmesiyle karışıyordu */
+#sayfa .pDep{z-index:3} /* profilde ENVANTER levhası sol sütunun altında kalıp dokunuşu almıyordu (alçak ekran) */
+#sayfa .gcard{height:auto;min-height:48px;padding:4px 12px} /* grafik tercih kartları: alt satır kenara yapışıyordu */
+#sayfa .ayGov .q button{flex:none;white-space:nowrap}
+.soI b>span,.soI b>i{flex:none}.soI b>.soN{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis} /* dar listede rütbe simgesi adın ilk harfini örtüyordu */
+.pkS small{white-space:normal;overflow:visible;line-height:1.2} /* paket açıklaması "…" ile kesiliyordu */

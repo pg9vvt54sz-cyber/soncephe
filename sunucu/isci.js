@@ -20,7 +20,7 @@ function durumBak() { // bağlantı → maç/takım ve "süren maçı var mı" b
 function gonder() { if (O.length) { P.postMessage(O); O = []; } }
 
 const ISLE = {
-  gir([rid, L, mod, doldur, hr, id, yeniId]) { let m = id ? S.L.find(q => q.id === id) : null; if (id ? !m?.yerVar(L.length) : false) return O.push([9, rid, 0]); if (!m) { m = S.ac(mod, hr, yeniId); } m.kat(L.map(q => new Bag(q)), doldur); O.push([9, rid, m.id]); },
+  gir([rid, L, mod, doldur, hr, id, yeniId]) { if (L.some(q => bag.get(q.cid)?.mac)) return O.push([9, rid, 0]); let m = id ? S.L.find(q => q.id === id) : null; if (id ? !m?.yerVar(L.length) : false) return O.push([9, rid, 0]); if (!m) { m = S.ac(mod, hr, yeniId); } m.kat(L.map(q => new Bag(q)), doldur); O.push([9, rid, m.id]); },
   bagla([rid, q, birak]) { const s = S.bul(q.gid); if (!s) return O.push([9, rid, 0]); if (s.u.conn) { const e = s.u.conn; if (e.cid !== q.cid) { bag.delete(e.cid); O.push([3, e.cid, null]); } } const b = new Bag(q); S.bagla(b, s); if (birak) s.m.ayril(s.u); else s.m.basla(s.u, 1); O.push([9, rid, s.m.id]); },
   terk([rid, gid]) { const s = S.bul(gid); if (s) s.m.ayril(s.u); O.push([9, rid, 1]); },
   m([cid, m, now, y]) { const b = bag.get(cid); if (!b?.mac) return; if (y) yetki.set(b.gid, y); iz.m = m; iz.mac = b.mac.id; b.mac.mesaj(b.birim, m, now); iz.m = null; },
@@ -29,7 +29,8 @@ const ISLE = {
   tampon([cid, n]) { const b = bag.get(cid); if (b) b.ws.bufferedAmount = n; },
   takil([ms]) { if (!D.deneme) return; const t = Date.now(); iz.m = 'deneme'; while (Date.now() - t < ms); }, // yalnız donma denemesi (DONMA_DENEME=1)
 };
-P.on('message', L => { NABIZ[0]++; let durum = false; for (const q of L) { const k = q.shift(); iz.is = k; if (k !== 'b' && k !== 'tampon') durum = true; try { ISLE[k](q); } catch (e) { console.error('maç işçisi', k, e?.stack || e); if (k === 'gir' || k === 'bagla' || k === 'terk') O.push([9, q[0], 0]); } } iz.is = ''; if (durum) durumBak(); gonder(); NABIZ[0]++; });
+let hataT = 0, hataN = 0;
+P.on('message', L => { NABIZ[0]++; let durum = false; for (const q of L) { const k = q.shift(); iz.is = k; if (k !== 'b' && k !== 'tampon') durum = true; try { ISLE[k](q); } catch (e) { const s = Date.now(); if (s - hataT > 60000) { hataT = s; hataN = 0; } if (++hataN <= 10) console.error('maç işçisi', k, e?.stack || e); /* dakikada en çok 10 kayıt: bozuk istemci günlüğü dolduramasın */ if (k === 'gir' || k === 'bagla' || k === 'terk') O.push([9, q[0], 0]); } } iz.is = ''; if (durum) durumBak(); gonder(); NABIZ[0]++; });
 
 // maç adımı. Bekçi takılan bir adımı kestiyse "isliyor" dolu kalır: o maç onarılır, üst üste olursa puansız kapatılır.
 let isliyor = null, tur = 0;

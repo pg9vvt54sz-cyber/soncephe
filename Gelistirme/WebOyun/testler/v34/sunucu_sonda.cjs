@@ -1,0 +1,2 @@
+// node -r ile yüklenir: Object.prototype kirlenirse günlüğe yazar (ana süreç ve işçiler)
+const ilk = new Set([...Object.getOwnPropertyNames(Object.prototype), ...Object.getOwnPropertyNames(Array.prototype)]); setInterval(() => { for (const p of [Object.prototype, Array.prototype]) for (const k of Object.getOwnPropertyNames(p)) if (!ilk.has(k)) { ilk.add(k); console.error('PROTOTIP KIRLENDI', k); } }, 500).unref();

@@ -1,0 +1,2 @@
+// istemci ve sunucu hareket listesi aynı sırada mı
+const fs = require('fs'), al = (s, r) => [...new Set([...s.match(r)[1].matchAll(/'(\w+)'/g)].map(m => m[1]))]; const a = al(fs.readFileSync('/tmp/claude-0/s/063057783081/scratchpad/web/site/game.js', 'utf8'), /const MATE_ANIM = new Set\(\[([\s\S]*?)\]/), b = al(fs.readFileSync('/home/user/SonCephe_VPS/sunucu/mac.js', 'utf8'), /const ANIM = (?:new Set\()?\[([\s\S]*?)\]/); console.log(a.length, b.length, a.every((x, i) => x === b[i]) && a.length === b.length ? 'AYNI' : 'FARKLI ' + a.findIndex((x, i) => x !== b[i]));

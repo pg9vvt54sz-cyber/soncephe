@@ -74,13 +74,17 @@ namespace SonCephe.EditorTools
             // klip listesi boşaltılır: içe aktarıcı (SCImportPostprocessor.OnPreprocessAnimation) klipleri dosyadaki take'lerden yeniden kurar.
             // Liste doluyken yeniden üretilen kütüphanedeki yeni ya da uzunluğu değişen klipler Unity'ye yansımaz.
             // Bedeli: kütüphane kliplerinde Inspector'dan elle yapılan ayarlar varsayılana döner.
-            if (AssetImporter.GetAtPath(SCAnimLibrary.ModelPath) is ModelImporter mi)
+            foreach (string path in SCAnimLibrary.ModelPaths)
             {
-                mi.clipAnimations = new ModelImporterClipAnimation[0];
-                mi.SaveAndReimport();
+                if (!System.IO.File.Exists(path)) continue;
+                if (AssetImporter.GetAtPath(path) is ModelImporter mi)
+                {
+                    mi.clipAnimations = new ModelImporterClipAnimation[0];
+                    mi.SaveAndReimport();
+                }
+                else AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+                SCAvatarTools.Fix(path);
             }
-            else AssetDatabase.ImportAsset(SCAnimLibrary.ModelPath, ImportAssetOptions.ForceUpdate);
-            SCAvatarTools.Fix(SCAnimLibrary.ModelPath);
             RebuildAnimators();
             Debug.Log("[SonCephe] Animasyon kütüphanesi kuruldu.\n" + SCAnimLibrary.Validate());
         }

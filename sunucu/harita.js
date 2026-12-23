@@ -34,7 +34,7 @@ function it(p, r, y = 0) { if (!SN(p.x) || !SN(p.z)) { p.x = SN(p.ix) ? p.ix : 0
   p.x = sin(p.x, -X + 1, X - 1); p.z = sin(p.z, -Z + 1, Z - 1); return p; }
 const damga = new Uint32Array(N); let dn = 0; const sonIsin = { t: 0, i: -1 };
 function isin(ox, oy, oz, dx, dy, dz, enCok) { // ilk engelin uzaklığı
-  let en = enCok, kim = -1; const st = ++dn; let gx = hx(ox), gz = hz(oz); const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ax = Math.abs(dx), az = Math.abs(dz), tdx = ax > 1e-9 ? H / ax : Infinity, tdz = az > 1e-9 ? H / az : Infinity;
+  let en = enCok, kim = -1; if (dn >= 4294967295) { damga.fill(0); dn = 0; } const st = ++dn; let gx = hx(ox), gz = hz(oz); const sx = dx > 0 ? 1 : -1, sz = dz > 0 ? 1 : -1, ax = Math.abs(dx), az = Math.abs(dz), tdx = ax > 1e-9 ? H / ax : Infinity, tdz = az > 1e-9 ? H / az : Infinity;
   let tmx = ax > 1e-9 ? (sx > 0 ? (gx + 1) * H - (ox + OX) : ox + OX - gx * H) / ax : Infinity, tmz = az > 1e-9 ? (sz > 0 ? (gz + 1) * H - (oz + OZ) : oz + OZ - gz * H) / az : Infinity, tc = 0;
   while (tc <= en) { if (gx < 0 || gz < 0 || gx >= GW || gz >= GH) break; const h = gz * GW + gx;
     for (let q = G.say[h]; q < G.say[h + 1]; q++) { const i = G.L[q]; if (damga[i] === st) continue; damga[i] = st; const j = i * 6; let t0 = 0, t1 = en;

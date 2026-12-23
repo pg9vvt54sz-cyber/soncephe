@@ -95,7 +95,8 @@ const YURU = { boy: 1.26, tempo: 1.12, zip: 1.1, on: 0, egim: 0, diz: 0, kol: 1.
 function evreBul(c, kaynak) { const { kok, K } = iskelet(kaynak), mx = new THREE.AnimationMixer(kok), a = mx.clipAction(c), N = 60; a.play(); let o = null; for (let i = 0; i <= N; i++) { a.time = Math.min(c.duration * i / N, c.duration - 1e-4); mx.update(0); kok.updateMatrixWorld(true); const d = K.Left_Foot.getWorldPosition(_a).z - K.Right_Foot.getWorldPosition(_b).z; if (o != null && o <= 0 && d > 0) return (i - d / (d - o)) / N; o = d; } return 0; }
 // ivmeye göre gövde eğimi: hızlanırken öne, dururken geriye, dönerken içe yatar (kendisi ve uzaktakiler aynı hesap). v: hız, vx/vz: gidiş yönü, kok: kökün y dönüşü. Dönen: { x, z } kök eğimi ('YXZ')
 export function ivmeEgim(rig, v, vx, vz, kok, dt) { const E = rig.ivE ||= { v, a: 0, y: kok, w: 0, ex: 0, ez: 0, x: 0, z: 0 }, d = Math.max(dt, .004), k = r => 1 - Math.exp(-dt * r); E.a += (clamp((v - E.v) / d, -22, 22) - E.a) * k(14); E.v = v; let f = 0; if (v > 1.2 && vx * vx + vz * vz > 1e-8) { const y = Math.atan2(vx, vz); f = Math.atan2(Math.sin(y - E.y), Math.cos(y - E.y)); E.y = y; } E.w += (clamp(f / d, -5, 5) - E.w) * k(7);
-  E.ex += (clamp(E.a * .0085, -.12, .13) - E.ex) * k(12); E.ez += (clamp(-E.w * v * .0045, -.13, .13) - E.ez) * k(8); const c = Math.cos(E.y - kok); E.x = E.ex * c; E.z = E.ez * c; return E; }
+  E.ex += (clamp(E.a * .0085, -.12, .13) - E.ex) * k(12); E.ez += (clamp(-E.w * v * (rig.holstered || rig.yok ? .0125 : .0085), -.34, .34) - E.ez) * k(8); // koşarken dönüşte gövde belirgin biçimde içe yatar
+  const c = Math.cos(E.y - kok); E.x = E.ex * c; E.z = E.ez * c; return E; }
 // adım klipleri arasında aynı evrede geçiş: bacaklar çaprazlanmaz, ayak sırası bozulmaz
 export const EVRE = /^(Walk_F|Run_F|Sprint_F|Rifle_Sprint)$/;
 // depar kamerası: görüş açısı biraz açılır; 1. şahısta adımla kilitli küçük sallanma (yürürken ve dururken yok)

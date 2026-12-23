@@ -19,6 +19,10 @@ namespace SonCephe.EditorTools
         public const string Folder = SCPaths.Root + "/Art/Animations/Kutuphane";
         public const string ModelPath = Folder + "/SC_AnimKutuphanesi.fbx";
         public const string ReportPath = Folder + "/SC_AnimKutuphanesi_rapor.json";
+        /// <summary>İkinci dosya: el sallama, zafer, danslar, perende, içecek içme (CMU mocap).</summary>
+        public const string SocialPath = Folder + "/SC_AnimSosyal.fbx";
+        public const string SocialReportPath = Folder + "/SC_AnimSosyal_rapor.json";
+        public static readonly string[] ModelPaths = { ModelPath, SocialPath };
 
         [Serializable]
         public class Klip
@@ -52,9 +56,19 @@ namespace SonCephe.EditorTools
             }
             catch (Exception e) { Debug.LogWarning("[SonCephe] Animasyon raporu okunamadı: " + e.Message); }
             s_ByName = new Dictionary<string, Klip>();
-            if (s_Rapor.klipler != null)
-                foreach (var k in s_Rapor.klipler)
-                    if (k != null && !string.IsNullOrEmpty(k.ad)) s_ByName[k.ad] = k;
+            AddReport(s_Rapor);
+            try
+            {
+                if (File.Exists(SocialReportPath)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(SocialReportPath)));
+            }
+            catch (Exception e) { Debug.LogWarning("[SonCephe] Sosyal animasyon raporu okunamadı: " + e.Message); }
+        }
+
+        static void AddReport(Rapor r)
+        {
+            if (r?.klipler == null) return;
+            foreach (var k in r.klipler)
+                if (k != null && !string.IsNullOrEmpty(k.ad) && !s_ByName.ContainsKey(k.ad)) s_ByName[k.ad] = k;
         }
 
         public static void ClearCache() { s_Rapor = null; s_ByName = null; }
@@ -62,7 +76,7 @@ namespace SonCephe.EditorTools
         public static Klip Find(string name) { Load(); return s_ByName.TryGetValue(name, out var k) ? k : null; }
         public static IEnumerable<Klip> All { get { Load(); return s_ByName.Values; } }
         public static bool IsLoop(string name) => Find(name)?.dongu ?? false;
-        public static bool IsLibraryAsset(string assetPath) => assetPath == ModelPath;
+        public static bool IsLibraryAsset(string assetPath) => Array.IndexOf(ModelPaths, assetPath) >= 0;
 
         /// <summary>
         /// Klibin ayağı kaymadan oynadığı hız (m/sn, Erkek boyunda), yönüyle. Yerinde döngüler için yere basan ayağın
@@ -90,7 +104,8 @@ namespace SonCephe.EditorTools
         {
             var d = SCAnimatorBuilder.LoadClips(SCPaths.ModelPath("Erkek"));
             if (!Exists) return d;
-            foreach (var kv in SCAnimatorBuilder.LoadClips(ModelPath))
+            foreach (var path in ModelPaths)
+            foreach (var kv in File.Exists(path) ? SCAnimatorBuilder.LoadClips(path) : new Dictionary<string, AnimationClip>())
             {
                 // yalnız raporda kaydı olan klipler alınır (kaynağı ve hızı bilinmeyen klip karışmasın)
                 if (Find(kv.Key) == null || Skipped.Contains(kv.Key)) continue;
@@ -108,6 +123,7 @@ namespace SonCephe.EditorTools
             var avatar = SCAvatarTools.LoadAvatar(ModelPath);
             sb.AppendLine($"Kütüphane avatarı: {(avatar != null && avatar.isValid && avatar.isHuman ? "geçerli ✔" : "GEÇERSİZ ✘")}");
             var clips = SCAnimatorBuilder.LoadClips(ModelPath);
+            if (File.Exists(SocialPath)) foreach (var kv in SCAnimatorBuilder.LoadClips(SocialPath)) clips[kv.Key] = kv.Value;
             int expected = 0, missing = 0;
             foreach (var k in All)
             {

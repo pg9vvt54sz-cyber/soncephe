@@ -6,4 +6,4 @@ if (location.protocol === 'soncephe:' && location.hostname === 'oyun') B.exposeI
     I.on('ilerle', f); I.on('onay', s); return I.invoke('acilis', !!tam, !!atla).finally(() => { I.removeListener('ilerle', f); I.removeListener('onay', s); }); },
   bildir: ne => I.invoke('bildir', String(ne)), yenidenAc: onar => I.invoke('yeniden', !!onar),
   kasa: { al: () => I.invoke('kasa', 'al'), koy: v => I.invoke('kasa', 'koy', String(v)), sil: () => I.invoke('kasa', 'sil') },
-  pencere: { durum: () => I.invoke('pencere'), ayarla: o => I.invoke('pencere', { tam: o.tam, coz: o.coz, w: o.w, h: o.h }), macta: v => I.invoke('macta', !!v), cik: () => I.invoke('cik') } });
+  pencere: { durum: () => I.invoke('pencere'), ayarla: o => I.invoke('pencere', { tam: o.tam, kenarsiz: o.kenarsiz, vsync: o.vsync, coz: o.coz, w: o.w, h: o.h }), yenidenBaslat: () => I.invoke('baslat'), macta: v => I.invoke('macta', !!v), cik: () => I.invoke('cik') } });

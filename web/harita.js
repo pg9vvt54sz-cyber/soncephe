@@ -18,7 +18,7 @@ export function haritaKur(C) {
   function isaretle(X, Y) { const d = dunya(X, Y); if (Math.abs(d.x) > C.HALF || Math.abs(d.z) > C.HALFZ) return; if (C.NET.mk) { const e = ekran(C.NET.mk[0], C.NET.mk[1]); if (Math.hypot(e.X - X, e.Y - 10 - Y) < 22) return kaldir(); } C.NET.mk = [Math.round(d.x), Math.round(d.z)]; C.degisti?.(); ciz(); }
   function kaldir() { C.NET.mk = null; C.degisti?.(); ciz(); }
   // pencere haritanın biçimindedir: kare harita kare, uzun harita yatay dikdörtgen; kenarda boş yer kalmaz
-  function boyla() { kok.style.removeProperty('--hw'); kok.style.removeProperty('--hh'); if (!don()) return; const w0 = kok.clientWidth - 150, h0 = cv.offsetHeight, o = C.HALFZ / C.HALF, w = Math.min(w0, h0 * o); kok.style.setProperty('--hw', w + 'px'); kok.style.setProperty('--hh', w / o + 'px'); }
+  function boyla() { kok.style.removeProperty('--hw'); kok.style.removeProperty('--hh'); if (!don()) return; const cs = getComputedStyle(kok), cen = k => parseFloat(cs.getPropertyValue(k)) || 0, w0 = kok.clientWidth - 2 * Math.max(75, 64 + Math.max(cen('--sal'), cen('--sar'))) /* kapat ve +/− düğmeleri çentiğin altında kalmasın */, h0 = cv.offsetHeight, o = C.HALFZ / C.HALF, w = Math.min(w0, h0 * o); kok.style.setProperty('--hw', w + 'px'); kok.style.setProperty('--hh', w / o + 'px'); }
   addEventListener('resize', () => { if (acik) setTimeout(() => { boyla(); ciz(); }, 80); });
   function ac(v = !acik) { acik = v; kok.classList.toggle('on', v); if (v) boyla(); if (v) { zoom = 1; cx = cz = 0; P.clear(); kis = bas = null; ciz(); } }
   const dugme = k => { const p = C.player().pos, z = zoom * k; yakin(z, W / 2, H / 2, zoom <= 1.01 && Math.abs(p.z) < C.HALFZ ? { x: p.x, z: p.z } : undefined); };

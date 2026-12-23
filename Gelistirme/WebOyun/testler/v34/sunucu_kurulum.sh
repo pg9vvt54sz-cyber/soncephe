@@ -1,0 +1,40 @@
+#!/bin/bash
+# kurulum.sh uçtan uca: ayrı dosya sistemi + süreç + ağ ad alanında (gerçek /opt, /etc ve ağa dokunmaz). bash sunucu_kurulum.sh [systemd|yok]
+T="$(cd "$(dirname "$0")" && pwd)"; V34="$(dirname "$T")"; TUR="${1:-systemd}"
+if [ -z "$ICERDE" ]; then exec env ICERDE=1 unshare -mpnf --mount-proc bash "$0" "$TUR"; fi
+set -u; mount --make-rprivate /
+python3 -c 'import socket,fcntl,struct;s=socket.socket();fcntl.ioctl(s,0x8914,struct.pack("16sh",b"lo",0x1|0x40))'
+mkdir -p /tmp/k; mount -t tmpfs t /tmp/k; mkdir /tmp/k/etc; cp -a /etc/. /tmp/k/etc/; cp "$(readlink -f "$(command -v node)")" /tmp/k/node; mount --bind /tmp/k/etc /etc; mount -t tmpfs t /opt; mount -t tmpfs t /var/log; mount -t tmpfs t /run
+# node /opt altında: ana sistemdekini görünür tut
+[ "$TUR" = systemd ] && mkdir -p /run/systemd/system
+export GERCEK_MODUL=/home/user/SonCephe_VPS/sunucu/node_modules
+export PATH="/tmp/k/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"; mkdir -p /tmp/k/bin; cp $T/kur_sahte/* /tmp/k/bin/; [ "$TUR" = systemd ] || rm /tmp/k/bin/systemctl; mv /tmp/k/node /tmp/k/bin/node; [ "$TUR" = systemd ] || { mount -t tmpfs t /usr/local/bin; chmod 755 /usr/local/bin; mv /tmp/k/bin/node /usr/local/bin/node; chmod 755 /usr/local/bin/node; }; chmod a+rx /tmp/k; chmod -R a+rX /tmp/k/bin
+unset http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; G=0; K=0; bak() { if [ "$2" = 1 ]; then G=$((G+1)); echo "GEÇTİ $1 ${3:-}"; else K=$((K+1)); echo "KALDI $1 ${3:-}"; fi; }; e() { [ "$1" = "$2" ] && echo 1 || echo 0; }; var() { grep -q -- "$1" "$2" && echo 1 || echo 0; }
+V=/home/user/SonCephe_VPS; paket() { mkdir -p $1; rsync -a --exclude mj --exclude s --exclude img --exclude indir $V/web $1/; rsync -a --exclude node_modules --exclude veri $2/ $1/sunucu/; cp $3 $1/kurulum.sh; cp $V/apk_paketle.sh $V/livekit_kur.sh $1/; mkdir -p $1/uygulama; echo "$4" > $1/uygulama/surum.txt; }
+paket /tmp/k/eski $V34/sunucu_once $V34/kurulum_once.sh 33.0; paket /tmp/k/yeni $V/sunucu $V/kurulum.sh 34.0
+export APK=0 SES=0 PORT=18080; U=http://127.0.0.1:18080; api() { curl -s -m 8 -H 'Content-Type: application/json' -d "$2" $U/api/$1; }; pidi() { pgrep -f '^[^ ]*node /opt/soncephe/sunucu/server.js' | head -1; }
+bash /tmp/k/eski/kurulum.sh > /tmp/k/1.log 2>&1; bak "eski sürüm kuruldu" $(e $? 0); api kayit '{"uyg":1,"ad":"Kalici","sifre":"sifre123","kosul":1}' | grep -q hesap; bak "hesap açıldı" $(e $? 0); sleep 1.5
+bash /tmp/k/eski/kurulum.sh > /tmp/k/1b.log 2>&1; M=$(stat -c %a /opt/soncephe/sunucu/veri/hesap/*.json /opt/soncephe/sunucu/veri/anahtar | sort -u | tr '\n' ' '); echo "BİLGİ eski kurulumdan sonra hesap/anahtar dosyası izinleri: $M"
+# --- yeni sürüm
+bash /tmp/k/yeni/kurulum.sh > /tmp/k/2.log 2>&1; bak "yeni sürüme güncelleme" $(e $? 0) "$(tail -3 /tmp/k/2.log | head -1)"; [ $K = 0 ] || tail -20 /tmp/k/2.log
+bak "çıkış iletisi değişmedi" $(var '^Hazır: http://' /tmp/k/2.log); bak "deneme yapıldı" $(var 'Yeni sürüm denemeyi geçti' /tmp/k/2.log); bak "deneme klasörü silindi" $([ -e /opt/soncephe_hazirlik ] && echo 0 || echo 1)
+api giris '{"uyg":1,"ad":"Kalici","sifre":"sifre123"}' | grep -q '"hesap"'; bak "eski hesapla giriş" $(e $? 0); bak "deneme hesabı canlıda yok" $(e "$(ls /opt/soncephe/sunucu/veri/hesap | wc -l)" 1)
+M=$(find /opt/soncephe/sunucu/veri -perm /077 | wc -l); bak "oyuncu verisi başkalarına kapalı" $(e $M 0) "açık dosya: $M"; setpriv --reuid=65534 --regid=65534 --clear-groups cat /opt/soncephe/web/index.html > /dev/null; bak "web dosyaları okunur (Caddy)" $(e $? 0)
+bak "önceki sürüm saklandı" $(e "$(cat /opt/soncephe_onceki/uygulama/surum.txt)" 33.0) "canlı+önceki: $(du -sh -c /opt/soncephe /opt/soncephe_onceki | tail -1 | cut -f1), yalnız canlı: $(du -sh /opt/soncephe | cut -f1)"
+if [ "$TUR" = systemd ]; then bak "günlük yedek birimi" $([ -f /etc/systemd/system/soncephe-yedek.timer ] && grep -q 'enable --now soncephe-yedek.timer' /tmp/k/systemctl.log && echo 1 || echo 0); $(sed -n 's/^ExecStart=//p' /etc/systemd/system/soncephe-yedek.service) > /tmp/k/y.log 2>&1; bak "yedek komutu çalışıyor" $([ -s /opt/soncephe_yedek/gunluk-$(date +%Y%m%d).tar.gz ] && echo 1 || echo 0) "$(cat /tmp/k/y.log) $(stat -c %a /opt/soncephe_yedek /opt/soncephe_yedek/gunluk* | tr '\n' ' ')"; fi
+# --- açılmayan sürüm: canlıya dokunulmaz
+cp -a /tmp/k/yeni /tmp/k/bozuk; echo 'throw new Error("deneme: bozuk sürüm");' > /tmp/k/bozuk/sunucu/server.js; echo 35.0 > /tmp/k/bozuk/uygulama/surum.txt; P1=$(pidi); DENEME_SN=6 bash /tmp/k/bozuk/kurulum.sh > /tmp/k/3.log 2>&1; bak "açılmayan sürüm reddedildi" $(e $? 1) "$(tail -1 /tmp/k/3.log)"; bak "canlı süreç aynı" $(e "$P1" "$(pidi)"); bak "canlı sürüm aynı" $(e "$(cat /opt/soncephe/uygulama/surum.txt)" 34.0)
+# --- denemeyi geçip canlıda açılmayan sürüm: kendiliğinden geri dönüş
+cp -a /tmp/k/yeni /tmp/k/sinsi; echo 35.1 > /tmp/k/sinsi/uygulama/surum.txt; sed -i "2i if (require('fs').existsSync(require('path').join(__dirname,'veri','oyuncular.json')) || require('fs').existsSync(require('path').join(__dirname,'veri','hesap'))) { console.error('deneme: canlıda çöken sürüm'); process.exit(1); }" /tmp/k/sinsi/sunucu/server.js
+bash /tmp/k/sinsi/kurulum.sh > /tmp/k/4.log 2>&1; bak "canlıda açılmayan sürüm hata verdi" $(e $? 1); bak "kendiliğinden önceki sürüme döndü" $(var 'ÖNCEKİ SÜRÜME DÖNÜLDÜ' /tmp/k/4.log) "$(tail -1 /tmp/k/4.log)"; bak "oyun yanıt veriyor, sürüm 34.0" $([ "$(cat /opt/soncephe/uygulama/surum.txt)" = 34.0 ] && curl -s $U/saglik | grep -q '"ok":true' && echo 1 || echo 0); api giris '{"uyg":1,"ad":"Kalici","sifre":"sifre123"}' | grep -q '"hesap"'; bak "geri dönüşten sonra giriş" $(e $? 0); bak "paket listesi geri geldi" $([ -s /opt/soncephe/web/paket.json ] && echo 1 || echo 0)
+# --- süren maç
+cat > /tmp/k/mac.cjs <<'E2'
+const WS=require('/home/user/SonCephe_VPS/sunucu/node_modules/ws');(async()=>{const r=await(await fetch('http://127.0.0.1:18080/api/giris',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({uyg:1,ad:'Kalici',sifre:'sifre123'})})).json();const w=new WS('ws://127.0.0.1:18080/ws');w.on('open',()=>w.send(JSON.stringify({t:'hello',v:3,et:r.et,kisi:{n:'K'}})));w.on('message',m=>{if(String(m).includes('"welcome"')){w.send(JSON.stringify({t:'mac',is:'ara',mod:'tekli',id:1}));setTimeout(()=>process.exit(0),+process.argv[2])}});w.on('close',()=>{console.log('koptu');process.exit(3)})})()
+E2
+sleep 1; node /tmp/k/mac.cjs 22000 > /tmp/k/mac.log 2>&1 & MP=$!; sleep 3; T0=$SECONDS; echo 34.1 > /tmp/k/yeni/uygulama/surum.txt; bash /tmp/k/yeni/kurulum.sh > /tmp/k/5.log 2>&1; bak "maç sürerken bekleyip güncelledi" $([ $? = 0 ] && grep -q 'maçta kalan oyuncu: 1' /tmp/k/5.log && grep -q 'Maçlar bitti' /tmp/k/5.log && echo 1 || echo 0) "$(grep 'maçta kalan' /tmp/k/5.log | head -1), $((SECONDS-T0)) sn"; wait $MP; bak "maçtaki oyuncu kopmadı" $(e $? 0)
+sleep 1; node /tmp/k/mac.cjs 60000 > /tmp/k/mac2.log 2>&1 & sleep 3; T0=$SECONDS; BEKLEME=0 bash /tmp/k/yeni/kurulum.sh > /tmp/k/6.log 2>&1; bak "BEKLEME=0 beklemez" $([ $? = 0 ] && ! grep -q 'maçta kalan' /tmp/k/6.log && echo 1 || echo 0) "$((SECONDS-T0)) sn"
+sleep 1; bash /tmp/k/yeni/kurulum.sh --geri > /tmp/k/7.log 2>&1; bak "elle geri dönüş (--geri)" $([ $? = 0 ] && curl -s $U/saglik | grep -q '"ok":true' && echo 1 || echo 0) "$(tail -1 /tmp/k/7.log)"
+if [ "$TUR" = systemd ] && [ -x "${CADDY:-}" ]; then cp $CADDY /tmp/k/bin/caddy; bash /tmp/k/yeni/kurulum.sh oyun.ornek.test > /tmp/k/8.log 2>&1; bak "alan adıyla kurulum iletisi" $([ $? = 0 ] && grep -q '^Hazır: https://oyun.ornek.test' /tmp/k/8.log && echo 1 || echo 0) "$(tail -2 /tmp/k/8.log | head -1)"; bak "Caddy ayarı" $(var '^oyun.ornek.test {' /etc/caddy/soncephe.caddy); fi
+[ "$TUR" = systemd ] || { bak "systemd yok: başlatma betiği ve yedek ayarı" $(var YEDEK_DIR /opt/soncephe/sunucu/baslat.sh); sh /opt/soncephe/sunucu/baslat.sh; sleep 1; bak "tek oyun süreci" $(e "$(pgrep -f '^[^ ]*node /opt/soncephe/sunucu/server.js' | wc -l)" 1); }
+[ $K = 0 ] || { for i in 2 3 4 5 6 7 8; do echo "== $i"; tail -8 /tmp/k/$i.log 2>/dev/null; done; }
+echo "SONUÇ $TUR: $G geçti, $K kaldı"; exit $K

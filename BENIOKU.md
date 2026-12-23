@@ -72,9 +72,26 @@ Kurulum bitince betik oyun adresini yazar. Sunucu her açılışta kendiliğinde
 | Kayıtlar | `journalctl -u soncephe -f` |
 | Yeniden başlat | `sudo systemctl restart soncephe` |
 | Sağlık kontrolü | `curl http://127.0.0.1:8080/saglik` |
-| Oyuncu kayıtlarının yedeği | `/opt/soncephe/sunucu/veri/oyuncular.json` |
+| Hesaplar ve oyuncu kayıtları | `/opt/soncephe/sunucu/veri/` |
 
 **Güncelleme:** Yeni paketi aç ve `sudo bash kurulum.sh` (alan adınla) komutunu yeniden çalıştır. Oyuncu kayıtları silinmez.
+
+Güncelleme sırasında betik kendiliğinden şunları yapar:
+
+- Yeni sürümü önce ayrı bir kapıda, boş ve geçici bir veri klasörüyle dener. Açılmazsa durur; canlı oyun değişmez.
+- Süren maç varsa bitmesini en çok 10 dakika bekler ve maçta kaç oyuncu kaldığını yazar. Beklemeden kurmak için: `sudo BEKLEME=0 bash kurulum.sh oyun.alanadin.com`
+- Çalışan sürümü `/opt/soncephe_onceki` olarak saklar (yalnız bir adet). Yeni sürüm 30 saniye içinde açılmazsa ona kendiliğinden döner.
+- Sonradan elle dönmek istersen: `sudo bash kurulum.sh --geri` (hesaplar ve oyuncu verisi değişmez)
+
+**Günlük yedek:** Her gece 04.20-04.30 arasında (sunucu saatiyle) `/opt/soncephe_yedek/gunluk-YYYYAAGG.tar.gz` yazılır, en yeni 7'si kalır; klasörü yalnız root okur. Kurulumdan önce alınan `hesaplar-…tar.gz` yedekleri de oradadır (en yeni 5).
+
+| İşlem | Komut |
+|---|---|
+| Şimdi yedek al | `sudo node /opt/soncephe/sunucu/yedek.js /opt/soncephe_yedek /opt/soncephe/sunucu/veri --zorla` |
+| Yedek zamanlayıcısı | `systemctl list-timers soncephe-yedek` |
+| Yedeği geri yükle | `sudo systemctl stop soncephe`, sonra `sudo tar -xzf /opt/soncephe_yedek/gunluk-YYYYAAGG.tar.gz -C /opt/soncephe/sunucu`, sonra `sudo chown -R soncephe: /opt/soncephe/sunucu/veri`, sonra `sudo systemctl start soncephe` |
+
+Geri yükleme, yedekten sonraki kazanımları siler; yalnız veri bozulursa kullan.
 
 ### c) Docker ile
 ```bash
@@ -175,7 +192,7 @@ npm run kur        # çıktı: cikti/SON_CEPHE_Setup.exe
 
 ### Uygulamalar nasıl güncellenir
 
-APK ve IPA temel oyunu içinde taşır; haritalar, araçlar, karakterler ve desenler oyuncu lobideki **İNDİR** butonuna basınca telefona iner (tanım: `web/paketler.js`, `web/paketler.json`; hepsini içine koymak için `TAM=1 bash hazirla.sh …`). EXE bütün dosyaları taşır. Uygulama her açılışta sunucudaki `/paket.json` listesine (her dosyanın yolu, boyutu, SHA-256 özeti) bakar:
+APK, IPA ve EXE bütün oyun dosyalarını içinde taşır: oyuncu bir kez kurar, sonra yalnız değişen dosyalar iner. Daha küçük kurulum istersen `KUCUK=1 bash hazirla.sh …`: haritalar, araçlar, karakterler ve desenler dışarıda kalır, oyuncu lobideki **İNDİR** sayfasından bir kez indirir (tanım: `web/paketler.js`). Uygulama her açılışta sunucudaki `/paket.json` listesine (her dosyanın yolu, boyutu, SHA-256 özeti) bakar:
 
 - Değişen dosya yoksa hiçbir şey inmez ve indirme yazısı çıkmaz.
 - Varsa "Yeni sürüm" ekranı çıkar; "Oyunu güncelle"ye basılınca yalnız değişen dosyalar iner, uygulamanın kalıcı klasöründe saklanır. Yarım kalan indirme kaldığı yerden sürer, her dosyanın özeti denetlenir.

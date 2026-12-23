@@ -28,7 +28,7 @@ export function sayfalarKur(C) {
   async function baska(gid) { if (gid === prof.id) return AC2('prof'); if (!C.lobide()) return; const no = S.bkNo = (S.bkNo || 0) + 1; let p; try { p = await C.profilAl(gid); } catch (e) { return C.toast(e?.message || 'Profil açılamadı'); } if (no !== S.bkNo || !C.lobide()) return; S.baska = p; S.duzen = false; S.gAc = -1; S.roz = S.raf = 0; C.baskaGoster(p); profil(); }
   function kabuk(k, baslik, sag, govde, cls = '') { S.acik = k; el.className = `on sf-${k} ${cls} ${S.baska ? 'baska' : ''}`; document.body.classList.add('sayfada'); document.body.classList.toggle('sfProf', k === 'prof'); document.body.classList.toggle('onizle', cls.includes('onz'));
     el.innerHTML = `<header>${GERI}<h2>${baslik}</h2><div class="sfSag">${sag || ''}</div></header><div class="sfGov">${govde}</div>${cls.includes('onz') ? '<div class="onzBtn"><button data-z="1" aria-label="Yakınlaştır">+</button><button data-z="-1" aria-label="Uzaklaştır">−</button><button data-z="0" aria-label="Görünümü sıfırla">⟲</button></div>' : ''}`;
-    q('.sfGeri').onclick = k === 'gec' || k === 'kad' ? () => profil() : kapat; for (const b of qa('[data-z]')) b.onclick = () => C.yakin(+b.dataset.z); }
+    q('.sfGeri').onclick = k === 'gec' || k === 'kad' ? () => profil() : k === 'aj' ? () => C.AJANS.geri() || kapat() : kapat; for (const b of qa('[data-z]')) b.onclick = () => C.yakin(+b.dataset.z); }
   // ---------------------------------------------------------------- envanter
   const takili = e => e.silah ? (prof.weapon === e.id || prof.weapon2 === e.id || ['tabanca', 'bicak', 'bomba'].includes(e.kat)) : e.kat === 'set' ? BOLGE.every(b => prof.eq[b] === e.id) : e.ayri ? !!prof.eq[e.id] : prof.eq[e.kat] === e.id;
   // ---- desen seçimi: silaha dokununca panelin tamamı o silahın desenleridir (desenizgara.js); sandık ve çerçeveler kendi bölümünde. Kilit kuralı sunucudakiyle aynıdır.
@@ -127,8 +127,8 @@ export function sayfalarKur(C) {
   addEventListener('pointermove', e => { const o = P.get(e.pointerId); if (!o) return; const n = nok(e); if (P.size === 1) C.cevir((n.x - o.x) * 0.011); P.set(e.pointerId, n); if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (ara0) C.yakinK(d / ara0); ara0 = d; } });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { P.delete(e.pointerId); ara0 = 0; });
   addEventListener('wheel', e => { if (S.acik && e.target === C.canvas) C.yakinK(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: true });
-  addEventListener('keydown', e => { if (e.code === 'Escape' && S.acik) { e.stopImmediatePropagation(); S.acik === 'gec' || S.acik === 'kad' ? profil() : kapat(); } }, true);
-  const AC = { inv: envanter, char: karakter, prof: profil, gec: gecmis, kad: kademeler, set: ayarlar };
+  addEventListener('keydown', e => { if (e.code === 'Escape' && S.acik) { e.stopImmediatePropagation(); S.acik === 'gec' || S.acik === 'kad' ? profil() : S.acik === 'aj' && C.AJANS.geri() || kapat(); } }, true);
+  const AC = { inv: envanter, char: karakter, prof: profil, gec: gecmis, kad: kademeler, set: ayarlar, aj: () => C.AJANS.sayfa({ kabuk, q, qa, S }) };
   function AC2(k) { baskaBirak(); S.sec = null; S.duzen = false; AC[k](); }
   return { ac: AC2, baska, kapat, yenile: () => S.acik && AC[S.acik](), get acik() { return S.acik; }, S };
 }

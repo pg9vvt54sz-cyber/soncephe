@@ -1,0 +1,41 @@
+  döngü 4.078 a 10 L 79 örtüşme 7
+  Sprint_F 102_10 kaynak hız 4.49 kad 3.04 ölçek 0.569
+    Neck bakış° -1.6
+    Head bakış° 3.3
+    basış z m 0.39 ayrılış -0.33 yeni 0.41 -0.41 süre ms 117
+    basış z m 0.39 ayrılış -0.33 yeni 0.41 -0.41 süre ms 117
+    topuk kalkışı° 22.0 evre 0.28 uzanım 0.987
+    topuk kalkışı° 22.0 evre 0.78 uzanım 0.988
+    uzanım tepe evre [0.28, 0.78] temas evre [(np.float64(0.01), np.float64(0.26)), (np.float64(0.51), np.float64(0.76))]
+    {'oran': 1.0} temas [0.26, 0.26] kayma cm/adım [0.1 0.2] diz ['51..159', '51..159'] eğim 19.3 kalça y 0.92 zıplama cm 3.3
+  döngü 0.886 a 23 L 83 örtüşme 24
+  Run_F 16_45 kaynak hız 4.01 kad 2.89 ölçek 0.523
+    Neck bakış° 0.3
+    Head bakış° -7.6
+    basış z m 0.31 ayrılış -0.33 yeni 0.4 -0.33 süre ms 154
+    basış z m 0.31 ayrılış -0.3 yeni 0.4 -0.31 süre ms 149
+    topuk kalkışı° 2.0 evre 0.71 uzanım 0.984
+    topuk kalkışı° 2.0 evre 0.85 uzanım 0.984
+    uzanım tepe evre [0.36, 0.86] temas evre [(np.float64(0.41), np.float64(0.66)), (np.float64(-0.09), np.float64(0.15))]
+    {'oran': 1.0} temas [0.26, 0.25] kayma cm/adım [0. 0.] diz ['74..158', '74..158'] eğim 7.8 kalça y 0.93 zıplama cm 5.3
+  döngü 0.984 a 33 L 90 örtüşme 27
+  Kosu_Y 35_22 kaynak hız 3.56 kad 2.67 ölçek 0.505
+    Neck bakış° 1.6
+    Head bakış° -5.4
+    basış z m 0.26 ayrılış -0.32 yeni 0.25 -0.32 süre ms 179
+    basış z m 0.22 ayrılış -0.32 yeni 0.21 -0.32 süre ms 167
+    topuk kalkışı° 11.0 evre 0.52 uzanım 0.986
+    topuk kalkışı° 12.0 evre 0.02 uzanım 0.986
+    uzanım tepe evre [0.53, 0.03] temas evre [(np.float64(0.25), np.float64(0.49)), (np.float64(0.77), np.float64(0.99))]
+    {'oran': 1} temas [0.25, 0.23] kayma cm/adım [0.1 0.1] diz ['74..158', '74..159'] eğim 8.4 kalça y 0.95 zıplama cm 6.0
+  döngü 0.984 a 33 L 90 örtüşme 27
+  Run_B 35_22 kaynak hız 3.56 kad 2.67 ölçek 0.505
+    Neck bakış° 4.7
+    Head bakış° -4.6
+    basış z m -0.29 ayrılış 0.26 yeni -0.34 0.31 süre ms 198
+    basış z m -0.29 ayrılış 0.25 yeni -0.34 0.3 süre ms 193
+    topuk kalkışı° 2.0 evre 0.48 uzanım 0.985
+    topuk kalkışı° 2.0 evre 0.98 uzanım 0.985
+    uzanım tepe evre [0.47, 0.97] temas evre [(np.float64(0.48), np.float64(0.78)), (np.float64(-0.02), np.float64(0.28))]
+    {'oran': 0.78} temas [0.32, 0.31] kayma cm/adım [0.1 0.1] diz ['85..158', '85..158'] eğim 4.0 kalça y 0.945 zıplama cm 4.5
+bayt 29720

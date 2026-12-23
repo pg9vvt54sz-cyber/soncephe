@@ -3,7 +3,7 @@
 # Kullanım: bash hazirla.sh wss://oyun.alanadin.com/ws      (sonra: npm install && npm run kur)
 set -euo pipefail
 cd "$(dirname "$0")"
-TAM=1 HEDEF=windows/www bash ../hazirla.sh "${1:-}"
+HEDEF=windows/www bash ../hazirla.sh "${1:-}"
 rm -rf ortak && mkdir ortak && cp ../ortak/guncelle.js ../ortak/node-depo.js ../ortak/package.json ortak/
 rm -f www/acilis/capacitor.js # apk.js kalır: açılış onu yükler, Android olmayınca hiçbir şey yapmaz
 # surum.txt (ör. 28.0-1) → Windows sürüm numarası (28.0.1)

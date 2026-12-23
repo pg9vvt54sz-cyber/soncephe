@@ -1,0 +1,18 @@
+/* v34 hareket çarkı */
+#jestP{position:fixed;inset:0;z-index:62;display:none;align-items:center;justify-content:center;touch-action:none;background:radial-gradient(circle at 50% 50%,rgba(6,9,14,.62),rgba(6,9,14,.12) 58%,transparent 72%)}
+#jestP.on{display:flex}
+.jeC{position:relative;width:min(300px,86vh);aspect-ratio:1;border-radius:50%;background:rgba(12,17,24,.72);border:1px solid rgba(255,255,255,.16);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 14px 40px rgba(0,0,0,.5)}
+.jeB{position:absolute;width:25%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border:1px solid rgba(255,255,255,.14);border-radius:50%;background:rgba(255,255,255,.07);color:#f3f6fa;font:600 9.5px/1.05 inherit;text-align:center;touch-action:none}
+.jeB svg{width:46%;height:46%}.jeB span{font-size:9.5px;line-height:1.05;max-width:94%}
+.jeB:active,.jeB:focus-visible{background:#ffc531;color:#14181f;outline:none}
+.jeK{position:absolute;left:50%;top:50%;width:42px;height:42px;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.45);color:#fff;font-size:16px}
+#bJest svg{width:62%;height:62%}
+body.ucus #bJest,body.kf:not(.pcB):not(.editing) #bJest,body.surus #bJest{display:none!important}
+#lobSes #lbJest{position:absolute;left:0;bottom:calc(100% + var(--u)*6);color:#fff}
+/* bomba elde: ateş düğmesi bomba atar, nişan düğmesi vazgeçer */
+.tb .elN,.tb .elX{display:none}
+body.m-bomba:not(.editing) :is(#bFire,#bFire2)>.ic:not(.elN),body.m-bomba:not(.editing) #bAim>.ic:not(.elX){display:none}
+body.m-bomba:not(.editing) :is(#bFire,#bFire2)>.elN,body.m-bomba:not(.editing) #bAim>.elX{display:block}
+body.m-bomba:not(.editing) #bAim{color:#ff6a5c}
+body.m-bomba:not(.editing) :is(#bScope,#bYan,#zmK){display:none!important}
+#sNade.sel{border-color:#ff5140;box-shadow:0 0 0 1px #ff5140 inset}
