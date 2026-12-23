@@ -66,6 +66,14 @@ jobs:
         env:
           SUNUCU: ${{ inputs.sunucu || vars.SUNUCU_ADRESI }}
         run: bash hazirla.sh "$SUNUCU"
+      - name: Sunucu adresi tanımlı (uygulama kendiliğinden bağlanır ve güncellenir)
+        if: ${{ (inputs.sunucu || vars.SUNUCU_ADRESI) != '' }}
+        run: |
+          grep -q "'ws" www/oyun/config.js
+      - name: Sunucu adresi YOK (uygulama ilk açılışta sorar)
+        if: ${{ (inputs.sunucu || vars.SUNUCU_ADRESI) == '' }}
+        run: |
+          echo "::warning::SUNUCU_ADRESI tanımlı değil"
       - name: Android projesi
         run: |
           npx cap add android

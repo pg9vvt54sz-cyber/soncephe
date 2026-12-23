@@ -1,0 +1,41 @@
+# Yedek Mac yolu: GitHub'da boş Mac bulunamadığında imzasız iPhone IPA'sı Codemagic'te derlenir.
+# Kullanım: codemagic.io'ya GitHub hesabınla gir, bu depoyu ekle, dal olarak claude/oyun seç, "SON CEPHE iPhone" iş akışını başlat.
+# Sunucu adresi: Codemagic uygulama ayarında SUNUCU_ADRESI değişkeni (yoksa uygulama ilk açılışta bir kez sorar).
+workflows:
+  ios-imzasiz:
+    name: SON CEPHE iPhone (imzasiz IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      node: 20
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Bagimliliklar
+        script: cd uygulama && npm install --no-audit --no-fund
+      - name: Oyunu kopyala
+        script: cd uygulama && bash hazirla.sh "${SUNUCU_ADRESI:-}"
+      - name: iOS projesi
+        script: |
+          cd uygulama
+          npx cap add ios
+          bash ios_ayarla.sh
+          npx cap sync ios
+      - name: Derle (imzasiz)
+        script: |
+          set -o pipefail
+          cd uygulama/ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tail -n 40
+          test -d build/Build/Products/Release-iphoneos/App.app
+      - name: IPA paketle
+        script: |
+          cd uygulama/ios/App
+          rm -rf Payload && mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry SON_CEPHE.ipa Payload
+          ls -lh SON_CEPHE.ipa
+    artifacts:
+      - uygulama/ios/App/SON_CEPHE.ipa
