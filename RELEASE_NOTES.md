@@ -1,3 +1,31 @@
+# SON CEPHE 42.0-1 – Yenilikler
+
+**Uygulama ve sunucu birlikte güncellenmeli:** hasar, eşya sınırları ve bot hareketi sunucuda da değişti.
+
+## Silah ve isabet
+- AWM tek mermide öldürür. KSR-29 her zaman iki mermi ister (kask ve yelek fark etmez).
+- Her silahın hasarı ayrı: VZ61 18, M1911 22, M416 25, M16 27, AUG 29, M60 31, AKM 34, Groza 37, KSR-29 88, AWM 120, R870 8 × 13.
+- Mermi yalnız nişan gövdenin üstündeyse vurur. Eskiden gövdenin yanındaki boşluğa atılan mermi de sayılıyordu; nişanı düşmana çeken yardım kalktı, yerine düşmanın üstünde bakış biraz yavaşlar.
+- Bayılan düşman yattığı yerde vurulabilir ve daha çabuk biter.
+- KSR-29 ve AWM'ye 3x, 4x ve 6x de takılır. 8x yalnız keskin nişancılarda.
+- Dürbün, namlu, kabza, şarjör ve dipçik bir silahtan ötekine doğrudan sürüklenir.
+
+## Hareket
+- Silah eldeyken de hızlı koşulur: çubuğu sonuna kadar ileri it ya da KOŞ'a bas (7,2 m/sn). Normal silahlı koşu 4,2 → 5,3 m/sn.
+- Sağa sola geçiş hızlandı; çömelerek ve nişan alırken yürüme de hızlandı.
+- Botlar çatışırken koşarak yana kaçar, durup ateş eder, çömelir. Hasarları artmadı.
+
+## Çanta ve eşyalar
+- Yeni asker sırt çantası: gövdeye yaslanır, dolgulu askılar omuzdan göğse iner. Beş karakterin vücuduna göre ayrı oturur.
+- Mermiler gerçek fişek biçiminde, kalibreye göre altı çeşit; ucu eski renk kuralında (5.56 yeşil, 7.62 kahverengi, keskin nişancı kırmızı, ötekiler sarı).
+- Yeni sargı bezi modeli. Sargı canı en çok 80'e kadar doldurur, en çok 3 tane taşınır.
+- Yedek mermi 130 (KSR-29 ve pompalı 30, M1911 60).
+- Yeni modeller bizim; Tripo kredisi harcanmadı.
+
+Hatalar: BUG_FIX_REPORT.md. Testler: TEST_REPORT.md.
+
+---
+
 # SON CEPHE 41.0-1 – Yenilikler
 
 **Uygulama ve sunucu birlikte güncellenmeli:** haritalar iki tarafta da değişti, eski uygulama maça giremez ve güncelleme ister.

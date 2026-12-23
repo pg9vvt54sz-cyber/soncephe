@@ -9,6 +9,7 @@
 | Remington 870 | https://opengameart.org/content/shotgun-1 | mikemoon | CC0 |
 | M1911 | https://opengameart.org/content/pistol-5 | loafbrr_1 | CC0 |
 | AWM (L115A3) | https://opengameart.org/content/ultimate-low-poly-guns | Pichuliru | CC-BY 4.0 (dürbünü çıkarıldı, ray ve ayrı şarjör eklendi, yeniden kaplandı) |
+| Sırt çantaları, fişekler, sargı bezi (esya3d.js) | SON CEPHE için kodla yapılan özgün modeller | SON CEPHE | – |
 | AUG A3, Groza | SON CEPHE için Blender'da yapılan özgün modeller | SON CEPHE | – |
 
 CC-BY 4.0: https://creativecommons.org/licenses/by/4.0/ . Değişiklikler: modeller oyun ölçüsüne getirildi, namlu yönü ve

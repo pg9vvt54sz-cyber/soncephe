@@ -1,7 +1,7 @@
 // SON CEPHE – otomatik toplama kuralları (yalnız kendiliğinden toplamada; listeden ya da F ile seçilen her zaman alınır) ve dürbün seçme penceresi.
 import { EK_YUVA, YUVALAR, CAP } from './canta.js'; import { ANA, durbunMu } from './durbun.js';
-export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 5 }, YEDEK = { KSR29: 30, R870: 30, M1911: 60 }; // öbür silahlarda yedek 120
-export const yedekSinir = g => YEDEK[g] || 120;
+export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 3 }, YEDEK = { KSR29: 30, R870: 30, M1911: 60 }; // öbür silahlarda yedek 130
+export const yedekSinir = g => YEDEK[g] || 130;
 const mermiSilahi = (p, k) => p.slots.find(g => g && CAP[g] === CAP[k.slice(2)]);
 // bu eşya kendiliğinden toplansın mı
 export function otoAlinir(p, k, uyar) {
@@ -13,6 +13,7 @@ export function otoAlinir(p, k, uyar) {
   return true; }
 // toplanan mermi sınırı aşarsa fazlası alınmaz
 export function mermiKirp(p, k) { const g = mermiSilahi(p, k); if (g && p.ammo[g][1] > yedekSinir(g)) p.ammo[g][1] = yedekSinir(g); }
+export const mermiDolu = (p, k) => { const g = mermiSilahi(p, k); return !!g && p.ammo[g][1] >= yedekSinir(g); };
 // silah ele geçince çantadaki uyan parçalar kendiliğinden takılır
 export function donat(p, g, DB, ekDegisti) { let n = 0; for (const y of YUVALAR[g] || []) { if (p.ekler[g]?.[y]) continue; const k = Object.keys(EK_YUVA).find(k => EK_YUVA[k] === y && p.esya[k] > 0); if (k) { p.esya[k]--; (p.ekler[g] ||= {})[y] = k; n++; } } if (n) ekDegisti(g);
   if (!p.tk?.[g]?.a) { const k = [...ANA].reverse().find(k => p.scopes.includes(k) && DB.uyar(g, k)); if (k) { DB.tak(g, k, false); n++; } } return n; }

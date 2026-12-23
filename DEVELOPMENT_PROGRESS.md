@@ -425,3 +425,13 @@ Hızlı koşu yalnız yukarı itince açılır; yana ve geriye çekmek açmaz. G
 
 Çevrim içi deneme (gerçek sunucu kodu, iki oyuncu): uçak konumu, atlayış, iniş yüksekliği, uzak köşede takım arkadaşını görme, eşya listesi, silah alma, araç sürme iki haritada da çalıştı.
 Yapılmayanlar: gerçek iPhone/Android'de kare hızı ölçülmedi; haritalar yalnız tarayıcı/uygulama sürümünde, Unity projesinde yok.
+
+## v42 – hasar, isabet, hareket, sürükleme, yeni eşya modelleri (2026-12-23)
+
+- Hasar kuralları sunucuda da aynı: AWM tek, KSR-29 iki mermi; silah hasarlarının hepsi farklı.
+- Vurma alanı çizilen gövdeyle sekiz pozda üst üste konup karşılaştırıldı; son ölçümden sonra yarıçaplar 1,2 cm daha daraltıldı.
+- Botların çatışmadaki ortalama hızı 0,5 → 1,6–1,7 m/sn; ateş sayısı ve hasarları aynı düzeyde.
+- Yön değiştirme (sağdan sola) 0,18 sn, tam hıza çıkma 0,17 sn.
+- Çanta 2.400–2.600 üçgen, tek çizim; askı yolu her karakterin gövdesine ışın atılarak ölçüldü.
+
+Gerçek iPhone/Android'de denenmedi. Bu değişiklikler Unity projesinde yok.

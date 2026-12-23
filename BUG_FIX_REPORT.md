@@ -2,6 +2,16 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 42
+
+| Hata | Düzeltme |
+|---|---|
+| Namlu düşmanın yanındaki boşluğa bakarken de vuruyordu (geniş silindir + nişan yardımı) | Vurma alanı çizilen kemiklere bağlı kapsüller (`isabet.js`); nişan yardımı kaldırıldı |
+| Bayılan (yerde yatan) düşman vurulamıyordu: vurma alanı ayakta duruyormuş gibi kalıyordu | Aynı kapsüller yatan gövdeyi izler |
+| Takılı dürbün başka silaha sürüklenemiyordu, önce çıkarmak gerekiyordu | Takılı parça her yöne sürüklenir (`canta.js`, `durbuncanta.js`) |
+| Çanta sırtta 90° yan duruyor, askıları boşa bakıyordu | Yeni model, ölçülmüş askı yolu (`esya3d.js`) |
+| Silah eldeyken çubuk sona dayansa da hızlı koşu açılmıyordu | Çubuk ileri sonda ya da KOŞ basılıyken açılır (`game.js`) |
+
 ## Sürüm 38
 
 | Hata | Düzeltme |

@@ -28,7 +28,7 @@ export const DROP = { ara: 300, son: 1360, hiz: 82, y: 130, gel: 12, in: 13 };
 // içinde her zaman: yalnız buradan çıkan üç silahtan biri + mermisi + dürbünü, 3. seviye kask ve yelek, ilk yardım
 export function dropIcerik(R) { const w = ['Groza', 'AUG', 'AWM'][Math.min(2, R() * 3 | 0)], k = w === 'AWM'; return [['w_' + w, 1], [mer(w), k ? 25 : 120], [k ? 'x8' : R() < .5 ? 'x4' : 'x6', 1], ['helmet3', 1], ['armor3', 1], ['med', 2], ['enerji', 3]]; }
 // düşman sandığının içi
-export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], mr = ar(a, b), bn = ar(1, 5), L = silah ? [['w_' + silah, 1], ['m_' + silah, mr], ['bandaj', bn]] : [['bandaj', bn]]; // silahsız elenenin sandığında silah olmaz
+export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], mr = ar(a, b), bn = ar(1, 3), L = silah ? [['w_' + silah, 1], ['m_' + silah, mr], ['bandaj', bn]] : [['bandaj', bn]]; // silahsız elenenin sandığında silah olmaz
   if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]); if (R() < 0.25) L.push(['sis', 1]);
   if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x2', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
   if (R() < 0.3) L.push(['armor', 1]); if (R() < 0.25) L.push([R() < 0.7 ? 'helmet2' : 'helmet3', 1]); return L; }

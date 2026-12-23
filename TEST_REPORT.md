@@ -2,6 +2,26 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 42
+
+| Test | Sonuç |
+|---|---|
+| Silah hasarları (AWM tek mermi, KSR-29 iki mermi, diğerleri kendi hasarı), yaralıyı bitirme | 9/9 |
+| Merminin isabet ettiği alan, çizilen gövdeyle karşılaştırma (8 hareket, önden ve yandan) | Gövdenin %94–99'u vurulabiliyor; dışarı taşma kenarda, çoğunlukla 5 cm'nin altında |
+| Çantada sürükleme: dürbün ve eklentiler silahtan silaha, sargı bezi sınırı, mermi 130 | 22/22 |
+| Koşma: silahla tam ileri 7,2 m/sn, yana 5,3, geri 4,1 | 9/9 |
+| Sağdan sola dönüş 0,18 sn; tam hıza çıkış 0,17 sn | 2/2 |
+| Bot hareketi: çatışmada ortalama hız 0,52'den yaklaşık 1,6 m/sn'ye çıktı, atış sayısı artmadı | 6/6 |
+| Sunucu: birim, hatalar, sıra, bozuk veri, yedek; ajans | 9/9, 9/9, 5/5, 10/10, 13/13; 94/94 |
+| Arena, iki oyuncu, bomba, yardım sandığı, maç ortasında kopup dönme | 16/16, 15/15, 17/17, 12/12, 10/10 |
+| Silah, yumruk, görme, ölüm sandığı (iki oyuncu) | 23/23 |
+| Uygulama paketi: üç harita uygulamanın içinden, sunucudan dosya inmeden | 11/11 |
+| Maç ekranı (667 ve 844), çentik, bilgisayar tuşları, butonlar, sesler | 39/39, 39/39, 12/12, 34/34, 15/15, 20/20 |
+| Yeni çanta Erkek, Elif ve Can üzerinde görüntüyle bakıldı | Doğru; Aşkım ve Mert'te görüntüyle bakılmadı |
+
+Birkaç test bilgisayar çok yüklüyken zaman aşımına uğradı ya da yanlış ölçtü; bunlar tek başına yeniden çalıştırıldı, tabloda son sonuçlar var.
+Üç testin beklentisi yeni kurallara göre güncellendi (koşma hızları, sargı bezi sınırı). Gerçek iPhone ve Android'de denenmedi.
+
 ## Sürüm 41
 
 | Test | Sonuç |
