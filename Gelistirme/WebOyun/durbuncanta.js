@@ -3,6 +3,8 @@
 import * as DR from './durbun.js';
 import { ANA, RAY, durbunMu } from './durbun.js';
 export { durbunMu };
+import { ikizMi, ile } from './ikiz.js';
+const ikzBos = (p, k) => ikizMi(p) && p.ikz && uyar(p.slots[0], k) && (k === 'yan' ? !p.ikz.tk?.y : !p.ikz.tk?.a); // aynı silahtan ikincisinde yer var mı
 // Refleks nişangâh ('kirmizi') her silahta takılıdır. 3x/4x/6x taarruz tüfeklerine ve keskin nişancılara, 8x yalnız keskin nişancıya; tabanca ve pompalıya yalnız küçük nişangâh takılır.
 const TAARRUZ = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'KSR29', 'AWM'], KISIT = { x2: ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M60', 'VZ61', 'KSR29', 'AWM'], x3: TAARRUZ, x4: TAARRUZ, x6: TAARRUZ, x8: ['KSR29', 'AWM'], yan: ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M60', 'VZ61', 'KSR29', 'AWM', 'R870'] };
 export const uyar = (g, k) => !!RAY[g] && durbunMu(k) && (!KISIT[k] || KISIT[k].includes(g));
@@ -21,8 +23,8 @@ export function durbunCantaKur(C) { // C: $, GUNS, SCOPES, SILAH, msg, oyuncu(),
       p.yanA = false; yenile(); C.play('silah_cek', null, .4, 1.3); C.msg(`${ad(k)} · ${C.SILAH[g2].ad} silahına geçti`, 1.4); return true; },
     // boştaki dürbünü önce eldeki, sonra diğer silaha; yer yoksa çantaya
     bosSilah(p, k) { return [p.gun, ...p.slots].find(g => g && g !== 'YOK' && uyar(g, k) && (k === 'yan' ? !p.tk?.[g]?.y : !p.tk?.[g]?.a)); },
-    alinir(p, k) { return !bosta(p, k) || !!A.bosSilah(p, k); },
-    al(k) { const p = C.oyuncu(), g = A.bosSilah(p, k); if (k === 'kirmizi') return; p.scopes.push(k); if (g) A.tak(g, k, false); C.msg(ad(k) + (g ? ` · ${C.SILAH[g].ad} silahına takıldı` : ' çantaya kondu'), 1.8); },
+    alinir(p, k) { return !bosta(p, k) || !!A.bosSilah(p, k) || ikzBos(p, k); },
+    al(k) { const p = C.oyuncu(), g = A.bosSilah(p, k); if (k === 'kirmizi') return; const z = !g && ikzBos(p, k); p.scopes.push(k); if (g) A.tak(g, k, false); else if (z) { ile(p, q => A.tak(q, k, false)); yenile(); } C.msg(ad(k) + (g || z ? ` · ${C.SILAH[g || p.slots[0]].ad} silahına takıldı` : ' çantaya kondu'), 1.8); },
     // silah bırakılınca dürbünü çantada kalır
     sok(g) { const p = C.oyuncu(), t = p.tk?.[g]; if (!t) return; if (t.a) p.scopes.push(t.a); if (t.y) p.scopes.push('yan'); delete p.tk[g]; },
     // DÜRBÜN düğmesi: dürbünsüz → çantadakiler sırayla
@@ -35,6 +37,6 @@ export function durbunCantaKur(C) { // C: $, GUNS, SCOPES, SILAH, msg, oyuncu(),
     // çevrim içi maça geri dönüş: sunucudaki çanta kaydından
     yukle(p, d, t, c) { p.scopes = (Array.isArray(d) ? d : []).filter(k => durbunMu(k) && k !== 'kirmizi'); p.tk = {}; p.yanA = false; if (t && typeof t === 'object') { for (const g in t) if (RAY[g]) { const a = t[g]?.a; if (a && a !== 'kirmizi' && uyar(g, a)) T(p, g).a = a; if (t[g]?.y) T(p, g).y = 1; } } else if (durbunMu(c)) { p.scopes = p.scopes.filter(k => k !== c); A.hazir(p, [p.slots[0]], c); } yenile(); },
     // görünen her kişi için her çizimde çağrılır: bir şey değişmediyse yalnız iki karşılaştırma
-    rig(u, ben) { const r = u.rig, S = r?.T?.sil; if (!S) return; const n = DR.surumNo(); for (const g in S) { if (!ben && g !== r.T.ad) continue; const o = S[g], c = ben ? kod(u.tk?.[g]) : r.du | 0; if (o.duC === c && o.duS === n) continue; o.duC = c; o.duS = n; const a = ANA[(c & 7) - 1]; DR.tak(o.w, g, a && uyar(g, a) ? a : 'kirmizi', !!(c & 8), true); } },
+    rig(u, ben) { const r = u.rig, S = r?.T?.sil; if (!S) return; const n = DR.surumNo(); for (const x in S) { if (!ben && x !== r.T.ad) continue; const o = S[x], g = o.ad, c = ben ? kod(x === g ? u.tk?.[g] : u.ikz?.tk) : r.du | 0; if (o.duC === c && o.duS === n) continue; o.duC = c; o.duS = n; const a = ANA[(c & 7) - 1]; DR.tak(o.w, g, a && uyar(g, a) ? a : 'kirmizi', !!(c & 8), true); } },
     birak() { DR.birak(); } };
   return A; }

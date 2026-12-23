@@ -2,6 +2,21 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 43
+
+| Test | Sonuç |
+|---|---|
+| Kendiliğinden silah alma, iki M416 (şarjör, eklenti, dürbün, çanta kartı, bırakma, kayıt), birleşik sandık penceresi; 844×390 ve 667×375 ekran | 18/18, 18/18 |
+| Aynı işler gerçek sunucuda iki oyuncuyla; takım arkadaşının alevi ve izi doğru yönde | 12/12 |
+| Hareket: çubuk %45 → 6,4 m/sn, %69 çapraz ileri → 7,4, yana 6,4, geri 5,0, ateş ederken 5,3 | 12/12 |
+| Birlikte basılan butonlar ve hızlı koşu (yeni hızlara göre güncellendi) | 3/3, 15/15 |
+| Namlu alevi ve mermi izi: dört silah, beş an, görüntüye bakılarak | Uygun |
+| Sunucu: birim, hatalar, bozuk veri, sıra, yedek; ajans | 9/9, 9/9, 10/10, 5/5, 13/13; 94/94 |
+| Arena, iki oyuncu, bomba, yardım sandığı, kopup dönme, silah ve ölüm sandığı | 16/16, 15/15, 17/17, 12/12, 10/10, 23/23 |
+| Çanta, hasar, botlar, maç ekranı (667 ve 844), çentik, bilgisayar tuşları, sesler | 22/22, 9/9, 6/6, 39/39, 39/39, 12/12, 34/34, 20/20 |
+
+Aynı anda çok deneme çalışınca üç deneme (bomba, silah, bilgisayar tuşları) yarım kaldı ya da takıldı; tek başına yeniden çalıştırılınca hepsi geçti. Gerçek iPhone ve Android telefonda denenmedi. Unity projesinde bu değişiklikler yok.
+
 ## Sürüm 42
 
 | Test | Sonuç |

@@ -1,3 +1,20 @@
+# SON CEPHE 43.0-1 – Yenilikler
+
+Uygulama ve tarayıcı sürümü değişti; sunucu kodu aynı. Sunucuyu güncellemek tarayıcı sürümünü ve sürüm numarasını yeniler.
+
+## Silah ve eşya
+- Boş silah yuvası varsa yerdeki silah kendiliğinden alınır. Yuvalar doluysa eldeki silah değişmez; değiştirmek için silaha dokunulur. Elle bırakılan silah 30 saniye geri alınmaz. (Ayarlar: otomatik toplama kapalıysa bu da kapalıdır.)
+- Aynı silahtan iki tane taşınabilir (M416 + M416). İkisinin şarjörü, eklentileri ve dürbünü ayrıdır; ikincisi sırtta görünür.
+- Aynı yerde ölenlerin sandıkları tek pencerede açılır, eşyalar sahibinin adı altında üçlü sıralanır. Pencere genişledi, "MALZEMELERİ AL" butonu kalktı.
+
+## Ateş
+- Namludaki yuvarlak ışık yerine namlu yönünde uzayan alev. Boyu silaha göre değişir; susturucu ve alev gizleyici küçültür.
+- Mermi izi artık namludan hedefe uçar, arkasında kısa süre sönen ince iz kalır. Renk mermi türüne göredir.
+
+## Hareket
+- Çubuğu yarıya kadar itmek tam koşu hızına yeter (silahla 5,3 → 6,4 m/sn). Yaklaşık üçte ikisinden sonra ileri ve çapraz ileri hızlı koşu başlar (7,4 m/sn). Çok az itince yavaş yürünür.
+- Koşarken ateş edince hız 5,3 m/sn'dir.
+
 # SON CEPHE 42.0-1 – Yenilikler
 
 **Uygulama ve sunucu birlikte güncellenmeli:** hasar, eşya sınırları ve bot hareketi sunucuda da değişti.

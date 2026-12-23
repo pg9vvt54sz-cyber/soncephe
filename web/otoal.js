@@ -1,5 +1,5 @@
 // SON CEPHE – otomatik toplama kuralları (yalnız kendiliğinden toplamada; listeden ya da F ile seçilen her zaman alınır) ve dürbün seçme penceresi.
-import { EK_YUVA, YUVALAR, CAP } from './canta.js'; import { ANA, durbunMu } from './durbun.js';
+import { EK_YUVA, YUVALAR, CAP } from './canta.js'; import { ANA, durbunMu } from './durbun.js'; import { ikizMi } from './ikiz.js';
 export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 3 }, YEDEK = { KSR29: 30, R870: 30, M1911: 60 }; // öbür silahlarda yedek 130
 export const yedekSinir = g => YEDEK[g] || 130;
 const mermiSilahi = (p, k) => p.slots.find(g => g && CAP[g] === CAP[k.slice(2)]);
@@ -8,8 +8,8 @@ export function otoAlinir(p, k, uyar) {
   if ((p.elle?.[EK_YUVA[k] || k] || 0) > performance.now()) return false; // oyuncu az önce elle bıraktı
   if (k in SINIR) return (p.esya[k] || 0) < SINIR[k];
   if (k.startsWith('m_')) { const g = mermiSilahi(p, k); return !!g && p.ammo[g][1] < yedekSinir(g); }
-  if (EK_YUVA[k]) { const y = EK_YUVA[k]; return p.slots.some(g => g && YUVALAR[g].includes(y) && !p.ekler[g]?.[y]); } // boş yuva yoksa fazladan alınmaz
-  if (durbunMu(k)) return k !== 'kirmizi' && !p.scopes.includes(k) && !p.slots.some(g => g && (k === 'yan' ? p.tk?.[g]?.y : p.tk?.[g]?.a === k)) && p.slots.some(g => g && uyar(g, k));
+  if (EK_YUVA[k]) { const y = EK_YUVA[k]; return p.slots.some(g => g && YUVALAR[g].includes(y) && !p.ekler[g]?.[y]) || (ikizMi(p) && YUVALAR[p.slots[0]].includes(y) && !p.ikz?.ek[y]); } // boş yuva yoksa fazladan alınmaz
+  if (durbunMu(k)) return k !== 'kirmizi' && !p.scopes.includes(k) && !p.slots.some(g => g && (k === 'yan' ? p.tk?.[g]?.y : p.tk?.[g]?.a === k) && !(ikizMi(p) && !p.ikz?.tk?.[k === 'yan' ? 'y' : 'a'])) && p.slots.some(g => g && uyar(g, k));
   return true; }
 // toplanan mermi sınırı aşarsa fazlası alınmaz
 export function mermiKirp(p, k) { const g = mermiSilahi(p, k); if (g && p.ammo[g][1] > yedekSinir(g)) p.ammo[g][1] = yedekSinir(g); }

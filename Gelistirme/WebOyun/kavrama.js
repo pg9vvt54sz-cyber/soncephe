@@ -108,7 +108,7 @@ export function silahTak(rig, ad, normalized, anim) { const T = rig.T; if (!T) r
   if (!o) { const w = normalized(ad, {}); w.matrixAutoUpdate = false; rig.root.add(w); parcala(w, ad); o = T.sil[ad] = { ad, w, ks: 1, S: SILAH[ad], P: PROFIL[SILAH[ad].tur] }; }
   if (!anim) { for (const k in T.sil) if (k !== ad) T.sil[k].ks = 1; o.ks = rig.holstered ? 1 : 0; T.ilk = true; }
   T.ad = ad; T.tur = o.S.tur; if (!T.tasi.includes(ad)) T.tasi = [ad]; return o; }
-export function tasinan(rig, adlar, normalized, yukluMu) { const T = rig.T; if (!T) return; T.tasi = adlar.slice(); for (const a of adlar) if (!T.sil[a] && yukluMu(a) && SILAH[a]) { const w = normalized(a, {}); w.matrixAutoUpdate = false; rig.root.add(w); parcala(w, a); T.sil[a] = { ad: a, w, ks: 1, S: SILAH[a], P: PROFIL[SILAH[a].tur] }; }
+export function tasinan(rig, adlar, normalized, yukluMu) { const T = rig.T; if (!T) return; T.tasi = adlar.slice(); for (const x of adlar) { const a = x.replace('~', ''); if (!T.sil[x] && yukluMu(a) && SILAH[a]) { const w = normalized(a, {}); w.matrixAutoUpdate = false; rig.root.add(w); parcala(w, a); T.sil[x] = { ad: a, w, ks: 1, S: SILAH[a], P: PROFIL[SILAH[a].tur] }; } }
   for (const a in T.sil) if (!adlar.includes(a) && a !== T.ad) { rig.root.remove(T.sil[a].w); delete T.sil[a]; } }
 export function esyaTak(rig, ad, normalized) { const T = rig.T; if (!T || T.esya[ad]) return T?.esya[ad]; if (!elVeri(rig.kar, ad)) return null; const H = T.el.Right.H, w = normalized(ad, {}), e = elVeri(rig.kar, ad, w.userData.tur); H.getWorldScale(_s); // elin yerel uzayı ölçekli: metreye çevir
   w.matrixAutoUpdate = false; w.matrix.copy(e.R.mi); w.matrix.premultiply(_m.makeScale(1 / _s.x, 1 / _s.y, 1 / _s.z)); w.visible = false; H.add(w); return T.esya[ad] = w; }

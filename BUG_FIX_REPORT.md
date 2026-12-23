@@ -2,6 +2,17 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 43
+
+| Hata | Düzeltme |
+|---|---|
+| Aynı yerde birkaç kişi ölünce yalnız açılan sandığın eşyası görünüyordu | Uzanılabilen bütün sandıklar aynı pencerede (`sandik.js`) |
+| Elde M416 varken yerdeki M416 yalnız mermi veriyordu | İkinci silah olarak alınır, durumu ayrı tutulur (`ikiz.js`) |
+| Namluda boncuk gibi yuvarlak ışık çıkıyordu | Yönlü alev ve uçan mermi izi (`ates.js`) |
+| Birinci şahısta mermi izi ekranın altından geliyordu | İz namlunun önünden başlar (`game.js`) |
+| Takım arkadaşının mermi izi arkasına doğru gidiyordu | Yön düzeltildi; iki oyuncuyla denendi (`game.js`) |
+| Hızlı gitmek için çubuğu sonuna kadar itmek gerekiyordu | Eşik ve hız eğrisi değişti (`game.js`) |
+
 ## Sürüm 42
 
 | Hata | Düzeltme |

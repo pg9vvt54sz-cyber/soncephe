@@ -435,3 +435,6 @@ Yapılmayanlar: gerçek iPhone/Android'de kare hızı ölçülmedi; haritalar ya
 - Çanta 2.400–2.600 üçgen, tek çizim; askı yolu her karakterin gövdesine ışın atılarak ölçüldü.
 
 Gerçek iPhone/Android'de denenmedi. Bu değişiklikler Unity projesinde yok.
+
+## Sürüm 43
+Tamamlandı: kendiliğinden silah alma, aynı silahtan iki tane, birleşik ölüm sandığı penceresi (üçlü sıra), namlu yönünde alev ve uçan mermi izi, çubuğu az itince hızlı hareket. Yeni dosyalar: `ikiz.js`, `ates.js`. Tripo kredisi harcanmadı.
