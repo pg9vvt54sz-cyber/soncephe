@@ -39,7 +39,7 @@ namespace SonCephe.EditorTools
         public static void AndroidApk()
         {
             EditorUserBuildSettings.buildAppBundle = false;
-            Run(BuildTarget.Android, OutDir + "/Android/SonCephe.apk");
+            Run(BuildTarget.Android, OutDir + "/Android/SonCephe.apk", BuildOptions.CompressWithLz4HC);
         }
 
         [MenuItem("Son Cephe/Derleme/Tarayıcı (WebGL)")]
@@ -87,7 +87,7 @@ namespace SonCephe.EditorTools
         public static void AndroidAab()
         {
             EditorUserBuildSettings.buildAppBundle = true;
-            Run(BuildTarget.Android, OutDir + "/Android/SonCephe.aab");
+            Run(BuildTarget.Android, OutDir + "/Android/SonCephe.aab", BuildOptions.CompressWithLz4HC);
         }
     }
 }

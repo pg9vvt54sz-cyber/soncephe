@@ -1,8 +1,32 @@
-# SON CEPHE – Test raporu (sürüm 34)
+# SON CEPHE – Test raporu
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
-## Sunucu
+## Sürüm 35
+
+| Test | Sonuç |
+|---|---|
+| Sunucu: birim, hatalar, sıra | 9/9, 9/9, 5/5 |
+| Sunucu: bozuk veri, yedek | 10/10, 13/13 |
+| Ajans, ajans puanı | 94/94, 13/13 |
+| Aşırı yük koruması ve ikinci sunucu | 21/21 |
+| Yük: 10 → 2.000 oyuncu | bkz. PERFORMANCE_REPORT.md |
+| Maç ekranı (844 ve 667) | 39/39, 39/39 |
+| Bilgisayar ayarları, çentikli ekran | 35/35, 12/12 |
+| Arena, ses | 17/17, 20/20 |
+| Bomba (tek), bomba (iki oyuncu) | 15/15 ve 3/3, 17/17 |
+| Hareket çarkı | 10/10 |
+| İki oyuncu | 14/14 |
+| Bütün düğmelere basma | ölçüm sürüyor |
+| Silah tutuşu | 6 karakter, 528 durum, en çok 9,8 mm |
+| Kötü hat benzetimi | 4 hattan 3'ü sınırın içinde; çok kötü hatta hâlâ sıçrama var |
+| Grafik düzeyleri | 14/15; kalan madde (çözünürlük artışı) 3x telefon ekranında ayrıca denendi ve geçti |
+| Dayanıklılık | ölçüm sürüyor |
+| Unity | Üç proje derlendi, Editor'de çalıştırılmadı |
+
+## Sürüm 34 (tekrarlanmayanlar için)
+
+### Sunucu
 
 | Test | Sonuç |
 |---|---|
@@ -21,7 +45,7 @@ Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testleri
 
 Yumruk testinde kalan tek madde (sandık deseni önceliği) önceki sürümde de kalıyordu.
 
-## Oyun
+### Oyun
 
 | Test | Sonuç |
 |---|---|
@@ -54,7 +78,7 @@ Bu testlerin bir kısmı son hareket ve bomba değişikliklerinden önce koştu.
 
 - Gerçek iPhone, Android telefon ve Windows bilgisayar.
 - Gerçek telefonda mikrofon, titreşim, jiroskop ve ısınma.
-- 60 dakikalık kesintisiz oyun.
+- Telefonda 60 dakikalık kesintisiz oyun; sunucuda 3 ve 24 saatlik dayanıklılık.
 - Gerçek sistemde LiveKit kurulumu ve Docker derlemesi.
 - Unity Editor: kod yalnızca derlendi.
 

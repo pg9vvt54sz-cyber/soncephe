@@ -45,11 +45,11 @@ namespace SonCephe.Audio
 
         IEnumerator Periodic()
         {
-            var wait = new WaitForSeconds(2.5f);
+            var wait = new WaitForSeconds(2.5f); int tur = 0;
             while (true)
             {
                 yield return wait;
-                AssignDynamic();
+                if (++tur % 4 == 0) AssignDynamic(); // sahnenin tamamını tarar: 10 saniyede bir yeter
                 var w = SonCephe.World.WeatherSystem.Instance;
                 bool rain = w != null && (w.current == SonCephe.World.WeatherKind.Yagmur || w.current == SonCephe.World.WeatherKind.Firtina);
                 bool storm = w != null && w.current == SonCephe.World.WeatherKind.Firtina;
@@ -104,6 +104,9 @@ namespace SonCephe.Audio
             foreach (var t in Object.FindObjectsByType<Throwables.ThrowableProjectile>(FindObjectsSortMode.None))
                 if (t.bounceClip == null) t.bounceClip = Get("bomba_sekme");
         }
+
+        /// <summary>Yeni oluşan bombanın sesi (sahne taramasını beklemeden).</summary>
+        public static void Assign(Throwables.ThrowableProjectile t) { if (t.bounceClip == null) t.bounceClip = Get("bomba_sekme"); }
 
         static bool Empty(AudioClip[] a) => a == null || a.Length == 0 || a[0] == null;
 

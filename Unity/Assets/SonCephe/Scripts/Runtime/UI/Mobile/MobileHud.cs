@@ -213,6 +213,11 @@ namespace SonCephe.UI.Mobile
             UpdateGroups();
         }
 
+        Player.PlayerController m_Pc; CameraRig m_RigC; float m_PcT, m_RigT;
+        // sahne araması pahalıdır: bulunan nesne kapanana kadar saklanır, bulunamazsa saniyede en çok dört kez aranır
+        internal Player.PlayerController Pc() { if ((m_Pc == null || !m_Pc.isActiveAndEnabled) && Time.unscaledTime >= m_PcT) { m_PcT = Time.unscaledTime + 0.25f; m_Pc = FindFirstObjectByType<Player.PlayerController>(); } return m_Pc; }
+        CameraRig Rig() { if (m_RigC == null && Time.unscaledTime >= m_RigT) { m_RigT = Time.unscaledTime + 0.25f; m_RigC = FindFirstObjectByType<CameraRig>(); } return m_RigC; }
+
         static T FindLocal<T>() where T : Component
         {
             var mm = MatchManager.Instance;
@@ -251,7 +256,7 @@ namespace SonCephe.UI.Mobile
         void UpdateGroups()
         {
             bool inDrop = false;
-            var pc = FindFirstObjectByType<Player.PlayerController>();
+            var pc = Pc();
             if (pc != null) inDrop = Drop.DropDirector.IsInDrop(pc.gameObject);
             foreach (var c in m_Controls.Values)
             {
@@ -275,7 +280,7 @@ namespace SonCephe.UI.Mobile
             m_Alive.text = mm != null ? "Kalan: " + mm.AliveCount : "";
             if (m_Controls.TryGetValue("otokos", out var ar))
             {
-                var pc = FindFirstObjectByType<Player.PlayerController>();
+                var pc = Pc();
                 ((HudButton)ar).SetActiveLook(pc != null && pc.AutoRun);
             }
         }
@@ -285,7 +290,7 @@ namespace SonCephe.UI.Mobile
         void UpdateGyro()
         {
             var mode = SCSettings.Gyro;
-            var rig = FindFirstObjectByType<CameraRig>();
+            var rig = Rig();
             bool want = mode == GyroMode.Always || (mode == GyroMode.AimOnly && rig != null && rig.Aiming);
             Vector3 rate = Vector3.zero;
 #if ENABLE_INPUT_SYSTEM && SC_INPUT_SYSTEM
@@ -533,7 +538,7 @@ namespace SonCephe.UI.Mobile
             SCInput.SetVirtualMove(v);
             if (d.y > Radius * 1.6f && Mathf.Abs(d.x) < Radius)
             {
-                var pc = FindFirstObjectByType<Player.PlayerController>();
+                var pc = (MobileHud.Instance != null ? MobileHud.Instance.Pc() : null);
                 if (pc != null && !pc.AutoRun) SCInput.TapVirtual(SCAction.AutoRun);
             }
         }

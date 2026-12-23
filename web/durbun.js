@@ -43,6 +43,9 @@ function camAgi(t) { const D = DURBUN[t]; if (t === 'holo') { const g = CG.holo 
   if (t === 'yan') { const g = CG.yan ||= new THREE.CircleGeometry(.0118, 24), a = new THREE.Mesh(g, camK()), k = Math.SQRT1_2 * D.h; a.position.set(-k, k, .018); return [a]; } return null; }
 const kisa = (ad, ana) => !ana && RAY[ad].yanR; // silahın kendi dürbünü dururken yan nişangâh önündeki kısa raya oturur
 export const yanYer = (ad, ana) => { const R = kisa(ad, ana) || RAY[ad]; return [R.y - GOM, ana ? R.zc + DURBUN[ana].yz : R.zc]; };
+// birinci şahıs silahı ayrı sahnede, ayrı ışıkla çizilir: malzeme ortak kalırsa üç.js her karede iki kez yeniden seçer (sahne değiştikçe). Bu silahın dürbün parçaları kendi kopyasını kullanır.
+const BSM = new WeakMap(), bsMalz = m => { let k = BSM.get(m); if (!k) { k = m.clone(); k.onBeforeCompile = m.onBeforeCompile; k.customProgramCacheKey = m.customProgramCacheKey; BSM.set(m, k); m.addEventListener('dispose', () => { BSM.delete(m); k.dispose(); }); } return k; };
+export function bsAyir(w) { const U = w.userData; if (U.bsK === U.drbK) return; U.bsK = U.drbK; const O = [PK?.mat, RM, CG.m, CG.k].filter(Boolean); w.traverse(o => { if (o.isMesh && O.includes(o.material)) o.material = bsMalz(o.material); }); }
 export function tak(w, ad, ana, yan, golge) { const R = RAY[ad]; if (!R || !w) return; const U = w.userData, k = (ana || '') + (yan ? '+y' : '') + '|' + (PK ? surum : 0); if (U.drbK === k) return; U.drbK = k; if (U.drb) { w.remove(U.drb); U.drb = null; } const var_ = !!PK && !!(ana || yan);
   w.traverse(o => { if (o.name === 'Drb_Kat') o.visible = !var_; else if (o.name === 'Drb_Kapak') o.visible = var_; else if (R.oz && o.isMesh && R.oz.test(o.name)) o.visible = !(var_ && ana); });
   if (!var_) return; const G = U.drb = new THREE.Group(); G.name = 'Drb'; if (!R.sabit) { const L = new THREE.LOD(); L.addLevel(rayAgi(ad, !!kisa(ad, ana)), 0); L.addLevel(new THREE.Object3D(), 40); G.add(L); }

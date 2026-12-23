@@ -59,6 +59,7 @@ namespace SonCephe.Throwables
             m_Rb = GetComponent<Rigidbody>();
             m_Audio = gameObject.AddComponent<AudioSource>();
             m_Audio.spatialBlend = 1f; m_Audio.maxDistance = 40f; m_Audio.playOnAwake = false;
+            Audio.SoundBank.Assign(this);
         }
 
         public void Launch(Vector3 velocity, Vector3 angular, GameObject instigator, float fuseLeft)

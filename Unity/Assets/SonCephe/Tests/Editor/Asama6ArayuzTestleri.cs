@@ -46,10 +46,14 @@ namespace SonCephe.Tests
         [Test]
         public void OtomatikGrafikOnerisi()
         {
-            Assert.AreEqual(GraphicsLevel.Orta, GraphicsManager.RecommendedFor(4000, 6, 1000, "iPhone12,1"), "iPhone 11 → Orta");
-            Assert.AreEqual(GraphicsLevel.Yuksek, GraphicsManager.RecommendedFor(6000, 6, 1000, "iPhone14,5"));
-            Assert.AreEqual(GraphicsLevel.Dusuk, GraphicsManager.RecommendedFor(3000, 4, 512, "SM-A105F"));
-            Assert.AreEqual(GraphicsLevel.Yuksek, GraphicsManager.RecommendedFor(12000, 8, 4096, "Pixel 8"));
+            Assert.AreEqual(GraphicsLevel.Dengeli, GraphicsManager.RecommendedFor(4000, 6, 1000, "iPhone12,1"), "iPhone 11 → Dengeli");
+            Assert.AreEqual(GraphicsLevel.HD, GraphicsManager.RecommendedFor(6000, 6, 1000, "iPhone14,5"));
+            Assert.AreEqual(GraphicsLevel.Akici, GraphicsManager.RecommendedFor(3000, 4, 512, "SM-A105F"));
+            Assert.AreEqual(GraphicsLevel.HD, GraphicsManager.RecommendedFor(12000, 8, 4096, "Pixel 8"));
+            Assert.AreEqual(GraphicsLevel.UltraHD, GraphicsManager.FromOld(3), "eski Ultra → Ultra HD");
+            Assert.Less(GraphicsManager.NextScale(1f, 0.7f), 1f, "yavaşlayınca ölçek iner");
+            Assert.AreEqual(GraphicsManager.MinScale, GraphicsManager.NextScale(GraphicsManager.MinScale, 0.3f), 1e-4f);
+            Assert.AreEqual(1f, GraphicsManager.NextScale(1f, 1f), 1e-4f);
         }
 
         [Test]

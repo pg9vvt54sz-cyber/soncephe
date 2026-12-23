@@ -93,6 +93,30 @@ Güncelleme sırasında betik kendiliğinden şunları yapar:
 
 Geri yükleme, yedekten sonraki kazanımları siler; yalnız veri bozulursa kullan.
 
+### Kalabalık: kaç oyuncu, hangi sunucu
+
+Aynı anda açılabilecek maç sayısını sunucu kendi işlemci ve belleğine göre belirler (çekirdek × 14, bellek yetiyorsa). İşlemci %80'i geçerse yeni maçlar sıraya girer; süren maçlar etkilenmez.
+
+| Çekirdek / bellek | En çok maç |
+|---|---|
+| 2 / 4 GB | 28 |
+| 4 / 8 GB | 56 |
+| 8 / 16 GB | 112 |
+
+Bu tablo yalnız üst sınırdır; dolu maçlarda işlemci koruması daha önce devreye girer. Ölçülen, 4 çekirdekli deneme makinesi: 1.000 oyuncu rahat (işlemcinin yaklaşık yarısı), 2.000 oyuncu sınırda (paketler seyrekleşiyor). Sonuçlar `PERFORMANCE_REPORT.md` içinde. Sesli konuşma bu ölçüme dahil değildir; işlemci ve internet hattı payı bırak. 1.000 oyuncunun oyun verisi yaklaşık 50 Mbit/sn gönderim ister.
+
+**Yük kaydı:** Sunucu her dakika yükünü yazar. Özet: `sudo node /opt/soncephe/sunucu/izle.js /opt/soncephe/sunucu/veri 24` (son 24 saat). Anlık durum: `https://ALAN_ADIN/saglik`
+
+**İkinci sunucu eklemek (isteğe bağlı):** Hesaplar ve bağlantılar ana sunucuda kalır, yeni maçlar ikinci makinede de açılır. İki makinede de aynı sürüm olmalıdır; değilse bağlantı reddedilir.
+
+1. Ana sunucuda anahtar üret: `openssl rand -hex 24`
+2. İkinci sunucuda (dosyaları kopyaladıktan ve `npm install --omit=dev` dedikten sonra) `sunucu` klasöründe: `MAC_ANAHTAR=<anahtar> node uzak.js 9100`
+3. İkinci sunucunun güvenlik duvarında 9100 kapısını yalnız ana sunucunun IP adresine aç.
+4. Ana sunucuda `/etc/soncephe/mac.env` dosyasına yaz (`chmod 600`): `MAC_UZAK=<ikinci sunucu IP>:9100*4` ve `MAC_ANAHTAR=<anahtar>`. `*4`, ikinci makinedeki çekirdek sayısıdır.
+5. `sudo systemctl restart soncephe`
+
+Bağlantı şifrelidir. İkinci sunucu kapanırsa yalnız oradaki maçlar biter; ana sunucu kendiliğinden yeniden bağlanmayı dener. Bu yapı aynı makinede iki ayrı işlemle denendi, iki ayrı VPS arasında denenmedi.
+
 ### c) Docker ile
 ```bash
 docker compose up -d

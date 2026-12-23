@@ -14,10 +14,19 @@ function topla(rig) { const L = []; rig.root.traverse(o => { if (!o.isMesh || !o
     if (o.isSkinnedMesh && !o.frustumCulled) { if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; o.boundingSphere = new THREE.Sphere(s.center.clone(), s.radius * 1.9); o.frustumCulled = true; } }); return L; } // ekran dışındaki kişi çizilmez (küre bütün duruşları içine alacak kadar geniş)
 const uygula = (rig, s) => { for (const o of rig.lodL) { const g = turev(o.userData.lg0, s); if (o.geometry !== g) o.geometry = g; } rig.lodS = s; };
 // boy: ekrandaki piksel boyu
-export function lodSec(rig, boy, simdi) { if (!hazir) return; let s = rig.lodS || 0; while (s < 3 && boy < ESIK[s]) s++; while (s > 0 && boy > ESIK[s - 1] * PAY) s--; const imza = rig.curSil + '|' + (rig.weaponModel?.uuid || '') + '|' + (rig.helmetMesh?.uuid || '');
+export function lodSec(rig, boy, simdi) { elUzak(rig, boy < (rig.elK?.uzak ? 70 : 60)); if (!hazir) return; let s = rig.lodS || 0; while (s < 3 && boy < ESIK[s]) s++; while (s > 0 && boy > ESIK[s - 1] * PAY) s--; const imza = rig.curSil + '|' + (rig.weaponModel?.uuid || '') + '|' + (rig.helmetMesh?.uuid || '');
   if (!rig.lodL || rig.lodI !== imza || simdi > rig.lodT) { rig.lodT = simdi + 2500 + (sayac++ % 40) * 40; rig.lodI = imza; rig.lodL = topla(rig); uygula(rig, s); } else if (s !== rig.lodS) uygula(rig, s); }
+// kemik yükü: parmak ve bacak kemiklerinde çizilecek parça yoktur, çizim listesi taramasında atlanır (iskelet yine tam hesaplanır).
+// Karakter ekranda 60 pikselden küçükken parmaklar (30 kemik) ayrıca hesaplanmaz, avuçla birlikte taşınır: bağlama duruşunda parmağın matrisi avucunkiyle aynıdır.
+const PARMAK = /Thumb|Index|Middle|Ring|Pinky/, BACAK = /UpperLeg|LowerLeg|Foot|Toes/, _sm = new THREE.Matrix4();
+export function kemikKur(rig) { const el = []; let n = 0; for (const b of Object.values(rig.bones)) { if (PARMAK.test(b.name) && b.children.every(c => c.isBone)) { b.visible = false; n++; if (/_Hand$/.test(b.parent?.name || '')) { let q = el.find(e => e.el === b.parent); if (!q) el.push(q = { el: b.parent, p: [] }); q.p.push(b); } } else if (BACAK.test(b.name)) { let dolu = false; b.traverse(c => { if (!c.isBone) dolu = true; }); if (!dolu) b.visible = false; } }
+  if (!n || !el.length) return; const S = []; rig.root.traverse(o => { if (o.isSkinnedMesh && !S.includes(o.skeleton)) S.push(o.skeleton); }); rig.elK = { el, S, uzak: false }; }
+function uzakGuncelle() { const B = this.bones, I = this.boneInverses, M = this.boneMatrices, U = this.uzakE; for (let i = 0; i < B.length; i++) if (U[i] < 0) _sm.multiplyMatrices(B[i].matrixWorld, I[i]).toArray(M, i * 16); for (let i = 0; i < B.length; i++) if (U[i] >= 0) M.copyWithin(i * 16, U[i] * 16, U[i] * 16 + 16); if (this.boneTexture !== null) this.boneTexture.needsUpdate = true; }
+const bosver = () => {};
+export function elUzak(rig, uzak) { const K = rig.elK; if (!K || K.uzak === uzak) return; K.uzak = uzak; for (const { p } of K.el) for (const b of p) if (uzak) b.updateMatrixWorld = bosver; else { delete b.updateMatrixWorld; b.updateMatrixWorld(true); }
+  for (const s of K.S) { if (!uzak) { delete s.update; continue; } if (!s.uzakE) s.uzakE = Int16Array.from(s.bones, b => { if (!PARMAK.test(b.name)) return -1; let e = b; while (e && !/_Hand$/.test(e.name)) e = e.parent; return e ? s.bones.indexOf(e) : -1; }); s.update = uzakGuncelle; } }
 // yarı saydam/ölü/lobi gibi özel durumlar için tam ayrıntıya dönüş
-export function lodTam(rig) { if (rig.lodL && rig.lodS) uygula(rig, 0); }
+export function lodTam(rig) { elUzak(rig, false); if (rig.lodL && rig.lodS) uygula(rig, 0); }
 const FR = new THREE.Frustum(), PM = new THREE.Matrix4(), KU = new THREE.Sphere(new THREE.Vector3(), 1.7); let P = 1, C = new THREE.Vector3();
 export function kareBasi(camera, yukseklik) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); P = yukseklik / (2 * Math.tan(camera.fov * Math.PI / 360)); C.copy(camera.position); }
 export const pikselBoy = (pos, boy = 1.8) => boy * P / Math.max(.5, C.distanceTo(pos));

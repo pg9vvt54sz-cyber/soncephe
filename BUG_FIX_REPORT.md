@@ -1,6 +1,24 @@
-# SON CEPHE – Hata düzeltme raporu (sürüm 34)
+# SON CEPHE – Hata düzeltme raporu
 
-Hatalar önem sırasıyla yazıldı. "Önce / sonra" sütunu aynı testin düzeltmeden önceki ve sonraki sonucudur. Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
+Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
+
+## Sürüm 35
+
+| Sorun | Düzeltme | Kanıt |
+|---|---|---|
+| 4 çekirdekte en çok 12 maç açılıyordu, 1.000 oyuncu sığmıyordu | Sınır işlemci ve belleğe göre hesaplanıyor (56 maç), gerçek yükü izleyen koruma var | 1.000 oyuncu, 26 maç, 0 takılma |
+| Koruma tek maçta bile oyuncuyu sıraya alabilirdi (yedek ya da derleme işlemciyi doldurunca) | Yalnız maç sayısı çekirdek sayısına ulaşınca devreye giriyor | 21/21 |
+| İkinci maç sunucusu kendi kurallarıyla çalışıyordu | Kurallar ana sunucudan geliyor, farklı oyun sürümü reddediliyor | 21/21 |
+| Zayıf hatta karşı oyuncu donup sıçrıyordu | Geciken paketten sonra yumuşak yetişiyor | Zayıf 4G'de donuk kare %3,19 → %0,46 |
+| Gölge ve dürbün çiziminde aynı malzeme karede 36 kez yeniden seçiliyordu | Ayrı malzemeler | 36 → 4 |
+| Uzaktaki karakterlerin parmakları da hesaplanıyordu | 60 pikselin altında hesaplanmıyor, yakında aynı | Gövde farkı 0 |
+| Mermi yolu ve sokak lambaları her karede gereksiz bellek ayırıyordu | Kaldırıldı | 501 → 312 KB/kare |
+
+Açık kalanlar: kafadan vuruşta istemciye güveniliyor, dikey hız denetimi gevşek, kilitli kıyafet sunucuda denetlenmiyor, bıçak ince duvardan geçebiliyor, "Zıpla" düğmesi üç koşuda bir kez kaçtı. Hareketli kapı, fizikli düşme ve dalma yok.
+
+## Sürüm 34
+
+Hatalar önem sırasıyla yazıldı. "Önce / sonra" sütunu aynı testin düzeltmeden önceki ve sonraki sonucudur.
 
 ## Yüksek önem
 

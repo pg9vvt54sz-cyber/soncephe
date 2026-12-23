@@ -52,13 +52,13 @@ import { Takim, evTemiz } from './takim.js';
 import { Giris, BEKLE, rota } from './giris.js';
 import { Bellek, bellekKur, sirada, glbAc, modelHafiflet, kirp, Bekci } from './bellek.js';
 import { izinIste, izinAcik } from './izin.js';
-import { kaskAyir, gozlukGuncelle, pozlama, macSaat } from './gece.js';
+import { TON, kaskAyir, gozlukGuncelle, pozlama, macSaat } from './gece.js';
 import { modelIndir, toplam, inen } from './yukle.js';
 import { modelAc, modelYol } from './ikili.js';
 import { havuzKur } from './havuz.js';
 import { DokuAkis } from './akis.js';
 import { Ara } from './ara.js';
-import { lodYukle, lodSec, kareBasi, pikselBoy, ekranda, animAra, lodDurum } from './karlod.js';
+import { lodYukle, lodSec, kemikKur, kareBasi, pikselBoy, ekranda, animAra, lodDurum } from './karlod.js';
 import { gostergeKur } from './gosterge.js';
 import { sayfalarKur } from './sayfalar.js';
 import { rutbeKur } from './rutbe.js'; import { ajansKur } from './ajans.js';
@@ -97,7 +97,7 @@ const _st = store.get('ayarlar', {});
 const settings = Object.assign({ sesDuzey: 1, mikDuzey: 1, adimVol: 0.9, aracVol: 0.9, muzikVol: 0.5, uiVol: 0.7, hopKapali: false, kanal: 'takim', sesMod: 'surekli', mod: 'manga', doldur: true, vertMul: 1, invert: false, gyroMode: 'kapali', gyroInvX: false, gyroInvY: false, gtab: 'savas', ...GFX_DEF,
   hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, gorme: false, tirman: true, aimMode: 'dokun', leanAds: true, kosHas: 45, bellek: false, startCam: 'tpp', rotMap: true, kontrolT: 'oto', fareHiz: 1, fareHam: false, tusGoster: true, pcButon: false, tus: {},
   zoomS: { x6: 6, x8: 8 }, btnScale: 1, btnAlpha: 0.85, joySize: 1, vol: 0.8, sfxVol: 1, ambVol: 0.8, hudP: null }, _st); settings.muted = false; settings.sesDuzey = Math.min(1, settings.sesDuzey ?? 1); // hoparlör artık yalnız oyuncu seslerini kapatır
-if (_st.gv !== 28) { if (_st.gv === 20) for (const k of ['gfxS', 'gfxL']) settings[k] = _st[k] == null || _st[k] === 5 ? OTO : eskiDuzey(_st[k]); /* 5 eski varsayılandı: cihaza göre Otomatik */ else { settings.gfxS = settings.gfxL = OTO; settings.bellek = false; } settings.gv = 28; }
+if (_st.gv !== 35) { if (_st.gv === 28) for (const k of ['gfxS', 'gfxL']) settings[k] = eskiDuzey(_st[k]); else { settings.gfxS = settings.gfxL = OTO; settings.bellek = false; } settings.gv = 35; }
 for (const k of ['gfxS', 'gfxL']) settings[k] = duzeyTemiz(settings[k]); for (const k of ['fpsS', 'fpsL']) settings[k] = yakinFps(settings[k]);
 settings.sx = Object.assign(JSON.parse(JSON.stringify(SENS_DEF)), _st.sx || {});
 settings.gx = Object.assign({}, GYRO_DEF, _st.gx || {});
@@ -114,7 +114,7 @@ const saveProf = () => { prof.sv = Date.now(); store.set('profil', prof); if (wi
 function hesapVeri() { const { bellek, gtab, ...s } = settings; return JSON.parse(JSON.stringify({ ...prof, ay: { t: settings.ts || 0, s, f: typeof FR === 'undefined' ? null : FR } })); }
 const AYAR_V = JSON.parse(JSON.stringify(settings));
 function ayarAl(ay) { if (!ay || typeof ay !== 'object' || !ay.s || typeof ay.s !== 'object' || !((+ay.t || 0) > (settings.ts || 0))) return false; let s = ay.s; const m = (a, b) => { for (const k in a) if (Array.isArray(a[k]) ? Array.isArray(b?.[k]) && b[k].length === a[k].length && b[k].every(Number.isFinite) : Number.isFinite(b?.[k])) a[k] = b[k]; };
-  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? s.gv === 28 ? duzeyTemiz(s[k]) : s[k] === 5 ? OTO : eskiDuzey(s[k]) : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
+  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? s.gv === 35 ? duzeyTemiz(s[k]) : s.gv === 28 ? eskiDuzey(s[k]) : OTO : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
   if (s.hudYedek && typeof s.hudYedek === 'object') settings.hudYedek = s.hudYedek; if (!(s.v >= 21)) { if (s.hudP) settings.hudYedek = s.hudP; s = { ...s, hudP: null }; }
   if (s.hudP === null) settings.hudP = null; else if (typeof s.hudP === 'object') { const o = {}; for (const id of ED_IDS) { const c = s.hudP[id], y = q => Array.isArray(q) && ['b', 's', 'o'].includes(q[0]) && Number.isFinite(q[1]); if (c && y(c.x) && y(c.y)) o[id] = { x: c.x.slice(0, 2), y: c.y.slice(0, 2), s: clamp(+c.s || 1, 0.5, 2), a: clamp(+c.a || 1, 0.15, 1), ...(c.g ? { g: 1 } : {}) }; } settings.hudP = Object.keys(o).length ? o : null; }
   settings.ts = +ay.t; store.set('ayarlar', settings); if (ay.f && typeof ay.f === 'object' && typeof FR !== 'undefined' && !Object.keys(FR.list).length) { for (const y of ['list', 'out', 'red']) for (const g in ay.f[y] || {}) if (GID_RE.test(g)) FR[y][g] = { n: cleanName(ay.f[y][g]?.n) }; saveFr(); }
@@ -152,7 +152,7 @@ kalite.dinle = (sn, fps, hedef, dayandi) => settings.gfxS === OTO && OTOD.olc(sn
 function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * olcek, Math.min(t, 1.3)); }
 renderer.shadowMap.autoUpdate = false;
 function applyQuality() {
-  const lv = gfxDuzey(), sh = gfxSec(gfxCtx) === OTO ? Math.max(512, DUZEY[lv].golge) : DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; // Ultra: hiçbir kısma yok
+  const lv = gfxDuzey(), sh = gfxSec(gfxCtx) === OTO ? Math.max(512, DUZEY[lv].golge) : DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; TON.hdr = DUZEY[lv].hdr ? 1 : 0; // Ultra: hiçbir kısma yok
   renderer.setPixelRatio(pikselOran(pr, gfxCtx === 'savas' ? kaliteB.olcek : 1)); golgeSay = 0; SEHIR.mesafe?.(DUZEY[lv].uzak);
   renderer.shadowMap.enabled = sh > 0 && settings.shadows;
   if (sun) { sun.castShadow = sh > 0 && settings.shadows && gfxCtx === 'savas'; sun.shadow.mapSize.set(sh || 512, sh || 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
@@ -315,7 +315,7 @@ class Rig {
     rimify(name); this.root = normalized(name); this.model = this.root.children[0];
     this.mixer = new THREE.AnimationMixer(this.model); this.clips = sivilMi(name) ? kendiBoyu(clipSet) : clipSet; this.actions = {}; this.cur = null;
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
-    this.legYaw = 0; this.carry = 'nisan'; this.holstered = false; this.muz = new V3(); this.kar = name; if (KV.KAR[name]) { KV.kur(this, name); kemikSakla(this); }
+    this.legYaw = 0; this.carry = 'nisan'; this.holstered = false; this.muz = new V3(); this.kar = name; if (KV.KAR[name]) { KV.kur(this, name); kemikSakla(this); kemikKur(this); }
   }
   natSpeed(n) { const c = this.clips[n]; if (!c?.userData?.natZ) return 0; if (!this.hs) { this.root.updateMatrixWorld(true); this.hs = this.bones.Hips?.parent ? this.bones.Hips.parent.getWorldScale(new V3()).z : 1; } return c.userData.natZ * this.hs; }
   act(n) { if (!this.clips[n]) return null; return this.actions[n] ??= this.mixer.clipAction(this.clips[n]); }
@@ -507,7 +507,7 @@ function rayBoxes(o, d, maxT) { // ilk engel mesafesi (ızgara hücreleri boyunc
   const tdx = adx > 1e-9 ? BG / adx : Infinity, tdz = adz > 1e-9 ? BG / adz : Infinity; let tmx = adx > 1e-9 ? (sx > 0 ? (gx + 1) * BG - o.x : o.x - gx * BG) / adx : Infinity, tmz = adz > 1e-9 ? (sz > 0 ? (gz + 1) * BG - o.z : o.z - gz * BG) / adz : Infinity, tc = 0;
   for (let it = 0; it < 64 && tc <= best; it++) { const cell = bgrid.get(gx * 1000 + gz);
   if (cell) for (const b of cell) { if (b._rs === st) continue; b._rs = st; let t0 = 0, t1 = best;
-    for (const [oo, dd, lo, hi] of [[o.x, d.x, b.x0, b.x1], [o.z, d.z, b.z0, b.z1], [o.y, d.y, b.y0 ?? -1, b.h]]) { if (Math.abs(dd) < 1e-8) { if (oo < lo || oo > hi) { t0 = 1; t1 = 0; break; } } else { let a = (lo - oo) / dd, c = (hi - oo) / dd; if (a > c) [a, c] = [c, a]; t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) break; } }
+    for (let e = 0; e < 3; e++) { const oo = e === 0 ? o.x : e === 1 ? o.z : o.y, dd = e === 0 ? d.x : e === 1 ? d.z : d.y, lo = e === 0 ? b.x0 : e === 1 ? b.z0 : b.y0 ?? -1, hi = e === 0 ? b.x1 : e === 1 ? b.z1 : b.h; if (Math.abs(dd) < 1e-8) { if (oo < lo || oo > hi) { t0 = 1; t1 = 0; break; } } else { let a = (lo - oo) / dd, c = (hi - oo) / dd; if (a > c) { const q = a; a = c; c = q; } t0 = Math.max(t0, a); t1 = Math.min(t1, c); if (t0 > t1) break; } }
     if (t0 <= t1 && t0 < best) { best = t0; hitB = b; } }
   if (tmx < tmz) { tc = tmx; tmx += tdx; gx += sx; } else { tc = tmz; tmz += tdz; gz += sz; } }
   if (d.y < 0) { const tg = -o.y / d.y; if (tg < best) { best = tg; hitB = { mat: 'toprak' }; } }
@@ -643,7 +643,7 @@ function vmShot() { VM.slide = 1; VM.pompaT = 0; VM.kick = Math.min(VM.kick + 0.
 const _nq = new THREE.Quaternion(), _nq2 = new THREE.Quaternion(), _np = new V3(), _nz = new V3(0, 0, 1);
 function vmNisan(h, ad, k) { const p = player, t = p.tk?.[ad], H = DR.hat(ad, p.scope === 'yan' ? t?.a : t?.a || null, p.scope === 'yan'); if (!H) return; const e = k * k * (3 - 2 * k), G = h.children[0].position; _nq2.setFromEuler(_ve.set(-H.rx, 0, 0)); _nq.setFromAxisAngle(_nz, H.rz).multiply(_nq2); _np.set(G.x - H.p[0], G.y + H.p[1], G.z - H.p[2]).applyQuaternion(_nq).negate(); _np.z -= H.d; h.quaternion.identity().slerp(_nq, e); h.position.set(0, 0, 0).lerp(_np, e); const f = 50 + ((p.scope === 'demir' ? 42 : 36) - 50) * e; if (Math.abs(vmCam.fov - f) > 0.01) { vmCam.fov = f; vmCam.updateProjectionMatrix(); } }
 function vmUpdate(dt) { const p = player, gad = p.gun === 'YOK' ? 'M416' : p.gun, h = vmGun(gad); DS.uygula(h.userData.o.w, gad, DS.silahDesen(p.rig.ds, gad)); VM.bcK = (VM.bcK || 0) + ((p.bicakta ? 1 : 0) - (VM.bcK || 0)) * (1 - Math.exp(-dt * 16)); h.visible = VM.bcK < 0.85 && p.gun !== 'YOK' && !p.holstered; VM.pompaT = (VM.pompaT ?? 9) + dt; if (VM.gun !== h) { if (VM.gun) VM.root.remove(VM.gun); VM.root.add(h); VM.gun = h; VM.cek = 1; } VM.cek = Math.max(0, (VM.cek || 0) - dt / 0.42);
-  { const t = p.tk?.[gad]; DR.tak(h.userData.o.w, gad, t?.a || null, !!t?.y); }
+  { const t = p.tk?.[gad]; DR.tak(h.userData.o.w, gad, t?.a || null, !!t?.y); DR.bsAyir(h.userData.o.w); }
   VM.t += dt; VM.kick *= Math.exp(-dt * 13); VM.flashT -= dt; h.userData.flash.visible = VM.flashT > 0; if (VM.flashT > 0) h.userData.flash.material.rotation = Math.random() * 6;
   const mv = Math.hypot(joy.x + ((keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0)), joy.y + ((keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0))) > 0.1 ? 1 : 0;
   const spr = !adsOn() && !(p.reload > 0) && p.rig.curName === 'Rifle_Sprint' ? 1 : 0, run = !adsOn() && p.rig.curName === 'Run_F' ? 1 : 0; VM.run = (VM.run || 0) + (run - (VM.run || 0)) * (1 - Math.exp(-dt * 8)); VM.hip = 1 - OPTIK.s.k; VM.spr = (VM.spr || 0) + (spr - (VM.spr || 0)) * (1 - Math.exp(-dt * 8)); const hp = VM.hip, sw = (hp * 2.2 + 1) * mv;
@@ -1342,9 +1342,11 @@ function updateDog(dt) {
   if (enemy && dog.barkT <= 0) { dog.barkT = rand(4, 8); play(Math.random() < 0.5 ? 'kopek_havla_1' : 'kopek_havla_2', dog.pos.clone().add(new V3(0, 0.6, 0)), 0.9, rand(0.95, 1.08), 80); r.play('Dog_Bark', 0.15, 1, true); dog.lock = 0.8; }
   if (dog.lock > 0) { dog.lock -= dt; return; } r.play(clip, 0.25, clip === 'Dog_Walk' ? 1.3 : 1);
 }
+const _yakL = [];
 function updateLamps(dt) {
   const dark = darkness(); const on = dark > 0.4;
-  const near = lamps.filter(l => !l.broken || Math.random() < 0.6).map(l => [l, l.pos.distanceTo(camera.position)]).sort((a, b) => a[1] - b[1]).slice(0, lampLights.length);
+  if (!on) { for (const L of lampLights) L.intensity = 0; SEHIR.lambaRenk(on); return; } // gündüz lambalar sıralanmaz
+  const C = camera.position, near = _yakL; near.length = 0; for (const l of lamps) { if (l.broken && Math.random() >= 0.6) continue; const u = l.pos.distanceToSquared(C); let i = near.length; if (i === lampLights.length) { if (u >= near[i - 1][1]) continue; near.pop(); i--; } while (i > 0 && near[i - 1][1] > u) i--; near.splice(i, 0, [l, u]); }
   lampLights.forEach((L, i) => { const it = near[i]; if (!it || !on) { L.intensity = 0; return; } const l = it[0]; l.ph += dt; const flick = l.broken ? (Math.sin(l.ph * 23) > 0.2 && Math.random() > 0.08 ? 1 : 0.05) : 1; L.position.copy(l.pos); L.intensity = 18 * flick * dark; });
   SEHIR.lambaRenk(on);
 }
@@ -1478,7 +1480,7 @@ function settingsHtml() {
     grafik: `${PENCERE.html()}${ctxB}
       <div class="shead">Grafik Tercihleri</div><div class="gcards">${Object.entries(GPREF).map(([k, v]) => `<button data-gp="${k}" class="gcard ${settings.gpref === k ? 'sel' : ''}"><b>${v[0]}</b>${v[1] != null ? `<small>${DUZEY[v[1]].ad} · ${v[2]} FPS</small>` : '<small>kendin seç</small>'}</button>`).join('')}</div>
       <div class="shead">Grafikler</div><div class="opts">${[[OTO, 'Otomatik'], ...DUZEY.map((d, i) => [i, d.ad])].map(([i, n]) => `<button data-gl="${i}" class="${settings[lvK] === i ? 'gold' : ''}">${n}</button>`).join('')}</div>
-      <small style="opacity:.7">${settings[lvK] === OTO ? `Otomatik: bu cihazda şu an <b>${DUZEY[gfxDuzey(ctx)].ad}</b> (${esc(CIHAZ.neden)}). Kare hızı düşerse çözünürlük kısılır; yavaşlama uzun sürerse (ısınma) bir kademe iner.` : settings[lvK] === ULTRA ? 'Ultra: özgün kalite, ekranın tam çözünürlüğü. Hiçbir şey kendiliğinden kısılmaz; telefon ısınabilir.' : `${DUZEY[settings[lvK]].ad}: seçtiğin düzey değişmez. Akıllı kare hızında yalnız çözünürlük geçici olarak kısılır.`} Doku boyu bir sonraki maçta değişir.</small>
+      <small style="opacity:.7">${settings[lvK] === OTO ? `Otomatik: bu cihazda şu an <b>${DUZEY[gfxDuzey(ctx)].ad}</b> (${esc(CIHAZ.neden)}). Kare hızı düşerse çözünürlük kısılır; yavaşlama uzun sürerse (ısınma) bir kademe iner.` : settings[lvK] === ULTRA ? 'Ultra HD: özgün kalite, ekranın tam çözünürlüğü. Hiçbir şey kendiliğinden kısılmaz; telefon ısınabilir.' : `${DUZEY[settings[lvK]].ad}: ${DUZEY[settings[lvK]].hdr ? 'zengin ışık ve renk; ' : ''}seçtiğin düzey değişmez. Akıllı kare hızında yalnız çözünürlük geçici olarak kısılır.`} Doku boyu bir sonraki maçta değişir.</small>
       <div class="shead">Stil</div><div class="stils">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
       <div class="shead">Özelleştir</div>${SLD('bright', 'Parlaklık', 0.6, 1.8, 0.05, pct)}${SLD('viewDist', 'Görüş mesafesi', 0.5, 1.5, 0.05, pct)}${SLD('fovT', 'Görüş açısı (3. şahıs)', 70, 95, 1, v => Math.round(v) + '°')}${SLD('fovF', 'Görüş açısı (1. şahıs)', 80, 103, 1, v => Math.round(v) + '°')}
       ${TGL('bellek', 'Yüksek bellek tasarrufu', 'Oyun maça girerken kapanıyorsa aç; dokular küçülür. Oyun yeniden açılınca uygulanır')}${TGL('shadows', 'Gölgeler')}${TGL('aa', 'Kenar yumuşatma', 'Değişiklik sayfa yeniden açılınca uygulanır')}
@@ -1556,7 +1558,7 @@ const PENCERE = pencereKur({ uygula: () => applyQuality(), macta: () => state ==
 function applySettings() {
   applyQuality(); TUS.yenile();
   SESLER.duzey(); SOH.duzey();
-  renderer.toneMappingExposure = baseExposure * settings.bright;
+  renderer.toneMappingExposure = pozlama(baseExposure * settings.bright);
   document.documentElement.style.setProperty('--bs', settings.btnScale); document.documentElement.style.setProperty('--ba', settings.btnAlpha); document.documentElement.style.setProperty('--js', settings.joySize); cizK = true;
   for (const r of [player?.rig, lobby?.rig]) if (r?.helmetMesh) r.helmetMesh.visible = r.kaskVar && !settings.hideHelmet;
 }
@@ -1697,7 +1699,7 @@ function buildLobby() {
   lobiKopek(); lobby.v = { ...VLOBI }; lobby.hv = { ...VLOBI };
   setLobbyChar(); lobbyMates();
   hemi.intensity = 1.25; hemi.color.set(0xffd2a8); hemi.groundColor.set(0x4a3a2c); sun.intensity = 0; sun.castShadow = false;
-  baseExposure = 1.15; renderer.toneMappingExposure = baseExposure * settings.bright;
+  baseExposure = 1.15; renderer.toneMappingExposure = pozlama(baseExposure * settings.bright);
   applyQuality(); lobbyCam();
   const down = (x) => { lobby.drag = x; lobby.dragSum = 0; lobby.idle = 0; }, move = (x) => { if (lobby?.drag != null) { lobby.rot += (x - lobby.drag) * 0.012; lobby.dragSum += Math.abs(x - lobby.drag); lobby.drag = x; } }, up = () => { if (lobby && lobby.drag != null && lobby.dragSum < 6 && !(lobby.emoteT > 0)) { const pool = lobby.rig.clips.Emote_Yes ? ['Reload_Rifle', 'Emote_Yes', 'Fire_Rifle', 'Lobby_FoldArms', 'Emote_Dance'] : ['Reload_Rifle', 'Idle', 'Fire_Rifle']; const e = pool[Math.random() * pool.length | 0];
     lobby.rig.play(e, 0.25, 1, !/Idle|FoldArms|Dance/.test(e)); lobby.emoteT = e === 'Fire_Rifle' ? 1.2 : e === 'Emote_Dance' ? 4 : e === 'Lobby_FoldArms' ? 3.5 : 2.6; } if (lobby) lobby.drag = null; };

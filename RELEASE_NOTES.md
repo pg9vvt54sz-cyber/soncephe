@@ -1,3 +1,23 @@
+# SON CEPHE 35.0-1 – Yenilikler
+
+## Grafik
+- Altı düzey: Ultra Akıcı, Akıcı, Dengeli, HD, HDR, Ultra HD. Ayrıca Otomatik.
+- HDR ve Ultra HD'de daha zengin ışık ve renk.
+- FPS seçenekleri: 30, 45, 60, 90, 120. 90 ve 120, ekran destekliyorsa açılır.
+
+## Akıcılık
+- Kalabalıkta oyunun kare başına işi azaldı (şehirde ortalama %15, en yavaş karelerde %25).
+- Zayıf internette karşı oyuncular daha az donuyor ve sıçramıyor.
+
+## Sunucu
+- Aynı makinede 12 yerine en çok 56 maç. 1.000 oyuncu rahat, 2.000 oyuncu sınırda denendi.
+- Aşırı yükte yeni oyuncular sıraya alınır, süren maçlar bozulmaz.
+- İstenirse ikinci bir maç sunucusu eklenebilir (BENIOKU.md).
+
+Hatalar: BUG_FIX_REPORT.md. Ölçümler: PERFORMANCE_REPORT.md. Testler: TEST_REPORT.md.
+
+---
+
 # SON CEPHE 34.0-1 – Yenilikler
 
 ## Hareketler

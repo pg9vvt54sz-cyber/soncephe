@@ -1,44 +1,90 @@
-# SON CEPHE – Performans raporu (sürüm 34)
+# SON CEPHE – Performans raporu (sürüm 35)
 
-**Gerçek telefonda FPS, sıcaklık ve pil ölçülmedi.** Buradaki sayılar bulut bilgisayarında alındı.
+**Gerçek telefonda FPS, sıcaklık, RAM ve pil ölçülmedi. Canlı VPS'e yük testi yapılmadı.** Bütün sayılar 4 çekirdekli, 16 GB bellekli bulut bilgisayarında alındı.
 
-## Sunucu
+## Sunucu: 10 oyuncudan 2.000 oyuncuya
 
-4 çekirdekli makine, her maçta 10 gerçek bağlantı ve 90 bot:
+Sahte telefon bağlantıları gerçek oyuncu gibi yürür, ateş eder ve konum yollar; maçların boş yerleri botla dolar. İşlemci yüzdesi tek çekirdeğe göredir (%400 = makinenin tamamı).
 
-| Aynı anda maç | İşlemci (önce) | İşlemci (sonra) |
-|---|---|---|
-| 1 | %8,5 | %7,1 |
-| 3 | %22 | %18 |
-| 6 | %37 | %37 |
-| 9 | %53 | %48 |
-| 12 | %62 | %68 |
-| 18 | %83 | %85 |
+| Bağlı oyuncu | Maç | Bot | İşlemci | Bellek | En uzun adım | Paket aralığı (%99) | Sunucu gidiş-dönüşü (%99) |
+|---|---|---|---|---|---|---|---|
+| 10 | 1 | 90 | %6,5 | 184 MB | 12 ms | 87 ms | 0,7 ms |
+| 50 | 2 | 150 | %21 | 281 MB | 17 ms | 89 ms | 0,7 ms |
+| 100 | 4 | 300 | %33 | 465 MB | – | – | – |
+| 300 | 10 | 700 | %75 | 713 MB | 35 ms | 92 ms | 2,6 ms |
+| 500 | 13 | 800 | %101 | 818 MB | 32 ms | 97 ms | 5,5 ms |
+| 1.000 | 26 | 1.600 | %186 | 1.025 MB | 43 ms | 101 ms | 10,8 ms |
+| 1.000 (yeni sürüm, şifreli bağlantı vekili arkasında) | 26 | 1.600 | %176 | 1.025 MB | 68 ms | 112 ms | 25,3 ms |
+| 2.000 (eski sınırla: 1.600 maçta, 400 sırada) | 40 | 2.400 | %264 | 1.240 MB | 99 ms | 122 ms | 28,7 ms |
+| 2.000 (yeni sınırla, hepsi maçta) | 53 | 3.350 | %314 | 1.399 MB | 173 ms | 204 ms | 90,7 ms |
 
-- Farklar ölçüm oynaklığı düzeyinde. Bu sürümde sunucu hızlanmadı.
-- 12 maçta bellek yaklaşık 0,9 GB. Takılma görülmedi.
-- Aynı anda açılacak maç sayısı artık işlemciye ve belleğe göre sınırlanıyor.
+- Hedef paket aralığı 80 ms. Hiçbir basamakta takılma ya da çökme olmadı.
+- **1.000 oyuncu rahat, 2.000 oyuncu sınırda.** 2.000'de makine, sahte oyuncuların kendi yüküyle birlikte %96 doldu ve hareketler belirgin seyrekleşti. Bu ölçümden sonra koruma %88 yerine %80 işlemcide devreye girecek şekilde değiştirildi; 2.000 oyuncu yeni eşikle yeniden denenmedi.
+- 250 oyuncu ayrıca denenmedi; 100 ile 300 arasında kalır.
+- "Gidiş-dönüş" aynı makine içindedir, internet gecikmesi yoktur. Oyuncunun göreceği MS, kendi hattı ile sunucu arasındaki uzaklığa bağlıdır.
+- Oyuncu başına yaklaşık 6 KB/sn. 1.000 oyuncu yaklaşık 48 Mbit/sn gönderim ister.
+- Şifreli vekilin kendi işlemci payı ayrıca okunamadı. **Sesli konuşma yükü ölçülmedi.**
 
-## Oyun
+**Önceki sürümde sınır:** 4 çekirdekte en çok 12 maç açılıyordu; 1.000 oyuncunun bir kısmı sırada kalırdı. Yeni sınır 56 maç; işlemci %80'i geçince yeni maçlar sıraya alınır. 28 sınırı da denendi: 300 oyuncu elenip yeniden girdikçe az kişili maçlar birikiyor ve sınır, işlemcinin yalnız beşte biri kullanılırken doluyordu.
 
-- Karakter başına animasyon ve el hesabı: kare başına yaklaşık 0,12 ms.
-- Maça giriş (yerel sunucu): ilk maç 3,1–6,4 saniye, sonrakiler 2,3–4,1 saniye.
-- Arka arkaya 10 maçta kod belleği 21,7 MB'tan 23,4 MB'a çıktı. Doku sayısı 65'te sabit kaldı.
-- Geometri sayısı 3. maçtan 10. maça 53'ten 77'ye çıktı ve testin sınırını aştı (9/10). 12 maçlık koşuda 79'da durdu. Artışın nedeni ilk kez görülen modeller. Daha uzun koşu yapılmadı.
+**Dayanıklılık:** ölçüm sürüyor
+
+### Kötü mobil hat
+
+Karşı oyuncunun ekrandaki hareketi, gecikme, dalgalanma ve kayıp paket benzetimiyle ölçüldü (2 dakikalık koşu, `Gelistirme/WebOyun/testler/v36/hat.mjs`). Gerçek telefon hattı değildir.
+
+| Hat | Donuk kare, önce → sonra | En uzun donma | Ani sıçrama (7.125 karede) | Görüntü gecikmesi |
+|---|---|---|---|---|
+| Ev interneti | %0 → %0 | 0 → 0 ms | 0 → 0 | 134 → 134 ms |
+| 4G | %0,66 → %0,01 | 128 → 16 ms | 7 → 0 | 187 → 207 ms |
+| Zayıf 4G (kayıp %2) | %3,19 → %0,46 | 208 → 80 ms | 22 → 1 | 282 → 353 ms |
+| Çok kötü (kayıp %5) | %9,81 → %3,23 | 320 → 176 ms | 65 → 18 | 513 → 553 ms |
+
+Bedeli: kötü hatta karşı oyuncu 20–70 ms daha geç görünür. Çok kötü hatta takılma azaldı ama bitmedi.
+
+**1.000 oyuncu için gereken:** bu ölçüme göre 4 çekirdek ve 8 GB oyun için yeter; sesli konuşma için pay kalması adına 6–8 çekirdek, 16 GB ve en az 200 Mbit/sn hat önerilir. Tek sunucu yetmezse ikinci bir maç sunucusu eklenebilir (BENIOKU.md, "Kalabalık").
+
+## Oyun: aynı sahnede önce ve sonra
+
+Gerçek sunucu maçı, etrafta 10–140 metrede 40 kişi. Yalnız oyunun işlemci işi ölçüldü; ekran kartının işi dahil değil.
+
+| | Şehir önce | Şehir sonra | Vadi önce | Vadi sonra |
+|---|---|---|---|---|
+| Kare başına iş, ortalama | 9,62 ms | 8,13 ms | 6,46 ms | 5,78 ms |
+| En yavaş %5 | 14,1 ms | 10,5 ms | 8,1 ms | 7,1 ms |
+| Kare başına ayrılan bellek | 501 KB | 312 KB | 558 KB | 330 KB |
+| Çizim çağrısı | 461 | 439 | 284 | 274 |
+
+Bunlar tek koşunun sonuçlarıdır. Görüntü kalitesi değişmedi.
+
+Kapatılan gereksiz işler:
+
+- Gölge çiziminde malzeme karede yaklaşık 30 kez yeniden seçiliyordu; artık seçilmiyor.
+- Ekranda 60 pikselden küçük görünen karakterlerde 40 parmak kemiği ayrıca hesaplanmıyor. Yakındakiler aynı.
+- Gündüz sokak lambaları her karede uzaklığa göre sıralanıyordu; artık yalnız gece ve sıralamasız.
+- Mermi yolu hesabı her engelde geçici diziler açmıyor.
+- Birinci şahıs dürbünü ile dünyadaki dürbün aynı malzeme için çekişmiyor.
 
 ### Grafik düzeyleri
 
-Bu makinede ekran kartı yok, çizim yazılımla yapılıyor. Kare süresi telefon FPS'i değildir; yalnız düzeyler arasında karşılaştırma içindir.
+Bu makinede ekran kartı yok, çizim yazılımla yapılıyor. Süreler telefon FPS'i değildir. 1x ekranda ölçüldü, bu yüzden Akıcı ve üstü aynı çözünürlükte çizildi.
 
-| Düzey | Çözünürlük | Gölge | Şehir (ms / çizim çağrısı) | Vadi (ms / çizim çağrısı) |
+| Düzey | Piksel oranı sınırı | Gölge | Zengin ışık | Şehir (ms / çizim çağrısı) |
 |---|---|---|---|---|
-| Çok düşük | 675×312 | yok | 263 / 282 | 398 / 106 |
-| Düşük | 844×390 | 512 | 419 / 421 | 627 / 190 |
-| Orta | 1097×507 | 1024 | 393 / 314 | 650 / 171 |
-| Yüksek | 1350×624 | 2048 | 427 / 315 | 652 / 172 |
-| Ultra | 2532×1170 | 2048 | 441 / 315 | 668 / 172 |
+| Ultra Akıcı | 0,8 | yok | – | 277 / 292 |
+| Akıcı | 1 | 512 | – | 473 / 396 |
+| Dengeli | 1,3 | 1024 | – | 465 / 304 |
+| HD | 1,6 | 2048 | – | 424 / 298 |
+| HDR | 2 | 2048 | var | 433 / 298 |
+| Ultra HD | 3 | 2048 | var | 463 / 298 |
 
-Çözünürlük 3x telefon ekranı içindir; süreler 1x ekranda ölçüldü. 30, 45 ve 60 FPS sınırları çalışıyor. 90 ve 120 FPS'in kendisi görülemedi.
+3x telefon ekranında (844×390) düzeylerin gerçek çizim boyu: 675×312, 844×390, 1097×507, 1350×624, 1688×780, 2532×1170.
+
+HDR ekranın kendi HDR kipi değildir; ışık ve renk işlemesidir. 30, 45 ve 60 FPS sınırları çalışıyor. 90 ve 120 yalnız ekran destekliyorsa açılır; burada görülemedi.
+
+### Bellek
+
+- Arka arkaya 10 maçta kod belleği 21,7 MB'tan 23,4 MB'a çıktı, doku sayısı 65'te sabit kaldı (sürüm 34 ölçümü, tekrarlanmadı).
 
 ## Boyut
 
@@ -55,5 +101,7 @@ EXE GitHub Actions'ta derlenir; boyutu derleme sayfasında görünür.
 
 ## Ölçülmeyenler
 
-- 60 dakikalık kesintisiz oyun.
+- Telefonda 60 dakikalık kesintisiz oyun.
+- Sunucuda 3 ve 24 saatlik dayanıklılık.
+- Gerçek mobil hatta oyun (yalnız benzetim yapıldı).
 - Telefonda RAM, GPU belleği, sıcaklık ve pil.

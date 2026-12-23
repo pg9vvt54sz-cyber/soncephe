@@ -338,3 +338,12 @@ Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefo
 - **Oyun denetimi**: 1.336 düğme basışı, 0 sayfa hatası; yutulan ateş basışı, 120/144 Hz ölçümü ve ekran kusurları düzeltildi; Windows'ta kenarlıksız pencere ve VSync.
 - **Uygulama**: v33'teki "paketler sonradan iner" kararı kullanıcının yeni isteğiyle değişti: bütün paketler yeniden uygulamanın içinde. İNDİR sayfası duruyor.
 - **Eksik**: hareketli kapı, fizikli düşme, dalma, telefon ölçümü; Unity'ye bomba tutuşu ve belden eğilme aktarılmadı.
+
+## v35 – Performans, sunucu ve çok oyunculu (2026-12-23)
+
+Ayrıntı: PERFORMANCE_REPORT.md, BUG_FIX_REPORT.md, TEST_REPORT.md. Gerçek telefonda ve canlı VPS'te ölçüm YOK.
+
+- **Sunucu**: maç sınırı donanıma göre (`yonetici.js`), aşırı yük koruması, yük günlüğü (`izle.js`), isteğe bağlı ikinci maç sunucusu (`uzak.js`, ayar `/etc/soncephe/mac.env`).
+- **Oyun**: gölge malzemeleri ayrıldı (`golge.js`), uzak parmaklar (`karlod.js`), dürbün malzemesi (`durbun.js`), mermi yolu ve lambalar (`game.js`), kötü hatta yumuşak yetişme (`ara.js`).
+- **Grafik**: altı düzey ve HDR (`duzey.js`, `gece.js`).
+- **Unity**: aynı düzey adları ve FPS seçenekleri, derleme ayarları (`SCBuild.cs`, `SCSetup.cs`), dinamik çözünürlük, bellek uyarısında doku bütçesini kısma. Yalnız derlendi.

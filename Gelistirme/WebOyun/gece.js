@@ -3,15 +3,16 @@
 // Görüntünün yeşile dönmesi ton eşlemenin içinde yapılır: ek çizim geçişi, ikinci kamera ya da ekran filtresi yoktur.
 import * as T from 'three';
 
-// ---------------------------------------------------------------- ton eşleme: pozlama sayısının 100'lükleri gece görüşü oranını taşır (0..10 → %0..%100)
+// ---------------------------------------------------------------- ton eşleme: pozlama sayısının 100'lükleri gece görüşü oranını taşır (0..10 → %0..%100), 2000'liği HDR açık demektir
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `vec3 CustomToneMapping( vec3 color ) {
-  float nk = floor( toneMappingExposure / 100.0 ); float ex = toneMappingExposure - nk * 100.0; nk *= 0.1;
+  float hd = step( 2000.0, toneMappingExposure ), pz = toneMappingExposure - hd * 2000.0; float nk = floor( pz / 100.0 ); float ex = pz - nk * 100.0; nk *= 0.1;
   const mat3 A = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );
   const mat3 B = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
   color *= ex / 0.6; color = A * color; color = RRTAndODTFit( color ); color = clamp( B * color, 0.0, 1.0 );
+  if ( hd > 0.5 ) { float hl = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = mix( vec3( hl ), color, 1.20 ); color = clamp( mix( color, color * color * ( 3.0 - 2.0 * color ), 0.32 ) + 0.018 * smoothstep( 0.7, 1.0, hl ), 0.0, 1.0 ); }
   float l = dot( color, vec3( 0.34, 0.5, 0.16 ) ); l = pow( l, 0.82 ) * 1.18; vec3 y = vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l );
   return mix( color, clamp( y, 0.0, 1.0 ), nk ); }
-vec3 geceRenk( vec3 c ) { float nk = floor( toneMappingExposure / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
+vec3 geceRenk( vec3 c ) { float nk = floor( ( toneMappingExposure - step( 2000.0, toneMappingExposure ) * 2000.0 ) / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
   return mix( c, clamp( vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l ), 0.0, 1.0 ), nk ); }`);
 // sis ton eşlemeden sonra karışır: gözlük takılıyken o da yeşile döner (uzak ağaç ve kişiler lila görünmez)
 T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `vec3 sisR = fogColor;
@@ -20,7 +21,8 @@ T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rg
 #endif
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, sisR, fogFactor );`);
 export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.ShaderChunk.tonemapping_pars_fragment);
-export const pozlama = (e, k) => Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
+export const TON = { hdr: 0 };
+export const pozlama = (e, k = 0) => (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
 
 // ---------------------------------------------------------------- maç saati: gündüz başlar · 5. dakikada 5 dk gece · 10 dk gündüz · 5 dk gece · sonra maç bitene kadar gündüz
 // t: uçağa binildiğinden beri geçen saniye (sunucudan; herkeste aynı). Sunucudaki mac.js ile aynı tablo: [saniye, saat]

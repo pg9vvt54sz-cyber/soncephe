@@ -88,7 +88,7 @@ namespace SonCephe.UI.Mobile
                     Note(SystemInfo.supportsGyroscope ? "Cihazınızda jiroskop var." : "Bu cihazda jiroskop algılanmadı.");
                     break;
                 case 2:
-                    Choice("Grafik", new[] { "Düşük", "Orta", "Yüksek", "Ultra" }, () => (int)GraphicsManager.Level, v => GraphicsManager.Level = (GraphicsLevel)v);
+                    Choice("Grafik", GraphicsManager.LevelNames, () => (int)GraphicsManager.Level, v => GraphicsManager.Level = (GraphicsLevel)v);
                     var fps = GraphicsManager.FpsOptions();
                     var labels = fps.ConvertAll(f => f + " FPS").ToArray();
                     Choice("Kare hızı", labels, () => Mathf.Max(0, fps.IndexOf(GraphicsManager.Fps)), v => GraphicsManager.Fps = fps[v]);

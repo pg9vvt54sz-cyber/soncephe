@@ -1,6 +1,11 @@
 // SON CEPHE – gölge geçişi. Şehrin gölgesi kalite basamağına göre birkaç karede bir çizilip saklanır; karakter ve araçların gölgesi HER KARE yeniden çizilir.
 // (Eskiden bütün gölge haritası 2–3 karede bir yenilenirdi: koşan karakterin üstüne kendi eski yerinin gölgesi düşer, içinden ikinci bir karakter çıkıyormuş gibi titrerdi.)
 import * as THREE from 'three';
+// three.js bütün gölgeleri tek derinlik malzemesiyle çizer; iskeletli, çoğaltılmış ve düz parçalar ardı ardına geldikçe malzemenin programını her seferinde yeniden arar (şehirde karede ~30 kez).
+// Her tür parça kendi derinlik malzemesini kullanır. Saydamlık kesimli (yaprak, tel) malzemeler eskisi gibi three.js'in kendi kopyasını alır.
+const DM = [0, 1, 2].map(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })), kesik = m => m.alphaTest > 0 || m.displacementMap;
+const derin = (S, sec) => Object.defineProperty(S.prototype, 'customDepthMaterial', { configurable: true, get() { const m = this.material; if (Array.isArray(m) ? m.some(kesik) : kesik(m)) return undefined; return sec(this); }, set(v) { Object.defineProperty(this, 'customDepthMaterial', { value: v, writable: true, configurable: true }); } });
+derin(THREE.SkinnedMesh, () => DM[0]); derin(THREE.InstancedMesh, o => o.instanceColor ? DM[2] : DM[1]);
 export function golgeKur(C) { // C: renderer, gunes(): yönlü ışık, savasta(): bool, liste(out): hareketli kökler, merkez(): gölge alanının ortası
   const R = C.renderer, SM = R.shadowMap, asil = SM.render, D = [], gizli = [], A = new THREE.Matrix4(), B = new THREE.Matrix4(), a0 = new THREE.Matrix4(), b0 = new THREE.Matrix4(), kok = { visible: true, layers: new THREE.Layers(), children: [] }; let sakli = null, bozuk = false;
   const G = { tam: true, her: 1, UZAK: 56, sayac: { tam: 0, ara: 0 } };

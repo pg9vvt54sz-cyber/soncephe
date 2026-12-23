@@ -130,6 +130,9 @@ WorkingDirectory=$TARGET/sunucu
 Environment=PORT=$PORT
 Environment=HOST=$BIND
 EnvironmentFile=-/etc/soncephe/livekit.env
+# isteğe bağlı: ikinci maç sunucusu ve sınırlar (BENIOKU.md > Kalabalık)
+EnvironmentFile=-/etc/soncephe/mac.env
+LimitNOFILE=65536
 ExecStart=$(command -v node) $TARGET/sunucu/server.js
 Restart=always
 RestartSec=3
