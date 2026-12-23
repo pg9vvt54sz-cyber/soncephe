@@ -30,7 +30,7 @@ function serveStatic(req, res) {
   fs.stat(f, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Bulunamadı'); }
     const ext = path.extname(f).toLowerCase(), type = MIME[ext] || 'application/octet-stream';
-    const agir = /^\/(mj|m|s|img)\//.test(u), onbellek = agir ? (/[?&]v=/.test(req.url) ? 'public, max-age=604800' : 'public, no-cache') : /\.html$|^\/sw\.js$/.test(u) ? 'no-cache, no-transform' : 'private, no-cache'; // kod 'private': aradaki CDN saklamasın, süresini değiştirmesin
+    const agir = /^\/(mj|m|s|img)\//.test(u), onbellek = agir ? (/[?&]v=/.test(req.url) ? 'public, max-age=604800' : 'public, no-cache') : /\.html$/.test(u) ? 'no-cache, no-transform' : 'private, no-cache'; // kod 'private': aradaki CDN saklamasın, süresini değiştirmesin
     const headers = { 'Content-Type': type, 'Cache-Control': onbellek, 'X-Content-Type-Options': 'nosniff', 'Accept-Ranges': 'bytes', ...uyg };
     if (u === '/sw.js') headers['Service-Worker-Allowed'] = '/';
     const etag = `"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`; headers.ETag = etag;

@@ -106,9 +106,9 @@ $DOMAIN {
 		root * $TARGET/web
 		header X-Content-Type-Options nosniff
 		# Kod 'private': aradaki CDN (Cloudflare vb.) saklamaz ve süresini değiştirmez; yoksa oyuncular güncellemeden sonra saatlerce eski oyunu görür
-		@belge path / *.html /sw.js
+		@belge path / *.html
 		header @belge Cache-Control "no-cache, no-transform"
-		@kod not path / *.html /sw.js /mj/* /m/* /s/* /img/*
+		@kod not path / *.html /mj/* /m/* /s/* /img/*
 		header @kod Cache-Control "private, no-cache"
 		@surumlu {
 			path /mj/* /m/* /s/* /img/*
