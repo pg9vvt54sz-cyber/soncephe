@@ -286,3 +286,8 @@ Karşılaştırma aynı haritada, aynı yerde, aynı 8 mesafede (10–500 m) v26
 - Sunucu: 40 bağlantı, 3 × 100 kişilik maç, işlemci %12, kişi başı 2,8 KB/sn. Yakın çatışmada kişi başı trafik ölçümü 11,8 → 15,2 KB/sn, dürbünde 20,3 KB/sn.
 
 **Bilinmesi gereken:** Silah menzilleri değişmedi (M416 220 m, keskin nişancı 420 m). 4x ile 300 m'deki kişi artık net görülüyor ama M416 mermisi oraya ulaşmıyor.
+
+## v30 ek düzeltme (2026-12-23)
+- Hata: elenen oyuncunun yere düşen silahı 15 sn sahnede kalıyordu; maç bu sürede biterse silah lobiye taşınıyor, dürbün dokusu bellekten silindiği için "uploadTexture … width" hatası çıkıyordu. Maç bitince bu silahlar da kaldırılıyor (`game.js: yerSil`).
+- Doğrulama: arena, aynı takım, iki tarayıcı, gerçek sunucu: iki koşu 20/20 (sahnede dokusu boş nesne arayan dedektörle).
+- iPhone IPA: GitHub 15 dakikada boş macOS makinesi bulamayınca işi düşürüyor; yeniden deneniyor. `codemagic.yaml` yedek yoldur, denenmedi.

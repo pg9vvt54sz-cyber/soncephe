@@ -337,8 +337,9 @@ function bombaGorunum(w, sis) { const u = w.userData; if (!!u.sisli === sis) ret
 function holdWeapon(rig, pitch = 0, dt = 1 / 60, lod = 0) { if (!rig.T) return; const e = KV.EL_ISI[rig.curName] || (rig.bicakT > 0 ? 'Bicak' : null); if (e && !rig.T.esya[e] && ASSETS[e]) KV.esyaTak(rig, e, e === 'Bicak' ? () => DS.bicakKur(rig.ds) : normalized); if (e === 'ElBombasi' && rig.T.esya[e]) bombaGorunum(rig.T.esya[e], rig.bombaTur === 'sis'); KV.tutus(rig, pitch, dt, lod); }
 const silahAd = g => SILAH[g]?.ad || g;
 // ölenin silahı yere düşer; bot silahları alınabilir
-const dusen = [];
-function silahDusur(u, alinir, id) { if (u.rig.yok) return; const ad = u.rig.T?.ad, d = ad && KV.birak(u.rig, scene, groundAt(u.pos.x, u.pos.z, u.pos.y + 0.3)); u.rig.weapon = u.rig.weaponModel = null; if (!d) return; d.w.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); dusen.push(d); if (dusen.length > 24) dusen.shift(); if (alinir) { d.w.userData.yerde = 1; loot.push({ m: d.w, kind: 'w_' + ad, n: 1, id: id || yeniId() }); } else setTimeout(() => scene.remove(d.w), 15000); }
+const dusen = [], yerSil = new Set(); // yerSil: 15 sn sonra kalkacak silahlar; maç daha önce biterse lobiye taşınmaz
+function yerSilBosalt() { for (const w of yerSil) scene.remove(w); yerSil.clear(); dusen.length = 0; }
+function silahDusur(u, alinir, id) { if (u.rig.yok) return; const ad = u.rig.T?.ad, d = ad && KV.birak(u.rig, scene, groundAt(u.pos.x, u.pos.z, u.pos.y + 0.3)); u.rig.weapon = u.rig.weaponModel = null; if (!d) return; d.w.traverse(o => { if (o.isMesh) o.frustumCulled = true; }); dusen.push(d); if (dusen.length > 24) dusen.shift(); if (alinir) { d.w.userData.yerde = 1; loot.push({ m: d.w, kind: 'w_' + ad, n: 1, id: id || yeniId() }); } else { yerSil.add(d.w); setTimeout(() => { yerSil.delete(d.w); scene.remove(d.w); }, 15000); } }
 function updateDusen(dt) { for (let i = dusen.length - 1; i >= 0; i--) { KV.dusenGuncelle(dusen[i], dt); if (dusen[i].t > 2) dusen.splice(i, 1); } }
 
 // ------------------------------------------------------------------ dünya
@@ -972,7 +973,7 @@ async function startMatch() { if (!MC.cevrim && haritaTemiz(settings.harita) ===
   if (!B) for (const [n, x, z, y] of [['ZirhliArac', sx + 8, sz - 6, 0.3], ...SEHIR.ARAC_YER]) {
     const p = new V3(x, 0, z); let tries = 0; while (blocked(p.x, p.z, 3) && tries++ < 30) { p.x += rr(-6, 6); p.z += rr(-6, 6); } vehicles.push(new Vehicle(n, p.x, p.z, y)); }
   // yağma
-  for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0; SANDIK.temizle(); EFEKT.temizle();
+  for (const l of loot) lootSil(l); loot.length = 0; yerSilBosalt(); SANDIK.temizle(); EFEKT.temizle();
   if (!AR.acik) for (const l of macGanimet(go.s, { nokta: HLOOT, dolu: engelY, X: HALF, Z: HALFZ, dis: haritaBilgi().dis })) spawnLoot(l.kind, l.x, l.z, l.y, l.n || 1, l.id, 1); // sunucu aynı listeyi aynı tohumla çıkarır
   lootCanli = true; BLG.basla(go.s, HALF, HALFZ, haritaBilgi().bolge);
   // fener
@@ -1053,7 +1054,7 @@ function izle() { state = 'spec'; $('vig').style.boxShadow = ''; GOS.izleBasla()
 function toLobby() { AR.bitir(); BLG.bitir(); BEKCI.bitti();
   state = 'lobby'; document.body.classList.remove('ucus'); GOS.kapat(); GIRIS.kapat(); MC.kapat(); $('end').classList.remove('on'); clearMates(); NET.hz = NET.bk = 0; TAK.basla([], 0); NET.sqRoom?.presence({ g: null, go: null, mi: null, ev: null, bt: null }).catch(() => {}); if (MC.cevrim) { sqPres(); SOH.yenile(); setTimeout(() => SOS.yenile(), 300); } setTimeout(pubNow, 50);
   for (const u of allUnits()) { scene.remove(u.rig.root); kokSil(u.rig.root); } ARAC.temizle(); document.body.classList.remove('aracta', 'a-sof', 'a-yol');
-  if (dog) { scene.remove(dog.rig.root); kokSil(dog.rig.root); } clearFlyers(); act = null; for (const k in amb) amb[k]?.stop(); for (const l of loot) lootSil(l); loot.length = 0; dusen.length = 0; SANDIK.temizle(); EFEKT.temizle();
+  if (dog) { scene.remove(dog.rig.root); kokSil(dog.rig.root); } clearFlyers(); act = null; for (const k in amb) amb[k]?.stop(); for (const l of loot) lootSil(l); loot.length = 0; yerSilBosalt(); SANDIK.temizle(); EFEKT.temizle();
   for (const n of nades) scene.remove(n.m); nades.length = 0; SISLER.temizle(); GORME.kapat(); TAKIP.kapat();
   if (flashlight) { scene.remove(flashlight, flashlight.target); flashlight.dispose(); } lightOn = false; toggleNvg(false); units.bots = []; player = null; dog = null;
   scene.remove(worldGroup); if (rain) rain.visible = false;
