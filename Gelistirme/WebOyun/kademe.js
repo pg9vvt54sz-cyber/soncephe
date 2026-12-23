@@ -24,7 +24,7 @@ export function rozet(k, boy = 48, cls = '') { k = knDuz(k); const g = grupNo(k)
 // Seçim (prof.cr): '' = otomatik (güncel rütbe), 'yok' = çerçevesiz, 'altin' = o rütbenin çerçevesi, 'altin.2' = 2. sezonun damgalı çerçevesi
 export const CERCEVE = Object.fromEntries(AD.map((a, g) => [a, { ad: GRUP[g][0] + ' çerçevesi', g }]));
 export const cerCoz = c => { if (typeof c !== 'string' || !/^[a-z]{2,8}(\.\d{1,4})?$/.test(c)) return null; const [a, s] = c.split('.'); return Object.hasOwn(CERCEVE, a) ? { a, g: CERCEVE[a].g, s: s ? +s : 0 } : null; };
-export const cerAcik = (c, p) => { if (!c || c === 'yok') return true; const z = cerCoz(c); return !!z && (z.s ? !!p?.cv?.includes(c) : enGrup(p) >= z.g); };
+export const cerAcik = (c, p) => { if (!c || c === 'yok') return true; const z = cerCoz(c); return !!z && (z.s ? !!p?.cv?.includes(c) : enGrup(p) >= z.g || !!p?.hk?.includes('c.' + c)); };
 export const cerGor = p => !p || p.cr === 'yok' ? '' : p.cr && cerAcik(p.cr, p) ? p.cr : AD[grupNo(kno(p))];
 export const cerAdi = c => { const z = cerCoz(c); return z ? GRUP[z.g][0] + (z.s ? ` · ${z.s}. Sezon` : '') : c === 'yok' ? 'Çerçevesiz' : 'Otomatik'; };
 // tam: katmanlı ve hareketli (kanat, taş parıltısı, dolaşan ışık, yıldız); değilse tek küçük durağan resim

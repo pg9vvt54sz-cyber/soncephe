@@ -44,6 +44,6 @@ export function efektKur(scene) { const g = new THREE.InstancedBufferGeometry(),
   return { o, uT, get acik() { return o.visible; },
     // pos: ayak noktası; id: öldürenin silah deseni (yoksa efekt yok)
     at(pos, id) { if (!DESEN[id]) return false; const tur = efTur(id), r = renkler(id), s = y++ % YUVA, a = c.set(r[0]).toArray(), b = c.set(r[1]).toArray(); for (let i = 0; i < ADET; i++) { const n = s * ADET + i, p = i === 0 ? 2 : i < 3 ? 1 : 0; A.aO.array.set([pos.x, pos.y, pos.z, uT.value], n * 4); A.aS.array.set(p === 1 ? [0, i === 1 ? 0 : 1, 0, 0] : [Math.random(), Math.random(), Math.random(), Math.random()], n * 4); A.aA.array.set(a, n * 3); A.aB.array.set(b, n * 3); A.aP.array.set([tur, p], n * 2); }
-      for (const k in A) { const z = A[k]; z.clearUpdateRanges?.(); z.addUpdateRange?.(s * ADET * z.itemSize, ADET * z.itemSize); z.needsUpdate = true; } bit = uT.value + SURE; o.visible = true; return true; },
+      for (const k in A) { const z = A[k]; z.addUpdateRange?.(s * ADET * z.itemSize, ADET * z.itemSize); z.needsUpdate = true; } bit = uT.value + SURE; o.visible = true; return true; },
     guncelle(dt) { uT.value += dt; if (o.visible && uT.value > bit) o.visible = false; if (!o.visible && uT.value > 600) { uT.value = 0; A.aO.array.fill(-99); A.aO.needsUpdate = true; } },
     temizle() { o.visible = false; bit = -1; } }; }

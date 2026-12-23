@@ -3,20 +3,20 @@
 body.arena #sayac,body.arena #bBag,body.arena #sMed,body.arena #bChute,body.arena #bNvg,body.arena #bLight,body.arena #bUse,body.arena #s2,body.arena #irt,body.arena .compass b,body.arena #takipB{display:none!important}
 body.arena #mates .trow:nth-child(n+4){display:none}
 .tn.n5{background:#c58bff!important}.tn.n6{background:#5fe0d6!important}.tn.n7{background:#ff8fb4!important}.tn.n8{background:#d8dde3!important}
-#arU{position:absolute;left:50%;top:calc(35px + var(--sat,0px));transform:translateX(-50%);display:flex;align-items:center;gap:7px;font-family:"Barlow Condensed",Oswald,sans-serif;pointer-events:none;z-index:4;white-space:nowrap}
+#arU{position:absolute;left:50%;top:calc(35px + var(--sat,0px));transform:translateX(-50%);display:flex;align-items:center;gap:7px;font-family:"Barlow Condensed",Oswald,sans-serif;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:8;white-space:nowrap}
+#arU::before{content:"";position:absolute;inset:-7px -8px -6px}#arU .arO{position:relative}#arU .arO::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom-width:0;border-top:5px solid rgba(9,12,15,.66)}#arU.acik .arO{background:rgba(74,57,18,.88)}#arU.acik .arO::after{border-top-width:0;border-bottom:5px solid #f4d27a;bottom:-7px}
 #arU .arS{font-weight:700;font-size:25px;line-height:32px;min-width:36px;text-align:center;color:#fff;border-radius:3px;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 #arU .arS.a{background:#2f68b8}#arU .arS.b{background:#b23a2e}#arU.biz0 .arS.a,#arU.biz1 .arS.b{box-shadow:inset 0 -3px 0 #f4d27a}
 #arU .arO{min-width:112px;text-align:center;background:rgba(9,12,15,.66);border-radius:3px;padding:1px 8px 2px}
-#arU em{display:block;font:700 19px/19px "Barlow Condensed",sans-serif;font-style:normal;color:#fff;font-variant-numeric:tabular-nums}#arU em.az{color:#ff6b57}#arU em.don{color:#f4d27a}
+#arU em{display:block;font:700 19px/19px "Barlow Condensed",sans-serif;font-style:normal;color:#fff;font-variant-numeric:tabular-nums}#arU em.az{color:#ff6b57}#arU small i{font-style:normal;font-variant-numeric:tabular-nums}#arU small i.don{color:#f4d27a}#arU small i.az{color:#ff6b57}
 #arU small{display:block;font-size:10.5px;line-height:11px;font-weight:600;letter-spacing:.04em;color:#d5dade}
 #arU .arP{display:flex;gap:3px}#arU .arP.a{flex-direction:row-reverse}
 #arU .arP i{width:7px;height:15px;border-radius:4px 4px 2px 2px;background:rgba(9,12,15,.5);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}#arU .arP.a i.v{background:#5b9cf0}#arU .arP.b i.v{background:#ea5b4d}
 body.izle #arPa{display:none!important}#arPa{position:absolute;left:calc(82px + var(--sal,0px));bottom:calc(5px + var(--sab,0px));font:700 19px/24px "Barlow Condensed",sans-serif;color:#bfe8a0;text-shadow:0 1px 3px #000;pointer-events:none;display:flex;gap:8px}
 #arPa i{font-style:normal;font-size:15px;color:#f4d27a;opacity:0}#arPa i.on{animation:arPa 2.4s ease-out}@keyframes arPa{0%{opacity:0;transform:translateY(8px)}12%,70%{opacity:1;transform:none}100%{opacity:0}}
-#arSb,#arTb{position:absolute;border:1px solid rgba(255,255,255,.32);background:rgba(10,14,17,.62);color:#fff;border-radius:4px;font-family:"Barlow Condensed",sans-serif;z-index:5;min-height:0}
+#arSb{position:absolute;border:1px solid rgba(255,255,255,.32);background:rgba(10,14,17,.62);color:#fff;border-radius:4px;font-family:"Barlow Condensed",sans-serif;z-index:5;min-height:0}
 #arSb{left:calc(50% - 62px);width:124px;top:calc(78px + var(--sat,0px));padding:5px 0 4px;display:none;line-height:1}#arSb.on{display:block;border-color:#f4d27a;background:rgba(96,70,14,.82)}#arSb span{font-weight:700;font-size:16px;letter-spacing:.04em}#arSb small{display:block;font-size:12px;font-weight:600;color:#ffe6a6;margin-top:2px}
-#arTb{right:calc(var(--mmw) + 16px + var(--sar,0px));top:calc(119px + var(--sat,0px));width:32px;height:32px;padding:6px;display:grid;place-items:center}#arTb svg{width:19px;height:19px}#arTb.on{background:#f4d27a;color:#17130a}
-body.kf:not(.pcB) #arTb,body.kf:not(.pcB) #arSb{pointer-events:none}body.kf:not(.pcB) #arTb{display:none}body.kf #arSb span::after{content:" [B]"}
+body.kf:not(.pcB) #arSb{pointer-events:none}body.kf #arSb span::after{content:" [B]"}
 body.izle #arSb{display:none!important}
 #arB{position:absolute;left:50%;top:24%;transform:translate(-50%,-8px);opacity:0;pointer-events:none;text-align:center;padding:9px 46px 11px;font-family:"Barlow Condensed",sans-serif;color:#fff;background:linear-gradient(90deg,transparent,rgba(8,11,14,.84) 16%,rgba(8,11,14,.84) 84%,transparent);transition:opacity .2s,transform .2s;z-index:6;min-width:min(440px,70vw)}#arB.on{opacity:1;transform:translate(-50%,0)}
 #arB h2{margin:0;font-size:29px;line-height:32px;color:var(--t);font-weight:700}#arB p{margin:1px 0 0;font-size:16px}#arB small{display:block;font-size:14px;color:#e6dcc0;margin-top:3px}#arB .y{color:#f4d27a;font-weight:700}

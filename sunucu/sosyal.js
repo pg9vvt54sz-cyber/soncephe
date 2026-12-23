@@ -8,6 +8,8 @@ const metin = v => { const s = String(v ?? '').replace(TEMIZ, ' ').replace(/\s+/
 const cift = (a, b) => a < b ? a + '_' + b : b + '_' + a;
 
 const KDM = require('./kademe.js');
+// liderin yeniden davet ettiği kişi, atıldığı takıma geri dönebilir
+const r_atilan = (r, g, d) => { if (r && r.lider === g) r.atilan?.delete(d); };
 class Sosyal {
   // C: H (hesaplar), acik (gid→bağlantı), send, arkadas(a,b), yeniden(gid)
   constructor(veri, C) { this.C = C; this.f = path.join(veri, 'sosyal.json'); this.yf = path.join(veri, 'yetki.json'); this.gm = []; this.dm = new Map(); this.k = new Map(); this.no = 1; this.zar = null; this.gor = new Set(); this.gorT = 0;
@@ -19,8 +21,10 @@ class Sosyal {
   ad(g) { const a = this.C.H.gid.get(g); return a?.prof?.name || a?.ad || 'Oyuncu'; }
 
   // ---- görme yetkisi: yalnız sunucudaki yetki.json (node yetki.js ver <kullanıcı adı>)
-  yetkiOku() { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; let y = {}; try { y = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch {} const k = a => new Set((Array.isArray(a) ? a : []).filter(x => GID.test(x))); this.gor = k(y.gor); this.oz = k(y.ozel); } }
+  yetkiOku() { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; let y = {}; try { y = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch {} const k = a => new Set((Array.isArray(a) ? a : []).filter(x => GID.test(x))); this.gor = k(y.gor); this.oz = k(y.ozel); this.yon = k(y.yonetici); } }
   gorur(g) { this.yetkiOku(); return this.gor.has(g); }
+  yonetici(g) { this.yetkiOku(); return !!this.yon?.has(g); } // ban ve eşya gönderme (yonet.js)
+  ozelVer(g) { try { let v = {}; try { v = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch (e) { if (e.code !== 'ENOENT') throw e; } if (!Array.isArray(v.ozel)) { v.ozel = []; v.ozelIlk ||= []; } if (!v.ozel.includes(g)) v.ozel.push(g); const t = this.yf + '.tmp'; fs.writeFileSync(t, JSON.stringify(v), { mode: 0o640 }); fs.renameSync(t, this.yf); this.gorT = 0; return true; } catch (e) { console.error('yetki.json yazılamadı', e.message); return false; } }
   ozelMi(g) { this.yetkiOku(); return !!this.oz?.has(g); } // özel araç, silah ve sandık desenleri açık olan hesaplar
 
   // ---- maç başlayınca gerçek oyuncular birbirinin "son oynananlar" listesine girer
@@ -32,18 +36,21 @@ class Sosyal {
   // istemciden gelen istek; ack(ok, kod, mesaj, veri)
   mesaj(c, m, ack) { const { H, acik, send } = this.C, g = c.gid, k = this.kisi(g), hata = (a, b) => ack(false, a, b);
     switch (m.is) {
-      case 'al': return ack(true, null, null, { gm: this.gm.filter(q => !k.eng.includes(q.f)), dm: this.ozel(g), ...this.liste(g) });
+      case 'al': return ack(true, null, null, { gm: this.gm.filter(q => !k.eng.includes(q.f)), gmOk: k.ok.global, dm: this.ozel(g), ...this.liste(g) });
       case 'liste': return ack(true, null, null, this.liste(g));
       case 'gonder': { const s = metin(m.m); if (!s) return hata('bos', 'Mesaj boş');
         if (m.kime === 'global') { if (H.dolu('yg' + g, 6, 30000)) return hata('hiz', 'Çok hızlı yazıyorsun, biraz bekle'); const e = this.gm.at(-1); if (e && e.f === g && e.m === s) return hata('ayni', 'Aynı mesajı üst üste gönderemezsin'); H.art('yg' + g, 30000); const q = { i: this.no++, f: g, n: c.kisi?.n || this.ad(g), m: s, t: Date.now() }; this.gm.push(q); if (this.gm.length > GENEL) this.gm.shift(); for (const o of acik.values()) if (!o.mac && !this.k.get(o.gid)?.eng.includes(g)) send(o, { t: 'yz', k: 'msg', kime: 'global', q }); this.yaz(); return ack(true); }
         const d = String(m.kime || ''); if (!GID.test(d) || d === g || !H.gid.has(d)) return hata('yok', 'Oyuncu bulunamadı'); if (this.engelli(g, d) || !this.C.arkadas(g, d)) return hata('arkadas', 'Yalnız arkadaşlarına mesaj gönderebilirsin'); if (H.dolu('yo' + g, 20, 20000)) return hata('hiz', 'Çok hızlı yazıyorsun, biraz bekle'); H.art('yo' + g, 20000);
         const ck = cift(g, d); let L = this.dm.get(ck); if (!L) { this.dm.set(ck, L = []); const B = [...this.dm.entries()].filter(([x]) => x.includes(g)); if (B.length > KISI_OZEL) { B.sort((a, b) => (a[1].at(-1)?.t || 0) - (b[1].at(-1)?.t || 0)); for (const [x, l] of B) if (l.length) { this.dm.delete(x); break; } } }
         const q = { i: this.no++, f: g, m: s, t: Date.now() }; L.push(q); if (L.length > OZEL) L.shift(); const hedef = acik.get(d); if (hedef) send(hedef, { t: 'yz', k: 'msg', kime: g, ad: c.kisi?.n || this.ad(g), q }); send(c, { t: 'yz', k: 'msg', kime: d, ad: this.ad(d), q }); this.yaz(); return ack(true); }
-      case 'okundu': { const d = String(m.kim || ''), L = GID.test(d) && this.dm.get(cift(g, d)); if (L?.length) { k.ok[d] = L.at(-1).i; this.yaz(); } return ack(true); }
+      // okundu bilgisi hesapta durur (cihaz değişse de geçerli) ve yalnız ileri gider. i: istemcinin gördüğü son mesaj; yoksa kanalın son mesajı
+      case 'okundu': { const gl = m.kim === 'global', d = gl ? 'global' : String(m.kim || ''), L = gl ? this.gm : GID.test(d) && this.dm.get(cift(g, d)), son = L?.length ? L.at(-1).i : 0; if (son) { const i = Number.isInteger(m.i) ? Math.min(son, m.i) : son; if (i > (k.ok[d] || 0)) { k.ok[d] = i; this.yaz(); } } return ack(true); }
       case 'engel': { const d = String(m.gid || ''); if (!GID.test(d) || d === g || !H.gid.has(d)) return hata('yok', 'Oyuncu bulunamadı'); k.eng = k.eng.filter(e => e !== d); if (m.ac) { if (k.eng.length >= 100) return hata('sinir', 'Engel listen dolu'); k.eng.unshift(d); } this.yaz(); this.C.yeniden(g); this.C.yeniden(d); return ack(true, null, null, this.liste(g)); }
       // son oynanan birine takım daveti (arkadaş davetleri kartlar üzerinden gider)
-      case 'davet': { const d = String(m.gid || ''), o = GID.test(d) && acik.get(d); if (!o || this.engelli(g, d)) return hata('yok', 'Oyuncu şu an çevrim içi değil'); if (o.mac) return hata('macta', 'Oyuncu şu an maçta'); if (!k.son.some(s => s.g === d) && !this.C.arkadas(g, d)) return hata('yok', 'Bu oyuncuya davet gönderilemez'); const oda = [...c.rooms][0]; if (!oda) return hata('takim', 'Önce takım kurulmalı'); if (H.dolu('dv' + g + d, 3, 60000) || H.dolu('dv' + g, 12, 60000)) return hata('hiz', 'Az önce davet gönderdin, biraz bekle'); H.art('dv' + g + d, 60000); H.art('dv' + g, 60000); send(o, { t: 'yz', k: 'davet', g, n: c.kisi?.n || this.ad(g), sq: oda.slice(6) }); return ack(true); }
-      case 'devret': { const r = this.C.oda(c); if (!r || r.lider !== g) return hata('lider', 'Liderliği yalnız takım lideri devredebilir'); const o = [...r].find(q => q.gid === m.gid && q !== c); if (!o) return hata('yok', 'Bu oyuncu takımda değil'); r.lider = o.gid; for (const q of r) send(q, { t: 'yz', k: 'lider', g: o.gid }); return ack(true); }
+      case 'davet': { const d = String(m.gid || ''), o = GID.test(d) && acik.get(d); if (!o || this.engelli(g, d)) return hata('yok', 'Oyuncu şu an çevrim içi değil'); if (o.mac) return hata('macta', 'Oyuncu şu an maçta'); if (!k.son.some(s => s.g === d) && !this.C.arkadas(g, d)) return hata('yok', 'Bu oyuncuya davet gönderilemez'); const oda = [...c.rooms][0]; if (!oda) return hata('takim', 'Önce takım kurulmalı'); if (H.dolu('dv' + g + d, 3, 60000) || H.dolu('dv' + g, 12, 60000)) return hata('hiz', 'Az önce davet gönderdin, biraz bekle'); H.art('dv' + g + d, 60000); H.art('dv' + g, 60000); r_atilan(this.C.oda(c), g, d); send(o, { t: 'yz', k: 'davet', g, n: c.kisi?.n || this.ad(g), sq: oda.slice(6) }); return ack(true); }
+      case 'devret': { const r = this.C.oda(c); if (!r || r.lider !== g) return hata('lider', 'Liderliği yalnız takım lideri devredebilir'); const o = [...r].find(q => q.gid === m.gid && q !== c); if (!o) return hata('yok', 'Bu oyuncu takımda değil'); r.lider = o.gid; r.donus = null; for (const q of r) send(q, { t: 'yz', k: 'lider', g: o.gid }); return ack(true); }
+      // odadan atma: yalnız takım lideri. Atılan kişi lider yeniden davet edene kadar aynı takıma giremez.
+      case 'at': { const r = this.C.oda(c); if (!r || r.lider !== g) return hata('lider', 'Odadan yalnız takım lideri çıkarabilir'); const o = [...r].find(q => q.gid === m.gid && q !== c); if (!o) return hata('yok', 'Bu oyuncu takımda değil'); if (o.mac) return hata('macta', 'Oyuncu şu an maçta; maç bitince çıkarabilirsin'); this.C.odadanAt(o, r); const n = c.kisi?.n || this.ad(g), on = o.kisi?.n || this.ad(o.gid); send(o, { t: 'yz', k: 'atildi', g, n }); for (const q of r) send(q, { t: 'yz', k: 'cikti', g: o.gid, n: on }); return ack(true); }
     } return hata('is', 'Bilinmeyen istek'); }
 }
 module.exports = { Sosyal, metin };

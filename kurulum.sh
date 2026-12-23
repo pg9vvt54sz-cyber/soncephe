@@ -37,7 +37,7 @@ if [ -n "$(ls -A "$TARGET/sunucu/veri" 2>/dev/null)" ]; then
   if tar -C "$TARGET/sunucu" --warning=no-file-changed --exclude='veri/sunucu.log' -czf "$YD/hesaplar-$(date +%Y%m%d-%H%M%S).tar.gz" veri || [ $? = 1 ]; then echo "Hesaplar yedeklendi: $YD"; else echo "HATA: hesaplar yedeklenemedi, kurulum durduruldu (oyun çalışmaya devam ediyor)."; exit 1; fi
   ls -1t "$YD"/hesaplar-*.tar.gz | tail -n +6 | while read -r E; do rm -f -- "$E"; done
 fi
-if [ "$SRC" != "$TARGET" ]; then rsync -a --delete --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' --exclude '/web/paket.json' "$SRC"/ "$TARGET"/; fi
+if [ "$SRC" != "$TARGET" ]; then rsync -a --delete --delay-updates --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' --exclude '/web/paket.json' --exclude '/web/indir' "$SRC"/ "$TARGET"/; fi
 # Uygulamaların (APK, IPA, EXE) parçalı güncellemesi için kaynak listesi: her dosyanın yolu, boyutu ve SHA-256 özeti
 node "$TARGET/sunucu/paket_uret.js" "$TARGET/web" "$(cat "$TARGET/uygulama/surum.txt" 2>/dev/null | tr -d ' \r\n')" || echo "UYARI: kaynak listesi üretilemedi (oyun çalışır, uygulamalar güncelleme almaz)"
 cd "$TARGET/sunucu" && npm install --omit=dev --no-audit --no-fund
@@ -72,6 +72,7 @@ else
   echo "UYARI: systemd yok; sunucu arka planda başlatılıyor (yeniden başlatmada elle: bash $TARGET/sunucu/baslat.sh)"
   printf '#!/bin/sh\nsu -s /bin/sh soncephe -c "cd %s/sunucu && PORT=%s HOST=%s nohup node server.js >> veri/sunucu.log 2>&1 &"\n' "$TARGET" "$PORT" "$BIND" > "$TARGET/sunucu/baslat.sh"
   pkill -f "$TARGET/sunucu/server.js" 2>/dev/null || true
+  for _ in $(seq 60); do pgrep -f "$TARGET/sunucu/server.js" >/dev/null || break; sleep .5; done # eski süreç hesapları yazıp kapansın, sonra yenisi okusun
   su -s /bin/sh soncephe -c "cd $TARGET/sunucu && PORT=$PORT HOST=$BIND nohup node $TARGET/sunucu/server.js >> veri/sunucu.log 2>&1 &"
 fi
 
@@ -104,10 +105,21 @@ $DOMAIN {
 	handle {
 		root * $TARGET/web
 		header X-Content-Type-Options nosniff
-		@kisa not path /mj/* /m/* /s/* /img/* /lib/*
-		header @kisa Cache-Control no-cache
-		@uzun path /mj/* /m/* /s/* /img/* /lib/*
-		header @uzun Cache-Control "public, max-age=604800"
+		# Kod 'private': aradaki CDN (Cloudflare vb.) saklamaz ve süresini değiştirmez; yoksa oyuncular güncellemeden sonra saatlerce eski oyunu görür
+		@belge path / *.html /sw.js
+		header @belge Cache-Control "no-cache, no-transform"
+		@kod not path / *.html /sw.js /mj/* /m/* /s/* /img/*
+		header @kod Cache-Control "private, no-cache"
+		@surumlu {
+			path /mj/* /m/* /s/* /img/*
+			query v=*
+		}
+		header @surumlu Cache-Control "public, max-age=604800"
+		@surumsuz {
+			path /mj/* /m/* /s/* /img/*
+			not query v=*
+		}
+		header @surumsuz Cache-Control "public, no-cache"
 		header /sw.js Service-Worker-Allowed /
 		@uyg header_regexp Origin ^(soncephe://oyun|capacitor://localhost|ionic://localhost|https?://localhost)\$
 		header @uyg Access-Control-Allow-Origin {http.request.header.Origin}
@@ -169,9 +181,19 @@ echo "==> Kontrol"
 curl -fsS "http://127.0.0.1:$PORT/saglik" && echo
 # "görme" yetkisi: yalnız bir kez ve yalnız bu adla kayıtlı hesap varsa verilir. Geri almak: node sunucu/yetki.js al Ali
 (cd "$TARGET/sunucu" && node yetki.js ilk Ali) || true
+# oyun içi yönetim (ban, eşya gönderme): yalnız bir kez ve yalnız bu adla kayıtlı hesap varsa. Geri almak: node sunucu/yetki.js yonetici al Ali
+(cd "$TARGET/sunucu" && node yetki.js yoneticiilk Ali) || true
 # özel araçlar ve desenler: yalnız bu adlarla kayıtlı hesaplara, ad başına bir kez. Geri almak: node sunucu/yetki.js ozel al Esma
 (cd "$TARGET/sunucu" && node yetki.js ozelilk Ali Esma) || true
 IP="$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
+# Android uygulaması: hazır kabuk + güncel oyun, bu sunucudaki sabit anahtarla imzalanır (arka planda, düşük öncelikle; oyun beklemez). İstemiyorsan: APK=0
+if [ "${APK:-1}" = 1 ] && [ -s "$TARGET/uygulama/kabuk/android.kabuk" ]; then
+  if [ -n "$DOMAIN" ]; then APK_SUNUCU="wss://$DOMAIN/ws"; APK_SAYFA="https://$DOMAIN/indir/index.html"; else APK_SUNUCU="ws://$IP:$PORT/ws"; APK_SAYFA="http://$IP:$PORT/indir/index.html"; fi
+  APK_KOMUT="exec nice -n 19 bash $TARGET/apk_paketle.sh $APK_SUNUCU"
+  if [ -d /run/systemd/system ] && command -v systemd-run >/dev/null; then systemctl reset-failed soncephe-apk 2>/dev/null || true; systemd-run --quiet --collect --unit=soncephe-apk --property=IOSchedulingClass=idle --property=StandardOutput=append:/var/log/soncephe-apk.log --property=StandardError=append:/var/log/soncephe-apk.log /bin/bash -c "$APK_KOMUT" 2>/dev/null || (setsid nohup bash -c "$APK_KOMUT" >> /var/log/soncephe-apk.log 2>&1 &)
+  else (setsid nohup bash -c "$APK_KOMUT" >> /var/log/soncephe-apk.log 2>&1 &); fi
+  echo; echo "Android uygulaması arka planda hazırlanıyor (1-3 dakika): $APK_SAYFA"; echo "  Günlük: /var/log/soncephe-apk.log    İmza anahtarı: /etc/soncephe/apk (yedekle, kimseyle paylaşma)"
+fi
 echo
 if [ -n "$DOMAIN" ]; then echo "Hazır: https://$DOMAIN   (SSL sertifikası ilk açılışta birkaç saniye sürebilir)"; else echo "Hazır: http://$IP:$PORT"; echo "Not: iPhone'da ana ekrana tam ekran uygulama olarak eklemek ve jiroskop için HTTPS gerekir: sudo bash kurulum.sh alan.adin.com"; fi
 if [ -d /run/systemd/system ]; then echo "Kayıtlar: journalctl -u soncephe -f    Yeniden başlat: systemctl restart soncephe"; else echo "Kayıtlar: $TARGET/sunucu/veri/sunucu.log"; fi

@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Son Cephe</title>
+<meta name="sc-surum" content="505d5102e9d3417e">
+<script>/* Yalnız tarayıcı: sunucudaki sürüm değiştiyse eski kod kopyaları (tarayıcı önbelleği, CDN) kullanılmadan önce yenilenir, sonra sayfa bir kez yeniden açılır. Sürümü paket_uret.js yazar. */
+(function () { try {
+  var s = document.querySelector('meta[name=sc-surum]').content, L = localStorage, O = sessionStorage, A = 'sc_kod'; if (!s || !/^https?:$/.test(location.protocol) || window.Capacitor || window.SC_KABUK || window.top !== window || /^\/(o|oyun)\//.test(location.pathname) || L.getItem(A) === s) return;
+  if (!L.length) { L.setItem(A, s); return; } if (O.getItem('sc_kod_d') === s) return; O.setItem('sc_kod_d', s); // ilk kez gelen oyuncuda eski kopya yoktur; başarısız olursa da oyun açılır, sonraki açılışta yine denenir
+  window.stop(); var g = document.body || document.documentElement.appendChild(document.createElement('body')), y = document.createElement('div'), bitti = 0; y.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0d0f12;color:#e8b23a;font:700 18px system-ui,sans-serif'; y.textContent = 'Oyun yenileniyor…'; g.appendChild(y);
+  var ac = function () { if (!bitti) { bitti = 1; location.reload(); } }; setTimeout(ac, 25000);
+  fetch('paket.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (p) { var D = Object.keys(p.dosyalar).filter(function (k) { return !/^(mj|m|s|img)\//.test(k) && k !== 'index.html'; }).concat('config.js'), n = 0, i = 0;
+    function sira() { if (i >= D.length || bitti) return; return fetch(D[i++], { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.url + ' ' + r.status); return r.arrayBuffer(); }).then(function () { y.textContent = 'Oyun yenileniyor… %' + Math.round(++n / D.length * 100); return sira(); }); }
+    var W = []; for (var j = 0; j < 12; j++) W.push(sira()); return Promise.all(W); }).then(function () { L.setItem(A, s); }).catch(function (e) { console.warn('yenileme', e); })
+    .then(function () { var w = navigator.serviceWorker; if (!w) return; return Promise.race([w.getRegistration().then(function (r) { return r && r.update().then(function () { var k = r.installing || r.waiting; return k && new Promise(function (t) { k.addEventListener('statechange', function () { if (k.state === 'activated' || k.state === 'redundant') t(); }); }); }); }), new Promise(function (t) { setTimeout(t, 5000); })]); }).catch(function () {}).then(ac);
+} catch (e) { console.warn(e); } })()</script>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14171b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -265,7 +277,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <link rel="stylesheet" href="stil26arac.css">
 <link rel="stylesheet" href="stil26d.css">
 <link rel="stylesheet" href="stil27b.css">
-<link rel="stylesheet" href="stil26h.css"><link rel="stylesheet" href="stil27.css"><link rel="stylesheet" href="stil27arena.css"><link rel="stylesheet" href="stil29rank.css"><link rel="stylesheet" href="stil29durbun.css">
+<link rel="stylesheet" href="stil26h.css"><link rel="stylesheet" href="stil27.css"><link rel="stylesheet" href="stil27arena.css"><link rel="stylesheet" href="stil29rank.css"><link rel="stylesheet" href="stil29durbun.css"><link rel="stylesheet" href="stil31guncelle.css"><link rel="stylesheet" href="stil31silah.css"><link rel="stylesheet" href="stil31lobi.css"><link rel="stylesheet" href="stil31yonetim.css"><link rel="stylesheet" href="stil31mac.css"><link rel="stylesheet" href="stil31hareket.css">
 </head>
 <body>
 <script>/* ilk kareden itibaren yatay: ayrıntı yatay.js */(function(){var w=innerWidth,h=innerHeight,d=(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)&&h>w*1.05,W=d?h:w,H=d?w:h,r=document.documentElement.style;r.setProperty('--vw',W/100+'px');r.setProperty('--vh',H/100+'px');r.setProperty('--ew',w+'px');var c=document.body.classList;if(d)c.add('don');if(H<=450)c.add('kisa');if(H<=450||W<=700)c.add('dar')})()</script>
@@ -311,7 +323,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <canvas class="mm p" id="mm" width="300" height="300"></canvas>
   <button class="ib p serbest" id="pauseBtn" aria-label="Ayarlar"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20.600 4h6.800l1 5.200c1.400.4 2.700 1 3.900 1.700l4.400-3 4.800 4.800-3 4.400c.7 1.200 1.300 2.500 1.700 3.900l5.200 1v6.800l-5.200 1c-.4 1.400-1 2.700-1.700 3.900l3 4.400-4.800 4.800-4.400-3c-1.200.7-2.500 1.300-3.900 1.700l-1 5.200h-6.800l-1-5.200c-1.400-.4-2.700-1-3.900-1.700l-4.400 3-4.800-4.800 3-4.400c-.7-1.200-1.300-2.500-1.700-3.900l-5.200-1V22l5.200-1c.4-1.400 1-2.700 1.700-3.900l-3-4.400 4.800-4.800 4.400 3c1.200-.7 2.500-1.300 3.900-1.700zM24 17.500a7.900 7.900 0 1 0 0 15.800 7.900 7.900 0 0 0 0-15.800z" fill="currentColor" stroke="none" fill-rule="evenodd"/></svg></button>
   <button class="ib p serbest" id="bSpk" aria-label="Hoparlör"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17.500h8.500L24 8.500v31l-10.500-9H5z" fill="currentColor" stroke="none"/><g class="w"><path d="M30 17.500a9 9 0 0 1 0 13M35.500 12a17 17 0 0 1 0 24" stroke-width="2.8"/></g><g class="mute"><path d="M31 18.500l11 11M42 18.500l-11 11" stroke-width="2.8"/></g></svg></button>
-  <div id="sesMenu"></div><div id="sesSec"></div><button id="takipB" class="tc" aria-label="Takip et"></button>
+  <div id="sesMenu"></div><div id="sesSec"></div><div id="takipB" class="tc" role="group" aria-label="Takım: takip et"></div>
   <div id="adimH" aria-hidden="true"></div>
   <button class="ib p serbest" id="bMic" aria-label="Mikrofon"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M24 4a6.500 6.500 0 0 1 6.500 6.500v12a6.500 6.500 0 0 1-13 0v-12A6.500 6.500 0 0 1 24 4z" fill="currentColor" stroke="none"/><path d="M11.500 21.500a12.500 12.500 0 0 0 25 0M24 34v8M16.500 43h15" stroke-width="2.8"/><path class="kap" d="M8 6l32 36" stroke="#ff6a5c" stroke-width="3.4"/></svg></button>
   <div class="feed" id="feed"></div>

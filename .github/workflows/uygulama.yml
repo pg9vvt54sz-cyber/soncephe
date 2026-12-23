@@ -79,12 +79,28 @@ jobs:
           npx cap add android
           bash android_ayarla.sh
           npx cap sync android
+      # Oyunculara verilecek APK burada DEĞİL sunucuda hazırlanır (kurulum.sh → apk_paketle.sh → https://alan.adin/indir/index.html): üstüne kurulabilmesi için hep aynı anahtarla imzalanmalıdır.
+      # Bu makine her seferinde yeni bir deneme anahtarı üretir. Aynı anahtarı kullansın istersen depo ayarlarında iki gizli değer tanımla (asla dosyaya yazma):
+      # ANDROID_ANAHTAR = /etc/soncephe/apk/anahtar.p12 dosyasının base64'ü, ANDROID_PAROLA = /etc/soncephe/apk/parola dosyasının içeriği
       - name: Derle (APK)
         working-directory: uygulama/android
+        env:
+          ANAHTAR: ${{ secrets.ANDROID_ANAHTAR }}
+          PAROLA: ${{ secrets.ANDROID_PAROLA }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SON_CEPHE.apk"
+          if [ -n "$ANAHTAR" ] && [ -n "$PAROLA" ]; then
+            ./gradlew assembleRelease -x lintVitalRelease --no-daemon
+            A="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; umask 077
+            printf '%s' "$ANAHTAR" | base64 -d > "$RUNNER_TEMP/a.p12"
+            "$A/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/h.apk"
+            "$A/apksigner" sign --ks "$RUNNER_TEMP/a.p12" --ks-type PKCS12 --ks-key-alias soncephe --ks-pass env:PAROLA --out "$GITHUB_WORKSPACE/SON_CEPHE.apk" "$RUNNER_TEMP/h.apk"
+            rm -f "$RUNNER_TEMP/a.p12"
+          else
+            echo "::warning::Bu APK geçici deneme anahtarıyla imzalı: sunucudaki uygulamanın üstüne kurulmaz ve kendini yenileyemez. Oyunculara /indir/index.html sayfasını ver."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/SON_CEPHE.apk"
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: SonCephe_Android

@@ -1,0 +1,13 @@
+/* Yeni sürüm ekranı (surum.js) */
+#surumE{position:fixed;inset:0;z-index:150;display:flex;align-items:center;justify-content:center;padding:14px max(14px,env(safe-area-inset-right)) 14px max(14px,env(safe-area-inset-left));background:rgba(6,8,10,.72);animation:surumG .2s ease-out}
+#surumE>div{width:min(420px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:20px 24px;border-radius:5px;background:rgba(18,22,25,.97);border-top:2px solid #e2ad36;color:#e9ecef;text-align:center}
+#surumE img{width:42px;height:42px;object-fit:contain}
+#surumE h2{margin:6px 0 4px;font:700 22px/1.15 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.02em;color:#fff}
+#surumE p{margin:0 0 16px;font:500 13px/1.45 Barlow,system-ui,sans-serif;color:#c3c9cf}
+#surumE .surumD{display:flex;justify-content:center;gap:10px}
+#surumE button{min-height:40px;padding:0 18px;border:0;border-radius:3px;background:rgba(255,255,255,.12);color:#fff;font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em;cursor:pointer}
+#surumE button.gold{background:#e2ad36;color:#1a1306;min-width:150px}
+#surumE button:disabled{opacity:.6}
+@media (max-height:340px){#surumE img{display:none}#surumE>div{padding:12px 18px}#surumE p{margin-bottom:10px;font-size:12px}}
+@keyframes surumG{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){#surumE{animation:none}}

@@ -1,0 +1,9 @@
+/* v31 silah: ateş düğmesinin üç hâli (silah / yumruk / bıçak). Düzenleyicide her zaman asıl simgeler ve bütün düğmeler görünür */
+.tb .elY,.tb .elB,.tb .elS{display:none}
+body.m-yumruk:not(.editing) :is(#bFire,#bFire2)>.ic:not(.elY),body.m-bicak:not(.editing) :is(#bFire,#bFire2)>.ic:not(.elB),body.m-bicak:not(.editing) #bAim>.ic:not(.elS){display:none}
+body.m-yumruk:not(.editing) :is(#bFire,#bFire2)>.elY,body.m-bicak:not(.editing) :is(#bFire,#bFire2)>.elB,body.m-bicak:not(.editing) #bAim>.elS{display:block}
+.tb.fire .elY{width:62%;height:62%;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}.tb#bAim .elS{width:70%;height:70%}
+body.m-yumruk:not(.editing) :is(#bAim,#bScope,#bYan,#zmK),body.m-bicak:not(.editing) :is(#bScope,#bYan,#zmK){display:none!important}
+/* envanter: seçilen desenin efekti */
+#sayfa .esyaAlt .dsEf{flex:none;width:112px;height:33px;border-radius:3px;background:linear-gradient(90deg,rgba(0,0,0,.55),rgba(0,0,0,.25));border:1px solid rgba(255,255,255,.12)}
+#sayfa .esyaAlt .dsEfY{color:var(--gold2,#ffcf57);opacity:.95}

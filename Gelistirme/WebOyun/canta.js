@@ -5,7 +5,7 @@ import { durbunMu } from './durbun.js';
 
 // ad, ağırlık (çanta puanı), kart görseli, açıklama
 export const ESYA = {
-  bandaj: ['Bandaj', 2, 'diger_Bandaj', '2,5 sn · +15 can'], med: ['İlk yardım çantası', 10, 'diger_Ilkyardim_Kutu', '4 sn · +60 can'], enerji: ['Enerji içeceği', 4, 'diger_Enerji_Icecegi', '3 sn · 40 sn boyunca yavaş iyileşme ve %5 hız'],
+  bandaj: ['Bandaj', 2, 'diger_Bandaj', '2,5 sn · +15 can'], med: ['İlk yardım çantası', 10, 'diger_Ilkyardim_Kutu', '4 sn · +60 can'], enerji: ['Enerji içeceği', 4, 'diger_Enerji_Icecegi', '3 sn · enerji barını doldurur: 100 sn boyunca can yavaşça dolar, hız artar'],
   nade: ['El bombası', 12, 'bomba_ElBombasi', 'Bomba butonuyla atılır'], sis: ['Sis bombası', 8, 'bomba_Sis', '7 sn görüşü kapatan sis perdesi'],
   susturucu: ['Susturucu', 8, 'ek_susturucu', 'Atış yeri haritada görünmez, ses kısılır'], telafi: ['Kompansatör', 8, 'ek_telafi', 'Geri tepme −%22'], alev: ['Alev gizleyen', 6, 'ek_alev', 'Namlu alevi küçülür, dağılma −%10'],
   dikey: ['Dikey kabza', 6, 'ek_dikey', 'Geri tepme −%15'], acili: ['Açılı kabza', 6, 'ek_acili', 'Dağılma −%12'],

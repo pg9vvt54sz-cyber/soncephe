@@ -15,8 +15,10 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   cp kaynak/android/ic_launcher-$d.png "$RES/mipmap-$d/ic_launcher_round.png"
 done
 # güncellenen dosyaları uygulama klasöründen okuyan kabuk (yerel/android)
-cp yerel/android/MainActivity.java yerel/android/KaynakYolu.java android/app/src/main/java/com/soncephe/oyun/
-# telefonda görünen sürüm: surum.txt (ör. 28.0-1 → 28.0-1, kod 280001)
-node -e "const fs=require('fs'),f='android/app/build.gradle',v=fs.readFileSync('surum.txt','utf8').trim(),n=(v.match(/\d+/g)||[1]).map(Number);let s=fs.readFileSync(f,'utf8').replace(/versionCode \d+/,'versionCode '+((n[0]||1)*10000+(n[1]||0)*1000+(n[2]||0))).replace(/versionName \"[^\"]*\"/,'versionName \"'+v+'\"');fs.writeFileSync(f,s)"
+cp yerel/android/*.java android/app/src/main/java/com/soncephe/oyun/
+# uygulama içinden APK güncelleme: kurulum ekranına yalnız files/apk klasörü gösterilir
+cp yerel/android/file_paths.xml "$RES/xml/file_paths.xml"
+# telefonda görünen sürüm: surum.txt (ör. 31.0-1 → 31.0-1, kod 31000001)
+node -e "const fs=require('fs'),f='android/app/build.gradle',v=fs.readFileSync('surum.txt','utf8').trim(),n=(v.match(/\d+/g)||[1]).map(Number);let s=fs.readFileSync(f,'utf8').replace(/versionCode \d+/,'versionCode '+((n[0]||1)*1000000+(n[1]||0)*1000+(n[2]||0))).replace(/versionName \"[^\"]*\"/,'versionName \"'+v+'\"');fs.writeFileSync(f,s)"
 rm -f "$MF.bak" "$ST.bak"
 echo "Android ayarları tamam"

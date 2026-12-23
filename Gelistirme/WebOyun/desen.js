@@ -39,12 +39,17 @@ const YALNIZ_KASA = { altin: { ad: 'Altın', c: ['#ffd54f', '#4a2f05'], m: .8, r
 export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? 0;
 const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { b: 'bronz', g: 'gumus', a: 'altin', p: 'platin', e: 'elmas', t: 'tac', s: 'as', u: 'asusta', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
 export const sartYazi = s => s.oz ? 'Özel desen' : s.kd ? `${GRAD[s.kd]} kademe` : s.sv ? `Seviye ${s.sv}` : 'Herkese açık';
-export const acikMi = (s, p, oz) => !!oz || (s.oz ? false : s.kd ? kilitAcik(s.kd, p) : s.sv ? (p.level || 1) >= s.sv : true);
+// hk: yöneticinin bu hesaba gönderdiği eşyalar (sunucu/yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
+for (const [h, T] of [['d', DESEN], ['k', KASA], ['b', BICAK], ['e', ELDIVEN]]) for (const id in T) T[id].sart = { ...T[id].sart, hk: h + '.' + id };
+export const kilitliMi = s => !!(s.oz || s.kd || s.sv);
+export const acikMi = (s, p, oz) => !!oz || !!p?.hk?.includes(s.hk) || (s.oz ? false : s.kd ? kilitAcik(s.kd, p) : s.sv ? (p.level || 1) >= s.sv : true);
 // kısa kod ↔ seçim
 export function kodla(p, oz) { let s = ''; for (const g of SIRA) { const d = DESEN[p.sd?.[g]]; s += d && acikMi(d.sart, p, oz) ? d.k : '-'; } const k = KASA[p.sk]; return s + (k && acikMi(k.sart, p, oz) ? k.k : '-') + (CK[cerGor(p).split('.')[0]] || '-') + bicakKod(p, oz); }
 function bicakKod(p, oz) { const b = BICAK[p.bm], d = DESEN[p.sd?.Bicak], e = ELDIVEN[p.ed]; return (b && p.bm !== 'komando' && acikMi(b.sart, p, oz) ? b.k : '-') + (d && acikMi(d.sart, p, oz) ? d.k : '-') + (e && acikMi(e.sart, p, oz) ? e.k : '-'); }
 export const kodDuz = s => typeof s === 'string' && /^[a-zA-Z-]{10}([a-zA-Z-]{3})?$/.test(s) ? s : '';
-export const silahDesen = (ds, ad) => DH[ds?.[SIRA.indexOf(ad)]] || '', kasaDesen = h => KH[h] || '', cerDesen = ds => CH[ds?.[9]] || '', harfDesen = h => DH[h] || '', bicakDesen = ds => DH[ds?.[11]] || '', eldivenId = ds => EH[ds?.[12]] || '', oldurenDesen = (ds, silah, tur) => tur === 'bicak' ? bicakDesen(ds) : silahDesen(ds, silah);
+// ölüm sandığının desen harfi: ölenin sandığı, yoksa elindeki silahın deseni; ikisi de yoksa öldürenin sandığı (sunucudaki sandikHarf ile aynı)
+export const sandikHarf = (ds, silah, kimDs) => { const q = i => { const h = i >= 0 && ds?.[i]; return h && h !== '-' ? h : ''; }; return q(8) || q(SIRA.indexOf(silah)) || kimDs?.[8] || '-'; };
+export const silahDesen = (ds, ad) => DH[ds?.[SIRA.indexOf(ad)]] || '', kasaDesen = h => KH[h] || '', cerDesen = ds => CH[ds?.[9]] || '', harfDesen = h => DH[h] || '', bicakDesen = ds => DH[ds?.[11]] || '', eldivenId = ds => EH[ds?.[12]] || '', oldurenDesen = (ds, silah, tur) => tur === 'yumruk' ? eldivenId(ds) : tur === 'bicak' ? bicakDesen(ds) : silahDesen(ds, silah);
 
 // ---------------------------------------------------------------- desen çizimi: renk tuvali + ışıma tuvali (gri)
 const W = 1024, H = 512, TAU = Math.PI * 2, rng = s => () => { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; return ((s ^ s >>> 14) >>> 0) / 4294967296; };
@@ -114,17 +119,18 @@ export function doku(id) { let t = DOKU.get(id); if (t) return t; const BY = BEN
 // ---------------------------------------------------------------- malzeme: asıl malzemenin kopyası + ortak ek
 export const ZAMAN = { value: 0 }; const MAL = new Map();
 const VB = 'attribute vec3 dsp; varying vec3 vDs;\n', FB = `varying vec3 vDs; uniform sampler2D uDs; uniform vec4 uDk; uniform vec3 uDt; uniform vec3 uDm; uniform float uDz; vec4 dsR;\n`;
-function ekle(m, U, harita) { m.customProgramCacheKey = () => 'ds2' + (harita ? 'm' : ''); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = VB + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDs = dsp;');
+// kasa: ölüm sandığı; desen yavaşça akar, nabız gibi parlar, üstünde küçük ışıltılar gezer (bütün desenlerde)
+function ekle(m, U, harita, kasa) { m.customProgramCacheKey = () => 'ds2' + (harita ? 'm' : '') + (kasa ? 'k' : ''); m.onBeforeCompile = sh => { Object.assign(sh.uniforms, U); sh.vertexShader = VB + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvDs = dsp;');
   sh.fragmentShader = FB + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-  dsR = texture2D(uDs, vec2((vDs.z - uDk.x) * uDk.y, (vDs.y - uDk.z + vDs.x * .75) * uDk.w + .5)); float dsA = 1.;
+  dsR = texture2D(uDs, vec2((vDs.z - uDk.x) * uDk.y, (vDs.y - uDk.z + vDs.x * .75) * uDk.w + .5)${kasa ? ' + vec2(uDz * .045, .06 * sin(uDz * .6))' : ''}); float dsA = 1.;
   ${harita ? 'float dsL = dot(diffuseColor.rgb, vec3(.3, .59, .11)), dsO = dot(texture2D(map, vMapUv, 5.).rgb, vec3(.3, .59, .11)); dsA = clamp(pow((dsL + .012) / (dsO + .012), .8), .28, 1.9) * mix(.42, 1.08, smoothstep(.0, .11, dsO));' : ''}
   diffuseColor.rgb = mix(diffuseColor.rgb, dsR.rgb * dsA, .95);`)
     .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(mix(roughnessFactor, uDm.y, .78), .08, 1.);').replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = mix(metalnessFactor, uDm.x, .85);')
     .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
   { float dsU = (vDs.z - uDk.x) * uDk.y, dsV = (vDs.y - uDk.z) * uDk.w; float ak = .55 + .45 * sin(dsU * 26. - uDz * 4.2 + sin(dsV * 17. + uDz * 1.7) * 1.4), na = .5 + .5 * sin(uDz * 2.1 + dsU * 5.);
     float su = fract(dsU * .5 + dsV * .22 - uDz * .16), pa = smoothstep(.0, .05, su) * smoothstep(.12, .05, su);
-    totalEmissiveRadiance += dsR.rgb * dsR.a * uDm.z * (1. - .55 * uDt.y * na) * mix(1., .35 + 1.1 * ak, uDt.z) + (dsR.rgb * .75 + .12) * pa * uDt.x * .7; }`); }; return m; }
-export function malzeme(asil, id, sinir, ek = '') { const k = asil.uuid + id + ek; let m = MAL.get(k); if (m) return m; const b = bilgi(id), boy = Math.max(.05, sinir[1] - sinir[0]); m = asil.clone(); m.envMapIntensity = Math.max(.9, asil.envMapIntensity || 0); m.metalness = Math.max(m.metalness, 0); ekle(m, { uDs: { value: doku(id) }, uDk: { value: new THREE.Vector4(sinir[0], 1 / boy, sinir[2], 2 / boy) }, uDt: { value: new THREE.Vector3(...b.t) }, uDm: { value: new THREE.Vector3(b.m, b.r, b.e) }, uDz: ZAMAN }, !!asil.map); MAL.set(k, m); return m; }
+    totalEmissiveRadiance += dsR.rgb * dsR.a * uDm.z * (1. - .55 * uDt.y * na) * mix(1., .35 + 1.1 * ak, uDt.z) + (dsR.rgb * .75 + .12) * pa * uDt.x * .7;${kasa ? ` float kn = .5 + .5 * sin(uDz * 2.6); totalEmissiveRadiance += dsR.rgb * (.10 + .26 * kn); vec2 kq = vec2(dsU * 30., (dsV + vDs.x * 1.5) * 13.), kc = floor(kq); float kh = fract(sin(dot(kc, vec2(12.99, 78.23))) * 43758.5); totalEmissiveRadiance += (dsR.rgb * .5 + .55) * pow(max(0., sin(uDz * 2.2 + kh * 60.)), 18.) * smoothstep(.42, .0, length(fract(kq) - .5)) * step(.66, kh) * 1.7;` : ''} }`); }; return m; }
+export function malzeme(asil, id, sinir, ek = '') { const k = asil.uuid + id + ek; let m = MAL.get(k); if (m) return m; const b = bilgi(id), boy = Math.max(.05, sinir[1] - sinir[0]); m = asil.clone(); m.envMapIntensity = Math.max(.9, asil.envMapIntensity || 0); m.metalness = Math.max(m.metalness, 0); const ks = ek === 'kasa'; ekle(m, { uDs: { value: doku(id) }, uDk: { value: new THREE.Vector4(sinir[0], 1 / boy, sinir[2], 2 / boy) }, uDt: { value: new THREE.Vector3(ks ? Math.max(b.t[0], .8) : b.t[0], b.t[1], b.t[2]) }, uDm: { value: new THREE.Vector3(b.m, b.r, b.e) }, uDz: ZAMAN }, !!asil.map, ks); MAL.set(k, m); return m; }
 
 // ---------------------------------------------------------------- silah uzayı koordinatı: konum dizisi başına bir kez pişirilir (şarjörü ayrılan parçalar aynı diziyi paylaşır)
 const PIS = new WeakMap(), SIN = {}; let N = null; const _v = new THREE.Vector3();
@@ -133,7 +139,7 @@ export const desenKur = C => { N = C; };
 // w: silah kökü · ad: silah · id: desen ('' = standart)
 export function uygula(w, ad, id = '') { if (!w || (w.userData._ds || '') === id) return; if (id && !DESEN[id]) return; w.userData._ds = id; const S = id ? pisir(ad, N.normalized(ad), false, N.SILAH?.[ad] ? N.SILAH[ad].muz[1] - (N.SILAH[ad].tur === 'tabanca' ? .004 : .02) : undefined) : null;
   w.traverse(o => { if (!o.isMesh) return; if (!id) { if (o.userData.dsM) o.material = o.userData.dsM; return; } const a = PIS.get(o.geometry.attributes.position); if (!a) return; if (!o.geometry.attributes.dsp) o.geometry.setAttribute('dsp', a); o.userData.dsM ||= o.material; o.material = malzeme(o.userData.dsM, id, S); }); }
-export function kasaUygula(o, id, kok) { const S = pisir('_kasa', kok, true); o.traverse(m => { if (!m.isMesh) return; m.userData.dsM ||= m.material; if (!id) { m.material = m.userData.dsM; return; } const a = PIS.get(m.geometry.attributes.position); if (!a) return; if (!m.geometry.attributes.dsp) m.geometry.setAttribute('dsp', a); m.material = malzeme(m.userData.dsM, KASA[id].d, S); }); }
+export function kasaUygula(o, id, kok) { const S = pisir('_kasa', kok, true); o.traverse(m => { if (!m.isMesh) return; m.userData.dsM ||= m.material; if (!id) { m.material = m.userData.dsM; return; } const a = PIS.get(m.geometry.attributes.position); if (!a) return; if (!m.geometry.attributes.dsp) m.geometry.setAttribute('dsp', a); m.material = malzeme(m.userData.dsM, KASA[id].d, S, 'kasa'); }); }
 export function rigUygula(rig) { const T = rig?.T; if (!T) return; for (const a in T.sil) uygula(T.sil[a].w, a, silahDesen(rig.ds, a)); const b = T.esya?.Bicak; if (b) { if (b.userData.tur !== bicakTur(rig.ds?.[10])) { b.parent?.remove(b); delete T.esya.Bicak; } else bicakUygula(b, b.userData.tur, bicakDesen(rig.ds)); } eldivenGiy(rig, eldivenId(rig.ds)); }
 // ---- bıçak: yalnız madeni parçalar desenlenir (kelebekte kollar da); her modelin kendi ölçüsü vardır
 export function bicakUygula(w, tur, id = '') { if (!w || (w.userData._ds || '') === id || (id && !DESEN[id])) return w; w.userData._ds = id; const S = id ? pisir('_b' + tur, bicakModel(tur, N.normalized), false) : null;

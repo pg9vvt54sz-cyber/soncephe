@@ -1,0 +1,23 @@
+// yönetim: tablo eşitliği, kilit hakları, hesap (ban süresi, sahte hk) ve yetki.js – tarayıcısız
+const fs = require('fs'), path = require('path'), os = require('os'), { execFileSync } = require('child_process'), V = '/home/user/SonCephe_VPS/sunucu/', W = '/tmp/claude-0/s/063057783081/scratchpad/web/site/';
+const KDM = require(V + 'kademe.js'), { HEDIYE, GIYSI } = require(V + 'yonet.js'), { Hesaplar } = require(V + 'hesap.js'); let ok = 0, kot = 0; const T = (ad, v) => { v ? ok++ : (kot++, console.log('KALDI', ad)); };
+(async () => {
+  // istemci kataloğu: yalnız ekle/siv satırları çalıştırılır (three gerekmez)
+  const k = fs.readFileSync(W + 'kiyafet.js', 'utf8'), a = k.indexOf('export const RENK'), b = k.indexOf('// bu karakter bu eşyayı'), KAT = new Function(k.slice(a, b).replace(/export /g, '') + ';return KATALOG')();
+  const ist = KAT.filter(e => e.sv > 1).map(e => e.kat + '.' + e.id).sort().join(), sun = [...GIYSI].sort().join(); T('giysi tablosu aynı', ist === sun); if (ist !== sun) console.log(ist, '\n', sun);
+  // kilit hakkı
+  const p = { level: 1, hk: ['d.fatih', 'k.ejder', 'b.pala', 'e.anka', 'c.fatih'], sd: { M416: 'fatih', AKM: 'galaksi', Bicak: 'fatih' }, sk: 'ejder', bm: 'pala', ed: 'anka', cr: 'fatih' }, q = { ...p, hk: [] };
+  T('kod hak var', KDM.kodTemiz('fj------efpfA', p, false) === 'f-------efpfA'); T('kod hak yok', KDM.kodTemiz('fj------efpfA', q, false) === '---------b---');
+  const t = KDM.temizle(structuredClone(p), false); T('temizle hak', t.sd.M416 === 'fatih' && !t.sd.AKM && t.sd.Bicak === 'fatih' && t.sk === 'ejder' && t.bm === 'pala' && t.ed === 'anka' && t.cr === 'fatih'); const t2 = KDM.temizle(structuredClone(q), false); T('temizle haksız', !t2.sd.M416 && !t2.sk && !t2.bm && !t2.ed && !t2.cr);
+  T('desen hakkı sandığı açmaz', KDM.temizle({ level: 1, hk: ['d.ejder'], sk: 'ejder' }, false).sk === '');
+  // hesap: telefondan gelen hk yok sayılır; ban süresi
+  const D = fs.mkdtempSync(path.join(os.tmpdir(), 'yon-')); fs.mkdirSync(D + '/hesap', { recursive: true }); const H = new Hesaplar(D, { kayitSaat: 999 }); await new Promise(r => setTimeout(r, 300));
+  const [, r] = await H.kayit({ ad: 'Deneme', sifre: 'gizli77', kosul: 1 }, 'x'), A = H.ad.get('deneme'); H.profYaz(A, { name: 'D', hk: ['d.fatih'], sd: { M416: 'fatih' } }); T('sahte hk', A.prof.hk.length === 0 && !A.prof.sd.M416);
+  A.prof.hk.push('d.fatih'); H.profYaz(A, { name: 'D', hk: [], sd: { M416: 'fatih' } }); T('hak korunur', A.prof.hk[0] === 'd.fatih' && A.prof.sd.M416 === 'fatih'); H.macYaz(A, { won: 0, place: 5, kills: 1, dmg: 10, surv: 60, xp: 50, d: 'x', takim: 25 }); T('maç sonrası hak', A.prof.hk[0] === 'd.fatih');
+  const yt = r.yt; A.ban = { bit: Date.now() + 700, neden: 'deneme', kim: '1', t: 0 }; T('ban: et geçmez', !H.bak(r.et)); const y = H.yenile(yt); T('ban: yenile 401+neden', y[0] === 401 && y[1].hata === 'ban' && /Neden: deneme/.test(y[1].msj)); console.log(y[1].msj); const g = await H.giris({ ad: 'deneme', sifre: 'gizli77' }, 'x'); T('ban: giriş 403', g[0] === 403 && g[1].hata === 'ban' && !g[1].yt); const g2 = await H.giris({ ad: 'deneme', sifre: 'yanlis' }, 'x'); T('yanlış şifreye ban bilgisi verilmez', g2[0] === 401 && g2[1].hata === 'giris');
+  await new Promise(r => setTimeout(r, 750)); T('süre doldu: kayıtlı oturum açılır', H.yenile(yt)[0] === 200 && !A.ban); T('süre doldu: et', !!H.bak(r.et)); H.yaz(true); clearInterval(H.zar);
+  // yetki.js
+  const Y = (...a) => execFileSync('node', [V + 'yetki.js', ...a], { env: { ...process.env, DATA_DIR: D }, encoding: 'utf8' }), J = () => { try { return JSON.parse(fs.readFileSync(D + '/yetki.json')); } catch { return null; } };
+  T('ilk: hesap yoksa sessiz', Y('yoneticiilk', 'Ali') === '' && J() === null); await H.kayit({ ad: 'Ali', sifre: 'gizli77', kosul: 1 }, 'x'); H.yaz(true); Y('ilk', 'Ali'); Y('ozelilk', 'Ali', 'Esma'); Y('yoneticiilk', 'Ali'); const al = H.ad.get('ali').gid; T('ilk: Ali yönetici', J().yonetici.join() === al && J().gor.join() === al && J().ozel.join() === al); Y('yonetici', 'al', 'Ali'); Y('yoneticiilk', 'Ali'); T('geri alınan yeniden verilmez', J().yonetici.length === 0); Y('yonetici', 'ver', 'Ali'); T('elle ver', J().yonetici[0] === al); T('liste', /Yöneticiler:\n  Ali/.test(Y('liste')));
+  const { Sosyal } = require(V + 'sosyal.js'), SS = new Sosyal(D, { H, acik: new Map() }); T('ozelVer', SS.ozelVer('123456789') && J().ozel.includes('123456789') && J().yonetici[0] === al && SS.ozelMi('123456789')); T('yonetici()', SS.yonetici(al) && !SS.yonetici('123456789'));
+  fs.rmSync(D, { recursive: true }); console.log('gönderilebilen eşya:', HEDIYE.size, '| geçen', ok, 'kalan', kot); process.exit(kot ? 1 : 0); })();

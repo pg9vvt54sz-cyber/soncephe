@@ -14,6 +14,8 @@ const SHA = /^[0-9a-f]{64}$/, KIM = /^[0-9a-f]{16}$/, EN_DOSYA = 64 * 1048576, E
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 export class GuncelleHatasi extends Error { constructor(tur, m) { super(m); this.tur = tur; } } // tur: ag | dosya | disk | liste
 
+// Oyuncunun gördüğü sürüm yazısı: "31.0-1" → "31.0", "31.0-2" → "31.0.2". Tanınmayan ad (tarih vb.) olduğu gibi kalır.
+export const surumYaz = ad => { const m = /^(\d+(?:\.\d+)*)(?:-(\d+))?$/.exec(String(ad || '').trim()); return m ? m[1] + (+m[2] > 1 ? '.' + m[2] : '') : String(ad || '').slice(0, 24); };
 export const yolUygun = y => typeof y === 'string' && y.length < 200 && YOL.test(y) && UZANTI.test(y);
 // Sunucu adresi (wss://alan.adi/ws) → dosya adresi. Yalnız HTTPS; şifresiz bağlantıya yalnız aynı bilgisayardaki deneme sunucusunda izin verilir.
 export function tabanAl(sunucu) { let u; try { u = new URL(String(sunucu || '').replace(/^ws/i, 'http')); } catch { return ''; } const yerel = /^(localhost|127\.0\.0\.1)$/.test(u.hostname); if (u.username || u.password || !(u.protocol === 'https:' || (u.protocol === 'http:' && yerel))) return ''; return u.origin + u.pathname.replace(/\/ws\/?$|\/$/, '') + '/'; }
@@ -85,19 +87,22 @@ export class Guncelleyici {
     await Promise.all([isci(), isci(), isci(), isci()]); dur?.removeEventListener('abort', dk); if (hata) throw hata; return toplam;
   }
 
-  // Açılışta bir kez çağrılır (maçta asla). Sonuç: { id, durum, inen, kabuk, hata }. durum: guncel | yeni | onarildi | cevrimdisi | kaldi
-  async ac({ ilerle, dur, tam = false } = {}) {
+  // onay({ yeni, eski, boy, dosya }): indirme başlamadan sorulur, false dönerse bu açılışta indirilmez. atla: yarım kalan maça dönülüyor, sunucuya sürüm hiç sorulmaz.
+  // Açılışta bir kez çağrılır (maçta asla). Sonuç: { id, ad, sunucu (sunucudaki sürümün kimliği), durum, inen, kabuk, hata }. durum: guncel | yeni | onarildi | cevrimdisi | kaldi | ertelendi
+  async ac({ ilerle, dur, onay, atla = false, tam = false } = {}) {
     this.P = await this.dogrula(await this.D.paketOku()); const S = this.S = await this.durumOku(); let geri = false, degisti = false, inen = 0, hata = null, durum = 'guncel';
     if (S.paket !== this.P.surum) { Object.assign(S, { paket: this.P.surum, etkin: null, onceki: null, deneme: null, kotu: [], onar: [] }); degisti = true; await this.durumYaz(); } // uygulamanın kendisi yenilendi: içindeki sürüm esas alınır
     if (S.deneme >= 2) { await this.geriAl(); geri = true; tam = true; } // yeni sürüm iki kez açıldı ama "hazır" demedi
     let M = await this.surumOku(S.etkin); if (!M) { this.gunluk('etkin sürümün listesi okunamadı'); S.etkin = S.onceki = S.deneme = null; M = this.P; }
     if (!tam && S.etkin && Date.now() - (S.tam || 0) > 6048e5) tam = true; // inmiş dosyaların özeti haftada bir baştan denetlenir
     let eksik = await this.eksikler(M, tam); if (tam) S.tam = Date.now();
-    let L = null; try { L = await this.listeAl(); if (!L) durum = 'cevrimdisi'; } catch (e) { durum = 'cevrimdisi'; this.gunluk('liste alınamadı: ' + e.message); if (e.tur === 'liste') hata = e; }
+    let L = null; if (!atla || eksik.length) try { L = await this.listeAl(); if (!L) durum = 'cevrimdisi'; } catch (e) { durum = 'cevrimdisi'; this.gunluk('liste alınamadı: ' + e.message); if (e.tur === 'liste') hata = e; }
     const kabuk = !!L && L.kabuk > KABUK; let H = M;
-    if (L && !kabuk && L.surum !== M.surum && !S.kotu.includes(L.surum)) {
+    if (L && !atla && !kabuk && L.surum !== M.surum && !S.kotu.includes(L.surum)) {
       const E = await this.eksikler(L, false), K = new Set(Object.values(L.dosyalar).map(v => v[1])); for (const f of await this.D.liste('inen')) if (!K.has(f)) await this.D.sil('inen/' + f); // artık gerekmeyen yarımlar
-      try { inen = E.length ? await this.indir(E, ilerle, dur) : 0; await this.D.yaz(`surum/${L.surum}.json`, JSON.stringify(L)); const e2 = await this.eksikler(L, false); if (e2.length) throw new GuncelleHatasi('dosya', 'Dosyalar tamamlanamadı');
+      const boy = E.reduce((a, e) => a + e.boy, 0), yarim = E.length && onay ? (await Promise.all(E.map(e => this.D.boy('inen/' + e.sha)))).reduce((a, b, i) => a + Math.min(E[i].boy, Math.max(0, b)), 0) : 0;
+      if (E.length && onay && !await onay({ yeni: L.ad || '', eski: M.ad || '', boy, kalan: boy - yarim, dosya: E.length })) durum = 'ertelendi'; else
+      try { inen = E.length ? await this.indir(E, ilerle, dur) : 0; if (E.length) ilerle?.({ asama: 'kur', inen: boy, toplam: boy }); await this.D.yaz(`surum/${L.surum}.json`, JSON.stringify(L)); const e2 = await this.eksikler(L, false); if (e2.length) throw new GuncelleHatasi('dosya', 'Dosyalar tamamlanamadı');
         Object.assign(S, { onceki: S.etkin, etkin: L.surum === this.P.surum ? null : L.surum, deneme: 0, tam: Date.now() }); H = L; durum = 'yeni'; eksik = []; this.gunluk(`sürüm ${L.surum}: ${E.length} dosya, ${inen} bayt indi`); }
       catch (e) { hata = e; durum = 'kaldi'; this.gunluk('güncelleme kaldı: ' + e.message); eksik = await this.eksikler(M, false); }
     }
@@ -106,8 +111,8 @@ export class Guncelleyici {
       catch (e) { hata = e; let bulundu = false; for (const id of new Set([S.onceki, null])) { const m = await this.surumOku(id); if (m && m !== M && !(await this.eksikler(m, false)).length) { S.etkin = id; S.onceki = null; S.deneme = null; H = m; bulundu = true; durum = 'kaldi'; break; } } if (!bulundu) throw e; } }
     if (S.deneme !== null) S.deneme++; await this.durumYaz(); this.etkin = H; this.rota = this.rotaYap(H);
     await this.D.yaz('rota.json', JSON.stringify({ surum: H.surum, dosyalar: this.rota })); // Android ve iPhone kabuğu dosyayı buradan bulur
-    if ((degisti || geri) && S.deneme === null && durum !== 'kaldi') await this.temizle();
-    return { id: H.surum, ad: H.ad || '', durum, inen, geri, kabuk, hata: hata ? { tur: hata.tur || 'ag', msj: hata.message } : null };
+    if ((degisti || geri) && S.deneme === null && durum !== 'kaldi' && durum !== 'ertelendi') await this.temizle();
+    return { id: H.surum, ad: H.ad || '', sunucu: L?.surum || null, durum, inen, geri, kabuk, hata: hata ? { tur: hata.tur || 'ag', msj: hata.message } : null };
   }
   async geriAl() { const S = this.S ||= await this.durumOku(); if (!S.etkin && S.deneme === null) return false; const kotu = S.etkin || this.P?.surum; this.gunluk(`sürüm ${kotu} açılamadı, öncekine dönülüyor`); if (kotu && !S.kotu.includes(kotu)) S.kotu = [...S.kotu, kotu].slice(-8); S.etkin = S.onceki; S.onceki = null; S.deneme = null; await this.durumYaz(); return true; }
   // Oyunun bildirdikleri: 'canli' giriş ekranı açıldı · 'aciliyor' lobi yükleniyor · 'hazir' lobi açıldı · 'bozuk' oyun dosyaları açılamadı. Dönüş true: önceki sürüme dönüldü, yeniden açılmalı

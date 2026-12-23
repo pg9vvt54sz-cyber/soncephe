@@ -10,12 +10,12 @@ if [ -n "$SUNUCU" ] && ! [[ "$SUNUCU" =~ ^wss?://[A-Za-z0-9.:-]+(/[A-Za-z0-9._/-
   echo "Sunucu adresi wss://alan.adi/ws veya ws://IP:8080/ws biçiminde olmalı"; exit 1
 fi
 rm -rf "$HEDEF"; mkdir -p "$HEDEF/oyun" "$HEDEF/acilis"
-cp -RL "$WEB"/. "$HEDEF/oyun/"
+tar -C "$WEB" --exclude=./indir -chf - . | tar -C "$HEDEF/oyun" -xf -   # indir/: sunucuda yayınlanan APK, pakete girmez
 rm -rf "$HEDEF/oyun/sw.js" "$HEDEF/oyun/indir"
 find "$HEDEF/oyun" \( -name '*.gz' -o -name '*.br' -o -name '*.tmp' \) -delete   # sunucunun önceden sıkıştırdığı kopyalar pakete girmez
 { printf "window.SC_CONFIG = { server: '%s', uygulama: '%s' };\n" "$SUNUCU" "$SURUM"; cat ortak/kabuk-mobil.js; } > "$HEDEF/oyun/config.js"
 cp ortak/acilis.html "$HEDEF/index.html"
-cp ortak/acilis.js ortak/guncelle.js ortak/capacitor.js "$HEDEF/acilis/"
+cp ortak/acilis.js ortak/guncelle.js ortak/capacitor.js ortak/apk.js "$HEDEF/acilis/"
 grep '^@font-face' "$HEDEF/oyun/stil19.css" | sed 's#url(img/#url(/oyun/img/#g' > "$HEDEF/acilis/yazi.css"
 printf '{"sunucu":"%s","surum":"%s"}\n' "$SUNUCU" "$SURUM" > "$HEDEF/acilis/ayar.json"
 node ../sunucu/paket_uret.js "$HEDEF/oyun" "$SURUM"

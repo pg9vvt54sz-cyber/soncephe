@@ -27,7 +27,8 @@ export const giyerMi = (e, kar) => !e.sivil || (sivilMi(kar) && (!e.etek || kar 
 export function silahKatalogu(SILAH) { const K = { taarruz: 'tufek', keskin: 'keskin', tabanca: 'tabanca', bicak: 'bicak', bomba: 'bomba' };
   for (const [id, S] of Object.entries(SILAH)) if (!KATALOG.some(e => e.silah === id)) ekle(K[S.tur] || 'diger', id, S.ad, 1, { silah: id }); }
 export const EQ0 = { ust: 'std', pantolon: 'std', ayakkabi: 'std', eldiven: 'std', kask: 'std', maske: '', gozluk: '', canta: 'kucuk_col', parasut: 'haki', aksesuar: 'ilkyardim', kopek: 1 };
-export const sahipMi = (e, sv) => sv >= e.sv;
+let hakP = null; export const hakKur = p => { hakP = p; }; // p.hk: yöneticinin gönderdiği eşyalar (yonetim.js)
+export const sahipMi = (e, sv) => sv >= e.sv || !!hakP?.hk?.includes(`y.${e.kat}.${e.id}`);
 // ağ üzerinden kısa gösterim ("std,std,…") ve geri çözme (bilinmeyen değer standart sayılır)
 const SIRA = ['ust', 'pantolon', 'ayakkabi', 'eldiven', 'kask', 'maske', 'gozluk', 'canta', 'parasut', 'aksesuar'];
 export const kodla = eq => SIRA.map(k => eq?.[k] || '').join(',');

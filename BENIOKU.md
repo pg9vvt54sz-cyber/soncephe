@@ -10,7 +10,7 @@ Bu paket, oyunun tarayıcı sürümünü ve çok oyunculu sunucusunu içerir:
 | `Dockerfile`, `docker-compose.yml` | Docker ile çalıştırmak istersen. |
 | `uygulama/` | iPhone (imzasız IPA), Android (APK) ve Windows (`uygulama/windows`, Electron) uygulamaları; ortak güncelleme kodu `uygulama/ortak`. |
 | `.github/workflows/uygulama.yml` | GitHub'da IPA, APK ve Windows kurulumunu otomatik derleyen iş akışı. |
-| `derlenmis/SonCephe.apk` | Hazır Android APK (bu ortamda derlendi). Sunucu adresi uygulamada **Arkadaşlar → Oyun sunucusu** alanından girilir. |
+| `apk_paketle.sh`, `uygulama/kabuk/` | Android uygulamasını sunucuda hazırlar ve `/indir/` altında yayınlar (kurulum.sh kendisi çalıştırır). |
 
 Gereken: Ubuntu 20.04+ veya Debian 11+ bir VPS, en az 1 GB RAM. Oyun dosyaları yaklaşık 96 MB.
 
@@ -88,9 +88,36 @@ Adres: `http://SUNUCU_IP:8080`. HTTPS için önüne kendi ters vekil sunucunu (C
 2. Paylaş düğmesi → **Ana Ekrana Ekle**. Oyun tam ekran, yatay açılır.
 3. Arkadaşlarına aynı adresi gönder. Lobide **Arkadaşlar** → 9 haneli oyuncu ID'si ile ara → istek gönder → kabul → takıma davet → lider **BAŞLAT**.
 
-Her cihaz kendi oyuncu kimliğini tarayıcıda saklar. Safari verileri silinirse yeni ID alınır.
+Hesap (kullanıcı adı ve şifre) sunucuda durur. Safari verileri silinirse yeniden giriş yapman yeter; ID ve ilerleme değişmez.
 
-## 4. İmzasız IPA (iPhone) ve APK (Android)
+## 4. Android uygulaması (APK) ve kendiliğinden güncelleme
+
+`kurulum.sh` bitince Android uygulaması arka planda hazırlanır (1-3 dakika). Oyunculara şu sayfayı ver:
+
+**https://oyun.alanadin.com/indir/index.html**
+
+- Oyuncu APK'yı **bir kez** bu sayfadan kurar. Sonra sen `git pull && sudo bash kurulum.sh oyun.alanadin.com` yaptığında oyuncu oyunu açınca **"Yeni sürüm 31.1 (sende 31.0)"** ekranını ve **"Oyunu güncelle"** butonunu görür. Yalnız değişen dosyalar iner, sonra oyun açılır. Hesap açık kalır.
+- Uygulamanın kendisi (yerel kod) değiştiyse aynı butonla yeni APK iner, SHA-256 özeti ve imzası denetlenir, Android'in kurulum ekranı açılır. **Android sessiz kuruluma izin vermez:** oyuncu ilk seferde "Bu kaynaktan izin ver"i açar, sonra "Güncelle"ye basar.
+- Maçta, eşleşirken ve yarım kalan maça dönerken güncelleme sorulmaz.
+- iPhone uygulaması (IPA) kendini yenileyemez (Apple izin vermez). Orada oyun dosyaları aynı ekranla güncellenir; yalnız kabuk değişirse "yeni IPA'yı kur" yazısı çıkar.
+- Kendiliğinden güncelleme HTTPS (alan adı) ister.
+
+**Tarayıcı ve Cloudflare.** Site Cloudflare'in arkasındaysa da güncellemeden sonraki ilk açılışta yeni kod gelir: sayfa sürümünü kendisi denetler, eski kopyaları yeniler ve bir kez yeniden açılır. Yine de eski görsel görünürse Cloudflare panelinde Caching → Purge Everything'e bir kez bas.
+
+**İmza anahtarı (önemli).** Android bir uygulamanın üstüne yalnız **aynı anahtarla** imzalanmış olanı kurar. Anahtar ilk kurulumda sunucuda üretilir: `/etc/soncephe/apk/` (yalnız root okur). Depo herkese açık olduğundan anahtar depoya konmaz.
+
+- Bu klasörü **bir kez yedekle** (iki dosya: `anahtar.p12`, `parola`). VPS'i değiştirirsen `kurulum.sh`'tan önce aynı yere geri koy. Kaybolursa herkes uygulamayı silip yeniden kurmak zorunda kalır.
+- **Daha önce kurulan APK'lar** (GitHub'dan inen ya da elle gönderilen) başka anahtarla imzalıydı. Onları kullananlar **bir kez** eski uygulamayı silip yeni APK'yı kurmalı ve giriş yapmalıdır. Hesap ve ilerleme sunucuda durur.
+
+| İşlem | Komut |
+|---|---|
+| Hazırlık günlüğü | `cat /var/log/soncephe-apk.log` |
+| APK'yı elle yeniden hazırla | `sudo bash apk_paketle.sh wss://oyun.alanadin.com/ws` |
+| APK hazırlamadan kur | `sudo APK=0 bash kurulum.sh oyun.alanadin.com` |
+
+Geliştirici notu: `uygulama/kabuk/android.kabuk`, uygulamanın oyun dosyası ve imza içermeyen derlenmiş hâlidir (3 MB). `uygulama/yerel/android`, `android_ayarla.sh`, `manifest_ayarla.js`, `package.json` ya da `capacitor.config.json` değişirse `surum.txt` artırılıp `bash uygulama/kabuk/kabuk_yap.sh` ile yeniden derlenir. Oyuncuya yeni APK yalnız kabuğun sürüm kodu büyüyünce önerilir.
+
+## 4b. İmzasız IPA (iPhone) ve GitHub derlemesi
 
 IPA'yı yalnızca Mac'teki Xcode derleyebilir. Bu yüzden derleme GitHub'ın ücretsiz Mac makinesinde yapılır:
 
@@ -104,7 +131,7 @@ IPA'yı yalnızca Mac'teki Xcode derleyebilir. Bu yüzden derleme GitHub'ın üc
    Boş da bırakabilirsin: adres sonradan uygulamada **Arkadaşlar → Oyun sunucusu** alanından girilebilir.
 5. Yaklaşık 10–20 dakika sonra sayfanın altındaki **Artifacts** bölümünden indir:
    - `SonCephe_iOS_imzasiz` içinde `SON_CEPHE.ipa`
-   - `SonCephe_Android` içinde `SON_CEPHE.apk`
+   - `SonCephe_Android` içinde `SON_CEPHE.apk` (yalnız deneme: geçici anahtarla imzalıdır, oyunculara `/indir/` sayfasındakini ver)
    - `SonCephe_Windows` içinde `SON_CEPHE_Setup.exe`
 6. IPA'yı kendi yönteminle imzala ve yükle.
 
@@ -151,7 +178,7 @@ npm run kur        # çıktı: cikti/SON_CEPHE_Setup.exe
 Uygulama (APK, IPA, EXE) bütün oyun dosyalarını içinde taşır. Her açılışta sunucudaki `/paket.json` listesine (her dosyanın yolu, boyutu, SHA-256 özeti) bakar:
 
 - Değişen dosya yoksa hiçbir şey inmez ve indirme yazısı çıkmaz.
-- Varsa yalnız değişen dosyalar iner, uygulamanın kalıcı klasöründe saklanır. Yarım kalan indirme kaldığı yerden sürer, her dosyanın özeti denetlenir.
+- Varsa "Yeni sürüm" ekranı çıkar; "Oyunu güncelle"ye basılınca yalnız değişen dosyalar iner, uygulamanın kalıcı klasöründe saklanır. Yarım kalan indirme kaldığı yerden sürer, her dosyanın özeti denetlenir.
 - Yeni sürüm açılamazsa uygulama önceki sürüme kendisi döner. Sunucuya ulaşılamazsa eldeki sürüm açılır. Maç sırasında güncelleme yapılmaz.
 
 Liste `kurulum.sh` çalışınca kendiliğinden yenilenir. Elle: `node sunucu/paket_uret.js web`. Dosyaları elle değiştirirsen listeyi yeniden üret; yoksa uygulamalar değişikliği almaz.
@@ -169,7 +196,6 @@ Bu paketin kendi testleri (bulut ortamında, 21.12.2026):
 | Test edildi | İki ayrı tarayıcı aynı sunucuda: ID ile arama, istek, kabul, takıma davet, lider başlatınca ikisinin aynı noktadan maça girmesi, takım panelinde birbirini görmesi. Gerçek oyuncu sayısına göre bot sayısının azalması. |
 | Test edildi | Haritada 8 farklı noktada yürüyüş, tam ekran harita, gece görüşü, eğilme/yatma/yan eğilme. Uygulama modunda sunucu adresi girme. |
 | Test edilmedi | Gerçek bir VPS'te `systemd` servisi ve Caddy ile HTTPS (test ortamında systemd ve alan adı yoktu). |
-| Derlendi | `derlenmis/SonCephe.apk`: Android SDK ile burada derlendi. Paket adı, yatay ekran ve oyun dosyaları kontrol edildi. Hata ayıklama anahtarıyla imzalı, doğrudan kurulabilir. Gerçek telefonda denenmedi. |
 | Test edilmedi | GitHub'da IPA/APK iş akışı. Bu ortamda Mac yok, bu yüzden IPA burada üretilemedi. |
 | Test edilmedi | Gerçek iPhone'da performans. Testler yazılımsal grafikle yapıldı. |
 
@@ -177,9 +203,9 @@ Bilinen sorunlar:
 - Askerin sağ kalçasının yanında küçük, havada duran bir parça görünebiliyor; kaynağı bulunamadı.
 - Çevrimiçi maçta düşmanlar, hasar ve ganimet sunucuda hesaplanır; herkes aynısını görür.
 
-## 6. APK'yı sunucuda derleme
+## 6. Android yerel kodunu sunucuda derleme (genelde gerekmez)
 ```bash
-bash apk_derle.sh ws://SUNUCU_IP:8080/ws
+sudo bash apk_derle.sh wss://oyun.alanadin.com/ws
 ```
-Android SDK ve Java kurulur (ilk sefer ~10 dk, ~3 GB). APK: `derlenmis/SonCephe.apk`, telefondan indirme: `http://SUNUCU_IP:8080/indir/SonCephe.apk`.
+Android SDK ve Java kurulur (ilk sefer ~10 dk, ~3 GB, en az 2 GB RAM). Yalnız `uygulama/yerel/android` kodunu değiştirdiysen kullan; imza yine `/etc/soncephe/apk` anahtarıyla atılır.
 IPA Linux sunucuda derlenemez (Apple yalnızca macOS/Xcode'a izin verir): bölüm 4'teki GitHub yolunu kullan.

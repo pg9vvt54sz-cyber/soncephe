@@ -20,7 +20,7 @@ class Yonetici {
   constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || Math.max(6, ISCI * 3); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.isciAc(); this.zar = setInterval(() => this.bekci(), 500); }
   gunluk(t) { this.C.gunluk(t); }
   isciAc() { const w = new Isci(this); this.W.push(w); return w; }
-  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) ? 1 : 0 }; }
+  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
 
   // ---- işçiden gelenler
   al(w, L) { for (const q of L) switch (q[0]) {
@@ -39,7 +39,7 @@ class Yonetici {
 
   // ---- oyuncudan gelenler
   konum(c, raw, now) { c.isci?.at('b', c.cid, new Uint8Array(raw), now); }
-  mesaj(c, m, now) { c.isci?.at('m', c.cid, m, now, m.k === 'gor' || m.k === 'bin' || m.k === 'agor' ? [this.C.gorYetki?.(c.gid) ? 1 : 0, this.C.ozelYetki?.(c.gid) ? 1 : 0] : undefined); }
+  mesaj(c, m, now) { c.isci?.at('m', c.cid, m, now, m.k === 'gor' || m.k === 'bin' || m.k === 'agor' ? [this.C.gorYetki?.(c.gid) ? 1 : 0, this.C.ozelYetki?.(c.gid) || 0] : undefined); }
   takimi(c) { const L = []; for (const o of this.bag.values()) if (o.mac && o.mac.id === c.mac.id && o.birim.tk === c.birim.tk) L.push(o); return L; }
 
   // ---- eşleştirme: parti asla bölünmez; aynı türdeki en kalabalık uygun maça girer, yoksa yeni maç açılır

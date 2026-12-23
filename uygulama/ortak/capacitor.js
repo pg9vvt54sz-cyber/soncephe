@@ -23,6 +23,7 @@ export const depo = {
   async sil(ad) { try { await F('deleteFile', { path: KOK + ad }); } catch {} },
   async liste(k) { try { return (await F('readdir', { path: KOK + k })).files.map(f => f.name || f); } catch { return []; } },
   paketOku: async () => (await fetch('/oyun/paket.json')).json(), paketVar: async () => true }; // APK ve IPA içeriğini işletim sistemi imzayla korur
-export async function kur() { const a = await (await fetch('/acilis/ayar.json')).json(); return new Guncelleyici({ D: depo, getir: (u, o) => fetch(u, o), sunucu: a.sunucu, ozetle, gunluk: m => console.log('[güncelleme]', m) }); }
+// sunucu verilmezse uygulamaya gömülü adres; o da yoksa oyuncunun ilk açılışta yazdığı adres kullanılır
+export async function kur(sunucu) { if (sunucu === undefined) { try { sunucu = (await (await fetch('/acilis/ayar.json')).json()).sunucu || localStorage.getItem('sc_sunucu') || ''; } catch { sunucu = ''; } } return new Guncelleyici({ D: depo, getir: (u, o) => fetch(u, o), sunucu, ozetle, gunluk: m => console.log('[güncelleme]', m) }); }
 // Kabuk /o/<sürüm>/ yolunu tanıyor mu (tanımıyorsa uygulamanın içindeki sürüm güncellemesiz açılır)
 export async function yolVar() { if (!window.Capacitor?.nativePromise) return false; try { const r = await fetch('/o/0/config.js'); return r.ok && (await r.text()).includes('SC_CONFIG'); } catch { return false; } }

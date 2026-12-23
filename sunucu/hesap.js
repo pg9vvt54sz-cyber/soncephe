@@ -1,12 +1,14 @@
 // SON CEPHE – oyuncu hesapları: kayıt, giriş, oturum, çıkış, kurtarma.
 // Şifreler Argon2id ile saklanır (paket kurulamazsa bcrypt). Her hesap ayrı dosyadır: veri/hesap/<ID>.json
-// Oturum: 15 dakikalık erişim anahtarı (imzalı) + her kullanımda değişen yenileme anahtarı (sunucuda yalnız özeti durur).
+// Oturum: 15 dakikalık erişim anahtarı (imzalı) + her kullanımda ilerleyen yenileme anahtarı (sıra numaralı ve imzalı; sunucuda yalnız son kullanılan sıra durur).
+// Yenileme anahtarı, telefon yenisini GERÇEKTEN kullanana kadar geçerli kalır: yanıt yolda kaybolursa, uygulama o anda güncellenir/kapanırsa ya da sunucu son kaydı
+// yazamadan yeniden başlarsa oyuncu hesaptan düşmez. Çoktan bırakılmış bir anahtar gelirse (çalınmış demektir) oturum kapanır.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let argon = null, bcrypt = null; try { argon = require('@node-rs/argon2'); } catch { try { bcrypt = require('bcryptjs'); } catch {} }
 
 const KDM = require('./kademe.js'), RNK = require('./rank.js');
-const AD_RE = /^[A-Za-z0-9_]{3,20}$/, ERISIM_SN = 900, OTURUM_MS = 60 * 86400000, OTURUM_SAY = 8, PROF_BOY = 32768;
+const AD_RE = /^[A-Za-z0-9_]{3,20}$/, ERISIM_SN = 900, OTURUM_MS = 180 * 86400000, OTURUM_SAY = 8, PROF_BOY = 32768;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const rast = n => crypto.randomBytes(n).toString('hex');
 const esit = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
@@ -19,9 +21,9 @@ const SAYAC = ['matches', 'wins', 'kills', 'deaths', 'dmg', 'time', 'best', 'kp'
 const sayi = v => Number.isFinite(v) && v > 0 ? v : 0, topXp = p => { const l = Math.min(100, Math.max(1, Math.floor(sayi(p.level)) || 1)); return 400 * (l - 1) + 75 * (l - 1) * (l - 2) + sayi(p.xp); };
 function xpYaz(p, t) { let l = 1; while (l < 100 && t >= 400 + (l - 1) * 150) { t -= 400 + (l - 1) * 150; l++; } p.level = l; p.xp = Math.round(t); }
 // Sayaçları yalnız maç sunucusu artırır; telefondan gelen profilde sayaçlar yok sayılır.
-function profBirlestir(eski, yeni) { const e = eski || {}, y = { ...yeni }; for (const k of SAYAC) y[k] = sayi(e[k]); y.level = Math.max(1, sayi(e.level)); y.xp = sayi(e.xp); y.history = Array.isArray(e.history) ? e.history : []; y.cv = Array.isArray(e.cv) ? e.cv : []; return y; }
+function profBirlestir(eski, yeni) { const e = eski || {}, y = { ...yeni }; for (const k of SAYAC) y[k] = sayi(e[k]); y.level = Math.max(1, sayi(e.level)); y.xp = sayi(e.xp); y.history = Array.isArray(e.history) ? e.history : []; y.cv = Array.isArray(e.cv) ? e.cv : []; y.hk = Array.isArray(e.hk) ? e.hk : []; return y; } // hk: yöneticinin gönderdiği eşyalar (yonet.js)
 // Eski sürümden gelen ilk kayıtta yerel ilerleme makul sınırlarla kabul edilir.
-function profIlk(p) { const y = { ...p }, m = Math.min(sayi(y.matches), 2000); y.matches = m; y.kp = y.kpEn = y.kn = y.enk = 0; y.cv = []; y.wins = Math.min(sayi(y.wins), m); y.deaths = Math.min(sayi(y.deaths), m); y.kills = Math.min(sayi(y.kills), m * 40); y.dmg = Math.min(sayi(y.dmg), m * 6000); y.time = Math.min(sayi(y.time), m * 1800); y.best = Math.min(sayi(y.best), 60, y.kills); xpYaz(y, Math.min(topXp(y), m * 4000)); y.history = Array.isArray(y.history) ? y.history.slice(0, 20) : []; return y; }
+function profIlk(p) { const y = { ...p }, m = Math.min(sayi(y.matches), 2000); y.matches = m; y.kp = y.kpEn = y.kn = y.enk = 0; y.cv = []; y.hk = []; y.wins = Math.min(sayi(y.wins), m); y.deaths = Math.min(sayi(y.deaths), m); y.kills = Math.min(sayi(y.kills), m * 40); y.dmg = Math.min(sayi(y.dmg), m * 6000); y.time = Math.min(sayi(y.time), m * 1800); y.best = Math.min(sayi(y.best), 60, y.kills); xpYaz(y, Math.min(topXp(y), m * 4000)); y.history = Array.isArray(y.history) ? y.history.slice(0, 20) : []; return y; }
 const profGecer = p => p && typeof p === 'object' && !Array.isArray(p) && JSON.stringify(p).length <= PROF_BOY;
 
 // ---------------------------------------------------------------- parola özeti
@@ -38,7 +40,7 @@ async function parolaBak(a, pw) {
 class Hesaplar {
   constructor(veri, sec = {}) {
     this.dir = path.join(veri, 'hesap'); fs.mkdirSync(this.dir, { recursive: true, mode: 0o700 }); this.sec = { kayitSaat: 8, ...sec };
-    this.ad = new Map(); this.gid = new Map(); this.uid = new Map(); this.eski = new Map(); this.kirli = new Set(); this.sayac = new Map(); this.kapandi = () => {}; // kapandi(sid): oturum bitti, soketler kapansın
+    this.ad = new Map(); this.gid = new Map(); this.uid = new Map(); this.eski = new Map(); this.kirli = new Set(); this.yolda = new Set(); this.sayac = new Map(); this.kapandi = () => {}; // kapandi(sid): oturum bitti, soketler kapansın
     const af = path.join(veri, 'anahtar'); try { this.anahtar = fs.readFileSync(af, 'utf8').trim(); } catch {} if (!/^[0-9a-f]{64}$/.test(this.anahtar || '')) { this.anahtar = rast(32); fs.writeFileSync(af, this.anahtar, { mode: 0o600 }); }
     for (const f of fs.readdirSync(this.dir)) if (/^\d{9}\.json$/.test(f)) try { this.dizin(JSON.parse(fs.readFileSync(path.join(this.dir, f), 'utf8'))); } catch (e) { console.error('hesap okunamadı', f, e.message); }
     this.tasi(path.join(veri, 'hesaplar.json')); this.zar = setInterval(() => this.yaz(), 1000); this.zar.unref?.();
@@ -51,8 +53,12 @@ class Hesaplar {
       const a = { ad: v.ad, uid, gid: g, hash: v.hash, salt: v.salt, eskiTok: sha(v.tok), prof: v.prof || null, t: v.t || Date.now(), kt: v.t || Date.now(), oturum: [] }; this.dizin(a); this.kirli.add(a); n++; }
     this.yaz(true); fs.renameSync(f, f + '.v21'); if (n) console.log(`${n} hesap yeni biçime taşındı`); }
   bosUid() { for (;;) { const u = rast(12); if (!this.gid.has(gidOf(u))) return u; } }
-  yaz(hemen) { for (const a of this.kirli) { this.kirli.delete(a); const f = path.join(this.dir, a.gid + '.json'), s = JSON.stringify(a), tmp = f + '.tmp';
-      if (hemen) { fs.writeFileSync(tmp, s, { mode: 0o600 }); fs.renameSync(tmp, f); } else if (a._y) { this.kirli.add(a); } else { Object.defineProperty(a, '_y', { value: true, writable: true, configurable: true, enumerable: false }); fs.promises.writeFile(tmp, s, { mode: 0o600 }).then(() => fs.promises.rename(tmp, f)).catch(e => { console.error('hesap yazılamadı', e.message); this.kirli.add(a); }).finally(() => { a._y = false; }); } } }
+  yolu(a) { return path.join(this.dir, a.gid + '.json'); }
+  yazSimdi(a) { try { const f = this.yolu(a), tmp = f + '.simdi'; fs.writeFileSync(tmp, JSON.stringify(a), { mode: 0o600 }); fs.renameSync(tmp, f); if (a._y) this.kirli.add(a); else this.kirli.delete(a); } catch (e) { console.error('hesap yazılamadı', e.message); this.kirli.add(a); } } // oturum değişince beklemeden yazılır: süreç o anda ölse bile oyuncu hesaptan düşmez
+  yaz(hemen) {
+    if (hemen) { const Y = [...this.yolda]; for (const a of new Set([...this.kirli, ...Y])) this.yazSimdi(a); if (Y.length) { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25); for (const a of Y) this.yazSimdi(a); } return; } // kapanırken yazımı sürenler de baştan ve tam yazılır
+    for (const a of this.kirli) { if (a._y) continue; this.kirli.delete(a); const f = this.yolu(a), s = JSON.stringify(a), tmp = f + '.tmp'; Object.defineProperty(a, '_y', { value: true, writable: true, configurable: true, enumerable: false }); this.yolda.add(a);
+      fs.promises.writeFile(tmp, s, { mode: 0o600 }).then(() => fs.promises.rename(tmp, f)).catch(e => { console.error('hesap yazılamadı', e.message); this.kirli.add(a); }).finally(() => { a._y = false; this.yolda.delete(a); }); } }
   // ---- deneme sınırı: anahtar başına pencere içinde en çok n
   dolu(k, n, ms) { const s = this.sayac.get(k); if (!s) return false; if (Date.now() - s.t > ms) { this.sayac.delete(k); return false; } return s.n >= n; }
   art(k, ms) { const s = this.sayac.get(k); if (!s || Date.now() - s.t > ms) this.sayac.set(k, { n: 1, t: Date.now() }); else s.n++; if (this.sayac.size > 50000) for (const [q, v] of this.sayac) if (Date.now() - v.t > 3600000) this.sayac.delete(q); }
@@ -60,10 +66,18 @@ class Hesaplar {
   imza(g) { return crypto.createHmac('sha256', this.anahtar).update(g).digest('base64url'); }
   erisim(a, sid) { const g = Buffer.from(JSON.stringify({ g: a.gid, s: sid, x: Math.floor(Date.now() / 1000) + (this.sec.erisimSn || ERISIM_SN) })).toString('base64url'); return g + '.' + this.imza(g); }
   bak(et) { if (typeof et !== 'string' || et.length > 400) return null; const [g, i] = et.split('.'); if (!i || !esit(i, this.imza(g))) return null; let v; try { v = JSON.parse(Buffer.from(g, 'base64url')); } catch { return null; } if (!(v.x > Date.now() / 1000)) return null;
-    const a = this.gid.get(v.g), o = a?.oturum.find(o => o.s === v.s); return o ? { a, sid: v.s } : null; }
-  oturumAc(a, cihaz) { const s = rast(8), y = rast(32), n = Date.now(); a.oturum = a.oturum.filter(o => n - o.t < OTURUM_MS); while (a.oturum.length >= OTURUM_SAY) { const e = a.oturum.shift(); this.kapandi(e.s); } a.oturum.push({ s, h: sha(y), t: n, ilk: n, c: String(cihaz || '').replace(/[^\w .,()-]/g, '').slice(0, 40) }); this.kirli.add(a); return { et: this.erisim(a, s), yt: a.gid + '.' + s + '.' + y }; }
-  oturumBul(yt) { if (typeof yt !== 'string' || !/^\d{9}\.[0-9a-f]{16}\.[0-9a-f]{64}$/.test(yt)) return null; const [g, s, y] = yt.split('.'), a = this.gid.get(g), o = a?.oturum.find(o => o.s === s); return o ? { a, o, h: sha(y) } : null; }
-  oturumSil(a, sid) { a.oturum = a.oturum.filter(o => o.s !== sid); this.kirli.add(a); this.kapandi(sid); }
+    const a = this.gid.get(v.g), o = a?.oturum.find(o => o.s === v.s); return o && !this.banBak(a) ? { a, sid: v.s } : null; }
+  // ---- süreli kapatma (yonet.js yazar): süre dolunca hesap kendiliğinden açılır
+  banBak(a) { const b = a?.ban; if (!b) return null; if (b.bit > Date.now()) return b; delete a.ban; this.kirli.add(a); return null; }
+  banYanit(a, kod) { const b = this.banBak(a); return b ? [kod, { hata: 'ban', bit: b.bit, neden: b.neden, msj: `Hesabın ${new Date(b.bit).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', dateStyle: 'long', timeStyle: 'short' })} tarihine kadar kapatıldı. Neden: ${b.neden}` }] : null; }
+  // yenileme anahtarı: 8 hane sıra + 56 hane imza
+  yenAnahtar(g, s, n) { return n.toString(16).padStart(8, '0') + crypto.createHmac('sha256', this.anahtar).update(`yt:${g}.${s}.${n}`).digest('hex').slice(0, 56); }
+  yenSira(g, s, y) { const n = parseInt(y.slice(0, 8), 16); return n > 0 && esit(y, this.yenAnahtar(g, s, n)) ? n : 0; }
+  oturumAc(a, cihaz) { const s = rast(8), n = Date.now(); a.oturum = a.oturum.filter(o => n - o.t < OTURUM_MS); while (a.oturum.length >= OTURUM_SAY) { const e = a.oturum.reduce((x, o) => o.t < x.t ? o : x); a.oturum = a.oturum.filter(o => o !== e); this.kapandi(e.s); } // yer kalmadıysa en uzun süredir kullanılmayan cihaz çıkar
+    a.oturum.push({ s, k: 0, t: n, ilk: n, c: String(cihaz || '').replace(/[^\w .,()-]/g, '').slice(0, 40) }); if (a.hash) this.yazSimdi(a); else this.kirli.add(a); return { et: this.erisim(a, s), yt: a.gid + '.' + s + '.' + this.yenAnahtar(a.gid, s, 1) }; }
+  oturumBul(yt) { if (typeof yt !== 'string' || !/^\d{9}\.[0-9a-f]{16}\.[0-9a-f]{64}$/.test(yt)) return null; const [g, s, y] = yt.split('.'), a = this.gid.get(g), o = a?.oturum.find(o => o.s === s); return o ? { a, o, h: sha(y), n: this.yenSira(g, s, y) } : null; }
+  yenGecer({ o, h, n }) { return n ? n >= (o.k || 0) || n === o.k - 1 && Date.now() - o.dt < 60000 : !!o.h && (esit(h, o.h) || !!o.oh && esit(h, o.oh)); } // n = 0: v30 ve öncesinin anahtarı; yenisi kullanılana kadar geçer
+  oturumSil(a, sid) { a.oturum = a.oturum.filter(o => o.s !== sid); this.yazSimdi(a); this.kapandi(sid); }
   ozet(a) { this.rk?.al(a); return { ad: a.ad, id: a.gid, prof: a.prof || null, kurtarma: !!a.kurtar }; }
   // ---- HTTP uçları: { kod, gövde }
   async kayit(b, ip) { const ad = String(b.ad || ''), pw = String(b.sifre || '');
@@ -79,14 +93,15 @@ class Hesaplar {
     if (this.dolu(h + ip, 6, 600000) || this.dolu('i' + ip, 40, 600000) || this.dolu(h, 30, 600000)) return [429, { hata: 'sinir', msj: 'Çok fazla hatalı deneme. 10 dakika sonra tekrar dene.' }];
     const eskiSalt = a?.salt, ok = pw.length <= 72 && (a ? await parolaBak(a, pw) : (this.sahte && await parolaBak({ hash: this.sahte }, pw), false));
     if (!ok) { this.art(h + ip, 600000); this.art('i' + ip, 600000); this.art(h, 600000); return [401, { hata: 'giris', msj: 'Kullanıcı adı veya şifre hatalı' }]; }
-    this.sayac.delete(h + ip); if (eskiSalt) this.kirli.add(a); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; }
-  // yenileme anahtarı tek kullanımlıktır; yanıt yolda kaybolursa bir önceki 60 sn daha geçer. Daha eskisi gelirse anahtar çalınmış demektir: oturum kapanır.
-  yenile(yt) { const q = this.oturumBul(yt); if (!q) return [401, { hata: 'oturum', msj: 'Oturumun sona erdi. Yeniden giriş yap.' }]; const { a, o, h } = q, n = Date.now();
-    if (n - o.t > OTURUM_MS) { this.oturumSil(a, o.s); return [401, { hata: 'oturum', msj: 'Oturumun süresi doldu. Yeniden giriş yap.' }]; }
-    if (!esit(h, o.h) && !(o.oh && esit(h, o.oh) && n - o.dt < 60000)) { this.oturumSil(a, o.s); return [401, { hata: 'oturum', msj: 'Oturumun sona erdi. Yeniden giriş yap.' }]; }
-    const y = rast(32); o.oh = h; o.h = sha(y); o.dt = o.t = n; this.kirli.add(a); return [200, { et: this.erisim(a, o.s), yt: a.gid + '.' + o.s + '.' + y, hesap: this.ozet(a) }]; }
-  cikis(b, yt) { const q = this.bak(b.et), r = this.oturumBul(yt || b.yt); if (q) this.oturumSil(q.a, q.sid); if (r && (esit(r.h, r.o.h) || (r.o.oh && esit(r.h, r.o.oh)))) this.oturumSil(r.a, r.o.s); return [200, { ok: true }]; }
-  gecis(b) { const a = typeof b.eski === 'string' && /^[0-9a-f]{48}$/.test(b.eski) ? this.eski.get(sha(b.eski)) : null; if (!a) return [401, { hata: 'oturum', msj: 'Giriş yapman gerekiyor' }]; this.eski.delete(a.eskiTok); delete a.eskiTok; this.kirli.add(a); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; } // v21'de girişi açık kalan cihaz bir kez yeni oturuma geçer
+    this.sayac.delete(h + ip); if (eskiSalt) this.kirli.add(a); const ban = this.banYanit(a, 403); if (ban) return ban; return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; }
+  yenile(yt) { const q = this.oturumBul(yt); if (!q) return [401, { hata: 'oturum', msj: 'Oturumun sona erdi. Yeniden giriş yap.' }]; const { a, o, n } = q, t = Date.now();
+    if (t - o.t > OTURUM_MS) { this.oturumSil(a, o.s); return [401, { hata: 'oturum', msj: 'Oturumun süresi doldu. Yeniden giriş yap.' }]; }
+    if (!this.yenGecer(q)) { this.oturumSil(a, o.s); return [401, { hata: 'oturum', msj: 'Oturumun sona erdi. Yeniden giriş yap.' }]; }
+    o.t = t; if (n > (o.k || 0)) { o.k = n; o.dt = t; delete o.h; delete o.oh; this.yazSimdi(a); } else this.kirli.add(a); // aynı anahtar yeniden gelirse aynı yanıt verilir
+    const ban = this.banYanit(a, 401); if (ban) return ban; // 401: eski uygulamalar da giriş ekranını bu yazıyla açar. Oturum silinmez, süre bitince kaldığı yerden girilir
+    return [200, { et: this.erisim(a, o.s), yt: a.gid + '.' + o.s + '.' + this.yenAnahtar(a.gid, o.s, (o.k || 0) + 1), hesap: this.ozet(a) }]; }
+  cikis(b, yt) { const q = this.bak(b.et), r = this.oturumBul(yt || b.yt); if (q) this.oturumSil(q.a, q.sid); if (r && this.yenGecer(r)) this.oturumSil(r.a, r.o.s); return [200, { ok: true }]; }
+  gecis(b) { const a = typeof b.eski === 'string' && /^[0-9a-f]{48}$/.test(b.eski) ? this.eski.get(sha(b.eski)) : null; if (!a) return [401, { hata: 'oturum', msj: 'Giriş yapman gerekiyor' }]; const ban = this.banYanit(a, 401); if (ban) return ban; this.eski.delete(a.eskiTok); delete a.eskiTok; this.kirli.add(a); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; } // v21'de girişi açık kalan cihaz bir kez yeni oturuma geçer
   async sifre(b, ip) { const q = this.bak(b.et); if (!q) return [401, { hata: 'oturum', msj: 'Oturumun sona erdi' }]; const pw = String(b.yeni || ''), h = 's' + q.a.gid; if (this.dolu(h, 8, 600000)) return [429, { hata: 'sinir', msj: 'Çok fazla deneme. 10 dakika sonra tekrar dene.' }];
     if (pw.length < 6 || pw.length > 72) return [400, { hata: 'sifre', msj: 'Yeni şifre 6-72 karakter olmalı' }]; if (!await parolaBak(q.a, String(b.sifre || '').slice(0, 72))) { this.art(h, 600000); return [401, { hata: 'sifre', msj: 'Şu anki şifren hatalı' }]; }
     q.a.hash = await parolaYaz(pw); delete q.a.salt; for (const o of [...q.a.oturum]) if (o.s !== q.sid) this.oturumSil(q.a, o.s); this.kirli.add(q.a); return [200, { ok: true }]; }
@@ -95,12 +110,12 @@ class Hesaplar {
     const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', r = crypto.randomBytes(16); let k = ''; for (let i = 0; i < 16; i++) k += (i && i % 4 === 0 ? '-' : '') + A[r[i] % 32]; q.a.kurtar = sha('kurtar:' + q.a.gid + ':' + k.replace(/-/g, '')); this.kirli.add(q.a); return [200, { ok: true, kod: k }]; }
   async kurtar(b, ip) { const k = String(b.ad || '').trim().toLowerCase(), a = this.ad.get(k) || this.gid.get(k), pw = String(b.yeni || ''), kod = String(b.kod || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), h = 'r' + (a?.gid || k.slice(0, 20)); if (this.dolu(h, 6, 3600000) || this.dolu('r' + ip, 12, 3600000)) return [429, { hata: 'sinir', msj: 'Çok fazla deneme. Bir saat sonra tekrar dene.' }];
     if (pw.length < 6 || pw.length > 72) return [400, { hata: 'sifre', msj: 'Yeni şifre 6-72 karakter olmalı' }]; if (!a?.kurtar || !esit(sha('kurtar:' + a.gid + ':' + kod), a.kurtar)) { this.art(h, 3600000); this.art('r' + ip, 3600000); return [401, { hata: 'kod', msj: 'Kullanıcı adı veya kurtarma kodu hatalı' }]; }
-    a.kurtar = null; a.hash = await parolaYaz(pw); delete a.salt; for (const o of [...a.oturum]) this.oturumSil(a, o.s); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; }
+    const ban = this.banYanit(a, 403); if (ban) return ban; a.kurtar = null; a.hash = await parolaYaz(pw); delete a.salt; for (const o of [...a.oturum]) this.oturumSil(a, o.s); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; }
   // ---- oyun içi
   profYaz(a, p) { if (!profGecer(p)) return false; a.prof = profBirlestir(a.prof, p); (this.rk || RNK.YALIN).yansit(a); KDM.temizle(a.prof, this.ozelMi?.(a.gid)); // kilitli desen, sandık ya da çerçeve yazılamaz
     a.t = Date.now(); this.kirli.add(a); return true; }
   // maç sonucu: tek doğru kaynak maç sunucusu
-  macYaz(a, s) { const p = a.prof ||= {}; for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); (this.rk || RNK.YALIN).mac(a, s); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b, kp: s.kp1, kpd: s.kpd, kn: s.kn1, rm: s.rm, hr: s.hr }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }
+  macYaz(a, s) { const p = a.prof ||= {}; for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else if (!s.ber) p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); (this.rk || RNK.YALIN).mac(a, s); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won, ber: s.ber, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b, kp: s.kp1, kpd: s.kpd, kn: s.kn1, rm: s.rm, hr: s.hr }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }
   ara(q) { q = String(q || '').trim().toLowerCase(); const a = this.gid.get(q) || this.ad.get(q); return a ? { gid: a.gid, ad: a.ad, n: a.prof?.name || a.ad, lv: a.prof?.level || 1, kd: KDM.rutbe(a.prof), cr: KDM.cerGor(a.prof) } : null; }
 }
 module.exports = { Hesaplar, gidOf, uidOf, topXp, xpYaz };

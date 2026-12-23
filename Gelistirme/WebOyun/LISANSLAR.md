@@ -240,6 +240,9 @@ LiveKit sunucusu ve istemcisi: Apache 2.0 (`lib/livekit-client.LICENSE`).
 ## v27 – bıçaklar, eldivenler, desenler, efektler
 - Karambit, avcı, kelebek ve pala bıçak modelleri (bicak.js), eldiven katmanı (eldiven.js), 16 yeni desen (desen2.js), bıçak hareketleri (bicakvur.js), sandık ışığı (sandik.js) ve öldürme efektleri (efekt.js): SON CEPHE için kodla üretilmiş özgün çalışmalar; dışarıdan model, doku ya da resim kullanılmadı.
 - Bıçak sesleri: oyunda önceden bulunan `bicak.mp3`, `carpma_et.mp3`, `carpma_metal.mp3`, `silah_cek.mp3` farklı perdede çalınır (yeni ses dosyası yok).
+- Yumruk hareketleri (yumrukklip.js): Universal Animation Library (Quaternius, CC0 1.0) içindeki `Punch_Jab` ve `Punch_Cross` kayıtları, oyunun iskeletine aktarılmış hâliyle.
+- Silah atış efektleri (silahefekt.js), yumruk ve saplama düğme simgeleri (yumruk.js, serit.js): SON CEPHE için kodla üretilmiş özgün çalışmalar.
+- Yumruk sesleri (`yumruk.mp3`, `yumruk_savur.mp3`): kaynakları s/SES_LISANS_EK.md tablosunda.
 
 ## v28 – model paketleme ve bellek
 - Basis Universal çözücü (`lib/x/libs/basis/`) ve modelleri hazırlayan KTX-Software (toktx 4.3.2, Khronos Group): Apache License 2.0. `ktx-parse` (Don McCurdy) ve `zstddec`: MIT (zstd: BSD-3-Clause).

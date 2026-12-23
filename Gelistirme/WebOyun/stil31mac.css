@@ -1,0 +1,22 @@
+/* SON CEPHE v31 – takım satırı (takip / devret), devretme onayı */
+#takipB,body.editing #takipB{display:none;font-family:"Barlow Condensed",Oswald,sans-serif}
+#takipB.on,body.editing #takipB{position:absolute;display:flex;align-items:center;gap:6px;left:50%;top:calc(34px + var(--sat,0px));transform:translateX(-50%);height:auto;min-width:0;padding:0;background:none;border:0;border-radius:0;color:#fff;pointer-events:none;z-index:9;white-space:nowrap;width:max-content;max-width:calc(100% - 300px)}
+#takipB .tkK{flex:0 1 auto;min-width:0;display:flex;align-items:center;height:22px;background:rgba(10,13,16,.58);border-radius:3px;box-shadow:inset 0 -1.5px 0 var(--r)}
+#takipB .tkK.birak{background:rgba(74,57,18,.78)}
+#takipB .tkK i{flex:none;width:17px;height:22px;display:grid;place-items:center;background:var(--r);color:#15171a;font:700 13px/1 "Barlow Condensed",sans-serif;border-radius:3px 0 0 3px}
+#takipB .tkK b{font-weight:600;font-size:13.5px;flex:0 1 auto;min-width:14px;max-width:84px;overflow:hidden;text-overflow:ellipsis;padding:0 7px 0 6px}
+#takipB .tkK small{font-size:12px;color:#aab2b9;padding-right:8px}
+#takipB button{flex:none;position:relative;min-height:0;min-width:0;height:22px;padding:0 9px;margin:0;background:none;border:0;border-left:1px solid rgba(255,255,255,.16);border-radius:0;color:#ffd777;font:600 13px/22px "Barlow Condensed",Oswald,sans-serif;letter-spacing:.01em;pointer-events:auto;touch-action:none;cursor:pointer}
+#takipB button::after{content:"";position:absolute;inset:-9px -3px -11px -8px}
+#takipB .birak button{color:#fff}#takipB .devret button{color:#9fd4ff}#takipB .bek button{color:#c3cad0}#takipB button:active{background:rgba(255,255,255,.16)}
+body.editing #takipB{pointer-events:auto;min-width:120px;min-height:22px;justify-content:center;background:rgba(12,15,18,.6);border-radius:3px}
+#takipO{display:none}#takipO.on{position:absolute;left:50%;top:calc(122px + var(--sat,0px));transform:translateX(-50%);display:block;z-index:12;width:292px;padding:7px 10px 10px;background:rgba(12,15,18,.92);border-radius:5px;overflow:hidden;font-family:"Barlow Condensed",Oswald,sans-serif;color:#fff;pointer-events:auto}
+#takipO p{margin:0 0 6px;font-size:16px;line-height:19px;text-align:center}#takipO p b{color:#ffd777}
+#takipO div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#takipO button{min-height:36px;border:0;border-radius:4px;background:rgba(255,255,255,.13);color:#fff;font:700 16px/1 "Barlow Condensed",Oswald,sans-serif;touch-action:none;cursor:pointer}#takipO button.evet{background:#e2b23c;color:#15181c}
+#takipO u{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.12)}#takipO u s{display:block;height:100%;background:#e2b23c;transform-origin:left;animation:tkO linear forwards}@keyframes tkO{to{transform:scaleX(0)}}
+/* arkadaş etiketleri takım satırının üstüne binmesin */
+body:has(#takipB.on) #etiketler{clip-path:inset(calc(60px + var(--sat,0px)) 0 0 0)}
+/* sol üst takım listesi: sıra her zaman takım numarasına göre (order betikten) */
+#teamBox .trow{order:var(--sira,0)}
+@media (max-width:760px){#takipB .tkK b{padding:0 4px 0 5px;font-size:13px}#takipB button{padding:0 6px;font-size:12.5px}}

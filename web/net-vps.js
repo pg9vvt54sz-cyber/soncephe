@@ -17,17 +17,22 @@
   // Tarayıcı: yenileme anahtarı HttpOnly çerezdedir, sayfa kodu okuyamaz. Uygulama: iOS Keychain / Android Keystore'da, Windows'ta DPAPI ile şifreli dosyada durur. Erişim anahtarı yalnız bellektedir.
   var API = gecerli ? url.replace(/^ws/, 'http').replace(/\/ws\/?$|\/$/, '') + '/api/' : null, et = null, etT = 0, K = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} }, sil: function (k) { try { localStorage.removeItem(k); } catch (e) {} } };
   var native = function (m, a) { var C = window.Capacitor; return C && C.nativePromise ? C.nativePromise('SecureStoragePlugin', m, a) : Promise.reject(new Error('yok')); }, ytBellek = null;
-  var KASA = KB && KB.kasa || { al: function () { return native('get', { key: 'sc_yt' }).then(function (r) { return r && r.value || null; }).catch(function () { return ytBellek; }); }, koy: function (v) { ytBellek = v; return native('set', { key: 'sc_yt', value: v }).catch(function () {}); }, sil: function () { ytBellek = null; return native('remove', { key: 'sc_yt' }).catch(function () {}); } };
+  // Kasa bir an okunamazsa (telefon yeni açıldı, anahtar deposu meşgul) oyuncu hesaptan düşmüş sayılmaz: anahtar oradaysa yeniden denenir. Yazılan anahtar geri okunur; yazılamadıysa eskisi kullanılmaya devam eder (sunucu, yenisi kullanılana kadar eskisini kabul eder).
+  var bekleMs = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); }, kasaOku = function () { return native('get', { key: 'sc_yt' }).then(function (r) { return r && r.value || null; }, function () { return null; }); };
+  var KASA = KB && KB.kasa || {
+    al: function () { var n = 0; return (function dene() { return kasaOku().then(function (v) { if (v) return v; return native('keys', {}).then(function (r) { return !!r && Array.isArray(r.value) && r.value.indexOf('sc_yt') >= 0; }, function () { return n < 1; }).then(function (var_) { return var_ && ++n < 6 ? bekleMs(250 * n).then(dene) : ytBellek; }); }); })(); },
+    koy: function (v) { var n = 0; return (function dene() { return native('set', { key: 'sc_yt', value: v }).then(kasaOku, function () { return null; }).then(function (o) { if (o === v) { ytBellek = v; return; } if (++n < 4) return bekleMs(150 * n).then(dene); if (!ytBellek || !o) ytBellek = v; }); })(); },
+    sil: function () { ytBellek = null; return native('remove', { key: 'sc_yt' }).catch(function () {}); } };
   function cagir(ad, b, sure) { var ac = new AbortController(), z = setTimeout(function () { ac.abort(); }, sure || 12000); if (!API) return Promise.reject({ ag: true, msj: 'Sunucu adresi yok' });
     return fetch(API + ad, b ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign(inApp ? { uyg: 1 } : {}, b)), credentials: inApp ? 'omit' : 'same-origin', cache: 'no-store', signal: ac.signal } : { cache: 'no-store', credentials: 'omit', signal: ac.signal })
       .then(function (r) { return r.json().catch(function () { throw { ag: true, msj: 'Sunucu yanıt vermedi' }; }).then(function (j) { if (!r.ok) throw Object.assign({ kod: r.status, msj: 'Bir hata oldu' }, j, r.status >= 500 && !j.msj ? { ag: true } : {}); return j; }); }, function () { throw { ag: true, msj: 'Sunucuya ulaşılamadı' }; })
       .finally(function () { clearTimeout(z); }); }
-  function oturum(j) { et = j.et; etT = Date.now(); HS.hesap = j.hesap; HS.yeni = !!j.yeni; K.set('sc_girdi', '1'); K.sil('sc_tok'); return (inApp && j.yt ? KASA.koy(j.yt) : Promise.resolve()).then(function () { return j.hesap; }); }
+  function oturum(j) { et = j.et; etT = Date.now(); HS.hesap = j.hesap; HS.yeni = !!j.yeni; K.set('sc_girdi', '1'); if (j.hesap && j.hesap.ad) K.set('sc_sonAd', j.hesap.ad); K.sil('sc_tok'); return (inApp && j.yt ? KASA.koy(j.yt) : Promise.resolve()).then(function () { return j.hesap; }); }
   var cihaz = (/iPhone|iPad|Android/.exec(navigator.userAgent) || [KB ? 'Windows' : 'Tarayıcı'])[0] + (inApp ? ' uygulama' : ''), yenT = null;
   var HS = window.SC_HS = { hesap: null, api: API, adres: url,
     durum: function () { return cagir('durum', null, 9000); },
-    // Uygulama silinip yeniden kurulduysa iOS Keychain'de eski anahtar kalmış olabilir: ilk açılışta temizlenir.
-    basla: function () { var ilk = inApp && !K.get('sc_kurulu'); K.set('sc_kurulu', '1'); return (ilk && !K.get('sc_tok') ? KASA.sil() : Promise.resolve()).then(function () { return HS.yenile(); }).catch(function (e) { var eski = K.get('sc_tok'); if (e.kod !== 401 || !eski) throw e; return cagir('gecis', { eski: eski, cihaz: cihaz }).then(oturum); }); },
+    // Kasadaki anahtar yalnız "Çıkış Yap" ile silinir. (Önceden telefonun yerel kaydı kaybolunca kasa da siliniyor, güncellemeden sonra oyuncu hesaptan düşüyordu.)
+    basla: function () { K.set('sc_kurulu', '1'); return HS.yenile().catch(function (e) { var eski = K.get('sc_tok'); if (e.kod !== 401 || !eski) throw e; return cagir('gecis', { eski: eski, cihaz: cihaz }).then(oturum); }); },
     yenile: function () { if (yenT) return yenT; return yenT = (inApp ? KASA.al() : Promise.resolve('-')).then(function (yt) { if (!yt) throw { kod: 401, msj: '' }; return cagir('yenile', inApp ? { yt: yt } : {}); }).then(oturum).finally(function () { yenT = null; }); },
     kayit: function (ad, sifre, sifre2, kosul, prof) { return cagir('kayit', { ad: ad, sifre: sifre, sifre2: sifre2, kosul: kosul ? 1 : 0, cihaz: cihaz, prof: prof || undefined, eski: K.get('sc_tok') || undefined }).then(oturum); },
     giris: function (ad, sifre) { return cagir('giris', { ad: ad, sifre: sifre, cihaz: cihaz }).then(oturum); },
@@ -35,7 +40,7 @@
     sifre: function (eski, yeni) { return taze().then(function () { return cagir('sifre', { et: et, sifre: eski, yeni: yeni }); }); },
     kod: function (sifre) { return taze().then(function () { return cagir('kod', { et: et, sifre: sifre }); }); },
     cikis: function () { return (inApp ? KASA.al() : Promise.resolve(null)).then(function (yt) { return cagir('cikis', { et: et, yt: yt || undefined }, 8000); }).then(function () { bitti = true; et = null; try { ws && ws.close(); } catch (e) {} return KASA.sil(); }).then(HS.temizle); },
-    temizle: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sc_') === 0 && ['sc_sunucu', 'sc_kurulu', 'sc_girdi'].indexOf(k) < 0) localStorage.removeItem(k); }); } catch (e) {} },
+    temizle: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sc_') === 0 && ['sc_sunucu', 'sc_kurulu', 'sc_girdi', 'sc_sonAd'].indexOf(k) < 0) localStorage.removeItem(k); }); } catch (e) {} },
     baglan: function () { bitti = false; open(); return new Promise(function (res, rej) { var z = setTimeout(function () { rej({ ag: true, msj: 'Oyun sunucusuna bağlanılamadı' }); }, 12000); HS.ilk = function (e) { clearTimeout(z); e ? rej(e) : res(); }; }); },
     olay: function () {} }; // kapi.js: 'baska' | 'oturum' | 'surum'
   function taze() { return et && Date.now() - etT < 780000 ? Promise.resolve() : HS.yenile(); }
@@ -68,6 +73,7 @@
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'm') { if (macDin) macDin.olay(m); return; }
       if (m.t === 'rk') { if (window.SC_RK) window.SC_RK(m); return; }
+      if (m.t === 'yon') { if (window.SC_YON) window.SC_YON(m); return; } // yönetici eşya gönderdi (yonetim.js)
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
       if (m.t === 'welcome') {
@@ -144,6 +150,7 @@
     psave: function (prof) { return req({ t: 'psave', prof: prof }); },
     ara: function (q) { return req({ t: 'ara', q: q }); },
     rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
+    yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
     ses: function () { return req({ t: 'ses' }); },
     yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar
     sikayet: function (gid, neden) { return req({ t: 'sikayet', gid: gid, neden: neden }); },

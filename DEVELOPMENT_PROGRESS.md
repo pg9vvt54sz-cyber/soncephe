@@ -291,3 +291,16 @@ Karşılaştırma aynı haritada, aynı yerde, aynı 8 mesafede (10–500 m) v26
 - Hata: elenen oyuncunun yere düşen silahı 15 sn sahnede kalıyordu; maç bu sürede biterse silah lobiye taşınıyor, dürbün dokusu bellekten silindiği için "uploadTexture … width" hatası çıkıyordu. Maç bitince bu silahlar da kaldırılıyor (`game.js: yerSil`).
 - Doğrulama: arena, aynı takım, iki tarayıcı, gerçek sunucu: iki koşu 20/20 (sahnede dokusu boş nesne arayan dedektörle).
 - iPhone IPA: GitHub 15 dakikada boş macOS makinesi bulamayınca işi düşürüyor; yeniden deneniyor. `codemagic.yaml` yedek yoldur, denenmedi.
+
+## v31 – Lobi sohbeti, yönetim, yumruk, pencere, güncelleme (2026-12-23)
+
+Denemeler: yazılımla çizilen tarayıcı + gerçek sunucu kodu. Gerçek telefonda DENENMEDİ.
+
+- **Lobi**: BAŞLAT'ın solunda mikrofon/hoparlör (mikrofon yalnız basınca açılır); ayak hizasında isim + ok menüsü (Profili gör; sahipte Odadan at, Lobiyi devret; yetki sunucuda); başkasının tam sayfa profili; okundu bilgisi hesapta; açılışta "Giriş yap". Sunucu 29/29, üç oyunculu arayüz 40/40 (844×390 ve 640×300), ses 20/20 ve 24/24.
+- **Yönetim** (yalnız yetkili hesap): 1/7/365 gün ban + zorunlu neden, banı kaldırma, girişte uyarı; ID ile 111 kilitli eşyayı gönderme; 75 m görme, açıkta yeşil, engel arkasında kırmızı siluet. Birim 22/22, sunucu 45/45, görme yayını 8/8. Ban ekranının son adımında (ban kalkınca yeniden giriş) ağır yük altında bir zaman aşımı görüldü; bir önceki koşuda geçmişti.
+- **Maç**: arena listesi skor şeridinden; arena 5 dakika (sunucu saati; 7 tur alan yine hemen kazanır; taraflar yarıda değişir, para sıfırlanmaz); isim yanında Takip et/Bırak, onaylı Devret; takım listesi hep 1-2-3-4; işarete mesafeli çizgi. Kurallar 30/30, arena 17/17, takip 25/25, uçak+çizgi 22/22.
+- **Hareket**: pencereden geçme 624/624 (312 pencere, üç harita), alçak engel şehir 174/174, vadi 184/184, arena 193/195; Ayarlar › Genel › Tırmanma; enerji barı (sunucu yetkili, 100 sn'de yaklaşık 45 can); direksiyon 90° dönüşte 1,5–3 kat hızlı; beş parmak 16/16.
+- **Silah**: desene göre namlu/iz/isabet efekti, ölüm sandığında ölenin hareketli deseni, silah sırttayken ateş ve dürbün yok, ateş butonu elde bıçak varsa bıçağa, yoksa yumruğa döner; gerçek kayıttan yumruk; bütün bıçaklarda yeni el tutuşu. İki oyunculu 22/22, yumruk hasarı 20/20.
+- **Güncelleme**: sunucu yeniden kurulunca/çökünce hesap açık kalır (eski sürüm 6 adımda kalıyordu, şimdi 17/17); "Oyunu güncelle" ekranı ve sürüm; Android'de APK indir + kur (son onay oyuncuda); CDN'in eski kodu saatlerce göstermesi düzeltildi.
+- **Bellek**: maçta görünüp kaybolan karakterlerin iskelet dokuları artık bırakılıyor. v30 dayanıklılık ölçümü: 62,8 dk, 11 maç, hata 0.
+- **Bilinen**: arenada iki sandığın kenarından oyuncu kayabiliyor. Android sessiz kuruluma, iPhone uygulama içinden IPA kurmaya izin vermez.

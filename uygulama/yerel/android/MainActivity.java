@@ -7,6 +7,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         bridgeBuilder.setRouteProcessor(new KaynakYolu(getFilesDir())); // güncellenen dosyalar uygulama klasöründen okunur
+        registerPlugin(ApkKur.class); // uygulamanın kendisini yenileme (APK)
         super.onCreate(savedInstanceState);
     }
 
