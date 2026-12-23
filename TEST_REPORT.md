@@ -23,7 +23,7 @@ Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testleri
 | Silah tutuşu | 6 karakter, 528 durum, en çok 9,8 mm |
 | Kötü hat benzetimi | 4 hattan 3'ü sınırın içinde; çok kötü hatta hâlâ sıçrama var |
 | Grafik düzeyleri | 14/15; kalan madde (çözünürlük artışı) 3x telefon ekranında ayrıca denendi ve geçti |
-| Dayanıklılık (300 oyuncu) | 27 dakika: 0 takılma, 0 kopma, bellek 1.291 MB; test makinesi yeniden başladığı için kesildi, 60 dakikalık tekrar sürüyor |
+| Dayanıklılık (300 oyuncu, 60 dakika) | 0 takılma, 0 kopma, 0 hata satırı, bellek son 20 dakikada 1.297 MB'de sabit |
 | Unity | Üç proje derlendi, Editor'de çalıştırılmadı |
 
 ## Sürüm 34 (tekrarlanmayanlar için)
