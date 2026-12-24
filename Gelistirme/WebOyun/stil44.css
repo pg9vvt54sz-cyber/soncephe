@@ -1,6 +1,6 @@
 /* v44: sabit sol üst sayaç ve takım satırları, iyileştirme seçimi, tek mesaj satırı */
 #sayac b{min-width:26px;box-sizing:border-box;font-variant-numeric:tabular-nums}
-body.editing #sayac,body.editing #teamBox,body.editing #takipB{pointer-events:none}body.editing #takipB{display:none!important}
+body.editing #sayac,body.editing #teamBox{pointer-events:none}
 #sMed{overflow:visible}#sMed:has(#mList.on){z-index:14;opacity:1}#sMed>.ic{display:none}#mImg{width:31px;height:31px;object-fit:contain;margin-top:-4px;pointer-events:none}.qs.bos #mImg{opacity:.4}
 #mTur{position:absolute;left:0;right:0;top:-19px;height:18px;display:grid;place-items:center;background:rgba(12,15,18,.78);border:1px solid rgba(255,255,255,.26);border-bottom:0;border-radius:4px 4px 0 0;pointer-events:auto}
 #mTur::before{content:"";width:9px;height:9px;box-sizing:border-box;border-left:2.500px solid #fff;border-top:2.500px solid #fff;transform:translateY(2px) rotate(45deg)}#mTur.on::before{transform:translateY(-2px) rotate(225deg);border-color:var(--gold2)}
@@ -28,5 +28,5 @@ body.editing #sayac,body.editing #teamBox,body.editing #takipB{pointer-events:no
 @media (max-height:380px){.oH img{height:46px}.oN{line-height:15px}}
 @media (orientation:portrait) and (max-width:620px){.oK,.oK.oda{grid-template-columns:1fr;overflow-y:auto;align-content:start}.oK>section{overflow:visible}.oH{grid-template-columns:1fr 1fr}#odaP header{flex-wrap:wrap;height:auto;padding-bottom:6px}}
 /* Ambar 4v4 */
-body.ambar .arR{grid-template-columns:1fr 34px 42px}body.ambar #arT h3 small{display:none}body.ambar #arSb small{display:none}body.ambar .arG{grid-template-columns:2fr 5fr}body.ambar .arG em{display:none}body.ambar .arG button{height:84px}.hrG{grid-template-columns:repeat(4,1fr)!important}.hrG:has([data-mod]){grid-template-columns:repeat(3,1fr)!important}@media (max-width:620px){.hrG{grid-template-columns:1fr 1fr!important}}
+body.ambar #arT h3 small{display:none}body.ambar #arSb{display:none!important}.hrG{grid-template-columns:repeat(4,1fr)!important}.hrG:has([data-mod]){grid-template-columns:repeat(3,1fr)!important}@media (max-width:620px){.hrG{grid-template-columns:1fr 1fr!important}}
 #odaP .oTk.b4 .oU{height:clamp(38px,14.5vh,64px);margin-top:6px;font-size:18px}#odaP .oTk.b4 .oM button{height:38px}body:has(#arS.on) #msg{visibility:hidden}

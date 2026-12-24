@@ -4,7 +4,7 @@
 #   sudo bash kurulum.sh                      -> http://SUNUCU_IP:8080
 #   sudo bash kurulum.sh oyun.alanadin.com    -> https://oyun.alanadin.com (Caddy ile otomatik SSL)
 #   sudo bash kurulum.sh --geri               -> son güncellemeden önceki çalışan sürüme döner (oyuncu verisi değişmez)
-# Güncellemede: yeni sürüm önce ayrı kapıda, boş veriyle denenir; süren maç varsa en çok 10 dk beklenir (beklemeden: BEKLEME=0);
+# Güncellemede: yeni sürüm önce ayrı kapıda, boş veriyle denenir; oyuncu olsa da beklenmez ve kimse düşmez (süren maçlar eski süreçte biter, sunucu/devir.js);
 # yeni sürüm açılmazsa kendiliğinden önceki sürüme dönülür.
 # Alan adı kullanacaksan önce alan adının A kaydını VPS'in IP adresine yönlendir.
 set -euo pipefail
@@ -20,12 +20,16 @@ var_systemd() { [ -d "/run/systemd/system" ]; }
 saglik() { curl -fsS -m 3 "http://127.0.0.1:${1:-$PORT}/saglik" 2>/dev/null; }
 saglik_ok() { case "$(saglik "${1:-$PORT}" || true)" in *'"ok":true'*) return 0;; esac; return 1; }
 saglik_bekle() { local i; for i in $(seq "${2:-30}"); do if saglik_ok "$1"; then return 0; fi; sleep 1; done; return 1; }
-oyuncu_say() { { saglik || true; } | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{console.log(+JSON.parse(s).mac.oyuncu||0)}catch{console.log(0)}})'; }
+saglik_pid() { saglik | sed -n 's/.*"pid":\([0-9]*\).*/\1/p'; }
+kok_pid() { local p; if var_systemd; then p="$(systemctl show -p MainPID --value soncephe 2>/dev/null || true)"; else p="$(pgrep -f "node $TARGET/sunucu/kok.js" | head -1 || true)"; fi; if [ "${p:-0}" -gt 0 ] && tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q "/kok.js"; then echo "$p"; fi; }
+# Oyuncular kopmadan yeni sürüme geçiş: ana işlem (kok.js) yeni süreci açar, o da eskisinden devralır. 1 dönerse eski sürüm çalışmayı sürdürüyor demektir
+oyun_yenile() { local k e y i; k="$(kok_pid)"; e="$(saglik_pid || true)"; [ -n "$k" ] && [ -n "$e" ] || return 1; kill -HUP "$k" || return 1
+  for i in $(seq 40); do sleep 1; y="$(saglik_pid || true)"; if [ -n "$y" ] && [ "$y" != "$e" ] && saglik_ok; then return 0; fi; done; return 1; }
 oyun_yeniden() { # yalnız oyun hizmeti yeniden başlar
   if var_systemd; then systemctl daemon-reload; systemctl reset-failed soncephe 2>/dev/null || true; systemctl restart soncephe || true
   else
-    pkill -f "$TARGET/sunucu/server.js" 2>/dev/null || true
-    for _ in $(seq 60); do pgrep -f "$TARGET/sunucu/server.js" >/dev/null || break; sleep .5; done # eski süreç hesapları yazıp kapansın, sonra yenisi okusun
+    pkill -f "$TARGET/sunucu/(server|kok|ac).js" 2>/dev/null || true
+    for _ in $(seq 60); do pgrep -f "$TARGET/sunucu/(server|kok|ac).js" >/dev/null || break; sleep .5; done # eski süreç hesapları yazıp kapansın, sonra yenisi okusun
     sh "$TARGET/sunucu/baslat.sh"
   fi; }
 izinler() { # oyun dosyalarını herkes okuyabilir (Caddy); oyuncu verisini (şifre özetleri, imza anahtarı) yalnız oyunun kullanıcısı
@@ -85,12 +89,8 @@ if [ "$DENE" = 0 ]; then
 fi
 dene_dur; echo "Yeni sürüm denemeyi geçti."
 
-# Süren maç varsa bitmesi beklenir (en çok 10 dakika). Beklemeden kurmak için: BEKLEME=0
-BEKLEME="${BEKLEME:-600}"; T0=$SECONDS; SONN=""; OYN=0
-while [ $((SECONDS - T0)) -lt "$BEKLEME" ]; do OYN="$(oyuncu_say)"; [ "${OYN:-0}" -gt 0 ] || break
-  [ -n "$SONN" ] || echo "==> Maçta oyuncu var; bitmesi bekleniyor (en çok $(((BEKLEME + 59) / 60)) dakika; beklemeden kurmak için: BEKLEME=0)"
-  GEC=$(((SECONDS - T0) / 30)); if [ "$SONN" != "$OYN.$GEC" ]; then echo "  maçta kalan oyuncu: $OYN  (geçen: $((SECONDS - T0)) sn)"; SONN="$OYN.$GEC"; fi; sleep 3; done
-if [ -n "$SONN" ]; then if [ "${OYN:-0}" -gt 0 ]; then echo "Süre doldu; $OYN oyuncu hâlâ maçta, güncelleme yapılıyor."; else echo "Maçlar bitti, güncelleniyor."; fi; fi
+# Oyuncu olsa da beklenmez. Ana işlem ve hizmet ayarı değişmediyse geçiş oyuncular bağlıyken yapılır; değiştiyse (ilk kez) hizmet bir kez yeniden başlar
+ESKI_KOK="$(cksum < "$TARGET/sunucu/kok.js" 2>/dev/null || true)"; ESKI_BIRIM="$(cksum < "$BIRIM" 2>/dev/null || true)"
 
 echo "==> Dosyalar: $TARGET"
 mkdir -p "$TARGET"
@@ -133,7 +133,8 @@ EnvironmentFile=-/etc/soncephe/livekit.env
 # isteğe bağlı: ikinci maç sunucusu ve sınırlar (BENIOKU.md > Kalabalık)
 EnvironmentFile=-/etc/soncephe/mac.env
 LimitNOFILE=65536
-ExecStart=$(command -v node) $TARGET/sunucu/server.js
+ExecStart=$(command -v node) $TARGET/sunucu/kok.js
+ExecReload=/bin/kill -HUP \$MAINPID
 Restart=always
 RestartSec=3
 NoNewPrivileges=true
@@ -172,9 +173,18 @@ if var_systemd; then
   systemctl enable --now soncephe-yedek.timer >/dev/null 2>&1 || echo "UYARI: günlük yedek zamanlayıcısı açılamadı"
 else
   echo "UYARI: systemd yok; sunucu arka planda başlatılıyor (yeniden başlatmada elle: bash $TARGET/sunucu/baslat.sh)"
-  printf '#!/bin/sh\nsu -s /bin/sh soncephe -c "umask 077; cd %s/sunucu && PORT=%s HOST=%s YEDEK_DIR=%s/sunucu/veri/yedek nohup %s %s/sunucu/server.js >> veri/sunucu.log 2>&1 &"\n' "$TARGET" "$PORT" "$BIND" "$TARGET" "$(command -v node)" "$TARGET" > "$TARGET/sunucu/baslat.sh"
+  printf '#!/bin/sh\nsu -s /bin/sh soncephe -c "umask 077; cd %s/sunucu && PORT=%s HOST=%s YEDEK_DIR=%s/sunucu/veri/yedek nohup %s %s/sunucu/kok.js >> veri/sunucu.log 2>&1 &"\n' "$TARGET" "$PORT" "$BIND" "$TARGET" "$(command -v node)" "$TARGET" > "$TARGET/sunucu/baslat.sh"
 fi
-oyun_yeniden
+CANLI=0; if [ -n "$ESKI_KOK" ] && [ "$ESKI_KOK" = "$(cksum < "$TARGET/sunucu/kok.js")" ] && { ! var_systemd || [ "$ESKI_BIRIM" = "$(cksum < "$BIRIM")" ]; } && [ -n "$(kok_pid)" ]; then CANLI=1; fi
+if [ "$CANLI" = 1 ]; then
+  echo "==> Oyuncular bağlı kalırken yeni sürüme geçiliyor"
+  if oyun_yenile; then echo "Geçiş tamam: kimse düşmedi; süren maçlar eski süreçte bitecek."
+  else
+    echo "---- oyunun son kayıtları"; if var_systemd; then journalctl -u soncephe -n 25 --no-pager 2>/dev/null || true; else tail -n 25 "$TARGET/sunucu/veri/sunucu.log" 2>/dev/null || true; fi; echo "----"
+    if saglik_ok && [ -f "$ONCEKI/sunucu/server.js" ]; then rsync -ac --delete --delay-updates --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/.soncephe.service' --exclude '/.apk.*' "$ONCEKI"/ "$TARGET"/; izinler; echo "HATA: yeni sürüm devralamadı. Önceki sürüm hiç kapanmadan çalışıyor; güncelleme YAPILMADI. Yukarıdaki kayıtları gönder."; exit 1; fi
+    oyun_yeniden
+  fi
+else oyun_yeniden; fi
 # Yeni sürüm 30 saniye içinde sağlık yanıtı vermezse kendiliğinden önceki sürüme dönülür
 if ! saglik_bekle "$PORT" 30; then
   echo "---- oyunun son kayıtları"; if var_systemd; then journalctl -u soncephe -n 25 --no-pager 2>/dev/null || true; else tail -n 25 "$TARGET/sunucu/veri/sunucu.log" 2>/dev/null || true; fi; echo "----"
@@ -263,6 +273,7 @@ $DOMAIN {
 }
 EOF
   fi; chmod 644 "$SC"; }
+  caddy_ayni() { cmp -s "$CF" "$CF.yedek-$ZAMAN" && cmp -s "$SC" "$SC.yedek-$ZAMAN" && { ! var_systemd || systemctl is-active --quiet caddy; } && curl -s -o /dev/null -m 5 -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/index.html"; } # ayar aynıysa Caddy yenilenmez: açık bağlantılara dokunulmaz
   caddy_yenile() { if var_systemd; then systemctl enable caddy >/dev/null; systemctl reload-or-restart caddy; else caddy reload --config "$CF" 2>/dev/null || caddy start --config "$CF"; fi; }
   caddy_yaz ayri
   if ! caddy validate --config "$SC" --adapter caddyfile >/dev/null 2>&1; then caddy_yaz tek; fi
@@ -271,7 +282,7 @@ EOF
     cp -p "$CF.yedek-$ZAMAN" "$CF"; cp -p "$SC.yedek-$ZAMAN" "$SC"
     echo "HATA: Caddy ayarı doğrulanamadı; eski ayar geri yüklendi. Oyun sunucusu çalışıyor ama HTTPS ayarı değişmedi."; exit 1
   fi
-  caddy_yenile
+  if caddy_ayni; then rm -f "$CF.yedek-$ZAMAN" "$SC.yedek-$ZAMAN"; echo "Caddy ayarı aynı, dokunulmadı."; else caddy_yenile; fi
   # Caddy dosyaları okuyamıyorsa (izin vb.) eski düzene dönülür: site açık kalır
   sleep 2; KOD="$(curl -s -o /dev/null -m 10 -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/index.html" || true)"
   case "$KOD" in 403|404|500) echo "UYARI: Caddy oyun dosyalarını okuyamadı ($KOD); dosyaları oyun sunucusu verecek."; caddy_yaz tek; caddy_yenile;; esac

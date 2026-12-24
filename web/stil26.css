@@ -23,8 +23,8 @@ body.izle #adimH,.inLobby #adimH{display:none}
 body.editing #bChute,body.editing #bAct{display:block!important}body.editing #pick{display:flex!important}body.editing #pick:empty::before{content:"Yerdeki eşya";display:grid;place-items:center;height:40px;border-left:3px solid #ffc94d;background:rgba(14,17,20,.8);color:#fff;font:600 14px "Barlow Condensed",sans-serif}
 #geri.uc small{color:#ffd98a}
 @media (max-height:340px){.yrS{height:34px}.yrS img{height:28px;width:38px}}
-body.editing #sayac,body.editing #compass,body.editing #feed,body.editing #pick{pointer-events:auto!important}body.editing #sayac{display:flex!important}
-body.editing #feed:empty{height:26px;width:190px}body.editing #feed:empty::before{content:"Öldürme yazıları";display:grid;align-items:center;height:26px;padding-left:10px;border-left:3px solid #f2b632;background:rgba(10,14,12,.7)}
+body.editing #compass,body.editing #pick{pointer-events:auto!important}body.editing #sayac{display:flex!important}
+body.editing #feed{display:none!important}
 
 @media (max-width:760px){#pick{left:auto;right:calc(50% + 34px);width:126px}}
 body.ucus #msg{font-size:17px;max-width:52vw;line-height:1.2}

@@ -9,7 +9,7 @@ class Bag { constructor(q) { this.cid = q.cid; this.gid = q.gid; this.kisi = q.k
   this.ws = { readyState: 1, bufferedAmount: 0, send(v) { if (typeof v === 'string') { const s = O.at(-1); if (s && s[0] === 0 && s[2] === v) s[1].push(b.cid); else O.push([0, [b.cid], v]); } else O.push([1, b.cid, new Uint8Array(v)]); } }; bag.set(q.cid, this); yetki.set(q.gid, [q.gor, q.ozel]); } }
 
 const S = new Maclar({ gunluk: t => O.push([8, t]), sonucYaz: () => null, gorYetki: g => yetki.get(g)?.[0], ozelYetki: g => yetki.get(g)?.[1], basladi: m => O.push([4, m.gercek.map(u => [u.gid, u.tk]), m.mod]), macBitti: m => O.push([5, m.id, m.takim.map(t => t.id)]) });
-clearInterval(S.zar); S.enCok = 99;
+clearInterval(S.zar); S.enCok = 99; S.seyBitti = b => { if (bag.get(b.cid) === b) bag.delete(b.cid); O.push([11, b.cid, b.sNo]); };
 // maç sonucu: hesap dosyası ana işlemdedir; istatistiği o yazar ve oyuncuya o gönderir
 S.sonYolla = (m, u, s, ek) => O.push([2, u.gid, u.conn ? u.conn.cid : 0, { ...s }, ek]);
 
@@ -24,15 +24,17 @@ const ISLE = {
   // oda maçı (oda.js): takımlar hazır gelir, dışarıdan kimse giremez. G: [[takım no, [oyuncu…]]…]
   oda([rid, G, mod, hr, id, ayar]) { if (G.some(([, L]) => L.some(q => bag.get(q.cid)?.mac))) return O.push([9, rid, 0]); const m = S.ac(mod, hr, id, ayar); for (const [tk, L] of G) m.kat(L.map(q => new Bag(q)), false, tk); O.push([9, rid, m.id]); },
   bagla([rid, q, birak]) { const s = S.bul(q.gid); if (!s) return O.push([9, rid, 0]); if (s.u.conn) { const e = s.u.conn; if (e.cid !== q.cid) { bag.delete(e.cid); O.push([3, e.cid, null]); } } const b = new Bag(q); S.bagla(b, s); if (birak) s.m.ayril(s.u); else s.m.basla(s.u, 1); O.push([9, rid, s.m.id]); },
+  // lobiden arkadaşının maçını izleme
+  seyret([rid, q, gid, sNo]) { const s = S.bul(gid); if (!s || bag.get(q.cid)?.mac) return O.push([9, rid, 0]); const e = bag.get(q.cid); if (e?.sey) e.seyMac.seyBirak(e.sey); if (s.m.faz === 'bekle') return O.push([9, rid, 2]); const b = new Bag(q); b.sNo = sNo; if (!s.m.seyret(b, s.u)) { bag.delete(q.cid); return O.push([9, rid, 0]); } O.push([9, rid, 1]); },
   terk([rid, gid]) { const s = S.bul(gid); if (s) s.m.ayril(s.u); O.push([9, rid, 1]); },
-  m([cid, m, now, y]) { const b = bag.get(cid); if (!b?.mac) return; if (y) yetki.set(b.gid, y); iz.m = m; iz.mac = b.mac.id; b.mac.mesaj(b.birim, m, now); iz.m = null; },
+  m([cid, m, now, y]) { const b = bag.get(cid); if (b?.sey) return b.seyMac.mesaj(b.sey, m, now); if (!b?.mac) return; if (y) yetki.set(b.gid, y); iz.m = m; iz.mac = b.mac.id; b.mac.mesaj(b.birim, m, now); iz.m = null; },
   b([cid, v, now]) { const b = bag.get(cid); if (b?.mac) { iz.mac = b.mac.id; b.mac.durumAl(b.birim, Buffer.from(v.buffer, v.byteOffset, v.byteLength), now); } },
-  kopan([cid, yumusak]) { const b = bag.get(cid); if (!b) return; b.ws.readyState = 3; b.yumusak = yumusak; if (b.mac) S.kopan(b); bag.delete(cid); },
+  kopan([cid, yumusak]) { const b = bag.get(cid); if (!b) return; b.ws.readyState = 3; b.yumusak = yumusak; if (b.sey) b.seyMac.seyBirak(b.sey); if (b.mac) S.kopan(b); bag.delete(cid); },
   tampon([cid, n]) { const b = bag.get(cid); if (b) b.ws.bufferedAmount = n; },
   takil([ms]) { if (!D.deneme) return; const t = Date.now(); iz.m = 'deneme'; while (Date.now() - t < ms); }, // yalnız donma denemesi (DONMA_DENEME=1)
 };
 let hataT = 0, hataN = 0;
-P.on('message', L => { NABIZ[0]++; let durum = false; for (const q of L) { const k = q.shift(); iz.is = k; if (k !== 'b' && k !== 'tampon') durum = true; try { ISLE[k](q); } catch (e) { const s = Date.now(); if (s - hataT > 60000) { hataT = s; hataN = 0; } if (++hataN <= 10) console.error('maç işçisi', k, e?.stack || e); /* dakikada en çok 10 kayıt: bozuk istemci günlüğü dolduramasın */ if (k === 'gir' || k === 'oda' || k === 'bagla' || k === 'terk') O.push([9, q[0], 0]); } } iz.is = ''; if (durum) durumBak(); gonder(); NABIZ[0]++; });
+P.on('message', L => { NABIZ[0]++; let durum = false; for (const q of L) { const k = q.shift(); iz.is = k; if (k !== 'b' && k !== 'tampon') durum = true; try { ISLE[k](q); } catch (e) { const s = Date.now(); if (s - hataT > 60000) { hataT = s; hataN = 0; } if (++hataN <= 10) console.error('maç işçisi', k, e?.stack || e); /* dakikada en çok 10 kayıt: bozuk istemci günlüğü dolduramasın */ if (k === 'gir' || k === 'oda' || k === 'bagla' || k === 'terk' || k === 'seyret') O.push([9, q[0], 0]); } } iz.is = ''; if (durum) durumBak(); gonder(); NABIZ[0]++; });
 
 // maç adımı. Bekçi takılan bir adımı kestiyse "isliyor" dolu kalır: o maç onarılır, üst üste olursa puansız kapatılır.
 let isliyor = null, tur = 0;

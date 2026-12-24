@@ -1,8 +1,8 @@
 // SON CEPHE – uçağın geçeceği yol: mini haritada ve büyük haritada kalın beyaz çizgi, yön okları ve uçağın o anki yeri.
-// Çizgi bekleme alanında, uçakta ve havada görünür; indikten 40 sn sonra kalkar.
+// Çizgi bekleme alanında ve uçak havadayken görünür; herkes atlayıp uçak gidince uçakla birlikte kalkar.
 export function rotaKur(C) { // C: GIRIS, player(), X, Z (yarı boylar), arena()
-  let yerT = 0; const G = C.GIRIS;
-  const acik = () => { const p = C.player(); if (!p || C.arena() || !G.r) return false; if (G.faz !== 'savas' || p.state === 'air' || p.state === 'ucak') { yerT = performance.now(); return true; } return performance.now() - yerT < 40000; };
+  const G = C.GIRIS;
+  const acik = () => { const p = C.player(); return !!p && !C.arena() && !!G.r && (G.faz === 'bekle' || !!G.uc); };
   return { acik,
     // mini haritanın yarı genişliği (m); 0: haritanın tamamı. Havadayken yükseldikçe daha geniş alan görünür.
     menzil() { const p = C.player(); if (G.faz === 'bekle' || p.state === 'ucak') return 0; return p.state === 'air' ? Math.min(460, 95 + Math.max(0, p.pos.y) * 1.1) : 85; },

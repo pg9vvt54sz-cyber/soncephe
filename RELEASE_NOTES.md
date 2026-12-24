@@ -1,3 +1,38 @@
+# SON CEPHE 45.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli.**
+
+## Sunucu güncellemesi
+- Sunucu artık oyuncu olsa da beklemeden güncellenir; oynanan maçlar ve bağlantılar yeni sürece devredilir. (Bu sürümden sonraki güncellemelerde geçerli; 44'ten 45'e geçişte sunucu bir kez yeniden başlar.)
+- "Güncelleme var" yazısı maçta ve lobide çıkmaz, yalnız oyun kapatılıp açılınca görünür.
+
+## Kum Kale 8'e 8 ve Ambar 4'e 4
+- Bütün silahlar ücretsiz, para yok. AWM seçilmez, haritanın ortasından alınır.
+- Kum Kale 8 el sürer; 4. elden sonra takımlar yer ve renk değiştirir.
+- Ambar'da silah penceresi yok: silah, yelek, mermi ve dürbünler masalarda. Ölen hep yeniden doğar, 30 öldürmeye ilk ulaşan takım kazanır.
+- Ambar'da son hasardan 4 saniye sonra can kendiliğinden yenilenir.
+
+## Arkadaşının maçını izleme ve ses
+- Maçtaki arkadaş listedeki ▶ butonuyla izlenir; izlerken öteki arkadaşlara geçilir.
+- Ölünce ses kapanmaz. Mikrofonun açık ya da kapalı durumu lobi ile maç arasında taşınır.
+
+## Maç ekranı
+- Nişangâh ateş ettikçe açılır. Ekrandaki kırmızı çember, yay ve kırmızı kenarlar kalktı.
+- Takım satırlarının sağında TAKİP / TAKİBİ BIRAK var; takip edilen kişinin numarası kendi satırında görünür, yere inince kaybolur.
+- Uçak gidince çizgisi de kaybolur. Sağa sola eğilme arttı.
+- Mesaj butonu: takım mesajını yalnız takım, özel mesajı yalnız o arkadaş görür.
+- Yetkili hesapta otomatik nişan, can çubuğu ve metre yazısı kalktı; gerçek oyuncuda ad ve silah görünür.
+
+## Kontroller
+- İki uzun silah ve tabanca yuvası ayrı ayrı taşınır; can çubuğu sabit. Yuvalar ve düzenleyici küçüldü, yön okları kalktı.
+- Paraşüt, kaldır, bin ve yerdeki eşya butonları yuvarlak.
+- Silah bırak ve dürbün listesi butonları kalktı: elindeki silahın yuvasına dokununca silah sırta gider, yuvadaki küçük "1x" yazısı dürbün listesini açar.
+
+## Lobi
+- Arkadaş sayfası yenilendi: Arkadaşlar, En Son, Ajans; üstte bildirim ve arkadaş ekleme. Satırda rütbe, seviye, "Eşleşiyor 3/4", "7 dk'dır maçta" ve davet, katılma ya da izleme butonu.
+- Tam ekran harita sayfası: üstte rütbe, sağda Tekli / İkili / 4'lü, Klasik Mod ve Ambar sekmeleri.
+- Mesaj penceresinin üstünde Global, Mesaj, Geçmiş ve İstek ayrı sekmeler.
+
 # SON CEPHE 44.0-1 – Yenilikler
 
 **Uygulama ve sunucu birlikte güncellenmeli:** oda sistemi, Ambar haritası, uçak yolu ve bot hızı sunucudadır.

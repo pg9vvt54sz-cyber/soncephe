@@ -10,4 +10,4 @@ ENV PORT=8080 DATA_DIR=/app/veri
 RUN mkdir -p /app/veri && chown node:node /app/veri
 EXPOSE 8080
 USER node
-CMD ["node", "sunucu/server.js"]
+CMD ["node", "sunucu/kok.js"]

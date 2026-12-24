@@ -79,7 +79,7 @@ Kurulum bitince betik oyun adresini yazar. Sunucu her açılışta kendiliğinde
 Güncelleme sırasında betik kendiliğinden şunları yapar:
 
 - Yeni sürümü önce ayrı bir kapıda, boş ve geçici bir veri klasörüyle dener. Açılmazsa durur; canlı oyun değişmez.
-- Süren maç varsa bitmesini en çok 10 dakika bekler ve maçta kaç oyuncu kaldığını yazar. Beklemeden kurmak için: `sudo BEKLEME=0 bash kurulum.sh oyun.alanadin.com`
+- Oyuncu olsa da beklemez ve kimseyi düşürmez: yeni sürüm ayrı süreçte açılır, bağlantıları devralır; süren maçlar eski süreçte biter (`sunucu/kok.js`, `sunucu/devir.js`). Yalnız bu düzene ilk geçişte hizmet bir kez yeniden başlar.
 - Çalışan sürümü `/opt/soncephe_onceki` olarak saklar (yalnız bir adet). Yeni sürüm 30 saniye içinde açılmazsa ona kendiliğinden döner.
 - Sonradan elle dönmek istersen: `sudo bash kurulum.sh --geri` (hesaplar ve oyuncu verisi değişmez)
 

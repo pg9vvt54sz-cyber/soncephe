@@ -64,7 +64,7 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   for (let i = 0; i < L.length; i++) E.yaz[i].copy(L[i].quaternion); E.py.copy(B.Hips.position); return E; }
 const hvEg = (klip, rig) => !!rig.hv || /^(Prone|Jump_Air|Climb|Pencere|Swim|Vehicle|Seat|Death|Down|Free|Para|Roll|Takla)/.test(klip), _qr2 = (rig, q) => Math.atan2(2 * (q.w * q.y + q.x * q.z), 1 - 2 * (q.y * q.y + q.x * q.x)) + (rig.legYaw || 0);
 // belden eğilme: ayaklar yerinde, omurga yana kıvrılır, baş ufka yakın kalır. Gövde çözümünden sonra
-const EGIL = [['Spine', .20], ['Chest', .19], ['UpperChest', .13], ['Neck', -.10], ['Head', -.17]];
+const EGIL = [['Spine', .31], ['Chest', .29], ['UpperChest', .20], ['Neck', -.17], ['Head', -.27]];
 export function egilGovde(rig) { const E = rig.sl; if (!E || !(Math.abs(E.eg) > .01)) return 0; rig.root.getWorldQuaternion(_q2); const h = _qr2(rig, _q2), f = _y.set(Math.sin(h), 0, Math.cos(h)).clone(); for (const [n, a] of EGIL) if (rig.bones[n]) dondur(rig.bones[n], f, a * E.eg); return E.eg; }
 // baş, gövde gidilen yöne dönse de bakılan yöne çevrilir (gövde çözümünden sonra)
 export function basCevir(rig, ly) { const B = rig.bones, E = rig.sl; if (!E || !B.Head || Math.abs(ly * E.yon) < .01) return; const h = clamp(ly * E.yon, -1.15, 1.15) * .72; if (B.Neck) dondur(B.Neck, Y, h * .45); dondur(B.Head, Y, h * .55); }

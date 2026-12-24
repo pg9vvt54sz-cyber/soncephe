@@ -2,6 +2,29 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 45
+
+| Test | Sonuç |
+|---|---|
+| Sunucu oyuncu atmadan güncelleniyor: süren maç, bağlantı, takım ve oda yeni sürece geçiyor | 21/21 |
+| Kurulum betiği: güncelleme beklemeden yapılıyor | 25/25 |
+| Kum Kale: 8 el, 4. elden sonra yer ve renk değişimi, parasız silah seçimi, AWM yalnız ortada | 8/8 |
+| Ambar: masadaki silahlar, 30'da bitiş, yeniden doğma, can yenilenmesi | 6/6 |
+| Aynı iki harita gerçek ekranda | 10/10, 3/3, 4/4 |
+| Arkadaşın maçını izleme: sunucu; şehirde uçaktaki arkadaş, sonra Ambar'daki arkadaşa geçiş | 16/16; 10/10 |
+| Lobi: arkadaş sayfası, harita sayfası, ayrı Global | 20/20 |
+| Takip satırı ve numarası, uçak çizgisinin kalkması | 26/26 |
+| Maç ekranı ve kontrol düzenleyici: kalkan ve yuvarlak butonlar, ayrı taşınan yuvalar, nişangâh, eğilme | 3/3, 16/16 |
+| Mikrofon: lobi, maç, ölüm ve lobiye dönüşte aynı kalması | 13/13 |
+| Özel oda, iki telefon ekranı | 21/21 |
+| Oda sunucusu; bozuk ve yetkisiz mesajlar | 35/35; 9/9 |
+| Sunucu: birim, hatalar, bozuk veri, sıra, yedek; ajans | 9/9, 9/9, 10/10, 5/5, 13/13; 94/94 |
+| İki oyuncu, bomba, yardım sandığı | 23/23, 17/17, 12/12 |
+| Butonlar 844 ekranda, çentik, bilgisayar tuşları, çanta, birlikte basılan butonlar, hareket, hareket çarkı | 37/38, 12/12, 34/34, 22/22, 17/17, 12/12, 10/10 |
+| Telefon paketi: haritalar açılıyor, dosya eksik değil | 11/11 |
+
+Butonlardaki tek eksik eski sürümdekiyle aynıdır: bekleme alanında can hep 100 olduğu için sargı kullanılmaz. Arkadaş izleme denemesi bir hatayı ortaya çıkardı: arkadaş uçaktayken kamera bekleme alanında kalıyordu; düzeltildi. Bazı iki oyunculu denemeler bilgisayar yoğunken ilk seferde kaldı, tek başına tekrarlanınca geçti. Gerçek iPhone ve Android telefonda, Docker ile kurulumda denenmedi. Unity projesinde bu değişiklikler yoktur.
+
 ## Sürüm 44
 
 | Test | Sonuç |

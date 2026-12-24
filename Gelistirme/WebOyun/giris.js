@@ -59,6 +59,11 @@ export class Giris {
     // açılış: önden geçiş; sonra uçağın çevresinde parmakla çevrilen serbest bakış
     const e = Math.max(-1.15, Math.min(.35, p.pitch)), o1 = P.clone().addScaledVector(y, L * (1.1 - t * .12)).addScaledVector(s, L * (.6 + t * .05)).add(v(0, L * .16, 0)), b = v(-Math.sin(p.yaw) * Math.cos(e), Math.sin(e), -Math.cos(p.yaw) * Math.cos(e)), o2 = P.clone().addScaledVector(b, -L * 1.45).add(v(0, L * .2, 0));
     cam.position.copy(o1).lerp(o2, k); cam.up.set(0, 1, 0); cam.lookAt(P.clone().addScaledVector(b, L * 1.2 * k)); if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); } return true; }
+  // lobiden izleyen: arkadaşı henüz atlamadıysa uçağı çevreden görür; atlayınca oyuncu kamerasına geçilir
+  seyirUcak(cam, B, t0, u, kok) { const t = (performance.now() - t0) / 1000 - B.bek; if (!B.go?.r || u?.durum !== 1 || t < 0) { if (this.uc && this.faz === 'savas') this.bitir(); return false; }
+    if (!this.uc) { this.r = B.go.r; this.hiz = this.C.hiz?.() || HIZ; this.oto = ATLA + this.r[3] / this.hiz; this.ucakKur(); }
+    const P = this.konum(Math.min(t, this.oto), this.uc.position), y = this.yon, L = this.uc.userData.size.z; this.uc.rotation.set(0, this.r[2], Math.sin(t * .5) * .018); this.sesU?.set(P, .75, 1); if (kok) kok.visible = false;
+    cam.position.copy(P).addScaledVector(y, -L * 1.4); cam.position.y += L * .5; cam.up.set(0, 1, 0); cam.lookAt(P.clone().addScaledVector(y, L * 1.2)); if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); } return true; }
   bitir() { const C = this.C; if (this.uc) C.scene.remove(this.uc); this.uc = null; this.sesU?.stop(); this.sesU = null; this.faz = 'savas'; }
   // maç bitti: bekleme alanı bellekten çıkar (sonraki maçta yeniden kurulur). Çarpışma kutularını oyun siler.
   sil(koru) { if (!this.g) return; this.g.removeFromParent(); this.g.traverse(o => { if (!o.isMesh) return; o.geometry.dispose(); for (const m of [].concat(o.material)) { for (const k of ['map', 'normalMap']) if (!koru?.has(m[k])) m[k]?.dispose(); m.dispose(); } }); this.g = null; }

@@ -77,5 +77,5 @@ export function ajansKur(C) { // C: esc, toast, onayla, net(), gid(), yuz, profi
   function mesaj(m) { const lob = C.lobide(); if (m.k === 'msj') { const a = D.d?.a; if (!a) return; if (!a.msj.some(q => q.i === m.q.i)) a.msj.push(m.q); if (a.msj.length > 100) a.msj.shift(); if (m.q.f === C.gid()) a.ok = Math.max(a.ok, m.q.i); if (acik() && D.tab === 'soh' && !D.bak) sohbetCiz(); else if (acik()) yumusak(); sayac(); return; }
     if (lob) { if (m.k === 'davet') toast(`${m.n} seni ${m.ad} ajansına davet etti`); else if (m.k === 'istek') toast(`${m.n} ajansına katılmak istiyor`); else if (m.k === 'girdin') toast(`${m.ad} ajansına kabul edildin`); else if (m.k === 'atildi') toast(`${m.ad} ajansından çıkarıldın`); else if (m.k === 'bitti') toast(`${m.ad} ajansı kapatıldı`); else if (m.k === 'sahip') toast(`${m.ad} ajansının sahibi artık sensin`); } cek(); }
   addEventListener('sc-acct', () => { if (window.SC_ACCT) setTimeout(cek, 400); }); if (window.SC_ACCT) setTimeout(cek, 1500);
-  return { sayfa, mesaj, D, geri() { if (D.bak) { D.bak = null; ciz(); return true; } return false; } };
+  return { sayfa, mesaj, cek, D, geri() { if (D.bak) { D.bak = null; ciz(); return true; } return false; } };
 }

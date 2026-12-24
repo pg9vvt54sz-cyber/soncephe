@@ -2,6 +2,16 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 45
+
+| Hata | Düzeltme |
+|---|---|
+| Güncelleme maçtakileri bekliyor ya da atıyordu | Yeni süreç açılır, maçlar ve bağlantılar ona devredilir (`kok.js`, `devir.js`) |
+| Maç bitip lobiye dönünce güncelleme uyarısı çıkıyordu | Yalnız uygulama yeniden açılınca gösterilir (`surum.js`) |
+| Ölünce sesli konuşma kapanıyordu | Ses oturumu maç bitene dek açık kalır (`sesag.js`) |
+| Takip butonları satırın dışında kalınca basılmıyordu | Satır taşması düzeltildi (`stil45.css`) |
+| Haritada uçak gittikten sonra çizgisi kalıyordu | Çizgi yalnız uçak varken çizilir (`rota.js`) |
+
 ## Sürüm 44
 
 | Hata | Düzeltme |

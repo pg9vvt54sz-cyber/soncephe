@@ -1,0 +1,4 @@
+// aynı anda iki ayrı harita isteği: ikisi de maça girmeli
+const { W, bak, son, sunucu, hesap, baglan } = require('../rg/sunucu_ortak.cjs');
+(async () => { const s = await sunucu(9357, { BEKLE_SN: '1' }), H = [await hesap(s), await hesap(s)], [a, c] = await Promise.all(H.map(h => baglan(s, h))), t = Date.now(); const [r1, r2] = await Promise.all([a.sor({ t: 'mac', is: 'ara', hr: 'sehir', mod: 'tekli', doldur: 1 }).then(r => (console.log('şehir yanıtı', Date.now() - t), r)), c.sor({ t: 'mac', is: 'ara', hr: 'ambar', mod: 'arena', doldur: 1 }).then(r => (console.log('ambar yanıtı', Date.now() - t), r))]);
+ bak('şehir kabul', r1.ok, r1.msg); bak('ambar kabul', r2.ok, r2.msg); bak('şehir başladı', !!await a.bek(m => m.k === 'basla', 20000)); console.log('ms', Date.now() - t); bak('ambar başladı', !!await c.bek(m => m.k === 'basla', 20000)); await s.kapat(); process.exit(son()); })().catch(e => { console.log('HATA', e.stack || e); process.exit(2); });

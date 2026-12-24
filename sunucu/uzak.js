@@ -6,7 +6,7 @@
 const fs = require('fs'), tls = require('tls'), v8 = require('v8'), path = require('path'), crypto = require('crypto'), { EventEmitter } = require('events'), { Worker } = require('worker_threads');
 const EN_BOY = 32 << 20, SIFRE = 'PSK-AES256-GCM-SHA384:PSK-AES128-GCM-SHA256', anahtar = () => { const a = process.env.MAC_ANAHTAR || ''; if (a.length < 24) throw new Error('MAC_ANAHTAR en az 24 karakter olmalı'); return crypto.createHash('sha256').update('soncephe-mac:' + a).digest(); };
 // maç kuralları ana sunucudan gelir; iki makinedeki oyun kodu aynı değilse bağlantı kurulmaz
-const AYAR = ['BEKLE_SN', 'KOPUK_SN', 'BOS_SN', 'SILAHLI'], KOD = (() => { const h = crypto.createHash('sha256'); for (const f of fs.readdirSync(__dirname).filter(f => /^(isci|mac|bot|arena|harita|kademe|ganimet|bolge)\.m?js$|\.json\.gz$/.test(f)).sort()) h.update(fs.readFileSync(path.join(__dirname, f))); return h.digest('hex').slice(0, 16); })();
+const AYAR = ['BEKLE_SN', 'KOPUK_SN', 'BOS_SN', 'SILAHLI'], KOD = (() => { const h = crypto.createHash('sha256'); for (const f of fs.readdirSync(__dirname).filter(f => /^(isci|mac|bot|arena|ambarmac|harita|kademe|ganimet|bolge)\.m?js$|\.json\.gz$/.test(f)).sort()) h.update(fs.readFileSync(path.join(__dirname, f))); return h.digest('hex').slice(0, 16); })();
 const TLS = { ciphers: SIFRE, minVersion: 'TLSv1.2', maxVersion: 'TLSv1.2' };
 
 // çerçeve: 4 bayt boy + v8 ile paketlenmiş ileti
@@ -29,5 +29,5 @@ function dinle(port, host = '0.0.0.0') { const psk = anahtar(); let no = 0; cons
   sv.on('tlsClientError', () => {}); sv.on('error', e => { console.error(e.message); process.exit(1); }); sv.listen(port, host, () => console.log(`maç sunucusu ${host}:${port} · ${require('os').cpus().length} çekirdek`)); return sv; }
 // "a:9100*4,b:9100" → ['a:9100' ×4, 'b:9100']
 const adresler = t => String(t || '').split(',').map(q => q.trim()).filter(Boolean).flatMap(q => { const [, a, n] = /^([\w.-]+:\d+)(?:\*(\d+))?$/.exec(q) || []; if (!a) { console.error('MAC_UZAK anlaşılmadı:', q); return []; } return Array(Math.min(32, +n || 1)).fill(a); });
-module.exports = { UzakIsci, dinle, adresler };
+module.exports = { UzakIsci, dinle, adresler, kanal };
 if (require.main === module) dinle(+process.argv[2] || 9100, process.env.HOST);

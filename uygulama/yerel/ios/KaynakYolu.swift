@@ -64,6 +64,11 @@ class OyunGorunumu: CAPBridgeViewController {
         return KaynakYolu()
     }
 
+    // Oyunda parmak kenardan kayınca bildirim / denetim perdesi tek kaydırışta açılmasın (sistem önce yalnız küçük bir ok gösterir)
+    override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge {
+        return .all
+    }
+
     // Telefon belleği azalınca oyuna haber verilir; oyun kullanmadığı model ve dokuları bırakır
     override func capacitorDidLoad() {
         super.capacitorDidLoad()

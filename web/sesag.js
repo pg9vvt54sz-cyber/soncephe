@@ -37,11 +37,13 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
   _gerek(o) { return o.iste && (o.tur === 'takim' || this._kanal !== 'takim' || (this._hop && this._duzey > 0)); } // maç odası: konuşmak ya da duymak için bağlı kalır, abone olunmayan ses inmez
   _hedef() { return this.oda[this._kanal === 'takim' ? 'takim' : 'mac']; } // mikrofonun gideceği oda
   async bagla(tur) { const o = this.oda[tur]; if (!o) return false; this._dinleyici(true); o.iste = true; if (!this._gerek(o)) return true; return this._baglan(o); }
-  async ayril(tur) { const o = this.oda[tur]; if (!o) return; o.iste = false; if (this._hedef() === o) this.mikKapa(); await this._kop(o); } // hedef oda kapanınca mikrofon da kapanır: ses başka odaya kaymaz
+  async ayril(tur) { const o = this.oda[tur]; if (!o) return; o.iste = false; if (this._hedef() === o && !this._tut) this.mikKapa(); await this._kop(o); } // hedef oda kapanınca mikrofon da kapanır: ses başka odaya kaymaz
+  // lobi ↔ maç geçişi: odalar değişirken açık mikrofon kapanıp yeniden izin istemesin (bu arada yayımlanmaz). Geçiş bitince gidecek oda yoksa kapanır.
+  tut(b) { this._tut = !!b; if (!b && this._mikIste && !this._hedef().iste) this.mikKapa(); }
   async kapat() { this.mikKapa(); await Promise.all([this.ayril('takim'), this.ayril('mac')]); this._dinleyici(false); }
   kanal(k) {
     if (!KANAL.includes(k) || k === this._kanal) return; this._kanal = k;
-    if (this._mikIste && !this._hedef().iste) this.mikKapa();
+    if (this._mikIste && !this._hedef().iste && !this._tut) this.mikKapa();
     this._macBag();
     this._mikUygula(); this._degerlendir(); this._bildir('kanal');
   }
@@ -81,7 +83,7 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
     on(E.Reconnected, () => { this._st(o, 'bagli', ''); this._degerlendir(); this._mikUygula(); });
     on(E.Disconnected, neden => { if (o.bag) return; o.room = null; this._birakOda(o); const D = L.DisconnectReason;
       const son = neden === D.DUPLICATE_IDENTITY ? 'Sesli sohbet başka bir cihazda açıldı.' : neden === D.PARTICIPANT_REMOVED || neden === D.ROOM_DELETED ? '' : null;
-      if (son === null) return this._yeniden(o); o.iste = false; if (this._hedef() === o) this.mikKapa(); this._st(o, son ? 'hata' : 'kapali', son); });
+      if (son === null) return this._yeniden(o); o.iste = false; if (this._hedef() === o) this.mikKapa(); this._st(o, son ? 'hata' : 'kapali', son); if (!son) this.C.odaSilindi?.(); });
     for (const e of [E.ParticipantConnected, E.ParticipantDisconnected, E.TrackPublished, E.TrackUnpublished, E.TrackMuted, E.TrackUnmuted]) on(e, deger);
     on(E.TrackSubscribed, (track, pub, p) => { if (track.kind !== 'audio') return; const c = this._ctx(), g = c.createGain(), el = document.createElement('audio'); g.gain.value = 0; el.muted = true; // iOS'ta <audio>.volume çalışmaz: ses düzeyi GainNode ile
       track.setWebAudioPlugins([g]); track.attach(el); o.iz.set(pub, { g, track, kim: p.identity }); this._degerlendir(); });
@@ -160,7 +162,7 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
   _kilitAc() { const od = Object.values(this.oda).filter(o => o.room && !o.bag); if (!od.length && !this._mikIste) return; const c = this._ctx(); if (c.state !== 'running') c.resume().catch(() => {}); else if (od.every(o => o.room.canPlaybackAudio) && this._kilit) return; this._kilit = true; for (const o of od) o.room.startAudio().catch(() => { this._kilit = false; }); } // iOS: ses çıkışı ancak dokunuşla açılır
   _gorunur() {
     this._gizli = document.visibilityState === 'hidden'; clearTimeout(this._gizSaat); if (this._gizli) this._bas = false; this._susHemen(); // arka planda mikrofon susturulur; 1 dk sonra tamamen kapanır
-    if (this._gizli) { this._gizSaat = setTimeout(() => { if (this._gizli && this._mikIste) this.mikKapa(); }, GIZLI_KAPA); this._mikUygula(); return; }
+    if (this._gizli) { this._gizSaat = setTimeout(() => { if (this._gizli && this._mikIste) { this.mikKapa(); this.C.arkada?.(); } }, GIZLI_KAPA); this._mikUygula(); return; }
     if (this._cx && this._cx.state !== 'running' && this._cx.state !== 'closed') this._cx.resume().catch(() => {});
     if (this._mikIste) { if (!this._ham || this._ham.readyState === 'ended') this._yenile = true; else if (this._ham.muted) { clearTimeout(this._kesSaat); this._kesSaat = setTimeout(() => { if (this._mikIste && this._ham?.muted) { this._yenile = true; this._mikUygula(); } }, 1200); } this._mikUygula(); }
     this._hemen();

@@ -2,7 +2,7 @@
 'use strict';
 const rnd = (a, b) => a + Math.random() * (b - a), sin = (v, a, b) => v < a ? a : v > b ? b : v, aci = a => Math.atan2(Math.sin(a), Math.cos(a));
 // botların silahları: hasar, atış aralığı, şarjör, tercih ettiği menzil
-const BS = { AKM: [31, .1, 30, 34], VZ61: [17, .066, 20, 20], R870: [70, .85, 5, 12], M16: [26, .08, 30, 40], M60: [29, .105, 100, 36], M416: [25, .085, 30, 42], KSR29: [60, 1.4, 5, 62], M1911: [22, .2, 7, 14] };
+const BS = { AKM: [31, .1, 30, 34], VZ61: [17, .066, 20, 20], R870: [70, .85, 5, 12], M16: [26, .08, 30, 40], M60: [29, .105, 100, 36], M416: [25, .085, 30, 42], KSR29: [60, 1.4, 5, 62], M1911: [22, .2, 7, 14], AUG: [25, .085, 30, 42], Groza: [30, .09, 30, 34] };
 const silahla = (b, g) => { b.silah = BS[g] ? g : 'AKM'; b.mermi = BS[b.silah][2]; b.tercih = BS[b.silah][3] * rnd(.7, 1.2); b.dolT = 0; b.git = b.yol = null; b.hal = 'devriye'; b.tepki = .8; };
 const silahSec = () => { const r = Math.random(); return r < .5 ? 'AKM' : r < .68 ? 'VZ61' : r < .82 ? 'R870' : r < .93 ? 'M16' : 'M60'; };
 function botKur(b) { Object.assign(b, { hal: 'devriye', hedef: null, git: null, yol: null, yi: 0, yt: 0, dus: rnd(0, 1), tepki: 0, cat: 0, seri: 0, cool: 0, mermi: 30, dolT: 0, gor: 0, yan: 0, dur: 0, sen: 0, takil: 0, tx: b.x, tz: b.z, klipT: 0, bekT: 0, zT: 0, hizC: rnd(.92, 1.08), usta: rnd(.75, 1.2), tercih: (BS[b.silah]?.[3] || 30) * rnd(.7, 1.2), kalT: 0, durus: 0 }); b.mermi = BS[b.silah]?.[2] || 0; }
