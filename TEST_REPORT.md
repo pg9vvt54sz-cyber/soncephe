@@ -26,6 +26,12 @@ Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve te
 | Araç sürme / oyun sesleri | 9/9, 10/10 |
 | Çanakkale'de davet, takım, hareketler, araç, iki oyuncu | 15/15 |
 | Uçaktan gelen yardım sandığı, iki oyuncu | 12/12 |
+| Bomba atma ve eğilme / uçaktan atlama, iki oyuncu | 18/18, 19/19 |
+| Düşman işareti / elle alma / büyük harita paneli | 25/25, 24/24, 29/29 |
+| Ambar / Kum Kale | 27/27, 4/4 |
+| Özel oda (Çanakkale ile) | 21/21 (ilk denemede 19/20: botlar o dakikada oyuncuyu öldürmedi) |
+| Fatih girişi / odadan atma ve devretme, üç hesap | 12/12, 12/12 |
+| Ağaç ve kaya siperi | 12/12 |
 
 Çizim yükü (896×414, bilgisayarda sayıldı): siper görünüşü 347.740 → 305.750 üçgen, tünel ağzı 392.856 → 326.831 üçgen. Hedef olan 220.000'e inilemedi; gerçek telefonda kare hızı ölçülmedi.
 
