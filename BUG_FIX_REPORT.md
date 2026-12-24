@@ -2,6 +2,11 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 46
+
+- iPhone yatayda çentik payını iki yana da verir; menüler bu payı iki yanda da kullandığı için boşluk kalıyordu. Çentiğin hangi yanda olduğu telefonun yönünden bulunuyor (`kenar.js`, `stil46.css`).
+- Büyük haritanın fotoğraf gökyüzü maç bitince sahneden kaldırılmıyordu; lobi kurulurken kaldırılıyor.
+
 ## Sürüm 45
 
 | Hata | Düzeltme |

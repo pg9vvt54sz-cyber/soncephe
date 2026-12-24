@@ -30,7 +30,7 @@ import { Kalite } from './kalite.js'; import { olcumKur } from './olcum.js';
 import { DUZEY, OTO, ULTRA, FPS, eskiDuzey, yakinFps, duzeyTemiz, cihazDuzey, cihazBilgi, Otomatik, KareSinir, HzOlcer } from './duzey.js';
 import { KITLER } from './kitveri.js';
 import { dokuYukle, dokuBirak } from './doku.js';
-import { EK, ekranOlc, nok, kutu } from './yatay.js';
+import { EK, ekranOlc, nok, kutu } from './yatay.js'; import { kenarKur } from './kenar.js';
 import { yerdeKur } from './yerde.js';
 import { Jiroskop } from './jiroskop.js';
 import { govdeIsin, keskinHasar, yaraliHasar, yavaslat } from './isabet.js';
@@ -169,7 +169,7 @@ function applyQuality() {
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 700);
 function resize() { ekranOlc(); const w = EK.W, h = EK.H; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); if (typeof vmCam !== 'undefined') { vmCam.aspect = w / h; vmCam.updateProjectionMatrix(); } if (gfxCtx === 'lobi' && lobby) lobbyCam();  if (typeof lobby !== 'undefined' && lobby?.v && !SAYFA?.acik && !SOS?.acik) { lobby.hv = { ...VLOBI }; lobby.v = { ...VLOBI }; lobbyCam(); } }
-addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
+addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250)); kenarKur({ ios: CIHAZ.ios, don: () => EK.don });
 
 // gökyüzü: güneş yüksekliğine göre renk değiştiren küre
 const skyU = { top: { value: new THREE.Color() }, mid: { value: new THREE.Color() }, bot: { value: new THREE.Color() }, sunDir: { value: new V3(0, 1, 0) }, sunCol: { value: new THREE.Color() }, stars: { value: 0 }, nvg: { value: 0 }, sisC: { value: new THREE.Color() } };
@@ -1734,7 +1734,7 @@ function lobbyCam() { const v = lobby?.v || VLOBI, W = EK.W, H = EK.H, h = lobby
 function lobiIsik(salon) { const L = lobby?.isik; if (!L || lobby.salon === !!salon) return; lobby.salon = !!salon; const s = lobby.salon; L.rim.color.set(s ? 0xdfeaff : 0xff9a48); L.rim.intensity = s ? 3.2 : 4.2; L.key.color.set(s ? 0xffffff : 0xffe0bc); L.key.intensity = s ? 3 : 2.6; L.fill.color.set(s ? 0xe6f0ff : 0xffb070); hemi.color.set(s ? 0xe8f1ff : 0xffd2a8); hemi.groundColor.set(s ? 0x6d7683 : 0x4a3a2c); hemi.intensity = s ? 1.9 : 1.25; }
 function imgToWorld(u, v, z) { const [px, py] = imgPx(u, v); const p = new V3(px / EK.W * 2 - 1, 1 - py / EK.H * 2, 0.5).unproject(camera), d = p.sub(camera.position).normalize(); return camera.position.clone().addScaledVector(d, (z - camera.position.z) / d.z); }
 function buildLobby() {
-  gfxCtx = 'lobi'; const g = new THREE.Group(); scene.add(g); sky.visible = false; scene.fog.near = 500; scene.fog.far = 3000;
+  gfxCtx = 'lobi'; const g = new THREE.Group(); scene.add(g); sky.visible = false; scene.background = null; scene.backgroundIntensity = 1; /* büyük haritanın gökyüzü maçtan kalırsa lobi resmini örter */ scene.fog.near = 500; scene.fog.far = 3000;
   const shadowG = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: 0.55 })); shadowG.rotation.x = -Math.PI / 2; shadowG.receiveShadow = true; g.add(shadowG);
   // ışık: arkada gün batımı (gölgeyi öne düşürür), önden sıcak ana ışık, yerden yansıma
   const rim = new THREE.DirectionalLight(0xff9a48, 4.2); rim.position.set(1.4, 4.5, -8); rim.castShadow = true; rim.shadow.mapSize.set(1024, 1024); Object.assign(rim.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 22 }); rim.shadow.bias = -0.0005;

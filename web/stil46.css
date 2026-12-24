@@ -1,0 +1,11 @@
+/* v46: menülerin kenar payı (kenar.js). --lsl/--lsr lobi butonları, --dsl/--dsr tam ekran sayfalar */
+body{--dsl:var(--sal);--dsr:var(--sar);--lsl:var(--sal);--lsr:var(--sar)}
+body.bosSol{--dsl:8px;--lsl:8px}body.bosSag{--dsr:8px;--lsr:8px}
+body.cenSol{--dsl:max(32px,calc(var(--sal)*1.36 - 31px));--lsl:max(24px,calc(var(--sal)*1.36 - 38.5px))}
+body.cenSag{--dsr:max(32px,calc(var(--sar)*1.36 - 31px));--lsr:max(24px,calc(var(--sar)*1.36 - 38.5px))}
+#lobby{--sl:var(--lsl);--sr:var(--lsr)}
+#hrS{padding-left:calc(14px + var(--dsl));padding-right:calc(14px + var(--dsr))}
+#sayfa{padding-left:max(var(--dsl),10px);padding-right:max(var(--dsr),10px)}#sayfa.sf-gec{padding-left:max(var(--dsl),8px)}
+#sayfa.sf-prof header,#sayfa.sf-gec header{left:max(var(--dsl),8px)}
+#lobby #odaBtn{left:calc(var(--sl) + var(--u)*8)}
+body.bosSol #lobby>#sosyal{--sl:0px}

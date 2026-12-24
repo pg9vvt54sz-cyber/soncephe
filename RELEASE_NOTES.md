@@ -1,3 +1,8 @@
+# SON CEPHE 46.0-1 – Yenilikler
+
+- Lobi: iPhone'da soldaki ve sağdaki boşluk kapandı. Çentiğin olmadığı yanda butonlar ve arkadaş sayfası ekranın kenarına yaklaşır, çentikli yanda yalnız çentiği geçecek kadar pay kalır. Harita, ayarlar, envanter ve öteki tam ekran sayfalar da aynı payı kullanır. Maç ekranı ve Android değişmedi.
+- Büyük haritalardan lobiye dönünce maçın gökyüzünün lobi resmini örtmesi düzeltildi.
+
 # SON CEPHE 45.0-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli.**

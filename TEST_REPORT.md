@@ -2,6 +2,17 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 46
+
+| Test | Sonuç |
+|---|---|
+| Lobi ve arkadaş sayfası, sahte iPhone çentiğiyle: çentik solda, sağda, yönü bilinmiyor, adacıklı iPhone, çentiksiz telefon | 8/8, 7/7, 8/8, 8/8, 8/8 |
+| Yeşil Vadi maçından lobiye dönüş: gökyüzü kalmıyor | 2/2 |
+| Harita, ayarlar ve envanter sayfaları, görüntüye bakılarak | Uygun |
+| Çentik (Android tarzı pay) ve lobi testleri | 12/12, 20/20 |
+
+Gerçek iPhone'da denenmedi.
+
 ## Sürüm 45
 
 | Test | Sonuç |
