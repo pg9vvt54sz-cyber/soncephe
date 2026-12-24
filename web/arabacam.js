@@ -20,6 +20,7 @@ void main() { vec3 b = normalize(vB), n = normalize(vN); float k = abs(dot(b, n)
   gl_FragColor = vec4(c, a);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  gl_FragColor.rgb = stilRenk(gl_FragColor.rgb);
 }` }); }
 function geo(ad, T) { if (G[ad]) return G[ad]; const I = T.ic, ag = !!I.agir, rx = I.hw - (ag ? .03 : .115), P = [], U = [], R = [], X = [];
   const yuz = (f, tur, nu, nv) => { const b = P.length / 3; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) { P.push(...f(i / nu, j / nv)); U.push(i / nu, j / nv); R.push(tur); } for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const a = b + j * (nu + 1) + i; X.push(a, a + 1, a + nu + 1, a + 1, a + nu + 2, a + nu + 1); } };

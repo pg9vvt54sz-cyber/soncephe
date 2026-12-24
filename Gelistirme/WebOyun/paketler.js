@@ -2,7 +2,7 @@
 export const model = k => k.startsWith('mj/') ? k.slice(3).replace(/\.\w+$/, '') : '';
 // Yeşil Vadi'de bulunmayan, yalnız Yıkık Şehir'de kullanılan modeller
 export const SEHIR_OZEL = ['Harabe_Apt_1', 'Harabe_Apt_2', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1', 'Helikopter_Enkaz_1', 'Ucak_Parca_1', 'Kit_Yikinti'];
-const ARAC = ['ZirhliArac', 'Toros', 'Motosiklet', 'SporAraba', 'Hatchback', 'HiperAraba', 'UstuAcikBuz', 'UstuAcikGun', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'MotoSpor', 'MotoKafe', 'MotoKros', 'TankCol', 'TankKutup', 'TankKizil', 'NakliyeUcagi', 'Helikopter', 'Traktor'], KAR = ['Askim', 'Can', 'Mert', 'Elif', 'Kopek'];
+const ARAC = ['ZirhliArac', 'Toros', 'Motosiklet', 'SporAraba', 'Hatchback', 'HiperAraba', 'UstuAcikBuz', 'UstuAcikGun', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'MotoSpor', 'MotoKafe', 'MotoKros', 'TankCol', 'TankKutup', 'TankKizil', 'NakliyeUcagi', 'Helikopter', 'KucukUcak', 'Traktor'], KAR = ['Askim', 'Can', 'Mert', 'Elif', 'Kopek'];
 const COGRAFYA = n => /^(Kit_|Uzak$|Kum_Torbasi)/.test(n), YALNIZ = n => SEHIR_OZEL.includes(n), ortakHar = k => k.startsWith('img/d/') || k.startsWith('harita/d/') || COGRAFYA(model(k)) && !YALNIZ(model(k));
 // paket: [ad, açıklama, dosya bu pakette mi, küçük resim]
 export const PAKET = {

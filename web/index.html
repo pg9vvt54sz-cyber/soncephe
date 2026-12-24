@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Son Cephe</title>
-<meta name="sc-surum" content="79122a3e417d6c4d">
+<meta name="sc-surum" content="f8c111a11d7869ad">
 <script>/* Yalnız tarayıcı: sunucudaki sürüm değiştiyse eski kod kopyaları (tarayıcı önbelleği, CDN) kullanılmadan önce yenilenir, sonra sayfa bir kez yeniden açılır. Sürümü paket_uret.js yazar. */
 (function () { try {
   var s = document.querySelector('meta[name=sc-surum]').content, L = localStorage, O = sessionStorage, A = 'sc_kod'; if (!s || !/^https?:$/.test(location.protocol) || window.Capacitor || window.SC_KABUK || window.top !== window || /^\/(o|oyun)\//.test(location.pathname) || L.getItem(A) === s) return;
@@ -132,11 +132,10 @@ input[type=text]{font:16px Barlow;background:#0f1114;color:var(--ink);border:1px
 .thb{position:absolute;left:18px;right:0;bottom:0;height:3px;background:rgba(0,0,0,.4)}.thb i{display:block;height:100%;background:#7ee07e}
 .mmInfo{position:absolute;left:calc(10px + var(--sal));top:calc(4px + var(--sat));display:flex;align-items:center;gap:3px;font:600 11px/17px "Barlow Condensed",Oswald,sans-serif;white-space:nowrap;pointer-events:none;color:#e9ebee}.mmInfo span{display:flex;background:rgba(14,16,19,.55);padding-left:5px}.mmInfo b{margin-left:5px;padding:0 5px;min-width:17px;text-align:center;background:rgba(0,0,0,.5);color:#fff;font-weight:700}.mmInfo em{font-style:normal;margin-left:4px;opacity:.85;text-shadow:0 1px 2px #000}
 #bSpk .mute{display:none}#bSpk.off .mute{display:inline}#bSpk.off .w{display:none}
-.xh{position:absolute;left:50%;top:50%;width:0;height:0;--g:6px}
-.xh i{position:absolute;background:#fff;box-shadow:0 0 2px rgba(0,0,0,.9)}
-.xh i:nth-child(1){left:-1px;top:calc(-1*var(--g) - 9px);width:2px;height:9px}.xh i:nth-child(2){left:-1px;top:var(--g);width:2px;height:9px}
-.xh i:nth-child(3){top:-1px;left:calc(-1*var(--g) - 9px);height:2px;width:9px}.xh i:nth-child(4){top:-1px;left:var(--g);height:2px;width:9px}
-.xh i:nth-child(5){left:-1.5px;top:-1.5px;width:3px;height:3px;border-radius:50%}
+.xh{position:absolute;left:50%;top:50%;width:0;height:0;--g:12px}
+.xh i{position:absolute;background:#fff;box-shadow:0 0 1px rgba(0,0,0,.95);border-radius:.5px}
+.xh i:nth-child(1){left:-.75px;bottom:var(--g);width:1.5px;height:10px}.xh i:nth-child(2){left:-.75px;top:var(--g);width:1.5px;height:10px}
+.xh i:nth-child(3){top:-.75px;right:var(--g);height:1.5px;width:10px}.xh i:nth-child(4){top:-.75px;left:var(--g);height:1.5px;width:10px}
 .xh.red i{background:#ff4a3a}
 /* dürbün / nişangâh katmanı */
 .iron{position:absolute;left:50%;top:50%;width:0;height:0}
@@ -270,6 +269,8 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <link rel="stylesheet" href="stil46.css">
 <link rel="stylesheet" href="stil49.css">
 <link rel="stylesheet" href="stil50prof.css">
+<link rel="stylesheet" href="stil51.css">
+<link rel="stylesheet" href="stil52.css">
 </head>
 <body>
 <script>/* ilk kareden itibaren yatay: ayrıntı yatay.js */(function(){var w=innerWidth,h=innerHeight,d=(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)&&h>w*1.05,W=d?h:w,H=d?w:h,r=document.documentElement.style;r.setProperty('--vw',W/100+'px');r.setProperty('--vh',H/100+'px');r.setProperty('--ew',w+'px');var c=document.body.classList;if(d)c.add('don');if(H<=450)c.add('kisa');if(H<=450||W<=700)c.add('dar')})()</script>
@@ -326,7 +327,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="ib p serbest" id="yazB" aria-label="Mesaj yaz"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h36v24H22l-9 8v-8H6z"/><path d="M15 18h18M15 25h11"/></svg><em></em></button>
   <div class="feed" id="feed"></div>
   <div class="vig" id="vig"></div>
-  <div class="xh" id="xh"><i></i><i></i><i></i><i></i><i></i></div><div class="hit" id="hit"></div><div class="vurM" id="vurM"></div>
+  <div class="xh" id="xh"><i></i><i></i><i></i><i></i></div><div class="hit" id="hit"></div><div class="vurM" id="vurM"></div>
   <div class="msg" id="msg"></div><div id="aldin"></div>
   <div class="pick" id="pick"></div>
   <button class="qs p" id="sMed" aria-label="İyileştir" style="--c:-128px"><i class="ic hi" style="--i:1;--j:2"></i><small id="aMed">2</small></button>

@@ -2,6 +2,21 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 51
+
+| Hata | Neden | Düzeltme |
+|---|---|---|
+| "Odadan at" ve "Lobiyi devret" iki dokunuş istiyordu | Yanlış dokunuşa karşı ikinci onay vardı | İlk dokunuşta yapılır, sonucu yazıyla bildirilir |
+| Fatih çerçevesi takılıyken profil resmindeki S1 plakası bozuk duruyordu | Plaka küçük resimde yerine oturmuyordu | Plaka yeniden yerleştirildi; üç oyunculu denemede 12/12 |
+| Nişangâhın çizgileri birleşik görünüyordu | Çizgiler arasındaki boşluk küçük ekranda kayboluyordu | Dört ayrı ince çizgi, aralarında sabit en az boşluk |
+| Botlar evlerin içinde ve duvar dibinde takılıyordu | Üst katlar ve merdivenler yol ağında yoktu | Merdiven, pencere ve tünel yol ağına eklendi; 5 saniyeden uzun takılma iki maçta 334 → 37 ve 178 → 9 |
+| Silahla koşarken sol el silahtan ayrılıyordu | Koşu sarsıntısında silah tek karede 7 cm'ye kadar kayıyor, sol el yetişemiyordu | Kayma yumuşatıldı, kısa kollu karakterde silah omza birkaç mm–cm yaklaşır; en kötü silahta sapma 46–55 mm'den 6–22 mm'ye indi |
+| Bıçak vuruşu bitince karakter tek karede eski duruşa atlıyordu | Vuruştan duruşa geçiş kesikti | Geçiş yumuşatıldı; tek karedeki en büyük sıçrama sağ vuruşta 10–16° → 3–6°, solda 15–23° → 7–10°, ağır saplamada 20–21° → 3° |
+| Suya dalarken gövde yukarı aşağı zıplıyor, baş aniden dönüyordu | Dalış kaydı yüzme duruşuna farklı yükseklikte bağlanıyordu | Kalça sıçraması 83 cm → en çok 6 cm, başın tek karedeki dönüşü 58° → 19° |
+| Helikopter yamaca inince gövdesi yaklaşık 1,5 m havada kalıyordu | Araç düz duruyor, kuyruğu yamaca değince iniş duruyordu | Üç teker yere basar, gövde eğime yatar; 10 yerde teker boşluğu en çok 9 cm. Yumuşak iniş artık can götürmez |
+| Araçta Korna butonu ilk yardım kutusuna değiyordu | Kısa ekran için ayrı yer verilmemişti | 15 araç durumu, iki ekran boyunda çakışma 0 |
+| Kaya, köpek ve enkaz modelleri uzakta da tam ayrıntılı çiziliyordu | Ayrıntı düzeyleri yoktu | Üç ayrıntı düzeyi; Yeşil Vadi'de en yüksek düzeyde 415 bin → 268 bin üçgen |
+
 ## Sürüm 50
 
 - Asker yere yatınca sırtından uzun bir diken çıkıyordu: modeldeki üç nokta, hiç oynamayan artık bir kemiğe bağlıydı. Model yüklenirken bu bağ kaldırılıyor (`kemik.js`). Hata 49'da da vardı.

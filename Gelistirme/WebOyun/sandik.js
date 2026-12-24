@@ -37,6 +37,7 @@ void main(){ vec3 c = uA; float a; if (vT.x < .5) { float u = abs(vU.x * 2. - 1.
   else { vec2 q = vU * 2. - 1.; float r = length(q), y = vT.w; if (uE > 1.5 && uE < 2.5 || uE > 3.5 && uE < 4.5) a = smoothstep(1., .2, abs(q.x) * 1.5 + abs(q.y)); else if (uE > 5.5 && uE < 6.5) a = smoothstep(1., .9, r) * smoothstep(.5, .95, r); else if (uE > 6.5) a = max(0., 1. - abs(q.x) * abs(q.y) * 22. - r) * 1.6; else a = pow(max(0., 1. - r), 1.6) * 1.4; a *= smoothstep(0., .12, y) * (1. - y) * vY; if (uE < -.5) a *= .5; c = mix(uA, vec3(1.), .35 + .3 * sin(uZ * 9. + vT.y * 40.)); }
   if (a < .004) discard; gl_FragColor = vec4(c, a);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
 }`;
 function isik(id = '') { if (_i[id]) return _i[id]; const [a, b] = renkli(id); return _i[id] = { g: _i['']?.g || isikGeo(), m: new THREE.ShaderMaterial({ uniforms: { uZ: ZS, uA: { value: a }, uB: { value: b }, uE: { value: id ? efTur(id) : -1 } }, vertexShader: IVS, fragmentShader: IFS, transparent: true, depthWrite: false, side: THREE.DoubleSide }) }; }
 

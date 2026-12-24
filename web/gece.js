@@ -5,24 +5,53 @@ import * as T from './lib/three.module.js';
 
 // ---------------------------------------------------------------- ton eşleme: pozlama sayısının 100'lükleri gece görüşü oranını taşır (0..10 → %0..%100), 2000'liği HDR açık demektir
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `vec3 CustomToneMapping( vec3 color ) {
-  float hd = step( 2000.0, toneMappingExposure ), pz = toneMappingExposure - hd * 2000.0; float nk = floor( pz / 100.0 ); float ex = pz - nk * 100.0; nk *= 0.1;
+  float pz = mod( toneMappingExposure, 10000.0 ), hd = step( 2000.0, pz ); pz -= hd * 2000.0; float nk = floor( pz / 100.0 ); float ex = pz - nk * 100.0; nk *= 0.1;
   const mat3 A = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );
   const mat3 B = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
   color *= ex / 0.6; color = A * color; color = RRTAndODTFit( color ); color = clamp( B * color, 0.0, 1.0 );
   if ( hd > 0.5 ) { float hl = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = mix( vec3( hl ), color, 1.20 ); color = clamp( mix( color, color * color * ( 3.0 - 2.0 * color ), 0.32 ) + 0.018 * smoothstep( 0.7, 1.0, hl ), 0.0, 1.0 ); }
   float l = dot( color, vec3( 0.34, 0.5, 0.16 ) ); l = pow( l, 0.82 ) * 1.18; vec3 y = vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l );
   return mix( color, clamp( y, 0.0, 1.0 ), nk ); }
-vec3 geceRenk( vec3 c ) { float nk = floor( ( toneMappingExposure - step( 2000.0, toneMappingExposure ) * 2000.0 ) / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
+vec3 geceRenk( vec3 c ) { float pz = mod( toneMappingExposure, 10000.0 ), nk = floor( ( pz - step( 2000.0, pz ) * 2000.0 ) / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
   return mix( c, clamp( vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l ), 0.0, 1.0 ), nk ); }`);
 // sis ton eşlemeden sonra karışır: gözlük takılıyken o da yeşile döner (uzak ağaç ve kişiler lila görünmez)
 T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `vec3 sisR = fogColor;
 #ifdef TONE_MAPPING
   sisR = geceRenk( fogColor );
 #endif
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, sisR, fogFactor );`);
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, sisR, fogFactor );`) ;
 export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.ShaderChunk.tonemapping_pars_fragment);
-export const TON = { hdr: 0 };
-export const pozlama = (e, k = 0) => (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
+export const TON = { hdr: 0, stil: 0 };
+export const pozlama = (e, k = 0) => TON.stil * 10000 + (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
+
+// ---------------------------------------------------------------- renk stili (Ayarlar › Grafik › Stil)
+// CSS filtresiyle aynı hesap, ekrana yazılan son renkte. Eskiden bütün ekrana filtre olarak uygulanıyordu: telefon her karede görüntüyü tam çözünürlükte bir kez daha işliyordu.
+// Numara, pozlama sayısının 10000'liğinde taşınır; doku hedefine çizerken (dürbün, gölge) sıfırlanır (stilBagla), yoksa renk iki kez uygulanırdı.
+T.ShaderChunk.colorspace_pars_fragment += `
+#ifndef TONE_MAPPING
+uniform float toneMappingExposure;
+#endif
+vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); if ( k < 0.5 || k > 4.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
+  if ( k < 1.5 ) { M = mat3( vec3(1.33922,-0.07828,-0.07828),vec3(-0.26276,1.15474,-0.26276),vec3(-0.02646,-0.02646,1.39104) ); o = vec3( -0.02500, -0.02500, -0.02500 ); ust = 1.00; } // renkli
+  else if ( k < 2.5 ) { M = mat3( vec3(0.98380,0.02777,0.02777),vec3(0.09321,1.04925,0.09321),vec3(0.00939,0.00939,0.96542) ); o = vec3( -0.05820, -0.05820, -0.05820 ); ust = 0.97; } // gercekci
+  else if ( k < 3.5 ) { M = mat3( vec3(0.89394,0.01626,0.01626),vec3(0.05457,0.93225,0.05457),vec3(0.00550,0.00550,0.88318) ); o = vec3( 0.05300, 0.05300, 0.05300 ); ust = 1.00; } // yumusak
+  else { M = mat3( vec3(0.82799,0.10315,0.08880),vec3(0.28708,0.98654,0.23846),vec3(0.04646,0.04274,0.75284) ); o = vec3( -0.07575, -0.07385, -0.07044 ); ust = 0.95; } // sinematik
+  return clamp( M * c + o * kay, 0.0, ust ); } // ust: CSS süzgecinin ara kırpması
+vec3 stilRenk( vec3 c ) { return stilHesap( c, 1.0 ); }
+vec3 stilEk( vec3 c ) { return stilHesap( c, min( 1.0, 12.0 * max( c.r, max( c.g, c.b ) ) ) ); } // saydam ve toplanan yüzeyler: siyah yer siyah kalır, ışık resminin çevresinde kare görünmez
+`;
+const STIL_SON = `
+#ifdef OPAQUE
+	gl_FragColor.rgb = stilRenk( gl_FragColor.rgb );
+#else
+	gl_FragColor.rgb = stilEk( gl_FragColor.rgb );
+#endif
+`;
+T.ShaderChunk.fog_fragment += STIL_SON; // three'nin bütün hazır malzemeleri bu parçayla biter (sis kapalı olsa da)
+for (const k of ['background', 'backgroundCube']) T.ShaderLib[k].fragmentShader = T.ShaderLib[k].fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n	gl_FragColor.rgb = stilRenk( gl_FragColor.rgb );');
+export const STIL_NO = { klasik: 0, renkli: 1, gercekci: 2, yumusak: 3, sinematik: 4 };
+export const stilAyar = (R, no) => { TON.stil = no; R.toneMappingExposure = R.toneMappingExposure % 10000 + (R.getRenderTarget() ? 0 : no * 10000); };
+export function stilBagla(R) { const sr = R.setRenderTarget; R.setRenderTarget = function (h, a, b) { if (TON.stil) R.toneMappingExposure = R.toneMappingExposure % 10000 + (h ? 0 : TON.stil * 10000); return sr.call(R, h, a, b); }; }
 
 // ---------------------------------------------------------------- maç saati: bütün haritalarda hep gündüz
 // t: uçağa binildiğinden beri geçen saniye (sunucudan; herkeste aynı): sabahtan öğleden sonraya
@@ -45,7 +74,7 @@ export function kaskAyir(sahne, olculu) {
   const bol = istenen => ({ ad: A.count + ':' + I.count, al: (ix, i) => gozlukMu(ix, i) === istenen }); // uzak ayrıntı düzeyleri (lod.bin) bölünmüş kaska da uygulansın (karlod.js)
   m.geometry = yeni(govde); m.geometry.userData.lodBol = bol(false); const P = new T.Vector3(...PIV).applyMatrix4(ters), O = new T.Vector3(), eks = new T.Vector3(0, 0, 1).transformDirection(ters), kay = new T.Vector3(...KAY).applyMatrix4(ters).sub(O.set(0, 0, 0).applyMatrix4(ters)), olc = 1 / new T.Vector3().setFromMatrixScale(M).x;
   const H = new T.Group(); H.name = 'nvgM'; H.position.copy(P); H.userData = { nvg: 1, p: P.toArray(), e: eks.toArray(), k: kay.toArray() };
-  const gz = new T.Mesh(yeni(gozluk), m.material); gz.geometry.userData.lodBol = bol(true); gz.position.copy(P).negate(); gz.castShadow = m.castShadow; gz.name = 'nvgG'; H.add(gz);
+  const gz = new T.Mesh(yeni(gozluk), m.material); gz.geometry.userData.lodBol = bol(true); gz.position.copy(P).negate(); gz.name = 'nvgG'; /* gölge düşürmez: kask gölgesinin içinde kalır */ H.add(gz);
   const L = new T.Group(); L.name = 'nvgL'; L.visible = false; const cam = new T.MeshBasicMaterial({ color: 0x46ff78, toneMapped: false, side: T.DoubleSide }), par = new T.SpriteMaterial({ map: isimaDoku(), blending: T.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false });
   const yon = new T.Vector3(0.555, 0.832, 0).transformDirection(ters); for (const [x, y, z, r] of UC) { const u = new T.Vector3(x, y, z).applyMatrix4(ters).sub(P), d = new T.Mesh(new T.CircleGeometry(r * olc, 18), cam); d.position.copy(u); d.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), yon); d.userData.nvg = 1; L.add(d); const s = new T.Sprite(par); s.position.copy(u).addScaledVector(yon, 0.003 * olc); s.scale.setScalar(0.055 * olc); s.userData.nvg = 1; L.add(s); }
   H.add(L); m.add(H); return true; }

@@ -3,11 +3,11 @@ const fs = require('fs'), path = require('path'), os = require('os'), { execFile
 const KDM = require(V + 'kademe.js'), { HEDIYE, GIYSI } = require(V + 'yonet.js'), { Hesaplar } = require(V + 'hesap.js'); let ok = 0, kot = 0; const T = (ad, v) => { v ? ok++ : (kot++, console.log('KALDI', ad)); };
 (async () => {
   // istemci kataloğu: yalnız ekle/siv satırları çalıştırılır (three gerekmez)
-  const k = fs.readFileSync(W + 'kiyafet.js', 'utf8'), a = k.indexOf('export const RENK'), b = k.indexOf('// bu karakter bu eşyayı'), ks = fs.readFileSync(W + 'kostum50.js', 'utf8'), KOS = '{' + ks.slice(ks.indexOf('export const KOSTUM = {') + 23, ks.indexOf('\n};', ks.indexOf('export const KOSTUM = {'))) + '\n}', KAT = new Function('const KOSTUM = ' + KOS + ';' + k.slice(a, b).replace(/export /g, '') + ';return KATALOG')();
+  const k = fs.readFileSync(W + 'kiyafet.js', 'utf8'), a = k.indexOf('export const RENK'), b = k.indexOf('// bu karakter bu eşyayı'), ks = fs.readFileSync(W + 'kostum50.js', 'utf8'), KOS = '{' + ks.slice(ks.indexOf('export const KOSTUM = {') + 23, ks.indexOf('\n};', ks.indexOf('export const KOSTUM = {'))) + '\n}', FC = fs.readFileSync(W + 'firavuncanta.js', 'utf8').match(/export const FCANTA = (\{.*?\});?\r?\n/)[1], KAT = new Function('const FCANTA = ' + FC + ', KOSTUM = ' + KOS + ';' + k.slice(a, b).replace(/export /g, '') + ';return KATALOG')();
   const ist = new Set(KAT.map(e => e.kat + '.' + e.id)), yok = [...GIYSI].filter(k => !ist.has(k)); T('sunucudaki her giysi istemcide var', [...GIYSI].length > 30 && !yok.length); if (yok.length) console.log(yok.join());
   // kilit hakkı
   const p = { level: 1, hk: ['d.fatih', 'k.ejder', 'b.pala', 'e.anka', 'c.fatih'], sd: { M416: 'fatih', AKM: 'galaksi', Bicak: 'fatih' }, sk: 'ejder', bm: 'pala', ed: 'anka', cr: 'fatih' }, q = { ...p, hk: [] };
-  T('kod hak var', KDM.kodTemiz('fj------efpfA', p, false) === 'f-------efpfA'); T('kod hak yok', KDM.kodTemiz('fj------efpfA', q, false) === '---------b---');
+  T('kod hak var', KDM.kodTemiz('fj------efpfA', p, false) === 'f-------efpfA'); T('kod hak yok', KDM.kodTemiz('fj------efpfA', q, false) === '-------------');
   const t = KDM.temizle(structuredClone(p), false); T('temizle hak', t.sd.M416 === 'fatih' && !t.sd.AKM && t.sd.Bicak === 'fatih' && t.sk === 'ejder' && t.bm === 'pala' && t.ed === 'anka' && t.cr === 'fatih'); const t2 = KDM.temizle(structuredClone(q), false); T('temizle haksız', !t2.sd.M416 && !t2.sk && !t2.bm && !t2.ed && !t2.cr);
   T('desen hakkı sandığı açmaz', KDM.temizle({ level: 1, hk: ['d.ejder'], sk: 'ejder' }, false).sk === '');
   // hesap: telefondan gelen hk yok sayılır; ban süresi

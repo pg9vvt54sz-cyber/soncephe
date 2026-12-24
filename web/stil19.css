@@ -200,7 +200,7 @@ body.editing #hud .qs{pointer-events:auto}body.editing #kosCiz{opacity:.5}
 /* iPhone: sayfadaki "seçilemez" kuralı yazı kutularına bulaşmasın */
 input,textarea{-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation}#sayfa .pForm input{font-size:16px!important}.pfDur{display:block;font-size:11px;opacity:.75;margin-top:3px}
 /* 3B askerden/teçhizattan üretilen siluet ikonlar: tek atlas (img/hud.webp, 4×3) */
-.ic.hi{display:block;background:url(img/hud.webp) calc(var(--i)*33.3333%) calc(var(--j)*50%)/400% 300% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.ic.hi{display:block;background:url(img/hud.webp) calc(var(--i)*33.3333%) calc(var(--j)*50%)/400% 300% no-repeat}/* gölge resmin içinde: her düğmede ayrı süzgeç, her karede ayrı katman demekti */
 .tb .ic.hi{width:76%;height:76%}.tb.fire .ic.hi{width:72%;height:72%}#bAuto .ic.hi{width:70%;height:70%;transform:translateY(-4px)}#bAuto.on{background:rgba(120,86,8,.72);border-color:var(--altin);color:#ffe9b5}
 #bReload .hal{position:absolute;inset:5%;width:90%;height:90%}#bReload .ic.hi{width:54%;height:54%}.tb#bAim .ic{width:80%;height:80%}.qs .ic.hi{width:30px;height:30px}.ws .wp img{filter:brightness(1.7) contrast(.9)}
 .dar .mmInfo em{display:none}@media (max-width:760px){.dar .compass{left:calc(50% + 24px)}}

@@ -338,7 +338,13 @@ UC jetonları, paket görselleri, RP ve Mağaza simgeleri kodla çizilmiş özg�
 - "İlk yardım" ve "Yardım edin" sözleri (`s/ilk_yardim_*.mp3`, `s/yardim_et_*.mp3`): Piper `tr_TR-fahrettin-medium` sesiyle üretildi; ses verisi NabuCasa voice-datasets, CC0. https://github.com/NabuCasa/voice-datasets
 
 ## Profil salonu (v50)
-- `s/salon/salon_sakin.mp3`: “Chill lofi inspired”, omfgdude (OpenGameArt), CC0. 24 saniyelik döngüye kısaltıldı.
-- `s/salon/salon_neon.mp3`: “Cyberpunk Moonlight Sonata”, Joth (OpenGameArt), CC0. 27 saniyelik döngüye kısaltıldı.
-- `s/salon/salon_ritim.mp3`: “Next to You”, Joth (OpenGameArt), CC0. 21 saniyelik döngüye kısaltıldı.
 - `img/salon/*.webp` (göl ve dağ manzarası, taş zemin) ile profil sayfasındaki simge ve çizimler: kendi üretimimiz.
+
+## Hava araçları (v51)
+- `mj/KucukUcak.json`: “P51 Mustang” (Blendswap kaynaklı, gönderen: bart), https://opengameart.org/content/p51-mustang , CC-BY 3.0 ( https://creativecommons.org/licenses/by/3.0/ ). Değişiklikler: boyası ve işaretleri yenilendi, üçgen sayısı azaltıldı, iniş takımı eklendi, pervane ve tekerler ayrı parça yapıldı.
+- Helikopterin rotorları, kokpiti, zırhlı aracın kulesi ve top mermisi: kodla yapıldı, kendi üretimimiz.
+
+## Yeni hareketler (v51)
+- `anim51klip.js`: CMU Motion Capture Database kayıtları (mocap.cs.cmu.edu; kopyalanabilir, değiştirilebilir, ticari üründe kullanılabilir; ham veri olarak satılamaz), BVH kopyası: https://github.com/una-dinosauria/cmu-mocap . Öne atılma 90_16 ve 127_23, arkaya düşme 90_18, yana düşme 140_03, kenara tutunup çekilme 01_12 ve 81_14, kask takma/çıkarma 79_28, silah inceleme 79_78, yaralı yürüyüş 91_16, bayılanın emeklemesi 133_01.
+- Diz üstü düşerek ölme: OpenGameArt “Humanoid SoulsLike Animations”, CC0.
+- Kayıtlar oyunun iskeletine aktarıldı, kırpıldı ve hızları ayarlandı (üretici: Tools/Animasyon/anim51).

@@ -2,6 +2,53 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 51
+
+Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve 896×414 telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Odadan atma, lobiyi devretme (tek dokunuş), S1 plakası; üç gerçek hesap | 12/12 |
+| Bronz, Gümüş, Altın çerçevelerinin kalkması | 6/6 |
+| Yeni nişangâh: dört ayrı ince çizgi | 4/4 |
+| Sade profil, lobi simgesi, sağa kaydırınca lobi (896×414 / 800×360) | 17/17, 17/17 |
+| Helikopter ve uçak: sunucu kuralları / uçak kalkışı | 56/56, 9/9 |
+| Tüneller: sunucu / tarayıcı / iki oyuncu iki ayrı tünelde | 50/50, 7/7, 17/17 ve 17/17 |
+| Botlar: eve girme / üst kata çıkıp kovalama / tünel | 696/700, 190/200 ve 92/100, 16/16 |
+| Botların 5 saniyeden uzun takılması (iki maç) | 334 → 37, 178 → 9 |
+| Yeni hareketler, iki oyuncu / iki ekranda aynı görünüm | 55/55, 63/63 |
+| Telefonda FPS testi ekranı | 8/8 |
+| Sunucu birimleri / hata dayanıklılığı / sıra / hasar / silah değerleri | 9/9, 9/9, 5/5, 9/9, 29/29 |
+| Yönetim: sunucu / birim | 45/45, 22/22 |
+| Klan sunucusu / güvenlik / rastgele bozuk ileti | 94/94, 40/40, 10/10 |
+| Ülke bayrağı / envanter | 18/18, 53/53 ve 44/44 |
+| Koşu / çanta / aynı anda basılan butonlar / hareket çarkı | 12/12, 22/22, 16/16, 8/8 |
+| Bağımsız dokunma: lobi / maç | 11/11, 12/12 |
+| Oyun sesleri / boş kovan | 10/10, 9/9 |
+| Tank topu, helikopter ve uçak, iki oyuncu (hava araçları sonradan isteğiniz üzerine haritadan kaldırıldı) | 37/37, 11/11 |
+| Davet, takım, maç, hasar, kopma ve dönüş, iki oyuncu | 15/15, 12/12 |
+| Bomba / yardım sandığı / araç sürme | 18/18, 12/12, 9/9 ve 3/3 ve 3/3 |
+| Ağaç ve kaya siperi / el ve ayağın duvardan geçmemesi | 12/12, 4/4, 2/2 |
+| Uçaktan atlama, süzülme ve dalış (iki harita / iki oyuncu) | 23/23, 23/23, 19/19 |
+| Alan ve kırmızı bölge / düşman işareti / elle alma / bildirme | 10/10, 25/25, 24/24, 33/33 |
+| Büyük harita paneli / Fatih girişi / klan ekranı | 29/29, 12/12, 32/32 ve 23/23 |
+| Lobi ekranı (iki boy) / kenar boşlukları (iki boy) | 7/7, 7/7, 8/8, 7/7 |
+| Kum Kale / Ambar: masada silah, taraf, 30 öldürme | 16/16, 27/27, 3/3, 4/4 |
+| Lobide ses butonları / bomba ve sağlık seçme sütunu / yönetim penceresi | 20/20, 14/14, 18/18 |
+| Envanterde yalnız sahip olunanlar | 8/8 |
+| Bilgisayarda klavye ve fare | 34/34 |
+| Kırmızı bölge ve ilk alan, iki oyuncu | 12/12 |
+| Özel oda (numara, şifre, davet, atma, devir) | 21/21 |
+| Görme (yetkili hesap), yumruk, sırt silahı | 20/23 (kalan üçü eski sandık kuralını bekliyor: sürüm 50'den beri kutu, öldürenin seçtiği kutu deseninde) |
+| Turbo, iki oyuncu | 7/8 (geçmeyen satır, turbosu olmayan helikopteri de turbo sınırıyla karşılaştırıyordu; denemenin hatası) |
+| Takip ve devret, üç oyuncu | 25/26 (takım satırı, üçüncü oyuncunun bilgisi gelmeden okundu; tek başına yinelenince önceki sürümlerde geçmişti) |
+| Maç ekranında Bildir düğmesi | 8 kontrol geçti, son ekran görüntüsü zaman aşımına düştü |
+| Grafik düzeyleri | 12/13 (deneme bilgisayarında çözünürlük artışı ölçülemiyor) |
+| Rütbe sayfası | 8/10 (yeniden açılınca bazı rozet resimleri tarayıcıda bir kez daha okunuyor; uygulamada resimler cihazda) |
+| Uzun süre açık sunucu (45 maç art arda) | 4/5 (bellek 628 → 733 MB; sızıntı kanıtlanmadı, izlenecek) |
+
+Denenmeyenler: gerçek telefonda uçma ve top atışı, uçarken kopup geri dönme, botların helikoptere ateşi, bilgisayarda uçuş tuşlarının tamamı, eski uygulamanın yeni sunucuya bağlanması (yalnız "güncelle" ekranı denendi).
+
 ## Sürüm 50
 
 Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve 896×414 telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

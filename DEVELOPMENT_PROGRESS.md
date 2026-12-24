@@ -442,6 +442,17 @@ Tamamlandı: kendiliğinden silah alma, aynı silahtan iki tane, birleşik ölü
 ## Sürüm 44
 Tamamlandı: özel oda sistemi (`oda.js`, `odaui.js`), 4'e 4 Ambar haritası (`ambarplan.js`, `ambar.js`, `ambarmac.js`), mini haritada uçak yolu (`rota.js`) ve belirgin alan çizgileri, yavaşlatılmış botlar, sabit sol üst satırlar, iyileştirme seçme oku (`iyisec.js`), tek mesaj satırı, gece sıfırlanan Global sohbet, sormadan ayrılma. Ambar kendi kodumuz ve oyunun mevcut dokularıyla yapıldı; Tripo kredisi harcanmadı.
 
+## Sürüm 51
+
+- Lobi ve profil: tek dokunuşla atma ve devretme, sade profil, lobi simgesi ve sağa kaydırma; Bronz, Gümüş ve Altın çerçeveleri kalktı.
+- Tank topu. (Uçulabilir helikopter ve küçük uçak da yapıldı; istek üzerine oyunculara kapatıldı, haritaya konmuyor.)
+- Tüneller: Yıkık Şehir'de üç, Yeşil Vadi'de bir.
+- Botlar merdiven, üst kat, pencere ve tünel kullanır.
+- Yeni hareketler: silah inceleme, yöne göre düşme, yere ve suya atılma, kenara tutunma, kask takma, yaralı yürüyüş, kurma kolu.
+- Ayarlar › Grafik ve FPS altında 20 saniyelik FPS testi: kasmanın nedenini telefonda ölçer.
+- Bağlantı sürümü 5 oldu: 50 ve öncesi uygulamalar güncelleme ekranını görür.
+- Sıradaki sürüm 52: Yıkık Şehir'in yerine Çanakkale haritası.
+
 ## Sürüm 50
 
 On yeni silah modeli ve altı karaktere ayrı tutuş, mermi türleri, dürbün görünümleri ve kuralları (`durbunray.js`, `optik50.js`), her desene kendi isabet/öldürme efekti ve ölüm kutusu (`efekt50*.js`, `kutu50.js`, `desen50.js`, `vitrin50.js`), kafa vuruşu sesi, destansı kıyafetler (`kostum50.js`), göz butonu (`gozbak.js`), araç camları (`arabacam.js`) ve bitmeyen turbo.

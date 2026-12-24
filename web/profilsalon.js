@@ -28,6 +28,7 @@ void main(){ vec3 d=vP-cameraPosition; float z=max(.5,-d.z), u=d.x/z, v=d.y/z; i
  float s=vP.x*.42+vP.y*.55, k=smoothstep(.0,.10,fract(s))*smoothstep(.42,.32,fract(s)); c=mix(c,vec3(1.),k*.045); // camdaki çapraz ışık
  c=mix(c,vec3(1.),exp(-(${HS.toFixed(2)}-vP.y)*3.4)*.30); c=pow(c,vec3(1.16)); c*=mix(.72,.97,smoothstep(.0,1.1,vP.y)); gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilRenk(gl_FragColor.rgb);
 }` }); }
 // zemin: koyu taş; camın, dikmelerin ve üst ışığın yansıması gölgelendiricide hesaplanır (sahne ikinci kez çizilmez). tur 0: taş, 1: platform
 function zeminM(man, tas) { return new THREE.ShaderMaterial({ uniforms: { uM: { value: man }, uS: { value: tas } }, toneMapped: false, vertexShader: 'attribute float tur; varying vec3 vP; varying float vK; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vK=tur; gl_Position=projectionMatrix*viewMatrix*w; }',
@@ -43,6 +44,7 @@ void main(){ vec3 d=vP-cameraPosition; float D=-d.z; vec3 V=normalize(d); vec3 t
  b*=mix(.62,1.30,t.g)*mix(.75,1.2,t2.g)*mix(.42,1.,t.r); if(vK>.5){ b*=.62; f*=.62; vec2 g=abs(fract(vP.xz*2.6)-.5); b*=mix(.55,1.,smoothstep(.5,.455,max(g.x,g.y))); }
  f*=smoothstep(3.1,5.6,D); gl_FragColor=vec4(b+y*f,1.);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilRenk(gl_FragColor.rgb);
 }` }); }
 
 // levha: mavi çift çerçeve, yarı saydam zemin, dar beyaz yazı

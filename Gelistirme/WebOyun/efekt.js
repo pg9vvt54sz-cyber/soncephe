@@ -37,6 +37,7 @@ void main(){ float t = vI.x, tur = vI.z, p = vI.w, son = 1. - smoothstep(.62, 1.
   else { float q = atan(vU.y, vU.x);
     float y5 = r * (1. + .55 * cos(5. * q + 3.1416)); a = smoothstep(.62, .48, y5) * .85 + pow(max(0., 1. - r), 3.) * .3; c = mix(vA, vec3(1.), .12 + .5 * smoothstep(.35, 0., r)); kat = .75; }
   a *= son; if (a < .004) discard; gl_FragColor = vec4(c * a * (p < .5 && kat > .5 ? 1. : 1.25), a * kat); #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
 }`.replace('#include', '\n#include');
 export function efektKur(scene) { const g = new THREE.InstancedBufferGeometry(), k = new THREE.PlaneGeometry(1, 1); g.index = k.index; g.attributes.position = k.attributes.position; g.attributes.uv = k.attributes.uv; const A = {}; for (const [ad, n] of [['aO', 4], ['aS', 4], ['aA', 3], ['aB', 3], ['aP', 2]]) { const a = A[ad] = new THREE.InstancedBufferAttribute(new Float32Array(TOP * n), n); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(ad, a); }
   for (let i = 0; i < TOP; i++) A.aO.array[i * 4 + 3] = -99; g.instanceCount = TOP; const uT = { value: 0 }, m = new THREE.ShaderMaterial({ uniforms: { uT }, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });

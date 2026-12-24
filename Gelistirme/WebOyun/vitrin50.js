@@ -46,6 +46,7 @@ void main(){ if (vI.y < .012) discard; vec3 N = normalize(vN), V = normalize(vV)
   else c = vC * (.34 + .82 * d) + vC * vI.x * .5 + vec3(1., .93, .8) * sp * .45 + vC * fr * .25;
   gl_FragColor = vec4(c, a);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
 }`;
 export function vitrinKur(scene, C = {}) { const L = []; let havuz = [], sayac = 0;
   const yap = id => { const h = hazir(id), g = new THREE.BufferGeometry(), B = (k, a, n, dyn) => { const t = new THREE.BufferAttribute(a, n); if (dyn) t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(k, t); return t; }, o = { id, h, p: B('position', new Float32Array(h.n * 3), 3, 1), n: B('normal', new Float32Array(h.n * 3), 3, 1), a: B('al', new Float32Array(h.n), 1, 1) }; B('color', h.c, 3); B('kenar', h.k, 3); B('isi', h.i, 1); g.boundingSphere = new THREE.Sphere(new V(0, 1.2, 0), 3.6); const m = new THREE.ShaderMaterial({ uniforms: { uT: { value: h.E.tur }, uG: { value: 0 } }, vertexShader: VS, fragmentShader: FS, transparent: true, side: h.E.tur === 2 ? THREE.FrontSide : THREE.DoubleSide, toneMapped: false }); o.m = new THREE.Mesh(g, m); o.m.renderOrder = 6; o.m.visible = false; scene.add(o.m); return o; };

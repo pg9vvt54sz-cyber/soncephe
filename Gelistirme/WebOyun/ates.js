@@ -13,6 +13,7 @@ void main(){ float a, isi; if (vK < 1.5) { float y = vU.y, x = abs(vU.x * 2. - 1
   else { vec2 q = vU * 2. - 1.; float r = length(q), k = atan(q.y, q.x), n = yum(vec2(k * 2.6 + vS * 31., vS * 17.)); float u = .26 + .62 * pow(abs(cos(k * 2.5 + vS * 9.)), 7.) * (.45 + .8 * n); a = smoothstep(u, u * .25, r) * .9; isi = 1. - r * 1.5; }
   a *= (1. - vY * vY * .8) * vG; if (a < .01) discard; vec3 c = mix(vec3(.62, .10, .01), vec3(1., .36, .04), smoothstep(-.1, .4, isi)); c = mix(c, vec3(1., .68, .26), smoothstep(.35, .72, isi)); c = mix(c, vec3(1., .93, .72), smoothstep(.72, 1., isi)); gl_FragColor = vec4(c, a);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
   gl_FragColor = vec4(gl_FragColor.rgb * a, a * .62);
 }`;
 const IV = `attribute vec4 iA; attribute vec4 iB; attribute vec3 iC; uniform float uT; varying float vX; varying float vM; varying float vL; varying float vT; varying vec3 vC;
@@ -22,6 +23,7 @@ const IF = `precision highp float; varying float vX; varying float vM; varying f
 void main(){ float h = vT * ${HIZ.toFixed(1)}, b = min(11., vL * .5), g = h - vM; if (g < 0.) discard; float k = 1. - abs(vX), o = h > vL ? max(0., 1. - (h - vL) / b) : 1.; float m = smoothstep(b, 0., g) * o; float iz = .34 * k * max(0., 1. - g / (${(HIZ * KUYRUK).toFixed(1)})) * smoothstep(0., 2., vM);
   float a = m * pow(k, .8) + iz; if (a < .008) discard; vec3 c = mix(vC, vec3(1., .97, .88), smoothstep(.45, 1., k) * m * .85); gl_FragColor = vec4(mix(vec3(.86, .84, .80), c, clamp(m * 1.6, 0., 1.)), min(1., a));
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
 }`;
 const kopya = (g, k, s) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(k * s), s); a.setUsage(THREE.DynamicDrawUsage); return a; };
 export function atesKur(scene, izli = true) {

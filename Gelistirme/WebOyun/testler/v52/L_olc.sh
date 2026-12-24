@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/063057783081/scratchpad/v52/t; for h in sehir vadi; do for g in 5 1; do /tmp/claude-0/s/063057783081/scratchpad/v51/tar.sh node L_olc.cjs $1 $h $g $([ $g = 5 ] && echo $2); done; done

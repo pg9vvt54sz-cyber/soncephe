@@ -1,6 +1,6 @@
 // SON CEPHE – rütbe (rank) görünümü: adlar, puan eşikleri, rozet/çerçeve katmanları ve maç sonu puan kartı. Sayfalar ve kutlama rutbe.js'te, 3B rozet rozet3b.js'te.
 // Puanı, rütbeyi ve açık çerçeveleri yalnız sunucu belirler (sunucu/rank.js, sunucu/kademe.js); buradaki tablolar gösterim içindir ve orayla aynıdır (deneme: v29/t/rank_birim.cjs).
-// Rütbe numarası k: 0-29 Bronz…Taç (I…V), 30-34 As, 35-39 As Ustası, 40-89 As Hâkimi (yıldız), 100 Fatih. Resimler img/rutbe/ içinde 5 dosyadır: rozet.webp ve rozetb.webp (küçük/büyük rozetler, 5x2), cerk.webp (küçük durağan çerçeveler, 5x2), cer.webp (çerçeve + son sırada sol kanatlar, 5x3), cer4.webp / cer4k.webp (kullanıcının verdiği kare Elmas, Taç, As Hâkimi, Fatih çerçeveleri, 2x2; büyük / küçük boy), rozet3b.bin (3B modeller), rozet4.webp (kullanıcının verdiği Elmas, Taç, As, Fatih rozetleri, 2x2; 3B görünüm için).
+// Rütbe numarası k: 0-29 Bronz…Taç (I…V), 30-34 As, 35-39 As Ustası, 40-89 As Hâkimi (yıldız), 100 Fatih. Resimler img/rutbe/ içindedir: rozet.webp ve rozetb.webp (küçük/büyük rozetler, 5x2), cer4.webp / cer4k.webp (kullanıcının verdiği kare Elmas, Taç, As Hâkimi, Fatih çerçeveleri, 2x2; büyük / küçük boy), rozet3b.bin (3B modeller), rozet4.webp (kullanıcının verdiği Elmas, Taç, As, Fatih rozetleri, 2x2; 3B görünüm için).
 export const GRUP = [['Bronz', 80], ['Gümüş', 100], ['Altın', 120], ['Platin', 150], ['Elmas', 180], ['Taç', 200], ['As', 120], ['As Ustası', 140], ['As Hâkimi', 150], ['Fatih', 0]], ROMA = ['I', 'II', 'III', 'IV', 'V'];
 export const ESIK = []; let t0 = 0; for (const [, g] of GRUP.slice(0, 8)) for (let i = 0; i < 5; i++) { ESIK.push(t0); t0 += g; } ESIK.push(t0); export const HAKIM = t0, FATIH = 100;
 export const AD = ['bronz', 'gumus', 'altin', 'platin', 'elmas', 'tac', 'as', 'asusta', 'ashakim', 'fatih'], RENK = ['#d08a55', '#d3dbe6', '#ffc84a', '#5fa8ff', '#58d6ff', '#ffb53a', '#ff7a3d', '#b46bff', '#ff4050', '#ffd76a'];
@@ -14,14 +14,14 @@ export const enGrup = p => Math.max(grupNo(p?.enk | 0), grupNo(kademeNo(Math.max
 
 // ---------------------------------------------------------------- rozet
 // büyük resimlerden bir hücre. <cer-p>: sayfaların <i>/<b>/<img> kuralları etkilemesin diye ayrı ad
-const hucre = (cls, i, sira = 2) => `<cer-p class="${cls}" style="--x:${i % 5 * 25}%;--y:${Math.floor(i / 5) * 100 / (sira - 1)}%"></cer-p>`;
+const hucre = (cls, i) => `<cer-p class="${cls}" style="--x:${i % 5 * 25}%;--y:${Math.floor(i / 5) * 100}%"></cer-p>`;
 export const rozetI = (g, b) => hucre(b ? 'rI rB' : 'rI', g);
 export function rozet(k, boy = 48, cls = '') { k = knDuz(k); const g = grupNo(k), n = altNo(k); return `<span class="kdR g${g} ${cls}" style="--b:${boy}px" role="img" aria-label="${kademeAd(k)}">${rozetI(g, boy > 44)}${boy >= 34 && n ? `<b>${n}</b>` : ''}</span>`; }
 
 // ---------------------------------------------------------------- profil çerçeveleri
-// Seçim (prof.cr): '' = otomatik (güncel rütbe), 'yok' = çerçevesiz, 'altin' = o rütbenin çerçevesi, 'altin.2' = 2. sezonun damgalı çerçevesi
-// Platin, As ve As Ustası rütbelerinin kendi çerçevesi yoktur: Platin'de Altın, As ve As Ustası'nda Taç çerçevesi takılır. CERAD: rütbe grubu → çerçeve adı
-export const CERAD = AD.map((a, g) => g === 3 ? 'altin' : g === 6 || g === 7 ? 'tac' : a), CERCEVE = Object.fromEntries(AD.map((a, g) => [a, { ad: GRUP[g][0] + ' çerçevesi', g }]).filter(([a]) => CERAD.includes(a)));
+// Seçim (prof.cr): '' = otomatik (güncel rütbe), 'yok' = çerçevesiz, 'tac' = o rütbenin çerçevesi, 'tac.2' = 2. sezonun damgalı çerçevesi
+// Çerçeve Elmas'tan başlar: Bronz, Gümüş, Altın ve Platin çerçevesizdir (v51). As ve As Ustası'nda Taç çerçevesi takılır. CERAD: rütbe grubu → çerçeve adı ('' = yok)
+export const CERAD = AD.map((a, g) => g < 4 ? '' : g === 6 || g === 7 ? 'tac' : a), CERCEVE = Object.fromEntries(AD.map((a, g) => [a, { ad: GRUP[g][0] + ' çerçevesi', g }]).filter(([a]) => CERAD.includes(a)));
 export const KARE = { elmas: 0, tac: 1, ashakim: 2, fatih: 3 }; // kare çerçeveler: cer4.webp'deki yeri
 let SEZON = 0; try { SEZON = +localStorage.getItem('sc_sezon') || 0; } catch { /* */ } // Fatih çerçevesinin plakasında yazan güncel sezon (sunucu bildirir)
 export const sezonKur = n => { if (!Number.isInteger(n) || n < 1 || n > 9999 || n === SEZON) return false; SEZON = n; try { localStorage.setItem('sc_sezon', n); } catch { /* */ } return true; }, sezonNo = () => SEZON;
@@ -34,10 +34,9 @@ export const cerAdi = c => { const z = cerCoz(c); return z ? GRUP[z.g][0] + (z.s
 const PLK = ['bronz', 'gumus', 'altin', 'platin', 'elmas', 'tac', 'ashakim', 'fatih'], plaka = (a, n, tam) => { const L = String(n).length, f = L < 2 ? 23 : L < 3 ? 22 : L < 4 ? 19.5 : 16.5; return `<svg class="szP ${tam ? 'tam' : ''}" viewBox="0 0 95 31.600" style="--p:${(PLK.indexOf(a) / 7 * 100).toFixed(2)}%"><text x="47.500" y="${(15.6 + f * .406).toFixed(2)}" font-size="${f}">S${n}</text></svg>`; };
 // kare çerçeve: parlaklık şeridi görselin kendi biçimiyle maskelenir; Fatih'in alt plakasında sezon yazar (damgalıda o sezon, değilse güncel sezon)
 const kareCer = (z, tam) => { const i = KARE[z.a], f = z.a === 'fatih', n = z.s || (f ? SEZON : 0), h = c => `<cer-p class="${c}" style="--x:${i % 2 * 100}%;--y:${(i >> 1) * 100}%"></cer-p>`, p = n ? plaka(z.a, n, tam) : ''; return `<span class="cerK kr ${tam ? 'tam ' : ''}g${z.g}" aria-hidden="true">${tam ? `<cer-p class="cHa"></cer-p>${h('kA')}${h('kP')}<cer-p class="cTa"></cer-p><cer-p class="cY1"></cer-p><cer-p class="cY2"></cer-p><cer-p class="cY3"></cer-p>` : h('kS')}${p}</span>`; };
-export function cerceve(c, tam) { const z = cerCoz(c); if (!z) return ''; if (z.a in KARE) return kareCer(z, tam); const { a, g } = z, s = z.s ? plaka(a, z.s, tam) : ''; if (!tam) return `<span class="cerK g${g}" aria-hidden="true">${hucre('cS', g)}${s}</span>`;
-  return `<span class="cerK tam g${g}" aria-hidden="true">${hucre('cAn', g, 3)}${g > 1 ? '<cer-p class="cDo"></cer-p>' : ''}${g > 2 ? '<cer-p class="cTa"></cer-p>' : ''}${s}</span>`; }
+export const cerceve = (c, tam) => { const z = cerCoz(c); return z ? kareCer(z, tam) : ''; };
 // çerçeveli yuvarlak avatar: kap .avK
-export const avSinif = c => { const z = cerCoz(c); return !z ? 'avB' : z.a in KARE ? 'avC kr' : 'avC'; };
+export const avSinif = c => { const z = cerCoz(c); return z ? 'avC kr' : 'avB'; };
 export const avatar = (src, c, ek = '', tam = false) => `<span class="avK ${avSinif(c)}"><img class="avF" src="${src}" alt="">${cerceve(c, tam)}${ek}</span>`;
 
 // fotoğrafı bilinmeyen oyuncu: baş harfli yuvarlak. harf: kaçışlı (esc) metin

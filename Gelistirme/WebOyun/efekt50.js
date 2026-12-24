@@ -122,6 +122,7 @@ void main(){ vec2 q = position.xy; vH = q.x; float g = iS.w, c = cos(iP.w), s = 
 const FS = `precision highp float; uniform sampler2D uT; varying vec2 vU; varying vec4 vA; varying vec4 vB; varying float vH;
 void main(){ if (vB.w > .5 && (vB.w > 1.5 ? vH < 0. : vH > 0.)) discard; float v = texture2D(uT, vU).r, a = smoothstep(.03, .50, v) * vA.w; if (a < .01) discard; vec3 c = mix(vB.rgb, vA.rgb, smoothstep(.55, .92, v)); c += vA.rgb * smoothstep(.75, 1., v) * .35; gl_FragColor = vec4(c * a, a * .86);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
 }`;
 export function efekt50Kur(scene, C = {}) { // C.az(): düşük grafik · C.camera
   const N = 330, G = new THREE.InstancedBufferGeometry(), duz = new THREE.PlaneGeometry(1, 1); G.index = duz.index; G.setAttribute('position', duz.attributes.position); const B = {}; for (const k of ['iP', 'iS', 'iA', 'iB']) { B[k] = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4); B[k].setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, B[k]); } G.instanceCount = 0;

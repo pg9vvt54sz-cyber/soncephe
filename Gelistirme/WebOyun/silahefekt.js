@@ -32,6 +32,7 @@ void main(){ float t = vI.x, p = vI.y, tur = vI.z, r = length(vU), a = 0., kat =
   else { float y5 = r * (1. + .55 * cos(5. * atan(vU.y, vU.x) + 3.1416)); a = smoothstep(.62, .48, y5) * .95 + pow(max(0., 1. - r), 3.) * .3; c = mix(vA, vec3(1.), .3 * smoothstep(.4, 0., r)); kat = .7; }
   if (p < .5) a *= 1. - smoothstep(.55, 1., t); if (a < .004) discard; gl_FragColor = vec4(c * a, a * kat);
 #include <colorspace_fragment>
+  gl_FragColor.rgb = stilEk(gl_FragColor.rgb);
 }`;
 const _c = new THREE.Color(), _y = new THREE.Vector3(0, 1, 0);
 export function silahEfektKur(scene, C = {}) { // C.az(): düşük grafikte parça sayısı yarıya iner

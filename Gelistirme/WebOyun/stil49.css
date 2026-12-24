@@ -388,3 +388,17 @@ body.omuzB:not(.ucakta):not(.izle):not(.fppde):not(.aracta) #hud #bOmuz,.editing
 #lobby .menu button.lpan.slant::after,#lobby .menu button.lpan.slant::before{display:none}
 #lobby .menu button.lpan.slant svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
 #lbJest{background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)}#lbJest svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+
+/* (51) hava araçları ve araç topu: joystick açık, YÜKSEL / ALÇAL sağda; turbo, direksiyon ve gaz okları yalnız kara araçlarında */
+body:not(.a-hava):not(.edArac) .hvB,body.a-hava:not(.editing) #aIleri,body.a-hava:not(.editing) #aGeri,body.a-hava:not(.editing) #aSol,body.a-hava:not(.editing) #aSag,body.a-hava:not(.editing) #aFren,body.a-hava:not(.editing) #aTurbo,body.a-hava:not(.editing) #aKorna{display:none!important}
+body.a-kil:not(.editing) #hud .tb:not(.arc),body.a-kil:not(.editing) #hud .ws,body.a-kil:not(.editing) #hud .qs:not(#sMed){display:none!important}
+body.touch.a-hava.a-sof:not(.editing) #joy{display:block!important}body.touch.a-top:not(.editing) #hud #bFire{display:grid!important}
+body.a-top.a-sof:not(.a-hava):not(.editing) #hud #bFire{--x:214px!important;--y:188px!important;--sz:68px!important}
+body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}
+/* kısa ekran: Korna ilk yardım kutusuna, çanta bölge sayacına değmesin */
+#aKorna{--x:163px!important}@media (max-height:380px){#bBag{--sz:32px!important;--x:100px!important;--y:205px!important}}
+#topH{position:absolute;inset:0;pointer-events:none;display:none;color:rgba(255,255,255,.82)}#topH.on{display:block}body.editing #topH,body.izle #topH{display:none}
+#topH .tN{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
+#topH .tM{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #ff6a4a;box-shadow:0 0 2px rgba(0,0,0,.9),inset 0 0 2px rgba(0,0,0,.7)}#topH.hz .tM{border-color:#8fe06a}
+#topH .tB{position:absolute;left:50%;top:calc(50% + 62px);transform:translateX(-50%);display:grid;justify-items:center;gap:4px;text-shadow:0 1px 2px #000,0 0 4px rgba(0,0,0,.8);white-space:nowrap}#topH b{font:700 16px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.4px;color:#fff;font-variant-numeric:tabular-nums}
+#topH .tB span{width:112px;height:5px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.35);border-radius:2px;overflow:hidden}#topH .tB span i{display:block;height:100%;width:100%;background:#ffb52e}#topH.hz .tB span i{background:#8fe06a}#topH em{font:600 12px/1 "Barlow Condensed",sans-serif;min-height:12px;color:#ffe9b8}

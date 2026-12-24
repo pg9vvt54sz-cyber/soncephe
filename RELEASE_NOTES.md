@@ -1,3 +1,27 @@
+# SON CEPHE 51.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli. Sürüm 50 ve öncesi uygulamalar maça girmeden önce "Oyunu güncelle" ekranını görür.**
+
+## Lobi ve profil
+- "Odadan at" ve "Lobiyi devret" ilk dokunuşta çalışır, ikinci kez sormaz.
+- Profilden mağaza, hediye, anlar, müzik, popülerlik ve indirme butonu kalktı. En üstte lobi simgesi var; sayfayı sağa kaydırınca da lobiye dönülür.
+- Bronz, Gümüş ve Altın çerçeveleri kalktı (Platin de çerçevesiz). Fatih çerçevesindeki S1 plakası yerine oturtuldu.
+
+## Maç
+- Nişangâh: birbirine değmeyen, ince ve biraz geniş dört çizgi.
+- **Tank:** zırhlı araca binince kule döner, top atılır (20 mermi).
+- **Helikopter ve küçük uçak** oyunculara kapalı, haritalarda bulunmaz.
+- **Tüneller:** Yıkık Şehir'de Kuzey, Batı ve Doğu, Yeşil Vadi'de Kale tüneli. Yürüyerek ya da araçla geçilir; içi ışıklı.
+- **Botlar:** merdiven çıkar, üst kata girer, pencereden atlar, tünelden geçer; daha az takılır.
+
+## Hareketler
+- Silahı inceleme (eldeki silaha uzun bas), vurulduğu yöne göre düşme, koşarken yere atılma, suya dalma, kenara tutunup çıkma, kask takma ve çıkarma, yaralı yürüyüş, boş şarjörde kurma kolu.
+- Koşarken, ateş ederken ve şarjör değiştirirken ellerin silahtan ayrılması azaltıldı.
+
+## Akıcılık
+- Kaya, enkaz ve köpek modelleri uzakta hafifler; ölçülen görüntülerde çizilen üçgen sayısı üçte bir ile yarı arasında azaldı.
+- Ayarlar › Grafik ve FPS altında **FPS testi** (20 saniye): telefonda kasmanın nedenini ölçer, hiçbir ayarı değiştirmez.
+
 # SON CEPHE 50.0-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli.**

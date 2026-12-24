@@ -41,7 +41,7 @@ class Rank {
   al(a) { const R = a.rank ||= yeni(this.s.no); while (R.sz < this.s.no) this.kapatSezon(a, R); return R; }
   kapatSezon(a, R) { const no = R.sz, E = this.s.eski[no], mac = MODLAR.reduce((t, m) => t + R.m[m].mac, 0), [, kn] = enIyi(R);
     if (mac) { const k = { no, en: R.sen, kn, bas: E?.bas, bit: E?.bit, m: {} }; for (const m of MODLAR) { const q = R.m[m]; if (!q.mac) continue; const i = E?.ust?.[m]?.findIndex(x => x[0] === a.gid) ?? -1; k.m[m] = { kp: q.kp, kn: modKn(q), en: q.en, mac: q.mac, win: q.win, kill: q.kill, olum: q.olum, ...(i >= 0 ? { sira: i + 1 } : {}) }; }
-      R.gs = [k, ...R.gs].slice(0, GECMIS); const c = KDM.CER_AD[grup(R.sen)] + '.' + no; if (!R.cv.includes(c)) R.cv.push(c); }
+      R.gs = [k, ...R.gs].slice(0, GECMIS); const ca = KDM.CER_AD[grup(R.sen)], c = ca + '.' + no; if (ca && !R.cv.includes(c)) R.cv.push(c); }
     for (const m of MODLAR) R.m[m] = modYeni(dusus(R.m[m].kp)); R.sz = no + 1; R.sen = enIyi(R)[1]; this.yansit(a); this.C.H?.kirli.add(a); if (this.C.H) this.aday(a); }
   // profildeki gösterim alanları
   yansit(a) { const p = a.prof; if (!p) return; const R = a.rank ||= yeni(this.s.no), [m, kn] = enIyi(R); R.en = Math.max(R.en, kn); p.kp = R.m[m].kp; p.kpEn = Math.max(say(p.kpEn), p.kp); p.kn = kn; p.enk = R.en; p.cv = KDM.cvGor(R.cv); }
@@ -88,7 +88,7 @@ class Rank {
   ad(a) { return a.prof?.name || 'Oyuncu'; }
   sezon() { const s = this.s; return { no: s.no, bas: s.bas, bit: s.bit, simdi: Date.now(), fatih: s.fatih }; }
   mod(a, m) { const q = a.rank.m[m]; return { kp: q.kp, kn: modKn(q), en: q.en, mac: q.mac, win: q.win, kill: q.kill, olum: q.olum, dmg: q.dmg, sira: this.sira(m, a) }; }
-  ozet(a) { const R = this.al(a), [m, kn] = enIyi(R); return { sezon: this.sezon(), kn, en: R.en, sen: R.sen, ana: m, m: Object.fromEntries(MODLAR.map(m => [m, this.mod(a, m)])), cv: KDM.cvGor(R.cv), cr: a.prof?.cr || '', gs: R.gs }; }
+  ozet(a) { const R = this.al(a), [m, kn] = enIyi(R); return { sezon: this.sezon(), kn, en: R.en, sen: R.sen, ana: m, m: Object.fromEntries(MODLAR.map(m => [m, this.mod(a, m)])), cv: KDM.cvGor(R.cv), cr: a.prof?.cr && KDM.cerGecer(a.prof.cr, a.prof) ? a.prof.cr : '', gs: R.gs }; }
   // bk: listeyi isteyen hesap. İstatistiğini gizleyen oyuncunun maç sayıları ona gitmez (salon.js › gorur); sıra, puan ve rütbe sıralamanın kendisidir
   satir(a, m, i, bk) { const q = a.rank.m[m], p = a.prof || {}, giz = bk && bk !== a && this.C.gorur && !this.C.gorur(a, bk, 'i'); return { s: i + 1, g: a.gid, n: this.ad(a), lv: p.level || 1, kp: q.kp, kn: modKn(q), cr: KDM.cerGor(p), ul: a.ulke || '', ...(giz ? {} : { mac: q.mac, win: q.win, kd: Math.round(q.kill / Math.max(1, q.olum) * 100) / 100 }) }; }
   // liste dakikada bir taranır, puanlar ise anlıktır: gönderirken yeniden dizilir ki sıra numarası ile puan birbirini tutsun
