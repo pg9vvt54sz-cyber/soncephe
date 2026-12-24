@@ -6,7 +6,11 @@ export const DUZEY = [
   { ad: 'Akıcı', pr: 0.8, golge: 512, uzak: 0.75, doku: 2, kis: 1 }, { ad: 'Akıcı', pr: 1, golge: 512, uzak: 0.88, doku: 2, kis: 1 }, { ad: 'Dengeli', pr: 1.3, golge: 1024, uzak: 1, doku: 1, kis: 1 },
   { ad: 'HD', pr: 1.6, golge: 2048, uzak: 1, doku: 1, kis: 1 }, { ad: 'HDR', pr: 2, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }, { ad: 'Ultra HD', pr: 3, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }];
 export const ULTRA = 5, FPS = [30, 45, 60, 90, 120];
-export const enYuksekFps = hz => FPS.filter(f => f <= Math.max(60, hz) + 5).pop(), duzeySinir = f => f >= 120 ? 2 : f >= 90 ? 3 : ULTRA; // ekranın desteklediği en yüksek FPS; o FPS'te gösterilen en yüksek grafik düzeyi
+export function enYuksekFps(hz) {
+  for (let i = FPS.length - 1; i >= 0; i--) if (FPS[i] <= hz + 5) return Math.max(60, FPS[i]);
+  return 60;
+}
+export const duzeySinir = f => f >= 120 ? 2 : f >= 90 ? 3 : ULTRA; // ekranın desteklediği en yüksek FPS; o FPS'te gösterilen en yüksek grafik düzeyi
 // eski kayıtlar (28: beş düzey, sonuncusu Ultra) ve eski kare hızları -> yeni karşılıkları
 export const eskiDuzey = v => v === OTO ? OTO : [0, 1, 2, 3, 5][v] ?? OTO, yakinFps = v => FPS.reduce((a, b) => Math.abs(b - v) < Math.abs(a - v) ? b : a);
 export const duzeyTemiz = v => Number.isInteger(v) && v >= OTO && v <= ULTRA ? v : OTO;
@@ -16,7 +20,7 @@ const n1 = (s, re) => { const m = re.exec(s); return m ? +m[1] : 0; };
 // B: { gpu, mem (GB, yoksa 0), cekirdek, dokunma, ios, kisa, uzun (CSS piksel), dpr } -> { d: 0..5, neden }
 export function cihazDuzey(B) {
   const g = B.gpu || ''; let d, neden;
-  if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(g)) return { d: 0, neden: 'ekran kartı hızlandırması yok' };
+  if (/swiftshader|llvmpipe|softpipe|basic render|software/i.test(g)) return { d: 0, bas: 0, neden: 'ekran kartı hızlandırması yok' };
   if (B.ios) { // Safari ekran kartını "Apple GPU" diye gizler: ekran ölçüsünden ayrılır. iPhone 11 = 414×896
     d = B.kisa >= 700 ? 3 : B.uzun >= 852 && B.uzun !== 896 && B.uzun !== 926 ? 4 : B.uzun >= 780 ? 3 : 2; neden = B.kisa >= 700 ? 'iPad' : d === 4 ? 'yeni iPhone' : B.uzun >= 780 ? 'iPhone X ve sonrası' : 'küçük ekranlı iPhone'; }
   else if (B.dokunma) { const ad = n1(g, /Adreno[^0-9]*(\d{3})/i), mg = n1(g, /Mali-G(\d{2,3})/i);
@@ -26,7 +30,15 @@ export function cihazDuzey(B) {
   else { d = /NVIDIA|GeForce|Quadro|Radeon (RX|Pro)|Apple M\d/i.test(g) ? 5 : /Iris|Arc|Radeon|AMD/i.test(g) ? 3 : /Intel|UHD|HD Graphics/i.test(g) ? 2 : 3; if (/GT [67]\d\d|GeForce (MX1|[2-8]\d\dM? )/i.test(g)) d = 2; neden = g.replace(/^ANGLE \(([^,]*, )?/, '').slice(0, 44) || 'bilgisayar'; }
   const sinir = (s, n) => { if (d > s) { d = s; neden += ' · ' + n; } };
   if (B.mem) sinir(B.mem <= 2 ? 0 : B.mem <= 3 ? 1 : B.mem <= 4 && B.dokunma ? 2 : B.mem <= 4 ? 3 : 5, `${B.mem} GB bellek`); if (B.cekirdek && B.cekirdek <= 4 && !B.ios) sinir(B.dokunma ? 1 : 3, B.cekirdek + ' çekirdek');
-  return { d, neden, bas: B.ios && d === 3 && B.kisa < 700 ? 2 : d }; // bas: oyuncu seçmediyse kullanılan düzey. iPhone X–11 sınıfında Dengeli
+  // 414×896 @2x iPhone XR / 11 ekran sınıfıdır. Aynı boyuttaki @3x modelleri ayır.
+  const xr = B.ios && B.kisa === 414 && B.uzun === 896 && B.dpr === 2;
+  const bas = xr ? Math.min(1, d) : B.ios && d === 3 && B.kisa < 700 ? 2 : d;
+  return { d, neden, bas };
+}
+// Açık FPS tercihini ve masaüstünde ekran hızını koru.
+export function savasFps(ayar, en, mobil, bas) {
+  if (!ayar.fpsSO) return Math.min(ayar.fpsS, en);
+  return mobil && bas <= 1 && !ayar.fpsElle && ayar.gfxS === OTO ? Math.min(30, en) : en;
 }
 export const cihazBilgi = (gl, dokunma) => ({ gpu: gpuAdi(gl), mem: +navigator.deviceMemory || 0, cekirdek: navigator.hardwareConcurrency || 0, dokunma, ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1), kisa: Math.min(screen.width, screen.height), uzun: Math.max(screen.width, screen.height), dpr: devicePixelRatio });
 

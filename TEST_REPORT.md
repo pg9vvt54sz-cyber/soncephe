@@ -20,6 +20,7 @@ Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek 
 | Isınma koruması, gerçek iPhone değerleri ve 1 ms'lik saatle | 16/16 |
 | Eşit aralıklı yarı hız, gerçek oyun sayfasında yapay yükle | 6/6 |
 | Lobi kare hızı (dokunurken, dururken, sayfa örtünce) | 6/6 |
+| 53.1-1 mobil testleri, birleşik kodda | 11/11 |
 | Merdiven / tünel / kule yürüyüşü | 511/511, 38/38, 27/27 |
 | Botların 700 m'lik 60 yürüyüşü | 58–60 hedefe varıyor |
 | Son harita ile gerçek maç | 8/8 |

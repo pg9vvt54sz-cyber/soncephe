@@ -34,12 +34,20 @@ export function elUzak(rig, uzak) { const K = rig.elK; if (!K || K.uzak === uzak
 export function lodTam(rig) { elUzak(rig, false); if (rig.lodL && rig.lodS) uygula(rig, 0); }
 const FR = new THREE.Frustum(), PM = new THREE.Matrix4(), KU = new THREE.Sphere(new THREE.Vector3(), 1.7); let P = 1, C = new THREE.Vector3();
 export function kareBasi(camera, yukseklik) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); P = yukseklik / (2 * Math.tan(camera.fov * Math.PI / 360)); C.copy(camera.position); }
-export const pikselBoy = (pos, boy = 1.8) => boy * P / Math.max(.5, C.distanceTo(pos));
+export const boyMesafe = (d, boy = 1.8) => boy * P / Math.max(.5, d);
+export const pikselBoy = (pos, boy = 1.8) => boyMesafe(C.distanceTo(pos), boy);
+// Dürbündeki veya yakındaki büyük hedefler tam ayrıntıda kalır.
+export const lodBoy = (boy, yuk) => boy >= 120 || !yuk ? boy : boy * (yuk === 1 ? .88 : .74);
 export function ekranda(pos) { KU.center.set(pos.x, pos.y + 1, pos.z); return FR.intersectsSphere(KU); }
 // Ekran dışındaki ayakta duran kişi, çizim listesi hazırlanırken bütünüyle atlanır (60 parça ve kemik tek tek yoklanmaz). Gölge geçişinden hemen önce geri açılır (golge.js): arkandaki kişinin öne düşen gölgesi aynen çizilir.
 const GZ = [], GK = new THREE.Sphere(new THREE.Vector3(), 2.6);
 export function gorunmezAl(kisiler, camera, ben) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); for (const u of kisiler) { const k = u.rig.root; if (u === ben || !k.visible || !u.alive || u.vehicle || u.chute || u.rig.ceset || u.rig.hv) continue; const p = k.position; GK.center.set(p.x, p.y + 1, p.z); if (!FR.intersectsSphere(GK)) { k.visible = false; GZ.push(k); } } }
 export function gorunmezVer() { for (let i = 0; i < GZ.length; i++) GZ[i].visible = true; GZ.length = 0; }
 // animasyonun yenilenme aralığı (sn): 45 pikselden büyük görünen herkes her karede
-export const animAra = (boy, gorunur, d) => gorunur ? boy > 45 ? 0 : boy > 24 ? 1 / 32 : boy > 12 ? 1 / 22 : boy > 6 ? 1 / 14 : 1 / 9 : d < 60 ? 1 / 20 : .3;
+export function animAra(boy, gorunur, d, yuk = 0) {
+  if (!gorunur) return d < 60 ? 1 / 20 : .3 + yuk * .05;
+  if (boy > 45) return 0;
+  const ara = boy > 24 ? 1 / 32 : boy > 12 ? 1 / 22 : boy > 6 ? 1 / 14 : 1 / 9;
+  return d < 20 ? ara : ara * (1 + yuk * .2);
+}
 export const lodDurum = () => ({ hazir, tur: HAR.size });

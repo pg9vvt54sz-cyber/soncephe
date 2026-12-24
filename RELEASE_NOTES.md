@@ -1,4 +1,4 @@
-# SON CEPHE 54.0-1 – Yenilikler
+# SON CEPHE 54.1-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli. 53 ve daha eski uygulamalar güncelleme ekranı görür.**
 
@@ -29,6 +29,7 @@
 - Telefon seçilen hıza 10 saniye boyunca yetişemezse oyun kareleri eşit aralıkla yarı hızda çizer (60 → 30, 120 → 60). Kare hızı 20 ile 45 arasında zıplamaz, işlemci dinlenir. Rahatlayınca seçtiğiniz hız geri gelir. Ayarınız ve görüntü kalitesi değişmez.
 - Lobi dururken saniyede 60 yerine 30 kare, tam ekran sayfa açıkken 4 kare çizer. Dokununca hemen tam hıza çıkar.
 - Maçta her karede boşuna yenilenen gösterge yazıları durduruldu.
+- Depodaki 53.1-1 çalışması birleştirildi: iPhone XR/11 için hafif başlangıç profili (FPS'i elle seçmemiş oyuncuda maç 30 kareyle başlar, seçen oyuncunun ayarı korunur), yük altında uzak ayrıntının ve gölge sıklığının kısılması, kare başına daha az geçici nesne.
 - 1915 askeri, eski bota göre %58 daha az üçgen (52 kişide 334.192 → 139.724).
 
 ## Diğer

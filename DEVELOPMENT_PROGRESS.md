@@ -527,5 +527,7 @@ Kullanıcının 60–64 numaralı istekleri. Ağ sürümü 6 oldu: 53 ve daha es
 - **1915 üniforması (`uniforma55.js`):** tek parça, 52 kişide 139.724 üçgen (eski bot 334.192). Ali ve Esma karakterleri kalktı; hesaplara dokunulmadı.
 - **Isınma (`kalite.js` Isi/Tempo/lobiHizi, `olcum.js`):** iPhone saatinin 1 ms adımı korumayı kör ediyordu. Ayrıntı: `PERFORMANCE_REPORT.md`.
 
+- **53.1-1 birleştirmesi:** depoya ayrıca gelen mobil iyileştirmeler (`duzey.js`, `kalite.js`, `karlod.js`, `game.js`) korunarak eklendi. Testi: `testler/v54/mobil531.mjs`; kalkan Ali modeli yerine Can modelini kullanır.
+
 Tutmayan hedef: Çanakkale'de ortalama 220 bin üçgen. Ölçülen ortalama 235 bin; tünel sayılmazsa 250 bin (sürüm 53'te 225 bin). Botların 60 uzun yürüyüşünden 58–60'ı hedefe varıyor.
 Denenmeyen: gerçek telefon; Unity projesinde bu yenilikler yok.

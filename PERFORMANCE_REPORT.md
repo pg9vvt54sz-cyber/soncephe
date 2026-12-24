@@ -25,7 +25,7 @@
 | Lobi, örten tam sayfa açıkken | 60 kare/sn | 4 |
 | Karakter (52 kişi) | 334.192 üçgen | 139.724 üçgen |
 
-Kayıtlı kare hızı ve grafik ayarı değişmez. Sürüm 54 telefondan iki yeni bilgi yollar: oyun hesabının payı (`gun`) ve o anki tempo (`tem`). Isınmanın gerçek telefonda ne kadar azaldığı bu ölçümlerle görülecek.
+Kayıtlı kare hızı ve grafik ayarı değişmez. 53.1-1'deki uyarlanabilir ayrıntı (uzak mesafe, gölge sıklığı, uzak animasyon) bunlarla birlikte çalışır. Sürüm 54 telefondan iki yeni bilgi yollar: oyun hesabının payı (`gun`) ve o anki tempo (`tem`). Isınmanın gerçek telefonda ne kadar azaldığı bu ölçümlerle görülecek.
 
 # SON CEPHE – Performans raporu, sürüm 53
 
