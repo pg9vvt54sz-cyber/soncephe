@@ -28,12 +28,29 @@ export class Kalite {
 }
 
 // Isınma: telefon ısınınca işlemcisini yavaşlatır; hep aynı küçük hesabın süresi (olcum.js) uzar. Tarayıcıda sıcaklık okunamadığı için ölçüt budur.
-// İşlemci boşta kalınca da saat hızı düşebilir; bu yüzden yalnız kare hızı da hedefin altındaysa ısınma sayılır. Kademe 1–2 arka plan işlerini seyrekleştirir, soğuyunca geri alınır. Kayıtlı ayara dokunmaz.
+// iPhone'da saat 1 ms adımlıdır: 0,7 ms'lik hesap tek tek 0 ya da 1 görünür, gerçek süre ancak ORTALAMADA çıkar. (Eskiden 0 gelen örnekler atılıyordu; geriye hep 1 kalıyor, koruma gerçek telefonda hiç açılmıyordu.)
+// Serin değer telefonda saklanır: maça zaten sıcak giren telefon da tanınır. İşlemci boşta kalınca saat hızı düşebilir; bu yüzden kare hızı da hedefin altındaysa ısınma sayılır. Kayıtlı ayara dokunmaz.
 export class Isi {
-  constructor(uygula) { this.uygula = uygula; this.L = []; this.taban = 0; this.ort = 0; this.k = 0; this.sicak = this.serin = 0; }
-  // ms: hesabın süresi, dt: son örnekten beri geçen sn, fps/hedef: son ölçülen kare hızı
-  ornek(ms, dt, fps, hedef) { if (!(ms > 0) || dt > 5) return this.k; if (this.L.length < 24) { this.L.push(ms); if (this.L.length === 24) this.taban = this.ort = [...this.L].sort((a, b) => a - b)[12]; return 0; }
-    this.ort += (ms - this.ort) * Math.min(1, dt / 8); if (this.ort < this.taban) this.taban += (this.ort - this.taban) * .02;
-    const o = this.ort / this.taban, ist = fps && fps < hedef * .9 ? o > 2 ? 2 : o > 1.5 ? 1 : 0 : 0;
-    if (ist > this.k) { this.serin = 0; if ((this.sicak += dt) > 20) { this.sicak = 0; this.uygula(++this.k); } } else { this.sicak = 0; if (this.k && o < (this.k === 2 ? 1.65 : 1.25)) { if ((this.serin += dt) > 30) { this.serin = 0; this.uygula(--this.k); } } else this.serin = 0; } return this.k; }
+  constructor(uygula, bellek) { this.uygula = uygula; this.B = bellek; this.kayit = +bellek?.al() || 0; this.t = this.n = 0; this.taban = 0; this.ort = 0; this.k = 0; this.sicak = this.serin = 0; }
+  // ms: hesabın süresi (0 olabilir), dt: son örnekten beri geçen sn, fps/hedef: son ölçülen kare hızı
+  ornek(ms, dt, fps, hedef) { if (!(ms >= 0) || ms > 50 || dt > 5) return this.k;
+    if (!this.taban) { this.t += ms; if (++this.n < 32) return this.k; this.ort = Math.max(.05, this.t / this.n); this.taban = this.kayit > .05 ? Math.min(this.ort, this.kayit) : this.ort; const y = this.kayit > .05 ? this.ort < this.kayit ? this.ort : Math.min(this.ort, this.kayit * 1.03) : this.ort; this.kayit = y; this.B?.koy(+y.toFixed(3)); /* kayıt her maç en çok %3 yükselir: bir kez yanlış düşük ölçülen değer zamanla düzelir */ }
+    this.ort += (ms - this.ort) * Math.min(1, dt / 26); if (this.ort < this.taban) this.taban += (this.ort - this.taban) * .01;
+    const o = this.ort / this.taban, ist = fps && fps < hedef * .9 ? o > 1.8 ? 2 : o > 1.4 ? 1 : 0 : 0;
+    if (ist > this.k) { this.serin = 0; if ((this.sicak += dt) > 15) { this.sicak = 0; this.uygula(++this.k); } } else { this.sicak = 0; if (this.k && o < (this.k === 2 ? 1.55 : 1.22)) { if ((this.serin += dt) > 30) { this.serin = 0; this.uygula(--this.k); } } else this.serin = 0; } return this.k; }
 }
+
+// Tempo: telefon seçilen hıza uzun süre yetişemiyorsa kareler eşit aralıkla yarı hızda çizilir (60 → 30, 120 → 60). 20–45 arasında zıplayan kare hızı hem kasar hem işlemciyi hiç dinlendirmez;
+// eşit tempo telefonu soğutur. Rahatlayınca seçilen hız yeniden denenir; tutmazsa bir sonraki deneme iki kat geç yapılır. Ayardaki seçim değişmez, görüntü kalitesi kısılmaz.
+export class Tempo {
+  constructor() { this.sifirla(); }
+  sifirla() { this.b = 1; this.t = this.n = this.isT = 0; this.kotu = this.rahat = 0; this.yas = 0; this.bekle = 40; this.denendi = false; }
+  // dt: iki kare arası (sn), hedef: seçilen kare hızı, is: karenin işlemci süresi (ms), isi: ısınma kademesi → bölen (1 ya da 2)
+  kare(dt, hedef, is, isi = 0) { if (!(dt > 0) || dt > 1) { this.t = this.n = this.isT = 0; return this.b; } if (hedef < 55) { if (this.b !== 1) this.sifirla(); return 1; }
+    this.t += dt; this.n++; this.isT += is; if (this.t < 2) return this.b; const sn = this.t, fps = this.n / sn, ort = this.isT / this.n; this.t = this.n = this.isT = 0; this.yas += sn;
+    if (this.b === 1) { if (fps < hedef * (isi ? .85 : .7)) this.kotu += sn; else this.kotu = Math.max(0, this.kotu - sn); if (this.denendi && this.yas > 60) { this.denendi = false; this.bekle = 40; } if (this.kotu >= (this.denendi ? 5 : 10)) { this.b = 2; if (this.denendi) this.bekle = Math.min(320, this.bekle * 2); this.kotu = this.rahat = this.yas = 0; this.denendi = false; } }
+    else { const y = hedef / 2; if (!isi && fps > y * .93 && ort < 280 / y) this.rahat += sn; else this.rahat = Math.max(0, this.rahat - sn); if (this.rahat >= this.bekle) { this.b = 1; this.denendi = true; this.kotu = this.rahat = this.yas = 0; } } return this.b; }
+}
+
+// Lobi: sahne dururken boşuna 60 kare çizilmez. Dokunurken, karakter dönerken ve sayfa geçişinde seçilen hız; duran sahnede 30; sahneyi bütünüyle örten sayfada saniyede 4.
+export const lobiHizi = (cap, bosSn, ortulu) => ortulu ? (bosSn > .6 ? 4 : Math.min(cap, 30)) : bosSn > 2.5 ? Math.min(cap, 30) : cap;

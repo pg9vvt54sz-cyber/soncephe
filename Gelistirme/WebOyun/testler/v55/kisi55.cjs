@@ -1,0 +1,1 @@
+(async () => { const H = require('/home/user/SonCephe_VPS/sunucu/harita.js'); await H.araziHazir; const f = H.haritaAl; for (const a of ['canakkale', 'vadi']) console.log(a, f(a).kisi); })().catch(e => console.log(e.stack.slice(0, 300)));

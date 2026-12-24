@@ -1,3 +1,41 @@
+# SON CEPHE 54.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli. 53 ve daha eski uygulamalar güncelleme ekranı görür.**
+
+## Çanakkale: harita
+- 52 oyuncu; tekli, ikili ve dörtlü (manga).
+- Tüneller 3 metre geniş, 3,2 metre yüksek. Tünelde zıplayınca yüzeye fırlatan hata giderildi.
+- Siperler genişledi ve derinleşti; basamağından ateş edilir. Siperden ahşap merdivenle tırmanılarak çıkılır.
+- Kum torbası duvarları, büyük taşlar, çok daha fazla demir engel ve kule, keskin nişancı tepeleri, saklanma yerleri.
+- Eski tip revir ve komuta çadırları: ahşap masa ve sandalye, harita, kayıt defteri, manyetolu telefon, gramofon.
+
+## Çanakkale: oynanış
+- Herkes 1915 asker kıyafeti giyer; yeni asker tek parça ve daha hafif.
+- Ölen oyuncu bir kez canlanır: revirde kadın doktor iyileştirir, sonra kişiye özel uçakla yeniden atlar. İkinci ölümde bayılmadan elenir. Revirde kimse vurulamaz.
+- Dörtlü takımda Komutan, Çavuş, Asker ve Tankçı rasgele dağıtılır, isimlerin üstünde yazar.
+- Kazanan takım Türk bayrağını diker, selam durur; 10 saniye Çanakkale türküsü çalar.
+- İlk alan daralması 9. dakikada.
+- Dürbünler: lazer ve 6x. Yardım sandığındaki AWM 8x dürbün, 5 mermi ve 15 yedekle gelir.
+- Gerçek insan kaydından yürüyüş, koşu, nişan ve merdiven hareketleri (yalnız bu haritada).
+
+## Tank ve hava
+- Siper Tankı'nın içindekiler vurulamaz; motor kapağında oturanlar vurulabilir. Attığınız top size ve tanktaki arkadaşınıza zarar vermez.
+- Tüfekle yok etmek çok zor; omuz füzesinin ikinci isabetinde patlar. Topu süren de yanındaki de atar.
+- Yeni Taramalı Siper Tankı. Haritada toplam 20 tank.
+- Yaklaşık iki dakikada bir jet ya da helikopter alçaktan geçer. Bombaları yalnız canı azaltır, öldürmez; helikopter ateşi zarar vermez. Bazı jetler vurulmuş gibi düşer.
+
+## Telefonun ısınması ve akıcılık
+- Isınma koruması gerçek iPhone'da hiç çalışmıyordu: iPhone saati 1 ms adımla ölçtüğü için koruma ısınmayı göremiyordu. Düzeltildi; telefonun serin hâli de artık hatırlanıyor.
+- Telefon seçilen hıza 10 saniye boyunca yetişemezse oyun kareleri eşit aralıkla yarı hızda çizer (60 → 30, 120 → 60). Kare hızı 20 ile 45 arasında zıplamaz, işlemci dinlenir. Rahatlayınca seçtiğiniz hız geri gelir. Ayarınız ve görüntü kalitesi değişmez.
+- Lobi dururken saniyede 60 yerine 30 kare, tam ekran sayfa açıkken 4 kare çizer. Dokununca hemen tam hıza çıkar.
+- Maçta her karede boşuna yenilenen gösterge yazıları durduruldu.
+- 1915 askeri, eski bota göre %58 daha az üçgen (52 kişide 334.192 → 139.724).
+
+## Diğer
+- Ölüm sandığının ışığı 5 saniye sonra söner.
+- Ali ve Esma karakterleri kalktı. Ali'yi seçenler Mert'e, Esma'yı seçenler Elif'e geçer. Hesaplar ve yetkiler değişmez.
+- Maç sonu ekranı gerçek oyuncu sayısını yazar.
+
 # SON CEPHE 53.0-1 – Yenilikler
 
 Bu sürüm yalnız performansla ilgilidir. Grafik menüsü, FPS seçenekleri, butonlar, harita ve oynanış aynı.

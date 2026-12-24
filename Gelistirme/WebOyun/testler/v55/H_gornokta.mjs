@@ -1,0 +1,2 @@
+import fs from 'fs'; import { createRequire } from 'module'; const S='/tmp/claude-0/s/063057783081/scratchpad/';
+const J=JSON.parse(fs.readFileSync(S+'web/site/harita/canakkale.json')); console.log(Object.keys(J).join(' ')); console.log(JSON.stringify(J.TUN?.[0]||J.STUN?.[0]||'').slice(0,400)); console.log(JSON.stringify(J.HALKA.slice(0,3)), JSON.stringify(J.MERD?.slice(0,2))); console.log(JSON.stringify(J.ESYA.filter(e=>J.ESAD[e[0]]==='TunelTorba_A').slice(0,3)));

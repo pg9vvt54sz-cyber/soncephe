@@ -7,7 +7,7 @@ import { AZ } from './akis.js';
 
 // düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
 const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];
-const YAKIN = /^(Erkek|Askim|Can|Mert|Elif|M416|AKM|Tererist|Techizat|Kask|M1911|M16|R870|AUG|Groza|AWM|M249|Uzi|UMP|Kar98|M24|Bicak|Durbunler|SiperTanki)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
+const YAKIN = /^(Erkek|Can|Mert|Elif|M416|AKM|Tererist|Techizat|Kask|M1911|M16|R870|AUG|Groza|AWM|M249|Uzi|UMP|Kar98|M24|Bicak|Durbunler|SiperTanki)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
 export const Bellek = { duzey: 0, es: Infinity };
 export function bellekKur(duzey, ultra) { Bellek.duzey = duzey; Bellek.ultra = !!ultra; Bellek.es = duzey ? 2 : 6; }
 
@@ -28,7 +28,7 @@ export function glbAc(buf) {
 }
 
 // ---- doku küçültme + yüklenince işlemci kopyasını bırakma
-const HAM = /^(SiperKit|TankEnkaz|KayaKit)$/; // siperciz52 kendi malzemesini kurar: dokunun kopyası bırakılmamalı, köşe rengi ve adlar kalmalı
+const HAM = /^(SiperKit|TankEnkaz|KayaKit|Cadir55)$/; // siperciz52 kendi malzemesini kurar: dokunun kopyası bırakılmamalı, köşe rengi ve adlar kalmalı
 export function modelHafiflet(ad, g, renderer) {
   g.parser = null; if (HAM.test(ad)) return g; const S = SINIR[Bellek.duzey];
   const kaynak = new Map(); // Source -> { renk, dokular }

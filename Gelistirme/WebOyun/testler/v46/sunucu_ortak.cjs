@@ -16,7 +16,7 @@ let hn = 0; async function hesap(s, ad) { ad ||= 'T' + (++hn).toString(36) + '_'
 // bağlı oyuncu: gelen iletiler o.L'de; bek(f): koşula uyan ilk ileti
 function baglan(s, h, kisi = {}) { return new Promise((res, rej) => { const w = new WebSocket(`ws://127.0.0.1:${s.port}/ws`, { perMessageDeflate: false }), o = { w, h, L: [], n: 0, b: 0, tut: 400, m: v => w.readyState === 1 && w.send(typeof v === 'string' ? v : JSON.stringify(v)), rid: 0, dinle: new Set(),
     bek: (f, ms = 8000) => new Promise(r => { const e = o.L.find(f); if (e) return r(e); const z = setTimeout(() => { o.dinle.delete(q); r(null); }, ms), q = m => { if (f(m)) { clearTimeout(z); o.dinle.delete(q); r(m); } }; o.dinle.add(q); }), sor: (m, ms) => { const id = ++o.rid; o.m({ ...m, id }); return o.bek(q => q.t === 'ack' && q.id === id, ms); } };
-    w.on('error', () => {}); w.on('open', () => o.m({ t: 'hello', v: 5, et: h.et, kisi: { n: h.ad, ch: 'Erkek', w: 'M416', ...kisi } })); w.on('close', k => { o.kapandi = k; rej(new Error('kapandı ' + k)); });
+    w.on('error', () => {}); w.on('open', () => o.m({ t: 'hello', v: 6, et: h.et, kisi: { n: h.ad, ch: 'Erkek', w: 'M416', ...kisi } })); w.on('close', k => { o.kapandi = k; rej(new Error('kapandı ' + k)); });
     w.on('message', (d, ikili) => { o.b += d.length; o.n++; if (ikili) { o.ikili?.(d); return; } let m; try { m = JSON.parse(d); } catch { return; } o.L.push(m); if (o.L.length > o.tut) o.L.shift(); for (const q of [...o.dinle]) q(m); o.al?.(m); if (m.t === 'welcome') res(o); }); }); }
 const son = () => { console.log(`SONUÇ ${gec} geçti, ${kal} kaldı`); return kal ? 1 : 0; };
 module.exports = { S, K, W, bak, son, sunucu, hesap, baglan, WebSocket, fs, path, http };

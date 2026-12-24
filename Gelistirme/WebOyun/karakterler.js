@@ -1,9 +1,9 @@
-// SON CEPHE – seçilebilir karakterler. Ortak iskelet ve klipler; Can, Mert ve Elif sivildir (tişört, şort, pantolon, etek).
+// SON CEPHE – seçilebilir karakterler. Ortak iskelet ve klipler (Erkek dosyası yalnız iskelet + klip kaynağıdır, karakter değildir).
 export const KARLAR = {
-  Erkek: { ad: 'Ali', acik: 'Erkek asker · piyade', boy: 1.8, im: 'erkek' },
-  Askim: { ad: 'Esma', acik: 'Kadın asker · keşif', boy: 1.7, im: 'askim' },
-  Can: { ad: 'Can', acik: 'Sivil · tişört, şort', boy: 1.8, im: 'can', sivil: 1 },
-  Mert: { ad: 'Mert', acik: 'Sivil · bermuda', boy: 1.8, im: 'mert', sivil: 1 },
-  Elif: { ad: 'Elif', acik: 'Sivil · tişört, etek', boy: 1.7, im: 'elif', sivil: 1 } };
-export const karTemiz = k => Object.hasOwn(KARLAR, k) ? k : 'Erkek';
+  Can: { ad: 'Can', acik: 'Tişört, şort', boy: 1.8, im: 'can', sivil: 1 },
+  Mert: { ad: 'Mert', acik: 'Bermuda', boy: 1.8, im: 'mert', sivil: 1 },
+  Elif: { ad: 'Elif', acik: 'Tişört, etek', boy: 1.7, im: 'elif', sivil: 1 } };
+const ESKI = { Erkek: 'Mert', Askim: 'Elif' }; // sürüm 54'te kalkan iki karakteri seçmiş olan hesap kendiliğinden geçer
+export const karTemiz = k => Object.hasOwn(KARLAR, k) ? k : Object.hasOwn(ESKI, k) ? ESKI[k] : 'Can';
+export const fotoTemiz = f => typeof f === 'string' ? f.replace('foto_erkek.', 'foto_mert.').replace('foto_askim.', 'foto_elif.') : f;
 export const sivilMi = k => !!KARLAR[k]?.sivil;

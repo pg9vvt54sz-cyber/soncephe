@@ -6,9 +6,9 @@ import { SON, kolIK, dirsek, dondur } from './kavrama.js';
 export { klip51Kur } from './anim51klip.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // ağdaki klip numaraları 63'ten sürer; sunucudaki listeyle (mac.js ANIM) aynı sırada olmalı, yalnız sona eklenir
-export const AG51 = ['One_Atil', 'Kenar_Cik', 'Kask_Tak', 'Kask_Cikar', 'Silah_Incele', 'Yarali_Yuru'];
+export const AG51 = ['One_Atil', 'Kenar_Cik', 'Kask_Tak', 'Kask_Cikar', 'Silah_Incele', 'Yarali_Yuru', 'Merdiven_Tirman'];
 // eski sürümün tanıdığı karşılıklar (oda içi yayında 'a' alanı böyle gider, yenisi 'a5' alanındadır; sunucudaki ESKI51 ile aynı)
-export const ESKI51 = { One_Atil: 'Prone_Idle', Kenar_Cik: 'Climb_1m', Kask_Tak: 'Idle', Kask_Cikar: 'Idle', Silah_Incele: 'Rifle_Hold', Yarali_Yuru: 'Walk_F' };
+export const ESKI51 = { One_Atil: 'Prone_Idle', Kenar_Cik: 'Climb_1m', Kask_Tak: 'Idle', Kask_Cikar: 'Idle', Silah_Incele: 'Rifle_Hold', Yarali_Yuru: 'Walk_F', Merdiven_Tirman: 'Climb_1m' };
 export const TEK51 = /^(One_Atil|Kenar_|Kask_|Silah_Incele)/, HIZ51 = { One_Atil: 1, Kask_Tak: 1, Kask_Cikar: 1, Silah_Incele: 1, Kenar_Cik: 1.3 };
 const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new V3(), _n = new V3(), _q = new Q4(), _q1 = new Q4(), _q2 = new Q4(), _qr = new Q4(), _m = new THREE.Matrix4(), _m2 = new THREE.Matrix4(), _s = new V3(), BIR = new V3(1, 1, 1), Y = new V3(0, 1, 0);
 

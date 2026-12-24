@@ -1,0 +1,15 @@
+f='/tmp/claude-0/s/063057783081/scratchpad/v55/t/D_mac.cjs'; s=open(f).read()
+def r(a,b):
+    global s
+    assert s.count(a)==1,(s.count(a),a[:80]); s=s.replace(a,b)
+r("let don = null; M.adim = function (n) { if (don) { if (don.rv55?.t1) don.rv55.t1 = this.t - don._d; else if (don.uc55) don.uc55.t0 = this.t - don._d; } return a0.call(this, n); }; const dur = (u, sn) => { don = u; if (u) u._d = sn; };","const DN = new Set(); M.adim = function (n) { for (const u of DN) if (u.rv55?.t1) u.rv55.t1 = this.t - u._d; else if (u.uc55) u.uc55.t0 = this.t - u._d; return a0.call(this, n); }; const dur = (u, sn) => { DN.add(u); u._d = sn; }, birak = u => DN.delete(u);")
+r("dur(a, 7.9); don = null;","dur(a, 7.9); await W(150); birak(a);")
+r("don = null; await tik(A);","birak(a); await tik(A);")
+r("await W(1500); K('sunucu düzeltmedi', !(a.duzS > 0), a.duzS); await yere(A, a, 69, 90);","if (mod === 'tekli') { const t0 = Date.now(); let c = 0; K('gerçekten indi (paraşütle)', await bk(() => a.durum === 3, 200000), [a.durum, a.y]); console.log('iniş', ((Date.now() - t0) / 1000).toFixed(0) + ' sn', M.H.yer(a.x, a.z), a.y); await W(1500); } else await W(1500); K('sunucu düzeltmedi', !(a.duzS > 0), a.duzS); if (mod !== 'tekli') await yere(A, a, 69, 90);")
+i=s.index("  K('B basmadan atıldı"); j=s.index("  a.can55 = 0; const kl")
+s=s[:i]+"""  if (mod === 'tekli') { // yardım sandığı: AWM 8x takılı, 5 + 15 mermi
+    M.havada = { n: 77, t0: 0, L: [['w_AWM', 1], ['m_AWM', 15]], x: a.x + 1, y: a.y, z: a.z + 1 }; await W(1500); const r = await A.evaluate(async () => { const L = __scL, p = L.player, M = L.MC || L.mac; for (let i = 0; i < 2; i++) { for (const k of ['h77_0', 'h77_1']) M.m({ k: 'al', id: k, yv: 2, el: 1 }); await new Promise(r => setTimeout(r, 1200)); } return { sl: p.slots, m: p.ammo.AWM, sc: p.scopes, tk: p.tk?.AWM }; }); K('AWM 8x takılı, 5+15', r.sl.includes('AWM') && r.tk?.a === 'x8' && r.m?.[0] === 5 && r.m?.[1] === 15, r); await O.cek(A, 'awm', 700); }
+  { // B revirdeyken bağlantı koptu ve döndü
+    if (!b.rv55) { await bk(() => b.al, 30000); b.can55 = 1; b.uc55 = null; b.durum = 3; vur(b, null); } dur(b, 5); await bk(() => b.rv55?.c, 6000); await B.reload(); const v = await bk(() => B.evaluate(() => window.__scL?.player && document.getElementById('rv55')?.classList.contains('on')).catch(() => false), 50000); K('B revirde yeniden bağlandı', v && !!b.rv55, [v, !!b.rv55]); await W(1500); await O.cek(B, 'baglan', 900); birak(b); K('B sonra uçağa geçti', await bk(() => b.al && b.uc55, 9000)); dur(b, 4); await W(1500); const h = await hal(B); K('B telefonda uçakta', h.s === 'ucak' && h.al, h); await B.reload(); const w = await bk(() => B.evaluate(() => window.__scL?.player?.state === 'ucak' && __scL.state === 'game').catch(() => false), 50000); K('B uçaktayken yeniden bağlandı', w, await hal(B).catch(e => e.message.slice(0, 80))); await O.cek(B, 'baglan2', 900); birak(b); K('B kendiliğinden atıldı', await bk(() => b.durum >= 2, 20000), b.durum); }
+"""+s[j:]
+open(f,'w').write(s)

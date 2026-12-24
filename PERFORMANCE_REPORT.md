@@ -1,3 +1,32 @@
+# SON CEPHE – Performans raporu, sürüm 54
+
+**Sürüm 54 gerçek telefonda henüz denenmedi.** Aşağıdaki iPhone ölçümleri sürüm 53'ten, öteki sayılar bulut bilgisayarından.
+
+## Telefon neden ısınıyordu (sürüm 53, gerçek iPhone, 24 Aralık)
+
+| Maçın saniyesi | Kare/sn | Kare başına işlemci | Aynı küçük hesabın süresi | Isınma koruması |
+|---|---|---|---|---|
+| 46 (Yeşil Vadi) | 57,3 | 2,9 ms | 0,73 ms | 0 |
+| 86 | 54,2 | 5,7 ms | 0,65 ms | 0 |
+| 126 | 41,5 | 9,2 ms | 1,00 ms | 0 |
+| 166 | 27,3 | 18,8 ms | 1,20 ms | 0 |
+| 127 (Çanakkale) | 14,2 | 40,2 ms | 1,38 ms | 0 |
+
+- Aynı hesabın süresi iki katına çıkıyor: telefon ısınıp işlemcisini yavaşlatıyor. Bulut bilgisayarında oyunun hesabı kare başına 2,8 ms; kare içinde ekran kartını bekleten bir çağrı yok.
+- Koruma hep 0 kalmış. iPhone'da `performance.now()` 1 ms adımlı; 0,7 ms'lik hesap 0 ya da 1 görünüyor. Kod 0 gelen örnekleri atıyordu, geriye hep 1 kalıyordu.
+
+## Yapılanlar
+
+| Değişiklik | Önce | Sonra |
+|---|---|---|
+| Isınma tespiti, yukarıdaki gerçek değerlerle | hiç bulmuyor | Yeşil Vadi ve Çanakkale verisinde buluyor |
+| Seçilen hıza yetişemeyen telefon | 20–45 arasında zıplar | eşit aralıklı yarı hız; ölçülen 30,2 kare/sn, sapma 2,9 ms |
+| Lobi, sahne dururken | 60 kare/sn | 30 |
+| Lobi, örten tam sayfa açıkken | 60 kare/sn | 4 |
+| Karakter (52 kişi) | 334.192 üçgen | 139.724 üçgen |
+
+Kayıtlı kare hızı ve grafik ayarı değişmez. Sürüm 54 telefondan iki yeni bilgi yollar: oyun hesabının payı (`gun`) ve o anki tempo (`tem`). Isınmanın gerçek telefonda ne kadar azaldığı bu ölçümlerle görülecek.
+
 # SON CEPHE – Performans raporu, sürüm 53
 
 Yeni ölçümler ve istenen başlıkların tamamı: [Belgeler/OPTIMIZASYON_RAPORU_53.md](Belgeler/OPTIMIZASYON_RAPORU_53.md). Aşağısı eski sürümlerin raporudur.

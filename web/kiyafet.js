@@ -3,6 +3,7 @@
 import { KAFA } from './ince.js';
 import * as THREE from './lib/three.module.js';
 import { KARLAR, sivilMi } from './karakterler.js';
+import { uniEq, uniYenile, uniSon } from './uniforma55.js';
 import { sirtCantasi, CANTA_EN } from './esya3d.js';
 import { KOSTUM, kostumMu, kostumGiy } from './kostum50.js';
 import { FCANTA, fcantaMi, fcantaTak } from './firavuncanta.js';
@@ -94,15 +95,15 @@ const boya = (g, renk, metal, ruf) => { g.traverse(o => { if (o.isMesh) { o.mate
 const MODEL = { kucuk_col: 'Canta_Kucuk_Col', kucuk_siyah: 'Canta_Kucuk_Siyah', buyuk_col: 'Canta_Buyuk_Col', buyuk_siyah: 'Canta_Buyuk_Siyah' };
 // kıyafet malzemesini (bir kez) kurar: eldiven.js kendi katmanını her zaman bunun üstüne koyar
 export const kiyKur = rig => { if (rig?.T && rig.kbag) (sivilMi(rig.kar) ? sivilMalzeme : malzeme)(rig); };
-export function giydir(rig, eq, kit, ops = {}) { if (!rig?.T || !rig.kbag) return; eq = { ...EQ0, ...eq };
+export function giydir(rig, eq, kit, ops = {}) { if (!rig?.T || !rig.kbag) return; eq = { ...EQ0, ...eq }; ops = uniEq(rig, eq, ops); // Çanakkale: herkes asker üniformasıyla
   const kos = kostumMu(eq.kostum) ? eq.kostum : ''; if (kos) { eq.maske = eq.gozluk = eq.aksesuar = ''; if (!KOSTUM[kos].kask || rig.carry === 'lobi') ops = { ...ops, kaskYok: true }; } // destansı kıyafet yüzü ve beli kaplar; lobide başlığı görünsün
   if (sivilMi(rig.kar)) sivilGiydir(rig, eq); else { const U = malzeme(rig);
   BOLGE.forEach((b, i) => { const r = RENK[eq[b]] || RENK.std; U.kK.value.setComponent(i, r[1] == null ? 0 : 0.94); if (r[1] != null) { U.kC1.value[i].set(r[1]); U.kC2.value[i].set(r[2]); } }); }
-  kostumGiy(rig, kos, !!rig.kolRig);
+  if (!uniYenile(rig)) kostumGiy(rig, kos, !!rig.kolRig);
   if (rig.helmetMesh) { rig.kaskVar = !!eq.kask && !ops.kaskYok; rig.helmetMesh.visible = rig.kaskVar && !ops.kaskGizli; if (rig.kaskRenk !== eq.kask) { rig.kaskRenk = eq.kask; const r = RENK[eq.kask]; rig.helmetMesh.traverse(o => { if (!o.isMesh || o.userData.nvg) return; o.userData.m0 ||= o.material; o.material = !r || r[1] == null ? o.userData.m0 : o.userData.m0.clone(); if (r && r[1] != null) o.material.color.set(r[2]).multiplyScalar(eq.kask === 'gece' ? 1.4 : 1.9); }); } }
   if (!kit) return; const Y = YER[rig.kar] || YER.Erkek;
   const bir = (yuva, v, f) => { const a = v || ''; if (rig['_k' + yuva] === a) return; rig['_k' + yuva] = a; f(v); };
   bir('maske', eq.maske, v => tak(rig, 'maske', 'bas', v && parca(kit, 'Gaz_Maskesi'), Y.maske, [0, 0, 0], Y.mO));
   bir('gozluk', eq.maske ? '' : eq.gozluk, v => tak(rig, 'gozluk', 'bas', v && (v === 'altin' ? boya(parca(kit, 'Gozluk'), 0xd9a53a, 0.85, 0.3) : parca(kit, 'Gozluk')), Y.gozluk, Y.gR || [0, 0, 0], Y.gO));
   bir('canta', fcantaMi(eq.canta) ? eq.canta + '|' + kos : eq.canta, v => { const f = String(v || '').split('|')[0]; rig._fcanta = null; if (fcantaMi(f)) { tak(rig, 'canta', 'sirt', fcantaTak(rig, f, kos, () => sirtCantasi('buyuk_siyah', rig.kar)), [0, 0, 0]); if (rig.T) rig.T.sirtEk = FCANTA[f].en; return; } const b = /^buyuk/.test(v || ''); tak(rig, 'canta', 'sirt', v && MODEL[v] && new THREE.Group().add(sirtCantasi(v, rig.kar)), [0, 0, 0]); if (rig.T) rig.T.sirtEk = v ? (b ? CANTA_EN.b : CANTA_EN.k) : 0; });
-  bir('aksesuar', eq.aksesuar, v => tak(rig, 'aksesuar', 'kalca', v === 'ilkyardim' ? parca(kit, 'Ilkyardim_Kucuk') : v === 'mermi' ? parca(kit, 'Mermi_Kutusu') : null, Y.kemer, [0, Math.PI / 2, 0], v === 'mermi' ? 0.72 : 0.66)); }
+  bir('aksesuar', eq.aksesuar, v => tak(rig, 'aksesuar', 'kalca', v === 'ilkyardim' ? parca(kit, 'Ilkyardim_Kucuk') : v === 'mermi' ? parca(kit, 'Mermi_Kutusu') : null, Y.kemer, [0, Math.PI / 2, 0], v === 'mermi' ? 0.72 : 0.66)); uniSon(rig); }

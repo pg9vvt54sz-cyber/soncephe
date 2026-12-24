@@ -1,7 +1,7 @@
 // SON CEPHE – özel oda ekranı: oda kur, numarayla gir, açık odalar; odanın içinde takım yerleri, davet, atma, devretme ve başlatma.
 import { bayrak, ulDuz } from './bayrak.js';
 // Bütün kararlar sunucudadır (sunucu/oda.js); burası gelen durumu çizer, isteği yollar.
-const TUR = { tekli: 'Tekli', ikili: 'İkili', manga: 'Manga' }, IKI = { arena: ['8’e 8', 16], ambar: ['4’e 4', 8] }, KISI = { canakkale: 100, sehir: 100, vadi: 52, arena: 16, ambar: 8 }, RENK = ['#5b9cf0', '#ea5b4d'];
+const TUR = { tekli: 'Tekli', ikili: 'İkili', manga: 'Manga' }, IKI = { arena: ['8’e 8', 16], ambar: ['4’e 4', 8] }, KISI = { canakkale: 52, sehir: 100, vadi: 52, arena: 16, ambar: 8 }, RENK = ['#5b9cf0', '#ea5b4d'];
 export function odaKur(C) { // C: $, NET, HARITALAR, esc, toast, play, kopyala, state(), cevrim(), arkadaslar() → [{gid,n,cr}], profil(gid), onYukle(hr), kd(k) → rozet html
   const N = window.SC_NET, S = { hr: 'canakkale', mod: 'manga', bot: 1, sifre: '', no: '', gsif: '' }; let kok = null, oda = null, liste = null, acik = false, menu = '', sekme = '', dav = null, davT = 0, bekle = false, listeT = 0; const davetli = new Map();
   const esc = C.esc, $ = C.$, ben = () => C.NET.gid, sahibi = () => oda?.sahip === ben(), had = h => C.HARITALAR[h]?.ad || h, turAd = o => IKI[o.hr]?.[0] || TUR[o.mod];

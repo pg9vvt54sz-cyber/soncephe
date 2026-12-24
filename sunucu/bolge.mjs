@@ -8,8 +8,8 @@ export const ASAMA_UZUN = [[240, 150, 560, 0.5], [540, 120, 360, 0.8], [780, 100
 // 2×2 km (Yeşil Vadi, yaklaşık 16 dk) ve 8×8 km (Yıkık Şehir, 30 dk). İki haritada da ilk alan 7. dakikada haritada belirir ve daralmaya başlar (o ana kadar kimse yerini görmez)
 export const ASAMA_ORTA = [[420, 130, 620, 0.5], [570, 70, 380, 1], [680, 60, 210, 2], [775, 50, 105, 3.5], [850, 45, 48, 6], [915, 35, 18, 9], [965, 40, 0.1, 12]];
 export const ASAMA_DEV = [[420, 330, 2300, 0.3], [780, 150, 1250, 0.7], [1050, 110, 650, 1.2], [1280, 90, 330, 2.5], [1455, 70, 160, 4.5], [1585, 60, 70, 7], [1690, 50, 25, 10], [1765, 40, 0.1, 12]];
-// Çanakkale (2×2 km, 100 kişi, 30 dk): ilk alan 7:00'de rastgele bir yerde belirir, son alan 30:00'da kapanır
-export const ASAMA_CANAKKALE = [[420, 240, 620, 0.3], [740, 120, 410, 0.7], [950, 100, 265, 1.2], [1130, 90, 165, 2.2], [1300, 80, 95, 3.5], [1450, 65, 50, 5.5], [1590, 55, 22, 8.5], [1730, 70, 0.1, 12]], TAKVIM = { canakkale: ASAMA_CANAKKALE };
+// Çanakkale (2×2 km, 100 kişi, ~33 dk): ilk alan 9:00'da rastgele bir yerde belirir, son alan 32:50'de kapanır (sürüm 55)
+export const ASAMA_CANAKKALE = [[540, 260, 620, 0.3], [880, 130, 410, 0.7], [1095, 110, 265, 1.2], [1280, 95, 165, 2.2], [1450, 85, 95, 3.5], [1600, 70, 50, 5.5], [1740, 60, 22, 8.5], [1890, 80, 0.1, 12]], TAKVIM = { canakkale: ASAMA_CANAKKALE };
 // kara(x, z): verilirse dairelerin ortası hep karada kalır (deniz ve göl olan haritalar)
 export function bolgeKur(tohum, X, Z, kara, takvim) { const ASAMA_ = typeof takvim === 'string' && TAKVIM[takvim] || (X > 2000 ? ASAMA_DEV : X > 700 ? ASAMA_ORTA : Z > X * 1.5 ? ASAMA_UZUN : ASAMA);
   const R = tohumla((tohum >>> 0) ^ 0x5bd1e995), C = [{ x: 0, z: 0, r: Math.hypot(X, Z) + 12 }], sin = (v, e) => Math.max(-e, Math.min(e, v)), ilk = (L, r) => Math.max(L * .4, L - r * .72); // ilk alan haritanın rastgele bir yerine düşer, büyük bölümü harita içinde kalır

@@ -1,0 +1,25 @@
+// SON CEPHE – yangın ve kara duman (sürüm 54, Çanakkale): düşen uçağın kuyruğu, yanan enkaz, patlayan tank. Bütün öbekler tek çizim çağrısı; hareket ekran kartında hesaplanır.
+import * as THREE from 'three';
+const N = 360, U = { value: 0 }, rnd = (a, b) => a + Math.random() * (b - a);
+const VS = `attribute vec4 aP, aV, aR; uniform float uZ; varying vec2 vU; varying float vA, vT, vR, vK; void main(){
+  float y = uZ - aP.w, k = y / aV.w; vT = aR.z; vR = aR.w; vK = k; vU = position.xy; if (k < 0. || k >= 1.) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  float s = (1. - exp(-y * 1.1)) / 1.1; vec3 p = aP.xyz + aV.xyz * (vT > .5 ? y : s); if (vT < .5) { p.x += y * .9; p.y += aV.y * y * .75; } float b = aR.x + aR.y * sqrt(k), q = aR.w * 6.28 + y * (aR.w - .5) * (vT > .5 ? 3. : 1.); vec2 e = mat2(cos(q), sin(q), -sin(q), cos(q)) * position.xy;
+  vec4 m = viewMatrix * vec4(p, 1.); m.xy += e * b * vec2(1., vT > .5 ? 1.35 : 1.); vA = smoothstep(0., .06, k) * (vT > .5 ? 1. - k * k : pow(1. - k, .8)) * smoothstep(.4, 3., -m.z); gl_Position = projectionMatrix * m; }`;
+const FS = `precision highp float; varying vec2 vU; varying float vA, vT, vR, vK; float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); } float gu(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + vec2(1., 1.)), f.x), f.y); } float bu(vec2 p){ return gu(p) * .55 + gu(p * 2.1 + 7.3) * .3 + gu(p * 4.3 + 1.7) * .15; }
+void main(){ float r = length(vU), n = bu(vU * 2.1 + vR * 37. + vK * 1.3), a; vec3 C = vec3(0.), E = vec3(0.);
+  if (vT > .5) { float q = smoothstep(1., .12, r + (n - .5) * 1.3) * vA; if (q < .01) discard; E = mix(vec3(.85, .13, .01), vec3(1., .72, .26), q * q) * q * 1.45; a = q * .45; }
+  else { a = smoothstep(1., .15, r + (n - .5) * 1.0) * vA * .92; if (a < .006) discard; float g = clamp(.35 + .3 * vU.y + (n - .5) * 1.1, 0., 1.); C = mix(vec3(.012, .011, .010), vec3(.10, .092, .085), g) + vec3(.10) * vK; }
+  gl_FragColor = vec4(stilEk(linearToOutputTexel(vec4(C, 1.)).rgb) * a + linearToOutputTexel(vec4(E, 1.)).rgb, a);
+}`;
+let M = null, no = 0, son = -99;
+function kur() { if (M) return M; const q = new THREE.PlaneGeometry(2, 2), g = new THREE.InstancedBufferGeometry(); g.index = q.index; g.setAttribute('position', q.attributes.position); for (const a of ['aP', 'aV', 'aR']) { const t = new THREE.InstancedBufferAttribute(new Float32Array(N * 4).fill(a === 'aP' ? -99 : 1), 4); t.setUsage(THREE.DynamicDrawUsage); g.setAttribute(a, t); } g.instanceCount = N;
+  M = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uZ: U }, vertexShader: VS, fragmentShader: FS, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide })); M.name = 'Yangin55'; M.frustumCulled = false; M.renderOrder = 5; M.visible = false; return M; }
+// t: 0 kara duman, 1 alev; r ilk yarıçap, b büyüme, om ömür (sn)
+function at(scene, t, x, y, z, vx, vy, vz, r, b, om) { const o = kur(), A = o.geometry.attributes; if (o.parent !== scene) scene.add(o); o.visible = true; son = Math.max(son, U.value + om); A.aP.setXYZW(no, x, y, z, U.value); A.aV.setXYZW(no, vx, vy, vz, om); A.aR.setXYZW(no, r, b, t, Math.random()); for (const k of [A.aP, A.aV, A.aR]) k.needsUpdate = true; no = (no + 1) % N; }
+export const YANGIN = {
+  // yanan enkaz: her kare çağrılır. s: durum tutan nesne, b: büyüklük, u: kameraya uzaklık
+  yan(scene, s, dt, x, y, z, b = 1, u = 0) { if (u > 420) return; const a = u > 160 ? .5 : 1; if ((s.yA = (s.yA || 0) - dt) <= 0) { s.yA = .085 / a; at(scene, 1, x + rnd(-.9, .9) * b, y + rnd(0, .4) * b, z + rnd(-.9, .9) * b, 0, rnd(1.2, 2.6), 0, rnd(.35, .7) * b, .35 * b, rnd(.5, .95)); } if ((s.yD = (s.yD || 0) - dt) <= 0) { s.yD = .17 / a; at(scene, 0, x + rnd(-.6, .6) * b, y + rnd(.8, 1.5) * b, z + rnd(-.6, .6) * b, rnd(-.4, .4), rnd(2.6, 4.2), rnd(-.4, .4), rnd(.7, 1.1) * b, 3.1 * b, rnd(4.5, 7)); } },
+  // düşen uçağın kuyruğu: a'dan b'ye alınan yola öbek serpilir
+  kuyruk(scene, s, dt, p, e) { s.kD = (s.kD || 0) + dt; while (s.kD > .026) { s.kD -= .026; const k = Math.random(), x = p.x + (e.x - p.x) * k, y = p.y + (e.y - p.y) * k, z = p.z + (e.z - p.z) * k; at(scene, 0, x + rnd(-.4, .4), y + rnd(-.4, .4), z + rnd(-.4, .4), rnd(-1, 1), rnd(.3, 1.6), rnd(-1, 1), rnd(.9, 1.4), 3.4, rnd(3, 4.6)); at(scene, 1, x, y, z, rnd(-1, 1), rnd(-.5, 1), rnd(-1, 1), rnd(.8, 1.35), .4, rnd(.28, .5)); } },
+  guncelle(dt) { if (!M || !M.visible) return; U.value += dt; if (U.value > son) { M.visible = false; if (U.value > 3000) { U.value = 0; son = -99; M.geometry.attributes.aP.array.fill(-99); M.geometry.attributes.aP.needsUpdate = true; } } },
+  isindir(g) { const o = kur(); o.visible = true; g.add(o); son = Math.max(son, U.value); }, temizle() { if (!M) return; M.geometry.attributes.aP.array.fill(-99); M.geometry.attributes.aP.needsUpdate = true; M.visible = false; M.removeFromParent(); } };

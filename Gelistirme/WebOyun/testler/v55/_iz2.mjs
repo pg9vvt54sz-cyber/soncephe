@@ -1,0 +1,7 @@
+// tünel boyunca yürüyüş: node tunel54.mjs <klasör>  (klasörde siper52.mjs + canakkale.json/bin). Oyundaki hareket: yer çekimi, zıplama, tavan, duvar.
+import { readFileSync } from 'fs'; const D = '/tmp/claude-0/s/063057783081/scratchpad/v55/H/veri/'.replace(/\/$/, '') + '/'; const { siperAc, O52 } = await import(D + 'siper52.mjs');
+const J = JSON.parse(readFileSync(D + 'canakkale.json')), buf = readFileSync(D + 'canakkale.bin'), { W, N } = J, Y = W / 2, B = W / (N - 1), H = new Int16Array(N * N), kis = (v, a, b) => v < a ? a : v > b ? b : v;
+for (let j = 0, k = 0; j < N; j++) for (let i = 0, p = 0; i < N; i++, k++) { p = (p + (buf[k] | buf[N * N + k] << 8)) << 16 >> 16; H[k] = p; }
+const al = (x, z) => { const u = kis((x + Y) / B, 0, N - 1.001), v = kis((z + Y) / B, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (a + b <= 1 ? H[k] + (H[k + 1] - H[k]) * a + (H[k + N] - H[k]) * b : H[k + N + 1] + (H[k + N] - H[k + N + 1]) * (1 - a) + (H[k + 1] - H[k + N + 1]) * (1 - b)) / 64; };
+const SP = siperAc(J, al), R = .38, dt = 1 / 30; 
+for (const [x,z] of [[15.3,436.2],[23.1,-317.8]]) for (let d=-1.5; d<1.6; d+=.25) { const o=[]; for (const [a,b] of [[1,0],[0,1],[.7,.7],[.7,-.7]]) { const X=x+a*d,Z=z+b*d; const y=SP.yerY(X,Z,al(X,Z)-3.6); o.push(y.toFixed(2)+(SP.yeralti(X,Z,y)?'t':'s')); } console.log(d.toFixed(2),o.join(' ')); }

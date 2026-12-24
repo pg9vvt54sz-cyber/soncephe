@@ -514,3 +514,18 @@ Testte bulunup düzeltilenler: sandıkta tanınmayan bir eşya öteki eşyaları
 - Unity: performans sistemleri eklendi, yalnız derlendi.
 - Tutmayan hedefler: ortalama 220 bin üçgen, 0 B geçici bellek. Gerçek telefonda denenmedi.
 - Rapor: `Belgeler/OPTIMIZASYON_RAPORU_53.md`.
+
+## v54 – Çanakkale büyük güncelleme ve telefon ısınması (2026-12-24)
+
+Kullanıcının 60–64 numaralı istekleri. Ağ sürümü 6 oldu: 53 ve daha eski uygulamalar güncelleme ekranı görür.
+
+- **Harita (`siper52.js`, `siperciz52.js`, `tirman.js`, `siperyol52.js`):** 19 tünel (3,0 × 3,2 m), siperler 3 m geniş ve 2,1 m derin, 263 merdiven, 6 yüksek tepe, 27 kule, 287 torba duvarı, 814 büyük taş, 752 demir engel, 44 saklanma yeri, 20 tank (7'si taramalı), 8 revir, 8 komuta çadırı.
+- **Canlanma (`can55.js`, sunucu ve istemci):** 1 hak; revir, kadın doktor, kişiye özel uçak. 52 kişi. Dörtlüde dört rol. İlk daralma 9. dakikada.
+- **Çadır ve tören (`doktor55.js`, `zafer55.js`):** Türk bayrağı, selam, 10 saniyelik türkü. Ezgi ezberden yazıldı, basılı notayla karşılaştırılmadı.
+- **Tank ve hava (`tank52.js`, `ates55.js`, `hava51.js`, `hucum52.js`, `heli52.js`):** içeridekiler vurulamaz, kendi topu zarar vermez, füzenin ikinci isabetinde patlar. İki dakikada bir jet ya da helikopter; bombalar öldürmez.
+- **Hareket (`savas55.js`, `savasklip55.js`):** CMU insan kaydından, yalnız bu haritada.
+- **1915 üniforması (`uniforma55.js`):** tek parça, 52 kişide 139.724 üçgen (eski bot 334.192). Ali ve Esma karakterleri kalktı; hesaplara dokunulmadı.
+- **Isınma (`kalite.js` Isi/Tempo/lobiHizi, `olcum.js`):** iPhone saatinin 1 ms adımı korumayı kör ediyordu. Ayrıntı: `PERFORMANCE_REPORT.md`.
+
+Tutmayan hedef: Çanakkale'de ortalama 220 bin üçgen. Ölçülen ortalama 235 bin; tünel sayılmazsa 250 bin (sürüm 53'te 225 bin). Botların 60 uzun yürüyüşünden 58–60'ı hedefe varıyor.
+Denenmeyen: gerçek telefon; Unity projesinde bu yenilikler yok.

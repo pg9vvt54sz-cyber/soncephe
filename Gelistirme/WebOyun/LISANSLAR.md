@@ -379,3 +379,7 @@ Fuzeatar.glb ve SavasJeti.glb (istek 58): geometri ve dokular tümüyle kodla ü
 - Gökyüzü: table_mountain_1_puresky ve belfast_sunset_puresky (Poly Haven, CC0).
 - Kamuflaj takımı (`kamo52.js`), helikopter yolu ve hava saldırısı (`heli52.js`, `hucum52.js`): kendi kodumuz.
 - `s/jet_motor.mp3`, `s/bomba_islik.mp3`: kodla üretildi.
+- `s/canakkale_turku.mp3`: "Çanakkale İçinde" (anonim halk türküsü) ezgisinin kodla üretilen kendi düzenlememiz ve sentezimiz; hazır kayıt ya da yayımlanmış düzenleme yok.
+- `Cadir55` (revir ve komuta çadırı, içindeki eşyalar, bayrak direği, siper merdiveni): geometri, bez, eşya ve bayrak dokuları kodla üretildi; ahşap/pas dokusu SiperKit atlasından (Poly Haven, CC0). Doktor kıyafeti (`doktor55.js`): oyunun kendi karakter ağından kodla üretilir.
+
+- 1915 piyade üniforması (img/kostum/asker55*): bu oyun için üretildi (v55/K/asker.py); gövde kalıbı MakeHuman hm08 (CC0), başlar oyunun kendi karakterlerinden.

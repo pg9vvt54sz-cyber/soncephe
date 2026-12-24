@@ -2,6 +2,36 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 54
+
+Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Canlanma, revir, uçak, ikinci ölüm: sunucu kuralları | 52/52 |
+| Aynısı gerçek maçta, 52 kişi | 27/27 (ilk turda yük altında süre yetmedi ve bir madde kaldı; tekrarında geçti) |
+| İki takım arkadaşı, roller, iki yatak | 14/14 |
+| Revirdeyken ve uçaktayken kopup dönme | 9/9 |
+| Tank kuralları | 28/28 |
+| Omuz füzesi | 38/38 |
+| Helikopter | 21/21 |
+| Yeni hava ve tank kuralları | 45/45 |
+| Ali ve Esma karakterlerinin yerine geçiş | 19/19 |
+| Isınma koruması, gerçek iPhone değerleri ve 1 ms'lik saatle | 16/16 |
+| Eşit aralıklı yarı hız, gerçek oyun sayfasında yapay yükle | 6/6 |
+| Lobi kare hızı (dokunurken, dururken, sayfa örtünce) | 6/6 |
+| Merdiven / tünel / kule yürüyüşü | 511/511, 38/38, 27/27 |
+| Botların 700 m'lik 60 yürüyüşü | 58–60 hedefe varıyor |
+| Son harita ile gerçek maç | 8/8 |
+| Üniformalı gerçek maç | 8/8 |
+| Tören, gerçek maçta | 8/8 |
+| Dokunma, koşu, iki oyuncu, bomba, yardım sandığı | 12/12, 12/12, 15/15, 18/18, 12/12 |
+| Yeşil Vadi hareket, uçaktan atlama | 29/29, 15/15 |
+| Ambar, lobi, güncelleme uyarısı | 27/27 ve 4/4, 7/7, 12/12 |
+| Sunucu: birim, hata, bozuk ileti | 9/9, 9/9, 10/10 |
+
+Tutmayan: Çanakkale'de 220 bin üçgen hedefi (ortalama 235 bin; tünel sayılmazsa 250 bin). Helikopter gerçek maç ekran görüntüsünde yakalanmadı; hareketi sunucu testinde ve ayrı sahnede denendi.
+
 ## Sürüm 53
 
 Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

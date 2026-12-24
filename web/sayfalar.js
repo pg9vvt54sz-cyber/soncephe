@@ -96,7 +96,7 @@ export function sayfalarKur(C) {
   function karakter() { kabuk('char', 'KARAKTER', '', `<div class="karSag"><div class="karL kay">${KAR.map(([k, n, a, im]) => `<button class="kar ${prof.char === k ? 'sec' : ''}" data-c="${k}"><img src="img/esya/kar_${im}.webp" alt=""><span><b>${n}</b><small>${a}</small></span><i>${prof.char === k ? '✓ SEÇİLİ' : 'SEÇ'}</i></button>`).join('')}</div><p class="not">Karakterini parmağınla çevir, iki parmakla ya da + / − ile yakınlaştır. Seçim lobiye hemen yansır.</p></div>`, 'onz');
     bak({ cx: 0.27 }); for (const b of qa('[data-c]')) b.onclick = () => { if (prof.char !== b.dataset.c) { prof.char = b.dataset.c; C.kaydet(); C.karakterDegis(); } karakter(); }; }
   // ---------------------------------------------------------------- profil
-  const FOTO = [['img/avatar.jpg', 'Komutan'], ['img/esya/foto_erkek.webp', 'Ali'], ['img/esya/foto_askim.webp', 'Esma'], ['img/esya/foto_can.webp', 'Can'], ['img/esya/foto_mert.webp', 'Mert'], ['img/esya/foto_elif.webp', 'Elif'], ['img/ikon192.png', 'Arma']];
+  const FOTO = [['img/avatar.jpg', 'Komutan'], ['img/esya/foto_can.webp', 'Can'], ['img/esya/foto_mert.webp', 'Mert'], ['img/esya/foto_elif.webp', 'Elif'], ['img/ikon192.png', 'Arma']];
   let adT = 0; // ad kutusundaki yazıyı kaydeder; sesli=false iken bildirim çıkarmaz
   function adYaz(sesli) { const g = q('#pfAd'); if (!g) return true; const v = g.value; if (v.trim() === prof.name) { if (sesli) C.adKaydet(v); return true; } const t = C.adKaydet(v, !sesli), d = q('#pfDur'); if (d) d.textContent = t ? 'Kaydedildi: ' + prof.name : 'Ad en az 2 karakter olmalı'; const b = q('.pKim b'); if (t && b) b.textContent = prof.name; return t; }
   const PI = { // sayfa simgeleri (kendi çizimimiz)
