@@ -311,11 +311,12 @@ function dirClip(clips, base, a, fwdOnly) { const F = base + '_F'; if (!clips[ba
   const fw = fwdOnly ? 1.62 : 0.8; if (Math.abs(a) <= fw) return [F, a - KLIP_YON[F]]; if ((fwdOnly || Math.abs(a) >= 2.35) && clips[base + '_B']) return [fwdOnly && clips.Run_B ? 'Run_B' : base + '_B', a > 0 ? a - Math.PI : a + Math.PI];
   return a > 0 ? [base + '_R', a - KLIP_YON[base + '_R']] : [base + '_L', a - KLIP_YON[base + '_L']]; }
 const RIMK = { value: 0 };
-function rimify(name) { const A = ASSETS[name]; if (!A || A._rim) return; A._rim = true; const dsm = name === 'Tererist', col = dsm ? 0xffe2c4 : 0xfff1dc, st = dsm ? 0.2 : 0.09, us = dsm ? 3.0 : 3.4; /* v30: düşmandaki turuncu, pikselli parlama kalktı; doğal ince kenar ışığı */ // dost karakterde kenar ışığı ince: geniş olunca gövdenin çevresinde saydam ikinci bir gövde gibi duruyordu
+function rimify(name) { const A = ASSETS[name]; if (!A || A._rim) return; A._rim = true; const dsm = name === 'Tererist', col = dsm ? 0xffe2c4 : 0xfff1dc, st = dsm ? 0.24 : 0.14, us = dsm ? 2.8 : 3.0; /* v30: düşmandaki turuncu, pikselli parlama kalktı; doğal ince kenar ışığı */ // dost karakterde kenar ışığı ince: geniş olunca gövdenin çevresinde saydam ikinci bir gövde gibi duruyordu
   A.scene.traverse(o => { if (!o.isMesh) return; for (const m of Array.isArray(o.material) ? o.material : [o.material]) { if (!m || m._rim) continue; m._rim = 1;
     m.onBeforeCompile = sh => { sh.uniforms.rimC = { value: new THREE.Color(col) }; sh.uniforms.rimK = RIMK; sh.fragmentShader = 'uniform vec3 rimC; uniform float rimK;\n' + sh.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      { float rr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); totalEmissiveRadiance += rimC * (rimK * ${st.toFixed(2)}) * pow(rr, ${us.toFixed(1)}); }`); };
-    m.customProgramCacheKey = () => 'rim' + name; m.needsUpdate = true; } }); }
+      { float rr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0); float uz = smoothstep(6.0, 55.0, vViewPosition.z); /* karakter ortamdan ayrılsın: kendi renginden aydınlık, koyu giysiye az taban ışığı, uzakta güçlenen kenar ışığı */
+        totalEmissiveRadiance += rimK * (max(mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.45), 0.0) * (0.30 + 0.38 * uz) + vec3(0.012 + 0.018 * uz)) + rimC * (rimK * ${st.toFixed(2)} * (1.0 + 2.2 * uz)) * pow(rr, ${us.toFixed(1)} - 0.9 * uz); }`); };
+    m.customProgramCacheKey = () => 'rim48b' + name; m.needsUpdate = true; } }); }
 // klipler kalça dışında yalnız dönüş taşır: karakter kendi kol, omuz ve boyun ölçüsünü korur
 const _kb = new WeakMap(); function kendiBoyu(S) { let o = _kb.get(S); if (o) return o; _kb.set(S, o = {}); for (const n in S) { const c = S[n], y = new THREE.AnimationClip(c.name, c.duration, c.tracks.filter(t => t.name.endsWith('.quaternion') || t.name === 'Hips.position')); y.userData = c.userData; o[n] = y; } return o; }
 class Rig {
@@ -1455,7 +1456,7 @@ function haritaIc(g, tx, tz, aci, b, yazi, mm) { const mmS = Math.abs(tx(1) - tx
   const k = mm ? 1 : b * .8, v3 = 3.5 * k; g.fillStyle = '#2f8bff'; g.strokeStyle = '#fff'; g.lineWidth = k; if (!mm || mmS > .25) for (const v of vehicles) { g.fillRect(tx(v.pos.x) - v3, tz(v.pos.z) - v3, v3 * 2, v3 * 2); g.strokeRect(tx(v.pos.x) - v3, tz(v.pos.z) - v3, v3 * 2, v3 * 2); }
   BLG.harita(g, tx, tz, b, mm); ROTA.harita(g, tx, tz, b, mm); DROPS.harita(dik, g, b, mm); GOS.haritaCiz(g, tx, tz, aci, b, mm);
   if (dog) { g.fillStyle = '#e8b23a'; g.beginPath(); g.arc(tx(dog.pos.x), tz(dog.pos.z), 3 * k, 0, 7); g.fill(); }
-  if (mm || p.z < BEK_Z) dik(p.x, p.z, () => { const yon = player.yaw - aci; if (TAK.acik && TAK.no(NET.gid)) return GOS.numara(g, TAK.no(NET.gid), player.downed, mm ? 20 : 9 * b, yon); g.rotate(-yon); g.scale(k * (mm ? 1 : 1.4), k * (mm ? 1 : 1.4)); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, -9); g.lineTo(6, 7); g.lineTo(0, 3); g.lineTo(-6, 7); g.closePath(); g.fill(); g.stroke(); }); }
+  if (mm || p.z < BEK_Z) dik(p.x, p.z, () => { const yon = player.yaw - aci; GOS.numara(g, TAK.acik && TAK.no(NET.gid) || 1, player.downed, mm ? 27 : 12 * b, yon); }); }
 const ROTA = rotaKur({ GIRIS, player: () => player, get X() { return HALF; }, get Z() { return HALFZ; }, arena: () => AR.acik });
 function drawMap(cv, range, rotate) { // mini harita: oyuncu ortada; bekleme alanında ve uçakta haritanın tamamı
   const genel = !(range > 0), g = cv.getContext('2d'), W = cv.width, s = W / 2 / (genel ? Math.max(HALF, HALFZ) * 1.04 : range), p = genel ? { x: 0, z: 0 } : player.pos, aci = rotate && !genel ? player.yaw : 0; if (genel) range = Math.max(HALF, HALFZ); if (!mapCv) buildMapCanvas();

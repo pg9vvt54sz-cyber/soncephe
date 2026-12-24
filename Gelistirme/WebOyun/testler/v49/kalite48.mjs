@@ -1,0 +1,6 @@
+// uyarlamalı çözünürlük: gerçek iPhone ölçümüne benzeyen ekran kartı modeli (60 Hz, dikey eşleme; kare süresi = sabit + piksel payı). node kalite48.mjs <kalite.js> [ayrıntı]
+import { pathToFileURL } from 'url'; const { Kalite, BASAMAK } = await import(pathToFileURL(process.argv[2]));
+function dene(ad, sabit, piksel, golge, sn = 180, pr = 1.6, taban = 1.3) { let b = BASAMAK[0], r = 7; const K = new Kalite(x => { b = x; }), rnd = () => (r = r * 16807 % 2147483647) / 2147483647; let t = 0, n = 0, sonN = 0, sonT = 0; const iz = {};
+  while (t < sn) { const o = Math.max(pr * b.olcek, taban) / pr, ms = sabit + piksel * o * o + golge / b.golge + rnd() * 6 - 3, v = Math.max(1, Math.ceil(ms / 16.667)) * 16.667; t += v / 1000; n++; K.kare(v / 1000, 60); if (t > sn / 2) { sonN++; sonT += v / 1000; } iz[b.olcek] = (iz[b.olcek] || 0) + v / 1000; }
+  return { ad, fps: +(sonN / sonT).toFixed(1), sure: Object.fromEntries(Object.entries(iz).map(([k, v]) => [k, Math.round(v)])) }; }
+for (const [ad, ...a] of [['dolgu sınırı (39 kare)', 3, 13.5, 2], ['ağır dolgu', 4, 17, 3], ['köşe/işlemci sınırı', 20, 1, 0], ['30 kare kilidi', 30, .5, 0], ['rahat telefon', 3, 7, 1]]) console.log(JSON.stringify(dene(ad, ...a)));

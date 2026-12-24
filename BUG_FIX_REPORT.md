@@ -2,6 +2,11 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 48
+
+- Kasma: iPhone ölçümünde sabit hesabın süresi maç boyunca değişmedi (0,63–0,81 ms), oyunun kare işi 3–6 ms. Yani telefon işlemcisi yavaşlamıyor; sınır büyük olasılıkla ekran kartında. HD'de 53 → 39, Ultra HD'de 31–38 kare/sn.
+- Uyarlamalı çözünürlük, çözünürlüğü yalnız %10 kısıp kazanç göremeyince 1–8 dakika vazgeçiyordu. Artık karar en az %19 kısıldıktan sonra veriliyor (benzetimde ağır yükte 30 → 42 kare/sn; telefonda ölçülmedi).
+
 ## Sürüm 47
 
 - Görüntü stili: uygulayan satır bir açıklamanın içinde kalmıştı, 43'ten beri çalışmıyordu.

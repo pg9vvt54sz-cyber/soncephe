@@ -1,3 +1,11 @@
+# SON CEPHE 48.0-1 – Yenilikler
+
+- Karakterler ortamdan belirgin ayrılıyor: kendi renklerinden hafif aydınlık ve uzakta güçlenen kenar ışığı.
+- Yetkili hesabın görme renkleri daha canlı ve parlak; gövdenin çevresinde ışıklı ince çizgi var. Haritadaki noktalar ve adlar da aynı canlı renkte.
+- Mini haritada ve büyük haritada sen ve takım arkadaşların iri numaralı renkli daireyle, bakış yönün beyaz ışık konisiyle görünür.
+- Alanın dışındayken alana giden beyaz çizgi ve beyaz alan dairesi mini haritada kalın ve kesintisiz.
+- Kare hızı düştüğünde çözünürlük yeterince kısılmadan vazgeçilmiyor (Ultra HD'de hiç kısılmaz).
+
 # SON CEPHE 47.0-1 – Yenilikler
 
 - Grafik ve FPS tek sayfada. Yalnız 30, 45, 60, 90 ve 120 FPS ile Akıcı, Dengeli, HD, HDR ve Ultra HD var.
