@@ -1,3 +1,28 @@
+# SON CEPHE 52.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli. Yeni harita eski uygulamada açılmaz.**
+
+## Çanakkale (Yıkık Şehir'in yerine)
+- 2 × 2 km, 100 oyuncu, yaklaşık 30 dakika. Tekli ve ikili oynanır.
+- Karşılıklı kazılmış siperler; siperlerden karşı tarafa giden yeraltı tünelleri. İçlerinde ahşap destekler, kum torbaları, siper olacak taşlar ve ışık var.
+- Toprak zemin, dik yamaçlarda kireçtaşı, her yandan görünen deniz ve karşı kıyı. Ev yok, ağaç yok; yalnız çok seyrek kuru ot.
+- Ahşap gözetleme kuleleri, dikenli teller, demir engeller, patlamış tanklar.
+- **Siper Tankı:** binilir, şoför sürer, ikinci kişi top atar.
+
+## Silahlar (Çanakkale)
+- Uçaktan önce iki silah seçilir: Groza, AKM, M416, M16, Kar98, M24. Haritada başka silah çıkmaz.
+- AWM yalnız yardım sandığından çıkar.
+- Tünellerde ilk yardım, sargı bezi, mermi ve silah bulunur.
+
+## Yardım sandığı (Çanakkale, 5 dakikada bir)
+- Omuzdan atılan güdümlü füze ve 10 füze: hedefe kilitlenir, tankı ve helikopteri vurur.
+- AWM ve mermisi, 1., 2. ve 3. seviye kask, 3. seviye yelek.
+- Kamuflaj takımı, toprak ve yeşil renkte. Giyen oyuncuyu botlar daha geç fark eder.
+
+## Havadan saldırı (Çanakkale)
+- Jet uçakları rasgele geçer, bomba ya da füze atar. Önce siren çalar.
+- Saldırı helikopteri rasgele gelir ve kendi ateş saçar. Kimse binemez; omuz füzesiyle düşürülebilir.
+
 # SON CEPHE 51.0-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli. Sürüm 50 ve öncesi uygulamalar maça girmeden önce "Oyunu güncelle" ekranını görür.**

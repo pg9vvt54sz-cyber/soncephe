@@ -1,9 +1,8 @@
-// SON CEPHE – maç öncesi silah seçimi ekranı (Çanakkale). Sunucunun çektiği 6 silahtan ikisi seçilir; uçaktan onlarla atlanır (sunucu/silahsec52.js).
-const TUFEK = ['M416', 'AKM', 'M16', 'AUG', 'Groza'], YAKIN = ['Uzi', 'UMP', 'R870'], UZAK = ['Kar98', 'M24', 'M249'];
-const TUR = { Uzi: 'Hafif makineli', UMP: 'Hafif makineli', R870: 'Pompalı', M249: 'Makineli tüfek', Kar98: 'Keskin nişancı', M24: 'Keskin nişancı' };
+// SON CEPHE – maç öncesi silah seçimi ekranı (Çanakkale). Haritanın altı silahından ikisi seçilir; uçaktan onlarla atlanır (sunucu/silahsec52.js).
+const HEP = ['Groza', 'AKM', 'M416', 'M16', 'Kar98', 'M24']; // sunucudakiyle aynı
+const TUR = { Kar98: 'Keskin nişancı', M24: 'Keskin nişancı' };
 const KIT = { med: 1, bandaj: 3, enerji: 1, nade: 2, sis: 1 }; // sunucudakiyle aynı
-const kar = L => { for (let i = L.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; };
-const cek = () => { const t = kar([...TUFEK]), y = kar([...YAKIN]), u = kar([...UZAK]), L = [t[0], t[1], y[0], u[0]]; return kar([...L, ...kar([...TUFEK, ...YAKIN, ...UZAK].filter(g => !L.includes(g))).slice(0, 2)]); }; // yalnız sunucusuz denemede
+const cek = () => [...HEP];
 export function silahSecKur(C) { // C: $, TOUCH, TUS, GUNS, ad(g), kart(g), cap(g), renk(cap), player(), state(), GIRIS(), MC(), acikMi(), play, msg
   const { $ } = C, S = { L: null, s: [], acik: false, bit: false }; let kok = null, sn = -1, yerel = false, oto = 0;
   const hazir = () => !!S.L && !S.bit && C.state() === 'game' && C.GIRIS().faz === 'bekle';

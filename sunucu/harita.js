@@ -2,9 +2,9 @@
 // Veri (arena.json.gz) oyunun kendi haritasından dökülür; tarayıcıdaki kutularla birebir aynıdır. Yıkık Şehir ile Yeşil Vadi buyukharita.js'tedir. haritaAl(ad) ilk istekte yükler, sonra hazır verir.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const HARITA = ['sehir', 'vadi', 'arena', 'ambar'], HAZIR = {}, { kurBuyuk, AYAR } = require('./buyukharita.js');
+const HARITA = ['canakkale', 'sehir', 'vadi', 'arena', 'ambar'], HAZIR = {}, { kurBuyuk, AYAR } = require('./buyukharita.js');
 let ARAZI = null; const araziHazir = import('./buyuk/arazi.mjs').then(m => { ARAZI = m; }); // büyük haritalar bu yüklenmeden kurulamaz: önce araziHazir beklenir
-function haritaAl(ad) { if (!HARITA.includes(ad)) ad = 'sehir'; return HAZIR[ad] ||= AYAR[ad] ? kurBuyuk(ad, ARAZI) : kur(ad); }
+function haritaAl(ad) { if (!HARITA.includes(ad)) ad = 'canakkale'; return HAZIR[ad] ||= AYAR[ad] ? kurBuyuk(ad, ARAZI) : kur(ad); }
 // geçersiz (NaN, sonsuz) koordinat gelirse hesap yapılmaz ve nereden geldiği kayda geçer (saatte en çok 5)
 let bzT = 0, bzN = 0; function bozuk(yer) { const s = Date.now(); if (s - bzT > 3600000) { bzT = s; bzN = 0; } if (++bzN <= 5) console.error('geçersiz koordinat', yer, new Error().stack.split('\n').slice(3, 7).join(' <')); }
 function kur(ad) {

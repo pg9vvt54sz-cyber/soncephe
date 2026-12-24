@@ -1,0 +1,8 @@
+// yalnız arazi: alan, tepe, eğim, deniz görünürlüğü + gölgeli resim için ham yükseklik
+import fs from 'fs'; import { arazi, denizGor, W, N, B, Y, rasgele } from '../P/arazi52.mjs';
+const t = Date.now(), A = arazi(), NN = N * N; let k = 0, e = 0, d35 = 0; for (let i = 0; i < NN; i++) if (A.H[i] > 0) k++;
+for (let j = 1; j < N - 1; j++) for (let i = 1; i < N - 1; i++) { const q = j * N + i; if (A.H[q] <= .5 || A.kd[q] < 40) continue; e++; if (Math.hypot(A.H[q + 1] - A.H[q - 1], A.H[q + N] - A.H[q - N]) / (2 * B) > .7) d35++; }
+const ad = [['Conkbayırı', 40, -400], ['Kocaçimen', 330, -520], ['Alçıtepe', 0, 330], ['Kanlısırt', -200, -110]]; for (const [n, x, z] of ad) { let m = 0, p = null; for (let a = -120; a <= 120; a += 4) for (let b = -120; b <= 120; b += 4) { const h = A.al(x + a, z + b); if (h > m) { m = h; p = [x + a, z + b]; } } console.log(n, m.toFixed(1), p.join()); }
+const r = rasgele(9); let n = 0, g = 0; while (n < 2000) { const x = (r() * 2 - 1) * Y, z = (r() * 2 - 1) * Y; if (A.al(x, z) < 1 || A.kiyiD(x, z) < 6 || A.egim(x, z, 3) > .7) continue; n++; if (denizGor(A.al, x, A.al(x, z) + 1.7, z)[0]) g++; }
+let kn = 0; for (let q = 0; q < N; q++) for (const i of [q, (N - 1) * N + q, q * N, q * N + N - 1]) if (A.H[i] > -1) kn++;
+console.log('ms', Date.now() - t, 'kara km²', (k * B * B / 1e6).toFixed(2), 'en yüksek', Math.max(...Array.from({ length: N }, (_, j) => A.H.subarray(j * N, j * N + N).reduce((a, b) => a > b ? a : b))).toFixed(1), 'içeride >35°', (100 * d35 / e).toFixed(1) + '%', 'deniz gören', (g / 20).toFixed(1) + '%', 'dünya kenarında kara', kn); fs.writeFileSync(new URL('../P/tmp/h.f32', import.meta.url), Buffer.from(A.H.buffer));

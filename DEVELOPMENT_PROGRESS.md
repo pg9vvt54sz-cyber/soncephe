@@ -490,3 +490,20 @@ Menülerin iPhone kenar payı ve lobide kalan gökyüzü düzeltildi. Açık iş
 ## Sürüm 45
 Tamamlandı: oyuncu atmadan sunucu güncellemesi (`kok.js`, `ac.js`, `devir.js`), Kum Kale 8 el ve taraf değişimi, masalı Ambar, AWM ortada, can yenileme, arkadaşın maçını izleme, ölünce süren ses, açılan nişangâh, satır içi takip, oyun içi mesaj (`oyunyaz.js`), ayrı taşınan silah yuvaları, yeni arkadaş ve harita sayfaları (`sosyal.js`, `haritasayfa.js`). Tripo kredisi harcanmadı.
 Gerçek iPhone/Android'de denenmedi. Bu değişiklikler Unity projesinde yok.
+
+## v52 – Çanakkale haritası, hava saldırısı, özel yardım sandığı (2026-12-24)
+
+Kullanıcının 52–58 numaralı istekleri. Yıkık Şehir listelerden kalktı, yerine Çanakkale geldi. Yıkık Şehir verisi sunucuda duruyor (eski uygulamalar için), oyuncuya gösterilmiyor.
+
+- **Harita (`harita/canakkale.json` + `.bin`, `arazi.js`, `siper52.js`, `siperag52.js`, `siperyol52.js`):** 2 × 2 km, 2 m aralıklı arazi, 7,1 km siper, 9 karşılıklı cephe, 15 tünel (1.031 m, 12'si karşı sipere çıkar), 16 ahşap kule, 5,6 km tel, 400 demir engel, 3 yanık tank, 8 sürülebilir tank. Ev yok, ağaç yok. Sunucu ve telefon aynı geometriyi hesaplıyor (961.980 değerin 9'u farklı, en büyük fark 3e-14).
+- **Görünüş (`siperciz52.js`, `zemin52.js`, `gok52.js`):** kullanıcının seçtiği 1., 3. ve 8. görsele uygun toprak dokuları, dik yerde kireçtaşı, 42 km'ye kadar çizilen deniz ve karşı kıyı. Yakın arazi dört çeyreğe bölündü, ekran dışındaki çeyrekler çizilmiyor.
+- **Modeller:** SiperKit, TankEnkaz, KayaKit, SiperTanki, SavasJeti, Fuzeatar. Hepsi kodla ya da CC0 taramalardan yapıldı; Tripo kredisi harcanmadı.
+- **Silahlar (`silahsec52.js`):** uçaktan önce Groza, AKM, M416, M16, Kar98, M24 içinden iki silah seçilir. Haritada başka silah çıkmaz. Kurallar sunucuda.
+- **Hava saldırısı (`hucum52.js`):** 2–3 jet rasgele geçer, bomba ya da füze atar. Hasar sunucuda hesaplanır, siper korur.
+- **Saldırı helikopteri (`heli52.js`):** rasgele gelir, kendi ateş eder, kimse binemez; omuz füzesi ve mermiyle düşer.
+- **Yardım sandığı (`ganimet.js`):** 5 dakikada bir; Fuzeatar + 10 füze, AWM + 25 mermi, 8x, kask 1-2-3, yelek 3, iki kamuflaj, 2 ilk yardım, 3 enerji.
+- **Omuz füzesi (`fuzeatar52.js`):** hedefe kilitlenir (sarı → kırmızı), hedefteki uyarı alır, tank ve helikopteri vurur.
+- **Kamuflaj (`kamo52.js`):** toprak ve yeşil; altı karakterin gövdesine göre üretilir, herkes görür, botlar daha geç fark eder, ölünce sandıktan çıkar.
+- **Siper Tankı:** şoför sürer, ikinci kişi top atar; şoför yalnızsa kendisi atar.
+
+Testte bulunup düzeltilenler: sandıkta tanınmayan bir eşya öteki eşyaların sırasını kaydırıyordu (kask isteyene mermi geliyordu); kamuflaj karşı oyuncunun ekranında görünmüyordu; hava saldırısı Çanakkale'de hiç başlamıyordu; kuşbakışında ekran kenarında beyaz üçgenler vardı; zemindeki kaya dokusu yosun yeşiliydi.

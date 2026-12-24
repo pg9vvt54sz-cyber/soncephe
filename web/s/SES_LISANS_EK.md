@@ -136,3 +136,4 @@ ates_keskin, ates_makineli ve ates_vz61 artık oyunda çalmaz; yerlerine bunlar 
 | kafa_tik | sentez | SON CEPHE için kodla üretildi (kısa metal tık) | SON CEPHE | – | özgün | – |
 | ilk_yardim_1, _2; yardim_et_1, _2 | konuşma sentezi + telsiz süzgeci | Piper `tr_TR-fahrettin-medium` sesi, sherpa-onnx 1.x ile üretildi | NabuCasa voice-datasets (Fahrettin) | https://github.com/NabuCasa/voice-datasets | CC0 veri kümesi; ses modeli, Piper'ın İngilizce `lessac` modelinden sürdürülerek eğitilmiştir | – |
 | siren, fuze_atis | sentez | SON CEPHE için kodla üretildi (motorlu hava saldırısı sireni; roket ateşlenişi) | SON CEPHE | – | özgün | – |
+| jet_motor, bomba_islik | sentez | SON CEPHE için kodla üretildi (jet motoru döngüsü; düşen bombanın ıslığı) | SON CEPHE | – | özgün | – |

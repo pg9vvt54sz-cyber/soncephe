@@ -17,18 +17,18 @@ export const ESYA = {
 export const zirhYuzde = p => { if (p.armor > 50) p.zirhEn = 100; else if (p.armor <= 0) p.zirhEn = 50; return Math.round(p.armor / (p.zirhEn || 50) * 100); };
 export const EK_YUVA = { susturucu: 'namlu', telafi: 'namlu', alev: 'namlu', dikey: 'kabza', acili: 'kabza', genis: 'sarjor', hizli: 'sarjor', dipcik: 'dipcik' };
 const YUVA_AD = { namlu: 'Namlu', kabza: 'Kabza', sarjor: 'Şarjör', dipcik: 'Dipçik' };
-export const YUVALAR = { M416: ['namlu', 'kabza', 'sarjor', 'dipcik'], M16: ['namlu', 'kabza', 'sarjor', 'dipcik'], AKM: ['namlu', 'kabza', 'sarjor'], Uzi: ['namlu', 'sarjor'], UMP: ['namlu', 'kabza', 'sarjor'], Kar98: ['namlu'], M24: ['namlu'], AUG: ['namlu', 'sarjor'], Groza: ['namlu', 'sarjor'], AWM: ['namlu', 'sarjor'], M1911: ['namlu', 'sarjor'], R870: [], M249: [] };
-export const CAP = { M416: '5.56 mm', M16: '5.56 mm', AKM: '7.62 mm', M249: '5.56 mm', Kar98: '7.62 mm', M24: '7.62 mm', AUG: '5.56 mm', Groza: '7.62 mm', AWM: '.300 Magnum', Uzi: '9 mm', UMP: '.45 ACP', R870: '12 kalibre', M1911: '.45 ACP' };
+export const YUVALAR = { M416: ['namlu', 'kabza', 'sarjor', 'dipcik'], M16: ['namlu', 'kabza', 'sarjor', 'dipcik'], AKM: ['namlu', 'kabza', 'sarjor'], Uzi: ['namlu', 'sarjor'], UMP: ['namlu', 'kabza', 'sarjor'], Kar98: ['namlu'], M24: ['namlu'], AUG: ['namlu', 'sarjor'], Groza: ['namlu', 'sarjor'], AWM: ['namlu', 'sarjor'], M1911: ['namlu', 'sarjor'], R870: [], M249: [], Fuzeatar: [] };
+export const CAP = { M416: '5.56 mm', M16: '5.56 mm', AKM: '7.62 mm', M249: '5.56 mm', Kar98: '7.62 mm', M24: '7.62 mm', AUG: '5.56 mm', Groza: '7.62 mm', AWM: '.300 Magnum', Uzi: '9 mm', UMP: '.45 ACP', R870: '12 kalibre', M1911: '.45 ACP', Fuzeatar: 'Füze' };
 // Mermi renkleri: 5.56 yeşil, 7.62 kahverengi, .300 kırmızı, 9 mm sarı, .45 mavi, 12 kalibre turuncu
-const MRENK = { '5.56 mm': ['#4fc85e'], '7.62 mm': ['#a8683a'], '.300 Magnum': ['#e2402f'], '9 mm': ['#f3c431'], '.45 ACP': ['#58a6f2'], '12 kalibre': ['#ff9440'] }, MSARI = ['#f3c431'];
-export const mermiRenk = g => (MRENK[CAP[g]] || MSARI)[0], MKART = { '5.56 mm': '556', '7.62 mm': '762', '.300 Magnum': '300', '9 mm': '9', '.45 ACP': '45', '12 kalibre': '12' }, mermiImg = g => 'mermi_' + (MKART[CAP[g]] || '762');
+const MRENK = { '5.56 mm': ['#4fc85e'], '7.62 mm': ['#a8683a'], '.300 Magnum': ['#e2402f'], '9 mm': ['#f3c431'], '.45 ACP': ['#58a6f2'], '12 kalibre': ['#ff9440'], 'Füze': ['#e8703a'] }, MSARI = ['#f3c431'];
+export const mermiRenk = g => (MRENK[CAP[g]] || MSARI)[0], MKART = { '5.56 mm': '556', '7.62 mm': '762', '.300 Magnum': '300', '9 mm': '9', '.45 ACP': '45', '12 kalibre': '12', 'Füze': 'fuze' }, mermiImg = g => 'mermi_' + (MKART[CAP[g]] || '762');
 // Aynı mermiyi kullanan silahlar yedeği paylaşır: ammo[silah] = [şarjördeki, ortak yedek]. JSON'a düz dizi olarak yazılır.
 export function mermiEkle(A, g, sarjor, yedek) { const e = Object.keys(A).find(q => CAP[q] === CAP[g]), k = e ? A[e].kutu : { n: 0 }, d = [A[g] ? A[g][0] : sarjor]; k.n += yedek; Object.defineProperty(d, 1, { enumerable: true, get: () => k.n, set: v => { k.n = v; } }); Object.defineProperty(d, 'kutu', { value: k }); A[g] = d; return A; }
 // kayıttan yükleme: ortak yedek her silahta aynı yazılıdır, bir kez alınır
 export function mermiKur(v) { v = yeniKayit(v); const A = {}, Y = {}; for (const g in v) if (CAP[g]) Y[CAP[g]] = Math.max(Y[CAP[g]] || 0, v[g][1] || 0); for (const g in v) if (CAP[g]) { mermiEkle(A, g, v[g][0] || 0, Y[CAP[g]]); Y[CAP[g]] = 0; } return A; }
 // kalibre başına tek satır: [silah, yedek, bu mermiyi kullanan taşınan silahlar]
 export const mermiler = p => { const L = {}; for (const g in p.ammo) { const e = L[CAP[g]] ||= [g, p.ammo[g][1], []]; if (p.slots.includes(g)) { if (!e[2].length) e[0] = g; e[2].push(g); } } return Object.values(L); };
-const MERMI_AG = { R870: .5, AWM: .5 };
+const MERMI_AG = { R870: .5, AWM: .5, Fuzeatar: 2 };
 export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 350, buyuk_siyah: 350, firavun1: 250, firavun2: 300, firavun3: 350 };
 
 // silahın eklentilerle birlikte geçerli değerleri
@@ -65,7 +65,7 @@ export function cantaKur(C) { // C: oyuncu, GUNS, SILAH, turAd, SCOPES, msg, kul
   const el = document.createElement('div'); el.id = 'canta'; document.body.append(el); let acik = false, sec = null, t = 0;
   const img = (n, c = '') => `<img class="${c}" src="img/esya/${n}.webp" alt="" draggable="false">`;
   const silahImg = g => C.kart(g);
-  function satirlar(p) { const L = []; for (const [g, n, K] of mermiler(p)) if (n > 0) L.push({ id: 'm_' + g, ad: CAP[g] + ' mermi', n, im: mermiImg(g), rk: mermiRenk(g), alt: K.map(q => C.SILAH[q].ad).join(', ') || 'Üzerinde uyan silah yok' });
+  function satirlar(p) { const L = []; for (const [g, n, K] of mermiler(p)) if (n > 0) L.push({ id: 'm_' + g, ad: g === 'Fuzeatar' ? 'Güdümlü füze' : CAP[g] + ' mermi', n, im: mermiImg(g), rk: mermiRenk(g), alt: K.map(q => C.SILAH[q].ad).join(', ') || 'Üzerinde uyan silah yok' });
     for (const k of ['med', 'bandaj', 'enerji', 'nade', 'sis', ...Object.keys(EK_YUVA)]) if (p.esya[k] > 0) L.push({ id: k, ad: ESYA[k][0], n: p.esya[k], im: ESYA[k][2], alt: ESYA[k][3] });
     for (const k of p.scopes) if (ESYA[k]) L.push({ id: k, ad: ESYA[k][0], n: 1, im: ESYA[k][2], alt: ESYA[k][3] || 'Çantada' }); return L; }
   function islem(p, x) { const B = []; if (['med', 'bandaj', 'enerji'].includes(x.id)) B.push(`<button data-kul="${x.id}" ${C.kullanilir(x.id) ? '' : 'disabled'}>KULLAN</button>`);

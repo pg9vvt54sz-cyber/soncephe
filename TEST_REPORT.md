@@ -2,6 +2,37 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 52
+
+Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Çanakkale, iki gerçek oyuncu: 6 silah, seçilen silahlar elde, yardım sandığı, kask 1-2-3, iki kamuflaj iki ekranda, füzeatar, AWM, jet saldırısı, helikopterin düşmesi, sandıkta kamuflaj | 21/21 |
+| Çanakkale, ikili takım: birlikte başlama, aynı takım, silah seçimi, arkadaşta kamuflaj | 7/7 |
+| Omuz füzesi: sunucu kuralları / gerçek sunucuda kilit, tank ve helikopter vurma | 38/38, 34/34 |
+| Siper Tankı: sunucu / üç tarayıcı | 28/28, 30/30 |
+| Saldırı helikopteri, sunucu | 16/16 |
+| 100 oyunculu, 30 dakikalık maç benzetimi (4 kez) | hata yok; adım ortalaması 0,53–0,83 ms |
+| Haritada yasak silah araması (20 tohum) | 0 |
+| Tünel ganimeti: 117 yer, 429 eşya; sunucu ve telefon listesi | birebir aynı |
+| Sunucu birimleri / hata dayanıklılığı / sıra / hasar / silah değerleri | 9/9, 9/9, 5/5, 9/9, kalan yok |
+| Yönetim / klan sunucusu / güvenlik / rastgele bozuk ileti | 45/45, 94/94, 41/41, 10/10 |
+| Ülke bayrağı / envanter | 18/18, 53/53 |
+| Koşu / çanta / aynı anda basılan butonlar / hareket çarkı | 12/12, 22/22, 16/16, 8/8 |
+| Bağımsız dokunma: lobi / maç | 11/11, 12/12 |
+| Lobi ekranı (iki boy) / kenar boşlukları / profil / nişangâh | 7/7, 7/7, 8/8, 17/17, 4/4 |
+| Yeşil Vadi: atlayış ve süzülme / alan ve kırmızı bölge | 23/23, 10/10 |
+| Araç sürme / oyun sesleri | 9/9, 10/10 |
+| Çanakkale'de davet, takım, hareketler, araç, iki oyuncu | 15/15 |
+| Uçaktan gelen yardım sandığı, iki oyuncu | 12/12 |
+
+Çizim yükü (896×414, bilgisayarda sayıldı): siper görünüşü 347.740 → 305.750 üçgen, tünel ağzı 392.856 → 326.831 üçgen. Hedef olan 220.000'e inilemedi; gerçek telefonda kare hızı ölçülmedi.
+
+Denenmeyenler: gerçek telefon, omuz füzesiyle çömelme/yatma/koşma duruşları, füzeatarın dört karakterdeki 1. şahıs görünüşü, eski uygulamanın yeni sunucuya bağlanması.
+
+Bilinen eksik: tankın ezdiği tel yalnız ezenin ekranında yatar.
+
 ## Sürüm 51
 
 Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve 896×414 telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

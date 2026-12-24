@@ -50,7 +50,7 @@ function yon(M, b, x, z, y) { const v = veri(M.H); if (!v) return null; const H 
   if (!ust && M.t < (b.icB || 0) && Math.hypot(b.x - be.dis[0], b.z - be.dis[1]) > .9) return be.dis; if (M.icT !== M.t) { M.icT = M.t; M.icHak = 4; } if (M.icHak-- <= 0) return 0; const Y = rota(v, be, b.x, b.z, b.y, x, z, hk); if (!Y) { b.yol = null; b.icF = (b.icF || 0) + 1; if (globalThis.__bkF) globalThis.__bkF(b, be, x, z, hk); if (!ust && Math.hypot(b.x - be.dis[0], b.z - be.dis[1]) > 1.2 && b.icF < 9) { b.icB = M.t + 2; return be.dis; } /* önce kapının önüne */ if (b.icF > 3) { b.icF = 0; b.git = null; } return ust ? 0 : null; } b.icF = 0;
   b.yol = Y; b.yi = 0; b.yTam = true; b.icE = be; b.icX = x; b.icZ = z; b.icK = hk; b.icT = M.t; b.yhx = x; b.yhz = z; return 1; }
 // yüksek bir kattan boşluğa adım atıyor mu (çatı kenarı, merdiven boşluğu)
-const duser = (H, b, y) => b.y - y > .9 && !!H.taban && b.y > H.taban(b.x, b.z) + 1.5;
+const duser = (H, b, y) => !(H.SY && H.SY.inebilir(b)) && b.y - y > .9 && !!H.taban && b.y > H.taban(b.x, b.z) + 1.5;
 
 // ---- hedefler
 // üst katta ganimet: yakındaki evlerden biri; oyunculardan uzaktaki botlar çıkmaz (ucuz hesap)
@@ -67,10 +67,10 @@ function tirmanci(H) { const B = H.B, RA = H.RAY, V = class { set(x, y, z) { thi
   const boxesNear = (x, z, r) => { const L = [], G2 = new Set(); H.yakinda(x, z, r, (i, j) => { if (RA[i] === 1 || G2.has(i) || B[j] > x + r || B[j + 1] < x - r || B[j + 2] > z + r || B[j + 3] < z - r) return; G2.add(i); const q = KU[L.length] ||= {}; q.x0 = B[j]; q.x1 = B[j + 1]; q.z0 = B[j + 2]; q.z1 = B[j + 3]; q.y0 = B[j + 4]; q.h = B[j + 5]; L.push(q); }); return L; };
   const boxTopAt = (x, z, y) => { let g = -99; H.yakinda(x, z, 0, (i, j) => { if (RA[i] === 1 || x < B[j] || x > B[j + 1] || z < B[j + 2] || z > B[j + 3]) return; if (B[j + 5] <= y + .45 && B[j + 5] > g) g = B[j + 5]; }); return g; };
   const collide = (p, r, y) => { H.yakinda(p.x, p.z, r, (i, j) => { if (RA[i] === 1 || y > B[j + 5] - .3 || y + 1.6 < B[j + 4]) return; const cx = sin(p.x, B[j], B[j + 1]), cz = sin(p.z, B[j + 2], B[j + 3]), dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz; if (d2 < r * r) { if (d2 > 1e-6) { const d = Math.sqrt(d2); p.x = cx + dx / d * r; p.z = cz + dz / d * r; } else p.x += 1; } }); return p; };
-  return { ...TK.tirmanKur({ Vec: V, boxesNear, groundAt: (x, z, y) => H.zemin(x, z, y), boxTopAt, collide }), bul2: null }; }
+  return { ...TK.tirmanKur({ Vec: V, boxesNear, groundAt: (x, z, y) => H.zemin(x, z, y), boxTopAt, collide, siper: H.SP ? (p, bos) => H.SP.tirman(p, bos) : null }), bul2: null }; }
 // yaw: botun yönü (ileri = +sin, +cos). Uygunsa hareketi başlatır
-function atla(M, b, yaw, hiz, dene) { const v = veri(M.H); if (!v?.T || b.dn || b.durum !== 3) return null; let o; try { o = v.T.basla({ pos: { x: b.x, y: b.y, z: b.z }, yaw: yaw + PI, radius: R, hiz }); } catch { return null; } if (!o || o.tip === 'tirman' || o.dus || o.h > 1.45) return null; const s = o.P[3], yer = v.H.zemin(s.x, s.z, s.y + .1); if (Math.abs(yer - s.y) > .08 || M.H.engel(s.x, s.z, .3, s.y)) return null; if (dene) return o;
-  o.dur = o.tip === 'pencere' ? .95 : .82; b.atl = o; b.atY = Math.atan2(-Math.sin(o.yaw), -Math.cos(o.yaw)); b.durus = 0; b.kx = b.kz = 0; b.atB = M.t + rnd(ATLA_AZ, ATLA_COK); return o; }
+function atla(M, b, yaw, hiz, dene) { const v = veri(M.H); if (!v?.T || b.dn || b.durum !== 3) return null; let o; try { o = v.T.basla({ pos: { x: b.x, y: b.y, z: b.z }, yaw: yaw + PI, radius: R, hiz }); } catch { return null; } if (!o || !o.sp && (o.tip === 'tirman' || o.dus || o.h > 1.45)) return null; const s = o.P[3], yer = v.H.zemin(s.x, s.z, s.y + .1); if (Math.abs(yer - s.y) > .08 || M.H.engel(s.x, s.z, .3, s.y)) return null; if (dene) return o;
+  o.dur = o.sp ? .7 + o.h * .4 : o.tip === 'pencere' ? .95 : .82; b.atl = o; b.atY = Math.atan2(-Math.sin(o.yaw), -Math.cos(o.yaw)); b.durus = 0; b.kx = b.kz = 0; b.atB = M.t + rnd(ATLA_AZ, ATLA_COK); return o; }
 const _p = { x: 0, y: 0, z: 0 };
 // true: bot bu adımda havada (hareketi bu işlev yürütür)
 function atlaAdim(M, b, dt) { const o = b.atl; if (!o) return false; const v = veri(M.H); if (b.dn || !v?.T) { birak(M, b); return false; } o.t += dt / o.dur; const t = Math.min(1, o.t); v.T.yer(o, t, _p); b.x = _p.x; b.y = _p.y; b.z = _p.z; b.yaw += aci(b.atY - b.yaw) * Math.min(1, dt * 12); b.klip = o.klip; b.leg = 0; b.rl = 0; b.pitch = 0; b.takil = 0; if (t >= 1) { b.atl = null; b.y = v.H.zemin(b.x, b.z, b.y + .1); b.duzT = 0; if (b.yol && b.yol[b.yi]?.[2] != null) b.yi++; } return true; }

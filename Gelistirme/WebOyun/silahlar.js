@@ -18,9 +18,11 @@ export const GUNS = {
   Uzi: { dmg: 17, rate: .05, mag: 25, yed: 130, spread: .023, kick: .7, snd: 'ates_uzi', cesit: 3, range: 95, reload: 1.7 }, // yakında en hızlısı
   UMP: { dmg: 28, rate: .096, mag: 30, yed: 130, spread: .0135, kick: .8, snd: 'ates_ump', cesit: 3, range: 140, reload: 2.1 }, // yavaş ama tok
   R870: { dmg: 13, rate: .85, mag: 5, yed: 25, spread: .055, kick: 3.6, snd: 'ates_pompali', cesit: 2, range: 45, reload: 3.4, tek: true, sacma: 8 },
-  M1911: { dmg: 22, rate: .16, mag: 7, yed: 35, spread: .02, kick: 1.7, snd: 'ates_tabanca', cesit: 3, range: 90, reload: 1.8, semi: true } };
+  M1911: { dmg: 22, rate: .16, mag: 7, yed: 35, spread: .02, kick: 1.7, snd: 'ates_tabanca', cesit: 3, range: 90, reload: 1.8, semi: true },
+  // omuzdan güdümlü füze: yalnız Çanakkale yardım sandığında; atışı ve hasarı fuzeatar52.js yürütür (sunucuda da)
+  Fuzeatar: { dmg: 130, rate: .6, mag: 1, yed: 0, spread: .001, kick: 2, snd: 'fuze_atis', cesit: 1, range: 400, reload: 3.5, tek: true, fuze: 1 } };
 // ağda silah numarası: sıra değişmez, yenisi sona eklenir. KSR29, M60 ve VZ61 oyundan kalktı, numaraları yer tutar
-export const GUN_ID = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61', 'AUG', 'Groza', 'AWM', 'M249', 'Uzi', 'UMP', 'Kar98', 'M24'];
+export const GUN_ID = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61', 'AUG', 'Groza', 'AWM', 'M249', 'Uzi', 'UMP', 'Kar98', 'M24', 'Fuzeatar'];
 export const UZUN = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'Uzi', 'UMP', 'Kar98', 'M24', 'AWM', 'R870'];
 // eski kayıt çevrimi: kalkan silahı seçmiş ya da taşıyan oyuncu karşılığını alır (sunucuda server.js ESKI ile aynı)
 export const ESKI = { KSR29: 'M24', M60: 'M249', VZ61: 'Uzi' }, yeniAd = g => ESKI[g] || g;

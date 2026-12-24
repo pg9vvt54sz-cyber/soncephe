@@ -2,7 +2,7 @@
 // Oda maçına dışarıdan kimse giremez; rütbe, istatistik ve UC değişmez. Odalar bellektedir, sunucu yeniden başlayınca silinir.
 'use strict';
 const crypto = require('crypto');
-const HR = { sehir: 100, vadi: 52, arena: 16, ambar: 8 }, IKI = { arena: 8, ambar: 4 }, MOD = { tekli: 1, ikili: 2, manga: 4 }, ENCOK = 400, KOP_MS = +process.env.ODA_KOP_MS || 180000, SIFRE = /^[\p{L}\p{N}]{1,12}$/u;
+const HR = { canakkale: 100, sehir: 100, vadi: 52, arena: 16, ambar: 8 }, IKI = { arena: 8, ambar: 4 }, MOD = { tekli: 1, ikili: 2, manga: 4 }, ENCOK = 400, KOP_MS = +process.env.ODA_KOP_MS || 180000, SIFRE = /^[\p{L}\p{N}]{1,12}$/u;
 class Odalar {
   // C: H (hız sınırı), acik (gid → bağlantı), send, M (Yonetici), engelli(a,b), kart(gid) → { kd }, gunluk
   constructor(C) { this.C = C; this.L = new Map(); this.uye = new Map(); }
@@ -19,7 +19,7 @@ class Odalar {
   cikar(g, neden) { const r = this.oda(g); this.uye.delete(g); if (!r) return; const u = r.u.get(g); clearTimeout(u?.kopT); r.u.delete(g); const c = this.C.acik.get(g); if (c) this.C.send(c, { t: 'oda', k: 'cikti', neden }); if (!r.u.size) return this.L.delete(r.no); if (r.sahip === g) { r.sahip = [...r.u.keys()].find(q => this.C.acik.has(q)) || [...r.u.keys()][0]; const s = this.C.acik.get(r.sahip); if (s) this.C.send(s, { t: 'oda', k: 'sahip' }); } this.yay(r); }
   // takım düzeni değişince (harita ya da tür) sığanlar yeniden dizilir
   diz(r) { const G = [...r.u]; r.u.clear(); for (const [g, u] of G) { const y = this.bosYer(r); r.u.set(g, { ...u, ...y }); } }
-  ayarOku(m, e = {}) { const hr = typeof m.hr === 'string' && Object.hasOwn(HR, m.hr) ? m.hr : e.hr || 'sehir', mod = typeof m.mod === 'string' && Object.hasOwn(MOD, m.mod) ? m.mod : e.mod || 'manga'; let sifre = e.sifre || ''; if (typeof m.sifre === 'string') { const s = m.sifre.trim(); if (s && !SIFRE.test(s)) return null; sifre = s; } return { hr, mod, bot: m.bot === undefined ? e.bot ?? 1 : m.bot ? 1 : 0, sifre }; }
+  ayarOku(m, e = {}) { const hr = typeof m.hr === 'string' && Object.hasOwn(HR, m.hr) ? m.hr : e.hr || 'canakkale', mod = typeof m.mod === 'string' && Object.hasOwn(MOD, m.mod) ? m.mod : e.mod || 'manga'; let sifre = e.sifre || ''; if (typeof m.sifre === 'string') { const s = m.sifre.trim(); if (s && !SIFRE.test(s)) return null; sifre = s; } return { hr, mod, bot: m.bot === undefined ? e.bot ?? 1 : m.bot ? 1 : 0, sifre }; }
   mesaj(c, m, ack) { const g = c.gid, H = this.C.H, r = this.oda(g), yok = (k, t) => ack(false, k, t), sahip = () => r && r.sahip === g; if (!c.kisi) return;
     switch (m.is) {
       case 'kur': { if (r) return yok('var', 'Zaten bir odadasın'); if (c.mac) return yok('macta', 'Maçtayken oda kurulamaz'); if (this.L.size >= ENCOK) return yok('dolu', 'Şu an yeni oda açılamıyor'); if (H.dolu('odk' + g, 40, 3600000)) return yok('sinir', 'Çok fazla oda kurdun, biraz bekle'); const a = this.ayarOku(m); if (!a) return yok('sifre', 'Şifre yalnız harf ve rakam olabilir (en çok 12)'); H.art('odk' + g, 3600000); this.C.M.cik(c); const y = { no: this.yeniNo(), sahip: g, ...a, u: new Map(), davet: new Set(), atilan: new Set(), mac: 0, t: Date.now() }; this.L.set(y.no, y); this.ekle(y, c); return ack(true, null, null, { ...this.durum(y), sifre: y.sifre }); }

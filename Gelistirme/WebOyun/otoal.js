@@ -1,6 +1,6 @@
 // SON CEPHE – otomatik toplama kuralları (yalnız kendiliğinden toplamada; listeden ya da F ile seçilen her zaman alınır) ve dürbün seçme penceresi.
 import { EK_YUVA, YUVALAR, CAP, yuk } from './canta.js'; import { ANA, durbunMu } from './durbun.js'; import { ikizMi } from './ikiz.js';
-export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 3 }, YEDEK = { AWM: 30, R870: 30 }; // öbür kalibrelerde yedek 130
+export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 3 }, YEDEK = { AWM: 30, R870: 30, Fuzeatar: 10 }; // öbür kalibrelerde yedek 130
 export const yedekSinir = g => YEDEK[g] || 130;
 // elle alınan fazlalık çantayı doldurmuş sayılmaz: kendiliğinden toplama eskisi gibi sürer
 export const otoYuk = p => yuk(p, (k, m) => m ? yedekSinir(k) : SINIR[k] ?? Infinity);
@@ -16,7 +16,7 @@ export function otoAlinir(p, k, uyar) {
 // elle almada sınır yoktur; yalnız kötüye kullanıma karşı yüksek tavan (sunucuda mac.js TAVAN ile aynı)
 export const TAVAN = 99, MTAVAN = 999;
 const mermiSayisi = (p, k) => { const g = Object.keys(p.ammo).find(g => CAP[g] === CAP[k.slice(2)]); return g ? p.ammo[g][1] : 0; };
-export const elleDolu = (p, k) => k.startsWith('m_') ? mermiSayisi(p, k) >= MTAVAN : /^(med|bandaj|enerji|nade|sis)$/.test(k) && (p.esya[k] || 0) >= TAVAN;
+export const elleDolu = (p, k) => k === 'm_Fuzeatar' ? mermiSayisi(p, k) + (p.ammo.Fuzeatar?.[0] || 0) >= 10 : k.startsWith('m_') ? mermiSayisi(p, k) >= MTAVAN : /^(med|bandaj|enerji|nade|sis)$/.test(k) && (p.esya[k] || 0) >= TAVAN;
 // kendiliğinden toplanan mermi sınırı aşarsa fazlası alınmaz; elle alınan (el) kırpılmaz ve önceden elle alınmış fazlalık (once) azaltılmaz
 export function mermiKirp(p, k, el = 0, once = 0) { const g = mermiSilahi(p, k), s = el ? MTAVAN : g ? Math.max(once, yedekSinir(g)) : Infinity, q = g || Object.keys(p.ammo).find(q => CAP[q] === CAP[k.slice(2)]); if (q && p.ammo[q][1] > s) p.ammo[q][1] = s; }
 export const mermiDolu = (p, k) => { const g = mermiSilahi(p, k); return !!g && p.ammo[g][1] >= yedekSinir(g); };

@@ -1,0 +1,3 @@
+// sunucu tarafı: aynı noktalar (küçük tohumlu üreteç) → ikili dosya
+const K = '/tmp/claude-0/s/063057783081/scratchpad/v53/sunucu_P', H0 = require(K + '/harita.js'), fs = require('fs');
+(async () => { await H0.araziHazir; const A = (await import(K + '/buyuk/arazi.mjs')), H = H0.haritaAl('canakkale'); const src = fs.readFileSync(__dirname + '/esit_ortak.js', 'utf8'); const F = new Function('S', src + '; return hesap(S);'); const r = F({ SP: H.SP, yer: H.taban, yerY: H.tabanY, isin: (...a) => H.SP.isin(...a), Y: 1000 }); fs.writeFileSync(__dirname + '/esit_s.bin', Buffer.from(r.buffer)); console.log('sunucu', r.length); process.exit(0); })();

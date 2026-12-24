@@ -6,6 +6,7 @@ const ARAC = ['ZirhliArac', 'Toros', 'Motosiklet', 'SporAraba', 'Hatchback', 'Hi
 const COGRAFYA = n => /^(Kit_|Uzak$|Kum_Torbasi)/.test(n), YALNIZ = n => SEHIR_OZEL.includes(n), ortakHar = k => k.startsWith('img/d/') || k.startsWith('harita/d/') || COGRAFYA(model(k)) && !YALNIZ(model(k));
 // paket: [ad, açıklama, dosya bu pakette mi, küçük resim]
 export const PAKET = {
+  canakkale: ['Çanakkale', 'Harita', k => ortakHar(k) || ['SiperKit', 'TankEnkaz', 'KayaKit', 'SiperTanki', 'SavasJeti', 'Fuzeatar'].includes(model(k)) || k.startsWith('img/zemin/z52_') || k.startsWith('harita/canakkale.') || k.startsWith('harita/cnk/'), 'img/harita_canakkale.jpg'],
   sehir: ['Yıkık Şehir', 'Harita', k => ortakHar(k) || k.startsWith('harita/sehir.') || !!model(k) && YALNIZ(model(k)), 'img/harita.jpg'],
   vadi: ['Yeşil Vadi', 'Harita', k => ortakHar(k) || k.startsWith('harita/vadi.'), 'img/harita_vadi.jpg'],
   arena: ['Kum Kale 8v8', 'Harita', k => k.startsWith('img/ar/'), 'img/harita_arena.jpg'],

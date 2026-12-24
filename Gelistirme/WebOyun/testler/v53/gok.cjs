@@ -1,0 +1,5 @@
+const { chromium } = require('playwright'); const S = '/tmp/claude-0/s/063057783081/scratchpad/';
+(async () => { const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }), p = await b.newPage({ viewport: { width: 800, height: 370 } }); p.on('console', m => /error|warn/i.test(m.type()) && console.log('konsol', m.text().slice(0, 600))); p.on('pageerror', e => console.log('HATA', e.message));
+  await p.goto('http://127.0.0.1:8790/site/gok52_dene.html'); await p.waitForFunction(() => window.hazir, null, { timeout: 40000 });
+  const L = [['gun_gunes', 60, 0, 12], ['gun_yan', 60, 100, 6], ['gun_sol', 60, -110, 6], ['gun_ust', 60, 30, 48], ['ara', 1020, 20, 8], ['aksam_gunes', 1500, 0, 6], ['aksam_yan', 1500, 100, 6], ['aksam_sol', 1500, -70, 6]];
+  for (const [ad, sn, az, el] of L) { console.log(ad, JSON.stringify(await p.evaluate(a => bak(...a), [sn, az, el]))); await p.screenshot({ path: S + 'v53/g/gk_' + ad + '.png' }); } await b.close(); })();

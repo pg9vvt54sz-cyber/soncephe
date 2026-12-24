@@ -35,7 +35,7 @@ export function uygula(rig, klip, dt) { const b = rig.bmb, c = rig.clips.Grenade
 // bomba elde, daha pim çekilmedi: iki el göğsün önünde (tüfek doldurma kaydındaki kol duruşu)
 function gogus(rig, b, dt) { const c = rig.clips[GOGUS.klip], e = b.e || 0; if (!c || e < .004) return; const I = izler(c), B = rig.bones; for (const k in I.q) if (KOL.test(k) && B[k]) B[k].quaternion.slerp(_q.fromArray(I.q[k].evaluate(GOGUS.t)), e); }
 // uçuş adımı: önizleme çizgisi ve gerçek bomba aynı işlevi kullanır. Dönüş: 0 yok, 1 zemin / çatı, 2 duvar
-export function ucus(p, v, dt, D) { const o = p.clone(); v.y -= FIZ.g * dt; p.addScaledVector(v, dt); const y = D.zemin(p.x, p.z, Math.max(o.y, p.y)) + .05; if (p.y < y) { p.y = y; v.nx = 0; v.nz = 0; return 1; }
+export function ucus(p, v, dt, D) { const o = p.clone(); v.y -= FIZ.g * dt; p.addScaledVector(v, dt); if (D.siper?.(p, v)) return 2; const y = D.zemin(p.x, p.z, Math.max(o.y, p.y)) + .05; if (p.y < y) { p.y = y; v.nx = 0; v.nz = 0; return 1; }
   for (const b of D.kutular(p.x, p.z)) if (p.y < b.h && !(b.y0 > p.y) && p.x > b.x0 && p.x < b.x1 && p.z > b.z0 && p.z < b.z1) { if (o.y >= b.h - .02) { p.y = b.h + .05; v.nx = v.nz = 0; return 1; } const yan = o.x <= b.x0 || o.x >= b.x1; v.nx = yan ? Math.sign(o.x - (b.x0 + b.x1) / 2) : 0; v.nz = yan ? 0 : Math.sign(o.z - (b.z0 + b.z1) / 2); p.copy(o); return 2; } return 0; }
 // kırmızı atış çizgisi ve düşme işareti
 export function cizgiKur(scene) { const N = 56, g = new THREE.BufferGeometry(), P = new Float32Array(N * 6), C = new Float32Array(N * 8), I = []; for (let i = 0; i < N; i++) for (const j of [0, 1]) { C.set([1, .16, .10, 1], (i * 2 + j) * 4); if (i < N - 1 && !j) I.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2); }

@@ -348,3 +348,34 @@ UC jetonları, paket görselleri, RP ve Mağaza simgeleri kodla çizilmiş özg�
 - `anim51klip.js`: CMU Motion Capture Database kayıtları (mocap.cs.cmu.edu; kopyalanabilir, değiştirilebilir, ticari üründe kullanılabilir; ham veri olarak satılamaz), BVH kopyası: https://github.com/una-dinosauria/cmu-mocap . Öne atılma 90_16 ve 127_23, arkaya düşme 90_18, yana düşme 140_03, kenara tutunup çekilme 01_12 ve 81_14, kask takma/çıkarma 79_28, silah inceleme 79_78, yaralı yürüyüş 91_16, bayılanın emeklemesi 133_01.
 - Diz üstü düşerek ölme: OpenGameArt “Humanoid SoulsLike Animations”, CC0.
 - Kayıtlar oyunun iskeletine aktarıldı, kırpıldı ve hızları ayarlandı (üretici: Tools/Animasyon/anim51).
+
+
+## Çanakkale haritası: plan, arazi, siper ve tünel ağı (v52)
+- Harita planı, arazi, siper/tünel ağı, yerleşim (`plan52.mjs`, `arazi52.mjs`, `pisir52.mjs`): kendi üretimimiz, sabit tohumlu. Dışarıdan yükseklik, harita ya da uydu verisi kullanılmadı; kıyı çizgisi Gelibolu yarımadasından esinlenen serbest çizimdir.
+- Kod (`siper52.js`, `siperag52.js`, `siperyol52.js`, `yama.py`): kendi üretimimiz.
+- `KAYA` / `KAYAB` kaya biçimi listesi: oyunun var olan `sehir.json` verisinden (yeni kaynak yok).
+- Modeller (SiperKit, TankEnkaz, KayaKit): ayrı başlıkta.
+
+## Çanakkale modelleri, zemini ve gökyüzü (v52)
+Hepsi Poly Haven (polyhaven.com), CC0 1.0. İndirme: api.polyhaven.com / dl.polyhaven.org, 24.12.2026.
+
+| Kaynak | tür | kullanıldığı yer |
+|---|---|---|
+| brown_planks_09, weathered_brown_planks | doku | SiperKit ahşap sıraları, direk, damar |
+| hessian_230 | doku | SiperKit çuval, çadır |
+| red_mud_stones, brown_mud_dry | doku | SiperKit toprak, tank çamuru |
+| rock_boulder_dry | doku | SiperKit taş; z52_kirec |
+| dry_ground_rocks, aerial_rocks_02 | doku | z52_okra, z52_kaya (zemin paketi; kitin toprağı bunlara renk uydurdu) |
+| rust_coarse_01, rusty_metal_02, rusty_metal_04, green_metal_rust | doku | SiperKit pas/metal, SiperTanki, TankEnkaz |
+| namaqualand_cliff_01, namaqualand_cliff_02 | 3B model (tarama) | KayaKit Ucurum_A/B/C (azaltıldı, kireçtaşına yeniden boyandı) |
+| marble_cliff_01 | doku | KayaKit uçurum etek/yan yüzleri (üç düzlem izdüşüm, kireçtaşı rengine çekildi) |
+| namaqualand_boulder_02, namaqualand_boulder_04 | 3B model (tarama) | KayaKit KiyiKaya_A/B |
+
+Bunların dışındaki bütün geometri (tank, enkaz, kule, siper, tünel, tel, top, uçak, füze, eşyalar), saydam atlas (tel, ot, kök, bayrak) ve uçak dokusu kodla üretilen kendi işimizdir. Başka oyunun modeli, dokusu ya da logosu yok. Tripo kullanılmadı. Referans görseller yalnız karşılaştırma için açıldı, kite girmedi.
+
+Fuzeatar.glb ve SavasJeti.glb (istek 58): geometri ve dokular tümüyle kodla üretildi; dış kaynak, marka, bayrak ya da yazı yok.
+
+- Zemin: `z52_toprak` = brown_mud_dry, `z52_okra` = dry_ground_rocks, `z52_kaya` = aerial_rocks_02, `z52_kirec` = rock_boulder_dry (CC0). `z52_dalga` kodla üretildi.
+- Gökyüzü: table_mountain_1_puresky ve belfast_sunset_puresky (Poly Haven, CC0).
+- Kamuflaj takımı (`kamo52.js`), helikopter yolu ve hava saldırısı (`heli52.js`, `hucum52.js`): kendi kodumuz.
+- `s/jet_motor.mp3`, `s/bomba_islik.mp3`: kodla üretildi.

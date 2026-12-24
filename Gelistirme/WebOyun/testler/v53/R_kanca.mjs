@@ -1,0 +1,2 @@
+import { registerHooks } from 'node:module'; const K = 'file:///tmp/claude-0/s/063057783081/scratchpad/v53/lab_R/site/';
+registerHooks({ resolve(s, c, n) { if (s === 'three') return { url: K + 'lib/three.module.js', shortCircuit: true, format: 'module' }; if (s.startsWith('./') && c.parentURL?.includes('/v53/') && (!c.parentURL.includes('/t/') || c.parentURL.includes('R_olc'))) return { url: K + s.slice(2), shortCircuit: true, format: 'module' }; return n(s, c); } });

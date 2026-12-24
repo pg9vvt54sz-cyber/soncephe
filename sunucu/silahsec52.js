@@ -1,11 +1,9 @@
-// SON CEPHE – maç öncesi silah seçimi (Çanakkale). Bekleme alanında her oyuncuya rasgele 6 silah sunulur, ikisini kendisi seçer ve
-// uçaktan onlarla atlar. Çekiliş ve denetim sunucudadır: sunulmayan silah istenemez, seçim yapmayana ilk ikisi verilir.
+// SON CEPHE – maç öncesi silah seçimi (Çanakkale). Bekleme alanında her oyuncu haritanın altı silahından ikisini kendisi seçer ve
+// uçaktan onlarla atlar. Denetim sunucudadır: sunulmayan silah istenemez, seçim yapmayana ilk ikisi verilir.
 'use strict';
-const TUFEK = ['M416', 'AKM', 'M16', 'AUG', 'Groza'], YAKIN = ['Uzi', 'UMP', 'R870'], UZAK = ['Kar98', 'M24', 'M249'], HEP = [...TUFEK, ...YAKIN, ...UZAK]; // AWM yalnız yardım sandığından çıkar
+const HEP = ['Groza', 'AKM', 'M416', 'M16', 'Kar98', 'M24']; // Çanakkale'nin bütün silahları; AWM ve omuz füzesi yalnız yardım sandığından çıkar
 const KIT = { med: 1, bandaj: 3, enerji: 1, nade: 2, sis: 1 }, SAY = 6; // istemcideki silahsec52.js ile aynı
-const al = L => L.splice(Math.random() * L.length | 0, 1)[0];
-// 6 farklı silah: en az iki tüfek, bir yakın ve bir uzak menzil silahı bulunur; sıra karışıktır
-function cek() { const t = [...TUFEK], L = [al(t), al(t), YAKIN[Math.random() * YAKIN.length | 0], UZAK[Math.random() * UZAK.length | 0]], k = HEP.filter(g => !L.includes(g)); while (L.length < SAY) L.push(al(k)); for (let i = L.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [L[i], L[j]] = [L[j], L[i]]; } return L; }
+const cek = () => [...HEP];
 const acik = M => (!!M.H.secim || process.env.SECIM_HR === M.hr) && !M.AY, /* SECIM_HR: yalnız otomatik denemeler */ son = u => { const s = [...(u.sc?.s || [])]; for (const g of u.sc?.L || []) if (s.length < 2 && !s.includes(g)) s.push(g); return s; };
 const yolla = (M, u, ek) => M.yolla(u, { k: 'sec', L: u.sc.L, s: u.sc.s, ...ek });
 function basla(M, u) { if (!acik(M) || u.bot || u.seyir) return; u.sc ||= { L: cek(), s: [], n: 0 }; yolla(M, u, M.faz === 'bekle' ? null : { bit: 1 }); }
