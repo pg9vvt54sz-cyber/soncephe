@@ -27,7 +27,7 @@ import { surumKur } from './surum.js';
 import { BOYUT, DIGER } from './boyut.js';
 import { SEHIR, HARITALAR, haritaAc, haritaTemiz, haritaBilgi, modelBirak } from './haritalar.js';
 import { Kalite } from './kalite.js'; import { olcumKur } from './olcum.js';
-import { DUZEY, OTO, ULTRA, FPS, eskiDuzey, yakinFps, duzeyTemiz, cihazDuzey, cihazBilgi, Otomatik, KareSinir, HzOlcer } from './duzey.js';
+import { DUZEY, OTO, ULTRA, FPS, eskiDuzey, yakinFps, duzeyTemiz, cihazDuzey, cihazBilgi, enYuksekFps, duzeySinir, KareSinir, HzOlcer } from './duzey.js';
 import { KITLER } from './kitveri.js';
 import { dokuYukle, dokuBirak } from './doku.js';
 import { EK, ekranOlc, nok, kutu } from './yatay.js'; import { kenarKur } from './kenar.js';
@@ -95,20 +95,18 @@ profDuzelt();
 const SENS_DEF = { tpp: 120, fpp: 90, tppOmuz: 120, fppOmuz: 91, demir: [70, 70], kirmizi: [70, 70], holo: [70, 70], yan: [75, 75], x2: [65, 65], x3: [70, 70], x4: [72, 72], x6: [75, 75], x8: [75, 75] };
 const GYRO_DEF = { tpp: 120, fpp: 120, demir: 100, kirmizi: 100, holo: 100, yan: 105, x2: 90, x3: 80, x4: 70, x6: 60, x8: 50 };
 const SCOPES = { demir: ['Demir nişangâh', 1.2, 'DN'], kirmizi: ['Refleks nişangâh', 1.35, '1x'], holo: ['Holografik nişangâh', 1.35, '1x'], yan: ['Yan nişangâh', 1.25, 'YN'], x2: ['2x dürbün', 2, '2x'], x3: ['3x dürbün', 3, '3x'], x4: ['4x dürbün', 4, '4x'], x6: ['6x dürbün', 6, '6x'], x8: ['8x dürbün', 8, '8x'] };
-const FPS_O = FPS.map(f => [f, f + ' FPS']);
-const GPREF = { grafik: ['Daha İyi Grafikler', 3, 30], dengeli: ['Dengeli', 2, 45], kare: ['Daha İyi Kare Hızı', 1, 60], ozel: ['Özelleştir'] };
 const STIL = { klasik: ['Klasik', 'none'], renkli: ['Renkli', 'saturate(1.35) contrast(1.05)'], gercekci: ['Gerçekçi', 'saturate(.88) contrast(1.12) brightness(.97)'], yumusak: ['Yumuşak', 'contrast(.9) brightness(1.06) saturate(.92)'], sinematik: ['Sinematik', 'contrast(1.15) saturate(.8) sepia(.18) brightness(.95)'] };
-const GFX_DEF = { gpref: 'ozel', gfxS: OTO, gfxL: OTO, fpsS: 60, fpsL: 60, fpsMode: 'akilli', stil: 'klasik', bright: 1.15, fovT: 80, fovF: 90, viewDist: 1.25, shadows: true, aa: true };
+const GFX_DEF = { gfxS: OTO, gfxL: OTO, fpsS: 60, fpsL: 60, fpsSO: true, fpsLO: true, /* OTO: oyuncu düzey seçmedi, telefona uygun düzey kullanılır; fps?O: ekranın en yüksek hızı */ stil: 'klasik', bright: 1.15, fovT: 80, fovF: 90, viewDist: 1.25, shadows: true, aa: true };
 const _st = store.get('ayarlar', {});
 const settings = Object.assign({ sesDuzey: 1, mikDuzey: 1, adimVol: 0.9, aracVol: 0.9, muzikVol: 0.5, uiVol: 0.7, hopKapali: false, kanal: 'takim', sesMod: 'surekli', mod: 'manga', doldur: true, vertMul: 1, invert: false, gyroMode: 'kapali', gyroInvX: false, gyroInvY: false, gtab: 'savas', ...GFX_DEF,
   hideHelmet: false, aimAssist: true, autoPick: true, autoHelmet: true, vibrate: true, gorme: false, gorM: 75, tirman: true, aimMode: 'dokun', leanAds: true, kosHas: 45, bellek: false, startCam: 'tpp', rotMap: true, kontrolT: 'oto', fareHiz: 1, fareHam: false, tusGoster: true, pcButon: false, tus: {},
   zoomS: { x6: 6, x8: 8 }, btnScale: 1, btnAlpha: 0.85, joySize: 1, vol: 0.8, sfxVol: 1, ambVol: 0.8, hudP: null }, _st); settings.muted = false; settings.sesDuzey = Math.min(1, settings.sesDuzey ?? 1); // hoparlör artık yalnız oyuncu seslerini kapatır
-const gvGec = (v, gv) => { v = gv === 36 || gv === 35 ? duzeyTemiz(v) : gv === 28 ? eskiDuzey(v) : OTO; return gv !== 36 && TOUCH && v >= 4 ? OTO : v; }; // v36: telefonda HDR ve Ultra HD seçili kalmışsa bir kez Otomatik'e döner (kasma); isteyen yeniden seçer
-if (_st.gv !== 36) { for (const k of ['gfxS', 'gfxL']) settings[k] = gvGec(_st[k], _st.gv); if (![28, 35].includes(_st.gv)) settings.bellek = false; settings.gv = 36; }
+const gvGec = (v, gv) => { v = gv >= 35 ? duzeyTemiz(v) : gv === 28 ? eskiDuzey(v) : OTO; return !(gv >= 36) && TOUCH && v >= 4 ? OTO : v; }; // v36: telefonda HDR ve Ultra HD seçili kalmışsa bir kez uygun düzeye döner (kasma); isteyen yeniden seçer
+if (_st.gv !== 47) { for (const k of ['gfxS', 'gfxL']) settings[k] = gvGec(_st[k], _st.gv); if (!(_st.gv >= 35 || _st.gv === 28)) settings.bellek = false; if (_st.gfxS === 0) settings.shadows = false; /* eski Ultra Akıcı gölgesizdi */ settings.fpsSO = settings.fpsLO = true; settings.gv = 47; } // v47: FPS herkeste bir kez ekranın en yükseğine alınır
 for (const k of ['gfxS', 'gfxL']) settings[k] = duzeyTemiz(settings[k]); for (const k of ['fpsS', 'fpsL']) settings[k] = yakinFps(settings[k]);
 settings.sx = Object.assign(JSON.parse(JSON.stringify(SENS_DEF)), _st.sx || {});
 settings.gx = Object.assign({}, GYRO_DEF, _st.gx || {});
-for (const k of ['sens', 'aimSens', 'fireSens', 'scope2', 'scope4', 'gyroSens', 'gyroAimSens', 'quality', 'autoGfx', 'fps']) delete settings[k];
+for (const k of ['sens', 'aimSens', 'fireSens', 'scope2', 'scope4', 'gyroSens', 'gyroAimSens', 'quality', 'autoGfx', 'fps', 'gpref', 'fpsMode']) delete settings[k];
 if ((settings.v || 0) < 11) { settings.v = 11; settings.startCam = 'fpp'; }
 if (settings.v < 19) { settings.v = 19; Object.assign(settings, GFX_DEF); settings.hudP = null; settings.hudEski = settings.hud?.L?.[settings.hud.cur] || null; delete settings.hud; } // v19: tek HUD düzeni, grafik ayarları geri geldi
 if (settings.v < 21) { settings.v = 21; if (settings.hudP) settings.hudYedek = settings.hudP; settings.hudP = null; } // v21: yeni arayüz yerleşimi; eski düzen yedekte
@@ -121,7 +119,7 @@ const saveProf = () => { prof.sv = Date.now(); store.set('profil', prof); if (wi
 function hesapVeri() { const { bellek, gtab, ...s } = settings; return JSON.parse(JSON.stringify({ ...prof, ay: { t: settings.ts || 0, s, f: typeof FR === 'undefined' ? null : FR } })); }
 const AYAR_V = JSON.parse(JSON.stringify(settings));
 function ayarAl(ay) { if (!ay || typeof ay !== 'object' || !ay.s || typeof ay.s !== 'object' || !((+ay.t || 0) > (settings.ts || 0))) return false; let s = ay.s; const m = (a, b) => { for (const k in a) if (Array.isArray(a[k]) ? Array.isArray(b?.[k]) && b[k].length === a[k].length && b[k].every(Number.isFinite) : Number.isFinite(b?.[k])) a[k] = b[k]; };
-  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? gvGec(s[k], s.gv) : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } m(settings.sx, s.sx); m(settings.gx, s.gx);
+  for (const k in AYAR_V) { if (['sx', 'gx', 'hudP', 'hudYedek', 'bellek', 'v', 'gv', 'ts', 'kontrolT'].includes(k)) continue; if (typeof s[k] === typeof AYAR_V[k] && (typeof s[k] !== 'number' || Number.isFinite(s[k]))) settings[k] = ['gfxS', 'gfxL'].includes(k) ? gvGec(s[k], s.gv) : ['fpsS', 'fpsL'].includes(k) ? yakinFps(s[k]) : s[k]; } if (!(s.gv >= 47)) settings.fpsSO = settings.fpsLO = true; m(settings.sx, s.sx); m(settings.gx, s.gx);
   if (s.hudYedek && typeof s.hudYedek === 'object') settings.hudYedek = s.hudYedek; if (!(s.v >= 21)) { if (s.hudP) settings.hudYedek = s.hudP; s = { ...s, hudP: null }; }
   if (s.hudP === null) settings.hudP = null; else if (typeof s.hudP === 'object') { const o = {}; for (const id of ED_IDS) { const c = s.hudP[id], y = q => Array.isArray(q) && ['b', 's', 'o'].includes(q[0]) && Number.isFinite(q[1]); if (c && y(c.x) && y(c.y)) o[id] = { x: c.x.slice(0, 2), y: c.y.slice(0, 2), s: clamp(+c.s || 1, 0.5, 2), a: clamp(+c.a || 1, 0.15, 1), ...(c.g ? { g: 1 } : {}) }; } settings.hudP = Object.keys(o).length ? o : null; }
   settings.ts = +ay.t; store.set('ayarlar', settings); if (ay.f && typeof ay.f === 'object' && typeof FR !== 'undefined' && !Object.keys(FR.list).length) { for (const y of ['list', 'out', 'red']) for (const g in ay.f[y] || {}) if (GID_RE.test(g)) FR[y][g] = { n: cleanName(ay.f[y][g]?.n) }; saveFr(); }
@@ -152,18 +150,21 @@ let kaliteB = { olcek: 1, golge: 1 }, golgeSay = 0;
 const kalite = new Kalite(b => { kaliteB = b; if (gfxCtx === 'savas') renderer.setPixelRatio(pikselOran(prSinir(), b.olcek)); });
 // Otomatik düzey: cihazın ekran kartı, belleği ve çekirdeğine göre (denemelerde en yüksek; ?oto ile gerçek algılama)
 const CIHAZ = cihazDuzey(cihazBilgi(renderer.getContext(), TOUCH)); CIHAZ.ios = /iPhone|iPad|iPod/.test(navigator.userAgent); if (TEST && !location.search.includes('oto')) CIHAZ.d = CIHAZ.bas = ULTRA;
-const OTOD = new Otomatik({ store, cihaz: CIHAZ }), gfxSec = c => c === 'lobi' ? settings.gfxL : settings.gfxS, gfxDuzey = (c = gfxCtx) => gfxSec(c) === OTO ? OTOD.d : gfxSec(c);
-const prSinir = () => { const d = DUZEY[gfxDuzey()]; return gfxSec(gfxCtx) === OTO ? Math.min(2, d.pr) : d.pr; }, kisilir = () => gfxSec('savas') === OTO || !!DUZEY[gfxDuzey('savas')].kis;
-kalite.dinle = (sn, fps, hedef, dayandi) => settings.gfxS === OTO && OTOD.olc(sn, fps, hedef, dayandi) && (applyQuality(), true);
+// FPS ve grafik: FPS ekranın en yüksek hızıyla başlar ve kendiliğinden düşmez. Grafik düzeyi de kendiliğinden değişmez; yüksek FPS'te ağır düzeyler gösterilmez (duzeySinir)
+let displayHz = 60, ekrHz = clamp(+store.get('ekranHz', 60) || 60, 60, 360); // bu telefonun ekranında kesin olarak ölçülen en yüksek hız
+const enFps = () => window.SC_VSYNC === false ? 120 : enYuksekFps(TOUCH ? ekrHz : displayHz), fpsSec = (c = gfxCtx) => { const l = c === 'lobi'; return (l ? settings.fpsLO : settings.fpsSO) ? enFps() : Math.min(l ? settings.fpsL : settings.fpsS, enFps()); };
+const gfxHam = c => c === 'lobi' ? settings.gfxL : settings.gfxS, VARS_D = TOUCH && !TEST ? Math.min(4, CIHAZ.bas) : CIHAZ.bas, gfxDuzey = (c = gfxCtx) => Math.min(gfxHam(c) === OTO ? VARS_D : gfxHam(c), duzeySinir(fpsSec(c)));
+const prSinir = () => DUZEY[gfxDuzey()].pr, kisilir = () => !!DUZEY[gfxDuzey('savas')].kis;
 // uyarlama en çok buraya kadar iner: görüntü bulanıklaşmaz. Kullanıcının seçtiği grafik düzeyi hiçbir zaman kendiliğinden değişmez.
-function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * olcek, Math.min(t, gfxSec('savas') === OTO ? 1 : 1.3)); }
+function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * olcek, Math.min(t, gfxDuzey('savas') < 3 ? 1 : 1.3)); }
 renderer.shadowMap.autoUpdate = false;
 function applyQuality() {
-  const lv = gfxDuzey(), sh = gfxSec(gfxCtx) === OTO ? Math.max(512, DUZEY[lv].golge) : DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; TON.hdr = DUZEY[lv].hdr ? 1 : 0; // Ultra: hiçbir kısma yok
+  const lv = gfxDuzey(), sh = DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; TON.hdr = DUZEY[lv].hdr ? 1 : 0; // Ultra: hiçbir kısma yok
   renderer.setPixelRatio(pikselOran(pr, gfxCtx === 'savas' ? kaliteB.olcek : 1)); golgeSay = 0; SEHIR.mesafe?.(DUZEY[lv].uzak);
   renderer.shadowMap.enabled = sh > 0 && settings.shadows;
   if (sun) { sun.castShadow = sh > 0 && settings.shadows && gfxCtx === 'savas'; sun.shadow.mapSize.set(sh || 512, sh || 512); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } }
-  const f = SEHIR.buyuk && settings.stil === 'renkli' && gfxCtx === 'savas' ? 'none' : STIL[settings.stil]?.[1] || 'none'; // yeni haritaların fotoğraf dokuları zaten renkli: fazla doygunluk toprağı turuncuya çevirir canvas.style.filter = f === 'none' ? '' : f; const la = document.getElementById('lobiArka'); if (la) la.style.filter = canvas.style.filter;
+  const f = SEHIR.buyuk && settings.stil === 'renkli' && gfxCtx === 'savas' ? 'none' : STIL[settings.stil]?.[1] || 'none'; // yeni haritaların fotoğraf dokuları zaten renkli: fazla doygunluk toprağı turuncuya çevirir
+  canvas.style.filter = f === 'none' ? '' : f; const la = document.getElementById('lobiArka'); if (la) la.style.filter = canvas.style.filter;
   resize();
 }
 const scene = new THREE.Scene();
@@ -408,7 +409,7 @@ function birakModel(adlar) { const kal = new Set(Object.keys(ASSETS).filter(n =>
 // sahneden çıkan karakterin iskelet dokusu ve ışıkların gölge yüzeyi çöp toplayıcı beklenmeden silinir
 function kokSil(r) { r?.traverse(o => { if (o.isSkinnedMesh) o.skeleton?.dispose(); else if (o.isLight) o.dispose(); }); }
 const AKIS = new DokuAkis({ ASSETS, renderer, kirp, oku: async n => { const g = await modelIndir(n, buf => modelAc(buf, glbAc, loader, renderer, TOUCH)); g.parser = null; return g; } }); let akT = 0;
-function dokuAkis() { const n = performance.now(); if (n - akT < 1000 || !SEHIR.yakinlik) return; AKIS.acik = gfxSec('savas') !== ULTRA; AKIS.guncelle(Math.min(2, (n - akT) / 1000), SEHIR.yakinlik(), SEHIR.uzakSinir()); akT = n; } // Ultra: bütün dokular hep tam
+function dokuAkis() { const n = performance.now(); if (n - akT < 1000 || !SEHIR.yakinlik) return; AKIS.acik = gfxDuzey('savas') !== ULTRA; AKIS.guncelle(Math.min(2, (n - akT) / 1000), SEHIR.yakinlik(), SEHIR.uzakSinir()); akT = n; } // Ultra: bütün dokular hep tam
 const lobiKor = () => new Set([...LOBBY_SET, ...LOBI_KORU, karTemiz(prof.char), prof.weapon, prof.eq?.kopek ? 'Kopek' : '']), baskaHarita = h => { const k = lobiKor(); for (const n of macSeti(h)) k.add(n); const L = Object.keys(ASSETS).filter(n => !k.has(n)); if (L.length) birakModel(L); }; // yalnız seçili haritanın modelleri bellekte kalır
 const modelDoku = () => { const k = new Set(); for (const n in ASSETS) ASSETS[n]?.scene?.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) for (const a in m) if (m[a]?.isTexture) k.add(m[a]); }); return k; }; // bellekte kalan modellerin ortak dokuları: maç sahnesi silinirken korunur
 function macBirak() { const yarim = [...AKIS.D].filter(([, e]) => e.az).map(([n]) => n); if (AKIS.is) yarim.push(AKIS.is); /* uzakta küçültülmüş dokular: bu modeller yeniden okunur */ AKIS.sifirla(); GOLGE.birak(); chute?.sil(); chute = null; GIRIS.sil(modelDoku()); if (worldBuilt) dunyaYik(); boxes.length = 0; bgrid.clear(); fgrid.clear(); _yelek = null; SESLER.birak?.(); dokuBirak(); DS.desenBirak(); if (VM.gun) VM.root.remove(VM.gun); VM.gun = null; VM.guns = {}; HAVUZ.bosalt(); AKIS.sik = 1; azN = 0;
@@ -1116,25 +1117,25 @@ function macSonu(S) { SANS.bakiye(S.ucB); GOS.izleBitir(); CANTA.kapat(); SANDIK
   <div class="stat"><div><b>${S.kills}</b>Etkisiz hale getirme</div><div><b>${S.dmg}</b>Hasar</div><div><b>${dk}:${sn}</b>Hayatta kalma</div><div><b>+${S.uc || 0}</b>UC${S.ucS ? ' · bugünkü sınır doldu' : ''}</div></div>${S.arena ? '</div>' : ''}${KD.sonKart(S, foto(), KD.cerGor(prof))}<div class="row" style="justify-content:center;margin-top:16px"><button class="gold" id="lobbyBtn">LOBİYE DÖN</button></div>`; $('end').classList.add('on'); if (Number.isFinite(S.kpd)) setTimeout(() => state === 'end' && RUTBE.kutla(S), 900); $('lobbyBtn').onclick = () => { document.querySelector('.ruY')?.kapa(); $('end').classList.remove('on'); toLobby(); }; }
 // ölünce hayattaki takım arkadaşları izlenir (numarayla geçiş); hepsi ölünce maç sonu açılır
 function izle() { state = 'spec'; $('vig').style.boxShadow = ''; GOS.izleBasla(); }
-function toLobby() { AR.bitir(); BLG.bitir(); BEKCI.bitti();
+function toLobby() { AR.bitir(); BLG.bitir(); BEKCI.bitti(); OLC.yeniMac();
   state = 'lobby'; OYAZ.basla(); document.body.classList.remove('ucus'); DSEC.kapat(); GOS.kapat(); GIRIS.kapat(); MC.kapat(); $('end').classList.remove('on'); clearMates(); NET.hz = NET.bk = 0; TAK.basla([], 0); NET.sqRoom?.presence({ g: null, go: null, mi: null, ev: null, bt: null }).catch(() => {}); if (MC.cevrim) { sqPres(); SOH.yenile(); setTimeout(() => SOS.yenile(), 300); } SOS.lobide(); setTimeout(pubNow, 50); ODA?.lobi();
   for (const u of allUnits()) { scene.remove(u.rig.root); kokSil(u.rig.root); } ARAC.temizle(); document.body.classList.remove('aracta', 'a-sof', 'a-yol');
   if (dog) { scene.remove(dog.rig.root); kokSil(dog.rig.root); } clearFlyers(); DROPS.temizle(); act = null; for (const k in amb) amb[k]?.stop(); for (const l of loot) lootSil(l); loot.length = 0; yerSilBosalt(); SANDIK.temizle(); EFEKT.temizle();
   for (const n of nades) scene.remove(n.m); nades.length = 0; SISLER.temizle(); GORME.kapat(); TAKIP.kapat();
   toggleNvg(false); units.bots = []; player = null; dog = null;
   scene.remove(worldGroup); if (rain) rain.visible = false;
-  macBirak(); SESLER.muzik(true); buildLobby(); showScr('lobby'); refreshProfile(); applyQuality(); yukTakim(); setTimeout(() => RUTBE.bekle(), 900); setTimeout(() => SANS.tazele(), 1500); if (kastiO) { const o = kastiO; kastiO = null; setTimeout(() => state === 'lobby' && settings.gfxS !== OTO && onayla(`Son maçta oyun saniyede ${Math.round(o.fps)} karede kaldı (grafik: ${DUZEY[o.d].ad}). Grafik Otomatik'e alınsın mı? Telefonuna göre ayarlanır, daha akıcı olur.`, 'OTOMATİK YAP', () => { settings.gfxS = settings.gfxL = OTO; saveSet(); applySettings(); toast('Grafik: Otomatik'); }), 2500); }
+  macBirak(); SESLER.muzik(true); buildLobby(); showScr('lobby'); refreshProfile(); applyQuality(); yukTakim(); setTimeout(() => RUTBE.bekle(), 900); setTimeout(() => SANS.tazele(), 1500); if (kastiO) { const o = kastiO; kastiO = null; setTimeout(() => state === 'lobby' && gfxDuzey('savas') > 1 && onayla(`Son maçta oyun saniyede ${Math.round(o.fps)} karede kaldı (grafik: ${DUZEY[o.d].ad}). Grafik Akıcı yapılsın mı?`, 'AKICI YAP', () => { settings.gfxS = AKICI; saveSet(); applySettings(); toast('Grafik: Akıcı'); }), 2500); }
 }
 
 // ------------------------------------------------------------------ güncelleme
 const clock = new THREE.Clock();
 let lastFrame = 0; const KSINIR = new KareSinir(), HZ = new HzOlcer();
-const OLC = olcumKur({ yolla: o => { if (!TEST || location.search.includes('olcum')) window.SC_NET?.olc?.(o); }, bilgi: () => ({ d: gfxDuzey('savas'), oto: gfxSec('savas') === OTO ? 1 : 0, cizim: olcC, ucgen: olcU, ms: window.SC_PING?.ms != null ? Math.round(SC_PING.ms) : undefined, olcek: +renderer.getPixelRatio().toFixed(2), hedef: Math.min(settings.fpsS, displayHz), en: screen.width, boy: screen.height, dpr: devicePixelRatio, kisi: allUnits().filter(u => u.alive && u.pos.distanceTo(camera.position) < 150).length, gpu: CIHAZ.ios ? 'iPhone/iPad' : CIHAZ.neden, ist: navigator.standalone || window.SC_KABUK ? 'uygulama' : 'tarayıcı', hr: String(settings.harita || ''), tur: String(MC.B?.mod || '') }), kasti: o => { kastiO = o; } });
+const OLC = olcumKur({ yolla: o => { if (!TEST || location.search.includes('olcum')) window.SC_NET?.olc?.(o); }, bilgi: () => ({ d: gfxDuzey('savas'), oto: settings.gfxS === OTO ? 1 : 0, cizim: olcC, ucgen: olcU, ms: window.SC_PING?.ms != null ? Math.round(SC_PING.ms) : undefined, olcek: +renderer.getPixelRatio().toFixed(2), hedef: Math.min(fpsSec('savas'), displayHz), en: screen.width, boy: screen.height, dpr: devicePixelRatio, kisi: allUnits().filter(u => u.alive && u.pos.distanceTo(camera.position) < 150).length, gpu: CIHAZ.ios ? 'iPhone/iPad' : CIHAZ.neden, ist: navigator.standalone || window.SC_KABUK ? 'uygulama' : 'tarayıcı', hr: String(settings.harita || ''), tur: String(MC.B?.mod || '') }), kasti: o => { kastiO = o; } });
 let olcC = 0, olcU = 0, kastiO = null;
 const iskeletler = k => { const S = new Set(); k.traverse(o => { if (o.isSkinnedMesh) S.add(o.skeleton); }); return [...S]; };
 function frame(now = 0) {
-  requestAnimationFrame(frame); if (HZ.kare(now)) displayHz = HZ.hz;
-  const cap = gfxCtx === 'lobi' ? settings.fpsL : settings.fpsS; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; const isT = performance.now(); if ((settings.fpsMode === 'akilli' || settings.gfxS === OTO) && kisilir() && state === 'game' && !editing && player && sahada()) kalite.kare(hamDt, Math.min(cap, displayHz));
+  requestAnimationFrame(frame); if (HZ.kare(now)) displayHz = HZ.hz; if (HZ.kesin > ekrHz) hzArt(HZ.kesin);
+  const cap = fpsSec(); if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; const isT = performance.now(); if (kisilir() && state === 'game' && !editing && player && sahada()) kalite.kare(hamDt, Math.min(cap, displayHz));
   renderer.shadowMap.needsUpdate = true; GOLGE.her = kaliteB.golge; GOLGE.tam = golgeSay++ % kaliteB.golge === 0;
   const dt = Math.min(clock.getDelta(), 0.05);
   if (state === 'lobby') updateLobby(dt);
@@ -1445,6 +1446,8 @@ function scopeUi() { const p = player; $('xh').style.display = !p || !p.alive ||
 let xhA = 0, xhT = 0; const xhAc = g => { xhA = Math.min(30, xhA + 11 + (GUNS[g]?.kick || 1) * 4); };
 function xhGap(sp) { const n = performance.now(); xhA *= Math.exp(-Math.min(.1, (n - xhT) / 1000) * 9); xhT = n; const g = Math.round(clamp(sp * (EK.H / 2) / Math.tan(camera.fov * Math.PI / 360), 3, 60) + xhA); if (g !== lastGap) { lastGap = g; $('xh').style.setProperty('--g', g + 'px'); } scopeUi(); }
 TUS.dinle('YakinArti', () => state === 'game' && OPTIK.adim(1)); TUS.dinle('YakinEksi', () => state === 'game' && OPTIK.adim(-1));
+const AKICI = CIHAZ.d === 0 ? 0 : 1, GFX_L = [AKICI, 2, 3, 4, 5]; // listedeki beş düzey: zayıf telefonda Akıcı en hafif düzeydir
+function hzArt(h) { ekrHz = h; store.set('ekranHz', h); applyQuality(); if (SAYFA?.acik === 'set' && setTab === 'grafik') SAYFA.ac('set'); }
 const HARITA = haritaKur({ $, nok, kutu, get NET() { return NET; }, get HALF() { return HALF; }, get HALFZ() { return HALFZ; }, player: () => player, taban: () => mapCv || (buildMapCanvas(), mapCv), ince: inceBuyuk, icerik: haritaIc, degisti: () => play('ui_tik', null, .5) });
 // iki haritanın ortak içeriği; aci: çizimin dönüşü (yazı ve numaralar dik kalır), b: ölçek, yazi: yer adı boyu
 function haritaIc(g, tx, tz, aci, b, yazi, mm) { const mmS = Math.abs(tx(1) - tx(0)), p = player.pos, dik = (x, z, f) => { g.save(); g.translate(tx(x), tz(z)); g.rotate(-aci); f(); g.restore(); };
@@ -1485,7 +1488,7 @@ $('panel').addEventListener('click', e => { if (e.target === $('panel')) closePa
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function openPause() { if (state !== 'game' && state !== 'spec') return; document.exitPointerLock?.(); openSettings(); }
 // ------------------------------------------------------------------ ayarlar ekranı (sekmeli, tasarımdaki düzen)
-let setTab = 'genel', displayHz = 60, installEvt = null;
+let setTab = 'genel', installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 const SLD = (k, label, min, max, step, fmt = v => (+v).toFixed(2)) => `<label>${label}: <b data-o="${k}">${fmt(settings[k])}</b></label><input type="range" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${settings[k]}">`;
 const TGL = (k, label, note = '') => `<div class="q"><div><b>${label}</b>${note ? `<small style="display:block;opacity:.7">${note}</small>` : ''}</div><button data-b="${k}" class="${settings[k] ? 'gold' : ''}">${settings[k] ? 'AÇIK' : 'KAPALI'}</button></div>`;
@@ -1495,10 +1498,10 @@ const getP = path => path.split('.').reduce((o, k) => o[k], settings);
 function setP(path, v) { const ks = path.split('.'), last = ks.pop(); ks.reduce((o, k) => o[k], settings)[last] = v; }
 // tasarımdaki satır: ad, değer, − kaydırıcı +
 const SROW = (path, label, max = 300) => { const v = getP(path); return `<div class="srow"><div class="sl"><span>${label}</span><b data-o2="${path}">${v}%</b></div><div class="sc"><button class="pm" data-pm="${path}" data-d="-1" aria-label="azalt">−</button><input type="range" min="1" max="${max}" step="1" value="${v}" data-p="${path}" data-max="${max}"><button class="pm" data-pm="${path}" data-d="1" aria-label="artır">+</button></div></div>`; };
-const TABS = [['genel', 'Genel'], ['paket', 'Paketler'], ['grafik', 'Grafik'], ['fps', 'FPS'], ['ses', 'Ses'], ['mikrofon', 'Mikrofon'], ['kontrol', 'Kontroller'], ['klavye', 'Klavye ve fare'], ['hassasiyet', 'Hassasiyet'], ['jiroskop', 'Jiroskop'], ['dil', 'Dil'], ['hesap', 'Hesap']];
+const TABS = [['genel', 'Genel'], ['paket', 'Paketler'], ['grafik', 'Grafik ve FPS'], ['ses', 'Ses'], ['mikrofon', 'Mikrofon'], ['kontrol', 'Kontroller'], ['klavye', 'Klavye ve fare'], ['hassasiyet', 'Hassasiyet'], ['jiroskop', 'Jiroskop'], ['dil', 'Dil'], ['hesap', 'Hesap']];
 const SC_KEYS = ['demir', 'kirmizi', 'holo', 'yan', 'x2', 'x3', 'x4', 'x6', 'x8'];
 function settingsHtml() {
-  const ctx = settings.gtab, lvK = ctx === 'lobi' ? 'gfxL' : 'gfxS', fpK = ctx === 'lobi' ? 'fpsL' : 'fpsS';
+  const ctx = settings.gtab;
   const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches;
   let framed = false; try { framed = window.top !== window; } catch { framed = true; }
   const ctxB = `<div class="row gsub">${[['savas', 'Savaş'], ['lobi', 'Lobi']].map(([k, n]) => `<button data-gtab="${k}" class="${ctx === k ? 'gold' : ''}">${n}</button>`).join('')}</div>`;
@@ -1519,16 +1522,13 @@ function settingsHtml() {
       ${TGL('gyroInvX', 'Yatay jiroskobu ters çevir')}${TGL('gyroInvY', 'Dikey jiroskobu ters çevir')}<div class="row"><button data-def="gx">VARSAYILANA DÖN</button></div>
       <p id="gyroInfo" style="font-size:14px;opacity:.8">${gyroInfo}</p><p style="font-size:14px">${performance.now() - gyroLast < 1500 ? '<b style="color:#6fdc7a">● Sensör çalışıyor</b>' : settings.gyroMode === 'kapali' ? '' : '<b style="color:#ffb347">● Sensörden veri gelmiyor: maçta telefonu oynat; gelmezse Safari ayarlarında Hareket ve Yön erişimini aç.</b>'}</p>`,
     grafik: `${PENCERE.html()}${ctxB}
-      <div class="shead">Grafik Tercihleri</div><div class="gcards">${Object.entries(GPREF).map(([k, v]) => `<button data-gp="${k}" class="gcard ${settings.gpref === k ? 'sel' : ''}"><b>${v[0]}</b>${v[1] != null ? `<small>${DUZEY[v[1]].ad} · ${v[2]} FPS</small>` : '<small>kendin seç</small>'}</button>`).join('')}</div>
-      <div class="shead">Grafikler</div><div class="opts">${[[OTO, 'Otomatik'], ...DUZEY.map((d, i) => [i, d.ad])].map(([i, n]) => `<button data-gl="${i}" class="${settings[lvK] === i ? 'gold' : ''}">${n}</button>`).join('')}</div>
-      <small style="opacity:.7">${settings[lvK] === OTO ? `Otomatik: bu cihazda şu an <b>${DUZEY[gfxDuzey(ctx)].ad}</b> (${esc(CIHAZ.neden)}). Kare hızı düşerse çözünürlük kısılır; yavaşlama uzun sürerse (ısınma) bir kademe iner.` : settings[lvK] === ULTRA ? 'Ultra HD: özgün kalite, ekranın tam çözünürlüğü. Hiçbir şey kendiliğinden kısılmaz; telefon ısınabilir.' : `${DUZEY[settings[lvK]].ad}: ${DUZEY[settings[lvK]].hdr ? 'zengin ışık ve renk; ' : ''}seçtiğin düzey değişmez. Akıllı kare hızında yalnız çözünürlük geçici olarak kısılır.`} Doku boyu bir sonraki maçta değişir.</small>
+      <div class="shead">FPS</div><div class="opts">${FPS.filter(f => f <= enFps()).map(f => `<button data-fr="${f}" class="${fpsSec(ctx) === f ? 'gold' : ''}">${f} FPS</button>`).join('')}</div>
+      <div class="shead">Grafik</div><div class="opts">${GFX_L.filter(i => i <= duzeySinir(fpsSec(ctx))).map(i => `<button data-gl="${i}" class="${(gfxDuzey(ctx) < 2 ? AKICI : gfxDuzey(ctx)) === i ? 'gold' : ''}">${DUZEY[i].ad}</button>`).join('')}</div>
+      <small style="opacity:.7">${enFps() > 60 ? '90 FPS\'te HD\'ye, 120 FPS\'te Dengeli\'ye kadar grafik seçilir; daha yükseği için FPS\'i düşür. ' : ''}Seçtiğin FPS ve grafik kendiliğinden değişmez; telefon çok zorlanırsa yalnız çözünürlük kısa süre azalır (Ultra HD hariç). Doku boyu bir sonraki maçta değişir.</small>
       <div class="shead">Stil</div><div class="stils">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
       <div class="shead">Özelleştir</div>${SLD('bright', 'Parlaklık', 0.6, 1.8, 0.05, pct)}${SLD('viewDist', 'Görüş mesafesi', 0.5, 1.5, 0.05, pct)}${SLD('fovT', 'Görüş açısı (3. şahıs)', 70, 95, 1, v => Math.round(v) + '°')}${SLD('fovF', 'Görüş açısı (1. şahıs)', 80, 103, 1, v => Math.round(v) + '°')}
       ${TGL('bellek', 'Yüksek bellek tasarrufu', 'Oyun maça girerken kapanıyorsa aç; dokular küçülür. Oyun yeniden açılınca uygulanır')}${TGL('shadows', 'Gölgeler')}${TGL('aa', 'Kenar yumuşatma', 'Değişiklik sayfa yeniden açılınca uygulanır')}
       <div class="row" style="justify-content:center"><button data-greset="1">GRAFİKLERİ SIFIRLA</button></div>`,
-    fps: `${ctxB}<div class="shead">Kare Hızı <small style="opacity:.7;font-weight:500">(${window.SC_VSYNC === false ? 'VSync kapalı: bütün seçenekler açık' : `yalnız ekranın desteklediği seçenekler açık · ekran ~${displayHz} Hz`})</small></div><div class="opts">${FPS_O.map(([f, n]) => `<button data-fr="${f}" class="${settings[fpK] === f ? 'gold' : ''}" ${f > displayHz + 5 ? 'disabled' : ''}>${n}</button>`).join('')}</div>
-      <div class="shead">Kare Hızı Ayarlama</div><div class="opts">${[['manuel', 'Manuel Ayarla'], ['akilli', 'Akıllı Ayarla']].map(([v, n]) => `<button data-s="fpsMode" data-v="${v}" class="${settings.fpsMode === v ? 'gold' : ''}">${n}</button>`).join('')}</div>
-      <small style="opacity:.7">Akıllı: kare hızı düşerse ya da cihaz ısınıp yavaşlarsa çözünürlük geçici olarak düşürülür. Otomatik grafikte düzey de bir kademe inebilir; Ultra seçiliyken hiçbir şey kısılmaz. 90 ve 120, ancak ekran bu hızda yenileniyorsa açılır.${displayHz < 85 ? ' Ekranın 90/120 Hz ise cihazın ekran ayarlarından yüksek yenileme hızını aç; seçenek birkaç saniyede kendiliğinden açılır.' : ''}</small>`,
     dil: `<div class="shead">Oyun dili</div><div class="opts"><button class="gold">Türkçe</button></div><p class="mut">Oyun şu an yalnız Türkçe. Başka dil eklenmedi.</p>`,
     yonetim: YON.html(), mikrofon: mikrofonHtml(),
     genel: `${gorIzin() ? TGL('gorme', 'Görme', 'Yalnız yetkili hesapta. Yakındaki kişiler açıktaysa yeşil, engelin arkasındaysa kırmızı boyanır. Uzaklık ve otomatik nişan ayarı: maçta iki parmakla iki kez dokun, ortada kart açılır') : ''}${TGL('hideHelmet', 'Kaskı gizle', 'Kask kafada görünmez, koruması devam eder')}${TGL('aimAssist', 'Nişan yardımı', 'Nişangâh düşmanın üstündeyken bakış yavaşlar. Mermiyi yönlendirmez')}${TGL('autoPick', 'Otomatik eşya toplama')}${TGL('autoHelmet', 'Daha iyi kaskı otomatik tak')}
@@ -1577,9 +1577,8 @@ function bindSettings(b, rerender) {
   for (const t of b.querySelectorAll('[data-s]')) t.onclick = async () => { const k = t.dataset.s; const v = t.dataset.v; settings[k] = isNaN(+v) ? v : +v; if (k === 'gyroMode' && v !== 'kapali') await enableGyro(true); saveSet(); applySettings(); rerender(); };
   const ctxK = (a, b2) => settings.gtab === 'lobi' ? a : b2;
   for (const t of b.querySelectorAll('[data-gtab]')) t.onclick = () => { settings.gtab = t.dataset.gtab; saveSet(); rerender(); };
-  for (const t of b.querySelectorAll('[data-gp]')) t.onclick = () => { const k = t.dataset.gp, v = GPREF[k]; settings.gpref = k; if (v[1] != null) { settings[ctxK('gfxL', 'gfxS')] = v[1]; settings[ctxK('fpsL', 'fpsS')] = Math.min(v[2], FPS_O.filter(f => f[0] <= displayHz + 5).pop()[0]); } saveSet(); applySettings(); rerender(); };
-  for (const t of b.querySelectorAll('[data-gl]')) t.onclick = () => { settings[ctxK('gfxL', 'gfxS')] = +t.dataset.gl; settings.gpref = 'ozel'; saveSet(); applySettings(); rerender(); };
-  for (const t of b.querySelectorAll('[data-fr]')) t.onclick = () => { settings[ctxK('fpsL', 'fpsS')] = +t.dataset.fr; settings.gpref = 'ozel'; saveSet(); rerender(); };
+  for (const t of b.querySelectorAll('[data-gl]')) t.onclick = () => { settings[ctxK('gfxL', 'gfxS')] = +t.dataset.gl; saveSet(); applySettings(); rerender(); };
+  for (const t of b.querySelectorAll('[data-fr]')) t.onclick = () => { const f = +t.dataset.fr; settings[ctxK('fpsL', 'fpsS')] = f; settings[ctxK('fpsLO', 'fpsSO')] = f === enFps(); saveSet(); applySettings(); rerender(); };
   for (const t of b.querySelectorAll('[data-stil]')) t.onclick = () => { settings.stil = t.dataset.stil; saveSet(); applySettings(); rerender(); };
   for (const t of b.querySelectorAll('[data-greset]')) t.onclick = () => { Object.assign(settings, GFX_DEF); saveSet(); applySettings(); rerender(); };
   $('openEd')?.addEventListener('click', openEditor);
@@ -1987,7 +1986,7 @@ function macaDon() { const m = MC.cevrim && MC.don(); if (!m || state !== 'lobby
   panel(`<h2>MAÇIN DEVAM EDİYOR</h2><p>${MODLAR[m.mod]?.[0] || ''} maçından çıktın ama maç hâlâ sürüyor. Kaldığın yerden devam edebilirsin. Lobiyi seçersen maçtan ayrılırsın.</p><div class="row"><button id="mdA">LOBİ</button><button class="gold" id="mdD">MAÇA TEKRAR GİR</button></div>`);
   $('mdA').onclick = () => { MC.birak(); closePanel(); }; $('mdD').onclick = () => { closePanel(); MC.donT = true; macaGir(); }; }
 // ------------------------------------------------------------------ başlangıç
-const bellekDuzeyi = () => bellekKur(settings.bellek || DUZEY[gfxDuzey('savas')].doku > 1 || (navigator.deviceMemory || 8) <= 3 ? 2 : TOUCH || TEST && location.search.includes('telefon') ? 1 : 0, gfxSec('savas') === ULTRA);
+const bellekDuzeyi = () => bellekKur(settings.bellek || DUZEY[gfxDuzey('savas')].doku > 1 || (navigator.deviceMemory || 8) <= 3 ? 2 : TOUCH || TEST && location.search.includes('telefon') ? 1 : 0, gfxDuzey('savas') === ULTRA);
 async function boot() {
   if (BEKCI.coktu && !settings.bellek) { settings.bellek = true; store.set('ayarlar', settings); }
   bellekDuzeyi();

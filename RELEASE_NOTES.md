@@ -1,3 +1,12 @@
+# SON CEPHE 47.0-1 – Yenilikler
+
+- Grafik ve FPS tek sayfada. Yalnız 30, 45, 60, 90 ve 120 FPS ile Akıcı, Dengeli, HD, HDR ve Ultra HD var.
+- FPS, ekranın en yüksek hızıyla kendiliğinden başlar ve düşürülmez. Ekranın desteklemediği hızlar listede çıkmaz.
+- 90 FPS'te HD'ye, 120 FPS'te Dengeli'ye kadar grafik görünür; 60 ve altında hepsi.
+- "Otomatik", "Manuel Ayarla", "Akıllı Ayarla" ve grafik tercih kartları kalktı.
+- Android uygulaması ekranın en yüksek hızını (en çok 120) telefondan ister. Bunun için yeni APK gerekir.
+- "Stil" seçenekleri yeniden çalışıyor (43'ten beri görüntüye uygulanmıyordu).
+
 # SON CEPHE 46.0-1 – Yenilikler
 
 - Lobi: iPhone'da soldaki ve sağdaki boşluk kapandı. Çentiğin olmadığı yanda butonlar ve arkadaş sayfası ekranın kenarına yaklaşır, çentikli yanda yalnız çentiği geçecek kadar pay kalır. Harita, ayarlar, envanter ve öteki tam ekran sayfalar da aynı payı kullanır. Maç ekranı ve Android değişmedi.

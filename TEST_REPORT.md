@@ -2,6 +2,13 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 47
+
+- Grafik ve FPS sayfası, taklit edilen 60 / 90 / 120 Hz ekranda: 10/10, 11/11, 11/11 (seçenekler, kendiliğinden en yüksek FPS, seçimin yeniden açılınca kalması, stil).
+- Düzeye göre çözünürlük (ekran yoğunluğu 2 ve 3): geçti. Maç içinde 30/45/60 FPS sınırı: geçti.
+- Telefon ölçümünün yeni alanları: 5/5. Lobi 20/20, maç ekranı 3/3, kenar boşlukları 8/8 ve 7/7, çentik 12/12, arkadaş izleme 26/26, bilgisayar 34/34, uygulama paketi 11/11.
+- Denenmeyenler: Android'in 90/120 Hz isteği yalnız derlendi, gerçek telefonda denenmedi. iPhone'da denenmedi.
+
 ## Sürüm 46
 
 | Test | Sonuç |

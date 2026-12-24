@@ -2,6 +2,11 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 47
+
+- Görüntü stili: uygulayan satır bir açıklamanın içinde kalmıştı, 43'ten beri çalışmıyordu.
+- Maç ilerledikçe ağırlaşma: 4 dakikalık yoğun oyundan sonra bilgisayarda kare işi 5,7 → 7,3 ms (40 kişi yakındayken). Telefonda görülen 4 kat artışı açıklayan bir birikme bulunmadı. Telefonun ısınıp yavaşladığını ayırmak için ölçümlere sabit bir hesabın süresi (`hiz`) ve maçın kaçıncı saniyesi (`mac`) eklendi.
+
 ## Sürüm 46
 
 - iPhone yatayda çentik payını iki yana da verir; menüler bu payı iki yanda da kullandığı için boşluk kalıyordu. Çentiğin hangi yanda olduğu telefonun yönünden bulunuyor (`kenar.js`, `stil46.css`).
