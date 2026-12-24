@@ -15,7 +15,7 @@ export const HARITALAR = {
     haric: ['Kopek', 'Harabe_Apt_1', 'Harabe_Apt_2', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1', 'Helikopter_Enkaz_1', 'Ucak_Parca_1', 'Kum_Torbasi_Siper_1', 'ZirhliArac', 'Toros', 'HiperAraba', 'Motosiklet', 'NakliyeUcagi', 'Helikopter', 'Traktor', 'Uzak', 'Ganimet_Sandigi', ...['Agac', 'Askeri', 'Bitki', 'Doga', 'Esya', 'Mobilya', 'Sokak', 'Yikinti'].map(k => 'Kit_' + k)] } };
 HARITALAR.ambar = { ...HARITALAR.arena, m: M3, ad: 'Ambar', boy: '4’e 4', kisa: 'Silahlar masalarda, AWM ortada · ölen yeniden doğar · 30 öldürmeye ulaşan kazanır', acik: '4’e 4 · küçük kapalı ambar · ölünce yeniden doğulur · 30 öldürmeye ulaşan takım kazanır', img: 'img/harita_ambar.jpg', WORLD: M3.WORLD, HALFZ: M3.HALFZ, sis: 1.6, zemin: '#23282b', yukle: 'Ambar' };
 let A = 'sehir';
-export const haritaTemiz = a => HARITALAR[a] ? a : 'sehir';
+export const haritaTemiz = a => typeof a === 'string' && Object.hasOwn(HARITALAR, a) ? a : 'sehir';
 export const haritaAc = a => { A = haritaTemiz(a); return HARITALAR[A]; };
 export const haritaAdi = () => A, haritaBilgi = () => HARITALAR[A];
 export const SEHIR = new Proxy({}, { get: (_, k) => HARITALAR[A].m[k], has: (_, k) => k in HARITALAR[A].m });

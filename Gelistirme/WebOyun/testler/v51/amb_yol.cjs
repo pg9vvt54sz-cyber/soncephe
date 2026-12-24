@@ -1,0 +1,1 @@
+const H=require('/tmp/claude-0/s/063057783081/scratchpad/v46/t/ambar_h.cjs')();for(const [x,z] of [[23,1.7],[25,7],[25,3.5],[24,1.7],[-25,-7]]){const r=H.yol(x,z,x>0?-6:6,3);console.log(x,z,JSON.stringify(r).slice(0,300));}

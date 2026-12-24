@@ -421,6 +421,14 @@ function yapiKur(ekM) { const M = { ...ekM, beton: () => new THREE.MeshStandardM
 const PF = 57.5;
 function parcaAl(x, z, B) { const i = Math.floor((x + D.HALF) / B), j = Math.floor((z + D.HALF) / B), k = B + ':' + i + ':' + j; let p = parcalar.get(k); if (!p) parcalar.set(k, p = { x0: i * B - D.HALF, z0: j * B - D.HALF, B, L: [] }); return p; }
 function ekle(p, o, a, b, golge) { o.visible = false; o.castShadow = false; D.grup.add(o); const k = { o, a, b, g: golge }; p.L.push(k); return k; }
+// Yakın parçada her örnek kendi uzaklığına göre çizilir: parçanın bir ucundaki araç enkazı yakında diye öteki uçtaki on tanesi de tam ayrıntıyla çizilmez. Sınırlar parçalarla aynıdır (MES.Y, MES.O).
+function bolukYap(m, O, a) { const r = Math.hypot(m.boy.x, m.boy.z) / 2; return { O, X: a.map(it => [it[0], it[2], r * Math.max(it[4], 1)]), T: m.sev.map(s => (s.geo.index ? s.geo.index.count : s.geo.attributes.position.count) / 3), s: new Uint8Array(a.length).fill(9), E: null }; }
+function bolukSil(b) { if (!b.E) return; for (const e of b.E) if (e) { D.grup.remove(e); e.dispose(); } b.E = null; b.s.fill(9); }
+const _b4 = new THREE.Matrix4(), _bc = new THREE.Color();
+function boluk(p, b, cx, cz, cy, YAK, d) { const n = b.X.length, q = d / YAK >= MES.O ? 2 : d / YAK >= MES.Y ? 1 : 0; let fark = 0, kaz = 0; const S = b.y ||= new Uint8Array(n); for (let i = 0; i < n; i++) { const [x, z, r] = b.X[i], u = Math.max(0, Math.hypot(x - cx, z - cz, cy) - r - (b.s[i] === 9 ? 0 : 1.5)) / YAK, s = Math.max(q, u < MES.Y ? 0 : u < MES.O ? 1 : 2); S[i] = s; kaz += b.T[q] - b.T[s]; if (s !== b.s[i]) fark = 1; }
+  if (q === 2 || kaz < 1200) { bolukSil(b); return; }
+  if (fark || !b.E) { b.E ||= [null, null, null]; b.s.set(S); for (let s = 0; s < 3; s++) { let k = 0; for (let i = 0; i < n; i++) if (S[i] === s) k++; let e = b.E[s]; if (!k) { if (e) e.visible = false; if (e) e.count = 0; continue; } if (!e) { const o = b.O[s]; e = b.E[s] = new THREE.InstancedMesh(o.geometry, o.material, n); e.receiveShadow = o.receiveShadow; e.userData.ad = o.userData.ad; e.setColorAt(0, _bc.set(1, 1, 1)); D.grup.add(e); e.updateWorldMatrix(false, false); } k = 0; for (let i = 0; i < n; i++) if (S[i] === s) { b.O[0].getMatrixAt(i, _b4); e.setMatrixAt(k, _b4); b.O[0].getColorAt(i, _bc); e.setColorAt(k++, _bc); } e.count = k; e.instanceMatrix.needsUpdate = e.instanceColor.needsUpdate = true; e.computeBoundingSphere(); } }
+  for (const o of b.O) o.visible = false; for (const e of b.E) if (e) { e.visible = e.count > 0; e.castShadow = q === 0 && d < MES.G; } }
 // ev ağları akıştan gelir: yakındaki parçanın ayrıntılı evleri yüklenir, uzaklaşınca bellekten silinir
 export const EV_MES = () => MES.U;
 export function evParca(i, j) { return parcaAl(i * PB - D.HALF + 1, j * PB - D.HALF + 1, PB); }
@@ -434,7 +442,7 @@ function parcalariKur(evler) { const m4 = new THREE.Matrix4(), q = new THREE.Qua
       ilk.instanceMatrix.needsUpdate = true; ilk.instanceColor.needsUpdate = true; ilk.computeBoundingSphere();
       const pay = sv => { const im = yap(sv); im.instanceMatrix = ilk.instanceMatrix; im.instanceColor = ilk.instanceColor; if (sv.geo === m.sev[0].geo) im.boundingSphere = ilk.boundingSphere; else im.computeBoundingSphere(); return im; };
       const golge = m.boy.y > 0.5 && m.kit !== 'Bitki' && m.kit !== 'Mobilya';
-      if (m.buyuk) { ekle(p, ilk, 0, MES.Y, true).m = m; ekle(p, pay(m.sev[1]), MES.Y, MES.O, false); ekle(p, pay(m.sev[2]), MES.O, Infinity, false); }
+      if (m.buyuk) { const k = ekle(p, ilk, 0, MES.Y, true); k.m = m; const o1 = pay(m.sev[1]), o2 = pay(m.sev[2]); ekle(p, o1, MES.Y, MES.O, false); ekle(p, o2, MES.O, Infinity, false); if (a.length > 1) (p.BL ||= []).push(bolukYap(m, [ilk, o1, o2], a)); }
       else if (m.uzak) { ekle(p, ilk, 0, MES.A, true); let u = uzakAgac.get(p); if (!u) uzakAgac.set(p, u = { mat: m.uzak.mat, g: [] }); for (let i = 0; i < a.length; i++) { ilk.getMatrixAt(i, m4); const g = m.uzak.geo.clone().applyMatrix4(m4); for (const n of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(n)) g.deleteAttribute(n); u.g.push(g); } }
       else ekle(p, ilk, 0, m.gor === 0 ? MES.K : m.gor === 1 ? MES.E : Infinity, golge); } }
   for (const [p, u] of uzakAgac) { const me = new THREE.Mesh(mergeGeometries(u.g, false), u.mat); for (const g of u.g) g.dispose(); me.userData.ad = 'uzak-agac'; ekle(p, me, MES.A, Infinity, false); } }
@@ -445,7 +453,7 @@ export function guncelle(dt, cam, t, isik) { lodT -= dt;
   if (lodT <= 0) { lodT = 0.2; for (const m of MODELLER.values()) if (m?.buyuk) m.yd = Infinity; const cx = cam.position.x, cy = Math.max(0, cam.position.y - 25), czz = cam.position.z, uzakS = Math.min(500, cam.far + 20) /* 500 m'den uzaktaki ev ve eşya hiç çizilmez, yaklaşınca yüklenir */, YAK = Math.max(1, Math.min(2.2, cam.buyut || 1)); // YAK: dürbünle bakarken uzaktaki yapı yakındaki ayrıntısıyla çizilir (görüş dar olduğu için parça sayısı azdır)
     for (const p of parcalar.values()) { const dx = Math.max(p.x0 - cx, 0, cx - p.x0 - p.B), dz = Math.max(p.z0 - czz, 0, czz - p.z0 - p.B), d = Math.hypot(dx, dz, cy), gz = d < uzakS;
       if (d > uzakS + 80) { if (p.gpu && (p.uz = (p.uz || 0) + 1) > 30) { p.gpu = 0; for (const k of p.L) { if (k.o.isInstancedMesh) k.o.dispose(); else if (k.o.userData.ad === 'uzak-agac' || k.o.userData.ev) k.o.geometry.dispose(); } } } else { p.uz = 0; if (gz) p.gpu = 1; } // sisin ötesindeki bölgenin tamponları ekran kartından atılır; yaklaşınca kendiliğinden geri yüklenir
-      for (const k of p.L) { k.o.visible = gz && d / YAK >= k.a && d / YAK < k.b; if (k.g) k.o.castShadow = d < MES.G; if (k.m && d < k.m.yd) k.m.yd = d; } } }
+      for (const k of p.L) { k.o.visible = gz && d / YAK >= k.a && d / YAK < k.b; if (k.g) k.o.castShadow = d < MES.G; if (k.m && d < k.m.yd) k.m.yd = d; } if (p.BL) for (const b of p.BL) if (gz) boluk(p, b, cx, czz, cy, YAK, d); else bolukSil(b); } }
   efU.uT.value = t; efU.uIsik.value = isik; ruzgarU.value = t; }
 
 // şehir dökümü (test/araç): Unity tarafı aynı şehri bu veriden kurar
@@ -474,7 +482,7 @@ function efektKur() { const kare = () => { const g = new THREE.InstancedBufferGe
       fragmentShader: `uniform float uT,uIsik;varying vec2 vU;varying float vL,vS,vD;${GLG}void main(){float d=length(vU-.5)*2.;float n=fb(vU*3.+vec2(vS,vS*1.7-uT*.12));float a=smoothstep(1.,.25,d+(n-.5)*.7)*smoothstep(0.,.1,vL)*(1.-smoothstep(.5,1.,vL))*.62;vec3 c=mix(vec3(.05,.045,.04),vec3(.34,.33,.32),vL)*(.35+.65*uIsik)*(.8+.4*n);a*=1.-smoothstep(260.,420.,vD);gl_FragColor=vec4(c,a);}` });
     const me = new THREE.Mesh(g, m); me.frustumCulled = false; me.renderOrder = 5; D.grup.add(me); } }
 // lamba ampulleri: tek örneklenmiş ağ; açık/kapalı rengi yalnız durum değişince yazılır
-function lambaKur() { const L = D.lamps; if (!L.length) return; lambaIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 8, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }), L.length); const m4 = new THREE.Matrix4(), c = new THREE.Color(0x222222);
+function lambaKur() { const L = D.lamps; if (!L.length) return; lambaIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.16, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff }), L.length); const m4 = new THREE.Matrix4(), c = new THREE.Color(0x222222);
   L.forEach((l, i) => { m4.makeTranslation(l.pos.x, l.pos.y, l.pos.z); lambaIM.setMatrixAt(i, m4); lambaIM.setColorAt(i, c); }); lambaIM.frustumCulled = false; D.grup.add(lambaIM); lambaAcik = null; }
 export function lambaRenk(acik) { if (!lambaIM || acik === lambaAcik) return; lambaAcik = acik; const c = new THREE.Color(); D.lamps.forEach((l, i) => lambaIM.setColorAt(i, c.setHex(acik && !l.broken ? 0xffc27a : 0x222222))); lambaIM.instanceColor.needsUpdate = true; }
 

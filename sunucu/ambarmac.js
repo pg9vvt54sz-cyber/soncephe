@@ -4,7 +4,7 @@
 'use strict';
 const HIZ = Math.max(1, +process.env.ARENA_HIZ || 1), SN = { bekle: Math.min(12, +process.env.BEKLE_SN || 12), don: 6 / HIZ, oyna: +process.env.AMBAR_SURE || 900, ara: 5 / Math.min(HIZ, 2.5), son: 12 };
 const HEDEF = +process.env.AMBAR_HEDEF || 30, DOGUM = 4, KORUMA = 2.5, YENILE = 4 /* sn: hasar almadan geçen süre */, CAN_HIZ = 25 /* can / sn */;
-const KAP = { M1911: 70, VZ61: 160, R870: 40, M16: 162, AKM: 162, M416: 172, AUG: 162, Groza: 162, M60: 240, KSR29: 42, AWM: 15 }, TURDES = { M416: ['M416', 'M16', 'AUG'], AKM: ['AKM', 'M60', 'Groza'], KSR29: ['KSR29', 'AWM'] }; // masadaki mermi kutusu o çapı kullanan bütün silahları doldurur
+const KAP = { M1911: 70, Uzi: 165, UMP: 162, R870: 40, M16: 162, AKM: 162, M416: 172, AUG: 162, Groza: 162, M249: 240, Kar98: 42, M24: 42, AWM: 15 }, TURDES = { M416: ['M416', 'M16', 'AUG', 'M249'], AKM: ['AKM', 'Groza', 'Kar98', 'M24'], UMP: ['UMP', 'M1911'] }; // masadaki mermi kutusu o çapı kullanan bütün silahları doldurur
 const YOL = [[[-20.6, -14], [-12, -14.6], [-1.4, -12.6]], [[-19.8, 0], [-15.2, -10.4], [-3.4, -8.6]], [[-19.8, 0], [-14.6, 1.5], [-6.4, 2.4]], [[-20.6, 14], [-16.6, 13.4], [-9, 8.9], [-1, -5.4]], [[-20.6, 14], [-12, 14.6], [-5.4, 15.4]]], sec = L => L[Math.random() * L.length | 0];
 module.exports = ArenaMac => class AmbarMac extends ArenaMac {
   ayar() { return { SN, KISI: 4, SURE: SN.oyna, YOL, hr: 'ambar' }; }

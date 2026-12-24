@@ -3,9 +3,7 @@
 ## Silah modelleri (opengameart.org)
 | Oyundaki ad | Kaynak | Yapan | Lisans |
 |---|---|---|---|
-| M60 | https://opengameart.org/content/m60-machine-gun | mightydinosaurcol | CC-BY 4.0 |
-| Skorpion vz. 61 | https://opengameart.org/content/submachine-gun-scorpion-inspired | kutejnikov | CC-BY 4.0 |
-| KSR-29 | https://opengameart.org/content/sniper-rifle-ksr-29 | taradavies | CC0 |
+| M416, AKM, M16, AUG, Groza, M249, Uzi, UMP45, Kar98k, M24 | Tripo Studio ile üretildi, oyuna uyarlandı | SON CEPHE | – |
 | Remington 870 | https://opengameart.org/content/shotgun-1 | mikemoon | CC0 |
 | M1911 | https://opengameart.org/content/pistol-5 | loafbrr_1 | CC0 |
 | AWM (L115A3) | https://opengameart.org/content/ultimate-low-poly-guns | Pichuliru | CC-BY 4.0 (dürbünü çıkarıldı, ray ve ayrı şarjör eklendi, yeniden kaplandı) |
@@ -319,3 +317,28 @@ UC jetonları, paket görselleri, RP ve Mağaza simgeleri kodla çizilmiş özg�
 - Araç içleri (gösterge, direksiyon, koltuklar): araç ölçülerine göre kodla modellenmiş özgün çalışmalar.
 - Direksiyon ve gidondaki marka simgeleri: simple-icons paketi (simge dosyaları CC0). https://simpleicons.org  Marka adları ve logolar kendi sahiplerinin tescilli markalarıdır; SON CEPHE bu markalarla bağlantılı değildir. Tek ayardan kapatılabilir (`kokpit.js`, `MARKA_ACIK`).
 - Turbo, yol ve görünüm değiştirme sesleri; turbo ışığı ve rüzgâr çizgileri: kodla üretilmiş özgün çalışmalar.
+
+## Destansı kıyafetler (sürüm 50)
+
+- Firavun Zırhı (`img/kostum/firavun*`): bu oyun için Tripo ile üretilen model; oyunun iskeletlerine oturtma, sadeleştirme, boyama ve kumaş hareketi kendi yapımımız. Eldivenlerin el biçimi MakeHuman (CC0). "Firavun Selamı" oyundaki mevcut iki hareket kaydından kuruldu.
+- Mavi Mumya, Sarı Mumya, Beyaz Mumya ve Köpekbalığı Takımı (`img/kostum/`): SON CEPHE için kodla modellenmiş özgün çalışmalar. Sargı, zırh parçaları, tüyler, kapüşon, desenler ve dokular kendi yapımımızdır; başka bir oyunun dosyası, logosu veya markası kullanılmamıştır.
+- Kıyafetlerin altındaki insan gövdesi ölçüsü: MakeHuman temel ağı, CC0 1.0. http://www.makehumancommunity.org
+
+## Silah, bomba, bıçak ve araç efektleri (sürüm 50)
+
+- Öldürme efektlerinin, desenlerin ve ölüm kutularının amblem ve parça çizimleri (`glif50.js`): Game-icons.net, Creative Commons Atıf 3.0 (CC BY 3.0). https://game-icons.net · https://creativecommons.org/licenses/by/3.0/ Simgeleri yapanlar: Lorc, Delapouite, Carl Olsen, Skoll, Aussiesim, Caro Asercion, DarkZaitzev, sbed, Cathelineau, Faithtoken, Willdabeast. Yapılan değişiklik: çizimler sadeleştirilip çokgene çevrildi, renklendirildi, hareket ve kutu biçimi eklendi.
+- Efekt hareketleri, desen dokuları, kutu gövdeleri ve kutu hareketleri: SON CEPHE için kodla üretilmiş özgün çalışmalar.
+- Buz Diyarı (M416, AKM) ve Maskara (M416) vitrin desenleri: silaha takılan buz kristalleri, soytarı maskesi ve külahlar (`desenek50.js`), üç boyutlu öldürme sahneleri (`vitrin50.js`), ölüm kutuları ve bu desenlere ait altı amblem çizimi SON CEPHE için elle ve kodla yapılmış özgün çalışmalardır; başka bir oyunun dosyası, logosu ya da çizimi kullanılmamıştır.
+
+## Kapılar (sürüm 50)
+
+- Ahşap kapı sesleri ve metal mandal (`s/kapi_ahsap_*.mp3`, `s/kapi_metal_*.mp3` içinde): "RPG sounds", Kenney Vleugels (www.kenney.nl), CC0 1.0. https://opengameart.org/content/50-rpg-sound-effects
+- Metal kapının gıcırtısı ve çarpması: "Door Open, Door Close Set", qubodup, CC0 1.0. https://opengameart.org/content/door-open-door-close-set Yapılan değişiklik: kesildi, tonu ve tınısı değiştirildi, seslerle birleştirildi.
+- Kapı modelleri, dokuları ve düğme simgeleri: SON CEPHE için kodla üretilmiş özgün çalışmalar.
+- "İlk yardım" ve "Yardım edin" sözleri (`s/ilk_yardim_*.mp3`, `s/yardim_et_*.mp3`): Piper `tr_TR-fahrettin-medium` sesiyle üretildi; ses verisi NabuCasa voice-datasets, CC0. https://github.com/NabuCasa/voice-datasets
+
+## Profil salonu (v50)
+- `s/salon/salon_sakin.mp3`: “Chill lofi inspired”, omfgdude (OpenGameArt), CC0. 24 saniyelik döngüye kısaltıldı.
+- `s/salon/salon_neon.mp3`: “Cyberpunk Moonlight Sonata”, Joth (OpenGameArt), CC0. 27 saniyelik döngüye kısaltıldı.
+- `s/salon/salon_ritim.mp3`: “Next to You”, Joth (OpenGameArt), CC0. 21 saniyelik döngüye kısaltıldı.
+- `img/salon/*.webp` (göl ve dağ manzarası, taş zemin) ile profil sayfasındaki simge ve çizimler: kendi üretimimiz.

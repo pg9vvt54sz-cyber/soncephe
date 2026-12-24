@@ -442,6 +442,18 @@ Tamamlandı: kendiliğinden silah alma, aynı silahtan iki tane, birleşik ölü
 ## Sürüm 44
 Tamamlandı: özel oda sistemi (`oda.js`, `odaui.js`), 4'e 4 Ambar haritası (`ambarplan.js`, `ambar.js`, `ambarmac.js`), mini haritada uçak yolu (`rota.js`) ve belirgin alan çizgileri, yavaşlatılmış botlar, sabit sol üst satırlar, iyileştirme seçme oku (`iyisec.js`), tek mesaj satırı, gece sıfırlanan Global sohbet, sormadan ayrılma. Ambar kendi kodumuz ve oyunun mevcut dokularıyla yapıldı; Tripo kredisi harcanmadı.
 
+## Sürüm 50
+
+On yeni silah modeli ve altı karaktere ayrı tutuş, mermi türleri, dürbün görünümleri ve kuralları (`durbunray.js`, `optik50.js`), her desene kendi isabet/öldürme efekti ve ölüm kutusu (`efekt50*.js`, `kutu50.js`, `desen50.js`, `vitrin50.js`), kafa vuruşu sesi, destansı kıyafetler (`kostum50.js`), göz butonu (`gozbak.js`), araç camları (`arabacam.js`) ve bitmeyen turbo.
+
+Kayıtlı bütün istekler tek tek denetlendi; eksik çıkanlar yapıldı: yaralının yardım çağrısı, hazır ol düğmesi, uygulama yeniden açılınca takıma dönüş, omuz ve kamera uzaklığı ayarı, kişi başı ses düzeyi, sessiz çömelme, Türkçe "ilk yardım" sesi, açılır kapanır kapılar (`kapi50.js`: şehirde 14.443, vadide 991, Kum Kale'de 4 kapı).
+
+Profil sayfası araba salonu düzeninde (`profil50.js`, sunucuda `salon.js`). Firavun Zırhı siyah-altın, Firavun Selamı ve üç seviye çanta. Hareketler 52 durumda ölçüldü ve düzeltildi. Çizim yükü azaltıldı (`hafif50.js`, `golge.js`): üçgen sayısı şehirde %47, vadide %48 az.
+
+Tripo harcaması 1.980 / 2.000 krediye ulaştı; yeni model üretilemez.
+
+Açık işler: botların merdiven kullanması ve zıplaması; silahsız yatarken gövdenin 11-17 cm yere girmesi; araca binerken ilk karede sıçrama; çömelip yana ve geriye yürürken hafif ayak kayması; iPhone'da ekran kartı yükü (telefon ölçümü bekleniyor); tünel, tank topu, kullanılabilir helikopter ve uçak; RP, Mağaza ve etkinlik içerikleri; gerçek ödeme bağlantısı. Gerçek telefonda denenmedi. Bu değişiklikler Unity projesinde yok.
+
 ## Sürüm 49
 
 Kırmızı bölge (`sunucu/kirmizi.js`, `kirmizi.js`), 7. dakikada başlayan alan, Ambar'da çanta ve dürbün, sağda mesaj kartı, turbo ve araçta iyileşme, katı ağaçlar ve siper taşları, yeni yüzeyler ve sesler, yeni rozet ve çerçeveler (sezon plakalı), Fatih girişi (`fatihgir.js`), yeni lobi, envanter ve isim kutuları, UC paketleri (`sunucu/uc.js`, `uc.js`: talep → yönetici onayı → yükleme), RP, Mağaza ve etkinlik yer tutucuları. 

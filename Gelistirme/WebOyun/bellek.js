@@ -7,13 +7,15 @@ import { AZ } from './akis.js';
 
 // düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
 const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];
-const YAKIN = /^(Erkek|Askim|Can|Mert|Elif|M416|AKM|Tererist|Techizat|Kask|M1911|M16|VZ61|R870|M60|KSR29|AUG|Groza|AWM|Bicak|Durbunler)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
+const YAKIN = /^(Erkek|Askim|Can|Mert|Elif|M416|AKM|Tererist|Techizat|Kask|M1911|M16|R870|AUG|Groza|AWM|M249|Uzi|UMP|Kar98|M24|Bicak|Durbunler)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
 export const Bellek = { duzey: 0, es: Infinity };
 export function bellekKur(duzey, ultra) { Bellek.duzey = duzey; Bellek.ultra = !!ultra; Bellek.es = duzey ? 2 : 6; }
 
 // ---- sıra: aynı anda en çok "es" model açılır
 let acik = 0; const bekleyen = [];
-export async function sirada(is) { if (acik >= Bellek.es) await new Promise(r => bekleyen.push(r)); acik++; try { return await is(); } finally { acik--; bekleyen.shift()?.(); } }
+// oneAl: oyuncunun o an baktığı model (envanter, garaj) arka plandaki yüklemelerin önüne geçer
+export function oneAl(...L) { for (const ad of L) { const i = bekleyen.findIndex(r => r.ad === ad); if (i > 0) bekleyen.unshift(bekleyen.splice(i, 1)[0]); } }
+export async function sirada(is, ad) { if (acik >= Bellek.es) await new Promise(r => { r.ad = ad; bekleyen.push(r); }); acik++; try { return await is(); } finally { acik--; bekleyen.shift()?.(); } }
 
 // ---- {"glb": "<base64>"} -> ArrayBuffer; ara metin oluşturmaz
 const B64 = new Uint8Array(256); 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => { B64[c.charCodeAt(0)] = i; });

@@ -2,6 +2,19 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 50
+
+- Asker yere yatınca sırtından uzun bir diken çıkıyordu: modeldeki üç nokta, hiç oynamayan artık bir kemiğe bağlıydı. Model yüklenirken bu bağ kaldırılıyor (`kemik.js`). Hata 49'da da vardı.
+- Yeni keskin nişancılar geliştirilirken kafadan tek mermide öldürüyordu; istenen kural geri kondu: yalnız AWM tek mermi, Kar98 ve M24 her yerden iki mermi (istemci + sunucu, testli).
+- Dört ortak desen 13 silahta birebir aynıydı; listeden kalktı, her silah kendi desenleriyle kaldı.
+- Uygulama yeniden açılınca lobideki takım kayboluyordu; takım kodu cihazda tutulup bağlantı kurulunca yeniden katılınıyor (iki oyunculu testle doğrulandı).
+- Çömelme yürüyüşünde de ayak sesi çalınıyordu.
+- Göz butonu bazı ekranlarda mini haritanın ve nişan düğmesinin üstüne biniyordu; mikrofonun altına taşındı.
+- Takımda hazır olmayan biri varken lider maçı ancak üçüncü dokunuşta başlatabiliyordu (harita paketi denetimi onayı siliyordu).
+- Ölen askerin sırtındaki tüfek ve belindeki tabanca, gövde düşerken havada kalıyordu (`kavrama.js`).
+- Animasyon ölçümünde bulunanlar (önce → sonra): yatınca ayak yerin altında 58 → 6 cm, kalkarken 27 → 3 cm, inişte 13 → 3 cm; silah değiştirirken sağ el 138° → 19°, içerken 116° → 17°, sola eğilirken ön kol 102° → 1°, geri yürürken diz 48° → 11°, silahsız sürünme 86° → 5°, yaralı sürünme 99° → 25°, tırmanma 104° → 23°, ilk yardım 83° → 18° sıçrama.
+- Sunucu güvenliği: yavaş ateş eden silahlarda birikmiş atış hakkı en çok üç; kapıyı açanın kimliği yalnız kendi takımına gider; araca inip binerek görünüm iletisi yağdırılamaz; takım odasında JavaScript iç adları süzülür; şoför değişince turbo izi söner; bozuk sohbet ve bildirim mesajları geri çevrilir; beğeni ve hediye bildiriminde isimdeki `&` ve `<` güvenli yazılır.
+
 ## Sürüm 49
 
 - Kasma (iPhone, Ultra HD): sürüm 48'in telefon ölçümünde Yeşil Vadi'de 24–35 kare/sn; oyunun kare işi yalnız 4,4–6,9 ms, çözünürlük oranı hep 2. Ultra HD hiç kısılmıyordu. Artık kare hızı düşünce en çok 1,6 orana iner (benzetimde 28 → 44 kare/sn; işlemci sınırında tam çözünürlüğe döner). Telefonda ölçülmedi.
@@ -122,7 +135,7 @@ Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te den
 | Uzaktaki karakterlerin parmakları da hesaplanıyordu | 60 pikselin altında hesaplanmıyor, yakında aynı | Gövde farkı 0 |
 | Mermi yolu ve sokak lambaları her karede gereksiz bellek ayırıyordu | Kaldırıldı | 501 → 312 KB/kare |
 
-Açık kalanlar: kafadan vuruşta istemciye güveniliyor, dikey hız denetimi gevşek, kilitli kıyafet sunucuda denetlenmiyor, bıçak ince duvardan geçebiliyor, "Zıpla" düğmesi üç koşuda bir kez kaçtı. Hareketli kapı, fizikli düşme ve dalma yok.
+O gün açık kalanlar: kafadan vuruş, dikey hız, kilitli kıyafet ve duvar arkasından bıçak denetimi (dördü de sonraki sürümlerde sunucuda kapandı); "Zıpla" düğmesi üç koşuda bir kez kaçtı. Hareketli kapı, fizikli düşme ve dalma yok.
 
 ## Sürüm 34
 
@@ -165,9 +178,6 @@ Hatalar önem sırasıyla yazıldı. "Önce / sonra" sütunu aynı testin düzel
 
 ## Bilinen ve açık kalan
 
-- Kafa vuruşunu sunucu istemcinin bildirimine göre sayıyor. Hileye karşı tam korumalı değil.
-- Sunucunun dikey hız denetimi gevşek.
-- Sunucu, kilitli kıyafetin giyilip giyilmediğini denetlemiyor.
-- Sunucu, bıçak vuruşunda arada duvar olup olmadığına bakmıyor.
+- (Sonraki sürümlerde kapandı: kafa vuruşunun, dikey hızın, kilitli kıyafetin ve bıçak ile kurban arasındaki duvarın sunucuda denetlenmesi.)
 - Hafif koşuya kalkarken ayak en çok 11,7 cm kayabiliyor.
 - Zıpla düğmesi üç denemenin birinde algılanmadı, sonraki ikisinde geçti. Nedeni bulunamadı.

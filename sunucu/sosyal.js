@@ -4,7 +4,7 @@
 const fs = require('fs'), path = require('path');
 const GID = /^\d{9}$/, UZUN = 160, GENEL = 60, OZEL = 60, SON = 10, KISI_OZEL = 80;
 const TEMIZ = /[\u0000-\u001f\u007f-\u009f\u200b-\u200c\u200e-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g; // u200d (emoji birleştirici) kalır
-const metin = v => { const s = String(v ?? '').replace(TEMIZ, ' ').replace(/\s+/g, ' ').trim(); return [...s].slice(0, UZUN).join(''); };
+const metin = v => { const s = String(v !== null && typeof v === 'object' ? '' : v ?? '').replace(TEMIZ, ' ').replace(/\s+/g, ' ').trim(); return [...s].slice(0, UZUN).join(''); };
 const GUN = t => Math.floor((t + 10800000) / 86400000); // Türkiye saatiyle (UTC+3) gün numarası: gece 00.00'da değişir
 const cift = (a, b) => a < b ? a + '_' + b : b + '_' + a;
 

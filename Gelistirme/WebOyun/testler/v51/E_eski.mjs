@@ -1,0 +1,3 @@
+// eski sürüm (v49, donmuş kopya: yalnız okunur) tanımadığı çantayı yok sayar: kiyafet.js › coz ve KATALOG metinden çalıştırılır
+import fs from 'fs'; const s = fs.readFileSync(process.argv[2], 'utf8'), coz = s.match(/export (function coz\(s\).*)/)[1], sira = s.match(/const SIRA = \[.*?\];/)[0], eq0 = s.match(/EQ0 = \{.*?\};/)[0]; const K = [...s.matchAll(/ekle\('canta', '(\w+)'/g)].map(m => ({ kat: 'canta', id: m[1] })); const f = new Function('KATALOG', `const ${eq0} ${sira} ${coz} return coz;`)(K);
+for (const v of ['firavun1', 'firavun2', 'firavun3', 'kucuk_siyah']) { const r = f(`std,std,std,std,std,,,${v},haki,,`).canta; console.log((v[0] === 'f' ? r === 'kucuk_col' : r === v) ? 'GEÇTİ' : 'KALDI', v, '→', r); }

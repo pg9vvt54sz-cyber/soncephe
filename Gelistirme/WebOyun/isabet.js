@@ -1,5 +1,6 @@
 // SON CEPHE – merminin gerçek gövdeye isabeti. Ölçüt karakterin o anki iskeletidir: ayakta, çömelik, koşarken, yatarken ya da yaralı
 // yerdeyken ışın baş, gövde, kol ya da bacağın kendisinden geçmiyorsa vurmaz; yanından geçen mermi boşa gider.
+import { KESKIN } from './silahlar.js';
 import * as THREE from 'three';
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _c = V(), _t = V();
 // [kemik, kemik, yarıçap (m), baş mı, b ucunu uzat (m)]
@@ -23,9 +24,9 @@ export function govdeIsin(u, o, d, best) {
   // iskeleti hesaplanmayan (çok uzak) birim: duruşa göre dar kapsül
   const yat = u.stance === 2, top = yat ? .3 : u.stance === 1 ? 1.15 : 1.68, r = .23 + pay; _a.set(p.x, p.y + (yat ? .22 : .25), p.z); if (yat) { const y = u.yaw || 0; _b.set(p.x + Math.sin(y) * .75, p.y + .22, p.z + Math.cos(y) * .75); _a.x -= Math.sin(y) * .75; _a.z -= Math.cos(y) * .75; } else _b.set(p.x, p.y + top - r, p.z);
   const t = kapsul(o, d, _a, _b, r); return t >= 0 && t <= best ? { t, head: !yat && o.y + d.y * t - p.y > top - .28 } : null; }
-// keskin nişancı kuralı (sunucudaki hasar() ile aynı): AWM tek mermi, KSR-29 can doluyken asla tek değil, her zaman iki mermi
-export const keskinHasar = (g, n, hp) => g === 'AWM' ? Math.max(n, hp) : g === 'KSR29' ? Math.max(50, Math.min(99, n)) : n;
+// keskin nişancı kuralı (sunucudaki hasar() ile aynı): AWM tek mermi; Kar98 ve M24 can doluyken asla tek değil, kafadan da gövdeden de iki mermi
+export const keskinHasar = (g, n, hp) => g === 'AWM' ? Math.max(n, hp) : KESKIN.includes(g) ? Math.max(50, Math.min(99, n)) : n;
 // yaralı (yerdeki) düşmanı bitirme: kalan süreden düşülen
-export const yaraliHasar = (g, n) => g === 'AWM' || g === 'KSR29' ? 999 : n * .6;
+export const yaraliHasar = (g, n) => g === 'AWM' || KESKIN.includes(g) ? 999 : n * .6;
 // nişan yardımı: mermiyi yönlendirmez; nişangâh görünen bir düşmanın üstündeyken bakışı yavaşlatır
 export function yavaslat(birimler, o, d, gorur) { let en = null, ed = 130; for (const u of birimler) { const p = u.pos, x = p.x - o.x, y = p.y + (u.stance === 2 ? .3 : 1) - o.y, z = p.z - o.z, t = x * d.x + y * d.y + z * d.z; if (t < 2 || t > ed) continue; const s = Math.hypot(x - d.x * t, (y - d.y * t) * .5, z - d.z * t); if (s < .38 + t * .004) { en = u; ed = t; } } return !!en && gorur(en); }

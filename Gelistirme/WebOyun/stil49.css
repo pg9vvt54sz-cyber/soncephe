@@ -18,7 +18,7 @@ body.m-yumruk:not(.editing) #bDur,body.m-bicak:not(.editing) #bDur,body.m-bomba:
 
 body.arena #yazL{top:calc(76px + var(--sat,0px))}
 /* araç: turbo butonu (çevredeki halka depoyu gösterir) ve şoförün iyileşme butonu */
-.tb.arcK#aTurbo{border-radius:50%;border-color:transparent}#aTurbo::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:3px;background:conic-gradient(#ffb52e var(--d,360deg),rgba(255,255,255,.2) 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}#aTurbo.acik{background:rgba(255,140,20,.6);color:#fff}
+.tb.arcK#aTurbo{border-radius:50%;border-color:transparent}#aTurbo::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:3px;background:#ffb52e;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}#aTurbo.acik{background:rgba(255,140,20,.6);color:#fff}
 body.a-sof:not(.editing) #sMed{margin-left:-78px;bottom:calc(14px + var(--sab))}
 /* kare rütbe çerçeveleri (Elmas, Taç, As Hâkimi, Fatih): avatar kare olur, çerçevenin iç penceresine oturur */
 .avK.kr>.avF,.avK.kr>#pImg{width:calc(var(--fo)*1.07)!important;height:calc(var(--fo)*1.07)!important;border-radius:4%!important;box-shadow:none;object-position:50% 12%}
@@ -99,7 +99,7 @@ body.rkAz .kP,body.rkAz .cHa{display:none}
 #lobDur u{padding:0 5px;border:1px solid rgba(255,255,255,.34);background:rgba(12,15,18,.7);text-decoration:none;font-style:normal;line-height:13px}#lobDur time{font-variant-numeric:tabular-nums}
 #ldPil{position:relative;width:19px;height:10px;border:1.5px solid #e6eaed;border-radius:2px;box-sizing:border-box}#ldPil[hidden]{display:none}
 #ldPil::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:calc((100% - 2px)*var(--p,1));background:#ffc928}#ldPil::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:#e6eaed}#ldPil.sarj::before{background:#53d86a}#ldPil.az::before{background:#ff5b4d}
-#lobby .menu{left:calc(var(--sl) + max(146px,calc(var(--u)*192)))}#lobby .menu>#sohSat{flex-basis:calc(var(--u)*360)}
+#lobby .menu{left:calc(var(--sl) + max(146px,calc(var(--u)*192)))}
 
 /* envanter (kullanıcının görselindeki düzen): arkada net lobi, solda karakter ve yuvarlak butonlar, sağda sekmeler + üçlü renkli kartlar + iki simge sütunu */
 body.sayfada.sfInv #lobiArka{filter:none;transform:none}
@@ -351,3 +351,40 @@ body.ucus #hud .tb,body.ucus #bBag,body.ucus #bCam,body.ucus #bBil,body.ucus #ya
 #aGorL [data-ag]{position:relative;flex:none;height:56px;padding:0;border:0;background:linear-gradient(180deg,#3c4450,#59636f)}#aGorL .m{background:linear-gradient(180deg,#4a1a58,#8a2f8c)}#aGorL .k{background:linear-gradient(180deg,#6d1a1c,#b43a34)}#aGorL img{width:100%;height:100%;object-fit:contain;padding:3px 8px;pointer-events:none;filter:drop-shadow(0 3px 3px rgba(0,0,0,.45))}
 #aGorL .sec::after{content:"";position:absolute;inset:0;border:2px solid #ffcf57}#aGorL .bek::before{content:"Sürekli değiştiremezsin";position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:rgba(20,4,6,.82);color:#ff4b45;font:700 11px/1.1 inherit;text-align:center}
 .dar #aGorL{width:120px}.dar #aGorL [data-ag]{height:48px}
+/* kafadan isabet: kırmızı ve biraz büyük */
+.hit.kf{width:40px;height:40px}.hit.kf:before,.hit.kf:after{background:#ff1a12}.hit.kf:before{left:18px;width:4px;height:40px}.hit.kf:after{top:18px;height:4px;width:40px}
+/* 3x, 4x, 6x: dürbün gövdesinin çevresinde oyun görünür */
+#scope.s-cev .oG{box-shadow:none}
+body:not(.editing) #hud:has(>#scope.s-mag) #bJest{visibility:hidden;pointer-events:none} /* hareket düğmesi camın içine düşüyordu; dürbün kapanınca geri gelir */
+#scope.s-cev .lbl{display:none} /* yazı desenli gövdenin üstüne binmesin; büyütme silah yuvasında ve çubukta yazıyor */
+/* v50: envanterde seçilen desenin öldürme efekti (canlı) */
+.ef50{position:absolute;left:49.5%;transform:translateX(-50%);top:clamp(46px,17vh,90px);width:clamp(84px,24vh,132px);pointer-events:none;text-align:center;z-index:2}.ef50 canvas{display:block;width:100%;height:auto}.ef50 b{display:block;font:600 max(10.5px,1.5vh)/1.2 "Barlow Condensed",Oswald,sans-serif;color:#fff;text-shadow:0 1px 3px #000;letter-spacing:.3px}
+#sayfa.sf-inv .esya.dsn b{white-space:normal;line-height:1.05;right:22px}#sayfa.sf-inv .esya.dsn.bmb .dsR{transform:translateY(-50%) scale(1.75);top:42%}
+/* vitrin desenleri (Buz Diyarı, Maskara): kırmızı destansı kart */
+#sayfa.sf-inv .esya.dsn.n-v:not(.kasa){border-color:#d8483c;background-image:radial-gradient(ellipse 75% 60% at 50% 42%,rgba(255,226,214,.50),transparent 72%),linear-gradient(180deg,#2a0907 8%,#7a1710 60%,#c62d20)}#sayfa.sf-inv .esya.dsn.n-v::before{opacity:0}
+/* göz butonu (etrafa bakma): mikrofonun altında */
+#hud #bGoz.serbest{top:calc(118px + var(--sat));right:calc(var(--mmw) + 14px + var(--sar));width:34px;height:34px;border-radius:50%;display:grid;place-items:center;touch-action:none}#bGoz .ic{width:22px;height:22px}#hud #bGoz.on{background:rgba(217,161,42,.5);color:#ffe9ae}
+body.gozsuz:not(.editing) #hud #bGoz,body.kf:not(.pcB):not(.editing) #hud #bGoz,body.izle #hud #bGoz,body.ucakta #hud #bGoz{display:none}body.gozde #xh{opacity:0!important}
+
+/* lobi: mesaj satırı dar ve küçük, mikrofon ile hoparlörün altında; indirme butonu yuvarlak simge, sürüklenir */
+#lobby{--sohY:max(26px,calc(var(--u)*28))}
+#lobby>#sohSat{left:auto;right:calc(var(--sr) + var(--u)*8);bottom:calc(var(--bb) + var(--bh) + var(--u)*6);width:max(150px,calc(var(--u)*176));height:var(--sohY);box-sizing:border-box;gap:5px;padding:0 3px 0 7px;font-size:max(11px,calc(var(--u)*12.500));background:linear-gradient(180deg,rgba(30,33,38,.88),rgba(16,18,21,.88));border:1px solid rgba(255,255,255,.13);z-index:3}
+#lobby>#sohSat>svg{width:14px;height:14px}#lobby>#sohSat>u{width:20px;height:20px}#lobby>#sohSat>u svg{width:16px;height:16px}#lobby>#sohSat>em{font-size:10.500px;line-height:15px;min-width:15px}
+#lobUst{bottom:calc(var(--bb) + var(--bh) + var(--sohY) + var(--u)*12)}
+#lobby #indirBtn{display:grid;place-items:center;width:max(38px,calc(var(--u)*42));height:max(38px,calc(var(--u)*42));min-height:0;padding:0;border-radius:50%;touch-action:none;overflow:visible}
+#lobby #indirBtn svg{width:55%;height:55%}#lobby #indirBtn i{right:0;top:0}#lobby #indirBtn.surer{filter:brightness(1.25);box-shadow:0 0 0 3px rgba(255,207,87,.55),0 6px 16px rgba(0,0,0,.5);z-index:40}
+#lobby #indirBtn u{left:-4px;top:-4px;right:-4px;bottom:-4px;width:auto;height:auto;border-radius:50%;background:conic-gradient(var(--gold) calc(var(--o,0)*360deg),rgba(255,255,255,.14) 0);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.500px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2.500px))}
+@media (max-height:345px){#hud #bGoz.serbest{top:calc(79px + var(--sat));right:calc(var(--mmw) + 52px + var(--sar));width:30px;height:30px}}
+
+/* yaralı arkadaşın yardım çağrısı ve omuz değiştirme butonu */
+.etk.yrd i{animation:yrdYan .5s steps(2) infinite}.etk.yrd::after{content:"YARDIM";position:absolute;left:50%;bottom:100%;transform:translateX(-50%);padding:0 5px;font:700 10px/14px "Barlow Condensed",sans-serif;color:#fff;background:#d8362c;border-radius:2px}@keyframes yrdYan{50%{background:#ff3b2f;color:#fff}}
+#hud #bOmuz.serbest{display:none;top:calc(158px + var(--sat));right:calc(var(--mmw) + 14px + var(--sar));width:34px;height:34px;border-radius:50%;place-items:center}#bOmuz .ic{width:22px;height:22px}
+body.omuzB:not(.ucakta):not(.izle):not(.fppde):not(.aracta) #hud #bOmuz,.editing #hud #bOmuz{display:grid}@media (max-height:345px){#hud #bOmuz.serbest{top:calc(79px + var(--sat));right:calc(var(--mmw) + 88px + var(--sar));width:30px;height:30px}}
+
+/* kapı düğmesi (kapi50.js): araç düğmesiyle aynı yer; arenada yalnız kapı yanında görünür */
+#hud button#bUse.kapi{font-size:10.5px;line-height:1;border-color:rgba(255,207,87,.85);color:#ffe3a0}body.arena #hud button#bUse.kapi:not(.ctxoff){display:flex!important}
+/* (47) lobi alt sıra butonları: arkadaki siyah kutu yok, yalnız simge + yazı */
+#lobby .menu button.lpan.slant,#lobby .menu #gearBtn{background:none!important;border:0!important;box-shadow:none!important;clip-path:none;overflow:visible;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)}
+#lobby .menu button.lpan.slant::after,#lobby .menu button.lpan.slant::before{display:none}
+#lobby .menu button.lpan.slant svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
+#lbJest{background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)}#lbJest svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}

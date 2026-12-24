@@ -2,6 +2,45 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 50
+
+Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve 896×414 telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Profil sayfası, iki gerçek hesap: beğeni, hediye, vitrin | 15/15 |
+| Firavun kıyafeti ve Firavun Selamı, iki oyuncu | 11/12 (kalan satır denemenin yanlış alanı okuması; kural sunucu testinde geçti) |
+| Firavun çantası, üç seviye, iki oyuncu: lobide, maçta, hesapta | 13/13 |
+| Kapılar: Yıkık Şehir / Yeşil Vadi / sunucu kuralları / iki oyuncu | 8/8, 8/8, 16/16, 13/13 |
+| Güvenlik: yeni açıklar / eski açıklar / rastgele bozuk ileti | 36/36, 40/40, 10/10 |
+| İki oyuncu: davet, takım, maç, hasar, kopma ve dönüş | 15/15, 12/12 |
+| Uçak, süzülme ve dalış, iki oyuncu | 19/19 |
+| Düşman işareti / elle alma / harita paneli | 25/25, 24/24, 29/29 |
+| Bomba ve sis / yardım sandığı / kırmızı bölge | 18/18, 12/12, 12/12 |
+| Ambar / silah seçimi / Kum Kale | 27/27, 3/3, 16/16 |
+| Özel oda | 19/20 (oyuncunun ölmesi botların isabetine bağlı; ölüp yeniden doğma Ambar denemesinde geçti) |
+| Takip ve devret, üç oyuncu | 25/26 (üçüncü oyuncu o anda maça yeni giriyordu; sonraki adımlar geçti) |
+| Oyuncu bildirme ve yetkili | 32/33 (deneme eski profil sayfasını arıyordu; yeni sayfa ekran görüntüsünde açık) |
+| Yönetim: ban, ban kaldırma, eşya gönderme | 18/18 |
+| Klan ekranı / ülke bayrağı / Fatih lobisi / envanter | 32/32, 18/18, 12/12, 53/53 ve 8/8 |
+| Turbo: iki oyuncu / araç içi / hiç bitmemesi | 8/8, 9/9, 13/13 |
+| Sesli konuşma ekranı / oyun sesleri | 20/20, 10/10 |
+| Bilgisayar: klavye ve fare | 34/34 |
+| Koşu / aynı anda basılan butonlar / çanta / sağlık ve bomba seçimi | 12/12, 16/16, 22/22, 14/14 |
+| Hasar: AWM tek, Kar98 ve M24 iki mermi | 9/9 |
+| Eksik istek denetimi (yardım çağrısı, hazır ol, takıma dönüş, omuz, kişi sesi) | 12/12, 14/14 |
+| 52 hareketin ölçümü | sayısal hata yok, el sapması en çok 2 mm |
+| Sunucu: 14 tur, 74 maç aç-kapat, işçi kilitleme ve çökertme | 11/12 (bellek 620–680 MB arasında kaldı; sınır en düşük tura göre hesaplandığı için bir satır kaldı) |
+| Rütbe sayfası | 8/10 (aşağıda) |
+| APK ve IPA içindeki 863 dosya depodakiyle aynı, APK imzası 49 ile aynı | geçti |
+
+**Bilinen eksikler**
+- Tarayıcıda iki çerçeve resmi (toplam 210 KB) aynı oturumda en çok üç kez isteniyor; uygulamada dosyalar telefonda olduğu için indirme yok.
+- Profil salonu ilk açılınca bellekteki model ve doku sayısı bir miktar artıyor, nedeni bulunmadı.
+- Silahsız yatışta gövde 11–17 cm yere giriyor; araca binişin ilk karesinde sıçrama var; çömelerek yana ve geri gidişte ayak kayıyor.
+- Kum Kale kapıları yalnız sunucu testinde denendi. Botlar merdiven çıkmıyor.
+- Hızdaki kazanç bilgisayarda çizilen üçgen sayısıyla ölçüldü; telefondaki kare hızı ölçülmedi.
+
 ## Sürüm 49
 
 Sunucu ve tarayıcı testleri; aksi yazmıyorsa gerçek oyun sunucusuyla, 896×414 telefon görünümünde.

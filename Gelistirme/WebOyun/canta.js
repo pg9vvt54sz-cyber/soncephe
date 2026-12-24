@@ -1,4 +1,5 @@
 // Maç içi çanta: eşya tanımları, silah eklentileri, kapasite ve tam ekran çanta arayüzü.
+import { yeniKayit } from './silahlar.js';
 import * as THREE from 'three';
 import { EK } from './yatay.js';
 import { durbunMu } from './durbun.js';
@@ -11,24 +12,24 @@ export const ESYA = {
   susturucu: ['Susturucu', 8, 'ek_susturucu', 'Atış yeri haritada görünmez, ses kısılır'], telafi: ['Kompansatör', 8, 'ek_telafi', 'Geri tepme −%22'], alev: ['Alev gizleyen', 6, 'ek_alev', 'Namlu alevi küçülür, dağılma −%10'],
   dikey: ['Dikey kabza', 6, 'ek_dikey', 'Geri tepme −%15'], acili: ['Açılı kabza', 6, 'ek_acili', 'Dağılma −%12'],
   genis: ['Genişletilmiş şarjör', 8, 'ek_genis', 'Şarjör +%33 mermi'], hizli: ['Hızlı şarjör', 7, 'ek_hizli', 'Değiştirme süresi −%30'], dipcik: ['Taktik dipçik', 8, 'ek_dipcik', 'Geri tepme −%10, dağılma −%10'],
-  x2: ['2x dürbün', 5, 'ek_x2', ''], x3: ['3x dürbün', 6, 'ek_x3', ''], x4: ['4x dürbün', 7, 'ek_x4', ''], x6: ['6x dürbün', 8, 'ek_x6', ''], x8: ['8x dürbün', 9, 'ek_x8', ''], kirmizi: ['Refleks nişangâh', 4, 'ek_kirmizi', ''], holo: ['Holografik nişangâh', 4, 'ek_holo', ''], yan: ['Yan nişangâh', 4, 'ek_yan', 'Ana dürbünle birlikte takılır'] };
+  x3: ['3x dürbün', 6, 'ek_x3', ''], x4: ['4x dürbün', 7, 'ek_x4', ''], x6: ['6x dürbün', 8, 'ek_x6', ''], x8: ['8x dürbün', 9, 'ek_x8', ''], kirmizi: ['Refleks nişangâh', 4, 'ek_kirmizi', ''], holo: ['Holografik nişangâh', 4, 'ek_holo', ''], yan: ['Yan nişangâh', 4, 'ek_yan', 'Ana dürbünle birlikte takılır'] };
 // yelek doluluğu: 2. seviye 50, 3. seviye 100 dayanıklılık; gösterge kendi seviyesinin yüzdesidir
 export const zirhYuzde = p => { if (p.armor > 50) p.zirhEn = 100; else if (p.armor <= 0) p.zirhEn = 50; return Math.round(p.armor / (p.zirhEn || 50) * 100); };
 export const EK_YUVA = { susturucu: 'namlu', telafi: 'namlu', alev: 'namlu', dikey: 'kabza', acili: 'kabza', genis: 'sarjor', hizli: 'sarjor', dipcik: 'dipcik' };
 const YUVA_AD = { namlu: 'Namlu', kabza: 'Kabza', sarjor: 'Şarjör', dipcik: 'Dipçik' };
-export const YUVALAR = { M416: ['namlu', 'kabza', 'sarjor', 'dipcik'], M16: ['namlu', 'kabza', 'sarjor', 'dipcik'], AKM: ['namlu', 'kabza', 'sarjor'], VZ61: ['namlu', 'sarjor'], KSR29: ['namlu', 'sarjor'], AUG: ['namlu', 'sarjor'], Groza: ['namlu', 'sarjor'], AWM: ['namlu', 'sarjor'], M1911: ['namlu', 'sarjor'], R870: [], M60: [] };
-export const CAP = { M416: '5.56 mm', M16: '5.56 mm', AKM: '7.62 mm', M60: '7.62 mm', KSR29: '.300 Magnum', AUG: '5.56 mm', Groza: '7.62 mm', AWM: '.300 Magnum', VZ61: '7.65 mm', R870: '12 kalibre', M1911: '.45 ACP' };
-// Mermi renkleri: 5.56 yeşil, 7.62 kahverengi, .300 kırmızı, 7.65 sarı, .45 mavi, 12 kalibre turuncu
-const MRENK = { '5.56 mm': ['#4fc85e'], '7.62 mm': ['#a8683a'], '.300 Magnum': ['#e2402f'], '7.65 mm': ['#f3c431'], '.45 ACP': ['#58a6f2'], '12 kalibre': ['#ff9440'] }, MSARI = ['#f3c431'];
-export const mermiRenk = g => (MRENK[CAP[g]] || MSARI)[0], MKART = { '5.56 mm': '556', '7.62 mm': '762', '.300 Magnum': '300', '7.65 mm': '765', '.45 ACP': '45', '12 kalibre': '12' }, mermiImg = g => 'mermi_' + (MKART[CAP[g]] || '762');
+export const YUVALAR = { M416: ['namlu', 'kabza', 'sarjor', 'dipcik'], M16: ['namlu', 'kabza', 'sarjor', 'dipcik'], AKM: ['namlu', 'kabza', 'sarjor'], Uzi: ['namlu', 'sarjor'], UMP: ['namlu', 'kabza', 'sarjor'], Kar98: ['namlu'], M24: ['namlu'], AUG: ['namlu', 'sarjor'], Groza: ['namlu', 'sarjor'], AWM: ['namlu', 'sarjor'], M1911: ['namlu', 'sarjor'], R870: [], M249: [] };
+export const CAP = { M416: '5.56 mm', M16: '5.56 mm', AKM: '7.62 mm', M249: '5.56 mm', Kar98: '7.62 mm', M24: '7.62 mm', AUG: '5.56 mm', Groza: '7.62 mm', AWM: '.300 Magnum', Uzi: '9 mm', UMP: '.45 ACP', R870: '12 kalibre', M1911: '.45 ACP' };
+// Mermi renkleri: 5.56 yeşil, 7.62 kahverengi, .300 kırmızı, 9 mm sarı, .45 mavi, 12 kalibre turuncu
+const MRENK = { '5.56 mm': ['#4fc85e'], '7.62 mm': ['#a8683a'], '.300 Magnum': ['#e2402f'], '9 mm': ['#f3c431'], '.45 ACP': ['#58a6f2'], '12 kalibre': ['#ff9440'] }, MSARI = ['#f3c431'];
+export const mermiRenk = g => (MRENK[CAP[g]] || MSARI)[0], MKART = { '5.56 mm': '556', '7.62 mm': '762', '.300 Magnum': '300', '9 mm': '9', '.45 ACP': '45', '12 kalibre': '12' }, mermiImg = g => 'mermi_' + (MKART[CAP[g]] || '762');
 // Aynı mermiyi kullanan silahlar yedeği paylaşır: ammo[silah] = [şarjördeki, ortak yedek]. JSON'a düz dizi olarak yazılır.
 export function mermiEkle(A, g, sarjor, yedek) { const e = Object.keys(A).find(q => CAP[q] === CAP[g]), k = e ? A[e].kutu : { n: 0 }, d = [A[g] ? A[g][0] : sarjor]; k.n += yedek; Object.defineProperty(d, 1, { enumerable: true, get: () => k.n, set: v => { k.n = v; } }); Object.defineProperty(d, 'kutu', { value: k }); A[g] = d; return A; }
 // kayıttan yükleme: ortak yedek her silahta aynı yazılıdır, bir kez alınır
-export function mermiKur(v) { const A = {}, Y = {}; for (const g in v) if (CAP[g]) Y[CAP[g]] = Math.max(Y[CAP[g]] || 0, v[g][1] || 0); for (const g in v) if (CAP[g]) { mermiEkle(A, g, v[g][0] || 0, Y[CAP[g]]); Y[CAP[g]] = 0; } return A; }
+export function mermiKur(v) { v = yeniKayit(v); const A = {}, Y = {}; for (const g in v) if (CAP[g]) Y[CAP[g]] = Math.max(Y[CAP[g]] || 0, v[g][1] || 0); for (const g in v) if (CAP[g]) { mermiEkle(A, g, v[g][0] || 0, Y[CAP[g]]); Y[CAP[g]] = 0; } return A; }
 // kalibre başına tek satır: [silah, yedek, bu mermiyi kullanan taşınan silahlar]
 export const mermiler = p => { const L = {}; for (const g in p.ammo) { const e = L[CAP[g]] ||= [g, p.ammo[g][1], []]; if (p.slots.includes(g)) { if (!e[2].length) e[0] = g; e[2].push(g); } } return Object.values(L); };
-const MERMI_AG = { R870: 0.5, KSR29: 0.5, AWM: 0.5, M60: 0.3 };
-export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 350, buyuk_siyah: 350 };
+const MERMI_AG = { R870: .5, AWM: .5 };
+export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 350, buyuk_siyah: 350, firavun1: 250, firavun2: 300, firavun3: 350 };
 
 // silahın eklentilerle birlikte geçerli değerleri
 export function silahDegeri(G, e = {}) { const v = { ...G }; let k = G.kick || 1, s = G.spread; v.namlu = e.namlu || '';
@@ -76,7 +77,7 @@ export function cantaKur(C) { // C: oyuncu, GUNS, SILAH, turAd, SCOPES, msg, kul
       return `<div class="ckS ${elYuva(p) === i ? 'sel' : ''} ${i === 2 ? 'kuc' : ''}" data-sil="${q}" data-yu="${i}"><b>${i + 1}</b><div class="ckB"><span>${C.SILAH[g].ad}</span><i class="mrm" style="--mr:${mermiRenk(g)}">${CAP[g]}</i><i class="ckM">${z ? z.mag : p.ammo[g][0]}<small>/${p.ammo[g][1]}</small></i>${i < 3 ? `<button data-bir="${i}" aria-label="Silahı bırak">BIRAK</button>` : ''}</div>${silahImg(g)}
       <div class="ckE">${du ? `<button class="ckK drb dolu" data-dcik="a" data-g="${q}" title="Dürbünü çıkar">${img(ESYA[du][2])}<small>${C.SCOPES[du][2]}</small></button>` : `<div class="ckK drb dolu" title="Refleks nişangâh">${img(ESYA.kirmizi[2])}<small>1x</small></div>`}${C.durbun.uyar(g, 'yan') ? tk?.y ? `<button class="ckK drb dolu" data-dcik="y" data-g="${q}" title="Yan nişangâhı çıkar">${img('ek_yan')}<small>Yan</small></button>` : '<div class="ckK drb"><small>Yan</small></div>' : ''}${Y.map(y => e[y] ? `<button class="ckK dolu" data-cik="${y}" data-g="${q}" title="Çıkar">${img(ESYA[e[y]][2])}<small>${YUVA_AD[y]}</small></button>` : `<div class="ckK"><small>${YUVA_AD[y]}</small></div>`).join('')}</div><div class="ckD">Hasar ${v.dmg}${v.sacma ? '×' + v.sacma : ''} · Şarjör ${v.mag} · Menzil ${v.range} m</div></div>`; }).join('');
     const y = yuk(p), dol = Math.min(100, y / p.kapasite * 100), zr = zirhYuzde(p), kd = Math.round(p.helmet.dur);
-    el.innerHTML = `<div class="ckU"><div class="ckP">${img(C.kask(), kd > 0 ? '' : 'sonuk')}<b>Kask Sv.${p.helmet.lvl}</b><i style="--d:${kd}%"></i><small>${kd}%</small></div><div class="ckP">${img('ek_yelek', zr ? '' : 'sonuk')}<b>${zr ? 'Zırh Sv.2' : 'Zırh yok'}</b><i style="--d:${zr}%"></i><small>${zr}%</small></div><div class="ckP">${C.canta() ? img('canta_' + C.canta()) : ''}<b>${/^buyuk/.test(C.canta()) ? 'Büyük çanta' : C.canta() ? 'Çanta' : 'Çanta yok'}</b><small>${p.kapasite}</small></div><div class="ckP">${img('bicak_Bicak')}<b>Bıçak</b></div></div>
+    el.innerHTML = `<div class="ckU"><div class="ckP">${img(C.kask(), kd > 0 ? '' : 'sonuk')}<b>Kask Sv.${p.helmet.lvl}</b><i style="--d:${kd}%"></i><small>${kd}%</small></div><div class="ckP">${img('ek_yelek', zr ? '' : 'sonuk')}<b>${zr ? 'Zırh Sv.' + (p.zirhEn === 100 ? 3 : 2) : 'Zırh yok'}</b><i style="--d:${zr}%"></i><small>${zr}%</small></div><div class="ckP">${C.canta() ? img('canta_' + C.canta()) : ''}<b>${/^buyuk/.test(C.canta()) ? 'Büyük çanta' : C.canta() ? 'Çanta' : 'Çanta yok'}</b><small>${p.kapasite}</small></div><div class="ckP">${img('bicak_Bicak')}<b>Bıçak</b></div></div>
     <div class="ckW">${sil}</div><div class="ckR"><div class="ckH"><b>Çanta</b><span>${y} / ${p.kapasite}</span><i style="--d:${dol}%" class="${dol > 90 ? 'az' : ''}"></i></div><div class="ckL kay">${L.map(x => `<div class="ckI ${sec === x.id ? 'sel' : ''}" data-i="${x.id}"${x.rk ? ` style="--mr:${x.rk}"` : ''}>${img(x.im)}<div><b>${x.ad}</b><small>${x.alt || ''}</small></div><em>${x.n}</em>${sec === x.id ? `<div class="ckX">${islem(p, x)}</div>` : ''}</div>`).join('') || '<p class="bos">Çanta boş</p>'}</div>${L.length ? '<div class="ckIp">Sağa sürükle: yere at · Silahın üstüne sürükle: tak · Silahtaki parçayı öbür silaha sürükle</div>' : ''}</div><div id="ckAtY">BURAYA<br>BIRAK<br>YERE AT</div><button class="ckKap" aria-label="Çantayı kapat">✕</button>`;
     el.querySelector('.ckL').scrollTop = kay; }
   // ---- sürükleme: eşya sağa → yere atılır, silahın üstüne → takılır; takılı parça çantaya ya da sağa sürüklenebilir

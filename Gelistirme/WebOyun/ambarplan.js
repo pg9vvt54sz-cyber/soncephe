@@ -34,9 +34,9 @@ iki((k, s) => {
 for (const s of [-1, 1]) kutu('', -KU, KU, 0, KH, s * (KE - .07), s * KE, 'metal'); kutu('', -KU, KU, KH - .12, KH, -KE, KE, 'metal', null, 1); NESNE.push(['tunel', -KU, KU, 0, KH, -KE, KE, 1]);
 // ---- masalar: iki üssün dış duvarında uzun masalar, ortadaki konteynerde AWM masası. MASA: [eşya, x, y, z, dönüş]; sıra sunucudaki 't<sıra>' kimliğidir
 export const MASA = [], MY = .82; const masa = (x0, x1, z0, z1) => kutu('masa', x0, x1, 0, MY, z0, z1, 'tahta', null, 1);
-const MASA_S = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'VZ61', 'R870', 'M60', 'KSR29'], MASA_E = ['armor3', 'helmet3', 'm_M416', 'm_AKM', 'm_KSR29', 'm_VZ61', 'm_R870', 'nade', 'sis', 'holo', 'x2', 'x3', 'x4', 'x6', 'x8'];
+const MASA_S = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'Uzi', 'UMP', 'R870', 'Kar98', 'M24'], MASA_E = ['armor3', 'helmet3', 'm_M416', 'm_AKM', 'm_Uzi', 'm_UMP', 'm_R870', 'm_AWM', 'nade', 'sis', 'holo', 'x3', 'x4', 'x6', 'x8'];
 for (const s of [-1, 1]) { const X = [s * 28.95, s * 29.8]; for (const t of [-1, 1]) { masa(...X, t * 1.6, t * 8.7); masa(...X, t * 10.2, t * 17.4); }
-  MASA_S.forEach((g, i) => MASA.push(['w_' + g, s * 29.38, MY, s * (i < 5 ? -2.3 - i * 1.42 : 2.5 + (i - 5) * 1.75), 0])); MASA_E.forEach((e, i) => MASA.push([e, s * 29.38, MY, s * (i < 7 ? -10.8 - i * 1.03 : 10.7 + (i - 7) * .9), 0])); }
+  MASA_S.forEach((g, i) => MASA.push(['w_' + g, s * 29.38, MY, s * (i < 5 ? -2.3 - i * 1.42 : 2.25 + (i - 5) * 1.17), 0])); MASA_E.forEach((e, i) => MASA.push([e, s * 29.38, MY, s * (i < 7 ? -10.8 - i * 1.03 : 10.7 + (i - 7) * .9), 0])); }
 masa(-.8, .8, .5, 1.12); export const AWM = [0, MY, .82];
 for (const [x, z] of [[-19.8, 0], [-20.6, -14], [-20.6, 14], [-20, 9], [-20, -9.5], [-14.6, 1.5], [-15.2, -10.4], [-11, -11], [-11, -2.4], [-10, 1.8], [-15, 8.6], [-9, 8.9], [-12, 14.6], [-16.6, 13.4], [-5.4, 15.4], [-6.4, 2.4], [-4.6, -3.2], [-3.4, -8.6], [-12, -14.6], [-6, -14.4], [-1, -5.4], [-1.4, -12.6], [-25, -12], [-25, 12]]) NOKTA.push([x, z], [-x, -z]);
 export const kutular = () => KUTU;

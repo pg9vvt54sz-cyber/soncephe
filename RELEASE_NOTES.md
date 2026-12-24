@@ -1,3 +1,74 @@
+# SON CEPHE 50.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli.**
+
+## Silahlar
+- On yeni silah modeli (gönderilen görsellere göre Tripo ile üretildi): M416, AKM, M16, Groza, AUG, M249, Uzi, UMP, Kar98, M24. Eski modeller ile KSR-29, M60 ve VZ61 oyundan kalktı. AWM, pompalı R870 ve tabanca M1911 kaldı.
+- Mermiler: M416, M16, AUG, M249 5.56; AKM, Groza, Kar98, M24 7.62; Uzi 9 mm; UMP .45.
+- AWM tek mermide öldürür. Kar98 ve M24 her yerden, kafadan da, iki mermide öldürür.
+- Her silah altı karakterin eline ayrı ayrı oturtuldu; şarjör değiştirme ve sürgü çekme hareketleri yeni silahlara göre.
+- Hesaptaki eski eşyalar kaybolmaz: KSR-29 → M24, M60 → M249, VZ61 → Uzi.
+
+## Dürbünler
+- 3x, 4x ve 6x görünümü gönderilen görsellere göre yeniden yapıldı: dürbünün gövdesi, nişangâhı ve çevresinde görünen oyun. Gövde silahın desenini alır.
+- 2x kalktı. 6x, 3x'e kadar indirilebilir.
+- Uzi ve pompalıya yalnız lazer; tüfekler, UMP ve M249'a en çok 6x; AWM, M24 ve Kar98'e 3x'ten 8x'e hepsi takılır.
+
+## Desenler
+- **M416 Buz Diyarı, M416 Maskara ve AKM Buz Diyarı:** silahın üstünde 3B kristal ya da soytarı başlığı, kendi öldürme efekti ve ölüm kutusu.
+- Her silahın en az üç kendi deseni var (M416 ve AKM'de beş, AWM'de dört); altı bıçak, beş el bombası, beş sis bombası deseni ve araç görünümleri.
+- Her silah, bıçak, el bombası ve araç deseninin kendi isabet efekti, öldürme efekti ve ölüm kutusu var; hiçbiri ötekinin aynısı değil. Maçtaki herkes görür.
+- Bütün silahlarda aynı duran dört eski desen (Karbon Kırmızı, Orman Dijital, Dalgalı Çelik, Şeker Pembe) yalnız önceden sahip olanlarda kaldı.
+- Sis bombasının yalnız görünümü değişir.
+- Envanterde deseni seçince efekti ve kutusu canlı görünür.
+
+## Kafa vuruşu
+- Kafadan vurunca yalnız vuran "tık" sesini duyar, isabet işareti kırmızı olur.
+
+## Destansı kıyafetler (kırmızı kart)
+- Firavun Zırhı, Mavi Mumya, Sarı Mumya, Beyaz Mumya ve Köpekbalığı Takımı. Bütün karakterlere oturur, herkese açık.
+- Firavun Zırhı gönderilen görsele göre siyah ve altın renkle yeniden yapıldı. Kendine özgü hareketi: **Firavun Selamı**.
+- **Firavun çantası:** 1, 2 ve 3. seviye için üç ayrı tasarım (250 / 300 / 350 yer).
+
+## Kapılar
+- Yıkık Şehir, Yeşil Vadi ve Kum Kale'de evlerin kapıları açılıp kapanır. Kapıyı herkes aynı durumda görür. Yanına gelince **Kapıyı aç / Kapat** butonu çıkar; istenirse Ayarlar'dan kendiliğinden açılması seçilir.
+
+## Profil
+- Profil sayfası gönderilen görseldeki araba salonu düzeninde: ortada karakterin ve aracın, yanlarda bilgiler ve vitrin. Beğeni günde bir, hediye günde üç kez gönderilir.
+
+## Animasyonlar
+- 52 hareket tek tek ölçülüp düzeltildi: yatınca ayağın yere girmesi, yattıktan sonra kalkış, yere iniş, silah değiştirirken elin dönmesi, içecek ve ilk yardım kutusu, sola eğilme, geri yürüme dizi, sürünme ve tırmanma.
+- Ölen askerin sırtındaki silahlar havada kalmıyor, gövdeyle birlikte yere yatıyor.
+
+## Düzeltmeler
+- Asker yatınca sırtından çıkan sivri diken gitti.
+- Çömelerek yürüyünce ayak sesi çıkmaz.
+- Çanta penceresinde yeleğin seviyesi doğru yazılır.
+- Takımda hazır olmayan biri varken lider üç kez dokunmak zorunda kalıyordu; artık ikinci dokunuşta başlar.
+
+## Hız
+- Oyun motoru aynı kaldı, içi hızlandırıldı. Yüksek ayarda çizilen üçgen Yıkık Şehir'de yaklaşık 1,23 milyondan 650 bine, Yeşil Vadi'de 860 binden 440 bine indi. Bu ölçüm bilgisayarda yapıldı; telefondaki kazanç güncellemeden sonra belli olacak.
+
+## Güvenlik
+- Sunucuda yedi açık kapatıldı (ayrıntı: BUG_FIX_REPORT.md).
+
+## Araçlar
+- Turbo hiç bitmez ve gaza basmadan da arabayı götürür.
+- Ön ve arka cam belli olur. Birinci şahısta geriye bakınca tekerlek yerine arka koltuklar ve arabanın arkası, zırhlı araçta arka duvar görünür.
+
+## Maç ekranı
+- **Göz butonu:** basılı tutup sürükleyince yürüdüğün yön değişmeden sağa, sola ve arkana bakarsın; bırakınca önüne döner.
+- **Yardım iste:** yaralanınca bu düğme takımına yazı, ses ve üstünde yanıp sönen işaretle haber verir. Takım arkadaşı yaralanınca oyun Türkçe "İlk yardım!" der.
+- Üçüncü şahısta kamera uzaklığı ayarlanır; istenirse omuz değiştirme butonu açılır. Sola eğilince kamera sol omza geçer.
+- Her oyuncunun sesi ayrı ayrı kısılıp açılabilir (mikrofon menüsü ya da Ayarlar > Ses).
+
+## Lobi
+- Sıralama, Klan, Karakter, Envanter, Ayarlar ve Hareket butonlarının arkasındaki siyah kutu kalktı; yalnız simge ve yazı var.
+- Mesaj satırı küçüldü ve mikrofon butonunun altına geçti.
+- İndirme butonu yazısız, yuvarlak bir simge; parmakla istenen yere sürüklenir ve yerini hatırlar.
+- Takımda **HAZIR OL** düğmesi: lider kimin hazır olduğunu görür, hazır olmayan varken başlatmak için iki kez dokunur.
+- Uygulama kapanıp açılınca 15 dakika içinde aynı takıma geri dönülür.
+
 # SON CEPHE 49.0-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli.**

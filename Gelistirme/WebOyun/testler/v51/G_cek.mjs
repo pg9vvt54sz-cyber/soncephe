@@ -1,0 +1,6 @@
+// log/G_tarif.json -> web/site/kapicek50.js (eski şehrin ev listesi; sunucuda bu evlerin yalnız çarpışma dökümü var, tarifi yok)
+import fs from 'fs'; const S = '/tmp/claude-0/s/063057783081/scratchpad/', T = JSON.parse(fs.readFileSync(S + 'v51/log/G_tarif.json')), ST = ['ev', 'apartman', 'dukkan', 'hastane', 'okul'], f = v => +v.toFixed(3);
+const L = T.map(t => { const y = Math.round(t.yaw / (Math.PI / 2)); if (Math.abs(y * Math.PI / 2 - t.yaw) > 1e-6 || ST.indexOf(t.style) < 0 || t.y !== 12 || t.cati) throw new Error(JSON.stringify(t)); return [f(t.x), f(t.z), f(t.w), f(t.d), t.floors, ((y % 4) + 4) % 4, f(t.damage), t.seed, ST.indexOf(t.style)]; });
+fs.writeFileSync(S + 'web/site/kapicek50.js', `// SON CEPHE – Yıkık Şehir'in ortasındaki eski şehrin evleri: kapı yerleri buradan hesaplanır (kapiveri50.js). v51/t/G_dok.cjs + G_cek.mjs ile oyundan dökülür; şehir planı değişirse yeniden dökülmeli.
+// [x, z, en, boy, kat, yön (×90°), hasar, tohum, tür]\nconst ST = ${JSON.stringify(ST).replace(/"/g, "'")}, L = ${JSON.stringify(L)};
+export const CEK = L.map(e => ({ x: e[0], z: e[1], y: 12, w: e[2], d: e[3], floors: e[4], yaw: e[5] * Math.PI / 2, damage: e[6], seed: e[7], style: ST[e[8]] }));\n`); console.log(L.length, fs.statSync(S + 'web/site/kapicek50.js').size);

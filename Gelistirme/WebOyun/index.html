@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="Son Cephe">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="img/ikon192.png">
-<meta name="claude:search" content="SON CEPHE, tarayıcıda oynanan üçüncü şahıs savaş oyunu. Gün batımında yıkık bir şehre paraşütle iniyorsun, düşman botlarla ve gerçek oyuncularla savaşıyorsun; köpeğin seni takip ediyor, zırhlı araç ve kamyon kullanılabiliyor. Lobi, karakter seçimi, görevler, dokunmatik kontroller ve mini harita var. Battle royale ve hayatta kalma nişancı oyunu.">
+<meta name="claude:search" content="SON CEPHE, tarayıcıda oynanan birinci ve üçüncü şahıs savaş oyunu. Savaş alanına paraşütle iniyorsun, düşman botlarla ve gerçek oyuncularla savaşıyorsun; köpeğin seni takip ediyor, arabalar, motosiklet ve zırhlı araç kullanılabiliyor. Lobi, karakter seçimi, görevler, dokunmatik kontroller ve mini harita var. Battle royale ve hayatta kalma nişancı oyunu.">
 <style>
 :root{color-scheme:dark;--gold:#e8b23a;--gold2:#ffd36b;--dark:#14171b;--panel:rgba(16,19,23,.86);--line:rgba(232,178,58,.35);--ink:#eef0f2;--red:#e5483b}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -268,6 +268,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <link rel="stylesheet" href="stil45.css">
 <link rel="stylesheet" href="stil46.css">
 <link rel="stylesheet" href="stil49.css">
+<link rel="stylesheet" href="stil50prof.css">
 </head>
 <body>
 <script>/* ilk kareden itibaren yatay: ayrıntı yatay.js */(function(){var w=innerWidth,h=innerHeight,d=(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)&&h>w*1.05,W=d?h:w,H=d?w:h,r=document.documentElement.style;r.setProperty('--vw',W/100+'px');r.setProperty('--vh',H/100+'px');r.setProperty('--ew',w+'px');var c=document.body.classList;if(d)c.add('don');if(H<=450)c.add('kisa');if(H<=450||W<=700)c.add('dar')})()</script>
@@ -278,7 +279,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <div id="load" class="scr on"><h1>SON CEPHE</h1><div class="bar"><i id="loadBar"></i></div><div id="loadTxt">Modeller yükleniyor…</div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div><button id="macIptal" style="display:none">İPTAL</button></div>
 
 <div id="lobby" class="scr">
-  <button class="lpan" id="indirBtn" aria-label="İndirmeler" style="display:none"><svg viewBox="0 0 24 24"><path d="M10.7 3h2.6v8.2h3.6L12 16.4l-4.9-5.2h3.6zM4 15.5h2.5V19h11v-3.5H20v6H4z"/></svg><span>İNDİR</span><u></u><i></i></button>
+  <button class="lpan" id="indirBtn" aria-label="İndirmeler" style="display:none"><svg viewBox="0 0 24 24"><path d="M10.7 3h2.6v8.2h3.6L12 16.4l-4.9-5.2h3.6zM4 15.5h2.5V19h11v-3.5H20v6H4z"/></svg><u></u><i></i></button>
   <div class="prof" id="profBtn" role="button" tabindex="0" aria-label="Profil"><img id="pImg" src="img/avatar.jpg" alt=""><u id="pLv">1</u><div style="flex:1"><b id="pName">Asker</b><div class="lv"><div class="xp"><i id="pXp"></i></div></div><small id="pId">ID</small></div></div>
   <div class="menu">
     <button class="lpan slant" id="sirBtn"><svg viewBox="0 0 24 24"><path d="M9 3h6v18H9zM2 10h6v11H2zM16 13h6v8h-6z"/></svg>SIRALAMA</button>
@@ -344,6 +345,8 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="tb tc p sg" id="bProne" aria-label="Yat" style="--sz:44px;--x:35px;--y:142px"><i class="ic hi" style="--i:3;--j:0"></i></button>
   <button class="tb tc p sg" id="bReload" aria-label="Şarjör değiştir" style="--sz:42px;--x:178px;--y:80px"><svg class="ic hal" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><path d="M43.500 17.500A20.500 20.500 0 1 0 44 29" stroke-width="2"/><path d="M38.500 17.800l8.500-3.300-.8 8.800z" fill="currentColor" stroke="none"/></svg><i class="ic hi" style="--i:2;--j:1"></i></button>
   <button class="tb tc p sg" id="bKnife" aria-label="Bıçak" style="--sz:36px;--x:228px;--y:104px"><i class="ic hi" style="--i:3;--j:1"></i></button>
+  <button class="ib p serbest" id="bOmuz" aria-label="Omuz değiştir"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="13" r="5.500"/><path d="M14 40v-9c0-5 4-8 10-8s10 3 10 8v9M10 20l-5 5 5 5M38 20l5 5-5 5"/></svg></button>
+  <button class="ib p serbest" id="bGoz" aria-label="Etrafa bak (basılı tut)"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24C10 14.500 16.500 10.500 24 10.500S38 14.500 44 24C38 33.500 31.500 37.500 24 37.500S10 33.500 4 24Z"/><circle cx="24" cy="24" r="7.200"/><circle cx="24" cy="24" r="2.600" fill="currentColor" stroke="none"/></svg></button>
   <button class="tb tc p sl yazi" id="bCam" aria-label="Kamera: 1. / 3. şahıs" style="--sz:40px;--x:32px;--y:199px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M40 15.500A18 18 0 0 0 8 15M8 32.500a18 18 0 0 0 32 .5" stroke-width="2.4"/><path d="M42 8.500v9.500h-9.500zM6 39.500V30h9.500z" fill="currentColor" stroke="none"/></svg><b id="bCamT">1. Şahıs</b></button>
   <button class="tb tc p sl fire" id="bFire2" aria-label="Sol ateş" style="--sz:58px;--x:184px;--y:min(320px,calc(var(--vh)*100 - 58px - var(--sab)))"><i class="ic hi" style="--i:1;--j:1"></i></button>
   <button class="tb tc p sl" id="bAuto" aria-label="Hız" style="--sz:52px;--x:135px;--y:calc(135px + 124px*var(--js,1))"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10l13 14L7 38M20 10l13 14-13 14M33 10l12 14-12 14"/></svg><span class="tl">Hız</span></button>

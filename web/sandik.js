@@ -2,14 +2,15 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { EK_YUVA, CAP } from './canta.js';
-import { kasaDesen, kasaUygula, heykelMal, renkler, KASA, efTur } from './desen.js';
-import { heykelPisir, kaide, BOY } from './heykel.js';
+import { kasaDesen, heykelMal, renkler, efTur } from './desen.js';
+import { kutuYap, kutuBirak, kutuHazirla } from './kutu50.js';
+import { heykelPisir, kaide } from './heykel.js';
 
-const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
+const MERMI = { R870: [8, 22], Kar98: [10, 30], M24: [10, 30], AWM: [5, 15], M249: [50, 110], M1911: [14, 35] };
 // düşman sandığının içi: tohum aynıysa takımdaki herkeste aynı eşyalar çıkar
 export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], L = [['w_' + silah, 1], ['m_' + silah, ar(a, b)], ['bandaj', ar(1, 3)]];
   if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]);
-  if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x2', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
+  if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x3', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
   if (R() < 0.3) L.push(['armor', 1]); if (R() < 0.25) L.push([R() < 0.7 ? 'helmet2' : 'helmet3', 1]); return L; }
 // oyuncunun üzerindekiler
 export function oyuncuIcerik(p) { const L = []; for (const g of p.slots) if (g) L.push(['w_' + g, 1]); { const T = {}; for (const g in p.ammo) { const e = T[CAP[g]] ||= [g, p.ammo[g][1]]; if (p.slots.includes(g)) e[0] = g; e[1] += p.ammo[g][0]; } for (const [g, n] of Object.values(T)) if (n > 0) L.push(['m_' + g, n]); }
@@ -24,7 +25,7 @@ function geo() { if (_g) return _g; const P = [], kut = (w, h, d, x, y, z, c) =>
   for (const x of [-.2, .2]) { kut(.07, .1, .03, x, .37, .285, M); } for (const x of [-.495, .495]) kut(.03, .035, .22, x, .27, 0, S); for (const x of [-.4, .4]) for (const z of [-.2, .2]) kut(.1, .04, .08, x, .02, z, S); kut(.3, .012, .16, 0, .474, 0, 0x9bd48a); // mandal, kulp, ayak, etiket
   return _g = mergeGeometries(P); }
 // ışık: huzme + yer halkası + uçuşan parıltılar tek geometri, tek çizim çağrısı. Hepsi ortak ZS zamanıyla gölgelendiricide canlanır; 45 metreden uzakta parıltılar ve akış kapanır.
-const _i = {}, ZS = { value: 0 }, renkli = id => id ? renkler(KASA[id].d).slice(0, 2).map(c => new THREE.Color(c)) : [new THREE.Color(0x28eb3c), new THREE.Color(0x63ff6a)];
+const _i = {}, ZS = { value: 0 }, renkli = id => id ? renkler(id).slice(0, 2).map(c => new THREE.Color(c)) : [new THREE.Color(0x28eb3c), new THREE.Color(0x63ff6a)];
 function isikGeo() { const P = [], ekle = (g, tur, a, b, c) => { const n = g.attributes.position.count, t = new Float32Array(n * 4); for (let i = 0; i < n; i++) t.set([tur, a || 0, b || 0, c || 0], i * 4); g.setAttribute('aT', new THREE.BufferAttribute(t, 4)); g.deleteAttribute('normal'); P.push(g); }; const h = new THREE.PlaneGeometry(.8, 9).translate(0, 4.9, 0); ekle(h, 0); ekle(h.clone().rotateY(Math.PI / 2), 0); ekle(new THREE.PlaneGeometry(2.3, 2.3).rotateX(-Math.PI / 2).translate(0, .05, 0), 1); let k = 7; const R = () => (k = k * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 22; i++) ekle(new THREE.PlaneGeometry(1, 1), 2, R(), R(), R()); return mergeGeometries(P); }
 const IVS = `attribute vec4 aT; uniform float uZ; varying vec2 vU; varying vec4 vT; varying float vY; void main(){ vU = uv; vT = aT; vec3 p = position; float d = distance(cameraPosition, modelMatrix[3].xyz); vY = 1. - smoothstep(30., 45., d);
   if (aT.x > 1.5) { if (vY <= 0.) { gl_Position = vec4(2., 2., 2., 1.); return; } float a = aT.y * 6.2832 + uZ * (.5 + aT.z), y = fract(aT.w + uZ * (.22 + aT.y * .16)), r = .62 + .22 * sin(uZ * .9 + aT.z * 9.); vT.w = y; vec4 m = modelViewMatrix * vec4(cos(a) * r, .1 + y * 1.5, sin(a) * r, 1.); m.xy += position.xy * (.08 + .08 * aT.z) * (1. - y * .6); gl_Position = projectionMatrix * m; return; }
@@ -37,7 +38,7 @@ void main(){ vec3 c = uA; float a; if (vT.x < .5) { float u = abs(vU.x * 2. - 1.
   if (a < .004) discard; gl_FragColor = vec4(c, a);
 #include <colorspace_fragment>
 }`;
-function isik(id = '') { if (_i[id]) return _i[id]; const [a, b] = renkli(id); return _i[id] = { g: _i['']?.g || isikGeo(), m: new THREE.ShaderMaterial({ uniforms: { uZ: ZS, uA: { value: a }, uB: { value: b }, uE: { value: id ? efTur(KASA[id].d) : -1 } }, vertexShader: IVS, fragmentShader: IFS, transparent: true, depthWrite: false, side: THREE.DoubleSide }) }; }
+function isik(id = '') { if (_i[id]) return _i[id]; const [a, b] = renkli(id); return _i[id] = { g: _i['']?.g || isikGeo(), m: new THREE.ShaderMaterial({ uniforms: { uZ: ZS, uA: { value: a }, uB: { value: b }, uE: { value: id ? efTur(id) : -1 } }, vertexShader: IVS, fragmentShader: IFS, transparent: true, depthWrite: false, side: THREE.DoubleSide }) }; }
 
 export class Sandiklar {
   // C: scene, el(id), oyuncu(), ad(kind), gorsel(kind), al(item) → alındı mı, msg
@@ -48,20 +49,21 @@ export class Sandiklar {
   yakinlar() { const p = this.C.oyuncu(), a = this.acik; if (!a || !p) return []; const u = s => Math.hypot(s.pos.x - p.pos.x, s.pos.z - p.pos.z); return [a, ...this.L.filter(s => s !== a && !s.bos && u(s) < 3.4 && Math.abs(s.pos.y - p.pos.y) < 2).sort((x, y) => u(x) - u(y))].filter(s => !s.bos && s.esya.length); }
   ekle(id, x, y, z, ad, L, sk) { if (this.L.some(s => s.id === id)) return; const ds = kasaDesen(sk), g = new THREE.Group(), I = isik(ds), k = new THREE.Mesh(geo(), this.uzakMat(ds)); k.castShadow = k.receiveShadow = true; const h = new THREE.Mesh(I.g, I.m); h.renderOrder = 5; h.frustumCulled = false; g.add(k, h); g.position.set(x, y, z); k.rotation.y = (x * 7.3 + z * 3.1) % 6.28; this.C.scene.add(g);
     const s = { id, ad, g, h, k, ds, fz: (x * 3.7 + z * 1.9) % 6.28, yk: null, pos: g.position, esya: L.map(([kind, n], i) => ({ id: `${id}_${i}`, kind, n, sandik: true })).filter(i => !this.alinan.has(i.id)) }; this.L.push(s); if (!s.esya.length) this.bosalt(s); return s; }
-  // yakında ayrıntılı sandık modeli (öldürenin deseniyle), uzakta aynı renkte sade kutu
-  uzakMat(ds) { if (!ds) return this.mat; const M = this.uz ||= {}; if (M[ds]) return M[ds]; const c = renkler(KASA[ds].d); return M[ds] = new THREE.MeshStandardMaterial({ color: new THREE.Color(c[1]).lerp(new THREE.Color(c[0]), .45), roughness: .45, metalness: .4 }); }
-  yakinModel(s) { const m = this.C.model?.(); if (!m) return; const kok = this.kok ||= this.C.model(); m.rotation.y = s.k.rotation.y; s.yk = m; kasaUygula(m, s.ds, kok); s.g.add(m); this.heykelKoy(s, m); }
-  // karakterli sandık: kapağın üstünde aynı desende, elinde tüfekle duran asker heykeli
+  // yakında öldüren aletin kendi ölüm kutusu (kutu50.js: ayrı gövde, ayrı hareket), uzakta aynı renkte sade kutu; desensiz sandıkta asker heykelli eski model
+  uzakMat(ds) { if (!ds) return this.mat; const M = this.uz ||= {}; if (M[ds]) return M[ds]; const c = renkler(ds); return M[ds] = new THREE.MeshStandardMaterial({ color: new THREE.Color(c[1]).lerp(new THREE.Color(c[0]), .45), roughness: .45, metalness: .4 }); }
+  yakinModel(s) { if (s.ds) { const k = s.kt = kutuYap(s.ds); s.yk = k.g; k.g.rotation.y = s.k.rotation.y; if (s.bos) k.kare(null); s.g.add(k.g); return; } const m = this.C.model?.(); if (!m) return; m.rotation.y = s.k.rotation.y; s.yk = m; s.g.add(m); this.heykelKoy(s, m); }
+  // desensiz sandık: kapağın üstünde elinde tüfekle duran tunç asker heykeli
   heykelHazir() { if (this.hey === undefined) { let r = null; try { r = this.C.asker?.(); this.hey = r ? heykelPisir(r) : null; } catch (e) { console.warn('heykel', e.message); this.hey = null; } if (this.hey) this.kad = kaide(); } if (this.hey && this.kapak === undefined) { const k = this.kok ||= this.C.model(); if (k) this.kapak = new THREE.Box3().setFromObject(k).max.y; } return this.hey && this.kapak !== undefined ? this.hey : null; }
-  heykelKoy(s, m) { if (!this.heykelHazir()) return; const M = heykelMal(s.ds, BOY), h = s.hy = new THREE.Group(); for (const [g, y] of [[this.kad, .02], [this.hey, .07]]) { const o = new THREE.Mesh(g, M); o.position.y = y; o.castShadow = true; h.add(o); } h.position.y = this.kapak; m.add(h); }
+  heykelKoy(s, m) { if (!this.heykelHazir()) return; const M = heykelMal(), h = s.hy = new THREE.Group(); for (const [g, y] of [[this.kad, .02], [this.hey, .07]]) { const o = new THREE.Mesh(g, M); o.position.y = y; o.castShadow = true; h.add(o); } h.position.y = this.kapak; m.add(h); }
   al(i) { if (!this.C.al(i)) return; this.cikar(i.id); }
   cikar(id) { this.alinan.add(id); for (const s of this.L) { const n = s.esya.findIndex(i => i.id === id); if (n < 0) continue; s.esya.splice(n, 1); if (!s.esya.length) this.bosalt(s); if (this.acik) this.ciz(); return true; } return false; }
-  bosalt(s) { s.bos = true; s.h.visible = false; if (s.yk) s.yk.position.y = 0; if (this.acik === s) { const y = this.yakinlar()[0]; if (y) this.acik = y; else this.kapat(); } } // boş sandıkta ışık söner
+  bosalt(s) { s.bos = true; s.h.visible = false; s.kt?.kare(null); if (this.acik === s) { const y = this.yakinlar()[0]; if (y) this.acik = y; else this.kapat(); } } // boş sandıkta ışık söner
   yakin(p, d = 2.3) { let b = null; for (const s of this.L) { if (s.bos || Math.abs(s.pos.y - p.y) > 2) continue; const q = Math.hypot(s.pos.x - p.x, s.pos.z - p.z); if (q < d) { d = q; b = s; } } return b; }
   ac(s) { this.acik = s; this.el.classList.add('on'); document.exitPointerLock?.(); this.ciz(); } kapat() { this.acik = null; this.el.classList.remove('on'); }
   ciz() { if (!this.acik) return; const C = this.C, Y = this.yakinlar(); if (!Y.length) return this.kapat(); this.acik = Y[0]; this.imza = Y.map(s => s.id).join(); const k = this.el.querySelector('.snL')?.scrollTop || 0, n = Y.reduce((a, s) => a + s.esya.length, 0), kart = i => `<button class="snI" data-i="${i.id}" aria-label="${C.ad(i.kind)}${i.n > 1 ? ' ' + i.n : ''} al"><img src="${C.gorsel(i.kind)}" alt="" draggable="false"><span>${C.ad(i.kind)}</span>${i.n > 1 ? `<em>${i.n}</em>` : ''}</button>`;
     this.el.innerHTML = `<div class="snB"><b>${Y.length > 1 ? Y.length + ' sandık' : Y[0].ad}</b><small>${n} eşya</small><button class="snK" aria-label="Sandığı kapat">✕</button></div><div class="snL kay">${Y.map(s => `${Y.length > 1 ? `<div class="snG">${s.ad}</div>` : ''}<div class="snY">${s.esya.map(kart).join('')}</div>`).join('')}</div>`; this.el.querySelector('.snL').scrollTop = k; }
-  guncelle(dt) { const p = this.C.oyuncu(); if (!this.L.length || !p) return; this.t += dt; ZS.value = this.t % 3600; for (const s of this.L) { const d = Math.hypot(s.pos.x - p.pos.x, s.pos.z - p.pos.z); s.g.visible = d < (s.bos ? 60 : 260); if (d < 34 && !s.yk && !s.yd) { s.yd = 1; this.yakinModel(s); } if (s.yk) { s.yk.visible = d < 38; s.k.visible = !s.yk.visible; if (s.ds && !s.bos && d < 24) { s.yk.position.y = .15 + Math.sin(this.t * 1.7 + s.fz) * .055; s.yk.rotation.y += dt * .55; } } if (d > 60 && !s.bos) { const e = Math.min(2.6, d / 60); s.h.scale.set(e, 1 + (e - 1) * .5, e); } else s.h.scale.setScalar(1); }
+  guncelle(dt) { const p = this.C.oyuncu(); if (!this.L.length || !p) return; this.t += dt; ZS.value = this.t % 3600; let oy = null; for (const s of this.L) { const d = Math.hypot(s.pos.x - p.pos.x, s.pos.z - p.pos.z); s.g.visible = d < (s.bos ? 60 : 260); if (d < 34 && !s.yk && !s.yd && (!s.ds || kutuHazirla(s.ds, this.t))) { s.yd = 1; this.yakinModel(s); } if (s.yk) { s.yk.visible = d < 38; s.k.visible = !s.yk.visible; if (s.kt && !s.bos && d < 24) { s._d = d; (oy ||= []).push(s); } } if (d > 60 && !s.bos) { const e = Math.min(2.6, d / 60); s.h.scale.set(e, 1 + (e - 1) * .5, e); } else s.h.scale.setScalar(1); } if (oy) { if (oy.length > 4) oy.sort((a, b) => a._d - b._d).length = 4; for (const s of oy) s.kt.kare(this.t + s.fz); } // en çok dört kutu oynar: en yakındakiler
     if (this.acik && (!p.alive || p.downed || p.vehicle || !this.yakinlar().some(s => Math.hypot(s.pos.x - p.pos.x, s.pos.z - p.pos.z) <= 3.4))) this.kapat(); else if (this.acik && (this.bakT = (this.bakT || 0) - dt) <= 0) { this.bakT = .3; const u = this.acik, uz = Math.hypot(u.pos.x - p.pos.x, u.pos.z - p.pos.z) > 3.4; if (uz) this.acik = this.yakinlar()[1] || u; if (uz || this.yakinlar().map(s => s.id).join() !== this.imza) this.ciz(); } }
-  temizle() { for (const s of this.L) this.C.scene.remove(s.g); this.L.length = 0; this.alinan.clear(); this.kapat(); }
+  temizle() { for (const s of this.L) this.C.scene.remove(s.g); this.L.length = 0; this.alinan.clear(); this.kapat(); kutuBirak(); }
+  isindir(id, ekle) { if (id && kasaDesen(id)) ekle(kutuYap(id).g); } // yükleme ekranı: kutu gölgelendiricisi önceden derlenir, ilk ölümde takılma olmaz
 }

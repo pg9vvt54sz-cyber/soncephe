@@ -121,3 +121,17 @@ Bu tablodaki dosyalar için yukarıdaki eski satırların yerine bu satırlar ge
 - **ESC-50**: deponun LICENSE dosyası okundu. Veri kümesinin tamamı NC, ama kullanılan klip ESC-10 alt kümesinde (CC BY) ve klibin kendisi CC0 diye yazılı.
 - **The Free Firearm Sound Library**: lisans kanıtı SES_LISANS.md içinde; OpenGameArt sayfası da bu kez açıldı ve CC0 gösteriyor.
 - **Zayıf halka**: `fren` ve `zirhli_motor` için OpenGameArt sayfası başka bir kayıttan türetildiğini söylüyor; o ilk kayıtların sayfası görülmedi.
+
+## Sürüm 50: yeni silahların sesleri
+
+ates_keskin, ates_makineli ve ates_vz61 artık oyunda çalmaz; yerlerine bunlar geçti.
+
+| Dosya (.mp3) | Tür | Kaynak adı | Yapan | Adres | Lisans | Yapılan düzenleme |
+|---|---|---|---|---|---|---|
+| ates_m249, _2, _3 | katmanlı düzenleme | aynı kitaplık (The Free Firearm Sound Library): AR-15 / D_30, D_31, D_32 + D_23, D_25 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_kar98, _2 | katmanlı düzenleme | aynı kitaplık (The Free Firearm Sound Library): Mosin Nagant / M_19, M_21 + Tikka T3 / W_28 ve Benelli Nova / N_28 (orta mesafe) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_m24, _2 | katmanlı düzenleme | aynı kitaplık (The Free Firearm Sound Library): Tikka T3 / W_27, W_29 + W_28 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_ump, _2, _3 | katmanlı düzenleme | aynı kitaplık (The Free Firearm Sound Library): 1911 .45 / A_42P + Walther PPQ / X_41 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_uzi, _2, _3 | katmanlı düzenleme | aynı kitaplık (The Free Firearm Sound Library): Carl Gustav M45 (ates_vz61 kaydı) + Walther PPQ / X_39P | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| kafa_tik | sentez | SON CEPHE için kodla üretildi (kısa metal tık) | SON CEPHE | – | özgün | – |
+| ilk_yardim_1, _2; yardim_et_1, _2 | konuşma sentezi + telsiz süzgeci | Piper `tr_TR-fahrettin-medium` sesi, sherpa-onnx 1.x ile üretildi | NabuCasa voice-datasets (Fahrettin) | https://github.com/NabuCasa/voice-datasets | CC0 veri kümesi; ses modeli, Piper'ın İngilizce `lessac` modelinden sürdürülerek eğitilmiştir | – |

@@ -36,7 +36,7 @@ export function modelKur(ad, sahne, normalized) { const R = RAY[ad]; if (!R || s
     if (!bol) return; const mk = L => { const h = new THREE.BufferGeometry(); for (const k in g.attributes) h.setAttribute(k, g.attributes[k]); h.setIndex(L); h.boundingBox = g.boundingBox?.clone() || null; h.boundingSphere = g.boundingSphere?.clone() || null; return h; };
     o.geometry = mk(A); if (K.length) { const m = new THREE.Mesh(mk(K), o.material); m.name = 'Drb_Kat'; m.position.copy(o.position); m.quaternion.copy(o.quaternion); m.scale.copy(o.scale); o.parent.add(m); } });
   const T = new THREE.Matrix4().copy(kok.matrixWorld).invert(), koy = (m, ad2, v) => { m.name = ad2; m.visible = v; m.applyMatrix4(T); (sahne).add(m); }; // silah uzayındaki parçayı model köküne çevir
-  if (R.sabit) koy(rayAgi(ad), 'Drb_Ray', true); if (R.kapak) koy(new THREE.Mesh(kapakGeo(ad), rayM()), 'Drb_Kapak', false); }
+  if (R.sabit && !R.mray) koy(rayAgi(ad), 'Drb_Ray', true); if (R.kapak) koy(new THREE.Mesh(kapakGeo(ad), rayM()), 'Drb_Kapak', false); }
 
 // ---- takma. w: silah tutucusu (silah uzayı). ana: dürbün türü ya da null, yan: yan nişangâh var mı
 function durbunAgi(t, golge) { const L = new THREE.LOD(), P = PK.P[t]; L.name = 'drb_' + t; const y = new THREE.Mesh(P[0], PK.mat); y.castShadow = !!golge; L.addLevel(y, 0); if (P[1]) L.addLevel(new THREE.Mesh(P[1], PK.mat), 7); L.addLevel(new THREE.Object3D(), 160); const c = camAgi(t); if (c) y.add(...c); return L; }

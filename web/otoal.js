@@ -1,6 +1,6 @@
 // SON CEPHE – otomatik toplama kuralları (yalnız kendiliğinden toplamada; listeden ya da F ile seçilen her zaman alınır) ve dürbün seçme penceresi.
 import { EK_YUVA, YUVALAR, CAP, yuk } from './canta.js'; import { ANA, durbunMu } from './durbun.js'; import { ikizMi } from './ikiz.js';
-export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 3 }, YEDEK = { KSR29: 30, R870: 30, M1911: 60 }; // öbür silahlarda yedek 130
+export const SINIR = { med: 3, enerji: 3, nade: 2, sis: 2, bandaj: 3 }, YEDEK = { AWM: 30, R870: 30 }; // öbür kalibrelerde yedek 130
 export const yedekSinir = g => YEDEK[g] || 130;
 // elle alınan fazlalık çantayı doldurmuş sayılmaz: kendiliğinden toplama eskisi gibi sürer
 export const otoYuk = p => yuk(p, (k, m) => m ? yedekSinir(k) : SINIR[k] ?? Infinity);

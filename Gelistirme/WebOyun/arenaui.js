@@ -7,8 +7,8 @@ export const TAKIM = [{ ad: 'Mavi Takım', kisa: 'MAVİ', r: '#5b9cf0' }, { ad: 
 Object.assign(RENK, { ar_m: ['', 0x14305f, 0x4a86d6, 99], ar_ma: ['', 0x10182a, 0x33476b, 99], ar_k: ['', 0x5c1410, 0xc8402f, 99], ar_ka: ['', 0x5a452c, 0xb89a6c, 99], ar_b: ['', 0x15161a, 0x3a3d43, 99] });
 const FORMA = [{ ust: 'ar_m', pantolon: 'ar_ma', ayakkabi: 'ar_b', kask: 'ar_ma', maske: '', gozluk: 'siyah', canta: '', aksesuar: '' }, { ust: 'ar_k', pantolon: 'ar_ka', ayakkabi: 'ar_b', kask: '', maske: '', gozluk: '', canta: '', aksesuar: '' }];
 // [grup, açıklama]; geçerli liste sunucudadır. AWM listede yoktur: haritanın ortasından alınır.
-const MAL = { VZ61: [0, 'Hafif makineli', 'VZ-61'], R870: [0, 'Pompalı', 'R870'], M16: [1, 'Tüfek'], AKM: [1, 'Tüfek'], M416: [1, 'Tüfek'], AUG: [1, 'Tüfek'], Groza: [1, 'Tüfek'], M60: [2, 'Makineli'], KSR29: [2, 'Keskin nişancı'] };
-const GRUP = ['HAFİF', 'TÜFEKLER', 'AĞIR'], TOP = { M1911: 35, VZ61: 120, R870: 32, M16: 120, AKM: 120, M416: 120, AUG: 120, Groza: 120, M60: 200, KSR29: 25, AWM: 10 };
+const MAL = { Uzi: [0, 'Hafif makineli'], UMP: [0, 'Hafif makineli', 'UMP45'], R870: [0, 'Pompalı', 'R870'], M16: [1, 'Tüfek'], AKM: [1, 'Tüfek'], M416: [1, 'Tüfek'], AUG: [1, 'Tüfek'], Groza: [1, 'Tüfek'], M249: [2, 'Makineli'], Kar98: [2, 'Keskin nişancı', 'Kar98k'], M24: [2, 'Keskin nişancı'] };
+const GRUP = ['HAFİF', 'TÜFEKLER', 'AĞIR'], TOP = { M1911: 35, Uzi: 125, UMP: 120, R870: 32, M16: 120, AKM: 120, M416: 120, AUG: 120, Groza: 120, M249: 200, Kar98: 30, M24: 30, AWM: 10 };
 const NEDEN = { eller: 'Bütün eller bitti · daha çok el alan kazandı', eleme: 'Rakip takım elendi', sayi: 'Süre bitti · ayakta kalan daha çok', savunma: 'Süre bitti · savunan taraf kazandı', sure: 'Maç süresi doldu · daha çok tur alan kazandı', sureSag: 'Maç süresi doldu · turlar eşit, ayakta kalanı çok olan kazandı', berabere: 'Bütün eller bitti · eller eşit', amHedef: 'Hedef sayıya ilk ulaşan takım', amSure: 'Süre doldu · daha çok öldüren takım', amBer: 'Süre doldu · sayılar eşit' };
 const BER = '#f4d27a', dk = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -68,7 +68,7 @@ export function arenaKur(C) { // C: THREE, $, TOUCH, TUS, GUNS, SILAH, prof, MC(
   let bereG = null, bereM = null; function bere(rig, var_) { if (rig.arB) rig.arB.visible = var_; if (!var_ || rig.arB) return; const B = rig.kbag?.bas; if (!B) return;
     if (!bereG) { const P = [[.099, 0], [.106, .012], [.104, .03], [.128, .052], [.135, .068], [.118, .088], [.07, .1], [0, .104]].map(([x, y]) => new THREE.Vector2(x, y)); bereG = new THREE.LatheGeometry(P, 20); const a = bereG.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = Math.max(0, y - .03) / .07; a.setX(i, a.getX(i) + k * .022); a.setY(i, y - k * Math.max(0, a.getX(i)) * .32); a.setZ(i, a.getZ(i) * 1.12); } bereG.computeVertexNormals(); bereM = new THREE.MeshStandardMaterial({ color: 0x8e1f19, roughness: .95, side: THREE.DoubleSide }); }
     const g = new THREE.Group(), m = new THREE.Mesh(bereG, bereM); g.quaternion.copy(B.q); g.scale.setScalar(1 / B.s); const y = rig.kar === 'Erkek' ? .125 : .13; g.position.set(0, y, .012).applyQuaternion(g.quaternion).divideScalar(B.s); m.castShadow = true; m.frustumCulled = false; g.add(m); B.b.add(g); rig.arB = g; }
-  const forma = (eq, tk) => ({ ...(eq || {}), ...FORMA[rk(tk)] });
+  const forma = (eq, tk) => ({ ...(eq || {}), ...FORMA[rk(tk)], kostum: '' });
   function giydir(rig, eq, tk) { const k = rk(tk) === 1; rig.giy(forma(eq, tk), k); bere(rig, k); }
   // taraf değişince herkesin forması yeni renge geçer
   function renkle() { const q = p(); if (q?.rig) giydir(q.rig, C.prof.eq, D.tk); for (const o of NET.mates.values()) if (o.rig) giydir(o.rig, o.m?.eq, D.tk); for (const d of M().U.values()) { const k = M().K[d.i]; if (d.u?.rig && k) giydir(d.u.rig, k.b ? {} : k.eq, k.tk); } C.kolYenile?.(); }

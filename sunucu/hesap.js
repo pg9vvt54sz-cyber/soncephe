@@ -81,7 +81,7 @@ class Hesaplar {
   oturumBul(yt) { if (typeof yt !== 'string' || !/^\d{9}\.[0-9a-f]{16}\.[0-9a-f]{64}$/.test(yt)) return null; const [g, s, y] = yt.split('.'), a = this.gid.get(g), o = a?.oturum.find(o => o.s === s); return o ? { a, o, h: sha(y), n: this.yenSira(g, s, y) } : null; }
   yenGecer({ o, h, n }) { return n ? n >= (o.k || 0) || n === o.k - 1 && Date.now() - o.dt < 60000 : !!o.h && (esit(h, o.h) || !!o.oh && esit(h, o.oh)); } // n = 0: v30 ve öncesinin anahtarı; yenisi kullanılana kadar geçer
   oturumSil(a, sid) { a.oturum = a.oturum.filter(o => o.s !== sid); this.yazSimdi(a); this.kapandi(sid); }
-  ozet(a) { this.rk?.al(a); return { ad: a.ad, id: a.gid, prof: a.prof || null, kurtarma: !!a.kurtar }; }
+  ozet(a) { this.rk?.al(a); if (KDM.ortakGoc(a.prof, this.ozelMi?.(a.gid))) this.kirli.add(a); return { ad: a.ad, id: a.gid, prof: a.prof || null, kurtarma: !!a.kurtar }; }
   // ---- HTTP uçları: { kod, gövde }
   async kayit(b, ip) { const ad = String(b.ad || ''), pw = String(b.sifre || '');
     if (!AD_RE.test(ad)) return [400, { hata: 'ad', msj: 'Kullanıcı adı 3-20 karakter olmalı: harf, rakam ve _' }]; if (/^\d+$/.test(ad)) return [400, { hata: 'ad', msj: 'Kullanıcı adında en az bir harf olmalı' }];

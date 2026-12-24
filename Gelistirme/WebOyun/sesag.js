@@ -106,11 +106,12 @@ export class SesAg { // C: token(tur) → Promise<{url, token, oda}|null>, mesaf
     for (const pub of [...o.iz.keys()]) if (!tum.includes(pub)) this._izBirak(o, pub);
     const s = (a, b) => a.d - b.d; yakin.sort(s).slice(0, YAKIN_COK).forEach(x => ist.set(x.pub, yakinDuzey(x.m))); tumu.sort(s).slice(0, TUMU_COK).forEach(x => ist.set(x.pub, 1)); // önce konuşanlar, sonra en yakınlar
     for (const pub of tum) { const al = ist.has(pub); if ((pub._sc === true) !== al) { pub._sc = al; pub.setSubscribed(al); if (!al) this._izBirak(o, pub); } // abone değilse sunucu göndermez (indirme yok)
-      const z = al && o.iz.get(pub); if (z) { const v = ist.get(pub) * this._duzey; if (z.v !== v) { z.v = v; z.g.gain.setTargetAtTime(v, z.g.context.currentTime, .06); } } }
+      const z = al && o.iz.get(pub); if (z) { const v = ist.get(pub) * this._duzey * (this._kisi?.get(z.kim) ?? 1); if (z.v !== v) { z.v = v; z.g.gain.setTargetAtTime(v, z.g.context.currentTime, .06); } } }
   }
   hoparlor(b) { this._hop = !!b; this._macBag(); this._degerlendir(); this._bildir('hoparlor'); }
   get hoparlorAcik() { return this._hop; }
   duzey(v) { this._duzey = kis(+v); this._macBag(); this._degerlendir(); }
+  kisiDuzey(kim, v) { (this._kisi ||= new Map()).set(String(kim), Math.min(2, Math.max(0, +v || 0))); this._degerlendir(); } // yalnız o oyuncunun sesi: 0-2 kat
   sessiz(kim, b = true) { this._sessiz[b ? 'add' : 'delete'](String(kim)); this._degerlendir(); this._bildir('sessiz'); }
   engelle(kim, b = true) { this._engel[b ? 'add' : 'delete'](String(kim)); this._degerlendir(); this._bildir('sessiz'); }
   sessizMi(kim) { return this._sessiz.has(String(kim)) || this._engel.has(String(kim)); }

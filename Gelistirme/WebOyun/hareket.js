@@ -36,6 +36,8 @@ export function adimBuk(c, ad, kaynak, ops) { const { boy = 1, tempo = 1, zip = 
 
 // ---- duruş klipleri tek poza sabitlenir: göğüs, omuz ve baş inip kalkmaz (nefes alma hareketi yok)
 export const DURUS = ['Idle', 'Rifle_Hold', 'Crouch_Idle', 'Prone_Idle', 'Pistol_Hold', 'Lobby_FoldArms'];
+// döngünün sonu başıyla aynı olmayan kayıt (sürünme): son %38'inde ilk kareye yumuşak döner, yoksa kollar her turda tek karede 90° atlar
+export function donguKapat(c, pay = .38) { const D = c.duration, q = new Q4(), h = new Q4(), y = new THREE.AnimationClip(c.name, D, c.tracks.map(t => { const v = Float32Array.from(t.values), n = t.getValueSize(); for (let i = 0; i < t.times.length; i++) { const u = clamp((t.times[i] / D - 1 + pay) / pay, 0, 1), k = u * u * (3 - 2 * u); if (!k) continue; if (n === 4) { q.fromArray(v, i * 4).slerp(h.fromArray(t.values, 0), k).toArray(v, i * 4); } else for (let j = 0; j < n; j++) v[i * n + j] += (t.values[j] - v[i * n + j]) * k; } return new t.constructor(t.name, Float32Array.from(t.times), v); })); y.userData = { ...c.userData }; return y; }
 export function sabitle(c) { const y = new THREE.AnimationClip(c.name, c.duration, c.tracks.map(t => { const n = t.getValueSize(), v = Array.from(t.values.slice(0, n)); return new t.constructor(t.name, [0, c.duration], [...v, ...v]); })); y.userData = { ...c.userData, sabit: 1 }; return y; }
 // klibin [a, b] saniyelerini ayrı klip yapar
 export function kes(c, ad, a, b) { const y = THREE.AnimationUtils.subclip(c, ad, Math.round(a * 60), Math.round(b * 60), 60); y.userData = { ...c.userData }; return y; }
@@ -89,7 +91,7 @@ export function ruzgarKur(scene) { const N = 44, g = new THREE.BufferGeometry(),
 let HAZIR = null; export function hareketKur(o, kaynak) { if (HAZIR && HAZIR.k === kaynak) return Object.assign(o, HAZIR.o); const y = {}; try {
     if (o.Walk_F?.userData?.lib) y.Walk_F = adimBuk(o.Walk_F, 'Walk_F', kaynak, YURU); const ev = y.Walk_F ? evreBul(y.Walk_F, kaynak) : 0, pm = o.Sprint_F; for (const [k, ad] of KOSU) y[ad] = kosuKlip(k, ad, ev, pm); // koşu ve depar: gerçek insan kaydı (kosuklip.js), yürüyüşle aynı evrede
     if (o.Freefall && o.Parachute && o.Idle) POZ = pozlar(o, kaynak);
-    for (const n of DURUS) if (o[n]) y[n] = sabitle(o[n]); if (o.Roll) y.Takla = kes(o.Roll, 'Takla', .46, o.Roll.duration); } catch (e) { console.warn('hareket klipleri', e); } HAZIR = { k: kaynak, o: y }; return Object.assign(o, y); }
+    for (const n of DURUS) if (o[n]) y[n] = sabitle(o[n]); for (const n of ['Prone_Crawl_F', 'Downed_Crawl']) if (o[n]) y[n] = donguKapat(o[n]); if (o.Roll) y.Takla = kes(o.Roll, 'Takla', .46, o.Roll.duration); } catch (e) { console.warn('hareket klipleri', e); } HAZIR = { k: kaynak, o: y }; return Object.assign(o, y); }
 const YURU = { boy: 1.26, tempo: 1.12, zip: 1.1, on: 0, egim: 0, diz: 0, kol: 1.1, omuz: 0, bas: 1, gergi: .992 }, KOSU = [['Sprint_F', 'Sprint_F'], ['Sprint_F', 'Rifle_Sprint'], ['Run_F', 'Run_F'], ['Kosu_Y', 'Kosu_Y'], ['Run_B', 'Run_B']];
 // döngüde sol ayağın sağın önüne geçtiği an (0..1)
 function evreBul(c, kaynak) { const { kok, K } = iskelet(kaynak), mx = new THREE.AnimationMixer(kok), a = mx.clipAction(c), N = 60; a.play(); let o = null; for (let i = 0; i <= N; i++) { a.time = Math.min(c.duration * i / N, c.duration - 1e-4); mx.update(0); kok.updateMatrixWorld(true); const d = K.Left_Foot.getWorldPosition(_a).z - K.Right_Foot.getWorldPosition(_b).z; if (o != null && o <= 0 && d > 0) return (i - d / (d - o)) / N; o = d; } return 0; }

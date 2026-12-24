@@ -1,0 +1,15 @@
+// kişi başı ses düzeyi (sesag.js) + sessiz çömelme (game.js adimSes): sahte oda ile gerçek kod.  node kisises.mjs
+import fs from 'fs'; const S = process.env.WS || '/tmp/claude-0/s/063057783081/scratchpad/web/site/'; let ka = 0; const T = (a, k, x) => { if (!k) ka++; console.log((k ? 'GEÇTİ ' : '**KALDI ') + a + (k ? '' : ' → ' + JSON.stringify(x))); };
+globalThis.document ||= { addEventListener() {}, createElement: () => ({}) }; globalThis.window ||= globalThis;
+const m = await import(S + 'sesag.js'), Sinif = Object.values(m).find(f => typeof f === 'function' && /_degerIs/.test(f.toString())) || m.default; const A = Object.create(Sinif.prototype);
+const kaynak = (kim) => ({ kim, v: 1, g: { gain: { value: 1, setTargetAtTime(v) { this.value = v; } }, context: { currentTime: 0 } } }); const pA = { _sc: true, trackName: 'takim', setSubscribed() {} }, pB = { _sc: true, trackName: 'takim', setSubscribed() {} }, zA = kaynak('ali'), zB = kaynak('esma');
+const oda = { tur: 'takim', st: 'bagli', iz: new Map([[pA, zA], [pB, zB]]), room: { remoteParticipants: new Map([['ali', { identity: 'ali', audioTrackPublications: new Map([[1, pA]]) }], ['esma', { identity: 'esma', audioTrackPublications: new Map([[1, pB]]) }]]) } };
+Object.assign(A, { oda: { takim: oda, mac: {} }, _hop: true, _duzey: 1, _sessiz: new Set(), _engel: new Set(), _dinle: 'takim', C: {} });
+A.kisiDuzey('ali', .3); await new Promise(r => setTimeout(r, 5)); T('yalnız Ali kısıldı', Math.abs(zA.g.gain.value - .3) < 1e-6 && zB.g.gain.value === 1, [zA.g.gain.value, zB.g.gain.value]);
+A.kisiDuzey('esma', 5); await new Promise(r => setTimeout(r, 5)); T('en çok iki kat', zB.g.gain.value === 2, zB.g.gain.value); A.kisiDuzey('ali', 0); await new Promise(r => setTimeout(r, 5)); T('sıfırda susuyor', zA.g.gain.value === 0, zA.g.gain.value);
+A._duzey = .5; A._degerlendir(); await new Promise(r => setTimeout(r, 5)); T('genel düzeyle çarpılıyor', zB.g.gain.value === 1, zB.g.gain.value);
+// çömelme: game.js içindeki işlev aynen alınır
+const g = fs.readFileSync(S + 'game.js', 'utf8'), i = g.indexOf('function adimSes('), L = g.slice(i).split('\n'), kod = L[0] + '\n' + L[1]; const cal = []; const K = (g.match(/const ADIM_K = [^;]+;/) || g.match(/ADIM_K = [^;,]+/))[0]; console.log(' ', K.slice(0, 120));
+const f = new Function('SESLER', 'GOS', 'player', 'rand', 'zeminAd', 'basisAn', K.replace(/^(?!const)/, 'const ') + ';' + kod + '; return adimSes;'); let F; try { F = f({ adim: (p, z, t) => cal.push(t), cal: a => cal.push(a) }, { iz() {} }, {}, () => 1, () => 'beton', () => [.05, .5]); } catch (e) { console.log('kurulamadı', e.message); }
+const yuru = ad => { cal.length = 0; const rig = { curName: ad, cur: { time: 0, getClip: () => ({ duration: 1 }), _clip: { duration: 1 } } }; for (let k = 0; k < 120; k++) { rig.cur.time = (k * .033) % 1; F(rig, { x: 0, y: 0, z: 0 }, true, {}); } return cal.length; };
+const y = yuru('Walk_Forward'), c = yuru('Crouch_Walk_Forward'); T('yürürken adım sesi var', y > 0, y); T('çömelerek yürürken ses yok', c === 0, c); console.log('SONUÇ', ka ? ka + ' kaldı' : 'hepsi geçti'); process.exit(ka ? 1 : 0);

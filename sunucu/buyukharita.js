@@ -103,6 +103,6 @@ const EH = 64, evIz = new Map(); for (const g of evNokta) { const k = Math.floor
 // r metre içindeki evlerden rastgele biri (en yakınlardan)
 function evYakin(x, z, r = 160) { const a = Math.floor((x + X) / EH), b = Math.floor((z + Z) / EH), n = Math.ceil(r / EH); let en = null, d = r; for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) { const L = evIz.get((a + i) * 1000 + b + j); if (!L) continue; for (let k = 0; k < 2; k++) { const g = L[Math.random() * L.length | 0], q = Math.hypot(g[0] - x, g[2] - z) * (.6 + Math.random() * .8); if (q > 5 && q < d) { d = q; en = g; } } } return en; }
 const arac = [...(C ? C.arac : []), ...J.ARAC];
-return { ad, buyuk: true, X, Z, kisi: J.KISI, hiz: AY.hiz, dropSon: AY.dropSon, dogus: null, inis: AY.inis, dis: 0, gunduz: true, bolge: true, kara: (x, z) => A.al(x, z) > .5, engel, suda, yer, taban, mat, MAT, ganimet, evNokta, evYakin, citte, yolX: [], yolZ: [], arac, zemin, dolu, it, isin, sonIsin, gorur, yol, yurunur, yakinBos, yuksekSay, B, N, kareSay: () => kare.size }; }
+return { ad, buyuk: true, evTarif: () => J.EV.map(M.evTarif), X, Z, kisi: J.KISI, hiz: AY.hiz, dropSon: AY.dropSon, dogus: null, inis: AY.inis, dis: 0, gunduz: true, bolge: true, kara: (x, z) => A.al(x, z) > .5, engel, suda, yer, taban, mat, MAT, ganimet, evNokta, evYakin, citte, yolX: [], yolZ: [], arac, zemin, dolu, it, isin, sonIsin, gorur, yol, yurunur, yakinBos, yuksekSay, B, N, kareSay: () => kare.size }; }
 const A_SU = -.45; // botlar bundan derin suya girmez
 module.exports = { kurBuyuk, AYAR };

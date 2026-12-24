@@ -1,8 +1,8 @@
 // SON CEPHE – v27 desenleri: 16 yeni özgün desen (silah, bıçak, sandık, eldiven ortak kullanır). Çizimler tuvalde yapılır; dosya indirilmez.
 // ef: öldürme efekti ve sandık parıltısının türü: 0 kıvılcım, 1 alev, 2 kristal, 3 elektrik, 4 toz, 5 yaprak, 6 kabarcık, 7 yıldız
 export const DESEN2 = {
-  damask: { k: 'd', ad: 'Dalgalı Çelik', sart: {}, c: ['#e2e9ef', '#23292f'], m: .92, r: .28, e: 0, t: [.5, 0, 0], ef: 0 },
-  pembe: { k: 'p', ad: 'Şeker Pembe', sart: {}, c: ['#ff8fc6', '#4a1236'], m: .2, r: .38, e: .35, t: [.3, .2, 0], ef: 7 },
+  damask: { k: 'd', ad: 'Dalgalı Çelik', sart: { sn: 2 }, c: ['#e2e9ef', '#23292f'], m: .92, r: .28, e: 0, t: [.5, 0, 0], ef: 0 },
+  pembe: { k: 'p', ad: 'Şeker Pembe', sart: { sn: 2 }, c: ['#ff8fc6', '#4a1236'], m: .2, r: .38, e: .35, t: [.3, .2, 0], ef: 7 },
   safak: { k: 's', ad: 'Şafak Geçişi', sart: { sn: 1 }, c: ['#ff7a5c', '#2a1268'], m: .9, r: .20, e: .12, t: [.9, 0, 0], ef: 4 },
   kaplan: { k: 't', ad: 'Kaplan Çizgisi', sart: { sn: 1 }, c: ['#ff9a2b', '#1c0c02'], m: .35, r: .36, e: .25, t: [.4, .3, 0], ef: 0 },
   gumus: { k: 'u', ad: 'Gümüş Telkâri', sart: { sn: 2 }, c: ['#eef3f8', '#1b2027'], m: .88, r: .24, e: .12, t: [.7, 0, 0], ef: 4 },

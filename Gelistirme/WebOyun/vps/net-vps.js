@@ -79,6 +79,7 @@
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'm') { if (macDin) macDin.olay(m); return; }
       if (m.t === 'rk') { if (window.SC_RK) window.SC_RK(m); return; }
+      if (m.t === 'sl') { if (window.SC_SL) window.SC_SL(m); return; } // beğeni ya da hediye geldi (profil50.js)
       if (m.t === 'aj') { if (window.SC_AJ) window.SC_AJ(m); return; }
       if (m.t === 'oda') { if (window.SC_ODA) window.SC_ODA(m); return; } // özel odalar (odaui.js)
       if (m.t === 'uc') { if (window.SC_UC) window.SC_UC(m); return; } // UC talebi sonuçlandı ya da yöneticiye yeni talep geldi (uc.js)
@@ -158,6 +159,7 @@
   window.SC_NET = {
     psave: function (prof) { return req({ t: 'psave', prof: prof }); },
     ara: function (q) { return req({ t: 'ara', q: q }); },
+    sl: function (o) { return req(Object.assign({ t: 'sl' }, o)); }, // profil salonu: beğeni, hediye, görünürlük, vitrin
     rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
     aj: function (o) { return req(Object.assign({ t: 'aj' }, o)); }, // ajanslar
     sans: function (o) { return req(Object.assign({ t: 'sa' }, o)); }, // şans sandığı: bakiye ve çekiliş sunucudadır

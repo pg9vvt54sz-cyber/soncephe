@@ -1,10 +1,10 @@
 // SON CEPHE – yağma dağılımı ve sandık içeriği. Oyun ile maç sunucusu aynı dosyayı kullanır: tohum aynıysa liste de aynıdır.
 export const EK_YUVA = { susturucu: 'namlu', telafi: 'namlu', alev: 'namlu', dikey: 'kabza', acili: 'kabza', genis: 'sarjor', hizli: 'sarjor', dipcik: 'dipcik' };
-export const LOOT_RND = ['med', 'bandaj', 'bandaj', 'enerji', 'm_M416', 'm_M416', 'm_AKM', 'm_AKM', 'm_KSR29', 'm_VZ61', 'm_R870', 'm_M1911', 'nade', 'sis', 'armor', 'helmet2', 'helmet3', 'x2', 'x3', 'x4', 'x6', 'x8', ...Object.keys(EK_YUVA)];
+export const LOOT_RND = ['med', 'bandaj', 'bandaj', 'enerji', 'm_M416', 'm_M416', 'm_AKM', 'm_AKM', 'm_Uzi', 'm_UMP', 'm_R870', 'nade', 'sis', 'armor', 'helmet2', 'helmet3', 'x3', 'x4', 'x6', 'x8', ...Object.keys(EK_YUVA)];
 // yerdeki mermi kutusunda kaç mermi var
-const MERMI_N = { M416: 60, AKM: 60, KSR29: 15, VZ61: 40, R870: 14, M1911: 30 };
+const MERMI_N = { M416: 60, AKM: 60, AWM: 15, Uzi: 60, UMP: 50, R870: 14, M1911: 30 };
 export const mermiSay = k => k.startsWith('m_') ? MERMI_N[k.slice(2)] || 1 : 1;
-const SILAHLAR = ['M416', 'M416', 'M416', 'AKM', 'AKM', 'AKM', 'M16', 'M16', 'VZ61', 'VZ61', 'R870', 'R870', 'KSR29', 'M60', 'M1911', 'M1911'];
+const SILAHLAR = ['M416', 'M416', 'M416', 'M416', 'AKM', 'AKM', 'AKM', 'AKM', 'M16', 'M16', 'M16', 'Uzi', 'Uzi', 'Uzi', 'UMP', 'UMP', 'UMP', 'R870', 'R870', 'Kar98', 'Kar98', 'M24', 'M249', 'AUG', 'Groza', 'M1911', 'M1911']; // Groza, AUG, M24 ve M249 seyrek; AWM yalnız yardım sandığında
 export const tohumla = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; };
 // Maç yağması: uçaktan herkes silahsız atlar, bu yüzden evlerin hemen her odasında bir öbek eşya vardır (silah + yanında mermisi, can, yelek, kask, çanta, bomba, eklenti).
 // nokta: oda ortaları · dolu(x, z, r, y): o yükseklikte engel var mı · dis: açık alandaki eşya sayısı.
@@ -16,13 +16,14 @@ export function macGanimet(tohum, { nokta, dolu, X, Z, dis }) { const R = tohuml
     const n = 1 + (r[5] < 0.6) + (r[6] < 0.22); for (let k = 0; k < n; k++) { const t = r[7 + k * 2], q = r[8 + k * 2]; koy(t < 0.32 ? al(CAN, q) : t < 0.47 ? mer(al(SILAHLAR, q)) : t < 0.68 ? al(ZIRH, q) : t < 0.77 ? al(CANTA, q) : t < 0.87 ? al(BOMBA, q) : al(EKLER, q)); } });
   dis ??= Math.round(X * Z * 4 / 9000); for (let i = 0; i < dis; i++) { const x = -X + 10 + R() * (2 * X - 20), z = -Z + 10 + R() * (2 * Z - 20), a = R(), b = R(); if (dolu(x, z, 0.8)) continue; if (a < 0.3) { const w = al(SILAHLAR, b); ek('y' + i, 'w_' + w, x, z); ek('z' + i, mer(w), x + 0.6, z + 0.2); } else ek('y' + i, al(LOOT_RND, b), x, z); }
   // nişangâhlar: ayrı tohum ve ayrı kimlik ('gn'); yukarıdaki sıra değişmez, bu türleri tanımayan eski uygulama yalnız bunları görmez
-  const N = tohumla((tohum ^ 0x5D1E) >>> 0); nokta.forEach(([x, y, z], i) => { const a = N(), b = N(), c = N() * 6.283; if (a > 0.2) return; let px = x, pz = z; for (let k = 0; k < 6; k++) { const q = c + k * 1.047, qx = x + Math.cos(q) * 1.05, qz = z + Math.sin(q) * 1.05; if (!dolu(qx, qz, 0.2, y)) { px = qx; pz = qz; break; } } ek('n' + i, b < .38 ? 'holo' : b < .56 ? 'yan' : b < .78 ? 'x2' : 'x3', px, pz, y); });
-  for (const l of L.filter(l => l.kind === 'w_KSR29')) L.push({ kind: 'x8', x: l.x + .5, z: l.z - .35, y: l.y, n: 1, id: 'gk' + l.id.slice(1) }); // 8x yalnız keskin nişancıya takılır: tüfeğin yanında durur
+  const N = tohumla((tohum ^ 0x5D1E) >>> 0); nokta.forEach(([x, y, z], i) => { const a = N(), b = N(), c = N() * 6.283; if (a > 0.2) return; let px = x, pz = z; for (let k = 0; k < 6; k++) { const q = c + k * 1.047, qx = x + Math.cos(q) * 1.05, qz = z + Math.sin(q) * 1.05; if (!dolu(qx, qz, 0.2, y)) { px = qx; pz = qz; break; } } ek('n' + i, b < .38 ? 'holo' : b < .56 ? 'yan' : b < .86 ? 'x3' : 'x4', px, pz, y); });
+  for (const l of L.filter(l => l.kind === 'w_Kar98' || l.kind === 'w_M24')) L.push({ kind: 'x8', x: l.x + .5, z: l.z - .35, y: l.y, n: 1, id: 'gk' + l.id.slice(1) }); // 8x yalnız keskin nişancıya takılır: tüfeğin yanında durur
   return L; }
 // düşmanın silahındaki dürbün: numarasından belli olur (herkes aynı dürbünü görür), elenince sandığından çıkar
-export const botDurbun = no => { const r = tohumla(no * 7919 + 13)(); return r < .62 ? null : r < .78 ? 'holo' : r < .87 ? 'x2' : r < .94 ? 'x3' : 'x4'; };
-const MERMI_TUR = { M16: 'M416', M60: 'AKM', AUG: 'M416', Groza: 'AKM', AWM: 'KSR29' }, mer = w => 'm_' + (MERMI_TUR[w] || w), CAN = ['bandaj', 'bandaj', 'bandaj', 'med', 'med', 'enerji', 'enerji'], ZIRH = ['armor', 'armor', 'helmet2', 'helmet2', 'helmet3'], CANTA = ['canta2', 'canta2', 'canta3'], BOMBA = ['nade', 'nade', 'sis'], EKLER = [...Object.keys(EK_YUVA), 'x2', 'x3', 'x4', 'x4', 'x6', 'x8'];
-const MERMI = { R870: [8, 22], KSR29: [10, 24], M60: [50, 110], M1911: [14, 35] };
+export const DURBUNSUZ = ['Uzi', 'R870', 'M1911']; // yalnız küçük nişangâh takılır (durbuncanta.js ile aynı)
+export const botDurbun = (no, silah) => { const r = tohumla(no * 7919 + 13)(); return r < .62 ? null : r < .78 || DURBUNSUZ.includes(silah) ? 'holo' : r < .93 ? 'x3' : 'x4'; };
+const MERMI_TUR = { M16: 'M416', AUG: 'M416', M249: 'M416', Groza: 'AKM', Kar98: 'AKM', M24: 'AKM', M1911: 'UMP' }, mer = w => 'm_' + (MERMI_TUR[w] || w), CAN = ['bandaj', 'bandaj', 'bandaj', 'med', 'med', 'enerji', 'enerji'], ZIRH = ['armor', 'armor', 'helmet2', 'helmet2', 'helmet3'], CANTA = ['canta2', 'canta2', 'canta3'], BOMBA = ['nade', 'nade', 'sis'], EKLER = [...Object.keys(EK_YUVA), 'x3', 'x3', 'x4', 'x4', 'x6', 'x8'];
+const MERMI = { R870: [8, 22], Kar98: [10, 30], M24: [10, 30], AWM: [5, 15], M249: [50, 110], M1911: [14, 35] };
 // uçaktan düşen yardım sandığı: ara ve son = maç saniyesi, gel = uçağın sandığı bırakmasına, in = paraşütle inişe kadar geçen saniye
 export const DROP = { ara: 300, son: 1360, hiz: 82, y: 130, gel: 12, in: 13 };
 // içinde her zaman: yalnız buradan çıkan üç silahtan biri + mermisi + dürbünü, 3. seviye kask ve yelek, ilk yardım
@@ -30,5 +31,5 @@ export function dropIcerik(R) { const w = ['Groza', 'AUG', 'AWM'][Math.min(2, R(
 // düşman sandığının içi
 export function botIcerik(silah, R) { const ar = (a, b) => a + Math.floor(R() * (b - a + 1)), [a, b] = MERMI[silah] || [30, 90], mr = ar(a, b), bn = ar(1, 3), L = silah ? [['w_' + silah, 1], ['m_' + silah, mr], ['bandaj', bn]] : [['bandaj', bn]]; // silahsız elenenin sandığında silah olmaz
   if (R() < 0.55) L.push(['med', 1]); if (R() < 0.4) L.push(['enerji', ar(1, 2)]); if (R() < 0.35) L.push(['nade', 1]); if (R() < 0.25) L.push(['sis', 1]);
-  if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x2', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
+  if (R() < 0.4) { const k = Object.keys(EK_YUVA); L.push([k[Math.floor(R() * k.length)], 1]); } if (R() < 0.22) L.push([['x3', 'x3', 'x4', 'x6'][Math.floor(R() * 4)], 1]);
   if (R() < 0.3) L.push(['armor', 1]); if (R() < 0.25) L.push([R() < 0.7 ? 'helmet2' : 'helmet3', 1]); return L; }
