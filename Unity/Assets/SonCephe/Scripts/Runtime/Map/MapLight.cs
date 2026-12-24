@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SonCephe.Core;
 using UnityEngine;
 
 namespace SonCephe.Map
@@ -8,7 +9,7 @@ namespace SonCephe.Map
     /// MapLightManager gece olduğunda kameraya en yakın birkaç tanesini açar (mobil performans).
     /// </summary>
     [RequireComponent(typeof(Light))]
-    public class MapLight : MonoBehaviour
+    public class MapLight : MonoBehaviour, IIndexed
     {
         public static readonly List<MapLight> All = new List<MapLight>();
 
@@ -28,8 +29,9 @@ namespace SonCephe.Map
             m_Seed = Random.value * 100f;
         }
 
-        void OnEnable() => All.Add(this);
-        void OnDisable() => All.Remove(this);
+        int IIndexed.ListIndex { get; set; } = -1;
+        void OnEnable() => All.AddIndexed(this);
+        void OnDisable() => All.RemoveIndexed(this);
 
         public void Tick(float t)
         {

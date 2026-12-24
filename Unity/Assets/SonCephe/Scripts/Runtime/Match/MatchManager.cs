@@ -157,6 +157,7 @@ namespace SonCephe.Match
                 string path = SceneUtility.GetScenePathByBuildIndex(i);
                 if (System.IO.Path.GetFileNameWithoutExtension(path) == lobbySceneName) { idx = i; break; }
             }
+            Performance.MobilePerformanceManager.LoadingScreen();
             SceneManager.LoadScene(idx >= 0 ? idx : 0);
         }
     }

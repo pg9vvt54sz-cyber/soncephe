@@ -55,10 +55,14 @@ namespace SonCephe.World
 
         void OnDestroy() { if (Instance == this) Instance = null; if (m_Sky != null) Destroy(m_Sky); }
 
+        float m_ApplyT; ParticleSystemRenderer m_StarsR;
+
         void Update()
         {
             if (running && dayLengthMinutes > 0.01f) hour = Mathf.Repeat(hour + Time.deltaTime * 24f / (dayLengthMinutes * 60f), 24f);
-            Apply(false);
+            // güneş saniyede derecenin küçük bir kesri kadar döner: mobilde ışık ve gökyüzü saniyede 5 kez yazılır (gölge titremesi de azalır)
+            m_ApplyT -= Time.deltaTime;
+            if (!Performance.PerfState.Mobile || m_ApplyT <= 0f) { m_ApplyT = 0.2f; Apply(false); }
             if (stars != null)
             {
                 var cam = Camera.main;
@@ -112,8 +116,8 @@ namespace SonCephe.World
             {
                 var main = stars.main;
                 main.startColor = new Color(1f, 1f, 1f, Mathf.Clamp01((Darkness - 0.4f) * 1.8f));
-                var r = stars.GetComponent<ParticleSystemRenderer>();
-                if (r != null) r.enabled = Darkness > 0.4f;
+                if (m_StarsR == null) m_StarsR = stars.GetComponent<ParticleSystemRenderer>();
+                if (m_StarsR != null) m_StarsR.enabled = Darkness > 0.4f;
             }
         }
 

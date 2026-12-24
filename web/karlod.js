@@ -18,8 +18,8 @@ function topla(rig) { const L = []; rig.root.traverse(o => { if (!o.isMesh || !o
     if (o.isSkinnedMesh && !o.frustumCulled) { if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere; o.boundingSphere = new THREE.Sphere(s.center.clone(), s.radius * 1.9); o.frustumCulled = true; } }); return L; } // ekran dışındaki kişi çizilmez (küre bütün duruşları içine alacak kadar geniş)
 const uygula = (rig, s) => { let bek = 0; for (const o of rig.lodL) { if (o.userData.dsEk) o.visible = s < 2; /* silahın 3B desen parçası uzakta çizilmez */ const g0 = o.userData.lg0, k = /^Kask/.test(o.name) ? Math.min(3, s + 1) : s /* kask 30 cm'lik parça için 17.500 üçgen: bir düzey hafifi yeter */, g = (k && YEDEK.f && !turevVar(g0) ? YEDEK.f(g0, k, o) : turev(g0, k)) || (bek = 1, g0); o.userData.lg1 = g; if (o.geometry !== g) o.geometry = g; } rig.lodS = s; if (bek) rig.lodT = 0; /* hafif eşi henüz hesaplanmadı: sonraki karede yine denenir */ };
 // boy: ekrandaki piksel boyu
-export function lodSec(rig, boy, simdi) { elUzak(rig, boy < (rig.elK?.uzak ? 70 : 60)); if (!hazir) return; let s = rig.lodS || 0; while (s < 3 && boy < ESIK[s]) s++; while (s > 0 && boy > ESIK[s - 1] * PAY) s--; const imza = rig.curSil + '|' + (rig.weaponModel?.uuid || '') + '|' + (rig.helmetMesh?.uuid || '');
-  if (!rig.lodL || rig.lodI !== imza || simdi > rig.lodT) { rig.lodT = simdi + 2500 + (sayac++ % 40) * 40; rig.lodI = imza; rig.lodL = topla(rig); uygula(rig, s); } else if (s !== rig.lodS) uygula(rig, s); }
+export function lodSec(rig, boy, simdi) { elUzak(rig, boy < (rig.elK?.uzak ? 70 : 60)); if (!hazir) return; let s = rig.lodS || 0; while (s < 3 && boy < ESIK[s]) s++; while (s > 0 && boy > ESIK[s - 1] * PAY) s--; 
+  if (!rig.lodL || rig.lodI !== rig.curSil || rig.lodI2 !== rig.weaponModel || rig.lodI3 !== rig.helmetMesh || simdi > rig.lodT) { rig.lodT = simdi + 2500 + (sayac++ % 40) * 40; rig.lodI = rig.curSil; rig.lodI2 = rig.weaponModel; rig.lodI3 = rig.helmetMesh; rig.lodL = topla(rig); uygula(rig, s); } else if (s !== rig.lodS) uygula(rig, s); }
 // kemik yükü: parmak ve bacak kemiklerinde çizilecek parça yoktur, çizim listesi taramasında atlanır (iskelet yine tam hesaplanır).
 // Karakter ekranda 60 pikselden küçükken parmaklar (30 kemik) ayrıca hesaplanmaz, avuçla birlikte taşınır: bağlama duruşunda parmağın matrisi avucunkiyle aynıdır.
 const PARMAK = /Thumb|Index|Middle|Ring|Pinky/, BACAK = /UpperLeg|LowerLeg|Foot|Toes/, _sm = new THREE.Matrix4();
@@ -36,6 +36,10 @@ const FR = new THREE.Frustum(), PM = new THREE.Matrix4(), KU = new THREE.Sphere(
 export function kareBasi(camera, yukseklik) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); P = yukseklik / (2 * Math.tan(camera.fov * Math.PI / 360)); C.copy(camera.position); }
 export const pikselBoy = (pos, boy = 1.8) => boy * P / Math.max(.5, C.distanceTo(pos));
 export function ekranda(pos) { KU.center.set(pos.x, pos.y + 1, pos.z); return FR.intersectsSphere(KU); }
+// Ekran dışındaki ayakta duran kişi, çizim listesi hazırlanırken bütünüyle atlanır (60 parça ve kemik tek tek yoklanmaz). Gölge geçişinden hemen önce geri açılır (golge.js): arkandaki kişinin öne düşen gölgesi aynen çizilir.
+const GZ = [], GK = new THREE.Sphere(new THREE.Vector3(), 2.6);
+export function gorunmezAl(kisiler, camera, ben) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); for (const u of kisiler) { const k = u.rig.root; if (u === ben || !k.visible || !u.alive || u.vehicle || u.chute || u.rig.ceset || u.rig.hv) continue; const p = k.position; GK.center.set(p.x, p.y + 1, p.z); if (!FR.intersectsSphere(GK)) { k.visible = false; GZ.push(k); } } }
+export function gorunmezVer() { for (let i = 0; i < GZ.length; i++) GZ[i].visible = true; GZ.length = 0; }
 // animasyonun yenilenme aralığı (sn): 45 pikselden büyük görünen herkes her karede
 export const animAra = (boy, gorunur, d) => gorunur ? boy > 45 ? 0 : boy > 24 ? 1 / 32 : boy > 12 ? 1 / 22 : boy > 6 ? 1 / 14 : 1 / 9 : d < 60 ? 1 / 20 : .3;
 export const lodDurum = () => ({ hazir, tur: HAR.size });

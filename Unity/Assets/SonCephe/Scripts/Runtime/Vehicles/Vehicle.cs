@@ -237,7 +237,8 @@ namespace SonCephe.Vehicles
             }
 
             m_AltTimer -= dt;
-            if (m_AltTimer <= 0f) { m_AltTimer = 0.2f; MeasureAltitude(); }
+            // park hâlinde uyuyan araçta yükseklik değişmez: uzun ışın atılmaz
+            if (m_AltTimer <= 0f && (!m_AltKnown || Seats.OccupiedCount > 0 || !Body.IsSleeping())) { m_AltTimer = 0.2f; m_AltKnown = true; MeasureAltitude(); }
 
             if (Seats.OccupiedCount > 0 || Rpm01 > 0.01f || !Body.IsSleeping()) UpdateVisuals(dt);
             UpdateDamageFx();
@@ -259,6 +260,7 @@ namespace SonCephe.Vehicles
             }
         }
 
+        bool m_AltKnown;
         void MeasureAltitude()
         {
             int mask = SCLayers.EnvironmentMask & ~(1 << gameObject.layer);
@@ -536,7 +538,7 @@ namespace SonCephe.Vehicles
             float dmg = VehicleMath.CollisionDamage(impact);
             if (dmg <= 0f) return;
             m_CrashCooldown = 0.35f;
-            if (crashClip != null) AudioSource.PlayClipAtPoint(crashClip, ct.point, Mathf.Clamp01(impact / 20f));
+            if (crashClip != null) Performance.ObjectPoolManager.PlaySound(crashClip, ct.point, Mathf.Clamp01(impact / 20f));
             var info = new DamageInfo { amount = dmg, type = DamageType.Vehicle, point = ct.point, direction = -c.relativeVelocity.normalized, weaponId = "Carpisma" };
             DamageOccupants(info, VehicleMath.OccupantCrashShare, VehicleMath.OccupantCrashShare, DamageType.Vehicle);
             ApplyRaw(dmg, DamageType.Vehicle, null, ct.point, info.direction, "Carpisma", true);
@@ -610,7 +612,7 @@ namespace SonCephe.Vehicles
             for (int i = m_OccList.Count - 1; i >= 0; i--) if (m_OccList[i].motor != null) Exit(m_OccList[i].motor, true);
 
             ExplosionFx.Play(center, 1.8f);
-            if (explosionClip != null) AudioSource.PlayClipAtPoint(explosionClip, center, 1f);
+            if (explosionClip != null) Performance.ObjectPoolManager.PlaySound(explosionClip, center, 1f);
             Explosion.Apply(center, explosionRadius, explosionDamage, instigator, "AracPatlamasi", SCLayers.EnvironmentMask);
             Body.AddForce(Vector3.up * Body.mass * 4f, ForceMode.Impulse);
             Body.AddTorque(UnityEngine.Random.onUnitSphere * Body.mass * 1.5f, ForceMode.Impulse);

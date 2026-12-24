@@ -21,9 +21,13 @@ namespace SonCephe.UI
             CombatHud.PickupPromptProvider = () => ItemPickup.FocusText ?? DoorInteractor.FocusText;
         }
 
+        float m_Retry;
+
         void Update()
         {
             if (m_Bound && m_Weapon != null) return;
+            if ((m_Retry -= Time.unscaledDeltaTime) > 0f) return;   // oyuncu henüz yoksa sahneyi her karede tarama
+            m_Retry = 0.25f;
             var hud = CombatHud.Instance;
             var pc = FindFirstObjectByType<PlayerController>();
             if (hud == null || pc == null) return;

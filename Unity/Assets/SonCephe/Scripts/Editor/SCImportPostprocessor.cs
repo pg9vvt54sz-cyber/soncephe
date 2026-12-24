@@ -166,6 +166,14 @@ namespace SonCephe.EditorTools
             return c;
         }
 
+        public override uint GetVersion() => SCMobilIceAktarma.Surum;
+
+        /// <summary>Sesler: mobil sıkıştırma (motor/ortam döngüsü Vorbis bellekte sıkışık, kısa efekt ADPCM). Bilgisayar ayarı değişmez.</summary>
+        void OnPreprocessAudio()
+        {
+            if (assetPath.StartsWith(SCPaths.Root + "/")) SCMobilIceAktarma.Ses((AudioImporter)assetImporter);
+        }
+
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(SCPaths.Root + "/Art/")) return;
@@ -181,7 +189,7 @@ namespace SonCephe.EditorTools
                 ti.alphaIsTransparency = true;
                 ti.sRGBTexture = true;
                 ti.maxTextureSize = 2048;
-                Mobile(ti, TextureImporterFormat.ASTC_6x6, 2048);
+                SCMobilIceAktarma.Doku(ti, SCMobilIceAktarma.Kalite.Normal, 2048);
                 return;
             }
             ti.mipmapEnabled = true;
@@ -192,33 +200,20 @@ namespace SonCephe.EditorTools
             {
                 ti.textureType = TextureImporterType.NormalMap;
                 ti.sRGBTexture = false;
-                Mobile(ti, TextureImporterFormat.ASTC_6x6, 2048);
+                SCMobilIceAktarma.Doku(ti, SCMobilIceAktarma.Kalite.Normal, 2048);
             }
             else if (file.EndsWith("_MetallicSmoothness"))
             {
                 ti.textureType = TextureImporterType.Default;
                 ti.sRGBTexture = false;
                 ti.alphaSource = TextureImporterAlphaSource.FromInput;
-                Mobile(ti, TextureImporterFormat.ASTC_6x6, 1024);
+                SCMobilIceAktarma.Doku(ti, SCMobilIceAktarma.Kalite.Normal, 1024);
             }
             else
             {
                 ti.textureType = TextureImporterType.Default;
                 ti.sRGBTexture = true;
-                Mobile(ti, TextureImporterFormat.ASTC_6x6, 2048);
-            }
-        }
-
-        static void Mobile(TextureImporter ti, TextureImporterFormat fmt, int max)
-        {
-            foreach (var platform in new[] { "Android", "iPhone" })
-            {
-                var s = ti.GetPlatformTextureSettings(platform);
-                s.overridden = true;
-                s.format = fmt;
-                s.maxTextureSize = max;
-                s.compressionQuality = 50;
-                ti.SetPlatformTextureSettings(s);
+                SCMobilIceAktarma.Doku(ti, SCMobilIceAktarma.Kalite.Normal, 2048);
             }
         }
     }

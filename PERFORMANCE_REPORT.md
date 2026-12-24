@@ -1,3 +1,7 @@
+# SON CEPHE – Performans raporu, sürüm 53
+
+Yeni ölçümler ve istenen başlıkların tamamı: [Belgeler/OPTIMIZASYON_RAPORU_53.md](Belgeler/OPTIMIZASYON_RAPORU_53.md). Aşağısı eski sürümlerin raporudur.
+
 # SON CEPHE – Performans raporu (sürüm 38)
 
 **Gerçek telefonda FPS, sıcaklık, RAM ve pil ölçülmedi. Canlı VPS'e yük testi yapılmadı.** Bütün sayılar 4 çekirdekli, 16 GB bellekli bulut bilgisayarında alındı.

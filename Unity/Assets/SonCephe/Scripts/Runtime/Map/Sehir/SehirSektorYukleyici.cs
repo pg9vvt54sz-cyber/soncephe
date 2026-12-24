@@ -7,7 +7,8 @@ namespace SonCephe.Map
     /// Şehir sektörlerini izleyiciye (kamera) uzaklığa göre açıp kapatır. Açma ve kapama eşikleri ayrıdır (histerezis):
     /// sınırda gidip gelen oyuncu sektörü sürekli açıp kapatmaz. Karede en çok birkaç sektör değişir (takılmayı önler).
     /// Mevcut MapStreamer sahne tabanlıdır (256 m hücre sahneleri); şehir v2 tek sahnede sektör kökleriyle kurulduğu için
-    /// burada nesne açma/kapama kullanılır.
+    /// burada nesne açma/kapama kullanılır. Hızlı giderken (araç, koşu) hareket yönünde öngörülen nokta da hesaba katılır;
+    /// oyuncunun bulunduğu sektör kapalıysa sıra beklemeden açılır (zemin/bina güvenliği).
     /// </summary>
     public class SehirSektorYukleyici : MonoBehaviour
     {
@@ -26,7 +27,8 @@ namespace SonCephe.Map
 
         struct Is { public GameObject go; public bool ac; public float d; }
         readonly List<Is> m_Kuyruk = new List<Is>(32);
-        float m_Sonraki;
+        float m_Sonraki, m_SonZaman;
+        Vector3 m_SonKonum, m_Hiz; bool m_KonumVar;
 
         public int AcikAna { get; private set; }
         public int AcikAyrinti { get; private set; }
@@ -51,9 +53,11 @@ namespace SonCephe.Map
             if (Time.unscaledTime >= m_Sonraki)
             {
                 m_Sonraki = Time.unscaledTime + denetimAraligi;
-                Planla(Odak());
+                Vector3 p = Odak();
+                Planla(p, Ongoru(p));
             }
-            int n = Mathf.Min(Mathf.Max(1, kareBasinaEnCok), m_Kuyruk.Count);
+            // sektör açmak ana iş parçacığını meşgul eder: mobilde karede bir katman
+            int n = Mathf.Min(Performance.PerfState.Mobile ? 1 : Mathf.Max(1, kareBasinaEnCok), m_Kuyruk.Count);
             for (int i = 0; i < n; i++)
             {
                 var k = m_Kuyruk[i];
@@ -62,7 +66,18 @@ namespace SonCephe.Map
             if (n > 0) m_Kuyruk.RemoveRange(0, n);
         }
 
-        void Planla(Vector3 p)
+        /// <summary>Yatay hıza göre 2 saniye sonrası (en çok 90 m ileri); yavaşken ve ışınlanınca bulunduğu nokta.</summary>
+        Vector3 Ongoru(Vector3 p)
+        {
+            float t = Time.unscaledTime, dt = t - m_SonZaman;
+            if (m_KonumVar && dt > 0.01f && dt < 2f && (p - m_SonKonum).sqrMagnitude < 100f * 100f) m_Hiz = Vector3.Lerp(m_Hiz, (p - m_SonKonum) / dt, 0.5f);
+            else m_Hiz = Vector3.zero;
+            m_SonKonum = p; m_SonZaman = t; m_KonumVar = true;
+            var v = new Vector3(m_Hiz.x, 0f, m_Hiz.z);
+            return v.sqrMagnitude < 9f ? p : p + Vector3.ClampMagnitude(v * 2f, 90f);
+        }
+
+        void Planla(Vector3 p, Vector3 ileri)
         {
             m_Kuyruk.Clear();
             int a = 0, b = 0;
@@ -70,7 +85,8 @@ namespace SonCephe.Map
             {
                 if (s == null) continue;
                 float d = s.Uzaklik(p);
-                Ekle(s.ana, d, anaAc, anaKapat, ref a);
+                if (d <= 0f && s.ana != null && !s.ana.activeSelf) s.ana.SetActive(true);   // ayağının altındaki sektör beklemez
+                Ekle(s.ana, Mathf.Min(d, s.Uzaklik(ileri)), anaAc, anaKapat, ref a);
                 Ekle(s.ayrinti, d, ayrintiAc, ayrintiKapat, ref b);
             }
             AcikAna = a; AcikAyrinti = b;

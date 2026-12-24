@@ -1,0 +1,6 @@
+import { pathToFileURL } from 'url'; const { Kalite, BASAMAK, Isi } = await import(pathToFileURL('/tmp/claude-0/s/063057783081/scratchpad/web/site/kalite.js')); let top = 0, gec = 0; const T = (a, k) => { top++; if (k) gec++; console.log(k ? 'GEÇTİ' : 'KALDI', a); };
+{ let en = 1; const K = new Kalite(b => { en = Math.min(en, b.olcek); }); for (let i = 0; i < 4000; i++) K.kare(1 / 35, 60, 24); T('işlemci sınırında çözünürlük hiç düşmez, gölge seyrekleşir', en === 1 && K.i === 1); }
+{ let en = 1; const K = new Kalite(b => { en = Math.min(en, b.olcek); }); for (let i = 0; i < 1500; i++) K.kare(1 / 35, 60, 8); T('ekran kartı sınırında eskisi gibi düşer', en < 1); }
+const kos = f => { const iz = []; const I = new Isi(k => iz.push(k)); for (let t = 0; t < 900; t += .75) { const [ms, fps] = f(t); I.ornek(ms, .75, fps, 60); } return iz; };
+T('sabit telefonda kademe değişmez', kos(() => [.7 + Math.random() * .2, 40]).length === 0); T('hız düşük ama kare hızı tam: ısınma sayılmaz', kos(t => [t > 100 ? 1.8 : .7, 60]).length === 0);
+T('ısınma: 1, 2, soğuyunca 1, 0', kos(t => t < 200 ? [.7, 58] : t < 400 ? [1.6, 40] : t < 600 ? [.72, 58] : [.7, 60]).join() === '1,2,1,0'); T('kısa sıçrama sayılmaz', kos(t => [t > 200 && t < 206 ? 2 : .7, 40]).length === 0); console.log(gec + '/' + top);

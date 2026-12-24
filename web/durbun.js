@@ -5,8 +5,8 @@ export { RAY, DURBUN };
 export const ANA = ['kirmizi', 'holo', 'x2', 'x3', 'x4', 'x6', 'x8'], TUR = [...ANA, 'yan'], durbunMu = k => k in DURBUN;
 const V3 = THREE.Vector3, _v = new V3(), GOM = .0003; // dürbün raya 0,3 mm gömülür (yüzeyler birbirine karışıp titremesin)
 let PK = null, RM = null; const RG = {}, CG = {}; // paket: { tür: [yakın, uzak] geometri }, ray ve cam geometrileri
-const camM = () => CG.m ||= new THREE.MeshStandardMaterial({ color: 0x9fc6e8, metalness: 0, roughness: .06, transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.6 });
-const camK = () => CG.k ||= new THREE.MeshStandardMaterial({ color: 0xe08a70, metalness: .2, roughness: .05, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 1.8 });
+const camM = () => CG.m ||= new THREE.MeshStandardMaterial({ color: 0x9fc6e8, metalness: 0, roughness: .06, transparent: true, opacity: .13, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true /* iki geçiş her karede gölgelendiriciyi yeniden seçtiriyordu */, envMapIntensity: 1.6 });
+const camK = () => CG.k ||= new THREE.MeshStandardMaterial({ color: 0xe08a70, metalness: .2, roughness: .05, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, envMapIntensity: 1.8 });
 
 const camO = () => CG.o ||= new THREE.MeshStandardMaterial({ color: 0xe8642a, metalness: .35, roughness: .08, transparent: true, opacity: .62, depthWrite: false, side: THREE.FrontSide, envMapIntensity: 1.8, emissive: 0x5a1c04, emissiveIntensity: .5 });
 

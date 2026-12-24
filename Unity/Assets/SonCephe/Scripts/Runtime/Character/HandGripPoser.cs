@@ -15,6 +15,8 @@ namespace SonCephe.Character
     {
         [Tooltip("Kameradan bu kadar uzaktaki karakterlerde parmak pozu hesaplanmaz (mobil performans).")]
         public float maxFingerDistance = 28f;
+        /// <summary>Uzaklık ayrıntısı (LODOptimizationManager yazar): false iken parmak pozu hesaplanmaz.</summary>
+        [System.NonSerialized] public bool lodFingers = true;
 
         public static readonly HumanBodyBones[] RightFingers =
         {
@@ -90,7 +92,7 @@ namespace SonCephe.Character
 
         void LateUpdate()
         {
-            if (!IsReady || m_Weapons == null || FingerBoneCount == 0) return;
+            if (!lodFingers || !IsReady || m_Weapons == null || FingerBoneCount == 0) return;
             if (maxFingerDistance > 0f)
             {
                 if (m_Cam == null) m_Cam = Camera.main;

@@ -271,13 +271,15 @@ namespace SonCephe.UI.Mobile
         }
 
         float m_GroupTimer;
+        int m_cAlive = int.MinValue;
+
         void Update()
         {
             if ((m_GroupTimer -= Time.unscaledDeltaTime) <= 0f) { m_GroupTimer = 0.25f; UpdateGroups(); }
             if (!m_Editing && !SCInput.BlockGameplay) SCInput.CursorLookEnabled = false;   // dokunmatikte fare bakışı kapalı
             UpdateGyro();
             var mm = MatchManager.Instance;
-            m_Alive.text = mm != null ? "Kalan: " + mm.AliveCount : "";
+            if (UIKit.Changed(ref m_cAlive, mm != null ? mm.AliveCount : -1)) m_Alive.text = mm != null ? "Kalan: " + m_cAlive : "";
             if (m_Controls.TryGetValue("otokos", out var ar))
             {
                 var pc = Pc();
@@ -618,6 +620,8 @@ namespace SonCephe.UI.Mobile
             m_Cam.clearFlags = CameraClearFlags.SolidColor; m_Cam.backgroundColor = new Color(0.12f, 0.13f, 0.12f);
             m_Cam.farClipPlane = 400f; m_Cam.useOcclusionCulling = false;
             m_Cam.cullingMask = Core.SCLayers.EnvironmentMask;
+            // yukarıdan küçük görüntüde gölge, son işleme ve derinlik kopyası görünmez; mobilde ikinci kameranın yükü azalır
+            if (Performance.PerfState.Mobile) Performance.UrpAccess.StripCamera(m_Cam);
 
             m_Full = UIKit.Stretch(safe, "TamHarita");
             var bg = m_Full.gameObject.AddComponent<Image>(); bg.color = new Color(0f, 0f, 0f, 0.85f);
@@ -634,17 +638,61 @@ namespace SonCephe.UI.Mobile
 
         void OnDestroy() { if (m_Rt != null) m_Rt.Release(); }
 
-        int m_Frame;
+        int m_Frame, m_cYaw = int.MinValue;
+        float m_NextShot, m_ShotYaw; Vector3 m_ShotPos; bool m_Static;
+        const float Margin = 1.08f;   // seyrek çizimde kaydırma payı: çember kenarında boşluk görünmesin
+
+        /// <summary>
+        /// Harita görüntüsü. Masaüstünde önceki gibi 3 karede bir çizilir. Mobilde saniyede PerfState.MinimapHz kez çizilir;
+        /// aradaki karelerde son görüntü kaydırılıp döndürülür, böylece seyrek çizim gözle fark edilmez.
+        /// Profilde açılırsa (minimapTextureUpToLevel) kamera hiç kullanılmaz, hazır harita görselinin ilgili parçası gösterilir.
+        /// </summary>
+        void UpdateImage(Vector3 p, float yaw)
+        {
+            bool still = Performance.PerfState.Mobile && Performance.PerfState.MinimapTexture && m_Info != null && m_Info.mapTexture != null;
+            if (still != m_Static)
+            {
+                m_Static = still; m_Img.texture = still ? (Texture)m_Info.mapTexture : m_Rt;
+                m_Img.uvRect = new Rect(0f, 0f, 1f, 1f); m_NextShot = 0f;
+            }
+            var rt = m_Img.rectTransform;
+            if (still)
+            {
+                m_Cam.enabled = false;
+                float w = Mathf.Max(1f, m_Info.worldSize), s = Range * 2f * 1.42f / w;   // dönünce köşeler boş kalmasın: köşegen kadar geniş parça
+                m_Img.uvRect = new Rect(p.x / w - s * 0.5f, p.z / w - s * 0.5f, s, s);
+                rt.localScale = Vector3.one * 1.42f; rt.anchoredPosition = Vector2.zero; rt.localRotation = Quaternion.Euler(0f, 0f, yaw);
+                return;
+            }
+            float hz = Performance.PerfState.MinimapHz;
+            if (!Performance.PerfState.Mobile || hz <= 0f)
+            {
+                m_Cam.enabled = (m_Frame++ % 3) == 0;
+                m_Cam.transform.SetPositionAndRotation(new Vector3(p.x, p.y + 150f, p.z), Quaternion.Euler(90f, yaw, 0f));
+                return;
+            }
+            bool shoot = Time.unscaledTime >= m_NextShot || (p - m_ShotPos).sqrMagnitude > 12f * 12f;
+            m_Cam.enabled = shoot;
+            if (shoot)
+            {
+                m_NextShot = Time.unscaledTime + 1f / hz;
+                m_ShotPos = p; m_ShotYaw = yaw;
+                m_Cam.orthographicSize = Range * Margin; rt.localScale = Vector3.one * Margin;
+                m_Cam.transform.SetPositionAndRotation(new Vector3(p.x, p.y + 150f, p.z), Quaternion.Euler(90f, yaw, 0f));
+            }
+            Vector3 d = Quaternion.Euler(0f, -yaw, 0f) * (m_ShotPos - p);
+            rt.anchoredPosition = new Vector2(d.x, d.z) / Range * (Size * 0.5f);
+            rt.localRotation = Quaternion.Euler(0f, 0f, yaw - m_ShotYaw);
+        }
+
         void LateUpdate()
         {
             var view = Camera.main;
             if (view == null || m_Cam == null) return;
             float yaw = view.transform.eulerAngles.y;
             Vector3 p = view.transform.position;
-            // mini harita her 3 karede bir çizilir (mobil)
-            m_Cam.enabled = (m_Frame++ % 3) == 0;
-            m_Cam.transform.SetPositionAndRotation(new Vector3(p.x, p.y + 150f, p.z), Quaternion.Euler(90f, yaw, 0f));
-            m_Compass.text = CompassText(yaw);
+            UpdateImage(p, yaw);
+            if (UIKit.Changed(ref m_cYaw, Mathf.RoundToInt(Mathf.Repeat(yaw, 360f)))) m_Compass.text = CompassText(yaw);
 
             int used = 0;
             var mm = MatchManager.Instance;
@@ -676,10 +724,11 @@ namespace SonCephe.UI.Mobile
             im.enabled = true; im.color = c; im.rectTransform.sizeDelta = new Vector2(size, size); im.rectTransform.anchoredPosition = uv;
         }
 
+        static readonly string[] s_Yon = { "K", "KD", "D", "GD", "G", "GB", "B", "KB" };
         /// <summary>Yön adı (saf): 0 K, 90 D, 180 G, 270 B.</summary>
         public static string CompassText(float yaw)
         {
-            string[] names = { "K", "KD", "D", "GD", "G", "GB", "B", "KB" };
+            var names = s_Yon;
             int i = Mathf.RoundToInt(Mathf.Repeat(yaw, 360f) / 45f) % 8;
             return names[i] + "  " + Mathf.RoundToInt(Mathf.Repeat(yaw, 360f)) + "°";
         }

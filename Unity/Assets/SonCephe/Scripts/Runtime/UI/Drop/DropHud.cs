@@ -134,6 +134,11 @@ namespace SonCephe.UI
             else m_Dir.SetFollow(FollowMode.Teammate);
         }
 
+        // yalnızca değişince kurulan yazılar
+        int m_cAuto = int.MinValue, m_cAboard = int.MinValue, m_cAlt = int.MinValue, m_cFall = int.MinValue, m_cHoriz = int.MinValue;
+        string m_AutoHint = "", m_AboardText = "", m_cMate, m_MateText;
+        string MateText(string n) { if (UIKit.Changed(ref m_cMate, n)) m_MateText = "TAKİP: " + n.ToUpperInvariant(); return m_MateText; }
+
         void Update()
         {
             Bind(DropDirector.Instance);
@@ -177,7 +182,8 @@ namespace SonCephe.UI
                 }
                 case DropState.Freefall:
                     m_Phase.text = "SERBEST DÜŞÜŞ";
-                    m_Hint.text = "İleri eğil: dalış · Boşluk / PARAŞÜT AÇ · " + Mathf.RoundToInt(L.chute.autoOpenHeight) + " m'de otomatik açılır";
+                    if (UIKit.Changed(ref m_cAuto, Mathf.RoundToInt(L.chute.autoOpenHeight))) m_AutoHint = "İleri eğil: dalış · Boşluk / PARAŞÜT AÇ · " + m_cAuto + " m'de otomatik açılır";
+                    m_Hint.text = m_AutoHint;
                     m_ActionText.text = "PARAŞÜT AÇ";
                     m_Action.interactable = true;
                     m_ActionImg.color = UIKit.Gold;
@@ -191,7 +197,8 @@ namespace SonCephe.UI
                     m_Meter.SetActive(true);
                     break;
             }
-            m_Aboard.text = aboard > 0 ? "Uçakta kalan: " + aboard + " oyuncu" : "";
+            if (UIKit.Changed(ref m_cAboard, aboard)) m_AboardText = aboard > 0 ? "Uçakta kalan: " + aboard + " oyuncu" : "";
+            m_Aboard.text = m_AboardText;
 
             if (L.state != DropState.Aboard && L.chute != null)
             {
@@ -201,9 +208,9 @@ namespace SonCephe.UI
                 m_AltFill.anchorMax = new Vector2(1f, Mathf.Clamp01(h / scale));
                 float mk = Mathf.Clamp01(L.chute.autoOpenHeight / scale);
                 m_AltOpenMark.anchorMin = new Vector2(0f, mk); m_AltOpenMark.anchorMax = new Vector2(1f, mk);
-                m_AltValue.text = Mathf.RoundToInt(h) + " m";
-                m_FallValue.text = Mathf.RoundToInt(L.chute.FallSpeedKmh) + " km/s";
-                m_HorizValue.text = Mathf.RoundToInt(L.chute.HorizontalSpeedKmh) + " km/s";
+                if (UIKit.Changed(ref m_cAlt, Mathf.RoundToInt(h))) m_AltValue.text = m_cAlt + " m";
+                if (UIKit.Changed(ref m_cFall, Mathf.RoundToInt(L.chute.FallSpeedKmh))) m_FallValue.text = m_cFall + " km/s";
+                if (UIKit.Changed(ref m_cHoriz, Mathf.RoundToInt(L.chute.HorizontalSpeedKmh))) m_HorizValue.text = m_cHoriz + " km/s";
             }
 
             bool mates = d.HasTeammates && L.state != DropState.Parachute;
@@ -211,7 +218,7 @@ namespace SonCephe.UI
             m_FollowLeader.gameObject.SetActive(canLead);
             m_FollowMate.gameObject.SetActive(mates);
             m_FollowLeaderText.text = d.Follow == FollowMode.Leader ? "TAKİBİ BIRAK" : "LİDERİ TAKİP ET";
-            m_FollowMateText.text = d.Follow == FollowMode.Teammate && d.FollowTarget != null ? "TAKİP: " + d.FollowTarget.Name.ToUpperInvariant() : "ARKADAŞI TAKİP ET";
+            m_FollowMateText.text = d.Follow == FollowMode.Teammate && d.FollowTarget != null ? MateText(d.FollowTarget.Name) : "ARKADAŞI TAKİP ET";
 
             m_Mini.Refresh(d);
             if (m_FullRoot.activeSelf) m_Full.Refresh(d);
@@ -308,8 +315,9 @@ namespace SonCephe.UI
                 // takım arkadaşları (yalnız aynı takım, gerçek katılımcılar)
                 int n = 0;
                 if (L != null && L.participant != null)
-                    foreach (var e in d.Entries)
+                    for (int k = 0; k < d.Entries.Count; k++)
                     {
+                        var e = d.Entries[k];
                         if (e == L || e.participant == null || e.participant.team != L.participant.team || e.transform == null || e.state == DropState.Aboard) continue;
                         if (n >= m_Mates.Count)
                             m_Mates.Add(UIKit.Img(m_MateRoot, "Arkadas", new Color(0.3f, 0.9f, 0.45f, 1f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(12f, 12f)).rectTransform);

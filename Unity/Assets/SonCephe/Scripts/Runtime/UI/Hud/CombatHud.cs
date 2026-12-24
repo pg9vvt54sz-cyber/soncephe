@@ -46,6 +46,13 @@ namespace SonCephe.UI
         readonly Text[] m_HealCounts = new Text[3];
         float m_VigA, m_MsgT, m_Lag = 1f;
         string m_LastHealMsg;
+        // yazılar yalnızca değer değişince kurulur
+        const int Unset = int.MinValue;
+        Image m_HpImg, m_HelmImg, m_ArmorImg;
+        int m_cHp = Unset, m_cHelm = Unset, m_cArmor = Unset, m_cMag = Unset, m_cRes = Unset, m_cFrag = Unset, m_cSmoke = Unset, m_cAlive = Unset, m_cHeal = Unset;
+        readonly int[] m_cCounts = { Unset, Unset, Unset };
+        string m_cHealName;
+        float m_FindT;
 
         void Awake()
         {
@@ -113,12 +120,14 @@ namespace SonCephe.UI
             m_HpLag = UIKit.Bar(bottom, "CanGecikme", new Color(0.85f, 0.25f, 0.2f, 0.9f), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 14f), new Vector2(0f, 22f));
             m_HpFill = UIKit.Bar(m_HpLag.parent.parent, "Can", new Color(0.93f, 0.93f, 0.9f, 1f), new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 14f), new Vector2(0f, 22f));
             m_HpFill.parent.GetComponent<Image>().color = new Color(0, 0, 0, 0);
+            m_HpImg = m_HpFill.GetComponent<Image>();
             m_HpText = UIKit.Txt(bottom, "CanYazi", "100", 22, TextAnchor.MiddleCenter, Color.black, new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 14f), new Vector2(0f, 22f), true);
             m_HpText.GetComponent<Shadow>().enabled = false;
             m_HelmFill = UIKit.Bar(bottom, "Kask", new Color(0.55f, 0.75f, 0.95f, 1f), new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(60f, 46f), new Vector2(120f, 10f));
             m_HelmText = UIKit.Txt(bottom, "KaskYazi", "Kask", 18, TextAnchor.MiddleLeft, UIKit.TextCol, new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(200f, 46f), new Vector2(150f, 24f));
             m_ArmorFill = UIKit.Bar(bottom, "Zirh", new Color(0.55f, 0.75f, 0.95f, 1f), new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-60f, 46f), new Vector2(120f, 10f));
             m_ArmorText = UIKit.Txt(bottom, "ZirhYazi", "Zırh", 18, TextAnchor.MiddleRight, UIKit.TextCol, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-200f, 46f), new Vector2(150f, 24f));
+            m_HelmImg = m_HelmFill.GetComponent<Image>(); m_ArmorImg = m_ArmorFill.GetComponent<Image>();
             m_Weapon = UIKit.Txt(bottom, "Silah", "", 26, TextAnchor.MiddleCenter, UIKit.Gold, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 84f), new Vector2(300f, 32f), true);
             m_Ammo = UIKit.Txt(bottom, "Mermi", "", 34, TextAnchor.MiddleCenter, UIKit.TextCol, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 54f), new Vector2(300f, 36f), true);
             m_Grenade = UIKit.Txt(bottom, "Bomba", "", 20, TextAnchor.MiddleLeft, UIKit.TextCol, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(120f, 84f), new Vector2(220f, 30f));
@@ -182,7 +191,7 @@ namespace SonCephe.UI
         void Update()
         {
             float dt = Time.deltaTime;
-            if (m_Health == null || player == null) FindPlayer();
+            if ((m_Health == null || player == null) && (m_FindT -= Time.unscaledDeltaTime) <= 0f) { m_FindT = 0.25f; FindPlayer(); }
             if (m_Cam == null) m_Cam = Camera.main;
 
             float hp = m_Health != null ? m_Health.Health : 0f, max = m_Health != null ? Mathf.Max(1f, m_Health.MaxHealth) : 100f;
@@ -191,19 +200,26 @@ namespace SonCephe.UI
             m_Lag = Mathf.MoveTowards(m_Lag, v, dt * (m_Lag > v ? 0.35f : 5f));
             if (m_Lag < v) m_Lag = v;
             UIKit.SetBar(m_HpLag, m_Lag);
-            m_HpFill.GetComponent<Image>().color = v < 0.25f ? new Color(0.95f, 0.3f, 0.25f) : new Color(0.93f, 0.93f, 0.9f);
-            m_HpText.text = Mathf.CeilToInt(hp).ToString();
+            m_HpImg.color = v < 0.25f ? new Color(0.95f, 0.3f, 0.25f) : new Color(0.93f, 0.93f, 0.9f);
+            if (UIKit.Changed(ref m_cHp, Mathf.CeilToInt(hp))) m_HpText.text = m_cHp.ToString();
 
-            Durability(m_HelmFill, m_HelmText, helmetDurability, helmetLevel, "Kask");
-            Durability(m_ArmorFill, m_ArmorText, armorDurability, armorLevel, "Zırh");
+            Durability(m_HelmFill, m_HelmImg, m_HelmText, helmetDurability, helmetLevel, "Kask", ref m_cHelm);
+            Durability(m_ArmorFill, m_ArmorImg, m_ArmorText, armorDurability, armorLevel, "Zırh", ref m_cArmor);
 
             string wn = weaponName != null ? weaponName() : (m_Weapons != null && m_Weapons.CurrentWeapon != null ? m_Weapons.CurrentWeapon.displayName : "Yumruk");
             m_Weapon.text = wn;
             int mag = magAmmo != null ? magAmmo() : -1, res = reserveAmmo != null ? reserveAmmo() : -1;
-            m_Ammo.text = mag >= 0 ? (res >= 0 ? $"{mag} / {res}" : mag.ToString()) : "";
-            m_Ammo.color = mag == 0 ? UIKit.Red : UIKit.TextCol;
+            bool magCh = UIKit.Changed(ref m_cMag, mag), resCh = UIKit.Changed(ref m_cRes, res);
+            if (magCh || resCh)
+            {
+                m_Ammo.text = mag >= 0 ? (res >= 0 ? $"{mag} / {res}" : mag.ToString()) : "";
+                m_Ammo.color = mag == 0 ? UIKit.Red : UIKit.TextCol;
+            }
             if (m_Throw != null)
-                m_Grenade.text = $"El bombası: {m_Throw.Count(ThrowableKind.Frag)}   Sis: {m_Throw.Count(ThrowableKind.Smoke)}";
+            {
+                bool f = UIKit.Changed(ref m_cFrag, m_Throw.Count(ThrowableKind.Frag)), s = UIKit.Changed(ref m_cSmoke, m_Throw.Count(ThrowableKind.Smoke));
+                if (f || s) m_Grenade.text = $"El bombası: {m_cFrag}   Sis: {m_cSmoke}";
+            }
 
             // iyileştirme
             if (m_Heal != null)
@@ -213,17 +229,16 @@ namespace SonCephe.UI
                 {
                     UIKit.SetBar(m_HealFill, m_Heal.Progress);
                     float left = m_Heal.Current.duration * (1f - m_Heal.Progress);
-                    m_HealText.text = $"{m_Heal.Current.displayName}  {left:0.0} sn";
+                    bool nameCh = UIKit.Changed(ref m_cHealName, m_Heal.Current.displayName);
+                    if (UIKit.Changed(ref m_cHeal, Mathf.RoundToInt(left * 10f)) || nameCh) m_HealText.text = $"{m_cHealName}  {left:0.0} sn";
                 }
-                m_HealCounts[0].text = m_Heal.CountOf(HealingRules.Bandaj.id).ToString();
-                m_HealCounts[1].text = m_Heal.CountOf(HealingRules.IlkYardim.id).ToString();
-                m_HealCounts[2].text = m_Heal.CountOf(HealingRules.SaglikCantasi.id).ToString();
+                HealCount(0, HealingRules.Bandaj.id); HealCount(1, HealingRules.IlkYardim.id); HealCount(2, HealingRules.SaglikCantasi.id);
                 if (m_Heal.LastMessage != m_LastHealMsg) { m_LastHealMsg = m_Heal.LastMessage; if (!m_Heal.IsHealing) ShowMessage(m_LastHealMsg); }
             }
 
             // kalan
             var mm = MatchManager.Instance;
-            m_Alive.text = mm != null ? $"Kalan: {mm.AliveCount}" : "";
+            if (UIKit.Changed(ref m_cAlive, mm != null ? mm.AliveCount : -1)) m_Alive.text = mm != null ? $"Kalan: {m_cAlive}" : "";
             m_Alive.transform.parent.gameObject.SetActive(mm != null);
 
             // eşya istemi
@@ -256,7 +271,9 @@ namespace SonCephe.UI
             }
         }
 
-        static void Durability(RectTransform fill, Text label, Func<float> dur, Func<int> lvl, string name)
+        void HealCount(int i, string id) { if (UIKit.Changed(ref m_cCounts[i], m_Heal.CountOf(id))) m_HealCounts[i].text = m_cCounts[i].ToString(); }
+
+        static void Durability(RectTransform fill, Image img, Text label, Func<float> dur, Func<int> lvl, string name, ref int cache)
         {
             float d = dur != null ? dur() : -1f;
             bool has = d >= 0f;
@@ -265,8 +282,8 @@ namespace SonCephe.UI
             if (!has) return;
             UIKit.SetBar(fill, d);
             int l = lvl != null ? lvl() : 0;
-            label.text = l > 0 ? $"{name} {l}" : name;
-            fill.GetComponent<Image>().color = d < 0.3f ? new Color(0.95f, 0.45f, 0.3f) : new Color(0.55f, 0.75f, 0.95f);
+            if (UIKit.Changed(ref cache, l)) label.text = l > 0 ? $"{name} {l}" : name;
+            img.color = d < 0.3f ? new Color(0.95f, 0.45f, 0.3f) : new Color(0.55f, 0.75f, 0.95f);
         }
     }
 }

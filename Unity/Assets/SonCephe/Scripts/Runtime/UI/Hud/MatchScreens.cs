@@ -97,14 +97,17 @@ namespace SonCephe.UI
 
         void Lobby() { UIKit.SetMenuMode(false); if (m_Match != null) m_Match.ReturnToLobby(); }
 
+        string m_cSpecName, m_cSpecWeapon; int m_cSpecHp = int.MinValue;
+
         void Update()
         {
             if (m_ShowAt > 0f && Time.time >= m_ShowAt) { m_ShowAt = -1f; ShowPanel(); }
             if (m_SpecBar.activeSelf && spectator != null)
             {
                 if (!spectator.Active) { m_SpecBar.SetActive(false); ShowPanel(); return; }
-                m_SpecName.text = "İZLENİYOR: " + spectator.TargetName;
-                m_SpecInfo.text = $"Can: {Mathf.CeilToInt(spectator.TargetHealth)}   Silah: {spectator.TargetWeapon}";
+                if (UIKit.Changed(ref m_cSpecName, spectator.TargetName)) m_SpecName.text = "İZLENİYOR: " + m_cSpecName;
+                bool hpCh = UIKit.Changed(ref m_cSpecHp, Mathf.CeilToInt(spectator.TargetHealth));
+                if (UIKit.Changed(ref m_cSpecWeapon, spectator.TargetWeapon) || hpCh) m_SpecInfo.text = $"Can: {m_cSpecHp}   Silah: {m_cSpecWeapon}";
                 UIKit.SetBar(m_SpecHp, spectator.TargetHealth / Mathf.Max(1f, spectator.TargetMaxHealth));
             }
         }

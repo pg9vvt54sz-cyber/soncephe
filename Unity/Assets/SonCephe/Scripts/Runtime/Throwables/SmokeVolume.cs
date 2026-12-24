@@ -1,11 +1,13 @@
 using System.Collections.Generic;
+using SonCephe.Performance;
 using UnityEngine;
 
 namespace SonCephe.Throwables
 {
     /// <summary>
     /// Sis bombası bulutu: 18 sn yoğun gri duman. Botlar görüş kontrolünde SmokeVolume.Blocks(göz, hedef) kullanır.
-    /// Bulut ilk 2 sn içinde tam yarıçapa büyür, son 3 sn'de incelir.
+    /// Bulut ilk 2 sn içinde tam yarıçapa büyür, son 3 sn'de incelir. Merkezi havuzdan gelir.
+    /// Parçacık yoğunluğu grafik ayarına BAĞLI DEĞİLDİR: düşük grafik kullanan oyuncu sisin arkasını görmemelidir.
     /// </summary>
     public class SmokeVolume : MonoBehaviour
     {
@@ -62,9 +64,24 @@ namespace SonCephe.Throwables
 
         public static SmokeVolume Spawn(Vector3 pos)
         {
+            if (s_Pool == null) s_Pool = ObjectPoolManager.Create("SisBulutu", 24, Create, null, x => x.m_Ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear));
+            var s = s_Pool.Get();
+            s.transform.position = pos;
+            s.Age = 0f;
+            s.m_Trigger.radius = 0.1f;
+            s.m_Ps.Play();
+            return s;
+        }
+
+        static BoundedPool<SmokeVolume> s_Pool;
+
+        static SmokeVolume Create()
+        {
             var go = new GameObject("SisBulutu");
-            go.transform.position = pos;
-            return go.AddComponent<SmokeVolume>();
+            go.transform.SetParent(ObjectPoolManager.Root, false);
+            var s = go.AddComponent<SmokeVolume>();
+            go.SetActive(false);
+            return s;
         }
 
         void Awake()
@@ -80,7 +97,6 @@ namespace SonCephe.Throwables
             var em = m_Ps.emission; em.rateOverTime = 22f;
             var vel = m_Ps.velocityOverLifetime; vel.enabled = true; vel.space = ParticleSystemSimulationSpace.World;
             vel.x = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f); vel.y = new ParticleSystem.MinMaxCurve(0.05f, 0.25f); vel.z = new ParticleSystem.MinMaxCurve(-0.25f, 0.25f);
-            m_Ps.Play();
             m_Trigger = gameObject.AddComponent<SphereCollider>();
             m_Trigger.isTrigger = true;
             m_Trigger.center = Vector3.up * 1.2f;
@@ -95,7 +111,7 @@ namespace SonCephe.Throwables
             Age += Time.deltaTime;
             m_Trigger.radius = Mathf.Max(0.1f, Radius);
             if (Age > duration - 4f && m_Ps.isEmitting) m_Ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);
-            if (Age > duration + 6f) Destroy(gameObject);
+            if (Age > duration + 6f) s_Pool.Release(this);
         }
     }
 }

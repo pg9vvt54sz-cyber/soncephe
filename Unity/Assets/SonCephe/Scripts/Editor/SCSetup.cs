@@ -107,6 +107,7 @@ namespace SonCephe.EditorTools
                 Step("Katmanlar", 0.05f); EnsureLayers(log);
                 Step("Oyuncu ayarları", 0.1f); PlayerSettingsSetup(log);
                 Step("URP", 0.15f); EnsureURP(log);
+                Step("Mobil performans", 0.2f); SCPerformansKurulumu.Uygula(log, false);
                 Step("Modeller", 0.25f); EnsureModelImport(log);
                 Step("Avatarlar", 0.35f); log.AppendLine("Avatarlar:\n" + SCAvatarTools.ValidateAndFix(true));
                 Step("Malzemeler", 0.45f); SCMaterialBuilder.BuildAll(); log.AppendLine("Malzemeler: URP/Lit PBR oluşturuldu.");
@@ -193,7 +194,7 @@ namespace SonCephe.EditorTools
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.iOS, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.iOS, new[] { GraphicsDeviceType.Metal });
-            PlayerSettings.iOS.targetOSVersionString = "13.0";
+            PlayerSettings.iOS.targetOSVersionString = "15.0";      // en düşük hedef: iPhone 8 Plus, iOS 15
             PlayerSettings.iOS.microphoneUsageDescription = "Takım arkadaşlarınla sesli konuşabilmen için mikrofon kullanılır. Mikrofon yalnızca sen açtığında çalışır.";
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Low);
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
@@ -206,7 +207,7 @@ namespace SonCephe.EditorTools
 
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(SCPaths.UI + "/Ikon.png");
             if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
-            log.AppendLine("Oyuncu ayarları: Son Cephe, com.soncephe.oyun, yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 13+.");
+            log.AppendLine("Oyuncu ayarları: Son Cephe, com.soncephe.oyun, yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 15+, Android 8.0+.");
         }
 
         // ------------------------------------------------------------ URP

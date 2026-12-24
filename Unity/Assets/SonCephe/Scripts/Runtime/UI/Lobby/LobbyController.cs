@@ -285,6 +285,8 @@ namespace SonCephe.UI.Lobby
             cover.rectTransform.offsetMin = cover.rectTransform.offsetMax = Vector2.zero;
             var t = UIKit.Txt(cover.rectTransform, "Yazi", "YÜKLENİYOR…", 40, TextAnchor.MiddleCenter, UIKit.Gold, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(800f, 80f), true);
             var bar = UIKit.Bar(cover.rectTransform, "Ilerleme", UIKit.Gold, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -70f), new Vector2(700f, 14f));
+            yield return null;   // yükleme ekranı çizilsin
+            Performance.MobilePerformanceManager.LoadingScreen();   // lobiden kalanlar yeni sahneden önce bırakılır (bellek tepe değeri düşer)
             var op = SceneManager.LoadSceneAsync(scene);
             while (!op.isDone) { UIKit.SetBar(bar, op.progress / 0.9f); t.text = "YÜKLENİYOR… %" + Mathf.RoundToInt(op.progress / 0.9f * 100f); yield return null; }
             UIKit.SetMenuMode(false);

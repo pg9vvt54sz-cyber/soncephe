@@ -132,9 +132,11 @@ namespace SonCephe.AI
             foreach (var b in BotBrain.All) Check(b != null ? b.transform : null);
             void Check(Transform t)
             {
-                if (!IsPrey(t) || Drop.DropDirector.IsInDrop(t.gameObject)) return;
+                // önce ucuz uzaklık elemesi, sonra bileşen aramaları (sonuç aynı)
+                if (t == null) return;
                 float d = Dist(t);
                 if (d > range || d >= bestD) return;
+                if (!IsPrey(t) || Drop.DropDirector.IsInDrop(t.gameObject)) return;
                 if (d > 4f && Physics.Linecast(eye, t.position + Vector3.up * 1.2f, Core.SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore)) return;
                 best = t; bestD = d;
             }

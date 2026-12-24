@@ -342,9 +342,20 @@ namespace SonCephe.Drop
                 SetAlpha(alpha);
                 if (m_DetachT >= detachDuration) { Destroy(gameObject); return; }
             }
-            Reshape();
-            UpdateRopes();
+            // uzaktaki paraşüt (mobil): kumaş ağı her karede değil seyrek yeniden kurulur; 1 cm'lik ipler çok uzakta çizilmez
+            float far = 0f;
+            if (Performance.PerfState.Mobile)
+            {
+                if (m_View == null) m_View = Camera.main;
+                if (m_View != null) far = Vector3.Distance(m_View.transform.position, transform.position) / Mathf.Max(1f, Performance.PerfState.Zoom);
+            }
+            m_ShapeT -= dt;
+            if (far < 60f || m_ShapeT <= 0f) { m_ShapeT = far < 150f ? 0.08f : 0.25f; Reshape(); }
+            bool ropes = far < 140f;
+            if (ropes != m_RopesOn) { m_RopesOn = ropes; for (int i = 0; i < m_Ropes.Count; i++) m_Ropes[i].lr.enabled = ropes; }
+            if (ropes) UpdateRopes();
         }
+        Camera m_View; float m_ShapeT; bool m_RopesOn = true;
 
         /// <summary>Karakterden ayır: kumaş taşıdığı hızla süzülür, söner, saydamlaşır ve 3 sn içinde yok olur.</summary>
         public void Detach(Vector3 velocity)

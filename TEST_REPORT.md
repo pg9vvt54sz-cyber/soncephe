@@ -2,6 +2,33 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 53
+
+Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Tek kemik dokusu: görüntü önceki yolla aynı mı (lobi ve maç) | aynı |
+| Kaya dokusu hesabı, önce ve sonra | fark 0 |
+| Isınma ve işlemci sınırı kuralları | 6/6 |
+| Takılma avı, 100 oyunculu maç: atladıktan sonra 50 ms'yi aşan kare | 0 |
+| 8 maç üst üste: bellek, model, doku | sabit (27,0 → 26,9 MB) |
+| Sunucuya 170 saniye bozuk ileti: süreç ayakta, maç kesintisiz | 9/10; kalan madde toplam bellek (542 → 937 MB) |
+| Aynı deneme, zorla çöp temizliğiyle: maçın kendi belleği | sabit (52 → 53 MB), sızıntı yok |
+| Güvenlik | 41/41 (ilk turda 40/41; kalan madde rastgele araç sıçraması, tekrarında geçti) |
+| Koşu | 12/12 (son turda 10/12: şarjör boşaldığı için; iki tekrarında 12/12) |
+| Düşman işareti | 25/25 (ilk turda 22/25: rastgele seçilen yerde görüş kapalıydı; iki tekrarında 25/25) |
+| Çanakkale ikili takım / bomba / yardım sandığı | 15/15, 18/18, 12/12 |
+| Hareket / çark / bağımsız dokunma: lobi, maç | 16/16, 8/8, 11/11, 12/12 |
+| Lobi / profil / nişangâh / kenar boşlukları | 7/7, 17/17, 4/4, 8/8 |
+| Uçak / alan / araç / elde silah / Ambar | 19/19, 10/10, 9/9, 24/24, 27/27 |
+| Son derlemede sunucu birimleri / hata dayanıklılığı / saldırı helikopteri | 9/9, 9/9, 16/16 |
+| Özel oda | 19/20, sürüm 52 ile aynı ("Selin bir kez öldü" maddesi) |
+| Çanta | 22/22, ardından süre doldu; sürüm 52'de de aynı |
+| Unity: Runtime (iki biçim), Editor, Tests derlemesi | 0 hata, 0 uyarı; Unity'de çalıştırılmadı |
+
+Eski Yıkık Şehir için yazılmış iki test (ikili takım, bomba) artık geçerli değil; Çanakkale karşılıkları yukarıda.
+
 ## Sürüm 52
 
 Sunucu ve tarayıcı denemeleri; aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

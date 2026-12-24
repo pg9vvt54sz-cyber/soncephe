@@ -335,6 +335,10 @@ namespace SonCephe.Weapons
         }
 
         // ------------------------------------------------------------ güncelleme
+        /// <summary>Uzaklık ayrıntısı (LODOptimizationManager yazar): 1 = her kare. Silah köke bağlı olduğundan ara karelerde karakterle birlikte taşınır.</summary>
+        [System.NonSerialized] public int lodPoseInterval = 1;
+        int m_LodSkip; float m_LodDt;
+
         void Update()
         {
             float dt = Time.deltaTime;
@@ -349,6 +353,9 @@ namespace SonCephe.Weapons
                 m_FingerL = Mathf.MoveTowards(m_FingerL, 0f, dt * 8f);
                 return;
             }
+            // çok uzaktaki karakterde silah pozu her karede değil birkaç karede bir, birikmiş süreyle hesaplanır
+            if (lodPoseInterval > 1 && m_PoseInit && ++m_LodSkip < lodPoseInterval) { m_LodDt += dt; return; }
+            dt += m_LodDt; m_LodDt = 0f; m_LodSkip = 0;
             if (UsesGripSystem) PoseWithGrip(dt);
             else
             {

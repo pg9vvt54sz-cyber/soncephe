@@ -6,15 +6,17 @@ const PENCERE = 1.5, DUSUK = 0.82, IYI = 0.95, DENEME = 2, KAZANC = 1.08, YETER 
 export class Kalite {
   constructor(uygula) { this.uygula = uygula;
     this.sifirla(false); }
-  sifirla(cagir = true) { this.i = 0; this.t = 0; this.n = 0; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; if (cagir) this.uygula(BASAMAK[0]); }
+  sifirla(cagir = true) { this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; if (cagir) this.uygula(BASAMAK[0]); }
   gec(i) { this.i = i; this.atla = 1; this.iyi = 0; this.uygula(BASAMAK[i]); }
-  // dt: iki kare arası gerçek süre (sn), hedef: istenen kare hızı
-  kare(dt, hedef) {
-    if (dt <= 0 || dt > 1) { this.t = this.n = 0; return; } // sekme arkadaydı
-    this.t += dt; this.n++; if (this.t < PENCERE) return;
-    const sure = this.t, fps = this.fps = this.n / this.t; this.t = this.n = 0;
+  // dt: iki kare arası gerçek süre (sn), hedef: istenen kare hızı, is: son karenin işlemci süresi (ms).
+  // Süreyi işlemci dolduruyorsa çözünürlük kısılmaz (görüntü bozulur, hız artmaz); yalnız gölge seyrekleşir.
+  kare(dt, hedef, is = 0) {
+    if (dt <= 0 || dt > 1) { this.t = this.n = this.isT = 0; return; } // sekme arkadaydı
+    this.t += dt; this.n++; this.isT += is; if (this.t < PENCERE) return;
+    const sure = this.t, fps = this.fps = this.n / this.t, islemci = this.islemci = this.isT / this.n > 850 / hedef; this.t = this.n = this.isT = 0;
     if (this.atla > 0) { this.atla--; return; } // geçişin kendi takılması ölçülmesin
     if (this.kilit > 0) { this.kilit -= sure; return; }
+    if (fps < hedef * DUSUK && islemci) { this.iyi = 0; this.bas = -1; if (this.i !== 1) this.gec(1); return; }
     if (fps < hedef * DUSUK) {
       if (this.yeniAcildi) { this.yeniAcildi = false; this.bekle = Math.min(160, this.bekle * 2); } // yükseltme tutmadı: bir daha daha geç dene
       this.iyi = 0; if (this.bas < 0) { this.bas = this.i; this.basFps = fps; }
@@ -23,4 +25,15 @@ export class Kalite {
       if (this.i < BASAMAK.length - 1) this.gec(Math.min(BASAMAK.length - 1, this.i + (fps < hedef * .72 ? 2 : 1))); // çok yavaşsa iki basamak birden
     } else { this.bas = -1; if (fps >= hedef * IYI) { if (++this.iyi >= 2) this.yeniAcildi = false; if (this.i > 0 && this.iyi >= this.bekle) { this.gec(this.i - 1); this.yeniAcildi = true; } } else this.iyi = 0; }
   }
+}
+
+// Isınma: telefon ısınınca işlemcisini yavaşlatır; hep aynı küçük hesabın süresi (olcum.js) uzar. Tarayıcıda sıcaklık okunamadığı için ölçüt budur.
+// İşlemci boşta kalınca da saat hızı düşebilir; bu yüzden yalnız kare hızı da hedefin altındaysa ısınma sayılır. Kademe 1–2 arka plan işlerini seyrekleştirir, soğuyunca geri alınır. Kayıtlı ayara dokunmaz.
+export class Isi {
+  constructor(uygula) { this.uygula = uygula; this.L = []; this.taban = 0; this.ort = 0; this.k = 0; this.sicak = this.serin = 0; }
+  // ms: hesabın süresi, dt: son örnekten beri geçen sn, fps/hedef: son ölçülen kare hızı
+  ornek(ms, dt, fps, hedef) { if (!(ms > 0) || dt > 5) return this.k; if (this.L.length < 24) { this.L.push(ms); if (this.L.length === 24) this.taban = this.ort = [...this.L].sort((a, b) => a - b)[12]; return 0; }
+    this.ort += (ms - this.ort) * Math.min(1, dt / 8); if (this.ort < this.taban) this.taban += (this.ort - this.taban) * .02;
+    const o = this.ort / this.taban, ist = fps && fps < hedef * .9 ? o > 2 ? 2 : o > 1.5 ? 1 : 0 : 0;
+    if (ist > this.k) { this.serin = 0; if ((this.sicak += dt) > 20) { this.sicak = 0; this.uygula(++this.k); } } else { this.sicak = 0; if (this.k && o < (this.k === 2 ? 1.65 : 1.25)) { if ((this.serin += dt) > 30) { this.serin = 0; this.uygula(--this.k); } } else this.serin = 0; } return this.k; }
 }

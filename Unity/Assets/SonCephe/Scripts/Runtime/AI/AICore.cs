@@ -80,11 +80,12 @@ namespace SonCephe.AI
         public float arriveDistance = 0.8f;
         public float doorOpenDistance = 1.6f;
 
-        Vector3 m_Dest; bool m_HasDest; float m_RepathTimer; bool m_Sprint, m_Walk;
+        Vector3 m_Dest; bool m_HasDest; float m_RepathTimer, m_ProbeTimer; bool m_Sprint, m_Walk, m_Sidestep;
         readonly List<Vector3> m_Corners = new List<Vector3>();
         int m_Corner;
 #if SC_AI_NAV
         NavMeshPath m_Path;
+        static readonly Vector3[] s_CornerBuffer = new Vector3[128];
 #endif
 
         public bool HasDestination => m_HasDest;
@@ -116,7 +117,9 @@ namespace SonCephe.AI
                 NavMesh.SamplePosition(m_Dest, out var b, 6f, NavMesh.AllAreas) &&
                 NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, m_Path) && m_Path.status != NavMeshPathStatus.PathInvalid)
             {
-                m_Corners.AddRange(m_Path.corners);
+                int n = m_Path.GetCornersNonAlloc(s_CornerBuffer);   // corners özelliği her yolda yeni dizi ayırır
+                for (int i = 0; i < n; i++) m_Corners.Add(s_CornerBuffer[i]);
+                if (n == s_CornerBuffer.Length) m_Corners.Add(b.position);   // çok uzun yol: kalan köşeler sonraki yol hesabında
                 if (m_Corners.Count > 1) m_Corner = 1;
                 return;
             }
@@ -151,13 +154,19 @@ namespace SonCephe.AI
             if (dir.sqrMagnitude < 0.0001f) dir = Flat(m_Dest - pos);
             dir.Normalize();
 
-            // kapalı kapı: aç (botlar da binalara girer)
-            if (Physics.Raycast(pos + Vector3.up, dir, out var hit, doorOpenDistance, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore))
+            // kapalı kapı: aç (botlar da binalara girer). Işın her karede değil saniyede 10 kez atılır; sonuç aradaki karelerde korunur
+            m_ProbeTimer -= dt;
+            if (m_ProbeTimer <= 0f)
             {
-                var door = hit.collider.GetComponentInParent<Map.MapDoor>();
-                if (door != null && !door.IsOpen) door.OpenFor(transform);
-                else if (door == null && m_Corners.Count <= 1) dir = Quaternion.Euler(0f, 70f, 0f) * dir;   // yolsuz kaçınma
+                m_ProbeTimer = 0.1f; m_Sidestep = false;
+                if (Physics.Raycast(pos + Vector3.up, dir, out var hit, doorOpenDistance, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore))
+                {
+                    var door = hit.collider.GetComponentInParent<Map.MapDoor>();
+                    if (door != null && !door.IsOpen) door.OpenFor(transform);
+                    else if (door == null && m_Corners.Count <= 1) m_Sidestep = true;   // yolsuz kaçınma
+                }
             }
+            if (m_Sidestep) dir = Quaternion.Euler(0f, 70f, 0f) * dir;
 
             motor.SetMoveInput(dir, m_Sprint && !faceTarget.HasValue, m_Walk);
             if (faceTarget.HasValue) Face(faceTarget.Value);
@@ -194,9 +203,13 @@ namespace SonCephe.AI
     {
         public static Vector3 ViewerPosition()
         {
+            // bütün botlar aynı karede aynı noktayı sorar: kamera karede bir kez aranır
+            if (s_Frame == Time.frameCount) return s_Viewer;
+            s_Frame = Time.frameCount;
             var cam = Camera.main;
-            return cam != null ? cam.transform.position : Vector3.zero;
+            return s_Viewer = cam != null ? cam.transform.position : Vector3.zero;
         }
+        static int s_Frame = -1; static Vector3 s_Viewer;
 
         /// <summary>0: yakın (her 0.12 sn), 1: orta (0.4 sn), 2: uzak (1.5 sn, animasyon kapalı).</summary>
         public static int Level(Vector3 p, out float interval)

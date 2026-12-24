@@ -129,8 +129,16 @@ namespace SonCephe.UI
         public static void SetBar(RectTransform fill, float v)
         {
             if (fill == null) return;
-            fill.anchorMax = new Vector2(Mathf.Clamp01(v), 1f);
+            v = Mathf.Clamp01(v);
+            if (Mathf.Abs(fill.anchorMax.x - v) > 0.0005f || (v <= 0f && fill.anchorMax.x > 0f)) fill.anchorMax = new Vector2(v, 1f);   // değişmeyen çubuk Canvas'ı kirletmesin
         }
+
+        /// <summary>
+        /// Gösterge yazıları için: değer değiştiyse saklar ve true döner. Yazı yalnızca o zaman kurulur;
+        /// aynı sayı için her karede yeni metin ayrılıp çöp üretilmez.
+        /// </summary>
+        public static bool Changed(ref int cache, int v) { if (cache == v) return false; cache = v; return true; }
+        public static bool Changed(ref string cache, string v) { if (ReferenceEquals(cache, v) || string.Equals(cache, v)) return false; cache = v; return true; }
 
         public static Texture2D Vignette(Color c, int size = 128)
         {

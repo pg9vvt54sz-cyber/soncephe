@@ -64,16 +64,18 @@ namespace SonCephe.Map
             if (noktalar == null || adet <= 0) return;
             if (uzaklik == null || uzaklik.Length < noktalar.Length) uzaklik = new float[noktalar.Length];
             float m2 = mesafe * mesafe;
+            // en yakın "adet" nokta sıralı tutulur (araya ekleme): her denetimde lambda ve tam sıralama yok
             for (int i = 0; i < noktalar.Length; i++)
             {
                 float dx = noktalar[i].konum.x - p.x, dy = noktalar[i].konum.y - p.y, dz = noktalar[i].konum.z - p.z;
                 float d = dx * dx + dy * dy + dz * dz;
                 uzaklik[i] = d;
-                if (d <= m2) sonuc.Add(i);
+                if (d > m2 || (sonuc.Count >= adet && d >= uzaklik[sonuc[sonuc.Count - 1]])) continue;
+                int j = sonuc.Count;
+                while (j > 0 && uzaklik[sonuc[j - 1]] > d) j--;
+                sonuc.Insert(j, i);
+                if (sonuc.Count > adet) sonuc.RemoveAt(sonuc.Count - 1);
             }
-            var u = uzaklik;
-            sonuc.Sort((a, b) => u[a].CompareTo(u[b]));
-            if (sonuc.Count > adet) sonuc.RemoveRange(adet, sonuc.Count - adet);
         }
 
         void Dagit(List<Yuva> havuz, Nokta[] noktalar, Vector3 p, float mesafe, bool ates)

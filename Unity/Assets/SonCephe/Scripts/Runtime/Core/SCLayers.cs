@@ -45,6 +45,22 @@ namespace SonCephe.Core
             }
         }
 
+        /// <summary>
+        /// Katman çarpışma matrisi: isabet kutuları, yerdeki eşyalar ve birinci şahıs kolları hiçbir katmanla fiziksel eşleşmez.
+        /// Bu katmanlardaki çarpıştırıcılar yalnızca ışın/alan sorgusu içindir ve projede OnTrigger dinleyen betik yoktur; sorgular bu
+        /// matristen etkilenmez. 50 karakterde 13'er isabet kutusunun her adımda zemin ve araçlarla eşlenmesi önlenir.
+        /// Oyun açılırken (AppBootstrap) ve performans kurulumunda uygulanır.
+        /// </summary>
+        public static void ApplyCollisionMatrix()
+        {
+            foreach (var n in new[] { Hitbox, Pickup, FirstPerson })
+            {
+                int l = LayerMask.NameToLayer(n);
+                if (l < 0) continue;
+                for (int i = 0; i < 32; i++) Physics.IgnoreLayerCollision(l, i, true);
+            }
+        }
+
         public static void SetLayerRecursive(GameObject go, int layer)
         {
             go.layer = layer;

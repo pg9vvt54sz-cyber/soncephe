@@ -39,6 +39,7 @@ namespace SonCephe.EditorTools
         public static void AndroidApk()
         {
             EditorUserBuildSettings.buildAppBundle = false;
+            SCPerformansKurulumu.AndroidPaket(false);
             Run(BuildTarget.Android, OutDir + "/Android/SonCephe.apk", BuildOptions.CompressWithLz4HC);
         }
 
@@ -70,6 +71,10 @@ namespace SonCephe.EditorTools
                     if (System.Environment.GetEnvironmentVariable("SC_SKIP_NAVMESH") != "1") SCMapBuilder.BakeNavMeshAuto();
                 }
                 SCPhase6Integration.BuildLobbyScene();
+                // tekrar çalıştırılabilir: ayarı zaten doğru olan varlık yeniden içe aktarılmaz
+                var perf = new System.Text.StringBuilder();
+                SCPerformansKurulumu.Uygula(perf, target != "WebGL");
+                Debug.Log("[SonCephe] Performans kurulumu:\n" + perf);
                 AssetDatabase.SaveAssets();
             }
             catch (System.Exception e) { Debug.LogException(e); if (Application.isBatchMode) EditorApplication.Exit(1); return; }
@@ -87,6 +92,7 @@ namespace SonCephe.EditorTools
         public static void AndroidAab()
         {
             EditorUserBuildSettings.buildAppBundle = true;
+            SCPerformansKurulumu.AndroidPaket(true);
             Run(BuildTarget.Android, OutDir + "/Android/SonCephe.aab", BuildOptions.CompressWithLz4HC);
         }
     }

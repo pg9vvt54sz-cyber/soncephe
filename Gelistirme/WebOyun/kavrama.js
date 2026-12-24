@@ -128,7 +128,7 @@ function kokNokta(rig, b, out) { return rig.root.worldToLocal(b.getWorldPosition
 
 const _dl = new V3(), _tg = new V3(), _qg = new Q4(), _q2g = new Q4(), _hg = new V3(), _qo = new Q4();
 function icNokta(S) { const L = []; if (S.dip) for (const [y, z] of [[.05, .012], [-.07, .012], [0, .1], [0, .2], [-.03, .3]]) for (const x of [-.018, .018]) { const v = new V3(x, S.dip[1] + y * (z < .05 ? 1 : .4), S.dip[2] + z); v.w = z < .05 ? 0 : .008; L.push(v); } else { const v = new V3(0, S.kabza[1] + .06, S.kutu[0][2]); v.w = .03; L.push(v); } return L; }
-function onYuzey(Y, x, y) { const i = (x - Y.x0) / Y.a, j = (y - Y.y0) / Y.a; if (i < 0 || j < 0 || i >= Y.n - 1 || j >= Y.m - 1) return -9; const a = i | 0, b = j | 0, u = i - a, v = j - b, z = Y.z, k = b * Y.n + a, p = [z[k], z[k + 1], z[k + Y.n], z[k + Y.n + 1]]; if (Math.min(...p) < -5) return -9; return (p[0] * (1 - u) + p[1] * u) * (1 - v) + (p[2] * (1 - u) + p[3] * u) * v; }
+function onYuzey(Y, x, y) { const i = (x - Y.x0) / Y.a, j = (y - Y.y0) / Y.a; if (i < 0 || j < 0 || i >= Y.n - 1 || j >= Y.m - 1) return -9; const a = i | 0, b = j | 0, u = i - a, v = j - b, z = Y.z, k = b * Y.n + a, p = z[k], q = z[k + 1], r = z[k + Y.n], s = z[k + Y.n + 1]; if (p < -5 || q < -5 || r < -5 || s < -5) return -9; return (p * (1 - u) + q * u) * (1 - v) + (r * (1 - u) + s * u) * v; }
 // ---- ana işlev: her karede karıştırıcıdan sonra. pitch: nişan yüksekliği (rad), dt: geçen süre, lod: 0 yakın, 1 uzak (parmak/omuz ayrıntısı yok)
 export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   const T = rig.T; if (!T || !T.ad) return; const B = rig.bones, S = T.S, klip = rig.curName || 'Rifle_Hold'; dt = clamp(dt, 1 / 240, .25); if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;

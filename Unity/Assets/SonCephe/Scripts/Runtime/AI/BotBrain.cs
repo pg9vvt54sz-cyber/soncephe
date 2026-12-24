@@ -63,7 +63,8 @@ namespace SonCephe.AI
 
         float m_Think, m_SeenTime, m_LastSeen = -99f, m_FireUntil, m_NextBurst, m_StrafeTimer, m_StrafeSign = 1f, m_MissileReady;
         Vector3 m_LastKnown;
-        bool m_HasLastKnown;
+        bool m_HasLastKnown, m_TargetIsZombie;
+        CharacterHealth m_TargetHealth; CharacterMotor m_TargetMotor;   // hedef değişince bir kez aranır
         int m_Lod;
 
         void Awake()
@@ -128,14 +129,22 @@ namespace SonCephe.AI
             if (mm != null)
                 foreach (var p in mm.Participants)
                     Consider(p != null ? p.transform : null, eye, darkness, ref best, ref bestD);
-            foreach (var z in ZombieAI.All) Consider(z != null ? z.transform : null, eye, darkness, ref best, ref bestD);
+            foreach (var z in ZombieAI.All)
+                if (z != null && !z.IsDead) See(z.transform, z.motor, eye, darkness, ref best, ref bestD);
             return best;
         }
 
+        /// <summary>Ucuz ön eleme: görüş menzilinin (en çok 1,6 m'lik nişan yüksekliği payıyla) dışındaki aday için bileşen aranmaz.</summary>
+        bool OutOfRange(Transform t, Vector3 eye) { float r = Skill.viewRange + 3f; return (t.position - eye).sqrMagnitude > r * r; }
+
         void Consider(Transform t, Vector3 eye, float darkness, ref Transform best, ref float bestD)
         {
-            if (t == null || t == transform || !IsHostile(t) || !Alive(t) || Drop.DropDirector.IsInDrop(t.gameObject)) return;
-            var m = t.GetComponent<CharacterMotor>();
+            if (t == null || t == transform || OutOfRange(t, eye) || !IsHostile(t) || !Alive(t) || Drop.DropDirector.IsInDrop(t.gameObject)) return;
+            See(t, t.GetComponent<CharacterMotor>(), eye, darkness, ref best, ref bestD);
+        }
+
+        void See(Transform t, CharacterMotor m, Vector3 eye, float darkness, ref Transform best, ref float bestD)
+        {
             if (m != null && m.Mode == MoveMode.Seated && t.GetComponentInParent<Vehicles.Vehicle>() == null) return;
             Vector3 aim = AIPerception.AimPoint(t, m != null ? m.Stance : Stance.Stand);
             float d = (aim - eye).sqrMagnitude;
@@ -170,7 +179,7 @@ namespace SonCephe.AI
             var seen = FindVisibleTarget(eye, darkness);
             if (seen != null)
             {
-                if (Target != seen) m_SeenTime = Time.time;
+                if (Target != seen) { m_SeenTime = Time.time; m_TargetHealth = seen.GetComponent<CharacterHealth>(); m_TargetMotor = seen.GetComponent<CharacterMotor>(); m_TargetIsZombie = seen.GetComponent<ZombieAI>() != null; }
                 Target = seen; m_LastSeen = Time.time;
                 m_LastKnown = seen.position; m_HasLastKnown = true;
                 State = BotState.Catisma;
@@ -209,7 +218,7 @@ namespace SonCephe.AI
         {
             if (Target == null) return;
             float d = Vector3.Distance(transform.position, Target.position);
-            bool isZombie = Target.GetComponent<ZombieAI>() != null;
+            bool isZombie = m_TargetIsZombie;
             var w = holder != null ? holder.CurrentWeapon : null;
             bool melee = w != null && w.Hold == HoldType.Knife;
             if (melee || d > Skill.viewRange * 0.7f) { mover.SetDestination(Target.position, !melee); return; }
@@ -235,7 +244,7 @@ namespace SonCephe.AI
         void Combat(float dt)
         {
             if (Target == null || weapons == null || holder == null) return;
-            if (!Alive(Target)) { Target = null; State = BotState.Devriye; return; }
+            if (m_TargetHealth != null ? !m_TargetHealth.IsAlive : !Target.gameObject.activeInHierarchy) { Target = null; State = BotState.Devriye; return; }
             if (Time.time - m_SeenTime < Skill.reaction || Time.time - m_LastSeen > 0.6f) return;
             var w = holder.CurrentWeapon;
             if (w == null) return;
@@ -259,7 +268,7 @@ namespace SonCephe.AI
             if (Time.time < m_NextShotTime) return;
             m_NextShotTime = Time.time + s.SecondsPerShot;
 
-            var tm = Target.GetComponent<CharacterMotor>();
+            var tm = m_TargetMotor;
             Vector3 aim = AIPerception.AimPoint(Target, tm != null ? tm.Stance : Stance.Stand);
             Vector3 muzzle = w.muzzle != null ? w.muzzle.position : transform.position + Vector3.up * 1.45f;
             Vector3 origin = transform.position + Vector3.up * 1.55f;

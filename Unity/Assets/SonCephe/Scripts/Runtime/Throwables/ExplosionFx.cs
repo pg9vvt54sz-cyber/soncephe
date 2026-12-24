@@ -1,14 +1,16 @@
-using System.Collections.Generic;
 using SonCephe.Cameras;
+using SonCephe.Performance;
 using UnityEngine;
 
 namespace SonCephe.Throwables
 {
-    /// <summary>Havuzlanmış patlama efekti: ateş topu, duman, kıvılcım/moloz, ışık flaşı, ses, kamera sarsıntısı.</summary>
+    /// <summary>
+    /// Patlama efekti: ateş topu, duman, kıvılcım/moloz, ışık flaşı, ses, kamera sarsıntısı.
+    /// Merkezi havuzda en çok 8 tanesi yaşar; fazlasında en eskisi (dumanı sönmekte olan) yeniden kullanılır. Hasar burada değildir.
+    /// </summary>
     public class ExplosionFx : MonoBehaviour
     {
-        static readonly Stack<ExplosionFx> s_Pool = new Stack<ExplosionFx>();
-        static Transform s_Root;
+        static BoundedPool<ExplosionFx> s_Pool;
         public static AudioClip DefaultClip;   // ses dosyası eklendiğinde atanır
 
         ParticleSystem m_Fire, m_Smoke, m_Sparks;
@@ -19,11 +21,14 @@ namespace SonCephe.Throwables
 
         public static void Play(Vector3 pos, float scale = 1f)
         {
-            var fx = s_Pool.Count > 0 ? s_Pool.Pop() : Create();
-            fx.transform.position = pos;
-            fx.transform.localScale = Vector3.one * scale;
-            fx.gameObject.SetActive(true);
-            fx.Run();
+            if (s_Pool == null) s_Pool = ObjectPoolManager.Create("Patlama", 8, Create, null, x => x.ResetState());
+            var fx = s_Pool.Get();
+            if (fx != null)
+            {
+                fx.transform.position = pos;
+                fx.transform.localScale = Vector3.one * scale;
+                fx.Run();
+            }
             ShakeCameras(pos, 9f * scale);
         }
 
@@ -45,9 +50,9 @@ namespace SonCephe.Throwables
 
         static ExplosionFx Create()
         {
-            if (s_Root == null) { s_Root = new GameObject("SC_PatlamaHavuzu").transform; DontDestroyOnLoad(s_Root.gameObject); }
             var go = new GameObject("Patlama");
-            go.transform.SetParent(s_Root, false);
+            go.transform.SetParent(ObjectPoolManager.Root, false);
+            go.SetActive(false);
             var fx = go.AddComponent<ExplosionFx>();
             fx.m_Fire = FxUtil.System(go.transform, "AtesTopu", FxUtil.Additive, 0.25f, 0.6f, 1.5f, 3.2f, 2f, 7f,
                 FxUtil.Fade(new Color(1f, 0.85f, 0.45f), new Color(1f, 0.25f, 0.05f), 1f, 0.05f), -0.2f, 1.8f);
@@ -75,9 +80,11 @@ namespace SonCephe.Throwables
         void Run()
         {
             m_T = 0f;
-            FxUtil.Burst(m_Fire, 28);
-            FxUtil.Burst(m_Smoke, 22);
-            FxUtil.Burst(m_Sparks, 40);
+            // parçacık sayısı grafik seviyesine uyar; duman topu yine de okunur kalır (en az %60)
+            float k = PerfState.Particles;
+            FxUtil.Burst(m_Fire, Mathf.RoundToInt(28 * Mathf.Lerp(0.6f, 1f, k)));
+            FxUtil.Burst(m_Smoke, Mathf.RoundToInt(22 * Mathf.Lerp(0.6f, 1f, k)));
+            FxUtil.Burst(m_Sparks, Mathf.RoundToInt(40 * Mathf.Max(0.25f, k)));
             m_Light.enabled = true;
             m_Light.intensity = 12f;
             if (DefaultClip != null) m_Audio.PlayOneShot(DefaultClip);
@@ -92,12 +99,15 @@ namespace SonCephe.Throwables
                 m_Light.intensity = Mathf.Lerp(12f, 0f, m_T / 0.35f);
                 if (m_T > 0.35f) m_Light.enabled = false;
             }
-            if (m_T > Life)
-            {
-                m_T = -1f;
-                gameObject.SetActive(false);
-                s_Pool.Push(this);
-            }
+            if (m_T > Life) s_Pool.Release(this);
+        }
+
+        void ResetState()
+        {
+            m_T = -1f;
+            m_Light.enabled = false;
+            m_Audio.Stop();
+            m_Fire.Clear(true); m_Smoke.Clear(true); m_Sparks.Clear(true);
         }
     }
 }

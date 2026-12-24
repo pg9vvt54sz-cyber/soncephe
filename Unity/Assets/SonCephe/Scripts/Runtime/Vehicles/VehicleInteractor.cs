@@ -63,6 +63,8 @@ namespace SonCephe.Vehicles
             if (Local == this) Local = null;
         }
 
+        Vehicle m_EnterOf; string m_EnterText;
+
         void Update()
         {
             if (motor == null) return;
@@ -85,7 +87,8 @@ namespace SonCephe.Vehicles
                 return;
             }
             bool can = Focus.CanEnter(motor, out string reason);
-            m_Prompt = can ? "BİN: " + Focus.spec.displayName : reason;
+            if (can && !ReferenceEquals(m_EnterOf, Focus)) { m_EnterOf = Focus; m_EnterText = "BİN: " + Focus.spec.displayName; }
+            m_Prompt = can ? m_EnterText : reason;
             if (can && !otherOwnsKey && SCInput.Down(SCAction.Interact))
             {
                 if (Focus.Enter(motor)) OnEntered(Focus);

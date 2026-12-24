@@ -49,7 +49,7 @@ export class Giris {
     if (this.faz === 'bekle') { const k = Math.max(0, this.bekle - t), sn = Math.ceil(k), e = C.el('geri'); if (sn !== this.sn) { this.sn = sn; e.innerHTML = `<b>${sn}</b><span>saniye sonra uçağa bineceksiniz</span><small>Silahları dene · atışlar can ve istatistiklere sayılmaz${this.ek ? '<br>' + this.ek : ''}</small>`; e.classList.add('on'); if (sn <= 5 && sn > 0) C.play('bos_tetik', null, .7, 1.6); } C.el('karart').style.opacity = kar(this.bekle - .7, this.bekle, t);
       p.hp = 100; const a = p.ammo[p.gun]; if (a && a[1] < 200) a[1] = 200; if (t >= this.bekle) { e.classList.remove('on'); this.bitirBekle(); this.ucakKur(); p.state = 'ucak'; p.vel.set(0, 0, 0); this.faz = 'ucak'; this.t0 += this.bekle * 1000; } return; }
     // ---- uçak: haritanın bir ucundan öbürüne düz uçar; herkes aynı uçakta, isteyen istediği yerde atlar
-    const u = this.uc; if (!u) return; const P = this.konum(t, u.position); u.rotation.set(Math.sin(t * .7) * .008, this.r[2], Math.sin(t * .5) * .018); u.updateMatrixWorld(true); this.sesU?.set(P, p.state === 'ucak' ? .75 : 1, 1); C.el('karart').style.opacity = 1 - kar(.1, 1.1, t);
+    const u = this.uc; if (!u) return; const P = this.konum(t, u.position); u.rotation.set(Math.sin(t * .7) * .008, this.r[2], Math.sin(t * .5) * .018); u.updateMatrixWorld(true); this.sesU?.set(P, p.state === 'ucak' ? .75 : 1, 1); C.el('karart').style.opacity = 1 - kar(.55, 1.45, t) /* ilk kareler (harita dokusu, uçak) karanlıkta hazırlanır */;
     if (p.state === 'ucak') { p.pos.copy(P).y -= 3; p.rig.root.visible = false; // sayaç, ATLA butonu ve kart: ucakui.js
       if (t >= this.oto || (t > ATLA && this.iste)) this.atla(); }
     else if (t > this.oto + 14) this.bitir(); }

@@ -66,7 +66,10 @@ namespace SonCephe.Combat
         ParticleSystem m_MuzzlePs;
         bool m_Built;
 
-        static readonly Dictionary<int, SurfaceKind> s_SurfaceCache = new Dictionary<int, SurfaceKind>(256);
+        struct SurfaceInfo { public SurfaceKind kind; public bool moving; }
+        const int SurfaceCacheMax = 2048;   // akışla gelip giden harita hücrelerinin çarpıştırıcıları sonsuza dek birikmesin
+        static readonly Dictionary<int, SurfaceInfo> s_SurfaceCache = new Dictionary<int, SurfaceInfo>(256);
+        Mesh m_Quad;
 
         void Awake()
         {
@@ -151,7 +154,7 @@ namespace SonCephe.Combat
             }
 
             // mermi delikleri (tek quad ağı paylaşılır)
-            var quad = new Mesh { name = "SC_DecalQuad" };
+            var quad = m_Quad = new Mesh { name = "SC_DecalQuad" };
             quad.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) };
             quad.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
             quad.triangles = new[] { 0, 2, 1, 2, 3, 1 };
@@ -159,14 +162,7 @@ namespace SonCephe.Combat
             m_Decals = new Transform[decalCount];
             for (int i = 0; i < decalCount; i++)
             {
-                var go = new GameObject("Delik_" + i);
-                go.transform.SetParent(transform, false);
-                go.AddComponent<MeshFilter>().sharedMesh = quad;
-                var mr = go.AddComponent<MeshRenderer>();
-                mr.sharedMaterial = decalMaterial;
-                mr.shadowCastingMode = ShadowCastingMode.Off;
-                go.SetActive(false);
-                m_Decals[i] = go.transform;
+                m_Decals[i] = MakeDecal(i);
             }
 
             // namlu ışıkları
@@ -204,6 +200,18 @@ namespace SonCephe.Combat
             m_Impact[(int)SurfaceKind.Glass] = MakePs("Carpma_Cam", new Color(0.8f, 0.9f, 0.95f, 0.8f), 0.015f, 0.035f, 3.5f, 0.6f, 1f);
             m_Impact[(int)SurfaceKind.Water] = MakePs("Carpma_Su", new Color(0.75f, 0.82f, 0.85f, 0.7f), 0.05f, 0.14f, 3.5f, 0.6f, 1f);
             m_MuzzlePs = MakePs("NamluAlevi", new Color(1f, 0.7f, 0.3f, 1f), 0.12f, 0.26f, 0.6f, 0.05f, 0f, true);
+        }
+
+        Transform MakeDecal(int i)
+        {
+            var go = new GameObject("Delik_" + i);
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = m_Quad;
+            var mr = go.AddComponent<MeshRenderer>();
+            mr.sharedMaterial = decalMaterial;
+            mr.shadowCastingMode = ShadowCastingMode.Off;
+            go.SetActive(false);
+            return go.transform;
         }
 
         ParticleSystem MakePs(string n, Color c, float sizeMin, float sizeMax, float speed, float life, float gravity, bool additive = false)
@@ -254,11 +262,14 @@ namespace SonCephe.Combat
             return SurfaceKind.Concrete;
         }
 
-        public static SurfaceKind Classify(Collider c)
+        public static SurfaceKind Classify(Collider c) => Info(c).kind;
+
+        static SurfaceInfo Info(Collider c)
         {
-            if (c == null) return SurfaceKind.Concrete;
+            if (c == null) return default;
             int id = c.GetInstanceID();
-            if (s_SurfaceCache.TryGetValue(id, out var k)) return k;
+            if (s_SurfaceCache.TryGetValue(id, out var info)) return info;
+            SurfaceKind k;
             if (c.GetComponent<Hitbox>() != null || c.GetComponentInParent<CharacterHealth>() != null) k = SurfaceKind.Flesh;
             else if (c is TerrainCollider) k = SurfaceKind.Dirt;
             else
@@ -274,8 +285,11 @@ namespace SonCephe.Combat
                 k = ClassifyName(n);
                 if (k == SurfaceKind.Concrete) k = ClassifyName(c.transform.root.name) == SurfaceKind.Metal ? SurfaceKind.Metal : k;
             }
-            s_SurfaceCache[id] = k;
-            return k;
+            // hareketli yüzey: araç/atılan nesne (Rigidbody) ya da kapı; mermi deliği onunla birlikte taşınır
+            info = new SurfaceInfo { kind = k, moving = k != SurfaceKind.Flesh && (c.attachedRigidbody != null || c.GetComponentInParent<Map.MapDoor>() != null) };
+            if (s_SurfaceCache.Count >= SurfaceCacheMax) s_SurfaceCache.Clear();
+            s_SurfaceCache[id] = info;
+            return info;
         }
 
         // ---------------------------------------------------------------- genel API
@@ -312,6 +326,7 @@ namespace SonCephe.Combat
         {
             var ps = m_Impact[(int)kind];
             int count = kind == SurfaceKind.Metal ? 10 : kind == SurfaceKind.Flesh ? 6 : 8;
+            count = Mathf.Max(2, Mathf.RoundToInt(count * Performance.PerfState.Particles));
             var ep = new ParticleSystem.EmitParams { position = point + normal * 0.02f, applyShapeToPosition = false };
             var main = ps.main;
             float speed = main.startSpeed.constant;
@@ -328,11 +343,13 @@ namespace SonCephe.Combat
         void PlaceDecal(Vector3 point, Vector3 normal, Collider c)
         {
             var t = m_Decals[m_DecalNext];
+            if (t == null) t = m_Decals[m_DecalNext] = MakeDecal(m_DecalNext);   // bağlı olduğu araç/kapı yok edilmiş
             m_DecalNext = (m_DecalNext + 1) % m_Decals.Length;
             t.gameObject.SetActive(true);
-            // hareketli nesnelere (kapı, araç) bağla; statik zeminde dünyada bırak
+            // yalnızca hareketli nesnelere (kapı, araç) bağla. Önceki isStatic denetimi derlenmiş oyunda her zaman false olduğundan
+            // bütün delikler harita hücrelerinin çocuğu oluyor, hücre boşalınca havuz nesneleri yok oluyordu.
             Transform parent = transform;
-            if (c != null && (c.attachedRigidbody != null || !c.gameObject.isStatic) && c.GetComponentInParent<CharacterHealth>() == null)
+            if (Info(c).moving)
             {
                 var ls = c.transform.lossyScale;
                 if (Mathf.Abs(ls.x - ls.y) < 0.01f && Mathf.Abs(ls.y - ls.z) < 0.01f) parent = c.transform;

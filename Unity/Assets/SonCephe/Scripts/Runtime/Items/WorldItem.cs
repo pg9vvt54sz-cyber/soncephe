@@ -8,7 +8,7 @@ namespace SonCephe.Items
     /// Yerde duran eşya. Oyuncu yaklaşınca ItemPickup adını, ikonunu ve miktarını gösterir.
     /// Bırakılan eşyalar havuzdan gelir; yağma eşyaları hücre sahnesiyle birlikte yok olur.
     /// </summary>
-    public class WorldItem : MonoBehaviour
+    public class WorldItem : MonoBehaviour, IIndexed
     {
         public static readonly List<WorldItem> All = new List<WorldItem>();
 
@@ -27,8 +27,9 @@ namespace SonCephe.Items
         public string Label => def == null ? "?" : count > 1 ? $"{def.FullName} x{count}" : def.FullName;
         public Sprite Icon => def != null ? def.icon : null;
 
-        void OnEnable() { if (!All.Contains(this)) All.Add(this); }
-        void OnDisable() => All.Remove(this);
+        int IIndexed.ListIndex { get; set; } = -1;
+        void OnEnable() => All.AddIndexed(this);
+        void OnDisable() => All.RemoveIndexed(this);
 
         /// <summary>Eşya oluşturur (havuzdan veya yeni). Zemine oturtmak için yukarıdan aşağı ışın atar.</summary>
         public static WorldItem Spawn(ItemDefinition def, int count, Vector3 pos, Quaternion rot, Transform parent = null, float durability = -1f, bool snapToGround = true)

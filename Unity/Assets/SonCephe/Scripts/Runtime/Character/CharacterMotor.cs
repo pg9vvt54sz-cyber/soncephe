@@ -82,6 +82,10 @@ namespace SonCephe.Character
             m_FallStartY = transform.position.y;
         }
 
+        // uzaklık ayrıntısı kaydı (mobilde): bileşen araması yalnızca burada yapılır
+        void OnEnable() => Performance.LODOptimizationManager.Register(this);
+        void OnDisable() => Performance.LODOptimizationManager.Unregister(this);
+
         static void ApplyCapsule(CharacterController cc, float h)
         {
             cc.height = h;

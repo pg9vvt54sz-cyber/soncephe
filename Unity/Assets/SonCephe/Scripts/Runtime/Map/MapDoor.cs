@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SonCephe.Core;
 using UnityEngine;
 
 namespace SonCephe.Map
@@ -9,7 +10,7 @@ namespace SonCephe.Map
     /// Oyuncu (DoorInteractor) ve botlar (OpenFor) kullanır. NavMesh kapılar yok sayılarak fırınlanır.
     /// </summary>
     [RequireComponent(typeof(BoxCollider))]
-    public class MapDoor : MonoBehaviour
+    public class MapDoor : MonoBehaviour, IIndexed
     {
         public static readonly List<MapDoor> All = new List<MapDoor>();
 
@@ -34,7 +35,7 @@ namespace SonCephe.Map
 
         void Awake()
         {
-            if (!All.Contains(this)) All.Add(this);   // OnEnable'a bağlı değil: kapı Update'i kapalıyken de listede kalır
+            All.AddIndexed(this);   // OnEnable'a bağlı değil: kapı Update'i kapalıyken de listede kalır
             Init();
         }
 
@@ -53,7 +54,8 @@ namespace SonCephe.Map
             enabled = false;
         }
 
-        void OnDestroy() { All.Remove(this); }
+        int IIndexed.ListIndex { get; set; } = -1;
+        void OnDestroy() { All.RemoveIndexed(this); }
 
         public void Toggle()
         {

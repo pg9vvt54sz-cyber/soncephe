@@ -1,0 +1,4 @@
+import fs from 'fs'; import * as THREE from '/tmp/claude-0/s/063057783081/scratchpad/web/site/lib/three.module.js';
+const al = f => { const s = fs.readFileSync(f, 'utf8'); const i = s.indexOf('const kutuUv = '), j = s.indexOf('return g; };', i); return new Function('return ' + s.slice(i + 15, j + 11).replace(/;$/, ''))(); };
+const Y = '/tmp/claude-0/s/063057783081/scratchpad/'; const a = al(Y + 'v54/yedek/site/buyuk.js'), b = al(Y + 'web/site/buyuk.js'); let en = 0;
+for (let k = 0; k < 40; k++) { const g = new THREE.IcosahedronGeometry(1 + k * .2, 3); const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) + Math.random() * .3 + k * 20, p.getY(i), p.getZ(i) - k * 9); const x = a(g.clone(), k * 20, -k * 9).attributes.uv.array, z = b(g.clone(), k * 20, -k * 9).attributes.uv.array; for (let i = 0; i < x.length; i++) en = Math.max(en, Math.abs(x[i] - z[i])); } console.log(en < 1e-5 ? 'GEÇTİ' : 'KALDI', 'en büyük fark', en);

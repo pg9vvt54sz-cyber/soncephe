@@ -31,6 +31,8 @@ namespace SonCephe.Character
         [System.NonSerialized] public Vector3 lookTarget;
         [System.NonSerialized] public float lookWeight;
         [System.NonSerialized] public float lean;   // -1 sol, +1 sağ
+        /// <summary>Uzaktaki karakterde ayak ışınları atılmaz (LODOptimizationManager yazar); ağırlık yumuşakça iner, poz sıçramaz.</summary>
+        [System.NonSerialized] public bool lodFootIK = true;
 
         Animator m_Animator;
         CharacterMotor m_Motor;
@@ -54,7 +56,7 @@ namespace SonCephe.Character
 
         bool FootIKAllowed()
         {
-            if (!footIK || m_Motor == null) return false;
+            if (!footIK || !lodFootIK || m_Motor == null) return false;
             MoveMode mode = m_Driver != null ? m_Driver.EffectiveMode : m_Motor.Mode;
             if (mode != MoveMode.Normal) return false;
             if (m_Motor.Stance == Stance.Prone) return false;

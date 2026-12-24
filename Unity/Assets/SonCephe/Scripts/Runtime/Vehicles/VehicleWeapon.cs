@@ -219,20 +219,34 @@ namespace SonCephe.Vehicles
 
         public static VehicleRocket Launch(Vector3 pos, Vector3 dir, float speed, float damage, float radius, GameObject instigator, Transform ignoreRoot)
         {
+            if (s_Pool == null) s_Pool = Performance.ObjectPoolManager.Create("Roket", 48, Create, null, x => x.m_Trail.Clear());
+            var r = s_Pool.Get();
+            r.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(dir) * Quaternion.Euler(90f, 0f, 0f));
+            r.m_Trail.Clear();   // eski konumdan namluya çizgi çekilmesin
+            r.m_Dir = dir.normalized; r.m_Speed = speed; r.m_Damage = damage; r.m_Radius = radius;
+            r.m_Instigator = instigator; r.m_Ignore = ignoreRoot; r.m_Life = 6f;
+            return r;
+        }
+
+        static Performance.BoundedPool<VehicleRocket> s_Pool;
+        TrailRenderer m_Trail;
+
+        static VehicleRocket Create()
+        {
             var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             go.name = "Roket";
+            go.transform.SetParent(Performance.ObjectPoolManager.Root, false);
+            go.SetActive(false);
             var col = go.GetComponent<Collider>();
             if (col != null) Destroy(col);
             go.transform.localScale = new Vector3(0.12f, 0.45f, 0.12f);
-            go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(dir) * Quaternion.Euler(90f, 0f, 0f));
             var tr = go.AddComponent<TrailRenderer>();
             tr.time = 0.6f; tr.startWidth = 0.35f; tr.endWidth = 0.05f;
             tr.sharedMaterial = FxUtil.Alpha;
             tr.startColor = new Color(0.85f, 0.82f, 0.78f, 0.7f); tr.endColor = new Color(0.5f, 0.5f, 0.5f, 0f);
             tr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             var r = go.AddComponent<VehicleRocket>();
-            r.m_Dir = dir.normalized; r.m_Speed = speed; r.m_Damage = damage; r.m_Radius = radius;
-            r.m_Instigator = instigator; r.m_Ignore = ignoreRoot; r.m_Life = 6f;
+            r.m_Trail = tr;
             return r;
         }
 
@@ -251,7 +265,8 @@ namespace SonCephe.Vehicles
         {
             ExplosionFx.Play(at, 1.1f);
             Explosion.Apply(at, m_Radius, m_Damage, m_Instigator, "Roket", SCLayers.EnvironmentMask);
-            Destroy(gameObject);
+            m_Instigator = null; m_Ignore = null;
+            s_Pool.Release(this);
         }
     }
 }

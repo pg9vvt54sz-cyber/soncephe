@@ -30,9 +30,24 @@ namespace SonCephe.Audio
         void Awake()
         {
             m_Wind = Loop("ruzgar", 0.25f); m_Rain = Loop("yagmur", 0f); m_War = Loop("uzak_savas", 0.18f);
-            SceneManager.sceneLoaded += (s, m) => AssignAll();
+            SceneManager.sceneLoaded += OnSceneLoaded;
             AssignAll();
             StartCoroutine(Periodic());
+        }
+
+        // harita hücreleri eklemeli yüklenir: onlarda yalnızca yeni kapıların sesi bağlanır (bütün sahneyi taramak her hücrede takılma yapıyordu)
+        static void OnSceneLoaded(Scene s, LoadSceneMode mode) { if (mode == LoadSceneMode.Additive) AssignDoors(); else AssignAll(); }
+
+        static void AssignDoors()
+        {
+            var all = Map.MapDoor.All;
+            for (int i = 0; i < all.Count; i++)
+            {
+                var d = all[i];
+                if (d == null) continue;
+                if (d.openClip == null) d.openClip = Get("kapi_ac");
+                if (d.closeClip == null) d.closeClip = Get("kapi_ac");
+            }
         }
 
         AudioSource Loop(string clip, float vol)
@@ -49,7 +64,7 @@ namespace SonCephe.Audio
             while (true)
             {
                 yield return wait;
-                if (++tur % 4 == 0) AssignDynamic(); // sahnenin tamamını tarar: 10 saniyede bir yeter
+                if (++tur % 4 == 0) AssignDynamic();
                 var w = SonCephe.World.WeatherSystem.Instance;
                 bool rain = w != null && (w.current == SonCephe.World.WeatherKind.Yagmur || w.current == SonCephe.World.WeatherKind.Firtina);
                 bool storm = w != null && w.current == SonCephe.World.WeatherKind.Firtina;
@@ -89,20 +104,21 @@ namespace SonCephe.Audio
             AssignDynamic();
         }
 
+        /// <summary>Sonradan doğan araç ve zombiler: kendi kayıt listelerinden gezilir, sahne taranmaz (bombalar Assign ile kendisi bağlanır).</summary>
         static void AssignDynamic()
         {
-            foreach (var v in Object.FindObjectsByType<Vehicles.Vehicle>(FindObjectsSortMode.None))
+            foreach (var v in Vehicles.Vehicle.All)
             {
+                if (v == null) continue;
                 if (v.engineClip == null) v.engineClip = Get(EngineFor(v.spec.kind));
                 if (v.crashClip == null) v.crashClip = Get("carpma");
                 if (v.explosionClip == null) v.explosionClip = Get("patlama");
+                var vw = v.Weapon;
+                if (vw == null) continue;
+                if (vw.fireClip == null) vw.fireClip = Get("ates_makineli"); if (vw.rocketClip == null) vw.rocketClip = Get("fuze_islik");
             }
-            foreach (var vw in Object.FindObjectsByType<Vehicles.VehicleWeapon>(FindObjectsSortMode.None))
-            { if (vw.fireClip == null) vw.fireClip = Get("ates_makineli"); if (vw.rocketClip == null) vw.rocketClip = Get("fuze_islik"); }
-            foreach (var z in Object.FindObjectsByType<AI.ZombieAI>(FindObjectsSortMode.None))
-                if (Empty(z.groans)) z.groans = Many("zombi_1", "zombi_2", "zombi_3");
-            foreach (var t in Object.FindObjectsByType<Throwables.ThrowableProjectile>(FindObjectsSortMode.None))
-                if (t.bounceClip == null) t.bounceClip = Get("bomba_sekme");
+            foreach (var z in AI.ZombieAI.All)
+                if (z != null && Empty(z.groans)) z.groans = Many("zombi_1", "zombi_2", "zombi_3");
         }
 
         /// <summary>Yeni oluşan bombanın sesi (sahne taramasını beklemeden).</summary>

@@ -269,7 +269,7 @@ namespace SonCephe.Dog
             int mask = SCLayers.EnvironmentMask;
             if (!Physics.SphereCast(o, 0.18f, dir, out _, 1.2f, mask, QueryTriggerInteraction.Ignore)) return dir;
             for (int a = 30; a <= 120; a += 30)
-                foreach (int s in new[] { 1, -1 })
+                for (int s = 1; s >= -1; s -= 2)
                 {
                     Vector3 d2 = Quaternion.Euler(0f, a * s, 0f) * dir;
                     if (!Physics.SphereCast(o, 0.18f, d2, out _, 1.2f, mask, QueryTriggerInteraction.Ignore)) return d2;

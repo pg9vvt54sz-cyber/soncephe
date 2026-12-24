@@ -13,6 +13,7 @@ namespace SonCephe.AI
         public static event System.Action<Vector3, float> Warned;   // HUD: konum, kalan süre
         public static string ActiveWarning { get; private set; }
         static int s_Active;
+        static Material s_TrailMat;
 
         Vector3 m_Target; GameObject m_Owner; float m_T; Transform m_Ring, m_Missile; Material m_RingMat; bool m_Done;
 
@@ -71,7 +72,8 @@ namespace SonCephe.AI
                 m_Missile.localScale = new Vector3(0.45f, 1.6f, 0.45f);
                 var tr = mis.AddComponent<TrailRenderer>();
                 tr.time = 0.8f; tr.startWidth = 0.7f; tr.endWidth = 0f;
-                tr.material = new Material(Shader.Find("Sprites/Default"));
+                if (s_TrailMat == null) s_TrailMat = new Material(Shader.Find("Sprites/Default"));
+                tr.sharedMaterial = s_TrailMat;   // her füzede yeni malzeme oluşup sızmasın
                 tr.startColor = new Color(1f, 0.7f, 0.3f, 0.9f); tr.endColor = new Color(0.3f, 0.3f, 0.3f, 0f);
             }
             if (m_Missile != null)

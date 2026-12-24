@@ -5,8 +5,9 @@ const V3 = THREE.Vector3, rnd = (a, b) => a + Math.random() * (b - a), HE = { V:
 export function yol(h, t) { const { V, R, gir } = HE, dx = Math.sin(h.a), dz = Math.cos(h.a), rx = dz, rz = -dx, t1 = gir / V, t2 = t1 + h.fi * R / V; let f = 0, k = 0; if (t < t1) k = V * t - gir; else if (t < t2) f = (t - t1) * V / R; else { f = h.fi; k = V * (t - t2); }
   const c = Math.cos(f), s = Math.sin(f), vx = dx * c - rx * s, vz = dz * c - rz * s; return { x: h.x + (rx * c + dx * s) * R + vx * k, y: h.Y, z: h.z + (rz * c + dz * s) * R + vz * k, vx, vz, yaw: h.a - f, d: t >= t1 && t < t2 ? 1 : 0 }; }
 const sure = h => (2 * HE.gir + h.fi * HE.R) / HE.V;
+let g = null; // model bir kez kurulur, sonraki maçlarda aynısı kullanılır
 export function heliKur(C) { // C: hucum52'nin C'si + mermi(a, b) uçan mermi izi, toz(v) yerde toz, duman(v, r) duman öbeği
-  const K = { h: null }, _a = new V3(), _b = new V3(); let g = null, sonra = 0, no = 0;
+  const K = { h: null }, _a = new V3(), _b = new V3(); let sonra = 0, no = 0;
   // rotor: kanatlar + hızla dönerken beliren disk
   const rotor = (n, R, w) => { const o = new THREE.Group(), m = new THREE.MeshStandardMaterial({ color: 0x1d1f1b, roughness: .7 }), b = new THREE.BoxGeometry(R, .05, w).translate(R / 2, 0, 0); for (let i = 0; i < n; i++) { const q = new THREE.Mesh(b, m); q.rotation.y = i / n * 6.2832; o.add(q); } const d = new THREE.Mesh(new THREE.RingGeometry(R * .06, R, 36).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x20231f, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide })); o.add(d); return o; };
   function model() { if (g || !C.ASSETS.Helikopter) return g; g = new THREE.Group(); g.rotation.order = 'YXZ'; const h = C.normalized('Helikopter'); h.rotation.y = -Math.PI / 2; h.traverse(q => { if (q.isMesh) q.castShadow = false; }); g.add(h); const A = g.userData.A = rotor(5, 6.5, .4), B = g.userData.B = new THREE.Group(), b = rotor(4, 1.25, .17); A.position.set(0, 4.02, 1.85); B.position.set(.42, 3.62, -7.22); B.rotation.z = Math.PI / 2; B.add(b); g.userData.b = b; g.add(A, B); return g; }

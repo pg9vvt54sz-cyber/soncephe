@@ -507,3 +507,10 @@ Kullanıcının 52–58 numaralı istekleri. Yıkık Şehir listelerden kalktı,
 - **Siper Tankı:** şoför sürer, ikinci kişi top atar; şoför yalnızsa kendisi atar.
 
 Testte bulunup düzeltilenler: sandıkta tanınmayan bir eşya öteki eşyaların sırasını kaydırıyordu (kask isteyene mermi geliyordu); kamuflaj karşı oyuncunun ekranında görünmüyordu; hava saldırısı Çanakkale'de hiç başlamıyordu; kuşbakışında ekran kenarında beyaz üçgenler vardı; zemindeki kaya dokusu yosun yeşiliydi.
+
+## v53 – Mobil performans (2026-12-24)
+- Ölçüm: gerçek iPhone (sürüm 52, Çanakkale, yerde) 28–39 kare/sn; darboğaz çizim komutlarının işlenmesi ve oyunun kare hesabı.
+- Yapılan: tek kemik dokusu, ekran dışı atlama, önceden hazırlama, daha az geçici bellek, işlemci sınırını tanıyan çözünürlük, ısınma yönetimi, %0,1 düşük FPS ve ısınma ölçümü, tankın ezdiği telin herkeste görünmesi.
+- Unity: performans sistemleri eklendi, yalnız derlendi.
+- Tutmayan hedefler: ortalama 220 bin üçgen, 0 B geçici bellek. Gerçek telefonda denenmedi.
+- Rapor: `Belgeler/OPTIMIZASYON_RAPORU_53.md`.

@@ -84,7 +84,7 @@ namespace SonCephe.World
             {
                 var cam = Camera.main;
                 if (cam != null) rain.transform.position = cam.transform.position + Vector3.up * 12f;
-                var em = rain.emission; em.rateOverTime = Rain01 * 2800f;
+                var em = rain.emission; em.rateOverTime = Rain01 * 2800f * Mathf.Lerp(0.3f, 1f, Performance.PerfState.Particles);   // her damla çarpışma ışını atar: sayı grafik seviyesine uyar
                 var main = rain.main; main.startSpeed = 22f + Wind01 * 6f;
                 if (Rain01 > 0.01f && !rain.isPlaying) rain.Play();
                 else if (Rain01 <= 0.01f && rain.isPlaying) rain.Stop();

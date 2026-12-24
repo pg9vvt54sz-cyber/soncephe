@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SonCephe.Core;
 using UnityEngine;
 
 namespace SonCephe.Map
@@ -7,7 +8,7 @@ namespace SonCephe.Map
     /// Yağma (eşya) doğma noktası. Bina üreticisinin oda türü (mutfak, banyo, cephanelik…) ve bölge kalitesi saklanır.
     /// Eşyaları dağıtan sistem (LootDirector) oynanış aşamasında bu listeyi okur; sunucu yetkili olarak doldurur.
     /// </summary>
-    public class MapLootPoint : MonoBehaviour
+    public class MapLootPoint : MonoBehaviour, IIndexed
     {
         public static readonly List<MapLootPoint> All = new List<MapLootPoint>();
 
@@ -16,8 +17,9 @@ namespace SonCephe.Map
         [Range(1, 3)] public int quality = 1;
         public int floor;
 
-        void OnEnable() => All.Add(this);
-        void OnDisable() => All.Remove(this);
+        int IIndexed.ListIndex { get; set; } = -1;
+        void OnEnable() => All.AddIndexed(this);
+        void OnDisable() => All.RemoveIndexed(this);
 
         void OnDrawGizmos()
         {

@@ -20,7 +20,17 @@ namespace SonCephe.Items
         public Transform view;
 
         public static WorldItem Focus { get; private set; }
-        public static string FocusText => Focus == null ? null : "AL: " + Focus.Label;
+        public static string FocusText
+        {
+            get
+            {
+                if (Focus == null) return null;
+                // gösterge bunu her karede sorar: metin yalnızca odak ya da adet değişince kurulur
+                if (!ReferenceEquals(s_TextOf, Focus) || s_TextCount != Focus.count || !ReferenceEquals(s_TextDef, Focus.def)) { s_TextOf = Focus; s_TextCount = Focus.count; s_TextDef = Focus.def; s_Text = "AL: " + Focus.Label; }
+                return s_Text;
+            }
+        }
+        static WorldItem s_TextOf; static ItemDefinition s_TextDef; static int s_TextCount; static string s_Text;
         public static ItemPickup Local { get; private set; }
 
         /// <summary>Yakındaki (görüş hattındaki) eşyalar, yakından uzağa.</summary>
@@ -82,7 +92,14 @@ namespace SonCephe.Items
                 float score = d - Vector3.Dot(fwd, (p - transform.position).normalized) * 0.6f;
                 if (score < bestScore) { bestScore = score; best = wi; bestDist = d; }
             }
-            Nearby.Sort((a, b) => Vector3.SqrMagnitude(a.transform.position - transform.position).CompareTo(Vector3.SqrMagnitude(b.transform.position - transform.position)));
+            // yakından uzağa: birkaç öğe için yerinde sıralama (yakalayan lambda her taramada bellek ayırıyordu)
+            Vector3 me = transform.position;
+            for (int i = 1; i < Nearby.Count; i++)
+            {
+                var x = Nearby[i]; float dx = (x.transform.position - me).sqrMagnitude; int j = i - 1;
+                while (j >= 0 && (Nearby[j].transform.position - me).sqrMagnitude > dx) { Nearby[j + 1] = Nearby[j]; j--; }
+                Nearby[j + 1] = x;
+            }
             if (Local == this) { Focus = best; m_FocusDist = bestDist; }
         }
 

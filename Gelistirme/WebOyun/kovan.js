@@ -3,9 +3,10 @@
 import * as THREE from 'three';
 import { kovanGeo, fisekMat } from './esya3d.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, _m = new THREE.Matrix4(), _s = new V3(), _r = new V3(), _u = new V3(), _p = new V3(), _d = new Q4(), UST = new V3(0, 1, 0), rnd = (a, b) => a + Math.random() * (b - a);
+let kovM = null; // kovanların kendi malzemesi: yerdeki fişeklerle ortak olunca her karede iki kez gölgelendirici seçiliyordu
 export function kovanKur(sahne, vmSahne, C) { // C: silah(ad) → SILAH kaydı, cap(ad), zemin(x, z, y), kurma(ad) → sürgü elle çekilen silahta gecikme (sn)
   const havuz = (sah, N, olcek, omur) => { const T = {}, B = []; return {
-    ekle(cap, p, v, bek) { const h = T[cap] ||= (() => { const g = kovanGeo(cap), m = new THREE.InstancedMesh(g, fisekMat(), N); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.castShadow = false; sah.add(m); return { m, L: [] }; })();
+    ekle(cap, p, v, bek) { const h = T[cap] ||= (() => { const g = kovanGeo(cap), m = new THREE.InstancedMesh(g, kovM ||= fisekMat().clone(), N); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; m.count = 0; m.castShadow = false; sah.add(m); return { m, L: [] }; })();
       const k = h.L.length >= N ? h.L.shift() : { p: new V3(), v: new V3(), q: new Q4(), w: new V3() }; k.p.copy(p); k.v.copy(v); k.q.setFromUnitVectors(UST, _r.set(rnd(-.3, .3), rnd(-.2, .2), -1).normalize()); k.w.set(rnd(-9, 9), rnd(-16, 16), rnd(12, 26)); k.t = -(bek || 0); k.yer = null; k.dur = false; h.L.push(k); },
     adim(dt, yer) { for (const c in T) { const h = T[c], L = h.L; while (L.length && L[0].t > omur) B.push(L.shift()); B.length = 0; let n = 0; for (const k of L) { k.t += dt; if (k.t < 0) continue; if (!k.dur) { k.v.y -= 9.8 * dt; k.p.addScaledVector(k.v, dt); const w = k.w.length(); if (w > .01) k.q.premultiply(_d.setFromAxisAngle(_u.copy(k.w).divideScalar(w), w * dt));
           if (yer) { if (k.yer === null) k.yer = yer(k.p.x, k.p.z, k.p.y); if (k.p.y < k.yer + .008) { k.p.y = k.yer + .008; if (k.v.y < -.9) { k.v.y *= -.34; k.v.x *= .55; k.v.z *= .55; k.w.multiplyScalar(.5); k.yer = yer(k.p.x, k.p.z, k.p.y + .3); } else { k.dur = true; k.q.setFromUnitVectors(UST, _r.set(k.w.x || 1, 0, k.w.y || .3).normalize()); } } } }

@@ -18399,7 +18399,7 @@ function setValueV2f( gl, v ) {
 
 function setValueV3f( gl, v ) {
 
-	const cache = this.cache;
+	const cache = this.cache.length === 3 ? this.cache : ( this.cache = new Float64Array( 3 ).fill( NaN ) ); // SON CEPHE: sıradan dizi her karede çöp üretiyordu
 
 	if ( v.x !== undefined ) {
 
@@ -18497,7 +18497,7 @@ function setValueM2( gl, v ) {
 
 function setValueM3( gl, v ) {
 
-	const cache = this.cache;
+	const cache = this.cache.length === 9 ? this.cache : ( this.cache = new Float64Array( 9 ).fill( NaN ) ); // SON CEPHE: sıradan dizi her karede çöp üretiyordu
 	const elements = v.elements;
 
 	if ( elements === undefined ) {
@@ -18524,7 +18524,7 @@ function setValueM3( gl, v ) {
 
 function setValueM4( gl, v ) {
 
-	const cache = this.cache;
+	const cache = this.cache.length === 16 ? this.cache : ( this.cache = new Float64Array( 16 ).fill( NaN ) ); // SON CEPHE: sıradan dizi her karede çöp üretiyordu
 	const elements = v.elements;
 
 	if ( elements === undefined ) {

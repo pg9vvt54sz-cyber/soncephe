@@ -11,7 +11,8 @@ namespace SonCephe.UI.Hud
         public BotDirector bots;
         Text m_Warning, m_Clock;
         Button m_Light;
-        Vector3 m_MissileTarget; float m_MissileUntil;
+        Vector3 m_MissileTarget; float m_MissileUntil, m_Slow;
+        int m_cWarn = int.MinValue, m_cMinute = int.MinValue, m_cWeather = int.MinValue, m_cEnemies = int.MinValue;
 
         void Awake()
         {
@@ -44,14 +45,26 @@ namespace SonCephe.UI.Hud
             bool inDanger = false;
             var cam = Camera.main;
             if (Time.time < m_MissileUntil && cam != null) inDanger = MissileStrike.IsInside(cam.transform.position, m_MissileTarget);
-            m_Warning.text = inDanger ? "FÜZE SALDIRISI! KIRMIZI ALANDAN UZAKLAŞ (" + Mathf.CeilToInt(m_MissileUntil - Time.time) + ")" :
-                             Time.time < m_MissileUntil ? "Füze saldırısı uyarısı" : "";
+            // -1: uyarı yok, 0: genel uyarı, >0: tehlikede (kalan saniye)
+            int warn = inDanger ? Mathf.Max(1, Mathf.CeilToInt(m_MissileUntil - Time.time)) : Time.time < m_MissileUntil ? 0 : -1;
+            if (UIKit.Changed(ref m_cWarn, warn))
+                m_Warning.text = warn > 0 ? "FÜZE SALDIRISI! KIRMIZI ALANDAN UZAKLAŞ (" + warn + ")" : warn == 0 ? "Füze saldırısı uyarısı" : "";
+
+            // saat, hava, kalan terörist: saniyede dört kez denetlenir, yalnızca değişince yazılır
+            m_Slow -= Time.unscaledDeltaTime;
+            if (m_Slow > 0f) return;
+            m_Slow = 0.25f;
             var dn = DayNightCycle.Instance; var w = WeatherSystem.Instance;
+            bool minute = UIKit.Changed(ref m_cMinute, dn != null ? Mathf.FloorToInt(dn.hour * 60f) : -1);
+            bool weatherCh = UIKit.Changed(ref m_cWeather, w != null ? (int)w.current : -1);
+            bool enemiesCh = UIKit.Changed(ref m_cEnemies, bots != null ? bots.AliveCount : -1);
+            bool light = Flashlight.Local != null;
+            if (m_Light.gameObject.activeSelf != light) m_Light.gameObject.SetActive(light);
+            if (!minute && !weatherCh && !enemiesCh) return;
             string clock = dn != null ? string.Format("{0:00}:{1:00}", Mathf.FloorToInt(dn.hour), Mathf.FloorToInt(dn.hour % 1f * 60f)) : "";
             string weather = w != null ? WeatherName(w.current) : "";
-            string enemies = bots != null ? "  ·  Terörist: " + bots.AliveCount : "";
+            string enemies = bots != null ? "  ·  Terörist: " + m_cEnemies : "";
             m_Clock.text = clock + (weather.Length > 0 ? "  ·  " + weather : "") + enemies;
-            m_Light.gameObject.SetActive(Flashlight.Local != null);
         }
 
         public static string WeatherName(WeatherKind k) => k switch

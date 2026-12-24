@@ -24,7 +24,7 @@ namespace SonCephe.AI
         public readonly List<BotBrain> Bots = new List<BotBrain>();
         public int AliveCount { get { int n = 0; foreach (var b in Bots) if (b != null && b.health != null && b.health.IsAlive) n++; return n; } }
 
-        void Start() { if (spawnOnStart) SpawnAll(); }
+        void Start() { if (spawnOnStart) StartCoroutine(SpawnRoutine(2)); }   // 50 bot tek karede oluşturulup uzun donma yapmasın
 
         /// <summary>Zorluk seçimi (saf: testlerde kullanılır). r 0..1.</summary>
         public static BotDifficulty PickDifficulty(Vector3 mix, float r)
@@ -36,9 +36,12 @@ namespace SonCephe.AI
             return BotDifficulty.Zor;
         }
 
-        public void SpawnAll()
+        /// <summary>Hepsini hemen yerleştirir.</summary>
+        public void SpawnAll() { var r = SpawnRoutine(int.MaxValue); while (r.MoveNext()) { } }
+
+        System.Collections.IEnumerator SpawnRoutine(int perFrame)
         {
-            if (botPrefab == null) { Debug.LogWarning("[SonCephe] Bot prefabı atanmadı."); return; }
+            if (botPrefab == null) { Debug.LogWarning("[SonCephe] Bot prefabı atanmadı."); yield break; }
             var rng = new System.Random(seed != 0 ? seed : System.Environment.TickCount);
             var points = new List<Vector3>();
             if (mapInfo != null && mapInfo.botPatrol.Count > 0) points.AddRange(mapInfo.botPatrol);
@@ -56,6 +59,7 @@ namespace SonCephe.AI
                 b.ApplyDifficulty(PickDifficulty(difficultyMix, (float)rng.NextDouble()));
                 b.canCallMissile = rng.NextDouble() < missileShare;
                 Bots.Add(b);
+                if ((i + 1) % perFrame == 0) yield return null;
             }
             Debug.Log("[SonCephe] " + Bots.Count + " terörist bot yerleştirildi.");
         }
@@ -93,8 +97,11 @@ namespace SonCephe.AI
             return r < mix.x ? ZombieType.Yavas : r < mix.x + mix.y ? ZombieType.Kosan : ZombieType.Guclu;
         }
 
+        int m_HordeLeft; Vector3 m_HordeCenter; ZombieAI m_HordeLeader;
+
         void Update()
         {
+            if (m_HordeLeft > 0) SpawnNext();
             m_Timer -= Time.deltaTime;
             if (m_Timer > 0f || zombiePrefab == null) return;
             m_Timer = spawnInterval;
@@ -116,15 +123,18 @@ namespace SonCephe.AI
             // yeni sürü: oyuncuya göre uygun uzaklıktaki bir zombi bölgesinde
             if (!PickSpawnPoint(viewer, out Vector3 center)) return;
             int n = Mathf.Min(target - m_Active.Count, Random.Range(hordeSize.x, hordeSize.y + 1));
-            ZombieAI leader = null;
-            for (int i = 0; i < n; i++)
-            {
-                var z = Get();
-                if (z == null) break;
-                z.Spawn(PickType(typeMix, Random.value), AIMover.RandomPointNear(center, 6f), leader);
-                if (leader == null) leader = z;
-                m_Active.Add(z);
-            }
+            m_HordeLeft = n; m_HordeCenter = center; m_HordeLeader = null;
+        }
+
+        /// <summary>Sürü karede bir zombi olarak doğar: havuz boşken yedi karakter birden oluşturmak takılma yapıyordu.</summary>
+        void SpawnNext()
+        {
+            m_HordeLeft--;
+            var z = Get();
+            if (z == null) { m_HordeLeft = 0; return; }
+            z.Spawn(PickType(typeMix, Random.value), AIMover.RandomPointNear(m_HordeCenter, 6f), m_HordeLeader);
+            if (m_HordeLeader == null) m_HordeLeader = z;
+            m_Active.Add(z);
         }
 
         bool PickSpawnPoint(Vector3 viewer, out Vector3 p)

@@ -6,7 +6,7 @@ namespace SonCephe.EditorTools
     /// <summary>
     /// Harita varlıklarının içe aktarma ayarları (Art/Map ve Art/UI/Harita):
     /// FBX'ler gerçek ölçüde (1 birim = 1 m), animasyon/kamera/ışık yok, normaller dosyadan, teğetler MikkTSpace;
-    /// dokular mobil için ASTC; normal haritaları "Normal map", metal/pürüzsüzlük doğrusal (sRGB kapalı);
+    /// dokular mobil için SCMobilIceAktarma'daki ortak kuralla sıkıştırılır (iOS ASTC; Android ASTC, AAB'de ETC2 yedeği); normal haritaları "Normal map", metal/pürüzsüzlük doğrusal (sRGB kapalı);
     /// arazi splat ve harita dokuları ayrı ayar.
     /// </summary>
     public class SCMapImportPostprocessor : AssetPostprocessor
@@ -15,6 +15,8 @@ namespace SonCephe.EditorTools
         public const string MapUI = "Assets/SonCephe/Art/UI/Harita/";
         /// <summary>Uzak görünüm modelleri birleştirilirken ağ verisi geçici olarak okunabilir yapılır.</summary>
         public const string ReadablePref = "SonCephe.HaritaAglariOkunabilir";
+
+        public override uint GetVersion() => SCMobilIceAktarma.Surum;   // kural değişince eski Library içeriği yeniden üretilir
 
         static bool IsMap(string p) => p.StartsWith(MapRoot);
 
@@ -49,7 +51,7 @@ namespace SonCephe.EditorTools
             var ti = (TextureImporter)assetImporter;
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             int max = 1024;
-            var fmt = TextureImporterFormat.ASTC_6x6;
+            var kalite = SCMobilIceAktarma.Kalite.Normal;
 
             if (ui)
             {
@@ -58,7 +60,7 @@ namespace SonCephe.EditorTools
                 ti.mipmapEnabled = false;
                 ti.wrapMode = TextureWrapMode.Clamp;
                 ti.maxTextureSize = 2048;
-                max = 2048; fmt = TextureImporterFormat.ASTC_4x4;
+                max = 2048; kalite = SCMobilIceAktarma.Kalite.Yuksek;
             }
             else if (assetPath.Contains("/Duzen/"))
             {
@@ -79,13 +81,13 @@ namespace SonCephe.EditorTools
             {
                 ti.textureType = TextureImporterType.Default;
                 ti.sRGBTexture = false;
-                fmt = TextureImporterFormat.ASTC_8x8;
+                kalite = SCMobilIceAktarma.Kalite.Dusuk;
             }
             else
             {
                 ti.textureType = TextureImporterType.Default;
                 ti.sRGBTexture = true;
-                if (file.StartsWith("Yaprak") || file.StartsWith("Cim_Detay")) { ti.alphaIsTransparency = true; fmt = TextureImporterFormat.ASTC_4x4; }
+                if (file.StartsWith("Yaprak") || file.StartsWith("Cim_Detay")) { ti.alphaIsTransparency = true; kalite = SCMobilIceAktarma.Kalite.Yuksek; }
             }
             if (map)
             {
@@ -95,15 +97,8 @@ namespace SonCephe.EditorTools
                 ti.anisoLevel = 4;
                 ti.maxTextureSize = 2048;
             }
-            foreach (var plat in new[] { "Android", "iPhone" })
-            {
-                var s = ti.GetPlatformTextureSettings(plat);
-                s.overridden = true;
-                s.maxTextureSize = max;
-                s.format = fmt;
-                s.compressionQuality = 50;
-                ti.SetPlatformTextureSettings(s);
-            }
+            ti.isReadable = false;   // CPU kopyası bellekte iki kat yer tutar (editör splat'ı yukarıda ayrıldı)
+            SCMobilIceAktarma.Doku(ti, kalite, max);
         }
     }
 }

@@ -63,7 +63,27 @@ namespace SonCephe.Drop
             }
         }
 
-        void Start() { if (motor != null) m_Last = motor.Mode; }
+        void Start() { if (motor != null) m_Last = motor.Mode; m_Local = GetComponent<Player.PlayerController>() != null; }
+
+        bool m_Local; float m_HeightT, m_HeightY;
+
+        /// <summary>
+        /// Yerden yükseklik. Yerel oyuncuda her kare ölçülür; diğer karakterlerde otomatik açılma yüksekliğine kalan süreye göre seyrek
+        /// (en çok 0,25 sn'de bir), aradaki karelerde inilen mesafe düşülür. 50 kişi düşerken karede 50 uzun ışın atılmaz.
+        /// </summary>
+        void MeasureHeight(MoveMode m)
+        {
+            float y = transform.position.y;
+            m_HeightT -= Time.deltaTime;
+            if (m_Local || m_HeightT <= 0f || float.IsInfinity(HeightAboveGround))
+            {
+                HeightAboveGround = DropGround.HeightAboveGround(transform.position);
+                float spare = m == MoveMode.Freefall ? HeightAboveGround - autoOpenHeight : HeightAboveGround;
+                m_HeightT = Mathf.Clamp(spare / 160f, 0f, 0.25f);
+            }
+            else HeightAboveGround = Mathf.Max(0f, HeightAboveGround + (y - m_HeightY));
+            m_HeightY = y;
+        }
 
         /// <summary>Paraşütü elle aç (yalnız serbest düşüşte).</summary>
         public bool Open()
@@ -81,7 +101,7 @@ namespace SonCephe.Drop
             var m = motor.Mode;
             if (m == MoveMode.Freefall || m == MoveMode.Parachute)
             {
-                HeightAboveGround = DropGround.HeightAboveGround(transform.position);
+                MeasureHeight(m);
                 if (ParachuteRules.ShouldAutoOpen(m, HeightAboveGround, autoOpenHeight))
                 {
                     AutoOpened = true;

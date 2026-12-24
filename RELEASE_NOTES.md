@@ -1,3 +1,16 @@
+# SON CEPHE 53.0-1 – Yenilikler
+
+Bu sürüm yalnız performansla ilgilidir. Grafik menüsü, FPS seçenekleri, butonlar, harita ve oynanış aynı.
+
+- Çatışmada ve kalabalıkta daha az işlem: bütün karakterlerin hareketi ekran kartına tek seferde gönderilir, ekranda olmayan karakter boşuna hesaplanmaz.
+- Düşman, füze ve siperler ilk göründüğünde oyun takılmaz; hepsi yükleme sırasında hazırlanır.
+- Yerdeki eşya listesi takılmadan açılır.
+- Çözünürlük yalnız işe yarayacaksa düşer; yazılar ve butonlar hep net kalır.
+- Uzun oyunda telefon ısınıp yavaşlarsa gölge ve uzak ayrıntı kademeli azalır, soğuyunca geri gelir. Kayıtlı ayarlarınız değişmez.
+- Çanakkale'de tankın ezdiği tel bütün oyuncularda ezilmiş görünür.
+
+Ölçümler ve kalan sorunlar: `Belgeler/OPTIMIZASYON_RAPORU_53.md`. **Gerçek telefonda henüz denenmedi.**
+
 # SON CEPHE 52.0-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli. Yeni harita eski uygulamada açılmaz.**

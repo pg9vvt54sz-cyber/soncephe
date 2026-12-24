@@ -38,9 +38,9 @@ namespace SonCephe.Tests
         [Test]
         public void FpsSecenekleriEkranaGore()
         {
-            CollectionAssert.AreEqual(new[] { 30, 60 }, GraphicsManager.FpsOptionsFor(60));
-            CollectionAssert.AreEqual(new[] { 30, 60, 90, 120 }, GraphicsManager.FpsOptionsFor(120));
-            CollectionAssert.AreEqual(new[] { 30, 60, 90 }, GraphicsManager.FpsOptionsFor(90));
+            CollectionAssert.AreEqual(new[] { 30, 45, 60 }, GraphicsManager.FpsOptionsFor(60));
+            CollectionAssert.AreEqual(new[] { 30, 45, 60, 90, 120 }, GraphicsManager.FpsOptionsFor(120));
+            CollectionAssert.AreEqual(new[] { 30, 45, 60, 90 }, GraphicsManager.FpsOptionsFor(90));
         }
 
         [Test]

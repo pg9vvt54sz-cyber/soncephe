@@ -22,6 +22,7 @@ namespace SonCephe.Items
 
         readonly HashSet<MapLootPoint> m_Done = new HashSet<MapLootPoint>();
         readonly List<MapLootPoint> m_Dead = new List<MapLootPoint>();
+        readonly List<MapLootPoint> m_Queue = new List<MapLootPoint>();
         float m_Timer;
 
         public struct Entry
@@ -65,8 +66,17 @@ namespace SonCephe.Items
 
         void Update()
         {
+            if (database == null) return;
+            // yeni açılan hücrenin bütün eşyaları tek karede üretilip takılma yapmasın: karede birkaç nokta.
+            // Tohum noktanın konumundan gelir, üretim sırası sonucu değiştirmez.
+            for (int n = Performance.PerformanceProfile.Current.lootPointsPerFrame; n > 0 && m_Queue.Count > 0; n--)
+            {
+                int last = m_Queue.Count - 1;
+                var q = m_Queue[last]; m_Queue.RemoveAt(last);
+                if (q != null) SpawnAt(q); else n++;
+            }
             m_Timer -= Time.deltaTime;
-            if (m_Timer > 0f || database == null) return;
+            if (m_Timer > 0f) return;
             m_Timer = scanInterval;
             var pts = MapLootPoint.All;
             for (int i = 0; i < pts.Count; i++)
@@ -74,7 +84,7 @@ namespace SonCephe.Items
                 var p = pts[i];
                 if (p == null || m_Done.Contains(p)) continue;
                 m_Done.Add(p);
-                SpawnAt(p);
+                m_Queue.Add(p);
             }
             // boşaltılan hücrelerin noktalarını unut
             m_Dead.Clear();
