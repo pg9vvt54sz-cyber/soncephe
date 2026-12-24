@@ -46,7 +46,7 @@ const UST = ['Hips', 'Spine', 'Chest', 'UpperChest', 'Neck', 'Head'], UZUV = ['S
 const COCUK = { UpperArm: 'LowerArm', LowerArm: 'Hand', Hand: 'MiddleProximal', UpperLeg: 'LowerLeg', LowerLeg: 'Foot', Foot: 'Toes' };
 const YON = { // sol taraf; sağ taraf X'te aynalanır
   yatik: { UpperArm: [.88, .10, .46], LowerArm: [.20, .20, .96], Hand: [.10, .12, .98], UpperLeg: [.34, -.02, -.94], LowerLeg: [.26, .56, -.79], Foot: [.16, .66, -.73] },
-  ileri: { UpperArm: [.64, .05, -.77], LowerArm: [.46, -.03, -.89], Hand: [.40, -.04, -.92], UpperLeg: [.17, .02, -.98], LowerLeg: [.14, .24, -.96], Foot: [.08, .30, -.95] },
+  ileri: { UpperArm: [.96, -.02, -.10], LowerArm: [.90, .12, .20], Hand: [.88, .06, .30], UpperLeg: [.36, .0, -.93], LowerLeg: [.27, .20, -.94], Foot: [.16, .34, -.92] }, // düz süzülme: gövde yere paralel, kollar ve bacaklar yana açık
   dalis: { UpperArm: [.27, .06, -.96], LowerArm: [.02, -.02, -1], Hand: [-.02, -.02, -1], UpperLeg: [.055, .0, -1], LowerLeg: [.03, .07, -1], Foot: [.0, .12, -.99] },
   fren: { UpperArm: [.92, -.18, .34], LowerArm: [.60, -.34, .72], Hand: [.45, -.22, .86], UpperLeg: [.46, -.46, -.76], LowerLeg: [.30, .10, -.95], Foot: [.20, .30, -.93] },
   asili: { UpperArm: [.62, .72, .10], LowerArm: [-.22, .97, .06], Hand: [-.10, .98, .12], UpperLeg: [.10, -.97, .22], LowerLeg: [.05, -.95, -.30], Foot: [.12, -.62, .78] },
@@ -58,10 +58,10 @@ let POZ = null; function pozlar(C, kaynak) { const { kok, K } = iskelet(kaynak),
     const o = P[ad] = {}; for (const n of HK) if (K[n]) o[n] = K[n].quaternion.clone(); o.p = K.Hips.position.clone(); } return P; }
 // s: { vh yatay hız, vy düşme hızı (+ aşağı), yan sağa hız, par paraşüt, fr fren 0..1, yon -1..1 } → kökün eğimi rig.hv.x / rig.hv.z
 export function havaDurum(rig, s, dt) { if (rig.hv?.bit) rig.hv.bit = false; const H = rig.hv ||= { dal: .1, il: 0, fr: 0, yan: 0, par: s.par ? 1 : 0, ac: s.par ? 9 : 0, t: Math.random() * 9, x: .5, z: 0, vy: s.vy, vh: s.vh, ys: 0, cl: 0, cr: 0, gir: 0 }, k = r => 1 - Math.exp(-dt * r); H.t += dt; H.gir += dt; H.vy += (clamp(s.vy, 0, 80) - H.vy) * k(7); H.vh += (clamp(s.vh, 0, 45) - H.vh) * k(6); H.ys += (clamp(s.yan, -20, 20) - H.ys) * k(6);
-  const d = s.par ? 0 : ss(33, 57, H.vy), il = s.par ? 0 : ss(12, 26, H.vh) * (1 - d), f = s.par ? s.fr || 0 : ss(9, 3, H.vh) * ss(29, 23.5, H.vy) * (1 - d); H.dal += (d - H.dal) * k(5); H.il += (il - H.il) * k(4.5); H.fr += (f - H.fr) * k(4.5); H.yan += (clamp(H.ys / 13, -1, 1) - H.yan) * k(4);
+  const d = s.par ? 0 : ss(39, 60, H.vy), il = s.par ? 0 : ss(12, 26, H.vh) * (1 - d), f = s.par ? s.fr || 0 : ss(9, 3, H.vh) * ss(37.5, 35.5, H.vy) * (1 - d); H.dal += (d - H.dal) * k(5); H.il += (il - H.il) * k(4.5); H.fr += (f - H.fr) * k(4.5); H.yan += (clamp(H.ys / 13, -1, 1) - H.yan) * k(4);
   if (s.par) { H.ac += dt; H.par += (1 - H.par) * k(6.5); } else { H.par += (0 - H.par) * k(6); H.ac = 0; } const y = s.yon ?? H.yan; H.cl += (clamp(-y, 0, 1) + H.fr * .9 - H.cl) * k(6); H.cr += (clamp(y, 0, 1) + H.fr * .9 - H.cr) * k(6);
   const sal = Math.exp(-H.ac * 1.15) * Math.sin(H.ac * 4.6), ses = 1 + H.dal * .6; // açılış darbesi: gövde öne savrulup sönümlenerek sallanır
-  H.salla = s.par ? sal : 0; const hx = .03 + .40 * H.il + 1.34 * H.dal - .34 * H.fr + Math.sin(H.t * 1.7) * .03 * (1 - H.dal), px = -.62 * sal + Math.sin(H.t * 1.1) * .03 + Math.min(.12, H.vh * .008) * (1 - H.fr) - H.fr * .1; H.x = hx + (px - hx) * H.par; H.z = H.yan * (.52 - .22 * H.dal) * (1 - H.par) + (H.yan * .22 + Math.sin(H.t * 1.35) * .035) * H.par + Math.sin(H.t * 2.3 * ses) * .018 * (1 - H.par); return H; }
+  H.salla = s.par ? sal : 0; const hx = .03 + .06 * H.il + 1.34 * H.dal - .34 * H.fr + Math.sin(H.t * 1.7) * .03 * (1 - H.dal), px = -.62 * sal + Math.sin(H.t * 1.1) * .03 + Math.min(.12, H.vh * .008) * (1 - H.fr) - H.fr * .1; H.x = hx + (px - hx) * H.par; H.z = H.yan * (.52 - .22 * H.dal) * (1 - H.par) + (H.yan * .22 + Math.sin(H.t * 1.35) * .035) * H.par + Math.sin(H.t * 2.3 * ses) * .018 * (1 - H.par); return H; }
 // yerdeyken: poz canlandırmaya yumuşakça bırakılır
 export const havaBitti = rig => { if (rig.hv) rig.hv.bit = true; };
 // uzaktaki oyuncu: hız konum farkından, yatış yana kaymadan bulunur (ağda ek bayt yok). yon: karakterin baktığı açı (kökün y dönüşü)

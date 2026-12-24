@@ -81,6 +81,7 @@
       if (m.t === 'rk') { if (window.SC_RK) window.SC_RK(m); return; }
       if (m.t === 'aj') { if (window.SC_AJ) window.SC_AJ(m); return; }
       if (m.t === 'oda') { if (window.SC_ODA) window.SC_ODA(m); return; } // özel odalar (odaui.js)
+      if (m.t === 'uc') { if (window.SC_UC) window.SC_UC(m); return; } // UC talebi sonuçlandı ya da yöneticiye yeni talep geldi (uc.js)
       if (m.t === 'yon') { if (window.SC_YON) window.SC_YON(m); return; } // yönetici eşya gönderdi (yonetim.js)
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
@@ -160,7 +161,9 @@
     rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
     aj: function (o) { return req(Object.assign({ t: 'aj' }, o)); }, // ajanslar
     sans: function (o) { return req(Object.assign({ t: 'sa' }, o)); }, // şans sandığı: bakiye ve çekiliş sunucudadır
+    uc: function (o) { return req(Object.assign({ t: 'uc' }, o)); }, // UC paketleri: talep, onay, bonus (sunucu/uc.js)
     yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
+    bil: function (o) { return req(Object.assign({ t: 'bil' }, o)); }, // oyuncu bildirme, bildirim ve ban listesi (sunucu/bildir.js)
     oda: function (o) { return req(Object.assign({ t: 'oda' }, o)); }, // özel odalar
     ses: function () { return req({ t: 'ses' }); },
     yz: function (o) { return req(Object.assign({ t: 'yz' }, o)); }, // yazışma, engelleme, son oynananlar

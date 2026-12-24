@@ -6,7 +6,7 @@ import { ikizMi, bekleyen, elYuva, isaret, taban, uygula, ile } from './ikiz.js'
 
 // ad, ağırlık (çanta puanı), kart görseli, açıklama
 export const ESYA = {
-  bandaj: ['Sargı bezi', 2, 'diger_Bandaj', '2,5 sn · +15 can, en çok 80 cana kadar · en çok 3 taşınır'], med: ['İlk yardım çantası', 10, 'diger_Ilkyardim_Kutu', '4 sn · +60 can'], enerji: ['Enerji içeceği', 4, 'diger_Enerji_Icecegi', '3 sn · enerji barını doldurur: 100 sn boyunca can yavaşça dolar, hız artar'],
+  bandaj: ['Sargı bezi', 2, 'diger_Bandaj', '2,5 sn · +15 can, en çok 80 cana kadar'], med: ['İlk yardım çantası', 10, 'diger_Ilkyardim_Kutu', '4 sn · +60 can'], enerji: ['Enerji içeceği', 4, 'diger_Enerji_Icecegi', '3 sn · enerji barını doldurur: 100 sn boyunca can yavaşça dolar, hız artar'],
   nade: ['El bombası', 12, 'bomba_ElBombasi', 'Bomba butonuyla atılır'], sis: ['Sis bombası', 8, 'bomba_Sis', '7 sn görüşü kapatan sis perdesi'],
   susturucu: ['Susturucu', 8, 'ek_susturucu', 'Atış yeri haritada görünmez, ses kısılır'], telafi: ['Kompansatör', 8, 'ek_telafi', 'Geri tepme −%22'], alev: ['Alev gizleyen', 6, 'ek_alev', 'Namlu alevi küçülür, dağılma −%10'],
   dikey: ['Dikey kabza', 6, 'ek_dikey', 'Geri tepme −%15'], acili: ['Açılı kabza', 6, 'ek_acili', 'Dağılma −%12'],
@@ -18,8 +18,8 @@ export const EK_YUVA = { susturucu: 'namlu', telafi: 'namlu', alev: 'namlu', dik
 const YUVA_AD = { namlu: 'Namlu', kabza: 'Kabza', sarjor: 'Şarjör', dipcik: 'Dipçik' };
 export const YUVALAR = { M416: ['namlu', 'kabza', 'sarjor', 'dipcik'], M16: ['namlu', 'kabza', 'sarjor', 'dipcik'], AKM: ['namlu', 'kabza', 'sarjor'], VZ61: ['namlu', 'sarjor'], KSR29: ['namlu', 'sarjor'], AUG: ['namlu', 'sarjor'], Groza: ['namlu', 'sarjor'], AWM: ['namlu', 'sarjor'], M1911: ['namlu', 'sarjor'], R870: [], M60: [] };
 export const CAP = { M416: '5.56 mm', M16: '5.56 mm', AKM: '7.62 mm', M60: '7.62 mm', KSR29: '.300 Magnum', AUG: '5.56 mm', Groza: '7.62 mm', AWM: '.300 Magnum', VZ61: '7.65 mm', R870: '12 kalibre', M1911: '.45 ACP' };
-// Mermi renkleri: 5.56 yeşil, 7.62 kahverengi, keskin nişancı kırmızı, diğerleri sarı
-const MRENK = { '5.56 mm': ['#4fc85e'], '7.62 mm': ['#a8683a'], '.300 Magnum': ['#e2402f'] }, MSARI = ['#f3c431'];
+// Mermi renkleri: 5.56 yeşil, 7.62 kahverengi, .300 kırmızı, 7.65 sarı, .45 mavi, 12 kalibre turuncu
+const MRENK = { '5.56 mm': ['#4fc85e'], '7.62 mm': ['#a8683a'], '.300 Magnum': ['#e2402f'], '7.65 mm': ['#f3c431'], '.45 ACP': ['#58a6f2'], '12 kalibre': ['#ff9440'] }, MSARI = ['#f3c431'];
 export const mermiRenk = g => (MRENK[CAP[g]] || MSARI)[0], MKART = { '5.56 mm': '556', '7.62 mm': '762', '.300 Magnum': '300', '7.65 mm': '765', '.45 ACP': '45', '12 kalibre': '12' }, mermiImg = g => 'mermi_' + (MKART[CAP[g]] || '762');
 // Aynı mermiyi kullanan silahlar yedeği paylaşır: ammo[silah] = [şarjördeki, ortak yedek]. JSON'a düz dizi olarak yazılır.
 export function mermiEkle(A, g, sarjor, yedek) { const e = Object.keys(A).find(q => CAP[q] === CAP[g]), k = e ? A[e].kutu : { n: 0 }, d = [A[g] ? A[g][0] : sarjor]; k.n += yedek; Object.defineProperty(d, 1, { enumerable: true, get: () => k.n, set: v => { k.n = v; } }); Object.defineProperty(d, 'kutu', { value: k }); A[g] = d; return A; }
@@ -34,11 +34,12 @@ export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 
 export function silahDegeri(G, e = {}) { const v = { ...G }; let k = G.kick || 1, s = G.spread; v.namlu = e.namlu || '';
   if (e.namlu === 'telafi') k *= 0.78; if (e.namlu === 'susturucu') k *= 0.95; if (e.namlu === 'alev') s *= 0.9; if (e.kabza === 'dikey') k *= 0.85; if (e.kabza === 'acili') s *= 0.88; if (e.dipcik) { k *= 0.9; s *= 0.9; }
   if (e.sarjor === 'genis') v.mag = Math.round(G.mag * 4 / 3); if (e.sarjor === 'hizli') v.reload = (G.reload || 2.2) * 0.7; v.kick = k; v.spread = s; return v; }
-export const yuk = p => { let t = 0; for (const [k, n] of Object.entries(p.esya)) t += n * (ESYA[k]?.[1] || 0); for (const [g, n] of mermiler(p)) t += n * (MERMI_AG[g] || 0.12); return Math.round(t); };
+// ust(ad, mermi mi): verilirse türün bu sayıdan fazlası hesaba katılmaz
+export const yuk = (p, ust) => { let t = 0; for (const [k, n] of Object.entries(p.esya)) t += (ust ? Math.min(n, ust(k)) : n) * (ESYA[k]?.[1] || 0); for (const [g, n] of mermiler(p)) t += (ust ? Math.min(n, ust(g, 1)) : n) * (MERMI_AG[g] || 0.12); return Math.round(t); };
 // iyileştirme: [süre sn, can, doldurabileceği en yüksek can] (sunucuda mac.js IYI ile aynı)
 export const IYI = { med: [4, 60, 100], bandaj: [2.5, 15, 80], enerji: [3, 0, 100] };
-export const TASI = { bandaj: 3 }; // bundan fazlası çantaya girmez
-export const sigar = (p, k, n = 1) => yuk(p) + n * (ESYA[k]?.[1] ?? 0) <= p.kapasite;
+export const TASI = { bandaj: 3 }; // kendiliğinden toplamada bundan fazlası alınmaz (elle almada sınır yok: otoal.js)
+export const sigar = (p, k, n = 1, y = yuk(p)) => y + n * (ESYA[k]?.[1] ?? 0) <= p.kapasite;
 
 // eklenti ve dürbün modelleri (oyunun kendi geometrisi)
 const M = { koyu: new THREE.MeshStandardMaterial({ color: 0x4a4e54, metalness: 0.55, roughness: 0.46 }), mat: new THREE.MeshStandardMaterial({ color: 0x5b5f57, metalness: 0.1, roughness: 0.72 }), celik: new THREE.MeshStandardMaterial({ color: 0x8d9298, metalness: 0.8, roughness: 0.32 }), cam: new THREE.MeshStandardMaterial({ color: 0x4a2f6a, metalness: 0.9, roughness: 0.06, emissive: 0x160a26 }), kirmizi: new THREE.MeshStandardMaterial({ color: 0xb04a3a, metalness: 0.6, roughness: 0.08, transparent: true, opacity: 0.38, side: THREE.DoubleSide }) };
@@ -90,7 +91,7 @@ export function cantaKur(C) { // C: oyuncu, GUNS, SILAH, turAd, SCOPES, msg, kul
   const uygunMu = (q, k, g = taban(q)) => EK_YUVA[k] ? !!YUVALAR[g]?.includes(EK_YUVA[k]) : durbunMu(k) && C.durbun.uyar(g, k);
   const kart = (x, y) => [...el.querySelectorAll('.ckS[data-sil]')].find(s => { const r = C.kutu(s); return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height; });
   const bitir = () => { if (!S) return; const s = S; S = null; hay.classList.remove('on'); el.classList.remove('sur', 'atS'); el.querySelectorAll('.uygun,.ustu,.tut').forEach(q => q.classList.remove('uygun', 'ustu', 'tut')); return s; };
-  el.addEventListener('pointerdown', e => { if (S || e.button) return; const i = e.target.closest('.ckI'), c = e.target.closest('[data-cik],[data-dcik]'); if (e.target.closest('.ckX')) return; const n = C.nok(e), p = C.oyuncu(); if (!p) return; let k = null; if (i) k = i.dataset.i; else if (c) { const g = taban(c.dataset.g), z = c.dataset.g.endsWith('~') ? p.ikz : null; k = c.dataset.cik ? (z ? z.ek : p.ekler[g])?.[c.dataset.cik] : c.dataset.dcik === 'y' ? 'yan' : (z ? z.tk : p.tk?.[g])?.a; } if (!k) return; S = { id: e.pointerId, k, x: n.x, y: n.y, oge: i || c, g: c?.dataset.g, yv: c?.dataset.cik, dc: c?.dataset.dcik, bas: false }; });
+  el.addEventListener('pointerdown', e => { if (S?.bas || e.button) return; /* sürüklemeyen, yalnız duran parmak ötekini engellemez */ const i = e.target.closest('.ckI'), c = e.target.closest('[data-cik],[data-dcik]'); if (e.target.closest('.ckX')) return; const n = C.nok(e), p = C.oyuncu(); if (!p) return; let k = null; if (i) k = i.dataset.i; else if (c) { const g = taban(c.dataset.g), z = c.dataset.g.endsWith('~') ? p.ikz : null; k = c.dataset.cik ? (z ? z.ek : p.ekler[g])?.[c.dataset.cik] : c.dataset.dcik === 'y' ? 'yan' : (z ? z.tk : p.tk?.[g])?.a; } if (!k) return; S = { id: e.pointerId, k, x: n.x, y: n.y, oge: i || c, g: c?.dataset.g, yv: c?.dataset.cik, dc: c?.dataset.dcik, bas: false }; });
   const yanMi = (dx, dy) => Math.abs(dx) >= 9 && Math.abs(dx) >= Math.abs(dy) * .7; // yana (çapraz da olur) çekince sürükleme; dik çekince liste kayar
   // çapraz çekişte tarayıcı listeyi kaydırmaya başlayıp parmağı elimizden almasın
   el.addEventListener('touchmove', e => { if (!S || !e.cancelable) return; const n = C.nok(e.changedTouches[0]); if (S.bas || S.g || (Math.abs(n.x - S.x) >= 4 && Math.abs(n.x - S.x) >= Math.abs(n.y - S.y) * .7)) e.preventDefault(); }, { passive: false });
@@ -104,7 +105,7 @@ export function cantaKur(C) { // C: oyuncu, GUNS, SILAH, turAd, SCOPES, msg, kul
     if (q('.ckKap')) return kapat();
     if ((b = q('[data-kul]'))) { C.kullan(b.dataset.kul); return kapat(); }
     if ((b = q('[data-tak]'))) takEk(b.dataset.g, b.dataset.tak);
-    else if ((b = q('[data-cik]'))) { const y = b.dataset.cik; uygula(p, b.dataset.g, g => { const k = p.ekler[g]?.[y]; if (!k) return; if (!sigar(p, k)) return C.msg('Çantada yer yok', 1.4); p.esya[k] = (p.esya[k] || 0) + 1; delete p.ekler[g][y]; C.ekDegisti(g); }); }
+    else if ((b = q('[data-cik]'))) { const y = b.dataset.cik; uygula(p, b.dataset.g, g => { const k = p.ekler[g]?.[y]; if (!k) return; p.esya[k] = (p.esya[k] || 0) + 1; delete p.ekler[g][y]; C.ekDegisti(g); }); }
     else if ((b = q('[data-dur]'))) { uygula(p, b.dataset.g, g => C.durbun.tak(g, b.dataset.dur)); C.durbun.yenile(); }
     else if ((b = q('[data-dcik]'))) { uygula(p, b.dataset.g, g => C.durbun.cikar(g, b.dataset.dcik === 'y')); C.durbun.yenile(); }
     else if ((b = q('[data-at]'))) { elle(b.dataset.at); C.at(b.dataset.at, +b.dataset.n); }

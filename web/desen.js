@@ -39,7 +39,7 @@ for (const id in ELDIVEN) ELDIVEN[id] = { k: DESEN[id].k, ad: ELDIVEN[id][0] + '
 export { BICAK, bicakTur }; const DSIRA = Object.keys(DESEN), KSIRA = Object.keys(KASA), ESIRA = Object.keys(ELDIVEN);
 const YALNIZ_KASA = { altin: { ad: 'Altın', c: ['#ffd54f', '#4a2f05'], m: .8, r: .26, e: .2, t: [.8, 0, 0] } }, bilgi = id => DESEN[id] || YALNIZ_KASA[id];
 export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? 0;
-const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { b: 'bronz', g: 'gumus', a: 'altin', p: 'platin', e: 'elmas', t: 'tac', s: 'as', u: 'asusta', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
+const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { b: 'bronz', g: 'gumus', a: 'altin', e: 'elmas', t: 'tac', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
 export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane'], sartYazi = s => s.sn ? `${NADIR[s.sn]} · şans sandığından çıkar` : 'Herkese açık';
 // hk: bu hesabın şans sandığından çıkan ya da yöneticinin gönderdiği eşyaları (sunucu/sans.js, yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
 for (const [h, T] of [['d', DESEN], ['k', KASA], ['b', BICAK], ['e', ELDIVEN]]) for (const id in T) T[id].sart = { ...T[id].sart, hk: h + '.' + id };
@@ -52,7 +52,7 @@ export const kodDuz = s => typeof s === 'string' && /^[a-zA-Z-]{10}([a-zA-Z-]{3}
 // ölüm sandığının desen harfi: önce SİLAH deseni (ölenin elindeki silah, o düzse öldürenin silahı), sonra envanterden seçilmiş sandık deseni (sunucudaki sandikHarf ile aynı)
 export const sandikHarf = (ds, silah, kimDs, kimSilah) => { const q = (d, i) => { const h = i >= 0 && d?.[i]; return h && h !== '-' ? h : ''; }; return q(ds, dsYer(silah)) || q(kimDs, dsYer(kimSilah)) || q(ds, 8) || q(kimDs, 8) || '-'; };
 let PAKETV = true; export const paketVar = v => v === undefined ? PAKETV : (PAKETV = v); // desen paketi cihazda değilse (yalnız tarayıcı) desenler standart görünür (depo.js)
-export const silahDesen = (ds, ad) => PAKETV && DH[ds?.[dsYer(ad)]] || '', kasaDesen = h => PAKETV && KH[h] || '', cerDesen = ds => CH[ds?.[9]] || '', harfDesen = h => DH[h] || '', bicakDesen = ds => PAKETV && DH[ds?.[11]] || '', eldivenId = ds => PAKETV && EH[ds?.[12]] || '', oldurenDesen = (ds, silah, tur) => tur === 'yumruk' ? eldivenId(ds) : tur === 'bicak' ? bicakDesen(ds) : silahDesen(ds, silah);
+export const silahDesen = (ds, ad) => PAKETV && DH[ds?.[dsYer(ad)]] || '', kasaDesen = h => PAKETV && KH[h] || '', cerDesen = ds => CH[ds?.[9]] || { s: 'tac', u: 'tac', p: 'altin' }[ds?.[9]] || '', harfDesen = h => DH[h] || '', bicakDesen = ds => PAKETV && DH[ds?.[11]] || '', eldivenId = ds => PAKETV && EH[ds?.[12]] || '', oldurenDesen = (ds, silah, tur) => tur === 'yumruk' ? eldivenId(ds) : tur === 'bicak' ? bicakDesen(ds) : silahDesen(ds, silah);
 
 // ---------------------------------------------------------------- desen çizimi: renk tuvali + ışıma tuvali (gri)
 const W = 1024, H = 512, TAU = Math.PI * 2, rng = s => () => { s = Math.imul(s ^ s >>> 15, 1 | s); s = s + Math.imul(s ^ s >>> 7, 61 | s) ^ s; return ((s ^ s >>> 14) >>> 0) / 4294967296; };

@@ -2,6 +2,50 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 49
+
+Sunucu ve tarayıcı testleri; aksi yazmıyorsa gerçek oyun sunucusuyla, 896×414 telefon görünümünde.
+
+| Test | Sonuç |
+|---|---|
+| Araç görseli değiştirme: her araçta yalnız kendi desenleri (896×414 ve 568×320); iki oyuncu birbirinin seçimini görüyor | 22/22, 22/22, 16/16 |
+| Turbo efekti ve yan rüzgâr: iki oyuncuda da görünüyor | 8/8 |
+| Uçaktan atlama: 1500 m, düz süzülme ve dalış, butonlar (iki harita); iki oyunculu atlayış | 23/23, 23/23, 19/19 ×2 |
+| Alan çemberi: 7. dakikadan önce haritada yok, sonra rastgele yerde; geri sayım kutusu | Yeşil Vadi 10/10; Yıkık Şehir 9/10 (deneme çizim anını kaçırdı; ekran görüntüsünde çember haritada) |
+| Ambar: çanta, 2 uzun silah, dürbün değiştirme | 27/27 |
+| Kum Kale | 16/16 |
+| Büyük harita paneli (Yeşil Vadi, iki oyuncu) | 29/29 |
+| "Düşman" işareti ve isabet metresi | 25/25 |
+| Elle sınırsız alma, sıraya giren iyileştirme | 24/24 |
+| Bildir ekranı, yönetici ve yetkili rolü | 33/33 |
+| Güvenlik: araya sokulan sahte paketler, hız, uçma, hasar, hesap | 40/40 (üç kez) |
+| Dokunma bağımsızlığı: beş parmak, avuç, üst kenar (lobi ve maç) | 11/11, 12/12 |
+| Ağaca girmeme, siper, turbo, elde duruş, kovan, ses | 12/12, 6/6, 9/9, 10/10 |
+| Ülke bayrağı (lobi, oyun, bilinmeyen adres) | 18/18 |
+| Ultra HD'de kare hızı düşünce çözünürlüğün kısılması (benzetim: ekran kartı sınırı, işlemci sınırı, hızlı telefon) | 3/3 |
+| Uygulama paketi: hiçbir dosya sunucudan inmiyor | 11/11 |
+| Kırmızı bölge, iki oyuncu: haritada görünme, bombalar, bayıltma, bayılanı öldürme | 12/12 |
+| Bomba: elde hazırlama, atış, sis; karşı oyuncuda da görünüyor | 18/18, 14/14 |
+| Envanter, UC sayfası ve talepler | 53/53, 44/44 |
+| Lobi, klan, Fatih girişi, takip, odalar, arkadaş izleme, yardım sandığı | 19/20 (deneme "Ajans" yazısını arıyordu, artık "Klan"), 94/94, 12/12, 26/26, 21/21, 15/15, 12/12 |
+| Çanta, hızlı koşu, beş parmak, kenar boşlukları | 22/22, 12/12, 16/16, 8/8 |
+| Hareketler çarkı açıkken öteki butonlar | 8/8 |
+| Bilgisayar tuşları | 34/34 |
+| Sunucu: birim, hata, sıra, uyum | 9/9, 9/9, 5/5; rastgele ileti denemesi 9/10 (bellek satırı; eski sürümde de aynı) |
+| Arka arkaya maç açma, işçi kilitlenmesi ve çökmesi | Bütün satırlar geçti; son adımda yeni maç, bulut bilgisayarı %94 doluyken aşırı yük korumasıyla sıraya alındığı için açılmadı |
+
+Testlerin bulduğu ve düzeltilenler:
+
+- Uçaktan geç giden atlama paketi yüzünden dürüst oyuncu bir kez geri çekiliyordu. Sunucu artık son 4 saniyedeki uçak yoluna bakıyor.
+- Yokuşta araçla giden dürüst oyuncunun 144.000 paketinden 3'ü reddediliyordu. Dikey pay artırıldı; uçma hilesi sınırları aynı kaldı.
+
+Bilinen eksikler:
+
+- Hiçbir şey gerçek telefonda denenmedi. iPhone'da üst kenar koruması yeni bir Mac derlemesi ister.
+- Büyük harita testi Yıkık Şehir'de iki oyuncuyla zaman aşımına uğradı (bulut bilgisayarı yavaş); şehir tek oyuncuyla denendi.
+- Duvar arkasındaki düşmanın konumu hâlâ istemciye gidiyor, nişan hilesi sunucudan ayırt edilemiyor. Ayrıntı: BUG_FIX_REPORT.md.
+- 46–48 sürümlerinin bazı gerileme testleri eski istemci paketiyle çalışmıştı; bu sürümde yeni paketle yeniden çalıştırıldı.
+
 ## Sürüm 47
 
 - Grafik ve FPS sayfası, taklit edilen 60 / 90 / 120 Hz ekranda: 10/10, 11/11, 11/11 (seçenekler, kendiliğinden en yüksek FPS, seçimin yeniden açılınca kalması, stil).

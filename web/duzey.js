@@ -1,10 +1,10 @@
 // SON CEPHE – grafik düzeyleri: Akıcı, Dengeli, HD, HDR, Ultra HD (Ayarlar > Grafik ve FPS). İlk satır, zayıf telefonlardaki Akıcı'dır.
-// Düzey hiçbir zaman kendiliğinden değişmez. Oyuncu seçmediyse cihaza uygun düzey kullanılır (OTO). Kare hızı düşerse yalnız çözünürlük geçici kısılır (kalite.js); Ultra HD'de o da kısılmaz.
+// Düzey hiçbir zaman kendiliğinden değişmez. Oyuncu seçmediyse cihaza uygun düzey kullanılır (OTO). Kare hızı düşerse yalnız çözünürlük geçici kısılır (kalite.js); Ultra HD'de en çok 1,6 piksel oranına kadar.
 export const OTO = -1;
 // pr: piksel oranı sınırı · golge: gölge haritası · uzak: ayrıntı ve ev içi mesafesi çarpanı · doku: 1 tam boy, 2 bellek tasarrufu (en üst doku boyu yüklenmez) · kis: dinamik çözünürlük · hdr: zengin ışık (parlak alanlarda ayrıntı, derin gölge, canlı renk; ton eşlemede, ek çizim yok)
 export const DUZEY = [
   { ad: 'Akıcı', pr: 0.8, golge: 512, uzak: 0.75, doku: 2, kis: 1 }, { ad: 'Akıcı', pr: 1, golge: 512, uzak: 0.88, doku: 2, kis: 1 }, { ad: 'Dengeli', pr: 1.3, golge: 1024, uzak: 1, doku: 1, kis: 1 },
-  { ad: 'HD', pr: 1.6, golge: 2048, uzak: 1, doku: 1, kis: 1 }, { ad: 'HDR', pr: 2, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }, { ad: 'Ultra HD', pr: 3, golge: 2048, uzak: 1, doku: 1, kis: 0, hdr: 1 }];
+  { ad: 'HD', pr: 1.6, golge: 2048, uzak: 1, doku: 1, kis: 1 }, { ad: 'HDR', pr: 2, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }, { ad: 'Ultra HD', pr: 3, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }];
 export const ULTRA = 5, FPS = [30, 45, 60, 90, 120];
 export const enYuksekFps = hz => FPS.filter(f => f <= Math.max(60, hz) + 5).pop(), duzeySinir = f => f >= 120 ? 2 : f >= 90 ? 3 : ULTRA; // ekranın desteklediği en yüksek FPS; o FPS'te gösterilen en yüksek grafik düzeyi
 // eski kayıtlar (28: beş düzey, sonuncusu Ultra) ve eski kare hızları -> yeni karşılıkları

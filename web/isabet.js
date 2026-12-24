@@ -3,8 +3,8 @@
 import * as THREE from './lib/three.module.js';
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _c = V(), _t = V();
 // [kemik, kemik, yarıçap (m), baş mı, b ucunu uzat (m)]
-const PARCA = [['Head', 'Head', .123, 1, 0], ['Neck', 'Chest', .148, 0, 0], ['UpperChest', 'Hips', .173, 0, 0],
-  ...['Left', 'Right'].flatMap(s => [[s + '_Shoulder', s + '_UpperArm', .103, 0, 0], [s + '_UpperArm', s + '_UpperLeg', .093, 0, 0], [s + '_UpperArm', s + '_LowerArm', .071, 0, 0], [s + '_LowerArm', s + '_Hand', .056, 0, .11], [s + '_UpperLeg', s + '_LowerLeg', .106, 0, 0], [s + '_LowerLeg', s + '_Foot', .080, 0, 0], [s + '_Foot', s + '_Toes', .058, 0, .07]])];
+const PARCA = [['Head', 'Head', .113, 1, 0], ['Neck', 'Chest', .139, 0, 0], ['UpperChest', 'Hips', .162, 0, 0],
+  ...['Left', 'Right'].flatMap(s => [[s + '_Shoulder', s + '_UpperArm', .098, 0, 0], [s + '_UpperArm', s + '_UpperLeg', .087, 0, 0], [s + '_UpperArm', s + '_LowerArm', .061, 0, 0], [s + '_LowerArm', s + '_Hand', .049, 0, .11], [s + '_UpperLeg', s + '_LowerLeg', .092, 0, 0], [s + '_LowerLeg', s + '_Foot', .069, 0, 0], [s + '_Foot', s + '_Toes', .055, 0, .07]])];
 const yer = (b, v) => v.setFromMatrixPosition(b.matrixWorld);
 // ışın–kapsül: girişteki uzaklık ya da -1. Başlangıç içerideyse 0
 export function kapsul(o, d, a, b, r) {

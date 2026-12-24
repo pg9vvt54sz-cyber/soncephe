@@ -1,5 +1,6 @@
 // SON CEPHE – kıyafet ve teçhizat: katalog + karaktere giydirme.
 // Orijinal karakter modelleri değişmez: renkler, kemik ağırlığından bulunan bölgelere (üst, pantolon, bot, eldiven) gölgelendiricide uygulanır.
+import { KAFA } from './ince.js';
 import * as THREE from './lib/three.module.js';
 import { KARLAR, sivilMi } from './karakterler.js';
 import { sirtCantasi, CANTA_EN } from './esya3d.js';
@@ -80,7 +81,7 @@ function sivilGiydir(rig, eq) { const U = sivilMalzeme(rig), bul = kat => { cons
 // ---- kemiğe takılan eşyalar. Yer ve dönüş kök uzayında (metre) verilir; bağlama pozundaki kemik yönü Rig kurulurken saklanır.
 const BAG = { bas: 'Head', sirt: 'UpperChest', kalca: 'Hips' };
 export function kemikSakla(rig) { rig.root.updateMatrixWorld(true); const rq = rig.root.getWorldQuaternion(new Q4()); rig.kbag = {}; for (const [k, n] of Object.entries(BAG)) { const b = rig.bones[n]; if (b) rig.kbag[k] = { b, q: b.getWorldQuaternion(new Q4()).invert().multiply(rq), s: b.getWorldScale(new V3()).x || 1, p: rig.root.worldToLocal(b.getWorldPosition(new V3())) }; } }
-function tak(rig, yuva, yer, model, off, rot = [0, 0, 0], olcek = 1) { rig.takili ||= {}; const e = rig.takili[yuva]; if (e) { e.parent?.remove(e); delete rig.takili[yuva]; } const B = rig.kbag?.[yer]; if (!model || !B) return;
+function tak(rig, yuva, yer, model, off, rot = [0, 0, 0], olcek = 1) { if (yer === 'bas') { olcek *= KAFA; off = off.map(x => x * KAFA); } /* ince kafa (ince.js) */ rig.takili ||= {}; const e = rig.takili[yuva]; if (e) { e.parent?.remove(e); delete rig.takili[yuva]; } const B = rig.kbag?.[yer]; if (!model || !B) return;
   const p = new THREE.Group(); p.quaternion.copy(B.q); p.scale.setScalar(1 / B.s); p.position.set(...off).applyQuaternion(p.quaternion).divideScalar(B.s); model.rotation.set(...rot); model.scale.setScalar(olcek); model.position.set(0, 0, 0); p.add(model); model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); B.b.add(p); rig.takili[yuva] = p; }
 // karaktere göre takma yerleri (kök uzayı, metre; ekran görüntüsüyle ayarlandı)
 export const YER = { Erkek: { maske: [0, 0.03, 0.058], gozluk: [0, 0.034, 0.05], kemer: [0.19, 0.03, -0.03], mO: 1.02, gO: 1.05, gR: [0, 1.5708, 0] }, Askim: { maske: [0, 0.025, 0.055], gozluk: [0, 0.036, 0.046], kemer: [0.17, 0.02, -0.03], mO: 0.95, gO: 0.98, gR: [0, 1.5708, 0] } };

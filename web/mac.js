@@ -1,5 +1,6 @@
 // SON CEPHE – 100 kişilik maçın telefondaki tarafı. Botları, hasarı, bayılmayı, eşyayı ve sonucu maç sunucusu hesaplar;
 // burada oyuncunun kendi hareketi önceden oynatılır, ötekiler gelen konumların arası doldurularak gösterilir.
+import { bayrak, ulDuz } from './bayrak.js';
 import { Ara } from './ara.js';
 import { macGanimet, botIcerik, tohumla, botDurbun } from './ganimet.js'; import { ANA } from './durbun.js'; const botDu = i => ANA.indexOf(botDurbun(i)) + 1;
 import { Parasut } from './parasut.js';
@@ -63,20 +64,20 @@ export function macKur(C) {
       if (t) { g.h = t[1]; g.al = t[2]; g.dn = t[3]; g.kl = t[4]; g.k = t[5]; g.mk = t[6] || null; g.mc = t[7]; g.kop = t[8] ? 0 : 1; g.kan = t[10]; } }
     for (const m of M.uyeler) if (m.g) { const h = M.uyeler.find(o => o.t && o.t[9] === m.i); m.g.rv = M.kurtaran === m.i ? NET.gid : h ? h.gid : null; } }
   function araclar(dt, now) { const ben_ = p(); for (const v of vehicles) { if (v === ben_.vehicle && !(ben_.koltuk > 0)) { v.ara = null; continue; } const h = v.h; if (!h) { v.speed = 0; C.arac.uzak(v, dt); continue; } const k = v.ara?.oku(now, dt); if (k) { v.pos.x = k.x; v.pos.z = k.z; v.yaw = k.r; }
-      if (h.sur < 255) { v.uzak = now; v.dolu = now; v.speed = now - h.t < 1200 ? h.hiz : 0; C.motor(v, Math.abs(h.hiz) / v.max, dt); } else { v.speed = 0; C.motor(v, -1); } C.arac.uzak(v, dt); } }
+      if (h.sur < 255) { v.uzak = now; v.dolu = now; v.speed = now - h.t < 1200 ? h.hiz : 0; C.motor(v, Math.abs(h.hiz) / v.max, dt); } else { v.speed = 0; v.turU = false; C.motor(v, -1); } C.arac.uzak(v, dt); } }
 
   // ---- maça giriş ve çıkış
-  function uyeYaz(L) { M.uyeler = L.filter(u => u.i !== ben()).map(u => { const e = M.uyeler.find(o => o.gid === u.gid); return { ...(e || {}), i: u.i, no: u.no, gid: u.gid, peer: u.gid, n: u.n, lv: u.lv, ch: u.ch, eq: C.coz(u.eq || ''), ds: C.DS.kodDuz(u.ds), kd: u.kd | 0, pc: u.pc ? 1 : 0, w: u.w, mi: M.B.mi, g: e?.g || null, t: e?.t }; }); TAK.kadro = [...L].sort((a, b) => a.no - b.no).map(u => u.gid); }
+  function uyeYaz(L) { M.uyeler = L.filter(u => u.i !== ben()).map(u => { const e = M.uyeler.find(o => o.gid === u.gid); return { ...(e || {}), i: u.i, no: u.no, gid: u.gid, peer: u.gid, n: u.n, lv: u.lv, ch: u.ch, eq: C.coz(u.eq || ''), ds: C.DS.kodDuz(u.ds), kd: u.kd | 0, pc: u.pc ? 1 : 0, ul: ulDuz(u.ul), w: u.w, mi: M.B.mi, g: e?.g || null, t: e?.t }; }); TAK.kadro = [...L].sort((a, b) => a.no - b.no).map(u => u.gid); }
   // sunucudan maç ister; dönen değer maçın başlangıç bilgisidir (iptal: null)
   M.bul = async ek => { if (M.B) return M.B; const t = $('loadTxt'), y = $('macIptal'); t.textContent = 'Oyuncular aranıyor…'; y.style.display = ''; try { const s = new Promise((r, x) => { bekleyen = r; y.onclick = () => { N.mac({ is: 'iptal' }).catch(() => {}); r(null); }; setTimeout(() => M.B || M.sira || x({ message: 'Maç sunucusu yanıt vermedi' }), 15000); }); await N.mac(ek); return await s; } finally { bekleyen = null; M.sira = 0; y.style.display = 'none'; } };
   M.ganimet = (tohum, o) => macGanimet(tohum, o);
-  M.basla = () => { const B = M.B; M.acik = true; M.hazir = false; M.mi = B.mi; M.K = []; for (const k of B.kisi) M.K[k.i] = k; C.DS.hazirla(B.kisi.map(k => k.ds)); M.U.clear(); M.uyeler = []; M.sonuc = null; M.kurtaran = -1; ayrildi = false; izS = -1; mkS = 'null'; mikS = 0; sonCnt = ''; sonP = ''; TAK.basla(B.uye.map(u => u.gid), B.mi); TAK.sunucu = true; uyeYaz(B.uye); M.fark = window.SC_PING?.fark ?? B.sn - Date.now(); };
+  M.basla = () => { const B = M.B; M.acik = true; M.hazir = false; M.mi = B.mi; M.K = []; for (const k of B.kisi) M.K[k.i] = k; C.DS.hazirla(B.kisi.map(k => k.ds)); M.U.clear(); M.uyeler = []; M.ucs = null; M.sonuc = null; M.olduren = ''; /* beni en son öldüren gerçek oyuncu (bildir.js) */ M.kurtaran = -1; ayrildi = false; izS = -1; mkS = 'null'; mikS = 0; sonCnt = ''; sonP = ''; TAK.basla(B.uye.map(u => u.gid), B.mi); TAK.sunucu = true; uyeYaz(B.uye); M.fark = window.SC_PING?.fark ?? B.sn - Date.now(); };
   M.mesafe = g => { const q = p(), i = M.K.findIndex(k => k?.gid === g), d = M.U.get(i), c = GOS.izlenen?.m.g || q?.pos; return d && c && performance.now() - d.son < 4000 ? Math.hypot(d.x - c.x, d.y - c.y, d.z - c.z) : null; };
   M.savasSn = () => M.B ? (Date.now() + M.fark - M.B.t0) / 1000 - (M.B.bek || 40) : 0; // uçağa binildiğinden beri geçen süre
   M.t0 = () => performance.now() - (Date.now() + M.fark - M.B.t0); // bekleme alanının başladığı an (bu cihazın saatiyle)
   // sahne kurulduktan sonra çağrılır: bekleyen olaylar işlenir
   M.basladi = () => { const B = M.B, q = p(); M.hazir = true; if (B.arac) savasKur(B); if (B.don) geriDon(B, q); const L = kuyruk; kuyruk = []; for (const o of L) isle(o); };
-  function savasKur(B) { for (const k of B.kisi || []) M.K[k.i] = k; if (!vehicles.length) for (const [a, x, z, y, gor, can] of B.arac) { const v = new C.Vehicle(a, x, z, y, gor); vehicles.push(v); if (can != null) C.arac.canYaz(v, can); } }
+  function savasKur(B) { for (const k of B.kisi || []) M.K[k.i] = k; if (!vehicles.length) for (const [a, x, z, y, gor, can] of B.arac) { const v = new C.Vehicle(a, x, z, y, gor); vehicles.push(v); if (can != null) C.arac.canYaz(v, can); } if (B.kb) C.KIRMIZI.ac(B.kb, B.kby); }
   const koltugaDon = B => { const q = p(), v = B.bin && vehicles[B.bin[0]]; if (v && q.alive && !B.dn) { if (q.vehicle !== v || (q.koltuk || 0) !== B.bin[1]) C.arac.bindi(v, B.bin[1]); } else if (q.vehicle) C.arac.birak(); }; // yeniden bağlanınca koltuk korunur
   // arkadaşı izleme: ilk görüntü gelince kamera ona geçer; 10 sn gelmezse lobiye dönülür
   function seyBasla(n) { if (!M.B?.sey || C.state() === 'lobby') return; if (GOS.izlenecek().length) return C.izle(); if (n > 66) { C.toLobby(); return C.toast('Maçın görüntüsü alınamadı'); } setTimeout(() => seyBasla(n + 1), 150); }
@@ -97,35 +98,36 @@ export function macKur(C) {
   const EL = {
     durum(m) { M.durum = m; GIRIS.ek = `Gerçek oyuncu ${m.g} · bot ${m.b}`; },
     kisi(m) { for (const k of m.L) M.K[k.i] = k; C.DS.hazirla(m.L.map(k => k.ds)); if (m.uye) uyeYaz(m.uye); if (m.L.length && GIRIS.faz === 'bekle') for (const k of m.L.slice(0, 2)) if (k.n && k.i !== ben()) feed(`${k.n} bekleme alanına geldi`); },
-    yeniden(m) { for (const u of [...units.bots]) birak(u); M.U.clear(); Object.assign(M.B, { ben: m.ben, tk: m.tk, no: m.no }); M.K = []; for (const k of m.kisi) M.K[k.i] = k; const e = M.uyeler; M.uyeler = e.map(o => ({ ...o, g: null })); uyeYaz(m.uye); },
-    savas(m) { savasKur(m); }, say(m) { M.sayi = m; C.updateHud(true); },
+    yeniden(m) { C.DUS.temizle(); for (const u of [...units.bots]) birak(u); M.U.clear(); Object.assign(M.B, { ben: m.ben, tk: m.tk, no: m.no }); M.K = []; for (const k of m.kisi) M.K[k.i] = k; const e = M.uyeler; M.uyeler = e.map(o => ({ ...o, g: null })); uyeYaz(m.uye); },
+    savas(m) { savasKur(m); if (m.uk) GIRIS.uk = m.uk; if (Number.isInteger(m.un)) M.ucs = m.un; }, ucs(m) { M.ucs = m.n; }, say(m) { M.sayi = m; C.updateHud(true); },
     can(m) { const q = p(), y = m.v > 0; if (GIRIS.faz === 'bekle') return; q.hp = m.h; if (m.en != null) q.en = m.en; q.armor = m.z; if (m.kd <= 0 && q.helmet.dur > 0) msg('Kask kırıldı!', 1.5); q.helmet = { lvl: m.kl, dur: m.kd }; if (m.dn) q.bleed = m.kan; if (y && q.alive) q.onHit(m.v, null, m.vx != null ? new V3(m.vx, 1, m.vz) : null); C.updateHud(true); },
     bayil(m) { const q = p(); if (m.i === ben()) return q.yarala(); if (m.kim === ben()) { serit(m, { ben: 1, bayil: 1 }); C.hitMarker(true); } else if (takimda(m.i)) feed(`${ad(m.i)} yaralandı`); else if (takimda(m.kim)) serit(m, { dost: 1, bayil: 1 }); },
     kalk(m) { if (m.i === ben()) return C.revivePlayer(m.kim === ben() ? prof() : ad(m.kim)); if (m.kim === ben()) { C.actBitti(); feed(`${ad(m.i)} kaldırıldı`); p().revives = (p().revives || 0) + 1; } },
     kurt(m) { M.kurtaran = m.kim; }, kurtS(m) { if (!m.ok) C.actBitti('İptal edildi'); },
-    olum(m) { const q = p(), d = M.U.get(m.i), gercek = !M.K[m.i]?.b; if (m.kim >= 0 && m.kim !== m.i && (GUN_ID[m.s] || m.tur === 'bicak' || m.tur === 'yumruk')) C.oldurEfekt(m, M.K[m.kim]?.ds, GUN_ID[m.s], m.tur);
+    olum(m) { C.DUS.sil(m.i); const q = p(), d = M.U.get(m.i), gercek = !M.K[m.i]?.b; if (m.kim >= 0 && m.kim !== m.i && (GUN_ID[m.s] || m.tur === 'bicak' || m.tur === 'yumruk')) C.oldurEfekt(m, M.K[m.kim]?.ds, GUN_ID[m.s], m.tur);
       if (m.kim === ben() && m.i !== ben()) { q.kills++; serit(m, { ben: 1, sayi: q.kills }); C.hitMarker(true); } else if (m.i !== ben() && (gercek || AR() || takimda(m.kim) || takimda(m.i))) serit(m, { dost: takimda(m.kim) || AR()?.ayni(m.kim) });
-      if (m.i === ben()) { if (!q.alive) return; q.alive = false; q.downed = false; q.hp = 0; q.pos.set(m.x, m.y, m.z); q.vehicle = null; q.die(null, m.tur); return; }
+      if (m.i === ben()) { if (m.kim !== m.i && M.K[m.kim]?.gid) M.olduren = M.K[m.kim].gid; if (!q.alive) return; q.alive = false; q.downed = false; q.hp = 0; q.pos.set(m.x, m.y, m.z); q.vehicle = null; q.die(null, m.tur); return; }
       if (M.K[m.i]?.b && !AR()) sandik(['s' + m.i, m.x, m.y, m.z, m.g, m.sk || M.K[m.kim]?.ds?.[8]]); if (d) d.al = 0; const u = d?.u; if (u && u.alive) { u.alive = false; u.downed = false; u.olT = performance.now(); u.chute?.sil(); u.chute = null; u.rig.root.rotation.x = u.rig.root.rotation.z = 0; u.rig.play(u.stance === 2 ? 'Prone_Idle' : m.tur === 'patlama' && u.rig.clips.Hit_Knockback ? 'Hit_Knockback' : Math.random() < .5 && u.rig.clips.Death_Back ? 'Death_Back' : 'Death_Forward', .15, 1, true); C.silahDusur(u); } C.updateHud(true); },
     yaz(m) { C.yaz.gelen(m); }, yazHiz() { C.msg('Çok hızlı yazıyorsun, biraz bekle', 1.6); },
     tk(m) { for (const t of m.L) { const o = takimda(t[0]); if (o) o.t = t; } C.takip.gelen(m.L); }, dvrI(m) { C.takip.istek(m); }, dvrS(m) { C.takip.sonuc(m); },
     sis(m) { C.sisAc(new V3(m.x, m.y, m.z)); }, gorS(m) { C.gorme.durum(m.a); }, gr(m) { C.gorme.gelen(m.L); },
-    isb(m) { p().dmgDone += m.n; C.hitMarker(m.o > 0); },
+    isb(m) { p().dmgDone += m.n; C.hitMarker(m.o > 0); C.DUS.metre(m.m); }, dis(m) { C.DUS.ekle(m.i, m.by, m.x, m.y, m.z); },
     vz(m) { C.vizilti(m); },
-    al(m) { const q = p(), l = m.i === ben() && (loot.find(l => String(l.id) === m.id) || sandikta(m.id)); if (l) { l.onay = true; C.pickUp(l); } SANDIK.alinan.add(m.id); eksilt(m.id); },
+    al(m) { const q = p(), l = m.i === ben() && (loot.find(l => String(l.id) === m.id) || sandikta(m.id)); if (l) { l.onay = true; l.el = m.el; C.pickUp(l); } SANDIK.alinan.add(m.id); eksilt(m.id); },
     alyok(m) { const l = loot.find(l => String(l.id) === m.id) || sandikta(m.id); if (l) l.ist = 0; if (m.yok) eksilt(m.id); },
     dr(m) { C.spawnLoot(m.kind, m.x, m.z, m.y, m.n, m.id); const l = loot.at(-1); if (l?.id === m.id) { l.at = 1; l.mer = m.n; C.DS.uygula(l.m, l.kind.slice(2), m.kind[0] === 'w' ? C.DS.harfDesen(m.ds) : ''); } },
     nd(m) { if (m.i !== ben()) { const r = [...NET.mates.values()].find(o => o.m?.i === m.i)?.rig || M.U.get(m.i)?.u?.rig; if (r?.T) bombaAt(r, m.sis ? 'sis' : 'nade'); } if (m.i !== ben()) C.throwNade(new V3(m.x, m.y, m.z), new V3(m.a, m.b, m.c), m.sis ? 'sis' : 'nade'); }, pat(m) { C.patla(new V3(m.x, m.y, m.z), m.r); },
     sn(m) { sandik(m.s); },
-    drop(m) { C.DROPS.ucus(...m.d, m.yas); }, dropin(m) { C.DROPS.indi(m.s, m.yas); },
-    binS(m) { C.binSonuc(m); }, agr(m) { C.arac.agr(m); }, aCan(m) { C.arac.canGel(m); }, kor(m) { C.arac.kornaGel(m); }, aIn(m) { const q = p(); if (q.vehicle) C.arac.in(1); },
+    drop(m) { C.DROPS.ucus(...m.d, m.yas); }, dropin(m) { C.DROPS.indi(m.s, m.yas); }, kb(m) { C.KIRMIZI.ac(m.kb, m.kby); }, kbb(m) { C.KIRMIZI.bomba(m.x, m.y, m.z, m.s); },
+    binS(m) { C.binSonuc(m); }, agr(m) { C.arac.agr(m); }, aTur(m) { const v = vehicles[m.i]; if (v) v.turU = !!m.a; }, aCan(m) { C.arac.canGel(m); }, kor(m) { C.arac.kornaGel(m); }, aIn(m) { const q = p(); if (q.vehicle) C.arac.in(1); },
     duz(m) { const q = p(); if (!q.alive || GIRIS.faz === 'bekle' || q.state === 'ucak') return; M.duz = (M.duz || 0) + 1; if (C.arac.duz(m)) return; q.climb = null; q.pos.set(m.x, m.y, m.z); q.vel.y = 0; },
 
     son(m) { M.sonuc = m; const st = C.state(); if (AR()) return setTimeout(() => C.endMatch(!!m.won), m.terk ? 0 : 1200); if (m.won) setTimeout(() => C.endMatch(true), 1500); else if (st === 'spec') setTimeout(() => C.endMatch(false), 900); },
     izbit() { M.kapandi = true; if (C.state() !== 'lobby') { C.toLobby(); C.toast('İzlediğin maç bitti'); } },
     bitti() { M.kapandi = true; if (!M.sonuc && C.state() !== 'lobby') { C.toLobby(); C.toast('Maç sona erdi'); } } };
   // öldürme/bayıltma şeridi: zemini öldürenin silah deseni
-  function serit(m, o) { const s = GUN_ID[m.s], k = m.kim >= 0 && m.kim !== m.i; C.SERIT.at({ kim: !k ? '' : m.kim === ben() ? prof() : ad(m.kim), olen: m.i === ben() ? prof() : ad(m.i), silah: k ? s : '', desen: k && (s || m.tur === 'bicak' || m.tur === 'yumruk') ? C.DS.oldurenDesen(M.K[m.kim]?.ds, s, m.tur) : '', tur: k ? m.tur : 'alan', kafa: m.kf, bana: m.i === ben(), ...o }); }
+  const ulke = i => i === ben() ? C.ul?.() || '' : ulDuz(M.K[i]?.ul);
+  function serit(m, o) { const s = GUN_ID[m.s], k = m.kim >= 0 && m.kim !== m.i; C.SERIT.at({ kim: !k ? '' : m.kim === ben() ? prof() : ad(m.kim), olen: m.i === ben() ? prof() : ad(m.i), kimU: k ? ulke(m.kim) : '', olenU: ulke(m.i), silah: k ? s : '', desen: k && (s || m.tur === 'bicak' || m.tur === 'yumruk') ? C.DS.oldurenDesen(M.K[m.kim]?.ds, s, m.tur) : '', tur: k ? m.tur : 'alan', kafa: m.kf, bana: m.i === ben(), ...o }); }
   const sandikta = id => { for (const s of SANDIK.L) { const i = s.esya.find(i => i.id === id); if (i) return i; } }, prof = () => C.prof.name;
   function isle(m) { const f = EL[m.k] || AR()?.EL[m.k]; if (!f) return; try { f(m); } catch (e) { console.warn('maç olayı', m.k, e); } }
   if (N) N.dinle({ olay, ikili: b => M.ikili(b), koptu() { clearTimeout(kopT); if (M.acik && C.state() !== 'end') kopT = setTimeout(kopGoster, 2500); }, // kısa kopmalar oyuncuya gösterilmez

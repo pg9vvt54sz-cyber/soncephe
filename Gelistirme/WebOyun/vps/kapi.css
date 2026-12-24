@@ -2,9 +2,8 @@
 #kapi{position:fixed;inset:0;z-index:200;overflow:hidden;background:#0c0e10;color:#e9ecef;font:500 13px/1.45 Barlow,system-ui,sans-serif;transition:opacity .35s ease;user-select:none;-webkit-user-select:none}
 #kapi.git{opacity:0;pointer-events:none}#kapi.yok{display:none}
 body:not(.oyunda) #load{visibility:hidden}
-#kapi .ark{position:absolute;inset:-2%;background:url(img/lobi_arka.jpg) 50% 40%/cover;animation:kpYak 26s ease-in-out infinite alternate;opacity:0;transition:opacity .6s}
+#kapi .ark{position:absolute;inset:-2%;background:url(img/lobi_us.jpg) 50% 55%/cover;opacity:0;transition:opacity .6s}
 #kapi .ark.var{opacity:1}
-@keyframes kpYak{to{transform:scale(1.05) translateX(-1%)}}
 #kapi .ark:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.35),rgba(8,10,12,.1) 38%,rgba(8,10,12,.78) 72%,rgba(8,10,12,.9)),linear-gradient(0deg,rgba(8,10,12,.75),transparent 40%)}
 #kapi .kpLogo{position:absolute;left:max(calc(env(safe-area-inset-left) + 26px),5%);bottom:max(calc(env(safe-area-inset-bottom) + 24px),9%);display:flex;align-items:center;gap:14px;transition:all .5s cubic-bezier(.2,.7,.2,1)}
 #kapi .kpLogo img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 3px 12px rgba(0,0,0,.6))}

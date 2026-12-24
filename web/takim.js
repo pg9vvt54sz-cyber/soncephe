@@ -1,7 +1,7 @@
 // Takım maçı eşitlemesi: düşmanlar tek cihazda (yetkili oyuncu) hesaplanır, ötekiler aynı düşmanları görür.
 // Kanal: oda bilgisi (presence). mi = maç kimliği, bt = düşman durumu (yalnız yetkili yazar), ev = son olaylar halkası [sıra, tür, ...].
 const s36 = n => Math.round(n).toString(36), i36 = s => parseInt(s, 36);
-const EV_N = 22, TUR = new Set(['d', 'h', 'al', 'dr', 'nd', 'ms', 'rh', 'sn']);
+const EV_N = 22, TUR = new Set(['d', 'h', 'al', 'dr', 'nd', 'ms', 'rh', 'sn', 'di']);
 export function evTemiz(a) { // karşıdan gelen olaylar: yalnız sayı ve kısa metin
   if (!Array.isArray(a)) return []; return a.slice(-EV_N).filter(e => Array.isArray(e) && e.length <= 9 && Number.isFinite(e[0]) && TUR.has(e[1]) && e.every(v => Number.isFinite(v) || (typeof v === 'string' && v.length <= (e[1] === 'sn' ? 240 : 24)))); }
 export class Takim {

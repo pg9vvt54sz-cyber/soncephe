@@ -16,7 +16,7 @@ export function oyuncuIcerik(p) { const L = []; for (const g of p.slots) if (g) 
   for (const k in p.esya) if (p.esya[k] > 0) L.push([k, p.esya[k]]); for (const g in p.ekler) for (const y in p.ekler[g]) L.push([p.ekler[g][y], 1]); for (const k of p.scopes) L.push([k, 1]); for (const g in p.tk || {}) { const t = p.tk[g]; if (t.a) L.push([t.a, 1]); if (t.y) L.push(['yan', 1]); } if (p.slots[0] && p.slots[0] === p.slots[1] && p.ikz) { for (const y in p.ikz.ek) L.push([p.ikz.ek[y], 1]); if (p.ikz.tk?.a) L.push([p.ikz.tk.a, 1]); if (p.ikz.tk?.y) L.push(['yan', 1]); const g = p.slots[0], m = L.find(q => q[0][0] === 'm' && CAP[q[0].slice(2)] === CAP[g]); if (m) m[1] += p.ikz.mag; else if (p.ikz.mag > 0) L.push(['m_' + g, p.ikz.mag]); }
   if (p.armor > 5) L.push(['armor', 1]); if (p.helmet.lvl > 1 && p.helmet.dur > 0) L.push(['helmet' + p.helmet.lvl, 1]); return L; }
 export const paketle = L => L.map(([k, n]) => k + ':' + n).join(';').slice(0, 230);
-export const paketAc = (s, gecerli) => String(s).split(';').map(q => q.split(':')).filter(([k, n]) => gecerli(k) && +n > 0).slice(0, 24).map(([k, n]) => [k, Math.min(400, n | 0)]);
+export const paketAc = (s, gecerli) => String(s).split(';').map(q => q.split(':')).filter(([k, n]) => gecerli(k) && +n > 0).slice(0, 24).map(([k, n]) => [k, Math.min(1199, n | 0)]);
 
 let _g = null;
 function geo() { if (_g) return _g; const P = [], kut = (w, h, d, x, y, z, c) => { const g = new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); const n = g.attributes.position.count, r = new Float32Array(n * 3), q = new THREE.Color(c); for (let i = 0; i < n; i++) r.set([q.r, q.g, q.b], i * 3); g.setAttribute('color', new THREE.BufferAttribute(r, 3)); P.push(g); };

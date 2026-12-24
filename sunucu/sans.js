@@ -1,4 +1,4 @@
-// SON CEPHE – şans sandığı: UC bakiyesi, çekiliş ve UC kazanma yolları. UC yalnız oyun içi puandır; satılmaz, satın alınmaz.
+// SON CEPHE – şans sandığı: UC bakiyesi, çekiliş ve UC kazanma yolları. UC ayrıca yönetici onayıyla paket olarak yüklenir (uc.js).
 // Tek doğru kaynak burasıdır: bakiye ve çıkan eşya sunucuda belirlenir (crypto.randomInt), telefondan gelen hiçbir sayı okunmaz. Çekiliş tek adımda (await'siz) biter:
 // aynı anda gelen iki istek birbirinin parasını harcayamaz; aynı istek numarası ikinci kez gelirse (yanıt yolda kaybolmuştur) yeniden ücret alınmaz, aynı sonuç döner.
 // Hesap kaydı (a.sans): { uc, gun: son günlük hediyenin günü, mg/mk: maçlardan bugün kazanılan, n: toplam çevirme, son: { no, S, t } }. Çıkan eşya hesabın hk listesine yazılır (kademe.js › hakEkle).

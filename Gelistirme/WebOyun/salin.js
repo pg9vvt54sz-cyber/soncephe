@@ -27,8 +27,10 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   const p = kok.position, dx = p.x - E.x, dy = p.y - E.y, dz = p.z - E.z; E.x = p.x; E.y = p.y; E.z = p.z; if (!ilk && dx * dx + dy * dy + dz * dz < 9) { E.v += (Math.hypot(dx, dz) / d - E.v) * k(10); E.vy += (dy / d - E.vy) * k(22); }
   const bos = !!rig.holstered || !!rig.yok, kg = KOSU[klip] || 0, hafif = klip === 'Run_F' && rig.kosuY, cl = a.getClip(), u = kg ? (a.time / cl.duration - (cl.userData?.ev || 0)) * 6.2832 : 0; if (kg) { E.s = Math.sin(u); E.c = Math.cos(u); }
   const el = rig.yum || rig.bicakT > 0 ? .35 : 1, hw = kg && bos ? (hafif ? .55 : kg) * el : 0; E.w += (hw - E.w) * k(9); E.sw = (E.sw || 0) + ((klip === 'Rifle_Sprint' ? 1 : 0) - (E.sw || 0)) * k(9);
+  // silah eldeyken koşu (nişan ve ateş yokken): gövde öne eğilir, omuzlar adıma karşı döner; yana koşarken bütün üst gövde o yöne döner ve yatar
+  const sk = !bos && !rig.nisanda && !rig.yum && (klip === 'Run_F' || klip === 'Jump_Air' && !rig.hv && E.v > 1.5) ? 1 : 0; E.tk = (E.tk || 0) + (sk - (E.tk || 0)) * k(rig.nisanda ? 18 : 9);
   // gövde gidilen yöne döner: silahsız koşuda ve silahlı deparda; nişan alırken ve ateş ederken göğüs yine nişana bakar
-  const yon = rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && bos) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : 0; E.yon += (yon - E.yon) * k(8);
+  const yon = rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && bos) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : sk ? (klip === 'Jump_Air' ? E.yon : .7) : 0; E.yon += (yon - E.yon) * k(rig.nisanda ? 18 : 8);
   E.cm = (E.cm || 0) + ((bos && klip.startsWith('Crouch') ? 1 : 0) - (E.cm || 0)) * k(9); // silahsız çömelme: gövde dik
   E.eg = (E.eg || 0) + ((!hvEg(klip, rig) ? rig.egil || 0 : 0) - (E.eg || 0)) * k(9); // sağa/sola eğilme (belden): +1 sağ
   // hava ve iniş
@@ -41,17 +43,18 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   const yer = zem || Math.abs(G[0]) > .004 || Math.abs(G[1]) > .004;
   // ayak kilidi: yere basan ayağın ucu, basış bitene kadar dünyada bastığı noktada kalır (yürümeye başlarken, dönerken, dururken kayma olmaz)
   const KL = E.kl ||= [0, 1].map(() => ({ on: false, x: 0, z: 0, ox: 0, oz: 0, mn: 9 })), kil = lod === 0 && !ilk && !hv && !rig.hv && AYAKTA.test(klip) && (E.v > .12 || KL.some(q => Math.abs(q.ox) + Math.abs(q.oz) > .004)); if (!kil) KL.forEach(q => { q.on = false; q.ox = q.oz = 0; });
-  if (lod > 1 || E.w < .01 && E.hw < .01 && cok < .01 && E.sw < .01 && E.ad < .02 && E.cm < .01 && Math.abs(E.eg) < .01 && !yer && !kil) { E.yaz.forEach(q => q.set(9, 9, 9, 9)); E.py.set(1e9, 0, 0); return E; }
-  kok.updateMatrixWorld(true); kok.getWorldQuaternion(_qr); const w = E.w, s = E.s, top = Math.max(w, E.sw * .5);
+  if (lod > 1 || E.w < .01 && E.hw < .01 && cok < .01 && E.sw < .01 && E.tk < .01 && E.ad < .02 && E.cm < .01 && Math.abs(E.eg) < .01 && !yer && !kil) { E.yaz.forEach(q => q.set(9, 9, 9, 9)); E.py.set(1e9, 0, 0); return E; }
+  kok.updateMatrixWorld(true); kok.getWorldQuaternion(_qr); const w = E.w, s = E.s, top = Math.max(w, E.sw * .5, E.tk * .55);
   if (E.cm > .01 && B.Spine && B.Neck) { B.Spine.getWorldPosition(_a); B.Neck.getWorldPosition(_b); _b.sub(_a).normalize(); _c.copy(Z).applyQuaternion(_qr); _c.y = 0; _c.normalize(); const eg = Math.atan2(_b.dot(_c), _b.y), ax = X.clone().applyQuaternion(_qr), f = Math.min(0, .52 - eg) * E.cm; for (const n of ['Spine', 'Chest']) if (B[n]) dondur(B[n], ax, f * .5); if (B.Neck) dondur(B.Neck, ax, -f * .28); for (const y of YAN) if (B[y + '_UpperArm']) { dondur(B[y + '_UpperArm'], ax, -f * .55); if (B[y + '_LowerArm']) dondur(B[y + '_LowerArm'], ax, -.35 * E.cm); } }
   // 1) gövde: omuzlar adıma karşı döner, basan ayağın üstüne yaslanır, koşunca öne eğilir; baş karşıya bakmayı sürdürür
   const ex = _hp.copy(X).applyQuaternion(_qr).clone(), ez = _hp.copy(Z).applyQuaternion(_qr).clone(), dn = s * .20 * top * (1 - E.hw), yt = E.c * .055 * top * (1 - E.hw), one = .10 * top * (1 - E.hw) + .16 * E.hw + .24 * cok;
   for (const [n, o] of [['Spine', .4], ['Chest', .35], ['UpperChest', .25]]) if (B[n]) { dondur(B[n], Y, dn * o); dondur(B[n], ez, yt * o); dondur(B[n], ex, one * o); } if (B.Head) { dondur(B.Head, Y, -dn * .85); dondur(B.Head, ez, -yt * .8); dondur(B.Head, ex, -one * .8); }
   // 2) kollar (yalnız eller boşken)
-  if (bos && !rig.yum) for (const y of YAN) { const sg = y === 'Left' ? 1 : -1, f = -sg * s, U = B[y + '_UpperArm'], A = B[y + '_LowerArm'], H = B[y + '_Hand']; if (!U || !A || !H) continue; const kw = .86 * w * (1 - E.hw) * (1 - cok * .8);
+  E.bm = (E.bm || 0) + ((rig.bmb ? 1 : 0) - (E.bm || 0)) * k(14); const by = 1 - E.bm; // elde bomba varken kollar atış duruşundadır
+  if (bos && !rig.yum && by > .01) for (const y of YAN) { const sg = y === 'Left' ? 1 : -1, f = -sg * s, U = B[y + '_UpperArm'], A = B[y + '_LowerArm'], H = B[y + '_Hand']; if (!U || !A || !H) continue; const kw = .86 * w * (1 - E.hw) * (1 - cok * .8) * by;
     if (kw > .01) { const g = f >= 0 ? KOL.on : KOL.arka, m = Math.pow(Math.abs(f), .85); yonelt(U, A, kar3(_y, KOL.orta.UpperArm, g.UpperArm, m, sg), kw); yonelt(A, H, kar3(_y, KOL.orta.LowerArm, g.LowerArm, m, sg), kw); }
-    if (E.hw > .01) { const t = (y === 'Right') === (E.on === 1) ? 'ust' : 'alt', j = 1 - ss(-.8, .75, E.k), gn = .45 + .55 * E.kos; for (const [n, b, c] of [['UpperArm', U, A], ['LowerArm', A, H]]) yonelt(b, c, kar3(_y, HAVA.kalk[t][n], HAVA.in[t][n], j, sg), E.hw * .92 * gn); }
-    if (cok > .01) { yonelt(U, A, kar3(_y, INIS.UpperArm, INIS.UpperArm, 0, sg), cok * .8); yonelt(A, H, kar3(_y, INIS.LowerArm, INIS.LowerArm, 0, sg), cok * .8); } }
+    if (E.hw > .01) { const t = (y === 'Right') === (E.on === 1) ? 'ust' : 'alt', j = 1 - ss(-.8, .75, E.k), gn = .45 + .55 * E.kos; for (const [n, b, c] of [['UpperArm', U, A], ['LowerArm', A, H]]) yonelt(b, c, kar3(_y, HAVA.kalk[t][n], HAVA.in[t][n], j, sg), E.hw * .92 * gn * by); }
+    if (cok > .01) { yonelt(U, A, kar3(_y, INIS.UpperArm, INIS.UpperArm, 0, sg), cok * .8 * by); yonelt(A, H, kar3(_y, INIS.LowerArm, INIS.LowerArm, 0, sg), cok * .8 * by); } }
   // 3) bacaklar: havada öndeki diz yukarıda, arkadaki geride
   if (E.hw > .01) { const j = 1 - ss(-.9, .6, E.k), gn = E.hw * (.25 + .7 * E.kos); YAN.forEach((y, i) => { const sg = i ? -1 : 1, t = i === E.on ? 'on' : 'arka', U = B[y + '_UpperLeg'], A = B[y + '_LowerLeg'], F = B[y + '_Foot']; if (!U || !A || !F) return; yonelt(U, A, kar3(_y, HAVA.kalk[t].UpperLeg, HAVA.in[t].UpperLeg, j, sg), gn); yonelt(A, F, kar3(_y, HAVA.kalk[t].LowerLeg, HAVA.in[t].LowerLeg, j, sg), gn); }); }
   // 4) ayaklar: inişte kalça çöker, ayaklar koşu adımındaki yerinde kalır; merdiven ve yokuşta her ayak kendi basamağına basar; yerinde dönerken adım atılır
@@ -67,4 +70,4 @@ const hvEg = (klip, rig) => !!rig.hv || /^(Prone|Jump_Air|Climb|Pencere|Swim|Veh
 const EGIL = [['Spine', .31], ['Chest', .29], ['UpperChest', .20], ['Neck', -.17], ['Head', -.27]];
 export function egilGovde(rig) { const E = rig.sl; if (!E || !(Math.abs(E.eg) > .01)) return 0; rig.root.getWorldQuaternion(_q2); const h = _qr2(rig, _q2), f = _y.set(Math.sin(h), 0, Math.cos(h)).clone(); for (const [n, a] of EGIL) if (rig.bones[n]) dondur(rig.bones[n], f, a * E.eg); return E.eg; }
 // baş, gövde gidilen yöne dönse de bakılan yöne çevrilir (gövde çözümünden sonra)
-export function basCevir(rig, ly) { const B = rig.bones, E = rig.sl; if (!E || !B.Head || Math.abs(ly * E.yon) < .01) return; const h = clamp(ly * E.yon, -1.15, 1.15) * .72; if (B.Neck) dondur(B.Neck, Y, h * .45); dondur(B.Head, Y, h * .55); }
+export function basCevir(rig, ly) { const B = rig.bones, E = rig.sl; if (!E || !B.Head || Math.abs(ly * E.yon) < .01) return; const h = clamp(ly * E.yon, -1.15, 1.15) * .72 * (1 - .45 * (E.tk || 0)); if (B.Neck) dondur(B.Neck, Y, h * .45); dondur(B.Head, Y, h * .55); }

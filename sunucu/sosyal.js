@@ -27,9 +27,14 @@ class Sosyal {
   ad(g) { const a = this.C.H.gid.get(g); return a?.prof?.name || a?.ad || 'Oyuncu'; }
 
   // ---- görme yetkisi: yalnız sunucudaki yetki.json (node yetki.js ver <kullanıcı adı>)
-  yetkiOku() { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; let y = {}; try { y = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch {} const k = a => new Set((Array.isArray(a) ? a : []).filter(x => GID.test(x))); this.gor = k(y.gor); this.oz = k(y.ozel); this.yon = k(y.yonetici); } }
+  yetkiOku() { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; let y = {}; try { y = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch {} const k = a => new Set((Array.isArray(a) ? a : []).filter(x => GID.test(x))); this.gor = k(y.gor); this.oz = k(y.ozel); this.yon = k(y.yonetici); this.yet = k(y.yetkili); } }
   gorur(g) { this.yetkiOku(); return this.gor.has(g); }
   yonetici(g) { this.yetkiOku(); return !!this.yon?.has(g); } // ban ve eşya gönderme (yonet.js)
+  // yetkili: bildirimlere ve ban listesine yalnız bakar, maç izler (bildir.js). Yöneticinin yaptığı hiçbir işi yapamaz
+  yetkili(g) { this.yetkiOku(); return !!this.yet?.has(g); }
+  yetkililer() { this.yetkiOku(); return [...this.yet || []]; }
+  // yetki.json atomik yazılır; dosyanın sahibi ve izni korunur
+  yetkiliYaz(g, ver) { try { let v = {}, s = null; try { v = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; s = fs.statSync(this.yf); } catch (e) { if (e.code !== 'ENOENT') throw e; } v.yetkili = (Array.isArray(v.yetkili) ? v.yetkili : []).filter(x => x !== g); if (ver) v.yetkili.push(g); const t = this.yf + '.tmp'; fs.writeFileSync(t, JSON.stringify(v), { mode: 0o640 }); if (s) { fs.chmodSync(t, s.mode & 0o777); if (process.getuid?.() === 0) fs.chownSync(t, s.uid, s.gid); } fs.renameSync(t, this.yf); this.gorT = 0; return true; } catch (e) { console.error('yetki.json yazılamadı', e.message); return false; } }
   ozelVer(g) { try { let v = {}; try { v = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch (e) { if (e.code !== 'ENOENT') throw e; } if (!Array.isArray(v.ozel)) { v.ozel = []; v.ozelIlk ||= []; } if (!v.ozel.includes(g)) v.ozel.push(g); const t = this.yf + '.tmp'; fs.writeFileSync(t, JSON.stringify(v), { mode: 0o640 }); fs.renameSync(t, this.yf); this.gorT = 0; return true; } catch (e) { console.error('yetki.json yazılamadı', e.message); return false; } }
   ozelMi(g) { this.yetkiOku(); return !!this.oz?.has(g); } // özel araç, silah ve sandık desenleri açık olan hesaplar
 
@@ -38,7 +43,7 @@ class Sosyal {
 
   gunSil() { const n = GUN(Date.now()); let d = 0; { const g = this.gm.filter(q => GUN(q.t) === n); if (g.length !== this.gm.length) { this.gm = g; d++; } } /* Global sohbet de her gece sıfırlanır */ for (const k of this.k.values()) { const L = k.son.filter(s => GUN(s.t) === n); if (L.length !== k.son.length) { k.son = L; this.degisti(k); d++; } } if (d) this.yaz(); for (const c of this.C.acik.values()) if (!c.mac) this.C.send(c, { t: 'yz', k: 'gun' }); return d; }
   ozel(g) { const o = {}, ok = this.kisi(g).ok; for (const k of this.kisiDm.get(g) || []) { const L = this.dm.get(k), [a, b] = k.split('_'), d = a === g ? b : a; if (this.kisi(g).eng.includes(d)) continue; o[d] = { n: this.ad(d), L, yeni: L.filter(m => m.f === d && m.i > (ok[d] || 0)).length }; } return o; }
-  liste(g) { const k = this.kisi(g), acik = this.C.acik; return { son: k.son.filter(s => GUN(s.t) === GUN(Date.now()) && !this.engelli(g, s.g) && this.C.H.gid.has(s.g)).map(s => { const o = acik.get(s.g), a = this.C.H.gid.get(s.g); return { ...s, n: this.ad(s.g), lv: a.prof?.level || 1, kd: KDM.rutbe(a.prof), cr: KDM.cerGor(a.prof), on: o ? (o.mac ? 2 : 1) : 0, od: (o && !o.mac && this.C.oda(o)?.size) || 0 }; }).slice(0, SON), eng: k.eng.map(e => ({ g: e, n: this.ad(e) })) }; }
+  liste(g) { const k = this.kisi(g), acik = this.C.acik; return { son: k.son.filter(s => GUN(s.t) === GUN(Date.now()) && !this.engelli(g, s.g) && this.C.H.gid.has(s.g)).map(s => { const o = acik.get(s.g), a = this.C.H.gid.get(s.g); return { ...s, n: this.ad(s.g), lv: a.prof?.level || 1, kd: KDM.rutbe(a.prof), cr: KDM.cerGor(a.prof), ul: a.ulke || '', on: o ? (o.mac ? 2 : 1) : 0, od: (o && !o.mac && this.C.oda(o)?.size) || 0 }; }).slice(0, SON), eng: k.eng.map(e => ({ g: e, n: this.ad(e) })) }; }
 
   // istemciden gelen istek; ack(ok, kod, mesaj, veri)
   mesaj(c, m, ack) { const { H, acik, send } = this.C, g = c.gid, k = this.kisi(g), hata = (a, b) => ack(false, a, b);

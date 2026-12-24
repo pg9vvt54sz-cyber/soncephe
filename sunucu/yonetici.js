@@ -15,7 +15,7 @@ class Isci {
   constructor(Y, uzak, kopru) { this.Y = Y; this.uzak = uzak || null; this.eski = !!kopru; this.no = ++Y.isciNo; this.mac = new Set(); this.gelen = []; this.bek = new Map(); this.rid = 0; this.o = null; this.takilma = []; this.bosT = Date.now(); this.sonV = -1; this.sonT = Date.now(); this.kisma = new Set(); const s = new SharedArrayBuffer(8); this.N = new Int32Array(s);
     this.w = kopru || (uzak ? new U.UzakIsci(uzak, this.N) : process.env.MAC_ICERIDE === '1' ? iceride(s) : new Worker(path.join(__dirname, 'isci.js'), { workerData: { nabiz: s, deneme: process.env.DONMA_DENEME === '1' }, resourceLimits: { maxOldGenerationSizeMb: 768 } })); this.tid = this.w.threadId;
     this.hazir = new Promise(r => { this._h = r; }); this.w.on('message', L => { try { Y.al(this, L); } catch (e) { console.error('yönetici', e); } }); this.w.on('error', e => console.error(new Date().toISOString(), 'maç işçisi', this.no, 'kapandı:', e?.message || e)); this.w.on('exit', k => Y.isciBitti(this, k)); }
-  at(...q) { this.gelen.push(q); if (!this.z) this.z = setImmediate(() => { this.z = null; const L = this.gelen; this.gelen = []; this.w.postMessage(L); }); } // aynı anda gelen paketler tek seferde aktarılır
+  at(...q) { this.gelen.push(q); if (!this.z) this.z = setImmediate(() => { this.z = null; const L = this.gelen; this.gelen = []; try { this.w.postMessage(L); } catch { for (const q of L) try { this.w.postMessage([q]); } catch (e) { console.error('işçiye aktarılamayan ileti atlandı', String(q[0]).slice(0, 12), e.name); } } }); } // aynı anda gelen paketler tek seferde aktarılır
   sor(k, ...q) { return new Promise(r => { const i = ++this.rid, z = setTimeout(() => { this.bek.delete(i); r(0); }, 9000); this.bek.set(i, v => { clearTimeout(z); r(v); }); this.at(k, i, ...q); }); }
   get yuk() { return (this.o?.yuk || 0) / 100; }
 }
@@ -24,7 +24,7 @@ class Yonetici {
   constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || macSiniri(); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.asiri = false; this.cpu = 0; this.cpuOku = IZ.islemci(); this.cpuT = 0; this.cpuN = 0; this.gec = 0; this.UZ = process.env.MAC_ICERIDE === '1' ? [] : U.adresler(process.env.MAC_UZAK); this.enCok += this.UZ.length * 7; this.isciAc(); for (const a of this.UZ) this.isciAc(a); this.zar = setInterval(() => this.bekci(), 500); }
   gunluk(t) { this.C.gunluk(t); }
   isciAc(uzak) { const w = new Isci(this, uzak); this.W.push(w); return w; }
-  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
+  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi && { ...c.kisi, kp: c.hesap?.prof?.kp | 0 } /* kp: uçaktaki rütbe kartı */, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
 
   // ---- işçiden gelenler
   al(w, L) { if (this.devir) { if (this.devir.isciden) this.devir.isciden(w, L); else { const H = L.filter(q => q[0] < 2), D = L.filter(q => q[0] > 1); if (D.length) this.devir.bek.push([w, D]); if (H.length) this.alIsle(w, H); } return; } this.alIsle(w, L); }
@@ -49,7 +49,7 @@ class Yonetici {
   takimi(c) { const L = []; for (const o of this.bag.values()) if (o.mac && o.mac.id === c.mac.id && o.birim.tk === c.birim.tk) L.push(o); return L; }
 
   // ---- eşleştirme: parti asla bölünmez; aynı türdeki en kalabalık uygun maça girer, yoksa yeni maç açılır
-  gir(P, mod, doldur, hr = 'sehir') { if (hr === 'arena' || hr === 'ambar') mod = hr; else if (mod === 'arena' || mod === 'ambar') return false; if (!Object.hasOwn(MOD, mod) || !P.length || P.length > MOD[mod]) return false; P = P.filter(c => !c.mac); if (!P.length) return false; for (const c of P) { this.cik(c); this.seyBirak(c); } const s = { P, mod, doldur: !!doldur, hr }; for (const c of P) c.giris = s; this.zincir = this.zincir.then(() => this.yerlestir(s)).catch(e => console.error('eşleştirme', e)); return true; }
+  gir(P, mod, doldur, hr = 'sehir') { if (hr === 'arena' || hr === 'ambar') mod = hr; else if (mod === 'arena' || mod === 'ambar') return false; if (typeof mod !== 'string' || !Object.hasOwn(MOD, mod) || !P.length || P.length > MOD[mod]) return false; P = P.filter(c => !c.mac); if (!P.length) return false; for (const c of P) { this.cik(c); this.seyBirak(c); } const s = { P, mod, doldur: !!doldur, hr }; for (const c of P) c.giris = s; this.zincir = this.zincir.then(() => this.yerlestir(s)).catch(e => console.error('eşleştirme', e)); return true; }
   get yerel() { return this.W.reduce((a, w) => a + (w.uzak || w.eski ? 0 : 1), 0); }
   uygun() { return this.W.filter(q => !q.bozuk && !q.eski && (q.uzak ? q.acik : !this.asiri)); } // makine aşırı yüklüyken yeni maç yalnız ikinci sunuculara verilir
   get dolu() { if (this.mac.size >= this.enCok) return true; if (!this.mac.size || (!this.asiri && this.yerel < ISCI)) return false; return this.uygun().every(w => w.yuk > .6); }

@@ -1,5 +1,5 @@
 // SON CEPHE – şans sandığı: lobideki sandık butonu, ödül sayfası ve çevirme sahnesi. Bakiye, olasılıklar ve çıkan eşya sunucudan gelir (sunucu/sans.js);
-// burada yalnız gösterilir. UC oyun içi puandır: satın alınmaz, oynayarak kazanılır.
+// burada yalnız gösterilir. UC oynayarak kazanılır ya da paket olarak yüklenir (uc.js).
 import { NADIR } from './desen.js';
 const KAT = [['', 'Tümü'], ['d', 'Silah'], ['a', 'Araç'], ['k', 'Ganimet sandığı'], ['b', 'Bıçak'], ['e', 'Eldiven'], ['y', 'Kıyafet']];
 const sayi = n => Number(n || 0).toLocaleString('tr-TR'), yuz = p => '%' + (p / 100).toLocaleString('tr-TR', { maximumFractionDigits: 3 }), W = ms => new Promise(r => setTimeout(r, ms));
@@ -9,9 +9,9 @@ const SANDIK = '<svg class="sgSan" viewBox="0 0 96 72" aria-hidden="true"><g cla
 export const SANS_ACIK = false; // kullanıcı isteği (v39): sandık şimdilik kapalı; true yapınca geri gelir
 export function sansKur(C) {
   const { prof, esc } = C, D = { uc: null, B: null, kat: '', sec: null, don: null, X: null, is: false, bek: null, atla: false };
-  const btn = document.createElement('button'); btn.id = 'sansBtn'; btn.setAttribute('aria-label', 'Şans sandığı'); btn.innerHTML = `${SANDIK}<span><b>ŞANS SANDIĞI</b><i>${UC}<u>–</u></i></span>`; if (SANS_ACIK) C.lobi.append(btn); btn.onclick = () => C.ac();
+  let api = null; const btn = document.createElement('button'); btn.id = 'sansBtn'; btn.setAttribute('aria-label', 'Şans sandığı'); btn.innerHTML = `${SANDIK}<span><b>ŞANS SANDIĞI</b><i>${UC}<u>–</u></i></span>`; if (SANS_ACIK) C.lobi.append(btn); btn.onclick = () => C.ac();
   const azHar = () => C.az() || matchMedia('(prefers-reduced-motion: reduce)').matches, acik = () => D.X?.S.acik === 'sans', q = s => D.X.q(s);
-  function bakiye(n) { if (Number.isFinite(n)) D.uc = n; const y = D.uc == null ? '–' : sayi(D.uc); btn.querySelector('u').textContent = y; if (acik()) { const e = q('#sgBak'); if (e) e.textContent = y; for (const b of D.X.qa('[data-cev]')) b.classList.toggle('az', D.uc < +b.dataset.f); } }
+  function bakiye(n) { if (Number.isFinite(n)) D.uc = n; const y = D.uc == null ? '–' : sayi(D.uc); btn.querySelector('u').textContent = y; api?.dinle?.(D.uc); if (acik()) { const e = q('#sgBak'); if (e) e.textContent = y; for (const b of D.X.qa('[data-cev]')) b.classList.toggle('az', D.uc < +b.dataset.f); } }
   // hediye bildirimi lobi açılınca (bu modül oyun kurulurken çağrılabilir: önce kurulum bitmeli)
   let hK = [], hT = 0; const hediye = K => { if (!SANS_ACIK || !K?.length) return; hK.push(...K); clearTimeout(hT); const dene = () => { if (!C.lobide()) { hT = setTimeout(dene, 2000); return; } C.toast(hK.map(([k, n]) => (k === 'ilk' ? 'Hoş geldin hediyesi' : 'Günlük giriş') + ` +${n} UC`).join(' · ')); hK = []; }; hT = setTimeout(dene, 1500); };
   // giriş ve yeniden bağlanma: hesap bilgisiyle gelen bakiye
@@ -25,7 +25,7 @@ export function sansKur(C) {
   const kutu = (x, ek = '', i = '') => `<${ek ? 'div' : 'button'} class="sgE n${x.sn || 0} ${ek}" ${ek ? '' : `data-k="${x.k}"`}><span>${x.e ? x.e.r : UC}</span><b>${x.e ? esc(x.e.ad) : `${x.uc} UC`}</b>${i}</${ek ? 'div' : 'button'}>`;
   function sol() { const B = D.B, Z = B.kazanc; return `<div class="sgVit">${SANDIK}</div><h3>OLASILIKLAR <small>her çevirmede</small></h3><table class="sgO">${[4, 3, 2, 1].map(s => `<tr class="n${s}"><td>${NADIR[s]}</td><td>${B.L.filter(x => x[1] === s).length} eşya</td><td>${yuz(B.oran[s])}</td></tr>`).join('')}${B.teselli.map(([u, p]) => `<tr><td colspan="2">${u} UC teselli</td><td>${yuz(p)}</td></tr>`).join('')}</table>
     <p>Aynı nadirlikteki eşyaların şansı eşittir. Sende olan bir eşya yeniden çıkarsa UC iadesi alırsın: ${[1, 2, 3, 4].map(s => `${NADIR[s]} ${B.iade[s]}`).join(', ')}.</p>
-    <h3>UC NASIL KAZANILIR</h3><p>Günlük giriş ${Z.gun} · maç bitirme ${Z.bitir} · her öldürme ${Z.oldurme} (bot ${Z.bot}) · ilk 10'a girme ${Z.ilk10} · birincilik ${Z.birinci}. Kum Kale: maç ${Z.kale}, galibiyet ${Z.kaleZafer}.</p><p>Bugün maçlardan <b>${B.mk}/${Z.macGun} UC</b> kazandın. UC yalnız oyun içi puandır, parayla satılmaz.</p>`; }
+    <h3>UC NASIL KAZANILIR</h3><p>Günlük giriş ${Z.gun} · maç bitirme ${Z.bitir} · her öldürme ${Z.oldurme} (bot ${Z.bot}) · ilk 10'a girme ${Z.ilk10} · birincilik ${Z.birinci}. Kum Kale: maç ${Z.kale}, galibiyet ${Z.kaleZafer}.</p><p>Bugün maçlardan <b>${B.mk}/${Z.macGun} UC</b> kazandın.</p>`; }
   function ciz(ilk) { const X = D.X, B = D.B, kay = X.q('.sgIz')?.scrollTop || 0, solK = X.q('.sgSol')?.scrollTop || 0;
     X.kabuk('sans', 'ŞANS SANDIĞI', `<span class="sgBk">${UC}<b id="sgBak">–</b> UC</span>`, B ? `<aside class="sgSol kay">${sol()}</aside><section class="sgSag"><nav class="sgK">${KAT.map(([k, a]) => `<button data-kt="${k}" class="${D.kat === k ? 'on' : ''}">${a}</button>`).join('')}</nav><div class="sgIz kay"></div><footer class="sgAlt"><div class="sgBi"></div>${[1, 10].map(n => `<button data-cev="${n}" data-f="${B.fiyat[n]}" class="${n === 10 ? 'gold' : ''}"><b>${n} ÇEVİR</b><i>${UC}${B.fiyat[n]} UC</i></button>`).join('')}</footer></section>`
       : `<p class="sgBos bos">${C.net()?.sans ? 'Sandık açılıyor…' : 'Şans sandığı oyun sunucusuna bağlıyken çalışır.'}</p>`);
@@ -51,5 +51,5 @@ export function sansKur(C) {
   function sonuc(S, R, n) { const top = R.reduce((a, r) => a + (r.uc || r.iade || 0), 0), yeni = R.filter(r => r.k && !r.iade).length; if (yeni) C.ses('esya_al', .8); S.onclick = null; S.classList.add('son');
     S.innerHTML = `<h3>${yeni ? `${yeni} YENİ EŞYA KAZANDIN` : 'BU SEFER EŞYA ÇIKMADI'}</h3><div class="sgSo ${n === 1 ? 'tek' : ''}">${R.map((r, i) => kutu(r, 'so', r.k ? `<i class="${r.iade ? 'iad' : 'yeni'}">${r.iade ? `SENDE VAR · +${r.iade} UC` : 'YENİ'}</i>${n === 1 ? `<em>${NADIR[r.sn]}</em>` : ''}` : '<i class="tes">TESELLİ</i>').replace('class="', `style="--g:${i}" class="`)).join('')}</div><p>${top ? `Toplam +${top} UC geri geldi · ` : ''}Bakiye ${sayi(D.uc)} UC</p><footer><button data-tm>TAMAM</button><button data-tk class="gold"><b>${n} ÇEVİR</b><i>${UC}${D.B.fiyat[n]} UC</i></button></footer>`;
     S.querySelector('[data-tm]').onclick = () => { S.remove(); if (acik()) ciz(); }; const tk = S.querySelector('[data-tk]'); tk.classList.toggle('az', D.uc < D.B.fiyat[n]); tk.onclick = () => { if (D.uc < D.B.fiyat[n]) return C.toast(`Yeterli UC yok: ${sayi(D.uc)}/${D.B.fiyat[n]}`); S.remove(); cevir(n); }; }
-  return { sayfa, bakiye, hesap, tazele: cek, D };
+  api = { sayfa, bakiye, hesap, tazele: cek, D, dinle: null }; return api;
 }

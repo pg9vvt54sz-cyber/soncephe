@@ -1,6 +1,6 @@
 /* SON CEPHE – 8v8 arena arayüzü */
 #arK{display:none}body.arena #arK{display:block}
-body.arena #sayac,body.arena #bBag,body.arena #sMed,body.arena #bChute,body.arena #bNvg,body.arena #bLight,body.arena #bUse,body.arena #irt,body.arena .compass b{display:none!important}
+body.arena #sayac,body.arena:not(.ambar) #bBag,body.arena #sMed,body.arena #bChute,body.arena #bNvg,body.arena #bLight,body.arena #bUse,body.arena #irt,body.arena .compass b{display:none!important}
 body.arena #mates .trow:nth-child(n+4){display:none}
 .tn.n5{background:#c58bff!important}.tn.n6{background:#5fe0d6!important}.tn.n7{background:#ff8fb4!important}.tn.n8{background:#d8dde3!important}
 #arU{position:absolute;left:50%;top:calc(35px + var(--sat,0px));transform:translateX(-50%);display:flex;align-items:center;gap:7px;font-family:"Barlow Condensed",Oswald,sans-serif;pointer-events:auto;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;z-index:8;white-space:nowrap}

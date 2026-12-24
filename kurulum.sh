@@ -224,9 +224,12 @@ $DOMAIN {
 	handle {
 		root * $TARGET/web
 		header X-Content-Type-Options nosniff
+		header Referrer-Policy strict-origin-when-cross-origin
 		# Kod 'private': aradaki CDN (Cloudflare vb.) saklamaz ve süresini değiştirmez; yoksa oyuncular güncellemeden sonra saatlerce eski oyunu görür
 		@belge path / *.html
 		header @belge Cache-Control "no-cache, no-transform"
+		header @belge X-Frame-Options SAMEORIGIN
+		header @belge Content-Security-Policy "frame-ancestors 'self'; object-src 'none'; base-uri 'self'"
 		@kod not path / *.html /mj/* /m/* /s/* /img/*
 		header @kod Cache-Control "private, no-cache"
 		@surumlu {
@@ -305,6 +308,8 @@ saglik && echo
 (cd "$TARGET/sunucu" && node yetki.js yoneticiilk Ali) || true
 # özel araçlar ve desenler: yalnız bu adlarla kayıtlı hesaplara, ad başına bir kez. Geri almak: node sunucu/yetki.js ozel al Esma
 (cd "$TARGET/sunucu" && node yetki.js ozelilk Ali Esma) || true
+# ikilide Fatih: yalnız bu adlarla kayıtlı hesaplara, ad başına bir kez. Yeniden vermek: node sunucu/yetki.js fatih Ali ikili
+(cd "$TARGET/sunucu" && node yetki.js fatihilk Ali Esma) || true
 IP="$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
 # Android uygulaması: hazır kabuk + güncel oyun, bu sunucudaki sabit anahtarla imzalanır (arka planda, düşük öncelikle; oyun beklemez). İstemiyorsan: APK=0
 if [ "${APK:-1}" = 1 ] && [ -s "$TARGET/uygulama/kabuk/android.kabuk" ]; then

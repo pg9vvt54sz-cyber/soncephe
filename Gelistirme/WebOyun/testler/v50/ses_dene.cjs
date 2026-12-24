@@ -1,0 +1,9 @@
+// bütün sesler açılıyor mu, atışta farklı kayıtlar ve sürgü sesi çalıyor mu, araçta motor katmanları geliyor mu
+const { chromium } = require('playwright'); setTimeout(() => { console.log('ZAMAN'); process.exit(2); }, 100000); let ok = 0, kl = 0; const K = (a, v, e = '') => { v ? ok++ : kl++; console.log(v ? 'GEÇTİ' : '**KALDI', a, JSON.stringify(e)); };
+(async () => { const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] }), p = await (await b.newContext({ viewport: { width: 640, height: 300 }, serviceWorkers: 'block' })).newPage(); const hata = []; p.on('pageerror', e => hata.push(e.message));
+  await p.goto('http://127.0.0.1:8790/site/test.html#test&silahli'); await p.waitForFunction(() => window.__scL?.state === 'lobby' && __scL.lobby?.rig, null, { timeout: 60000 });
+  const r = await p.evaluate(async () => { const M = await import('./sesler.js'), o = []; const AC = new OfflineAudioContext(1, 44100, 44100); const L = M.TUM; let n = 0; const kotu = []; for (const a of L) { try { const q = await fetch('s/' + a + '.mp3'); const d = await AC.decodeAudioData(await q.arrayBuffer()); if (d.duration > .02) n++; else kotu.push(a); } catch (e) { kotu.push(a); } } return { n, t: L.length, kotu }; });
+  K('bütün ses dosyaları açılıyor', r.n === r.t, r);
+  const s = await p.evaluate(async () => { const S = __scL.SESLER || __scL.ses; return S ? Object.keys(S).slice(0, 20) : null; }); console.log('SESLER', JSON.stringify(s));
+  const t = await p.evaluate(() => { const G = __scL.GUNS; if (!G) return null; return Object.entries(G).filter(([, g]) => g.snd).map(([k, g]) => [k, g.snd, g.cesit]); }); console.log(JSON.stringify(t));
+  K('hata yok', !hata.length, hata.slice(0, 3)); console.log('SONUÇ', ok, kl); await b.close(); process.exit(0); })().catch(e => { console.log('ÇÖKTÜ', e.message.slice(0, 300)); process.exit(1); });

@@ -1,5 +1,5 @@
 // 3 gerçek oyuncu, bekleme alanı: sıra, takip, bırakma, devretme (red / kabul / süre), kötü istekler, ayrılan
-const O = require('../rg/mac_ortak.cjs')('takip45', 8521, { BEKLE_SN: 200, WEB_DIR: '/tmp/claude-0/s/063057783081/scratchpad/v26/w_v45a' }, 95), { K, W, bk, cek } = O; O.G = '/tmp/claude-0/s/063057783081/scratchpad/v46/g/';
+const O = require('../rg/mac_ortak.cjs')('takip45', 8521, { BEKLE_SN: 200, WEB_DIR: '/tmp/claude-0/s/063057783081/scratchpad/v26/' + (process.env.WB || 'w_v49a') }, 95), { K, W, bk, cek } = O; O.G = '/tmp/claude-0/s/063057783081/scratchpad/v46/g/';
 const satir = p => p.evaluate(() => [...document.querySelectorAll('#mates .trow')].sort((a, b) => a.dataset.no - b.dataset.no).map(e => [+e.querySelector('.tn').textContent, e.querySelector('b').textContent, e.querySelector('.tkB')?.textContent || '']));
 const nos = p => p.evaluate(() => document.querySelector('#teamBox .tkNo')?.textContent || '');
 const liste = p => p.evaluate(() => [...document.querySelectorAll('#teamBox .trow')].map(e => ({ y: e.getBoundingClientRect().top, n: +e.querySelector('.tn').textContent, ad: e.querySelector('b').textContent, r: getComputedStyle(e.querySelector('.tn')).backgroundColor })).sort((a, b) => a.y - b.y).map(o => [o.n, o.ad, o.r].join()).join(' | '));

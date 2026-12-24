@@ -7,13 +7,6 @@
 #bolgeT i{position:absolute;left:0;bottom:0;height:2px;background:#5fb0ff;transition:width .25s linear}#bolgeT b{font-weight:700;color:#fff;font-size:1.08em}#bolgeT.darl{background:rgba(176,50,24,.9)}#bolgeT.darl i{background:#ffd06a}
 #bolgeU{top:calc(56px + var(--sat))}
 /* büyük harita: pencere haritanın kendi biçimini alır, kenarda boşluk kalmaz */
-#fullmap{--hw:var(--hk);--hh:var(--hk)}
-#fullmap::before{width:calc(var(--hw) + 8px);height:calc(var(--hh) + 8px)}
-#fullmap canvas{width:var(--hw);height:var(--hh)}
-#fullmap #fmKapat{left:calc(50% + var(--hw)/2 + 12px);top:calc(50% - var(--hh)/2)}
-#fullmap #fmZum{left:calc(50% + var(--hw)/2 + 12px);bottom:calc(50% - var(--hh)/2)}
-#fullmap #fmSil{right:calc(50% + var(--hw)/2 + 12px);bottom:calc(50% - var(--hh)/2)}
-#fullmap #fmNot{bottom:calc(50% - var(--hh)/2 + 8px)}
 /* lobi: arkadaş ve sohbet paneli dar, yüzen kart */
 #lobby>#sosyal{left:calc(var(--sl) + 8px);top:8px;bottom:calc(8px + var(--sab,0px));width:min(332px,calc(var(--vw)*44));border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.5);transform:translateX(calc(-100% - var(--sl) - 60px));transition:transform .28s cubic-bezier(.2,.8,.2,1),visibility 0s .28s}
 #lobby>#sosyal.on{transition:transform .28s cubic-bezier(.2,.8,.2,1)}

@@ -2,6 +2,24 @@
 
 Testler bulut bilgisayarında yapıldı; gerçek telefonda ve gerçek VPS'te denenmedi.
 
+## Sürüm 49
+
+- Kasma (iPhone, Ultra HD): sürüm 48'in telefon ölçümünde Yeşil Vadi'de 24–35 kare/sn; oyunun kare işi yalnız 4,4–6,9 ms, çözünürlük oranı hep 2. Ultra HD hiç kısılmıyordu. Artık kare hızı düşünce en çok 1,6 orana iner (benzetimde 28 → 44 kare/sn; işlemci sınırında tam çözünürlüğe döner). Telefonda ölçülmedi.
+- Ağaç gövdeleri büyük haritalarda çarpışmasızdı; artık oyuncu, bot, mermi ve kamera için katı.
+- Karakterin eli, ayağı ve silahı ince duvardan öbür yana çıkıyordu; duvara yakınken geri çekiliyor (`uzuv.js`).
+- Camdan sarkarak ateş eden yolcunun bir ayağı aracın dışında kalıyordu.
+- Araçta iyileşme butonu çalışmıyordu; şoför ve yolcu için açıldı.
+- Hareketler çarkı açıkken bütün ekranı örtüyor, öteki butonlara basılamıyordu; artık basılan buton çalışır ve çark kapanır (`jest.js`).
+- Envanterde desen listesinden çıkınca başlıkta eski silahın adı kalıyordu.
+- 568–640 piksel genişlikteki ekranlarda lobinin alt sıra yazıları kesiliyordu.
+- Araç görünümü listesinde bütün araçlar bir arada çıkıyordu; artık yalnız binilen aracın kendi görünümleri var.
+- Üçüncü şahısta aracın dışında görünen siyah iç parçalar artık yalnız birinci şahısta çiziliyor.
+- Uçaktan atlarken paketi geciken oyuncuyu sunucu uçağa geri çekebiliyordu; atlama yeri artık uçağın son 4 saniyede geçtiği yoldan bulunuyor.
+- Yokuş ve zıplama arka arkaya geldiğinde dürüst oyuncu çok nadiren geri çekiliyordu; yükselme payı genişletildi (uçma sınırı aynı).
+- Büyük harita açıkken atlama geri sayımı takım satırındaki TAKİP yazısının üstüne geliyordu.
+- Derin iç içe geçmiş bir ileti, aynı maçtaki başkalarının iletilerini düşürebiliyordu (`denetim.js`, `server.js`).
+- Test düzeni: eski regresyon testlerinin bir bölümü (bilgisayar, görme, çentik, lobi, mesaj/takip, arena, oda) sayfaları 45.0-1 paketinden açıyordu. Bu yüzden 46–48 için yazılan bazı regresyon sonuçları o sürümlerin istemcisini denetlememişti. Testler artık derlenen pakete bağlı ve 49 paketiyle yeniden çalıştırıldı.
+
 ## Sürüm 48
 
 - Kasma: iPhone ölçümünde sabit hesabın süresi maç boyunca değişmedi (0,63–0,81 ms), oyunun kare işi 3–6 ms. Yani telefon işlemcisi yavaşlamıyor; sınır büyük olasılıkla ekran kartında. HD'de 53 → 39, Ultra HD'de 31–38 kare/sn.

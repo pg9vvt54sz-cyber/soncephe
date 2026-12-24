@@ -210,6 +210,11 @@ Haritanın planı, geometrisi, işaretleri ve arayüzü bu proje için sıfırda
 | img/ar/ahsap.jpg, ahsap_n.jpg | https://polyhaven.com/a/brown_planks_03 | Rob Tuytel (Poly Haven) | CC0 |
 | img/ar/kiremit.jpg, kiremit_n.jpg | https://polyhaven.com/a/clay_roof_tiles_02 | Amal Kumar (Poly Haven) | CC0 |
 
+## Proje sahibinin verdiği görseller (v49)
+
+Bu dosyalar proje sahibinin verdiği görsellerden kesilip oyuna uyarlandı: çimen, krem sıva, kiremit çatı, taş ve beton yüzeyleri (siva, cati, zemin_cim, tas, beton); Elmas, Taç, As ve Fatih rozetleri; Elmas, Taç, As Hâkimi ve Fatih çerçeveleri (cer4, cer4k) ile sezon plakası (plaka). Yukarıdaki listede aynı adla geçen eski Poly Haven yüzeylerinin yerini alırlar; kabartma haritaları bu görsellerden hesaplandı.
+Yanan "Fatih" yazısı (fatih_alev) kendi üretimimizdir (Oswald yazı tipi + hesaplanan alev).
+
 ## Yazı tipleri
 - Barlow, Barlow Condensed (Jeremy Tribby) ve Oswald (Vernon Adams vd.): SIL Open Font License 1.1, @fontsource paketleri.
 
@@ -288,5 +293,29 @@ LiveKit sunucusu ve istemcisi: Apache 2.0 (`lib/livekit-client.LICENSE`).
 | weathered_planks | https://polyhaven.com/a/weathered_planks | Dario Barresi, Dimitrios Savva | CC0 |
 | weed_plant_02 | https://polyhaven.com/a/weed_plant_02 | Rob Tuytel, Rico Cilliers | CC0 |
 | withered_grass | https://polyhaven.com/a/withered_grass | Charlotte Baglioni | CC0 |
+| dirt | https://polyhaven.com/a/dirt | Charlotte Baglioni | CC0 |
+| dirt_floor | https://polyhaven.com/a/dirt_floor | eye-candy.xyz | CC0 |
+| grass_ground | https://polyhaven.com/a/grass_ground | Charlotte Baglioni | CC0 |
+| asphalt_01 | https://polyhaven.com/a/asphalt_01 | Dario Barresi, Charlotte Baglioni | CC0 |
+| asphalt_06 | https://polyhaven.com/a/asphalt_06 | Jan Martens | CC0 |
 
 Arazi, yollar, yerleşimler, evlerin gövdeleri ve kale (arazi.js, buyuk.js, evler.js ve harita/*.bin): SON CEPHE için kodla üretilmiş özgün çalışmalar.
+
+## Lobi arka planı ve UC sayfası (sürüm 49)
+
+Lobi arka planı (`img/lobi_us.jpg`) SON CEPHE için Blender'da kurulup çizilen özgün bir sahnedir. İçindeki hazır parçalar: gökyüzü `table_mountain_2_puresky`; bitki ve çit modelleri `grass_medium_01`, `grass_medium_02`, `island_tree_01`, `shrub_03`, `tree_small_02`, `modular_chainlink_fence` (https://polyhaven.com, CC0). Uçak enkazı, su kulesi ve spor araba oyunun kendi modelleridir.
+
+UC jetonları, paket görselleri, RP ve Mağaza simgeleri kodla çizilmiş özgün çalışmalardır. UC sayfasındaki karakter oyunun kendi karakteridir. Jetonlardaki yazı tipi: Barlow Condensed (Jeremy Tribby, SIL Open Font License 1.1).
+
+## Ülke bayrakları (sürüm 49)
+
+- Bayrak görselleri (`img/bayrak.webp`): flag-icons 7.9.0, Panayiotis Lipiridis, MIT lisansı. https://github.com/lipis/flag-icons
+- Adresten ülke tablosu (sunucuda `ulke.bin.gz`): "geo-whois-asn-country" (ip-location-db projesi; bölgesel internet kayıt kurumlarının, NRO, ortak verisi), CC BY 4.0. https://github.com/sapics/ip-location-db  Veri oyunun kullandığı küçük bir dosyaya dönüştürülmüştür.
+- Ülke, oyuncunun bağlandığı adresten kendi sunucumuzda bulunur. Adres dışarı gönderilmez ve kaydedilmez; hesapta yalnız iki harfli ülke kodu tutulur.
+
+## Araçlar (sürüm 49)
+
+- Yeni araç modelleri (hiper araba, üstü açık iki araba, üç motosiklet, üç taksi, üç tank): Tripo AI ile SON CEPHE için üretildi, oyuna uyarlandı. Boya desenleri (Alevli, Buzlu, Ay Yıldız, Galaksi Toros; Altın, Lav, Neon Hiper) ve uçak desenleri kodla çizilmiş özgün çalışmalardır.
+- Araç içleri (gösterge, direksiyon, koltuklar): araç ölçülerine göre kodla modellenmiş özgün çalışmalar.
+- Direksiyon ve gidondaki marka simgeleri: simple-icons paketi (simge dosyaları CC0). https://simpleicons.org  Marka adları ve logolar kendi sahiplerinin tescilli markalarıdır; SON CEPHE bu markalarla bağlantılı değildir. Tek ayardan kapatılabilir (`kokpit.js`, `MARKA_ACIK`).
+- Turbo, yol ve görünüm değiştirme sesleri; turbo ışığı ve rüzgâr çizgileri: kodla üretilmiş özgün çalışmalar.

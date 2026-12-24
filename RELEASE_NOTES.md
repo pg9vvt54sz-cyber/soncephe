@@ -1,3 +1,71 @@
+# SON CEPHE 49.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli.**
+
+## Maç
+- İki büyük haritada da alan 7. dakikada daralmaya başlar.
+- Kırmızı bölge: yaklaşık 7 dakikada bir, her seferinde rastgele bir yerde. Haritada ve mini haritada kırmızı daire olarak görünür, 12 saniye uyarıdan sonra bombalar düşer. Can götürür, bayılır; bayılana yeniden isabet ederse öldürür.
+- Ambar: çanta açılır, iki uzun silah taşınır, "Dürbün" butonuyla dürbün değiştirilir.
+- Oyun içi mesaj: sağda küçük kart; takım mesajı ve arkadaş simgeleriyle özel mesaj. Maç bitince takım mesajları silinir, özel mesajlar kalır.
+- Araçta turbo butonu; şoför de yolcu da araç giderken iyileşebilir. Camdan ateş ederken ayaklar aracın dışında kalmaz.
+- Ağaçların gövdesi katı: içine girilmez, arkasına saklanılır. Siper olacak büyük taşlar eklendi. El, ayak ve silah duvarın öbür yanından görünmez.
+- Yeni silah, sürgü, pompa, marş, gaz ve turbo sesleri.
+- Kiremit çatı, krem sıva dış duvar, yeni çimen, taş ve beton yüzeyleri.
+- Alan çemberi 7. dakikaya kadar hiçbir haritada görünmez; başlayınca rastgele bir yerde çıkar. Mini haritanın altındaki sayaç köşede küçük durur, daralma sırasında simgesi ve zemini kırmızı olur.
+- Büyük harita artık ekranın sağ yarısında açılır, solda oyun görünür: yakınlaştırma çubuğu, işaret koyma ve silme, takım işaretleri.
+- Bildir butonu (Ayarlar'ın solunda): hile, küfür ve benzeri nedenlerle oyuncu bildirme. Yönetici bildirimleri görür, oyuncunun profiline bakar, maçını izler, banlar. "Yetkili" rolü yalnız görebilir ve izleyebilir.
+- İkili ve manga maçlarında ateş edilen düşmanın yeri takıma bir kez işaretlenir ("Düşman" + metre); isabet edince uzaklık yazar.
+- Mermi, bomba, sargı ve enerji elle sınırsıza yakın alınır; kendiliğinden toplama sınırları aynı kaldı.
+- Yaklaşık yüzde 60 daha seyrek ağaç.
+
+## Uçak ve atlayış
+- Atlayış 1500 metreden. Önce düz süzülme, aşağı bakınca baş aşağı dalış. Uçakta yalnız ATLA (solda) ve gerekli butonlar görünür; oyun butonları inince gelir.
+- Beş uçak deseni; her maçta sunucu rastgele birini seçer. Uçaktaki en yüksek rütbeli gerçek oyuncunun kartı görünür.
+
+## Silah, bomba, eşya
+- Birinci ve üçüncü şahısta silahlı duruş, sağa sola hareket, zıplama ve sallanma videoya göre yenilendi; silah daha hızlı alınır.
+- Bomba atışı videodaki gibi: elde hazırlama, savurma ve atış çizgisi. Bomba ve sağlık seçimi yukarı açılan ince, yazısız görselli liste.
+- Mermiler yazılı kutularda: 5.56 yeşil, 7.62 kahverengi, ötekiler ayrı renkte. Yerdeki eşyalar daha belirgin; "Yakında" listesi mini haritanın solunda.
+
+## Araçlar
+- Yeni araçlar ve görünümler (Tripo ile üretildi): hiper araba, iki üstü açık araba, üç motosiklet, üç taksi, üç tank.
+- Maç içinde görünüm değiştirme butonu. Her araçta yalnız kendi görünümleri çıkar: sedan 7, spor araba 6, taksi 4, motosiklet 4, zırhlı 4. Değişen görünümü herkes görür.
+- Yeni boya desenleri: Alevli, Buzlu, Ay Yıldız ve Galaksi Toros; Altın, Lav ve Neon Hiper.
+- İki kişilik spor araba haritalarda ayrı bir araç. Askerî kamyon oyundan kalktı.
+- Bütün araçların içi yeniden modellendi: gerçek ölçülü gösterge, direksiyon ve koltuklar; direksiyonda aracın marka simgesi.
+- Turboya basınca aracın kendi renginde kısa alev ve parçacıklar; giderken iki yanda renkli rüzgâr çizgileri. Maçtaki herkes görür.
+
+## Harita
+- Yıkık Şehir ve Yeşil Vadi'de yeni yol, toprak ve çimen; Yeşil Vadi'nin ana yolları asfalt oldu.
+
+## Akıcılık
+- Hareketler çarkı açıkken öteki butonlar da çalışır; çark kendiliğinden kapanır.
+- Gerçek iPhone ölçümünde Ultra HD, Yeşil Vadi'de 24–35 kareye düşüyordu ve çözünürlük hiç kısılmıyordu. Artık kare hızı düşünce Ultra HD de çözünürlüğü geçici olarak biraz kısar (en çok beşte bir), hızlanınca geri açar. Öbür düzeyler değişmedi.
+
+## Rütbe
+- Yeni Elmas, Taç, As ve Fatih rozetleri; yeni Elmas, Taç, As Hâkimi ve Fatih çerçeveleri. Sezon numarası (S1, S2 …) çerçevenin kendi renginde bir plakada.
+- Platin, As ve As Ustası çerçeveleri kalktı: Platin'de Altın, As ve As Ustası'nda Taç çerçevesi görünür.
+- Fatih rütbesindeki oyuncu lobiye koşarak ve takla atarak girer. İsminin altında küçük kırmızı "SNCH S1 Fatih" şeridi vardır. İsimler herkeste beyazdır.
+- Yetki aracı: `node sunucu/yetki.js fatih <ad> tekli|ikili|manga`.
+
+## Lobi
+- Yeni diziliş, daha ince ve net karakterler, hareketsiz yeni arka plan (giriş ekranında da).
+- İsim kutusu diz hizasında: oda sahibi yıldızı, rütbe rozeti, isim, klan satırı. Kendi kutundaki kapı simgesine bir kez basınca odadan çıkılır; menüde ayrılma satırı yoktur.
+- Oyuncunun bağlandığı ülkenin bayrağı lobide isim kutusunda, maçta ismin başında görünür. Ülke, bağlantı adresinden sunucuda bulunur; adres saklanmaz. VPN kullananda VPN'in ülkesi çıkar, botlarda bayrak yoktur.
+- Sol üstte yeni profil ve arkadaş kutusu; sol altta yeni harita kartı ve BAŞLAT. "Takım Bul" ve "Çevrimdışı mod" yazıları kalktı (otomatik takım harita sayfasında).
+- "Ajans" adı "Klan" oldu; klan verileri aynıdır.
+- Envanter yeniden düzenlendi: solda karakter, sağda bölümler, renkli kartlar, arama ve sıralama.
+- Sağ üstte UC bakiyesi, altında RP, Mağaza ve kaydırılabilir etkinlik kartı. RP, Mağaza ve etkinliklerin içeriği henüz yok; dokununca "yakında" yazar.
+
+## UC paketleri
+- Altı paket ve satın alma bonusu (60, 120, 180 UC). Bonuslar yalnız alınan UC ile açılır.
+- **Oyun ödeme almaz, kart bilgisi istemez.** Oyuncunun talebi kodla birlikte yöneticiye gider: Ayarlar › Yönetim › UC talepleri. Yönetici onaylayınca UC hesaba yüklenir.
+- Kart ile ödeme için oyunun sahibinin kendi ödeme kuruluşu hesabı gerekir.
+
+## Güvenlik
+- Sunucuda 14 açık kapatıldı: duvardan vuruş ve bomba, sahte kafa vuruşu, elde olmayan silahla vuruş, uçma ve yerin altına inme, bozuk iletilerle maçı aksatma, istek sınırını aşma ve benzerleri. Düşmanın canı artık istemciye gönderilmez.
+- Kapanmayanlar: duvar arkasındaki düşmanın yeri hâlâ istemciye gider; doğru yöne nişan alan hazır hile programları sunucudan ayırt edilemez.
+
 # SON CEPHE 48.0-1 – Yenilikler
 
 - Karakterler ortamdan belirgin ayrılıyor: kendi renklerinden hafif aydınlık ve uzakta güçlenen kenar ışığı.

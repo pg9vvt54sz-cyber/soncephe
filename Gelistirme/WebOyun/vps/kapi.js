@@ -3,7 +3,7 @@
 import './yatay.js';
 const $ = s => document.querySelector(s), K = $('#kapi'), F = K.querySelector('.kpForm'), HS = window.SC_HS, dur = (t, o) => { $('#kpYazi').textContent = t; K.querySelector('.kpCub i').style.transform = `scaleX(${o})`; };
 const depo = { al: (k, d) => { try { return JSON.parse(localStorage.getItem('sc_' + k)) ?? d; } catch { return d; } }, koy: (k, v) => { try { localStorage.setItem('sc_' + k, JSON.stringify(v)); } catch {} } };
-{ const r = new Image(); r.onload = () => K.querySelector('.ark').classList.add('var'); r.src = 'img/lobi_arka.jpg'; }
+{ const r = new Image(); r.onload = () => K.querySelector('.ark').classList.add('var'); r.src = 'img/lobi_us.jpg'; }
 const GOZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/><path class="ciz" d="M4 20 20 4"/></svg>';
 const alan = (id, yer, tur, oto, ek = '') => `<label class="al"><input id="${id}" type="${tur}" placeholder="${yer}" aria-label="${yer}" autocomplete="${oto}" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="${tur === 'password' ? 72 : 20}" ${ek}>${tur === 'password' ? `<button type="button" class="goz" aria-label="Şifreyi göster" aria-pressed="false">${GOZ}</button>` : ''}</label>`;
 const FORM = {

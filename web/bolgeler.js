@@ -71,7 +71,7 @@ export function bolgelerKur(S) {
     for (const a of [-1, 1]) for (const b of [-1, 1]) { const x = o.x + a * (hw + 9), z = o.z + b * (hl + 9); if (a > 0 && b > 0) continue; direk(x, z, 0, 17, 0.3); kutu('metal', x - 2, x + 2, 15.4, 17.4, z - 0.2, z + 0.2, { ses: 'metal', nm: 1 }); }
     { for (const l of parseller(c, 13, 17)) if (olas(0.55)) ev(l, { style: olas(0.6) ? 'dukkan' : 'apartman', kat: 1 + ri(2), hasar: ra(0.4, 0.85) }); for (let i = 0; i < 9; i++) koyA(olas(0.5) ? 'PatlamisAraba' : 'PH_Ortulu_Araba', o.x1 - 24, o.z0 + 30 + i * 6.5, Math.PI / 2 + ra(-0.15, 0.15), { renk: sec(ARABA_R) });
       const x = o.x + hw + 9, z = o.z + 22; for (let i = 0; i < 5; i++) moloz(x + ra(-4, 4), z + ra(-14, 14), 1.1); yanik(x - 6, z, 16, 0.9); duman(x, z, 4, 44); ates(x - 3, z + 4, 1.8, 0.4); }
-    koy('Helikopter', o.x - 6, o.z - hl * 0.45, 0.9, {}); koyA('AskeriKamyon', o.x + 8, o.z + 10, 0.3, {}); for (let i = 0; i < 6; i++) koy('Kum_Torbasi_Siper_1', o.x + ra(-hw + 5, hw - 5), o.z + ra(-hl + 8, hl - 8), ri(4) * Math.PI / 2, {}); for (let i = 0; i < 4; i++) cadir(o.x - 14 + i * 9, o.z + hl * 0.62, 0);
+    koy('Helikopter', o.x - 6, o.z - hl * 0.45, 0.9, {}); koyA('ZirhliArac', o.x + 8, o.z + 10, 0.3, {}); for (let i = 0; i < 6; i++) koy('Kum_Torbasi_Siper_1', o.x + ra(-hw + 5, hw - 5), o.z + ra(-hl + 8, hl - 8), ri(4) * Math.PI / 2, {}); for (let i = 0; i < 4; i++) cadir(o.x - 14 + i * 9, o.z + hl * 0.62, 0);
     for (let i = 0; i < 18; i++) agac(ra(o.x0 + 3, o.x1 - 3), ra(o.z0 + 3, o.z1 - 3), { kuru: olas(0.3) }); for (let i = 0; i < 7; i++) koyA(olas(0.6) ? 'PatlamisAraba' : 'PH_Ortulu_Araba', o.x0 + 5, o.z0 + 10 + i * 6, Math.PI / 2 + ra(-0.1, 0.1), { renk: sec(ARABA_R) }); }
 
   // gar: istasyon binası, peron, yük sahası

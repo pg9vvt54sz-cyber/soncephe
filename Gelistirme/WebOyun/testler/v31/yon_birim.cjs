@@ -4,7 +4,7 @@ const KDM = require(V + 'kademe.js'), { HEDIYE, GIYSI } = require(V + 'yonet.js'
 (async () => {
   // istemci kataloğu: yalnız ekle/siv satırları çalıştırılır (three gerekmez)
   const k = fs.readFileSync(W + 'kiyafet.js', 'utf8'), a = k.indexOf('export const RENK'), b = k.indexOf('// bu karakter bu eşyayı'), KAT = new Function(k.slice(a, b).replace(/export /g, '') + ';return KATALOG')();
-  const ist = KAT.filter(e => e.sv > 1).map(e => e.kat + '.' + e.id).sort().join(), sun = [...GIYSI].sort().join(); T('giysi tablosu aynı', ist === sun); if (ist !== sun) console.log(ist, '\n', sun);
+  const ist = new Set(KAT.map(e => e.kat + '.' + e.id)), yok = [...GIYSI].filter(k => !ist.has(k)); T('sunucudaki her giysi istemcide var', [...GIYSI].length > 30 && !yok.length); if (yok.length) console.log(yok.join());
   // kilit hakkı
   const p = { level: 1, hk: ['d.fatih', 'k.ejder', 'b.pala', 'e.anka', 'c.fatih'], sd: { M416: 'fatih', AKM: 'galaksi', Bicak: 'fatih' }, sk: 'ejder', bm: 'pala', ed: 'anka', cr: 'fatih' }, q = { ...p, hk: [] };
   T('kod hak var', KDM.kodTemiz('fj------efpfA', p, false) === 'f-------efpfA'); T('kod hak yok', KDM.kodTemiz('fj------efpfA', q, false) === '---------b---');

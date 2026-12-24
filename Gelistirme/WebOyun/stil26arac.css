@@ -1,7 +1,7 @@
 /* v26: araç kontrolleri, hız/can göstergesi, garaj */
 body:not(.aracta):not(.edArac) .arc,body.editing:not(.edArac) .arc{display:none!important}body.aracta .arc{display:grid}
 /* şoförde bütün piyade butonları ve joystick gizli; yolcuda ateş, nişan, şarjör, dürbün kalır */
-body.a-sof:not(.editing) #hud .tb:not(.arc),body.a-sof:not(.editing) #hud .ws,body.a-sof:not(.editing) #hud .qs,body.aracta:not(.editing) #joy,body.aracta:not(.editing) #kosCiz,body.aracta:not(.editing) #bUse,body.aracta:not(.editing) #pick{display:none!important}
+body.a-sof:not(.editing) #hud .tb:not(.arc),body.a-sof:not(.editing) #hud .ws,body.a-sof:not(.editing) #hud .qs:not(#sMed),body.aracta:not(.editing) #joy,body.aracta:not(.editing) #kosCiz,body.aracta:not(.editing) #bUse,body.aracta:not(.editing) #pick{display:none!important}
 body.a-yol:not(.editing) #bJump,body.a-yol:not(.editing) #bCrouch,body.a-yol:not(.editing) #bProne,body.a-yol:not(.editing) #bLeanL,body.a-yol:not(.editing) #bLeanR,body.a-yol:not(.editing) #bKnife,body.a-yol:not(.editing) #bAuto,body.a-yol:not(.editing) #bCam,body.a-yol:not(.editing) #sNade,body.a-yol:not(.editing) .arcS{display:none!important}
 .tb.arcO{border-radius:16px;background:linear-gradient(180deg,rgba(26,31,36,.60),rgba(12,15,18,.52));border:1.5px solid rgba(255,255,255,.42)}.tb.arcO .ic{width:56%;height:56%}.tb.arcO::after{border-radius:18px;inset:-8px}
 .tb.arcO.on,.tb.arc.on{background:rgba(242,178,50,.42);border-color:var(--altin,#f2b632);color:#fff4d4;transform:scale(.96)}

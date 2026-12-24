@@ -1,0 +1,29 @@
+// SON CEPHE – takımda "Düşman" işareti ve vurunca metre yazısı.
+// İşaret düşmanın o andaki yerine bir kez konur ve orada durur (kişiyi takip etmez), 8 sn sonra söner. Aynı düşman 3 sn'de bir yenilenir; oyuncu başına en çok 3 işaret olur.
+// Çevrim içi maçta işareti yalnız sunucu verir (mac.js dusIsr): bu dosya gelen işareti çizer ve "nişangâhım düşmanın üstündeyken ateş ettim" bildirimini gönderir.
+export const SURE = 8, ARA = 3, ENCOK = 3, SONUK = 1.4;
+const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6 22.400 12 12 22.400 1.600 12Z" fill="#e5231b" stroke="#fff" stroke-width="1.700" stroke-linejoin="round"/><path d="M10.700 6.300h2.600l-.42 7h-1.760zM10.750 15.200h2.500v2.500h-2.500z" fill="#fff"/></svg>';
+export function dusmanKur(C) { // C: THREE, camera, $, GOS, units, player(), state(), MC, takimli() (çevrimdışı), olay(...), ben(), isin(o, d, en), gorur(a, b), menzil()
+  const L = [], kok = document.createElement('div'); kok.id = 'dusK'; C.$('etiketler').append(kok); const an = () => performance.now(), son = new Map(); let mt = null, mtT = 0, bilT = -9e9;
+  const kaldir = q => { q.e.remove(); L.splice(L.indexOf(q), 1); };
+  // i: düşman, by: gören oyuncu
+  function ekle(i, by, x, y, z) { if (![x, y, z].every(Number.isFinite)) return; for (const q of [...L]) if (q.i === i) kaldir(q); const O = L.filter(q => q.by === by); if (O.length >= ENCOK) kaldir(O[0]); const e = document.createElement('div'); e.className = 'dusI'; e.innerHTML = SVG + '<b>Düşman</b><span></span>'; e._ = {}; kok.append(e); L.push({ i, by, x, y, z, t: an(), e, m: -1 }); }
+  const sil = i => { for (const q of [...L]) if (q.i === i) kaldir(q); };
+  function temizle() { for (const q of [...L]) kaldir(q); son.clear(); if (mt) mt.className = 'vurM'; }
+  function guncelle() { if (!L.length) return; const p = C.player(), n = an(), acik = (C.state() === 'game' || C.state() === 'spec') && p, ben = C.state() === 'spec' && C.GOS.izlenen?.rig.root.position || p?.pos;
+    for (const q of [...L]) { const y = (n - q.t) / 1000; if (y >= SURE) { kaldir(q); continue; } if (!acik) continue; const m = Math.round(Math.hypot(q.x - ben.x, q.y - ben.y, q.z - ben.z)); if (m !== q.m) { q.m = m; q.e.querySelector('span').textContent = m + ' m'; } const o = y > SURE - SONUK ? (SURE - y) / SONUK : 1; if (o !== q.o) { q.o = o; q.e.style.opacity = o.toFixed(2); } C.GOS.yerlestir(q.e, q.x, q.y + 2.15, q.z); } }
+  // mini harita (mm) ve büyük harita: aynı baklava; büyük haritada adı da yazar
+  function harita(g, tx, tz, aci, b, mm) { if (!L.length) return; const n = an(), p = C.player()?.pos, M = g.canvas.width * .42, kenar = (X, Z) => { const u = Math.hypot(X, Z); return mm && u > M ? [X * M / u, Z * M / u] : [X, Z]; }, adli = []; for (const q of [...L].reverse()) { const y = (n - q.t) / 1000; if (y >= SURE) continue; let [X, Z] = kenar(tx(q.x), tz(q.z)); const r = mm ? 17 : 8.5 * b; let ust = false;
+      if (p) { const x0 = tx(p.x), z0 = tz(p.z), dx = X - x0, dz = Z - z0, d = Math.hypot(dx, dz), en = mm ? 47 : 23 * b; ust = dz <= 0; if (d < en) { X = x0 + (d > .01 ? dx / d : 0) * en; Z = z0 + (d > .01 ? dz / d : -1) * en; } } // numaranın altında kalmasın: yönü aynı, çok yakındaysa biraz dışarıda
+      g.save(); g.globalAlpha = y > SURE - SONUK ? (SURE - y) / SONUK : 1; g.translate(X, Z); g.rotate(-aci); g.beginPath(); g.moveTo(0, -r); g.lineTo(r, 0); g.lineTo(0, r); g.lineTo(-r, 0); g.closePath(); g.lineJoin = 'round'; g.lineWidth = r * .46; g.strokeStyle = 'rgba(8,11,14,.85)'; g.stroke(); g.lineWidth = r * .2; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#e5231b'; g.fill(); g.fillStyle = '#fff'; g.fillRect(-r * .11, -r * .52, r * .22, r * .62); g.fillRect(-r * .12, r * .24, r * .24, r * .24);
+      if (!mm && !adli.some(a => Math.hypot(a[0] - X, a[1] - Z) < 48 * b)) { adli.push([X, Z]); const s = 11.5 * b; g.font = `700 ${s}px "Barlow Condensed",Arial,sans-serif`; g.textAlign = 'center'; g.textBaseline = ust ? 'bottom' : 'top'; const yy = r * (ust ? -1.25 : 1.25); g.lineWidth = s * .28; g.strokeStyle = 'rgba(8,11,14,.85)'; g.strokeText('Düşman', 0, yy); g.fillText('Düşman', 0, yy); } g.restore(); } }
+  // vurunca: isabet işaretinin yanında kısa metre yazısı
+  function metre(m) { if (!(m > 0)) return; mt ||= C.$('vurM'); if (!mt) return; const t = Math.round(m) + ' m'; if (mt.textContent !== t) mt.textContent = t; mt.className = 'vurM on'; clearTimeout(mtT); mtT = setTimeout(() => { mt.className = 'vurM'; }, 1000); }
+  // çevrimdışı maç: isabet burada bilinir; takım varsa öbür cihazlara da gider
+  function yerel(u) { const i = C.units.bots.indexOf(u), n = an(); if (i < 0 || !u.alive || !C.takimli() || n - (son.get(i) ?? -9e9) < ARA * 1000) return; son.set(i, n); const p = u.pos; ekle(i, C.ben(), p.x, p.y, p.z); C.olay('di', i, p.x, p.y, p.z); }
+  function isabet(u, m) { metre(m); if (!C.MC.acik) yerel(u); }
+  // ateş anında nişangâh bir düşmanın üstündeyse (mermi boşa gitse de): çevrim içinde sunucuya sorulur
+  function ates(o, d) { const n = an(); if (n - bilT < 1000 || (C.MC.acik ? !/^(ikili|manga)$/.test(C.MC.B?.mod) : !C.takimli())) return; const en = Math.min(440, C.menzil()); let hd = null, ed = en; for (const u of C.units.bots) { if (!u.alive || u.team === 'oyuncu' || !u.rig.root.visible) continue; const p = u.pos, x = p.x - o.x, y = p.y + (u.stance === 2 ? .3 : 1) - o.y, z = p.z - o.z, t = x * d.x + y * d.y + z * d.z; if (t < 2 || t > ed) continue; if (Math.hypot(x - d.x * t, (y - d.y * t) * .5, z - d.z * t) < .42 + t * .004) { hd = u; ed = t; } }
+    if (!hd || !C.gorur(o, hd)) return; const i = C.MC.acik ? hd.i : C.units.bots.indexOf(hd); if (L.some(q => q.i === i && n - q.t < ARA * 1000)) return; bilT = n; C.MC.acik ? C.MC.m({ k: 'dis', i }) : yerel(hd); }
+  return { L, ekle, sil, temizle, guncelle, harita, metre, isabet, ates };
+}

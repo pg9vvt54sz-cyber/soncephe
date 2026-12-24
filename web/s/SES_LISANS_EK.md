@@ -90,6 +90,29 @@ CC BY lisanslı sesler kullanıldığı sürece aşağıdaki metin oyunun "Emeğ
 
 Lisans metinleri: https://creativecommons.org/licenses/by/3.0/ , https://creativecommons.org/licenses/by/4.0/ , https://creativecommons.org/publicdomain/zero/1.0/
 
+## Sürüm 49: yeni ve yenilenen sesler
+
+Bu tablodaki dosyalar için yukarıdaki eski satırların yerine bu satırlar geçerlidir. Atışların açık arazi yankısı kayda sonradan eklendi (kendi işlememiz).
+
+| Dosya (.mp3) | Tür | Kaynak adı | Yapan | Adres | Lisans | Yapılan düzenleme |
+|---|---|---|---|---|---|---|
+| ates_m416, _2, _3 | katmanlı düzenleme | The Free Firearm Sound Library: AR-15 / D_31, D_32 (yakın) + D_23, D_24 (orta mesafe) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_m16, _2, _3 | katmanlı düzenleme | aynı kitaplık: AR-15 / D_30, D_31 + D_23, D_24 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_aug, _2, _3 | katmanlı düzenleme | aynı kitaplık: AR-15 / D_30, D_31, D_32 + D_24, D_25 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_akm, _2, _3 | katmanlı düzenleme | aynı kitaplık: AK-47 / C_25, C_28 + C_31P | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_groza, _2, _3 | katmanlı düzenleme | aynı kitaplık: AK-47 / C_25, C_28 + C_31P (hız 0,88) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_makineli, _2, _3 | katmanlı düzenleme | aynı kitaplık: Mosin Nagant 7.62x54 / M_19, M_21 + N_28, AK-47 / C_31P | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_keskin, _2 | katmanlı düzenleme | aynı kitaplık: Tikka T3 / W_27, W_29 + W_28 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_awm, _2 | katmanlı düzenleme | aynı kitaplık: Springfield 1917 / B_24 ve Tikka T3 / W_26 + W_28 (hız 0,82) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_pompali, _2 | katmanlı düzenleme | aynı kitaplık: Benelli Nova / O_21P + N_28 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_tabanca, _2, _3 | katmanlı düzenleme | aynı kitaplık: Walther PPQ / X_39P + X_41 | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| ates_vz61, _2, _3 | katmanlı düzenleme | yukarıdaki ates_vz61 kaydından (Carl Gustav M45) üç ayrı hız | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| surgu | katmanlı düzenleme | aynı kitaplık: D_14, D_10, D_13 (mekanizma sesleri) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| pompa | katmanlı düzenleme | aynı kitaplık: D_10, D_13 (mekanizma sesleri) | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
+| araba_gaz (döngü) | gerçek | Racing car engine sound loops: loop_0 | qubodup (asıl kayıt: pdsounds, kamu malı) | https://opengameart.org/content/racing-car-engine-sound-loops | CC0 1.0 | uzatılmış döngü, egzoz bası |
+| arac_mars | gerçek | Car engine start up 02: engine_start_up_01 | yükleyenin adı kaynak sayfasında | https://opengameart.org/content/car-engine-start-up-02 | CC0 1.0 | alt kesim, seviye |
+| turbo, yol_ses, arac_gor | sentez | Kendi üretimimiz (gürültüden; kayıt değil) | SON CEPHE | – | kendi üretimimiz | turbo ıslığı; yol ve rüzgâr uğultusu; araç görünümü değişim sesi |
+
 ## Lisans nasıl doğrulandı
 
 - **OpenGameArt**: her paketin kendi sayfasındaki lisans alanı okundu.

@@ -4,8 +4,10 @@ import android.graphics.Rect;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Display;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -18,8 +20,15 @@ public class MainActivity extends BridgeActivity {
         bridgeBuilder.setRouteProcessor(new KaynakYolu(getFilesDir())); // güncellenen dosyalar uygulama klasöründen okunur
         registerPlugin(ApkKur.class); // uygulamanın kendisini yenileme (APK)
         super.onCreate(savedInstanceState);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) { // çentikli ekranda da kenardan kenara: çentik yanında sistem şeridi kalmaz
+            WindowManager.LayoutParams a = getWindow().getAttributes();
+            a.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(a);
+        }
         tamEkran();
         yuksekHiz();
+        // klavye kapanınca, izin penceresinden dönünce ya da telefon çubukları geri açınca yeniden gizlenir
+        ViewCompat.setOnApplyWindowInsetsListener(getWindow().getDecorView(), (v, i) -> { cubukBak(i); return ViewCompat.onApplyWindowInsets(v, i); });
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) { // kenardan başlayan parmak "geri" sayılmasın
             View kok = getWindow().getDecorView();
             kok.addOnLayoutChangeListener((v, l, t, r, b, el, et, er, eb) -> v.setSystemGestureExclusionRects(Collections.singletonList(new Rect(0, 0, r - l, b - t))));
@@ -30,6 +39,24 @@ public class MainActivity extends BridgeActivity {
     public void onWindowFocusChanged(boolean odakta) {
         super.onWindowFocusChanged(odakta);
         if (odakta) { tamEkran(); yuksekHiz(); }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        tamEkran();
+    }
+
+    // Her yeni dokunuşta: çubuklar kalıcı olarak açık kalmışsa gizlenir (kısa süre görünen çubuk "açık" sayılmaz, kendi kendine kapanır)
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent e) {
+        if (e.getActionMasked() == MotionEvent.ACTION_DOWN) cubukBak(ViewCompat.getRootWindowInsets(getWindow().getDecorView()));
+        return super.dispatchTouchEvent(e);
+    }
+
+    private void cubukBak(WindowInsetsCompat i) {
+        if (i == null || !hasWindowFocus() || i.isVisible(WindowInsetsCompat.Type.ime())) return; // yazı yazılırken klavyeye karışılmaz
+        if (i.isVisible(WindowInsetsCompat.Type.statusBars()) || i.isVisible(WindowInsetsCompat.Type.navigationBars())) getWindow().getDecorView().post(this::tamEkran);
     }
 
     // Oyunda parmak kenardan kayınca bildirim perdesi inmesin: çubuklar gizli kalır, ilk kaydırışta yalnız kısa süre görünüp kaybolur

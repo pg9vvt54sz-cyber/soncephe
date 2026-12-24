@@ -69,6 +69,35 @@ class OyunGorunumu: CAPBridgeViewController {
         return .all
     }
 
+    // false kalmalı: true olursa iOS yukarıdaki korumayı alt kenarda yok sayar, ana ekran çizgisi tek kaydırışta çalışır
+    override var prefersHomeIndicatorAutoHidden: Bool {
+        return false
+    }
+
+    override var prefersStatusBarHidden: Bool {
+        return true
+    }
+
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        kenarKoru()
+        NotificationCenter.default.addObserver(self, selector: #selector(kenarKoru), name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(kenarKoru), name: UIResponder.keyboardDidHideNotification, object: nil)
+    }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        NotificationCenter.default.removeObserver(self, name: UIApplication.didBecomeActiveNotification, object: nil)
+        NotificationCenter.default.removeObserver(self, name: UIResponder.keyboardDidHideNotification, object: nil)
+    }
+
+    // iOS kenar korumasını uygulamaya dönünce ve klavye kapanınca unutabiliyor: yeniden sorması istenir
+    @objc private func kenarKoru() {
+        setNeedsUpdateOfScreenEdgesDeferringSystemGestures()
+        setNeedsUpdateOfHomeIndicatorAutoHidden()
+        setNeedsStatusBarAppearanceUpdate()
+    }
+
     // Telefon belleği azalınca oyuna haber verilir; oyun kullanmadığı model ve dokuları bırakır
     override func capacitorDidLoad() {
         super.capacitorDidLoad()

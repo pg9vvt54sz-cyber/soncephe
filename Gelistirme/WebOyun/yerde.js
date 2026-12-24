@@ -1,11 +1,20 @@
-// Yerdeki eşyalar: yaklaşınca görseli ve adıyla listelenir, dokununca (PC'de F: ilk satır) alınır. Kendiliğinden alınanlar kısa süre "alındı" diye görünür.
-export function yerdeKur(C) { // C: $, ad(k), gorsel(k), renk(k), al(l), tekrar(n), dokunmatik
-  const kok = C.$('pick'), alinan = []; let son = '', L = [];
-  const satir = (l, ek) => { const k = l.kind, m = k.startsWith('m_'), [ad, tur] = C.ad(k).split(' · '), g = C.gorsel(k); return `<button class="yrS${ek || ''}" ${ek ? '' : `data-y="${l.id}"`} style="--yr:${C.renk(k)}">${g ? `<img src="${g}" alt="" draggable="false">` : ''}<span><b>${ad}</b>${tur || m ? `<small>${m ? '× ' + (l.n || 1) : tur}</small>` : ''}</span>${ek ? '<em>ALINDI</em>' : ''}</button>`; };
-  function guncelle(Y) { const n = performance.now(); while (alinan.length && alinan[0].t < n) alinan.shift(); L = Y.length > 1 ? Y.sort((a, b) => a._d - b._d).slice(0, 5) : Y.slice(); const k = L.map(l => l.id + ':' + (l.n || 1)).join() + '|' + alinan.map(a => a.no).join(); if (k === son) return; son = k;
-    if (!L.length && !alinan.length) { kok.style.display = 'none'; kok.textContent = ''; return; } kok.innerHTML = (C.dokunmatik ? '' : L.length ? '<i class="yrF">F: al</i>' : '') + L.map(l => satir(l)).join('') + alinan.map(a => satir(a, ' al')).join(''); kok.style.display = 'flex'; }
-  let no = 0; const alindi = l => { alinan.push({ kind: l.kind, n: l.n, no: ++no, t: performance.now() + 1500 }); if (alinan.length > 3) alinan.shift(); };
-  const bas = e => { const b = e.target.closest('[data-y]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const l = L.find(q => String(q.id) === b.dataset.y); if (l) C.al(l); };
-  kok.addEventListener('pointerdown', bas); kok.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
-  return { guncelle, alindi, gizle() { if (son !== '') { son = ''; L = []; alinan.length = 0; kok.style.display = 'none'; kok.textContent = ''; } } };
+// Yakındaki eşyalar: mini haritanın solunda "Yakında" listesi. İşe yarayanlar sarı, ötekiler açık renk karttır; dokununca (PC'de F: ilk satır) alınır.
+// ✕ listeyi, yeni bir eşyaya yaklaşana kadar gizler. Alınan her şey üstte kısa süre "… aldın" diye yazar.
+export function yerdeKur(C) { // C: $, ad(k), gorsel(k), renk(k), alt(k), oner(l), al(l), dokunmatik
+  const kok = C.$('pick'), ust = C.$('aldin'), alinan = []; let son = '', L = [], kap = null, sonU = '';
+  const satir = l => { const k = l.kind, m = k.startsWith('m_'), [ad] = C.ad(k).split(' · '), g = C.gorsel(k), a = C.alt(k), n = m ? l.n || 1 : 0; return `<button class="yrS${l._o ? ' on' : ''}" data-y="${l.id}" style="--yr:${C.renk(k)}">${g ? `<img src="${g}" alt="" draggable="false">` : '<img alt="">'}<span><b>${ad}</b>${a ? `<small>${a}</small>` : ''}</span>${n ? `<em>${n}</em>` : ''}</button>`; };
+  function yaz() { const n = performance.now(); while (alinan.length && alinan[0].t < n) alinan.shift(); const k = alinan.map(a => a.no).join(); if (k === sonU) return; sonU = k; ust.innerHTML = alinan.map(a => `<i><b>${a.ad}</b>${a.n > 1 ? ' ×' + a.n : ''} aldın</i>`).join(''); }
+  const sakla = () => { if (son !== '') { son = ''; kok.style.display = 'none'; kok.textContent = ''; } };
+  function guncelle(Y) { yaz(); if (!Y.length) { L = []; kap = null; return sakla(); } if (kap) { if (Y.every(l => kap.has(l.id))) { L = []; return sakla(); } kap = null; }
+    for (const l of Y) l._o = C.oner(l) ? 1 : 0; Y.sort((a, b) => a._d - b._d); /* oyunda ilk satır en yakındaki eşya sayılır */ L = Y.slice(0, 12).sort((a, b) => b._o - a._o || a._d - b._d); if (Y.length > 1 && son && L.length === (son.match(/;/g) || []).length) { /* sıra titremesin: küme aynıysa eski sıra korunur */ const e = son.split(';').map(s => s.split(':')[0]), y = new Set(e); if (L.every(l => y.has(String(l.id)))) L.sort((a, b) => b._o - a._o || e.indexOf(String(a.id)) - e.indexOf(String(b.id))); }
+    const k = L.map(l => l.id + ':' + (l.n || 1) + ':' + l._o + ';').join(''); if (k === son) return; const kay = kok.querySelector('.yrL')?.scrollTop || 0; son = k; kok.innerHTML = `<div class="yrB"><u>Yakında:${C.dokunmatik ? '' : ' <i>F ile al</i>'}</u><button class="yrX" aria-label="Kapat">✕</button></div><div class="yrL">${L.map(satir).join('')}</div>`; kok.style.display = 'flex'; if (kay) kok.querySelector('.yrL').scrollTop = kay; }
+  let no = 0; const alindi = l => { const ad = C.ad(l.kind).split(' · ')[0], n = l.kind.startsWith('m_') ? l.n || 1 : 1, s = alinan.at(-1); if (s && s.ad === ad && s.t - performance.now() > 1200) { s.n += n; s.no = ++no; s.t = performance.now() + 1600; } else alinan.push({ ad, n, no: ++no, t: performance.now() + 1600 }); if (alinan.length > 2) alinan.shift(); yaz(); };
+  const al = b => { const l = L.find(q => String(q.id) === b.dataset.y); if (l) C.al(l); }; let tut = null;
+  // liste kaymıyorsa basar basmaz alınır; uzun listede parmak kaydırabilsin diye bırakınca alınır
+  kok.addEventListener('pointerdown', e => { const x = e.target.closest('.yrX'), b = e.target.closest('[data-y]'); if (!x && !b) return; e.preventDefault(); e.stopPropagation(); if (x) { kap = new Set(L.map(l => l.id)); for (const l of L) kap.add(l.id); L = []; return sakla(); } const li = kok.querySelector('.yrL'); if (e.pointerType === 'mouse' || li.scrollHeight <= li.clientHeight + 2) return al(b); tut = { id: e.pointerId, y: e.clientY, x: e.clientX, s: li.scrollTop, li, b, git: 0 }; });
+  const oy = C.nokta || (e => ({ x: e.clientX, y: e.clientY })); let y0 = 0; kok.addEventListener('pointerdown', e => { if (tut) y0 = oy(e).y; });
+  addEventListener('pointermove', e => { if (!tut || e.pointerId !== tut.id) return; const d = oy(e).y - y0; if (Math.abs(d) > 8) tut.git = 1; if (tut.git) tut.li.scrollTop = tut.s - d; });
+  for (const o of ['pointerup', 'pointercancel']) addEventListener(o, e => { if (!tut || e.pointerId !== tut.id) return; const t = tut; tut = null; if (o === 'pointerup' && !t.git) al(t.b); });
+  kok.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); });
+  return { guncelle, alindi, liste: () => L, gizle() { kap = null; L = []; alinan.length = 0; yaz(); sakla(); } };
 }

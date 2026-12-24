@@ -44,6 +44,8 @@ export function jestKur(C) { const { $ } = C, k = document.createElement('div');
   // maçta her kare: hareket, ateş, zıplama, hasar keser. true: hareket sürüyor
   A.adim = (p, dt, kes) => { const e = p.jest; if (!e) return false; e.t += dt; if (kes || e.t >= e.T || !A.olur(p) || p.hp < (e.hp ??= p.hp)) { p.jest = null; p.fpp = e.fpp; return false; } return true; };
   let uz = null; A.uzak = (gid, je, r) => { if (!je || !r) return; uz ||= new Map(); const e = uz.get(gid); if (e === je[1]) return; uz.set(gid, je[1]); if (e === undefined && je[1] > 1) return; const i = je[0] | 0; if (JEST[i] && r.clips[JEST[i][0]]) { A.oynat(r, i); r.jeT = A.sure(r, i); } };
+  // çark açıkken öteki butonlar çalışır: çarkın dışına basınca çark kapanır, basılan yer yine işini yapar
+  document.addEventListener('pointerdown', e => { if (A.acik && performance.now() - acT > 120 && !e.target.closest?.('.jeC,#bJest,#lbJest')) A.ac(false); }, true);
   k.addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); if (performance.now() - acT < 120) return; const b = e.target.closest('.jeB'); if (b) return A.yap(+b.dataset.i); if (e.target === k || e.target.closest('.jeK')) A.ac(false); });
   k.addEventListener('click', e => { if (e.detail === 0) { const b = e.target.closest('.jeB'); b ? A.yap(+b.dataset.i) : e.target.closest('.jeK') && A.ac(false); } }); // klavye ve ekran okuyucu
   for (const t of ['touchstart', 'touchend']) k.addEventListener(t, e => e.stopPropagation(), { passive: true });

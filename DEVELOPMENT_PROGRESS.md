@@ -442,6 +442,16 @@ Tamamlandı: kendiliğinden silah alma, aynı silahtan iki tane, birleşik ölü
 ## Sürüm 44
 Tamamlandı: özel oda sistemi (`oda.js`, `odaui.js`), 4'e 4 Ambar haritası (`ambarplan.js`, `ambar.js`, `ambarmac.js`), mini haritada uçak yolu (`rota.js`) ve belirgin alan çizgileri, yavaşlatılmış botlar, sabit sol üst satırlar, iyileştirme seçme oku (`iyisec.js`), tek mesaj satırı, gece sıfırlanan Global sohbet, sormadan ayrılma. Ambar kendi kodumuz ve oyunun mevcut dokularıyla yapıldı; Tripo kredisi harcanmadı.
 
+## Sürüm 49
+
+Kırmızı bölge (`sunucu/kirmizi.js`, `kirmizi.js`), 7. dakikada başlayan alan, Ambar'da çanta ve dürbün, sağda mesaj kartı, turbo ve araçta iyileşme, katı ağaçlar ve siper taşları, yeni yüzeyler ve sesler, yeni rozet ve çerçeveler (sezon plakalı), Fatih girişi (`fatihgir.js`), yeni lobi, envanter ve isim kutuları, UC paketleri (`sunucu/uc.js`, `uc.js`: talep → yönetici onayı → yükleme), RP, Mağaza ve etkinlik yer tutucuları. 
+
+Aynı sürümün ikinci yarısı: ülke bayrağı (`sunucu/ulke.js`, `ulke.bin.gz`, `bayrak.js`), sağ yarıda açılan büyük harita (`harita.js`), videoya göre silahlı duruş ve hareket (`ince.js`, `salin.js`, `kavrama.js`), yerde ve kutuda mermiler (`yerde.js`, `kovan.js`), bomba atışı (`bombaat.js`) ve yukarı açılan seçim listeleri (`iyisec.js`), 7. dakikaya kadar gizli alan, yeni yol ve zemin (`yol.js`), 1500 m atlayış ve uçak ekranı (`ucakui.js`, `sunucu/ucak.js`), bildirme ve yetkili rolü (`bildir.js`, `sunucu/bildir.js`), düşman işareti (`dusman.js`), seyrek ağaç (`arazi.js`), birbirinden bağımsız dokunuş (`dokun.js`), maç içi denetim (`sunucu/denetim.js`), araçlar: sınıflar ve boya desenleri (`arac.js`), görünüm seçme (`aracsec.js`), ölçüden üretilen iç mekân (`kokpit.js`), turbo izi ve rüzgâr (`turboiz.js`).
+
+Tripo ile araçlar üretildi (hiper araba, iki üstü açık araba, üç motosiklet, üç taksi, üç tank) ve sıradaki sürümün on silahı hazırlandı; harcama yayımlanan en yüksek fiyata göre üst sınır olarak kredi defterinde. Askerî kamyon oyundan çıkarıldı, kaynağı duruyor. Bu değişiklikler Unity projesinde yok.
+
+Açık işler: iPhone'da ekran kartı yükü; iPhone'da üst kenar kaydırma koruması (yeni Mac derlemesi gerekir); RP, Mağaza ve etkinlik içerikleri; gerçek ödeme bağlantısı; sürüm 50: on yeni silah, silah desenleri ve efektleri, dürbün görünümleri.
+
 ## Sürüm 48
 
 Karakter belirginliği, canlı görme renkleri, haritada iri takım numaraları + bakış konisi, kalın alan çizgisi, uyarlamalı çözünürlük düzeltmesi. Açık iş: iPhone'da ekran kartı yükü.
