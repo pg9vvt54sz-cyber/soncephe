@@ -165,7 +165,7 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap; golgeTuru(renderer, TOUCH);
 let kaliteB = { olcek: 1, golge: 1 }, detayK = 0;
 function mesafeAyar() {
   const lv = gfxDuzey(), mobil = TOUCH && gfxCtx === 'savas';
-  SEHIR.mesafe?.(mesafeOrani(DUZEY[lv].uzak, mobil && lv < 2, mobil ? detayK : 0, isiK));
+  SEHIR.mesafe?.(mesafeOrani(DUZEY[lv].uzak, mobil && (lv < 2 || kalite.koruma), mobil ? detayK : 0, isiK));
 }
 function oranAyarla(pr) {
   // Three.js aynı değerle de çizim yüzeyini baştan boyutlandırır.
@@ -174,7 +174,7 @@ function oranAyarla(pr) {
 let sonIs = 0, isiK = 0, isiT = 0; const ISI = new Isi(k => { isiK = k; mesafeAyar(); }, { al: () => { try { return localStorage.getItem('sc_isi0'); } catch { return 0; } }, koy: v => { try { localStorage.setItem('sc_isi0', v); } catch {} } });
 const TEMPO = new Tempo(); let sonDok = 0, sonGun = 0; for (const t of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'resize']) addEventListener(t, () => { sonDok = performance.now(); }, { passive: true, capture: true });
 const sayfaOrter = () => { if (!SAYFA?.acik || SAYFA.acik === 'prof') return false; const c = $('sayfa')?.classList; return !!c && c.contains('on') && !c.contains('onz'); }; // 3B önizlemesi olmayan sayfa sahneyi bütünüyle örter
-const kalite = new Kalite(b => { kaliteB = b; if (gfxCtx === 'savas') oranAyarla(pikselOran(prSinir(), b.olcek)); }, TOUCH ? k => { detayK = k; mesafeAyar(); } : null);
+const kalite = new Kalite(b => { kaliteB = b; if (gfxCtx === 'savas') oranAyarla(pikselOran(prSinir(), b.olcek)); }, TOUCH ? k => { detayK = k; mesafeAyar(); golgeAyar(); } : null);
 // Otomatik düzey: cihazın ekran kartı, belleği ve çekirdeğine göre (denemelerde en yüksek; ?oto ile gerçek algılama)
 const CIHAZ = cihazDuzey(cihazBilgi(renderer.getContext(), TOUCH)); CIHAZ.ios = /iPhone|iPad|iPod/.test(navigator.userAgent); if (TEST && !location.search.includes('oto')) CIHAZ.d = CIHAZ.bas = ULTRA;
 // Eski kayıtta elle seçilmiş en yüksek FPS ile varsayılan aynı görünür. Kayıtlı seçimi koru.
@@ -186,11 +186,17 @@ const prSinir = () => DUZEY[gfxDuzey()].pr, kisilir = () => !!DUZEY[gfxDuzey('sa
 // uyarlama en çok buraya kadar iner: görüntü bulanıklaşmaz. Kullanıcının seçtiği grafik düzeyi hiçbir zaman kendiliğinden değişmez.
 function pikselOran(pr, olcek) { const t = Math.min(devicePixelRatio, pr) * (window.SC_COZ || 1); /* SC_COZ: Windows uygulamasında seçilen çözünürlük (pencere.js) */ return Math.max(t * (gfxCtx === "savas" && TEMPO.hal === 3 ? Math.min(olcek, .72) : olcek), Math.min(t, oranSiniri(gfxDuzey('savas'), TOUCH, TEMPO.hal === 2 && !kaliteB.derin, !!kaliteB.derin))); }
 renderer.shadowMap.autoUpdate = false; stilBagla(renderer);
+function golgeAyar() {
+  const acik = !!settings.shadows && DUZEY[gfxDuzey()].golge > 0 &&
+    !(gfxCtx === 'savas' && kalite.koruma);
+  renderer.shadowMap.enabled = acik;
+  if (sun) sun.castShadow = acik && gfxCtx === 'savas';
+}
 function applyQuality() {
   const lv = gfxDuzey(), sh = DUZEY[lv].golge, pr = prSinir(); if (gfxCtx === 'savas' && !kisilir()) kaliteB = { olcek: 1, golge: 1 }; TON.hdr = DUZEY[lv].hdr ? 1 : 0; // Ultra: hiçbir kısma yok
   oranAyarla(pikselOran(pr, gfxCtx === 'savas' ? kaliteB.olcek : 1)); mesafeAyar();
-  renderer.shadowMap.enabled = sh > 0 && settings.shadows;
-  if (sun) { sun.castShadow = sh > 0 && settings.shadows && gfxCtx === 'savas'; if (sun.shadow.mapSize.x !== sh || sun.shadow.mapSize.y !== sh) {
+  golgeAyar();
+  if (sun) { if (sun.shadow.mapSize.x !== sh || sun.shadow.mapSize.y !== sh) {
       sun.shadow.mapSize.set(sh, sh); sun.shadow.map?.dispose(); sun.shadow.map = null;
     } }
   stilAyar(renderer, settings.stil === 'renkli' && (SEHIR.buyuk || gfxCtx === 'lobi') ? STIL_NO.savas : STIL_NO[settings.stil] ?? STIL_NO.renkli); for (const k in STIL) document.body.classList.toggle('st-' + k, k === settings.stil); // renk stili çizimin içinde (gece.js); lobi fotoğrafının aynı renge çevrilmiş hâli img/lobi_us_*.jpg
@@ -1178,7 +1184,7 @@ function toLobby() { SONUC.kapat(); BAK.k = false; document.body.classList.remov
 // ------------------------------------------------------------------ güncelleme
 const clock = new THREE.Clock();
 let lastFrame = 0; const KSINIR = new KareSinir(), HZ = new HzOlcer();
-const OLC = olcumKur({ gl: () => renderer.getContext(), hiz: (ms, t) => { ISI.ornek(ms, isiT ? (t - isiT) / 1000 : 9, TEMPO.b > 1 ? TEMPO.sonFps : kalite.fps, Math.min(fpsSec(), displayHz) / TEMPO.b); isiT = t; }, yolla: o => { if (!TEST || location.search.includes('olcum')) window.SC_NET?.olc?.(o); }, bilgi: () => ({ d: gfxDuzey('savas'), oto: settings.gfxS === OTO ? 1 : 0, cizim: olcC, ucgen: olcU, isi: isiK, tem: TEMPO.b, ms: window.SC_PING?.ms != null ? Math.round(SC_PING.ms) : undefined, olcek: +renderer.getPixelRatio().toFixed(2), bsm: kalite.i, krt: kalite.kartli ? 1 : 0, ...parcaSure(), hedef: Math.min(fpsSec('savas'), displayHz), en: screen.width, boy: screen.height, dpr: devicePixelRatio, kisi: allUnits().filter(u => u.alive && u.pos.distanceTo(camera.position) < 150).length, gpu: CIHAZ.ios ? 'iPhone/iPad' : CIHAZ.neden, ist: navigator.standalone || window.SC_KABUK ? 'uygulama' : 'tarayıcı', hr: String(settings.harita || ''), tur: String(MC.B?.mod || '') }) });
+const OLC = olcumKur({ gl: () => renderer.getContext(), hiz: (ms, t) => { ISI.ornek(ms, isiT ? (t - isiT) / 1000 : 9, TEMPO.b > 1 ? TEMPO.sonFps : kalite.fps, Math.min(fpsSec(), displayHz) / TEMPO.b); isiT = t; }, yolla: o => { if (!TEST || location.search.includes('olcum')) window.SC_NET?.olc?.(o); }, bilgi: () => ({ d: gfxDuzey('savas'), oto: settings.gfxS === OTO ? 1 : 0, cizim: olcC, ucgen: olcU, isi: isiK, tem: TEMPO.b, kor: +kalite.koruma, gol: +renderer.shadowMap.enabled, ms: window.SC_PING?.ms != null ? Math.round(SC_PING.ms) : undefined, olcek: +renderer.getPixelRatio().toFixed(2), bsm: kalite.i, krt: kalite.kartli ? 1 : 0, ...parcaSure(), hedef: Math.min(fpsSec('savas'), displayHz), en: screen.width, boy: screen.height, dpr: devicePixelRatio, kisi: allUnits().filter(u => u.alive && u.pos.distanceTo(camera.position) < 150).length, gpu: CIHAZ.ios ? 'iPhone/iPad' : CIHAZ.neden, ist: navigator.standalone || window.SC_KABUK ? 'uygulama' : 'tarayıcı', hr: String(settings.harita || ''), tur: String(MC.B?.mod || '') }) });
 let olcC = 0, olcU = 0;
 // oyun hesabının telefonda hangi bölümde beklediği (ms/kare): tuv harita ve pusula çizimi, krk karakterler
 const PRC = { n: 0, tuv: 0, krk: 0 }; function parcaSure() { const n = PRC.n || 1, o = { tuv: +(PRC.tuv / n).toFixed(1), krk: +(PRC.krk / n).toFixed(1) }; PRC.n = PRC.tuv = PRC.krk = 0; return o; }
@@ -1186,7 +1192,17 @@ const FT = fpsTestKur({ renderer, canvas, lobide: () => state === 'lobby', lobi:
 const iskeletler = k => { const S = new Set(); k.traverse(o => { if (o.isSkinnedMesh) S.add(o.skeleton); }); return [...S]; };
 function frame(now = 0) {
   requestAnimationFrame(frame); if (FT.acik && FT.kare(now)) return; if (HZ.kare(now)) displayHz = HZ.hz; if (HZ.kesin > ekrHz) hzArt(HZ.kesin);
-  const cap0 = fpsSec(), lobide = state === 'lobby' && !editing, cap = lobide ? lobiHizi(Math.min(cap0, displayHz), (now - sonDok) / 1000, sayfaOrter(), SALON.duragan) : TEMPO.b > 1 ? Math.min(cap0, displayHz) / TEMPO.b : cap0; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; const isT = performance.now(); if (TOUCH && state === 'game' && !editing && player && sahada()) { const h0 = TEMPO.hal; TEMPO.kare(hamDt, Math.min(cap0, displayHz), sonIs, isiK, !kisilir() || kalite.sonda); if (TEMPO.hal !== h0) { kalite.yari(); if (gfxCtx === 'savas') oranAyarla(pikselOran(prSinir(), kaliteB.olcek)); } } if (TEMPO.b === 1 && kisilir() && state === 'game' && !editing && player && sahada()) kalite.kare(hamDt, Math.min(cap, displayHz), sonIs); /* yarı hızda ölçülmez: '30/30 tamam' deyip çözünürlüğü yükseltiyor, 60 denemesi hep tutmuyordu */
+  const cap0 = fpsSec(), lobide = state === 'lobby' && !editing, cap = lobide ? lobiHizi(Math.min(cap0, displayHz), (now - sonDok) / 1000, sayfaOrter(), SALON.duragan) : TEMPO.b > 1 ? Math.min(cap0, displayHz) / TEMPO.b : cap0; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; const isT = performance.now();
+  if (state === 'game' && !editing && player && sahada()) {
+    const hedef = Math.min(cap0, displayHz), eski = TEMPO.hal;
+    if (TOUCH) TEMPO.kare(hamDt, hedef, sonIs, isiK, !kisilir() || kalite.sonda);
+    if (TEMPO.hal !== eski) {
+      kalite.yari();
+      if (gfxCtx === 'savas') oranAyarla(pikselOran(prSinir(), kaliteB.olcek));
+    } else if (kisilir()) {
+      kalite.kare(hamDt, hedef / TEMPO.b, sonIs, TEMPO.b > 1, isiK);
+    }
+  }
   renderer.shadowMap.needsUpdate = true; GOLGE.her = gfxCtx === 'savas' ? Math.max(kaliteB.golge, isiK + 1, detayK + 1, TOUCH && gfxDuzey() < 2 ? 2 : 1) : 1;
   const dtG = clock.getDelta(), dt = Math.min(dtG, 0.05), dtS = MC.acik ? dtG : dt; // dtS: anını sunucunun verdiği olaylar (bombardıman, hava saldırısı) kare takılsa da geri kalmaz
   if (SONUC.kare(dtG)) return; // sonuç sayfası açık: maç ne güncellenir ne çizilir
@@ -1224,7 +1240,13 @@ function updateGame(dt, dtS = dt) {
   for (let i = -1; i < units.bots.length; i++) {
     const u = i < 0 ? player : units.bots[i], d = u.pos.distanceTo(camP), ben = u === player;
     const boy = ben ? 999 : boyMesafe(d), gor = ben || ekranda(u.pos);
-    lodSec(u.rig, ben ? kendiBoy() : lodBoy(boy, yuk), camNow); /* gövde Akıcı mobilde veya uzun süren yükte bir kademe hafif */ u._mt = (u._mt || 0) + dt; const step = ben ? 0 : animAra(boy, gor, d, yuk), yen = u._mt >= step; if (!ben) { const yk = d < camera.far + 25 && (gor || yen); if (u.rig.root.matrixWorldAutoUpdate !== yk) u.rig.root.matrixWorldAutoUpdate = yk; } if (d < camera.far + 25 && yen) { const mt = u._mt; boyOnce(u.rig); { const v = u.vehicle || null, rg = u.rig; if (rg.arG !== undefined && rg.arG !== v && u.alive) pozGecis(rg, .3); rg.arG = v; if (rg.ceset && u.alive) CESET.sil(rg); pozGeri(rg); } if (SV.acik || u.rig.sv) SV.once(u.rig, mt); u.rig.mixer.update(mt); if (u.rig.hv) havaPoz(u.rig, mt); if (buyukH) suOtur(u.rig, mt, suDerin); u._mt = 0; const ap = u.vehicle ? ARAC.poz(u, mt, u === player ? u.yaw + Math.PI : u.yaw, u === player ? u.pitch : u.aimP || 0) : 0; if (d < 48 && u.alive && !u.vehicle && (u === player || u.rig.root.visible)) adimSes(u.rig, u.pos, u === player, u); if (u.rig.T?.ad && (ben || gor && boy > 9 || d < 60) && u.alive) { DB.rig(u, ben); if (u === player) { u.rig.T.rl = u.reload > 0 ? 1 - u.reload / (u.reloadT || 2.2) : -1; u.rig.nisanda = adsOn() || u.nisT > 0; } holdWeapon(u.rig, u.vehicle ? ap : u === player ? player.pitch : u.aimP || 0, mt, boy > 95 ? 0 : boy > 42 ? 1 : 2); if (u.vehicle) ARAC.eller(u, mt, boy > 70); else if (HAVAN.acik) { const no = ben ? MC.B?.ben : u.d?.i; HAVAN.poz(u.rig, no, mt, ben ? 0 : d); OBUS.poz(u.rig, no, mt, ben ? 0 : d); } } else if (!u.alive && u.rig.T && (ben || gor)) { if (d < 70 && !(ben && C55.yatakta)) CESET.kare(u.rig, mt); KV.yatanSilah(u.rig); } if (u.rig.gc?.on) pozUygula(u.rig, mt); boySon(u.rig, u.vehicle || ben && u.climb, mt); } else if (u.rig.su51) suAra(u.rig); }
+    if (gor || !kalite.koruma) lodSec(u.rig, ben ? kendiBoy() : lodBoy(boy, yuk), camNow); /* gövde Akıcı mobilde veya uzun süren yükte bir kademe hafif */ u._mt = (u._mt || 0) + dt; const step = ben ? 0 : animAra(boy, gor, d, yuk);
+    // Uzak, kamera dışındaki botların iskelet işini farklı karelere dağıt.
+    // Görüşe döndüklerinde birikmiş süreyi ilk karede uygula.
+    const seyrek = kalite.koruma && !gor && d >= 60 && u.alive && !u.vehicle && !u.chute;
+    const yen = seyrek ? u._mt >= .65 + (i % 7) * .04 : u._mt >= step || !!u._seyrek;
+    u._seyrek = seyrek && !yen;
+    if (!ben) { const yk = d < camera.far + 25 && (gor || yen); if (u.rig.root.matrixWorldAutoUpdate !== yk) u.rig.root.matrixWorldAutoUpdate = yk; } if (d < camera.far + 25 && yen) { const mt = u._mt; boyOnce(u.rig); { const v = u.vehicle || null, rg = u.rig; if (rg.arG !== undefined && rg.arG !== v && u.alive) pozGecis(rg, .3); rg.arG = v; if (rg.ceset && u.alive) CESET.sil(rg); pozGeri(rg); } if (SV.acik || u.rig.sv) SV.once(u.rig, mt); u.rig.mixer.update(mt); if (u.rig.hv) havaPoz(u.rig, mt); if (buyukH) suOtur(u.rig, mt, suDerin); u._mt = 0; const ap = u.vehicle ? ARAC.poz(u, mt, u === player ? u.yaw + Math.PI : u.yaw, u === player ? u.pitch : u.aimP || 0) : 0; if (d < 48 && u.alive && !u.vehicle && (u === player || u.rig.root.visible)) adimSes(u.rig, u.pos, u === player, u); if (u.rig.T?.ad && (ben || gor && boy > 9 || d < 60) && u.alive) { DB.rig(u, ben); if (u === player) { u.rig.T.rl = u.reload > 0 ? 1 - u.reload / (u.reloadT || 2.2) : -1; u.rig.nisanda = adsOn() || u.nisT > 0; } holdWeapon(u.rig, u.vehicle ? ap : u === player ? player.pitch : u.aimP || 0, mt, boy > 95 ? 0 : boy > 42 ? 1 : 2); if (u.vehicle) ARAC.eller(u, mt, boy > 70); else if (HAVAN.acik) { const no = ben ? MC.B?.ben : u.d?.i; HAVAN.poz(u.rig, no, mt, ben ? 0 : d); OBUS.poz(u.rig, no, mt, ben ? 0 : d); } } else if (!u.alive && u.rig.T && (ben || gor)) { if (d < 70 && !(ben && C55.yatakta)) CESET.kare(u.rig, mt); KV.yatanSilah(u.rig); } if (u.rig.gc?.on) pozUygula(u.rig, mt); boySon(u.rig, u.vehicle || ben && u.climb, mt); } else if (u.rig.su51) suAra(u.rig); }
   PRC.krk += performance.now() - camNow;
   if (dog) { dog.rig.mixer.update(dt); kopekLod(dog.rig); }
   document.body.classList.toggle('ucus', player.state === 'ucak' || player.state === 'air'); { const sy = !!MC.B?.sey, o = sy && GOS.izlenen; document.body.classList.toggle('sey', sy); if (o) { player.pos.copy(o.rig.root.position); player.yaw = o.m.g.r; } } /* arkadaş izlenirken mini harita onu ortalar */ if (ZAFER.kamera(camera) || C55.kamera(camera) || GIRIS.kamera(camera) || HAVAN.kamera(camera, dt) || OBUS.kamera(camera, dt)) { VM.on = false; GBK.sifirla(); camera.updateMatrixWorld(); } else { OPTIK.kare(dt); GBK.uz = 0; updateCamera(dt); gozKare(dt); } { const hz = player.state === 'air' && player.alive && player.av; RUZGAR.guncelle(dt, camera, hz ? _ruz.set(player.av.x, player.vel.y, player.av.z) : _ruz, hz && !player.chute ? 0.35 + 0.65 * (player.rig.hv?.dal || 0) : 0); } UCAKUI.guncelle(); if (window.__sc?.camHook) window.__sc.camHook(camera, player, dt); SESLER.dinleyici(dt); updateRain(dt); ortamSes(dt);
