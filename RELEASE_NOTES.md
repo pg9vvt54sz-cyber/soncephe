@@ -1,4 +1,10 @@
-# SON CEPHE 60.0-1 – Yenilikler
+# SON CEPHE 60.0-2 – Kumru
+
+Kumru, Karakterler paketine eklendi. Yalnızca sunucuda tanımlı sahibi Kumru’yu seçebilir. Diğer oyuncular onu takımda ve maçta görebilir.
+
+Sunucuyu güncellerken `sunucu/KARAKTERLER.md` içindeki özel yetki ayarlarını uygulayın.
+
+## 60.0-1
 
 **Önce sunucu, sonra uygulama güncellenmeli. Sunucu eski kalırsa HIZ çubuğu yüksekken karakter geri çekilir. 55–59 sürümleri de çalışır, ama yenilikleri göstermez.**
 

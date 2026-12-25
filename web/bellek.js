@@ -7,7 +7,7 @@ import { AZ } from './akis.js';
 
 // düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
 const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];
-const YAKIN = /^(Erkek|Can|Elif|Ali|Askim|Ahu|Aysun|M416|AKM|Techizat|Kask|M1911|M16|R870|AUG|Groza|AWM|M249|Uzi|UMP|Kar98|M24|Bicak|Durbunler|SiperTanki|ZirhliPaletli)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
+const YAKIN = /^(Erkek|Can|Elif|Ali|Askim|Ahu|Aysun|Kumru|M416|AKM|Techizat|Kask|M1911|M16|R870|AUG|Groza|AWM|M249|Uzi|UMP|Kar98|M24|Bicak|Durbunler|SiperTanki|ZirhliPaletli)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
 export const Bellek = { duzey: 0, es: Infinity };
 export function bellekKur(duzey, ultra) { Bellek.duzey = duzey; Bellek.ultra = !!ultra; Bellek.es = duzey ? 2 : 6; }
 

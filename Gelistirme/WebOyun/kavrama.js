@@ -12,7 +12,7 @@ import { salinim, basCevir, dikGovde, egilGovde } from './salin.js';
 export { SILAH, KAR, EL };
 KAR.Ali = KAR.Erkek; for (const T of [EL, TUT]) for (const k of Object.keys(T)) if (k.startsWith('Erkek|')) T['Ali' + k.slice(5)] = T[k]; // Ali'nin gövdesi, ölçülerin alındığı Erkek gövdesidir
 // Aynı Tripo iskeleti ve aynı silahlar. Kol uzunluğunu kur() modelden ölçer.
-for (const ad of ['Ahu', 'Aysun']) {
+for (const ad of ['Ahu', 'Aysun', 'Kumru']) {
   KAR[ad] = KAR.Askim;
   for (const tablo of [EL,TUT]) for (const anahtar of Object.keys(tablo))
     if (anahtar.startsWith('Askim|')) tablo[ad + anahtar.slice(5)] = tablo[anahtar];

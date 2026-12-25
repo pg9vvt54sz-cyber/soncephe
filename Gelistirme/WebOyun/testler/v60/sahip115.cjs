@@ -1,9 +1,9 @@
-// (115) kişisel karakter yalnız sahibinde: node sahip115.cjs [Ali|Askim|Ahu|Aysun]
+// (115) kişisel karakter yalnız sahibinde: node sahip115.cjs [Ali|Askim|Ahu|Aysun|Kumru]
 const S = '/tmp/claude-0/s/063057783081/scratchpad/', V = '/home/user/SonCephe_VPS/sunucu/', fs = require('fs'), KR = process.argv[2] || 'Ahu', P = +process.env.PRT || 9881, O = require(S + 'v53/t/mac_ortak53.cjs')('SH' + P, P, { WB: process.env.WB }, 100), { W, bk, K } = O;
 (async () => { const [A, B] = await O.gir(['Deneme_A', 'Deneme_B'], { mod: 'ikili', hr: 'canakkale', v: { width: 896, height: 414 } }); const D = S + 'v53/log/veri_SH' + P;
   const kars = p => p.evaluate(() => { __scL.SAYFA.ac('char'); return [...document.querySelectorAll('.karL [data-c]')].map(b => b.dataset.c).join(); }), gid = p => p.evaluate(() => String(SC_ACCT.id));
   K('sahip listesi yokken kişisel karakter yok', await kars(A) === 'Can,Elif', await kars(A));
-  const o = { Ali: '900000001', Askim: '900000002', Ahu: '900000003', Aysun: '900000004' }; o[KR] = await gid(A); fs.writeFileSync(D + '/karakter-sahipleri.json', JSON.stringify(o));
+  const o = { Ali: '900000001', Askim: '900000002', Ahu: '900000003', Aysun: '900000004', Kumru: '900000005' }; o[KR] = await gid(A); fs.writeFileSync(D + '/karakter-sahipleri.json', JSON.stringify(o));
   const y = require.resolve(V + 'kar55.js'), eski = require(y), d0 = process.env.DATA_DIR; process.env.DATA_DIR = D; delete require.cache[y]; Object.assign(eski, require(y)); if (d0) process.env.DATA_DIR = d0;
   K('sunucu sahibi tanıdı', eski.ozelKar(o[KR]) === KR);
   await B.evaluate(k => { const p = __scL.prof || __sc.prof; p.char = k; window.SC_NET.kisi({ n: 'Deneme_B', ch: k, w: 'M416', eq: '' }); }, KR);
