@@ -12,8 +12,8 @@ export function mesafeOrani(uzak, hafif, yuk, isi) {
 }
 // yari: kareler yarı hızda çiziliyor (Tempo); ekran kartının vakti bol, görüntü keskin kalır
 export function oranSiniri(lv, mobil, yari = false) {
-  if (lv < 2) return mobil ? .75 : 1;
-  if (lv === 2) return mobil ? .85 : 1;
+  if (lv < 2) return 1;
+  if (lv === 2) return 1.15;
   return lv === 5 && (yari || !mobil) ? 1.6 : 1.3; // telefonda Ultra HD: 60 kare tutmuyorsa 1,3'e kadar iner (iPhone ölçümü: 1,6'da 27 ms, gereken 16 ms), rahatlayınca geri çıkar
 }
 export class Kalite {

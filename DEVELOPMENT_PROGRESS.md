@@ -556,3 +556,18 @@ Kullanıcının 65–98 numaralı istekleri. Ağ sürümü 7 oldu: 54 ve daha es
 
 Bilinen sınırlar: botlar tank sürmez. El dürbünü başka oyuncunun elinde görünmez. Telsiz sesini üreten Piper modelinin ticari kullanım lisansı doğrulanmadı.
 Denenmeyen: gerçek telefon; Unity projesinde bu yenilikler yok.
+
+## v56 – Yeni asker, maç sonu sayfası, karargâh uyarısı, tepme (2026-12-25)
+
+Kullanıcının 100–105 numaralı istekleri. Ağ sürümü 7 kaldı: 55 uygulaması yeni sunucuya bağlanır, yeni iletileri yok sayar.
+
+- **Asker (`karakterler.js`, `uniforma55.js`, `mj/Can.json`, `img/kostum/asker56.bin`; üretim `karakter_uretici/v57`):** gövde ve yüz Microsoft Rocketbox (MIT), üniforma ve miğfer kendi yapımımız. Tek karakter kaldı; hesaplardaki eski seçimler ona geçer. İskelet ve klipler aynı. Doktor (oyuncu olmayan) eski kadın gövdesini kullanmaya devam eder.
+- **Maç sonu (`sonuc57.js`, `stil57son.css`; sunucu `sonuc57.js`):** pencere yerine sağ üstte düğme, ardından tam ekran sayfa. Takım sayıları sunucudan `sonT` iletisiyle gelir. Sayfa açıkken maç çizilmez.
+- **Karargâh (`kale56ui.js`, `telsiz56.js`; sunucu `kale56.js`, `bot.js`, `kurulu56.js`):** uyarıya sunucu karar verir (100 m, araçla 145 m, görülen ya da susturucusuz ateş eden düşman), istemciye yalnız 22,5 derecelik yön ve kat gider. Destek en çok 8 kişi, 12 saniyede yanıt yoksa sıradaki.
+- **Tepme (`kavrama.js`, `game.js` `xhGap`):** 3. şahısta silah en çok 8,5 cm geri gelir, seri atışta namlu yükselir; artı 1. ve 3. şahısta aynı açılır.
+- **Dürbün (`optik.js`):** 3x, 4x, 6x ve 8x tek görünüm (`keskin81.js`); 3x 0,80 ve 4x 0,86 boyda. `optik50.js` kalktı.
+- **Görüntü (`gece.js`, `duzey.js`, `kalite.js`, `zemin52.js`):** renk stili hep Renkli. HD altındaki çözünürlük tabanları yükseldi. Zemin kabartmasındaki 2×2 piksellik siyah noktalar giderildi. Uzaktaki asker koyu zeytin rengine döner.
+- **Profil ve lobi (`profil50.js`, `profilsalon.js`, `sayfalar.js`):** yeni alt sıra, K/D'den maç geçmişi, sabit sahne, kaydırarak geçiş, baş üstünde ünvan.
+
+Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek botlarının 200 metreden gelmesi 90–120 saniye sürer. Takımdan erken ayrılanın sonuç sayfası sonradan güncellenmez.
+Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.

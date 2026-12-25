@@ -1,7 +1,6 @@
 // SON CEPHE – keskin nişancı dürbünü (sürüm 55): ekranı dolduran yuvarlak cam, kalın mat siyah boru, üstte ayar başlığı, ince cetvelli artı.
 // Kar98, M24 ve AWM'de 6x ve 8x böyle görünür. Hepsi bir kez çizilir, her karede yalnız kaydırılır; ikinci sahne çizimi yoktur.
 const TAU = Math.PI * 2; export const R81 = .515, EN81 = 1.56; // cam yarıçapı ve gövde tuvali (ekran yüksekliğine oran)
-export const KESKIN81 = new Set(['Kar98', 'M24', 'AWM']);
 const cz = (g, L, w, r) => { g.strokeStyle = r; g.lineWidth = w; g.beginPath(); for (const [a, b, c, d] of L) { g.moveTo(a, b); g.lineTo(c, d); } g.stroke(); };
 // artı: ortada ince çizgi, cetvel gibi çentikler, dışta kalın çubuklar. R: camın piksel yarıçapı
 export function cizgi81(g, R) { const w = Math.max(1, R * .0042), kal = Math.max(2.4, R * .0165), koyu = 'rgba(10,11,16,.97)', f = (ek, r) => { cz(g, [[-R * .44, 0, R * .44, 0], [0, -R * .44, 0, R * .45]], w + ek, r); const D = [], B = [];

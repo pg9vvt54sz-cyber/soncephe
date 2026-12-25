@@ -2,6 +2,39 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 56
+
+Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Sunucu grubu: birim, hata, rasgele ileti, canlanma, tank, füze, helikopter, karargâh, gemi, havan, obüs, ısınma, tepme | 17 test, 0 hata |
+| Herkes aynı asker (Çanakkale ve Kum Kale maçı) | geçti |
+| Karakter eşlemesi: 12 eski ya da bozuk seçim, silinen dosyalar | 21/21 |
+| El tutuşu, 110 durum | sol el en çok 0,7 mm, sağ el en çok 7,9 mm kayıyor (en büyük değer yalnız gerçekte olmayan hızda ateşte) |
+| Maç sonu sayfası: ölüm ve tekli | 23/23 |
+| Maç sonu sayfası: Kum Kale ve Ambar, izleme | 21/21, 8/8 |
+| Karargâh kuralları, uyarı ve destek | 91/91, 66/66, 40/40, 41/41 |
+| 3x, 4x, 6x ve 8x dürbün aynı görünüyor, 3x ve 4x küçük | 5/5 (iki ekran boyu) |
+| Tepme, gerçek maç, 3. şahıs AKM serisi | nişan 12° yükseliyor, artı 11 pikselden 36 piksele açılıyor |
+| Profil düğmeleri, maç geçmişi, kaydırma | 17/17 (üç ekran boyu) |
+| Baş üstünde ünvan | 7/7 (üç ekran boyu) |
+| Kum Kale silah seçme penceresinde yazı taşması | iki ekran boyunda yok |
+| 50 metredeki askerin zeminden ayrımı | parlaklık farkı 40 (35 metrede 67) |
+| Maç çantası, Ambar maçı, araç turbosu, hareket çarkı | 14/14, 27/27, 9/9, 8/8 |
+| Paketlenmiş uygulamanın açılışı, eksik dosya | 11/11 |
+| Karargâh uyarısı ve destek, gerçek maçta | 40/40 |
+| Keskin nişancı dürbünü: açma, ateş, isabet çatlağı | 20/20 |
+| El dürbünü, dokunma, koşu, nişan, tuşlar | 17/17, 12/12, 12/12, 4/4, 16/16 |
+| Elle ve otomatik eşya alma | 24/24 (yoğun makinede bir kez kaldı; 55 ve 56 yan yana yeniden denendi, ikisi de geçti) |
+| 55 uygulaması, 56 sunucusu: karargâh maçı | 41/41 |
+| Tanımsız değişken taraması (bütün istemci ve sunucu kodu) | temiz |
+| Zafer ve sonuç sayfası (ikili) / Çanakkale maçı: canlanma, revir, ikinci ölüm | 18/18, 27/27 |
+
+Sürümden önce yakalanıp düzeltilen: dürbün açıkken ateş edince ve isabet alınca `optik.js` hata veriyordu (tanımlar bir açıklama satırının arkasında kalmıştı). Tarama bu yüzden eklendi.
+
+Ölçülmeyen: yükselen çözünürlük tabanlarının telefondaki kare hızına ve ısınmaya etkisi.
+
 ## Sürüm 55
 
 Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

@@ -1,7 +1,7 @@
 // SON CEPHE – maç yöneticisi (ana işlem): eşleştirme burada, maç hesabı ayrı iş parçacıklarında (isci.js).
 // Bir maç takılırsa ana işlem, diğer maçlar ve lobi etkilenmez: takılan işin yığını kaydedilir, yalnız o iş kesilir.
 'use strict';
-const { Worker } = require('worker_threads'), os = require('os'), path = require('path'), T = require('./tani.js'), U = require('./uzak.js'), IZ = require('./izle.js');
+const { Worker } = require('worker_threads'), os = require('os'), path = require('path'), T = require('./tani.js'), U = require('./uzak.js'), IZ = require('./izle.js'), SON57 = require('./sonuc57.js');
 const MOD = { tekli: 1, ikili: 2, manga: 4, tekli1: 1, ikili1: 2, manga1: 4, arena: 8, ambar: 4 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
 
 // Aynı anda en çok kaç maç: işlemci çekirdeği başına 14 (en az 6) ve belleğin elverdiği kadar. Ölçüm (v35, 4 çekirdek, 26 maç, 1.000 gerçek oyuncu + 1.600 bot): toplam işlemci %46, 1,0 GB. Elenip yeniden giren oyuncular az kişili maç bırakır; 7 iken sınır 300 oyuncuda, işlemci %20 iken doluyordu.
@@ -40,6 +40,7 @@ class Yonetici {
     case 8: this.gunluk(q[1]); break;
     case 9: w.bek.get(q[1])?.(q[2]); w.bek.delete(q[1]); break;
     case 11: { const c = this.bag.get(q[1]); if (c?.sey === w && c.sNo === q[2]) { c.sey = null; if (!c.isci) this.bag.delete(q[1]); } break; } // izleme bitti
+    case 12: { const v = SON57.ileti(q[2], g => this.C.rutbeNo?.(g, q[3])); for (const id of q[1]) { const c = this.bag.get(id); if (c?.ws.readyState === 1) c.ws.send(v); } break; } // takımın maç sonu sayıları
     case 10: w.acik = true; w._h(); break; } }
   sonuc(gid, cid, s, ek) { const p = this.C.sonucYaz(gid, s), c = this.bag.get(cid); if (c?.ws.readyState === 1) c.ws.send(JSON.stringify({ t: 'm', k: 'son', ...s, ...ek, prof: p ? { matches: p.matches, wins: p.wins, deaths: p.deaths, kills: p.kills, dmg: p.dmg, time: p.time, best: p.best, kp: p.kp, kpEn: p.kpEn, kn: p.kn, enk: p.enk, cv: p.cv, level: p.level, xp: p.xp, history: p.history, sv: p.sv } : null })); }
 

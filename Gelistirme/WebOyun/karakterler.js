@@ -1,8 +1,7 @@
-// SON CEPHE – seçilebilir karakterler. Ortak iskelet ve klipler (Erkek dosyası yalnız iskelet + klip kaynağıdır, karakter değildir).
-export const KARLAR = {
-  Can: { ad: 'Kasırga', acik: 'Tişört, şort', boy: 1.8, im: 'can', sivil: 1 },
-  Elif: { ad: 'Kobra', acik: 'Tişört, etek', boy: 1.7, im: 'elif', sivil: 1 } };
-const ESKI = { Erkek: 'Can', Mert: 'Can', Askim: 'Elif' }; // kimlikler (Can, Elif) hesaplarda kayıtlıdır, değişmez; görünen ad KARLAR.ad'dır. Kalkan karakterleri seçmiş olan hesap kendiliğinden geçer
-export const karTemiz = k => Object.hasOwn(KARLAR, k) ? k : Object.hasOwn(ESKI, k) ? ESKI[k] : 'Can';
-export const fotoTemiz = f => typeof f === 'string' ? f.replace(/foto_(erkek|mert)\./, 'foto_can.').replace('foto_askim.', 'foto_elif.') : f;
-export const sivilMi = k => !!KARLAR[k]?.sivil;
+// SON CEPHE – tek oyuncu karakteri: Çanakkale askeri (sürüm 56). Oyuncular, botlar ve bütün haritalar aynı askeri kullanır.
+// Gövde ve yüz: Microsoft Rocketbox (MIT); üniforma, teçhizat ve miğfer kendi yapımımız. İskelet, klipler ve silah tutuşu eskisiyle aynıdır (Erkek dosyası yalnız iskelet + klip kaynağıdır).
+export const KARLAR = { Can: { ad: 'Çanakkale Askeri', acik: 'Haki üniforma, çelik miğfer', boy: 1.8, im: 'asker' } }; // kimlik (Can) hesaplarda ve ağ iletilerinde kayıtlıdır, değişmez
+export const karTemiz = () => 'Can'; // kalkan karakterleri (Erkek, Askim, Mert, Elif, Tererist) seçmiş olan hesap kendiliğinden askere geçer
+export const fotoTemiz = f => typeof f === 'string' ? f.replace(/foto_(erkek|mert|can|askim|elif)\./, 'foto_asker.') : f;
+export const sivilMi = k => k === 'Elif'; // yalnız revirdeki doktor (oyuncu karakteri değildir)
+export const kendiMi = k => k === 'Can' || k === 'Elif'; // iskeleti kendi ölçüsünde: klipler yalnız dönüş taşır

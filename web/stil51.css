@@ -4,7 +4,7 @@ body.ftAcik>*:not(#c):not(#fpsTest){display:none!important}body.ftAcik.ftHud>#hu
 #fpsTest>b{font-size:20px;letter-spacing:.04em}#fpsTest>i{width:min(320px,60vw);height:6px;background:#0008;display:block}#fpsTest u{display:block;height:100%;width:0;background:#f2b632}#fpsTest button{min-height:40px;padding:0 26px;margin-top:6px}
 #fpsTest.son{justify-content:center;background:#10151b;padding-bottom:0}#fpsTest.son>div{display:grid;grid-template-columns:1fr 1fr;gap:4px 34px}#fpsTest.son p{display:flex;justify-content:space-between;gap:22px;margin:0;padding:5px 0;border-bottom:1px solid #ffffff1f}#fpsTest.son em{font-style:normal;font-weight:700;color:#ffd467}#fpsTest.son small{opacity:.75;max-width:560px}
 /* renk stili: fotoğrafın kendisi önceden o renge çevrildi, süzgeç yok (:where: profil ve envanterin kendi arka planı üstün kalır) */
-:where(body.st-renkli) #lobiArka{background-image:url(img/lobi_us_renkli.jpg)}:where(body.st-gercekci) #lobiArka{background-image:url(img/lobi_us_gercekci.jpg)}:where(body.st-yumusak) #lobiArka{background-image:url(img/lobi_us_yumusak.jpg)}:where(body.st-sinematik) #lobiArka{background-image:url(img/lobi_us_sinematik.jpg)}
+#lobiArka{background-image:url(img/lobi_us_renkli.jpg)}
 body.sayfada #lobiArka{filter:none}
 /* çerçevedeki sezon plakası (S1): sayfanın genel svg kuralı plakayı dikine uzatıyordu */
 .ps .szP{width:70%;height:auto}.ps .szP.tam{width:42%}

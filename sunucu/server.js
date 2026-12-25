@@ -6,7 +6,7 @@
 'use strict';
 const http = require('http'), fs = require('fs'), path = require('path'), crypto = require('crypto'), zlib = require('zlib');
 const { WebSocketServer } = require('ws');
-const { Hesaplar } = require('./hesap.js'), { Yonetici } = require('./yonetici.js'), { Sosyal } = require('./sosyal.js'), KDM = require('./kademe.js'), KAR55 = require('./kar55.js'), { Rank } = require('./rank.js'), { Yonetim } = require('./yonet.js'), { Ajans } = require('./ajans.js'), { Sans } = require('./sans.js'), { Uc } = require('./uc.js');
+const { Hesaplar } = require('./hesap.js'), { Yonetici } = require('./yonetici.js'), { Sosyal } = require('./sosyal.js'), KDM = require('./kademe.js'), KAR55 = require('./kar55.js'), { Rank, modKn, enIyi } = require('./rank.js'), { Yonetim } = require('./yonet.js'), { Ajans } = require('./ajans.js'), { Sans } = require('./sans.js'), { Uc } = require('./uc.js');
 let LK = null; try { LK = require('./sesoda.js').kur(); } catch {}
 
 const PORT = +process.env.PORT || 8080;
@@ -115,7 +115,7 @@ function send(c, o) { if (c.ws.readyState !== 1) return; if (c.ws.bufferedAmount
 
 // ---------------------------------------------------------------- maçlar ve ses odaları
 const gunluk = t => console.log(new Date().toISOString().slice(0, 19), t);
-const M = new Yonetici({ veri: DATA, gunluk, ozelYetki: g => SOS.ozelMi(g) ? 1 : (L => L.length ? L : 0)((H.gid.get(g)?.prof?.hk || []).filter(k => k.startsWith('a.')).map(k => k.slice(2))), basladi: (L, mod) => SOS.oynadi(L, mod), durumDegisti: g => { haberVer(acik.get(g)); BLD.gorundu(g); }, sonucYaz: (g, s) => { const a = H.gid.get(g); if (!a) return null; const p = H.macYaz(a, s); if (s.oda) return p; try { SANS.mac(a, s); } catch (e) { console.error('sans', e); } try { AJ.mac(g, s); } catch (e) { console.error('ajans', e); } return p; }, macBitti: (id, T) => { ODA.macBitti(id); if (!LK?.acik) return; LK.odaSil('m' + id); for (const t of T) LK.odaSil(`m${id}-t${t}`); } });
+const M = new Yonetici({ veri: DATA, gunluk, rutbeNo: (g, m) => { const a = H.gid.get(g); if (!a) return; const R = RK.al(a); return m && R.m[m] ? modKn(R.m[m]) : enIyi(R)[1]; }, ozelYetki: g => SOS.ozelMi(g) ? 1 : (L => L.length ? L : 0)((H.gid.get(g)?.prof?.hk || []).filter(k => k.startsWith('a.')).map(k => k.slice(2))), basladi: (L, mod) => SOS.oynadi(L, mod), durumDegisti: g => { haberVer(acik.get(g)); BLD.gorundu(g); }, sonucYaz: (g, s) => { const a = H.gid.get(g); if (!a) return null; const p = H.macYaz(a, s); if (s.oda) return p; try { SANS.mac(a, s); } catch (e) { console.error('sans', e); } try { AJ.mac(g, s); } catch (e) { console.error('ajans', e); } return p; }, macBitti: (id, T) => { ODA.macBitti(id); if (!LK?.acik) return; LK.odaSil('m' + id); for (const t of T) LK.odaSil(`m${id}-t${t}`); } });
 const ODA = new (require('./oda.js').Odalar)({ H, acik, send, M, engelli: (a, b) => SOS.engelli(a, b) || SOS.engelli(b, a), kart: g => kadCer(g), gunluk }); // özel odalar → oda.js
 // yönetim: ban verilince oyuncu maçtan ayrılmış sayılır ve bağlantısı kapanır; yeniden bağlanamaz (hesap.js › bak, yenile)
 const UCP = new Uc({ H, SANS, SOS, acik, send, kaydet: (c, a, is, ek) => YON.kaydet(c, a, is, ek), arkadaslar: g => gidler(players[kart.get(g)]?.fr, 60).filter(b => SOS.C.arkadas(g, b)) }); // UC paketleri ve talepler → uc.js

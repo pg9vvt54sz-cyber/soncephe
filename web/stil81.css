@@ -5,7 +5,7 @@
 #scope:not(.s-kes) .oX,#scope:not(.s-kes) .oH,#scope:not(.s-kes) .oD{display:none}
 #scope.s-kes .oS{display:none}
 /* camın çevresi görünür ama loştur */
-#scope.s-kes .oT:before{content:"";position:absolute;left:0;top:0;width:calc(var(--vh)*112);height:calc(var(--vh)*112);transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 200vmax rgba(4,5,7,.58)}
+#scope.s-kes .oT:before{content:"";position:absolute;left:0;top:0;width:calc(var(--vh)*112*var(--kb,1));height:calc(var(--vh)*112*var(--kb,1));transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 200vmax rgba(4,5,7,.58)}
 /* çift gözlü el dürbünü */
 #elD{position:absolute;inset:0;display:none;pointer-events:none;overflow:hidden}#elD.on{display:block;animation:elD .16s ease-out}@keyframes elD{from{transform:scale(1.35);opacity:.2}}
 #elD svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}

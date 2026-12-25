@@ -3,8 +3,8 @@
 export const OTO = -1;
 // pr: piksel oranı sınırı · golge: gölge haritası · uzak: ayrıntı ve ev içi mesafesi çarpanı · doku: 1 tam boy, 2 bellek tasarrufu (en üst doku boyu yüklenmez) · kis: dinamik çözünürlük · hdr: zengin ışık (parlak alanlarda ayrıntı, derin gölge, canlı renk; ton eşlemede, ek çizim yok)
 export const DUZEY = [
-  { ad: 'Akıcı', pr: 0.8, golge: 512, uzak: 0.75, doku: 2, kis: 1 }, { ad: 'Akıcı', pr: 1, golge: 512, uzak: 0.88, doku: 2, kis: 1 }, { ad: 'Dengeli', pr: 1.3, golge: 1024, uzak: 1, doku: 1, kis: 1 },
-  { ad: 'HD', pr: 1.6, golge: 2048, uzak: 1, doku: 1, kis: 1 }, { ad: 'HDR', pr: 2, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }, { ad: 'Ultra HD', pr: 3, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }];
+  { ad: 'Akıcı', pr: 1.1, golge: 512, uzak: 0.75, doku: 2, kis: 1 }, { ad: 'Akıcı', pr: 1.3, golge: 512, uzak: 0.88, doku: 2, kis: 1 }, { ad: 'Dengeli', pr: 1.6, golge: 1024, uzak: 1, doku: 1, kis: 1 },
+  { ad: 'HD', pr: 1.9, golge: 2048, uzak: 1, doku: 1, kis: 1 }, { ad: 'HDR', pr: 2, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }, { ad: 'Ultra HD', pr: 3, golge: 2048, uzak: 1, doku: 1, kis: 1, hdr: 1 }];
 export const ULTRA = 5, FPS = [30, 45, 60, 90, 120];
 export function enYuksekFps(hz) {
   for (let i = FPS.length - 1; i >= 0; i--) if (FPS[i] <= hz + 5) return Math.max(60, FPS[i]);

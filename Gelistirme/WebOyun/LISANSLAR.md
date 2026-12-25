@@ -383,7 +383,31 @@ Fuzeatar.glb ve SavasJeti.glb (istek 58): geometri ve dokular tümüyle kodla ü
 - `Gemi56` (topçu gemisi): özgün tasarım; geometri ve doku tümüyle kodla üretildi (Türk bayrağı 2893 sayılı kanunun oranlarıyla).
 - `Cadir55` (revir ve komuta çadırı, içindeki eşyalar, bayrak direği, siper merdiveni): geometri, bez, eşya ve bayrak dokuları kodla üretildi; ahşap/pas dokusu SiperKit atlasından (Poly Haven, CC0). Doktor kıyafeti (`doktor55.js`): oyunun kendi karakter ağından kodla üretilir.
 
-- 1915 piyade üniforması (img/kostum/asker55*): bu oyun için üretildi (v55/K/asker.py); gövde kalıbı MakeHuman hm08 (CC0), başlar oyunun kendi karakterlerinden.
+- Oyunun askeri (`mj/Can.json`, `img/kostum/asker56.bin`): gövde ve yüz Microsoft Rocketbox avatar kitaplığından (`Military_Male_05`, https://github.com/microsoft/Microsoft-Rocketbox, MIT). Üniforma boyası, dolaklar, teçhizat, miğfer, iskelete oturtma ve sadeleştirme kendi yapımımız (`v57/kar/*.py`). Lisans metni:
+
+```
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
 
 ## Profil garajı (sürüm 55)
 

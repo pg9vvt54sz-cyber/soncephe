@@ -1,24 +1,24 @@
 // SON CEPHE – sürüm 55, yalnız Çanakkale maçı: herkes (oyuncular, takım, botlar) 1915 Osmanlı piyadesi üniforması giyer.
-// Gövde + kıyafet + baş tek ağ, tek malzeme, tek 1024 doku; karakterin kendi iskeletine takılır (eski gövde çizilmez), bütün klipler ve tutuşlar aynı kemiklerden gelir.
-// Dosyalar: img/kostum/asker55_<Karakter>.bin (köşe + 4 ayrıntı düzeyi, parçalara ayrılmış dizinler) · asker55.webp. Üretim: v55/K/asker.py (gövde kalıbı MakeHuman CC0, başlar oyunun kendi karakterleri).
+// Sürüm 56: karakterin kendisi (mj/Can) aynı askerdir; burada parçalı hâli takılır (sırt çantası, rol işaretleri, miğfer ayrı açılır kapanır). Doku ortaktır.
+// Dosya: img/kostum/asker56.bin (köşe + 4 ayrıntı düzeyi, parçalara ayrılmış dizinler). Üretim: v57/kar/*.py (gövde Microsoft Rocketbox, MIT).
 import * as THREE from 'three';
 import { lodVer, RIMZ } from './karlod.js';
 import { kostumAgi } from './kostum50.js';
-const KARS = ['Can', 'Elif'], BAZ = 0, KABALAK = 1, TECHIZAT = 2, CANTA = 3, CAVUS = 4, KOMUTAN = 5; // dizin parçaları
-const VERI = new Map(), GEO = new Map(); let doku = null, MAT = [], RIMK = { value: 0 }, kucuk = () => false, sz = null, izle = null, no = 0;
+const KARS = ['Can'], BAZ = 0, KABALAK = 1, TECHIZAT = 2, CANTA = 3, CAVUS = 4, KOMUTAN = 5; // dizin parçaları
+const VERI = new Map(), GEO = new Map(); let doku = null, asil = () => null, MAT = [], RIMK = { value: 0 }, kucuk = () => false, sz = null, izle = null, no = 0;
 export const uni55 = { acik: false };
-export function uniKur(C) { RIMK = C.rimk; kucuk = C.kucuk; }
-const TON = [0xffffff, 0xf1e9d6, 0xe3e6d4, 0xf4dfc6, 0xb4ab98 /* birinci şahıs kolu: yakın ışık daha güçlü */], TN = 4; // yıkanmış, solmuş, yeşile ve kahveye çalan yün: aynı doku, hafif renk farkı
-async function bin(kar) { const r = await fetch(`img/kostum/asker55_${kar}.bin`); if (!r.ok) throw Error('üniforma ' + kar); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { f4: Float32Array, u2: Uint16Array, u1: Uint8Array, i1: Int8Array };
+export function uniKur(C) { RIMK = C.rimk; kucuk = C.kucuk; asil = C.asil; }
+const TON = [0xffffff, 0xfaf4e8, 0xf4f6ec, 0xfcf0e2, 0xd2cbbd /* birinci şahıs kolu: yakın ışık daha güçlü */], TN = 4; // yıkanmış, solmuş, yeşile ve kahveye çalan yün: aynı doku, hafif renk farkı
+async function bin(kar) { const r = await fetch('img/kostum/asker56.bin'); if (!r.ok) throw Error('üniforma ' + kar); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { f4: Float32Array, u2: Uint16Array, u1: Uint8Array, i1: Int8Array };
   for (const [k, t, w, o, m] of h.p) h['d_' + k] = new T[t](b.slice(4 + n + o, 4 + n + o + m * w * T[t].BYTES_PER_ELEMENT)); const P = new Float32Array(h.n * 3); for (let i = 0; i < h.n; i++) for (let c = 0; c < 3; c++) P[i * 3 + c] = h.lo[c] + h.d_p[i * 3 + c] / 65535 * h.en[c];
-  const c = new Float32Array(h.n * 3); for (let i = 0; i < h.n; i++) for (let k = 0; k < 3; k++) c[i * 3 + k] = h.d_c[i * 4 + k] / 160; // 1 = dokunun kendi rengi; ellerde o kişinin ten farkı
-  h.at = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(h.d_n, 4, true), uv: new THREE.BufferAttribute(h.d_uv, 2, true), skinWeight: new THREE.BufferAttribute(h.d_ka, 4, true), color: new THREE.BufferAttribute(c, 3) }; return h; }
-async function dokuAl() { const r = await fetch('img/kostum/asker55.webp'); if (!r.ok) throw Error('üniforma dokusu'); const im = await createImageBitmap(await r.blob(), kucuk() ? { colorSpaceConversion: 'none', resizeWidth: 512, resizeHeight: 512, resizeQuality: 'high' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; }
-function malzeme(i) { if (MAT[i]) return MAT[i]; const m = new THREE.MeshStandardMaterial({ map: doku, color: TON[i], vertexColors: true, roughness: .94, metalness: 0, side: THREE.DoubleSide }); m.name = 'Uniforma55'; m._rim = 1;
+  h.at = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(h.d_n, 4, true), uv: new THREE.BufferAttribute(h.d_uv, 2, true), skinWeight: new THREE.BufferAttribute(h.d_ka, 4, true) }; return h; }
+const dokuAl = async () => asil(); // doku askerin kendisiyle ortaktır: ikinci kez inmez, bellekte tek durur
+function malzeme(i) { if (MAT[i]) return MAT[i]; const m = new THREE.MeshStandardMaterial({ map: doku.map, normalMap: kucuk() ? null : doku.normalMap, color: TON[i], roughness: .88, metalness: 0, side: THREE.DoubleSide }); m.name = 'Uniforma55'; m._rim = 1;
   m.onBeforeCompile = s => { s.uniforms.rimK = RIMK; s.uniforms.rimZ = RIMZ; s.fragmentShader = 'uniform float rimK, rimZ;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { float uu = smoothstep(16.0, 46.0, vViewPosition.z * rimZ), ll = dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.72, 0.40) * (0.030 + 0.42 * ll), 0.92 * uu); roughnessFactor = mix(roughnessFactor, 1.0, uu); } /* uzakta üniforma koyu zeytin olur: turuncu toprakta ve gökyüzü önünde kişi hemen seçilir; aydınlık kenar da koyu yerde ayırır */
     { normal = normalize(mix(normal, normalize(vNormal) * faceDirection, smoothstep(10.0, 32.0, vViewPosition.z * rimZ))); float rr = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z * rimZ); // öteki karakterlerle aynı taban ve ince kenar ışığı
-      totalEmissiveRadiance += rimK * (diffuseColor.rgb * (0.24 + 0.34 * uz) + vec3(0.008 + 0.016 * uz)) + vec3(1.0, 0.92, 0.80) * (rimK * 0.08 * (1.0 + 2.6 * uz)) * pow(rr, 3.0 - 0.9 * uz); }`); };
-  m.customProgramCacheKey = () => 'uni55'; return MAT[i] = m; }
+      totalEmissiveRadiance += rimK * (diffuseColor.rgb * 0.24 + vec3(0.008)) + vec3(1.0, 0.92, 0.80) * (rimK * 0.08 * (1.0 - 0.9 * uz)) * pow(rr, 3.0 - 0.9 * uz); }`); };
+  m.customProgramCacheKey = () => 'uni56c'; return MAT[i] = m; }
 // maça girerken (yükleme ekranında) bir kez: 3 küçük dosya + 1 doku
 let sozu = null; export function uniYukle() { return sozu ||= Promise.all([...KARS.map(k => bin(k).then(h => VERI.set(k, h))), dokuAl().then(t => { doku = t; })]).then(() => true, e => { sozu = null; console.warn('üniforma açılamadı', e.message); return false; }); }
 function birlestir(h, l, bit) { const L = []; for (let p = 0; p < 6; p++) if (bit >> p & 1) L.push(h[`d_i${l}_${p}`]); const o = new Uint16Array(L.reduce((t, a) => t + a.length, 0)); let i = 0; for (const a of L) { o.set(a, i); i += a.length; } return new THREE.BufferAttribute(o, 1); }
@@ -36,8 +36,8 @@ export function uniEq(rig, eq, ops) { if (!uniMi(rig)) return ops; eq.kostum = e
 export function uniSon(rig) { if (uniMi(rig) && rig.T && !rig.canta55) rig.T.sirtEk = rig.kamo ? .02 : .13; } // sırttaki silah çantanın arkasına oturur
 export function kask55(rig, sv) { if (!rig || (rig.kask55 | 0) === sv) return; rig.kask55 = sv; if (!uniMi(rig)) return; if (sv > 0 && !rig.helmetMesh) rig.attachHelmet?.(); if (rig.helmetMesh) { rig.kaskVar = sv > 0; rig.helmetMesh.visible = sv > 0 && !rig.fpGiz; } uniYenile(rig); rig.lodT = 0; }
 // botlar: kendi gövdeleri yerine aynı üniforma (3 baş, 4 ton)
-export function uniBot(Rig, klip) { const r = new Rig(KARS[(no * 7 + 1) % 5 % 2], klip); r.uniB = 1; r.giy({}); return r; }
+export function uniBot(Rig, klip) { const r = new Rig('Can', klip); r.uniB = 1; r.giy({}); return r; }
 // rol işaretleri ve sonradan takılan kasklar: saniyede bir yoklanır (kare başına iş yok). f(): [[rig, birim no], …]
 export function uniBasla(C) { clearInterval(sz); izle = C; if (!uni55.acik) return; sz = setInterval(() => { try { const R = izle.rol(), Q = izle.kask(); for (const [rig, i] of izle.kisiler()) { if (!rig || !uniMi(rig)) continue; const r = R.get(i) || ''; if ((rig.rol55 || '') !== r) { rig.rol55 = r; uniYenile(rig); } kask55(rig, Q[i] | 0); } } catch { /* maç kapanıyor */ } }, 1100); }
-export function uniBitir() { clearInterval(sz); sz = null; if (!uni55.acik) return; uni55.acik = false; no = 0; for (const g of GEO.values()) g.dispose(); GEO.clear(); VERI.clear(); for (const m of MAT) m?.dispose(); MAT = []; doku?.dispose(); doku?.source?.data?.close?.(); doku = null; sozu = null; }
+export function uniBitir() { clearInterval(sz); sz = null; if (!uni55.acik) return; uni55.acik = false; no = 0; for (const g of GEO.values()) g.dispose(); GEO.clear(); VERI.clear(); for (const m of MAT) m?.dispose(); MAT = []; doku = null; sozu = null; }
 export const uniDurum = () => ({ acik: uni55.acik, kar: [...VERI.keys()], geo: [...GEO.keys()] });

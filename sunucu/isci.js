@@ -12,6 +12,7 @@ const S = new Maclar({ gunluk: t => O.push([8, t]), sonucYaz: () => null, ozelYe
 clearInterval(S.zar); S.enCok = 99; S.seyBitti = b => { if (bag.get(b.cid) === b) bag.delete(b.cid); O.push([11, b.cid, b.sNo]); };
 // maç sonucu: hesap dosyası ana işlemdedir; istatistiği o yazar ve oyuncuya o gönderir
 S.sonYolla = (m, u, s, ek) => O.push([2, u.gid, u.conn ? u.conn.cid : 0, { ...s }, ek]);
+S.takimYolla = (A, L, tur) => O.push([12, A.map(c => c.cid), L, tur]); // takımın sayıları (sonuc57.js): rütbeleri ana işlem ekler
 
 function durumBak() { // bağlantı → maç/takım ve "süren maçı var mı" bilgisi değiştiyse ana işleme bildir
   for (const b of bag.values()) { const s = b.mac ? b.mac.id + ':' + b.birim.tk : ''; if (s !== b.son) { b.son = s; O.push([3, b.cid, b.mac ? { id: b.mac.id, mod: b.mac.mod, hr: b.mac.hr, tk: b.birim.tk } : null]); if (!b.mac) bag.delete(b.cid); } }

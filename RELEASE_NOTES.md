@@ -1,3 +1,37 @@
+# SON CEPHE 56.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli. 55 sürümü de çalışır, ama yenilikleri göstermez.**
+
+## Maç sonu
+- Maç bitince pencere kendiliğinden açılmaz. Sağ üstte hemen "LOBİYE DÖN" düğmesi çıkar; sahne ve zafer töreni sürer.
+- Düğmeye basınca tam ekran sonuç sayfası gelir: tekli, ikili ya da 4'lü takımın karakterleri, altlarında öldürme sayısı ve rütbe rozeti. En alttaki "LOBİ" lobiye döndürür.
+
+## Yeni asker
+- Herkes aynı, yeni Çanakkale askeri: belirgin yüz, miğfer, dolak, teçhizat. Eski karakterler kalktı. Hareketler değişmedi.
+- Silahla hızlı koşarken silah sola yan durur ve hafif eğiktir.
+
+## Karargâh
+- Düşman yaklaşınca komutan sesle uyarır: "Düşman yaklaşıyor", ardından yönü ("Düşman solda" gibi).
+- Destek en çok 8 kişidir. Davet rasgele oyunculara gider; kabul etmeyenin yerine başkası çağrılır.
+
+## Silah ve dürbün
+- Bütün haritalarda silah gözle görülür biçimde geri teper ve seri ateşte namlu yükselir; nişan artısı Ambar'daki gibi açılır.
+- 3x, 4x ve 6x dürbün 8x ile aynı görünür. 3x ve 4x biraz daha küçüktür.
+
+## Görüntü
+- Renk stili seçimi kalktı; görüntü hep renklidir. HD altındaki düzeylerde de daha net çizilir. Grafik ve FPS seçenekleri duruyor.
+- 50 metre dolayındaki kişiler zeminden belirgin ayrılır.
+
+## Profil ve lobi
+- Sezon ve rütbe solda altta, karakter ortada, seviye yanında. Ayarlar, Envanter ve Bağlantılar düğmeleri kalktı.
+- K/D kartına basınca maç geçmişi tam sayfa açılır.
+- Profil sahnesi yakınlaşmaz. Lobide sola kaydırınca profil açılır, profilde sağa kaydırınca lobiye dönülür.
+- Fatih ve As Hâkimi ünvanı profilde karakterin başının üstünde yazar.
+- Maç ararken İPTAL düğmesi çıkmaz.
+- Kum Kale'nin silah seçme penceresinde birbirine binen yazılar düzeldi.
+
+---
+
 # SON CEPHE 55.0-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli. Daha eski uygulamalar güncelleme ekranı görür.**

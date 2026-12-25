@@ -2,7 +2,7 @@
 // Akış: bekle (oyuncu toplama) → [ don (8 sn donma + silah seçme) → oyna (1:45) → ara (tur sonu) ]… → son. Maç TUR (8) elden oluşur; çok el alan kazanır, eşitse berabere (galip = -1).
 // Taraflar ve renkler 4. elden sonra değişir (sav): mavi hep doğu karargâhını savunan, kızıl saldırandır. Para yoktur: silahlar ücretsizdir, yelek/kask/bomba her el verilir. AWM listede yoktur, haritanın ortasından alınır.
 'use strict';
-const { kutuKimlik, dsYer } = require('./kademe.js');
+const { kutuKimlik, dsYer } = require('./kademe.js'), SON57 = require('./sonuc57.js');
 const HIZ = Math.max(1, +process.env.ARENA_HIZ || 1), SN = { bekle: Math.min(12, +process.env.BEKLE_SN || 12), don: 8 / HIZ, oyna: 105 / HIZ, ara: 5 / Math.min(HIZ, 2.5), son: 12 }, ALIS_EK = 12 / HIZ, KISI = 8, TUR = Math.max(1, +process.env.ARENA_TUR || 8), YARI = Math.ceil(TUR / 2), SURE = Math.max(5, +process.env.ARENA_SURE || TUR * (SN.don + SN.oyna + SN.ara) + 60) /* yalnız emniyet: maçı 8. el bitirir */, BOS = Math.min(90, +process.env.BOS_SN || 90);
 const SILAH = ['Uzi', 'UMP', 'R870', 'M16', 'AKM', 'M416', 'AUG', 'Groza', 'M249', 'Kar98', 'M24'], BOT_SILAH = ['M416', 'M416', 'AKM', 'AKM', 'M16', 'AUG', 'Groza', 'Uzi', 'UMP', 'R870', 'M249', 'Kar98', 'M24'];
 const MERMI = { M1911: 70, Uzi: 165, UMP: 162, R870: 40, M16: 162, AKM: 162, M416: 172, AUG: 162, Groza: 162, M249: 240, Kar98: 42, M24: 42, AWM: 15 }; // bir silahla en çok kaç isabet sayılır (yedek + şarjör); telefondaki sayaç bundan küçüktür
@@ -103,6 +103,6 @@ module.exports = ({ Mac, bot, botKur, silahla, GN }) => class ArenaMac extends M
 
   // ---- sonuç: istatistik ve deneyim hesaba yazılır; kademe katsayısı kademe.js'te ayrıdır (arena)
   sonuc(u, _, won) { if (u.sonuc) return; const ber = !won && this.galip === -1 && !u.terk && (!!u.conn || u.turda * 2 >= this.tur), s = { won: !!won, ber: ber ? 1 : undefined, place: won ? 1 : 2, hr: this.hr, arena: 1, puansiz: this.puansiz || this.tur < 1 || undefined, kisi: won ? 1 : 2, g: this.gercek.length, b: this.ozel?.botsuz ? 0 : Math.max(0, 2 * this.KS - this.gercek.length), takim: 2, boy: this.KS, oda: this.ozel ? 1 : undefined, kills: u.kills, gk: u.gk || 0, gd: Math.round(u.gd || 0), ol: u.ol || [], dusman: this.gercek.filter(b => b.tk !== u.tk && !b.terk).length, olum: u.olum, z: 0, dmg: Math.round(u.dmg), reh: 0, kal: 0, surv: Math.round((Date.now() - this.t0) / 1000), skor: u.tk ? [this.skor[1], this.skor[0]] : [...this.skor], terk: u.terk ? 1 : undefined, d: new Date().toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }) };
-    s.xp = Math.round(30 + Math.min(40, u.kills) * 18 + Math.min(6000, s.dmg) * .05 + (won ? 140 : ber ? 60 : 0) + this.tur * 6); u.sonuc = s; this.S.sonYolla(this, u, s); }
+    s.xp = Math.round(30 + Math.min(40, u.kills) * 18 + Math.min(6000, s.dmg) * .05 + (won ? 140 : ber ? 60 : 0) + this.tur * 6); u.sonuc = s; this.S.sonYolla(this, u, s); SON57.takim(this, u); }
   ayril(u) { const c = u.conn; if (!u.terk) { u.terk = 1; if (!u.sonuc) this.sonuc(u, 0, false); if (u.al) this.ele(u, null, 'terk'); } if (c) { c.mac = null; c.birim = null; } u.conn = null; this.kirli = true; this.durumYay(); }
 };

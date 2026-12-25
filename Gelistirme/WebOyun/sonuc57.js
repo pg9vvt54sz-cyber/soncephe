@@ -1,0 +1,62 @@
+// SON CEPHE – maç sonu (sürüm 57). Maç bitince pencere açılmaz: sağ üstte yalnız LOBİYE DÖN düğmesi belirir, oyuncu sahneyi görmeyi sürdürür.
+// Düğmeye basınca tam ekran sonuç sayfası gelir: takımın karakterleri 3B, altlarında kendi leş sayısı ve rütbe rozeti; solda sıra, istatistik ve puan; en altta LOBİ.
+// Karakterler ayrı ve küçük bir sahnede çizilir (maç sahnesi o sırada hiç çizilmez). Sayılar sunucudan gelir ('son' ve 'sonT' iletileri, V/sonuc57.js); bilinmeyen değer yazılmaz.
+import * as THREE from 'three';
+const BOY = 1.8, GOZ = 2.3, FOV = 17, KARE = 1 / 31, TUM_KARE = 40; // karakter + kask boyu, kamera yüksekliği (m; düz bakar, görüntü kaydırılır: zemin yukarıdan görünür), dar açı: kenardakiler esnemez; 40 sn sonra 15 kareye iner
+export function sonucKur(C) {
+  const { $, KD, esc, EK } = C, R = { acik: false, S: null }; let dug = null, alt = null, say = null, isT = null, K = [], sahne = null, sonT = null, istek = false, zT = 0, gec = 0, ses = false;
+  const ek = (id, cls, html, anne = document.body) => { const e = document.createElement('div'); e.id = id; e.className = cls; e.innerHTML = html; anne.append(e); return e; };
+
+  // ---- sağ üstteki düğme
+  R.dugme = () => { if (R.acik || dug) return; dug = document.createElement('button'); dug.id = 'sn57B'; dug.type = 'button'; dug.className = 'gold'; dug.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/></svg><span>LOBİYE DÖN</span>';
+    for (const e of ['pointerdown', 'touchstart']) dug.addEventListener(e, q => q.stopPropagation(), { passive: true }); dug.addEventListener('click', q => { q.stopPropagation(); R.iste(); }); document.body.append(dug); };
+  // düğmeye basıldı: maç sonu akışı henüz bitmediyse (zafer töreni, düşme anı) hemen bitirilir, sonra sayfa açılır
+  R.iste = () => { if (R.acik) return; istek = true; if (C.state() !== 'end') C.bitir(); if (C.state() === 'end' && R.S && !R.acik) R.ac(); istek = false; };
+  // maç sonu verisi hazır (state 'end'). direk: oyuncu maçtan kendi ayrıldı, ikinci kez düğmeye bastırılmaz
+  R.hazir = (S, direk) => { R.S = S; document.body.classList.add('macBitti'); C.bos(); if (direk || istek) return R.ac(); R.dugme(); isT?.remove(); isT = ek('sn57D', S.won ? 'kaz' : '', `<b>${baslik(S)}</b><span>${S.arena ? S.skor.join(' – ') : '#' + S.place}</span>`); };
+  R.takim = m => { sonT = Array.isArray(m?.L) ? m.L : null; if (R.acik) for (const k of K) { const r = satir(k.gid); if (r) { Object.assign(k, r); kartYaz(k); } } };
+
+  // ---- veriler
+  const baslik = S => S.arena ? S.won ? 'ZAFER' : S.ber ? 'BERABERE' : S.terk ? 'MAÇTAN AYRILDIN' : 'MAĞLUBİYET' : S.won ? 'ZAFER' : S.terk ? 'MAÇTAN AYRILDIN' : 'ETKİSİZ HALE GETİRİLDİN';
+  const satir = g => { const r = g && sonT?.find(q => q.gid === g); return r ? { kills: r.kills, dmg: r.dmg, olum: r.olum, ...(Number.isFinite(r.kn) ? { kn: r.kn } : {}), sahada: !!r.al && !r.terk && r.surv == null /* kendi sonucu henüz yazılmamış: hâlâ savaşıyor */ } : null; };
+  function kisiler(S) { const p = C.player(), pr = C.prof, M = C.MC(), ar = C.arena(), G = C.GUNS, sil = p && (p.gun !== 'YOK' && G[p.gun] ? p.gun : p.slots?.find(g => g && G[g])) || pr.weapon;
+    const ben = { ben: 1, no: C.TAK().no(C.NET.gid) || 1, gid: C.NET.gid, ad: pr.name, ch: pr.char, eq: pr.eq, ds: C.benDs(), kamo: p?.kamo | 0, sil, ...satir(C.NET.gid), kills: S.kills, dmg: S.dmg, olum: S.olum, kn: S.kn1 ?? KD.kno(pr), sahada: false }, L = [];
+    if (M.acik) for (const u of M.uyeler) { if (!u.gid) continue; const g = u.g || {}; L.push({ no: u.no || 0, gid: u.gid, ad: u.n, ch: u.ch, eq: u.eq, ds: u.ds, kamo: M.KAMO?.[u.i] | 0, sil: C.GUN_ID[g.gn] && G[C.GUN_ID[g.gn]] ? C.GUN_ID[g.gn] : u.w, kills: g.k, kn: u.kd, sahada: !!g.al && !S.won && !S.arena, ...satir(u.gid) }); }
+    else for (const { m } of C.NET.mates.values()) if (m) L.push({ no: C.TAK().no(m.gid) || 0, gid: m.gid, ad: m.n, ch: m.ch, eq: m.eq, ds: m.ds, sil: m.w, kn: m.kd, ...satir(m.gid) });
+    if (ar.acik) { L.sort((a, b) => (b.kills | 0) - (a.kills | 0)); L.length = Math.min(3, L.length); } return [ben, ...L].sort((a, b) => a.no - b.no).slice(0, 4); }
+  // takımı belli olmayan kişinin rütbesi 'özel' gizlenmiş olabilir: sayı değilse rozet çizilmez
+  const kart = k => { const v = Number.isFinite(k.kills) ? k.kills : '–', rz = Number.isFinite(k.kn) ? KD.rozet(k.kn, 46) : ''; return `<header><i style="--r:${C.RENK[k.no] || C.RENK[0]}">${k.no || ''}</i><b>${esc(k.ad || '')}</b></header><div class="m57Kd">${rz}<p><b>${v}</b><small>LEŞ</small></p></div><footer>${rz ? `<span>${KD.kademeAd(k.kn)}</span>` : ''}${k.sahada ? '<u>SAHADA</u>' : Number.isFinite(k.dmg) ? `<s>${k.dmg} hasar</s>` : ''}</footer>`; };
+  const kartYaz = k => { if (k.el) k.el.innerHTML = kart(k); };
+
+  // ---- sayfa
+  R.ac = () => { if (R.acik || !R.S) return; const S = R.S; R.acik = true; dug?.remove(); dug = null; isT?.remove(); isT = null; K = kisiler(S); const n = K.length, dk = Math.floor(S.surv / 60), sn = String(Math.round(S.surv % 60)).padStart(2, '0'), tek = S.boy === 1, kz = S.won ? 'kaz' : S.ber ? 'ber' : 'kay';
+    alt = ek('sn57A', kz, `<i class="m57I"></i><svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0 214l90-38 74 22 96-66 82 48 70-22 118 60 96-34 88 40 110-74 92 52 84-26 100 44 100-30v170H0z"/><path class="b" d="M0 262l120-30 96 26 130-40 104 34 120-18 130 34 140-44 110 36 130-26 120 32v134H0z"/></svg><i class="m57Y"></i>${S.won ? '<em></em>'.repeat(9) : ''}`); $('lobiArka').after(alt);
+    const kutu = (v, a) => `<div><b>${v}</b><small>${a}</small></div>`, orta = S.arena ? C.arena().sonHtml(S) : `<h2>${baslik(S)}</h2>${S.won ? '<h3>SON CEPHE SENİN</h3>' : ''}<div class="m57Sr"><div class="big">#${S.place}</div><p>${(S.takim || 52) + (tek ? ' oyuncu' : ' takım')} arasında${S.g != null ? `<br>gerçek ${S.g}, bot ${S.b}` : ''}</p></div>
+      <div class="m57Is">${kutu(S.kills, 'Etkisiz')}${kutu(S.dmg, 'Hasar')}${kutu(dk + ':' + sn, 'Hayatta kalma')}${S.yerel ? kutu('+' + S.xp, 'XP') : kutu('+' + (S.uc || 0), 'UC')}</div>`;
+    say = ek('sn57', `${kz} n${n}${S.arena ? ' ar' : ''}`, `<aside><div class="m57U">${orta}${S.ucS ? '<p class="m57N">Bugünkü UC sınırı doldu</p>' : ''}${S.arena ? '<button type="button" id="m57Tb">SKOR TABLOSU</button>' : ''}</div>${KD.sonKart(S, C.foto(), KD.cerGor(C.prof))}</aside><main><div class="m57K"></div><button class="gold" type="button" id="lobbyBtn">LOBİ</button></main><div class="m57T"></div>`); say.setAttribute('role', 'dialog'); say.setAttribute('aria-label', 'Maç sonucu');
+    const kk = say.querySelector('.m57K'); for (const k of K) { k.el = document.createElement('section'); k.el.className = k.ben ? 'ben' : ''; kartYaz(k); kk.append(k.el); }
+    $('lobbyBtn').onclick = () => { document.querySelector('.ruY')?.kapa?.(); C.lobiye(); }; const tb = $('m57Tb'), T = say.querySelector('.m57T'); if (tb) { tb.onclick = () => { T.innerHTML = C.arena().tabloHtml(); T.classList.add('on'); }; T.onclick = () => T.classList.remove('on'); }
+    document.body.classList.add('macBitti', 'sonuc57'); $('end').classList.remove('on'); C.sessiz(); C.cizim(); ses = true; try { sahneKur(S); } catch (e) { console.warn('sonuç sahnesi', e); } requestAnimationFrame(() => { say?.classList.add('on'); alt?.classList.add('on'); }); if (Number.isFinite(S.kpd)) setTimeout(() => R.acik && R.S === S && C.kutla(S), 1100); };
+
+  // ---- 3B sahne: yalnız karakterler, yer gölgesi ve numara renginde halkalar
+  let hal = null, golge = null;
+  function sahneKur(S) { const s = sahne = { s: new THREE.Scene(), k: new THREE.PerspectiveCamera(FOV, 1, 1, 80), t: 0, son: 0 }; s.s.environment = C.ortam(); const I = (r, g, x, y, z) => { const l = new THREE.DirectionalLight(r, g); l.position.set(x, y, z); s.s.add(l, l.target); return l; }, kz = S.won;
+    s.ana = I(0xfff6ea, 2.5, 3.4, 5.4, 7.2); s.ana.castShadow = true; s.ana.shadow.mapSize.set(1024, 1024); Object.assign(s.ana.shadow.camera, { left: -4.4, right: 4.4, top: 3.6, bottom: -3.2, near: 1, far: 24 }); s.ana.shadow.bias = -.0005; s.ana.shadow.normalBias = .012;
+    s.sag = I(kz ? 0xffc878 : 0xffc58a, kz ? 2.6 : 2.0, 4.5, 3.4, -5.5); s.sol = I(kz ? 0xe8ecf4 : 0x9fc0ea, 1.9, -4.5, 3.6, -5.5); s.on = I(0xd8e6ff, .8, -6, 2.5, 6); s.s.add(new THREE.HemisphereLight(0xd6e0ec, 0x4a4640, .85)); s.L = [s.ana, s.sag, s.sol, s.on];
+    golge = new THREE.Mesh(new THREE.PlaneGeometry(40, 24), new THREE.ShadowMaterial({ opacity: .55, depthWrite: false })); golge.renderOrder = -1; /* halkalar hep gölgenin üstünde */ golge.rotation.x = -Math.PI / 2; golge.receiveShadow = true; s.s.add(golge); hal = new THREE.RingGeometry(.47, .53, 56); hal.rotateX(-Math.PI / 2);
+    for (const k of K) { k.h = new THREE.Mesh(hal, new THREE.MeshBasicMaterial({ color: K.length > 1 ? C.RENK[k.no] || C.RENK[0] : '#ffce5c', transparent: true, opacity: k.ben ? .95 : .6, depthWrite: false, toneMapped: false })); k.h.position.y = .012; s.s.add(k.h); karakter(k); } yerles(); }
+  function karakter(k) { if (k.r) { sahne.s.remove(k.r.root); C.kokSil(k.r.root); k.r = null; } const ar = C.arena(), r = k.r = new C.Rig(C.karModel(k.ch, () => { if (R.acik && sahne && K.includes(k)) { karakter(k); yerles(); } }), C.CLIPS()); r.ds = k.ds; C.lobiSilah(r, C.GUNS[k.sil] ? k.sil : 'M416'); r.attachHelmet?.();
+    if (ar.acik) ar.giydir(r, k.eq, ar.tk); else { r.giy(k.eq); if (k.kamo) C.kamoGiy(r, k.kamo); } r.carry = 'lobi'; r.play('Idle', 0); r.mixer.update(.3 + K.indexOf(k) * .7); r.root.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); sahne.s.add(r.root); C.tut(r, .3); }
+  // karakterler kartların tam üstüne: kart yerleri düzenden (döndürülmüş gövdede de doğru), kamera sabit
+  function yerles() { if (!sahne || !say) return; const s = sahne, kk = say.querySelector('.m57K'), W = EK.W, H = EK.H, top = e => { let x = 0, y = 0; for (let q = e; q && q !== say; q = q.offsetParent) { x += q.offsetLeft; y += q.offsetTop; } return [x, y]; }, [, ky] = top(kk), n = K.length, sl = kk.offsetWidth / n; if (!H || !kk.offsetWidth) return; s.W = W; s.H = H;
+    const ust = parseFloat(getComputedStyle(say).paddingTop) || 0, ayak = ky - 15, hp = Math.max(90, Math.min(ayak - ust - 4, sl * (n > 1 ? 2.05 : 3))), pm = hp / BOY, D = H / (2 * pm * Math.tan(FOV * Math.PI / 360)); s.k.aspect = W / H; s.k.position.set(0, GOZ, D); s.k.setViewOffset(W, H, 0, H / 2 + GOZ * pm - ayak, W, H); s.k.near = D - 6; s.k.far = D + 14; s.k.updateProjectionMatrix(); let o = 0;
+    for (const k of K) { const x = (top(k.el)[0] + k.el.offsetWidth / 2 - W / 2) / pm; o += x / n; k.r.root.position.set(x, 0, 0); k.h.position.x = x; k.r.root.rotation.y = Math.atan2(-x, D) * .9 + (n > 1 ? (K.indexOf(k) - (n - 1) / 2) * -.07 : 0); } for (const l of s.L) { l.position.x += o - (s.ox || 0); l.target.position.set(o, .9, 0); } s.ox = o; golge.position.x = o; s.ciz = 1; }
+  // oyun döngüsünden çağrılır; sayfa açıkken maç ne güncellenir ne çizilir
+  R.kare = dt => { if (!R.acik) return false; const s = sahne; if (!s || s.kapali) return true; if (s.W !== EK.W || s.H !== EK.H) yerles(); s.t += dt; s.son += dt; if (s.son < (s.t > TUM_KARE ? .066 : KARE) - .004 && !s.ciz) return true; const d = Math.min(.1, s.son); s.son = 0; s.ciz = 0; for (const k of K) if (k.r) { k.r.mixer.update(d); C.tut(k.r, d); }
+    C.zaman(d); C.renderer.render(s.s, s.k); return true; };
+
+  R.kapat = () => { R.acik = R.secti = false; R.S = null; sonT = null; istek = false; dug?.remove(); isT?.remove(); say?.remove(); alt?.remove(); dug = isT = say = alt = null; document.body.classList.remove('macBitti', 'sonuc57'); if (ses) { ses = false; C.sesGeri(); }
+    if (sahne) { for (const k of K) { if (k.r) { sahne.s.remove(k.r.root); C.kokSil(k.r.root); } k.h?.material.dispose(); } hal?.dispose(); golge.geometry.dispose(); golge.material.dispose(); for (const l of sahne.L) l.dispose(); sahne.s.clear(); sahne.s.environment = null; sahne = hal = golge = null; } K = []; };
+  addEventListener('keydown', e => { if (e.repeat || !(dug || R.acik) || C.state() !== 'end' || !/^(Enter|NumpadEnter|Escape)$/.test(e.code) || document.querySelector('.ruY,.onay')) return; e.preventDefault(); e.stopImmediatePropagation(); if (R.acik) $('lobbyBtn')?.click(); else R.iste(); }, true);
+  Object.defineProperties(R, { kisiler: { get: () => K }, sahne: { get: () => sahne } });
+  return R; }
