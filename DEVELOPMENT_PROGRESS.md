@@ -583,6 +583,7 @@ Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondak
 - **Bellek:** Çanakkale maçında, Ultra HD telefon ayarıyla, bulut makinesinde ölçülen toplam 546 → yaklaşık 450 MB. Arazi ve çalı dokuları sıkıştırılmış (KTX2), kullanılan doku ve model kopyaları bırakılır, telefonda gölge haritası en çok 1536, sesler 24 kHz, üç kişisel karakter yaklaşık 26 bin üçgen.
 - **Isınma:** yalnız izlerken 30 kare. Kayıtlı ayarlar değişmez.
 - **Mobil korumada gölge:** `shadowMap.enabled` değiştiği için inişte 20 program yeniden derleniyordu. Artık gölge geçişi atlanır ve ışığın bias'ı ile gölge haritası hiç okunmaz: 0 yeniden derleme (`golgegecis.cjs`).
+- **Gerçek iPhone ölçümü (62.0-5):** en uzun kare aralığı paraşütte 15,5 sn, inişte 3,3 sn; 62.0-2 ölçümlerinde böyle bir donma yok. Bulut makinesinde aynı iniş (`inis63.cjs`): 62.0-5'in gölge kapatma yolu 21 program derliyor, 63 hiç derlemiyor. 63'ün iPhone ölçümü bekleniyor.
 - iPhone'da oyundan atmanın bittiği, telefon ısısı ve gerçek kare hızı: Test edilmedi (gerçek telefon gerekir).
 
 ## v62 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri (2026-12-25)
