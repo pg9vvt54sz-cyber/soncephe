@@ -1,4 +1,25 @@
-# SON CEPHE 60.0-2 – Kumru
+# SON CEPHE 61.0-1 – Kişisel karakterlerde bütün giysiler, sabit lobi ve sabit koşu hızı
+
+**Önce sunucu, sonra uygulama güncellenmeli. Eski uygulamada HIZ çubuğunu yükseltmiş olanlar, uygulama güncellenene kadar geri çekilir: sunucu artık yaya için en çok 10 m/sn kabul eder.**
+
+## Lobi
+- Karakterler hangi sayfa açılıp kapanırsa kapansın ve takıma kim gelirse gelsin yerinden oynamaz. Kendi karakterin ortada durur.
+- Dördüncü kişinin "Çevrim içi" yazısı etkinlik kartının, dar ekranda isim kutusu mikrofonun altında kalmaz.
+
+## Koşu hızı
+- Herkeste aynı ve sabit: silah eldeyken %130, silah yokken %140. HIZ çubuğu ve ayarı kaldırıldı.
+
+## Kişisel karakterlerde giysiler
+- Ali, Esma, Ahu, Aysun ve Kumru'nun sahibi kendi karakterini seçince oyundaki bütün giysiler envanterde açılır ve giyilir: üstler, pantolonlar, ayakkabılar, eldivenler, kasklar, maske, gözlükler, çantalar, aksesuarlar ve beş destansı kıyafet. Kısa etekler yalnız kadın karakterlerde vardır.
+- Destansı kıyafetler Ahu, Aysun ve Kumru'ya, sivil giysiler Çanakkale Askeri'ne ve beş kişisel karaktere de oturtuldu. Başörtüsü, saç ve asker kaskı yerinde kalır.
+- Arkadaşlar bu giysileri görür. Ortak bir karaktere geçilince sahip olunmayan giysiler çıkar.
+- Maçta değişmeyenler: Çanakkale'de asker üniforması, Kum Kale ve Ambar'da takım kıyafeti görünür.
+
+## Sunucu sahibi için
+- `node yetki.js seviye <ad ya da ID> 50` hesabın seviyesini yükseltir (düşürmez), sunucu açıkken çalışır.
+- `yetki.js` komutlarında ad yerine `kar:Kumru` yazılırsa o kişisel karakterin sahibi bulunur.
+
+# 60.0-2 ile gelenler: Kumru
 
 Kumru, Karakterler paketine eklendi. Yalnızca sunucuda tanımlı sahibi Kumru’yu seçebilir. Diğer oyuncular onu takımda ve maçta görebilir.
 

@@ -10,7 +10,7 @@
 /* takım canı: ismin altında dolu çubuk (yeşil, sarı, kırmızı) */
 #teamBox .trow{height:23px;padding-bottom:5px;box-sizing:border-box;border-bottom:0}#teamBox .trow .thb{left:18px;right:3px;bottom:2px;height:3.500px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}#teamBox .trow .thb i{border-radius:2px;background:#6fdc6a;transition:width .2s}#teamBox .trow .thb i.az{background:#ffc94d}#teamBox .trow .thb i.kr{background:#ff5340}
 /* HIZ ve KOŞ */
-#bKos .ic.hi{width:70%;height:70%;transform:translateY(-4px)}#bKos.on{background:rgba(24,92,52,.8);border-color:#6fdc6a;color:#dcffd8;opacity:1}#bAuto svg{width:58%;height:58%;transform:translateY(-5px)}
+#bKos .ic.hi{width:70%;height:70%;transform:translateY(-4px)}#bKos.on{background:rgba(24,92,52,.8);border-color:#6fdc6a;color:#dcffd8;opacity:1}
 body.a-yol:not(.editing) #bKos,body.kf:not(.pcB):not(.editing) #bKos{display:none!important}
 /
 

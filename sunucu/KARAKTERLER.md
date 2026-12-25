@@ -9,3 +9,5 @@ JSON nesnesinde `Ali`, `Askim` (Esma), `Ahu`, `Aysun` ve `Kumru` anahtarlarını
 Önce özel dosyayı kurun, sonra oyunun normal sunucu güncellemesini çalıştırın. Sunucu yetki dosyası olmadan başlarsa kişisel seçimler kapanır ve yetkisiz eski seçimler Çanakkale Askeri olarak kaydedilir. Yetki değişikliği için sunucuya yeniden yükleme gerekir.
 
 Deneme için `node sunucu/testler/karakter59.cjs` komutunu çalıştırın. Test geçici hesapları ve geçici bir veri klasörünü kullanır.
+
+Kişisel karakterini seçen hesap oyundaki bütün giysileri giyebilir. Sunucu bu hakkı yalnız sahibin hesabında ve o karakter seçiliyken tanır; silah desenleri ve araçlar kapsam dışıdır. Ortak karaktere geçince sahip olunmayan parçalar standarda döner.

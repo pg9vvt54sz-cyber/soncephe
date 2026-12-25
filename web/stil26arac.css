@@ -1,8 +1,8 @@
 /* v26: araç kontrolleri, hız/can göstergesi, garaj */
 body:not(.aracta):not(.edArac) .arc,body.editing:not(.edArac) .arc{display:none!important}body.aracta .arc{display:grid}
 /* şoförde bütün piyade butonları ve joystick gizli; yolcuda ateş, nişan, şarjör, dürbün kalır */
-body.a-sof:not(.editing) #hud .tb:not(.arc),body.a-sof:not(.editing) #hud .ws,body.a-sof:not(.editing) #hud .qs:not(#sMed),body.aracta:not(.editing) #joy,body.aracta:not(.editing) #kosCiz,body.aracta:not(.editing) #bUse,body.aracta:not(.editing) #pick{display:none!important}
-body.a-yol:not(.editing) #bJump,body.a-yol:not(.editing) #bCrouch,body.a-yol:not(.editing) #bProne,body.a-yol:not(.editing) #bLeanL,body.a-yol:not(.editing) #bLeanR,body.a-yol:not(.editing) #bKnife,body.a-yol:not(.editing) #bAuto,body.a-yol:not(.editing) #bCam,body.a-yol:not(.editing) #sNade,body.a-yol:not(.editing) .arcS{display:none!important}
+body.a-sof:not(.editing) #hud .tb:not(.arc),body.a-sof:not(.editing) #hud .ws,body.a-sof:not(.editing) #hud .qs:not(#sMed),body.aracta:not(.editing) #joy,body.aracta:not(.editing) #bUse,body.aracta:not(.editing) #pick{display:none!important}
+body.a-yol:not(.editing) #bJump,body.a-yol:not(.editing) #bCrouch,body.a-yol:not(.editing) #bProne,body.a-yol:not(.editing) #bLeanL,body.a-yol:not(.editing) #bLeanR,body.a-yol:not(.editing) #bKnife,body.a-yol:not(.editing) #bCam,body.a-yol:not(.editing) #sNade,body.a-yol:not(.editing) .arcS{display:none!important}
 .tb.arcO{border-radius:16px;background:linear-gradient(180deg,rgba(26,31,36,.60),rgba(12,15,18,.52));border:1.5px solid rgba(255,255,255,.42)}.tb.arcO .ic{width:56%;height:56%}.tb.arcO::after{border-radius:18px;inset:-8px}
 .tb.arcO.on,.tb.arc.on{background:rgba(242,178,50,.42);border-color:var(--altin,#f2b632);color:#fff4d4;transform:scale(.96)}
 .tb.arc .tl{bottom:3px;font-size:9px}.tb.arcK{border-radius:12px}.tb.arcK .ic{width:54%;height:54%;transform:translateY(-4px)}
@@ -17,7 +17,7 @@ body:not(.touch):not(.edArac) .arc{display:none!important}
 @media (orientation:landscape) and (max-width:680px),(orientation:portrait) and (max-height:680px){#aAd{display:none}#aGos{padding:0 8px;gap:5px}}
 /* düzenleyici: araç butonları ayrı düzende gösterilir */
 /* index.html'deki 'body.editing #hud .tc{display:block!important}' kuralını geçmek için #hud ile */
-body.editing:not(.edArac) #hud .arc{display:none!important}body.editing.edArac #hud .arc{display:grid!important}body.editing.edArac #aGos{display:flex}body.editing.edArac #hud .tb:not(.arc),body.editing.edArac #joy,body.editing.edArac #kosCiz,body.editing.edArac #hud .qs,body.editing.edArac #hud .tr,body.editing.edArac #hud .ws,body.editing.edArac #pick,body.editing.edArac #feed,body.editing.edArac #sayac{display:none!important}
+body.editing:not(.edArac) #hud .arc{display:none!important}body.editing.edArac #hud .arc{display:grid!important}body.editing.edArac #aGos{display:flex}body.editing.edArac #hud .tb:not(.arc),body.editing.edArac #joy,body.editing.edArac #hud .qs,body.editing.edArac #hud .tr,body.editing.edArac #hud .ws,body.editing.edArac #pick,body.editing.edArac #feed,body.editing.edArac #sayac{display:none!important}
 #edArac{white-space:nowrap}body.edArac #edArac{background:var(--altin,#f2b632);color:#1c1605}
 /* garaj */
 .esya.arac img{object-fit:contain;padding:2px}.esya .kldt{position:absolute;right:6px;top:6px;width:18px;height:18px;color:#ffd98a;filter:drop-shadow(0 1px 2px #000)}.esya.kilit.arac i{color:#ffb7a8}

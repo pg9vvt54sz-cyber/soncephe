@@ -24,5 +24,5 @@ body.soAc #toast{left:calc(var(--vw)*70);max-width:calc(var(--vw)*50)}
 #fareN{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);display:none;padding:12px 22px;border-radius:8px;background:rgba(8,11,14,.82);border:1px solid rgba(255,255,255,.2);text-align:center;font:600 16px/1.4 Barlow,sans-serif;color:#fff;pointer-events:none;z-index:14}#fareN.on{display:block}#fareN small{display:block;font-size:13px;opacity:.75}
 .pcR{display:inline-block;font:700 10px/14px "Barlow Condensed",Oswald,sans-serif;letter-spacing:.05em;padding:0 4px;border-radius:3px;background:#2d6cdf;color:#fff;margin-left:5px;vertical-align:middle}
 /* bilgisayarda dokunmatik butonlar yer kaplamaz (Ayarlar > Klavye ve fare'den açılabilir) */
-body.kf:not(.pcB):not(.editing) :is(#bFire,#bFire2,#bAim,#bScope,#bReload,#bJump,#bCrouch,#bProne,#bLeanL,#bLeanR,#bKnife,#bAuto,#bHol,#bCam,#bLight,#bNvg,#kosCiz){display:none!important}
+body.kf:not(.pcB):not(.editing) :is(#bFire,#bFire2,#bAim,#bScope,#bReload,#bJump,#bCrouch,#bProne,#bLeanL,#bLeanR,#bKnife,#bHol,#bCam,#bLight,#bNvg){display:none!important}
 .fslot .fn>.pcR{position:absolute;top:2px;right:2px;margin:0;font-size:9px;line-height:12px;padding:0 3px;font-style:normal}

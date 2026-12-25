@@ -340,7 +340,7 @@ html, body { overscroll-behavior: none; }
 /* yuvarlak "Aç" (paraşüt) butonu */
 #hud #bChute{width:74px;height:74px;padding:0;border:0;background:radial-gradient(circle,rgba(24,29,36,.80) 58%,rgba(10,13,18,.72));box-shadow:0 0 0 1.5px rgba(255,255,255,.16);color:#fff;overflow:visible}#bChute svg{width:46px;height:46px;display:block;margin:auto}#bChute b{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;text-shadow:0 1px 3px rgba(0,0,0,.85)}body.dusus #hud #bChute{bottom:calc(46px + var(--sab))!important;right:calc(44px + var(--sar))!important}
 /* uçakta ve düşerken savaş butonlarının hiçbiri görünmez */
-body.ucus #hud .tb,body.ucus #bBag,body.ucus #bCam,body.ucus #bBil,body.ucus #yazB,body.ucus #altBar,body.ucus #pick,body.ucakta #joy,body.ucakta #kosCiz,body.ucus #hud #bUse,body.ucakta #hud #bChute,body.ucus #geri{display:none!important}
+body.ucus #hud .tb,body.ucus #bBag,body.ucus #bCam,body.ucus #bBil,body.ucus #yazB,body.ucus #altBar,body.ucus #pick,body.ucakta #joy,body.ucus #hud #bUse,body.ucakta #hud #bChute,body.ucus #geri{display:none!important}
 /* maçta araç görünümü: buton (yalnız şoförde) ve videodaki gibi aşağı kayan görselli liste */
 #hud #aGor.serbest{display:none;right:calc(var(--mmw) + 54px + var(--sar));top:calc(46px + var(--sat))}#hud #aGor.var,.editing #hud #aGor{display:grid;place-items:center}#aGor.on{background:rgba(176,64,255,.55);color:#fff}#hud:has(#aGor.var) #yazL{right:calc(var(--mmw) + 130px + var(--sar))}
 #aGorL{display:none;position:fixed;z-index:60;right:calc(var(--mmw) + 92px + var(--sar));top:calc(8px + var(--sat));width:138px;touch-action:pan-y;filter:drop-shadow(0 3px 8px rgba(0,0,0,.5))}#aGorL.on{display:block}

@@ -54,7 +54,7 @@ export function uniYenile(rig) { if (!uniMi(rig)) return false; const kol = !!ri
 // düşman mı? Değiştiyse (ortaklık kuruldu ya da bozuldu, havuzdaki gövde yeniden kullanıldı) üniforma o anda değişir
 export function uniDus(rig, d) { if (!!rig.dus55 === d) return; rig.dus55 = d; uniYenile(rig); }
 // kiyafet.js giydir(): oyuncunun lobi kıyafeti ve süsleri bu maçta görünmez
-export function uniEq(rig, eq, ops) { if (!uniMi(rig)) return ops; eq.kostum = eq.maske = eq.gozluk = eq.aksesuar = ''; if (!rig.canta55) eq.canta = ''; if (eq.kask && !(rig.kask55 > 0)) ops = { ...ops, kaskYok: true }; return ops; }
+export function uniEq(rig, eq, ops) { if (uni55.acik && !rig.sivil55 && !KARS.includes(rig.kar)) { eq.kostum = ''; for (const k of ['ust', 'pantolon', 'ayakkabi']) if (/^[a-z]_/.test(eq[k])) eq[k] = 'std'; return ops; } /* kişisel asker karakteri Çanakkale'de kendi üniformasıyla kalır */ if (!uniMi(rig)) return ops; eq.kostum = eq.maske = eq.gozluk = eq.aksesuar = ''; if (!rig.canta55) eq.canta = ''; if (eq.kask && !(rig.kask55 > 0)) ops = { ...ops, kaskYok: true }; return ops; }
 export function uniSon(rig) { if (uniMi(rig) && rig.T && !rig.canta55) rig.T.sirtEk = rig.kamo ? .02 : .13; } // sırttaki silah çantanın arkasına oturur
 export function kask55(rig, sv) { if (!rig || (rig.kask55 | 0) === sv) return; rig.kask55 = sv; if (!uniMi(rig)) return; if (sv > 0 && !rig.helmetMesh) rig.attachHelmet?.(); if (rig.helmetMesh) { rig.kaskVar = sv > 0; rig.helmetMesh.visible = sv > 0 && !rig.fpGiz; } uniYenile(rig); rig.lodT = 0; }
 // botlar: kendi gövdeleri yerine aynı üniforma (3 baş, 4 ton)

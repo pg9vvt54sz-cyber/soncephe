@@ -573,6 +573,19 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v61 – Kişisel karakterlerde bütün giysiler, sabit lobi kamerası, sabit koşu hızı (2026-12-25)
+
+- Lobi (`game.js` `VLOBI`, `gorunum`): sayfa kapanınca profil görünümü lobinin kamerasında kalıyordu; artık tek ve sabit kamera. 896×414, 800×360 ve 667×320'de dört kişiyle, altı sayfa açılıp kapatılarak ölçüldü (`testler/v61/lobi116.cjs`, 17/17).
+- `lobiad.js`: durum yazısı etkinlik kartının, isim kutusu mikrofonun altında kalmaz.
+- Koşu hızı (`game.js` `KOS_K`): silahla 1,3, silahsız 1,4; HIZ çubuğu, `HZC`, `bAuto`, `hizYol` ve stilleri kaldırıldı. Kayıtlı eski çubuk yeri yok sayılır. Gerçek maçta ölçüm: silahla 6,76, silahsız 7,84 m/sn (`testler/v61/hiz117.cjs`).
+- `mac.js` `durumAl`: yayanın hız sınırı 16 → 10 m/sn. Değiştirilmiş istemci bundan hızlı ilerleyemez (bağlantı takılması için 2 saniyelik pay durur).
+- `yetki.js`: `seviye` komutu ve `kar:<Karakter>` ile hesap bulma (`rank.js` `seviyeVer`; `testler/v61/yetki116.cjs`, 6/6).
+- Kişisel karakterde bütün giysiler: `kiyafet.js` `sahipMi`/`giyerMi`/`eqDuzelt`, sunucuda `kar55.js` `kisisel` ve `server.js` (`kisiTemiz`, `pres`). Hak yalnız sahibin hesabında ve o karakter seçiliyken geçerli; ortak karaktere geçince sahip olunmayan parça standarda döner.
+- Giysilerin oturtulması (`karakter_uretici/v61/oturt119.py`): beş destansı kıyafet Ahu, Aysun ve Kumru'nun iskeletine taşındı (`img/kostum/<ad>_<Kar>.bin`); sivil gövde Askeri, Ali, Esma, Ahu, Aysun ve Kumru'ya oturtuldu (`sivil_*.bin/.webp`, `sivil61.js`). Karakterin kendi başı, başörtüsü ve kaskı durur; eldivenler (kumaş ve desenli) sivil gövdede de görünür. Tripo kredisi harcanmadı.
+- Gerçek sunucu, iki oyuncu (`testler/v61/giysi119.cjs`): Ali, Esma, Ahu, Aysun, Kumru ayrı ayrı 10/10. Katalogdaki her giysi açık, arkadaşı görür, sahip olmayanın gönderdiği sandık giysisi sunucuda standarda döner.
+- Maçta Çanakkale üniforması ve Kum Kale/Ambar takım kıyafeti önceliklidir; destansı kıyafet kuşanılıyken birinci şahıs kolları da artık üniformada (`game.js` `vmArms`).
+- Telefonda ölçüm: Test edilmedi.
+
 ## v60 – Silahla öne eğik gövde, %250 koşu hızı (2026-12-25)
 
 - `salin.js` `dikGovde`: silahla en az öne eğim .40 (dur/yürü), .48 (koş), .55 rad (hızlı koşu). Ölçüm: 22,9° / 27,5° / 31,4°.
