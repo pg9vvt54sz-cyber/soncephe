@@ -114,3 +114,12 @@ Mixamo FBX'leri için `ayar.json` dosyasına yeni bir `sources` girdisi ve `MAP_
 ## sosyal_paketle.py (sürüm 34)
 
 Ek klipleri tarayıcı oyununun `sosyalklip.js` dosyasına paketler. Oyun sürümünün hareket üst katmanları (`salin.js`, `kavrama.js`, `bombaat.js`) klip değil, kod olarak hesaplanır.
+
+## hareket62 (sürüm 62, istek 120)
+Tarayıcı oyunundaki yürüme, koşma, yana/geriye gidiş, zıplama, eğilme, yatma ve sürünme klipleri (25 klip, `klip62.js`). Unity projesindeki Animator bu sürümde değişmedi.
+1. `bash al.sh 35_01` gibi: CMU kaydını `bvh/` içine indirir (ham kayıt depoya konmaz).
+2. `python3 uret62.py [klip adı …]`: `ayar62.py` içindeki ayarlarla üretir, `klip62.json` dosyasına ekler, önizleme şeridi çizer.
+3. `python3 klipyaz.py`: `klip62.json` → oyunun `klip62.js` dosyası. (Betiklerdeki yollar çalışma klasörüne göredir.)
+`glb_ayikla.py` model paketinden eski klipleri çıkarır. Seçici: `anim62.js` (`sec62` klip, `yatik62`/`durus62` geçişteki duruş). Ölçüm: `Gelistirme/WebOyun/testler/v62/gecis62.cjs`.
+Kolların sallanışı `sal`, gövde eğimi `egim`, adım sıklığı `kad`, doğal hız `hiz` ile ayarlanır. `kalca` çok yüksek, `kad` çok düşük olursa bacak uzanamaz ve diz kırılır; `dizbak.py` ile bakılır.
+

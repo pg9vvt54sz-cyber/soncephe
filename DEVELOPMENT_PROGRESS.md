@@ -573,6 +573,17 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v62 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri (2026-12-25)
+
+- 23 hareket için 25 yeni klip (`klip62.js`), kaynak CMU hareket kayıtları (ücretsiz, ticari kullanıma açık). Mixamo hesapsız indirmeye izin vermediği için kullanılmadı.
+- `anim62.js`: tek seçici (`sec62`); kendi karakteri, takım arkadaşı, düşman ve botlar aynı yerden seçer. Duruş değişince geçiş klibi oynar, vazgeçilirse geri sarılır. Ağ kimlikleri değişmedi; yeni ileti yok.
+- Bu hareketlerin eski klipleri ve seçicileri `savas55.js`, `kosuklip.js`, `savasklip55.js`, `hareket.js`, `kavrama.js`, `salin.js` ile model paketlerinden çıkarıldı.
+- Düzeltilen: duran takım arkadaşı, ekran takılınca koşarak zıplıyor görünüyordu; seçim artık zıplamadan önceki duruşa da bakar.
+- Üretim: `Unity/Tools/Animasyon/hareket62`. Test: `testler/v62` (iki oyuncu, gerçek sunucu: `iki62.cjs`; geçişler: `gecis62.cjs`).
+- Birebir kayıt olmayan: yüzüstü sürünme (yatış kaydı + emekleme ritmi), yere yatma (kalkma kaydının tersi).
+- Bilinen: yere yatarken ayak biraz kayar. Unity Animator'ı değişmedi.
+- Telefonda ölçüm: Test edilmedi.
+
 ## v61 – Kişisel karakterlerde bütün giysiler, sabit lobi kamerası, sabit koşu hızı (2026-12-25)
 
 - Lobi (`game.js` `VLOBI`, `gorunum`): sayfa kapanınca profil görünümü lobinin kamerasında kalıyordu; artık tek ve sabit kamera. 896×414, 800×360 ve 667×320'de dört kişiyle, altı sayfa açılıp kapatılarak ölçüldü (`testler/v61/lobi116.cjs`, 17/17).

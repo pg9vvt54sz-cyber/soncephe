@@ -25,7 +25,7 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   // önceki karede yazılan bacak ve kalça geri alınır (karıştırıcı değişmeyen değeri yeniden yazmaz)
   const L = E.L ||= YAN.flatMap(y => ['UpperLeg', 'LowerLeg', 'Foot'].map(n => B[y + '_' + n])).filter(Boolean); if (!E.yaz) { E.yaz = L.map(() => new Q4(9, 9, 9, 9)); E.ani = L.map(() => new Q4()); } for (let i = 0; i < L.length; i++) { const q = L[i].quaternion; if (q.x === E.yaz[i].x && q.y === E.yaz[i].y && q.z === E.yaz[i].z && q.w === E.yaz[i].w) q.copy(E.ani[i]); else E.ani[i].copy(q); } if (B.Hips.position.equals(E.py)) B.Hips.position.copy(E.pa); else E.pa.copy(B.Hips.position);
   const p = kok.position, dx = p.x - E.x, dy = p.y - E.y, dz = p.z - E.z; E.x = p.x; E.y = p.y; E.z = p.z; if (!ilk && dx * dx + dy * dy + dz * dz < 9) { E.v += (Math.hypot(dx, dz) / d - E.v) * k(10); E.vy += (dy / d - E.vy) * k(22); }
-  const bos = !!rig.holstered || !!rig.yok, kg = KOSU[klip] || 0, hafif = klip === 'Run_F' && rig.kosuY, cl = a.getClip(), u = kg ? (a.time / cl.duration - (cl.userData?.ev || 0)) * 6.2832 : 0; if (kg) { E.s = Math.sin(u); E.c = Math.cos(u); }
+  const bos = !!rig.holstered || !!rig.yok, kg = KOSU[klip] || 0, cl = a.getClip(), hafif = klip === 'Run_F' && cl.name.endsWith('Yuru'), u = kg ? (a.time / cl.duration - (cl.userData?.ev || 0)) * 6.2832 : 0; if (kg) { E.s = Math.sin(u); E.c = Math.cos(u); }
   const el = rig.yum || rig.bicakT > 0 ? .35 : 1, hw = kg && bos ? (hafif ? .55 : kg) * el : 0; E.w += (hw - E.w) * k(9); E.sw = (E.sw || 0) + ((klip === 'Rifle_Sprint' ? 1 : 0) - (E.sw || 0)) * k(9);
   // silah eldeyken koşu (nişan ve ateş yokken): gövde öne eğilir, omuzlar adıma karşı döner; yana koşarken bütün üst gövde o yöne döner ve yatar
   const sk = !bos && !rig.nisanda && !rig.yum && (klip === 'Run_F' || klip === 'Jump_Air' && !rig.hv && E.v > 1.5) ? 1 : 0; E.tk = (E.tk || 0) + (sk - (E.tk || 0)) * k(rig.nisanda ? 18 : 9);
@@ -34,7 +34,7 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   E.cm = (E.cm || 0) + ((bos && klip.startsWith('Crouch') ? 1 : 0) - (E.cm || 0)) * k(9); // silahsız çömelme: gövde dik
   E.eg = (E.eg || 0) + ((!hvEg(klip, rig) ? rig.egil || 0 : 0) - (E.eg || 0)) * k(9); // sağa/sola eğilme (belden): +1 sağ
   // hava ve iniş
-  const hv = klip === 'Jump_Air' && !rig.hv; if (hv && !E.hava) { E.on = E.s > 0 ? 0 : 1; E.kos = clamp(E.v / 4.5, .3, 1); E.k = 1; } if (!hv && E.hava && E.v > 2 && !rig.hv) E.cok = 0; E.hava = hv; E.cok += d; E.hw += ((hv ? 1 : 0) - E.hw) * k(hv ? 12 : 10); if (hv) E.k += (clamp(E.vy / 4.4, -1, 1) - E.k) * k(12);
+  const hv = klip === 'Jump_Air' && !rig.hv; if (hv && !E.hava) { E.on = E.s > 0 ? 0 : 1; E.kos = clamp(E.v / 4.5, .3, 1); E.k = 1; } if (!hv && E.hava && E.v > 2 && !rig.hv) E.cok = 0; E.hava = hv; E.cok += d; E.hw += ((hv && !cl.userData?.a62 ? 1 : 0) - E.hw) * k(hv ? 12 : 10); if (hv) E.k += (clamp(E.vy / 4.4, -1, 1) - E.k) * k(12);
   const cok = kg || klip.startsWith('Walk') ? ss(0, .09, E.cok) * (1 - ss(.15, .48, E.cok)) : 0; E.ck = cok;
   // yerinde dönüş: kök döndükçe ayaklar sırayla kalkıp basar
   const ry = kok.rotation.y, dn0 = E.ry === undefined || ilk ? 0 : Math.abs(sar(ry - E.ry)); E.ry = ry; E.dw = (E.dw || 0) + (Math.min(6, dn0 / d) - (E.dw || 0)) * k(14); E.dn = (E.dn || 0) + dn0 / .60; E.ad = (E.ad || 0) + ((DUR.test(klip) && E.v < .4 ? ss(.4, 2, E.dw) : 0) - (E.ad || 0)) * k(10);

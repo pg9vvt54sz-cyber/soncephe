@@ -18,7 +18,8 @@ AKM, M416, M16, bıçak ve el bombası modelleri proje sahibinin kendi varlıkla
 ## Animasyonlar
 - Quaternius "Universal Animation Library" (CC0)
 - CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu; serbest kullanım)
-  - Koşu ve depar (kosuklip.js): 102_10 (depar), 16_45 (koşu), 35_22 (hafif ve geri koşu). Kayıtlar kopyalanabilir, değiştirilebilir ve ticari üründe kullanılabilir; ham veri olarak satılamaz. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+  - Geri koşu (kosuklip.js): 35_22. Merdiven tırmanışı (savasklip55.js): 13_33. Kayıtlar kopyalanabilir, değiştirilebilir ve ticari üründe kullanılabilir; ham veri olarak satılamaz. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
+  - Sürüm 62, klip62.js (yürüme, koşma, depar, yana ve geriye gidiş, zıplama, eğilme, yatma, doğrulma, sürünme; 25 klip): 35_01, 09_06, 143_01, 143_40, 132_13, 141_33, 08_01, 16_46, 140_06, 136_10, 77_17, 139_09, 133_02, 16_01, 13_39, 127_25. Ham kayıt (BVH) dağıtılmaz; oyunda yalnız iskelete aktarılmış hâli vardır.
 Klipler oyunun iskeletine aktarılmıştır (Tools/Animasyon).
 
 ## Harita modelleri ve dokuları
@@ -416,6 +417,6 @@ SOFTWARE.
 ## Araç motorları (sürüm 55)
 Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıldı. Tam liste: s/SES_LISANS_EK.md. CC0 (freesound): 49326 Heigh-hoo, 144941 mangowylder, 207483 Soundscape_Leuphana, 197219 lmnmrn, 256808 radwoc, 156095 ve 156089 marcolo91, 328224 danshousestudio, 181900 yurkobb. CC BY 4.0: Oculus Audio Pack, Oculus VR, LLC (github.com/facebookincubator/Meta-open-sound). CC BY 3.0: "Engine-loop heavy vehicle/tank", Nayckron (opengameart.org).
 
-## Tüfekli hareketler (sürüm 54.1-3'ten)
-Koşu ve duruş geçişlerinin bir bölümü "MoCap Online Sampler v2" kayıtlarından türetilmiştir. Bu değişiklik depoya ayrıca eklenmiştir; ticari kullanım izni ayrıca doğrulanmamıştır.
+## Tüfekli hareketler
+"MoCap Online Sampler v2" kayıtlarından türetilen koşu ve duruş geçişleri sürüm 62'de oyundan çıkarıldı; yerlerine CMU kayıtlarından üretilen klip62.js geldi.
 - Sürüm 59: Ali, Esma ve Kobra'nın Çanakkale üniforması (`asker59_*`) Çanakkale Askeri'nin kendi üniformasından bu karakterlerin gövdesine uyarlandı (üretici: `karakter_uretici/v59`). Düşman üniformasının rengi ve miğferi kodla üretilir. Dışarıdan dosya kullanılmadı.

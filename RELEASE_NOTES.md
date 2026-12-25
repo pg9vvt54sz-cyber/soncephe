@@ -1,3 +1,20 @@
+# SON CEPHE 62.0-1 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri
+
+**Yalnız uygulama tarafı değişti; sunucu 61 ile de uyumludur. Yine de sunucu ve uygulama birlikte güncellenmeli: iki oyuncu ancak ikisi de 62'deyse birbirini yeni hareketlerle görür.**
+
+- 23 hareket gerçek insan kayıtlarından yeniden yapıldı, eskileri oyundan çıkarıldı.
+  - Silahlı: bekleme, ileri/geri/sola/sağa yürüme, koşu, hızlı koşu, zıplama.
+  - Silahsız: yürüme, koşu, hızlı koşu, sola/sağa hareket, zıplama, koşarken zıplama.
+  - Eğilme ve yatma: eğilme, eğilmiş bekleme, eğilerek yürüme, yere yatma, yerde bekleme, ileri/geri sürünme, doğrulma, ayağa kalkma.
+- Eğilme, yatma ve kalkma artık bir duruştan ötekine atlamaz; aradaki hareket oynar, yarıda vazgeçilirse geri sarılır.
+- Yerde silahla beklerken göğüs dirseklerin üstünde kalkıktır, baş karşıya bakar.
+- Silahsız yürüyüşte kollar yanda hafif sallanır; silahla gövde öne eğik kalır.
+- Duran bir takım arkadaşı artık koşarak zıplıyor gibi görünmez.
+- Hareket hızları değişmedi.
+
+Kaynak: CMU Graphics Lab Motion Capture Database (ücretsiz, ticari kullanıma açık). Mixamo dosyası kullanılmadı: Mixamo hesapsız indirmeye izin vermiyor. Lisansı doğrulanamayan "MoCap Online Sampler" kayıtları da böylece çıktı.
+Birebir kayıt olmayanlar: yüzüstü sürünme (yatış kaydı + emekleme kaydının ritmi) ve yere yatma (yerden kalkma kaydının tersi).
+
 # SON CEPHE 61.0-1 – Kişisel karakterlerde bütün giysiler, sabit lobi ve sabit koşu hızı
 
 **Önce sunucu, sonra uygulama güncellenmeli. Eski uygulamada HIZ çubuğunu yükseltmiş olanlar, uygulama güncellenene kadar geri çekilir: sunucu artık yaya için en çok 10 m/sn kabul eder.**
