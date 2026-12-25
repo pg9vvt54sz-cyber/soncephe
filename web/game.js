@@ -328,7 +328,7 @@ function clipsFrom(name) { prepClips(name); const o = {}; for (const c of ASSETS
   if (o.Lobby_FoldArms && o.Zafer && !o.Firavun_Selami) o.Firavun_Selami = firavunKlip(o);
   if (o.Knife_Attack && !o.Knife_Stab) { if (o.Idle) o.Knife_Attack = bicakKlip(o.Knife_Attack, o.Idle); for (const n of ['Knife_Slash_L', 'Knife_Stab']) { const c = o[n] = o.Knife_Attack.clone(); c.name = n; } } // kol yolu bicakvur.js'ten gelir; bacaklar ortak
   if (name === 'Erkek' && !o.Pencere_Gec) o.Pencere_Gec = pencereKlip(o.Climb_1m); // pencereden geçme (tirman.js)
-  if (name === 'Erkek') hareketKur(o, ASSETS.Erkek.scene), savas55Kur(o), selamEk(o); // depar/koşu adımı gerçek hıza göre, duruşlar nefessiz (hareket.js)
+  if (name === 'Erkek') hareketKur(o, ASSETS.Erkek.scene), savas55Kur(o), KV.mcoKur(o), selamEk(o); // depar/koşu adımı gerçek hıza göre, duruşlar nefessiz (hareket.js)
   return o; }
 // yön kliplerinden biri: hareket açısına (0 ileri, + sağ) göre F/B/L/R ve kalan açı (bacak yönü)
 function dirClip(clips, base, a, fwdOnly) { const F = base + '_F'; if (!clips[base + '_L']) return [F, a - (KLIP_YON[F] || 0)];
@@ -354,7 +354,7 @@ class Rig {
   natSpeed(n) { const c = this.clips[n]; if (!c?.userData?.natZ) return 0; if (!this.hs) { this.root.updateMatrixWorld(true); this.hs = this.bones.Hips?.parent ? this.bones.Hips.parent.getWorldScale(new V3()).z : 1; } return c.userData.natZ * this.hs; }
   act(n) { if (!this.clips[n]) return null; return this.actions[n] ??= this.mixer.clipAction(this.clips[n]); }
   play(n, fade = 0.2, speed = 1, once = false) {
-    let a = this.act(n); if (!a) return; const sv = SV.acik ? SV.sec(this, n, speed) : null; if (sv) { a = this.act(sv.ad); speed = sv.hiz; once = false; } else if (n === 'Run_F' && this.clips.Kosu_Y) { const v = speed * this.natSpeed(n); this.kosuY = v > 0 && v < (this.kosuY ? 4 : 3.7); if (this.kosuY) { a = this.act('Kosu_Y'); speed = v / this.natSpeed('Kosu_Y'); } } a.timeScale = speed; // hafif koşuda kısa adım
+    let a = this.act(n); if (!a) return; const sv = SV.acik ? SV.sec(this, n, speed) : KV.mcoSec(this, n, speed); if (sv) { a = this.act(sv.ad); speed = sv.hiz; once = !!sv.tek; } else if (n === 'Run_F' && this.clips.Kosu_Y) { const v = speed * this.natSpeed(n); this.kosuY = v > 0 && v < (this.kosuY ? 4 : 3.7); if (this.kosuY) { a = this.act('Kosu_Y'); speed = v / this.natSpeed('Kosu_Y'); } } a.timeScale = speed; // hafif koşuda kısa adım
     if (this.cur === a) { this.curName = n; const e = this.esE; if (e) { if (e.getEffectiveWeight() > 0.01 && e.isRunning()) e.time = a.time / a.getClip().duration * e.getClip().duration; else this.esE = null; } return; } const o = this.cur, ev = o && EVRE.test(n) && EVRE.test(this.curName || '') ? o.time / o.getClip().duration % 1 : 0;
     this.esE = o && EVRE.test(n) && EVRE.test(this.curName || '') ? o : null; const w0 = !once && a.enabled && a.isScheduled() && this.canli?.has(a) ? a.getEffectiveWeight() : 0; if (w0 < 0.02) { a.reset(); a.time = ev * a.getClip().duration; } a.paused = false; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1); a.play();
     // yarıda kesilen geçiş: herkes o anki ağırlığından söner, toplam hep 1 kalır (ağırlık 1'e atlayınca gövde tek karede dönüyordu)
