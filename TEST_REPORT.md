@@ -2,6 +2,19 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 57.1
+
+| Test | Sonuç |
+|---|---|
+| Telefon benzetimi (`v58/kart57.mjs`) | 11/11; 57.0'ın kodu "net görüntüye dönme" adımında kalıyor |
+| Gerçek maçta basamak dönüşü, çizicinin gerçek çözünürlüğü (`v58/ust571.cjs`; kare süreleri verilir) | 5/5 |
+| Isınma kuralı, eşit tempo | 6/6, 7/7 |
+| Dokunma, araç, Ambar | 12/12, 9/9, 27/27 |
+| Çanakkale iki oyunculu maç (D_mac) | 27/27 |
+| APK ve IPA içeriği depoyla | 944 dosya aynı, paketler sağlam |
+
+Gerçek telefon, 57.0 (iPhone, Çanakkale, Akıcı 60, 12 ölçüm): 48-58 kare, oran 0,75; önceki sürümde (55) 30-43 kare. 57.1'in kendisi gerçek telefonda test edilmedi. Android (PowerVR) için 57 ölçümü henüz yok.
+
 ## Sürüm 57
 
 | Test | Sonuç |

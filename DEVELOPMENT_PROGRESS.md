@@ -573,6 +573,9 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v57.1 – En altta kalan çözünürlüğün net görüntüyü denemesi (2026-12-25)
+- `kalite.js` `ustDene`: en alt basamakta hız hedefin %82-95'i arasındayken 6 sn ölçer, bir üst basamağı 6 sn dener; ortalama en çok %6 düşerse kalır, yoksa döner (60 sn'den başlayıp 480 sn'ye uzayan ara). Yalnız bu dosya değişti.
+
 ## v57 – Yavaş telefonlarda akıcılık (2026-12-25)
 
 - Kaynak: canlı sunucuya gelen gerçek ölçüm (Android, PowerVR ekran kartı, Kum Kale, Akıcı, hedef 30): 8,7–20 kare. Kare işi 41–89 ms, ekran kartının kareyi bitirmesi 73–142 ms, çözünürlük oranı hiç kısılmamış (1).

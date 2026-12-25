@@ -3,7 +3,7 @@
 export const BASAMAK = [ // olcek: çözünürlük çarpanı, golge: kaç karede bir gölge çizilir
   { olcek: 1, golge: 1 }, { olcek: 1, golge: 2 }, { olcek: 0.9, golge: 2 }, { olcek: 0.8, golge: 2 }, { olcek: 0.72, golge: 3 }, { olcek: 0.65, golge: 3 },
   { olcek: 0.55, golge: 3, derin: 1 }]; // derin: yalnız hedefin %72'sine bile yetişemeyen telefonda (oranSiniri'nin alt sınırı da iner)
-const SON = BASAMAK.length - 1, COK = 0.72, KART = 1.12;
+const SON = BASAMAK.length - 1, COK = 0.72, KART = 1.12, BEDAVA = 0.94, UST_N = 4;
 const PENCERE = 1.5, DUSUK = 0.82, IYI = 0.95, DENEME = 2, KAZANC = 1.08, YETER = 0.81;
 // Harita ve animasyon bütçesi, çözünürlük denemesinden bağımsızdır.
 // Kalıcı düşüşte iki ölçümde azalt, toparlanırken sekiz iyi ölçüm bekle.
@@ -25,11 +25,11 @@ export class Kalite {
   sifirla(cagir = true) {
     this.yuk = this.dar = this.rahat = 0;
     if (cagir) this.detay?.(0);
-    this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; this.dnm = null; this.kartli = false; this.dnmBek = 0; this.dnmSure = 120; if (cagir) this.uygula(BASAMAK[0]); }
+    this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; this.dnm = null; this.kartli = false; this.dnmBek = 0; this.dnmSure = 120; this.ust = null; this.altT = this.altN = 0; this.ustBek = 30; this.ustSure = 60; if (cagir) this.uygula(BASAMAK[0]); }
   // çözünürlükten kazanılacak bir şey kalmadı mı (en alt basamak, işe yaramadığı ölçüldü ya da sınır işlemcide)
   get sonda() { return !this.dnm && (this.i === SON || this.kilit > 0 || this.islemci); }
   // yarı hıza inildi: çizim mesafesi açılır; çözünürlük basamağı saklanır, tam hız yeniden denenirken oradan başlanır
-  yari() { this.t = this.n = this.isT = 0; this.atla = 2; this.iyi = 0; this.dar = this.rahat = 0; if (this.yuk) { this.yuk = 0; this.detay?.(0); } }
+  yari() { this.ust = null; this.altT = this.altN = 0; this.t = this.n = this.isT = 0; this.atla = 2; this.iyi = 0; this.dar = this.rahat = 0; if (this.yuk) { this.yuk = 0; this.detay?.(0); } }
   gec(i) { this.i = i; this.atla = 1; this.iyi = 0; this.uygula(BASAMAK[i]); }
   yukOlc(fps, hedef) {
     if (!this.detay) return;
@@ -40,6 +40,19 @@ export class Kalite {
     else return;
     this.dar = this.rahat = 0;
     this.detay(this.yuk);
+  }
+  // En alt basamak hızlandırdı ama hedef tam tutmuyor: görüntü belki boşuna bulanık (gerçek ölçüm, iPhone: kartın süresi 0,75'te de 1'de de 17-20 ms).
+  // Ara sıra 6 sn bir üst basamak denenir; kare hızı düşmüyorsa net görüntüde kalınır, düşüyorsa dönülür ve sonraki deneme iki kat geç yapılır.
+  ustDene(fps, hedef, sure) {
+    if (this.ust) { const u = this.ust; u.t += sure; u.n += fps * sure; u.k++;
+      if (u.k < UST_N && fps >= hedef * COK) return true;
+      this.ust = null; this.altT = this.altN = 0;
+      if (u.k === UST_N && u.n / u.t >= u.fps * BEDAVA) return true;
+      this.ustBek = this.ustSure; this.ustSure = Math.min(480, this.ustSure * 2); this.gec(SON); return true; }
+    if (this.i !== SON || fps < hedef * DUSUK || fps >= hedef * IYI) { this.altT = this.altN = 0; return false; }
+    if (this.ustBek > 0) { this.ustBek -= sure; return false; }
+    this.altT += sure; this.altN += fps * sure; if (this.altT < PENCERE * UST_N) return false;
+    this.ust = { fps: this.altN / this.altT, t: 0, n: 0, k: 0 }; this.gec(SON - 1); return true;
   }
   // dt: iki kare arası gerçek süre (sn), hedef: istenen kare hızı, is: son karenin işlemci süresi (ms).
   // Süreyi işlemci dolduruyorsa çözünürlük kısılmaz (görüntü bozulur, hız artmaz); yalnız gölge seyrekleşir.
@@ -53,6 +66,7 @@ export class Kalite {
     if (this.atla > 0) { this.atla--; return; } // geçişin kendi takılması ölçülmesin
     if (this.dnm) { const { fps: f0, i } = this.dnm; this.dnm = null; if (fps > f0 * KART) { this.kartli = true; this.islemci = false; this.bas = -1; this.iyi = 0; return; } this.dnmBek = this.dnmSure; this.dnmSure = Math.min(960, this.dnmSure * 2); this.gec(i); return; }
     if (this.kilit > 0) { this.kilit -= sure; return; }
+    if (this.ustDene(fps, hedef, sure)) return;
     if (islemci && fps < hedef * COK && this.dnmBek <= 0 && this.i === 1 && (!this.detay || this.yuk === 2)) { this.dnm = { fps, i: 1 }; this.gec(SON); return; } // önce gölge ve mesafe oturur ki ölçülen kazanç yalnız çözünürlüğün olsun
     if (fps < hedef * DUSUK && islemci) { this.iyi = 0; this.bas = -1; if (this.i !== 1) this.gec(1); return; }
     if (fps < hedef * DUSUK) {

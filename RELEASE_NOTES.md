@@ -1,6 +1,11 @@
-# SON CEPHE 57.0-1 – Yenilikler
+# SON CEPHE 57.1-1 – Yenilikler
 
-**Önce sunucu, sonra uygulama güncellenmeli. 55 ve 56 sürümleri de çalışır, ama yenilikleri göstermez.**
+**Önce sunucu, sonra uygulama güncellenmeli. 55, 56 ve 57.0 sürümleri de çalışır, ama yenilikleri göstermez.**
+
+## Daha net görüntü
+- Çözünürlük en alta indikten sonra oyun ara sıra 6 saniye daha net görüntüyü dener. Kare hızı düşmüyorsa net kalır; düşüyorsa hızlı görüntüye döner ve bir sonraki denemeyi iki kat geç yapar. Neden: 57.0 ile gelen gerçek iPhone ölçümünde (Akıcı, 60) hız 48-58 kareydi ama çözünürlük maç boyunca en altta kalmıştı.
+
+# 57.0-1 ile gelenler
 
 ## Yavaş telefonlarda akıcılık
 - Ekran kartı yetişemeyen telefonlarda oyun artık bunu kendisi ölçer: çözünürlüğü kısa süre düşürür, kare hızı artıyorsa öyle kalır, artmıyorsa birkaç saniyede tam netliğe döner. Önceki sürümler bu telefonlarda sorunu işlemcide sanıp hiçbir şey yapmıyordu.
