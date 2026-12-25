@@ -163,6 +163,7 @@
     rk: function (o) { return req(Object.assign({ t: 'rk' }, o)); }, // rütbe, sezon, sıralama, çerçeve seçimi
     aj: function (o) { return req(Object.assign({ t: 'aj' }, o)); }, // ajanslar
     sans: function (o) { return req(Object.assign({ t: 'sa' }, o)); }, // şans sandığı: bakiye ve çekiliş sunucudadır
+    bayrak: function (k) { return req({ t: 'bayrak', k: k }); }, // profilden seçilen bayrak: hesapta saklanır
     uc: function (o) { return req(Object.assign({ t: 'uc' }, o)); }, // UC paketleri: talep, onay, bonus (sunucu/uc.js)
     yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
     bil: function (o) { return req(Object.assign({ t: 'bil' }, o)); }, // oyuncu bildirme, bildirim ve ban listesi (sunucu/bildir.js)

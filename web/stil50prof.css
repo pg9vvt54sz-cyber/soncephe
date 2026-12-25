@@ -52,3 +52,15 @@ body.sfSalon:not(.salonHazir) #lobiArka{background-image:none!important;backgrou
 .psUn::before,.psUn::after{content:"";position:absolute;left:0;right:0;height:1.5px;background:linear-gradient(90deg,#a8762a,#ffe7a0 50%,#a8762a)}.psUn::before{top:0}.psUn::after{bottom:0}
 .psUn>:first-child{width:30px;height:30px;margin-left:8px;flex:none}.psUy{display:flex;align-items:baseline;gap:6px}.psUy b{font:700 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.06em;background:linear-gradient(#fff6d2,#ffc94a);-webkit-background-clip:text;background-clip:text;color:transparent}.psUy small{font:600 12px/1 "Barlow Condensed",sans-serif;color:#ffe2a0}
 .psUn.ha{background:linear-gradient(90deg,#1c0c2c,#5a1a34 45%,#2a0d1c);filter:drop-shadow(0 0 6px rgba(255,64,80,.5))}
+
+/* (111) bayrak seçimi */
+.gAd .byr{position:relative;pointer-events:auto}.gAd .byr::after{content:"";position:absolute;inset:-12px -8px}
+.psBy1{display:flex;align-items:center;gap:10px}.psBy1 .byr{margin:0}.psBy1 small{flex:1;color:#dfe5f2;font-size:15px}
+.psUl{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px}
+#sayfa .ps .psUl button{display:flex;align-items:center;gap:10px;min-height:44px;padding:4px 10px;background:rgba(255,255,255,.06);border:1px solid rgba(160,178,226,.18);color:#eef1f7;font:600 15px/1.1 "Barlow Condensed",sans-serif;text-align:left}
+#sayfa .ps .psUl button[aria-pressed=true]{border-color:#ffd45e;background:rgba(255,212,94,.14);color:#ffe9b5}.psUl .byr{margin:0}.psUl span{min-width:0;overflow:hidden;text-overflow:ellipsis}.psUl .bek{opacity:.5}
+/* (112) HIZ çubuğu: yalnız düzenleyicide */
+#hizYol{position:absolute;display:none;width:0;pointer-events:none;z-index:3}body.editing:not(.edArac) #hizYol{display:block}
+#hizYol s{position:absolute;left:-4px;width:8px;top:0;bottom:0;border-radius:4px;background:linear-gradient(to top,#ffc43c var(--t),rgba(255,255,255,.22) var(--t));box-shadow:0 0 0 1px rgba(0,0,0,.45)}
+#hizYol b{position:absolute;right:36px;text-align:right;bottom:var(--t);transform:translateY(50%);padding:5px 10px 5px;background:rgba(12,16,22,.86);border-right:3px solid #ffc43c;color:#fff;font:700 14px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap}#hizYol small{display:block;margin-top:3px;font-size:12px;font-weight:600;color:#ffdf9a}
+#hizYol.sag b{right:auto;left:36px;border-right:0;border-left:3px solid #ffc43c;text-align:left}

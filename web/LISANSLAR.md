@@ -418,3 +418,4 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 
 ## Tüfekli hareketler (sürüm 54.1-3'ten)
 Koşu ve duruş geçişlerinin bir bölümü "MoCap Online Sampler v2" kayıtlarından türetilmiştir. Bu değişiklik depoya ayrıca eklenmiştir; ticari kullanım izni ayrıca doğrulanmamıştır.
+- Sürüm 59: Ali, Esma ve Kobra'nın Çanakkale üniforması (`asker59_*`) Çanakkale Askeri'nin kendi üniformasından bu karakterlerin gövdesine uyarlandı (üretici: `karakter_uretici/v59`). Düşman üniformasının rengi ve miğferi kodla üretilir. Dışarıdan dosya kullanılmadı.

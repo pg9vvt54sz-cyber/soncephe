@@ -1,6 +1,26 @@
-# SON CEPHE 58.0-1 – Yenilikler
+# SON CEPHE 59.0-1 – Yenilikler
 
-**Önce sunucu, sonra uygulama güncellenmeli. 55, 56 ve 57 sürümleri de çalışır, ama yenilikleri göstermez.**
+**Önce sunucu, sonra uygulama güncellenmeli. 55–58 sürümleri de çalışır, ama yenilikleri göstermez.**
+
+## Karakterler
+- Ali, Esma ve kız karakter (Kobra) geri geldi: karakter sayfasından seçilir; lobide, her haritada ve 1. şahısta görünür. Çanakkale Askeri başlangıç karakteri olarak kalır.
+- Silah eldeyken gövde öne eğilir: dururken az, koşarken daha çok, hızlı koşuda en çok.
+- Silahsız koşarken kollar açılmaz; eller yanda durur ve hafif sallanır.
+
+## Düşman ve dost kıyafeti (Çanakkale)
+- Herkes kendi ekranında kendini, takımını ve karargâh ortaklarını bizim asker üniformasıyla görür. Düşmanlar mavi-gri üniforma ve açık renk miğfer giyer.
+- Karargâh ortaklığı kurulunca ya da bitince kıyafet kendiliğinden değişir.
+- Karakterler maçta %14 daha büyük, kıyafetler daha parlak. Vuruş alanı da görünen gövdeyle birlikte büyür.
+
+## Bayrak
+- İlk bayrak, hesabın ilk bağlandığı ülkeden gelir. Profilde bayrağa ya da fotoğrafa dokunup istediğin bayrağı seçebilirsin; ülke adıyla arama var.
+- Seçim hesapta saklanır; lobide, maçta ve sıralamada herkes yeni bayrağı görür.
+
+## HIZ çubuğu
+- Buton düzenleyicideki HIZ çubuğu artık koşu hızını ayarlar: en yukarıda %122, olağan yerinde %100, en aşağıda %80. Çekerken hız aynı anda yazıyla görünür.
+- Yürüyüş ve ateş ederkenki hız değişmez. Çubuğu daha önce yerinden oynatmış olanlarda hız o yere göre ayarlanır; SIFIRLA %100'e döndürür.
+
+# 58.0-1 ile gelenler
 
 ## Zafer töreni
 - Maçı kazanınca takım bayrağı diker: Çanakkale, Kum Kale ve Ambar'da, 3. şahıs ve 1. şahıs maçlarında.

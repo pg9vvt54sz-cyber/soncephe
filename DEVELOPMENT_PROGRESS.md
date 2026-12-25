@@ -573,6 +573,16 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v59 – Karakterler, düşman kıyafeti, bayrak, koşu hızı (2026-12-25)
+
+- Ali (`Ali`, eski kimlik `Erkek`), Esma (`Askim`), kız (`Elif`, adı Kobra) geri geldi; her birinin 1915 üniforması `asker59_*.bin` (üretici: `karakter_uretici/v59`). Sunucu eşlemesi `kar55.js`.
+- `salin.js`: silahla en az öne eğim .22/.32/.40 rad, silahsız koşuda dar kol yönleri. Gerçek maçta kendinde ve arkadaş ekranında ölçüldü (kos109: 11/11).
+- `uniforma55.js`: düşman üniforması aynı ağ ve dokudan gölgelendiricide boyanır (`DUS_GLSL`), miğfer kodla üretilir; kimin düşman olduğu `mac.js` `dusmanMi`. Bulunan eski hata: kendi karakterinin sıra numarası yerine maç numarası kullanılıyordu, bu yüzden kendi rolü ve kaskı da uygulanmıyordu; düzeldi.
+- `boy59.js`: maçta kök ölçeği 1,14; isabet kapsülleri (`isabet.js`) ölçekle büyür. Baş (15 ve 40 m) ve gövde isabeti gerçek sunucuda doğrulandı.
+- Bayrak: `server.js` 'bayrak' iletisi, `ulke.js` bilinen kod listesi; girişteki ülke yalnız bayrak boşsa yazılır.
+- HIZ çubuğu: `game.js` `HZC`, `hizOlc`; hızlı koşu eşiği artık sabit (`hizEsik`). Gerçek dokunuşla ölçüm: hızlı koşu 5,2 → en üstte 6,4 m/sn; sunucuyla sapma 0,03 m.
+- Telefonda ölçüm: Test edilmedi.
+
 ## v58 – Zafer töreni her maçta, joystick çevresi, asker temposu, renk stili (2026-12-25)
 
 - `zafer55.js`: tören süreyle, tuşla ya da dokunmayla bitmez; sonuç arka planda yazılır, bayrak ve kamera "LOBİYE DÖN"e kadar kalır (`perde`). Yer seçimi düz, kuru ve üstü açık yeri arar; kamera yayı engelleri ışınla ölçer (`yay`). Dar yerde direk boyu kamera uzaklığına göre kısalır (`boy`, 4-7,1 m).

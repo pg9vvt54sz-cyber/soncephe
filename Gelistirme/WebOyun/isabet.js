@@ -16,13 +16,13 @@ export function kapsul(o, d, a, b, r) {
 // u: birim, o: başlangıç, d: birim yön. Dönen { t, head } ya da null
 export function govdeIsin(u, o, d, best) {
   const p = u.pos; _t.set(p.x - o.x, p.y + .85 - o.y, p.z - o.z); const tt = _t.dot(d); if (tt < -1.6 || tt > best + 1.6) return null; if (_t.lengthSq() - tt * tt > 2.6) return null; // kaba eleme: 1,6 m'den uzak geçen
-  const B = u.rig?.bones, pay = Math.min(.04, Math.max(0, tt) * .0005); let en = null;
+  const B = u.rig?.bones, bk = u.rig?.root.scale.x || 1, pay = Math.min(.04, Math.max(0, tt) * .0005); let en = null;
   const H = B?.Hips && yer(B.Hips, _a); if (H && Math.hypot(H.x - p.x, H.z - p.z) < 1.5 && Math.abs(H.y - p.y) < 2) {
     for (const [k1, k2, r, bas, uz] of PARCA) { const b1 = B[k1], b2 = B[k2]; if (!b1 || !b2) continue; yer(b1, _a); if (bas) { // baş küresi: kafa kemiğinin (boyun üstü) ilerisinde
-          if (B.Neck) { yer(B.Neck, _c); _b.subVectors(_a, _c).normalize(); _a.addScaledVector(_b, .055); } _b.copy(_a); _b.y += 1e-6; } else { yer(b2, _b); if (uz) { _c.subVectors(_b, _a).normalize(); _b.addScaledVector(_c, uz); } }
-      const t = kapsul(o, d, _a, _b, r + pay); if (t >= 0 && t <= best && (!en || t < en.t)) en = { t, head: !!bas }; } return en; }
+          if (B.Neck) { yer(B.Neck, _c); _b.subVectors(_a, _c).normalize(); _a.addScaledVector(_b, .055 * bk); } _b.copy(_a); _b.y += 1e-6; } else { yer(b2, _b); if (uz) { _c.subVectors(_b, _a).normalize(); _b.addScaledVector(_c, uz); } }
+      const t = kapsul(o, d, _a, _b, r * bk + pay); if (t >= 0 && t <= best && (!en || t < en.t)) en = { t, head: !!bas }; } return en; }
   // iskeleti hesaplanmayan (çok uzak) birim: duruşa göre dar kapsül
-  const yat = u.stance === 2, top = yat ? .3 : u.stance === 1 ? 1.15 : 1.68, r = .23 + pay; _a.set(p.x, p.y + (yat ? .22 : .25), p.z); if (yat) { const y = u.yaw || 0; _b.set(p.x + Math.sin(y) * .75, p.y + .22, p.z + Math.cos(y) * .75); _a.x -= Math.sin(y) * .75; _a.z -= Math.cos(y) * .75; } else _b.set(p.x, p.y + top - r, p.z);
+  const yat = u.stance === 2, top = (yat ? .3 : u.stance === 1 ? 1.15 : 1.68) * bk, r = .23 * bk + pay; _a.set(p.x, p.y + (yat ? .22 : .25), p.z); if (yat) { const y = u.yaw || 0; _b.set(p.x + Math.sin(y) * .75, p.y + .22, p.z + Math.cos(y) * .75); _a.x -= Math.sin(y) * .75; _a.z -= Math.cos(y) * .75; } else _b.set(p.x, p.y + top - r, p.z);
   const t = kapsul(o, d, _a, _b, r); return t >= 0 && t <= best ? { t, head: !yat && o.y + d.y * t - p.y > top - .28 } : null; }
 // keskin nişancı kuralı (sunucudaki hasar() ile aynı): AWM tek mermi; Kar98 ve M24 can doluyken asla tek değil, kafadan da gövdeden de iki mermi
 export const keskinHasar = (g, n, hp) => g === 'AWM' ? Math.max(n, hp) : KESKIN.includes(g) ? Math.max(50, Math.min(99, n)) : n;

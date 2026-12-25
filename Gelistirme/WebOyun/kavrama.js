@@ -10,6 +10,7 @@ import { KLIPTEN, tppPoz } from './bicakvur.js';
 import { uygula as yumrukUygula } from './yumruk.js'; import { uygula as bombaUygula } from './bombaat.js';
 import { salinim, basCevir, dikGovde, egilGovde } from './salin.js';
 export { SILAH, KAR, EL };
+KAR.Ali = KAR.Erkek; for (const T of [EL, TUT]) for (const k of Object.keys(T)) if (k.startsWith('Erkek|')) T['Ali' + k.slice(5)] = T[k]; // Ali'nin gövdesi, ölçülerin alındığı Erkek gövdesidir
 export { dondur, kolIK, dirsek }; // araç oturma pozu (arac.js) aynı yardımcıları kullanır
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, ease = (dt, r) => 1 - Math.exp(-dt * r);
@@ -431,7 +432,7 @@ export function mcoKur(o) {
 export function mcoSec(r,n,hiz) {
   if (!r.clips.SC_Dur || !r.weapon || r.holstered || r.yok || r.silahGizli || r.pistol || r.carry==='lobi' ||
       r.bmb || r.hv || !r.T?.sil[r.T.ad]?.P?.capraz || r.T.rl>=0 ||
-      !(r.kar==='Can'||r.kar==='Elif')) return null;
+      !KAR[r.kar]) return null;
   let ad, oran=1;
   if (n==='Rifle_Hold') {
     const a=r.cur, eski=a?.getClip().name;
