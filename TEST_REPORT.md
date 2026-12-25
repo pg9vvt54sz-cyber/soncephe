@@ -2,6 +2,20 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 58
+
+| Test | Sonuç |
+|---|---|
+| Zafer töreni, gerçek maçlar (`v58/zafer58.cjs`): Çanakkale 1. ve 3. şahıs, Kum Kale, Ambar | 15/15, 14/14, 27/27 |
+| Joystick, hız ve renk stili, gerçek dokunuşla gerçek maç (`v58/joyhiz.cjs`), 896×414 | 14/14; daire ve çevresinde 48 noktanın hepsinde tutuyor |
+| Aynı test 806×360 (stil adımları olmadan) | 8/8 |
+| Kayıtlı eski renk stilinin taşınması (`v58/stilgec.cjs`) | 5/5 |
+| Takım başlatma, uçak, süzülme ve iniş, iki oyuncu (`v50/ucak_ag49.cjs`) | 19/19. Önce kalıyordu: lider onaylasa da sunucu "hazır değil" diye geri çeviriyordu; düzeltildi |
+| Genel testler | Ambar 27/27, araç 9/9, Çanakkale maçı 27/27, dokunma 12/12, düğme düzeni 24/24, hareket 16/16, koşu 12/12, nişan 4/4, çark 8/8 |
+| APK ve IPA içeriği depoyla | 948 dosya aynı; yalnız beklenen iki ayar dosyası farklı. Paketlenmiş uygulamanın açılışı 11/11 |
+
+Gerçek telefonda test edilmedi.
+
 ## Sürüm 57.1
 
 | Test | Sonuç |

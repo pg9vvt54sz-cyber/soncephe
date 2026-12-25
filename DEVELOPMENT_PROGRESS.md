@@ -573,6 +573,14 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v58 – Zafer töreni her maçta, joystick çevresi, asker temposu, renk stili (2026-12-25)
+
+- `zafer55.js`: tören süreyle, tuşla ya da dokunmayla bitmez; sonuç arka planda yazılır, bayrak ve kamera "LOBİYE DÖN"e kadar kalır (`perde`). Yer seçimi düz, kuru ve üstü açık yeri arar; kamera yayı engelleri ışınla ölçer (`yay`). Dar yerde direk boyu kamera uzaklığına göre kısalır (`boy`, 4-7,1 m).
+- `game.js` joystick: bakış alanı joystick'in soluna ve altına uzanmıyordu, oradaki dokunuş çizim yüzeyine düşüp kayboluyordu (dairenin hemen dışında ölçülen 613 noktanın 176'sı). Artık bu köşe de joystick'i tutar (`joyBolge`).
+- Hızlar (`HIZ`, m/sn): yürüyüş 1,1-1,7; koşu 3,8; ateşte 3,2; hızlı koşu 5,2 (silahsız 4,1 ve 5,6). Çubuğun ilk yarısı yürüyüştür. `savas55.js` hızlı koşu klibi eşiği 4,7. Sunucudaki üst sınır eski uygulamalar için değişmedi.
+- Renk stili seçimi geri geldi (`gece.js` `STIL_NO`, 5 stil + Renkli'nin büyük harita hâli). Eski varsayılan Klasik kayıtları Renkli olur, elle seçilmiş ötekiler korunur (`stilG`).
+- Takımla başlatma: lider hazır olmayan arkadaşa rağmen onaylayınca istek sunucuya onaylı gider (`game.js` `MC.zorla`); reddedilen istekte boşta kalan söz de susturuldu (`mac.js`).
+
 ## v57.1 – En altta kalan çözünürlüğün net görüntüyü denemesi (2026-12-25)
 - `kalite.js` `ustDene`: en alt basamakta hız hedefin %82-95'i arasındayken 6 sn ölçer, bir üst basamağı 6 sn dener; ortalama en çok %6 düşerse kalır, yoksa döner (60 sn'den başlayıp 480 sn'ye uzayan ara). Yalnız bu dosya değişti.
 

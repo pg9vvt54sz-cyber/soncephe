@@ -1,6 +1,28 @@
-# SON CEPHE 57.1-1 – Yenilikler
+# SON CEPHE 58.0-1 – Yenilikler
 
-**Önce sunucu, sonra uygulama güncellenmeli. 55, 56 ve 57.0 sürümleri de çalışır, ama yenilikleri göstermez.**
+**Önce sunucu, sonra uygulama güncellenmeli. 55, 56 ve 57 sürümleri de çalışır, ama yenilikleri göstermez.**
+
+## Zafer töreni
+- Maçı kazanınca takım bayrağı diker: Çanakkale, Kum Kale ve Ambar'da, 3. şahıs ve 1. şahıs maçlarında.
+- Törenin süresi yoktur, dokununca geçilmez. Sağ üstteki "LOBİYE DÖN" düğmesine basılana kadar sürer; saniye yazmaz.
+- Kamera duvarın ya da çalının içine girmez. Kapalı yerde (Ambar) direk kısalır, bayrak hep görünür.
+
+## Joystick
+- Parmak dairenin soluna, altına ya da hemen dışına değince joystick artık tutar. Eskiden bu bölgeye basılan dokunuş boşa gidiyordu.
+- Bırakıldığı duyulmamış eski bir parmak yeni parmağı engellemez.
+
+## Asker temposu
+- Yürüyüş saatte 6 km, koşu 14 km, hızlı koşu 19 km (eskiden koşu 23, hızlı koşu 27 km). Ateş ederken, nişanda, çömelerek ve sürünerek hareket de yavaşladı.
+- Çubuk az itilince asker yürür, yarıdan sonra koşar, sonuna kadar itilince hızlı koşar.
+- Çevrimdışı botlar da aynı ölçüde yavaşladı; maç sunucusundaki botlar zaten daha yavaştı.
+
+## Renk stili
+- Ayarlar › Grafik ve FPS › Stil geri geldi: Klasik, Renkli, Gerçekçi, Yumuşak, Sinematik. Başlangıçta Renkli seçilidir.
+
+## Takımla başlatma
+- Takım arkadaşı hazır değilken lider "yine de başlat" için ikinci kez basınca maç artık başlar. Eskiden sunucu aynı soruyu yeniden soruyor, dört kez basmak gerekiyordu.
+
+# 57.1-1 ile gelenler
 
 ## Daha net görüntü
 - Çözünürlük en alta indikten sonra oyun ara sıra 6 saniye daha net görüntüyü dener. Kare hızı düşmüyorsa net kalır; düşüyorsa hızlı görüntüye döner ve bir sonraki denemeyi iki kat geç yapar. Neden: 57.0 ile gelen gerçek iPhone ölçümünde (Akıcı, 60) hız 48-58 kareydi ama çözünürlük maç boyunca en altta kalmıştı.

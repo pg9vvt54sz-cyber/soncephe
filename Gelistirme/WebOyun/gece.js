@@ -27,16 +27,19 @@ export const pozlama = (e, k = 0) => TON.stil * 10000 + (TON.hdr ? 2000 : 0) + M
 // Doku netliği: bir üst ayrıntı basamağına kaydırılır. Çözünürlük düşse de kumaş, yüz ve zemin bulanık görünmez; ek çizim geçişi yoktur.
 T.ShaderChunk.map_fragment = T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.6 )');
 
-// ---------------------------------------------------------------- renk stili (sürüm 56: tek stil, hep Renkli; ayarlarda seçimi yoktur)
+// ---------------------------------------------------------------- renk stili (Ayarlar › Grafik › Stil; 56 ve 57'de yalnız Renkli vardı, 58'de seçim geri geldi)
 // CSS filtresiyle aynı hesap, ekrana yazılan son renkte. Eskiden bütün ekrana filtre olarak uygulanıyordu: telefon her karede görüntüyü tam çözünürlükte bir kez daha işliyordu.
 // Numara, pozlama sayısının 10000'liğinde taşınır; doku hedefine çizerken (dürbün, gölge) sıfırlanır (stilBagla), yoksa renk iki kez uygulanırdı.
 T.ShaderChunk.colorspace_pars_fragment += `
 #ifndef TONE_MAPPING
 uniform float toneMappingExposure;
 #endif
-vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); if ( k < 0.5 || k > 2.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
+vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); if ( k < 0.5 || k > 5.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
   if ( k < 1.5 ) { M = mat3( vec3(1.33922,-0.07828,-0.07828),vec3(-0.26276,1.15474,-0.26276),vec3(-0.02646,-0.02646,1.39104) ); o = vec3( -0.02500, -0.02500, -0.02500 ); ust = 1.00; } // renkli
-  else { M = mat3( vec3(1.21316,-0.03874,-0.03874),vec3(-0.13006,1.12184,-0.13006),vec3(-0.01310,-0.01310,1.23880) ); o = vec3( -0.03500 ); } // renkli, büyük harita: fotoğraf dokuları zaten doygun, toprak turuncuya dönmesin
+  else if ( k < 2.5 ) { M = mat3( vec3(1.21316,-0.03874,-0.03874),vec3(-0.13006,1.12184,-0.13006),vec3(-0.01310,-0.01310,1.23880) ); o = vec3( -0.03500 ); } // renkli, büyük harita: fotoğraf dokuları zaten doygun, toprak turuncuya dönmesin
+  else if ( k < 3.5 ) { M = mat3( vec3(0.98380,0.02777,0.02777),vec3(0.09321,1.04925,0.09321),vec3(0.00939,0.00939,0.96542) ); o = vec3( -0.05820, -0.05820, -0.05820 ); ust = 0.97; } // gercekci
+  else if ( k < 4.5 ) { M = mat3( vec3(0.89394,0.01626,0.01626),vec3(0.05457,0.93225,0.05457),vec3(0.00550,0.00550,0.88318) ); o = vec3( 0.05300, 0.05300, 0.05300 ); ust = 1.00; } // yumusak
+  else { M = mat3( vec3(0.82799,0.10315,0.08880),vec3(0.28708,0.98654,0.23846),vec3(0.04646,0.04274,0.75284) ); o = vec3( -0.07575, -0.07385, -0.07044 ); ust = 0.95; } // sinematik
   return clamp( M * c + o * kay, 0.0, ust ); } // ust: CSS süzgecinin ara kırpması
 vec3 stilRenk( vec3 c ) { return stilHesap( c, 1.0 ); }
 vec3 stilEk( vec3 c ) { return stilHesap( c, min( 1.0, 12.0 * max( c.r, max( c.g, c.b ) ) ) ); } // saydam ve toplanan yüzeyler: siyah yer siyah kalır, ışık resminin çevresinde kare görünmez
@@ -50,7 +53,7 @@ const STIL_SON = `
 `;
 T.ShaderChunk.fog_fragment += STIL_SON; // three'nin bütün hazır malzemeleri bu parçayla biter (sis kapalı olsa da)
 for (const k of ['background', 'backgroundCube']) T.ShaderLib[k].fragmentShader = T.ShaderLib[k].fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n	gl_FragColor.rgb = stilRenk( gl_FragColor.rgb );');
-export const STIL_NO = { renkli: 1, savas: 2 };
+export const STIL_NO = { klasik: 0, renkli: 1, savas: 2, gercekci: 3, yumusak: 4, sinematik: 5 }; // savas: Renkli'nin büyük harita ve lobi hâli
 export const stilAyar = (R, no) => { TON.stil = no; R.toneMappingExposure = R.toneMappingExposure % 10000 + (R.getRenderTarget() ? 0 : no * 10000); };
 export function stilBagla(R) { const sr = R.setRenderTarget; R.setRenderTarget = function (h, a, b) { if (TON.stil) R.toneMappingExposure = R.toneMappingExposure % 10000 + (h ? 0 : TON.stil * 10000); return sr.call(R, h, a, b); }; }
 

@@ -19,7 +19,7 @@ export const SV = { acik: false, siperde: null, L: null };
 // n: istenen klip, hız: istenen oynatma hızı → { ad, hiz } ya da null (eski klip)
 SV.sec = (r, n, hiz) => { if (!SV.acik || !r.weapon || r.holstered || r.yok || r.carry === 'lobi' || r.bmb) return null;
   if (DUR[n]) { if (r.pistol || !r.clips.Savas_Bekle) return null; son.ad = 'Savas_Bekle'; son.hiz = n === 'Rifle_Hold' ? .62 : .4; return son; }
-  const g = GIT[n]; if (!g || !r.clips[g] || !(hiz > 0)) return null; const v = hiz * r.natSpeed(n); let k = g; if (n === 'Run_F') { r.svH = v > (r.svH ? 5.1 : 5.6); if (r.svH) k = 'Savas_Depar'; } // hızlı koşuda uzun adım
+  const g = GIT[n]; if (!g || !r.clips[g] || !(hiz > 0)) return null; const v = hiz * r.natSpeed(n); let k = g; if (n === 'Run_F') { r.svH = v > (r.svH ? 4.4 : 4.7); if (r.svH) k = 'Savas_Depar'; } // hızlı koşuda uzun adım
   son.ad = k; son.hiz = clamp(v / r.natSpeed(k), .3, 3); return son; };
 // ---- katmanlar
 const st = r => r.sv ||= { irk: 0, hed: 0, bekle: 0, cok: 0, t: Math.random() * 60, eg: 0, bas: 0, don: 0, sip: false, sT: Math.random() };
