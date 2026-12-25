@@ -573,6 +573,18 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v63 – Lobi dizilişi, izleme sırası, jet bombası, oda, bellek ve ısınma (2026-12-25)
+
+- 62.0-3, 62.0-4 ve 62.0-5 (mobil koruma, iniş donması) bu sürüme birleştirildi.
+- **Lobi:** dört kişilik diziliş ve isim kutuları. Kamera takımın kişi sayısına bağlıdır; sayfa açıp kapatmak onu oynatmaz. `testler/v63/lobi122.cjs`, üç ekran boyunda 18/18. `testler/v61/lobi116.cjs` 16/17: "takım gelince kamera oynamadı" maddesi yeni dizilişle geçersizdir.
+- **İzleme (`sunucu/izle63.js`):** ölen oyuncu önce takım arkadaşını, takımı bitince kendilerini bitiren takımı, o da ölürse sıradaki takımı izler. İzleyenin kendi karakteri çizilmez (`izleyenGizle`). `iz63.cjs`, `sey_iki63.cjs`, `sey_cnk63.cjs`.
+- **Jet bombası:** oyuncunun kullandığı jette sınırsız. İsabet eden bayılır; yerdekini ikinci bomba bitirmez. Kamera 1. ve 3. şahısta düşen bombayı izler, patlamadan sonra uçağa döner (`arac56.js` `bakis`, `hava51.js` `bombaKam`). Alçakta ya da önü yükselen arazide dönmez. `jet63.cjs` 22/22, kare kare görüntü: `bomba63.cjs`.
+- **Oda (`sunucu/oda.js`):** maç açılınca oda dağılır; maçtan sonra herkes boş lobidedir, yeni oda sıfırdan kurulur. `oda63.cjs` Ambar 15/15, Çanakkale 15/15.
+- **Bellek:** Çanakkale maçında, Ultra HD telefon ayarıyla, bulut makinesinde ölçülen toplam 546 → yaklaşık 450 MB. Arazi ve çalı dokuları sıkıştırılmış (KTX2), kullanılan doku ve model kopyaları bırakılır, telefonda gölge haritası en çok 1536, sesler 24 kHz, üç kişisel karakter yaklaşık 26 bin üçgen.
+- **Isınma:** yalnız izlerken 30 kare. Kayıtlı ayarlar değişmez.
+- **Mobil korumada gölge:** `shadowMap.enabled` değiştiği için inişte 20 program yeniden derleniyordu. Artık gölge geçişi atlanır ve ışığın bias'ı ile gölge haritası hiç okunmaz: 0 yeniden derleme (`golgegecis.cjs`).
+- iPhone'da oyundan atmanın bittiği, telefon ısısı ve gerçek kare hızı: Test edilmedi (gerçek telefon gerekir).
+
 ## v62 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri (2026-12-25)
 
 - 23 hareket için 25 yeni klip (`klip62.js`), kaynak CMU hareket kayıtları (ücretsiz, ticari kullanıma açık). Mixamo hesapsız indirmeye izin vermediği için kullanılmadı.

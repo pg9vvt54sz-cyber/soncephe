@@ -1,5 +1,6 @@
 // SON CEPHE – yollar: açık gri asfalt, sarı kesik orta çizgi, beton bordür, kaldırım ve yaya geçidi (iki büyük harita ortak)
 import * as THREE from './lib/three.module.js';
+import { kopyaBirak } from './bellek.js';
 
 // yol şeridi dokusu: u yolun eni, v boyu. tur 'ana' = sarı kesik çizgi, 'sok' = çizgisiz sokak
 export function yolDokusu(img, tur, n = 1024) {
@@ -12,9 +13,9 @@ export function yolDokusu(img, tur, n = 1024) {
   return bitir(c);
 }
 function asindir(g, img, x, y, w, h, guc) { g.globalAlpha = guc; g.drawImage(img, x / g.canvas.width * img.width, y / g.canvas.height * img.height, w / g.canvas.width * img.width, h / g.canvas.height * img.height, x, y, w, h); g.globalAlpha = 1; }
-function bitir(c) { const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+function bitir(c) { const t = new THREE.CanvasTexture(c); t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return kopyaBirak(t); }
 // yaya geçidi: saydam zemin üstünde beyaz çubuklar
-export function gecitDokusu() { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(232,230,224,${.84 + (i % 3) * .04})`; g.fillRect(9 + i * 35, 2, 20, 60); } for (let i = 0; i < 260; i++) { g.clearRect((i * 97) % 256, (i * 53) % 64, 1 + i % 2, 1 + i % 3); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; }
+export function gecitDokusu() { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); for (let i = 0; i < 7; i++) { g.fillStyle = `rgba(232,230,224,${.84 + (i % 3) * .04})`; g.fillRect(9 + i * 35, 2, 20, 60); } for (let i = 0; i < 260; i++) { g.clearRect((i * 97) % 256, (i * 53) % 64, 1 + i % 2, 1 + i % 3); } const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return kopyaBirak(t); }
 
 // bordür ve kaldırımlar. al(x, z) zemin yüksekliği, ekle(geometri, malzeme adı, x, z)
 export function kenarKur({ YOL, SOKAK, al, ekle, atla }) {

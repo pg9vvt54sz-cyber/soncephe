@@ -3,6 +3,7 @@
 // Sürüm 59: Kobra, Ali ve Esma kendi yüzleriyle aynı üniformayı giyer: asker59_<Karakter>.bin + ortak asker59.webp (üretim: v59/K/asker59.py; gövde kalıbı MakeHuman, CC0).
 // Dosya: img/kostum/asker56.bin (köşe + 4 ayrıntı düzeyi, parçalara ayrılmış dizinler). Üretim: v57/kar/*.py (gövde Microsoft Rocketbox, MIT).
 import * as THREE from './lib/three.module.js';
+import { kopyaBirak } from './bellek.js';
 import { lodVer, RIMZ } from './karlod.js';
 import { kostumAgi } from './kostum50.js';
 const KARS = ['Can', 'Elif', 'Ali', 'Askim'], BAZ = 0, KABALAK = 1, TECHIZAT = 2, CANTA = 3, CAVUS = 4, KOMUTAN = 5, MIGFER = 6; // dizin parçaları (6: düşmanın miğferi, dosyada yok: aşağıda çizilir)
@@ -13,7 +14,7 @@ const TON = [0xffffff, 0xfaf4e8, 0xf4f6ec, 0xfcf0e2, 0xd2cbbd /* birinci şahıs
 async function bin(kar) { const r = await fetch(`img/kostum/${kar === 'Can' ? 'asker56' : 'asker59_' + kar}.bin`); if (!r.ok) throw Error('üniforma ' + kar); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { f4: Float32Array, u2: Uint16Array, u1: Uint8Array, i1: Int8Array };
   for (const [k, t, w, o, m] of h.p) h['d_' + k] = new T[t](b.slice(4 + n + o, 4 + n + o + m * w * T[t].BYTES_PER_ELEMENT)); const P = new Float32Array(h.n * 3); for (let i = 0; i < h.n; i++) for (let c = 0; c < 3; c++) P[i * 3 + c] = h.lo[c] + h.d_p[i * 3 + c] / 65535 * h.en[c];
   h.at = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(h.d_n, 4, true), uv: new THREE.BufferAttribute(h.d_uv, 2, true), skinWeight: new THREE.BufferAttribute(h.d_ka, 4, true) }; if (h.d_c) { const c = new Float32Array(h.n * 3); for (let i = 0; i < h.n; i++) for (let k = 0; k < 3; k++) c[i * 3 + k] = h.d_c[i * 4 + k] / 160; h.at.color = new THREE.BufferAttribute(c, 3); } /* 1 = dokunun kendi rengi; ellerde o kişinin ten farkı */ return h; }
-async function doku59() { const r = await fetch('img/kostum/asker59.webp'); if (!r.ok) throw Error('üniforma dokusu'); const im = await createImageBitmap(await r.blob(), kucuk() ? { colorSpaceConversion: 'none', resizeWidth: 512, resizeHeight: 512, resizeQuality: 'high' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; }
+async function doku59() { const r = await fetch('img/kostum/asker59.webp'); if (!r.ok) throw Error('üniforma dokusu'); const im = await createImageBitmap(await r.blob(), kucuk() ? { colorSpaceConversion: 'none', resizeWidth: 512, resizeHeight: 512, resizeQuality: 'high' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return kopyaBirak(t); }
 const dokuAl = async () => asil(); // doku askerin kendisiyle ortaktır: ikinci kez inmez, bellekte tek durur
 // Sürüm 59 – düşman üniforması: aynı ağ ve doku, kumaş mavi-griye boyanır, kol bayrakları ve kırmızı işaretler kapanır, kabalağın yerine açık renk miğfer gelir.
 // Kimin düşman olduğu her oyuncunun kendi ekranında belirlenir (rig.dus55); arkadaşlar ve karargâh ortakları bizim üniformayla görünür.

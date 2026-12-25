@@ -37,7 +37,7 @@ export function golgeKur(C) { // C: renderer, gunes(): yönlü ışık, savasta(
   // three.js iskeleti "kare numarası" ile bir kez günceller; gölge geçişi numarayı bir ileri yazdığından, gölgenin çizilmediği sonraki karede gövde bir önceki karenin yerinde kalıyor,
   // kask/çanta/silah ise yeni yerde çiziliyordu (koşarken iç içe iki karakter). Her çizimden önce numara ilerletilir: gövde ve teçhizat hep aynı karededir.
   IR = R; const cz = R.render; R.render = function (s, k) { R.info.render.frame++; return cz.call(R, s, k); };
-  SM.render = function (L, s, k) { C.cizOnce?.(); sahne = s; iskYukle(R); icerde = true; savas = C.savasta(); /* lobideki yakın karakterin gölgesi tam ayrıntıyla */ try { return golgeCiz(L, s, k); } finally { icerde = false; } };
+  SM.render = function (L, s, k) { C.cizOnce?.(); sahne = s; iskYukle(R); if (C.kapali?.()) return; icerde = true; savas = C.savasta(); /* lobideki yakın karakterin gölgesi tam ayrıntıyla */ try { return golgeCiz(L, s, k); } finally { icerde = false; } };
   function golgeCiz(L, s, k) { if (!SM.enabled || !SM.needsUpdate || !L.length || !C.savasta()) return asil.call(SM, L, s, k); const g = C.gunes(), sh = g.shadow, m = C.merkez(); D.length = gizli.length = 0; C.liste(D);
     for (const o of D) if (o.visible && Math.hypot(o.position.x - m.x, o.position.z - m.z) > G.UZAK) { gizli.push(o); o.visible = false; } // gölge alanının dışındaki karakter gölge haritasına boşuna çizilmez
     try { if (bozuk || L.length !== 1 || L[0] !== g || !R.capabilities.isWebGL2) { cagir(L, s, k); G.sayac.tam++; return; }

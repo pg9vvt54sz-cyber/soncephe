@@ -2,6 +2,7 @@
 // img/canta/firavun.bin: köşeler + 4 ayrıntı düzeyi · firavun_r.webp: renk (alfa = parıltı) · firavun_n.webp: kabartma (mavi = metal).
 // Askılar oyun içinde karakterin omuz çizgisine (esya3d.js › ASKI) örülür; destansı kıyafet giyiliyse kalınlığı ışınla ölçülüp askı ve çanta o kadar dışarı alınır.
 import * as THREE from 'three';
+import { resimAc, kopyaBirak } from './bellek.js';
 import { ZAMAN } from './desen.js';
 import { lodVer, RIMZ } from './karlod.js';
 import { ASKI } from './esya3d.js';
@@ -11,8 +12,8 @@ export const FCANTA = { firavun1: { ad: 'Firavun Çantası 1. Seviye', kap: 250,
 export const fcantaMi = id => typeof id === 'string' && Object.hasOwn(FCANTA, id);
 let VERI = null, RIMK = { value: 0 }, kucuk = () => false; const GEO = new Map(), OLC = new Map(), MAL = {}, TAKILI = new Map();
 export function fcantaKur(C) { RIMK = C.rimk || RIMK; kucuk = C.kucuk || kucuk; }
-async function doku(ad, renk) { const r = await fetch('img/canta/' + ad + '.webp'); if (!r.ok) throw Error('çanta dokusu ' + ad); const b = await r.blob(), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let im = await createImageBitmap(b, o); if (kucuk()) { const k = await createImageBitmap(b, { ...o, resizeWidth: im.width >> 1, resizeHeight: im.height >> 1, resizeQuality: 'high' }); im.close(); im = k; }
-  const t = new THREE.Texture(im); t.flipY = false; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return t; }
+async function doku(ad, renk) { const r = await fetch('img/canta/' + ad + '.webp'); if (!r.ok) throw Error('çanta dokusu ' + ad); const im = await resimAc(await r.blob(), kucuk());
+  const t = new THREE.Texture(im); t.flipY = false; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; return kopyaBirak(t); }
 async function oku() { const [r, R, N] = await Promise.all([fetch('img/canta/firavun.bin').then(r => { if (!r.ok) throw Error('çanta modeli'); return r.arrayBuffer(); }), doku('firavun_r', true), doku('firavun_n', false)]), n = new DataView(r).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(r, 4, n))), o0 = 4 + n, T = { u2: Uint16Array, i1: Int8Array };
   const al = ([t, o, m]) => new T[t](r.slice(o0 + o, o0 + o + m * T[t].BYTES_PER_ELEMENT)), D = { R, N, aski: h.aski, c: {} }; for (const id in h.c) { const c = h.c[id], q = al(c.p), P = new Float32Array(q.length); for (let i = 0; i < q.length; i++) P[i] = c.lo[i % 3] + q[i] / 65535 * c.en[i % 3]; D.c[id] = { P, n: al(c.n), uv: al(c.uv), ix: al(c.i), boy: c.boy, alt: c.alt }; } return D; }
 const veri = () => VERI ||= oku().catch(e => { VERI = null; throw e; });

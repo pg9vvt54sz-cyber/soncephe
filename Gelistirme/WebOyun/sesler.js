@@ -26,7 +26,9 @@ export function seslerKur(C) { // C: settings, camera, V3, TEL, engel(p, q) → 
     for (const g in GRUP) { G[g] = AC.createGain(); G[g].connect(ana); }
     const n = AC.sampleRate * .7 | 0, ir = AC.createBuffer(2, n, AC.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let k = 0; for (let i = 0; i < n; i++) { k += (Math.random() * 2 - 1 - k) * .45; d[i] = k * Math.exp(-i / n * 6.5); } } yanki = AC.createConvolver(); yanki.buffer = ir; yankiG = AC.createGain(); yankiG.gain.value = 0; yanki.connect(yankiG); yankiG.connect(ana); S.duzey();
     bekle = hepsi(); if (muzikIst) S.muzik(true); return bekle; };
-  const al = async a => { if (BUF[a]) return; try { const b = await sesDosya(a); BUF[a] = await new Promise((tm, ht) => { const p = AC.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); }); } catch { /* ses inmezse oyun sessiz sürer */ } };
+  // telefonda silah ve arayüz dışındaki sesler 24 kHz açılır: bellekte yarı yer (56 MB → ~34 MB), kulakla fark duyulmaz
+  const NET24 = /^(ates_|kafa_|ui_|sarjor_|esya_)/; let OFF; const dusuk = () => { if (OFF === undefined) try { OFF = new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000); } catch { OFF = null; } return OFF; };
+  const al = async a => { if (BUF[a]) return; try { const b = await sesDosya(a); BUF[a] = await new Promise((tm, ht) => { const D = C.TEL && !NET24.test(a) && dusuk() || AC, p = D.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); }); } catch { /* ses inmezse oyun sessiz sürer */ } };
   // araç motorları: yalnız gereken iner (true: çalmaya hazır)
   const ISTEK = {}; S.yukle = a => { if (BUF[a]) return true; if (AC && !(ISTEK[a] > performance.now())) { ISTEK[a] = performance.now() + 8000; al(a); } return false; };
   const hepsi = async () => { await Promise.all(ON.map(al)); const L = TUM.filter(a => !BUF[a]); await Promise.all([0, 1, 2, 3].map(async () => { while (L.length) await al(L.shift()); })); PKT = null; };

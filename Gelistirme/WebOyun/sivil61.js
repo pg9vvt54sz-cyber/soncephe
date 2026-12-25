@@ -2,6 +2,7 @@
 // Asker modellerinin gövdesi üniformalıdır; sivil parça seçilince üniformanın yerine o karakterin iskeletine oturtulmuş sivil gövde çizilir, karakterin kendi başı kalır.
 // Dosyalar: img/kostum/sivil_k|e.bin (kadın | erkek gövde: uv, ağırlık, 4 ayrıntı düzeyi, etek) · sivil_<Karakter>.bin (o karaktere oturtulmuş köşeler) · sivil_k|e_r.webp (renk) · _m.webp (bölge maskesi). Üretim: v61/G/oturt119.py
 import * as THREE from 'three';
+import { resimAc, kopyaBirak } from './bellek.js';
 import { lodVer, RIMZ } from './karlod.js';
 import { kostumAgi } from './kostum50.js';
 import { bolgeKur } from './kiyafet.js';
@@ -32,8 +33,8 @@ export const birim = S => ({ sRenk: { value: [0, 1, 2].map(() => new THREE.Color
 const ORT = new Map(), KAR = new Map();
 async function bin(yol) { const r = await fetch('img/kostum/' + yol + '.bin'); if (!r.ok) throw Error('giysi ' + yol); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { f4: Float32Array, u2: Uint16Array, u1: Uint8Array, i1: Int8Array, i2: Int16Array };
   for (const [k, t, w, o, m] of h.p) h['d_' + k] = new T[t](b.slice(4 + n + o, 4 + n + o + m * w * T[t].BYTES_PER_ELEMENT)); return h; }
-async function doku(yol, renk) { const r = await fetch('img/kostum/' + yol + '.webp'); if (!r.ok) throw Error('giysi dokusu ' + yol); const o = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }, b = await r.blob(); let im = await createImageBitmap(b, o); if (renk && kucuk()) { const k = await createImageBitmap(b, { ...o, resizeWidth: im.width >> 1, resizeHeight: im.height >> 1, resizeQuality: 'high' }); im.close(); im = k; }
-  const t = new THREE.Texture(im); t.flipY = false; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; t.addEventListener('dispose', () => im.close?.()); return t; }
+async function doku(yol, renk) { const r = await fetch('img/kostum/' + yol + '.webp'); if (!r.ok) throw Error('giysi dokusu ' + yol); const im = await resimAc(await r.blob(), renk && kucuk());
+  const t = new THREE.Texture(im); t.flipY = false; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; t.addEventListener('dispose', () => im.close?.()); return kopyaBirak(t); }
 const bir = (M, k, f) => { let e = M.get(k); if (!e) { e = { v: null }; M.set(k, e); e.p = f().then(v => { if (M.get(k) !== e) { v.birak?.(); throw Error('bırakıldı'); } return e.v = v; }, x => { if (M.get(k) === e) M.delete(k); throw x; }); } return e.p; };
 const ortak = t => bir(ORT, t, () => Promise.all([bin('sivil_' + t), doku(`sivil_${t}_r`, true), doku(`sivil_${t}_m`)]).then(([h, r, m]) => ({ h, r, m, birak() { r.dispose(); m.dispose(); } })));
 const coz = (q, lo, en) => { const n = q.length / 3, P = new Float32Array(n * 3); for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) P[i * 3 + c] = lo[c] + q[i * 3 + c] / 65535 * en[c]; return P; }, At = (a, w, n = false) => new THREE.BufferAttribute(a, w, n);

@@ -1,5 +1,6 @@
 // SON CEPHE – özel odalar: oda numarası (ve istenirse şifre) ile girilir, oyuncular takım yerini seçer, oda sahibi maçı başlatır.
 // Oda maçına dışarıdan kimse giremez; rütbe, istatistik ve UC değişmez. Odalar bellektedir, sunucu yeniden başlayınca silinir.
+// Oda tek maçlıktır: maç açılınca dağılır. Maçtan dönen herkes boş lobiye iner, yeni maç için oda sıfırdan kurulur (kimse "Odadan ayrıl"a basmak zorunda kalmaz).
 'use strict';
 const crypto = require('crypto');
 const HR = { canakkale: 52, arena: 16, ambar: 8 }, IKI = { arena: 8, ambar: 4 }, MOD = { tekli: 1, ikili: 2, manga: 4, tekli1: 1, ikili1: 2, manga1: 4 }, ENCOK = 400, KOP_MS = +process.env.ODA_KOP_MS || 180000, SIFRE = /^[\p{L}\p{N}]{1,12}$/u;
@@ -40,8 +41,9 @@ class Odalar {
       case 'basla': return this.basla(r, ack); } }
   async basla(r, ack) { if (r.mac) return ack(false, 'macta', 'Odanın maçı sürüyor'); const T = new Map(); for (const [g, u] of [...r.u].sort((a, b) => a[1].s - b[1].s)) { const c = this.C.acik.get(g); if (!c) continue; if (c.mac) return ack(false, 'macta', `${c.kisi.n} hâlâ maçta`); if (!T.has(u.tk)) T.set(u.tk, []); T.get(u.tk).push(c); } if (!r.bot && T.size < 2) return ack(false, 'takim', 'Botlar kapalıyken en az iki takımda oyuncu olmalı'); r.bas = 1; this.yay(r); let id = 0;
     try { await Promise.all([...T.values()].flat().map(c => this.C.M.terk(c.gid))); id = await this.C.M.odaAc([...T].sort((a, b) => a[0] - b[0]), IKI[r.hr] ? r.hr : r.mod, r.hr, { no: r.no, botsuz: r.bot ? 0 : 1 }); } finally { r.bas = 0; }
-    if (id > 0) { r.mac = id; this.C.gunluk(`oda ${r.no}: maç ${id}, ${r.hr}, ${[...T.values()].flat().length} oyuncu${r.bot ? '' : ', botsuz'}`); } this.yay(r); return id > 0 ? ack(true) : ack(false, 'sunucu', id < 0 ? 'Sunucu şu an dolu, biraz sonra yeniden dene' : 'Maç başlatılamadı, yeniden dene'); }
-  macBitti(id) { for (const r of this.L.values()) if (r.mac === id) { r.mac = 0; this.yay(r); } }
+    if (id > 0) { this.C.gunluk(`oda ${r.no}: maç ${id}, ${r.hr}, ${[...T.values()].flat().length} oyuncu${r.bot ? '' : ', botsuz'}`); this.dagit(r, 'basladi'); } else this.yay(r); return id > 0 ? ack(true) : ack(false, 'sunucu', id < 0 ? 'Sunucu şu an dolu, biraz sonra yeniden dene' : 'Maç başlatılamadı, yeniden dene'); }
+  dagit(r, neden) { this.L.delete(r.no); clearTimeout(r.z); r.z = null; for (const [g, u] of r.u) { clearTimeout(u.kopT); if (this.uye.get(g) === r.no) this.uye.delete(g); const c = this.C.acik.get(g); if (c) this.C.send(c, { t: 'oda', k: 'cikti', neden }); } r.u.clear(); }
+  macBitti(id) { for (const r of [...this.L.values()]) if (r.mac === id) this.dagit(r, 'bitti'); } // yalnız eski sürümden devralınan, maçı süren odalar
   // bağlantısı kopan üyenin yeri 3 dakika (maçı sürerken maç boyunca) saklanır
   koptu(g) { const r = this.oda(g), u = r?.u.get(g); if (!u) return; this.yay(r); clearTimeout(u.kopT); const bak = () => { if (this.C.acik.has(g) || this.oda(g) !== r) return; if (this.C.M.bul(g)) { u.kopT = setTimeout(bak, KOP_MS); u.kopT.unref?.(); return; } this.cikar(g, 'kop'); }; u.kopT = setTimeout(bak, KOP_MS); u.kopT.unref?.(); }
   baglandi(c) { const r = this.oda(c.gid); if (!r) return; clearTimeout(r.u.get(c.gid).kopT); this.yay(r); }

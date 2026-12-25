@@ -3,6 +3,7 @@
 // Dosyalar: img/kostum/<ad>.bin (uv, ağırlık, 4 ayrıntı düzeyi) · <ad>_<Karakter>.bin (o karaktere oturtulmuş köşeler) · <ad>_r.webp (renk; alfa = parıltı) · <ad>_n.webp (kabartma; mavi = metal).
 // Üretim: v51/kostum/*.py (temel gövde MakeHuman, CC0; desenler ve parçalar kendi yapımımız) · Firavun: v51/firavun/*.py (bu oyun için üretilen model, oyun iskeletine oturtulur).
 import * as THREE from './lib/three.module.js';
+import { resimAc, kopyaBirak } from './bellek.js';
 import { ZAMAN } from './desen.js';
 import { lodVer, RIMZ } from './karlod.js';
 import { sivilTemizle } from './sivil61.js';
@@ -23,9 +24,8 @@ export function kostumKur(C) { RIMK = C.rimk || RIMK; kucuk = C.kucuk || kucuk; 
 async function bin(yol) { const r = await fetch('img/kostum/' + yol + '.bin'); if (!r.ok) throw Error('kıyafet ' + yol); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { f4: Float32Array, u2: Uint16Array, u1: Uint8Array, i1: Int8Array }, o0 = 4 + n;
   for (const [k, t, w, o, m] of h.p) h[k] = new T[t](b.slice(o0 + o, o0 + o + m * w * T[t].BYTES_PER_ELEMENT)); return h; }
 // düşük grafikte doku yarıya iner (bellek dörtte bir)
-async function doku(yol, renk) { const r = await fetch('img/kostum/' + yol + '.webp'); if (!r.ok) throw Error('kıyafet dokusu ' + yol); const b = await r.blob(), o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }; let im = await createImageBitmap(b, o);
-  if (kucuk()) { const k = await createImageBitmap(b, { ...o, resizeWidth: im.width >> 1, resizeHeight: im.height >> 1, resizeQuality: 'high' }); im.close(); im = k; }
-  const t = new THREE.Texture(im); t.flipY = false; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; t.addEventListener('dispose', () => im.close?.()); return t; }
+async function doku(yol, renk) { const r = await fetch('img/kostum/' + yol + '.webp'); if (!r.ok) throw Error('kıyafet dokusu ' + yol); const im = await resimAc(await r.blob(), kucuk());
+  const t = new THREE.Texture(im); t.flipY = false; if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true; t.addEventListener('dispose', () => im.close?.()); return kopyaBirak(t); }
 // Kumaş (etek, ön panel, kuyruklar, baş sarkıtları): kemiklerle taşındıktan sonra yerçekimi, hareketin rüzgârı ve bacak/zemin teması burada eklenir.
 // sal: x esneklik · y askıya uzaklık (0..0.8 boy) · z bacak teması · w araçta toplanma. uBac: iki bacağın kalça-diz-bilek yerleri (w: kalınlık).
 const KVS = `

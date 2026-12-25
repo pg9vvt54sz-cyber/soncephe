@@ -1,3 +1,17 @@
+# SON CEPHE 63.0-1 – Lobi, izleme, jet bombası, oda ve daha az bellek
+
+**Önce sunucu, sonra uygulama güncellenmeli.**
+
+- Lobi: dört kişilik takımda karakterler ve isim kutuları düzgün dizilir.
+- Ölünce önce takım arkadaşın, takım bitince sizi bitiren takım, onlar da ölürse sıradaki takım izlenir. İzlerken kendi karakterin görünmez.
+- Jet: bombalar sınırsız. Kamera bombanın düşüşünü ve patlamasını gösterir. Bomba isabet edeni bayıltır.
+- Oda: maç başlayınca oda dağılır; maçtan sonra herkes lobidedir ve oda sıfırdan kurulur.
+- Bellek: Çanakkale maçında yaklaşık 100 MB daha az (bulut makinesinde ölçüldü).
+- Isınma: arkadaşını ya da başka takımı izlerken oyun 30 karede çalışır; ayarlar değişmez.
+- İniş: arazi parça parça hazırlanır, gölge yeniden derleme olmadan kapanır (62.0-3 – 62.0-5 düzeltmeleri dahil).
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 62.0-2 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri
 
 **Yalnız uygulama tarafı değişti; sunucu 61 ile de uyumludur. Yine de sunucu ve uygulama birlikte güncellenmeli: iki oyuncu ancak ikisi de 62'deyse birbirini yeni hareketlerle görür.**

@@ -46,12 +46,16 @@ export function modelHafiflet(ad, g, renderer) {
 
 // KTX2: ekran kartında sıkışık durur (2048² = 2,8–5,6 MB, RGBA'da 22 MB). Yüksek tasarrufta en üst düzey(ler) hiç yüklenmez. Yüklenince işlemci kopyası bırakılır.
 const kirpBoy = (m, enb) => { while (m.length > 3 && Math.max(m[0].width, m[0].height) > enb) m = m.slice(1); return m; };
-// sıkışık doku 4–8 kat küçük: çevre dokuları telefonda eskisinin iki katı çözünürlükte, yine de yarı bellekte. Ultra: sınır yok (özgün boy).
-const KSINIR = [null, [2048, 1024, 2048, 1024], [1024, 512, 1024, 512]], enbBoy = (renk, sira) => { const S = KSINIR[Bellek.duzey]; return S && !(Bellek.ultra && Bellek.duzey < 2) ? S[sira + (renk ? 0 : 1)] : Infinity; };
+// sıkışık doku 4–8 kat küçük: çevre dokuları telefonda eskisinin iki katı çözünürlükte, yine de yarı bellekte. Telefonda Ultra HD de aynı sınırdadır: renk dokuları zaten özgün boydadır, yalnız 2048'lik kabartmalar 1024 olur (≈21 MB).
+const KSINIR = [null, [2048, 1024, 2048, 1024], [1024, 512, 1024, 512]], enbBoy = (renk, sira) => { const S = KSINIR[Bellek.duzey]; return S ? S[sira + (renk ? 0 : 1)] : Infinity; };
 export const kirp = (t, k, ad) => kirpBoy(t.mipmaps, enbBoy(k === 'map' || k === 'emissiveMap', YAKIN.test(ad) ? 0 : 2)); // doku akışı (akis.js) aynı sınırı kullanır
 function sikisik(T, renk, sira, renderer) { const enb = enbBoy(renk, sira);
   for (const t of T) { let m = kirpBoy(t.mipmaps, enb); if (sira && m[0].width > AZ) t.userData.az = kirpBoy(m, AZ).map(q => ({ ...q, data: q.data.slice() })); // uzaktayken kalacak küçük düzeyler (kendi kopyası: büyük dizi serbest kalır)
  if (m !== t.mipmaps) { t.mipmaps = m; t.image.width = m[0].width; t.image.height = m[0].height; } if (renk) t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.mipmaps = []; }; renderer.initTexture(t); } }
+
+// ---- kıyafet ve çanta resimleri: telefonda en çok 1024 (2048² = 22 MB), ekran kartına geçince işlemcideki kopya kapanır
+export async function resimAc(b, yari, o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) { let im = await createImageBitmap(b, o); const s = Math.min(yari ? .5 : 1, Bellek.duzey ? 1024 / Math.max(im.width, im.height) : 1); if (s < 1) { const k = await createImageBitmap(b, { ...o, resizeWidth: Math.round(im.width * s), resizeHeight: Math.round(im.height * s), resizeQuality: 'high' }); im.close(); im = k; } return im; }
+export function kopyaBirak(t) { if (Bellek.duzey) t.onUpdate = () => { t.onUpdate = null; const im = t.source.data; if (im?.close) im.close(); else if (im?.getContext) im.width = im.height = 0; }; return t; }
 
 // ---- beklenmedik kapanma bekçisi
 export class Bekci {

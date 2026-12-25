@@ -15,8 +15,10 @@ const bilgi = M => M.arac.filter(a => a.t.hava).map(a => [a.i, a.ad, y2(a.x), y2
 
 // ---- Siper Tankı (sürüm 54): içindekine (şoför ve yanındaki) hiçbir silah işlemez; yalnız bölge işler. Üstünde oturan iki kişi açıktadır.
 const icinde = (M, u) => u.vh >= 0 && !!M.arac[u.vh]?.t.siper && (u.kol < 2 || !!M.arac[u.vh].t.tar) /* taramalıda dört kişi de zırhın içindedir */, zirhli = (M, u, tur) => tur !== 'bolge' && icinde(M, u);
-// Çanakkale'de uçak bombası, helikopter ve patlayan tankın kendisi öldürmez, düşürmez: canı en çok 15'e indirir
-const sinirla = (M, u, n, tur) => M.hvKor || M.hucum && (tur === 'kirmizi' || tur === 'heli') ? u.dn ? 0 : Math.max(0, Math.min(n, u.hp - EN_AZ)) : n;
+// Çanakkale'de helikopter, gemi topu, çakılan uçak ve patlayan tankın kendisi öldürmez, düşürmez: canı en çok 15'e indirir.
+// Geçen jetlerin bombası ve füzesi ('jet') isabet edeni bayıltır; yerdekini bitirmez, kaldıracak takım arkadaşı olmayanı ya da bir kez kalkmış olanı elemez (o da en az 15 canla kalır)
+const bayilir = (M, u) => !u.kal && !!M.takim[u.tk]?.uye.some(q => q !== u && q.al && !q.dn);
+const sinirla = (M, u, n, tur) => M.hvKor || M.hucum && (tur === 'kirmizi' || tur === 'heli' || tur === 'jet' && (u.dn || !bayilir(M, u))) ? u.dn ? 0 : Math.max(0, Math.min(n, u.hp - EN_AZ)) : n;
 const olmez = (M, f) => { M.hvKor = 1; try { f(); } finally { M.hvKor = 0; } };
 // gövdeye gelen hasar: silahla yüzlerce isabet ister, omuz füzesi ve tank topu tam işler. tur: 'fuze' | 'top' | 'hava' | 'carp' | yok: mermi
 const ZIRH = { fuze: 1, top: 1, hava: .12, carp: .25 }, zirhHasar = (a, n, tur) => a.t.siper ? n * (ZIRH[tur] ?? .15) : n;
