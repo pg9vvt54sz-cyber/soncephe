@@ -1,4 +1,4 @@
-# SON CEPHE 62.0-1 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri
+# SON CEPHE 62.0-2 – Yeni yürüme, koşma, eğilme, yatma ve sürünme hareketleri
 
 **Yalnız uygulama tarafı değişti; sunucu 61 ile de uyumludur. Yine de sunucu ve uygulama birlikte güncellenmeli: iki oyuncu ancak ikisi de 62'deyse birbirini yeni hareketlerle görür.**
 
@@ -11,6 +11,7 @@
 - Silahsız yürüyüşte kollar yanda hafif sallanır; silahla gövde öne eğik kalır.
 - Duran bir takım arkadaşı artık koşarak zıplıyor gibi görünmez.
 - Hareket hızları değişmedi.
+- Çanakkale: bayrak ve tank dumanı maç açılırken hazırlanıyor; ilk göründükleri anda ekran kartı beklemiyor (62.0-2).
 
 Kaynak: CMU Graphics Lab Motion Capture Database (ücretsiz, ticari kullanıma açık). Mixamo dosyası kullanılmadı: Mixamo hesapsız indirmeye izin vermiyor. Lisansı doğrulanamayan "MoCap Online Sampler" kayıtları da böylece çıktı.
 Birebir kayıt olmayanlar: yüzüstü sürünme (yatış kaydı + emekleme kaydının ritmi) ve yere yatma (yerden kalkma kaydının tersi).

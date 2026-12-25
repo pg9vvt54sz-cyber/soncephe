@@ -579,6 +579,7 @@ Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondak
 - `anim62.js`: tek seçici (`sec62`); kendi karakteri, takım arkadaşı, düşman ve botlar aynı yerden seçer. Duruş değişince geçiş klibi oynar, vazgeçilirse geri sarılır. Ağ kimlikleri değişmedi; yeni ileti yok.
 - Bu hareketlerin eski klipleri ve seçicileri `savas55.js`, `kosuklip.js`, `savasklip55.js`, `hareket.js`, `kavrama.js`, `salin.js` ile model paketlerinden çıkarıldı.
 - Düzeltilen: duran takım arkadaşı, ekran takılınca koşarak zıplıyor görünüyordu; seçim artık zıplamadan önceki duruşa da bakar.
+- 62.0-2, eski bir hata: `siperciz52.js` ısınması bayrak ve duman gölgelendiricisini çoğaltmasız derliyordu; derleme başarısız olup konsola "program not valid" düşüyordu. Artık oyundaki gibi çoğaltılmış nesneyle ısınır. İzleyen test: `testler/v62/uygk.cjs`.
 - Üretim: `Unity/Tools/Animasyon/hareket62`. Test: `testler/v62` (iki oyuncu, gerçek sunucu: `iki62.cjs`; geçişler: `gecis62.cjs`).
 - Birebir kayıt olmayan: yüzüstü sürünme (yatış kaydı + emekleme ritmi), yere yatma (kalkma kaydının tersi).
 - Bilinen: yere yatarken ayak biraz kayar. Unity Animator'ı değişmedi.
