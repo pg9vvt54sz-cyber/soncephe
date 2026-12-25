@@ -2,6 +2,21 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 57
+
+| Test | Sonuç |
+|---|---|
+| Yavaş telefon benzetimi (`v58/kart57.mjs`) | 8/8; aynı testte 56'nın kodu 4/8 (PowerVR benzeri telefonda 8,6 kareye karşı 20) |
+| Çok yavaş çizimli gerçek maç, Kum Kale (`v58/yavas57.cjs`) | 56: çözünürlük 1'de kalıyor, 36. saniyede 4,6 kare. 57: 0,75'e iniyor, 6,6 kare (yazılımsal çizim; oran anlamlı, mutlak değer değil) |
+| Isınma kuralı, eşit tempo | 6/6, 7/7 |
+| Sunucunun yeni ölçüm alanları | geçti |
+| Arena ve Ambar maç sonu | 21/21 |
+| Çanakkale iki oyunculu maç (D_mac) | 27/27 (kuyrukta 200 sn sınırına takıldı, 23/0; tek başına yeniden koşuldu) |
+| Ambar, araç, çark, dokunma, elle ateş, hareket, koşu, nişan, uçak ağı | 27/27, 9/9, 8/8, 12/12, 24/24, 16/16, 12/12, 4/4, 19/19 |
+| Paketlenmiş uygulamanın açılışı; APK ve IPA içeriği | 11/11; 944 dosya birebir aynı |
+
+Test edilmedi: gerçek telefon. Düzeltmenin ölçümün geldiği Android'deki ve iPhone'daki etkisi ancak 57 kurulunca görülecek. Bu sürümde 56'nın sunucu testleri yinelenmedi; sunucuda yalnız ölçüm alanları değişti.
+
 ## Sürüm 56
 
 Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

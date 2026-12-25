@@ -1,6 +1,14 @@
-# SON CEPHE 56.0-1 – Yenilikler
+# SON CEPHE 57.0-1 – Yenilikler
 
-**Önce sunucu, sonra uygulama güncellenmeli. 55 sürümü de çalışır, ama yenilikleri göstermez.**
+**Önce sunucu, sonra uygulama güncellenmeli. 55 ve 56 sürümleri de çalışır, ama yenilikleri göstermez.**
+
+## Yavaş telefonlarda akıcılık
+- Ekran kartı yetişemeyen telefonlarda oyun artık bunu kendisi ölçer: çözünürlüğü kısa süre düşürür, kare hızı artıyorsa öyle kalır, artmıyorsa birkaç saniyede tam netliğe döner. Önceki sürümler bu telefonlarda sorunu işlemcide sanıp hiçbir şey yapmıyordu.
+- Akıcı ve Dengeli düzeylerinde, yalnız seçilen hızın çok altında kalan telefon için bir basamak daha düşük çözünürlük eklendi. Yetişen telefonlarda görüntü değişmez.
+- Gündüz yanmayan sokak lambalarının ışık hesabı tümüyle kalktı.
+- Grafik ve FPS seçenekleri aynı; kayıtlı seçimler değiştirilmez.
+
+# 56.0-1 ile gelenler
 
 ## Maç sonu
 - Maç bitince pencere kendiliğinden açılmaz. Sağ üstte hemen "LOBİYE DÖN" düğmesi çıkar; sahne ve zafer töreni sürer.

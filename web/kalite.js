@@ -1,7 +1,9 @@
 // SON CEPHE – uyarlamalı kalite: kare hızı düşerse önce çözünürlük, sonra gölge yükü kısılır; cihaz rahatlayınca geri açılır.
 // Çözünürlüğü kısmak kare hızını artırmıyorsa (işlemci sınırı ya da düşük güç modundaki 30 kare kilidi) tam kaliteye dönülür.
 export const BASAMAK = [ // olcek: çözünürlük çarpanı, golge: kaç karede bir gölge çizilir
-  { olcek: 1, golge: 1 }, { olcek: 1, golge: 2 }, { olcek: 0.9, golge: 2 }, { olcek: 0.8, golge: 2 }, { olcek: 0.72, golge: 3 }, { olcek: 0.65, golge: 3 }];
+  { olcek: 1, golge: 1 }, { olcek: 1, golge: 2 }, { olcek: 0.9, golge: 2 }, { olcek: 0.8, golge: 2 }, { olcek: 0.72, golge: 3 }, { olcek: 0.65, golge: 3 },
+  { olcek: 0.55, golge: 3, derin: 1 }]; // derin: yalnız hedefin %72'sine bile yetişemeyen telefonda (oranSiniri'nin alt sınırı da iner)
+const SON = BASAMAK.length - 1, COK = 0.72, KART = 1.12;
 const PENCERE = 1.5, DUSUK = 0.82, IYI = 0.95, DENEME = 2, KAZANC = 1.08, YETER = 0.81;
 // Harita ve animasyon bütçesi, çözünürlük denemesinden bağımsızdır.
 // Kalıcı düşüşte iki ölçümde azalt, toparlanırken sekiz iyi ölçüm bekle.
@@ -11,9 +13,10 @@ export function mesafeOrani(uzak, hafif, yuk, isi) {
   return Math.max(.55, taban * Math.min(DETAY[yuk], isi === 2 ? .85 : 1));
 }
 // yari: kareler yarı hızda çiziliyor (Tempo); ekran kartının vakti bol, görüntü keskin kalır
-export function oranSiniri(lv, mobil, yari = false) {
-  if (lv < 2) return 1;
-  if (lv === 2) return 1.15;
+export function oranSiniri(lv, mobil, yari = false, derin = false) {
+  derin = derin && mobil && !yari; // yarı hızda (eşit 30) kartın vakti bol: görüntü yeniden netleşir
+  if (lv < 2) return derin ? .75 : 1;
+  if (lv === 2) return derin ? .85 : 1.15;
   return lv === 5 && (yari || !mobil) ? 1.6 : 1.3; // telefonda Ultra HD: 60 kare tutmuyorsa 1,3'e kadar iner (iPhone ölçümü: 1,6'da 27 ms, gereken 16 ms), rahatlayınca geri çıkar
 }
 export class Kalite {
@@ -22,9 +25,9 @@ export class Kalite {
   sifirla(cagir = true) {
     this.yuk = this.dar = this.rahat = 0;
     if (cagir) this.detay?.(0);
-    this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; if (cagir) this.uygula(BASAMAK[0]); }
+    this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; this.dnm = null; this.kartli = false; this.dnmBek = 0; this.dnmSure = 120; if (cagir) this.uygula(BASAMAK[0]); }
   // çözünürlükten kazanılacak bir şey kalmadı mı (en alt basamak, işe yaramadığı ölçüldü ya da sınır işlemcide)
-  get sonda() { return this.i === BASAMAK.length - 1 || this.kilit > 0 || this.islemci; }
+  get sonda() { return !this.dnm && (this.i === SON || this.kilit > 0 || this.islemci); }
   // yarı hıza inildi: çizim mesafesi açılır; çözünürlük basamağı saklanır, tam hız yeniden denenirken oradan başlanır
   yari() { this.t = this.n = this.isT = 0; this.atla = 2; this.iyi = 0; this.dar = this.rahat = 0; if (this.yuk) { this.yuk = 0; this.detay?.(0); } }
   gec(i) { this.i = i; this.atla = 1; this.iyi = 0; this.uygula(BASAMAK[i]); }
@@ -40,21 +43,25 @@ export class Kalite {
   }
   // dt: iki kare arası gerçek süre (sn), hedef: istenen kare hızı, is: son karenin işlemci süresi (ms).
   // Süreyi işlemci dolduruyorsa çözünürlük kısılmaz (görüntü bozulur, hız artmaz); yalnız gölge seyrekleşir.
+  // Ama ekran kartı yetişemeyince tarayıcı bizi komut sırasında bekletir ve o bekleme de 'işlemci süresi' görünür (gerçek ölçüm, PowerVR: kare işi 60 ms, kartın bitirmesi 110 ms, 13 kare, çözünürlük hiç kısılmamış).
+  // Bu yüzden çok yavaşsa tahmin edilmez, denenir: çözünürlük 3 sn en alta iner; kare hızı artarsa sınır karttır (kartli) ve orada kalınır, artmazsa eski görüntüye dönülür.
   kare(dt, hedef, is = 0) {
     if (!(dt > 0 && dt <= 1 && hedef > 0)) { this.dar = this.rahat = this.t = this.n = this.isT = 0; return; } // sekme arkadaydı
     this.t += dt; this.n++; this.isT += is; if (this.t < PENCERE) return;
-    const sure = this.t, fps = this.fps = this.n / this.t, islemci = this.islemci = this.isT / this.n > 850 / hedef; this.t = this.n = this.isT = 0;
+    const sure = this.t, fps = this.fps = this.n / this.t, islemci = this.islemci = !this.kartli && this.isT / this.n > 850 / hedef; this.t = this.n = this.isT = 0; if (this.dnmBek > 0) this.dnmBek -= sure;
     this.yukOlc(fps, hedef);
     if (this.atla > 0) { this.atla--; return; } // geçişin kendi takılması ölçülmesin
+    if (this.dnm) { const { fps: f0, i } = this.dnm; this.dnm = null; if (fps > f0 * KART) { this.kartli = true; this.islemci = false; this.bas = -1; this.iyi = 0; return; } this.dnmBek = this.dnmSure; this.dnmSure = Math.min(960, this.dnmSure * 2); this.gec(i); return; }
     if (this.kilit > 0) { this.kilit -= sure; return; }
+    if (islemci && fps < hedef * COK && this.dnmBek <= 0 && this.i === 1 && (!this.detay || this.yuk === 2)) { this.dnm = { fps, i: 1 }; this.gec(SON); return; } // önce gölge ve mesafe oturur ki ölçülen kazanç yalnız çözünürlüğün olsun
     if (fps < hedef * DUSUK && islemci) { this.iyi = 0; this.bas = -1; if (this.i !== 1) this.gec(1); return; }
     if (fps < hedef * DUSUK) {
       if (this.yeniAcildi) { this.yeniAcildi = false; this.bekle = Math.min(160, this.bekle * 2); this.iyi = 0; this.gec(this.i + 1); return; } // yükseltme tutmadı: tutan basamağa dön, bir daha daha geç dene
       this.iyi = 0; if (this.bas < 0) { this.bas = this.i; this.basFps = fps; }
-      else if (this.i - this.bas >= DENEME && (hedef < 55 && BASAMAK[this.i].olcek <= BASAMAK[this.bas].olcek * YETER || this.i === BASAMAK.length - 1)) { // 60 karede karar yalnız en altta verilir: 27 ms'lik kare 17 ms'ye inmeden ekranda hiç hızlanmış görünmez
+      else if (this.i - this.bas >= DENEME && (hedef < 55 && BASAMAK[this.i].olcek <= BASAMAK[this.bas].olcek * YETER || this.i === SON || this.i === SON - 1 && fps >= hedef * COK)) { // 60 karede karar yalnız en altta verilir: 27 ms'lik kare 17 ms'ye inmeden ekranda hiç hızlanmış görünmez
         // 60 Hz ekranda kare süresi iki ekran adımından birine oturana kadar kazanç görünmez: karar yeterince kısıldıktan sonra verilir
         if (fps < this.basFps * KAZANC) { const b = this.bas; this.bas = -1; this.kilit = this.kilitSure; this.kilitSure = Math.min(480, this.kilitSure * 2); this.gec(b); return; } this.bas = this.i; this.basFps = fps; }
-      if (this.i < BASAMAK.length - 1) this.gec(Math.min(BASAMAK.length - 1, this.i + (fps < hedef * .72 ? 2 : 1))); // çok yavaşsa iki basamak birden
+      { const cok = fps < hedef * COK, en = cok ? SON : SON - 1; if (this.i < en) this.gec(Math.min(en, this.i + (cok ? 2 : 1))); } // çok yavaşsa iki basamak birden
     } else { this.bas = -1; if (fps >= hedef * IYI) { if (++this.iyi >= 2) this.yeniAcildi = false; if (this.i > 0 && this.iyi >= this.bekle) { this.gec(this.i - 1); this.yeniAcildi = true; } } else this.iyi = 0; }
   }
 }

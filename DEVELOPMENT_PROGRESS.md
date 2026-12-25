@@ -571,3 +571,12 @@ Kullanıcının 100–105 numaralı istekleri. Ağ sürümü 7 kaldı: 55 uygula
 
 Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek botlarının 200 metreden gelmesi 90–120 saniye sürer. Takımdan erken ayrılanın sonuç sayfası sonradan güncellenmez.
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
+
+
+## v57 – Yavaş telefonlarda akıcılık (2026-12-25)
+
+- Kaynak: canlı sunucuya gelen gerçek ölçüm (Android, PowerVR ekran kartı, Kum Kale, Akıcı, hedef 30): 8,7–20 kare. Kare işi 41–89 ms, ekran kartının kareyi bitirmesi 73–142 ms, çözünürlük oranı hiç kısılmamış (1).
+- Neden: `kalite.js` kare işi uzunsa sınırı işlemci sayıp çözünürlüğü denemiyordu. Ekran kartı yetişemediğinde tarayıcının bekletmesi de kare işine yazılıyor olabilir; bu telefonda bölüm bölüm ölçülmedi, bu yüzden tahmin yerine deneme kondu.
+- 56, Akıcı düzeyin çözünürlüğünü 1'den 1,3'e çıkarıp en düşük sınırı 0,75'ten 1'e yükseltmişti; bu telefonu daha da yavaşlatacaktı.
+- `kalite.js`: işlemci sınırı görünen ve hedefin %72'sinin altında kalan telefonda 3 saniyelik deneme (`dnm`); kazanç en az %12 ise sınır ekran kartıdır (`kartli`). Tutmazsa sonraki deneme 120 sn sonra, her seferinde iki kat geç. Yeni son basamak `derin` (Akıcı 0,75, Dengeli 0,85); eşit 30 kareye inildiğinde kullanılmaz.
+- `game.js`: sokak lambası ışıkları yalnız karanlıkta sahnede. Ölçüme eklenenler: `bsm`, `krt`, `tuv` (harita ve pusula), `krk` (karakterler); `sunucu/olcum.js` bunları kabul eder.
