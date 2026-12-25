@@ -1,5 +1,5 @@
 // SON CEPHE – Çanakkale'nin gökyüzü ve havası (sürüm 52): maç altın ışıklı öğleden sonrayla başlar, sona doğru gün batımına döner; hiç kararmaz.
-// Tek kubbede iki gökyüzü resmi, karşı kıyının dağları, güneş parıltısı ve bulut arasından inen ışık huzmeleri; ayrıca havada toz. Toplam iki çizim çağrısı.
+// Tek kubbede iki gökyüzü resmi, uzak dağ sırası, güneş parıltısı ve bulut arasından inen ışık huzmeleri; ayrıca havada toz. Toplam iki çizim çağrısı.
 import { dokuAl } from './dokual56.js';
 import * as THREE from 'three';
 const V3 = THREE.Vector3, D = Math.PI / 180, kar = (a, b, k) => a + (b - a) * k, yum = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -14,7 +14,7 @@ void main(){ vec3 d = normalize(vD); float el = degrees(asin(clamp(d.y, -1., 1.)
   float e = el < uSg ? el * uSr / uSg : uSr + (el - uSg) * (90. - uSr) / (90. - uSg); vec2 uv = vec2(az / 360. + .5, 1. - (90. - max(e, -${ALT}. + .3)) / ${90 + ALT}.); vec3 c = mix(texture2D(uA, uv).rgb, texture2D(uB, uv).rgb, uK);
   vec2 q = vec2(az * cos(radians(el)), el - uSg); float r = length(q), th = atan(q.x, -q.y); c += uHuz * (exp(-r * r / 3.2) * .9 + exp(-r / 7.) * .32) * smoothstep(-1., 1.5, el);
   float hz = smoothstep(.34, .78, g1(th * 7. + uT * .012) * .62 + g1(th * 19. - uT * .02) * .38) * smoothstep(1.5, .45, abs(th)) * smoothstep(1.2, 5., r) * exp(-r / 17.); c += uHuz * hz * uHz;
-  float yak = exp(-pow(az / 34., 2.)), s1 = smoothstep(-178., -120., az) * (1. - smoothstep(-34., 4., az)), s2 = smoothstep(52., 78., az) * (1. - smoothstep(118., 140., az)) * .55, w1 = max(s1, s2); // karşı kıyı güneşin iki yanında; güneşin altı açık deniz
+  float yak = exp(-pow(az / 34., 2.)), s1 = smoothstep(-178., -120., az) * (1. - smoothstep(-34., 4., az)), s2 = smoothstep(52., 78., az) * (1. - smoothstep(118., 140., az)) * .55, w1 = max(max(s1, s2), .42); // her yönde uzak dağ sırası; güneşin iki yanında daha yüksek
   float a1 = az + 360., b1 = w1 * (1.7 + 3.3 * f1(a1 * .045)), b2 = w1 * (.55 + 1.7 * f1(a1 * .092 + 40.)), kk = .09; vec3 dg = mix(uDag, uPus, .34 + .3 * yak), dy = mix(uDag2, uPus, .20 + .2 * yak); dy *= .90 + .2 * (n2(vec2(a1 * 1.3, el * 2.6)) * .6 + n2(vec2(a1 * 3.4 + 9., el * 6.1)) * .4); // uzak ve yakın sıra
   c = mix(c, mix(uPus, dg, smoothstep(-.4, 1.6, el)), smoothstep(b1 + kk, b1 - kk, el) * step(.02, w1)); c = mix(c, mix(uPus, dy, smoothstep(-.6, .8, el)), smoothstep(b2 + kk, b2 - kk, el) * step(.02, w1)); c = mix(c, uPus, smoothstep(.35, -.6, el));
   gl_FragColor = vec4(c, 1.);

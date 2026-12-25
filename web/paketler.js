@@ -9,7 +9,7 @@ const ESKI_DOKU = /^(harita\/d\/(asfalt_n|cati_n|cati2_[dn]|cim_n|gok2|kaya_n|ku
 export const kalkti = k => /^(harita\/(sehir|vadi)\.|img\/harita_vadi)/.test(k) || ESKI_DOKU.test(k) || SEHIR_OZEL.includes(model(k)) || model(k) === 'KucukUcak';
 // paket: [ad, açıklama, dosya bu pakette mi, küçük resim]
 export const PAKET = {
-  canakkale: ['Çanakkale', 'Harita', k => ortakHar(k) || ['SiperKit', 'TankEnkaz', 'KayaKit', 'Cadir55', 'SiperTanki', 'SavasJeti', 'AskeriKamyon', 'ZirhliPaletli', 'Gemi56', 'Fuzeatar', 'Elif'].includes(model(k)) || /^img\/kostum\/asker5[69]/.test(k) || k.startsWith('img/zemin/z52_') || k.startsWith('harita/canakkale.') || k.startsWith('harita/cnk/'), 'img/harita_canakkale.jpg'],
+  canakkale: ['Çanakkale', 'Harita', k => ortakHar(k) || ['SiperKit', 'TankEnkaz', 'KayaKit', 'Cadir55', 'SiperTanki', 'SavasJeti', 'AskeriKamyon', 'ZirhliPaletli', 'Fuzeatar', 'Elif'].includes(model(k)) || /^img\/kostum\/asker5[69]/.test(k) || k.startsWith('img/zemin/z52_') || k.startsWith('harita/canakkale.') || k.startsWith('harita/cnk/'), 'img/harita_canakkale.jpg'],
   arena: ['Kum Kale 8v8', 'Harita', k => k.startsWith('img/ar/'), 'img/harita_arena.jpg'],
   desen: ['Desenler', 'Silah, bıçak, eldiven ve ölüm sandığı desenleri', k => k.startsWith('img/desen/') && !k.endsWith('/t_serit.webp'), 'img/desen/t_serit.webp'],
   arac: ['Araçlar', 'Arabalar, motosikletler, zırhlı, tanklar, uçaklar', k => k.startsWith('img/kokpit/') || model(k).startsWith('Boya_') || ARAC.includes(model(k)), 'img/pk_arac.jpg'],

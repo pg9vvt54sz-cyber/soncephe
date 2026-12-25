@@ -573,6 +573,16 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v64 – Çanakkale: saldırı helikopteri, gemiler ve deniz kalktı; geçilmez sınır (2026-12-25)
+
+- Silinen: `heli52.js`, `gemi56.js` (istemci + sunucu), `Gemi56` modeli, su dokusu, gemi/helikopter telsiz sesleri, omuz füzesinin helikopter hedefi, 21 kayık ile iskele. Çatıdaki binilebilir helikopter duruyor.
+- Sınır: `arazi.js` / `arazi.mjs` içinde `sinirKur` (kara çizgisine tam uzaklık, 4 m ızgara). İstemci ve sunucu aynı işlevi kullanır. Kara çizgisinin dışı 0,6 m'de düz toprak.
+- İstemci: yaya ve kara aracı `collide` içinde, paraşüt `sinirCek`, helikopter ve yerdeki uçak `hava51 sinirla` (hasarsız), havadaki uçak `kenar` (130 m önden döner).
+- Sunucu: dışarıdaki yaya, kara aracı (1,5 m pay) ve helikopter konumu (3 m pay) geri çevrilir; bot yolu sınırdan 3 m içeride kalır. Protokol 8.
+- Görünüş: `zemin52.js` deniz yerine tek renk toprak halkası, `gok52.js` ufukta her yönde dağ sırası, haritalarda sınır çizgisi.
+- Denendi (bulut makinesi): sınır tek kapalı parça, 2.416 ganimet / 45 araç / 1.932 siper noktası içeride; dört yönde koşu, tank, paraşüt, helikopter, jet; sunucuda 420 oyun saniyesi 51 bot, 32.043 konum, dışarıda 0. Testler `Gelistirme/WebOyun/testler/v64/`.
+- Bilinen: havadaki jet dönerken sınırı kısa süre aşabilir (ölçülen en çok 53 m). Gerçek telefonda test edilmedi.
+
 ## v63 – Lobi dizilişi, izleme sırası, jet bombası, oda, bellek ve ısınma (2026-12-25)
 
 - 62.0-3, 62.0-4 ve 62.0-5 (mobil koruma, iniş donması) bu sürüme birleştirildi.

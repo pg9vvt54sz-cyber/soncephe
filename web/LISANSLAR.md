@@ -376,12 +376,11 @@ Bunların dışındaki bütün geometri (tank, enkaz, kule, siper, tünel, tel, 
 
 Fuzeatar.glb ve SavasJeti.glb (istek 58): geometri ve dokular tümüyle kodla üretildi; dış kaynak, marka, bayrak ya da yazı yok.
 
-- Zemin: `z52_toprak` = brown_mud_dry, `z52_okra` = dry_ground_rocks, `z52_kaya` = aerial_rocks_02, `z52_kirec` = rock_boulder_dry (CC0). `z52_dalga` kodla üretildi.
+- Zemin: `z52_toprak` = brown_mud_dry, `z52_okra` = dry_ground_rocks, `z52_kaya` = aerial_rocks_02, `z52_kirec` = rock_boulder_dry (CC0).
 - Gökyüzü: table_mountain_1_puresky ve belfast_sunset_puresky (Poly Haven, CC0).
-- Kamuflaj takımı (`kamo52.js`), helikopter yolu ve hava saldırısı (`heli52.js`, `hucum52.js`): kendi kodumuz.
+- Kamuflaj takımı (`kamo52.js`) ve hava saldırısı (`hucum52.js`): kendi kodumuz.
 - `s/jet_motor.mp3`, `s/bomba_islik.mp3`: kodla üretildi.
 - `s/canakkale_turku.mp3`: "Çanakkale İçinde" (anonim halk türküsü) ezgisinin kodla üretilen kendi düzenlememiz ve sentezimiz; hazır kayıt ya da yayımlanmış düzenleme yok.
-- `Gemi56` (topçu gemisi): özgün tasarım; geometri ve doku tümüyle kodla üretildi (Türk bayrağı 2893 sayılı kanunun oranlarıyla).
 - `Cadir55` (revir ve komuta çadırı, içindeki eşyalar, bayrak direği, siper merdiveni): geometri, bez, eşya ve bayrak dokuları kodla üretildi; ahşap/pas dokusu SiperKit atlasından (Poly Haven, CC0). Doktor kıyafeti (`doktor55.js`): oyunun kendi karakter ağından kodla üretilir.
 
 - Oyunun askeri (`mj/Can.json`, `img/kostum/asker56.bin`): gövde ve yüz Microsoft Rocketbox avatar kitaplığından (`Military_Male_05`, https://github.com/microsoft/Microsoft-Rocketbox, MIT). Üniforma boyası, dolaklar, teçhizat, miğfer, iskelete oturtma ve sadeleştirme kendi yapımımız (`v57/kar/*.py`). Lisans metni:

@@ -1,6 +1,6 @@
 // SON CEPHE – büyük harita verisi (8×8 km Yıkık Şehir, 2×2 km Yeşil Vadi): yükseklik, su, köprü, ağaç/kaya, yapı çarpışması.
 // Tarayıcı ve sunucu BU dosyanın aynısını kullanır (THREE yok; sunucudaki kopyası buyuk/arazi.mjs). Veri: harita/<ad>.json + harita/<ad>.bin (v42/t/pisir.mjs üretir).
-// Deniz yüzeyi y = 0'dır; suyun altında yürünebilen en alçak yer DIP'tir (yüzme bunun üstünde başlar).
+// Çanakkale'de deniz yoktur (sinirKur). Başka haritada deniz yüzeyi y = 0'dır; suyun altında yürünebilen en alçak yer DIP'tir (yüzme bunun üstünde başlar).
 import { kaleAc } from './kale56.mjs'; import { makiAc } from './maki56.mjs'; import { siperAc } from './siper52.mjs'; // siper, yeraltı tüneli, krater, tel, kule (Çanakkale)
 export const DIP = -1.3, YUZME = -1.15, DOG = 64, TUR = ['koknar', 'mese', 'cinar', 'cali', 'kaya'];
 const kis = (v, a, b) => v < a ? a : v > b ? b : v, PI = Math.PI;
@@ -20,9 +20,21 @@ function seyrelt(DN, say, T, n) { const G = DOG * 4, R2 = SEYREK * SEYREK, kura 
     ara: for (let b = z < SEYREK ? -1 : 0; b <= (z >= G - SEYREK ? 1 : 0); b++) for (let a = x < SEYREK ? -1 : 0; a <= (x >= G - SEYREK ? 1 : 0); a++) { if (i + a < 0 || j + b < 0 || i + a >= DN || j + b >= DN) continue; const c = (j + b) * DN + i + a; for (let m = say[c]; m < say[c + 1]; m++) { if (kura[m] <= u) continue; const dx = a * G + T[0][m] - x, dz = b * G + T[1][m] - z; if (dx * dx + dz * dz < R2) { kal[k] = 0; break ara; } } } }
   let y = 0; for (let q = 0, k = 0; q < DN * DN; q++) { const son = say[q + 1]; for (; k < son; k++) if (kal[k]) { for (let t = 0; t < 4; t++) T[t][y] = T[t][k]; y++; } say[q + 1] = y; } for (let t = 0; t < 4; t++) T[t] = T[t].slice(0, y); return y; }
 
+// Harita sınırı (sürüm 64): Çanakkale'de deniz kaldırıldı. Kara bittikten PAY metre sonra harita biter; ötesi yalnız görünen boş, düz topraktır ve kimse geçemez.
+// u(x, z): sınıra uzaklık (m; + dışarıda). Karaya olan tam uzaklık 4 m'lik ızgarada tamsayıyla hesaplanır: telefon ve sunucuda birebir aynıdır.
+const DUZ = .6, PAY = 14; // düzlüğün yüksekliği (m)
+function sinirKur(H, W, N) { const e = DUZ * 64 | 0, A = 2, n = (N - 1) / A + 1, c = W / (n - 1), Y = W / 2, BUY = 1e7, g = new Int32Array(n * n), f = new Int32Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), D = new Float32Array(n * n);
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) g[j * n + i] = H[j * A * N + i * A] > e ? 0 : BUY;
+  const tek = (b, ad) => { for (let i = 0; i < n; i++) f[i] = g[b + i * ad]; let k = 0; v[0] = 0; z[0] = -1e9; z[1] = 1e9; for (let q = 1; q < n; q++) { let s; for (;;) { const p = v[k]; s = (f[q] + q * q - f[p] - p * p) / (2 * q - 2 * p); if (s > z[k]) break; k--; } v[++k] = q; z[k] = s; z[k + 1] = 1e9; } k = 0; for (let q = 0; q < n; q++) { while (z[k + 1] < q) k++; const p = v[k]; g[b + q * ad] = Math.min(BUY, (q - p) * (q - p) + f[p]); } };
+  for (let i = 0; i < n; i++) tek(i, n); for (let j = 0; j < n; j++) tek(j * n, 1); for (let i = 0; i < n * n; i++) D[i] = Math.sqrt(g[i]) * c - PAY;
+  const u = (x, z) => { const a = kis((x + Y) / c, 0, n - 1.001), b = kis((z + Y) / c, 0, n - 1.001), i = a | 0, j = b | 0, p = a - i, q = b - j, k = j * n + i; return (D[k] * (1 - p) + D[k + 1] * p) * (1 - q) + (D[k + n] * (1 - p) + D[k + n + 1] * p) * q; };
+  // dışarıda kalan noktayı en yakın sınıra getirir; p değişirse true
+  const icte = p => { let d = u(p.x, p.z); if (d <= 0) return false; for (let t = 0; t < 12 && d > 0; t++) { const h = c * .5, gx = u(p.x + h, p.z) - u(p.x - h, p.z), gz = u(p.x, p.z + h) - u(p.x, p.z - h), l = Math.hypot(gx, gz) || 1; p.x -= gx / l * (d + .02); p.z -= gz / l * (d + .02); d = u(p.x, p.z); } return true; };
+  return { u, icte }; }
 export function araziAc(J, buf) {
   const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf), { W, N } = J, Y = W / 2, B = W / (N - 1), NN = N * N, H = new Int16Array(NN), MN = J.MN, mac = new Uint8Array(MN * MN * 4); let o = 0;
   for (let j = 0, k = 0; j < N; j++) for (let i = 0, p = 0; i < N; i++, k++) { p = (p + (u8[k] | u8[NN + k] << 8)) << 16 >> 16; H[k] = p; } o = NN * 2;
+  const SN = J.SIP ? sinirKur(H, W, N) : null; if (SN) { const e = DUZ * 64 | 0; for (let k = 0; k < NN; k++) if (H[k] < e) H[k] = e; /* suyun yeri düz topraktır; kıyıya konmuş tekne, iskele ve sudaki kayalar çıkar */ J.ESYA = J.ESYA.filter(q => !/^(Tekne|Iskele)$/.test(J.ESAD[q[0]]) && SN.u(q[1], q[2]) < -PAY + 1); }
   for (let q = 0; q < 4; q++) for (let j = 0; j < MN; j++) for (let i = 0, p = 0; i < MN; i++, o++) mac[(j * MN + i) * 4 + q] = p = p + u8[o] & 255;
   const DN = Math.ceil(W / DOG), say = new Uint32Array(DN * DN + 1); for (let i = 0; i < DN * DN; i++, o++) say[i + 1] = say[i] + u8[o]; const AG0 = say[DN * DN], T = [0, 1, 2, 3].map(q => u8.slice(o + q * AG0, o + (q + 1) * AG0)), AG = seyrelt(DN, say, T, AG0);
   const al = (x, z) => { const u = kis((x + Y) / B, 0, N - 1.001), v = kis((z + Y) / B, 0, N - 1.001), i = u | 0, j = v | 0, a = u - i, b = v - j, k = j * N + i; return (a + b <= 1 ? H[k] + (H[k + 1] - H[k]) * a + (H[k + N] - H[k]) * b : H[k + N + 1] + (H[k + N] - H[k + N + 1]) * (1 - a) + (H[k + 1] - H[k + N + 1]) * (1 - b)) / 64; };
@@ -31,7 +43,7 @@ export function araziAc(J, buf) {
   const TUN = (J.TUN || []).map(t => { const yx = t.e === 'x', k = t.g + TDV; return { ...t, yx, m: t.y + t.h + .3, x0: yx ? t.a : t.c - k, x1: yx ? t.b : t.c + k, z0: yx ? t.c - k : t.a, z1: yx ? t.c + k : t.b }; }), TN = TUN.length;
   const tunBul = (x, z) => { for (let i = 0; i < TN; i++) { const t = TUN[i]; if (x >= t.x0 && x <= t.x1 && z >= t.z0 && z <= t.z1) return t; } return null; }, tunYan = (t, x, z) => Math.abs(t.yx ? z - t.c : x - t.c), tunAcik = (t, x, z) => { const s = t.yx ? x : z; return s < t.a + t.p || s > t.b - t.p; }, tunTab = (t, x, z) => t.y + (tunYan(t, x, z) > t.g - TKL ? .15 : 0);
   const tunAlt = (x, z, y) => { const t = tunBul(x, z); return t && y < t.m && !tunAcik(t, x, z) ? tunTab(t, x, z) : null; }; // tepenin altındaki taban; tünelde değilse null
-  const zem = (x, z) => { if (TN) { const t = tunBul(x, z); if (t && tunAcik(t, x, z) && tunYan(t, x, z) <= t.g) return tunTab(t, x, z); } const h = al(x, z); return h < DIP ? DIP : h; }, suda = (x, z) => al(x, z) < YUZME;
+  const zem = (x, z) => { if (TN) { const t = tunBul(x, z); if (t && tunAcik(t, x, z) && tunYan(t, x, z) <= t.g) return tunTab(t, x, z); } const h = al(x, z); return h < DIP ? DIP : h; }, suda = SN ? (x, z) => SN.u(x, z) > 0 : (x, z) => al(x, z) < YUZME; // Çanakkale'de su yok: suda() "harita dışı" demektir
   const SP = J.SIP ? siperAc(J, al) : null, KALE = SP && J.kale ? kaleAc(J.kale) : null; if (SP) SP.KALE = KALE; // karargâh (haritanın ortası)
   const egim = (x, z) => Math.hypot(al(x + B, z) - al(x - B, z), al(x, z + B) - al(x, z - B)) / (2 * B);
   const mk = (x, z, q) => mac[(kis((z + Y) / W * MN | 0, 0, MN - 1) * MN + kis((x + Y) / W * MN | 0, 0, MN - 1)) * 4 + q] / 255;
@@ -74,7 +86,7 @@ export function araziAc(J, buf) {
   // yarma duvarının üstü arazinin 35 cm üstünden gider: [baş, son, üst]; ağız duvarının üstü
   const tunYarma = (t, yan) => { const n = 14, v = t.c + yan * (t.g + TDV), L = [], al2 = s => t.yx ? al(s, v) : al(v, s); for (const u of [0, 1]) for (let i = 0; i < n; i++) { const s0 = (u ? t.b - t.p : t.a) + t.p * i / n, s1 = s0 + t.p / n; L.push([s0, s1, Math.max(t.y + .5, al2((s0 + s1) / 2) + .35)]); } return L; };
   const tunAgiz = (t, u) => { let m = t.y + t.h + .6; const s = u ? t.b - t.p - TAK : t.a + t.p; for (const q of [s, s + TAK]) for (let v = -t.g - 1; v <= t.g + 1.01; v += (t.g + 1) / 4) m = Math.max(m, t.yx ? al(q, t.c + v) : al(t.c + v, q)); return m + .3; };
-  const A_ = { J, SP, KALE, YAPI, yapiKat, esyaAd, ot, TUN, tunBul, tunYan, tunAcik, tunAlt, tunelKutu, tunYarma, tunAgiz, ad: J.ad, W, N, B, Y, H, MN, mac, DN, AG, al, zem, yer, yerY, suda, egim, mk, KOP, kopruY, isin, doga, buyukKaya, kayaNo, dogaKutu, dikd, enkazKutu, ozelKutu, citKutu, kopruKutu }; if (SP) A_.MAKI = makiAc(A_); return A_; }
+  const A_ = { J, SN, SP, KALE, YAPI, yapiKat, esyaAd, ot, TUN, tunBul, tunYan, tunAcik, tunAlt, tunelKutu, tunYarma, tunAgiz, ad: J.ad, W, N, B, Y, H, MN, mac, DN, AG, al, zem, yer, yerY, suda, egim, mk, KOP, kopruY, isin, doga, buyukKaya, kayaNo, dogaKutu, dikd, enkazKutu, ozelKutu, citKutu, kopruKutu }; if (SP) A_.MAKI = makiAc(A_); return A_; }
 // kale: sur parçaları [x, y, z, genişlik, yükseklik, derinlik] ve köşe kuleleri [x, z, yükseklik] (çizim ve çarpışma aynı listeyi kullanır)
 export function kaleParca(q) { const L = [], r = rasgele(91), w = q.w, d = q.d; for (const [ax, sb, uzn] of [['x', -d / 2, w], ['x', d / 2, w], ['z', -w / 2, d], ['z', w / 2, d]]) { const n = Math.round(uzn / 4); for (let i = 0; i < n; i++) { const u = (i + .5) * uzn / n - uzn / 2; if (ax === 'x' && sb > 0 && Math.abs(u) < 5) continue; const yk = r() < .22 ? 2.4 + r() * 3 : 7.4 + (r() < .3 ? -1.2 * r() : 0); L.push(ax === 'x' ? [u, yk / 2, sb, uzn / n + .02, yk, 2.2] : [sb, yk / 2, u, 2.2, yk, uzn / n + .02]); if (yk > 7) L.push(ax === 'x' ? [u, yk + .5, sb * 1.012, 1.8, 1.1, .6] : [sb * 1.012, yk + .5, u, .6, 1.1, 1.8]); } } L.push([-14, 7, -14, 18, 14, 14], [16, 2.5, 8, 10, 5, 9]); return L; }
 export const kaleKule = q => [[-1, -1, 13], [-1, 1, 13], [1, -1, 7], [1, 1, 13]].map(([x, z, h]) => [x * q.w / 2, z * q.d / 2, h]);

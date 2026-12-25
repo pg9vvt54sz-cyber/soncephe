@@ -2,7 +2,6 @@
 // Rota, her füzenin atıldığı an ve değdiği nokta burada hesaplanır; telefon yalnız çizer. Önce siren çalar, füzeler sonra gelir.
 // Füzeler belirli bir oyuncuyu hedeflemez. İlk çarptığı yüzeyde patlar: siper, tünel, sığınak ve kaya korur (mac.js patla görüş denetimi).
 'use strict';
-const { Heli } = require('./heli52.js'), { Gemi } = require('./gemi56.js');
 const rnd = (a, b) => a + Math.random() * (b - a), y1 = v => Math.round(v * 10) / 10, y2 = v => Math.round(v * 100) / 100;
 // V: uçağın hızı, ust: yerden yükseklik, F: füzenin hızı (m/sn), bas: füzenin hedeften kaç metre önce bırakıldığı, R/hasar: patlama. İlk dördü istemcide de aynı (site/hucum52.js)
 // ilk: uçaktan atlama bittikten kaç sn sonra, ara: iki geçişin arası (yaklaşık 2 dakika; bölge daralmasına bakmaz). dus: düşen uçağın süresi, yan: enkazın yandığı süre, dusO: kaç geçişte birinde uçak düşer
@@ -11,9 +10,9 @@ const KOL = [[0, 0], [-34, 42], [34, 42]]; // uçakların kol düzeni: [yana, ge
 const acik = M => !!M.H.hucum || !!process.env.HUCUM_HR && process.env.HUCUM_HR === M.hr;
 const kur = M => acik(M) && M.blg ? new Hucum(M) : null;
 class Hucum {
-  constructor(M) { this.M = M; this.no = 0; this.s = null; this.dusen = []; this.hk = new Heli(M); this.sonra = +process.env.HUCUM_ILK || (M.OTO || 0) + rnd(...AY.ilk); this.gemi = new Gemi(this); /* topçu gemileri (sonra'dan sonra kurulur) */ }
-  bilgi() { const s = this.s; return { ...this.hk.bilgi(), ...this.gemi.bilgi(), ...(s && this.M.t - s.t0 < (s.m[9] ? s.m[9][1] + AY.dus + AY.yan : s.m[5] + 12) ? { hc: s.m, hcy: y1(this.M.t - s.t0) } : {}) }; }
-  get heli() { return this.hk.hedef; } heliVur(hasar, by) { return this.hk.vur(hasar, by); } // omuz füzesi (fuzeatar52.js) // maça sonradan dönene
+  constructor(M) { this.M = M; this.no = 0; this.s = null; this.dusen = []; this.sonra = +process.env.HUCUM_ILK || (M.OTO || 0) + rnd(...AY.ilk); }
+  bilgi() { const s = this.s; return { ...(s && this.M.t - s.t0 < (s.m[9] ? s.m[9][1] + AY.dus + AY.yan : s.m[5] + 12) ? { hc: s.m, hcy: y1(this.M.t - s.t0) } : {}) }; }
+  // bilgi(): maça sonradan dönene
   // saldırının ortası: çoğu kez savaşın olduğu yere yakın, kimsenin tam üstüne değil; bazen alanın rasgele bir yeri
   yer() { const M = this.M, H = M.H, D = M.blD, L = M.birim.filter(u => u.al && u.durum === 3), ger = L.filter(u => !u.bot); if (!L.length) return null;
     for (let i = 0; i < 60; i++) { let x, z; const a = rnd(0, 6.283); if (Math.random() < .9) { const q = ger.length && Math.random() < .8 ? ger : L, u = q[Math.random() * q.length | 0], k = rnd(35, 120); /* herkes yakından görsün */ x = u.x + Math.cos(a) * k; z = u.z + Math.sin(a) * k; } else { const k = Math.sqrt(Math.random()) * Math.min(D.hr || 1e4, H.X - 200); x = (D.hx || 0) + Math.cos(a) * k; z = (D.hz || 0) + Math.sin(a) * k; }
@@ -33,7 +32,7 @@ class Hucum {
   bomba(x, z, sx, sz, Y, tg, i, l, b, j) { const H = this.M.H, ks = (j - (AY.adet - 1) / 2) * 30 + rnd(-6, 6), kl = l + rnd(-4, 4), hx = x + sx * ks + sz * kl, hz = z + sz * ks - sx * kl, ay = Y - 1.6; let hy = Math.max(0, H.yer(hx, hz)), T = Math.sqrt(2 * (ay - hy) / AY.G); const us = ks - AY.V * T, ax = x + sx * us + sz * kl, az = z + sz * us - sx * kl, yer = t => [ax + sx * AY.V * t, ay - AY.G * t * t / 2, az + sz * AY.V * t];
     for (let t = Math.max(0, T - 1.2), p = yer(t); t < T; t += .1) { const q = yer(t + .1), dx = q[0] - p[0], dy = q[1] - p[1], dz = q[2] - p[2], L = Math.hypot(dx, dy, dz), k = H.isin(p[0], p[1], p[2], dx / L, dy / L, dz / L, L); if (k < L - .01) { T = Math.min(T, t + .1 * k / L); break; } p = q; } const s = yer(T); hy = Math.max(0, s[1]); return [i, y2(tg + (us + b) / AY.V), y1(ax), y1(ay), y1(az), y1(s[0]), y1(hy), y1(s[2]), y2(T)]; }
   patla(b) { const M = this.M; if (b.jet) return M.patla(b.x, b.y + .6, b.z, 9, 40, null, 'kirmizi'); /* çakılan uçak */ if (b.bom) M.patla(b.x, b.y + .2, b.z, AY.R2, AY.hasar2, null, 'jet'); else M.patla(b.x, b.y + .2, b.z, AY.R, AY.hasar3, null, 'jet'); for (const a of [...M.arac]) { if (!(a.can > 0)) continue; const r = AY.R * .8 + (a.t.r || 2.4) * .6, d = Math.hypot(a.x - b.x, (a.y || 0) + 1.2 - b.y, a.z - b.z); if (d < r && M.H.gorur(b.x, b.y + .6, b.z, a.x, (a.y || 0) + 1.5, a.z, 2.6)) M.aracHasar(a, AY.arac * (1 - d / r * .7), null, 'hava'); } }
-  adim() { this.hk.adim(); this.gemi.adim(); const M = this.M, t = M.t; for (let i = this.dusen.length - 1; i >= 0; i--) { const b = this.dusen[i]; if (t < b.t) continue; this.dusen.splice(i, 1); this.patla(b); }
+  adim() { const M = this.M, t = M.t; for (let i = this.dusen.length - 1; i >= 0; i--) { const b = this.dusen[i]; if (t < b.t) continue; this.dusen.splice(i, 1); this.patla(b); }
     if (t < this.sonra) return; this.sonra = t + (+process.env.HUCUM_ARA || rnd(...AY.ara)); const p = this.alcak(AY.ust, 40); if (p) this.basla(p); }
 }
 module.exports = { kur, AY, KOL };

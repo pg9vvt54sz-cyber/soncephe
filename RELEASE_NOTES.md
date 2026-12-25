@@ -1,3 +1,15 @@
+# SON CEPHE 64.0-1 – Çanakkale: helikopter saldırısı, gemiler ve deniz kalktı; harita sınırı geçilmez
+
+**Önce sunucu, sonra uygulama güncellenmeli. Eski uygulama yeni sunucuda güncelleme ekranı görür (arazi değişti).**
+
+- Kendi kendine uçup ateş eden helikopter kalktı. Karargâhın çatısındaki, oyuncunun bindiği helikopter duruyor.
+- Topçu gemileri ve bombardımanları kalktı; telsiz sözleri, modelleri ve sesleri de çıkarıldı.
+- Deniz, iskele ve kayıklar kalktı. Yerinde yalnız düz, boş toprak görünür; yeni eşya ya da arazi konmadı.
+- Harita eski kıyıda biter. Oyuncu, bot, araba, tank ve helikopter sınırı geçemez. Paraşütle dışarı düşen içeri çekilir, jet sınırda kendiliğinden içeri döner. Aynı kuralı sunucu da denetler.
+- Mini haritada ve büyük haritada sınır koyu çizgiyle görünür.
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 63.0-1 – Lobi, izleme, jet bombası, oda ve daha az bellek
 
 **Önce sunucu, sonra uygulama güncellenmeli.**

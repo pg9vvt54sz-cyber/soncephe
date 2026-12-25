@@ -2,7 +2,7 @@
 // Olay çağrısı: window.__telsiz(tur, veri). Aynı anda tek konuşma, öncelik sırası, iki duyuru arası en az 6 sn, aynı tür 40 sn içinde yinelenmez. 'dusman' (karargâh komutanının uyarısı) beklemeden söylenir ve ardına yön eklenir.
 export const TELSIZ = { // tür: [çeşit sayısı, öncelik, sırada en çok kaç sn beklesin, (varsa) önceki duyurudan sonra ara, (varsa) aynı tür için bekleme]
   dusman: [2, 8, 4, .5, 10],
-  kazandik: [2, 7, 5], kalkan: [2, 6, 12], kale_alindi: [2, 6, 14], kale_aldik: [2, 6, 14], kalkan60: [3, 5, 14], jet: [3, 4, 7], alan: [2, 4, 14], ortak: [2, 4, 14], gemi: [3, 3, 6], basla: [2, 3, 12], heli: [2, 2, 8], drop: [2, 1, 12] };
+  kazandik: [2, 7, 5], kalkan: [2, 6, 12], kale_alindi: [2, 6, 14], kale_aldik: [2, 6, 14], kalkan60: [3, 5, 14], jet: [3, 4, 7], alan: [2, 4, 14], ortak: [2, 4, 14], basla: [2, 3, 12], drop: [2, 1, 12] };
 const ARKA = ['arka_1', 'arka_2', 'arka_3', 'arka_4', 'arka_5', 'arka_6', 'ciz_1', 'ciz_2'], YONLER = ['yon_on', 'yon_sag', 'yon_arka', 'yon_sol', 'yon_alt', 'yon_ust'], ADLAR = [...Object.entries(TELSIZ).flatMap(([t, [n]]) => Array.from({ length: n }, (_, i) => `${t}_${i + 1}`)), ...ARKA, ...YONLER];
 const FON = 'fon_canakkale', BAS = .25, BOY = 144, HZ = 16000; // dosyanın iki ucunda 0,25 sn'lik taşma var: tam 144 sn'lik döngü kodlayıcı gecikmesinden etkilenmez
 const SEV = { fon: .40, soz: .62, arka: .13 }, ARA = 6, YINE = 40, r = (a, b) => a + Math.random() * (b - a), kis = (x, a, b) => Math.min(b, Math.max(a, x));
