@@ -1,0 +1,2 @@
+const fs=require('fs'),d=process.argv[2]; const {Sosyal}=require('/home/user/SonCephe_VPS/sunucu/sosyal.js'); const s=new Sosyal(d,{H:{gid:new Map()}}); console.log('yok', s.yonetici('123456789'));
+fs.writeFileSync(d+'/yetki.json', JSON.stringify({gor:['123456789'],yonetici:['123456789'],ozel:['123456789']})); setTimeout(()=>{console.log('var', s.yonetici('123456789'), s.ozelMi('123456789')); process.exit()},1300);

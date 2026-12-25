@@ -1,0 +1,11 @@
+exec(open('/tmp/claude-0/s/063057783081/scratchpad/v56/H/kanca56.py').read().split("y(W+'kale56.js'")[0])
+y(W+'game.js',[
+("import { savas55Kur, SV, MERDIVEN, merdivenHiz } from './savas55.js';","import { merdiven56Kur } from './merdiven56.js'; /* merdivende düşmeme */ import { savas55Kur, SV, MERDIVEN, merdivenHiz } from './savas55.js';"),
+("function merdivenAlti(p, boy) { const a = fgrid.get(Math.floor(p.x / BG) * 1000 + Math.floor(p.z / BG)); if (!a) return; for (const f of a) { if (!f.axis ||","const M56K = merdiven56Kur({ fgrid, BG, collide: (p, r, y) => collide(p, r, y) }), _m56 = new THREE.Vector3();\nfunction merdivenAlti(p, boy, o) { const a = fgrid.get(Math.floor(p.x / BG) * 1000 + Math.floor(p.z / BG)); if (!a) return; for (const f of a) { if (f.mer) { M56K.alti(f, p, boy, o); continue; } if (!f.axis ||"),
+("|| !player.alive || player.climb) return; if (player.stance) return setStance(0);","|| !player.alive || player.climb) { if (player.climb?.mer) player.climb.oto = 1; return; } if (player.stance) return setStance(0);"),
+("const c = TIRMAN.basla(p); if (!c) return false;","const c = TIRMAN.basla(p); if (!c) return false; if (c.mer && !mer) c.oto = 1; /* zıplayarak tutunan kendiliğinden çıkar */"),
+("function updateClimb(p, dt) { const c = p.climb, r = p.rig; c.t += dt / c.dur; const son = c.t >= c.bit ||","function updateClimb(p, dt, my = 0, L = 0) { const c = p.climb, r = p.rig, dc = M56K.asili(c, my, L, dt); c.t = Math.max(0, c.t + dc / c.dur); const son = c.t >= c.bit || dc < 0 && !c.t ||"),
+("  if (p.climb) { updateClimb(p, dt); return; }","  if (p.climb) { updateClimb(p, dt, my, L); return; }"),
+("  if (L) p.pos.addScaledVector(move.set(0, 0, 0).addScaledVector(fwd, my).addScaledVector(right, mx).normalize(), speed * dt);","  _m56.copy(p.pos); if (L) p.pos.addScaledVector(move.set(0, 0, 0).addScaledVector(fwd, my).addScaledVector(right, mx).normalize(), speed * dt); if (buyukH) M56K.kenar(p.pos, _m56, dt); /* merdivenin yanından düşülmez */"),
+("collide(p.pos, p.radius, p.pos.y); if (p.onGround) merdivenAlti(p.pos, p.stance === 2 || p.downed ? 0.5 : p.stance === 1 ? 1.2 : 1.78);","collide(p.pos, p.radius, p.pos.y); if (buyukH) M56K.kenar(p.pos, _m56, dt); if (p.onGround) merdivenAlti(p.pos, p.stance === 2 || p.downed ? 0.5 : p.stance === 1 ? 1.2 : 1.78, _m56);"),
+])

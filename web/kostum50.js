@@ -4,7 +4,7 @@
 // Üretim: v51/kostum/*.py (temel gövde MakeHuman, CC0; desenler ve parçalar kendi yapımımız) · Firavun: v51/firavun/*.py (bu oyun için üretilen model, oyun iskeletine oturtulur).
 import * as THREE from './lib/three.module.js';
 import { ZAMAN } from './desen.js';
-import { lodVer } from './karlod.js';
+import { lodVer, RIMZ } from './karlod.js';
 // kask: 1 = kask görünür (sargının üstüne oturur), 0 = başlık/kapüşon kaskın yerini alır. İsabet ve koruma kuralı değişmez, yalnız görünüştür.
 // ruf pürüz · met metal gücü (dokunun mavi kanalıyla çarpılır) · isi parıltı gücü · nab parıltının nefes alması
 export const KOSTUM = {
@@ -42,13 +42,13 @@ vec3 bacakUstu(vec3 p, vec3 o, vec4 A, vec4 B) { vec3 ab = B.xyz - A.xyz; float 
 `;
 const BOSV = () => Array.from({ length: 6 }, () => new THREE.Vector4(0, -9, 0, .01));
 function malzeme(K, r, n) { const m = new THREE.MeshStandardMaterial({ map: r, normalMap: n, roughness: K.ruf, metalness: 1, envMapIntensity: K.met ? 1.15 : .6 }); m.name = 'Kostum_' + K.dosya; m._rim = 1; const U = m.userData.U = { uIs: { value: new THREE.Vector4() } }; if (K.sal) Object.assign(U, { uBac: { value: BOSV() }, uAsa: { value: new THREE.Vector3(0, -1, 0) }, uRz: { value: new THREE.Vector3() }, uKu: { value: new THREE.Vector4(0, -9, .02, 0) } }); if (K.sal) m.defines = { ...m.defines, KSAL: '' };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uKz: ZAMAN, rimK: RIMK, uKi: { value: new THREE.Vector3(K.isi, K.nab, K.met) } });
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uKz: ZAMAN, rimK: RIMK, rimZ: RIMZ, uKi: { value: new THREE.Vector3(K.isi, K.nab, K.met) } });
     s.vertexShader = 'varying float vKy;\n' + (K.sal ? KVS : '') + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvKy = position.y;\n' + (K.sal ? VS : ''));
-    s.fragmentShader = 'varying float vKy; uniform vec4 uIs; uniform float uKz; uniform float rimK; uniform vec3 uKi; float kPar; float kMet;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+    s.fragmentShader = 'varying float vKy; uniform vec4 uIs; uniform float uKz; uniform float rimK, rimZ; uniform vec3 uKi; float kPar; float kMet;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       kPar = clamp((1.0 - sampledDiffuseColor.a) / 0.7, 0.0, 1.0); diffuseColor.a = opacity; kMet = texture2D(normalMap, vNormalMapUv).b;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.27, kMet);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = uKi.z * kMet;')
       .replace('#include <normal_fragment_maps>', 'vec3 mapN = vec3(texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0, 0.0); mapN.z = sqrt(max(0.06, 1.0 - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN);')
-      .replace('#include <emissivemap_fragment>', `{ float rr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z); // oyundaki öteki karakterlerle aynı taban ve kenar ışığı
+      .replace('#include <emissivemap_fragment>', `{ normal = normalize(mix(normal, normalize(vNormal) * faceDirection, smoothstep(10.0, 32.0, vViewPosition.z * rimZ))); float rr = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z * rimZ); // oyundaki öteki karakterlerle aynı taban ve kenar ışığı
         totalEmissiveRadiance += rimK * (diffuseColor.rgb * (0.26 + 0.34 * uz) + vec3(0.010 + 0.016 * uz)) + vec3(1.0, 0.89, 0.73) * (rimK * 0.12 * (1.0 + 2.2 * uz)) * pow(rr, 3.0 - 0.9 * uz);
         totalEmissiveRadiance += diffuseColor.rgb * kPar * uKi.x * (1.0 + uKi.y * sin(uKz * 1.9 + vNormalMapUv.y * 14.0));
         if (uIs.y > 0.001) { float al = kMet * smoothstep(0.06, 0.26, diffuseColor.r - diffuseColor.b), d = (vKy - uIs.x) / 0.075; // gösteri: altın çizgiler aşağıdan yukarı parlar

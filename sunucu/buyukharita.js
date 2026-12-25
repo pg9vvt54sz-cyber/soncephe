@@ -1,4 +1,4 @@
-// SON CEPHE – sunucudaki büyük haritalar (8×8 km Yıkık Şehir, 2×2 km Yeşil Vadi).
+// SON CEPHE – sunucudaki büyük haritalar (2×2 km Çanakkale).
 // harita.js ile aynı işlevleri verir; yer yüksekliği, su, ağaç, kaya, enkaz ve köprü tarayıcıyla AYNI dosyadan gelir (buyuk/arazi.mjs).
 // Yol ızgarası bütün harita için hazır tutulmaz: 64 metrelik kareler gerektikçe kurulur, uzun süre kullanılmayan atılır.
 'use strict';
@@ -6,9 +6,7 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const YER = path.join(__dirname, 'buyuk'), oku = a => fs.readFileSync(path.join(YER, a)), ac = a => JSON.parse(zlib.gunzipSync(oku(a)));
 const sin = (v, a, b) => v < a ? a : v > b ? b : v, SN = Number.isFinite, UP = 12;
 const AYAR = {
-  canakkale: { kisi: 52, hiz: 58, tempo: [[0, 1], [360, .89], [720, .75], [1040, .58], [1360, .4], [1660, .21], [1840, .08], [1970, .02]], dropSon: 1720, secim: 1, hucum: 1, silahlar: ['Groza', 'AKM', 'AKM', 'M416', 'M416', 'M16', 'M16', 'Kar98', 'M24'] }, // tempo: maçın hangi saniyesinde kişilerin ne kadarı kalmalı; iniş yerleri canakkale.json'dan (INIS)
-  sehir: { cek: 1, hiz: 110, dropSon: 1560, inis: [[0,-30,0],[-200,180,1.6],[220,-400,3.1],[20,660,0],[-2350,-2350,0.79],[-420,3180,3.01],[2480,-2720,-0.74],[780,-2380,-0.32],[2450,2250,-2.31],[-2620,300,1.68],[1480,-760,-1.1],[-1500,1500,2.36],[2820,-520,-1.39],[-900,-2820,0.31],[1330,1250,-2.33],[-2900,-950,1.25],[-2350,2420,2.37],[1180,2780,-2.74],[-1330,-1230,0.82]] },
-  vadi: { hiz: 58, inis: [[60,60,-2.36],[-120,-520,0.23],[-560,120,1.78],[-640,720,2.41],[330,690,-2.7],[470,-590,-0.67],[-640,-480,0.93],[690,80,-1.69],[-200,440,2.71],[700,520,-2.21]] } }; // oyundaki haritalar.js ile aynı sayılar
+  canakkale: { kisi: 52, hiz: 58, tempo: [[0, 1], [360, .89], [720, .75], [1040, .58], [1360, .4], [1660, .21], [1840, .08], [1970, .02]], dropSon: 1720, hucum: 1, silahlar: ['M416', 'M416', 'M416', 'AKM', 'AKM', 'AKM', 'M16', 'M16', 'Groza', 'AUG', 'Uzi', 'UMP', 'M249', 'R870', 'Kar98', 'M24'] } }; // tempo: maçın hangi saniyesinde kişilerin ne kadarı kalmalı; iniş yerleri canakkale.json'dan (INIS)
 let bzT = 0, bzN = 0; function bozuk(yer) { const s = Date.now(); if (s - bzT > 3600000) { bzT = s; bzN = 0; } if (++bzN <= 5) console.error('geçersiz koordinat', yer, new Error().stack.split('\n').slice(3, 7).join(' <')); }
 
 function kurBuyuk(ad, M) { // M: arazi.mjs (yüklenmiş)
@@ -112,6 +110,6 @@ function evYakin(x, z, r = 160) { const a = Math.floor((x + X) / EH), b = Math.f
 const arac = [...(C ? C.arac : []), ...J.ARAC];
 // el bombası: siper ve tünel duvarından, tünel tavanından seker (oyundaki siperBomba ile aynı)
 function bombaSiper(n) { const x = n.x, z = n.z, tv = SP.tavan(x, z, n.y - .1); if (n.y > tv - .06) { n.y = tv - .06; n.vy = -Math.abs(n.vy) * .3; } if (!SP.it(n, .06, n.y)) return; const a = Math.abs(n.x - x), b = Math.abs(n.z - z); if (a > b) n.vx *= -.45; else if (b > 0) n.vz *= -.45; }
-return { ad, buyuk: true, evTarif: () => J.EV.map(M.evTarif), X, Z, kisi: AY.kisi || J.KISI, hiz: AY.hiz, tempo: AY.tempo || null, secim: AY.secim || 0, hucum: AY.hucum || 0, silahlar: AY.silahlar || null, ozelGan: SP ? { tun: J.TGAN || [] } : null, dropSon: AY.dropSon, dogus: null, inis: AY.inis || J.INIS, dis: 0, gunduz: true, bolge: true, kara: (x, z) => A.al(x, z) > .5, engel, suda, yer, taban, tabanY, mat, MAT, ganimet, evNokta, evYakin, citte, yolX: [], yolZ: [], arac, zemin, dolu, it, isin, sonIsin, gorur, yol, yurunur, yakinBos, yuksekSay, B, N, yakinda, RAY, SP, SY, bombaSiper: SP ? bombaSiper : null, kareSay: () => kare.size }; }
+return { ad, buyuk: true, evTarif: () => J.EV.map(M.evTarif), X, Z, kisi: AY.kisi || J.KISI, hiz: AY.hiz, tempo: AY.tempo || null, hucum: AY.hucum || 0, silahlar: AY.silahlar || null, ozelGan: SP ? { tun: J.TGAN || [] } : null, dropSon: AY.dropSon, dogus: null, inis: AY.inis || J.INIS, dis: 0, gunduz: true, bolge: true, kara: (x, z) => A.al(x, z) > .5, engel, suda, yer, taban, tabanY, mat, MAT, ganimet, evNokta, evYakin, citte, yolX: [], yolZ: [], arac, zemin, dolu, it, isin, sonIsin, gorur, yol, yurunur, yakinBos, yuksekSay, B, N, yakinda, RAY, SP, SY, MAKI: A.MAKI || null, havan: J.HAVAN || null, OBUS: J.OBUS || null, OBUS_KASA: J.OBUS_KASA || null, bombaSiper: SP ? bombaSiper : null, kareSay: () => kare.size }; }
 const A_SU = -.45; // botlar bundan derin suya girmez
 module.exports = { kurBuyuk, AYAR };

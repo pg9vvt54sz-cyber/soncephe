@@ -1,0 +1,6 @@
+exec(open('/tmp/claude-0/s/063057783081/scratchpad/v56/H/kanca56.py').read().split("y(W+'kale56.js'")[0])
+y(W+'buyuk.js',[("if (cnk) { const w = karPay(x, z, A.al(x, z));","if (cnk) { if (t < 3) c3.setRGB(c3.r * .74, c3.g * .66, c3.b * .58); /* bozkırın tozlu yeşili */ const w = karPay(x, z, A.al(x, z));")])
+s=open(S+'v56/t/H_mac.cjs').read()
+s=s.replace("BEKLE_SN: '6',","BEKLE_SN: '10', KALE_SN: '20',").replace("const bot0 = M.botlar;","await W(9000); const bot0 = M.botlar;").replace("  await A.evaluate(() => { document.getElementById('map')?.click(); document.getElementById('minimap')?.click(); });","  { const o = M.H.OBUS[3]; await koy(o[0] - Math.sin(o[3]) * 9, M.H.yer(o[0] - Math.sin(o[3]) * 9, o[1] - Math.cos(o[3]) * 9), o[1] - Math.cos(o[3]) * 9, o[3] + Math.PI); await W(4000); await O.cek(A, 'obus', 2500); }\n  await A.evaluate(() => { dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM', key: 'm' })); });")
+s=s.replace("O.M.birim","O.M.birim").replace("[420, -560]","[395, -372]").replace("q.can > 0","(q.hp ?? q.can ?? 1) > 0")
+open(S+'v56/t/H_mac.cjs','w').write(s)

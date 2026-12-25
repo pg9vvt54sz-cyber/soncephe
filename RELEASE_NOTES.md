@@ -1,3 +1,62 @@
+# SON CEPHE 55.0-1 – Yenilikler
+
+**Önce sunucu, sonra uygulama güncellenmeli. Daha eski uygulamalar güncelleme ekranı görür.**
+
+## Çanakkale: karargâh
+- Haritanın ortasında üç katlı karargâh: çevre duvarı, Türk bayrağı, çatıda helikopter; avluda kamyon, tank ve savaş uçağı. Araçları binayı elinde tutan takım kullanır.
+- Duvarın köşelerinde, kenarlarında ve kapı yanlarında 12 gözcü kulesi.
+- Bina maçın 5. dakikasında açılır. Kim alırsa herkese "… komutanın takımı karargâhı ele geçirdi" duyurulur. Son savunan düşene kadar başka takım alamaz; sonra geri alınabilir. Takımlar anlaşıp binayı yarı yarıya paylaşabilir.
+- Daralan alan her maçta karargâhta biter.
+
+## Çanakkale: harita
+- Seyrek ot ve çalı, bir yanı hafif karlı; çukurlar ve torba siperler. Siperden zıplayıp tırmanarak da çıkılır.
+- Türk topçu gemileri iki dakikada bir denizden ateş eder.
+- Siperlerde elle doldurulan 16 havan topu (her birinde 150 mermi) ve torba çevrili 6 obüs.
+- Merdivenlerde düşme giderildi: yandan düşülmez, siper merdiveninde çubuğu bırakınca tutunulur.
+- Kısık fon müziği ve Türkçe telsiz konuşmaları. Tanktaki ıslık sesi kalktı.
+
+## Silah, dürbün, araç
+- Silah seçme ekranı kalktı: herkes silahsız atlar, silahı yerden alır. Çanakkale'de artık bütün silahlar var: M416, AKM, M16, Groza, AUG, M249, Uzi, UMP, Kar98, M24, R870, M1911. AWM ve omuz füzesi yardım sandığından çıkar. Kask ve yelek sandıkta yalnız 3. seviyedir.
+- Her silahın kendi tepmesi var; ateş hızları düştü, şarjör hemen bitmiyor.
+- Her silahın kendi atış sesi var: M416, AKM, M249, AWM, Groza, AUG, Kar98, M24, UMP, Uzi. Uzaktan da kendi sesleriyle duyulurlar.
+- Keskin nişancı dürbünü yenilendi; dürbünde ve uzakta kişiler net görünür.
+- Yeni çift gözlü el dürbünü: kendi düğmesi, 4x / 8x / 16x ve uzaklık göstergesi. Silahsızken de kullanılır; ateş edince, nişan alınca ya da koşunca iner.
+- Taramalı Siper Tankı yenilendi: biri sürer, yanındaki kişi kapaktan makineli tüfeği kullanır.
+- Holografik nişangâh oyundan kalktı.
+
+## Araçlar
+- Sürüş düğmeleri yenilendi: solda Turbo, ileri, geri ve Fren; sağda sol ve sağ ok, korna, Otomatik ve Araçtan Çık. Düğmeler sabittir: basınca da parmak kayınca da yerinden oynamaz, düzenleyicide taşınmaz.
+- Otomatik: bir dokunuşla gaz basılı kalır; geri, Fren ya da inmek kapatır.
+- Turbo yalnız düğme basılıyken çalışır, parmak çekilince durur. Hiç bitmez.
+- Her aracın kendi motor sesi var; ses hıza göre yükselir, başka oyuncular da duyar.
+- Ön ve arka camlar yenilendi: koyu tonlu, gökyüzünü yansıtan gerçekçi cam. Hiper arabanın tavanı mat siyah.
+- Çanakkale'de 8 araba var: 3 Toros, 3 hiper araba, 2 taksi.
+
+## 3. Şahıs ve 1. Şahıs maçları
+- Harita sayfasında yeni seçim: 3. Şahıs (varsayılan) ya da 1. Şahıs. Takımda lider seçer; odalarda da var.
+- 1. Şahıs maçında kamera hep gözündedir: kamera düğmesi görünmez; araçta, tankta, havanda ve topta da dışarı çıkmaz. Yalnız uçak ve paraşüt dışarıdan görülür.
+- İki bakışın eşleşmesi, rütbe puanı, sıralaması ve Fatih'i ayrıdır. Eski puanlar 3. Şahıs'ta aynen durur, 1. Şahıs 0 puandan başlar. Sıralama, sezon, oyuncu kartı ve istatistikler iki bakışı ayrı gösterir.
+- "Manga" yazıları "4’lü" oldu.
+
+## Karakterler
+- Mert karakteri kalktı. Onu seçmiş oyuncu kendiliğinden Kasırga ile oynar; hesabına, puanına ve eşyalarına dokunulmaz.
+- Oyuncu 3. şahısta düz ve dik durur; sağa sola giderken gövdesi yana yatmaz.
+- Can artık **Kasırga**, Elif artık **Kobra**.
+
+## Akıcılık
+- Lobideki "Son maçta oyun … karede kaldı, Akıcı yapılsın mı?" sorusu kalktı.
+- Telefonda zemin çizimi hafifledi; Ultra HD'de 60 kare tutmuyorsa oyun çözünürlüğü sessizce biraz indirir, rahatlayınca geri açar. Kayıtlı grafik ve FPS seçimi değişmez.
+
+## Ekranlar
+- Mini harita yuvarlak oldu; süre altında ortalı durur.
+- Sol üstteki takım listesi yenilendi: küçük, eğik kartlar; 1 turkuaz, 2 pembe, 3 mavi, 4 yeşil. Haritadaki numaralar da aynı renkte. Yaralanan kırmızı yanıp söner, ölenin kartı solar.
+- "Takip et" düğmeleri kalktı: takip simgesi kartın sağ köşesinde. Birini takip edenin kendi kartının sağında takip ettiği kişinin numarası ve paraşüt görünür.
+- Maç içi çanta sağda açılır, solda oyun görünür. Takılı silah desenleri çantada da görünür.
+- Yeni profil sayfası; salondaki silahlar değiştirilebilir. İsimler rozetlerin yanında.
+- Yıkık Şehir ve Yeşil Vadi haritaları ile onlara ait dosyalar kalktı. Haritalar: Çanakkale, Kum Kale, Ambar.
+- Düşmanı duvar arkasından gösteren özellik oyundan ve sunucudan tamamen kalktı.
+- iPhone: maçta üst kenardan bildirim ekranının yanlışlıkla inmesini zorlaştıran koruma (ilk kaydırma yalnız küçük tutamağı gösterir).
+
 # SON CEPHE 54.1-1 – Yenilikler
 
 **Önce sunucu, sonra uygulama güncellenmeli. 53 ve daha eski uygulamalar güncelleme ekranı görür.**

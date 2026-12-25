@@ -1,3 +1,31 @@
+# SON CEPHE – Performans raporu, sürüm 55
+
+**Sürüm 55 gerçek telefonda henüz denenmedi.** iPhone satırları sürüm 54.1'den; zemin süreleri bulut bilgisayarının yazılımsal çiziminden, yalnız birbirleriyle karşılaştırılabilir.
+
+## Ultra HD neden 30 karede kalıyordu (sürüm 54.1, gerçek iPhone, hedef 60)
+
+- 12 ölçümün 11'inde yaklaşık 30 kare/sn.
+- Kare başına ekran kartı işi 27 ms (çözünürlük oranı 1,6), işlemci işi 4–10 ms. 60 kare için sınır 16,7 ms: darboğaz ekran kartı.
+
+## Çanakkale'de zemin çizimi
+
+| Nokta | Zemin, önce | Zemin, sonra | Bütün kare, önce | Bütün kare, sonra |
+|---|---|---|---|---|
+| Karargâh yanı | 248 ms | 162 ms | 320 ms | 235 ms |
+| Güney meydan | 466 ms | 313 ms | 519 ms | 377 ms |
+| Siper | 509 ms | 407 ms | 576 ms | 469 ms |
+| Güney ucu | 488 ms | 449 ms | 550 ms | 519 ms |
+
+Zemin süresi bu ölçümde noktaya göre %8–35 azaldı; bütün kare %6–27.
+
+## Yapılanlar
+
+- Zemin gölgelendiricisi aynı görüntüyü daha az doku okumasıyla çiziyor.
+- Ultra HD seçili telefonda 60'a yetişilemezse çözünürlük oranı kendiliğinden 1,3'e kadar iner, yer açılınca geri çıkar. Kayıtlı grafik ve FPS ayarı değişmez.
+- Lobideki "31 karede kaldı" sorusu kalktı.
+
+iPhone'da Ultra HD'nin 60 kareyi tutup tutmadığı **test edilmedi**; güncellemeden sonra gelen ölçümden okunacak.
+
 # SON CEPHE – Performans raporu, sürüm 54
 
 **Sürüm 54 gerçek telefonda henüz denenmedi.** Aşağıdaki iPhone ölçümleri sürüm 53'ten, öteki sayılar bulut bilgisayarından.

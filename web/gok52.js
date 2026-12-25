@@ -1,5 +1,6 @@
 // SON CEPHE – Çanakkale'nin gökyüzü ve havası (sürüm 52): maç altın ışıklı öğleden sonrayla başlar, sona doğru gün batımına döner; hiç kararmaz.
 // Tek kubbede iki gökyüzü resmi, karşı kıyının dağları, güneş parıltısı ve bulut arasından inen ışık huzmeleri; ayrıca havada toz. Toplam iki çizim çağrısı.
+import { dokuAl } from './dokual56.js';
 import * as THREE from './lib/three.module.js';
 const V3 = THREE.Vector3, D = Math.PI / 180, kar = (a, b, k) => a + (b - a) * k, yum = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 const ALT = 4, BAS = 540, SON = 1500; // resimlerin ufuk altındaki payı (derece); gün batımına dönüş: 9. dakikadan 25. dakikaya
@@ -29,7 +30,7 @@ void main(){ float r = length(vU), a; if (vZ < .5) a = smoothstep(1., .2, r) * v
 #include <colorspace_fragment>
   gl_FragColor.rgb = stilEk(gl_FragColor.rgb); }`;
 
-export async function gokYukle(yol = 'img/gok/') { const y = new THREE.TextureLoader(), al = async a => { const t = await y.loadAsync(yol + a); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 2; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }; const [a, b] = await Promise.all([al('gok52_gun.webp'), al('gok52_aksam.webp')]); return { a, b }; }
+export async function gokYukle(yol = 'img/gok/') { const al = async a => { const t = await dokuAl(yol + a); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.anisotropy = 2; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; return t; }; const [a, b] = await Promise.all([al('gok52_gun.webp'), al('gok52_aksam.webp')]); return { a, b }; }
 // yon: güneşin haritadaki yönü (radyan, +z'den +x'e); zemin(x, z): yerin yüksekliği
 export function gokKur({ T, yon = 0, zemin }) { const grup = new THREE.Group(), g = {}, a = {}, c = s => new THREE.Color(s); for (const k of ['gun', 'ust', 'alt', 'pus', 'dag', 'dag2', 'huz']) { g[k] = c(G[k]); a[k] = c(A[k]); }
   const isik = { gok: null, gokGuc: 1, sis: [120, 5200], pus: c(G.pus), yon: new V3(0, 1, 0), gun: c(G.gun), gunG: G.gunG, ust: c(G.ust), alt: c(G.alt), hemiG: G.hemiG }, U = { uA: { value: T.a }, uB: { value: T.b }, uK: { value: 0 }, uT: { value: 0 }, uSg: { value: G.gor }, uSr: { value: G.res }, uHz: { value: G.huzG }, uYon: { value: yon / D }, uDag: { value: c(G.dag) }, uDag2: { value: c(G.dag2) }, uPus: { value: isik.pus }, uHuz: { value: c(G.huz) } };

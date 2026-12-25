@@ -23,7 +23,7 @@ ekle('maske', 'gaz', 'Gaz maskesi', 1); ekle('gozluk', 'siyah', 'Güneş gözlü
 ekle('canta', 'kucuk_col', 'Taktik çanta · çöl'); ekle('canta', 'kucuk_siyah', 'Taktik çanta · siyah', 1); ekle('canta', 'buyuk_col', 'Büyük sırt çantası · çöl', 1); ekle('canta', 'buyuk_siyah', 'Büyük sırt çantası · siyah', 2); for (const [k, K] of Object.entries(FCANTA)) ekle('canta', k, K.ad, 0, { destan: 1 }); // destansı Firavun çantaları (firavuncanta.js), herkese açık
 for (const [k, [ad, , , sn]] of Object.entries(PRENK)) ekle('parasut', k, ad + ' paraşüt', sn);
 ekle('aksesuar', 'ilkyardim', 'Kemer ilk yardım çantası'); ekle('aksesuar', 'mermi', 'Kemer mermi kutusu', 1); ekle('aksesuar', 'kopek', 'Savaş köpeği', 0, { ayri: 1 });
-// sivil (düşük bütçeli) kıyafetler: Can, Mert ve Elif giyer. [ad, renk, ikinci renk]
+// sivil (düşük bütçeli) kıyafetler: Can ve Elif (Kasırga, Kobra) giyer. [ad, renk, ikinci renk]
 const SR = { beyaz: ['Beyaz', 0xe8e6e0], siyah: ['Siyah', 0x24262b], gri: ['Gri', 0x8b8f94], kirmizi: ['Kırmızı', 0xb5262c], mavi: ['Mavi', 0x24508f], yesil: ['Yeşil', 0x33693d], sari: ['Sarı', 0xe5b52c], pembe: ['Pembe', 0xd98aa4], lacivert: ['Lacivert', 0x1c2b50], haki: ['Haki', 0x8f8159], kot: ['Kot', 0x2e4a70], kahve: ['Kahverengi', 0x6d4a31] };
 const siv = (kat, tur, L, ad, o) => { for (const r of L) ekle(kat, tur + '_' + r, SR[r][0] + ' ' + ad, 0, { sivil: 1, tur, renk: SR[r][1], ...o }); };
 siv('ust', 't', ['beyaz', 'siyah', 'gri', 'kirmizi', 'mavi', 'yesil', 'sari', 'pembe'], 'tişört'); siv('ust', 'c', ['lacivert', 'kirmizi'], 'çizgili tişört', { cizgi: 1 }); siv('ust', 'u', ['gri', 'siyah', 'haki'], 'uzun kollu tişört', { uzun: 1 });
@@ -62,7 +62,7 @@ function malzeme(rig) { if (rig.kiy) return rig.kiy; const U = { kC1: { value: B
   return rig.kiy = U; }
 // ---- sivil karakterler: üst / alt / ayakkabı bölgesi modelin maske dokusunda, uzun paça ve kol bacak-kol derisi kumaşa boyanarak yapılır
 // ölçüler boy = 1 iken dinlenme pozunda: kısa paça ucu, çorap altı (pantolon buraya iner), kol ucu; ort: bölgelerin ortanca parlaklığı (sRGB)
-const SOLCU = { Can: { o: [0.310, 0.066, 0.162], kol: 0.355, ort: [0.682, 0.175, 0.76] }, Mert: { o: [0.286, 0.078, 0.168], kol: 0.355, ort: [0.768, 0.412, 0.102] }, Elif: { o: [0.398, 0.062, 0.135], kol: 0.345, ort: [0.666, 0.149, 0.693] } };
+const SOLCU = { Can: { o: [0.310, 0.066, 0.162], kol: 0.355, ort: [0.682, 0.175, 0.76] }, Elif: { o: [0.398, 0.062, 0.135], kol: 0.345, ort: [0.666, 0.149, 0.693] } };
 function sivilMalzeme(rig) { if (rig.siv) return rig.siv; const S = SOLCU[rig.kar], U = { sMaske: { value: null }, sRenk: { value: [0, 1, 2].map(() => new THREE.Color()) }, sAc: { value: new THREE.Vector3() }, sOrt: { value: new THREE.Vector3(...S.ort.map(v => v ** 2.2)) }, sOl: { value: new THREE.Vector3(...S.o) }, sUz: { value: new THREE.Vector3() }, sKo: { value: S.kol } }; // sUz: uzun paça, uzun kol, çizgi
   rig.model.traverse(o => { if (!o.isSkinnedMesh) return; if (/^Etek/.test(o.name)) { o.material = o.material.clone(); o.visible = false; rig.etek = o; return; }
     const m0 = o.material, m = m0.clone(), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; U.sMaske.value = m0.emissiveMap; m.emissiveMap = null; m._rim = 1;
@@ -89,7 +89,7 @@ function tak(rig, yuva, yer, model, off, rot = [0, 0, 0], olcek = 1) { if (yer =
   const p = new THREE.Group(); p.quaternion.copy(B.q); p.scale.setScalar(1 / B.s); p.position.set(...off).applyQuaternion(p.quaternion).divideScalar(B.s); model.rotation.set(...rot); model.scale.setScalar(olcek); model.position.set(0, 0, 0); p.add(model); model.traverse(o => { if (o.isMesh) { o.castShadow = true; o.frustumCulled = false; } }); B.b.add(p); rig.takili[yuva] = p; }
 // karaktere göre takma yerleri (kök uzayı, metre; ekran görüntüsüyle ayarlandı)
 export const YER = { Erkek: { maske: [0, 0.03, 0.058], gozluk: [0, 0.034, 0.05], kemer: [0.19, 0.03, -0.03], mO: 1.02, gO: 1.05, gR: [0, 1.5708, 0] }, Askim: { maske: [0, 0.025, 0.055], gozluk: [0, 0.036, 0.046], kemer: [0.17, 0.02, -0.03], mO: 0.95, gO: 0.98, gR: [0, 1.5708, 0] } };
-YER.Can = { ...YER.Erkek }; YER.Mert = { ...YER.Erkek }; YER.Elif = { ...YER.Askim };
+YER.Can = { ...YER.Erkek }; YER.Elif = { ...YER.Askim };
 function parca(kit, ad) { const n = kit?.scene.getObjectByName(ad); if (!n) return null; const c = n.clone(); const g = new THREE.Group(); g.add(c); c.position.set(0, 0, 0); return g; }
 const boya = (g, renk, metal, ruf) => { g.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); if (renk != null) o.material.color.set(renk); if (metal != null) o.material.metalness = metal; if (ruf != null) o.material.roughness = ruf; } }); return g; };
 const MODEL = { kucuk_col: 'Canta_Kucuk_Col', kucuk_siyah: 'Canta_Kucuk_Siyah', buyuk_col: 'Canta_Buyuk_Col', buyuk_siyah: 'Canta_Buyuk_Siyah' };

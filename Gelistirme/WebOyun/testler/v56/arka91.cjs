@@ -1,0 +1,6 @@
+// sürücü otururken arkadan / yandan görünüş: node arka91.cjs <görünüm,...>
+process.env.HP ||= '8790'; const { ac, basla, W } = require('../../v26/t/arac_ortak.cjs'), G = __dirname + '/../d90/';
+(async () => { const p = await ac('site/test.html?telefon&silahli#test', { viewport: { width: 844, height: 390 } }); await basla(p); await W(500);
+  for (const g of process.argv[2].split(',')) { await p.evaluate(async g => { const S = __scL, q = S.player, A = S.ARAC; for (const b of S.units.bots) { b.alive = false; b.rig.root.visible = false; } S.units.bots.length = 0; window.__yer ||= S.player.pos.clone(); await S.loadSet([S.ARACLAR[g].model || g, ...(S.ARACLAR[g].boya ? [S.ARACLAR[g].boya] : [])], '', () => {}); if (q.vehicle) A.in(1); A.temizle(); const v = new A.Vehicle(g, __yer.x + 3, __yer.z, .4, g); S.vehicles.push(v); window.__v = v; await v.kokpit?.(); q.pos.set(v.pos.x + 1.8, v.pos.y, v.pos.z); A.bin(v, 0); }, g); await W(3500);
+    for (const [i, pt] of [-.12, -.45].entries()) { await p.evaluate(pt => { __scL.player.pitch = pt; __c(1e9); }, pt); await W(1200); await p.screenshot({ path: G + `ark_${g}_${i}.jpg`, type: 'jpeg', quality: 88 }); await p.evaluate(() => __c(0)); } }
+  console.log('bitti', p.hata?.length); process.exit(0); })().catch(e => { console.log('ÇÖKTÜ', e.stack.slice(0, 500)); process.exit(1); });

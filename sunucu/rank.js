@@ -1,35 +1,36 @@
 // SON CEPHE – rütbe (rank), sezon, sıralama ve profil çerçevesi defteri. Tek doğru kaynak burasıdır: istemciden gelen puan, rütbe ya da çerçeve değeri okunmaz.
-// Hesap kaydı (a.rank): { v, sz: sezon no, en: ulaşılan en yüksek rütbe, sen: bu sezonun en yükseği, cv: ['altin.1'] sezon damgalı çerçeveler, gs: geçmiş sezonlar, m: { tekli, ikili, manga }, g: günlük denetim }
+// Hesap kaydı (a.rank): { v, sz: sezon no, en: ulaşılan en yüksek rütbe, sen: bu sezonun en yükseği, cv: ['altin.1'] sezon damgalı çerçeveler, gs: geçmiş sezonlar, m: { tekli, ikili, manga (3. şahıs), tekli1, ikili1, manga1 (1. şahıs) }, g: günlük denetim }
 // Profildeki kp/kpEn/kn/enk/cv alanları yalnız gösterim içindir ve her yazımda buradan yeniden üretilir (yansit).
 // Sezon ayarı: veri/sezon.json (no, bas, bit, gun, fatih) ya da SEZON_GUN / FATIH_SAY ortam değişkenleri. Varsayılan 60 gün, ilk 100.
 'use strict';
 const KAR55 = require('./kar55.js');
 const fs = require('fs'), path = require('path'), KDM = require('./kademe.js');
-const { ESIK, FATIH, HAKIM, kademe, grup } = KDM, MODLAR = ['tekli', 'ikili', 'manga'], GUN_MS = 86400000, UST = 100, GECMIS = 40;
+const { ESIK, FATIH, HAKIM, kademe, grup } = KDM, MOD3 = ['tekli', 'ikili', 'manga'], MODLAR = [...MOD3, 'tekli1', 'ikili1', 'manga1'] /* 1. ve 3. şahsın puanı, sırası ve Fatih'i ayrıdır */, GUN_MS = 86400000, UST = 100, GECMIS = 40;
 const say = v => Number.isFinite(v) && v > 0 ? v : 0, modYeni = (kp = 0) => ({ kp, en: kp, mac: 0, win: 0, kill: 0, olum: 0, dmg: 0, sure: 0, t: 0 });
-const yeni = sz => ({ v: 1, sz, en: 0, sen: 0, cv: [], gs: [], m: { tekli: modYeni(), ikili: modYeni(), manga: modYeni() }, g: null });
+const yeni = sz => ({ v: 1, sz, en: 0, sen: 0, cv: [], gs: [], m: Object.fromEntries(MODLAR.map(m => [m, modYeni()])), g: null }), her = f => Object.fromEntries(MODLAR.map(m => [m, f()]));
+const tam = R => { for (const m of MODLAR) R.m[m] ||= modYeni(); return R; }; // sürüm 55'ten önceki kayıtta 1. şahıs yoktur: 0 puandan başlar
 // bir modun rütbesi: Fatih yalnız sıralamadan gelen işaretle ve As Hâkimi eşiğinin üstündeyken
 const modKn = q => q.ft && q.kp >= HAKIM ? FATIH : kademe(q.kp);
-const enIyi = R => { let ad = 'manga', k = -1; for (const m of ['manga', 'ikili', 'tekli']) { const n = modKn(R.m[m]); if (n > k || (n === k && R.m[m].kp > R.m[ad].kp)) { k = n; ad = m; } } return [ad, k]; };
+const enIyi = R => { let ad = 'manga', k = -1; for (const m of ['manga', 'ikili', 'tekli', 'manga1', 'ikili1', 'tekli1']) { const n = modKn(R.m[m]); if (n > k || (n === k && R.m[m].kp > R.m[ad].kp)) { k = n; ad = m; } } return [ad, k]; };
 // Sezon sonu yumuşak düşüş: Gümüş I'in (400) üstündeki puanın %60'ı kalır, en çok Taç V. Bronz ve Gümüş I değişmez.
 const DUS_T = ESIK[5], DUS_O = .6, DUS_EN = ESIK[30] - 1, dusus = kp => kp <= DUS_T ? kp : Math.min(DUS_EN, Math.round(DUS_T + (kp - DUS_T) * DUS_O));
 
 // Eski (tek puanlı, Gümüş'ten başlayan) kayıt → yeni kayıt. Aynı adlı rütbe ve aynı alt kademe; hiçbir oyuncu düşmez. Tek puan üç moda da verilir.
 function goc(a, sz, yedek) {
   const p = a.prof, R = yeni(sz), e = say(p?.kp), b = Math.max(e, say(p?.kpEn)); if (yedek) yedek[a.gid] = { kp: e, kpEn: b, cr: p?.cr || '', h: (Array.isArray(p?.history) ? p.history : []).map(h => h.kp ?? null) };
-  const kp = KDM.goc(e), kpEn = KDM.goc(b), fat = e >= KDM.ESKI_FATIH; for (const m of MODLAR) { R.m[m] = modYeni(kp); if (fat) R.m[m].ft = 1; }
+  const kp = KDM.goc(e), kpEn = KDM.goc(b), fat = e >= KDM.ESKI_FATIH; for (const m of MOD3) { R.m[m] = modYeni(kp); if (fat) R.m[m].ft = 1; }
   R.en = b >= KDM.ESKI_FATIH ? FATIH : kademe(kpEn); R.sen = fat ? FATIH : kademe(kp);
   if (p) { p.kp = kp; p.kpEn = kpEn; if (Array.isArray(p.history)) p.history = p.history.map(h => h && Number.isFinite(h.kp) ? { ...h, kp: KDM.goc(h.kp), kn: h.kp >= KDM.ESKI_FATIH ? FATIH : kademe(KDM.goc(h.kp)) } : h); }
   a.rank = R; return R; }
 
 class Rank {
   // C: H (hesaplar), bildir(gid, mesaj), gunluk(metin), engelli(a, b), acik (gid→bağlantı)
-  constructor(veri, C = {}) { this.C = C; this.veri = veri; this.f = path.join(veri, 'sezon.json'); this.adays = { tekli: new Set(), ikili: new Set(), manga: new Set() }; this.ust = { tekli: [], ikili: [], manga: [] }; this.siraP = { tekli: [], ikili: [], manga: [] }; this.kirli = true; this.taT = 0; this.taMs = 0;
+  constructor(veri, C = {}) { this.C = C; this.veri = veri; this.f = path.join(veri, 'sezon.json'); this.adays = her(() => new Set()); this.ust = her(() => []); this.siraP = her(() => []); this.kirli = true; this.taT = 0; this.taMs = 0;
     let s = null; try { s = JSON.parse(fs.readFileSync(this.f, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') { console.error('sezon.json okunamadı', e.message); try { fs.copyFileSync(this.f, this.f + '.bozuk'); } catch {} } }
     const n = Date.now(), gun = +process.env.SEZON_GUN > 0 ? +process.env.SEZON_GUN : s?.gun > 0 ? s.gun : 60;
     if (!(s?.no >= 1) || !(s.bit > 0)) { let no = 1; if (C.H) for (const a of C.H.gid.values()) if (a.rank?.sz > no) no = a.rank.sz; s = { no, bas: n, bit: n + gun * GUN_MS, eski: {} }; } // dosya kaybolduysa hesaplardaki en yüksek sezondan sürer
     s.gun = gun; s.fatih = +process.env.FATIH_SAY > 0 ? Math.floor(+process.env.FATIH_SAY) : s.fatih > 0 ? s.fatih : 100; s.eski ||= {}; this.s = s; this.yazS();
-    if (C.H) { this.goctur(); for (const a of C.H.gid.values()) { this.yansit(a); this.aday(a); } /* gösterim alanları açılışta defterle eşitlenir */ this.tara(true); this.z = setInterval(() => { try { this.bak(); } catch (e) { console.error('rank', e); } }, +process.env.RANK_BAK_MS || 5000); this.z.unref?.(); this.supur(); } }
+    if (C.H) { this.goctur(); for (const a of C.H.gid.values()) if (a.rank) tam(a.rank); for (const a of C.H.gid.values()) { this.yansit(a); this.aday(a); } /* gösterim alanları açılışta defterle eşitlenir */ this.tara(true); this.z = setInterval(() => { try { this.bak(); } catch (e) { console.error('rank', e); } }, +process.env.RANK_BAK_MS || 5000); this.z.unref?.(); this.supur(); } }
   gunluk(t) { this.C.gunluk?.(t); }
   yazS() { const t = this.f + '.tmp'; fs.writeFileSync(t, JSON.stringify(this.s), { mode: 0o600 }); fs.renameSync(t, this.f); }
 
@@ -39,17 +40,17 @@ class Rank {
     for (const a of L) { this.yansit(a); this.C.H.kirli.add(a); } this.C.H.yaz(true); this.gunluk(`${L.length} hesap yeni rütbe düzenine taşındı (yedek: ${path.basename(f)})`); }
 
   // ---- hesabın güncel kaydı: sezon değiştiyse önce o hesabın sezonu kapatılır
-  al(a) { const R = a.rank ||= yeni(this.s.no); while (R.sz < this.s.no) this.kapatSezon(a, R); return R; }
+  al(a) { const R = tam(a.rank ||= yeni(this.s.no)); while (R.sz < this.s.no) this.kapatSezon(a, R); return R; }
   kapatSezon(a, R) { const no = R.sz, E = this.s.eski[no], mac = MODLAR.reduce((t, m) => t + R.m[m].mac, 0), [, kn] = enIyi(R);
     if (mac) { const k = { no, en: R.sen, kn, bas: E?.bas, bit: E?.bit, m: {} }; for (const m of MODLAR) { const q = R.m[m]; if (!q.mac) continue; const i = E?.ust?.[m]?.findIndex(x => x[0] === a.gid) ?? -1; k.m[m] = { kp: q.kp, kn: modKn(q), en: q.en, mac: q.mac, win: q.win, kill: q.kill, olum: q.olum, ...(i >= 0 ? { sira: i + 1 } : {}) }; }
       R.gs = [k, ...R.gs].slice(0, GECMIS); const ca = KDM.CER_AD[grup(R.sen)], c = ca + '.' + no; if (ca && !R.cv.includes(c)) R.cv.push(c); }
     for (const m of MODLAR) R.m[m] = modYeni(dusus(R.m[m].kp)); R.sz = no + 1; R.sen = enIyi(R)[1]; this.yansit(a); this.C.H?.kirli.add(a); if (this.C.H) this.aday(a); }
   // profildeki gösterim alanları
-  yansit(a) { const p = a.prof; if (!p) return; const R = a.rank ||= yeni(this.s.no), [m, kn] = enIyi(R); R.en = Math.max(R.en, kn); p.kp = R.m[m].kp; p.kpEn = Math.max(say(p.kpEn), p.kp); p.kn = kn; p.enk = R.en; p.cv = KDM.cvGor(R.cv); }
+  yansit(a) { const p = a.prof; if (!p) return; const R = tam(a.rank ||= yeni(this.s.no)), [m, kn] = enIyi(R); R.en = Math.max(R.en, kn); p.kp = R.m[m].kp; p.kpEn = Math.max(say(p.kpEn), p.kp); p.kn = kn; p.enk = R.en; p.cv = KDM.cvGor(R.cv); }
 
   // ---- maç sonucu. s: sunucudaki maçın ölçtükleri (mac.js/arena.js). s.kp0/kp1/kpd/kn0/kn1/rm/kis doldurulur.
   // Kum Kale (arena) rütbeyi hiç etkilemez: puan, sezon istatistiği, günlük sayaçlar ve sıralama değişmez, sonuçta puan alanı bulunmaz.
-  mac(a, s, now = Date.now()) { a.prof ||= {}; if (s.arena) { this.al(a); this.yansit(a); delete s.ol; delete s.gd; return s; } const R = this.al(a), m = { 1: 'tekli', 2: 'ikili', 4: 'manga' }[s.boy] || 'manga', q = R.m[m], kis = []; let G = R.g; if (!G || now - G.t > GUN_MS || now < G.t) G = R.g = { t: now, kur: {}, poz: 0, terk: 0, ard: 0 };
+  mac(a, s, now = Date.now()) { a.prof ||= {}; if (s.arena) { this.al(a); this.yansit(a); delete s.ol; delete s.gd; return s; } const R = this.al(a), m = ({ 1: 'tekli', 2: 'ikili', 4: 'manga' }[s.boy] || 'manga') + (s.fp ? '1' : ''), q = R.m[m], kis = []; let G = R.g; if (!G || now - G.t > GUN_MS || now < G.t) G = R.g = { t: now, kur: {}, poz: 0, terk: 0, ard: 0 };
     s.rm = m; s.kp0 = q.kp; s.kn0 = modKn(q); const enk0 = R.en;
     // aynı kişiyi tekrar tekrar etkisiz hale getirmek: günde ilk 2 tam, 3. yarım, sonrası 0
     let gk = Math.min(say(s.kills), say(s.gk)), gd = s.gd == null ? say(s.dmg) : Math.min(say(s.gd), say(s.dmg)); if (Array.isArray(s.ol)) { let e = 0, n = 0; for (const g of s.ol.slice(0, 100)) { const k = G.kur[g] = (G.kur[g] || 0) + 1; e += k <= 2 ? 1 : k === 3 ? .5 : 0; n++; } if (n && e < n) { kis.push('tekrar'); gd *= e / n; } gk = Math.min(gk, e); const L = Object.keys(G.kur); if (L.length > 400) for (const g of L.slice(0, L.length - 400)) delete G.kur[g]; }
@@ -69,7 +70,7 @@ class Rank {
   fatihVer(L) { let n = 0; for (const [g, d] of Object.entries(L || {})) { const a = this.C.H.gid.get(g), [t, m] = Array.isArray(d) ? d : []; if (!a || !(t > 0) || !MODLAR.includes(m)) continue; const R = this.al(a); if (R.fv?.[m] === t) continue; const q = R.m[m]; (R.fv ||= {})[m] = t; q.kp = Math.max(q.kp, HAKIM + 600); q.en = Math.max(q.en, q.kp); this.aday(a); this.yansit(a); this.C.H.kirli.add(a); n++; this.gunluk(`${a.gid} hesabına ${m} modunda Fatih puanı verildi`); } if (n) this.tara(true); return n; }
 
   // ---- sıralama ve Fatih. Yalnız bu sezon maç yapanlar taranır; değişiklik yoksa hiç çalışmaz.
-  aday(a) { const R = a.rank; if (!R) return; for (const m of MODLAR) { const q = R.m[m]; if (R.sz === this.s.no && (q.mac > 0 || q.kp >= HAKIM)) this.adays[m].add(a); else this.adays[m].delete(a); } }
+  aday(a) { const R = a.rank; if (!R) return; tam(R); for (const m of MODLAR) { const q = R.m[m]; if (R.sz === this.s.no && (q.mac > 0 || q.kp >= HAKIM)) this.adays[m].add(a); else this.adays[m].delete(a); } }
   tara(hepsi) { if (!this.kirli && !hepsi) return; const t0 = performance.now(); this.kirli = false; this.taT = Date.now(); const D = new Map(); for (const m of MODLAR) { const T = [], N = new Float64Array(this.adays[m].size); for (const a of this.adays[m]) if (a.rank.sz === this.s.no) { const q = a.rank.m[m]; N[T.length] = -(Math.round(q.kp) * 1e9 + Math.min(q.win, 999) * 1e6 - T.length); T.push(a); } const L = Array.from(N.subarray(0, T.length).sort(), v => T[((v % 1e6) + 1e6) % 1e6]); /* sayı olarak sıralanır: puan, sonra galibiyet, sonra önce gelen */ this.ust[m] = L.slice(0, UST); this.siraP[m] = Int32Array.from(L, a => a.rank.m[m].kp); // puan → sıra ikili aramayla
       let n = 0; for (const a of L) { const q = a.rank.m[m], f = n < this.s.fatih && q.kp >= HAKIM; n++; if (f !== !!q.ft) { if (!D.has(a)) D.set(a, [enIyi(a.rank)[1], a.rank.en]); if (f) { q.ft = 1; a.rank.sen = FATIH; } else delete q.ft; } if (!f && n > this.s.fatih && q.kp < HAKIM) break; } }
     for (const [a, [k0, en0]] of D) { this.yansit(a); this.C.H.kirli.add(a); const [m, k1] = enIyi(a.rank); if (k0 !== k1) this.C.bildir?.(a.gid, { t: 'rk', k: 'fatih', kn0: k0, kn1: k1, kp: a.rank.m[m].kp, kpEn: a.prof?.kpEn, enk: a.rank.en, rm: m, ...(grup(a.rank.en) > grup(en0) ? { cy: KDM.CER_AD[9] } : {}) }); }
@@ -78,9 +79,9 @@ class Rank {
   bak() { const n = Date.now(); if (n >= this.s.bit) return this.don(n); if (this.kirli && n - this.taT > (+process.env.RANK_TARA_MS || 60000)) this.tara(); }
 
   // ---- sezon dönüşü: son sıralama saklanır, sezon numarası artar, hesaplar arka planda (ya da ilk kullanımda) kapatılır
-  // genel sıralama: her oyuncunun en yüksek puanlı modu sayılır
-  genel(a) { const E = new Map(), iyi = o => { let e = null; for (const m of MODLAR) { const q = o.rank?.m[m]; if (q && this.adays[m].has(o) && (!e || q.kp > o.rank.m[e].kp)) e = m; } return e; }; for (const m of MODLAR) for (const o of this.ust[m]) if (!E.has(o)) E.set(o, iyi(o) || m); const L = [...E].sort((x, y) => y[0].rank.m[y[1]].kp - x[0].rank.m[x[1]].kp || y[0].rank.m[y[1]].win - x[0].rank.m[x[1]].win), tum = new Set(); for (const m of MODLAR) for (const o of this.adays[m]) tum.add(o); const i = L.findIndex(x => x[0] === a), b = iyi(a) || MODLAR[0];
-    return { mod: 'genel', sz: this.s.no, t: this.taT, L: L.slice(0, UST).map(([o, m], k) => ({ ...this.satir(o, m, k, a), md: m })), top: tum.size, ben: { ...this.satir(a, b, 0), md: b, s: i >= 0 && i < UST ? i + 1 : 0 } }; }
+  // genel sıralama: her oyuncunun o bakıştaki (1. ya da 3. şahıs) en yüksek puanlı modu sayılır
+  genel(a, fp) { const MODLAR = fp ? MOD3.map(m => m + '1') : MOD3; const E = new Map(), iyi = o => { let e = null; for (const m of MODLAR) { const q = o.rank?.m[m]; if (q && this.adays[m].has(o) && (!e || q.kp > o.rank.m[e].kp)) e = m; } return e; }; for (const m of MODLAR) for (const o of this.ust[m]) if (!E.has(o)) E.set(o, iyi(o) || m); const L = [...E].sort((x, y) => y[0].rank.m[y[1]].kp - x[0].rank.m[x[1]].kp || y[0].rank.m[y[1]].win - x[0].rank.m[x[1]].win), tum = new Set(); for (const m of MODLAR) for (const o of this.adays[m]) tum.add(o); const i = L.findIndex(x => x[0] === a), b = iyi(a) || MODLAR[0];
+    return { mod: fp ? 'genel1' : 'genel', sz: this.s.no, t: this.taT, L: L.slice(0, UST).map(([o, m], k) => ({ ...this.satir(o, m, k, a), md: m })), top: tum.size, ben: { ...this.satir(a, b, 0), md: b, s: i >= 0 && i < UST ? i + 1 : 0 } }; }
   don(n = Date.now()) { this.kirli = true; this.tara(true); const s = this.s, no = s.no; s.eski[no] = { bas: s.bas, bit: s.bit, ust: Object.fromEntries(MODLAR.map(m => [m, this.ust[m].filter(a => a.rank.m[m].mac > 0).map(a => [a.gid, a.rank.m[m].kp, modKn(a.rank.m[m])])])) }; s.no++; s.bas = n; s.bit = n + s.gun * GUN_MS; this.yazS(); // önce sezon dosyası: yarıda kesilirse hesaplar açılışta kaldığı yerden kapanır
     for (const m of MODLAR) { this.adays[m].clear(); this.ust[m] = []; this.siraP[m] = []; } this.kirli = true; this.gunluk(`sezon ${no} bitti, sezon ${s.no} başladı`); this.supur(); this.C.sezonBitti?.(no); }
   supur() { if (this.sz) return; const L = [...this.C.H.gid.values()].filter(a => a.rank && a.rank.sz < this.s.no); if (!L.length) return; const is = () => { for (const a of L.splice(0, 200)) if (a.rank.sz < this.s.no) { this.al(a); } if (L.length) this.sz = setTimeout(is, 40); else { this.sz = 0; this.kirli = true; this.supur(); } }; this.sz = setTimeout(is, 0); }
@@ -97,7 +98,7 @@ class Rank {
   mesaj(c, m, ack) { const { H } = this.C, a = c.hesap; if (H.dolu('rk' + c.gid, 40, 10000)) return ack(false, 'hiz', 'Çok hızlı istek gönderdin, biraz bekle'); H.art('rk' + c.gid, 10000);
     switch (m.is) {
       case 'al': return ack(true, null, null, this.ozet(a));
-      case 'sira': { if (m.mod === 'genel') { this.al(a); return ack(true, null, null, this.genel(a)); } if (!MODLAR.includes(m.mod)) return ack(false, 'mod', 'Geçersiz mod'); this.al(a); const no = m.sz == null ? this.s.no : m.sz; if (no !== this.s.no) { const E = Number.isInteger(no) && Object.hasOwn(this.s.eski, no) ? this.s.eski[no] : null; if (!E) return ack(false, 'yok', 'Bu sezonun kaydı yok'); return ack(true, null, null, { mod: m.mod, sz: no, L: E.ust[m.mod].map(([g, kp, kn], i) => { const o = H.gid.get(g); return { s: i + 1, g, n: o ? this.ad(o) : 'Oyuncu', lv: o?.prof?.level || 1, kp, kn, cr: KDM.cerGor(o?.prof) }; }) }); }
+      case 'sira': { if (m.mod === 'genel' || m.mod === 'genel1') { this.al(a); return ack(true, null, null, this.genel(a, m.mod === 'genel1')); } if (!MODLAR.includes(m.mod)) return ack(false, 'mod', 'Geçersiz mod'); this.al(a); const no = m.sz == null ? this.s.no : m.sz; if (no !== this.s.no) { const E = Number.isInteger(no) && Object.hasOwn(this.s.eski, no) ? this.s.eski[no] : null; if (!E) return ack(false, 'yok', 'Bu sezonun kaydı yok'); return ack(true, null, null, { mod: m.mod, sz: no, L: (E.ust[m.mod] || []).map(([g, kp, kn], i) => { const o = H.gid.get(g); return { s: i + 1, g, n: o ? this.ad(o) : 'Oyuncu', lv: o?.prof?.level || 1, kp, kn, cr: KDM.cerGor(o?.prof) }; }) }); }
         return ack(true, null, null, { mod: m.mod, sz: no, t: this.taT, ...this.canli(a, m.mod), top: this.siraP[m.mod].length }); }
       case 'cer': { const v = typeof m.c === 'string' ? m.c : null; this.al(a); if (v == null || !KDM.cerGecer(v, a.prof)) return ack(false, 'kilitli', 'Bu çerçeve henüz açılmadı'); a.prof ||= {}; a.prof.cr = v; a.t = Date.now(); H.kirli.add(a); this.C.cerDegisti?.(c); return ack(true, null, null, { cr: v }); }
       case 'kart': { const o = typeof m.gid === 'string' ? H.gid.get(m.gid) : null; if (!o || (o !== a && this.C.engelli?.(o.gid, a.gid))) return ack(false, 'yok', 'Oyuncu bulunamadı'); const R = this.al(o), giz = this.C.gorur && !this.C.gorur(o, a, 'i'), p = giz ? { ...o.prof, matches: 0, wins: 0, kills: 0, deaths: 0 } : o.prof || {}, z = R.gs.find(k => k.en > 0); return ack(true, null, null, { ...(giz ? { gz: 1 } : {}), g: o.gid, n: this.ad(o), lv: p.level || 1, kn: enIyi(R)[1], en: R.en, cr: KDM.cerGor(p), ul: o.ulke || '', mac: say(p.matches), win: say(p.wins), kill: say(p.kills), kd: Math.round(say(p.kills) / Math.max(1, say(p.deaths)) * 100) / 100, m: Object.fromEntries(MODLAR.map(m => [m, (({ kp, kn, mac, win, sira }) => ({ kp, kn, ...(giz ? { mac: 0, win: 0 } : { mac, win }), sira }))(this.mod(o, m))])), gs: z ? { no: z.no, en: z.en } : null }); }

@@ -1,0 +1,3 @@
+W='/tmp/claude-0/s/063057783081/scratchpad/web/site/'
+s=open(W+'game.js').read(); a="const ARAC = aracKur({ topKat:"; assert s.count(a)==1; open(W+'game.js','w').write(s.replace(a,"const ARAC = aracKur({ get toprak55() { return HUCUM?.toprak; }, topKat:"))
+s=open(W+'stil49.css').read(); a="/* kısa ekran: Korna ilk yardım kutusuna"; assert s.count(a)==1; open(W+'stil49.css','w').write(s.replace(a,"/* (55) savaş uçağı: BOMBA düğmesi ateşin yanında, kalan sayı üstünde */body:not(.a-jet):not(.edArac) #hvBom{display:none!important}#hvBom b{display:inline-block;min-width:13px;margin-left:2px;font-weight:700;color:#ffd23c;font-variant-numeric:tabular-nums}#hvBom.bos{opacity:.55}#hvBom.bos b{color:#ff8a6a}\n"+a))

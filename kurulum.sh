@@ -302,8 +302,8 @@ fi
 
 echo "==> Kontrol"
 saglik && echo
-# "görme" yetkisi: yalnız bir kez ve yalnız bu adla kayıtlı hesap varsa verilir. Geri almak: node sunucu/yetki.js al Ali
-(cd "$TARGET/sunucu" && node yetki.js ilk Ali) || true
+# görme özelliği sürüm 55'te oyundan kalktı: eski izin kaydı da silinir
+(cd "$TARGET/sunucu" && node yetki.js gorsil) || true
 # oyun içi yönetim (ban, eşya gönderme): yalnız bir kez ve yalnız bu adla kayıtlı hesap varsa. Geri almak: node sunucu/yetki.js yonetici al Ali
 (cd "$TARGET/sunucu" && node yetki.js yoneticiilk Ali) || true
 # özel araçlar ve desenler: yalnız bu adlarla kayıtlı hesaplara, ad başına bir kez. Geri almak: node sunucu/yetki.js ozel al Esma

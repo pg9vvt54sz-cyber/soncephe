@@ -1,0 +1,5 @@
+/* (96) yuvarlak mini harita: ince beyaz halka; sayaç ve alan çubuğu altında ortalı */
+#mm.mm{border-radius:50%;border:2px solid rgba(255,255,255,.62);box-sizing:border-box;box-shadow:0 0 0 2px rgba(8,11,15,.55),0 2px 8px rgba(0,0,0,.35);opacity:.96}
+#bolgeT,.dar #bolgeT,#bolgeT.darl{margin-top:3px}
+#bolgeT .bC{width:62%;margin:0 auto;border-radius:2px;overflow:visible}#bolgeT .bC::after{width:3px}
+#bolgeT .bT{margin:1px auto 0;padding:0 8px 0 6px;border-radius:9px}

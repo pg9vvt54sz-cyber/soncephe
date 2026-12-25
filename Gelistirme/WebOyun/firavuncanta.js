@@ -3,7 +3,7 @@
 // Askılar oyun içinde karakterin omuz çizgisine (esya3d.js › ASKI) örülür; destansı kıyafet giyiliyse kalınlığı ışınla ölçülüp askı ve çanta o kadar dışarı alınır.
 import * as THREE from 'three';
 import { ZAMAN } from './desen.js';
-import { lodVer } from './karlod.js';
+import { lodVer, RIMZ } from './karlod.js';
 import { ASKI } from './esya3d.js';
 const V3 = THREE.Vector3;
 // en: silahın çantaya girmemesi için yarı genişlik · nab: göz ve taşların nabzı · kap: taşıma (canta.js › KAPASITE ile aynı)
@@ -17,12 +17,12 @@ async function oku() { const [r, R, N] = await Promise.all([fetch('img/canta/fir
   const al = ([t, o, m]) => new T[t](r.slice(o0 + o, o0 + o + m * T[t].BYTES_PER_ELEMENT)), D = { R, N, aski: h.aski, c: {} }; for (const id in h.c) { const c = h.c[id], q = al(c.p), P = new Float32Array(q.length); for (let i = 0; i < q.length; i++) P[i] = c.lo[i % 3] + q[i] / 65535 * c.en[i % 3]; D.c[id] = { P, n: al(c.n), uv: al(c.uv), ix: al(c.i), boy: c.boy, alt: c.alt }; } return D; }
 const veri = () => VERI ||= oku().catch(e => { VERI = null; throw e; });
 function malzeme(D, id) { if (MAL[id]) return MAL[id]; const K = FCANTA[id], m = new THREE.MeshStandardMaterial({ map: D.R, normalMap: D.N, roughness: .58, metalness: 1, envMapIntensity: 1.15, side: THREE.DoubleSide }); m.name = 'FiravunCanta'; m._rim = 1; const uF = { value: new V3(K.isi, K.nab, .66) };
-  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uKz: ZAMAN, rimK: RIMK, uF });
-    s.fragmentShader = 'uniform float uKz; uniform float rimK; uniform vec3 uF; float fPar; float fMet;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  m.onBeforeCompile = s => { Object.assign(s.uniforms, { uKz: ZAMAN, rimK: RIMK, rimZ: RIMZ, uF });
+    s.fragmentShader = 'uniform float uKz; uniform float rimK, rimZ; uniform vec3 uF; float fPar; float fMet;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       fPar = clamp((1.0 - sampledDiffuseColor.a) / 0.7, 0.0, 1.0); diffuseColor.a = opacity; fMet = texture2D(normalMap, vNormalMapUv).b;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, 0.16, smoothstep(0.10, 0.45, diffuseColor.b - diffuseColor.r)), 0.26, fMet);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = uF.z * fMet;')
       .replace('#include <normal_fragment_maps>', 'vec3 mapN = vec3(texture2D(normalMap, vNormalMapUv).xy * 2.0 - 1.0, 0.0); mapN.z = sqrt(max(0.06, 1.0 - dot(mapN.xy, mapN.xy))); normal = normalize(tbn * mapN);')
-      .replace('#include <emissivemap_fragment>', `{ float rr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z); // öteki karakterlerle aynı taban ve kenar ışığı
+      .replace('#include <emissivemap_fragment>', `{ normal = normalize(mix(normal, normalize(vNormal) * faceDirection, smoothstep(10.0, 32.0, vViewPosition.z * rimZ))); float rr = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z * rimZ); // öteki karakterlerle aynı taban ve kenar ışığı
         totalEmissiveRadiance += rimK * (diffuseColor.rgb * (0.26 + 0.34 * uz) + vec3(0.010 + 0.016 * uz)) + vec3(1.0, 0.89, 0.73) * (rimK * 0.12 * (1.0 + 2.2 * uz)) * pow(rr, 3.0 - 0.9 * uz);
         totalEmissiveRadiance += diffuseColor.rgb * fPar * uF.x * (1.0 + uF.y * sin(uKz * 2.6)); }`); };
   m.customProgramCacheKey = () => 'fcanta'; return MAL[id] = m; }

@@ -18,7 +18,6 @@ body.m-yumruk:not(.editing) #bDur,body.m-bicak:not(.editing) #bDur,body.m-bomba:
 
 body.arena #yazL{top:calc(76px + var(--sat,0px))}
 /* araç: turbo butonu (çevredeki halka depoyu gösterir) ve şoförün iyileşme butonu */
-.tb.arcK#aTurbo{border-radius:50%;border-color:transparent}#aTurbo::before{content:"";position:absolute;inset:-2px;border-radius:50%;padding:3px;background:#ffb52e;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}#aTurbo.acik{background:rgba(255,140,20,.6);color:#fff}
 body.a-sof:not(.editing) #sMed{margin-left:-78px;bottom:calc(14px + var(--sab))}
 /* kare rütbe çerçeveleri (Elmas, Taç, As Hâkimi, Fatih): avatar kare olur, çerçevenin iç penceresine oturur */
 .avK.kr>.avF,.avK.kr>#pImg{width:calc(var(--fo)*1.07)!important;height:calc(var(--fo)*1.07)!important;border-radius:4%!important;box-shadow:none;object-position:50% 12%}
@@ -239,6 +238,7 @@ body { --fmk: min(calc(var(--vh, 1vh) * 100 - 58px), calc(var(--vw, 1vw) * 56 - 
 .lj.krm::before { width: 12px; height: 12px; background: rgba(255, 45, 30, .55); border: 1.5px solid #ff4a36; border-radius: 50%; }
 .lj.drp::before { width: 12px; height: 11px; background: linear-gradient(#2f6fc8 45%, #c93a2c 45%); border: 1px solid #fff; }
 .lj.tst::before { width: 9px; height: 9px; background: #2f8bff; border: 1px solid #fff; }
+.lj.gmi::before { width: 15px; height: 7px; background: radial-gradient(circle at 32% 50%, #c4161c 1.4px, transparent 1.6px), radial-gradient(circle at 66% 50%, #c4161c 1.4px, transparent 1.6px), #eef3f6; border: 1px solid #13212b; border-radius: 3px 9px 9px 3px / 3px 50% 50% 3px; }
 .lj.ben::before { width: 13px; height: 13px; background: #f2c230; border: 2px solid #fff; border-radius: 50%; }
 .lj.isr::before { width: 10px; height: 10px; background: #f2c230; border: 1px solid #111; border-radius: 50% 50% 50% 0; transform: translateY(-1px) rotate(-45deg); }
 /* harita açıkken: örtülen göstergeler gizlenir, atlama butonu ve orta yazılar soldaki açık alana geçer */
@@ -293,7 +293,7 @@ body.harAc #pick, body.harAc #aldin, body.editing #aldin { visibility: hidden; }
 
 /* v49 dokunma: kenardan çekince sayfa yaylanmasın, liste sonunda arkadaki kaymasın */
 html, body { overscroll-behavior: none; }
-.snL, .yrL, #arS, #gorK { overscroll-behavior: contain; }
+.snL, .yrL, #arS { overscroll-behavior: contain; }
 
 /* takım: "Düşman" işareti (3B yerinde durur) ve vurunca metre yazısı */
 .dusI{position:absolute;left:0;top:0;padding-bottom:12px;display:grid;justify-items:center;row-gap:1px;color:#fff;font:700 12px/1.05 "Barlow Condensed",Oswald,Arial,sans-serif;text-shadow:0 1px 2px #000,0 0 3px #000;white-space:nowrap;pointer-events:none}
@@ -326,8 +326,6 @@ html, body { overscroll-behavior: none; }
 #ucSay{font-size:14px;line-height:19px;padding:0 9px;background:linear-gradient(90deg,rgba(8,12,17,.28),rgba(8,12,17,.66) 18% 82%,rgba(8,12,17,.28));white-space:nowrap}#ucSay:empty{visibility:hidden}
 #hud #ucAtla{position:relative;pointer-events:auto;width:78px;height:78px;min-width:0;min-height:0;margin:0;padding:0;border:0;border-radius:50%;background:radial-gradient(circle,rgba(24,29,36,.80) 58%,rgba(10,13,18,.72));box-shadow:0 0 0 1.5px rgba(255,255,255,.16);color:#fff;touch-action:none}#ucAtla::after{content:"";position:absolute;inset:-14px -22px -26px}#ucAtla svg{width:54px;height:54px;display:block;margin:auto}#hud #ucAtla:active{background:rgba(90,102,116,.85)}#ucAtla.bek svg{opacity:.22}
 #ucGs{position:absolute;inset:0;display:grid;place-items:center;font:700 32px/1 "Barlow Condensed",Oswald,sans-serif;font-style:normal;color:#fff}#ucGs:empty{display:none}#ucYz{font-size:15px;font-weight:700}
-#ucTk{display:none;position:absolute;left:0;top:calc(100% + 6px);width:112px;height:24px;min-height:0;min-width:0;margin:0;padding:0 8px;align-items:center;justify-content:center;gap:6px;border:0;border-radius:0;background:linear-gradient(90deg,rgba(8,11,15,.78),rgba(8,11,15,.62));color:#fff;font:600 13px/24px "Barlow Condensed",Oswald,sans-serif;pointer-events:auto;touch-action:none}#ucTk svg{width:15px;height:15px;flex:none}#ucTk b{font-weight:600;white-space:nowrap}#ucTk.ac{background:rgba(255,205,90,.92);color:#17130a}body.ucakta #ucTk{display:flex}body.editing #ucTk{display:none!important}
-body.ucakta:not(.tkAc) #teamBox .tkB.takip{display:none}
 /* rütbe kartı ve takım numaraları uçağın kuyruğunu izler */
 #ucKat{position:absolute;inset:0}#ucKart,#ucNo{position:absolute;left:0;top:0;color:#fff;font:600 14px/1.1 "Barlow Condensed",Oswald,Arial,sans-serif;white-space:nowrap;will-change:transform}
 .ukS{position:relative;display:block;width:fit-content;min-width:104px;height:16px;margin:0 0 5px 16px;padding:0 20px 0 16px;background:linear-gradient(90deg,#4c0508,#8f1015 34%,#c3191f 80%,#a11318);clip-path:polygon(0 0,100% 0,calc(100% - 9px) 100%,0 100%);text-shadow:0 1px 1px rgba(40,0,0,.8)}.ukS:not(.f){background:linear-gradient(90deg,#232c38,#3d4c60 60%,#52647c)}.ukS i{font:700 12px/16px "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em}
@@ -390,13 +388,14 @@ body.omuzB:not(.ucakta):not(.izle):not(.fppde):not(.aracta) #hud #bOmuz,.editing
 #lbJest{background:none!important;border:0!important;box-shadow:none!important;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.85)}#lbJest svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.9))}
 
 /* (51) hava araçları ve araç topu: joystick açık, YÜKSEL / ALÇAL sağda; turbo, direksiyon ve gaz okları yalnız kara araçlarında */
-body:not(.a-hava):not(.edArac) .hvB,body.a-hava:not(.editing) #aIleri,body.a-hava:not(.editing) #aGeri,body.a-hava:not(.editing) #aSol,body.a-hava:not(.editing) #aSag,body.a-hava:not(.editing) #aFren,body.a-hava:not(.editing) #aTurbo,body.a-hava:not(.editing) #aKorna{display:none!important}
+body:not(.a-hava):not(.edArac) .hvB,body.a-hava:not(.editing) #aIleri,body.a-hava:not(.editing) #aGeri,body.a-hava:not(.editing) #aSol,body.a-hava:not(.editing) #aSag,body.a-hava:not(.editing) #aFren,body.a-hava:not(.editing) #aTurbo,body.a-hava:not(.editing) #aKorna,body.a-hava:not(.editing) #aOto{display:none!important}
 body.a-kil:not(.editing) #hud .tb:not(.arc),body.a-kil:not(.editing) #hud .ws,body.a-kil:not(.editing) #hud .qs:not(#sMed){display:none!important}
 body.touch.a-hava.a-sof:not(.editing) #joy{display:block!important}body.touch.a-top:not(.editing) #hud #bFire{display:grid!important}
 body.a-top.a-sof:not(.a-hava):not(.editing) #hud #bFire{--x:214px!important;--y:188px!important;--sz:68px!important}
 body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}
+/* (55) savaş uçağı: BOMBA düğmesi ateşin yanında, kalan sayı üstünde */body:not(.a-jet):not(.edArac) #hvBom{display:none!important}#hvBom b{display:inline-block;min-width:13px;margin-left:2px;font-weight:700;color:#ffd23c;font-variant-numeric:tabular-nums}#hvBom.bos{opacity:.55}#hvBom.bos b{color:#ff8a6a}
 /* kısa ekran: Korna ilk yardım kutusuna, çanta bölge sayacına değmesin */
-#aKorna{--x:163px!important}@media (max-height:380px){#bBag{--sz:32px!important;--x:100px!important;--y:205px!important}}
+@media (max-height:380px){#bBag{--sz:32px!important;--x:100px!important;--y:205px!important}}
 #topH{position:absolute;inset:0;pointer-events:none;display:none;color:rgba(255,255,255,.82)}#topH.on{display:block}body.editing #topH,body.izle #topH{display:none}
 #topH .tN{position:absolute;left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;filter:drop-shadow(0 0 1.5px rgba(0,0,0,.9))}
 #topH .tM{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:2px solid #ff6a4a;box-shadow:0 0 2px rgba(0,0,0,.9),inset 0 0 2px rgba(0,0,0,.7)}#topH.hz .tM{border-color:#8fe06a}

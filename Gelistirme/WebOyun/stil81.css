@@ -1,0 +1,19 @@
+/* SON CEPHE – keskin nişancı dürbünü (keskin81.js) ve çift gözlü el dürbünü (eldurbun.js), sürüm 55 */
+#scope .oX,#scope .oH,#scope .oD{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
+#scope .oD{background:#050607}
+#scope .oH{background:radial-gradient(circle,rgba(214,190,150,.95),rgba(150,126,92,.85) 55%,rgba(60,48,34,.9))}
+#scope:not(.s-kes) .oX,#scope:not(.s-kes) .oH,#scope:not(.s-kes) .oD{display:none}
+#scope.s-kes .oS{display:none}
+/* camın çevresi görünür ama loştur */
+#scope.s-kes .oT:before{content:"";position:absolute;left:0;top:0;width:calc(var(--vh)*112);height:calc(var(--vh)*112);transform:translate(-50%,-50%);border-radius:50%;box-shadow:0 0 0 200vmax rgba(4,5,7,.58)}
+/* çift gözlü el dürbünü */
+#elD{position:absolute;inset:0;display:none;pointer-events:none;overflow:hidden}#elD.on{display:block;animation:elD .16s ease-out}@keyframes elD{from{transform:scale(1.35);opacity:.2}}
+#elD svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#elD .eM{position:absolute;left:50%;top:calc(50% + 12vh);transform:translateX(-50%);font:700 max(13px,3.600vh)/1 "Barlow Condensed",Oswald,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000}
+#elD .eY{position:absolute;left:50%;top:calc(50% + 18vh);transform:translateX(-50%);min-width:48px;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.4);border-radius:6px;background:rgba(8,11,14,.62);color:#ffe9ae;font:700 17px/1 "Barlow Condensed",Oswald,sans-serif;pointer-events:auto;touch-action:none}
+body.eldurbun #xh,body.eldurbun #shotRing,body.eldurbun #pick,body.eldurbun #scope{visibility:hidden}
+#hud #bElD.serbest{top:calc(158px + var(--sat));right:calc(var(--mmw) + 14px + var(--sar));width:34px;height:34px;border-radius:50%;display:grid;place-items:center;touch-action:none}#bElD .ic{width:22px;height:22px}#hud #bElD.on{background:rgba(217,161,42,.5);color:#ffe9ae}
+body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(198px + var(--sat))}
+body.kf:not(.pcB):not(.editing) #hud #bElD,body.izle #hud #bElD,body.ucakta #hud #bElD,body.ucus:not(.editing) #hud #bElD,body.aracta:not(.editing) #hud #bElD,body.havanda #hud #bElD,body.revir #hud #bElD{display:none!important}
+@media (max-height:400px){#hud #bElD.serbest,body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(80px + var(--sat));right:calc(var(--mmw) + 54px + var(--sar))}}
+@media (max-height:345px){#hud #bElD.serbest,body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(79px + var(--sat));right:calc(var(--mmw) + 124px + var(--sar));width:30px;height:30px}}

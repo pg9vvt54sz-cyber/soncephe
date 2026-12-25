@@ -2,6 +2,43 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## Sürüm 55
+
+Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**
+
+| Test | Sonuç |
+|---|---|
+| Karargâh kuralları: kalkan, ele geçirme, son savunan, ortaklık, geri alma | 91/91 |
+| Karargâh ve takım adı duyurusu, gerçek maçta | 18/18 |
+| Karargâh kamyonu: binme, yük, patlama, yeniden gelme | 17/17 |
+| Gemi topçusu: sunucu kuralları / gerçek maç | 24/24, 10/10 |
+| Havan topu | 64/64 |
+| Obüs | 62/62 |
+| Çanakkale'de 12 silahın hepsi yerde bulunuyor, botlar da kullanıyor | 21/21 |
+| Silah tepmesi ve atış hızları | 29/29 |
+| 1. Şahıs maçı: kamera kilidi, düğme, koltuklar, kopup dönme | 39/40 (kalan madde testin yanlış beklentisiydi: uçakta düğme zaten görünmez) |
+| 1. Şahıs ve 3. Şahıs oyuncuları ayrı maçlara düşüyor | geçti |
+| Ayrı puan, sıralama, sezon, oyuncu kartı, oda | 12/12 |
+| 1. Şahıs, havan ve obüs | 5/5 |
+| Mert'i seçmiş eski hesabın geçişi, yeni adlar, eksik dosya | 13/13 |
+| Karakter eşlemesi, sunucu ve istemci | 19/19 |
+| Kum Kale bot gövdeleri | 4/4 |
+| Canlanma, tank, füze, helikopter, hava kuralları | 50/50, 28/28, 38/38, 21/21, 33/33 |
+| Isınma koruması | 16/16 |
+| Dokunma (maç ve lobi), koşu, hareket | 12/12 ve 11/11, 12/12, 16/16 |
+| İki oyuncu, bomba, yardım sandığı, oda | 15/15, 18/18, 12/12, 21/21 |
+| Ambar ve Kum Kale maçı | 27/27, 4/4 |
+| Araç turbosu, seçim çarkı, düzen | 9/9, 8/8, 24/24 |
+| Sunucu: birim, hata, bozuk ileti | 9/9, 9/9, 10/10 |
+| Araçların motor sesi | 10/10 |
+| Araçlar, iki oyuncuyla gerçek maçta: 8 araba, binme, motor sesi, turbo | 14/14 |
+| Sürüş düğmeleri: yer, sabitlik, Otomatik, 896×414 ve 667×375 | 16/16, 16/16 |
+| Tüfekli hareketler gerçek maçta / uçak ve atlama | 27/27, 19/19 |
+| Takım kartları / takip, üç oyuncuyla | 4/4, 27/27 |
+| Telefon uygulaması paketi (IPA/APK'nın içi) | 11/11 |
+
+Denenmeyen: gerçek telefon, gerçek telefonda 60 kare/sn, iPhone üst kenar koruması. Yeni silah sesleri kulakla değil, ölçülen ses bantlarıyla karşılaştırıldı.
+
 ## Sürüm 54
 
 Aksi yazmıyorsa gerçek oyun sunucusuyla ve telefon görünümünde. **Gerçek telefonda deneme yapılmadı.**

@@ -2,7 +2,7 @@
 // Bir maç takılırsa ana işlem, diğer maçlar ve lobi etkilenmez: takılan işin yığını kaydedilir, yalnız o iş kesilir.
 'use strict';
 const { Worker } = require('worker_threads'), os = require('os'), path = require('path'), T = require('./tani.js'), U = require('./uzak.js'), IZ = require('./izle.js');
-const MOD = { tekli: 1, ikili: 2, manga: 4, arena: 8, ambar: 4 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
+const MOD = { tekli: 1, ikili: 2, manga: 4, tekli1: 1, ikili1: 2, manga1: 4, arena: 8, ambar: 4 }, CPU = os.availableParallelism?.() || os.cpus().length, ISCI = Math.max(1, +process.env.MAC_ISCI || Math.min(8, Math.max(2, CPU))), BOS_MS = 600000, TAKIL = +process.env.TAKIL_MS || 3000;
 
 // Aynı anda en çok kaç maç: işlemci çekirdeği başına 14 (en az 6) ve belleğin elverdiği kadar. Ölçüm (v35, 4 çekirdek, 26 maç, 1.000 gerçek oyuncu + 1.600 bot): toplam işlemci %46, 1,0 GB. Elenip yeniden giren oyuncular az kişili maç bırakır; 7 iken sınır 300 oyuncuda, işlemci %20 iken doluyordu.
 // Bu yalnız üst sınırdır; asıl karar gerçek yüke göre verilir (asiri, dolu). Dolunca oyuncu sıraya alınır, reddedilmez. Elle: MAC_SINIR=…
@@ -24,7 +24,7 @@ class Yonetici {
   constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || macSiniri(); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.asiri = false; this.cpu = 0; this.cpuOku = IZ.islemci(); this.cpuT = 0; this.cpuN = 0; this.gec = 0; this.UZ = process.env.MAC_ICERIDE === '1' ? [] : U.adresler(process.env.MAC_UZAK); this.enCok += this.UZ.length * 7; this.isciAc(); for (const a of this.UZ) this.isciAc(a); this.zar = setInterval(() => this.bekci(), 500); }
   gunluk(t) { this.C.gunluk(t); }
   isciAc(uzak) { const w = new Isci(this, uzak); this.W.push(w); return w; }
-  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi && { ...c.kisi, kp: c.hesap?.prof?.kp | 0 } /* kp: uçaktaki rütbe kartı */, gor: this.C.gorYetki?.(c.gid) ? 1 : 0, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
+  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi && { ...c.kisi, kp: c.hesap?.prof?.kp | 0 } /* kp: uçaktaki rütbe kartı */, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
 
   // ---- işçiden gelenler
   al(w, L) { if (this.devir) { if (this.devir.isciden) this.devir.isciden(w, L); else { const H = L.filter(q => q[0] < 2), D = L.filter(q => q[0] > 1); if (D.length) this.devir.bek.push([w, D]); if (H.length) this.alIsle(w, H); } return; } this.alIsle(w, L); }
@@ -45,7 +45,7 @@ class Yonetici {
 
   // ---- oyuncudan gelenler
   konum(c, raw, now) { c.isci?.at('b', c.cid, new Uint8Array(raw), now); }
-  mesaj(c, m, now) { (c.isci || c.sey)?.at('m', c.cid, m, now, m.k === 'gor' || m.k === 'bin' || m.k === 'agor' ? [this.C.gorYetki?.(c.gid) ? 1 : 0, this.C.ozelYetki?.(c.gid) || 0] : undefined); }
+  mesaj(c, m, now) { (c.isci || c.sey)?.at('m', c.cid, m, now, m.k === 'bin' || m.k === 'agor' ? [this.C.ozelYetki?.(c.gid) || 0] : undefined); }
   takimi(c) { const L = []; for (const o of this.bag.values()) if (o.mac && o.mac.id === c.mac.id && o.birim.tk === c.birim.tk) L.push(o); return L; }
 
   // ---- eşleştirme: parti asla bölünmez; aynı türdeki en kalabalık uygun maça girer, yoksa yeni maç açılır

@@ -13,7 +13,7 @@ const KDM = require('./kademe.js');
 const r_atilan = (r, g, d) => { if (r && r.lider === g) r.atilan?.delete(d); };
 class Sosyal {
   // C: H (hesaplar), acik (gid→bağlantı), send, arkadas(a,b), yeniden(gid)
-  constructor(veri, C) { this.C = C; this.f = path.join(veri, 'sosyal.json'); this.yf = path.join(veri, 'yetki.json'); this.gm = []; this.dm = new Map(); this.k = new Map(); this.no = 1; this.zar = null; this.gor = new Set(); this.gorT = 0; this.metn = new WeakMap(); this.kisiDm = new Map(); this.yolda = false;
+  constructor(veri, C) { this.C = C; this.f = path.join(veri, 'sosyal.json'); this.yf = path.join(veri, 'yetki.json'); this.gm = []; this.dm = new Map(); this.k = new Map(); this.no = 1; this.zar = null; this.gorT = 0; this.metn = new WeakMap(); this.kisiDm = new Map(); this.yolda = false;
     let v = null; try { v = JSON.parse(fs.readFileSync(this.f, 'utf8')); } catch (e) { if (e.code !== 'ENOENT') { console.error('sosyal.json okunamadı', e.message); try { fs.copyFileSync(this.f, this.f + '.bozuk'); } catch {} } }
     if (v) { this.no = v.no || 1; this.gm = Array.isArray(v.gm) ? v.gm.filter(q => GUN(q.t) === GUN(Date.now())).slice(-GENEL) : []; for (const k in v.dm || {}) { this.dm.set(k, v.dm[k]); this.dizin(k, 1); } for (const g in v.k || {}) this.k.set(g, v.k[g]); } }
   kisi(g) { let k = this.k.get(g); if (!k) this.k.set(g, k = { eng: [], son: [], ok: {} }); return k; }
@@ -26,9 +26,8 @@ class Sosyal {
   engelli(a, b) { return !!this.k.get(a)?.eng.includes(b) || !!this.k.get(b)?.eng.includes(a); } // iki yönden biri yeter
   ad(g) { const a = this.C.H.gid.get(g); return a?.prof?.name || a?.ad || 'Oyuncu'; }
 
-  // ---- görme yetkisi: yalnız sunucudaki yetki.json (node yetki.js ver <kullanıcı adı>)
-  yetkiOku() { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; let y = {}; try { y = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch {} const k = a => new Set((Array.isArray(a) ? a : []).filter(x => GID.test(x))); this.gor = k(y.gor); this.oz = k(y.ozel); this.yon = k(y.yonetici); this.yet = k(y.yetkili); } }
-  gorur(g) { this.yetkiOku(); return this.gor.has(g); }
+  // ---- yetkiler: yalnız sunucudaki yetki.json (node yetki.js)
+  yetkiOku() { const n = Date.now(); if (n - this.gorT > 1000) { this.gorT = n; let y = {}; try { y = JSON.parse(fs.readFileSync(this.yf, 'utf8')) || {}; } catch {} const k = a => new Set((Array.isArray(a) ? a : []).filter(x => GID.test(x))); this.oz = k(y.ozel); this.yon = k(y.yonetici); this.yet = k(y.yetkili); } }
   yonetici(g) { this.yetkiOku(); return !!this.yon?.has(g); } // ban ve eşya gönderme (yonet.js)
   // yetkili: bildirimlere ve ban listesine yalnız bakar, maç izler (bildir.js). Yöneticinin yaptığı hiçbir işi yapamaz
   yetkili(g) { this.yetkiOku(); return !!this.yet?.has(g); }

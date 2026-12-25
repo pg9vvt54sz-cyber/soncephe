@@ -1,0 +1,3 @@
+const fs = require('fs'), { sunucu, hesap, baglan, W } = require('/tmp/claude-0/s/063057783081/scratchpad/v46/rg/sunucu_ortak.cjs');
+(async () => { const s = await sunucu(9786), h = await hesap(s); let A = await baglan(s, h); const g = A.gid || h.gid; const yf = s.veri + '/yetki.json'; console.log(s.veri, fs.existsSync(yf), Object.keys(A).join());
+ fs.writeFileSync(yf, JSON.stringify({ gor: [g], yonetici: [g], ozel: [g] })); for (const b of [1300, 1500]) { await W(b); const B = await baglan(s, h); await W(400); console.log(b, B.L.filter(m => m.t === 'welcome').map(m => [m.acct.yon, m.acct.ozel, m.acct.gor]), typeof g); B.w.terminate(); } await s.kapat(true); process.exit(); })();

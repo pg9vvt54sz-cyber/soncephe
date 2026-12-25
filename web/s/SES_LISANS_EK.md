@@ -135,6 +135,51 @@ ates_keskin, ates_makineli ve ates_vz61 artık oyunda çalmaz; yerlerine bunlar 
 | ates_uzi, _2, _3 | katmanlı düzenleme | aynı kitaplık (The Free Firearm Sound Library): Carl Gustav M45 (ates_vz61 kaydı) + Walther PPQ / X_39P | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney (Still North Media) | https://github.com/buddingmonkey/FreeFirearmsSFXLibrary | CC0 1.0 | tek atışa kırpma, yakın + uzak kayıt katmanı, yankı, seviye |
 | kafa_tik | sentez | SON CEPHE için kodla üretildi (kısa metal tık) | SON CEPHE | – | özgün | – |
 | ilk_yardim_1, _2; yardim_et_1, _2 | konuşma sentezi + telsiz süzgeci | Piper `tr_TR-fahrettin-medium` sesi, sherpa-onnx 1.x ile üretildi | NabuCasa voice-datasets (Fahrettin) | https://github.com/NabuCasa/voice-datasets | CC0 veri kümesi; ses modeli, Piper'ın İngilizce `lessac` modelinden sürdürülerek eğitilmiştir | – |
+| havan_tunk | sentez | SON CEPHE için kodla üretildi (siper havanının namludan çıkış sesi) | SON CEPHE | – | özgün | – |
 | siren, fuze_atis | sentez | SON CEPHE için kodla üretildi (motorlu hava saldırısı sireni; roket ateşlenişi) | SON CEPHE | – | özgün | – |
 | jet_motor, bomba_islik | sentez | SON CEPHE için kodla üretildi (jet motoru döngüsü; düşen bombanın ıslığı) | SON CEPHE | – | özgün | – |
 | canakkale_turku | sentez | SON CEPHE için kodla üretildi: bağlama (Karplus-Strong), ney ve davul tınısıyla kendi düzenlememiz. Ezgi: "Çanakkale İçinde", anonim halk türküsü (Kastamonu; derleme kayıtlarında kaynak kişi İhsan Ozanoğlu) | SON CEPHE | – | düzenleme özgün, ezgi anonim halk ezgisi; hazır kayıt ya da yayımlanmış düzenleme kullanılmadı. Ezgi bellekten yazıldı, basılı notayla karşılaştırılmadı | 10,9 sn, sonda kısılma |
+
+## Sürüm 56: tank sesi, fon müziği, telsiz
+
+| Dosya (.mp3) | Tür | Kaynak adı | Yapan | Adres | Lisans | Yapılan düzenleme |
+|---|---|---|---|---|---|---|
+| siper_motor, siper_palet, turbo_agir | sentez | SON CEPHE için kodla üretildi (dizel motor ve palet döngüleri, ağır araç turbosu); sürüm 52'deki ıslıklı döngülerin yerine geçti | SON CEPHE | – | özgün | – |
+| jet_motor | sentez | sürüm 52'deki kendi döngümüz, içindeki iki sabit tiz ton çıkarıldı | SON CEPHE | – | özgün | – |
+| arac_mars_agir | gerçek kayıt + sentez | arac_mars kaydının (Car engine start up 02: engine_start_up_01) ağır araç için yavaşlatılmış hâli | yükleyenin adı kaynak sayfasında | https://opengameart.org/content/car-engine-start-up-02 | CC0 1.0 | hız 0,72, 850 Hz üstü kısık, alçak motor vuruşu eklendi |
+| fon_canakkale | sentez | SON CEPHE için kodla üretildi: bağlama (Karplus-Strong), ney, kaval, alçak yaylılar, bendir/davul. Ezgi bu oyun için yazıldı (hüseyni, orta bölüm hicaz); var olan bir türkü ya da marş değildir, hazır kayıt ve örnek (sample) kullanılmadı | SON CEPHE | – | özgün | 144 sn'lik dikişsiz döngü |
+| tz_* (basla, kalkan60, kalkan, kale_aldik, kale_alindi, ortak, gemi, drop, jet, heli, alan, kazandik, arka) | konuşma sentezi + telsiz süzgeci | Piper `tr_TR-fahrettin-medium` sesi, sherpa-onnx 1.13 ile üretildi; metinler bizim | NabuCasa voice-datasets (Fahrettin) | https://github.com/NabuCasa/voice-datasets | model kartına göre CC0 veri kümesi; ses modeli, Piper'ın İngilizce `lessac` modelinden sürdürülerek eğitilmiştir (o modelin veri lisansı bu sürümde doğrulanamadı) | 300–3100 Hz bant, sıkıştırma, hafif kırpma, bip, cızırtı |
+| tz_ciz_1, _2 | sentez | SON CEPHE için kodla üretildi (telsiz cızırtısı) | SON CEPHE | – | özgün | – |
+| obus_at, obus_kama | sentez | SON CEPHE için kodla üretildi (top atışı, kama sesi) | SON CEPHE | – | özgün | – |
+
+### Sürüm 55: altı silahın atış sesi yeniden düzenlendi
+Bütün kaynaklar aynı kitaplıktan (The Free Firearm Sound Library, CC0 1.0; Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney). Kayıtlar tek atışa kırpıldı, yakın + orta mesafe katmanlandı, ton ve sönüş süresi bant bant ayarlandı. Başka hiçbir oyunun kaydı kullanılmadı.
+| Dosya | Kaynak kayıt |
+|---|---|
+| ates_akm, _2, _3 | AK-47 / C_25, C_28 |
+| ates_m416, _2, _3 | AR-15 / D_29, D_31, D_32 + D_23, D_25 |
+| ates_m249, _2, _3 | AR-15 / D_29, D_31, D_32 + D_23, D_25 (hız 0,93–0,95) |
+| ates_aug, _2, _3 | AR-15 / D_29, D_31, D_32 + D_23, D_25 (hız 1,04–1,06) |
+| ates_groza, _2, _3 | AK-47 / C_25, C_28 (hız 0,90) |
+| ates_awm, _2 | Springfield 1917 / B_24, Tikka T3 / W_26, W_28 (hız 0,84–0,86) |
+
+## Araç motorları (sürüm 55)
+
+`motor_*.mp3`: her aracın kendi döngüsü. Aşağıdaki gerçek motor kayıtlarından kesildi; perde, süzgeç ve doygunluk ayarı araca göre değiştirildi, baş ve son kusursuz döngü olacak biçimde birleştirildi.
+
+| Kayıt | Yapan | Lisans | Kaynak |
+|---|---|---|---|
+| hayabusa1 | Heigh-hoo | CC0 | freesound 49326 |
+| Motorcycle | mangowylder | CC0 | freesound 144941 |
+| car engine running | Soundscape_Leuphana | CC0 | freesound 207483 |
+| motor | lmnmrn | CC0 | freesound 197219 |
+| tractor-engine-start | radwoc | CC0 | freesound 256808 |
+| motorbike | marcolo91 | CC0 | freesound 156095 |
+| Bus booting | marcolo91 | CC0 | freesound 156089 |
+| Truck starting | danshousestudio | CC0 | freesound 328224 |
+| Bus engine looped | yurkobb | CC0 | freesound 181900 |
+| VEHCar_CarEngineSlow/High_LOOP_01, VEHCar_CarStartRunStop_OS_01/02 | Oculus VR, LLC (Oculus Audio Pack) | CC BY 4.0 | github.com/facebookincubator/Meta-open-sound |
+| Engine-loop heavy vehicle/tank | Nayckron | CC BY 3.0 | opengameart.org |
+
+### Sürüm 55: beş silahın sesi ayrıştırıldı
+ates_kar98, ates_m24, ates_ump, ates_uzi ve ates_groza yukarıdaki aynı CC0 kayıtlardan (The Free Firearm Sound Library) yapılmıştır; bu sürümde perde, bant ve sönüş ayarları birbirinden ayrı duyulacak biçimde değiştirildi. Yeni kaynak eklenmedi. Uzaktan duyulan atışta da her silah kendi sesini kullanır.

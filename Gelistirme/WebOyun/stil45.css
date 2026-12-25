@@ -1,13 +1,8 @@
 /* SON CEPHE sürüm 45: maç ekranı, kontroller, lobi sayfaları */
 /* takip: soldaki takım listesinde satırın sağına yaslanan küçük buton; takip edilenin numarası kendi satırının sağ köşesinde */
 #teamBox .trow{position:relative;overflow:visible}
-#teamBox .tkB{position:absolute;left:calc(100% + 5px);top:0;height:20px;min-height:0;min-width:0;margin:0;padding:0 9px;border:0;border-radius:3px;background:rgba(10,13,16,.66);color:#ffd777;font:700 12px/20px "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em;white-space:nowrap;pointer-events:auto;touch-action:none;cursor:pointer}
-#teamBox .tkB::after{content:"";position:absolute;inset:-2px -12px -3px -4px}
-#teamBox .tkB.birak{background:rgba(255,205,90,.92);color:#17130a}#teamBox .tkB.devret{color:#9fd4ff}#teamBox .tkB.bek{color:#c3cad0}#teamBox .tkB:active{filter:brightness(1.4)}
-#teamBox .tkNo{position:absolute;right:2px;top:1px;width:16px;height:15px;border-radius:2px;background:var(--r);color:#15171a;font:800 12px/15px "Barlow Condensed",sans-serif;font-style:normal;text-align:center}
-body.arena .tkB,body.arena .tkNo,body.editing .tkB,body.editing .tkNo{display:none!important}
-/* yetkili hesabın görmesi: gerçek oyuncuda ad ve elindeki silah */
-#gorCv .gorB{width:auto!important;height:auto;text-align:center;white-space:nowrap;line-height:1.05}#gorCv .gorB b{position:static;transform:none;display:block}#gorCv .gorB small{display:block;font:600 10px/1.1 "Barlow Condensed",sans-serif;color:#fff;text-shadow:0 1px 2px #000}
+body.arena .tkB,body.arena .tkP,body.editing .tkB,body.editing .tkP{display:none!important}
+/
 /* oyun içi mesaj */
 #yazB svg{width:20px;height:20px}#hud #yazB.serbest{right:calc(var(--mmw) + 54px + var(--sar));top:calc(8px + var(--sat))}#yazB em{position:absolute;right:-3px;top:-3px;min-width:15px;height:15px;border-radius:8px;background:#e2483a;color:#fff;font:700 11px/15px "Barlow Condensed",sans-serif;font-style:normal;text-align:center;display:none}#yazB.yeni em{display:block}
 #yazL{position:absolute;right:calc(var(--mmw) + 52px + var(--sar));top:calc(46px + var(--sat,0px));width:min(250px,28vw);display:flex;flex-direction:column;align-items:flex-end;gap:2px;pointer-events:none;z-index:7}
@@ -61,3 +56,6 @@ body.editing #pick:empty::before{width:46px;height:46px;border:2px solid #ffc94d
 #hrS footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px}#hrS footer p{margin:0;font-size:12.5px;line-height:1.3;color:#aab2ba}#hrS footer .gold{flex:none;height:38px;padding:0 30px;font-weight:800;font-size:17px;color:#15181c}
 
 body.sey #teamBox>.trow{display:none}
+/* arkadaş satırı (sürüm 55): rozet, bayrak ve isim yan yana solda. Son satırın düğmeleri sol alttaki MS göstergesinin altında kalmasın */
+#sosyal .soI b>i{margin-left:0;padding-right:0}
+#sosyal .soL{padding-bottom:calc(30px + var(--sab,0px))}

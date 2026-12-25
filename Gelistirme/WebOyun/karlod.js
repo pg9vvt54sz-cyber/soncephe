@@ -33,7 +33,10 @@ export function elUzak(rig, uzak) { const K = rig.elK; if (!K || K.uzak === uzak
 // yarı saydam/ölü/lobi gibi özel durumlar için tam ayrıntıya dönüş
 export function lodTam(rig) { elUzak(rig, false); if (rig.lodL && rig.lodS) uygula(rig, 0); }
 const FR = new THREE.Frustum(), PM = new THREE.Matrix4(), KU = new THREE.Sphere(new THREE.Vector3(), 1.7); let P = 1, C = new THREE.Vector3();
-export function kareBasi(camera, yukseklik) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); P = yukseklik / (2 * Math.tan(camera.fov * Math.PI / 360)); C.copy(camera.position); }
+// dürbünle bakarken: RIMZ kişinin aydınlığını görünen yakınlığa göre ayarlar (uzak parlaması yüzü silmez), DK ayrıntıyı yükseltir (görüşe giren kişi azdır)
+export const RIMZ = { value: 1 }; let DK = 1;
+export function durbunNet(buyut) { RIMZ.value = buyut > 1.6 ? Math.pow(buyut / 1.6, -1.45) : 1; DK = Math.min(3, Math.max(1, buyut * .75)); }
+export function kareBasi(camera, yukseklik) { camera.updateMatrixWorld(); PM.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse); FR.setFromProjectionMatrix(PM); P = yukseklik / (2 * Math.tan(camera.fov * Math.PI / 360)) * DK; C.copy(camera.position); }
 export const boyMesafe = (d, boy = 1.8) => boy * P / Math.max(.5, d);
 export const pikselBoy = (pos, boy = 1.8) => boyMesafe(C.distanceTo(pos), boy);
 // Dürbündeki veya yakındaki büyük hedefler tam ayrıntıda kalır.

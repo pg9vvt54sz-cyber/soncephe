@@ -10,10 +10,11 @@ export function mesafeOrani(uzak, hafif, yuk, isi) {
   const taban = hafif ? Math.min(.75, uzak) : uzak;
   return Math.max(.55, taban * Math.min(DETAY[yuk], isi === 2 ? .85 : 1));
 }
-export function oranSiniri(lv, mobil) {
+// yari: kareler yarı hızda çiziliyor (Tempo); ekran kartının vakti bol, görüntü keskin kalır
+export function oranSiniri(lv, mobil, yari = false) {
   if (lv < 2) return mobil ? .75 : 1;
   if (lv === 2) return mobil ? .85 : 1;
-  return lv === 5 ? 1.6 : 1.3;
+  return lv === 5 && (yari || !mobil) ? 1.6 : 1.3; // telefonda Ultra HD: 60 kare tutmuyorsa 1,3'e kadar iner (iPhone ölçümü: 1,6'da 27 ms, gereken 16 ms), rahatlayınca geri çıkar
 }
 export class Kalite {
   constructor(uygula, detay) { this.uygula = uygula; this.detay = detay;
@@ -22,6 +23,10 @@ export class Kalite {
     this.yuk = this.dar = this.rahat = 0;
     if (cagir) this.detay?.(0);
     this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; if (cagir) this.uygula(BASAMAK[0]); }
+  // çözünürlükten kazanılacak bir şey kalmadı mı (en alt basamak, işe yaramadığı ölçüldü ya da sınır işlemcide)
+  get sonda() { return this.i === BASAMAK.length - 1 || this.kilit > 0 || this.islemci; }
+  // yarı hıza inildi: çizim mesafesi açılır; çözünürlük basamağı saklanır, tam hız yeniden denenirken oradan başlanır
+  yari() { this.t = this.n = this.isT = 0; this.atla = 2; this.iyi = 0; this.dar = this.rahat = 0; if (this.yuk) { this.yuk = 0; this.detay?.(0); } }
   gec(i) { this.i = i; this.atla = 1; this.iyi = 0; this.uygula(BASAMAK[i]); }
   yukOlc(fps, hedef) {
     if (!this.detay) return;
@@ -44,9 +49,10 @@ export class Kalite {
     if (this.kilit > 0) { this.kilit -= sure; return; }
     if (fps < hedef * DUSUK && islemci) { this.iyi = 0; this.bas = -1; if (this.i !== 1) this.gec(1); return; }
     if (fps < hedef * DUSUK) {
-      if (this.yeniAcildi) { this.yeniAcildi = false; this.bekle = Math.min(160, this.bekle * 2); } // yükseltme tutmadı: bir daha daha geç dene
+      if (this.yeniAcildi) { this.yeniAcildi = false; this.bekle = Math.min(160, this.bekle * 2); this.iyi = 0; this.gec(this.i + 1); return; } // yükseltme tutmadı: tutan basamağa dön, bir daha daha geç dene
       this.iyi = 0; if (this.bas < 0) { this.bas = this.i; this.basFps = fps; }
-      else if (this.i - this.bas >= DENEME && (BASAMAK[this.i].olcek <= BASAMAK[this.bas].olcek * YETER || this.i === BASAMAK.length - 1)) { // 60 Hz ekranda kare süresi iki ekran adımından birine oturana kadar kazanç görünmez: karar yeterince kısıldıktan sonra verilir
+      else if (this.i - this.bas >= DENEME && (hedef < 55 && BASAMAK[this.i].olcek <= BASAMAK[this.bas].olcek * YETER || this.i === BASAMAK.length - 1)) { // 60 karede karar yalnız en altta verilir: 27 ms'lik kare 17 ms'ye inmeden ekranda hiç hızlanmış görünmez
+        // 60 Hz ekranda kare süresi iki ekran adımından birine oturana kadar kazanç görünmez: karar yeterince kısıldıktan sonra verilir
         if (fps < this.basFps * KAZANC) { const b = this.bas; this.bas = -1; this.kilit = this.kilitSure; this.kilitSure = Math.min(480, this.kilitSure * 2); this.gec(b); return; } this.bas = this.i; this.basFps = fps; }
       if (this.i < BASAMAK.length - 1) this.gec(Math.min(BASAMAK.length - 1, this.i + (fps < hedef * .72 ? 2 : 1))); // çok yavaşsa iki basamak birden
     } else { this.bas = -1; if (fps >= hedef * IYI) { if (++this.iyi >= 2) this.yeniAcildi = false; if (this.i > 0 && this.iyi >= this.bekle) { this.gec(this.i - 1); this.yeniAcildi = true; } } else this.iyi = 0; }
@@ -70,13 +76,15 @@ export class Isi {
 // eşit tempo telefonu soğutur. Rahatlayınca seçilen hız yeniden denenir; tutmazsa bir sonraki deneme iki kat geç yapılır. Ayardaki seçim değişmez, görüntü kalitesi kısılmaz.
 export class Tempo {
   constructor() { this.sifirla(); }
-  sifirla() { this.b = 1; this.t = this.n = this.isT = 0; this.kotu = this.rahat = 0; this.yas = 0; this.bekle = 40; this.denendi = false; }
-  // dt: iki kare arası (sn), hedef: seçilen kare hızı, is: karenin işlemci süresi (ms), isi: ısınma kademesi → bölen (1 ya da 2)
-  kare(dt, hedef, is, isi = 0) { if (!(dt > 0) || dt > 1) { this.t = this.n = this.isT = 0; return this.b; } if (hedef < 55) { if (this.b !== 1) this.sifirla(); return 1; }
+  sifirla() { this.b = 1; this.t = this.n = this.isT = 0; this.kotu = this.rahat = 0; this.yas = 0; this.bekle = 40; this.denendi = false; this.keskin = true; this.zor = 0; }
+  // 1 tam hız · 2 yarı hız, keskin görüntü · 3 yarı hıza da yetişemiyor: çözünürlük aşağıda kalır
+  get hal() { return this.b === 1 ? 1 : this.keskin ? 2 : 3; }
+  // dt: iki kare arası (sn), hedef: seçilen kare hızı, is: karenin işlemci süresi (ms), isi: ısınma kademesi, sonda: çözünürlük daha fazla inemiyor (Kalite.sonda) → bölen (1 ya da 2)
+  kare(dt, hedef, is, isi = 0, sonda = true) { if (!(dt > 0) || dt > 1) { this.t = this.n = this.isT = 0; return this.b; } if (hedef < 55) { if (this.b !== 1) this.sifirla(); return 1; }
     this.t += dt; this.n++; this.isT += is; if (this.t < 2) return this.b; const sn = this.t, fps = this.n / sn, ort = this.isT / this.n; this.t = this.n = this.isT = 0; this.yas += sn;
-    if (this.b === 1) { if (fps < hedef * (isi ? .85 : .7)) this.kotu += sn; else this.kotu = Math.max(0, this.kotu - sn); if (this.denendi && this.yas > 60) { this.denendi = false; this.bekle = 40; } if (this.kotu >= (this.denendi ? 5 : 10)) { this.b = 2; if (this.denendi) this.bekle = Math.min(320, this.bekle * 2); this.kotu = this.rahat = this.yas = 0; this.denendi = false; } }
-    else { const y = hedef / 2; if (!isi && fps > y * .93 && ort < 280 / y) this.rahat += sn; else this.rahat = Math.max(0, this.rahat - sn); if (this.rahat >= this.bekle) { this.b = 1; this.denendi = true; this.kotu = this.rahat = this.yas = 0; } } return this.b; }
+    if (this.b === 1) { if (fps < hedef * (isi ? .85 : .7)) { if (sonda || isi) this.kotu += sn; } else this.kotu = Math.max(0, this.kotu - sn); if (this.denendi && this.yas > 60) { this.denendi = false; this.bekle = 40; } if (this.kotu >= (this.denendi ? 5 : 10)) { this.b = 2; if (this.denendi) this.bekle = Math.min(320, this.bekle * 2); this.kotu = this.rahat = this.yas = 0; this.denendi = false; } }
+    else { const y = hedef / 2; if (this.keskin) { this.zor = fps < y * .88 ? this.zor + 1 : 0; if (this.zor > 2) this.keskin = false; } if (!isi && fps > y * .93 && ort < 280 / y) this.rahat += sn; else this.rahat = Math.max(0, this.rahat - sn); if (this.rahat >= this.bekle) { this.b = 1; this.denendi = true; this.kotu = this.rahat = this.yas = 0; } } return this.b; }
 }
 
-// Lobi: sahne dururken boşuna 60 kare çizilmez. Dokunurken, karakter dönerken ve sayfa geçişinde seçilen hız; duran sahnede 30; sahneyi bütünüyle örten sayfada saniyede 4.
-export const lobiHizi = (cap, bosSn, ortulu) => ortulu ? (bosSn > .6 ? 4 : Math.min(cap, 30)) : bosSn > 2.5 ? Math.min(cap, 30) : cap;
+// Lobi: sahne dururken boşuna 60 kare çizilmez. Dokunurken, karakter dönerken ve sayfa geçişinde seçilen hız; duran sahnede 30; sahneyi bütünüyle örten sayfada saniyede 4. duran: profil garajı; yalnız silahlar hafifçe salınır, 15 kare yeter.
+export const lobiHizi = (cap, bosSn, ortulu, duran = false) => duran && bosSn > 2.5 ? Math.min(cap, 15) : ortulu ? (bosSn > .6 ? 4 : Math.min(cap, 30)) : bosSn > 2.5 ? Math.min(cap, 30) : cap;

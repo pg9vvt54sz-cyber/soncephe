@@ -1,0 +1,13 @@
+exec(open('/tmp/claude-0/s/063057783081/scratchpad/v56/H/kanca56.py').read().split("y(W+'kale56.js'")[0])
+y(W+'kaleciz56.js',[
+("import { O56 } from './kale56.js';","import { O56 } from './kale56.js';\nimport { uzakYap } from './zemin52.js';"),
+("kaleCizKur({ A, T, D, grup, uzak })","kaleCizKur({ A, T, D, grup, uzak, Z })"),
+("  // ------------------------------------------------ uzaklığa göre seçim","""  // ------------------------------------------------ ufuktaki karargâh: yakın çizim sınırının ötesinde de görünen sade biçim (uzak katman, tek çizim)
+  let UF = null; if (Z) { const u = new Ag(), sb = (r, g, b) => () => [r, g, b, 0], top = F[3]; u.kutu(bx - HX, bx + HX, Y, F[1] - .1, bz - HZ, bz + HZ, 0, sb(.30, .26, .20), 99, 55); u.kutu(bx - HX, bx + HX, F[1] - .1, top + .8, bz - HZ, bz + HZ, 0, sb(.47, .41, .31), 99, 55); for (const q of KA.K) if (q.p === 'duvar' && q.h - q.y0 > 1.2 || q.p === 'ayak') u.kutu(q.x0, q.x1, Y - .3, q.h, q.z0, q.z1, 0, sb(.36, .31, .24), 99, 55); for (const d of DEL) if (d.tur !== 'mazgal') { const yn = d.e === 1 || d.e === 2 ? .06 : -.06, Q = d.e % 2; u.kutu(d.x + (Q ? Math.min(0, yn) : -d.g), d.x + (Q ? Math.max(0, yn) : d.g), d.y0, d.y1, d.z + (Q ? -d.g : Math.min(0, yn)), d.z + (Q ? d.g : Math.max(0, yn)), 0, sb(.03, .028, .025), 99, 51); }
+    const [fx, fy, fz] = k.bayrak; u.kutu(fx - .08, fx + .08, fy, fy + 9, fz - .08, fz + .08, 0, sb(.5, .5, .5), 99, 51); { const c = Math.cos(.5), s = Math.sin(.5), y0 = fy + 4.7, yz = (a, b, h0, h1, o, r) => { for (const y of [1, -1]) { const p0 = y > 0 ? a : b, p1 = y > 0 ? b : a; u.dort([fx + c * p0 + s * o * y, y0 + h0, fz - s * p0 + c * o * y], [c * (p1 - p0), 0, -s * (p1 - p0)], [0, h1 - h0, 0], 0, r, [0, 0], 99); } }; yz(0, 5.8, 0, 4, 0, sb(.62, .012, .02)); yz(1.05, 1.7, 1.2, 2.8, .05, sb(.8, .8, .8)); yz(1.6, 2.4, 1.05, 1.35, .05, sb(.8, .8, .8)); yz(1.6, 2.4, 2.65, 2.95, .05, sb(.8, .8, .8)); yz(2.75, 3.4, 1.7, 2.3, .05, sb(.8, .8, .8)); }
+    UF = new THREE.Mesh(u.geo(), uzakYap(new THREE.MeshLambertMaterial({ vertexColors: true }), Z.uKes)); UF.renderOrder = -8.5; UF.matrixAutoUpdate = false; UF.name = 'kale_ufuk'; grup.add(UF); }
+  // ------------------------------------------------ uzaklığa göre seçim"""),
+("G.visible = u < Math.min(uz, 1400) + 20 && hava < 900; if (!G.visible) return;","G.visible = u < Math.min(uz, 1400) + 20 && hava < 900; if (UF) UF.visible = u > 60 && hava < 900; if (!G.visible) return;"),
+("sil() { G.removeFromParent();","sil() { G.removeFromParent(); if (UF) { UF.removeFromParent(); UF.geometry.dispose(); UF.material.dispose(); }"),
+])
+y(W+'buyuk.js',[("KLC = kaleCizKur({ A, T, D, grup: G,","KLC = kaleCizKur({ A, T, D, Z, grup: G,")])

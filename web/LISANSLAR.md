@@ -380,6 +380,17 @@ Fuzeatar.glb ve SavasJeti.glb (istek 58): geometri ve dokular tümüyle kodla ü
 - Kamuflaj takımı (`kamo52.js`), helikopter yolu ve hava saldırısı (`heli52.js`, `hucum52.js`): kendi kodumuz.
 - `s/jet_motor.mp3`, `s/bomba_islik.mp3`: kodla üretildi.
 - `s/canakkale_turku.mp3`: "Çanakkale İçinde" (anonim halk türküsü) ezgisinin kodla üretilen kendi düzenlememiz ve sentezimiz; hazır kayıt ya da yayımlanmış düzenleme yok.
+- `Gemi56` (topçu gemisi): özgün tasarım; geometri ve doku tümüyle kodla üretildi (Türk bayrağı 2893 sayılı kanunun oranlarıyla).
 - `Cadir55` (revir ve komuta çadırı, içindeki eşyalar, bayrak direği, siper merdiveni): geometri, bez, eşya ve bayrak dokuları kodla üretildi; ahşap/pas dokusu SiperKit atlasından (Poly Haven, CC0). Doktor kıyafeti (`doktor55.js`): oyunun kendi karakter ağından kodla üretilir.
 
 - 1915 piyade üniforması (img/kostum/asker55*): bu oyun için üretildi (v55/K/asker.py); gövde kalıbı MakeHuman hm08 (CC0), başlar oyunun kendi karakterlerinden.
+
+## Profil garajı (sürüm 55)
+
+`img/salon/garaj66.webp`: sahne bu proje için modellendi ve çizildi. Gökyüzü, zemin dokuları, ağaç, çalı ve kaya: Poly Haven (https://polyhaven.com), CC0.
+
+## Araç motorları (sürüm 55)
+Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıldı. Tam liste: s/SES_LISANS_EK.md. CC0 (freesound): 49326 Heigh-hoo, 144941 mangowylder, 207483 Soundscape_Leuphana, 197219 lmnmrn, 256808 radwoc, 156095 ve 156089 marcolo91, 328224 danshousestudio, 181900 yurkobb. CC BY 4.0: Oculus Audio Pack, Oculus VR, LLC (github.com/facebookincubator/Meta-open-sound). CC BY 3.0: "Engine-loop heavy vehicle/tank", Nayckron (opengameart.org).
+
+## Tüfekli hareketler (sürüm 54.1-3'ten)
+Koşu ve duruş geçişlerinin bir bölümü "MoCap Online Sampler v2" kayıtlarından türetilmiştir. Bu değişiklik depoya ayrıca eklenmiştir; ticari kullanım izni ayrıca doğrulanmamıştır.

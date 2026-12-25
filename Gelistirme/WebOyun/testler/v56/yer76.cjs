@@ -1,0 +1,1 @@
+const V='/home/user/SonCephe_VPS/sunucu/',{haritaAl,araziHazir}=require(V+'harita.js');araziHazir.then(()=>{const k=haritaAl('canakkale').SP.KALE.k;console.log(k.x,k.z,k.y,k.r,k.ele,JSON.stringify(k.bina));process.exit()});

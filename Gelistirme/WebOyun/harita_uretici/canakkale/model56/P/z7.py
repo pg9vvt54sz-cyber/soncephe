@@ -1,0 +1,1 @@
+L=[("bilgi yok' } indir.');","x") if False else ("indir.'); secAc(h.t, h.i); });","indir.'); D.yt = e.timeStamp; secAc(h.t, h.i); });\n  addEventListener('click', e => { if (D.yt && e.timeStamp - D.yt < 400 && dn()) { e.stopPropagation(); e.preventDefault(); } D.yt = 0; }, true); // dokunuşun ardından gelen tıklama yeni açılan şeride ya da pencereye düşmesin")]

@@ -6,9 +6,9 @@ const iz = globalThis.__scIz = { is: '', mac: 0, m: null }; // donma kaydında "
 
 // ana işlemdeki gerçek bağlantının bu taraftaki karşılığı: gönderilenler sırayla toplanır, tek pakette yollanır
 class Bag { constructor(q) { this.cid = q.cid; this.gid = q.gid; this.kisi = q.kisi; this.hesap = { gid: q.gid }; this.mac = null; this.birim = null; this.son = ''; const b = this;
-  this.ws = { readyState: 1, bufferedAmount: 0, send(v) { if (typeof v === 'string') { const s = O.at(-1); if (s && s[0] === 0 && s[2] === v) s[1].push(b.cid); else O.push([0, [b.cid], v]); } else O.push([1, b.cid, new Uint8Array(v)]); } }; bag.set(q.cid, this); yetki.set(q.gid, [q.gor, q.ozel]); } }
+  this.ws = { readyState: 1, bufferedAmount: 0, send(v) { if (typeof v === 'string') { const s = O.at(-1); if (s && s[0] === 0 && s[2] === v) s[1].push(b.cid); else O.push([0, [b.cid], v]); } else O.push([1, b.cid, new Uint8Array(v)]); } }; bag.set(q.cid, this); yetki.set(q.gid, [q.ozel]); } }
 
-const S = new Maclar({ gunluk: t => O.push([8, t]), sonucYaz: () => null, gorYetki: g => yetki.get(g)?.[0], ozelYetki: g => yetki.get(g)?.[1], basladi: m => O.push([4, m.gercek.map(u => [u.gid, u.tk]), m.mod]), macBitti: m => O.push([5, m.id, m.takim.map(t => t.id)]) });
+const S = new Maclar({ gunluk: t => O.push([8, t]), sonucYaz: () => null, ozelYetki: g => yetki.get(g)?.[0], basladi: m => O.push([4, m.gercek.map(u => [u.gid, u.tk]), m.mod]), macBitti: m => O.push([5, m.id, m.takim.map(t => t.id)]) });
 clearInterval(S.zar); S.enCok = 99; S.seyBitti = b => { if (bag.get(b.cid) === b) bag.delete(b.cid); O.push([11, b.cid, b.sNo]); };
 // maç sonucu: hesap dosyası ana işlemdedir; istatistiği o yazar ve oyuncuya o gönderir
 S.sonYolla = (m, u, s, ek) => O.push([2, u.gid, u.conn ? u.conn.cid : 0, { ...s }, ek]);

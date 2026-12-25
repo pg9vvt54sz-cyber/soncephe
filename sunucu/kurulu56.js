@@ -1,0 +1,39 @@
+// SON CEPHE – yere kurulu ağır silahların ortak bölümü (sürüm 55): siper havanı (havan56.js) ve topçu mevzisi (obus56.js).
+// Mermi uçuşu, patlama, kullanan denetimi ve botun silaha gidip gelmesi burada; her silahın kendi kuralı kendi dosyasında.
+'use strict';
+const say = v => typeof v === 'number' && Number.isFinite(v), sin = (v, a, b) => v < a ? a : v > b ? b : v, rnd = (a, b) => a + Math.random() * (b - a), y1 = v => Math.round(v * 10) / 10, y2 = v => Math.round(v * 100) / 100, y3 = v => Math.round(v * 1000) / 1000, aci = a => Math.atan2(Math.sin(a), Math.cos(a));
+
+class Kurulu {
+  // o: { kod: ileti ön eki, tur: ölüm türü, r, hasar, us: azalma üssü, ses, sesUzak, govde: araca ve kişiye çarpınca da patlar, araca(M, a, k): araç hasarı, k 0..1 }
+  constructor(M, o) { this.M = M; this.o = o; this.L = []; this.uc = []; this.no = 0; this.botT = 60; }
+  uygun(u) { return u.al && !u.dn && !u.terk && u.durum === 3 && u.vh < 0 && this.M.faz === 'savas' && !this.M.bitti; }
+  bagli(u, t0, saglam) { return this.uygun(u) && (u.bot || !!u.conn) && !(!saglam && (u.vurT || -1) > t0 && u.sonTur !== 'bolge') && !((u.atT || -1) > t0); } // ölüm, bayılma, araç, kopma, vurulma ve silahla ateş bırakır
+
+  // ---- uçuş: t < 0 iken henüz çıkmadı. s: { x0, y0, z0, vx, vy, vz, g, T en uzun süre }
+  yer(s, t, o) { o.x = s.x0 + s.vx * t; o.y = s.y0 + s.vy * t - s.g * t * t / 2; o.z = s.z0 + s.vz * t; return o; }
+  firlat(s) { s.id = ++this.no; s.x = s.x0; s.y = s.y0; s.z = s.z0; this.uc.push(s); return s; }
+  degen(s, dx, dy, dz, L) { const M = this.M; let en = L, v = null; const bak = (x, y, z, R) => { const e = (x - s.x) * dx + (y - s.y) * dy + (z - s.z) * dz; if (e < -.5 || e > en + R) return -1; const c = sin(e, 0, en); return Math.hypot(s.x + dx * c - x, s.y + dy * c - y, s.z + dz * c - z) < R ? Math.max(0, c - R * .4) : -1; };
+    for (const a of M.arac) { if (a.patladi || !(a.can > 0) || a.kol?.includes(s.by)) continue; const e = bak(a.x, a.y + 1.2, a.z, (a.t.r || 2.4) * .8); if (e >= 0 && e < en) { en = e; v = a; } } for (const u of M.birim) { if (!u.al || u.durum < 2 || u === s.by || u.vh >= 0 || M.dost(u, s.by)) continue; const e = bak(u.x, u.y + (u.durus === 2 ? .3 : .95), u.z, .7); if (e >= 0 && e < en) { en = e; v = null; } } s.vur = v; return en; }
+  ucus(dt) { const M = this.M, H = M.H, o = this._o ||= { x: 0, y: 0, z: 0 }; for (let i = this.uc.length - 1; i >= 0; i--) { const s = this.uc[i], e = s.t; s.t += dt; if (s.t <= 0) continue; if (e <= 0 && !s.ses) { s.ses = 1; M.ses(s.x0, s.z0, this.o.ses, s.by.tk); } let vur = false; const b = Math.max(0, e), n = Math.max(1, Math.ceil((s.t - b) / .05));
+      for (let k = 1; k <= n && !vur; k++) { this.yer(s, b + (s.t - b) * k / n, o); const dx = o.x - s.x, dy = o.y - s.y, dz = o.z - s.z, L = Math.hypot(dx, dy, dz); if (L > 1e-4) { let r = H.isin(s.x, s.y, s.z, dx / L, dy / L, dz / L, L); /* kapalı kalkan da burada engeldir (kale56.js) */ if (this.o.govde) { const q = this.degen(s, dx / L, dy / L, dz / L, Math.min(L, r)); if (q < Math.min(L, r)) r = q + .3; else s.vur = null; } if (r < L) { const q = Math.max(0, r - .3) / L; o.x = s.x + dx * q; o.y = s.y + dy * q; o.z = s.z + dz * q; vur = true; } else if (M.kale?.kapali?.(o.x, o.y, o.z)) { o.x = s.x; o.y = s.y; o.z = s.z; vur = true; } } s.x = o.x; s.y = o.y; s.z = o.z; }
+      const dis = Math.abs(s.x) > H.X + 250 || Math.abs(s.z) > H.Z + 250; if (vur || dis || s.t > s.T) { this.uc.splice(i, 1); this.patlat(s); } } }
+  // atana, takım arkadaşına ve ortağa zarar vermez; siper, duvar, tünel ve kalkan korur
+  patlat(s) { const M = this.M, H = M.H, by = s.by, O = this.o, { x, z } = s; let y = s.y; if (H.suda?.(x, z)) y = Math.max(y, 0); const kal = M.kale?.kapali ? (a, b, c) => M.kale.kapali(a, b, c) : () => false;
+    for (const u of [...M.birim]) { if (!u.al || u.durum < 2 || u === by || M.dost(u, by)) continue; const d = Math.hypot(u.x - x, u.y + .4 - y, u.z - z); if (d > O.r || kal(u.x, u.y + .5, u.z) || !H.gorur(x, y + .6, z, u.x, u.y + (u.durus === 2 || u.dn ? .4 : 1), u.z)) continue; M.hasar(u, O.hasar * Math.pow(1 - d / O.r, O.us) * (by.bot && !u.bot ? .6 : 1), by, O.tur); }
+    for (const a of [...M.arac]) { if (!(a.can > 0) || a.kol?.some(q => q && (q === by || M.dost(q, by))) || kal(a.x, a.y + 1, a.z)) continue; const r = O.r + (a.t.r || 2.4) * .5, d = a === s.vur ? 0 : Math.hypot(a.x - x, a.y + 1.2 - y, a.z - z); if (d < r && (a === s.vur || H.gorur(x, y + .5, z, a.x, a.y + 1.4, a.z, 2.6))) M.aracHasar(a, O.araca(a, Math.min(1, 1.25 * (1 - d / r))), by, 'top'); }
+    M.ses(x, z, O.sesUzak || 200, -1); M.yayin3({ k: O.kod + 'P', id: s.id, x: y2(x), y: y2(y), z: y2(z), r: O.r }, x, z, 1400); }
+
+  // ---- botlar: yakındaki boş silaha gider. K.botYer(m) → [x, y, z] durulacak yer, K.hedef(b, m) → hedef, K.bosMu(m), K.botEn aynı anda en çok bot
+  botSec() { for (let i = 0; i < 4 && !this.botSec1(); i++); }
+  botSec1() { const M = this.M; let n = 0; for (const b of M.birim) if (b.hvB?.K === this) n++; if (n >= this.o.botEn) return true; const G = M.gercek.filter(u => u.al && u.durum === 3); if (!G.length) return true; const L = this.L.filter(m => this.bosMu(m) && M.t > m.sus && G.some(u => Math.hypot(u.x - m.x, u.z - m.z) < this.o.botUzak) && !G.some(u => Math.hypot(u.x - m.x, u.z - m.z) < 7)); if (!L.length) return true; const m = L[Math.random() * L.length | 0], [x, y, z] = this.botYer(m);
+    let en = null, ed = this.o.botGel; for (const b of M.birim) { if (!b.bot || !b.al || b.dn || b.durum !== 3 || b.vh >= 0 || b.hal !== 'devriye' || !b.silah || b.hvB || b.nob) continue; const d = Math.hypot(b.x - x, b.z - z); if (d < ed && Math.abs(b.y - y) < 5) { ed = d; en = b; } } if (!en || !this.hedef(en, m)) return false; en.hvB = { K: this, m, t: M.t, n: this.o.botAt[0] + (Math.random() * this.o.botAt[1] | 0), son: 0 }; en.git = { x, z, y, tur: 'havan', kos: 1 }; en.yol = null; en.bekT = 0; m.sus = M.t + 25; return true; }
+  botBirak(b) { const h = b.hvB; b.hvB = null; if (h) h.m.sus = this.M.t + rnd(...this.o.botAra); this.in(b); b.durus = 0; if (b.git?.tur === 'havan') b.git = null; return false; }
+  // true: bu adımda botu silah yönetti
+  bot(b, dt) { const M = this.M, h = b.hvB, m = h.m, otur = this.kullanan(m) === b; if (b.hal !== 'devriye' || !this.uygun(b) || b.hedef && !otur || M.t - h.t > 95) return this.botBirak(b); if (otur) return this.botIs(b, m, h, dt); if (!this.bosMu(m)) return this.botBirak(b);
+    const [x, y, z] = this.botYer(m), dx = x - b.x, dz = z - b.z, d = Math.hypot(dx, dz); if (d > 3 || Math.abs(b.y - y) > 3.2) { const g = b.git?.tur; if (g === 'kirmizi' || g === 'bolge' || g === 'silah' || M.t - h.t > 42) return this.botBirak(b); if (g !== 'havan') { b.git = { x, z, y, tur: 'havan', kos: 1 }; b.bekT = 0; b.yol = null; } return false; }
+    if (d > .15) { this.kay(b, dx, dz, d, 2, dt); return true; } if (!this.bin(b, m.i, Date.now())) return this.botBirak(b); h.son = M.t + rnd(1.5, 3); return this.botIs(b, m, h, dt); }
+  kay(b, dx, dz, d, hiz, dt) { const k = Math.min(1, hiz * dt / d); b.x += dx * k; b.z += dz * k; const g = this.M.H.zemin(b.x, b.z, b.y + .3); b.y = b.y - g > .4 ? Math.max(g, b.y - 7 * dt) : g; b.yaw = Math.atan2(dx, dz); b.kx = b.kz = 0; b.leg = 0; b.durus = 0; b.klip = hiz > 2.6 ? 'Run_F' : 'Walk_F'; }
+  // yönü ve uzaklığı uygun, görülebilir sayılan düşman (oyuncu yalnız ateş edip yerini belli ettiyse)
+  dusman(b, m, en0, en1, ac) { const M = this.M, L = []; for (const u of M.birim) { if (!u.al || u.dn || u.durum !== 3 || u === b || M.dost(u, b) || !u.bot && M.t - (u.atT ?? -99) > 8) continue; const dx = u.x - m.x, dz = u.z - m.z, d = Math.hypot(dx, dz); if (d < en0 || d > en1 || Math.abs(aci(Math.atan2(dx, dz) - m.yaw)) > ac || M.kale?.kapali?.(u.x, u.y + 1, u.z)) continue; L.push(u); if (L.length > 24) break; } return L.length ? L[Math.random() * L.length | 0] : null; }
+}
+module.exports = { Kurulu, say, sin, rnd, y1, y2, y3, aci };

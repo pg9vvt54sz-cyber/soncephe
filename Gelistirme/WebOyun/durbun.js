@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { RAY, DURBUN } from './durbunray.js';
 export { RAY, DURBUN };
+// ağdaki sıra numarası bozulmasın diye kalkan holo ve x2'nin yeri durur
 export const ANA = ['kirmizi', 'holo', 'x2', 'x3', 'x4', 'x6', 'x8'], TUR = [...ANA, 'yan'], durbunMu = k => k in DURBUN;
 const V3 = THREE.Vector3, _v = new V3(), GOM = .0003; // dürbün raya 0,3 mm gömülür (yüzeyler birbirine karışıp titremesin)
 let PK = null, RM = null; const RG = {}, CG = {}; // paket: { tür: [yakın, uzak] geometri }, ray ve cam geometrileri
@@ -40,7 +41,7 @@ export function modelKur(ad, sahne, normalized) { const R = RAY[ad]; if (!R || s
 
 // ---- takma. w: silah tutucusu (silah uzayı). ana: dürbün türü ya da null, yan: yan nişangâh var mı
 function durbunAgi(t, golge) { const L = new THREE.LOD(), P = PK.P[t]; L.name = 'drb_' + t; const y = new THREE.Mesh(P[0], PK.mat); /* gölge düşürmez: silahın kendi gölgesi yeter, her kişide bir çizim çağrısı az */ L.addLevel(y, 0); if (P[1]) L.addLevel(new THREE.Mesh(P[1], PK.mat), 7); L.addLevel(new THREE.Object3D(), 160); const c = camAgi(t); if (c) y.add(...c); return L; }
-function camAgi(t) { const D = DURBUN[t]; if (t === 'holo') { const g = CG.holo ||= new THREE.PlaneGeometry(.0290, .0300), m = new THREE.Mesh(g, camK()); m.position.set(0, D.h + .0005, .0005); m.rotation.x = -.10; return [m]; }
+function camAgi(t) { const D = DURBUN[t];
   if (t === 'kirmizi') { const g = CG.kir ||= (() => { const P = [[.12, .35], [.165, .40], [.195, .46], [.200, .50], [.195, .56], [.172, .62], [.155, .65]], L = [...P, ...P.map(([x, y]) => [-x, y]).reverse()], s = new THREE.Shape(); L.forEach(([x, y], i) => s[i ? 'lineTo' : 'moveTo'](x * .086, (y - .502) * .086)); return new THREE.ShapeGeometry(s); })(), a = new THREE.Mesh(g, camO()), b = new THREE.Mesh(g, camM()); a.position.set(0, D.h, .0331); b.position.set(0, D.h, .0328); return [a, b]; } // önden turuncu kaplama, nişancıya açık cam
   if (t === 'yan') { const g = CG.yan ||= new THREE.CircleGeometry(.0118, 24), a = new THREE.Mesh(g, camK()), k = Math.SQRT1_2 * D.h; a.position.set(-k, k, .018); return [a]; } return null; }
 const kisa = (ad, ana) => !ana && RAY[ad].yanR; // silahın kendi dürbünü dururken yan nişangâh önündeki kısa raya oturur

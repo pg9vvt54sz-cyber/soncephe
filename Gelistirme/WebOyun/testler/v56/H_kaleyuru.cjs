@@ -1,0 +1,12 @@
+// karargâh: gerçek bot yürüyüşü (bot.js yuru + botkat51) – kapılar, katlar, iki merdiven, çatı, kuleler, dışarıdan içeri ve dışarı
+const K='/home/user/SonCephe_VPS/sunucu',H0=require(K+'/harita.js'),KT=require(K+'/botkat51.js'),B=require(K+'/bot.js'); (async()=>{ await H0.araziHazir; await KT.hazir; const H=H0.haritaAl('canakkale'),KA=H.SP.KALE; if(!KA)throw Error('KALE yok'); const F=KA.F,yuru=B.yuru;
+ let t=0; const M={H,t:0,yolHak:9,birim:[],kapi:null,gurultu:[],klip(){},takim:[]}; const kos=[];
+ function git(a,q,enS=240){ const b={x:a[0],y:a[1],z:a[2],yaw:0,al:1,durum:3,durus:0,yakin:50,silah:'AKM',takil:0,hizC:1,git:{},i:1,lider:null,hal:'devriye',bekT:0}; let enY=b.y; for(let s=0;s<enS/.1;s++){ M.t+=.1;M.yolHak=9; if(b.atl&&KT.atlaAdim(M,b,.1))continue; b.git=b.git||{}; const o=[b.x,b.y,b.z],kal=yuru(M,b,q[0],q[2],2.8,.1,true,q[1]); if(o[1]-b.y>1.4&&!b.atl&&b.y<F[0]+9)git.dus=(git.dus||0)+1; if(Math.hypot(b.x-q[0],b.z-q[2])<.8&&Math.abs(b.y-q[1])<.6)return{ok:1,sn:s*.1}; } return{ok:0,p:[b.x,b.y,b.z].map(v=>+v.toFixed(2)),yol:b.yol&&b.yol.slice(b.yi,b.yi+3).map(p=>p.map(v=>+(+v).toFixed(1)))}; }
+ const say={},art=(k,r,ek)=>{const s=say[k]||={n:0,ok:0,kotu:[],sn:0};s.n++;if(r.ok){s.ok++;s.sn+=r.sn}else if(s.kotu.length<4)s.kotu.push([ek,r.p,r.yol])};
+ const bx=6,ic=[[-7.5,-2.5],[-8,3],[0,-6.5],[0.8,6.5],[8,-2],[8.5,2],[3.2,0.2],[-3.4,-1]].map(p=>[bx+p[0],p[1]]), rs=L=>L[Math.random()*L.length|0], cev=(r)=>{for(;;){const a=Math.random()*6.283,p=H.yakinBos(Math.cos(a)*r,Math.sin(a)*r,8);if(p&&!H.SP.siperde(p.x,p.z,H.yer(p.x,p.z)))return[p.x,H.yer(p.x,p.z),p.z]}};
+ for(let k=0;k<4;k++)for(let i=0;i<10;i++){const p=rs(ic);art('dışarıdan kat '+k,git(cev(70+Math.random()*20),[p[0],F[k],p[1]]),i)}
+ for(let i=0;i<40;i++){const a=rs(ic),b=rs(ic),k=Math.random()*4|0,m=Math.random()*4|0;art('kat→kat',git([a[0],F[k],a[1]],[b[0],F[m],b[1]],160),[k,m,a,b])}
+ for(let k=0;k<4;k++)for(let i=0;i<8;i++){const p=rs(ic);art('kat '+k+'→dışarı',git([p[0],F[k],p[1]],cev(75)),p)}
+ for(const q of H.SY.KULE.slice(0,12)){const c=[0,H.yer(0,-25),-25];art('köşe kulesi çıkış',git(c,[q.ort[0],q.y,q.ort[1]]),q.i);art('köşe kulesi iniş',git([q.ort[0],q.y,q.ort[1]],c),q.i)}
+ for(const[x,z]of[[2,-46],[46,2],[2,46],[-50,0]])for(const[u,v]of[[2,-46],[46,2],[2,46],[-50,0]])if(x!==u||z!==v)art('kapı→kapı',git([x,H.yer(x,z),z],[u,H.yer(u,v),v],90),[x,z,u,v]);
+ for(const k in say)console.log(k,say[k].ok+'/'+say[k].n,(say[k].sn/say[k].ok).toFixed(0)+' sn',JSON.stringify(say[k].kotu)); console.log('düşme',git.dus||0); })();

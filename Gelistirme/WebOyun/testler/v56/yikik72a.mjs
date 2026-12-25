@@ -1,0 +1,2 @@
+import fs from 'fs'; const W='/tmp/claude-0/s/063057783081/scratchpad/web/site/'; const P=await import(W+'paketler.js'); const g=fs.readFileSync(W+'game.js','utf8'); const m=g.match(/GAME_SET = (\[[^\]]*\]|[^;]*);/); console.log((m?.[0]||'yok').slice(0,900)); console.log(P.PK.join(), P.paketleri('harita/sehir.bin'), P.kalkti('harita/sehir.bin'), P.kalkti('mj/Kit_Agac.glb'));
+const L=fs.readdirSync(W+'mj').map(f=>'mj/'+f).filter(f=>/Kit_|Uzak|Kum_Tor|Traktor|KucukUcak/.test(f)); for(const f of L) console.log(f, (fs.statSync(W+f).size/1024|0)+'K', P.paketleri(f).join());

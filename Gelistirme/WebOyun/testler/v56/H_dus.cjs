@@ -1,0 +1,2 @@
+let s=require('fs').readFileSync(__dirname+'/H_nobet.cjs','utf8').replace("KD++; });","{KD++;const q=ku.find(q=>Math.hypot(b.x-q.k[0],b.z-q.k[1])<6);console.log('DÜŞ',M.t|0,b.no,b.hal,'y',oy[i].toFixed(1),b.y.toFixed(1),'yer',(b.x-q.k[0]).toFixed(1),(b.z-q.k[1]).toFixed(1),'dön',q.k[2],'dn',b.dn,'atl',!!b.atl,'git',b.git?.tur,'nob',!!b.nob)} });");
+const M=new module.constructor(__dirname+'/H_nobet.cjs',module);M.filename=__dirname+'/H_nobet.cjs';M.paths=module.paths;M._compile(s,M.filename);

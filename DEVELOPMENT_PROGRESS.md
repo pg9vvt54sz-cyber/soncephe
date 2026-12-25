@@ -531,3 +531,28 @@ Kullanıcının 60–64 numaralı istekleri. Ağ sürümü 6 oldu: 53 ve daha es
 
 Tutmayan hedef: Çanakkale'de ortalama 220 bin üçgen. Ölçülen ortalama 235 bin; tünel sayılmazsa 250 bin (sürüm 53'te 225 bin). Botların 60 uzun yürüyüşünden 58–60'ı hedefe varıyor.
 Denenmeyen: gerçek telefon; Unity projesinde bu yenilikler yok.
+
+## v55 – Karargâh, topçu, 1. Şahıs maçları, karakter ve harita temizliği (2026-12-25)
+
+Kullanıcının 65–98 numaralı istekleri. Ağ sürümü 7 oldu: 54 ve daha eski uygulamalar güncelleme ekranı görür; önce sunucu güncellenir.
+
+- **Karargâh (`kale56.js`, `kaleciz56.js`, `kale56ui.js`; sunucu `kale56.js`, `buyuk/kale56.mjs`):** üç kat, çevre duvarı, 12 gözcü kulesi, 5. dakikada kalkan kubbe, ele geçirme duyurusu, ortaklık. Son savunan yaşarken alınamaz. Alan hep burada biter. Kamyon, tank, savaş uçağı ve helikopteri yalnız elinde tutan taraf kullanır.
+- **Topçu (`gemi56.js`, `havan56.js`, `obus56.js`, `obusmodel56.js`):** üç gemi, 16 havan (150 mermi), 6 obüs (40 mermi). Hepsinde yol, hasar ve atış hızı sunucudadır.
+- **Merdiven ve siper (`merdiven56.js`, `tirman.js`):** yandan düşme giderildi, siperden zıplayıp tırmanarak çıkılır.
+- **Silahlar:** herkes silahsız atlar (`silahsec52.js` kalktı). Çanakkale'de 12 silah yerden, AWM ve omuz füzesi sandıktan çıkar (`ganimet.js`, `buyukharita.js`). Her silahın ayrı tepmesi var, atış hızları düştü. Altı silahın sesi lisanslı (CC0) kayıtlardan yeniden düzenlendi; kaynaklar `SES_LISANS_EK.md`'de.
+- **Dürbün (`keskin81.js`, `eldurbun.js`):** yeni keskin nişancı görüntüsü ve çift gözlü el dürbünü (4x/8x/16x). Holografik nişangâh kalktı.
+- **Taramalı tank (`tarama83.js`):** yeni kendi yapımımız model; biri sürer, yanındaki makineli tüfeği kullanır.
+- **3. / 1. Şahıs:** harita sayfasında ve odalarda seçilir. 1. Şahıs maçında kamera kilitlidir (`game.js` `BAK.k`), düğmesi gizlenir. Eşleşme, puan, sıralama, sezon ve Fatih ayrı tutulur (`rank.js`: `tekli1`, `ikili1`, `manga1`). Eski puanlar 3. Şahıs'ta kalır. Uçak ve paraşüt dışarıdan görülür.
+- **Karakterler (`karakterler.js`, `kar55.js`):** Mert ve ona ait dosyalar kalktı, seçmiş hesaplar Can kimliğine geçer. Can "Kasırga", Elif "Kobra" adıyla görünür; hesaplardaki kimlikler değişmedi.
+- **Araçlar (`arac.js`, `motorses.js`, `stil92.css`):** görseldeki sürüş düzeni, sabit düğmeler (HUD düzenleyicisinden çıktı, kayıtlı eski yerleri yok sayılır), Otomatik gaz, basılı tutmalı turbo, her araca ayrı motor sesi, yeni ön/arka cam. Çanakkale'ye 8 araba kondu (`canakkale.json`).
+- **Takım kartları, takip, mini harita (`stil93.css`, `takip.js`, `stil96.css`):** küçük kartlar, yeni numara renkleri (`gosterge.js` `RENK`), kart içinde takip simgesi, takip edenin kartının sağında paraşüt + takip ettiği numara (uçaktaki ayrı düğme kalktı), yuvarlak mini harita.
+- **Silah sesleri:** Kar98, M24, UMP, Uzi ve Groza yeniden biçimlendi; on silahın sesleri ölçülen bantlarda birbirinden ayrılıyor (en yakın iki ses arası 5 dB). Hepsi lisanslı gerçek atış kayıtlarından.
+- **3. şahıs duruşu:** gövde yana yatmaz, karakter ortada ve dik.
+- **54.1-3 birleştirildi:** depoya ayrıca gelen tüfekli hareketler (`tufekHareket`) bu sürümün içinde. MoCap Online Sampler lisansının ticari izni doğrulanmadı.
+- **Kalkanlar:** Yıkık Şehir ve Yeşil Vadi (harita verisi, dokular, paketler, sunucu dosyaları) ile duvar arkası görme özelliği.
+- **Ekranlar:** maç içi çanta sağda açılır ve desenleri gösterir (`canta.js`, `stil78.css`); yeni profil salonu (`profilsalon.js`). "Manga" yazıları "4’lü".
+- **Akıcılık (`zemin52.js`, `kalite.js`, `olcum.js`):** telefonda zemin gölgelendirici sadeleşti; "31 karede kaldı" sorusu kalktı.
+- **iPhone kabuğu:** maçta üst kenarın ilk kaydırması yalnız küçük tutamağı gösterir. İkinci kaydırma bildirim ekranını yine açar; tam kilit yalnız iPhone'un Denetimli Erişim ayarıyla olur.
+
+Bilinen sınırlar: botlar tank sürmez. El dürbünü başka oyuncunun elinde görünmez. Telsiz sesini üreten Piper modelinin ticari kullanım lisansı doğrulanmadı.
+Denenmeyen: gerçek telefon; Unity projesinde bu yenilikler yok.

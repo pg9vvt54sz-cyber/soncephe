@@ -1,0 +1,3 @@
+// İki oyuncu aynı anda Çanakkale maçına girer; yakalanmayan hatayı ayrıntısıyla yazar. WB PRT
+const S = '/tmp/claude-0/s/063057783081/scratchpad/', O = require(S + 'v53/t/mac_ortak53.cjs')('gir' + process.env.PRT, +process.env.PRT, { SILAHLI: '1', BEKLE_SN: '12' }, 200);
+(async () => { const L = await O.gir(['Gir_A', 'Gir_B'], { mod: 'ikili', hr: 'canakkale', v: { width: 844, height: 390 } }); await Promise.all(L.map(p => O.bas(p))); for (const p of L) O.K(p.ad + ' maçta', await O.oyunda(p, 120000).then(() => 1, () => 0), await p.evaluate(() => document.getElementById('loadTxt')?.textContent)); await O.bit(L); })().catch(e => { console.log('ÇÖKTÜ', e.stack.slice(0, 500)); process.exit(1); });

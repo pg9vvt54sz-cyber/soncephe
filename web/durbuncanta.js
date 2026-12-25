@@ -6,8 +6,8 @@ import { ANA, RAY, durbunMu } from './durbun.js';
 export { durbunMu };
 import { ikizMi, ile } from './ikiz.js';
 const ikzBos = (p, k) => ikizMi(p) && p.ikz && uyar(p.slots[0], k) && (k === 'yan' ? !p.ikz.tk?.y : !p.ikz.tk?.a); // aynı silahtan ikincisinde yer var mı
-// Refleks nişangâh ('kirmizi') her silahta takılıdır. 3x/4x/6x taarruz tüfekleri, UMP, M249 ve keskin nişancılara, 8x yalnız keskin nişancıya; Uzi, pompalı ve tabancaya yalnız lazer nişangâh (refleks, holo) takılır. 2x kalktı, ağdaki yeri durur.
-const NISANCI = ['Kar98', 'M24', 'AWM'], TAARRUZ = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'UMP', ...NISANCI], KISIT = { x2: [], x3: TAARRUZ, x4: TAARRUZ, x6: TAARRUZ, x8: NISANCI, yan: TAARRUZ }, yeniD = k => k === 'x2' ? 'x3' : k; // eski kayıttaki 2x, 3x olur
+// Refleks nişangâh ('kirmizi') her silahta takılıdır. 3x/4x/6x taarruz tüfekleri, UMP, M249 ve keskin nişancılara, 8x yalnız keskin nişancıya; Uzi, pompalı ve tabancaya yalnız lazer nişangâh (refleks) takılır. 2x ve holografik kalktı, ağdaki yerleri durur.
+const NISANCI = ['Kar98', 'M24', 'AWM'], TAARRUZ = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'UMP', ...NISANCI], KISIT = { x2: [], holo: [], x3: TAARRUZ, x4: TAARRUZ, x6: TAARRUZ, x8: NISANCI, yan: TAARRUZ }, yeniD = k => k === 'x2' ? 'x3' : k === 'holo' ? 'kirmizi' : k; // eski kayıttaki 2x 3x olur, holografik refleks nişangâha döner
 export const uyar = (g, k) => !!RAY[g] && durbunMu(k) && (!KISIT[k] || KISIT[k].includes(g));
 const kod = t => t ? (ANA.indexOf(t.a) + 1) | (t.y ? 8 : 0) : 0; // ağda 4 bit: 0-7 ana dürbün, 8 yan nişangâh
 export const kodu = p => kod(p?.tk?.[p.gun]);

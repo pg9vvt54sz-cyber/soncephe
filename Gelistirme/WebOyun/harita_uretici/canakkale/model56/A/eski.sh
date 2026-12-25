@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/063057783081/scratchpad/v51/t; HP=9736 timeout 220 node turbo38.cjs; echo "TURBO çıkış $?"; cd /tmp/claude-0/s/063057783081/scratchpad/v39/rg; HP=9738 timeout 220 node cark.cjs; echo "CARK çıkış $?"

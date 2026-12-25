@@ -2,9 +2,9 @@
 // Gövde + kıyafet + baş tek ağ, tek malzeme, tek 1024 doku; karakterin kendi iskeletine takılır (eski gövde çizilmez), bütün klipler ve tutuşlar aynı kemiklerden gelir.
 // Dosyalar: img/kostum/asker55_<Karakter>.bin (köşe + 4 ayrıntı düzeyi, parçalara ayrılmış dizinler) · asker55.webp. Üretim: v55/K/asker.py (gövde kalıbı MakeHuman CC0, başlar oyunun kendi karakterleri).
 import * as THREE from './lib/three.module.js';
-import { lodVer } from './karlod.js';
+import { lodVer, RIMZ } from './karlod.js';
 import { kostumAgi } from './kostum50.js';
-const KARS = ['Can', 'Mert', 'Elif'], BAZ = 0, KABALAK = 1, TECHIZAT = 2, CANTA = 3, CAVUS = 4, KOMUTAN = 5; // dizin parçaları
+const KARS = ['Can', 'Elif'], BAZ = 0, KABALAK = 1, TECHIZAT = 2, CANTA = 3, CAVUS = 4, KOMUTAN = 5; // dizin parçaları
 const VERI = new Map(), GEO = new Map(); let doku = null, MAT = [], RIMK = { value: 0 }, kucuk = () => false, sz = null, izle = null, no = 0;
 export const uni55 = { acik: false };
 export function uniKur(C) { RIMK = C.rimk; kucuk = C.kucuk; }
@@ -15,8 +15,8 @@ async function bin(kar) { const r = await fetch(`img/kostum/asker55_${kar}.bin`)
   h.at = { position: new THREE.BufferAttribute(P, 3), normal: new THREE.BufferAttribute(h.d_n, 4, true), uv: new THREE.BufferAttribute(h.d_uv, 2, true), skinWeight: new THREE.BufferAttribute(h.d_ka, 4, true), color: new THREE.BufferAttribute(c, 3) }; return h; }
 async function dokuAl() { const r = await fetch('img/kostum/asker55.webp'); if (!r.ok) throw Error('üniforma dokusu'); const im = await createImageBitmap(await r.blob(), kucuk() ? { colorSpaceConversion: 'none', resizeWidth: 512, resizeHeight: 512, resizeQuality: 'high' } : { colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; return t; }
 function malzeme(i) { if (MAT[i]) return MAT[i]; const m = new THREE.MeshStandardMaterial({ map: doku, color: TON[i], vertexColors: true, roughness: .94, metalness: 0, side: THREE.DoubleSide }); m.name = 'Uniforma55'; m._rim = 1;
-  m.onBeforeCompile = s => { s.uniforms.rimK = RIMK; s.fragmentShader = 'uniform float rimK;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-    { float rr = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z); // öteki karakterlerle aynı taban ve ince kenar ışığı
+  m.onBeforeCompile = s => { s.uniforms.rimK = RIMK; s.uniforms.rimZ = RIMZ; s.fragmentShader = 'uniform float rimK, rimZ;\n' + s.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+    { normal = normalize(mix(normal, normalize(vNormal) * faceDirection, smoothstep(10.0, 32.0, vViewPosition.z * rimZ))); float rr = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z * rimZ); // öteki karakterlerle aynı taban ve ince kenar ışığı
       totalEmissiveRadiance += rimK * (diffuseColor.rgb * (0.24 + 0.34 * uz) + vec3(0.008 + 0.016 * uz)) + vec3(1.0, 0.92, 0.80) * (rimK * 0.08 * (1.0 + 2.6 * uz)) * pow(rr, 3.0 - 0.9 * uz); }`); };
   m.customProgramCacheKey = () => 'uni55'; return MAT[i] = m; }
 // maça girerken (yükleme ekranında) bir kez: 3 küçük dosya + 1 doku

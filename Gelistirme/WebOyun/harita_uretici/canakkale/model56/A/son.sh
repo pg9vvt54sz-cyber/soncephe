@@ -1,0 +1,1 @@
+cd /tmp/claude-0/s/063057783081/scratchpad/v56/t; WB=w_w56a PRT=9734 BOL=ucak timeout 330 node A_mac.cjs > /tmp/claude-0/s/063057783081/scratchpad/v56/log/A_mac_ucak3.txt 2>&1; cd /tmp/claude-0/s/063057783081/scratchpad/v46/rg; D=site HP=9736 timeout 200 node cark.cjs > /tmp/claude-0/s/063057783081/scratchpad/v56/log/A_cark.txt 2>&1

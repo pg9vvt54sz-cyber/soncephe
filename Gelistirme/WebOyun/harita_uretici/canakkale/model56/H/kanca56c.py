@@ -1,0 +1,3 @@
+exec(open('/tmp/claude-0/s/063057783081/scratchpad/v56/H/kanca56.py').read().split("y(W+'kale56.js'")[0])
+y(V+'botkat51.js',[("if (!ust && !tu) { if (b.yol?.ic) b.yol = null; return null; }","if (!ust && !tu) { if (b.yol?.ic) b.yol = null; const KA = M.H.SP?.KALE; if (KA && KA.binada(b.x, b.z, .2) && !KA.binada(x, z, .2)) { let en = 1e9, r = null; for (const q of KA.ev.DIS) { const u = Math.hypot(q[0] - b.x, q[1] - b.z) + Math.hypot(q[0] - x, q[1] - z); if (u < en) { en = u; r = q; } } return r; } /* karargâhtan çıkan önce kapıya yürür */ return null; }")])
+y(V+'buyukharita.js',[("const f = KAT[F.L[q]]; boya(f.x0, f.x1, f.z0, f.z1); }","const f = KAT[F.L[q]]; boya(f.x0, f.x1, f.mer && f.y0 < f.y1 ? f.z0 + .75 : f.z0, f.mer && f.y0 > f.y1 ? f.z1 - .75 : f.z1); }")])

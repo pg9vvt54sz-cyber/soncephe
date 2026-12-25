@@ -1,0 +1,1 @@
+for i in 1 2 3 4 5 6; do echo "== t$i"; tail -n ${1:-3} /tmp/claude-0/s/063057783081/scratchpad/v56/P/t$i.log | cut -c1-400; done; tail -n 3 /tmp/claude-0/s/063057783081/scratchpad/v56/P/repl.log | cut -c1-250; date -u

@@ -1,0 +1,25 @@
+/* (93-94) maçta sol üstteki takım kartları: küçük, koyu cam; numara kendi renginde ışıldar, altta ince can çizgisi. Renkler gosterge.js RENK ile aynı (haritadaki numaralar) */
+.trow:has(.n1){--tr:#1fe0c8}.trow:has(.n2){--tr:#ff4d9d}.trow:has(.n3){--tr:#4a8cff}.trow:has(.n4){--tr:#b4f03c}.trow:has(.n5){--tr:#c58bff}.trow:has(.n6){--tr:#ff9a3c}.trow:has(.n7){--tr:#ffd93b}.trow:has(.n8){--tr:#d8dde3}
+#teamBox{width:98px;gap:3px;top:calc(28px + var(--sat))}
+#teamBox .trow{height:18px;gap:4px;padding:0 6px 3px 0;background:none;border:0;isolation:isolate}
+#teamBox .trow::before{content:"";position:absolute;inset:0;z-index:-1;clip-path:polygon(4px 0,100% 0,calc(100% - 6px) 100%,0 100%);background:linear-gradient(90deg,color-mix(in srgb,var(--tr,#fff) 34%,rgba(9,12,16,.86)) 0,rgba(9,12,16,.78) 30%,rgba(9,12,16,.40) 100%)}
+#teamBox .trow::after{content:"";position:absolute;left:0;top:0;width:6px;height:100%;clip-path:polygon(4px 0,100% 0,2.5px 100%,0 100%);background:var(--tr,#fff)}
+#teamBox .trow .tn{position:relative;width:19px;height:18px;margin:0 0 -3px;padding:0 0 0 5px;box-sizing:border-box;background:none!important;color:var(--tr,#fff);font:italic 800 14px/1 "Barlow Condensed",Oswald,sans-serif;text-shadow:0 0 6px var(--tr,#fff),0 1px 1px #000}
+#teamBox .trow>b{font:600 11px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95)}
+#teamBox .trow>span{font:700 9px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.03em;color:#ff8b7c;text-shadow:0 1px 2px #000}#teamBox .trow>span:empty{display:none}
+#teamBox .trow .thb{left:5px;right:7px;bottom:1px;height:2px;border-radius:0;background:rgba(255,255,255,.16)}
+#teamBox .trow .thb i{border-radius:0;background:linear-gradient(90deg,var(--tr,#fff),#fff)}#teamBox .trow .thb i.az{background:linear-gradient(90deg,#f5a41e,#ffe08a)}#teamBox .trow .thb i.kr{background:linear-gradient(90deg,#e52a1c,#ff8d78)}
+/* yaralı: kırmızı, numara yanıp söner */
+#teamBox .trow[data-d=y]{--tr:#ff3b2a}#teamBox .trow[data-d=y] .tn{animation:tkY .9s ease-in-out infinite}@keyframes tkY{50%{opacity:.35}}@media (prefers-reduced-motion:reduce){#teamBox .trow[data-d=y] .tn{animation:none}}
+/* öldü / koptu: renk çekilir; ölende numaranın üstü çizilir */
+#teamBox .trow:is([data-d=o],[data-d=k]){--tr:#8a939b;opacity:.72}#teamBox .trow:is([data-d=o],[data-d=k])>b{color:#aeb6bd}#teamBox .trow:is([data-d=o],[data-d=k])>span{color:#d0d6db}#teamBox .trow[data-d=o] .tn::after{content:"";position:absolute;left:5px;right:0;top:8px;height:1.5px;background:#ff5a48;transform:rotate(-24deg)}
+/* (95) takip: kartın sağ köşesinde küçük simge; takip edilende yanında paraşüt + takip edenlerin numaraları */
+#teamBox .tkB{position:relative;flex:none;order:9;width:16px;height:15px;min-width:0;min-height:0;margin:0 0 0 1px;padding:0;border:0;background:none;color:rgba(255,255,255,.82);display:grid;place-items:center;pointer-events:auto;touch-action:none;cursor:pointer}
+#teamBox .tkB::after{content:"";position:absolute;inset:-3px -30px -3px -8px}
+#teamBox .tkB svg{width:13px;height:13px;filter:none}#teamBox .tkB.birak{color:#ffcf4a}#teamBox .tkB.devret{color:#7fd0ff}#teamBox .tkB.bek{color:#c3cad0;animation:tkY 1.2s ease-in-out infinite}#teamBox .tkB:active{color:#fff;transform:scale(1.15)}
+/* paraşüt + numaralar kartın dışında, sağında */
+#teamBox .tkP{position:absolute;left:calc(100% + 3px);top:0;height:18px;display:flex;align-items:center;gap:3px;font-style:normal;color:#fff;pointer-events:none}#teamBox .tkP svg{width:15px;height:15px;flex:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}#teamBox .tkP i{font:800 14px/1 "Barlow Condensed",Oswald,sans-serif;font-style:normal;color:var(--r);text-shadow:0 1px 1px #000,0 0 3px #000}
+#teamBox .trow:has(.tkP) .rl55{display:none}/* görev, takip bitince (inince) yeniden görünür */
+#teamBox:has(.tkB){width:104px}
+/* görev: arkadaşın görevi yalnız simge; sol ateş düğmesine uzanmaz */
+#teamBox .rl55{left:calc(100% + 2px);top:0;height:18px;box-sizing:border-box;padding:0 8px 0 7px;font-size:10px;background:rgba(9,12,16,.60);clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}#mates .rl55{font-size:0;gap:0;padding:0 6px}

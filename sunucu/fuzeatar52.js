@@ -9,7 +9,7 @@ function yer(M, h) { if (h === 'heli') { const q = heli(M); return q && { x: q.x
 const goz = u => ({ x: u.x, y: u.y + (u.durus === 2 ? .4 : u.durus === 1 ? 1.05 : 1.55), z: u.z });
 const elde = (M, u) => u.silah === 'Fuzeatar' && u.al && !u.dn && u.durum === 3 && u.vh < 0 && M.faz === 'savas';
 // kilitlenebilir mi: dolu ve düşman hedef, menzil, bakış açısı, arada duvar ve tepe olmaması
-function uygun(M, u, h, koni = FZ.koni) { const t = yer(M, h); if (!t || t.a && (!t.a.kol.some(Boolean) || t.a.kol.some(q => q && q.tk === u.tk))) return null; const g = goz(u), dx = t.x - g.x, dy = t.y - g.y, dz = t.z - g.z, L = Math.hypot(dx, dy, dz); if (L > FZ.menzil || L < 6) return null; const c = Math.cos(u.pitch || 0); if ((dx * -Math.sin(u.yaw) * c + dy * Math.sin(u.pitch || 0) + dz * -Math.cos(u.yaw) * c) / L < Math.cos(koni)) return null; return M.H.gorur(g.x, g.y, g.z, t.x, t.y + (t.a ? .3 : 0), t.z, 3) ? t : null; }
+function uygun(M, u, h, koni = FZ.koni) { const t = yer(M, h); if (!t || t.a && (!t.a.kol.some(Boolean) || t.a.kol.some(q => q && M.dost(q, u)))) return null; const g = goz(u), dx = t.x - g.x, dy = t.y - g.y, dz = t.z - g.z, L = Math.hypot(dx, dy, dz); if (L > FZ.menzil || L < 6) return null; const c = Math.cos(u.pitch || 0); if ((dx * -Math.sin(u.yaw) * c + dy * Math.sin(u.pitch || 0) + dz * -Math.cos(u.yaw) * c) / L < Math.cos(koni)) return null; return M.H.gorur(g.x, g.y, g.z, t.x, t.y + (t.a ? .3 : 0), t.z, 3) ? t : null; }
 // hedef aracın içindekilere uyarı: 1 kilitlendi, 2 füze geliyor, 0 bitti
 function uyar(M, h, s) { const a = Number.isInteger(h) ? M.arac[h] : null; if (a) for (const q of a.kol) if (q && !q.bot) M.yolla(q, { k: 'fzU', s }); }
 function coz(M, u) { const k = u.fzK; u.fzK = null; if (k?.ok) uyar(M, k.h, 0); }
@@ -31,7 +31,7 @@ function ucus(M, dt) { const L = M.fuzeler; for (let i = L.length - 1; i >= 0; i
       let en = FZ.hiz * q; const r = M.H.isin(s.x, s.y, s.z, s.dx, s.dy, s.dz, en); if (r < en) { en = Math.max(0, r - .3); bit = true; }
       const yk = (x, y, z, R) => { const e = (x - s.x) * s.dx + (y - s.y) * s.dy + (z - s.z) * s.dz; if (e < -.5 || e > en + R) return -1; const c = sin(e, 0, en); return Math.hypot(s.x + s.dx * c - x, s.y + s.dy * c - y, s.z + s.dz * c - z) < R ? Math.max(0, c - R * .5) : -1; };
       if (s.t > .05) for (const a of M.arac) { if (a.patladi) continue; const e = yk(a.x, a.y + 1.2, a.z, (a.t.r || 2.4) * .8); if (e >= 0 && e <= en) { en = e; v = a; bit = true; } }
-      for (const u of M.birim) { if (!u.al || u.durum < 2 || u === s.by || u.tk === s.by.tk || u.vh >= 0) continue; const e = yk(u.x, u.y + (u.durus === 2 ? .3 : .95), u.z, .7); if (e >= 0 && e <= en) { en = e; v = null; bit = true; } }
+      for (const u of M.birim) { if (!u.al || u.durum < 2 || u === s.by || M.dost(u, s.by) || u.vh >= 0) continue; const e = yk(u.x, u.y + (u.durus === 2 ? .3 : .95), u.z, .7); if (e >= 0 && e <= en) { en = e; v = null; bit = true; } }
       const h = heli(M); if (h) { const e = yk(h.x, h.y, h.z, 4.5); if (e >= 0 && e <= en) { en = e; v = null; hv = bit = true; } }
       s.x += s.dx * en; s.y += s.dy * en; s.z += s.dz * en; s.t += q; }
     if (bit || s.t > FZ.omur || Math.abs(s.x) > M.H.X + 200 || Math.abs(s.z) > M.H.Z + 200) { L.splice(i, 1); patlat(M, s, v, hv); } } }

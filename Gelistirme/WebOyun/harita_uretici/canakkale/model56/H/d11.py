@@ -1,0 +1,7 @@
+exec(open('/tmp/claude-0/s/063057783081/scratchpad/v56/H/kanca56.py').read().split("y(W+'kale56.js'")[0])
+y(W+'kaleciz56.js',[
+("  const mB = new THREE.Mesh(blokA.geo(), new THREE.MeshLambertMaterial({ map: cuv, vertexColors: true }));","""  const cuvB = (() => { const w = 192, h = 128, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), d = g.createImageData(w, h); for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const s = j / 32 | 0, u = ((i + (s % 2) * 48) % 96) / 96, v = (j % 32) / 32, n = ((i + (s % 2) * 48) % w) / 96 | 0, ex = Math.min(u, 1 - u) * 2, ey = Math.min(v, 1 - v) * 2, k = yum(0, .16, ex) * yum(0, .42, ey) * (1.12 - .35 * v), t = (.8 + .3 * kar(n, s, 14)) * (.22 + .78 * k) * (((i >> 1) + (j >> 1)) % 2 ? 1 : .92) * 215, q = (j * w + i) * 4; d.data[q] = t; d.data[q + 1] = t * .87; d.data[q + 2] = t * .66; d.data[q + 3] = 255; } g.putImageData(d, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(.83, 1.25); t.colorSpace = THREE.SRGBColorSpace; return t; })(); // uzaktan görünen torba dizisi
+  const mB = new THREE.Mesh(blokA.geo(), new THREE.MeshLambertMaterial({ map: cuvB, vertexColors: true }));"""),
+("for (const t of [cuv, cik, bT]) t.dispose();","for (const t of [cuv, cuvB, cik, bT]) t.dispose();"),
+("const a = .62 + .2 * kar(x * 9 | 0, z * 9 | 0, 3);","const a = .8 + .2 * kar(x * 9 | 0, z * 9 | 0, 3);")])
+y(W+'zemin52.js',[("smoothstep(.0,.17,kw*.72-","smoothstep(.0,.17,kw*.685-")])
