@@ -48,7 +48,7 @@ export function gorunmezAl(kisiler, camera, ben) { camera.updateMatrixWorld(); P
 export function gorunmezVer() { for (let i = 0; i < GZ.length; i++) GZ[i].visible = true; GZ.length = 0; }
 // animasyonun yenilenme aralığı (sn): 45 pikselden büyük görünen herkes her karede
 export function animAra(boy, gorunur, d, yuk = 0) {
-  if (!gorunur) return d < 60 ? 1 / 20 : .3 + yuk * .05;
+  if (!gorunur) return d < 12 ? 1 / 20 : d < 60 ? (1 + yuk) / 20 : .3 + yuk * .1;
   if (boy > 45) return 0;
   const ara = boy > 24 ? 1 / 32 : boy > 12 ? 1 / 22 : boy > 6 ? 1 / 14 : 1 / 9;
   return d < 20 ? ara : ara * (1 + yuk * .2);
