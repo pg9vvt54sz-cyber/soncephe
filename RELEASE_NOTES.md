@@ -1,6 +1,22 @@
-# SON CEPHE 59.0-1 – Yenilikler
+# SON CEPHE 60.0-1 – Yenilikler
 
-**Önce sunucu, sonra uygulama güncellenmeli. 55–58 sürümleri de çalışır, ama yenilikleri göstermez.**
+**Önce sunucu, sonra uygulama güncellenmeli. Sunucu eski kalırsa HIZ çubuğu yüksekken karakter geri çekilir. 55–59 sürümleri de çalışır, ama yenilikleri göstermez.**
+
+## Silahla duruş
+- Silah eldeyken üst gövde silahın üstüne doğru belirgin eğilir: dururken ve yürürken yaklaşık 23°, koşarken 27°, hızlı koşuda 31° (önceden 13°, 19°, 24°). Baş karşıya bakar.
+
+## HIZ çubuğu
+- Çubuk ekranın en üstüne kadar çekilir; en üst %250 (önceden %122), olağan yeri %100, en aşağısı %80.
+- Silahlı ve silahsız koşu ile hızlı koşuyu birlikte ayarlar. Çubuk %100'ün üstündeyken koşarken ateş etme hızı da artar. Yürüyüş, nişan, çömelme ve sürünme hızı değişmez.
+- Çubuğu daha önce yukarı çekmiş olanlarda aynı yer artık daha yüksek hız verir; SIFIRLA %100'e döndürür.
+
+# 59.0-2 ile gelenler
+
+## Kişisel karakterler
+- Ahu ve Aysun karakterleri eklendi. Ali, Esma, Ahu ve Aysun yalnız kendi sahibinin hesabında seçilir; takımda ve maçta herkes görür.
+- Sahip listesi sunucudaki özel dosyadan okunur (`sunucu/KARAKTERLER.md`). Dosya güncellemeden önce konmalı: yoksa bu dört karakter kapanır ve kayıtlı seçimler Çanakkale Askeri olur.
+
+# 59.0-1 ile gelenler
 
 ## Karakterler
 - Ali, Esma ve kız karakter (Kobra) geri geldi: karakter sayfasından seçilir; lobide, her haritada ve 1. şahısta görünür. Çanakkale Askeri başlangıç karakteri olarak kalır.

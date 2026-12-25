@@ -573,6 +573,19 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v60 – Silahla öne eğik gövde, %250 koşu hızı (2026-12-25)
+
+- `salin.js` `dikGovde`: silahla en az öne eğim .40 (dur/yürü), .48 (koş), .55 rad (hızlı koşu). Ölçüm: 22,9° / 27,5° / 31,4°.
+- `game.js` `hizOlc`: çubuğun boyu artık ekranın üst kenarına kadar; `HZ_EN` 2,5. Olağan yer yine %100.
+- Hızlı koşuda bir karedeki yol en çok .25 m'lik adımlara bölünür, her adımda çarpışma çözülür. 15 cm duvar, saniyede 10–60 kare: geçilmedi (`testler/v60/duvar114.cjs`).
+- `mac.js` `durumAl`: yayanın hız sınırı 9 → 16 m/sn (en yüksek koşu 5,6 × 2,5 = 14). Yan etkisi: değiştirilmiş bir istemci de bu hıza kadar fark edilmez.
+- Gerçek maç, gerçek dokunuş (`hiz114.cjs`, 896×414 ve 806×360): hızlı koşu 5,2 → 13,0 m/sn, sunucuyla sapma .03 m.
+- Telefonda ölçüm: Test edilmedi.
+- 59.0-2 (ayrı gelen kayıt: Ahu, Aysun ve hesaba bağlı seçim) üstüne birleştirildi; çakışma çıkmadı. Eğilme Ahu ve Aysun'da da ölçüldü: 22,9° / 27,5° / 31,5°. `sunucu/testler/karakter59.cjs` geçti.
+- Ahu ve Aysun modelleri ötekilerden ağır (yaklaşık 90 bin üçgen, 5,2 MB); telefondaki etkisi test edilmedi.
+- Kişisel karakterler gerçek sunucu ve iki oyuncuyla denendi (`testler/v60/sahip115.cjs`): Ali, Esma, Ahu, Aysun ayrı ayrı 8/8; yalnız sahibi görür ve seçer, sahte seçim askere döner, arkadaşı sahibini o karakterle görür. Sahip ID'leri depoda tutulmaz.
+- Merdiven, %250 hız: siper 112/112, karargâhta düşme yok. Karargâhın dar dönüşlerinde deneme oyuncusu bu hızda bazı yolları tamamlayamadı (%100 hızda tamamladı).
+
 ## v59 – Karakterler, düşman kıyafeti, bayrak, koşu hızı (2026-12-25)
 
 - Ali (`Ali`, eski kimlik `Erkek`), Esma (`Askim`), kız (`Elif`, adı Kobra) geri geldi; her birinin 1915 üniforması `asker59_*.bin` (üretici: `karakter_uretici/v59`). Sunucu eşlemesi `kar55.js`.
