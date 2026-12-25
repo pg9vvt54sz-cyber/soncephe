@@ -89,15 +89,51 @@ diffuseColor.rgb*=c;`); }; m.customProgramCacheKey = () => 'arazi' + ad + (D.TOU
   // 64 m kare: yakındaki gerçek ağaçlar (ayrıntı düzeyi geometri değiştirir)
   function agacKare(i, j) { const S = { }; A.doga(i, j, (t, x, z, yaw, s) => { if (t < 3) (S[TURAD[t]] ??= []).push([t, x, z, yaw, s]); }); const L = []; for (const k in S) { const im = new THREE.InstancedMesh(AG[k + '1'], MT.agac, S[k].length); S[k].forEach(([t, x, z, yaw, s], n) => { im.setMatrixAt(n, matris(t, x, z, yaw, s)); im.setColorAt(n, renk(t, x, z)); }); im.computeBoundingSphere(); im.userData.tur = k; im.receiveShadow = false; L.push(im); } return L; }
   // ------------------------------------------------------------ arazi parçası
-  // siperli kare: ağ bir karede, kesim sonraki karelerde (en çok 3 ms). Bitmediyse null
-  function araziAdim(x0, z0, adm, b) { if (!A.SP || adm > Math.max(4, A.B)) return araziBol(x0, z0, adm, b); const no = x0 + '|' + z0; let y = yari.get(no); if (!y) { const g = araziBol(x0, z0, adm, b); y = { g, k: siperKesKur(A.SP, x0, z0, b, g.attributes.position.array, g.attributes.normal.array, g.index.array, adm, D.TOUCH ? 1.6 : 1) }; if (yari.size > 12) yari.clear(); yari.set(no, y); return null; }
-    if (!y.k.adim(M.hizli ? 30 : 2.4)) return null; yari.delete(no); const { V, N, I } = y.k.sonuc, g = y.g; g.setAttribute('position', new THREE.BufferAttribute(V, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g; }
+  // Kuyruk her planlamada yenilenir. Yalnız aynı çözünürlükteki parçayı sürdür.
+  // Yeni ağ bitene kadar önceki arazi çizilmeye devam eder.
+  function araziAdim(x0, z0, adm, b) {
+    const no = x0 + '|' + z0;
+    let y = yari.get(no);
+    if (!y || y.adm !== adm) {
+      if (!y && yari.size >= 16) yari.delete(yari.keys().next().value);
+      y = { adm, is: parcaKur(x0, z0, adm, b) };
+      yari.set(no, y);
+    }
+    const r = y.is.next();
+    if (!r.done) return null;
+    yari.delete(no);
+    return r.value;
+  }
+  function* parcaKur(x0, z0, adm, b) {
+    const bol = D.TOUCH && !M.hizli && adm <= 4;
+    const g = yield* araziDilim(x0, z0, adm, b, bol);
+    if (A.SP && adm <= Math.max(4, A.B)) {
+      const k = siperKesKur(A.SP, x0, z0, b, g.attributes.position.array, g.attributes.normal.array, g.index.array, adm, D.TOUCH ? 1.6 : 1);
+      do { yield; } while (!k.adim(M.hizli ? 30 : bol ? 1.2 : 2.4));
+      const { V, N, I } = k.sonuc;
+      g.setAttribute('position', new THREE.BufferAttribute(V, 3));
+      g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+      g.setIndex(new THREE.BufferAttribute(I, 1));
+      g.computeBoundingSphere();
+    }
+    return adm < 3 ? yield* dortle(g, x0 + b / 2, z0 + b / 2, bol) : new THREE.Mesh(g, MT.arazi);
+  }
   // 2 m ızgaralı parça 33 bin üçgen: dört çeyreğe bölünür (köşe dizisi ortak), ekranın dışındaki çeyrekler çizilmez
-  function dortle(g, mx, mz) { const P = g.attributes.position.array, I = g.index.array, n = I.length, no = new Uint8Array(n / 3), say = [0, 0, 0, 0], K = [0, 1, 2, 3].map(() => new THREE.Box3()), o = new THREE.Group(); for (let i = 0; i < n; i += 3) { const a = I[i] * 3, q = (P[a] < mx ? 0 : 1) + (P[a + 2] < mz ? 0 : 2); no[i / 3] = q; say[q] += 3; }
-    const D4 = say.map(c => new I.constructor(c)), yer = [0, 0, 0, 0]; for (let i = 0; i < n; i += 3) { const q = no[i / 3]; for (let k = 0; k < 3; k++) { const v = I[i + k], a = v * 3; D4[q][yer[q]++] = v; K[q].expandByPoint(p3.set(P[a], P[a + 1], P[a + 2])); } }
+  function* dortle(g, mx, mz, bol) { const P = g.attributes.position.array, I = g.index.array, n = I.length, no = new Uint8Array(n / 3), say = [0, 0, 0, 0], K = [0, 1, 2, 3].map(() => new THREE.Box3()), o = new THREE.Group(); for (let i = 0; i < n; i += 3) { if (bol && i % 12288 === 0) yield; const a = I[i] * 3, q = (P[a] < mx ? 0 : 1) + (P[a + 2] < mz ? 0 : 2); no[i / 3] = q; say[q] += 3; }
+    const D4 = say.map(c => new I.constructor(c)), yer = [0, 0, 0, 0]; for (let i = 0; i < n; i += 3) { if (bol && i % 6144 === 0) yield; const q = no[i / 3]; for (let k = 0; k < 3; k++) { const v = I[i + k], a = v * 3; D4[q][yer[q]++] = v; K[q].expandByPoint(p3.set(P[a], P[a + 1], P[a + 2])); } }
     D4.forEach((ix, q) => { if (!ix.length) return; const h = new THREE.BufferGeometry(); for (const ad in g.attributes) h.setAttribute(ad, g.attributes[ad]); h.setIndex(new THREE.BufferAttribute(ix, 1)); h.boundingBox = K[q]; h.boundingSphere = K[q].getBoundingSphere(new THREE.Sphere()); const m = new THREE.Mesh(h, MT.arazi); m.receiveShadow = true; o.add(m); }); return o; }
   const parcaSil = o => o.traverse(q => q.geometry?.dispose());
-  function araziBol(x0, z0, adm, b) { const n = b / adm, w = n + 3, e = adm; let q = 0, V = new Float32Array(w * w * 3), N = new Float32Array(w * w * 3), I = new (w * w > 65535 ? Uint32Array : Uint16Array)((w - 1) * (w - 1) * 6); for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n + 1; i++) { const kn = i < 0 || j < 0 || i > n || j > n, x = x0 + kis(i, 0, n) * adm, z = z0 + kis(j, 0, n) * adm; let h = A.al(x, z); if (cek && Math.abs(x) <= 416 && Math.abs(z) <= 904) h -= .6; V[q] = x; V[q + 1] = h - (kn ? adm * .9 : 0); V[q + 2] = z; const nx = A.al(x - e, z) - A.al(x + e, z), nz = A.al(x, z - e) - A.al(x, z + e), l = Math.hypot(nx, 2 * e, nz); N[q] = nx / l; N[q + 1] = 2 * e / l; N[q + 2] = nz / l; q += 3; }
+  function araziBol(x0, z0, adm, b) { return araziDilim(x0, z0, adm, b, false).next().value; }
+  function* araziDilim(x0, z0, adm, b, bol) {
+    const n = b / adm, w = n + 3, e = adm;
+    // Bir örnek komşu normallerde tekrar kullanılır. Kenar eteği asıl kenarın normalini alır.
+    const H = bol ? new Float64Array(w * w) : null;
+    if (H) for (let j = -1; j <= n + 1; j++) {
+      if ((j & 7) === 0) yield;
+      for (let i = -1; i <= n + 1; i++) H[(j + 1) * w + i + 1] = A.al(x0 + i * adm, z0 + j * adm);
+    }
+    let q = 0, V = new Float32Array(w * w * 3), N = new Float32Array(w * w * 3), I = new (w * w > 65535 ? Uint32Array : Uint16Array)((w - 1) * (w - 1) * 6); for (let j = -1; j <= n + 1; j++) { if (bol && (j & 7) === 0) yield; for (let i = -1; i <= n + 1; i++) { const kn = i < 0 || j < 0 || i > n || j > n, x = x0 + kis(i, 0, n) * adm, z = z0 + kis(j, 0, n) * adm; const at = (kis(j, 0, n) + 1) * w + kis(i, 0, n) + 1; let h = H ? H[at] : A.al(x, z); if (cek && Math.abs(x) <= 416 && Math.abs(z) <= 904) h -= .6; V[q] = x; V[q + 1] = h - (kn ? adm * .9 : 0); V[q + 2] = z; const nx = H ? H[at - 1] - H[at + 1] : A.al(x - e, z) - A.al(x + e, z), nz = H ? H[at - w] - H[at + w] : A.al(x, z - e) - A.al(x, z + e), l = Math.hypot(nx, 2 * e, nz); N[q] = nx / l; N[q + 1] = 2 * e / l; N[q + 2] = nz / l; q += 3; } }
+    if (bol) yield;
     q = 0; for (let j = 0; j < w - 1; j++) for (let i = 0; i < w - 1; i++) { const a = j * w + i; I[q++] = a; I[q++] = a + w; I[q++] = a + 1; I[q++] = a + 1; I[q++] = a + w; I[q++] = a + w + 1; } if (adm <= A.B * 4 && b < A.W && tunelVar(A, x0, z0, b)) { const Vk = Array.from(V), Nk = Array.from(N), Ik = araziKes(A, Vk, Nk, I); V = new Float32Array(Vk); N = new Float32Array(Nk); I = new (Vk.length / 3 > 65535 ? Uint32Array : Uint16Array)(Ik); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(V, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); return g; }
   // ------------------------------------------------------------ yollar, köprüler, çitler
   function serit(L, g, tile, kaldir) { const V = [], U = [], N = [], I = []; let s = 0; L.forEach(([x, z], i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(L.length - 1, i + 1)], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; if (i) s += Math.hypot(x - L[i - 1][0], z - L[i - 1][1]); for (let k = 0; k <= 4; k++) { const t = (k / 4 - .5) * g, X = x - dz / l * t, Z = z + dx / l * t; V.push(X, A.al(X, Z) + kaldir, Z); U.push(k / 4, s / tile); N.push(0, 1, 0); } }); for (let i = 0; i < L.length - 1; i++) for (let k = 0; k < 4; k++) { const a = i * 5 + k; I.push(a, a + 1, a + 5, a + 1, a + 6, a + 5); } const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.Float32BufferAttribute(V, 3)); q.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); q.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); q.setIndex(I); return q; }
@@ -155,7 +191,7 @@ diffuseColor.rgb*=c;`); }; m.customProgramCacheKey = () => 'arazi' + ad + (D.TOU
   M.dolduk = () => is.length === 0; M.kuyruk = () => is.length;
   function plan(cx, cz, cy, far, hava) { is.length = 0; const uz = Math.min(far + 60, 2600), uzT = hava > 500 ? 0 : hava > 120 ? Math.min(uz, 900) : uz; havadanBak(hava); // arazi (yüksekte tek parça uzak arazi çizilir)
     const nB = Math.ceil(A.W / 256); let i0 = Math.max(0, Math.floor((cx - uzT + A.Y) / 256)), i1 = Math.min(nB - 1, Math.floor((cx + uzT + A.Y) / 256)), j0 = Math.max(0, Math.floor((cz - uzT + A.Y) / 256)), j1 = Math.min(nB - 1, Math.floor((cz + uzT + A.Y) / 256)); const gor = new Set(), B = A.B, ince = B < 3, y0 = ince ? (D.TOUCH ? 14 : 70) : B < 6 ? 170 : 420; /* 2 m ızgara (Çanakkale) yalnız dibimizde; siper 4 m ızgarada da kesilir */
-    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x0 = i * 256 - A.Y, z0 = j * 256 - A.Y, dd = Math.hypot(Math.max(x0 - cx, 0, cx - x0 - 256), Math.max(z0 - cz, 0, cz - z0 - 256), hava * .5); if (dd > uzT) continue; const k = i * 1000 + j, y1 = y0 < 420 && tunelVar(A, x0, z0, 256) ? 420 : y0, L = dd < y1 ? B : ince ? (dd < (D.TOUCH ? 165 : 230) ? 4 : /* siper 170 m'den sonra arazinin üstüne serilen şeritle çizilir */ dd < 1000 ? 8 : 16) : dd < 900 ? B * 2 : B * 4; gor.add(k); const b = bol.get(k); if (!b || (b.userData.L !== L && !(b.userData.L < L && dd < y1 + 60))) { if (!b && ince && L < 8) is.push([dd * .01 - 9, () => { if (bol.has(k)) return; const me = new THREE.Mesh(araziBol(x0, z0, 8, 256), MT.arazi); me.receiveShadow = true; me.userData.L = 8; bol.set(k, me); G.add(me); }]); /* uzağa taşınınca ayrıntılı parça bitene dek boşluk yerine kaba arazi */ is.push([b && !(ince && dd < 60 && b.userData.L > 4) ? 400 + dd : dd * .3, () => { const ag = araziAdim(x0, z0, L, 256); if (!ag) return 1; const e = bol.get(k), me = L < 3 ? dortle(ag, x0 + 128, z0 + 128) : new THREE.Mesh(ag, MT.arazi); me.receiveShadow = true; me.userData.L = L; if (e) { G.remove(e); parcaSil(e); } bol.set(k, me); G.add(me); }]); } if (b) b.visible = true; }
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x0 = i * 256 - A.Y, z0 = j * 256 - A.Y, dd = Math.hypot(Math.max(x0 - cx, 0, cx - x0 - 256), Math.max(z0 - cz, 0, cz - z0 - 256), hava * .5); if (dd > uzT) continue; const k = i * 1000 + j, y1 = y0 < 420 && tunelVar(A, x0, z0, 256) ? 420 : y0, L = dd < y1 ? B : ince ? (dd < (D.TOUCH ? 165 : 230) ? 4 : /* siper 170 m'den sonra arazinin üstüne serilen şeritle çizilir */ dd < 1000 ? 8 : 16) : dd < 900 ? B * 2 : B * 4; gor.add(k); const b = bol.get(k); if (!b || (b.userData.L !== L && !(b.userData.L < L && dd < y1 + 60))) { if (!b && ince && L < 8) is.push([dd * .01 - 9, () => { if (bol.has(k)) return; const me = new THREE.Mesh(araziBol(x0, z0, 8, 256), MT.arazi); me.receiveShadow = true; me.userData.L = 8; bol.set(k, me); G.add(me); }]); /* uzağa taşınınca ayrıntılı parça bitene dek boşluk yerine kaba arazi */ is.push([b && !(ince && dd < 60 && b.userData.L > 4) ? 400 + dd : dd * .3, () => { const me = araziAdim(x0, z0, L, 256); if (!me) return 1; const e = bol.get(k); me.receiveShadow = true; me.userData.L = L; if (e) { G.remove(e); parcaSil(e); } bol.set(k, me); G.add(me); }]); } if (b) b.visible = true; }
     for (const [k, b] of bol) if (!gor.has(k)) { const x0 = Math.floor(k / 1000) * 256 - A.Y, z0 = k % 1000 * 256 - A.Y; b.visible = false; if (Math.hypot(x0 + 128 - cx, z0 + 128 - cz) > uz + 700) { G.remove(b); parcaSil(b); bol.delete(k); } }
     // ağaç blokları
     const uzA = Math.min(uz, 1700); for (const [B2, on2, ur, kurr] of [[BL, 'p', uzA, panoBlok], [BK, 'k', hava > 60 ? 0 : Math.min(300, uz), kucukBlok]]) { const n = Math.ceil(A.W / B2); for (let j = Math.max(0, Math.floor((cz - ur + A.Y) / B2)); j <= Math.min(n - 1, Math.floor((cz + ur + A.Y) / B2)); j++) for (let i = Math.max(0, Math.floor((cx - ur + A.Y) / B2)); i <= Math.min(n - 1, Math.floor((cx + ur + A.Y) / B2)); i++) { const x0 = i * B2 - A.Y, z0 = j * B2 - A.Y, dd = Math.hypot(Math.max(x0 - cx, 0, cx - x0 - B2), Math.max(z0 - cz, 0, cz - z0 - B2)); const k = on2 + i + '|' + j; if (dd <= ur && !blok.has(k)) is.push([60 + dd, () => { let o; if (kurr === kucukBlok) { let it = yapim.get(k); if (!it) yapim.set(k, it = kurr(i, j)); const t0 = performance.now(), sn = M.hizli ? 8 : 1.4; let r; do r = it.next(); while (!r.done && performance.now() - t0 < sn); if (!r.done) return 1; yapim.delete(k); o = r.value; } else o = kurr(i, j); blok.set(k, { o, x0, z0, B: B2, ur }); if (o) G.add(o); }]); } }

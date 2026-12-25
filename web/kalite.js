@@ -23,6 +23,7 @@ export class Kalite {
   constructor(uygula, detay) { this.uygula = uygula; this.detay = detay;
     this.sifirla(false); }
   sifirla(cagir = true) {
+    this.inisSn = 0;
     this.koruma = false;
     this.zorSn = this.iyiSn = 0;
     this.yuk = this.dar = this.rahat = 0;
@@ -56,19 +57,34 @@ export class Kalite {
     this.altT += sure; this.altN += fps * sure; if (this.altT < PENCERE * UST_N) return false;
     this.ust = { fps: this.altN / this.altT, t: 0, n: 0, k: 0 }; this.gec(SON - 1); return true;
   }
-  // Yarı hızın da bir kare bütçesi var. Ölçümü sürdür, 30/30'u 60 FPS için boş kapasite sayma.
-  mobilOlc(fps, hedef, sure, yari, isi) {
-    const esik = Math.min(30, hedef);
-    this.zorSn = fps < esik * .88 ? this.zorSn + sure : 0;
-    if (!this.koruma && (isi >= 2 || this.zorSn >= 3 || fps < esik * .60)) {
+  koru() {
+    if (!this.detay || this.koruma) return;
       this.koruma = true;
       this.yari();
       this.kilit = this.dnmBek = 0;
       this.yuk = 2;
       this.detay(2);
       if (this.i !== SON) this.gec(SON);
+  }
+  // Yere varmadan yükü azalt. İnişin ilk altı saniyesinde ayrıntı geri açılmaz.
+  iniseHazir() {
+    if (!this.detay) return;
+    this.koru();
+    this.inisSn = 6;
+    this.iyiSn = 0;
+  }
+  // Yarı hızın da bir kare bütçesi var. Ölçümü sürdür, 30/30'u 60 FPS için boş kapasite sayma.
+  mobilOlc(fps, hedef, sure, yari, isi) {
+    const esik = Math.min(30, hedef);
+    this.zorSn = fps < esik * .88 ? this.zorSn + sure : 0;
+    if (!this.koruma && (isi >= 2 || this.zorSn >= 3 || fps < esik * .60)) {
+      this.koru();
     }
     if (this.koruma) {
+      if (this.inisSn > 0) {
+        this.inisSn = Math.max(0, this.inisSn - sure);
+        return true;
+      }
       // Gölge açılıp kapanmasın. Isı düştükten sonra kesintisiz iyi ölçüm bekle.
       this.iyiSn = !isi && fps >= hedef * .95 ? this.iyiSn + sure : 0;
       if (this.iyiSn >= 12) {
@@ -141,3 +157,23 @@ export class Tempo {
 
 // Lobi: sahne dururken boşuna 60 kare çizilmez. Dokunurken, karakter dönerken ve sayfa geçişinde seçilen hız; duran sahnede 30; sahneyi bütünüyle örten sayfada saniyede 4. duran: profil garajı; yalnız silahlar hafifçe salınır, 15 kare yeter.
 export const lobiHizi = (cap, bosSn, ortulu, duran = false) => duran && bosSn > 2.5 ? Math.min(cap, 15) : ortulu ? (bosSn > .6 ? 4 : Math.min(cap, 30)) : bosSn > 2.5 ? Math.min(cap, 30) : cap;
+
+// Maç başından beri en uzun kare aralığı (ms). Donma bittikten sonraki karede
+// de ölçülür. Arka planda geçirilen süreyi donma olarak raporlama.
+export class InisOlcum {
+  constructor() { this.sifirla(); }
+  sifirla() { this.once = ''; this.son = 0; this.yerde = 0; this.ms = {}; }
+  ara() { this.once = ''; this.son = 0; }
+  kare(t, durum, parasut) {
+    const hava = durum === 'air';
+    const indi = durum === 'ground' && (this.once === 'atMs' || this.once === 'parMs');
+    if (indi) this.yerde = t + 15000;
+    const faz = hava ? (parasut ? 'parMs' : 'atMs') : durum === 'ucak' ? 'ucMs' : t < this.yerde ? 'inMs' : '';
+    if (this.once && t > this.son) {
+      const k = indi ? 'inMs' : this.once;
+      this.ms[k] = Math.max(this.ms[k] || 0, Math.min(600000, Math.round(t - this.son)));
+    }
+    this.son = t;
+    this.once = faz;
+  }
+}

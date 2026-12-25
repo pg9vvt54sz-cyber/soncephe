@@ -40,3 +40,35 @@ for (const yol of ['web', 'Gelistirme/WebOyun']) {
   assert.equal(kalite.koruma, false);
   console.log(yol, 'mobil koruma testi geçti');
 }
+
+for (const yol of ['web', 'Gelistirme/WebOyun']) {
+  const kod = readFileSync(new URL('../' + yol + '/kalite.js', import.meta.url));
+  const { Kalite, InisOlcum } = await import('data:text/javascript;base64,' + kod.toString('base64'));
+  const k = new Kalite(() => {}, () => {});
+  const pc = new Kalite(() => {});
+  pc.iniseHazir();
+  assert.equal(pc.koruma, false);
+  for (let i = 0; i < 1200; i++) {
+    k.iniseHazir();
+    k.kare(1 / 60, 60, 8);
+  }
+  assert.equal(k.koruma, true);
+  assert.equal(k.yuk, 2);
+  for (let i = 0; i < 300; i++) k.kare(1 / 60, 60, 8);
+  assert.equal(k.koruma, true);
+  for (let i = 0; i < 1200; i++) k.kare(1 / 60, 60, 8);
+  assert.equal(k.koruma, false);
+  const iz = new InisOlcum();
+  iz.kare(100, 'ucak', false);
+  iz.kare(125, 'air', false);
+  iz.kare(160, 'air', true);
+  iz.kare(210, 'air', true);
+  iz.kare(2410, 'ground', false);
+  iz.kare(2450, 'ground', false);
+  iz.ara();
+  iz.kare(25000, 'ground', false);
+  assert.deepEqual(iz.ms, { ucMs: 25, atMs: 35, parMs: 50, inMs: 2200 });
+  iz.sifirla();
+  assert.deepEqual(iz.ms, {});
+  console.log(yol, 'iniş ve donma ölçümü geçti');
+}
