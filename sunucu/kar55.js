@@ -1,6 +1,24 @@
 // SON CEPHE – geçerli karakterler (telefondaki karakterler.js ile aynı). Kalkan karakteri seçmiş olan hesap askere geçer; kayıt silinmez.
 'use strict';
-const KARLAR = new Set(['Can', 'Elif', 'Ali', 'Askim']);
-const karTemiz = k => k === 'Erkek' ? 'Ali' : KARLAR.has(k) ? k : 'Can';
+// Yalnız sunucu bilir. Girişte doğrulanan hesap kimliği kullanılır.
+// Yetki dosyası yoksa dört kişisel karakter de seçime kapalıdır.
+const path = require('node:path'), fs = require('node:fs');
+const dosya = path.resolve(process.env.DATA_DIR || path.join(__dirname,'veri'),'karakter-sahipleri.json');
+const genel = new Set(['Can','Elif']), sahipler = new Map();
+if (fs.existsSync(dosya)) {
+  const izin = JSON.parse(fs.readFileSync(dosya,'utf8'));
+  for (const ad of ['Ali','Askim','Ahu','Aysun']) {
+    const id = izin[ad];
+    if (typeof id !== 'string' || !/^[1-9][0-9]{8}$/.test(id) || sahipler.has(id))
+      throw Error('Eksik veya yinelenen karakter kimliği: '+ad);
+    sahipler.set(id, ad);
+  }
+}
+const ozelKar = gid => sahipler.get(String(gid)) || '';
+function karTemiz(k, gid) {
+  if (k === 'Erkek') k = 'Ali';
+  if (k === 'Esma') k = 'Askim';
+  return genel.has(k) || (k && k === ozelKar(gid)) ? k : 'Can';
+}
 const fotoTemiz = f => typeof f === 'string' ? f.replace(/foto_erkek\./, 'foto_ali.').replace(/foto_(mert|can)\./, 'foto_asker.') : '';
-module.exports = { karTemiz, fotoTemiz };
+module.exports = { karTemiz, fotoTemiz, ozelKar };

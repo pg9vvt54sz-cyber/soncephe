@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let argon = null, bcrypt = null; try { argon = require('@node-rs/argon2'); } catch { try { bcrypt = require('bcryptjs'); } catch {} }
 
+const KAR55 = require('./kar55.js');
 const KDM = require('./kademe.js'), RNK = require('./rank.js'), { eskiHak } = require('./sans.js');
 const AD_RE = /^[A-Za-z0-9_]{3,20}$/, ERISIM_SN = 900, OTURUM_MS = 180 * 86400000, OTURUM_SAY = 8, PROF_BOY = 32768;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
@@ -48,7 +49,10 @@ class Hesaplar {
     this.tasi(path.join(veri, 'hesaplar.json')); this.zar = setInterval(() => this.yaz(), 1000); this.zar.unref?.();
     this.sahte = null; parolaYaz(rast(8)).then(h => { this.sahte = h; }, () => {}); // var olmayan hesapta da aynı süre harcansın
   }
-  dizin(a) { if (a.prof) { adDuzelt(a.prof); a.prof.kp = sayi(a.prof.kp); a.prof.kpEn = Math.max(sayi(a.prof.kpEn), a.prof.kp); } /* kademeden önceki kayıtlar 0 puandan başlar */ this.ad.set(a.ad.toLowerCase(), a); this.gid.set(a.gid, a); this.uid.set(a.uid, a); if (a.eskiTok) this.eski.set(a.eskiTok, a); a.oturum ||= []; }
+  dizin(a) { if (a.prof) {
+      const secim = KAR55.karTemiz(a.prof.char, a.gid);
+      if (a.prof.char !== secim) { a.prof.char = secim; this.kirli.add(a); }
+      adDuzelt(a.prof); a.prof.kp = sayi(a.prof.kp); a.prof.kpEn = Math.max(sayi(a.prof.kpEn), a.prof.kp); } /* kademeden önceki kayıtlar 0 puandan başlar */ this.ad.set(a.ad.toLowerCase(), a); this.gid.set(a.gid, a); this.uid.set(a.uid, a); if (a.eskiTok) this.eski.set(a.eskiTok, a); a.oturum ||= []; }
   // v21 hesaplar.json → hesap başına dosya. Eski dosya yedek olarak kalır.
   tasi(f) { let e; try { e = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return; } let n = 0;
     for (const k in e) { const v = e[k]; if (!v || !v.tok || this.ad.has(k)) continue; let uid = uidOf(v.tok), g = gidOf(uid); if (this.gid.has(g)) { uid = this.bosUid(); g = gidOf(uid); }
@@ -81,7 +85,7 @@ class Hesaplar {
   oturumBul(yt) { if (typeof yt !== 'string' || !/^\d{9}\.[0-9a-f]{16}\.[0-9a-f]{64}$/.test(yt)) return null; const [g, s, y] = yt.split('.'), a = this.gid.get(g), o = a?.oturum.find(o => o.s === s); return o ? { a, o, h: sha(y), n: this.yenSira(g, s, y) } : null; }
   yenGecer({ o, h, n }) { return n ? n >= (o.k || 0) || n === o.k - 1 && Date.now() - o.dt < 60000 : !!o.h && (esit(h, o.h) || !!o.oh && esit(h, o.oh)); } // n = 0: v30 ve öncesinin anahtarı; yenisi kullanılana kadar geçer
   oturumSil(a, sid) { a.oturum = a.oturum.filter(o => o.s !== sid); this.yazSimdi(a); this.kapandi(sid); }
-  ozet(a) { this.rk?.al(a); if (KDM.ortakGoc(a.prof, this.ozelMi?.(a.gid))) this.kirli.add(a); return { ad: a.ad, id: a.gid, prof: a.prof || null, kurtarma: !!a.kurtar }; }
+  ozet(a) { this.rk?.al(a); if (KDM.ortakGoc(a.prof, this.ozelMi?.(a.gid))) this.kirli.add(a); return { ad: a.ad, id: a.gid, ozelKar: KAR55.ozelKar(a.gid), prof: a.prof || null, kurtarma: !!a.kurtar }; }
   // ---- HTTP uçları: { kod, gövde }
   async kayit(b, ip) { const ad = String(b.ad || ''), pw = String(b.sifre || '');
     if (!AD_RE.test(ad)) return [400, { hata: 'ad', msj: 'Kullanıcı adı 3-20 karakter olmalı: harf, rakam ve _' }]; if (/^\d+$/.test(ad)) return [400, { hata: 'ad', msj: 'Kullanıcı adında en az bir harf olmalı' }];
@@ -115,7 +119,7 @@ class Hesaplar {
     if (pw.length < 6 || pw.length > 72) return [400, { hata: 'sifre', msj: 'Yeni şifre 6-72 karakter olmalı' }]; if (!a?.kurtar || !esit(sha('kurtar:' + a.gid + ':' + kod), a.kurtar)) { this.art(h, 3600000); this.art('r' + ip, 3600000); return [401, { hata: 'kod', msj: 'Kullanıcı adı veya kurtarma kodu hatalı' }]; }
     const ban = this.banYanit(a, 403); if (ban) return ban; a.kurtar = null; a.hash = await parolaYaz(pw); delete a.salt; for (const o of [...a.oturum]) this.oturumSil(a, o.s); return [200, { ...this.oturumAc(a, b.cihaz), hesap: this.ozet(a) }]; }
   // ---- oyun içi
-  profYaz(a, p) { if (!profGecer(p)) return false; a.prof = profBirlestir(a.prof, p); (this.rk || RNK.YALIN).yansit(a); KDM.temizle(a.prof, this.ozelMi?.(a.gid)); // kilitli desen, sandık ya da çerçeve yazılamaz
+  profYaz(a, p) { if (!profGecer(p)) return false; a.prof = profBirlestir(a.prof, p); a.prof.char = KAR55.karTemiz(a.prof.char, a.gid); (this.rk || RNK.YALIN).yansit(a); KDM.temizle(a.prof, this.ozelMi?.(a.gid)); // kilitli desen, sandık ya da çerçeve yazılamaz
     a.t = Date.now(); this.kirli.add(a); return true; }
   // maç sonucu: tek doğru kaynak maç sunucusu
   macYaz(a, s) { const p = a.prof ||= {}; if (s.oda) { /* özel oda: istatistik, deneyim ve rütbe değişmez; yalnız geçmişe yazılır */ s.xp = 0; delete s.ol; delete s.gd; p.history = [{ d: s.d, place: s.place, kills: s.kills, z: 0, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: 0, won: s.won, ber: s.ber, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b, hr: s.hr, oda: 1 }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); a.t = Date.now(); this.kirli.add(a); return p; } for (const k of SAYAC) p[k] = sayi(p[k]); p.matches++; if (s.won) p.wins++; else if (!s.ber) p.deaths++; p.kills += s.kills; p.dmg += Math.round(s.dmg); p.time += Math.round(s.surv); p.best = Math.max(p.best, s.kills); xpYaz(p, topXp(p) + s.xp); (this.rk || RNK.YALIN).mac(a, s); p.history = [{ d: s.d, place: s.place, kills: s.kills, z: s.z, dmg: Math.round(s.dmg), surv: Math.round(s.surv), xp: s.xp, won: s.won, ber: s.ber, boy: s.boy, takim: s.takim, kisi: s.kisi, kal: s.kal, g: s.g, b: s.b, kp: s.kp1, kpd: s.kpd, kn: s.kn1, rm: s.rm, hr: s.hr }, ...(Array.isArray(p.history) ? p.history : [])].slice(0, 20); p.sv = Date.now(); a.t = Date.now(); this.kirli.add(a); return p; }

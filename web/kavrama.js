@@ -11,6 +11,12 @@ import { uygula as yumrukUygula } from './yumruk.js'; import { uygula as bombaUy
 import { salinim, basCevir, dikGovde, egilGovde } from './salin.js';
 export { SILAH, KAR, EL };
 KAR.Ali = KAR.Erkek; for (const T of [EL, TUT]) for (const k of Object.keys(T)) if (k.startsWith('Erkek|')) T['Ali' + k.slice(5)] = T[k]; // Ali'nin gövdesi, ölçülerin alındığı Erkek gövdesidir
+// Aynı Tripo iskeleti ve aynı silahlar. Kol uzunluğunu kur() modelden ölçer.
+for (const ad of ['Ahu', 'Aysun']) {
+  KAR[ad] = KAR.Askim;
+  for (const tablo of [EL,TUT]) for (const anahtar of Object.keys(tablo))
+    if (anahtar.startsWith('Askim|')) tablo[ad + anahtar.slice(5)] = tablo[anahtar];
+}
 export { dondur, kolIK, dirsek }; // araç oturma pozu (arac.js) aynı yardımcıları kullanır
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, ease = (dt, r) => 1 - Math.exp(-dt * r);

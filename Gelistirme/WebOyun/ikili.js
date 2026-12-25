@@ -4,7 +4,7 @@
 // KTX2 dokular ekran kartında da sıkışık kalır (RGBA'nın 1/4–1/8'i). Çözücüler yalnız gerektiğinde yüklenir, iş bitince işçileriyle birlikte bellekten çıkar.
 import * as BY from './boyut.js';
 export const UZANTI = BY.BICIM === 'glb' ? '.glb' : '.json';
-export const modelYol = ad => 'mj/' + ad + UZANTI;
+export const modelYol = ad => 'mj/' + ad + (ad === 'Ahu' || ad === 'Aysun' ? '.glb' : UZANTI);
 const ikiliMi = u => u[0] === 0x67 && u[1] === 0x6C && u[2] === 0x54 && u[3] === 0x46; // "glTF"
 let mesh = null, ktx = null, acik = 0, z = 0;
 const gerekli = u => { const n = u[12] | u[13] << 8 | u[14] << 16 | u[15] << 24, s = new TextDecoder().decode(u.subarray(20, 20 + n)); return [s.includes('EXT_meshopt_compression'), s.includes('KHR_texture_basisu')]; };

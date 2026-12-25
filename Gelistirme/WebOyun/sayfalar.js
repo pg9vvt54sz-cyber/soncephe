@@ -2,7 +2,7 @@
 // Karakter önizlemesi lobideki gerçek zamanlı 3B sahnedir; sayfa yalnız kamerayı kaydırır.
 import { garajKur } from './garaj.js';
 import { KATALOG, KATEGORI, BOLGE, sahipMi, silahKatalogu, giyerMi } from './kiyafet.js';
-import { KARLAR, sivilMi } from './karakterler.js';
+import { KARLAR, sivilMi, secilebilir } from './karakterler.js';
 import { nok } from './yatay.js';
 import * as KD from './kademe.js';
 import * as DS from './desen.js';
@@ -93,8 +93,8 @@ export function sayfalarKur(C) {
   const ozAcik2 = k => !!DS.KASA[k] && acikD(DS.KASA[k].sart);
   // ---------------------------------------------------------------- karakter
   const KAR = Object.entries(KARLAR).map(([k, v]) => [k, v.ad, v.acik, v.im]);
-  function karakter() { kabuk('char', 'KARAKTER', '', `<div class="karSag"><div class="karL kay">${KAR.map(([k, n, a, im]) => `<button class="kar ${prof.char === k ? 'sec' : ''}" data-c="${k}"><img src="img/esya/kar_${im}.webp" alt=""><span><b>${n}</b><small>${a}</small></span><i>${prof.char === k ? '✓ SEÇİLİ' : 'SEÇ'}</i></button>`).join('')}</div><p class="not">Karakterini parmağınla çevir, iki parmakla ya da + / − ile yakınlaştır. Seçim lobiye hemen yansır.</p></div>`, 'onz');
-    bak({ cx: 0.27 }); for (const b of qa('[data-c]')) b.onclick = () => { if (prof.char !== b.dataset.c) { prof.char = b.dataset.c; C.kaydet(); C.karakterDegis(); } karakter(); }; }
+  function karakter() { kabuk('char', 'KARAKTER', '', `<div class="karSag"><div class="karL kay">${KAR.filter(([k]) => secilebilir(k)).map(([k, n, a, im]) => `<button class="kar ${prof.char === k ? 'sec' : ''}" data-c="${k}"><img src="img/esya/kar_${im}.webp" alt=""><span><b>${n}</b><small>${a}</small></span><i>${prof.char === k ? '✓ SEÇİLİ' : 'SEÇ'}</i></button>`).join('')}</div><p class="not">Karakterini parmağınla çevir, iki parmakla ya da + / − ile yakınlaştır. Seçim lobiye hemen yansır.</p></div>`, 'onz');
+    bak({ cx: 0.27 }); for (const b of qa('[data-c]')) b.onclick = () => { if (!secilebilir(b.dataset.c)) return; if (prof.char !== b.dataset.c) { prof.char = b.dataset.c; C.kaydet(); C.karakterDegis(); } karakter(); }; }
   // ---------------------------------------------------------------- profil
   const FOTO = [['img/avatar.jpg', 'Komutan'], ['img/esya/foto_asker.webp', 'Asker'], ['img/esya/foto_elif.webp', 'Kobra'], ['img/esya/foto_ali.webp', 'Ali'], ['img/esya/foto_askim.webp', 'Esma'], ['img/ikon192.png', 'Arma']];
   let adT = 0; // ad kutusundaki yazıyı kaydeder; sesli=false iken bildirim çıkarmaz
