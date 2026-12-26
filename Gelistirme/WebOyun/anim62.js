@@ -59,7 +59,9 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
       E.g = null; E.s = undefined;
       if (!ALI69[ad].v) return ver(ad);
       const v = r.aliHiz ?? (Math.abs(hiz) * r.natSpeed(n) || r.sl?.v || r.natSpeed(ad));
-      const geri = n === 'Crouch_Walk_B' || n === 'Prone_Crawl_F' && (r.aliGeri ?? hiz < 0);
+      let g = r.aliGeri; if (g === undefined && n === 'Prone_Crawl_F') { // (80) rakip ve takım arkadaşı: geri sürünme yer değiştirmeden anlaşılır, ağa ek veri gitmez
+        const p = r.root.position, dx = p.x - E.x, dz = p.z - E.zz, l = Math.hypot(dx, dz), y = r.root.rotation.y + (r.legYaw || 0); E.x = p.x; E.zz = p.z; if (l > 1e-4 && l < .5) E.f += clamp((dx * Math.sin(y) + dz * Math.cos(y)) / l - E.f, -.16, .16); g = E.geri = E.f < (E.geri ? -.28 : -.5); }
+      const geri = n === 'Crouch_Walk_B' || n === 'Prone_Crawl_F' && (g ?? hiz < 0);
       const h = (geri ? -1 : 1) * v / (r.natSpeed(ad) || 1); return ver(ad, n === 'Prone_Crawl_F' ? h : adimSik(r, h, r.clips[ad].duration));
     }
   }
