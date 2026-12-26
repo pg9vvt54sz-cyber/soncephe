@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Motordan bağımsız Ali kural testleri, Unity Editor olmadan: SC_IS=(derle.py klasörü) NUNIT=(nunit.framework.dll) ALI_ROOT=(Assets/AliCharacter tam yolu) dotnet run  -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>9.0</LangVersion><Nullable>disable</Nullable><EnableDefaultCompileItems>false</EnableDefaultCompileItems><InvariantGlobalization>true</InvariantGlobalization>
+    <OutputPath>$(SC_IS)/alitest/bin/</OutputPath><Ali>../../Unity/Assets/AliCharacter</Ali></PropertyGroup>
+  <ItemGroup><Compile Include="Calistir.cs;$(Ali)/Scripts/Logic/*.cs;$(Ali)/Tests/Logic/*.cs" /><Reference Include="nunit.framework"><HintPath>$(NUNIT)</HintPath></Reference></ItemGroup>
+</Project>

@@ -5,7 +5,8 @@
 #      'Editor/Data/NetCoreRuntime/*' 'Editor/Data/DotNetSdkRoslyn/*' 'Editor/Data/Resources/PackageManager/*.tgz*' \
 #      'Editor/Data/Resources/PackageManager/BuiltInPackages/*.cs' '*BuiltInPackages/*.asmdef' '*BuiltInPackages/*package.json' '*BuiltInPackages/*.dll'
 # 3) python3 derle.py editor SonCephe.Runtime SonCephe.Editor SonCephe.Tests.Editor
-#    python3 derle.py android SonCephe.Runtime ; python3 derle.py ios SonCephe.Runtime
+#    python3 derle.py editor AliCharacter.Editor AliCharacter.Tests.Logic AliCharacter.Tests.Editor AliCharacter.Tests.Play
+#    python3 derle.py android SonCephe.Runtime AliCharacter.Runtime ; python3 derle.py ios SonCephe.Runtime
 import sys,os,json,glob,re,subprocess,tarfile,concurrent.futures as cf
 S=os.environ.get('SC_IS','/tmp/sc_derle').rstrip('/')+'/'; D=S+'ed/Editor/Data/'; PM=D+'Resources/PackageManager/'; OUT=S+'out/'
 P=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../Unity/Assets/SonCephe'))+'/'
@@ -20,7 +21,8 @@ for r in roots:
         if '~' in f: continue
         j=json.load(open(f,encoding='utf-8-sig')); A[j['name']]=(f,j)
         if os.path.exists(f+'.meta'): G[re.search(r'guid: (\w+)',open(f+'.meta').read())[1]]=j['name']
-for f in glob.glob(P+'Scripts/*/*.asmdef')+glob.glob(P+'Tests/*/*.asmdef'): j=json.load(open(f)); A[j['name']]=(f,j)
+ALI=P.replace('SonCephe/','AliCharacter/'); BIZ=('SonCephe','AliCharacter')
+for f in glob.glob(P+'Scripts/*/*.asmdef')+glob.glob(P+'Tests/*/*.asmdef')+glob.glob(ALI+'**/*.asmdef',recursive=True): j=json.load(open(f)); A[j['name']]=(f,j)
 dirs={os.path.dirname(f):n for n,(f,j) in A.items()}
 def srcs(n):
     b=os.path.dirname(A[n][0]); o=[]
@@ -66,7 +68,7 @@ G.update({'df380645f10b7bc4b97d4f5eb6303d95':C,'75469ad4d38634e559750d17036d5f7c
 RR={}
 def one(n,plat):
     j=A[n][1]; out=f'{OUT}{plat}/{n}.dll'
-    if n.startswith('SonCephe') or not os.path.exists(out):
+    if n.startswith(BIZ) or not os.path.exists(out):
         seen=set(); st=deps(n)
         while st:
             x=st.pop()
@@ -80,9 +82,9 @@ def one(n,plat):
         r=subprocess.run([D+'NetCoreRuntime/dotnet',D+'DotNetSdkRoslyn/csc.dll','-noconfig','@'+rsp],capture_output=True,text=True)
         o=r.stdout+r.stderr; er=sorted(set(l for l in o.splitlines() if ' error ' in l or l.startswith('error'))); wr=[l for l in o.splitlines() if ' warning ' in l]
         print(f'{plat:8s}{n:45s} {"TAMAM" if r.returncode==0 else "HATA"} hata {len(er)} uyarı {len(wr)} dosya {len(srcs(n))}',flush=True)
-        for l in er[:12 if n.startswith("SonCephe") else 5]: print('   ',l.replace(P,'')[:300])
-        if n.startswith('SonCephe'): 
-            for l in wr[:6]: print('    u',l.replace(P,'')[:220])
+        for l in er[:12 if n.startswith(BIZ) else 5]: print('   ',l.replace(P,'').replace(ALI,'')[:300])
+        if n.startswith(BIZ): 
+            for l in wr[:6]: print('    u',l.replace(P,'').replace(ALI,'')[:220])
 def plan(T,plat):
     done=set(); lvl=[]
     need=set(); st=list(T)
