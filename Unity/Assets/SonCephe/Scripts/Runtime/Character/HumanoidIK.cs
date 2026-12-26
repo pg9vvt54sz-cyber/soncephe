@@ -77,7 +77,13 @@ namespace SonCephe.Character
             float targetPelvis = 0f;
             AliMovement ali = m_Motor != null ? m_Motor.ali : null;
             if (ali != null) AliWeights(ali, dt);
-            if (m_FootWeight > 0.001f)
+            if (footIK && lodFootIK && m_Motor != null && m_Motor.IsAliClimb)
+            {
+                // Kök yolunu değiştirmeden yalnızca yüzeye giren tabanı kaldır.
+                ClimbFoot(AvatarIKGoal.LeftFoot, root.up, m_Animator.leftFeetBottomHeight);
+                ClimbFoot(AvatarIKGoal.RightFoot, root.up, m_Animator.rightFeetBottomHeight);
+            }
+            else if (m_FootWeight > 0.001f)
             {
                 float l = SolveFoot(AvatarIKGoal.LeftFoot, root, ali, dt, out bool hitL);
                 float r = SolveFoot(AvatarIKGoal.RightFoot, root, ali, dt, out bool hitR);
@@ -171,6 +177,22 @@ namespace SonCephe.Character
             }
             m_AliToe[foot] = Mathf.LerpAngle(m_AliToe[foot], target, 1f - Mathf.Exp(-12f * dt));
             return m_AliToe[foot] * m_AliCrouch * (1f - ali.crouchRun);
+        }
+
+        void ClimbFoot(AvatarIKGoal goal, Vector3 up, float sole)
+        {
+            Vector3 foot = m_Animator.GetIKPosition(goal);
+            Vector3 bottom = foot - up * sole;
+            float weight = 0f;
+            if (Physics.Raycast(bottom + up * 0.22f, -up, out var hit, 0.24f,
+                SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore) && Vector3.Dot(up, hit.normal) > 0.65f)
+            {
+                float lift = Mathf.Clamp(Vector3.Dot(hit.point - bottom, up), 0f, 0.16f);
+                m_Animator.SetIKPosition(goal, foot + up * lift);
+                weight = Mathf.SmoothStep(0f, 1f, lift / 0.025f);
+            }
+            m_Animator.SetIKPositionWeight(goal, weight);
+            m_Animator.SetIKRotationWeight(goal, 0f);
         }
 
         bool m_ClimbHands;

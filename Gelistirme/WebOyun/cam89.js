@@ -31,4 +31,13 @@ export function camKur(C) { // C: grup, camera, play, player, state, botlar, MC,
     if (kirli || Math.abs(g.x - cx) + Math.abs(g.y - cy) + Math.abs(g.z - cz) > 4) liste();
     if (PR.length || prc.count) { let n = 0; for (let i = PR.length - 1; i >= 0; i--) { const q = PR[i]; q.t += dt; if (q.t > 5) { PR.splice(i, 1); continue; } if (q.yer === null || q.t < .1) q.yer = C.groundAt(q.x, q.z, q.y0 - .2) + .012; if (q.y > q.yer) { q.vy -= 9.8 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.a += q.da * dt; q.b += q.db * dt; if (q.y <= q.yer) { q.y = q.yer; q.a = PI / 2; q.yatik = 1; } } const k = q.s * Math.min(1, (5 - q.t) * 2); prc.setMatrixAt(n++, m4.compose(p.set(q.x, q.y, q.z), new THREE.Quaternion().setFromEuler(eu.set(q.a, q.yatik ? 0 : q.b, q.yatik ? q.b : 0)), s.set(k, k, k))); } prc.count = n; prc.visible = n > 0; prc.instanceMatrix.needsUpdate = true; }
     X.olcu.ms += (performance.now() - t0 - X.olcu.ms) * .05; };
+  // Ali geçişe başlamadan önce pencere düzlemini kontrol et. Kırık cam yolu kesmez.
+  X.kapali = ([a, , m, b]) => {
+    if (!X.acik) return false;
+    let engel = false;
+    yakin(izg, m.x, m.z, 3, c => {
+      if (!K[c.i] && keser(c, a.x, m.y + .42, a.z, b.x, m.y + .42, b.z, .16) >= 0) engel = true;
+    });
+    return engel;
+  };
   X.kirikMi = i => !!K[i]; return X; }
