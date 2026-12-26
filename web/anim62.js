@@ -2,7 +2,7 @@
 // Oyundaki mantıksal adlar (rig.curName: Walk_F, Run_F, Prone_Idle…) aynı kalır: ağ, ses ve isabet kutusu eskisi gibi çalışır; hangi kaydın oynayacağını yalnız burası seçer.
 // Oyuncu, takım arkadaşı, rakip ve bot aynı seçiciden geçer. S_ silahlı, B_ silahsız, E_ eğilmiş, Y_/Surun_ yerde, *_Gecis duruştan duruşa.
 import * as THREE from './lib/three.module.js';
-import { ALI69 } from './ali69.js'; import { adimSik } from './salin.js';
+import { geri97 } from './dalis97.js'; import { ALI69 } from './ali69.js'; import { adimSik } from './salin.js';
 import { JUMP } from './aliJump.js';
 import { TIRKLIP } from './aliTirVeri.js'; const TIRAD = /^(Climb_1m|Kenar_Cik|Pencere_Gec)$/;
 import { KEMIK } from './kosuklip.js'; import { KLIP } from './klip62.js'; import { KLIP66 } from './klip66.js'; import { DIK90 } from './dik90.js';
@@ -66,8 +66,9 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
     }
   }
   const g = gecis(r, E, SINIF(n), yur, nw); if (g) return g;
+  if ((n === 'Swim_F' || n === 'Downed_Crawl' || n === 'Yarali_Yuru') && geri97(r)) return ver(n, -Math.abs(hiz) * (n === 'Swim_F' ? .8 : 1)); // (97) geri yüzme, yaralıyken geri gitme
   if (n === 'Prone_Crawl_F') { // gidiş yönü yer değiştirmeden okunur: uzaktaki oyuncuda da ağa ek veri gitmez
-    const p = r.root.position, dx = p.x - E.x, dz = p.z - E.zz, l = Math.hypot(dx, dz); E.x = p.x; E.zz = p.z; if (l > 1e-4 && l < .5) { const y = r.root.rotation.y; E.f += clamp((dx * Math.sin(y) + dz * Math.cos(y)) / l - E.f, -.16, .16); } E.geri = E.f < (E.geri ? .1 : -.35); return ver(E.geri ? 'Surun_Geri' : 'Surun_Ileri', clamp(Math.abs(hiz), .6, 1.7)); }
+    const p = r.root.position, dx = p.x - E.x, dz = p.z - E.zz, l = Math.hypot(dx, dz); E.x = p.x; E.zz = p.z; if (l > 1e-4 && l < .5) { const y = r.root.rotation.y; E.f += clamp((dx * Math.sin(y) + dz * Math.cos(y)) / l - E.f, -.16, .16); } E.geri = r.geri97 !== undefined ? r.geri97 : E.f < (E.geri ? .1 : -.35); return ver(E.geri ? 'Surun_Geri' : 'Surun_Ileri', clamp(Math.abs(hiz), .6, 1.7)); }
   E.x = r.root.position.x; E.zz = r.root.position.z;
   if (DUR.test(n)) return sl && !r.pistol ? ver('S_Bekle', n === 'Rifle_Hold' ? .6 : .4) : null;
   // (72) Ali yana giderken de ileri gidiş kaydı oynar, adımın yönünü salin.js çevirir: dizler öne bakar, bacak açılmaz, gövde her yönde aynı durur
