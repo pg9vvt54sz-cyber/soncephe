@@ -39,10 +39,25 @@ namespace AliCharacter.EditorTools
 
         public static GameObject Camera() { var g = new GameObject("AliCamera") { tag = "MainCamera" }; var c = g.AddComponent<Camera>(); c.nearClipPlane = 0.08f; c.farClipPlane = 1500f; c.fieldOfView = 62f; g.AddComponent<AudioListener>(); g.AddComponent<AliCamera>(); g.AddComponent<AliUnderwaterFx>(); return AliEd.Save(g, AliEd.CameraPrefab); }
 
+        /// <summary>Uzak ağlar: Ali_LOD.fbx içindeki LOD1 ve LOD2, ana iskeletin aynı adlı kemiklerine bağlanır (ikinci iskelet kurulmaz).</summary>
+        static void Lods(GameObject m, Material mat, List<string> log)
+        {
+            var near = m.GetComponentInChildren<SkinnedMeshRenderer>(true); var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(AliEd.Lod); if (near == null || fbx == null) { log.Add("LOD YOK: " + AliEd.Lod); return; }
+            var bones = new Dictionary<string, Transform>(); foreach (var t in m.GetComponentsInChildren<Transform>(true)) bones[t.name] = t; var far = new List<Renderer>();
+            foreach (string n in new[] { "Ali_LOD1", "Ali_LOD2" })
+            {
+                SkinnedMeshRenderer src = null; foreach (var r in fbx.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.name == n) src = r; if (src == null) { log.Add("LOD AĞI YOK: " + n); return; }
+                var b = new Transform[src.bones.Length]; for (int i = 0; i < b.Length; i++) if (src.bones[i] == null || !bones.TryGetValue(src.bones[i].name, out b[i])) { log.Add("LOD KEMİĞİ YOK: " + n + " " + i); return; }
+                var go = new GameObject(n); go.transform.SetParent(near.transform.parent, false); go.transform.localPosition = near.transform.localPosition; go.transform.localRotation = near.transform.localRotation; go.transform.localScale = near.transform.localScale;
+                var s = go.AddComponent<SkinnedMeshRenderer>(); s.sharedMesh = src.sharedMesh; s.bones = b; s.rootBone = near.rootBone; s.localBounds = near.localBounds; s.sharedMaterial = mat; s.updateWhenOffscreen = false; s.quality = n == "Ali_LOD2" ? SkinQuality.Bone2 : SkinQuality.Bone4; if (n == "Ali_LOD2") s.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; far.Add(s);
+            }
+            var g = m.AddComponent<LODGroup>(); g.fadeMode = LODFadeMode.None; g.SetLODs(new[] { new LOD(.28f, new Renderer[] { near }), new LOD(.09f, new[] { far[0] }), new LOD(.008f, new[] { far[1] }) }); g.RecalculateBounds(); log.Add("LOD: 3 kademe (yakın, orta, uzak).");
+        }
+
         /// <summary>Yalnız model + malzeme (Ali ve eğitim alanındaki arkadaş ortak kullanır).</summary>
         public static GameObject Model(Transform parent, List<string> log)
         {
-            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(AliEd.Model); if (fbx == null) { log.Add("MODEL YOK: " + AliEd.Model); return null; } var m = (GameObject)PrefabUtility.InstantiatePrefab(fbx, parent); m.name = "Model"; m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity; var mat = AliMaterial(); foreach (var r in m.GetComponentsInChildren<Renderer>(true)) { var a = new Material[Mathf.Max(1, r.sharedMaterials.Length)]; for (int i = 0; i < a.Length; i++) a[i] = mat; r.sharedMaterials = a; if (r is SkinnedMeshRenderer s) { s.updateWhenOffscreen = false; s.localBounds = new Bounds(s.localBounds.center, s.localBounds.size * 1.6f); } }
+            var fbx = AssetDatabase.LoadAssetAtPath<GameObject>(AliEd.Model); if (fbx == null) { log.Add("MODEL YOK: " + AliEd.Model); return null; } var m = (GameObject)PrefabUtility.InstantiatePrefab(fbx, parent); m.name = "Model"; m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity; var mat = AliMaterial(); foreach (var r in m.GetComponentsInChildren<Renderer>(true)) { var a = new Material[Mathf.Max(1, r.sharedMaterials.Length)]; for (int i = 0; i < a.Length; i++) a[i] = mat; r.sharedMaterials = a; if (r is SkinnedMeshRenderer s) { s.updateWhenOffscreen = false; s.localBounds = new Bounds(s.localBounds.center, s.localBounds.size * 1.6f); } } Lods(m, mat, log);
             var an = m.GetComponent<Animator>(); if (an == null) an = m.AddComponent<Animator>(); an.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(AliEd.Controller); an.applyRootMotion = false; an.updateMode = AnimatorUpdateMode.Normal; an.cullingMode = AnimatorCullingMode.CullUpdateTransforms; if (an.avatar == null || !an.avatar.isValid) log.Add("AVATAR GEÇERSİZ: Ali modeli"); return m;
         }
 

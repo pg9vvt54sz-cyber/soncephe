@@ -6,7 +6,7 @@ namespace AliCharacter
     public enum MoveMode { Ground, Air, Parkour, Swim, Dive, Plane, Freefall, Parachute, Vehicle, Ladder }
     public enum LifeState { Healthy, Injured, Knocked, Dead }
     public enum WeaponClass { Unarmed, Pistol, Rifle, SMG, Shotgun, Sniper, LMG, Melee, Throwable }
-    public enum UpperAction { None, Reload, ReloadEmpty, Equip, Holster, Pickup, Heal, Interact, Open, Throw, MeleeSlash, MeleeStab, Inspect, Revive }
+    public enum UpperAction { None, Reload, ReloadEmpty, Equip, Holster, Pickup, Heal, Interact, Open, Throw, MeleeSlash, MeleeStab, Inspect, Revive, MeleeAttack }
     public enum HitDirection { Front, Back, Left, Right }
 
     public enum AliState

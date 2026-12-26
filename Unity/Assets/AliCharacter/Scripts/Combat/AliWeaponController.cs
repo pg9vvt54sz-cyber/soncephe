@@ -118,8 +118,8 @@ namespace AliCharacter
 
         void TryMelee()
         {
-            var k = Slots[Melee]; if (k == null || C.S.Action != UpperAction.None || !C.S.Able || C.S.Stance == Stance.Prone || C.S.Mode != MoveMode.Ground) return; bool stab = C.S.Speed > 3f;
-            Begin(stab ? UpperAction.MeleeStab : UpperAction.MeleeSlash, 0.75f, 0.42f, () =>
+            var k = Slots[Melee]; if (k == null || C.S.Action != UpperAction.None || !C.S.Able || C.S.Stance == Stance.Prone || C.S.Mode != MoveMode.Ground) return; bool stab = C.S.Speed > 3f; m_Combo = !stab && !m_Combo; // yürürken/dururken arka arkaya iki ayrı vuruş, koşarken saplama
+            Begin(stab ? UpperAction.MeleeStab : m_Combo ? UpperAction.MeleeSlash : UpperAction.MeleeAttack, 0.75f, 0.42f, () =>
             {
                 var d = k.definition; Vector3 o = C.Root.position + Vector3.up * (C.S.Stance == Stance.Crouch ? 0.95f : 1.3f); int n = Physics.OverlapSphereNonAlloc(o + C.YawRotation * Vector3.forward * (d.meleeRange * 0.6f), d.meleeRange * 0.5f, s_Hits, AliLayers.Shoot, QueryTriggerInteraction.Ignore); IAliDamageable one = null; Collider at = null;
                 for (int i = 0; i < n && one == null; i++) if (!s_Hits[i].transform.IsChildOf(C.Root)) { one = s_Hits[i].GetComponentInParent<IAliDamageable>(); at = s_Hits[i]; }
@@ -127,8 +127,8 @@ namespace AliCharacter
             }, m_Index != Melee);
             if (m_Index != Melee) { m_KnifeOut = true; ToHand(k); }
         }
-        bool m_KnifeOut;
-        void LateUpdate() { if (C == null) return; if (m_KnifeOut && C.S.Action != UpperAction.MeleeSlash && C.S.Action != UpperAction.MeleeStab) { m_KnifeOut = false; Stow(Melee); if (m_Index < 0 && C.Rig != null) C.Rig.Hold(null); } if (Current != null && !m_HandHidden) Current.ShowBody(!(C.Camera != null && C.Camera.Scoped && AliScope.FullScreen(Current.Scope))); }
+        bool m_KnifeOut, m_Combo;
+        void LateUpdate() { if (C == null) return; if (m_KnifeOut && C.S.Action != UpperAction.MeleeSlash && C.S.Action != UpperAction.MeleeStab && C.S.Action != UpperAction.MeleeAttack) { m_KnifeOut = false; Stow(Melee); if (m_Index < 0 && C.Rig != null) C.Rig.Hold(null); } if (Current != null && !m_HandHidden) Current.ShowBody(!(C.Camera != null && C.Camera.Scoped && AliScope.FullScreen(Current.Scope))); }
 
         void TryThrow()
         {

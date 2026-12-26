@@ -58,7 +58,7 @@ namespace AliCharacter
             switch (s.Action)
             {
                 case UpperAction.Reload: case UpperAction.ReloadEmpty: var d = w.Current != null ? w.Current.definition : null; var e = d != null && AliSfx.Bank != null ? AliSfx.Bank.Get(d.reloadSound) : null; if (e == null || e.clips.Length == 0) break; m_Reload.clip = e.clips[0]; m_Reload.volume = Mathf.Clamp01(e.volume); m_Reload.pitch = Mathf.Clamp(e.clips[0].length / Mathf.Max(0.2f, w.ActionLength), 0.8f, 1.35f); m_Reload.Play(); break;
-                case UpperAction.Equip: AliSfx.Play(AliSound.Draw, Chest); break; case UpperAction.Holster: AliSfx.Play(AliSound.Gear, Chest); break; case UpperAction.Heal: AliSfx.Play(AliSound.Heal, Chest); break; case UpperAction.MeleeSlash: case UpperAction.MeleeStab: AliSfx.Play(AliSound.Knife, Chest); break; case UpperAction.Throw: AliSfx.Play(AliSound.Throw, Chest); break;
+                case UpperAction.Equip: AliSfx.Play(AliSound.Draw, Chest); break; case UpperAction.Holster: AliSfx.Play(AliSound.Gear, Chest); break; case UpperAction.Heal: AliSfx.Play(AliSound.Heal, Chest); break; case UpperAction.MeleeSlash: case UpperAction.MeleeStab: case UpperAction.MeleeAttack: AliSfx.Play(AliSound.Knife, Chest); break; case UpperAction.Throw: AliSfx.Play(AliSound.Throw, Chest); break;
             }
         }
         void Loops(float dt)

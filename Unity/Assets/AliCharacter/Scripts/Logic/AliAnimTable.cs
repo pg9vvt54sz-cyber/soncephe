@@ -24,7 +24,7 @@ namespace AliCharacter
     {
         None, Rifle_Ready, Rifle_Aim, Crouch_Aim, Prone_Aim, Pistol_Ready, Pistol_Aim,
         Rifle_Reload, Rifle_Reload_Empty, Crouch_Reload, Prone_Reload, Pistol_Reload, Pistol_Reload_Empty,
-        Rifle_Equip, Rifle_Holster, Pistol_Equip, Pistol_Holster, Knife_Slash, Knife_Stab, Throw, Heal, Pickup, Crouch_Pickup, Prone_Pickup, Open, Interact, Inspect
+        Rifle_Equip, Rifle_Holster, Pistol_Equip, Pistol_Holster, Knife_Slash, Knife_Stab, Knife_Attack, Throw, Heal, Pickup, Crouch_Pickup, Prone_Pickup, Open, Interact, Inspect
     }
 
     public struct AnimInfo { public string Clip; public float Fade; public bool Loop; public AnimInfo(string clip, float fade, bool loop) { Clip = clip; Fade = fade; Loop = loop; } }
@@ -74,7 +74,7 @@ namespace AliCharacter
             F(AliAnim.Jump_Start, 0.06f); F(AliAnim.Jump_Run, 0.08f); F(AliAnim.Fall, 0.2f, true);
             F(AliAnim.Jump_Air, 0.12f, true);
             Trees[AliAnim.Jump_Air] = new[] { new TreeChild("Ali_Jump_Air", 0, 0), new TreeChild("Ali_Jump_Air", 0, 1), new TreeChild("Ali_Jump_Air_B", 0, -1), new TreeChild("Ali_Jump_Air_L", -1, 0), new TreeChild("Ali_Jump_Air_R", 1, 0) };
-            F(AliAnim.Rifle_Jump_Start, 0.06f); F(AliAnim.Rifle_Jump_Air, 0.12f, true); F(AliAnim.Land_Light, 0.06f); F(AliAnim.Land_Hard, 0.06f); F(AliAnim.Land_Roll, 0.08f, false, "Ali_Roll"); F(AliAnim.Rifle_Land, 0.06f);
+            F(AliAnim.Rifle_Jump_Start, 0.06f); F(AliAnim.Rifle_Jump_Air, 0.12f, true); F(AliAnim.Land_Light, 0.06f); F(AliAnim.Land_Hard, 0.06f); F(AliAnim.Land_Roll, 0.08f); F(AliAnim.Rifle_Land, 0.06f);
             foreach (AliAnim a in new[] { AliAnim.Run_Start, AliAnim.Run_Stop, AliAnim.Run_Turn180, AliAnim.Rifle_Run_Start, AliAnim.Rifle_Run_Stop, AliAnim.Rifle_Run_Turn180 }) F(a, 0.08f);
             for (AliAnim a = AliAnim.Turn_L90; a <= AliAnim.Crouch_Turn_R180; a++) F(a, 0.1f);
             for (AliAnim a = AliAnim.Stand_To_Crouch; a <= AliAnim.Prone_To_Crouch; a++) F(a, 0.1f);
@@ -98,7 +98,7 @@ namespace AliCharacter
 
             U(AliUpper.Rifle_Ready, 0.12f, true, "Ali_Rifle_Idle"); U(AliUpper.Rifle_Aim, 0.15f, true); U(AliUpper.Crouch_Aim, 0.15f, true); U(AliUpper.Prone_Aim, 0.15f, true);
             U(AliUpper.Pistol_Ready, 0.12f, true, "Ali_Pistol_Idle"); U(AliUpper.Pistol_Aim, 0.15f, true);
-            for (AliUpper a = AliUpper.Rifle_Reload; a <= AliUpper.Knife_Stab; a++) U(a);
+            for (AliUpper a = AliUpper.Rifle_Reload; a <= AliUpper.Knife_Attack; a++) U(a);
             U(AliUpper.Throw); U(AliUpper.Heal, 0.12f, false, "Ali_Heal_Use"); U(AliUpper.Pickup); U(AliUpper.Crouch_Pickup); U(AliUpper.Prone_Pickup); U(AliUpper.Open); U(AliUpper.Interact); U(AliUpper.Inspect, 0.15f);
         }
 
@@ -160,6 +160,7 @@ namespace AliCharacter
                 case UpperAction.Throw: return AliUpper.Throw;
                 case UpperAction.MeleeSlash: return AliUpper.Knife_Slash;
                 case UpperAction.MeleeStab: return AliUpper.Knife_Stab;
+                case UpperAction.MeleeAttack: return AliUpper.Knife_Attack;
                 case UpperAction.Inspect: return AliUpper.Inspect;
             }
             if (!s.Gun) return AliUpper.None;

@@ -14,12 +14,12 @@ namespace AliCharacter.EditorTools
     {
         const string Marker = "ali-import-v1", AvatarMarker = "ali-avatar-v1"; const float Scale = 1.8387f;
         bool Ours => assetPath.StartsWith(AliEd.Root + "/") && assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase);
-        bool IsModel => assetPath == AliEd.Model;
+        bool IsModel => assetPath == AliEd.Model || IsLod; bool IsLod => assetPath == AliEd.Lod;
 
         void OnPreprocessModel()
         {
             if (!Ours) return; var mi = (ModelImporter)assetImporter; if (mi.userData != null && mi.userData.Contains(Marker)) return; mi.useFileScale = true; mi.globalScale = Scale; mi.bakeAxisConversion = true; mi.materialImportMode = ModelImporterMaterialImportMode.None; mi.importBlendShapes = mi.importCameras = mi.importLights = mi.importVisibility = false; mi.isReadable = false;
-            mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.CalculateMikk; mi.meshCompression = ModelImporterMeshCompression.Off; mi.addCollider = false; mi.animationType = ModelImporterAnimationType.Human; mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel; mi.optimizeGameObjects = false; mi.importAnimation = !IsModel; mi.animationCompression = ModelImporterAnimationCompression.Optimal; mi.resampleCurves = true; mi.userData = Marker;
+            mi.importNormals = ModelImporterNormals.Import; mi.importTangents = ModelImporterTangents.CalculateMikk; mi.meshCompression = ModelImporterMeshCompression.Off; mi.addCollider = false; mi.animationType = IsLod ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.Human; mi.avatarSetup = IsLod ? ModelImporterAvatarSetup.NoAvatar : ModelImporterAvatarSetup.CreateFromThisModel; mi.optimizeGameObjects = false; mi.importAnimation = !IsModel; mi.animationCompression = ModelImporterAnimationCompression.Optimal; mi.resampleCurves = true; mi.userData = Marker;
         }
 
         void OnPreprocessAnimation()
