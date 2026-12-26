@@ -38,11 +38,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           node deneme/cihaz.deneme.mjs hazirla "$RUNNER_TEMP/d"
-          mv "$RUNNER_TEMP/d/www" www
+          cp -r "$RUNNER_TEMP/d/www" www # www klasörü ikinci oyuncu (taklit telefon) için de gerekir
           npx cap add android && bash android_ayarla.sh && npx cap sync android
           (cd android && chmod +x gradlew && ./gradlew assembleDebug)
           mkdir -p "$GITHUB_WORKSPACE/deneme" && mv android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/d/"
-          tar -C "$RUNNER_TEMP/d" -cf "$GITHUB_WORKSPACE/deneme/d.tar" web app-debug.apk ozel.pem surum.txt
+          tar -C "$RUNNER_TEMP/d" -cf "$GITHUB_WORKSPACE/deneme/d.tar" web www app-debug.apk ozel.pem surum.txt
           rm -rf android www
       - name: Oyuncu APK'sı (kabuk + oyun, geçici imza) # kalıcı imzalı olanı sunucu hazırlar: /indir/index.html
         run: |
