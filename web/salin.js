@@ -58,9 +58,9 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   // silah eldeyken koşu (nişan ve ateş yokken): gövde öne eğilir, omuzlar adıma karşı döner; yana koşarken bütün üst gövde o yöne döner ve yatar
   const sk = !sabit && !bos && !ak && !rig.nisanda && !rig.yum && (klip === 'Run_F' || klip === 'Jump_Air' && !rig.hv && E.v > 1.5) ? 1 : 0; E.tk = (E.tk || 0) + (sk - (E.tk || 0)) * k(rig.nisanda ? 18 : 9);
   // gövde gidilen yöne döner: silahsız koşuda ve silahlı deparda; nişan alırken ve ateş ederken göğüs yine nişana bakar
-  const yon = sabit || rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && (bos || ak)) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : sk ? (klip === 'Jump_Air' ? E.yon : .28) : 0; if (!(rig.kar === 'Ali' && !rig.kolRig && !rig.hv && AYAKTA.test(klip))) E.yon += (yon - E.yon) * k(rig.nisanda ? 18 : 8);
-  // (73) Ali'nin bütün vücudu gidilen yöne tek parça döner (açı: game.js, legYaw): omuz ve silah kalçayla gelir, baş bakılan yere yakın kalır. Nişan alırken üst gövde nişandadır
-  const tekG = rig.kar === 'Ali' && !rig.kolRig && !rig.hv && AYAKTA.test(klip); if (tekG) E.yon += ((rig.nisanda ? 0 : 1) - E.yon) * k(18);
+  const yon = sabit || rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && (bos || ak)) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : sk ? (klip === 'Jump_Air' ? E.yon : .28) : 0; const tekG = rig.kar === 'Ali' && !rig.kolRig && !rig.hv && (AYAKTA.test(klip) || /^Prone_/.test(klip)); if (!tekG) E.yon += (yon - E.yon) * k(rig.nisanda ? 18 : 8);
+  // (73) Ali'nin bütün vücudu gidilen yöne tek parça döner (açı: game.js, legYaw): omuz ve silah kalçayla gelir, baş bakılan yere yakın kalır. Nişan alırken üst gövde nişandadır. (80) Sürünürken de böyledir
+  if (tekG) E.yon += ((rig.nisanda ? 0 : 1) - E.yon) * k(18);
   E.cm = (E.cm || 0) + ((bos && !ak && klip.startsWith('Crouch') ? 1 : 0) - (E.cm || 0)) * k(9); // silahsız çömelme: gövde dik
   E.eg = (E.eg || 0) + ((!hvEg(klip, rig) ? rig.egil || 0 : 0) - (E.eg || 0)) * k(9); // sağa/sola eğilme (belden): +1 sağ
   if (sabit && B.Spine) {
