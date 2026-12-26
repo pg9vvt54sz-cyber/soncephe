@@ -12,7 +12,7 @@ namespace AliCharacter
         /// <summary>Test: verilen noktadan doğrudan serbest düşüş.</summary>
         public void StartFreefall(Vector3 from, Vector3 v) { Plane = null; C.Root.SetParent(null, true); C.Root.position = from; C.Root.rotation = C.YawRotation; Physics.SyncTransforms(); C.Body.enabled = true; m_V = v; Opened = false; C.S.Grounded = false; C.S.Stance = Stance.Stand; C.Owner.SetMode(MoveMode.Freefall); C.Anim.PlayOnce(AliAnim.Plane_Jump, 1.2f); }
 
-        void Measure() { Vector3 p = C.Root.position; float g = Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out RaycastHit h, 1500f, AliLayers.Solid, QueryTriggerInteraction.Ignore) ? h.distance - 0.5f : 1500f; foreach (var w in AliWaterVolume.All) { Bounds b = w.GetComponent<BoxCollider>().bounds; if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z) g = Mathf.Min(g, Mathf.Max(0f, p.y - b.max.y)); } Height = g; }
+        void Measure() { Vector3 p = C.Root.position; float g = Physics.Raycast(p + Vector3.up * 0.5f, Vector3.down, out RaycastHit h, 1500f, AliLayers.Solid, QueryTriggerInteraction.Ignore) ? h.distance - 0.5f : 1500f; foreach (var w in AliWaterVolume.All) { Bounds b = w.Bounds; if (p.x > b.min.x && p.x < b.max.x && p.z > b.min.z && p.z < b.max.z) g = Mathf.Min(g, Mathf.Max(0f, p.y - b.max.y)); } Height = g; }
 
         public override void TickMode(float dt)
         {

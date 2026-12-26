@@ -9,7 +9,7 @@ namespace AliCharacter
     {
         public static readonly List<AliWaterVolume> All = new List<AliWaterVolume>(); BoxCollider m_Box;
         void OnEnable() { m_Box = GetComponent<BoxCollider>(); m_Box.isTrigger = true; All.Add(this); } void OnDisable() => All.Remove(this);
-        public float Surface => m_Box.bounds.max.y;
+        public Bounds Bounds => m_Box.bounds;
         /// <summary>Noktanın bulunduğu suyun yüzü; su yoksa false.</summary>
         public static bool Find(Vector3 p, out float surface)
         {

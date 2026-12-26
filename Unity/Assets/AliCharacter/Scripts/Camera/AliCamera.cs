@@ -55,8 +55,8 @@ namespace AliCharacter
             Vector3 eye = soft + Vector3.up * m_Height, yawRight = Quaternion.Euler(0f, LookYaw, 0f) * Vector3.right; eye = Push(eye, yawRight * (lean * t.leanCamera)); Vector3 shoulder = Push(eye, rot * Vector3.right * m_Side), back = rot * Vector3.back;
             float free = Physics.SphereCast(shoulder, t.cameraRadius, back, out RaycastHit h, m_Dist, AliLayers.Solid & ~Ignored(c), QueryTriggerInteraction.Ignore) ? Mathf.Max(0.12f, h.distance) : m_Dist; m_Clear = m_Snap || free < m_Clear ? free : Mathf.Lerp(m_Clear, free, AliMath.Damp(6f, dt));      // duvara girmez, çıkınca yumuşak açılır
             Vector3 pos = shoulder + back * m_Clear; rot *= Quaternion.Euler(0f, 0f, -lean * t.leanCameraRoll);
-            if (sb > 0.001f) { Transform s = c.Weapons.Current.Sight; Vector3 ads = s.position - rot * Vector3.forward * t.scopeRelief; pos = Vector3.Lerp(pos, ads, sb); }
-            Cam.nearClipPlane = Mathf.Lerp(m_BaseNear, 0.03f, sb); transform.SetPositionAndRotation(pos, rot); m_Snap = false;
+            if (sb > 0.001f && c.Weapons.Current != null) { Transform s = c.Weapons.Current.Sight; Vector3 ads = s.position - rot * Vector3.forward * t.scopeRelief; pos = Vector3.Lerp(pos, ads, sb); }
+            Cam.nearClipPlane = Mathf.Lerp(m_BaseNear, 0.05f, sb); transform.SetPositionAndRotation(pos, rot); m_Snap = false;
         }
         static int Ignored(AliContext c) => c.S.Mode == MoveMode.Vehicle ? LayerMask.GetMask(AliLayers.Vehicle) : 0;
         Vector3 Push(Vector3 from, Vector3 by) { float l = by.magnitude; if (l < 1e-4f) return from; return Physics.SphereCast(from, 0.12f, by / l, out RaycastHit h, l, AliLayers.Solid & ~Ignored(m_C), QueryTriggerInteraction.Ignore) ? from + by / l * Mathf.Max(0f, h.distance - 0.02f) : from + by; }

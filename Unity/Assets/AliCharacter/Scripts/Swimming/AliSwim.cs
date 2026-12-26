@@ -10,7 +10,14 @@ namespace AliCharacter
         public float WaterDepth { get; private set; }
         public Vector2 Blend { get; private set; }
         public float Rate { get; private set; } = 1f;
-        float m_Surface, m_Since = 9f; Vector3 m_V;
+        float m_Surface, m_Since = 9f, m_Lift; Vector3 m_V;
+        /// <summary>Yatay yüzme kliplerinde gövde köke göre 22 cm'de, bekleme klibinde ~1 m'dedir; model bu kadar yükseltilir ki su yüzünde kalsın.</summary>
+        public const float FlatLift = 1f;
+        void LateUpdate()
+        {
+            if (C == null || C.Model == null) return; float want = C.S.Mode == MoveMode.Swim || C.S.Mode == MoveMode.Dive ? (C.Anim.PlayingOnce ? 1f : Mathf.Clamp01(Blend.magnitude)) : 0f; if (want == 0f && m_Lift == 0f) return;
+            m_Lift = Mathf.MoveTowards(Mathf.Lerp(m_Lift, want, AliMath.Damp(6f, Time.deltaTime)), want, 0.1f * Time.deltaTime); C.Model.localPosition = Vector3.up * (m_Lift * FlatLift);
+        }
 
         public void Watch(float dt)
         {
@@ -18,7 +25,7 @@ namespace AliCharacter
             bool want = C.T.water.Swimming(now, Depth, now ? 9f : m_Since);
             if (want && !now && C.S.Alive)
             {
-                float fast = -C.S.VerticalSpeed; if (m == MoveMode.Parachute || m == MoveMode.Freefall) C.Parachute.Drop(); m_V = C.Velocity * 0.4f; C.S.Stance = Stance.Stand; C.S.Grounded = false; C.S.VerticalSpeed = 0f; m_Since = 0f; if (C.S.Life == LifeState.Knocked) { C.Health.Damage(9999f, HitDirection.Front, true); return; } C.Owner.SetMode(fast > 6f && C.T.water.CanDive(Depth) ? MoveMode.Dive : MoveMode.Swim); if (fast > 6f) m_V = Vector3.down * Mathf.Min(fast * 0.35f, 6f);
+                float fast = -C.S.VerticalSpeed; if (m == MoveMode.Parachute || m == MoveMode.Freefall) C.Parachute.Drop(); m_V = C.Velocity * 0.4f; C.S.Stance = Stance.Stand; C.S.Grounded = false; C.S.VerticalSpeed = 0f; m_Since = 0f; if (C.S.Life == LifeState.Knocked) { C.Health.Damage(9999f, HitDirection.Front, true); return; } C.Owner.SetMode(fast > 6f && C.T.water.CanDive(Depth) ? MoveMode.Dive : MoveMode.Swim); if (fast > 6f && C.S.Mode == MoveMode.Dive) C.Anim.PlayOnce(AliAnim.Water_Jump, 1.3f); if (fast > 6f) m_V = Vector3.down * Mathf.Min(fast * 0.35f, 6f);
             }
         }
 

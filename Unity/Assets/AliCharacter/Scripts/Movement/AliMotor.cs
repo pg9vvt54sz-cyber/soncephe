@@ -148,7 +148,7 @@ namespace AliCharacter
         void Face(float dt)
         {
             float now = transform.eulerAngles.y, off = Mathf.DeltaAngle(now, C.Yaw); ProneTurn = 0f;
-            if (C.S.Life == LifeState.Dead) return;
+            if (C.S.Life == LifeState.Dead || C.S.Reviving) return;
             if (C.S.Stance == Stance.Prone || C.S.Life == LifeState.Knocked)
             {
                 float step = Mathf.Clamp(off, -C.T.proneFaceSpeed * dt, C.T.proneFaceSpeed * dt); if (Mathf.Abs(off) > 2f) { ProneTurn = Mathf.Sign(off) * Mathf.InverseLerp(2f, 15f, Mathf.Abs(off)); Turn(now + step); }

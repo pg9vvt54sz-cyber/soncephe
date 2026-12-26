@@ -19,8 +19,8 @@ namespace AliCharacter
             if (C.S.Action != UpperAction.Pickup) HandTarget = null; if (m_Helping != null) { Help(dt); return; } ReviveProgress = 0f; var i = C.Input; if (i == null) return;
             if (i.Down(AliButton.PickUp) && Pickup != null && AliRules.CanPickUp(C.S))
             {
-                var p = Pickup; bool low = p.HandPoint.y - C.Root.position.y < 0.75f; AliUpper clip = C.S.Stance == Stance.Prone ? AliUpper.Prone_Pickup : C.S.Stance == Stance.Crouch ? AliUpper.Crouch_Pickup : AliUpper.Pickup; HandTarget = p.HandPoint;
-                if (!low) HandTarget = p.HandPoint; C.Weapons.Begin(UpperAction.Pickup, C.Anim.Length(clip) / 1.35f, 0.45f, () => { if (p != null && p.Available && (p.transform.position - C.Root.position).sqrMagnitude < 9f) p.Take(C); }, true);
+                var p = Pickup; AliUpper clip = C.S.Stance == Stance.Prone ? AliUpper.Prone_Pickup : C.S.Stance == Stance.Crouch ? AliUpper.Crouch_Pickup : AliUpper.Pickup; HandTarget = p.HandPoint;
+                C.Weapons.Begin(UpperAction.Pickup, C.Anim.Length(clip) / 1.35f, 0.45f, () => { if (p != null && p.Available && (p.transform.position - C.Root.position).sqrMagnitude < 9f) p.Take(C); }, true);
             }
             if (i.Down(AliButton.Revive) && Patient != null && AliRules.CanRevive(C.S)) { m_Helping = Patient; m_Revive = 0f; C.S.Reviving = true; C.Weapons.Refresh(); C.Yaw = Quaternion.LookRotation((m_Helping.transform.position - C.Root.position).Flat()).eulerAngles.y; C.Root.rotation = C.YawRotation; C.Anim.PlayOnce(AliAnim.Revive, C.Anim.Length(AliAnim.Revive) / C.T.reviveTime, true); }
             if (i.Down(AliButton.Vehicle)) { if (C.S.Mode == MoveMode.Vehicle) C.Vehicle.Exit(); else if (NearVehicle != null) C.Vehicle.Enter(NearVehicle); } if (i.Down(AliButton.ChangeSeat) && C.S.Mode == MoveMode.Vehicle) C.Vehicle.NextSeat();

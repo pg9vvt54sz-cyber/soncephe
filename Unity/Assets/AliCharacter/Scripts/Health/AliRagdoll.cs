@@ -9,6 +9,6 @@ namespace AliCharacter
         void Awake() { m_Body = GetComponentInParent<CharacterController>(); Set(false); }
         void Set(bool on) { Active = on; foreach (var b in bodies) if (b != null) { b.isKinematic = !on; b.interpolation = on ? RigidbodyInterpolation.Interpolate : RigidbodyInterpolation.None; } foreach (var c in colliders) if (c != null) c.enabled = on; }
         public void Activate(Vector3 v) { if (Active || bodies.Length == 0) return; if (m_Body != null) m_Body.enabled = false; animator.enabled = false; Set(true); foreach (var b in bodies) if (b != null) b.linearVelocity = v; }
-        public void Deactivate() { if (!Active) return; Set(false); animator.enabled = true; animator.Rebind(); if (m_Body != null) m_Body.enabled = true; }
+        public void Deactivate() { if (!Active) return; Set(false); animator.enabled = true; animator.Rebind(); if (animator.TryGetComponent(out UnityEngine.Animations.Rigging.RigBuilder rig)) rig.Build(); /* Rebind, Animation Rigging bağlantılarını koparır */ if (m_Body != null) m_Body.enabled = true; }
     }
 }

@@ -11,7 +11,7 @@ namespace AliCharacter
         {
             if (prefab == null) return null;
             if (s_Free.TryGetValue(prefab, out var st)) while (st.Count > 0) { var g = st.Pop(); if (g == null) continue; g.transform.SetPositionAndRotation(p, q); g.SetActive(true); return g; }
-            var n = Object.Instantiate(prefab, p, q); (n.GetComponent<AliPooled>() ?? n.AddComponent<AliPooled>()).source = prefab; if (!n.activeSelf) n.SetActive(true); return n;
+            var n = Object.Instantiate(prefab, p, q); if (!n.TryGetComponent(out AliPooled tag)) tag = n.AddComponent<AliPooled>(); tag.source = prefab; if (!n.activeSelf) n.SetActive(true); return n;
         }
         public static void Release(GameObject g)
         {
