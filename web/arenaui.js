@@ -68,8 +68,9 @@ export function arenaKur(C) { // C: THREE, $, TOUCH, TUS, GUNS, SILAH, prof, MC(
   let bereG = null, bereM = null; function bere(rig, var_) { if (rig.arB) rig.arB.visible = var_; if (!var_ || rig.arB) return; const B = rig.kbag?.bas; if (!B) return;
     if (!bereG) { const P = [[.099, 0], [.106, .012], [.104, .03], [.128, .052], [.135, .068], [.118, .088], [.07, .1], [0, .104]].map(([x, y]) => new THREE.Vector2(x, y)); bereG = new THREE.LatheGeometry(P, 20); const a = bereG.attributes.position; for (let i = 0; i < a.count; i++) { const y = a.getY(i), k = Math.max(0, y - .03) / .07; a.setX(i, a.getX(i) + k * .022); a.setY(i, y - k * Math.max(0, a.getX(i)) * .32); a.setZ(i, a.getZ(i) * 1.12); } bereG.computeVertexNormals(); bereM = new THREE.MeshStandardMaterial({ color: 0x8e1f19, roughness: .95, side: THREE.DoubleSide }); }
     const g = new THREE.Group(), m = new THREE.Mesh(bereG, bereM); g.quaternion.copy(B.q); g.scale.setScalar(1 / B.s); const y = .13; g.position.set(0, y, .012).applyQuaternion(g.quaternion).divideScalar(B.s); m.castShadow = true; m.frustumCulled = false; g.add(m); B.b.add(g); rig.arB = g; }
-  const forma = (eq, tk) => ({ ...(eq || {}), ...FORMA[rk(tk)], kostum: '' });
-  function giydir(rig, eq, tk) { const k = rk(tk) === 1; rig.giy(forma(eq, tk), k); bere(rig, k); }
+  // (85) gerçek oyuncu maça lobide giydiği kıyafetle girer (Ambar ve 8v8); takım formasını ve bereyi yalnız botlar giyer
+  const kendi = eq => !!eq && Object.keys(eq).length > 0, forma = (eq, tk) => kendi(eq) ? eq : { ...FORMA[rk(tk)], kostum: '' };
+  function giydir(rig, eq, tk) { const k = rk(tk) === 1 && !kendi(eq); rig.giy(forma(eq, tk), k); bere(rig, k); }
   // taraf değişince herkesin forması yeni renge geçer
   function renkle() { const q = p(); if (q?.rig) giydir(q.rig, C.prof.eq, D.tk); for (const o of NET.mates.values()) if (o.rig) giydir(o.rig, o.m?.eq, D.tk); for (const d of M().U.values()) { const k = M().K[d.i]; if (d.u?.rig && k) giydir(d.u.rig, k.b ? {} : k.eq, k.tk); } C.kolYenile?.(); }
   const rigler = new Map(), rigBosalt = () => { for (const r of rigler.values()) C.kokSil?.(r.root); rigler.clear(); }; function botRig(k, yeni) { let r = rigler.get(k.i); if (!r) { r = yeni('Can'); r.attachHelmet(); rigler.set(k.i, r); } giydir(r, {}, k.tk); if (k.tk === D.tk) isaret(r); return r; }

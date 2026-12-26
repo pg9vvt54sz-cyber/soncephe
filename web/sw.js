@@ -1,6 +1,6 @@
 // Son Cephe: önbellek. Modeller/sesler/görseller önbellekten, sayfa ve kod ağdan (çevrim dışıysa önbellekten).
 // Ağır dosyalar ayrı ve kalıcı bir önbellektedir: oyun güncellenince yalnız içeriği değişen dosya (agir.json özeti) yeniden iner.
-const CACHE = 'soncephe-v36', AGIR = 'soncephe-agir', OZET = new URL('__ozet', self.registration.scope).href; const SURUM = '5713c267b400a5d2'; let ozet = null; // SURUM: paket_uret.js yazar; içerik değişince bu dosya da değişir ve yeni servis çalışanı kurulur
+const CACHE = 'soncephe-v36', AGIR = 'soncephe-agir', OZET = new URL('__ozet', self.registration.scope).href; const SURUM = 'db8e74abad169da0'; let ozet = null; // SURUM: paket_uret.js yazar; içerik değişince bu dosya da değişir ve yeni servis çalışanı kurulur
 self.addEventListener('install', () => self.skipWaiting());
 async function agirDenetle() { try { const yeni = await (await fetch('agir.json', { cache: 'no-store' })).json(), c = await caches.open(AGIR), e = await c.match(OZET), eski = e ? await e.json() : {};
   for (const r of await c.keys()) { const k = r.url.slice(self.registration.scope.length); if (k !== '__ozet' && yeni[k] !== eski[k]) await c.delete(r); }
