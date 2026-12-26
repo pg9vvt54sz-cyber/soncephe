@@ -59,7 +59,13 @@ namespace SonCephe.Character
         public static readonly int TagSwitchHash = Animator.StringToHash(TagSwitch);
         public static readonly int TagActionHash = Animator.StringToHash(TagAction);
 
+        /// <summary>Yalnız SC_Ali: temel katmandaki ayakta/çömelme/yatma durumları; üst gövde katmanı yalnız bunlarda açılır.</summary>
+        public const string TagLocomotion = "Yurume";
+        public static readonly int TagLocomotionHash = Animator.StringToHash(TagLocomotion);
+
         public const int BaseLayer = 0, UpperLayer = 1;
+        /// <summary>Yalnız SC_Ali: gövde ve baş (AliGovde).</summary>
+        public const int AliTorsoLayer = 2;
     }
 
     /// <summary>Animator'da olmayan parametreye yazmayı sessizce atlar (zombi/köpek kontrolcüleri daha az parametre içerir).</summary>

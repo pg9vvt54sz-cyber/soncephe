@@ -229,6 +229,11 @@ namespace SonCephe.EditorTools
             var driver = root.AddComponent<CharacterAnimatorDriver>();
             driver.animator = animator;
             driver.motor = motor;
+            if (n == SCAnimatorBuilder.AliModel && ctrl == SCAnimatorBuilder.AliControllerPath)
+            {
+                root.AddComponent<AliMovement>();
+                if (SCAnimatorBuilder.AliResult.standMax > 0f) anim = SCAnimatorBuilder.AliResult;   // Ali'nin kendi ağaç hızları
+            }
             if (anim.standMax > 0f) { driver.standMaxTreeSpeed = anim.standMax; driver.crouchMaxTreeSpeed = anim.crouchMax; driver.proneMaxTreeSpeed = anim.proneMax; }
 
             if (n != "Zombi")

@@ -130,3 +130,6 @@ Ali'nin engel aşması ve tırmanması: `Ali_Climb_Vault` (alçak ince engel, a�
 - Üretim: `Tools/Animasyon/ali71/uret71.py` kaydı oyunun iskeletine aktarır; `unity_fbx71.py` bu FBX'i ve kökün yolunu (`AliClimbPathData.cs`) yazar, geri okuyup karşılaştırır.
 - `CharacterMotor` engeli ölçer (yükseklik, kalınlık, üst boşluk, arkadaki zemin), türü seçer; `HumanoidIK` elleri kenara oturtur; silah tırmanırken sırta gider, bitince aynı yuvaya döner. Yalnız `SC_Ali` denetleyicisinde çalışır, öteki karakterler eskisi gibidir.
 - Kurulum: "Son Cephe → Araçlar → Animasyon Kütüphanesini Kur". Unity Editor'de denenmedi; kod Unity kütüphanelerine karşı derlendi, yolun hesabı ayrıca sınandı.
+
+## Ali_Crouch_Walk_L / _R
+Adlar ters: `_L` sağa, `_R` sola adım atar (`Tools/Animasyon/ali77/yon.py`). Dosya değişmedi, `SCAnimatorBuilder` doğru yöne koyar.

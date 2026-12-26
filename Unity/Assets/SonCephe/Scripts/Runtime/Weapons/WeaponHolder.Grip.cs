@@ -400,7 +400,7 @@ namespace SonCephe.Weapons
             float aimDist = toAim.magnitude, nearW = lobbyPose ? 0f : SS(0.35f, 1f, aimDist);
             toAim = aimDist > 1e-3f ? toAim / aimDist : Vector3.forward;
             float pitchUp = Mathf.Clamp(Mathf.Asin(Mathf.Clamp(toAim.y, -0.95f, 0.95f)) * Mathf.Rad2Deg, -55f, 55f) * nearW;
-            float yaw = Mathf.Clamp(Mathf.Atan2(toAim.x, toAim.z) * Mathf.Rad2Deg, -50f, 50f) * nearW;
+            float yaw = Mathf.Clamp(Mathf.Atan2(toAim.x, toAim.z) * Mathf.Rad2Deg, -50f, 50f) * nearW * AimYawShare;
             float aimK = 1f - Mathf.Exp(-20f * dt);
             m_YawS = first ? yaw : Mathf.LerpAngle(m_YawS, yaw, aimK);
             m_PitchS = first ? pitchUp : Mathf.Lerp(m_PitchS, pitchUp, aimK);
@@ -526,7 +526,7 @@ namespace SonCephe.Weapons
         {
             WeaponPoseProfile p = w.pose != null ? w.pose : (w.pose = ScriptableObject.CreateInstance<WeaponPoseProfile>());
             m_BobPhase += dt * Mathf.Lerp(0f, 11f, Mathf.Clamp01(speed / 5f)) + dt * 1.2f;
-            float bobAmp = p.bobAmount * Mathf.Clamp01(speed / 4f) * (1f - m_AimW * 0.8f) + 0.0015f;
+            float bobAmp = (p.bobAmount * Mathf.Clamp01(speed / 4f) * (1f - m_AimW * 0.8f) + 0.0015f) * (motor != null && motor.ali != null ? motor.ali.weaponSwayScale : 1f);
 
             Vector3 hipE = p.fppHipEuler;
             Quaternion rotL = Quaternion.Euler(Vector3.Lerp(hipE, hipE + p.sprintEuler, m_SprintW));

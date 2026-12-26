@@ -44,6 +44,8 @@ namespace SonCephe.Character
         bool m_WasDead;
         float m_ReloadDuration;
         int m_ReloadSpeedState;
+        bool m_HasTorso;
+        float m_TorsoWeight, m_TorsoWritten = -1f, m_LastYaw, m_TurnRate;
 
         public bool IsUpperBodyBusy { get; private set; }
         public bool IsReloading { get; private set; }
@@ -59,7 +61,15 @@ namespace SonCephe.Character
             m_HumanScale = animator.isHuman && animator.humanScale > 0.01f ? animator.humanScale : 1f;
             m_IdleTimer = Random.Range(idleLookInterval.x, idleLookInterval.y);
             if (m_P.Has(SCAnim.LocoMul)) animator.SetFloat(SCAnim.LocoMul, 1f);
-            if (motor != null) motor.aliClimb = m_P.Has(SCAnim.ClimbType);
+            bool ali = m_P.Has(SCAnim.ClimbType);
+            if (motor != null)
+            {
+                motor.aliClimb = ali;
+                // eski kurulumdan kalan Ali prefabında bileşen yoksa çalışırken eklenir; Ali dışındaki karakterde kullanılmaz
+                motor.ali = ali ? (TryGetComponent<AliMovement>(out var am) ? am : gameObject.AddComponent<AliMovement>()) : null;
+            }
+            m_HasTorso = ali && animator.layerCount > SCAnim.AliTorsoLayer;
+            m_LastYaw = transform.eulerAngles.y;
         }
 
         void OnEnable() { if (motor != null) motor.Landed += OnLanded; }
@@ -86,8 +96,10 @@ namespace SonCephe.Character
                 mul = Mathf.Min(speed / treeMax, 2.5f);
                 n = n / speed * treeMax;
             }
+            if (motor.ali != null) n.x += TurnShuffle(speed, dt);
             m_P.Float(SCAnim.MoveX, n.x, moveDamp, dt);
             m_P.Float(SCAnim.MoveZ, n.z, moveDamp, dt);
+            if (motor.ali != null) AliCrouchBlend(motor.ali);
             m_P.Float(SCAnim.Speed, speed, moveDamp, dt);
             m_P.Float(SCAnim.LocoMul, mul, 0.15f, dt);
 
@@ -125,6 +137,7 @@ namespace SonCephe.Character
             }
 
             UpdateUpperLayer(hold, mode, dt);
+            if (m_HasTorso) UpdateAliTorso(hold, mode, dt);
             UpdateIdle(speed, dt);
         }
 
@@ -165,8 +178,53 @@ namespace SonCephe.Character
             bool modeAllows = mode == MoveMode.Normal && motor.Stance != Stance.Prone;
             float target = modeAllows && (hold != HoldType.None || action) ? 1f : 0f;
             if (mode == MoveMode.Normal && action) target = 1f;
+            // Ali'nin çömelme kaydı elleri tüfek tutar gibi yüze kaldırır: silahsızken kollar rahat duruştan gelir
+            if (m_HasTorso && modeAllows && motor.Stance == Stance.Crouch) target = Mathf.Max(target, 1f - motor.ali.crouchRun);
             m_UpperWeight = Mathf.MoveTowards(m_UpperWeight, target, upperLayerBlendSpeed * dt);
             animator.SetLayerWeight(SCAnim.UpperLayer, m_UpperWeight);
+        }
+
+        /// <summary>Ali dururken hızla dönüyorsa küçük adım atar (yerinde dönüş kaydı yok): ayaklar yerde kaymaz.</summary>
+        float TurnShuffle(float speed, float dt)
+        {
+            float yaw = transform.eulerAngles.y;
+            if (dt <= 0f) return 0f;
+            float rate = Mathf.Clamp(Mathf.DeltaAngle(m_LastYaw, yaw) / dt, -720f, 720f);
+            m_LastYaw = yaw;
+            m_TurnRate = Mathf.Lerp(m_TurnRate, rate, 1f - Mathf.Exp(-10f * dt));
+            if (speed > 0.15f || motor.Stance == Stance.Prone || !motor.IsGrounded || previewMode) return 0f;
+            return Mathf.Sign(m_TurnRate) * 0.5f * Mathf.InverseLerp(50f, 260f, Mathf.Abs(m_TurnRate));
+        }
+
+        /// <summary>Çömelme ağacındaki koşu payını, ağacın o karede kullandığı (yumuşatılmış) konumdan hesaplar.</summary>
+        void AliCrouchBlend(AliMovement a)
+        {
+            if (motor.Stance != Stance.Crouch) return;   // ayağa kalkarken son değer kalır, IK ağırlığı onu sıfıra indirir
+            var p = new Vector2(animator.GetFloat(SCAnim.MoveX), animator.GetFloat(SCAnim.MoveZ)) * m_HumanScale;
+            float v = p.magnitude;
+            if (v < 0.05f) { a.crouchRun = a.crouchBack = 0f; return; }
+            LocomotionProfile f = motor.profile;
+            a.crouchBack = Mathf.Clamp01(-p.y / v);
+            float top = f.runSpeed * Mathf.Lerp(p.y < 0f ? Mathf.Lerp(1f, f.backwardMultiplier, a.crouchBack) : 1f, f.strafeMultiplier, Mathf.Abs(p.x) / v);
+            a.crouchRun = Mathf.InverseLerp(AliMovement.CrouchClipMax, top, v);
+        }
+
+        /// <summary>
+        /// Ali'nin gövde katmanı: yürüme ve koşu kaydındaki omurga salınımını bekleme pozunun dik omurgasıyla bastırır.
+        /// Çömelme kaydı omurgayı öne ve sağa büker; orada ağırlık en yüksektir. Zıplama, tırmanma, ölüm, dans gibi durumlarda kapalıdır.
+        /// </summary>
+        void UpdateAliTorso(HoldType hold, MoveMode mode, float dt)
+        {
+            AliMovement a = motor.ali;
+            var st = animator.IsInTransition(SCAnim.BaseLayer) ? animator.GetNextAnimatorStateInfo(SCAnim.BaseLayer) : animator.GetCurrentAnimatorStateInfo(SCAnim.BaseLayer);
+            float target = 0f;
+            if (a != null && !a.lodFar && mode == MoveMode.Normal && st.tagHash == SCAnim.TagLocomotionHash)
+                target = motor.Stance == Stance.Crouch ? a.torsoCrouch : motor.Stance == Stance.Prone ? a.torsoProne
+                    : hold == HoldType.None ? a.torsoUnarmed : motor.IsSprinting ? a.torsoSprint : a.torsoArmed;
+            m_TorsoWeight = Mathf.MoveTowards(m_TorsoWeight, target, 4f * dt);
+            if (Mathf.Abs(m_TorsoWeight - m_TorsoWritten) < 0.001f) return;
+            m_TorsoWritten = m_TorsoWeight;
+            animator.SetLayerWeight(SCAnim.AliTorsoLayer, m_TorsoWeight);
         }
 
         /// <summary>

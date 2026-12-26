@@ -32,6 +32,8 @@ namespace SonCephe.EditorTools
         public const string ZombieControllerPath = SCPaths.Animation + "/SC_Zombi.controller";
         public const string DogControllerPath = SCPaths.Animation + "/SC_Kopek.controller";
         public const string UpperMaskPath = SCPaths.Animation + "/SC_UstGovde.mask";
+        /// <summary>Yalnız Ali: gövde ve baş (AliGovde katmanı).</summary>
+        public const string AliTorsoMaskPath = SCPaths.Animation + "/SC_AliGovde.mask";
 
         /// <summary>Ölçülen hız (m/sn) yedekleri: averageSpeed okunamazsa kullanılır (Erkek, gerçek boy).</summary>
         static readonly Dictionary<string, Vector3> FallbackSpeed = new Dictionary<string, Vector3>
@@ -178,6 +180,36 @@ namespace SonCephe.EditorTools
             tree.children = ch;
         }
 
+        /// <summary>
+        /// Adım evresi (0..1): sol ayağın en yüksekte olduğu an, FBX eğrilerinden ölçüldü (Tools/Animasyon/ali77/evre.py).
+        /// Blend tree bütün klipleri aynı normalize zamanda oynatır; evreler farklıysa çapraz karışımda bacaklar birbirine girer.
+        /// </summary>
+        static readonly Dictionary<string, float> StepPhase = new Dictionary<string, float>
+        {
+            { "Walk_F", 0.726f }, { "Walk_FL", 0.791f }, { "Walk_FR", 0.291f }, { "Walk_BL", 0.707f }, { "Walk_BR", 0.207f },
+            { "Ali_Run_F", 0.922f }, { "Ali_Sprint_F", 0.913f },
+            { "Ali_Crouch_Walk_F", 0.966f }, { "Ali_Crouch_Walk_L", 0.966f }, { "Ali_Crouch_Walk_R", 0.966f },
+        };
+        const float StepRef = 0.03f;   // Ali'nin sağ/sol/geri kayıtlarının ortak evresi
+
+        /// <summary>Ağaçtaki kliplerin adım evresini StepRef'e getirir (ters oynayan düğüme dokunmaz).</summary>
+        static void AlignSteps(BlendTree tree)
+        {
+            var ch = tree.children;
+            for (int i = 0; i < ch.Length; i++)
+                if (ch[i].motion != null && ch[i].timeScale > 0f && StepPhase.TryGetValue(ch[i].motion.name, out float p))
+                    ch[i].cycleOffset = Mathf.Repeat(p - StepRef, 1f);
+            tree.children = ch;
+        }
+
+        /// <summary>Klibi verilen hızdaki düğüme koyar (Ali). Geri düğümde ters oynatılır; maxScale üstünde tempo artmaz.</summary>
+        static void AddPaced(BlendTree tree, AnimationClip clip, Vector2 dir, float speed, float natural, bool reverse = false, float maxScale = 2.6f)
+        {
+            if (clip == null || natural < 0.02f) return;
+            float ts = Mathf.Min(speed / natural, maxScale);
+            AddChild(tree, clip, dir * speed, reverse ? -ts : ts);
+        }
+
         static BlendTree Tree(AnimatorController c, string name, BlendTreeType type, string px, string py = null)
         {
             var t = new BlendTree { name = name, blendType = type, blendParameter = px, useAutomaticThresholds = false, hideFlags = HideFlags.HideInHierarchy };
@@ -194,22 +226,25 @@ namespace SonCephe.EditorTools
             ("Agir_Sarjor", SonCephe.Weapons.GripType.LMG, 0.62f),
         };
 
-        public static AvatarMask UpperMask()
+        public static AvatarMask UpperMask() => Mask(UpperMaskPath, AvatarMaskBodyPart.LeftArm, AvatarMaskBodyPart.RightArm,
+            AvatarMaskBodyPart.LeftFingers, AvatarMaskBodyPart.RightFingers, AvatarMaskBodyPart.LeftHandIK, AvatarMaskBodyPart.RightHandIK);
+
+        /// <summary>Ali'nin gövde katmanı: omurga, göğüs ve baş. Kök, bacaklar, kollar ve IK hedefleri temel katmanda kalır.</summary>
+        public static AvatarMask AliTorsoMask() => Mask(AliTorsoMaskPath, AvatarMaskBodyPart.Body, AvatarMaskBodyPart.Head);
+
+        static AvatarMask Mask(string path, params AvatarMaskBodyPart[] active)
         {
-            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperMaskPath);
+            var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(path);
             if (mask == null)
             {
                 Directory.CreateDirectory(SCPaths.Animation);
-                mask = new AvatarMask { name = "SC_UstGovde" };
-                AssetDatabase.CreateAsset(mask, UpperMaskPath);
+                mask = new AvatarMask { name = Path.GetFileNameWithoutExtension(path) };
+                AssetDatabase.CreateAsset(mask, path);
             }
             for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++)
             {
                 var part = (AvatarMaskBodyPart)i;
-                bool on = part == AvatarMaskBodyPart.LeftArm || part == AvatarMaskBodyPart.RightArm ||
-                          part == AvatarMaskBodyPart.LeftFingers || part == AvatarMaskBodyPart.RightFingers ||
-                          part == AvatarMaskBodyPart.LeftHandIK || part == AvatarMaskBodyPart.RightHandIK;
-                mask.SetHumanoidBodyPartActive(part, on);
+                mask.SetHumanoidBodyPartActive(part, System.Array.IndexOf(active, part) >= 0);
             }
             EditorUtility.SetDirty(mask);
             return mask;
@@ -235,9 +270,29 @@ namespace SonCephe.EditorTools
                 "Ali_Climb_Onto", "Ali_Climb_Wall", "Ali_Climb_Vault" })
                 if (!library.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
             if (!ok) return false;
-            BuildHuman(AliControllerPath, true);
+            AliResult = BuildHuman(AliControllerPath, true);
+            foreach (var n in AliResult.missing) if (!missing.Contains(n)) missing.Add(n);
             return true;
         }
+
+        /// <summary>Son BuildAli sonucu: Ali prefablarına kendi ağaç hızları yazılır (ortak hızlar yazılırsa sürünme klibi olduğundan hızlı oynar).</summary>
+        public static Result AliResult { get; private set; }
+
+        /// <summary>PUBG Mobile düzeyinde akıcılık için kaydı bulunmayan hareketler: (hareket, şimdi yerine ne oynuyor).</summary>
+        public static readonly (string ad, string yerine)[] AliMissingMoves =
+        {
+            ("Ali_Run_FL / Ali_Run_FR (çapraz koşu)", "ileri ve yana koşu karışımı + gövde dönüşü"),
+            ("Ali_Run_B, Ali_Run_BL / Ali_Run_BR (geri koşu)", "Ali_Walk_B hızlandırılmış"),
+            ("Ali_Crouch_Walk_B (çömelerek geri)", "Ali_Crouch_Walk_F ters oynatılıyor"),
+            ("Ali_Crouch_Run_F / L / R / B (çömelerek hızlı gidiş)", "ayakta koşu kaydı, kalça IK ile alçaltılmış"),
+            ("Ali_Crouch_Walk_FL / FR / BL / BR (çömelerek çapraz)", "ileri ve yan kayıtların karışımı"),
+            ("Ali_Prone_Crawl_B / L / R (sürünerek geri ve yana)", "Ali_Prone_Crawl_F (geride ters) + gövde dönüşü"),
+            ("Ali_Turn_L90 / R90 / 180 (yerinde dönüş)", "küçük yan adım"),
+            ("Ali_Start / Ali_Stop / Ali_Pivot180 (kalkış, duruş, ters dönüş)", "yumuşatılmış hız geçişi"),
+            ("Ali_Stand_To_Crouch, Crouch_To_Prone ve tersleri (duruş geçişleri)", "0,25–0,45 sn çapraz geçiş"),
+            ("Ali_Idle, Ali_Walk_F, Ali_Rifle_Idle, Ali_Rifle_Walk_F", "ortak kütüphanenin Idle ve Walk_F kayıtları"),
+            ("Ali_Prone_Fire / Ali_Prone_Reload (yatarken ateş ve şarjör)", "ayakta kullanılan üst gövde kayıtları + el IK"),
+        };
 
         /// <summary>Sol ve sağ için üç tempo: yürüme, hafif koşu, koşu. Oyun hızına göre ağaç aradaki iki tempoyu karıştırır.</summary>
         public static readonly string[] AliClips = { "Ali_Run_F", "Ali_Sprint_F", "Ali_Walk_L", "Ali_Jog_L", "Ali_Run_L", "Ali_Walk_R", "Ali_Jog_R", "Ali_Run_R" };
@@ -336,11 +391,14 @@ namespace SonCephe.EditorTools
                 AddChild(stand, walkB, Vector2.down * backG, backG / walkBk.magnitude);
             else if (walkB != null) AddAtSpeed(stand, walkB, XZ(walkBk), backG, walkBk.magnitude);
             else AddChild(stand, walkClip, -XZ(walkF) * sideRunMul, -sideRunMul);
+            if (ali) AlignSteps(stand);
             res.standMax = sprintClip != null ? sprintG : runF.magnitude * sprintMul;
 
             var crouch = Tree(c, "Comelme", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ);
-            var cw = C(clips, own + "Crouch_Walk_F", miss); var cl = C(clips, own + "Crouch_Walk_L", miss);
-            var cr2 = Opt(clips, own + "Crouch_Walk_R"); var cb = ali ? null : Opt(clips, "Crouch_Walk_B");
+            var cw = C(clips, own + "Crouch_Walk_F", miss); var cl = C(clips, own + (ali ? "Crouch_Walk_R" : "Crouch_Walk_L"), miss);
+            // Ali'nin iki yan çömelme kaydı ters adlandırılmış: _L klibinde basan ayak sola kayar, yani gövde SAĞA gider (_R tersi).
+            // Ölçüm: Tools/Animasyon/ali77/yon.py. Ağaçta doğru yöne konur; hızları eşittir.
+            var cr2 = Opt(clips, own + (ali ? "Crouch_Walk_L" : "Crouch_Walk_R")); var cb = ali ? null : Opt(clips, "Crouch_Walk_B");
             Vector3 cwR = cr2 != null ? Speed(clips, own + "Crouch_Walk_R") : new Vector3(-cwL.x, 0f, cwL.z);
             Vector3 cwB = cb != null ? Speed(clips, "Crouch_Walk_B") : -cwF;
             AddChild(crouch, C(clips, own + "Crouch_Idle", miss), Vector2.zero);
@@ -349,46 +407,62 @@ namespace SonCephe.EditorTools
             AddChild(crouch, cl, XZ(cwL));
             if (cr2 != null) AddChild(crouch, cr2, XZ(cwR)); else AddChild(crouch, cl, XZ(cwR), 1f, true);
             float crouchG = prof.crouchSpeed / s_Norm;
-            if (crouchG > cwF.magnitude * 1.15f)
+            if (ali)
+            {
+                // yavaşta çömelme kaydı; normal koşu hızında bacaklar koşu kaydından gelir, kalçayı HumanoidIK alçakta tutar (AliMovement.CrouchClipMax)
+                float cn = cwF.magnitude, mid = AliMovement.CrouchClipMax / s_Norm;
+                AddPaced(crouch, cw, Vector2.up, mid, cn);
+                AddPaced(crouch, cw, Vector2.down, mid, cn, true);
+                AddPaced(crouch, cl, Vector2.left, mid, cn);
+                AddPaced(crouch, cr2, Vector2.right, mid, cn);
+                AddPaced(crouch, runClip, Vector2.up, runG, runF.magnitude);
+                AddPaced(crouch, walkB, Vector2.down, backG, walkBk.magnitude, false, 3.4f);
+                AddPaced(crouch, Opt(clips, "Ali_Run_L"), Vector2.left, sideG, Speed(clips, "Ali_Run_L").magnitude);
+                AddPaced(crouch, Opt(clips, "Ali_Run_R"), Vector2.right, sideG, Speed(clips, "Ali_Run_R").magnitude);
+                AlignSteps(crouch);
+                crouchG = runG;
+            }
+            else if (crouchG > cwF.magnitude * 1.15f)
             {
                 AddAtSpeed(crouch, cw, Vector2.up, crouchG, cwF.magnitude);
                 AddAtSpeed(crouch, cl, XZ(cwL), crouchG * prof.strafeMultiplier, cwL.magnitude);
                 if (cr2 != null) AddAtSpeed(crouch, cr2, XZ(cwR), crouchG * prof.strafeMultiplier, cwR.magnitude);
                 if (cb != null) AddAtSpeed(crouch, cb, XZ(cwB), crouchG * prof.backwardMultiplier, cwB.magnitude);
             }
-            // Ali'nin geri çömelmesi aynı kaydın ters yönde oynatılmasıdır.
-            if (ali && cwF.magnitude > .01f && crouchG * prof.backwardMultiplier > cwF.magnitude * 1.05f)
-            {
-                float back = crouchG * prof.backwardMultiplier;
-                AddChild(crouch, cw, Vector2.down * back, -back / cwF.magnitude);
-            }
             res.crouchMax = Mathf.Max(crouchG, cwF.magnitude, 0.1f);
 
-            var prone = Tree(c, "Yatma", BlendTreeType.Simple1D, SCAnim.P_MoveZ);
+            var prone = ali ? Tree(c, "Yatma", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ)
+                            : Tree(c, "Yatma", BlendTreeType.Simple1D, SCAnim.P_MoveZ);
             var cr = C(clips, own + "Prone_Crawl_F", miss);
-            if (cr != null) { prone.AddChild(cr, -crawl.magnitude); var ch = prone.children; ch[0].timeScale = -1f; prone.children = ch; }
-            var pIdle = C(clips, own + "Prone_Idle", miss);
-            if (pIdle != null) prone.AddChild(pIdle, 0f);
-            if (cr != null) prone.AddChild(cr, crawl.magnitude);
-            res.proneMax = Mathf.Max(crawl.magnitude, 0.05f);
             float proneSpeed = prof.proneSpeed / s_Norm;
-            if (ali && cr != null && proneSpeed > res.proneMax * 1.05f)
+            res.proneMax = Mathf.Max(crawl.magnitude, 0.05f);
+            if (ali)
             {
-                float scale = proneSpeed / res.proneMax;
-                prone.AddChild(cr, -proneSpeed);
-                prone.AddChild(cr, proneSpeed);
-                var motions = prone.children;
-                for (int i = 0; i < motions.Length; i++)
-                    if (Mathf.Abs(motions[i].threshold) > res.proneMax)
-                        motions[i].timeScale = Mathf.Sign(motions[i].threshold) * scale;
-                prone.children = motions;
-                res.proneMax = proneSpeed;
+                // tek sürünme kaydı: geride ters oynar, yanda aynı kayıt (gövde zaten gidilen yöne döner)
+                float cn = crawl.magnitude, fast = proneSpeed * AliMovement.ProneSprintMul;
+                AddChild(prone, C(clips, "Ali_Prone_Idle", miss), Vector2.zero);
+                foreach (float g in new[] { cn, proneSpeed, fast })
+                {
+                    AddPaced(prone, cr, Vector2.up, g, cn, false, 3.2f);
+                    AddPaced(prone, cr, Vector2.down, g * prof.backwardMultiplier, cn, true, 3.2f);
+                    AddPaced(prone, cr, Vector2.left, g * prof.strafeMultiplier, cn, false, 3.2f);
+                    AddPaced(prone, cr, Vector2.right, g * prof.strafeMultiplier, cn, false, 3.2f);
+                }
+                res.proneMax = fast;
+            }
+            else if (cr != null) { prone.AddChild(cr, -crawl.magnitude); var ch = prone.children; ch[0].timeScale = -1f; prone.children = ch; }
+            if (!ali)
+            {
+                var pIdle = C(clips, "Prone_Idle", miss);
+                if (pIdle != null) prone.AddChild(pIdle, 0f);
+                if (cr != null) prone.AddChild(cr, crawl.magnitude);
             }
 
             var sStand = S(sm, "Ayakta", stand, new Vector2(300, 0));
             var sCrouch = S(sm, "Comelme", crouch, new Vector2(300, 120));
             var sProne = S(sm, "Yatma", prone, new Vector2(300, 240));
             foreach (var st in new[] { sStand, sCrouch, sProne }) { st.speedParameterActive = true; st.speedParameter = SCAnim.P_LocoMul; }
+            if (ali) sStand.tag = sCrouch.tag = sProne.tag = SCAnim.TagLocomotion;
             sm.defaultState = sStand;
 
             var sJumpStart = S(sm, "Zipla_Basla", C(clips, own + "Jump_Start", miss), new Vector2(600, -120));
@@ -414,6 +488,11 @@ namespace SonCephe.EditorTools
             T(sCrouch, sProne, 0.4f).AddCondition(AnimatorConditionMode.Equals, 2, SCAnim.P_Stance);
             T(sProne, sStand, 0.45f).AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Stance);
             T(sProne, sCrouch, 0.4f).AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Stance);
+
+            // Ali: geçiş bitmeden yeni duruş istenirse beklemeden döner
+            if (ali)
+                foreach (var st in new[] { sStand, sCrouch, sProne })
+                    foreach (var t in st.transitions) t.interruptionSource = TransitionInterruptionSource.Destination;
 
             // zıplama / düşme
             T(sStand, sJumpStart, 0.08f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Jump);
@@ -442,6 +521,7 @@ namespace SonCephe.EditorTools
             var tLandRun = T(sLand, sStand, 0.12f, ali, .4f);
             tLandRun.AddCondition(AnimatorConditionMode.Greater, 1.5f, SCAnim.P_Speed);
             tLandRun.AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Mode);
+            if (ali) tLandRun.AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Stance);   // çömelik inen Ali ayağa kalkmasın
 
             // etrafa bakma (bekleme çeşitlemesi)
             var tLook = T(sStand, sLook, 0.3f);
@@ -569,6 +649,14 @@ namespace SonCephe.EditorTools
                 var sRevive = S(sm, "Canlandirma", revive, new Vector2(0, 240));
                 foreach (var from in new[] { sStand, sCrouch })
                     T(from, sRevive, 0.25f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.P_Reviving);
+                if (ali)
+                {
+                    // çömelerek kaldıran Ali çömelmeye döner (önce eklenen geçiş önceliklidir)
+                    var tc = T(sRevive, sCrouch, 0.3f);
+                    tc.AddCondition(AnimatorConditionMode.IfNot, 0, SCAnim.P_Reviving);
+                    tc.AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Stance);
+                    T(sRevive, sCrouch, 0.3f, true, 0.97f).AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Stance);
+                }
                 T(sRevive, sStand, 0.3f).AddCondition(AnimatorConditionMode.IfNot, 0, SCAnim.P_Reviving);
                 T(sRevive, sStand, 0.3f, true, 0.97f);
             }
@@ -704,9 +792,34 @@ namespace SonCephe.EditorTools
                 foreach (var to in holds) Conds(T(a.state, to.state, 0.2f, true, exit), to.weapon, to.aim, to.sprint);
             }
 
+            if (ali) BuildAliTorsoLayer(c, clips, miss);
+
             EditorUtility.SetDirty(c);
             AssetDatabase.SaveAssets();
             return res;
+        }
+
+        /// <summary>
+        /// Ali'nin gövde katmanı (SCAnim.AliTorsoLayer): omurga ve baş bekleme pozundan, bacaklar temel katmandan. Ağırlığı
+        /// CharacterAnimatorDriver.UpdateAliTorso yazar. Çömelmede de ayaktaki dik omurga kullanılır: çömelme kaydının omurgası
+        /// öne 47°, sağa 32° bükülür; dik omurgayla 4° ve 2–5° kalır (Tools/Animasyon/ali77 ölçümü).
+        /// </summary>
+        static void BuildAliTorsoLayer(AnimatorController c, Dictionary<string, AnimationClip> clips, List<string> miss)
+        {
+            c.AddLayer("AliGovde");
+            var layers = c.layers;
+            var l = layers[SCAnim.AliTorsoLayer];
+            l.avatarMask = AliTorsoMask();
+            l.blendingMode = AnimatorLayerBlendingMode.Override;
+            l.defaultWeight = 0f;
+            l.iKPass = false;
+            c.layers = layers;
+            var sm = c.layers[SCAnim.AliTorsoLayer].stateMachine;
+            var up = S(sm, "Dik", C(clips, "Idle", miss), new Vector2(300, 0));
+            var prone = S(sm, "Yatik", C(clips, "Ali_Prone_Idle", miss), new Vector2(300, 100));
+            sm.defaultState = up;
+            T(up, prone, 0.4f).AddCondition(AnimatorConditionMode.Equals, 2, SCAnim.P_Stance);
+            T(prone, up, 0.4f).AddCondition(AnimatorConditionMode.NotEqual, 2, SCAnim.P_Stance);
         }
 
         /// <summary>Tabanca nişanı: aşağı / düz / yukarı (Quaternius) AimPitch ile karışır; yoksa tek poz.</summary>

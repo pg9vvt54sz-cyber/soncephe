@@ -527,6 +527,9 @@ namespace SonCephe.UI.Mobile
             m_Pointer = e.pointerId;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(m_Rt, e.position, e.pressEventCamera, out m_Start);
             m_Base.anchoredPosition = m_Start;
+            var pc = AliPlayer();
+            // yeni dokunuş koşu kilidini bırakır (yatarken kilit yalnız sürünme hızıdır, kalır)
+            if (pc != null && pc.AutoRun && pc.motor.Stance != Character.Stance.Prone) SCInput.TapVirtual(SCAction.AutoRun);
             Drag(e);
         }
 
@@ -538,6 +541,13 @@ namespace SonCephe.UI.Mobile
             Vector2 v = Vector2.ClampMagnitude(d / Radius, 1f);
             m_Knob.anchoredPosition = v * Radius;
             SCInput.SetVirtualMove(v);
+            if (AliPlayer() != null)
+            {
+                // Ali: topuz yukarıdaki çentiğe itilince koşar; yarım itiş koşturmaz
+                float edge = Radius * (m_Notch ? 1.2f : 1.35f);
+                SetNotch(d.y > edge && Mathf.Abs(d.x) < d.y * 0.75f);
+                return;
+            }
             if (d.y > Radius * 1.6f && Mathf.Abs(d.x) < Radius)
             {
                 var pc = (MobileHud.Instance != null ? MobileHud.Instance.Pc() : null);
@@ -545,11 +555,47 @@ namespace SonCephe.UI.Mobile
             }
         }
 
-        protected override void Up(PointerEventData e) { if (e.pointerId == m_Pointer) ReleaseAll(); }
+        protected override void Up(PointerEventData e)
+        {
+            if (e.pointerId != m_Pointer) return;
+            // çentikte bırakılırsa hızlı koşu kilitlenir (sıyırıp geçme sayılmaz)
+            var pc = AliPlayer();
+            if (NotchHeld && pc != null && !pc.AutoRun && pc.motor.Stance != Character.Stance.Prone) SCInput.TapVirtual(SCAction.AutoRun);
+            ReleaseAll();
+        }
+
+        bool m_Notch, m_NotchPressed;
+        /// <summary>Çentikte kısa süre tutulunca koşar; değip geçmek koşturmaz.</summary>
+        bool NotchHeld => m_Notch && Time.unscaledTime - m_NotchAt > 0.18f;
+        float m_NotchAt;
+
+        /// <summary>Yerel oyuncu Ali ise denetleyicisi, değilse null (öteki karakterlerde joystick eskisi gibi).</summary>
+        static Player.PlayerController AliPlayer()
+        {
+            var pc = MobileHud.Instance != null ? MobileHud.Instance.Pc() : null;
+            return pc != null && pc.motor != null && pc.motor.ali != null ? pc : null;
+        }
+
+        void SetNotch(bool on)
+        {
+            if (on == m_Notch) return;
+            m_Notch = on;
+            if (on) m_NotchAt = Time.unscaledTime;
+            else if (m_NotchPressed) { m_NotchPressed = false; SCInput.ReleaseVirtual(SCAction.Sprint); }
+        }
+
+        void Update()
+        {
+            // başka bir düğme koşuyu zaten basılı tutuyorsa ona dokunulmaz
+            if (m_NotchPressed || !NotchHeld || SCInput.Held(SCAction.Sprint)) return;
+            m_NotchPressed = true;
+            SCInput.PressVirtual(SCAction.Sprint);
+        }
 
         public override void ReleaseAll()
         {
             m_Pointer = int.MinValue;
+            SetNotch(false);
             if (m_Knob != null) m_Knob.anchoredPosition = Vector2.zero;
             if (m_Base != null) m_Base.anchoredPosition = Vector2.zero;
             SCInput.SetVirtualMove(Vector2.zero);

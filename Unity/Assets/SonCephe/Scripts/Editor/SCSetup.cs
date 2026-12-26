@@ -93,7 +93,7 @@ namespace SonCephe.EditorTools
         public static void RebuildAnimators()
         {
             var r = SCAnimatorBuilder.BuildHuman();
-            SCAnimatorBuilder.BuildAli(r.missing);
+            if (SCAnimatorBuilder.BuildAli(r.missing)) SCAliMovementSetup.AfterControllerBuilt(true);
             SCAnimatorBuilder.BuildZombie(r.missing);
             SCAnimatorBuilder.BuildDog(r.missing);
             AssetDatabase.SaveAssets();
@@ -127,6 +127,7 @@ namespace SonCephe.EditorTools
                 log.AppendLine($"Blend tree hızları (normalize): ayakta {anim.standMax:0.00}, çömelme {anim.crouchMax:0.00}, yatma {anim.proneMax:0.00}");
                 Step("Prefablar", 0.7f);
                 foreach (var l in SCPrefabBuilder.BuildAll(anim)) log.AppendLine(l);
+                if (ali) SCAliMovementSetup.AfterControllerBuilt(false);
                 Step("Test sahnesi", 0.85f);
                 SCSceneBuilder.Build();
                 log.AppendLine("Test sahnesi: " + SCPaths.TestScene);
