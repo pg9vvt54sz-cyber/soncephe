@@ -40,22 +40,22 @@ function zeminKur(rig, guncelle) {
   rig.model.traverse(o => { if (o.isSkinnedMesh && o.geometry.attributes.position.count === 15237) govde = o; });
   const kalca = rig.bones?.Hips, kok = rig.root, nokta = new Vector3();
   if (!govde || !kalca) return () => {};
-  let sonKare, dy;
+  let sonKare, dy; const ust = new Vector3();
   return kare => {
     if (sonKare !== kare) {
       sonKare = kare;
       guncelle.call(kok, true);
-      let alt = Infinity;
+      let alt = Infinity; const E = kok.matrixWorld.elements; ust.set(E[4], E[5], E[6]).normalize(); // (100) yokuşa yatmış gövdede yükseklik bedenin kendi dikine göre ölçülür
       for (const i of TEMAS) {
         govde.getVertexPosition(i, nokta).applyMatrix4(govde.matrixWorld);
-        alt = Math.min(alt, nokta.y);
+        alt = Math.min(alt, (nokta.x - E[12]) * ust.x + (nokta.y - E[13]) * ust.y + (nokta.z - E[14]) * ust.z);
       }
-      dy = kok.matrixWorld.elements[13] + .003 - alt;
+      dy = .003 - alt;
     }
     if (Math.abs(kalca.parent.matrixWorld.elements[5]) < .1 || Math.abs(kok.matrixWorld.elements[5]) < .1) return;
     if (!Number.isFinite(dy) || Math.abs(dy) < .001 || Math.abs(dy) > .35) return;
-    kalca.position.y += dy / kalca.parent.matrixWorld.elements[5];
-    const y = dy / kok.matrixWorld.elements[5];
+    const boy = m => Math.hypot(m[4], m[5], m[6]); kalca.position.y += dy / boy(kalca.parent.matrixWorld.elements);
+    const y = dy / boy(kok.matrixWorld.elements);
     for (const k in rig.T?.sil) {
       const w = rig.T.sil[k].w;
       w.matrix.elements[13] += y;

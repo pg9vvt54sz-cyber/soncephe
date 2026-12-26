@@ -53,7 +53,7 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
     if (DUR.test(n) && sl && !r.pistol) { E.g = null; E.s = undefined; return ver('Ali_SBekle', .8); } // ayakta silahlı: nişan ve ateşte canlı (donuk65.js)
     if (n === 'Crouch_Idle') { E.g = null; E.s = undefined; return ver(sl ? 'Ali_Crouch_IdleS' : 'Ali_Crouch_Idle'); }
     if (n.startsWith('Crouch_Walk')) { E.cb = v > (E.cb ? 1.9 : 2.2) ? 1 : 0; return git(E.cb ? 'Kos' : 'Crouch_Walk', yon100(r, E, nw)); }
-    if (/^(Walk_[FBLR]|Run_[FB]|Sprint_F|Rifle_Sprint)$/.test(n)) { const nk = r.natSpeed('Ali_Kos_F'); E.kos = v > nk * (E.kos ? .45 : .51); E.dep = v > nk * (E.dep ? 1.16 : 1.22); return git(E.dep ? 'Depar' : E.kos ? 'Kos' : 'Yuru', yon100(r, E, nw)); }
+    if (/^(Walk_[FBLR]|Run_[FB]|Sprint_F|Rifle_Sprint)$/.test(n)) { const nk = r.natSpeed('Ali_Kos_F'); E.kos = v > nk * (E.kos ? .45 : .51); E.dep = v > nk * (E.dep ? 1.15 : 1.18); return git(E.dep ? 'Depar' : E.kos ? 'Kos' : 'Yuru', yon100(r, E, nw)); }
     if (n === 'Prone_Crawl_F' || n === 'Prone_Idle') { const ad = 'Ali_' + n; E.g = null; E.s = undefined; if (!ALI69[ad].v) return ver(ad);
       let g = r.aliGeri; if (g === undefined) { // (80) rakip ve takım arkadaşı: geri sürünme yer değiştirmeden anlaşılır, ağa ek veri gitmez
         const p = r.root.position, dx = p.x - E.x, dz = p.z - E.zz, l = Math.hypot(dx, dz), y = r.root.rotation.y + (r.legYaw || 0); E.x = p.x; E.zz = p.z; if (l > 1e-4 && l < .5) E.f += clamp((dx * Math.sin(y) + dz * Math.cos(y)) / l - E.f, -.16, .16); g = E.geri = E.f < (E.geri ? -.28 : -.5); }
