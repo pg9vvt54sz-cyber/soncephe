@@ -7,7 +7,7 @@ const hazir = Promise.all([import('./kapiveri50.mjs').then(m => { KV = m; }), im
 const YUM = 650, UZAK = 3.4; // kapı dönerken ve hemen ardından mermiyi kesmez (ms, gecikme payı) · en çok erişim (m)
 const cell = (a, b) => a * 8192 + b;
 // haritanın değişmeyen kapı bilgisi (süreç başına bir kez)
-function sabit(ad, H) { if (SABIT[ad]) return SABIT[ad]; if (!KV) return null; let K; if (ad === 'arena') K = KV.arenaKapi(); else if (H.evTarif && (ad === 'sehir' || ad === 'vadi')) K = KV.kapiListe([...(ad === 'sehir' ? CEK : []), ...H.evTarif().map(t => ({ ...t, y: t.y + .05 }))]).K; else return null;
+function sabit(ad, H) { if (SABIT[ad]) return SABIT[ad]; if (!KV) return null; let K; if (ad === 'arena') K = KV.arenaKapi(); else if (H.evTarif && (ad === 'sehir' || ad === 'vadi' || ad === 'ada')) K = KV.kapiListe([...(ad === 'sehir' ? CEK : []), ...H.evTarif().map(t => ({ ...t, y: t.y + .05 }))]).K; else return null;
   const izg = new Map(); K.forEach((k, i) => { k.i = i; k.kut = [0, 1, 2, 3, 4].map(d => d < 3 || d === k.ilk ? KV.kutular(k, d) : null); if (k.ilk === 3) return; const r = k.w / (k.iki ? 2 : 1) + .2, u = k.w / 2 + .2, rx = k.eks ? r : u, rz = k.eks ? u : r; for (let a = Math.floor((k.x - rx) / HK); a <= Math.floor((k.x + rx) / HK); a++) for (let b = Math.floor((k.z - rz) / HK); b <= Math.floor((k.z + rz) / HK); b++) { const c = cell(a, b); let L = izg.get(c); if (!L) izg.set(c, L = []); L.push(k); } });
   return SABIT[ad] = { K, izg, n: K.length, h: KV.ozet(K) }; }
 

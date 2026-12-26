@@ -117,7 +117,7 @@ export function sayfalarKur(C) {
   // ---------------------------------------------------------------- kademeler: eşikler ve açılan ödüller
   const kademeler = tab => C.RUTBE.sayfa({ kabuk, q, qa, S }, tab); // sezon, sıralama, rütbeler, çerçeveler: rutbe.js
   // ---------------------------------------------------------------- maç geçmişi (tam sayfa): K/D ve leş kutusuna basınca açılır
-  const HAD = { canakkale: 'Çanakkale', sehir: 'Yıkık Şehir', vadi: 'Yeşil Vadi', arena: 'Kum Kale', ambar: 'Ambar' }, MODAD = { 1: 'Tekli', 2: 'İkili', 4: '4’lü', 8: 'Arena 8v8' };
+  const HAD = { canakkale: 'Çanakkale', ada: 'Karayel Adası', sehir: 'Yıkık Şehir', vadi: 'Yeşil Vadi', arena: 'Kum Kale', ambar: 'Ambar' }, MODAD = { 1: 'Tekli', 2: 'İkili', 4: '4’lü', 8: 'Arena 8v8' };
   // derece: sıralamanın takım (ya da oyuncu) sayısına oranı; unvan: o maçta gerçekten yapılanlar
   function derece(h) { const n = h.takim || (h.boy ? Math.ceil(100 / h.boy) : 100), o = (h.place - 1) / Math.max(1, n - 1); return h.won || h.place === 1 ? 'SSS' : o <= .08 ? 'SS' : o <= .2 ? 'S' : o <= .4 ? 'A' : o <= .7 ? 'B' : 'C'; }
   function unvan(h) { return h.won ? ['Son Cephe Galibi', 'u3'] : h.kills >= 10 ? ['Avcı', 'u3'] : h.kills >= 5 ? ['Keskin Göz', 'u2'] : h.kal > 0 ? ['Can Dostu', 'u2'] : h.dmg >= 500 ? ['Ağır Ateş', 'u2'] : h.surv >= 1200 ? ['Dayanıklı', 'u2'] : h.kills > 0 ? ['Çarpışan', 'u1'] : ['Gözcü', 'u1']; }

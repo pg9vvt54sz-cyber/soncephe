@@ -3,7 +3,7 @@
 // Oda tek maçlıktır: maç açılınca dağılır. Maçtan dönen herkes boş lobiye iner, yeni maç için oda sıfırdan kurulur (kimse "Odadan ayrıl"a basmak zorunda kalmaz).
 'use strict';
 const crypto = require('crypto');
-const HR = { canakkale: 52, arena: 16, ambar: 8 }, IKI = { arena: 8, ambar: 4 }, MOD = { tekli: 1, ikili: 2, manga: 4, tekli1: 1, ikili1: 2, manga1: 4 }, ENCOK = 400, KOP_MS = +process.env.ODA_KOP_MS || 180000, SIFRE = /^[\p{L}\p{N}]{1,12}$/u;
+const HR = { canakkale: 52, ada: 100, arena: 16, ambar: 8 }, IKI = { arena: 8, ambar: 4 }, MOD = { tekli: 1, ikili: 2, manga: 4, tekli1: 1, ikili1: 2, manga1: 4 }, ENCOK = 400, KOP_MS = +process.env.ODA_KOP_MS || 180000, SIFRE = /^[\p{L}\p{N}]{1,12}$/u;
 class Odalar {
   // C: H (hız sınırı), acik (gid → bağlantı), send, M (Yonetici), engelli(a,b), kart(gid) → { kd }, gunluk
   constructor(C) { this.C = C; this.L = new Map(); this.uye = new Map(); }
