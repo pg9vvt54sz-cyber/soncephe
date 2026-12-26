@@ -59,6 +59,7 @@ namespace SonCephe.Character
             m_HumanScale = animator.isHuman && animator.humanScale > 0.01f ? animator.humanScale : 1f;
             m_IdleTimer = Random.Range(idleLookInterval.x, idleLookInterval.y);
             if (m_P.Has(SCAnim.LocoMul)) animator.SetFloat(SCAnim.LocoMul, 1f);
+            if (motor != null) motor.aliClimb = m_P.Has(SCAnim.ClimbType);
         }
 
         void OnEnable() { if (motor != null) motor.Landed += OnLanded; }
@@ -108,6 +109,14 @@ namespace SonCephe.Character
             if (mode == MoveMode.Climb)
                 m_P.Float(SCAnim.ClimbSpeed, SCAnim.ClimbClipLength / Mathf.Max(0.1f, motor.ClimbDuration));
 
+            bool aliClimb = motor.IsAliClimb;
+            if (aliClimb)
+            {
+                m_P.Int(SCAnim.ClimbType, (int)motor.ClimbPlan.kind);
+                m_P.Float(SCAnim.ClimbTime, motor.ClimbPlan.ClipTime(motor.ClimbProgress));
+            }
+            StowForClimb(aliClimb);
+
             bool dead = mode == MoveMode.Dead;
             if (dead != m_WasDead)
             {
@@ -117,6 +126,26 @@ namespace SonCephe.Character
 
             UpdateUpperLayer(hold, mode, dt);
             UpdateIdle(speed, dt);
+        }
+
+        int m_StowedSlot = -1;
+        bool m_Stowed;
+
+        /// <summary>Tırmanırken silah sırta alınır, bitince aynı yuva yeniden ele gelir. Silah zaten indirilmişse öyle kalır.</summary>
+        void StowForClimb(bool climbing)
+        {
+            if (climbing == m_Stowed || weapons == null) return;
+            m_Stowed = climbing;
+            if (climbing)
+            {
+                m_StowedSlot = weapons.CurrentSlotIndex;
+                if (m_StowedSlot >= 0) weapons.EquipImmediate(-1);
+            }
+            else
+            {
+                if (m_StowedSlot >= 0 && weapons.CurrentSlotIndex < 0 && motor.Mode == MoveMode.Normal) weapons.EquipImmediate(m_StowedSlot);
+                m_StowedSlot = -1;
+            }
         }
 
         void UpdateUpperLayer(HoldType hold, MoveMode mode, float dt)

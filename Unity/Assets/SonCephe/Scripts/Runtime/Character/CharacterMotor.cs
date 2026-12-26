@@ -50,6 +50,14 @@ namespace SonCephe.Character
         public float ClimbProgress { get; private set; }
         Vector3 m_ClimbFrom, m_ClimbTo;
         float m_ClimbT;
+        /// <summary>Ali'nin kendi tırmanma kayıtları (engel üstünden atlama, pencere, yüksek duvar). CharacterAnimatorDriver, denetleyicide ClimbType varsa açar.</summary>
+        [NonSerialized] public bool aliClimb;
+        /// <summary>Kayıtlı tırmanma sürüyor (aliClimb).</summary>
+        public bool IsAliClimb => Mode == MoveMode.Climb && m_AliActive;
+        public AliClimbPath.Plan ClimbPlan => m_Plan;
+        AliClimbPath.Plan m_Plan;
+        bool m_AliActive;
+        Vector3 m_ClimbEdge, m_ClimbDir;
 
         CharacterController m_Controller;
         Vector3 m_Velocity;
@@ -105,7 +113,7 @@ namespace SonCephe.Character
         /// <summary>Gövdeyi verilen yöne döndürür (derece/sn sınırıyla). instant=true anında çevirir.</summary>
         public void FaceYaw(float yaw, bool instant = false)
         {
-            if (Mode == MoveMode.Dead || Mode == MoveMode.Seated) return;
+            if (Mode == MoveMode.Dead || Mode == MoveMode.Seated || IsAliClimb) return;
             float cur = transform.eulerAngles.y;
             float next = instant ? yaw : Mathf.MoveTowardsAngle(cur, yaw, profile.turnSpeed * Time.deltaTime);
             if (Stance == Stance.Prone && !instant && !ProneBodyClear(transform.position, next)) return;
@@ -199,12 +207,20 @@ namespace SonCephe.Character
         public bool TryStartClimb()
         {
             if (Mode != MoveMode.Normal || Stance != Stance.Stand || !IsGrounded) return false;
+            m_AliActive = false;
+            if (aliClimb && TryStartVault()) return true;
             if (!FindLedge(out var top, out float h)) return false;
             m_ClimbFrom = transform.position;
             m_ClimbTo = top;
             ClimbHeight = h;
             // alçak engel hızlı aşılır, yüksek duvara tırmanmak daha uzun sürer (klip hızı buna göre ayarlanır)
             ClimbDuration = Mathf.Lerp(0.55f, 1.15f, Mathf.InverseLerp(climbMinHeight, climbMaxHeight, h));
+            if (aliClimb && FindWall(out var wall))
+            {
+                Vector3 inward = Inward(wall);
+                BeginAli(h < AliClimbPath.WallMin ? ClimbKind.Onto : ClimbKind.Wall, wall.point, inward, h, Vector3.Dot(top - wall.point, inward), h, false);
+                return true;
+            }
             m_ClimbT = 0f;
             ClimbProgress = 0f;
             SetMode(MoveMode.Climb);
@@ -212,11 +228,101 @@ namespace SonCephe.Character
             return true;
         }
 
+        static Vector3 Inward(in RaycastHit wall) => -new Vector3(wall.normal.x, 0f, wall.normal.z).normalized;
+
+        bool FindWall(out RaycastHit wall)
+        {
+            Vector3 p = transform.position; wall = default;
+            for (float y = 0.3f; y <= climbMaxHeight - 0.05f; y += 0.3f)
+                if (Physics.Raycast(p + Vector3.up * y, transform.forward, out wall, m_Controller.radius + climbReach, climbMask, QueryTriggerInteraction.Ignore)
+                    && wall.normal.y < 0.5f && !wall.collider.transform.IsChildOf(transform)) return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Alçak ve ince engel ya da açık pencere: yükseklik, kalınlık, üstteki boşluk ve arkadaki zemin ölçülür.
+        /// Kapalı pencere (boşlukta çarpışma var), dar boşluk ve kalın engel reddedilir.
+        /// </summary>
+        bool TryStartVault()
+        {
+            if (!FindWall(out var wall)) return false;
+            const QueryTriggerInteraction ig = QueryTriggerInteraction.Ignore;
+            Vector3 p = transform.position, up = Vector3.up, dir = Inward(wall), face = new Vector3(wall.point.x, p.y, wall.point.z);
+            float r = m_Controller.radius, limit = AliClimbPath.VaultMax + 0.05f;
+            if (!Physics.Raycast(face + dir * 0.05f + up * limit, Vector3.down, out var topHit, limit, climbMask, ig)) return false;
+            float h = topHit.point.y - p.y;
+            if (h < climbMinHeight || h > AliClimbPath.VaultMax || topHit.normal.y < 0.7f) return false;
+            // üstteki boşluk: gövde yatay geçer
+            float thick = -1f;
+            for (float d = 0.1f; d <= 1.05f; d += 0.1f)
+                if (!Physics.Raycast(face + dir * d + up * (h + 0.1f), Vector3.down, 0.4f, climbMask, ig)) { thick = d; break; }
+            if (thick < 0f) return false;
+            Vector3 from = face - dir * (r + 0.05f) + up * (h + 0.48f);
+            float reach = r + 0.05f + thick + r + 0.25f;
+            if (Physics.CheckSphere(from, 0.3f, climbMask, ig) || Physics.SphereCast(from, 0.3f, dir, out _, reach, climbMask, ig)) return false;
+            // arkadaki iniş yeri
+            Vector3 land = face + dir * (thick + r + 0.2f);
+            bool ground = Physics.Raycast(land + up * (h + 0.2f), Vector3.down, out var floor, h + 1.7f, climbMask, ig);
+            float landY = ground ? floor.point.y - p.y : h - 1.5f;
+            bool drop = !ground || h - landY > 1.45f;
+            if (!drop && h - landY < 0.3f) return false;
+            float foot = drop ? h - 0.7f : landY;
+            Vector3 a = land + up * (foot + r + 0.06f), b = land + up * (foot + Mathf.Max(r + 0.07f, profile.standHeight - r));
+            if (Physics.CheckCapsule(a, b, r * 0.92f, climbMask, ig)) return false;
+            BeginAli(ClimbKind.Vault, wall.point, dir, h, thick + r + 0.2f, landY, drop);
+            return true;
+        }
+
+        void BeginAli(ClimbKind kind, Vector3 facePoint, Vector3 dir, float h, float endZ, float landY, bool drop)
+        {
+            Vector3 p = transform.position;
+            m_ClimbDir = dir;
+            float startZ = Vector3.Dot(p - facePoint, dir);
+            m_ClimbEdge = p - dir * startZ;   // yüzün, karakterin tam karşısındaki noktası (başlangıç zemininde)
+            m_Plan = AliClimbPath.Make(kind, h, startZ, endZ, landY, drop);
+            m_ClimbFrom = p;
+            ClimbHeight = h;
+            ClimbDuration = m_Plan.duration;
+            m_ClimbT = 0f;
+            ClimbProgress = 0f;
+            m_AliActive = true;
+            SetMode(MoveMode.Climb);
+            ClimbStarted?.Invoke(h);
+        }
+
+        /// <summary>El teması (dünya). Ağırlık 0 ise el serbesttir.</summary>
+        public float ClimbHand(bool left, out Vector3 world)
+        {
+            world = default;
+            if (!IsAliClimb) return 0f;
+            float w = m_Plan.Hand(left, ClimbProgress, out var l);
+            world = m_ClimbEdge + Vector3.Cross(Vector3.up, m_ClimbDir) * l.x + Vector3.up * (ClimbHeight + l.y) + m_ClimbDir * l.z;
+            return w;
+        }
+
+        void UpdateAliClimb()
+        {
+            Vector2 k = m_Plan.Root(ClimbProgress);
+            transform.position = m_ClimbEdge + m_ClimbDir * k.x + Vector3.up * k.y;
+            Quaternion look = Quaternion.LookRotation(m_ClimbDir, Vector3.up);
+            transform.rotation = Quaternion.Slerp(transform.rotation, look, 1f - Mathf.Exp(-14f * Time.deltaTime));
+            if (ClimbProgress < 1f) return;
+            m_AliActive = false;
+            SetMode(MoveMode.Normal);
+            m_JumpCooldown = 0.2f;
+            m_FallStartY = transform.position.y;
+            IsGrounded = !m_Plan.drop;
+            // boşluk: buradan sonrası düşüş kaydı ve yerçekimi; düşme hasarı Landed ile eskisi gibi hesaplanır
+            m_WasGrounded = !m_Plan.drop;
+            if (m_Plan.drop) { AirTime = 0.06f; m_Velocity = m_ClimbDir * 1.2f + Vector3.down * 1.5f; }
+        }
+
         void UpdateClimb(float dt)
         {
             m_ClimbT += dt / Mathf.Max(0.1f, ClimbDuration);
             float t = Mathf.Clamp01(m_ClimbT);
             ClimbProgress = t;
+            if (m_AliActive) { UpdateAliClimb(); return; }
             // önce kendini yukarı çek, kenarı geçince öne geç: duvarın içinden geçmez
             float up = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.7f));
             float fw = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.55f) / 0.45f));

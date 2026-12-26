@@ -137,6 +137,51 @@ namespace SonCephe.Tests
         }
 
         [Test]
+        public void AliTirmanmaKayitlari()
+        {
+            Assert.IsTrue(File.Exists(SCAnimLibrary.AliClimbPath), SCAnimLibrary.AliClimbPath);
+            var imp = AssetImporter.GetAtPath(SCAnimLibrary.AliClimbPath) as ModelImporter;
+            Assert.IsNotNull(imp);
+            Assert.AreEqual(ModelImporterAnimationType.Human, imp.animationType, "rig Humanoid olmalı");
+            SCAnimLibrary.ClearCache();
+            var c = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(SCAnimatorBuilder.AliControllerPath);
+            Assert.IsNotNull(c);
+            for (int i = 0; i < SCAnimatorBuilder.AliClimbClips.Length; i++)
+            {
+                string n = SCAnimatorBuilder.AliClimbClips[i];
+                Assert.IsNotNull(SCAnimLibrary.Find(n), "raporda yok: " + n); Assert.IsFalse(SCAnimLibrary.IsLoop(n), n);
+                var s = System.Array.Find(c.layers[0].stateMachine.states, x => x.state.name == n).state;
+                Assert.IsNotNull(s, "durum yok: " + n); Assert.IsTrue(s.timeParameterActive);
+                var clip = s.motion as AnimationClip;
+                Assert.IsNotNull(clip); Assert.IsTrue(clip.isHumanMotion, n);
+                Assert.AreEqual(AliClimbPath.Get((ClimbKind)i).Last / AliClimbPath.Fps, clip.length, 0.02f, n);
+            }
+        }
+
+        [TestCase(ClimbKind.Vault, 0.7f, false)] [TestCase(ClimbKind.Vault, 1.2f, false)] [TestCase(ClimbKind.Vault, 1f, true)]
+        [TestCase(ClimbKind.Onto, 0.6f, false)] [TestCase(ClimbKind.Onto, 1.6f, false)] [TestCase(ClimbKind.Wall, 1.8f, false)] [TestCase(ClimbKind.Wall, 2.3f, false)]
+        public void AliTirmanmaYoluEngeleUyar(ClimbKind kind, float h, bool drop)
+        {
+            foreach (float basla in new[] { -0.35f, -0.9f })
+            {
+                float son = kind == ClimbKind.Vault ? 0.75f : 0.42f;
+                var p = AliClimbPath.Make(kind, h, basla, son, kind == ClimbKind.Vault ? 0f : h, drop);
+                Assert.Greater(p.duration, 0.3f); Assert.Less(p.duration, 2.2f);
+                Vector2 a = p.Root(0f), b = p.Root(1f), onceki = a;
+                Assert.AreEqual(basla, a.x, 0.001f); Assert.AreEqual(0f, a.y, 0.02f);
+                Assert.AreEqual(son, b.x, 0.001f);
+                if (!drop) Assert.AreEqual(kind == ClimbKind.Vault ? 0f : h, b.y, 0.02f);
+                for (int i = 1; i <= 120; i++)
+                {
+                    Vector2 k = p.Root(i / 120f);
+                    float hiz = (k - onceki).magnitude / (p.duration / 120f);
+                    Assert.Less(hiz, 8f, $"{kind} {h} m {basla}: {i}. adımda sıçrama");
+                    onceki = k;
+                }
+            }
+        }
+
+        [Test]
         public void TirmanmaModuSirali()
         {
             Assert.AreEqual(5, (int)MoveMode.Climb);

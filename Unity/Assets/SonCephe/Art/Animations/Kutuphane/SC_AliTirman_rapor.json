@@ -1,0 +1,37 @@
+{
+ "klipler": [
+  {
+   "ad": "Ali_Climb_Vault",
+   "kaynak": "Vault Over Box.fbx",
+   "cekim": "Ali_Atla",
+   "dongu": false,
+   "sure_sn": 1.6667,
+   "kare": 50,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Ali_Climb_Onto",
+   "kaynak": "Braced Hang To Crouch.fbx",
+   "cekim": "Ali_Cik",
+   "dongu": false,
+   "sure_sn": 1.1333,
+   "kare": 34,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Ali_Climb_Wall",
+   "kaynak": "Climbing.fbx",
+   "cekim": "Ali_Tirman",
+   "dongu": false,
+   "sure_sn": 3.0,
+   "kare": 90,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  }
+ ]
+}

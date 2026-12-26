@@ -122,3 +122,11 @@ Ali'nin kendi hareketleri: `Ali_Run_F`, `Ali_Sprint_F`, `Ali_Walk_L/R`, `Ali_Jog
 - Üretim: `Tools/Animasyon/ali68/uret68.py` kaydı oyunun iskeletine aktarır, `unity_fbx.py` bu FBX'i yazar, geri okuyup karşılaştırır (sapma 0). Doğal hızlar `SC_AnimAli_rapor.json` içindedir.
 - `SCAnimatorBuilder.BuildAli` bunlardan `SC_Ali.controller` dosyasını kurar: ayakta hareket iki boyutlu Blend Tree'dir (MoveX, MoveZ), sol ve sağ hızları eşittir. Öteki karakterler eski denetleyicide kalır.
 - Kurulum: Unity'de "Son Cephe → Araçlar → Animasyon Kütüphanesini Kur" komutunu çalıştırın. Unity Editor'de denenmedi, yalnız derlendi.
+
+## SC_AliTirman.fbx (sürüm 71)
+
+Ali'nin engel aşması ve tırmanması: `Ali_Climb_Vault` (alçak ince engel, açık pencere), `Ali_Climb_Onto` (kutu, kaya, orta duvar), `Ali_Climb_Wall` (yüksek duvar). Rig Humanoid, 30 kare/sn, yerinde. Kaynak, proje sahibinin yüklediği Mixamo dosyalarıdır: Vault Over Box, Braced Hang To Crouch, Climbing. Ham FBX depoda yoktur.
+
+- Üretim: `Tools/Animasyon/ali71/uret71.py` kaydı oyunun iskeletine aktarır; `unity_fbx71.py` bu FBX'i ve kökün yolunu (`AliClimbPathData.cs`) yazar, geri okuyup karşılaştırır.
+- `CharacterMotor` engeli ölçer (yükseklik, kalınlık, üst boşluk, arkadaki zemin), türü seçer; `HumanoidIK` elleri kenara oturtur; silah tırmanırken sırta gider, bitince aynı yuvaya döner. Yalnız `SC_Ali` denetleyicisinde çalışır, öteki karakterler eskisi gibidir.
+- Kurulum: "Son Cephe → Araçlar → Animasyon Kütüphanesini Kur". Unity Editor'de denenmedi; kod Unity kütüphanelerine karşı derlendi, yolun hesabı ayrıca sınandı.

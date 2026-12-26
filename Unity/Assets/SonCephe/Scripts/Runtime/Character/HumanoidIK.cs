@@ -106,11 +106,35 @@ namespace SonCephe.Character
 
             // ---------------- eller (Animation Rigging yoksa)
             bool rigActive = m_Rig != null && m_Rig.IsBuilt;
-            if (!rigActive && m_Weapons != null)
+            if (ClimbHands()) { }
+            else if (!rigActive && m_Weapons != null)
             {
                 ApplyHand(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, m_Weapons.RightHandTarget, m_Weapons.RightElbowHint, m_Weapons.RightHandWeight);
                 ApplyHand(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, m_Weapons.LeftHandTarget, m_Weapons.LeftElbowHint, m_Weapons.LeftHandWeight);
             }
+        }
+
+        bool m_ClimbHands;
+
+        /// <summary>Ali tırmanırken elleri engelin kenarına oturtur (yer CharacterMotor.ClimbHand'den). Dönüş kayıttan gelir.</summary>
+        bool ClimbHands()
+        {
+            bool on = m_Motor != null && m_Motor.IsAliClimb;
+            if (!on && !m_ClimbHands) return false;
+            m_ClimbHands = on;
+            for (int i = 0; i < 2; i++)
+            {
+                var goal = i == 0 ? AvatarIKGoal.LeftHand : AvatarIKGoal.RightHand;
+                Vector3 at = default;
+                float w = on ? m_Motor.ClimbHand(i == 0, out at) : 0f;
+                // kayıttaki el hedefe uzaksa kol gerilmez
+                if (w > 0f) w *= 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.38f, 0.62f, Vector3.Distance(m_Animator.GetIKPosition(goal), at)));
+                m_Animator.SetIKPositionWeight(goal, w);
+                m_Animator.SetIKRotationWeight(goal, 0f);
+                m_Animator.SetIKHintPositionWeight(i == 0 ? AvatarIKHint.LeftElbow : AvatarIKHint.RightElbow, 0f);
+                if (w > 0f) m_Animator.SetIKPosition(goal, at);
+            }
+            return on;
         }
 
         void ApplyHand(AvatarIKGoal goal, AvatarIKHint hint, Transform target, Transform hintT, float w)

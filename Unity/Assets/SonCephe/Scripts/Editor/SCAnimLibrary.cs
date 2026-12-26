@@ -30,7 +30,10 @@ namespace SonCephe.EditorTools
         public const string AliReportPath = Folder + "/SC_AnimAli_rapor.json";
         public const string JumpPath = Folder + "/SC_AliJump.fbx";
         public const string Ali69Path = Folder + "/SC_Ali69.fbx";
-        public static readonly string[] ModelPaths = { ModelPath, SocialPath, AliPath, JumpPath, Ali69Path };
+        /// <summary>Ali'nin engel aşma ve tırmanma kayıtları (Vault Over Box, Braced Hang To Crouch, Climbing; Tools/Animasyon/ali71). Humanoid.</summary>
+        public const string AliClimbPath = Folder + "/SC_AliTirman.fbx";
+        public const string AliClimbReportPath = Folder + "/SC_AliTirman_rapor.json";
+        public static readonly string[] ModelPaths = { ModelPath, SocialPath, AliPath, JumpPath, Ali69Path, AliClimbPath };
 
         [Serializable]
         public class Klip
@@ -80,6 +83,7 @@ namespace SonCephe.EditorTools
             {
                 const string jumpReport = Folder + "/SC_AliJump_rapor.json";
                 if (File.Exists(jumpReport)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(jumpReport)));
+                if (File.Exists(AliClimbReportPath)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(AliClimbReportPath)));
                 if (File.Exists(AliReportPath)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(AliReportPath)));
             }
             catch (Exception e) { Debug.LogWarning("[SonCephe] Ali animasyon raporu okunamadı: " + e.Message); }
