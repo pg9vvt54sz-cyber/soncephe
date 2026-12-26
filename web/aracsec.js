@@ -5,14 +5,14 @@ const BEKLE = 3000, RENK = { UazKabak: 'm', UazUzay: 'k', TorosAlev: 'k', TorosB
 export function aracSecKur(C) { // C: $, THREE, scene, camera, player(), arac, prof, MC(), play, msg, ozel(), kaydet(), duzen(), az()
   const b = C.$('aGor'), L = document.createElement('div'); L.id = 'aGorL'; L.setAttribute('role', 'listbox'); L.setAttribute('aria-label', 'Araç görünümü'); L.innerHTML = '<div class="agB"><svg viewBox="0 0 48 48" aria-hidden="true" fill="currentColor"><path d="M8 24l5-11c.6-1.300 1.600-2 3-2h16c1.400 0 2.400.7 3 2l5 11c1.800.6 3 2 3 4v10h-6v-4H11v4H5V28c0-2 1.200-3.400 3-4zm5.500-1h21l-3.500-8H17z"/></svg><button aria-label="Kapat">✕</button></div><div class="agK"></div>'; document.body.append(L); const K = L.querySelector('.agK');
   let acik = false, son = -1e9; const v = () => { const q = C.player(); return C.arac.sofor(q) ? q.vehicle : null; };
-  const izin = a => !ARACLAR[a].ozel || C.ozel() || !!C.prof.hk?.includes('a.' + a) || !window.SC_VPS;
+  const izin = a => C.dene?.() || !ARACLAR[a].ozel || C.ozel() || !!C.prof.hk?.includes('a.' + a) || !window.SC_VPS;
   const liste = () => { const s = SINIF(v()?.name); return s ? SINIFLAR[s].filter(izin) : []; };
   function ciz() { const g = v()?.istG || v()?.gor; K.innerHTML = liste().map(a => `<button role="option" data-ag="${a}" class="${RENK[a] || ''} ${a === g ? 'sec' : ''}" aria-selected="${a === g}" aria-label="${ARACLAR[a].ad}"><img src="img/esya/arac_${a}.webp" alt="" draggable="false"></button>`).join(''); }
   function ac(d) { if (d && (!v() || C.duzen())) return; acik = d; if (d) { ciz(); const s = K.querySelector('.sec'); K.scrollTop = s ? s.offsetTop - K.offsetTop - 44 : 0; } L.classList.toggle('on', d); b.classList.toggle('on', d); }
   b.addEventListener('click', () => ac(!acik)); L.querySelector('.agB button').addEventListener('click', () => ac(false));
   K.addEventListener('click', e => { const k = e.target.closest('[data-ag]'); if (k) sec(k.dataset.ag, k); });
   function sec(g, k) { const a = v(); if (!a || !liste().includes(g) || (a.istG || a.gor) === g) return; const t = performance.now(); if (t - son < BEKLE) { if (k && !k.classList.contains('bek')) { k.classList.add('bek'); setTimeout(() => k.classList.remove('bek'), 900); } return; } son = t; C.play('ui_tik', null, .5);
-    C.prof.eq[SINIF(a.name)] = g; C.kaydet(); if (C.MC().acik) C.MC().m({ k: 'agor', g }); else a.gorunum(g, 1); for (const q of K.children) q.classList.toggle('sec', q.dataset.ag === g); }
+    if (!C.dene?.()) { C.prof.eq[SINIF(a.name)] = g; C.kaydet(); } /* eğitim alanında yalnız denenir, garajdaki seçim değişmez */ if (C.MC().acik) C.MC().m({ k: 'agor', g }); else a.gorunum(g, 1); for (const q of K.children) q.classList.toggle('sec', q.dataset.ag === g); }
 
   // ---- değişim efekti
   const { THREE } = C, V3 = THREE.Vector3; let G = null; const H = []; // H: süren efektler

@@ -1,4 +1,4 @@
-// SON CEPHE – Eğitim Alanı (88): 400 × 400 m, tek kişilik, sunucusuz. Atış poligonu (200 m), silah ve malzeme masaları, bütün araçların durduğu park, sürüş yolu, uçak pisti, siper evi.
+// SON CEPHE – Eğitim Alanı (88): 400 × 400 m, tek kişilik, sunucusuz. Atış poligonu (200 m), silah ve malzeme masaları, her araçtan birinin durduğu park, sürüş yolu, uçak pisti, siper evi.
 // Çizim araçları ambar.js'ten (YAPI). Hedefler, puan ve yenileme: egitimui.js. Atış çizgisi z = ATIS; hedefler kuzeye (−z) doğrudur.
 import * as THREE from './lib/three.module.js'; import { YAPI } from './ambar.js';
 export const HALF = 200, HALFZ = 200, WORLD = 400, ATIS = 40, MY = .82;
@@ -6,11 +6,11 @@ export const ANA_X = [], ANA_Z = [], INIS = [[0, 67, 0]], BOLGE = {}, SAYIM = {}
 const { PI } = Math, kuzey = PI;
 // [ad, x, z, yön] – yön: (sin, cos) ileri; π kuzeye bakar
 export const ARAC_YER = [
-  ...['Toros', 'Taksi', 'Hatchback', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'UstuAcikBuz', 'UstuAcikGun', 'SporAraba', 'HiperAraba'].map((a, i) => [a, -27 + i * 6, 96, kuzey]),
-  ...['Uaz', 'UazKabak', 'UazUzay', 'Motosiklet', 'MotoSpor', 'MotoKafe', 'MotoKros'].map((a, i) => [a, i < 3 ? -27 + i * 6 : -6 + (i - 3) * 4, 112, kuzey]),
-  ...['ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil', 'SiperTanki', 'SiperTankiMG', 'AskeriKamyon'].map((a, i) => [a, -30 + i * 10, 132, kuzey]),
+  // her araçtan bir tane: desenleri (görünümleri) araca binince mini haritanın yanındaki düğmeden denenir (aracsec.js)
+  ...['Toros', 'Taksi', 'HiperAraba', 'Uaz', 'Motosiklet'].map((a, i) => [a, -28 + i * 14, 98, kuzey]),
+  ...['ZirhliArac', 'SiperTanki', 'SiperTankiMG', 'AskeriKamyon'].map((a, i) => [a, -30 + i * 18, 126, kuzey]),
   ['Helikopter', 62, 112, kuzey], ['SavasUcagi', -150, 170, kuzey]];
-export const ek = ['Toros', 'Hatchback', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'UstuAcikBuz', 'UstuAcikGun', 'SporAraba', 'HiperAraba', 'Uaz', 'UazKabak', 'UazUzay', 'Motosiklet', 'MotoSpor', 'MotoKafe', 'MotoKros', 'ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil', 'SiperTanki', 'ZirhliPaletli', 'AskeriKamyon', 'Helikopter', 'SavasJeti', 'Fuzeatar'];
+export const ek = ['Toros', 'HiperAraba', 'Uaz', 'Motosiklet', 'ZirhliArac', 'SiperTanki', 'ZirhliPaletli', 'AskeriKamyon', 'Helikopter', 'SavasJeti', 'Fuzeatar']; // öteki desenlerin modeli seçilince yüklenir
 // masadaki eşya: [tür, x, y, z, dönüş]
 export const MASA = [];
 const SILAH = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'Uzi', 'UMP', 'R870', 'Kar98', 'M24', 'AWM', 'M1911', 'Fuzeatar']; SILAH.forEach((g, i) => MASA.push(['w_' + g, -10.4 + i * 1.6, MY, 54, PI / 2]));
@@ -37,7 +37,7 @@ export function kur(d) { const { kut, dort, CIZ, D0, tuval, tohumla, cop } = YAP
     const dortgen = (ad, a, b, c, e, y, renk) => { dort(ad, [a[0], y, a[1]], [b[0] - a[0], 0, b[1] - a[1]], [e[0] - a[0], 0, e[1] - a[1]], renk, 1, [[a[0] / 5, a[1] / 5], [b[0] / 5, b[1] / 5], [c[0] / 5, c[1] / 5], [e[0] / 5, e[1] / 5]], [c[0], y, c[1]]); };
     serit(36, 48, .014, 'yol', 0xffffff); serit(35.6, 36, .02, 'cizgi', 0xf2f2ee); serit(48, 48.4, .02, 'cizgi', 0xf2f2ee); serit(41.9, 42.1, .02, 'cizgi', 0xf2f2ee, 1); }
   // ---- park çizgileri, pist çizgileri, helikopter dairesi
-  const cz = (x0, x1, z0, z1, r = 0xf2f2ee) => yuzey('cizgi', x0, x1, z0, z1, .02, r); for (let i = 0; i <= 10; i++) cz(-30 + i * 6 - .06, -30 + i * 6 + .06, 93, 99.4); for (let i = 0; i <= 3; i++) cz(-30 + i * 6 - .06, -30 + i * 6 + .06, 109, 115.4); for (let i = 0; i <= 4; i++) cz(-8 + i * 4 - .06, -8 + i * 4 + .06, 109.6, 114.4); for (let i = 0; i <= 7; i++) cz(-35 + i * 10 - .06, -35 + i * 10 + .06, 127, 137.5, 0xe0ab2a);
+  const cz = (x0, x1, z0, z1, r = 0xf2f2ee) => yuzey('cizgi', x0, x1, z0, z1, .02, r); for (let i = 0; i <= 5; i++) cz(-35 + i * 14 - .06, -35 + i * 14 + .06, 94.6, 101.4); for (let i = 0; i <= 4; i++) cz(-39 + i * 18 - .06, -39 + i * 18 + .06, 121, 131.5, 0xe0ab2a);
   for (let z = -180; z < 180; z += 16) cz(-150.25, -149.75, z, z + 8); for (const x of [-161.4, -138.8]) cz(x, x + .25, -188, 188); for (let i = 0; i < 8; i++) for (const z of [-186, 178]) cz(-160 + i * 2.7, -158.6 + i * 2.7, z, z + 8);
   for (let i = 0; i < 40; i++) { const a = i / 40 * 2 * PI, b = (i + 1) / 40 * 2 * PI, p = (t, r) => [62 + Math.sin(t) * r, 112 + Math.cos(t) * r], [A, B, E] = [p(a, 8), p(a, 8.4), p(b, 8)]; dort('cizgi', [A[0], .02, A[1]], [B[0] - A[0], 0, B[1] - A[1]], [E[0] - A[0], 0, E[1] - A[1]], 0xe0ab2a, 1); } cz(59.6, 60.2, 109, 115); cz(63.8, 64.4, 109, 115); cz(60.2, 63.8, 111.7, 112.3);
   // ---- çevre duvarı (2,6 m) ve uzaktaki tepeler
