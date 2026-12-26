@@ -8,7 +8,7 @@ import { SILAH, KAR, EL } from './tutus.js';
 import { TUT } from './bicaktut.js';
 import { KLIPTEN, tppPoz } from './bicakvur.js';
 import { uygula as yumrukUygula } from './yumruk.js'; import { uygula as bombaUygula } from './bombaat.js';
-import { salinim, basCevir, dikGovde, egilGovde } from './salin.js'; import { durus62, yatik62 } from './anim62.js';
+import { salinim, basCevir, dikGovde, egilGovde } from './salin.js'; import { durus62, yatik62, serbest62 } from './anim62.js';
 export { SILAH, KAR, EL };
 KAR.Ali = KAR.Erkek; for (const T of [EL, TUT]) for (const k of Object.keys(T)) if (k.startsWith('Erkek|')) T['Ali' + k.slice(5)] = T[k]; // Ali'nin gövdesi, ölçülerin alındığı Erkek gövdesidir
 // Aynı Tripo iskeleti ve aynı silahlar. Kol uzunluğunu kur() modelden ölçer.
@@ -193,13 +193,13 @@ function tufekHareket(rig, T, o, klip, mod, nis, kapali, dt, lod) {
 
 // ---- ana işlev: her karede karıştırıcıdan sonra. pitch: nişan yüksekliği (rad), dt: geçen süre, lod: 0 yakın, 1 uzak (parmak/omuz ayrıntısı yok)
 export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
-  const T = rig.T; if (!T || !T.ad) return; const B = rig.bones, S = T.S, klip = durus62(rig, rig.curName || 'Rifle_Hold'); dt = clamp(dt, 1 / 240, .25); if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;
+  const T = rig.T; if (!T || !T.ad) { if (T && serbest62(rig)) for (const k in T.esya) T.esya[k].visible = false; return; } const B = rig.bones, S = T.S, klip = durus62(rig, rig.curName || 'Rifle_Hold'); dt = clamp(dt, 1 / 240, .25); if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;
   animPozu(T); if (rig.yum) yumrukUygula(rig, klip, dt); if (rig.bmb) bombaUygula(rig, klip, dt); rig.root.updateMatrixWorld(true); const SL = salinim(rig, T, klip, dt, lod); rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert();
   T.bkS = KLIPTEN[klip] ? 0 : (T.bkS ?? 1) + dt; const bkS = T.bkS > 0 && T.bkS < .17; /* bıçaktan silaha dönüş */ if (KLIPTEN[klip]) rig.bicakT = Math.max(rig.bicakT || 0, 8); else if (rig.bicakT > 0) rig.bicakT -= dt; // silahsızken bıçak vuruştan sonra bir süre elde kalır (bıçaklı depar)
   // hangi silah elde: önce eskisi sırta gider, sonra yenisi gelir
   const cur = T.sil[T.ad]; if (!cur) return; const sirtK = rig.holstered || SIRT.has(klip); let eski = null; for (const k in T.sil) if (k !== T.ad && T.sil[k].ks < .999) eski = T.sil[k];
   const hiz = dt / (rig.hizAl > 0 ? .11 : .28); if (rig.hizAl > 0) rig.hizAl -= dt; for (const k in T.sil) { const o = T.sil[k]; if (o === cur && !sirtK) { if (!eski || eski.ks > .8 || T.ilk) o.ks = Math.max(0, o.ks - hiz); } else o.ks = Math.min(1, o.ks + hiz); }
-  const o = eski && eski.ks < .8 ? eski : cur, Pf = o.P, tab = o.S.tur === 'tabanca', w = o.w, ks = o.ks, isi = EL_ISI[klip] || (rig.bmb && sirtK ? 'ElBombasi' : rig.bicakT > 0 && sirtK && BICAKLI.test(klip) ? 'Bicak' : undefined), sagel = SAGEL.has(klip) && !sirtK && !(klip === 'One_Atil' && rig.cur?.time > .46);
+  const o = eski && eski.ks < .8 ? eski : cur, Pf = o.P, tab = o.S.tur === 'tabanca', w = o.w, ks = o.ks, ali = serbest62(rig), isi = ali ? undefined : EL_ISI[klip] || (rig.bmb && sirtK ? 'ElBombasi' : rig.bicakT > 0 && sirtK && BICAKLI.test(klip) ? 'Bicak' : undefined), sagel = (ali || SAGEL.has(klip)) && !sirtK && !(klip === 'One_Atil' && rig.cur?.time > .46);
   const prone = klip.startsWith('Prone') || klip === 'One_Atil' && rig.cur?.time > .46 /* dalışta göğüs yere değince silah doğrulur */, crouch = klip.startsWith('Crouch'), ly = (rig.legYaw || 0) * (1 - SL.yon), rl = T.rl >= 0 && T.rl < 1 && ks < .1 && !isi ? T.rl : -1, nis = rig.nisanda || /^(Fire_Rifle|Pistol_Fire)$/.test(klip) || rl >= 0;
   const mod = rig.carry === 'lobi' && !isi ? 'lobi' : isi ? 'tekel' : prone ? 'yat' : klip === 'Rifle_Sprint' || (rig.carry === 'depar' && rl < 0) || (SAVAS.capraz && SAVAS.capraz(rig, klip, nis)) ? 'depar' : nis ? 'nisan' : klip === 'Run_F' || klip === 'Jump_Air' ? 'kos' : 'hazir';
   const p = SAVAS.poz ? SAVAS.poz(rig, mod, Pf, klip, o.S.tur) : Pf[mod], r = ease(dt, nis ? 14 : bkS ? 2.6 + 38 * T.bkS : 9), gov = ks < .5 && !sagel && !prone && mod !== 'depar' && mod !== 'lobi' ? 1 : 0;
@@ -257,6 +257,9 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   _m.compose(_t, _q, _one); w.matrix.copy(_m); w.matrixWorldNeedsUpdate = true; w.updateMatrixWorld(true); w.visible = !(rig.silahGizli || rig.yok);
   _m2.copy(w.matrixWorld);
   T.bkE = T.bkS === 0 && (T.bkE || T.wR > .002); /* vuruş boyunca kol çözümü yarıda kesilmez: kesilince ön kol tek karede sıçrıyordu */ if (T.wR > .002 || T.bkE) { _m3.multiplyMatrices(_m2, ev.R.m); const sr = rl < 0 && lod < 2 && surguEl(o.S, T.pompaT, _m2, _m3); T.hataR = el(rig, T, 'Right', _m3, ev.R, null, 0, T.wR, mod, lod, nis && rl < 0 && !sr ? 0 : 1); }
+  if (elde51 && ali && lod < 2) { // uzun namlu kol aşağıdayken yere değmesin: el yerinde kalır, bilek yalnız gerektiği kadar kalkar
+    _m.copy(rig.root.matrixWorld).invert().multiply(A.H.matrixWorld); _m.decompose(_a, _q1, _s); _m.compose(_a, _q1, _one).multiply(ev.R.mi); _b.set(0, SW.kutu[0][1], Math.max(SW.kutu[0][2], SW.kutu[1][2])).applyMatrix4(_m); const l = _b.distanceTo(_a), h = (.10 - _b.y);
+    if (h > 0 && l > .2) { const u = Math.asin(clamp((_b.y - _a.y) / l, -1, 1)), g = Math.asin(clamp((.10 - _a.y) / l, -1, 1)) - u; _b.sub(_a).applyQuaternion(_qr); _c.set(-_b.z, 0, _b.x); if (g > 0 && _c.lengthSq() > 1e-6) { dondur(A.H, _c.normalize(), Math.min(g, .5) * S.sh); A.H.updateMatrixWorld(true); } } }
   if (elde51) { _m.copy(rig.root.matrixWorld).invert().multiply(A.H.matrixWorld); _m.decompose(_a, _q1, _s); _m.compose(_a, _q1, _one).multiply(ev.R.mi); w.matrix.copy(_m); w.matrixWorldNeedsUpdate = true; w.updateMatrixWorld(true); _m2.copy(w.matrixWorld); } // geçiş boyunca silah kabzadan ayrılmaz: kol nereye giderse silah da oraya gider
   if (T.wL > .002 && ev.L) { const M = ev.M; let h = ev.L, a = 0; _a.copy(ev.L.p); _q1.copy(ev.L.q); _a.z += pd;
     if (rl >= 0 && M) { a = E.a; _b.copy(M.p); cekme(o, E.d, _c); _b.add(_c); _a.lerp(_b, a); _q1.slerp(M.q, a); }

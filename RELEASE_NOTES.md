@@ -1,3 +1,16 @@
+# SON CEPHE 67.0-1 – Ali'nin varsayılan koşusu: silahlı ve silahsız aynı hareket
+
+**Sunucu protokolü değişmedi (8): 64 ve sonrası uygulamalar çalışmaya devam eder, yeni koşuyu görmek için 67 gerekir.**
+
+- Ali'nin koşusu proje sahibinin yüklediği "Running" hareketi oldu; 66'daki "Rifle Run" kalktı. Elinde silah olsa da olmasa da aynı hareket oynar.
+- Kollar, eller ve parmaklar kayıttaki gibidir. Silah varsa sağ elde kabzasından tutulur ve kolla birlikte sallanır, sol el boştur. Koşarken nişan alınca ya da ateş edince iki el silaha döner.
+- Silah yokken elde hiçbir nesne görünmez; sırttaki silah yerinde kalır.
+- Gövde yaklaşık 12° öne eğik. Adım hızı gerçek hıza uyar: dakikada 177–241 adım.
+- Uzun namlu yere değecek olursa bilek yalnız gerektiği kadar kalkar.
+- Ali'nin öteki hareketleri 65'teki gibi donuk; görünüşü, iskeleti, koşu hızı, joystick, kamera ve öteki karakterler değişmedi.
+
+Gerçek telefonda denenmedi. Unity projesine eklenmedi.
+
 # SON CEPHE 66.0-1 – Ali'ye yeni tüfekli koşu
 
 **Sunucu protokolü değişmedi (8): 64 ve 65 uygulamaları çalışmaya devam eder, yeni koşuyu görmek için 66 gerekir.**
