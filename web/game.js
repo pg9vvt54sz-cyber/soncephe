@@ -77,7 +77,7 @@ import { havuzKur } from './havuz.js'; import { atesKur } from './ates.js'; impo
 import { DokuAkis } from './akis.js';
 import { Ara } from './ara.js';
 import { incelt, KAFA } from './ince.js';
-import { GOZ, boyOnce, boySon, boyu } from './boy59.js';
+import { GOZ, boyOnce, boySon, boyu } from './boy59.js'; import { DONUK, donukKur } from './donuk65.js';
 import { gorunmezAl, gorunmezVer, lodYukle, lodSec, kemikKur, kareBasi, pikselBoy, boyMesafe, lodBoy, ekranda, animAra, lodDurum, RIMZ, durbunNet } from './karlod.js';
 import { gostergeKur } from './gosterge.js';
 import { sayfalarKur } from './sayfalar.js';
@@ -353,6 +353,7 @@ class Rig {
     this.mixer = new THREE.AnimationMixer(this.model); this.clips = kendiMi(name) ? kendiBoyu(clipSet) : clipSet; this.actions = {}; this.cur = null;
     this.bones = {}; this.model.traverse(o => { if (o.isBone) this.bones[o.name] = o; });
     this.legYaw = 0; this.carry = 'nisan'; this.holstered = false; this.muz = new V3(); this.kar = name; if (KV.KAR[name]) { KV.kur(this, name); kemikSakla(this); kemikKur(this); }
+    if (DONUK.has(name)) donukKur(this, KV.tutus); // Ali: animasyonsuz (donuk65.js)
   }
   natSpeed(n) { const c = this.clips[n]; if (!c?.userData?.natZ) return 0; if (!this.hs) { this.root.updateMatrixWorld(true); this.hs = this.bones.Hips?.parent ? this.bones.Hips.parent.getWorldScale(new V3()).z / this.root.scale.z : 1; } return c.userData.natZ * this.hs * boyu(this); }
   act(n) { if (!this.clips[n]) return null; return this.actions[n] ??= this.mixer.clipAction(this.clips[n]); }
@@ -383,7 +384,7 @@ class Rig {
 // ------------------------------------------------------------------ silah tutuşu (ayrıntısı kavrama.js, el/parmak verisi tutus.js)
 // eldeki bomba: el bombası ya da sis bombası gövdesi
 function bombaGorunum(w, sis) { const u = w.userData; if (!!u.sisli === sis) return; if (sis && !u.sm) { w.updateWorldMatrix(true, true); const c = w.worldToLocal(new THREE.Box3().setFromObject(w).getCenter(new V3())); u.sm = sisModel(); u.sm.position.copy(c); w.add(u.sm); } u.sisli = sis; for (const o of w.children) o.visible = (o === u.sm) === sis; }
-function holdWeapon(rig, pitch = 0, dt = 1 / 60, lod = 0) { if (!rig.T) return; const e = KV.EL_ISI[rig.curName] || (rig.bmb ? 'ElBombasi' : rig.bicakT > 0 ? 'Bicak' : null); if (e && !rig.T.esya[e] && ASSETS[e]) KV.esyaTak(rig, e, e === 'Bicak' ? () => DS.bicakKur(rig.ds) : normalized); if (e === 'ElBombasi' && rig.T.esya[e]) { const s = rig.bombaTur === 'sis'; bombaGorunum(rig.T.esya[e], s); DS.bombaUygula(rig.T.esya[e], rig.ds, s); } KV.tutus(rig, pitch, dt, lod); if (rig.kutu || rig.curName === 'Icecek') icecek(rig); if (rig.kosM) kostumKare(rig); }
+function holdWeapon(rig, pitch = 0, dt = 1 / 60, lod = 0) { if (!rig.T) return; if (rig.donuk && !rig.kolRig) { rig.root.updateMatrixWorld(true); if (rig.kosM) kostumKare(rig); return; } const e = KV.EL_ISI[rig.curName] || (rig.bmb ? 'ElBombasi' : rig.bicakT > 0 ? 'Bicak' : null); if (e && !rig.T.esya[e] && ASSETS[e]) KV.esyaTak(rig, e, e === 'Bicak' ? () => DS.bicakKur(rig.ds) : normalized); if (e === 'ElBombasi' && rig.T.esya[e]) { const s = rig.bombaTur === 'sis'; bombaGorunum(rig.T.esya[e], s); DS.bombaUygula(rig.T.esya[e], rig.ds, s); } KV.tutus(rig, pitch, dt, lod); if (rig.kutu || rig.curName === 'Icecek') icecek(rig); if (rig.kosM) kostumKare(rig); }
 const silahAd = g => SILAH[g]?.ad || g;
 // ölenin silahı yere düşer; bot silahları alınabilir
 const dusen = [], yerSil = new Set(); // yerSil: 15 sn sonra kalkacak silahlar; maç daha önce biterse lobiye taşınmaz
@@ -741,7 +742,7 @@ function vmArms(h) { const p = player, ch = p.rig === undefined ? 'Can' : p.rig.
   // gövde silahla dönmez: göğüs kameranın altında durur, sol omuz önde; eller silahı izler
   _vt.set(hpArm() * 0.05 - 0.02, -0.43, 0.02 - hpArm() * 0.24); if (tab) _vt.set(hpArm() * 0.04, -0.5, -0.1 - hpArm() * 0.06);
   r.root.position.set(0, 0, 0); r.root.updateMatrixWorld(true); C.getWorldPosition(_vp); r.root.position.subVectors(_vt, _vp); r.root.updateMatrixWorld(true);
-  const z = VM.ozel, oz = z && z.w > 0.02 ? z.m : null; if (elHal(p) === 'yumruk' && !oz) { YM.fpp(r, VM.yst); return; } YM.fppSon(r); r.root.rotation.set(0, Math.PI - 0.5, 0); KV.fppEller(r, p.gun === 'YOK' ? 'M416' : p.gun, w.matrixWorld, p.reload > 0 ? VM.rl : -1, 0.016, { o: h.userData.o, tetik: p.shotT > 0 || adsOn(), pompaT: VM.pompaT, sag: oz, sagAd: z?.ad, sagTur: z?.ad === 'Bicak' ? DS.bicakTur(p.rig.ds?.[10]) : '', ac: z?.ac || 0, solIn: Math.max(VM.bcK, p.holstered ? 1 : 0) }); }
+  const z = VM.ozel, oz = z && z.w > 0.02 ? z.m : null; if (elHal(p) === 'yumruk' && !oz) { YM.fpp(r, VM.yst); return; } YM.fppSon(r); r.root.rotation.set(0, Math.PI - 0.5, 0); KV.fppEller(r, p.gun === 'YOK' ? 'M416' : p.gun, w.matrixWorld, p.reload > 0 && !r.donuk ? VM.rl : -1, 0.016, { o: h.userData.o, tetik: p.shotT > 0 || adsOn(), pompaT: VM.pompaT, sag: oz, sagAd: z?.ad, sagTur: z?.ad === 'Bicak' ? DS.bicakTur(p.rig.ds?.[10]) : '', ac: z?.ac || 0, solIn: Math.max(VM.bcK, p.holstered ? 1 : 0) }); }
 // birinci şahısta bıçak ve bomba: sağ el silahı bırakır, eşya elde hareket eder, sonra el silaha döner. [zaman, x, y, z, eğim, dönüş, yatış]
 const VM_YOL = {
   ElBombasi: [[0, .20, -.44, -.36, 0, 0, 0], [.2, .17, -.20, -.44, .15, .2, 0], [.45, .20, -.07, -.47, .5, .25, 0], [.62, .12, .06, -.56, -.6, 0, 0], [.80, .02, -.22, -.56, -1.1, 0, 0], [1, .12, -.44, -.30, 0, 0, 0]] };

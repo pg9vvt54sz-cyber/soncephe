@@ -1,3 +1,16 @@
+# SON CEPHE 65.0-1 – Kıyafetler düz renk, yüzler aynı; Ali karakteri animasyonsuz
+
+**Sunucu protokolü değişmedi (8): 64 sürümü uygulama çalışmaya devam eder, yeni görünüm için 65 gerekir.**
+
+- Yedi karakterin kıyafetindeki desenler (kamuflaj, bayrak, kemer ve cep renkleri) silindi. Üniformalar tek renk oldu; Kobra'nın tişörtü açık gri, şortu lacivert.
+- Yüz, saç, başörtüsü, gözlük ve eller aynen duruyor.
+- Çanakkale üniforması da düz renk. Düşman üniforması yine gri görünür.
+- Karakter kartları ve profil resimleri yeni görünüşle yenilendi.
+- Envanterdeki kıyafetler, Firavun, Mumya ve Köpekbalığı değişmedi.
+- Ali karakterinden bütün animasyonlar kalktı. Lobide, profilde ve maçta donuk durur; yürürken ayakları oynamadan kayar. Yalnız ayakta, eğilmiş, yatmış ve araçta oturmuş duruşu vardır. Ateş, şarjör, hasar ve hız aynen çalışır; öteki karakterler değişmedi.
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 64.0-1 – Çanakkale: helikopter saldırısı, gemiler ve deniz kalktı; harita sınırı geçilmez
 
 **Önce sunucu, sonra uygulama güncellenmeli. Eski uygulama yeni sunucuda güncelleme ekranı görür (arazi değişti).**

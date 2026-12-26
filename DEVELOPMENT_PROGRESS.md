@@ -573,6 +573,16 @@ Bilinen sınırlar: savunan botlar artık duvarın dışına kovalamaz; destek b
 Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondaki kare hızına etkisi ölçülmedi. Unity projesinde bu yenilikler yok.
 
 
+## v65 – Kıyafet deseni silindi, yüzler korundu; Ali animasyonsuz (2026-12-26)
+
+- Yüz ile kıyafet aynı renk resminde olduğu için dosya silinmedi. Üçgen başına maske (baş yüksekliği, saç/örtü, ten rengi, el kemikleri) ile yalnız kıyafet noktaları tek renge boyandı. Üretici: `Gelistirme/WebOyun/karakter_uretici/v65/` (`duz.py` maske, `yaz.py` yazma, `dene.py` denetim).
+- Can, Ali ve Askim kabartma dokusunda kıyafetteki aşırı eğim sınırlandı; düz renkte koyu leke yapıyordu. Geometri, iskelet ve öbür veriler bayt bayt aynı.
+- `img/kostum/asker59.webp` (Çanakkale üniforması), 7 kart, 4 profil resmi ve Unity'deki `Askim_BaseColor` / `Erkek_BaseColor` da yenilendi.
+- `dene.py`: 7/7; yüz, saç ve ten noktalarında ortalama fark 0,20–0,47 (255 üzerinden, JPEG yeniden yazımı), üniformalarda renk sapması 0.
+- Asıl dosyalar git geçmişinde, 64.0-1 sürümünde. Gerçek telefonda test edilmedi.
+- Ali (`donuk65.js`): kemikler ve eldeki silah dört sabit duruştan (ayakta, eğilmiş, yatmış, araçta) birinde tutulur, geçiş yoktur. Klip saati ve hareket adı işlemeye devam eder; ağ, adım sesi ve isabet kutusu bunları kullanır. Birinci şahısta şarjör el hareketi de kapalı.
+- `testler/v65/ali126.cjs`: 14 harekette Ali 0 mm, öteki karakter oynuyor. `testler/v65/ali_mac.cjs`: gerçek sunucuda iki oyuncu, iki ekranda da çizilen gövde sabit, yol alıyor (14/14).
+
 ## v64 – Çanakkale: saldırı helikopteri, gemiler ve deniz kalktı; geçilmez sınır (2026-12-25)
 
 - Silinen: `heli52.js`, `gemi56.js` (istemci + sunucu), `Gemi56` modeli, su dokusu, gemi/helikopter telsiz sesleri, omuz füzesinin helikopter hedefi, 21 kayık ile iskele. Çatıdaki binilebilir helikopter duruyor.
