@@ -2,7 +2,7 @@
 // telefonun dokunuşu yarıda kesmesi ötekileri etkilemez. Kaybolan bitiş olayları her yeni olayda e.touches ile mutabakat yapılarak kapatılır.
 import { tikKur, avucKur } from './dokun.js';
 export function dokunKur({ oyunda }) { const P = new Map(), IZ = [], AVUC = avucKur(); // P: parmak → { el, k, bit }
-  const D = { P, AVUC, benim: (e, el) => [...e.changedTouches].filter(t => t.target === el || el.contains(t.target)), // aynı karede başka butona inen parmak sayılmaz
+  const D = { P, AVUC, benim: (e, el) => [...(e.changedTouches || [])].filter(t => t.target === el || el.contains(t.target)), // aynı karede başka butona inen parmak sayılmaz
     iz(f) { IZ.push(f); }, // f(yaşayan parmaklar): joystick, bakış ve araç okları kendi parmağını bununla denetler
     // el: buton; bas(dokunuş, olay) ilk parmakta, bit() son parmak kalkınca; k: aynı işi yapan butonların ortak adı
     tut(el, k, bas, bit) { el.addEventListener('touchstart', e => { for (const t of D.benim(e, el)) { const ilk = ![...P.values()].some(q => q.k === k); P.set(t.identifier, { el, k, bit }); el.classList.add('on'); bas(t, e, ilk); } e.preventDefault(); e.stopPropagation(); }, { passive: false }); },

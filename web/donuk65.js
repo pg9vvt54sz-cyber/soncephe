@@ -3,7 +3,7 @@
 // (126) Animasyonsuz karakterler: gövde başka hareket oynatmaz, heykel gibi durur. Oyun kuralları (rig.curName: ağ, isabet kutusu, ses) aynen işler,
 // yalnız görünen kemikler dondurulur. Dört sabit duruş vardır (ayakta, çömelmiş, yatmış, oturmuş): isabet kutusu ile görünen gövde aynı yerde kalsın diye.
 import { AnimationMixer, Matrix4, Quaternion, Vector3 } from './lib/three.module.js';
-import { kalcaTasi, sabitAdim } from './salin.js';
+import { dikBacak, kalcaTasi, sabitAdim } from './salin.js';
 export const DONUK = new Set(['Ali']);
 const YAT = /^(Prone|Downed|Death|Swim|One_Atil|Surun|Yat_)/, COK = /^(Crouch|Revive)/, OTUR = /^(Vehicle|Seat_)/;
 const KLIP = { dik: ['Idle', 'S_Bekle'], cok: ['Crouch_Idle', 'Crouch_Idle'], yat: ['Prone_Idle', 'Prone_Idle'], otur: ['Vehicle_Driver', 'Vehicle_Driver'] };
@@ -11,12 +11,14 @@ const hali = r => { const k = r.curName || ''; return r.ceset || YAT.test(k) ? '
 const SAKLA = ['cur', 'curName', 'legYaw', 'nisanda', 'hv', 'bmb', 'yum', 'bicakT', 'a62', 'sl', 'carry', 'climb', 'svK', 'ceset'];
 // tek kare: seçilen duruşun ilk karesi + silahın eldeki yeri; sonuç saklanır, sonra oyunun kendi değerleri geri konur
 function cek(r, hal, tut) {
+  const kd = r.root.rotation, dx = kd.x, dz = kd.z; kd.x = kd.z = 0; r.root.updateMatrixWorld(true); // duruş, kökün o anki yatıklığı olmadan çekilir
   const T = r.T, S = {}; for (const k of SAKLA) S[k] = r[k]; const silahli = !!T?.ad && !r.holstered && !r.pistol, m = new AnimationMixer(r.model), klip = r.clips[KLIP[hal][+(silahli && r.carry !== 'lobi')]] || r.clips.Idle, a = m.clipAction(klip);
   a.play(); m.setTime(.001); Object.assign(r, { cur: a, curName: KLIP[hal][0], legYaw: 0, nisanda: false, hv: null, bmb: null, yum: null, bicakT: 0, a62: undefined, sl: undefined, climb: null, ceset: null });
   if (T?.ad) { Object.assign(T, { rl: -1, tep: 0, sek: 0, ilk: true }); for (const k in T.esya) T.esya[k].visible = false; for (let i = 0; i < 3; i++) tut(r, 0, i ? .1 : .016, 0); }
-  const L = []; r.model.traverse(o => { if (o.isBone || o === r.model) L.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); }); const W = []; if (T) for (const k in T.sil) W.push([T.sil[k].w, T.sil[k].w.matrix.clone()]);
-  m.stopAllAction(); m.uncacheRoot(r.model); Object.assign(r, S); if (T) T.ilk = true; return { L, W }; }
-const KOSU = /^Ali_(Kos|Depar|Zipla|Inis|Atla|Cik|Tirman|Walk_B|Crouch_\w+|Prone_\w+|S\w+)$/, GIR = .20, CIK = .22, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
+  const yuk = hal === 'dik' ? dikBacak(r) / (r.root.matrixWorld.elements[5] || 1) : 0; // (80) ayakta dizler ve ayaklar düz
+  const L = []; r.model.traverse(o => { if (o.isBone || o === r.model) L.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); }); const W = []; if (T) for (const k in T.sil) { const m = T.sil[k].w.matrix.clone(); if (T.sil[k].w.parent === r.root) m.elements[13] += yuk; W.push([T.sil[k].w, m]); }
+  m.stopAllAction(); m.uncacheRoot(r.model); Object.assign(r, S); if (T) T.ilk = true; kd.x = dx; kd.z = dz; return { L, W }; }
+const KOSU = /^Ali_(Kos|Depar|Zipla|Inis|Atla|Cik|Tirman|Walk_B|Crouch_\w+|Prone_\w+|S\w+)$/, GIR = .26, CIK = .28, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
 // (76) yerden eşya alma ve şarjör değiştirme öteki karakterlerdeki (Esma) ortak kayıttan canlı oynar
 const BACAK = /^(Hips|(Left|Right)_(UpperLeg|LowerLeg|Foot|Toes))$/, CANLI = /^(Pickup|Loot_Open)$/, dolduruyor = r => r.T?.rl >= 0 && r.T.rl < 1 && !r.holstered && !r.ceset && /^(Idle|Rifle_Hold|Pistol_Hold|Reload_Rifle|Pistol_Reload|Fire_Rifle|Pistol_Fire)$/.test(r.curName || '');
 const kosar = r => !r.kolRig && !!r.cur && (KOSU.test(r.cur.getClip().name) || r.cur.getClip().name === 'S_Yuru' || CANLI.test(r.curName) || dolduruyor(r));
@@ -55,7 +57,7 @@ function zeminKur(rig, guncelle) {
 }
 // (70) Ali yürürken, yana giderken ve çömelmiş giderken gövde inip kalkmaz, sağa sola kaymaz: kalça son bir adım döngüsünün ortalamasında tutulur, silah gövdeyle birlikte taşınır.
 // Ortalama tam bir döngü üzerinden alındığı için adımın salınımı bütünüyle silinir. ALCAK: bacak en açık adımda da yere yetişsin diye ayakta kalça biraz aşağıda durur.
-const ALCAK = .02, COMEL_Y = .78; // COMEL_Y: çömelerek koşarken kalçanın yerden yüksekliği (m)
+const ALCAK = 0 /* (80) duruşta dizler düz: yürürken de kalça alçalmaz, durup yürürken baş zıplamaz */, COMEL_Y = .78; // COMEL_Y: çömelerek koşarken kalçanın yerden yüksekliği (m)
 function govdeSabitKur(rig) { const Q = [], kok = rig.root, kalca = rig.bones?.Hips, p = new Vector3(), o = new Vector3(), d = new Vector3(); let sure = 0, w = 0, wy = 0 /* çömelik kalça yüksekliğinin payı */; if (!kalca || !['Left', 'Right'].every(y => ['UpperLeg', 'LowerLeg', 'Foot'].every(n => rig.bones[y + '_' + n]))) return { sifirla() {}, uygula() {} };
   return { sifirla() { Q.length = 0; sure = w = wy = 0; }, uygula(dt) { const n = rig.curName || '', cok = n.startsWith('Crouch_Walk'), ac = cok || /^Walk_[LR]$/.test(n) || sabitAdim(rig, n) && n !== 'Crouch_Idle';
     kok.worldToLocal(p.setFromMatrixPosition(kalca.matrixWorld)); dt = Math.min(Math.max(dt, .001), .1); Q.push([dt, p.x, p.y, p.z]); sure += dt; const c = rig.cur, pen = Math.min(1.4, Math.max(.3, c.getClip().duration / Math.max(.05, Math.abs(c.timeScale)))); while (Q.length > 2 && sure - Q[0][0] >= pen) sure -= Q.shift()[0];
@@ -71,7 +73,7 @@ export function donukKur(rig, tut) { const kok = rig.root, asil = kok.updateMatr
     P.W.forEach(([w, m], i) => { w.matrix.copy(m); if (u) mat(w.matrix, S.W[i], u); w.matrixWorldNeedsUpdate = true; });
     if (u && yerdenCikis && !rig.ceset && hali(rig) === 'dik') zemin(kare);
   };
-  rig.mixer.update = function (dt) { if (rig.kolRig) return mu.call(this, dt); { const n = rig.curName || '', al = n === 'Pickup'; if (!al) { if (!rig.alCok || !COK.test(n)) cokAl = 0; rig.alCok = COK.test(n); } else if (rig.alCok && !cokAl) cokP = kem.filter(o => BACAK.test(o.name)).map(o => [o, o.position.clone(), o.quaternion.clone()]); if (al && rig.alCok) cokAl = 1; else cokAl = Math.max(0, cokAl - dt / .24); } kare++; sonDt = dt; const k = kosar(rig); if (k && !canli) sabit.sifirla(); if (k) { tirmanCik = /^Ali_(Atla|Cik|Tirman)$/.test(rig.cur.getClip().name); yerdenCikis = yerHareketi(rig) || tirmanCik; } if (k) { if (!ham) sakla(); if (!P || !yerHareketi(rig)) poz(); if (rig.T) { if (CANLI.test(rig.curName)) rig.T.ilk = false; else if (!canli) rig.T.ilk = true; } /* eşya alırken silah sırta yumuşak geçer */ } canli = k; g = k ? Math.min(1, g + dt / (rig.curName === 'Jump_Air' ? .08 : GIR)) : Math.max(0, g - dt / (tirmanCik ? .34 : CIK)); geri(); const x = mu.call(this, dt); if (k && cokAl > 0 && cokP) { const u = yum(cokAl); for (const [o, p, q] of cokP) { o.position.lerp(p, u); o.quaternion.slerp(q, u); } } /* çömelmişken eşya alınca ayağa kalkmaz: bacaklar çömelik kalır */ if (!k) { sakla(); koy(); }
+  rig.mixer.update = function (dt) { if (rig.kolRig) return mu.call(this, dt); { const n = rig.curName || '', al = n === 'Pickup'; if (!al) { if (!rig.alCok || !COK.test(n)) cokAl = 0; rig.alCok = COK.test(n); } else if (rig.alCok && !cokAl) cokP = kem.filter(o => BACAK.test(o.name)).map(o => [o, o.position.clone(), o.quaternion.clone()]); if (al && rig.alCok) cokAl = 1; else cokAl = Math.max(0, cokAl - dt / .24); } kare++; sonDt = dt; const k = kosar(rig); if (k && !canli) sabit.sifirla(); if (k) { tirmanCik = /^Ali_(Atla|Cik|Tirman)$/.test(rig.cur.getClip().name); yerdenCikis = yerHareketi(rig) || tirmanCik; } if (k) { if (!ham) sakla(); if (!P || !yerHareketi(rig)) poz(); if (rig.T) { if (CANLI.test(rig.curName)) rig.T.ilk = false; else if (!canli) rig.T.ilk = true; } /* eşya alırken silah sırta yumuşak geçer */ } canli = k; g = k ? Math.min(1, g + dt / (rig.curName === 'Jump_Air' ? .08 : GIR)) : Math.max(0, g - dt / (tirmanCik ? .34 : CIK)); geri(); const x = mu.call(this, dt); if (k && cokAl > 0 && cokP) { const u = yum(cokAl); for (const [o, p, q] of cokP) { o.position.lerp(p, u); o.quaternion.slerp(q, u); } } /* çömelmişken eşya alınca ayağa kalkmaz: bacaklar çömelik kalır */ if (k && P && dolduruyor(rig) && hali(rig) === 'dik') for (const [o, p, q] of P.L) if (BACAK.test(o.name)) { o.position.copy(p); o.quaternion.copy(q); } /* (80) ayakta şarjör değiştirirken de dizler düz */ if (!k) { sakla(); koy(); }
     // Yeni kayıtlarda ilk karışımı el IK'sından önce yap. Sonradan karışırsa eller silahtan ayrılır.
     else if (yerHareketi(rig) && g < 1) {
       sakla();
