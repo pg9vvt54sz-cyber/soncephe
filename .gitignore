@@ -13,3 +13,4 @@ uygulama/windows/ortak/
 uygulama/windows/cikti/
 *.exe
 web/**/*.gz
+__pycache__/
