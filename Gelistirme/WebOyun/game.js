@@ -358,7 +358,7 @@ class Rig {
   natSpeed(n) { const c = this.clips[n]; if (!c?.userData?.natZ) return 0; if (!this.hs) { this.root.updateMatrixWorld(true); this.hs = this.bones.Hips?.parent ? this.bones.Hips.parent.getWorldScale(new V3()).z / this.root.scale.z : 1; } return c.userData.natZ * this.hs * boyu(this); }
   act(n) { if (!this.clips[n]) return null; return this.actions[n] ??= this.mixer.clipAction(this.clips[n]); }
   play(n, fade = 0.2, speed = 1, once = false) {
-    let a = this.act(n); if (!a) return; const sv = sec62(this, n, speed), bas = sv?.bas || 0; if (sv) { a = this.act(sv.ad); speed = sv.hiz; once = sv.tek; if (sv.fade) fade = sv.fade; } a.timeScale = speed; // hangi kayıt: anim62.js
+    let a = this.act(n) || (n === 'Jump_Land' && this.kar === 'Ali' && !this.kolRig && this.act('Ali_Inis')); if (!a) return; const sv = sec62(this, n, speed), bas = sv?.bas || 0; if (sv) { a = this.act(sv.ad); speed = sv.hiz; once = sv.tek; if (sv.fade) fade = sv.fade; } a.timeScale = speed; // hangi kayıt: anim62.js
     if (this.cur === a) { this.curName = n; const e = this.esE; if (e) { if (e.getEffectiveWeight() > 0.01 && e.isRunning()) e.time = a.time / a.getClip().duration * e.getClip().duration; else this.esE = null; } return; } const o = this.cur, es = !!o && adimli(a, n) && adimli(o, this.curName || ''), ev = es ? o.time / o.getClip().duration % 1 : 0;
     this.esE = es ? o : null; const w0 = !once && a.enabled && a.isScheduled() && this.canli?.has(a) ? a.getEffectiveWeight() : 0; if (w0 < 0.02) { a.reset(); a.time = (ev || bas) * a.getClip().duration; } a.paused = false; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1); a.play();
     // yarıda kesilen geçiş: herkes o anki ağırlığından söner, toplam hep 1 kalır (ağırlık 1'e atlayınca gövde tek karede dönüyordu)
@@ -962,7 +962,9 @@ function setStance(s) { if (!player.alive || player.su && s || player.vehicle ||
 const suDerin = (x, z) => z < BEK_Z ? SEHIR.derin(x, z) : 0; // suya dalışta gövde yüksekliği (anim51.js)
 function oneAtil(p) { if (!p.depG || !(p.hiz > 5) || !p.onGround || p.climb || p.animLock > 0 || !p.rig.clips.One_Atil) return; p.reload = 0; pozGecis(p.rig, 0.14); p.rig.play('One_Atil', 0.1, 1, true); if (p.rig.cur) p.rig.cur.time = 0; p.animLock = 1.0; p.atil = { t: 0, v: Math.min(p.hiz, 7.2), y: p.yaw, x: p.yon?.x || 0, z: p.yon?.y ?? 1 }; p.yatO = true; play('yumruk_savur', null, 0.35, 0.8); }
 function jump() { if (AR.don) return; if (player.state === 'air' && !player.chute) return openChute(); if (!player.onGround || player.su || player.vehicle || !player.alive || player.climb) { if (player.climb?.mer) player.climb.oto = 1; return; } if (player.stance) return setStance(0); if (player.downed) return;
-  if (tryClimb(player)) return; { const zt = buyukH && SEHIR.ziplaTavan ? SEHIR.ziplaTavan(player.pos.x, player.pos.z, player.pos.y) - player.pos.y : 9; player.vel.y = zt > .97 ? 5.2 : Math.sqrt(28 * Math.max(.02, zt)); } /* siperde duvara dönük zıplayan kenara tutunup çıkar (siper52.js duvarTir); düz zıplama siperden çıkarmaz */ player.onGround = false; }
+  if (tryClimb(player)) return; { const zt = buyukH && SEHIR.ziplaTavan ? SEHIR.ziplaTavan(player.pos.x, player.pos.z, player.pos.y) - player.pos.y : 9; player.vel.y = zt > .97 ? 5.2 : Math.sqrt(28 * Math.max(.02, zt)); } /* siperde duvara dönük zıplayan kenara tutunup çıkar (siper52.js duvarTir); düz zıplama siperden çıkarmaz */ player.onGround = false;
+  if (player.rig.kar === 'Ali') player.rig.aliUcus = Math.max(.16, 2 * player.vel.y / 14);
+}
 // ------------------------------------------------------------------ tırmanma / engel aşma (PUBG gibi: zıplama tuşu)
 // Pencere boşluğu, alçak duvar, çit, sandık: yeri tirman.js bulur (Ayarlar > Genel > Tırmanma). Klipler gerçek kayıt: Climb_1m ve Pencere_Gec.
 function boxTopAt(x, z, y) { let g = -1; for (const b of boxesNear(x, z, 0)) { if (b.ray || x < b.x0 || x > b.x1 || z < b.z0 || z > b.z1) continue; if (b.h <= y + 0.45 && b.h > g && (b.y0 == null || b.y0 < b.h - 0.05)) g = b.h; } return g; }
@@ -1312,7 +1314,7 @@ function updatePlayer(dt) {
     if (!p.chute && alt < 88) openChute(); p.yonX = mx; p.fren = Math.max(fren, alt < 5 && p.chute ? 0.8 : 0);
     { const yw = tkp ? tkp.yaw : p.yaw, h = havaDurum(r, { vh: Math.hypot(p.av.x, p.av.z), vy: -p.vel.y, yan: p.av.x * Math.cos(yw) - p.av.z * Math.sin(yw), par: p.chute, fr: p.fren, yon: p.chute ? mx : undefined }, dt); r.play(p.chute ? 'Parachute' : h.dal > 0.5 ? 'Dive' : 'Freefall', 0.3); r.root.rotation.set(h.x, yw + Math.PI, h.z, 'YXZ'); } // yatık süzülme / dalış / düzleme pozu (hareket.js)
     if (p.chute) collide(p.pos, 0.45, p.pos.y, 'hava'); GOS.irtifa(alt, Math.abs(p.vel.y) * 3.6);
-    const lg = playerGround(p); if (p.pos.y <= lg) { p.pos.y = lg; p.state = 'ground'; p.onGround = true; p.vel.set(0, 0, 0); p.yonX = p.fren = 0; havaBitti(r); const inH = Math.hypot(p.av.x, p.av.z); r.root.rotation.set(0, p.yaw + Math.PI, 0); GOS.irtifa(-1); if (p.chute) chute.kapan(); p.chute = false; $('bChute').style.display = 'none'; collide(p.pos, 0.6, lg); play('inis_sert', null, 0.7); SESLER.adim(p.pos, zeminAd(p.pos.x, p.pos.z, p.pos.y), 3, 0); if (inH > 7.5 && r.clips.Takla) { p.hiz = 4.5; (p.yon ||= { x: 0, y: 1 }).x = 0; p.yon.y = 1; r.play('Takla', 0.12, 1.25, true); p.animLock = 0.72; } else if (r.clips.Jump_Land) { r.play('Jump_Land', 0.08, 1.15, true); p.animLock = 0.8; } msg('İniş başarılı. Bütün düşmanları etkisiz hale getir!', 3.5); }
+    const lg = playerGround(p); if (p.pos.y <= lg) { p.pos.y = lg; p.state = 'ground'; p.onGround = true; p.vel.set(0, 0, 0); p.yonX = p.fren = 0; havaBitti(r); const inH = Math.hypot(p.av.x, p.av.z); r.root.rotation.set(0, p.yaw + Math.PI, 0); GOS.irtifa(-1); if (p.chute) chute.kapan(); p.chute = false; $('bChute').style.display = 'none'; collide(p.pos, 0.6, lg); play('inis_sert', null, 0.7); SESLER.adim(p.pos, zeminAd(p.pos.x, p.pos.z, p.pos.y), 3, 0); if (inH > 7.5 && r.clips.Takla) { p.hiz = 4.5; (p.yon ||= { x: 0, y: 1 }).x = 0; p.yon.y = 1; r.play('Takla', 0.12, 1.25, true); p.animLock = 0.72; } else if (r.kar !== 'Ali' && r.clips.Jump_Land) { r.play('Jump_Land', 0.08, 1.15, true); p.animLock = 0.8; } msg('İniş başarılı. Bütün düşmanları etkisiz hale getir!', 3.5); }
     return;
   }
   if (p.climb) { updateClimb(p, dt, my, L); return; }
@@ -1336,7 +1338,7 @@ function updatePlayer(dt) {
   if (p.su) { const t = L ? -0.34 : -1.28 + Math.sin(performance.now() / 620) * 0.035; p.suY += (t - p.suY) * (1 - Math.exp(-dt * 3.2)); p.pos.y = p.suY; p.vel.y = 0; p.onGround = true; }
   else if (!p.vehicle) { const gh = playerGround(p); p.vel.y -= 14 * dt; p.pos.y += p.vel.y * dt; if (!p.onGround && buyukH && SEHIR.tavan) { const tv = SEHIR.tavan(p.pos.x, p.pos.z, p.pos.y) - 1.82; if (p.pos.y > tv) { p.pos.y = Math.max(gh, tv); p.vel.y = 0; } } /* tünelde baş tavana değer */ if (p.pos.y <= gh || (p.onGround && p.vel.y <= 0 && p.pos.y - gh < 0.45)) { const vy = p.vel.y; if (vy < -11) p.damage(Math.min(60, (-vy - 11) * 9), null);
       if (!p.onGround && vy < -4 && p.alive && !p.downed) { // iniş: sert düşüşte yuvarlanma, normalde iniş klibi
-        if (vy < -9 && p.stance === 0 && r.clips.Roll) { r.play('Roll', 0.06, 1.25, true); p.animLock = 0.75; } else if (p.hiz > 2.5 && p.stance === 0) p.hiz *= 0.82; /* koşarken iniş: adım sürer, dizler çöker (salin.js) */ else if (r.clips.Jump_Land) { r.play('Jump_Land', 0.06, 1.4, true); p.animLock = 0.22; } play(vy < -9 ? 'inis_sert' : 'inis', null, 0.55, rand(0.95, 1.05)); }
+        if (vy < -9 && p.stance === 0 && r.clips.Roll) { r.play('Roll', 0.06, 1.25, true); p.animLock = 0.75; } else if (p.hiz > 2.5 && p.stance === 0) p.hiz *= 0.82; /* koşarken iniş: adım sürer, dizler çöker (salin.js) */ else if (r.kar !== 'Ali' && r.clips.Jump_Land) { r.play('Jump_Land', 0.06, 1.4, true); p.animLock = 0.22; } play(vy < -9 ? 'inis_sert' : 'inis', null, 0.55, rand(0.95, 1.05)); }
       p.pos.y = gh; p.vel.y = 0; p.onGround = true; } else p.onGround = false; }
   if (!p.vehicle) { collide(p.pos, p.radius, p.pos.y); if (buyukH) M56K.kenar(p.pos, _m56, dt); if (p.onGround) merdivenAlti(p.pos, p.stance === 2 || p.downed ? 0.5 : p.stance === 1 ? 1.2 : 1.78, _m56);
     if (p.stance === 2 || p.downed) { const s = Math.sin(p.yaw) * 0.72, c = Math.cos(p.yaw) * 0.72; let x = 0, z = 0; for (const k of [1, -1]) { _yat.set(p.pos.x + s * k, p.pos.y, p.pos.z + c * k); const a = _yat.x, b = _yat.z; collide(_yat, 0.2, p.pos.y); const dx = _yat.x - a, dz = _yat.z - b; if (dx * dx + dz * dz < 0.5) { x += dx; z += dz; } } if (x || z) { const e = Math.min(1, dt * 14); p.pos.x += x * e; p.pos.z += z * e; collide(p.pos, p.radius, p.pos.y); } } } /* yatarken baş ve ayak da duvara girmez */
@@ -1380,6 +1382,12 @@ function updatePlayer(dt) {
   if (p.animLock > 0 && !(r.curName === 'Seat_Exit' && L > 0.3 && p.animLock < 0.3)) { p.animLock -= dt; return; } p.animLock = 0;
   let clip = H ? 'Idle' : 'Rifle_Hold', sp = 1; const mv = L > 0.08;
   if (p.su) { clip = mv ? 'Swim_F' : 'Swim_Idle'; if (mv) sp = clamp(p.curSpeed / 1.9, .6, 1.5); r.play(clip, .3, sp); return; }
+  if (r.kar === 'Ali' && p.onGround && !p.downed && !p.stance) {
+    r.aliUcus = 0;
+    if (r.cur?.getClip().name === 'Ali_Zipla') { r.play('Jump_Land'); return; }
+    // Koşuya daha erken karış, joystick ve yeni kalkışı kilitleme.
+    if (r.cur?.getClip().name === 'Ali_Inis' && r.cur.time < (mv ? .21 : .38)) return;
+  }
   if (!p.onGround) clip = 'Jump_Air';
   else if (p.downed) clip = mv && r.clips.Downed_Crawl ? 'Downed_Crawl' : 'Prone_Idle';
   else if (act && act.kind === 'rv' && !mv && r.clips.Revive_Kneel) clip = 'Revive_Kneel';

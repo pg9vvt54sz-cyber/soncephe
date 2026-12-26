@@ -28,7 +28,8 @@ namespace SonCephe.EditorTools
         /// </summary>
         public const string AliPath = Folder + "/SC_AnimAli.fbx";
         public const string AliReportPath = Folder + "/SC_AnimAli_rapor.json";
-        public static readonly string[] ModelPaths = { ModelPath, SocialPath, AliPath };
+        public const string JumpPath = Folder + "/SC_AliJump.fbx";
+        public static readonly string[] ModelPaths = { ModelPath, SocialPath, AliPath, JumpPath };
 
         [Serializable]
         public class Klip
@@ -70,6 +71,8 @@ namespace SonCephe.EditorTools
             catch (Exception e) { Debug.LogWarning("[SonCephe] Sosyal animasyon raporu okunamadı: " + e.Message); }
             try
             {
+                const string jumpReport = Folder + "/SC_AliJump_rapor.json";
+                if (File.Exists(jumpReport)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(jumpReport)));
                 if (File.Exists(AliReportPath)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(AliReportPath)));
             }
             catch (Exception e) { Debug.LogWarning("[SonCephe] Ali animasyon raporu okunamadı: " + e.Message); }

@@ -1,0 +1,37 @@
+{
+ "klipler": [
+  {
+   "ad": "Ali_Jump_Start",
+   "kaynak": "Jumping.fbx",
+   "cekim": "Ali_Jump_Start",
+   "dongu": false,
+   "sure_sn": 0.1667,
+   "kare": 5,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Ali_Jump_Air",
+   "kaynak": "Jumping.fbx",
+   "cekim": "Ali_Jump_Air",
+   "dongu": false,
+   "sure_sn": 0.4,
+   "kare": 12,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  },
+  {
+   "ad": "Ali_Jump_Land",
+   "kaynak": "Jumping.fbx",
+   "cekim": "Ali_Jump_Land",
+   "dongu": false,
+   "sure_sn": 0.5333,
+   "kare": 16,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 0.0
+  }
+ ]
+}

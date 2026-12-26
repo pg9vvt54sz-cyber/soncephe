@@ -228,6 +228,9 @@ namespace SonCephe.EditorTools
             bool ok = true;
             foreach (var n in AliClips)
                 if (!clips.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
+            var library = SCAnimLibrary.MergedHumanClips();
+            foreach (var n in new[] { "Ali_Jump_Start", "Ali_Jump_Air", "Ali_Jump_Land" })
+                if (!library.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
             if (!ok) return false;
             BuildHuman(AliControllerPath, true);
             return true;
@@ -356,15 +359,15 @@ namespace SonCephe.EditorTools
             foreach (var st in new[] { sStand, sCrouch, sProne }) { st.speedParameterActive = true; st.speedParameter = SCAnim.P_LocoMul; }
             sm.defaultState = sStand;
 
-            var sJumpStart = S(sm, "Zipla_Basla", C(clips, "Jump_Start", miss), new Vector2(600, -120));
-            if (res.fromLibrary.Contains("Jump_Start"))
+            var sJumpStart = S(sm, "Zipla_Basla", C(clips, own + "Jump_Start", miss), new Vector2(600, -120));
+            if (!ali && res.fromLibrary.Contains("Jump_Start"))
             {
                 // Quaternius Jump_Start hazırlık çömelmesiyle başlar; zıplama kuvveti anında uygulandığı için kalkıştan başlat
                 sJumpStart.cycleOffset = 0.22f;
                 sJumpStart.speed = 1.3f;
             }
-            var sAir = S(sm, "Havada", C(clips, "Jump_Air", miss), new Vector2(850, -120));
-            var sLand = S(sm, "Inis", C(clips, "Jump_Land", miss), new Vector2(850, 0));
+            var sAir = S(sm, "Havada", C(clips, own + "Jump_Air", miss), new Vector2(850, -120));
+            var sLand = S(sm, "Inis", C(clips, own + "Jump_Land", miss), new Vector2(850, 0));
             var sLook = S(sm, "Etrafa_Bak", C(clips, "Idle_LookAround", miss), new Vector2(0, -120));
             var sFree = S(sm, "Serbest_Dusus", C(clips, "Freefall", miss), new Vector2(600, 360));
             var sChute = S(sm, "Parasut", C(clips, "Parachute", miss), new Vector2(850, 360));
@@ -382,7 +385,17 @@ namespace SonCephe.EditorTools
 
             // zıplama / düşme
             T(sStand, sJumpStart, 0.08f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Jump);
-            T(sJumpStart, sAir, 0.1f, true, res.fromLibrary.Contains("Jump_Start") ? 0.55f : 0.85f);
+            if (ali)
+            {
+                // Aynı kaydın bitişik bölümleri. Teması motor bildirir.
+                float flight = 2f * Mathf.Sqrt(2f * prof.jumpHeight / -prof.gravity);
+                float rate = (sJumpStart.motion.averageDuration + sAir.motion.averageDuration) / Mathf.Max(.1f, flight);
+                sJumpStart.speed = sAir.speed = rate;
+                sLand.speed = 1.35f;
+                T(sJumpStart, sAir, .03f, true, .95f);
+                T(sLand, sJumpStart, .07f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Jump);
+            }
+            else T(sJumpStart, sAir, 0.1f, true, res.fromLibrary.Contains("Jump_Start") ? 0.55f : 0.85f);
             var tStandFall = T(sStand, sAir, 0.2f);
             tStandFall.AddCondition(AnimatorConditionMode.IfNot, 0, SCAnim.P_Grounded);
             tStandFall.AddCondition(AnimatorConditionMode.Less, -2.5f, SCAnim.P_VertSpeed);
@@ -394,7 +407,7 @@ namespace SonCephe.EditorTools
             T(sLand, sStand, 0.15f, true, 0.55f).AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Stance);
             T(sLand, sCrouch, 0.15f, true, 0.4f).AddCondition(AnimatorConditionMode.Equals, 1, SCAnim.P_Stance);
             // koşarken inişi kısalt
-            var tLandRun = T(sLand, sStand, 0.12f);
+            var tLandRun = T(sLand, sStand, 0.12f, ali, .4f);
             tLandRun.AddCondition(AnimatorConditionMode.Greater, 1.5f, SCAnim.P_Speed);
             tLandRun.AddCondition(AnimatorConditionMode.Equals, 0, SCAnim.P_Mode);
 
