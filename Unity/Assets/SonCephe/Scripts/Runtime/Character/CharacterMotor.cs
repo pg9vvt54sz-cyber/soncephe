@@ -67,7 +67,7 @@ namespace SonCephe.Character
         CharacterController m_Controller;
         Vector3 m_Velocity;
         Vector3 m_MoveInput;           // dünya uzayı, büyüklük 0..1
-        bool m_SprintRequest, m_WalkRequest, m_JumpRequest;
+        bool m_SprintRequest, m_WalkRequest, m_JumpRequest, m_ArmedSprint;
         float m_TargetHeight;
         float m_FallStartY;
         float m_ParachuteYaw;
@@ -108,11 +108,12 @@ namespace SonCephe.Character
 
         // ------------------------------------------------------------ giriş API'si
         /// <summary>Dünya uzayında istenen hareket yönü (büyüklük 0..1 = joystick ne kadar itildi).</summary>
-        public void SetMoveInput(Vector3 worldMove, bool sprint, bool walk)
+        public void SetMoveInput(Vector3 worldMove, bool sprint, bool walk, bool armedSprint = false)
         {
             worldMove.y = 0f;
             m_MoveInput = Vector3.ClampMagnitude(worldMove, 1f);
             m_SprintRequest = sprint;
+            m_ArmedSprint = armedSprint;
             m_WalkRequest = walk;
         }
 
@@ -411,7 +412,7 @@ namespace SonCephe.Character
                     break;
                 default:
                     bool canSprint = m_SprintRequest && !IsAiming && localDir.z > 0.6f;
-                    if (canSprint) { s = profile.sprintSpeed; IsSprinting = true; }
+                    if (canSprint) { s = profile.sprintSpeed * (m_ArmedSprint ? 0.97f : 1f); IsSprinting = true; }
                     else s = m_WalkRequest ? profile.walkSpeed : profile.runSpeed;
                     break;
             }

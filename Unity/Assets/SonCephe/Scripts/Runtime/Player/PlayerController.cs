@@ -131,7 +131,9 @@ namespace SonCephe.Player
             Vector3 world = yawRot * new Vector3(mv.x, 0f, mv.y);
             bool sprint = (SCInput.Held(SCAction.Sprint) || m_AutoRun) && !(m_Heal != null && m_Heal.IsHealing);
             bool walk = SCInput.Held(SCAction.Walk);
-            motor.SetMoveInput(world, sprint, walk);
+            var sprintHold = weapons != null ? weapons.CurrentHold : HoldType.None;
+            motor.SetMoveInput(world, sprint, walk, ali != null &&
+                (sprintHold == HoldType.Rifle || sprintHold == HoldType.Pistol));
             if (ali != null && normal)
             {
                 bool armed = weapons != null && weapons.CurrentHold != HoldType.None;
