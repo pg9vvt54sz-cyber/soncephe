@@ -20,6 +20,9 @@ namespace SonCephe.Character
         public const int HitFront = 0, HitBack = 1, HitLeft = 2, HitRight = 3, HitHead = 4;
         public const string P_AimPitch = "AimPitch", P_Variant = "Variant", P_UseType = "UseType", P_EmoteId = "EmoteId";
         public const string P_Reviving = "Reviving", P_ClimbSpeed = "ClimbSpeed";
+        /// <summary>Yalnız SC_Ali: tırmanma türü (ClimbKind) ve kaydın oynatılacak yeri (0..1).</summary>
+        public const string P_ClimbType = "ClimbType", P_ClimbTime = "ClimbTime";
+        public static readonly int ClimbType = Animator.StringToHash(P_ClimbType), ClimbTime = Animator.StringToHash(P_ClimbTime);
         /// <summary>Şarjör değiştirme durumlarının hız çarpanı: klip, silahın şarjör süresine (GunStats.reloadTime) eşlenir.</summary>
         public const string P_ReloadSpeed = "ReloadSpeed";
         public static readonly int ReloadSpeed = Animator.StringToHash(P_ReloadSpeed);

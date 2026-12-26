@@ -4,6 +4,7 @@
 import * as THREE from './lib/three.module.js';
 import { ALI69 } from './ali69.js';
 import { JUMP } from './aliJump.js';
+import { TIRKLIP } from './aliTirVeri.js'; const TIRAD = /^(Climb_1m|Kenar_Cik|Pencere_Gec)$/;
 import { KEMIK } from './kosuklip.js'; import { KLIP } from './klip62.js'; import { KLIP66 } from './klip66.js';
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, coz = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
 const ADIM = /^(S_Yuru|S_Kos|S_Depar|B_Yuru|B_Kos|B_Depar|Ali_Kos|Ali_Depar|Ali_Walk_B|Ali_Crouch_Walk_F|Ali_S\w+)$/, PARMAK = /(Thumb|Index|Middle|Ring|Pinky|Little)/;
@@ -23,7 +24,7 @@ export function aliYon(r, a) { const m = Math.abs(a), y = r.curName === 'Walk_L'
 // mantıksal ad → silahsız (temel) kayıt. Silahlı karşılığını sec62 seçer
 const TEMEL = { Walk_F: 'B_Yuru', Run_F: 'B_Kos', Sprint_F: 'B_Depar', Rifle_Sprint: 'S_Depar', Walk_B: 'S_Geri', Walk_L: 'B_Sol', Walk_R: 'B_Sag', Crouch_Idle: 'E_Bekle', Crouch_Walk_F: 'E_Yuru', Prone_Idle: 'Y_Bekle', Prone_Crawl_F: 'Surun_Ileri', Jump_Air: 'B_Zipla' };
 let LK = null;
-export function a62Kur(o) { if (!LK) { LK = {}; for (const ad in ALI69) LK[ad] = klipKur(ad, ALI69[ad], o.Idle); for (const ad in JUMP) LK[ad] = klipKur(ad, JUMP[ad], o.Idle); for (const ad in KLIP) LK[ad] = klipKur(ad, KLIP[ad], ad[0] === 'S' && ad[1] === '_' ? o.Rifle_Hold : o.Idle); for (const ad in KLIP66) LK[ad] = klipKur(ad, KLIP66[ad], o.Idle); for (const ad in KLIP66) if (YANA.test(ad)) LK[ad + '_B'] = kosuKolu(LK[ad], ad + '_B', LK.Ali_Kos); } Object.assign(o, LK); for (const n in TEMEL) o[n] = LK[TEMEL[n]]; return o; }
+export function a62Kur(o) { if (!LK) { LK = {}; for (const ad in ALI69) LK[ad] = klipKur(ad, ALI69[ad], o.Idle); for (const ad in JUMP) LK[ad] = klipKur(ad, JUMP[ad], o.Idle); for (const ad in TIRKLIP) LK[ad] = klipKur(ad, TIRKLIP[ad]); for (const ad in KLIP) LK[ad] = klipKur(ad, KLIP[ad], ad[0] === 'S' && ad[1] === '_' ? o.Rifle_Hold : o.Idle); for (const ad in KLIP66) LK[ad] = klipKur(ad, KLIP66[ad], o.Idle); for (const ad in KLIP66) if (YANA.test(ad)) LK[ad + '_B'] = kosuKolu(LK[ad], ad + '_B', LK.Ali_Kos); } Object.assign(o, LK); for (const n in TEMEL) o[n] = LK[TEMEL[n]]; return o; }
 
 const SINIF = n => n === 'Downed_Crawl' || n.startsWith('Prone') ? 2 : n.startsWith('Crouch') ? 1 : /^(Idle|Rifle_|Pistol_|Fire_|Reload_|Walk_|Run_|Sprint_)/.test(n) ? 0 : -1, YURUR = /^(Walk|Run_|Sprint|Rifle_Sprint|Crouch_Walk|Prone_Crawl|Downed)/, DUR = /^(Rifle_Hold|Fire_Rifle|Reload_Rifle)$/;
 const son = { ad: '', hiz: 1, tek: false, fade: 0, bas: 0 }, ver = (ad, hiz = 1, tek = false, fade = 0, bas = 0) => { son.ad = ad; son.hiz = hiz; son.tek = tek; son.fade = fade; son.bas = bas; return son; };
@@ -37,6 +38,7 @@ function gecis(r, E, s, yur, nw) { const o = E.s; if (E.g) { const a = r.actions
   if (s < 0 || o === undefined || o < 0 || o === s) { E.s = s; return null; } const g = GEC['' + o + s]; E.s = s; if (yur && s !== 2 && o !== 2) return null; E.g = g; E.h = s; E.t0 = nw; return ver(g, GHIZ[g], true, o === 0 && s === 2 ? .2 : .12); }
 // n: istenen hareket, hiz: istenen oynatma hızı → oynatılacak kayıt ya da null (kütüphanedeki klip aynen oynar)
 export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r.a62 ||= { s: undefined, g: null, h: 0, t0: 0, z: '', kos: false, dep: false, f: 1, x: 0, zz: 0, geri: false }; if (r.carry === 'lobi' || r.hv) { E.s = undefined; E.g = null; return r.hv && n === 'Jump_Air' ? ver('B_Zipla', 0, false, 0, .45) : null; } /* havada gövdeyi hareket.js tutar */ const sl = silahli(r), yur = YURUR.test(n), nw = performance.now();
+  if (r.aliT?.on && r.kar === 'Ali' && !r.kolRig && TIRAD.test(n)) { E.s = -1; E.g = null; E.z = ''; return ver(r.aliT.klip, 0, true, .1); } // (71) tırmanma: aliTirman.js
   if (r.kar === 'Ali' && !r.kolRig && (n === 'Jump_Air' || n === 'Jump_Land')) {
     E.s = -1; E.g = null; E.z = '';
     // Yer değiştirmeyi fizik yapar. Son hava karesi temasa kadar tutulur.
@@ -70,6 +72,6 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
   const v = Math.abs(hiz) * r.natSpeed(n), P = sl ? 'S_' : 'B_', ny = r.natSpeed(P + 'Yuru'), nk = r.natSpeed(P + 'Kos'), nd = r.natSpeed(P + 'Depar'); E.kos = v > ny * (E.kos ? 1.35 : 1.5); E.dep = E.kos && v > nk + (nd - nk) * (E.dep ? .35 : .6); if (r.kar === 'Ali' && !r.kolRig && E.kos) { const n0 = r.natSpeed('Ali_Kos'); E.aliD = v > n0 * (E.aliD ? 1.08 : 1.14); const a = 'Ali_' + (E.aliD ? 'Depar' : 'Kos'); return ver(a, clamp(v / r.natSpeed(a), .25, 3) * Math.sign(hiz || 1)); } /* (128) Ali'nin tek koşusu: silahlı ve silahsız aynı kayıt (silahlıyken eller silahta, serbest62) */ const k = P + (E.dep ? 'Depar' : E.kos ? 'Kos' : 'Yuru'); return ver(k, clamp(v / r.natSpeed(k), .25, 3) * Math.sign(hiz || 1)); }
 // yatış/kalkış geçişinde gövdenin ne kadar yatık olduğu (0–1), geçiş yoksa −1; tutuş ve gövde katmanları ağırlıklarını buna bağlar (göğüs ve baş tek karede dönmez)
 // Ali silahsız koşarken kollar ve eller de kayıttan gelir. (130) Silah eldeyken, dururken olduğu gibi iki el silahtadır: olağan tutuş çalışır, kayıttan yalnız bacak ve gövde gelir
-export const serbest62 = r => !silahli(r) && r.kar === 'Ali' && !r.kolRig && !!r.cur && /^Ali_(Kos|Depar|Zipla|Inis|Walk_B|Crouch_\w+|Prone_\w+)$/.test(r.cur.getClip().name) && !r.nisanda && !(r.T?.rl >= 0) && !r.bmb && !r.yum;
+export const serbest62 = r => !silahli(r) && r.kar === 'Ali' && !r.kolRig && !!r.cur && /^Ali_(Kos|Depar|Zipla|Inis|Atla|Cik|Tirman|Walk_B|Crouch_\w+|Prone_\w+)$/.test(r.cur.getClip().name) && !r.nisanda && !(r.T?.rl >= 0) && !r.bmb && !r.yum;
 export function yatik62(r) { const g = r.a62?.g; if (g !== 'Yat_Gecis' && g !== 'Dogrul_Gecis' || !r.actions || r.cur !== r.actions[g]) return -1; const u = r.cur.time / r.cur.getClip().duration, t = clamp((u - .12) / .70, 0, 1), k = t * t * (3 - 2 * t); return g === 'Yat_Gecis' ? k : 1 - k; }
 export function durus62(r, klip) { const y = yatik62(r); return y < 0 ? klip : y > .5 ? 'Prone_Idle' : r.cur.time > r.cur.getClip().duration * .97 ? klip : 'Crouch_Idle'; }

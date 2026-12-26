@@ -231,7 +231,8 @@ namespace SonCephe.EditorTools
             var library = SCAnimLibrary.MergedHumanClips();
             foreach (var n in new[] { "Ali_Jump_Start", "Ali_Jump_Air", "Ali_Jump_Land",
                 "Ali_Walk_B", "Ali_Crouch_Idle", "Ali_Crouch_Walk_F", "Ali_Crouch_Walk_L",
-                "Ali_Crouch_Walk_R", "Ali_Prone_Idle", "Ali_Prone_Crawl_F" })
+                "Ali_Crouch_Walk_R", "Ali_Prone_Idle", "Ali_Prone_Crawl_F",
+                "Ali_Climb_Onto", "Ali_Climb_Wall", "Ali_Climb_Vault" })
                 if (!library.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
             if (!ok) return false;
             BuildHuman(AliControllerPath, true);
@@ -240,6 +241,9 @@ namespace SonCephe.EditorTools
 
         /// <summary>Sol ve sağ için üç tempo: yürüme, hafif koşu, koşu. Oyun hızına göre ağaç aradaki iki tempoyu karıştırır.</summary>
         public static readonly string[] AliClips = { "Ali_Run_F", "Ali_Sprint_F", "Ali_Walk_L", "Ali_Jog_L", "Ali_Run_L", "Ali_Walk_R", "Ali_Jog_R", "Ali_Run_R" };
+
+        /// <summary>Sıra ClimbKind ile aynı.</summary>
+        public static readonly string[] AliClimbClips = { "Ali_Climb_Onto", "Ali_Climb_Wall", "Ali_Climb_Vault" };
 
         static Result BuildHuman(string controllerPath, bool ali)
         {
@@ -273,6 +277,11 @@ namespace SonCephe.EditorTools
             P(c, SCAnim.P_EmoteId, AnimatorControllerParameterType.Int);
             P(c, SCAnim.P_Reviving, AnimatorControllerParameterType.Bool);
             P(c, SCAnim.P_ClimbSpeed, AnimatorControllerParameterType.Float, 1f);
+            if (ali)
+            {
+                P(c, SCAnim.P_ClimbType, AnimatorControllerParameterType.Int);
+                P(c, SCAnim.P_ClimbTime, AnimatorControllerParameterType.Float);
+            }
             P(c, SCAnim.P_ReloadSpeed, AnimatorControllerParameterType.Float, 1f);
             foreach (var trig in new[] { SCAnim.T_Jump, SCAnim.T_Reload, SCAnim.T_Switch, SCAnim.T_Knife, SCAnim.T_Throw, SCAnim.T_Hit, SCAnim.T_LookAround, SCAnim.T_Fire, SCAnim.T_Revive, SCAnim.T_Use, SCAnim.T_Emote, SCAnim.T_Roll })
                 P(c, trig, AnimatorControllerParameterType.Trigger);
@@ -512,7 +521,24 @@ namespace SonCephe.EditorTools
 
             // ---- tırmanma / engel aşma (Quaternius ClimbUp_1m). Hareketi CharacterMotor yapar (kod sürüşlü kök),
             //      klip hızı tırmanma süresine eşlenir (ClimbSpeed). Üst gövde katmanı kapanır: silah tırmanırken askıda.
-            var climb = C(clips, "Climb_1m", miss);
+            var climb = ali ? null : C(clips, "Climb_1m", miss);
+            if (ali)
+            {
+                // Ali: üç gerçek kayıt. Klibin yeri doğrudan ClimbTime'dan okunur: kökün yolu ile kare kare aynı kalır, el kaymaz
+                for (int i = 0; i < AliClimbClips.Length; i++)
+                {
+                    var s = S(sm, AliClimbClips[i], C(clips, AliClimbClips[i], miss), new Vector2(-250, -120 + i * 60));
+                    s.timeParameterActive = true; s.timeParameter = SCAnim.P_ClimbTime;
+                    s.iKOnFeet = false;
+                    var t = Any(sm, s, 0.12f);
+                    t.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Climb, SCAnim.P_Mode);
+                    t.AddCondition(AnimatorConditionMode.Equals, i, SCAnim.P_ClimbType);
+                    var fall = T(s, sAir, 0.12f);
+                    fall.AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+                    fall.AddCondition(AnimatorConditionMode.IfNot, 0, SCAnim.P_Grounded);
+                    T(s, sStand, 0.2f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Normal, SCAnim.P_Mode);
+                }
+            }
             if (climb != null)
             {
                 var sClimb = S(sm, "Tirmanma", climb, new Vector2(-250, 0));
