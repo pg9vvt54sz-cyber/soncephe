@@ -1,6 +1,6 @@
 // SON CEPHE – uygulama açılışı (Windows, Android, iPhone). Bu sayfa güncellemeyle değişmez: hep uygulamanın içinden gelir.
 // Yerel dosyalar ve sürüm denetlenir; yeni sürüm yoksa hiçbir güncelleme yazısı çıkmadan oyuna geçilir. Yeni sürüm varsa "Oyunu güncelle" ekranı çıkar.
-// Maç sırasında bu sayfa hiç açılmaz; yarım kalan maça dönen oyuncuya da sorulmaz (güncelleme maçtan sonra lobide sorulur).
+// Maç sırasında bu sayfa hiç açılmaz; oyunu maçtayken kapatıp açan oyuncu da güncellemeyi hemen görür.
 import { surumYaz } from './guncelle.js';
 const $ = s => document.querySelector(s), yazi = $('#kpYazi'), cubuk = $('.kpCub i'), mb = b => (b / 1048576).toLocaleString('tr', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const yaz = (t, o, alt = '') => { yazi.textContent = t; if (alt) { const s = document.createElement('small'); s.textContent = alt; yazi.append(s); } if (o !== undefined) cubuk.style.transform = `scaleX(${o})`; };
@@ -11,7 +11,7 @@ const sor = (t, D) => { cubuk.style.transform = 'scaleX(0)'; return sec([el('spa
 function yeniEkran(yeni, eski, alt, D = []) { cubuk.style.transform = 'scaleX(0)'; const y = surumYaz(yeni), e = surumYaz(eski), b = el('b', 'surum', y && y !== e ? 'Yeni sürüm ' + y : 'Yeni güncelleme hazır'); if (e) b.append(el('i', '', ` (sende ${e})`)); return sec([b, el('small', '', alt)], [['Oyunu güncelle', 1], ...D]); }
 const depo = { al: k => { try { return localStorage.getItem(k); } catch { return null; } }, bir: k => { try { const v = sessionStorage.getItem(k); sessionStorage.removeItem(k); return v; } catch { return null; } }, koy: (k, v) => { try { sessionStorage.setItem(k, v); } catch {} } };
 const P = new URLSearchParams(location.search), onar = P.has('onar'); let onayli = !!depo.bir('sc_onay') || onar; // lobide "Oyunu güncelle"ye basıldıysa bir daha sorulmaz
-const macta = !onar && Date.now() - (+depo.al('sc_mac_t') || 0) < 180000;
+const macta = false; // (78) maç yarıda kapatılmış olsa da güncelleme hemen gösterilir; maç sunucuda sürer, güncellemeden sonra dönülür
 function ilerle({ inen, toplam, asama }) { const o = toplam ? Math.min(1, inen / toplam) : 0; if (asama === 'kur') return yaz('Kuruluyor…', 1, 'Dosyalar doğrulandı'); if (asama === 'dogrula') return yaz('Doğrulanıyor…', 1, 'İnen dosya denetleniyor'); yaz(onar ? 'Dosyalar onarılıyor…' : 'Güncelleme iniyor…', o, `${mb(inen)} / ${mb(toplam)} MB · %${Math.floor(o * 100)}`); }
 async function onay({ yeni, eski, boy, kalan }) { if (!onayli) { await yeniEkran(yeni, eski, kalan < boy ? `${mb(kalan)} MB kaldı · inen kısım saklandı` : `${mb(boy)} MB inecek · yalnız değişen dosyalar`); onayli = true; } yaz('Güncelleme başlıyor…', 0); return true; }
 const ayar = async () => { try { const a = await (await fetch('/acilis/ayar.json')).json(); return a.sunucu || depo.al('sc_sunucu') || ''; } catch { return ''; } };
