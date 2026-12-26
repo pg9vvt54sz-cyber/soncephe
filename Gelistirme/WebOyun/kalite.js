@@ -28,7 +28,7 @@ export class Kalite {
     this.zorSn = this.iyiSn = 0;
     this.yuk = this.dar = this.rahat = 0;
     if (cagir) this.detay?.(0);
-    this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; this.dnm = null; this.kartli = false; this.dnmBek = 0; this.dnmSure = 120; this.ust = null; this.altT = this.altN = 0; this.ustBek = 30; this.ustSure = 60; if (cagir) this.uygula(BASAMAK[0]); }
+    this.i = 0; this.t = 0; this.n = 0; this.isT = 0; this.islemci = false; this.atla = 2; this.iyi = 0; this.kilit = 0; this.kilitSure = 60; this.bekle = this.detay ? 3 : 6; this.bas = -1; this.basFps = 0; this.yeniAcildi = false; this.fps = 0; this.dnm = null; this.kartli = false; this.dnmBek = 0; this.dnmSure = 120; this.ust = null; this.altT = this.altN = 0; this.ustBek = 30; this.ustSure = 60; if (cagir) this.uygula(BASAMAK[0]); }
   // çözünürlükten kazanılacak bir şey kalmadı mı (en alt basamak, işe yaramadığı ölçüldü ya da sınır işlemcide)
   get sonda() { return !this.dnm && (this.i === SON || this.kilit > 0 || this.islemci); }
   // Tempo geçişinde son yük ve çözünürlük korunur. Tam hızda sekiz iyi ölçümden sonra ayrıntı geri açılır.
@@ -97,8 +97,20 @@ export class Kalite {
     if (!yari) return false;
     if (fps < hedef * .88) {
       this.yukOlc(fps, hedef);
+      this.iyi = 0;
+      if (this.yeniAcildi) this.bekle = Math.min(160, this.bekle * 2);
+      this.yeniAcildi = false;
       if (this.i < SON) this.gec(Math.min(SON, this.i + 2));
-    } else this.dar = this.rahat = 0;
+    } else {
+      this.dar = this.rahat = 0;
+      // Yarı hızda bile inişten sonra en düşük çözünürlükte takılı kalma.
+      // Isınma veya yoğun işlemci yükü varken yükseltme denemesi yapma.
+      if (isi || this.islemci || fps < hedef * .97) this.iyi = 0;
+      else if (this.i > 0 && BASAMAK[this.i].olcek < .8 && ++this.iyi >= this.bekle + 1) {
+        this.gec(this.i - 1);
+        this.yeniAcildi = true;
+      }
+    }
     return true;
   }
   // dt: iki kare arası gerçek süre (sn), hedef: istenen kare hızı, is: son karenin işlemci süresi (ms).
@@ -124,7 +136,7 @@ export class Kalite {
         // 60 Hz ekranda kare süresi iki ekran adımından birine oturana kadar kazanç görünmez: karar yeterince kısıldıktan sonra verilir
         if (fps < this.basFps * KAZANC) { const b = this.bas; this.bas = -1; this.kilit = this.kilitSure; this.kilitSure = Math.min(480, this.kilitSure * 2); this.gec(b); return; } this.bas = this.i; this.basFps = fps; }
       { const cok = fps < hedef * COK, en = cok ? SON : SON - 1; if (this.i < en) this.gec(Math.min(en, this.i + (cok ? 2 : 1))); } // çok yavaşsa iki basamak birden
-    } else { this.bas = -1; if (fps >= hedef * IYI) { if (++this.iyi >= 2) this.yeniAcildi = false; if (this.i > 0 && this.iyi >= this.bekle) { this.gec(this.i - 1); this.yeniAcildi = true; } } else this.iyi = 0; }
+    } else { this.bas = -1; if (fps >= hedef * IYI && !(this.detay && isi)) { if (++this.iyi >= 2) this.yeniAcildi = false; if (this.i > 0 && this.iyi >= this.bekle) { this.gec(this.i - 1); this.yeniAcildi = true; } } else this.iyi = 0; }
   }
 }
 
