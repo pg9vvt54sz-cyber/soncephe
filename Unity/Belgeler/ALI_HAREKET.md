@@ -43,3 +43,7 @@ hareket hesabının sayısal benzetimi; kliplerin FBX ölçümü.
 **Denetlenmedi (Unity Editor çalıştırılamadı):** otomatik kurulumun kendisi, EditMode testleri (`AliHareketTestleri`), sahnedeki görünüm,
 AliGovde ağırlıklarının ve ayak IK'sının gözle ayarı, silah tutuşuyla uyum, Android/iOS derlemesi ve telefonda kare hızı.
 KOŞ'lu sürünmede kayıt en çok 3,2 kat hızlanır (gereken 3,8): ellerde ve dizlerde hafif kayma beklenir.
+
+## Tarayıcıdaki oyun (80.0-1)
+Aynı kurallar `Gelistirme/WebOyun` içinde de geçerlidir (yalnız Ali): hız ve yön tek vektör olarak yumuşar, sürünürken gövde 60°'ye kadar
+gidilen yöne döner, dokunmatik bakış kareye yayılır (fare ham), basamakta kamera zıplamaz. Ölçüm: `testler/v80/akici80.cjs`, `uzak80.cjs`.

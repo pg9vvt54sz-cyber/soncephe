@@ -1,0 +1,11 @@
+// Uzaktaki (rakip, takım arkadaşı) Ali: yalnız konumdan, ileri/geri sürünme kaydı doğru yöne oynar mı. node uzak80.cjs 8790
+const { chromium } = require('playwright'), fs = require('fs'); const [,,PORT,CIK]=process.argv,KR=process.argv[4]||'Ali'; const t0=Date.now(); setTimeout(()=>{console.log('SÜRE');process.exit(2)},110000);
+(async()=>{ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const p=await(await b.newContext({viewport:{width:640,height:320},hasTouch:true,serviceWorkers:'block'})).newPage(); let h=0; p.on('pageerror',e=>h++<5&&console.log('HATA',e.message,(e.stack||'').split('\n')[1]));
+await p.addInitScript(KAR=>{ globalThis.SC_ACCT={id:'1',ozelKar:KAR}; },KR);
+await p.goto(`http://127.0.0.1:${PORT}/site/test.html?telefon&silahli#test`); await p.waitForFunction(()=>window.__scL?.state==='lobby'&&__scL.lobby?.rig,null,{timeout:80000}); console.log('lobi',Date.now()-t0);
+await p.evaluate(async KAR=>{const L=__scL;L.prof.char=KAR;L.setLobbyChar();for(let i=0;i<400&&L.lobby.rig.kar!==KAR;i++)await new Promise(q=>setTimeout(q,50));document.getElementById('startBtn').click();},KR);
+await p.waitForFunction(()=>__scL.state==='game'&&__scL.player?.rig,null,{timeout:60000}); console.log('oyun',Date.now()-t0);
+await p.waitForFunction(()=>__scL.player.state==='ground',null,{timeout:15000}).catch(()=>{});
+console.log(await p.evaluate(()=>{const L=__scL,r=L.player.rig,o=[];const T=L.THREE;for(const x of L.units.bots)x.alive=false;delete r.aliGeri;delete r.aliHiz;r.a62=undefined;const q=r.root;q.rotation.set(0,0,0);
+ for(const a of[0,45,90,135,180,-90]){const d=a/57.2958,s={};q.rotation.y=(Math.abs(a)<90?a:180-Math.abs(a))/90*1.05*(a<0?-1:1);r.legYaw=-q.rotation.y;let ters=0,yn=0;for(let i=0;i<90;i++){const t=d+(i%2?.05:-.05);q.position.x+=Math.sin(t)/60;q.position.z+=Math.cos(t)/60;r.play('Prone_Crawl_F',.2,2);r.mixer.update(1/60);L.holdWeapon(r,0,1/60,0);q.updateMatrixWorld(true);if(i>30){const n=Math.sign(r.cur.timeScale);if(yn&&n!==yn)ters++;yn=n;}}o.push(a+'°: '+r.cur.getClip().name+' '+(yn>0?'ileri':'geri')+' atlama '+ters);}return o.join('\n');}));
+process.exit(0);})().catch(e=>{console.log('KALDI',e.stack.slice(0,900));process.exit(1)});
