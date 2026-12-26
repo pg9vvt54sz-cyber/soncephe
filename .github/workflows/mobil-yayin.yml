@@ -1,0 +1,34 @@
+# Bir "SON CEPHE Mobil" çalışmasının çıktılarını (kabuklar, APK, AAB, IPA, ekran görüntüleri, deneme sonuçları) ön sürüm olarak yayınlar.
+# mobil.yml kendisi çağırır. Elle: .github/mobil-yayin.txt içine çalışma numarası yazılıp claude/mobil dalına gönderilir (deneme yeniden çalışmaz).
+name: SON CEPHE Mobil Yayin
+on:
+  workflow_call:
+    inputs:
+      kosu: { type: string, required: true }
+  push:
+    branches: [claude/mobil]
+    paths: ['.github/mobil-yayin.txt']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  yayin:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: k
+        env: { KOSU: "${{ inputs.kosu }}" }
+        run: |
+          K="${KOSU:-$(tr -dc '0-9' < .github/mobil-yayin.txt)}"; [[ "$K" =~ ^[0-9]+$ ]] || exit 1; echo "kosu=$K" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with: { path: y, run-id: "${{ steps.k.outputs.kosu }}", github-token: "${{ github.token }}", pattern: "*-*" }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          KOSU: ${{ steps.k.outputs.kosu }}
+          ANA: ${{ github.event.repository.default_branch }}
+        run: |
+          mkdir c; for T in android ios; do [ ! -d "y/sonuc-$T" ] || (cd "y/sonuc-$T" && for F in *; do cp "$F" "../../c/$T-$F"; done); [ ! -d "y/cikti-$T" ] || cp y/cikti-$T/* c/; done
+          SHA="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$KOSU" --jq .head_sha)"
+          { echo "Android ve iPhone uygulaması, kaynak ${SHA:0:7}."; echo; for T in android ios; do echo "**$T:** $(grep -h '^SONUÇ' "c/$T-sonuc.txt" 2>/dev/null || echo 'deneme sonucu yok')"; done; echo; echo "APK burada geçici imzalıdır; oyunculara sunucunun hazırladığını verin (/indir/index.html). IPA imzasızdır."; } > not.md
+          # etiket ana daldan açılır: jetonun, iş akışı dosyası değişen bir daldan etiket açma izni yoktur
+          gh release create "mobil-$KOSU" c/* --prerelease --target "$ANA" --title "Mobil deneme ${SHA:0:7}" --notes-file not.md

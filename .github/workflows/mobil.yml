@@ -8,10 +8,11 @@ name: SON CEPHE Mobil
 on:
   push:
     branches: [claude/mobil]
-    paths: ['uygulama/**', '!uygulama/kabuk/*.kabuk', '!uygulama/kabuk/*.json', '.github/workflows/mobil.yml']
+    paths: ['uygulama/**', '!uygulama/kabuk/*.kabuk', '!uygulama/kabuk/*.json', '!uygulama/surum.txt']
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 env:
   SUNUCU: ${{ vars.SUNUCU_ADRESI || 'wss://agsohbet.app/ws' }}
 jobs:
@@ -166,14 +167,5 @@ jobs:
   yayin:
     needs: [android, android-dene, ios]
     if: ${{ !cancelled() }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { path: y }
-      - env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir c; for T in android ios; do [ ! -d "y/sonuc-$T" ] || (cd "y/sonuc-$T" && for F in *; do cp "$F" "../../c/$T-$F"; done); [ ! -d "y/cikti-$T" ] || cp y/cikti-$T/* c/; done
-          { echo "Android ve iPhone uygulaması, sürüm $(cat uygulama/surum.txt), ${GITHUB_SHA:0:7}."; echo; for T in android ios; do echo "**$T:** $(grep -h '^SONUÇ' "c/$T-sonuc.txt" 2>/dev/null || echo 'deneme sonucu yok')"; done; echo; echo "APK burada geçici imzalıdır; oyunculara sunucunun hazırladığını verin (/indir/index.html). IPA imzasızdır."; } > not.md
-          gh release create "mobil-$GITHUB_RUN_NUMBER" c/* --prerelease --target "$GITHUB_SHA" --title "Mobil deneme $GITHUB_RUN_NUMBER" --notes-file not.md
+    uses: ./.github/workflows/mobil-yayin.yml
+    with: { kosu: "${{ github.run_id }}" }
