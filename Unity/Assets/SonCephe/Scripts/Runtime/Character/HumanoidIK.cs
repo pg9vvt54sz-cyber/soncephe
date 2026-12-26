@@ -41,7 +41,7 @@ namespace SonCephe.Character
         HandIKRig m_Rig;
         float m_PelvisOffset;
         float m_FootWeight;
-        float m_LeanSmooth;
+        float m_LeanSmooth, m_ArmedRun;
 
         float m_AliCrouch, m_AliUpright;                     // Ali: çömelme düzeltmesi ve gövde dikliği ağırlıkları
         readonly float[] m_AliToe = new float[2];
@@ -108,7 +108,20 @@ namespace SonCephe.Character
                 m_Animator.bodyPosition -= root.up * (drop * ali.crouchRun * m_AliCrouch * m_FootWeight);
             }
 
-            if (ali != null) AliUpright(ali, root);
+            if (ali != null)
+            {
+                AliUpright(ali, root);
+                var hold = m_Weapons != null ? m_Weapons.CurrentHold : HoldType.None;
+                bool run = m_Motor.Mode == MoveMode.Normal && m_Motor.IsGrounded &&
+                    m_Motor.Stance == Stance.Stand && !m_Motor.IsAiming && m_Motor.LocalVelocity.z > 3f &&
+                    (hold == HoldType.Rifle || hold == HoldType.Pistol);
+                m_ArmedRun = Mathf.Lerp(m_ArmedRun, run ? 1f : 0f, 1f - Mathf.Exp(-12f * dt));
+                if (m_ArmedRun > 0.001f)
+                {
+                    PitchBone(HumanBodyBones.Spine, root.right, 4f * m_ArmedRun);
+                    PitchBone(HumanBodyBones.Neck, root.right, 2f * m_ArmedRun);
+                }
+            }
 
             // ---------------- eğilme (lean)
             m_LeanSmooth = Mathf.Lerp(m_LeanSmooth, lean, 1f - Mathf.Exp(-10f * dt));
@@ -133,6 +146,14 @@ namespace SonCephe.Character
                 ApplyHand(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, m_Weapons.RightHandTarget, m_Weapons.RightElbowHint, m_Weapons.RightHandWeight);
                 ApplyHand(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, m_Weapons.LeftHandTarget, m_Weapons.LeftElbowHint, m_Weapons.LeftHandWeight);
             }
+        }
+
+        void PitchBone(HumanBodyBones id, Vector3 axis, float degrees)
+        {
+            Transform bone = m_Animator.GetBoneTransform(id);
+            if (bone == null || bone.parent == null) return;
+            var pitch = Quaternion.AngleAxis(degrees, bone.parent.InverseTransformDirection(axis));
+            m_Animator.SetBoneLocalRotation(id, pitch * bone.localRotation);
         }
 
         void AliWeights(AliMovement ali, float dt)

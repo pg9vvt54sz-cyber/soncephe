@@ -266,6 +266,7 @@ export function aracKur(C) {
         v.speed = v.vx = v.vz = v.yawV = 0; v.turU = v.tur = false;
         v.snd?.stop?.(); v.snd = null; enkaz(v);
         if (sessiz) return;
+        play('patlama', v.pos, 1.3, .9, 400);
         if (!C.MC().acik) {
           for (const u of [p(), ...C.units.bots]) if (u?.alive && u.vehicle === v) {
             if (u === p()) A.in(1);

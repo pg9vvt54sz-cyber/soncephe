@@ -135,6 +135,15 @@ export function dikGovde(rig, klip, bak, dt) { const B = rig.bones, E = rig.sl; 
   // Elle eğilme bundan sonra uygulanır. Çömelirken yana yatmayı sıfırla.
   const duz = (co && rig.kar === 'Ali' && !rig.kolRig) || sabitAdim(rig, klip);
   const fy = duz ? -yan : clamp(yan, -YANA, YANA) - yan, fo = on > ust ? ust - on : on < E.al ? E.al - on : 0; if (Math.abs(fy) > .002) dondur(B.Spine, _dk.set(s, 0, c), -fy * E.dk); if (Math.abs(fo) > .002) dondur(B.Spine, _dk.set(c, 0, -s), fo * E.dk); if (B.Head && Math.abs(fo) > .002) dondur(B.Head, _dk.set(c, 0, -s), -fo * E.dk * (fo > 0 ? .85 : .75));
+  // Silahlı koşuda göğsü tüfeğe yaklaştır. El IK'si bu pozdan sonra çözülür.
+  const kosEg = dik && sil && rig.weapon && !rig.silahGizli && !rig.nisanda &&
+    !(rig.T?.rl >= 0 && rig.T.rl < 1) && (hz || klip === 'Run_F');
+  E.kosEg = (E.kosEg || 0) + ((kosEg ? 1 : 0) - (E.kosEg || 0)) * (1 - Math.exp(-dt * 12));
+  if (dik && E.kosEg > .001) {
+    const w = E.kosEg * E.dk;
+    dondur(B.Spine, _dk.set(c, 0, -s), .07 * w);
+    dondur(B.Neck, _dk.set(c, 0, -s), .035 * w);
+  }
   // silahsız çömelmede kayıt tüfek tutar gibi elleri yüze kaldırır: kollar göğsün altına iner
   E.kolIn = (E.kolIn || 0) + ((dik && co && ak && /^Ali_Crouch/.test(rig.cur?.getClip().name || '') ? 1 : 0) - (E.kolIn || 0)) * (1 - Math.exp(-Math.min(dt, .25) * 9)); if (E.kolIn > .01) for (const y of YAN) if (B[y + '_UpperArm']) dondur(B[y + '_UpperArm'], _dk.set(c, 0, -s), KOLIN[y] * E.kolIn * E.dk); }
 // (80) Ayakta duruş: iki bacak dümdüz iner, ayaklar yan yana, tabanlar yere tam basar ve ileri bakar. Dönen değer: kalçanın yükselmesi (m); silah da o kadar taşınır
