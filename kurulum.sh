@@ -6,11 +6,17 @@
 #   sudo bash kurulum.sh --geri               -> son güncellemeden önceki çalışan sürüme döner (oyuncu verisi değişmez)
 # Güncellemede: yeni sürüm önce ayrı kapıda, boş veriyle denenir; oyuncu olsa da beklenmez ve kimse düşmez (süren maçlar eski süreçte biter, sunucu/devir.js);
 # yeni sürüm açılmazsa kendiliğinden önceki sürüme dönülür.
+# Telefon uygulamaları alan adına bağlı kalmasın diye sunucunun IP adresine de ücretsiz, geçerli bir sertifika alınır (Let's Encrypt, 6 günlük, Caddy kendi yeniler). Alınamazsa alan adı kullanılır.
+#   IP_KAPI=8443 bash kurulum.sh …  başka kapı (varsayılan 443)      IP_HTTPS=0 bash kurulum.sh …  kapat      (seçim /etc/soncephe/mobil.env içinde saklanır)
+#   bash kurulum.sh --ip            alan adı hiç olmadan, yalnız IP adresiyle HTTPS
+# Tarayıcıdan oynamayı kapatma / açma, uygulama durumu: mobil.sh
 # Alan adı kullanacaksan önce alan adının A kaydını VPS'in IP adresine yönlendir.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 DOMAIN="${1:-}"; PORT="${PORT:-8080}"; TARGET="${TARGET:-/opt/soncephe}"
 GERI=0; if [ "$DOMAIN" = --geri ]; then GERI=1; DOMAIN=""; fi
+YALNIZ_IP=0; if [ "$DOMAIN" = --ip ]; then YALNIZ_IP=1; DOMAIN=""; fi
+GIZLI_IMZA=/etc/soncephe/guncelleme/ozel.pem; MOBIL_ENV=/etc/soncephe/mobil.env; IH="${IP_HTTPS:-}"; IK="${IP_KAPI:-}"; IA="${IP_ADRES:-}"
 ONCEKI="${TARGET}_onceki"; HAZIR="${TARGET}_hazirlik"; YD="${TARGET}_yedek"; BIRIM="/etc/systemd/system/soncephe.service"
 [ "$(id -u)" -eq 0 ] || { echo "Root olarak çalıştır: sudo bash kurulum.sh"; exit 1; }
 command -v apt-get >/dev/null || { echo "Bu betik Ubuntu/Debian içindir. Diğer sistemlerde Docker kullan (BENIOKU.md)."; exit 1; }
@@ -47,6 +53,11 @@ if [ "$GERI" = 1 ]; then
   if geri_don; then echo "Önceki sürüm çalışıyor: $(cat "$TARGET/uygulama/surum.txt" 2>/dev/null || true)"; exit 0; fi
   echo "HATA: önceki sürüm de sağlık yanıtı vermedi. Kayıtlar: journalctl -u soncephe -n 50"; exit 1
 fi
+
+[ ! -f "$MOBIL_ENV" ] || . "$MOBIL_ENV"
+IP_HTTPS="${IH:-${IP_HTTPS:-1}}"; IP_KAPI="${IK:-${IP_KAPI:-443}}"; IP_ADRES="${IA:-${IP_ADRES:-}}"; [ "$YALNIZ_IP" = 0 ] || IP_HTTPS=1
+[ -n "$DOMAIN" ] || [ "$YALNIZ_IP" = 1 ] || IP_HTTPS=0
+[[ "$IP_KAPI" =~ ^[0-9]{2,5}$ ]] && [ "$IP_KAPI" != 80 ] && [ "$IP_KAPI" != "$PORT" ] || { echo "Geçersiz IP_KAPI: $IP_KAPI"; exit 1; }
 
 echo "==> Gerekli paketler"
 export DEBIAN_FRONTEND=noninteractive
@@ -113,11 +124,13 @@ fi
 # -c: dosyalar içeriğine göre karşılaştırılır (boyutu ve saati aynı kalmış değişik dosya atlanmasın)
 if [ "$SRC" != "$TARGET" ]; then rsync -ac --delete --delay-updates --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' --exclude '/web/paket.json' --exclude '/web/indir' "$SRC"/ "$TARGET"/; fi
 # Uygulamaların (APK, IPA, EXE) parçalı güncellemesi için kaynak listesi: her dosyanın yolu, boyutu ve SHA-256 özeti
-node "$TARGET/sunucu/paket_uret.js" "$TARGET/web" "$(cat "$TARGET/uygulama/surum.txt" 2>/dev/null | tr -d ' \r\n')" || echo "UYARI: kaynak listesi üretilemedi (oyun çalışır, uygulamalar güncelleme almaz)"
+# Liste imzalanır: uygulamalar yalnız bu sunucunun imzaladığı güncellemeyi kurar. Özel anahtar bir kez üretilir, yalnız root okur, depoya ve uygulamaya girmez
+node "$TARGET/sunucu/imza.js" uret "$GIZLI_IMZA" >/dev/null || { echo "HATA: güncelleme imza anahtarı okunamadı ($GIZLI_IMZA)"; exit 1; }
+IMZA_ANAHTAR="$GIZLI_IMZA" SUNUCULAR="$(cat /etc/soncephe/sunucular 2>/dev/null || true)" node "$TARGET/sunucu/paket_uret.js" "$TARGET/web" "$(cat "$TARGET/uygulama/surum.txt" 2>/dev/null | tr -d ' \r\n')" || echo "UYARI: kaynak listesi üretilemedi (oyun çalışır, uygulamalar güncelleme almaz)"
 mkdir -p "$TARGET/sunucu/node_modules"; rsync -a --delete --delay-updates "$HAZIR/sunucu/node_modules"/ "$TARGET/sunucu/node_modules"/ # denemede çalıştığı görülen modüller
 dene_temizle; trap - EXIT; cd "$TARGET/sunucu"; izinler
 
-BIND=0.0.0.0; [ -n "$DOMAIN" ] && BIND=127.0.0.1
+BIND=0.0.0.0; if [ -n "$DOMAIN" ] || [ "$YALNIZ_IP" = 1 ]; then BIND=127.0.0.1; fi
 mkdir -p /etc/systemd/system
 cat > "$BIRIM" <<EOF
 [Unit]
@@ -195,8 +208,10 @@ if ! saglik_bekle "$PORT" 30; then
   exit 1
 fi
 
-if [ -n "$DOMAIN" ]; then
-  echo "==> Caddy (HTTPS) – $DOMAIN"
+[ -n "$IP_ADRES" ] || IP_ADRES="$(curl -4 -fsS -m 8 https://api.ipify.org 2>/dev/null || true)"; [[ "$IP_ADRES" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]] || IP_ADRES=""
+if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; [ "$IP_HTTPS" != 1 ] || ufw allow "$IP_KAPI"/tcp >/dev/null; fi
+if [ -n "$DOMAIN" ] || [ "$YALNIZ_IP" = 1 ]; then
+  echo "==> Caddy (HTTPS) – ${DOMAIN:-$IP_ADRES}"
   if ! command -v caddy >/dev/null 2>&1; then
     apt-get install -y debian-keyring debian-archive-keyring apt-transport-https
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor --yes -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
@@ -204,15 +219,15 @@ if [ -n "$DOMAIN" ]; then
     apt-get update -y && apt-get install -y caddy
   fi
   # Oyunun ayarı ayrı dosyadadır; Caddy'de başka sitelerin varsa onlara dokunulmaz. Eski ayar her seferinde yedeklenir.
-  CF=/etc/caddy/Caddyfile; SC=/etc/caddy/soncephe.caddy; mkdir -p /etc/caddy; touch "$CF" "$SC"
+  CF=/etc/caddy/Caddyfile; SC=/etc/caddy/soncephe.caddy; SCI=/etc/caddy/soncephe-ip.caddy; mkdir -p /etc/caddy; touch "$CF" "$SC"
   ZAMAN="$(date +%Y%m%d-%H%M%S)"; cp -p "$CF" "$CF.yedek-$ZAMAN"; cp -p "$SC" "$SC.yedek-$ZAMAN"
   # Caddy ayarı yenilenince (sertifika, başka site eklenmesi) oyundakilerin bağlantısı kopmasın: açık bağlantılar 1 saat korunur (Caddy 2.7+)
   KORU=""; CV="$(caddy version 2>/dev/null | sed 's/^v//; s/[^0-9.].*//')"; if [ -n "$CV" ] && [ "$(printf '2.7.0\n%s\n' "$CV" | sort -V | head -1)" = "2.7.0" ]; then KORU=" {
 		stream_close_delay 1h
 	}"; fi
   # Oyun dosyalarını Caddy diskten verir; oyun sürecine yalnız bağlantı, hesap ve sağlık istekleri gider.
-  caddy_yaz() { if [ "$1" = ayri ]; then cat > "$SC" <<EOF
-$DOMAIN {
+  caddy_yaz() { local TUR="$1" CIK="${2:-$SC}" ADR="${3:-$DOMAIN}" EKSATIR="${4:-}"; if [ "$TUR" = ayri ]; then cat > "$CIK" <<EOF
+$ADR {$EKSATIR
 	@ses path /rtc /rtc/*
 	handle @ses {
 		reverse_proxy 127.0.0.1:7880
@@ -223,6 +238,25 @@ $DOMAIN {
 	}
 	handle {
 		root * $TARGET/web
+		# tarayıcı kapalıysa (mobil.sh → web/indir/tarayici-kapali) oyunun dosyaları yalnız telefon uygulamasına verilir. sunucu/server.js'deki kuralın aynısı; Caddy yenilenmeden açılıp kapanır
+		@kapaliysa {
+			not path /indir/* /kapali.html /img/amblem.png
+			not header_regexp Origin ^(capacitor://localhost|ionic://localhost|https?://localhost)\$
+			file {
+				root $TARGET/web/indir
+				try_files /tarayici-kapali
+			}
+		}
+		handle @kapaliysa {
+			@sayfa path / *.html
+			handle @sayfa {
+				rewrite * /kapali.html
+				header Cache-Control no-store
+				file_server
+			}
+			respond 404
+		}
+		handle {
 		header X-Content-Type-Options nosniff
 		header Referrer-Policy strict-origin-when-cross-origin
 		# Kod 'private': aradaki CDN (Cloudflare vb.) saklamaz ve süresini değiştirmez; yoksa oyuncular güncellemeden sonra saatlerce eski oyunu görür
@@ -264,20 +298,22 @@ $DOMAIN {
 				precompressed gzip
 			}
 		}
+		}
 	}
 }
 EOF
-  else cat > "$SC" <<EOF
-$DOMAIN {
+  else cat > "$CIK" <<EOF
+$ADR {$EKSATIR
 	encode gzip
 	@ses path /rtc /rtc/*
 	reverse_proxy @ses 127.0.0.1:7880
 	reverse_proxy 127.0.0.1:$PORT$KORU
 }
 EOF
-  fi; chmod 644 "$SC"; }
+  fi; chmod 644 "$CIK"; }
   caddy_ayni() { cmp -s "$CF" "$CF.yedek-$ZAMAN" && cmp -s "$SC" "$SC.yedek-$ZAMAN" && { ! var_systemd || systemctl is-active --quiet caddy; } && curl -s -o /dev/null -m 5 -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/index.html"; } # ayar aynıysa Caddy yenilenmez: açık bağlantılara dokunulmaz
   caddy_yenile() { if var_systemd; then systemctl enable caddy >/dev/null; systemctl reload-or-restart caddy; else caddy reload --config "$CF" 2>/dev/null || caddy start --config "$CF"; fi; }
+  if [ -n "$DOMAIN" ]; then
   caddy_yaz ayri
   if ! caddy validate --config "$SC" --adapter caddyfile >/dev/null 2>&1; then caddy_yaz tek; fi
   if ! grep -qxF "import $SC" "$CF"; then node "$TARGET/sunucu/caddy_ayar.js" "$CF" "$DOMAIN" "$SC"; fi
@@ -289,16 +325,41 @@ EOF
   # Caddy dosyaları okuyamıyorsa (izin vb.) eski düzene dönülür: site açık kalır
   sleep 2; KOD="$(curl -s -o /dev/null -m 10 -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/index.html" || true)"
   case "$KOD" in 403|404|500) echo "UYARI: Caddy oyun dosyalarını okuyamadı ($KOD); dosyaları oyun sunucusu verecek."; caddy_yaz tek; caddy_yenile;; esac
+  fi
+  # IP adresine geçerli sertifika: alan adından ayrı bir Caddy bölümü. Sertifika denetimi hiçbir yerde kapatılmaz; alınamazsa bölüm geri alınır ve uygulama alan adını kullanır
+  IP_HAZIR=0; ip_kur() {
+    [ -n "$IP_ADRES" ] || { echo "UYARI: sunucunun genel IP adresi bulunamadı (elle: IP_ADRES=…)"; return 1; }
+    local V; V="$(caddy version 2>/dev/null | sed 's/^v//; s/[^0-9.].*//')"
+    if [ "$(printf '2.10.0\n%s\n' "$V" | sort -V | head -1)" != 2.10.0 ]; then echo "Caddy $V IP sertifikası alamıyor; yenileniyor"; apt-get install -y --only-upgrade caddy || true; fi
+    local AD="https://$IP_ADRES"; [ "$IP_KAPI" = 443 ] || AD="$AD:$IP_KAPI"
+    cp -p "$CF" "$CF.ip-yedek"; [ -f "$SCI" ] && cp -p "$SCI" "$SCI.yedek" || : > "$SCI.yedek"
+    caddy_yaz ayri "$SCI" "$AD" "
+	tls {
+		issuer acme {
+			${ACME_ADRES:+dir $ACME_ADRES}
+			${ACME_KOK:+trusted_roots $ACME_KOK}
+			profile shortlived
+		}
+	}"
+    sed -i '/^\t\t\t$/d' "$SCI"; grep -qxF "import $SCI" "$CF" || printf '\nimport %s\n' "$SCI" >> "$CF"
+    # Adres ağ kartında yazmıyorsa (sağlayıcı yönlendiriyor) telefon IP ile bağlanınca Caddy hangi sertifikayı vereceğini bilemez: varsayılan ad olarak yazılır
+    if ! hostname -I 2>/dev/null | tr ' ' '\n' | grep -qxF "$IP_ADRES" && ! grep -q '^[[:space:]]*default_sni' "$CF"; then node -e 'const fs=require("fs"),[,f,ip]=process.argv,s=fs.readFileSync(f,"utf8"),m=/^(?:\s*#[^\n]*\n|\s*\n)*\s*\{[ \t]*\n/.exec(s);fs.writeFileSync(f,m?m[0]+"\tdefault_sni "+ip+"\n"+s.slice(m[0].length):"{\n\tdefault_sni "+ip+"\n}\n"+s)' "$CF" "$IP_ADRES"; fi
+    if ! caddy validate --config "$CF" --adapter caddyfile >/dev/null 2>&1; then echo "UYARI: bu Caddy sürümü IP sertifikasını desteklemiyor"; ip_geri; return 1; fi
+    if ! cmp -s "$SCI" "$SCI.yedek" || ! cmp -s "$CF" "$CF.ip-yedek"; then caddy_yenile; fi
+    local i; for i in $(seq "${IP_BEKLE:-45}"); do if curl -fsS -m 5 ${ACME_KOK:+--cacert "$IP_KOK"} "$AD/saglik" 2>/dev/null | grep -q '"ok":true'; then echo "IP adresi hazır: $AD (geçerli sertifika)"; rm -f "$SCI.yedek" "$CF.ip-yedek"; return 0; fi; sleep 2; done
+    echo "UYARI: IP adresi için sertifika alınamadı (80 ve $IP_KAPI kapıları dışarıya açık mı? journalctl -u caddy -n 50)."; ip_geri; return 1; }
+  ip_geri() { cp -p "$CF.ip-yedek" "$CF"; if [ -s "$SCI.yedek" ]; then cp -p "$SCI.yedek" "$SCI"; else sed -i "\\#^import $SCI\$#d" "$CF"; rm -f "$SCI"; fi; rm -f "$SCI.yedek" "$CF.ip-yedek"; caddy_yenile || true; }
+  if [ "$IP_HTTPS" = 1 ]; then echo "==> Sunucunun IP adresine sertifika"; if ip_kur; then IP_HAZIR=1; elif [ "$YALNIZ_IP" = 1 ]; then echo "HATA: alan adı olmadan HTTPS kurulamadı."; exit 1; else echo "Uygulamalar şimdilik alan adını kullanacak: $DOMAIN"; fi
+  elif [ -f "$SCI" ]; then sed -i "\\#^import $SCI\$#d" "$CF"; rm -f "$SCI"; caddy_yenile || true; fi
+  mkdir -p /etc/soncephe; printf 'IP_HTTPS=%s\nIP_KAPI=%s\n' "$IP_HTTPS" "$IP_KAPI" > "$MOBIL_ENV"
   # Sesli konuşma sunucusu (LiveKit, ücretsiz, bu makinede). Kurulamazsa oyun etkilenmez. İstemiyorsan: SES=0 bash kurulum.sh alan.adi
-  if [ "${SES:-1}" = 1 ] && var_systemd; then
+  if [ "${SES:-1}" = 1 ] && [ -n "$DOMAIN" ] && var_systemd; then
     LKO="$(cksum < /etc/soncephe/livekit.env 2>/dev/null || true)" # ses anahtarı değişmediyse oyun ikinci kez yeniden başlatılmaz (oyuncular iki kez düşmesin)
     if bash "$TARGET/livekit_kur.sh" "$DOMAIN"; then if [ "$LKO" != "$(cksum < /etc/soncephe/livekit.env 2>/dev/null || true)" ]; then systemctl restart soncephe; saglik_bekle "$PORT" 30 || true; fi; else echo "Sesli konuşma sunucusu kurulamadı; oyun, yalnız takıma açık eski ses yoluyla çalışmayı sürdürür."; fi
   fi
 fi
 
-if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
-  ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; [ -z "$DOMAIN" ] && ufw allow "$PORT"/tcp >/dev/null
-fi
+if [ -z "$DOMAIN" ] && [ "$YALNIZ_IP" = 0 ] && command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then ufw allow "$PORT"/tcp >/dev/null; fi
 
 echo "==> Kontrol"
 saglik && echo
@@ -310,15 +371,21 @@ saglik && echo
 (cd "$TARGET/sunucu" && node yetki.js ozelilk Ali Esma) || true
 # ikilide Fatih: yalnız bu adlarla kayıtlı hesaplara, ad başına bir kez. Yeniden vermek: node sunucu/yetki.js fatih Ali ikili
 (cd "$TARGET/sunucu" && node yetki.js fatihilk Ali Esma) || true
-IP="$(curl -fsS https://api.ipify.org 2>/dev/null || hostname -I | awk '{print $1}')"
+IP="${IP_ADRES:-$(hostname -I | awk '{print $1}')}"
+# Uygulamaların bağlanacağı adresler: önce IP (hazırsa), sonra alan adı. Liste imzalı yayınlanır; kurulu uygulamalar da öğrenir
+UYG_ADRES=""; IPA="$IP_ADRES"; [ "$IP_KAPI" = 443 ] || IPA="$IPA:$IP_KAPI"; if [ "${IP_HAZIR:-0}" = 1 ]; then UYG_ADRES="wss://$IPA/ws"; fi; [ -z "$DOMAIN" ] || UYG_ADRES="${UYG_ADRES:+$UYG_ADRES }wss://$DOMAIN/ws"
+if [ -n "$UYG_ADRES" ] && [ "$UYG_ADRES" != "$(cat /etc/soncephe/sunucular 2>/dev/null || true)" ]; then mkdir -p /etc/soncephe; printf '%s' "$UYG_ADRES" > /etc/soncephe/sunucular
+  IMZA_ANAHTAR="$GIZLI_IMZA" SUNUCULAR="$UYG_ADRES" node "$TARGET/sunucu/paket_uret.js" "$TARGET/web" "$(tr -d ' \r\n' < "$TARGET/uygulama/surum.txt" 2>/dev/null)"; chmod a+r "$TARGET/web/paket.json"; fi
 # Android uygulaması: hazır kabuk + güncel oyun, bu sunucudaki sabit anahtarla imzalanır (arka planda, düşük öncelikle; oyun beklemez). İstemiyorsan: APK=0
-if [ "${APK:-1}" = 1 ] && [ -s "$TARGET/uygulama/kabuk/android.kabuk" ]; then
-  if [ -n "$DOMAIN" ]; then APK_SUNUCU="wss://$DOMAIN/ws"; APK_SAYFA="https://$DOMAIN/indir/index.html"; else APK_SUNUCU="ws://$IP:$PORT/ws"; APK_SAYFA="http://$IP:$PORT/indir/index.html"; fi
-  APK_KOMUT="exec nice -n 19 bash $TARGET/apk_paketle.sh $APK_SUNUCU"
+if [ "${APK:-1}" = 1 ] && [ -z "$UYG_ADRES" ]; then echo "UYARI: HTTPS adresi yok; uygulama hazırlanmadı. Alan adıyla ya da 'bash kurulum.sh --ip' ile kur."
+elif [ "${APK:-1}" = 1 ] && [ -s "$TARGET/uygulama/kabuk/android.kabuk" ]; then
+  APK_SAYFA="https://${DOMAIN:-$IPA}/indir/index.html"
+  APK_KOMUT="exec nice -n 19 bash $TARGET/apk_paketle.sh '$UYG_ADRES'"
   if var_systemd && command -v systemd-run >/dev/null; then systemctl reset-failed soncephe-apk 2>/dev/null || true; systemd-run --quiet --collect --unit=soncephe-apk --property=IOSchedulingClass=idle --property=StandardOutput=append:/var/log/soncephe-apk.log --property=StandardError=append:/var/log/soncephe-apk.log /bin/bash -c "$APK_KOMUT" 2>/dev/null || (setsid nohup bash -c "$APK_KOMUT" >> /var/log/soncephe-apk.log 2>&1 &)
   else (setsid nohup bash -c "$APK_KOMUT" >> /var/log/soncephe-apk.log 2>&1 &); fi
   echo; echo "Android uygulaması arka planda hazırlanıyor (1-3 dakika): $APK_SAYFA"; echo "  Günlük: /var/log/soncephe-apk.log    İmza anahtarı: /etc/soncephe/apk (yedekle, kimseyle paylaşma)"
 fi
 echo
-if [ -n "$DOMAIN" ]; then echo "Hazır: https://$DOMAIN   (SSL sertifikası ilk açılışta birkaç saniye sürebilir)"; else echo "Hazır: http://$IP:$PORT"; echo "Not: iPhone'da ana ekrana tam ekran uygulama olarak eklemek ve jiroskop için HTTPS gerekir: sudo bash kurulum.sh alan.adin.com"; fi
+echo "Uygulama durumu ve tarayıcıyı kapatma / açma: sudo bash $TARGET/mobil.sh durum | tarayici-kapat | tarayici-ac"
+if [ -n "$DOMAIN" ]; then echo "Hazır: https://$DOMAIN   (SSL sertifikası ilk açılışta birkaç saniye sürebilir)"; elif [ "$YALNIZ_IP" = 1 ]; then echo "Hazır: https://$IPA"; else echo "Hazır: http://$IP:$PORT"; echo "Not: iPhone'da ana ekrana tam ekran uygulama olarak eklemek ve jiroskop için HTTPS gerekir: sudo bash kurulum.sh alan.adin.com"; fi
 if var_systemd; then echo "Kayıtlar: journalctl -u soncephe -f    Yeniden başlat: systemctl restart soncephe"; else echo "Kayıtlar: $TARGET/sunucu/veri/sunucu.log"; fi

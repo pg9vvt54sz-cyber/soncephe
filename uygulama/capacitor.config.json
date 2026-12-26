@@ -3,7 +3,6 @@
   "appName": "Son Cephe",
   "webDir": "www",
   "backgroundColor": "#0d0f12",
-  "server": { "cleartext": true },
-  "android": { "allowMixedContent": true },
+  "plugins": { "SystemBars": { "insetsHandling": "disable" } },
   "ios": { "contentInset": "never", "scrollEnabled": false }
 }

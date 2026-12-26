@@ -1,0 +1,182 @@
+# SON CEPHE – Android ve iPhone uygulaması: derler, benzeticide baştan sona dener, sonuçları "Releases" altında ön sürüm olarak yayınlar.
+# Çıktılar: android.kabuk ve ios.kabuk (sunucudaki apk_paketle.sh bunlara güncel oyunu, adresi ve SENİN imzanı koyar), APK, AAB (Google Play), IPA, ekran görüntüleri, deneme sonuçları.
+# Hiçbir gizli bilgi bu dosyada ya da depoda durmaz. İmza için depo ayarlarında (Settings > Secrets and variables > Actions) isteğe bağlı gizli değerler:
+#   ANDROID_YUKLEME_ANAHTARI (p12, base64), ANDROID_YUKLEME_PAROLA          Google Play yükleme anahtarı → imzalı AAB
+#   IOS_SERTIFIKA (p12, base64), IOS_SERTIFIKA_PAROLA, IOS_PROFIL (mobileprovision, base64), IOS_TAKIM (Team ID)   → imzalı IPA
+#   Değişken: SUNUCU_ADRESI (yoksa wss://agsohbet.app/ws)     IOS_YONTEM: app-store-connect (varsayılan) | release-testing
+name: SON CEPHE Mobil
+on:
+  push:
+    branches: [claude/mobil]
+    paths: ['uygulama/**', '!uygulama/kabuk/*.kabuk', '!uygulama/kabuk/*.json', '.github/workflows/mobil.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mobil-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  SUNUCU: ${{ vars.SUNUCU_ADRESI || 'wss://agsohbet.app/ws' }}
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - name: Sunucu ve güncelleme denemeleri
+        run: |
+          (cd sunucu && npm install --no-audit --no-fund)
+          node uygulama/deneme/imza.deneme.mjs & A=$!
+          node uygulama/deneme/guncelle.deneme.mjs & B=$!
+          node Gelistirme/WebOyun/testler/v101/uygkanit101.cjs & C=$!
+          wait $A; wait $B; wait $C
+      - name: Kabuk (oyunsuz, imzasız)
+        run: KABUK_YER="$RUNNER_TEMP/kabuk" KABUK_CIKTI="$GITHUB_WORKSPACE/cikti" bash uygulama/kabuk/kabuk_yap.sh
+      - name: Deneme APK'sı
+        working-directory: uygulama
+        run: |
+          npm install --no-audit --no-fund
+          node deneme/cihaz.deneme.mjs hazirla "$RUNNER_TEMP/d"
+          mv "$RUNNER_TEMP/d/www" www
+          npx cap add android && bash android_ayarla.sh && npx cap sync android
+          (cd android && chmod +x gradlew && ./gradlew assembleDebug)
+          mkdir -p "$GITHUB_WORKSPACE/deneme" && mv android/app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/d/"
+          tar -C "$RUNNER_TEMP/d" -cf "$GITHUB_WORKSPACE/deneme/d.tar" web app-debug.apk ozel.pem surum.txt
+          rm -rf android www
+      - name: Oyuncu APK'sı (kabuk + oyun, geçici imza) # kalıcı imzalı olanı sunucu hazırlar: /indir/index.html
+        run: |
+          bash uygulama/hazirla.sh "$SUNUCU"
+          python3 -I uygulama/kabuk/apk_doldur.py cikti/android.kabuk uygulama/www "$RUNNER_TEMP/h.apk"
+          A="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"; keytool -genkeypair -keystore "$RUNNER_TEMP/g.p12" -storetype PKCS12 -alias a -keyalg RSA -keysize 2048 -validity 30 -dname CN=gecici -storepass gecici1 2>/dev/null
+          "$A/zipalign" -c 4 "$RUNNER_TEMP/h.apk"
+          "$A/apksigner" sign --ks "$RUNNER_TEMP/g.p12" --ks-key-alias a --ks-pass pass:gecici1 --out cikti/SON_CEPHE-gecici-imza.apk "$RUNNER_TEMP/h.apk"
+          "$A/aapt2" dump badging cikti/SON_CEPHE-gecici-imza.apk | grep -E "^package|dkVersion|permission" | tee cikti/apk-bilgi.txt
+          "$A/aapt2" dump xmltree --file AndroidManifest.xml cikti/SON_CEPHE-gecici-imza.apk | grep -iE "cleartext|networkSecurity|debuggable|allowBackup" | tee -a cikti/apk-bilgi.txt
+          rm -rf uygulama/www
+      - name: AAB (Google Play)
+        working-directory: uygulama
+        env:
+          MAGAZA: 1
+          ANAHTAR_B64: ${{ secrets.ANDROID_YUKLEME_ANAHTARI }}
+          PAROLA: ${{ secrets.ANDROID_YUKLEME_PAROLA }}
+        run: |
+          bash hazirla.sh "$SUNUCU"
+          npx cap add android && bash android_ayarla.sh && npx cap sync android
+          (cd android && chmod +x gradlew && ./gradlew bundleRelease -x lintVitalRelease)
+          cp android/app/build/outputs/bundle/release/app-release.aab "$RUNNER_TEMP/a.aab"
+          if [ -n "$ANAHTAR_B64" ] && [ -n "$PAROLA" ]; then
+            umask 077; printf '%s' "$ANAHTAR_B64" | base64 -d > "$RUNNER_TEMP/y.p12"; AD="$(keytool -list -keystore "$RUNNER_TEMP/y.p12" -storepass:env PAROLA 2>/dev/null | grep -m1 PrivateKeyEntry | cut -d, -f1)"
+            jarsigner -keystore "$RUNNER_TEMP/y.p12" -storetype PKCS12 -storepass:env PAROLA -signedjar ../cikti/SON_CEPHE.aab "$RUNNER_TEMP/a.aab" "$AD" >/dev/null; rm -f "$RUNNER_TEMP/y.p12"
+          else echo "::notice::AAB imzasız: Google Play yükleme anahtarı (ANDROID_YUKLEME_ANAHTARI) tanımlı değil"; cp "$RUNNER_TEMP/a.aab" ../cikti/SON_CEPHE-imzasiz.aab; fi
+          ls -la ../cikti
+      - uses: actions/upload-artifact@v4
+        with: { name: cikti-android, path: cikti, retention-days: 14, compression-level: 0 }
+      - uses: actions/upload-artifact@v4
+        with: { name: deneme-android, path: deneme, retention-days: 1, compression-level: 0 }
+
+  android-dene:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v4
+        with: { name: deneme-android }
+      - uses: actions/download-artifact@v4
+        with: { name: cikti-android, path: cikti }
+      - run: |
+          mkdir d && tar -C d -xf d.tar && rm d.tar
+          (cd sunucu && npm install --no-audit --no-fund)
+          cd uygulama && npm install --no-audit --no-fund --no-save playwright && npx playwright install --with-deps chromium
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          cores: 4
+          ram-size: 5120M
+          heap-size: 512M
+          disk-size: 8G
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash uygulama/deneme/android_dene.sh d cikti/SON_CEPHE-gecici-imza.apk
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: sonuc-android, path: d/sonuc, retention-days: 14 }
+
+  ios:
+    runs-on: macos-15-intel
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Xcode 26
+        run: |
+          X="$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; sudo xcode-select -s "$X"; xcodebuild -version; pod --version
+          ruby -e 'require "xcodeproj"' 2>/dev/null || gem install xcodeproj --no-document || sudo gem install xcodeproj --no-document
+      - name: Proje
+        working-directory: uygulama
+        run: |
+          npm install --no-audit --no-fund
+          bash hazirla.sh "$SUNUCU"
+          npx cap add ios --packagemanager CocoaPods && bash ios_ayarla.sh && npx cap sync ios
+      - name: Derle (imzasız) ve kabuğu çıkar
+        working-directory: uygulama/ios/App
+        run: |
+          set -o pipefail
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | grep -E "error|warning: unre|BUILD" | tail -40
+          A="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app"; mkdir -p "$GITHUB_WORKSPACE/cikti"; plutil -p "$A/Info.plist" | tee "$GITHUB_WORKSPACE/cikti/ipa-bilgi.txt"; ls "$A" | tee -a "$GITHUB_WORKSPACE/cikti/ipa-bilgi.txt"
+          bash "$GITHUB_WORKSPACE/uygulama/kabuk/ios_kabuk_yap.sh" "$A" "$GITHUB_WORKSPACE/cikti"
+          python3 -I "$GITHUB_WORKSPACE/uygulama/kabuk/apk_doldur.py" "$GITHUB_WORKSPACE/cikti/ios.kabuk" ../../www "$GITHUB_WORKSPACE/cikti/SON_CEPHE-imzasiz.ipa"
+      - name: İmzalı IPA (Apple bilgileri tanımlıysa)
+        working-directory: uygulama/ios/App
+        env:
+          P12: ${{ secrets.IOS_SERTIFIKA }}
+          P12P: ${{ secrets.IOS_SERTIFIKA_PAROLA }}
+          PROFIL: ${{ secrets.IOS_PROFIL }}
+          TAKIM: ${{ secrets.IOS_TAKIM }}
+          YONTEM: ${{ vars.IOS_YONTEM || 'app-store-connect' }}
+        run: |
+          if [ -z "$P12" ] || [ -z "$PROFIL" ] || [ -z "$TAKIM" ]; then echo "::notice::İmzalı IPA yapılmadı: Apple sertifikası (IOS_SERTIFIKA), profil (IOS_PROFIL) ya da takım kimliği (IOS_TAKIM) tanımlı değil"; exit 0; fi
+          set -euo pipefail; umask 077; T="$(mktemp -d)"; KC="$T/k.keychain-db"; KP="$(openssl rand -hex 16)"; trap 'security delete-keychain "$KC" 2>/dev/null; rm -rf "$T"' EXIT
+          printf '%s' "$P12" | base64 -D > "$T/s.p12"; printf '%s' "$PROFIL" | base64 -D > "$T/p.mobileprovision"
+          security create-keychain -p "$KP" "$KC"; security set-keychain-settings -t 3600 "$KC"; security unlock-keychain -p "$KP" "$KC"; security import "$T/s.p12" -P "$P12P" -t cert -f pkcs12 -k "$KC" -T /usr/bin/codesign; security set-key-partition-list -S apple-tool:,apple: -k "$KP" "$KC" >/dev/null; security list-keychain -d user -s "$KC" login.keychain-db
+          security cms -D -i "$T/p.mobileprovision" > "$T/p.plist"; UU="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$T/p.plist")"; AD="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$T/p.plist")"; for D in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do mkdir -p "$D"; cp "$T/p.mobileprovision" "$D/$UU.mobileprovision"; done
+          ruby -e 'require "xcodeproj"; p=Xcodeproj::Project.open("App.xcodeproj"); p.targets.find{|t|t.name=="App"}.build_configurations.each{|c| c.build_settings.merge!("CODE_SIGN_STYLE"=>"Manual","DEVELOPMENT_TEAM"=>ARGV[0],"PROVISIONING_PROFILE_SPECIFIER"=>ARGV[1],"CODE_SIGN_IDENTITY"=>"Apple Distribution")}; p.save' "$TAKIM" "$AD"
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath "$T/a.xcarchive" archive | grep -E "error|ARCHIVE" | tail -20
+          /usr/libexec/PlistBuddy -c "Add :method string $YONTEM" -c "Add :teamID string $TAKIM" -c "Add :signingStyle string manual" -c "Add :provisioningProfiles dict" -c "Add :provisioningProfiles:com.soncephe.oyun string $AD" "$T/e.plist"
+          xcodebuild -exportArchive -archivePath "$T/a.xcarchive" -exportPath "$T/c" -exportOptionsPlist "$T/e.plist" | tail -5; cp "$T"/c/*.ipa "$GITHUB_WORKSPACE/cikti/SON_CEPHE.ipa"
+      - uses: actions/upload-artifact@v4
+        with: { name: cikti-ios, path: cikti, retention-days: 14, compression-level: 0 }
+      - name: Benzeticide dene
+        working-directory: uygulama
+        run: |
+          (cd ../sunucu && npm install --no-audit --no-fund); npm install --no-audit --no-fund --no-save playwright && npx playwright install chromium
+          bash deneme/ios_dene.sh "$RUNNER_TEMP/d"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: sonuc-ios, path: "${{ runner.temp }}/d/sonuc", retention-days: 14 }
+
+  yayin:
+    needs: [android, android-dene, ios]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: y }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir c; for T in android ios; do [ ! -d "y/sonuc-$T" ] || (cd "y/sonuc-$T" && for F in *; do cp "$F" "../../c/$T-$F"; done); [ ! -d "y/cikti-$T" ] || cp y/cikti-$T/* c/; done
+          { echo "Android ve iPhone uygulaması, sürüm $(cat uygulama/surum.txt), ${GITHUB_SHA:0:7}."; echo; for T in android ios; do echo "**$T:** $(grep -h '^SONUÇ' "c/$T-sonuc.txt" 2>/dev/null || echo 'deneme sonucu yok')"; done; echo; echo "APK burada geçici imzalıdır; oyunculara sunucunun hazırladığını verin (/indir/index.html). IPA imzasızdır."; } > not.md
+          gh release create "mobil-$GITHUB_RUN_NUMBER" c/* --prerelease --target "$GITHUB_SHA" --title "Mobil deneme $GITHUB_RUN_NUMBER" --notes-file not.md

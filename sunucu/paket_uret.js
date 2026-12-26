@@ -26,6 +26,8 @@ function uret(kok, ad = '') {
   if (!d['index.html'] || !d['game.js']) throw new Error('Oyun dosyaları bulunamadı: ' + kok);
   let istege; try { const q = JSON.parse(fs.readFileSync(path.join(kok, 'paketler.json'), 'utf8')); istege = {}; for (const a of Object.keys(q)) istege[a] = q[a].filter(y => d[y]); } catch (e) { if (e.code !== 'ENOENT') throw e; } // oyuncunun lobiden indirdiği paketler (telefon uygulaması)
   const o = { bicim: 1, surum: kimlik(d), ad, kabuk: KABUK, toplam, istege, dosyalar: d }; // dosya: [boyut, SHA-256, içeriğinin değiştiği sürüm]
+  // IMZA_ANAHTAR: listeyi imzalayan özel anahtar (yalnız sunucuda). SUNUCULAR: uygulamaların deneyeceği adresler; sunucu taşınırsa mağaza güncellemesi gerekmez. Adresler yalnız imzalı listede yayınlanır.
+  if (process.env.IMZA_ANAHTAR) { const A = String(process.env.SUNUCULAR || '').split(/[\s,]+/).filter(a => /^wss:\/\/[A-Za-z0-9.-]+(:\d+)?\/ws$/.test(a)).slice(0, 4); if (A.length) o.sunucular = A; Object.assign(o, require('./imza.js').imzala(o, fs.readFileSync(process.env.IMZA_ANAHTAR))); }
   const g = path.join(kok, '.paket.' + process.pid), f = fs.openSync(g, 'w', 0o644); fs.writeFileSync(f, JSON.stringify(o)); fs.fsyncSync(f); fs.closeSync(f); fs.renameSync(g, path.join(kok, 'paket.json')); return o;
 }
 module.exports = { uret, kimlik, KABUK };

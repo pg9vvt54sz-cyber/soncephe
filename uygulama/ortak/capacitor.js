@@ -1,6 +1,6 @@
 // SON CEPHE – Android ve iPhone kalıcı klasör bağdaştırıcısı. Dosyalar Capacitor Filesystem ile uygulamanın kendi klasörüne yazılır (tarayıcı önbelleği değildir, sistem silmez).
 // İnen dosyayı sayfaya kabuk verir: Android KaynakYolu.java, iPhone KaynakYolu.swift; ikisi de soncephe/rota.json dosyasını okur.
-import { Guncelleyici } from './guncelle.js';
+import { Guncelleyici, tabanAl } from './guncelle.js';
 const KOK = 'soncephe/', F = (m, o) => window.Capacitor.nativePromise('Filesystem', m, { directory: 'LIBRARY', ...o });
 const b64 = u => { let s = ''; for (let i = 0; i < u.length; i += 32768) s += String.fromCharCode.apply(null, u.subarray(i, i + 32768)); return btoa(s); }, coz = t => { const s = atob(t.replace(/\s/g, '')), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
 export async function ozetle(u8) { if (globalThis.crypto?.subtle) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', u8)); return Array.from(h, b => b.toString(16).padStart(2, '0')).join(''); } return sha256(u8); }
@@ -23,7 +23,18 @@ export const depo = {
   async sil(ad) { try { await F('deleteFile', { path: KOK + ad }); } catch {} },
   async liste(k) { try { return (await F('readdir', { path: KOK + k })).files.map(f => f.name || f); } catch { return []; } },
   paketOku: async () => (await fetch('/oyun/paket.json')).json(), paketVar: async () => true }; // APK ve IPA içeriğini işletim sistemi imzayla korur
-// sunucu verilmezse uygulamaya gömülü adres; o da yoksa oyuncunun ilk açılışta yazdığı adres kullanılır
-export async function kur(sunucu) { if (sunucu === undefined) { try { sunucu = (await (await fetch('/acilis/ayar.json')).json()).sunucu || localStorage.getItem('sc_sunucu') || ''; } catch { sunucu = ''; } } return new Guncelleyici({ D: depo, getir: (u, o) => fetch(u, o), sunucu, ozetle, gunluk: m => console.log('[güncelleme]', m) }); }
+// ---- uygulamanın ayarı (acilis/ayar.json: hazirla.sh yazar) ve sunucu adresi
+// Adres sırası: oyuncunun yazdığı → imzalı listeyle gelen (sunucu taşındıysa) → uygulamaya gömülü olan → yedekler. Birden çok adres varsa hepsine aynı anda sorulur, sıradaki ilk yanıt veren seçilir.
+const sakla = { al: k => { try { return localStorage.getItem(k); } catch { return null; } }, koy: (k, v) => { try { localStorage.setItem(k, v); } catch {} } }, uygun = a => typeof a === 'string' && !!tabanAl(a);
+export async function sunucuSec(L, { getir = (u, o) => fetch(u, o), sure = 4000, oncelik = 1500 } = {}) {
+  L = [...new Set(L.filter(uygun))]; if (L.length < 2) return L[0] || ''; const ac = new AbortController(), S = L.map(() => 0), z = setTimeout(() => ac.abort(), sure);
+  return new Promise(r => { let bekle = 0; const bak = son => { for (let i = 0; i < L.length; i++) { if (S[i] > 0) return bitir(L[i]); if (!S[i] && !son) break; } if (S.every(x => x < 0)) return bitir(L[0]); if (!bekle && S.some(x => x > 0)) bekle = setTimeout(() => bak(true), oncelik); }, bitir = a => { clearTimeout(z); clearTimeout(bekle); r(a); };
+    L.forEach((a, i) => getir(tabanAl(a) + 'api/durum', { cache: 'no-store', credentials: 'omit', redirect: 'error', signal: ac.signal }).then(async q => { S[i] = q.ok && (await q.json()).ok === true ? 1 : -1; }).catch(() => { S[i] = -1; }).then(() => bak(false))); });
+}
+let ayarS = null;
+export const ayarAl = () => ayarS ||= (async () => { let a = {}, L = []; try { a = await (await fetch('/acilis/ayar.json')).json(); } catch {} try { L = JSON.parse(sakla.al('sc_liste')) || []; } catch {}
+  let secili = null; try { secili = sessionStorage.getItem('sc_secili'); } catch {} if (location.pathname.startsWith('/o/') && secili) a.sunucu = secili; /* oyun sayfası: açılışta seçilmiş adres */ else { a.sunucu = await sunucuSec([sakla.al('sc_sunucu'), ...(Array.isArray(L) ? L : []), a.sunucu, ...(a.yedek || [])]); try { sessionStorage.setItem('sc_secili', a.sunucu); } catch {} } return a; })();
+export const listeSakla = L => { if (Array.isArray(L) && L.length && L.every(uygun)) sakla.koy('sc_liste', JSON.stringify(L)); };
+export async function kur() { const { sunucu = '', anahtar = '' } = await ayarAl(); return new Guncelleyici({ D: depo, getir: (u, o) => fetch(u, o), sunucu, anahtar, ozetle, gunluk: m => console.log('[güncelleme]', m) }); }
 // Kabuk /o/<sürüm>/ yolunu tanıyor mu (tanımıyorsa uygulamanın içindeki sürüm güncellemesiz açılır)
 export async function yolVar() { if (!window.Capacitor?.nativePromise) return false; try { const r = await fetch('/o/0/config.js'); return r.ok && (await r.text()).includes('SC_CONFIG'); } catch { return false; } }

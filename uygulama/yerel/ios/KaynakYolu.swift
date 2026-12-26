@@ -101,8 +101,62 @@ class OyunGorunumu: CAPBridgeViewController {
     // Telefon belleği azalınca oyuna haber verilir; oyun kullanmadığı model ve dokuları bırakır
     override func capacitorDidLoad() {
         super.capacitorDidLoad()
+        bridge?.registerPluginInstance(CihazKanit()) // uygulama oturumunun kanıtı
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
             self?.webView?.evaluateJavaScript("window.dispatchEvent(new Event('scBellekAz'))", completionHandler: nil)
         }
+    }
+}
+
+// Uygulama kanıtı: iPhone'un anahtar kasasında (varsa Secure Enclave) dışarı çıkarılamayan bir anahtar üretir ve sunucunun tek kullanımlık sorusunu imzalar.
+// Sunucudaki karşılığı: sunucu/uygkanit.js. Uygulamanın içinde hiçbir gizli bilgi yoktur.
+@objc(CihazKanit)
+class CihazKanit: CAPPlugin, CAPBridgedPlugin {
+    let identifier = "CihazKanit"
+    let jsName = "CihazKanit"
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "kanit", returnType: CAPPluginReturnPromise)]
+    private static let etiket = Data("com.soncephe.oyun.cihaz".utf8)
+    private let sira = DispatchQueue(label: "com.soncephe.oyun.kanit")
+
+    @objc func kanit(_ call: CAPPluginCall) {
+        guard let veri = call.getString("veri"), veri.hasPrefix("sc1|") else { return call.reject("istek") }
+        sira.async {
+            do {
+                let anahtar = try Self.bul() ?? Self.uret()
+                var hata: Unmanaged<CFError>?
+                guard let acik = SecKeyCopyPublicKey(anahtar), let k = SecKeyCopyExternalRepresentation(acik, &hata) as Data?,
+                      let i = SecKeyCreateSignature(anahtar, .ecdsaSignatureMessageX962SHA256, Data(veri.utf8) as CFData, &hata) as Data? else {
+                    return call.reject(hata.map { "\($0.takeRetainedValue())" } ?? "imza")
+                }
+                call.resolve(["k": k.base64EncodedString(), "i": i.base64EncodedString(), "z": [String]()])
+            } catch { call.reject("\(error)") }
+        }
+    }
+
+    private static func bul() throws -> SecKey? {
+        let sorgu: [String: Any] = [kSecClass as String: kSecClassKey, kSecAttrApplicationTag as String: etiket,
+                                    kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecReturnRef as String: true]
+        var sonuc: CFTypeRef?
+        let durum = SecItemCopyMatching(sorgu as CFDictionary, &sonuc)
+        if durum == errSecItemNotFound { return nil }
+        guard durum == errSecSuccess, let s = sonuc else { throw NSError(domain: "CihazKanit", code: Int(durum)) } // kasa meşgul: yeni anahtar üretilmez
+        return (s as! SecKey)
+    }
+
+    private static func uret() throws -> SecKey {
+        var hata: Unmanaged<CFError>?
+        for enklav in [true, false] { // Secure Enclave yoksa (benzetici) olağan anahtar kasası
+            var ek: [String: Any] = [kSecAttrIsPermanent as String: true, kSecAttrApplicationTag as String: etiket]
+            if enklav {
+                guard let izin = SecAccessControlCreateWithFlags(nil, kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly, .privateKeyUsage, nil) else { continue }
+                ek[kSecAttrAccessControl as String] = izin
+            } else {
+                ek[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+            }
+            var ozellik: [String: Any] = [kSecAttrKeyType as String: kSecAttrKeyTypeECSECPrimeRandom, kSecAttrKeySizeInBits as String: 256, kSecPrivateKeyAttrs as String: ek]
+            if enklav { ozellik[kSecAttrTokenID as String] = kSecAttrTokenIDSecureEnclave }
+            if let k = SecKeyCreateRandomKey(ozellik as CFDictionary, &hata) { return k }
+        }
+        throw hata.map { $0.takeRetainedValue() as Error } ?? NSError(domain: "CihazKanit", code: -1)
     }
 }

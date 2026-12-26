@@ -11,6 +11,7 @@
 // İsteğe bağlı paketler (haritalar, araçlar, karakterler, desenler): listede "istege": { paket: [yollar] } olarak yazar. Uygulamanın içine konmayanlar
 // uygulamanın kendi listesinde "dis" altındadır. Oyuncu bunları lobiden indirir (paketIndir); inen paketin adı durum.json "pk" içinde durur ve güncellemelerde o da yenilenir.
 // İnmemiş paket açılışı ve güncellemeyi hiç engellemez.
+import { imzaDogru, imzaYazisi } from './imza.js';
 export const KABUK = 1; // uygulama kabuğunun sürümü; sunucudaki paket.json "kabuk" bundan büyükse yeni uygulama kurulmalıdır
 export const KABUGUN = new Set(['config.js', 'sw.js', 'paket.json']); // güncellemeyle asla değişmeyenler (sunucu adresi uygulamaya gömülüdür)
 const YOL = /^[A-Za-z0-9_][A-Za-z0-9_.-]*(\/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$/, UZANTI = /\.(js|mjs|json|html|css|png|jpe?g|webp|svg|ico|mp3|ogg|opus|m4a|wav|woff2?|wasm|ktx2|glb|bin|md|txt)$/i;
@@ -27,7 +28,7 @@ export function tabanAl(sunucu) { let u; try { u = new URL(String(sunucu || '').
 
 export class Guncelleyici {
   // D: { oku(ad), yaz(ad, metin) tek adımda, boy(ad) yoksa -1, ozet(ad) sha256, ekle(ad, u8, bastan), tasi(a, b), sil(ad), liste(klasor), paketOku(), paketVar(yol, boy) }
-  constructor({ D, getir, sunucu = '', ozetle, gunluk = () => {}, sure = 6000, takilma = 20000, ara = 500 }) { Object.assign(this, { D, getir, taban: tabanAl(sunucu), ozetle, gunluk, sure, takilma, ara }); this.S = null; this.P = null; this.rota = {}; this.etkin = null; }
+  constructor({ D, getir, sunucu = '', anahtar = '', ozetle, gunluk = () => {}, sure = 6000, takilma = 20000, ara = 500 }) { /* anahtar: listeyi imzalayanın açık anahtarı (uygulamaya gömülü). Varsa imzasız ya da yanlış imzalı liste hiç kullanılmaz */ Object.assign(this, { D, getir, taban: tabanAl(sunucu), anahtar, ozetle, gunluk, sure, takilma, ara }); this.S = null; this.P = null; this.rota = {}; this.etkin = null; }
 
   async kimlik(d) { return (await this.ozetle(new TextEncoder().encode(Object.keys(d).sort().map(k => `${k} ${d[k][0]} ${d[k][1]}\n`).join('')))).slice(0, 16); }
   // Listenin kendisi de denetlenir: beklenmeyen ad, boyut ya da eksik satır varsa liste hiç kullanılmaz.
@@ -37,6 +38,10 @@ export class Guncelleyici {
     const K = Object.keys(o.dosyalar); if (!K.length || K.length > EN_SAYI) h('dosya sayısı'); let t = 0; const kucuk = new Set();
     for (const k of K) { const v = o.dosyalar[k]; if (!yolUygun(k) || KABUGUN.has(k) || kucuk.has(k.toLowerCase())) h('dosya adı ' + String(k).slice(0, 80)); kucuk.add(k.toLowerCase()); if (!Array.isArray(v) || !Number.isInteger(v[0]) || v[0] < 0 || v[0] > EN_DOSYA || !SHA.test(v[1] || '')) h('dosya bilgisi ' + k); t += v[0]; }
     if (t > EN_TOPLAM) h('toplam boyut'); if (!o.dosyalar['index.html']) h('index.html yok'); if (await this.kimlik(o.dosyalar) !== o.surum) h('kimlik tutmuyor'); return o;
+  }
+  async imzaBak(o) {
+    if (!this.anahtar) { delete o.sunucular; return o; } if (typeof o.imza !== 'string' || !imzaDogru(this.anahtar, await this.ozetle(new TextEncoder().encode(imzaYazisi(o))), o.imza)) throw new GuncelleHatasi('liste', 'Güncelleme listesinin imzası geçersiz');
+    o.sunucular = (Array.isArray(o.sunucular) ? o.sunucular : []).filter(a => typeof a === 'string' && /^wss:/.test(a) && tabanAl(a)).slice(0, 4); return o;
   }
   async durumOku() { let s = null; try { s = JSON.parse(await this.D.oku('durum.json')); } catch {} const k = v => v === null || KIM.test(v || ''); return s && k(s.etkin) && k(s.onceki) && Array.isArray(s.kotu) && Array.isArray(s.onar) ? s : { paket: null, etkin: null, onceki: null, deneme: null, kotu: [], onar: [], tam: 0 }; }
   durumYaz() { return this.D.yaz('durum.json', JSON.stringify(this.S)); }
@@ -76,13 +81,13 @@ export class Guncelleyici {
 
   async listeAl() {
     if (!this.taban) return null; const ac = new AbortController(), z = setTimeout(() => ac.abort(), this.sure);
-    try { const r = await this.getir(this.taban + 'paket.json', { signal: ac.signal, cache: 'no-store', redirect: 'error', credentials: 'omit' }); if (r.status === 404) return null; if (!r.ok) throw new Error('durum ' + r.status); const t = await r.text(); if (t.length > EN_LISTE) throw new Error('liste çok büyük'); return await this.dogrula(JSON.parse(t)); }
+    try { const r = await this.getir(this.taban + 'paket.json', { signal: ac.signal, cache: 'no-store', redirect: 'error', credentials: 'omit' }); if (r.status === 404) return null; if (!r.ok) throw new Error('durum ' + r.status); const t = await r.text(); if (t.length > EN_LISTE) throw new Error('liste çok büyük'); return await this.imzaBak(await this.dogrula(JSON.parse(t))); }
     finally { clearTimeout(z); }
   }
 
   // Tek dosya: yarım kalan yerden sürer (HTTP Range), bitince özeti doğrulanır, ancak ondan sonra depo/ klasörüne geçer.
   async dosyaIndir({ y, boy, sha }, ilerle = () => {}, dur) {
-    const g = 'inen/' + sha; let bozuk = 0, hata = null, n = await this.D.boy(g); if (n > boy) { await this.D.sil(g); n = -1; } ilerle(Math.max(0, n));
+    const g = 'inen/' + sha; let bozuk = 0, hata = null, n = await this.D.boy(g); if (n > boy) { await this.D.sil(g); n = -1; } ilerle(Math.max(0, n), true); // önceki açılışta inmiş kısım: hıza sayılmaz
     for (let d = 0; d < 5;) {
       if (dur?.aborted) throw new GuncelleHatasi('ag', 'Durduruldu'); const bas = Math.max(0, n);
       if (n < boy) try { n = await this.parca(y, sha, boy, g, bas, ilerle, dur); }
@@ -108,8 +113,8 @@ export class Guncelleyici {
     } finally { clearTimeout(z); dur?.removeEventListener('abort', kes); }
   }
   async indir(L, ilerle, dur) {
-    const toplam = L.reduce((a, e) => a + e.boy, 0); let inen = 0, i = 0, hata = null, bit = 0; const ac = new AbortController(), dk = () => ac.abort(); dur?.addEventListener('abort', dk);
-    const isci = async () => { while (i < L.length && !hata) { const e = L[i++]; try { await this.dosyaIndir(e, b => { inen += b; ilerle?.({ asama: 'indir', inen: Math.max(0, inen), toplam, dosya: bit, dosyalar: L.length }); }, ac.signal); bit++; } catch (x) { hata ||= x; ac.abort(); } } };
+    const toplam = L.reduce((a, e) => a + e.boy, 0); let inen = 0, ag = 0, i = 0, hata = null, bit = 0; const ac = new AbortController(), dk = () => ac.abort(); dur?.addEventListener('abort', dk);
+    const isci = async () => { while (i < L.length && !hata) { const e = L[i++]; try { await this.dosyaIndir(e, (b, eski) => { inen += b; if (b > 0 && !eski) ag += b; ilerle?.({ asama: 'indir', inen: Math.max(0, inen), ag, toplam, dosya: bit, dosyalar: L.length }); }, ac.signal); bit++; } catch (x) { hata ||= x; ac.abort(); } } };
     await Promise.all([isci(), isci(), isci(), isci()]); dur?.removeEventListener('abort', dk); if (hata) throw hata; return toplam;
   }
 
@@ -140,7 +145,7 @@ export class Guncelleyici {
     if (S.deneme !== null) S.deneme++; await this.durumYaz(); this.etkin = H; this.rota = this.rotaYap(H);
     await this.D.yaz('rota.json', JSON.stringify({ surum: H.surum, dosyalar: this.rota })); // Android ve iPhone kabuğu dosyayı buradan bulur
     if ((degisti || geri) && S.deneme === null && durum !== 'kaldi' && durum !== 'ertelendi') await this.temizle();
-    return { id: H.surum, ad: H.ad || '', sunucu: L?.surum || null, durum, inen, geri, kabuk, hata: hata ? { tur: hata.tur || 'ag', msj: hata.message } : null };
+    return { id: H.surum, ad: H.ad || '', sunucu: L?.surum || null, durum, inen, geri, kabuk, sunucular: L?.sunucular || [], hata: hata ? { tur: hata.tur || 'ag', msj: hata.message } : null };
   }
   async geriAl() { const S = this.S ||= await this.durumOku(); if (!S.etkin && S.deneme === null) return false; const kotu = S.etkin || this.P?.surum; this.gunluk(`sürüm ${kotu} açılamadı, öncekine dönülüyor`); if (kotu && !S.kotu.includes(kotu)) S.kotu = [...S.kotu, kotu].slice(-8); S.etkin = S.onceki; S.onceki = null; S.deneme = null; await this.durumYaz(); return true; }
   // Oyunun bildirdikleri: 'canli' giriş ekranı açıldı · 'aciliyor' lobi yükleniyor · 'hazir' lobi açıldı · 'bozuk' oyun dosyaları açılamadı. Dönüş true: önceki sürüme dönüldü, yeniden açılmalı

@@ -21,7 +21,7 @@
     "productName": "SON CEPHE",
     "copyright": "SON CEPHE",
     "directories": { "output": "cikti", "buildResources": "simge" },
-    "files": ["ana.js", "onyuk.cjs", "yardimci.js", "ortak/guncelle.js", "ortak/node-depo.js", "ortak/package.json", "simge/icon.png", "package.json"],
+    "files": ["ana.js", "onyuk.cjs", "yardimci.js", "ortak/guncelle.js", "ortak/imza.js", "ortak/node-depo.js", "ortak/package.json", "simge/icon.png", "package.json"],
     "extraResources": [{ "from": "www", "to": "www" }],
     "asar": true,
     "electronLanguages": ["tr", "en-US"],

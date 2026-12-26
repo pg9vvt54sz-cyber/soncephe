@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Android kabuğunu (oyun dosyaları olmadan, imzasız) derler: kabuk/android.kabuk + kabuk/android.json
 # Yalnız uygulamanın yerel kodu değişince gerekir (yerel/android, android_ayarla.sh, manifest_ayarla.js, package.json, capacitor.config.json).
-# Bu dosyada sunucu adresi, oyun ya da imza yoktur; onları sunucudaki apk_paketle.sh ekler. Gereken: Node, JDK 17, Android SDK 34 (ANDROID_HOME).
+# Bu dosyada sunucu adresi, oyun ya da imza yoktur; onları sunucudaki apk_paketle.sh ekler. Gereken: Node 22, JDK 21, Android SDK 36 (ANDROID_HOME).
 # KABUK_YER: derleme klasörü (yoksa uygulama/), KABUK_CIKTI: sonuç klasörü (yoksa uygulama/kabuk), GRADLE: gradle komutu (yoksa projenin gradlew betiği)
 set -euo pipefail
 U="$(cd "$(dirname "$0")/.." && pwd)"; YER="${KABUK_YER:-$U}"; CIKTI="${KABUK_CIKTI:-$U/kabuk}"; mkdir -p "$CIKTI"

@@ -18,6 +18,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         bridgeBuilder.setRouteProcessor(new KaynakYolu(getFilesDir())); // güncellenen dosyalar uygulama klasöründen okunur
+        registerPlugin(CihazKanit.class); // uygulama oturumunun kanıtı
         registerPlugin(ApkKur.class); // uygulamanın kendisini yenileme (APK)
         super.onCreate(savedInstanceState);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) { // çentikli ekranda da kenardan kenara: çentik yanında sistem şeridi kalmaz
