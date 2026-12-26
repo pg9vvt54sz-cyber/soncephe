@@ -204,5 +204,10 @@ namespace AliCharacter.Tests
             }
         }
         [Test] public void TurnPicksDirection() { var s = Snap(); Assert.AreEqual(AliAnim.Turn_L90, AliAnimResolver.Turn(s, -90)); Assert.AreEqual(AliAnim.Turn_R90, AliAnimResolver.Turn(s, 90)); Assert.AreEqual(AliAnim.Turn_R180, AliAnimResolver.Turn(s, 170)); s.Weapon = WeaponClass.Rifle; Assert.AreEqual(AliAnim.Rifle_Turn_L180, AliAnimResolver.Turn(s, -170)); s.Stance = Stance.Crouch; Assert.AreEqual(AliAnim.Crouch_Turn_L90, AliAnimResolver.Turn(s, -80)); s.Stance = Stance.Prone; Assert.AreEqual(AliAnim.None, AliAnimResolver.Turn(s, -80)); }
+
+        /// <summary>Test sahnesindeki engellerin ölçüleri beklenen hareketi seçer (AliTestSceneBuilder ile aynı sayılar).</summary>
+        [TestCase(1.0f, 0.4f, 9f, 1.0f, ParkourKind.Vault)] [TestCase(1.1f, 0.2f, 9f, 1.1f, ParkourKind.Vault)] [TestCase(1.0f, 0.4f, 1.25f, 1.0f, ParkourKind.Window)] [TestCase(1.3f, 9f, 9f, -1f, ParkourKind.ClimbLow)]
+        [TestCase(1.7f, 9f, 9f, -1f, ParkourKind.ClimbOnto)] [TestCase(2.5f, 0.8f, 9f, 2.5f, ParkourKind.ClimbWall)] [TestCase(3.0f, 9f, 9f, -1f, ParkourKind.LedgeHang)] [TestCase(1.62f, 9f, 9f, -1f, ParkourKind.ClimbOnto)] [TestCase(3.4f, 9f, 9f, -1f, ParkourKind.None)] [TestCase(0.35f, 9f, 9f, -1f, ParkourKind.None)]
+        public void TestSahnesiEngelleri(float h, float d, float above, float drop, ParkourKind want) => Assert.AreEqual(want, new ParkourRules().Choose(h, d, above, drop, false));
     }
 }
