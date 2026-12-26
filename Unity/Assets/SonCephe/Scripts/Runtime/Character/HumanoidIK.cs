@@ -43,6 +43,9 @@ namespace SonCephe.Character
         float m_FootWeight;
         float m_LeanSmooth;
 
+        float m_AliCrouch, m_AliUpright;                     // Ali: çömelme düzeltmesi ve gövde dikliği ağırlıkları
+        readonly float[] m_AliToe = new float[2];
+
         public Animator Animator => m_Animator;
 
         void Awake()
@@ -72,10 +75,12 @@ namespace SonCephe.Character
             // ---------------- ayaklar
             m_FootWeight = Mathf.MoveTowards(m_FootWeight, FootIKAllowed() ? 1f : 0f, dt * 6f);
             float targetPelvis = 0f;
+            AliMovement ali = m_Motor != null ? m_Motor.ali : null;
+            if (ali != null) AliWeights(ali, dt);
             if (m_FootWeight > 0.001f)
             {
-                float l = SolveFoot(AvatarIKGoal.LeftFoot, root, out bool hitL);
-                float r = SolveFoot(AvatarIKGoal.RightFoot, root, out bool hitR);
+                float l = SolveFoot(AvatarIKGoal.LeftFoot, root, ali, dt, out bool hitL);
+                float r = SolveFoot(AvatarIKGoal.RightFoot, root, ali, dt, out bool hitR);
                 // gövdeyi alçaktaki ayağa göre indir (merdiven/eğim); yükseltme yapılmaz (kapsül zaten yerde)
                 float lowest = Mathf.Min(hitL ? l : 0f, hitR ? r : 0f);
                 targetPelvis = Mathf.Clamp(lowest, -maxPelvisDrop, 0f) * m_FootWeight;
@@ -90,6 +95,14 @@ namespace SonCephe.Character
             m_PelvisOffset = Mathf.Lerp(m_PelvisOffset, targetPelvis, 1f - Mathf.Exp(-pelvisSmooth * dt));
             if (Mathf.Abs(m_PelvisOffset) > 0.0005f)
                 m_Animator.bodyPosition += root.up * m_PelvisOffset;
+            if (ali != null && m_AliCrouch > 0.001f && ali.crouchRun > 0.001f)
+            {
+                // çömelerek hızlı gidişte bacaklar koşu kaydından: kalça çömelme yüksekliğine iner, ayaklar IK ile yerinde kalır
+                float drop = Mathf.Lerp(AliMovement.CrouchHipDrop, AliMovement.CrouchHipDropBack, ali.crouchBack) * m_Animator.humanScale;
+                m_Animator.bodyPosition -= root.up * (drop * ali.crouchRun * m_AliCrouch * m_FootWeight);
+            }
+
+            if (ali != null) AliUpright(ali, root);
 
             // ---------------- eğilme (lean)
             m_LeanSmooth = Mathf.Lerp(m_LeanSmooth, lean, 1f - Mathf.Exp(-10f * dt));
@@ -99,7 +112,9 @@ namespace SonCephe.Character
             // ---------------- bakış
             if (lookWeight > 0.001f)
             {
-                m_Animator.SetLookAtWeight(lookWeight, lookBodyWeight, lookHeadWeight, 0f, lookClamp);
+                // Ali: gövde tek parça döner; nişan ve ateş dışında bakış yalnız başı çevirir
+                float bodyLook = ali != null ? Mathf.Lerp(ali.lookBodyRelaxed, lookBodyWeight, m_Motor.IsAiming ? 1f : ali.Combat) : lookBodyWeight;
+                m_Animator.SetLookAtWeight(lookWeight, bodyLook, lookHeadWeight, 0f, lookClamp);
                 m_Animator.SetLookAtPosition(lookTarget);
             }
             else m_Animator.SetLookAtWeight(0f);
@@ -112,6 +127,50 @@ namespace SonCephe.Character
                 ApplyHand(AvatarIKGoal.RightHand, AvatarIKHint.RightElbow, m_Weapons.RightHandTarget, m_Weapons.RightElbowHint, m_Weapons.RightHandWeight);
                 ApplyHand(AvatarIKGoal.LeftHand, AvatarIKHint.LeftElbow, m_Weapons.LeftHandTarget, m_Weapons.LeftElbowHint, m_Weapons.LeftHandWeight);
             }
+        }
+
+        void AliWeights(AliMovement ali, float dt)
+        {
+            MoveMode mode = m_Driver != null ? m_Driver.EffectiveMode : m_Motor.Mode;
+            bool ground = mode == MoveMode.Normal && m_Motor.IsGrounded && m_Motor.Stance != Stance.Prone;
+            bool crouch = ground && m_Motor.Stance == Stance.Crouch;
+            m_AliCrouch = Mathf.MoveTowards(m_AliCrouch, crouch ? 1f : 0f, dt * 4f);
+            float up = !ground ? 0f : crouch ? ali.uprightCrouch : m_Weapons != null && m_Weapons.CurrentHold != HoldType.None ? ali.uprightArmed : ali.uprightUnarmed;
+            m_AliUpright = Mathf.MoveTowards(m_AliUpright, up, dt * 4f);
+        }
+
+        /// <summary>
+        /// Çömelme kaydında kalça sağa dönük, gövde o yöne eğiktir: gövde karşıya çevrilir ve yana yatıklığı giderilir.
+        /// Ayak hedefleri önceden verildiği için adımlar yerinden oynamaz. Q/E eğilmesi bundan sonra uygulanır, etkilenmez.
+        /// </summary>
+        void AliUpright(AliMovement ali, Transform root)
+        {
+            float yaw = ali.crouchHipYaw * m_AliCrouch * (1f - ali.crouchRun) * m_FootWeight;
+            if (yaw < 0.05f && m_AliUpright < 0.001f) return;
+            Quaternion body = Quaternion.AngleAxis(-yaw, root.up) * m_Animator.bodyRotation;
+            Vector3 u = Quaternion.Inverse(root.rotation) * (body * Vector3.up);
+            if (u.y > 0.2f)
+            {
+                float roll = Mathf.Clamp(Mathf.Atan2(u.x, u.y) * Mathf.Rad2Deg, -30f, 30f);
+                body = Quaternion.AngleAxis(roll * m_AliUpright, root.forward) * body;
+            }
+            m_Animator.bodyRotation = body;
+        }
+
+        /// <summary>Ali çömelirken ayak ucunu kalçanın yönüne yaklaştırır (kayıtta sağ ayak 60° dışa bakar). Derece döndürür.</summary>
+        float AliToe(int foot, Quaternion animRot, Transform root, AliMovement ali, float dt)
+        {
+            float target = 0f;
+            if (m_AliCrouch > 0.001f)
+            {
+                Quaternion inv = Quaternion.Inverse(root.rotation);
+                Vector3 f = inv * (animRot * Vector3.forward), b = inv * (m_Animator.bodyRotation * Vector3.forward);
+                float hip = Mathf.Atan2(b.x, b.z) * Mathf.Rad2Deg - ali.crouchHipYaw;
+                float rel = Mathf.DeltaAngle(hip, Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg);
+                target = Mathf.Clamp(rel, -ali.crouchToeOut, ali.crouchToeOut) - rel;
+            }
+            m_AliToe[foot] = Mathf.LerpAngle(m_AliToe[foot], target, 1f - Mathf.Exp(-12f * dt));
+            return m_AliToe[foot] * m_AliCrouch * (1f - ali.crouchRun);
         }
 
         bool m_ClimbHands;
@@ -159,7 +218,7 @@ namespace SonCephe.Character
         }
 
         /// <summary>Ayağı zemine oturtur; zeminin kök düzlemine göre yüksekliğini döndürür.</summary>
-        float SolveFoot(AvatarIKGoal goal, Transform root, out bool hitGround)
+        float SolveFoot(AvatarIKGoal goal, Transform root, AliMovement ali, float dt, out bool hitGround)
         {
             Vector3 animPos = m_Animator.GetIKPosition(goal);
             Quaternion animRot = m_Animator.GetIKRotation(goal);
@@ -170,7 +229,9 @@ namespace SonCephe.Character
             Vector3 flat = animPos - up * Vector3.Dot(animPos - root.position, up);
             Vector3 origin = flat + up * footRayUp;
             hitGround = Physics.Raycast(origin, -up, out var hit, footRayUp + footRayDown, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore);
-            float w = m_FootWeight * (1f - Mathf.Clamp01((animHeight - 0.02f) / Mathf.Max(0.01f, footLiftFade)));
+            float free = 1f - Mathf.Clamp01((animHeight - 0.02f) / Mathf.Max(0.01f, footLiftFade));
+            // Ali çömelirken gövde düzeltildiği için havadaki ayak da kaydındaki yolda tutulur
+            float w = m_FootWeight * (ali != null ? Mathf.Max(free, m_AliCrouch) : free);
             if (!hitGround)
             {
                 m_Animator.SetIKPositionWeight(goal, 0f);
@@ -178,8 +239,15 @@ namespace SonCephe.Character
                 return 0f;
             }
             float groundH = Vector3.Dot(hit.point - root.position, up);
-            Vector3 target = hit.point + up * (footBottom + Mathf.Max(0f, animHeight));
+            // çömelerek koşarken kalça alçaktır: koşu kaydının yüksek ayak kaldırışı kısaltılır
+            float lift = ali != null ? 1f - 0.45f * ali.crouchRun * m_AliCrouch : 1f;
+            Vector3 target = hit.point + up * (footBottom + Mathf.Max(0f, animHeight) * lift);
             Quaternion slope = Quaternion.FromToRotation(up, hit.normal);
+            if (ali != null)
+            {
+                float toe = AliToe(goal == AvatarIKGoal.LeftFoot ? 0 : 1, animRot, root, ali, dt);
+                if (Mathf.Abs(toe) > 0.05f) slope *= Quaternion.AngleAxis(toe, up);
+            }
             m_Animator.SetIKPositionWeight(goal, w);
             m_Animator.SetIKRotationWeight(goal, w * 0.85f);
             m_Animator.SetIKPosition(goal, target);

@@ -329,6 +329,7 @@ namespace SonCephe.Weapons
             m_RecoilPos += new Vector3(0f, 0f, -back);
             m_RecoilRot += new Vector3(-kick, UnityEngine.Random.Range(-yawR, yawR), UnityEngine.Random.Range(-1f, 1f));
             m_FireTimer = 0.35f;
+            if (motor != null && motor.ali != null) motor.ali.NotifyFire();
             if (gp != null && gp.gripType == GripType.Shotgun) m_PumpT = 0f;
             // Fire tetikleyicisini yalnız Tabanca_Ates tüketir; tüfekte kurulursa açık kalır ve tabancaya geçince kendiliğinden oynar
             if (m_Current.Hold == HoldType.Pistol) animDriver?.PlayFire();
@@ -426,6 +427,9 @@ namespace SonCephe.Weapons
 
         static float TimeDeltaTimeSafe() => Mathf.Max(Time.deltaTime, 1e-4f);
 
+        /// <summary>Ali yana giderken silah da gövdeyle birlikte döner (nişan ve ateşte 1: silah nişana bakar).</summary>
+        float AimYawShare => motor != null && motor.ali != null ? 1f - motor.ali.BodyFollow : 1f;
+
         void PoseWeapon(float dt)
         {
             var w = m_Current;
@@ -441,7 +445,8 @@ namespace SonCephe.Weapons
             // yürüme sallantısı
             float speed = motor != null ? new Vector2(motor.Velocity.x, motor.Velocity.z).magnitude : 0f;
             m_BobPhase += dt * Mathf.Lerp(0f, 11f, Mathf.Clamp01(speed / 5f)) + dt * 1.2f;
-            float bobAmp = p.bobAmount * Mathf.Clamp01(speed / 4f) * (1f - m_AimW * 0.8f) + 0.0015f;
+            float calm = motor != null && motor.ali != null ? motor.ali.weaponSwayScale : 1f;
+            float bobAmp = (p.bobAmount * Mathf.Clamp01(speed / 4f) * (1f - m_AimW * 0.8f) + 0.0015f) * calm;
             Vector3 bob = new Vector3(Mathf.Sin(m_BobPhase) * bobAmp, Mathf.Abs(Mathf.Cos(m_BobPhase)) * bobAmp * 1.4f, 0f);
 
             Vector3 posL; Quaternion rotL; Vector3 pivotPos; Quaternion pivotRot;
@@ -472,7 +477,7 @@ namespace SonCephe.Weapons
                 Vector3 flatFwd = transform.forward;
                 float pitch = -Mathf.Asin(Mathf.Clamp(dir.normalized.y, -0.95f, 0.95f)) * Mathf.Rad2Deg;
                 float yawOff = Vector3.SignedAngle(flatFwd, new Vector3(dir.x, 0f, dir.z), up);
-                yawOff = Mathf.Clamp(yawOff, -50f, 50f);
+                yawOff = Mathf.Clamp(yawOff, -50f, 50f) * AimYawShare;
                 pivotRot = rootRot * Quaternion.Euler(Mathf.Clamp(pitch, -70f, 70f), yawOff, 0f);
                 Vector3 pos = Vector3.Lerp(p.hipPosition, p.aimPosition, m_AimW);
                 Vector3 eul = Vector3.Lerp(p.hipEuler, p.aimEuler, m_AimW);
@@ -491,7 +496,7 @@ namespace SonCephe.Weapons
             dq.ToAngleAxis(out float ang, out Vector3 axis);
             if (ang > 180f) ang -= 360f;
             Vector3 angVel = float.IsNaN(axis.x) ? Vector3.zero : Quaternion.Inverse(pivotRot) * axis * ang;
-            Vector2 swayTarget = new Vector2(-angVel.y, angVel.x) * (p.swayAmount * (1f - 0.7f * m_AimW));
+            Vector2 swayTarget = new Vector2(-angVel.y, angVel.x) * (p.swayAmount * calm * (1f - 0.7f * m_AimW));
             m_Sway = Vector2.Lerp(m_Sway, Vector2.ClampMagnitude(swayTarget, 0.05f), 1f - Mathf.Exp(-p.swaySmooth * dt));
 
             // şarjör değiştirme / silah değiştirme / duvar

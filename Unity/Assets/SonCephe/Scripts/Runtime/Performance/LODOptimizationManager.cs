@@ -108,6 +108,7 @@ namespace SonCephe.Performance
         {
             e.level = lv;
             if (e.ik != null) e.ik.lodFootIK = lv < 1;
+            if (e.motor != null && e.motor.ali != null) e.motor.ali.lodFar = lv >= 2;
             if (e.fingers != null) e.fingers.lodFingers = lv < 1;
             if (e.weapons != null) e.weapons.lodPoseInterval = lv < 2 ? 1 : lv == 2 ? 2 : 4;
             for (int i = 0; i < e.skins.Length; i++)

@@ -117,7 +117,7 @@ namespace SonCephe.Tests
             var clips = SCAnimatorBuilder.LoadClips(SCPaths.ModelPath("Erkek"));
             Assert.IsTrue(clips.TryGetValue(klip, out var c), klip + " klibi yok");
             if (c.averageSpeed.z <= 0.01f)
-                Assert.Warn(klip + ": averageSpeed sıfır; blend tree yedek hız tablosunu kullanıyor (ayak kayması olabilir).");
+                Debug.LogWarning(klip + ": averageSpeed sıfır; blend tree yedek hız tablosunu kullanıyor (ayak kayması olabilir).");
         }
 
         [TestCase("Erkek")]

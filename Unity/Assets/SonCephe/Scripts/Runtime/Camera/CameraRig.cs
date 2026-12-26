@@ -87,6 +87,8 @@ namespace SonCephe.Cameras
         /// <summary>Kamera çarpışması ve nişan ışınının yok saydığı ek katmanlar (araçtayken kendi aracı).</summary>
         [System.NonSerialized] public int extraIgnoreMask;
         float m_LastLookInput = -10f;
+        Vector2 m_LookPending;                 // Ali: henüz uygulanmamış bakış girdisi
+        float m_FollowY; bool m_FollowInit;
 
         void Awake()
         {
@@ -117,6 +119,7 @@ namespace SonCephe.Cameras
             m_Distance = distance * SCSettings.TppDistance;
             m_PivotH = pivotStand;
             m_EyeInit = false;
+            m_LookPending = Vector2.zero; m_FollowInit = false;
             m_TargetRenderers = null;
             m_TargetLayerMaskExclude = 1 << t.gameObject.layer;
         }
@@ -171,11 +174,20 @@ namespace SonCephe.Cameras
         {
             Vector2 d = SCInput.LookDelta * Sensitivity();
             if (d.sqrMagnitude > 0.01f) m_LastLookInput = Time.time;
+            AliMovement ali = motor != null ? motor.ali : null;
+            if (ali != null)
+            {
+                // girdi kaybolmaz: toplam dönüş aynı kalır, birkaç kareye yayılır (dokunmatikteki basamaklar görünmez)
+                m_LookPending += d;
+                d = m_LookPending * (1f - Mathf.Exp(-(Aiming ? ali.aimLookSharpness : ali.lookSharpness) * dt));
+                m_LookPending -= d;
+            }
             float inv = SCSettings.InvertY ? -1f : 1f;
             Yaw += d.x;
             Pitch -= d.y * SCSettings.VerticalMultiplier * inv;
             bool prone = motor != null && motor.Stance == Stance.Prone;
             float pmin = prone ? pronePitchMin : pitchMin, pmax = prone ? pronePitchMax : pitchMax;
+            if (Pitch < pmin || Pitch > pmax) m_LookPending.y = 0f;   // sınırda birikmesin
             Pitch = Mathf.Clamp(Pitch, pmin, pmax);
 
             // geri tepme toparlanması
@@ -215,7 +227,7 @@ namespace SonCephe.Cameras
             m_Side = Mathf.MoveTowards(m_Side, ShoulderSide, dt * 5f);
 
             Vector3 up = Vector3.up;
-            Vector3 pivot = target.position + up * m_PivotH;
+            Vector3 pivot = new Vector3(target.position.x, FollowHeight(dt), target.position.z) + up * m_PivotH;
             Quaternion rot = Quaternion.Euler(Pitch, Yaw, -Lean * 6f);
             Quaternion yawRot = Quaternion.Euler(0f, Yaw, 0f);
             float side = Mathf.Lerp(shoulderOffset, aimShoulderOffset, m_AimW) * m_Side + Lean * 0.35f;
@@ -242,6 +254,16 @@ namespace SonCephe.Cameras
             // kamera karaktere çok yaklaştıysa modeli gizle (yalnız gölge)
             float headDist = Vector3.Distance(pos, target.position + up * m_PivotH);
             SetTargetHidden(headDist < hideTargetDistance * s);
+        }
+
+        /// <summary>Ali: basamak ve engebede kamera yüksekliği yumuşak izler; ışınlanma ve düşüşte geride kalmaz.</summary>
+        float FollowHeight(float dt)
+        {
+            float y = target.position.y;
+            AliMovement ali = motor != null ? motor.ali : null;
+            if (ali == null || !m_FollowInit || motor.Mode != MoveMode.Normal || Mathf.Abs(y - m_FollowY) > 1.5f) { m_FollowInit = true; return m_FollowY = y; }
+            m_FollowY = Mathf.Lerp(m_FollowY, y, 1f - Mathf.Exp(-ali.cameraVerticalSharpness * dt));
+            return m_FollowY = Mathf.Clamp(m_FollowY, y - 0.35f, y + 0.35f);
         }
 
         /// <summary>Araç takip kamerası: aracın üstünden, fareyle serbest; bir süre bakış girdisi yoksa aracın arkasına döner.</summary>

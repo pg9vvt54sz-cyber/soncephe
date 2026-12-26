@@ -27,6 +27,7 @@ namespace SonCephe.Player
         public float pistolRpm = 360f;
 
         bool m_AutoRun;
+        bool m_ProneRun;   // Ali: otomatik koşu yatarken yalnız hız kilididir
         bool m_AimToggle;
         float m_Lean;
         float m_NextShot;
@@ -115,8 +116,13 @@ namespace SonCephe.Player
 
             // ---------------- hareket
             Vector2 mv = SCInput.Move;
+            AliMovement ali = motor.ali;
+            if (ali != null) mv = AliMovement.DeadZone(mv, ali.joystickDeadZone);
+            bool aliProne = ali != null && motor.Stance == Stance.Prone;
+            if (m_ProneRun && !aliProne) { m_ProneRun = false; m_AutoRun = false; }   // ayağa kalkınca kendiliğinden koşmasın
             if (SCInput.Down(SCAction.AutoRun)) m_AutoRun = !m_AutoRun;
-            if (m_AutoRun)
+            if (m_AutoRun && aliProne) { m_ProneRun = true; if (!normal) m_AutoRun = false; }
+            else if (m_AutoRun)
             {
                 if (mv.y < -0.3f || !normal) m_AutoRun = false;
                 else mv = new Vector2(mv.x, 1f);
@@ -126,10 +132,23 @@ namespace SonCephe.Player
             bool sprint = (SCInput.Held(SCAction.Sprint) || m_AutoRun) && !(m_Heal != null && m_Heal.IsHealing);
             bool walk = SCInput.Held(SCAction.Walk);
             motor.SetMoveInput(world, sprint, walk);
-            if (motor.Mode == MoveMode.Normal || motor.Mode == MoveMode.Freefall) motor.FaceYaw(rig.BodyYaw);
+            if (ali != null && normal)
+            {
+                bool armed = weapons != null && weapons.CurrentHold != HoldType.None;
+                bool facing = motor.IsAiming || (armed && SCInput.Held(SCAction.Fire)) || rig.Mode == CameraMode.FPP || Mathf.Abs(m_Lean) > 0.05f;
+                ali.Tick(mv, facing, motor.IsGrounded, motor.Stance, dt);
+                bool prone = motor.Stance == Stance.Prone;
+                motor.FaceYawSmooth(rig.BodyYaw + ali.BodyOffset, rig.BodyYaw, prone ? 10f : Mathf.Lerp(ali.followSharpness, ali.combatFollowSharpness, ali.Combat),
+                    prone ? ali.proneTurnRate : ali.maxTurnRate);
+            }
+            else
+            {
+                ali?.ResetTurn();
+                if (normal || motor.Mode == MoveMode.Freefall) motor.FaceYaw(rig.BodyYaw);
+            }
 
-            // koşarken çömelmeden kalk
-            if (sprint && motor.Stance == Stance.Crouch && mv.y > 0.5f) motor.TrySetStance(Stance.Stand);
+            // koşarken çömelmeden kalk (Ali kalkmaz: duruşu yalnız duruş tuşları ve zıplama değiştirir)
+            if (ali == null && sprint && motor.Stance == Stance.Crouch && mv.y > 0.5f) motor.TrySetStance(Stance.Stand);
 
             // ---------------- duruş
             if (SCInput.Down(SCAction.Crouch)) motor.TrySetStance(motor.Stance == Stance.Crouch ? Stance.Stand : Stance.Crouch);

@@ -52,6 +52,11 @@ namespace SonCephe.Character
         float m_ClimbT;
         /// <summary>Ali'nin kendi tırmanma kayıtları (engel üstünden atlama, pencere, yüksek duvar). CharacterAnimatorDriver, denetleyicide ClimbType varsa açar.</summary>
         [NonSerialized] public bool aliClimb;
+        /// <summary>Yalnız Ali'de dolu: akıcı hareket ayarları.</summary>
+        [NonSerialized] public AliMovement ali;
+        float m_LookYaw; int m_LookFrame = -10;
+        /// <summary>Ali'nin gövdesi gidilen yöne döndüğü için yön çarpanları ve koşu koşulu gövdeye değil bakış yönüne göre hesaplanır.</summary>
+        bool UsesLookYaw => ali != null && Time.frameCount - m_LookFrame <= 1;
         /// <summary>Kayıtlı tırmanma sürüyor (aliClimb).</summary>
         public bool IsAliClimb => Mode == MoveMode.Climb && m_AliActive;
         public AliClimbPath.Plan ClimbPlan => m_Plan;
@@ -79,6 +84,7 @@ namespace SonCephe.Character
         void Awake()
         {
             m_Controller = GetComponent<CharacterController>();
+            ali = GetComponent<AliMovement>();
             if (profile == null) profile = ScriptableObject.CreateInstance<LocomotionProfile>();
             m_Controller.radius = profile.radius;
             m_Controller.stepOffset = profile.stepOffset;
@@ -117,6 +123,18 @@ namespace SonCephe.Character
             float cur = transform.eulerAngles.y;
             float next = instant ? yaw : Mathf.MoveTowardsAngle(cur, yaw, profile.turnSpeed * Time.deltaTime);
             if (Stance == Stance.Prone && !instant && !ProneBodyClear(transform.position, next)) return;
+            transform.rotation = Quaternion.Euler(0f, next, 0f);
+        }
+
+        /// <summary>Ali: gövdeyi üstel olarak yaklaştırır (küçük farkta yumuşak, büyük farkta hızlı). lookYaw: kameranın yönü.</summary>
+        public void FaceYawSmooth(float yaw, float lookYaw, float sharpness, float maxRate)
+        {
+            m_LookYaw = lookYaw; m_LookFrame = Time.frameCount;
+            if (Mode == MoveMode.Dead || Mode == MoveMode.Seated || IsAliClimb) return;
+            float dt = Time.deltaTime, cur = transform.eulerAngles.y;
+            float step = Mathf.DeltaAngle(cur, yaw) * (1f - Mathf.Exp(-sharpness * dt));
+            float next = cur + Mathf.Clamp(step, -maxRate * dt, maxRate * dt);
+            if (Stance == Stance.Prone && !ProneBodyClear(transform.position, next)) return;
             transform.rotation = Quaternion.Euler(0f, next, 0f);
         }
 
@@ -383,8 +401,14 @@ namespace SonCephe.Character
             IsSprinting = false;
             switch (Stance)
             {
-                case Stance.Crouch: s = profile.crouchSpeed; break;
-                case Stance.Prone: s = profile.proneSpeed; break;
+                case Stance.Crouch:
+                    // Ali (oyuncu): çömelerek de normal koşu hızında gider, KOŞ duruşu değiştirmez; bot ve öteki karakterler eskisi gibi
+                    s = UsesLookYaw && !m_WalkRequest ? profile.runSpeed : profile.crouchSpeed;
+                    break;
+                case Stance.Prone:
+                    // Ali: koşma tuşu ayağa kaldırmaz, yalnız sürünmeyi hızlandırır
+                    s = profile.proneSpeed * (UsesLookYaw && m_SprintRequest && !IsAiming ? AliMovement.ProneSprintMul : 1f);
+                    break;
                 default:
                     bool canSprint = m_SprintRequest && !IsAiming && localDir.z > 0.6f;
                     if (canSprint) { s = profile.sprintSpeed; IsSprinting = true; }
@@ -408,9 +432,11 @@ namespace SonCephe.Character
         {
             GroundCheck();
             Vector3 input = m_MoveInput;
-            Vector3 localDir = input.sqrMagnitude > 1e-4f ? transform.InverseTransformDirection(input.normalized) : Vector3.zero;
+            bool look = UsesLookYaw;
+            Vector3 localDir = input.sqrMagnitude <= 1e-4f ? Vector3.zero
+                : look ? Quaternion.Euler(0f, -m_LookYaw, 0f) * input.normalized : transform.InverseTransformDirection(input.normalized);
             float speed = TargetSpeed(localDir) * input.magnitude;
-            if (Stance == Stance.Prone)
+            if (Stance == Stance.Prone && !look)
             {
                 // yatarken yalnızca ileri/geri sürünme; yana giriş gövdeyi döndürür (PlayerController)
                 Vector3 fwd = transform.forward;
@@ -426,7 +452,13 @@ namespace SonCephe.Character
                 targetH = Vector3.ProjectOnPlane(targetH, GroundNormal);
                 targetH = new Vector3(targetH.x, 0f, targetH.z).normalized * targetH.magnitude;
             }
-            curH = Vector3.MoveTowards(curH, targetH, rate * dt);
+            if (ali != null && IsGrounded)
+            {
+                // Ali: hız ve yön üstel yaklaşır; ani yön değişiminde köşeli dönüş ya da duraklama olmaz
+                float k = targetH.sqrMagnitude >= curH.sqrMagnitude * 0.98f ? ali.accelSharpness : ali.stopSharpness;
+                curH = Vector3.MoveTowards(Vector3.Lerp(curH, targetH, 1f - Mathf.Exp(-k * dt)), targetH, 0.8f * dt);
+            }
+            else curH = Vector3.MoveTowards(curH, targetH, rate * dt);
 
             if (IsGrounded)
             {

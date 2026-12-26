@@ -19,6 +19,7 @@ Bu klasör, Son Cephe oyununun Unity kaynak projesidir.
   yıldızlar, gün batımı, sokak lambaları), hava durumu (açık/bulutlu/yağmur/sis/fırtına, rüzgâr), gece zombi sürüleri
   (yavaş/koşan/güçlü; oyunculara ve botlara saldırır, sabah azalır; nesne havuzu), el feneri (L).
 - Lobi, online ve mobil arayüz sonraki aşamalardır (bkz. `Belgeler/EKSIKLER.md`).
+- Ali akıcı hareket sistemi: `Belgeler/ALI_HAREKET.md` (menü: Son Cephe/Ali).
 
 > **Önemli:** Bu proje Unity Editor'ün olmadığı bir ortamda hazırlandı. Kodlar derleyici ile doğrulandı,
 > ama sahne, prefab ve Animator dosyaları **Unity'yi ilk açtığınızda otomatik kurulum ile oluşturulur**.
