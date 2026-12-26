@@ -55,7 +55,7 @@ export function kapiKur(C) {
   const P = { get K() { return K; }, get hazir() { return hazir; }, get secili() { return secili; }, olcu, get IM() { return IM; } };
   // ---- çarpışma kutuları
   const kapat = b => { b.y0 = -1e5 - 1; b.h = -1e5; }, kutuYaz = (k, d) => { const L = d < 0 ? [] : kutular(k, d); k.B.forEach((b, i) => { const q = L[i]; if (!q) return kapat(b); b.x0 = q[0]; b.x1 = q[1]; b.z0 = q[2]; b.z1 = q[3]; b.y0 = q[4]; b.h = q[5]; }); };
-  function kur(T) { { const l = T && kapiListe(T); K = l ? l.K : arenaKapi(); EV = l ? l.E : []; } const kutu = []; for (const [i, k] of K.entries()) { k.i = i; k.d = k.sd = k.ilk; k.a = null; k.B = Array.from({ length: k.iki ? 2 : 1 }, () => ({ mat: k.ce === 2 ? 'metal' : 'tahta', kapi: 1 })); const r = k.w + .2, c = Math.floor(k.x / HK) * 4096 + Math.floor(k.z / HK); let a = izg.get(c); if (!a) izg.set(c, a = []); a.push(k);
+  function kur(T) { { const l = T && kapiListe(T); K = l ? l.K : arenaKapi(); EV = l ? l.E : []; } const kutu = []; for (const [i, k] of K.entries()) { k.i = i; k.d = k.sd = k.ilk; k.a = null; k.B = Array.from({ length: k.iki ? 2 : 1 }, () => ({ mat: k.ce === 2 ? 'metal' : 'tahta', kapi: 1, kapiNo: i })); const r = k.w + .2, c = Math.floor(k.x / HK) * 4096 + Math.floor(k.z / HK); let a = izg.get(c); if (!a) izg.set(c, a = []); a.push(k);
       for (const b of k.B) { b.x0 = k.x - r; b.x1 = k.x + r; b.z0 = k.z - r; b.z1 = k.z + r; if (k.ilk !== 3) kutu.push(b); } } sil = C.akis(kutu, []); /* ızgaraya, kanadın gidebileceği bütün yer kadar alanla girer; sonra gerçek ölçüsü yazılır */ for (const k of K) kutuYaz(k, k.d); }
   const yakinda = (x, z, r, f) => { for (let a = Math.floor((x - r) / HK); a <= Math.floor((x + r) / HK); a++) for (let b = Math.floor((z - r) / HK); b <= Math.floor((z + r) / HK); b++) { const L = izg.get(a * 4096 + b); if (L) for (const k of L) f(k); } };
   // ---- maç başı: ganimet dağıtıldıktan sonra çağrılır (yerdeki eşyanın yeri sunucuyla aynı kalsın)
@@ -87,14 +87,29 @@ export function kapiKur(C) {
     olcu.cizilen = 0; for (const m of IM) { const n = say[m.tur]; m.count = n; m.visible = n > 0; olcu.cizilen += n; if (n) { for (const [a, b] of [[m.instanceMatrix, 16], [m.instanceColor, 3], [m.geometry.attributes.bolu, 1]]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, n * b); a.needsUpdate = true; } } } olcu.kur = performance.now() - t0; }
   const dondu = c => { if (!kon0) return true; const e = c.matrixWorld.elements; return kon0[0] * e[8] + kon0[1] * e[9] + kon0[2] * e[10] < .9925 || kon0[3] * e[4] + kon0[4] * e[5] + kon0[5] * e[6] < .9925 || Math.abs(c.fov - kon0[6]) > 5; };
   // ---- hareket
-  function degis(k, d, kim) { if (k.d === d && !k.a) return; const o0 = aci(k); k.d = d; k.a = { o: o0, o0, o1: acikla(d), t: 0 }; kutuYaz(k, -1); if (!don.includes(k)) don.push(k); k.md = -1; if (k.ym?.tur === 4) kirli = true; /* uzaktaki düz kapı dönerken tam modele geçer */ const m = { x: k.x, y: k.y + 1, z: k.z }, ben = kim === 'ben'; C.play(`kapi_${k.ce === 2 ? 'metal' : 'ahsap'}_${d ? 'ac' : 'kapa'}`, ben ? null : m, (ben ? .55 : .95) * (k.ce === 2 ? .9 : 1), .94 + Math.random() * .12, 34, { ref: 3, grup: 'adim' });
+  P.mermi = (i, o, yon) => {
+    const k = K[i], m = C.MC();
+    if (!k || k.d === 3 || C.harita() !== 'ada') return;
+    if (m.acik) m.m({ k: 'kapi', i, d: 3, x: o.x, y: o.y, zz: o.z, a: yon.x, b: yon.y, c: yon.z });
+    else degis(k, 3, 'ben');
+  };
+  function degis(k, d, kim) {
+    if (k.d === 3) return;
+    if (d === 3) {
+      k.d = k.sd = 3; k.a = null; kirli = true; kutuYaz(k, 3);
+      don = don.filter(q => q !== k); bekT.delete(k.i);
+      if (secili === k.i) secili = -1;
+      C.play('carpma', { x: k.x, y: k.y + 1, z: k.z }, .55);
+      return;
+    }
+    if (k.d === d && !k.a) return; const o0 = aci(k); k.d = d; k.a = { o: o0, o0, o1: acikla(d), t: 0 }; kutuYaz(k, -1); if (!don.includes(k)) don.push(k); k.md = -1; if (k.ym?.tur === 4) kirli = true; /* uzaktaki düz kapı dönerken tam modele geçer */ const m = { x: k.x, y: k.y + 1, z: k.z }, ben = kim === 'ben'; C.play(`kapi_${k.ce === 2 ? 'metal' : 'ahsap'}_${d ? 'ac' : 'kapa'}`, ben ? null : m, (ben ? .55 : .95) * (k.ce === 2 ? .9 : 1), .94 + Math.random() * .12, 34, { ref: 3, grup: 'adim' });
     if (!ben) { const M = C.MC(); if (!(M.acik && kim >= 0 && M.K?.[kim]?.tk === M.B?.tk)) C.GOS()?.iz('adim', m, { zid: 'kapi' + k.i }); } } // başkasının açtığı kapı: ayak izi kuralı (10 m içinde, aynı kat hizası)
-  P.ag = m => { if (!hazir) { if (bek.length < 500) bek.push(m); return; } if (m.s) return yukle({}); const ben = C.MC().B?.ben; for (const [i, d, by] of m.L || []) { const k = K[i]; if (!k || k.ilk > 2 || !(d >= 0 && d < 3)) continue; k.sd = d; bekT.delete(i); if (k.d !== d) degis(k, d, by === ben && by != null ? 'ben' : by ?? -1); } };
+  P.ag = m => { if (!hazir) { if (bek.length < 500) bek.push(m); return; } if (m.s) return yukle({}); const ben = C.MC().B?.ben; for (const [i, d, by] of m.L || []) { const k = K[i]; if (!k || k.ilk > 2 || !(d >= 0 && d <= 3)) continue; k.sd = d; bekT.delete(i); if (k.d !== d) degis(k, d, by === ben && by != null ? 'ben' : by ?? -1); } };
   // istek: kendi ekranında hemen döner; sunucu varsa sonucu beklenir
-  function iste(k, d, oto) { const M = C.MC(), p = C.player(); if (!d && [p, ...(M.acik ? [] : C.botlar())].some(u => u && (u === p || u.alive) && arada(k, u.pos.x, u.pos.y, u.pos.z))) { if (!oto) C.msg('Kapının ağzı dolu', 1.2); return false; } degis(k, d, 'ben'); if (M.acik) { M.m({ k: 'kapi', i: k.i, d }); bekT.set(k.i, performance.now()); } else k.sd = d; return true; }
+  function iste(k, d, oto) { if (k.d === 3) return; const M = C.MC(), p = C.player(); if (!d && [p, ...(M.acik ? [] : C.botlar())].some(u => u && (u === p || u.alive) && arada(k, u.pos.x, u.pos.y, u.pos.z))) { if (!oto) C.msg('Kapının ağzı dolu', 1.2); return false; } degis(k, d, 'ben'); if (M.acik) { M.m({ k: 'kapi', i: k.i, d }); bekT.set(k.i, performance.now()); } else k.sd = d; return true; }
   const uygun = p => !!p && p.alive && !p.downed && !p.vehicle && !p.climb && !p.su && p.state === 'ground' && C.state() === 'game';
   // ---- en yakın kapı ve düğme
-  function sec(p) { secili = -1; cev = []; if (!hazir || !uygun(p)) return; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), x = p.pos.x, y = p.pos.y, z = p.pos.z; let en = 1e9; yakinda(x, z, 7, k => { const dx = k.x - x, dz = k.z - z, d = Math.hypot(dx, dz); if (d > 7 || Math.abs(k.yb - y) > 1.5) return; cev.push(k); if (k.ilk > 2) return; let q = d; if (k.d && !k.a) for (const b of k.B) q = Math.min(q, Math.hypot((b.x0 + b.x1) / 2 - x, (b.z0 + b.z1) / 2 - z)); /* açık kanadın yanından da kapatılır */ if (q > UZAT + (k.iki ? .5 : 0)) return; const bak = (dx * fx + dz * fz) / (d || 1); if (bak < .25 && d > .95) return; const s = d + (1 - bak) * 1.1; if (s < en) { en = s; secili = k.i; } }); }
+  function sec(p) { secili = -1; cev = []; if (!hazir || !uygun(p)) return; const fx = -Math.sin(p.yaw), fz = -Math.cos(p.yaw), x = p.pos.x, y = p.pos.y, z = p.pos.z; let en = 1e9; yakinda(x, z, 7, k => { const dx = k.x - x, dz = k.z - z, d = Math.hypot(dx, dz); if (d > 7 || Math.abs(k.yb - y) > 1.5) return; if (k.d === 3) return; cev.push(k); if (k.ilk > 2) return; let q = d; if (k.d && !k.a) for (const b of k.B) q = Math.min(q, Math.hypot((b.x0 + b.x1) / 2 - x, (b.z0 + b.z1) / 2 - z)); /* açık kanadın yanından da kapatılır */ if (q > UZAT + (k.iki ? .5 : 0)) return; const bak = (dx * fx + dz * fz) / (d || 1); if (bak < .25 && d > .95) return; const s = d + (1 - bak) * 1.1; if (s < en) { en = s; secili = k.i; } }); }
   const IKON = { ac: '<path d="M10 43V7h18v36M6 43h36" stroke-width="3.4"/><path d="M28 7l11 5v31l-11-3" stroke-width="3.4"/><circle cx="32.500" cy="26" r="2.200" fill="currentColor" stroke="none"/>', kapa: '<path d="M12 43V6h24v37M6 43h36" stroke-width="3.4"/><circle cx="30.500" cy="25" r="2.200" fill="currentColor" stroke="none"/><path d="M17 12h14v8H17z" stroke-width="2.200"/>' };
   function dugmeYaz(t) { if (t === eT) return; const b = C.$('bUse'), s = b?.querySelector('svg'), y = C.$('bUseT'); if (!s || !y) return; onc ??= { i: s.innerHTML, t: y.textContent }; eT = t; b.classList.toggle('kapi', !!t); s.innerHTML = t ? IKON[t] : onc.i; y.textContent = t ? t === 'ac' ? 'Kapıyı aç' : 'Kapat' : onc.t; if (t) b.setAttribute('aria-label', t === 'ac' ? 'Kapıyı aç' : 'Kapıyı kapat'); else b.removeAttribute('aria-label'); }
   // updateHud çağırır: araç yakınsa düğme aracındır, değilse kapının. true: düğme görünsün

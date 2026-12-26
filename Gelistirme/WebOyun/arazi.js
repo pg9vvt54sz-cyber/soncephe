@@ -61,7 +61,16 @@ export function araziAc(J, buf) {
   // arazi ışını: yüksekliğe göre adımlar, sonra ikiye bölme
   const isin = SP ? SP.isin : (ox, oy, oz, dx, dy, dz, en) => { const fark = t => { const x = ox + dx * t, z = oz + dz * t, y = oy + dy * t; if (TN) { const q = tunAlt(x, z, y); if (q !== null) return y - q; } let g = zem(x, z); if (KOP.length) { const k = kopruY(x, z); if (k > g && y < k && y > k - .8) return -.01; } return y - g; }; let t = 0, f = fark(0), on = 0; if (f < 0) return f > -.6 ? en : 0; while (t < en) { if (dy >= 0 && oy + dy * t > J.ENY) return en; on = t; t += Math.max(.5, f * .55); if (t > en) t = en; f = fark(t); if (f < 0) { let a = on, b = t; for (let i = 0; i < 9; i++) { const m = (a + b) / 2; if (fark(m) < 0) b = m; else a = m; } return b; } if (t >= en) return en; } return en; };
   // ağaç, çalı, kaya: f(tür, x, z, dönüş, ölçek)
-  const doga = (ci, cj, f) => { if (ci < 0 || cj < 0 || ci >= DN || cj >= DN) return; const q = cj * DN + ci, x0 = ci * DOG - Y, z0 = cj * DOG - Y; for (let i = say[q]; i < say[q + 1]; i++) f(T[2][i] & 7, x0 + T[0][i] / 4, z0 + T[1][i] / 4, (T[2][i] >> 3) * PI / 16, T[3][i] / 64); };
+  // Aynı süzgeç görünür ağaçları ve sunucu çarpışmasını birlikte kaldırır.
+  const kopruYakin = (x, z) => KOP.some(k => {
+    const dx = x - k.ax, dz = z - k.az, t = dx * k.ux + dz * k.uz;
+    return t >= -4 && t <= k.L + 4 && Math.abs(dz * k.ux - dx * k.uz) < 7;
+  });
+  const doga = (ci, cj, f) => { if (ci < 0 || cj < 0 || ci >= DN || cj >= DN) return; const q = cj * DN + ci, x0 = ci * DOG - Y, z0 = cj * DOG - Y; for (let i = say[q]; i < say[q + 1]; i++) {
+      const x = x0 + T[0][i] / 4, z = z0 + T[1][i] / 4;
+      if (J.ad === 'ada' && kopruYakin(x, z)) continue;
+      f(T[2][i] & 7, x, z, (T[2][i] >> 3) * PI / 16, T[3][i] / 64);
+    } };
   // tür 5: siper kayası (insan boyundan yüksek). Tabanı yamaçta boşlukta kalmasın diye dört yanının en alçağına oturur.
   const buyukKaya = (x, z, s) => { const K = J.KAYAB[kar(x * 4, z * 4, 9) * J.KAYAB.length | 0], r = (K.x + K.z) * s * .2; return { K, y: Math.min(al(x + r, z), al(x - r, z), al(x, z + r), al(x, z - r)) - .06 * s }; };
   const kayaNo = (x, z) => kar(x * 4, z * 4, 4) * J.KAYA.length | 0;

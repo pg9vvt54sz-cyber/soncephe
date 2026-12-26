@@ -25,17 +25,24 @@ class Kapilar {
           if (ax < 1e-8) { if (ox < q[0] || ox > q[1]) continue; } else { let a = (q[0] - ox) / dx, c = (q[1] - ox) / dx; if (a > c) { const w = a; a = c; c = w; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue; }
           if (az < 1e-8) { if (oz < q[2] || oz > q[3]) continue; } else { let a = (q[2] - oz) / dz, c = (q[3] - oz) / dz; if (a > c) { const w = a; a = c; c = w; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue; }
           if (Math.abs(dy) < 1e-8) { if (oy < q[4] || oy > q[5]) continue; } else { let a = (q[4] - oy) / dy, c = (q[5] - oy) / dy; if (a > c) { const w = a; a = c; c = w; } if (a > t0) t0 = a; if (c < t1) t1 = c; if (t0 > t1) continue; }
-          if (t0 < en) { en = t0; this.vuran = q; } } }
+          if (t0 < en) { en = t0; this.vuran = q; this.vurulan = k; } } }
       if (tmx < tmz) { tc = tmx; tmx += tdx; gx += sx; } else { tc = tmz; tmz += tdz; gz += sz; } if (tc === Infinity) break; } return en; }
   yanda(x, z, r, f) { const izg = this.s.izg; for (let a = Math.floor((x - r) / HK); a <= Math.floor((x + r) / HK); a++) for (let b = Math.floor((z - r) / HK); b <= Math.floor((z + r) / HK); b++) { const L = izg.get(cell(a, b)); if (L) for (const k of L) if (f(k)) return k; } return null; }
   it(p, r, y) { if (!say(p.x) || !say(p.z)) return; const now = Date.now(); this.yanda(p.x, p.z, r, k => { if (Math.abs(k.x - p.x) > 3 || Math.abs(k.z - p.z) > 3 || y > k.y + k.h - .3 || y + 1.6 < k.yb) return; const Q = this.kutu(k, now); if (Q) for (const q of Q) { const cx = sin(p.x, q[0], q[1]), cz = sin(p.z, q[2], q[3]), dx = p.x - cx, dz = p.z - cz, d2 = dx * dx + dz * dz; if (d2 >= r * r) continue; if (d2 > 1e-6) { const d = Math.sqrt(d2); p.x = cx + dx / d * r; p.z = cz + dz / d * r; } else { const l = p.x - q[0], o = q[1] - p.x, t = p.z - q[2], u = q[3] - p.z, m = Math.min(l, o, t, u); if (m === l) p.x = q[0] - r; else if (m === o) p.x = q[1] + r; else if (m === t) p.z = q[2] - r; else p.z = q[3] + r; } } }); }
   engel(x, z, r, y) { const now = Date.now(); return !!this.yanda(x, z, r, k => { const Q = this.kutu(k, now); return !!Q && Q.some(q => q[5] > y + .12 && q[4] <= y + .7 && x > q[0] - r && x < q[1] + r && z > q[2] - r && z < q[3] + r); }); }
   // ---- durum
-  ayarla(k, d, kim, now = Date.now()) { if (this.d[k.i] === d) return; this.d[k.i] = d; this.t.set(k.i, now); if (d === k.ilk) this.degisen.delete(k.i); else this.degisen.add(k.i); this.yay.push([k.i, d, kim]); }
+  ayarla(k, d, kim, now = Date.now()) { if (this.d[k.i] === 3 || this.d[k.i] === d) return; this.d[k.i] = d; this.t.set(k.i, now); if (d === k.ilk) this.degisen.delete(k.i); else this.degisen.add(k.i); this.yay.push([k.i, d, kim]); }
   bosalt() { if (this.yay.length) { const M = this.M; /* kapıyı kimin açtığını yalnız kendi takımı öğrenir: yoksa hile yazılımı bütün haritadaki oyuncuların yerini kapılardan okurdu */ for (const [i, d, kim] of this.yay) { const b = M.birim[kim]; if (b && !b.bot) for (const q of M.takim[b.tk]?.uye || []) if (!q.bot && q.conn) M.yolla(q, { k: 'kp', L: [[i, d, kim]] }); } M.herkes({ k: 'kp', L: this.yay.map(([i, d]) => [i, d, -1]) }); this.yay = []; } if (this.t.size > 400) { const n = Date.now(); for (const [i, t] of this.t) if (n - t > 5000) this.t.delete(i); } } // her adımda bir kez, tek ileti
   bilgi() { const d = []; for (const i of this.degisen) d.push(i, this.d[i]); return { n: this.s.n, h: this.s.h, d }; }
   sifirla() { if (!this.degisen.size && !this.yay.length) return; for (const i of this.degisen) this.d[i] = this.s.K[i].ilk; this.degisen.clear(); this.t.clear(); this.yay = []; this.M.herkes({ k: 'kp', s: 1 }); }
   // oyuncu isteği: { i, d }
+  mermi(m, menzil, now) {
+    const k = this.s.K[m.i];
+    if (!Number.isInteger(m.i) || !k || k.ilk > 2 || this.d[k.i] === 3) return;
+    const engel = this.H.duz.isin(m.x, m.y, m.zz, m.a, m.b, m.c, menzil);
+    const t = this.isin(m.x, m.y, m.zz, m.a, m.b, m.c, engel);
+    if (t < engel && this.vurulan === k) this.ayarla(k, 3, -1, now);
+  }
   mesaj(u, m, now) { const k = Number.isInteger(m.i) ? this.s.K[m.i] : null; if (!k || k.ilk > 2) return; const red = () => this.M.yolla(u, { k: 'kp', L: [[k.i, this.d[k.i], -1]] }); if (m.d !== 0 && m.d !== 1 && m.d !== 2) return; if (now - (u.kpP || 0) > 5000) { u.kpP = now; u.kpS = 0; } if (++u.kpS > 40) return; // 5 sn'de 40 istekten fazlası yanıtsız
     if (!u.al || u.dn || u.durum !== 3 || u.vh >= 0 || Math.hypot(u.x - k.x, u.z - k.z) > UZAK + (k.iki ? .8 : 0) || Math.abs(u.y - k.yb) > 2.4 || now - (u.kpT || 0) < 110 || now - (this.t.get(k.i) || 0) < 200) return red(); if (this.d[k.i] === m.d) return red(); if (!m.d && this.M.birim.some(b => b.al && b.durum === 3 && b !== u && KV.arada(k, b.x, b.y, b.z))) return red(); u.kpT = now; this.ayarla(k, m.d, u.i, now); }
   // eski istemci kapalı kapıdan yürüyüp geçerse (kapıyı bilmez) kapı açılır; yeni istemcide de kopuk durum böyle düzelir

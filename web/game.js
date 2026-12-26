@@ -780,6 +780,7 @@ function shoot(shooter, origin, dir, gun, spreadMul = 1, tracerFrom = null) {
   const hd = EGT.acik ? EGT.isin(origin, dir, best) : null; if (hd) { best = hd.t; hitU = null; } // eğitim alanının hedefleri
   let helmetCut = 1;
   const end = origin.clone().addScaledVector(dir, best);
+  if (wb.b?.kapi && best === wb.t && !hitU && (shooter === player || !MC.acik)) KAPI.mermi(wb.b.kapiNo, origin, dir);
   if (shooter === player || origin.distanceTo(camera.position) < 170) tracer(tracerFrom || origin, end, shooter.gun, DS.silahDesen(shooter.rig?.ds, gun)); if (CAM.acik && (shooter === player || !MC.acik)) CAM.mermi(origin, end, shooter === player);
   if (hitU && MC.acik) { impact(end, sahada() ? 'et' : 'beton'); if (shooter === player && sahada()) MC.vur(hitU, origin, dir, head); }
   else if (hitU) { const dmg = g.dmg * (head ? 2.2 : 1) * (shooter.team === 'dusman' && hitU.team === 'oyuncu' ? 0.21 : 1);
@@ -824,7 +825,21 @@ let lootNo = 0, lootCanli = false; const yeniId = () => (lootCanli ? (TAK.no(NET
 function spawnLoot(kind, x, z, y = 0, n = 1, id = null, tembel = 0) { kind = yerelAd(kind); const uzak = id != null; id ??= yeniId(); if (MC.acik && lootCanli && !uzak && z < BEK_Z) return void MC.m({ k: 'at', e: agAd(kind), n, x, y, z }); if (lootCanli && !uzak && z < BEK_Z) TAK.olay('dr', kind, x, z, y, n, id); const w = kind.startsWith('w_'); if (w && !ASSETS[kind.slice(2)]) return; const l = { m: yerTut(x, y, z), kind, n: w ? 1 : n, id, tembel }; loot.push(l); if (!tembel) lootKur(l); }
 // Maç başındaki binlerce eşyanın modeli yalnız yaklaşınca kurulur, uzaklaşınca silinir (telefon belleği ve çizim sayısı)
 const yerTut = (x, y, z) => ({ yok: 1, position: new V3(x, y, z), rotation: { y: 0 }, userData: {} }), _ls = {};
-function lootKur(l) { const { x, y, z } = l.m.position, w = l.kind.startsWith('w_'), ad = l.kind.slice(2); let m; if (w) { m = (_ls[ad] ||= normalized(ad)).clone(); DR.tak(m, ad, 'kirmizi', false, false, true); m.rotation.set(0, rand(0, 6.28), Math.PI / 2, 'YXZ'); m.position.set(x, y + 0.012 - SILAH[ad].kutu[0][0], z); m.userData = { yerde: 1 }; } else { m = lootModel(l.kind); m.position.set(x, y, z); m.rotation.y = l.donus ??= rand(0, 6.28); } if (l.masa) { m.rotation.y = l.aci || 0; if (!w) m.children[0].position.y -= .004; else m.position.y -= .012; scene.add(m); l.m = m; return; } m.userData.zy = y; scene.add(m); l.m = m; }
+const adaAlt = new Map();
+function lootKur(l) { const { x, z } = l.m.position;
+  // Yakına gelince akıştaki kat/rampa verisini kullan. Üst kattaki eşyayı araziye indirme.
+  const hamY = l.m.position.y, ada = dunyaAd === 'ada' && !l.masa && z < BEK_Z;
+  const kat = ada ? groundAt(x, z, hamY - .34) : hamY;
+  const y = ada && kat >= hamY - 2.4 ? kat : hamY, w = l.kind.startsWith('w_'), ad = l.kind.slice(2); let m; if (w) { m = (_ls[ad] ||= normalized(ad)).clone(); DR.tak(m, ad, 'kirmizi', false, false, true); m.rotation.set(0, rand(0, 6.28), Math.PI / 2, 'YXZ'); m.position.set(x, y + 0.012 - SILAH[ad].kutu[0][0], z); m.userData = { yerde: 1 }; } else { m = lootModel(l.kind); m.position.set(x, y, z); m.rotation.y = l.donus ??= rand(0, 6.28); } if (l.masa) { m.rotation.y = l.aci || 0; if (!w) m.children[0].position.y -= .004; else m.position.y -= .012; scene.add(m); l.m = m; return; } if (ada) {
+    // Düşey eksendeki dönüş taban yüksekliğini değiştirmez. Modeli bir kez ölç.
+    let alt = adaAlt.get(l.kind);
+    if (alt === undefined) {
+      alt = new THREE.Box3().setFromObject(m, true).min.y - m.position.y;
+      if (Number.isFinite(alt)) adaAlt.set(l.kind, alt);
+    }
+    if (Number.isFinite(alt)) m.position.y = y + .004 - alt;
+  }
+  m.userData.zy = hamY; scene.add(m); l.m = m; }
 function lootBirak(l) { if (l.masa) { const [x, y, z] = l.yer; lootSil(l); l.m = yerTut(x, y, z); return; } const p = l.m.position; lootSil(l); l.m = yerTut(p.x, l.m.userData.zy, p.z); }
 const lootAlindi = l => { if (lootCanli && l.id != null) TAK.olay('al', String(l.id)); };
 let alSay = 0; const esyaCikar = l => { alSay++; if (l.masa) return YERDE.alindi(l); lootAlindi(l); YERDE.alindi(l); if (l.sandik) return; lootSil(l); loot.splice(loot.indexOf(l), 1); }; // sandık eşyasını sandık kendi listesinden düşer
@@ -1133,7 +1148,7 @@ async function startMatch() { const yerel = HARITALAR[haritaTemiz(settings.harit
     spawnBotAt(x, z); }
   // araçlar
   ARAC.temizle();
-  if (EGT.acik) EGT.araclar(); else if (!B) for (const [n, x, z, y] of [['ZirhliArac', sx + 8, sz - 6, 0.3], ...SEHIR.ARAC_YER]) {
+  if (EGT.acik) EGT.araclar(); else if (!B) for (const [n, x, z, y] of [[dunyaAd === 'ada' ? 'Uaz' : 'ZirhliArac', sx + 8, sz - 6, 0.3], ...SEHIR.ARAC_YER]) {
     const p = new V3(x, 0, z); let tries = 0; if (buyukH && SEHIR.suda(x, z)) continue; while (blocked(p.x, p.z, 3) && tries++ < 30) { p.x += rr(-6, 6); p.z += rr(-6, 6); } vehicles.push(new Vehicle(n, p.x, p.z, y)); }
   // yağma
   for (const l of loot) lootSil(l); loot.length = 0; yerSilBosalt(); SANDIK.temizle(); EFEKT.temizle();
