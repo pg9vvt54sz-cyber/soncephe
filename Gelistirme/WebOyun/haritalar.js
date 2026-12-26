@@ -5,6 +5,7 @@ import * as M0 from './sehir.js';
 import { buyukHarita } from './buyuk.js';
 import * as M2 from './arena.js';
 import * as M3 from './ambar.js';
+import * as M4 from './egitim.js';
 const B2 = buyukHarita('canakkale', null); B2.INIS = [[-397,-772,0.58],[-544,-178,0.86],[-590,494,1.89],[-231,802,3.07],[547,367,-1.8],[653,-723,-0.55],[81,-393,-0.02],[690,-117,-1.48],[-26,289,2.72],[-135,-91,1.48],[239,175,-1.81],[239,548,-2.59]]; // sunucuda aynı liste canakkale.json'dan okunur
 // Yıkık Şehir ve Yeşil Vadi sürüm 55'te uygulamadan çıktı; eski maç kayıtlarındaki adları sayfalar.js › HAD'de
 export const HARITALAR = {
@@ -13,6 +14,8 @@ export const HARITALAR = {
   arena: { m: M2, ad: 'Kum Kale', boy: '8’e 8', kisa: '8 el, 4. elden sonra takımlar yer değiştirir · bütün silahlar ücretsiz', acik: '8’e 8 · 8 el · bütün silahlar ücretsiz · 4. elden sonra takımlar yer değiştirir', img: 'img/harita_arena.jpg', WORLD: M2.WORLD, HALFZ: M2.HALFZ, sis: 1.2, gunduz: 1, bolge: 0, temiz: 1, dis: 0, arena: 1, yukle: 'Kum Kale',
     haric: ['Kopek', 'Harabe_Apt_1', 'Harabe_Apt_2', 'Harabe_Apt_3', 'Harabe_Ev_1', 'Tugla_Bina_1', 'Depo_Tripo_1', 'Su_Kulesi_1', 'Ucak_Enkaz_1', 'Tank_Enkaz_1', 'PatlamisAraba', 'Kamyon_Enkaz_1', 'Otobus_Enkaz_1', 'Helikopter_Enkaz_1', 'Ucak_Parca_1', 'Kum_Torbasi_Siper_1', 'ZirhliArac', 'Toros', 'Uaz', 'UazKabak', 'UazUzay', 'HiperAraba', 'Motosiklet', 'NakliyeUcagi', 'Helikopter', 'KucukUcak', 'Traktor', 'SiperTanki', 'Uzak', 'Ganimet_Sandigi', ...['Agac', 'Askeri', 'Bitki', 'Doga', 'Esya', 'Mobilya', 'Sokak', 'Yikinti'].map(k => 'Kit_' + k)] } };
 HARITALAR.ambar = { ...HARITALAR.arena, m: M3, ad: 'Ambar', boy: '4’e 4', kisa: 'Silahlar masalarda, AWM ortada · ölen yeniden doğar · 30 öldürmeye ulaşan kazanır', acik: '4’e 4 · küçük kapalı ambar · ölünce yeniden doğulur · 30 öldürmeye ulaşan takım kazanır', img: 'img/harita_ambar.jpg', WORLD: M3.WORLD, HALFZ: M3.HALFZ, sis: 1.6, zemin: '#23282b', yukle: 'Ambar' };
+// (88) Eğitim Alanı: yerel = sunucusuz ve tek kişilik; bütün araçlar, silahlar, malzemeler ve hedefler
+HARITALAR.egitim = { m: M4, ad: 'Eğitim Alanı', yerel: 1, ek: M4.ek, boy: 'Tek kişilik', kisa: 'Bütün silahlar, malzemeler ve araçlar · atış poligonu, sürüş yolu, uçak pisti', acik: 'Tek kişilik · bütün silahlar ve araçlar · atış poligonu', img: 'img/harita_egitim.jpg', WORLD: M4.WORLD, HALFZ: M4.HALFZ, sis: 2.2, gunduz: 1, bolge: 0, temiz: 1, dis: 0, zemin: '#5f7446', yukle: 'Eğitim Alanı', haric: [...new Set([...HARITALAR.canakkale.haric, 'NakliyeUcagi', 'Kit_Doga'])] };
 let A = 'canakkale';
 export const haritaTemiz = a => typeof a === 'string' && Object.hasOwn(HARITALAR, a) ? a : 'canakkale';
 export const haritaSecili = a => { const h = haritaTemiz(a); return HARITALAR[h].gizli ? 'canakkale' : h; }; // ayarda kalan eski harita yenisine döner

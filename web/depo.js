@@ -6,7 +6,7 @@ import { PAKET, PK, paketleri, model } from './paketler.js';
 export { PAKET, paketleri };
 const te = s => window.SC_KABUK?.pencere ? s.replace(/telefonu/g, 'bilgisayarı').replace(/Telefonda/g, 'Bilgisayarda') : s; // Windows uygulamasında "telefonunda" yazmasın
 const AD = 'soncephe-agir', mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
-const PKT = h => h === 'ambar' ? 'arena' : h; // Ambar, Kum Kale paketindeki dokuları kullanır
+const PKT = h => h === 'ambar' ? 'arena' : h === 'egitim' ? 'canakkale' : h; // Ambar, Kum Kale paketindeki dokuları kullanır
 export function depoKur(C) { // C: BOYUT, toast, onayla(baslik, evet, is), store, degisti(durum)
   const uyg = !!window.Capacitor || !!window.SC_KABUK, KB = window.SC_KABUK, tar = !uyg && 'caches' in window && 'serviceWorker' in navigator && isSecureContext && window.top === window && !!window.SC_VPS, KP = uyg && KB?.paket || null, var_ = tar || !!KP, YER = uyg ? te('telefonunda') : 'cihazında'; let L = null, BY = null, iniyor = null, dur = false, kes = null, eksikK = null; const DN = new Set(), dinle = () => { for (const f of DN) f(); C.ilerle?.(A); }; const D = {}, EK = {}, sifir = () => { for (const p of PK) { D[p] = { n: 0, t: 0, b: 0, tb: 0 }; EK[p] = []; } }; sifir();
   const boy = k => BY?.[k]?.[0] || C.BOYUT[model(k)] || C.DIGER, url = k => new URL(k, document.baseURI).href, tam = p => D[p].t > 0 && D[p].n >= D[p].t, hepsi = () => PK.every(tam);
