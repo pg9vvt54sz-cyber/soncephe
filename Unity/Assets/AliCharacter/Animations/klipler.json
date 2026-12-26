@@ -1,0 +1,1706 @@
+{
+"aciklama": "sure: sn, hiz: ayağın kaymadığı yer hızı (m/sn, 1.80 m Ali)",
+"klipler": [
+{
+"ad": "Ali_Idle",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 2.5,
+"hiz": 0.0,
+"kaynak": "Idle"
+},
+{
+"ad": "Ali_Walk_F",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.9667,
+"hiz": 1.724,
+"kaynak": "B_Yuru"
+},
+{
+"ad": "Ali_Walk_B",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 1.0667,
+"hiz": 0.92,
+"kaynak": "Ali_Walk_B"
+},
+{
+"ad": "Ali_Walk_L",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.9667,
+"hiz": 1.362,
+"kaynak": "Ali_Sol_B"
+},
+{
+"ad": "Ali_Walk_R",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.9667,
+"hiz": 1.362,
+"kaynak": "Ali_Sag_B"
+},
+{
+"ad": "Ali_Walk_FL",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.9667,
+"hiz": 1.724,
+"kaynak": "türetildi: Ali_Walk_F + kalça 42°"
+},
+{
+"ad": "Ali_Walk_FR",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.9667,
+"hiz": 1.724,
+"kaynak": "türetildi: Ali_Walk_F + kalça -42°"
+},
+{
+"ad": "Ali_Walk_BL",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 1.0667,
+"hiz": 0.92,
+"kaynak": "türetildi: Ali_Walk_B + kalça -42°"
+},
+{
+"ad": "Ali_Walk_BR",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 1.0667,
+"hiz": 0.92,
+"kaynak": "türetildi: Ali_Walk_B + kalça 42°"
+},
+{
+"ad": "Ali_Run_F",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.848,
+"kaynak": "Ali_SKos"
+},
+{
+"ad": "Ali_Run_B",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6333,
+"hiz": 3.355,
+"kaynak": "Run_B"
+},
+{
+"ad": "Ali_Run_L",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.0,
+"kaynak": "Ali_SolK_B"
+},
+{
+"ad": "Ali_Run_R",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.0,
+"kaynak": "Ali_SagK_B"
+},
+{
+"ad": "Ali_Run_FL",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.848,
+"kaynak": "türetildi: Ali_Run_F + kalça 42°"
+},
+{
+"ad": "Ali_Run_FR",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.848,
+"kaynak": "türetildi: Ali_Run_F + kalça -42°"
+},
+{
+"ad": "Ali_Run_BL",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6333,
+"hiz": 3.355,
+"kaynak": "türetildi: Ali_Run_B + kalça -42°"
+},
+{
+"ad": "Ali_Run_BR",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6333,
+"hiz": 3.355,
+"kaynak": "türetildi: Ali_Run_B + kalça 42°"
+},
+{
+"ad": "Ali_Sprint_F",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 5.637,
+"kaynak": "Ali_SDepar"
+},
+{
+"ad": "Ali_Run_Start",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.4333,
+"hiz": 0.0,
+"kaynak": "türetildi: durma → koşu"
+},
+{
+"ad": "Ali_Run_Stop",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.6333,
+"hiz": 0.0,
+"kaynak": "türetildi: koşu → durma"
+},
+{
+"ad": "Ali_Run_Turn180",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: koşarken dönüş"
+},
+{
+"ad": "Ali_Turn_L90",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Turn_R90",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Turn_L180",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Turn_R180",
+"kategori": "Unarmed",
+"dosya": "Animations/Unarmed/Ali_Unarmed.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Rifle_Idle",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 2.6,
+"hiz": 0.0,
+"kaynak": "türetildi: Fire_Rifle duruşu + nefes"
+},
+{
+"ad": "Ali_Rifle_Aim",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 2.6,
+"hiz": 0.0,
+"kaynak": "türetildi: Fire_Rifle duruşu, omuzda"
+},
+{
+"ad": "Ali_Rifle_Walk_F",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6667,
+"hiz": 2.466,
+"kaynak": "Ali_SYuru"
+},
+{
+"ad": "Ali_Rifle_Walk_B",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.334,
+"kaynak": "S_Geri"
+},
+{
+"ad": "Ali_Rifle_Walk_L",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.9,
+"hiz": 1.713,
+"kaynak": "S_Sol"
+},
+{
+"ad": "Ali_Rifle_Walk_R",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.9,
+"hiz": 1.713,
+"kaynak": "S_Sag"
+},
+{
+"ad": "Ali_Rifle_Walk_FL",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6667,
+"hiz": 2.466,
+"kaynak": "türetildi: Ali_Rifle_Walk_F + kalça 42°"
+},
+{
+"ad": "Ali_Rifle_Walk_FR",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6667,
+"hiz": 2.466,
+"kaynak": "türetildi: Ali_Rifle_Walk_F + kalça -42°"
+},
+{
+"ad": "Ali_Rifle_Walk_BL",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.334,
+"kaynak": "türetildi: Ali_Rifle_Walk_B + kalça -42°"
+},
+{
+"ad": "Ali_Rifle_Walk_BR",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.334,
+"kaynak": "türetildi: Ali_Rifle_Walk_B + kalça 42°"
+},
+{
+"ad": "Ali_Rifle_Run_F",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.848,
+"kaynak": "Ali_SIKos"
+},
+{
+"ad": "Ali_Rifle_Run_B",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6333,
+"hiz": 3.355,
+"kaynak": "Run_B"
+},
+{
+"ad": "Ali_Rifle_Run_L",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.0,
+"kaynak": "Ali_SolK"
+},
+{
+"ad": "Ali_Rifle_Run_R",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.0,
+"kaynak": "Ali_SagK"
+},
+{
+"ad": "Ali_Rifle_Run_FL",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.848,
+"kaynak": "türetildi: Ali_Rifle_Run_F + kalça 42°"
+},
+{
+"ad": "Ali_Rifle_Run_FR",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 4.848,
+"kaynak": "türetildi: Ali_Rifle_Run_F + kalça -42°"
+},
+{
+"ad": "Ali_Rifle_Run_BL",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6333,
+"hiz": 3.355,
+"kaynak": "türetildi: Ali_Rifle_Run_B + kalça -42°"
+},
+{
+"ad": "Ali_Rifle_Run_BR",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6333,
+"hiz": 3.355,
+"kaynak": "türetildi: Ali_Rifle_Run_B + kalça 42°"
+},
+{
+"ad": "Ali_Rifle_Sprint_F",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": true,
+"sure": 0.6,
+"hiz": 5.637,
+"kaynak": "Ali_SIDepar, silah aşağıda ve gövdeye yakın"
+},
+{
+"ad": "Ali_Rifle_Run_Start",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.4333,
+"hiz": 0.0,
+"kaynak": "türetildi: durma → koşu"
+},
+{
+"ad": "Ali_Rifle_Run_Stop",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.6333,
+"hiz": 0.0,
+"kaynak": "türetildi: koşu → durma"
+},
+{
+"ad": "Ali_Rifle_Run_Turn180",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: koşarken dönüş"
+},
+{
+"ad": "Ali_Rifle_Turn_L90",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Rifle_Turn_R90",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Rifle_Turn_L180",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Rifle_Turn_R180",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Rifle_Fire",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.2333,
+"hiz": 0.0,
+"kaynak": "türetildi: geri tepme"
+},
+{
+"ad": "Ali_Rifle_Reload",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 2.1667,
+"hiz": 0.0,
+"kaynak": "türetildi: ölçülmüş şarjör tutuşuyla el yolu"
+},
+{
+"ad": "Ali_Rifle_Reload_Empty",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 2.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: el yolu + kurma kolu"
+},
+{
+"ad": "Ali_Rifle_Equip",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.7667,
+"hiz": 0.0,
+"kaynak": "türetildi: sırt/bel → el"
+},
+{
+"ad": "Ali_Rifle_Holster",
+"kategori": "Rifle",
+"dosya": "Animations/Rifle/Ali_Rifle.fbx",
+"dongu": false,
+"sure": 0.7667,
+"hiz": 0.0,
+"kaynak": "türetildi: el → sırt/bel"
+},
+{
+"ad": "Ali_Pistol_Aim",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": true,
+"sure": 1.6667,
+"hiz": 0.0,
+"kaynak": "Pistol_Hold, eller M1911 ölçüsünde"
+},
+{
+"ad": "Ali_Pistol_Fire",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": false,
+"sure": 0.2333,
+"hiz": 0.0,
+"kaynak": "türetildi: geri tepme"
+},
+{
+"ad": "Ali_Pistol_Reload",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": false,
+"sure": 2.1667,
+"hiz": 0.0,
+"kaynak": "türetildi: şarjör el yolu"
+},
+{
+"ad": "Ali_Pistol_Reload_Empty",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": false,
+"sure": 2.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: şarjör + sürgü"
+},
+{
+"ad": "Ali_Pistol_Idle",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "türetildi: Pistol_Hold, aşağıda"
+},
+{
+"ad": "Ali_Pistol_Equip",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": false,
+"sure": 0.5667,
+"hiz": 0.0,
+"kaynak": "türetildi: sırt/bel → el"
+},
+{
+"ad": "Ali_Pistol_Holster",
+"kategori": "Pistol",
+"dosya": "Animations/Pistol/Ali_Pistol.fbx",
+"dongu": false,
+"sure": 0.5667,
+"hiz": 0.0,
+"kaynak": "türetildi: el → sırt/bel"
+},
+{
+"ad": "Ali_Knife_Slash",
+"kategori": "Melee",
+"dosya": "Animations/Melee/Ali_Melee.fbx",
+"dongu": false,
+"sure": 0.7333,
+"hiz": 0.0,
+"kaynak": "Knife_Slash_L"
+},
+{
+"ad": "Ali_Knife_Stab",
+"kategori": "Melee",
+"dosya": "Animations/Melee/Ali_Melee.fbx",
+"dongu": false,
+"sure": 0.7333,
+"hiz": 0.0,
+"kaynak": "Knife_Stab"
+},
+{
+"ad": "Ali_Knife_Attack",
+"kategori": "Melee",
+"dosya": "Animations/Melee/Ali_Melee.fbx",
+"dongu": false,
+"sure": 0.7333,
+"hiz": 0.0,
+"kaynak": "Knife_Attack"
+},
+{
+"ad": "Ali_Throw",
+"kategori": "Melee",
+"dosya": "Animations/Melee/Ali_Melee.fbx",
+"dongu": false,
+"sure": 1.3333,
+"hiz": 0.0,
+"kaynak": "Grenade_Throw"
+},
+{
+"ad": "Ali_Heal_Use",
+"kategori": "Interact",
+"dosya": "Animations/Interact/Ali_Interact.fbx",
+"dongu": false,
+"sure": 1.3333,
+"hiz": 0.0,
+"kaynak": "Heal_Use"
+},
+{
+"ad": "Ali_Pickup",
+"kategori": "Interact",
+"dosya": "Animations/Interact/Ali_Interact.fbx",
+"dongu": false,
+"sure": 0.8333,
+"hiz": 0.0,
+"kaynak": "Pickup"
+},
+{
+"ad": "Ali_Open",
+"kategori": "Interact",
+"dosya": "Animations/Interact/Ali_Interact.fbx",
+"dongu": false,
+"sure": 1.3667,
+"hiz": 0.0,
+"kaynak": "Loot_Open"
+},
+{
+"ad": "Ali_Interact",
+"kategori": "Interact",
+"dosya": "Animations/Interact/Ali_Interact.fbx",
+"dongu": false,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "Interact"
+},
+{
+"ad": "Ali_Inspect",
+"kategori": "Interact",
+"dosya": "Animations/Interact/Ali_Interact.fbx",
+"dongu": false,
+"sure": 3.2333,
+"hiz": 0.0,
+"kaynak": "Silah_Incele"
+},
+{
+"ad": "Ali_Crouch_Idle",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 2.6,
+"hiz": 0.0,
+"kaynak": "E_Bekle"
+},
+{
+"ad": "Ali_Crouch_Walk_F",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.203,
+"kaynak": "E_Yuru"
+},
+{
+"ad": "Ali_Crouch_Walk_B",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.334,
+"kaynak": "türetildi: S_Geri alçaltıldı"
+},
+{
+"ad": "Ali_Crouch_Walk_L",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 0.9,
+"hiz": 1.713,
+"kaynak": "türetildi: S_Sol alçaltıldı"
+},
+{
+"ad": "Ali_Crouch_Walk_R",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 0.9,
+"hiz": 1.713,
+"kaynak": "türetildi: S_Sag alçaltıldı"
+},
+{
+"ad": "Ali_Crouch_Walk_FL",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.203,
+"kaynak": "türetildi: Ali_Crouch_Walk_F + kalça 42°"
+},
+{
+"ad": "Ali_Crouch_Walk_FR",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.203,
+"kaynak": "türetildi: Ali_Crouch_Walk_F + kalça -42°"
+},
+{
+"ad": "Ali_Crouch_Walk_BL",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.334,
+"kaynak": "türetildi: Ali_Crouch_Walk_B + kalça -42°"
+},
+{
+"ad": "Ali_Crouch_Walk_BR",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.334,
+"kaynak": "türetildi: Ali_Crouch_Walk_B + kalça 42°"
+},
+{
+"ad": "Ali_Crouch_Aim",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "türetildi: E_Bekle + omuzda tüfek"
+},
+{
+"ad": "Ali_Crouch_Fire",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.2333,
+"hiz": 0.0,
+"kaynak": "türetildi: geri tepme"
+},
+{
+"ad": "Ali_Crouch_Reload",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 2.1667,
+"hiz": 0.0,
+"kaynak": "türetildi: şarjör el yolu"
+},
+{
+"ad": "Ali_Crouch_Pickup",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.7667,
+"hiz": 0.0,
+"kaynak": "türetildi: E_Bekle + el IK"
+},
+{
+"ad": "Ali_Crouch_Turn_L90",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Crouch_Turn_R90",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.7,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Crouch_Turn_L180",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Crouch_Turn_R180",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "türetildi: yerinde dönüş, ayak IK"
+},
+{
+"ad": "Ali_Stand_To_Crouch",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.3333,
+"hiz": 0.0,
+"kaynak": "Egil_Gecis"
+},
+{
+"ad": "Ali_Crouch_To_Stand",
+"kategori": "Crouch",
+"dosya": "Animations/Crouch/Ali_Crouch.fbx",
+"dongu": false,
+"sure": 0.3667,
+"hiz": 0.0,
+"kaynak": "Kalk_Gecis"
+},
+{
+"ad": "Ali_Prone_Idle",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "Y_Bekle"
+},
+{
+"ad": "Ali_Prone_Crawl_F",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.2667,
+"hiz": 0.338,
+"kaynak": "Surun_Ileri"
+},
+{
+"ad": "Ali_Prone_Crawl_B",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 0.219,
+"kaynak": "Surun_Geri"
+},
+{
+"ad": "Ali_Prone_Crawl_L",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.2667,
+"hiz": 0.338,
+"kaynak": "türetildi: sürünme 58°"
+},
+{
+"ad": "Ali_Prone_Crawl_R",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.2667,
+"hiz": 0.338,
+"kaynak": "türetildi: sürünme -58°"
+},
+{
+"ad": "Ali_Prone_Crawl_FL",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.2667,
+"hiz": 0.338,
+"kaynak": "türetildi: sürünme 32°"
+},
+{
+"ad": "Ali_Prone_Crawl_FR",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.2667,
+"hiz": 0.338,
+"kaynak": "türetildi: sürünme -32°"
+},
+{
+"ad": "Ali_Prone_Crawl_BL",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 0.219,
+"kaynak": "türetildi: sürünme -32°"
+},
+{
+"ad": "Ali_Prone_Crawl_BR",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 0.219,
+"kaynak": "türetildi: sürünme 32°"
+},
+{
+"ad": "Ali_Prone_Crawl_Fast",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 1.4,
+"hiz": 0.426,
+"kaynak": "Ali_Prone_Crawl_F"
+},
+{
+"ad": "Ali_Prone_Aim",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "türetildi: Y_Bekle + tüfek"
+},
+{
+"ad": "Ali_Prone_Fire",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 0.2333,
+"hiz": 0.0,
+"kaynak": "türetildi: geri tepme"
+},
+{
+"ad": "Ali_Prone_Reload",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 2.1667,
+"hiz": 0.0,
+"kaynak": "türetildi: şarjör el yolu, dirsek yerde"
+},
+{
+"ad": "Ali_Prone_Pickup",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 0.7667,
+"hiz": 0.0,
+"kaynak": "türetildi: Y_Bekle + el IK"
+},
+{
+"ad": "Ali_Stand_To_Prone",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 0.7333,
+"hiz": 0.0,
+"kaynak": "Yat_Gecis"
+},
+{
+"ad": "Ali_Prone_To_Stand",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 0.7333,
+"hiz": 0.0,
+"kaynak": "türetildi: Yat_Gecis tersten"
+},
+{
+"ad": "Ali_Crouch_To_Prone",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 0.6,
+"hiz": 0.0,
+"kaynak": "türetildi: E_Bekle → Yat_Gecis"
+},
+{
+"ad": "Ali_Prone_To_Crouch",
+"kategori": "Prone",
+"dosya": "Animations/Prone/Ali_Prone.fbx",
+"dongu": false,
+"sure": 0.6,
+"hiz": 0.0,
+"kaynak": "türetildi: tersten"
+},
+{
+"ad": "Ali_Jump_Start",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 0.2667,
+"hiz": 0.0,
+"kaynak": "Ali_Zipla başı"
+},
+{
+"ad": "Ali_Jump_Air",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": true,
+"sure": 0.8,
+"hiz": 0.0,
+"kaynak": "Ali_Zipla havası"
+},
+{
+"ad": "Ali_Jump_Air_L",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": true,
+"sure": 0.8,
+"hiz": 0.0,
+"kaynak": "türetildi: hava duruşu eğik"
+},
+{
+"ad": "Ali_Jump_Air_R",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": true,
+"sure": 0.8,
+"hiz": 0.0,
+"kaynak": "türetildi: hava duruşu eğik"
+},
+{
+"ad": "Ali_Jump_Air_B",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": true,
+"sure": 0.8,
+"hiz": 0.0,
+"kaynak": "türetildi: hava duruşu eğik"
+},
+{
+"ad": "Ali_Jump_Run",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 0.5,
+"hiz": 0.0,
+"kaynak": "B_KosZipla"
+},
+{
+"ad": "Ali_Fall",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 0.0,
+"kaynak": "türetildi: S_Zipla"
+},
+{
+"ad": "Ali_Land_Light",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 0.5333,
+"hiz": 0.0,
+"kaynak": "Ali_Inis"
+},
+{
+"ad": "Ali_Land_Hard",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 1.2667,
+"hiz": 0.0,
+"kaynak": "Jump_Land"
+},
+{
+"ad": "Ali_Land_Roll",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 1.4667,
+"hiz": 0.0,
+"kaynak": "Roll"
+},
+{
+"ad": "Ali_Rifle_Jump_Air",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": true,
+"sure": 0.8,
+"hiz": 0.0,
+"kaynak": "türetildi: dizler bükük, tüfek gövdede"
+},
+{
+"ad": "Ali_Rifle_Jump_Start",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 0.2667,
+"hiz": 0.0,
+"kaynak": "türetildi: çöküp sıçrama"
+},
+{
+"ad": "Ali_Rifle_Land",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 0.4333,
+"hiz": 0.0,
+"kaynak": "türetildi: iniş"
+},
+{
+"ad": "Ali_Roll",
+"kategori": "Jump",
+"dosya": "Animations/Jump/Ali_Jump.fbx",
+"dongu": false,
+"sure": 0.9667,
+"hiz": 0.0,
+"kaynak": "Takla"
+},
+{
+"ad": "Ali_Vault",
+"kategori": "Vault",
+"dosya": "Animations/Vault/Ali_Vault.fbx",
+"dongu": false,
+"sure": 1.6667,
+"hiz": 0.0,
+"kaynak": "Ali_Atla"
+},
+{
+"ad": "Ali_Window",
+"kategori": "Vault",
+"dosya": "Animations/Vault/Ali_Vault.fbx",
+"dongu": false,
+"sure": 0.9,
+"hiz": 0.0,
+"kaynak": "Pencere_Gec"
+},
+{
+"ad": "Ali_Climb_Onto",
+"kategori": "Climb",
+"dosya": "Animations/Climb/Ali_Climb.fbx",
+"dongu": false,
+"sure": 1.1333,
+"hiz": 0.0,
+"kaynak": "Ali_Cik"
+},
+{
+"ad": "Ali_Climb_Wall",
+"kategori": "Climb",
+"dosya": "Animations/Climb/Ali_Climb.fbx",
+"dongu": false,
+"sure": 3.0,
+"hiz": 0.0,
+"kaynak": "Ali_Tirman"
+},
+{
+"ad": "Ali_Ledge_Up",
+"kategori": "Climb",
+"dosya": "Animations/Climb/Ali_Climb.fbx",
+"dongu": false,
+"sure": 1.6,
+"hiz": 0.0,
+"kaynak": "Kenar_Cik"
+},
+{
+"ad": "Ali_Climb_Low",
+"kategori": "Climb",
+"dosya": "Animations/Climb/Ali_Climb.fbx",
+"dongu": false,
+"sure": 0.6667,
+"hiz": 0.0,
+"kaynak": "Climb_1m"
+},
+{
+"ad": "Ali_Ladder",
+"kategori": "Climb",
+"dosya": "Animations/Climb/Ali_Climb.fbx",
+"dongu": true,
+"sure": 1.2333,
+"hiz": 0.0,
+"kaynak": "Merdiven_Tirman"
+},
+{
+"ad": "Ali_Hang_Idle",
+"kategori": "Climb",
+"dosya": "Animations/Climb/Ali_Climb.fbx",
+"dongu": true,
+"sure": 1.5,
+"hiz": 0.0,
+"kaynak": "türetildi: Kenar_Cik asılı kare, iki el kenarda"
+},
+{
+"ad": "Ali_Swim_F",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 1.931,
+"kaynak": "Swim_F"
+},
+{
+"ad": "Ali_Swim_Idle",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 3.3333,
+"hiz": 0.0,
+"kaynak": "Swim_Idle"
+},
+{
+"ad": "Ali_Swim_Fast",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 0.9,
+"hiz": 0.0,
+"kaynak": "türetildi: Swim_F hızlı"
+},
+{
+"ad": "Ali_Swim_B",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 1.8,
+"hiz": 0.0,
+"kaynak": "türetildi: Swim_F tersten, gövde dik"
+},
+{
+"ad": "Ali_Swim_L",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 1.931,
+"kaynak": "türetildi: Swim_F 50°"
+},
+{
+"ad": "Ali_Swim_R",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 1.931,
+"kaynak": "türetildi: Swim_F -50°"
+},
+{
+"ad": "Ali_Dive_Down",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 1.931,
+"kaynak": "türetildi: Swim_F aşağı 42°"
+},
+{
+"ad": "Ali_Dive_Up",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 1.3333,
+"hiz": 1.931,
+"kaynak": "türetildi: Swim_F yukarı 42°"
+},
+{
+"ad": "Ali_Dive_Idle",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": true,
+"sure": 3.3333,
+"hiz": 0.0,
+"kaynak": "türetildi: Swim_Idle öne"
+},
+{
+"ad": "Ali_Dive_Start",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": false,
+"sure": 0.5667,
+"hiz": 0.0,
+"kaynak": "türetildi: suda dönüş"
+},
+{
+"ad": "Ali_Water_Jump",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": false,
+"sure": 0.6333,
+"hiz": 0.0,
+"kaynak": "One_Atil başı"
+},
+{
+"ad": "Ali_Water_Exit",
+"kategori": "Swimming",
+"dosya": "Animations/Swimming/Ali_Swimming.fbx",
+"dongu": false,
+"sure": 1.3,
+"hiz": 0.0,
+"kaynak": "Kenar_Cik"
+},
+{
+"ad": "Ali_Freefall",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 1.3667,
+"hiz": 0.0,
+"kaynak": "Freefall"
+},
+{
+"ad": "Ali_Freefall_Dive",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 1.3667,
+"hiz": 0.0,
+"kaynak": "türetildi: Dive 48° aşağı"
+},
+{
+"ad": "Ali_Freefall_Glide",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 1.3667,
+"hiz": 0.0,
+"kaynak": "Dive"
+},
+{
+"ad": "Ali_Freefall_L",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 1.3667,
+"hiz": 0.0,
+"kaynak": "türetildi: Freefall yana yatık"
+},
+{
+"ad": "Ali_Freefall_R",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 1.3667,
+"hiz": 0.0,
+"kaynak": "türetildi: Freefall yana yatık"
+},
+{
+"ad": "Ali_Para_Idle",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 2.0333,
+"hiz": 0.0,
+"kaynak": "Parachute"
+},
+{
+"ad": "Ali_Para_Open",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": false,
+"sure": 0.5,
+"hiz": 0.0,
+"kaynak": "türetildi: Freefall → Parachute"
+},
+{
+"ad": "Ali_Para_L",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 2.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: sol ip çekik"
+},
+{
+"ad": "Ali_Para_R",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 2.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: sağ ip çekik"
+},
+{
+"ad": "Ali_Para_Brake",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 2.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: iki ip çekik"
+},
+{
+"ad": "Ali_Para_F",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 2.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: öne süzülme"
+},
+{
+"ad": "Ali_Plane_Jump",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": false,
+"sure": 0.6333,
+"hiz": 0.0,
+"kaynak": "türetildi: çöküp atlama"
+},
+{
+"ad": "Ali_Plane_Sit",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": true,
+"sure": 2.5,
+"hiz": 0.0,
+"kaynak": "Lobby_FoldArms (ayakta bekleme)"
+},
+{
+"ad": "Ali_Para_Land",
+"kategori": "Parachute",
+"dosya": "Animations/Parachute/Ali_Parachute.fbx",
+"dongu": false,
+"sure": 1.2667,
+"hiz": 0.0,
+"kaynak": "Jump_Land"
+},
+{
+"ad": "Ali_Drive",
+"kategori": "Vehicles",
+"dosya": "Animations/Vehicles/Ali_Vehicles.fbx",
+"dongu": true,
+"sure": 1.6667,
+"hiz": 0.0,
+"kaynak": "Vehicle_Driver"
+},
+{
+"ad": "Ali_Seat_Enter",
+"kategori": "Vehicles",
+"dosya": "Animations/Vehicles/Ali_Vehicles.fbx",
+"dongu": false,
+"sure": 1.3,
+"hiz": 0.0,
+"kaynak": "Seat_Enter"
+},
+{
+"ad": "Ali_Seat_Exit",
+"kategori": "Vehicles",
+"dosya": "Animations/Vehicles/Ali_Vehicles.fbx",
+"dongu": false,
+"sure": 1.0333,
+"hiz": 0.0,
+"kaynak": "Seat_Exit"
+},
+{
+"ad": "Ali_Passenger",
+"kategori": "Vehicles",
+"dosya": "Animations/Vehicles/Ali_Vehicles.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "türetildi: Seat_Enter sonu + nefes"
+},
+{
+"ad": "Ali_Passenger_Aim",
+"kategori": "Vehicles",
+"dosya": "Animations/Vehicles/Ali_Vehicles.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "türetildi: oturuş + tüfek"
+},
+{
+"ad": "Ali_Seat_Switch",
+"kategori": "Vehicles",
+"dosya": "Animations/Vehicles/Ali_Vehicles.fbx",
+"dongu": true,
+"sure": 2.0,
+"hiz": 0.0,
+"kaynak": "türetildi: koltuk değiştirme"
+},
+{
+"ad": "Ali_Knocked_Crawl_F",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": true,
+"sure": 1.0333,
+"hiz": 0.812,
+"kaynak": "Downed_Crawl"
+},
+{
+"ad": "Ali_Knocked_Crawl_B",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": true,
+"sure": 1.0333,
+"hiz": 0.812,
+"kaynak": "türetildi: Downed_Crawl tersten"
+},
+{
+"ad": "Ali_Knocked_Crawl_L",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": true,
+"sure": 1.0333,
+"hiz": 0.812,
+"kaynak": "türetildi: Downed_Crawl yan"
+},
+{
+"ad": "Ali_Knocked_Crawl_R",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": true,
+"sure": 1.0333,
+"hiz": 0.812,
+"kaynak": "türetildi: Downed_Crawl yan"
+},
+{
+"ad": "Ali_Knocked_Idle",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": true,
+"sure": 2.2,
+"hiz": 0.0,
+"kaynak": "türetildi: Downed_Crawl duruşu + nefes"
+},
+{
+"ad": "Ali_Knock_Down",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 1.0,
+"hiz": 0.0,
+"kaynak": "Olum_Diz (dizler üstüne) → yaralı duruş"
+},
+{
+"ad": "Ali_Knocked_GetUp",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 1.0667,
+"hiz": 0.0,
+"kaynak": "türetildi: yaralı → çömelik → ayakta"
+},
+{
+"ad": "Ali_Revive",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 5.2,
+"hiz": 0.0,
+"kaynak": "Revive_Kneel"
+},
+{
+"ad": "Ali_Wounded_Walk",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": true,
+"sure": 1.0,
+"hiz": 1.174,
+"kaynak": "Yarali_Yuru"
+},
+{
+"ad": "Ali_Hit_F",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 0.4667,
+"hiz": 0.0,
+"kaynak": "Hit_Front"
+},
+{
+"ad": "Ali_Hit_B",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 0.4667,
+"hiz": 0.0,
+"kaynak": "Hit_Back"
+},
+{
+"ad": "Ali_Hit_L",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 0.4667,
+"hiz": 0.0,
+"kaynak": "Hit_Left"
+},
+{
+"ad": "Ali_Hit_R",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 0.4667,
+"hiz": 0.0,
+"kaynak": "Hit_Right"
+},
+{
+"ad": "Ali_Hit_Head",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 0.4333,
+"hiz": 0.0,
+"kaynak": "Hit_Head"
+},
+{
+"ad": "Ali_Hit_Heavy",
+"kategori": "Injured",
+"dosya": "Animations/Injured/Ali_Injured.fbx",
+"dongu": false,
+"sure": 0.8333,
+"hiz": 0.0,
+"kaynak": "Hit_Knockback"
+},
+{
+"ad": "Ali_Death_Forward",
+"kategori": "Death",
+"dosya": "Animations/Death/Ali_Death.fbx",
+"dongu": false,
+"sure": 1.2,
+"hiz": 0.0,
+"kaynak": "Death_Forward"
+},
+{
+"ad": "Ali_Death_Back",
+"kategori": "Death",
+"dosya": "Animations/Death/Ali_Death.fbx",
+"dongu": false,
+"sure": 2.4,
+"hiz": 0.0,
+"kaynak": "Death_Back"
+},
+{
+"ad": "Ali_Death_Left",
+"kategori": "Death",
+"dosya": "Animations/Death/Ali_Death.fbx",
+"dongu": false,
+"sure": 1.5,
+"hiz": 0.0,
+"kaynak": "Olum_Sol"
+},
+{
+"ad": "Ali_Death_Right",
+"kategori": "Death",
+"dosya": "Animations/Death/Ali_Death.fbx",
+"dongu": false,
+"sure": 1.5,
+"hiz": 0.0,
+"kaynak": "Olum_Sag"
+},
+{
+"ad": "Ali_Death_Knees",
+"kategori": "Death",
+"dosya": "Animations/Death/Ali_Death.fbx",
+"dongu": false,
+"sure": 1.4333,
+"hiz": 0.0,
+"kaynak": "Olum_Diz"
+},
+{
+"ad": "Ali_Lean_L",
+"kategori": "Aim",
+"dosya": "Animations/Aim/Ali_Aim.fbx",
+"dongu": false,
+"sure": 0.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: gövde -20°"
+},
+{
+"ad": "Ali_Lean_R",
+"kategori": "Aim",
+"dosya": "Animations/Aim/Ali_Aim.fbx",
+"dongu": false,
+"sure": 0.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: gövde 20°"
+},
+{
+"ad": "Ali_Aim_Up",
+"kategori": "Aim",
+"dosya": "Animations/Aim/Ali_Aim.fbx",
+"dongu": false,
+"sure": 0.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: gövde -55°"
+},
+{
+"ad": "Ali_Aim_Down",
+"kategori": "Aim",
+"dosya": "Animations/Aim/Ali_Aim.fbx",
+"dongu": false,
+"sure": 0.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: gövde 50°"
+},
+{
+"ad": "Ali_Aim_Left",
+"kategori": "Aim",
+"dosya": "Animations/Aim/Ali_Aim.fbx",
+"dongu": false,
+"sure": 0.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: gövde 50°"
+},
+{
+"ad": "Ali_Aim_Right",
+"kategori": "Aim",
+"dosya": "Animations/Aim/Ali_Aim.fbx",
+"dongu": false,
+"sure": 0.0333,
+"hiz": 0.0,
+"kaynak": "türetildi: gövde -50°"
+}
+]
+}
