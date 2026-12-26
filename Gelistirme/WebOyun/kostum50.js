@@ -1,7 +1,7 @@
-// SON CEPHE – destansı kıyafetler (firavun, üç mumya, kapüşonlu takım). Karakterin kendi iskeletine takılan ayrı bir giysi ağıdır:
+// SON CEPHE – destansı kıyafetler (Firavun X, Kuzgun X, üç mumya, kapüşonlu takım). Karakterin kendi iskeletine takılan ayrı bir giysi ağıdır:
 // giyilince eski kıyafetin ağı çizilmez, bütün hareketler (silah tutuşu, çömelme, sürünme, araç, paraşüt) aynı kemiklerden gelir.
 // Dosyalar: img/kostum/<ad>.bin (uv, ağırlık, 4 ayrıntı düzeyi) · <ad>_<Karakter>.bin (o karaktere oturtulmuş köşeler) · <ad>_r.webp (renk; alfa = parıltı) · <ad>_n.webp (kabartma; mavi = metal).
-// Üretim: v51/kostum/*.py (temel gövde MakeHuman, CC0; desenler ve parçalar kendi yapımımız) · Firavun: v51/firavun/*.py (bu oyun için üretilen model, oyun iskeletine oturtulur).
+// Üretim: v51/kostum/*.py (temel gövde MakeHuman, CC0; desenler ve parçalar kendi yapımımız) · Firavun X ve Kuzgun X: Unity/Tools/Kostum86/uret86.py (kullanıcının verdiği modeller oyun iskeletine bağlanır; cift: tüy ve kumaş iki yüzlü çizilir).
 import * as THREE from 'three';
 import { resimAc, kopyaBirak } from './bellek.js';
 import { ZAMAN } from './desen.js';
@@ -10,7 +10,8 @@ import { sivilTemizle } from './sivil61.js';
 // kask: 1 = kask görünür (sargının üstüne oturur), 0 = başlık/kapüşon kaskın yerini alır. İsabet ve koruma kuralı değişmez, yalnız görünüştür.
 // ruf pürüz · met metal gücü (dokunun mavi kanalıyla çarpılır) · isi parıltı gücü · nab parıltının nefes alması
 export const KOSTUM = {
-  firavun: { ad: 'Firavun Zırhı', dosya: 'firavun', kask: 0, ruf: .58, met: .40, isi: 1.5, nab: .25, sal: 1 },
+  firavun: { ad: 'Firavun X', dosya: 'firavunx', kask: 0, ruf: .58, met: .40, isi: 1.5, nab: .25, sal: 1, cift: 1 }, // (86) eski Firavun'un yerine geçti; kimlik aynı kaldı, giyenler yenisini görür
+  kuzgun: { ad: 'Kuzgun X', dosya: 'kuzgunx', kask: 0, ruf: .66, met: .35, isi: 1.5, nab: .35, sal: 1, cift: 1 },
   mumya_mavi: { ad: 'Mavi Mumya', dosya: 'mumya_mavi', kask: 1, ruf: .66, met: 0, isi: .95, nab: .35 },
   mumya_sari: { ad: 'Sarı Mumya', dosya: 'mumya_sari', kask: 1, ruf: .74, met: 0, isi: 0, nab: 0 },
   mumya_beyaz: { ad: 'Beyaz Mumya', dosya: 'mumya_beyaz', kask: 1, ruf: .9, met: 0, isi: 0, nab: 0 },
@@ -42,7 +43,7 @@ vec3 bacakUstu(vec3 p, vec3 o, vec4 A, vec4 B) { vec3 ab = B.xyz - A.xyz; float 
     float yk = -dot(transformed, uAsa) - uKu.y; if (yk < 0.0) transformed += uAsa * yk; }
 `;
 const BOSV = () => Array.from({ length: 6 }, () => new THREE.Vector4(0, -9, 0, .01));
-function malzeme(K, r, n) { const m = new THREE.MeshStandardMaterial({ map: r, normalMap: n, roughness: K.ruf, metalness: 1, envMapIntensity: K.met ? 1.15 : .6 }); m.name = 'Kostum_' + K.dosya; m._rim = 1; const U = m.userData.U = { uIs: { value: new THREE.Vector4() } }; if (K.sal) Object.assign(U, { uBac: { value: BOSV() }, uAsa: { value: new THREE.Vector3(0, -1, 0) }, uRz: { value: new THREE.Vector3() }, uKu: { value: new THREE.Vector4(0, -9, .02, 0) } }); if (K.sal) m.defines = { ...m.defines, KSAL: '' };
+function malzeme(K, r, n) { const m = new THREE.MeshStandardMaterial({ map: r, normalMap: n, roughness: K.ruf, metalness: 1, envMapIntensity: K.met ? 1.15 : .6, side: K.cift ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'Kostum_' + K.dosya; m._rim = 1; const U = m.userData.U = { uIs: { value: new THREE.Vector4() } }; if (K.sal) Object.assign(U, { uBac: { value: BOSV() }, uAsa: { value: new THREE.Vector3(0, -1, 0) }, uRz: { value: new THREE.Vector3() }, uKu: { value: new THREE.Vector4(0, -9, .02, 0) } }); if (K.sal) m.defines = { ...m.defines, KSAL: '' };
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uKz: ZAMAN, rimK: RIMK, rimZ: RIMZ, uKi: { value: new THREE.Vector3(K.isi, K.nab, K.met) } });
     s.vertexShader = 'varying float vKy;\n' + (K.sal ? KVS : '') + s.vertexShader.replace('#include <skinning_vertex>', '#include <skinning_vertex>\nvKy = position.y;\n' + (K.sal ? VS : ''));
     s.fragmentShader = 'varying float vKy; uniform vec4 uIs; uniform float uKz; uniform float rimK, rimZ; uniform vec3 uKi; float kPar; float kMet;\n' + s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>

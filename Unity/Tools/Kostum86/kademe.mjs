@@ -1,0 +1,4 @@
+// uzaklık kademeleri: aynı köşelerle azalan üçgen listeleri (meshoptimizer; npm i meshoptimizer, MO=<klasör>)
+import fs from 'node:fs';import{pathToFileURL}from'node:url';const{MeshoptSimplifier:M}=await import(pathToFileURL(process.env.MO+'/node_modules/meshoptimizer/index.js'));await M.ready;const[,,G,C]=process.argv,g=JSON.parse(fs.readFileSync(G)),P=new Float32Array(g.p),n=P.length/3,A=new Float32Array(n*5);for(let i=0;i<n;i++){A.set(g.n.slice(i*3,i*3+3),i*5);A.set(g.uv.slice(i*2,i*2+2),i*5+3);}
+const T=new Uint32Array(g.t),O=[];for(const[h,e,b]of[[14500,.004,[]],[5200,.02,['Prune']],[2300,.06,['Prune']],[1500,.12,['Prune']]]){let r=M.simplifyWithAttributes(O.at(-1)||T,P,3,A,5,[.25,.25,.25,.6,.6],null,h*3,e,b);let I=r[0];if(I.length>h*3*1.25&&O.length){I=M.simplifySloppy(I,P,3,null,h*3,e*2)[0];}O.push(I);console.log('  hedef',h,'çıkan',I.length/3,'hata',r[1].toFixed(4));}
+fs.writeFileSync(C,JSON.stringify(O.map(x=>[...x])));

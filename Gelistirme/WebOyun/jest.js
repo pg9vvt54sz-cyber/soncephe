@@ -13,7 +13,7 @@ export const JEST = [
   ['Dans_Tavuk', 'Tavuk dansı', 0, I(BAS(24, 13) + '<path d="M24 21v10M24 31l-8 5 1 8M24 31l8 5-1 8M24 23l-10-3 4 8M24 23l10-3-4 8"/>')],
   ['Dans_Salsa', 'Salsa', 0, I(BAS(20, 10) + '<path d="M21 18l3 13M24 31l-11 6-3 7M24 31l10 4 6 8M21 20l-8 6-5-4M21 20l10 1 6-8"/>')],
   ['Perende', 'Perende', 0, I('<circle cx="24" cy="33" r="4.4" fill="currentColor" stroke="none"/><path d="M24 26V16M24 26l-10 16M24 26l10 16M24 16L11 8M24 16l13-8"/>')],
-  // yalnız Firavun Zırhı giyene görünür (sıra numarası sona eklendi: eski sürüm tanımadığını yok sayar)
+  // yalnız Firavun X giyene görünür (sıra numarası sona eklendi: eski sürüm tanımadığını yok sayar)
   ['Firavun_Selami', 'Firavun Selamı', 0, I(BAS(24, 15) + '<path d="M24 23v12M24 35l-5 10M24 35l5 10M15 25l9 6 9-6M24 3v3M14 6l2 3M34 6l-2 3"/>'), 'firavun'],
   // yalnız maçta: durarak yapılır; yürüme, ateş, nişan, şarjör anında keser
   ['Silah_Incele', 'Silahı incele', 3.2, I('<path d="M5 20h27l3-4h8v7h-7l-4 5h-8l-3 9h-7l2-9H5z"/><path d="M36 34a8 8 0 0 0 7-8M43 26l-3 2M43 26l2 3"/>'), 'mac'],

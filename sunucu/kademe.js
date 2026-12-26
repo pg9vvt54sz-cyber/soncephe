@@ -53,7 +53,7 @@ const kodAd = T => Object.fromEntries(Object.entries(T).map(([a, [k]]) => [k, a]
 const acik = (kural, oz) => !kural.sn || !!oz;
 const gecer = (T, ad, p, oz) => typeof ad === 'string' && Object.hasOwn(T, ad) && (acik(T[ad][1], oz) || hak(p, HARFI.get(T), ad));
 // giysi: takımı olan parçalarına da sahiptir. eqTemiz: maçta ve takımda dolaşan "üst,pantolon,…" metni (sıra kiyafet.js'teki gibi); sahip olunmayan parça standarda döner
-const KOSTUM = new Set(['firavun', 'mumya_mavi', 'mumya_sari', 'mumya_beyaz', 'kopekbaligi']); // destansı kıyafetler (telefondaki kostum50.js ile aynı liste): herkese açık, listede olmayan ad geçmez
+const KOSTUM = new Set(['firavun', 'kuzgun', 'mumya_mavi', 'mumya_sari', 'mumya_beyaz', 'kopekbaligi']); // destansı kıyafetler (telefondaki kostum50.js ile aynı liste): herkese açık, listede olmayan ad geçmez
 const CANTA = new Set(['', 'kucuk_col', 'kucuk_siyah', 'buyuk_col', 'buyuk_siyah', 'firavun1', 'firavun2', 'firavun3']); // çantalar (telefondaki kiyafet.js ile aynı liste): Firavun çantaları herkese açık, listede olmayan ad standart çantaya döner
 const giysiGecer = (kat, id, p, oz) => { if (kat === 'kostum') return id === '' || KOSTUM.has(id); if (kat === 'canta' && !CANTA.has(id)) return false; const k = kat + '.' + id; return !Object.hasOwn(GIYSI, k) || !!oz || hak(p, 'y', k) || (PARCA.includes(kat) && hak(p, 'y', 'set.' + id)); };
 const EQ = [['ust', 'std'], ['pantolon', 'std'], ['ayakkabi', 'std'], ['eldiven', 'std'], ['kask', 'std'], ['maske', ''], ['gozluk', ''], ['canta', 'kucuk_col'], ['parasut', 'haki'], ['aksesuar', 'ilkyardim'], ['kostum', '']];
