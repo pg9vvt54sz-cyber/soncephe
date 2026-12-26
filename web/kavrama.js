@@ -208,7 +208,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   if (T.tep) { const t = T.tepT = (T.tepT || 0) + dt; T.tep = t > .5 ? 0 : Math.exp(-11 * t) * Math.cos(11 * t); } if (T.sek) { T.sek *= Math.exp(-dt * 6); if (T.sek < .004) T.sek = 0; } // silah geri iter, namlu kalkar, sonra hafifçe aşağı geçip oturur
   T.pompaT += dt;
   // 1) gövde: omuz hattı nişana döner, öne eğim, nişan yüksekliği bele dağılır, baş nişana bakar
-  rig.svK = SAVAS.kare ? SAVAS.kare(rig, klip, dt, nis) : null; govde(rig, T, S, Pf, pt + (T.tep && !prone ? T.tep * T.tepG * .040 : 0), pitch, lod, prone); if (lod < 2) basCevir(rig, rig.legYaw || 0); if (rig.carry !== 'lobi') { _c.set(0, 0, 1).applyQuaternion(_qr); dikGovde(rig, klip, Math.atan2(_c.x, _c.z) + (rig.legYaw || 0), dt); } const yan = lod < 2 ? egilGovde(rig) : 0;
+  rig.svK = SAVAS.kare ? SAVAS.kare(rig, klip, dt, nis) : null; govde(rig, T, S, Pf, pt + (T.tep && !prone ? T.tep * T.tepG * .040 : 0), pitch, lod, prone); if (lod < 2) basCevir(rig, rig.legYaw || 0); if (rig.carry !== 'lobi') { _c.set(0, 0, 1).applyQuaternion(_qr); dikGovde(rig, klip, Math.atan2(_c.x, _c.z) + (rig.legYaw || 0) * (rig.kar === 'Ali' ? 1 - SL.yon : 1), dt); } const yan = lod < 2 ? egilGovde(rig) : 0;
   // 2) silahın eldeki yeri (kök uzayı)
   const ev = elVeri(rig.kar, o.ad); let depL = 0;
   const C = B.UpperChest; fark(C, T.qC, _q2); kokNokta(rig, C, _h); _q2g.copy(_q2); _hg.copy(_h); const A = T.el.Right, U = A.U; _q3.setFromAxisAngle(Y, S.y);

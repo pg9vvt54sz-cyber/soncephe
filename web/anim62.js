@@ -2,7 +2,7 @@
 // Oyundaki mantıksal adlar (rig.curName: Walk_F, Run_F, Prone_Idle…) aynı kalır: ağ, ses ve isabet kutusu eskisi gibi çalışır; hangi kaydın oynayacağını yalnız burası seçer.
 // Oyuncu, takım arkadaşı, rakip ve bot aynı seçiciden geçer. S_ silahlı, B_ silahsız, E_ eğilmiş, Y_/Surun_ yerde, *_Gecis duruştan duruşa.
 import * as THREE from './lib/three.module.js';
-import { ALI69 } from './ali69.js';
+import { ALI69 } from './ali69.js'; import { adimSik } from './salin.js';
 import { JUMP } from './aliJump.js';
 import { TIRKLIP } from './aliTirVeri.js'; const TIRAD = /^(Climb_1m|Kenar_Cik|Pencere_Gec)$/;
 import { KEMIK } from './kosuklip.js'; import { KLIP } from './klip62.js'; import { KLIP66 } from './klip66.js';
@@ -57,7 +57,7 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
       if (!ALI69[ad].v) return ver(ad);
       const v = r.aliHiz ?? (Math.abs(hiz) * r.natSpeed(n) || r.sl?.v || r.natSpeed(ad));
       const geri = n === 'Crouch_Walk_B' || n === 'Prone_Crawl_F' && (r.aliGeri ?? hiz < 0);
-      return ver(ad, (geri ? -1 : 1) * v / (r.natSpeed(ad) || 1));
+      const h = (geri ? -1 : 1) * v / (r.natSpeed(ad) || 1); return ver(ad, n === 'Prone_Crawl_F' ? h : adimSik(r, h, r.clips[ad].duration));
     }
   }
   const g = gecis(r, E, SINIF(n), yur, nw); if (g) return g;
@@ -65,11 +65,11 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
     const p = r.root.position, dx = p.x - E.x, dz = p.z - E.zz, l = Math.hypot(dx, dz); E.x = p.x; E.zz = p.z; if (l > 1e-4 && l < .5) { const y = r.root.rotation.y; E.f += clamp((dx * Math.sin(y) + dz * Math.cos(y)) / l - E.f, -.16, .16); } E.geri = E.f < (E.geri ? .1 : -.35); return ver(E.geri ? 'Surun_Geri' : 'Surun_Ileri', clamp(Math.abs(hiz), .6, 1.7)); }
   E.x = r.root.position.x; E.zz = r.root.position.z;
   if (DUR.test(n)) return sl && !r.pistol ? ver('S_Bekle', n === 'Rifle_Hold' ? .6 : .4) : null;
-  if (r.kar === 'Ali' && !r.kolRig && (n === 'Walk_L' || n === 'Walk_R')) { // (129) hıza en yakın tempo seçilir, oynatma hızı gerçek hıza eşlenir: ayak kaymaz
-    const v = Math.abs(hiz) * r.natSpeed(n), b = n === 'Walk_L' ? 'Ali_Sol' : 'Ali_Sag', n0 = r.natSpeed(b), n1 = r.natSpeed(b + 'O'), n2 = r.natSpeed(b + 'K'), t = E.aliT || 0; E.aliT = v > n1 + (n2 - n1) * (t > 1 ? .4 : .55) ? 2 : v > n0 + (n1 - n0) * (t > 0 ? .4 : .55) ? 1 : 0; const k = b + ['', 'O', 'K'][E.aliT] + (sl ? '' : '_B'); return ver(k, clamp(v / r.natSpeed(k), .3, 2.2), false, .22); }
-  if (n !== 'Walk_F' && n !== 'Run_F' && n !== 'Sprint_F' && n !== 'Rifle_Sprint') { if (sl && (n === 'Walk_L' || n === 'Walk_R')) { const k = n === 'Walk_L' ? 'S_Sol' : 'S_Sag'; return ver(k, hiz * r.natSpeed(n) / r.natSpeed(k)); } return null; }
+  // (72) Ali yana giderken de ileri gidiş kaydı oynar, adımın yönünü salin.js çevirir: dizler öne bakar, bacak açılmaz, gövde her yönde aynı durur
+  const yana = r.kar === 'Ali' && !r.kolRig && (n === 'Walk_L' || n === 'Walk_R');
+  if (!yana && n !== 'Walk_F' && n !== 'Run_F' && n !== 'Sprint_F' && n !== 'Rifle_Sprint') { if (sl && (n === 'Walk_L' || n === 'Walk_R')) { const k = n === 'Walk_L' ? 'S_Sol' : 'S_Sag'; return ver(k, hiz * r.natSpeed(n) / r.natSpeed(k)); } return null; }
   // ileri gidiş: kayıt gerçek hıza göre seçilir, ayak kaymaz
-  const v = Math.abs(hiz) * r.natSpeed(n), P = sl ? 'S_' : 'B_', ny = r.natSpeed(P + 'Yuru'), nk = r.natSpeed(P + 'Kos'), nd = r.natSpeed(P + 'Depar'); E.kos = v > ny * (E.kos ? 1.35 : 1.5); E.dep = E.kos && v > nk + (nd - nk) * (E.dep ? .35 : .6); if (r.kar === 'Ali' && !r.kolRig && E.kos) { const n0 = r.natSpeed('Ali_Kos'); E.aliD = v > n0 * (E.aliD ? 1.08 : 1.14); const a = 'Ali_' + (E.aliD ? 'Depar' : 'Kos'); return ver(a, clamp(v / r.natSpeed(a), .25, 3) * Math.sign(hiz || 1)); } /* (128) Ali'nin tek koşusu: silahlı ve silahsız aynı kayıt (silahlıyken eller silahta, serbest62) */ const k = P + (E.dep ? 'Depar' : E.kos ? 'Kos' : 'Yuru'); return ver(k, clamp(v / r.natSpeed(k), .25, 3) * Math.sign(hiz || 1)); }
+  const v = Math.abs(hiz) * r.natSpeed(n), P = sl ? 'S_' : 'B_', ny = r.natSpeed(P + 'Yuru'), nk = r.natSpeed(P + 'Kos'), nd = r.natSpeed(P + 'Depar'); E.kos = yana && !sl || v > ny * (E.kos ? 1.35 : 1.5); /* silahsız yana gidişte hep koşu kaydı (yavaş oynar) */ E.dep = E.kos && v > nk + (nd - nk) * (E.dep ? .35 : .6); if (r.kar === 'Ali' && !r.kolRig && E.kos) { const n0 = r.natSpeed('Ali_Kos'); E.aliD = v > n0 * (E.aliD ? 1.08 : 1.14); const a = 'Ali_' + (E.aliD ? 'Depar' : 'Kos'); return ver(a, adimSik(r, clamp(v / r.natSpeed(a), .25, 3) * Math.sign(hiz || 1), r.clips[a].duration)); } /* (128) Ali'nin tek koşusu: silahlı ve silahsız aynı kayıt (silahlıyken eller silahta, serbest62) */ const k = P + (E.dep ? 'Depar' : E.kos ? 'Kos' : 'Yuru'); return ver(k, r.kar === 'Ali' && !r.kolRig ? adimSik(r, clamp(v / r.natSpeed(k), .25, 3) * Math.sign(hiz || 1), r.clips[k].duration) : clamp(v / r.natSpeed(k), .25, 3) * Math.sign(hiz || 1)); }
 // yatış/kalkış geçişinde gövdenin ne kadar yatık olduğu (0–1), geçiş yoksa −1; tutuş ve gövde katmanları ağırlıklarını buna bağlar (göğüs ve baş tek karede dönmez)
 // Ali silahsız koşarken kollar ve eller de kayıttan gelir. (130) Silah eldeyken, dururken olduğu gibi iki el silahtadır: olağan tutuş çalışır, kayıttan yalnız bacak ve gövde gelir
 export const serbest62 = r => !silahli(r) && r.kar === 'Ali' && !r.kolRig && !!r.cur && /^Ali_(Kos|Depar|Zipla|Inis|Atla|Cik|Tirman|Walk_B|Crouch_\w+|Prone_\w+)$/.test(r.cur.getClip().name) && !r.nisanda && !(r.T?.rl >= 0) && !r.bmb && !r.yum;

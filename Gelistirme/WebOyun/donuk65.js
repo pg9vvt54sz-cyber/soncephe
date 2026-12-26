@@ -55,7 +55,7 @@ function zeminKur(rig, guncelle) {
 // Ortalama tam bir döngü üzerinden alındığı için adımın salınımı bütünüyle silinir. ALCAK: bacak en açık adımda da yere yetişsin diye ayakta kalça biraz aşağıda durur.
 const ALCAK = .02;
 function govdeSabitKur(rig) { const Q = [], kok = rig.root, kalca = rig.bones?.Hips, p = new Vector3(), o = new Vector3(), d = new Vector3(); let sure = 0, w = 0; if (!kalca || !['Left', 'Right'].every(y => ['UpperLeg', 'LowerLeg', 'Foot'].every(n => rig.bones[y + '_' + n]))) return { sifirla() {}, uygula() {} };
-  return { sifirla() { Q.length = 0; sure = w = 0; }, uygula(dt) { const n = rig.curName || '', cok = n.startsWith('Crouch_Walk'), ac = cok || sabitAdim(rig, n) && n !== 'Crouch_Idle';
+  return { sifirla() { Q.length = 0; sure = w = 0; }, uygula(dt) { const n = rig.curName || '', cok = n.startsWith('Crouch_Walk'), ac = cok || /^Walk_[LR]$/.test(n) || sabitAdim(rig, n) && n !== 'Crouch_Idle';
     kok.worldToLocal(p.setFromMatrixPosition(kalca.matrixWorld)); dt = Math.min(Math.max(dt, .001), .1); Q.push([dt, p.x, p.y, p.z]); sure += dt; const c = rig.cur, pen = Math.min(1.4, Math.max(.3, c.getClip().duration / Math.max(.05, Math.abs(c.timeScale)))); while (Q.length > 2 && sure - Q[0][0] >= pen) sure -= Q.shift()[0];
     w += ((ac ? 1 : 0) - w) * (1 - Math.exp(-dt * 9)); if (w < .004) return; o.set(0, 0, 0); for (const q of Q) { o.x += q[1] * q[0]; o.y += q[2] * q[0]; o.z += q[3] * q[0]; } o.divideScalar(sure); if (!cok) o.y -= ALCAK;
     d.subVectors(o, p).multiplyScalar(w); if (!(d.lengthSq() < .09)) return; kalcaTasi(rig, kok.localToWorld(o.copy(p).add(d)));
