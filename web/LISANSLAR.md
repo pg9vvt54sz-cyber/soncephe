@@ -420,9 +420,15 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 "MoCap Online Sampler v2" kayıtlarından türetilen koşu ve duruş geçişleri sürüm 62'de oyundan çıkarıldı; yerlerine CMU kayıtlarından üretilen klip62.js geldi.
 - Sürüm 59: Ali, Esma ve Kobra'nın Çanakkale üniforması (`asker59_*`) Çanakkale Askeri'nin kendi üniformasından bu karakterlerin gövdesine uyarlandı (üretici: `karakter_uretici/v59`). Düşman üniformasının rengi ve miğferi kodla üretilir. Dışarıdan dosya kullanılmadı.
 
-## Ali'nin tüfekli koşusu (sürüm 66)
+## Ali'nin hareketleri (sürüm 99)
 
-- `klip66.js`: Mixamo (Adobe) "Running" ile sola ve sağa gidiş (Strafe) hareketleri (sürüm 68). Dosyaları proje sahibi kendi Adobe hesabıyla indirdi. Mixamo hareketleri oyun içinde ücretsiz ve ticari olarak kullanılabilir; ham dosya ayrıca dağıtılamaz, bu yüzden FBX depoda yoktur. Oyunda yalnız Ali'nin iskeletine aktarılmış, ayakları yere kilitlenmiş hâli vardır.
+`ali100.js`, proje sahibinin verdiği dört GitHub deposundaki kayıtlardan Ali'nin iskeletine aktarıldı (üretici: `Unity/Tools/Animasyon/ali100`). Proje sahibi hepsi için izin alındığını bildirdi. Ham FBX'ler depoya konmadı.
+
+- AitorSimona/Traverser: durma, yürüme, koşma, depar, zıplama, düşme, iniş, yuvarlanma. Kayıtların aslı Mixamo (Adobe): oyun içinde kullanılabilir, ham dosya ayrıca dağıtılamaz. Deponun Kinematica bölümü kullanılmadı.
+- ZenXChaos/ThirdPersonShooter-AnimationSets (Unlicense): silahlı duruş, çömelik nişan, çömelik yürüyüş.
+- schyro/ALS-Unity: kullandığı Quaternius Universal Animation Library (CC0) kayıtları: çömelik duruş, şarjör, bomba. (Depodaki FBX'ler LFS işaretçisidir; aynı kayıtlar projede zaten vardı.)
+- Frost-Blade-Studios/Motion-Matching-for-Unity: hareket kaydı içermez, kullanılmadı.
+- Yan, çapraz ve geri yönler ileri kayıtlardan ters kinematikle üretildi. `ali69.js` (sürünme) ve `aliTirVeri.js` (tırmanma) proje sahibinin kendi yüklediği kayıtlardır.
 
 ## Karayel Adası (sürüm 91)
 

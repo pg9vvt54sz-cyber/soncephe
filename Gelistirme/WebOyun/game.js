@@ -364,7 +364,7 @@ class Rig {
   natSpeed(n) { const c = this.clips[n] || n === 'Crouch_Walk_B' && this.clips.Crouch_Walk_F; if (!c?.userData?.natZ) return 0; if (!this.hs) { this.root.updateMatrixWorld(true); this.hs = this.bones.Hips?.parent ? this.bones.Hips.parent.getWorldScale(new V3()).z / this.root.scale.z : 1; } return c.userData.natZ * this.hs * boyu(this); }
   act(n) { if (!this.clips[n]) return null; return this.actions[n] ??= this.mixer.clipAction(this.clips[n]); }
   play(n, fade = 0.2, speed = 1, once = false) {
-    let a = this.act(n) || (n === 'Crouch_Walk_B' && this.kar === 'Ali' && !this.kolRig && this.act('Ali_Crouch_Walk_F')) || (n === 'Crouch_Walk_B' && this.act('Crouch_Walk_F')) || (n === 'Jump_Land' && this.kar === 'Ali' && !this.kolRig && this.act('Ali_Inis')); if (!a) return; const sv = sec62(this, n, speed), bas = sv?.bas || 0; if (sv) { a = this.act(sv.ad); speed = sv.hiz; once = sv.tek; if (sv.fade) fade = sv.fade; } a.timeScale = speed; // hangi kayıt: anim62.js
+    let a = this.act(n) || (n === 'Crouch_Walk_B' && this.kar === 'Ali' && !this.kolRig && this.act('Ali_Crouch_Walk_B')) || (n === 'Crouch_Walk_B' && this.act('Crouch_Walk_F')) || (n === 'Jump_Land' && this.kar === 'Ali' && !this.kolRig && this.act('Ali_Inis')); if (!a) return; const sv = sec62(this, n, speed), bas = sv?.bas || 0; if (sv) { a = this.act(sv.ad); speed = sv.hiz; once = sv.tek; if (sv.fade) fade = sv.fade; } a.timeScale = speed; // hangi kayıt: anim62.js
     if (this.cur === a) { this.curName = n; const e = this.esE; if (e) { if (e.getEffectiveWeight() > 0.01 && e.isRunning()) e.time = a.time / a.getClip().duration * e.getClip().duration; else this.esE = null; } return; } const o = this.cur, es = !!o && adimli(a, n) && adimli(o, this.curName || ''), ev = es ? o.time / o.getClip().duration % 1 : 0;
     this.esE = es ? o : null; const w0 = !once && a.enabled && a.isScheduled() && this.canli?.has(a) ? a.getEffectiveWeight() : 0; if (w0 < 0.02) { a.reset(); a.time = (ev || bas) * a.getClip().duration; } a.paused = false; a.setLoop(once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = once; a.enabled = true; a.setEffectiveWeight(1); a.play();
     // yarıda kesilen geçiş: herkes o anki ağırlığından söner, toplam hep 1 kalır (ağırlık 1'e atlayınca gövde tek karede dönüyordu)
@@ -1468,7 +1468,7 @@ function updatePlayer(dt) {
       else { a = ang; if (my < -0.05) { p.moveBack = true; a = Math.atan2(-mx, -my); } a = clamp(a - (KLIP_YON[base + '_F'] || 0), -1.65, 1.65); } }
     p.yurO = p.yurS; p.yurS = L > 0.08; const dY = p.yawO === undefined ? 0 : Math.atan2(Math.sin(p.yaw - p.yawO), Math.cos(p.yaw - p.yawO)); p.yawO = p.yaw;
     if (!r.kolRig && !p.su && p.stance < 2 && !p.climb && (r.kar === 'Ali' || !p.downed && L > .08)) { // (73) PUBG'deki gibi: yana giderken bütün vücut (baş, gövde, kalça, bacak) gidilen yöne tek parça döner; tam yanda ALI_DON (tüfek duruşu zaten sağa dönük olduğundan sağda biraz az), geri giderken yine azalır. Nişan ve ateşte karşıya bakar
-      const g = L > 0.08 ? Math.atan2(mx, my) : 0, m = Math.abs(g), h = aimHeld || ates || adsOn() || r.nisanda || p.nisT > 0 ? 0 : (g > 0 && r.kar === 'Ali' ? .8 : Math.sign(g)) * (sprint && r.kar !== 'Ali' ? 1.2 : ALI_DON) * (m < Math.PI / 2 ? m : Math.PI - m) / (Math.PI / 2); p.donA = false; const dn = (h - r.legYaw) * (1 - Math.exp(-dt * (h ? 13 : 16))); r.legYaw += clamp(dn, -dt * 9, dt * 9); } // sağdan sola geçerken gövde savrulmaz: en çok 8 rad/sn
+      const g = L > 0.08 ? Math.atan2(mx, my) : 0, m = Math.abs(g), h = aimHeld || ates || adsOn() || r.nisanda || p.nisT > 0 ? 0 : (r.kar === 'Ali' ? Math.sign(g) * (sprint ? .8 : .16) /* (100) yan ve çapraz için ayrı kayıt var: gövde karşıya bakar, bacaklar yana adımlar; yalnız deparda gövde yöne döner */ : Math.sign(g) * (sprint ? 1.2 : ALI_DON)) * (m < Math.PI / 2 ? m : Math.PI - m) / (Math.PI / 2); p.donA = false; const dn = (h - r.legYaw) * (1 - Math.exp(-dt * (h ? 13 : 16))); r.legYaw += clamp(dn, -dt * 9, dt * 9); } // sağdan sola geçerken gövde savrulmaz: en çok 8 rad/sn
     else if (r.kar === 'Ali' && !p.su && p.stance === 2 && !p.downed && !p.climb) { // (80) sürünürken de gövde gidilen yöne ağır ağır döner; nişan ve ateşte karşıya bakar
       const g = L > 0.08 && !p.atil ? Math.atan2(mx, my) : 0, m = Math.abs(g), h = p.atil || aimHeld || ates || adsOn() || r.nisanda || p.nisT > 0 ? 0 : Math.sign(g) * ALI_YAT * (m < Math.PI / 2 ? m : Math.PI - m) / (Math.PI / 2); p.donA = false; p.yatGeri = m > (p.yatGeri ? 1.85 : 2.1); r.legYaw += (h - r.legYaw) * (1 - Math.exp(-dt * (h ? 5 : L > 0.08 ? 14 : 6))); }
     else if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { if (p.yurO) p.donA = true; /* (99) durunca beden bakılan yöne döner */ // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir
@@ -1502,9 +1502,9 @@ function updatePlayer(dt) {
   if (p.su) { const dk = Math.abs(p.dalV || 0) > .35; clip = mv || dk ? 'Swim_F' : 'Swim_Idle'; if (mv || dk) sp = clamp(Math.hypot(p.curSpeed, p.dalV || 0) / 1.9, .6, 1.5); r.play(clip, .3, sp); return; }
   if (r.kar === 'Ali' && p.onGround && !p.downed && !p.stance) {
     r.aliUcus = 0;
-    if (r.cur?.getClip().name === 'Ali_Zipla') { r.play('Jump_Land'); return; }
+    if (/^Ali_((Kos)?Zipla|Dus)$/.test(r.cur?.getClip().name)) { r.play('Jump_Land'); return; }
     // Koşuya daha erken karış, joystick ve yeni kalkışı kilitleme.
-    if (r.cur?.getClip().name === 'Ali_Inis' && r.cur.time < (mv ? .21 : .38)) return;
+    if (/^Ali_(Kos)?Inis$/.test(r.cur?.getClip().name) && r.cur.time < (r.cur.getClip().name === 'Ali_KosInis' ? .26 : mv ? .21 : .5)) return;
   }
   if (!p.onGround) clip = 'Jump_Air';
   else if (p.downed) clip = mv && r.clips.Downed_Crawl ? 'Downed_Crawl' : 'Prone_Idle';
