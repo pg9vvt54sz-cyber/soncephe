@@ -29,6 +29,9 @@ AD=ios/App/App/AppDelegate.swift; SB=ios/App/App/Base.lproj/Main.storyboard
 grep -q 'class OyunGorunumu' "$AD" || cat yerel/ios/KaynakYolu.swift >> "$AD"
 sed -i.bak 's/customClass="CAPBridgeViewController" customModule="Capacitor"/customClass="OyunGorunumu" customModule="App" customModuleProvider="target"/' "$SB"; rm -f "$SB.bak"
 grep -q 'customClass="OyunGorunumu"' "$SB" || { echo "HATA: Main.storyboard beklenen biçimde değil"; exit 1; }
+# Capacitor 8 ekranı storyboard'dan değil SceneDelegate'ten kurar: orada da bizim sınıfımız olmalı (yoksa güncelleme ve uygulama kanıtı çalışmaz)
+SD=ios/App/App/SceneDelegate.swift
+if [ -f "$SD" ]; then sed -i.bak 's/rootViewController = CAPBridgeViewController()/rootViewController = OyunGorunumu()/' "$SD"; rm -f "$SD.bak"; grep -q 'rootViewController = OyunGorunumu()' "$SD" || { echo "HATA: SceneDelegate.swift beklenen biçimde değil"; exit 1; }; fi
 # yapı numarası: mağaza her yüklemede büyümesini ister (99.0-4 → 99000004)
 $PB -c "Set :CFBundleVersion $(node -p "const n=(require('fs').readFileSync('surum.txt','utf8').match(/\\d+/g)||[1]).map(Number);(n[0]||1)*1000000+(n[1]||0)*1000+(n[2]||0)")" "$PL"
 $PB -c "Set :CFBundleShortVersionString $(sed 's/-.*//' surum.txt | tr -d ' \r\n')" "$PL" 2>/dev/null || true
