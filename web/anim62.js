@@ -49,10 +49,10 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
   // Ali'nin bekleme kareleri ve hareketleri aynı kayıttan. Geçişi Rig.play karıştırır.
   if (r.kar === 'Ali' && !r.kolRig) {
     let ad;
-    if (n === 'Walk_B' || n === 'Run_B') ad = 'Ali_Walk_B';
+    if (n === 'Walk_B' || n === 'Run_B') { ad = 'Ali_Walk_B'; const v = r.aliHiz ?? (Math.abs(hiz) * r.natSpeed(n) || r.sl?.v || 0); E.gb = v > (E.gb ? 1.8 : 2.1); if (E.gb && r.clips.Run_B) { E.g = null; E.s = undefined; return ver('Run_B', adimSik(r, v / r.natSpeed('Run_B'), r.clips.Run_B.duration)); } } // (99) hızlı geri gidiş geri koşu kaydından: yavaş kayıt bu hızda bacakları titretiyordu
     else if (n.startsWith('Crouch_Walk')) { ad = 'Ali_Crouch_Walk_F';
       // (77) çömelerek hızlı gidiş: adım ayakta yürüyüş ve koşu kaydından, kalça çömelik yükseklikte (donuk65.js). Çömelme kaydı yavaş olduğundan bu hızda bacaklar titrerdi
-      const v = r.aliHiz ?? (r.sl?.v || 0); E.cb = v < .9 ? 0 : v < (E.cb === 2 ? 2.6 : 3) ? 1 : 2; const g = n === 'Crouch_Walk_B' && v > 1.1 ? 'Ali_Walk_B' : ['', 'S_Yuru', 'Ali_Kos'][E.cb];
+      const v = r.aliHiz ?? (r.sl?.v || 0); E.cb = v < .9 ? 0 : v < (E.cb === 2 ? 2.6 : 3) ? 1 : 2; const g = n === 'Crouch_Walk_B' && v > 1.1 ? v > 2 && r.clips.Run_B ? 'Run_B' : 'Ali_Walk_B' : ['', 'S_Yuru', 'Ali_Kos'][E.cb];
       if (g && r.clips[g]) { E.g = null; E.s = undefined; const h = v / (r.natSpeed(g) || 1); return ver(g, adimSik(r, h, r.clips[g].duration)); } }
     else if (n === 'Prone_Crawl_F' || n === 'Prone_Idle' || n === 'Crouch_Idle') ad = 'Ali_' + n;
     if (ad) {
@@ -66,6 +66,9 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
     }
   }
   const g = gecis(r, E, SINIF(n), yur, nw); if (g) return g;
+  if (n.startsWith('Crouch_Walk') && !r.kolRig) { // (99) çömelerek hızlı gidiş: adım yürüyüş ve koşu kaydından, kalça çömelik yükseklikte (comel99.js)
+    const v = Math.abs(hiz) * r.natSpeed(n), b = hiz < 0 || n === 'Crouch_Walk_B'; E.cb = v < (E.cb ? 1.5 : 1.8) ? 0 : v < (E.cb === 2 ? 2.6 : 3) ? 1 : 2; const g = E.cb ? b ? v > 2 && r.clips.Run_B ? 'Run_B' : 'S_Geri' : (sl ? 'S_' : 'B_') + (E.cb === 2 ? 'Kos' : 'Yuru') : null;
+    if (g && r.clips[g]) return ver(g, v / (r.natSpeed(g) || 1)); if (b) return ver('E_Yuru', -v / (r.natSpeed('E_Yuru') || 1)); }
   if ((n === 'Swim_F' || n === 'Downed_Crawl' || n === 'Yarali_Yuru') && geri97(r)) return ver(n, -Math.abs(hiz) * (n === 'Swim_F' ? .8 : 1)); // (97) geri yüzme, yaralıyken geri gitme
   if (n === 'Prone_Crawl_F') { // gidiş yönü yer değiştirmeden okunur: uzaktaki oyuncuda da ağa ek veri gitmez
     const p = r.root.position, dx = p.x - E.x, dz = p.z - E.zz, l = Math.hypot(dx, dz); E.x = p.x; E.zz = p.z; if (l > 1e-4 && l < .5) { const y = r.root.rotation.y; E.f += clamp((dx * Math.sin(y) + dz * Math.cos(y)) / l - E.f, -.16, .16); } E.geri = r.geri97 !== undefined ? r.geri97 : E.f < (E.geri ? .1 : -.35); return ver(E.geri ? 'Surun_Geri' : 'Surun_Ileri', clamp(Math.abs(hiz), .6, 1.7)); }

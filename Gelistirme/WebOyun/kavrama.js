@@ -2,6 +2,7 @@
 // Gövde hareketi gerçek animasyon kliplerinden gelir; bu modül silahı omza/ele/sırta yerleştirir ve iki eli
 // silahın gerçek yüzeyinden hesaplanmış bağlantı noktalarına (tutus.js) iki kemikli IK ile oturtur.
 // Uzaylar: kök = karakterin kökü (+Z ileri, +X sol). silah = +Z namlu, +Y yukarı, +X karakterin solu.
+import { geri99, govde99, kalca99, kol99 } from './comel99.js';
 import * as THREE from 'three';
 import { itme } from './tepme56.js';
 import { SILAH, KAR, EL } from './tutus.js';
@@ -193,8 +194,8 @@ function tufekHareket(rig, T, o, klip, mod, nis, kapali, dt, lod) {
 
 // ---- ana işlev: her karede karıştırıcıdan sonra. pitch: nişan yüksekliği (rad), dt: geçen süre, lod: 0 yakın, 1 uzak (parmak/omuz ayrıntısı yok)
 export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
-  const T = rig.T; if (!T || !T.ad) { if (T && serbest62(rig)) for (const k in T.esya) T.esya[k].visible = false; if (T && rig.al98) for (const f of BOS98) f(rig, T, dt, lod, rig.curName || ''); return; } const B = rig.bones, S = T.S, klip = durus62(rig, rig.curName || 'Rifle_Hold'); dt = clamp(dt, 1 / 240, .25); const hamDt = dt; if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;
-  once97(rig); animPozu(T); if (rig.yum) yumrukUygula(rig, klip, dt); if (rig.bmb) bombaUygula(rig, klip, dt); rig.root.updateMatrixWorld(true); const SL = salinim(rig, T, klip, dt, lod); yon97(rig, T, klip, dt); /* (97) yön, dalış ve yatarken şarjör */ rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert();
+  geri99(rig); const T = rig.T; if (!T || !T.ad) { if (T?.el?.Left) { kalca99(rig, T, dt, rig.curName || ''); govde99(rig, T, dt, lod, rig.curName || '', true); kol99(rig, T, dt, lod, rig.curName || '', true); } if (T && serbest62(rig)) for (const k in T.esya) T.esya[k].visible = false; if (T && rig.al98) for (const f of BOS98) f(rig, T, dt, lod, rig.curName || ''); return; } const B = rig.bones, S = T.S, klip = durus62(rig, rig.curName || 'Rifle_Hold'); dt = clamp(dt, 1 / 240, .25); const hamDt = dt; if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;
+  once97(rig); animPozu(T); if (rig.yum) yumrukUygula(rig, klip, dt); if (rig.bmb) bombaUygula(rig, klip, dt); rig.root.updateMatrixWorld(true); const SL = salinim(rig, T, klip, dt, lod); kalca99(rig, T, hamDt, klip); yon97(rig, T, klip, dt); /* (97) yön, dalış ve yatarken şarjör */ rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert();
   T.bkS = KLIPTEN[klip] ? 0 : (T.bkS ?? 1) + dt; const bkS = T.bkS > 0 && T.bkS < .17; /* bıçaktan silaha dönüş */ if (KLIPTEN[klip]) rig.bicakT = Math.max(rig.bicakT || 0, 8); else if (rig.bicakT > 0) rig.bicakT -= dt; // silahsızken bıçak vuruştan sonra bir süre elde kalır (bıçaklı depar)
   // hangi silah elde: önce eskisi sırta gider, sonra yenisi gelir
   const cur = T.sil[T.ad]; if (!cur) return; const sirtK = rig.holstered || SIRT.has(klip); let eski = null; for (const k in T.sil) if (k !== T.ad && T.sil[k].ks < .999) eski = T.sil[k];
@@ -208,7 +209,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   if (T.tep) { const t = T.tepT = (T.tepT || 0) + dt; T.tep = t > .5 ? 0 : Math.exp(-11 * t) * Math.cos(11 * t); } if (T.sek) { T.sek *= Math.exp(-dt * 6); if (T.sek < .004) T.sek = 0; } // silah geri iter, namlu kalkar, sonra hafifçe aşağı geçip oturur
   T.pompaT += dt;
   // 1) gövde: omuz hattı nişana döner, öne eğim, nişan yüksekliği bele dağılır, baş nişana bakar
-  rig.svK = SAVAS.kare ? SAVAS.kare(rig, klip, dt, nis) : null; govde(rig, T, S, Pf, pt + (T.tep && !prone ? T.tep * T.tepG * .040 : 0), pitch, lod, prone); if (lod < 2) basCevir(rig, rig.legYaw || 0); if (rig.carry !== 'lobi') { _c.set(0, 0, 1).applyQuaternion(_qr); dikGovde(rig, klip, Math.atan2(_c.x, _c.z) + (rig.legYaw || 0) * (rig.kar === 'Ali' ? 1 - SL.yon : 1), dt); } const yan = lod < 2 ? egilGovde(rig) : 0;
+  rig.svK = SAVAS.kare ? SAVAS.kare(rig, klip, dt, nis) : null; govde(rig, T, S, Pf, pt + (T.tep && !prone ? T.tep * T.tepG * .040 : 0), pitch, lod, prone); if (lod < 2) basCevir(rig, rig.legYaw || 0); if (rig.carry !== 'lobi') { _c.set(0, 0, 1).applyQuaternion(_qr); dikGovde(rig, klip, Math.atan2(_c.x, _c.z) + (rig.legYaw || 0) * (rig.kar === 'Ali' ? 1 - SL.yon : 1), dt); } govde99(rig, T, hamDt, lod, klip); const yan = lod < 2 ? egilGovde(rig) : 0;
   // 2) silahın eldeki yeri (kök uzayı)
   const ev = elVeri(rig.kar, o.ad); let depL = 0;
   const C = B.UpperChest; fark(C, T.qC, _q2); kokNokta(rig, C, _h); _q2g.copy(_q2); _hg.copy(_h); const A = T.el.Right, U = A.U; _q3.setFromAxisAngle(Y, S.y);
@@ -280,7 +281,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   for (const k in T.sil) { const q = T.sil[k]; if (q === o) continue; q.w.visible = !(rig.silahGizli || rig.yok); if (q.ks < 1) { w.matrix.decompose(_tg, _qg, _s); gecis(rig, T, q, q.ks, _tg, _qg); q.w.matrix.compose(_tg, _qg, _one); } else { sirtPozu(rig, T, q, _m2); q.w.matrix.copy(_m2); } q.w.matrixWorldNeedsUpdate = true; if (q.w.userData.sar) for (const m of q.w.userData.sar) { m.visible = true; oteles(m, null); } }
   if (sagel && lod < 2 && S.sh > .05) parmak(T, T.el.Right, ev.R, null, 0, S.sh, 0); // silah elden sarkarken parmaklar kabzayı bırakmaz
   if (klip === 'Merdiven_Tirman' && lod < 2) for (const y of ['Right', 'Left']) parmak(T, T.el[y], y === 'Left' && ev.L ? ev.L : ev.R, null, 0, 1, 0); // tırmanırken parmaklar basamağı kavrar
-  basSarjor97(rig, T); for (const f of SON) f(rig, T, T.dt < 1 ? T.dt : dt, lod, klip); if (rig.al98) for (const f of EN98) f(rig, T, hamDt, lod, klip);
+  basSarjor97(rig, T); for (const f of SON) f(rig, T, T.dt < 1 ? T.dt : dt, lod, klip); kol99(rig, T, hamDt, lod, klip); if (rig.al98) for (const f of EN98) f(rig, T, hamDt, lod, klip);
   yazPozu(T); T.ilk = false; }
 
 // bıçak vuruşu: gövde klibin üstüne döner, sağ kol vuruş yolunu izler (bicakvur.js). Oyuncuda ve ağdaki kişilerde aynı: ilerleme klibin zamanından okunur

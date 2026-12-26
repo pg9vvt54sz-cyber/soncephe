@@ -20,7 +20,7 @@ function cek(r, hal, tut) {
   const yuk = hal === 'dik' ? dikBacak(r) / (r.root.matrixWorld.elements[5] || 1) : hal === 'cok' ? comelAlcal(r) : 0; // (80) ayakta dizler ve ayaklar düz
   const L = []; r.model.traverse(o => { if (o.isBone || o === r.model) L.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); }); const W = []; if (T) for (const k in T.sil) { const m = T.sil[k].w.matrix.clone(); if (T.sil[k].w.parent === r.root) m.elements[13] += yuk; W.push([T.sil[k].w, m]); }
   m.stopAllAction(); m.uncacheRoot(r.model); Object.assign(r, S); if (T) T.ilk = true; kd.x = dx; kd.z = dz; return { L, W }; }
-const KOSU = /^Ali_(Kos|Depar|Zipla|Inis|Atla|Cik|Tirman|Walk_B|Crouch_\w+|Prone_\w+|S\w+)$/, GIR = .26, CIK = .28, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
+const KOSU = /^Ali_(Kos|Depar|Zipla|Inis|Atla|Cik|Tirman|Walk_B|Crouch_\w+|Prone_\w+|S\w+)$|^Run_B$/, GIR = .26, CIK = .28, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
 // (76) yerden eşya alma ve şarjör değiştirme öteki karakterlerdeki (Esma) ortak kayıttan canlı oynar
 const BACAK = /^(Hips|(Left|Right)_(UpperLeg|LowerLeg|Foot|Toes))$/, CANLI = /^(Pickup|Loot_Open)$/,
   // (91) Ali'de yalnız durma, tutma ve ateş duruşu sabittir; geri kalan bütün hareketler (ölme, vurulma, bomba, bıçak, sağlık, kaldırma, yüzme, paraşüt, takla, tırmanma, araç, emoji) Esma'daki ortak kayıttan canlı oynar
