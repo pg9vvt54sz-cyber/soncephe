@@ -41,6 +41,12 @@ namespace AliCharacter.EditorTools
             if (assetPath.EndsWith("_Normal.jpg")) ti.textureType = TextureImporterType.NormalMap; ti.maxTextureSize = 2048; ti.mipmapEnabled = true; ti.streamingMipmaps = true; foreach (string p in new[] { "Android", "iPhone" }) ti.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = p, overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_6x6 });
         }
 
+        void OnPreprocessAudio()
+        {
+            if (!assetPath.StartsWith(AliEd.AudioFolder)) return; var ai = (AudioImporter)assetImporter; if (ai.userData == Marker) return; ai.userData = Marker; bool loop = assetPath.EndsWith(".ogg"); ai.forceToMono = true; ai.loadInBackground = false;
+            var s = ai.defaultSampleSettings; s.loadType = loop ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = 0.6f; s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate; s.preloadAudioData = true; ai.defaultSampleSettings = s;
+        }
+
         static List<string> Files() { var l = new List<string> { AliEd.Model }; foreach (var i in AliEd.Info.Values) { string p = AliEd.Root + "/" + i.dosya; if (!l.Contains(p)) l.Add(p); } return l; }
 
         /// <summary>Klip listesini dosyadan yeniden kurar ve bütün dosyalarda aynı kemik eşlemesini kullanır (mesh ile klip ayrı eşlenirse poz kayar).</summary>

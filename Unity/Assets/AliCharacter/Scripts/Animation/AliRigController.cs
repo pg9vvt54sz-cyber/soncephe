@@ -44,6 +44,7 @@ namespace AliCharacter
             ref AliSnapshot s = ref C.S; float left = m_Weapon != null && m_Weapon.definition.left.valid ? AliAnimResolver.LeftHandWeight(s) * m_Weapon.definition.leftHandWeight : 0f, right = 0f, free = 0f;
             if (C.Anim.PlayingOnce && C.Anim.Current >= AliAnim.Stand_To_Prone && C.Anim.Current <= AliAnim.Prone_To_Crouch) left = 0f;
             if (s.Mode == MoveMode.Parkour && C.Parkour.HandWeight > 0f) { right = free = C.Parkour.HandWeight; Place(rightTarget, C.Parkour.RightHand, null); Place(leftFreeTarget, C.Parkour.LeftHand, null); left = 0f; }
+            else if (s.Mode == MoveMode.Ladder && C.Ladder.HandWeight > 0f) { right = free = C.Ladder.HandWeight; Place(rightTarget, C.Ladder.RightHand, null); Place(leftFreeTarget, C.Ladder.LeftHand, null); left = 0f; }
             else if (s.Mode == MoveMode.Vehicle && s.Driver && C.Vehicle.Seat != null && C.Vehicle.Seat.rightHand != null && !C.Anim.PlayingOnce) { right = free = 1f; Place(rightTarget, C.Vehicle.Seat.rightHand.position, null); Place(leftFreeTarget, C.Vehicle.Seat.leftHand.position, null); left = 0f; }
             else if (s.Action == UpperAction.Pickup && C.Interactor.HandTarget.HasValue) { float t = C.Weapons.ActionProgress; right = AliMath.Smooth(t / 0.4f) * (1f - AliMath.Smooth((t - 0.5f) / 0.35f)); Place(rightTarget, C.Interactor.HandTarget.Value, null); }
             float k = AliMath.Damp(18f, dt); m_Left = Mathf.Lerp(m_Left, left, k); m_Right = Mathf.Lerp(m_Right, right, k); m_Free = Mathf.Lerp(m_Free, free, k);

@@ -18,7 +18,7 @@ namespace AliCharacter
 
         public void Damage(float d, HitDirection from, bool silent = false, bool head = false)
         {
-            if (d <= 0f || !C.S.Alive) return; LifeState before = Logic.state; m_From = from; Logic.canBeKnocked = C.S.Mode == MoveMode.Ground || C.S.Mode == MoveMode.Vehicle || C.S.Mode == MoveMode.Parkour || C.S.Mode == MoveMode.Air; Logic.Damage(head ? d * 1.8f : d); Damaged?.Invoke(d);
+            if (d <= 0f || !C.S.Alive) return; LifeState before = Logic.state; m_From = from; Logic.canBeKnocked = C.S.Mode == MoveMode.Ground || C.S.Mode == MoveMode.Vehicle || C.S.Mode == MoveMode.Parkour || C.S.Mode == MoveMode.Ladder || C.S.Mode == MoveMode.Air; Logic.Damage(head ? d * 1.8f : d); Damaged?.Invoke(d);
             if (Logic.state == before || Logic.state == LifeState.Injured || Logic.state == LifeState.Healthy) { if (!silent && C.S.Able && m_FlinchWait <= 0f) { m_FlinchWait = 0.22f; if (d >= 45f && C.S.Mode == MoveMode.Ground && C.S.Stance == Stance.Stand && !C.S.Moving && C.S.Action == UpperAction.None) C.Anim.PlayOnce(AliAnim.Hit_Heavy, 1.2f); else C.Anim.Flinch(from, head); } } Sync(before);
         }
         public void Heal(float a) { LifeState b = Logic.state; Logic.Heal(a); Sync(b); }
@@ -47,7 +47,7 @@ namespace AliCharacter
             }
             LifeChanged?.Invoke(now);
         }
-        void Free() { if (C.S.Mode == MoveMode.Vehicle) C.Vehicle.ForceExit(); if (C.S.Mode == MoveMode.Parkour) C.Parkour.Abort(); }
+        void Free() { if (C.S.Mode == MoveMode.Vehicle) C.Vehicle.ForceExit(); if (C.S.Mode == MoveMode.Parkour) C.Parkour.Abort(); if (C.S.Mode == MoveMode.Ladder) C.Ladder.Release(false, Vector3.zero); }
 
         public void Respawn(Vector3 p, float yaw)
         {

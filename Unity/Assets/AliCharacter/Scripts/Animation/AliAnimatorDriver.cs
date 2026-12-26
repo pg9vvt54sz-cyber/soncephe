@@ -92,7 +92,7 @@ namespace AliCharacter
                 var st = an.IsInTransition(Base) ? an.GetNextAnimatorStateInfo(Base) : an.GetCurrentAnimatorStateInfo(Base);
                 an.CrossFade(m_Full[a], info.Fade / Mathf.Max(0.05f, st.length), Base, st.normalizedTime - Mathf.Floor(st.normalizedTime));       // aynı adım evresinden sürer
             }
-            else an.CrossFadeInFixedTime(m_Full[a], info.Fade, Base, 0f);
+            else an.CrossFadeInFixedTime(m_Full[a], info.Fade, Base, a == AliAnim.Ladder ? LadderRules.Phase(C.Ladder.Height) * Length(a) : 0f);
             Current = a;
         }
 
@@ -104,6 +104,7 @@ namespace AliCharacter
                 case MoveMode.Swim: p = C.Swim.Blend; rate = C.Swim.Rate; break;
                 case MoveMode.Dive: p = C.Swim.Blend; rate = C.Swim.Rate; break;
                 case MoveMode.Freefall: case MoveMode.Parachute: p = C.Parachute.Blend; break;
+                case MoveMode.Ladder: rate = LadderRate(dt); break;
                 case MoveMode.Air: p = d.sqrMagnitude > 1f ? d.normalized : Vector2.zero; break;
                 case MoveMode.Ground:
                     GaitMap g = s.Life == LifeState.Knocked ? C.T.knocked : s.Stance == Stance.Prone ? C.T.prone : s.Stance == Stance.Crouch ? C.T.crouch : s.LongGun ? C.T.rifle : C.T.unarmed;
@@ -112,8 +113,15 @@ namespace AliCharacter
                     if (Current == AliAnim.Loco_Wounded) rate = Mathf.Clamp(v / 1.17f, 0.5f, 2f);
                     break;
             }
-            float k = AliMath.Damp(s.Mode == MoveMode.Ground ? 16f : 6f, dt); m_Pos = Vector2.Lerp(m_Pos, p, k); m_Rate = Mathf.Lerp(m_Rate, rate, k);
+            float k = AliMath.Damp(s.Mode == MoveMode.Ground ? 16f : 6f, dt); m_Pos = Vector2.Lerp(m_Pos, p, k); m_Rate = s.Mode == MoveMode.Ladder ? rate : Mathf.Lerp(m_Rate, rate, k);
             C.Animator.SetFloat(AliHash.MoveX, m_Pos.x); C.Animator.SetFloat(AliHash.MoveY, m_Pos.y); C.Animator.SetFloat(AliHash.StrideRate, m_Rate);
+        }
+
+        /// <summary>Merdiven klibinin evresi yüksekliğe kilitlenir: durunca durur, inerken geri oynar.</summary>
+        float LadderRate(float dt)
+        {
+            int id = m_Full[AliAnim.Ladder]; var a = C.Animator.IsInTransition(Base) ? C.Animator.GetNextAnimatorStateInfo(Base) : C.Animator.GetCurrentAnimatorStateInfo(Base); float want = LadderRules.Phase(C.Ladder.Height);
+            return LadderRules.Rate(C.Ladder.Speed, Length(AliAnim.Ladder), want, a.shortNameHash == id ? Mathf.Repeat(a.normalizedTime, 1f) : want, dt);
         }
 
         void UpperBody(float dt)

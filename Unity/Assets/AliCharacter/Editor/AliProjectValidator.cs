@@ -24,6 +24,7 @@ namespace AliCharacter.EditorTools
                 Transform m = c != null ? c.model : ali.transform; var foot = AliEd.Find(m, "Left_Foot"); var toe = AliEd.Find(m, "Left_Toes"); if (foot != null && toe != null) { Need(Vector3.Dot(toe.position - foot.position, m.forward) > 0.02f, "Ali ileri (+Z) bakmıyor"); Need(Vector3.Dot(foot.position - m.position, m.right) < 0f, "Ali'nin sol ayağı solda değil (ayna)"); }
             }
             foreach (string n in AliWeaponBuilder.All) { var d = AliWeaponBuilder.Def(n); Need(d != null && d.prefab != null && d.right.valid, "Silah eksik: " + n); if (d != null && d.weaponClass >= WeaponClass.Pistol && d.weaponClass <= WeaponClass.LMG) Need(d.left.valid && d.left.fingers.Length == 15, "Sol el tutuşu eksik: " + n); }
+            var bank = AssetDatabase.LoadAssetAtPath<AliAudioBank>(AliEd.AudioBank); Need(bank != null && bank.entries.Length == (int)AliSound.Count, "Ses bankası yok"); if (bank != null) for (int i = 1; i < bank.entries.Length; i++) Need(bank.entries[i].clips.Length > 0 && bank.entries[i].clips.All(x => x != null), "Ses eksik: " + (AliSound)i); if (ali != null) Need(ali.GetComponent<AliAudio>() != null && ali.GetComponent<AliAudio>().bank != null && ali.GetComponent<AliLadderClimb>() != null, "Ali: ses ya da merdiven bağlı değil");
             Need(File.Exists(AliEd.HudPrefab), "Arayüz prefabı yok"); Need(File.Exists(AliEd.Scene), "Test sahnesi yok"); return e;
         }
 

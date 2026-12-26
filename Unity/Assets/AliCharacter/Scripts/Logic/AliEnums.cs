@@ -3,7 +3,7 @@ namespace AliCharacter
     // Duruş, hız, ortam, sağlık ve silah birbirinden bağımsız tutulur; görünen tek durum (AliState) bunlardan türetilir.
     public enum Stance { Stand, Crouch, Prone }
     public enum Gait { Idle, Walk, Run, Sprint }
-    public enum MoveMode { Ground, Air, Parkour, Swim, Dive, Plane, Freefall, Parachute, Vehicle }
+    public enum MoveMode { Ground, Air, Parkour, Swim, Dive, Plane, Freefall, Parachute, Vehicle, Ladder }
     public enum LifeState { Healthy, Injured, Knocked, Dead }
     public enum WeaponClass { Unarmed, Pistol, Rifle, SMG, Shotgun, Sniper, LMG, Melee, Throwable }
     public enum UpperAction { None, Reload, ReloadEmpty, Equip, Holster, Pickup, Heal, Interact, Open, Throw, MeleeSlash, MeleeStab, Inspect, Revive }

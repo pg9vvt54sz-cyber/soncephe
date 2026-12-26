@@ -128,6 +128,7 @@ namespace AliCharacter
                 case MoveMode.Parachute: return AliAnim.Para;
                 case MoveMode.Vehicle: return s.Driver ? AliAnim.Drive : s.LongGun && (s.Aiming || s.Firing || s.Reloading) ? AliAnim.Passenger_Aim : AliAnim.Passenger;
                 case MoveMode.Parkour: return AliAnim.Hang_Idle;
+                case MoveMode.Ladder: return AliAnim.Ladder;
             }
             if (s.Life == LifeState.Knocked) return AliAnim.Loco_Knocked;
             bool rifle = s.LongGun;

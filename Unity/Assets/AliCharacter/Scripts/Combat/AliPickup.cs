@@ -25,7 +25,7 @@ namespace AliCharacter
                 case AliPickupKind.Grenade: c.Weapons.grenades += amount; if (weapon != null && c.Weapons.Slots[AliWeaponController.Grenade] == null) c.Weapons.Give(weapon, false); break;
                 case AliPickupKind.Scope: if (!c.Weapons.MountScope(scope)) return false; break;
             }
-            Available = false; if (visual != null) visual.SetActive(false); if (respawn > 0f) StartCoroutine(Back()); else Destroy(gameObject, 0.1f); return true;
+            AliSfx.Play(AliSound.Pickup, transform.position); Available = false; if (visual != null) visual.SetActive(false); if (respawn > 0f) StartCoroutine(Back()); else Destroy(gameObject, 0.1f); return true;
         }
         IEnumerator Back() { yield return new WaitForSeconds(respawn); Available = true; if (visual != null) visual.SetActive(true); }
 

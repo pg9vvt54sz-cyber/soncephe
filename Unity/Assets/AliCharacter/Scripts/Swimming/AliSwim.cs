@@ -21,7 +21,7 @@ namespace AliCharacter
 
         public void Watch(float dt)
         {
-            m_Since += dt; MoveMode m = C.S.Mode; bool now = m == MoveMode.Swim || m == MoveMode.Dive; bool water = AliWaterVolume.Find(C.Root.position, out float s); if (now && !water && AliWaterVolume.Find(C.Root.position - Vector3.up * 0.4f, out s)) water = true; m_Surface = water ? s : m_Surface; Depth = water ? s - C.Root.position.y : 0f; if (m == MoveMode.Vehicle || m == MoveMode.Plane || m == MoveMode.Parkour) return;
+            m_Since += dt; MoveMode m = C.S.Mode; bool now = m == MoveMode.Swim || m == MoveMode.Dive; bool water = AliWaterVolume.Find(C.Root.position, out float s); if (now && !water && AliWaterVolume.Find(C.Root.position - Vector3.up * 0.4f, out s)) water = true; m_Surface = water ? s : m_Surface; Depth = water ? s - C.Root.position.y : 0f; if (m == MoveMode.Vehicle || m == MoveMode.Plane || m == MoveMode.Parkour || m == MoveMode.Ladder) return;
             bool want = C.T.water.Swimming(now, Depth, now ? 9f : m_Since);
             if (want && !now && C.S.Alive)
             {
@@ -33,7 +33,7 @@ namespace AliCharacter
         {
             if (C.S.Life == LifeState.Dead) { C.Body.Move(Vector3.down * 0.3f * dt); return; } var t = C.T; bool dive = C.S.Mode == MoveMode.Dive, fast = C.S.Gait == Gait.Sprint, move = C.Wish != Vector2.zero; float v = move ? t.speeds.Water(dive, fast, C.Wish.y) : 0f, vert = 0f; Vector3 want; var i = C.Input; float floatY = m_Surface - t.water.floatDepth;
             WaterDepth = Physics.Raycast(new Vector3(C.Root.position.x, m_Surface, C.Root.position.z), Vector3.down, out RaycastHit h, 40f, AliLayers.Solid, QueryTriggerInteraction.Ignore) ? h.distance : 40f;
-            if (i != null && (i.Down(AliButton.Jump) || i.Down(AliButton.Climb)) && C.Parkour.TryStart(true)) return;
+            if (i != null && (i.Down(AliButton.Jump) || i.Down(AliButton.Climb)) && (C.Ladder.TryStart() || C.Parkour.TryStart(true))) return;
             if (dive)
             {
                 if (i != null) vert = (i.Held(AliButton.Surface) || i.Held(AliButton.Jump) ? 1f : 0f) - (i.Held(AliButton.Dive) ? 1f : 0f); want = Quaternion.Euler(C.Wish.y > 0.2f ? C.Pitch : 0f, C.Yaw, 0f) * new Vector3(C.Wish.x, 0f, C.Wish.y) * v + Vector3.up * (vert * t.speeds.diveVertical);

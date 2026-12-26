@@ -19,7 +19,7 @@ namespace AliCharacter
         [Header("Nişan")] public float aimTime = 0.18f; public bool aimToggle = true; public float lookSpeed = 0.13f;
         [Range(0.05f, 2f)] public float generalSensitivity = 1f, aimSensitivity = 0.75f, scopeSensitivity = 1f, freeLookSensitivity = 1f; [Tooltip("Gez, kırmızı nokta, holo, 2x, 3x, 4x, 6x, 8x")] public float[] perScope = { 1f, 1f, 1f, 1f, 1f, 1f, 1f, 1f }; public float minPitch = -75f, maxPitch = 72f;
         [Header("Adım eşleme (klipler.json'dan kurulum doldurur)")] public GaitMap unarmed = new GaitMap(), rifle = new GaitMap(), crouch = new GaitMap(), prone = new GaitMap(), knocked = new GaitMap();
-        [Header("Tırmanma")] public ParkourRules parkour = new ParkourRules();
+        [Header("Tırmanma")] public ParkourRules parkour = new ParkourRules(); public LadderRules ladder = new LadderRules();
         [Header("Su")] public WaterRules water = new WaterRules(); public OxygenLogic oxygen = new OxygenLogic();
         [Header("Paraşüt")] public ParachuteRules parachute = new ParachuteRules();
         [Header("Can")] public HealthLogic health = new HealthLogic(); public float reviveTime = 5f, healTime = 4f, healAmount = 45f;

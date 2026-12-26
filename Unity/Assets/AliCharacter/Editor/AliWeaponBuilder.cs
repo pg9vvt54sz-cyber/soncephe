@@ -46,10 +46,20 @@ namespace AliCharacter.EditorTools
             {
                 var s = data.silahlar.FirstOrDefault(x => x.ad == n); if (s == null) { log.Add("SİLAH VERİSİ YOK: " + n); continue; } var e = data.eller.FirstOrDefault(x => x.silah == n && x.karakter == "Erkek"); string path = AliEd.WeaponDefs + "/" + n + ".asset"; bool fresh = !File.Exists(path); var d = AliEd.LoadOrCreate<AliWeaponDefinition>(path); var k = For(n);
                 if (fresh) { d.displayName = string.IsNullOrEmpty(s.gorunenAd) ? n : s.gorunenAd; d.weaponClass = k.Kind; d.automatic = k.Auto; d.roundsPerMinute = k.Rpm; d.damage = k.Damage; d.range = k.Range; d.hipSpread = k.Hip; d.aimSpread = k.Ads; d.recoilUp = k.Up; d.recoilSide = k.Up * .35f; d.magazine = Mathf.Max(1, k.Mag); d.startReserve = k.Reserve; d.reloadTime = k.Reload; d.reloadEmptyTime = k.Empty; d.perShell = k.Shell; d.pellets = Mathf.Max(1, k.Pellets); d.canMountScope = k.Scope; d.scope = k.Start; d.stow = k.Kind == WeaponClass.Pistol || k.Kind == WeaponClass.Melee ? AliStowSlot.Hip : k.Kind == WeaponClass.Throwable ? AliStowSlot.Hidden : AliStowSlot.Back; if (k.Kind == WeaponClass.Melee) d.stowOffset = new Vector3(-0.38f, 0f, 0f); }      // sonradan elle yapılan ayar korunur
-                d.right = Grip(e?.R); d.left = Grip(e?.L); d.magazineHand = Grip(e?.M); if (!d.right.valid) d.right = Default(n);
+                Sounds(n, d); d.right = Grip(e?.R); d.left = Grip(e?.L); d.magazineHand = Grip(e?.M); if (!d.right.valid) d.right = Default(n);
                 Vector3 c = (V(s.kutuMin) + V(s.kutuMax)) * 0.5f; if (fresh && d.stow == AliStowSlot.Back) d.stowOffset = new Vector3(0f, -c.y, -c.z); d.prefab = Build(n, s, d, log); EditorUtility.SetDirty(d); if (d.prefab != null) ok++;
             }
             log.Add($"Silahlar: {ok}/{All.Length} tanım ve prefab.");
+        }
+
+        static void Sounds(string n, AliWeaponDefinition d)
+        {
+            d.cycleSound = AliSound.None; switch (n)
+            {
+                case "AKM": d.fireSound = AliSound.Shot_AKM; d.reloadSound = AliSound.Reload_Rifle; break; case "M416": d.fireSound = AliSound.Shot_M416; d.reloadSound = AliSound.Reload_Rifle; break; case "M16": d.fireSound = AliSound.Shot_M16; d.reloadSound = AliSound.Reload_Rifle; break;
+                case "KSR29": d.fireSound = AliSound.Shot_Sniper; d.reloadSound = AliSound.Reload_Sniper; d.cycleSound = AliSound.Bolt; break; case "R870": d.fireSound = AliSound.Shot_Shotgun; d.reloadSound = AliSound.Reload_Shell; d.cycleSound = AliSound.Pump; break; case "M60": d.fireSound = AliSound.Shot_LMG; d.reloadSound = AliSound.Reload_LMG; break;
+                case "VZ61": d.fireSound = AliSound.Shot_SMG; d.reloadSound = AliSound.Reload_Rifle; break; case "M1911": d.fireSound = AliSound.Shot_Pistol; d.reloadSound = AliSound.Reload_Pistol; break; default: d.fireSound = d.reloadSound = AliSound.None; break;
+            }
         }
 
         /// <summary>Bıçak ve bombanın ölçülmüş tutuşu yok; M1911'in sağ el tutuşu taban alınır (yaklaşık).</summary>

@@ -26,6 +26,7 @@ namespace AliCharacter
         [Header("Şarjör")] public int magazine = 30; public int startReserve = 90; public float reloadTime = 2.3f, reloadEmptyTime = 3.1f; public bool perShell;
         [Header("Süreler")] public float equipTime = 0.55f, holsterTime = 0.4f;
         [Header("Dürbün")] public bool canMountScope = true; public AliScopeType scope = AliScopeType.Iron;
+        [Header("Ses")] public AliSound fireSound = AliSound.Shot_M416, reloadSound = AliSound.Reload_Rifle; [Tooltip("Atıştan sonra kurma (pompa, sürgü)")] public AliSound cycleSound = AliSound.None;
         [Header("Yakın / bomba")] public float meleeRange = 1.7f, throwSpeed = 15f, fuse = 4f, blastRadius = 7f;
     }
 

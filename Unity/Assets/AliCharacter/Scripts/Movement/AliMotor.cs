@@ -91,6 +91,7 @@ namespace AliCharacter
         {
             var i = C.Input; m_JumpWait -= dt; if (i == null) return false;
             bool jump = i.Down(AliButton.Jump), climb = i.Down(AliButton.Climb);
+            if ((climb || jump) && C.Ladder.TryStart()) return true;
             if (climb || jump) { if (AliRules.CanParkour(C.S) && C.Parkour.TryStart(climb)) return true; }
             if (jump)
             {

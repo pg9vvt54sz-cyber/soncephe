@@ -5,7 +5,7 @@ namespace AliCharacter
     /// <summary>İzinler tek yerde: hangi durumda ne yapılabilir. Uyumsuz iki durum buradan geçemez.</summary>
     public static class AliRules
     {
-        public static bool CanMove(in AliSnapshot s) => s.Alive && s.Mode != MoveMode.Parkour && s.Mode != MoveMode.Vehicle && s.Mode != MoveMode.Plane && !s.Reviving;
+        public static bool CanMove(in AliSnapshot s) => s.Alive && s.Mode != MoveMode.Parkour && s.Mode != MoveMode.Vehicle && s.Mode != MoveMode.Plane && s.Mode != MoveMode.Ladder && !s.Reviving;
 
         /// <summary>Depar hızı. Çömelme ve yatmada da geçerlidir ama duruşu asla değiştirmez.</summary>
         public static bool CanSprint(in AliSnapshot s) =>
@@ -14,6 +14,7 @@ namespace AliCharacter
 
         public static bool CanJump(in AliSnapshot s) => s.Able && s.Mode == MoveMode.Ground && s.Grounded && s.Stance == Stance.Stand && !s.Reviving;
         public static bool CanParkour(in AliSnapshot s) => s.Able && (s.Mode == MoveMode.Ground || s.Mode == MoveMode.Air || s.Mode == MoveMode.Swim) && s.Stance != Stance.Prone && !s.Reviving;
+        public static bool CanLadder(in AliSnapshot s) => CanParkour(s);
         public static bool CanChangeStance(in AliSnapshot s) => s.Able && s.Mode == MoveMode.Ground && s.Grounded && !s.Reviving;
 
         static bool HandsFree(in AliSnapshot s) => s.Able && !s.Reviving && (s.Mode == MoveMode.Ground || s.Mode == MoveMode.Air || (s.Mode == MoveMode.Vehicle && !s.Driver));
@@ -28,7 +29,7 @@ namespace AliCharacter
         public static bool CanRevive(in AliSnapshot s) => s.Able && s.Mode == MoveMode.Ground && s.Action == UpperAction.None;
         public static bool WeaponVisibleInHand(in AliSnapshot s) => s.Able && s.Armed && (s.Mode == MoveMode.Ground || s.Mode == MoveMode.Air || (s.Mode == MoveMode.Vehicle && !s.Driver));
         /// <summary>Bu ortamlarda silah sırta alınır; çıkınca eski silah geri gelir.</summary>
-        public static bool MustStow(MoveMode m, bool driver) => m == MoveMode.Swim || m == MoveMode.Dive || m == MoveMode.Parkour || m == MoveMode.Plane || m == MoveMode.Freefall || m == MoveMode.Parachute || (m == MoveMode.Vehicle && driver);
+        public static bool MustStow(MoveMode m, bool driver) => m == MoveMode.Swim || m == MoveMode.Dive || m == MoveMode.Parkour || m == MoveMode.Plane || m == MoveMode.Freefall || m == MoveMode.Parachute || m == MoveMode.Ladder || (m == MoveMode.Vehicle && driver);
 
         /// <summary>Duruş düğmesi: aynı duruşa ikinci basış ayağa kaldırır. Tavan alçaksa (maxStance) o kadar kalkılır.</summary>
         public static Stance Press(Stance now, AliButton button, Stance highestFit)
@@ -53,6 +54,7 @@ namespace AliCharacter
                 case MoveMode.Freefall: return AliState.Freefall;
                 case MoveMode.Parachute: return AliState.Parachuting;
                 case MoveMode.Plane: return AliState.Standing;
+                case MoveMode.Ladder: return AliState.Climbing;
                 case MoveMode.Parkour: return s.Climbing || s.Hanging ? AliState.Climbing : AliState.Vaulting;
                 case MoveMode.Air: return s.VerticalSpeed > 0f ? AliState.Jumping : AliState.Falling;
             }

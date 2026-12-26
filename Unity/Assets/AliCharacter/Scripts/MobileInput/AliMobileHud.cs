@@ -16,11 +16,11 @@ namespace AliCharacter
             var c = m_C; ref AliSnapshot s = ref c.S; bool ground = s.Mode == MoveMode.Ground, foot = ground || s.Mode == MoveMode.Air, passenger = s.Mode == MoveMode.Vehicle && !s.Driver, hands = s.Able && (foot || passenger), gun = hands && s.Gun;
             switch (b)
             {
-                case AliButton.Sprint: case AliButton.AutoRun: return s.Able && (foot || s.Mode == MoveMode.Swim || s.Mode == MoveMode.Dive);
+                case AliButton.Sprint: case AliButton.AutoRun: return s.Able && (foot || s.Mode == MoveMode.Swim || s.Mode == MoveMode.Dive || s.Mode == MoveMode.Ladder);
                 case AliButton.FireRight: case AliButton.FireLeft: return hands && (s.Gun || s.Weapon == WeaponClass.Melee);
                 case AliButton.Aim: case AliButton.Scope: case AliButton.Reload: return gun;
-                case AliButton.Crouch: case AliButton.Prone: return s.Able && ground; case AliButton.Jump: return s.Able && (foot || s.Mode == MoveMode.Parkour || (s.Mode == MoveMode.Vehicle && s.Driver));
-                case AliButton.Climb: return s.Able && c.Parkour.Preview != ParkourKind.None && s.Mode != MoveMode.Parkour; case AliButton.LeanLeft: case AliButton.LeanRight: return s.Able && ground && s.Stance != Stance.Prone;
+                case AliButton.Crouch: case AliButton.Prone: return s.Able && (ground || b == AliButton.Crouch && s.Mode == MoveMode.Ladder); case AliButton.Jump: return s.Able && (foot || s.Mode == MoveMode.Ladder || s.Mode == MoveMode.Parkour || (s.Mode == MoveMode.Vehicle && s.Driver));
+                case AliButton.Climb: return s.Able && (c.Parkour.Preview != ParkourKind.None || c.Ladder.Near != null) && s.Mode != MoveMode.Parkour && s.Mode != MoveMode.Ladder; case AliButton.LeanLeft: case AliButton.LeanRight: return s.Able && ground && s.Stance != Stance.Prone;
                 case AliButton.SwitchWeapon: case AliButton.Holster: return hands; case AliButton.PickUp: return c.Interactor.Pickup != null; case AliButton.Vehicle: return s.Mode == MoveMode.Vehicle || c.Interactor.NearVehicle != null; case AliButton.ChangeSeat: return s.Mode == MoveMode.Vehicle;
                 case AliButton.Dive: return s.Able && (s.Mode == MoveMode.Dive || (s.Mode == MoveMode.Swim && c.T.water.CanDive(c.Swim.WaterDepth))); case AliButton.Surface: return s.Able && s.Mode == MoveMode.Dive; case AliButton.Parachute: return s.Mode == MoveMode.Plane || c.Parachute.CanOpen;
                 case AliButton.FreeLook: return s.Alive; case AliButton.Heal: return hands && c.Weapons.medkits > 0; case AliButton.Throw: return s.Able && foot && c.Weapons.grenades > 0 && s.Stance != Stance.Prone; case AliButton.Melee: return s.Able && ground && s.Stance != Stance.Prone && c.Weapons.Slots[AliWeaponController.Melee] != null; case AliButton.Revive: return c.Interactor.Patient != null && !s.Reviving; case AliButton.ShoulderSwap: return s.Able && ground;

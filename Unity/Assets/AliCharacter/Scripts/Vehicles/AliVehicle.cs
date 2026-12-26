@@ -12,6 +12,7 @@ namespace AliCharacter
     {
         public static readonly List<AliVehicle> All = new List<AliVehicle>(); public AliVehicleSeat[] seats = new AliVehicleSeat[0]; public AliWheel[] wheels = new AliWheel[0]; public Transform steeringWheel; public Vector3 centerOfMass = new Vector3(0f, 0.35f, 0f);
         public float torque = 900f, brake = 2600f, maxSteer = 34f, highSpeedSteer = 9f, maxSpeed = 26f, reverseSpeed = 8f, downforce = 28f, steerRate = 130f; public Rigidbody Body { get; private set; } public float Speed => Vector3.Dot(Body.linearVelocity, transform.forward);
+        public float Throttle => m_Throttle;
         float m_Throttle, m_Steer, m_Angle; bool m_Brake; Quaternion m_Wheel0 = Quaternion.identity;
 
         void Awake() { Body = GetComponent<Rigidbody>(); Body.centerOfMass = centerOfMass; Body.interpolation = RigidbodyInterpolation.Interpolate; if (steeringWheel != null) m_Wheel0 = steeringWheel.localRotation; }

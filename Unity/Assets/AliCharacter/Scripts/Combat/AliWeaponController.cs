@@ -26,7 +26,7 @@ namespace AliCharacter
         public bool ScopeRequested { get; private set; }
         public float Zoom => Current != null ? AliScope.Zoom(Current.Scope) : 1f;
         public float CurrentSpread { get; private set; }
-        public event Action Fired, Changed; public event Action<IAliDamageable> Hit;
+        public event Action Fired, DryFired, Changed; public event Action<IAliDamageable> Hit;
 
         readonly AliReload m_Reload = new AliReload(); int m_Index = -1, m_Next = -2; float m_ActionTime, m_EventAt, m_Cool; Action m_Event; bool m_Stowed, m_AimWanted, m_HandHidden, m_ShotWaits; static readonly Collider[] s_Hits = new Collider[24];
 
@@ -123,7 +123,7 @@ namespace AliCharacter
             {
                 var d = k.definition; Vector3 o = C.Root.position + Vector3.up * (C.S.Stance == Stance.Crouch ? 0.95f : 1.3f); int n = Physics.OverlapSphereNonAlloc(o + C.YawRotation * Vector3.forward * (d.meleeRange * 0.6f), d.meleeRange * 0.5f, s_Hits, AliLayers.Shoot, QueryTriggerInteraction.Ignore); IAliDamageable one = null; Collider at = null;
                 for (int i = 0; i < n && one == null; i++) if (!s_Hits[i].transform.IsChildOf(C.Root)) { one = s_Hits[i].GetComponentInParent<IAliDamageable>(); at = s_Hits[i]; }
-                if (one != null) { Vector3 p = at.bounds.ClosestPoint(o); one.TakeHit(new AliHit { Damage = d.damage, Point = p, Normal = (o - p).normalized, Direction = (p - o).normalized, Source = gameObject }); Hit?.Invoke(one); }
+                if (one != null) { Vector3 p = at.bounds.ClosestPoint(o); one.TakeHit(new AliHit { Damage = d.damage, Point = p, Normal = (o - p).normalized, Direction = (p - o).normalized, Source = gameObject }); AliSfx.Play(one is AliHealth || one is AliRevivable ? AliSound.Hit_Body : AliSoundTable.Impact(AliSurface.Of(at)), p); Hit?.Invoke(one); }
             }, m_Index != Melee);
             if (m_Index != Melee) { m_KnifeOut = true; ToHand(k); }
         }
@@ -155,7 +155,7 @@ namespace AliCharacter
             CurrentSpread = Mathf.Lerp(d.hipSpread, d.aimSpread, C.Anim.AimBlend * (s.Aiming ? 1f : 0f)) + d.moveSpread * Mathf.InverseLerp(0.3f, 5f, s.Speed) * (s.Aiming ? 0.6f : 1f) + (s.Mode == MoveMode.Air ? 2.5f : 0f); if (s.Stance != Stance.Stand) CurrentSpread *= 0.8f;
             if (i.FireDown) { m_ShotWaits = true; if (s.Reloading && d.perShell && w.Ammo.mag > 0) m_Reload.StopAfterShell(); } bool want = (d.automatic && i.Fire) || m_ShotWaits; if (!i.Fire && s.Action != UpperAction.None) m_ShotWaits = false;
             s.Firing = i.Fire && AliRules.CanFire(s) && w.Ammo.mag > 0;
-            if (!want || !AliRules.CanFire(s)) return; if (w.Ammo.mag <= 0) { m_ShotWaits = false; TryReload(); return; }
+            if (!want || !AliRules.CanFire(s)) return; if (w.Ammo.mag <= 0) { bool press = m_ShotWaits; m_ShotWaits = false; if (!TryReload() && press) DryFired?.Invoke(); return; }
             s.Firing = true; FireHold = 0.45f; int guard = 3; while (m_Cool <= 0f && want && guard-- > 0 && w.Ammo.TryFire()) { m_Cool = Mathf.Max(m_Cool, -dt) + 60f / Mathf.Max(1f, d.roundsPerMinute); m_ShotWaits = false; Shoot(w); want = d.automatic && i.Fire; }
         }
 
@@ -175,6 +175,7 @@ namespace AliCharacter
                 if (Physics.Raycast(from, dir, out RaycastHit h, d.range, AliLayers.Shoot, QueryTriggerInteraction.Ignore))
                 {
                     end = h.point; var t = h.collider.GetComponentInParent<IAliDamageable>(); if (t != null) { t.TakeHit(new AliHit { Damage = d.damage, Point = h.point, Normal = h.normal, Direction = dir, Source = gameObject }); Hit?.Invoke(t); } else if (h.rigidbody != null) h.rigidbody.AddForceAtPosition(dir * d.damage * 0.5f, h.point, ForceMode.Impulse);
+                    if (p == 0) AliSfx.Play(t is AliHealth || t is AliRevivable ? AliSound.Hit_Body : AliSoundTable.Impact(AliSurface.Of(h.collider)), h.point);
                     AliPool.Get(impactPrefab, h.point + h.normal * 0.01f, Quaternion.LookRotation(h.normal));
                 }
                 var tr = AliPool.Get(tracerPrefab, from, Quaternion.identity); if (tr != null) tr.GetComponent<AliTracer>().Show(from, end);

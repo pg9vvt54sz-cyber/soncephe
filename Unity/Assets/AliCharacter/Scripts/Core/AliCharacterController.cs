@@ -30,7 +30,7 @@ namespace AliCharacter
             if (model == null && animator != null) model = animator.transform;
             if (input == null) input = GetComponent<AliInputHub>();
             var c = Context = new AliContext { Owner = this, Root = transform, Model = model, Animator = animator, Body = GetComponent<CharacterController>(), T = tuning, Input = input, Camera = cameraRig != null ? cameraRig : FindFirstObjectByType<AliCamera>(), Yaw = transform.eulerAngles.y };
-            c.Motor = GetComponent<AliMotor>(); c.Stance = GetComponent<AliStance>(); c.Lean = GetComponent<AliLean>(); c.Parkour = GetComponent<AliParkour>(); c.Anim = GetComponent<AliAnimatorDriver>(); c.Rig = GetComponentInChildren<AliRigController>();
+            c.Motor = GetComponent<AliMotor>(); c.Stance = GetComponent<AliStance>(); c.Lean = GetComponent<AliLean>(); c.Parkour = GetComponent<AliParkour>(); c.Ladder = GetComponent<AliLadderClimb>(); c.Anim = GetComponent<AliAnimatorDriver>(); c.Rig = GetComponentInChildren<AliRigController>();
             c.Weapons = GetComponent<AliWeaponController>(); c.Interactor = GetComponent<AliInteractor>(); c.Health = GetComponent<AliHealth>(); c.Swim = GetComponent<AliSwim>(); c.Parachute = GetComponent<AliParachute>(); c.Vehicle = GetComponent<AliVehicleOccupant>();
             c.S.Grounded = true;
             m_Modules = GetComponents<AliModule>();
@@ -51,6 +51,7 @@ namespace AliCharacter
             {
                 case MoveMode.Ground: case MoveMode.Air: c.Motor.TickMode(dt); break;
                 case MoveMode.Parkour: c.Parkour.TickMode(dt); break;
+                case MoveMode.Ladder: c.Ladder.TickMode(dt); break;
                 case MoveMode.Swim: case MoveMode.Dive: c.Swim.TickMode(dt); break;
                 case MoveMode.Plane: case MoveMode.Freefall: case MoveMode.Parachute: c.Parachute.TickMode(dt); break;
                 case MoveMode.Vehicle: c.Vehicle.TickMode(dt); break;
@@ -85,7 +86,7 @@ namespace AliCharacter
         /// <summary>Işınlama (doğma, test noktaları): çarpışma ve hız sıfırlanır.</summary>
         public void Teleport(Vector3 position, float yaw)
         {
-            var c = Context; if (c.Vehicle != null && c.Vehicle.Seat != null) c.Vehicle.ForceExit();
+            var c = Context; if (c.Vehicle != null && c.Vehicle.Seat != null) c.Vehicle.ForceExit(); if (c.S.Mode == MoveMode.Ladder) c.Ladder.Release(true, Vector3.zero);
             bool on = c.Body.enabled; c.Body.enabled = false; transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f)); c.Body.enabled = on; c.Yaw = yaw; c.Velocity = Vector3.zero; c.Motor.ResetFall(); if (c.Camera != null) c.Camera.Snap(); Physics.SyncTransforms();
         }
     }

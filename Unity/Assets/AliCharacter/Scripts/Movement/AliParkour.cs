@@ -63,6 +63,12 @@ namespace AliCharacter
         Vector3 End(in Probe p) => p.Kind == ParkourKind.Vault || p.Kind == ParkourKind.Window ? p.Top + p.Forward * (p.Depth + 0.5f) + Vector3.down * Mathf.Min(p.Drop, 1.4f) : p.Top + p.Forward * Inner(p) + Vector3.up * 0.02f;
         static float Inner(in Probe p) => p.Depth > 8f ? 0.5f : Mathf.Clamp(p.Depth * 0.5f, 0.1f, 0.5f);      // dar tepede kenardan aşırılmaz
 
+        /// <summary>Merdivenin tepesinden zemine çıkış.</summary>
+        public bool FromLadder(Vector3 edge, Vector3 forward)
+        {
+            var p = new Probe { Top = edge, Normal = -forward, Forward = forward, Height = edge.y - transform.position.y, Depth = 9f, Above = 9f, Drop = -1f, Kind = ParkourKind.ClimbOnto }; if (!C.Stance.Fits(End(p), C.T.standHeight)) return false; Begin(p); return true;
+        }
+
         void Begin(in Probe p)
         {
             m_P = p; Kind = p.Kind; m_T = 0f; m_P0 = transform.position; m_R0 = transform.rotation; m_R1 = Quaternion.LookRotation(p.Forward); m_Edge = p.Top; m_End = End(p); m_KeepSpeed = C.Velocity.Flat(); m_EndStance = p.Above < C.T.standHeight || Kind == ParkourKind.Window && !C.Stance.Fits(m_End, C.T.standHeight) ? Stance.Crouch : Stance.Stand;

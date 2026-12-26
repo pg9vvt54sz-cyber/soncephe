@@ -8,7 +8,7 @@ namespace AliCharacter
     {
         public AliCharacterController Owner; public Transform Root; public Transform Model; public Animator Animator; public CharacterController Body;
         public AliTuning T; public AliInputHub Input; public AliCamera Camera;
-        public AliMotor Motor; public AliStance Stance; public AliLean Lean; public AliParkour Parkour; public AliAnimatorDriver Anim; public AliRigController Rig;
+        public AliMotor Motor; public AliStance Stance; public AliLean Lean; public AliParkour Parkour; public AliLadderClimb Ladder; public AliAnimatorDriver Anim; public AliRigController Rig;
         public AliWeaponController Weapons; public AliInteractor Interactor; public AliHealth Health; public AliSwim Swim; public AliParachute Parachute; public AliVehicleOccupant Vehicle;
 
         public AliSnapshot S;

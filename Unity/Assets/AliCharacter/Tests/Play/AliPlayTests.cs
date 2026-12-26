@@ -43,6 +43,21 @@ namespace AliCharacter.Tests
             var g = GameObject.Find(ad); var b = g.GetComponent<Collider>().bounds; C.Owner.Teleport(new Vector3(b.center.x, 0.05f, b.min.z - 0.75f), 0f); yield return Wait(0.3f); WeaponClass w = C.S.Weapon; Push(0f, 0.6f); C.Input.Tap(AliButton.Climb); yield return null; yield return null; Assert.AreEqual(MoveMode.Parkour, C.S.Mode, "başlamadı"); Let(); yield return Until(() => C.S.Mode == MoveMode.Ground, 5f); Assert.AreEqual(MoveMode.Ground, C.S.Mode); yield return Wait(1f);
             if (ad == "LowWall" || ad == "WindowSill") Assert.Greater(C.Root.position.z, b.max.z); else Assert.AreEqual(b.max.y, C.Root.position.y, 0.15f); Assert.AreEqual(w, C.S.Weapon, "silah geri gelmedi");
         }
+        [UnityTest] public IEnumerator MerdiveneTirmanirVeIner()
+        {
+            var l = GameObject.Find("TowerLadder").GetComponent<AliLadder>(); WeaponClass w = C.S.Weapon; C.Owner.Teleport(l.At(0.05f, 0.7f), 0f); yield return Wait(0.4f); Assert.AreEqual(l, C.Ladder.Near); C.Input.Tap(AliButton.Climb); yield return Until(() => C.S.Mode == MoveMode.Ladder && !C.Ladder.Entering, 2f); Assert.AreEqual(MoveMode.Ladder, C.S.Mode); Assert.IsFalse(C.S.Armed);
+            Push(0f, 0.95f); yield return Wait(1.5f); yield return new WaitForEndOfFrame(); Assert.Less(Vector3.Distance(C.Animator.GetBoneTransform(HumanBodyBones.LeftHand).position, C.Ladder.LeftHand), 0.12f, "sol el basamakta değil"); Assert.Less(Vector3.Distance(C.Animator.GetBoneTransform(HumanBodyBones.RightHand).position, C.Ladder.RightHand), 0.12f, "sağ el basamakta değil");
+            yield return Until(() => C.S.Mode == MoveMode.Ground, 12f); Let(); Assert.AreEqual(l.Edge.y, C.Root.position.y, 0.15f); yield return Wait(1.2f); Assert.AreEqual(w, C.S.Weapon, "silah geri gelmedi");
+            C.Owner.Teleport(l.At(l.height + 0.05f, -0.7f), 180f); yield return Wait(0.4f); C.Input.Tap(AliButton.Climb); yield return Until(() => C.S.Mode == MoveMode.Ladder && !C.Ladder.Entering, 2f); Assert.AreEqual(MoveMode.Ladder, C.S.Mode, "tepeden tutunamadı"); Push(0f, -0.95f); yield return Until(() => C.S.Mode == MoveMode.Ground, 10f); Let(); Assert.AreEqual(0f, C.Root.position.y, 0.15f);
+        }
+        [UnityTest] public IEnumerator MerdivendenAtlar()
+        {
+            var l = GameObject.Find("TowerLadder").GetComponent<AliLadder>(); C.Owner.Teleport(l.At(0.05f, 0.7f), 0f); yield return Wait(0.4f); C.Input.Tap(AliButton.Climb); yield return Until(() => C.S.Mode == MoveMode.Ladder && !C.Ladder.Entering, 2f); Push(0f, 0.95f); yield return Wait(1f); Let(); C.Input.Tap(AliButton.Jump); yield return Until(() => C.S.Mode == MoveMode.Ground, 4f); Assert.AreEqual(MoveMode.Ground, C.S.Mode); Assert.IsTrue(C.Body.enabled); Assert.Less(C.Root.position.z, l.transform.position.z - 0.8f);
+        }
+        [UnityTest] public IEnumerator SeslerBagliVeAdimCalar()
+        {
+            Assert.IsNotNull(AliSfx.Bank); for (int i = 1; i < (int)AliSound.Count; i++) Assert.IsNotEmpty(AliSfx.Bank.Get((AliSound)i).clips, ((AliSound)i).ToString()); C.Owner.Teleport(new Vector3(-60f, 0.05f, -60f), 0f); Push(0f, 0.95f); int n = 0; AudioSource[] all = null; for (float t = 0f; t < 2f; t += Mathf.Min(Time.deltaTime, 0.05f)) { yield return null; all = UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsSortMode.None); foreach (var a in all) if (a.isPlaying && a.clip != null && a.clip.name.StartsWith("ad_cimen")) n++; } Assert.Greater(n, 0, "adım sesi çalmadı"); Let();
+        }
         [UnityTest] public IEnumerator YuzerDalarCikar()
         {
             C.Owner.Teleport(new Vector3(55f, -2f, 38f), 0f); yield return Until(() => C.S.Mode == MoveMode.Swim, 3f); Assert.AreEqual(MoveMode.Swim, C.S.Mode); Assert.IsFalse(C.S.Armed); yield return Wait(1.5f); Assert.AreEqual(C.T.water.floatDepth, C.Swim.Depth, 0.15f);

@@ -10,7 +10,7 @@ namespace AliCharacter.EditorTools
     public static class AliEd
     {
         public const string Root = "Assets/AliCharacter", Model = Root + "/Models/Ali.fbx", Manifest = Root + "/Animations/klipler.json", Controller = Root + "/Animator/Ali.controller", MaskUpper = Root + "/AvatarMasks/Ali_UpperBody.mask", MaskNoLegs = Root + "/AvatarMasks/Ali_NoLegs.mask",
-            Tuning = Root + "/ScriptableObjects/AliTuning.asset", WeaponDefs = Root + "/ScriptableObjects/Weapons", WeaponPrefabs = Root + "/Weapons", Prefabs = Root + "/Prefabs", AliPrefab = Prefabs + "/Ali.prefab", CameraPrefab = Prefabs + "/AliCamera.prefab", HudPrefab = Root + "/UI/AliHUD.prefab", Icons = Root + "/UI/Icons", Materials = Root + "/Materials", Scene = Root + "/Scenes/AliTest.unity";
+            Tuning = Root + "/ScriptableObjects/AliTuning.asset", WeaponDefs = Root + "/ScriptableObjects/Weapons", WeaponPrefabs = Root + "/Weapons", Prefabs = Root + "/Prefabs", AliPrefab = Prefabs + "/Ali.prefab", CameraPrefab = Prefabs + "/AliCamera.prefab", HudPrefab = Root + "/UI/AliHUD.prefab", AudioFolder = Root + "/Audio", AudioBank = Root + "/ScriptableObjects/AliAudioBank.asset", Icons = Root + "/UI/Icons", Materials = Root + "/Materials", Scene = Root + "/Scenes/AliTest.unity";
 
         [Serializable] public class ClipInfo { public string ad, kategori, dosya, kaynak; public bool dongu; public float sure, hiz; }
         [Serializable] class ManifestFile { public ClipInfo[] klipler; }

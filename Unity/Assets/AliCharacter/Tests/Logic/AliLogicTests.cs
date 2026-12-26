@@ -105,7 +105,7 @@ namespace AliCharacter.Tests
         }
         [Test] public void NoWeaponInWaterAirDropOrDriving()
         {
-            foreach (MoveMode m in new[] { MoveMode.Swim, MoveMode.Dive, MoveMode.Freefall, MoveMode.Parachute, MoveMode.Plane, MoveMode.Parkour }) { var s = Snap(w: WeaponClass.Rifle); s.Mode = m; Assert.IsFalse(AliRules.CanFire(s) || AliRules.CanReload(s) || AliRules.WeaponVisibleInHand(s), m.ToString()); Assert.IsTrue(AliRules.MustStow(m, false)); }
+            foreach (MoveMode m in new[] { MoveMode.Swim, MoveMode.Dive, MoveMode.Freefall, MoveMode.Parachute, MoveMode.Plane, MoveMode.Parkour, MoveMode.Ladder }) { var s = Snap(w: WeaponClass.Rifle); s.Mode = m; Assert.IsFalse(AliRules.CanFire(s) || AliRules.CanReload(s) || AliRules.WeaponVisibleInHand(s), m.ToString()); Assert.IsTrue(AliRules.MustStow(m, false)); }
             var v = Snap(w: WeaponClass.Rifle); v.Mode = MoveMode.Vehicle; v.Driver = true; Assert.IsFalse(AliRules.CanFire(v)); v.Driver = false; Assert.IsTrue(AliRules.CanFire(v));
         }
         [Test] public void ReloadAndFireExcludeEachOther() { var s = Snap(w: WeaponClass.Rifle); s.Action = UpperAction.Reload; Assert.IsFalse(AliRules.CanFire(s)); Assert.IsFalse(AliRules.CanReload(s)); Assert.IsTrue(AliRules.CanMove(s)); }
@@ -134,6 +134,45 @@ namespace AliCharacter.Tests
             a = new AmmoState { mag = 0, magSize = 5, reserve = 9 }; r.Start(a, 0.6f, 0.6f, true); r.Tick(0.4f); r.StopAfterShell(); while (r.Running) r.Tick(0.02f); Assert.AreEqual(1, a.mag);
         }
         [Test] public void Ammo_CannotGoNegative() { var a = new AmmoState { mag = 1, reserve = 0 }; Assert.IsTrue(a.TryFire()); Assert.IsFalse(a.TryFire()); Assert.AreEqual(0, a.mag); Assert.AreEqual(0, a.Transfer(10)); }
+
+        // ---------------- merdiven
+        [Test] public void Ladder_HandsStayOnRungsAndNeverJump()
+        {
+            foreach (bool left in new[] { true, false })
+            {
+                float last = LadderRules.Hand(0f, left, out _); for (float h = 0f; h < 6f; h += 0.002f)
+                {
+                    float y = LadderRules.Hand(h, left, out float swing); Assert.IsTrue(y >= last - 1e-4f && y - last < 0.03f, "el sıçradı " + h); last = y; Assert.IsTrue(y - h > 0.95f && y - h < 1.42f, "el erişilmez yerde " + (y - h));
+                    if (swing == 0f) Assert.AreEqual(Math.Round(y / LadderRules.Rung) * LadderRules.Rung, y, 1e-3, "el basamakta değil");
+                }
+            }
+            for (float h = 0f; h < 3f; h += 0.01f) { LadderRules.Hand(h, true, out float a); LadderRules.Hand(h, false, out float b); Assert.IsTrue(a == 0f || b == 0f, "iki el birden bırakmamalı"); }
+        }
+        [Test] public void Ladder_SpeedAndPhaseLock()
+        {
+            var r = new LadderRules(); Assert.AreEqual(0f, r.Speed(0.1f, false)); Assert.AreEqual(r.up, r.Speed(1f, false)); Assert.AreEqual(r.upFast, r.Speed(1f, true)); Assert.AreEqual(-r.down, r.Speed(-1f, false)); Assert.AreEqual(0f, r.Top(1f));
+            const float len = 1.2333f; float h = 0.3f, clip = 0f; foreach (float v in new[] { 1.05f, 0f, -1.2f, 1.6f, 0f }) for (int i = 0; i < 120; i++) { h += v / 60f; clip += LadderRules.Rate(v, len, LadderRules.Phase(h), LadderRules.Phase(clip * LadderRules.Cycle), 1f / 60f) / len / 60f; if (i > 60) { float e = LadderRules.Phase(h) - (clip - (float)Math.Floor(clip)); e -= (float)Math.Round(e); Assert.AreEqual(0f, e, 0.03f, "klip evresi kaydı"); } }
+        }
+        [Test] public void Ladder_Permissions()
+        {
+            var s = Snap(w: WeaponClass.Rifle); Assert.IsTrue(AliRules.CanLadder(s)); s.Mode = MoveMode.Swim; Assert.IsTrue(AliRules.CanLadder(s)); s.Mode = MoveMode.Vehicle; Assert.IsFalse(AliRules.CanLadder(s)); s.Mode = MoveMode.Ground; s.Life = LifeState.Knocked; Assert.IsFalse(AliRules.CanLadder(s));
+            s.Life = LifeState.Healthy; s.Mode = MoveMode.Ladder; Assert.IsFalse(AliRules.CanMove(s)); Assert.IsFalse(AliRules.CanLadder(s)); Assert.AreEqual(AliState.Climbing, AliRules.Describe(s)); Assert.AreEqual(AliAnim.Ladder, AliAnimResolver.Loop(s));
+        }
+
+        // ---------------- ses
+        [Test] public void Steps_OnePerFootAndNoneWhenStill()
+        {
+            foreach (int fps in new[] { 30, 60, 120 })
+            {
+                var d = new StepDetector(); int l = 0, r = 0, last = 0; for (int i = 0; i < fps * 6; i++) { int f = d.Tick(0.6f * (float)Math.Sin(i / (double)fps * 2 * Math.PI / 0.6), 1f / fps); if (f == 0) continue; Assert.AreNotEqual(last, f, "aynı ayak iki kez bastı"); last = f; if (f < 0) l++; else r++; }
+                Assert.IsTrue(l >= 9 && l <= 10 && r >= 9 && r <= 10, l + "/" + r); for (int i = 0; i < fps * 2; i++) Assert.AreEqual(0, i > fps / 5 ? d.Tick(0.1f + 0.004f * (float)Math.Sin(i), 1f / fps) : d.Tick(0.1f, 1f / fps) * 0);
+            }
+        }
+        [Test] public void Sounds_TableIsComplete()
+        {
+            Assert.AreEqual((int)AliSound.Count, AliSoundTable.All.Length); for (int i = 1; i < AliSoundTable.All.Length; i++) { var e = AliSoundTable.All[i]; Assert.IsTrue(e.Files != null && e.Files.Length > 0 && e.Volume > 0f && e.Range > 1f, ((AliSound)i).ToString()); }
+            foreach (AliGround g in Enum.GetValues(typeof(AliGround))) Assert.AreEqual("Step_" + g, AliSoundTable.Step(g).ToString()); Assert.IsTrue(AliSoundTable.StepVolume(Stance.Crouch, Gait.Walk) < AliSoundTable.StepVolume(Stance.Stand, Gait.Walk) && AliSoundTable.StepVolume(Stance.Stand, Gait.Walk) < AliSoundTable.StepVolume(Stance.Stand, Gait.Sprint));
+        }
 
         // ---------------- su, düşme, eğilme, can, paraşüt
         [Test] public void Water_NoFlickerAtShore()
