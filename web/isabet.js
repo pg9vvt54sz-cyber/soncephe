@@ -4,7 +4,7 @@ import { KESKIN } from './silahlar.js';
 import * as THREE from './lib/three.module.js';
 const V = () => new THREE.Vector3(), _a = V(), _b = V(), _c = V(), _t = V();
 // [kemik, kemik, yarıçap (m), baş mı, b ucunu uzat (m)]
-const PARCA = [['Head', 'Head', .113, 1, 0], ['Neck', 'Chest', .139, 0, 0], ['UpperChest', 'Hips', .162, 0, 0],
+const PARCA = [['Head', 'Head', .113, 1, 0], ['Neck', 'Chest', .139, 0, 0], ['UpperChest', 'Hips', .175, 0, 0], ['Chest', 'Hips', .17, 0, 0], ['Spine', 'Hips', .16, 0, 0],
   ...['Left', 'Right'].flatMap(s => [[s + '_Shoulder', s + '_UpperArm', .098, 0, 0], [s + '_UpperArm', s + '_UpperLeg', .087, 0, 0], [s + '_UpperArm', s + '_LowerArm', .061, 0, 0], [s + '_LowerArm', s + '_Hand', .049, 0, .11], [s + '_UpperLeg', s + '_LowerLeg', .092, 0, 0], [s + '_LowerLeg', s + '_Foot', .069, 0, 0], [s + '_Foot', s + '_Toes', .055, 0, .07]])];
 const yer = (b, v) => v.setFromMatrixPosition(b.matrixWorld);
 // ışın–kapsül: girişteki uzaklık ya da -1. Başlangıç içerideyse 0
@@ -17,7 +17,7 @@ export function kapsul(o, d, a, b, r) {
 export function govdeIsin(u, o, d, best) {
   const p = u.pos; _t.set(p.x - o.x, p.y + .85 - o.y, p.z - o.z); const tt = _t.dot(d); if (tt < -1.6 || tt > best + 1.6) return null; if (_t.lengthSq() - tt * tt > 2.6) return null; // kaba eleme: 1,6 m'den uzak geçen
   const B = u.rig?.bones, bk = u.rig?.root.scale.x || 1, pay = Math.min(.04, Math.max(0, tt) * .0005); let en = null;
-  const H = B?.Hips && yer(B.Hips, _a); if (H && Math.hypot(H.x - p.x, H.z - p.z) < 1.5 && Math.abs(H.y - p.y) < 2) {
+  const H = B?.Hips && yer(B.Hips, _a); if (H && (B.Chest || B.UpperChest || B.Spine) && Math.hypot(H.x - p.x, H.z - p.z) < 1.5 && Math.abs(H.y - p.y) < 2) {
     for (const [k1, k2, r, bas, uz] of PARCA) { const b1 = B[k1], b2 = B[k2]; if (!b1 || !b2) continue; yer(b1, _a); if (bas) { // baş küresi: kafa kemiğinin (boyun üstü) ilerisinde
           if (B.Neck) { yer(B.Neck, _c); _b.subVectors(_a, _c).normalize(); _a.addScaledVector(_b, .055 * bk); } _b.copy(_a); _b.y += 1e-6; } else { yer(b2, _b); if (uz) { _c.subVectors(_b, _a).normalize(); _b.addScaledVector(_c, uz); } }
       const t = kapsul(o, d, _a, _b, r * bk + pay); if (t >= 0 && t <= best && (!en || t < en.t)) en = { t, head: !!bas }; } return en; }
