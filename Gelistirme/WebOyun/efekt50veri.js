@@ -59,6 +59,9 @@ a.TorosBuz|Buzlu Toros|e4faff 3cb0ff ffffff|snowman|par|fis|pop|kar|snowflake-1|
 a.TorosAy|Ay Yıldızlı Toros|ffffff f01428 ff5a6a|ayyildiz|ayyildiz|yil|don|pnt|ayyildiz|isn|sandik|yorunge
 a.TorosGalaksi|Galaksi Toros|ff8cf4 5a3cff 7ad8ff|ringed-planet|falling-star|cek|spi|run|falling-star|yag|kapsul|cember
 a.UstuAcikBuz|Gökyüzü|ffffff 58c8ff bfeaff|sun-cloud|fluffy-cloud|yan|kat|dal|fluffy-cloud|hal|valiz|dalga
+a.Uaz|Bal Kavanozu|ffe66e ff8a14 fff0b0|car-wheel|drop|yag|gec|las|drop|sek|lastik|don
+a.UazKabak|Cadı Kabağı|ffa03c 7a28e0 ff7a1e|pumpkin-lantern|bat|kur|pop|kav|candle-flame|pat|fener|titre
+a.UazUzay|Roket|ffffff 2a6aff ff8a3c|ringed-planet|falling-star|cek|spi|run|falling-star|yag|kapsul|cember
 a.Hatchback|Hız İbresi|a0c8ff 2448ff ffffff|speedometer|ok|ok|sal|las|ok|isn|motor|nabiz
 a.HiperAraba|Jet|d4f8ff 1e88ff 7ae0ff|jet-fighter|cubuk|yan|gec|pus|cubuk|yan|kapsul|isin
 a.HiperAltin|Külçe Altın|fff6b4 ffb000 ffd84a|gold-stack|two-coins|fis|dev|gun|two-coins|pat|hazine|kapak

@@ -17,8 +17,10 @@ export const JEST = [
   ['Firavun_Selami', 'Firavun Selamı', 0, I(BAS(24, 15) + '<path d="M24 23v12M24 35l-5 10M24 35l5 10M15 25l9 6 9-6M24 3v3M14 6l2 3M34 6l-2 3"/>'), 'firavun'],
   // yalnız maçta: durarak yapılır; yürüme, ateş, nişan, şarjör anında keser
   ['Silah_Incele', 'Silahı incele', 3.2, I('<path d="M5 20h27l3-4h8v7h-7l-4 5h-8l-3 9h-7l2-9H5z"/><path d="M36 34a8 8 0 0 0 7-8M43 26l-3 2M43 26l2 3"/>'), 'mac'],
-  ['Kask', 'Kask tak / çıkar', 1.28, I('<path d="M9 29a15 15 0 0 1 30 0v4H9z"/><path d="M24 14v7M9 33l-3 3M39 33l3 3M18 40l6-4 6 4"/>'), 'mac']];
-let MACTA = () => true; const uygun = (j, r) => !j[4] || (j[4] === 'mac' ? MACTA() : r?.kosId === j[4]);
+  ['Kask', 'Kask tak / çıkar', 1.28, I('<path d="M9 29a15 15 0 0 1 30 0v4H9z"/><path d="M24 14v7M9 33l-3 3M39 33l3 3M18 40l6-4 6 4"/>'), 'mac'],
+  // (87) yalnız mumya kıyafetleri: lobiye gelince kendiliğinden oynar (A.mumya)
+  ['Mumya_Selami', 'Mumya', 0, I(BAS(17, 11) + '<path d="M17 19v14M17 33l-5 11M17 33l5 11M17 21h24M17 26h21M13 7l9 2M12 12l10 1"/>'), 'mumya']];
+let MACTA = () => true; const uygun = (j, r) => !j[4] || (j[4] === 'mac' ? MACTA() : j[4] === 'mumya' ? /^mumya/.test(r?.kosId || '') : r?.kosId === j[4]);
 // Firavun Selamı: iki gerçek kayıttan kurulur – kollar göğüste çapraz (Lobby_FoldArms) → kollar göğe (Zafer kaydının kolları) → yine çapraz. Bacak, gövde ve baş ilk kayıttan gelir (ayak kaymaz).
 export function firavunKlip(o) { const A = o.Lobby_FoldArms, Z = o.Zafer; if (!A || !Z) return null; const SR = 3.2, N = Math.round(SR * 24), T = Array.from({ length: N + 1 }, (_, i) => SR * i / N), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); }, KOL = /^(Left|Right)_(Shoulder|UpperArm|LowerArm|Hand|Thumb|Index|Middle|Ring|Pinky)/, q = new Q4(), h = new Q4(), tr = [];
   for (const t of A.tracks) { const f = t.createInterpolant(), z = KOL.test(t.name) && t.name.endsWith('.quaternion') ? Z.tracks.find(x => x.name === t.name) : /^(Spine|Chest|UpperChest)\.q/.test(t.name) ? 0 : null, v = [], g = z ? z.createInterpolant() : null, sag = /^Right/.test(t.name) ? .07 : 0;
@@ -58,6 +60,8 @@ export function jestKur(C) { const { $ } = C, k = document.createElement('div');
     const p = C.oyuncu(); if (j[4] === 'mac') return void (j[0] === 'Kask' ? C.kask(p) : A.incele(p)); if (!A.olur(p) || !p.rig.clips[j[0]] || !uygun(j, p.rig)) return; p.reload = 0; A.oynat(p.rig, i); p.jest = { i, t: 0, T: A.sure(p.rig, i), fpp: p.fpp }; p.fpp = false; C.birak(); };
   A.firavun = l => { if (l?.rig?.kosId !== 'firavun' || !l.rig.clips.Firavun_Selami) return false; A.yap(8); return true; }; // lobide karaktere dokununca
   document.addEventListener('kostumGiyildi', e => { if (e.detail !== 'firavun') return; let n = 0; const b = () => { const l = C.durum() === 'lobby' && C.lobi(); if (!l || l.rig.kosId !== 'firavun') return; if (l.rig.kosM) A.yap(8); else if (++n < 40) setTimeout(b, 150); }; setTimeout(b, 120); }); // yeni giyilince bir kez
+  // (87) mumya: lobiye her gelişte ve kıyafet giyilince bir kez, karaktere dokununca yeniden
+  let muR = '', muT = 0; A.mumya = (l, dokun) => { const s = performance.now(), ara = s - muT > 1500; if (!dokun) { muT = s; if (ara) muR = ''; } const r = l?.rig, k = r?.kosId || ''; if (!/^mumya/.test(k) || !r.clips.Mumya_Selami) { if (!dokun) muR = ''; return false; } if (!dokun && (l.kim || !r.kosM || muR === k)) return false; muR = k; A.yap(11); return true; };
   A.sure = (r, i) => JEST[i][2] || (r.clips[JEST[i][0]]?.duration || 2) - .12;
   A.oynat = (r, i) => { const j = JEST[i], dongu = j[0] === 'Emote_Dance'; if (r.curName === j[0]) r.cur.time = 0; r.play(j[0], .2, 1, !dongu); };
   // maçta her kare: hareket, ateş, zıplama, hasar keser. true: hareket sürüyor

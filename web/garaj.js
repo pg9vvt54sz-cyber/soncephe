@@ -1,8 +1,8 @@
-// SON CEPHE – garaj: envanterin ARAÇLAR bölümü. Her sınıf için bir görünüm seçilir (prof.eq.sedan, spor, taksi, motor, zirh); maçta o sınıftan bir aracın
+// SON CEPHE – garaj: envanterin ARAÇLAR bölümü. Her sınıf için bir görünüm seçilir (prof.eq.sedan, jip, spor, taksi, motor, zirh); maçta o sınıftan bir aracın
 // şoför koltuğuna binince araca giydirilir, maçta da değiştirilebilir (aracsec.js). Kilitli araçlar şans sandığından çıkar; kilidi çevrim içinde sunucu da denetler (mac.js aracGor).
 import { ARACLAR, SINIFLAR, SINIF, SECILI } from './arac.js';
-const LISTE = ['sedan', 'spor', 'taksi', 'motor', 'zirh'].flatMap(s => SINIFLAR[s]);
-const NEREDE = { sedan: 'Sedana (Toros)', taksi: 'Taksiye', spor: '2 kişilik spor arabaya', motor: 'Motosiklete', zirh: 'Zırhlı araca' };
+const LISTE = ['sedan', 'jip', 'spor', 'taksi', 'motor', 'zirh'].flatMap(s => SINIFLAR[s]);
+const NEREDE = { sedan: 'Sedana (Toros)', jip: 'UAZ’a', taksi: 'Taksiye', spor: '2 kişilik spor arabaya', motor: 'Motosiklete', zirh: 'Zırhlı araca' };
 // C: prof, ozel(), kaydet(), aracGoster(ad|null) · sandik(anahtar): şans sandığı sayfası
 export function garajKur(S, C, q, qa, sandik, efekt) {
   const acik = a => !ARACLAR[a].ozel || C.ozel() || !!C.prof.hk?.includes('a.' + a) || !window.SC_VPS, tak = a => SECILI(C.prof.eq, SINIF(a)) === a && acik(a);

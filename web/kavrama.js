@@ -37,7 +37,7 @@ export const PROFIL = {
 };
 export const turAd = { taarruz: 'Taarruz tüfeği', keskin: 'Keskin nişancı tüfeği', hafif: 'Hafif makineli', smg: 'Hafif makineli', pompali: 'Pompalı tüfek', agir: 'Ağır makineli', tabanca: 'Tabanca', bicak: 'Bıçak', bomba: 'El bombası' };
 // Klip kuralları. sirt: iki el başka işte, silah sırta gider. sagel: silah sağ elde animasyonu izler. tekel: silah sol elde, sağ el bıçak/bomba kullanır
-const SIRT = new Set(['Merdiven_Tirman', 'Kenar_Cik', 'Kask_Tak', 'Kask_Cikar', 'Climb_1m', 'Pencere_Gec', 'Heal_Use', 'Revive_Kneel', 'Pickup', 'Loot_Open', 'Interact', 'Punch_Jab', 'Punch_Cross', 'Emote_Dance', 'Emote_Yes', 'Lobby_FoldArms', 'Swim_F', 'Swim_Idle', 'Freefall', 'Dive', 'Parachute', 'Vehicle_Driver', 'Vehicle_Passenger', 'Seat_Enter', 'Seat_Exit', 'Downed_Crawl', 'El_Salla', 'Asker_Selami', 'Zafer', 'Dans_Tavuk', 'Dans_Salsa', 'Perende', 'Icecek']);
+const SIRT = new Set(['Mumya_Selami', 'Merdiven_Tirman', 'Kenar_Cik', 'Kask_Tak', 'Kask_Cikar', 'Climb_1m', 'Pencere_Gec', 'Heal_Use', 'Revive_Kneel', 'Pickup', 'Loot_Open', 'Interact', 'Punch_Jab', 'Punch_Cross', 'Emote_Dance', 'Emote_Yes', 'Lobby_FoldArms', 'Swim_F', 'Swim_Idle', 'Freefall', 'Dive', 'Parachute', 'Vehicle_Driver', 'Vehicle_Passenger', 'Seat_Enter', 'Seat_Exit', 'Downed_Crawl', 'El_Salla', 'Asker_Selami', 'Zafer', 'Dans_Tavuk', 'Dans_Salsa', 'Perende', 'Icecek']);
 const SAGEL = new Set(['Roll', 'Takla', 'Hit_Knockback', 'Death_Back', 'Death_Forward', 'Get_Up_Prone', 'Get_Up_Back', 'Olum_Arka', 'Olum_Sag', 'Olum_Sol', 'Olum_Diz', 'One_Atil', 'Silah_Incele']);
 export const SAVAS = { kare: null, poz: null }; // Çanakkale savaş duruşu (savas55.js doldurur)
 export const SON = []; // poz kaydedilmeden önce çalışan ekler (anim51.js)

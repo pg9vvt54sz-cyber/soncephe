@@ -5,7 +5,7 @@
 const KDM = require('./kademe.js');
 const GID = /^\d{9}$/, GUN = t => Math.floor((t + 10800000) / 86400000); // Türkiye saatiyle gün: gece 00.00'da değişir
 const HEDIYE = { cicek: 10, kahve: 10, kupa: 10 }, HAK = 3 /* günde ücretsiz hediye */, BEGENI_GUN = 50, SAKLA = 30, RAF = 9, OY_MS = 180 * 86400000, OY_DUS = .4;
-const ARAC = new Set(['Toros', 'TorosAlev', 'TorosBuz', 'TorosAy', 'TorosGalaksi', 'UstuAcikBuz', 'Hatchback', 'HiperAraba', 'HiperAltin', 'HiperLav', 'HiperNeon', 'UstuAcikGun', 'SporAraba', 'Taksi', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'Motosiklet', 'MotoSpor', 'MotoKafe', 'MotoKros', 'ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil']); // telefondaki arac.js ile aynı liste
+const ARAC = new Set(['Uaz', 'UazKabak', 'UazUzay', 'Toros', 'TorosAlev', 'TorosBuz', 'TorosAy', 'TorosGalaksi', 'UstuAcikBuz', 'Hatchback', 'HiperAraba', 'HiperAltin', 'HiperLav', 'HiperNeon', 'UstuAcikGun', 'SporAraba', 'Taksi', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'Motosiklet', 'MotoSpor', 'MotoKafe', 'MotoKros', 'ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil']); // telefondaki arac.js ile aynı liste
 const ALET = new Set([...KDM.GUN, 'Bicak', 'Bomba', 'Sis']), say = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
 const aracGecer = (a, p, oz) => typeof a === 'string' && ARAC.has(a) && (!KDM.ARAC[a]?.sn || !!oz || KDM.hak(p, 'a', a));
 // raf: '<alet>|<desen>' – desen boşsa standart görünüm. Yalnız sahip olunan geçer
