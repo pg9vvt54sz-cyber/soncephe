@@ -1,0 +1,75 @@
+# Ali karakteri: Unity Editor'ü bulutta açar, kurulumu yapar, testleri çalıştırır, Android deneme APK'sı üretir.
+# Kendi Unity lisansın gerekir: Settings → Secrets and variables → Actions → UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD.
+# Başlatmak: Unity/ALI_DERLE.txt içindeki sayıyı değiştirip kaydet (telefondan da olur). Lisans yoksa hiçbir şey derlemeden durur.
+name: Ali Unity Kurulum ve Test
+on:
+  push:
+    branches: [claude/optimistic-planck-av6mxc]
+    paths: ['Unity/ALI_DERLE.txt']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ali-unity
+  cancel-in-progress: true
+env:
+  UNITY_VERSION: 6000.0.32f1
+  UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+  UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+  UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+jobs:
+  ali:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Lisans var mı
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then echo "::error::UNITY_LICENSE gizli ayarı yok. Unity lisansı eklenmeden kurulum çalışamaz."; exit 1; fi
+      - uses: jlumbroso/free-disk-space@v1.3.1
+        with:
+          large-packages: false
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Unity/Library
+          key: Ali-Library-${{ hashFiles('Unity/Packages/manifest.json') }}-${{ github.run_id }}
+          restore-keys: Ali-Library-${{ hashFiles('Unity/Packages/manifest.json') }}-
+      - name: Setup All ve denetim
+        uses: game-ci/unity-builder@v4
+        with:
+          projectPath: Unity
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: Android
+          buildMethod: AliCharacter.EditorTools.AliProjectSetup.CI
+          allowDirtyBuild: true
+      - name: Editor ve oyun testleri
+        uses: game-ci/unity-test-runner@v4
+        with:
+          projectPath: Unity
+          unityVersion: ${{ env.UNITY_VERSION }}
+          testMode: all
+          artifactsPath: test-sonuc
+          customParameters: -assemblyNames "AliCharacter.Tests.Logic;AliCharacter.Tests.Editor;AliCharacter.Tests.Play"
+      - name: Android deneme APK
+        uses: game-ci/unity-builder@v4
+        with:
+          projectPath: Unity
+          unityVersion: ${{ env.UNITY_VERSION }}
+          targetPlatform: Android
+          buildMethod: AliCharacter.EditorTools.AliProjectSetup.CI
+          customParameters: -aliBuild Android
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Ali-Unity-sonuc
+          path: |
+            Unity/AliKurulumRaporu.txt
+            Unity/Derleme/AliTest.apk
+            Unity/ProjectSettings
+            Unity/Assets/AliCharacter/Animator
+            Unity/Assets/AliCharacter/Prefabs
+            Unity/Assets/AliCharacter/Scenes
+            test-sonuc
+          retention-days: 7
+          if-no-files-found: ignore
