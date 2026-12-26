@@ -1353,7 +1353,7 @@ function updatePlayer(dt) {
     if (p.su) a = L > 0.08 ? clamp(Math.atan2(mx, my), -1.6, 1.6) : 0; else if (sprint && Math.abs(Math.atan2(mx, my)) <= 1.62 && !aliYon(r, Math.atan2(mx, my))) a = Math.atan2(mx, my); // çapraz deparda gövde gidilen yöne döner, silah ve bakış ileride kalır
     else if (L > 0.08 && p.stance !== 2) { const ang = Math.atan2(mx, my), base = p.stance === 1 ? 'Crouch_Walk' : 'Walk';
       if (r.kar === 'Ali' && p.stance === 1) {
-        // Çömelmiş adımı gidiş yönüne çevir, arkaya giderken ters oynat.
+        // Adımı gidiş yönüne salin.js çevirir; arkaya giderken ters oynar.
         // Tam yan harekette joystick gürültüsü bacakları 180 derece çevirmesin.
         const geri = Math.abs(ang) > (p.comelGeri ? 1.44 : 1.70);
         p.comelGeri = geri;
@@ -1362,9 +1362,10 @@ function updatePlayer(dt) {
       } else if (r.clips[base + '_L']) { const run = p.kosu; const [c, rest] = p.stance === 0 && aliYon(r, ang) || dirClip(r.clips, base, ang, run); p.dirClip = run && c === 'Walk_F' ? 'Run_F' : c; a = clamp(rest, -1.65, 1.65); }
       else { a = ang; if (my < -0.05) { p.moveBack = true; a = Math.atan2(-mx, -my); } a = clamp(a - (KLIP_YON[base + '_F'] || 0), -1.65, 1.65); } }
     const dY = p.yawO === undefined ? 0 : Math.atan2(Math.sin(p.yaw - p.yawO), Math.cos(p.yaw - p.yawO)); p.yawO = p.yaw;
-    if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir
+    if (r.kar === 'Ali' && !p.su && p.stance < 2 && !p.climb) { p.donA = false; r.legYaw -= r.legYaw * Math.min(1, dt * 14); } // (71) Ali'nin kalçası, gövdesi ve bacakları tek yöne bakar: yana giderken ve dönerken birbirinden ayrı dönmez
+    else if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir
       if (!(Math.abs(r.legYaw) < 0.02 && !dY)) { r.legYaw = clamp(r.legYaw + dY, -1.2, 1.2); if (Math.abs(r.legYaw) > 0.73) p.donA = true; if (p.donA) { r.legYaw -= Math.sign(r.legYaw) * Math.min(Math.abs(r.legYaw), dt * (2.6 + Math.abs(r.legYaw) * 3.2)); if (Math.abs(r.legYaw) < 0.03) p.donA = false; } } }
-    else { p.donA = false; const don = (a - r.legYaw) * Math.min(1, dt * 14), en = r.kar === 'Ali' && p.stance === 1 ? dt * 8 : 9; r.legYaw += clamp(don, -en, en); } } // Ali çömelikken sağdan sola dönünce bacaklar tek karede savrulmaz, gövde kalkmaz
+    else { p.donA = false; const don = (a - r.legYaw) * Math.min(1, dt * 14); r.legYaw += clamp(don, -9, 9); } }
   { const ky = p.yaw + Math.PI - r.legYaw, E = ivmeEgim(r, p.stance ? 0 : p.hiz || 0, move.x, move.z, ky, dt); const sabit = r.kar === 'Ali' && (p.stance === 1 || (!p.stance && !H && !sprint));
     r.root.rotation.set(sabit ? 0 : E.x, ky, sabit ? 0 : E.z, 'YXZ'); r.egil = p.lean || 0; } // eğilme belden (salin.js)
   // ateş
@@ -1499,7 +1500,7 @@ function updateBot(b, dt) {
   // oynatma hızı gerçek hıza oranlı: ayaklar kaymaz (yan adım/geri çekilmede yön klipleri)
   let bsp = b.speedMul; if (moving) { const ns = r.natSpeed(clip), v = b.mspd || (moving === 2 ? 3.9 * b.speedMul : 1.5); if (ns > 0) bsp = clamp(v / ns, 0.6, 2.6); }
   const hizliY = moving === 1 && b.mspd > 2.4 && (clip === 'Walk_L' || clip === 'Walk_R') ? (clip === 'Walk_L' ? -1.45 : 1.45) : 0; if (hizliY) { clip = 'Run_F'; bsp = clamp(b.mspd / (r.natSpeed(clip) || 4.9), 0.6, 2.6); } // hızlı yan hareket: bacaklar gidilen yöne koşar, silah hedefte kalır
-  const by = hizliY || (!b.mdir || clip !== b.mdir || clip === 'Walk_B' ? 0 : (clip === 'Walk_L' ? -1 : 1) * Math.PI / 2 - KLIP_YON[clip]); r.legYaw += (by - r.legYaw) * Math.min(1, dt * 9);
+  const by = hizliY || (!b.mdir || clip !== b.mdir || clip === 'Walk_B' ? 0 : (clip === 'Walk_L' ? -1 : 1) * Math.PI / 2 - KLIP_YON[clip]); r.legYaw += ((r.kar === 'Ali' ? 0 : by) - r.legYaw) * Math.min(1, dt * 9);
   b.mdir = null; b.mspd = 0; if (moving === 2) GOS.iz('adim', b.pos, b);
   r.play(clip, 0.25, bsp); r.root.rotation.y = b.yaw - r.legYaw;
 }
