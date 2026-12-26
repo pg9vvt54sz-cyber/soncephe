@@ -419,3 +419,7 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 ## Tüfekli hareketler
 "MoCap Online Sampler v2" kayıtlarından türetilen koşu ve duruş geçişleri sürüm 62'de oyundan çıkarıldı; yerlerine CMU kayıtlarından üretilen klip62.js geldi.
 - Sürüm 59: Ali, Esma ve Kobra'nın Çanakkale üniforması (`asker59_*`) Çanakkale Askeri'nin kendi üniformasından bu karakterlerin gövdesine uyarlandı (üretici: `karakter_uretici/v59`). Düşman üniformasının rengi ve miğferi kodla üretilir. Dışarıdan dosya kullanılmadı.
+
+## Ali'nin tüfekli koşusu (sürüm 66)
+
+- `klip66.js`: Mixamo (Adobe) "Rifle Run". Dosyayı proje sahibi kendi Adobe hesabıyla indirdi. Mixamo hareketleri oyun içinde ücretsiz ve ticari olarak kullanılabilir; ham dosya ayrıca dağıtılamaz, bu yüzden FBX depoda yoktur. Oyunda yalnız Ali'nin iskeletine aktarılmış, ayakları yere kilitlenmiş hâli vardır.

@@ -1,3 +1,14 @@
+# SON CEPHE 66.0-1 – Ali'ye yeni tüfekli koşu
+
+**Sunucu protokolü değişmedi (8): 64 ve 65 uygulamaları çalışmaya devam eder, yeni koşuyu görmek için 66 gerekir.**
+
+- Ali elinde silah varken koşunca proje sahibinin yüklediği "Rifle Run" hareketi oynar. Öne eğik koşar, silah iki elinde durur, hareket kesintisiz döner.
+- Adım hızı gerçek koşu hızına uyar: koşuda dakikada yaklaşık 190, hızlı koşuda 225 adım. Hızlı koşuda aynı hareketin adımı %16 uzundur.
+- Durunca, ateş edince, eğilince ya da silahını kaldırınca Ali 65'teki donuk duruşuna yumuşakça döner. Yürüme ve silahsız koşu da donuk kalır.
+- Ali'nin görünüşü, iskeleti, koşu hızı, joystick, kamera ve öteki karakterler değişmedi.
+
+Gerçek telefonda denenmedi. Unity projesine eklenmedi.
+
 # SON CEPHE 65.0-1 – Kıyafetler düz renk, yüzler aynı; Ali karakteri animasyonsuz
 
 **Sunucu protokolü değişmedi (8): 64 sürümü uygulama çalışmaya devam eder, yeni görünüm için 65 gerekir.**
