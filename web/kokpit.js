@@ -4,9 +4,9 @@ const V3 = THREE.Vector3, PI = Math.PI;
 // m model · kx göstergenin panel ortasından uzaklığı · en panelin yarı genişliği (0: ölçeklenmez) · x 's' panel şoförün önünde ortalanır · dy, dz cam altına ve gösterge yüzüne göre yer
 // d direksiyon [y, z, eğim] · R, rz jantın yarıçapı ve derinliği (eller buraya oturur) · g canlı gösterge [x, y, genişlik, yükseklik, eğim, tür] · kon: orta konsol panelin içinde
 // İç mekân v50/ic/ic49.mjs ile ölçülerden modellenir (img/kokpit/<Ad>.bin): [0] yakın iç mekân, [1] direksiyon, [2] uzaktan görünen az üçgenli iç mekân.
-export const KOK = Object.fromEntries(['HiperAraba', 'SporAraba', 'Hatchback', 'Toros', 'Taksi', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'UstuAcikBuz', 'UstuAcikGun', 'ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil', 'AskeriKamyon', 'Uaz', 'UazKabak', 'UazUzay'].map(a => [a, 1]));
+export const KOK = Object.fromEntries(['HiperAraba', 'SporAraba', 'Hatchback', 'Toros', 'Taksi', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'UstuAcikBuz', 'UstuAcikGun', 'ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil', 'AskeriKamyon', 'Uaz'].map(a => [a, 1]));
 // (88) UAZ'ın kendi iç mekân dosyası yok: Toros'unki yükseltilip kabinin enine göre genişletilir. [dosya, en katı, yukarı, ileri]
-const ES = { Uaz: ['Toros', 1.09, .47, -.13], UazKabak: ['Toros', 1.09, .47, -.13], UazUzay: ['Toros', 1.12, .47, -.13] };
+const ES = { Uaz: ['Toros', 1.09, .47, -.13] };
 // direksiyonun ortasındaki marka: logo.webp (5 sütun × 4 satır, 256 px) sırası. Çizimler simple-icons arşivinden (CC0); markalar sahiplerine aittir.
 // MARKA_ACIK = false yapılırsa bütün araçlarda yıldız görünür.
 const MARKA_ACIK = true, YILDIZ = 13, MARKA = { HiperAraba: 0, SporAraba: 1, Hatchback: 2, Toros: 3, Taksi: 3, TaksiKlasik: 4, TaksiSpor: 5, TaksiLuks: 6, UstuAcikBuz: 7, UstuAcikGun: 8, MotoSpor: 9, MotoKafe: 10, MotoKros: 11, Motosiklet: 12 }, BOY = { 1: .82, 7: 1.12, 8: .86, 6: .80, 3: .86 };

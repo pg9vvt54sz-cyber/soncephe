@@ -124,13 +124,13 @@ const hvEg = (klip, rig) => !!rig.hv || /^(Prone|Jump_Air|Climb|Pencere|Swim|Veh
 const EGIL = [['Spine', .31], ['Chest', .29], ['UpperChest', .20], ['Neck', -.17], ['Head', -.27]];
 // Gövde dik durur (istek 90): boyun ile bel arasındaki eğim bakılan yöne göre ölçülür; yana yatış en çok 3°, öne eğim duruşa göre sınırlı. Bilerek eğilme (sağa/sola) ve hava/yatış dışarıda.
 const COMEL_EG = .60; // (84) Ali çömelince ve çömelmiş giderken gövde öne eğilir, baş siperin altında kalır (~34°)
-const EGIK = .19, EGIK_Y = .10; // yürürken ve koşarken daha az: yön değişince gövde savrulmaz; (80) Ali'nin eli silahlıyken ayakta gövdesi silaha doğru hafif eğik (~11°); silahsız ve çömelmişken dik
+const EGIK = .19, EGIK_Y = .22, EGIK_K = .29, EGIK_B = .24; // (90) giderken gövde silaha doğru eğik: silahlı yürüyüş ~13°, silahlı koşu ~17°, silahsız koşu ~14°; bacaklar dik (dik90.js). Eskisi: yürürken ve koşarken daha az: yön değişince gövde savrulmaz; (80) Ali'nin eli silahlıyken ayakta gövdesi silaha doğru hafif eğik (~11°); silahsız ve çömelmişken dik
 const KOLIN = { Left: 1.45, Right: 1.15 }, YANA = .05, _dk = new V3();
 export function dikGovde(rig, klip, bak, dt) { const B = rig.bones, E = rig.sl; if (!E || !B.Spine || !B.Neck) return; const h = !hvEg(klip, rig) && klip !== 'One_Atil' && !rig.climb && !rig.aliT?.on ? 1 : 0; E.dk = (E.dk ?? h) + (h - (E.dk ?? h)) * (1 - Math.exp(-Math.min(dt, .25) * 9)); if (E.dk < .02) return;
   const s = Math.sin(bak), c = Math.cos(bak); B.Spine.getWorldPosition(_a); B.Neck.getWorldPosition(_b); _b.sub(_a); const yan = Math.atan2(_b.x * c - _b.z * s, _b.y), on = Math.atan2(_b.x * s + _b.z * c, _b.y), co = klip.startsWith('Crouch'), sil = !rig.holstered && !rig.yok && !rig.yum && !(rig.bicakT > 0) && !rig.bmb, hz = klip === 'Rifle_Sprint' || klip === 'Sprint_F', kos = /^Run_/.test(klip);
   // silah eldeyken sırt hep biraz öne eğik (istek 109, 114): üst gövde silahın üstüne eğilir; dururken ve yürürken ~23°, koşarken ~27°, hızlı koşuda ~31°; baş karşıya bakar
   // (75) Ali silahlı, silahsız ve çömelmişken dik durur, yalnız koşarken belli belirsiz öne; iniş ve öteki karakterler eskisi gibi
-  const dik = rig.kar === 'Ali' && !rig.kolRig && /^(Idle|Rifle_|Pistol_|Walk_|Run_|Sprint|Crouch|Fire_|Reload_)/.test(klip), ak = serbest62(rig), dk = (kos || hz) && !(sil && !co) ? .06 : co ? COMEL_EG : sil && !co ? (/^(Walk_|Run_|Sprint|Rifle_Sprint)/.test(klip) ? EGIK_Y : EGIK) : .02;
+  const dik = rig.kar === 'Ali' && !rig.kolRig && /^(Idle|Rifle_|Pistol_|Walk_|Run_|Sprint|Crouch|Fire_|Reload_)/.test(klip), ak = serbest62(rig), dk = (kos || hz) && !(sil && !co) ? EGIK_B : co ? COMEL_EG : sil && !co ? (kos || hz ? EGIK_K : /^Walk_/.test(klip) ? EGIK_Y : EGIK) : .02;
   const al = dik ? dk : ak ? .21 : sil && !co ? (hz ? .55 : kos ? .48 : .40) : -.08; E.al = (E.al ?? al) + (al - (E.al ?? al)) * (1 - Math.exp(-Math.min(dt, .25) * 7)); const ust = Math.max(E.al + .03, dik ? 0 : ak ? .33 : co ? .62 : hz ? .30 : kos ? .20 : .13);
   // Elle eğilme bundan sonra uygulanır. Çömelirken yana yatmayı sıfırla.
   const duz = (co && rig.kar === 'Ali' && !rig.kolRig) || sabitAdim(rig, klip);

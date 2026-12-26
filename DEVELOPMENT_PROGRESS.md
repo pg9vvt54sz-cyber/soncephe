@@ -676,3 +676,9 @@ Denenmeyen: gerçek telefon. Yükselen çözünürlük tabanlarının telefondak
 v66 (2026-12-26): istek (127): yüklenen Mixamo "Rifle Run" kaydı yalnız Ali'nin silahlı koşusunda. `klip66.js` (üreticisi Unity/Tools/Animasyon/ali66/uret66.py: bağlanma duruşu farkıyla aktarma + ayak kilidi), `anim62.js` kayıt seçimi, `donuk65.js` koşu sırasında donukluğu kaldırıp giriş/çıkışı karıştırır. Laboratuvar: ayak kayması 0 cm/kare, el sapması 0,1 mm, dokuz silah. Gerçek sunucuda iki oyuncu: 27/27. Ham FBX depoda yok. Telefonda denenmedi; Unity'ye eklenmedi.
 
 v67 (2026-12-26): istek (128): yüklenen Mixamo "Running" kaydı Ali'nin varsayılan koşusu, silahlı ve silahsız. `klip66.js` yeniden üretildi (Unity/Tools/Animasyon/ali67/uret67.py: döngüsel eğriyle ara kare, ayak kilidi, parmaklar), `anim62.js` `serbest62` (kolların kayıttan geldiği durum), `kavrama.js` (silah sağ eli izler, uzun namlu yerden uzak tutulur), `salin.js` (kol salınımı ve silahlı eğim katmanı kapalı), `donuk65.js` (silahsız koşu da canlı). Ham FBX depoda yok. Telefonda denenmedi; Unity'ye eklenmedi. Denemeler: `testler/v67`.
+
+## Karayel Adası (sürüm 91.0-1, 2026-12-26)
+- 4 × 4 km, 100 kişi, yaklaşık 27 dakika. Üretici: `Gelistirme/WebOyun/harita_uretici/ada/` (`plan89.mjs` yerleşim, `pisir89.mjs` çıktı). Çizim `ada89.js`, camlar `cam89.js`, eşitleme `testler/v89/esitle89.sh`.
+- 319 ev ayrı ayrı durur, hepsine kapıdan ve pencereden girilir. Geniş ev ölçüleri `OLC[1]` takımıdır (`evler.js`, `kapiveri50.js`, `camveri89.js` içinde aynı satır); eski haritalar `OLC[0]` ile değişmeden kalır.
+- Cephe, çatı, iç duvar, döşeme, kapı ve mobilya yüzeyleri gerçek fotoğraf taramasıdır (Poly Haven, ambientCG).
+- Test edildi: 100 kişilik tekli, ikili ve manga maçı (sanal saat), gerçek sunucuda iki tarayıcı (kapı ve cam eşitliği). Gerçek telefonda ölçüm yapılmadı. Tripo kullanılmadı (bu ortamda anahtar ve erişim yok).
