@@ -1,6 +1,6 @@
 // SON CEPHE – 100 kişilik maçın telefondaki tarafı. Botları, hasarı, bayılmayı, eşyayı ve sonucu maç sunucusu hesaplar;
 // burada oyuncunun kendi hareketi önceden oynatılır, ötekiler gelen konumların arası doldurularak gösterilir.
-import { bayrak, ulDuz } from './bayrak.js';
+import { al98 } from './eksik98.js'; import { bayrak, ulDuz } from './bayrak.js';
 import { Ara } from './ara.js';
 import { macGanimet, botIcerik, tohumla, botDurbun } from './ganimet.js'; import { ANA } from './durbun.js'; let cnk55 = false /* Çanakkale: yalnız lazer ve 6x */; const botDu = (i, g) => ANA.indexOf(botDurbun(i, g, cnk55)) + 1;
 import { Parasut } from './parasut.js';
@@ -132,7 +132,7 @@ export function macKur(C) {
     vi(m) { if (m.i === ben()) return; const o = [...NET.mates.values()].find(o => o.m?.i === m.i); C.vurEfekt(M.U.get(m.i)?.u || (o?.rig && { pos: o.rig.root.position }), m.e); }, // isabet efekti: vuranın aletine göre, yakındaki herkes görür
     dis(m) { C.DUS.ekle(m.i, m.by, m.x, m.y, m.z); },
     vz(m) { C.vizilti(m); },
-    al(m) { const q = p(), l = m.i === ben() && (loot.find(l => String(l.id) === m.id) || sandikta(m.id)); if (l) { l.onay = true; l.el = m.el; if (m.n != null) l.n = m.n; C.pickUp(l); } SANDIK.alinan.add(m.id); eksilt(m.id); },
+    al(m) { const q = p(), l = m.i === ben() && (loot.find(l => String(l.id) === m.id) || sandikta(m.id)); if (l) { l.onay = true; l.el = m.el; if (m.n != null) l.n = m.n; C.pickUp(l); } else if (m.i !== ben()) { const e = loot.find(e => String(e.id) === m.id), o = M.U.get(m.i)?.u || [...NET.mates.values()].find(o => o.m?.i === m.i); if (e && o?.rig) al98(o.rig, e.m.position.x, e.m.position.y, e.m.position.z); } /* (98) yatan ya da yürüyen kişinin eli eşyaya uzanır */ SANDIK.alinan.add(m.id); eksilt(m.id); },
     alyok(m) { const l = loot.find(l => String(l.id) === m.id) || sandikta(m.id); if (l) l.ist = 0; if (m.yok) eksilt(m.id); },
     dr(m) { C.spawnLoot(m.kind, m.x, m.z, m.y, m.n, m.id); const l = loot.at(-1); if (l?.id === m.id) { l.at = 1; l.mer = m.n; C.DS.uygula(l.m, l.kind.slice(2), m.kind[0] === 'w' ? C.DS.harfDesen(m.ds, m.kind.slice(2)) : ''); } },
     nd(m) { if (m.i !== ben()) { const r = [...NET.mates.values()].find(o => o.m?.i === m.i)?.rig || M.U.get(m.i)?.u?.rig; if (r?.T) bombaAt(r, m.sis ? 'sis' : 'nade'); } if (m.i !== ben()) C.throwNade(new V3(m.x, m.y, m.z), new V3(m.a, m.b, m.c), m.sis ? 'sis' : 'nade', M.K[m.i]?.ds); }, pat(m) { const v = new V3(m.x, m.y, m.z); if (m.bm) C.arac.a56.vurdu(v); else C.patla(v, m.r); },

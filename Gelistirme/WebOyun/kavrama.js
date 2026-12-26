@@ -40,7 +40,7 @@ export const turAd = { taarruz: 'Taarruz tüfeği', keskin: 'Keskin nişancı t�
 const SIRT = new Set(['Mumya_Selami', 'Merdiven_Tirman', 'Kenar_Cik', 'Kask_Tak', 'Kask_Cikar', 'Climb_1m', 'Pencere_Gec', 'Heal_Use', 'Revive_Kneel', 'Pickup', 'Loot_Open', 'Interact', 'Punch_Jab', 'Punch_Cross', 'Emote_Dance', 'Emote_Yes', 'Lobby_FoldArms', 'Swim_F', 'Swim_Idle', 'Freefall', 'Dive', 'Parachute', 'Vehicle_Driver', 'Vehicle_Passenger', 'Seat_Enter', 'Seat_Exit', 'Downed_Crawl', 'El_Salla', 'Asker_Selami', 'Zafer', 'Dans_Tavuk', 'Dans_Salsa', 'Perende', 'Icecek']);
 const SAGEL = new Set(['Roll', 'Takla', 'Hit_Knockback', 'Death_Back', 'Death_Forward', 'Get_Up_Prone', 'Get_Up_Back', 'Olum_Arka', 'Olum_Sag', 'Olum_Sol', 'Olum_Diz', 'One_Atil', 'Silah_Incele']);
 export const SAVAS = { kare: null, poz: null }; // Çanakkale savaş duruşu (savas55.js doldurur)
-export const SON = []; // poz kaydedilmeden önce çalışan ekler (anim51.js)
+export const SON = [], EN98 = [] /* bütün eklerden sonra */, BOS98 = []; /* BOS98: elinde ve sırtında hiç silah yokken çalışan ekler */ // poz kaydedilmeden önce çalışan ekler (anim51.js)
 const BICAKLI = /^(Idle|Walk_|Run_F|Sprint_F|Crouch_|Jump_)/;
 export const EL_ISI = { Knife_Attack: 'Bicak', Knife_Slash_L: 'Bicak', Knife_Stab: 'Bicak', Grenade_Throw: 'ElBombasi' };
 const PAR = ['Thumb', 'Index', 'Middle', 'Ring', 'Pinky'], BOG = ['Proximal', 'Intermediate', 'Distal'];
@@ -193,7 +193,7 @@ function tufekHareket(rig, T, o, klip, mod, nis, kapali, dt, lod) {
 
 // ---- ana işlev: her karede karıştırıcıdan sonra. pitch: nişan yüksekliği (rad), dt: geçen süre, lod: 0 yakın, 1 uzak (parmak/omuz ayrıntısı yok)
 export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
-  const T = rig.T; if (!T || !T.ad) { if (T && serbest62(rig)) for (const k in T.esya) T.esya[k].visible = false; return; } const B = rig.bones, S = T.S, klip = durus62(rig, rig.curName || 'Rifle_Hold'); dt = clamp(dt, 1 / 240, .25); if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;
+  const T = rig.T; if (!T || !T.ad) { if (T && serbest62(rig)) for (const k in T.esya) T.esya[k].visible = false; if (T && rig.al98) for (const f of BOS98) f(rig, T, dt, lod, rig.curName || ''); return; } const B = rig.bones, S = T.S, klip = durus62(rig, rig.curName || 'Rifle_Hold'); dt = clamp(dt, 1 / 240, .25); const hamDt = dt; if (T.ilk) dt = 9; T.dt = dt; T.no = (T.no || 0) + 1;
   once97(rig); animPozu(T); if (rig.yum) yumrukUygula(rig, klip, dt); if (rig.bmb) bombaUygula(rig, klip, dt); rig.root.updateMatrixWorld(true); const SL = salinim(rig, T, klip, dt, lod); yon97(rig, T, klip, dt); /* (97) yön, dalış ve yatarken şarjör */ rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert();
   T.bkS = KLIPTEN[klip] ? 0 : (T.bkS ?? 1) + dt; const bkS = T.bkS > 0 && T.bkS < .17; /* bıçaktan silaha dönüş */ if (KLIPTEN[klip]) rig.bicakT = Math.max(rig.bicakT || 0, 8); else if (rig.bicakT > 0) rig.bicakT -= dt; // silahsızken bıçak vuruştan sonra bir süre elde kalır (bıçaklı depar)
   // hangi silah elde: önce eskisi sırta gider, sonra yenisi gelir
@@ -280,7 +280,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) {
   for (const k in T.sil) { const q = T.sil[k]; if (q === o) continue; q.w.visible = !(rig.silahGizli || rig.yok); if (q.ks < 1) { w.matrix.decompose(_tg, _qg, _s); gecis(rig, T, q, q.ks, _tg, _qg); q.w.matrix.compose(_tg, _qg, _one); } else { sirtPozu(rig, T, q, _m2); q.w.matrix.copy(_m2); } q.w.matrixWorldNeedsUpdate = true; if (q.w.userData.sar) for (const m of q.w.userData.sar) { m.visible = true; oteles(m, null); } }
   if (sagel && lod < 2 && S.sh > .05) parmak(T, T.el.Right, ev.R, null, 0, S.sh, 0); // silah elden sarkarken parmaklar kabzayı bırakmaz
   if (klip === 'Merdiven_Tirman' && lod < 2) for (const y of ['Right', 'Left']) parmak(T, T.el[y], y === 'Left' && ev.L ? ev.L : ev.R, null, 0, 1, 0); // tırmanırken parmaklar basamağı kavrar
-  basSarjor97(rig, T); for (const f of SON) f(rig, T, T.dt < 1 ? T.dt : dt, lod, klip);
+  basSarjor97(rig, T); for (const f of SON) f(rig, T, T.dt < 1 ? T.dt : dt, lod, klip); if (rig.al98) for (const f of EN98) f(rig, T, hamDt, lod, klip);
   yazPozu(T); T.ilk = false; }
 
 // bıçak vuruşu: gövde klibin üstüne döner, sağ kol vuruş yolunu izler (bicakvur.js). Oyuncuda ve ağdaki kişilerde aynı: ilerleme klibin zamanından okunur

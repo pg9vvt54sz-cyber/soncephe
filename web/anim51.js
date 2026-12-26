@@ -2,7 +2,7 @@
 // kaskın elden başa gidişi, kenara tutunan eller, silahsız yatışta ön kolların yere basması, 1. şahısta silah inceleme.
 // Hareketlerin kendisi gerçek kayıttır (anim51klip.js); burada yalnız kaydın sahneye oturması çözülür. Oyuncu, takım arkadaşı ve rakipte aynı kod çalışır.
 import { yatik62 } from './anim62.js'; import * as THREE from './lib/three.module.js';
-import { SON, kolIK, dirsek, dondur } from './kavrama.js';
+import { SON, kolIK, dirsek, dondur } from './kavrama.js'; import { dusBasla98, dusSil98 } from './eksik98.js';
 export { klip51Kur } from './anim51klip.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 // ağdaki klip numaraları 63'ten sürer; sunucudaki listeyle (mac.js ANIM) aynı sırada olmalı, yalnız sona eklenir
@@ -41,9 +41,10 @@ export function olumKlip(C, hit, tur, x, z, hiz = 0) { if (!C.Olum_Sag) return n
 
 // ---- ceset: düşme klibi bitince gövde altındaki zemine (yokuş, merdiven, kaldırım) yaylanarak yatar, boşluktaysa düşer, duvarın içinde kalmaz.
 // Karede en çok EN ceset hesaplanır, yerleşen ceset bir daha hesaplanmaz.
+const GOV98 = [['Head', .03], ['UpperChest', .03], ['Hips', .03]];
 export function cesetKur(C) { // C: zemin(x, z, y), collide(v, r, y)
-  const EN = 3, ALC = { Olum_Arka: -.01, Olum_Sag: -.075, Olum_Sol: -.09, Olum_Diz: -.03, Death_Back: .04, Death_Forward: .06, Hit_Knockback: .07 }; /* kemik ekseni ile et kalınlığı arasındaki fark: gövde ne havada kalır ne gömülür */ let hak = EN; const A = { say: 0, basla() { hak = EN; A.say = 0; } };
-  A.sil = rig => { if (rig.ceset) { rig.ceset = null; rig.root.rotation.x = rig.root.rotation.z = 0; } };
+  const EN = 3, ALC = { Olum_Arka: -.01, Olum_Sag: -.075, Olum_Sol: -.09, Olum_Diz: -.03, Death_Back: .04, Death_Forward: .06, Hit_Knockback: .07 }; /* kemik ekseni ile et kalınlığı arasındaki fark: gövde ne havada kalır ne gömülür */ let hak = EN; const A = { say: 0, basla() { hak = EN; A.say = 0; dusBasla98(); } };
+  A.sil = rig => { dusSil98(rig); if (rig.ceset) { rig.ceset = null; rig.root.rotation.x = rig.root.rotation.z = 0; } };
   A.kare = (rig, dt) => { const B = rig.bones, kok = rig.root, p = kok.position; if (!B?.Hips || !B.Head || !B.Left_Foot) return; const c = rig.ceset ||= { t: 0, rx: 0, rz: 0, vx: 0, vz: 0, v: 0, dy: 0, kx: 0, kz: 0, yx: NaN, yy: 0, yz: 0, bx: p.x, by: p.y, bz: p.z }; if (c.y1 === undefined) { const y = kok.rotation.y, a = kok.rotation.x, b = kok.rotation.z; c.y1 = y; c.rx = Math.cos(y) * a + Math.sin(y) * b; c.rz = Math.cos(y) * b - Math.sin(y) * a; }
     if (p.x !== c.yx || p.y !== c.yy || p.z !== c.yz) { c.bx = p.x; c.by = p.y; c.bz = p.z; } // yeri başkası yazıyorsa (takım arkadaşı) taban ondan gelir, fark üstüne eklenir
     if (kok.rotation.x === 0 && kok.rotation.z === 0) c.y1 = kok.rotation.y;
@@ -53,7 +54,7 @@ export function cesetKur(C) { // C: zemin(x, z, y), collide(v, r, y)
       // yaylı eğilme: hedef eğim düzlemin normali
       const n = 1 / Math.hypot(gx, 1, gz), ac = Math.acos(clamp(n, -1, 1)), g = Math.hypot(gx, gz) || 1, hx = gz / g * ac * w, hz = -gx / g * ac * w; c.vx += ((hx - c.rx) * 110 - c.vx * 13) * dt; c.vz += ((hz - c.rz) * 110 - c.vz * 13) * dt; c.rx += c.vx * dt; c.rz += c.vz * dt;
       // düşme: altı boşsa yerçekimi, zemin yukarıdaysa yumuşak kalkış
-      const hd = w > 0 ? yR - c.by + (ALC[a?.getClip().name] || 0) * w : 0; if (c.dy > hd + .004 && w > .05) { c.v -= 13 * dt; c.dy += c.v * dt; if (c.dy < hd) { c.dy = hd; c.v = c.v < -2.5 ? -c.v * .16 : 0; } } else { c.v = 0; c.dy += (hd * w - c.dy) * (1 - Math.exp(-dt * 16)); }
+      let hd = w > 0 ? yR - c.by + (ALC[a?.getClip().name] || 0) * w : 0; if (w > .3) for (const [n, r] of GOV98) { const b = B[n]; if (!b) continue; b.getWorldPosition(_e); hd = Math.max(hd, C.zemin(_e.x, _e.z, ust) + r - (_e.y - c.dy)); } /* (98) basamağa paralel düşen gövde basamağın içine gömülmez */ if (c.dy > hd + .004 && w > .05) { c.v -= 13 * dt; c.dy += c.v * dt; if (c.dy < hd) { c.dy = hd; c.v = c.v < -2.5 ? -c.v * .16 : 0; } } else { c.v = 0; c.dy += (hd * w - c.dy) * (1 - Math.exp(-dt * 16)); }
       // duvar: baş, göğüs, kalça ve ayak kutunun içinden dışarı itilir
       let ix = 0, iz = 0; for (const [q, r] of [[K, .17], [H, .2], [F, .13]]) { _e.set(q.x, p.y, q.z); const x = _e.x, z = _e.z; C.collide(_e, r, p.y); const dx = _e.x - x, dz = _e.z - z; if (dx * dx + dz * dz < .8) { ix += dx; iz += dz; } } if (ix || iz) { const e = Math.min(1, dt * 12); c.kx = clamp(c.kx + ix * e, -1, 1); c.kz = clamp(c.kz + iz * e, -1, 1); }
       if (c.t > D + .5 && Math.abs(c.vx) + Math.abs(c.vz) < .02 && Math.abs(c.dy - hd) < .01 && Math.abs(ix) + Math.abs(iz) < .01 || c.t > 5) c.bit = true; }
