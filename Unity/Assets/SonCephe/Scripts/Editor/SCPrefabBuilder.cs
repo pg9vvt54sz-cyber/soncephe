@@ -213,7 +213,7 @@ namespace SonCephe.EditorTools
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
             animator.avatar = SCAvatarTools.LoadAvatar(SCPaths.ModelPath(n));
-            string ctrl = n == "Zombi" ? SCAnimatorBuilder.ZombieControllerPath : SCAnimatorBuilder.HumanControllerPath;
+            string ctrl = SCAnimatorBuilder.ControllerFor(n);
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(ctrl);
             animator.applyRootMotion = false;
             animator.cullingMode = player ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;

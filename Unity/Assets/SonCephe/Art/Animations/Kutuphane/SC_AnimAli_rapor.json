@@ -1,0 +1,92 @@
+{
+ "klipler": [
+  {
+   "ad": "Ali_Run_F",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_Kos",
+   "dongu": true,
+   "sure_sn": 0.6,
+   "kare": 36,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 4.848
+  },
+  {
+   "ad": "Ali_Sprint_F",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_Depar",
+   "dongu": true,
+   "sure_sn": 0.6,
+   "kare": 36,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 5.637
+  },
+  {
+   "ad": "Ali_Walk_L",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_Sol",
+   "dongu": true,
+   "sure_sn": 0.9667,
+   "kare": 58,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 1.362
+  },
+  {
+   "ad": "Ali_Jog_L",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_SolO",
+   "dongu": true,
+   "sure_sn": 0.7333,
+   "kare": 44,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 2.523
+  },
+  {
+   "ad": "Ali_Run_L",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_SolK",
+   "dongu": true,
+   "sure_sn": 0.6,
+   "kare": 36,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 4.0
+  },
+  {
+   "ad": "Ali_Walk_R",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_Sag",
+   "dongu": true,
+   "sure_sn": 0.9667,
+   "kare": 58,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 1.362
+  },
+  {
+   "ad": "Ali_Jog_R",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_SagO",
+   "dongu": true,
+   "sure_sn": 0.7333,
+   "kare": 44,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 2.523
+  },
+  {
+   "ad": "Ali_Run_R",
+   "kaynak": "Mixamo (kullanıcının kendi hesabıyla indirdiği Running / Strafe)",
+   "cekim": "Ali_SagK",
+   "dongu": true,
+   "sure_sn": 0.6,
+   "kare": 36,
+   "yerinde": true,
+   "dogal_hiz_m_sn": 0.0,
+   "ayak_hizi_m_sn": 4.0
+  }
+ ]
+}

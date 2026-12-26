@@ -26,6 +26,7 @@ namespace SonCephe.EditorTools
             foreach (var n in SCPaths.Humans) paths.Add((n, SCPaths.ModelPath(n)));
             if (SCAnimLibrary.Exists) paths.Add(("Animasyon kütüphanesi", SCAnimLibrary.ModelPath));
             if (System.IO.File.Exists(SCAnimLibrary.SocialPath)) paths.Add(("Sosyal animasyonlar", SCAnimLibrary.SocialPath));
+            if (System.IO.File.Exists(SCAnimLibrary.AliPath)) paths.Add(("Ali animasyonları", SCAnimLibrary.AliPath));
             foreach (var (n, path) in paths)
             {
                 var avatar = LoadAvatar(path);

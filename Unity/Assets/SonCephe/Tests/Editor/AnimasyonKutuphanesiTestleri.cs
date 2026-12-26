@@ -100,6 +100,43 @@ namespace SonCephe.Tests
         }
 
         [Test]
+        public void AliYanaHareketRaporu()
+        {
+            Assert.IsTrue(File.Exists(SCAnimLibrary.AliPath), SCAnimLibrary.AliPath);
+            SCAnimLibrary.ClearCache();
+            foreach (var n in SCAnimatorBuilder.AliClips) { Assert.IsNotNull(SCAnimLibrary.Find(n), "raporda yok: " + n); Assert.IsTrue(SCAnimLibrary.IsLoop(n), n); }
+            foreach (var t in new[] { "Walk", "Jog", "Run" })
+            {
+                float l = SCAnimLibrary.NaturalVelocity("Ali_" + t + "_L").x, r = SCAnimLibrary.NaturalVelocity("Ali_" + t + "_R").x;
+                Assert.Less(l, -1f); Assert.Greater(r, 1f);
+                Assert.AreEqual(-l, r, 0.01f, "sağ ve sol hızı eşit olmalı: " + t);
+            }
+        }
+
+        [Test]
+        public void AliDenetleyicisiKendiKayitlariniKullanir()
+        {
+            var c = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(SCAnimatorBuilder.AliControllerPath);
+            Assert.IsNotNull(c, "SC_Ali yok — Son Cephe/Araçlar/Animasyon Kütüphanesini Kur");
+            Assert.AreEqual(SCAnimatorBuilder.AliControllerPath, SCAnimatorBuilder.ControllerFor(SCAnimatorBuilder.AliModel));
+            Assert.AreEqual(SCAnimatorBuilder.HumanControllerPath, SCAnimatorBuilder.ControllerFor("Askim"));
+            var tree = System.Array.Find(c.layers[0].stateMachine.states, s => s.state.name == "Ayakta").state.motion as UnityEditor.Animations.BlendTree;
+            Assert.IsNotNull(tree);
+            Assert.AreEqual(UnityEditor.Animations.BlendTreeType.FreeformDirectional2D, tree.blendType);
+            float sol = 0f, sag = 0f;
+            var adlar = new System.Collections.Generic.HashSet<string>();
+            foreach (var ch in tree.children)
+            {
+                adlar.Add(ch.motion.name);
+                if (ch.motion.name.StartsWith("Ali_") && ch.motion.name.EndsWith("_L")) { Assert.Less(ch.position.x, 0f, ch.motion.name); sol = Mathf.Max(sol, -ch.position.x); }
+                if (ch.motion.name.StartsWith("Ali_") && ch.motion.name.EndsWith("_R")) { Assert.Greater(ch.position.x, 0f, ch.motion.name); sag = Mathf.Max(sag, ch.position.x); }
+            }
+            foreach (var n in SCAnimatorBuilder.AliClips) Assert.IsTrue(adlar.Contains(n), "ağaçta yok: " + n);
+            foreach (var n in new[] { "Run_F", "Sprint_F", "Walk_L", "Walk_R" }) Assert.IsFalse(adlar.Contains(n), "ortak klip kalmış: " + n);
+            Assert.AreEqual(sol, sag, 0.02f, "yana hızlar eşit olmalı");
+        }
+
+        [Test]
         public void TirmanmaModuSirali()
         {
             Assert.AreEqual(5, (int)MoveMode.Climb);

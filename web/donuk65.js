@@ -1,4 +1,4 @@
-// (127, 128) Tek canlı hareket koşudur, silahlı ve silahsız (Ali_Kos, Ali_Depar): o sırada gövde ve tutuş öteki karakterlerdeki gibi işler, donuk duruşa ve duruştan yumuşak geçilir.
+// (127, 128, 129) Canlı hareketler koşu (Ali_Kos, Ali_Depar) ile sola/sağa gidiştir (Ali_Sol*, Ali_Sag*), silahlı ve silahsız: o sırada gövde ve tutuş öteki karakterlerdeki gibi işler, donuk duruşa ve duruştan yumuşak geçilir.
 // (126) Animasyonsuz karakterler: gövde başka hareket oynatmaz, heykel gibi durur. Oyun kuralları (rig.curName: ağ, isabet kutusu, ses) aynen işler,
 // yalnız görünen kemikler dondurulur. Dört sabit duruş vardır (ayakta, çömelmiş, yatmış, oturmuş): isabet kutusu ile görünen gövde aynı yerde kalsın diye.
 import { AnimationMixer, Matrix4, Quaternion, Vector3 } from './lib/three.module.js';
@@ -14,7 +14,7 @@ function cek(r, hal, tut) {
   if (T?.ad) { Object.assign(T, { rl: -1, tep: 0, sek: 0, ilk: true }); for (const k in T.esya) T.esya[k].visible = false; for (let i = 0; i < 3; i++) tut(r, 0, i ? .1 : .016, 0); }
   const L = []; r.model.traverse(o => { if (o.isBone || o === r.model) L.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); }); const W = []; if (T) for (const k in T.sil) W.push([T.sil[k].w, T.sil[k].w.matrix.clone()]);
   m.stopAllAction(); m.uncacheRoot(r.model); Object.assign(r, S); if (T) T.ilk = true; return { L, W }; }
-const KOSU = /^Ali_(Kos|Depar)$/, GIR = .20, CIK = .22, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
+const KOSU = /^Ali_(Kos|Depar|S\w+)$/, GIR = .20, CIK = .22, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
 const kosar = r => !r.kolRig && !!r.cur && KOSU.test(r.cur.getClip().name);
 const mat = (m, k, u) => { m.decompose(_p, _q, _s); k.decompose(_p2, _q2, _s2); return m.compose(_p.lerp(_p2, u), _q.slerp(_q2, u), _s.lerp(_s2, u)); };
 export function donukKur(rig, tut) { const kok = rig.root, asil = kok.updateMatrixWorld, mu = rig.mixer.update; let mesgul = false, an = '', P = null, S = null, g = 0, canli = false, ham = null; rig.donuk = true; // g: canlı koşunun ağırlığı (0 donuk, 1 koşu)

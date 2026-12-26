@@ -79,6 +79,7 @@ namespace SonCephe.Tests
         }
 
         [TestCase(SCAnimatorBuilder.HumanControllerPath)]
+        [TestCase(SCAnimatorBuilder.AliControllerPath)]
         [TestCase(SCAnimatorBuilder.ZombieControllerPath)]
         [TestCase(SCAnimatorBuilder.DogControllerPath)]
         public void Animator_TumDurumlarinKlibiVar(string path)

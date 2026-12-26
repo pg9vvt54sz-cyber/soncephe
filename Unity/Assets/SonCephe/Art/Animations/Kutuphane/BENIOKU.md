@@ -114,3 +114,11 @@ Mixamo FBX'leri için `ayar.json` dosyasına yeni bir `sources` girdisi ve `MAP_
 ## SC_AnimSosyal.fbx (sürüm 34)
 
 Altı ek klip: el sallama, zafer, tavuk dansı, salsa, perende ve içecek içme. Kaynak ve lisans her klip için `SC_AnimSosyal_rapor.json` içinde, özet tablo `Belgeler/ANIMASYON_RAPORU.md` içinde.
+
+## SC_AnimAli.fbx (sürüm 68)
+
+Ali'nin kendi hareketleri: `Ali_Run_F`, `Ali_Sprint_F`, `Ali_Walk_L/R`, `Ali_Jog_L/R`, `Ali_Run_L/R` (yerinde, 60 kare/sn). Kaynak, proje sahibinin yüklediği Mixamo (Adobe) dosyalarıdır: Running, sola gidiş ve sağa gidiş (Strafe). Ham FBX depoda yoktur.
+
+- Üretim: `Tools/Animasyon/ali68/uret68.py` kaydı oyunun iskeletine aktarır, `unity_fbx.py` bu FBX'i yazar, geri okuyup karşılaştırır (sapma 0). Doğal hızlar `SC_AnimAli_rapor.json` içindedir.
+- `SCAnimatorBuilder.BuildAli` bunlardan `SC_Ali.controller` dosyasını kurar: ayakta hareket iki boyutlu Blend Tree'dir (MoveX, MoveZ), sol ve sağ hızları eşittir. Öteki karakterler eski denetleyicide kalır.
+- Kurulum: Unity'de "Son Cephe → Araçlar → Animasyon Kütüphanesini Kur" komutunu çalıştırın. Unity Editor'de denenmedi, yalnız derlendi.

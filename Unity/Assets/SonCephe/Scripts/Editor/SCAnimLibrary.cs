@@ -22,7 +22,13 @@ namespace SonCephe.EditorTools
         /// <summary>İkinci dosya: el sallama, zafer, danslar, perende, içecek içme (CMU mocap).</summary>
         public const string SocialPath = Folder + "/SC_AnimSosyal.fbx";
         public const string SocialReportPath = Folder + "/SC_AnimSosyal_rapor.json";
-        public static readonly string[] ModelPaths = { ModelPath, SocialPath };
+        /// <summary>
+        /// Ali'nin koşusu ve sağa/sola hareketi (kullanıcının Mixamo'dan indirdiği Running ve iki Strafe kaydı; Tools/Animasyon/ali68).
+        /// Klip adları Ali_ ile başlar: yalnız SC_Ali denetleyicisi kullanır, öteki karakterlere karışmaz.
+        /// </summary>
+        public const string AliPath = Folder + "/SC_AnimAli.fbx";
+        public const string AliReportPath = Folder + "/SC_AnimAli_rapor.json";
+        public static readonly string[] ModelPaths = { ModelPath, SocialPath, AliPath };
 
         [Serializable]
         public class Klip
@@ -62,6 +68,11 @@ namespace SonCephe.EditorTools
                 if (File.Exists(SocialReportPath)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(SocialReportPath)));
             }
             catch (Exception e) { Debug.LogWarning("[SonCephe] Sosyal animasyon raporu okunamadı: " + e.Message); }
+            try
+            {
+                if (File.Exists(AliReportPath)) AddReport(JsonUtility.FromJson<Rapor>(File.ReadAllText(AliReportPath)));
+            }
+            catch (Exception e) { Debug.LogWarning("[SonCephe] Ali animasyon raporu okunamadı: " + e.Message); }
         }
 
         static void AddReport(Rapor r)
@@ -124,6 +135,7 @@ namespace SonCephe.EditorTools
             sb.AppendLine($"Kütüphane avatarı: {(avatar != null && avatar.isValid && avatar.isHuman ? "geçerli ✔" : "GEÇERSİZ ✘")}");
             var clips = SCAnimatorBuilder.LoadClips(ModelPath);
             if (File.Exists(SocialPath)) foreach (var kv in SCAnimatorBuilder.LoadClips(SocialPath)) clips[kv.Key] = kv.Value;
+            if (File.Exists(AliPath)) foreach (var kv in SCAnimatorBuilder.LoadClips(AliPath)) clips[kv.Key] = kv.Value;
             int expected = 0, missing = 0;
             foreach (var k in All)
             {

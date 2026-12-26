@@ -44,7 +44,7 @@ import { Sandiklar, botIcerik, oyuncuIcerik, paketle, paketAc } from './sandik.j
 import { ISK, golgeKur } from './golge.js'; import { nesneLod, golgeGeo } from './hafif50.js'; import { kopekLod } from './kopek51.js';
 import { dokunKur } from './dokunma.js'; import { surukle } from './surukle.js'; import { gozBakKur } from './gozbak.js'; import { enerjiKur, enAdim, enHiz } from './enerji.js'; import { tirmanKur } from './tirman.js'; import { pencereKlip } from './tirmanklip.js';
 import { klip51Kur, AG51, ESKI51, TEK51, HIZ51, ol, pozGecis, pozGeri, pozUygula, suOtur, suAra, cesetKur, fppIncele } from './anim51.js'; // yeni hareketler: ölüm yönleri, dalış, kenara tutunma, kask, silah inceleme
-import { a62Kur, sec62 } from './anim62.js';
+import { a62Kur, sec62, aliYon } from './anim62.js';
 import { hareketKur, EVRE, ivmeEgim, havaDurum, havaUzak, havaPoz, havaBitti, ruzgarKur, deparKam } from './hareket.js';
 import { sivilVar, EQ0, KATALOG, giydir, kemikSakla, kodla, coz } from './kiyafet.js';
 import { sivilKur, sivilDurum } from './sivil61.js';
@@ -1322,7 +1322,8 @@ function updatePlayer(dt) {
   const tempo = v => k < .5 ? 1.1 + (HIZ.yuru - 1.1) * k / .5 : HIZ.yuru + (v - HIZ.yuru) * (k - .5) / .5;
   const depar = istek && (keys.ShiftLeft || joy.auto || joy.ust || (joy.sprint && (H || my0 > Math.abs(mx0) * 0.7))) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal && !(p.lean && !settings.leanAds), geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
   if (p.atil) { const a = p.atil; a.t += dt; if (p.stance !== 2 || a.t > 0.95 || p.downed || p.su || ates && a.t > 0.12) { p.atil = null; if (r.curName === 'One_Atil') p.animLock = 0; } else { const d = p.yaw - a.y; mx = a.x * Math.cos(d) - a.z * Math.sin(d); my = a.z * Math.cos(d) + a.x * Math.sin(d); } if (a.t >= 0.52 && a.t - dt < 0.52) play('inis', null, 0.6, 0.9); }
-  const hedefHiz = p.atil ? p.atil.v * (p.atil.t < 0.45 ? 1 : Math.max(0, 1 - (p.atil.t - 0.45) / 0.42)) : p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.su ? (depar ? 2.5 : 0.9 + 0.9 * k) : p.stance === 2 ? 0.6 + 0.4 * k : p.stance === 1 ? 1 + 1.4 * k : depar ? (H ? HIZ.deparBos * KOS_K.bos : HIZ.depar * KOS_K.silah) * (geriMi ? 0.6 : 1) : aimHeld ? 1 + 1.2 * k : tempo(H ? HIZ.kosuBos * KOS_K.bos : (ates ? HIZ.ates : HIZ.kosu) * KOS_K.silah) * (geriMi ? 0.78 : 1) * enHiz(p.en) * (p.heal ? 0.55 : 1);
+  let hedefHiz = p.atil ? p.atil.v * (p.atil.t < 0.45 ? 1 : Math.max(0, 1 - (p.atil.t - 0.45) / 0.42)) : p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.su ? (depar ? 2.5 : 0.9 + 0.9 * k) : p.stance === 2 ? 0.6 + 0.4 * k : p.stance === 1 ? 1 + 1.4 * k : depar ? (H ? HIZ.deparBos * KOS_K.bos : HIZ.depar * KOS_K.silah) * (geriMi ? 0.6 : 1) : aimHeld ? 1 + 1.2 * k : tempo(H ? HIZ.kosuBos * KOS_K.bos : (ates ? HIZ.ates : HIZ.kosu) * KOS_K.silah) * (geriMi ? 0.78 : 1) * enHiz(p.en) * (p.heal ? 0.55 : 1);
+  if (r.kar === 'Ali' && istek && !p.atil && !(p.animLock > 0) && !p.su && !p.stance) hedefHiz += (Math.min(hedefHiz, aimHeld ? hedefHiz : tempo(HIZ.kosu * KOS_K.silah) * (geriMi ? .78 : 1) * enHiz(p.en) * (p.heal ? .55 : 1)) - hedefHiz) * smooth(clamp((Math.abs(Math.atan2(mx, my)) - .75) / .3, 0, 1)); // (129) Ali yana giderken sola, sağa, silahlı ve silahsız aynı hız
   if (buyukH && istek && my > .5 && p.onGround && !p.stance && SEHIR.merdivende?.(p.pos, p.yaw) && tryClimb(p, 1)) return; // siper merdiveni: çubuk ileri → tırmanır
   const hiz0 = p.hiz || 0; p.hiz = hiz0 + (hedefHiz - (p.hiz || 0)) * (1 - Math.exp(-dt * (hedefHiz > (p.hiz || 0) ? 14 : p.hiz > 4.4 ? 9 : 14))); // yumuşak hızlanma ve durma (depardan duruşta kısa fren adımı)
   { p.yon ||= { x: 0, y: 0 }; const l = Math.hypot(mx, my); if (istek) { // yön açıyla döner; tam tersine basınca önce frenler, sonra döner (eskiden ileri koşarken geriye basınca yön hiç değişmiyordu)
@@ -1346,9 +1347,9 @@ function updatePlayer(dt) {
   { // bacak yönü: hareket yönüne (en çok 80°), geri giderken animasyon tersine oynar
     // yön klipleri (ileri/geri/sol/sağ mocap) varsa bacaklar yalnız kalan açı kadar döner; yoksa eski yöntem (geri = ters oynatma)
     let a = 0; p.moveBack = false; p.dirClip = null;
-    if (p.su) a = L > 0.08 ? clamp(Math.atan2(mx, my), -1.6, 1.6) : 0; else if (sprint && Math.abs(Math.atan2(mx, my)) <= 1.62) a = Math.atan2(mx, my); // çapraz deparda gövde gidilen yöne döner, silah ve bakış ileride kalır
+    if (p.su) a = L > 0.08 ? clamp(Math.atan2(mx, my), -1.6, 1.6) : 0; else if (sprint && Math.abs(Math.atan2(mx, my)) <= 1.62 && !aliYon(r, Math.atan2(mx, my))) a = Math.atan2(mx, my); // çapraz deparda gövde gidilen yöne döner, silah ve bakış ileride kalır
     else if (L > 0.08 && p.stance !== 2) { const ang = Math.atan2(mx, my), base = p.stance === 1 ? 'Crouch_Walk' : 'Walk';
-      if (r.clips[base + '_L']) { const run = p.kosu; const [c, rest] = dirClip(r.clips, base, ang, run); p.dirClip = run && c === 'Walk_F' ? 'Run_F' : c; a = clamp(rest, -1.65, 1.65); }
+      if (r.clips[base + '_L']) { const run = p.kosu; const [c, rest] = p.stance === 0 && aliYon(r, ang) || dirClip(r.clips, base, ang, run); p.dirClip = run && c === 'Walk_F' ? 'Run_F' : c; a = clamp(rest, -1.65, 1.65); }
       else { a = ang; if (my < -0.05) { p.moveBack = true; a = Math.atan2(-mx, -my); } a = clamp(a - (KLIP_YON[base + '_F'] || 0), -1.65, 1.65); } }
     const dY = p.yawO === undefined ? 0 : Math.atan2(Math.sin(p.yaw - p.yawO), Math.cos(p.yaw - p.yawO)); p.yawO = p.yaw;
     if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir

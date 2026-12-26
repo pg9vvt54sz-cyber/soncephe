@@ -422,4 +422,4 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 
 ## Ali'nin tüfekli koşusu (sürüm 66)
 
-- `klip66.js`: Mixamo (Adobe) "Running". Dosyayı proje sahibi kendi Adobe hesabıyla indirdi. Mixamo hareketleri oyun içinde ücretsiz ve ticari olarak kullanılabilir; ham dosya ayrıca dağıtılamaz, bu yüzden FBX depoda yoktur. Oyunda yalnız Ali'nin iskeletine aktarılmış, ayakları yere kilitlenmiş hâli vardır.
+- `klip66.js`: Mixamo (Adobe) "Running" ile sola ve sağa gidiş (Strafe) hareketleri (sürüm 68). Dosyaları proje sahibi kendi Adobe hesabıyla indirdi. Mixamo hareketleri oyun içinde ücretsiz ve ticari olarak kullanılabilir; ham dosya ayrıca dağıtılamaz, bu yüzden FBX depoda yoktur. Oyunda yalnız Ali'nin iskeletine aktarılmış, ayakları yere kilitlenmiş hâli vardır.

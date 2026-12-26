@@ -93,6 +93,7 @@ namespace SonCephe.EditorTools
         public static void RebuildAnimators()
         {
             var r = SCAnimatorBuilder.BuildHuman();
+            SCAnimatorBuilder.BuildAli(r.missing);
             SCAnimatorBuilder.BuildZombie(r.missing);
             SCAnimatorBuilder.BuildDog(r.missing);
             AssetDatabase.SaveAssets();
@@ -117,9 +118,10 @@ namespace SonCephe.EditorTools
                 foreach (var l in gripLog) log.AppendLine(l);
                 Step("Animator", 0.55f);
                 var anim = SCAnimatorBuilder.BuildHuman();
+                bool ali = SCAnimatorBuilder.BuildAli(anim.missing);
                 SCAnimatorBuilder.BuildZombie(anim.missing);
                 SCAnimatorBuilder.BuildDog(anim.missing);
-                log.AppendLine("Animator: SC_Insan, SC_Zombi, SC_Kopek. Eksik klip: " + (anim.missing.Count == 0 ? "yok" : string.Join(", ", anim.missing)));
+                log.AppendLine("Animator: SC_Insan, " + (ali ? "SC_Ali, " : "") + "SC_Zombi, SC_Kopek. Eksik klip: " + (anim.missing.Count == 0 ? "yok" : string.Join(", ", anim.missing)));
                 log.AppendLine("Animasyon kütüphanesi (Quaternius CC0 + CMU mocap):\n" + SCAnimLibrary.Validate() +
                                $"Kütüphaneden kullanılan klip: {anim.fromLibrary.Count}");
                 log.AppendLine($"Blend tree hızları (normalize): ayakta {anim.standMax:0.00}, çömelme {anim.crouchMax:0.00}, yatma {anim.proneMax:0.00}");

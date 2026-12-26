@@ -1,3 +1,17 @@
+# SON CEPHE 68.0-1 – Ali sağa ve sola yüklenen hareketlerle gidiyor; silahla koşarken iki eli silahta
+
+**Sunucu protokolü değişmedi (8): 64 ve sonrası uygulamalar çalışmaya devam eder, yeni hareketleri görmek için 68 gerekir.**
+
+- Joystick sola çekilince sol, sağa çekilince sağ hareket oynar. Yüz ve silah ileri bakmayı sürdürür; bırakınca Ali bekleme duruşuna döner.
+- Yana gidiş hızı solda, sağda, silahlı ve silahsız aynıdır: tam itişte 4,94 m/sn (silahlı koşu hızı). Yana hızlı koşu yoktur. Bu yalnız Ali için geçerlidir.
+- Her yönün üç temposu var (yürüyüş, orta, koşu); hıza en yakın olan seçilir ve adımlar gerçek hıza eşlenir.
+- Silahla koşu ve hızlı koşuda iki el de silahtadır (67'de yalnız sağ el tutuyordu). Silahsız koşu değişmedi.
+- Başka oyuncunun ekranında görünen kişilerin adımları artık her karede gerçekten alınan yola göre ilerler (bütün karakterler). Yana giderken karşı ekranda ayak kayması ölçümü henüz sınırın üstünde; inceleniyor.
+- Unity projesi: Ali'nin kendi Animator Controller'ı (SC_Ali) ve Blend Tree'si var; sekiz kayıt SC_AnimAli.fbx içinde. Kodlar derlendi, Unity Editor'de çalıştırılmadı.
+- Ali'nin ileri yürüme, geri gitme ve eğilme hâlleri oyunda hâlâ donuk.
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 67.0-1 – Ali'nin varsayılan koşusu: silahlı ve silahsız aynı hareket
 
 **Sunucu protokolü değişmedi (8): 64 ve sonrası uygulamalar çalışmaya devam eder, yeni koşuyu görmek için 67 gerekir.**

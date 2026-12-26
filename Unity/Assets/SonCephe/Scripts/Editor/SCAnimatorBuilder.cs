@@ -19,6 +19,16 @@ namespace SonCephe.EditorTools
     public static class SCAnimatorBuilder
     {
         public const string HumanControllerPath = SCPaths.Animation + "/SC_Insan.controller";
+        /// <summary>Ali'nin (Erkek modeli) denetleyicisi: SC_Insan ile aynı, yalnız koşu ve sağa/sola hareket kendi kayıtlarından.</summary>
+        public const string AliControllerPath = SCPaths.Animation + "/SC_Ali.controller";
+        public const string AliModel = "Erkek";
+
+        /// <summary>Modelin denetleyicisi. Ali'ninki kurulmamışsa ortak insan denetleyicisi.</summary>
+        public static string ControllerFor(string model)
+        {
+            if (model == "Zombi") return ZombieControllerPath;
+            return model == AliModel && File.Exists(AliControllerPath) ? AliControllerPath : HumanControllerPath;
+        }
         public const string ZombieControllerPath = SCPaths.Animation + "/SC_Zombi.controller";
         public const string DogControllerPath = SCPaths.Animation + "/SC_Kopek.controller";
         public const string UpperMaskPath = SCPaths.Animation + "/SC_UstGovde.mask";
@@ -206,7 +216,27 @@ namespace SonCephe.EditorTools
         }
 
         // ================================================================== İNSAN
-        public static Result BuildHuman()
+        public static Result BuildHuman() => BuildHuman(HumanControllerPath, false);
+
+        /// <summary>
+        /// Ali: Humanoid avatar, katmanlar ve öteki durumlar ortak; "Ayakta" ağacında koşu, depar ve sağa/sola hareket kendi kayıtları.
+        /// Kayıtlar içe aktarılmamışsa denetleyici kurulmaz, Ali ortak denetleyicide kalır.
+        /// </summary>
+        public static bool BuildAli(List<string> missing)
+        {
+            var clips = File.Exists(SCAnimLibrary.AliPath) ? LoadClips(SCAnimLibrary.AliPath) : new Dictionary<string, AnimationClip>();
+            bool ok = true;
+            foreach (var n in AliClips)
+                if (!clips.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
+            if (!ok) return false;
+            BuildHuman(AliControllerPath, true);
+            return true;
+        }
+
+        /// <summary>Sol ve sağ için üç tempo: yürüme, hafif koşu, koşu. Oyun hızına göre ağaç aradaki iki tempoyu karıştırır.</summary>
+        public static readonly string[] AliClips = { "Ali_Run_F", "Ali_Sprint_F", "Ali_Walk_L", "Ali_Jog_L", "Ali_Run_L", "Ali_Walk_R", "Ali_Jog_R", "Ali_Run_R" };
+
+        static Result BuildHuman(string controllerPath, bool ali)
         {
             var res = new Result { missing = new List<string>(), fromLibrary = new List<string>() };
             var clips = SCAnimLibrary.MergedHumanClips(res.fromLibrary);
@@ -214,7 +244,8 @@ namespace SonCephe.EditorTools
             s_Norm = HumanScale(erkekAvatar);
             var prof = Profile();
             var miss = res.missing;
-            var c = NewController(HumanControllerPath);
+            var c = NewController(controllerPath);
+            string own = ali ? "Ali_" : "";   // Ali_ önekli klipler yalnız koşu, depar ve yana harekette
 
             P(c, SCAnim.P_MoveX, AnimatorControllerParameterType.Float);
             P(c, SCAnim.P_MoveZ, AnimatorControllerParameterType.Float);
@@ -248,16 +279,16 @@ namespace SonCephe.EditorTools
             c.layers = layers;
             var sm = c.layers[0].stateMachine;
 
-            Vector3 walkF = Speed(clips, "Walk_F"), walkL = Speed(clips, "Walk_L"), runF = Speed(clips, "Run_F");
+            Vector3 walkF = Speed(clips, "Walk_F"), walkL = Speed(clips, own + "Walk_L"), runF = Speed(clips, own + "Run_F");
             Vector3 cwF = Speed(clips, "Crouch_Walk_F"), cwL = Speed(clips, "Crouch_Walk_L"), crawl = Speed(clips, "Prone_Crawl_F");
             Vector2 XZ(Vector3 v) => new Vector2(v.x, v.z);
             const float sprintMul = 1.3f, sideRunMul = 1.8f;
 
             var stand = Tree(c, "Ayakta", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ);
             AddChild(stand, C(clips, "Idle", miss), Vector2.zero);
-            var walkClip = C(clips, "Walk_F", miss); var strafeClip = C(clips, "Walk_L", miss); var runClip = C(clips, "Run_F", miss);
-            var strafeR = Opt(clips, "Walk_R"); var walkB = Opt(clips, "Walk_B"); var sprintClip = Opt(clips, "Sprint_F");
-            Vector3 walkR = strafeR != null ? Speed(clips, "Walk_R") : new Vector3(-walkL.x, 0f, walkL.z);
+            var walkClip = C(clips, "Walk_F", miss); var strafeClip = C(clips, own + "Walk_L", miss); var runClip = C(clips, own + "Run_F", miss);
+            var strafeR = Opt(clips, own + "Walk_R"); var walkB = Opt(clips, "Walk_B"); var sprintClip = Opt(clips, own + "Sprint_F");
+            Vector3 walkR = strafeR != null ? Speed(clips, own + "Walk_R") : new Vector3(-walkL.x, 0f, walkL.z);
             Vector3 walkBk = walkB != null ? Speed(clips, "Walk_B") : -walkF;
             // yürüme hızları: klibin kendi (ayak kaymayan) hızı
             AddChild(stand, walkClip, XZ(walkF));
@@ -270,11 +301,22 @@ namespace SonCephe.EditorTools
             // koşu/depar: oyunun hızlarında (LocomotionProfile), oynatma hızı doğal hıza oranlı
             float runG = prof.runSpeed / s_Norm, sprintG = prof.sprintSpeed / s_Norm;
             AddAtSpeed(stand, runClip, Vector2.up, runG, runF.magnitude);
-            if (sprintClip != null) AddAtSpeed(stand, sprintClip, Vector2.up, sprintG, Speed(clips, "Sprint_F").magnitude);
+            if (sprintClip != null) AddAtSpeed(stand, sprintClip, Vector2.up, sprintG, Speed(clips, own + "Sprint_F").magnitude);
             else AddChild(stand, runClip, XZ(runF) * sprintMul, sprintMul);
             float sideG = runG * prof.strafeMultiplier, backG = runG * prof.backwardMultiplier;
-            AddAtSpeed(stand, strafeClip, XZ(walkL), sideG, walkL.magnitude);
-            if (strafeR != null) AddAtSpeed(stand, strafeR, XZ(walkR), sideG, walkR.magnitude);
+            if (ali)
+            {
+                // sağ ve sol aynı oyun hızında, silahlı ve silahsız aynı düğümler; bütün tempoların adım evresi eşit → karışırken ayak kaymaz
+                foreach (var s in new[] { "_L", "_R" })
+                {
+                    Vector3 jog = Speed(clips, "Ali_Jog" + s), side = Speed(clips, "Ali_Run" + s);
+                    if (jog.magnitude < sideG * 0.95f) AddChild(stand, C(clips, "Ali_Jog" + s, miss), XZ(jog));
+                    AddAtSpeed(stand, C(clips, "Ali_Run" + s, miss), XZ(side), sideG, side.magnitude);
+                }
+            }
+            else AddAtSpeed(stand, strafeClip, XZ(walkL), sideG, walkL.magnitude);
+            if (ali) { }
+            else if (strafeR != null) AddAtSpeed(stand, strafeR, XZ(walkR), sideG, walkR.magnitude);
             else AddAtSpeed(stand, strafeClip, XZ(walkR), sideG, walkL.magnitude, true);
             if (walkB != null) AddAtSpeed(stand, walkB, XZ(walkBk), backG, walkBk.magnitude);
             else AddChild(stand, walkClip, -XZ(walkF) * sideRunMul, -sideRunMul);
