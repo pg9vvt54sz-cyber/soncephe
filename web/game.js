@@ -1364,7 +1364,7 @@ function updatePlayer(dt) {
       else { a = ang; if (my < -0.05) { p.moveBack = true; a = Math.atan2(-mx, -my); } a = clamp(a - (KLIP_YON[base + '_F'] || 0), -1.65, 1.65); } }
     const dY = p.yawO === undefined ? 0 : Math.atan2(Math.sin(p.yaw - p.yawO), Math.cos(p.yaw - p.yawO)); p.yawO = p.yaw;
     if (r.kar === 'Ali' && !p.su && p.stance < 2 && !p.climb) { // (73) PUBG'deki gibi: yana giderken bütün vücut (baş, gövde, kalça, bacak) gidilen yöne tek parça döner; tam yanda ALI_DON (tüfek duruşu zaten sağa dönük olduğundan sağda biraz az), geri giderken yine azalır. Nişan ve ateşte karşıya bakar
-      const g = L > 0.08 ? Math.atan2(mx, my) : 0, m = Math.abs(g), h = aimHeld || ates || adsOn() ? 0 : (g > 0 ? .8 : -1) * ALI_DON * (m < Math.PI / 2 ? m : Math.PI - m) / (Math.PI / 2); p.donA = false; r.legYaw += (h - r.legYaw) * (1 - Math.exp(-dt * (h ? 10 : 16))); }
+      const g = L > 0.08 ? Math.atan2(mx, my) : 0, m = Math.abs(g), h = aimHeld || ates || adsOn() || r.nisanda || p.nisT > 0 ? 0 : (g > 0 ? .8 : -1) * ALI_DON * (m < Math.PI / 2 ? m : Math.PI - m) / (Math.PI / 2); p.donA = false; r.legYaw += (h - r.legYaw) * (1 - Math.exp(-dt * (h ? 10 : 16))); }
     else if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir
       if (!(Math.abs(r.legYaw) < 0.02 && !dY)) { r.legYaw = clamp(r.legYaw + dY, -1.2, 1.2); if (Math.abs(r.legYaw) > 0.73) p.donA = true; if (p.donA) { r.legYaw -= Math.sign(r.legYaw) * Math.min(Math.abs(r.legYaw), dt * (2.6 + Math.abs(r.legYaw) * 3.2)); if (Math.abs(r.legYaw) < 0.03) p.donA = false; } } }
     else { p.donA = false; const don = (a - r.legYaw) * Math.min(1, dt * 14); r.legYaw += clamp(don, -9, 9); } }
