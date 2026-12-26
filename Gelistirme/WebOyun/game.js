@@ -90,7 +90,7 @@ const SILAH = KV.SILAH;
 
 const $ = id => document.getElementById(id);
 // kontrol şekli: ayardan seçilebilir; otomatikte ince imleçli (fareli) bilgisayar dokunmatik ekranlı olsa da klavye-fare sayılır
-const TOUCH = (() => { let k = ''; try { k = JSON.parse(localStorage.getItem('sc_ayarlar') || '{}').kontrolT; } catch {} if (location.search.includes('telefon') || k === 'dokun') return true; if (k === 'kf' || location.search.includes('bilgisayar')) return false; return matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches); })();
+const TOUCH = (() => { let k = ''; try { k = JSON.parse(localStorage.getItem('sc_ayarlar') || '{}').kontrolT; } catch {} if (location.search.includes('telefon') || k === 'dokun') return true; if (k === 'kf' || location.search.includes('bilgisayar')) return false; if (window.Capacitor) return true; /* telefon uygulaması: fare ya da kalem bağlıyken de dokunmatik düğmeler gelir */ return matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window && !matchMedia('(pointer:fine)').matches); })();
 if (TOUCH) document.body.classList.add('touch');
 const TEST = location.hash.startsWith('#test'), GIRIS_VAR = location.hash !== '#test', SILAHLI = TEST && (!GIRIS_VAR || location.search.includes('silahli')); // '#test': yalnız otomatik testler (girişi atlar)
 const tohumla = t => { let a = t >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let q = Math.imul(a ^ a >>> 15, 1 | a); q = q + Math.imul(q ^ q >>> 7, 61 | q) ^ q; return ((q ^ q >>> 14) >>> 0) / 4294967296; }; };
