@@ -32,7 +32,7 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   const sk = !bos && !ak && !rig.nisanda && !rig.yum && (klip === 'Run_F' || klip === 'Jump_Air' && !rig.hv && E.v > 1.5) ? 1 : 0; E.tk = (E.tk || 0) + (sk - (E.tk || 0)) * k(rig.nisanda ? 18 : 9);
   // gövde gidilen yöne döner: silahsız koşuda ve silahlı deparda; nişan alırken ve ateş ederken göğüs yine nişana bakar
   const yon = rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && (bos || ak)) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : sk ? (klip === 'Jump_Air' ? E.yon : .28) : 0; E.yon += (yon - E.yon) * k(rig.nisanda ? 18 : 8);
-  E.cm = (E.cm || 0) + ((bos && klip.startsWith('Crouch') ? 1 : 0) - (E.cm || 0)) * k(9); // silahsız çömelme: gövde dik
+  E.cm = (E.cm || 0) + ((bos && !ak && klip.startsWith('Crouch') ? 1 : 0) - (E.cm || 0)) * k(9); // silahsız çömelme: gövde dik
   E.eg = (E.eg || 0) + ((!hvEg(klip, rig) ? rig.egil || 0 : 0) - (E.eg || 0)) * k(9); // sağa/sola eğilme (belden): +1 sağ
   // hava ve iniş
   const hv = klip === 'Jump_Air' && !rig.hv; if (hv && !E.hava) { E.on = E.s > 0 ? 0 : 1; E.kos = clamp(E.v / 4.5, .3, 1); E.k = 1; } if (!hv && E.hava && E.v > 2 && !rig.hv) E.cok = 0; E.hava = hv; E.cok += d; E.hw += ((hv && !cl.userData?.a62 ? 1 : 0) - E.hw) * k(hv ? 12 : 10); if (hv) E.k += (clamp(E.vy / 4.4, -1, 1) - E.k) * k(12);

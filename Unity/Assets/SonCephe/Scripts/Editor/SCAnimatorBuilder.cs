@@ -229,7 +229,9 @@ namespace SonCephe.EditorTools
             foreach (var n in AliClips)
                 if (!clips.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
             var library = SCAnimLibrary.MergedHumanClips();
-            foreach (var n in new[] { "Ali_Jump_Start", "Ali_Jump_Air", "Ali_Jump_Land" })
+            foreach (var n in new[] { "Ali_Jump_Start", "Ali_Jump_Air", "Ali_Jump_Land",
+                "Ali_Walk_B", "Ali_Crouch_Idle", "Ali_Crouch_Walk_F", "Ali_Crouch_Walk_L",
+                "Ali_Crouch_Walk_R", "Ali_Prone_Idle", "Ali_Prone_Crawl_F" })
                 if (!library.ContainsKey(n)) { ok = false; if (!missing.Contains(n)) missing.Add(n); }
             if (!ok) return false;
             BuildHuman(AliControllerPath, true);
@@ -248,7 +250,7 @@ namespace SonCephe.EditorTools
             var prof = Profile();
             var miss = res.missing;
             var c = NewController(controllerPath);
-            string own = ali ? "Ali_" : "";   // Ali_ önekli klipler yalnız koşu, depar ve yana harekette
+            string own = ali ? "Ali_" : "";
 
             P(c, SCAnim.P_MoveX, AnimatorControllerParameterType.Float);
             P(c, SCAnim.P_MoveZ, AnimatorControllerParameterType.Float);
@@ -283,16 +285,16 @@ namespace SonCephe.EditorTools
             var sm = c.layers[0].stateMachine;
 
             Vector3 walkF = Speed(clips, "Walk_F"), walkL = Speed(clips, own + "Walk_L"), runF = Speed(clips, own + "Run_F");
-            Vector3 cwF = Speed(clips, "Crouch_Walk_F"), cwL = Speed(clips, "Crouch_Walk_L"), crawl = Speed(clips, "Prone_Crawl_F");
+            Vector3 cwF = Speed(clips, own + "Crouch_Walk_F"), cwL = Speed(clips, own + "Crouch_Walk_L"), crawl = Speed(clips, own + "Prone_Crawl_F");
             Vector2 XZ(Vector3 v) => new Vector2(v.x, v.z);
             const float sprintMul = 1.3f, sideRunMul = 1.8f;
 
             var stand = Tree(c, "Ayakta", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ);
             AddChild(stand, C(clips, "Idle", miss), Vector2.zero);
             var walkClip = C(clips, "Walk_F", miss); var strafeClip = C(clips, own + "Walk_L", miss); var runClip = C(clips, own + "Run_F", miss);
-            var strafeR = Opt(clips, own + "Walk_R"); var walkB = Opt(clips, "Walk_B"); var sprintClip = Opt(clips, own + "Sprint_F");
+            var strafeR = Opt(clips, own + "Walk_R"); var walkB = Opt(clips, own + "Walk_B"); var sprintClip = Opt(clips, own + "Sprint_F");
             Vector3 walkR = strafeR != null ? Speed(clips, own + "Walk_R") : new Vector3(-walkL.x, 0f, walkL.z);
-            Vector3 walkBk = walkB != null ? Speed(clips, "Walk_B") : -walkF;
+            Vector3 walkBk = walkB != null ? Speed(clips, own + "Walk_B") : -walkF;
             // yürüme hızları: klibin kendi (ayak kaymayan) hızı
             AddChild(stand, walkClip, XZ(walkF));
             if (walkB != null) AddChild(stand, walkB, XZ(walkBk)); else AddChild(stand, walkClip, -XZ(walkF), -1f);
@@ -321,16 +323,18 @@ namespace SonCephe.EditorTools
             if (ali) { }
             else if (strafeR != null) AddAtSpeed(stand, strafeR, XZ(walkR), sideG, walkR.magnitude);
             else AddAtSpeed(stand, strafeClip, XZ(walkR), sideG, walkL.magnitude, true);
-            if (walkB != null) AddAtSpeed(stand, walkB, XZ(walkBk), backG, walkBk.magnitude);
+            if (ali && walkBk.magnitude > .01f)
+                AddChild(stand, walkB, Vector2.down * backG, backG / walkBk.magnitude);
+            else if (walkB != null) AddAtSpeed(stand, walkB, XZ(walkBk), backG, walkBk.magnitude);
             else AddChild(stand, walkClip, -XZ(walkF) * sideRunMul, -sideRunMul);
             res.standMax = sprintClip != null ? sprintG : runF.magnitude * sprintMul;
 
             var crouch = Tree(c, "Comelme", BlendTreeType.FreeformDirectional2D, SCAnim.P_MoveX, SCAnim.P_MoveZ);
-            var cw = C(clips, "Crouch_Walk_F", miss); var cl = C(clips, "Crouch_Walk_L", miss);
-            var cr2 = Opt(clips, "Crouch_Walk_R"); var cb = Opt(clips, "Crouch_Walk_B");
-            Vector3 cwR = cr2 != null ? Speed(clips, "Crouch_Walk_R") : new Vector3(-cwL.x, 0f, cwL.z);
+            var cw = C(clips, own + "Crouch_Walk_F", miss); var cl = C(clips, own + "Crouch_Walk_L", miss);
+            var cr2 = Opt(clips, own + "Crouch_Walk_R"); var cb = ali ? null : Opt(clips, "Crouch_Walk_B");
+            Vector3 cwR = cr2 != null ? Speed(clips, own + "Crouch_Walk_R") : new Vector3(-cwL.x, 0f, cwL.z);
             Vector3 cwB = cb != null ? Speed(clips, "Crouch_Walk_B") : -cwF;
-            AddChild(crouch, C(clips, "Crouch_Idle", miss), Vector2.zero);
+            AddChild(crouch, C(clips, own + "Crouch_Idle", miss), Vector2.zero);
             AddChild(crouch, cw, XZ(cwF));
             if (cb != null) AddChild(crouch, cb, XZ(cwB)); else AddChild(crouch, cw, -XZ(cwF), -1f);
             AddChild(crouch, cl, XZ(cwL));
@@ -343,15 +347,34 @@ namespace SonCephe.EditorTools
                 if (cr2 != null) AddAtSpeed(crouch, cr2, XZ(cwR), crouchG * prof.strafeMultiplier, cwR.magnitude);
                 if (cb != null) AddAtSpeed(crouch, cb, XZ(cwB), crouchG * prof.backwardMultiplier, cwB.magnitude);
             }
+            // Ali'nin geri çömelmesi aynı kaydın ters yönde oynatılmasıdır.
+            if (ali && cwF.magnitude > .01f && crouchG * prof.backwardMultiplier > cwF.magnitude * 1.05f)
+            {
+                float back = crouchG * prof.backwardMultiplier;
+                AddChild(crouch, cw, Vector2.down * back, -back / cwF.magnitude);
+            }
             res.crouchMax = Mathf.Max(crouchG, cwF.magnitude, 0.1f);
 
             var prone = Tree(c, "Yatma", BlendTreeType.Simple1D, SCAnim.P_MoveZ);
-            var cr = C(clips, "Prone_Crawl_F", miss);
+            var cr = C(clips, own + "Prone_Crawl_F", miss);
             if (cr != null) { prone.AddChild(cr, -crawl.magnitude); var ch = prone.children; ch[0].timeScale = -1f; prone.children = ch; }
-            var pIdle = C(clips, "Prone_Idle", miss);
+            var pIdle = C(clips, own + "Prone_Idle", miss);
             if (pIdle != null) prone.AddChild(pIdle, 0f);
             if (cr != null) prone.AddChild(cr, crawl.magnitude);
             res.proneMax = Mathf.Max(crawl.magnitude, 0.05f);
+            float proneSpeed = prof.proneSpeed / s_Norm;
+            if (ali && cr != null && proneSpeed > res.proneMax * 1.05f)
+            {
+                float scale = proneSpeed / res.proneMax;
+                prone.AddChild(cr, -proneSpeed);
+                prone.AddChild(cr, proneSpeed);
+                var motions = prone.children;
+                for (int i = 0; i < motions.Length; i++)
+                    if (Mathf.Abs(motions[i].threshold) > res.proneMax)
+                        motions[i].timeScale = Mathf.Sign(motions[i].threshold) * scale;
+                prone.children = motions;
+                res.proneMax = proneSpeed;
+            }
 
             var sStand = S(sm, "Ayakta", stand, new Vector2(300, 0));
             var sCrouch = S(sm, "Comelme", crouch, new Vector2(300, 120));
