@@ -3,6 +3,7 @@
 // (126) Animasyonsuz karakterler: gövde başka hareket oynatmaz, heykel gibi durur. Oyun kuralları (rig.curName: ağ, isabet kutusu, ses) aynen işler,
 // yalnız görünen kemikler dondurulur. Dört sabit duruş vardır (ayakta, çömelmiş, yatmış, oturmuş): isabet kutusu ile görünen gövde aynı yerde kalsın diye.
 import { AnimationMixer, Matrix4, Quaternion, Vector3 } from 'three';
+import { kalcaTasi, sabitAdim } from './salin.js';
 export const DONUK = new Set(['Ali']);
 const YAT = /^(Prone|Downed|Death|Swim|One_Atil|Surun|Yat_)/, COK = /^(Crouch|Revive)/, OTUR = /^(Vehicle|Seat_)/;
 const KLIP = { dik: ['Idle', 'S_Bekle'], cok: ['Crouch_Idle', 'Crouch_Idle'], yat: ['Prone_Idle', 'Prone_Idle'], otur: ['Vehicle_Driver', 'Vehicle_Driver'] };
@@ -50,7 +51,16 @@ function zeminKur(rig, guncelle) {
     }
   };
 }
-export function donukKur(rig, tut) { const kok = rig.root, asil = kok.updateMatrixWorld, mu = rig.mixer.update, zemin = zeminKur(rig, asil); let kare = 0, yerdenCikis = false, mesgul = false, an = '', P = null, S = null, g = 0, canli = false, ham = null; rig.donuk = true; // g: canlı koşunun ağırlığı (0 donuk, 1 koşu)
+// (70) Ali yürürken, yana giderken ve çömelmiş giderken gövde inip kalkmaz, sağa sola kaymaz: kalça son bir adım döngüsünün ortalamasında tutulur, silah gövdeyle birlikte taşınır.
+// Ortalama tam bir döngü üzerinden alındığı için adımın salınımı bütünüyle silinir. ALCAK: bacak en açık adımda da yere yetişsin diye ayakta kalça biraz aşağıda durur.
+const ALCAK = .02;
+function govdeSabitKur(rig) { const Q = [], kok = rig.root, kalca = rig.bones?.Hips, p = new Vector3(), o = new Vector3(), d = new Vector3(); let sure = 0, w = 0; if (!kalca || !['Left', 'Right'].every(y => ['UpperLeg', 'LowerLeg', 'Foot'].every(n => rig.bones[y + '_' + n]))) return { sifirla() {}, uygula() {} };
+  return { sifirla() { Q.length = 0; sure = w = 0; }, uygula(dt) { const n = rig.curName || '', cok = n.startsWith('Crouch_Walk'), ac = cok || sabitAdim(rig, n) && n !== 'Crouch_Idle';
+    kok.worldToLocal(p.setFromMatrixPosition(kalca.matrixWorld)); dt = Math.min(Math.max(dt, .001), .1); Q.push([dt, p.x, p.y, p.z]); sure += dt; const c = rig.cur, pen = Math.min(1.4, Math.max(.3, c.getClip().duration / Math.max(.05, Math.abs(c.timeScale)))); while (Q.length > 2 && sure - Q[0][0] >= pen) sure -= Q.shift()[0];
+    w += ((ac ? 1 : 0) - w) * (1 - Math.exp(-dt * 9)); if (w < .004) return; o.set(0, 0, 0); for (const q of Q) { o.x += q[1] * q[0]; o.y += q[2] * q[0]; o.z += q[3] * q[0]; } o.divideScalar(sure); if (!cok) o.y -= ALCAK;
+    d.subVectors(o, p).multiplyScalar(w); if (!(d.lengthSq() < .09)) return; kalcaTasi(rig, kok.localToWorld(o.copy(p).add(d)));
+    for (const L of [rig.T?.sil, rig.T?.esya]) for (const k in L) { const m = L[k].w || L[k]; if (m.parent !== kok || m.matrixAutoUpdate) continue; const e = m.matrix.elements; e[12] += d.x; e[13] += d.y; e[14] += d.z; m.matrixWorldNeedsUpdate = true; } } }; }
+export function donukKur(rig, tut) { const kok = rig.root, asil = kok.updateMatrixWorld, mu = rig.mixer.update, zemin = zeminKur(rig, asil), sabit = govdeSabitKur(rig); let kare = 0, sonDt = 1 / 60, sabitKare = -1, yerdenCikis = false, mesgul = false, an = '', P = null, S = null, g = 0, canli = false, ham = null; rig.donuk = true; // g: canlı koşunun ağırlığı (0 donuk, 1 koşu)
   // ham: karıştırıcının ve tutuş katmanının kendi bıraktığı poz. Donuk duruş bunun üstüne yazılır; sıradaki kareden önce geri konur, yoksa değişmeyen kemikler (parmaklar) donuk pozu animasyon sanır
   const kem = []; rig.model.traverse(o => { if (o.isBone) kem.push(o); }); const sakla = () => { ham ||= kem.map(() => [new Vector3(), new Quaternion()]); kem.forEach((o, i) => { ham[i][0].copy(o.position); ham[i][1].copy(o.quaternion); }); }, geri = () => { if (ham) kem.forEach((o, i) => { o.position.copy(ham[i][0]); o.quaternion.copy(ham[i][1]); }); };
   const poz = () => { const T = rig.T, hal = hali(rig), k = `${hal}|${T?.ad || ''}|${rig.holstered ? 1 : 0}|${rig.carry === 'lobi' ? 1 : 0}|${T ? Object.keys(T.sil) : ''}`; if (k !== an) { mesgul = true; try { P = cek(rig, hal, tut); an = k; S = null; } finally { mesgul = false; } } return P; };
@@ -59,7 +69,7 @@ export function donukKur(rig, tut) { const kok = rig.root, asil = kok.updateMatr
     P.W.forEach(([w, m], i) => { w.matrix.copy(m); if (u) mat(w.matrix, S.W[i], u); w.matrixWorldNeedsUpdate = true; });
     if (u && yerdenCikis && !rig.ceset && hali(rig) === 'dik') zemin(kare);
   };
-  rig.mixer.update = function (dt) { if (rig.kolRig) return mu.call(this, dt); kare++; const k = kosar(rig); if (k) yerdenCikis = yerHareketi(rig); if (k) { if (!ham) sakla(); if (!P || !yerHareketi(rig)) poz(); if (!canli && rig.T) rig.T.ilk = true; } canli = k; g = k ? Math.min(1, g + dt / (rig.curName === 'Jump_Air' ? .08 : GIR)) : Math.max(0, g - dt / CIK); geri(); const x = mu.call(this, dt); if (!k) { sakla(); koy(); }
+  rig.mixer.update = function (dt) { if (rig.kolRig) return mu.call(this, dt); kare++; sonDt = dt; const k = kosar(rig); if (k && !canli) sabit.sifirla(); if (k) yerdenCikis = yerHareketi(rig); if (k) { if (!ham) sakla(); if (!P || !yerHareketi(rig)) poz(); if (!canli && rig.T) rig.T.ilk = true; } canli = k; g = k ? Math.min(1, g + dt / (rig.curName === 'Jump_Air' ? .08 : GIR)) : Math.max(0, g - dt / CIK); geri(); const x = mu.call(this, dt); if (!k) { sakla(); koy(); }
     // Yeni kayıtlarda ilk karışımı el IK'sından önce yap. Sonradan karışırsa eller silahtan ayrılır.
     else if (yerHareketi(rig) && g < 1) {
       sakla();
@@ -70,5 +80,6 @@ export function donukKur(rig, tut) { const kok = rig.root, asil = kok.updateMatr
   kok.updateMatrixWorld = function (f) { koy(); return asil.call(this, f); };
   // koşu karesinin tutuşu bittikten sonra: girişte donuk duruştan karışır, sonuç çıkış için saklanır. false: bu karede canlı değil
   rig.donukCanli = () => canli; rig.donukSon = () => { if (!canli || !P) return; const yer = yerHareketi(rig); if (!yer || g >= 1) sakla(); const u = yer ? 0 : 1 - yum(g); if (u > 0) { P.L.forEach(([o, p, q]) => { o.position.lerp(p, u); o.quaternion.slerp(q, u); }); P.W.forEach(([w, m]) => { mat(w.matrix, m, u); w.matrixWorldNeedsUpdate = true; }); }
-    if (yer) zemin(kare);
+    if (yer) zemin(kare); asil.call(kok, true);
+    if (sabitKare !== kare) { sabitKare = kare; sabit.uygula(sonDt); }
     S ||= { L: P.L.map(() => [new Vector3(), new Quaternion()]), W: P.W.map(() => new Matrix4()) }; P.L.forEach(([o], i) => { S.L[i][0].copy(o.position); S.L[i][1].copy(o.quaternion); }); P.W.forEach(([w], i) => S.W[i].copy(w.matrix)); asil.call(kok, true); }; }

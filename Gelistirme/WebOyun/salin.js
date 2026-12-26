@@ -24,7 +24,7 @@ const _dz = new V3(), SINIF = k => k.startsWith('Prone') ? 2 : k.startsWith('Cro
 
 // Ali: kalça ve bacak kaydı çalışır. Silahlı yürüyüşte omurga,
  // kalçanın dönüşünü tersine çevirerek aynı hazır duruşu korur.
-const sabitAdim = (r, n) => r.kar === 'Ali' && !r.kolRig && !r.hv &&
+export const sabitAdim = (r, n) => r.kar === 'Ali' && !r.kolRig && !r.hv &&
   !r.holstered && !r.yok && !r.silahGizli && !r.bmb && !r.yum && !(r.bicakT > 0) &&
   /^(Walk_[FLRB]|Run_[FB]|Crouch_(Walk_[FLRB]|Idle))$/.test(n);
 function omurgaKur(r) {
@@ -106,6 +106,11 @@ export function dikGovde(rig, klip, bak, dt) { const B = rig.bones, E = rig.sl; 
   // Elle eğilme bundan sonra uygulanır. Çömelirken yana yatmayı sıfırla.
   const duz = (co && rig.kar === 'Ali' && !rig.kolRig) || sabitAdim(rig, klip);
   const fy = duz ? -yan : clamp(yan, -YANA, YANA) - yan, fo = on > ust ? ust - on : on < E.al ? E.al - on : 0; if (Math.abs(fy) > .002) dondur(B.Spine, _dk.set(s, 0, c), -fy * E.dk); if (Math.abs(fo) > .002) dondur(B.Spine, _dk.set(c, 0, -s), fo * E.dk); if (B.Head && Math.abs(fo) > .002) dondur(B.Head, _dk.set(c, 0, -s), -fo * E.dk * (fo > 0 ? .85 : .75)); }
+// (70) Kalça verilen yere (dünya) taşınır, ayaklar bastığı yerde ve açıda kalır: gövde sabitlenirken adımı yalnız bacaklar atar
+const _ky = new V3();
+export function kalcaTasi(rig, hedef) { const B = rig.bones, F = YAN.map(y => B[y + '_Foot']); rig.root.getWorldQuaternion(_qr); F.forEach((f, i) => { f.getWorldPosition(AYAK[i]); f.getWorldQuaternion(AYAKQ[i]); });
+  B.Hips.position.copy(B.Hips.parent.worldToLocal(_ky.copy(hedef))); B.Hips.updateMatrixWorld(true);
+  YAN.forEach((y, i) => { bacakIK(B[y + '_UpperLeg'], B[y + '_LowerLeg'], F[i], AYAK[i]); F[i].parent.getWorldQuaternion(_q).invert(); F[i].quaternion.copy(_q.multiply(AYAKQ[i])); F[i].updateMatrixWorld(true); }); }
 export function egilGovde(rig) { const E = rig.sl; if (!E || !(Math.abs(E.eg) > .01)) return 0; rig.root.getWorldQuaternion(_q2); const h = _qr2(rig, _q2), f = _y.set(Math.sin(h), 0, Math.cos(h)).clone(); for (const [n, a] of EGIL) if (rig.bones[n]) dondur(rig.bones[n], f, a * E.eg); return E.eg; }
 // baş, gövde gidilen yöne dönse de bakılan yöne çevrilir (gövde çözümünden sonra)
 export function basCevir(rig, ly) { const B = rig.bones, E = rig.sl; if (!E || !B.Head || Math.abs(ly * E.yon) < .01) return; const h = clamp(ly * E.yon, -1.15, 1.15) * .72 * (1 - .45 * (E.tk || 0)); if (B.Neck) dondur(B.Neck, Y, h * .45); dondur(B.Head, Y, h * .55); }
