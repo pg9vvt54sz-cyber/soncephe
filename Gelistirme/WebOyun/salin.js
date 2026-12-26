@@ -58,7 +58,9 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   // silah eldeyken koşu (nişan ve ateş yokken): gövde öne eğilir, omuzlar adıma karşı döner; yana koşarken bütün üst gövde o yöne döner ve yatar
   const sk = !sabit && !bos && !ak && !rig.nisanda && !rig.yum && (klip === 'Run_F' || klip === 'Jump_Air' && !rig.hv && E.v > 1.5) ? 1 : 0; E.tk = (E.tk || 0) + (sk - (E.tk || 0)) * k(rig.nisanda ? 18 : 9);
   // gövde gidilen yöne döner: silahsız koşuda ve silahlı deparda; nişan alırken ve ateş ederken göğüs yine nişana bakar
-  const yon = sabit || rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && (bos || ak)) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : sk ? (klip === 'Jump_Air' ? E.yon : .28) : 0; E.yon += (yon - E.yon) * k(rig.nisanda ? 18 : 8);
+  const yon = sabit || rig.nisanda || rig.yum ? 0 : klip === 'Rifle_Sprint' || (kg && (bos || ak)) ? .9 : bos && klip === 'Jump_Air' ? E.yon : bos && /^Walk/.test(klip) ? .5 : sk ? (klip === 'Jump_Air' ? E.yon : .28) : 0; if (!(rig.kar === 'Ali' && !rig.kolRig && !rig.hv && AYAKTA.test(klip))) E.yon += (yon - E.yon) * k(rig.nisanda ? 18 : 8);
+  // (73) Ali'nin bütün vücudu gidilen yöne tek parça döner (açı: game.js, legYaw): omuz ve silah kalçayla gelir, baş bakılan yere yakın kalır. Nişan alırken üst gövde nişandadır
+  const tekG = rig.kar === 'Ali' && !rig.kolRig && !rig.hv && AYAKTA.test(klip); if (tekG) E.yon += ((rig.nisanda ? 0 : 1) - E.yon) * k(18);
   E.cm = (E.cm || 0) + ((bos && !ak && klip.startsWith('Crouch') ? 1 : 0) - (E.cm || 0)) * k(9); // silahsız çömelme: gövde dik
   E.eg = (E.eg || 0) + ((!hvEg(klip, rig) ? rig.egil || 0 : 0) - (E.eg || 0)) * k(9); // sağa/sola eğilme (belden): +1 sağ
   if (sabit && B.Spine) {
@@ -68,7 +70,7 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
       _q.copy(B.Hips.quaternion).invert().multiply(poz.bel);
       B.Spine.quaternion.slerp(_q, agirlik);
       for (const [n, q] of poz.ust) if (B[n]) B[n].quaternion.slerp(q, agirlik);
-      E.tk = E.yon = 0;
+      E.tk = 0;
     }
   } else E.aliW = 0;
   // hava ve iniş
@@ -110,7 +112,7 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   for (let i = 0; i < L.length; i++) E.yaz[i].copy(L[i].quaternion); E.py.copy(B.Hips.position); return E; }
 // kalça hedef yöne döner, omurga ve bacağın dünyadaki açısı değişmez (ayaklar adimYonu'nda yerine konur)
 function kalcaKilit(rig, e, d) { const B = rig.bones; e.F ||= YAN.map(y => B[y + '_Foot']); AYAK0.forEach((v, i) => B[YAN[i] + '_Foot'].getWorldPosition(v)); e.q ||= [new Q4(), new Q4()]; YAN.forEach((y, i) => B[y + '_Foot'].getWorldQuaternion(e.q[i])); B.Left_UpperLeg.getWorldPosition(_a); B.Right_UpperLeg.getWorldPosition(_b); _a.sub(_b);
-  const y = Math.atan2(_a.x, _a.z) - PI / 2 - rig.root.rotation.y; e.d = sar(e.hedef + (rig.legYaw || 0) - y) * e.w; if (B.Spine) B.Spine.getWorldQuaternion(_fq); dondur(B.Hips, Y, e.d); if (B.Spine) { B.Hips.getWorldQuaternion(_q).invert(); B.Spine.quaternion.copy(_q.multiply(_fq)); B.Spine.updateMatrixWorld(true); }
+  const y = Math.atan2(_a.x, _a.z) - PI / 2 - rig.root.rotation.y; e.d = sar(e.hedef - y) * e.w; if (B.Spine) B.Spine.getWorldQuaternion(_fq); dondur(B.Hips, Y, e.d); if (B.Spine) { B.Hips.getWorldQuaternion(_q).invert(); B.Spine.quaternion.copy(_q.multiply(_fq)); B.Spine.updateMatrixWorld(true); }
   e.don = (e.don || 0) + (e.ayak * e.d - (e.don || 0)) * (1 - Math.exp(-d * 12)); }
 const _r = new V3(), _w = new V3();
 function adimYonu(rig, e) { const kok = rig.root; const oz = e.o[0].z - e.o[1].z, ayr = Math.max(0, .26 - oz) * .5 * Math.min(1, Math.abs(e.s)) * e.w; /* yana adımda sol ayak önden, sağ ayak arkadan geçer (kalça da hafif sağa dönük): bacaklar birbirine girmez */ for (let i = 0; i < 2; i++) { const o = e.o[i]; kok.worldToLocal(_r.copy(AYAK0[i])); const x = _r.x - o.x, z = _r.z - o.z, X1 = (x * e.c + z * e.s) * e.dar + (i ? -.5 : .5) * (DAR.orta - (e.o[0].x - e.o[1].x)) * (e.yan || 0), Z1 = z * e.c - x * e.s; _r.x += (X1 - x) * e.w; _r.z += (Z1 - z) * e.w + (i ? -1 : 1) * ayr; AYAK[i].copy(kok.localToWorld(_r)); (e.son ||= [new V3(), new V3()])[i].copy(AYAK[i]); AYAKQ[i].copy(_q1.setFromAxisAngle(Y, e.don)).multiply(e.q[i]); } }

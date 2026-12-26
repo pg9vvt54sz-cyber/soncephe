@@ -911,6 +911,7 @@ function kosKilit(on) { joy.auto = joy.kilit = !!on; kosUi(); }
 function otoKos() { const p = player; if (!p || p.vehicle || p.downed || p.state !== 'ground') return; if (joy.auto) return kosKilit(false); if (p.stance === 1 && p.rig?.kar !== 'Ali') setStance(0); joy.auto = true; joy.kilit = false; kosUi(); } // KOŞ: yatarken kaldırmaz, sürünmeyi hızlandırır; bırakana kadar ileri koşar; bakış yönü çevirir, çubuğa dokununca biter
 const hizEsik = j => Math.max(joy.R + 4, j.height * 0.8); // hızlı koşu çizgisinin joystick ortasından yüksekliği: herkeste aynı
 // koşu hızı herkeste aynı ve sabittir: silah eldeyken %130, silah yokken %140 (istek 117). Ayarı yoktur; yürüyüş, nişan, çömelme ve sürünme etkilenmez
+const ALI_DON = .92; // Ali tam yana giderken vücudun döndüğü açı (radyan, ~53°)
 const SURUN_K = 1.6; // yatarken KOŞ: sürünme hızı çarpanı
 const KOS_K = Object.freeze({ silah: 1.3, bos: 1.4 });
 function joyTut(t, serbest) { const r = kutu($('joy')), N = nok(t); joy.id = t.identifier; joy.cx = serbest ? N.x : r.left + r.width / 2; joy.cy = serbest ? N.y : r.top + r.height / 2; joy.R = Math.max(34, r.width * 0.39); joy.o = r.width / ($('joy').offsetWidth || r.width) || 1; joy.hz = hizEsik(r); joy.ust = false; joy.bx = N.x; joy.by = N.y; kosKilit(false); joyCek(N); }
@@ -1355,14 +1356,15 @@ function updatePlayer(dt) {
       if (r.kar === 'Ali' && p.stance === 1) {
         // Adımı gidiş yönüne salin.js çevirir; arkaya giderken ters oynar.
         // Tam yan harekette joystick gürültüsü bacakları 180 derece çevirmesin.
-        const geri = Math.abs(ang) > (p.comelGeri ? 1.44 : 1.70);
+        const geri = Math.abs(ang) > (p.comelGeri ? 2.04 : 2.36);
         p.comelGeri = geri;
         p.dirClip = geri ? 'Crouch_Walk_B' : 'Crouch_Walk_F';
         a = geri ? ang - Math.sign(ang) * Math.PI : ang;
       } else if (r.clips[base + '_L']) { const run = p.kosu; const [c, rest] = p.stance === 0 && aliYon(r, ang) || dirClip(r.clips, base, ang, run); p.dirClip = run && c === 'Walk_F' ? 'Run_F' : c; a = clamp(rest, -1.65, 1.65); }
       else { a = ang; if (my < -0.05) { p.moveBack = true; a = Math.atan2(-mx, -my); } a = clamp(a - (KLIP_YON[base + '_F'] || 0), -1.65, 1.65); } }
     const dY = p.yawO === undefined ? 0 : Math.atan2(Math.sin(p.yaw - p.yawO), Math.cos(p.yaw - p.yawO)); p.yawO = p.yaw;
-    if (r.kar === 'Ali' && !p.su && p.stance < 2 && !p.climb) { p.donA = false; r.legYaw -= r.legYaw * Math.min(1, dt * 14); } // (71) Ali'nin kalçası, gövdesi ve bacakları tek yöne bakar: yana giderken ve dönerken birbirinden ayrı dönmez
+    if (r.kar === 'Ali' && !p.su && p.stance < 2 && !p.climb) { // (73) PUBG'deki gibi: yana giderken bütün vücut (baş, gövde, kalça, bacak) gidilen yöne tek parça döner; tam yanda ALI_DON (tüfek duruşu zaten sağa dönük olduğundan sağda biraz az), geri giderken yine azalır. Nişan ve ateşte karşıya bakar
+      const g = L > 0.08 ? Math.atan2(mx, my) : 0, m = Math.abs(g), h = aimHeld || ates || adsOn() ? 0 : (g > 0 ? .8 : -1) * ALI_DON * (m < Math.PI / 2 ? m : Math.PI - m) / (Math.PI / 2); p.donA = false; r.legYaw += (h - r.legYaw) * (1 - Math.exp(-dt * (h ? 10 : 16))); }
     else if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir
       if (!(Math.abs(r.legYaw) < 0.02 && !dY)) { r.legYaw = clamp(r.legYaw + dY, -1.2, 1.2); if (Math.abs(r.legYaw) > 0.73) p.donA = true; if (p.donA) { r.legYaw -= Math.sign(r.legYaw) * Math.min(Math.abs(r.legYaw), dt * (2.6 + Math.abs(r.legYaw) * 3.2)); if (Math.abs(r.legYaw) < 0.03) p.donA = false; } } }
     else { p.donA = false; const don = (a - r.legYaw) * Math.min(1, dt * 14); r.legYaw += clamp(don, -9, 9); } }
