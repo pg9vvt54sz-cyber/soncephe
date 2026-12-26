@@ -612,6 +612,7 @@ namespace SonCephe.Vehicles
             for (int i = m_OccList.Count - 1; i >= 0; i--) if (m_OccList[i].motor != null) Exit(m_OccList[i].motor, true);
 
             ExplosionFx.Play(center, 1.8f);
+            if (explosionClip == null) explosionClip = Resources.Load<AudioClip>("Ses/patlama");
             if (explosionClip != null) Performance.ObjectPoolManager.PlaySound(explosionClip, center, 1f);
             Explosion.Apply(center, explosionRadius, explosionDamage, instigator, "AracPatlamasi", SCLayers.EnvironmentMask);
             Body.AddForce(Vector3.up * Body.mass * 4f, ForceMode.Impulse);
