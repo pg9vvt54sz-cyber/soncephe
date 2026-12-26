@@ -25,7 +25,7 @@ export function tikKur({ oyunda }) { const K = new Map(); let bek = [], son = nu
   addEventListener('touchend', e => { if (bek.length) uret(e); }, { passive: false });
   addEventListener('click', e => { if (!e.isTrusted || (!e.clientX && !e.clientY)) return; if (son && performance.now() - son.z < 450 && Math.hypot(e.clientX - son.x, e.clientY - son.y) < 24) { e.stopImmediatePropagation(); e.preventDefault(); son = null; return; } yerli = { x: e.clientX, y: e.clientY, z: performance.now() }; }, true);
   return T; }
-// Bakış alanına değen geniş temas kamerayı oynatmasın: yassı başparmak 8 px, avuç 30 px kayana kadar beklenir (hiçbir parmak bütünüyle kilitlenmez)
+// Bakış alanına değen geniş temas kamerayı oynatmasın: yassı başparmak 8 px, avuç 30 px (başka bakış parmağı varken 56 px) kayana kadar beklenir (hiçbir parmak bütünüyle kilitlenmez)
 export function avucKur() { const M = new Map(); return { M, yeni(t) { M.delete(t.identifier); const c = cap(t); if (c < GENIS) return false; M.set(t.identifier, { x: t.clientX, y: t.clientY, e: c >= AVUC ? 30 : 8, c }); return true; },
-  bekler(t, mesgul) { const q = M.get(t.identifier); if (!q) return false; if (cap(t) >= AVUC) q.e = 30; if ((q.e === 30 && mesgul) || Math.hypot(t.clientX - q.x, t.clientY - q.y) < q.e) return true; M.delete(t.identifier); return false; },
+  bekler(t, mesgul) { const q = M.get(t.identifier); if (!q) return false; if (cap(t) >= AVUC) q.e = 30; if (Math.hypot(t.clientX - q.x, t.clientY - q.y) < (q.e === 30 && mesgul ? 56 : q.e)) return true; M.delete(t.identifier); return false; },
   mi: t => cap(t) >= AVUC, sil(c) { for (const i of M.keys()) if (!c.has(i)) M.delete(i); } }; }

@@ -35,5 +35,5 @@ const { chromium } = require('playwright'), S = '/tmp/claude-0/s/063057783081/sc
     T(`joystick ve avuç basılıyken ${n} buton da çalıştı, hiçbiri ötekini koparmadı`, !kot.length, kot); if (ortulu.length) console.log('örtülü/görünmez:', ortulu.join(' '));
     // yarıda kesilen dokunuşlar
     await bas(...oj); await bas(...of); await bas(...oa); await bas(...b2, 70); P.clear(); await D.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] }); await W(80); d = await dur(); T('touchcancel sonrası takılı tuş yok', !d.joy && !d.ates && !d.nis && !d.bak && !d.par && !d.av, d);
-    await bas(...oj); await bas(...of); await p.evaluate(() => dispatchEvent(new Event('blur'))); await W(700); d = await dur(); T('uygulamadan çıkınca (blur) takılı tuş yok', !d.joy && !d.ates && !d.par, d); await hepsi(); }
+    await bas(...oj); await bas(...of); await p.evaluate(() => (document.hasFocus = () => false, dispatchEvent(new Event('blur')))); await W(700); d = await dur(); T('uygulamadan çıkınca (blur) takılı tuş yok', !d.joy && !d.ates && !d.par, d); await hepsi(); }
   console.log(`${KIP} ${EN}x${BOY}: ${ge}/${ge + ka}`); await b.close(); process.exit(0); })().catch(e => { console.log('HATA', e.stack.slice(0, 500)); process.exit(1); });
