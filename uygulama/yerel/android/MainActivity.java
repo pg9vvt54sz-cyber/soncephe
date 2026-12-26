@@ -1,12 +1,14 @@
 package com.soncephe.oyun;
 
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -26,6 +28,14 @@ public class MainActivity extends BridgeActivity {
             a.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             getWindow().setAttributes(a);
         }
+        // Android 14 ve öncesi içeriği çentiğin yanından başlatır, kalan şerit beyaz görünürdü: oyun ekranın tamamını kaplar (düğmeleri çentikten oyunun kendisi uzak tutar)
+        getWindow().setBackgroundDrawable(new ColorDrawable(0xFF0D0F12));
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, i) -> { // klavye açılınca yazı kutusu üstünde kalır
+            int k = i.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            v.setPadding(0, 0, 0, k);
+            return k == 0 ? i : new WindowInsetsCompat.Builder(i).setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE).setVisible(WindowInsetsCompat.Type.ime(), false).build();
+        });
         tamEkran();
         yuksekHiz();
         // klavye kapanınca, izin penceresinden dönünce ya da telefon çubukları geri açınca yeniden gizlenir
