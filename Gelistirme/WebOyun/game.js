@@ -929,13 +929,13 @@ function joyCek(N) { let dx = N.x - joy.cx, dy = N.y - joy.cy; const L = Math.hy
 function joyBolge(N) { const r = kutu($('joy')); return r.width > 0 && N.x < r.left + r.width * 1.3 && N.y > r.top - r.height * .35; }
 const joyYakin = N => { const r = kutu($('joy')); return r.width > 0 && Math.hypot(N.x - r.left - r.width / 2, N.y - r.top - r.height / 2) < r.width * 0.675; }; // dairenin hemen dışına basan başparmak da joystick sayılır
 function joyBirak(kilitle) { const p = player, k = kilitle && joyUst() && p && p.state === 'ground' && !p.vehicle && !p.downed && !p.stance; joy.id = joy.yan = null; joy.x = joy.y = 0; joy.sprint = joy.ust = false; $('joyK').style.transform = ''; if (k) kosKilit(true); }
-const lookT = { id: null, x: 0, y: 0 }, lookTs = new Map();
+const lookT = { id: null, x: 0, y: 0 }, lookTs = new Map(), dugK = new Map(); // dugK: düğmeye basan parmak → başladığı yer; 12 px kayınca kamerayı da çevirir (79)
 const btnHeld = {}, DOK = dokunKur({ oyunda: () => state === 'game' || state === 'spec' });
-DOK.iz((c, hepsi) => { if (joy.id != null && !c.has(joy.id)) joyBirak(!hepsi); for (const i of lookTs.keys()) if (!c.has(i)) lookTs.delete(i); }); // kalkan ya da kaybolan parmak
+DOK.iz((c, hepsi) => { if (joy.id != null && !c.has(joy.id)) joyBirak(!hepsi); for (const i of lookTs.keys()) if (!c.has(i)) lookTs.delete(i); for (const i of dugK.keys()) if (!c.has(i)) dugK.delete(i); }); // kalkan ya da kaybolan parmak
 function bindTouch() {
   const J = $('joy');
   for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(ev, e => e.preventDefault(), { passive: false });
-  J.addEventListener('touchstart', e => { for (const t of DOK.benim(e, J)) if (joy.id == null || !DOK.AVUC.mi(t)) joyTut(t); e.preventDefault(); }, { passive: false });
+  J.addEventListener('touchstart', e => { for (const t of DOK.benim(e, J)) if (joy.id == null || joy.id === t.identifier || ![...e.touches].some(q => q.identifier === joy.id)) joyTut(t); /* (79) joystick'i tutan parmak dururken değen ikinci parmak onu elinden alamaz */ e.preventDefault(); }, { passive: false });
   // kayan bir listenin (oyunun herhangi bir sayfasında) içinde başlayan parmak engellenmez
   const KAYAR = new WeakMap(); addEventListener('touchstart', e => { for (const t of e.changedTouches) if (!t.target.closest?.('#look,#joy')) KAYAR.set(t.target, !!kaydirilan(t.target)); }, { capture: true, passive: true });
   // Bakış alanı joystick'in soluna ve altına uzanmaz: orada parmak çizim yüzeyine (ya da tıklanmayan bir katmana) değer. Eskiden bu dokunuş boşa gidiyordu, joystick ara sıra tutmuyordu.
@@ -943,13 +943,13 @@ function bindTouch() {
   $('look').addEventListener('touchstart', e => { for (const t of DOK.benim(e, $('look'))) { const N = nok(t), av = DOK.AVUC.yeni(t); if (joy.id == null && joyYakin(N) && !DOK.AVUC.mi(t)) { DOK.AVUC.M.delete(t.identifier); joyTut(t); joy.yan = t.identifier; } else if (!av) lookTs.set(t.identifier, N); } e.preventDefault(); }, { passive: false });
   addEventListener('touchmove', e => { for (const t of e.changedTouches) { const N = nok(t);
     if (t.identifier === joy.id) joyCek(N); else if (joy.id == null && J.contains(t.target) && !DOK.AVUC.mi(t)) joyTut(t); // sahipsiz kalan joystick parmağı kıpırdayınca yeniden tutulur
-    else { const L = lookTs.get(t.identifier); if (L) { look(N.x - L.x, N.y - L.y, 0.0048, t.identifier); L.x = N.x; L.y = N.y; } else if ($('look').contains(t.target) && !DOK.AVUC.bekler(t, lookTs.size > 0)) lookTs.set(t.identifier, N); } } if (!e.target.closest?.('#pbox, .box, .kay, #hudEd, input, textarea') && !KAYAR.get(e.target)) e.preventDefault(); }, { passive: false });
+    else { const q = dugK.get(t.identifier); if (q) { if (Math.hypot(N.x - q.x, N.y - q.y) < 12) continue; dugK.delete(t.identifier); lookTs.set(t.identifier, N); continue; } const L = lookTs.get(t.identifier); if (L) { look(N.x - L.x, N.y - L.y, 0.0048, t.identifier); L.x = N.x; L.y = N.y; } else if ($('look').contains(t.target) && !DOK.AVUC.bekler(t, lookTs.size > 0)) lookTs.set(t.identifier, N); } } if (!e.target.closest?.('#pbox, .box, .kay, #hudEd, input, textarea') && !KAYAR.get(e.target)) e.preventDefault(); }, { passive: false });
   const hold = (id, key, alsoLook) => DOK.tut($(id), key, t => { btnHeld[key] = true; ATS.bas(); if (alsoLook) lookTs.set(t.identifier, nok(t)); }, () => ATS.birak()); // yalnız ateş düğmeleri
   hold('bFire', 'fire', true); hold('bFire2', 'fire', false);
-  const tap = (id, fn) => $(id).addEventListener('touchstart', e => { fn(); e.preventDefault(); e.stopPropagation(); }, { passive: false });
+  const tap = (id, fn) => $(id).addEventListener('touchstart', e => { for (const t of DOK.benim(e, $(id))) dugK.set(t.identifier, nok(t)); fn(); e.preventDefault(); e.stopPropagation(); }, { passive: false });
   for (const [id, d] of [['bLeanL', -1], ['bLeanR', 1]]) DOK.tut($(id), id, (t, e, ilk) => { if (ilk) egilBas(d); if (settings.leanAds) lookTs.set(t.identifier, nok(t)); }, () => egilBirak(d)); // basılı tutarken aynı parmakla nişan da çevrilir
   DOK.tut($('bGoz'), 'goz', (t, e, ilk) => { if (ilk) gozBas(t.identifier); lookTs.set(t.identifier, nok(t)); }, gozBirak); // basılı tutup sürükle: etrafa bak
-  const bA = $('bAim'), aimUi = () => bA.classList.toggle('on', aimHeld); DOK.tut(bA, 'nisan', (t, e, ilk) => { if (ilk) aimHeld = settings.aimMode === 'tut' ? true : !aimHeld; queueMicrotask(aimUi); }, () => { if (settings.aimMode === 'tut') aimHeld = false; aimUi(); });
+  const bA = $('bAim'), aimUi = () => bA.classList.toggle('on', aimHeld); DOK.tut(bA, 'nisan', (t, e, ilk) => { dugK.set(t.identifier, nok(t)); if (ilk) aimHeld = settings.aimMode === 'tut' ? true : !aimHeld; queueMicrotask(aimUi); }, () => { if (settings.aimMode === 'tut') aimHeld = false; aimUi(); });
   tap('bJump', jump); tap('bCrouch', () => setStance(player.stance === 1 ? 0 : 1)); tap('bProne', () => setStance(player.stance === 2 ? 0 : 2)); tap('bReload', () => { if (player?.bicakta) bicakBak(); else reloadGun(); });
   ARAC.dokun(); tap('bUse', useVehicle); tap('bJest', () => JST.ac()); tap('bAct', startAct); tap('bCam', () => player.fpp = !player.fpp); tap('bChute', openChute); tap('bOmuz', omuzDegis); tap('bElD', () => ELD.bas());
   tap('bKos', otoKos); tap('bYan', () => DB.yan()); tap('bDur', () => DSEC.ac()); tap('bKnife', () => bicakAl(!player?.bicakta)); tap('bBag', openBag);
@@ -965,7 +965,7 @@ for (const [id, fn] of [['sMed', e => e?.target?.closest?.('#mTur,#mList') ? IYI
 $('mm').addEventListener('click', toggleMap); $('mm').addEventListener('touchstart', e => { toggleMap(); e.preventDefault(); }, { passive: false });
 $('pauseBtn').addEventListener('click', openPause); $('pauseBtn').addEventListener('touchstart', e => { openPause(); e.preventDefault(); }, { passive: false });
 
-function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s === 2 && player.stance === 0) oneAtil(player); if (s || player.stance === 2 || (player.stance && player.rig?.kar === 'Ali')) kosKilit(false); player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
+function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s === 2 && player.stance === 0) oneAtil(player); /* (79) duruş değişince otomatik koşu sürer: çömelmek, yatmak, kalkmak karakteri durdurmaz */ player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
 // depar + yat: öne atılıp yere kapaklanır (hız depardakini aşmaz). Ateş, zıplama ve kalkma anında keser
 const suDerin = (x, z) => z < BEK_Z ? SEHIR.derin(x, z) : 0; // suya dalışta gövde yüksekliği (anim51.js)
 function oneAtil(p) { if (!p.depG || !(p.hiz > 5) || !p.onGround || p.climb || p.animLock > 0 || !p.rig.clips.One_Atil) return; p.reload = 0; pozGecis(p.rig, 0.14); p.rig.play('One_Atil', 0.1, 1, true); if (p.rig.cur) p.rig.cur.time = 0; p.animLock = 1.0; p.atil = { t: 0, v: Math.min(p.hiz, 7.2), y: p.yaw, x: p.yon?.x || 0, z: p.yon?.y ?? 1 }; p.yatO = true; play('yumruk_savur', null, 0.35, 0.8); }

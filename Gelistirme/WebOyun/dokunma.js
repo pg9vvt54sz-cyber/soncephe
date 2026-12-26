@@ -10,7 +10,7 @@ export function dokunKur({ oyunda }) { const P = new Map(), IZ = [], AVUC = avuc
     hepsi() { D.birak([...P.keys()]); for (const f of IZ) f(new Set(), true); TIK.sil(); } };
   const uz = e => { const c = new Set([...e.touches].map(t => t.identifier)); if (e.type === 'touchstart') for (const t of e.changedTouches) c.delete(t.identifier); D.birak([...P.keys()].filter(i => !c.has(i))); AVUC.sil(c); for (const f of IZ) f(c); };
   for (const o of ['touchstart', 'touchend', 'touchcancel']) addEventListener(o, uz, { capture: true, passive: true });
-  addEventListener('blur', () => D.hepsi()); document.addEventListener('visibilitychange', () => { if (document.hidden) D.hepsi(); });
+  addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus()) D.hepsi(); }, 350)); /* (79) odak bir an gidip gelirse basılı parmaklar sürer, karakter durmaz */ document.addEventListener('visibilitychange', () => { if (document.hidden) D.hepsi(); });
   const TIK = tikKur({ oyunda }); // yalnız 'click' dinleyen butonlar: başka parmak ekrandayken de çalışır (lobi ve maç)
   // çift dokunuşta yakınlaştırma, seçim ve uzun basış menüsü oyunda yok
   document.addEventListener('dblclick', e => { if (oyunda() && !e.target.closest?.('input,textarea')) e.preventDefault(); }, { passive: false }); document.addEventListener('contextmenu', e => { if (oyunda() && e.pointerType !== 'mouse' && !e.target.closest?.('input,textarea')) e.preventDefault(); }); document.addEventListener('selectstart', e => { if (oyunda() && !e.target.closest?.('input,textarea,[contenteditable]')) e.preventDefault(); });
