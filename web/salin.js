@@ -128,13 +128,13 @@ export function dikGovde(rig, klip, bak, dt) { const B = rig.bones, E = rig.sl; 
   const s = Math.sin(bak), c = Math.cos(bak); B.Spine.getWorldPosition(_a); B.Neck.getWorldPosition(_b); _b.sub(_a); const yan = Math.atan2(_b.x * c - _b.z * s, _b.y), on = Math.atan2(_b.x * s + _b.z * c, _b.y), co = klip.startsWith('Crouch'), sil = !rig.holstered && !rig.yok && !rig.yum && !(rig.bicakT > 0) && !rig.bmb, hz = klip === 'Rifle_Sprint' || klip === 'Sprint_F', kos = /^Run_/.test(klip);
   // silah eldeyken sırt hep biraz öne eğik (istek 109, 114): üst gövde silahın üstüne eğilir; dururken ve yürürken ~23°, koşarken ~27°, hızlı koşuda ~31°; baş karşıya bakar
   // (75) Ali silahlı, silahsız ve çömelmişken dik durur, yalnız koşarken belli belirsiz öne; iniş ve öteki karakterler eskisi gibi
-  const dik = rig.kar === 'Ali' && !rig.kolRig && /^(Idle|Rifle_|Pistol_|Walk_|Run_|Sprint|Crouch|Fire_|Reload_)/.test(klip), ak = serbest62(rig), dk = kos || hz ? .06 : co && ak ? .13 : .02;
+  const dik = rig.kar === 'Ali' && !rig.kolRig && /^(Idle|Rifle_|Pistol_|Walk_|Run_|Sprint|Crouch|Fire_|Reload_)/.test(klip), ak = serbest62(rig), dk = kos || hz ? .06 : co && ak ? (/^Ali_Crouch/.test(rig.cur?.getClip().name || '') ? .13 : .04) : .02;
   const al = dik ? dk : ak ? .21 : sil && !co ? (hz ? .55 : kos ? .48 : .40) : -.08; E.al = (E.al ?? al) + (al - (E.al ?? al)) * (1 - Math.exp(-Math.min(dt, .25) * 7)); const ust = Math.max(E.al + .03, dik ? 0 : ak ? .33 : co ? .62 : hz ? .30 : kos ? .20 : .13);
   // Elle eğilme bundan sonra uygulanır. Çömelirken yana yatmayı sıfırla.
   const duz = (co && rig.kar === 'Ali' && !rig.kolRig) || sabitAdim(rig, klip);
   const fy = duz ? -yan : clamp(yan, -YANA, YANA) - yan, fo = on > ust ? ust - on : on < E.al ? E.al - on : 0; if (Math.abs(fy) > .002) dondur(B.Spine, _dk.set(s, 0, c), -fy * E.dk); if (Math.abs(fo) > .002) dondur(B.Spine, _dk.set(c, 0, -s), fo * E.dk); if (B.Head && Math.abs(fo) > .002) dondur(B.Head, _dk.set(c, 0, -s), -fo * E.dk * (fo > 0 ? .85 : .75));
   // silahsız çömelmede kayıt tüfek tutar gibi elleri yüze kaldırır: kollar göğsün altına iner
-  E.kolIn = (E.kolIn || 0) + ((dik && co && ak ? 1 : 0) - (E.kolIn || 0)) * (1 - Math.exp(-Math.min(dt, .25) * 9)); if (E.kolIn > .01) for (const y of YAN) if (B[y + '_UpperArm']) dondur(B[y + '_UpperArm'], _dk.set(c, 0, -s), KOLIN[y] * E.kolIn * E.dk); }
+  E.kolIn = (E.kolIn || 0) + ((dik && co && ak && /^Ali_Crouch/.test(rig.cur?.getClip().name || '') ? 1 : 0) - (E.kolIn || 0)) * (1 - Math.exp(-Math.min(dt, .25) * 9)); if (E.kolIn > .01) for (const y of YAN) if (B[y + '_UpperArm']) dondur(B[y + '_UpperArm'], _dk.set(c, 0, -s), KOLIN[y] * E.kolIn * E.dk); }
 // (70) Kalça verilen yere (dünya) taşınır, ayaklar bastığı yerde ve açıda kalır: gövde sabitlenirken adımı yalnız bacaklar atar
 const _ky = new V3();
 export function kalcaTasi(rig, hedef) { const B = rig.bones, F = YAN.map(y => B[y + '_Foot']); rig.root.getWorldQuaternion(_qr); F.forEach((f, i) => { f.getWorldPosition(AYAK[i]); f.getWorldQuaternion(AYAKQ[i]); });

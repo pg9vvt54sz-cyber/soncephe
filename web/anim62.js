@@ -50,7 +50,10 @@ export function sec62(r, n, hiz) { if (!r.clips.S_Yuru) return null; const E = r
   if (r.kar === 'Ali' && !r.kolRig) {
     let ad;
     if (n === 'Walk_B' || n === 'Run_B') ad = 'Ali_Walk_B';
-    else if (n.startsWith('Crouch_Walk')) ad = 'Ali_Crouch_Walk_F';
+    else if (n.startsWith('Crouch_Walk')) { ad = 'Ali_Crouch_Walk_F';
+      // (77) çömelerek hızlı gidiş: adım ayakta yürüyüş ve koşu kaydından, kalça çömelik yükseklikte (donuk65.js). Çömelme kaydı yavaş olduğundan bu hızda bacaklar titrerdi
+      const v = r.aliHiz ?? (r.sl?.v || 0); E.cb = v < .9 ? 0 : v < (E.cb === 2 ? 2.6 : 3) ? 1 : 2; const g = n === 'Crouch_Walk_B' && v > 1.1 ? 'Ali_Walk_B' : ['', 'S_Yuru', 'Ali_Kos'][E.cb];
+      if (g && r.clips[g]) { E.g = null; E.s = undefined; const h = v / (r.natSpeed(g) || 1); return ver(g, adimSik(r, h, r.clips[g].duration)); } }
     else if (n === 'Prone_Crawl_F' || n === 'Prone_Idle' || n === 'Crouch_Idle') ad = 'Ali_' + n;
     if (ad) {
       E.g = null; E.s = undefined;
