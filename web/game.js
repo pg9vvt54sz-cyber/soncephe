@@ -206,7 +206,7 @@ function applyQuality() {
   if (sun) { if (sun.shadow.mapSize.x !== sh || sun.shadow.mapSize.y !== sh) {
       sun.shadow.mapSize.set(sh, sh); sun.shadow.map?.dispose(); sun.shadow.map = null;
     } }
-  stilAyar(renderer, settings.stil === 'renkli' && (SEHIR.buyuk || gfxCtx === 'lobi') ? STIL_NO.savas : STIL_NO[settings.stil] ?? STIL_NO.renkli); for (const k in STIL) document.body.classList.toggle('st-' + k, k === settings.stil); // renk stili çizimin içinde (gece.js); lobi fotoğrafının aynı renge çevrilmiş hâli img/lobi_us_*.jpg
+  stilAyar(renderer, settings.stil === 'renkli' && (SEHIR.buyuk || gfxCtx === 'lobi') ? STIL_NO.savas : STIL_NO[settings.stil] ?? STIL_NO.renkli, gfxCtx === 'savas' && lv < 2); for (const k in STIL) document.body.classList.toggle('st-' + k, k === settings.stil); // renk stili çizimin içinde (gece.js); lobi fotoğrafının aynı renge çevrilmiş hâli img/lobi_us_*.jpg
   resize();
 }
 const scene = new THREE.Scene();
