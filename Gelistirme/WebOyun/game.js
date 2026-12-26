@@ -908,14 +908,14 @@ const joy = { id: null, x: 0, y: 0, cx: 0, cy: 0, R: 55, o: 1, auto: false, spri
 const kosEsik = () => 0.86 - 0.0051 * settings.kosHas; // çubuğun ne kadar itilince depar başlar: %0: %86, varsayılan %45: %63, %100: %35
 function kosUi() { const k = $('bKos'); k.classList.toggle('on', joy.auto); k.setAttribute('aria-pressed', joy.auto); }
 function kosKilit(on) { joy.auto = joy.kilit = !!on; kosUi(); }
-function otoKos() { const p = player; if (!p || p.vehicle || p.downed || p.state !== 'ground') return; if (joy.auto) return kosKilit(false); if (p.stance) setStance(0); joy.auto = true; joy.kilit = false; kosUi(); } // KOŞ: bırakana kadar ileri koşar; bakış yönü çevirir, çubuğa dokununca biter
+function otoKos() { const p = player; if (!p || p.vehicle || p.downed || p.state !== 'ground') return; if (joy.auto) return kosKilit(false); if (p.stance && p.rig?.kar !== 'Ali') setStance(0); joy.auto = true; joy.kilit = false; kosUi(); } // KOŞ: bırakana kadar ileri koşar; bakış yönü çevirir, çubuğa dokununca biter
 const hizEsik = j => Math.max(joy.R + 4, j.height * 0.8); // hızlı koşu çizgisinin joystick ortasından yüksekliği: herkeste aynı
 // koşu hızı herkeste aynı ve sabittir: silah eldeyken %130, silah yokken %140 (istek 117). Ayarı yoktur; yürüyüş, nişan, çömelme ve sürünme etkilenmez
 const KOS_K = Object.freeze({ silah: 1.3, bos: 1.4 });
 function joyTut(t, serbest) { const r = kutu($('joy')), N = nok(t); joy.id = t.identifier; joy.cx = serbest ? N.x : r.left + r.width / 2; joy.cy = serbest ? N.y : r.top + r.height / 2; joy.R = Math.max(34, r.width * 0.39); joy.o = r.width / ($('joy').offsetWidth || r.width) || 1; joy.hz = hizEsik(r); joy.ust = false; joy.bx = N.x; joy.by = N.y; kosKilit(false); joyCek(N); }
 function joyCek(N) { let dx = N.x - joy.cx, dy = N.y - joy.cy; const L = Math.hypot(dx, dy), m = joy.R;
   const ust = (joy.ust || Math.hypot(N.x - joy.bx, N.y - joy.by) > 12) && -dy > joy.hz * (joy.ust ? 0.88 : 1) && Math.abs(dx) < -dy * (joy.ust ? 1.1 : 0.75); // yalnız yukarı: yana ya da geri çekmek hızı açmaz
-  if (ust && !joy.ust) { const p = player; if (p && p.state === 'ground' && !p.vehicle && !p.downed) { if (p.stance === 1) setStance(0); if (p.lean && !settings.leanAds) leanTo(p.lean); if (settings.vibrate) navigator.vibrate?.(15); } } joy.ust = ust; // çömelikken yukarı itince ayağa kalkıp koşar
+  if (ust && !joy.ust) { const p = player; if (p && p.state === 'ground' && !p.vehicle && !p.downed) { if (p.stance === 1 && p.rig?.kar !== 'Ali') setStance(0); if (p.lean && !settings.leanAds) leanTo(p.lean); if (settings.vibrate) navigator.vibrate?.(15); } } joy.ust = ust; // Ali joystick hareketiyle duruş değiştirmez
   if (L > m) { dx *= m / L; dy *= m / L; } joy.x = dx / m; joy.y = -dy / m; const b2 = Math.min(1, L / m), es = kosEsik(); joy.sprint = b2 >= (joy.sprint ? es - 0.05 : es); $('joyK').style.transform = `translate(${dx / joy.o}px,${dy / joy.o}px)`; }
 // dairenin dışında kalan köşe (sol ve alt kenar dahil): buraya basan parmak da joystick'tir; yönü bastığı yerden çekildikçe belli olur
 function joyBolge(N) { const r = kutu($('joy')); return r.width > 0 && N.x < r.left + r.width * 1.3 && N.y > r.top - r.height * .35; }
@@ -957,7 +957,7 @@ for (const [id, fn] of [['sMed', e => e?.target?.closest?.('#mTur,#mList') ? IYI
 $('mm').addEventListener('click', toggleMap); $('mm').addEventListener('touchstart', e => { toggleMap(); e.preventDefault(); }, { passive: false });
 $('pauseBtn').addEventListener('click', openPause); $('pauseBtn').addEventListener('touchstart', e => { openPause(); e.preventDefault(); }, { passive: false });
 
-function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s === 2 && player.stance === 0) oneAtil(player); if (s) kosKilit(false); player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
+function setStance(s) { if (!player.alive || player.su && s || player.vehicle || player.state !== 'ground') return; if (player.downed) return; if (s === 2 && player.stance === 0) oneAtil(player); if (s || (player.stance && player.rig?.kar === 'Ali')) kosKilit(false); player.stance = s; $('bCrouch').classList.toggle('on', s === 1); $('bProne').classList.toggle('on', s === 2); }
 // depar + yat: öne atılıp yere kapaklanır (hız depardakini aşmaz). Ateş, zıplama ve kalkma anında keser
 const suDerin = (x, z) => z < BEK_Z ? SEHIR.derin(x, z) : 0; // suya dalışta gövde yüksekliği (anim51.js)
 function oneAtil(p) { if (!p.depG || !(p.hiz > 5) || !p.onGround || p.climb || p.animLock > 0 || !p.rig.clips.One_Atil) return; p.reload = 0; pozGecis(p.rig, 0.14); p.rig.play('One_Atil', 0.1, 1, true); if (p.rig.cur) p.rig.cur.time = 0; p.animLock = 1.0; p.atil = { t: 0, v: Math.min(p.hiz, 7.2), y: p.yaw, x: p.yon?.x || 0, z: p.yon?.y ?? 1 }; p.yatO = true; play('yumruk_savur', null, 0.35, 0.8); }
@@ -1324,7 +1324,7 @@ function updatePlayer(dt) {
   const tempo = v => k < .5 ? 1.1 + (HIZ.yuru - 1.1) * k / .5 : HIZ.yuru + (v - HIZ.yuru) * (k - .5) / .5;
   const depar = istek && (keys.ShiftLeft || joy.auto || joy.ust || (joy.sprint && (H || my0 > Math.abs(mx0) * 0.7))) && !ates && p.stance === 0 && !aimHeld && !p.downed && !p.heal && !(p.lean && !settings.leanAds), geriMi = istek && Math.abs(Math.atan2(mx, my)) > 1.62;
   if (p.atil) { const a = p.atil; a.t += dt; if (p.stance !== 2 || a.t > 0.95 || p.downed || p.su || ates && a.t > 0.12) { p.atil = null; if (r.curName === 'One_Atil') p.animLock = 0; } else { const d = p.yaw - a.y; mx = a.x * Math.cos(d) - a.z * Math.sin(d); my = a.z * Math.cos(d) + a.x * Math.sin(d); } if (a.t >= 0.52 && a.t - dt < 0.52) play('inis', null, 0.6, 0.9); }
-  let hedefHiz = p.atil ? p.atil.v * (p.atil.t < 0.45 ? 1 : Math.max(0, 1 - (p.atil.t - 0.45) / 0.42)) : p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.su ? (depar ? 2.5 : 0.9 + 0.9 * k) : p.stance === 2 ? 0.6 + 0.4 * k : p.stance === 1 ? 1 + 1.4 * k : depar ? (H ? HIZ.deparBos * KOS_K.bos : HIZ.depar * KOS_K.silah) * (geriMi ? 0.6 : 1) : aimHeld ? 1 + 1.2 * k : tempo(H ? HIZ.kosuBos * KOS_K.bos : (ates ? HIZ.ates : HIZ.kosu) * KOS_K.silah) * (geriMi ? 0.78 : 1) * enHiz(p.en) * (p.heal ? 0.55 : 1);
+  let hedefHiz = p.atil ? p.atil.v * (p.atil.t < 0.45 ? 1 : Math.max(0, 1 - (p.atil.t - 0.45) / 0.42)) : p.animLock > 0 && r.curName === 'Takla' ? 3.6 : !istek ? 0 : p.su ? (depar ? 2.5 : 0.9 + 0.9 * k) : p.stance === 2 ? (0.6 + 0.4 * k) * (r.kar === 'Ali' && !p.downed && (joy.auto || keys.ShiftLeft) ? 1.2 : 1) : p.stance === 1 ? 1 + 1.4 * k : depar ? (H ? HIZ.deparBos * KOS_K.bos : HIZ.depar * KOS_K.silah) * (geriMi ? 0.6 : 1) : aimHeld ? 1 + 1.2 * k : tempo(H ? HIZ.kosuBos * KOS_K.bos : (ates ? HIZ.ates : HIZ.kosu) * KOS_K.silah) * (geriMi ? 0.78 : 1) * enHiz(p.en) * (p.heal ? 0.55 : 1);
   if (r.kar === 'Ali' && istek && !p.atil && !(p.animLock > 0) && !p.su && !p.stance) hedefHiz += (Math.min(hedefHiz, aimHeld ? hedefHiz : tempo(HIZ.kosu * KOS_K.silah) * (geriMi ? .78 : 1) * enHiz(p.en) * (p.heal ? .55 : 1)) - hedefHiz) * smooth(clamp((Math.abs(Math.atan2(mx, my)) - .75) / .3, 0, 1)); // (129) Ali yana giderken sola, sağa, silahlı ve silahsız aynı hız
   if (buyukH && istek && my > .5 && p.onGround && !p.stance && SEHIR.merdivende?.(p.pos, p.yaw) && tryClimb(p, 1)) return; // siper merdiveni: çubuk ileri → tırmanır
   const hiz0 = p.hiz || 0; p.hiz = hiz0 + (hedefHiz - (p.hiz || 0)) * (1 - Math.exp(-dt * (hedefHiz > (p.hiz || 0) ? 14 : p.hiz > 4.4 ? 9 : 14))); // yumuşak hızlanma ve durma (depardan duruşta kısa fren adımı)
@@ -1353,7 +1353,9 @@ function updatePlayer(dt) {
     else if (L > 0.08 && p.stance !== 2) { const ang = Math.atan2(mx, my), base = p.stance === 1 ? 'Crouch_Walk' : 'Walk';
       if (r.kar === 'Ali' && p.stance === 1) {
         // Çömelmiş adımı gidiş yönüne çevir, arkaya giderken ters oynat.
-        const geri = Math.abs(ang) > Math.PI / 2;
+        // Tam yan harekette joystick gürültüsü bacakları 180 derece çevirmesin.
+        const geri = Math.abs(ang) > (p.comelGeri ? 1.44 : 1.70);
+        p.comelGeri = geri;
         p.dirClip = geri ? 'Crouch_Walk_B' : 'Crouch_Walk_F';
         a = geri ? ang - Math.sign(ang) * Math.PI : ang;
       } else if (r.clips[base + '_L']) { const run = p.kosu; const [c, rest] = p.stance === 0 && aliYon(r, ang) || dirClip(r.clips, base, ang, run); p.dirClip = run && c === 'Walk_F' ? 'Run_F' : c; a = clamp(rest, -1.65, 1.65); }
@@ -1362,7 +1364,8 @@ function updatePlayer(dt) {
     if (L <= 0.08 && p.stance < 2 && p.onGround && !p.climb) { // yerinde dönüş: önce baş ve gövde döner, 42°'yi geçince ayaklar adım atarak yetişir
       if (!(Math.abs(r.legYaw) < 0.02 && !dY)) { r.legYaw = clamp(r.legYaw + dY, -1.2, 1.2); if (Math.abs(r.legYaw) > 0.73) p.donA = true; if (p.donA) { r.legYaw -= Math.sign(r.legYaw) * Math.min(Math.abs(r.legYaw), dt * (2.6 + Math.abs(r.legYaw) * 3.2)); if (Math.abs(r.legYaw) < 0.03) p.donA = false; } } }
     else { p.donA = false; r.legYaw += (a - r.legYaw) * Math.min(1, dt * 14); } }
-  { const ky = p.yaw + Math.PI - r.legYaw, E = ivmeEgim(r, p.stance ? 0 : p.hiz || 0, move.x, move.z, ky, dt); r.root.rotation.set(E.x, ky, E.z, 'YXZ'); r.egil = p.lean || 0; } // eğilme belden (salin.js)
+  { const ky = p.yaw + Math.PI - r.legYaw, E = ivmeEgim(r, p.stance ? 0 : p.hiz || 0, move.x, move.z, ky, dt); const sabit = r.kar === 'Ali' && (p.stance === 1 || (!p.stance && !H && !sprint));
+    r.root.rotation.set(sabit ? 0 : E.x, ky, sabit ? 0 : E.z, 'YXZ'); r.egil = p.lean || 0; } // eğilme belden (salin.js)
   // ateş
   p.cool -= dt; p.recoil = Math.max(0, p.recoil - dt * 3);
   if (p.reload > 0) { p.reload -= dt; if (p.reload <= 0) { const a = p.ammo[p.gun], need = Math.max(0, gst(p.gun).mag - a[0]), take = Math.min(need, a[1]); a[0] += take; a[1] -= take; updateHud(true); } }
@@ -1410,7 +1413,7 @@ function updatePlayer(dt) {
     r.aliGeri = my < 0;
     if (clip === 'Run_B') clip = 'Walk_B';
   }
-  r.carry = sprint ? 'depar' : 'nisan';
+  r.carry = sprint && !(r.kar === 'Ali' && /^Walk_[LRB]$/.test(clip)) ? 'depar' : 'nisan';
   const ey = r.curName || '', yk = ey.startsWith('Prone') !== clip.startsWith('Prone'), ck = ey.startsWith('Crouch') !== clip.startsWith('Crouch'); r.play(clip, yk ? 0.42 : ck ? 0.26 : 0.18, sp); // yatma ve çömelme geçişi yumuşak
 }
 const KAMD = { q: new THREE.Quaternion(), e: new THREE.Euler(), v: new V3() }, RUZGAR = ruzgarKur(scene);

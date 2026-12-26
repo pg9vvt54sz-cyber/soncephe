@@ -16,7 +16,7 @@ function cek(r, hal, tut) {
   const L = []; r.model.traverse(o => { if (o.isBone || o === r.model) L.push([o, o.position.clone(), o.quaternion.clone(), o.scale.clone()]); }); const W = []; if (T) for (const k in T.sil) W.push([T.sil[k].w, T.sil[k].w.matrix.clone()]);
   m.stopAllAction(); m.uncacheRoot(r.model); Object.assign(r, S); if (T) T.ilk = true; return { L, W }; }
 const KOSU = /^Ali_(Kos|Depar|Zipla|Inis|Walk_B|Crouch_\w+|Prone_\w+|S\w+)$/, GIR = .20, CIK = .22, yum = x => x * x * (3 - 2 * x), _p = new Vector3(), _q = new Quaternion(), _s = new Vector3(), _p2 = new Vector3(), _q2 = new Quaternion(), _s2 = new Vector3();
-const kosar = r => !r.kolRig && !!r.cur && KOSU.test(r.cur.getClip().name);
+const kosar = r => !r.kolRig && !!r.cur && (KOSU.test(r.cur.getClip().name) || r.cur.getClip().name === 'S_Yuru');
 const mat = (m, k, u) => { m.decompose(_p, _q, _s); k.decompose(_p2, _q2, _s2); return m.compose(_p.lerp(_p2, u), _q.slerp(_q2, u), _s.lerp(_s2, u)); };
 // Ali.glb'nin yürüyüş, yatış ve karışım karelerinde en altta kalan temas noktaları.
 // Tüfek IK'sı dirseği kaldırdığında desteği dizlere aktar. Fizik kökü değişmez.
