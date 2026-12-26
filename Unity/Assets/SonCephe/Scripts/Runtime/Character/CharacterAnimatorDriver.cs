@@ -101,6 +101,11 @@ namespace SonCephe.Character
             m_P.Float(SCAnim.MoveZ, n.z, moveDamp, dt);
             if (motor.ali != null) AliCrouchBlend(motor.ali);
             m_P.Float(SCAnim.Speed, speed, moveDamp, dt);
+            HoldType hold = weapons != null ? weapons.CurrentHold : HoldType.None;
+            if (motor.ali != null && motor.IsSprinting && motor.Stance == Stance.Stand &&
+                motor.Mode == MoveMode.Normal && motor.IsGrounded && lv.z > 3f &&
+                (hold == HoldType.Rifle || hold == HoldType.Pistol))
+                mul *= 1.08f;
             m_P.Float(SCAnim.LocoMul, mul, 0.15f, dt);
 
             m_P.Int(SCAnim.StanceP, (int)motor.Stance);
@@ -112,7 +117,6 @@ namespace SonCephe.Character
             m_P.Bool(SCAnim.Sprint, motor.IsSprinting && motor.Stance == Stance.Stand);
             m_P.Float(SCAnim.Lean, lean, 0.1f, dt);
 
-            HoldType hold = weapons != null ? weapons.CurrentHold : HoldType.None;
             m_P.Int(SCAnim.WeaponType, (int)hold);
             m_P.Int(SCAnim.GripType, weapons != null ? (int)weapons.CurrentGrip : 0);
             m_P.Bool(SCAnim.Aim, motor.IsAiming);
