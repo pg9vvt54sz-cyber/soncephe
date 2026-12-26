@@ -69,10 +69,8 @@ class OyunGorunumu: CAPBridgeViewController {
         return .all
     }
 
-    // false kalmalı: true olursa iOS yukarıdaki korumayı alt kenarda yok sayar, ana ekran çizgisi tek kaydırışta çalışır
-    override var prefersHomeIndicatorAutoHidden: Bool {
-        return false
-    }
+    // prefersHomeIndicatorAutoHidden false kalmalı (true olursa iOS yukarıdaki korumayı alt kenarda yok sayar). Capacitor 8 bunu kendisi false verir ve ezilmesine izin vermez;
+    // bu yüzden SystemBars eklentisinde "hidden" açılmaz.
 
     override var prefersStatusBarHidden: Bool {
         return true

@@ -12,9 +12,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency:
-  group: mobil-${{ github.ref }}
-  cancel-in-progress: true
 env:
   SUNUCU: ${{ vars.SUNUCU_ADRESI || 'wss://agsohbet.app/ws' }}
 jobs:
@@ -133,7 +130,7 @@ jobs:
         working-directory: uygulama/ios/App
         run: |
           set -o pipefail
-          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build | grep -E "error|warning: unre|BUILD" | tail -40
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > "$RUNNER_TEMP/x.log" || { grep -E "error: |BUILD" "$RUNNER_TEMP/x.log" | sort -u | head -40; exit 1; }
           A="$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app"; mkdir -p "$GITHUB_WORKSPACE/cikti"; plutil -p "$A/Info.plist" | tee "$GITHUB_WORKSPACE/cikti/ipa-bilgi.txt"; ls "$A" | tee -a "$GITHUB_WORKSPACE/cikti/ipa-bilgi.txt"
           bash "$GITHUB_WORKSPACE/uygulama/kabuk/ios_kabuk_yap.sh" "$A" "$GITHUB_WORKSPACE/cikti"
           python3 -I "$GITHUB_WORKSPACE/uygulama/kabuk/apk_doldur.py" "$GITHUB_WORKSPACE/cikti/ios.kabuk" ../../www "$GITHUB_WORKSPACE/cikti/SON_CEPHE-imzasiz.ipa"
