@@ -9,7 +9,8 @@ Bu paket, oyunun tarayıcı sürümünü ve çok oyunculu sunucusunu içerir:
 | `kurulum.sh` | Ubuntu/Debian VPS'e tek komutla kurulum (Node.js, servis, isteğe bağlı HTTPS). |
 | `Dockerfile`, `docker-compose.yml` | Docker ile çalıştırmak istersen. |
 | `uygulama/` | iPhone (imzasız IPA), Android (APK) ve Windows (`uygulama/windows`, Electron) uygulamaları; ortak güncelleme kodu `uygulama/ortak`. |
-| `.github/workflows/uygulama.yml` | GitHub'da IPA, APK ve Windows kurulumunu otomatik derleyen iş akışı. |
+| `.github/workflows/mobil.yml` | GitHub'da Android ve iPhone uygulamasını derleyip benzeticide deneyen iş akışı (Windows: `uygulama.yml`). |
+| `mobil.sh` | VPS'te: uygulama durumu, tarayıcıyı kapatma / açma. |
 | `apk_paketle.sh`, `uygulama/kabuk/` | Android uygulamasını sunucuda hazırlar ve `/indir/` altında yayınlar (kurulum.sh kendisi çalıştırır). |
 
 Gereken: Ubuntu 20.04+ veya Debian 11+ bir VPS, en az 1 GB RAM. Oyun dosyaları yaklaşık 96 MB.
@@ -45,12 +46,12 @@ Oyun adresi: **https://oyun.alanadin.com**. SSL sertifikası otomatik alınır (
 
 ### b) Alan adın yoksa
 ```bash
-sudo bash kurulum.sh
+sudo bash kurulum.sh --ip
 ```
 
-Oyun adresi: **http://SUNUCU_IP:8080**
+Sunucunun IP adresine Let's Encrypt'ten ücretsiz, geçerli bir sertifika alınır (6 günlük; Caddy kendi yeniler). Uygulama `wss://SUNUCU_IP/ws` adresine bağlanır. 80 ve 443 kapıları dışarıya açık olmalıdır. Başka kapı: `sudo IP_KAPI=8443 bash kurulum.sh --ip`.
 
-> HTTPS olmadan iPhone'da oyun açılır ve oynanır. Ancak **ana ekrana tam ekran uygulama gibi ekleme** ve **jiroskop** için HTTPS (alan adı) gerekir.
+Alan adıyla kurunca da IP sertifikası alınır: uygulama önce IP'yi, olmazsa alan adını dener. Yani alan adı ileride kapansa da uygulama çalışır. İstemezsen `IP_HTTPS=0`. Sesli konuşma sunucusu (LiveKit) alan adı ister; yoksa ses oyun sunucusundan aktarılır.
 
 ### Sesli konuşma için kapılar
 Alan adıyla kurulumda ücretsiz ses sunucusu (LiveKit) da kendi VPS'ine kurulur; anahtarı VPS'te üretilir, depoya ve uygulamaya yazılmaz. VPS sağlayıcının panelinde ayrı bir güvenlik duvarı varsa şu kapıları aç:
@@ -123,13 +124,18 @@ docker compose up -d
 ```
 Adres: `http://SUNUCU_IP:8080`. HTTPS için önüne kendi ters vekil sunucunu (Caddy/Nginx) koy.
 
-## 3. iPhone'da oynama
+## 3. Oyun yalnız uygulamada: tarayıcıyı kapatma
 
-1. Safari'de oyun adresini aç.
-2. Paylaş düğmesi → **Ana Ekrana Ekle**. Oyun tam ekran, yatay açılır.
-3. Arkadaşlarına aynı adresi gönder. Lobide **Arkadaşlar** → 9 haneli oyuncu ID'si ile ara → istek gönder → kabul → takıma davet → lider **BAŞLAT**.
+```bash
+sudo bash /opt/soncephe/mobil.sh durum            # kaç oyuncu uygulamada, kaç oyuncu tarayıcıda
+sudo bash /opt/soncephe/mobil.sh tarayici-kapat   # oyun yalnız Android ve iPhone uygulamasında açılır
+sudo bash /opt/soncephe/mobil.sh tarayici-ac      # geri açar
+```
 
-Hesap (kullanıcı adı ve şifre) sunucuda durur. Safari verileri silinirse yeniden giriş yapman yeter; ID ve ilerleme değişmez.
+- Kapatınca site yalnız "oyun artık uygulamada" sayfasını ve `/indir/` sayfasını gösterir; giriş, kayıt ve WebSocket tarayıcıya kapanır. API, yönetim, güncelleme ve maçlar sürer. Hesaplara dokunulmaz.
+- Henüz hiçbir telefon yeni uygulamayla giriş yapmadıysa komut bekler: ilk uygulama girişinden sonra en geç 1 dakikada kendiliğinden kapanır.
+- Denetim yalnız `User-Agent`a bakmaz: uygulama, telefonun güvenli anahtar kasasındaki bir anahtarla sunucunun tek kullanımlık sorusunu imzalar. Oturum o telefona bağlıdır. Android'de Google'ın donanım belgesi de denetlenir ve sayılır. iPhone'da aynı kanıt (App Attest) ücretli Apple hesabı ister; o zamana kadar iPhone'da yalnız cihaz anahtarı vardır.
+- Uygulamayı Google Play'den yayınlarsan Play'in imza özetini tanıt: `sudo bash mobil.sh imza-ekle SHA256`.
 
 ## 4. Android uygulaması (APK) ve kendiliğinden güncelleme
 
@@ -141,7 +147,7 @@ Hesap (kullanıcı adı ve şifre) sunucuda durur. Safari verileri silinirse yen
 - Uygulamanın kendisi (yerel kod) değiştiyse aynı butonla yeni APK iner, SHA-256 özeti ve imzası denetlenir, Android'in kurulum ekranı açılır. **Android sessiz kuruluma izin vermez:** oyuncu ilk seferde "Bu kaynaktan izin ver"i açar, sonra "Güncelle"ye basar.
 - Maçta, eşleşirken ve yarım kalan maça dönerken güncelleme sorulmaz.
 - iPhone uygulaması (IPA) kendini yenileyemez (Apple izin vermez). Orada oyun dosyaları aynı ekranla güncellenir; yalnız kabuk değişirse "yeni IPA'yı kur" yazısı çıkar.
-- Kendiliğinden güncelleme HTTPS (alan adı) ister.
+- Güncelleme listesi sunucudaki özel anahtarla imzalanır (`/etc/soncephe/guncelleme/ozel.pem`). Uygulama yalnız bu imzayı taşıyan listeyi kurar. **Bu klasörü de yedekle:** kaybolursa kurulu uygulamalar yeni güncelleme almaz, yeniden kurmak gerekir.
 
 **Tarayıcı ve Cloudflare.** Site Cloudflare'in arkasındaysa da güncellemeden sonraki ilk açılışta yeni kod gelir: sayfa sürümünü kendisi denetler, eski kopyaları yeniler ve bir kez yeniden açılır. Yine de eski görsel görünürse Cloudflare panelinde Caching → Purge Everything'e bir kez bas.
 
@@ -158,42 +164,19 @@ Hesap (kullanıcı adı ve şifre) sunucuda durur. Safari verileri silinirse yen
 
 Geliştirici notu: `uygulama/kabuk/android.kabuk`, uygulamanın oyun dosyası ve imza içermeyen derlenmiş hâlidir (3 MB). `uygulama/yerel/android`, `android_ayarla.sh`, `manifest_ayarla.js`, `package.json` ya da `capacitor.config.json` değişirse `surum.txt` artırılıp `bash uygulama/kabuk/kabuk_yap.sh` ile yeniden derlenir. Oyuncuya yeni APK yalnız kabuğun sürüm kodu büyüyünce önerilir.
 
-## 4b. İmzasız IPA (iPhone) ve GitHub derlemesi
+## 4b. GitHub derlemesi (kabuk, APK, AAB, IPA)
 
-IPA'yı yalnızca Mac'teki Xcode derleyebilir. Bu yüzden derleme GitHub'ın ücretsiz Mac makinesinde yapılır:
+`uygulama/` değişip `claude/mobil` dalına gönderilince **SON CEPHE Mobil** iş akışı çalışır: Android ve iPhone kabuklarını derler, Android ve iPhone benzeticisinde oyunu baştan sona dener (açılış, kayıt, iki oyunculu maç, dokunma, arka plan, kopan bağlantı, güncelleme, geri dönüş) ve sonucu **Releases** altında ön sürüm olarak yayınlar.
 
-1. GitHub'da **açık (public)** bir depo oluştur (açık depoda Mac dakikaları ücretsizdir).
-2. Bu paketin içeriğini depoya yükle. `.github` klasörü de gitmeli.
-3. Depoda **Actions** → **SON CEPHE Uygulama Derleme** → **Run workflow**.
-4. **sunucu** kutusuna oyun sunucunun adresini yaz:
-   - alan adınla: `wss://oyun.alanadin.com/ws`
-   - alan adı yoksa: `ws://SUNUCU_IP:8080/ws`
+| Dosya | Ne işe yarar |
+|---|---|
+| `android.kabuk`, `ios.kabuk` ve `.json`ları | `uygulama/kabuk/` klasörüne konur; sunucu bunlardan APK ve IPA yapar |
+| `SON_CEPHE-imzasiz.aab` / `SON_CEPHE.aab` | Google Play. İmza için depo gizli değerleri: `ANDROID_YUKLEME_ANAHTARI`, `ANDROID_YUKLEME_PAROLA` |
+| `SON_CEPHE-imzasiz.ipa` / `SON_CEPHE.ipa` | iPhone. İmza için: `IOS_SERTIFIKA`, `IOS_SERTIFIKA_PAROLA`, `IOS_PROFIL`, `IOS_TAKIM` (ücretli Apple Developer hesabı) |
 
-   Boş da bırakabilirsin: adres sonradan uygulamada **Arkadaşlar → Oyun sunucusu** alanından girilebilir.
-5. Yaklaşık 10–20 dakika sonra sayfanın altındaki **Artifacts** bölümünden indir:
-   - `SonCephe_iOS_imzasiz` içinde `SON_CEPHE.ipa`
-   - `SonCephe_Android` içinde `SON_CEPHE.apk` (yalnız deneme: geçici anahtarla imzalıdır, oyunculara `/indir/` sayfasındakini ver)
-   - `SonCephe_Windows` içinde `SON_CEPHE_Setup.exe`
-6. IPA'yı kendi yönteminle imzala ve yükle.
+Gizli değerler yalnız **Settings → Secrets and variables → Actions** altına yazılır; dosyaya ya da sohbete yazılmaz.
 
-Uygulama ayarları:
-- Paket kimliği `com.soncephe.oyun`, ad "Son Cephe".
-- Yalnızca yatay ekran, tam ekran.
-- Oyun dosyaları uygulamanın içindedir, sunucuya yalnızca çok oyunculu bağlantı için gidilir.
-
-Mac'te elle derlemek istersen:
-
-```bash
-cd uygulama
-npm install
-bash hazirla.sh wss://oyun.alanadin.com/ws
-npx cap add ios
-bash ios_ayarla.sh
-npx cap sync ios
-npx cap open ios
-```
-
-Ayrıca: Unity sürümü (ayrı ZIP'teki `SonCephe` klasörü) için de `SonCephe/.github/workflows/derleme.yml` ve `SonCephe/Tools/Derleme/ipa_olustur.sh` vardır. O yol Unity lisansı ister.
+Mağaza paketlerinde (`MAGAZA=1`) uygulama kendini kurmaz; yerel kod değişince mağazadan güncellenir. Oyun dosyaları yine oyun içinden güncellenir.
 
 ### Windows kurulumu (SON_CEPHE_Setup.exe)
 
@@ -224,7 +207,7 @@ APK, IPA ve EXE bütün oyun dosyalarını içinde taşır: oyuncu bir kez kurar
 
 Liste `kurulum.sh` çalışınca kendiliğinden yenilenir. Elle: `node sunucu/paket_uret.js web`. Dosyaları elle değiştirirsen listeyi yeniden üret; yoksa uygulamalar değişikliği almaz.
 
-Şartlar: güncelleme yalnız `wss://` (HTTPS) adresiyle derlenen uygulamada çalışır. Uygulama kabuğunun kendisi değiştiğinde (`sunucu/paket_uret.js` ve `uygulama/ortak/guncelle.js` içindeki `KABUK` birlikte artırılır) eski uygulamalar "yeni uygulamayı kur" der.
+Şartlar: güncelleme yalnız `wss://` (HTTPS) adresiyle hazırlanan uygulamada çalışır. Uygulama kabuğunun kendisi değiştiğinde (`sunucu/paket_uret.js` ve `uygulama/ortak/guncelle.js` içindeki `KABUK` birlikte artırılır) eski uygulamalar "yeni uygulamayı kur" der.
 
 ## 5. Neyin test edildiği
 
@@ -237,7 +220,6 @@ Bu paketin kendi testleri (bulut ortamında, 21.12.2026):
 | Test edildi | İki ayrı tarayıcı aynı sunucuda: ID ile arama, istek, kabul, takıma davet, lider başlatınca ikisinin aynı noktadan maça girmesi, takım panelinde birbirini görmesi. Gerçek oyuncu sayısına göre bot sayısının azalması. |
 | Test edildi | Haritada 8 farklı noktada yürüyüş, tam ekran harita, gece görüşü, eğilme/yatma/yan eğilme. Uygulama modunda sunucu adresi girme. |
 | Test edilmedi | Gerçek bir VPS'te `systemd` servisi ve Caddy ile HTTPS (test ortamında systemd ve alan adı yoktu). |
-| Test edilmedi | GitHub'da IPA/APK iş akışı. Bu ortamda Mac yok, bu yüzden IPA burada üretilemedi. |
 | Test edilmedi | Gerçek iPhone'da performans. Testler yazılımsal grafikle yapıldı. |
 
 Bilinen sorunlar:
