@@ -1,4 +1,4 @@
-# Ali'nin hareketleri nasıl üretildi (106, 107, 108, 109)
+# Ali'nin hareketleri nasıl üretildi (106, 107, 108, 109, 110)
 Ham kayıtlar depoda değildir; şu adreslerden iner ve bu klasöre açılır:
 - `accad/` : ACCAD Open Motion Project, The Ohio State University (Male1, Male2, Female1, sprint BVH) · CC-BY 3.0
 - `emm/` : Environment-aware Motion Matching veri kümesi, Ponton, Andrews, Andújar ve Pelechano, zenodo.org/records/17220516 · CC-BY 4.0
@@ -24,3 +24,12 @@ Sıra (yat*.py `jax[cpu]` ister): `yat2.py` (sürünme, dönüş) → `yat3.py` 
 - **Üretilmiş (kaydı yoktur):** sağ, sol ve dört çapraz sürünme (normal ve hızlı), yerde sağa ve sola dönüş. Zamanlama ve gövde gerçek sürünmeden gelir; dirsek ve diz basışları gidiş yönüne göre yeniden çözülür. Gövde o yöne döndürülmez. Sol, sağın aynasıdır.
 - Çözücü gövde yüzeyini yere batırmaz, basan dirseği ve dizi kaydırmaz.
 Denetim: `../../v109/yat109.cjs` (28 davranış), `oyun109.cjs` (oyun içi), `mac109.cjs` (iki oyuncu).
+
+## Zıplama, düşme ve iniş (110, `zip.py`)
+`python3 zip.py ../../../aliZipKlip.js` → esitle80.py. Her kayıt üçe bölünür: kalkış (`_K`, en derin çöküş → ayak kesilir), uçuş (`_U`), iniş (`In_`). Yükseklik ve yol klipte yoktur, oyunun fiziğinden gelir. Oynatan: `aliZip.js`.
+- Gerçek kayıt, Environment-aware Motion Matching (CC-BY 4.0): dururken `jumps` 4,78 sn, ileri `jump_extra` 9,20 sn, yürürken `jumps` 24,73 sn, koşarken `jumps` 52,65 sn, deparda `jumps` 65,93 sn; bu kayıtların kendi inişleri normal, yürüme, koşu ve depar inişidir.
+- Gerçek kayıt, 100STYLE TwoFootJump (CC-BY 4.0): hafif iniş `SW` 54,92 sn.
+- Karışım: yana (`SR` 14,82 sn) ve geri (`BW` 18,13 sn) kayıtları alçak sekmelerdir; %35–45 oranında dururken zıplama duruşuyla karıştırıldı. Sol, sağın aynasıdır. Dört çapraz, oyunda ileri/geri ile yan kaydın karışımıdır. Sert iniş `jump_extra` 23,30 sn inişidir, çöküşü 1,45 kat derinleştirildi.
+- **Üretilmiş (kaydı yoktur):** düşme döngüsü (`Dusme`). Kayıttaki alçalma duruşundan, kollar ve bacaklar ağır ağır hareket ettirilerek yapıldı.
+- Bilek ve parmak ucundaki kayıt titremesi yumuşatıldı. ACCAD'deki koşu-zıplama kayıtları denendi; iskeleti farklı olan ya da daha düşük kalan parçalar kullanılmadı.
+Denetim: `../../v110/zip110.cjs` (25 davranış ve zorlamalar), `oyun110.cjs` (oyun içi, dokunuşla), `mac110.cjs` (iki oyuncu).
