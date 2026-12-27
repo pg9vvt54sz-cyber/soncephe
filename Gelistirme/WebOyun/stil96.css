@@ -3,5 +3,5 @@
 #bolgeT,.dar #bolgeT,#bolgeT.darl{margin-top:3px}
 #bolgeT .bC{width:62%;margin:0 auto;border-radius:2px;overflow:visible}#bolgeT .bC::after{width:3px}
 #bolgeT .bT{margin:1px auto 0;padding:0 8px 0 6px;border-radius:9px}
-/* (103) Ali yayayken: eski otomatik koşu düğmesi ve olmayan duruşun (yatma) düğmesi görünmez; çömelme düğmesi (108) çalışır */
-body:not(.editing) #hud.ali103 :is(#bKos,#bProne){display:none!important}
+/* (103) Ali yayayken: eski otomatik koşu düğmesi görünmez; çömelme (108) ve yatma (109) düğmeleri çalışır */
+body:not(.editing) #hud.ali103 #bKos{display:none!important}
