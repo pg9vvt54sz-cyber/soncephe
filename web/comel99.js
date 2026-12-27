@@ -11,7 +11,7 @@ const basla = (C, rig) => { if (C.on) return; C.on = 1; for (const o of C.K) o.a
 // çömelik kalça yüksekliği: karakterin kendi çömelme kaydından
 function boy(rig) { const t = rig.clips.E_Bekle?.tracks.find(t => t.name === 'Hips.position')?.values; if (!t) return 0; let x = 0, y = 0, z = 0; const n = t.length / 3; for (let i = 0; i < n; i++) { x += t[i * 3]; y += t[i * 3 + 1]; z += t[i * 3 + 2]; } return rig.root.worldToLocal(rig.bones.Hips.parent.localToWorld(_a.set(x / n, y / n, z / n))).y; }
 // 1) kalça (kollardan önce)
-export function kalca99(rig, T, dt, klip) { if (rig.kar === 'Ali' || !rig.tek99 || rig.kolRig || rig.hv || !rig.cur) { if (rig.c99) rig.c99.h = 0; return; } const cm = klip.startsWith('Crouch'), C = rig.c99; if (!cm && !(C?.h > .01)) return; const D = C || hal(rig, T); dt = Math.min(dt, .1);
+export function kalca99(rig, T, dt, klip) { if (!rig.tek99 || rig.kolRig || rig.hv || !rig.cur) { if (rig.c99) rig.c99.h = 0; return; } const cm = klip.startsWith('Crouch'), C = rig.c99; if (!cm && !(C?.h > .01)) return; const D = C || hal(rig, T); dt = Math.min(dt, .1);
   D.h += ((cm ? 1 : 0) - D.h) * (1 - Math.exp(-dt * (cm ? 12 : 9))); D.by ??= boy(rig); if (!D.by) return; rig.root.updateMatrixWorld(true); const H = rig.bones.Hips, p = rig.root.worldToLocal(H.getWorldPosition(new V3())), dy = (D.by - p.y) * D.h; if (Math.abs(dy) < .004 || Math.abs(dy) > .7) return;
   basla(D, rig); p.y += dy; kalcaTasi(rig, rig.root.localToWorld(p)); bitir(D, rig); }
 // 2) silahsız çömelmede gövde ve baş (sırttaki silah yerleşmeden önce, govde99), sonra kollar (bütün katmanlardan sonra, kol99)

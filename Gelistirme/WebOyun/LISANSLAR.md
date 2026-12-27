@@ -420,11 +420,10 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 "MoCap Online Sampler v2" kayıtlarından türetilen koşu ve duruş geçişleri sürüm 62'de oyundan çıkarıldı; yerlerine CMU kayıtlarından üretilen klip62.js geldi.
 - Sürüm 59: Ali, Esma ve Kobra'nın Çanakkale üniforması (`asker59_*`) Çanakkale Askeri'nin kendi üniformasından bu karakterlerin gövdesine uyarlandı (üretici: `karakter_uretici/v59`). Düşman üniformasının rengi ve miğferi kodla üretilir. Dışarıdan dosya kullanılmadı.
 
-## Ali'nin hareketleri (sürüm 100)
+## Ali'nin hareket motoru (sürüm 103)
 
-- `aliKayit.js` Quaternius Universal Animation Library Standard 1 ve 2 kayıtlarından Ali için üretildi. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). İlk koleksiyon [ecctrl](https://github.com/pmndrs/ecctrl/tree/e2cab80/public) üzerinden, ikincisi [humanoid-clips](https://github.com/IAFahim/humanoid-clips/blob/41219be/LICENSE.md) üzerinden alındı.
-- Yönler ve çömelme bacak hedeflerine göre üretildi. Yüzüstü hareketler projeye özgü kemik hareketleridir. Üretici ve kaynak bilgileri `araclar/ali` altındadır.
-- `aliMotor.js` içinde [Three Player Controller](https://github.com/hh-hang/three-player-controller/tree/29403c7) mobil giriş geometrisi temel alındı. MIT lisansı dosyada bulunur.
+- `hareketMotoru.js`, [three-player-controller](https://github.com/hh-hang/three-player-controller) 0.6.3'ün hareket yönteminden uyarlandı (MIT, © 2026 屈航). Lisansın tam metni dosyanın sonundadır. Kaynağın animasyonları, modelleri ve görselleri kullanılmadı.
+- Sürüm 100'deki Ali animasyonları ve joystick motoru oyundan çıkarıldı.
 
 ## Karayel Adası (sürüm 91)
 
