@@ -51,7 +51,7 @@ COMMIT="$(git rev-parse HEAD)"; git push -u origin "$DAL" || dur "GitHub'a gönd
 echo "==> 5/7 Temiz paket"
 PAKET="$(mktemp -d /var/tmp/soncephe-yayin-XXXXXX)"; trap 'rm -rf -- "$PAKET"' EXIT; git archive "$COMMIT" | tar -x -C "$PAKET"
 node -e 'const fs=require("fs"),c=require("crypto"),k=process.argv[1]+"/web/",p=JSON.parse(fs.readFileSync(k+"paket.json"));if(p.ad!==process.argv[2])throw Error("sürüm adı farklı");for(const f in p.dosyalar){const b=fs.readFileSync(k+f);if(b.length!==p.dosyalar[f][0]||c.createHash("sha256").update(b).digest("hex")!==p.dosyalar[f][1])throw Error("özet tutmuyor: "+f);}console.log(Object.keys(p.dosyalar).length+" dosyanın özeti doğru")' "$PAKET" "$YENI" || dur "paket denetimi geçmedi; canlıya dokunulmadı"
-ozet() { (cd "$HEDEF/sunucu/veri" && { find hesap -type f ! -name '*.tmp' ! -name '*.simdi' 2>/dev/null; ls -1 ./*.json anahtar 2>/dev/null; } | wc -l;  cksum < "$HEDEF/sunucu/veri/mekanik.json" 2>/dev/null || echo yok); }; VERI0="$(ozet)"
+ozet() { (cd "$HEDEF/sunucu/veri" && { find hesap -type f ! -name '*.tmp' ! -name '*.simdi' 2>/dev/null; ls -1 ./*.json anahtar 2>/dev/null; } | wc -l;  [ -f "$HEDEF/sunucu/veri/mekanik.json" ] && cksum < "$HEDEF/sunucu/veri/mekanik.json" || echo "mekanik.json yok"); }; VERI0="$(ozet)"
 
 echo "==> 6/7 Canlıya geçiş"
 SURUM_ESKI="$(tr -d ' \r\n' < "$HEDEF/uygulama/surum.txt")"; SES=1; ! systemctl is-active --quiet soncephe-livekit || SES=0 # ses sunucusu zaten çalışıyor: dokunulmaz
@@ -59,7 +59,10 @@ SONUC=0; SES="$SES" TARGET="$HEDEF" PORT="$PORT" bash "$PAKET/kurulum.sh" "$ALAN
 
 echo "==> 7/7 Doğrulama"
 BEKLENEN="$YENI $(node -p "require('$PAKET/web/paket.json').surum")"
-dogru() { local i; for i in $(seq 10); do [ "$(canli "$1" 2>/dev/null)" = "$BEKLENEN" ] && curl -fsS -m 20 "$1/game.js" | cmp -s - "$PAKET/web/game.js" && curl -fsS -m 20 "$1/paket.json" | cmp -s - "$PAKET/web/paket.json" && return 0; sleep 2; done; return 1; }
+# Canlıdaki paket.json kurulumda yeniden üretilir ve dosya başına "değiştiği sürüm" etiketi farklı olabilir: bayt bayt değil, sürüm kimliği + her dosyanın boyutu ve SHA-256 özeti karşılaştırılır
+ayni_liste() { node -e 'const fs=require("fs"),a=JSON.parse(fs.readFileSync(0,"utf8")),b=JSON.parse(fs.readFileSync(process.argv[1],"utf8")),A=a.dosyalar,B=b.dosyalar;process.exit(a.ad===b.ad&&a.surum===b.surum&&Object.keys(A).length===Object.keys(B).length&&Object.keys(B).every(f=>A[f]&&A[f][0]===B[f][0]&&A[f][1]===B[f][1])?0:1)' "$1"; }
+ayni_dosya() { [ "$(curl -fsS -m 20 "$1" | sha256sum)" = "$(sha256sum < "$2")" ]; }
+dogru() { local i n=""; for i in $(seq 10); do n=""; [ "$(canli "$1" 2>/dev/null)" = "$BEKLENEN" ] || n="sürüm"; [ -n "$n" ] || ayni_dosya "$1/game.js" "$PAKET/web/game.js" || n="game.js"; [ -n "$n" ] || curl -fsS -m 20 "$1/paket.json" | ayni_liste "$PAKET/web/paket.json" || n="dosya listesi"; [ -z "$n" ] && { echo "doğrulandı: $1"; return 0; }; sleep 2; done; echo "doğrulanamadı: $1 ($n)"; return 1; }
 [ "$SONUC" = 0 ] && { dogru "http://127.0.0.1:$PORT" || SONUC=1; }; [ "$SONUC" = 0 ] && [ -n "$ALAN" ] && { dogru "https://$ALAN" || SONUC=1; }
 VERI1="$(ozet)"; [ "$(echo "$VERI1" | head -1)" -ge "$(echo "$VERI0" | head -1)" ] || { echo "UYARI: hesap ya da kayıt dosyası sayısı azaldı ($VERI0 → $VERI1)"; SONUC=1; }
 if [ "$SONUC" != 0 ]; then
