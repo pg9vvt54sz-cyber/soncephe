@@ -17,7 +17,7 @@ export const TUM = [...ON, ...TEK, ...Object.entries(CESIT).flatMap(([k, n]) => 
 const grupBul = n => /^(ad_|su_|ekipman|surun|zipla|inis|tirman|nefes)/.test(n) ? 'adim' : /motor|^siper_|^fren|^arac_|^araba_|^yol_|^turbo|korna|^carpma$/.test(n) ? 'arac' : /ortam|ruzgar|yagmur|uzak_savas|yanma|gurultu|kapi_|kopek/.test(n) ? 'ortam' : /^ui_|esya_al|uyari|yardim/.test(n) ? 'ui' : 'silah';
 // öncelik: sınır dolunca önemsiz ses çalınmaz (3: hep çalar)
 // (118) ses ayarı: kutusu kapalı olan ses 0'dır; "Efektler" silah, ayak, araç ve çevreyi birlikte kısar. Sayfası: genel118.js
-export const KUTU = { vol: 'aVol', efVol: 'aEf', uiVol: 'aUi', muzikVol: 'aMz', sesDuzey: 'aKs' }, sesV = (S, k) => S[KUTU[k]] === false ? 0 : S[k] ?? 1; const EFEKT = { silah: 1, adim: 1, arac: 1, ortam: 1 };
+export const KUTU = { vol: 'aVol', efVol: 'aEf', uiVol: 'aUi', muzikVol: 'aMz', sesDuzey: 'aKs', sfxVol: 'aSilah', aracVol: 'aArac', adimVol: 'aAdim', ambVol: 'aCevre' }, sesV = (S, k) => S[KUTU[k]] === false ? 0 : S[k] ?? 1; const EFEKT = { silah: 1, adim: 1, arac: 1, ortam: 1 };
 const ONEM = n => /^(ates_|canakkale_|patlama|uyari|siren|fuze|havan|obus|ilk_yardim|yardim_et|bos_tetik|sarjor|mermi)/.test(n) ? 3 : /^(ad_|motor|carpma)/.test(n) ? 2 : 1;
 const r = (a, b) => a + Math.random() * (b - a);
 export function seslerKur(C) { // C: settings, camera, V3, TEL, engel(p, q) → duvar var mı, icerde(x, z) → bina içi mi
