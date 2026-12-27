@@ -3,3 +3,5 @@
 #bolgeT,.dar #bolgeT,#bolgeT.darl{margin-top:3px}
 #bolgeT .bC{width:62%;margin:0 auto;border-radius:2px;overflow:visible}#bolgeT .bC::after{width:3px}
 #bolgeT .bT{margin:1px auto 0;padding:0 8px 0 6px;border-radius:9px}
+/* (103) Ali yayayken: eski joystick ve olmayan duruşların düğmeleri görünmez (yeni joystick ikinci aşamada) */
+body:not(.editing) #hud.ali103 :is(#joy,#bKos,#bCrouch,#bProne){display:none!important}

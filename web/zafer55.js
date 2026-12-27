@@ -40,7 +40,7 @@ export function zaferKur(C) { // C: $, THREE, scene, camera, Rig, CLIPS(), karMo
     const kal = .34 + .42 * ss(.25, 1.05, t), in_ = Math.min(1, Math.max(0, (t - 1.22) / (VUR - 1.22))), y = t < VUR ? kar(kal, 0, in_ * in_) : 0, tl = t < VUR ? .20 * (1 - in_ * .9) * (1 - .3 * ss(.2, 1, t)) : 0, tit = t > VUR ? Math.exp(-(t - VUR) * 5) * Math.sin((t - VUR) * 38) * .022 : 0; alp.position.y = y; alp.rotation.set(tl + tit, 0, tit * .6);
     const w = direk.userData.ruz; if (w) w.rotation.y = -.55 + Math.sin(t * .55) * .16; direk.updateMatrixWorld(true);
     if (!vurdu && t >= VUR) { vurdu = 1; _a.set(O.x, O.y + .12, O.z); C.duman?.(_a.clone(), .5); C.play?.('inis_sert', null, .9, .8); C.play?.('carpma_toprak', null, .8, .8); ses = C.SESLER?.cal('canakkale_turku', null, 1, 1, 120, { grup: 'muzik' }) || null; el?.classList.add('yaz'); }
-    K.forEach((k, i) => { const r = k.r, B = r.bones, dik = i === 0; r.legYaw = 0;
+    K.forEach((k, i) => { const r = k.r, B = r.bones, dik = i === 0; r.legYaw = 0; if (r.sade) return;
       if (dik) { const cok = t > 1.12 && t < 1.95; if (cok && r.curName !== 'Crouch_Idle') r.play('Crouch_Idle', .42); else if (!cok && t >= 1.95 && r.curName === 'Crouch_Idle') r.play('Idle', .55); }
       const bas = SELAM + i * .10 + (dik ? .35 : 0); if (!k.sel && t > bas && t < BIT && r.curName !== 'Asker_Selami' && r.clips.Asker_Selami) { r.play('Asker_Selami', .25, 1, true); k.sel = 1; }
       if (k.sel && r.cur) { const e = BIT - 1.05; if (t < e && r.cur.time > 1.0) { r.cur.time = 1.0; r.cur.timeScale = 0; } else if (t >= e && r.cur.timeScale === 0) r.cur.timeScale = 1; if (t > BIT + .4) { k.sel = 0; r.play('Idle', .5); } }
