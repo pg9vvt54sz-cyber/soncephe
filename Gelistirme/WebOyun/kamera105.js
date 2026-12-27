@@ -1,0 +1,54 @@
+// SON CEPHE – (105) Ali'nin üçüncü şahıs kamerası. Eski kameradan (updateCamera'nın 3. şahıs bölümü) bağımsızdır; three.js bilmez, yalnız sayı üretir, tek başına denenebilir.
+// Yörünge açısı, omuz kaydırma, engelde yaklaşıp açılınca uzaklaşma hh-hang/three-player-controller 0.6.3 CameraSystem'den uyarlandı (MIT, © 2026 屈航; tam metin
+// hareketMotoru.js sonunda). Farkı: kaynakta kare başına sabit oranlı yumuşatma ve tek ışın vardır; burada dönüş hiç yumuşatılmaz, uzaklaşma saniyeye bağlıdır,
+// çarpışma kameranın kendi genişliğiyle ölçülür, omuz da ayrıca denetlenir.
+export const KAMERA = Object.freeze({
+  uzak: 2.85, omuz: .56, ust: .3,      // m: arkaya, yana, yukarı
+  goz: 1.66, gozYat: .7, tabanY: 1.15, // m: dönülen noktanın yüksekliği (ayakta, yaralı/ölü), başın üstü boş mu diye bakılan başlangıç
+  asagi: -1.15, yukari: 1,             // rad: dikey sınır (-66° / +57°)
+  dikey: .85,                          // dikey hassasiyetin yataya oranı
+  yakinAsagi: .25,                     // aşağı bakarken kamera bu oranda yaklaşır
+  pay: .2, enX: .17, enY: .13,         // m: yüzeye bırakılan boşluk, yakın düzlemin yarı eni ve boyu
+  acil: 9, yanAcil: 11,                // 1/sn: engel kalkınca uzaklaşma, omuza geri açılma
+  omuzHiz: 12, gozHiz: 11, havaHiz: 5, // 1/sn: omuz değişimi, yatma/kalkma, paraşüte geçiş
+  donus: 15, donusEn: 2.2,             // serbest bakış bırakılınca: 1/sn ve en az rad/sn
+  gizle: .4, goster: .5,               // m: kamera gövdenin içine girince gövde çizilmez
+});
+const K = KAMERA, sar = a => Math.atan2(Math.sin(a), Math.cos(a)), sin = (v, a, b) => v < a ? a : v > b ? b : v, yum = (h, dt) => 1 - Math.exp(-h * dt);
+
+// D: { isin(o, d, en) → ilk engelin uzaklığı, kat?(a, b) → a'dan b'ye giderken kesilen döşemeye kadar oran (0-1), zemin(x, z, y) → altındaki yer }
+export function kamera105(D) {
+  const O = { x: 0, y: 0, z: 0 }, Y = { x: 0, y: 0, z: 0 }, A = { x: 0, y: 0, z: 0 }, B = { x: 0, y: 0, z: 0 }, C = { x: 0, y: 0, z: 0 };
+  const S = { poz: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, asil: { x: 0, y: 0, z: 0 }, gizli: false, d: K.uzak, serbest: false, gy: 0, gp: 0, tut: false };
+  let om = null, goz = null, hava = 0; const s1 = { k: 1, y: 1 }, s0 = { k: 1, y: 1 };
+  S.sifirla = () => { om = goz = null; hava = 0; s1.k = s1.y = s0.k = s0.y = 1; S.tut = S.serbest = false; S.gy = S.gp = 0; S.gizli = false; };
+  // ---- girdi: her dokunuş aynı anda ve tam uygulanır (piksel başına açı; kare hızıyla ilgisi yoktur)
+  S.bak = (p, yaw, pitch) => { p.yaw += yaw; p.pitch = sin(p.pitch + pitch * K.dikey, K.asagi, K.yukari); };
+  S.serbestBak = (yaw, pitch, egim) => { S.gy += yaw; S.gp = sin(egim + S.gp + pitch * K.dikey, K.asagi, K.yukari) - egim; };
+  S.birak = () => { S.tut = false; S.gy = sar(S.gy); }; // kısa yoldan döner
+
+  const isin = (o, dx, dy, dz, en) => { Y.x = dx; Y.y = dy; Y.z = dz; return D.isin(o, Y, en); };
+  // açıya göre yer. s: engel durumunun hafızası (k: arkaya açıklık oranı, y: omuza açıklık oranı)
+  function yerles(yaw, pitch, g, s, dt, c) {
+    const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch), fx = -sy * cp, fy = sp, fz = -cy * cp, rx = cy, rz = -sy, ux = sy * sp, uy = cp, uz = cy * sp;
+    // baş üstü: alçak tavanda dönülen nokta iner
+    A.x = g.x; A.z = g.z; A.y = g.y + goz; if (goz > K.tabanY) { O.x = g.x; O.z = g.z; O.y = g.y + K.tabanY; const h = goz - K.tabanY + .1, t = isin(O, 0, 1, 0, h + K.pay); A.y = Math.min(A.y, O.y + Math.max(0, t - K.pay)); }
+    // omuz
+    const gec = 1 - .6 * g.gec, yan = K.omuz * om * gec * (1 - hava), ust = (K.ust + .28 * sin((-pitch - .2) / .6, 0, 1) * (1 - g.gec)) * (1 - hava) + hava * 1.15, bx = rx * yan, by = ust, bz = rz * yan, bl = Math.hypot(bx, by, bz);
+    let b = 1; if (bl > .01) { const t = isin(A, bx / bl, by / bl, bz / bl, bl + K.pay); b = Math.max(0, Math.min(1, (t - K.pay) / bl)); } s.y = b < s.y ? b : s.y + (b - s.y) * yum(K.yanAcil, dt); if (b - s.y < .002) s.y = b;
+    B.x = A.x + bx * s.y; B.y = A.y + by * s.y; B.z = A.z + bz * s.y;
+    // arka: ortadan ve yakın düzlemin dört köşesinden
+    const uzak = (K.uzak * g.uzak * (1 - K.yakinAsagi * sin((-pitch - .2) / .6, 0, 1) * (1 - g.gec)) - g.geri) * (1 - .72 * Math.min(1, g.gec / .6)) * (1 - hava) + hava * g.havaUzak; let t = isin(B, -fx, -fy, -fz, uzak + K.pay);
+    for (let i = 0; i < 4; i++) { const a = i & 1 ? K.enX : -K.enX, e = i & 2 ? K.enY : -K.enY; O.x = B.x + rx * a + ux * e; O.y = B.y + uy * e; O.z = B.z + rz * a + uz * e; t = Math.min(t, isin(O, -fx, -fy, -fz, uzak + K.pay)); }
+    let k = Math.max(0, Math.min(uzak, t - K.pay)) / uzak; if (D.kat) { C.x = B.x - fx * uzak * k; C.y = B.y - fy * uzak * k; C.z = B.z - fz * uzak * k; k *= D.kat(B, C); }
+    s.k = k < s.k ? k : s.k + (k - s.k) * yum(K.acil, dt); if (k - s.k < .002) s.k = k; const d = uzak * s.k; // engelde hemen yaklaşır, açılınca yumuşak uzaklaşır
+    c.x = B.x - fx * d; c.y = B.y - fy * d; c.z = B.z - fz * d; const z = D.zemin(c.x, c.z, c.y) + K.pay; if (c.y < z) c.y = z; return d;
+  }
+  // g: { x, y, z: ayak, yaw, pitch, omuz: ±1, uzak: ayar oranı, gec: nişana geçiş 0-1, geri: tepme (m), yat, hava: 0/1, havaUzak }
+  S.kare = (g, dt) => { const gw = g.yat ? K.gozYat : K.goz; goz = goz === null ? gw : goz + (gw - goz) * yum(K.gozHiz, dt); om = om === null ? g.omuz : om + (g.omuz - om) * yum(K.omuzHiz, dt); if (Math.abs(g.omuz - om) < .001) om = g.omuz; hava += (g.hava - hava) * yum(K.havaHiz, dt); if (Math.abs(g.hava - hava) < .001) hava = g.hava;
+    if (!S.tut && (S.gy || S.gp)) { const u = Math.hypot(S.gy, S.gp), a = Math.min(u, Math.max(u * yum(K.donus, dt), K.donusEn * dt)), o = u - a < .002 ? 0 : 1 - a / u; S.gy *= o; S.gp *= o; }
+    const sb = !!(S.gy || S.gp); if (sb && !S.serbest) { s0.k = s1.k; s0.y = s1.y; } S.serbest = sb; S.yaw = g.yaw + S.gy; S.pitch = g.pitch + S.gp;
+    S.d = yerles(S.yaw, S.pitch, g, s1, dt, S.poz); if (sb) yerles(g.yaw, g.pitch, g, s0, dt, S.asil); else { S.asil.x = S.poz.x; S.asil.y = S.poz.y; S.asil.z = S.poz.z; } // asil: nişan ve mermi hep buradan
+    const e = Math.hypot(S.poz.x - g.x, S.poz.z - g.z), ic = S.poz.y > g.y - .1 && S.poz.y < g.y + goz + .35; S.gizli = ic && e < (S.gizli ? K.goster : K.gizle); return S; };
+  return S;
+}
