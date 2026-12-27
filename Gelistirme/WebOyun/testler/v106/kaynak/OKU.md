@@ -1,4 +1,4 @@
-# Ali'nin hareketleri nasıl üretildi (106, 107, 108, 109, 110)
+# Ali'nin hareketleri nasıl üretildi (106–112)
 Ham kayıtlar depoda değildir; şu adreslerden iner ve bu klasöre açılır:
 - `accad/` : ACCAD Open Motion Project, The Ohio State University (Male1, Male2, Female1, sprint BVH) · CC-BY 3.0
 - `emm/` : Environment-aware Motion Matching veri kümesi, Ponton, Andrews, Andújar ve Pelechano, zenodo.org/records/17220516 · CC-BY 4.0
@@ -40,3 +40,14 @@ Denetim: `../../v110/zip110.cjs` (25 davranış ve zorlamalar), `oyun110.cjs` (o
 - Gerçek kayıt, CMU (ticari kullanım serbest): `Kenar` (kenara el basıp diz üstünden doğrulma); oyunda 51'den beri vardı.
 - **Üretilmiş (kaydı yoktur):** asılı durma ve kendini çekme, ayakların duvara basması, tek elle destek, pencerede eğilme, alçak çıkışta adım. Kalça yolu ile iki kemikli IK'dan çıkar.
 Denetim: `../../v111/tir111.cjs` a–e (25 davranış ve zorlamalar; `DOK=1 IZ='High Climb'` kare kare döker, son değişken resim klasörüdür), `oyun111.cjs` a–e (oyun içi, dokunuşla; Çanakkale kayaları), `mac111.cjs` (iki oyuncu).
+
+## Silahlı hareket (112, `aliSilah.js`)
+Yeni klip yoktur. Bacaklar 106–111'in kliplerinden gelir; silah ve üst gövde her karede klibin üstüne kurulur.
+- Gerçek kayıttan ölçülen duruş: Environment-aware Motion Matching `weapon` (CC-BY 4.0, iki elle silah taşıyan oyuncu). Silahın alçak hazır, nişan ve çömelme açıları, köprücük ve dirsek yönü bu kayıttan okunur. Kaydın bacakları kullanılmadı.
+- **Üretilmiş (kaydı yoktur):** silahlı sekiz yönün üst gövdesi, silahlı sürünme, tabancayla depar, sırta alma ve sırttan çekme yayı. İki kemikli IK, omuz çukuru ve silahın kendi tutma noktaları (`EL`) ile çözülür.
+- Tutuş profilleri `TUTUS`: taarruz, keskin, smg, pompali, agir, fuze, hafif, tabanca.
+- 11. aşama için hazır alanlar (`rig.anim.S`): `egim` (bakış eğimi), `sag`/`sol` (el ağırlıkları), `hata` (IK hatası), `nis` (nişan ağırlığı).
+- Silahlıyken ve depar yokken gövde bakış yönünde kalır (`ali103.js`, `silahli`); hız her yönde aynıdır. Geri ve yan koşu kaydında kalçanın ileri geri savrulması azaltıldı (`aliAnim.js`, geri ×0,5 ve 3 cm alçak, yan ×0,6); ayak basışları aynıdır.
+- Sürünürken silahı taşıyan sağ dirsek yere basıp çekmez, gövdeyle ilerler; iki diz ve sol dirsek basar.
+- Ticari kullanıma açık, eksiksiz ve ücretsiz bir silahlı kayıt takımı bulunamadı. Bandai Namco veri kümesi ticari değildir, kullanılmadı.
+Denetim: `../../v112/sil112.cjs` a–g [silah], `silah112.cjs` 0–3 (14 silah), `oyun112.cjs` a–c (oyun içi, dokunuşla), `mac112.cjs` (iki oyuncu).
