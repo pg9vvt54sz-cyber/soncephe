@@ -132,7 +132,7 @@ export function sayfalarKur(C) {
   // ---------------------------------------------------------------- ayarlar
   function ayarlar() { const A = C.ayar, once = q('.ayGov')?.scrollTop || 0, ayni = S.acik === 'set' && S.ayTab === A.sekme(); S.ayTab = A.sekme();
     kabuk('set', 'AYARLAR', C.macta() ? '<button id="giveUp">MAÇTAN ÇIK</button>' : '', `<nav class="ayNav kay">${A.TABS.map(([k, n]) => `<button data-tab="${k}" class="${A.sekme() === k ? 'on' : ''}">${n}</button>`).join('')}</nav><div class="ayGov kay" id="ayGov">${A.html()}</div>`);
-    for (const b of qa('[data-tab]')) b.onclick = () => { A.sec(b.dataset.tab); ayarlar(); }; A.bagla(q('#ayGov'), ayarlar); if (ayni) q('.ayGov').scrollTop = once; q('#giveUp')?.addEventListener('click', () => { kapat(); C.birak(); }); }
+    for (const b of qa('[data-tab]')) b.onclick = () => { if (!A.sec(b.dataset.tab)) ayarlar(); }; A.bagla(q('#ayGov'), ayarlar); if (ayni) q('.ayGov').scrollTop = once; q('#giveUp')?.addEventListener('click', () => { kapat(); C.birak(); }); }
   const PROF = profil50Kur(C, { S, q, qa, el, kabuk, kapat, bak, envanter, karakter, ayarlar, gecmis, kademeler, adYaz, profil: () => AC2('prof'), FOTO, BAS, ps, takD, baska, birak: baskaBirak, ucAc: () => AC2('uc') });
   // önizleme: tek parmak çevirir, iki parmak / tekerlek yakınlaştırır
   const P = new Map(); let ara0 = 0; C.canvas.addEventListener('pointerdown', e => { if (S.acik && document.body.classList.contains('onizle')) { P.set(e.pointerId, nok(e)); ara0 = 0; } });

@@ -195,7 +195,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;tou
 .dar .mmInfo em{display:none}@media (max-width:760px){.dar .compass{left:calc(50% + 24px)}}
 body:not(.gece):not(.editing) #bNvg:not(.on){display:none}
 .ws{opacity:1}.ws:not(.sel) .fm,.ws:not(.sel) .wp img,.ws:not(.sel) small{opacity:.75}.ws .wp,.qs{background:rgba(13,16,20,.5)}.ws .fm{background:rgba(13,16,20,.5)}
-#loadHata{display:none;gap:12px}#load.hata #loadHata{display:flex}#loadHata button{min-width:150px;height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(20,24,28,.8);color:#fff;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.04em}#loadHata #loadBtn{background:#e8b23a;color:#15120a;border-color:#e8b23a}#loadTxt{max-width:min(640px,86vw);text-align:center}
+#load.perde{z-index:9000}#loadHata{display:none;gap:12px}#load.hata #loadHata{display:flex}#loadHata button{min-width:150px;height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(20,24,28,.8);color:#fff;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.04em}#loadHata #loadBtn{background:#e8b23a;color:#15120a;border-color:#e8b23a}#loadTxt{max-width:min(640px,86vw);text-align:center}
 .ws.bos .fm,.ws.bos small{visibility:hidden}.ws.bos .wp::after{content:'Boş';position:absolute;inset:0;display:grid;place-items:center;font:600 13px 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.55)}
 
 /* v22 hesap */

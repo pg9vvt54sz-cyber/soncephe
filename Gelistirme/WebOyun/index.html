@@ -323,7 +323,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="ib p serbest" id="yazB" aria-label="Mesaj yaz"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h36v24H22l-9 8v-8H6z"/><path d="M15 18h18M15 25h11"/></svg><em></em></button>
   <div class="feed" id="feed"></div>
   <div class="vig" id="vig"></div>
-  <div class="xh" id="xh"><i></i><i></i><i></i><i></i></div><div class="hit" id="hit"></div><div class="vurM" id="vurM"></div>
+  <div id="duvX"></div><div class="xh" id="xh"><i></i><i></i><i></i><i></i></div><div class="hit" id="hit"></div><div class="vurM" id="vurM"></div>
   <div class="msg" id="msg"></div><div id="aldin"></div>
   <div class="pick" id="pick"></div>
   <button class="qs p" id="sMed" aria-label="İyileştir" style="--c:-128px"><i class="ic hi" style="--i:1;--j:2"></i><small id="aMed">2</small></button>
@@ -339,7 +339,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="tb tc p sg" id="bLeanL" aria-label="Sola eğil" style="--sz:38px;--x:210px;--y:196px"><i class="ic hi flip" style="--i:0;--j:1"></i></button>
   <button class="tb tc p sg" id="bLeanR" aria-label="Sağa eğil" style="--sz:38px;--x:210px;--y:150px"><i class="ic hi" style="--i:0;--j:1"></i></button>
   <button class="tb tc p sg" id="bDur" aria-label="Dürbün değiştir" style="--sz:40px;--x:174px;--y:240px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M5 12h9v12H5zM34 9h9v18h-9zM14 14h20v8H14zM20 14v-4h7v4M18 22v6M30 22v6M15 28h18"/></svg><b>1x</b></button>
-  <button class="tb tc p sg yok" id="bYan" aria-label="Yan nişangâh" style="--sz:34px;--x:131px;--y:244px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="22" height="22" rx="6" transform="rotate(45 24 24)" stroke-width="3"/><path d="M17 29l7-8 7 8" stroke-width="3"/><path d="M8 40l7-7" stroke-width="4"/></svg></button>
+  <button class="tb tc p sg yok" id="bYan" aria-label="Yan nişangâh" style="--sz:34px;--x:175px;--y:233px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="22" height="22" rx="6" transform="rotate(45 24 24)" stroke-width="3"/><path d="M17 29l7-8 7 8" stroke-width="3"/><path d="M8 40l7-7" stroke-width="4"/></svg></button>
   <button class="tb tc p sg" id="bBag" aria-label="Çanta" style="--sz:38px;--x:92px;--y:219px"><i class="ic hi" style="--i:2;--j:2"></i></button>
   <button class="tb tc p sg" id="bJump" aria-label="Zıpla / tırman" style="--sz:44px;--x:35px;--y:196px"><i class="ic hi" style="--i:1;--j:0"></i></button>
   <button class="tb tc p sg" id="bCrouch" aria-label="Eğil" style="--sz:44px;--x:84px;--y:170px"><i class="ic hi" style="--i:2;--j:0"></i></button>
@@ -373,7 +373,9 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <div id="hudEd"><div class="edUst"><i class="edTut" id="edTut" aria-label="Paneli taşı">⠿</i><button id="edArac" hidden>ARAÇ DÜZENİ</button><button id="edReset">SIFIRLA</button><button class="gold" id="edSave">KAYDET</button></div>
   <div class="edAlt" id="edAlt"><div class="edOk"><b id="edName">Bir butona dokun</b><button id="edGiz">GİZLE</button></div>
     <label>Boyut<button data-kd="s,-1">−</button><input type="range" id="edSize" min="0.5" max="2" step="0.05" value="1"><button data-kd="s,1">+</button><b id="edSizeV">100%</b></label>
-    <label>Saydamlık<button data-kd="a,-1">−</button><input type="range" id="edAlpha" min="0.15" max="1" step="0.05" value="0.85"><button data-kd="a,1">+</button><b id="edAlphaV">85%</b></label></div></div>
+    <label>Saydamlık<button data-kd="a,-1">−</button><input type="range" id="edAlpha" min="0.15" max="1" step="0.05" value="0.85"><button data-kd="a,1">+</button><b id="edAlphaV">85%</b></label>
+    <div class="edKod"><button id="edYed">YEDEKTEN YÜKLE</button><button id="edKop">KODU KOPYALA</button><button id="edKodB">KOD YÜKLE</button></div>
+    <div class="edKod" id="edKodG" hidden><input id="edKodI" placeholder="Kodu buraya yapıştır" aria-label="Buton kodu" maxlength="1200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="gold" id="edKodT">TAMAM</button></div></div></div>
 
 <div id="sisPerde"></div><div id="etiketler"></div><div id="geri"></div><div id="irt"><b id="irtM"></b><i></i><small id="irtK"></small></div><div id="izleP"></div><div id="karart"></div>
 <div id="fullmap"><section id="fmP" aria-label="Harita">

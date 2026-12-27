@@ -7,10 +7,10 @@ const { PI } = Math, kuzey = PI;
 // [ad, x, z, yön] – yön: (sin, cos) ileri; π kuzeye bakar
 export const ARAC_YER = [
   // her araçtan bir tane: desenleri (görünümleri) araca binince mini haritanın yanındaki düğmeden denenir (aracsec.js)
-  ...['Toros', 'Taksi', 'HiperAraba', 'Uaz', 'Motosiklet'].map((a, i) => [a, -28 + i * 14, 98, kuzey]),
+  ...['Toros', 'Taksi', 'Uaz', 'Motosiklet'].map((a, i) => [a, -28 + i * 14, 98, kuzey]),
   ...['ZirhliArac', 'SiperTanki', 'SiperTankiMG', 'AskeriKamyon'].map((a, i) => [a, -30 + i * 18, 126, kuzey]),
   ['Helikopter', 62, 112, kuzey], ['SavasUcagi', -150, 170, kuzey]];
-export const ek = ['Toros', 'HiperAraba', 'Uaz', 'Motosiklet', 'ZirhliArac', 'SiperTanki', 'ZirhliPaletli', 'AskeriKamyon', 'Helikopter', 'SavasJeti', 'Fuzeatar']; // öteki desenlerin modeli seçilince yüklenir
+export const ek = ['Toros', 'Uaz', 'Motosiklet', 'ZirhliArac', 'SiperTanki', 'ZirhliPaletli', 'AskeriKamyon', 'Helikopter', 'SavasJeti', 'Fuzeatar']; // öteki desenlerin modeli seçilince yüklenir
 // masadaki eşya: [tür, x, y, z, dönüş]
 export const MASA = [];
 const SILAH = ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'Uzi', 'UMP', 'R870', 'Kar98', 'M24', 'AWM', 'M1911', 'Fuzeatar']; SILAH.forEach((g, i) => MASA.push(['w_' + g, -10.4 + i * 1.6, MY, 54, PI / 2]));
