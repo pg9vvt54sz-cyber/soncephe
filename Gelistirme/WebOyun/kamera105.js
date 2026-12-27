@@ -4,7 +4,7 @@
 // çarpışma kameranın kendi genişliğiyle ölçülür, omuz da ayrıca denetlenir.
 export const KAMERA = Object.freeze({
   uzak: 2.85, omuz: .56, ust: .3,      // m: arkaya, yana, yukarı
-  goz: 1.66, gozYat: .7, tabanY: 1.15, // m: dönülen noktanın yüksekliği (ayakta, yaralı/ölü), başın üstü boş mu diye bakılan başlangıç
+  goz: 1.66, gozComel: 1.18, gozYat: .7, tabanY: 1.15, // m: dönülen noktanın yüksekliği (ayakta, çömelik, yaralı/ölü), başın üstü boş mu diye bakılan başlangıç
   asagi: -1.15, yukari: 1,             // rad: dikey sınır (-66° / +57°)
   dikey: .85,                          // dikey hassasiyetin yataya oranı
   yakinAsagi: .25,                     // aşağı bakarken kamera bu oranda yaklaşır
@@ -44,8 +44,8 @@ export function kamera105(D) {
     s.k = k < s.k ? k : s.k + (k - s.k) * yum(K.acil, dt); if (k - s.k < .002) s.k = k; const d = uzak * s.k; // engelde hemen yaklaşır, açılınca yumuşak uzaklaşır
     c.x = B.x - fx * d; c.y = B.y - fy * d; c.z = B.z - fz * d; const z = D.zemin(c.x, c.z, c.y) + K.pay; if (c.y < z) c.y = z; return d;
   }
-  // g: { x, y, z: ayak, yaw, pitch, omuz: ±1, uzak: ayar oranı, gec: nişana geçiş 0-1, geri: tepme (m), yat, hava: 0/1, havaUzak }
-  S.kare = (g, dt) => { const gw = g.yat ? K.gozYat : K.goz; goz = goz === null ? gw : goz + (gw - goz) * yum(K.gozHiz, dt); om = om === null ? g.omuz : om + (g.omuz - om) * yum(K.omuzHiz, dt); if (Math.abs(g.omuz - om) < .001) om = g.omuz; hava += (g.hava - hava) * yum(K.havaHiz, dt); if (Math.abs(g.hava - hava) < .001) hava = g.hava;
+  // g: { x, y, z: ayak, yaw, pitch, omuz: ±1, uzak: ayar oranı, gec: nişana geçiş 0-1, geri: tepme (m), comel: çömelme miktarı 0-1 (gövdeyle birlikte, sıçramasız), yat, hava: 0/1, havaUzak }
+  S.kare = (g, dt) => { const gw = g.yat ? K.gozYat : K.goz - (K.goz - K.gozComel) * (g.comel || 0); goz = goz === null ? gw : goz + (gw - goz) * yum(K.gozHiz, dt); om = om === null ? g.omuz : om + (g.omuz - om) * yum(K.omuzHiz, dt); if (Math.abs(g.omuz - om) < .001) om = g.omuz; hava += (g.hava - hava) * yum(K.havaHiz, dt); if (Math.abs(g.hava - hava) < .001) hava = g.hava;
     if (!S.tut && (S.gy || S.gp)) { const u = Math.hypot(S.gy, S.gp), a = Math.min(u, Math.max(u * yum(K.donus, dt), K.donusEn * dt)), o = u - a < .002 ? 0 : 1 - a / u; S.gy *= o; S.gp *= o; }
     const sb = !!(S.gy || S.gp); if (sb && !S.serbest) { s0.k = s1.k; s0.y = s1.y; } S.serbest = sb; S.yaw = g.yaw + S.gy; S.pitch = g.pitch + S.gp;
     S.d = yerles(S.yaw, S.pitch, g, s1, dt, S.poz); if (sb) yerles(g.yaw, g.pitch, g, s0, dt, S.asil); else { S.asil.x = S.poz.x; S.asil.y = S.poz.y; S.asil.z = S.poz.z; } // asil: nişan ve mermi hep buradan
