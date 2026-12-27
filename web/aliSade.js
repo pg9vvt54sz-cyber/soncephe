@@ -1,6 +1,7 @@
 // SON CEPHE – (103, 106) Ali'nin gövdesi: model, iskelet, yüz ve kıyafet olduğu gibi çizilir. Eski klip, geçiş ve silah duruşu kodu çalışmaz; iskeleti yalnız aliAnim.js (normal
 // hareketler) oynatır. Silahlı duruş (112) aliSilah.js'tedir: bu iskeletin üstüne üst gövde katmanı olarak eklenir. Oyun durumunun adı (curName) ağ ve isabet bilgisi için tutulur.
 import * as THREE from './lib/three.module.js';
+import { katman } from './aliKatman.js'; // (113) alt ve üst gövde katmanlarının önceliği, el ve ayak IK ağırlığı
 import { yatanSilah } from './kavrama.js';
 import { animKur, animKare } from './aliAnim.js';
 import { yatKare, yatBirak } from './aliYat.js'; // (109) yere yatma ve sürünme
@@ -12,15 +13,15 @@ const YAT = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), 
 
 export function sadeKur(rig) { rig.sade = true; rig.clips = KLIPSIZ; rig.sadeM = { y: rig.model.position.y, z: rig.model.position.z, q: rig.model.quaternion.clone(), iz: '', gor: 0, nm: 0 }; animKur(rig);
   // lobi, vitrin ve sahneler: oyun karesi sürmüyorsa bekleme hareketi oynar
-  rig.mixer = Object.freeze({ update(dt) { if (performance.now() - (rig.anim.kare || -1e9) > 400) { _o.yerde = true; _o.hedef = 0; _o.sabit = true; _o.comel = false; _o.zemin = null; _o.ince = false; _o.el = false; _o.yatik = false; yatBirak(rig); zipBirak(rig); tirBirak(rig); animKare(rig, dt, _o); silahli(rig, dt, true); sadeSilah(rig); } }, stopAllAction() {} }); rig.mixer.update(.02); }
+  rig.mixer = Object.freeze({ update(dt) { if (performance.now() - (rig.anim.kare || -1e9) > 400) { _o.yerde = true; _o.hedef = 0; _o.sabit = true; _o.comel = false; _o.zemin = null; _o.ince = false; _o.det = 0; _o.el = false; _o.yatik = false; katman(rig, dt, _o, null); yatBirak(rig); zipBirak(rig); tirBirak(rig); animKare(rig, dt, _o); silahli(rig, dt, true); sadeSilah(rig); } }, stopAllAction() {} }); rig.mixer.update(.02); }
 const _so = { el: false, sabit: false, tirman: false, sirt: null }, _sm = new THREE.Matrix4();
 function silahli(rig, dt, sabit) { const T = rig.T, B = rig.anim.silB, s = T?.sil[T.ad]; _so.el = elde(rig) && !rig.sadeYat; _so.sabit = sabit; _so.tirman = tirMi(rig); _so.sirt = null; if (s && (!s.bag || s.baga === undefined)) sirtaTak(rig, B); if (s?.bag) _so.sirt = _sm.multiplyMatrices(s.baga, s.bag); silKare(rig, dt, _so); }
 const elde = rig => !tirMi(rig) && !!(rig.T?.sil[rig.T.ad] && !rig.holstered && !rig.yok && !rig.silahGizli);
 
 // yat: yaralı ya da ölü gövde yere uzanır (yalnız modelin kökü çevrilir) · arac: araçta oturuş hareketi olmadığı için gövde çizilmez · gor: basamakta görüntünün yumuşaması (m)
 // dt, yerde, hedef, sabit, comel, zemin, ince: aliAnim.js · yatik, bas: aliYat.js · vy, hazir: aliZip.js · tir: aliTir.js (tırmanırken silah sırta gider, bitince ele döner)
-export function sadePoz(rig, { yat = false, arac = false, gor = 0, dt = 0, yerde = true, hedef, sabit = false, comel = false, zemin = null, ince = true, yatik = false, bas = 0, vy, hazir = 0, tir = null } = {}) { const M = rig.sadeM, m = rig.model; m.visible = !arac; rig.sadeYat = yat || arac; M.gor = gor;
-  if (dt > 0) { rig.anim.kare = performance.now(); _o.yerde = yerde; _o.hedef = hedef; _o.sabit = sabit || yat || arac; _o.comel = comel; _o.zemin = yat ? null : zemin; _o.ince = ince; _o.el = false; _o.yatik = yatik; _o.bas = bas; _o.vy = vy; _o.hazir = hazir; _o.tir = tir; if (_o.sabit) { yatBirak(rig); zipBirak(rig); tirBirak(rig); } if (!_o.sabit && yatKare(rig, dt, _o)) zipBirak(rig); else { animKare(rig, dt, _o); if (!_o.sabit) { zipKare(rig, dt, _o); tirKare(rig, dt, tir); } } silahli(rig, dt, _o.sabit); }
+export function sadePoz(rig, { yat = false, arac = false, gor = 0, dt = 0, yerde = true, hedef, sabit = false, comel = false, zemin = null, ince = true, det, yatik = false, bas = 0, vy, hazir = 0, tir = null } = {}) { const M = rig.sadeM, m = rig.model; m.visible = !arac; rig.sadeYat = yat || arac; M.gor = gor;
+  if (dt > 0) { rig.anim.kare = performance.now(); _o.yerde = yerde; _o.hedef = hedef; _o.sabit = sabit || yat || arac; _o.comel = comel; _o.zemin = yat ? null : zemin; _o.ince = ince; _o.el = false; _o.yatik = yatik; _o.bas = bas; _o.vy = vy; _o.hazir = hazir; _o.tir = tir; _o.det = det; _o.gorY = gor * rig.root.scale.y; katman(rig, dt, _o, tir || tirMi(rig)); if (_o.sabit) { yatBirak(rig); zipBirak(rig); tirBirak(rig); } if (!_o.sabit && yatKare(rig, dt, _o)) zipBirak(rig); else { animKare(rig, dt, _o); if (!_o.sabit) { zipKare(rig, dt, _o); tirKare(rig, dt, tir); } } silahli(rig, dt, _o.sabit); }
   if (yat) { m.quaternion.copy(YAT).multiply(M.q); m.position.y = .16; m.position.z = M.z + .9; } else { m.quaternion.copy(M.q); m.position.y = M.y + gor; m.position.z = M.z; } sadeSilah(rig, dt); }
 
 // sırttaki ve kılıftaki yerler bir kez ölçülür (düz duran gövdede), sonra göğsü ve kalçayı izler
