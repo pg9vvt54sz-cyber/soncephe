@@ -18,7 +18,10 @@ for k in "$IC" "$DIS"; do if ss -ltnH "sport = :$k" | grep -q . && ! { [ "$k" = 
 echo "Dosyalar hazırlanıyor…"
 YENI="$HEDEF.yeni"; rm -rf "$YENI"; mkdir -p "$YENI"; git archive "$REV" sunucu web | tar -x -C "$YENI"
 rm -rf "$YENI/sunucu/veri" "$YENI/sunucu/node_modules"; cp -a "$CANLI/sunucu/node_modules" "$YENI/sunucu/node_modules"
+<<<<<<< HEAD
 printf '\nwindow.SC_DENEME = 1; // yalnız test sürümü: geçici yön düğmeleri\n' >> "$YENI/web/config.js"
+=======
+>>>>>>> canli103
 nice -n 15 node "$YENI/sunucu/paket_uret.js" "$YENI/web" "test-$(git rev-parse --short "$REV")" >/dev/null
 mkdir -p "$HEDEF/veri"; rm -rf "$HEDEF/sunucu" "$HEDEF/web"; mv "$YENI/sunucu" "$YENI/web" "$HEDEF/"; rm -rf "$YENI"
 

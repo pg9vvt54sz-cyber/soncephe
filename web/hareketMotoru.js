@@ -3,13 +3,13 @@
 // itmesi, yere yapıştırma, merkez ışını boşa düşünce hacimli zemin yoklaması. Kaynaktaki üçgen ağı çarpışması yerine oyunun kendi dünya sorguları kullanılır.
 export const MOTOR = Object.freeze({
   adim: 1 / 120, enDt: .1,              // iç adım (sn) ve bir karede işlenecek en uzun süre
-  ivme: 30, donIvme: 52, fren: 34,      // m/sn²: kalkış, ters yöne dönüş, durma
+  ivme: 36, donIvme: 58, fren: 42,      // m/sn²: kalkış, ters yöne dönüş, durma
   havaIvme: 7,                          // havada yön verme
   g: 14, enDusus: 55, zipla: 5.2,       // yerçekimi, en yüksek düşüş hızı, kalkış hızı
   basamak: .45,                         // kendiliğinden çıkılan / inilen yükseklik
   egim: 50, kay: 9,                     // yürünebilen en dik yamaç (derece), dik yamaçta kayma ivmesi
   yokla: .4,                            // hacimli zemin yoklaması: yarıçapın oranı
-  don: 22, enDon: 16,                   // gövde dönüşü: yaklaşma (1/sn) ve en yüksek hız (rad/sn)
+  don: 32, enDon: 24,                   // gövde dönüşü: yaklaşma (1/sn) ve en yüksek hız (rad/sn)
   gor: 16,                              // basamakta gövdenin yumuşama hızı (1/sn)
 });
 const sar = a => Math.atan2(Math.sin(a), Math.cos(a)), KOS_EGIM = Math.cos(MOTOR.egim * Math.PI / 180);
