@@ -55,7 +55,7 @@ def parca(ad,f,t0,t1,ayna,aci,gorev,donus,esik):
         r=r[0]; z=cr[(cr>r)]; z=z[0] if len(z) else r+l[0]-x; C.append((k,x,l[0],r,z,y))
     if not C: print(f'{ad}: çevrim yok; sol {bl}/{cl} sağ {br}/{cr}')
     return C
-def cevrim(ad,f,t0=None,t1=None,aci=0,gorev=.38,egim=None,kol=0,donus=False,esik=None,ilk=None,bic=None,sim=False):
+def cevrim(ad,f,t0=None,t1=None,aci=0,gorev=.38,egim=None,kol=0,donus=False,esik=None,ilk=None,bic=None,sim=False,com=None):
     """f: dosya ya da [(dosya,baş,son,ayna)…]. aci: adın yönü (0 ileri, 90 sağ). gorev: basma oranı (aile ortak). Dönen: 32 örnek"""
     C=[]
     for p in ([(f,t0,t1,False)] if isinstance(f,str) else f): C+=parca(ad,*p,aci,gorev,donus,esik)
@@ -90,7 +90,7 @@ def cevrim(ad,f,t0=None,t1=None,aci=0,gorev=.38,egim=None,kol=0,donus=False,esik
     o.h=o.h+w*(o.h[0]-o.h[-1]); 
     for a in o.a: o.a[a]=o.a[a]+w*(o.a[a][0]-o.a[a][-1])
     ix=np.arange(N); o.D={b:v[ix] for b,v in o.D.items()}; o.q={b:v[ix] for b,v in o.q.items()}; o.h=o.h[ix]; o.a={a:v[ix] for a,v in o.a.items()}
-    T=float(np.mean(sure)); v=float(np.mean(hiz)); y=float(np.mean(yn)); o.T=T; o.v=v; o.yon=y; o.say=len(C); D=v*T*.473
+    T=float(np.mean(sure)); v=float(np.mean(hiz)); y=float(np.mean([(q-aci+180)%360-180 for q in yn]))+aci; y=(y+180)%360-180; o.T=T; o.v=v; o.yon=y; o.say=len(C); D=v*T*.473
     # yön düzeltmesi: ayak yolu tam ada göre (en çok 15°); kalça gezintisi de
     f=np.radians(aci-y); f=(f+np.pi)%(2*np.pi)-np.pi; ry=R.from_euler('y',-f); o.duz=np.degrees(f)
     for a in o.a: m=o.a[a].mean(0)*[1,0,1]; o.a[a]=ry.apply(o.a[a]-m)+m
@@ -101,6 +101,7 @@ def cevrim(ad,f,t0=None,t1=None,aci=0,gorev=.38,egim=None,kol=0,donus=False,esik
                 m_=o.D[b].mean(); rv=np.tile((o.D[b]*m_.inv()).as_rotvec(),(3,1)); r=R.from_rotvec(yum(rv,1.1)[N:2*N])*m_; o.q[b]=r*o.D[b].inv()*o.q[b]; o.D[b]=r
     if sim: simetri(o)
     if bic: bicim(o,yo,**bic)
+    if com: com(o,yo)
     if ad=='Tempo':
         for a in('Left_','Right_'):
             for b,u in(('Shoulder',None),('UpperArm','Shoulder'),('LowerArm','UpperArm'),('Hand','LowerArm')): KOLP[a+b]=(o.D[a+u if u else 'UpperChest'].inv()*o.D[a+b]).mean()
