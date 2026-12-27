@@ -22,7 +22,7 @@ export function ali103Kur(C) {
     const yon = L > .05 ? Math.atan2(sag, ileri) : 0; geri = Math.abs(yon) > (geri ? 1.65 : 1.8); if (geri) hizli = false; const sap = dik || p.downed || geri ? 0 : yon;
     const suda = C.derin(P.x, P.z) > SU && P.y < -SU + .3;
     G.hiz = L < .05 ? 0 : k * yavas * (p.downed ? HIZ103.yarali : suda ? HIZ103.su : nisan ? HIZ103.nisan : ates ? HIZ103.ates : hizli ? bos ? HIZ103.hizliBos : HIZ103.hizli : bos ? HIZ103.kosuBos : HIZ103.kosu);
-    if (p.downed) G.zipla = 0;
+    if (p.downed) G.zipla = 0; A.hedef = G.hiz;
     S.kare(P, G, dt, p.radius, p.yaw + Math.PI - sap); yer.x = P.x; yer.y = P.y; yer.z = P.z;
     p.onGround = S.yerde; p.vel.set(0, S.vy, 0); p.hiz = p.curSpeed = S.hiz; p.kosu = S.hiz > (p.kosu ? 2.6 : 3); p.su = false; p.animLock = 0; p.climb = p.atil = null; { const y = p.yon ||= { x: 0, y: 1 }; if (S.hiz > .05) { y.y = (-S.vx * si - S.vz * co) / S.hiz; y.x = (S.vx * co - S.vz * si) / S.hiz; } }
     if (S.kalkti) C.ses('zipla', .4); if (S.inis > 4) { if (S.inis > HASAR) C.hasar(p, Math.min(60, (S.inis - HASAR) * 9)); C.ses(S.inis > 9 ? 'inis_sert' : 'inis', .55); }

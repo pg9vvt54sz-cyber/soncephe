@@ -1,0 +1,11 @@
+// node bak.cjs girdi.json cikti.jpg : [{ad, q:[kare][kemik][4], h:[kare][3], yaw}] → her satır bir hareket, 8 kare; önden ve yandan
+const fs=require('fs'),{kur}=require('../../v98/ort98.cjs');setTimeout(()=>{console.log('SÜRE');process.exit(2)},110000);
+(async()=>{const G=JSON.parse(fs.readFileSync(process.argv[2])),{b,p}=await kur({port:8811,en:640,boy:360});
+const u=await p.evaluate(async G=>{const T=await import('./lib/three.module.js'),L=__scL,r=L.player.rig;const R0=L.renderer.render.bind(L.renderer);L.renderer.render=()=>{};await new Promise(q=>setTimeout(q,300));
+ const S=new T.Scene();S.background=new T.Color(0x9fb4c8);S.environment=L.scene?.environment||null;S.add(new T.HemisphereLight(0xffffff,0x888888,2.2));const D=new T.DirectionalLight(0xffffff,2.5);D.position.set(2,4,3);S.add(D);const g=new T.GridHelper(4,8,0x333333,0x666666);S.add(g);
+ const kok=r.root.clone?null:null;const eski=r.root.parent;S.add(r.root);S.matrixAutoUpdate=true;r.root.position.set(0,0,0);r.root.rotation.set(0,0,0);r.root.visible=true;r.root.traverse(o=>{o.frustumCulled=false;o.matrixWorldAutoUpdate=true});r.model.visible=true;r.model.position.y=r.sadeM.y;if(r.T)for(const k in r.T.sil)r.T.sil[k].w.visible=false;
+ const K=G[0].kemik,W=150,H=230,N=8,c=document.createElement('canvas');c.width=W*N*2;c.height=H*G.length;const x=c.getContext('2d');L.renderer.setPixelRatio(1);L.renderer.setSize(W,H,false);const cam=new T.PerspectiveCamera(26,W/H,.1,50);
+ const son=[];G.forEach((A,j)=>{for(let i=0;i<N;i++){const f=Math.min(A.q.length-1,Math.round(i*A.q.length/N));K.forEach((n,b)=>r.bones[n].quaternion.fromArray(A.q[f][b]));r.bones.Hips.position.fromArray(A.h[f]);if(A.xz0){r.bones.Hips.position.x=A.xz?0:r.bones.Hips.position.x}
+  for(const y of[0,1]){r.root.rotation.y=(A.yaw?A.yaw[f]:0);const a=y?Math.PI/2:0;cam.position.set(Math.sin(a)*4.6,1.05,Math.cos(a)*4.6);cam.lookAt(0,.92,0);S.updateMatrixWorld(true);R0(S,cam);x.drawImage(L.renderer.domElement,(i+y*N)*W,j*H,W,H)}}
+  x.fillStyle='#000';x.font='bold 15px sans-serif';x.fillText(A.ad,6,j*H+16)});return c.toDataURL('image/jpeg',.86)},G);
+fs.writeFileSync(process.argv[3],Buffer.from(u.split(',')[1],'base64'));await b.close();process.exit(0)})().catch(e=>{console.log(e.stack.slice(0,600));process.exit(1)});
