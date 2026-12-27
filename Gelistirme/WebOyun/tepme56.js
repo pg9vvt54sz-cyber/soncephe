@@ -14,8 +14,8 @@ export function tepmeKur() {
   // ek: kabza/kompansatör/dipçik çarpanı · nisan: nişan alınmış · zoom: dürbün büyütmesi · durus: 0 ayakta 1 çömelik 2 yatar
   s.atis = (ad, { ek = 1, nisan = false, zoom = 1, durus = 0, arac = false } = {}) => {
     const T = TEPME[ad] || BOS; if (s.t > .4) { s.n = 0; s.faz = Math.random() * 6.28; }
-    const n = s.n++, dik = n === 0 ? T[4] : n < 6 ? .92 + n * .05 : n < 12 ? 1.12 : .82, yan = n < 4 ? .45 : n < 10 ? 1 : 1.35; // seri uzadıkça yukarı itme azalır, sağa sola savrulma artar
-    const c = ek * (nisan ? 1 / (1 + Math.max(0, zoom - 1) * .13) : 1.18) * (durus === 2 ? .55 : durus === 1 ? .78 : 1) * (arac ? 1.25 : 1) * RAD;
+    const n = s.n++, dik = n === 0 ? T[4] : n < 6 ? .92 + n * .05 : n < 12 ? 1.12 : 1.04, yan = n < 4 ? .45 : n < 10 ? 1 : 1.35; // seri uzadıkça yukarı itme azalır, sağa sola savrulma artar
+    const c = ek * (nisan ? 1.20 / (1 + Math.max(0, zoom - 1) * .055) : 1.24) * (durus === 2 ? .55 : durus === 1 ? .78 : 1) * (arac ? 1.25 : 1) * RAD;
     s.bp += T[0] * dik * c * (.93 + Math.random() * .14); s.by -= (T[1] * yan * (sin(n * .62 + s.faz) * .75 + (Math.random() - .5) * .9) + T[3] * yan * .5) * c;
     s.rv += (Math.random() < .5 ? -1 : 1) * Math.min(.34, .13 * T[2]) * (nisan ? .55 : 1); s.geri = Math.min(.16, s.geri + .035 * T[2]); s.t = 0; };
   s.sifirla = () => { s.bp = s.by = s.yk = s.roll = s.rv = s.geri = 0; s.n = 0; s.t = 9; s.son = null; };

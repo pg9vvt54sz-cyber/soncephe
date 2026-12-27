@@ -2,7 +2,7 @@
 // Veri (arena.json.gz) oyunun kendi haritasından dökülür; tarayıcıdaki kutularla birebir aynıdır. Çanakkale buyukharita.js'tedir. haritaAl(ad) ilk istekte yükler, sonra hazır verir.
 'use strict';
 const fs = require('fs'), path = require('path'), zlib = require('zlib');
-const HARITA = ['canakkale', 'arena', 'ambar'], HAZIR = {}, { kurBuyuk, AYAR } = require('./buyukharita.js');
+const HARITA = ['canakkale', 'ada', 'arena', 'ambar'], HAZIR = {}, { kurBuyuk, AYAR } = require('./buyukharita.js');
 let ARAZI = null; const araziHazir = import('./buyuk/arazi.mjs').then(m => { ARAZI = m; }); // büyük haritalar bu yüklenmeden kurulamaz: önce araziHazir beklenir
 function haritaAl(ad) { if (!HARITA.includes(ad)) ad = 'canakkale'; return HAZIR[ad] ||= AYAR[ad] ? kurBuyuk(ad, ARAZI) : kur(ad); }
 // geçersiz (NaN, sonsuz) koordinat gelirse hesap yapılmaz ve nereden geldiği kayda geçer (saatte en çok 5)

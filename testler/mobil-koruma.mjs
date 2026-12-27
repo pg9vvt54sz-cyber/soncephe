@@ -72,3 +72,24 @@ for (const yol of ['web', 'Gelistirme/WebOyun']) {
   assert.deepEqual(iz.ms, {});
   console.log(yol, 'iniş ve donma ölçümü geçti');
 }
+
+// Kararlı yarı hızda iniş koruması çözünürlüğü en altta kilitlememeli.
+for (const yol of ['web', 'Gelistirme/WebOyun']) {
+  const { Kalite, BASAMAK } = await import('../' + yol + '/kalite.js');
+  for (const [fps, yari] of [[30, true], [30, false], [60, false], [90, false]]) {
+    const k = new Kalite(() => {}, () => {});
+    const oyna = (sn, hiz, isi) => {
+      for (let i = 0; i < sn * hiz; i++) k.kare(1 / hiz, fps, 5, yari, isi);
+    };
+    k.iniseHazir();
+    oyna(6, fps, 0);
+    assert.equal(k.i, BASAMAK.length - 1);
+    oyna(54, fps, 0);
+    assert.equal(BASAMAK[k.i].olcek, yari ? .8 : 1);
+    oyna(6, 14, 2);
+    oyna(20, fps, 2);
+    assert.equal(k.koruma, true);
+    assert.equal(k.i, BASAMAK.length - 1);
+  }
+  console.log(yol, 'iniş sonrası çözünürlük ve ısınma testi geçti');
+}

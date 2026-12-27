@@ -43,7 +43,21 @@ export function savasFps(ayar, en, mobil, bas) {
 export const cihazBilgi = (gl, dokunma) => ({ gpu: gpuAdi(gl), mem: +navigator.deviceMemory || 0, cekirdek: navigator.hardwareConcurrency || 0, dokunma, ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1), kisa: Math.min(screen.width, screen.height), uzun: Math.max(screen.width, screen.height), dpr: devicePixelRatio });
 
 // kare hızı sınırı: ekran 60 Hz iken 45 seçilince ortalama gerçekten 45 olsun (tam bölünmeyen değerlerde kayma birikir)
-export class KareSinir { constructor() { this.s = 0; } gec(now, cap, hz) { if (cap >= hz - 5) { this.s = now; return true; } const a = 1000 / cap; if (now < this.s - 2) return false; this.s = Math.max(this.s + a, now - a * .5); return true; } }
+export class KareSinir {
+  constructor() { this.s = 0; this.cap = 0; this.hz = 0; }
+  gec(now, cap, hz) {
+    const adim = 1000 / cap;
+    // Hedef değişimi veya uzun duraklamadan sonra eski kareleri telafi etmeye çalışma.
+    if (cap !== this.cap || hz !== this.hz || now >= this.s + adim || cap >= hz) {
+      this.cap = cap; this.hz = hz; this.s = now + adim;
+      return true;
+    }
+    // Kesirli hızlarda en yakın ekran yenilemesini seç. Hedef zaman kaymasın.
+    if (now + 500 / hz < this.s - .001) return false;
+    this.s += adim;
+    return true;
+  }
+}
 // Ekranın yenileme hızı, oyun sürerken sürekli ölçülür (yüklenirken bir kez ölçmek 90/120 Hz ekranı 60 sanıyordu). Kare isteği ekran adımlarına oturur; yavaş karelerde aralık iki, üç adım olur,
 // (60 Hz iPhone'da kare zamanları sarsıntılı gelir ve kısa olanlar 67-90 Hz sanılıyordu: yüksek hız ancak karelerin çoğu o ekranın adımlarına oturuyorsa kabul edilir)
 // bu yüzden pencerenin en kısa çeyreğine bakılır. Yükselme hemen, düşme ancak uzun süre (≈12 pencere) hep düşükse kabul edilir. En az 60 sayılır.

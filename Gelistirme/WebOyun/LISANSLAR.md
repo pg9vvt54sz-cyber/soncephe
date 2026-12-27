@@ -420,6 +420,21 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 "MoCap Online Sampler v2" kayıtlarından türetilen koşu ve duruş geçişleri sürüm 62'de oyundan çıkarıldı; yerlerine CMU kayıtlarından üretilen klip62.js geldi.
 - Sürüm 59: Ali, Esma ve Kobra'nın Çanakkale üniforması (`asker59_*`) Çanakkale Askeri'nin kendi üniformasından bu karakterlerin gövdesine uyarlandı (üretici: `karakter_uretici/v59`). Düşman üniformasının rengi ve miğferi kodla üretilir. Dışarıdan dosya kullanılmadı.
 
-## Ali'nin tüfekli koşusu (sürüm 66)
+## Ali'nin hareketleri (sürüm 100)
 
-- `klip66.js`: Mixamo (Adobe) "Running" ile sola ve sağa gidiş (Strafe) hareketleri (sürüm 68). Dosyaları proje sahibi kendi Adobe hesabıyla indirdi. Mixamo hareketleri oyun içinde ücretsiz ve ticari olarak kullanılabilir; ham dosya ayrıca dağıtılamaz, bu yüzden FBX depoda yoktur. Oyunda yalnız Ali'nin iskeletine aktarılmış, ayakları yere kilitlenmiş hâli vardır.
+- `aliKayit.js` Quaternius Universal Animation Library Standard 1 ve 2 kayıtlarından Ali için üretildi. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). İlk koleksiyon [ecctrl](https://github.com/pmndrs/ecctrl/tree/e2cab80/public) üzerinden, ikincisi [humanoid-clips](https://github.com/IAFahim/humanoid-clips/blob/41219be/LICENSE.md) üzerinden alındı.
+- Yönler ve çömelme bacak hedeflerine göre üretildi. Yüzüstü hareketler projeye özgü kemik hareketleridir. Üretici ve kaynak bilgileri `araclar/ali` altındadır.
+- `aliMotor.js` içinde [Three Player Controller](https://github.com/hh-hang/three-player-controller/tree/29403c7) mobil giriş geometrisi temel alındı. MIT lisansı dosyada bulunur.
+
+## Karayel Adası (sürüm 91)
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); parçalara ayrıldı, küçültüldü, yeniden renklendirildi, sahne düzenleri kullanılmadı:
+- "A Forest 3 with a road at night for game", dasy444, https://sketchfab.com/3d-models/a-forest-3-with-a-road-at-night-for-game-61f8c7817fe6457fb26e4814cfc48a3f (ağaç, çalı, ot)
+- "Low Poly City v2", Riyan (Riyan.Afridi), https://sketchfab.com/3d-models/low-poly-city-v2-9c06dab22dfa4292b5d6390a5148dda4 (sokak eşyaları)
+- "Low Poly Concrete Barricade Game Ready", Arthur.Zim, https://sketchfab.com/3d-models/low-poly-concrete-barricade-game-ready-f1e7368b46b14c2ebe1b1475aa947c1b (beton barikat)
+
+CC0, gerçek yüzeylerin fotoğraf taramaları (`harita/ada/`):
+- Dış cephe ve çatı, Poly Haven: brown_planks_04, rough_plaster_brick_04 ve red_brick_03 (Rob Tuytel), whitewashed_brick (Charlotte Baglioni), concrete_floor_damaged_01, clay_roof_tiles_02 ve clay_roof_tiles_03 (Amal Kumar), roof_slates_02 (Rob Tuytel), worn_corrugated_iron
+- İç mekân, Poly Haven: oak_wood_planks ve interior_tiles (Dimitrios Savva, Charlotte Baglioni), herringbone_parquet (Jenelle van Heerden, Sergej Majboroda), dark_wooden_planks (Amal Kumar), poly_wool_herringbone (colormass, Rico Cilliers), painted_plaster_wall, weathered_planks
+- Kapılar: ambientCG Wood027 ve Metal009; Poly Haven weathered_planks ve boyalı sac
+- Mobilyalar (`mob.bin`, `mob.webp`), Poly Haven: sofa_02, modern_arm_chair_01, dining_table, painted_wooden_chair_01, vintage_day_bed, old_bed_frame, painted_wooden_cabinet, wooden_bookshelf_worn, steel_frame_shelves_01, painted_wooden_nightstand, television_02, SchoolDesk_01, SchoolChair_01, metal_office_desk ve kitin öteki parçaları; sadeleştirildi, tek dokuda birleştirildi

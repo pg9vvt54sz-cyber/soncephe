@@ -183,3 +183,6 @@ Bütün kaynaklar aynı kitaplıktan (The Free Firearm Sound Library, CC0 1.0; B
 
 ### Sürüm 55: beş silahın sesi ayrıştırıldı
 ates_kar98, ates_m24, ates_ump, ates_uzi ve ates_groza yukarıdaki aynı CC0 kayıtlardan (The Free Firearm Sound Library) yapılmıştır; bu sürümde perde, bant ve sönüş ayarları birbirinden ayrı duyulacak biçimde değiştirildi. Yeni kaynak eklenmedi. Uzaktan duyulan atışta da her silah kendi sesini kullanır.
+
+### Sürüm 95: su sesleri
+su_sicrama, su_kulac_1 ve su_kulac_2 bu oyun için kodla üretildi (süzülmüş gürültü ve kabarcık tınısı). Kayıt ya da başkasına ait kaynak içermez; hakları oyuna aittir.

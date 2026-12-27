@@ -34,7 +34,15 @@ T.ShaderChunk.colorspace_pars_fragment += `
 #ifndef TONE_MAPPING
 uniform float toneMappingExposure;
 #endif
-vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); if ( k < 0.5 || k > 5.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
+vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); // 6..11: Akıcı maç görüntüsü. Soluk tonları güçlendir, zaten doygun renkleri koru.
+  if ( k >= 6.0 ) {
+    k -= 6.0;
+    float gri = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
+    float fark = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) );
+    float canli = 0.30 * ( 1.0 - smoothstep( 0.15, 0.68, fark ) );
+    c = clamp( c + ( c - vec3( gri ) ) * canli, 0.0, 1.0 );
+  }
+  if ( k < 0.5 || k > 5.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
   if ( k < 1.5 ) { M = mat3( vec3(1.33922,-0.07828,-0.07828),vec3(-0.26276,1.15474,-0.26276),vec3(-0.02646,-0.02646,1.39104) ); o = vec3( -0.02500, -0.02500, -0.02500 ); ust = 1.00; } // renkli
   else if ( k < 2.5 ) { M = mat3( vec3(1.21316,-0.03874,-0.03874),vec3(-0.13006,1.12184,-0.13006),vec3(-0.01310,-0.01310,1.23880) ); o = vec3( -0.03500 ); } // renkli, büyük harita: fotoğraf dokuları zaten doygun, toprak turuncuya dönmesin
   else if ( k < 3.5 ) { M = mat3( vec3(0.98380,0.02777,0.02777),vec3(0.09321,1.04925,0.09321),vec3(0.00939,0.00939,0.96542) ); o = vec3( -0.05820, -0.05820, -0.05820 ); ust = 0.97; } // gercekci
@@ -54,7 +62,7 @@ const STIL_SON = `
 T.ShaderChunk.fog_fragment += STIL_SON; // three'nin bütün hazır malzemeleri bu parçayla biter (sis kapalı olsa da)
 for (const k of ['background', 'backgroundCube']) T.ShaderLib[k].fragmentShader = T.ShaderLib[k].fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n	gl_FragColor.rgb = stilRenk( gl_FragColor.rgb );');
 export const STIL_NO = { klasik: 0, renkli: 1, savas: 2, gercekci: 3, yumusak: 4, sinematik: 5 }; // savas: Renkli'nin büyük harita ve lobi hâli
-export const stilAyar = (R, no) => { TON.stil = no; R.toneMappingExposure = R.toneMappingExposure % 10000 + (R.getRenderTarget() ? 0 : no * 10000); };
+export const stilAyar = (R, no, akici = false) => { TON.stil = no + (akici ? 6 : 0); R.toneMappingExposure = R.toneMappingExposure % 10000 + (R.getRenderTarget() ? 0 : TON.stil * 10000); };
 export function stilBagla(R) { const sr = R.setRenderTarget; R.setRenderTarget = function (h, a, b) { if (TON.stil) R.toneMappingExposure = R.toneMappingExposure % 10000 + (h ? 0 : TON.stil * 10000); return sr.call(R, h, a, b); }; }
 
 // ---------------------------------------------------------------- maç saati: bütün haritalarda hep gündüz

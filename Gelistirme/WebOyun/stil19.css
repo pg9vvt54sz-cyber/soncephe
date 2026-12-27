@@ -149,9 +149,9 @@ body.ucus #hud .tb:not(#bBag):not(#bCam),body.ucus #hud .ws,body.ucus #hud .qs,b
 
 
 
-.joy{position:absolute;left:calc(135px - 62px*var(--js,1) + var(--sal));bottom:calc(52px + var(--sab));width:calc(124px*var(--js,1));height:calc(124px*var(--js,1));opacity:var(--ba,.85);border-radius:50%;background:rgba(13,16,20,.26);border:0;color:#fff}
+.joy{position:absolute;left:calc(135px - 62px*var(--js,1) + var(--sal));bottom:calc(52px + var(--sab));width:calc(124px*var(--js,1));height:calc(124px*var(--js,1));opacity:var(--ba,.85);border-radius:50%;background:rgba(240,242,244,.3);border:0;color:#8b98a9}
 .jarr{position:absolute;inset:0;width:100%;height:100%}
-.joy i{position:absolute;left:calc(50% - 22px);top:calc(50% - 22px);width:44px;height:44px;border-radius:50%;background:rgba(200,206,214,.34);border:1px solid rgba(255,255,255,.5)}
+.joy i{position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:#8b9aab;will-change:transform}
 .tr{position:absolute;height:34px;min-height:0;min-width:78px;padding:0 12px 0 8px;display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid rgba(255,255,255,.38);border-radius:2px;background:rgba(13,16,20,.42);font:600 15px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.02em;color:#fff;opacity:var(--ba,.9)}
 .tr .ic{width:21px;height:21px}#hud #bAct,#hud #bChute{padding:0 16px;border-color:rgba(255,207,87,.75);color:#ffe3a0}
 .qs{position:absolute;left:calc(50% + var(--c));margin-left:-21px;bottom:calc(8px + var(--sab));width:42px;height:46px;min-height:0;background:var(--hz);border:1px solid rgba(255,255,255,.14);border-radius:2px;color:#fff;display:grid;place-items:center;padding:0;opacity:var(--ba,.85)}.qs .ic{width:27px;height:27px;margin-top:-4px}.qs small{position:absolute;right:4px;bottom:2px;font:600 12px/1 "Barlow Condensed",Oswald,sans-serif}.qs.bos .ic{opacity:.4}
@@ -216,7 +216,7 @@ em.mik:before{content:"";display:inline-block;width:9px;height:9px;margin-right:
 
 /* v40: Hız işareti ve çizgisi yalnız buton düzenleyicide görünür */
 
-.joy.dep .jarr{color:var(--altin)}
+
 .ms{padding:1px 4px 1px 3px;border-radius:4px;background:rgba(8,10,12,.5)}
 .izK .izB{display:block;font:800 11px/1.2 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.06em;color:#ff8d7a;font-style:normal}
 body.bmBak #topH{visibility:hidden}

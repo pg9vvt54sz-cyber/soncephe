@@ -6,4 +6,4 @@ const YUK = { sedan: ['araba_gaz', .78], spor: ['motor_yuk_spor', .92], motor: [
 // C: { loop, yukle(ad) → döngü bellekte mi (değilse indirmeyi başlatır) }
 export function motorSesi(C, v) { const T = v.T, ad = motorAd(v.gor) || T.ses, y = YUK[T.tip === 'agir' ? 'agir' : T.tip === 'motor' ? 'motor' : /^(Hiper|Spor|UstuAcikGun|TaksiSpor)/.test(v.gor) ? 'spor' : 'sedan'];
   const hz = C.yukle(ad), yh = C.yukle(y[0]); if (!hz || !yh) return null; const a = C.loop(ad, 0, { ref: T.tip === 'agir' ? 12 : 8 }); if (!a) return null; const g = C.loop(y[0], 0), r = C.loop('yol_ses', 0, { duz: 1 }); let G = 0;
-  return { ad, gor: v.gor, set(pos, vol, h, yuk = 0, hiz = 0) { a.set(pos, vol, h); G += (yuk - G) * .2; g?.set(pos || null, G * .2, h ? h * y[1] : 0); r?.set(null, hiz * hiz * .5, .75 + hiz * .5); }, stop() { a.stop(); g?.stop(); r?.stop(); } }; }
+  return { ad, gor: v.gor, set(pos, vol, h, yuk = 0, hiz = 0) { a.set(pos, vol, h); G += (yuk - G) * .2; g?.set(pos || null, G * .2, h ? h * y[1] : 0); r?.set(null, hiz * hiz * (v.adaOto ? .24 : .5), .75 + hiz * .5); }, stop() { a.stop(); g?.stop(); r?.stop(); } }; }

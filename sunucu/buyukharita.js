@@ -6,7 +6,9 @@ const fs = require('fs'), path = require('path'), zlib = require('zlib');
 const YER = path.join(__dirname, 'buyuk'), oku = a => fs.readFileSync(path.join(YER, a)), ac = a => JSON.parse(zlib.gunzipSync(oku(a)));
 const sin = (v, a, b) => v < a ? a : v > b ? b : v, SN = Number.isFinite, UP = 12;
 const AYAR = {
-  canakkale: { kisi: 52, hiz: 58, tempo: [[0, 1], [360, .89], [720, .75], [1040, .58], [1360, .4], [1660, .21], [1840, .08], [1970, .02]], dropSon: 1720, hucum: 1, silahlar: ['M416', 'M416', 'M416', 'AKM', 'AKM', 'AKM', 'M16', 'M16', 'Groza', 'AUG', 'Uzi', 'UMP', 'M249', 'R870', 'Kar98', 'M24'] } }; // tempo: maçın hangi saniyesinde kişilerin ne kadarı kalmalı; iniş yerleri canakkale.json'dan (INIS)
+  canakkale: { kisi: 52, hiz: 58, tempo: [[0, 1], [360, .89], [720, .75], [1040, .58], [1360, .4], [1660, .21], [1840, .08], [1970, .02]], dropSon: 1720, hucum: 1, silahlar: ['M416', 'M416', 'M416', 'AKM', 'AKM', 'AKM', 'M16', 'M16', 'Groza', 'AUG', 'Uzi', 'UMP', 'M249', 'R870', 'Kar98', 'M24'] },
+  ada: { kisi: 100, hiz: 92, tempo: [[0, 1], [240, .93], [480, .8], [760, .63], [1000, .48], [1230, .32], [1420, .19], [1570, .09], [1690, .02]], dropSon: 1400, silahlar: ['M416', 'M416', 'AKM', 'AKM', 'M16', 'M16', 'AUG', 'Groza', 'Uzi', 'UMP', 'UMP', 'M249', 'R870', 'R870', 'Kar98', 'Kar98', 'M24'] } }; // Karayel Adası: 4 × 4 km
+// tempo: maçın hangi saniyesinde kişilerin ne kadarı kalmalı; iniş yerleri canakkale.json'dan (INIS)
 let bzT = 0, bzN = 0; function bozuk(yer) { const s = Date.now(); if (s - bzT > 3600000) { bzT = s; bzN = 0; } if (++bzN <= 5) console.error('geçersiz koordinat', yer, new Error().stack.split('\n').slice(3, 7).join(' <')); }
 
 function kurBuyuk(ad, M) { // M: arazi.mjs (yüklenmiş)
@@ -26,7 +28,7 @@ function izgara(n, kut) { const say = new Uint32Array(GW * GH + 1); const gez = 
   gez(h => say[h + 1]++); for (let i = 1; i < say.length; i++) say[i] += say[i - 1]; const yer = say.slice(), L = new Uint32Array(say[say.length - 1]); gez((h, i) => { L[yer[h]++] = i; }); return { say, L }; }
 const kb = [0, 0, 0, 0], G = izgara(N, i => { const j = i * 6; kb[0] = B[j]; kb[1] = B[j + 1]; kb[2] = B[j + 2]; kb[3] = B[j + 3]; return kb; });
 const KAT = []; if (C) for (const k of C.kat) KAT.push(k.length === 5 ? { x0: k[0], x1: k[1], z0: k[2], z1: k[3], y: k[4] + UP } : { x0: k[0], x1: k[1], z0: k[2], z1: k[3], axis: k[4], y0: k[5] + UP, y1: k[6] + UP }); for (const k of EV.kat) KAT.push(k.length === 5 ? { x0: k[0], x1: k[1], z0: k[2], z1: k[3], y: k[4] } : { x0: k[0], x1: k[1], z0: k[2], z1: k[3], axis: k[4], y0: k[5], y1: k[6] }); for (const o of J.OZEL) if (o.t !== 'kale') KAT.push({ x0: o.x - o.w / 2, x1: o.x + o.w / 2, z0: o.z - o.d / 2, z1: o.z + o.d / 2, y: o.y + .1 });
-if (SP) for (let j = 0; j < A.DN; j++) for (let i = 0; i < A.DN; i++) A.yapiKat(i, j, f => KAT.push(f)); // kule platformları ve merdivenleri
+for (let j = 0; j < A.DN; j++) for (let i = 0; i < A.DN; i++) A.yapiKat(i, j, f => KAT.push(f)); // kule platformları ve merdivenleri
 const F = izgara(KAT.length, i => { const k = KAT[i]; kb[0] = k.x0; kb[1] = k.x1; kb[2] = k.z0; kb[3] = k.z1; return kb; });
 const taban = (x, z) => A.yer(x, z), tabanY = (x, z, y) => A.yerY(x, z, y), suda = (x, z) => A.suda(x, z) && A.kopruY(x, z) < -90;
 function zemin(x, z, y) { if (!SN(x) || !SN(z)) return 0; let g = A.yerY(x, z, y); const a = hx(x), b = hz(z); if (a < 0 || b < 0 || a >= GW || b >= GH) return g; const h = b * GW + a;

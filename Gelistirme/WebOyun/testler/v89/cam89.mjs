@@ -1,0 +1,6 @@
+// camveri89.js pencere listesi evler.js'in açtığı boşluklarla aynı mı? node --import ./cozum89.mjs cam89.mjs
+import fs from 'fs'; import * as THREE from 'three'; import { buildHouse } from '../../evler.js'; import { evTarif, evKaldir } from '../../arazi.js'; import { evCam } from '../../camveri89.js';
+const J = JSON.parse(fs.readFileSync(new URL('../../harita/ada.json', import.meta.url))), mats = new Proxy({ tints: Array(8).fill(new THREE.Color('#fff')), cati: {}, ext: {} }, { get: (t, k) => t[k] ??= {} }); let cam = 0, dolu = 0, bos = 0, kap = 0;
+for (const e of J.EV) { const t = evTarif(e), H = evKaldir(buildHouse({ ...t, mats, kabuk: true }), e[1] + .05), L = evCam({ ...t, y: t.y + .05 }); cam += L.length; const ic = (x, y, z) => H.boxes.some(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && y > (b.y0 ?? -9) && y < b.h);
+  for (const c of L) { const ym = (c.y0 + c.y1) / 2; if (ic(c.x, ym, c.z)) dolu++; const n = (u, y) => ic(c.x + (c.eks ? 0 : u), y, c.z + (c.eks ? u : 0)); if (!n(c.w / 2 + .1, ym) || !n(-c.w / 2 - .1, ym) || !n(0, c.y0 - .1) || !n(0, c.y1 + .1)) kap++; } }
+console.log('cam', cam, 'duvarın içinde kalan', dolu, 'çevresi duvar olmayan', kap); process.exit(dolu || kap ? 1 : 0);
