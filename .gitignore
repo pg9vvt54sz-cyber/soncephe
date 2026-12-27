@@ -14,3 +14,4 @@ uygulama/windows/cikti/
 *.exe
 web/**/*.gz
 __pycache__/
+Gelistirme/.test-araclari/

@@ -24,6 +24,7 @@ const _dz = new V3(), SINIF = k => k.startsWith('Prone') ? 2 : k.startsWith('Cro
 
 // Ali: kalça ve bacak kaydı çalışır. Silahlı yürüyüşte omurga,
  // kalçanın dönüşünü tersine çevirerek aynı hazır duruşu korur.
+import { A } from './ayar110.js';
 export const sabitAdim = (r, n) => r.kar === 'Ali' && !r.kolRig && !r.hv &&
   !r.holstered && !r.yok && !r.silahGizli && !r.bmb && !r.yum && !(r.bicakT > 0) &&
   /^(Walk_[FLRB]|Run_[FB]|Crouch_(Walk_[FLRB]|Idle))$/.test(n);
@@ -31,7 +32,7 @@ function omurgaKur(r) {
   const tracks = (r.clips?.Ali_SBekle || r.clips?.S_Bekle)?.tracks;
   if (!tracks) return null;
   const oku = n => new Q4().fromArray(tracks.find(t => t.name === n + '.quaternion').values);
-  return { bel: oku('Hips').multiply(oku('Spine')), ust: ['Chest','UpperChest','Neck','Head'].map(n => [n, oku(n)]) };
+  return { bel: oku('Hips').multiply(oku('Spine')), ust: ['Chest','UpperChest','Neck','Head'].map(n => [n, oku(n)]), omuz: ['Left_Shoulder','Right_Shoulder'].map(n => [n, oku(n)]) };
 }
 // (71) Ali'de kalça, gövde ve bacak tek yöne bakar: sağa, sola, çapraz giderken bacaklar gövdenin altında ayrıca dönmez. Kalçanın yönü sabittir;
 // gidiş yönü değişince yalnız adımın yönü değişir: ayağın kendi orta yerinden uzaklığı gidilen yöne çevrilir, ayak ve diz ileri bakmayı sürdürür.
@@ -66,10 +67,10 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   if (sabit && B.Spine) {
     const poz = E.aliPoz ||= omurgaKur(rig);
     if (poz) {
-      const agirlik = E.aliW = (E.aliW || 0) + (1 - (E.aliW || 0)) * k(22);
+      const agirlik = E.aliW = (E.aliW || 0) + (A.ustSabit - (E.aliW || 0)) * k(22);
       _q.copy(B.Hips.quaternion).invert().multiply(poz.bel);
       B.Spine.quaternion.slerp(_q, agirlik);
-      for (const [n, q] of poz.ust) if (B[n]) B[n].quaternion.slerp(q, agirlik);
+      for (const [n, q] of poz.ust) if (B[n]) B[n].quaternion.slerp(q, agirlik); E.omW = (E.omW || 0) + ((/^Ali_Crouch_Walk_\w+2$/.test(rig.cur?.getClip().name) ? agirlik : 0) - (E.omW || 0)) * k(8); if (E.omW > .01) for (const [n, q] of poz.omuz) if (B[n]) B[n].quaternion.slerp(q, E.omW); /* (110) yeni eğilerek yürüme kayıtlarında omuz hattı yönden yöne eğilmesin */
       E.tk = 0;
     }
   } else E.aliW = 0;
@@ -79,16 +80,16 @@ export function salinim(rig, T, klip, dt, lod) { const B = rig.bones, kok = rig.
   // yerinde dönüş: kök döndükçe ayaklar sırayla kalkıp basar
   const ry = kok.rotation.y, dn0 = E.ry === undefined || ilk ? 0 : Math.abs(sar(ry - E.ry)); E.ry = ry; E.dw = (E.dw || 0) + (Math.min(6, dn0 / d) - (E.dw || 0)) * k(14); E.dn = (E.dn || 0) + dn0 / .60; E.ad = (E.ad || 0) + ((DUR.test(klip) && E.v < .4 ? ss(.4, 2, E.dw) : 0) - (E.ad || 0)) * k(10);
   // merdiven / yokuş: iki ayağın altındaki yükseklik (yalnız yakındaki karakterlerde)
-  const G = E.g ||= [0, 0]; let zem = 0; if (ZEMIN && lod === 0 && !rig.hv && AYAKTA.test(klip) && E.on3) { const sy = Math.sin(ry) * .26, cy = Math.cos(ry) * .26, y0 = ZEMIN(p.x, p.z, p.y); if (Math.abs(y0 - p.y) < .07 && (Math.abs(ZEMIN(p.x + sy, p.z + cy, p.y) - y0) > .012 || Math.abs(ZEMIN(p.x - sy, p.z - cy, p.y) - y0) > .012)) zem = 1; } E.on3 = true; E.zem = zem;
+  const G = E.g ||= [0, 0]; let zem = 0; if (ZEMIN && lod === 0 && !rig.hv && AYAKTA.test(klip) && E.on3 && (A.ayakYer || rig.kar !== 'Ali')) { const sy = Math.sin(ry) * .26, cy = Math.cos(ry) * .26, y0 = ZEMIN(p.x, p.z, p.y); if (Math.abs(y0 - p.y) < .07 && (Math.abs(ZEMIN(p.x + sy, p.z + cy, p.y) - y0) > .012 || Math.abs(ZEMIN(p.x - sy, p.z - cy, p.y) - y0) > .012)) zem = 1; } E.on3 = true; E.zem = zem;
   const yer = zem || Math.abs(G[0]) > .004 || Math.abs(G[1]) > .004;
   // ayak kilidi: yere basan ayağın ucu, basış bitene kadar dünyada bastığı noktada kalır (yürümeye başlarken, dönerken, dururken kayma olmaz)
-  const KL = E.kl ||= [0, 1].map(() => ({ on: false, x: 0, z: 0, ox: 0, oz: 0, mn: 9 })), kil = lod === 0 && !ilk && !hv && !rig.hv && AYAKTA.test(klip) && (E.v > .12 || KL.some(q => Math.abs(q.ox) + Math.abs(q.oz) > .004)); if (!kil) KL.forEach(q => { q.on = false; q.ox = q.oz = 0; });
+  const KL = E.kl ||= [0, 1].map(() => ({ on: false, x: 0, z: 0, ox: 0, oz: 0, mn: 9 })), kil = (A.ayakKil || rig.kar !== 'Ali') && lod === 0 && !ilk && !hv && !rig.hv && AYAKTA.test(klip) && (E.v > .12 || KL.some(q => Math.abs(q.ox) + Math.abs(q.oz) > .004)); if (!kil) KL.forEach(q => { q.on = false; q.ox = q.oz = 0; });
   { const s = SINIF(klip); if (E.sn !== undefined && s !== E.sn) { E.gz = s === 3 ? 0 : .7; } E.sn = s; if (E.gz > 0) E.gz -= d; } const gz = E.gz > 0 && lod < 2 && !ilk && !rig.hv && s3(klip);
   if (!ty && lod > 1 || !ty && !gz && E.w < .01 && E.hw < .01 && cok < .01 && E.sw < .01 && E.tk < .01 && E.ad < .02 && E.cm < .01 && Math.abs(E.eg) < .01 && !yer && !kil) { E.yaz.forEach(q => q.set(9, 9, 9, 9)); E.py.set(1e9, 0, 0); return E; }
   kok.updateMatrixWorld(true); kok.getWorldQuaternion(_qr); if (ty) kalcaKilit(rig, ty, d); const w = E.w, s = E.s, top = sabit ? 0 : Math.max(w, E.sw * .5, E.tk * .55);
   if (E.cm > .01 && B.Spine && B.Neck) { B.Spine.getWorldPosition(_a); B.Neck.getWorldPosition(_b); _b.sub(_a).normalize(); _c.copy(Z).applyQuaternion(_qr); _c.y = 0; _c.normalize(); const eg = Math.atan2(_b.dot(_c), _b.y), ax = X.clone().applyQuaternion(_qr), f = Math.min(0, .52 - eg) * E.cm; for (const n of ['Spine', 'Chest']) if (B[n]) dondur(B[n], ax, f * .5); if (B.Neck) dondur(B.Neck, ax, -f * .28); for (const y of YAN) if (B[y + '_UpperArm']) { dondur(B[y + '_UpperArm'], ax, -f * .55); if (B[y + '_LowerArm']) dondur(B[y + '_LowerArm'], ax, -.35 * E.cm); } }
   // 1) gövde: omuzlar adıma karşı döner, basan ayağın üstüne yaslanır, koşunca öne eğilir; baş karşıya bakmayı sürdürür
-  const ex = _hp.copy(X).applyQuaternion(_qr).clone(), ez = _hp.copy(Z).applyQuaternion(_qr).clone(), dn = s * .20 * top * (1 - E.hw), yt = E.c * .055 * top * (1 - E.hw), one = .10 * top * (1 - E.hw) + .16 * E.hw + .24 * cok;
+  const ex = _hp.copy(X).applyQuaternion(_qr).clone(), ez = _hp.copy(Z).applyQuaternion(_qr).clone(), sal = rig.kar === 'Ali' ? A.sallan : 1, dn = s * .20 * top * (1 - E.hw) * sal, yt = E.c * .055 * top * (1 - E.hw) * sal, one = .10 * top * (1 - E.hw) + .16 * E.hw + .24 * cok;
   for (const [n, o] of [['Spine', .4], ['Chest', .35], ['UpperChest', .25]]) if (B[n]) { dondur(B[n], Y, dn * o); dondur(B[n], ez, yt * o); dondur(B[n], ex, one * o); } if (B.Head) { dondur(B.Head, Y, -dn * .85); dondur(B.Head, ez, -yt * .8); dondur(B.Head, ex, -one * .8); }
   // 2) kollar (yalnız eller boşken)
   E.bm = (E.bm || 0) + ((rig.bmb ? 1 : 0) - (E.bm || 0)) * k(14); const by = 1 - E.bm; // elde bomba varken kollar atış duruşundadır
@@ -123,18 +124,18 @@ const hvEg = (klip, rig) => !!rig.hv || /^(Prone|Jump_Air|Climb|Pencere|Swim|Veh
 // belden eğilme: ayaklar yerinde, omurga yana kıvrılır, baş ufka yakın kalır. Gövde çözümünden sonra
 const EGIL = [['Spine', .31], ['Chest', .29], ['UpperChest', .20], ['Neck', -.17], ['Head', -.27]];
 // Gövde dik durur (istek 90): boyun ile bel arasındaki eğim bakılan yöne göre ölçülür; yana yatış en çok 3°, öne eğim duruşa göre sınırlı. Bilerek eğilme (sağa/sola) ve hava/yatış dışarıda.
-const COMEL_EG = .60; // (84) Ali çömelince ve çömelmiş giderken gövde öne eğilir, baş siperin altında kalır (~34°)
-const EGIK = .19, EGIK_Y = .22, EGIK_K = .29, EGIK_B = .24; // (90) giderken gövde silaha doğru eğik: silahlı yürüyüş ~13°, silahlı koşu ~17°, silahsız koşu ~14°; bacaklar dik (dik90.js). Eskisi: yürürken ve koşarken daha az: yön değişince gövde savrulmaz; (80) Ali'nin eli silahlıyken ayakta gövdesi silaha doğru hafif eğik (~11°); silahsız ve çömelmişken dik
+// COMEL_EG .60 → A.egComel: (84) Ali çömelince ve çömelmiş giderken gövde öne eğilir, baş siperin altında kalır (~34°)
+// EGIK .19, EGIK_Y .22, EGIK_K .29, EGIK_B .24 → A.egDur, egYuru, egKos, egBos (ayar110.js): (90) giderken gövde silaha doğru eğik: silahlı yürüyüş ~13°, silahlı koşu ~17°, silahsız koşu ~14°; bacaklar dik (dik90.js). Eskisi: yürürken ve koşarken daha az: yön değişince gövde savrulmaz; (80) Ali'nin eli silahlıyken ayakta gövdesi silaha doğru hafif eğik (~11°); silahsız ve çömelmişken dik
 const KOLIN = { Left: 1.45, Right: 1.15 }, YANA = .05, _dk = new V3();
 export function dikGovde(rig, klip, bak, dt) { const B = rig.bones, E = rig.sl; if (!E || !B.Spine || !B.Neck) return; const h = !hvEg(klip, rig) && klip !== 'One_Atil' && !rig.climb && !rig.aliT?.on ? 1 : 0; E.dk = (E.dk ?? h) + (h - (E.dk ?? h)) * (1 - Math.exp(-Math.min(dt, .25) * 9)); if (E.dk < .02) return;
   const s = Math.sin(bak), c = Math.cos(bak); B.Spine.getWorldPosition(_a); B.Neck.getWorldPosition(_b); _b.sub(_a); const yan = Math.atan2(_b.x * c - _b.z * s, _b.y), on = Math.atan2(_b.x * s + _b.z * c, _b.y), co = klip.startsWith('Crouch'), sil = !rig.holstered && !rig.yok && !rig.yum && !(rig.bicakT > 0) && !rig.bmb, hz = klip === 'Rifle_Sprint' || klip === 'Sprint_F', kos = /^Run_/.test(klip);
   // silah eldeyken sırt hep biraz öne eğik (istek 109, 114): üst gövde silahın üstüne eğilir; dururken ve yürürken ~23°, koşarken ~27°, hızlı koşuda ~31°; baş karşıya bakar
   // (75) Ali silahlı, silahsız ve çömelmişken dik durur, yalnız koşarken belli belirsiz öne; iniş ve öteki karakterler eskisi gibi
-  const dik = rig.kar === 'Ali' && !rig.kolRig && /^(Idle|Rifle_|Pistol_|Walk_|Run_|Sprint|Crouch|Fire_|Reload_)/.test(klip), ak = serbest62(rig), dk = (kos || hz) && !(sil && !co) ? EGIK_B : co ? COMEL_EG : sil && !co ? (kos || hz ? EGIK_K : /^Walk_/.test(klip) ? EGIK_Y : EGIK) : .02;
+  const dik = rig.kar === 'Ali' && !rig.kolRig && /^(Idle|Rifle_|Pistol_|Walk_|Run_|Sprint|Crouch|Fire_|Reload_)/.test(klip), ak = serbest62(rig), dk = (kos || hz) && !(sil && !co) ? A.egBos : co ? A.egComel : sil && !co ? (kos || hz ? A.egKos : /^Walk_/.test(klip) ? A.egYuru : A.egDur) : .02;
   const al = dik ? dk : ak ? .21 : sil && !co ? (hz ? .55 : kos ? .48 : .40) : -.08; E.al = (E.al ?? al) + (al - (E.al ?? al)) * (1 - Math.exp(-Math.min(dt, .25) * 7)); const ust = Math.max(E.al + .03, dik ? 0 : ak ? .33 : co ? .62 : hz ? .30 : kos ? .20 : .13);
   // Elle eğilme bundan sonra uygulanır. Çömelirken yana yatmayı sıfırla.
   const duz = (co && rig.kar === 'Ali' && !rig.kolRig) || sabitAdim(rig, klip);
-  const fy = duz ? -yan : clamp(yan, -YANA, YANA) - yan, fo = on > ust ? ust - on : on < E.al ? E.al - on : 0; if (Math.abs(fy) > .002) dondur(B.Spine, _dk.set(s, 0, c), -fy * E.dk); if (Math.abs(fo) > .002) dondur(B.Spine, _dk.set(c, 0, -s), fo * E.dk); if (B.Head && Math.abs(fo) > .002) dondur(B.Head, _dk.set(c, 0, -s), -fo * E.dk * (fo > 0 ? .85 : .75));
+  const fy = duz ? -yan : clamp(yan, -(dik ? A.yanEn : YANA), dik ? A.yanEn : YANA) - yan, fo = on > ust ? ust - on : on < E.al ? E.al - on : 0; if (Math.abs(fy) > .002) dondur(B.Spine, _dk.set(s, 0, c), -fy * E.dk); if (Math.abs(fo) > .002) dondur(B.Spine, _dk.set(c, 0, -s), fo * E.dk); if (B.Head && Math.abs(fo) > .002) dondur(B.Head, _dk.set(c, 0, -s), -fo * E.dk * (fo > 0 ? .85 : .75));
   // Silahlı koşuda göğsü tüfeğe yaklaştır. El IK'si bu pozdan sonra çözülür.
   const kosEg = dik && sil && rig.weapon && !rig.silahGizli && !rig.nisanda &&
     !(rig.T?.rl >= 0 && rig.T.rl < 1) && (hz || klip === 'Run_F');

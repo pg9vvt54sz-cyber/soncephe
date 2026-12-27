@@ -2,18 +2,19 @@
 // Alçak ve ince engel, pencere: Ali_Atla. Kutu, kaya, orta duvar: Ali_Cik (yükseklik azsa kayda ortasından girilir). Yüksek duvar: Ali_Tirman. Uzaktan gelince ilk adımlar Ali_Atla'nın koşusundandır.
 // Kökün yolu kayıttan gelir; yükseklik ve mesafe farkı ayaklar ve eller serbestken eklenir. Eller engelin kenarında, ayaklar yüzeyde iki kemikli çözümle tutulur.
 // Başka karakterler, merdiven ve sunucudaki botların yolu değişmez.
+import { A as AY } from './ayar110.js'; // bu dosyada A bir yol noktasıdır
 import * as THREE from 'three';
 import { SON, kolIK } from './kavrama.js';
 import { pozGecis } from './anim51.js';
 import { TABLO } from './aliTirVeri.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 export const TIRAD = /^(Climb_1m|Kenar_Cik|Pencere_Gec)$/;
-const G = 14, FPS = 30, ATLA = 1.3, YUKSEK = 1.7, ALT = .69; // yerçekimi (game.js), Ali_Atla'nın en çok yüksekliği, Ali_Tirman'ın başladığı yükseklik, boşluğa düşüşün başladığı yerin üst yüzden aşağısı (eski düşüşle aynı enerji: hasar değişmez)
+const FPS = 30, ATLA = 1.3, YUKSEK = 1.7, ALT = .69; // yerçekimi (game.js), Ali_Atla'nın en çok yüksekliği, Ali_Tirman'ın başladığı yükseklik, boşluğa düşüşün başladığı yerin üst yüzden aşağısı (eski düşüşle aynı enerji: hasar değişmez)
 const al = (T, k, f) => { const L = T[k], i = clamp(f - T.a, 0, L.length - 1), n = Math.floor(i), m = Math.min(n + 1, L.length - 1); return L[n] + (L[m] - L[n]) * (i - n); };
 export const aliMi = r => r?.kar === 'Ali' && !r.kolRig && !!r.clips?.Ali_Cik;
 
 // c: tirman.js'nin bulduğu yer. E: { bos(x,y,z,r), zemin(x,z,y) }. c.ali = örnek listesi [{ t, ad, f, z, y, u }] ve temaslar
-export function aliTirKur(c, E, hiz = 0) { if (!c || c.mer || !c.P) return null;
+export function aliTirKur(c, E, hiz = 0) { if (!c || c.mer || !c.P) return null; const G = AY.yercek;
   const nx = -Math.sin(c.yaw), nz = -Math.cos(c.yaw), [A, , M, S] = c.P, cift = c.uc != null, df = cift ? c.uc - c.d[1] : c.duv ? .08 : .1, F = { x: M.x - nx * df, z: M.z - nz * df }, en = cift ? 2 * (c.uc - c.d[1]) : 9;
   const z0 = (A.x - F.x) * nx + (A.z - F.z) * nz, u0 = (A.x - F.x) * nz - (A.z - F.z) * nx, zS = (S.x - F.x) * nx + (S.z - F.z) * nz, y0 = A.y, s = c.s, h = s - y0, hz = clamp(hiz / 6.5, 0, 1), L = [], R = .38;
   const ad = cift && h <= ATLA ? 'Ali_Atla' : h < YUKSEK ? 'Ali_Cik' : 'Ali_Tirman', T = TABLO[ad]; let t = 0, dus = false, vy = 0, z = z0;

@@ -430,6 +430,11 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 - Frost-Blade-Studios/Motion-Matching-for-Unity: hareket kaydı içermez, kullanılmadı.
 - Yan, çapraz ve geri yönler ileri kayıtlardan ters kinematikle üretildi. `ali69.js` (sürünme) ve `aliTirVeri.js` (tırmanma) proje sahibinin kendi yüklediği kayıtlardır.
 
+## Ali'nin ek hareketleri (iç adı 110)
+
+- `ali110.js`: fpp-tpp-shooter-starter deposundaki kayıtlar (deponun CREDITS.md dosyasına göre aslı Mixamo, Adobe) Ali'nin iskeletine aktarıldı. Oyun içinde kullanılabilir, ham dosya ayrıca dağıtılamaz; ham dosyalar depoya konmadı. Silahsız eğilerek yürümede üst gövde Quaternius (CC0) kaydındandır.
+- `ali110q.js`: Quaternius Universal Animation Library (CC0), ecctrl deposundaki `AnimationLibrary.glb` dosyasından.
+
 ## Karayel Adası (sürüm 91)
 
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); parçalara ayrıldı, küçültüldü, yeniden renklendirildi, sahne düzenleri kullanılmadı:

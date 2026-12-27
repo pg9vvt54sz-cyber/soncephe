@@ -1,3 +1,16 @@
+# SON CEPHE 99.0-5 – Ali'ye yeni eğilme ve zıplama hareketleri, mekanik yönetim paneli
+
+**Sunucu protokolü değişmedi.**
+
+- Eğilerek yavaş yürürken ayak kayması üçte birine indi. Omuzlar silahsızken yana eğilmiyor. Silahlı zıplama ve iniş yeni kayıtla daha yumuşak.
+- Sürünürken KOŞ'a basınca Ali ayağa kalkmadan hızlanır.
+- Yön değişince adımlar daha yumuşak karışır.
+- Ali hesabı için oyun içi yönetim paneli: hızlar, zıplama, tırmanma, animasyon seçimi ve hızları, gövde ve kol açıları, silah tutuşu, kamera, joystick. Eğitim alanında dener, onaylayınca herkese yayınlar. Profil, geçmiş, yedek ve fabrika değerleri var.
+- `yayinla.sh`: testli, geri dönüşlü otomatik yayın.
+- Ölçüler, paket seçimleri ve eksik hareketler: `Belgeler/MEKANIK_110.md`.
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 68.0-1 – Ali sağa ve sola yüklenen hareketlerle gidiyor; silahla koşarken iki eli silahta
 
 **Sunucu protokolü değişmedi (8): 64 ve sonrası uygulamalar çalışmaya devam eder, yeni hareketleri görmek için 68 gerekir.**

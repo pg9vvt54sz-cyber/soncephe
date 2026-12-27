@@ -75,7 +75,7 @@ for (const yol of ['web', 'Gelistirme/WebOyun']) {
 
 // Kararlı yarı hızda iniş koruması çözünürlüğü en altta kilitlememeli.
 for (const yol of ['web', 'Gelistirme/WebOyun']) {
-  const { Kalite, BASAMAK } = await import('../' + yol + '/kalite.js');
+  const { Kalite, BASAMAK } = await import('data:text/javascript;base64,' + readFileSync(new URL('../' + yol + '/kalite.js', import.meta.url)).toString('base64'));
   for (const [fps, yari] of [[30, true], [30, false], [60, false], [90, false]]) {
     const k = new Kalite(() => {}, () => {});
     const oyna = (sn, hiz, isi) => {

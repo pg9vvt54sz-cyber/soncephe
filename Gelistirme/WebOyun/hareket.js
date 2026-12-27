@@ -1,5 +1,6 @@
 // SON CEPHE – hareket: depar/koşu klipleri (adım boyu gerçek hıza göre), duruşların sabitlenmesi (nefes yok), serbest düşüş ve paraşüt pozları.
 // Kaynak klipler: Quaternius Universal Animation Library (CC0). Burada bacaklar iki kemikli IK ile yeniden çözülür; dosya inmez.
+import { A } from './ayar110.js';
 import * as THREE from 'three'; import { kosuKlip } from './kosuklip.js';
 const lerp = (a, b, k) => a + (b - a) * k, V3 = THREE.Vector3, Q4 = THREE.Quaternion, clamp = (x, a, b) => x < a ? a : x > b ? b : x, ss = (a, b, x) => { x = clamp((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); };
 const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _e = new V3(), _f = new V3(), _q = new Q4(), _q1 = new Q4(), _q2 = new Q4();
@@ -74,4 +75,4 @@ export function ivmeEgim(rig, v, vx, vz, kok, dt) { const E = rig.ivE ||= { v, a
 // adım klipleri arasında aynı evrede geçiş: bacaklar çaprazlanmaz, ayak sırası bozulmaz
 export const EVRE = /^(Walk_F|Run_F|Sprint_F|Rifle_Sprint)$/;
 // depar kamerası: görüş açısı biraz açılır; 1. şahısta adımla kilitli küçük sallanma (yürürken ve dururken yok)
-export function deparKam(K, rig, ac, fpp, dt) { K.k = (K.k || 0) + ((ac ? 1 : 0) - (K.k || 0)) * (1 - Math.exp(-dt * 6)); const a = rig.cur, u = a && EVRE.test(rig.curName || '') ? (a.time / a.getClip().duration - (a.getClip().userData?.ev || 0)) * 6.2832 : 0, k = K.k; K.fov = 2.5 * k; /* v30: koşarken görüş açısı az açılır, sallanma yarıya indi */ K.y = fpp ? -Math.cos(u * 2) * .010 * k : 0; K.x = fpp ? Math.sin(u) * .007 * k : 0; K.z = fpp ? Math.sin(u) * .003 * k : 0; K.p = fpp ? Math.cos(u * 2 + .6) * .0015 * k : 0; return K; }
+export function deparKam(K, rig, ac, fpp, dt) { K.k = (K.k || 0) + ((ac ? 1 : 0) - (K.k || 0)) * (1 - Math.exp(-dt * 6)); const a = rig.cur, u = a && EVRE.test(rig.curName || '') ? (a.time / a.getClip().duration - (a.getClip().userData?.ev || 0)) * 6.2832 : 0, k = K.k * A.kaSars; K.fov = 2.5 * k; /* v30: koşarken görüş açısı az açılır, sallanma yarıya indi */ K.y = fpp ? -Math.cos(u * 2) * .010 * k : 0; K.x = fpp ? Math.sin(u) * .007 * k : 0; K.z = fpp ? Math.sin(u) * .003 * k : 0; K.p = fpp ? Math.cos(u * 2 + .6) * .0015 * k : 0; return K; }

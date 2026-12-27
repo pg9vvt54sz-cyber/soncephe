@@ -2,7 +2,7 @@
 // Çarpışma kutuları (bütün haritalarda eksenlere paralel) duvarın yönüne göre kesit olarak okunur: eşik, tavan, kalınlık ve ardındaki boş yer ölçülür.
 // Geçişin sonunda ayakta duracak boş yer yoksa hareket hiç başlamaz. Three.js bilmez; sayfada ve denemede aynı kod çalışır.
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v, ss = x => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
-export const YUK = { az: .5, cok: 2.3, gecis: 1.06, ayakta: 1.62, kalin: .95, yari: .26 }; // engel yüksekliği sınırları, geçiş için gereken boşluk, en çok duvar kalınlığı, gövdenin yarı genişliği
+export const YUK = { az: .5, cok: 2.3, gecis: 1.06, ayakta: 1.62, kalin: .95, yari: .26, mes: .72, pay: .11 }; // engel yüksekliği sınırları, geçiş için gereken boşluk, en çok duvar kalınlığı, gövdenin yarı genişliği
 export function tirmanKur(C) { // C: boxesNear(x,z,r), groundAt(x,z,y), boxTopAt(x,z,y), collide(p,r,y), Vec
   const _t = new C.Vec();
   const bos = (x, y, z, r) => { _t.set(x, y, z); C.collide(_t, r, y); return Math.hypot(_t.x - x, _t.z - z) < .03; };
@@ -25,7 +25,7 @@ export function tirmanKur(C) { // C: boxesNear(x,z,r), groundAt(x,z,y), boxTopAt
     for (let i = -say; i <= say; i++) { const o = al(i); if (!o) continue; const hedef = clamp(yana * Math.max(.2, o.d[1]), -.6, .6), kenar = (al(i - 1) ? 0 : .12) + (al(i + 1) ? 0 : .12), q = Math.abs(o.u - hedef) + kenar + (1 - bak) * .8 + o.d[0] * .25; if (q < ep) { ep = q; en = o; } }
     if (!en) return null; const N = (d, u, yy) => ({ x: dx(d, u), y: yy, z: dz(d, u) }); en.puan = ep; en.yaw = Math.atan2(-n[0], -n[1]); en.P = [{ x: p.pos.x, y, z: p.pos.z }, N(en.d[0], en.u, y), N(en.d[1], en.u, en.s), N(en.d[2], en.u, en.g)]; return en; }
   // p: { pos, yaw, radius, hiz }. Önünde geçilecek yer yoksa null
-  function bul(p) { const e = .72 + Math.min(.75, (p.hiz || 0) * .11), a = eksen(p, p.yaw, Math.abs(Math.sin(p.yaw)) > Math.abs(Math.cos(p.yaw)) ? [-Math.sign(Math.sin(p.yaw)), 0] : [0, -Math.sign(Math.cos(p.yaw))], e); if (a) return a; return eksen(p, p.yaw, Math.abs(Math.sin(p.yaw)) > Math.abs(Math.cos(p.yaw)) ? [0, -Math.sign(Math.cos(p.yaw))] : [-Math.sign(Math.sin(p.yaw)), 0], e); }
+  function bul(p) { const e = YUK.mes + Math.min(.75, (p.hiz || 0) * YUK.pay), a = eksen(p, p.yaw, Math.abs(Math.sin(p.yaw)) > Math.abs(Math.cos(p.yaw)) ? [-Math.sign(Math.sin(p.yaw)), 0] : [0, -Math.sign(Math.cos(p.yaw))], e); if (a) return a; return eksen(p, p.yaw, Math.abs(Math.sin(p.yaw)) > Math.abs(Math.cos(p.yaw)) ? [0, -Math.sign(Math.cos(p.yaw))] : [-Math.sign(Math.sin(p.yaw)), 0], e); }
   // hareketin başlaması: süre engelin yüksekliğine ve gelinen hıza göre
   // C.siper: önünde kutu yoksa siperin kenarı (siper52.js) denenir; dönen yol aynı biçimdedir
   function basla(p) { const sm = C.siper?.(p, bos), o = sm || bul(p); if (!o || o.yok) return null; if (o.mer) { o.t = 0; o.asil = false; o.dur = .45 + o.h / 1.5; o.bit = 1; o.klip = 'Merdiven_Tirman'; return o; } /* siper merdiveni (sürüm 54) */ const hz = clamp((p.hiz || 0) / 6.5, 0, 1); o.t = 0; o.asil = o.tip === 'tirman' && o.h >= 1.35; /* yüksek duvar: kenara tutunup çekilir */ o.dur = (o.tip === 'pencere' ? .98 : .74) + .42 * clamp((o.h - .95) / 1.3, 0, 1) - .2 * hz + (o.asil ? .24 : 0); o.bit = o.dus ? .74 : 1; o.klip = o.tip === 'pencere' ? 'Pencere_Gec' : o.asil ? 'Kenar_Cik' : 'Climb_1m'; if (o.asil) { const M = o.P[2], n = [-Math.sin(o.yaw), -Math.cos(o.yaw)]; o.kenar = { x: M.x - n[0] * .05, y: o.s, z: M.z - n[1] * .05, t: 0 }; }

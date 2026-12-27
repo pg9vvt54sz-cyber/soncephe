@@ -1,0 +1,51 @@
+/* (110) karakter, mekanik ve animasyon paneli: yalnız yetkili hesapta. Dikey tutuşta oyun kendini çevirir (stil19.css body.don), panel de onunla döner: ayrı dikey düzen yok */
+#mekB{position:fixed;z-index:60;left:50%;top:calc(var(--sat,env(safe-area-inset-top)) + 76px);transform:translateX(-50%);min-width:92px;height:44px;padding:0 14px;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:rgba(12,16,20,.72);color:#f2f4f5;font-weight:700;font-size:13px;line-height:1;font-family:inherit;touch-action:manipulation}
+#mekB.var{border-color:#e9b949;color:#ffd978}
+body.mekAcik #mekB{display:none}
+#mekP{position:fixed;z-index:70;top:0;right:0;bottom:0;width:min(460px,calc(var(--vw,1vw)*54));display:none;flex-direction:column;background:rgba(14,18,22,.94);color:#eef1f3;border-left:1px solid rgba(255,255,255,.14);font-family:inherit;font-size:14px;line-height:1.35;padding-right:var(--sar,env(safe-area-inset-right));box-sizing:border-box;-webkit-user-select:none;user-select:none}
+#mekP.on{display:flex}
+#mekP *{box-sizing:border-box}
+#mekP button{min-height:44px;padding:0 12px;border:1px solid rgba(255,255,255,.2);border-radius:6px;background:#232a31;color:inherit;font-weight:600;font-size:13px;line-height:1.2;font-family:inherit;touch-action:manipulation}
+#mekP button:disabled{opacity:.4}
+#mekP button.on{background:#e9b949;border-color:#e9b949;color:#16130a}
+#mekP button.alt{background:#2f7d4f;border-color:#2f7d4f;color:#fff}
+#mekP :focus-visible,#mekB:focus-visible{outline:2px solid #ffd978;outline-offset:1px}
+#mekP header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 6px 14px}
+#mekP h3{margin:0;font-size:16px;font-weight:700}
+#mkDurum{font-size:12px;color:#aeb8c0}#mkDurum.var{color:#ffd978}
+#mekP header button{width:44px;padding:0;font-size:16px}
+#mekP .mkY{display:flex;gap:6px;overflow-x:auto;padding:2px 10px 8px 14px;scrollbar-width:none;flex:none}
+#mekP .mkY::-webkit-scrollbar{display:none}
+#mekP .mkY button{flex:none;white-space:nowrap}
+#mekP .mkG0{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 14px;border-top:1px solid rgba(255,255,255,.12);-webkit-overflow-scrolling:touch}
+#mekP section{padding:10px 0;display:grid;gap:8px}
+#mekP section+section{border-top:1px solid rgba(255,255,255,.12)}
+#mekP h4{margin:0;font-size:14px}
+#mekP .mkB{margin:0;color:#b9c2c9;font-size:13px}
+#mekP .mkR{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:4px 8px;align-items:center;padding:6px 0}
+#mekP .mkR+.mkR{border-top:1px solid rgba(255,255,255,.07)}
+#mekP .mkN{grid-template-columns:minmax(0,1fr) auto 44px}
+#mekP .mkN .mkA{grid-column:1/-1}
+#mekP .mkA b{font-weight:600}
+#mekP .mkA b i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#e9b949;margin-left:6px;vertical-align:middle}
+#mekP .mkA small,#mekP .mkL small{display:block;color:#9fa9b1;font-size:12px}
+#mekP input[type=range]{width:100%;height:44px;margin:0;accent-color:#e9b949;touch-action:pan-y}
+#mekP .mkD{display:flex;align-items:center;gap:4px}
+#mekP .mkD em{font-style:normal;font-size:12px;color:#aeb8c0;min-width:34px}
+#mekP input[type=number],#mekP input[type=text]{height:44px;padding:0 8px;border:1px solid rgba(255,255,255,.24);border-radius:6px;background:#10151a;color:inherit;font-weight:600;font-size:16px;line-height:1;font-family:inherit;-webkit-user-select:text;user-select:text}
+#mekP input[type=number]{width:78px;text-align:right;font-variant-numeric:tabular-nums}
+#mekP .mkS{width:44px;padding:0;font-size:18px}
+#mekP .mkO{grid-column:1/3;display:flex;flex-wrap:wrap;gap:6px}
+#mekP .mkO+.mkS{grid-column:3}
+#mekP .mkR:has(.mkO) .mkA{grid-column:1/-1}
+#mekP .mkG{display:flex;flex-wrap:wrap;gap:8px}
+#mekP .mkG>*{flex:1 1 90px;min-width:0}
+#mekP .mkG input{flex:2 1 150px}
+#mekP .mkL{display:flex;align-items:center;gap:8px}
+#mekP .mkL span{flex:1;min-width:0;overflow-wrap:anywhere}
+#mekP .mkK{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px}
+#mekP details ul{margin:6px 0 0;padding-left:18px;font-size:13px}
+#mekP summary{min-height:32px;cursor:pointer}
+#mekP footer{display:flex;gap:8px;padding:8px 14px calc(8px + var(--sab,env(safe-area-inset-bottom)));border-top:1px solid rgba(255,255,255,.12)}
+#mekP footer button{flex:1 1 0}
+@media (max-height:380px){#mekP header{padding:4px 10px 2px 14px}#mekP footer{padding-top:5px;padding-bottom:5px}#mekP button{min-height:40px}}

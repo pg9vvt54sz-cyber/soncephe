@@ -83,11 +83,12 @@
       if (m.t === 'aj') { if (window.SC_AJ) window.SC_AJ(m); return; }
       if (m.t === 'oda') { if (window.SC_ODA) window.SC_ODA(m); return; } // özel odalar (odaui.js)
       if (m.t === 'uc') { if (window.SC_UC) window.SC_UC(m); return; } // UC talebi sonuçlandı ya da yöneticiye yeni talep geldi (uc.js)
+      if (m.t === 'mek') { window.SC_MEK0 = m; if (window.SC_MEK) window.SC_MEK(m); return; } // onaylı hareket kuralları (ayar110.js)
       if (m.t === 'yon') { if (window.SC_YON) window.SC_YON(m); return; } // yönetici eşya gönderdi (yonetim.js)
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
       if (m.t === 'welcome') {
-        myId = m.id; myPeer = m.peer; HS.mac = m.mac; if (HS.ilk) { setTimeout(HS.ilk, 0); HS.ilk = null; } connected = true; clearTimeout(kurT); olcum = []; P.bagli = true; P.ms = null; P.t = performance.now(); pingle(); backoff = 400; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
+        myId = m.id; myPeer = m.peer; HS.mac = m.mac; if (HS.ilk) { setTimeout(HS.ilk, 0); HS.ilk = null; } connected = true; clearTimeout(kurT); olcum = []; P.bagli = true; P.ms = null; P.t = performance.now(); pingle(); backoff = 400; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; if (m.mek) { window.SC_MEK0 = m.mek; if (window.SC_MEK) window.SC_MEK(m.mek); } try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
         idWait.splice(0).forEach(function (f) { f(myId); });
         rooms.forEach(function (r) { if (!r.active) return; if (r.name) send({ t: 'join', room: r.name }); if (Object.keys(r.pres).length) send({ t: 'pres', room: r.name, data: r.pres }); });
         subs.forEach(function (s, id) { send({ t: 'sub', id: id, coll: s.coll }); });
@@ -165,6 +166,7 @@
     sans: function (o) { return req(Object.assign({ t: 'sa' }, o)); }, // şans sandığı: bakiye ve çekiliş sunucudadır
     bayrak: function (k) { return req({ t: 'bayrak', k: k }); }, // profilden seçilen bayrak: hesapta saklanır
     uc: function (o) { return req(Object.assign({ t: 'uc' }, o)); }, // UC paketleri: talep, onay, bonus (sunucu/uc.js)
+    mek: function (o) { return req(Object.assign({ t: 'mek' }, o)); }, // hareket ve animasyon ayarları: yalnız yetkili hesapta, sunucu denetler
     yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
     bil: function (o) { return req(Object.assign({ t: 'bil' }, o)); }, // oyuncu bildirme, bildirim ve ban listesi (sunucu/bildir.js)
     oda: function (o) { return req(Object.assign({ t: 'oda' }, o)); }, // özel odalar
