@@ -14,9 +14,14 @@ def donusle(k,Rr,sag=None):
 def kes(k,i): 
     r=Klip(); r.fps=k.fps; r.s=k.s; r.D={b:k.D[b][i] for b in BONES}; r.q={b:k.q[b][i] for b in BONES}; r.h=k.h[i].copy(); r.a={a:v[i].copy() for a,v in k.a.items()}; r.n=len(i); return r
 _on={}
-def yukle(f):
-    if f not in _on: k=aktar(f); ik(k); _on[f]=k
-    k=_on[f]; return kes(k,np.arange(k.n))
+def ters(b): return b.replace('Left_','#').replace('Right_','Left_').replace('#','Right_')
+def aynala(k):
+    "sağ ↔ sol: aynı gerçek adım, öteki yöne"
+    m=lambda r:R.from_quat(r.as_quat()*[1,-1,-1,1]); k.D={b:m(k.D[ters(b)]) for b in BONES}; k.q={b:k.D[b]*A.T[b] for b in BONES}; k.h=k.h*[-1,1,1]; k.a={a:k.a[ters(a)]*[-1,1,1] for a in k.a}; return k
+def yukle(f,ayna=False):
+    if (f,ayna) not in _on:
+        k=aktar(f); _on[f,ayna]=ik(aynala(k) if ayna else k)
+    k=_on[f,ayna]; return kes(k,np.arange(k.n))
 def temas(k,ust=None):
     "her ayak için basma: tabanın en alçak noktası yerde ve yavaş"
     o={}
@@ -42,18 +47,23 @@ def ornek(k,T):
     "kesirli karelerde örnekle"
     t=np.arange(k.n); T=np.clip(T,0,k.n-1); from scipy.spatial.transform import Slerp; r=Klip(); r.fps=k.fps; r.s=k.s; r.n=len(T)
     r.D={b:Slerp(t,k.D[b])(T) for b in BONES}; r.q={b:Slerp(t,k.q[b])(T) for b in BONES}; f=lambda v:np.stack([np.interp(T,t,v[:,i]) for i in range(3)],1); r.h=f(k.h); r.a={a:f(v) for a,v in k.a.items()}; return r
-def cevrim(ad,f,t0,t1,aci,gorev,egim=None,kol=0,donus=False,esik=None,ilk=None):
-    """aci: adın yönü (0 ileri, 90 sağ). gorev: basma oranı (aile ortak). Dönen: 32 örnek"""
-    k=yukle(f); i=np.arange(int(t0*60),min(k.n,int(t1*60))); k=kes(k,i); c=temas(k,esik); L,Rr=c['Left_'],c['Right_']; bl,br=bas(L),bas(Rr); cl,cr=kalk(L),kalk(Rr); C=[]
+def parca(ad,f,t0,t1,ayna,aci,gorev,donus,esik):
+    k=yukle(f,ayna); i=np.arange(int(t0*60),min(k.n,int(t1*60))); k=kes(k,i); c=temas(k,esik); L,Rr=c['Left_'],c['Right_']; bl,br=bas(L),bas(Rr); cl,cr=kalk(L),kalk(Rr); C=[]
     for x,y in zip(bl[:-1],bl[1:]):
-        r=br[(br>x)&(br<y)]; l=cl[(cl>x)&(cl<y)]; 
+        r=br[(br>x)&(br<y)]; l=cl[(cl>x)&(cl<y)]
         if len(r)!=1 or len(l)!=1: continue
-        r=r[0]; z=cr[(cr>r)]; z=z[0] if len(z) else r+l[0]-x; C.append((x,l[0],r,z,y))
-    if not C: raise SystemExit(f'{ad}: çevrim yok; sol {bl}/{cl} sağ {br}/{cr}')
-    su=np.array([c[4]-c[0] for c in C]); C=[c for c,s in zip(C,su) if abs(s-np.median(su))<=.22*np.median(su)]; 
+        r=r[0]; z=cr[(cr>r)]; z=z[0] if len(z) else r+l[0]-x; C.append((k,x,l[0],r,z,y))
+    if not C: print(f'{ad}: çevrim yok; sol {bl}/{cl} sağ {br}/{cr}')
+    return C
+def cevrim(ad,f,t0=None,t1=None,aci=0,gorev=.38,egim=None,kol=0,donus=False,esik=None,ilk=None,bic=None,sim=False):
+    """f: dosya ya da [(dosya,baş,son,ayna)…]. aci: adın yönü (0 ileri, 90 sağ). gorev: basma oranı (aile ortak). Dönen: 32 örnek"""
+    C=[]
+    for p in ([(f,t0,t1,False)] if isinstance(f,str) else f): C+=parca(ad,*p,aci,gorev,donus,esik)
+    if not C: raise SystemExit(f'{ad}: çevrim yok')
+    su=np.array([c[5]-c[1] for c in C]); C=[c for c,s in zip(C,su) if abs(s-np.median(su))<=.22*np.median(su)]; 
     if ilk is not None: C=C[ilk:ilk+1]
     ph=np.arange(N+1)/N; S=[]; sure=[]; hiz=[]; yn=[]
-    for x,l,r,z,y in C:
+    for k,x,l,r,z,y in C:
         n=y-x; P=[0,gorev,.5,.5+gorev,1]; V=[x,l,r,z,y]
         if z>=y: # sağ ayak sonraki sol basıştan sonra kalkıyor (yürüyüş)
             P=[0,.5+gorev-1,gorev,.5,1] if gorev>.5 else [0,gorev,.5,1]; zo=z-n; V=[x,max(x+1,zo),l,r,y] if gorev>.5 else [x,l,r,y]
@@ -72,7 +82,7 @@ def cevrim(ad,f,t0,t1,aci,gorev,egim=None,kol=0,donus=False,esik=None,ilk=None):
         s.h=s.h-m*[1,0,1]
         for a in s.a: s.a[a]=s.a[a]-m*[1,0,1]
         donusle(s,Yd(-yaw)); dv=R.from_euler('y',-g0).apply(d); S.append(s); sure.append(n/60); hiz.append(np.linalg.norm(d)/.473/(n/60)); yn.append(np.degrees(np.arctan2(-dv[0],dv[2])))
-    o=Klip(); o.n=N; o.D={b:qort([s.D[b] for s in S]) for b in BONES}; o.q={b:qort([s.q[b] for s in S]) for b in BONES}; o.h=np.mean([s.h for s in S],0); o.a={a:np.mean([s.a[a] for s in S],0) for a in('Left_','Right_')}
+    o=Klip(); o.n=N; o.gorev=gorev; o.D={b:qort([s.D[b] for s in S]) for b in BONES}; o.q={b:qort([s.q[b] for s in S]) for b in BONES}; o.h=np.mean([s.h for s in S],0); o.a={a:np.mean([s.a[a] for s in S],0) for a in('Left_','Right_')}
     # döngüyü kapat: son-ilk farkı evreye doğrusal dağıtılır
     w=(ph-.5)[:,None]
     for X_ in(o.D,o.q):
@@ -89,12 +99,34 @@ def cevrim(ad,f,t0,t1,aci,gorev,egim=None,kol=0,donus=False,esik=None,ilk=None):
         for a in('Left_','Right_'): # tek çevrimlik kaydın bilek titreşimi alınır
             for b in(a+'Foot',a+'Toes'):
                 m_=o.D[b].mean(); rv=np.tile((o.D[b]*m_.inv()).as_rotvec(),(3,1)); r=R.from_rotvec(yum(rv,1.1)[N:2*N])*m_; o.q[b]=r*o.D[b].inv()*o.q[b]; o.D[b]=r
+    if sim: simetri(o)
+    if bic: bicim(o,yo,**bic)
+    if ad=='Tempo':
+        for a in('Left_','Right_'):
+            for b,u in(('Shoulder',None),('UpperArm','Shoulder'),('LowerArm','UpperArm'),('Hand','LowerArm')): KOLP[a+b]=(o.D[a+u if u else 'UpperChest'].inv()*o.D[a+b]).mean()
     duzelt(o,egim,kol); basla(o,gorev,yo,D); return o
+def simetri(o):
+    "sol ve sağ adım aynı kalitede: yarım çevrim kaydırılmış ayna ile ortalama"
+    r=lambda v:np.roll(v,-N//2,0); D0=dict(o.D); m=lambda b:R.from_quat(r(D0[ters(b)].as_quat())*[1,-1,-1,1])
+    y={b:qort([D0[b],m(b)]) for b in BONES}; o.D=y; o.q={b:y[b]*A.T[b] for b in BONES}; o.h=(o.h+r(o.h)*[-1,1,1])/2; a=dict(o.a); o.a={k:(a[k]+r(a[ters(k)])*[-1,1,1])/2 for k in a}
+KOLP={}
+def bicim(o,yo,zip=1,surge=1,yan=1,govde=(1,1,1),kalca=(1,1,1),kol=1,yumusak=0,poz=0):
+    """aşırılıkları kısar, hareketi değiştirmez: ortalama duruş kalır, salınım çarpanla ölçeklenir. govde/kalca: (öne eğilme, dönme, yana yatma)"""
+    G0=dict(o.D); m=o.h.mean(0); h=o.h-m; g=(h*yo).sum(1); y2=np.cross(Y,yo); e=(h*y2).sum(1); o.h=m+np.outer(g*surge,yo)+np.outer(e*yan,y2)+np.outer(h[:,1]*zip,Y)
+    for b in('Hips','Spine','Chest','UpperChest','Neck','Head'):
+        c=kalca if b=='Hips' else govde; M=G0[b].mean(); o.D[b]=R.from_rotvec((G0[b]*M.inv()).as_rotvec()*c)*M
+    for a in('Left_','Right_'):
+        for b in('Shoulder','UpperArm','LowerArm','Hand'):
+            n=a+b; u='UpperChest' if b=='Shoulder' else a+{'UpperArm':'Shoulder','LowerArm':'UpperArm','Hand':'LowerArm'}[b]; l=G0[u].inv()*G0[n]; M0=l.mean(); M=R.from_rotvec((KOLP[n]*M0.inv()).as_rotvec()*poz)*M0 if poz else M0; rv=(M0.inv()*l).as_rotvec()*kol
+            if yumusak: rv=yum(np.tile(rv,(3,1)),yumusak)[N:2*N]
+            o.D[n]=o.D[u]*M*R.from_rotvec(rv)
+    for b in BONES:
+        if 'Leg' not in b and 'Foot' not in b and 'Toes' not in b: o.q[b]=o.D[b]*A.T[b]
 BEK=None
 def duzelt(o,egim,kol):
     "gövde ve baş duruşu: ortalama yana yatma alınır, öne eğim hedefe, baş ileri bakar; kollar duruşa yaklaşır"
     if egim is not None:
-        pit,ay=egim; ch=o.D['UpperChest']; e=ch.mean().as_euler('yxz',degrees=True); hd=R.from_euler('yxz',[0,pit,0],degrees=True); fark=(hd*R.from_euler('yxz',[e[0],e[1],e[2]],degrees=True).inv())
+        pit,ay=egim; yat=0 if ay is not None else o.D['UpperChest'].mean().as_euler('yxz',degrees=True)[2]; ch=o.D['UpperChest']; e=ch.mean().as_euler('yxz',degrees=True); hd=R.from_euler('yxz',[0,pit,yat],degrees=True); fark=(hd*R.from_euler('yxz',[e[0],e[1],e[2]],degrees=True).inv())
         rv=fark.as_rotvec(); dl=(ch.mean().inv()*ch).as_rotvec(); 
         for b,w in(('Spine',.4),('Chest',.7),('UpperChest',1)):
             for X_ in(o.D,o.q): X_[b]=R.from_rotvec(rv*w)*X_[b]
@@ -130,4 +162,4 @@ def basla(o,gorev,yo,D):
         d[:,1]=0; d[:s]-=d[:s].mean(0); t=(np.arange(1,len(sw)+1)/(len(sw)+1)); t=t*t*(3-2*t); d[sw]=d[s-1]+(d[0]-d[s-1])*t[:,None]; an+=d; o.kay=max(getattr(o,'kay',0),np.linalg.norm(d,axis=1).max()/.473*100); o.a[a]=an[np.argsort(ix)]
 def son(o):
     "IK ile bacakları hedefe oturt, yerel dönüşleri çıkar"
-    ik(o); q,h=yerel(o); return q,h
+    ik(o,getattr(o,'gorev',0)>.5); q,h=yerel(o); return q,h

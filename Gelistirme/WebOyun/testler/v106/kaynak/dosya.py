@@ -29,7 +29,7 @@ from paket import SOL
 SAB['taban']={a:np.round((A.T[a+'Foot'].inv().apply(SOL[a])),5).tolist() for a in SOL}
 SAB['burun']={a:np.round(A.T[a+'Toes'].inv().apply(SOL[a][2]-SOL[a][1]),5).tolist() for a in SOL}
 open(sys.argv[1],'w').write('''// SON CEPHE – (106) Ali'nin hareket klipleri. Üretici: Gelistirme/WebOyun/testler/v106/kaynak (elle değiştirilmez).
-// Kaynaklar: ACCAD Open Motion Project, The Ohio State University (CC BY 3.0) · The 100STYLE Dataset, Ian Mason ve ark. (CC BY 4.0). Ali'nin iskeletine aktarıldı, döngüye alındı, ayak kayması giderildi.
+// Kaynaklar: ACCAD Open Motion Project, The Ohio State University (CC BY 3.0) · The 100STYLE Dataset, Ian Mason ve ark. (CC BY 4.0) · Environment-aware Motion Matching veri kümesi, Ponton, Andrews, Andújar ve Pelechano, zenodo.org/records/17220516 (CC BY 4.0). Ali'nin iskeletine aktarıldı, döngüye alındı, ayak kayması giderildi.
 // örnek: 22 kemik × dönüş(4) · kalça(3) · bilekler(6) · temas(2) · yol ya da dönüş(1) · evre(1) · boş(1)
 export const KEMIK = '''+J.dumps(BONES)+''';
 // ad, ilk örnek, örnek sayısı, süre (sn), bir çevrimde alınan yol (iskelet birimi), yön (derece, sağ +)
