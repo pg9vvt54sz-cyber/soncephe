@@ -73,7 +73,7 @@ def aktar(f,fps=60):
         C={k:R.identity() for k in BONES}; bac=np.linalg.norm(b.of[b.i('ltibia')])+np.linalg.norm(b.of[b.i('lfoot')]); zem=None
         for a,s_ in(('Left_',X),('Right_',-X)):
             for x,y_,d in((a+'UpperArm',a+'LowerArm',s_),(a+'LowerArm',a+'Hand',s_),(a+'UpperLeg',a+'LowerLeg',-Y),(a+'LowerLeg',a+'Foot',-Y)): C[x]=R.align_vectors([nrm(b.of[b.i(M[y_])])],[d])[0]
-    else: C=None; bac=43.744+43.214; zem=None
+    else: C=None; bac=np.linalg.norm(b.of[b.i('LeftKnee')])+np.linalg.norm(b.of[b.i('LeftAnkle')]); zem=None
     D={k:(b.g[b.i(M[k])]*C[k] if C else b.g[b.i(M[k])]) for k in BONES}; n=b.n
     if not acc:
         zem=np.percentile(np.minimum(b.p[:,b.i(M['Left_Foot']),1],b.p[:,b.i(M['Right_Foot']),1]),8)
@@ -91,13 +91,13 @@ def aktar(f,fps=60):
     dar=.5*(np.linalg.norm(A.p['Left_UpperLeg']-A.p['Right_UpperLeg'])-s*np.linalg.norm(pos['Left_UpperLeg'][0]-pos['Right_UpperLeg'][0])); yan=nrm(pos['Left_UpperLeg']-pos['Right_UpperLeg'])
     k.a={'Left_':y(pos['Left_Foot'])+yan*dar,'Right_':y(pos['Right_Foot'])-yan*dar}
     return k
-def ik(k):
+def ik(k,dongu=False):
     "bilek hedeflerine iki kemikli IK; q güncellenir, erişilemeyen hedefte kalça iner"
     for tur in range(2):
         p=A.fk(k.q,k.h); ek=np.zeros(k.n)
         for a in('Left_','Right_'):
             l1=np.linalg.norm(A.of[a+'LowerLeg']); l2=np.linalg.norm(A.of[a+'Foot']); v=k.a[a]-p[a+'UpperLeg']; d=np.linalg.norm(v,axis=1); en=(l1+l2)*.997; fz=d>en; hx=v[:,0]**2+v[:,2]**2; g=np.sqrt(np.maximum(en**2-hx,.01)); ek=np.maximum(ek,np.where(fz,-v[:,1]-g,0))
-        if tur==0: k.ek=ek; k.h=k.h-np.outer(yum(ek,1.5),Y)
+        if tur==0: k.ek=ek; k.h=k.h-np.outer(np.maximum(yum(np.tile(ek,3),4)[k.n:2*k.n]*.6+ek.max()*.4,0) if dongu else yum(ek,1.5),Y)
     for a in('Left_','Right_'):
         U,L,F=a+'UpperLeg',a+'LowerLeg',a+'Foot'; l1=np.linalg.norm(A.of[L]); l2=np.linalg.norm(A.of[F]); K=p[U]; v=k.a[a]-K; d=np.clip(np.linalg.norm(v,axis=1),.1,(l1+l2)*.9995); e=nrm(v)
         eks=k.D[L].apply(X); e2=nrm(np.cross(eks,e)); # diz öne: eksen × aşağı = ileri?

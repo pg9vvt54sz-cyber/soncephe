@@ -80,7 +80,7 @@ ad1=[(2.3,3.4),(3.95,4.75),(5.6,6.5),(7.27,8.1)]; ad2=[(8.4,8.4)]; so=[(2.1,3.1)
 def hepsi():
     G={}
     G['Bekle']=dongu(a2+'A1_Stand.bvh',0,3.8,2.5,24); G['Nefes']=dongu(s1+'Neutral_ID.bvh',8,16,1,48)
-    G['YuruBasla']=duz('YuruBasla',a1+'B1_StandToWalk.bvh',2.1,4.9); G['KosBasla']=duz('KosBasla',a1+'C01_StandToRun.bvh',.95,2.95); G['DeparBasla']=duz('DeparBasla','accad/sprint_BVH/ericrun.bvh',0.36,1.72)
+    G['YuruBasla']=duz('YuruBasla',a1+'B1_StandToWalk.bvh',2.1,4.9); G['KosBasla']=duz('KosBasla',a2+'C1_StandToRun.bvh',1.65,3.62); G['DeparBasla']=duz('DeparBasla','accad/sprint_BVH/ericrun.bvh',0.36,1.72)
     G['YuruDur']=duz('YuruDur',a1+'B2_WalkToStand.bvh',4.4,6.9,ters=True); G['KosDur']=duz('KosDur',a2+'C2_RunToStand.bvh',.75,2.2,ters=True); G['DeparDur']=duz('DeparDur',a1+'C02_RunToStand.bvh',1.2,3.3,ters=True)
     for n,y in((45,1),(90,2),(135,3)): G[f'DonS{n}']=don(f'DonS{n}',E1,ad1[1:1+y],-n); G[f'DonL{n}']=don(f'DonL{n}',E2,so[1:1+y],n)
     G['DonS180']=don('DonS180',a1+'B15_WalkTurnAround.bvh',[(4.55,6.7)],-180); G['DonL180']=don('DonL180',a2+'B15_WalkTurnAround.bvh',[(2.5,5.2)],180); return G
