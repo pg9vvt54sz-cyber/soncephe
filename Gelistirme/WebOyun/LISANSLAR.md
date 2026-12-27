@@ -423,6 +423,7 @@ Gerçek motor kayıtları; araca göre kesildi, perde ve süzgeç ayarı yapıld
 ## Ali'nin hareket motoru (sürüm 103)
 
 - `hareketMotoru.js`, [three-player-controller](https://github.com/hh-hang/three-player-controller) 0.6.3'ün hareket yönteminden uyarlandı (MIT, © 2026 屈航). Lisansın tam metni dosyanın sonundadır. Kaynağın animasyonları, modelleri ve görselleri kullanılmadı.
+- `cubuk104.js` (Ali'nin joystick'i) aynı kaynağın `VirtualJoystick` sınıfından uyarlandı (MIT). Görünümü projeye özgüdür.
 - Sürüm 100'deki Ali animasyonları ve joystick motoru oyundan çıkarıldı.
 
 ## Karayel Adası (sürüm 91)
