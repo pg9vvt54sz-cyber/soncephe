@@ -1837,10 +1837,10 @@ function settingsHtml() {
       <p id="gyroInfo" style="font-size:14px;opacity:.8">${gyroInfo}</p><p style="font-size:14px">${performance.now() - gyroLast < 1500 ? '<b style="color:#6fdc7a">● Sensör çalışıyor</b>' : settings.gyroMode === 'kapali' ? '' : '<b style="color:#ffb347">● Sensörden veri gelmiyor: maçta telefonu oynat; gelmezse Safari ayarlarında Hareket ve Yön erişimini aç.</b>'}</p>
       ${kodKutu()}`,
     grafik: ustSekme(gAlt) + (gAlt === 'ses' ? sesHtml(settings) : `${PENCERE.html()}${ctxB}
-      <div class="shead">FPS</div><div class="opts">${FPS.filter(f => f <= enFps()).map(f => `<button data-fr="${f}" class="${fpsSec(ctx) === f ? 'gold' : ''}">${f} FPS</button>`).join('')}</div>
-      <div class="shead">Grafik</div><div class="opts">${GFX_L.filter(i => i <= duzeySinir(fpsSec(ctx))).map(i => `<button data-gl="${i}" class="${(gfxDuzey(ctx) < 2 ? AKICI : gfxDuzey(ctx)) === i ? 'gold' : ''}">${DUZEY[i].ad}</button>`).join('')}</div>
+      <div class="opts grS">${FPS.filter(f => f <= enFps()).map(f => `<button data-fr="${f}" class="${fpsSec(ctx) === f ? 'gold' : ''}">${f} FPS</button>`).join('')}</div>
+      <div class="opts grS">${GFX_L.filter(i => i <= duzeySinir(fpsSec(ctx))).map(i => `<button data-gl="${i}" class="${(gfxDuzey(ctx) < 2 ? AKICI : gfxDuzey(ctx)) === i ? 'gold' : ''}">${DUZEY[i].ad}</button>`).join('')}</div>
       <small style="opacity:.7">${enFps() > 60 ? '90 FPS\'te HD\'ye, 120 FPS\'te Dengeli\'ye kadar grafik seçilir; daha yükseği için FPS\'i düşür. ' : ''}Seçtiğin FPS ve grafik kendiliğinden değişmez; telefon çok zorlanırsa yalnız çözünürlük kısa süre azalır. Doku boyu bir sonraki maçta değişir.</small>
-      <div class="shead">Stil</div><div class="stils">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
+      <div class="stils grS">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
       ${bellekHtml(settings)}${FT.html()}<div class="row" style="justify-content:center"><button data-greset="1">GRAFİKLERİ SIFIRLA</button></div>`),
     yonetim: YON.html(),
     genel: genelHtml(settings) + app + LISANS,
