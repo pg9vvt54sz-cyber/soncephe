@@ -22,7 +22,11 @@ export function merdiven95Kur(C) { let L = [], copu = []; const A = { get liste(
   // (dx, dz): gidilen yön (birim). alttan tutunma ya da üstten inme; ikisi de yoksa null
   A.bul = (p, dx, dz) => { if (!L.length || yok(p) || !p.onGround || p.stance) return null; for (const m of L) { const px = p.pos.x - m.x, pz = p.pos.z - m.z; if (px > 2 || px < -2 || pz > 2 || pz < -2) continue; const d = -(px * m.nx + pz * m.nz), v = pz * m.nx - px * m.nz, k = dx * m.nx + dz * m.nz; if (Math.abs(v) > M95.yan) continue;
       if (d > 0 && d < M95.tut && k > .7 && p.pos.y > m.y0 - .6 && p.pos.y < m.y1 - 1) return { m, ust: 0 }; if (d > -.5 && d <= .15 && k < -.7 && Math.abs(p.pos.y - m.y1) < .5) return { m, ust: 1 }; } return null; };
-  A.basla = (p, b) => { const m = b.m, q = yer(m, M95.uzak); return { mer: 1, m95: m, yaw: m.yaw, goz: 1.6, klip: 'Merdiven_Tirman', t: 0, faz: b.ust ? 'don' : 'tut', kare: 0, bx: p.pos.x, by: p.pos.y, bz: p.pos.z, qx: q.x, qz: q.z, hy: b.ust ? m.y1 - .95 : p.pos.y, r0: p.rig.root.rotation.y, yon: 0 }; };
+  // (114) Ali'nin merdiveni: gövdenin yanındaki merdiven (öteki ekranda yerden bulunur)
+  A.yakin = o => L.find(q => Math.abs(q.x - o.x) < 1.4 && Math.abs(q.z - o.z) < 1.4 && o.y > q.y0 - 1 && o.y < q.y1 + .5) || null;
+  // Çanakkale'nin ahşap siper merdiveni (siper52.js: q; çizimi siperciz52.js merdivenYaz): duvara yaslıdır, basamak aralığı 30 cm. dis: o yükseklikte basamağın duvardan fazladan uzaklığı · cik: üstte çıkılan yer { ile, y }
+  A.siper = (q, cik) => { const H = q.ust - q.y + .5; return { x: q.x, z: q.z, nx: q.nx, nz: q.nz, y0: q.y, y1: q.ust, yaw: Math.atan2(-q.nx, -q.nz), ad: .3, ilk: .23, el: .4, ahsap: 1, dis: y => .395 - .46 * kis((y - q.y + .05) / H, 0, 1), cik }; };
+  A.basla = (p, b) => { const m = b.m, q = yer(m, M95.uzak + (m.dis ? m.dis(p.pos.y + .9) : 0)); return { mer: 1, m95: m, yaw: m.yaw, goz: 1.6, klip: 'Merdiven_Tirman', t: 0, faz: b.ust ? 'don' : 'tut', kare: 0, bx: p.pos.x, by: p.pos.y, bz: p.pos.z, qx: q.x, qz: q.z, hy: b.ust ? m.y1 - .95 : p.pos.y, r0: p.rig.root.rotation.y, yon: 0 }; };
   A.zipla = p => { const c = p.climb; if (!c?.m95 || c.faz === 'at' || c.faz === 'cik') return; c.faz = 'at'; c.kare = 0; c.vy = 2.6; };
   A.kay = p => { const c = p.climb; if (c?.m95 && c.faz === 'tir') c.kay = !c.kay; };
   // dönen: 0 sürüyor · 'yer' bitti, ayakta · 'hava' bitti, düşüyor
@@ -30,11 +34,11 @@ export function merdiven95Kur(C) { let L = [], copu = []; const A = { get liste(
     if (c.faz === 'tut') { const k = yum(c.kare / .18); P.x = c.bx + (c.qx - c.bx) * k; P.z = c.bz + (c.qz - c.bz) * k; if (c.kare >= .18) c.faz = 'tir'; return 0; }
     if (c.faz === 'don') { const t = c.kare / .75, k = yum(t / .6), h = yum((t - .3) / .7); P.x = c.bx + (c.qx - c.bx) * k; P.z = c.bz + (c.qz - c.bz) * k; P.y = c.by + (c.hy - c.by) * h; if (t >= 1) c.faz = 'tir'; return 0; }
     if (c.faz === 'at') { P.x -= m.nx * 3.4 * dt; P.z -= m.nz * 3.4 * dt; c.vy -= 14 * dt; P.y += c.vy * dt; C.collide(P, p.radius, P.y); if (P.y <= C.zemin(P.x, P.z, P.y + .1)) { P.y = C.zemin(P.x, P.z, P.y + .1); return 'yer'; } return c.kare > .32 ? 'hava' : 0; }
-    if (c.faz === 'cik') { const t = c.kare / .62, h = yum(t / .62), k = yum((t - .3) / .7); P.y = c.by + (m.y1 - c.by) * h; P.x = c.bx + (c.sx - c.bx) * k; P.z = c.bz + (c.sz - c.bz) * k; return t >= 1 ? 'yer' : 0; }
+    if (c.faz === 'cik') { const t = c.kare / .62, h = yum(t / .62), k = yum((t - .3) / .7); P.y = c.by + ((m.cik?.y ?? m.y1) - c.by) * h; P.x = c.bx + (c.sx - c.bx) * k; P.z = c.bz + (c.sz - c.bz) * k; return t >= 1 ? 'yer' : 0; }
     // tırmanış: çubuk basılıyken yön değişmez (bakış dönse de)
-    let v = 0; if (l > .12 && Math.abs(my) > .25) { c.yon ||= Math.abs(fark(p.yaw, c.yaw)) > 1.75 ? -1 : 1; const y = Math.sign(my) * c.yon; if (y > 0) c.kay = false; v = y > 0 ? hizli ? M95.hizli : M95.cik : -(hizli ? M95.hizli : M95.in); } else if (l <= .12) c.yon = 0; if (c.kay) v = -M95.kay;
-    c.v = (c.v || 0) + (v - (c.v || 0)) * (1 - Math.exp(-dt * 16)); if (!v && Math.abs(c.v) < .05) c.v = 0; P.x = c.qx; P.z = c.qz; P.y += c.v * dt;
-    if (P.y >= m.y1 - .95) { if (c.v > 0 && v > 0) { const s = yer(m, -.72); Object.assign(c, { faz: 'cik', kare: 0, bx: P.x, by: P.y, bz: P.z, sx: s.x, sz: s.z }); return 0; } P.y = m.y1 - .95; }
+    let v = 0; if (l > .12 && Math.abs(my) > .25) { c.yon ||= Math.abs(fark(p.yaw, c.yaw)) > 1.75 ? -1 : 1; const y = Math.sign(my) * c.yon; if (y > 0) c.kay = false; v = y > 0 ? hizli ? M95.hizli : M95.cik : -(hizli ? M95.hizli : M95.in); } else if (l <= .12) { c.yon = 0; if (c.oto) v = M95.cik; } if (c.kay) v = -M95.kay;
+    c.v = (c.v || 0) + (v - (c.v || 0)) * (1 - Math.exp(-dt * 16)); if (!v && Math.abs(c.v) < .05) c.v = 0; P.y += c.v * dt; if (m.dis) { const q = yer(m, M95.uzak + m.dis(P.y + .9)); c.qx = q.x; c.qz = q.z; } P.x = c.qx; P.z = c.qz;
+    if (P.y >= m.y1 - .95) { if (c.v > 0 && v > 0) { const s = yer(m, -(m.cik?.ile || .72)); Object.assign(c, { faz: 'cik', kare: 0, bx: P.x, by: P.y, bz: P.z, sx: s.x, sz: s.z }); return 0; } P.y = m.y1 - .95; }
     const g = C.zemin(P.x, P.z, P.y + .2); if (c.v < 0 && P.y <= g + .02) { P.y = g; return 'yer'; } return 0; };
   // gövdenin yönü: yüzü hep merdivende; üstten inişte döner
   A.aci = c => { const h = c.yaw + Math.PI, k = yum(c.kare / (c.faz === 'don' ? .5 : .2)); return c.faz === 'don' || c.faz === 'tut' ? c.r0 + fark(h, c.r0) * k : h; };
