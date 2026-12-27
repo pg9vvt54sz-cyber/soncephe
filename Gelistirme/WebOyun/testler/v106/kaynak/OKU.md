@@ -33,3 +33,10 @@ Denetim: `../../v109/yat109.cjs` (28 davranış), `oyun109.cjs` (oyun içi), `ma
 - **Üretilmiş (kaydı yoktur):** düşme döngüsü (`Dusme`). Kayıttaki alçalma duruşundan, kollar ve bacaklar ağır ağır hareket ettirilerek yapıldı.
 - Bilek ve parmak ucundaki kayıt titremesi yumuşatıldı. ACCAD'deki koşu-zıplama kayıtları denendi; iskeleti farklı olan ya da daha düşük kalan parçalar kullanılmadı.
 Denetim: `../../v110/zip110.cjs` (25 davranış ve zorlamalar), `oyun110.cjs` (oyun içi, dokunuşla), `mac110.cjs` (iki oyuncu).
+
+## Engelden geçme, pencere, tırmanma (111, `tir.py`)
+`python3 tir.py ../../.. ../../../aliTirKlip.js` → esitle80.py. Üç kayıt, yalnız kemik dönüşleri; yolu ve temasları `aliTir.js` engelin ölçüsünden çözer (ölçüyü `tirman.js` verir).
+- Gerçek kayıt, Environment-aware Motion Matching (CC-BY 4.0): `Kos` `jumps` 77,45 sn (koşarak yüksek engel aşma), `Dur` `jumps` 13,35 sn (dururken, kollar yukarı, bacaklar toplanır).
+- Gerçek kayıt, CMU (ticari kullanım serbest): `Kenar` (kenara el basıp diz üstünden doğrulma); oyunda 51'den beri vardı.
+- **Üretilmiş (kaydı yoktur):** asılı durma ve kendini çekme, ayakların duvara basması, tek elle destek, pencerede eğilme, alçak çıkışta adım. Kalça yolu ile iki kemikli IK'dan çıkar.
+Denetim: `../../v111/tir111.cjs` a–e (25 davranış ve zorlamalar; `DOK=1 IZ='High Climb'` kare kare döker, son değişken resim klasörüdür), `oyun111.cjs` a–e (oyun içi, dokunuşla; Çanakkale kayaları), `mac111.cjs` (iki oyuncu).

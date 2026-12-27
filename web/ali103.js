@@ -1,7 +1,8 @@
 // SON CEPHE – (103) Ali'nin hareketi: hareketMotoru.js oyunun dünyasına burada bağlanır. Eski joystick, eski hareket ve eski animasyon seçicisiyle bağı yoktur.
-// Duruş olarak ayakta gidiş, çömelme (108), yere yatma ve sürünme (109), zıplama ve iniş (110) vardır; tırmanma ve yüzme sonraki aşamalara aittir. Girdi: cubuk104.js.
+// Duruş olarak ayakta gidiş, çömelme (108), yere yatma ve sürünme (109), zıplama ve iniş (110), engelden geçme ve tırmanma (111) vardır; yüzme sonraki aşamalara aittir. Girdi: cubuk104.js.
 import { hareketMotoru } from './hareketMotoru.js';
 import { INIS } from './aliZip.js';
+import { TIR, tirPlan, tirYer } from './aliTir.js';
 import { surunHizi, yerdelik, SURUNME } from './aliYat.js';
 // m/sn. Sunucunun yaya sınırı 10 m/sn (V/mac.js durumAl)
 export const HIZ103 = Object.freeze({ kosu: 4.9, kosuBos: 5.6, hizli: 22 / 3.6, hizliBos: 23 / 3.6, ates: 4.1, nisan: 2.2, su: 1.6, yarali: .9,
@@ -24,14 +25,22 @@ export function ali103Kur(C) {
     zemin(x, z, y) { const g = Math.max(C.groundAt(x, z, y), C.boxTopAt(x, z, y)), d = C.derin(x, z); return d > SU ? Math.max(g, -SU) : g; }, // derin suda omza kadar batar, dibe inmez
     it: (p, r, y) => yatK > .02 ? yatIt(p, gvd, COMEL.boyC - (COMEL.boyC - YATAK.boy) * yatK) : C.collide(p, r, y, boyK ? COMEL.boy - (COMEL.boy - COMEL.boyC) * boyK : 0), tavan: (x, z, y) => C.tavan(x, z, y) - BOY - .1, /* (110) sıçrarken gövde uzar */
     son(p, once, dt) { C.kenar(p, once, dt); if (S.yerde) C.alti(p, yatK > .02 ? COMEL.altC - (COMEL.altC - YATAK.alt) * yatK : COMEL.alt - (COMEL.alt - COMEL.altC) * boyK, once); } });
-  const A = { S, hazir: 0 }, birak = () => { hzT = sure = bek = tusT = A.hazir = 0; hzD = false; };
+  const A = { S, hazir: 0, tir: null, tirB: 0 }, birak = () => { hzT = sure = bek = tusT = A.hazir = 0; hzD = false; };
   // (110) düğme: önce kısa çöküş, sonra kalkış. Havadayken, çökerken ve inişin hemen ardından basmak bir şey yapmaz (çift zıplama yoktur). kalkarak: çömelikten; gövde doğrulunca kendiliğinden zıplar
   const pay = P => C.ziplaTavan(P.x, P.z, P.y) - P.y;
-  A.zipla = (p, kalkarak = false) => { if (S.yerde && araT > 0 && !kalkarak) { tusT = .2; return false; } /* inişin hemen ardından basıldı: birazdan zıplar */ if (!S.yerde || S.dik || sure > 0 || bek > 0 || araT > 0 || yerdelik(p.rig) > 0 || pay(p.pos) < .1) return false; if (kalkarak) { bek = ZIPLA.bekle; return true; } hzD = S.hiz < 1.2; sure = hzD ? ZIPLA.dur : S.hiz < 3.2 ? ZIPLA.yuru : ZIPLA.kos; hzT = 0; A.hazir = .01; sapK = sar(p.yaw + Math.PI - (S.bak ?? p.yaw + Math.PI)); return true; };
+  // (111) önünde uygun engel varsa düğme zıplatmaz: üstünden geçer, pencereden geçer ya da tırmanır. Gövde ve gidiş engele dönük olmalı, engel yakın olmalı
+  const tirman = p => { if (!C.engel || p.downed) return false; const P = p.pos, b = S.bak ?? p.yaw + Math.PI, git = S.hiz > .6, yon = git ? Math.atan2(S.vx, S.vz) : b; if (git && Math.abs(sar(yon - b)) > 1.05) return false; const o = C.engel(P, yon - Math.PI, S.hiz, p.radius); if (!o || Math.abs(sar(o.yaw + Math.PI - yon)) > TIR.aci) return false; if (o.yuz - p.radius > Math.min(TIR.enUzak, TIR.uzak + TIR.uzakHiz * S.hiz)) return false;
+    const v = Math.max(0, -S.vx * Math.sin(o.yaw) - S.vz * Math.cos(o.yaw)), f = p.rig.anim?.faz ?? 0; A.tir = { T: tirPlan(o, P, v, f > .5), t: 0 }; birak(); p.reload = 0; p.heal = null; C.ses('tirman', .55); return true; };
+  // tırmanırken gövde plandaki yolu izler; joystick yolu bozmaz. Bitince hız ve denetim aynı karede motora döner
+  const tirKare = (p, dt, L) => { const P = p.pos, Q = A.tir, T = Q.T, x = P.x, z = P.z, yy = P.y; Q.t = Math.min(T.sure, Q.t + dt); tirYer(T, Q.t, P); const son = Q.t >= T.sure || !T.dus && L > .05 && Q.t > T.sure - .12 && Math.abs(P.y - T.g) < .03; { const f = sar(T.psi - S.bak), a = Math.abs(f); S.bak = sar(S.bak + Math.sign(f) * Math.min(a, a * (1 - Math.exp(-dt * 18)))); } S.yon8 = -1; S.gorY = 0; S.inis = 0; S.kalkti = false; S.yerde = true; S.vy = 0;
+    const v = Math.hypot(P.x - x, P.z - z) / Math.max(dt, 1e-4); S.hiz = Math.min(v, 7); S.vx = T.nx * S.hiz; S.vz = T.nz * S.hiz; if (son) { A.tir = null; const e = T.e1 * (T.dus || L > .05 ? 1 : 0); S.vx = T.nx * e; S.vz = T.nz * e; S.kx = S.vx; S.kz = S.vz; S.hiz = e; sapK = sar(p.yaw + Math.PI - T.psi); if (T.dus) { const g = zemin(P.x, P.z, P.y); S.yerde = P.y - g < .06; if (S.yerde) P.y = Math.max(P.y, g); else S.vy = Math.max(-2.2, (P.y - yy) / Math.max(dt, 1e-4)); } else P.y = Math.max(P.y, zemin(P.x, P.z, T.s)); havada = !S.yerde; if (T.dus && S.yerde || !T.dus) araT = ZIPLA.ara; C.collide(P, p.radius, P.y, 0); }
+    yer.x = P.x; yer.y = P.y; yer.z = P.z; A.hedef = L > .05 ? HIZ103.kosu : 0; p.onGround = true; p.vel.set(0, 0, 0); p.hiz = p.curSpeed = S.hiz; p.kosu = false; p.su = false; p.animLock = 0; p.climb = p.atil = null; p.cool = Math.max(p.cool || 0, .1); p.rig.legYaw = sar(p.yaw + Math.PI - S.bak); p.rig.root.rotation.set(0, S.bak, 0); return S; };
+  A.zipla = (p, kalkarak = false) => { if (S.yerde && araT > 0 && !kalkarak) { tusT = .2; return false; } /* inişin hemen ardından basıldı: birazdan zıplar */ if (A.tir || !S.yerde || S.dik || sure > 0 || bek > 0 || araT > 0 || yerdelik(p.rig) > 0 || pay(p.pos) < .1) return false; if (kalkarak) { bek = ZIPLA.bekle; return true; } if (tirman(p)) return true; hzD = S.hiz < 1.2; sure = hzD ? ZIPLA.dur : S.hiz < 3.2 ? ZIPLA.yuru : ZIPLA.kos; hzT = 0; A.hazir = .01; sapK = sar(p.yaw + Math.PI - (S.bak ?? p.yaw + Math.PI)); return true; };
   // ileri/sag: -1…1 (girdinin kaynağı önemsizdir) · bakış: p.yaw. Dönüş: motorun durumu
   A.kare = (p, dt, ileri, sag, { hizli = false, ates = false, nisan = false, bos = false, dik = false, yavas = 1, comel = false, yatik = false } = {}) => {
-    const P = p.pos, now = performance.now(); if (kim !== p || now - sonT > 400 || Math.hypot(P.x - yer.x, P.y - yer.y, P.z - yer.z) > 1.5) { kim = p; G.zipla = 0; G.it = null; birak(); araT = sertT = 0; havada = false; S.tasindi(P); } sonT = now;
+    const P = p.pos, now = performance.now(); if (kim !== p || now - sonT > 400 || Math.hypot(P.x - yer.x, P.y - yer.y, P.z - yer.z) > 1.5) { kim = p; G.zipla = 0; G.it = null; birak(); A.tir = null; araT = sertT = 0; havada = false; S.tasindi(P); } sonT = now;
     const L = Math.hypot(ileri, sag), k = Math.min(1, L), si = Math.sin(p.yaw), co = Math.cos(p.yaw); G.x = L ? (-si * ileri + co * sag) / L : 0; G.z = L ? (-co * ileri - si * sag) / L : 0;
+    if (A.tir) { if (!p.downed && p.alive !== false) return tirKare(p, dt, L); A.tir = null; S.tasindi(P); }
     // gövde gittiği yöne döner; ateşte ve nişanda kameraya bakar. Geri giderken arkasını dönmez, kameraya bakarak geri gider; geriye depar yoktur
     const yon = L > .05 ? Math.atan2(sag, ileri) : 0; geri = Math.abs(yon) > (geri ? 1.65 : 1.8); if (geri && !yatik) hizli = false; const sap = dik || p.downed || geri || comel || yatik ? 0 : havada || hzD ? sapK : yon; /* havada gövde kalkıştaki yönünü korur: joystick yalnız gidişi biraz eğer */ // çömelik gövde hep baktığı yöne dönük kalır: yanlara ve çapraza gerçek yan adımla gider
     const c = p.rig.anim?.com || 0; boyK = comel ? c : 0; const yd = yerdelik(p.rig), yat = yatik || yd > 0; yatK = yatik ? yd : 0; // çömelirken boy gövdeyle birlikte kısalır; kalkarken yer zaten denetlendiği için hemen tam boydur
@@ -56,6 +65,6 @@ export function ali103Kur(C) {
     if (S.yerde && S.hiz > .6 && !comel && !yat && (adimT -= dt * (.7 + S.hiz * .36)) <= 0) { adimT = .92; C.adim(P, S.hiz); }
     p.rig.legYaw = sar(p.yaw + Math.PI - S.bak); p.rig.root.rotation.set(0, S.bak, 0); return S; };
   // ağa giden durum adı: başka oyuncunun ekranında da animasyon başlatmaz, yalnız durumu bildirir
-  A.durum = p => p.downed ? 'Prone_Idle' : p.stance === 2 ? S.hiz < .12 ? 'Prone_Idle' : 'Prone_Crawl_F' : !S.yerde ? 'Jump_Air' : p.stance === 1 ? S.hiz < .15 ? 'Crouch_Idle' : 'Crouch_Walk_' + 'FFRBBBLF'[Math.max(0, S.yon8)] : S.hiz < .15 ? p.holstered ? 'Idle' : 'Rifle_Hold' : p.kosu ? 'Run_F' : 'Walk_F';
+  A.durum = p => p.downed ? 'Prone_Idle' : A.tir ? A.tir.T.klip : p.stance === 2 ? S.hiz < .12 ? 'Prone_Idle' : 'Prone_Crawl_F' : !S.yerde ? 'Jump_Air' : p.stance === 1 ? S.hiz < .15 ? 'Crouch_Idle' : 'Crouch_Walk_' + 'FFRBBBLF'[Math.max(0, S.yon8)] : S.hiz < .15 ? p.holstered ? 'Idle' : 'Rifle_Hold' : p.kosu ? 'Run_F' : 'Walk_F';
   return A;
 }
