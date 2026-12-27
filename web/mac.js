@@ -34,8 +34,22 @@ export function macKur(C) {
   M.isindir = (ekle, doku) => { if (AR()) return; { const L = [botRig55(), botRig55(), botRig55()]; havuz.push(...L); } for (const r of havuz.slice(-3)) { r.attachWeapon('AKM'); r.root.visible = true; ekle(r.root); r.root.traverse(o => { if (o.isMesh) for (const m of [].concat(o.material)) doku(m); }); } };
   function birak(u) { const d = u.d, i = units.bots.indexOf(u); if (i >= 0) units.bots.splice(i, 1); scene.remove(u.rig.root); if (u.chute) { u.chute.sil(); u.chute = null; } if (d.u === u) d.u = null; if (u.bot && AR()) { u.rig.mixer.stopAllAction(); u.rig.cur = u.rig.curName = null; } else if (u.bot && havuz.length < 14) { u.rig.mixer.stopAllAction(); u.rig.cur = u.rig.curName = null; havuz.push(u.rig); } else C.kokSil?.(u.rig.root); }
   // en yakın düşmanlar seçilir; seçili olana küçük öncelik verilir ki sınırda gidip gelmesin
-  function sec(now) { const c = camera.position, sinir = camera.far + 25, L = []; for (const d of M.U.values()) { if (takimda(d.i)) continue; if (d.u && !d.u.alive) { if (now - d.u.olT > 7000) birak(d.u); continue; } if (M.izt?.S.has(d.i) && d.al && d.durum !== 1) { L.push([-1e9, d]); continue; } /* izlenen takım hep çizilir */ if (!d.al || now - d.son > 3600 || d.durum === 1) { if (d.u) birak(d.u); continue; } const q = Math.hypot(d.x - c.x, d.z - c.z) - (d.u ? 14 : 0); if (q < sinir) L.push([q, d]); else if (d.u) birak(d.u); }
-    L.sort((a, b) => a[0] - b[0]); let yeni = 0; L.forEach(([, d], i) => { if (i >= EN_COK) { if (d.u) birak(d.u); } else if (!d.u && yeni < 2) { yeni++; govde(d); } }); if (yeni) secT = 0.03; }
+  const adaylar = [], sirala = (a, b) => a.cizUzak - b.cizUzak;
+  function sec(now) { const c = camera.position, sinir = camera.far + 25, L = adaylar; for (const d of M.U.values()) { if (takimda(d.i)) continue; if (d.u && !d.u.alive) { if (now - d.u.olT > 7000) birak(d.u); continue; } if (M.izt?.S.has(d.i) && d.al && d.durum !== 1) { d.cizUzak = -1e9; L.push(d); continue; } /* izlenen takım hep çizilir */ if (!d.al || now - d.son > 3600 || d.durum === 1) { if (d.u) birak(d.u); continue; } const q = Math.hypot(d.x - c.x, d.z - c.z) - (d.u ? 14 : 0); if (q < sinir) { d.cizUzak = q; L.push(d); } else if (d.u) birak(d.u); }
+    L.sort(sirala);
+    // Önce en yakın oyuncu. Pahalı bir model kurulduysa ikincisini sonraki kareye bırak.
+    let yeni = 0, bekleyen = false;
+    const bitis = TEL ? performance.now() + 1.5 : Infinity;
+    for (let i = 0; i < L.length; i++) {
+      const d = L[i];
+      if (i >= EN_COK) { if (d.u) birak(d.u); continue; }
+      if (d.u) continue;
+      if (yeni >= 2 || (TEL && yeni && performance.now() >= bitis)) { bekleyen = true; continue; }
+      govde(d); yeni++;
+    }
+    L.length = 0;
+    if (bekleyen) secT = TEL ? 0 : .03;
+  }
 
   M.uyeYaz = L => uyeYaz(L); M.yeniTur = () => { for (const u of [...units.bots]) if (!u.alive) birak(u); for (const d of M.U.values()) d.ara = new Ara(); for (const o of NET.mates.values()) { o.ara = null; o.sq = -1; } secT = 0; }; // arena: tur başında herkes üssüne döner
   // Ambar: ölen oyuncu üssünde yeniden doğdu; eski gövdesi kalkar, yolu sıfırdan başlar
