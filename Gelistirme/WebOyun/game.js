@@ -45,8 +45,8 @@ import { Sandiklar, botIcerik, oyuncuIcerik, paketle, paketAc } from './sandik.j
 import { ISK, golgeKur } from './golge.js'; import { nesneLod, golgeGeo } from './hafif50.js'; import { kopekLod } from './kopek51.js';
 import { dokunKur } from './dokunma.js'; import { surukle } from './surukle.js'; import { gozBakKur } from './gozbak.js'; import { enerjiKur, enAdim, enHiz } from './enerji.js'; import { tirmanKur } from './tirman.js'; import { pencereKlip } from './tirmanklip.js'; import { yereYat, yatBirak, yatar100 } from './yatis100.js'; // bayılan ve yatan kişi zemine uyar
 import { joystikMotoru } from './joystik100.js'; // 8 yönlü joystik motoru
-import { klip51Kur, AG51, ESKI51, TEK51, HIZ51, ol, pozGecis, pozGeri, pozUygula, suOtur, suAra, cesetKur, fppIncele } from './anim51.js'; // yeni hareketler: ölüm yönleri, dalış, kenara tutunma, kask, silah inceleme
-import { a62Kur, sec62 } from './anim62.js'; import { sadeKur, sadePoz, sadeSilah } from './aliSade.js'; import { yerdelik } from './aliYat.js'; import { ali103Kur } from './ali103.js'; import { tirPlan, tirAn } from './aliTir.js'; import { cubuk104Kur } from './cubuk104.js'; import { kamera105 } from './kamera105.js';
+import { klip51Kur, AG51, ESKI51, TEK51, HIZ51, ol, hitYon, pozGecis, pozGeri, pozUygula, suOtur, suAra, cesetKur, fppIncele } from './anim51.js'; // yeni hareketler: ölüm yönleri, dalış, kenara tutunma, kask, silah inceleme
+import { a62Kur, sec62 } from './anim62.js'; import { sadeKur, sadePoz, sadeSilah } from './aliSade.js'; import { vurul } from './aliUst.js'; import { yerdelik } from './aliYat.js'; import { ali103Kur } from './ali103.js'; import { tirPlan, tirAn } from './aliTir.js'; import { cubuk104Kur } from './cubuk104.js'; import { kamera105 } from './kamera105.js';
 import { hareketKur, EVRE, ivmeEgim, havaDurum, havaUzak, havaPoz, havaBitti, ruzgarKur, deparKam } from './hareket.js';
 import { sivilVar, EQ0, KATALOG, giydir, kemikSakla, kodla, coz } from './kiyafet.js';
 import { sivilKur, sivilDurum } from './sivil61.js';
@@ -657,6 +657,7 @@ class Unit {
     if (this.kukla) { TAK.olay('d', 'b', units.bots.indexOf(this), n, kind || ''); this.lastHit = performance.now(); return n; } // takımda düşmanın canını yetkili cihaz hesaplar
     if (this.downed) { this.bleed -= kind === 'mermi' && by === player ? yaraliHasar(by.gun, n) : n * 0.6; this.lastAttacker = by; return n; }
     if (this.armor > 0 && kind !== 'bolge') { const a = Math.min(this.armor, n * 0.5); this.armor -= a; n -= a; } if (kind === 'mermi' && by && by === player) n = keskinHasar(by.gun, n, this.hp, this.sonKf); if (this === player && EGT.acik) n = Math.min(n, this.hp - 1); // eğitim alanında ölünmez
+    if (this.rig.sade && this !== player) vurul(this.rig, hitYon(this.pos, this.yaw, by?.pos || from), n);
     this.hp -= n; this.lastHit = performance.now(); this.lastAttacker = by;
     if (this.onHit) this.onHit(n, by, from);
     if (this.hp <= 0) { this.hp = 0; this.alive = false; this.die(by, kind); }
@@ -664,7 +665,7 @@ class Unit {
   }
   die(by, kind) { let c = this.deathClip || 'Death_Forward';
     // ölüm çeşitleri (kütüphane): patlamada geriye savrulma, kurşunda öne ya da arkaya düşme
-    if (c === 'Death_Forward' && this.rig.clips.Olum_Sag) { ol(this.rig, this.pos, this === player ? this.yaw + Math.PI : this.yaw, this.olK || by?.pos, kind, this.hiz || 0, this.stance === 2); this.olK = null; return; }
+    if (c === 'Death_Forward' && (this.rig.sade || this.rig.clips.Olum_Sag)) { ol(this.rig, this.pos, this === player ? this.yaw + Math.PI : this.yaw, this.olK || by?.pos, kind, this.hiz || 0, this.stance === 2); this.olK = null; return; }
     if (c === 'Death_Forward' && this.rig.clips.Death_Back) c = kind === 'patlama' || kind === 'bomba' ? 'Hit_Knockback' : Math.random() < 0.5 ? 'Death_Back' : 'Death_Forward';
     this.rig.play(c, 0.15, 1, true); }
 }
@@ -678,7 +679,7 @@ class Player extends Unit {
     this.deathClip = 'Death_Forward'; this.stepT = 0; this.vehicle = null; this.recoil = 0; this.helmet = { lvl: 1, dur: 100 }; rig.attachHelmet();
     this.scopes = []; this.tk = {}; this.scope = 'kirmizi'; DB.hazir(this, this.slots, 'kirmizi'); /* bekleme alanında denenir; uçağa binince sıfırlanır */ this.auto = true; this.kick = 0; this.trigPrev = false; this.lean = 0; this.leanS = 0; this.knifeT = 0;
   }
-  onHit(n, by, from) { OPTIK.vuruldu(); $('vig').style.boxShadow = 'inset 0 0 110px rgba(0,0,0,.62)'; setTimeout(() => $('vig').style.boxShadow = 'inset 0 0 110px rgba(0,0,0,0)', 220);
+  onHit(n, by, from) { if (this.rig.sade) vurul(this.rig, hitYon(this.pos, this.yaw + Math.PI, by?.pos || from), n); OPTIK.vuruldu(); $('vig').style.boxShadow = 'inset 0 0 110px rgba(0,0,0,.62)'; setTimeout(() => $('vig').style.boxShadow = 'inset 0 0 110px rgba(0,0,0,0)', 220);
     if (settings.vibrate && navigator.vibrate && n > 8) try { navigator.vibrate(40); } catch {} }
   yarala() { this.alive = true; this.downed = true; this.hp = 0; this.bleed = 60; this.stance = 2; this.reload = 0; this.heal = null; this.en = 0; this.vehicle = null; act = null; CANTA.kapat(); if (this.rig.clips.Death_Forward) { this.rig.play('Death_Forward', 0.12, 1.3, true); this.animLock = 0.7; } feed('Yaralandın! Takım arkadaşın seni kaldırabilir'); msg('YARALANDIN · arkadaşına doğru sürün', 3); updateHud(true); }
   die(by, kind) {
@@ -1421,10 +1422,14 @@ function otekiTir(u, r, dt, uygun) { const P = r.root.position, G = u.tirG ||= {
   if (!TIRAD.test(r.curName || '')) { G.tir = null; G.bak = .4; G.iz.push([P.x, P.y, P.z, dt]); if (G.iz.length > 14) G.iz.shift(); return null; }
   if (!G.tir && G.bak > 0) { G.bak -= dt; G.iz.push([P.x, P.y, P.z, dt]); if (G.iz.length > 14) G.iz.shift(); const yaw = r.root.rotation.y - Math.PI; for (let i = G.iz.length - 1; i >= -1 && !G.tir; i -= 2) { const q = i < 0 ? G.iz[0] || [P.x, P.y, P.z] : G.iz[i], K = { x: q[0], y: Math.min(q[1], G.iz[0]?.[1] ?? q[1]), z: q[2] }, g = aliZemin(K.x, K.z, K.y + .2); if (Math.abs(g - K.y) < .35) K.y = g; const a = G.iz[Math.max(0, i - 4)] || q; let s = 0; for (let j = Math.max(0, i - 4) + 1; j <= i; j++) s += G.iz[j][3]; const v = s > 0 ? Math.hypot(q[0] - a[0], q[2] - a[2]) / s : 0, o = aliEngel(K, yaw, v, .38); if (o && o.yuz < 1.9) { const T = tirPlan(o, K, Math.min(v, 6.2)); G.tir = { T, t: tirAn(T, P, 0, T.sure * .6) }; } } }
   const t = G.tir; if (t) t.t = Math.max(t.t, Math.min(t.T.sure, tirAn(t.T, P, t.t, Math.max(.05, dt * 3)))); return t; }
-function sadeKare(u, dt, ben, canli, yaw, pitch) { const r = u.rig, v = u.vehicle || null; boyOnce(r); if (r.ceset) CESET.sil(r); r.hv = r.gc = null; if (v) ARAC.poz(u, dt, yaw, pitch, false); if (r.T?.ad && canli) DB.rig(u, ben); r.nisanda = ben ? adsOn() || u.nisT > 0 : performance.now() - (u.lastShot || -1e9) < 1100; /* (112) ateş eden oyuncunun silahı omuzda görünür */
+// (115) Ali'nin üst gövde girdileri: bakış eğimi, eğilme (yanı duvarsa küçülür), nişan, şarjör evresi. Kendi oyuncunda oyundan, başkasında ağdan gelen aynı alanlardan okunur
+const UG = { pitch: 0, egil: 0, ads: false, rl: -1, ben: false, kapali: false, kurtar: false }, UGo = new V3(), UGd = new V3();
+function ustG(u, r, ben, canli, yaw, pitch, nisA) { const g = UG; g.ben = ben; g.pitch = pitch || 0; g.ads = nisA; g.kapali = !canli || !!u.vehicle || !!u.downed || !!u.su; g.rl = ben ? u.reload > 0 ? 1 - u.reload / (u.reloadT || 2.2) : -1 : r.T?.rl ?? -1; g.kurtar = canli && (ben ? act?.kind === 'rv' && !(u.curSpeed > .2) : r.curName === 'Revive_Kneel'); let e = g.kapali ? 0 : Math.sign(r.egil || 0); if (e) { const P = r.root.position; UGo.set(P.x, P.y + (r.anim?.com > .5 ? 1 : 1.45), P.z); UGd.set(-Math.cos(yaw) * e, 0, Math.sin(yaw) * e); e *= clamp((rayBoxes(UGo, UGd, .85).t - .30) / .38, 0, 1); } g.egil = e; if (r.bmb && r.T && !r.T.esya.ElBombasi && ASSETS.ElBombasi) KV.esyaTak(r, 'ElBombasi', normalized); if (r.bmb && r.T?.esya.ElBombasi) { const s = r.bombaTur === 'sis'; if (r.bmbG !== s || r.bmbD !== r.ds) { r.bmbG = s; r.bmbD = r.ds; bombaGorunum(r.T.esya.ElBombasi, s); DS.bombaUygula(r.T.esya.ElBombasi, r.ds, s); } } return g; }
+function sadeKare(u, dt, ben, canli, yaw, pitch) { const r = u.rig, v = u.vehicle || null; boyOnce(r); if (r.ceset) CESET.sil(r); r.hv = r.gc = null; if (v) ARAC.poz(u, dt, yaw, pitch, false); if (r.T?.ad && canli) DB.rig(u, ben); const nisA = ben ? adsOn() : !!r.nisAg; r.nisanda = nisA && !r.bmb || (ben ? u.nisT > 0 : performance.now() - (u.lastShot || -1e9) < 1100); /* (112) ateş eden oyuncunun silahı omuzda görünür · (115) nişan alan başka oyuncu da */
   const yaya = ben && aliYaya(), hava = ben ? u.state === 'air' : HAVADA.test(r.curName || ''), yakin = ben || r.root.position.distanceToSquared(camera.position) < 900;
   const tir = yaya ? ALI103.tir : ben ? null : otekiTir(u, r, dt, canli && !v && !u.downed && r.kar === 'Ali');
-  sadePoz(r, { yat: !canli || !!u.downed, arac: !!v, gor: yaya ? ALI103.S.gorY / boyu(r) : 0, dt, sabit: ben ? hava : r.curName === 'Parachute' || r.curName === 'Freefall', yerde: yaya ? ALI103.S.yerde : !hava, hedef: yaya ? ALI103.hedef : undefined, comel: ben ? yaya && u.stance === 1 : /^Crouch|^Revive/.test(r.curName || ''), zemin: yakin && !v ? aliZemin : null, ince: yakin, det: ben ? 2 : yakin ? r.root.position.distanceToSquared(camera.position) < 225 ? 2 : 1 : 0, vy: yaya ? ALI103.S.vy : undefined, hazir: yaya ? ALI103.hazir : 0, tir, yatik: ben ? yaya && u.stance === 2 : canli && !u.downed && /^Prone/.test(r.curName || ''), bas: r.legYaw || 0 }); if (r.kosM) kostumKare(r); boySon(r, v, dt); }
+  const kurtA = ben && act?.kind === 'rv' && !(u.curSpeed > .2);
+  sadePoz(r, { olu: !canli, yarali: canli && !!u.downed, duvar: canli ? null : collide, g: ustG(u, r, ben, canli, yaw, pitch, nisA), arac: !!v, gor: yaya ? ALI103.S.gorY / boyu(r) : 0, dt, sabit: !canli ? false : ben ? hava : r.curName === 'Parachute' || r.curName === 'Freefall', yerde: yaya ? ALI103.S.yerde : !hava, hedef: yaya ? ALI103.hedef : undefined, comel: ben ? yaya && (u.stance === 1 || kurtA) : /^Crouch|^Revive/.test(r.curName || ''), zemin: yakin && !v ? aliZemin : null, ince: yakin, det: ben ? 2 : yakin ? r.root.position.distanceToSquared(camera.position) < 225 ? 2 : 1 : 0, vy: yaya ? ALI103.S.vy : undefined, hazir: yaya ? ALI103.hazir : 0, tir, yatik: canli && !v && (ben ? yaya && (u.stance === 2 || !!u.downed) : !!u.downed || /^Prone/.test(r.curName || '')), bas: r.legYaw || 0 }); if (r.kosM) kostumKare(r); boySon(r, v, dt); }
 function updatePlayer(dt) {
   const p = player, r = p.rig, ali = aliYaya();
   if (p.nisT > 0) p.nisT -= dt; if (p.heal) { p.heal.t += dt; const h = p.heal, net = MC.acik && sahada(), ip = p.downed || !p.alive ? 'yaralandın' : (mouseDown || btnHeld.fire) && !p.holstered && !p.vehicle ? 'ateş' : p.gun !== h.g ? 'silah değişti' : p.nadeAn > 0 ? 'bomba' : p.knifeT > 0 || p.yuT > 0 ? 'vuruş' : p.vel.y > 2 && !p.vehicle ? 'zıplama' : '';
@@ -1534,7 +1539,7 @@ function updatePlayer(dt) {
       { const ss = gst(p.gun).namlu === 'susturucu'; play(atisKayit(GUNS[p.gun]), null, ss ? 0.2 : 0.75, rand(0.95, 1.05) * (GUNS[p.gun].hiz || 1) * (ss ? 1.35 : 1)); if (!ss) NET.gurultu = (NET.gurultu || 0) + 1; surguSes(p.gun, null, p); if (GUNS[p.gun].mag > 9 && p.mag < 6 && !ss) play('bos_tetik', null, .22 + (5 - p.mag) * .04, 1.15); /* şarjör bitiyor: son mermilerde mekanik tık duyulur */ } p.recoil = Math.min(1.5, p.recoil + 0.15); updateHud(true); } }
   // animasyon
   if (p.vehicle && !ARAC.disari(p)) { r.play('Vehicle_Driver', 0.2); return; }
-  if (ali) { r.play(ALI103.durum(p)); return; } // ağa giden durum adı; animasyonu aliAnim.js hareketten çıkarır
+  if (ali) { r.play(act?.kind === 'rv' && !(p.curSpeed > .2) && !p.downed ? 'Revive_Kneel' : ALI103.durum(p)); return; } // ağa giden durum adı; animasyonu aliAnim.js hareketten çıkarır
   if (JST.adim(p, dt, L > 0.08 || mouseDown || btnHeld.fire || aimHeld || p.reload > 0 || (p.shotT > 0))) return;
   if (p.animLock > 0 && !(r.curName === 'Seat_Exit' && L > 0.3 && p.animLock < 0.3)) { p.animLock -= dt; return; } p.animLock = 0;
   let clip = H ? 'Idle' : 'Rifle_Hold', sp = 1; const mv = L > 0.08;
@@ -2195,7 +2200,7 @@ function netTick(dt) { if ((!NET.sqRoom && !MC.acik) || !player) return; NET.tic
     else if (m.g.dn) { o.dead = false; o.rig.play(an === 'Downed_Crawl' ? an : 'Prone_Idle', 0.2); }
     else { o.dead = false; const ns = o.rig.natSpeed(an); o.rig.play(an, 0.2, HIZ51[an] || (ns > 0 ? clamp(o.hz / ns, 0.5, 3.9) : 1), TEK51.test(an)); }
     { o.rig.du = m.g.du | 0; o.rig.yok = m.g.gn < 0; const w = GUN_ID[m.g.gn | 0] || o.w || 'M416'; if (o.w !== w && ASSETS[w]) { o.rig.attachWeapon(w, !!o.w); o.w = w; } } // arkadaş silah değiştirince elindeki model de değişir
-    o.rig.holstered = !!m.g.u; if (MC.acik) { BMB.uzak(o.rig, m.g.bm, m.g.ni); o.rig.egil = m.g.eg || 0; } if (MC.acik && m.g.al && YM.uzak(o.rig, m.g.u, m.g.yb & 1, m.g.yb & 2)) play('yumruk_savur', rp, 0.6, rand(0.94, 1.08));
+    o.rig.holstered = !!m.g.u; if (MC.acik) { BMB.uzak(o.rig, m.g.bm, m.g.ni); o.rig.egil = m.g.eg || 0; if (o.rig.sade) { o.rig.nisAg = !!m.g.ni; o.rig.bosS = !!m.g.bs; const T = o.rig.T; if (T) T.rl = m.g.rl < 0 ? -1 : T.rl < 0 || Math.abs(T.rl - m.g.rl) > .25 ? m.g.rl : Math.min(1, T.rl + dt / (GUNS[GUN_ID[m.g.gn | 0] || 'M416']?.reload || 2.2)); } } if (MC.acik && m.g.al && YM.uzak(o.rig, m.g.u, m.g.yb & 1, m.g.yb & 2)) play('yumruk_savur', rp, 0.6, rand(0.94, 1.08));
     if (m.g.rd === NET.gid && m.g.rt && m.g.rt !== o.rtSeen) { o.rtSeen = m.g.rt; if (player.downed && !player.kaldirildi) revivePlayer(m.n); }
     if (m.g.s !== o.s) { o.s = m.g.s; const mz = o.rig.muzzleWorld(new V3()); const d = new V3(-Math.sin(m.g.r) * Math.cos(m.g.p), Math.sin(m.g.p), -Math.cos(m.g.r) * Math.cos(m.g.p)).normalize(); uzakAtis(mz, d, GUN_ID[m.g.gn | 0], o.rig.ds); { const G = GUNS[GUN_ID[m.g.gn | 0] || 'M416']; play(atisKayit(G), mz, 0.8, rand(0.95, 1.05) * (G.hiz || 1), 260); } KV.atis(o.rig); }
     { const yt = !o.rig.sade && !o.dead && !o.vehicle && !m.g.par && (m.g.dn || yatar100(o.rig)); if (o.dead || o.vehicle) yatBirak(o.rig); else yereYat(o.rig, yt, dt, CESET_C.zemin); }

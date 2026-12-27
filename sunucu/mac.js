@@ -271,7 +271,7 @@ class Mac {
     }
     const uz = 1 - .25 * sin((ed / S[2] - .5) * 2, 0, 1), kf = !!m.kafa && DN.kafaMi(h, m, a, b, c, now); this.isabet(u, h, this.hasar(h, S[0] * (kf ? 2.2 : 1) * uz, u, 'mermi', kf), ed, kf); }
   // m: merminin gittiği yol (metre); yalnız mermi isabetinde yazılır ve takıma düşman işareti düşer
-  isabet(u, h, n, m, kf) { if (!(n > 0)) return; this.yolla(u, { k: 'isb', n: y1(n), kf: kf ? 1 : undefined, o: h.al ? h.dn ? 2 : 0 : 1, m: m > 0 ? Math.max(1, Math.round(m)) : undefined }); if (m > 0) this.dusIsr(u, h); this.vurEf(u, h); }
+  isabet(u, h, n, m, kf) { if (!(n > 0)) return; this.yolla(u, { k: 'isb', n: y1(n), kf: kf ? 1 : undefined, o: h.al ? h.dn ? 2 : 0 : 1, m: m > 0 ? Math.max(1, Math.round(m)) : undefined }); if (m > 0) this.dusIsr(u, h); this.vurEf(u, h); if (h.al && !h.dn && this.t - (h.sarT ?? -9) > .22) { h.sarT = this.t; const dx = u.x - h.x, dz = u.z - h.z, sn = Math.sin(h.yaw || 0), cs = Math.cos(h.yaw || 0), o = -sn * dx - cs * dz, g = cs * dx - sn * dz; this.yayin3({ k: 'vr', i: h.i, y: Math.abs(o) >= Math.abs(g) ? o >= 0 ? 0 : 1 : g < 0 ? 2 : 3, n: Math.min(99, Math.round(n)) }, h.x, h.z, 90); } /* (115) vurulanın gövde tepkisi: yalnız yön gider, vuranın yeri gitmez */ }
   // isabet efekti: vuranın aletinin deseni varsa yakındaki herkes vurulanın üstünde görür (kişi başına saniyede en çok 5 kısa ileti)
   vurEf(u, h) { const v = h.vr; if (!v || v[0] !== u.i || this.t - (h.viT ?? -9) < .2) return; const e = efektKimlik(u.ds, v[1], v[2], v[3]); if (e) { h.viT = this.t; this.yayin3({ k: 'vi', i: h.i, e }, h.x, h.z, 130); } }
   // ---- takım işareti: düşmanın o ANDAKİ yeri bir kez yalnız takıma gider; sonraki hareketi gönderilmez
