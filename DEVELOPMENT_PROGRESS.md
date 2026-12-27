@@ -682,3 +682,17 @@ v67 (2026-12-26): istek (128): yüklenen Mixamo "Running" kaydı Ali'nin varsay�
 - 319 ev ayrı ayrı durur, hepsine kapıdan ve pencereden girilir. Geniş ev ölçüleri `OLC[1]` takımıdır (`evler.js`, `kapiveri50.js`, `camveri89.js` içinde aynı satır); eski haritalar `OLC[0]` ile değişmeden kalır.
 - Cephe, çatı, iç duvar, döşeme, kapı ve mobilya yüzeyleri gerçek fotoğraf taramasıdır (Poly Haven, ambientCG).
 - Test edildi: 100 kişilik tekli, ikili ve manga maçı (sanal saat), gerçek sunucuda iki tarayıcı (kapı ve cam eşitliği). Gerçek telefonda ölçüm yapılmadı. Tripo kullanılmadı (bu ortamda anahtar ve erişim yok).
+
+## Ali – Aşama 11–16 (2026-12-27, sürüm 113.0-1 → 117.0-1)
+
+| Aşama | Durum |
+|---|---|
+| 11 Gövde katmanları, el ve ayak IK | Yapıldı (113.0-1, 114.0-1) |
+| 12 Nişan, dürbün, eğilme | Yapıldı, test edildi (115.0-1) |
+| 13 Ateş, geri tepme, şarjör, silah değiştirme | Yapıldı, test edildi (115.0-1) |
+| 14 Vurulma, yaralanma, kaldırma, bomba, ölüm, doğma | Yapıldı, test edildi (115.0-1, 116.0-1) |
+| 15 Çok oyunculu eşitleme, sunucu denetimi | Yapıldı; iki tarayıcı + gerçek sunucu, 100 ms gecikme + 60 ms oynama + %5 kayba kadar (116.0-1) |
+| 16 Performans, telefon | Yapıldı (117.0-1). Gerçek telefonda FPS, ısınma ve pil ÖLÇÜLMEDİ |
+
+Ölçümler: `Gelistirme/WebOyun/testler/v115`. Kalabalık sahnede çizim çağrısı duruşta 357 → 305, koşuda 328 → 299. Sunucu: 100 gerçek oyuncu 80 m içinde tek çekirdeğin %5,7'si, 4 maç / 400 oyuncu %20,8'i (ağ kartı ve şifreleme hariç, geliştirme makinesinde).
+Bilinen sınırlar: şarjör, bomba, kaldırma ve vurulma hareketleri kayıt değil hesaptır. Sunucu, 2 saniye duran oyuncunun tek pakette en çok ~20 m ilerlemesini ağ gecikmesi payı olarak kabul eder. Bıçak, yumruk ve ilaç kullanma Ali'de hâlâ hareketsizdir.
