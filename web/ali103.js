@@ -5,7 +5,7 @@ import { INIS } from './aliZip.js';
 import { TIR, tirPlan, tirYer } from './aliTir.js';
 import { surunHizi, yerdelik, SURUNME } from './aliYat.js';
 // m/sn. Sunucunun yaya sınırı 10 m/sn (V/mac.js durumAl)
-export const HIZ103 = Object.freeze({ kosu: 24 / 3.6, kosuBos: 25 / 3.6, hizli: 25.5 / 3.6, hizliBos: 26.5 / 3.6, geri: 5.7, geriBos: 6, /* (129) normal koşu eski KOŞ hızındadır; KOŞ biraz daha hızlıdır. geri: bakışa dönük giderken (geri geri, ateşin hemen ardından yan adım) */ ates: 4.1, nisan: 2.2, su: 1.6, yarali: .9,
+export const HIZ103 = Object.freeze({ kosu: 24 / 3.6, kosuBos: 25 / 3.6, hizli: 25.5 / 3.6, hizliBos: 26.5 / 3.6, geri: 5.7, geriBos: 6, /* (129) normal koşu eski KOŞ hızındadır; KOŞ biraz daha hızlıdır. geri: bakışa dönük giderken (geri geri, ateşin hemen ardından yan adım) */ ates: 4.1, nisan: 2.2, yarali: .9,
   comel: 2.3, comelBos: 2.5, comelHizli: 3.1, comelHizliBos: 3.3, comelAtes: 1.9, comelNisan: 1.4 }); // çömelik: depar ayağa kaldırmaz, yalnız sınırlı hızlandırır
 // çömelme miktarına (0-1) göre gövde boyu: engel, merdiven altı
 export const COMEL = Object.freeze({ boy: 1.6, boyC: 1.19, alt: 1.78, altC: 1.36, goz: 1.14 });
@@ -35,6 +35,7 @@ export function ali103Kur(C) {
   const tirKare = (p, dt, L) => { const P = p.pos, Q = A.tir, T = Q.T, x = P.x, z = P.z, yy = P.y; Q.t = Math.min(T.sure, Q.t + dt); tirYer(T, Q.t, P); const son = Q.t >= T.sure || !T.dus && L > .05 && Q.t > T.sure - .12 && Math.abs(P.y - T.g) < .03; { const f = sar(T.psi - S.bak), a = Math.abs(f); S.bak = sar(S.bak + Math.sign(f) * Math.min(a, a * (1 - Math.exp(-dt * 18)))); } S.yon8 = -1; S.gorY = 0; S.inis = 0; S.kalkti = false; S.yerde = true; S.vy = 0;
     const v = Math.hypot(P.x - x, P.z - z) / Math.max(dt, 1e-4); S.hiz = Math.min(v, 7); S.vx = T.nx * S.hiz; S.vz = T.nz * S.hiz; if (son) { A.tir = null; const e = T.e1 * (T.dus || L > .05 ? 1 : 0); S.vx = T.nx * e; S.vz = T.nz * e; S.kx = S.vx; S.kz = S.vz; S.hiz = e; sapK = sar(p.yaw + Math.PI - T.psi); if (T.dus) { const g = zemin(P.x, P.z, P.y); S.yerde = P.y - g < .06; if (S.yerde) P.y = Math.max(P.y, g); else S.vy = Math.max(-2.2, (P.y - yy) / Math.max(dt, 1e-4)); } else P.y = Math.max(P.y, zemin(P.x, P.z, T.s)); havada = !S.yerde; if (T.dus && S.yerde || !T.dus) araT = ZIPLA.ara; C.collide(P, p.radius, P.y, 0); }
     yer.x = P.x; yer.y = P.y; yer.z = P.z; A.hedef = L > .05 ? HIZ103.kosu : 0; p.onGround = true; p.vel.set(0, 0, 0); p.hiz = p.curSpeed = S.hiz; p.kosu = false; p.su = false; p.animLock = 0; p.climb = p.atil = null; p.cool = Math.max(p.cool || 0, .1); p.rig.legYaw = sar(p.yaw + Math.PI - S.bak); p.rig.root.rotation.set(0, S.bak, 0); return S; };
+  A.tirman = tirman;
   A.zipla = (p, kalkarak = false) => { if (S.yerde && araT > 0 && !kalkarak) { tusT = .2; return false; } /* inişin hemen ardından basıldı: birazdan zıplar */ if (A.tir || !S.yerde || S.dik || sure > 0 || bek > 0 || araT > 0 || yerdelik(p.rig) > 0 || pay(p.pos) < .1) return false; if (kalkarak) { bek = ZIPLA.bekle; return true; } if (tirman(p)) return true; hzD = S.hiz < 1.2; sure = hzD ? ZIPLA.dur : S.hiz < 3.2 ? ZIPLA.yuru : ZIPLA.kos; hzT = 0; A.hazir = .01; sapK = sar(p.yaw + Math.PI - (S.bak ?? p.yaw + Math.PI)); return true; };
   // ileri/sag: -1…1 (girdinin kaynağı önemsizdir) · bakış: p.yaw. Dönüş: motorun durumu
   A.kare = (p, dt, ileri, sag, { hizli = false, ates = false, nisan = false, bos = false, dik = false, silahli = false, yavas = 1, comel = false, yatik = false } = {}) => {
@@ -46,7 +47,7 @@ export function ali103Kur(C) {
     const c = p.rig.anim?.com || 0; boyK = comel ? c : 0; const yd = yerdelik(p.rig), yat = yatik || yd > 0; yatK = yatik ? yd : 0; // çömelirken boy gövdeyle birlikte kısalır; kalkarken yer zaten denetlendiği için hemen tam boydur
     const suda = C.derin(P.x, P.z) > SU && P.y < -SU + .3;
     const H = HIZ103, hc = (nisan ? H.comelNisan : ates ? H.comelAtes : hizli ? bos ? H.comelHizliBos : H.comelHizli : bos ? H.comelBos : H.comel) * (1 - .15 * Math.min(1, Math.abs(yon) / 1.571) - .07 * Math.max(0, Math.abs(yon) / 1.571 - 1)); // yana ve geriye biraz daha ağır
-    G.hiz = L < .05 ? 0 : k * yavas * (p.downed ? HIZ103.yarali : suda ? HIZ103.su : nisan ? HIZ103.nisan : ates ? HIZ103.ates : hizli ? bos ? HIZ103.hizliBos : HIZ103.hizli : geri || dik ? bos ? HIZ103.geriBos : HIZ103.geri : bos ? HIZ103.kosuBos : HIZ103.kosu); if (c > 0 && !p.downed && !suda) G.hiz += (Math.min(G.hiz, L < .05 ? 0 : k * yavas * hc) - G.hiz) * c;
+    G.hiz = L < .05 ? 0 : k * yavas * (p.downed ? HIZ103.yarali : nisan ? HIZ103.nisan : ates ? HIZ103.ates : hizli ? bos ? HIZ103.hizliBos : HIZ103.hizli : geri || dik ? bos ? HIZ103.geriBos : HIZ103.geri : bos ? HIZ103.kosuBos : HIZ103.kosu); if (c > 0 && !p.downed && !suda) G.hiz += (Math.min(G.hiz, L < .05 ? 0 : k * yavas * hc) - G.hiz) * c;
     // (109) yerde: depar ayağa kaldırmaz, yalnız daha hızlı süründürür. Yatarken ve kalkarken gövde yer değiştirmez, hız yerdeliğe göre açılır
     if (yat && !p.downed) { const s = L < .05 ? 0 : k * yavas * surunHizi(yon, hizli && !ates && !nisan) * (ates || nisan ? .7 : 1); if (yatik) G.hiz = s * Math.max(0, Math.min(1, (yd - .75) / .25)); else G.hiz *= Math.max(0, Math.min(1, (.45 - yd) / .45)); G.zipla = 0; }
     // (110) zıplama: çöküş sürer, bitince gövde kalkar. Dururken basılınca ayaklar kalkışa kadar yerde kalır, joystick yönüne ayak değiştirmeden sıçrar
@@ -61,9 +62,12 @@ export function ali103Kur(C) {
     if (p.downed) G.zipla = 0; A.hedef = G.hiz; S.hizliDon = dik; const yerdeydi = S.yerde;
     S.kare(P, G, dt, p.radius, hedefY); G.it = null; if (yerdeydi && !S.yerde && !S.kalkti) sapK = sar(p.yaw + Math.PI - S.bak); havada = !S.yerde; if (S.inis > 0) { araT = ZIPLA.ara; if (S.inis >= INIS.sert) sertT = ZIPLA.sert; } yer.x = P.x; yer.y = P.y; yer.z = P.z;
     p.onGround = S.yerde; p.vel.set(0, S.vy, 0); p.hiz = p.curSpeed = S.hiz; p.kosu = !comel && !yat && S.hiz > (p.kosu ? 2.6 : 3); p.su = false; p.animLock = 0; p.climb = p.atil = null; { const y = p.yon ||= { x: 0, y: 1 }; if (S.hiz > .05) { y.y = (-S.vx * si - S.vz * co) / S.hiz; y.x = (S.vx * co - S.vz * si) / S.hiz; } }
-    if (S.kalkti) C.ses('zipla', .4); if (S.inis > 4) { if (S.inis > HASAR) C.hasar(p, Math.min(60, (S.inis - HASAR) * 9)); C.ses(S.inis > 9 ? 'inis_sert' : 'inis', .55); }
+    if (S.kalkti) C.ses('zipla', .4); if (S.inis > 4) { if (S.inis > HASAR && !suda) C.hasar(p, Math.min(60, (S.inis - HASAR) * 9)); if (!suda) C.ses(S.inis > 9 ? 'inis_sert' : 'inis', .55); }
     if (S.yerde && S.hiz > .6 && !comel && !yat && (adimT -= dt * (.7 + S.hiz * .36)) <= 0) { adimT = .92; C.adim(P, S.hiz); }
     p.rig.legYaw = sar(p.yaw + Math.PI - S.bak); p.rig.root.rotation.set(0, S.bak, 0); return S; };
+  // (131) yüzmeden dönüş: hız ve gövde yönü sürer · yüzerken motorun bildiği yer güncel kalır
+  A.devral = (p, vx, vz, yon) => { const P = p.pos; kim = p; sonT = performance.now(); birak(); A.tir = null; S.sifirla(); S.vx = vx; S.vz = vz; S.hiz = Math.hypot(vx, vz); S.bak = yon; P.y = Math.max(P.y, zemin(P.x, P.z, P.y + .4)); yer.x = P.x; yer.y = P.y; yer.z = P.z; havada = false; };
+  A.yerlestir = p => { const P = p.pos; kim = p; sonT = performance.now(); yer.x = P.x; yer.y = P.y; yer.z = P.z; S.yerde = true; S.gorY = S.inis = S.vy = 0; S.hiz = p.hiz; S.vx = S.vz = 0; S.bak = sar(p.yaw + Math.PI - p.rig.legYaw); A.hedef = 0; if (A.tir || sure > 0) { A.tir = null; birak(); } };
   // ağa giden durum adı: başka oyuncunun ekranında da animasyon başlatmaz, yalnız durumu bildirir
   A.durum = p => p.downed ? 'Prone_Idle' : A.tir ? A.tir.T.klip : p.stance === 2 ? S.hiz < .12 ? 'Prone_Idle' : 'Prone_Crawl_F' : !S.yerde ? 'Jump_Air' : p.stance === 1 ? S.hiz < .15 ? 'Crouch_Idle' : 'Crouch_Walk_' + 'FFRBBBLF'[Math.max(0, S.yon8)] : S.hiz < .15 ? p.holstered ? 'Idle' : 'Rifle_Hold' : p.kosu ? 'Run_F' : 'Walk_F';
   return A;
