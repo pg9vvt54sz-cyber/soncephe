@@ -6,12 +6,13 @@ export const cap = t => Math.max(t.radiusX || 0, t.radiusY || 0); // temasın ya
 export const GENIS = 40, AVUC = 62;
 const ATLA = '#look,#joy,input[type=range]', YAZI = 'input:not([type=checkbox],[type=radio],[type=button],[type=submit],[type=file],[type=color]),textarea,select,[contenteditable]';
 const basilir = h => !!h.closest('button,a,label,input,select,[role=button]') || getComputedStyle(h).cursor === 'pointer';
-export function tikKur({ oyunda }) { const K = new Map(); let bek = [], son = null, yerli = null; // K: parmak → kayıt · son: burada üretilen · yerli: tarayıcının ürettiği son tıklama
+export function tikKur({ oyunda }) { // (115) maçta düğmelere değen parmağı telefon hiç kendine almaz: iPhone ve Android bunu kaydırma ya da yakınlaştırma sayıp joystickteki parmağı da iptal edebiliyordu. Tıklama aşağıda üretilir
+  const K = new Map(); let bek = [], son = null, yerli = null; // K: parmak → kayıt · son: burada üretilen · yerli: tarayıcının ürettiği son tıklama
   const T = { sil() { K.clear(); bek = []; } }, dis = { capture: true, passive: true };
   addEventListener('touchstart', e => { son = yerli = null; const cok = e.touches.length > 1; if (cok) for (const q of K.values()) q.cok = 1;
     for (const t of e.changedTouches) { const h = t.target; if (h.nodeType !== 1 || h.closest(ATLA)) continue; K.set(t.identifier, { h, x: t.clientX, y: t.clientY, z: e.timeStamp, e, cok, genis: cap(t) >= AVUC, kenar: false }); } }, dis);
   // ekranın kenarından başlayan parmak: tarayıcının kenar hareketi (geri gitme, yenileme) başlamasın; tıklaması aşağıda üretilir
-  addEventListener('touchstart', e => { if (e.defaultPrevented || !e.cancelable) return; for (const t of e.changedTouches) { const q = K.get(t.identifier); if (!q || !(q.x < KENAR || q.y < KENAR || q.x > innerWidth - KENAR || q.y > innerHeight - KENAR) || q.h.closest(YAZI) || kaydirilan(q.h)) continue; q.kenar = true; e.preventDefault(); } }, { passive: false });
+  addEventListener('touchstart', e => { if (e.defaultPrevented || !e.cancelable) return; for (const t of e.changedTouches) { const q = K.get(t.identifier); if (!q || !(oyunda() && q.h.closest('#hud')) && !(q.x < KENAR || q.y < KENAR || q.x > innerWidth - KENAR || q.y > innerHeight - KENAR) || q.h.closest(YAZI) || kaydirilan(q.h)) continue; q.kenar = true; e.preventDefault(); } }, { passive: false });
   addEventListener('touchmove', e => { for (const t of e.changedTouches) { const q = K.get(t.identifier); if (q && Math.hypot(t.clientX - q.x, t.clientY - q.y) > KAY) K.delete(t.identifier); } }, dis);
   addEventListener('touchcancel', e => { for (const t of e.changedTouches) K.delete(t.identifier); }, dis);
   function uret(e) { const L = bek; bek = []; for (const q of L) {

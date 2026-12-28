@@ -9,7 +9,7 @@ SkinnedMesh.prototype.computeBoundingSphere = function () { const g = this.geome
 // 2) Ön hazırlık: yakındaki ama henüz ekrana girmemiş nesnelerin dokusu ve gölgelendiricisi, işi hafif olan karelerde birer birer hazırlanır. Köşeyi dönünce hepsi aynı karede yüklenip oyunu dondurmaz.
 export function onHazir98(C) { // C: renderer, scene, camera
   const R = C.renderer, gor = new WeakSet(), sira = [], P = new THREE.Vector3(), Q = new THREE.Vector3(), A = { doku: 0, prog: 0, en: 0 }; let yigin = [], bek = 0, sonB = 0;
-  const uygun = t => t?.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && t.version > 0 && t.image && t.image.complete !== false && !(R.properties.get(t).__webglTexture);
+  const uygun = t => t?.isTexture && !t.isRenderTargetTexture && !t.isVideoTexture && t.version > 0 && t.image && t.image.complete !== false && !(t.isCompressedTexture && !t.mipmaps?.length) /* (121) verisi bırakılmış doku yeniden yüklenemez */ && !(R.properties.get(t).__webglTexture);
   A.kare = (is, butce, sakin) => { // sakin: oyuncu duruyor ya da havada; o zaman her karede, koşarken saniyede en çok üç büyük doku yüklenir (hepsi aynı kareye yığılmaz)
     if (is > butce * .6) return; const t0 = performance.now(); // is: önceki karenin işi (ms)
     if (!yigin.length && !sira.length) { if (++bek < 20) return; bek = 0; yigin.push(C.scene); }

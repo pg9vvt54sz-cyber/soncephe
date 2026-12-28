@@ -5,7 +5,7 @@ import { INIS } from './aliZip.js';
 import { TIR, tirPlan, tirYer } from './aliTir.js';
 import { surunHizi, yerdelik, SURUNME } from './aliYat.js';
 // m/sn. Sunucunun yaya sınırı 10 m/sn (V/mac.js durumAl)
-export const HIZ103 = Object.freeze({ kosu: 4.9, kosuBos: 5.6, hizli: 22 / 3.6, hizliBos: 23 / 3.6, ates: 4.1, nisan: 2.2, su: 1.6, yarali: .9,
+export const HIZ103 = Object.freeze({ kosu: 5.5, kosuBos: 6, hizli: 24 / 3.6, hizliBos: 25 / 3.6, ates: 4.1, nisan: 2.2, su: 1.6, yarali: .9,
   comel: 2.3, comelBos: 2.5, comelHizli: 3.1, comelHizliBos: 3.3, comelAtes: 1.9, comelNisan: 1.4 }); // çömelik: depar ayağa kaldırmaz, yalnız sınırlı hızlandırır
 // çömelme miktarına (0-1) göre gövde boyu: engel, merdiven altı
 export const COMEL = Object.freeze({ boy: 1.6, boyC: 1.23, alt: 1.78, altC: 1.36, goz: 1.18 });

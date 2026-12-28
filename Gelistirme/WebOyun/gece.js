@@ -25,7 +25,10 @@ export const TON = { hdr: 0, stil: 0 };
 export const pozlama = (e, k = 0) => TON.stil * 10000 + (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
 
 // Doku netliği: bir üst ayrıntı basamağına kaydırılır. Çözünürlük düşse de kumaş, yüz ve zemin bulanık görünmez; ek çizim geçişi yoktur.
-T.ShaderChunk.map_fragment = T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.6 )');
+T.ShaderChunk.map_fragment = T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.6 )').replace('diffuseColor *= sampledDiffuseColor;', `#if !defined( USE_ALPHATEST ) && !defined( AZ_AYRINTI )
+	sampledDiffuseColor.rgb = max( vec3( 0.0 ), sampledDiffuseColor.rgb * 1.32 - texture2D( map, vMapUv, 2.4 ).rgb * 0.32 ); /* (115) harita yüzeylerinde ayrıntı belirginliği: dokunun kendi bulanık basamağından farkı güçlendirilir; yapraklar değişmez; kişiler AZ_AYRINTI ile dışarıda kalır (karlod.js) */
+#endif
+	diffuseColor *= sampledDiffuseColor;`);
 
 // ---------------------------------------------------------------- renk stili (Ayarlar › Grafik › Stil; 56 ve 57'de yalnız Renkli vardı, 58'de seçim geri geldi)
 // CSS filtresiyle aynı hesap, ekrana yazılan son renkte. Eskiden bütün ekrana filtre olarak uygulanıyordu: telefon her karede görüntüyü tam çözünürlükte bir kez daha işliyordu.

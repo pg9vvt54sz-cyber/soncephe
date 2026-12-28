@@ -13,18 +13,21 @@ export function mesafeOrani(uzak, hafif, yuk, isi) {
   return Math.max(.55, taban * Math.min(DETAY[yuk], isi === 2 ? .72 : isi === 1 ? .9 : 1));
 }
 // yari: kareler yarı hızda çiziliyor (Tempo); ekran kartının vakti bol, görüntü keskin kalır
-export function oranSiniri(lv, mobil, yari = false, derin = false) {
-  if (derin && mobil && !yari) return lv < 2 ? .75 : lv === 2 ? .85 : 1;
-  if (lv < 2) return 1;
-  if (lv === 2) return 1.15;
-  return lv === 5 && (yari || !mobil) ? 1.6 : 1.3; // telefonda Ultra HD: 60 kare tutmuyorsa 1,3'e kadar iner (iPhone ölçümü: 1,6'da 27 ms, gereken 16 ms), rahatlayınca geri çıkar
+// (115) Çözünürlüğün ineceği en alt sınır, telefonun türüne göre: [Akıcı, Dengeli, HD ve üstü]. Eskiden inişten sonra 1'e kadar iniyordu, 3 katlı ekranda harita bulanık görünüyordu.
+// iPhone'un ekran kartı aynı düzeyde Android'den güçlüdür; Android'de ekran yoğunluğu da daha düşüktür.
+const ALT = { ios: { derin: [.9, 1, 1.1], normal: [1.05, 1.25, 1.45] }, android: { derin: [.8, .95, 1.05], normal: [1, 1.2, 1.4] } }; // derin: ısınan ya da yetişemeyen telefon; bundan yukarıda tutmak kareyi yarıya düşürüyordu (121)
+export function oranSiniri(lv, mobil, yari = false, derin = false, ios = false) {
+  const A = ALT[ios ? 'ios' : 'android'], i = lv < 2 ? 0 : lv === 2 ? 1 : 2;
+  if (derin && mobil && !yari) return A.derin[i];
+  if (mobil) return yari && lv === 5 ? 1.7 : A.normal[i];
+  return lv < 2 ? 1 : lv === 2 ? 1.15 : lv === 5 ? 1.6 : 1.3;
 }
 export class Kalite {
   constructor(uygula, detay) { this.uygula = uygula; this.detay = detay;
     this.sifirla(false); }
   sifirla(cagir = true) {
     this.inisSn = 0;
-    this.koruma = false;
+    this.koruma = this.zorla = false;
     this.zorSn = this.iyiSn = 0;
     this.yuk = this.dar = this.rahat = 0;
     if (cagir) this.detay?.(0);
@@ -69,8 +72,8 @@ export class Kalite {
   // Yere varmadan yükü azalt. İnişin ilk altı saniyesinde ayrıntı geri açılmaz.
   iniseHazir() {
     if (!this.detay) return;
-    this.koru();
-    this.inisSn = 6;
+    const zor = this.koruma && this.zorla; this.koru();
+    this.zorla = zor; this.inisSn = 6; // önlem amaçlı koruma: telefon rahatsa kısa sürede tam netliğe dönülür
     this.iyiSn = 0;
   }
   // Yarı hızın da bir kare bütçesi var. Ölçümü sürdür, 30/30'u 60 FPS için boş kapasite sayma.
@@ -79,6 +82,7 @@ export class Kalite {
     this.zorSn = fps < esik * .88 ? this.zorSn + sure : 0;
     if (!this.koruma && (isi >= 2 || this.zorSn >= 3 || fps < esik * .60)) {
       this.koru();
+      this.zorla = true;
     }
     if (this.koruma) {
       if (this.inisSn > 0) {
@@ -87,9 +91,10 @@ export class Kalite {
       }
       // Gölge açılıp kapanmasın. Isı düştükten sonra kesintisiz iyi ölçüm bekle.
       this.iyiSn = !isi && fps >= hedef * .95 ? this.iyiSn + sure : 0;
-      if (this.iyiSn >= 12) {
-        this.koruma = false;
+      if (this.iyiSn >= (this.zorla ? 12 : 3)) {
+        const hemen = !this.zorla; this.koruma = this.zorla = false;
         this.yari();
+        if (hemen) { this.yuk = 1; this.gec(2); }
         this.detay(this.yuk);
       }
       return true;

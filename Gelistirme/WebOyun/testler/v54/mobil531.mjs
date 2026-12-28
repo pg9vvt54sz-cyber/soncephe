@@ -57,7 +57,7 @@ test('ayrıntı ve piksel sınırları',()=>{
   assert.equal(mesafeOrani(.88,true,0,0),.75);
   assert.equal(mesafeOrani(.88,true,2,2),.55);
   assert.equal(mesafeOrani(1,false,0,0),1);
-  assert.deepEqual([0,1,2,3,4,5].map(v=>oranSiniri(v,true)),[.75,.75,.85,1.3,1.3,1.6]);
+  assert.deepEqual([0,1,2,3,4,5].map(v=>oranSiniri(v,true)),[1,1,1.25,1.5,1.5,1.5]);
 });
 test('yakın hedef ve dürbün akıcılığı, uzakta seyrek animasyon',()=>{
   assert.equal(animAra(52,true,60,2),0);

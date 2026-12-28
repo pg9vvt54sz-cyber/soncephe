@@ -15,5 +15,5 @@ body.eldurbun #xh,body.eldurbun #shotRing,body.eldurbun #pick,body.eldurbun #sco
 #hud #bElD.serbest{top:calc(158px + var(--sat));right:calc(var(--mmw) + 14px + var(--sar));width:34px;height:34px;border-radius:50%;display:grid;place-items:center;touch-action:none}#bElD .ic{width:22px;height:22px}#hud #bElD.on{background:rgba(217,161,42,.5);color:#ffe9ae}
 body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(198px + var(--sat))}
 body.kf:not(.pcB):not(.editing) #hud #bElD,body.izle #hud #bElD,body.ucakta #hud #bElD,body.ucus:not(.editing) #hud #bElD,body.aracta:not(.editing) #hud #bElD,body.havanda #hud #bElD,body.revir #hud #bElD{display:none!important}
-@media (max-height:400px){#hud #bElD.serbest,body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(80px + var(--sat));right:calc(var(--mmw) + 54px + var(--sar))}}
+@media (max-height:470px){#hud #bElD.serbest,body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(80px + var(--sat));right:calc(var(--mmw) + 54px + var(--sar))}}
 @media (max-height:345px){#hud #bElD.serbest,body.omuzB:not(.fppde) #hud #bElD.serbest{top:calc(79px + var(--sat));right:calc(var(--mmw) + 124px + var(--sar));width:30px;height:30px}}

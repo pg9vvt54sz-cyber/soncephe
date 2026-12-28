@@ -19,6 +19,10 @@ body.m-yumruk:not(.editing) #bDur,body.m-bicak:not(.editing) #bDur,body.m-bomba:
 body.arena #yazL{top:calc(76px + var(--sat,0px))}
 /* araç: turbo butonu (çevredeki halka depoyu gösterir) ve şoförün iyileşme butonu */
 body.a-sof:not(.editing) #sMed{margin-left:-78px;bottom:calc(14px + var(--sab))}
+/* (121) İlk Yardım, Koltuk ve 3. Şahıs düğmelerinin altında kalmaz */
+body.a-sof:not(.a-hava):not(.editing) #sMed{left:max(calc(50% - 206px),calc(214px + var(--sal,0px)));margin-left:0;transform:none}
+@media (max-width:760px){body.a-sof:not(.a-hava):not(.editing) #sMed{left:calc(130px + var(--sal,0px));bottom:calc(6px + var(--sab))}body.a-hava.a-sof:not(.editing) #sMed{bottom:calc(6px + var(--sab))}}
+@media (max-width:600px){body.aracta:not(.a-sof):not(.editing) #aKam{--y:150px!important}body.aracta:not(.a-yol):not(.editing) #aGos{left:calc(50% - 8px);transform:translateX(-50%) scale(.85)}}
 /* kare rütbe çerçeveleri (Elmas, Taç, As Hâkimi, Fatih): avatar kare olur, çerçevenin iç penceresine oturur */
 .avK.kr>.avF,.avK.kr>#pImg{width:calc(var(--fo)*1.07)!important;height:calc(var(--fo)*1.07)!important;border-radius:4%!important;box-shadow:none;object-position:50% 12%}
 .avK>.cerK.kr{width:calc(var(--fo,68%)*1.768);height:calc(var(--fo,68%)*1.768)}
@@ -392,7 +396,7 @@ body:not(.a-hava):not(.edArac) .hvB,body.a-hava:not(.editing) #aIleri,body.a-hav
 body.a-kil:not(.editing) #hud .tb:not(.arc),body.a-kil:not(.editing) #hud .ws,body.a-kil:not(.editing) #hud .qs:not(#sMed){display:none!important}
 body.touch.a-hava.a-sof:not(.editing) #joy{display:block!important}body.touch.a-top:not(.editing) #hud #bFire{display:grid!important}
 body.a-top.a-sof:not(.a-hava):not(.editing) #hud #bFire{--x:214px!important;--y:188px!important;--sz:68px!important}
-body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}
+body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}body.a-hava.a-sof:not(.editing) #aKam{--x:239px!important;--y:226px!important}
 /* (55) savaş uçağı: BOMBA düğmesi ateşin yanında, kalan sayı üstünde */body:not(.a-jet):not(.edArac) #hvBom{display:none!important}#hvBom b{display:inline-block;min-width:13px;margin-left:2px;font-weight:700;color:#ffd23c;font-variant-numeric:tabular-nums}#hvBom.bos{opacity:.55}#hvBom.bos b{color:#ff8a6a}
 /* kısa ekran: Korna ilk yardım kutusuna, çanta bölge sayacına değmesin */
 @media (max-height:380px){#bBag{--sz:32px!important;--x:100px!important;--y:205px!important}}
