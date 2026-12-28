@@ -92,7 +92,7 @@ const KAB_M = new THREE.MeshStandardMaterial({ vertexColors: true, color: new TH
 KAB_M.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKb = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKb; float kbH(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= .84 + .30 * kbH(floor(vKb * 420.));'); }; // deri greni
 const parlak = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color(1.9, 1.9, 1.95), roughness: .45, metalness: .1, envMapIntensity: .8 });
 
-export const ARAC_BOY = { araba: 1.145, motor: 1.05 }; /* (121) 1,80 m'lik karaktere göre; sunucu/mac.js › aracYer ile aynı */
+export const ARAC_BOY = { araba: 1.21, motor: 1.11 }; /* (122) 1,90 m'lik karaktere göre; sunucu/mac.js › aracYer ile aynı */
 const T_kes = T => T.kapali ? .19 : .13; // 1. şahısta gövdenin bu çizgiden gerisi çizilmez
 const ICG = {};
 function koltukYap(Y, x, z, y, r, ds, w = .46) { Y.kutu(x, y - .13, z + .16, w, .13, .50, r).kutu(x, y + .20, z - .17, w * .95, .60, .13, r, -.18).kutu(x, y + .60, z - .24, w * .52, .17, .09, r, -.12); if (ds) Y.kutu(x, y + .2, z - .098, w * .5, .5, .012, ds, -.18).kutu(x, y - .06, z + .2, w * .5, .012, .38, ds); }
