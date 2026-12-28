@@ -1,4 +1,4 @@
-// SON CEPHE – (130) Ali'nin havadaki gövdesi: serbest düşüşte yüzüstü süzülme (kollar bacaklar açık), ileri süzülme, başaşağı dalış, yana yatış, frenleme; paraşütte askıda oturuş, ip çekme, sarkaç salınımı; inişte dizlerin çökmesi.
+// SON CEPHE – (130) Ali'nin havadaki gövdesi: serbest düşüşte yüzüstü süzülme (kollar bacaklar açık), ileri süzülme (kollar ve bacaklar kapalı), başaşağı dalış, yana yatış, frenleme; paraşütte askıda oturuş, ip çekme, sarkaç salınımı; inişte dizlerin çökmesi.
 // Kayıt yoktur: gövde ve uzuv yönleri hıza göre her karede harmanlanır. Hız durumu (rig.hv) hareket.js havaDurum / havaUzak'tan gelir; kendi oyuncumuz da öteki oyuncular da aynı hesaptan geçer.
 import * as THREE from './lib/three.module.js';
 import { ISK, egilIn } from './aliSilah.js';
@@ -9,7 +9,7 @@ const UZ = ['UpperArm', 'LowerArm', 'Hand', 'UpperLeg', 'LowerLeg', 'Foot'], YN 
 // Yüzüstü pozlarda baş +Z, sırt +Y, solu +X. Askıda dik. g: gövdenin yatıklığı (rad, 0 dik), bel: belin geriye kavisi, bas: başın kalkıklığı. Sol taraf yazılı, sağ aynası.
 const POZ = {
   yatik: { g: 1.50, bel: .30, bas: .62, UpperArm: [.90, .16, .40], LowerArm: [.34, .30, .89], Hand: [.18, .10, .98], UpperLeg: [.36, .02, -.93], LowerLeg: [.26, .60, -.76], Foot: [.12, .78, -.62] },
-  ileri: { g: 1.50, bel: .22, bas: .58, UpperArm: [.95, .04, -.30], LowerArm: [.86, .10, -.50], Hand: [.84, .02, -.54], UpperLeg: [.24, .02, -.97], LowerLeg: [.18, .20, -.96], Foot: [.08, .42, -.90] },
+  ileri: { g: 1.50, bel: .16, bas: .56, UpperArm: [.33, .02, -.94], LowerArm: [.12, -.02, -.99], Hand: [.02, -.02, -1], UpperLeg: [.05, .02, -1], LowerLeg: [.03, .12, -.99], Foot: [.02, .30, -.95] }, // ileri süzülürken kollar gövdeye, bacaklar birbirine kapanır
   dalis: { g: 1.52, bel: .06, bas: .26, UpperArm: [.30, .10, -.95], LowerArm: [.10, .02, -.99], Hand: [.04, .0, -1], UpperLeg: [.07, .02, -1], LowerLeg: [.04, .10, -.99], Foot: [.02, .24, -.97] },
   fren: { g: 1.18, bel: .20, bas: .50, UpperArm: [.92, .10, .38], LowerArm: [.62, -.10, .78], Hand: [.46, -.10, .88], UpperLeg: [.44, -.40, -.80], LowerLeg: [.30, .10, -.95], Foot: [.16, .30, -.94] },
   asili: { g: -.04, bel: .0, bas: -.16, UpperArm: [.60, .74, .24], LowerArm: [-.26, .95, .14], Hand: [-.10, .98, .12], UpperLeg: [.13, -.84, .52], LowerLeg: [.05, -.98, -.18], Foot: [.12, -.60, .79] },
