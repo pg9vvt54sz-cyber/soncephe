@@ -713,6 +713,7 @@ v124.0-1 (2026-12-28): Bağlantı/pil göstergesi lobide açılan panel ve sayfa
 
 v125.0-1 (2026-12-28): Arkadaş silinince kişi artık "istek gönderdi" gibi görünmez ve bildirim çıkmaz; silinenin listesinden de sessizce düşer (o an kapalıysa açınca). Kart ve durum bilgisine sl (sildiklerim) ve is (gönderdiğim istekler) eklendi; sonradan gönderilen gerçek istek görünür.
 
+v145.0-1: Araçlar. Dört teker ayrı basar, gövdenin altı toprağa/taşa değmez, ~0,7 m'den alçak taşların üstünden geçer. Tepeden uçar, sert çarpma ve yakın patlamada takla atar, ters kalınca düzelir (takla145.js, 'tkl' iletisi). yol_ses/turbo hışırtısı kaldırıldı; motor sesleri devir devir gerçek CC0 kayıt (motorses.js). Test: testler/v145/arac145.cjs. Gerçek telefonda denenmedi; iki oyunculu takla görüntüsü denenmedi.
 v143.0-1 (2026-12-28): 138.0-1 ile geri gelen “Allah Allah” sesi ve yazısı oyun sahibinin isteğiyle yeniden kaldırıldı (haykir126.js, hk_allah.mp3 silindi); bir daha eklenmez. Öteki asker sözleri aynı. Test: testler/v138/ses138.cjs a.
 
 v142.0-1 (2026-12-28): Çanakkale'de dikenli telin, tel rulosunun, demir X ve yuvarlak demir engelin üstünden zıplama düğmesiyle atlanır (siper52.js engelTir; buyuk.js siperTirman). Dururken ve koşarken çalışır, sıralı teller tek atlayışta aşılır, demir X'te gövde kolların birleştiği çataldan geçer, ardı kapalıysa geçiş başlamaz. Düğmesiz yürüyen yine durur, botlar ve tankın tel ezmesi değişmedi. Test: testler/v142/teltirman142.cjs.
