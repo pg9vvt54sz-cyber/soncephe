@@ -624,7 +624,7 @@ function impact(pos, mat) { const blood = mat === 'et'; for (let i = 0; i < (blo
 // ağdaki kişinin atışı
 function uzakAtis(mz, d, gun, ds, susturucu) { if (!susturucu) muzzle(mz, d, gun); else KOVAN.at(mz, d, gun); const L = mz.distanceToSquared(camera.position) < 8100 ? rayBoxes(mz, d, 70).t : 70; tracer(mz, mz.clone().addScaledVector(d, L), gun); }
 const _tn = new V3(), shake = { t: 0, a: 0 }, BULAN = bulanikKur({ canvas, perde: $('bulan133'), tel: TOUCH, fps: () => kalite.fps, etkin: () => state === 'game' && !!player?.alive });
-function explosion(pos, radius, maxDmg, by, dumanN = 10) { SV.patla(pos); ARAC.tk.patla(pos, radius); CAM.patla(pos, radius);
+function explosion(pos, radius, maxDmg, by, dumanN = 10) { SV.patla(pos); CAM.patla(pos, radius);
   play('patlama', pos, 1.3, rand(0.9, 1.05), 400);
   sprite(flashTex, pos.clone().add(new V3(0, 1, 0)), 9, 0.35, { add: true, grow: 6 });
   for (let i = 0; i < dumanN; i++) sprite(smokeTex, pos.clone().add(new V3(rand(-2, 2), rand(0.5, 2.5), rand(-2, 2))), rand(3, 5), rand(1.5, 3), { color: 0x4a4540, grow: haritaBilgi().hucum ? .6 : 2 /* Çanakkale: sık patlamada duman göğü kaplamasın */, vy: 1.2 });
