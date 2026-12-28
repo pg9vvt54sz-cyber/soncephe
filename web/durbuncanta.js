@@ -22,6 +22,9 @@ export function durbunCantaKur(C) { // C: $, GUNS, SCOPES, SILAH, msg, oyuncu(),
     // silahtan silaha: dürbün tek harekette öbür silaha geçer; orada takılı olan bu silaha uyuyorsa yer değiştirir, uymuyorsa çantaya iner
     tasi(g1, g2, y) { const p = C.oyuncu(), t1 = p.tk?.[g1], k = y ? (t1?.y ? 'yan' : null) : t1?.a; if (!k || g1 === g2 || !uyar(g2, k)) { if (k && g1 !== g2) { p.scopes.push(k); A.tak(g2, k); p.scopes.splice(p.scopes.lastIndexOf(k), 1); } return false; } const t2 = T(p, g2); if (y) { if (t2.y) return false; delete t1.y; t2.y = 1; } else { const e = t2.a || null; t2.a = k; t1.a = null; if (e) { if (uyar(g1, e)) t1.a = e; else p.scopes.push(e); } }
       p.yanA = false; yenile(); C.play('silah_cek', null, .4, 1.3); C.msg(`${ad(k)} · ${C.SILAH[g2].ad} silahına geçti`, 1.4); return true; },
+    // (129) öbür yuvadaki silahta takılı mı; aktar: oradan eldekine geçer (eldeki dürbün öbürüne uyuyorsa yer değiştirir, uymuyorsa çantaya iner)
+    oburde(k) { const p = C.oyuncu(); if (!p || k === 'kirmizi') return null; if (ikizMi(p) && p.gun === p.slots[0]) { if (p.ikz?.tk?.a === k) return p.gun + '~'; } return p.slots.find(g => g && g !== p.gun && p.tk?.[g]?.a === k) || null; },
+    aktar(k) { const p = C.oyuncu(), g = p.gun, o = A.oburde(k); if (!o || !uyar(g, k)) return false; if (!o.endsWith('~')) return A.tasi(o, g, false); const t = T(p, g), z = p.ikz.tk; z.a = t.a || null; t.a = k; p.yanA = false; yenile(); return true; },
     // boştaki dürbünü önce eldeki, sonra diğer silaha; yer yoksa çantaya
     bosSilah(p, k) { return [p.gun, ...p.slots].find(g => g && g !== 'YOK' && uyar(g, k) && (k === 'yan' ? !p.tk?.[g]?.y : !p.tk?.[g]?.a)); },
     alinir(p, k) { return !bosta(p, k) || !!A.bosSilah(p, k) || ikzBos(p, k); },

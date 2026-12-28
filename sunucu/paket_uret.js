@@ -17,8 +17,10 @@ function damgala(kok) { const oku = f => fs.readFileSync(path.join(kok, f)), L =
   const s = sha(Buffer.from(L.sort().map(y => `${y} ${sha(oku(y))}\n`).join(''))).slice(0, 16), yaz = (f, r, yeni) => { try { const e = oku(f).toString(), b = e.replace(r, yeni); if (b === e) return; const t = path.join(kok, '.damga.' + process.pid); fs.writeFileSync(t, b, { mode: 0o644 }); fs.renameSync(t, path.join(kok, f)); fs.rmSync(path.join(kok, f + '.gz'), { force: true }); } catch (e) { if (e.code !== 'ENOENT') throw e; } };
   yaz('index.html', /(<meta name="sc-surum" content=")[0-9a-f]*(">)/, `$1${s}$2`); yaz('sw.js', /(const SURUM = ')[0-9a-f]*(')/, `$1${s}$2`); }
 
+// (121) agir.json'daki özet dosyanın kendisiyle uyuşmuyorsa yenilenir: tarayıcı değişen haritayı eski önbellekten okumaz
+function agirYenile(kok) { const y = path.join(kok, 'agir.json'); let J; try { J = JSON.parse(fs.readFileSync(y, 'utf8')); } catch { return; } let n = 0; for (const f of Object.keys(J)) { let b; try { b = fs.readFileSync(path.join(kok, f)); } catch { continue; } const h = crypto.createHash('sha1').update(b).digest('hex').slice(0, 10); if (J[f] !== h) { J[f] = h; n++; } } if (!n) return; const t = path.join(kok, '.agir.' + process.pid); fs.writeFileSync(t, JSON.stringify(J), { mode: 0o644 }); fs.renameSync(t, y); fs.rmSync(y + '.gz', { force: true }); }
 function uret(kok, ad = '') {
-  kok = path.resolve(kok); damgala(kok); let eski = {}; try { eski = JSON.parse(fs.readFileSync(path.join(kok, 'paket.json'), 'utf8')); } catch {}
+  kok = path.resolve(kok); agirYenile(kok); damgala(kok); let eski = {}; try { eski = JSON.parse(fs.readFileSync(path.join(kok, 'paket.json'), 'utf8')); } catch {}
   const L = []; (function gez(d, on) { for (const e of fs.readdirSync(d, { withFileTypes: true })) { if (e.name.startsWith('.') || (!on && e.name === 'indir')) continue; // indir/: sunucuda derlenen APK
     const y = on + e.name, t = path.join(d, e.name), st = fs.statSync(t); if (st.isDirectory()) gez(t, y + '/'); else if (st.isFile() && !DISLA.has(y)) L.push([y, t]); } })(kok, '');
   const d = {}; let toplam = 0; ad = ad || new Date().toISOString().slice(0, 16);
@@ -26,7 +28,7 @@ function uret(kok, ad = '') {
   if (!d['index.html'] || !d['game.js']) throw new Error('Oyun dosyaları bulunamadı: ' + kok);
   let istege; try { const q = JSON.parse(fs.readFileSync(path.join(kok, 'paketler.json'), 'utf8')); istege = {}; for (const a of Object.keys(q)) istege[a] = q[a].filter(y => d[y]); } catch (e) { if (e.code !== 'ENOENT') throw e; } // oyuncunun lobiden indirdiği paketler (telefon uygulaması)
   const o = { bicim: 1, surum: kimlik(d), ad, kabuk: KABUK, toplam, istege, dosyalar: d }; // dosya: [boyut, SHA-256, içeriğinin değiştiği sürüm]
-  const g = path.join(kok, '.paket.' + process.pid), f = fs.openSync(g, 'w', 0o644); fs.writeFileSync(f, JSON.stringify(o)); fs.fsyncSync(f); fs.closeSync(f); fs.renameSync(g, path.join(kok, 'paket.json')); return o;
+  const g = path.join(kok, '.paket.' + process.pid), f = fs.openSync(g, 'w', 0o644); fs.writeFileSync(f, JSON.stringify(o)); fs.fsyncSync(f); fs.closeSync(f); fs.renameSync(g, path.join(kok, 'paket.json')); for (const u of ['.gz', '.br']) fs.rmSync(path.join(kok, 'paket.json' + u), { force: true }); /* eski sıkıştırılmış kopya kalırsa uygulama güncellemeyi görmez */ return o;
 }
 module.exports = { uret, kimlik, KABUK };
 if (require.main === module) { const [, , k, ad] = process.argv; if (!k) { console.error('Kullanım: node paket_uret.js <web klasörü> [sürüm adı]'); process.exit(1); } try { const o = uret(k, ad); console.log(`Kaynak listesi hazır: sürüm ${o.surum}, ${Object.keys(o.dosyalar).length} dosya, ${(o.toplam / 1e6).toFixed(1)} MB`); } catch (e) { console.error('Kaynak listesi üretilemedi:', e.message); process.exit(1); } }

@@ -7,18 +7,22 @@
 body.m-yumruk:not(.editing) #bDur,body.m-bicak:not(.editing) #bDur,body.m-bomba:not(.editing) #bDur,body.kf:not(.pcB):not(.editing) #bDur{display:none!important}
 
 /* oyun içi mesaj kartı: sağda; üstte takım, altında özel yazan arkadaşların simgeleri */
-#yazP header{display:flex;align-items:center;gap:7px;padding-left:10px;height:34px;flex:none;border-bottom:1px solid rgba(255,255,255,.12)}#yazP header b{font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;color:#ffd777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#yazP header small{color:#98a2aa;font-size:12px;white-space:nowrap}#yazP.oz header{padding-left:0}#yazP.oz header b{color:#e3b8ff}
-#yazP header button{min-height:34px;min-width:38px;padding:0 10px;background:none;border:0;border-radius:0;color:#fff;font:700 15px/1 "Barlow Condensed",sans-serif}#yazP header .yzX{margin-left:auto}#yazP header .yzT{color:#ffd777;font-size:13px}#yazP header .yzG:not(.yzT){font-size:24px;padding:0 4px;min-width:34px}
-#yazP em,#yazO em{font:700 11px/15px "Barlow Condensed",sans-serif;font-style:normal;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#e2483a;color:#fff;text-align:center;display:inline-block;margin-left:4px}
+
+
+#yazO em{font:700 11px/15px "Barlow Condensed",sans-serif;font-style:normal;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#e2483a;color:#fff;text-align:center;display:inline-block;margin-left:4px}
 .yzA{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--r);color:#fff;font:700 14px/1 "Barlow Condensed",sans-serif;font-style:normal;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-#yazP nav{border-bottom:0;border-top:1px solid rgba(255,255,255,.12);padding:4px 6px 3px;gap:4px;align-items:center}#yazP nav:empty{display:none}#yazP nav small{color:#98a2aa;font:700 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
-#yazP nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;width:48px;padding:0 2px}#yazP nav button.sel{box-shadow:inset 0 -2px 0 #e3b8ff;color:#fff}#yazP nav button span{max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/13px Barlow,sans-serif}#yazP nav button em{position:absolute;right:3px;top:0;margin:0}
+
+
 #hud #yazO.serbest{display:none;right:calc(var(--mmw) + 54px + var(--sar));top:calc(46px + var(--sat));background:none;border:0;padding:0}#hud #yazO.on{display:grid;place-items:center}#yazO .yzA{width:28px;height:28px}#yazO em{position:absolute;right:-4px;top:-3px;margin:0}
 #hud:has(#yazO.on) #yazL{right:calc(var(--mmw) + 90px + var(--sar))}
 
 body.arena #yazL{top:calc(76px + var(--sat,0px))}
 /* araç: turbo butonu (çevredeki halka depoyu gösterir) ve şoförün iyileşme butonu */
 body.a-sof:not(.editing) #sMed{margin-left:-78px;bottom:calc(14px + var(--sab))}
+/* (121) İlk Yardım, Koltuk ve 3. Şahıs düğmelerinin altında kalmaz */
+body.a-sof:not(.a-hava):not(.editing) #sMed{left:max(calc(50% - 206px),calc(214px + var(--sal,0px)));margin-left:0;transform:none}
+@media (max-width:760px){body.a-sof:not(.a-hava):not(.editing) #sMed{left:calc(130px + var(--sal,0px));bottom:calc(6px + var(--sab))}body.a-hava.a-sof:not(.editing) #sMed{bottom:calc(6px + var(--sab))}}
+@media (max-width:600px){body.aracta:not(.a-sof):not(.editing) #aKam{--y:150px!important}body.aracta:not(.a-yol):not(.editing) #aGos{left:calc(50% - 8px);transform:translateX(-50%) scale(.85)}}
 /* kare rütbe çerçeveleri (Elmas, Taç, As Hâkimi, Fatih): avatar kare olur, çerçevenin iç penceresine oturur */
 .avK.kr>.avF,.avK.kr>#pImg{width:calc(var(--fo)*1.07)!important;height:calc(var(--fo)*1.07)!important;border-radius:4%!important;box-shadow:none;object-position:50% 12%}
 .avK>.cerK.kr{width:calc(var(--fo,68%)*1.768);height:calc(var(--fo,68%)*1.768)}
@@ -95,7 +99,7 @@ body.rkAz .kP,body.rkAz .cHa{display:none}
 #lobby .play>#startBtn{position:relative;width:100%;height:calc(var(--pw)*.37)!important;min-height:46px!important;padding:0;border:0;border-radius:0;clip-path:none;animation:none;box-shadow:none;background:linear-gradient(180deg,#fff34d,#ffe81f);color:#0c0c0a;font:700 calc(var(--pw)*.235)/1 "Barlow Condensed",Oswald,sans-serif!important;font-style:normal;letter-spacing:.015em}
 #lobby .play>#startBtn span{display:none}#lobby .play>#startBtn:active{transform:none;filter:brightness(.9)}
 #lobDur{display:none;align-items:center;gap:6px;color:#e6eaed;font-weight:600}#lobby.on~#msG #lobDur{display:flex}
-#lobDur u{padding:0 5px;border:1px solid rgba(255,255,255,.34);background:rgba(12,15,18,.7);text-decoration:none;font-style:normal;line-height:13px}#lobDur time{font-variant-numeric:tabular-nums}
+#lobby.on~#msG:not(.yok) #msT{display:none}
 #ldPil{position:relative;width:19px;height:10px;border:1.5px solid #e6eaed;border-radius:2px;box-sizing:border-box}#ldPil[hidden]{display:none}
 #ldPil::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:calc((100% - 2px)*var(--p,1));background:#ffc928}#ldPil::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:#e6eaed}#ldPil.sarj::before{background:#53d86a}#ldPil.az::before{background:#ff5b4d}
 #lobby .menu{left:calc(var(--sl) + max(146px,calc(var(--u)*192)))}
@@ -392,7 +396,7 @@ body:not(.a-hava):not(.edArac) .hvB,body.a-hava:not(.editing) #aIleri,body.a-hav
 body.a-kil:not(.editing) #hud .tb:not(.arc),body.a-kil:not(.editing) #hud .ws,body.a-kil:not(.editing) #hud .qs:not(#sMed){display:none!important}
 body.touch.a-hava.a-sof:not(.editing) #joy{display:block!important}body.touch.a-top:not(.editing) #hud #bFire{display:grid!important}
 body.a-top.a-sof:not(.a-hava):not(.editing) #hud #bFire{--x:214px!important;--y:188px!important;--sz:68px!important}
-body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}
+body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}body.a-hava.a-sof:not(.editing) #aKam{--x:239px!important;--y:226px!important}
 /* (55) savaş uçağı: BOMBA düğmesi ateşin yanında, kalan sayı üstünde */body:not(.a-jet):not(.edArac) #hvBom{display:none!important}#hvBom b{display:inline-block;min-width:13px;margin-left:2px;font-weight:700;color:#ffd23c;font-variant-numeric:tabular-nums}#hvBom.bos{opacity:.55}#hvBom.bos b{color:#ff8a6a}
 /* kısa ekran: Korna ilk yardım kutusuna, çanta bölge sayacına değmesin */
 @media (max-height:380px){#bBag{--sz:32px!important;--x:100px!important;--y:205px!important}}
@@ -417,3 +421,5 @@ body.touch.a-siper.a-top:not(.editing) #hud #bAim{display:grid!important}body.to
 #fzH.ok .fK{animation:fzK .22s steps(2) infinite}@keyframes fzK{50%{opacity:.45}}
 #fzH .fY{position:absolute;left:50%;top:calc(50% + 23vh);transform:translateX(-50%);white-space:nowrap;font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.8px;color:var(--r);text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
 #fzU{position:absolute;left:50%;top:21%;transform:translateX(-50%);display:none;padding:7px 18px 6px;font:700 19px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:1.4px;color:#fff;background:rgba(176,26,14,.82);border:1.5px solid #ff7a63;border-radius:4px;pointer-events:none;animation:fzK .4s steps(2) infinite}#fzU.on{display:block}#fzU.gel{animation-duration:.16s;background:rgba(214,30,14,.95)}
+/* (124) lobideki çekim ve pil simgesi panellerin ve sayfaların altında kalır */
+#load.on~#msG{display:none!important}body.inLobby #msG{z-index:0}body.inLobby.sayfada #msG{visibility:hidden}

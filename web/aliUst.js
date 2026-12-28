@@ -21,7 +21,7 @@ export function vurul(rig, yon, n = 20) { if (!rig?.sade) return; const t = perf
 
 // g: { pitch: bakışın dikey açısı, egil: -1 sol / 1 sağ (duvarda küçülür), ads: dürbün/nişangâh açık, rl: şarjör evresi 0-1 ya da -1, kapali: üst gövde serbest değil }
 export function ustDurum(rig, dt, g, w) { const X = ustKur(rig), A = rig.anim, T = rig.T; dt = kis(dt, 1e-4, .1); const kap = g.kapali || g.sabit, k = t => X.on ? 1 - Math.exp(-dt / t) : 1;
-  const ym = A.Y?.hal ? A.Y.m : 0, dep = kap ? 0 : A.dep || 0; let p = kap ? 0 : kis(+g.pitch || 0, NISAN.asagi, NISAN.yukari); p += (kis(p, NISAN.yatAsagi, NISAN.yatYukari) - p) * ym; X.pit += (p - X.pit) * k(kap ? .12 : g.ben ? .022 : .055);
+  const ym = A.Y?.hal ? A.Y.m : 0, dep = kap ? 0 : (A.dep || 0) * (1 - ym); /* (121) hızlı koşudan yatınca silah bakışa uyar */ let p = kap ? 0 : kis(+g.pitch || 0, NISAN.asagi, NISAN.yukari); p += (kis(p, NISAN.yatAsagi, NISAN.yatYukari) - p) * ym; X.pit += (p - X.pit) * k(kap ? .12 : g.ben ? .022 : .055);
   X.nis = w.nis; X.ads += ((g.ads && !kap && w.el ? 1 : 0) - X.ads) * k(g.ads ? .055 : .08);
   // eğilme: hızlanır, yumuşak durur; deparda ve havada kapanır
   X.eh = kap ? 0 : (+g.egil || 0) * (1 - .9 * dep); if (X.on) yay(X.egil, 17, dt, X.eh); else { X.egil[0] = X.eh; X.egil[1] = 0; }

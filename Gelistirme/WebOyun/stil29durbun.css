@@ -10,7 +10,7 @@
 #scope>.lbl{position:absolute;left:50%;top:calc(58px + var(--sat));transform:translateX(-50%);font:600 13px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.04em;color:#fff;text-shadow:0 1px 3px #000;opacity:.75}
 #scope.on>.lbl{display:block}
 /* kaydırıcı: görüş dairesinin hemen solunda */
-#zmK{position:absolute;left:max(calc(50% - var(--vh)*56),calc(174px + 62px*var(--js,1)));top:54%;transform:translate(-50%,-50%);width:44px;height:calc(var(--vh)*60);min-height:168px;max-height:330px;display:none;flex-direction:column;align-items:center;gap:5px;z-index:6;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+#zmK{position:absolute;left:max(calc(50% - var(--vh)*56),calc(180px + 62px*var(--js,1) + var(--sal,0px)));top:54%;transform:translate(-50%,-50%);width:44px;height:calc(var(--vh)*60);min-height:168px;max-height:330px;display:none;flex-direction:column;align-items:center;gap:5px;z-index:6;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none}
 #zmK.on,body.editing:not(.edArac) #zmK{display:flex}
 #zmK b{min-width:44px;padding:3px 0;text-align:center;font:700 17px/1 Oswald,"Barlow Condensed",sans-serif;color:#fff;background:rgba(10,13,16,.72);border:1px solid rgba(255,207,87,.55);border-radius:5px;font-variant-numeric:tabular-nums}
 #zmK button{width:38px;height:27px;padding:0;flex:none;display:grid;place-items:center;font:700 20px/1 "Barlow Condensed",sans-serif;color:#fff;background:rgba(10,13,16,.6);border:1px solid rgba(255,255,255,.22);border-radius:6px;pointer-events:auto;touch-action:none}#zmK button:active{background:rgba(255,207,87,.85);color:#15181c}
