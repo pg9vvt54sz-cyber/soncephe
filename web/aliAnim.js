@@ -15,7 +15,7 @@ const halka = a => a.map(n => KN[n]).sort((x, y) => x.aci - y.aci), YURU = halka
 const kanal = (k, i, c) => V[(k.o + i) * KANAL + c], yolu = (k, i) => kanal(k, i, NK * 4 + 11) * KX, evresi = (k, u) => { const i = Math.min(k.n - 2, Math.floor(u)), f = u - i; return (kanal(k, i, KY + 12) * (1 - f) + kanal(k, i + 1, KY + 12) * f) * KX - 2; };
 const bul = (k, y, art) => { let i = 0; while (i < k.n - 2 && (art ? yolu(k, i + 1) < y : yolu(k, i + 1) > y)) i++; const a = yolu(k, i), b = yolu(k, i + 1); return i + (Math.abs(b - a) > 1e-6 ? kis((y - a) / (b - a), 0, 1) : 1); };
 const ALCAK = .115; // (121) çömelik duruşta kalça kayıttakinden bu kadar (m) aşağıdadır: gövde 1,20 m
-const DON = [[45, .36], [90, .52], [135, .66], [180, .78]], COMSUR = { Comel: .36, Kalk: .4 }; // yerinde dönüş: açı ve oynatma süresi (sn)
+const DON = [[45, .36], [90, .52], [135, .66], [180, .78]], COMSUR = { Comel: .2, Kalk: .22 }; // yerinde dönüş: açı ve oynatma süresi (sn)
 
 // ---- örnek toplayıcı
 const Q = new Float64Array(KY), H = new Float64Array(3), B = new Float64Array(6), C = new Float64Array(2); let wq = 0, wp = 0;
