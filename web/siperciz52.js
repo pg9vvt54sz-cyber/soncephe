@@ -2,7 +2,7 @@
 // Yer ve çarpışma siper52.js'tedir; burası yalnız görüntü. Kit parçaları (SiperKit.glb) yerleştirilip kare kare TEK ağda birleştirilir: karede en çok iki çizim (katı + kesme dokulu).
 // Dört ayrıntı: L0 (8 m kare, ~2,5 m içi), L1 (32/16/8 m, ~30 m; en yakın halkada torbalar yine tam ayrıntı), L2 (128 m, ~170 m; arazi en az buraya kadar kesik olmalı), L3 (256 m, daha uzak: arazinin üstünde koyu şerit + torba silueti).
 // Kurulum plan() ile sıraya konur, 1–1,5 ms'lik adımlarla yürür. Tünelin içi güneş almaz: lamba ışığı köşe renklerine pişirilir, gün ışığı ağızlardan uzaklığa göre gölgelendiricide hesaplanır; gerçek zamanlı lamba yoktur.
-import * as THREE from './lib/three.module.js';
+import { dalda, KAZIK } from './zemin52.js'; import * as THREE from './lib/three.module.js';
 import { siperKenar } from './siperag52.js';
 import { kar } from './arazi.js';
 import { O52 } from './siper52.js';
@@ -56,7 +56,7 @@ export function siperCizKur(C) {
   let K = null, X = null, bitti = false, KT = null; const g0 = new THREE.Group(); g0.name = 'siper52'; grup.add(g0); const say = { kur: 0, enUzun: 0, ag: 0 };
 
   // ---------------------------------------------------------------- malzemeler. Zemin bölümü (alfa ≥ .85) ana arazinin gölgelendiricisinin AYNISIYLA boyanır: parça birleşimi belli olmaz
-  const zO = .297, ZP = Z && (() => { const m = Z.araziMat(), d = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>\n@@#include <map_fragment>\n@@' }; m.onBeforeCompile(d); m.dispose(); const [a, b] = d.fragmentShader.split('@@'); return { U: d.uniforms, bas: a.replace('#include <common>', '').replace(/varying vec3 vW;|varying vec3 vN2;/g, ''), g: b.replace('vec4 M=texture2D(uMac,mu);', 'vec4 M=texture2D(uMac,mu); M.r=max(M.r,gKz);') }; })();
+  const zO = .297, ZP = Z && (() => { const m = Z.araziMat(), d = { uniforms: {}, vertexShader: '', fragmentShader: '#include <common>\n@@#include <map_fragment>\n@@' }; m.onBeforeCompile(d); m.dispose(); const [a, b] = d.fragmentShader.split('@@'); return { U: d.uniforms, bas: a.replace('#include <common>', '').replace(/varying vec3 vW;|varying vec3 vN2;/g, ''), g: Z.mob ? dalda(b, A.W).replace('/*KZ*/', KAZIK) : b.replace('vec4 M=texture2D(uMac,mu);', 'vec4 M=texture2D(uMac,mu); M.r=max(M.r,gKz);') }; })();
   const V1 = '#include <common>\nvarying vec3 vW; varying vec3 vN2;', V2 = '#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz; vN2=color.a>.78?vec3(0.,1.,0.):normal;';
   function kati(ic, yakin) { const m = ic ? new THREE.MeshBasicMaterial({ map: KT.kit, vertexColors: true }) : new THREE.MeshLambertMaterial({ map: KT.kit, vertexColors: true, ...(yakin ? { normalMap: KT.kitN, normalScale: new THREE.Vector2(1.1, 1.1) } : {}) });
     m.onBeforeCompile = s => { Object.assign(s.uniforms, { uKt: { value: KT.top }, uKtN: { value: KT.topN }, uMet: { value: KT.met || KT.kit }, uGok: GOK, uGun: GUN, uSek: SEK, uAgz: AGZ }, ZP ? ZP.U : { uZem: { value: T?.toprak } });

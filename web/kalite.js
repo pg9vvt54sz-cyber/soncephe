@@ -163,6 +163,8 @@ export class Isi {
 export class Tempo {
   constructor() { this.sifirla(); }
   sifirla() { this.b = 1; this.t = this.n = this.isT = 0; this.kotu = this.rahat = 0; this.yas = 0; this.bekle = 18; this.denendi = false; this.sonFps = 0; this.keskin = true; this.zor = 0; }
+  // (142) son maç yarı hızda bittiyse yeni maç öyle başlar: her maçın ilk yarım dakikası 20-45 arasında zıplayarak geçmez. Telefon rahatsa kare() 18 sn sonra tam hıza çıkar
+  hazirla(yari) { this.sifirla(); if (yari) this.b = 2; }
   // 1 tam hız · 2 yarı hız, keskin görüntü · 3 yarı hıza da yetişemiyor: çözünürlük aşağıda kalır
   get hal() { return this.b === 1 ? 1 : this.keskin ? 2 : 3; }
   // dt: iki kare arası (sn), hedef: seçilen kare hızı, is: karenin işlemci süresi (ms), isi: ısınma kademesi, sonda: çözünürlük daha fazla inemiyor (Kalite.sonda) → bölen (1 ya da 2)

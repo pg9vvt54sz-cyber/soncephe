@@ -37,8 +37,8 @@ export function cihazDuzey(B) {
 }
 // Açık FPS tercihini ve masaüstünde ekran hızını koru.
 export function savasFps(ayar, en, mobil, bas) {
-  if (!ayar.fpsSO) return Math.min(ayar.fpsS, en);
-  return mobil && bas <= 1 && !ayar.fpsElle && ayar.gfxS === OTO ? Math.min(30, en) : en;
+  const f = ayar.fpsSO ? en : Math.min(ayar.fpsS, en);
+  return mobil && bas <= 1 && !ayar.fpsElle && (ayar.fpsSO || ayar.fpsS === 60) && ayar.gfxS === OTO ? Math.min(30, f) : f; // 60'tan başka değer elle seçilmiştir, korunur
 }
 export const cihazBilgi = (gl, dokunma) => ({ gpu: gpuAdi(gl), mem: +navigator.deviceMemory || 0, cekirdek: navigator.hardwareConcurrency || 0, dokunma, ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1), kisa: Math.min(screen.width, screen.height), uzun: Math.max(screen.width, screen.height), dpr: devicePixelRatio });
 
