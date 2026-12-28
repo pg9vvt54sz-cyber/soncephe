@@ -1,0 +1,7 @@
+// (135) jiroskop hesabı: takılan karede tam dönüş, ekran açısını 0 bildiren yatay telefon. node eksen135.mjs
+import { Jiroskop } from '../../jiroskop.js'; let kal = 0; const K = (o, a, x) => { o || kal++; console.log(o ? 'GEÇTİ' : 'KALDI', a, JSON.stringify(x)); };
+// yatay telefon (üst kenar solda, açı 90), 60°/sn sola, 2 sn; adimlar: olaylar arası ms
+const don = (adimlar, aci, ters, yan = 1) => { const J = new Jiroskop(); let t = 1000, i = 0, y = 0, p = 0; while (t < 3000) { const gr = { x: 9.8 * yan * (ters ? -1 : 1), y: .3, z: 0 }, dt = J.sure(t, 16), o = J.adim({ alpha: 60 * yan, beta: 0, gamma: 0 }, gr, Jiroskop.ekran(aci, gr, true, true, ters), dt); y += o.yaw * dt; p += o.pitch * dt; t += adimlar[i++ % adimlar.length]; } return [Math.round(y), Math.round(p)]; };
+for (const [ad, L] of [['akıcı 60 Hz', [16.7]], ['takılan', [16, 16, 90, 40]], ['çok yavaş', [120]]]) { const r = don(L, 90); K(Math.abs(r[0] - 112) < 9 && r[1] === 0, 'tam döner: ' + ad, r); }
+for (const ters of [false, true]) for (const yan of [1, -1]) { const r = don([16.7], 0, ters, yan); K(Math.abs(r[0] - 112) < 9 && r[1] === 0, `açı 0 bildirilse de sağa sola döner (${ters ? 'iPhone' : 'Android'}, ${yan > 0 ? 'sol' : 'sağ'} yatay)`, r); }
+K(Jiroskop.ekran(0, { x: 0, y: 9.8, z: 0 }, false, true, false) === 0 && Jiroskop.ekran(270, { x: 9, y: 0, z: 0 }, true, true, false) === 270, 'doğru bildirilen açı değişmez', 0); console.log(kal ? kal + ' KALDI' : 'hepsi geçti'); process.exit(kal ? 1 : 0);

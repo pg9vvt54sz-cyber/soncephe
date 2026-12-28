@@ -1872,7 +1872,7 @@ function settingsHtml() {
       ${SC_KEYS.map(k => `<div class="sname">${SCOPES[k][0]}</div><div class="scol">${SROW(`sx.${k}.0`, 'Dürbün modu')}${SROW(`sx.${k}.1`, 'ATEŞ')}</div>`).join('')}
       <div class="shead">DİĞER</div>${SLD('vertMul', 'Dikey hassasiyet çarpanı', 0.5, 1.5, 0.05)}
       <div class="row"><button data-def="sx">VARSAYILANA DÖN</button>${settings.hasYedek ? '<button id="hasGeri">ÖNCEKİ HASSASİYETİME DÖN</button>' : ''}</div>
-      <div class="shead">JİROSKOP</div>${SEG('gyroMode', 'Telefonu oynatarak nişan alma', [['kapali', 'KAPALI'], ['nisan', 'NİŞAN ALIRKEN AÇIK'], ['her', 'HER ZAMAN AÇIK']])}
+      <div class="shead">JİROSKOP</div>${SEG('gyroMode', 'Telefonu oynatarak nişan alma', [['kapali', 'KAPALI'], ['nisan', 'YALNIZ NİŞAN ALIRKEN'], ['her', 'HER ZAMAN AÇIK']])}<p style="font-size:14px;opacity:.8">Her zaman açık: ayakta, çömelikken ve yürürken telefonu sağa sola çevirince kamera ve karakter birlikte döner.</p>
       <div class="shead">JİROSKOP HASSASİYETİ</div><div class="scol">${SROW('gx.tpp', 'TPP · dürbünsüz', 400)}${SROW('gx.fpp', 'FPP · dürbünsüz', 400)}${SC_KEYS.map(k => SROW('gx.' + k, SCOPES[k][0], 400)).join('')}</div>
       <div class="row"><button data-def="gx">VARSAYILANA DÖN</button></div>
       <p id="gyroInfo" style="font-size:14px;opacity:.8">${gyroInfo}</p><p style="font-size:14px">${performance.now() - gyroLast < 1500 ? '<b style="color:#6fdc7a">● Sensör çalışıyor</b>' : settings.gyroMode === 'kapali' ? '' : '<b style="color:#ffb347">● Sensörden veri gelmiyor: maçta telefonu oynat; gelmezse Safari ayarlarında Hareket ve Yön erişimini aç.</b>'}</p>
@@ -2004,13 +2004,13 @@ async function enableGyro(elle) {
     gyroInfo = 'Jiroskop hazır. Telefonu yukarı kaldırınca bakış yukarı, sağa çevirince sağa gider.';
   } catch (e) { if (e.vaz) gyroRet = true; gyroInfo = e.vaz ? 'Jiroskop izni verilmedi. Açmak için jiroskop ayarını yeniden seç.' : 'Jiroskop açılamadı (' + e.message + '). ' + (window.SC_VPS ? 'Telefonunun ayarlarından hareket sensörü iznini açıp oyunu yeniden başlat.' : 'Claude görüntüleyicisi hareket sensörüne izin vermez; oyunu kendi adresinden açınca çalışır.'); }
 }
-for (const ev of ['touchend', 'click']) addEventListener(ev, () => { if (settings.gyroMode !== 'kapali' && !gyroOk && (state === 'lobby' || state === 'game' || state === 'load') && !izinAcik()) enableGyro(); }, { passive: true, capture: true });
+for (const ev of ['touchend', 'click']) addEventListener(ev, () => { if (settings.gyroMode !== 'kapali' && !gyroOk && (state === 'lobby' || state === 'game' || state === 'loading') && !izinAcik()) enableGyro(); }, { passive: true, capture: true });
 function ekranAci() { if (EK.don) return 90; let a = typeof screen.orientation?.angle === 'number' ? screen.orientation.angle : (+window.orientation || 0); return (a % 360 + 360) % 360; }
 function onMotion(e) {
   const rr = e.rotationRate; if (!rr || rr.alpha == null && rr.beta == null) return; gyroLast = performance.now(); const p = player;
   const on = state === 'game' && p && !p.vehicle && !editing && !SAYFA.acik && (settings.gyroMode === 'her' || (settings.gyroMode === 'nisan' && (adsOn() || ELD.acik || p.state === 'air' /* (130) havada dalış ve süzülme de jiroskopla */)));
-  if (on && !gyroAcik) JIRO.sifirla(); gyroAcik = on; const iv = e.interval || 16, dt = Math.min(0.05, iv > 1 ? iv / 1000 : iv); // Chrome ms, eski iOS saniye verir
-  const o = JIRO.adim(rr, e.accelerationIncludingGravity, ekranAci(), dt); if (!on) return;
+  if (on && !gyroAcik) JIRO.sifirla(); gyroAcik = on; const dt = JIRO.sure(e.timeStamp || gyroLast, e.interval);
+  const gr = e.accelerationIncludingGravity, o = JIRO.adim(rr, gr, EK.don ? 90 : Jiroskop.ekran(ekranAci(), gr, innerWidth > innerHeight, TOUCH && /iPhone|iPod|Android.*Mobile/.test(navigator.userAgent), /iPhone|iPod/.test(navigator.userAgent)), dt); if (!on) return;
   const nis = OPTIK.s.ads, k = (settings.gx[ELD.acik ? 'x8' : nis ? p.scope : p.fpp ? 'fpp' : 'tpp'] || 100) / 100 * Math.PI / 180 * dt * (nis && DEGISKEN[p.scope] ? Math.sqrt(SCOPES[p.scope][1] / OPTIK.zoom()) : 1); // 6x/8x kısılınca jiroskop da orantılı hızlanır
   p.yaw += o.yaw * k * (settings.gyroInvX ? -1 : 1); p.pitch = clamp(p.pitch + o.pitch * k * (settings.gyroInvY ? -1 : 1), -1.2, 1.0);
 }
