@@ -1096,7 +1096,7 @@ function boxTopAt(x, z, y) { let g = -1; for (const b of boxesNear(x, z, 0)) { i
 function playerGround(p) { return Math.max(groundAt(p.pos.x, p.pos.z, p.pos.y), boxTopAt(p.pos.x, p.pos.z, p.pos.y)); }
 const CESET_C = { zemin: (x, z, y) => Math.max(groundAt(x, z, y), boxTopAt(x, z, y)), collide }, CESET = cesetKur(CESET_C), DUS98 = (rig, dt) => { if (!rig.gc?.on || rig.dus98?.s) dusKare98(rig, dt, CESET_C); }; // düşen gövde yokuşa ve duvara uyar
 // kaskı elle takma / çıkarma: koruması değişmez, yalnız görünüşü (ayar: Kaskı gizle)
-function kaskDegis(p) { if (!p || !(p.helmet?.lvl > 0) || !p.rig.helmetMesh) return msg('Kaskın yok', 1.2); const tak = settings.hideHelmet; if (!JST.is(p, tak ? 'Kask_Tak' : 'Kask_Cikar', 1.28)) return msg('Ayakta ve dururken yapılır', 1.2); settings.hideHelmet = !tak; settings.ts = Date.now(); store.set('ayarlar', settings); }
+function kaskDegis(p) { if (!p || !(p.helmet?.lvl > 0) || !p.rig.helmetMesh) return msg('Kaskın yok', 1.2); const tak = settings.hideHelmet; if (p.rig.sade ? !JST.olur(p) : !JST.is(p, tak ? 'Kask_Tak' : 'Kask_Cikar', 1.28)) return msg('Ayakta ve dururken yapılır', 1.2); settings.hideHelmet = !tak; if (p.rig.sade) p.rig.helmetMesh.visible = p.rig.kaskVar && tak; settings.ts = Date.now(); store.set('ayarlar', settings); }
 const TIRMAN = tirmanKur({ Vec: V3, boxesNear, groundAt, boxTopAt, collide, siper: (p, bos) => buyukH ? SEHIR.siperTirman?.(p, bos) : null });
 const KAPI = kapiKur({ grup: () => worldGroup, camera, akis: akisKat, $, get settings() { return settings; }, player: () => player, state: () => state, play, msg, MC: () => MC, arac: p => ARAC.yakin(p), GOS: () => GOS, SEHIR, harita: () => dunyaAd, IMG: DOKU_IMG, TOUCH, botlar: () => units.bots || [], keys, cek: () => CEK, evTarif }); // açılıp kapanan kapılar (kapi50.js)
 const CAM = camKur({ grup: () => worldGroup, camera, play, player: () => player, state: () => state, botlar: () => units.bots || [], MC: () => MC, harita: () => dunyaAd, TOUCH, groundAt, evler: () => SEHIR.veriAl().J.EV.map(e => { const t = evTarif(e); return { ...t, y: t.y + .05 }; }) }); // kırılan pencere camları (cam89.js)
@@ -2099,7 +2099,7 @@ function buildLobby() {
   g.add(rim, rim.target, key, key.target, fill, fill.target); key.target.position.set(1, 0.6, -1.2); rim.target.position.set(1, 0.9, -1); fill.target.position.set(1, .9, -1);
   lobby = { isik: { rim, key, fill }, group: g, t: 0, rot: 0, drag: null, idle: 0, stage: new THREE.Group(), smokeT: 0, h: 1.8 }; g.add(lobby.stage);
   lobiKopek(); lobby.v = { ...VLOBI }; lobby.hv = { ...VLOBI };
-  setLobbyChar(); lobbyMates();
+  setLobbyChar(); lobbyMates(); JST?.lobi?.();
   hemi.intensity = 1.45; hemi.color.set(0xc9dcf5); hemi.groundColor.set(0x5b5140); sun.intensity = 0; sun.castShadow = false;
   baseExposure = 1.15; renderer.toneMappingExposure = pozlama(baseExposure * settings.bright);
   applyQuality(); lobbyCam();
