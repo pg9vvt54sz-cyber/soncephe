@@ -3,6 +3,8 @@
 //   node yetki.js ozel al Esma     özel hesaptan çıkarır
 //   node yetki.js liste            bütün listeleri gösterir
 //   node yetki.js fatih Ali ikili    bu sezon için Fatih yapar (tekli, ikili ya da manga); puan düşerse ya da sezon biterse herkes gibi kaybeder
+//   node yetki.js rp baslat         Royale Pass sezonunu başlatır: bu gece 00.00'da (hemen başlasın: rp baslat hemen). Süren sezonun üstüne yazmaz
+//   node yetki.js rp durum          sezonun başlangıç ve bitiş zamanını gösterir
 //   node yetki.js seviye Ali 50      seviyeyi 50 yapar (1-100; seviyesi zaten yüksekse dokunmaz)
 //   Ad ya da ID yerine kar:Kumru yazılırsa o kişisel karakterin sahibi olan hesap bulunur (karakter-sahipleri.json)
 //   node yetki.js yonetici ver Ali   oyun içinden ban ve eşya gönderme yetkisi (geri: yonetici al Ali)
@@ -35,5 +37,8 @@ if (is === 'ozelilk') { // ozelIlk: otomatik eklemesi yapılmış adlar. Liste e
   if (n) { v.ozelIlk = [...bitti]; yaz(v); } process.exit(0); }
 if (is === 'ozel') { const [ne, k] = [kim, ek[0]]; if (!['ver', 'al'].includes(ne) || !k) { console.log(hata); process.exit(1); } const a = bul(k); if (!a) { console.log(yok(k)); process.exit(1); }
   v.ozel = (v.ozel || []).filter(g => g !== a.gid); if (ne === 'ver') v.ozel.push(a.gid); yaz(v); console.log(ne === 'al' ? `${a.ad} özel hesap olmaktan çıkarıldı` : `${a.ad} (${a.gid}) özel hesap yapıldı`); process.exit(0); }
+if (is === 'rp') { const R = require('./rp.js'), yazT = t => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }); let st = null; try { st = fs.statSync(VERI); } catch {}
+  if (kim === 'baslat') { const r = R.baslat(VERI, { hemen: ek[0] === 'hemen' }); if (r.hata) { console.log(r.hata); process.exit(1); } if (st && process.getuid?.() === 0) fs.chownSync(path.join(VERI, 'rp_sezon.json'), st.uid, st.gid); console.log(`RP ${r.s.no}. sezon: ${yazT(r.s.bas)} – ${yazT(r.s.bit)}. Sunucu 5 saniye içinde görür`); process.exit(0); }
+  if (kim === 'durum') { const s = R.oku(VERI); console.log(s ? `RP ${s.no}. sezon: ${yazT(s.bas)} – ${yazT(s.bit)} (${Date.now() < s.bas ? 'bekliyor' : Date.now() < s.bit ? 'açık' : 'bitti'})` : 'RP sezonu başlatılmadı'); process.exit(0); } console.log('Kullanım: node yetki.js rp baslat [hemen]  ·  node yetki.js rp durum'); process.exit(1); }
 if (is === 'gorsil') { if ('gor' in v) { delete v.gor; yaz(v); console.log('Eski görme izinleri silindi'); } process.exit(0); }
 console.log(hata); process.exit(1);
