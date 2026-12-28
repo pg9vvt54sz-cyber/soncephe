@@ -147,7 +147,7 @@ function ayarAl(ay) { if (!ay || typeof ay !== 'object' || !ay.s || typeof ay.s 
   settings.stil = stilGec(s.stil ?? settings.stil, s.stilG); settings.stilG = 58; if (s.hudYedek && typeof s.hudYedek === 'object') settings.hudYedek = s.hudYedek; if (!(s.v >= 21)) { if (s.hudP) settings.hudYedek = s.hudP; s = { ...s, hudP: null }; }
   const duz = L => { if (!L || typeof L !== 'object') return null; const o = {}; for (const id of ED_IDS) { const c = L[id], y = q => Array.isArray(q) && ['b', 's', 'o'].includes(q[0]) && Number.isFinite(q[1]); if (c && y(c.x) && y(c.y)) o[id] = { x: c.x.slice(0, 2), y: c.y.slice(0, 2), s: clamp(+c.s || 1, 0.5, 2), a: clamp(+c.a || 1, 0.15, 1), ...(c.g ? { g: 1 } : {}) }; } return Object.keys(o).length ? o : null; };
   if (s.hudP === null || typeof s.hudP === 'object') settings.hudP = duz(s.hudP); for (const k of ['hudSon', 'hudOnc']) { const L = duz(s[k]); if (L) settings[k] = L; } settings.hudSf = s.hudSf === true; if (typeof s.hasYedek === 'string' && s.hasYedek.length < 1000) settings.hasYedek = s.hasYedek; hudKurtar();
-  if (s.egMod === undefined) settings.egMod = ''; egModGec(); settings.ts = +ay.t; store.set('ayarlar', settings); if (ay.f && typeof ay.f === 'object' && typeof FR !== 'undefined' && !Object.keys(FR.list).length) { for (const y of ['list', 'out', 'red']) for (const g in ay.f[y] || {}) if (GID_RE.test(g)) FR[y][g] = { n: cleanName(ay.f[y][g]?.n) }; saveFr(); }
+  if (s.egMod === undefined) settings.egMod = ''; egModGec(); settings.ts = +ay.t; store.set('ayarlar', settings); if (ay.f && typeof ay.f === 'object' && typeof FR !== 'undefined' && !Object.keys(FR.list).length) { for (const y of ['list', 'out', 'red', 'sil']) for (const g in ay.f[y] || {}) if (GID_RE.test(g)) FR[y][g] = { n: cleanName(ay.f[y][g]?.n) }; saveFr(); }
   try { applySettings(); applyHud(settings.hudP); } catch {} return true; }
 let abT = null; // Claude içindeki oyunda ayarlar oyuncunun kendi bulut kaydına yazılır
 function ayarBulut() { if (window.SC_VPS || typeof NET === 'undefined' || !NET.db || !NET.dbOk || NET.st !== 'bagli') return; clearTimeout(abT); abT = setTimeout(() => { NET.lastDb = ''; pubNow(); }, 1500); }
@@ -2112,7 +2112,7 @@ function updateLobby(dt) { if (lobby?.kutu) lobby.kutu.kare(performance.now() / 
 // Sahte oyuncu yok: listede yalnızca bu oyunu gerçekten açmış kişiler görünür.
 const GID_RE = /^\d{9}$/, SQ_RE = /^[a-z0-9]{8}$/;
 function gidOf(uid) { let h = 2166136261 >>> 0; for (let i = 0; i < uid.length; i++) { h ^= uid.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return String(100000000 + h % 900000000); }
-const FR = Object.assign({ list: {}, out: {}, red: {} }, store.get('arkadas', {})); // gid -> { n: ad }
+const FR = Object.assign({ list: {}, out: {}, red: {}, sil: {} }, store.get('arkadas', {})); // gid -> { n: ad }. sil (125): sildiklerim; karşı tarafın listesinden de düşerim ve onun eski kaydı bana istek gibi görünmez
 const saveFr = () => store.set('arkadas', FR);
 const NET = { st: 'bekle', conn: false, uid: null, gid: null, room: null, db: null, pres: new Map(), docs: new Map(), sq: null, sqRoom: null, sqPeers: [], inv: new Set(), ignInv: new Set(), atK: new Set(), dbOk: true, dbBusy: false, lastDb: '', mates: new Map(), seenGo: 0, spawn: null, goSent: null, shots: 0, tickT: 0, toastFor: '' };
 const GOS = gostergeKur({ lobiyeGec: () => lobiyeGec(), kisi: i => MC.K[i], kart: g => RUTBE.kucuk(g), ekle: g => SOS.iste(g), iliski: g => iliski(g), bildir: g => BIL.ac(g), silahResim: g => kartAdi(g), sonucaGec: () => SONUC.iste(), izt: () => MC.izt, izDus: () => MC.izDus?.(), iztBit: () => MC.iztBit(), ayrildi: () => { SONUC.secti = true; }, rol: i => C55.rolAd(i), sey: () => MC.B?.sey, seyirlik: () => seyirlik(), seyret: g => seyret(g), onayla: (...a) => onayla(...a), tabanFov: () => tabanFov(), arena: () => AR, konusuyor: k => SES.konusuyor(k), THREE, camera, $, EK, NET, SILAH, GUN_ID, esc: t => esc(t), TAK: () => TAK, player: () => player, state: () => state, units, vehicles, groundAt, rayBoxes, endMatch, toLobby, GIRIS: () => GIRIS, get HALF() { return HALF; }, boxTopAt, nok });
@@ -2120,12 +2120,12 @@ const cleanName = v => String(v ?? '').replace(/[\u0000-\u001f\u007f-\u009f\u200
 const gids = (a, n) => Array.isArray(a) ? a.filter(x => typeof x === 'string' && GID_RE.test(x)).slice(0, n) : [];
 function cleanPub(o, uid) { // başkasından gelen veri: doğrula, sadeleştir (güvenilmez)
   if (!o || typeof o !== 'object' || !GID_RE.test(o.gid || '')) return null; if (uid && gidOf(uid) !== o.gid) return null; // ID kimliğe bağlı: taklit edilemez
-  return { gid: o.gid, n: cleanName(o.n), lv: clamp(Math.floor(+o.lv) || 1, 1, 999), fr: gids(o.fr, 60), rd: gids(o.rd, 60), inv: gids(o.inv, 8), sq: SQ_RE.test(o.sq || '') ? o.sq : null, st: o.st === 'mac' ? 'mac' : 'lobi', kd: KD.knDuz(o.kd), cr: KD.cerCoz(o.cr) ? o.cr : '', pc: o.pc ? 1 : 0, ok: !!uid, mc: Array.isArray(o.mc) && HARITALAR[o.mc[1]] ? [String(o.mc[0]), o.mc[1], +o.mc[2] || 0] : null, od: clamp(o.od | 0, 0, 4), es: o.es ? 1 : 0, iz: o.iz ? 1 : 0, ul: ulDuz(o.ul) }; }
+  return { gid: o.gid, n: cleanName(o.n), lv: clamp(Math.floor(+o.lv) || 1, 1, 999), fr: gids(o.fr, 60), rd: gids(o.rd, 60), sl: gids(o.sl, 40), is: gids(o.is, 40), inv: gids(o.inv, 8), sq: SQ_RE.test(o.sq || '') ? o.sq : null, st: o.st === 'mac' ? 'mac' : 'lobi', kd: KD.knDuz(o.kd), cr: KD.cerCoz(o.cr) ? o.cr : '', pc: o.pc ? 1 : 0, ok: !!uid, mc: Array.isArray(o.mc) && HARITALAR[o.mc[1]] ? [String(o.mc[0]), o.mc[1], +o.mc[2] || 0] : null, od: clamp(o.od | 0, 0, 4), es: o.es ? 1 : 0, iz: o.iz ? 1 : 0, ul: ulDuz(o.ul) }; }
 function known(g) { return NET.pres.get(g) || NET.docs.get(g) || null; }
 function allKnown() { const m = new Map(NET.docs); for (const [g, v] of NET.pres) m.set(g, v); return [...m.values()]; }
 const ulkem = () => ulDuz(window.SC_ACCT?.ul); // kendi bayrağım: sunucunun bildirdiği ülke
 const kendiAd = () => { const e = $('tName'); if (e) { e.textContent = prof.name; e.insertAdjacentHTML('afterbegin', bayrak(ulkem())); } };
-function myPub() { return { gid: NET.gid, n: cleanName(prof.name), lv: prof.level, fr: Object.keys(FR.list).concat(Object.keys(FR.out)).slice(0, 60), rd: Object.keys(FR.red).slice(-60), inv: [...NET.inv].slice(0, 8), sq: NET.sq?.code || null, st: state === 'game' ? 'mac' : 'lobi', kd: KD.kno(prof), cr: KD.cerGor(prof), pc: TOUCH ? 0 : 1, ul: ulkem() }; }
+function myPub() { return { gid: NET.gid, n: cleanName(prof.name), lv: prof.level, fr: Object.keys(FR.list).concat(Object.keys(FR.out)).slice(0, 60), rd: Object.keys(FR.red).slice(-60), sl: Object.keys(FR.sil).slice(-40), is: Object.keys(FR.out).slice(-40), inv: [...NET.inv].slice(0, 8), sq: NET.sq?.code || null, st: state === 'game' ? 'mac' : 'lobi', kd: KD.kno(prof), cr: KD.cerGor(prof), pc: TOUCH ? 0 : 1, ul: ulkem() }; }
 async function pubNow() {
   if (NET.st !== 'bagli') return; const p = myPub(); NET.room.presence({ sc: p }).catch(() => {});
   if (!NET.db || !NET.dbOk || NET.dbBusy || !NET.ilk) return; const { st, ...keep } = p; // önce kendi kaydımız okunur, sonra yazılır: yeni cihaz eski adı ezmesin
@@ -2157,14 +2157,17 @@ function netChanged() {
   for (const v of allKnown()) { const g = v.gid;
     if (FR.out[g] && v.fr.includes(me)) { FR.list[g] = { n: v.n }; delete FR.out[g]; dirty = true; toast(`${v.n} arkadaşlık isteğini kabul etti`); }
     else if (FR.out[g] && v.rd.includes(me)) { delete FR.out[g]; dirty = true; toast(`${v.n} arkadaşlık isteğini reddetti`); }
+    // beni silen (ya da açıkça reddeden) kişi listemden sessizce düşer. Sildiğim kişi beni listesinden düşünce ya da sonradan yeni istek gönderince silindi işareti kalkar
+    if (FR.list[g] && !v.fr.includes(me) && (v.sl.includes(me) || v.rd.includes(me))) { delete FR.list[g]; NET.inv.delete(g); dirty = true; }
+    if (FR.sil[g] && (!v.fr.includes(me) || v.is.includes(me))) { delete FR.sil[g]; dirty = true; }
     if (FR.list[g] && FR.list[g].n !== v.n) { FR.list[g].n = v.n; dirty = true; } }
   if (dirty) { saveFr(); pubNow(); }
   checkInvite(); netUi(); }
-function incoming() { const me = NET.gid; return allKnown().filter(v => v.fr.includes(me) && !FR.list[v.gid] && !FR.red[v.gid] && !FR.out[v.gid]); }
-function sendReq(g) { const v = known(g); if (!v || g === NET.gid) return; if (v.fr.includes(NET.gid)) { FR.list[g] = { n: v.n }; toast(`${v.n} artık arkadaşın`); } else { FR.out[g] = { n: v.n }; toast(`İstek gönderildi: ${v.n}`); } delete FR.red[g]; saveFr(); pubNow(); netUi(); }
-function acceptReq(g) { const v = known(g); FR.list[g] = { n: v ? v.n : 'Oyuncu' }; delete FR.red[g]; saveFr(); pubNow(); toast(`${FR.list[g].n} arkadaş listene eklendi`); netUi(); }
+function incoming() { const me = NET.gid; return allKnown().filter(v => v.fr.includes(me) && !FR.list[v.gid] && !FR.red[v.gid] && !FR.out[v.gid] && !FR.sil[v.gid]); }
+function sendReq(g) { const v = known(g); if (!v || g === NET.gid) return; if (v.fr.includes(NET.gid)) { FR.list[g] = { n: v.n }; toast(`${v.n} artık arkadaşın`); } else { FR.out[g] = { n: v.n }; toast(`İstek gönderildi: ${v.n}`); } delete FR.red[g]; delete FR.sil[g]; saveFr(); pubNow(); netUi(); }
+function acceptReq(g) { const v = known(g); FR.list[g] = { n: v ? v.n : 'Oyuncu' }; delete FR.red[g]; delete FR.sil[g]; saveFr(); pubNow(); toast(`${FR.list[g].n} arkadaş listene eklendi`); netUi(); }
 function rejectReq(g) { FR.red[g] = { n: known(g)?.n || '' }; saveFr(); pubNow(); netUi(); }
-function removeFr(g) { delete FR.list[g]; delete FR.out[g]; NET.inv.delete(g); saveFr(); pubNow(); netUi(); }
+function removeFr(g) { if (FR.list[g]) FR.sil[g] = { n: FR.list[g].n || '' }; delete FR.list[g]; delete FR.out[g]; NET.inv.delete(g); saveFr(); pubNow(); netUi(); }
 // takım (kombi): davet, katılma, ortak maç başlatma
 function makeCode() { const a = 'abcdefghijkmnpqrstuvwxyz23456789', r = crypto.getRandomValues(new Uint8Array(8)); let s = ''; for (const x of r) s += a[x % a.length]; return s; }
 async function inviteFr(g) { if (NET.st !== 'bagli') return; const v = NET.pres.get(g); if (!v) { toast('Arkadaşın şu an çevrim içi değil'); return; }
