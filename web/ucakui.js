@@ -1,6 +1,7 @@
 // SON CEPHE – uçak ve atlayış ekranı: soldaki "Uçaktaki Oyuncu" sayacı ve ATLA butonu, uçağın 5 boyası, uçağı izleyen rütbe kartı,
 // takım numaraları, serbest düşüşte irtifa/hız çubukları ve yuvarlak "Aç" (paraşüt) butonu. Uçuşun kendisi giris.js'te, sayılar sunucudadır (mac.js › go.ds, go.uk, 'ucs').
 import { dokuAl } from './dokual56.js';
+import { telKucult } from './bellek.js';
 import * as THREE from './lib/three.module.js';
 import { bayrak } from './bayrak.js';
 import { rozet, kademeAd, sezonNo, grupNo, FATIH } from './kademe.js';
@@ -10,7 +11,7 @@ const ATLAYAN = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke=
 export const PARASUT = '<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22C5 11.500 13.500 5 24 5s19 6.500 19 17c-3-2.800-6.600-2.800-9.500 0-2.800-2.800-6.700-2.800-9.500 0-2.800-2.800-6.700-2.800-9.500 0C11.600 19.200 8 19.200 5 22Z" fill="currentColor" stroke-width="1.600"/><path d="M5.500 23.500 22 38M42.500 23.500 26 38M15 24l7.500 13M33 24l-7.500 13" stroke-width="1.800"/><path d="M21 37h6v6h-6z" fill="currentColor" stroke-width="1.600"/></svg><b>Aç</b>';
 // ---- boya: yalnız o maçın deseni yüklenir; gelene kadar (ya da dosya yoksa) uçağın kendi dokusu görünür
 let D = { no: -1, t: null, s: null };
-export function desenYukle(no) { if (D.no === no && D.s) return D.s; D.t?.dispose(); const d = D = { no, t: null, s: null }; return d.s = dokuAl('img/ucak/' + UCAK_DESEN[no][0] + '.webp').then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; if (D !== d) { t.dispose(); return null; } return d.t = t; }).catch(() => { d.no = -1; return null; }); }
+export function desenYukle(no) { if (D.no === no && D.s) return D.s; D.t?.dispose(); const d = D = { no, t: null, s: null }; return d.s = dokuAl('img/ucak/' + UCAK_DESEN[no][0] + '.webp').then(t => { t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; telKucult(t, 512); if (D !== d) { t.dispose(); return null; } return d.t = t; }).catch(() => { d.no = -1; return null; }); }
 export function desenBirak() { D.t?.dispose(); D = { no: -1, t: null, s: null }; }
 export function desenUygula(uc, no) { return desenYukle(no).then(t => { if (!t || !uc) return false; uc.traverse(o => { if (!o.isMesh) return; const m = o.material.clone(); m.map = t; m.roughness = .5; m.needsUpdate = true; o.material = m; }); uc.userData.desen = no; return true; }); }
 

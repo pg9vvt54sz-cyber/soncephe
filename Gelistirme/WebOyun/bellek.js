@@ -8,7 +8,9 @@ import { AZ } from './akis.js';
 // düzey: 0 bilgisayar (tam), 1 telefon, 2 yüksek tasarruf. [yakındaki model renk, yardımcı; çevre modeli renk, yardımcı]
 const SINIR = [null, [2048, 1024, 1024, 512], [1024, 512, 512, 256]];
 const YAKIN = /^(Erkek|Can|Elif|Ali|Askim|Ahu|Aysun|Kumru|M416|AKM|Techizat|Kask|M1911|M16|R870|AUG|Groza|AWM|M249|Uzi|UMP|Kar98|M24|Bicak|Durbunler|SiperTanki|ZirhliPaletli)$/; // karakter, kıyafet, silah: tasarrufta bile renk dokusu 1024'ün altına inmez
-export const Bellek = { duzey: 0, es: Infinity };
+export const Bellek = { duzey: 0, es: Infinity, ben: null };
+// (133) oyuncunun kendi karakteri ve Ali dışındakiler maçta telefonda 1024 renk, 512 yardımcı doku ile durur (2048² = 22 MB); lobide seçilip bakılan karakter tam boy açılır
+const DIGER = /^(Can|Elif|Askim|Ahu|Aysun|Kumru)$/, digeri = ad => Bellek.duzey === 1 && DIGER.test(ad) && Bellek.ben && Bellek.ben() !== ad && Bellek.secilen !== ad ? .5 : 1;
 export function bellekKur(duzey, ultra) { Bellek.duzey = duzey; Bellek.ultra = !!ultra; Bellek.es = duzey ? 2 : 6; }
 
 // ---- sıra: aynı anda en çok "es" model açılır
@@ -35,7 +37,7 @@ export function modelHafiflet(ad, g, renderer) {
   g.scene.traverse(o => { for (const m of o.material ? [].concat(o.material) : []) for (const k in m) { const t = m[k]; if (!t?.isTexture || !t.source?.data) continue; let e = kaynak.get(t.source); if (!e) kaynak.set(t.source, e = { renk: false, t: new Set() }); e.t.add(t); if (k === 'map' || k === 'emissiveMap') e.renk = true; } });
   for (const [src, e] of kaynak) {
     const im = src.data; if ([...e.t][0].isCompressedTexture) { sikisik(e.t, e.renk, YAKIN.test(ad) ? 0 : 2, renderer); continue; } const w = im.naturalWidth || im.width, h = im.naturalHeight || im.height; if (!w || !S) continue; // bilgisayarda JPG dokular olduğu gibi kalır
-    const s = Math.min(1, S[(YAKIN.test(ad) ? 0 : 2) + (e.renk ? 0 : 1)] / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+    const s = Math.min(1, S[(YAKIN.test(ad) ? 0 : 2) + (e.renk ? 0 : 1)] * digeri(ad) / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
     const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, c.width, c.height); im.close?.(); if (im.src) im.removeAttribute('src');
     src.data = c; src.needsUpdate = true; const kalan = new Set(e.t);
     for (const t of e.t) { if (e.renk) t.anisotropy = 8; t.needsUpdate = true; t.onUpdate = () => { kalan.delete(t); t.onUpdate = null; if (!kalan.size) c.width = c.height = 0; }; }
@@ -57,6 +59,11 @@ function sikisik(T, renk, sira, renderer) { const enb = enbBoy(renk, sira);
 export async function resimAc(b, yari, o = { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }) { let im = await createImageBitmap(b, o); const s = Math.min(yari ? .5 : 1, Bellek.duzey ? 1024 / Math.max(im.width, im.height) : 1); if (s < 1) { const k = await createImageBitmap(b, { ...o, resizeWidth: Math.round(im.width * s), resizeHeight: Math.round(im.height * s), resizeQuality: 'high' }); im.close(); im = k; } return im; }
 export function kopyaBirak(t) { if (Bellek.duzey) t.onUpdate = () => { t.onUpdate = null; const im = t.source.data; if (im?.close) im.close(); else if (im?.getContext) im.width = im.height = 0; }; return t; }
 
+// (133) telefonda küçük bir resim olarak tutulacak doku (uçak deseni, marka kabartması): boyu en çok n, ekran kartına geçince kopyası kapanır
+export function telKucult(t, n) { const im = t?.source?.data, w = im?.naturalWidth || im?.width, h = im?.naturalHeight || im?.height; if (!Bellek.duzey || !w || !im.src && !im.close || Math.max(w, h) <= n) return t; const s = n / Math.max(w, h), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); t.source.data = c; t.needsUpdate = true; return kopyaBirak(t); }
+// (133) değişmeyen ağın köşe verisi ekran kartına geçince ana bellekten silinir (sınırları önceden hesaplanır)
+export function agBirak(g) { if (!Bellek.duzey || g.userData.bos) return g; g.userData.bos = 1; if (!g.boundingSphere) g.computeBoundingSphere(); if (!g.boundingBox) g.computeBoundingBox(); for (const a of [...Object.values(g.attributes), g.index]) if (a && !a.isInterleavedBufferAttribute) a.onUpload(function () { this.array = new this.array.constructor(0); }); return g; }
+
 // ---- beklenmedik kapanma bekçisi
 export class Bekci {
   constructor(store) {
@@ -66,6 +73,8 @@ export class Bekci {
     setInterval(() => this.yaz(this.mac && !document.hidden), 60000);
   }
   yaz(v) { if (!this.kilit) this.store.set('macta', v ? Date.now() : 0); }
+  // (133) maç sırasında kapandıysa bir kereye mahsus “kendiliğinden maça dön” izni: 10 dakikada en çok 2 kez (sürekli kapanan telefonda sonsuz döngü olmasın)
+  geriDon() { if (!this.coktu || this.dondu) return false; this.dondu = true; const n = Date.now(), L = (this.store.get('otoDon') || []).filter(t => n - t < 600000 && t <= n); if (L.length >= 2) return false; L.push(n); this.store.set('otoDon', L); return true; }
   ekranKoptu() { this.yaz(this.mac); this.kilit = true; }
   basladi() { this.mac = true; this.yaz(true); }
   bitti() { this.mac = false; this.yaz(false); }
