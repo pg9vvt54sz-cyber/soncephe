@@ -188,4 +188,4 @@ ates_kar98, ates_m24, ates_ump, ates_uzi ve ates_groza yukarıdaki aynı CC0 kay
 su_sicrama, su_kulac_1 ve su_kulac_2 bu oyun için kodla üretildi (süzülmüş gürültü ve kabarcık tınısı). Kayıt ya da başkasına ait kaynak içermez; hakları oyuna aittir.
 
 ### Sürüm 138: Çanakkale asker sesleri (hk_*)
-hk_allah, hk_hucum, hk_dayanin, hk_bomba, hk_hava, hk_dusman_1, hk_dusman_2, hk_mermi, hk_sarjor, hk_siper, hk_yat, hk_vuruldum, hk_yardim, hk_bayilt (sürüm 140), hk_kazamiz (sürüm 141): oyunun sahibinin verdiği kendi kayıtlarıdır. Baş ve sondaki sessizlik kesildi, ses düzeyleri eşitlendi; sözlere dokunulmadı. Sürüm 126'daki hk_dayan_1..2 kaldırıldı.
+hk_hucum, hk_dayanin, hk_bomba, hk_hava, hk_dusman_1, hk_dusman_2, hk_mermi, hk_sarjor, hk_siper, hk_yat, hk_vuruldum, hk_yardim, hk_bayilt (sürüm 140), hk_kazamiz (sürüm 141): oyunun sahibinin verdiği kendi kayıtlarıdır. Baş ve sondaki sessizlik kesildi, ses düzeyleri eşitlendi; sözlere dokunulmadı. Sürüm 126'daki hk_dayan_1..2 kaldırıldı.

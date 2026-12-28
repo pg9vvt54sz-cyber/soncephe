@@ -8,12 +8,12 @@ export const SOZ138 = {
   hava: [['hk_hava'], 'Dikkat, hava saldırısı!', 7, 30, 1], bomba: [['hk_bomba'], 'Dikkat, bomba!', 7, 6, 1], siper: [['hk_siper'], 'Siperlere gir!', 6, 9, 1], yat: [['hk_yat'], 'Yere yat!', 6, 9, 1],
   bayilt: [['hk_bayilt'], 'Düşman vuruldu!', 5.5, 2, 0],
   mermi: [['hk_mermi'], 'Mermim bitti, beni koru!', 5, 14, 0], sarjor: [['hk_sarjor'], 'Şarjör dolduruyorum, beni koru!', 4, 12, 0],
-  dusman: [['hk_dusman_1', 'hk_dusman_2'], ['Düşman yaklaşıyor!', 'Yaklaşıyorlar!'], 3, 28, 1], hucum: [['hk_hucum'], 'Hücum!', 2, 22, 0], allah: [['hk_allah'], 'Allah Allah!', 1, 40, 1], dayan: [['hk_dayanin'], 'Dayanın gardaşlarım!', 1, 40, 1] };
+  dusman: [['hk_dusman_1', 'hk_dusman_2'], ['Düşman yaklaşıyor!', 'Yaklaşıyorlar!'], 3, 28, 1], hucum: [['hk_hucum'], 'Hücum!', 2, 22, 0], dayan: [['hk_dayanin'], 'Dayanın gardaşlarım!', 1, 40, 1] };
 const GUR = .6, BOS = 4.5, r = (a, b) => a + Math.random() * (b - a), uz = (p, x, z) => Math.hypot(p.x - x, p.z - z);
 // C: SESLER, sesDosya, settings, el() yazı öğesi, durum() → null (Çanakkale maçı değil) | { on: savaşta ve yerde mi, can, yere: bayıldı mı, sus: telsiz konuşuyor, tut: tören, p, an: vuran mermi zamanı }, nades(), hucum(), siperb(), kirmizi(), top() havan ve obüs mermileri, dusmanlar(), gorur(u), bak(u) → bakış yönüyle uyum
 export function haykirKur(C) {
   const HAM = {}, son = {}, sn = {}, K = { sayac: Object.fromEntries(Object.keys(SOZ138).map(t => [t, 0])), gecmis: [], konus: null, sonHasar: -99 };
-  let hz = null, zm = 0, bitti = -99, sira = [], sil = 0, onc = null, gor = null, araT = 0, yurT = 0, arT = 0, arS = 0, eY = null, yatS = 0, ucT = 0, say = new WeakSet();
+  let hz = null, zm = 0, bitti = -99, sira = [], sil = 0, onc = null, gor = null, araT = 0, yurT = 0, arT = 0, eY = null, yatS = 0, ucT = 0, say = new WeakSet();
   // sesler maça girerken sırayla okunur: oyunu yormaz
   K.hazirla = () => hz ||= (async () => { for (const [L] of Object.values(SOZ138)) for (const a of L) try { HAM[a] = await C.sesDosya(a); } catch { /* ses olmadan yazı görünür */ } })();
   K.yuklu = () => Object.keys(HAM).length;
@@ -52,7 +52,7 @@ export function haykirKur(C) {
     const hx = eY ? q.x - eY.x : 0, hz2 = eY ? q.z - eY.z : 0, hh = Math.hypot(hx, hz2) / dt; eY = { x: q.x, z: q.z }; K.iz = [gor && +(zm - gor.z0).toFixed(1), +hh.toFixed(1), +yurT.toFixed(1)];
     if (gor && zm - gor.z0 < 12 && hh > 1.2 && hh < 14) { const X = gor.x - q.x, Z = gor.z - q.z, u = Math.hypot(X, Z); yurT = u > 5 && (hx * X + hz2 * Z) / (hh * dt * u) > .8 ? yurT + dt : 0; if (yurT >= 1 && !d.sus && K.de('hucum')) yurT = 0; } else yurT = 0;
     // --- arada bir
-    if (zm > arT && !d.sus) { if (K.de(arS ? 'dayan' : 'allah')) { arS ^= 1; arT = zm + r(32, 58); } else arT = zm + 3; }
+    if (zm > arT && !d.sus) { if (K.de('dayan')) arT = zm + r(70, 110); /* (143) "Allah Allah" kaldırıldı; bu söz eski sıklığında kalır */ else arT = zm + 3; }
     // --- bekleyen söz (en önemlisi önce, 3 sn'den eskisi söylenmez)
     if (sira.length) { sira = sira.filter(x => zm - x.z < 3); if (!K.konus && sira.length) { sira.sort((a, b) => SOZ138[b.t][2] - SOZ138[a.t][2]); const x = sira.shift(); K.de(x.t, x.ek); } } };
   K.hal = C.durum; let sz = performance.now(); setInterval(() => { const n = performance.now(), d = (n - sz) / 1000; sz = n; K.adim(Math.min(1.5, d)); }, 250); return K; }
