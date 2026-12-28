@@ -1808,7 +1808,7 @@ function inceCiz(g, x, z, r, s) { const o = inceB, U = 300, K = 1.5; if (!o || o
 function inceBuyuk(g, cx, cz, k, W, H) { if (!buyukH || k < mapCv.width / WORLD * 1.6) return; const q = 1.25; if (!inceM || inceM.ad !== dunyaAd || inceM.cx !== cx || inceM.cz !== cz || inceM.kk !== k || inceM.W !== Math.round(W / q)) { inceM = inceTuval(inceM, cx, cz, k / q, Math.round(W / q), Math.round(H / q)); inceM.cx = cx; inceM.cz = cz; inceM.kk = k; } g.drawImage(inceM.c, -W / 2, -H / 2, W, H); }
 function toggleMap() { if (state !== 'game' && !HARITA.acik) return; HARITA.ac(); if (HARITA.acik) TUS.birak(); updateHud(true); }
 const PUS = pusulaKur({ el: $('compass'), isaret() { const L = GOS.isaretler().map(([n, m]) => [m[0], m[1], GOS.RENK[n], 0]); for (const o of NET.mates.values()) if (o.m?.g?.al && !o.m.g.kop && Number.isFinite(o.m.g.x)) L.push([o.m.g.x, o.m.g.z, GOS.RENK[TAK.no(o.m.gid)] || '#fff', 1]); return L; } });
-function showScr(id) { RIMK.value = id === 'hud' ? 1 : 0; if (id !== 'hud') ELD.ayar(false); for (const s of ['load', 'lobby', 'hud']) $(s).classList.toggle('on', s === id); document.body.classList.toggle('inLobby', id === 'lobby'); }
+function showScr(id) { RIMK.value = id === 'hud' ? 1 : 0; if (id !== 'hud') ELD.ayar(false); for (const s of ['load', 'lobby', 'hud']) $(s).classList.toggle('on', s === id); document.body.classList.toggle('inLobby', id === 'lobby'); msGoster(); if (id === 'load' && JST?.acik) JST.ac(false); /* lobide açık kalan hareket çarkı maça taşınmaz */ }
 
 // ------------------------------------------------------------------ paneller
 function panel(html, cls = '') { $('pbox').dataset.k = ''; $('pbox').className = 'box ' + cls; $('pbox').innerHTML = html; $('panel').classList.add('on'); $('pbox').querySelector('.x')?.addEventListener('click', closePanel); }
@@ -1966,7 +1966,7 @@ for (const ev of ['touchstart', 'touchend', 'click', 'mousedown']) addEventListe
 addEventListener('resize', () => setTimeout(() => editing ? edCiz() : applyHud(settings.hudP), 60));
 // ------------------------------------------------------------------ MS göstergesi: oyun sunucusuna gidip gelme süresi (net-vps.js saniyede bir ölçer). Ölçüm yoksa sayı uydurulmaz.
 function msGoster() { const P = window.SC_PING, e = $('msG'), d = P && P.bagli && P.ms != null && performance.now() - P.t < 4500 ? Math.max(1, Math.round(P.ms)) : null;
-  e.classList.toggle('on', state !== 'load'); yaz('msT', d == null ? 'bağlantı yok' : d + ' ms'); const c = 'ms p ' + (d == null ? 'yok' : d <= 40 ? 'm1' : d <= 80 ? 'm2' : d <= 120 ? 'm3' : d <= 180 ? 'm4' : 'm5'); if (YZ.msC !== c) { YZ.msC = c; e.classList.remove('yok', 'm1', 'm2', 'm3', 'm4', 'm5'); e.classList.add(c.slice(5)); } }
+  e.classList.toggle('on', state !== 'load' && state !== 'loading'); yaz('msT', d == null ? 'bağlantı yok' : d + ' ms'); const c = 'ms p ' + (d == null ? 'yok' : d <= 40 ? 'm1' : d <= 80 ? 'm2' : d <= 120 ? 'm3' : d <= 180 ? 'm4' : 'm5'); if (YZ.msC !== c) { YZ.msC = c; e.classList.remove('yok', 'm1', 'm2', 'm3', 'm4', 'm5'); e.classList.add(c.slice(5)); } }
 setInterval(msGoster, 1000); msGoster();
 // ------------------------------------------------------------------ jiroskop (eksen hesabı: jiroskop.js). iOS'ta izin bir dokunuşla istenir.
 let gyroRet = false, gyroOk = false, gyroInfo = 'Jiroskop kapalı.', gyroLast = 0, gyroAcik = false; const JIRO = new Jiroskop();
