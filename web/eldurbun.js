@@ -17,7 +17,7 @@ export function elDurbunKur(C) { // C: { $, player(), state(), editing(), ates()
   function yakin(d) { E.z = d ? Math.max(0, Math.min(BUYUTME.length - 1, E.z + d)) : (E.z + 1) % BUYUTME.length; yaz(); }
   yE.addEventListener('touchstart', e => { yakin(); e.preventDefault(); e.stopPropagation(); }, { passive: false }); yE.addEventListener('click', () => yakin());
   // her kare, oyuncu ateşi işlenmeden önce
-  function kare(dt) { if (E.acik) { const p = C.player(); if (!olur()) ayar(false); else if (C.ates()) { p.atesK = true; ayar(false); } /* dürbünü indiren dokunuş mermi atmaz */ else if (C.nisan() || C.kosu() || (p.curSpeed || 0) > 6.2 || !p.onGround && p.vel.y > 1.5) ayar(false); }
+  function kare(dt) { if (E.acik) { const p = C.player(); if (!olur()) ayar(false); else if (C.ates()) { p.atesK = true; ayar(false); } /* dürbünü indiren dokunuş mermi atmaz */ else if (C.nisan() || C.kosu() || (p.curSpeed || 0) > 6.9 || !p.onGround && p.vel.y > 1.5) ayar(false); }
     E.k += ((E.acik ? 1 : 0) - E.k) * (1 - Math.exp(-dt * 12)); if (E.k < .004) E.k = 0; if (!E.acik) return;
     const n = performance.now(); if (n < mT) return; mT = n + 200; const q = C.camera, d = q.getWorldDirection(E.v ||= q.position.clone()), m = C.isin(q.position, d, EN_UZAK); if (m === E.m) return; E.m = m; mE.textContent = m ? m + ' m' : EN_UZAK + '+ m'; }
   return Object.assign(E, { kare, ayar, bas: () => ayar(!E.acik), yakin, buyut: () => E.acik ? BUYUTME[E.z] : 1, olur }); }

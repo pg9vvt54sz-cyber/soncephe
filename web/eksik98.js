@@ -7,7 +7,7 @@ const _a = new V3(), _b = new V3(), _c = new V3(), _d = new V3(), _n = new V3(),
 
 // ---- yerden alma: yatarken ya da yürürken durmadan, boş el eşyaya uzanıp geri gelir. Ayaktayken durup alma gerçek kayıtla oynar (Pickup)
 const YERDEN = /^(Prone_|Walk_|Run_|Sprint_|Rifle_Sprint|Crouch_Walk)/;
-export function al98(rig, x, y, z) { if (!rig?.bones?.Left_Hand) return false; rig.al98 = { t: 0, x, y, z }; return true; }
+export function al98(rig, x, y, z, sure) { if (!rig?.bones?.Left_Hand) return false; rig.al98 = { t: 0, x, y, z, sure }; return true; } // sure: (129) Ali'de hareketin süresi (aliAl.js)
 const uzan = (rig, T, dt, lod, klip) => { const A = rig.al98; if (!A) return; klip = rig.curName || klip; /* yatmaya geçerken de sayılır */ const yat = klip.startsWith('Prone'), sure = yat ? .95 : .62; A.t += dt; const u = A.t / sure; if (u >= 1 || !YERDEN.test(klip) || rig.nisanda) { rig.al98 = null; return; } if (lod > 1) return;
   const w = ss(0, .38, u) * (1 - ss(.52, 1, u)), B = rig.bones, bos = rig.holstered || rig.yok, y = bos && !yat ? 'Right' : 'Left', sg = y === 'Left' ? 1 : -1, e = T.el[y]; if (!e?.U || w < .005) return;
   rig.root.updateMatrixWorld(true); rig.root.getWorldQuaternion(_qr);
