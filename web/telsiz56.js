@@ -1,4 +1,4 @@
-// SON CEPHE – Çanakkale maçının kısık fon müziği ve telsizi (sürüm 56). Ses üretimi bizim: v56/S/fon.py, v56/S/telsiz_uret.py (kaynak ve lisans: s/SES_LISANS_EK.md).
+// SON CEPHE – Çanakkale maçının kısık fon müziği ve telsizi (sürüm 56). Fon: "Çanakkale İçinde" türküsü, sazlı ve sözsüz (ses_uretici126/turku.py); telsiz: v56/S/telsiz_uret.py (kaynak ve lisans: s/SES_LISANS_EK.md).
 // Olay çağrısı: window.__telsiz(tur, veri). Aynı anda tek konuşma, öncelik sırası, iki duyuru arası en az 6 sn, aynı tür 40 sn içinde yinelenmez. 'dusman' (karargâh komutanının uyarısı) beklemeden söylenir ve ardına yön eklenir.
 import { sesV } from './sesler.js';
 export const TELSIZ = { // tür: [çeşit sayısı, öncelik, sırada en çok kaç sn beklesin, (varsa) önceki duyurudan sonra ara, (varsa) aynı tür için bekleme]
@@ -6,7 +6,7 @@ export const TELSIZ = { // tür: [çeşit sayısı, öncelik, sırada en çok ka
   kazandik: [2, 7, 5], kalkan: [2, 6, 12], kale_alindi: [2, 6, 14], kale_aldik: [2, 6, 14], kalkan60: [3, 5, 14], jet: [3, 4, 7], alan: [2, 4, 14], ortak: [2, 4, 14], basla: [2, 3, 12], drop: [2, 1, 12] };
 const ARKA = ['arka_1', 'arka_2', 'arka_3', 'arka_4', 'arka_5', 'arka_6', 'ciz_1', 'ciz_2'], YONLER = ['yon_on', 'yon_sag', 'yon_arka', 'yon_sol', 'yon_alt', 'yon_ust'], ADLAR = [...Object.entries(TELSIZ).flatMap(([t, [n]]) => Array.from({ length: n }, (_, i) => `${t}_${i + 1}`)), ...ARKA, ...YONLER];
 const FON = 'fon_canakkale', BAS = .25, BOY = 144, HZ = 16000; // dosyanın iki ucunda 0,25 sn'lik taşma var: tam 144 sn'lik döngü kodlayıcı gecikmesinden etkilenmez
-const SEV = { fon: .40, soz: .62, arka: .13 }, ARA = 6, YINE = 40, r = (a, b) => a + Math.random() * (b - a), kis = (x, a, b) => Math.min(b, Math.max(a, x));
+const SEV = { fon: .30, soz: .62, arka: .13 }, ARA = 6, YINE = 40, r = (a, b) => a + Math.random() * (b - a), kis = (x, a, b) => Math.min(b, Math.max(a, x));
 export function telsizKur(C) { // C: SESLER, sesDosya, paketBirak, settings, durum() → null (Çanakkale maçı yok), { yuk: 1 } (yükleniyor) ya da { faz: 'bekle'|'ucak'|'savas', canli, tutuk: zafer töreni / maç sonu }
   const S = C.SESLER, HAM = {}, son = {}, sira = [], K = { S: SEV, sayac: { soz: 0, arka: 0, red: 0 }, son: '', gecmis: [] }; let hz = null, fon = null, fonB = null, fonIs = false, yer = 0, konus = null, bit = -99, arT = 0, faz = '', fazT = 0;
   const v = k => sesV(C.settings, k), coz = (ac, b) => new Promise((tm, ht) => { const p = ac.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); });
@@ -31,7 +31,7 @@ export function telsizKur(C) { // C: SESLER, sesDosya, paketBirak, settings, dur
     else if (!arT) arT = t + r(60, 100); else if (t > arT && !konus && D.canli && D.faz === 'savas' && !D.tutuk) { if (t - S.sonAtes < 6 || t - bit < ARA) arT = t + r(6, 14); else { arT = t + r(60, 100); let a; do a = ARKA[Math.random() * ARKA.length | 0]; while (a === K.arkaSon); K.arkaSon = a; soyle(a, SEV.arka, 'ortam', true); } }
     // --- fon: uçakta ve savaşta; ölünce, törende, maç bitince yumuşakça kesilir. Çatışmada üçte bire; telsiz konuşurken ya da 24 m içinde biri yürürken yarıya iner
     const ac = D.canli && !D.tutuk && D.faz !== 'bekle' && !C.settings.muted && v('muzikVol') * v('vol') > 0; if (!ac) return fonDur(t); if (!fonB) return void fonAc(); if (!fon) fonBasla(t);
-    const cat = kis((t - S.sonAtes - 1.2) / 5, 0, 1), h = SEV.fon * (.32 + .68 * cat) * (konus && !konus.arka ? .5 : 1) * (t - S.sonAdim < 1.4 ? .5 : 1); /* yakındaki ayak sesi duyulsun */ seviye(h, t, h < fon.h ? .18 : 1.3); }
+    const cat = kis((t - S.sonAtes - 1.2) / 5, 0, 1), h = SEV.fon * (.45 + .55 * cat) * (konus && !konus.arka ? .5 : 1) * (t - S.sonAdim < 1.4 ? .5 : 1); /* yakındaki ayak sesi duyulsun */ seviye(h, t, h < fon.h ? .18 : 1.3); }
   function kapat() { fonDur(S.AC.currentTime, .5); sus(.15); sira.length = 0; for (const k in son) delete son[k]; for (const k in HAM) delete HAM[k]; fonB = hz = null; yer = arT = fazT = 0; bit = -99; faz = ''; }
   K.adim = adim; Object.defineProperties(K, { fon: { get: () => fon }, konus: { get: () => konus }, hazir: { get: () => Object.keys(HAM).length }, sira: { get: () => sira.map(q => q.tur) } }); K.arkaSimdi = () => { arT = 1e-6; };
   setInterval(adim, 250); window.__telsiz = K.soyle; return K; }

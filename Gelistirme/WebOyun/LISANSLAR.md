@@ -438,3 +438,10 @@ CC0, gerçek yüzeylerin fotoğraf taramaları (`harita/ada/`):
 - İç mekân, Poly Haven: oak_wood_planks ve interior_tiles (Dimitrios Savva, Charlotte Baglioni), herringbone_parquet (Jenelle van Heerden, Sergej Majboroda), dark_wooden_planks (Amal Kumar), poly_wool_herringbone (colormass, Rico Cilliers), painted_plaster_wall, weathered_planks
 - Kapılar: ambientCG Wood027 ve Metal009; Poly Haven weathered_planks ve boyalı sac
 - Mobilyalar (`mob.bin`, `mob.webp`), Poly Haven: sofa_02, modern_arm_chair_01, dining_table, painted_wooden_chair_01, vintage_day_bed, old_bed_frame, painted_wooden_cabinet, wooden_bookshelf_worn, steel_frame_shelves_01, painted_wooden_nightstand, television_02, SchoolDesk_01, SchoolChair_01, metal_office_desk ve kitin öteki parçaları; sadeleştirildi, tek dokuda birleştirildi
+
+## Sürüm 126: Çanakkale
+
+- Zemin, Poly Haven (CC0): aerial_sand (kum) ve rocks_ground_01 (çakıl)
+- Harabeler, Poly Haven dokuları (CC0): rustic_stone_wall, old_stone_wall, rocks_ground_01, cobblestone_05, clay_roof_tiles_02, brown_planks_03, medieval_blocks_02, hessian_230, rusty_metal_02, rocky_trail
+- Harabelerdeki eşyalar, Poly Haven modelleri (CC0): wine_barrel_01, wooden_military_crate, cannon_01, dead_tree_trunk_02; üçgenleri azaltıldı, dokuları tek dosyada birleştirildi
+- Çanakkale türküsü ve nidalar: `s/SES_LISANS_EK.md` (freesound 115227, xserra, CC BY 4.0; Common Voice / MSWC, CC BY 4.0; ötekiler CC0)
