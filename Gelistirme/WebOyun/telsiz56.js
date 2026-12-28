@@ -3,12 +3,12 @@
 import { sesV } from './sesler.js';
 export const TELSIZ = { // tür: [çeşit sayısı, öncelik, sırada en çok kaç sn beklesin, (varsa) önceki duyurudan sonra ara, (varsa) aynı tür için bekleme]
   dusman: [2, 8, 4, .5, 10],
-  kazandik: [2, 7, 5], kalkan: [2, 6, 12], kale_alindi: [2, 6, 14], kale_aldik: [2, 6, 14], kalkan60: [3, 5, 14], alan: [2, 4, 14], ortak: [2, 4, 14], basla: [2, 3, 12], drop: [2, 1, 12] };
+  kazandik: [2, 7, 5], kalkan: [2, 6, 12], kale_alindi: [2, 6, 14], kale_aldik: [2, 6, 14], kalkan60: [3, 5, 14], alan: [2, 4, 14], ortak: [2, 4, 14], drop: [2, 1, 12] };
 const ARKA = ['arka_1', 'arka_2', 'arka_3', 'arka_4', 'arka_5', 'arka_6', 'ciz_1', 'ciz_2'], YONLER = ['yon_on', 'yon_sag', 'yon_arka', 'yon_sol', 'yon_alt', 'yon_ust'], ADLAR = [...Object.entries(TELSIZ).flatMap(([t, [n]]) => Array.from({ length: n }, (_, i) => `${t}_${i + 1}`)), ...ARKA, ...YONLER];
 const FON = 'fon_canakkale', BAS = .25, BOY = 144, HZ = 16000; // dosyanın iki ucunda 0,25 sn'lik taşma var: tam 144 sn'lik döngü kodlayıcı gecikmesinden etkilenmez
 const SEV = { fon: .30, soz: .62, arka: .13 }, ARA = 6, YINE = 40, r = (a, b) => a + Math.random() * (b - a), kis = (x, a, b) => Math.min(b, Math.max(a, x));
 export function telsizKur(C) { // C: SESLER, sesDosya, paketBirak, settings, durum() → null (Çanakkale maçı yok), { yuk: 1 } (yükleniyor) ya da { faz: 'bekle'|'ucak'|'savas', canli, tutuk: zafer töreni / maç sonu }
-  const S = C.SESLER, HAM = {}, son = {}, sira = [], K = { S: SEV, sayac: { soz: 0, arka: 0, red: 0 }, son: '', gecmis: [] }; let hz = null, fon = null, fonB = null, fonIs = false, yer = 0, konus = null, bit = -99, arT = 0, faz = '', fazT = 0;
+  const S = C.SESLER, HAM = {}, son = {}, sira = [], K = { S: SEV, sayac: { soz: 0, arka: 0, red: 0 }, son: '', gecmis: [] }; let hz = null, fon = null, fonB = null, fonIs = false, yer = 0, konus = null, bit = -99, arT = 0, faz = '';
   const v = k => sesV(C.settings, k), coz = (ac, b) => new Promise((tm, ht) => { const p = ac.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); });
   // maç yüklenirken çağrılır: sıkıştırılmış dosyalar okunur (≈1 MB), konuşmalar ancak çalacağı an açılır; fon 16 kHz tek kanal açılır (≈9 MB)
   K.hazirla = () => hz ||= (async () => { await Promise.all([FON, ...ADLAR.map(a => 'tz_' + a)].map(async a => { try { HAM[a] = await C.sesDosya(a); } catch { /* bu ses olmadan sürer */ } })); C.paketBirak?.(); })();
@@ -22,7 +22,7 @@ export function telsizKur(C) { // C: SESLER, sesDosya, paketBirak, settings, dur
   function sus(tc = .08) { const k = konus; konus = null; if (!k?.s) return; const t = S.AC.currentTime; k.g.gain.setTargetAtTime(0, t, tc); try { k.s.stop(t + tc * 6); } catch { /* */ } if (!k.arka) bit = t; }
   const cesit = t => { const n = TELSIZ[t][0]; let i; do i = 1 + Math.random() * n | 0; while (n > 1 && i === son[t]?.i); return i; };
   K.soyle = (tur, veri) => { const T = TELSIZ[tur], AC = S.AC; if (!T || !AC || !C.durum()?.faz || tur !== 'kazandik' && C.durum().tutuk) return false; /* zafer töreninde yalnız kutlama */ const t = AC.currentTime; if (t - (son[tur]?.t ?? -1e3) < (T[4] ?? YINE) || sira.some(q => q.tur === tur)) { K.sayac.red++; return false; } sira.push({ tur, veri, o: T[1], t }); sira.sort((a, b) => b.o - a.o || a.t - b.t); adim(); return true; };
-  function adim() { const AC = S.AC; if (!AC) return; const D = C.durum(); if (D?.yuk) return; if (!D) { if (hz || fon || konus) kapat(); return; } if (AC.state !== 'running') return; const t = AC.currentTime; if (D.faz !== faz) { if (faz === 'bekle' && D.faz !== 'bekle') fazT = t + 1.5; faz = D.faz; } if (fazT && t > fazT) { fazT = 0; K.soyle('basla'); }
+  function adim() { const AC = S.AC; if (!AC) return; const D = C.durum(); if (D?.yuk) return; if (!D) { if (hz || fon || konus) kapat(); return; } if (AC.state !== 'running') return; const t = AC.currentTime; faz = D.faz; // (141) uçaktaki açılış sözü haykir126.js'te
     // --- telsiz
     if (D.tutuk) for (let i = sira.length - 1; i >= 0; i--) if (sira[i].tur !== 'kazandik') sira.splice(i, 1);
     for (let i = sira.length - 1; i >= 0; i--) { const T = TELSIZ[sira[i].tur]; if (t - sira[i].t > T[2] + (T[3] ?? ARA)) sira.splice(i, 1); }
@@ -32,6 +32,6 @@ export function telsizKur(C) { // C: SESLER, sesDosya, paketBirak, settings, dur
     // --- fon: uçakta ve savaşta; ölünce, törende, maç bitince yumuşakça kesilir. Çatışmada üçte bire; telsiz konuşurken ya da 24 m içinde biri yürürken yarıya iner
     const ac = D.canli && !D.tutuk && D.faz !== 'bekle' && !C.settings.muted && v('muzikVol') * v('vol') > 0; if (!ac) return fonDur(t); if (!fonB) return void fonAc(); if (!fon) fonBasla(t);
     const cat = kis((t - S.sonAtes - 1.2) / 5, 0, 1), h = SEV.fon * (.45 + .55 * cat) * (konus && !konus.arka ? .5 : 1) * (t - S.sonAdim < 1.4 ? .5 : 1); /* yakındaki ayak sesi duyulsun */ seviye(h, t, h < fon.h ? .18 : 1.3); }
-  function kapat() { fonDur(S.AC.currentTime, .5); sus(.15); sira.length = 0; for (const k in son) delete son[k]; for (const k in HAM) delete HAM[k]; fonB = hz = null; yer = arT = fazT = 0; bit = -99; faz = ''; }
+  function kapat() { fonDur(S.AC.currentTime, .5); sus(.15); sira.length = 0; for (const k in son) delete son[k]; for (const k in HAM) delete HAM[k]; fonB = hz = null; yer = arT = 0; bit = -99; faz = ''; }
   K.adim = adim; Object.defineProperties(K, { fon: { get: () => fon }, konus: { get: () => konus }, hazir: { get: () => Object.keys(HAM).length }, sira: { get: () => sira.map(q => q.tur) } }); K.arkaSimdi = () => { arT = 1e-6; };
   setInterval(adim, 250); window.__telsiz = K.soyle; return K; }

@@ -3,6 +3,7 @@
 import { sesV } from './sesler.js';
 // tür: [ses dosyaları, ekrandaki söz, önem, aynı tür için en az bekleme sn, yanındaki askerden mi gelir]
 export const SOZ138 = {
+  kazamiz: [['hk_kazamiz'], 'Kazamız mübarek olsun kardaşlarım!', 10, 60, 0], // uçağa binince bir kez
   yardim: [['hk_yardim'], 'Yardım et, yardım et!', 9, 3, 0], vuruldum: [['hk_vuruldum'], 'Ah, vuruldum!', 8, 10, 0],
   hava: [['hk_hava'], 'Dikkat, hava saldırısı!', 7, 30, 1], bomba: [['hk_bomba'], 'Dikkat, bomba!', 7, 6, 1], siper: [['hk_siper'], 'Siperlere gir!', 6, 9, 1], yat: [['hk_yat'], 'Yere yat!', 6, 9, 1],
   bayilt: [['hk_bayilt'], 'Düşman vuruldu!', 5.5, 2, 0],
@@ -12,7 +13,7 @@ const GUR = .6, BOS = 4.5, r = (a, b) => a + Math.random() * (b - a), uz = (p, x
 // C: SESLER, sesDosya, settings, el() yazı öğesi, durum() → null (Çanakkale maçı değil) | { on: savaşta ve yerde mi, can, yere: bayıldı mı, sus: telsiz konuşuyor, tut: tören, p, an: vuran mermi zamanı }, nades(), hucum(), siperb(), kirmizi(), top() havan ve obüs mermileri, dusmanlar(), gorur(u), bak(u) → bakış yönüyle uyum
 export function haykirKur(C) {
   const HAM = {}, son = {}, sn = {}, K = { sayac: Object.fromEntries(Object.keys(SOZ138).map(t => [t, 0])), gecmis: [], konus: null, sonHasar: -99 };
-  let hz = null, zm = 0, bitti = -99, sira = [], sil = 0, onc = null, gor = null, araT = 0, yurT = 0, arT = 0, arS = 0, eY = null, yatS = 0, say = new WeakSet();
+  let hz = null, zm = 0, bitti = -99, sira = [], sil = 0, onc = null, gor = null, araT = 0, yurT = 0, arT = 0, arS = 0, eY = null, yatS = 0, ucT = 0, say = new WeakSet();
   // sesler maça girerken sırayla okunur: oyunu yormaz
   K.hazirla = () => hz ||= (async () => { for (const [L] of Object.values(SOZ138)) for (const a of L) try { HAM[a] = await C.sesDosya(a); } catch { /* ses olmadan yazı görünür */ } })();
   K.yuklu = () => Object.keys(HAM).length;
@@ -29,8 +30,9 @@ export function haykirKur(C) {
   const kac = d => d.p.stance === 2 ? 'siper' : (yatS ^= 1) ? 'yat' : 'siper';
   const sifir = () => { sira = []; onc = gor = eY = null; yurT = 0; };
   K.adim = (dt = .25) => { zm += dt; const d = C.durum(); if (K.konus && zm > K.konus.bit + .6) { K.konus = null; bitti = zm; }
-    if (!d) { if (K.konus) kes(); sifir(); arT = 0; return; } if (!hz) K.hazirla(); if (d.tut) { sifir(); return; }
+    if (!d) { if (K.konus) kes(); sifir(); arT = ucT = 0; return; } if (!hz) K.hazirla(); if (d.tut) { sifir(); return; }
     if (d.yere) { if (onc && !onc.yere) { sira = []; K.de('yardim'); } onc = { yere: 1 }; gor = eY = null; return; } // bayıldı
+    if (d.ucak && ucT >= 0) { ucT += dt; if (ucT > 1.5 && (HAM.hk_kazamiz || ucT > 8)) { ucT = -1; K.de('kazamiz'); } }
     if (!d.on) { sifir(); return; }
     const p = d.p, q = p.pos, g = p.gun, m = p.ammo?.[g]?.[0], s = { can: d.can, g, m, dol: p.reload > 0 }; if (onc?.yere) onc = null;
     if (!arT) arT = zm + r(14, 26);
