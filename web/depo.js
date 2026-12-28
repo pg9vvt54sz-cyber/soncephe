@@ -34,7 +34,7 @@ export function depoKur(C) { // C: BOYUT, toast, onayla(baslik, evet, is), store
     // haritanın paketi cihazda değilse maçtan önce sorar; true: maça girilebilir
     async haritaHazir(h, basla) { h = PKT(h); if (!var_ || navigator.webdriver && !window.__depoSor) return true; const G = ['temel', h, ...(h === 'arena' ? [] : ['arac'])]; try { await say(); } catch { return true; } const e = [...new Set(G.flatMap(p => EK[p]))]; if (!e.length) return true; const b = e.reduce((a, k) => a + boy(k), 0);
       if (iniyor) { C.toast('Paketler iniyor. Bitince maça girebilirsin.'); A.ac(); return false; } C.onayla(`${PAKET[h][0]} haritası ${uyg ? te('telefonunda') : 'bu cihazda'} yok. ${mb(b)} MB iner, bir kez indirmen yeterli.`, 'İndir ve gir', async () => { A.ac(); if (await indir(G)) { C.kapat?.(); basla(); } }); return false; },
-    // lobide bir kez sorulur (kabul edilmezse Ayarlar > Paketler'den yapılabilir)
+    // lobide bir kez sorulur (kabul edilmezse lobideki indirme simgesinden yapılabilir)
     async sor() { if (!var_ || navigator.webdriver && !window.__depoSor) return; /* otomatik denemelerde pencere açılmaz */ try { const ek = await say(); if (C.store.get(KP ? 'depoSor3' : 'depoSor2', 0) || ek.length < 5) return; C.store.set(KP ? 'depoSor3' : 'depoSor2', 1); const b = ek.reduce((a, k) => a + boy(k), 0); C.onayla(`Haritalar, araçlar, karakterler ve desenler ${uyg ? te('telefonuna') : 'bu cihaza'} indirilsin mi? ${mb(b)} MB, yalnız bir kez iner; sonra oyun hepsini ${uyg ? te('telefonundan') : 'cihazından'} açar. İstersen sol üstteki indirme butonundan tek tek de seçebilirsin.`, 'Hepsini indir', async () => { A.ac(); indir(); }); } catch {} } };
   return A;
 }

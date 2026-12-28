@@ -1,4 +1,4 @@
-// Yakındaki eşyalar: mini haritanın solunda "Yakında" listesi. İşe yarayanlar sarı, ötekiler açık renk karttır; dokununca (PC'de F: ilk satır) alınır.
+// Yakındaki eşyalar: mini haritanın solunda "Yerde" listesi, beyaz kartlar; işe yarayanlar üsttedir; dokununca (PC'de F: ilk satır) alınır.
 // ✕ listeyi, yeni bir eşyaya yaklaşana kadar gizler. Alınan her şey üstte kısa süre "… aldın" diye yazar.
 export function yerdeKur(C) { // C: $, ad(k), gorsel(k), renk(k), alt(k), oner(l), al(l), dokunmatik
   const kok = C.$('pick'), ust = C.$('aldin'), alinan = []; let son = '', L = [], kap = null, sonU = '';
@@ -6,7 +6,7 @@ export function yerdeKur(C) { // C: $, ad(k), gorsel(k), renk(k), alt(k), oner(l
   // Satırlar kimliğiyle saklanır: liste değişince yalnız eklenen, çıkan ya da sayısı/rengi değişen satıra dokunulur (yürürken bütün liste ve resimler yeniden kurulup küçük donma yapıyordu).
   const SAT = new Map(), kalip = document.createElement('template'); let liste = null;
   const imzaS = l => l.kind + '|' + (l.n || 1) + '|' + C.renk(l.kind) + '|' + (C.alt(l.kind) || '');
-  function diz() { if (!liste || liste.parentNode !== kok) { kok.innerHTML = `<div class="yrB"><u>Yakında:${C.dokunmatik ? '' : ' <i>F ile al</i>'}</u><button class="yrX" aria-label="Kapat">✕</button></div><div class="yrL"></div>`; liste = kok.querySelector('.yrL'); SAT.clear(); }
+  function diz() { if (!liste || liste.parentNode !== kok) { kok.innerHTML = `<div class="yrB"><u>Yerde:${C.dokunmatik ? '' : ' <i>F ile al</i>'}</u><button class="yrX" aria-label="Kapat">✕</button></div><div class="yrL"></div>`; liste = kok.querySelector('.yrL'); SAT.clear(); }
     const kal = new Set(L.map(l => l.id)); for (const [id, s] of SAT) if (!kal.has(id)) { s.el.remove(); SAT.delete(id); }
     let on = liste.firstChild; for (const l of L) { let s = SAT.get(l.id); const im = imzaS(l); if (!s || s.im !== im) { kalip.innerHTML = satir(l); const el = kalip.content.firstChild; if (s) { if (on === s.el) on = el; s.el.replaceWith(el); } SAT.set(l.id, s = { el, im, o: l._o }); } else if (s.o !== l._o) { s.o = l._o; s.el.classList.toggle('on', !!l._o); }
       if (on === s.el) on = on.nextSibling; else liste.insertBefore(s.el, on); } }

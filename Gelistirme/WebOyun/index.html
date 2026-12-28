@@ -38,12 +38,6 @@ button:disabled{opacity:.45}
 .scr.on{display:block}
 h1,h2,h3{font-family:Oswald,sans-serif;margin:0;line-height:1.05}
 /* yükleme */
-#load{background:radial-gradient(ellipse at 50% 30%,#3b2a16,#0d0f12 70%);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px}
-#load.on{display:flex}
-#load h1{font-size:52px;color:var(--gold);letter-spacing:.06em;text-shadow:0 4px 30px rgba(232,178,58,.4)}
-.bar{width:min(420px,calc(var(--vw)*80));height:10px;background:#23272d;border-radius:6px;overflow:hidden;border:1px solid var(--line)}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d99a1e,#ffd36b)}
-#loadTxt{font-size:14px;opacity:.8}
 /* lobi (Lobi.PNG referansı) */
 #lobiArka{position:fixed;inset:0;background:#39424a url(img/lobi_us.jpg) center/cover no-repeat;display:none}
 body.inLobby #lobiArka{display:block}
@@ -277,7 +271,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <canvas id="c"></canvas>
 <div id="lobiVig"></div>
 
-<div id="load" class="scr on"><h1>SON CEPHE</h1><div class="bar"><i id="loadBar"></i></div><div id="loadTxt">Modeller yükleniyor…</div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div></div>
+<div id="load" class="scr on ilk"><div class="ykR" id="ykR0"></div><div class="ykR" id="ykR1"></div><div class="ykY"><i></i><h1>SON CEPHE</h1><p></p></div><div id="loadTxt" role="status"></div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div></div>
 
 <div id="lobby" class="scr">
   <button class="lpan" id="indirBtn" aria-label="İndirmeler" style="display:none"><svg viewBox="0 0 24 24"><path d="M10.7 3h2.6v8.2h3.6L12 16.4l-4.9-5.2h3.6zM4 15.5h2.5V19h11v-3.5H20v6H4z"/></svg><u></u><i></i></button>
@@ -301,7 +295,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   </div>
 </div>
 
-<div class="ms p" id="msG" role="status" aria-label="Sunucu gecikmesi"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 8h2.600v3H1zM5 5.500h2.600V11H5zM9 3h2.600v8H9zM13 0.500h2.600V11H13z" fill="currentColor"/></svg><b id="msT">bağlantı yok</b><span id="lobDur" aria-hidden="true"><i id="ldPil" hidden></i><u id="ldGrf">HD</u><time id="ldSaat"></time></span></div>
+<div class="ms p" id="msG" role="status" aria-label="Sunucu gecikmesi"><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M1 8h2.600v3H1zM5 5.500h2.600V11H5zM9 3h2.600v8H9zM13 0.500h2.600V11H13z" fill="currentColor"/></svg><b id="msT">bağlantı yok</b><span id="lobDur" aria-hidden="true"><i id="ldPil" hidden></i></span></div>
 <div id="toast"></div><div id="invToast"><small>TAKIM DAVETİ</small><p><b></b> seni takımına davet ediyor.</p><div class="row"><button class="gold" id="invYes">KATIL</button><button id="invNo">REDDET</button></div></div>
 <div id="edDim"></div>
 <div id="hud" class="scr">
@@ -323,7 +317,7 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="ib p serbest" id="yazB" aria-label="Mesaj yaz"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h36v24H22l-9 8v-8H6z"/><path d="M15 18h18M15 25h11"/></svg><em></em></button>
   <div class="feed" id="feed"></div>
   <div class="vig" id="vig"></div>
-  <div class="xh" id="xh"><i></i><i></i><i></i><i></i></div><div class="hit" id="hit"></div><div class="vurM" id="vurM"></div>
+  <div id="duvX"></div><div class="xh" id="xh"><i></i><i></i><i></i><i></i></div><div class="hit" id="hit"></div><div class="vurM" id="vurM"></div>
   <div class="msg" id="msg"></div><div id="aldin"></div>
   <div class="pick" id="pick"></div>
   <button class="qs p" id="sMed" aria-label="İyileştir" style="--c:-128px"><i class="ic hi" style="--i:1;--j:2"></i><small id="aMed">2</small></button>
@@ -339,26 +333,24 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
   <button class="tb tc p sg" id="bLeanL" aria-label="Sola eğil" style="--sz:38px;--x:210px;--y:196px"><i class="ic hi flip" style="--i:0;--j:1"></i></button>
   <button class="tb tc p sg" id="bLeanR" aria-label="Sağa eğil" style="--sz:38px;--x:210px;--y:150px"><i class="ic hi" style="--i:0;--j:1"></i></button>
   <button class="tb tc p sg" id="bDur" aria-label="Dürbün değiştir" style="--sz:40px;--x:174px;--y:240px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path d="M5 12h9v12H5zM34 9h9v18h-9zM14 14h20v8H14zM20 14v-4h7v4M18 22v6M30 22v6M15 28h18"/></svg><b>1x</b></button>
-  <button class="tb tc p sg yok" id="bYan" aria-label="Yan nişangâh" style="--sz:34px;--x:131px;--y:244px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="13" y="13" width="22" height="22" rx="6" transform="rotate(45 24 24)" stroke-width="3"/><path d="M17 29l7-8 7 8" stroke-width="3"/><path d="M8 40l7-7" stroke-width="4"/></svg></button>
   <button class="tb tc p sg" id="bBag" aria-label="Çanta" style="--sz:38px;--x:92px;--y:219px"><i class="ic hi" style="--i:2;--j:2"></i></button>
   <button class="tb tc p sg" id="bJump" aria-label="Zıpla / tırman" style="--sz:44px;--x:35px;--y:196px"><i class="ic hi" style="--i:1;--j:0"></i></button>
   <button class="tb tc p sg" id="bCrouch" aria-label="Eğil" style="--sz:44px;--x:84px;--y:170px"><i class="ic hi" style="--i:2;--j:0"></i></button>
   <button class="tb tc p sg" id="bProne" aria-label="Yat" style="--sz:44px;--x:35px;--y:142px"><i class="ic hi" style="--i:3;--j:0"></i></button>
   <button class="tb tc p sg" id="bReload" aria-label="Şarjör değiştir" style="--sz:42px;--x:178px;--y:80px"><svg class="ic hal" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor"><path d="M43.500 17.500A20.500 20.500 0 1 0 44 29" stroke-width="2"/><path d="M38.500 17.800l8.500-3.300-.8 8.800z" fill="currentColor" stroke="none"/></svg><i class="ic hi" style="--i:2;--j:1"></i></button>
   <button class="tb tc p sg" id="bKnife" aria-label="Bıçak" style="--sz:36px;--x:228px;--y:104px"><i class="ic hi" style="--i:3;--j:1"></i></button>
-  <button class="ib p serbest" id="bOmuz" aria-label="Omuz değiştir"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="13" r="5.500"/><path d="M14 40v-9c0-5 4-8 10-8s10 3 10 8v9M10 20l-5 5 5 5M38 20l5 5-5 5"/></svg></button>
   <button class="ib p serbest" id="bElD" aria-label="El dürbünü" aria-pressed="false"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.500" cy="32" r="8"/><circle cx="34.500" cy="32" r="8"/><path d="M6 29l4.500-17h7L20 27M42 29l-4.500-17h-7L28 27M20 19h8M21.500 31h5"/></svg></button>
   <button class="ib p serbest" id="bGoz" aria-label="Etrafa bak (basılı tut)"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 24C10 14.500 16.500 10.500 24 10.500S38 14.500 44 24C38 33.500 31.500 37.500 24 37.500S10 33.500 4 24Z"/><circle cx="24" cy="24" r="7.200"/><circle cx="24" cy="24" r="2.600" fill="currentColor" stroke="none"/></svg></button>
   <button class="tb tc p sl yazi" id="bCam" aria-label="Kamera: 1. / 3. şahıs" style="--sz:40px;--x:32px;--y:199px"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M40 15.500A18 18 0 0 0 8 15M8 32.500a18 18 0 0 0 32 .5" stroke-width="2.4"/><path d="M42 8.500v9.500h-9.500zM6 39.500V30h9.500z" fill="currentColor" stroke="none"/></svg><b id="bCamT">1. Şahıs</b></button>
   <button class="tb tc p sl fire" id="bFire2" aria-label="Sol ateş" style="--sz:58px;--x:184px;--y:min(320px,calc(var(--vh)*100 - 58px - var(--sab)))"><i class="ic hi" style="--i:1;--j:1"></i></button>
-  <button class="tb tc p sl" id="bKos" aria-label="Otomatik koş" aria-pressed="false" style="--sz:46px;--x:196px;--y:calc(135px + 112px*var(--js,1))"><i class="ic hi" style="--i:0;--j:0"></i><span class="tl">Koş</span></button>
+  <button class="tb tc p sl" id="bKos" aria-label="Otomatik koş" aria-pressed="false" style="--sz:46px;--x:196px;--y:min(calc(135px + 112px*var(--js,1)),calc(var(--vh)*100 - 110px - var(--sab)))"><i class="ic hi" style="--i:0;--j:0"></i><span class="tl">Koş</span></button>
   <button class="tr tc p ctxoff" id="bUse" style="left:calc(50% - 142px);bottom:calc(196px + var(--sab))"><svg class="ic " viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="17" fill="none" stroke-width="4"/><circle cx="24" cy="24" r="4.600" fill="currentColor" stroke="none"/><path d="M8 21.500l12 1.500M40 21.500 28 23M24 28v12" stroke-width="4"/></svg><span id="bUseT">BİN</span></button>
-  <button class="tb tc p" id="bJest" aria-label="Hareketler" title="Hareketler (O)" style="--sz:34px;left:calc(50% - 119px);bottom:calc(118px + var(--sab))"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="22" cy="11" r="4.6" fill="currentColor" stroke="none"/><path d="M22 19v14M22 33l-5 11M22 33l5 11M22 21l-8 8M22 21l9-5 3-9M38 5l3 2M39 11h4"/></svg></button>
+  <button class="tb tc p" id="bJest" aria-label="Emoji: selam, dans" title="Emoji (O)" style="--sz:34px;left:calc(50% - 119px);bottom:calc(118px + var(--sab))"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="24" cy="24" r="18.5"/><path d="M15.500 28c1.600 5 4.700 7.300 8.500 7.300s6.900-2.300 8.500-7.300z" fill="currentColor"/><circle cx="17.500" cy="19" r="2.700" fill="currentColor" stroke="none"/><circle cx="30.500" cy="19" r="2.700" fill="currentColor" stroke="none"/></svg></button>
   <button class="tb arc tc p sl arcO arcS" id="aIleri" aria-label="İleri (gaz)" style="--sz:60px;--x:92px;--y:117px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><g transform="rotate(0 24 24)"><path d="M24 5 41 23H31.500V34H16.500V23H7Z"/><path d="M16.500 38h15v5h-15z"/></g></svg></button>
   <button class="tb arc tc p sl arcO arcS" id="aGeri" aria-label="Geri / fren" style="--sz:60px;--x:92px;--y:45px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><g transform="rotate(180 24 24)"><path d="M24 5 41 23H31.500V34H16.500V23H7Z"/><path d="M16.500 38h15v5h-15z"/></g></svg></button>
   <button class="tb arc tc p sg arcO arcS" id="aSol" aria-label="Sola dön" style="--sz:64px;--x:190px;--y:62px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><g transform="rotate(-90 24 24)"><path d="M24 5 41 23H31.500V34H16.500V23H7Z"/><path d="M16.500 38h15v5h-15z"/></g></svg></button>
   <button class="tb arc tc p sg arcO arcS" id="aSag" aria-label="Sağa dön" style="--sz:64px;--x:104px;--y:62px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><g transform="rotate(90 24 24)"><path d="M24 5 41 23H31.500V34H16.500V23H7Z"/><path d="M16.500 38h15v5h-15z"/></g></svg></button>
-  <button class="tb arc tc p sl arcO arcS" id="aFren" aria-label="El freni" style="--sz:46px;--x:32px;--y:80px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><path d="M8 13.500l3-5 27 15.500-3 5.500z"/><path d="M33 22l8 4.500-5 11H12v-5h20z"/><path d="M10 40h30v4H10z"/></svg><span class="tl">Fren</span></button>
+  <button class="tb arc tc p sl arcO arcS" id="aFren" aria-label="El freni" style="--sz:46px;--x:32px;--y:136px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><path d="M8 13.500l3-5 27 15.500-3 5.500z"/><path d="M33 22l8 4.500-5 11H12v-5h20z"/><path d="M10 40h30v4H10z"/></svg><span class="tl">Fren</span></button>
   <button class="tb arc tc p sl arcO arcS" id="aTurbo" aria-label="Turbo" style="--sz:62px;--x:92px;--y:197px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><path d="M24 3 43 21l-4.500 4.500L24 12 9.500 25.500 5 21Z"/><path d="M24 17 39 31.500H31V45H17V31.500H9Z"/></svg><span class="tl">Turbo</span></button>
   <button class="tb arc tc p sg arcO arcS" id="aOto" aria-label="Otomatik gaz" style="--sz:46px;--x:140px;--y:136px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><path d="M5 34a19 19 0 0 1 38 0h-5a14 14 0 0 0-28 0Z"/><path d="M21.500 32.500 34 19l-7 16a3.600 3.600 0 0 1-5.500-2.500Z"/><path d="M5 38h38v3.500H5z"/></svg><span class="tl">Otomatik</span></button>
   <button class="tb arc tc p sg arcO arcS" id="aKorna" aria-label="Korna" style="--sz:46px;--x:36px;--y:62px"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor" stroke="none"><g transform="rotate(-32 24 24)"><path d="M4 19h5v2.500h11L38 10v28L20 26.500H9V29H4Z"/><path d="M41 9h4v30h-4zM12 29h4v4h8v-4h4v8H12Z"/></g></svg></button>
@@ -373,7 +365,9 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <div id="hudEd"><div class="edUst"><i class="edTut" id="edTut" aria-label="Paneli taşı">⠿</i><button id="edArac" hidden>ARAÇ DÜZENİ</button><button id="edReset">SIFIRLA</button><button class="gold" id="edSave">KAYDET</button></div>
   <div class="edAlt" id="edAlt"><div class="edOk"><b id="edName">Bir butona dokun</b><button id="edGiz">GİZLE</button></div>
     <label>Boyut<button data-kd="s,-1">−</button><input type="range" id="edSize" min="0.5" max="2" step="0.05" value="1"><button data-kd="s,1">+</button><b id="edSizeV">100%</b></label>
-    <label>Saydamlık<button data-kd="a,-1">−</button><input type="range" id="edAlpha" min="0.15" max="1" step="0.05" value="0.85"><button data-kd="a,1">+</button><b id="edAlphaV">85%</b></label></div></div>
+    <label>Saydamlık<button data-kd="a,-1">−</button><input type="range" id="edAlpha" min="0.15" max="1" step="0.05" value="0.85"><button data-kd="a,1">+</button><b id="edAlphaV">85%</b></label>
+    <div class="edKod"><button id="edYed">YEDEKTEN YÜKLE</button><button id="edKop">KODU KOPYALA</button><button id="edKodB">KOD YÜKLE</button></div>
+    <div class="edKod" id="edKodG" hidden><input id="edKodI" placeholder="Kodu buraya yapıştır" aria-label="Buton kodu" maxlength="1200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="gold" id="edKodT">TAMAM</button></div></div></div>
 
 <div id="sisPerde"></div><div id="etiketler"></div><div id="geri"></div><div id="irt"><b id="irtM"></b><i></i><small id="irtK"></small></div><div id="izleP"></div><div id="karart"></div>
 <div id="fullmap"><section id="fmP" aria-label="Harita">

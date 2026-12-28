@@ -3,5 +3,25 @@
 #bolgeT,.dar #bolgeT,#bolgeT.darl{margin-top:3px}
 #bolgeT .bC{width:62%;margin:0 auto;border-radius:2px;overflow:visible}#bolgeT .bC::after{width:3px}
 #bolgeT .bT{margin:1px auto 0;padding:0 8px 0 6px;border-radius:9px}
-/* (103) Ali yayayken: eski otomatik koşu düğmesi görünmez; çömelme (108) ve yatma (109) düğmeleri çalışır */
-body:not(.editing) #hud.ali103 #bKos{display:none!important}
+/* (115) "Yerde" listesi: beyaz kartlar, solda resim, kalın ad, altında açıklama, sağ altta sayı */
+#pick{width:158px}#pick .yrB{height:28px;padding:0 0 3px 1px}#pick .yrB u{font-size:15px;letter-spacing:.01em}
+#pick .yrX{width:38px;height:34px;margin:-5px -5px -3px 0;font-size:13px}#pick .yrX::before{width:25px;height:25px;background:rgba(46,52,58,.78);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+#pick .yrL{max-height:129px;border-radius:0;box-shadow:0 0 0 1.5px rgba(38,42,46,.75)}
+#pick .yrL .yrS,#pick .yrL .yrS.on{height:43px;margin:0;border:0;border-bottom:1.5px solid rgba(38,42,46,.72);background:linear-gradient(100deg,rgba(226,229,231,.95),rgba(250,251,251,.95) 42%,rgba(240,242,243,.93))}#pick .yrL .yrS:last-child{border-bottom:0}
+#pick .yrL .yrS img{width:52px;height:41px;padding:2px;background:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+#pick .yrL .yrS span{align-self:start;padding:6px 6px 0 5px;gap:2px}#pick .yrL .yrS b{font-size:12.5px;line-height:1.02;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}#pick .yrL .yrS small{font-size:10.5px;color:#565c61}
+#pick .yrL .yrS em{right:6px;bottom:4px;font-size:14px}#pick .yrL .yrS:active{filter:brightness(.86)}#pick .yrL .yrS:active img{background:none}
+@media (max-height:380px){#pick,body.editing #pick:empty{width:152px}#pick .yrL{max-height:117px}#pick .yrL .yrS,#pick .yrL .yrS.on{height:39px}#pick .yrL .yrS img{width:46px;height:38px}#pick .yrL .yrS span{padding-top:4px}}
+@media (max-width:760px){#pick{width:140px}}
+/* (115) araçtaki takım arkadaşı: kartın sağında direksiyon (süren sarı, yolcu beyaz) */
+#teamBox .tdr{order:8;flex:none;width:14px;height:14px;margin:0 0 0 auto;color:#fff;font-style:normal;display:grid;place-items:center;filter:drop-shadow(0 1px 1px #000)}#teamBox .tdr svg{width:14px;height:14px}#teamBox .trow[data-ar=s] .tdr{color:#ffd24a}
+/* (115) araç durumu: gecikme yazısının üstünde üstten araç, altında benzin çubuğu */
+#aSim{display:none;position:absolute;left:max(6px,calc(var(--sal)*.65));bottom:22px;z-index:6;width:42px;flex-direction:column;align-items:center;gap:2px;padding:3px 3px 4px;border-radius:6px;background:rgba(8,10,12,.42);transform-origin:0 100%;pointer-events:none;color:#fff}body.aracta #aSim{display:flex}
+#aSim .ar{width:36px;height:49px}#aSim.yok .ar{display:none}#aSim .g{fill:rgba(236,240,243,.92);stroke:#15191c;stroke-width:.8}#aSim .c{fill:#2b3338;stroke:#2b3338;stroke-width:1.600;stroke-linecap:round}#aSim .t{fill:#dfe5e9;stroke:#15191c;stroke-width:.6}#aSim .t.p{fill:#ff2d20;stroke:#fff;filter:drop-shadow(0 0 2px #ff2d20)}#aSim.dur .g{fill:#ffb3ab}
+#aSim .bn{display:flex;align-items:center;gap:3px;width:100%}#aSim .bn svg{width:11px;height:11px;flex:none}#aSim .bn span{flex:1;height:5px;border-radius:2px;background:rgba(255,255,255,.24);overflow:hidden}#aSim .bn i{display:block;height:100%;background:#ffd24a}#aSim .bn.az{color:#ff5b4d}#aSim .bn.az i{background:#ff3b2a}
+body.editing #aSim,body.harAc #aSim{display:none}
+@media (max-height:380px){#aSim .ar{width:32px;height:43px}#aSim{width:40px}}
+/* (115) kartlar eğilme düğmesinin solunda; "… aldın" yazısı kartların solunda kalır */
+#pick{right:calc(var(--sar,0px) + 234px)}@media (max-width:760px){#pick{right:calc(var(--sar,0px) + 224px)}}#aldin{left:auto;right:calc(50% - 8px);transform:none;justify-items:end}
+/* (121) küçük ekran: ad tek satır, alt yazı kesilmez; ilk iPhone SE'de kartlar KOŞ'u ve sol ateşi örtmez */
+@media (max-width:760px){#pick .yrL .yrS b{-webkit-line-clamp:1}}@media (max-width:600px){#pick{width:112px}#pick .yrL .yrS img{width:32px;height:32px}#pick .yrL .yrS b{font-size:11px}#pick .yrL .yrS small{font-size:9.5px}#pick .yrL .yrS em{font-size:12px}#hud #bJest{left:calc(50% - 82px)!important}}

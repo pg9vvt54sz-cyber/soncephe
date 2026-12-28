@@ -39,12 +39,12 @@ export function zipKare(rig, dt, o) {
   if (!Z.hal && yerde && !(hazir > 0)) { Z.yerde = true; return false; }
   const s = A.s, th = A.yon, ath = Math.abs(th), yeni = T => { if (Z.hal) Z.sn.set(Z.on); else for (let i = 0; i < NK; i++) A.kemik[i].quaternion.toArray(Z.sn, i * 4); if (!Z.hal) { Z.sur = false; _v.copy(A.kemik[0].position).applyQuaternion(PAR).toArray(Z.sn, KY); } Z.gec = 1; Z.gecT = T; };
   const basla = () => { // koşuda tek ayakla, dururken ve yana/geriye iki ayakla
-    Z.aile = s > 1 && ath < .7 ? 1 : 0; Z.ad = s < 2.7 ? 'Yuru' : s < 5.65 ? 'Kos' : 'Depar'; Z.ay = A.faz > .42 && A.faz < .92 ? 'S' : 'L'; Z.w[0] = 1; Z.w[1] = Z.w[2] = Z.w[3] = 0; Z.ilkW = true; Z.dus = 0; Z.p = 0; Z.p1 = 0; Z.top = 0; };
+    Z.aile = s > 1 && ath < .7 ? 1 : 0; Z.ad = s < 2.7 ? 'Yuru' : s < 6.2 ? 'Kos' : 'Depar'; Z.ay = A.faz > .42 && A.faz < .92 ? 'S' : 'L'; Z.w[0] = 1; Z.w[1] = Z.w[2] = Z.w[3] = 0; Z.ilkW = true; Z.dus = 0; Z.p = 0; Z.p1 = 0; Z.top = 0; };
   if (Z.hal !== 1 && yerde && hazir > 0) { yeni(s > 1 ? .13 : .085); basla(); Z.hal = 1; }
   if (Z.hal === 1 && yerde && !(hazir > 0)) { Z.hal = 0; return false; } // kalkış iptal
   if (Z.hal !== 2 && !yerde) { const zip = o.vy === undefined ? vy > -1 : vy > 1; if (Z.hal !== 1) { yeni(zip ? .12 : .16); basla(); } Z.hal = 2; Z.art[0].set(0, 0, 0); Z.art[1].set(0, 0, 0); Z.zip = zip; Z.y0 = zip ? yOn : P.y; Z.v0 = o.vy === undefined ? 5.2 : Math.max(.6, Math.sqrt(vy * vy + 2 * G0 * Math.max(0, P.y - Z.y0))); Z.ht = 0; Z.kd = 0; Z.p = zip ? 0 : .5; Z.kf = zip ? 0 : 1; Z.tepe = P.y; Z.iv = 0; Z.tl = 9; }
   if (Z.hal === 2 && yerde) { // değdi
-    const vi = Math.max(Z.iv, -vOn, Math.sqrt(2 * G0 * Math.max(0, Z.tepe - P.y))); Z.vi = vi; Z.gid = o.hedef === undefined ? s > 1 : o.hedef > .5; Z.kac = false; const ile = ath < .9; Z.t = 0; let ad; if (vi >= INIS.sert) ad = 'In_Sert'; else if (Z.gid && s > 1 && ile && vi >= 2.2) { ad = 'In_' + (s < 2.7 ? 'Yuru' : s < 5.65 ? 'Kos' : 'Depar') + '_' + Z.ay; A.faz = Z.ay === 'S' ? .03 : .53; } else if (Z.gid) { A.faz = A.faz > .25 && A.faz < .75 ? .53 : .03; ad = vi < INIS.hafif ? 'In_Hafif' : 'In_Normal'; } else ad = vi < INIS.hafif ? 'In_Hafif' : 'In_Normal';
+    const vi = Math.max(Z.iv, -vOn, Math.sqrt(2 * G0 * Math.max(0, Z.tepe - P.y))); Z.vi = vi; Z.gid = o.hedef === undefined ? s > 1 : o.hedef > .5; Z.kac = false; const ile = ath < .9; Z.t = 0; let ad; if (vi >= INIS.sert) ad = 'In_Sert'; else if (Z.gid && s > 1 && ile && vi >= 2.2) { ad = 'In_' + (s < 2.7 ? 'Yuru' : s < 6.2 ? 'Kos' : 'Depar') + '_' + Z.ay; A.faz = Z.ay === 'S' ? .03 : .53; } else if (Z.gid) { A.faz = A.faz > .25 && A.faz < .75 ? .53 : .03; ad = vi < INIS.hafif ? 'In_Hafif' : 'In_Normal'; } else ad = vi < INIS.hafif ? 'In_Hafif' : 'In_Normal';
     Z.k = KN[ad]; Z.T = Z.gid ? ad === 'In_Sert' ? .7 : .34 : Z.k.T; Z.gw = 1; yeni(.08); Z.hal = 3; Z.iki = !Z.aile; Z.pinle = true; }
 
   Q.fill(0); H.fill(0); wT = 0; let w = 1, dy = 0, ayak = 0; // ayak: bilek hedefinin animKare'ye payı
@@ -62,7 +62,7 @@ export function zipKare(rig, dt, o) {
       if (Z.kf < 1) { koy('_K', (.5 + .5 * Z.kf) * (KN.Dur_K.n - 1), 1); dy = -Z.kd / U; ayak = P.y - Z.y0 < KALK * 1.2 ? 2 : 0; } else { koy('_U', Z.p * (KN.Dur_U.n - 1), 1 - Z.dus); ekle(KN.Dusme, Z.dfaz * KN.Dusme.n, Z.dus, true); if (Z.zip) dy = -Z.kd / U * (1 - yum(0, .46, Z.p)); }
       Z.hareket = Z.dus > .5 ? 'Dusme' : vy > 1.4 || Z.zip && Z.kf < 1 ? 'Yukselme' : vy > -1.4 ? 'Tepe' : 'Alcalma'; } }
   else { // iniş
-    Z.t += dt; const u = kis(Z.t / Z.T, 0, 1), git = s > .6 || o.hedef > .3 || o.comel; if (!Z.gid && git) { Z.gid = true; Z.kac = true; } if (Z.kac) { Z.gw *= Math.exp(-dt / .07); }
+    Z.t += dt; const u = kis(Z.t / Z.T, 0, 1), git = s > (o.hedef < .3 ? 2.6 : .6) || o.hedef > .3 || o.comel; /* (115) kol bırakılmışsa kalan az hız gidiş sayılmaz: basan ayak yerinde kalır, gövde üstünde durur */ if (!Z.gid && git) { Z.gid = true; Z.kac = true; } if (Z.kac) { Z.gw *= Math.exp(-dt / .07); }
     ekle(Z.k, u * (Z.k.n - 1), 1); w = (1 - (Z.gid && Z.k.ad !== 'In_Sert' ? yum(.12, 1, u) : yum(.55, 1, u))) * Z.gw; ayak = 3; Z.hareket = Z.k.ad; Z.ayakW = Z.gid ? yum(-.02, .11, Z.t) : yum(.5, 1, u); if (Z.kac) Z.ayakW = Math.max(Z.ayakW, 1 - Z.gw);
     if (u >= 1 || w < .01) { w = 0; if (!Z.hizli || (Z.bit = (Z.bit || 0) + dt) > .1) { Z.hal = 0; Z.kac = false; Z.bit = 0; return true; } } else Z.bit = 0; }
 
@@ -84,7 +84,7 @@ export function zipKare(rig, dt, o) {
     else if (Z.dus < .5 && Z.tl < .12 || Z.kf >= 1 && Z.p < .2) { const al = taban(y), g = o.zemin ? (o.zemin(P.x + (F.x * co + F.z * si) * U, P.z + (-F.x * si + F.z * co) * U, P.y) - P.y) / U : -9; if (al < g && g - al < .25) bacak(y, F.x, F.y + g - al, F.z); } } // ayak yere değmeden önce zemine girmez
   Z.pinle = false;
   if (Z.hal === 2 && vy > 0 && P.y - Z.y0 < .35) for (const y of YAN) { const al = taban(y), g = (Z.y0 - P.y) / U; if (al < g) bacak(y, Pz[y.F].x, Pz[y.F].y + g - al, Pz[y.F].z); } // iterken ayak ucu yere girmez
-  Z.hizli = false; if (Z.sur) { const en = HIZ_EN * dt; for (let i = 1; i < NK; i++) { _q.fromArray(an, i * 4); const a = 2 * Math.acos(Math.min(1, Math.abs(_q.dot(L[i])))); if (a > en) { Z.hizli = true; L[i].copy(_q.slerp(L[i], en / a)); } } fk(0, NK); } Z.sur = true; // hiçbir eklem insan hızını aşmaz
+  Z.hizli = false; if (Z.sur) { const en = HIZ_EN * dt; for (let i = 1; i < NK; i++) { _q.fromArray(an, i * 4); const a = 2 * Math.acos(Math.min(1, Math.abs(_q.dot(L[i])))); if (a > en) { Z.hizli = true; L[i].copy(_q.slerp(L[i], en / a)); } } fk(0, NK); if (Z.hal === 2 && vy > 0 && P.y - Z.y0 < .35) { let e = 0; for (const y of YAN) e = Math.max(e, (Z.y0 - P.y) / U - taban(y)); if (e > .004) { e = Math.min(e, .12 / U); hy += e; for (const p of Pz) p.y += e; } } } Z.sur = true; // hiçbir eklem insan hızını aşmaz; (115) bacak yetişemezse gövde o kadar yükselir, ayak ucu yere girmez
   for (let i = 0; i < NK; i++) { L[i].toArray(an, i * 4); A.kemik[i].quaternion.copy(L[i]); } an[KY] = hx; an[KY + 1] = hy; an[KY + 2] = hz; A.kemik[0].position.set(hx, hy, hz).applyQuaternion(PARt);
   const B = A.silB; B.el.copy(Pz[I.Right_Hand]).applyMatrix4(A.M); B.gog.compose(Pz[I.UpperChest], G[I.UpperChest], BIR).premultiply(A.M); B.but.compose(Pz[I.Right_UpperLeg], G[I.Right_UpperLeg], BIR).premultiply(A.M); A.hareket = Z.hareket; return true;
 }

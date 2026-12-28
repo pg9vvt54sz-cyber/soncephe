@@ -682,3 +682,33 @@ v67 (2026-12-26): istek (128): yüklenen Mixamo "Running" kaydı Ali'nin varsay�
 - 319 ev ayrı ayrı durur, hepsine kapıdan ve pencereden girilir. Geniş ev ölçüleri `OLC[1]` takımıdır (`evler.js`, `kapiveri50.js`, `camveri89.js` içinde aynı satır); eski haritalar `OLC[0]` ile değişmeden kalır.
 - Cephe, çatı, iç duvar, döşeme, kapı ve mobilya yüzeyleri gerçek fotoğraf taramasıdır (Poly Haven, ambientCG).
 - Test edildi: 100 kişilik tekli, ikili ve manga maçı (sanal saat), gerçek sunucuda iki tarayıcı (kapı ve cam eşitliği). Gerçek telefonda ölçüm yapılmadı. Tripo kullanılmadı (bu ortamda anahtar ve erişim yok).
+
+## Ali – Aşama 11–16 (2026-12-27, sürüm 113.0-1 → 117.0-1)
+
+| Aşama | Durum |
+|---|---|
+| 11 Gövde katmanları, el ve ayak IK | Yapıldı (113.0-1, 114.0-1) |
+| 12 Nişan, dürbün, eğilme | Yapıldı, test edildi (115.0-1) |
+| 13 Ateş, geri tepme, şarjör, silah değiştirme | Yapıldı, test edildi (115.0-1) |
+| 14 Vurulma, yaralanma, kaldırma, bomba, ölüm, doğma | Yapıldı, test edildi (115.0-1, 116.0-1) |
+| 15 Çok oyunculu eşitleme, sunucu denetimi | Yapıldı; iki tarayıcı + gerçek sunucu, 100 ms gecikme + 60 ms oynama + %5 kayba kadar (116.0-1) |
+| 16 Performans, telefon | Yapıldı (117.0-1). Gerçek telefonda FPS, ısınma ve pil ÖLÇÜLMEDİ |
+
+Ölçümler: `Gelistirme/WebOyun/testler/v115`. Kalabalık sahnede çizim çağrısı duruşta 357 → 305, koşuda 328 → 299. Sunucu: 100 gerçek oyuncu 80 m içinde tek çekirdeğin %5,7'si, 4 maç / 400 oyuncu %20,8'i (ağ kartı ve şifreleme hariç, geliştirme makinesinde).
+Bilinen sınırlar: şarjör, bomba, kaldırma ve vurulma hareketleri kayıt değil hesaptır. Sunucu, 2 saniye duran oyuncunun tek pakette en çok ~20 m ilerlemesini ağ gecikmesi payı olarak kabul eder. Bıçak, yumruk ve ilaç kullanma Ali'de hâlâ hareketsizdir.
+
+v118.0-1 (2026-12-27): ADA'da havada duran kütükler yere indi; ağaca/taşa çarpan araç az can kaybeder; araçlar büyüdü, sürücü ve yolcu araçta görünür; Mavi Hiper kalktı, Toros'a binince bütün binek desenleri ve üstü açıklar seçilir, desen efektsiz değişir; Çanakkale'de karargâhtaki jet kalktı, 2 bomba + 2 taramalı tank; silah eldeyken tırmanma. Ayarlar: Genel iki sütunlu yeni sayfa (`genel118.js`: atış modu, eğilme/dürbün modu, duvar engeli, yan nişangâh, kamera uzaklığı – araçta da geçerli), Grafikler › Ses alt sekmesi (kutular, ses kalitesi), Kontroller doğrudan düğme düzenleyiciyi açar (yedek + paylaşım kodu, `kod118.js`), Jiroskop Hassasiyet'in, Dil Hesap'ın içinde; Paketler, Mikrofon, Klavye bölümleri kalktı. Performans: ADA araçlarının hesabı ve uzak kaya üçgenleri yarıya indi, ilk kullanım donmaları yükleme ekranına alındı. Testler: `testler/v118`. Gerçek telefonda FPS/ısı ÖLÇÜLMEDİ.
+
+v119.0-1 (2026-12-27): Ayarlar › Grafikler sayfasında FPS, Grafik ve Stil başlıkları kalktı; düğmeler aynı.
+
+v120.0-1 (2026-12-27): Ayarlar › Grafikler › Ses: Silah, Araç, Ayak ve Hareket, Çevre seslerine de aç/kapat kutusu eklendi.
+
+v121.0-1 (2026-12-28): Karakter boyu 1,80 m (`boy59.js`), Ali çömelik ~1,21 m, yarıçap 0,30; araç ölçeği aynı oranda (`ARAC_BOY`, `sunucu/mac.js`), 3. şahıs kamera 2,85→3,6 m. Yükleme, giriş ve maça giriş ekranları çubuksuz, yazısız ve karaktersiz (`web/img/acilis.jpg`, `yuk_*.jpg`); yazı yalnız hatada ve sırada. İzleme ekranı (`izle121.js`), kare oyuncu kartı, izlenen oyuncunun harita numarası. Mesaj penceresi üç sekmeli, beni izleyen arkadaşlar (`sunucu/izleyen121.js`). Lobiye dönüşte takılma giderildi (`lobiyeGec`). Envanterde araç desenleri. Sırttaki iki uzun silah ayrı omuzda (Ali'de yan dağıtılmıyordu). Emoji düğmesi gülen yüz; lobide Global'in sağında. Ayarlardan lisans yazısı (metin `web/LISANSLAR.md`), kenar omuz ve yan nişangâh düğmeleri kalktı.
+
+v122.0-1 (2026-12-28): Oyun içi mesaj penceresinde yalnız o maçta gelen takım ve özel mesajlar görünür; özel yazışmanın tamamı lobide kalır. Karakter boyu 1,80→1,90 m, araç ölçeği aynı oranda. Lobideki mesaj penceresi daraldı: solda alt alta Global ve Mesaj, kişiler resim ve adla liste, dokununca yazışma; Geçmiş ve İstek kalktı (istekler arkadaş sayfasının zilinde, son oynananlar En Son'da).
+
+v123.0-1 (2026-12-28): Ayarlardan FPS testi, grafikleri sıfırlama ve ses deneme butonları kaldırıldı. Arkadaş ve mesaj paneli boş alana dokununca kapanır. Arkadaş panelinde de sekmeler (Arkadaşlar, En Son, Klan) solda alt alta, panel mesajlar kadar dar; rütbe etiketi durum satırında. Lobinin sol altından grafik adı, ms ve tarih/saat kaldırıldı (ms maçta duruyor).
+
+v124.0-1 (2026-12-28): Bağlantı/pil göstergesi lobide açılan panel ve sayfaların altında kalır; açılışta ve maça girerken görünmez, yükleme tamamen bitince gelir. Vitrinine üç araç koymamış oyuncuda profil sayfasının yarım açılması düzeltildi (kaldırılan 'spor' sınıfı). Lobide açık kalan hareket çarkı maça taşınmaz.
+
+v125.0-1 (2026-12-28): Arkadaş silinince kişi artık "istek gönderdi" gibi görünmez ve bildirim çıkmaz; silinenin listesinden de sessizce düşer (o an kapalıysa açınca). Kart ve durum bilgisine sl (sildiklerim) ve is (gönderdiğim istekler) eklendi; sonradan gönderilen gerçek istek görünür.

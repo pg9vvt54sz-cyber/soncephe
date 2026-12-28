@@ -1,2 +1,0 @@
-Unity lisansını GitHub gizli ayarlarına ekledikten sonra alttaki sayıyı değiştirip kaydet; bulut kurulumu ve testler başlar.
-0

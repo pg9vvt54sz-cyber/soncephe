@@ -1,5 +1,6 @@
 // SON CEPHE – Çanakkale maçının kısık fon müziği ve telsizi (sürüm 56). Ses üretimi bizim: v56/S/fon.py, v56/S/telsiz_uret.py (kaynak ve lisans: s/SES_LISANS_EK.md).
 // Olay çağrısı: window.__telsiz(tur, veri). Aynı anda tek konuşma, öncelik sırası, iki duyuru arası en az 6 sn, aynı tür 40 sn içinde yinelenmez. 'dusman' (karargâh komutanının uyarısı) beklemeden söylenir ve ardına yön eklenir.
+import { sesV } from './sesler.js';
 export const TELSIZ = { // tür: [çeşit sayısı, öncelik, sırada en çok kaç sn beklesin, (varsa) önceki duyurudan sonra ara, (varsa) aynı tür için bekleme]
   dusman: [2, 8, 4, .5, 10],
   kazandik: [2, 7, 5], kalkan: [2, 6, 12], kale_alindi: [2, 6, 14], kale_aldik: [2, 6, 14], kalkan60: [3, 5, 14], jet: [3, 4, 7], alan: [2, 4, 14], ortak: [2, 4, 14], basla: [2, 3, 12], drop: [2, 1, 12] };
@@ -8,7 +9,7 @@ const FON = 'fon_canakkale', BAS = .25, BOY = 144, HZ = 16000; // dosyanın iki 
 const SEV = { fon: .40, soz: .62, arka: .13 }, ARA = 6, YINE = 40, r = (a, b) => a + Math.random() * (b - a), kis = (x, a, b) => Math.min(b, Math.max(a, x));
 export function telsizKur(C) { // C: SESLER, sesDosya, paketBirak, settings, durum() → null (Çanakkale maçı yok), { yuk: 1 } (yükleniyor) ya da { faz: 'bekle'|'ucak'|'savas', canli, tutuk: zafer töreni / maç sonu }
   const S = C.SESLER, HAM = {}, son = {}, sira = [], K = { S: SEV, sayac: { soz: 0, arka: 0, red: 0 }, son: '', gecmis: [] }; let hz = null, fon = null, fonB = null, fonIs = false, yer = 0, konus = null, bit = -99, arT = 0, faz = '', fazT = 0;
-  const v = k => C.settings[k] ?? 1, coz = (ac, b) => new Promise((tm, ht) => { const p = ac.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); });
+  const v = k => sesV(C.settings, k), coz = (ac, b) => new Promise((tm, ht) => { const p = ac.decodeAudioData(b, tm, ht); p?.then?.(tm, ht); });
   // maç yüklenirken çağrılır: sıkıştırılmış dosyalar okunur (≈1 MB), konuşmalar ancak çalacağı an açılır; fon 16 kHz tek kanal açılır (≈9 MB)
   K.hazirla = () => hz ||= (async () => { await Promise.all([FON, ...ADLAR.map(a => 'tz_' + a)].map(async a => { try { HAM[a] = await C.sesDosya(a); } catch { /* bu ses olmadan sürer */ } })); C.paketBirak?.(); })();
   async function fonAc() { if (fonB || fonIs || !HAM[FON]) return; fonIs = true; const b = HAM[FON], O = window.OfflineAudioContext || window.webkitOfflineAudioContext; try { fonB = await coz(new O(1, HZ, HZ), b.slice(0)); } catch { try { fonB = await coz(S.AC, b.slice(0)); } catch { HAM[FON] = null; } } fonIs = false; if (!hz) fonB = null; }

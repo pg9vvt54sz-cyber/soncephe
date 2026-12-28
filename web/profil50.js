@@ -43,7 +43,7 @@ export function profil50Kur(C, X) {
   function raflar() { const p = kisi(); if (S.baska && D.bas?.vg) return []; const L = (vit()?.r || []).filter(gecer).slice(0, 4), tk = a => S.baska ? DS.DESEN[p.sd?.[a]] ? p.sd[a] : '' : X.takD(a);
     for (const a of [...new Set([p.weapon, p.weapon2, ...DS.SIRA.filter(a => tk(a)), 'M416', 'M24', 'AKM', 'M16', ...DS.SIRA])]) { if (L.length >= 4) break; if (a && alet(a) && !L.some(r => r.startsWith(a + '|'))) L.push(a + '|' + tk(a)); } return L; }
   const acikA = a => !ARACLAR[a].ozel || C.ozel() || !!prof.hk?.includes('a.' + a) || !window.SC_VPS;
-  function araclar() { const p = kisi(); if (S.baska && D.bas?.vg) return []; const L = [0, 1, 2].map(i => { const a = vit()?.a?.[i]; return a && ARAC_VAR.has(a) ? a : ''; }), al = s => { const a = SECILI(p.eq, s); return a && ARAC_VAR.has(a) && !L.includes(a) ? a : SINIFLAR[s].find(a => !L.includes(a) && (S.baska ? !ARACLAR[a].ozel : acikA(a))) || ''; };
+  function araclar() { const p = kisi(); if (S.baska && D.bas?.vg) return []; const L = [0, 1, 2].map(i => { const a = vit()?.a?.[i]; return a && ARAC_VAR.has(a) ? a : ''; }), al = s => { const a = SECILI(p.eq, s); return a && ARAC_VAR.has(a) && !L.includes(a) ? a : (SINIFLAR[s] || []).find(a => !L.includes(a) && (S.baska ? !ARACLAR[a].ozel : acikA(a))) || ''; };
     for (const [i, s] of [[0, 'spor'], [1, 'sedan'], [2, 'zirh']]) if (!L[i]) L[i] = al(s) || al('sedan') || al('taksi'); return L; }
   const dizi = () => ({ r: raflar(), a: araclar(), bm: bicak(kisi()) }), diz = () => sal()?.diz(dizi())?.catch?.(() => {});
   const cerN = () => Object.keys(KD.CERCEVE).filter(x => KD.cerAcik(x, prof)).length + (prof.cv || []).filter(KD.cerCoz).length;
@@ -81,7 +81,7 @@ ${B ? `<nav class="psDp">${[['begen', 'Beğen', IK.beg, '<u data-v="bg"></u>'], 
   // art arda seçimde yalnız son durum yollanır; sunucu reddederse onun bildiği vitrin geri gelir
   let kyt = null, kyB = null; async function kayit(V) { kyB = V; if (kyt) return; kyt = 1; try { while (kyB) { const v = kyB; kyB = null; const r = await N()?.sl({ is: 'vitrin', r: v.r, a: v.a }); if (!kyB && r && D.ben) D.ben.vit = r.vit; } } catch (e) { kyB = null; C.toast(e?.message || 'Vitrin kaydedilemedi'); cek(); } finally { kyt = null; } }
   function rafAc(r) { if (S.baska) return ac('incele', r); const [a] = r.split('|'), e = alet(a); S.duzen = false; S.sekme = 'muhimmat'; S.ara = ''; S.filtre = 'sahip'; if (a === 'Bicak') { S.kat = 'bicak'; S.sec = null; S.des = { ad: 'Bicak', tur: bicak(prof) }; } else if (a === 'Bomba' || a === 'Sis') { S.kat = a === 'Sis' ? 'sis' : 'bomba'; S.sec = S.des = null; } else { if (!e) return; S.kat = e.kat; S.sec = e; S.des = { ad: a }; } X.envanter(); }
-  const aracAc = a => { S.duzen = false; S.sec = S.des = null; S.sekme = S.kat = 'arac'; S.ara = ''; S.filtre = 'sahip'; S.gr = a; X.envanter(); };
+  const aracAc = a => { S.duzen = false; S.sec = S.des = null; S.sekme = S.kat = 'arac'; S.ara = ''; S.filtre = 'sahip'; S.gr = a; S.gs = Object.keys(SINIFLAR).find(s => SINIFLAR[s].includes(a)) || ''; X.envanter(); };
 
   // ---- düğmeler
   const IS = { geri: () => X.kapat(), kad: () => S.baska ? C.RUTBE.kart(S.baska.id) : X.kademeler('sezon'), rutbe: () => S.baska ? C.RUTBE.kart(S.baska.id) : X.kademeler('rutbe'), sira: () => X.kademeler('sira'), gec: () => { S.gAc = -1; X.gecmis(); },

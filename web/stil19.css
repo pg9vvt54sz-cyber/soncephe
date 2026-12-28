@@ -115,8 +115,7 @@ body.editing #bAct,body.editing #bChute,body.editing .mmInfo,body.editing #pick,
 #alarm{position:fixed;inset:0;pointer-events:none;z-index:6;display:none;box-shadow:inset 0 0 90px rgba(255,30,10,.75);animation:alrm .5s infinite alternate}#alarm.on{display:block}@keyframes alrm{to{opacity:.25}}
 #irt{position:fixed;right:calc(150px + var(--sar));top:50%;height:46%;transform:translateY(-50%);width:64px;display:none;z-index:6;pointer-events:none;color:#fff;font:700 13px/1 "Barlow Condensed",Oswald,sans-serif;text-shadow:0 1px 3px #000}#irt.on{display:block}
 #irt i{position:absolute;right:0;top:0;bottom:0;width:4px;background:linear-gradient(0deg,#57c96a 0 40%,#ffc94d 40% 100%);opacity:.85}#irt i::after{content:"";position:absolute;right:6px;bottom:calc(var(--y)*100%);border:6px solid transparent;border-left-color:#fff;transform:translateY(50%)}#irt b{position:absolute;right:18px;bottom:calc(var(--y)*100%);transform:translateY(50%);font-size:17px}#irt small{position:absolute;right:0;top:calc(100% + 6px);white-space:nowrap;font-size:13px}
-#izleP{position:fixed;left:0;right:0;bottom:calc(12px + var(--sab));display:none;align-items:flex-end;justify-content:space-between;padding:0 max(16px,var(--sar)) 0 max(16px,var(--sal));z-index:8}#izleP.on{display:flex}.izK{display:flex;gap:10px;align-items:center;background:rgba(12,14,17,.72);padding:8px 14px 8px 8px;min-width:210px}.izK>i{background:var(--r);color:#111;width:34px;height:34px;display:grid;place-items:center;font:800 22px/1 "Barlow Condensed",Oswald,sans-serif}.izK b{font:700 17px/1.1 "Barlow Condensed",Oswald,sans-serif;display:block}.izK small{opacity:.8;font-size:12px}.izK u{display:block;height:4px;background:rgba(255,255,255,.2);margin-top:4px;width:150px}.izK s{display:block;height:100%;background:#fff}
-.izD{display:flex;gap:6px}.izD button{min-height:40px;min-width:40px}.izD button[data-iz]{font:800 18px/1 "Barlow Condensed",Oswald,sans-serif;border-bottom:3px solid var(--r)}.izD .sel{background:var(--r)!important;color:#111!important}
+#izleP{position:fixed;inset:0;display:none;pointer-events:none;z-index:8}#izleP.on{display:block}
 body.izle #hud .tb,body.izle #hud .tc,body.izle #hud .tr,body.izle #joy,body.izle #altBar,body.izle #hud .ws,body.izle #hud .qs,body.izle #xh,body.izle #bAct,body.izle #pick,body.izle #shotRing{display:none!important}
 #geri.on~#msg,body:has(#geri.on) #msg{top:calc(118px + var(--sat))!important}
 /* uçak ve paraşütte savaş düğmeleri gizli */
@@ -195,7 +194,7 @@ input,textarea{-webkit-user-select:text!important;user-select:text!important;tou
 .dar .mmInfo em{display:none}@media (max-width:760px){.dar .compass{left:calc(50% + 24px)}}
 body:not(.gece):not(.editing) #bNvg:not(.on){display:none}
 .ws{opacity:1}.ws:not(.sel) .fm,.ws:not(.sel) .wp img,.ws:not(.sel) small{opacity:.75}.ws .wp,.qs{background:rgba(13,16,20,.5)}.ws .fm{background:rgba(13,16,20,.5)}
-#loadHata{display:none;gap:12px}#load.hata #loadHata{display:flex}#loadHata button{min-width:150px;height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(20,24,28,.8);color:#fff;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.04em}#loadHata #loadBtn{background:#e8b23a;color:#15120a;border-color:#e8b23a}#loadTxt{max-width:min(640px,86vw);text-align:center}
+#load.perde{z-index:9000}#loadHata{display:none;gap:12px}#load.hata #loadHata{display:flex}#loadHata button{min-width:150px;height:46px;border-radius:8px;border:1px solid rgba(255,255,255,.35);background:rgba(20,24,28,.8);color:#fff;font:700 16px 'Barlow Condensed',sans-serif;letter-spacing:.04em}#loadHata #loadBtn{background:#e8b23a;color:#15120a;border-color:#e8b23a}#loadTxt{max-width:min(640px,86vw);text-align:center}
 .ws.bos .fm,.ws.bos small{visibility:hidden}.ws.bos .wp::after{content:'Boş';position:absolute;inset:0;display:grid;place-items:center;font:600 13px 'Barlow Condensed',sans-serif;color:rgba(255,255,255,.55)}
 
 /* v22 hesap */
@@ -218,5 +217,4 @@ em.mik:before{content:"";display:inline-block;width:9px;height:9px;margin-right:
 
 
 .ms{padding:1px 4px 1px 3px;border-radius:4px;background:rgba(8,10,12,.5)}
-.izK .izB{display:block;font:800 11px/1.2 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.06em;color:#ff8d7a;font-style:normal}
 body.bmBak #topH{visibility:hidden}

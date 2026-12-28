@@ -51,3 +51,9 @@ Yeni klip yoktur. Bacaklar 106–111'in kliplerinden gelir; silah ve üst gövde
 - Sürünürken silahı taşıyan sağ dirsek yere basıp çekmez, gövdeyle ilerler; iki diz ve sol dirsek basar.
 - Ticari kullanıma açık, eksiksiz ve ücretsiz bir silahlı kayıt takımı bulunamadı. Bandai Namco veri kümesi ticari değildir, kullanılmadı.
 Denetim: `../../v112/sil112.cjs` a–g [silah], `silah112.cjs` 0–3 (14 silah), `oyun112.cjs` a–c (oyun içi, dokunuşla), `mac112.cjs` (iki oyuncu).
+
+## 115.0-1 – Aşama 12, 13, 14
+- **Ölüm (aliOlum.js):** projede zaten bulunan CMU kayıtları (`anim51klip.js`: Olum_Arka, Olum_Diz, Olum_Sag, Olum_Sol). Kaynak: Carnegie Mellon University Graphics Lab Motion Capture Database (mocap.cs.cmu.edu), ticari kullanım serbest. Yerdeyken vurulma kayıt değildir, hesaplanır.
+- **Nişan eğimi, eğilme, geri tepme, vurulma tepkisi (aliUst.js), şarjör ve silah değiştirme (aliSilah.js), bomba ve kaldırma (aliEl.js):** kayıt kullanılmadı; anahtar duruşlar ve el IK ile hesaplanır.
+- **Yaralı:** 109'un yatma ve sürünme kayıtları (kaynağı yukarıda).
+- Yeni dosya, hesap ya da ücretli içerik indirilmedi.

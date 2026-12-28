@@ -20,7 +20,7 @@ module.exports = ArenaMac => class AmbarMac extends ArenaMac {
   // masadan alma: eşya masada kalır, yalnız isteyen oyuncuya verilir
   masadan(u, id, yv) { const M = this.H.masa?.[+id.slice(1)]; if (!M || !u.al || this.afaz === 'son' || Math.hypot(M[1] - u.x, M[3] - u.z) > 6) return; const e = M[0], t = this.t; if (t - (u.masT ?? -9) < .12) return; u.masT = t; let n = 1;
     if (e[0] === 'w') { const g = e.slice(2); this.silahVer(u, g, yv, KAP[g]); u.son1 = g; } else if (e[0] === 'm' && e[1] === '_') { for (const g of TURDES[e.slice(2)] || [e.slice(2)]) u.mer[g] = KAP[g]; } else if (e === 'armor3') u.zirh = 100; else if (e.startsWith('helmet')) u.kask = { lvl: +e.slice(-1), dur: 100 }; else if (e === 'nade' || e === 'sis') { if (u.esya[e] >= 2) return; n = ++u.esya[e]; }
-    this.yolla(u, { k: 'masa', id, e, n }); this.can(u); }
+    u.srj = null; this.yolla(u, { k: 'masa', id, e, n }); this.can(u); }
   mesaj(u, m, now) { if (m.k === 'at' && !u.seyir) return this.cantadan(u, m); return super.mesaj(u, m, now); }
   // çantadan atma: masada bitmeyen eşya yere düşmez, yalnız eksilir; AWM tektir, yere düşer
   cantadan(u, m) { const e = m.e, k = typeof e === 'string' && u.al ? e : ''; if (k.startsWith('w_')) { const g = k.slice(2), y = u.uzun === g ? 'uzun' : u.uz2 === g ? 'uz2' : null; if (!y) return; const n = u.mer[g] ?? 0; u[y] = null; if (g === 'AWM') this.yereBirak(u, g, n); this.kirli = true; } else if (k === 'nade' || k === 'sis') { u.esya[k] = Math.max(0, u.esya[k] - Math.max(1, Math.min(9, m.n | 0))); this.can(u); } }
