@@ -21,9 +21,9 @@ function durumBak() { // bağlantı → maç/takım ve "süren maçı var mı" b
 function gonder() { if (O.length) { P.postMessage(O); O = []; } }
 
 const ISLE = {
-  gir([rid, L, mod, doldur, hr, id, yeniId, kat]) { if (L.some(q => bag.get(q.cid)?.mac)) return O.push([9, rid, 0]); let m = id ? S.L.find(q => q.id === id) : null; if (id ? !m?.yerVar(L.length) : false) return O.push([9, rid, 0]); if (!m) { S.bekKat = kat > 1 && kat <= 2 ? kat : 1; m = S.ac(mod, hr, yeniId); } m.kat(L.map(q => new Bag(q)), doldur); O.push([9, rid, m.id]); },
+  gir([rid, L, mod, doldur, hr, id, yeniId, kat]) { if (L.some(q => bag.get(q.cid)?.mac)) return O.push([9, rid, 0]); let m = id ? S.L.find(q => q.id === id) : null; if (id ? !m?.yerVar(L.length) : false) return O.push([9, rid, 0]); if (!m) { S.bekKat = kat > 1 && kat <= 2 ? kat : 1; m = S.ac(mod, hr, yeniId); } m.kat(L.map(q => new Bag(q)), doldur); m.hemen?.(); O.push([9, rid, m.id]); },
   // oda maçı (oda.js): takımlar hazır gelir, dışarıdan kimse giremez. G: [[takım no, [oyuncu…]]…]
-  oda([rid, G, mod, hr, id, ayar]) { if (G.some(([, L]) => L.some(q => bag.get(q.cid)?.mac))) return O.push([9, rid, 0]); const m = S.ac(mod, hr, id, ayar); for (const [tk, L] of G) m.kat(L.map(q => new Bag(q)), false, tk); O.push([9, rid, m.id]); },
+  oda([rid, G, mod, hr, id, ayar]) { if (G.some(([, L]) => L.some(q => bag.get(q.cid)?.mac))) return O.push([9, rid, 0]); const m = S.ac(mod, hr, id, ayar); for (const [tk, L] of G) m.kat(L.map(q => new Bag(q)), false, tk); m.hemen?.(); O.push([9, rid, m.id]); },
   bagla([rid, q, birak]) { const s = S.bul(q.gid); if (!s) return O.push([9, rid, 0]); if (s.u.conn) { const e = s.u.conn; if (e.cid !== q.cid) { bag.delete(e.cid); O.push([3, e.cid, null]); } } const b = new Bag(q); S.bagla(b, s); if (birak) s.m.ayril(s.u); else s.m.basla(s.u, 1); O.push([9, rid, s.m.id]); },
   // lobiden arkadaşının maçını izleme
   seyret([rid, q, gid, sNo]) { const s = S.bul(gid); if (!s || bag.get(q.cid)?.mac) return O.push([9, rid, 0]); const e = bag.get(q.cid); if (e?.sey) e.seyMac.seyBirak(e.sey); if (s.m.faz === 'bekle') return O.push([9, rid, 2]); const b = new Bag(q); b.sNo = sNo; if (!s.m.seyret(b, s.u)) { bag.delete(q.cid); return O.push([9, rid, 0]); } O.push([9, rid, 1]); },

@@ -40,6 +40,8 @@ export class Giris {
     this.deneme = []; const n0 = C.loot.length; for (const [s, x, z] of this.masa) if (C.ASSETS[s]) C.spawnLoot('w_' + s, x, z, .82); for (const l of C.loot.slice(n0)) { l.deneme = 1; l.m.userData.halka && (l.m.userData.halka.visible = false); } }
   // süren maça dönüş: uçak bölümü bittiyse doğrudan şehre
   atlaGec() { this.bitirBekle(); this.C.el('geri').classList.remove('on'); this.C.el('karart').style.opacity = 0; this.faz = 'savas'; }
+  // (145) uçaksız harita (Çanakkale): bekleme alanı ve uçak kurulmaz, oyuncu doğrudan haritadaki yerindedir
+  yerde() { const C = this.C; this.r = null; this.uk = null; this.hedef = null; this.iste = false; this.tut = false; this.faz = 'savas'; this.t0 = performance.now(); if (this.g) this.g.visible = false; C.worldGroup.visible = true; C.el('geri').classList.remove('on', 'uc'); C.el('karart').style.opacity = 0; C.birak(); }
   // maça ait eşyalar beklerken görünmez/alınmaz: updateLoot yalnız deneme eşyalarına bakar
   bitirBekle() { const C = this.C; for (let i = C.loot.length - 1; i >= 0; i--) if (C.loot[i].deneme) { C.lootSil(C.loot[i]); C.loot.splice(i, 1); } this.g.visible = false; C.worldGroup.visible = true; for (const u of C.units.bots) u.rig.root.visible = true; C.birak(); }
   ucakKur() { const C = this.C, [x, z, y] = this.r, d = this.yon = v(Math.sin(y), 0, Math.cos(y)); this.J = v(x, this.irt || IRTIFA, z); this.uc = C.normalized('NakliyeUcagi'); this.uc.rotation.order = 'YXZ'; desenUygula(this.uc, this.ds); C.havadan?.(); this.kamHazir = false; C.scene.add(this.uc); this.sesU = C.loop('ucak_motor', 1);

@@ -74,7 +74,7 @@
   function bagla() { if (bitti || ws && ws.readyState < 2) return; var bu;
     try { bu = ws = ISCI ? new IsciWs(url) : new WebSocket(url); } catch (e) { return retry(); }
     ws.binaryType = 'arraybuffer'; clearTimeout(kurT); kurN++; kurT = setTimeout(function () { if (bu !== ws || connected) return; if (bu.isci && bu.readyState === 0 && ISCI) { try { ISCI.terminate(); } catch (e) {} ISCI = null; isciBu = null; bu.readyState = 3; } /* (132) iş parçacığı yanıt vermiyorsa (telefon uykudan döndü) sıradaki deneme doğrudan bağlanır */ kop(); }, Math.min(6000 + 3000 * (kurN - 1), 15000)); // kurulamayan ya da karşılanmayan bağlantıda takılıp kalma
-    ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 8, kisi: kisi || undefined }); };
+    ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 9, kisi: kisi || undefined }); };
     ws.onmessage = function (ev) {
       if (bu !== ws) return; sonGel = performance.now(); if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q[0] === 2) { if (macDin) macDin.ikili(ev.data); } else if (q[0] === 1 && q.length > 10 && window.SC_SES.al) window.SC_SES.al(String.fromCharCode.apply(null, q.subarray(1, 10)), q.slice(10)); return; }
       var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
