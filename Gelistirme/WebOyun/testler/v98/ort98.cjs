@@ -1,6 +1,6 @@
 // ortak: tarayıcıyı açar, karakteri seçer, verilen haritaya girer, yere iner. kur({port,kar,harita,en,boy}) → {b,p,cdp,hata()}
 const { chromium } = require('playwright');
-exports.kur = async ({ port, kar = 'Ali', harita = 'egitim', en = 480, boy = 240, once, ek = "" }) => {
+exports.kur = async ({ port, kar = 'Ali', harita = 'egitim', en = 480, boy = 240, once, ek = "" }) => { kar = process.env.KAR132 || kar; /* (132) aynı test başka karakterle */
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   const p = await (await b.newContext({ viewport: { width: en, height: boy }, hasTouch: true, serviceWorkers: 'block' })).newPage(); let h = 0;
   p.on('pageerror', e => h++ < 6 && console.log('HATA', e.stack.slice(0, 500)));
