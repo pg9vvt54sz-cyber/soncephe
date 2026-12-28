@@ -16,8 +16,8 @@ uv=lambda P:suv(px(P))
 def atlas(ref,yol):
     from PIL import Image; from scipy import ndimage as nd
     a=np.asarray(Image.open(ref+'/sac.png').convert('RGB')).astype(float); r,g,b=a[...,0],a[...,1],a[...,2]; Yy,Xx=np.mgrid[:a.shape[0],:a.shape[1]]; ku=(Xx>475)&(Xx<760)&(Yy>18)&(Yy<560)
-    tk=ku&((r-b>16)|(r-g>72)); tk=nd.binary_dilation(tk,iterations=4)&ku; doldur=lambda m:a[tuple(nd.distance_transform_edt(~m,return_distances=False,return_indices=True))]
-    kafa=(Xx>585)&(Xx<1000)&(Yy>60)&(Yy<540); sac=(((a.max(2)>118)&(g>66))|(kafa&(a.max(2)>78)&(g>46)))&(b<r*1.02)&~tk; sac=nd.binary_erosion(nd.binary_opening(sac,iterations=2),iterations=2); A=doldur(sac); bl=np.stack([nd.gaussian_filter(A[...,i],5) for i in range(3)],2); u=nd.gaussian_filter((~sac).astype(float),3)[...,None]; A=A*(1-u)+bl*u
+    tk=ku&((r-b>np.maximum(24,r*.15))|(r-g>78)); tk=nd.binary_dilation(nd.binary_opening(tk),iterations=5)&ku; doldur=lambda m:a[tuple(nd.distance_transform_edt(~m,return_distances=False,return_indices=True))]
+    kafa=(Xx>585)&(Xx<1000)&(Yy>60)&(Yy<540); sac=(((a.max(2)>118)&(g>66))|(kafa&(a.max(2)>78)&(g>46)))&(b<r*np.where(kafa,1.16,1.0))&~tk; dis_=nd.distance_transform_edt(nd.binary_closing((a.max(2)>100),iterations=6)); sac&=(dis_>np.where(kafa,3,16)); sac=nd.binary_erosion(nd.binary_opening(sac,iterations=2),iterations=2); A=doldur(sac); kap=np.interp(Yy,[430,620,900],[.86,.74,.42]); A[...,1]=np.maximum(A[...,1],A[...,0]*kap); A[...,2]=np.minimum(A[...,2],A[...,0]*np.interp(Yy,[430,640,900],[1.0,.89,.82])); bl=np.stack([nd.gaussian_filter(A[...,i],5) for i in range(3)],2); u=nd.gaussian_filter((~sac).astype(float),3)[...,None]; A=A*(1-u)+bl*u
     tm=ku&((r-b>10)&(a.max(2)>105)|((r-g>60)&(r>130))); B=doldur(nd.binary_erosion(tm)); O=np.zeros((AH,AW,3)); O[:,:970]=A[10:1250,130:1100]; O[:,970:]=B[10:1250,486:746]
     O=Image.fromarray(O.astype(np.uint8)).resize((1024,1032),Image.LANCZOS); O.save(yol,quality=90,method=6); print('doku',os.path.getsize(yol)//1024,'KB')
 def tutam(s,Y,w,kal=.3,n=5,ton=.5,sal=None,t0=0.,t1=1.,yuk=None,uc=.12,u0=0.,serit=False):
@@ -67,7 +67,7 @@ def ciz(ayr=2):
     kat=[(1.,0,1.),(-1.,0,1.),(.45,14,1.15),(-.45,-14,1.15)]+([(.75,26,.9),(-.75,-24,.9),(0,6,1.3)] if ayr>1 else []); i=0
     for kx,dp,kw in kat:
         for _,w,Q in KUY:
-            i+=1; q=crom(np.array(Q,float)+[0,0],m); t=np.linspace(0,1,m); q=q+np.c_[dp*sin(t*pi)*1.6+rs.uniform(-10,10)*t*(abs(kx)<1),rs.uniform(-24,14)*t*(abs(kx)<1)]; o=np.clip((q[:,0]-orta(q[:,1]))/np.maximum(yar(q[:,1]),20),-1,1); X=kx*(.012+.058*ss(0,.25,t)*np.sqrt(1-.86*o**2)*np.interp(q[:,1],[0,600,1000,1240],[1,.95,.62,.2]))+.004*sin(t*7+i); Y=np.array([pz(a,b,x) for (a,b),x in zip(q,X)]); dis=nrm(np.c_[np.sign(kx or 1)*np.sqrt(1.05-o**2),0*o,o*.9]); tutam(s,Y,w*K_*kw*[1.5,1.2,1.][ayr],.45,n,ton=.5,yuk=dis,uc=.06,u0=rs.random(),sal=sal(i),serit=True)
+            i+=1; q=crom(np.array(Q,float)+[0,0],m); t=np.linspace(0,1,m); q=q+np.c_[dp*sin(t*pi)*1.6+rs.uniform(-10,10)*t*(abs(kx)<1),rs.uniform(-24,14)*t*(abs(kx)<1)]; o=np.clip((q[:,0]-orta(q[:,1]))/np.maximum(yar(q[:,1]),20),-1,1); X=kx*(.010+.046*ss(0,.42,t)*np.sqrt(1-.86*o**2)*np.interp(q[:,1],[0,600,1000,1240],[1,1.,.62,.15]))+.012*t*sin(t*8+i*.9)*(abs(kx)<1)+.004*sin(t*7+i); Y=np.array([pz(a,b,x) for (a,b),x in zip(q,X)]); dis=nrm(np.c_[np.sign(kx or 1)*np.sqrt(1.05-o**2),0*o,o*.9]); tutam(s,Y,w*K_*kw*[1.5,1.2,1.][ayr],.45,n,ton=.5,yuk=dis,uc=.06,u0=rs.random(),sal=sal(i),serit=True)
     # savruk ince teller
     for j in range([0,6,18][ayr]): Q=np.array(KUY[j%11][2],float); q=crom(Q+rs.uniform(-28,28,2)*np.linspace(.2,1,len(Q))[:,None],16); t=np.linspace(0,1,16); X=rs.uniform(-1,1)*.075*ss(0,.3,t)*np.interp(t,[0,.8,1],[1,.8,.5]); Y=np.array([pz(a,b,x) for (a,b),x in zip(q,X)]); P,T,_=boru(Y,.0013*(1-t*.8),3); s.ekle(P,T,G2,MS,aci=80,sal=sal(j)(P,0)); s.dokula2(uv,len(s.P)-1)
     # alın ve şakak perçemleri (iki yanda)

@@ -50,7 +50,9 @@ class Mod:
             g=Fs[a:b]
             if b-a==1 or A[g[0]]==0: N[o[a:b]]=fn[g]; continue
             d=fn[g]@fn[g].T>cos(np.radians(A[g]))[:,None]-1e-6; N[o[a:b]]=d@f[g]
-        N=nrm(N); t=T.reshape(-1); Z=np.c_[np.round(P[t]*2e5),np.round(N*120),np.round(C[t]*255),np.round(M[t]*255),np.round(S_[t]*255),np.round(U[t]*8192)].astype(np.int64)
+        N=nrm(N); t=T.reshape(-1)
+        for i,no in getattr(s,'NO',{}).items(): a,b=s.parca[i]; k=(t>=a)&(t<b); N[k]=no[t[k]-a]   # elle verilen normal (tüy tutamı bastığı yüzey gibi ışık alır)
+        Z=np.c_[np.round(P[t]*2e5),np.round(N*120),np.round(C[t]*255),np.round(M[t]*255),np.round(S_[t]*255),np.round(U[t]*8192)].astype(np.int64)
         _,ilk,ti=np.unique(Z,axis=0,return_index=True,return_inverse=True); ti=ti.reshape(-1,3); return P[t][ilk],N[ilk],C[t][ilk],M[t][ilk],S_[t][ilk],U[t][ilk],ti
 # ---- eğriler
 def crom(Q,n,kapali=False):
@@ -173,8 +175,9 @@ def sade(P,O,T,L):
     """meshoptimizer ile azalan üçgen listeleri. O: köşe öznitelikleri (n×k). L: [(oran, hata)]"""
     with tempfile.TemporaryDirectory() as d:
         P.astype('<f4').tofile(d+'/p'); O.astype('<f4').tofile(d+'/o'); T.astype('<u4').tofile(d+'/t'); json.dump(dict(n=len(P),k=O.shape[1],L=L),open(d+'/j','w')); subprocess.run(['node',BURA+'/kademe.mjs',d],check=True); return [np.fromfile(f'{d}/c{i}','<u4').reshape(-1,3) for i in range(len(L))]
-def yaz(s,yol,L=((.45,.004),(.18,.02),(.07,.06)),bilgi=None,uv=False):
-    P,N,C,M,S_,U,T=s.normal(); O=np.c_[N*.25,C*.5,M*.3]+0; LL=[T]+(sade(P,O,T,[list(x) for x in L]) if L else [])
+def yaz(s,yol,L=((.45,.004),(.18,.02),(.07,.06)),bilgi=None,uv=False,ilk=True):
+    """ilk=False: ham (çok sık) ağ yazılmaz, yalnız sadeleştirilmiş düzeyler"""
+    P,N,C,M,S_,U,T=s.normal(); O=np.c_[N*.25,C*.5,M*.3]+0; LL=([T] if ilk else [])+(sade(P,O,T,[list(x) for x in L]) if L else [])
     # köşeler ilk kullanım sırasına dizilir (önbellek)
     o=np.concatenate([t.reshape(-1) for t in LL]); _,ilk=np.unique(o,return_index=True); sira=o[np.sort(ilk)]; yeni=np.full(len(P),-1); yeni[sira]=np.arange(len(sira)); P,N,C,M,S_,U=[a[sira] for a in(P,N,C,M,S_,U)]; LL=[yeni[t] for t in LL]
     lo=P.min(0); en=np.maximum(np.ptp(P,0),1e-6); b=b''; h=dict(n=len(P),lo=lo.round(6).tolist(),en=en.round(6).tolist(),d=[],**(bilgi or {}))
@@ -222,6 +225,24 @@ class Res:
                 if getattr(s,'tek',{}).get(i): continue
                 P=m.P[i].copy(); P[:,0]=2*ayna_x-P[:,0]; o.P.append(P); o.C.append(m.C[i]); o.M.append(m.M[i]); o.S.append(m.S[i]); o.U.append(m.U[i]); o.T.append((m.T[i]-m.parca[i][0])[:,::-1]+o.n); o.A.append(m.A[i]); o.parca.append((o.n,o.n+len(P))); o.n+=len(P)
             for i in range(len(o.P)): a=m.n; m.P.append(o.P[i]); m.C.append(o.C[i]); m.M.append(o.M[i]); m.S.append(o.S[i]); m.U.append(o.U[i]); m.T.append(o.T[i]-o.parca[i][0]+a); m.A.append(o.A[i]); m.parca.append((a,a+len(o.P[i]))); m.n+=len(o.P[i])
-        q=np.array([[0,0,0],[1,0,0],[0,1,0],[0,0,1.]]); w=yer(q); d=np.linalg.det(w[1:]-w[0]); m.P=[yer(p) for p in m.P]
+        q=np.array([[0,0,0],[1,0,0],[0,1,0],[0,0,1.]]); w=yer(q); d=np.linalg.det(w[1:]-w[0]); m.NO={i:nrm(yer(m.P[i]+n)-yer(m.P[i])) for i,n in getattr(s,'no',{}).items()}; m.P=[yer(p) for p in m.P]
         if d<0: m.T=[t[:,::-1] for t in m.T]
         m.T=[t[:,::-1] for t in m.T]; return m
+def kabart(m,H,adim=3.,merkez=None,arka=1.):
+    """silueti maskeden alınan kapalı hacim. m: bool maske (y,x), H: yarı kalınlık haritası (piksel birimi, kenarda 0'a iner), merkez: orta yüzeyin z kayması. Kenar köşeleri siluete tam oturur.
+    döner: P (x,y,z piksel; +z izleyene), T, yuz (köşe öndeyse 1, arkadaysa -1, kenarda 0)"""
+    from scipy import ndimage as nd
+    sd=nd.gaussian_filter(nd.distance_transform_edt(m)-nd.distance_transform_edt(~m),.7); gy,gx=np.gradient(sd); h,w=m.shape; ny,nx=int(h/adim),int(w/adim); Y,X=np.mgrid[:ny,:nx]*adim; al=lambda a,y,x:nd.map_coordinates(a,[y,x],order=1,mode='nearest'); s=al(sd,Y,X)
+    kose=np.stack([s[:-1,:-1],s[:-1,1:],s[1:,1:],s[1:,:-1]],-1); iyi=(kose>-.62*adim).all(-1)&((kose>0).sum(-1)>=2); id_=np.arange(ny*nx).reshape(ny,nx); q=np.stack([id_[:-1,:-1],id_[:-1,1:],id_[1:,1:],id_[1:,:-1]],-1)[iyi]
+    k=np.unique(q); yeni=np.full(ny*nx,-1); yeni[k]=np.arange(len(k)); q=yeni[q]; p=np.stack([X.reshape(-1)[k],Y.reshape(-1)[k]],1).astype(float)
+    # sınır köşeleri: yalnız bir hücre kenarında geçen köşeler siluete oturur
+    e=np.sort(np.concatenate([q[:,[0,1]],q[:,[1,2]],q[:,[2,3]],q[:,[3,0]]]),1); eb,say=np.unique(e,axis=0,return_counts=True); sin_=np.zeros(len(k),bool); sin_[eb[say==1].reshape(-1)]=1
+    for _ in range(4):
+        d=al(sd,p[sin_,1],p[sin_,0]); g=np.stack([al(gx,p[sin_,1],p[sin_,0]),al(gy,p[sin_,1],p[sin_,0])],1); g/=np.maximum(np.linalg.norm(g,axis=1,keepdims=True),.3); p[sin_]-=np.clip(d,-adim,adim)[:,None]*g*.8
+    z=al(H,p[:,1],p[:,0]); z[sin_]=0; mz=al(merkez,p[:,1],p[:,0]) if merkez is not None else np.zeros(len(p)); n=len(p); a2=np.where(sin_,np.arange(n),np.arange(n)+n); P=np.concatenate([np.c_[p,mz+z],np.c_[p,mz-z*arka]]); T1=np.concatenate([q[:,[0,1,2]],q[:,[0,2,3]]]); T2=a2[T1][:,::-1]; T=np.concatenate([T1,T2]); kl=np.unique(T); yy=np.full(2*n,-1); yy[kl]=np.arange(len(kl)); return P[kl],yy[T],np.r_[np.where(sin_,0,1),-np.ones(n)][kl]
+def yerelyari(m,k=3):
+    """her pikselde, içinde bulunduğu parçanın yarı genişliği (ince kıvrımlar ince, gövde kalın)"""
+    from scipy import ndimage as nd
+    d=nd.distance_transform_edt(m); o=d.copy()
+    for r in(2,3,5,8,13,21,34,50): yy,xx=np.mgrid[-r:r+1,-r:r+1]; c=nd.binary_dilation(d>=r,structure=(xx*xx+yy*yy)<=r*r) if r<9 else nd.distance_transform_edt(~(d>=r))<=r; o=np.where(c&m,np.maximum(o,r),o)
+    return nd.gaussian_filter(o,2)*m,d
