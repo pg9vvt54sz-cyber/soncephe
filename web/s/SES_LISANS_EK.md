@@ -163,6 +163,21 @@ Bütün kaynaklar aynı kitaplıktan (The Free Firearm Sound Library, CC0 1.0; B
 | ates_groza, _2, _3 | AK-47 / C_25, C_28 (hız 0,90) |
 | ates_awm, _2 | Springfield 1917 / B_24, Tikka T3 / W_26, W_28 (hız 0,84–0,86) |
 
+## Araç motorları ve çarpma (sürüm 145)
+
+`motor_araba*`, `motor_spor*`, `motor_moto*`, `motor_agir*`: devir devir gerçek motor kayıtları; perdesi sabitlenip döngü yapıldı. `yol_ses`, `turbo`, `turbo_agir`, `araba_gaz` ve sürüm 55'in motor döngüleri kaldırıldı (`motor_sipertankimg` durur). Hepsi CC0, freesound.org:
+
+| Dosya | Kayıt | Yapan | No |
+|---|---|---|---|
+| motor_araba0-3 | Peugeot 404 injection | Sadiquecat | 647561 |
+| motor_spor0 | Aston Martin Rapide | Paul368 | 320096 |
+| motor_spor1-3 | Mini Cooper S contact recording | TheLittleCrow | 669623 |
+| motor_moto0-2 | Suzuki GS500E | ralfengels | 791988 |
+| motor_agir0 | Diesel Start-Idle-Revs | DAVESTALKER | 443319 |
+| motor_agir1-2 | truck large diesel | kyles | 405086 |
+| carpma | car crash long 1 | Logicogonist | 807437 |
+| carpma_arac | Car Crash (with Glass) | magnuswaker | 592388 |
+
 ## Araç motorları (sürüm 55)
 
 `motor_*.mp3`: her aracın kendi döngüsü. Aşağıdaki gerçek motor kayıtlarından kesildi; perde, süzgeç ve doygunluk ayarı araca göre değiştirildi, baş ve son kusursuz döngü olacak biçimde birleştirildi.

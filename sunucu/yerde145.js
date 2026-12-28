@@ -1,0 +1,45 @@
+// SON CEPHE – Çanakkale'de maça yerden başlama (sürüm 145): bekleme alanı ve uçak yok. "Başla"ya basan doğrudan haritadadır; her takım rasgele bir bölgede yan yana doğar.
+// Ateşkes: maçın ilk ATES sn'sinde kimse kimseyi yaralayamaz. Telefonu geç açılan ya da maça sonradan katılan oyuncu, oyuna girdiği andan sonra en az KORU sn korunur.
+// Sonradan katılma: ilk GEC sn içinde gelen parti, uzaktaki botların yerine geçer (toplam kişi değişmez) ya da "eksikleri tamamla" açık bir takıma girer.
+'use strict';
+const C55 = require('./can55.js'), SS = require('./malzeme52.js');
+const say = (v, y) => v != null && v !== '' && Number.isFinite(+v) ? +v : y, ATES = say(process.env.ATES_SN, 60), KORU = Math.min(45, ATES), GEC = say(process.env.GEC_SN, 240), YUK = 150; // YUK: oyunu hiç açılmayan oyuncu en çok bu kadar korunur
+const rnd = (a, b) => a + Math.random() * (b - a), y2 = v => Math.round(v * 100) / 100;
+const acik = hr => hr === 'canakkale';
+
+// ---- doğuş yeri
+const silahSay = (M, x, z, r = 75) => { let n = 0; for (const l of M.ganimet.yakin(x, z, r)) if (l.kind[0] === 'w' && l.kind !== 'w_Fuzeatar' && Math.hypot(l.x - x, l.z - z) < r) n++; return n; };
+// ayakta durulacak açık yer: kara, yürünür, üstü açık (evin içi, çadır, tünel değil)
+function acikYer(M, x, z, r) { const H = M.H, p = H.yakinBos(x, z, r); if (!p || Math.abs(p.x) > H.X - 40 || Math.abs(p.z) > H.Z - 40 || H.suda(p.x, p.z) || H.sinir && H.sinir(p.x, p.z) > -12 /* haritanın sınırına yakın */) return null; const y = H.yer(p.x, p.z); return H.zemin(p.x, p.z, y + 60) - y < .5 && !H.yuksekSay(p.x, p.z, 1.4).size && !H.dolu(p.x, p.z, .4) ? { x: p.x, z: p.z, y } : null; }
+// rasgele bölge: yakınında silah olan, öteki takımlara uzak bir yer. uzak: takımlar arası en az uzaklık (yer kalmazsa azalır). yakin: varsa uygunların buna en yakını (revirden çıkan). tk: uzaklığı aranmayan takım (kendi arkadaşları)
+function bolge(M, uzak = 280, yakin = null, tk = -1) { const H = M.H, D = M.blD, b = D && D.var_ ? D : null, K = M.kale, N = H.evNokta, L = M.birim.filter(u => u.al && u.durum === 3 && u.tk !== tk), kb = M.kirmizi?.z; let en = null, ep = -1e9, sec = null, sd = 1e9, n = 0;
+  for (let i = 0; i < 320; i++) { if (i && i % 45 === 0) uzak *= .8; const q = N[Math.random() * N.length | 0], p = acikYer(M, q[0] + rnd(-22, 22), q[2] + rnd(-22, 22), 12); if (!p) continue;
+    if (b && (Math.hypot(p.x - b.hx, p.z - b.hz) > b.hr * .85 || Math.hypot(p.x - b.x, p.z - b.z) > b.r - 15) || K && Math.hypot(p.x - K.V.x, p.z - K.V.z) < K.R + 70 || kb && Math.hypot(p.x - kb.x, p.z - kb.z) < kb.r + 25) continue;
+    let d = 1e9; for (const u of L) { const k = Math.hypot(u.x - p.x, u.z - p.z); if (k < d) d = k; } const s = silahSay(M, p.x, p.z), pu = Math.min(d, 300) + Math.min(s, 3) * 40; if (pu > ep) { ep = pu; en = p; } if (d < uzak || s < 2) continue; if (!yakin) return p; const k = Math.hypot(p.x - yakin.x, p.z - yakin.z); if (k < sd) { sd = k; sec = p; } if (++n >= 14) break; }
+  return sec || en || (() => { const [x, z] = H.inis?.[Math.random() * H.inis.length | 0] || [0, 0], p = H.yakinBos(x, z, 20) || { x, z }; return { ...p, y: H.yer(p.x, p.z) }; })(); }
+// takımı p'nin çevresine yan yana koyar; gerçek oyuncu en yakın silaha bakar. L: konacak kişiler
+function koy(M, L, p) { const T = M.takim[L[0].tk], D = T.uye.filter(q => !L.includes(q) && q.al && q.durum === 3).map(q => [q.x, q.z]), a0 = rnd(0, 6.283); L.forEach((u, i) => { let k = null; for (let j = 0; j < 160 && !k; j++) { const a = a0 + i * 1.571 + j * .7, r = j < 8 ? 2.3 : rnd(2, j < 40 ? 6 : 11), q = acikYer(M, p.x + Math.cos(a) * r, p.z + Math.sin(a) * r, 3); if (q && Math.abs(q.y - p.y) < (j < 40 ? 1.8 : 5) && !D.some(d => Math.hypot(d[0] - q.x, d[1] - q.z) < 1.3)) k = q; } k ||= D.some(d => Math.hypot(d[0] - p.x, d[1] - p.z) < .5) ? { x: p.x + Math.cos(i * 1.571) * .7, z: p.z + Math.sin(i * 1.571) * .7, y: M.H.yer(p.x + Math.cos(i * 1.571) * .7, p.z + Math.sin(i * 1.571) * .7) } : p; D.push([k.x, k.z]);
+    u.x = u.ix = k.x; u.z = u.iz = k.z; u.y = k.y; u.durum = 3; u.hak = 40; u.gec.length = 0; if (u.bot) { u.tx = k.x; u.tz = k.z; return; } let s = null, e = 90; for (const l of M.ganimet.yakin(k.x, k.z, 90)) if (l.kind[0] === 'w') { const d = Math.hypot(l.x - k.x, l.z - k.z); if (d < e && d > 2) { e = d; s = l; } } u.yaw = s ? Math.atan2(k.x - s.x, k.z - s.z) : rnd(0, 6.28); }); }
+// maç başı: önce gerçek oyuncuların takımları, sonra botlar
+function yerlestir(M) { M.ates = ATES; for (const u of M.gercek) hazirla(M, u); for (const T of M.takim) if (T.uye.length) koy(M, T.uye, bolge(M, M.takim.length > 30 ? 170 : 280)); }
+const hazirla = (M, u) => { u.kor = M.t + YUK; u.geldi = 0; u.katT = M.t; };
+
+// ---- ateşkes
+const korumali = (M, u) => M.t < M.ates || !u.bot && M.t < (u.kor || 0);
+// hasar işlenmeden sorulur: korunan yaralanmaz, korunan başkasını da yaralayamaz. Düşme ve bölge dışı hasarı sürer
+function korur(M, u, by, tur) { if (tur === 'dusme' || tur === 'bolge' || tur === 'terk') return false; if (korumali(M, u)) { if (by && by !== u && !by.bot && by.conn && M.t - (by.atkT || -9) > 4 && !M.dost(by, u)) { by.atkT = M.t; M.yolla(by, { k: 'atk', r: korumali(M, by) ? 0 : 1 }); } return true; } if (by && by !== u && by.tk != null && korumali(M, by)) { if (!by.bot && M.t - (by.atkT || -9) > 4) { by.atkT = M.t; M.yolla(by, { k: 'atk', r: 0 }); } return true; } return false; }
+const aracKorur = (M, a, by) => M.t < M.ates || a.kol.some(u => u && !u.bot && korumali(M, u)) || !!by && by.tk != null && korumali(M, by);
+const ates = (M, u) => { const s = Math.max(M.ates, u.kor || 0) - M.t; M.yolla(u, { k: 'ats', s: s > 0 && u.al ? y2(s) : 0, g: M.t < M.ates ? 1 : 0 }); }; // s: kalan koruma, g: herkes için ateşkes sürüyor
+// oyuncunun ilk konum paketi: ekranı açıldı, koruma süresi buradan işler
+function geldi(M, u) { u.geldi = 1; u.kor = Math.max(M.ates, M.t + KORU); ates(M, u); }
+
+// ---- süren maça katılma
+const uzakBot = M => M.birim.filter(b => b.bot && b.al && !b.dn && !b.bos && b.vh < 0 && !(M.gercek.some(u => u.al && Math.hypot(u.x - b.x, u.z - b.z) < 230)) && !M.kale?.taraf.has(b.tk));
+const takimBul = (M, n) => M.takim.find(t => t.doldur && !t.bitti && t.uye.length + n <= M.boy && t.uye.some(u => !u.bot && u.al && !u.dn && u.conn));
+const yerVar = (M, n) => !M.ozel && !M.bitti && !M.kazT && M.t < GEC && M.gercek.length + n <= M.KISI && M.takim.length < 200 && uzakBot(M).length >= n + 4;
+// botun yerini boşaltır; numarası yeni oyuncuya geçer. Takımında kimse kalmazsa o takım sessizce kapanır
+function botAl(M, n) { const S = uzakBot(M).sort((a, b) => M.takim[a.tk].uye.length - M.takim[b.tk].uye.length || a.tk - b.tk).slice(0, n); for (const b of S) { b.al = 0; b.bos = 1; b.hedef = b.git = b.yol = null; const T = M.takim[b.tk]; T.uye = T.uye.filter(q => q !== b); if (!T.uye.length) T.bitti = true; else for (const q of T.uye) if (q.lider === b) q.lider = T.uye[0]; for (const q of M.birim) if (q.hedef === b) { q.hedef = null; q.hal = 'devriye'; } if (M.silahSahip) for (const [k, v] of M.silahSahip) if (v === b) M.silahSahip.delete(k); } return S.map(b => b.i); }
+function katil(M, P, doldur) { let T = doldur && P.length < M.boy ? takimBul(M, P.length) : null; const eski = T ? T.uye.filter(u => u.al && !u.bot) : [], no = botAl(M, P.length); if (!T) { T = { id: M.takim.length, uye: [], doldur: false, bitti: false }; M.takim.push(T); } T.doldur = !!doldur;
+  const L = P.map((c, j) => M.oyuncu(c, T, no[j])); for (const u of L) { M.donat(u); hazirla(M, u); for (const q of M.alici) q.bes.delete(u.i); } M.gercekBas = M.gercek.length; const h = eski.find(u => !u.dn && u.durum === 3 && u.vh < 0) || eski[0]; SS.verKisi(M, L); C55.katil(M, T, L); koy(M, L, h && acikYer(M, h.x, h.z, 12) || bolge(M, 200));
+  for (const u of L) M.basla(u); const K = L.map(u => M.kart(u)); for (const u of M.alici) if (!L.includes(u) && u.conn) M.yolla(u, { k: 'kisi', L: K, c55: C55.roller(T), uye: u.tk === T.id ? M.uyeler(T) : undefined }); M.S.C.basladi?.(M); M.sayim(); M.takimBilgi(); M.S.gunluk(`maç ${M.id} sürerken ${L.length} oyuncu katıldı (${Math.round(M.t)}. sn), takım ${T.id}`); }
+module.exports = { ATES, KORU, GEC, acik, bolge, koy, acikYer, silahSay, yerlestir, korumali, korur, aracKorur, ates, geldi, yerVar, takimBul, katil };

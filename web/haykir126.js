@@ -3,7 +3,7 @@
 import { sesV } from './sesler.js';
 // tür: [ses dosyaları, ekrandaki söz, önem, aynı tür için en az bekleme sn, yanındaki askerden mi gelir]
 export const SOZ138 = {
-  kazamiz: [['hk_kazamiz'], 'Kazamız mübarek olsun kardaşlarım!', 10, 60, 0], // uçağa binince bir kez
+  kazamiz: [['hk_kazamiz'], 'Kazamız mübarek olsun kardaşlarım!', 10, 60, 0], // maç başında bir kez (uçaklı haritada uçağa binince)
   yardim: [['hk_yardim'], 'Yardım et, yardım et!', 9, 3, 0], vuruldum: [['hk_vuruldum'], 'Ah, vuruldum!', 8, 10, 0],
   hava: [['hk_hava'], 'Dikkat, hava saldırısı!', 7, 30, 1], bomba: [['hk_bomba'], 'Dikkat, bomba!', 7, 6, 1], siper: [['hk_siper'], 'Siperlere gir!', 6, 9, 1], yat: [['hk_yat'], 'Yere yat!', 6, 9, 1],
   bayilt: [['hk_bayilt'], 'Düşman vuruldu!', 5.5, 2, 0],
