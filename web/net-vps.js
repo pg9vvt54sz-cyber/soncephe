@@ -41,7 +41,8 @@
     kod: function (sifre) { return taze().then(function () { return cagir('kod', { et: et, sifre: sifre }); }); },
     cikis: function () { return (inApp ? KASA.al() : Promise.resolve(null)).then(function (yt) { return cagir('cikis', { et: et, yt: yt || undefined }, 8000); }).then(function () { bitti = true; et = null; try { ws && ws.close(); } catch (e) {} return KASA.sil(); }).then(HS.temizle); },
     temizle: function () { try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('sc_') === 0 && ['sc_sunucu', 'sc_kurulu', 'sc_girdi', 'sc_sonAd'].indexOf(k) < 0) localStorage.removeItem(k); }); } catch (e) {} },
-    baglan: function () { bitti = false; open(); return new Promise(function (res, rej) { var z = setTimeout(function () { rej({ ag: true, msj: 'Oyun sunucusuna bağlanılamadı' }); }, 12000); HS.ilk = function (e) { clearTimeout(z); e ? rej(e) : res(); }; }); },
+    // (132) bağlantı zaten kuruluysa beklenmez: önceden, geç kurulan bağlantıdan sonra "Tekrar Dene" hep aynı hatayı veriyordu
+    baglan: function () { bitti = false; if (connected && ws && ws.readyState === 1) return Promise.resolve(); HS.ilk = null; hemen(); return new Promise(function (res, rej) { var z = setTimeout(function () { HS.ilk = null; rej({ ag: true, msj: 'Oyun sunucusuna bağlanılamadı' }); }, 26000); HS.ilk = function (e) { clearTimeout(z); e ? rej(e) : res(); }; }); },
     olay: function () {} }; // kapi.js: 'baska' | 'oturum' | 'surum'
   function taze() { return et && Date.now() - etT < 780000 ? Promise.resolve() : HS.yenile(); }
   var bitti = true, macDin = null, kisi = null;
@@ -72,7 +73,7 @@
   function open() { if (bitti) return; taze().then(bagla, function (e) { if (e.kod === 401) { bitti = true; HS.ilk ? HS.ilk(e) : 0; HS.olay('oturum', e.msj); } else retry(); }); }
   function bagla() { if (bitti || ws && ws.readyState < 2) return; var bu;
     try { bu = ws = ISCI ? new IsciWs(url) : new WebSocket(url); } catch (e) { return retry(); }
-    ws.binaryType = 'arraybuffer'; clearTimeout(kurT); kurT = setTimeout(function () { if (bu === ws && !connected) kop(); }, 12000); // kurulamayan ya da karşılanmayan bağlantıda takılıp kalma
+    ws.binaryType = 'arraybuffer'; clearTimeout(kurT); kurN++; kurT = setTimeout(function () { if (bu !== ws || connected) return; if (bu.isci && bu.readyState === 0 && ISCI) { try { ISCI.terminate(); } catch (e) {} ISCI = null; isciBu = null; bu.readyState = 3; } /* (132) iş parçacığı yanıt vermiyorsa (telefon uykudan döndü) sıradaki deneme doğrudan bağlanır */ kop(); }, Math.min(6000 + 3000 * (kurN - 1), 15000)); // kurulamayan ya da karşılanmayan bağlantıda takılıp kalma
     ws.onopen = function () { if (bu === ws) send({ t: 'hello', et: et, v: 8, kisi: kisi || undefined }); };
     ws.onmessage = function (ev) {
       if (bu !== ws) return; sonGel = performance.now(); if (typeof ev.data !== 'string') { var q = new Uint8Array(ev.data); if (q[0] === 2) { if (macDin) macDin.ikili(ev.data); } else if (q[0] === 1 && q.length > 10 && window.SC_SES.al) window.SC_SES.al(String.fromCharCode.apply(null, q.subarray(1, 10)), q.slice(10)); return; }
@@ -87,7 +88,7 @@
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
       if (m.t === 'welcome') {
-        myId = m.id; myPeer = m.peer; HS.mac = m.mac; if (HS.ilk) { setTimeout(HS.ilk, 0); HS.ilk = null; } connected = true; clearTimeout(kurT); olcum = []; P.bagli = true; P.ms = null; P.t = performance.now(); pingle(); backoff = 400; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
+        myId = m.id; myPeer = m.peer; HS.mac = m.mac; if (HS.ilk) { setTimeout(HS.ilk, 0); HS.ilk = null; } connected = true; clearTimeout(kurT); kurN = 0; olcum = []; P.bagli = true; P.ms = null; P.t = performance.now(); pingle(); backoff = 400; window.SC_ACCT = m.acct && typeof m.acct === 'object' ? m.acct : null; try { window.dispatchEvent(new CustomEvent('sc-acct', { detail: window.SC_ACCT })); } catch (e) {}
         idWait.splice(0).forEach(function (f) { f(myId); });
         rooms.forEach(function (r) { if (!r.active) return; if (r.name) send({ t: 'join', room: r.name }); if (Object.keys(r.pres).length) send({ t: 'pres', room: r.name, data: r.pres }); });
         subs.forEach(function (s, id) { send({ t: 'sub', id: id, coll: s.coll }); });
@@ -116,7 +117,7 @@
     ws.onerror = function () {};
   }
   // Hattı bırak ve yeniden bağlan. Mobil ağda close() olayı dakikalarca gelmeyebilir; bu yüzden beklenmez.
-  var kurT = 0; function kop() { var e = ws, idi = connected; ws = null; clearTimeout(kurT); connected = false; P.bagli = false; P.ms = null; try { if (e) { e.onclose = e.onmessage = e.onopen = null; e.close(); } } catch (x) {}
+  var kurT = 0, kurN = 0; function kop() { var e = ws, idi = connected; ws = null; clearTimeout(kurT); connected = false; P.bagli = false; P.ms = null; try { if (e) { e.onclose = e.onmessage = e.onopen = null; e.close(); } } catch (x) {}
     if (idi) connFns.forEach(function (f) { f(false); }); pend.forEach(function (q) { q[1]({ code: 'unavailable', message: 'bağlantı koptu' }); }); pend.clear(); if (idi && macDin) macDin.koptu(); retry(); }
   window.SC_SES = { al: null, gonder: function (u8) { if (connected && ws && ws.readyState === 1 && ws.bufferedAmount < 32768) { var b = new Uint8Array(u8.length + 1); b[0] = 1; b.set(u8, 1); ws.send(b); } } }; // takım sesi (ses.js)
   var bekle = 0;
