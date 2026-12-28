@@ -5,6 +5,7 @@ import { sesV } from './sesler.js';
 export const SOZ138 = {
   yardim: [['hk_yardim'], 'Yardım et, yardım et!', 9, 3, 0], vuruldum: [['hk_vuruldum'], 'Ah, vuruldum!', 8, 10, 0],
   hava: [['hk_hava'], 'Dikkat, hava saldırısı!', 7, 30, 1], bomba: [['hk_bomba'], 'Dikkat, bomba!', 7, 6, 1], siper: [['hk_siper'], 'Siperlere gir!', 6, 9, 1], yat: [['hk_yat'], 'Yere yat!', 6, 9, 1],
+  bayilt: [['hk_bayilt'], 'Düşman vuruldu!', 5.5, 2, 0],
   mermi: [['hk_mermi'], 'Mermim bitti, beni koru!', 5, 14, 0], sarjor: [['hk_sarjor'], 'Şarjör dolduruyorum, beni koru!', 4, 12, 0],
   dusman: [['hk_dusman_1', 'hk_dusman_2'], ['Düşman yaklaşıyor!', 'Yaklaşıyorlar!'], 3, 28, 1], hucum: [['hk_hucum'], 'Hücum!', 2, 22, 0], allah: [['hk_allah'], 'Allah Allah!', 1, 40, 1], dayan: [['hk_dayanin'], 'Dayanın gardaşlarım!', 1, 40, 1] };
 const GUR = .6, BOS = 4.5, r = (a, b) => a + Math.random() * (b - a), uz = (p, x, z) => Math.hypot(p.x - x, p.z - z);
@@ -23,6 +24,7 @@ export function haykirKur(C) {
   K.de = (t, ek) => { const T = SOZ138[t], o = T[2], k0 = K.konus; if (zm - (son[t] ?? -999) < T[3]) return false;
     if (k0 && (o < 5 || o <= k0.o)) { if (o >= 4 && !sira.some(q => q.t === t)) sira.push({ t, ek, z: zm }); return false; } if (o < 4 && zm - bitti < BOS) return false;
     if (k0) kes(); son[t] = zm; K.sayac[t]++; const n = T[0].length, i = n > 1 ? sn[t] = ((sn[t] ?? -1) + 1) % n : 0, k = K.konus = { t, o, bit: zm + 3.6 }; K.gecmis.push(k.y = [t, +zm.toFixed(2), T[0][i], 0]); if (K.gecmis.length > 60) K.gecmis.shift(); yaz(Array.isArray(T[1]) ? T[1][i] : T[1]); sira = sira.filter(q => q.t !== t); if (ek) sira.push({ t: ek, z: zm + 2.5 }); cal(k, T[0][i], T[4] ? r(.2, .6) * (Math.random() < .5 ? -1 : 1) : 0); return true; };
+  K.bayilt = () => { const d = C.durum(); if (d && d.p.alive && !d.tut && !d.yere) K.de('bayilt'); }; // (140) düşmanı sen bayılttın
   // bomba ya da hava saldırısı: sırayla "Siperlere gir" ve "Yere yat"; zaten yatıyorsa yalnız siper
   const kac = d => d.p.stance === 2 ? 'siper' : (yatS ^= 1) ? 'yat' : 'siper';
   const sifir = () => { sira = []; onc = gor = eY = null; yurT = 0; };
