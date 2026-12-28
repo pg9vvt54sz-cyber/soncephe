@@ -3,7 +3,7 @@
 // hareketMotoru.js sonunda). Farkı: kaynakta kare başına sabit oranlı yumuşatma ve tek ışın vardır; burada dönüş hiç yumuşatılmaz, uzaklaşma saniyeye bağlıdır,
 // çarpışma kameranın kendi genişliğiyle ölçülür, omuz da ayrıca denetlenir.
 export const KAMERA = Object.freeze({
-  uzak: 2.85, omuz: .56, ust: .3,      // m: arkaya, yana, yukarı
+  uzak: 3.6, omuz: .56, ust: .3,      // m: arkaya, yana, yukarı  (121) 2.85 idi: 1,80 m karakter ekranda PUBG Mobile'daki kadar yer kaplar
   goz: 1.66, gozComel: 1.18, gozSurun: .66, gozYat: .7, tabanY: 1.15, // m: dönülen noktanın yüksekliği (ayakta, çömelik, yerde sürünürken, yaralı/ölü), başın üstü boş mu diye bakılan başlangıç
   asagi: -1.15, yukari: 1,             // rad: dikey sınır (-66° / +57°)
   dikey: .85,                          // dikey hassasiyetin yataya oranı

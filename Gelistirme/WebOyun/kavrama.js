@@ -274,7 +274,7 @@ export function tutus(rig, pitch = 0, dt = 1 / 60, lod = 0) { if (rig.sade) retu
   for (const k in T.esya) T.esya[k].visible = false;
   if (isi && T.esya[isi]) { T.esya[isi].visible = !rig.esyaGitti && !rig.silahGizli; const e = elVeri(rig.kar, isi, T.esya[isi].userData.tur); S.tel = Math.min(1, S.tel + dt * 9); parmak(T, T.el.Right, e.R, null, 0, S.tel, 0); } else S.tel = 0;
   // 6) sırttaki / kalçadaki diğer silahlar
-  let sira = 0; for (const k of T.tasi) { const q = T.sil[k]; if (!q || q.S.tur === 'tabanca') continue; q.yan = sira++; let ust = 0; for (const j of T.tasi) { const z = T.sil[j]; if (j === k) break; if (z && z.S.tur !== 'tabanca' && z.ks > .5) ust = 1; } q.kl = T.ilk || q.kl === undefined ? ust : q.kl + (ust - q.kl) * ease(dt, 8); } // her silahın sırtta kendi yanı var
+  sirtYanlari(T, dt);
   for (const k in T.sil) { const q = T.sil[k]; if (q === o) continue; q.w.visible = !(rig.silahGizli || rig.yok); if (q.ks < 1) { w.matrix.decompose(_tg, _qg, _s); gecis(rig, T, q, q.ks, _tg, _qg); q.w.matrix.compose(_tg, _qg, _one); } else { sirtPozu(rig, T, q, _m2); q.w.matrix.copy(_m2); } q.w.matrixWorldNeedsUpdate = true; if (q.w.userData.sar) for (const m of q.w.userData.sar) { m.visible = true; oteles(m, null); } }
   if (sagel && lod < 2 && S.sh > .05) parmak(T, T.el.Right, ev.R, null, 0, S.sh, 0); // silah elden sarkarken parmaklar kabzayı bırakmaz
   if (klip === 'Merdiven_Tirman' && lod < 2) for (const y of ['Right', 'Left']) parmak(T, T.el[y], y === 'Left' && ev.L ? ev.L : ev.R, null, 0, 1, 0); // tırmanırken parmaklar basamağı kavrar
@@ -301,6 +301,7 @@ function govde(rig, T, S, Pf, pt, pitch, lod, prone) { const B = rig.bones, sp =
   const bk = Math.max(S.st, S.pr * .9); if (bk > .02) { if (S.nis > .02 && Pf.omuz > .3) { _c.crossVectors(Y, f).normalize(); dondur(N, _c, .26 * S.nis); }
     _q2.setFromEuler(_eu.set(-clamp(pitch, -.7, .7) * .85 + .05 * S.nis + (rig.svK ? rig.svK.bas : 0), ly + (rig.svK ? rig.svK.don * (1 - S.nis) : 0), (Pf.omuz > .3 ? -.16 : 0) * S.nis, 'YXZ')).premultiply(_qr).multiply(T.qH); H.parent.getWorldQuaternion(_q3).invert(); H.quaternion.slerp(_q3.multiply(_q2), .88 * bk); H.updateMatrixWorld(true); } }
 
+function sirtYanlari(T, dt) { let sira = 0; for (const k of T.tasi) { const q = T.sil[k]; if (!q || q.S.tur === 'tabanca') continue; q.yan = sira++; let ust = 0; for (const j of T.tasi) { const z = T.sil[j]; if (j === k) break; if (z && z.S.tur !== 'tabanca' && z.ks > .5) ust = 1; } q.kl = T.ilk || dt === undefined || q.kl === undefined ? ust : q.kl + (ust - q.kl) * ease(dt, 8); } } // her silahın sırtta kendi yanı var: ilk yuva sağ, ikinci yuva sol omuz
 function sirtPozu(rig, T, o, out) { const B = rig.bones, S = o.S, kat = o.yan || 0;
   if (S.tur === 'tabanca') { // sağ kalçadaki kılıf: namlu aşağı
     const U = B.Right_UpperLeg; fark(U, T.qB, _q3); kokNokta(rig, U, _g); _g.add(_f.copy(T.kalca).add(_e.set(-.018, 0, .01)).applyQuaternion(_q3)); _q1.setFromEuler(_eu.set(Math.PI / 2 - .08, 0, 0, 'YXZ')).premultiply(_q3); _f.set(...S.kabza).applyQuaternion(_q1); out.compose(_g.sub(_f), _q1, _one); return out; }
@@ -375,7 +376,7 @@ export function fppEller(rig, ad, wM, rl, dt, ops = {}) { const T = rig.T, ev = 
 export function birak(rig, sahne, zemin) { const T = rig.T, o = T?.sil[T.ad]; if (!o || o.ks > .5) return null; const w = o.w; w.updateMatrixWorld(true); w.matrixWorld.decompose(_a, _q, _s); rig.root.remove(w); delete T.sil[T.ad]; T.ad = null; w.matrixAutoUpdate = true; w.position.copy(_a); w.quaternion.copy(_q); w.scale.set(1, 1, 1); sahne.add(w); _eu.setFromQuaternion(_q, 'YXZ');
   return { w, v: new V3(0, .6, 0), q1: new Q4().setFromEuler(new THREE.Euler(0, _eu.y, Math.PI / 2 * .97, 'YXZ')), y: zemin + .03 - o.S.kutu[0][0], t: 0, S: o.S }; }
 // ölen kişinin sırtındaki ve kalçasındaki silahlar yatan gövdeyle birlikte gider (eldeki yere düşer: birak)
-export function yatanSilah(rig) { const T = rig.T; if (!T) return; let v = false; for (const k in T.sil) { v = true; break; } if (!v) return; rig.root.updateMatrixWorld(true); rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert(); rig.sl = null;
+export function yatanSilah(rig) { const T = rig.T; if (!T) return; let v = false; for (const k in T.sil) { v = true; break; } if (!v) return; rig.root.updateMatrixWorld(true); rig.root.getWorldQuaternion(_qr); _qri.copy(_qr).invert(); rig.sl = null; sirtYanlari(T); /* (121) Ali'de yan hiç dağıtılmıyordu: iki uzun silah da aynı omuza biniyordu */
   for (const k in T.sil) { const q = T.sil[k]; q.ks = 1; q.w.visible = !(rig.silahGizli || rig.yok); sirtPozu(rig, T, q, _m2); q.w.matrix.copy(_m2); q.w.matrixWorldNeedsUpdate = true; } }
 export function dusenGuncelle(d, dt) { d.t += dt; if (d.w.position.y > d.y) { d.v.y -= 9.8 * dt; d.w.position.y = Math.max(d.y, d.w.position.y + d.v.y * dt); d.w.quaternion.slerp(d.q1, ease(dt, 7)); } else d.w.quaternion.slerp(d.q1, ease(dt, 20)); }
 // test: elin silaha göre hedeflenen yerden sapması (mm, derece)

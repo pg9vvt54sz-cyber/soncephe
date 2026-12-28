@@ -37,7 +37,7 @@ function sirtaTak(rig, B) { const T = rig.T, M = rig.sadeM, q = rig.model.quater
   for (const k in T.sil) { const s = T.sil[k]; s.baga = s.S.tur === 'tabanca' ? B.but : B.gog; (s.bag ||= new THREE.Matrix4()).copy(s.baga).invert().multiply(s.w.matrix); if (rig.sadeYat) s.w.visible = false; } }
 // eldeki silahın yerini aliSilah.js verir; ötekiler sırtta ve kılıftadır
 export function sadeSilah(rig) { const T = rig.T, M = rig.sadeM, B = rig.anim?.silB; if (!T || !B) return; const bm = rig.bmb && !rig.esyaGitti && !rig.sadeYat; for (const k in T.esya) T.esya[k].visible = k === 'ElBombasi' && !!bm; const aS = rig.anim.S, eskiAd = aS?.v && aS.ad !== T.ad ? aS.ad : null, o = T.sil[eskiAd || T.ad], el = elde(rig) && !rig.sadeYat;
-  let iz = `${T.ad}|${el ? 1 : 0}|${rig.yok || rig.silahGizli ? 1 : 0}|${rig.sadeYat ? 1 : 0}`; for (const k in T.sil) iz += '|' + k + (T.sil[k].w.id);
+  let iz = `${T.ad}|${el ? 1 : 0}|${rig.yok || rig.silahGizli ? 1 : 0}|${rig.sadeYat ? 1 : 0}|${T.tasi}`; for (const k in T.sil) iz += '|' + k + (T.sil[k].w.id);
   if (iz !== M.iz) { M.iz = iz; sirtaTak(rig, B); if (el && T.sil[T.ad]) T.sil[T.ad].ks = 0; }
   if (rig.sadeYat) return; const Y = silahYeri(rig); for (const k in T.sil) { const s = T.sil[k]; if (!s.w.visible) continue;
     if (s === o && Y) s.w.matrix.copy(Y); else s.w.matrix.multiplyMatrices(s.baga, s.bag);

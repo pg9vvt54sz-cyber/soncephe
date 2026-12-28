@@ -702,3 +702,9 @@ v118.0-1 (2026-12-27): ADA'da havada duran kütükler yere indi; ağaca/taşa ç
 v119.0-1 (2026-12-27): Ayarlar › Grafikler sayfasında FPS, Grafik ve Stil başlıkları kalktı; düğmeler aynı.
 
 v120.0-1 (2026-12-27): Ayarlar › Grafikler › Ses: Silah, Araç, Ayak ve Hareket, Çevre seslerine de aç/kapat kutusu eklendi.
+
+v121.0-1 (2026-12-28): Karakter boyu 1,80 m (`boy59.js`), Ali çömelik ~1,21 m, yarıçap 0,30; araç ölçeği aynı oranda (`ARAC_BOY`, `sunucu/mac.js`), 3. şahıs kamera 2,85→3,6 m. Yükleme, giriş ve maça giriş ekranları çubuksuz, yazısız ve karaktersiz (`web/img/acilis.jpg`, `yuk_*.jpg`); yazı yalnız hatada ve sırada. İzleme ekranı (`izle121.js`), kare oyuncu kartı, izlenen oyuncunun harita numarası. Mesaj penceresi üç sekmeli, beni izleyen arkadaşlar (`sunucu/izleyen121.js`). Lobiye dönüşte takılma giderildi (`lobiyeGec`). Envanterde araç desenleri. Sırttaki iki uzun silah ayrı omuzda (Ali'de yan dağıtılmıyordu). Emoji düğmesi gülen yüz; lobide Global'in sağında. Ayarlardan lisans yazısı (metin `web/LISANSLAR.md`), kenar omuz ve yan nişangâh düğmeleri kalktı.
+
+v122.0-1 (2026-12-28): Oyun içi mesaj penceresinde yalnız o maçta gelen takım ve özel mesajlar görünür; özel yazışmanın tamamı lobide kalır. Karakter boyu 1,80→1,90 m, araç ölçeği aynı oranda. Lobideki mesaj penceresi daraldı: solda alt alta Global ve Mesaj, kişiler resim ve adla liste, dokununca yazışma; Geçmiş ve İstek kalktı (istekler arkadaş sayfasının zilinde, son oynananlar En Son'da).
+
+v123.0-1 (2026-12-28): Ayarlardan FPS testi, grafikleri sıfırlama ve ses deneme butonları kaldırıldı. Arkadaş ve mesaj paneli boş alana dokununca kapanır. Arkadaş panelinde de sekmeler (Arkadaşlar, En Son, Klan) solda alt alta, panel mesajlar kadar dar; rütbe etiketi durum satırında. Lobinin sol altından grafik adı, ms ve tarih/saat kaldırıldı (ms maçta duruyor).

@@ -11,7 +11,7 @@ export function sonucKur(C) {
   R.dugme = () => { if (R.acik || dug) return; dug = document.createElement('button'); dug.id = 'sn57B'; dug.type = 'button'; dug.className = 'gold'; dug.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 4H5v16h8M10 12h11M17 8l4 4-4 4"/></svg><span>LOBİYE DÖN</span>';
     for (const e of ['pointerdown', 'touchstart']) dug.addEventListener(e, q => q.stopPropagation(), { passive: true }); dug.addEventListener('click', q => { q.stopPropagation(); R.iste(); }); document.body.append(dug); };
   // düğmeye basıldı: maç sonu akışı henüz bitmediyse (zafer töreni, düşme anı) hemen bitirilir, sonra sayfa açılır
-  R.iste = () => { if (R.acik) return; istek = true; if (C.state() !== 'end') C.bitir(); if (C.state() === 'end' && R.S && !R.acik) R.ac(); istek = false; };
+  R.iste = () => { if (R.acik) return; istek = true; if (C.state() !== 'end') C.bitir(); if (C.state() === 'end' && R.S && !R.acik) R.ac(); istek = false; if (!R.acik) setTimeout(() => { if (R.acik || C.state() === 'lobby') return; if (C.state() === 'end' && R.S) R.ac(); else C.lobiye(); }, 1200); /* sonuç hâlâ gelmediyse beklenmez */ };
   // maç sonu verisi hazır (state 'end'). direk: oyuncu maçtan kendi ayrıldı, ikinci kez düğmeye bastırılmaz
   R.hazir = (S, direk) => { R.S = S; document.body.classList.add('macBitti'); C.bos(); if (direk || istek) return R.ac(); R.dugme(); isT?.remove(); isT = ek('sn57D', S.won ? 'kaz' : '', `<b>${baslik(S)}</b><span>${S.arena ? S.skor.join(' – ') : '#' + S.place}</span>`); };
   R.takim = m => { sonT = Array.isArray(m?.L) ? m.L : null; if (R.acik) for (const k of K) { const r = satir(k.gid); if (r) { Object.assign(k, r); kartYaz(k); } } };
@@ -29,7 +29,9 @@ export function sonucKur(C) {
   const kartYaz = k => { if (k.el) k.el.innerHTML = kart(k); };
 
   // ---- sayfa
-  R.ac = () => { if (R.acik || !R.S) return; const S = R.S; R.acik = true; dug?.remove(); dug = null; isT?.remove(); isT = null; K = kisiler(S); const n = K.length, dk = Math.floor(S.surv / 60), sn = String(Math.round(S.surv % 60)).padStart(2, '0'), tek = S.boy === 1, kz = S.won ? 'kaz' : S.ber ? 'ber' : 'kay';
+  // sonuç sayfası kurulamazsa ekran donuk kalmaz, doğrudan lobiye geçilir
+  R.ac = () => { if (R.acik || !R.S) return; try { sayfa(); } catch (e) { console.warn('sonuç sayfası', e); C.lobiye(); } };
+  const sayfa = () => { const S = R.S; R.acik = true; dug?.remove(); dug = null; isT?.remove(); isT = null; K = kisiler(S); const n = K.length, dk = Math.floor(S.surv / 60), sn = String(Math.round(S.surv % 60)).padStart(2, '0'), tek = S.boy === 1, kz = S.won ? 'kaz' : S.ber ? 'ber' : 'kay';
     alt = ek('sn57A', kz, `<i class="m57I"></i><svg viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="M0 214l90-38 74 22 96-66 82 48 70-22 118 60 96-34 88 40 110-74 92 52 84-26 100 44 100-30v170H0z"/><path class="b" d="M0 262l120-30 96 26 130-40 104 34 120-18 130 34 140-44 110 36 130-26 120 32v134H0z"/></svg><i class="m57Y"></i>${S.won ? '<em></em>'.repeat(9) : ''}`); $('lobiArka').after(alt);
     const kutu = (v, a) => `<div><b>${v}</b><small>${a}</small></div>`, orta = S.arena ? C.arena().sonHtml(S) : `<h2>${baslik(S)}</h2>${S.won ? '<h3>SON CEPHE SENİN</h3>' : ''}<div class="m57Sr"><div class="big">#${S.place}</div><p>${(S.takim || 52) + (tek ? ' oyuncu' : ' takım')} arasında${S.g != null ? `<br>gerçek ${S.g}, bot ${S.b}` : ''}</p></div>
       <div class="m57Is">${kutu(S.kills, 'Etkisiz')}${kutu(S.dmg, 'Hasar')}${kutu(dk + ':' + sn, 'Hayatta kalma')}${S.yerel ? kutu('+' + S.xp, 'XP') : kutu('+' + (S.uc || 0), 'UC')}</div>`;
