@@ -3,12 +3,16 @@
 // Bazı eski tarayıcılar alpha=Z, beta=X, gamma=Y verir: yerçekimi vektörünün değişimiyle hangisinin doğru olduğu ölçülür (dg/dt = -w × g; işaretten bağımsız).
 export class Jiroskop {
   constructor() { this.h = [0, 0]; this.n = 0; this.duzen = 0; this.sifirla(); }
-  sifirla() { this.f = [0, 0]; this.g = null; this.isin = 0.12; } // açılınca ilk 0,12 sn yok sayılır: ani sıçrama olmaz
+  sifirla() { this.f = [0, 0]; this.g = null; this.son = 0; this.isin = 0.12; } // açılınca ilk 0,12 sn yok sayılır: ani sıçrama olmaz
   static eksen(rr, d) { const a = rr.alpha || 0, b = rr.beta || 0, c = rr.gamma || 0; return d ? [b, c, a] : [a, b, c]; }
+  // (135) iki ölçüm arasındaki gerçek süre (sn). Oyun bir an takılınca tarayıcı ara ölçümleri atar; sensörün bildirdiği sabit aralık kullanılırsa kamera telefondan geri kalır. zaman: olayın zamanı (ms), aralik: e.interval (Chrome ms, eski iOS saniye)
+  sure(zaman, aralik) { const iv = aralik || 16, a = Math.min(.05, iv > 1 ? iv / 1000 : iv), d = (zaman - this.son) / 1000; const ilk = !this.son; this.son = zaman; return ilk || !(d >= 0) || d > .3 ? a : d; }
+  // (135) bazı uygulama pencereleri telefon yatayken de ekran açısını 0 bildirir: o zaman sağa dönüş yukarı bakış olurdu. Yerçekiminden hangi yana yatırıldığı bulunur. ters: iPhone yerçekimini ters işaretle verir
+  static ekran(aci, gr, yatay, dikTelefon, ters) { return (aci === 0 || aci === 180) && yatay && dikTelefon && gr && Math.abs(gr.x) > 5 && Math.abs(gr.x) > Math.abs(gr.y) * 1.8 ? (gr.x > 0) !== !!ters ? 90 : 270 : aci; }
   // aci: ekran açısı (0/90/180/270), g: accelerationIncludingGravity. Dönen: {yaw, pitch} derece/sn; yaw + = sola, pitch + = yukarı
   adim(rr, gr, aci, dt) {
     const g = gr && [gr.x, gr.y, gr.z].every(Number.isFinite) && Math.hypot(gr.x, gr.y, gr.z) > 4 ? [gr.x, gr.y, gr.z] : null;
-    if (g && this.g && dt > 0) for (let d = 0; d < 2; d++) { const w = Jiroskop.eksen(rr, d).map(v => v * Math.PI / 180), G = this.g; if (Math.hypot(...w) < 0.5) break;
+    if (g && this.g && dt > .004) for (let d = 0; d < 2; d++) { const w = Jiroskop.eksen(rr, d).map(v => v * Math.PI / 180), G = this.g; if (Math.hypot(...w) < 0.5) break;
       const cx = w[1] * G[2] - w[2] * G[1], cy = w[2] * G[0] - w[0] * G[2], cz = w[0] * G[1] - w[1] * G[0]; const e = Math.hypot((g[0] - G[0]) / dt + cx, (g[1] - G[1]) / dt + cy, (g[2] - G[2]) / dt + cz); this.h[d] = this.h[d] * 0.985 + e; if (d) this.n++; }
     if (this.n > 40) { if (this.h[1] < this.h[0] * 0.55) this.duzen = 1; else if (this.h[0] < this.h[1] * 0.55) this.duzen = 0; }
     this.g = g;
