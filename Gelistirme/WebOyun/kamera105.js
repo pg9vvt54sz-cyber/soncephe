@@ -32,7 +32,7 @@ export function kamera105(D) {
   function yerles(yaw, pitch, g, s, dt, c) {
     const sy = Math.sin(yaw), cy = Math.cos(yaw), sp = Math.sin(pitch), cp = Math.cos(pitch), fx = -sy * cp, fy = sp, fz = -cy * cp, rx = cy, rz = -sy, ux = sy * sp, uy = cp, uz = cy * sp;
     // baş üstü: alçak tavanda dönülen nokta iner
-    A.x = g.x; A.z = g.z; A.y = g.y + goz; if (goz > K.tabanY) { O.x = g.x; O.z = g.z; O.y = g.y + K.tabanY; const h = goz - K.tabanY + .1, t = isin(O, 0, 1, 0, h + K.pay); A.y = Math.min(A.y, O.y + Math.max(0, t - K.pay)); }
+    A.x = g.x; A.z = g.z; A.y = g.y + goz; const tb = g.taban || K.tabanY; /* (129) taban: pencerede pervazın üstünden ölçülür */ if (goz > tb) { O.x = g.x; O.z = g.z; O.y = g.y + tb; const h = goz - tb + .1, t = isin(O, 0, 1, 0, h + K.pay); A.y = Math.min(A.y, O.y + Math.max(0, t - K.pay)); }
     // omuz
     const gec = 1 - .6 * g.gec, yan = K.omuz * om * gec * (1 - hava), ust = (K.ust + .28 * sin((-pitch - .2) / .6, 0, 1) * (1 - g.gec)) * (1 - hava) + hava * 1.15, bx = rx * yan, by = ust, bz = rz * yan, bl = Math.hypot(bx, by, bz);
     let b = 1; if (bl > .01) { const t = isin(A, bx / bl, by / bl, bz / bl, bl + K.pay); b = Math.max(0, Math.min(1, (t - K.pay) / bl)); } s.y = b < s.y ? b : s.y + (b - s.y) * yum(K.yanAcil, dt); if (b - s.y < .002) s.y = b;
@@ -44,8 +44,8 @@ export function kamera105(D) {
     s.k = k < s.k ? k : s.k + (k - s.k) * yum(K.acil, dt); if (k - s.k < .002) s.k = k; const d = uzak * s.k; // engelde hemen yaklaşır, açılınca yumuşak uzaklaşır
     c.x = B.x - fx * d; c.y = B.y - fy * d; c.z = B.z - fz * d; const z = D.zemin(c.x, c.z, c.y) + K.pay; if (c.y < z) c.y = z; return d;
   }
-  // g: { x, y, z: ayak, yaw, pitch, omuz: ±1, uzak: ayar oranı, gec: nişana geçiş 0-1, geri: tepme (m), comel: çömelme miktarı 0-1 (gövdeyle birlikte, sıçramasız), surun: yerdelik 0-1 (109), yat, hava: 0/1, havaUzak }
-  S.kare = (g, dt) => { const gw = g.yat ? K.gozYat : K.goz - (K.goz - K.gozComel) * (g.comel || 0) + (K.gozSurun - (K.goz - (K.goz - K.gozComel) * (g.comel || 0))) * (g.surun || 0); goz = goz === null ? gw : goz + (gw - goz) * yum(K.gozHiz, dt); om = om === null ? g.omuz : om + (g.omuz - om) * yum(K.omuzHiz, dt); if (Math.abs(g.omuz - om) < .001) om = g.omuz; hava += (g.hava - hava) * yum(K.havaHiz, dt); if (Math.abs(g.hava - hava) < .001) hava = g.hava;
+  // g: { x, y, z: ayak, yaw, pitch, omuz: ±1, uzak: ayar oranı, gec: nişana geçiş 0-1, geri: tepme (m), comel: çömelme miktarı 0-1 (gövdeyle birlikte, sıçramasız), surun: yerdelik 0-1 (109), yat, hava: 0/1, havaUzak, acele: (129) pencereden geçerken omuzdan ortaya hızlı geçiş 0-1 }
+  S.kare = (g, dt) => { const gw = g.yat ? K.gozYat : K.goz - (K.goz - K.gozComel) * (g.comel || 0) + (K.gozSurun - (K.goz - (K.goz - K.gozComel) * (g.comel || 0))) * (g.surun || 0); goz = goz === null ? gw : goz + (gw - goz) * yum(K.gozHiz, dt); om = om === null ? g.omuz : om + (g.omuz - om) * yum(K.omuzHiz * (1 + 2.5 * (g.acele || 0)), dt); if (Math.abs(g.omuz - om) < .001) om = g.omuz; hava += (g.hava - hava) * yum(K.havaHiz, dt); if (Math.abs(g.hava - hava) < .001) hava = g.hava;
     if (!S.tut && (S.gy || S.gp)) { const u = Math.hypot(S.gy, S.gp), a = Math.min(u, Math.max(u * yum(K.donus, dt), K.donusEn * dt)), o = u - a < .002 ? 0 : 1 - a / u; S.gy *= o; S.gp *= o; }
     const sb = !!(S.gy || S.gp); if (sb && !S.serbest) { s0.k = s1.k; s0.y = s1.y; } S.serbest = sb; S.yaw = g.yaw + S.gy; S.pitch = g.pitch + S.gp;
     S.d = yerles(S.yaw, S.pitch, g, s1, dt, S.poz); if (sb) yerles(g.yaw, g.pitch, g, s0, dt, S.asil); else { S.asil.x = S.poz.x; S.asil.y = S.poz.y; S.asil.z = S.poz.z; } // asil: nişan ve mermi hep buradan

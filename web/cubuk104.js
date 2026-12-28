@@ -4,7 +4,7 @@
 export const CUBUK = Object.freeze({
   yaricap: .4,                      // topuzun yolu: dairenin genişliğine oranı
   yuru0: .2, yuru1: .4,             // ölü bölgenin hemen dışında ve yürüme sınırında hız (tam koşuya oran)
-  yuruSon: .55, kosTam: .82,        // itiş: buraya kadar yürüme, buradan sonra tam koşu
+  yuruSon: .32, kosTam: .55,        // itiş: buraya kadar yürüme, buradan sonra tam koşu. (129) yarım itiş tam koşudur
   deparGeri: 1.8,                   // KOŞ açıkken geri çekilince normal koşuya iner, öne ve yanlara hızlı sürer
 });
 // itiş (0-1) → hız oranı. Kesintisizdir: yürüme ve koşma arasında sıçrama yok

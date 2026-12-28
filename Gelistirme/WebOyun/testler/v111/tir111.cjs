@@ -1,7 +1,7 @@
 // (111) Engelden geçme, pencere, tırmanma: gerçek algılama + gerçek hareket motoru + gerçek iskelet, sabit 60 kare/sn. node tir111.cjs PORT a|b|c|d|e [resim klasörü]
 // Ölçülen: seçilen davranış ve evreler, avucun yüzeye uzaklığı, model yüzeyinin engelin içine girmesi, eklem sıçraması, ışınlanma, bitiş yeri, sonraki hareket, bitince hızın geri gelmesi
 const fs = require('fs'), { kur } = require('../v98/ort98.cjs'); const [, , PORT, BOL = 'a', CIK] = process.argv; setTimeout(() => { console.log('SÜRE'); process.exit(2); }, 112000);
-const w = .32, R = 1.25, duv = (h, k, en = 4) => [[-en / 2, en / 2, 0, h, 0, k]], pen = (e, t, g = 1.2, k = .25) => [[-3, 3, 0, e, 0, k], [-3, 3, t, 3.2, 0, k], [-3, -g / 2, 0, 3.2, 0, k], [g / 2, 3, 0, 3.2, 0, k]]; // kutu: sol, sağ, alt, üst, ön, arka (m; ön yüz 0)
+const w = .27, R = 1.25, duv = (h, k, en = 4) => [[-en / 2, en / 2, 0, h, 0, k]], pen = (e, t, g = 1.2, k = .25) => [[-3, 3, 0, e, 0, k], [-3, 3, t, 3.2, 0, k], [-3, -g / 2, 0, 3.2, 0, k], [g / 2, 3, 0, 3.2, 0, k]]; // kutu: sol, sağ, alt, üst, ön, arka (m; ön yüz 0)
 // [kutular, koşma (ileri, depar), düğmeye basılan uzaklık (gövde merkezi → yüz), sonraki joystick, beklenen { tip, evre, son }]
 const S = {
   a: { 'Low Vault': [duv(.6, .3), w, 0, .8, 0, 'atla'], 'Medium Vault': [duv(1, .3), w, 0, .8, 0, 'atla'], 'High Vault': [duv(1.35, .3), w, 0, .8, 0, 'atla'], 'Standing Vault': [duv(.95, .3), 0, 0, .7, 0, 'atla'], 'Walking Vault': [duv(.95, .3), w, 0, .8, w, 'atla'], 'Running Vault': [duv(.95, .3), 1, 0, R, 1, 'atla'], 'Sprint Vault': [duv(.95, .3), 1, 1, R, 1, 'atla'] },
