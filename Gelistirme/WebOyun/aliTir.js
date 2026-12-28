@@ -3,7 +3,7 @@
 // · Gövdenin gerçek yeri (kök) kalça yoludur: tirYer. Görüntü bundan ayrılmaz, ışınlanma yoktur. İki yanda (oyuncu ve öteki ekran) aynı plan çalışır.
 // · tirKare iskeleti kurar: kayıt → eğilme → eller kenarda, ayaklar duvarda ve üstte (IK) → kol, bacak ve gövde engelin dışında tutulur.
 import * as THREE from './lib/three.module.js';
-import { KEMIK, SABIT } from './aliKlip.js';
+import { KEMIK, SABIT } from './aliKlip.js'; import { olcuEkle } from './aliIsk.js';
 import { TKLIP, TVERI } from './aliTirKlip.js';
 const NK = KEMIK.length, KN = {}, PI = Math.PI, V = (() => { const s = atob(TVERI), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Int16Array(b.buffer); })();
 TKLIP.forEach(([ad, o, n]) => { KN[ad] = { o, n }; });
@@ -56,7 +56,7 @@ function iki(u, d, e, l1, l2, tx, ty, tz, h) { const K = Z[u]; _f.copy(G[e]); le
   cevir(G[u], OF[d], ax, ay, az); G[d].copy(G[u]).multiply(L[d]); cevir(G[d], OF[e], vx * D - ax, vy * D - ay, vz * D - az); L[u].copy(G[UST[u]]).invert().multiply(G[u]); L[d].copy(G[u]).invert().multiply(G[d]); L[e].copy(G[d]).invert().multiply(_f); fk(u, u + 4); }
 const bacak = (y, x, yy, z) => { _a.copy(y.hu).applyQuaternion(G[y.U]).addScaledVector(_b.copy(y.hd).applyQuaternion(G[y.D]), .5); iki(y.U, y.D, y.F, y.l1, y.l2, x, yy, z, _a); };
 const GOV = [[I.Head, .16, -.1], [I.UpperChest, .17, -.02]], GOV2 = [...GOV, [YAN[0].K, .24, 0], [YAN[1].K, .24, 0]]; // kemik, yarıçap, taban payı
-const KOL = new Set(YAN.flatMap(y => [y.KS, y.K, y.O, y.E]));
+const KOL = new Set(YAN.flatMap(y => [y.KS, y.K, y.O, y.E])); olcuEkle({ OF, YAN: [YAN] });
 // elin eksenleri: parmak yönü ve avuç yönü (el kemiğinin çerçevesinde)
 function eller(rig) { return YAN.map(y => { const b = k => rig.bones[y.ad + k], i = b('IndexProximal'), s = b('LittleProximal') || b('RingProximal'), m = b('MiddleProximal') || i, f = m ? m.position.clone().normalize() : v3().set(0, 1, 0), c = i && s ? i.position.clone().sub(s.position) : v3().set(0, 0, 1); c.addScaledVector(f, -c.dot(f)).normalize(); const p = y.i ? c.clone().cross(f) : f.clone().cross(c); return { f, p, uz: (m ? m.position.length() : .05), T: new THREE.Matrix4().makeBasis(f, p, f.clone().cross(p)).transpose() }; }); }
 const elYon = (H, f, p, q) => { p.addScaledVector(f, -p.dot(f)).normalize(); return q.setFromRotationMatrix(_m.makeBasis(f, p, _c.copy(f).cross(p)).multiply(H.T)); };

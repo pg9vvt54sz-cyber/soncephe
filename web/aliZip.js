@@ -2,7 +2,7 @@
 // · Kalkış ve uçuş, zamana değil gövdenin gerçek düşey hareketine bağlıdır: evre düşey hızdan, inişe hazırlık yere kalan süreden okunur. Bu yüzden başka oyuncularda da aynı çalışır.
 // · Kök fiziği izler; kalkışta bacaklar açılana kadar ayaklar yerde kalır. İnişte çöküş kaydı oynar; giderken inilirse ayakları hemen adım çevrimi alır, hareket kesilmez.
 import * as THREE from './lib/three.module.js';
-import { KEMIK, SABIT } from './aliKlip.js';
+import { KEMIK, SABIT } from './aliKlip.js'; import { olcuEkle } from './aliIsk.js';
 import { ZKLIP, ZKANAL, ZVERI } from './aliZipKlip.js';
 const NK = KEMIK.length, KY = NK * 4, PI = Math.PI, KN = {}, V = (() => { const s = atob(ZVERI), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Int16Array(b.buffer); })();
 ZKLIP.forEach(([ad, o, n, T]) => { KN[ad] = { ad, o, n, T }; });
@@ -17,7 +17,7 @@ function ekle(k, u, w, dongu) { if (w < .002) return; let i = Math.floor(u), f =
 const I = Object.fromEntries(KEMIK.map((k, i) => [k, i])), UST = KEMIK.map(k => SABIT.ust[k] ? I[SABIT.ust[k]] : -1), OF = KEMIK.map(k => new THREE.Vector3(...(SABIT.ofs[k] || [0, 0, 0]))), PAR = new THREE.Quaternion(...SABIT.par), PARt = PAR.clone().invert();
 const L = KEMIK.map(() => new THREE.Quaternion()), G = KEMIK.map(() => new THREE.Quaternion()), Pz = KEMIK.map(() => new THREE.Vector3()), _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), BIR = new THREE.Vector3(1, 1, 1);
 const fk = (a, b) => { for (let i = a; i < b; i++) { G[i].copy(UST[i] < 0 ? PAR : G[UST[i]]).multiply(L[i]); if (UST[i] >= 0) Pz[i].copy(OF[i]).applyQuaternion(G[UST[i]]).add(Pz[UST[i]]); } };
-const YAN = ['Left_', 'Right_'].map((a, i) => ({ i, U: I[a + 'UpperLeg'], D: I[a + 'LowerLeg'], F: I[a + 'Foot'], T: I[a + 'Toes'], l1: OF[I[a + 'LowerLeg']].length(), l2: OF[I[a + 'Foot']].length(), hu: new THREE.Vector3(...SABIT.diz[a + 'UpperLeg']), hd: new THREE.Vector3(...SABIT.diz[a + 'LowerLeg']), tb: SABIT.taban[a].map(v => new THREE.Vector3(...v)), bn: new THREE.Vector3(...SABIT.burun[a]) })), ANK = SABIT.taban ? -SABIT.taban.Left_[0][1] : .05;
+const YAN = ['Left_', 'Right_'].map((a, i) => ({ i, U: I[a + 'UpperLeg'], D: I[a + 'LowerLeg'], F: I[a + 'Foot'], T: I[a + 'Toes'], l1: OF[I[a + 'LowerLeg']].length(), l2: OF[I[a + 'Foot']].length(), hu: new THREE.Vector3(...SABIT.diz[a + 'UpperLeg']), hd: new THREE.Vector3(...SABIT.diz[a + 'LowerLeg']), tb: SABIT.taban[a].map(v => new THREE.Vector3(...v)), bn: new THREE.Vector3(...SABIT.burun[a]) })), ANK = SABIT.taban ? -SABIT.taban.Left_[0][1] : .05; olcuEkle({ OF, YAN: [YAN] });
 const cevir = (g, of, x, y, z) => { _v.copy(of).normalize().applyQuaternion(g); g.premultiply(_r.setFromUnitVectors(_v, _n.set(x, y, z).normalize())); };
 // bilek hedefe: diz düzlemi korunur, tabanın dünyadaki eğimi değişmez
 function bacak(y, tx, ty, tz) { const U = G[y.U], D = G[y.D], K = Pz[y.U]; _q.copy(G[y.F]); let vx = tx - K.x, vy = ty - K.y, vz = tz - K.z; const dd = Math.hypot(vx, vy, vz) || 1, d = kis(dd, .1, (y.l1 + y.l2) * .9985); vx /= dd; vy /= dd; vz /= dd; _a.copy(y.hu).applyQuaternion(U); _b.copy(y.hd).applyQuaternion(D); _a.addScaledVector(_b, .5); const g = _a.x * vx + _a.y * vy + _a.z * vz; _a.x -= g * vx; _a.y -= g * vy; _a.z -= g * vz; _a.normalize();
