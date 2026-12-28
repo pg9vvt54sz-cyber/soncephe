@@ -417,3 +417,5 @@ body.touch.a-siper.a-top:not(.editing) #hud #bAim{display:grid!important}body.to
 #fzH.ok .fK{animation:fzK .22s steps(2) infinite}@keyframes fzK{50%{opacity:.45}}
 #fzH .fY{position:absolute;left:50%;top:calc(50% + 23vh);transform:translateX(-50%);white-space:nowrap;font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.8px;color:var(--r);text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
 #fzU{position:absolute;left:50%;top:21%;transform:translateX(-50%);display:none;padding:7px 18px 6px;font:700 19px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:1.4px;color:#fff;background:rgba(176,26,14,.82);border:1.5px solid #ff7a63;border-radius:4px;pointer-events:none;animation:fzK .4s steps(2) infinite}#fzU.on{display:block}#fzU.gel{animation-duration:.16s;background:rgba(214,30,14,.95)}
+/* (124) lobideki çekim ve pil simgesi panellerin ve sayfaların altında kalır */
+#load.on~#msG{display:none!important}body.inLobby #msG{z-index:0}body.inLobby.sayfada #msG{visibility:hidden}

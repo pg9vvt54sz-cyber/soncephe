@@ -708,3 +708,5 @@ v121.0-1 (2026-12-28): Karakter boyu 1,80 m (`boy59.js`), Ali çömelik ~1,21 m,
 v122.0-1 (2026-12-28): Oyun içi mesaj penceresinde yalnız o maçta gelen takım ve özel mesajlar görünür; özel yazışmanın tamamı lobide kalır. Karakter boyu 1,80→1,90 m, araç ölçeği aynı oranda. Lobideki mesaj penceresi daraldı: solda alt alta Global ve Mesaj, kişiler resim ve adla liste, dokununca yazışma; Geçmiş ve İstek kalktı (istekler arkadaş sayfasının zilinde, son oynananlar En Son'da).
 
 v123.0-1 (2026-12-28): Ayarlardan FPS testi, grafikleri sıfırlama ve ses deneme butonları kaldırıldı. Arkadaş ve mesaj paneli boş alana dokununca kapanır. Arkadaş panelinde de sekmeler (Arkadaşlar, En Son, Klan) solda alt alta, panel mesajlar kadar dar; rütbe etiketi durum satırında. Lobinin sol altından grafik adı, ms ve tarih/saat kaldırıldı (ms maçta duruyor).
+
+v124.0-1 (2026-12-28): Bağlantı/pil göstergesi lobide açılan panel ve sayfaların altında kalır; açılışta ve maça girerken görünmez, yükleme tamamen bitince gelir. Vitrinine üç araç koymamış oyuncuda profil sayfasının yarım açılması düzeltildi (kaldırılan 'spor' sınıfı). Lobide açık kalan hareket çarkı maça taşınmaz.
