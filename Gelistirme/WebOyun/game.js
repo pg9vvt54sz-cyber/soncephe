@@ -30,7 +30,7 @@ import { surumKur } from './surum.js';
 import { BOYUT, DIGER } from './boyut.js';
 import { egitimKur } from './egitimui.js';
 import { SEHIR, HARITALAR, haritaAc, haritaTemiz, haritaSecili, haritaBilgi, modelBirak } from './haritalar.js';
-import { InisOlcum, Isi, Kalite, Tempo, lobiHizi, mesafeOrani, oranSiniri } from './kalite.js'; import { olcumKur } from './olcum.js'; import { onHazir98 } from './akici98.js'; import { BOY98, al98, dusKare98, dusOnce98, yerVar98 } from './eksik98.js'; import { fpsTestKur } from './fpstest51.js';
+import { InisOlcum, Isi, Kalite, Tempo, lobiHizi, mesafeOrani, oranSiniri } from './kalite.js'; import { olcumKur } from './olcum.js'; import { onHazir98 } from './akici98.js'; import { BOY98, al98, dusKare98, dusOnce98, yerVar98 } from './eksik98.js';
 import { savasFps, DUZEY, OTO, ULTRA, FPS, eskiDuzey, yakinFps, duzeyTemiz, cihazDuzey, cihazBilgi, enYuksekFps, duzeySinir, KareSinir, HzOlcer } from './duzey.js';
 import { KITLER } from './kitveri.js';
 import { dokuYukle, dokuBirak, IMG as DOKU_IMG } from './doku.js'; import { kapiKur } from './kapi50.js'; import { camKur } from './cam89.js'; import { CEK } from './kapicek50.js'; import { evTarif } from './arazi.js';
@@ -1330,12 +1330,11 @@ const OLC = olcumKur({ gl: () => renderer.getContext(), hiz: (ms, t) => { ISI.or
 let olcC = 0, olcU = 0; const ONH = onHazir98({ renderer, scene, camera });
 // oyun hesabının telefonda hangi bölümde beklediği (ms/kare): tuv harita ve pusula çizimi, krk karakterler
 const PRC = { n: 0, tuv: 0, krk: 0 }; function parcaSure() { const n = PRC.n || 1, o = { tuv: +(PRC.tuv / n).toFixed(1), krk: +(PRC.krk / n).toFixed(1) }; PRC.n = PRC.tuv = PRC.krk = 0; return o; }
-const FT = fpsTestKur({ renderer, canvas, lobide: () => state === 'lobby', lobi: dt => { updateLobby(dt); renderer.render(scene, camera); }, oranAyar: () => applyQuality(), bitti: () => applyQuality(), yolla: o => { if (!TEST || location.search.includes('olcum')) window.SC_NET?.olc?.({ ...o, gpu: CIHAZ.ios ? 'iPhone/iPad' : CIHAZ.neden, en: screen.width, boy: screen.height, dpr: devicePixelRatio, ist: navigator.standalone || window.SC_KABUK ? 'uygulama' : 'tarayıcı' }); } });
 const iskeletler = k => { const S = new Set(); k.traverse(o => { if (o.isSkinnedMesh) S.add(o.skeleton); }); return [...S]; };
 // arkadaşının maçını izleyenin kendi gövdesi, silahı ve paraşütü hiçbir anda çizilmez (yükleme, uçak, araç ya da karakter değişimi yeniden açsa bile)
 function izleyenGizle() { player.rig.root.visible = false; if (chute?.kok) chute.kok.visible = false; if (player.alive) { player.alive = false; player.hp = 0; } }
 function frame(now = 0) {
-  requestAnimationFrame(frame); if (FT.acik && FT.kare(now)) return; if (HZ.kare(now)) displayHz = HZ.hz; if (HZ.kesin > ekrHz) hzArt(HZ.kesin);
+  requestAnimationFrame(frame); if (HZ.kare(now)) displayHz = HZ.hz; if (HZ.kesin > ekrHz) hzArt(HZ.kesin);
   const cap0 = fpsSec(), lobide = state === 'lobby' && !editing, cap = lobide ? lobiHizi(Math.min(cap0, displayHz), (now - sonDok) / 1000, sayfaOrter(), SALON.duragan) : TOUCH && state === 'spec' ? Math.min(cap0, 30) /* yalnız izlerken 30 kare: telefon dinlenir, ayar değişmez */ : TEMPO.b > 1 ? Math.min(cap0, displayHz) / TEMPO.b : cap0; if (!KSINIR.gec(now, cap, displayHz)) return; const hamDt = (now - lastFrame) / 1000; lastFrame = now; const isT = performance.now();
   if (state === 'game' && !editing && player && sahada()) {
     const hedef = Math.min(cap0, displayHz), eski = TEMPO.hal;
@@ -1849,7 +1848,7 @@ function settingsHtml() {
       <div class="opts grS">${GFX_L.filter(i => i <= duzeySinir(fpsSec(ctx))).map(i => `<button data-gl="${i}" class="${(gfxDuzey(ctx) < 2 ? AKICI : gfxDuzey(ctx)) === i ? 'gold' : ''}">${DUZEY[i].ad}</button>`).join('')}</div>
       <small style="opacity:.7">${enFps() > 60 ? '90 FPS\'te HD\'ye, 120 FPS\'te Dengeli\'ye kadar grafik seçilir; daha yükseği için FPS\'i düşür. ' : ''}Seçtiğin FPS ve grafik kendiliğinden değişmez; telefon çok zorlanırsa yalnız çözünürlük kısa süre azalır. Doku boyu bir sonraki maçta değişir.</small>
       <div class="stils grS">${Object.entries(STIL).map(([k, [n, f]]) => `<button data-stil="${k}" class="stil ${settings.stil === k ? 'sel' : ''}"><img src="img/stil.jpg" alt="" style="filter:${f}"><span>${n}</span></button>`).join('')}</div>
-      ${bellekHtml(settings)}${FT.html()}<div class="row" style="justify-content:center"><button data-greset="1">GRAFİKLERİ SIFIRLA</button></div>`),
+      ${bellekHtml(settings)}`),
     yonetim: YON.html(),
     genel: genelHtml(settings) + app,
   }[setTab];
@@ -1877,7 +1876,7 @@ function bindHesap(rerender) { const H = window.SC_HS; if (!H) return; const yaz
 }
 function bindSettings(b, rerender) {
   for (const t of b.querySelectorAll('[data-alt]')) t.onclick = () => { gAlt = t.dataset.alt; rerender(); const g = $('ayGov'); if (g) g.scrollTop = 0; };
-  if (setTab === 'grafik' && gAlt === 'ses') { sesBagla(b, settings, () => { saveSet(); applySettings(); }); const d = b.querySelector('#sesDurum'); b.querySelector('#sesDene').onclick = async () => { d.textContent = 'Sesler açılıyor…'; await enCok(Promise.resolve(SESLER.baslat()), 5000); SESLER.cal('ates_m416', null, .9); setTimeout(() => SESLER.cal('ates_akm', null, .9), 450); const q = SESLER.bilgi(); d.textContent = q.hazir ? `Ses açık: ${q.n} / ${q.t} ses hazır. Duymuyorsan telefonun ses düzeyini ve Genel ses ayarını yükselt.` : `Ses açılamadı (${q.durum}, ${q.n} / ${q.t} ses). Bu yazıyı bize ilet.`; }; }
+  if (setTab === 'grafik' && gAlt === 'ses') sesBagla(b, settings, () => { saveSet(); applySettings(); });
   if (setTab === 'hesap') bindHesap(rerender); if (setTab === 'yonetim') YON.bagla(b); PENCERE.bagla(b, rerender);
   for (const i of b.querySelectorAll('[data-k]')) i.oninput = () => { const k = i.dataset.k; settings[k] = +i.value; rerenderLabel(k); saveSet(); applySettings(); };
   const setPct = (path, v, max) => { v = clamp(Math.round(v), 1, max); setP(path, v); const o = b.querySelector(`[data-o2="${path}"]`); if (o) o.textContent = v + '%'; const r = b.querySelector(`[data-p="${path}"]`); if (r) r.value = v; saveSet(); };
@@ -1891,7 +1890,6 @@ function bindSettings(b, rerender) {
   for (const t of b.querySelectorAll('[data-gl]')) t.onclick = () => { settings[ctxK('gfxL', 'gfxS')] = +t.dataset.gl; saveSet(); applySettings(); rerender(); };
   for (const t of b.querySelectorAll('[data-stil]')) t.onclick = () => { settings.stil = t.dataset.stil; saveSet(); applySettings(); rerender(); };
   for (const t of b.querySelectorAll('[data-fr]')) t.onclick = () => { const f = +t.dataset.fr; settings[ctxK('fpsL', 'fpsS')] = f; settings[ctxK('fpsLO', 'fpsSO')] = f === enFps(); if (settings.gtab !== 'lobi') settings.fpsElle = true; saveSet(); applySettings(); rerender(); };
-  for (const t of b.querySelectorAll('[data-greset]')) t.onclick = () => { Object.assign(settings, GFX_DEF); saveSet(); applySettings(); rerender(); };
   genelBagla(b);
   $('hasGeri')?.addEventListener('click', () => { const y = hassasOku(settings.hasYedek); hasYedekle(); if (y) Object.assign(settings, y); saveSet(); applySettings(); toast('Önceki hassasiyetin geri geldi'); rerender(); });
   kodBagla(b, { kopyala, toast, oku: () => hassasKodu(settings), yukle: kod => { const y = hassasOku(kod); if (!y) return toast(/SCB1\./i.test(kod) ? 'Bu bir buton kodu: buton düzenleme panelinden yükle' : 'Kod geçersiz ya da eksik kopyalanmış'); onayla('Hassasiyetin bu kodla değişsin mi?', 'Yükle', async () => { hasYedekle(); Object.assign(settings, y); applySettings(); saveSet(); toast('Kod yüklendi. Eski ayarın yedekte'); rerender(); }); } });
@@ -2255,7 +2253,8 @@ function lobbyMates() { slotsUi(); LBA?.ciz(); if (!lobby) return; const SL = sa
     o.yer = i++; } dizil(); }
 // sol alt köşede, MS yazısının yanında: pil (telefon bildiriyorsa), grafik düzeyi ve saat; yalnız lobide görünür
 var pil = null; navigator.getBattery?.().then(b => { pil = b; b.onlevelchange = b.onchargingchange = durumSatiri; durumSatiri(); }).catch(() => {});
-function durumSatiri() { const d = new Date(), k = n => String(n).padStart(2, '0'), p = $('ldPil'); $('ldGrf').textContent = DUZEY[gfxDuzey('savas')].ad; $('ldSaat').textContent = `${k(d.getDate())}.${k(d.getMonth() + 1)}.${d.getFullYear()} ${k(d.getHours())}:${k(d.getMinutes())}`; p.hidden = !pil; if (pil) { p.style.setProperty('--p', pil.level); p.classList.toggle('az', pil.level <= .2 && !pil.charging); p.classList.toggle('sarj', pil.charging); } }
+// (123) lobide yalnız çekim çubukları ve pil simgesi: grafik adı, ms ve tarih/saat rakamları kaldırıldı (ms maçta görünür)
+function durumSatiri() { const p = $('ldPil'); p.hidden = !pil; if (pil) { p.style.setProperty('--p', pil.level); p.classList.toggle('az', pil.level <= .2 && !pil.charging); p.classList.toggle('sarj', pil.charging); } }
 setInterval(() => { if (state === 'lobby') durumSatiri(); }, 10000);
 function slotsUi() { const s = document.querySelectorAll('.fslot'), mem = NET.sqPeers;
   const D = Object.keys(FR.list), onl = [...D.filter(g => NET.pres.has(g)).map(g => NET.pres.get(g)), ...D.filter(g => !NET.pres.has(g)).map(g => ({ gid: g, n: FR.list[g].n, kop: 1 }))].filter(v => !mem.some(m => m.gid === v.gid)); let k = 0; $('frSay').textContent = `${D.filter(g => NET.pres.has(g)).length}/${D.length}`;

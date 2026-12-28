@@ -95,7 +95,7 @@ body.rkAz .kP,body.rkAz .cHa{display:none}
 #lobby .play>#startBtn{position:relative;width:100%;height:calc(var(--pw)*.37)!important;min-height:46px!important;padding:0;border:0;border-radius:0;clip-path:none;animation:none;box-shadow:none;background:linear-gradient(180deg,#fff34d,#ffe81f);color:#0c0c0a;font:700 calc(var(--pw)*.235)/1 "Barlow Condensed",Oswald,sans-serif!important;font-style:normal;letter-spacing:.015em}
 #lobby .play>#startBtn span{display:none}#lobby .play>#startBtn:active{transform:none;filter:brightness(.9)}
 #lobDur{display:none;align-items:center;gap:6px;color:#e6eaed;font-weight:600}#lobby.on~#msG #lobDur{display:flex}
-#lobDur u{padding:0 5px;border:1px solid rgba(255,255,255,.34);background:rgba(12,15,18,.7);text-decoration:none;font-style:normal;line-height:13px}#lobDur time{font-variant-numeric:tabular-nums}
+#lobby.on~#msG:not(.yok) #msT{display:none}
 #ldPil{position:relative;width:19px;height:10px;border:1.5px solid #e6eaed;border-radius:2px;box-sizing:border-box}#ldPil[hidden]{display:none}
 #ldPil::before{content:"";position:absolute;left:1px;top:1px;bottom:1px;width:calc((100% - 2px)*var(--p,1));background:#ffc928}#ldPil::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:#e6eaed}#ldPil.sarj::before{background:#53d86a}#ldPil.az::before{background:#ff5b4d}
 #lobby .menu{left:calc(var(--sl) + max(146px,calc(var(--u)*192)))}
