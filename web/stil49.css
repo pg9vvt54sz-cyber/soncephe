@@ -7,12 +7,12 @@
 body.m-yumruk:not(.editing) #bDur,body.m-bicak:not(.editing) #bDur,body.m-bomba:not(.editing) #bDur,body.kf:not(.pcB):not(.editing) #bDur{display:none!important}
 
 /* oyun içi mesaj kartı: sağda; üstte takım, altında özel yazan arkadaşların simgeleri */
-#yazP header{display:flex;align-items:center;gap:7px;padding-left:10px;height:34px;flex:none;border-bottom:1px solid rgba(255,255,255,.12)}#yazP header b{font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;color:#ffd777;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#yazP header small{color:#98a2aa;font-size:12px;white-space:nowrap}#yazP.oz header{padding-left:0}#yazP.oz header b{color:#e3b8ff}
-#yazP header button{min-height:34px;min-width:38px;padding:0 10px;background:none;border:0;border-radius:0;color:#fff;font:700 15px/1 "Barlow Condensed",sans-serif}#yazP header .yzX{margin-left:auto}#yazP header .yzT{color:#ffd777;font-size:13px}#yazP header .yzG:not(.yzT){font-size:24px;padding:0 4px;min-width:34px}
-#yazP em,#yazO em{font:700 11px/15px "Barlow Condensed",sans-serif;font-style:normal;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#e2483a;color:#fff;text-align:center;display:inline-block;margin-left:4px}
+
+
+#yazO em{font:700 11px/15px "Barlow Condensed",sans-serif;font-style:normal;min-width:15px;height:15px;padding:0 3px;box-sizing:border-box;border-radius:8px;background:#e2483a;color:#fff;text-align:center;display:inline-block;margin-left:4px}
 .yzA{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--r);color:#fff;font:700 14px/1 "Barlow Condensed",sans-serif;font-style:normal;flex:none;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
-#yazP nav{border-bottom:0;border-top:1px solid rgba(255,255,255,.12);padding:4px 6px 3px;gap:4px;align-items:center}#yazP nav:empty{display:none}#yazP nav small{color:#98a2aa;font:700 11px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
-#yazP nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:44px;width:48px;padding:0 2px}#yazP nav button.sel{box-shadow:inset 0 -2px 0 #e3b8ff;color:#fff}#yazP nav button span{max-width:46px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 11px/13px Barlow,sans-serif}#yazP nav button em{position:absolute;right:3px;top:0;margin:0}
+
+
 #hud #yazO.serbest{display:none;right:calc(var(--mmw) + 54px + var(--sar));top:calc(46px + var(--sat));background:none;border:0;padding:0}#hud #yazO.on{display:grid;place-items:center}#yazO .yzA{width:28px;height:28px}#yazO em{position:absolute;right:-4px;top:-3px;margin:0}
 #hud:has(#yazO.on) #yazL{right:calc(var(--mmw) + 90px + var(--sar))}
 

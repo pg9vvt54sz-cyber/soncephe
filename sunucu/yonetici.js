@@ -24,7 +24,7 @@ class Yonetici {
   constructor(C) { this.C = C; if (process.env.MAC_ICERIDE === '1') globalThis.__yonetici = this; this.W = []; this.isciNo = 0; this.mac = new Map(); this.uye = new Map(); this.sira = []; this.cid = 0; this.bag = new Map(); this.sonId = 0; this.toplam = 0; this.takilma = 0; this.enCok = +process.env.MAC_SINIR || macSiniri(); this.zincir = Promise.resolve(); this.bakT = Date.now(); this.asiri = false; this.cpu = 0; this.cpuOku = IZ.islemci(); this.cpuT = 0; this.cpuN = 0; this.gec = 0; this.UZ = process.env.MAC_ICERIDE === '1' ? [] : U.adresler(process.env.MAC_UZAK); this.enCok += this.UZ.length * 7; this.isciAc(); for (const a of this.UZ) this.isciAc(a); this.zar = setInterval(() => this.bekci(), 500); }
   gunluk(t) { this.C.gunluk(t); }
   isciAc(uzak) { const w = new Isci(this, uzak); this.W.push(w); return w; }
-  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, kisi: c.kisi && { ...c.kisi, kp: c.hesap?.prof?.kp | 0 } /* kp: uçaktaki rütbe kartı */, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
+  kimlik(c) { return { cid: c.cid ||= ++this.cid, gid: c.gid, gz: c.gz /* izlediği bildirilmez (izleyen121.js) */, kisi: c.kisi && { ...c.kisi, kp: c.hesap?.prof?.kp | 0 } /* kp: uçaktaki rütbe kartı */, ozel: this.C.ozelYetki?.(c.gid) || 0 }; } // ozel: 1 (bütün özel araçlar) ya da tek tek gönderilmiş araç adları
 
   // ---- işçiden gelenler
   al(w, L) { if (this.devir) { if (this.devir.isciden) this.devir.isciden(w, L); else { const H = L.filter(q => q[0] < 2), D = L.filter(q => q[0] > 1); if (D.length) this.devir.bek.push([w, D]); if (H.length) this.alIsle(w, H); } return; } this.alIsle(w, L); }

@@ -1,9 +1,9 @@
 // SON CEPHE – araç sistemi: modeller, sürüş, koltuklar, oturma ve sarkma pozu, kamera, iç mekân, araç HUD'u.
 // Uzay: aracın kökü +Z ileri, +X sol, metre. yaw: ileri = (sin yaw, cos yaw). Koltuk 0 her zaman şofördür.
 import { nesneLod } from './hafif50.js';
+import { boyOran } from './boy59.js';
 import * as THREE from './lib/three.module.js';
 import { dondur, kolIK, dirsek, EL } from './kavrama.js';
-import { BOY } from './boy59.js';
 import { turboIzKur } from './turboiz.js';
 import { motorSesi } from './motorses.js'; import { camYap } from './arabacam.js';
 import { havaKur } from './hava51.js';
@@ -92,7 +92,7 @@ const KAB_M = new THREE.MeshStandardMaterial({ vertexColors: true, color: new TH
 KAB_M.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vKb;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvKb = position;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vKb; float kbH(vec3 p) { p = fract(p * .3183 + .1); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= .84 + .30 * kbH(floor(vKb * 420.));'); }; // deri greni
 const parlak = new THREE.MeshStandardMaterial({ vertexColors: true, color: new THREE.Color(1.9, 1.9, 1.95), roughness: .45, metalness: .1, envMapIntensity: .8 });
 
-export const ARAC_BOY = { araba: 1.3, motor: 1.2 };
+export const ARAC_BOY = { araba: 1.145, motor: 1.05 }; /* (121) 1,80 m'lik karaktere göre; sunucu/mac.js › aracYer ile aynı */
 const T_kes = T => T.kapali ? .19 : .13; // 1. şahısta gövdenin bu çizgiden gerisi çizilmez
 const ICG = {};
 function koltukYap(Y, x, z, y, r, ds, w = .46) { Y.kutu(x, y - .13, z + .16, w, .13, .50, r).kutu(x, y + .20, z - .17, w * .95, .60, .13, r, -.18).kutu(x, y + .60, z - .24, w * .52, .17, .09, r, -.12); if (ds) Y.kutu(x, y + .2, z - .098, w * .5, .5, .012, ds, -.18).kutu(x, y - .06, z + .2, w * .5, .012, .38, ds); }
@@ -159,7 +159,7 @@ export function aracKur(C) {
       if (T.ic) { const g = icYap(ARAC_ANA(gor)); if (g.A) { this.icG = new THREE.Mesh(g.A, IC_M); this.kasa.add(this.icG); } if (!T.kapali) this.direksiyonKur(); this.cam = camYap(ARAC_ANA(gor), T); this.cam.visible = !T.kapali && (!M.cam || !!T.acik); this.kasa.add(this.cam); } else this.cam = null; // ön ve arka cam
       if (T.tip === 'motor') { const [x, y, z, rx, r] = T.mk?.a || [0, .075, -.05, -1.0, .034], a = amblem(gor, r); if (a) { a.position.set(x, y, z); a.rotation.x = rx + PI / 2; this.gidon.add(a); } }
       // Teker ve koltuklar model uzayında kalır. Dünya ölçülerini her görünümde yeniden kur.
-      // (118) insanlar 1,14 kat büyük çizilir (boy59.js); otomobil ve motosiklet de bütün haritalarda ona göre büyütülür. Ölçek sunucudaki mac.js › aracYer ile aynı olmalı
+      // (118) insanlar 1,2 kat büyük çizilir (boy59.js); otomobil ve motosiklet de bütün haritalarda ona göre büyütülür. Ölçek sunucudaki mac.js › aracYer ile aynı olmalı
       this.adaOto = T.tip === 'araba'; const k = ARAC_BOY[T.tip] || 1;
       if (k !== 1) {
         const y = this.adaOto ? .085 : 0; this.root.scale.setScalar(k);
@@ -306,7 +306,7 @@ export function aracKur(C) {
     bacakOtur(B, o.v, o.m, o.K, o.sk, o.bw, o.sof, o.q); r.root.updateMatrixWorld(true); };
   // karıştırıcıdan sonra, silah tutuşundan önce. u: { rig, vehicle, koltuk, yaw (bakış), aimP }. Dönen: gövdeye göre nişan yüksekliği
   A.poz = (u, dt, yaw, pitch, ayrinti = true) => { if (MGN.nis(u)) { if (u.rig.sade) { const o = u.rig.otur ||= {}; o.u = u; o.mg = true; o.sk = 0; } return MGN.poz(u, dt); } u.cikS = 0; const v = u.vehicle, r = u.rig, B = r.bones, s = Math.min(u.koltuk || 0, v.T.k.length - 1), K = v.T.k[s], m = K[3], sof = s === 0; v.dolu = performance.now(); const dis = sof ? 0 : u.disT > 0 || (u !== p() && r.curName !== 'Vehicle_Driver') ? 1 : 0; u.sark = (u.sark || 0) + (dis - (u.sark || 0)) * Math.min(1, dt * 9); if (Math.abs(dis - u.sark) < .01) u.sark = dis; const sk = u.sark;
-    v.root.updateMatrixWorld(true); v.kasa.getWorldQuaternion(_qv); koltukYer(v, s, sk, _h); if (v.T.tavan && !(u === p() && u.fpp)) _h.y -= .10 * (1 - sk); /* alçak tavan: şapka dışarı taşmasın */ v.kasa.localToWorld(_h); const kS = v.root.scale.x > 1 ? BOY : 1; /* (118) büyütülen araçta insan da dışarıdaki boyunda oturur */ if (u.binV !== v) { u.binT = u.binV === undefined && u !== p() ? 0 : .6; u.binV = v; } const bw = u.binT > 0 ? 1 - (t => t * t * (3 - 2 * t))(1 - Math.max(0, u.binT -= dt) / .6) : 0; // binme: kapının yanından koltuğa adım atıp oturur
+    v.root.updateMatrixWorld(true); v.kasa.getWorldQuaternion(_qv); koltukYer(v, s, sk, _h); if (v.T.tavan && !(u === p() && u.fpp)) _h.y -= .10 * (1 - sk); /* alçak tavan: şapka dışarı taşmasın */ v.kasa.localToWorld(_h); const kS = v.root.scale.x > 1 ? boyOran(r.kar) : 1; /* (118) büyütülen araçta insan da dışarıdaki boyunda oturur */ if (u.binV !== v) { u.binT = u.binV === undefined && u !== p() ? 0 : .6; u.binV = v; } const bw = u.binT > 0 ? 1 - (t => t * t * (3 - 2 * t))(1 - Math.max(0, u.binT -= dt) / .6) : 0; // binme: kapının yanından koltuğa adım atıp oturur
     if (bw > 0) { v.root.localToWorld(_w3.set((K[0] >= 0 ? 1 : -1) * (v.hx + .5), 0, K[2])); _w3.y = v.pos.y + .95 * kS; _h.lerp(_w3, bw); _h.y += Math.sin(bw * PI) * .12; } r.root.position.copy(_h); r.root.position.y -= .95 * kS; r.root.scale.setScalar(kS); r.arB = kS;
     // gövde yönü: aracın yönü + nişanın bele sığmayan kısmı
     const taban = v.yaw + (m === 3 ? K[5] ?? PI : 0), fk = sar(yaw - taban), ly = sk > .02 && !r.sade ? clamp(fk, -1.5, 1.5) * sk : 0, kd = sk > .02 ? fk * sk - ly : 0; _qa.setFromAxisAngle(_k1.set(0, 1, 0), (m === 3 ? K[5] ?? PI : 0) + kd); r.root.quaternion.copy(_qv).multiply(_qa); const yana = m === 1 || m === -1 ? -m * .20 * sk : 0, one = v.T.tip === 'motor' ? (sof ? (u === p() && u.fpp ? v.T.onF ?? -.12 : v.T.one || .34) : .16 * (1 - sk)) : sof && v.kok ? (v.T.yat ? -.06 : .03) : v.T.yat || v.gor === 'SporAraba' ? -.30 * (1 - sk) : m === 3 ? 0 : -.16 * (1 - sk); _eu.set(one, 0, yana); r.root.quaternion.multiply(_q.setFromEuler(_eu)); r.root.updateMatrixWorld(true);

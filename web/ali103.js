@@ -8,12 +8,12 @@ import { surunHizi, yerdelik, SURUNME } from './aliYat.js';
 export const HIZ103 = Object.freeze({ kosu: 4.9, kosuBos: 5.6, hizli: 22 / 3.6, hizliBos: 23 / 3.6, ates: 4.1, nisan: 2.2, su: 1.6, yarali: .9,
   comel: 2.3, comelBos: 2.5, comelHizli: 3.1, comelHizliBos: 3.3, comelAtes: 1.9, comelNisan: 1.4 }); // çömelik: depar ayağa kaldırmaz, yalnız sınırlı hızlandırır
 // çömelme miktarına (0-1) göre gövde boyu: engel, merdiven altı
-export const COMEL = Object.freeze({ boy: 1.6, boyC: 1.23, alt: 1.78, altC: 1.36, goz: 1.18 });
+export const COMEL = Object.freeze({ boy: 1.6, boyC: 1.13, alt: 1.78, altC: 1.3, goz: 1.08 });
 // (109) yatan gövdenin çarpışma hacmi: gövde boyunca dört daire (kalçaya göre ileri uzaklık, yarıçap; m)
-export const YATAK = Object.freeze({ boy: .73, alt: .8, daire: [[.77, .22], [.22, .3], [-.36, .24], [-.86, .17]] });
+export const YATAK = Object.freeze({ boy: .62, alt: .7, daire: [[.77, .22], [.22, .3], [-.36, .24], [-.86, .17]] });
 // (110) kalkış çöküşü (sn: dururken, yürürken, koşarken), dururken zıplamanın yatay hızı (m/sn: ileri, yan, geri), inişten sonra yeniden zıplama arası, sert inişte yavaşlama süresi
 export const ZIPLA = Object.freeze({ dur: .1, yuru: .07, kos: .05, ileri: 2.4, yan: 2.1, geri: 1.8, ara: .18, sert: .5, bekle: .9 });
-const BOY = 1.82, SU = 1.15, HASAR = 11, sar = a => Math.atan2(Math.sin(a), Math.cos(a));
+const BOY = 1.8, SU = 1.15, HASAR = 11, sar = a => Math.atan2(Math.sin(a), Math.cos(a));
 
 // C: { groundAt, boxTopAt, collide, kenar?(p, önce, dt), alti(p, boy, önce), tavan?(x, z, y), derin(x, z), ziplaTavan?(x, z, y), hasar(p, n), ses(ad, siddet), adim(p, hiz) }
 export function ali103Kur(C) {

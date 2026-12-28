@@ -81,7 +81,7 @@ ${B ? `<nav class="psDp">${[['begen', 'Beğen', IK.beg, '<u data-v="bg"></u>'], 
   // art arda seçimde yalnız son durum yollanır; sunucu reddederse onun bildiği vitrin geri gelir
   let kyt = null, kyB = null; async function kayit(V) { kyB = V; if (kyt) return; kyt = 1; try { while (kyB) { const v = kyB; kyB = null; const r = await N()?.sl({ is: 'vitrin', r: v.r, a: v.a }); if (!kyB && r && D.ben) D.ben.vit = r.vit; } } catch (e) { kyB = null; C.toast(e?.message || 'Vitrin kaydedilemedi'); cek(); } finally { kyt = null; } }
   function rafAc(r) { if (S.baska) return ac('incele', r); const [a] = r.split('|'), e = alet(a); S.duzen = false; S.sekme = 'muhimmat'; S.ara = ''; S.filtre = 'sahip'; if (a === 'Bicak') { S.kat = 'bicak'; S.sec = null; S.des = { ad: 'Bicak', tur: bicak(prof) }; } else if (a === 'Bomba' || a === 'Sis') { S.kat = a === 'Sis' ? 'sis' : 'bomba'; S.sec = S.des = null; } else { if (!e) return; S.kat = e.kat; S.sec = e; S.des = { ad: a }; } X.envanter(); }
-  const aracAc = a => { S.duzen = false; S.sec = S.des = null; S.sekme = S.kat = 'arac'; S.ara = ''; S.filtre = 'sahip'; S.gr = a; X.envanter(); };
+  const aracAc = a => { S.duzen = false; S.sec = S.des = null; S.sekme = S.kat = 'arac'; S.ara = ''; S.filtre = 'sahip'; S.gr = a; S.gs = Object.keys(SINIFLAR).find(s => SINIFLAR[s].includes(a)) || ''; X.envanter(); };
 
   // ---- düğmeler
   const IS = { geri: () => X.kapat(), kad: () => S.baska ? C.RUTBE.kart(S.baska.id) : X.kademeler('sezon'), rutbe: () => S.baska ? C.RUTBE.kart(S.baska.id) : X.kademeler('rutbe'), sira: () => X.kademeler('sira'), gec: () => { S.gAc = -1; X.gecmis(); },

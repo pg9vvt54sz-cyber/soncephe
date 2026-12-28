@@ -702,3 +702,5 @@ v118.0-1 (2026-12-27): ADA'da havada duran kütükler yere indi; ağaca/taşa ç
 v119.0-1 (2026-12-27): Ayarlar › Grafikler sayfasında FPS, Grafik ve Stil başlıkları kalktı; düğmeler aynı.
 
 v120.0-1 (2026-12-27): Ayarlar › Grafikler › Ses: Silah, Araç, Ayak ve Hareket, Çevre seslerine de aç/kapat kutusu eklendi.
+
+v121.0-1 (2026-12-28): Karakter boyu 1,80 m (`boy59.js`), Ali çömelik ~1,21 m, yarıçap 0,30; araç ölçeği aynı oranda (`ARAC_BOY`, `sunucu/mac.js`), 3. şahıs kamera 2,85→3,6 m. Yükleme, giriş ve maça giriş ekranları çubuksuz, yazısız ve karaktersiz (`web/img/acilis.jpg`, `yuk_*.jpg`); yazı yalnız hatada ve sırada. İzleme ekranı (`izle121.js`), kare oyuncu kartı, izlenen oyuncunun harita numarası. Mesaj penceresi üç sekmeli, beni izleyen arkadaşlar (`sunucu/izleyen121.js`). Lobiye dönüşte takılma giderildi (`lobiyeGec`). Envanterde araç desenleri. Sırttaki iki uzun silah ayrı omuzda (Ali'de yan dağıtılmıyordu). Emoji düğmesi gülen yüz; lobide Global'in sağında. Ayarlardan lisans yazısı (metin `web/LISANSLAR.md`), kenar omuz ve yan nişangâh düğmeleri kalktı.
