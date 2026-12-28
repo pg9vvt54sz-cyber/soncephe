@@ -710,3 +710,5 @@ v122.0-1 (2026-12-28): Oyun içi mesaj penceresinde yalnız o maçta gelen takı
 v123.0-1 (2026-12-28): Ayarlardan FPS testi, grafikleri sıfırlama ve ses deneme butonları kaldırıldı. Arkadaş ve mesaj paneli boş alana dokununca kapanır. Arkadaş panelinde de sekmeler (Arkadaşlar, En Son, Klan) solda alt alta, panel mesajlar kadar dar; rütbe etiketi durum satırında. Lobinin sol altından grafik adı, ms ve tarih/saat kaldırıldı (ms maçta duruyor).
 
 v124.0-1 (2026-12-28): Bağlantı/pil göstergesi lobide açılan panel ve sayfaların altında kalır; açılışta ve maça girerken görünmez, yükleme tamamen bitince gelir. Vitrinine üç araç koymamış oyuncuda profil sayfasının yarım açılması düzeltildi (kaldırılan 'spor' sınıfı). Lobide açık kalan hareket çarkı maça taşınmaz.
+
+v125.0-1 (2026-12-28): Arkadaş silinince kişi artık "istek gönderdi" gibi görünmez ve bildirim çıkmaz; silinenin listesinden de sessizce düşer (o an kapalıysa açınca). Kart ve durum bilgisine sl (sildiklerim) ve is (gönderdiğim istekler) eklendi; sonradan gönderilen gerçek istek görünür.
