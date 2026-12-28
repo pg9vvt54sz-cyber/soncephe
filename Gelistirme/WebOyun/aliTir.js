@@ -3,7 +3,7 @@
 // · Gövdenin gerçek yeri (kök) kalça yoludur: tirYer. Görüntü bundan ayrılmaz, ışınlanma yoktur. İki yanda (oyuncu ve öteki ekran) aynı plan çalışır.
 // · tirKare iskeleti kurar: kayıt → eğilme → eller kenarda, ayaklar duvarda ve üstte (IK) → kol, bacak ve gövde engelin dışında tutulur.
 import * as THREE from './lib/three.module.js';
-import { KEMIK, SABIT } from './aliKlip.js';
+import { KEMIK, SABIT } from './aliKlip.js'; import { olcuEkle } from './aliIsk.js';
 import { TKLIP, TVERI } from './aliTirKlip.js';
 const NK = KEMIK.length, KN = {}, PI = Math.PI, V = (() => { const s = atob(TVERI), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Int16Array(b.buffer); })();
 TKLIP.forEach(([ad, o, n]) => { KN[ad] = { o, n }; });
@@ -56,7 +56,7 @@ function iki(u, d, e, l1, l2, tx, ty, tz, h) { const K = Z[u]; _f.copy(G[e]); le
   cevir(G[u], OF[d], ax, ay, az); G[d].copy(G[u]).multiply(L[d]); cevir(G[d], OF[e], vx * D - ax, vy * D - ay, vz * D - az); L[u].copy(G[UST[u]]).invert().multiply(G[u]); L[d].copy(G[u]).invert().multiply(G[d]); L[e].copy(G[d]).invert().multiply(_f); fk(u, u + 4); }
 const bacak = (y, x, yy, z) => { _a.copy(y.hu).applyQuaternion(G[y.U]).addScaledVector(_b.copy(y.hd).applyQuaternion(G[y.D]), .5); iki(y.U, y.D, y.F, y.l1, y.l2, x, yy, z, _a); };
 const GOV = [[I.Head, .16, -.1], [I.UpperChest, .17, -.02]], GOV2 = [...GOV, [YAN[0].K, .24, 0], [YAN[1].K, .24, 0]]; // kemik, yarıçap, taban payı
-const KOL = new Set(YAN.flatMap(y => [y.KS, y.K, y.O, y.E]));
+const KOL = new Set(YAN.flatMap(y => [y.KS, y.K, y.O, y.E])); olcuEkle({ OF, YAN: [YAN] });
 // elin eksenleri: parmak yönü ve avuç yönü (el kemiğinin çerçevesinde)
 function eller(rig) { return YAN.map(y => { const b = k => rig.bones[y.ad + k], i = b('IndexProximal'), s = b('LittleProximal') || b('RingProximal'), m = b('MiddleProximal') || i, f = m ? m.position.clone().normalize() : v3().set(0, 1, 0), c = i && s ? i.position.clone().sub(s.position) : v3().set(0, 0, 1); c.addScaledVector(f, -c.dot(f)).normalize(); const p = y.i ? c.clone().cross(f) : f.clone().cross(c); return { f, p, uz: (m ? m.position.length() : .05), T: new THREE.Matrix4().makeBasis(f, p, f.clone().cross(p)).transpose() }; }); }
 const elYon = (H, f, p, q) => { p.addScaledVector(f, -p.dot(f)).normalize(); return q.setFromRotationMatrix(_m.makeBasis(f, p, _c.copy(f).cross(p)).multiply(H.T)); };
@@ -111,15 +111,15 @@ export function tirKare(rig, dt, tir) {
   // hiçbir eklem insan hızını aşmaz
   let k = false; for (let i = 0; i < NK; i++) { const en = (KOL.has(i) ? 36 : 30) * dt; const a = 2 * Math.acos(Math.min(1, Math.abs(R.on[i].dot(L[i])))); if (a > en) { _q.copy(R.on[i]).slerp(L[i], en / a); L[i].copy(_q); k = true; } } if (k) { fk(0, NK); for (const y of YAN) { if (R.temas[y.i]?.w > .85 || !T.dus && T.EL[y.i] && t > T.EL[y.i].t0) continue; const uc = R.el[y.i].f.clone().applyQuaternion(G[y.E]), hd = Z[y.E].clone(); let ice = 0, yuk = 0; for (const u of [0, .09, .18]) { const p = kes(_c.copy(hd).addScaledVector(uc, u / U), {}); if (p.d > -.03 && p.d < T.w + .03 && p.y < -.01) p.y > -.22 && kd > -.35 ? yuk = Math.max(yuk, .02 - p.y) : ice = Math.max(ice, p.d + .03); } if (ice > 0 || yuk > 0) { ice = Math.min(ice, 5 * dt); yuk = Math.min(yuk, (T.dus ? 7 : 4) * dt); const g = G[y.E].clone(); hd.addScaledVector(NL, -ice / U); hd.y += yuk / U; iki(y.K, y.O, y.E, y.k1, y.k2, hd.x, hd.y, hd.z, _a.copy(Z[y.O]).sub(Z[y.K]).normalize().clone()); G[y.E].copy(g); L[y.E].copy(G[y.O]).invert().multiply(g); } } }
   A.hareket = (T.evre.find(e => t < e[0]) || T.evre[T.evre.length - 1])[1]; yaz(); return true; }
-// (114) demir merdiven. tir: { mer: merdiven (merdiven95.js), T: aynı tutunuşta değişmeyen nesne }. El ve ayakların basamağı yalnız gövdenin yüksekliğinden çıkar: öteki ekranda da aynıdır
+// (114) demir merdiven.  (133) kısa kollu karakter merdivene 8 cm yakın durur, bir alt basamağı tutar: eller yetişir, kaymaz. tir: { mer: merdiven (merdiven95.js), T: aynı tutunuşta değişmeyen nesne }. El ve ayakların basamağı yalnız gövdenin yüksekliğinden çıkar: öteki ekranda da aynıdır
 // Sağ el ile sol ayak, sol el ile sağ ayak birlikte gider; her uzuv iki basamak birden atlar, gövde yükselirken basamakta sabit kalır
 function merPoz(rig, A, R, dt, tir, K) { const { P, U, si, co, yerel, yaz, kh } = K, m = tir.mer, MA = m.ad || .28, ilk = m.ilk || MA, bs = r => m.y0 + (r < 1 ? r * ilk : ilk + (r - 1) * MA), dis = y => m.dis ? m.dis(y) : 0; if (R.T !== tir.T) { const dev = R.gec > 0; R.T = tir.T; for (let i = 0; i < NK; i++) R.ilk[i].copy(dev ? R.on[i] : A.kemik[i].quaternion); R.ih.copy(dev ? R.h : kh); R.gec = 0; R.mt = 0; for (let i = 0; i < NK; i++) R.on[i].copy(R.ilk[i]); } R.mt += dt;
   const d = -((P.x - m.x) * m.nx + (P.z - m.z) * m.nz) - dis(P.y + .9), y0 = P.y - m.y0, bak = yum(.3, .9, si * m.nx + co * m.nz), we = yum(-.15, .2, d) * bak, wa = yum(.12, .38, d) * bak, NL = _t.set(m.nx * co - m.nz * si, 0, m.nx * si + m.nz * co).clone(), lx = m.nz, lz = -m.nx, nokta = (q, v, y, o) => { q += dis(y); return yerel(m.x - m.nx * q + lx * v, y, m.z - m.nz * q + lz * v, o); };
   const uzuv = (pay, taban) => { const x = Math.max(0, y0) / (2 * MA) + pay, n = Math.floor(x), g = yum(.5, 1, x - n); return { r: Math.max(0, taban + 2 * (n - pay) + 2 * g), kal: Math.sin(PI * g) }; }; // r: basamak sırası (0 = yer)
-  for (let i = 0; i < NK; i++) L[i].copy(A.kemik[i].quaternion); Z[0].copy(kh); Z[0].y -= .05 * wa / U; Z[0].addScaledVector(NL, -.09 * wa / U); fk(0, NK);
+  for (let i = 0; i < NK; i++) L[i].copy(A.kemik[i].quaternion); Z[0].copy(kh); Z[0].y -= .05 * wa / U; Z[0].addScaledVector(NL, (A.V ? -.01 : -.09) * wa / U); fk(0, NK);
   // gövde her adımda basan ayağa hafif kayar; omurga merdivene yatmaz
   { const f = Math.sin(y0 / (2 * MA) * 2 * PI) * wa; Z[0].x += f * .018 / U; fk(0, NK); }
-  for (const y of YAN) { const el = uzuv(y.i ? 0 : .5, 6), ay = uzuv(y.i ? .5 : 0, 1), H = R.el[y.i], hy = Math.min(bs(el.r), m.y1 + (m.el || .88)), ray = m.el ? 0 : yum(.04, .16, hy - m.y1);
+  for (const y of YAN) { const el = uzuv(y.i ? 0 : .5, A.V ? 5 : 6), ay = uzuv(y.i ? .5 : 0, 1), H = R.el[y.i], hy = Math.min(bs(el.r), m.y1 + (m.el || .88)), ray = m.el ? 0 : yum(.04, .16, hy - m.y1);
     if (we > .001) { nokta(.17 + el.kal * .07 * (1 - ray), y.sg * (.17 + .09 * ray), hy - .045 * (1 - ray), _t); const hd = Z[y.E].clone().lerp(_t, we), uz = _v.copy(hd).sub(Z[y.K]).length(), en = (y.k1 + y.k2) * .985; if (uz > en) hd.copy(Z[y.K]).addScaledVector(_v, en / uz);
       const f = NL.clone().multiplyScalar(.5 + .4 * ray), pp = NL.clone().multiplyScalar(1 - ray); f.y = .85 - .6 * ray; f.normalize(); pp.y = -.35 * (1 - ray); pp.x -= y.sg * ray; const se = G[y.E].clone().slerp(elYon(H, f, pp, _q), we), ip = _a.copy(Z[y.O]).sub(Z[y.K]).normalize().clone().multiplyScalar(1 - we).add(v3().set(y.sg * .6, -.8, 0).multiplyScalar(we));
       iki(y.K, y.O, y.E, y.k1, y.k2, hd.x, hd.y, hd.z, ip); G[y.E].copy(se); L[y.E].copy(G[y.O]).invert().multiply(se); }

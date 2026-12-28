@@ -3,7 +3,7 @@
 // · Sürünme evresi alınan yola, yerinde dönüş evresi dönülen açıya bağlıdır: basan dirsek ve diz yerde kaymaz. Gövde baktığı yönde kalır, klipler gidiş yönüne göre karışır.
 // · Yamaç: gövde ve bacaklar göğsün, kalçanın ve ayakların altındaki yere göre ayrı ayrı eğilir.
 import * as THREE from './lib/three.module.js';
-import { KEMIK, SABIT, PARMAK } from './aliKlip.js';
+import { KEMIK, SABIT, PARMAK } from './aliKlip.js'; import { olcuEkle } from './aliIsk.js';
 import { YKLIP, YKANAL, YVERI } from './aliYatKlip.js';
 import { animKare } from './aliAnim.js';
 const NK = KEMIK.length, KY = NK * 4, PI = Math.PI, KN = {}, V = (() => { const s = atob(YVERI), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Int16Array(b.buffer); })();
@@ -27,7 +27,7 @@ const I = Object.fromEntries(KEMIK.map((k, i) => [k, i])), UST = KEMIK.map(k => 
 const L = KEMIK.map(() => new THREE.Quaternion()), G = KEMIK.map(() => new THREE.Quaternion()), Pz = KEMIK.map(() => new THREE.Vector3()), _q = new THREE.Quaternion(), _r = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3(), BIR = new THREE.Vector3(1, 1, 1);
 const dunyada = (i, r) => { _q.copy(G[UST[i]]); L[i].premultiply(_q).premultiply(r).premultiply(_q.invert()); }; // i kemiğini üstüne göre değil dünya ekseninde çevirir
 const fk = (a, b) => { for (let i = a; i < b; i++) { G[i].copy(UST[i] < 0 ? PAR : G[UST[i]]).multiply(L[i]); if (UST[i] >= 0) Pz[i].copy(OF[i]).applyQuaternion(G[UST[i]]).add(Pz[UST[i]]); } };
-const DIZ = ['Left_LowerLeg', 'Right_LowerLeg', 'Left_Foot', 'Right_Foot', 'Left_LowerArm', 'Right_LowerArm', 'Left_Hand', 'Right_Hand', 'Left_Toes', 'Right_Toes'].map(k => I[k]), KALIN = [.055, .055, .06, .06, .045, .045, .043, .043, .022, .022], GECIS = .2, BURUN = ['Left_', 'Right_'].map((a, n) => [I[a + 'Foot'], I[a + 'Toes'], new THREE.Vector3(...SABIT.burun[a]).multiplyScalar(1.15), n]);
+const DIZ = ['Left_LowerLeg', 'Right_LowerLeg', 'Left_Foot', 'Right_Foot', 'Left_LowerArm', 'Right_LowerArm', 'Left_Hand', 'Right_Hand', 'Left_Toes', 'Right_Toes'].map(k => I[k]), KALIN = [.055, .055, .06, .06, .045, .045, .043, .043, .022, .022], GECIS = .2, BURUN = ['Left_', 'Right_'].map((a, n) => [I[a + 'Foot'], I[a + 'Toes'], new THREE.Vector3(...SABIT.burun[a]).multiplyScalar(1.15), n]); olcuEkle({ OF, BURUN });
 
 export const yatMi = rig => (rig.anim?.Y?.hal || 0) > 0;
 // yerdelik: 0 ayakta/çömelik – 1 tam yerde (kamera, çarpışma hacmi)
