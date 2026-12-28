@@ -187,13 +187,7 @@ ates_kar98, ates_m24, ates_ump, ates_uzi ve ates_groza yukarıdaki aynı CC0 kay
 ### Sürüm 95: su sesleri
 su_sicrama, su_kulac_1 ve su_kulac_2 bu oyun için kodla üretildi (süzülmüş gürültü ve kabarcık tınısı). Kayıt ya da başkasına ait kaynak içermez; hakları oyuna aittir.
 
-### Sürüm 126: Çanakkale nidaları (hk_hucum_1..3, hk_dayan_1..2, hk_yarali_1..4)
+### Sürüm 126: Çanakkale nidaları (hk_dayan_1..2)
 Yapay zekâ sesi değildir; gerçek insan kayıtlarından kesilip karıştırıldı (süzgeç, yankı, ses düzeyi, üst üste bindirme).
 - freesound 763823 (ShaneVincent), 563011 (florianreichelt), 621374 (WelvynZPorterSamples), 567989 (AncientWarrior): CC0
 - “ileri”, “hazır”, “yardım” sözcükleri: Multilingual Spoken Words Corpus (MLCommons), kaynağı Mozilla Common Voice Türkçe gönüllüleri: CC BY 4.0
-
-### Sürüm 133: hk_kan_1..4 (“Vuruldum, çok kan akıyor!”) ve hk_allah_1..3 (kalabalık “Allah Allah!”)
-Metinden üretilen yapay ses değildir; gerçek insan kayıtlarının hece ve sözcükleri kesilip birleştirildi, perdesi, hızı ve tonu değiştirildi, yankı eklendi.
-- “vuruldum”, “çok”, “-kıyor”: Multilingual Spoken Words Corpus (MLCommons), kaynağı Mozilla Common Voice Türkçe gönüllüleri: CC BY 4.0
-- “kan a-”: FLEURS Türkçe (Google): CC BY 4.0
-- “Allah”: Wikimedia Commons, File:Ar-Allah.oga, kaydeden Hakeem.gadi: CC BY-SA 3.0 / GFDL. Bu kayıttan türetilen hk_allah_1..3 dosyaları da CC BY-SA 3.0 ile dağıtılır; 15 farklı ses rengine çoğaltıldı
