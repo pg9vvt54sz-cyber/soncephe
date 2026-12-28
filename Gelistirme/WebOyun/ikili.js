@@ -12,6 +12,10 @@ const birak = () => { clearTimeout(z); z = setTimeout(() => { if (acik || !ktx) 
 const ktxYukleyici = (renderer, telefon) => { if (!ktx) { ktx = import('three/addons/loaders/KTX2Loader.js').then(q => new q.KTX2Loader().setTranscoderPath(new URL('lib/x/libs/basis/', document.baseURI).href).setWorkerLimit(telefon ? 2 : 4).detectSupport(renderer)); ktx.catch(() => { ktx = null; }); } return ktx; };
 // tek KTX2 resim (dokual56.js): ekran kartında RGBA'nın dörtte biri yer tutar; yüklenince işlemci kopyası bırakılır
 export async function ktxAc(yol, renderer) { acik++; try { const t = await (await ktxYukleyici(renderer, true)).loadAsync(yol); t.onUpdate = () => { t.onUpdate = null; t.mipmaps = []; }; return t; } finally { acik--; birak(); } }
+// (133) aynı boydaki KTX2 resimleri tek CompressedArrayTexture'a dizer (dokual56.js dokuDizi)
+export async function ktxDizi(b, renderer) { const { CompressedArrayTexture } = await import('three'); acik++; try { const Y = await ktxYukleyici(renderer, true), d = new DataView(b), n = d.getUint32(0, true), P = []; let o = 4 + n * 4; for (let i = 0; i < n; i++) { const u = d.getUint32(4 + i * 4, true); P.push(b.slice(o, o + u)); o += u; }
+    const T = await Promise.all(P.map(q => Y._createTexture(q))), t0 = T[0]; if (T.some(t => t.format !== t0.format || t.mipmaps.length !== t0.mipmaps.length)) throw Error('katmanlar uyuşmuyor');
+    const m = t0.mipmaps.map((q, l) => { const L = q.data.byteLength, D = new Uint8Array(L * n); T.forEach((t, i) => { const e = t.mipmaps[l].data; D.set(new Uint8Array(e.buffer, e.byteOffset, e.byteLength), i * L); }); return { data: D, width: q.width, height: q.height }; }), t = new CompressedArrayTexture(m, m[0].width, m[0].height, n, t0.format, t0.type); t.generateMipmaps = false; for (const q of T) q.mipmaps = []; t.needsUpdate = true; t.onUpdate = () => { t.onUpdate = null; t.mipmaps = []; }; return t; } finally { acik--; birak(); } }
 // buf: ArrayBuffer (dosyanın kendisi). coz: base64 açıcı (bellek.js glbAc). Dönen: GLTFLoader sonucu
 export async function modelAc(buf, coz, loader, renderer, telefon) {
   if (!ikiliMi(new Uint8Array(buf, 0, 4))) buf = coz(buf);

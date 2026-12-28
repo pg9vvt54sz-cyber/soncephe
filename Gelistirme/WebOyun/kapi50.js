@@ -4,6 +4,7 @@
 // Çarpışma: her kapının kutusu oyunun kutu ızgarasındadır (oyuncu, mermi, kamera, görüş, araç aynı ızgarayı okur). Kanat dönerken kutu yoktur: kimse arada sıkışmaz.
 // Ağ: istek { k: 'kapi', i, d } → sunucu denetler → { k: 'kp', L: [[kapı, durum, açan]] }. Kendi kapımız hemen döner; sunucu kabul etmezse geri gelir.
 import * as THREE from 'three';
+import { telKucult } from './bellek.js';
 import { kapiListe, arenaKapi, ozet, kanatlar, kutular, acYonu, yan, arada, SURE, KALIN } from './kapiveri50.js';
 const HK = 32, UZAT = 1.9, ET = 1.55, TAU = Math.PI * 2, kis = (v, a, b) => v < a ? a : v > b ? b : v;
 // ------------------------------------------------------------------ doku: 512'lik tek sayfa (sol yarı boyalı ahşap, sağ üst eski kalas, sağ alt saç, köşede demir ve çelik)
@@ -18,7 +19,7 @@ function dokuKur(IMG) {
   const T = new THREE.CanvasTexture(c); T.colorSpace = THREE.SRGBColorSpace; T.anisotropy = 4; return T; }
 // gerçek yüzey fotoğraflarından aynı düzende sayfa (harita/ada/kapi.webp + kapi_n.webp: ambientCG Wood027 ve Metal009, Poly Haven weathered_planks ve boyalı sac; CC0). Yüklenemezse çizilmiş sayfa kullanılır.
 const FOTO = { im: null, p: null }; const fotoAl = () => FOTO.p ??= Promise.all(['kapi', 'kapi_n'].map(a => new Promise((ok, ol) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ol; i.src = 'harita/ada/' + a + '.webp'; }))).then(L => { FOTO.im = L; }).catch(e => { console.warn('kapı dokusu', e); FOTO.p = null; });
-const foto = (i, renk) => { const t = new THREE.Texture(i); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return t; };
+const foto = (i, renk) => { const t = new THREE.Texture(i); if (renk) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.needsUpdate = true; return telKucult(t, renk ? 1024 : 512); };
 // ------------------------------------------------------------------ kalıp: x 0..1 (menteşeden serbest uca), y 0..1, z gerçek ölçü. boya=1 olan köşe kapının rengini alır, 0 olan (kol, menteşe) kendi rengiyle kalır
 const BOL = { ahsap: [.004, .004, .492, .992, 1], kalas: [.502, .505, .996, .996, 1], sac: [.502, .128, .996, .498, 1], celik: [.506, .006, .744, .118, 0], demir: [.756, .006, .994, .118, 0] };
 class Kalip { constructor() { this.p = []; this.n = []; this.u = []; this.c = []; this.b = []; }

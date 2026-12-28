@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { YAPI, DIS } from './adayapi89.js';
 import { kar, rasgele } from './arazi.js';
+import { agBirak } from './bellek.js';
 const V3 = THREE.Vector3, PI = Math.PI, KAT = ['metal', 'beton', 'tahta', 'tas', 'siva', 'cam', 'kumas', 'torba', 'toprak', 'saman', 'kabuk', 'kaucuk', 'boya', 'tel'], OLC = { metal: 2.4, beton: 3.4, tahta: 2.2, tas: 2.6, siva: 3.4, cam: 2, kumas: 1.6, torba: .9, toprak: 2.6, saman: 1.4, kabuk: 1, kaucuk: 1, boya: 3, tel: 1.2 };
 // ------------------------------------------------------------ katmanlı doku: resimler griye yakın çekilir, asıl rengi parçanın kendisi verir
 export function katmanDoku(T, N) {
@@ -20,7 +21,7 @@ const renk = new THREE.Color();
 class Ag { constructor() { this.p = []; this.n = []; this.d = []; this.c = []; }
   uc(a, b, c, na, nb, nc, ua, ub, uc_, L, R) { for (const [v, n, u] of [[a, na, ua], [b, nb, ub], [c, nc, uc_]]) { this.p.push(v.x, v.y, v.z); this.n.push(n.x, n.y, n.z); this.d.push(u[0], u[1], L); this.c.push(R.r, R.g, R.b); } }
   ekle(g, mt, R, M4, uv) { const G = g.index ? g.toNonIndexed() : g, P = G.attributes.position, Nn = G.attributes.normal, U = G.attributes.uv, L = KAT.indexOf(mt), o = OLC[mt], N3 = new THREE.Matrix3().getNormalMatrix(M4), n0 = new V3(), a = new V3(); for (let i = 0; i < P.count; i++) { n0.fromBufferAttribute(Nn, i); a.fromBufferAttribute(P, i); let u, v; if (uv) { u = U.getX(i) * uv[0] / o; v = U.getY(i) * uv[1] / o; } else { const x = Math.abs(n0.x), y = Math.abs(n0.y), z = Math.abs(n0.z); if (y > x && y > z) { u = a.x; v = a.z; } else if (x > z) { u = a.z; v = a.y; } else { u = a.x; v = a.y; } if (mt === 'tahta' && uv !== 0 && Math.abs(P.getY(i)) * 2 > 0) { /* damar boyunca */ } u /= o; v /= o; } a.applyMatrix4(M4); n0.applyMatrix3(N3).normalize(); this.p.push(a.x, a.y, a.z); this.n.push(n0.x, n0.y, n0.z); this.d.push(u, v, L); this.c.push(R.r, R.g, R.b); } if (G !== g) G.dispose(); g.dispose(); }
-  geo() { const g = new THREE.BufferGeometry(); for (const [a, L] of [['position', this.p], ['normal', this.n], ['dk', this.d], ['color', this.c]]) g.setAttribute(a, new THREE.Float32BufferAttribute(L, 3)); g.computeBoundingSphere(); return g; } }
+  geo() { const g = new THREE.BufferGeometry(); for (const [a, L] of [['position', this.p], ['normal', this.n], ['dk', this.d], ['color', this.c]]) g.setAttribute(a, new THREE.Float32BufferAttribute(L, 3)); g.computeBoundingSphere(); return this.birak ? agBirak(g) : g; } }
 const m4 = new THREE.Matrix4(), qt = new THREE.Quaternion(), eu = new THREE.Euler(), s1 = new V3(1, 1, 1), yk = new V3(0, 1, 0), p3 = new V3(), q3 = new V3();
 export function parcaGeo(P) { const A = new Ag(); for (const q of P) { if (q.t === 'b' || q.t === 'r') continue; const R = renk.set(q.c || '#ffffff').clone();
     if (q.t === 'k') { const g = new THREE.BoxGeometry(q.w, q.h, q.d); if (q.r) m4.compose(p3.set(q.x, q.y + q.h / 2, q.z), qt.setFromEuler(eu.set(...q.r)), s1); else m4.makeTranslation(q.x, q.y + q.h / 2, q.z); A.ekle(g, q.m, R, m4); }
