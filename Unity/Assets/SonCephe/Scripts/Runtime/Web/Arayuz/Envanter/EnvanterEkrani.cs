@@ -19,7 +19,7 @@ namespace SonCephe.Web.Arayuz
 
         string sekme = "giysi", kat = "ust", ara = "", des = "", desTur = "", sinif = "", arac = ""; bool bit, tar, sirt, araAc; Esya sec; string desSec, ozSec;
         public override Konu Konular => Konu.Hesap;
-        Dolap D => O.Dolap; IVitrinSahne V => O.Uygulama.Vitrin; Profil P => A.Profil;
+        Dolap D => O.Dolap; IVitrinSahne V => O.Vitrin; Profil P => A.Profil;
         static bool Uzun(string k) => k == "tufek" || k == "keskin" || k == "diger"; static string KatAdi(string k) { foreach (var x in Kat_) if (x.k == k) return x.ad; return ""; } static string AnaBul(string k) { foreach (var x in Kat_) if (x.k == k) return x.ana; return "giysi"; }
         static string DesenAdi(Esya e) => e == null || e.Tur != 's' ? "" : e.Bolum == "bomba" ? "" : e.Id;
 
