@@ -82,15 +82,15 @@ namespace SonCephe.Web.Oyun
         // ------------------------------------------------------------ kare
         void Update()
         {
-            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null || arac == null || baglar == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; _isikSn += dt;
+            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null || arac == null || baglar == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; if (_sonuc != null) _sonuc.Kare(dt); if (_durdu) return; _isikSn += dt;
             var o = savas.oyuncuSavas; var su = arac.surucu; var h = oyuncu.hareket; o.arac = su.Aracta ? su.arac.No : -1; o.surucu = su.Sofor; o.sarkma = (float)su.sarkma.sark; o.aracSilah = su.Silahli; o.aracKilitli = su.Kilitli;
-            h.baglam.oyunda = Hazir && !durum.izliyor && !PencereAcik; if (mac != null && mac.Baslangic != null && mac.Baslangic.Fpp && o.sag && !su.Aracta) h.baglam.fpp = true; if (_izAlan != null && mac.Faz != "bekle") { _izAlan.Sil(); _izAlan = null; } if (_izUcak != null) _izUcak.Kare(mac.SavasSn);
+            h.baglam.oyunda = Hazir && !durum.izliyor && _toren == null && !PencereAcik; if (mac != null && mac.Baslangic != null && mac.Baslangic.Fpp && o.sag && !su.Aracta) h.baglam.fpp = true; if (_izAlan != null && mac.Faz != "bekle") { _izAlan.Sil(); _izAlan = null; } if (_izUcak != null) _izUcak.Kare(mac.SavasSn);
             var at = durum.atlayis; if (ucak != null) { at.ucakVar = ucak.Faz == UcusFazi.Ucak; durum.atlayis = at; } if (uzak != null) uzak.Kare(dt); baglar.Kare(dt); if (egitim != null) egitim.Kare(dt); if (_asker != null) _asker.Kare(dt);
             if (Hazir && mac != null && mac.Acik && !Seyirci && mac.Baslangic != null) { var q = oyuncu.DurumOku(arac, ucak); mac.DurumGonder(in q); }
         }
         void LateUpdate()
         {
-            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; IzlemeKare(dt); if (_kalkan != null) _kalkan.Kare(dt);
+            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; if (_sonuc != null) _sonuc.SonKare(dt); if (_durdu) return; if (_toren != null) _toren.Kare(dt); else IzlemeKare(dt); if (_kalkan != null) _kalkan.Kare(dt);
         }
     }
 }
