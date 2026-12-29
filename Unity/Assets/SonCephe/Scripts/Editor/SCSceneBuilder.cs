@@ -114,7 +114,7 @@ namespace SonCephe.EditorTools
             SCPhase6Integration.InstallInGameScene(null);
 
             Directory.CreateDirectory(SCPaths.Scenes);
-            EditorSceneManager.SaveScene(scene, SCPaths.TestScene);
+            SCSahneKayit.Kaydet(scene, SCPaths.TestScene);
             AddToBuild(SCPaths.TestScene);
         }
 

@@ -365,7 +365,24 @@ namespace SonCephe.EditorTools
                 if (rig != null && rig.target == null) r.S(y, rig.name, "CameraRig.target bağlı değil");
                 var bots = Olmali<AI.BotDirector>(r, y);
                 if (bots != null && bots.botPrefab == null) r.S(y, bots.name, "BotDirector.botPrefab bağlı değil");
+                var fx = Olmali<CombatEffects>(r, y);
+                if (fx != null)
+                {
+                    Efekt(r, y, fx, "tracerMaterial", fx.tracerMaterial);
+                    Efekt(r, y, fx, "particleMaterial", fx.particleMaterial);
+                    Efekt(r, y, fx, "decalMaterial", fx.decalMaterial);
+                }
             }
+        }
+
+        /// <summary>Mermi izi, parçacık ve mermi deliği malzemeleri diskte olmalı, dokuları bağlı ve telefonda ikinci kopya tutmayacak biçimde ayarlı olmalı.</summary>
+        static void Efekt(Sonuc r, string yol, CombatEffects fx, string alan, Material m)
+        {
+            string ad = fx.name + "." + alan;
+            if (m == null) { r.S(yol, ad, "efekt malzemesi bağlı değil"); return; }
+            var t = m.GetTexture("_BaseMap");
+            if (t == null) r.S(AssetDatabase.GetAssetPath(m), ad, "efektin dokusu yok");
+            else if (t.isReadable) r.U(AssetDatabase.GetAssetPath(t), ad, "Read/Write açık (gereksiz bellek)");
         }
 
         static T Olmali<T>(Sonuc r, string yol) where T : Component

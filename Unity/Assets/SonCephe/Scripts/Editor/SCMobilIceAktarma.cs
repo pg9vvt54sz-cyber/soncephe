@@ -76,9 +76,11 @@ namespace SonCephe.EditorTools
         /// <summary>Android ve iOS ses ayarı. Kısa efekt: ADPCM, yüklenirken açılır (çalma anında işlem yok). Değiştiyse true.</summary>
         public static bool Ses(AudioImporter ai)
         {
-            bool dongu = Dongu(ai.assetPath);
+            var boy = new System.IO.FileInfo(ai.assetPath); long kb = boy.Exists ? boy.Length / 1024 : 0; bool wav = ai.assetPath.EndsWith(".wav", System.StringComparison.OrdinalIgnoreCase);
+            // uzun ses açılınca belleği doldurur (sıkıştırılmış durur); müzik diskten akar (web'de lobi müziği de belleğe açılmaz)
+            bool muzik = kb > (wav ? 5000 : 500), dongu = Dongu(ai.assetPath) || kb > (wav ? 900 : 45);
             var istenen = ai.defaultSampleSettings;   // ön yükleme gibi diğer alanlar varsayılandan gelir
-            istenen.loadType = dongu ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            istenen.loadType = muzik ? AudioClipLoadType.Streaming : dongu ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
             istenen.compressionFormat = dongu ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
             istenen.quality = 0.6f;
             istenen.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;

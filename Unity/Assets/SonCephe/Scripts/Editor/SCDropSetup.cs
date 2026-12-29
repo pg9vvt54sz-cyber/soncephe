@@ -177,6 +177,10 @@ namespace SonCephe.EditorTools
             inst.transform.localPosition = Vector3.zero;
             inst.transform.localRotation = Quaternion.identity;
 
+            // model malzemesiz içe aktarılır; araç prefabıyla aynı gövde/parça/enkaz malzemeleri kullanılır
+            var malzeme = SCVehicleSetup.MalzemeSecici(Path.GetFileNameWithoutExtension(PlaneFbx));
+            foreach (var r in inst.GetComponentsInChildren<Renderer>(true)) SCPrefabBuilder.Boya(r, malzeme(r));
+
             VehicleSpec spec = null;
             var json = AssetDatabase.LoadAssetAtPath<TextAsset>(PlaneJson);
             if (json != null) { try { spec = VehicleSpec.FromJson(json.text); } catch (System.Exception e) { Debug.LogWarning("[Son Cephe] NakliyeUcagi.json okunamadı: " + e.Message); } }

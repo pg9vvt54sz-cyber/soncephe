@@ -56,11 +56,11 @@ Tek bir `Update` vardır: `MobilePerformanceManager.Update`. Bileşeni, oyun aç
 
 **Cihaz sınıfı (5):** GPU ailesi %55 (ekran çözünürlüğüyle düzeltilir), işlemci %25, RAM %20; 2 GB altı ve çok zayıf GPU sınıfı aşağı çeker. İlk açılışta 4 sn bekleyip 5 sn gerçek kare süresi ölçülür ve sınıf en çok bir basamak düzelir. Tanınmayan GPU en çok "Orta" başlar.
 Örnek (testte): iPhone 8 Plus → Düşük, 11 ve 12 → Orta, 13 → Yüksek, 15 Pro → Çok yüksek.
-Sınıf yalnızca oyuncu seçim yapmamışsa kullanılır (Ultra Akıcı / Akıcı / Dengeli / HD / HDR; başlangıç FPS'i 30/30/60/60/60).
+Sınıf yalnızca oyuncu seçim yapmamışsa kullanılır (Akıcı hafif / Akıcı / Dengeli / HD / HDR; başlangıç FPS'i 30/30/60/60/60).
 
-**Dinamik çözünürlük:** Ultra Akıcı 0,60–0,75; Akıcı 0,60–0,80; Dengeli 0,65–0,90; HD ve HDR 0,75–1,0; Ultra HD sabit 1,0. Yalnızca GPU darboğazında düşer, CPU darboğazında düşmez. GPU süresi okunamazsa bir adım dener, kazanç yoksa geri alır. Arayüz tam çözünürlükte kalır.
+**Çözünürlük (29.12.2026'da değişti):** Her düzey tam çözünürlükte (1,0) başlar ve orada kalır. Yalnız telefon "ciddi" ısındığında ya da bütün kalite basamakları tükenip GPU yine yetişemediğinde inebilir; alt sınır 0,70 / 0,75 / 0,80 / 0,85 / 0,85, Ultra HD'de hiç inmez (yalnız ısı indirimi). Ayarlar › "Çözünürlük hiç düşmesin" bunu da kapatır. Arayüz hep tam çözünürlüktedir.
 
-**Uyarlamalı kalite:** Ölçek en alta indiği hâlde yetmezse ya da darboğaz CPU ise geçici basamak iner (parçacık/ışık → gölge/bloom → LOD/çimen uzaklığı → gölge). Oyuncu seviyeyi elle seçtiyse en çok 2 basamak. Menüdeki seçim değişmez.
+**Uyarlamalı kalite:** Önce geçici basamak iner (parçacık/ışık → gölge/bloom → LOD/çimen uzaklığı → gölge), sonra çözünürlük, en son eşit aralıklı yarı hız (Tempo: 60 → 30; web kalite.js ile aynı kural). Oyuncu seviyeyi elle seçtiyse en çok 2 basamak. Menüdeki seçim değişmez.
 
 **Isınma:** Android 10+ ısı durumu, Android 11+ ısı payı, iOS `thermalState`; okunamazsa aynı ayarda uzayan iş süresinden tahmin. Geçici FPS sınırı (ekranın tam böleni), ölçek indirimi, en az basamak; soğuyunca her basamak için 45 sn sakinlik beklenir.
 
@@ -153,3 +153,17 @@ Bölüm 1'deki 8–18 arası maddelerin hepsi düzeltildi. Son taramada `Update/
 - **Harita dokusu:** mobil sınır 1024'tür; Yüksek profildeki 2048 bu yüzden haritada geçerli değildir (önceki karar, bellek için korundu).
 - **Çalışma anında üretilen basit şekiller** (füze, patlama halkası) derlemede pembe görünürse varsayılan malzeme değiştirilmeli; Unity'de görülmedi.
 - **Ağ:** yazılmadı. Uzak oyuncu güncelleme sıklığı ve ağ yükü bu yüzden bu raporun dışındadır.
+
+## 10. Web performans katmanı (29.12.2026, `Scripts/Runtime/Web/Performans`)
+
+**Cihazda ölçüm yapılmadı.** Kurallar web'den alındı ve sayısal olarak web koduyla karşılaştırıldı; kare hızı için garanti yoktur.
+
+- **Düzeyler:** menüde beş seçenek (Akıcı, Dengeli, HD, HDR, Ultra HD). Akıcı, zayıf cihazda daha hafif satırı kullanır. 120 FPS'te en çok Dengeli, 90 FPS'te en çok HD çalışır (duzey.js `duzeySinir`). FPS seçenekleri ekranın desteklediği 30/45/60/90/120'dir.
+- **URP varlıkları:** her düzeyin kendi varlığı var (`Settings/SC_URP_Duzey0-5`). MSAA 1/1/1/2/2/4, kaskad 1/1/1/2/2/4, yumuşak gölge HD'den itibaren (ışık da Soft olmalı). Tek varlık olsaydı bu varyantlar derlemede atılırdı.
+- **GPU Resident Drawer ve GPU occlusion: kapalı.** Forward+ ve bütün BatchRendererGroup varyantlarını ister (paket ve ilk açılış büyür), OpenGL ES 3 telefonlarda çalışmaz, `MaterialPropertyBlock` kullanan nesneleri dışarıda bırakır. Harita zaten birleştirilmiş ağ ve GPU instancing (OrnekYonetici) ile çizilir. Gerçek cihazda karşılaştırma ölçümü yapılırsa yeniden değerlendirilir.
+- **Renk (`RenkYonetici`):** gece.js'deki ton eşleme, HDR görünümü, gece görüşü ve renk stilleri 32'lik renk tablosuna yazılır. Kodla kurulan kamera `KameraHazirla`, maç/lobi geçişi `Savas(...)`/`Lobi()` çağırır. Web'in sis rengi `SisRengi` ile çevrilir. Taşınmayan: gece.js'nin yüzey ayrıntı güçlendirmesi (1,32); URP Lit'te karşılığı yoktur, özel gölgelendirici ister.
+- **`KareYonetici`:** tek Update. `Ekle(IKareIsi)` kareye bölünmüş iş, `Tikle(ITik, hz)` aralıklı çağrı. Boş kalan kare süresinin yarısı (0,5-4 ms), yüklemede 14 ms.
+- **`HavuzYonetici`**, **`SesHavuzu`** (22 ses sınırı + önemliye 12 yer), **`AnimatorEleme`**, **`GorunurlukKapisi`** (su yansıması gibi pahalı görüntü yalnız görünürken).
+- **Isıtma (`GolgelendiriciIsitma`):** Vulkan/Metal'de telefonda görülen çizim durumları saklanıp sonraki açılışta önceden kurulur; varyant listesi içerik paketinde gelir; `Isit(...)` yeni modelleri yükleme ekranında bir kez çizer.
+- **Ölçüm (`OlcumKaydi`):** maçta dakika dakika ortalama, %1 düşük, takılma, ısı, bellek. Dosya `performans/olcum_*.txt`; Ayarlar › Görüntü'den kopyalanır. Isınma için en az 20 dakikalık bir maç gerekir.
+- **Sınama:** `python3 Tools/Derleme/mantik_calistir.py Tools/Derleme/mantik/PerformansTesti.cs $PWD/Tools/Derleme/mantik/performans_web.json`

@@ -119,7 +119,7 @@ namespace SonCephe.Drop
                     px[y * N + x] = c;
                 }
             t.SetPixels32(px);
-            t.Apply(true, false);
+            t.Apply(true, true);   // mipmap üretilir, bir daha okunmayan CPU kopyası bırakılır
             if (m.HasProperty("_BaseMap")) m.SetTexture("_BaseMap", t);
             if (m.HasProperty("_MainTex")) m.SetTexture("_MainTex", t);
             SetColor(m, Color.white);

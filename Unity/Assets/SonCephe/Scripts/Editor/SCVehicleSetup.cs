@@ -74,24 +74,26 @@ namespace SonCephe.EditorTools
                     // yalnız henüz tanınmayan dosya içe aktarılır; hazır model her kurulumda yeniden işlenmez
                     if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) AssetDatabase.ImportAsset(fbx);
                     if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) { Debug.LogWarning("[SonCephe] " + fbx + " içe aktarılamadı."); continue; }
-                    // malzemeler (model üreticisi): gövde/kule/namlu → <Ad>_Govde, tekerlek/pervane → <Ad>_Parca, enkaz → <Ad>_Enkaz
-                    var govde = ModelMaterial(ad, "", ad);
-                    var parca = ModelMaterial(ad, "_Parca", ad + "_Parca");
-                    var enkaz = ModelMaterial(ad, "_Enkaz", ad + "_Enkaz");
-                    string enkazName = ad + "_Enkaz";
-                    var go = BuildPrefab(spec, fbx, ad, 0f, r =>
-                    {
-                        string n = r.name;
-                        if (n == enkazName) return enkaz;
-                        if (n.StartsWith("Teker_") || n.StartsWith("Pervane_")) return parca;
-                        return govde;
-                    }, false);
+                    var go = BuildPrefab(spec, fbx, ad, 0f, MalzemeSecici(ad), false);
                     if (go != null) { made.Add(go); ids.Add(spec.id); }
                 }
             }
             AssetDatabase.SaveAssets();
             Debug.Log("[SonCephe] Araç prefabları: " + string.Join(", ", ids));
             return made;
+        }
+
+        /// <summary>
+        /// Aşama 4 modelinin çizicisine göre malzeme: gövde/kule/namlu → &lt;Ad&gt;, tekerlek/pervane → &lt;Ad&gt;_Parca, enkaz → &lt;Ad&gt;_Enkaz.
+        /// Modeller malzemesiz içe aktarılır: FBX'i doğrudan sahneye koyan her kod bunu kullanmalıdır (yoksa URP'de pembe görünür).
+        /// </summary>
+        internal static System.Func<Renderer, Material> MalzemeSecici(string ad)
+        {
+            var govde = ModelMaterial(ad, "", ad);
+            var parca = ModelMaterial(ad, "_Parca", ad + "_Parca");
+            var enkaz = ModelMaterial(ad, "_Enkaz", ad + "_Enkaz");
+            string enkazName = ad + "_Enkaz";
+            return r => r.name == enkazName ? enkaz : r.name.StartsWith("Teker_") || r.name.StartsWith("Pervane_") ? parca : govde;
         }
 
         /// <summary>
@@ -164,12 +166,7 @@ namespace SonCephe.EditorTools
             foreach (var r in model.GetComponentsInChildren<Renderer>(true))
             {
                 var m = materialFor(r);
-                if (m != null)
-                {
-                    var arr = r.sharedMaterials;
-                    for (int i = 0; i < arr.Length; i++) arr[i] = m;
-                    r.sharedMaterials = arr.Length > 0 ? arr : new[] { m };
-                }
+                if (m != null) SCPrefabBuilder.Boya(r, m);
                 r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
             }
             TuneLods(model);
@@ -326,7 +323,7 @@ namespace SonCephe.EditorTools
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
-            EditorSceneManager.SaveScene(scene);
+            SCSahneKayit.Kaydet(scene);
             Debug.Log("[SonCephe] Haritaya " + placed + " araç yerleştirildi." + (missing.Count > 0 ? " Prefabı olmayan türler: " + string.Join(", ", missing) : ""));
         }
 
