@@ -178,7 +178,13 @@ namespace SonCephe.Web.Arayuz
             if (g.x == 0 && g.y == 0 && g.bulanik == 0) { Halka(d, A, g.yay, c, px); return; }
             var y = c; y.a = 0; float w = d.w, h = d.h, B = g.bulanik;
             if (B <= 0) { if (g.y != 0) Dik(A, d.egik, g.y > 0 ? 0 : h + g.y, w - d.egik, Math.Abs(g.y), c); if (g.x != 0) Dik(A, g.x > 0 ? 0 : w + g.x, 0, Math.Abs(g.x), h, c); return; }
-            c.a = (byte)(c.a * .55f); float u = Math.Min(B + g.y, h), a = Math.Min(B - g.y, h), l = Math.Min(B + g.x, w), r = Math.Min(B - g.x, w);
+            c.a = (byte)(c.a * .55f);
+            if (g.x == 0 && g.y == 0 && d.k1 > B * .5f) // yuvarlak köşe: şerit çevreyi izler
+            {
+                Cevre(d, 0, t1); int n = t1.Count / 2, b = A.nokta.Count; float enc = Math.Min(B, Math.Min(w, h) / 2 - .5f); for (int s = 0; s < 3; s++) { ic.Clear(); ic.AddRange(t1); Icer(ic, enc * s * .5f); var q = c; q.a = (byte)(c.a * (s == 0 ? 1 : s == 1 ? .35f : 0)); for (int i = 0; i < n; i++) A.N(ic[i * 2], ic[i * 2 + 1], q); }
+                for (int s = 0; s < 2; s++) for (int i = 0; i < n; i++) { int j = (i + 1) % n, p = b + s * n; A.U(p + i, p + j, p + n + j); A.U(p + i, p + n + j, p + n + i); } return;
+            }
+            float u = Math.Min(B + g.y, h), a = Math.Min(B - g.y, h), l = Math.Min(B + g.x, w), r = Math.Min(B - g.x, w);
             if (u > 0) Solan(A, 0, 0, w, 0, w, u, 0, u, c, y); if (a > 0) Solan(A, 0, h, w, h, w, h - a, 0, h - a, c, y); if (l > 0) Solan(A, 0, 0, 0, h, l, h, l, 0, c, y); if (r > 0) Solan(A, w, 0, w, h, w - r, h, w - r, 0, c, y);
         }
         static void Solan(SekilAgi A, float x0, float y0, float x1, float y1, float x2, float y2, float x3, float y3, Renk c, Renk s) { int a = A.N(x0, y0, c); A.N(x1, y1, c); A.N(x2, y2, s); A.N(x3, y3, s); A.U(a, a + 1, a + 2); A.U(a, a + 2, a + 3); }

@@ -12,13 +12,15 @@ namespace SonCephe.Web.Savas
     /// </summary>
     public sealed class BombaYonetici
     {
-        sealed class Bomba { public Vector3 p, v; public Vector3 don; public float t; public bool sis, yerel; public int atan; public string desen; public EldeGorunum g; public bool bitti; }
+        sealed class Bomba { public Vector3 p, v; public Vector3 don; public float t; public bool sis, yerel; public int atan; public string desen; public EldeGorunum g; public bool bitti, duyuldu; }
         const int CN = 56;
         readonly List<Bomba> _l = new List<Bomba>(); readonly Stack<EldeGorunum>[] _bos = { new Stack<EldeGorunum>(), new Stack<EldeGorunum>() }; readonly Transform _kok;
         EfektAgi _cizgi, _halka; readonly Vector3[] _yol = new Vector3[320]; bool _kapandi;
         /// <summary>Bomba patladı ya da sis açıldı (yer, sis, atan, yerel atış). Çevrim dışında hasarı dinleyen hesaplar.</summary>
         public event Action<Vector3, bool, int, bool> Bitti;
         public int Sayi => _l.Count;
+        /// <summary>Başkasının attığı el bombası yakına düştü mü; her bomba bir kez sayılır (asker sesleri).</summary>
+        public bool YeniYakin(Vector3 p, float r) { bool v = false; for (int i = 0; i < _l.Count; i++) { var b = _l[i]; if (b.sis || b.yerel || b.duyuldu || (b.p - p).sqrMagnitude > r * r) continue; b.duyuldu = v = true; } return v; }
         public BombaYonetici(Transform kok) { _kok = kok; }
 
         /// <summary>Yükleme ekranında: çizginin malzemesi ve bomba modelleri.</summary>

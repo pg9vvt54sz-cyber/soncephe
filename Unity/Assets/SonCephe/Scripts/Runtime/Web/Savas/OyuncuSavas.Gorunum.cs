@@ -34,7 +34,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Animasyon, IK ve kameradan sonra.</summary>
         internal void Son(float dt)
         {
-            if (_silahYaz) SilahYaz(); bool fpp = H.baglam.fpp, vm = sag && !Havada && !Aracta && optik.SilahGorunur(fpp) && !elDurbunu.Acik && !Suda && (El != ElIsi.Silah || !Fuzede || !optik.Nisanda); bool gizle = H.kamera != null && H.kamera.GovdeGizli || Aracta && aracKilitli; if (gizle != _gizle) { _gizle = gizle; tasiyici.Gizle(gizle); }
+            if (_silahYaz) SilahYaz(); bool fpp = H.baglam.fpp, vm = sag && !Havada && !Aracta && optik.SilahGorunur(fpp) && !elDurbunu.Acik && !Suda && (El != ElIsi.Silah || !Fuzede || !optik.Nisanda); bool gizle = H.kamera != null && H.kamera.GovdeGizli || govdeYok || Aracta && (aracKilitli || silahGizli); if (gizle != _gizle) { _gizle = gizle; tasiyici.Gizle(gizle); }
             tasiyici.Kare(dt, DolumEvre, _shotGecen); var k = KareYonetici.Kamera; if (k == null) return; if (vm && fpp) BicakKamera(k.transform); var m = Mermi; bool silah = El == ElIsi.Silah; var an = H.animator; double hz = G.hiz; bool rahat = !Nisan && !atis.Dolduruyor && !(atis.NisT > 0) && !K.Ates;
             var y = yakin.Su; var yu = yakin.Yumruk; string g = canta.Elde; var gg = new GozGirdi
             {

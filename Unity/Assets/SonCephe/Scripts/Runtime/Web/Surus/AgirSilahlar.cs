@@ -72,6 +72,9 @@ namespace SonCephe.Web.Surus
         struct Ses { public float t; public Vector3 p; public float d; } readonly List<Ses> _ses = new List<Ses>();
         double Simdi => Y.simdi / 1000; static Vector3 U(Nokta p) => new Vector3(-(float)p.x, (float)p.y, (float)p.z); static double Zem(ISurusDunyasi d, Vector3 p, double ek) => d.Zemin(-p.x, p.z, p.y + ek);
 
+        /// <summary>Havadaki havan ya da obüs mermisinin düşeceği yer (asker sesleri).</summary>
+        public bool MermiHedefi(string kimlik, out Vector3 yer) { for (int k = 0; k < 2; k++) { var l = k == 0 ? _uh : _uo; for (int i = l.Count - 1; i >= 0; i--) if (l[i].kimlik == kimlik) { yer = new Vector3(-(float)l[i].tx, (float)l[i].ty, (float)l[i].tz); return true; } } yer = default; return false; }
+
         internal AgirSilahlar(AracYonetici y)
         {
             Y = y; if (M == null) return; M.SavasBasladi += Savas; M.HavanDegisti += Hvn; M.HavanNisani += HvnN; M.HavanAtti += HvnA; M.HavanPatladi += HvnP; M.ObusDegisti += Obs; M.ObusNisanDegisti += ObsN; M.ObusDolduruluyor += ObsD; M.ObusAtti += ObsA; M.ObusPatladi += ObsP; M.GeriDonuldu += Dondu; if (M.Baslangic != null && M.Baslangic.Savas != null) Savas(M.Baslangic.Savas);

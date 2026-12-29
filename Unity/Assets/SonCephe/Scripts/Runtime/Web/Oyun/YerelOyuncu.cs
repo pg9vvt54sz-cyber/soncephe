@@ -19,7 +19,7 @@ namespace SonCephe.Web.Oyun
     {
         public readonly GameObject kok; public KarakterGorunum gorunum { get; private set; } public KarakterGorunum kol { get; private set; } public OyuncuHareket hareket { get; private set; } public KameraKontrol kamera { get; private set; }
         public HaritaCarpismaKoprusu kopru { get; private set; } public KisiGiyimi giyim { get; private set; }
-        KisiGiyimi _asil; SavasYonetici _savas; bool _gizli, _kapandi; string _canta = ""; int _kask, _kamuflaj; string _jest = ""; double _inceSon; readonly List<Renderer> _r = new List<Renderer>();
+        KisiGiyimi _asil; SavasYonetici _savas; bool _gizli, _kamGizli, _tumGizli, _kapandi; string _canta = ""; int _kask, _kamuflaj; string _jest = ""; double _inceSon; readonly List<Renderer> _r = new List<Renderer>();
         public Vector3 Yer => kok.transform.position; public bool Gizli => _gizli;
 
         YerelOyuncu(GameObject g) { kok = g; }
@@ -52,7 +52,7 @@ namespace SonCephe.Web.Oyun
         void GiyimYenilendi() { if (_gizli) GizleUygula(); }
 
         // ------------------------------------------------------------ gövdenin görünürlüğü
-        void Gizle(bool g) { if (_gizli == g) return; _gizli = g; GizleUygula(); }
+        void Gizle(bool g) { _kamGizli = g; Giz(); } void Giz() { bool g = _kamGizli || _tumGizli; if (_gizli == g) return; _gizli = g; GizleUygula(); }
         /// <summary>Eldeki silahın görünürlüğünü SilahTasiyici kendisi yönetir; burada yalnız gövde, giysi ve takılar gizlenir.</summary>
         void GizleUygula()
         {
@@ -82,6 +82,8 @@ namespace SonCephe.Web.Oyun
             if (o != null) o.AgYaz(ref y); y.Klip = AgTablo.KlipNo(KlipAdi(o)); if (ucus != null) ucus.DurumDoldur(ref y); if (arac != null) arac.surucu.DurumDoldur(ref y); if (y.Arac >= 0 && y.Surucu) y.Klip = AgTablo.KlipNo("Vehicle_Driver"); return y;
         }
 
+        /// <summary>Uçakta, ölünce ve izlerken gövde ile elindekiler hiç çizilmez.</summary>
+        public void TumuGizle(bool g) { _tumGizli = g; Giz(); }
         public void Kapat()
         {
             if (_kapandi) return; _kapandi = true; if (kamera != null) { kamera.GovdeGizle -= Gizle; kamera.goz = null; } if (gorunum != null) gorunum.Giyildi -= GiyimYenilendi; if (_savas != null) _savas.GiyimDegisti -= Bulunan; if (kol != null) UnityEngine.Object.Destroy(kol.gameObject); if (kok != null) UnityEngine.Object.Destroy(kok);

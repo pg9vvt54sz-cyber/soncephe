@@ -141,7 +141,7 @@ namespace SonCephe.Web.Arayuz
         void PencereleriKapat() { for (int i = pencereler.Count - 1; i >= 0; i--) if (pencereler[i].Acik) pencereler[i].Kapat(); pencereler.Clear(); }
 
         /// <summary>Geri tuşu: açık pencereyi kapatır, yoksa maç menüsü.</summary>
-        internal void GeriTusu() { for (int i = pencereler.Count - 1; i >= 0; i--) if (pencereler[i].Acik && pencereler[i].Kat >= -6 && pencereler[i].GeriKapatir) { pencereler[i].Kapat(); return; } if (!MacBitti) Y.Ac(new MacMenusu { H = this }); }
+        public void GeriTusu() { for (int i = pencereler.Count - 1; i >= 0; i--) if (pencereler[i].Acik && pencereler[i].Kat >= -6 && pencereler[i].GeriKapatir) { pencereler[i].Kapat(); return; } if (!MacBitti) Y.Ac(new MacMenusu { H = this }); }
         /// <summary>Boş yere dokunuldu (düğme ve pencere dışı): küçük seçimler kapanır.</summary>
         public void BosDokunus() { if (Secim != null) Secim.Kapa(); var a = Ekran<ArenaEkrani>(); if (a != null) a.BosDokunus(); }
 
