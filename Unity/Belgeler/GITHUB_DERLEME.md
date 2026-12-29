@@ -51,3 +51,40 @@ Kullanıcı IPA'yı Siboot (`github.com/FrizzleM/siboot`) ile kendi Apple hesab�
 Bilinmeyenler: Unity Cloud ücretsiz hesabın dosyalarını kabul ediyor mu (Unity belgesi Apple Developer Program'dan söz ediyor); ayda 100 dakika Mac süresi yetiyor mu; Siboot bu boyutta IPA'yı işliyor mu. Ücretsiz hesapta profil 7 gün geçerli, derleme bu sürede bitmeli. Uygulama kimliği `com.soncephe.unity`, Pre-export method Android ile aynı.
 Tutmazsa: imzasız yapılandırmada iOS dışa aktarma (2. yol); önce Unity desteğine yazılı sorulur.
 `.p12`, `.mobileprovision` ve parolaları depoya ya da sohbete konmaz; depo herkese açıktır.
+
+## GEÇERLİ YOL: Xcode projesi Unity Cloud'dan, imzasız IPA GitHub Mac'inden (29.12.2026)
+Yukarıdaki Siboot + Unity Cloud imzalaması **kapandı**. iOS #2: "provisioning profile … is an Xcode managed profile which Unity Build Automation cannot use for signing". Ücretsiz Apple hesabı yalnız bu tür profil verir.
+
+Unity belgeleri bu kez doğrudan okundu (docs.unity.com ve support.unity.com ortamın izinli adreslerine eklendi). Projeyi imzalamadan önce almanın yolları:
+
+| Yol | Belge | Durum |
+|---|---|---|
+| **Post-export method + Artifact API** | [Post-export](https://docs.unity.com/en-us/build-automation/advanced-build-configuration/run-custom-scripts-during-the-build-process): iOS'ta Xcode projesinin yolunu, Xcode başlamadan önce verir. [Ek dosya yükleme](https://support.unity.com/hc/en-us/articles/34871575587348-How-do-I-upload-an-additional-artifact-in-Unity-Build-Automation), [API v2](https://docs.unity.com/en-us/oas-build-automation-client/2.0.0) | **Seçildi ve yazıldı.** İmzalamanın sonucuna bağlı değil |
+| `uploadXcodeProject` ayarı | API v2, `settings.platform.xcode`: "upload xcode project with the build artifacts" | Resmî, ama imzalama düşünce yüklenip yüklenmediği yazmıyor; panelde görünüp görünmediği bilinmiyor |
+| Özel Fastlane ayarı (Gymfile) | [Fastlane](https://docs.unity.com/en-us/build-automation/advanced-build-configuration/customize-fastlane-configurations-for-ios-builds) | İmzasız derlemeye izin verdiği yazmıyor |
+
+Unity çalışanının 2017 tarihli [forum yanıtı](https://discussions.unity.com/t/provisioning-profile-xcode-generated-vs-apple-developer-portal-generated/672580) (arama özetinden) bu iletinin profili Xcode reddedince çıktığını söylüyor; demek ki Post-export daha önce çalışır. iOS #2 günlüğü görülmedi.
+
+### Dosyalar
+- `Tools/Derleme/xcode_aktar.py`: `deneme`, `yukle`, `indir`. Kopan yükleme kaldığı bayttan sürer, 120 sn veri akmazsa yeniden bağlanır.
+- `Tools/Derleme/xcode_on_denetim.sh`: Unity başlamadan anahtarı ve yüklemeyi küçük bir dosyayla dener; olmuyorsa Mac dakikası harcanmadan durur.
+- `Scripts/Editor/SCXcodeAktar.cs`: `PostExport`. Yalnız iOS'ta çalışır. Yükleme bitince yapıyı bilerek durdurur (**kırmızı görünür, beklenen sonuç**); geçerli bir profil olursa `SC_IMZALA=1` ile Xcode aşaması da sürer.
+- `.github/workflows/unity-xcode-ipa.yml`: yalnız elle. ZIP'i indirir, standart Mac'te `ipa_olustur.sh` ile imzasız derler, `SonCephe_imzasiz_ipa` artifact'ını verir. Düğmesi ancak dosya `main` dalında da varsa görünür.
+
+### Unity Cloud: yalnız iOS yapılandırması
+| Alan | Değer |
+|---|---|
+| Pre-Build Script | `Unity/Tools/Derleme/xcode_on_denetim.sh` |
+| Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (değişmez) |
+| Post-export method | `SonCephe.EditorTools.SCXcodeAktar.PostExport` |
+| Environment variables | `SC_UNITY_KEY_ID`, `SC_UNITY_KEY_SECRET` |
+
+Anahtar: Unity Dashboard → Administration → Service Accounts → yeni hesap → Create key; Manage project roles → Automation → "Automation User". Sohbete ve depoya yazılmaz.
+
+Sonra: günlükteki "XCODE ZIP BAĞLANTISI" → GitHub Actions → "Xcode projesinden IPA". Bağlantının süresi dolarsa GitHub gizli değerleri `UNITY_KEY_ID`, `UNITY_KEY_SECRET`, `UNITY_PROJECT_GUID` ile yapı numarası kullanılabilir (isteğe bağlı).
+
+### Maliyet: ücretsiz sınır AŞILMAMALI
+Unity destek [yazısı](https://support.unity.com/hc/en-us/articles/56054026379540-Build-Automation-blocked-after-exceeding-Free-plan-build-minutes-in-a-previous-month): ücretsiz planda 100 Mac ya da 200 Windows dakikası aşılırsa Build Automation **ertesi ay da kapalı kalır**, ancak ödeme yöntemi eklenince açılır. Yazı Android'i ayırmıyor; o da kapanabilir. Her derlemeden önce Manage organization → Usage allowance bakılır.
+
+### Test durumu
+Belgeye göre yazılmış sahte sunucuyla 5 senaryo geçti: normal, kopan/donan bağlantı, yanlış anahtar, yetkisiz hesap, dosya sınırı. İnen içerik, çalıştırma izinleri ve bağlar aynı. C# 70/70 temiz. **Gerçek Unity Cloud'da ve GitHub Mac'inde çalıştırılmadı.** Bilinmeyenler: "Automation User" rolünün yüklemeye yetip yetmediği, bağlantının geçerlilik süresi, gerçek projenin GitHub'daki Xcode ile derlenmesi.

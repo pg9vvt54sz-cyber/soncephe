@@ -11,4 +11,4 @@ xcodebuild "${SRC[@]}" -scheme Unity-iPhone -configuration Release -sdk iphoneos
 rm -rf "$OUT/Payload" && mkdir -p "$OUT/Payload"
 cp -R "$OUT/SonCephe.xcarchive/Products/Applications/"*.app "$OUT/Payload/"
 (cd "$OUT" && rm -f SonCephe_imzasiz.ipa && zip -qry SonCephe_imzasiz.ipa Payload)
-echo "Hazır: $OUT/SonCephe_imzasiz.ipa (telefona kurmak için Sideloadly/AltStore ile kendi Apple ID'nizle imzalayın)"
+echo "Hazır: $OUT/SonCephe_imzasiz.ipa (telefona kurmak için Siboot ile kendi Apple hesabınızla imzalayın)"
