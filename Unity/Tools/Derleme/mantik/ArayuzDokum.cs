@@ -39,9 +39,9 @@ public sealed class Dokum : ICizici
         return s.Append("]}").ToString();
     }
     static float[] Carp(float[] m, float[] n) => new[] { m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5] };
-    void Ag(string doku, float[] M, float[] k, bool gri = false)
+    void Ag(string doku, float[] M, float[] k, bool gri = false, bool parlak = false)
     {
-        if (A.ucgen.Count == 0) return; if (!ilk) s.Append(','); ilk = false; s.Append("{\"k\":\"m\",\"t\":").Append(doku == null ? "null" : T(doku)).Append(gri ? ",\"g\":1" : "").Append(",\"c\":[").Append(string.Join(",", Array.ConvertAll(k, F))).Append("],\"v\":[");
+        if (A.ucgen.Count == 0) return; if (!ilk) s.Append(','); ilk = false; s.Append("{\"k\":\"m\",\"t\":").Append(doku == null ? "null" : T(doku)).Append(gri ? ",\"g\":1" : parlak ? ",\"g\":2" : "").Append(",\"c\":[").Append(string.Join(",", Array.ConvertAll(k, F))).Append("],\"v\":[");
         for (int i = 0; i < A.nokta.Count; i++) { var p = A.nokta[i]; if (i > 0) s.Append(','); s.Append(F(M[0] * p.x + M[2] * p.y + M[4])).Append(',').Append(F(M[1] * p.x + M[3] * p.y + M[5])).Append(',').Append(p.c.r).Append(',').Append(p.c.g).Append(',').Append(p.c.b).Append(',').Append(p.c.a).Append(',').Append(p.u.ToString("0.#####", CultureInfo.InvariantCulture)).Append(',').Append(p.v.ToString("0.#####", CultureInfo.InvariantCulture)); }
         s.Append("],\"i\":[").Append(string.Join(",", A.ucgen)).Append("]}");
     }
@@ -51,7 +51,7 @@ public sealed class Dokum : ICizici
         float x = d.x + d.oteX * .01f * d.w + d.otePx, y = d.y + d.oteY * .01f * d.h + d.otePy; M = Carp(M, new[] { 1f, 0, 0, 1, x, y });
         if (d.donme != 0 || d.olcek != 1) { float a = d.donme * (float)Math.PI / 180, c = (float)Math.Cos(a) * d.olcek, n = (float)Math.Sin(a) * d.olcek, w = d.w / 2, h = d.h / 2; M = Carp(M, new[] { c, n, -n, c, w - c * w + n * h, h - n * w - c * h }); }
         A.Temizle(); Sekil.Kutu(d, A, px, sd); Ag(null, M, k);
-        if (d.resim != null) { var r = Resim(d.resim); A.Temizle(); float rw = r.w, rh = r.h; if (d.kesit != null) { rw *= d.kesit[2]; rh *= d.kesit[3]; } if (r.yol != null) { Sekil.Resim(d, A, rw, rh, px, sd); Ag(r.yol, M, k, d.gri); } }
+        if (d.resim != null) { var r = Resim(d.resim); A.Temizle(); float rw = r.w, rh = r.h; if (d.kesit != null) { rw *= d.kesit[2]; rh *= d.kesit[3]; } if (r.yol != null) { Sekil.Resim(d, A, rw, rh, px, sd); Ag(r.yol, M, k, d.gri, d.parlak); } }
         if (d.cizim != null) { string yol = null; if (d.cizimResim != null) yol = Resim(d.cizimResim).yol; if (d.cizimResim == null || yol != null) { A.Temizle(); d.cizim(d, A, px); if (sd < 1) for (int i = 0; i < A.nokta.Count; i++) { var n = A.nokta[i]; n.c = n.c.Alfa(sd); A.nokta[i] = n; } Ag(yol, M, k); } }
         if (d.simge != null)
         {
