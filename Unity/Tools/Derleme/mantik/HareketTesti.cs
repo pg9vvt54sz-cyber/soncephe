@@ -35,7 +35,18 @@ static class HareketTesti
             var r = L(R[i]); for (int j = 0; j < 16; j++) { double f = j == 3 ? Math.Abs(HM.Sar(c[3] - D(r[3]))) : Math.Abs(c[j] - D(r[j])); if (f > en[j]) en[j] = f; if (f > 1e-4 && ilk < 0) { ilk = i; Console.WriteLine($"    kare {i}: {AD[j]} C# {c[j]:F5} web {D(r[j]):F5} · durum C# {durum} web {D(r[10])} · yer {c[0]:F2},{c[1]:F2},{c[2]:F2} web {D(r[0]):F2},{D(r[1]):F2},{D(r[2]):F2}"); } }
             enUzak = Math.Max(enUzak, HM.Boy(g.pos.x, g.pos.z)); durumSay = gor.Count;
         }
-        double top = 0; foreach (var e in en) top = Math.Max(top, e); Bak("yürüyüş senaryosu " + D(s["no"]), ilk < 0, $"{K.Count} kare, {durumSay} ayrı durum, en büyük fark {top:E1}");
+        Zipla(L(s["zip"]), D(s["no"])); double top = 0; foreach (var e in en) top = Math.Max(top, e); Bak("yürüyüş senaryosu " + D(s["no"]), ilk < 0, $"{K.Count} kare, {durumSay} ayrı durum, en büyük fark {top:E1}");
+    }
+
+    static int zipKare, zipHata; static double zipEn;
+    static void Zipla(List<object> K, double no)
+    {
+        ZiplamaEvresi Z = null; int say = 0; bool once = false; foreach (var k in K)
+        {
+            var q = L(k); if (q[1] == null) { Z = null; once = true; continue; } if (once) { once = false; continue; } /* yatmanın bittiği karede web zipKare'yi çağırmaz (aliSade.js yatKare true) */ if (Z == null) { if ((int)D(q[9]) != 0) continue; Z = new ZiplamaEvresi(); }
+            Z.Kare(D(q[15]), D(q[1]), double.NaN, D(q[2]), D(q[3]), D(q[4]), D(q[5]) != 0, D(q[6]), D(q[7]), D(q[8])); zipKare++; double f = Math.Max(Math.Abs((int)Z.hal - D(q[9])), Z.hal == ZiplaHali.Ucus ? Math.Max(Math.Max(Math.Abs(Z.p - D(q[10])), Math.Abs(Z.kf - D(q[11]))), Math.Abs(Z.dus - D(q[12]))) : 0);
+            if (Z.hal == ZiplaHali.Inis && Z.inis != (string)q[13]) f = 9; if (f > zipEn) zipEn = f; if (f > 1e-4) { zipHata++; if (say++ < 1) Console.WriteLine($"    zıplama {no} kare {D(q[0])}: hal C# {Z.hal} web {q[9]} p {Z.p:F4}/{D(q[10]):F4} kf {Z.kf:F4}/{D(q[11]):F4} düşüş {Z.dus:F4}/{D(q[12]):F4} iniş {Z.inis}/{q[13]}"); Z = null; }
+        }
     }
 
     static void Tablo(string ad, List<object> K, Func<List<object>, double[]> f, double tol = 1e-6)
@@ -47,6 +58,7 @@ static class HareketTesti
     static int Main(string[] a)
     {
         var O = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); foreach (var s in L(O["yuruyus"])) Yuruyus(SCJson.O(s));
+        Bak("zıplama evreleri (aliZip)", zipHata == 0, $"{zipKare} kare, en büyük fark {zipEn:E1}, sapan {zipHata}");
         { var C = new CubukMotoru(); Tablo("joystik (cubuk104)", L(O["cubuk"]), q => { var s = L(q[0]); switch ((string)s[0]) { case "d": C.Dugme(B(s[1])); break; case "s": C.Sifirla(); break; default: C.Cek(D(s[1]), D(s[2]), D(s[3]), D(s[4])); break; } return new[] { C.x, C.y, C.L, C.ax, C.ay, C.depar ? 1 : 0, C.kos ? 1 : 0, C.kilit ? 1.0 : 0 }; }); }
         { var J = new JiroskopMotoru(); double en = 0; int n = 0; foreach (var k in L(O["jiro"])) { var q = L(k); if (B(q[0])) J.Sifirla(); var w = L(q[3]); var g = q[4] == null ? null : L(q[4]); J.Adim(D(w[0]), D(w[1]), D(w[2]), g != null, g != null ? D(g[0]) : 0, g != null ? D(g[1]) : 0, g != null ? D(g[2]) : 0, (int)D(q[1]), D(q[2])); en = Math.Max(en, Math.Max(Math.Abs(J.yaw - D(q[5])), Math.Abs(J.pitch - D(q[6])))); n++; } Bak("jiroskop", en < 1e-6, $"{n} ölçüm, en büyük fark {en:E1}"); }
         { HavaHareketi H = null; HavaDurusu h = null; Tablo("serbest düşüş ve paraşüt (havaSur, havaDurum)", L(O["hava"]), q => { var s = L(q[0]); if (B(s[0])) { H = new HavaHareketi(); h = new HavaDurusu(); } bool p = B(s[6]); double dt = D(s[7]); H.Sur(D(s[1]), D(s[2]), D(s[3]), D(s[4]), D(s[5]), p, dt); h.Kare(HM.Boy(H.vx, H.vz), H.vy, D(s[1]) * 8, p, H.fren, p ? H.yon : double.NaN, dt); return new[] { H.vx, H.vz, H.vy, H.k, H.kd, H.fren, H.yon, H.y, h.dal, h.il, h.fr, h.yan, h.par, h.ac, h.x, h.z }; }); }
@@ -66,6 +78,8 @@ static class HareketTesti
         G = default; G.bos = true; Kos(.5); M.DurusDugmesi(2); Kos(1.2); G.cubukY = 1; Kos(1.5); double yav = g.hiz; G.depar = true; hep = true; Kos(1.5, () => hep &= g.durus == 2 && M.yuruyus.durus.Yerdelik > .99); Bak("sürünürken depar: yerde kalır, hızlanır", hep && g.hiz > yav * 1.4, $"{yav:F2} → {g.hiz:F2} m/sn");
         G = default; G.bos = true; Kos(1); M.DurusDugmesi(2); Kos(1.5); G.cubukY = 1; G.depar = true; Kos(1); double ust = 0, son = g.hiz; Bak("ayakta depar", g.durus == 0 && Math.Abs(g.hiz - 26.5 / 3.6) < .02, $"{g.hiz * 3.6:F1} km/sa"); M.Zipla(); Kos(1.2, () => ust = Math.Max(ust, g.pos.y)); Bak("koşarken zıplama: yükselir, iner, koşu sürer", ust > .8 && ust < 1.1 && g.yerde && g.hiz > son * .95, $"{ust:F2} m");
         G = default; G.bos = true; Kos(.5); w.Ekle(new HareketKutu { x0 = g.pos.x - 2, x1 = g.pos.x + 2, z0 = g.pos.z - 1, z1 = g.pos.z + 1, y0 = 1.3, h = 1.5 }); M.DurusYap(1); string il = null; M.Ileti += s => il = s; Kos(.4); M.DurusYap(0); Bak("alçak tavan altında ayağa kalkılmaz", g.durus == 1 && il != null, il ?? "ileti yok");
+        { var Y = new YurumeEvresi(); double yol = 0, cev = 0, e0 = 0; for (int i = 0; i < 600; i++) { Y.Kare(1 / 60.0, 6.9444, 0, 0, false, false); yol += 6.9444 / 60; double d = Y.evre - e0; e0 = Y.evre; cev += d < 0 ? d + 1 : d; } Bak("adım evresi gövdenin yoluyla yürür (ayak kaymaz)", Math.Abs(yol / cev - 6.9444 * .4535) < .02, $"çevrim başına {yol / cev:F3} m, klip {6.9444 * .4535:F3} m"); }
+        { var T = new DonusTakibi(); double psi = 0; T.Sifirla(0); double enB = 0; int say = 0; for (int i = 0; i < 180; i++) { if (i < 24) psi += HM.PI / 2 / 24; T.Kare(1 / 60.0, psi, true, false); enB = Math.Max(enB, Math.Abs(T.bir)); say = T.sayac; } Bak("yerinde 90° dönüş: bacaklar geride kalır, adımla yetişir", enB > .4 && Math.Abs(T.bir) < .02 && !T.Var, $"en çok {enB * 57.3:F0}°, son {T.bir * 57.3:F1}°, {say} adım klibi"); }
         var h = new Hassasiyet(); Bak("dürbün başına hassasiyet", Math.Abs(h.Simdi(false, true, "x4", false, false, .25) - .18) < 1e-9 && Math.Abs(h.Simdi(false, false, "x4", true, true, 1) - .91) < 1e-9, "4x " + h.Simdi(false, true, "x4", false, false, .25)); Bak("görüş açısı", Math.Abs(Gorus.TabanFov(false, 80, 90) - 50.5) < .1, Gorus.TabanFov(false, 80, 90).ToString("F2") + "°");
     }
 }
