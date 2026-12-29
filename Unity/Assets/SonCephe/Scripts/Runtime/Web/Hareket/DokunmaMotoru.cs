@@ -44,6 +44,8 @@ namespace SonCephe.Web.Hareket
         public bool ParmakYeri(string tutulan, int sira, out double x, out double y) { x = y = 0; for (int i = 0; i < P.Count; i++) if (P[i].tut == tutulan && sira-- == 0) { x = P[i].x; y = P[i].y; return true; } return false; }
         static bool DokunmaAninda(string h) => h != "bFire" && h != "bFire2" && h != "bAim" && h != "bLeanL" && h != "bLeanR" && h != "bGoz" && h != "bMic";
         public bool Basili(string ad) { for (int i = 0; i < P.Count; i++) if (P[i].tut == ad) return true; return false; }
+        /// <summary>Düğmenin üstüne basmış parmak sürüyor mu (çizim: basılı hâl). İki ateş düğmesini ayırır.</summary>
+        public bool Dokunulan(string id) { for (int i = 0; i < P.Count; i++) if (P[i].hedef == id) return true; return false; }
         Parmak Bul(int id) { for (int i = 0; i < P.Count; i++) if (P[i].id == id) return P[i]; return null; }
 
         /// <summary>Araca binme, havaya çıkma, inme: çubuğu tutan parmak kalkmadan yeni çubuğa geçer (kıpırdayınca, merkez yerinde).</summary>

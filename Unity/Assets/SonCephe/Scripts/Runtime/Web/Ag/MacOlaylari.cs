@@ -257,14 +257,56 @@ namespace SonCephe.Web.Ag
                     SahraAtesi?.Invoke(new SahraMermisi { No = m["n"].Tam(), Baslangic = MacCevir.Yer(a[0].Sayi(), a[1].Sayi(), a[2].Sayi()), Hiz = MacCevir.Yer(h[0].Sayi(), h[1].Sayi(), h[2].Sayi()), Hedef = MacCevir.Yer(b[0].Sayi(), b[1].Sayi(), b[2].Sayi()), Sn = m["s"].F() });
                     return;
                 }
-                case "hvn": HavanDegisti?.Invoke(new HavanDurumu { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() }); return;
-                case "hvnN": HavanNisani?.Invoke(new HavanDurumu { No = i, Kullanan = -1, Mermi = -1, NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() }); return;
-                case "hvnA": HavanAtti?.Invoke(new HavanAtisi { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), MermiNo = m["id"].Metin(), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F(), HedefY = m["y"].F() }); return;
+                case "hvn":
+                {
+                    var o = new HavanDurumu { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() };
+                    var h = Havan(i);
+                    if (h != null) { h.Kullanan = o.Kullanan; h.Mermi = o.Mermi; h.NisanYonu = o.NisanYonu; h.Uzaklik = o.Uzaklik; }
+                    HavanDegisti?.Invoke(o);
+                    return;
+                }
+                case "hvnN":
+                {
+                    var o = new HavanDurumu { No = i, Kullanan = -1, Mermi = -1, NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() };
+                    var h = Havan(i);
+                    if (h != null) { h.NisanYonu = o.NisanYonu; h.Uzaklik = o.Uzaklik; }
+                    HavanNisani?.Invoke(o);
+                    return;
+                }
+                case "hvnA":
+                {
+                    var h = Havan(i);
+                    if (h != null) h.Mermi = m["n"].Tam();
+                    HavanAtti?.Invoke(new HavanAtisi { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), MermiNo = m["id"].Metin(), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F(), HedefY = m["y"].F() });
+                    return;
+                }
                 case "hvnP": HavanPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
-                case "obs": ObusDegisti?.Invoke(new ObusDurumu { No = i, Nisanci = m["b"].Tam(-1), Doldurucu = m["y"].Tam(-1), Mermi = m["n"].Tam(), Dolu = m["d"].Tam() }); return;
-                case "obsN": ObusNisanDegisti?.Invoke(new ObusNisani { No = i, Yon = MacCevir.Aci(m["a"].Sayi()), Egim = MacCevir.Egim(m["e"].Sayi()) }); return;
-                case "obsD": ObusDolduruluyor?.Invoke(i, m["b"].Tam(-1), m["s"].Evet); return;
-                case "obsA": ObusAtti?.Invoke(new ObusAtisi { No = i, Nisanci = m["b"].Tam(-1), Mermi = m["n"].Tam(), MermiNo = m["id"].Metin(), Yon = MacCevir.Aci(m["a"].Sayi()), Egim = MacCevir.Egim(m["e"].Sayi()) }); return;
+                case "obs":
+                {
+                    var o = new ObusDurumu { No = i, Nisanci = m["b"].Tam(-1), Doldurucu = m["y"].Tam(-1), Mermi = m["n"].Tam(), Dolu = m["d"].Tam() };
+                    var h = Obus(i);
+                    if (h != null) { h.Nisanci = o.Nisanci; h.Doldurucu = o.Doldurucu; h.Mermi = o.Mermi; h.Dolu = o.Dolu; }
+                    ObusDegisti?.Invoke(o);
+                    return;
+                }
+                case "obsN":
+                {
+                    var o = new ObusNisani { No = i, Yon = MacCevir.Aci(m["a"].Sayi()), Egim = MacCevir.Egim(m["e"].Sayi()) };
+                    var h = Obus(i);
+                    if (h != null) { h.NisanYonu = o.Yon; h.NisanEgimi = o.Egim; }
+                    ObusNisanDegisti?.Invoke(o);
+                    return;
+                }
+                case "obsD":
+                {
+                    var h = Obus(i);
+                    if (h != null) { h.Dolu = 2; h.SonDolduran = m["b"].Tam(-1); h.TekDolduruyor = m["s"].Evet; h.DolmaSn = 0; }
+                    ObusDolduruluyor?.Invoke(i, m["b"].Tam(-1), m["s"].Evet);
+                    return;
+                }
+                case "obsA":
+                    if (Obus(i) != null) { Obus(i).Dolu = 0; Obus(i).Mermi = m["n"].Tam(); }
+                    ObusAtti?.Invoke(new ObusAtisi { No = i, Nisanci = m["b"].Tam(-1), Mermi = m["n"].Tam(), MermiNo = m["id"].Metin(), Yon = MacCevir.Aci(m["a"].Sayi()), Egim = MacCevir.Egim(m["e"].Sayi()) }); return;
                 case "obsP": ObusPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
                 case "fzA": FuzeAtildi?.Invoke(new FuzeAtisi { No = m["n"].Tam(), Atan = i, HedefArac = m["h"].Tam(-1), Konum = MacCevir.Yer(m), Yon = MacCevir.Yon(m) }); return;
                 case "fzP": FuzePatladi?.Invoke(new PatlamaOlayi { No = m["n"].Tam(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;

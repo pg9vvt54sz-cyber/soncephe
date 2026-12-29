@@ -1,0 +1,11 @@
+// SON CEPHE – harita aktarımı: Karayel Adası (4×4 km). Oyunun kendi kodu kurar; eşya, ağaç, kaya, yol ve evlerin ağları ile yerleri, çimen eleme haritası, dokular, mini harita dökülür.
+// node is_ada.mjs [hepsi] [mini] [--hepsi]
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
+import { oyunAc, WEB } from './tarayici.mjs'; import { bagla, sayac, kaynakOzet, guncelMi, isBitti } from './yaz.mjs'; import { ACIK } from './ic.mjs';
+const ORTAK = ['buyuk.js', 'arazi.js', 'ada89.js', 'adayapi89.js', 'evler.js', 'deniz.js'].filter(f => fs.existsSync(path.join(WEB, f))), KY = { hepsi: [], mini: [] }, KOD = ['is_ada.mjs', 'ic.mjs', 'sayfa/ada.js', 'sayfa/ag.js', 'sayfa/nesne.js'];
+const oz = a => kaynakOzet([...ORTAK, ...KY[a]], KOD), IS = process.argv.slice(2).filter(a => KY[a]), yap = (IS.length ? IS : Object.keys(KY)).filter(a => !guncelMi('ada_' + a, oz(a))); if (!yap.length) { console.log('güncel'); process.exit(0); }
+const t0 = Date.now(), sn = () => ((Date.now() - t0) / 1000 | 0) + ' sn', { p, hata, kapat } = await oyunAc({ degistir: ACIK }), dosyalar = await bagla(p);
+await p.addScriptTag({ type: 'module', content: `import * as D from '/__aktar/dok.js'; import * as H from '/__aktar/harita.js'; import * as C from '/__aktar/ada.js'; window.__D = D; window.__H = H; window.__C = C; window.__dk = new D.Dokucu();` }); await p.waitForFunction(() => window.__C); console.log('sayfa', sn());
+console.log(await p.evaluate(() => __C.ac()), sn());
+for (const a of yap) { const bas = dosyalar.length; const n = await p.evaluate(a => __C[a + 'Say']?.() ?? 1, a); for (let i = 0; i < n; i++) { const r = await p.evaluate(([a, i]) => __C[a](i), [a, i]); if (r?.ornek) { if (process.env.SC_OLCUM) fs.writeFileSync(process.env.SC_OLCUM.replace('.json', '_adaot.json'), JSON.stringify(r.ornek)); delete r.ornek; } console.log(a, i, JSON.stringify(r), sn()); if (r?.olcum) fs.writeFileSync(process.env.SC_OLCUM || '/dev/null', JSON.stringify(r.olcum)); } if (!hata.length) isBitti('ada_' + a, oz(a), dosyalar.slice(bas)); }
+if (hata.length) console.log(hata.slice(0, 3)); console.log(sayac.yeni, 'yeni', sayac.degisen, 'değişen', sayac.ayni, 'aynı'); await kapat();
