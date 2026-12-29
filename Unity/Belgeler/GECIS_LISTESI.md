@@ -5,7 +5,7 @@ Sürüm notlarından, sürüm geçmişinden ve bütün web ve sunucu kaynak dosy
 
 **İşaretler**
 - `[ ]` Unity'de yok.
-- `[~]` Unity'de eski ya da kısmi kod var; web'deki güncel hâline getirilecek. Unity'de çalıştırılmadı.
+- `[~]` Unity'de kodu ya da içeriği var (tam ya da kısmi; ayrıntı `ILERLEME.md`) ama Unity'de çalıştığı GÖRÜLMEDİ.
 - `[x]` Unity'de çalıştığı görüldü. **Şu an hiçbir madde bu durumda değil.**
 
 `A2`–`A7`: maddenin yapılacağı aşama. A2 Ambar dilimi, A3 ağ, A4 varlıklar, A5 haritalar, A6 arayüz, A7 yayın.
@@ -37,19 +37,19 @@ Arada tek sürüm var (150.0-1, 65 dosya). İçeriğin tamamı:
 ## 2. Karakterler ve kıyafetler
 
 - [~] Karakterler (A2 Ali, A4 ötekiler): Çanakkale Askeri (Can, varsayılan ve botlar), Kobra (Elif), Ali, Esma (Askim), Ahu, Aysun, Kumru. Unity'de `Erkek` (Ali'nin eski kimliği) ve `Askim` modelleri var; web'deki güncel modellerle karşılaştırılacak, ötekiler yok.
-- [ ] Kişisel karakter hakkı (A3): Ali, Esma, Ahu, Aysun ve Kumru'yu yalnız sahibinin hesabı seçer, herkes görür.
-- [ ] Destansı kıyafetler (A4): Firavun X, Kuzgun X, Mavi/Sarı/Beyaz Mumya, Köpekbalığı Takımı, Pembe Kraliçe Seti, Buz Perisi.
-- [ ] Asker takımları (A4): üst, pantolon, bot, eldiven; renkler Standart, Orman, Çöl, Gece, Şehir, Kar, Lacivert, Bordo, Pembe (RP 82).
-- [ ] Sivil giysiler (A4): tişört, uzun kollu, şort, pantolon, etek (yalnız kadın karakterler), spor ayakkabı; 12 renk.
+- [~] Kişisel karakter hakkı (A3): Ali, Esma, Ahu, Aysun ve Kumru'yu yalnız sahibinin hesabı seçer, herkes görür.
+- [~] Destansı kıyafetler (A4): Firavun X, Kuzgun X, Mavi/Sarı/Beyaz Mumya, Köpekbalığı Takımı, Pembe Kraliçe Seti, Buz Perisi.
+- [~] Asker takımları (A4): üst, pantolon, bot, eldiven; renkler Standart, Orman, Çöl, Gece, Şehir, Kar, Lacivert, Bordo, Pembe (RP 82).
+- [~] Sivil giysiler (A4): tişört, uzun kollu, şort, pantolon, etek (yalnız kadın karakterler), spor ayakkabı; 12 renk.
 - [~] Kask (5 renk), gizleme ve tak/çıkar hareketi (A4).
-- [ ] Gaz maskesi, güneş gözlüğü, altın çerçeve gözlük (A4).
-- [ ] Çantalar (A4): taktik ve büyük (çöl, siyah), Firavun 1-3, RP oyuncak ayı 1-3; kapasite 150/250/300/350.
-- [ ] Taç, melek kanatları (açılıp kapanır), kemer ilk yardım çantası, kemer mermi kutusu (A4).
-- [ ] Paraşüt görünümleri (A4): Haki, Siyah, Kum, Lacivert, Kırmızı beyaz, Turuncu, Pembe Kelebek (RP).
-- [ ] Eldivenler (A4): 15 desen, Pembe Kız Eldiveni (RP 43), Buz Perisi eldiveni.
-- [ ] Harita kıyafetleri (A5): Çanakkale'de herkese 1915 üniforması, düşmana mavi-gri üniforma; Kum Kale ve Ambar'da takım kıyafeti; kamuflaj takımı (toprak, yeşil).
+- [~] Gaz maskesi, güneş gözlüğü, altın çerçeve gözlük (A4).
+- [~] Çantalar (A4): taktik ve büyük (çöl, siyah), Firavun 1-3, RP oyuncak ayı 1-3; kapasite 150/250/300/350.
+- [~] Taç, melek kanatları (açılıp kapanır), kemer ilk yardım çantası, kemer mermi kutusu (A4).
+- [~] Paraşüt görünümleri (A4): Haki, Siyah, Kum, Lacivert, Kırmızı beyaz, Turuncu, Pembe Kelebek (RP).
+- [~] Eldivenler (A4): 15 desen, Pembe Kız Eldiveni (RP 43), Buz Perisi eldiveni.
+- [~] Harita kıyafetleri (A5): Çanakkale'de herkese 1915 üniforması, düşmana mavi-gri üniforma; Kum Kale ve Ambar'da takım kıyafeti; kamuflaj takımı (toprak, yeşil).
 - [~] Savaş köpeği (A4): takip, araç, lobi, havlama.
-- [ ] İnce gövde oranı, maçta 2,00 m boy, araç ölçeği, isabetin görünen gövdeye göre hesabı (A2).
+- [~] İnce gövde oranı, maçta 2,00 m boy, araç ölçeği, isabetin görünen gövdeye göre hesabı (A2).
 
 Kaynak: `karakterler` `ince` `boy59` `kemik` `kiyafet` `sivil61` `kostum50` `eldiven` `firavuncanta` `rpesya` `rpmodel` `uniforma55` `kamo52` `doktor55` `kopek51` `karlod` `parasut`
 
@@ -59,20 +59,20 @@ Kaynak: `karakterler` `ince` `boy59` `kemik` `kiyafet` `sivil61` `kostum50` `eld
 - [~] Çömelme, yatma, sürünme (A2): dört yön, duruş geçişleri, çömelik dönüş, alçak tavan altında kalkmama, zemine uyma.
 - [~] Zıplama, düşme, iniş (A2).
 - [~] Engelden atlama, pencereden geçme, kutuya ve duvara tırmanma (A2, A5). Silah eldeyken de çalışır.
-- [ ] Demir merdiven, siper merdiveni, karargâh merdiveninde düşmeme (A5).
-- [ ] Yüzme, dalma, su altı, nefes, suya giriş ve sığda kalkış (A5).
+- [~] Demir merdiven, siper merdiveni, karargâh merdiveninde düşmeme (A5).
+- [~] Yüzme, dalma, su altı, nefes, suya giriş ve sığda kalkış (A5).
 - [~] Serbest düşüş, süzülme, başaşağı dalış, frenleme, paraşütte oturuş (A5).
 - [~] Üst gövde katmanı (A2): nişan, dürbüne eğilme, sağa ve sola eğilme, geri tepme, vurulma sarsıntısı, şarjör, silah değiştirme, bomba, kaldırma.
 - [~] El ve ayak IK, elin, ayağın ve namlunun duvardan geçmemesi (A2).
 - [~] Yönlü ölme, cesedin yamaca ve duvara uyması, kol, bacak ve başın fizikle düşmesi; Unity'de yalnız animasyon var (A2, A4).
-- [ ] Yerden alma (durarak, yürürken, koşarken, yatarken), yaralı emekleme ve geri gitme (A2, A4).
-- [ ] Silahı inceleme, 1. ve 3. şahısta aynı (A4).
-- [ ] Hareket çarkı (A4): Asker selamı, El salla, Zafer, Onayla, Dans, Tavuk dansı, Salsa, Perende, Firavun Selamı, Mumya, Kelebek Dansı (RP 60).
-- [ ] Yumruk (sağ, sol) (A4).
+- [~] Yerden alma (durarak, yürürken, koşarken, yatarken), yaralı emekleme ve geri gitme (A2, A4).
+- [~] Silahı inceleme, 1. ve 3. şahısta aynı (A4).
+- [~] Hareket çarkı (A4): Asker selamı, El salla, Zafer, Onayla, Dans, Tavuk dansı, Salsa, Perende, Firavun Selamı, Mumya, Kelebek Dansı (RP 60).
+- [~] Yumruk (sağ, sol) (A4).
 - [~] 3. şahıs kamerası: uzaklık, omuz değiştirme, çarpışma, basamakta yumuşaklık (A2).
 - [~] 1. şahıs: kendi gövdesi ve kolları gerçek iskeletten çizilir, kol tam görünür (A2).
 - [~] Göz butonu (serbest bakış) ve jiroskop: kamera ile karakter aynı açıda döner (A2, A6).
-- [ ] Vurulunca ve yakına bomba düşünce bulanıklaşma (A4).
+- [~] Vurulunca ve yakına bomba düşünce bulanıklaşma (A4).
 
 Kaynak: `hareketMotoru` `hareket` `ali103` `cubuk104` `joystik100` `kamera105` `aliAnim` `aliKlip` `aliKatman` `aliSade` `aliUst` `aliEl` `aliAl` `aliYat` `aliYatKlip` `aliZip` `aliZipKlip` `aliTir` `aliTirKlip` `aliYuz` `aliHava` `havaSur` `aliOlum` `aliIncele` `aliIsk` `aliDans` `aliDansKlip` `anim51` `anim51klip` `anim62` `klip62` `kosuklip` `salin` `savas55` `savasklip55` `sosyalklip` `jest` `mumya87` `comel99` `yatis100` `eksik98` `dalis97` `tirman` `tirmanklip` `merdiven56` `merdiven95` `uzuv` `govde1` `gozbak` `jiroskop` `yumruk` `yumrukklip` `bulanik133`
 
@@ -81,25 +81,25 @@ Kaynak: `hareketMotoru` `hareket` `ali103` `cubuk104` `joystik100` `kamera105` `
 - [~] Silahlar (A2 bir silah, A4 ötekiler): M416, M16, AUG, M249, AKM, Groza, Kar98, M24, AWM, Uzi, UMP, R870, M1911, omuz füzesi (Fuzeatar). Unity'de AKM, M416, M16, R870 ve M1911 var ama değerleri ve AKM/M416/M16 modelleri 50.0-1 öncesinden; ötekiler yok.
 - [~] Tutuş (A2, A4): her silahın her karakterin eline ayrı oturtulması, 15 parmak kemiği, 1. ve 3. şahısta sol ve sağ el. Unity'deki tutuş verisi yalnız eski silahlar ve karakterler içindir.
 - [~] Tepme, saçılma, menzile göre hasar, kask ve yelek; kafa vuruşunda "tık" ve kırmızı işaret (A2).
-- [ ] Eklentiler (A4): susturucu, kompansatör, alev gizleyen, dikey ve açılı kabza, genişletilmiş ve hızlı şarjör, taktik dipçik.
-- [ ] Dürbünler (A4): refleks, 3x, 4x, 6x, 8x, yan nişangâh; her silahın ayrı dürbünü, optik görüntü, keskin nişancı dürbünü, takma ve geçiş.
-- [ ] Çift gözlü el dürbünü 4x/8x/16x ve uzaklık göstergesi (A4).
-- [ ] Aynı silahtan iki tane, ortak kalibre yedeği, otomatik ve elle alma kuralları (A4).
+- [~] Eklentiler (A4): susturucu, kompansatör, alev gizleyen, dikey ve açılı kabza, genişletilmiş ve hızlı şarjör, taktik dipçik.
+- [~] Dürbünler (A4): refleks, 3x, 4x, 6x, 8x, yan nişangâh; her silahın ayrı dürbünü, optik görüntü, keskin nişancı dürbünü, takma ve geçiş.
+- [~] Çift gözlü el dürbünü 4x/8x/16x ve uzaklık göstergesi (A4).
+- [~] Aynı silahtan iki tane, ortak kalibre yedeği, otomatik ve elle alma kuralları (A4).
 - [~] Namlu alevi, uçan mermi izi, isabet efektleri; boş kovan yok (A2).
-- [ ] Bıçaklar (A4): Komando, Karambit, Avcı, Kelebek, Pala; iki hafif savuruş, ağır saplama, inceleme. Unity'de tek bıçak modeli var.
+- [~] Bıçaklar (A4): Komando, Karambit, Avcı, Kelebek, Pala; iki hafif savuruş, ağır saplama, inceleme. Unity'de tek bıçak modeli var.
 - [~] El bombası ve sis (A4): elde hazırlama, atış çizgisi ve düşme işareti, vazgeçme.
-- [ ] Omuz füzesi: arama ve kilit çerçevesi, güdüm, duman izi, hedefe uyarı (A5).
+- [~] Omuz füzesi: arama ve kilit çerçevesi, güdüm, duman izi, hedefe uyarı (A5).
 
 Kaynak: `silahlar` `tutus` `kavrama` `aliSilah` `tepme56` `isabet` `ates` `kovan` `havuz` `durbun` `durbunray` `durbuncanta` `optik` `keskin81` `eldurbun` `ikiz` `otoal` `bicak` `bicaktut` `bicakvur` `bombaat` `sis` `fuzeatar52`
 
 ## 5. Desenler ve efektler
 
-- [ ] Ortak desenler (A4): 11 temel + 16 v27 deseni (Karbon Kırmızı … Altın Ejder, Dalgalı Çelik … Anka); silah, bıçak, eldiven ve sandıkta.
-- [ ] Silaha özel desenler (A4): `M416.1`-`6`, `AKM.1`-`6`, `M16`, `Groza`, `AUG`, `M249`, `Kar98`, `M24`, `Uzi`, `UMP`, `R870`, `M1911` (3'er), `AWM` (4), bıçak (6), el bombası (5), sis (5).
-- [ ] Vitrin desenleri (A4): M416 Buz Diyarı, M416 Maskara, AKM Buz Diyarı, M416 Kelebek Kraliçesi (RP 50); gerçek 3B parçalar, 3B öldürme sahneleri.
-- [ ] Öldürme, isabet ve atış efektleri (A4).
-- [ ] Ölüm sandığı (A4): 8 sandık deseni, 36 gövde, 25 hareket, üstünde asker heykeli; ortak pencere; RP pembe kelebekli sandık.
-- [ ] Öldürme bildirimi: desen zeminli kayan şerit (A6).
+- [~] Ortak desenler (A4): 11 temel + 16 v27 deseni (Karbon Kırmızı … Altın Ejder, Dalgalı Çelik … Anka); silah, bıçak, eldiven ve sandıkta.
+- [~] Silaha özel desenler (A4): `M416.1`-`6`, `AKM.1`-`6`, `M16`, `Groza`, `AUG`, `M249`, `Kar98`, `M24`, `Uzi`, `UMP`, `R870`, `M1911` (3'er), `AWM` (4), bıçak (6), el bombası (5), sis (5).
+- [~] Vitrin desenleri (A4): M416 Buz Diyarı, M416 Maskara, AKM Buz Diyarı, M416 Kelebek Kraliçesi (RP 50); gerçek 3B parçalar, 3B öldürme sahneleri.
+- [~] Öldürme, isabet ve atış efektleri (A4).
+- [~] Ölüm sandığı (A4): 8 sandık deseni, 36 gövde, 25 hareket, üstünde asker heykeli; ortak pencere; RP pembe kelebekli sandık.
+- [~] Öldürme bildirimi: desen zeminli kayan şerit (A6).
 
 Kaynak: `desen` `desen2` `desen50` `desenek50` `desenizgara` `efekt` `efekt50` `efekt50veri` `glif50` `silahefekt` `vitrin50` `kutu50` `heykel` `kelebek` `sandik` `serit`
 
@@ -107,11 +107,11 @@ Kaynak: `desen` `desen2` `desen50` `desenek50` `desenizgara` `efekt` `efekt50` `
 
 - [~] Çanta paneli, kapasite, sürükleyip takma ve atma, silahın eksik parçasını kendiliğinden takma (A4).
 - [~] Sargı bezi (+15, en çok 80), ilk yardım (+60) (A4).
-- [ ] Enerji içeceği: enerji barı, yavaş iyileşme, hız desteği (A4).
+- [~] Enerji içeceği: enerji barı, yavaş iyileşme, hız desteği (A4).
 - [~] Kask ve yelek 1-3. seviye, dayanıklılık, iyi kaskı otomatik takma (A4).
 - [~] Yakındaki eşya kartları (A6) ve tohumlu yağma dağılımı: sunucuyla aynı liste çıkmalı (A3).
-- [ ] Yardım uçağı ve sandığı, kırmızı duman (A5).
-- [ ] Eşya modelleri: renkli kalibre kutuları, fişekler, sargı, çantalar (A4).
+- [~] Yardım uçağı ve sandığı, kırmızı duman (A5).
+- [~] Eşya modelleri: renkli kalibre kutuları, fişekler, sargı, çantalar (A4).
 
 Kaynak: `canta` `esya3d` `enerji` `ganimet` `yerde` `iyisec` `drop` `malzeme52`
 
@@ -191,9 +191,9 @@ Kaynak: `dokun` `dokunma` `tuslar` `pencere` `gosterge` `pusula` `harita` `dusma
 ## 11. Ses
 
 - [~] Ses motoru (A2 temel, A4): gruplar, 3B konum, uzaklık gecikmesi, duvar boğukluğu, bina yankısı, eşzamanlı ses sınırı.
-- [ ] Gerçek kayıtlar (A4): her silahın kendi atışı (2-3 çeşit), uzak atış, şarjör ve sürgü, 8 zeminde ayak sesi, su, kapı, cam, devir devir motor sesleri. Unity'deki 40 ses eskidir.
-- [ ] Türkçe sesler (A5): telsiz, asker sözleri, "Düşman vuruldu", "İlk yardım", uçakta "Kazamız mübarek olsun"; lobi müziği, Çanakkale türküsü.
-- [ ] Her sesin lisansı `web/s/SES_LISANS.md` ve `SES_LISANS_EK.md` ile birlikte taşınır (A4).
+- [~] Gerçek kayıtlar (A4): her silahın kendi atışı (2-3 çeşit), uzak atış, şarjör ve sürgü, 8 zeminde ayak sesi, su, kapı, cam, devir devir motor sesleri. Unity'deki 40 ses eskidir.
+- [~] Türkçe sesler (A5): telsiz, asker sözleri, "Düşman vuruldu", "İlk yardım", uçakta "Kazamız mübarek olsun"; lobi müziği, Çanakkale türküsü.
+- [~] Her sesin lisansı `web/s/SES_LISANS.md` ve `SES_LISANS_EK.md` ile birlikte taşınır (A4).
 
 Kaynak: `sesler`
 
