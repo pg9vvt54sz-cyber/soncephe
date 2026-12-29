@@ -3,3 +3,5 @@ doku
 catisma
 surus
 hud
+lobi
+harita

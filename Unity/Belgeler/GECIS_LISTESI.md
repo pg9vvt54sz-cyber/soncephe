@@ -131,19 +131,19 @@ Kaynak: `arac` `aracsec` `arabacam` `kokpit` `kokpit51` `turboiz` `takla145` `mo
 
 ## 8. Haritalar
 
-- [ ] **Ambar** 4'e 4 (A2): kapalı harita, silahlar masalarda, AWM ortada, ölen 4 sn sonra doğar, 30 öldürme kazanır, 4 sn sonra can yenilenir.
-- [ ] **Kum Kale** 8'e 8 (A5): 8 el, 4. elden sonra yer değişimi, silah seçme penceresi, puan tablosu.
-- [ ] **Eğitim Alanı** (A5): 400 × 400 m, sunucusuz; poligon, hedefler ve puan, silah ve malzeme masaları, araç parkı, sürüş yolu, pist, siper evi.
-- [ ] **Çanakkale** 2 × 2 km, 52 oyuncu (A5):
+- [~] **Ambar** 4'e 4 (A2): kapalı harita, silahlar masalarda, AWM ortada, ölen 4 sn sonra doğar, 30 öldürme kazanır, 4 sn sonra can yenilenir.
+- [~] **Kum Kale** 8'e 8 (A5): 8 el, 4. elden sonra yer değişimi, silah seçme penceresi, puan tablosu.
+- [~] **Eğitim Alanı** (A5): 400 × 400 m, sunucusuz; poligon, hedefler ve puan, silah ve malzeme masaları, araç parkı, sürüş yolu, pist, siper evi.
+- [~] **Çanakkale** 2 × 2 km, 52 oyuncu (A5):
   - siperler, yeraltı tünelleri, gözetleme kuleleri, dikenli tel ve demir engeller, bunların üstünden atlama;
   - yıkık kaleler, kışlalar, kerpiç burçlar, çukurlar, kayalıklar, at arabaları, bitki örtüsü, ayak izleri;
   - karargâh: kalkan, ele geçirme, ortaklık, duyuru, komutan uyarıları;
   - 16 havan, 6 obüs, hava saldırısı, siperden bomba, tanklar;
   - yerden başlama, 60 sn ateşkes, bir kez canlanma, revir ve doktor, takım rolleri;
   - gökyüzü ve toz, telsiz, asker sesleri, türkü. "Allah Allah" sesi **eklenmez**.
-- [ ] **Karayel Adası** 4 × 4 km, 100 oyuncu (A5): 19 bölge, içine girilen 319 ev, liman, askerî üs, deniz, köprü, kırılan camlar.
-- [ ] Ortak harita sistemleri (A5): açılan kapılar, kırılan camlar, yollar, ağaç, kaya ve çimen kademeleri, su yüzeyi, duman ve yangın. Unity'de yalnız kapı var.
-- [ ] Çarpışma verisinin sunucuyla aynı olması (A3): `web/harita/canakkale`, `web/harita/ada`, `sunucu/ambar.json.gz`, `sunucu/arena.json.gz`.
+- [~] **Karayel Adası** 4 × 4 km, 100 oyuncu (A5): 19 bölge, içine girilen 319 ev, liman, askerî üs, deniz, köprü, kırılan camlar.
+- [~] Ortak harita sistemleri (A5): açılan kapılar, kırılan camlar, yollar, ağaç, kaya ve çimen kademeleri, su yüzeyi, duman ve yangın.
+- [~] Çarpışma verisinin sunucuyla aynı olması (A3): `web/harita/canakkale`, `web/harita/ada`, `sunucu/ambar.json.gz`, `sunucu/arena.json.gz`.
 
 Kaynak: `haritalar` `ambar` `ambarplan` `arena` `arenaplan` `arenaui` `egitim` `egitimui` `buyuk` `arazi` `ada89` `adayapi89` `cam89` `camveri89` `evler` `kapi50` `kapicek50` `kapiveri50` `yol` `deniz` `doku` `kitveri` `kaya51` `enkaz51` `tunel51` `sehir` `bolgeler` `siper52` `siperag52` `siperciz52` `siperyol52` `siperbomba126` `harabe126` `harabeciz126` `zemin52` `yesil56` `maki56` `gok52` `ayakizi126` `ates55` `ates145` `kale56` `kale56ui` `kaleciz56` `havan56` `havanmodel56` `obus56` `obusmodel56` `kurulu56` `hucum52` `can55` `telsiz56` `haykir126`
 
@@ -170,20 +170,20 @@ Kaynak: `game` `config` `kapi` `net-vps` `ws-isci` `ara` `mac` `takim` `takip` `
 - [~] Pusula, yuvarlak mini harita, ses yönleri, işaretler; [~] sağ yarıda büyük harita (A6).
 - [~] Takım kartları (4 renk), "Düşman" işareti ve metre yazısı (A6).
 - [~] Maç içi mesaj, lobi yazışması (Global, özel), engelleme (A6).
-- [~] Lobi: karakter, takım, harita kartı, BAŞLAT; [ ] isim kutuları, HAZIR OL, Fatih girişi, sürüklenen indirme düğmesi (A6).
-- [ ] Harita sayfası, özel oda (numara, şifre, yer seçme, devretme) (A6).
-- [ ] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).
-- [ ] Profil garajı: üç araç, dört silah, karakter; beğeni ve hediye, maç geçmişi, istatistik, bayrak seçimi (A6).
-- [ ] Rütbe (A6): Bronz'dan Fatih'e, sezon, sıralama, çerçeveler, 3B rozet, rütbe yükselme sahnesi.
-- [ ] **RP sistemi** (A3 bağlantı, A6 ekran), Sezon 01 "Pembe Kraliçe": 100 seviye, RP'yi açma 660 UC, günlük, haftalık ve sezon görevleri, kalan süre, geçmiş sezonlar, 3B önizleme, kutlama. Sezon rütbe sezonuyla aynı gün 03.00'te biter. İleti biçimi: `RP_SUNUCU.md`.
-- [ ] **UC ile seviye atlama** (A3, A6), yeni; web'de **yok**, yalnız Unity'de olacak: seviye başına 50 UC, 1, 5, 10 ya da istenen sayıda, haftaları beklemeden 100'e kadar.
+- [~] Lobi: karakter, takım, harita kartı, BAŞLAT; [~] isim kutuları, HAZIR OL, Fatih girişi, sürüklenen indirme düğmesi (A6).
+- [~] Harita sayfası, özel oda (numara, şifre, yer seçme, devretme) (A6).
+- [~] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).
+- [~] Profil garajı: üç araç, dört silah, karakter; beğeni ve hediye, maç geçmişi, istatistik, bayrak seçimi (A6).
+- [~] Rütbe (A6): Bronz'dan Fatih'e, sezon, sıralama, çerçeveler, 3B rozet, rütbe yükselme sahnesi.
+- [~] **RP sistemi** (A3 bağlantı, A6 ekran), Sezon 01 "Pembe Kraliçe": 100 seviye, RP'yi açma 660 UC, günlük, haftalık ve sezon görevleri, kalan süre, geçmiş sezonlar, 3B önizleme, kutlama. Sezon rütbe sezonuyla aynı gün 03.00'te biter. İleti biçimi: `RP_SUNUCU.md`.
+- [~] **UC ile seviye atlama** (A3, A6), yeni; web'de **yok**, yalnız Unity'de olacak: seviye başına 50 UC, 1, 5, 10 ya da istenen sayıda, haftaları beklemeden 100'e kadar.
   - Sunucu: hazır ve test edildi, yalnız `unity-migration` dalında (`sunucu/rp.js`, `seviyeSatin`). Canlı sunucuda yok.
   - Unity'de yapılacak: RP ekranında "Seviye al" düğmesi; adet seçimi (1, 5, 10, 100'e kadar), toplam fiyat, bakiye ve açılacak ödüllerin görüldüğü onay penceresi; UC yetmezse UC sayfasına geçiş; seviye atlama kutlaması. RP'yi açmamış oyuncuya yalnız ücretsiz ödüllerin açılacağı yazılır.
-- [ ] **RP ödül sistemi** (A3, A4, A6): 100 premium ve ücretsiz ödül sırası, tek tek ve "tümünü al", kilit, alındı ve alınabilir durumları, sıradaki büyük ödül, RP'yi sonradan açınca geçmiş seviyelerin ödülleri, sezon sonunda kendiliğinden teslim, toplam 600 UC. 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve ve ana ödüller. Ödül tablosu yalnız `sunucu/rp_veri.js`; Unity'ye elle yazılmaz, sunucudan gelir.
-- [ ] Şans sandığı, UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
-- [ ] Envanter: karakter, bölümler, arama, sıralama, desen ızgaraları (A6).
-- [~] Ayarlar (A6): Genel, grafik (Akıcı, Dengeli, HD, HDR, Ultra HD), FPS 30-120, renk stili, ses grupları ve kutuları, hassasiyet, jiroskop, atış, eğilme ve dürbün modları, titreşim; [ ] düzen ve hassasiyet paylaşım kodları.
-- [ ] Bildirme, yönetim, yetkili görünümü (A6).
+- [~] **RP ödül sistemi** (A3, A4, A6): 100 premium ve ücretsiz ödül sırası, tek tek ve "tümünü al", kilit, alındı ve alınabilir durumları, sıradaki büyük ödül, RP'yi sonradan açınca geçmiş seviyelerin ödülleri, sezon sonunda kendiliğinden teslim, toplam 600 UC. 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve ve ana ödüller. Ödül tablosu yalnız `sunucu/rp_veri.js`; Unity'ye elle yazılmaz, sunucudan gelir.
+- [~] Şans sandığı, UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
+- [~] Envanter: karakter, bölümler, arama, sıralama, desen ızgaraları (A6).
+- [~] Ayarlar (A6): Genel, grafik (Akıcı, Dengeli, HD, HDR, Ultra HD), FPS 30-120, renk stili, ses grupları ve kutuları, hassasiyet, jiroskop, atış, eğilme ve dürbün modları, titreşim; düzen ve hassasiyet paylaşım kodları.
+- [~] Bildirme, yönetim, yetkili görünümü (A6).
 - [ ] Klavye ve fare, pencere ayarları (A7, yalnız bilgisayar sürümü yapılırsa).
 
 Kaynak: `dokun` `dokunma` `tuslar` `pencere` `gosterge` `pusula` `harita` `dusman` `oyunyaz` `sosyal` `bildir` `yonetim` `haritasayfa` `odaui` `ajans` `lobiad` `surukle` `fatihgir` `bayrak` `profil50` `profilsalon` `kademe` `rutbe` `rozet3b` `rpui` `rpsahne` `rpsus` `sans` `uc` `sayfalar` `genel118` `kod118` `duzey` `kaydir`

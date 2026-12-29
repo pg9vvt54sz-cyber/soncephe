@@ -17,18 +17,18 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 15:25 UTC, unity-migration `9474b6f` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 15:52 UTC, unity-migration `548a7ef` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 61428f1 Uçağın boyası ve hızı başlangıç iletisinden okunur; ağ sınamaları genişledi | 17: Tools (9), Ag (6), Scripts (1), Belgeler (1) | `a57ec05` 29.12 15:15 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | e77744a Eski bomba senaryosu: tek bomba, sıkı ölçüt; belge gerçek sayılarla | 208: Arayuz (83), Tools (37), Dokular (30), Shaders (18), Malzeme (16), Esya (14) | `f197e51` 29.12 15:45 |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | | | |
 | doku | Araç lastiği kabartması düzeltmesi | Birleşti | | | |
-| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 835dcdb Harita: ada karşılaştırması ve aktarma belgesi | 947: Veri (446), Dokular (290), Harita (119), Shaders (48), Tools (33), WebHarita (4) | `b16ede1` 29.12 15:15 |
+| harita | Beş harita ve sunucuyla aynı çarpışma | Birleşti | | | |
 | hud | Maç içi göstergeler ve ekranlar | Birleşti | | | |
 | karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | | | |
-| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | 2553185 Arayüz: lobinin 3B sahnesi (karakter, takım, köpek, hareketler, Fatih girişi) ve envanter vitrini | 1068: Arayuz (772), Tools (253), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `6c94816` 29.12 15:15 |
-| oyun | Sahne bağlantıları ve bütün akış | Sürüyor | 50f5067 Karargâh kalkanı (görüntü, engel, mermi, bomba), siper duvarı ve dikenli tel tırmanışı, tankın ezdiği  | 134: Tools (45), Arayuz (42), Oyun (30), Savas (4), Belgeler (3), WebOyun (2) | `bc9c32d` 29.12 15:15 |
+| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Birleşti | | | |
+| oyun | Sahne bağlantıları ve bütün akış | Sürüyor | b5e16e8 Lobi sahnesi 3B lobi prefabıyla kurulur; gölgelendirici denetimi göreli include'u çözer | 110: Oyun (44), Tools (18), Settings (7), Tests (7), Shaders (5), Savas (5) | `14a55a8` 29.12 15:46 |
 | surus | Araç, uçak, paraşüt, ağır silah | Birleşti | | | |
 <!-- /DURUM -->
 
@@ -45,7 +45,7 @@ Güncelleme: 29.12.2026 15:25 UTC, unity-migration `9474b6f` üstünde. Ayrınt�
 | Maç sonu → lobi | oyun kolunda, başladı |
 
 ## Sıradaki işlem
-1. harita kolunu birleştir (karakter birleşti). 2. lobi ve agtest kollarını birleştir (catisma, surus ve hud birleşti). 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
+1. Bütün içerik kolları birleşti. 2. agtest kolunu birleştir. 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
 
 ## Hatalar
 | Hata | Durum |
@@ -68,6 +68,8 @@ Güncelleme: 29.12.2026 15:25 UTC, unity-migration `9474b6f` üstünde. Ayrınt�
 | Çatışma: ateş, tepme, hasar, bomba, sis, füze, bıçak, çanta, yağma, ölüm sandığı, dürbünler, efektler, Eğitim poligonu (`Web/Savas`) | Yağma listesi 4 harita × 4 tohumda (79.452 eşya) sunucuyla aynı; geliştirme sunucusunda iki istemciyle 18/18. Bileşenler Unity'de koşmadı. Ağda sınanmadı: füze, araç vurma, yardım sandığı, kaldırma, arena silah seçimi. Çanakkale asker sesleri henüz yok (oyun kolunda) |
 | Araç sürüşü (kara, motosiklet, tank, helikopter, uçak), uçaktan atlayış, düşüş, paraşüt, bekleme alanı, havan, obüs, hava saldırısı (`Web/Surus`) | 77 sürüş ölçüsü ve 24 düşüş web ile aynı; ağda 30/30 (yalnız Ada, yalnız Uaz, düz zemin). Ağda sınanmadı: havan, obüs, tank, hava araçları (agtest kolunda). Oyunda görülmedi |
 | Maç içi arayüz: düğmeler, düzenleyici, göstergeler, haritalar, çanta, jest çarkı, yazışma, öldürme şeridi, izleme, zafer, sonuç, Kum Kale, Ambar, karargâh, Eğitim (`Web/Arayuz/Mac`) | Kukla veriyle 50/50, geliştirme sunucusunda 12/12 (Kum Kale, Ada, Çanakkale). Web görüntüsüyle yalnız ana maç ekranı ve büyük harita karşılaştırıldı. Dokunma ve görüntü Unity'de denenmedi. Eksik: çantadaki kamuflaj kutusu, sonuç ekranının karakter sahnesi (oyun kolunda) |
+| Lobi arayüzü: giriş, lobi, Fatih girişi, envanter, mağaza ve UC, RP (UC ile seviye alma dahil), rütbe, arkadaş, klan, profil, ayarlar; 3B lobi, garaj, rozetler (`Web/Arayuz`) | 2B ekranlar yerel sınama sunucusuna bağlı: 110 + 122 + 27 denetim geçti. Garaj, önizleme ve ayar köprüsünün çalışan sınaması yok. Unity'de görülmedi. Web'den farklar: bilgisayara özel ayarlar, garaj fotoğrafını galeriye kaydetme ve Elif'in saçtığı kelebekler yok |
+| Haritalar: Ambar, Kum Kale, Eğitim, Çanakkale, Karayel Adası; çarpışma, parça parça yükleme, su, gök, kapı, cam, bölge duvarı (`Web/Harita`; ~158 MB) | Çarpışma 11 sorgu × 4000 noktada sunucuyla aynı; 658 gölgelendirici çeşidi 0 hata; web çizicisinde yan yana görüntü farkı düşük (en çok Eğitim zemini: biraz bulanık). Unity görüntüsü, FPS ve bellek ölçülmedi. Eksik: Ada'da güneş parlaması (Standard malzemeler), yüksek çözünürlüklü mini harita; Çanakkale siper içi görüntüsü karşılaştırılamadı |
 | Ağ istemcisi: hesap, takım, eşleşme, maç, sohbet, klan, RP, UC, şans, rütbe, takım sesi, yeniden bağlanma (`Web/Ag`, `AG_PROTOKOLU.md`) | Yerel geliştirme sunucusunda iki istemciyle 126/126 denetim (birleştirme sonrası iki koşunun birinde bomba hasarı ve ona bağlı iyileşme adımı tutmadı, ikincisi 126/126; nedeni kesinleşmedi, sınama oyuncusunun durduğu yer olabilir); konum paketi, bölge ve ara değer web ile aynı. Araç, kapı, havan, Kum Kale ve Karayel iletileri yazıldı ama henüz koşulmadı; telefonda ve wss ile denenmedi |
 | Ayrı test sunucusu yapılandırması (`Unity/TestSunucusu`): ayrı klasör, kullanıcı, veri, 8092/8444 kapıları | Sahte canlı ortamda 20/20; sınırlı ayarlarla Ambar maçı 112/112. **VPS'e kurulmadı, yayında değil** |
 
