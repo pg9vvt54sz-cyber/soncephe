@@ -5,9 +5,9 @@ import zlib from 'node:zlib';
 import crypto from 'node:crypto';
 import { UNITY, WEB, BU } from './tarayici.mjs';
 export const HEDEF = path.resolve(process.env.SC_HEDEF || path.join(UNITY, 'Assets/SonCephe/Art/Web'));
-const KAYIT = path.join(BU, 'kayit.json');
+const KAYIT = path.join(BU, 'kayit', path.basename(process.argv[1] || 'is', '.mjs') + '.json'); // her iş kolunun kendi kaydı
 export const kayit = fs.existsSync(KAYIT) ? JSON.parse(fs.readFileSync(KAYIT)) : { is: {} };
-export const kayitYaz = () => fs.writeFileSync(KAYIT, JSON.stringify(kayit, null, 1) + '\n');
+export const kayitYaz = () => (fs.mkdirSync(path.dirname(KAYIT), { recursive: true }), fs.writeFileSync(KAYIT, JSON.stringify(kayit, null, 1) + '\n'));
 export const sha = b => crypto.createHash('sha1').update(b).digest('hex').slice(0, 16);
 export const sayac = { yeni: 0, degisen: 0, ayni: 0, liste: [] };
 export function yaz(ad, b) { const f = path.join(HEDEF, ad); fs.mkdirSync(path.dirname(f), { recursive: true }); sayac.liste.push(ad); if (fs.existsSync(f)) { if (fs.readFileSync(f).equals(Buffer.from(b))) { sayac.ayni++; return false; } sayac.degisen++; } else sayac.yeni++; fs.writeFileSync(f, b); return true; }
