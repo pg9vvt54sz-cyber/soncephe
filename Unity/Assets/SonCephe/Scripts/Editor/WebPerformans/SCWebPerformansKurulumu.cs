@@ -35,14 +35,16 @@ namespace SonCephe.EditorTools
             new[] { "_MAIN_LIGHT_SHADOWS" }, new[] { "_MAIN_LIGHT_SHADOWS_CASCADE" }, new[] { "_MAIN_LIGHT_SHADOWS", "_ADDITIONAL_LIGHTS" }, new[] { "_MAIN_LIGHT_SHADOWS_CASCADE", "_ADDITIONAL_LIGHTS" },
             new[] { "_MAIN_LIGHT_SHADOWS_CASCADE", "_ADDITIONAL_LIGHTS", "_SHADOWS_SOFT" },
         };
-        static readonly string[] s_Sis = { null, "FOG_LINEAR", "FOG_EXP", "FOG_EXP2" };
+        static readonly string[] s_Sis = { null, "FOG_LINEAR" };   // oyunda yalnız doğrusal sis var (HaritaIsik); pakette de yalnız o kalır (GraphicsSettings)
 
         static void VaryantKur(StringBuilder log)
         {
             var kok = new List<string>(); foreach (var k in new[] { SCPaths.Root + "/Art/Web", SCPaths.Root + "/Resources" }) if (AssetDatabase.IsValidFolder(k)) kok.Add(k);
             if (kok.Count == 0) return;
-            var gorulen = new HashSet<string>(); var liste = new ShaderVariantCollection(); int yok = 0;
+            var gorulen = new HashSet<string>(); var liste = new ShaderVariantCollection { hideFlags = HideFlags.DontUnloadUnusedAsset }; int yok = 0, sayac = 0;   // bellek boşaltılırken liste silinmesin
             foreach (var g in AssetDatabase.FindAssets("t:Material", kok.ToArray()))
+            {
+                if ((++sayac & 63) == 0) EditorUtility.UnloadUnusedAssetsImmediate();   // bütün modeller açılıyor: derleme makinesinin belleği dolmasın
                 foreach (var o in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GUIDToAssetPath(g)))   // GLB'nin içindeki malzemeler de
                 {
                     if (!(o is Material m) || m.shader == null || m.shader.name.StartsWith("Hidden/")) continue;
@@ -56,6 +58,8 @@ namespace SonCephe.EditorTools
                     }
                     if (!Ekle(liste, m.shader, PassType.ShadowCaster, ad)) yok++; if (ornekli && !Ekle(liste, m.shader, PassType.ShadowCaster, new List<string>(ad) { "INSTANCING_ON" })) yok++;
                 }
+            }
+            EditorUtility.UnloadUnusedAssetsImmediate(); liste.hideFlags = HideFlags.None;
             if (liste.variantCount == 0) { Object.DestroyImmediate(liste); log.AppendLine("Varyant listesi: malzeme yok, üretilmedi."); return; }
             Directory.CreateDirectory(Path.GetDirectoryName(Liste));
             var eski = AssetDatabase.LoadAssetAtPath<ShaderVariantCollection>(Liste);

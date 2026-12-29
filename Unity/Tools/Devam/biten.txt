@@ -6,3 +6,5 @@ hud
 lobi
 harita
 oyun
+agtest
+insa

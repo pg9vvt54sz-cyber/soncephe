@@ -17,18 +17,18 @@ Değerlerin (hasar, hız, fiyat, puan) tek doğru kaynağı `sunucu/` ve adı ya
 
 Arada tek sürüm var (150.0-1, 65 dosya). İçeriğin tamamı:
 
-- [ ] **Buz Perisi kıyafeti** (A4): kürk yakalı buz mavisi üst, bir yanı uzun kısa etek, ten gösteren ince yarım çorap, kürklü bot, kendi eldiveni. Bütün karakterlere oturur. Hak kimliği `y.kostum.buzperisi`.
+- [~] **Buz Perisi kıyafeti** (A4): kürk yakalı buz mavisi üst, bir yanı uzun kısa etek, ten gösteren ince yarım çorap, kürklü bot, kendi eldiveni. Bütün karakterlere oturur. Hak kimliği `y.kostum.buzperisi`.
   - Kaynak modeller: `web/img/rp/kiyafet_buzperisi.bin` ve `.webp`, karakter başına `kiyafet_buzperisi_<Ahu, Ali, Askim, Aysun, Can, Elif, Kumru>.bin`; üretici `Unity/Tools/RP1/kis.py`, `kis_doku.py`, `kis_giy.py`, `giy_ortak.py` (yalnız `claude/oyun` dalında).
-- [ ] **Etek kumaşı** (A4): bacak kemiklerine bağlı salınım; uyluk öne kalkınca kumaş üstüne iner, çömelince uyluğa oturur, koşuda katlanmaz.
-- [ ] **Kıyafetin kendi eldiveni** (A4): oyuncu eldiven seçmediyse kıyafetle gelir; seçtiyse oyuncununki görünür. Eldivenin avuç rengi artık eldivene göre değişir (Pembe Kız Eldiveni pembe, Buz Perisi buz mavisi).
-- [ ] **RP ücretsiz sırası** (A6): 20. seviye Buz Perisi (sıranın ana ödülü), 22. seviye AKM - Gül Kurusu, 82. seviye Pembe Takım premium sıradan ücretsiz sıraya geçti.
-- [ ] **RP premium sırası** (A6): 20. seviyede Pembe Tomurcuk arka planı; 22 ve 82'de 5 UC; 53 ve 59. seviyeler 10 UC yerine 5 UC. Toplam 600 UC aynı.
-- [ ] **RP saçı kalktı** (A4, A6): "Kelebek Prenses Saçı" ve envanterdeki Saçlar bölümü yok. Hakkı olan hesap Buz Perisi hakkını alır (`sunucu/rp.js`, `goc`). Unity'ye saç **aktarılmaz**; ağdaki `sac` yeri sıra bozulmasın diye boş durur.
-- [ ] **Sezon sürerken ödül tablosu değişirse** (A3): alınmış seviyenin bugünkü eşyası hesaba yazılır, UC ikinci kez verilmez. Bu iş sunucudadır, Unity yalnız sonucu gösterir.
-- [ ] **RP ekranı** (A6): "Sıradaki büyük ödül" kartı ücretsiz sırayı da gösterir ve doğru sıradaki ödülü açar.
-- [ ] **Taç** (A4): yalnız Pembe Kraliçe ile değil, bütün RP kıyafetleriyle birlikte takılabilir.
-- [ ] **1. şahıs kolu düzeltmesi** (A4): uzun üçgenli kol kumaşında ön kola değen her üçgen çizilir, kol yarım kalmaz.
-- [ ] **Eldiven düzeltmesi** (A4): kıyafetten sonra eldiven takılınca yüz eldiven desenine boyanmaz.
+- [~] **Etek kumaşı** (A4): bacak kemiklerine bağlı salınım; uyluk öne kalkınca kumaş üstüne iner, çömelince uyluğa oturur, koşuda katlanmaz.
+- [~] **Kıyafetin kendi eldiveni** (A4): oyuncu eldiven seçmediyse kıyafetle gelir; seçtiyse oyuncununki görünür. Eldivenin avuç rengi artık eldivene göre değişir (Pembe Kız Eldiveni pembe, Buz Perisi buz mavisi).
+- [~] **RP ücretsiz sırası** (A6): 20. seviye Buz Perisi (sıranın ana ödülü), 22. seviye AKM - Gül Kurusu, 82. seviye Pembe Takım premium sıradan ücretsiz sıraya geçti.
+- [~] **RP premium sırası** (A6): 20. seviyede Pembe Tomurcuk arka planı; 22 ve 82'de 5 UC; 53 ve 59. seviyeler 10 UC yerine 5 UC. Toplam 600 UC aynı.
+- [~] **RP saçı kalktı** (A4, A6): "Kelebek Prenses Saçı" ve envanterdeki Saçlar bölümü yok. Hakkı olan hesap Buz Perisi hakkını alır (`sunucu/rp.js`, `goc`). Unity'ye saç **aktarılmaz**; ağdaki `sac` yeri sıra bozulmasın diye boş durur.
+- [~] **Sezon sürerken ödül tablosu değişirse** (A3): alınmış seviyenin bugünkü eşyası hesaba yazılır, UC ikinci kez verilmez. Bu iş sunucudadır, Unity yalnız sonucu gösterir.
+- [~] **RP ekranı** (A6): "Sıradaki büyük ödül" kartı ücretsiz sırayı da gösterir ve doğru sıradaki ödülü açar.
+- [~] **Taç** (A4): yalnız Pembe Kraliçe ile değil, bütün RP kıyafetleriyle birlikte takılabilir.
+- [~] **1. şahıs kolu düzeltmesi** (A4): uzun üçgenli kol kumaşında ön kola değen her üçgen çizilir, kol yarım kalmaz.
+- [~] **Eldiven düzeltmesi** (A4): kıyafetten sonra eldiven takılınca yüz eldiven desenine boyanmaz.
 
 **Silah tutuşu:** 150.0-1'de silahı tutma pozlarına, el IK'sine ya da tutuş verisine (`tutus`, `kavrama`) dokunulmadı; düzeltmeler yalnız 1. şahıs kol kumaşı ve eldivendir. Oyunun güncel silah tutuşu ve 149'a kadarki kol düzeltmeleri 3. ve 4. bölümdedir, onlar da aktarılacaktır.
 
@@ -125,7 +125,7 @@ Kaynak: `canta` `esya3d` `enerji` `ganimet` `yerde` `iyisec` `drop` `malzeme52`
 - [~] Sürüş (A4): dört teker ayrı basar, devrilmez, alçak taşın üstünden geçer; [~] turbo izi ve rüzgâr, otomatik gaz, korna, lastik patlatma, yakıt, çarpma hasarı, alevsiz gri enkaz.
 - [~] Koltuklar, sarkıp ateş etme, araçta iyileşme, sürücü ve yolcu oturuşu (A4).
 - [~] Araca özel kokpit, camlar, helikopter ve uçak kokpiti (A4).
-- [ ] Maçta görünüm değiştirme ve garaj (A4, A6).
+- [~] Maçta görünüm değiştirme ve garaj (A4, A6).
 
 Kaynak: `arac` `aracsec` `arabacam` `kokpit` `kokpit51` `turboiz` `takla145` `motorses` `top51` `hava51` `tank52` `tarama83` `arac56` `rparac` `garaj`
 

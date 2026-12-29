@@ -66,7 +66,7 @@ static class AkisTesti
         for (int e = 0; e < 8 && A.Sonuc == null; e++)
         {
             int e0 = el; if (!await Bekle(() => a.Mac.Arena.Faz == "oyna" && a.Mac.Arena.Tur == e + 1 || A.Sonuc != null, 40000) || A.Sonuc != null) break; var (iyi, kot) = e % 3 == 1 ? (B, A) : (A, B); await Uyu(150);
-            var q = await Denetim.Mac("acik", b.MacNo, "\"r\":3.5"); double qx = q["x"].Sayi(), qz = q["z"].Sayi(); await iyi.Koy(qx - 1.8, qz); await kot.Koy(qx + 1.8, qz); await kot.Ayar("\"kor\":0,\"hp\":2,\"zirh\":0"); iyi.Silah = AgTablo.SilahNo(e == 0 && iyi == A ? "AKM" : "M416"); double son = AgSaat.Ms + 8000;
+            var q = await Denetim.Mac("acik", b.MacNo, "\"r\":3.5"); double qx = q["x"].Sayi(), qz = q["z"].Sayi(); await iyi.Koy(qx - 1.8, qz); await kot.Koy(qx + 1.8, qz); await kot.Ayar("\"kor\":0,\"hp\":2,\"zirh\":0"); iyi.Silah = AgTablo.SilahNo(iyi == A ? "AKM" : "M416"); double son = AgSaat.Ms + 8000;
             while (el == e0 && AgSaat.Ms < son && a.Mac.Arena.Faz == "oyna") { var n = iyi.Yer + Vector3.up * 1.4f; var y = (kot.Yer + Vector3.up * 1.1f - n).normalized; iyi.Yon = Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg; iyi.Egim = Mathf.Asin(y.y) * Mathf.Rad2Deg; await Uyu(150); iyi.Atis++; iyi.C.Mac.MermiVurdu(kot.C.Mac.Ben, iyi.Silah, n, y, false); }
             if (!await Bekle(() => el > e0, 30000)) { D((e + 1) + ". el bitti", false, a.Mac.Arena.Faz); break; }
         }
