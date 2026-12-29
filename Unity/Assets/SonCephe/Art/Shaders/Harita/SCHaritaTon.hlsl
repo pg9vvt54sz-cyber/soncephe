@@ -1,7 +1,7 @@
 #ifndef SC_HARITA_TON
 #define SC_HARITA_TON
 #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
-// SON CEPHE – web'de gök, sis ve ışıksız efektler ton eşlemeden geçmez; Unity'de bütün görüntü geçer. Burada istenen ekran renginin ton eşlemeden önceki değeri bulunur (IsikHesap.TonTersi ile aynı sayılar).
+// SON CEPHE – web'de gök, sis ve ışıksız efektler ton eşlemeden geçmez; Unity'de bütün görüntü geçer. Burada istenen ekran renginin ton eşlemeden önceki değeri bulunur (TonEgrisi.EkranTers ile aynı sayılar).
 float _HaritaPoz;   // geçerli pozlama (HaritaIsik yazar)
 float _HaritaZaman; // saniye, 3600'de başa döner (HaritaIsik yazar)
 float3 HDogrusal(float3 c) { return SRGBToLinear(max(c, 0)); }

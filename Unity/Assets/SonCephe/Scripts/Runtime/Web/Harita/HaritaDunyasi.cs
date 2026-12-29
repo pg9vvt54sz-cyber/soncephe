@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SonCephe.Map;
+using SonCephe.Web.Guncelleme;
+using SonCephe.Web.Performans;
 using UnityEngine;
 
 namespace SonCephe.Web.Harita
@@ -29,6 +31,8 @@ namespace SonCephe.Web.Harita
         public HaritaKapilari Kapilar { get; private set; }
         public HaritaCamlari Camlar { get; private set; }
         public HaritaAkisi Akis { get; private set; }
+        /// <summary>Daralan bölgenin duvarı: maç kolu Goster/Gizle ile yönetir.</summary>
+        public BolgeDuvari Bolge { get; private set; }
         public HaritaMalzemeleri Malzemeler { get; private set; }
 
         /// <summary>İniş yerleri (botların ve otomatik inişin hedefleri), web verisindeki INIS.</summary>
@@ -55,6 +59,8 @@ namespace SonCephe.Web.Harita
         public static async Task<HaritaDunyasi> Yukle(string ad, IProgress<float> ilerleme = null, Vector3? merkez = null)
         {
             Bosalt(); int no = ++s_No; ilerleme?.Report(0f); await HaritaKatalog.Yukle(); var b = HaritaKatalog.Al(ad); if (b == null) { Debug.LogError("[SonCephe] harita yok: " + ad); return null; }
+            string birim = "Harita_" + char.ToUpperInvariant(ad[0]) + ad.Substring(1); // IcerikTablosu.Haritalar
+            if (!IcerikGuncelleyici.PaketHazir(birim) && !await IcerikGuncelleyici.PaketIndir(birim)) return null; if (no != s_No) return null;
             string va = "Veri/harita_" + ad; var t = await Icerik.Al<TextAsset>(va); if (t == null) return null; var ham = t.bytes; Icerik.Birak<TextAsset>(va); if (no != s_No) return null; ilerleme?.Report(.1f);
             var (p, c) = await Task.Run(() => { var q = new HaritaPaketi(ham); return (q, new HaritaCarpisma(q)); }); if (no != s_No) return null; ilerleme?.Report(.25f);
             var g = new GameObject("Harita_" + ad); var d = g.AddComponent<HaritaDunyasi>(); d._no = no; d.Bilgi = b; d.Veri = p; d.Carpisma = c; d.VeriOku(); Aktif = d;
@@ -69,7 +75,8 @@ namespace SonCephe.Web.Harita
                 d._prefabAdres = a; d._govde = Instantiate(pf, g.transform, false); d._govde.name = ad; Hazirla(d._govde);
             }
             d.Kapilar = g.AddComponent<HaritaKapilari>(); await d.Kapilar.Kur(d); if (no != s_No) return null;
-            d.Camlar = g.AddComponent<HaritaCamlari>(); d.Camlar.Kur(d);
+            d.Camlar = g.AddComponent<HaritaCamlari>(); d.Camlar.Kur(d); d.Bolge = g.AddComponent<BolgeDuvari>(); d.Bolge.Kur(d);
+            SesHavuzu.Engel = (a, b) => !d.Gorur(a, b); // arada duvar varsa ses boğuklaşır
             ilerleme?.Report(1f); Acildi?.Invoke(d); return d;
         }
 
@@ -81,7 +88,8 @@ namespace SonCephe.Web.Harita
 
         void Birak()
         {
-            if (Akis != null) Akis.Bosalt(); if (Kapilar != null) Kapilar.Bosalt(); if (_govde != null) { Destroy(_govde); _govde = null; }
+            SesHavuzu.Engel = null;
+            if (Akis != null) Akis.Bosalt(); if (_govde != null) { Destroy(_govde); _govde = null; }
             if (_prefabAdres != null) { Icerik.Birak<GameObject>(_prefabAdres); _prefabAdres = null; } if (_malzemeAdres != null) { Icerik.Birak<HaritaMalzemeleri>(_malzemeAdres); _malzemeAdres = null; } if (_yansima != null) { Destroy(_yansima); _yansima = null; }
         }
 
@@ -138,9 +146,9 @@ namespace SonCephe.Web.Harita
         /// <summary>En yakın bölge adı (yarıçapının içindeyse); yoksa null.</summary>
         public string BolgeAdi(Vector3 p) { string ad = null; float en = float.MaxValue; for (int i = 0; i < Bolgeler.Length; i++) { var y = Bolgeler[i]; float u = Vector2.Distance(new Vector2(p.x, p.z), new Vector2(y.nokta.x, y.nokta.z)); if (u < Mathf.Max(20f, y.yaricap) && u < en) { en = u; ad = y.ad; } } return ad; }
 
-        /// <summary>Mini harita dokusunun adresi ("Harita/mini_ambar"); doku bütün haritayı kaplar, üst kenarı kuzeydir (-z).</summary>
+        /// <summary>Mini harita dokusunun adresi ("Harita/mini_ambar"); doku bütün haritayı kaplar (eni Dunya, boyu 2 × YariZ), üst kenarı kuzeydir (-z).</summary>
         public string MiniHarita => "Harita/mini_" + Bilgi.Anahtar;
         /// <summary>Unity noktasının mini harita dokusundaki yeri (0..1; sol alt köşe 0,0).</summary>
-        public Vector2 MiniHaritaUv(Vector3 p) { float k = Mathf.Max(Bilgi.Dunya, Bilgi.YariZ * 2f); return new Vector2(-p.x / k + .5f, .5f - p.z / k); }
+        public Vector2 MiniHaritaUv(Vector3 p) => new Vector2(-p.x / Bilgi.Dunya + .5f, .5f - p.z / (Bilgi.YariZ * 2f));
     }
 }

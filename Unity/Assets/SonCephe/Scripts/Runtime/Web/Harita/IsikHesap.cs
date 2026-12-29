@@ -69,23 +69,5 @@ namespace SonCephe.Web.Harita
             A(Sis, 0xd8c8a8, 0xd3ab98); A(Gun, 0xffeace, 0xffd8b0); A(Ust, 0xcfdcec, 0xc9c4d6); A(Alt, 0x9a8468, 0x94806a); A(Dag, 0x8b9db0, 0x85789a); A(Dag2, 0xa89c78, 0x9b7f82); A(Huzme, 0xffe9c4, 0xffb877);
             GunG = L(2.95, 2.75, k); HemiG = L(1.02, 1.12, k); Yon[0] = Math.Sin(CanakkaleYon) * Math.Cos(e); Yon[1] = Math.Sin(e); Yon[2] = Math.Cos(CanakkaleYon) * Math.Cos(e);
         }
-
-        // ---- ton eşlemesinin tersi (gece.js CustomToneMapping, ACES): web'de gök ve sis ton eşlemeden geçmez; Unity'de geçtiği için ekrandaki rengin öncesi yazılır
-        /// <summary>Ekranda istenen DOĞRUSAL rengin, pozlaması ex olan ton eşlemesinden önceki değeri.</summary>
-        public static void TonTersi(double[] c, double ex, double[] o)
-        {
-            double r = c[0], g = c[1], b = c[2]; // B ve A dizeylerinin tersi
-            double R = .643038 * r + .311187 * g + .045775 * b, G = .059269 * r + .931436 * g + .009295 * b, B = .005962 * r + .063929 * g + .930118 * b;
-            R = Egri(R); G = Egri(G); B = Egri(B); double k = .6 / ex;
-            o[0] = k * (1.76474 * R - .675778 * G - .0889635 * B); o[1] = k * (-.147028 * R + 1.16025 * G - .0132237 * B); o[2] = k * (-.0363368 * R - .162436 * G + 1.19877 * B); for (int i = 0; i < 3; i++) if (o[i] < 0) o[i] = 0;
-        }
-        static double Egri(double y) { y = K(y, 0, .985); double a = 1 - .983729 * y, b = .0245786 - .4329510 * y, c = -.000090537 - .238081 * y; return Math.Max(0, (-b + Math.Sqrt(Math.Max(0, b * b - 4 * a * c))) / (2 * a)); }
-        /// <summary>gece.js ton eşlemesi (HDR kapalı): sınama için.</summary>
-        public static void Ton(double[] c, double ex, double[] o)
-        {
-            double k = ex / .6, r = c[0] * k, g = c[1] * k, b = c[2] * k, R = F(.59719 * r + .35458 * g + .04823 * b), G = F(.07600 * r + .90834 * g + .01566 * b), B = F(.02840 * r + .13383 * g + .83777 * b);
-            o[0] = K(1.60475 * R - .53108 * G - .07367 * B, 0, 1); o[1] = K(-.10208 * R + 1.10813 * G - .00605 * B, 0, 1); o[2] = K(-.00327 * R - .07276 * G + 1.07602 * B, 0, 1);
-        }
-        static double F(double v) => (v * (v + .0245786) - .000090537) / (v * (.983729 * v + .4329510) + .238081);
     }
 }

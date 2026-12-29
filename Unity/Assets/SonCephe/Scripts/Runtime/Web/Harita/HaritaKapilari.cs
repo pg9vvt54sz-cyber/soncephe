@@ -22,7 +22,7 @@ namespace SonCephe.Web.Harita
         public bool Cevrimici;
 
         Kapi[] _k = Array.Empty<Kapi>(); readonly Dictionary<long, List<Kapi>> _iz = new Dictionary<long, List<Kapi>>(); readonly List<Kapi> _donen = new List<Kapi>(), _cizili = new List<Kapi>(); readonly Dictionary<int, float> _bekleyen = new Dictionary<int, float>(); readonly List<int> _sil = new List<int>();
-        HaritaDunyasi _d; OrnekListesi[] _l; Vector3 _son = new Vector3(1e9f, 0, 0); Quaternion _sonYon; bool _kirli, _kitVar; Camera _kam; string _kitAdres;
+        HaritaDunyasi _d; OrnekListesi[] _l; Vector3 _son = new Vector3(1e9f, 0, 0); Quaternion _sonYon; bool _kirli, _kitVar; Camera _kam;
         public int Sayi => _k.Length;
         public int Durum(int i) => _k[i].d;
         public string Ozet { get; private set; } = "";
@@ -36,11 +36,12 @@ namespace SonCephe.Web.Harita
                 if (v.Ilk != 3) for (int j = 0; j < k.B.Length; j++) { double r = v.W + .2; var b = k.B[j] = new HaritaCarpisma.EkKutu { X0 = v.X - r, X1 = v.X + r, Z0 = v.Z - r, Z1 = v.Z + r, Y0 = v.Yb, H = v.Y + v.H, Mat = (byte)Mathf.Max(0, Array.IndexOf(d.Carpisma.MalzemeAdlari, v.Ce == 2 ? "metal" : "tahta")), Sahip = v }; d.Carpisma.EkleKutu(b); } // ızgaraya kanadın gidebileceği bütün yerle girer
                 KutuYaz(k, k.d); long h = Hucre(v.X, v.Z); if (!_iz.TryGetValue(h, out var q)) _iz[h] = q = new List<Kapi>(); q.Add(k);
             }
-            _kitAdres = "Harita/kapi_" + (d.Bilgi.Anahtar == "ada" ? "ada" : "arena"); var g = await Icerik.Al<GameObject>(_kitAdres); if (this == null) return; if (g == null) { _kitAdres = null; return; }
-            _l = new OrnekListesi[5]; foreach (var f in g.GetComponentsInChildren<MeshFilter>(true)) { int no = Array.IndexOf(Kalip, f.name); if (no >= 0) _l[no] = new OrnekListesi(f.sharedMesh, f.GetComponent<MeshRenderer>().sharedMaterial, EnCok); } _kitVar = Array.TrueForAll(_l, x => x != null); if (!_kitVar) Debug.LogError("[SonCephe] kapı kalıbı eksik: " + _kitAdres); _kirli = true;
+            const string adres = "Veri/harita_kapi"; var t = await Icerik.Al<TextAsset>(adres); if (t == null) return; var kit = new AgPaketi(new HaritaPaketi(t.bytes)); Icerik.Birak<TextAsset>(adres); if (this == null) return;
+            Material yakin = d.Malzemeler != null ? d.Malzemeler.Al("kapi") : null, uzak = d.Malzemeler != null ? d.Malzemeler.Al("kapi_uzak") : null; if (yakin == null || uzak == null) return;
+            _l = new OrnekListesi[5]; for (int i = 0; i < 5; i++) { _ag[i] = kit.Al(Kalip[i]); if (_ag[i] == null) { Debug.LogError("[SonCephe] kapı kalıbı eksik: " + Kalip[i]); return; } _l[i] = new OrnekListesi(_ag[i], i == 4 ? uzak : yakin, EnCok); } _kitVar = true; _kirli = true;
         }
         static readonly string[] Kalip = { "kapi_tablali", "kapi_kalas", "kapi_metal", "kapi_kasa", "kapi_uzak" };
-        internal void Bosalt() { if (_kitAdres != null) { Icerik.Birak<GameObject>(_kitAdres); _kitAdres = null; } }
+        readonly Mesh[] _ag = new Mesh[5]; void OnDestroy() { foreach (var m in _ag) if (m != null) Destroy(m); }
 
         static long Hucre(double x, double z) => ((long)Math.Floor(x / Izgara) + 4096) * 8192 + (long)Math.Floor(z / Izgara) + 4096;
         void KutuYaz(Kapi k, int durum) { for (int j = 0; j < k.B.Length; j++) { var b = k.B[j]; if (b == null) continue; b.Acik = k.V.Kutu(durum, j, out var x0, out var x1, out var z0, out var z1, out var y0, out var y1); if (b.Acik) { b.X0 = x0; b.X1 = x1; b.Z0 = z0; b.Z1 = z1; b.Y0 = y0; b.H = y1; } } if (_d.Havuz != null) _d.Havuz.Kirlet(); }
