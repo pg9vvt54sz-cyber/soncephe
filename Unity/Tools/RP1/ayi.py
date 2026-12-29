@@ -1,11 +1,12 @@
 # RP40 Oyuncak ayı çantası, 3 seviye (3 = referansın tamamı; 2: kalp cep yok; 1: taç, kelebek toka ve cep yok). Yüzü karakterin arkasına (−Z) bakar.
-# Askılar karakterin gövdesine göre oyunda örülür (rpmodel.js).
+# Kolçaklar (canta_kolcak): kapitone omuz askısı, delikli iç yüz, X dikişli yama, altın tokalar, dokuma kayış. Envanterde ve önizlemede bu parça görünür;
+# karakterin üstünde aynı parçalar gövdenin eğrisine örülür.
 import sys; from rpm import *
-KUTU=(140,10,1110,1230); K0=.000345; X0,Y0=640,700; TUY=hx('ec8fab'); DERI=hx('c4588c'); LAV=hx('b18ad6'); PM=(0,.88,.03,0)
+KUTU=(140,10,1110,1230); K0=.000345; X0,Y0=640,700; TUY=hx('ec8fab'); DERI=hx('b5598f'); LAV=hx('b57cbb'); PM=(0,.88,.03,0)
 def yuz(a): y,x=np.mgrid[:a.shape[0],:a.shape[1]]; ol=a.shape[1]/(KUTU[2]-KUTU[0]); X=x/ol+KUTU[0]; Y=y/ol+KUTU[1]; return (X>500)&(X<850)&(Y>350)&(Y<505)
 def ciz(sv,ayr=2):
     r=Res('ayi',KUTU); rs=np.random.default_rng(4); nu,nv=[(12,8),(18,12),(26,17)][ayr]; g=GUL; q=[3,4,6][ayr]; tuylu=[]
-    def govde(P,T,c=TUY,m=PM,d=2,a0=.12,a1=.42,yasak=None,**k):
+    def govde(P,T,c=TUY,m=PM,d=2,a0=.30,a1=.62,yasak=None,**k):
         """yüzü izleyene dönük köşeler görselden, arkada kalanlar düz tüy rengi"""
         N=np.zeros_like(P); f=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); [np.add.at(N,T[:,j],f) for j in range(3)]; N=nrm(N); w=ss(a0,a1,N[:,2]); w=w*(1-yasak(P)) if yasak else w; C=np.broadcast_to(c,P.shape)*(.93+.10*np.clip(-N[:,1:2],-1,1)); r.ekle(P,T,C,m,dok=w,aci=80,d=d,**k); return P,T,N
     def yum(o,b,e=1.,**k): # süper elipsoit (e<1 köşeli)
@@ -70,8 +71,54 @@ def ciz(sv,ayr=2):
         # yan kayışlar ve altın halkalar
         for A,B,C in(([(405,808),(450,825),(500,840)],(445,810),(478,835)),([(925,848),(900,815),(882,800)],(905,820),(890,808))): L=[(*A[0],110),(*A[1],150),(*A[2],180)]; r.tel(L,18,6,ad=[4,6,9][ayr],yassi=.3,uc=.9,c=dict(c=hx('b9508a'),m=(0,.5,0,0))); [r.cerceve([np.array([(o[0]-14,o[1]-26),(o[0]+14,o[1]-20)]),np.array([(o[0]+14,o[1]-20),(o[0]+6,o[1]+30)]),np.array([(o[0]+6,o[1]+30),(o[0]-24,o[1]+22)]),np.array([(o[0]-24,o[1]+22),(o[0]-14,o[1]-26)])],4,q,[8,12,16][ayr],162) for o in(B,)]
     # taşıma kulpu
-    Y=crom([(565,170,-110),(560,110,-110),(590,45,-110),(640,24,-110),(690,50,-110),(712,110,-110),(712,170,-110)],[7,12,20][ayr]); P,T,uvv=boru(Y,8,8,yukari=(0,0,1),yassi=4.0); r.ekle(P,T,LAV,(0,.7,0,0),dok=0,aci=50,d=3)
+    Y=crom([(585,600,-190),(578,480,-206),(570,300,-190),(562,160,-170),(566,100,-160),(592,44,-150),(640,24,-148),(690,48,-150),(712,104,-160),(714,160,-170),(706,300,-190),(698,480,-206),(692,600,-190)],[11,20,36][ayr]); P,T,uvv=boru(Y,8,8,yukari=(0,0,1),yassi=4.0); r.ekle(P,T,LAV,(0,.7,0,0),dok=0,aci=50,d=3)
+    # görselden gelen renk yalnız izleyene bakan yüzeyde: yan yüzler parçanın kendi renginde kalır (desen uzamaz)
+    for i in range(len(r.m.P)):
+        P,T,a=r.m.P[i],r.m.T[i]-r.m.parca[i][0],r.m.A[i]
+        if a[0]==0 or r.m.S[i][:,4].max()==0 or len(P)<6: continue
+        f=np.cross(P[T[:,1]]-P[T[:,0]],P[T[:,2]]-P[T[:,0]]); N=np.zeros_like(P); [np.add.at(N,T[:,j],f) for j in range(3)]; N=nrm(N); N=N if (N*(P-P.mean(0))).sum()>0 else -N; r.m.S[i][:,4]*=ss(-.05,.35,N[:,2])
     return r.bitir(lambda P:np.c_[(X0-P[:,0])*K0,(Y0-P[:,1])*K0,-(P[:,2]+215)*K0]*[.80,.90,1.][sv-1])
+def kolcak():
+    r=Res('kolcak',KUTU); X=V(1.,0,0); KAP=hx('cf97d6'); BIYE=hx('b47cba'); IC=hx('a46fa8'); DEL=hx('74406c'); IP=hx('e6bff0'); YAMA=hx('ad72b4'); KAY=hx('a066a0'); KU=(0,.80,.02,0)
+    def cat(Q,n): Y=crom(np.array(Q,float),n); t=nrm(np.gradient(Y,axis=0)); a=nrm(X-t*(t@X)[:,None]); return Y,t,a,np.cross(t,a)
+    def serit(Q,w,kal,n,nu,c,dis=None,ci=None,m=KU,d=3): # düz şerit; dis(x,s) → (kabarma, koyuluk)
+        Y,t,a,b=cat(Q,n); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Y,axis=0),axis=1))]; w=np.broadcast_to(w,(n,)); u=np.linspace(-1,1,nu); x=np.r_[u[::-1],u]; ust=np.r_[np.ones(nu),np.zeros(nu)]; XX=np.outer(w/2,x); SS=np.outer(s,np.ones(2*nu)); h,k=dis(XX,SS) if dis else (0*XX,0*XX+1)
+        H=np.where(ust>0,kal/2+h,-kal/2); P=(Y[:,None]+a[:,None]*XX[...,None]+b[:,None]*H[...,None]).reshape(-1,3); C=np.where(ust[None,:,None]>0,np.asarray(c)*k[...,None],np.asarray(c if ci is None else ci)).reshape(-1,3); N=2*nu; i,j=[q.ravel() for q in np.meshgrid(np.arange(n-1),np.arange(N),indexing='ij')]; j2=(j+1)%N
+        T=np.concatenate([np.stack([i*N+j,i*N+j2,(i+1)*N+j2],1),np.stack([i*N+j,(i+1)*N+j2,(i+1)*N+j],1)]); uc=np.arange(N); T=np.concatenate([T]+[np.stack([np.full(N-2,o),o+(uc[2:] if z else uc[1:-1]),o+(uc[1:-1] if z else uc[2:])],1) for o,z in((0,1),((n-1)*N,0))]); r.ekle(P,T,np.clip(C,0,1),m,dok=0,aci=62,d=d)
+        return lambda x_,s_,h_:(lambda q:np.stack([np.interp(s_,s,q[:,z]) for z in range(3)],-1))(Y)+(lambda q:np.stack([np.interp(s_,s,q[:,z]) for z in range(3)],-1))(a)*np.asarray(x_)[...,None]+(lambda q:np.stack([np.interp(s_,s,q[:,z]) for z in range(3)],-1))(b)*np.asarray(h_)[...,None],s[-1],(Y,t,a,b,s)
+    def dikis(yer_,A,B,h,c=IP,uz=11,ara=8,en=1.7,ters=False): # yüzeye basan iplik dikişleri
+        A,B=np.array(A,float),np.array(B,float); L=np.linalg.norm(B-A); n=max(1,int(L/(uz+ara))); t=(B-A)/L; q=np.array([-t[1],t[0]])*en; o=(np.arange(n)+.5)*L/n; p=A+t*o[:,None]; K=np.stack([p-t*uz/2,p-q,p+t*uz/2,p+q],1).reshape(-1,2); hh=h(K[:,0],K[:,1]) if callable(h) else np.full(len(K),float(h)); P=yer_(K[:,0],K[:,1],hh); i=np.arange(n)[:,None]*4; T=np.concatenate([i+[0,1,2],i+[0,2,3]]); r.ekle(P,T if ters else T[:,::-1],c,(0,.6,0,0),dok=0,aci=0)
+    def toka(c,a,t,w,h,k=7.,orta=True):
+        c,a,t=[np.asarray(v,float) for v in(c,a,t)]; R=16; K=[]
+        for sx,sy,f0 in((1,1,0),(-1,1,pi/2),(-1,-1,pi),(1,-1,1.5*pi)): K+=[c+a*(sx*(w/2-R)+R*cos(f))+t*(sy*(h/2-R)+R*sin(f)) for f in f0+np.linspace(0,pi/2,6)]
+        P,T,_=boru(np.array(K),k,10,kapali=True,yukari=np.cross(a,t),yassi=.85); r.ekle(P,T,GUL['c'],GUL['m'],dok=0,aci=60)
+        if orta: P,T,_=boru(np.array([c-a*w/2,c,c+a*w/2]),k*.8,10); r.ekle(P,T,GUL['c'],GUL['m'],dok=0,aci=60)
+    PR=62.
+    def kap(x,s): f=lambda q:abs(((q/PR+.5)%1)-.5)*PR; e=np.minimum(f(x*1.15+s),f(x*1.15-s)); k=np.minimum(1,e/11)**.55; kn=np.clip((50-abs(x))/9,0,1)**.5; return (1+8.5*k)*kn,.70+.30*k*(.6+.4*kn)
+    for y in(1,-1):
+        o=lambda L:[((a if y>0 else 1272-a),b,c) for a,b,c in L]
+        # kapitone omuz parçası
+        Q=o([(560,628,-208),(556,540,-226),(545,400,-232),(524,260,-232),(496,150,-236),(415,62,-275),(340,82,-338),(290,165,-372),(262,280,-385),(243,385,-382),(238,440,-376)]); W=np.interp(np.linspace(0,1,150),[0,.3,.42,.85,1],[92,96,108,104,92]); f,L,(Y,t,a,b,sy)=serit(Q,W,15,150,17,KAP,kap,IC)
+        for e in(1,-1): Z=Y+a*(W/2*e)[:,None]; P,T,_=boru(Z[::2],6.2,7,yassi=1.3); r.ekle(P,T,BIYE,KU,dok=0,aci=70,d=3); [dikis(f,(e*40,20+i*L/14),(e*40,20+(i+.92)*L/14 if i<13 else L-4),lambda x,s:8.8+0*x,uz=9,ara=7) for i in range(14) if 20+(i+1)*L/14<L+16]
+        for z in np.arange(-3,int(L/PR)+4): # baklava dikişleri
+            for g in(1,-1):
+                s0,s1=(z+.5)*PR-g*36*1.15,(z+.5)*PR+g*36*1.15; k0,k1=np.clip([(6-s0)/(s1-s0),(L-6-s0)/(s1-s0)],0,1); k0,k1=min(k0,k1),max(k0,k1)
+                if k1-k0>.15: dikis(f,(-36+72*k0,s0+(s1-s0)*k0),(-36+72*k1,s0+(s1-s0)*k1),lambda x,s:9.6+0*x,uz=8,ara=7,en=1.3)
+        # delikli iç yüz
+        gx,gs=np.meshgrid(np.arange(-40,41,8.),np.arange(10,L-8,8.)); gx=gx+((np.arange(len(gx))%2)*4)[:,None]; gx,gs=gx.ravel(),gs.ravel(); k=abs(gx)<43; gx,gs=gx[k],gs[k]; n=len(gx); K=(np.stack([gx,gs],1)[:,None]+np.array([[0,-2.7],[2.7,0],[0,2.7],[-2.7,0]])).reshape(-1,2); P=f(K[:,0],K[:,1],np.full(len(K),-8.4)); i=np.arange(n)[:,None]*4; r.ekle(P,np.concatenate([i+[0,1,2],i+[0,2,3]]),DEL,(0,.95,0,0),dok=0,aci=0)
+        # X dikişli yama (iki yüzde)
+        Q2=o([(247,418,-381),(238,455,-377),(231,500,-368)]); g,L2,_=serit(Q2,90,26,8,5,YAMA)
+        for h,tr in((13.8,False),(-13.8,True)):
+            for A,B in(((-37,8),(37,8)),((-37,L2-10),(37,L2-10)),((-37,8),(-37,L2-10)),((37,8),(37,L2-10)),((-37,8),(37,L2-10)),((37,8),(-37,L2-10))): dikis(g,A,B,h,uz=8,ara=5,ters=tr)
+        # sırta gelen yastıklı panel (iki dilim, ortası havalandırma kanalı)
+        Q3=[(640+y*98,y_,z) for y_,z in((640,-205),(700,-219),(860,-224),(1020,-221),(1110,-207))]; kp=lambda x,s,k0=kap:(lambda e,k:((3+9*k)*e,(.72+.28*k)*(.8+.2*e)))(np.clip((82-abs(x))/16,0,1)**.5,np.minimum(1,np.minimum(abs(((x*1.15+s)/PR+.5)%1-.5),abs(((x*1.15-s)/PR+.5)%1-.5))*PR/11)**.55); serit(Q3,166,10,64,25,hx('c98fd2'),kp)
+        # dokuma kayış: tokadan alt tokaya, oradan çantanın dibine; geri dönen ikinci kat
+        serit(o([(233,480,-372),(226,540,-362),(212,640,-345),(197,740,-322),(194,800,-306),(204,880,-280),(226,950,-250),(274,1040,-205),(345,1100,-165),(420,1112,-135)]),66,8,52,3,KAY); serit(o([(224,520,-372),(200,620,-360),(181,710,-340),(184,790,-318)]),62,6,20,3,KAY*.90)
+        serit(o([(212,770,-316),(208,800,-310),(206,826,-304)]),70,9,6,3,KAY*.94)
+        P,T,_=boru(np.array(o([(186,794,-318),(250,800,-276),(325,810,-222),(400,822,-150)]))[:],30,4,yukari=(0,0,1),yassi=.14,kesit=[(1,-1),(1,1),(-1,1),(-1,-1)]); r.ekle(P,T,KAY,KU,dok=0,aci=40,d=3)
+        t1=nrm(V(-9*y,60,12)); a1=nrm(X-t1*(t1@X)); toka(o([(229,538,-364)])[0],a1,t1,104,92); t2=nrm(V(0,60,16)); toka(o([(190,797,-312)])[0],nrm(X-t2*(t2@X)),t2,86,80,6.4)
+    return r.bitir(lambda P:np.c_[(X0-P[:,0])*K0,(Y0-P[:,1])*K0,-(P[:,2]+215)*K0])
 if __name__=='__main__':
+    yaz(kolcak(),sys.argv[1]+'/canta_kolcak.bin',L=((.36,.008),(.12,.03),(.04,.1)))
     doku(sys.argv[2]+'/ayi.png',KUTU,814,sys.argv[1]+'/canta_ayi.webp',fon=lambda a:((a.max(2)>118)&(a[...,2]<a[...,0]*1.0))|yuz(a))
     for sv in(1,2,3): yaz(ciz(sv),sys.argv[1]+f'/canta_ayi{sv}.bin',L=((.42,.006),(.15,.02),(.05,.07)),uv=True,bilgi=dict(doku='canta_ayi'))

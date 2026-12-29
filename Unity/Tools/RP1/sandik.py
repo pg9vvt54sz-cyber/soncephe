@@ -1,8 +1,10 @@
 # M416 Kelebek Kraliçesi'nin öldürme sandığı: referans görseldeki sandık (ön yüz +Z). Kelebek görselden kabartılır, gövde ölçülü parçalarla kurulur.
 import sys; from rpm import *; from scipy.spatial import ConvexHull; from scipy import ndimage as nd; from PIL import Image,ImageDraw
-PEM=dict(c=hx('cf5c9f'),m=(.30,.40,0,0)); PEK=dict(c=hx('b84a8c'),m=(.22,.42,0,0)); LAV=dict(c=hx('8a55b4'),m=(.18,.38,.03,0)); LAK=dict(c=hx('7c49aa'),m=(.18,.42,0,0)); KREM=dict(c=hx('cfb7a8'),m=(.05,.58,0,0)); KUM=dict(c=hx('cdb9ac'),m=(0,.62,0,0)); KURD=dict(c=hx('d25a92'),m=(.18,.36,0,0)); KURI=dict(c=hx('c23c78'),m=(.05,.42,0,0)); AYAK=dict(c=hx('5b3079'),m=(.1,.5,0,0)); GOL=dict(c=hx('e09a78'),m=(.82,.34,0,0))
+PEM=dict(c=hx('dd88b2'),m=(0,.40,0,0)); PEK=dict(c=hx('c9608f'),m=(0,.42,0,0)); LAV=dict(c=hx('b878c4'),m=(0,.38,0,0)); LAK=dict(c=hx('9c60b0'),m=(0,.42,0,0)); KREM=dict(c=hx('d6b9ae'),m=(0,.55,0,0)); KUM=dict(c=hx('e8cec4'),m=(0,.60,0,0)); KURD=dict(c=hx('ea86ae'),m=(0,.26,0,0)); KURI=dict(c=hx('b04a6e'),m=(0,.36,0,0)); AYAK=dict(c=hx('6e2c58'),m=(0,.45,0,0)); GOL=dict(c=hx('cf8a78'),m=(1,.28,0,0)); GULK=dict(c=hx('a8604f'),m=(1,.34,0,0)) # renkler referans görselden ölçüldü
 W,D=.5,.33; s=Mod('sandik'); OK=lambda m,**k:s.ekle(*m,**k)
-def ko(P,T,M,mat=None,aci=26,d=0,**k): s.ekle(P,T,M['c'],M['m'],aci=aci,mat=mat,d=d,**k)
+def ko(P,T,M,mat=None,aci=26,d=0,**k):
+    if M is PEM and not d: d=6
+    s.ekle(P,T,M['c'],M['m'],aci=aci,mat=mat,d=d,**k)
 def govde(R,M):
     """köşeleri pahlı dikdörtgen halkalar: [(yarı en, yarı derinlik, köşe pahı, y)]"""
     P=[]
@@ -90,7 +92,7 @@ for mt in(SAG(),SOL()):
     panel([(-.128,.222),(.128,.222),(.140,.236),(.140,.340),(.128,.354),(-.128,.354),(-.140,.340),(-.140,.236)],mt,al=False,kal=.006,ic=PEK)
     for i in(-1,1):
         kabuk([(i*.075,.338,.0),(i*.118,.338,.0),(i*.075,.338,.030),(i*.118,.338,.030),(i*.075,.300,.058),(i*.118,.300,.058),(i*.078,.236,.062),(i*.115,.236,.062),(i*.080,.236,.030),(i*.112,.236,.030),(i*.075,.300,.0),(i*.118,.300,.0)],.004,GOL,mt); P,T,_=boru([(i*.125,.316,.022),(i*.066,.316,.022)],.013,12); ko(P,T,GOL,mt,aci=50)
-    P,T,_=boru(np.array([(x,.258,.046) for x in(-.092,-.07,0,.07,.092)]),[.016,.0205,.0215,.0205,.016],14); ko(P,T,dict(c=hx('d6409a'),m=(.05,.46,0,0)),mt,aci=60,d=5)
+    P,T,_=boru(np.array([(x,.258,.046) for x in(-.092,-.07,0,.07,.092)]),[.016,.0205,.0215,.0205,.016],14); ko(P,T,dict(c=hx('c95a8e'),m=(.05,.46,0,0)),mt,aci=60,d=5)
     b=mt@yer((0,.150,.003),s=.052)
     for i in(-1,1):
         A=b@np.diag([i,1.,1,1])
@@ -103,7 +105,7 @@ def serit(Y,E,w,M,uc=0.,ic=None,bom=.0,kal=.006):
     Y=np.asarray(Y,float); m=len(Y); t=nrm(np.gradient(Y,axis=0)); E=nrm(np.asarray(E,float)-t*((np.asarray(E,float)*t).sum(1)[:,None])); N=np.cross(E,t); X=np.linspace(-1,1,9); w=np.broadcast_to(w,(m,)); G=Y[:,None]+E[:,None]*(X[None,:,None]*w[:,None,None])+N[:,None]*(bom*(1-X**2))[None,:,None]
     if uc: k=np.linspace(0,1,m)**3; G+=t[:,None]*(k[:,None,None]*uc*(np.abs(X)-.45)[None,:,None])
     i,j=[a.ravel() for a in np.meshgrid(np.arange(m-1),np.arange(8),indexing='ij')]; a=i*9+j; T=np.concatenate([np.stack([a,a+1,a+10],1),np.stack([a,a+10,a+9],1)]); P=G.reshape(-1,3); nn=np.repeat(N,9,0); f=np.cross(P[T[0,1]]-P[T[0,0]],P[T[0,2]]-P[T[0,0]]); T=T if f@nn[T[0,0]]>0 else T[:,::-1]
-    ko(P+nn*kal/2,T,M,aci=70,d=3); ko(P-nn*kal/2,T[:,::-1],ic or M,aci=70,d=3)
+    dis=(N*(Y-Y.mean(0))).sum()>0 if not uc else N[:,1].mean()>0; A,B=(M,ic or M) if dis else(ic or M,M); ko(P+nn*kal/2,T,A,aci=70,d=3); ko(P-nn*kal/2,T[:,::-1],B,aci=70,d=3)
     for q in(G[:,0],G[:,-1])+((G[-1],) if uc else ()): P,T,_=boru(q,.0042,6); ko(P,T,GOL,aci=80)
 z=.03
 for i in(-1,1):
@@ -128,5 +130,6 @@ pem=bl(((r-g_)>75)&((b-g_)>45)&(ig>9)); alt=1-pem; isik=bl(a.mean(2),1.); fas=np
 Kp,Kt,yz=kabart(m,H*m,2.4,None,.25); al=lambda q:nd.map_coordinates(q,[Kp[:,1],Kp[:,0]],order=1); E=al(pem)[:,None]; uv=np.c_[(Kp[:,0]-KU_[0])/(KU_[2]-KU_[0]),(Kp[:,1]-KU_[1])/(KU_[3]-KU_[1])]; i0=len(s.P); s.ekle(np.c_[(Kp[:,0]-490)*.00104,.392-(Kp[:,1]-690)*.00104,D+.026+Kp[:,2]*.0011],Kt,E*P_AC+(1-E)*GUL['c'],E*V(0,.09,.10,.85)+(1-E)*V(1,.24,0,0),aci=60,ters=True); s.dokula2(lambda P:uv,i0)
 kutu((-.05,.36,D),(.05,.42,D+.024),.004,GOL)
 if __name__=='__main__':
-    doku(sys.argv[2]+'/sandik.png',KU_,384,sys.argv[1]+'/sandik_kelebek.webp',fon=lambda q:nd.binary_dilation(m[KU_[1]:KU_[3],KU_[0]:KU_[2]]),kalite=90)
-    yaz(s,sys.argv[1]+'/sandik_kelebek.bin',L=((.45,.002),(.16,.01),(.05,.05),(.015,.15)),uv=True,bilgi=dict(doku=1),ilk=False)
+    from pisir import pisir; import tempfile; g=tempfile.mkdtemp()+'/k.webp'
+    doku(sys.argv[2]+'/sandik.png',KU_,760,g,fon=lambda q:nd.binary_dilation(m[KU_[1]:KU_[3],KU_[0]:KU_[2]]),kalite=96)
+    yaz(s,sys.argv[1]+'/sandik_kelebek.bin',diz=pisir(s,sys.argv[1]+'/sandik_kelebek.webp',hedef=.45,resim=g),L=((.36,.01),(.12,.04),(.035,.12)),uv=True,bilgi=dict(doku=1))

@@ -17,6 +17,12 @@ export function rpBirak(ad) { const e = VERI.get(ad); if (e) { VERI.delete(ad); 
 // renk dokusu: kullanıcının tasarım görselinden alınır (Unity/Tools/RP1, doku()); dosyada doku:1 yazan modeller kullanır
 const BOS = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); BOS.needsUpdate = true; const DOK = new Map();
 export function rpDoku(ad) { let t = DOK.get(ad); if (!t) { t = new THREE.TextureLoader().load('img/rp/' + ad + '.webp'); t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 4; DOK.set(ad, t); } return t; }
+// Renk kilidi: tasarım görselindeki renk ekranda aynen çıksın diye ışık yalnız koyuluğu belirler, sonra oyunun ton eşlemesinin tersi uygulanır (parlak lobi ışığı pembeyi beyaza kaçırmaz)
+const TERS = `vec3 rTers(vec3 c) { float m = max(c.r, max(c.g, c.b)); if (m > 0.8) c *= (0.8 + 0.18 * (1.0 - exp((0.8 - m) / 0.18))) / m;
+#ifdef TONE_MAPPING
+  c = clamp(mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930118) * c, 0.0, 0.99); vec3 a = 0.0245786 - 0.4329510 * c, k = 1.0 - 0.983729 * c; c = (sqrt(a * a + 4.0 * k * (0.000090537 + 0.238081 * c)) - a) / (2.0 * k); c = max(mat3(1.764741, -0.147028, -0.036337, -0.675778, 1.160252, -0.162436, -0.088963, -0.013224, 1.198773) * c, 0.0) * 0.6 / 1.24;
+#endif
+  return c; }\n`;
 export function rpMalzeme(tur = '', o = {}) { const k = tur + '|' + (o.doku || '') + '|' + (o.no || 0); if (MAL.has(k)) return MAL.get(k); const iki = tur === 'sac' || tur === 'kanat' || o.iki, m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 1, envMapIntensity: 1.2, side: iki ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'RP_' + (tur || 'taki'); m._rim = 1;
   const U = m.userData.U = { uSl: { value: new THREE.Vector4(0, 0, 0, .004) }, uKa: { value: new THREE.Vector4(.35, .25, 0, 0) }, uDo: { value: o.doku ? rpDoku(o.doku) : BOS } }; // uSl: salınım vektörü (yerel, m) + titreşim · uKa: kanat açısı, uç açısı
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uKz: ZAMAN, rimK: RIMK, rimZ: RIMZ });
@@ -30,22 +36,26 @@ export function rpMalzeme(tur = '', o = {}) { const k = tur + '|' + (o.doku || '
 #else
   if (sal.x > 0.002) { transformed += uSl.xyz * sal.x + vec3(sin(uKz * 1.7 + sal.y * 6.2832), 0.0, cos(uKz * 1.31 + sal.y * 9.0)) * uSl.w * sal.x; transformed.y += dot(uSl.xz, uSl.xz) * sal.x * 0.8; }
 #endif`);
-    s.fragmentShader = 'uniform sampler2D uDo; vec3 rDo; uniform float uKz; uniform float rimK, rimZ; float rTel;\n' + V + `float rH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); } float rN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rH(i), rH(i + vec2(1, 0)), f.x), mix(rH(i + vec2(0, 1)), rH(i + vec2(1, 1)), f.x), f.y); }\n` + s.fragmentShader
-      .replace('#include <map_fragment>', `rDo = mix(vRk.rgb, texture2D(uDo, vRu).rgb, vDo); diffuseColor.rgb = rDo * (1.0 - 0.18 * vDo); rTel = 0.0; float rYa = 1.0 - smoothstep(3.0, 14.0, vViewPosition.z * rimZ); // desen yalnız yakında
-  if (vDo > 0.5 && vRk.a > 0.5 && vRk.a < 1.5) { float ar = smoothstep(0.35, 0.8, abs(vRp.w)) * rYa, t = rN(vec2(vRp.x * 620.0, vRp.y * 9.0)) * 0.6 + rN(vec2(vRp.x * 1500.0, vRp.y * 14.0)) * 0.4; rTel = (t - 0.5) * ar; diffuseColor.rgb *= 1.0 + rTel * 0.8; } // arkadan bakınca saç telleri
-  if (vRk.a > 0.5 && rYa > 0.01 && vDo < 0.5) { if (vRk.a < 1.5) { float t = rN(vec2(vRu.x * 90.0, vRu.y * 3.0)) * 0.6 + rN(vec2(vRu.x * 260.0, vRu.y * 5.0)) * 0.4; rTel = t - 0.5; diffuseColor.rgb *= 1.0 + rTel * 0.95 * rYa; }
-    else if (vRk.a < 2.5) { vec2 q = vRu * vec2(150.0, 95.0); float t = rN(q + rN(q * 0.21) * 5.0) * 0.55 + rN(vRu * vec2(340.0, 180.0)) * 0.45; rTel = t - 0.5; diffuseColor.rgb *= 1.0 + rTel * 0.55 * rYa; }
-    else if (vRk.a < 3.5) { vec2 q = vRu * 420.0; float t = sin(q.x) * sin(q.y); diffuseColor.rgb *= 1.0 + t * 0.07 * rYa; rTel = t * 0.12; }
-    else if (vRk.a < 4.5) { float d = abs(vRu.x - 0.5) * 2.0, t = sin((vRu.y * 70.0 + d * 26.0)) * 0.5 + rN(vec2(vRu.y * 60.0 + d * 22.0, d * 3.0)) - 0.5; diffuseColor.rgb *= 1.0 + t * 0.13 * rYa * smoothstep(0.03, 0.12, d) - 0.18 * (1.0 - smoothstep(0.03, 0.09, d)) * rYa; rTel = t * 0.3; }
-    else { float t = rN(vRu * 210.0); diffuseColor.rgb *= 1.0 + (t - 0.5) * 0.16 * rYa; rTel = (t - 0.5) * 0.3; } }`)
+    s.fragmentShader = 'uniform sampler2D uDo; vec3 rDo; uniform float uKz; uniform float rimK, rimZ; float rTel;\n' + V + TERS + `float rMe; float rH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); } float rN(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(rH(i), rH(i + vec2(1, 0)), f.x), mix(rH(i + vec2(0, 1)), rH(i + vec2(1, 1)), f.x), f.y); }\n` + s.fragmentShader
+      .replace('#include <map_fragment>', `rDo = mix(vRk.rgb, texture2D(uDo, vRu).rgb, vDo); rTel = 0.0; float rYa = 1.0 - smoothstep(3.0, 14.0, vViewPosition.z * rimZ); // desen yalnız yakında
+  if (vDo > 0.5 && vRk.a > 0.5 && vRk.a < 1.5) { float ar = smoothstep(0.35, 0.8, abs(vRp.w)) * rYa, t = rN(vec2(vRp.x * 620.0, vRp.y * 9.0)) * 0.6 + rN(vec2(vRp.x * 1500.0, vRp.y * 14.0)) * 0.4; rTel = (t - 0.5) * ar; rDo *= 1.0 + rTel * 0.8; } // arkadan bakınca saç telleri
+  if (vRk.a > 0.5 && rYa > 0.01 && vDo < 0.5) { if (vRk.a < 1.5) { float t = rN(vec2(vRu.x * 90.0, vRu.y * 3.0)) * 0.6 + rN(vec2(vRu.x * 260.0, vRu.y * 5.0)) * 0.4; rTel = t - 0.5; rDo *= 1.0 + rTel * 0.95 * rYa; }
+    else if (vRk.a < 2.5) { vec2 q = vRu * vec2(150.0, 95.0); float t = rN(q + rN(q * 0.21) * 5.0) * 0.55 + rN(vRu * vec2(340.0, 180.0)) * 0.45; rTel = t - 0.5; rDo *= 1.0 + rTel * 0.55 * rYa; }
+    else if (vRk.a < 3.5) { vec2 q = vRu * 420.0; float t = sin(q.x) * sin(q.y); rDo *= 1.0 + t * 0.07 * rYa; rTel = t * 0.12; }
+    else if (vRk.a < 4.5) { float d = abs(vRu.x - 0.5) * 2.0, t = sin((vRu.y * 70.0 + d * 26.0)) * 0.5 + rN(vec2(vRu.y * 60.0 + d * 22.0, d * 3.0)) - 0.5; rDo *= 1.0 + t * 0.13 * rYa * smoothstep(0.03, 0.12, d) - 0.18 * (1.0 - smoothstep(0.03, 0.09, d)) * rYa; rTel = t * 0.3; }
+    else if (vRk.a > 5.5 && vRk.a < 6.5) { vec3 q = floor(vRp.xyz * 1400.0); float t = rH(q.xy + q.z * 7.3), n = rN(vRp.xy * 260.0 + vRp.z * 190.0); rDo *= 1.0 + ((t - 0.5) * 0.13 + (n - 0.5) * 0.10) * rYa; rTel = (n - 0.5) * 0.3; } // sedefli metalik boya
+    else { float t = rN(vRu * 210.0); rDo *= 1.0 + (t - 0.5) * 0.16 * rYa; rTel = (t - 0.5) * 0.3; } } diffuseColor.rgb = rDo;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(vMal.y + rTel * 0.25, 0.05, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMal.x * mix(0.92, 0.30, vDo); // dokuda parıltı zaten boyalı')
       .replace('#include <normal_fragment_maps>', 'if (vRk.a > 0.5 && vRk.a < 1.5) normal = normalize(normal + vec3(rTel * 0.55 * rYa, 0.0, 0.0));')
       .replace('#include <emissivemap_fragment>', `{ vec3 rv = normalize(vViewPosition); float nv = clamp(abs(dot(normal, rv)), 0.0, 1.0), fr = pow(1.0 - nv, 3.0), uz = smoothstep(6.0, 55.0, vViewPosition.z * rimZ);
-    { vec3 rr = reflect(-rv, normal); float sk = smoothstep(-0.25, 0.95, rr.y), se = smoothstep(0.55, 0.95, rr.y) * smoothstep(1.0, 0.6, abs(rr.x)); totalEmissiveRadiance += rDo * vMal.x * (0.10 + 0.34 * sk + 0.55 * se); } // metal: ortam haritası karanlıkken de stüdyo yansıması görünür
+    { vec3 rr = reflect(-rv, normal); float sk = smoothstep(-0.25, 0.95, rr.y), se = smoothstep(0.55, 0.95, rr.y) * smoothstep(1.0, 0.6, abs(rr.x)); rMe = 0.40 + 0.50 * sk + 1.05 * se + 0.45 * smoothstep(0.35, 0.0, abs(rr.y + 0.12)) * step(rr.y, 0.23); } // metal: stüdyo yansıması
     if (vMal.w > 0.1) { vec3 q = normalize(normal * 1.35 + rv.zxy * 0.9 + rv * 0.25); float a = abs(dot(q, vec3(0.53, 0.62, 0.58))), b = abs(dot(q, vec3(-0.71, 0.35, 0.61))), c = pow(abs(sin(a * 9.0 + b * 5.0)), 3.0); vec3 k = rDo; // taşın içinde kırılan ışık: bakış açısıyla yüzden yüze değişir
       totalEmissiveRadiance += vMal.w * mix(1.0, 0.42, vDo) * (k * (0.10 + 0.75 * a * a + 0.55 * c) + mix(k, vec3(1.0, 0.86, 0.97), 0.55) * (pow(b, 14.0) * 0.9 + fr * 0.55)); diffuseColor.rgb *= 1.0 - 0.45 * vMal.w * (1.0 - vDo); }
-    totalEmissiveRadiance += rDo * vDo * 0.22;
     totalEmissiveRadiance += rDo * vMal.z * (1.0 + 0.25 * sin(uKz * 1.6 + vRp.y * 20.0));
     if (vRk.a > 1.5 && vRk.a < 2.5) totalEmissiveRadiance += rDo * fr * 0.55; // peluş kenarı
-    totalEmissiveRadiance += rimK * (rDo * (0.26 + 0.34 * uz) + vec3(0.010 + 0.016 * uz)) * (1.0 - 0.55 * vMal.x) + vec3(1.0, 0.89, 0.93) * (rimK * 0.12 * (1.0 + 2.2 * uz)) * fr; }`); };
-  if (tur === 'kanat') m.defines = { ...m.defines, RP_KANAT: '' }; m.customProgramCacheKey = () => 'rp1' + (tur === 'kanat' ? 'k' : ''); MAL.set(k, m); return m; }
+    totalEmissiveRadiance += 0.5 * rimK * (rDo * (0.26 + 0.34 * uz) + vec3(0.010 + 0.016 * uz)) * (1.0 - 0.55 * vMal.x) + vec3(1.0, 0.89, 0.93) * (rimK * 0.12 * (1.0 + 2.2 * uz)) * fr; }`)
+      .replace('#include <opaque_fragment>', `{ const vec3 Y = vec3(0.2126, 0.7152, 0.0722); float E = dot(totalDiffuse, Y) / max(dot(material.diffuseColor, Y), 0.002), g = 1.95 * E / (E + 1.25), sp = min(dot(totalSpecular, Y), 4.0); const vec3 St = vec3(-0.30, 0.78, 0.55); float sd = dot(normal, St), st = 0.70 + 0.42 * smoothstep(-0.7, 1.0, sd), sh = pow(clamp(dot(normal, normalize(St + vec3(0.0, 0.0, 1.0))), 0.0, 1.0), 14.0) * (1.0 - vMal.y); // tasarım görsellerindeki stüdyo ışığı: üst yüz açık, yanlar koyu
+    vec3 ma = rDo * g * st + mix(rDo, vec3(1.0), 0.40) * sh * 0.42 * min(g, 1.0) + mix(rDo, vec3(1.0), 0.35) * sp * 0.05, me = rDo * rMe * st * (0.42 + 0.60 * g) + mix(rDo, vec3(1.0), 0.45) * sp * 0.05, re = rDo * (0.30 + 0.70 * smoothstep(0.05, 0.95, E)) * (0.88 + 0.08 * g) * mix(1.0, vRk.a > 6.5 ? 0.42 + 0.74 * rMe : 0.81 + 0.25 * rMe, vMal.x) + (vRk.a > 6.5 ? mix(rDo, vec3(1.0), 0.4) * (sh * 0.04 + sp * 0.010) : vec3(0.0)); // düz renk · metal · görselden gelen doku (gölgesi içinde boyalı)
+    outgoingLight = rTers(mix(mix(ma, me, vMal.x), re, vDo) * (1.0 + rTel * 0.0) + totalEmissiveRadiance); }
+#include <opaque_fragment>`); };
+  if (tur === 'kanat') m.defines = { ...m.defines, RP_KANAT: '' }; m.customProgramCacheKey = () => 'rp3' + (tur === 'kanat' ? 'k' : ''); MAL.set(k, m); return m; }
