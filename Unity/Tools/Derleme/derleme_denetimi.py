@@ -6,10 +6,11 @@ Sahne, prefab, gölgelendirici ya da IL2CPP DENETLEMEZ: bunlar yalnız gerçek U
 
   SC_UNITY=/yol/Editor   (içinde Data/ olan klasör)   SC_IS=/yol/gecici
   SC_IOS=/yol   (isteğe bağlı: açılmış iOS modülü; iPhone denetimi gerçek oyuncu kütüphaneleriyle yapılır)
+  SC_EK_PAKET=/yol  (isteğe bağlı: manifest'te olmayan bir paketin klasörü, ör. LiveKit SDK; projeye eklenmeden onunla derlenir)
   python3 derleme_denetimi.py            → editor, android ve ios
   python3 derleme_denetimi.py editor     → yalnız biri
 """
-import sys, os, json, glob, re, subprocess, tarfile, concurrent.futures as cf
+import sys, os, json, glob, hashlib, re, subprocess, tarfile, concurrent.futures as cf
 
 BU = os.path.dirname(os.path.abspath(__file__))
 PROJE = os.path.abspath(os.path.join(BU, '..', '..'))
@@ -28,7 +29,12 @@ def oku(f): return json.load(open(f, encoding='utf-8-sig'))
 KATALOG = oku(PM + 'Editor/manifest.json')['packages']
 
 
+EK = os.environ.get('SC_EK_PAKET')
+EK_AD = oku(EK + '/package.json')['name'] if EK else None
+
+
 def paket_yolu(ad, istenen):
+    if ad == EK_AD: return EK
     b = PM + 'BuiltInPackages/' + ad
     if os.path.isfile(b + '/package.json'): return b
     s = KATALOG.get(ad, {}).get('version') or istenen
@@ -41,6 +47,7 @@ def paket_yolu(ad, istenen):
 
 
 manifest = oku(PROJE + '/Packages/manifest.json')['dependencies']
+if EK: manifest[EK_AD] = oku(EK + '/package.json')['version']
 paketler, surumler, sorun = {}, {}, []
 yigin = [(a, s, 'manifest') for a, s in manifest.items()]
 while yigin:
@@ -127,6 +134,7 @@ for _p in ('android', 'ios'):
 NS = glob.glob(D + 'NetStandard/ref/2.1.0/*.dll') + glob.glob(D + 'NetStandard/compat/2.1.0/shims/*/*.dll')
 NS_ED = glob.glob(D + 'NetStandard/EditorExtensions/*.dll') + glob.glob(D + 'NetStandard/Extensions/**/*.dll', recursive=True)
 EKLENTI = [f for r in paketler.values() for f in glob.glob(r + '/**/*.dll', recursive=True) if '~' not in f[len(r):] and re.search(r'nunit\.framework|Unity\.Burst\.Unsafe|LowLevel\.ILSupport|Mono\.Cecil', f)]
+if EK: EKLENTI += [f for r in (EK, paketler.get('com.unity.nuget.newtonsoft-json', EK)) for f in glob.glob(r + '/Runtime/**/*.dll', recursive=True) if re.search(r'Google\.Protobuf|CompilerServices\.Unsafe|Newtonsoft\.Json\.dll', f) and 'AOT' not in f]
 sonuc = {}
 
 
@@ -142,11 +150,19 @@ def derle(n, plat):
     L = ['-target:library', '-nologo', '-nostdlib+', '-langversion:9.0', '-deterministic', '-unsafe+', '-out:' + cik,
          '-nowarn:0649,0414,1591,0169,0612,0108,0219,0067,1701,1702,8632' + ('' if n in BIZIM else ',0618,0436,0672')]
     L += ['-define:' + ';'.join(TEMEL + PLAT[plat] + surum_tanimlari(j))] + [f'-r:"{f}"' for f in refs if os.path.exists(f)] + [f'"{s}"' for s in src]
-    rsp = cik[:-4] + '.rsp'; open(rsp, 'w').write('\n'.join(L))
+    rsp = cik[:-4] + '.rsp'; damga = cik[:-4] + '.damga'
+    # Unity paketleri kaynakları, tanımları ve bağımlılıkları değişmedikçe yeniden derlenmez; bizim kodumuz her seferinde derlenir
+    if n not in BIZIM:
+        dz = lambda f: f'{f}|{os.stat(f).st_size}|{os.stat(f).st_mtime_ns}'
+        oz = hashlib.sha256('\n'.join(L + [dz(f) for f in src] + [open(f'{IS}/{plat}/{x}.damga').read() if os.path.exists(f'{IS}/{plat}/{x}.damga') else 'yok' for x in sorted(seen)]).encode()).hexdigest()
+        if os.path.exists(cik) and os.path.exists(damga) and open(damga).read() == oz: sonuc[(plat, n)] = (0, 0); return
+        if os.path.exists(damga): os.remove(damga)
+    open(rsp, 'w').write('\n'.join(L))
     r = subprocess.run([D + 'NetCoreRuntime/dotnet', D + 'DotNetSdkRoslyn/csc.dll', '-noconfig', '@' + rsp], capture_output=True, text=True)
     s = (r.stdout + r.stderr).splitlines()
     er = sorted({l for l in s if re.search(r'\berror\b', l)}); wr = sorted({l for l in s if ' warning ' in l})
     sonuc[(plat, n)] = (r.returncode, len(er))
+    if n not in BIZIM and r.returncode == 0: open(damga, 'w').write(oz)
     if n in BIZIM or r.returncode:
         cikti = [f'{plat:8s}{n:44s} {"TAMAM" if r.returncode == 0 else "HATA "} hata {len(er)}, uyarı {len(wr)}, dosya {len(src)}']
         cikti += ['    ' + l.replace(PROJE + '/', '')[:330] for l in er[:40 if n in BIZIM else 6]]

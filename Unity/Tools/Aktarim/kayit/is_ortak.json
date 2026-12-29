@@ -1,0 +1,18 @@
+{
+ "is": {
+  "ortak": {
+   "o": "eb30fdd61e5b0b13",
+   "c": [
+    "Dokular/0f2d556e956edf42_Renk.jpg",
+    "Dokular/4ca54d684f818ed0_Renk.jpg",
+    "Dokular/55612806d59ea962_Renk.jpg",
+    "Dokular/80f081a815f58c9e_Renk.png",
+    "Dokular/8b9a8538338d3845_Normal.jpg",
+    "Dokular/9337f24c0bc3e893_Renk.jpg",
+    "Veri/harita_kapi.bytes",
+    "Veri/harita_malzeme_ortak.json",
+    "Veri/ortam_oda.bytes"
+   ]
+  }
+ }
+}

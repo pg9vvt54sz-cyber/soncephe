@@ -23,7 +23,8 @@ namespace SonCephe.Web.Arayuz
     public enum GirisTuru : byte { Yazi, Sifre, Sayi, CokSatir }
 
     /// <summary>Sürükleme bilgisi: konumlar düğümün kendi sol üstünden px.</summary>
-    public struct Cekme { public float x, y, dx, dy, en, boy; public bool basladi, bitti; }
+    public struct Cekme { public float x, y, dx, dy, en, boy; public bool basladi, bitti; /// <summary>Parmağın ekrandaki yeri (px, y aşağı).</summary>
+        public float ex, ey; }
 
     /// <summary>Düğümün ekrandaki karşılığı: ağaç yeniden kurulmadan tek düğümü günceller (maç göstergeleri her karede bununla çalışır).</summary>
     public interface IGorsel { void Tazele(); void Tasi(); }
@@ -45,7 +46,7 @@ namespace SonCephe.Web.Arayuz
         public Katman[] zemin; public string zeminYazi, golgeYazi; public Renk kenarRenk, kenarRenkU, kenarRenkR, kenarRenkA, kenarRenkS; public float k1, k2, k3, k4, egik, saydam = 1; public Golge[] golge;
         /// <summary>Kutunun yerine dışbükey çokgen (clip-path): en, boy → köşeler (x, y, x, y…), saat yönünde.</summary>
         public Func<float, float, float[]> cokgen;
-        public string resim, simge; public Sigdir sigdir; public Renk boya = Renk.Beyaz; public float resimX = .5f, resimY = .5f; public float[] kesit; public bool ayna, gri;
+        public string resim, simge; public Sigdir sigdir; public Renk boya = Renk.Beyaz; public float resimX = .5f, resimY = .5f; public float[] kesit; public bool ayna, gri, parlak;
         // ---- yazı
         public Parca[] yazi; public Tip tip = Tip.B5; public float yaziBoy = 16, satirYuk, harfAra; public Renk renk = "#eef0f2"; public int yaziHiza; public bool tek, italik, ustte; public int satirCok; public Golge[] yaziGolge;
         // ---- etkileşim
@@ -141,6 +142,8 @@ namespace SonCephe.Web.Arayuz
         public Dugum Kaydir(string ad, int yon = 1) { kaydir = yon; kirp = true; this.ad = ad; return this; }
 
         // -------------------------------------------------------------- görünüş
+        /// <summary>Çalışırken bulunan düz renk zemin.</summary>
+        public Dugum Duz(Renk r) { zeminYazi = "#" + r.r.ToString("x2") + r.g.ToString("x2") + r.b.ToString("x2") + r.a.ToString("x2"); zemin = new[] { new Katman { duz = r } }; return this; }
         public Dugum Zemin(string css) { zeminYazi = css; zemin = Css.Zemin(css); return this; }
         public Dugum Kenar(float px, string css) { kU = kR = kA = kS = px; kenarRenk = kenarRenkU = kenarRenkR = kenarRenkA = kenarRenkS = css; return this; }
         public Dugum KenarU(float px, string css) { kU = px; kenarRenkU = css; return this; }
@@ -185,7 +188,10 @@ namespace SonCephe.Web.Arayuz
         public void SolmaKoy(float a) { a = a < 0 ? 0 : a > 1 ? 1 : a; if (solma == a) return; solma = a; if (gor != null) gor.Tasi(); }
         public void Gorun(bool g) { if (sonuk != g) return; sonuk = !g; if (gor != null) gor.Tasi(); }
         /// <summary>Tek parçalı yazıyı değiştirir; aynıysa iş yapmaz.</summary>
-        public void YaziKoy(string s) { if (ReferenceEquals(yazi[0].yazi, s) || yazi[0].yazi == s) return; yazi[0].yazi = s; Tazele(); }
+        public void YaziKoy(string s) { if (ReferenceEquals(yazi[0].yazi, s) || yazi[0].yazi == s) return; yazi[0].yazi = s;
+            // eni içerikten gelen tek satırlık kutu uzayan yazıyla büyür (kesilmez): ortalıysa iki yana, değilse sağa
+            if (tek && yazi.Length == 1 && !en.var && !enCok.var && buyu == 0 && !(mutlak && sag.var && sol.var) && satirlar != null) { float g = YaziOlcu.En(s ?? "", tip, yaziBoy, harfAra) + icS + icR + kS + kR; if (g > w + .5f) { if (yaziHiza == 1) x -= (g - w) / 2; else if (yaziHiza == 2) x -= g - w; w = g; if (gor != null) gor.Tasi(); } }
+            Tazele(); }
         public void RenkKoy(Renk r) { if (renk.Ayni(r)) return; renk = r; if (gor != null) gor.Tazele(); }
         public void BoyaKoy(Renk r) { if (boya.Ayni(r)) return; boya = r; if (gor != null) gor.Tazele(); }
         /// <summary>Kutunun yerini değiştirir (üst kutunun sol üstünden px).</summary>
@@ -197,6 +203,8 @@ namespace SonCephe.Web.Arayuz
         public Dugum Bas(Action bas, Action birak = null) { basili = bas; birakildi = birak; return this; }
         public Dugum Uzun(Action a) { uzunBas = a; return this; }
         public Dugum Cek(Action<Cekme> a) { cek = a; return this; }
+        /// <summary>Kaydırılan listedeki öğe: yana çekince sürüklenir, dik çekince liste kayar.</summary>
+        public Dugum CekYatay(Action<Cekme> a) { cek = a; cekYatay = true; return this; } public bool cekYatay;
         public Dugum Etkin(bool e) { etkin = e; if (!e) saydam *= .45f; return this; }
         public Dugum Ad(string a) { ad = a; return this; }
         /// <summary>Kardeşleri arasındaki kimlik: sıra değişse de aynı görsel kullanılır.</summary>

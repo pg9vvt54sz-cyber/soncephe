@@ -30,6 +30,11 @@ namespace SonCephe.Web.Ag
             return Yolla(AgSaat.Ms, false);
         }
 
+        /// <summary>En son bildirdiğim yer (Unity ekseni); ses uzaklığı ve benzeri için.</summary>
+        public Vector3 SonYerim => sonDurumVar ? WebKoordinat.Nokta((float)sonDurum.X, (float)sonDurum.Y, (float)sonDurum.Z) : Vector3.zero;
+        /// <summary>Uçaktan daha atlamadım.</summary>
+        public bool Ucaktayim => Acik && sonDurumVar && sonDurum.Ds == (int)MacYeri.Ucak;
+
         bool Yolla(double simdi, bool hemen)
         {
             if (Durum != MacDurumu.Oyunda || Baslangic.Izlenen != null || PerdeAcik && Baslangic.YerdeDogma) return false;

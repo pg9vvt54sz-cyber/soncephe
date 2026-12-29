@@ -311,11 +311,14 @@ namespace SonCephe.Web.Ag
         /// <summary>Olayda adı geçen eski sahip.</summary>
         public string EskiAd = "";
         public int[] EskiOrtaklar = Array.Empty<int>();
+        /// <summary>"ortak" ve "destek" olayında yeni katılan takımlar: takım, komutanın adı, kişi.</summary>
+        public KaleIstegi[] YeniOrtaklar = Array.Empty<KaleIstegi>();
 
         internal static KaleBilgisi Coz(JsonDeger k) => k.Var ? new KaleBilgisi
         {
             Durum = (KaleDurumu)Math.Max(0, Math.Min(2, k["d"].Tam())), AcilisSn = k["ac"].F(), Sahip = k["sh"].Tam(-1), SahipAd = k["ad"].Metin(), Komutan = k["ko"].Tam(-1), KomutanBot = k["bt"].Evet, OrtakKilitli = k["kl"].Evet,
-            Ortaklar = k["o"].Tamlar(), TarafSayisi = k["n"].Tam(), Destek = k["ds"].Tam(), Sinir = k["s"].Tam(), SonSn = k["son"].F(-1), Olay = k["ol"].Metin(), EskiAd = k["ea"].Metin(), EskiOrtaklar = k["eo"].Tamlar()
+            Ortaklar = k["o"].Tamlar(), TarafSayisi = k["n"].Tam(), Destek = k["ds"].Tam(), Sinir = k["s"].Tam(), SonSn = k["son"].F(-1), Olay = k["ol"].Metin(), EskiAd = k["ea"].Metin(), EskiOrtaklar = k["eo"].Tamlar(),
+            YeniOrtaklar = k["y"].Liste(q => new KaleIstegi { Takim = q[0].Tam(-1), Ad = q[1].Metin(), Yasayan = q[2].Tam() })
         } : null;
     }
 
@@ -452,7 +455,7 @@ namespace SonCephe.Web.Ag
         /// <summary>Uçaksız harita: herkes yerde doğar.</summary>
         public bool YerdeDogma;
         public MacGiris Giris = new MacGiris();
-        /// <summary>Haritadaki kendi yerimiz.</summary>
+        /// <summary>Haritadaki kendi yerimiz. Sunucu yalnız x ve z yollar, y burada hep 0'dır: yüksekliği çağıran zeminden bulmalıdır. 0 bırakılırsa oyuncu yamaçta yerin altında sayılır ve bomba ona işlemez.</summary>
         public Vector3 Yerim;
         public MacDegisen Kapilar, Camlar;
         public List<MacKisi> Kisiler = new List<MacKisi>();
