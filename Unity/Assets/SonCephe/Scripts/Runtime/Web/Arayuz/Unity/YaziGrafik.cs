@@ -47,7 +47,7 @@ namespace SonCephe.Web.Arayuz
             float k = 1 / KutuGrafik.Piksel(this); var L = d.satirlar;
             istiyor = true; // istek atlası yenilerse kendimizi yeniden çağırmayalım: harf yerleri aşağıda zaten yeni okunur
             for (int i = 0; i < L.Count; i++) if (L[i].tip == tip) font.RequestCharactersInTexture(L[i].yazi, Boy(L[i].boy * k), FontStyle.Normal);
-            istiyor = false;
+            istiyor = false; vh.Clear(); // istek atlası yenilediyse öteki yazılar ortak köşe listesini kendi harfleriyle doldurmuştur
             if (d.yaziGolge != null) for (int g = d.yaziGolge.Length - 1; g >= 0; g--)
                 {
                     var o = d.yaziGolge[g]; if (o.bulanik < 1.5f) { Dok(vh, k, o.x, o.y, o.renk, 1); continue; }

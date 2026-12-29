@@ -31,17 +31,23 @@ namespace SonCephe.Web.Oyun
         {
             if (Aktif != null && Aktif != this) { Destroy(gameObject); return; } Aktif = this; transform.SetParent(null); DontDestroyOnLoad(gameObject); Makine = new AkisMakinesi(this); Makine.Degisti += HalDegisti; Screen.sleepTimeout = SleepTimeout.NeverSleep;
         }
-        async void Start()
+        void Start() { if (Aktif == this) Hazirla(); }
+        async void Hazirla()
         {
-            if (Aktif != this) return; try
+            try
             {
-                Y = ArayuzCizici.Al().Yonetici; _yuk = Y.Ac(new YuklemeEkrani()); _yuk.Ilerle("", -1f); await Icerik.Hazirlik; if (_kapaniyor) return; await Tablolar(); if (_kapaniyor) return;
-                MacArayuzu.AyarlariBagla(); try { _ag = AgSurucu.Al(); _ag.IstemciDegisti += IstemciYenilendi; } catch (Exception e) { Debug.LogException(e, this); } // ağ kurulamasa da ekranlar ve çevrim dışı Eğitim açılır
+                Y = ArayuzCizici.Al().Yonetici; Y.CizimHatasi = Cizilemedi; if (_yuk == null || !_yuk.Acik) _yuk = Y.Ac(new YuklemeEkrani()); _yuk.Ilerle("", -1f); await Icerik.Hazirlik; if (_kapaniyor) return; await Tablolar(); if (_kapaniyor) return;
+                MacArayuzu.AyarlariBagla(); try { if (_ag == null) { _ag = AgSurucu.Al(); _ag.IstemciDegisti += IstemciYenilendi; } } catch (Exception e) { Debug.LogException(e, this); } // ağ kurulamasa da ekranlar ve çevrim dışı Eğitim açılır
                 Oturum = new Oturum(this, Y) { Anasayfa = Anasayfa }; if (_ag != null) IstemciYenilendi(); // ayarlar (AyarKoprusu) burada bağlanır: giriş yapılmış olması gerekmez
             }
-            catch (Exception e) { Debug.LogException(e, this); }
+            catch (Exception e)
+            {
+                Debug.LogException(e, this); if (!_kapaniyor) HataEkrani.Goster("Oyun açılırken bir sorun oldu: " + e.Message, "TEKRAR DENE'ye bas. Düzelmezse kaydı paylaş, uygulamayı kapatıp yeniden aç.", Hazirla); return; // oturum yokken giriş ekranı açılamaz: boş ekran kalırdı
+            }
             if (!_kapaniyor) Makine.HazirlikBitti();
         }
+        /// <summary>Ekran hiç çizilemediyse oyuncu boş görüntüye bakıyordur: nedeni yazılır. Önceki çizimi duran ekranda yalnız kayda geçer.</summary>
+        void Cizilemedi(Ekran e, Exception h) { Debug.LogException(h, this); if (e.Kok == null) HataEkrani.Goster("Ekran çizilemedi (" + e.GetType().Name + "): " + h.Message, "Kaydı paylaş, uygulamayı kapatıp yeniden aç.", e.Yenile); }
         /// <summary>Giriş ekranını bekletmeden önce açılan veri tabloları. Biri açılamazsa oyun yine açılır; eksik tablo sahne kurulurken yeniden istenir.</summary>
         static async Task Tablolar()
         {
@@ -88,7 +94,7 @@ namespace SonCephe.Web.Oyun
         void IAkisIsleri.LobiAc(string yazi) { LobiSahnesineGec(); if (Y.Bul<LobiEkrani>() == null) Y.Ac(new LobiEkrani()); Soyle(yazi); }
         void IAkisIsleri.MacBirak() { var a = Istemci; if (a != null && a.Mac.Durum != MacDurumu.Yok) a.Mac.Birak(); if (a != null) a.Izleme.Birak(); }
         async void IAkisIsleri.MacaDon() { try { await Istemci.Eslesme.Don(); } catch (AgHata h) { KayitliMac = 0; if (h.Kod != "iptal") Soyle("Maçına dönülemedi: " + Ekran.Hata(h)); } catch (Exception e) { Debug.LogException(e, this); } }
-        void IAkisIsleri.HataGoster(string yazi) { if (_yuk == null || !_yuk.Acik) YuklemeAc(HaritaAdi()); _yuk.yeniden = Makine.TekrarDene; _yuk.lobi = () => Makine.LobiyeDon(null); _yuk.Hata(yazi); }
+        void IAkisIsleri.HataGoster(string yazi) { if (_yuk == null || !_yuk.Acik) YuklemeAc(HaritaAdi()); _yuk.yeniden = Makine.TekrarDene; _yuk.lobi = () => Makine.LobiyeDon(null); _yuk.kayit = HataEkrani.Ac; _yuk.Hata(yazi); HataEkrani.Adim("hata: " + yazi); }
         void IAkisIsleri.OyunBasladi() { YuklemeKapat(); IcerikGuncelleyici.Hazir(); }
         void IAkisIsleri.SahneKur(int nesil, bool egitim) { Y.HepsiniKapat(e => e.Kat < 200 && !(e is YuklemeEkrani)); YuklemeAc(egitim ? MacSahnesi.EgitimHaritasi : HaritaAdi()); Sirala(() => OyunKur(nesil, egitim)); }
         string HaritaAdi() { var a = Istemci; return !Makine.Egitim && a != null && a.Mac.Baslangic != null ? a.Mac.Baslangic.Harita : MacSahnesi.EgitimHaritasi; }
@@ -96,7 +102,7 @@ namespace SonCephe.Web.Oyun
 
         void HalDegisti(AkisHali h)
         {
-            if (h != AkisHali.Kapi && Y != null) { var e = Y.Bul<EgitimDugmesi>(); if (e != null) Y.Kapat(e); } else if (h == AkisHali.Kapi && Oturum != null) EgitimDugmesiKoy(); if (h == AkisHali.Lobi) IcerikGuncelleyici.Hazir();
+            HataEkrani.Adim(h + (Makine.Oyunda ? " · " + HaritaAdi() : "")); if (h != AkisHali.Acilis) HataEkrani.Acildi(); if (h != AkisHali.Kapi && Y != null) { var e = Y.Bul<EgitimDugmesi>(); if (e != null) Y.Kapat(e); } else if (h == AkisHali.Kapi && Oturum != null) EgitimDugmesiKoy(); if (h == AkisHali.Lobi) IcerikGuncelleyici.Hazir();
         }
 
         // ------------------------------------------------------------ yükleme ekranı
@@ -105,7 +111,7 @@ namespace SonCephe.Web.Oyun
             YuklemeKapat(); _yuk = new YuklemeEkrani { harita = harita }; var m = Istemci != null && !Makine.Egitim ? Istemci.Mac : null; if (m != null && m.Baslangic != null) foreach (var u in m.Uyeler) _yuk.takim.Add(new YuklemeEkrani.Kisi { gid = u.Gid, ad = u.Ad, ulke = u.Ulke }); Y.Ac(_yuk); Ilerle("Yükleniyor…", 0f);
         }
         void YuklemeKapat() { if (_yuk != null && _yuk.Acik) Y.Kapat(_yuk); _yuk = null; }
-        void Ilerle(string yazi, float o) { if (_yuk != null && _yuk.Acik) _yuk.Ilerle(yazi, o); }
+        void Ilerle(string yazi, float o) { HataEkrani.Adim(yazi); if (_yuk != null && _yuk.Acik) _yuk.Ilerle(yazi, o); }
 
         // ------------------------------------------------------------ sahneler
         void Sirala(Func<Task> f) { int no = ++_gecNo; _gecis = Sirada(_gecis, f, no); }

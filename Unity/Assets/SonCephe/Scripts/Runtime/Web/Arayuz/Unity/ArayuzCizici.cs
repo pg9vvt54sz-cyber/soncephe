@@ -81,9 +81,13 @@ namespace SonCephe.Web.Arayuz
             if (kl != klavye) { klavye = kl; KlavyeKaydir(); }
             if (Screen.width == sonEn && Screen.height == sonBoy && g == sonGuvenli || Screen.width <= 0) return;
             sonEn = Screen.width; sonBoy = Screen.height; sonGuvenli = g; olcek = OlcekBul(sonEn, sonBoy, Screen.dpi);
-            foreach (var y in Y.Values) y.c.scaleFactor = olcek;
+            foreach (var y in Y.Values) y.c.scaleFactor = olcek; SurukleEsigi();
             Yonetici.Boyut(sonEn / olcek, sonBoy / olcek, (sonBoy - g.yMax) / olcek, (sonEn - g.xMax) / olcek, g.yMin / olcek, g.xMin / olcek);
         }
+
+        /// <summary>Parmak basarken bir iki nokta kayar: varsayılan 10 piksel yoğun ekranda dokunuşu kaydırma sayardı.</summary>
+        void SurukleEsigi() { var es = EventSystem.current != null ? EventSystem.current : FindFirstObjectByType<EventSystem>(); if (es != null) es.pixelDragThreshold = Mathf.Max(10, Mathf.RoundToInt(SurukleEsik * olcek)); }
+        const float SurukleEsik = 8f; // CSS pikseli
 
         void Update()
         {

@@ -1,4 +1,4 @@
-// Telefonun paylaşma penceresi (Paylasim.cs): yalnız oyuncunun çektiği görüntü verilir. Fotoğraf arşivi izni istenmesin diye "Resmi Kaydet" gösterilmez (Info.plist'te izin açıklaması yoktur).
+// Telefonun paylaşma penceresi (Paylasim.cs): yalnız oyuncunun çektiği görüntü ya da paylaşmak istediği hata kaydı (.txt) verilir. Fotoğraf arşivi izni istenmesin diye "Resmi Kaydet" gösterilmez (Info.plist'te izin açıklaması yoktur).
 #import <UIKit/UIKit.h>
 
 extern UIViewController *UnityGetGLViewController();

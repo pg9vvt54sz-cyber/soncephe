@@ -21,6 +21,7 @@ namespace SonCephe.Audio
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Init()
         {
+            if (Web.Oyun.SCOyunAyar.YeniAkis) return; // yeni akışın sesleri SesCalar'dadır; ikisi birden rüzgârı ve savaş sesini üst üste çalar
             if (s_Instance != null) return;
             var go = new GameObject("Sesler");
             DontDestroyOnLoad(go);

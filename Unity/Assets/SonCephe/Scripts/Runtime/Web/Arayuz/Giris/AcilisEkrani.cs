@@ -16,7 +16,7 @@ namespace SonCephe.Web.Arayuz
         internal bool bekle;
         public override Canli Giris => Canli.Yok;
         public override void Acildi() { ad = SonAd(); if (!bekle) Basla(); }
-        public override void Geri() { if (form == KapiFormu.Kayit || form == KapiFormu.Kurtar || form == KapiFormu.Sunucu) Form(KapiFormu.Giris, ""); }
+        public override void Geri() { if (form == KapiFormu.Kayit || form == KapiFormu.Kurtar || form == KapiFormu.Sunucu && A != null) Form(KapiFormu.Giris, ""); }
         string SonAd() => A == null ? "" : A.Hesap.SonAd;
 
         // ---------------------------------------------------------------- akış
@@ -48,7 +48,7 @@ namespace SonCephe.Web.Arayuz
         async void Gonder()
         {
             if (sunucuBekle) return; string a = ad.Trim();
-            if (form == KapiFormu.Sunucu) { O.Uygulama.AdresYaz(sunucu); if (O.Istemci == null) Yanlis("sunucu", O.Uygulama.Neden); else Basla(); return; }
+            if (form == KapiFormu.Sunucu) { O.Uygulama.AdresYaz(sunucu); if (O.Istemci == null) Yanlis("sunucu", O.Uygulama.Neden); else Basla(); return; } if (A == null) { AdresYok(); return; }
             if (a.Length == 0) { Yanlis("ad", "Kullanıcı adını yaz"); return; }
             if (form == KapiFormu.Kayit)
             {
