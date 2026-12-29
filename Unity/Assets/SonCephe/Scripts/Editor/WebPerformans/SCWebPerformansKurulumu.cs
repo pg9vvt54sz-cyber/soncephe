@@ -47,13 +47,14 @@ namespace SonCephe.EditorTools
                 {
                     if (!(o is Material m) || m.shader == null || m.shader.name.StartsWith("Hidden/")) continue;
                     var ad = new List<string>(m.shaderKeywords); ad.Sort(System.StringComparer.Ordinal);
-                    if (!gorulen.Add(m.shader.name + "|" + string.Join(" ", ad))) continue;
-                    foreach (var genel in s_Genel) foreach (var sis in s_Sis)
+                    if (!gorulen.Add(m.shader.name + (m.enableInstancing && AssetDatabase.GetAssetPath(m).Contains("/malzemeler_") ? "|o|" : "|") + string.Join(" ", ad))) continue;
+                    // kodla çizilen harita parçaları örneklemeli çizilir (Graphics.RenderMeshInstanced): ayrı varyanttır
+                    bool ornekli = m.enableInstancing && AssetDatabase.GetAssetPath(m).Contains("/malzemeler_"); foreach (bool orn in ornekli ? new[] { false, true } : new[] { false }) foreach (var genel in s_Genel) foreach (var sis in s_Sis)
                     {
-                        var L = new List<string>(ad); L.AddRange(genel); if (sis != null) L.Add(sis);
+                        var L = new List<string>(ad); L.AddRange(genel); if (sis != null) L.Add(sis); if (orn) L.Add("INSTANCING_ON");
                         if (!Ekle(liste, m.shader, PassType.ScriptableRenderPipeline, L)) yok++;
                     }
-                    if (!Ekle(liste, m.shader, PassType.ShadowCaster, ad)) yok++;
+                    if (!Ekle(liste, m.shader, PassType.ShadowCaster, ad)) yok++; if (ornekli && !Ekle(liste, m.shader, PassType.ShadowCaster, new List<string>(ad) { "INSTANCING_ON" })) yok++;
                 }
             if (liste.variantCount == 0) { Object.DestroyImmediate(liste); log.AppendLine("Varyant listesi: malzeme yok, üretilmedi."); return; }
             Directory.CreateDirectory(Path.GetDirectoryName(Liste));

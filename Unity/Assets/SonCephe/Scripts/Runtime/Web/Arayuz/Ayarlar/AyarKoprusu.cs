@@ -19,7 +19,7 @@ namespace SonCephe.Web.Arayuz
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Baslat() { s_Ben = null; Oturum.Kuruldu -= Degisti; Oturum.Kuruldu += Degisti; }
-        static void Degisti(Oturum o, bool acik) { if (s_Ben != null) s_Ben.Birak(); s_Ben = acik ? new AyarKoprusu(o) : null; }
+        static void Degisti(Oturum o, bool acik) { if (s_Ben != null) s_Ben.Birak(); s_Ben = null; if (acik) try { s_Ben = new AyarKoprusu(o); } catch (Exception e) { Debug.LogException(e); } }
 
         AyarKoprusu(Oturum o)
         {

@@ -29,8 +29,10 @@ namespace SonCephe.Web.Harita
         internal static float Saat { get; private set; }
         public Light Gunes => _gunes;
 
-        internal void Kur(HaritaDunyasi d, HaritaBilgi b, Material gok, Cubemap yansima)
+        double[] _dagin; // küçük haritada oda ortamının dağınık ışığı
+        internal void Kur(HaritaDunyasi d, HaritaBilgi b, Material gok, Cubemap yansima, double[] dagin)
         {
+            _dagin = dagin;
             _d = d; Hesap = new IsikHesap(b.Anahtar, b.Sis, b.Gorus, b.Gunduz);
             _eskiGok = RenderSettings.skybox; _eskiOrtam = RenderSettings.ambientMode; _eskiSis = RenderSettings.fog; _eskiSisR = RenderSettings.fogColor; _eskiSisA = RenderSettings.fogStartDistance; _eskiSisB = RenderSettings.fogEndDistance; _eskiSisM = RenderSettings.fogMode; _eskiSonda = RenderSettings.ambientProbe; _eskiGunes = RenderSettings.sun; _eskiYm = RenderSettings.defaultReflectionMode; _eskiYt = RenderSettings.customReflectionTexture; _eskiYg = RenderSettings.reflectionIntensity;
             // sahnede başka yön ışığı varsa o kullanılmaz: haritanın kendi güneşi tektir
@@ -57,7 +59,7 @@ namespace SonCephe.Web.Harita
             Shader.SetGlobalFloat(Poz, poz);
             if (_kendiGunes) { _gunes.transform.rotation = Quaternion.LookRotation(-new Vector3((float)-h.Yon[0], (float)h.Yon[1], (float)h.Yon[2])); Renk(_gunes, h.Gun, h.GunG); }
             // yarım küre: ışınım = karışım(alt, üst, n.y·½+½) × güç / π; sonda sabit + y terimiyle birebir yazılır
-            var s = new SphericalHarmonicsL2(); for (int i = 0; i < 3; i++) { double u = h.Ust[i] * h.HemiG / Math.PI, a = h.Alt[i] * h.HemiG / Math.PI; s[i, 0] = (float)((u + a) * .5); s[i, 1] = (float)((u - a) * .5); } RenderSettings.ambientProbe = s;
+            var s = new SphericalHarmonicsL2(); for (int i = 0; i < 3; i++) { double u = h.Ust[i] * h.HemiG / Math.PI, a = h.Alt[i] * h.HemiG / Math.PI; s[i, 0] = (float)((u + a) * .5); s[i, 1] = (float)((u - a) * .5); if (_dagin != null) for (int k = 0; k < 9; k++) s[i, k] += (float)(_dagin[k] * .28); } RenderSettings.ambientProbe = s;
             RenderSettings.fogColor = RenkYonetici.SisRengi(new Color((float)h.Sis[0], (float)h.Sis[1], (float)h.Sis[2]).gamma); RenderSettings.fogStartDistance = (float)h.SisYakin; RenderSettings.fogEndDistance = (float)h.SisUzak;
             if (_gok != null)
             {
