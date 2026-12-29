@@ -1,0 +1,214 @@
+using System;
+
+namespace SonCephe.Web.Hareket
+{
+    /// <summary>
+    /// Oyuncu hareket motoru (web/hareketMotoru.js'in bire bir karşılığı). Animasyon, joystick ve IK bilmez: dünya yönü ve hedef hız alır, konum ve hız üretir.
+    /// Yöntem hh-hang/three-player-controller 0.6.3'ten uyarlanmıştır (MIT, © 2026 屈航; tam metin dosyanın sonunda).
+    /// </summary>
+    public sealed class HareketMotoru
+    {
+        // hareketMotoru.js MOTOR
+        public const double Adim = 1.0 / 120, EnDt = .1, Ivme = 36, DonIvme = 58, Fren = 42, HavaIvme = 5, HavaSap = 1.6, HavaDon = 3.2, G = 14, EnDusus = 55, Zipla = 5.2,
+            Basamak = .45, Egim = 50, Kay = 9, Yokla = .4, Don = 32, EnDon = 24, Gor = 16;
+        static readonly double KosEgim = Math.Cos(Egim * Math.PI / 180);
+
+        public interface IDunya
+        {
+            double Zemin(double x, double z, double y);
+            void It(Nokta p, double r, double y);
+            double Tavan(double x, double z, double y);
+            void Son(Nokta p, Nokta once, double dt);
+        }
+
+        /// <summary>Girdi: dünya yönü (0–1), hedef hız (m/sn), kalkış hızı (0: zıplama yok), yerinde zıplamada yatay itiş.</summary>
+        public sealed class Girdi { public double x, z, hiz, zipla; public bool it; public double itx, itz; }
+
+        readonly IDunya D;
+        public double vx, vy, vz, hiz, bak = double.NaN, egim, gorY, inis, yol, kx, kz;
+        public bool yerde = true, dik, hizliDon, kalkti;
+        /// <summary>Gövdeye göre gidiş yönü: 0 ileri, saat yönünde sekizde bir; −1: duruyor.</summary>
+        public int yon8 = -1;
+
+        readonly Nokta once = new Nokta(), D0 = new Nokta();
+        double Nx, Ny = 1, Nz; bool Nbas; double nx = double.NaN, ny, nz;
+
+        public HareketMotoru(IDunya d) { D = d; }
+
+        public bool BakVar => !double.IsNaN(bak);
+
+        public void Sifirla()
+        {
+            kx = kz = 0; vx = vy = vz = hiz = gorY = inis = egim = 0;
+            yerde = true; dik = false; bak = double.NaN; yon8 = -1;
+        }
+
+        // bir eksende eğim: iki ayrı aralıkta aynı eğim okunuyorsa yamaç, okunmuyorsa basamak kenarı
+        double Eks(Nokta p, double y, double x, double z)
+        {
+            const double a = .12;
+            double i1 = D.Zemin(p.x + x * a, p.z + z * a, y) - y, i2 = D.Zemin(p.x + x * 2 * a, p.z + z * 2 * a, y) - y, g1 = y - D.Zemin(p.x + -x * a, p.z + -z * a, y), g2 = y - D.Zemin(p.x + -x * 2 * a, p.z + -z * 2 * a, y);
+            double u = i1 / a, v = i2 / (2 * a), s = g1 / a, t = g2 / (2 * a), pay = .25 + .25 * Math.Abs(u);
+            bool i = Math.Abs(u - v) < pay, g = Math.Abs(s - t) < .25 + .25 * Math.Abs(s);
+            if (!i || !g || Math.Abs(u - s) > .6 + .3 * Math.Abs(u)) Nbas = true;
+            return i && g ? (u + s) / 2 : i ? u : g ? s : 0;
+        }
+
+        void Normal(Nokta p, double y)
+        {
+            Nbas = false; double gx = Eks(p, y, 1, 0), gz = Eks(p, y, 0, 1), l = Math.Sqrt(gx * gx + 1 + gz * gz);
+            Nx = -gx / l; Ny = 1 / l; Nz = -gz / l;
+        }
+
+        // merkez yakın yer bulamazsa (dar aralık, kenar) çevrede dört nokta yoklanır: iki tahta arasından düşülmez
+        double Yer(Nokta p, double r)
+        {
+            double g = D.Zemin(p.x, p.z, p.y);
+            if (p.y - g <= Basamak) return g;
+            double k = r * Yokla;
+            for (int i = 0; i < 4; i++)
+            {
+                double h = D.Zemin(p.x + (i == 0 ? k : i == 1 ? -k : 0), p.z + (i == 2 ? k : i == 3 ? -k : 0), p.y);
+                if (h > g && h <= p.y + .05) g = h;
+            }
+            return g;
+        }
+
+        void IcAdim(Nokta p, Girdi g, double r, double h)
+        {
+            double L = HM.Boy(g.x, g.z); bool ileri = L > 1e-3 && g.hiz > 0;
+            double tx = ileri ? g.x / L * g.hiz : 0, tz = ileri ? g.z / L * g.hiz : 0, v0x = vx, v0z = vz, dx = tx - vx, dz = tz - vz, d = HM.Boy(dx, dz);
+            if (d > 0 && !dik)
+            {
+                bool ters = ileri && vx * tx + vz * tz < 0;
+                double a = yerde ? ileri ? ters ? DonIvme : Ivme : Fren : ileri ? HavaIvme : 0, k = Math.Min(1, a * h / d);
+                vx += dx * k; vz += dz * k;
+                if (!yerde)
+                {
+                    double ax = vx - kx, az = vz - kz, m1 = HM.Boy(ax, az);
+                    if (m1 > HavaSap) { vx = kx + ax / m1 * HavaSap; vz = kz + az / m1 * HavaSap; }
+                }
+            }
+            if (g.zipla > 0 && yerde && !dik)
+            {
+                vy = g.zipla; yerde = false; g.zipla = 0; kalkti = true;
+                if (g.it) { vx = g.itx; vz = g.itz; g.it = false; }
+                kx = vx; kz = vz;
+            }
+            if (dik)
+            {
+                vx += Nx * Kay * h; vz += Nz * Kay * h; double v = HM.Boy(vx, vz);
+                if (v > 7) { vx *= 7 / v; vz *= 7 / v; }
+            }
+            once.Al(p);
+            // yatay yol: iki uç hızın ortalaması; yokuşta yüzey boyunca gidilir, yatay hız eğimin kosinüsüyle kısalır
+            double mx = (v0x + vx) / 2 * h, mz = (v0z + vz) / 2 * h, m = HM.Boy(mx, mz);
+            if (m > 0 && yerde && !Nbas) { double e = -(Nx * mx + Nz * mz) / m / Ny, c = 1 / Math.Sqrt(1 + e * e); mx *= c; mz *= c; }
+            double parca = Math.Min(6, Math.Max(1, Math.Ceiling(m / (r * .5))));
+            for (int i = 0; i < parca; i++)
+            {
+                double x0 = p.x, z0 = p.z; p.x += mx / parca; p.z += mz / parca;
+                if (yerde && m > 0)
+                {
+                    // dik yamaca tırmanılmaz: yokuş yukarı bileşen silinir, yamaç boyunca kayarak gidilir
+                    double y1 = D.Zemin(p.x, p.z, p.y), cik = y1 - p.y, dl = HM.Boy(p.x - x0, p.z - z0);
+                    if (dl > 1e-5 && cik > dl * 1.19 && cik < .12)
+                    {
+                        Normal(p, y1);
+                        if (!Nbas && Ny < KosEgim)
+                        {
+                            double l = HM.Boy(Nx, Nz); if (l == 0) l = 1;
+                            double ux = Nx / l, uz = Nz / l, q = (p.x - x0) * ux + (p.z - z0) * uz;
+                            if (q < 0) { p.x -= ux * q; p.z -= uz * q; double w = vx * ux + vz * uz; if (w < 0) { vx -= ux * w; vz -= uz * w; } }
+                        }
+                    }
+                }
+                double hx = p.x, hz = p.z; D.It(p, r, p.y);
+                // engel basamak mı: bir basamak yukarıdan yol açıksa ve gidilen yönde basılacak yüzey varsa geçilir
+                if (yerde && m > 0 && HM.Boy(p.x - hx, p.z - hz) > 1e-4)
+                {
+                    double ux = mx / m, uz = mz / m; bool v = false;
+                    for (int j = 1; j <= 2 && !v; j++) { double c = D.Zemin(hx + ux * r * j * .55, hz + uz * r * j * .55, p.y) - p.y; v = c > .02 && c <= Basamak; }
+                    if (v)
+                    {
+                        D0.x = hx; D0.y = p.y; D0.z = hz; D.It(D0, r, p.y + Basamak);
+                        if (HM.Boy(D0.x - hx, D0.z - hz) < HM.Boy(p.x - hx, p.z - hz) - 1e-4) { p.x = D0.x; p.z = D0.z; }
+                    }
+                }
+                // itilme yönündeki hız silinir: duvara sürtünerek gidilir, duvarda hız birikmez
+                double ix = p.x - hx, iz = p.z - hz, il = HM.Boy(ix, iz);
+                if (il > 1e-6)
+                {
+                    double ux = ix / il, uz = iz / il, w = vx * ux + vz * uz;
+                    if (w < 0) { vx -= ux * w; vz -= uz * w; }
+                    if (!yerde) { double q = kx * ux + kz * uz; if (q < 0) { kx -= ux * q; kz -= uz * q; } }
+                }
+            }
+            // düşey
+            double g0 = Yer(p, r);
+            if (!yerde)
+            {
+                double vy0 = vy; vy = Math.Max(-EnDusus, vy - G * h); p.y += (vy0 + vy) / 2 * h;
+                if (vy > 0) { double t = D.Tavan(p.x, p.z, p.y); if (p.y > t) { p.y = Math.Max(g0, t); vy = 0; } }
+                double g1 = Math.Max(g0, Yer(p, r));
+                if (vy <= 0 && p.y <= g1)
+                {
+                    inis = Math.Max(inis, -vy);
+                    double b = g1 - p.y + vy * h; if (b > .03) gorY -= b; // basamak payıyla üste çıktı: görüntü ve kamera sıçramaz
+                    p.y = g1; vy = 0; yerde = true;
+                }
+            }
+            else if (p.y - g0 > Basamak) { yerde = false; vy = 0; kx = vx; kz = vz; } // kenardan çıktı
+            else { gorY += p.y - g0; p.y = g0; }                                     // basamak ve yamaç: yere yapışık
+            dik = false; egim = 0;
+            if (yerde)
+            {
+                if (p.x != nx || p.y != ny || p.z != nz) { Normal(p, p.y); nx = p.x; ny = p.y; nz = p.z; } // duran karakterde yeniden ölçülmez
+                egim = Nbas ? 0 : Math.Acos(Math.Min(1, Ny));
+                if (!Nbas && Ny < KosEgim) dik = true;
+            }
+            else { nx = double.NaN; Nx = Nz = 0; Ny = 1; Nbas = false; }
+            D.Son(p, once, h);
+            if (yerde) yol += HM.Boy(p.x - once.x, p.z - once.z);
+        }
+
+        /// <summary>Bir kare. bakis: gövdenin döneceği yön (rad, 0 = +z).</summary>
+        public void Kare(Nokta p, Girdi g, double dt, double r, double bakis)
+        {
+            dt = Math.Min(EnDt, Math.Max(0, dt)); kalkti = false; inis = 0;
+            if (!(dt > 0)) return;
+            int n = (int)Math.Max(1, Math.Ceiling(dt / Adim - 1e-6)); double h = dt / n;
+            for (int i = 0; i < n; i++) IcAdim(p, g, r, h);
+            g.zipla = 0;
+            hiz = HM.Boy(vx, vz);
+            if (hiz < .02 && !(g.hiz > 0 && (g.x != 0 || g.z != 0))) vx = vz = hiz = 0;
+            if (!BakVar) bak = bakis;
+            {
+                double f = HM.Sar(bakis - bak), a = Math.Abs(f), k = Math.Min(Math.Min(a, a * (1 - Math.Exp(-dt * Don))), (yerde || hizliDon ? EnDon : HavaDon) * dt);
+                bak = HM.Sar(bak + HM.Isaret(f) * (a < .002 ? a : k));
+            }
+            if (hiz < .15) yon8 = -1;
+            else
+            {
+                double a = HM.Sar(bak - Math.Atan2(vx, vz)); // sınırda gidip gelmesin diye 4° pay
+                if (yon8 < 0 || Math.Abs(HM.Sar(a - yon8 * Math.PI / 4)) > Math.PI / 8 + .07) yon8 = ((int)HM.Yuvarla(a * 4 / Math.PI) + 8) % 8;
+            }
+            gorY = Math.Abs(gorY) > .6 ? 0 : gorY * Math.Exp(-dt * Gor);
+        }
+
+        /// <summary>Sunucu düzeltmesi, ışınlanma, doğuş: konum dışarıdan yazılınca eski hız taşınmaz.</summary>
+        public void Tasindi(Nokta p) { Sifirla(); p.y = Math.Max(p.y, D.Zemin(p.x, p.z, p.y)); }
+    }
+}
+/*
+three-player-controller — MIT License
+Copyright (c) 2026 屈航
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
