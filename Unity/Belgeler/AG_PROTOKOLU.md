@@ -92,7 +92,7 @@ Aralık: 78 ms; yakında gerçek oyuncu varken ve arenada 32 ms; pilot en çok 5
 ### Anlık görüntü: sunucu → istemci
 `[2, u32 saat, u8 n, u8 nz, u8 na]`, n × 23 bayt kişi, nz × 9 bayt (kullanılmaz), na × 10 bayt araç, varsa `0x51` hava aracı ve kule bölümü. Kişi yönü bakış yönüdür (sunucu π eklemiştir). Ara değer kuralı `Ara.cs` (web/ara.js): 90-320 ms uyarlanan gecikme, en çok 240 ms ileri sürme.
 
-### Ses (LiveKit yoksa)
+### Ses (LiveKit yoksa ya da ulaşılamıyorsa: `SesKonusma.Yedekte`)
 Giden `[1, ADPCM paketi]`, gelen `[1, 9 bayt gid, ADPCM paketi]`; 16 kHz, 640 örnek, 324 bayt.
 
 ## 5. Maç iletileri `{t:'m', k, …}`
@@ -134,14 +134,28 @@ Giden `[1, ADPCM paketi]`, gelen `[1, 9 bayt gid, ADPCM paketi]`; 16 kHz, 640 ö
 
 Eşya yerleri ve güvenli bölge mesajla gelmez: `basla.tohum`dan hesaplanır (`Bolge.cs`; ganimet harita kolunda).
 
+### Yükseklik ve hız kuralları (bilinmezse hata doğar)
+- `basla.yer` yalnız `[x, z]`'dir. Yerde doğulan haritada (Çanakkale) ve dönüşte `konum: [x, y, z, yön]` de gelir; istemci `MacBaslangic.Yerim`'i ondan doldurur. y = 0 bildirilirse sunucu 5 m'ye kadar kabul eder ve oyuncu yerin altında sayılır: patlama ona işlemez (`AG_TESTLERI.md` › Bomba).
+- Kara aracının paketinde yükseklik yoktur: `MacAraci.Konum.y` 0'dır, zeminden bulunur. Hava aracında gelir.
+- Uçağın hızı haritaya göredir: Karayel 92, ötekiler 58 m/sn (`MacGiris.UcusHizi`); boyası `go.ds` (`MacGiris.Boya`).
+- Havada araçtan inen oyuncu ilk paketinde `Hava` bildirmelidir; `Yer` bildirirse sunucu onu havada durur sayar. Yolcu, araçtayken aracın yerini bildirir.
+- Havan ve obüsün güncel durumu `Mac.Havan(i)` ve `Mac.Obus(i)` ile okunur (atış iletisi ayrıca durum iletisi doğurmaz).
+
 ## 6. Kopma ve dönüş
 Hat koparsa 400 ms'den başlayıp artan aralıklarla yeniden bağlanılır. Maçtaki yer sunucuda `KOPUK_SN` kadar durur; bağlanınca `welcome.mac` doludur, istemci `mac bagla` ile döner ve `basla {don:1}` alır. Uygulama kapanıp açıldıysa oyuncuya sorulur (`Mac.DonusOnerisi`).
 
 ## 7. Sesli konuşma
 `{t:'ses'}` → `{tur:'aktarma'}` ya da `{tur:'livekit', url, takim, mac}` (her biri `{oda,jeton}`). İz adı kanaldır: `takim, yakin, tumu`; otomatik abonelik kapalı, 24 kbit/sn, dtx, `tumu` dışında red.
+Odalar `SesKonusma.Otomatik` iken kendiliğinden kurulur. Ayrıntı, eksik paket ve yedek yol: `LIVEKIT.md`.
 
 ## 8. Sınama
+Sonuçlar ve kapsam: `AG_TESTLERI.md`.
 ```
 python3 Unity/Tools/Derleme/derleme_denetimi.py editor
-AG_WEB=<150.0-1 kaynağı> AG_SUNUCU=<gelistirme.js klasörü, node_modules kurulu> Unity/Tools/Derleme/mantik/ag_testi.sh
+export AG_WEB=<150.0-1 kaynağı> AG_SUNUCU=<gelistirme.js klasörü, node_modules kurulu>
+Unity/Tools/Derleme/mantik/ag_testi.sh                                  # sayılar + lobi, Ambar, Çanakkale akışı
+Unity/Tools/Derleme/mantik/ag_testi.sh bomba neden|mesafe|eski [haritalar]
+Unity/Tools/Derleme/mantik/ag_testi.sh mac savas|ada|arena|hat          # AG_BOLUM=füze gibi: yalnız o alt bölüm
+Unity/Tools/Derleme/mantik/ag_testi.sh ses
 ```
+Aynı anda birden çok koşu için her birine ayrı `AG_KAPI` (iki kapı kullanır) ve `SC_EK` verilir.

@@ -116,6 +116,12 @@ sealed class Oyuncu
         while (g < boy && AgSaat.Ms < son && Duz == dz) { double s = AgSaat.Ms; g = Mathf.Min(boy, g + hiz * (float)(s - t) / 1000); t = s; float k = g / boy * n; int i = Mathf.Min(n - 1, (int)k); Yer = new Vector3(bas.x + yn.x * g, Mathf.Lerp(yk[i], yk[i + 1], k - i), bas.z + yn.z * g); await Task.Yield(); }
         return Duz == dz;
     }
+    /// <summary>Yaralı arkadaşın yanına yürür; yol kapalıysa (kukla engeli görmez) yanına konur.</summary>
+    public async Task Yanina(Oyuncu o)
+    {
+        await Yuru(o.Yer + Vector3.right * 1.5f); await T.Uyu(300); if ((Yer - o.Yer).magnitude < 3 || Denetim.Kapi == 0) return;
+        var w = WebKoordinat.Nokta(o.Yer); await Koy(w.x + .8, w.z, w.y);
+    }
     /// <summary>Sınama düzeni: kuklayı doğrudan bir yere koyar (web ekseni). İstemci yerini 'duz' ile öğrenir.</summary>
     public async Task Koy(double x, double z, double? y = null)
     {
