@@ -45,7 +45,7 @@ namespace SonCephe.Web.Arayuz
         public Katman[] zemin; public string zeminYazi, golgeYazi; public Renk kenarRenk, kenarRenkU, kenarRenkR, kenarRenkA, kenarRenkS; public float k1, k2, k3, k4, egik, saydam = 1; public Golge[] golge;
         /// <summary>Kutunun yerine dışbükey çokgen (clip-path): en, boy → köşeler (x, y, x, y…), saat yönünde.</summary>
         public Func<float, float, float[]> cokgen;
-        public string resim, simge; public Sigdir sigdir; public Renk boya = Renk.Beyaz; public float resimX = .5f, resimY = .5f; public float[] kesit; public bool ayna, gri;
+        public string resim, simge; public Sigdir sigdir; public Renk boya = Renk.Beyaz; public float resimX = .5f, resimY = .5f; public float[] kesit; public bool ayna, gri, parlak;
         // ---- yazı
         public Parca[] yazi; public Tip tip = Tip.B5; public float yaziBoy = 16, satirYuk, harfAra; public Renk renk = "#eef0f2"; public int yaziHiza; public bool tek, italik, ustte; public int satirCok; public Golge[] yaziGolge;
         // ---- etkileşim
