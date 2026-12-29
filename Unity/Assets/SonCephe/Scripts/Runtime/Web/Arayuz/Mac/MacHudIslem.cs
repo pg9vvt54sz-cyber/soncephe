@@ -51,6 +51,16 @@ namespace SonCephe.Web.Arayuz
 
         HavaHucumu hucum; float hucumT = -999; public bool HucumVar(out HavaHucumu h, out float gecen) { h = hucum; gecen = hucum != null ? hucum.GecenSn + Zaman - hucumT : 0; return hucum != null; }
 
+        // ---------------------------------------------------------------- göstergelerin ortak hesapları
+        /// <summary>Mini haritanın yarı genişliği (m); 0: haritanın tamamı (rota.js menzil, game.js 1806).</summary>
+        public float MiniMenzil() { if (Arena) return Ambar ? 24 : 36; if (Ucakta || M != null && M.Faz == "bekle" || D.konum.z > 5000) return 0; return Ucus ? Mathf.Min(460, 95 + Mathf.Max(0, D.atlayis.irtifa) * 1.1f) : 85; }
+        static readonly string[] iki = new string[3600]; /// <summary>sn → "04:05".</summary>
+        public string IkiHaneli(int sn) { if (sn < 0) sn = 0; if (sn >= 3600) return sn / 60 + ":" + (sn % 60).ToString("00"); return iki[sn] ?? (iki[sn] = (sn / 60).ToString("00") + ":" + (sn % 60).ToString("00")); }
+        public int GorulenOldurme { get { if (Izle && IzlenenKisi >= 0 && M != null) { var u = M.Uye(IzlenenKisi); return u != null ? u.Oldurme : IzlenenOldurme; } return D.oldurme; } }
+        internal int IzlenenOldurme;
+        public bool AyniAracta(int no) { if (!Aracta || M == null) return false; var k = M.AnlikKisi(no); return k != null && k.Arac == D.arac.no; }
+        readonly Dictionary<int, float> yardim = new Dictionary<int, float>(); public bool YardimIstedi(int no) => yardim.TryGetValue(no, out float t) && Zaman - t < 8;
+
         // ---------------------------------------------------------------- malzeme ve silah
         static readonly string[] SaglikSira = { "bandaj", "med", "enerji" }, BombaSira = { "nade", "sis" };
         /// <summary>Çantadaki adet; bomba ve sis yuvası durumdan okunur.</summary>
@@ -64,7 +74,7 @@ namespace SonCephe.Web.Arayuz
         public string BombaTuru() { if (D.secili == 5) bombaTur = "sis"; else if (D.secili == 4) bombaTur = "nade"; else if (Adet(bombaTur) == 0) { string o = bombaTur == "sis" ? "nade" : "sis"; if (Adet(o) > 0) bombaTur = o; } return bombaTur; }
         internal void TurSec(bool saglik, string id) { if (saglik) Yerel.Iyi = id; else { bombaTur = id; Islem.YuvaSec(id == "sis" ? 5 : 4); } }
         internal static string[] TurSirasi(bool saglik) => saglik ? SaglikSira : BombaSira;
-        public static string EsyaAd(string id) { var e = EsyaVeri.Bul(id); if (e != null) return e.ad; if (id.StartsWith("w_", StringComparison.Ordinal)) { var s = SilahVeri.Bul(id.Substring(2)); if (s != null) return s.ad; } if (id.StartsWith("m_", StringComparison.Ordinal)) { var s = SilahVeri.Bul(id.Substring(2)); return s == null ? "Mermi" : s.fuze ? "Füze" : s.kalibre + " mermi"; } var d = SilahVeri.Durbun(id); if (d != null) return d.ad; var ek = SilahVeri.Eklentiler.Find(x => x.id == id); return ek != null ? ek.ad : id; }
+        public static string EsyaAd(string id) { var e = EsyaVeri.Bul(id); if (e != null) return e.ad; if (id.StartsWith("w_", StringComparison.Ordinal)) { var s = SilahVeri.Bul(id.Substring(2)); if (s != null) return s.ad; } if (id.StartsWith("m_", StringComparison.Ordinal)) { var s = SilahVeri.Bul(id.Substring(2)); return s == null ? "Mermi" : s.fuze ? "Füze" : s.kalibre + " mermi"; } var d = SilahVeri.Durbun(id); if (d != null) return d.ad; return id; }
         public string DurbunAdi() { int i = D.secili >= 0 && D.secili < 2 ? D.secili : 0; var d = SilahVeri.Durbun(string.IsNullOrEmpty(D.yuvalar[i].durbun) ? "kirmizi" : D.yuvalar[i].durbun); return d != null ? d.kisaAd : "1x"; }
         static readonly string[] Nisanci = { "Kar98", "M24", "AWM" }, TaarruzDisi = { "Uzi", "R870", "M1911", "Fuzeatar" };
         /// <summary>Dürbün bu silaha takılır mı (web/durbuncanta.js uyar).</summary>

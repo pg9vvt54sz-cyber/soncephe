@@ -23,7 +23,8 @@ namespace SonCephe.Web.Arayuz
     public enum GirisTuru : byte { Yazi, Sifre, Sayi, CokSatir }
 
     /// <summary>Sürükleme bilgisi: konumlar düğümün kendi sol üstünden px.</summary>
-    public struct Cekme { public float x, y, dx, dy, en, boy; public bool basladi, bitti; }
+    public struct Cekme { public float x, y, dx, dy, en, boy; public bool basladi, bitti; /// <summary>Parmağın ekrandaki yeri (px, y aşağı).</summary>
+        public float ex, ey; }
 
     /// <summary>Düğümün ekrandaki karşılığı: ağaç yeniden kurulmadan tek düğümü günceller (maç göstergeleri her karede bununla çalışır).</summary>
     public interface IGorsel { void Tazele(); void Tasi(); }
@@ -195,6 +196,8 @@ namespace SonCephe.Web.Arayuz
         public Dugum Bas(Action bas, Action birak = null) { basili = bas; birakildi = birak; return this; }
         public Dugum Uzun(Action a) { uzunBas = a; return this; }
         public Dugum Cek(Action<Cekme> a) { cek = a; return this; }
+        /// <summary>Kaydırılan listedeki öğe: yana çekince sürüklenir, dik çekince liste kayar.</summary>
+        public Dugum CekYatay(Action<Cekme> a) { cek = a; cekYatay = true; return this; } public bool cekYatay;
         public Dugum Etkin(bool e) { etkin = e; if (!e) saydam *= .45f; return this; }
         public Dugum Ad(string a) { ad = a; return this; }
         /// <summary>Kardeşleri arasındaki kimlik: sıra değişse de aynı görsel kullanılır.</summary>

@@ -19,7 +19,8 @@ namespace SonCephe.Web.Oyun
     /// <summary>Duruma göre çıkan düğme: kapı, bin, in, kaldır, tırman, kapıyı kapat, topa geç…</summary>
     public struct EylemDugmesi { public string id, yazi, simge; }
     public struct IslemCubugu { public string yazi; public float gecen, sure; public bool Acik => sure > 0; }
-    public struct OldurmeSatiri { public string olduren, olen, silah, desen; public bool kafadan, bayiltma, benOldurdum, benOldum, takimdan; public int metre; }
+    public struct OldurmeSatiri { public string olduren, olen, silah, desen; /// <summary>tur: mermi, patlama, arac, bicak… (mac.js 'ol' iletisi) · ulke: iki harfli kod · sayi: benim toplam öldürmem.</summary>
+        public string tur, oldurenUlke, olenUlke; public int sayi; public bool kafadan, bayiltma, benOldurdum, benOldum, takimdan; public int metre; }
     public struct IsabetBilgisi { public float hasar; public bool kafadan, oldurdu, bayiltti; public Vector3 konum; }
     public struct SesIzi { public string tur; public Vector3 konum; public float siddet; }
     public sealed class AracGostergesi
@@ -49,8 +50,8 @@ namespace SonCephe.Web.Oyun
         public bool ucakta, dususte, parasutte, atlayabilir; public float irtifa, hizKmS; public int ucaktakiler;
         /// <summary>Paraşüt açılabilir (AÇ düğmesi) · acilSn: kendiliğinden açılmasına kalan, -1: yok · enCokIrtifa: göstergenin tepesi · kapiSn: atlama kapısının açılmasına kalan.</summary>
         public bool acilabilir; public float acilSn, enCokIrtifa, kapiSn, dususHizi;
-        /// <summary>Uçağın yolu (dünya x, z), anlık yeri ve yönü.</summary>
-        public bool rotaVar; public Vector2 rotaBas, rotaSon, ucak; public float ucakYon;
+        /// <summary>Uçağın yolu (dünya x, z), anlık yeri ve yönü. ucakVar: uçak hâlâ havada (haritada çizilir).</summary>
+        public bool rotaVar, ucakVar; public Vector2 rotaBas, rotaSon, ucak; public float ucakYon;
         /// <summary>Takımdan izlenen (birlikte atlanan) kişi; -1: yok.</summary>
         public int takipEdilen;
     }
@@ -91,12 +92,17 @@ namespace SonCephe.Web.Oyun
 
         public readonly List<CantaSatiri> canta = new List<CantaSatiri>(); public readonly List<YerEsyasi> yakinda = new List<YerEsyasi>();
         public readonly List<EylemDugmesi> eylemler = new List<EylemDugmesi>();
+        /// <summary>Açık ölüm/yardım sandığı: başlığı (kapalıysa boş) ve eşyaları. Almak: Al(anahtar) · kapatmak: Eylem("sandik_kapat").</summary>
+        public string sandikAdi = "", sandikDeseni = ""; public readonly List<YerEsyasi> sandikta = new List<YerEsyasi>(); public int sandikSurumu;
         /// <summary>Çanta, yuva, yakındaki eşya ya da eylem listesi değişince artar; arayüz yalnız o zaman yeniden çizer.</summary>
         public int esyaSurumu, yakinSurumu, eylemSurumu;
 
         /// <summary>Hasar aldım: miktar ve geldiği yön (Unity y açısı; yönsüzse NaN).</summary>
         public event Action<float, float> HasarAldim; public event Action<IsabetBilgisi> Isabet; public event Action<OldurmeSatiri> Oldurme;
         public event Action<string, float> Duyuru; public event Action<SesIzi> SesDuyuldu;
+
+        /// <summary>Çantaya eşya girdi: kimliği ve adedi ("aldın" bildirimi, 1,6 sn).</summary>
+        public event Action<string, int> EsyaAlindi; public void AlindiYaz(string id, int adet) { if (EsyaAlindi != null) EsyaAlindi(id, adet); }
 
         public void HasarYaz(float miktar, float yonu) { if (HasarAldim != null) HasarAldim(miktar, yonu); }
         public void IsabetYaz(IsabetBilgisi b) { if (Isabet != null) Isabet(b); }
