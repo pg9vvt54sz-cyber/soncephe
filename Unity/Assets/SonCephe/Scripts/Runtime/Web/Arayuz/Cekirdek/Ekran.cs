@@ -63,6 +63,9 @@ namespace SonCephe.Web.Arayuz
         void Titret(int ms);
         /// <summary>Arayüz sesi çalar (Ses/SesListesi anahtarı).</summary>
         void Ses(string ad) { }
+        /// <summary>Kodda üretilen sesi çalar (tek kanal, -1…1).</summary>
+        void SesCal(float[] ornek, int hz) { }
+        void SesSus() { }
         void PanoYaz(string s);
         string PanoOku();
         /// <summary>Yerel kayıt (gizli olmayan küçük değerler).</summary>
