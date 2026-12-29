@@ -40,6 +40,10 @@ const IS = {
   havan: (q, { m }) => ({ L: (m.havan?.L || []).map(h => ({ i: h.i, x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, b: h.b ? h.b.i : -1, sx: y3(h.sx), sy: y3(h.sy), sz: y3(h.sz) })) }),
   obus: (q, { m }) => ({ L: (m.obus?.L || []).map(h => { const e = m.obus.don(h, .86, -.98), d = m.obus.don(h, -.52, -1.62); return { i: h.i, x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, dol: h.dol, b: h.b ? h.b.i : -1, y2: h.y2 ? h.y2.i : -1, a: h.a, e: h.e, nis: e.map(y3), kama: d.map(y3) }; }) }),
   kale: (q, { m }) => m.kale ? { d: m.kale.d, V: m.kale.V, R: m.kale.R, y: m.kale.y, sahip: m.kale.sahip, B: m.kale.bilgi() } : {},
+  // maç saatini ileri ya da geri alır (alan, kırmızı bölge ve yardım sandığı için dakikalarca beklenmesin); istemci DurumuYenile ile öğrenir
+  saat: (q, { m }) => { const e = m.t; if (q.en && e < q.en) return { eski: e }; m.t0 -= (q.t - e) * 1000; m.t = q.t; for (const u of m.birim) { if (u.kor > 0) u.kor += q.t - e; if (u.korT > 0) u.korT += q.t - e; } return { eski: e, t0: m.t0 }; },
+  // haritaya araç ekler (oyunda bugün hiçbir haritaya konmayan savaş uçağı gibi)
+  aracEkle: (q, { m }) => arac(require(path.join(SUN, 'hava51.js')).ekle(m, q.ad, q.x, q.z, q.yaw || 0)),
   gorur: (q, { m }) => ({ g: m.H.gorur(...q.a, ...q.b, q.pay ?? .3) ? 1 : 0 }), blg: (q, { m }) => ({ D: m.blD, kb: m.kirmizi?.z || null, tohum: m.tohum }),
   dur: () => { setTimeout(() => process.exit(0), 50); return { ok: 1 }; }
 };

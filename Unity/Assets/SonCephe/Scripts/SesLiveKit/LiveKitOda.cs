@@ -129,15 +129,15 @@ namespace SonCephe.Web.Ag
             int nesil = ++yayinNesil;
             mik.Start(); // izin yoksa hata verir; izni SesKonusma önceden ister
             var benim = iz;
-            if (sus) iz.SetMute(true);
+            if (sus) ((ILocalTrack)iz).SetMute(true);
             bool tamam = await Bitsin(oda.LocalParticipant.PublishTrack(iz, new TrackPublishOptions { Source = TrackSource.SourceMicrophone, AudioEncoding = new AudioEncoding { MaxBitrate = BitHizi }, Dtx = true, Red = kanal != SesKanali.Tumu }));
             if (nesil != yayinNesil || iz != benim) return; // bu arada kapandı ya da kanal değişti
-            if (tamam) { iz.SetMute(sus); return; }
+            if (tamam) { ((ILocalTrack)iz).SetMute(sus); return; }
             YayinKapat();
             throw new AgHata("ses", "Ses yayını açılamadı");
         }
 
-        public void Sus(bool b) { sus = b; if (iz != null && Bagli) iz.SetMute(b); }
+        public void Sus(bool b) { sus = b; if (iz != null && Bagli) ((ILocalTrack)iz).SetMute(b); }
 
         void YayinKapat()
         {

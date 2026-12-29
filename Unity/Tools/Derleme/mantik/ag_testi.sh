@@ -9,6 +9,10 @@ if [ "$NE" = hepsi ] || [ "$NE" = sayi ]; then node "$BU/ag_sayi.cjs" "$W" "$GEC
 if [ "$NE" != sayi ]; then
   SUN=${AG_SUNUCU:-$BU/../../../../sunucu}; KAPI=${AG_KAPI:-18790}; export AG_DENETIM=$((KAPI + 1)); zcat "$W/sunucu/ambar.json.gz" > "$GEC/ambar.json"; GN="$IS/ag_sunucu_$KAPI.log"
   AM=3; [ "$NE" = bomba ] && AM=999
+  # ses: sunucu LiveKit jetonu üretir (gerçek LiveKit yoktur; odayı SesTesti'nin sahte odası oynar)
+  [ "$NE" = ses ] && AG_ORTAM="LIVEKIT_KEY=sinama LIVEKIT_SECRET=sinama-gizli-anahtar-0123456789abcdef LIVEKIT_URL=ws://127.0.0.1:1 $AG_ORTAM"
+  # bomba mesafe: siperlerdeki rastgele bombardıman kapalı (sayımı bozar; 'eski' gerçek akıştır, orada açık). mac: bölümün gerektirdiği kısa süreler
+  [ "$NE$2" = bombamesafe ] && AG_ORTAM="SBOMBA_YOK=1 $AG_ORTAM"
   # shellcheck disable=SC2086
   env PORT=$KAPI HOST=127.0.0.1 GELISTIRME_VERI="$GEC/veri" WEB_DIR="$W/web" KAYIT_SAAT=9999 MAC_ICERIDE=1 MAC_ISCI=1 MAC_SINIR=30 BEKLE_SN=5 SILAHLI=1 ATES_SN=0 HUCUM_ILK=9999 HELI_ILK=9999 AMBAR_HEDEF=${AMBAR_HEDEF:-$AM} AG_SUNUCU="$SUN" $AG_ORTAM node "$BU/ag_sunucu.cjs" > "$GN" 2>&1 & P=$!
   for i in $(seq 160); do curl -s --noproxy '*' "http://127.0.0.1:$KAPI/api/durum" > /dev/null && break; kill -0 $P 2>/dev/null || { cat "$GN"; exit 1; }; sleep .25; done
