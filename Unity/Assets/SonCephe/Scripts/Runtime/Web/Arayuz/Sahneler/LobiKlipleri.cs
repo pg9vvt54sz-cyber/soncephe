@@ -1,11 +1,11 @@
 namespace SonCephe.Web.Arayuz.Sahneler
 {
     /// <summary>
-    /// Lobideki karakterin klipleri: durum adı → Art/Web/Klip dosyası ve klibi. Denetleyiciyi kuran Editor kodu (LobiKurulumu) ile oynatan LobiKisi aynı listeyi okur. Motor kullanmaz.
+    /// Lobideki karakterin klipleri: durum adı → Art/Web/Klip dosyası ve klibi. LobiOynatici bu listeden yükler, LobiKurulumu varlığını denetler. Motor kullanmaz.
     /// </summary>
     public static class LobiKlipleri
     {
-        public const string Denetleyici = "Assets/SonCephe/Art/Web/Klip/WebLobi.controller", Adres = "Klip/WebLobi", Bekle = "Idle", Kos = "Kos";
+        public const string Bekle = "Idle", Kos = "Kos";
         public static readonly string[][] Durumlar =
         {
             new[] { Bekle, "eski_temel", "Idle" }, new[] { Kos, "eski_hareket62", "B_Depar" }, new[] { "Takla", "eski_temel", "Takla" }, new[] { "Reload_Rifle", "eski_temel", "Reload_Rifle" }, new[] { "Fire_Rifle", "eski_temel", "Fire_Rifle" },

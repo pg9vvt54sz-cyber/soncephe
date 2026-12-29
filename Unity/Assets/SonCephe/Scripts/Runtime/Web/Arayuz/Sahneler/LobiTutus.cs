@@ -39,8 +39,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
             k.S = g.Kemik(y + "Shoulder"); k.U = g.Kemik(y + "UpperArm"); k.F = g.Kemik(y + "LowerArm"); k.H = g.Kemik(y + "Hand"); for (int i = 0; i < 15; i++) k.g[i] = g.Kemik(y + Par[i / 3] + Bog[i % 3]); if (k.U == null || k.F == null || k.H == null) return false; k.h0 = k.H.localRotation; return true;
         }
 
-        /// <summary>pay: silahın eldeliği 0-1 (sırttan ele geçerken artar).</summary>
-        public void Kare(string silah, float pay)
+        /// <summary>pay: silahın eldeliği 0-1 (sırttan ele geçerken artar). solPay: sol elin silahta kalma payı (şarjör değiştirirken 0).</summary>
+        public void Kare(string silah, float pay, float solPay = 1f)
         {
             if (!_hazir || pay <= .002f) return; var b = SilahVeri.Bul(silah); var t = TutusVeri.Bul(_kar == "Ali" ? "Erkek" : _kar, silah); if (b == null || t == null || t.sag == null) return; var pr = TutusVeri.Profil(b.tur); if (pr == null || !pr.Poz("lobi", out var p)) return;
             float s = _kok.lossyScale.x; var kq = _kok.rotation; var kt = Quaternion.Inverse(kq); Vector3 Yerel(Vector3 d) => kt * (d - _kok.position) / s; Vector3 Dunya(Vector3 y) => _kok.position + kq * (y * s);
@@ -56,7 +56,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
             if (it > .0005f) yer += gq * new Vector3(0f, 0f, Mathf.Min(it, .22f));
             // yetişmeyen el varsa silah o omza yaklaşır
             if (t.sol != null && !b.Tabanca) for (int i = 0; i < 4; i++) { float e = Kisa(_sol, Dunya(yer + q * t.sol.yer), s, kol, out var y1); if (e > 0f) yer += kt * y1 * (e / s); float f = Kisa(_sag, Dunya(yer + q * t.sag.yer), s, kol, out var y2); if (f > 0f) yer += kt * y2 * (f / s); if (e <= 0f && f <= 0f) break; }
-            El(_sag, Dunya(yer + q * t.sag.yer), kq * q * t.sag.donus, t.sag, pay, s, kol, true, true); if (t.sol != null) El(_sol, Dunya(yer + q * t.sol.yer), kq * q * t.sol.donus, t.sol, pay, s, kol, false, false);
+            El(_sag, Dunya(yer + q * t.sag.yer), kq * q * t.sag.donus, t.sag, pay, s, kol, true, true); if (t.sol != null && pay * solPay > .002f) El(_sol, Dunya(yer + q * t.sol.yer), kq * q * t.sol.donus, t.sol, pay * solPay, s, kol, false, false);
         }
         static readonly Vector2[] s_Dip = { new Vector2(.05f, .012f), new Vector2(-.07f, .012f), new Vector2(0f, .1f), new Vector2(0f, .2f), new Vector2(-.03f, .3f) };
 

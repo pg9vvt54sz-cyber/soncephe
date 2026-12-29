@@ -17,9 +17,12 @@ namespace SonCephe.Web.Arayuz
 
         public override void Acildi()
         {
-            sahne = O.LobiSahne; if (sahne != null) { sahne.Degisti += KutuYer; sahne.Tazele(); } slaytT = Y.Zaman;
+            SahneBagla(); slaytT = Y.Zaman;
             string s = Y.Cihaz.Oku("indYer", ""); int n = s.IndexOf(' '); var C = System.Globalization.CultureInfo.InvariantCulture; var F = System.Globalization.NumberStyles.Float; if (n > 0 && float.TryParse(s.Substring(0, n), F, C, out float x) && float.TryParse(s.Substring(n + 1), F, C, out float y)) { indX = x; indY = y; }
         }
+        /// <summary>3B sahne ekrandan sonra da açılabilir (Unity sahnesi yüklenirken).</summary>
+        void SahneBagla() { var s = O.LobiSahne; if (ReferenceEquals(s, sahne)) return; if (sahne != null) sahne.Degisti -= KutuYer; sahne = s; if (s != null) { s.Degisti += KutuYer; s.Tazele(); } Yenile(); }
+        public override void Kare(double sn) => SahneBagla();
         public override void Dondu() => O.YukselmeGoster();
         public override void Kapandi() { if (sahne != null) sahne.Degisti -= KutuYer; sahne = null; }
         public override void Geri() { if (menu != null || jest) { menu = null; jest = false; Yenile(); } else Y.Onayla("Oyundan çıkılsın mı?", "ÇIK", () => { O.Uygulama.OyundanCik(); return System.Threading.Tasks.Task.CompletedTask; }); }
@@ -44,7 +47,7 @@ namespace SonCephe.Web.Arayuz
             float u = U; var a = A; kutular.Clear(); if (a == null) return new Dugum(); var ks = Kisiler();
             var kok = new Dugum().Mutlak(0, 0, 0, 0);
             if (O.LobiSahne == null) kok.Ekle(Dugum.Res("Arayuz/Lobi/lobi_us").Dolu());
-            kok.Ekle(new Dugum().Dolu().Cek(c => { if (sahne != null) sahne.Dondur(c.dx); }).Tikla(() => { if (menu != null || jest) { menu = null; jest = false; Yenile(); } }, true));
+            kok.Ekle(new Dugum().Dolu().Cek(c => { if (sahne != null) sahne.Dondur(c.dx); }).Tikla(() => { if (menu != null || jest) { menu = null; jest = false; Yenile(); } else if (sahne is ILobiDokunus d) d.Dokun(); }, true));
             var ic = new Dugum().Mutlak(Y.GU, Y.GR, Y.GA, Y.GS); kok.Ekle(ic);
             var kutu = new Dugum().Dolu(); kok.Ekle(kutu); for (int i = 0; i < ks.Count; i++) KutuEkle(kutu, ks, i, u);
             ic.Ekle(Profil(u), Arkadas(u), SagUst(u), Oyna(u, ks), Menu(u), Durum(u), Indirme(u)); if (jest) ic.Ekle(Jest(u)); if (menu != null) MenuKutusu(kok, ks);

@@ -7,8 +7,10 @@ namespace SonCephe.Web.Arayuz
     public static class SahneBaglari
     {
         public static ILobiSahne Lobi; public static IVitrinSahne Vitrin; public static IGarajSahne Garaj; public static IOnizleme Onizleme;
+        /// <summary>Garaj ya da tam ekran önizleme gibi kendi kamerası olan bir sahne açık: lobi çizilmese de 3B kare hızı düşürülmez.</summary>
+        public static bool BaskaSahne;
         /// <summary>Oyun yeniden başlarken (Editor'de alan yenilenmeden) eski kayıtlar silinir.</summary>
-        public static void Sifirla() { Lobi = null; Vitrin = null; Garaj = null; Onizleme = null; }
+        public static void Sifirla() { Lobi = null; Vitrin = null; Garaj = null; Onizleme = null; BaskaSahne = false; }
     }
 
     public sealed partial class Oturum
