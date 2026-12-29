@@ -18,8 +18,17 @@ public sealed class SinamaUygulamasi : IUygulama
     public void AdresYaz(string a) => Kur(a);
     void Kur(string a) { Istemci?.Dispose(); Istemci = null; Adres = a; if (AgAdres.Coz(a, true, out var c, out var n)) { Istemci = new AgIstemci(c, Kasa, Yerel, null); Neden = ""; } else Neden = n; IstemciDegisti?.Invoke(); }
     public void YenidenAc() => yenidenAc++; public void MacaGir(MacBaslangic b) => Mac = b;
+    public void EgitimeGir() => egitim++; public int egitim; public readonly SinamaPaketleri Paket = new SinamaPaketleri(); public IPaketler Paketler => Paket; public ILobiSahne Sahne { get; set; } public float Pil => .72f; public void OyundanCik() { } public bool Bilgisayar => false;
     public void Kare() { double s = AgSaat.Ms; Istemci?.Guncelle(); Y.Guncelle((s - t) / 1000); t = s; }
     public Ekran Ust => Y.Yigin.LastOrDefault(e => e.Kat < 300);
+}
+
+/// <summary>İndirme sınaması için bellekteki paketler (gerçek indirme GuncellemeTesti'nde sınanır).</summary>
+public sealed class SinamaPaketleri : IPaketler
+{
+    public readonly Dictionary<string, long> eksik = new Dictionary<string, long>(); public long Eksik(string b) => eksik.TryGetValue(b, out long n) ? n : 0; public bool Iniyor { get; set; } public string InenBirim { get; set; } = ""; public long Inen { get; set; } public long Toplam { get; set; } public string Hata { get; set; } = "";
+    public TaskCompletionSource<bool> bekleyen; public Task<bool> Indir(params string[] b) { Iniyor = true; InenBirim = b[0]; Toplam = b.Sum(Eksik); Inen = Toplam / 3; bekleyen = new TaskCompletionSource<bool>(); var l = b; return Son(); async Task<bool> Son() { bool r = await bekleyen.Task; Iniyor = false; if (r) foreach (var x in l) eksik.Remove(x); return r; } }
+    public void Dur() => bekleyen?.TrySetResult(false);
 }
 
 static partial class ArayuzTesti
@@ -35,7 +44,7 @@ static partial class ArayuzTesti
     public static async Task Yaz(SinamaUygulamasi u, string alan, string v) { await Uyu(20); if (!Dokun.Yaz(u.Y, alan, v)) Console.WriteLine("    alan yok: " + alan); await Uyu(20); }
     public static string Metin(SinamaUygulamasi u) => string.Join("|", u.Y.Yigin.Where(e => e.Kok != null).Select(e => e.Kok.Metin()));
     static int hs; /// <summary>Yeni hesapla lobiye kadar girmiş oyuncu.</summary>
-    public static async Task<SinamaUygulamasi> Oyuncu(string on = "ary", float en = 844, float boy = 390) { var u = Yeni(en, boy); await u.Istemci.Kayit(on + ek + hs++, "sifre123", "sifre123", true); u.O.Girildi(); await Uyu(150); return u; }
+    public static async Task<SinamaUygulamasi> Oyuncu(string on = "ary", float en = 844, float boy = 390) { var u = Yeni(en, boy); await u.Istemci.Kayit(on + ek + hs++, "sifre123", "sifre123", true); u.O.Anasayfa = () => new LobiEkrani(); u.O.Girildi(); await Uyu(250); return u; }
     public static async Task Kod(string gid, Dictionary<string, object> p) => await Task.CompletedTask;
 
     static int Main(string[] a)

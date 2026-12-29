@@ -36,6 +36,8 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
         float Pil { get; }
         void OyundanCik();
+        /// <summary>Klavye ve fareyle oynanıyor.</summary>
+        bool Bilgisayar { get; }
     }
 
     /// <summary>Sonradan inen içerik birimleri; Unity'de IcerikGuncelleyici.</summary>
