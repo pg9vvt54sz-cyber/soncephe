@@ -1,0 +1,105 @@
+using System;
+using System.Collections.Generic;
+using SonCephe.Web.Hareket;
+using SonCephe.Web.Harita;
+
+namespace SonCephe.Web.Oyun
+{
+    /// <summary>
+    /// Haritanın çarpışmasını (HaritaCarpisma: sunucunun kullandığı kutu, döşeme, arazi, siper verisi) hareketin, kameranın ve sürüşün sorduğu biçime çevirir. Motor bağımsızdır; web koordinatında çalışır.
+    /// Kurallar web/game.js groundAt, boxTopAt, collide, ustEngel, suDerin, merdivenAlti ve web/merdiven56.js ile aynıdır. z &gt; 5000 bekleme alanıdır (BEK_Z), orada <see cref="bekleme"/> yanıtlar.
+    /// </summary>
+    public class HaritaCarpismaKoprusu : IHareketDunyasi, IKameraDunyasi
+    {
+        public const double BekZ = 5000;
+        public readonly HaritaCarpisma C; readonly HashSet<int> _k = new HashSet<int>(), _f = new HashSet<int>(); readonly List<HaritaCarpisma.EkKutu> _e = new List<HaritaCarpisma.EkKutu>(); readonly byte[] _yok;
+        /// <summary>Maç başı bekleme alanı; yoksa düz zemin.</summary>
+        public IHareketDunyasi bekleme; public IKameraDunyasi beklemeKamera;
+        /// <summary>Oyuncu harita sınırına dayandı ("Harita sınırı").</summary>
+        public event Action SinirdaDurdu;
+
+        public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; }
+
+        static bool Bek(double z) => z > BekZ;
+        public double Zemin(double x, double z, double y)
+        {
+            if (Bek(z)) return bekleme != null ? bekleme.Zemin(x, z, y) : 0; double g = C.Zemin(x, z, y), t = C.KutuTepe(x, z, y, 0); return t > g ? t : g;
+        }
+        public void Carp(Nokta p, double r, double y, double boy)
+        {
+            if (Bek(p.z)) { if (bekleme != null) bekleme.Carp(p, r, y, boy); return; }
+            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, boy > 0 ? boy : 1.6); if (C.Buyuk && C.Arazi.SinirIcine(ref x, ref z) && SinirdaDurdu != null) SinirdaDurdu(); p.x = x; p.z = z;
+        }
+        double KatY(int i, double x, double z)
+        {
+            int j = i * 6, e = C.Eksen[i] & 3; var K = C.Kat; return e == 0 ? K[j + 4] : K[j + 4] + (K[j + 5] - K[j + 4]) * HM.Kis(e == 1 ? (x - K[j]) / (K[j + 1] - K[j]) : (z - K[j + 2]) / (K[j + 3] - K[j + 2]), 0, 1);
+        }
+        bool KatIci(int i, double x, double z) { int j = i * 6; var K = C.Kat; return x >= K[j] && x <= K[j + 1] && z >= K[j + 2] && z <= K[j + 3]; }
+        public double Tavan(double x, double z, double y)
+        {
+            if (Bek(z)) return bekleme != null ? bekleme.Tavan(x, z, y) : 1e9; double t = Math.Min(1e9, C.Tavan(x, z, y + .7, .2)); // asılı kutu: y0 > y + 1,2 (ustEngel)
+            if (C.Buyuk && C.Arazi.Siper != null) t = Math.Min(t, C.Arazi.Siper.Tavan(x, z, y)); _f.Clear(); C.KatlariAl(x, z, x, z, _f); foreach (int i in _f) { if (!KatIci(i, x, z)) continue; double a = KatY(i, x, z) - .12; if (a > y + 1.6 && a < t) t = a; } return t;
+        }
+        public double ZiplaTavan(double x, double z, double y)
+        {
+            if (Bek(z)) return bekleme != null ? bekleme.ZiplaTavan(x, z, y) : y + 9; double s = C.Buyuk && C.Arazi.Siper != null ? C.Arazi.Siper.ZiplaTavan(x, z, y) : y + 9; return Math.Min(s, Tavan(x, z, y) - 1.93);
+        }
+        /// <summary>Su derinliği: deniz yüzü y = 0 (buyuk.js derin = −arazi).</summary>
+        public double Derin(double x, double z) => Bek(z) || !C.Buyuk || C.Ad != "ada" ? 0 : -C.Arazi.Al(x, z);
+
+        // ---- merdiven yanları ve altı (merdiven56.js; yalnız 'mer' işaretli rampalar)
+        const double MPay = .3, MAlcak = .2, MUst = 1.15;
+        public void Kenar(Nokta p, Nokta o, double dt)
+        {
+            if (Bek(p.z)) { if (bekleme != null) bekleme.Kenar(p, o, dt); return; } if (!C.Buyuk) return; _f.Clear(); C.KatlariAl(o.x, o.z, o.x, o.z, _f); var K = C.Kat; foreach (int i in _f)
+            {
+                if ((C.Eksen[i] & 4) == 0 || !KatIci(i, o.x, o.z)) continue; int j = i * 6; double y = KatY(i, o.x, o.z); if (o.y < y - .35 || o.y > y + MUst || y - Math.Min(K[j + 4], K[j + 5]) < MAlcak) continue; bool X = (C.Eksen[i] & 3) == 1;
+                double e0 = K[X ? j + 2 : j] + MPay, e1 = K[X ? j + 3 : j + 1] - MPay, v = X ? o.z : o.x, q = X ? p.z : p.x; if (v < e0) q = Math.Min(e0, Math.Max(q, v + 1.6 * dt)); else if (v > e1) q = Math.Max(e1, Math.Min(q, v - 1.6 * dt)); else q = q < e0 ? e0 : q > e1 ? e1 : q; if (X) p.z = q; else p.x = q; return;
+            }
+        }
+        bool Yasak(int i, double x, double y, double z, double boy) { if (!KatIci(i, x, z)) return false; double t = KatY(i, x, z); int j = i * 6; return y <= t - .5 && y + boy >= t - .36 && y >= Math.Min(C.Kat[j + 4], C.Kat[j + 5]) - 1; }
+        readonly Nokta _q = new Nokta(); readonly List<int> _al = new List<int>();
+        public void Alti(Nokta p, double boy, Nokta o)
+        {
+            if (Bek(p.z)) { if (bekleme != null) bekleme.Alti(p, boy, o); return; } _f.Clear(); C.KatlariAl(p.x, p.z, p.x, p.z, _f); if (_f.Count == 0) return; _al.Clear(); foreach (int i in _f) if ((C.Eksen[i] & 3) != 0) _al.Add(i); // düz döşeme merdiven değildir
+            for (int n = 0; n < _al.Count; n++)
+            {
+                int i = _al[n], j = i * 6; var K = C.Kat; if (!Yasak(i, p.x, p.y, p.z, boy)) continue;
+                if (o != null && !Yasak(i, o.x, p.y, o.z, boy)) { if (!Yasak(i, o.x, p.y, p.z, boy)) p.x = o.x; else if (!Yasak(i, p.x, p.y, o.z, boy)) p.z = o.z; else { p.x = o.x; p.z = o.z; } continue; }
+                bool X = (C.Eksen[i] & 3) == 1; double a = K[X ? j + 2 : j] - .06, b = K[X ? j + 3 : j + 1] + .06, v = X ? p.z : p.x, x = p.x, z = p.z; if (Math.Abs(b - v) < Math.Abs(a - v)) { double w = a; a = b; b = w; }
+                for (int t = 0; t < 2; t++) { double h = t == 0 ? a : b; _q.x = X ? x : h; _q.y = p.y; _q.z = X ? h : z; Carp(_q, .3, p.y, 0); if (Math.Abs((X ? _q.z : _q.x) - h) < .35 && !Yasak(i, _q.x, p.y, _q.z, boy)) { p.x = _q.x; p.z = _q.z; break; } }
+            }
+        }
+        public void Kutular(double x, double z, double r, List<HareketKutu> L)
+        {
+            if (Bek(z)) { if (bekleme != null) bekleme.Kutular(x, z, r, L); return; } _k.Clear(); C.KutulariAl(x - r, z - r, x + r, z + r, _k); var B = C.B;
+            foreach (int i in _k) { int j = i * 6; L.Add(new HareketKutu { x0 = B[j], x1 = B[j + 1], z0 = B[j + 2], z1 = B[j + 3], y0 = _yok != null && _yok[i] != 0 ? double.NaN : B[j + 4], h = B[j + 5], isin = C.Ray[i] == 1 }); }
+            _e.Clear(); C.EkleriAl(x - r, z - r, x + r, z + r, _e); for (int i = 0; i < _e.Count; i++) { var k = _e[i]; if (k.Acik) L.Add(new HareketKutu { x0 = k.X0, x1 = k.X1, z0 = k.Z0, z1 = k.Z1, y0 = k.Y0, h = k.H, isin = k.YalnizMermi, kapi = k.Sahip != null }); }
+        }
+
+        // ---- kamera ve araç ışını
+        double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Bek(o.z) ? beklemeKamera != null ? beklemeKamera.Isin(o, dx, dy, dz, en) : dy < 0 ? Math.Min(en, o.y / -dy) : en : C.Isin(o.x, o.y, o.z, dx, dy, dz, en);
+        double IKameraDunyasi.Kat(Nokta a, Nokta b)
+        {
+            if (Bek(a.z)) return beklemeKamera != null ? beklemeKamera.Kat(a, b) : 1; double x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.Sqrt(x * x + y * y + z * z); if (l < .01) return 1; double t = C.Isin(a.x, a.y, a.z, x / l, y / l, z / l, l + .2); if (t >= l + .2) return 1; return HM.Kis((t - .2) / l, 0, 1);
+        }
+        double IKameraDunyasi.Zemin(double x, double z, double y) { if (Bek(z)) return beklemeKamera != null ? beklemeKamera.Zemin(x, z, y) : 0; double g = Zemin(x, z, y - .3); return g < y - 8 ? -1e6 : g; }
+
+        // ---- merdivenler
+        /// <summary>Haritanın dik merdivenleri. Küçük haritalarda verinin içindedir; Ada'nınkiler web/merdiven95.js ADA, Çanakkale'ninkiler siper merdivenleridir (SiperSorgu.Merdivenler).</summary>
+        public static void Merdivenler(HaritaCarpisma c, HaritaPaketi veri, List<Merdiven> L)
+        {
+            L.Clear(); foreach (var o in veri.L("merdiven")) { var q = HaritaPaketi.Dizi(o); if (q.Length >= 6) L.Add(new Merdiven(q[0], q[1], q[2], q[3], q[4], q[5])); }
+            if (c.Ad == "ada" && L.Count == 0) for (int i = 0; i < Ada.GetLength(0); i++) L.Add(new Merdiven(Ada[i, 0], Ada[i, 1], Ada[i, 2], Ada[i, 3], Ada[i, 4], Ada[i, 5]));
+            var S = c.Buyuk ? c.Arazi.Siper : null; if (S == null) return; foreach (var m in S.Merdivenler) foreach (double dl in new[] { .95, 1.2, 1.5, .75 }) // siper52.js tirman: üstte ayakta durulan ilk yer
+            {
+                double qx = m.X + m.Nx * dl, qz = m.Z + m.Nz * dl, g = S.Yuz(qx, qz), x = qx, z = qz; if (g > m.Ust + .4) continue; c.It(ref x, ref z, .38, g, 1.6); if ((x - qx) * (x - qx) + (z - qz) * (z - qz) >= .0009) continue;
+                L.Add(Merdiven.Siper(m.X, m.Z, m.Nx, m.Nz, m.Y, m.Ust, dl, g)); break;
+            }
+        }
+        static readonly double[,] Ada =
+        {
+            { 1301.48, -19, 1, 0, 3.41, 8.59 }, { 1301.48, 106, 1, 0, 3.41, 8.59 }, { 1321.62, -38.71, -1, 0, 3.41, 8.59 }, { 1316.48, -14, 1, 0, 3.41, 8.59 }, { 1321.62, 10.78, -1, 0, 3.41, 8.59 }, { 1316.48, 86, 1, 0, 3.41, 8.59 }, { 1321.62, 136.83, -1, 0, 3.41, 8.59 }, { 1331.48, 6, 1, 0, 3.41, 8.59 }, { 1336.62, 80.64, -1, 0, 3.41, 8.59 }, { 1336.62, 105.29, -1, 0, 3.41, 8.59 }, { 1357.62, -13.4, -1, 0, 3.41, 8.59 }, { 1352.48, 86, 1, 0, 3.41, 8.59 }, { 1352.48, 161, 1, 0, 3.41, 8.59 }, { 1367.48, 31, 1, 0, 3.41, 8.59 }, { 1372.62, 105.3, -1, 0, 3.41, 8.59 }, { 1382.48, 36, 1, 0, 3.41, 8.59 }, { 1382.48, 111, 1, 0, 3.41, 8.59 }, { 1303, 188, 1, 0, 3.41, 11.4 }, { 1325, 188, 1, 0, 3.41, 11.4 }, { 138.78, 1426, 1, 0, 6, 11.19 }, { 156.78, 1394, 1, 0, 6, 11.19 }, { 165.78, 1394, 1, 0, 6, 11.19 }, { 174.78, 1394, 1, 0, 6, 11.19 }, { 246.7, 1420, -1, 0, 6, 8.6 }, { 1202.7, -382, -1, 0, 23.97, 26.57 }, { 290.7, -978, -1, 0, 104.25, 106.85 }
+        };
+    }
+}
