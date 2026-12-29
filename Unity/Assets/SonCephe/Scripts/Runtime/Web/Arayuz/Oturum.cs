@@ -38,6 +38,8 @@ namespace SonCephe.Web.Arayuz
         IOnizleme Onizleme { get; }
         /// <summary>Envanter, karakter ve profil sayfalarında arkada duran 3B sahne; null: sayfa düz zeminle açılır.</summary>
         IVitrinSahne Vitrin { get; }
+        /// <summary>Profil garajının 3B sahnesi; null: çizilmiş arka plan ve küçük resimler gösterilir.</summary>
+        IGarajSahne Garaj { get; }
         /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
         float Pil { get; }
         void OyundanCik();

@@ -22,7 +22,7 @@ namespace SonCephe.Web.Arayuz
             a.OzelOda.Kapandi += s => { if (a == Istemci) Y.Uyari(s); };
             a.Mac.DonusOnerisi += m => { if (a == Istemci) Y.Onayla("Süren maçın var: " + HaritaBilgi.AdBul(m.Harita) + ". Dönmek ister misin?", "MAÇA DÖN", async () => { await a.Eslesme.Don(); }); };
             a.Profil.Yazildi += SecimYolla; a.Hesap.Degisti += SecimYolla; SecimYolla();
-            BaglanSosyal(a); BaglanOdul(a);
+            BaglanSosyal(a); BaglanOdul(a); BaglanYonetim(a);
         }
         /// <summary>Takıma ve maça gösterilen ad, karakter, silah, kıyafet ve desen kodları.</summary>
         void SecimYolla()
