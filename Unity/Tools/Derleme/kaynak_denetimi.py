@@ -172,6 +172,15 @@ for f in dosyalar(SC, '.fbx'):
     KLIP[os.path.basename(f)] = adlar
 
 CB = [f for f in CS if f.endswith('SCAnimatorBuilder.cs')]
+# web'den aktarılan GLB'ler: dosya bütün mü, gösterdiği dokular yerinde mi
+for f in dosyalar(SC, '.glb'):
+    sayim['model'] += 1
+    v = open(f, 'rb').read()
+    if v[:4] != b'glTF' or struct.unpack('<I', v[8:12])[0] != len(v): sorun(f, 0, '', 'geçerli bir GLB değil'); continue
+    try: gj = json.loads(v[20:20 + struct.unpack('<I', v[12:16])[0]])
+    except ValueError: sorun(f, 0, '', 'GLB başlığı okunamadı'); continue
+    for im in gj.get('images', []):
+        if 'uri' in im and not os.path.exists(os.path.join(os.path.dirname(f), im['uri'])): sorun(f, 0, im['uri'], 'gösterdiği doku yok')
 if CB and 'Erkek.fbx' in KLIP:
     kod = TEMIZ[CB[0]][1]
     insan = set().union(*(k for a, k in KLIP.items() if a.startswith(('SC_A', 'Erkek'))))
