@@ -15,7 +15,7 @@ static class OtTesti
     // web'in örnek matrisleri tek duyarlıklıdır: yer 0,1 mm, dönüş 1e-4 içinde aynı olmalı
     static int Cakil(string f, string veri)
     {
-        var hp = new HaritaPaketi(File.ReadAllBytes(veri + "/harita_canakkale.bytes")); var h = new HaritaCarpisma(hp); var n = new HaritaPaketi(File.ReadAllBytes(veri + "/harita_canakkale_nesne.bytes")); var al = n.L("harabeAlan"); var ha = new double[al.Count][]; for (int i = 0; i < ha.Length; i++) ha[i] = HaritaPaketi.Dizi(al[i]); var kl = SCJson.O(SCJson.Get(hp.Bilgi, "kale")); double kx = HaritaPaketi.Sayi(kl["x"]), kz = HaritaPaketi.Sayi(kl["z"]), ky = HaritaPaketi.Sayi(kl["yari"]); var av = new[] { kx - ky, kx + ky, kz - ky, kz + ky };
+        var hp = new HaritaPaketi(File.ReadAllBytes(veri + "/harita_canakkale.bytes")); var h = new HaritaCarpisma(hp); var n = new HaritaPaketi(File.ReadAllBytes(veri + "/harita_canakkale_nesne.bytes")); var al = n.L("harabeAlan"); var ha = new List<double[]>(); foreach (var q in al) ha.Add(HaritaPaketi.Dizi(q)); var kl = SCJson.O(SCJson.Get(hp.Bilgi, "kale")); double kx = HaritaPaketi.Sayi(kl["x"]), kz = HaritaPaketi.Sayi(kl["z"]), ky = HaritaPaketi.Sayi(kl["yari"]); var av = new[] { kx - ky, kx + ky, kz - ky, kz + ky };
         int say = 0, hata = 0; double en = 0, ed = 0; foreach (var o in SCJson.L(SCJson.Parse(File.ReadAllText(f))))
         {
             var l = SCJson.L(o); double x = HaritaPaketi.Sayi(l[0]), z = HaritaPaketi.Sayi(l[1]); const double R = 30; const int C = YakinUretici.Hucre; var L = new List<double[]>(); var t = new List<double>();

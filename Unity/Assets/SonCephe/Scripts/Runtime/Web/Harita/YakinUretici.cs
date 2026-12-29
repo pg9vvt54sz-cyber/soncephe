@@ -8,10 +8,10 @@ namespace SonCephe.Web.Harita
     {
         public const int Hucre = 3, CakilEnCok = 170;
         /// <summary>Dikdörtgen alanlar: x0, x1, z0, z1. Yıkıntıların içi (0,5 m payla) ve karargâhın avlusu (2 m payla) boş kalır.</summary>
-        public static bool Icinde(double[][] L, double x, double z, double pay) { for (int i = 0; i < L.Length; i++) { var r = L[i]; if (x > r[0] - pay && x < r[1] + pay && z > r[2] - pay && z < r[3] + pay) return true; } return false; }
+        public static bool Icinde(List<double[]> L, double x, double z, double pay) { for (int i = 0; i < L.Count; i++) { var r = L[i]; if (x > r[0] - pay && x < r[1] + pay && z > r[2] - pay && z < r[3] + pay) return true; } return false; }
 
         /// <summary>Hücre (i, j)'nin çakılları: x, z, boy, tür, rx, ry, rz. Sipere, krater ve tele yakın olan, yıkıntı ve karargâhtaki elenir.</summary>
-        public static void Cakil(int i, int j, SiperSorgu sp, double[][] harabe, double[] kale, List<double> o)
+        public static void Cakil(int i, int j, SiperSorgu sp, List<double[]> harabe, double[] kale, List<double> o)
         {
             double y = OtUretici.Gur(i * .19, j * .19, 101); int ad = y > .62 ? 4 : y > .46 ? 2 : WebSayi.Kar(i, j, 102) < .4 ? 1 : 0;
             for (int k = 0; k < ad; k++)
