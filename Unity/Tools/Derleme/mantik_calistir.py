@@ -21,4 +21,4 @@ for f in biz + motor:
     h = f'{C}/{os.path.basename(f)}'
     if os.path.islink(h): os.unlink(h)
     if not os.path.exists(h): os.symlink(f, h)
-sys.exit(subprocess.run([D + 'NetCoreRuntime/dotnet', f'{C}/{ad}.dll'] + a).returncode)
+sys.stdout.flush(); os.execv(D + 'NetCoreRuntime/dotnet', [D + 'NetCoreRuntime/dotnet', f'{C}/{ad}.dll'] + a) # aynı süreç: durdurulunca sınama da durur

@@ -43,6 +43,7 @@ Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export y�
 - Unity dalı 149.0-2'den açıldı; 150.0-1 farkı (Buz Perisi, RP değişiklikleri, kol ve eldiven düzeltmeleri) listededir.
 
 ## Teknik notlar
+- **"Devam et" denince:** `Unity/Belgeler/ILERLEME.md` → "Devam et" bölümü. Yarım işler `calisma/<kol>` dallarındadır (ara kayıt; doğrudan birleştirilmez), ortamı `Unity/Tools/Devam/devam_kur.sh` kurar.
 - Toplu aktarım: `Unity/Tools/Aktarim/BENIOKU.md`. Kaynak web sürümü `claude/oyun` dalındaki 150.0-1'dir (bu daldaki `web/` 149.0-2'dir).
 - Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`

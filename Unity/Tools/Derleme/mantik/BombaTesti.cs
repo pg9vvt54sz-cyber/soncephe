@@ -60,14 +60,15 @@ static class BombaTesti
     /// <summary>A bombayı atar; patlayınca her kurbanın aldığı hasar beklenenle karşılaştırılır.</summary>
     static async Task<bool> Patlat(string hr, string durum, Oyuncu A, Vector3 yon, Kurban[] K, bool sis = false)
     {
-        long mi = A.C.Mac.Baslangic.MacNo; adim = $"{hr} {durum} {patlama}"; await Hazir(A, 7000); foreach (var k in K) k.O.Klip = KLIP[k.Durus];
+        long mi = A.C.Mac.Baslangic.MacNo; if (patlama % 25 == 0) Not($"{hr} {durum}: {patlama}. patlama"); adim = $"{hr} {durum} {patlama}"; await Hazir(A, 7000); foreach (var k in K) k.O.Klip = KLIP[k.Durus];
         await Task.WhenAll(K.Select(k => k.O.Ayar($"\"hp\":1000,\"zirh\":{Denetim.S(k.Yelek)},\"kor\":-1"))); await A.Ayar("\"esya\":{\"nade\":9,\"sis\":9}"); await Uyu(260);
         PatlamaOlayi? pt = null; Vector3? ss = null; Action<PatlamaOlayi> f = x => pt = x; Action<Vector3> g = x => ss = x; A.C.Mac.Patladi += f; A.C.Mac.SisAcildi += g; foreach (var k in K) k.Alinan = 0; var dinle = K.Select(k => { Action<CanOlayi> c = x => { if (x.HasarTuru == "patlama") k.Alinan += x.Hasar; }; k.O.C.Mac.CanDegisti += c; return c; }).ToArray();
         long bas = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, yon, sis); bool geldi = await Bekle(() => sis ? ss != null : pt != null, 7000); await Uyu(sis ? 1500 : 250);
         A.C.Mac.Patladi -= f; A.C.Mac.SisAcildi -= g; for (int i = 0; i < K.Length; i++) K[i].O.C.Mac.CanDegisti -= dinle[i];
         if (!geldi) { D($"{hr}: {durum}", false, sis ? "sis açılmadı" : "patlama gelmedi"); return false; }
-        bool hep = true; var iz = await Denetim.Iste("iz", $"{{\"iz\":\"patla\",\"mi\":{mi},\"bas\":{bas}}}"); var P = iz["L"][0];
-        if (sis) { foreach (var k in K) hep &= Say(hr, "sis bombası", k.Alinan == 0 && iz["L"].Adet == 0, k.Alinan); if (!hep) D($"{hr}: sis hasar verdi", false); return hep; }
+        bool hep = true; var iz = await Denetim.Iste("iz", $"{{\"iz\":\"patla\",\"mi\":{mi},\"bas\":{bas}}}"); JsonDeger P = default; bool baska = false; foreach (var q in iz["L"]) if (q["by"].Tam() == A.C.Mac.Ben && !P.Var) P = q; else if (q["en"].Sayi() > 0) foreach (var u in q["L"]) if (u["d"].Sayi() < q["r"].Sayi() && K.Any(k => k.O.C.Mac.Ben == u["i"].Tam())) baska = true;
+        if (sis) { foreach (var k in K) hep &= Say(hr, "sis bombası hasar vermez", k.Alinan == 0 && !P.Var, k.Alinan); if (!hep) D($"{hr}: sis hasar verdi", false); return hep; }
+        if (baska || !P.Var) { Not($"{hr}: araya başka patlama girdi, yinelenir"); return await Patlat(hr, durum, A, yon, K, sis); }
         patlama++; double px = P["x"].Sayi(), py = P["y"].Sayi(), pz = P["z"].Sayi(); var pw = WebKoordinat.Nokta(pt.Value.Konum); if (Math.Abs(pw.x - px) > .06 || Math.Abs(pw.y - py) > .06 || Math.Abs(pw.z - pz) > .06) { hep = false; D($"{hr}: patlama yeri istemcide", false, $"{pw} / {px} {py} {pz}"); }
         foreach (var k in K)
         {
