@@ -119,6 +119,7 @@ namespace SonCephe.Web.Arayuz
     {
         readonly IArayuzCihaz c; public MacYerel(IArayuzCihaz cihaz) { c = cihaz; }
         public string Oku(string ad, string yoksa) => c.Oku("mac." + ad, yoksa); public void Yaz(string ad, string v) => c.Yaz("mac." + ad, v);
+        public bool HaritaDoner { get => Oku("rotMap", "0") == "1"; set => Yaz("rotMap", value ? "1" : "0"); }
         public string Iyi { get => Oku("iyi", "bandaj"); set => Yaz("iyi", value); }
     }
 
@@ -129,6 +130,8 @@ namespace SonCephe.Web.Arayuz
         public static string Al(int v) { if (v < 0 || v > 999) return v.ToString(); return S[v] ?? (S[v] = v.ToString()); }
         /// <summary>"125 m"</summary>
         public static string Metre(int v) { if (v < 0 || v > 999) return v + " m"; return M[v] ?? (M[v] = v + " m"); }
+        static readonly string[] B = new string[1000]; /// <summary>"125m"</summary>
+        public static string MetreBitisik(int v) { if (v < 0 || v > 999) return v + "m"; return B[v] ?? (B[v] = v + "m"); }
         static readonly string[] D = new string[3600];
         /// <summary>sn → "4:05".</summary>
         public static string Sure(int sn) { if (sn < 0) sn = 0; if (sn >= 3600) return sn / 60 + ":" + (sn % 60).ToString("00"); return D[sn] ?? (D[sn] = sn / 60 + ":" + (sn % 60).ToString("00")); }

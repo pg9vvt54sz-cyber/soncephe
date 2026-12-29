@@ -51,6 +51,16 @@ namespace SonCephe.Web.Arayuz
 
         HavaHucumu hucum; float hucumT = -999; public bool HucumVar(out HavaHucumu h, out float gecen) { h = hucum; gecen = hucum != null ? hucum.GecenSn + Zaman - hucumT : 0; return hucum != null; }
 
+        // ---------------------------------------------------------------- göstergelerin ortak hesapları
+        /// <summary>Mini haritanın yarı genişliği (m); 0: haritanın tamamı (rota.js menzil, game.js 1806).</summary>
+        public float MiniMenzil() { if (Arena) return Ambar ? 24 : 36; if (Ucakta || M != null && M.Faz == "bekle" || D.konum.z > 5000) return 0; return Ucus ? Mathf.Min(460, 95 + Mathf.Max(0, D.atlayis.irtifa) * 1.1f) : 85; }
+        static readonly string[] iki = new string[3600]; /// <summary>sn → "04:05".</summary>
+        public string IkiHaneli(int sn) { if (sn < 0) sn = 0; if (sn >= 3600) return sn / 60 + ":" + (sn % 60).ToString("00"); return iki[sn] ?? (iki[sn] = (sn / 60).ToString("00") + ":" + (sn % 60).ToString("00")); }
+        public int GorulenOldurme { get { if (Izle && IzlenenKisi >= 0 && M != null) { var u = M.Uye(IzlenenKisi); return u != null ? u.Oldurme : IzlenenOldurme; } return D.oldurme; } }
+        internal int IzlenenOldurme;
+        public bool AyniAracta(int no) { if (!Aracta || M == null) return false; var k = M.AnlikKisi(no); return k != null && k.Arac == D.arac.no; }
+        readonly Dictionary<int, float> yardim = new Dictionary<int, float>(); public bool YardimIstedi(int no) => yardim.TryGetValue(no, out float t) && Zaman - t < 8;
+
         // ---------------------------------------------------------------- malzeme ve silah
         static readonly string[] SaglikSira = { "bandaj", "med", "enerji" }, BombaSira = { "nade", "sis" };
         /// <summary>Çantadaki adet; bomba ve sis yuvası durumdan okunur.</summary>
