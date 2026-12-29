@@ -87,7 +87,9 @@ namespace SonCephe.Web.Ag
         /// <summary>Uçağın görünümü (kartın sahibi en çok ödül alan oyuncu); yoksa null.</summary>
         public Dictionary<string, object> UcakKarti;
         internal JsonDeger Ham;
-        public const double AtlamaSn = 6, UcusHizi = 58, Irtifa = 1500; // web/giris.js ATLA, HIZ, IRTIFA
+        public const double AtlamaSn = 6, Irtifa = 1500; // web/giris.js ATLA, IRTIFA
+        /// <summary>Uçağın hızı (m/sn) haritaya göredir (web/haritalar.js ucak, sunucu/buyukharita.js hiz): Karayel Adası 92, ötekiler 58.</summary>
+        public double UcusHizi = 58;
 
         /// <param name="sn">Uçağa binildiğinden beri geçen saniye.</param>
         public Vector3 UcakYeri(double sn)
@@ -488,7 +490,7 @@ namespace SonCephe.Web.Ag
                 MacNo = mi, Harita = m["hr"].Metin(), Mod = m["mod"].Metin(), Faz = m["faz"].Metin(), TakimBoyu = m["boy"].Tam(4), Ben = m["ben"].Tam(), Takim = m["tk"].Tam(), TakimNo = m["no"].Tam(1), Tohum = unchecked((uint)m["tohum"].Uzun()),
                 BeklemeSn = m["bek"].Sayi(40), Baslangic = m["t0"].Sayi(), SunucuSaati = m["sn"].Sayi(), YerdeDogma = m["yd"].Evet, Yerim = MacCevir.Yer(m["yer"][0].Sayi(), 0, m["yer"][1].Sayi()),
                 Kapilar = MacDegisen.Coz(m["kp"]), Camlar = MacDegisen.Coz(m["cm"]), Izlenen = m["sey"].Metin(null),
-                Giris = new MacGiris { BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object> }
+                Giris = new MacGiris { UcusHizi = m["hr"].Esit("ada") ? 92 : 58, BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object> }
             };
             foreach (var k in m["kisi"]) o.Kisiler.Add(MacKisi.Coz(k));
             if (m["arac"].Var) o.Savas = SavasBilgisi.Coz(m);
