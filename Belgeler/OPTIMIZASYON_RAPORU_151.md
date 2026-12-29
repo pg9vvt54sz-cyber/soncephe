@@ -15,7 +15,7 @@ Grafik kalitesi, çözünürlük, doku, görüş mesafesi, gölge, efekt, menü,
 - "Oyun işi", kare başına JavaScript süresidir. "Çöp", kare başına atılan geçici bellektir (Unity'deki GC Alloc karşılığı).
 - GPU süresi, gerçek telefonda FPS, ısınma ve pil: **Test edilmedi.**
 - 30 dakikalık oyunda haritaya giriş dakikaları (yükleme perdesi) ayrı tutuldu; tabloda yalnız oyun dakikaları var.
-- 30 dakikalık oyun bomba, tank ve havan düzeltmelerinden önceki kodla koştu. Düzeltmelerden sonra aynı harita sırası kısa sürelerle yeniden koşuldu: sürüyor, sonucu eklenecek
+- 30 dakikalık oyun bomba, tank ve havan düzeltmelerinden önceki kodla koştu. Düzeltmelerden sonra aynı harita sırası kısa sürelerle yeniden koşuldu: 9 giriş, 4,9 dakika, 0 hata
 
 ## Önce / sonra özeti
 

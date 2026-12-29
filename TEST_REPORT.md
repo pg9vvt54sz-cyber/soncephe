@@ -6,7 +6,7 @@ Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testleri
 
 | Sınama | Sonuç |
 |---|---|
-| Aynı oturumda haritadan haritaya (`v151/sira151`, 9 giriş, her harita en az iki kez) | sürüyor, sonucu eklenecek |
+| Aynı oturumda haritadan haritaya (`v151/sira151`, 9 giriş, her harita en az iki kez) | 9 giriş, 4,9 dakika, 0 hata |
 | Çanakkale'ye ikinci giriş ve bombalı saldırı (`v151/tekrar151`) | yarıda kalan kare 0 |
 | Havan ve obüs (`v151/havan151`) | 7/7, eski sürümle aynı |
 | Kutu, zemin, itme, ışın (`v151/kutu151`) | eski sürümle 0 fark |
