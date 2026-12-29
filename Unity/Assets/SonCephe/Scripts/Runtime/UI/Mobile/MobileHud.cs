@@ -117,7 +117,9 @@ namespace SonCephe.UI.Mobile
                 es.AddComponent<StandaloneInputModule>();
 #endif
             }
-            Input.multiTouchEnabled = true;
+#if ENABLE_LEGACY_INPUT_MANAGER
+            Input.multiTouchEnabled = true;   // yalnız yeni girdi sistemi açıkken bu sınıf istisna atar
+#endif
             SCInput.CursorLookEnabled = false;
             Build();
             VehicleInteractor.LocalEntered += OnEntered;

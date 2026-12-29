@@ -72,9 +72,11 @@ namespace SonCephe.EditorTools
             Prefablar(r);
             Karakterler(r);
             Sahneler(r);
+            EditorUtility.UnloadUnusedAssetsImmediate();
             var web = new List<string>();
             SCWebKurulum.Denetle(web);
             foreach (var x in web) r.sorun.Add(x);
+            EditorUtility.UnloadUnusedAssetsImmediate();
             return r;
         }
 
@@ -97,6 +99,11 @@ namespace SonCephe.EditorTools
             if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64) r.S(PS + "/ProjectSettings.asset", "Android", "hedef mimari ARM64 değil");
             if (!PlayerSettings.GetGraphicsAPIs(BuildTarget.Android).Contains(GraphicsDeviceType.Vulkan)) r.S(PS + "/ProjectSettings.asset", "Android", "Vulkan listede yok");
             if (!PlayerSettings.GetGraphicsAPIs(BuildTarget.iOS).Contains(GraphicsDeviceType.Metal)) r.S(PS + "/ProjectSettings.asset", "iOS", "Metal listede yok");
+
+            if (PlayerSettings.stripUnusedMeshComponents) r.S(PS + "/ProjectSettings.asset", null, "Optimize Mesh Data açık: malzemesi oyunda değişen silah ve araçların desen verisi atılır");
+            // içerik paketlerinde sahne yoktur: Automatic'te sis varyantları paketten atılır
+            var gs = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath(PS + "/GraphicsSettings.asset")[0]); var sis = gs.FindProperty("m_FogStripping"); var dogrusal = gs.FindProperty("m_FogKeepLinear");
+            if (sis == null || dogrusal == null || sis.intValue != 1 || !dogrusal.boolValue) r.S(PS + "/GraphicsSettings.asset", null, "sis varyantları Custom + Linear değil: haritada sis görünmez");
 
             const string BS = PS + "/EditorBuildSettings.asset";
             var sahneler = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
