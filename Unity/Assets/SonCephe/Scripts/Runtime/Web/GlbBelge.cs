@@ -56,8 +56,20 @@ namespace SonCephe.Web
         public float[] Ondalik(int no, out int bilesen)
         {
             Yer(no, out int o, out int n, out bilesen, out int ct, out int adim);
-            if (ct != 5126) throw new FormatException("ondalık veri bekleniyordu (" + ct + ")");
             var d = new float[n * bilesen];
+            if (ct != 5126)
+            {
+                // sıkı yazım: normalize edilmiş kısa tam sayı (glTF kuralı)
+                if (!SCJson.B(SCJson.Get(Oge("accessors", no), "normalized"))) throw new FormatException("ondalık veri bekleniyordu (" + ct + ")");
+                for (int i = 0; i < n; i++)
+                    for (int c = 0; c < bilesen; c++)
+                    {
+                        int p = o + i * adim;
+                        d[i * bilesen + c] = ct == 5121 ? _b[p + c] / 255f : ct == 5123 ? BitConverter.ToUInt16(_b, p + c * 2) / 65535f
+                            : ct == 5120 ? Math.Max(-1f, (sbyte)_b[p + c] / 127f) : ct == 5122 ? Math.Max(-1f, BitConverter.ToInt16(_b, p + c * 2) / 32767f) : throw new FormatException("bilinmeyen sayı türü " + ct);
+                    }
+                return d;
+            }
             if (adim == bilesen * 4) Buffer.BlockCopy(_b, o, d, 0, d.Length * 4);
             else for (int i = 0; i < n; i++) Buffer.BlockCopy(_b, o + i * adim, d, i * bilesen * 4, bilesen * 4);
             return d;
