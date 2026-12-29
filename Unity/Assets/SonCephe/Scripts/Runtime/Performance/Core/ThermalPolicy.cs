@@ -21,7 +21,7 @@ namespace SonCephe.Performance
             public static Settings Default => new Settings
             {
                 riseReadings = 2, recoverSeconds = 45f,
-                warmScaleCut = 0.05f, seriousScaleCut = 0.1f, criticalScaleCut = 0.2f,
+                warmScaleCut = 0f, seriousScaleCut = 0.08f, criticalScaleCut = 0.15f,
                 warmDrop = 0, seriousDrop = 1, criticalDrop = 3,
             };
         }

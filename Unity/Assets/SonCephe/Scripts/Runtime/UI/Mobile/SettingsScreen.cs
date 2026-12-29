@@ -88,11 +88,15 @@ namespace SonCephe.UI.Mobile
                     Note(SystemInfo.supportsGyroscope ? "Cihazınızda jiroskop var." : "Bu cihazda jiroskop algılanmadı.");
                     break;
                 case 2:
-                    Choice("Grafik", GraphicsManager.LevelNames, () => (int)GraphicsManager.Level, v => GraphicsManager.Level = (GraphicsLevel)v);
+                    Choice("Grafik", GraphicsManager.Secenekler, () => GraphicsManager.SecenekNo, GraphicsManager.SecenekSec);
                     var fps = GraphicsManager.FpsOptions();
                     var labels = fps.ConvertAll(f => f + " FPS").ToArray();
                     Choice("Kare hızı", labels, () => Mathf.Max(0, fps.IndexOf(GraphicsManager.Fps)), v => GraphicsManager.Fps = fps[v]);
                     Note("Yalnızca ekranınızın desteklediği kare hızları gösterilir. Önerilen grafik: " + GraphicsManager.LevelName(GraphicsManager.Recommended()));
+                    Note("120 FPS'te en çok Dengeli, 90 FPS'te en çok HD kullanılır; seçiminiz saklanır, kare hızı düşürülünce geri gelir.");
+                    Choice("Renk stili", Web.Performans.RenkYonetici.StilAdlari, () => Web.Performans.RenkYonetici.StilNo, v => Web.Performans.RenkYonetici.StilNo = v);
+                    Row("Parlaklık", 0.6f, 1.6f, () => Web.Performans.RenkYonetici.Parlaklik, v => Web.Performans.RenkYonetici.Parlaklik = v);
+                    Toggle("Çözünürlük hiç düşmesin (telefon ısınsa bile)", () => GraphicsManager.NetGoruntu, v => GraphicsManager.NetGoruntu = v);
                     Toggle("Otomatik grafik ayarı (ilk açılışta)", () => GraphicsManager.Auto, v => GraphicsManager.Auto = v);
                     Row("Görüş açısı (FOV)", 70f, 103f, () => SCSettings.FieldOfView, v => SCSettings.FieldOfView = v);
                     Row("Üçüncü şahıs kamera uzaklığı", 0.7f, 1.6f, () => SCSettings.TppDistance, v => SCSettings.TppDistance = v);
