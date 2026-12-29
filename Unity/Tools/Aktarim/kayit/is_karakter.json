@@ -569,7 +569,7 @@
    ]
   },
   "askilar|Can|true": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Can.glb",
     "Aksesuar/canta_firavun1.glb",
@@ -580,46 +580,46 @@
    ]
   },
   "askilar|Elif|false": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Elif.glb"
    ]
   },
   "askilar|Ali|false": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Ali.glb"
    ]
   },
   "askilar|Askim|false": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Askim.glb"
    ]
   },
   "askilar|Ahu|false": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Ahu.glb"
    ]
   },
   "askilar|Aysun|false": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Aysun.glb"
    ]
   },
   "askilar|Kumru|false": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aski_Kumru.glb"
    ]
   },
   "parasut": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/parasut.glb",
-    "Dokular/6f123c78d1248163_Renk.jpg",
+    "Dokular/ccb9f2679536be9d_Renk.jpg",
     "KarakterDoku/parasut_bayrak_Renk.jpg",
     "KarakterDoku/parasut_haki_Renk.jpg",
     "KarakterDoku/parasut_kelebek_Renk.jpg",
@@ -684,7 +684,7 @@
    "c": []
   },
   "firavunIsik": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/firavun_isik.glb",
     "Dokular/a8dc4af2020ca3d6_Renk.png"
