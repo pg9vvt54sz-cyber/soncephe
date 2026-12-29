@@ -90,7 +90,7 @@ namespace SonCephe.Web.Oyun
         }
         void LateUpdate()
         {
-            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; IzlemeKare(dt);
+            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; IzlemeKare(dt); if (_kalkan != null) _kalkan.Kare(dt);
         }
     }
 }

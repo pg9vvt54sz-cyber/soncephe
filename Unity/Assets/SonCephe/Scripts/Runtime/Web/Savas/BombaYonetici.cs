@@ -47,7 +47,7 @@ namespace SonCephe.Web.Savas
         {
             for (int i = _l.Count - 1; i >= 0; i--)
             {
-                var b = _l[i]; float h = b.v.magnitude; b.don.x += dt * h * .9f; b.don.z += dt * h * .4f; if (BombaMotoru.Kare(ref b.p, ref b.v, dt, SavasDunyasi.Aktif)) SesCalar.Cal("bomba_sekme", b.p, .6f);
+                var b = _l[i]; float h = b.v.magnitude; b.don.x += dt * h * .9f; b.don.z += dt * h * .4f; if (BombaMotoru.Kare(ref b.p, ref b.v, dt, SavasDunyasi.Aktif)) SesCalar.Cal("bomba_sekme", b.p, .6f); if (SavasDunyasi.BombaSek != null) SavasDunyasi.BombaSek(ref b.p, ref b.v);
                 if (b.g != null) b.g.transform.SetPositionAndRotation(b.p, Quaternion.Euler(b.don.x * Mathf.Rad2Deg, 0f, -b.don.z * Mathf.Rad2Deg));
                 if ((b.t -= dt) > 0f) continue;
                 b.bitti = true; _l.RemoveAt(i); Geri(b.g, b.sis); b.g = null; if (Bitti != null) Bitti(b.p, b.sis, b.atan, b.yerel);

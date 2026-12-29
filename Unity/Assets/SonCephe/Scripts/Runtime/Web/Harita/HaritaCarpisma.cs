@@ -161,8 +161,8 @@ namespace SonCephe.Web.Harita
             if (m == l) x = x0 - r; else if (m == o) x = x1 + r; else if (m == t) z = z0 - r; else z = z1 + r;
         }
 
-        /// <summary>Dairesel itme (it / collide). boy: duruşa göre gövde yüksekliği; citten: bot gibi çitin içinden geçer (sunucu davranışı).</summary>
-        public void It(ref double x, ref double z, double r, double y, double boy = 1.6, bool citten = false)
+        /// <summary>Dairesel itme (it / collide). boy: duruşa göre gövde yüksekliği; citten: bot gibi çitin içinden geçer (sunucu davranışı). arac: 0 yaya, 1 araç (siperin üstünden geçer), 2 ağır araç (dikenli teli de ezer).</summary>
+        public void It(ref double x, ref double z, double r, double y, double boy = 1.6, bool citten = false, int arac = 0)
         {
             double ix = x, iz = z;   // büyük haritada hücreler ilk konumdan, küçükte itilen konumdan seçilir (buyukharita.js yakinda / harita.js it)
             for (int b = Hz(z - r); b <= Hz((Buyuk ? iz : z) + r); b++) for (int a = Hx((Buyuk ? ix : x) - r); a <= Hx((Buyuk ? ix : x) + r); a++)
@@ -175,7 +175,7 @@ namespace SonCephe.Web.Harita
                 }
                 var L = Ek(a, b); if (L != null) for (int n = 0; n < L.Count; n++) { var k = L[n]; if (k.Acik && !k.YalnizMermi && y <= k.H - .3 && y + boy >= k.Y0) Itis(ref x, ref z, r, k.X0, k.X1, k.Z0, k.Z1); }
             }
-            if (Buyuk && Arazi.Siper != null) { Arazi.Siper.It(ref x, ref z, r, y); Arazi.Siper.EngelIt(ref x, ref z, r, y); }
+            if (Buyuk && Arazi.Siper != null) { if (arac > 0) Arazi.Siper.ItArac(ref x, ref z, r, y); else Arazi.Siper.It(ref x, ref z, r, y); Arazi.Siper.EngelIt(ref x, ref z, r, y, arac == 2); }
             x = WebSayi.Kis(x, -X + 1, X - 1); z = WebSayi.Kis(z, -Z + 1, Z - 1);
         }
 
