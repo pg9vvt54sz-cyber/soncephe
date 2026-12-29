@@ -61,6 +61,7 @@ namespace SonCephe.Web.Arayuz
     {
         partial void BaglanOdul(AgIstemci a)
         {
+            BaglanRutbe(a);
             string Paket(int i) => i >= 0 && i < a.Uc.Paketler.Length ? Kit.Sayi(a.Uc.Paketler[i].Uc + a.Uc.Paketler[i].Hediye) + " UC" : "UC";
             a.Uc.Degisti += () => { if (a == Istemci) Duyur(Konu.Cuzdan); };
             a.Uc.TalepSonuclandi += (ok, i) => { if (a != Istemci) return; Y.Uyari(ok ? Paket(i) + " hesabına yüklendi" : Paket(i) + " talebin onaylanmadı"); Duyur(Konu.Cuzdan); var e = Y.Bul<UcEkrani>(); if (e != null) e.Acildi(); };
