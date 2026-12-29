@@ -117,14 +117,14 @@ Kaynak: `canta` `esya3d` `enerji` `ganimet` `yerde` `iyisec` `drop` `malzeme52`
 
 ## 7. Araçlar
 
-- [ ] Binek (A4): Toros, Alevli, Buzlu, Ay Yıldız ve Galaksi Toros, Mavi Cabrio, Turuncu Roadster, Mavi Hatch, Kızıl GT, Pembe Kraliçe Cabrio (RP 75).
-- [ ] Taksi, Klasik Taksi, Lüks Taksi, UAZ (A4). Motosiklet, Şahin Yarış, Kafe Klasik, Dağ Krosu (A4).
-- [~] Zırhlı araç, Çöl Tankı (dönen kule, top) (A4). Unity'de yalnız zırhlı araç var.
-- [ ] Siper Tankı ve Taramalı Siper Tankı (A5).
-- [~] Askerî kamyon (kasasında 6 kişi), helikopter, küçük uçak (A5); [ ] savaş uçağı: sınırsız bomba ve bomba kamerası (A5).
-- [~] Sürüş (A4): dört teker ayrı basar, devrilmez, alçak taşın üstünden geçer; [ ] turbo izi ve rüzgâr, otomatik gaz, korna, lastik patlatma, yakıt, çarpma hasarı, alevsiz gri enkaz.
+- [~] Binek (A4): Toros, Alevli, Buzlu, Ay Yıldız ve Galaksi Toros, Mavi Cabrio, Turuncu Roadster, Mavi Hatch, Kızıl GT, Pembe Kraliçe Cabrio (RP 75).
+- [~] Taksi, Klasik Taksi, Lüks Taksi, UAZ (A4). Motosiklet, Şahin Yarış, Kafe Klasik, Dağ Krosu (A4).
+- [~] Zırhlı araç, Çöl Tankı (dönen kule, top) (A4).
+- [~] Siper Tankı ve Taramalı Siper Tankı (A5).
+- [~] Askerî kamyon (kasasında 6 kişi), helikopter, küçük uçak (A5); [~] savaş uçağı: sınırsız bomba ve bomba kamerası (A5).
+- [~] Sürüş (A4): dört teker ayrı basar, devrilmez, alçak taşın üstünden geçer; [~] turbo izi ve rüzgâr, otomatik gaz, korna, lastik patlatma, yakıt, çarpma hasarı, alevsiz gri enkaz.
 - [~] Koltuklar, sarkıp ateş etme, araçta iyileşme, sürücü ve yolcu oturuşu (A4).
-- [ ] Araca özel kokpit, camlar, helikopter ve uçak kokpiti (A4).
+- [~] Araca özel kokpit, camlar, helikopter ve uçak kokpiti (A4).
 - [ ] Maçta görünüm değiştirme ve garaj (A4, A6).
 
 Kaynak: `arac` `aracsec` `arabacam` `kokpit` `kokpit51` `turboiz` `takla145` `motorses` `top51` `hava51` `tank52` `tarama83` `arac56` `rparac` `garaj`
@@ -149,27 +149,27 @@ Kaynak: `haritalar` `ambar` `ambarplan` `arena` `arenaplan` `arenaui` `egitim` `
 
 ## 9. Maç akışı ve ağ
 
-- [ ] Mevcut sunucuya giriş ve maç protokolü (A3). Önce ayrı test sunucusunda; canlı sunucuya bağlanılmaz.
+- [~] Mevcut sunucuya giriş ve maç protokolü (A3). Önce ayrı test sunucusunda; canlı sunucuya bağlanılmaz.
   - Ayrı geliştirme sunucusu hazır: `node sunucu/gelistirme.js` (kendi veri klasörü, RP sezonu açık). Canlı kurulumun içinde ve canlı veriyle açılmaz.
-- [ ] Hesap: kayıt, giriş, oturum, kurtarma kodu (A3).
-- [ ] Eşleşme (A3): tekli, ikili, 4'lü; 1. ve 3. şahıs ayrı; otomatik takım; süren maça katılma; maça ve takıma geri dönme.
-- [ ] Bekleme alanı, uçak (5 desen, rota çizgisi, rütbe kartı, ATLA), takip et ve devret (A5). Unity'de çevrimdışı uçak ve atlayış var.
-- [ ] Daralan güvenli bölge, kırmızı bölge (A5).
-- [ ] Bayılma, kaldırma, yardım isteme, duruma göre eleme (A3).
+- [~] Hesap: kayıt, giriş, oturum, kurtarma kodu (A3).
+- [~] Eşleşme (A3): tekli, ikili, 4'lü; 1. ve 3. şahıs ayrı; otomatik takım; süren maça katılma; maça ve takıma geri dönme.
+- [~] Bekleme alanı, uçak (5 desen, rota çizgisi, rütbe kartı, ATLA), takip et ve devret (A5).
+- [~] Daralan güvenli bölge, kırmızı bölge (A5).
+- [~] Bayılma, kaldırma, yardım isteme, duruma göre eleme (A3).
 - [~] Botlar (A3): çevrim içinde sunucudakiler; siper, tünel, kat ve engel yolları sunucudadır.
-- [ ] İzleme (A6): önce takım, sonra bizi bitiren takım; arkadaşın maçını izleme; beni izleyenler.
-- [ ] Zafer töreni, maç sonu sayfası (A6).
-- [ ] Karşı oyuncuların akıcı oynatılması, kesintide yeniden bağlanma (A3).
-- [ ] Sesli konuşma: kendi LiveKit sunucusu, takım ve maç odaları (A6).
+- [~] İzleme (A6): önce takım, sonra bizi bitiren takım; arkadaşın maçını izleme; beni izleyenler.
+- [~] Zafer töreni, maç sonu sayfası (A6).
+- [~] Karşı oyuncuların akıcı oynatılması, kesintide yeniden bağlanma (A3).
+- [~] Sesli konuşma: kendi LiveKit sunucusu, takım ve maç odaları (A6).
 
 Kaynak: `game` `config` `kapi` `net-vps` `ws-isci` `ara` `mac` `takim` `takip` `giris` `ucakui` `rota` `bolge` `bolgeciz` `kirmizi` `izle121` `zafer55` `sonuc57` `sohbet` `ses` `sesag` `izin`
 
 ## 10. Arayüz
 
 - [~] Dokunmatik düğmeler, çoklu dokunma, HUD düzenleyici, 5 parmak (A2 temel, A6 tamamı).
-- [~] Pusula, yuvarlak mini harita, ses yönleri, işaretler; [ ] sağ yarıda büyük harita (A6).
-- [ ] Takım kartları (4 renk), "Düşman" işareti ve metre yazısı (A6).
-- [ ] Maç içi mesaj, lobi yazışması (Global, özel), engelleme (A6).
+- [~] Pusula, yuvarlak mini harita, ses yönleri, işaretler; [~] sağ yarıda büyük harita (A6).
+- [~] Takım kartları (4 renk), "Düşman" işareti ve metre yazısı (A6).
+- [~] Maç içi mesaj, lobi yazışması (Global, özel), engelleme (A6).
 - [~] Lobi: karakter, takım, harita kartı, BAŞLAT; [ ] isim kutuları, HAZIR OL, Fatih girişi, sürüklenen indirme düğmesi (A6).
 - [ ] Harita sayfası, özel oda (numara, şifre, yer seçme, devretme) (A6).
 - [ ] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).

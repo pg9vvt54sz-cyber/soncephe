@@ -19,8 +19,9 @@ namespace SonCephe.Web.Oyun
     /// <summary>Duruma göre çıkan düğme: kapı, bin, in, kaldır, tırman, kapıyı kapat, topa geç…</summary>
     public struct EylemDugmesi { public string id, yazi, simge; }
     public struct IslemCubugu { public string yazi; public float gecen, sure; public bool Acik => sure > 0; }
-    public struct OldurmeSatiri { public string olduren, olen, silah, desen; public bool kafadan, bayiltma, benOldurdum, benOldum, takimdan; public int metre; }
-    public struct IsabetBilgisi { public float hasar; public bool kafadan, oldurdu, bayiltti; public Vector3 konum; }
+    public struct OldurmeSatiri { public string olduren, olen, silah, desen; /// <summary>tur: mermi, patlama, arac, bicak… (mac.js 'ol' iletisi) · ulke: iki harfli kod · sayi: benim toplam öldürmem.</summary>
+        public string tur, oldurenUlke, olenUlke; public int sayi; public bool kafadan, bayiltma, benOldurdum, benOldum, takimdan; public int metre; }
+    public struct IsabetBilgisi { public float hasar; public bool kafadan, oldurdu, bayiltti; public Vector3 konum; /* öldüren desenin rengi (işaretin ışıması); saydamsa yok */ public Color32 renk; }
     public struct SesIzi { public string tur; public Vector3 konum; public float siddet; }
     public sealed class AracGostergesi
     {
@@ -29,6 +30,8 @@ namespace SonCephe.Web.Oyun
         public bool Acik => no >= 0;
         /// <summary>tur: motor, araba, tank, helikopter, ucak… (web T.tip) · gorunum: araç görünümünün kimliği · koltukSayisi: koltuk noktaları.</summary>
         public string tur = "", gorunum = ""; public int koltukSayisi = 1, bombaSayisi;
+        /// <summary>Tekerlerin yeri: x web'in yanı, y ileri (patlakLastik bitleri bu sıradadır) · gaz: pilotun gazı 0-1.</summary>
+        public Vector2[] tekerler = System.Array.Empty<Vector2>(); public float gaz;
         /// <summary>kilitli: bu koltuktan silah kullanılmaz · jet: bomba düğmesi çıkar · siper: üstü kapalı koltuk (nişan düğmesi topla birlikte görünür) · makineliVar: taramalıya geçilebilir · otoHiz: gaz kilitli · muhimmatVar: helikopter/uçak düğmeleri.</summary>
         public bool kilitli, jet, siper, makineliVar, otoHiz;
     }
@@ -49,10 +52,12 @@ namespace SonCephe.Web.Oyun
         public bool ucakta, dususte, parasutte, atlayabilir; public float irtifa, hizKmS; public int ucaktakiler;
         /// <summary>Paraşüt açılabilir (AÇ düğmesi) · acilSn: kendiliğinden açılmasına kalan, -1: yok · enCokIrtifa: göstergenin tepesi · kapiSn: atlama kapısının açılmasına kalan.</summary>
         public bool acilabilir; public float acilSn, enCokIrtifa, kapiSn, dususHizi;
-        /// <summary>Uçağın yolu (dünya x, z), anlık yeri ve yönü.</summary>
-        public bool rotaVar; public Vector2 rotaBas, rotaSon, ucak; public float ucakYon;
+        /// <summary>Uçağın yolu (dünya x, z), anlık yeri ve yönü. ucakVar: uçak hâlâ havada (haritada çizilir).</summary>
+        public bool rotaVar, ucakVar; public Vector2 rotaBas, rotaSon, ucak; public float ucakYon;
         /// <summary>Takımdan izlenen (birlikte atlanan) kişi; -1: yok.</summary>
         public int takipEdilen;
+        /// <summary>beklemeSn: uçağa binmeye kalan (bekleme alanında; öteki hâllerde 0) · otoSn: uçaktan kendiliğinden atılmaya kalan · ucakKarti: kuyruk kartı çizilebilir (kamera yerleşti), yeri kartYeri.</summary>
+        public float beklemeSn, otoSn; public bool ucakKarti; public Vector3 kartYeri, numaraYeri; public int ucakDeseni;
     }
     public struct BolgeGostergesi { public Vector2 merkez, sonrakiMerkez; public float yaricap, sonrakiYaricap, kalanSn, hasar; public int asama; public bool daraliyor, disarida, var; }
 
