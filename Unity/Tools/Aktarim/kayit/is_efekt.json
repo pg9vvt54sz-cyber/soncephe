@@ -1,0 +1,16 @@
+{
+ "is": {
+  "efekt/sis": {
+   "o": "53e888e8fa99b813",
+   "c": [
+    "Efekt/Sis_Bulut.png"
+   ]
+  },
+  "efekt/isik": {
+   "o": "28c51f1a8e8cb2f0",
+   "c": [
+    "Veri/sandik_isik.json"
+   ]
+  }
+ }
+}

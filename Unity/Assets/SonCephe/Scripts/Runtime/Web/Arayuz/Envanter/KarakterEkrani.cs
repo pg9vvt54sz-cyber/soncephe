@@ -7,7 +7,7 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Karakter seçimi (web/sayfalar.js karakter): Can ve Elif herkese açıktır, kişisel karakteri yalnız sahibi görür.</summary>
     public sealed class KarakterEkrani : Sayfa
     {
-        public override Konu Konular => Konu.Hesap; IVitrinSahne V => O.Uygulama.Vitrin;
+        public override Konu Konular => Konu.Hesap; IVitrinSahne V => O.Vitrin;
         public override void Acildi() { if (V != null) V.Bakis("char", false); }
         public override void Kapandi() { if (V == null) return; var e = Y.Bul<EnvanterEkrani>(); if (e != null && e != (Ekran)this) e.Dondu(); else V.Bakis(null, false); }
         public override Dugum Ciz()
