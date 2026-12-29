@@ -78,7 +78,15 @@ namespace SonCephe.Combat
             Build();
         }
 
-        void OnDestroy() { if (s_Instance == this) s_Instance = null; }
+        void OnDestroy()
+        {
+            if (s_Instance == this) s_Instance = null;
+            foreach (var o in m_Uretilen) if (o != null) Destroy(o);   // sahneyle birlikte silinmeyen kodla üretilmiş doku/malzeme/ağ
+            m_Uretilen.Clear();
+        }
+
+        readonly List<Object> m_Uretilen = new List<Object>();
+        T Uretilen<T>(T o) where T : Object { m_Uretilen.Add(o); return o; }
 
         // ---------------------------------------------------------------- kurulum
         /// <summary>URP Particles/Unlit saydam (ya da toplamalı) malzeme.</summary>
@@ -101,8 +109,11 @@ namespace SonCephe.Combat
             return m;
         }
 
-        /// <summary>Yumuşak nokta (parçacık) veya mermi deliği dokusu üretir. Editör kurulumu PNG olarak kaydeder.</summary>
-        public static Texture2D SoftDot(bool hole)
+        /// <summary>
+        /// Yumuşak nokta (parçacık) veya mermi deliği dokusu üretir. okunabilir: CPU'daki piksel kopyası korunur; editör kurulumu
+        /// PNG'ye çevireceği için ister. Oyunda kopya silinir (yalnız GPU belleği kullanılır).
+        /// </summary>
+        public static Texture2D SoftDot(bool hole, bool okunabilir = false)
         {
             const int N = 64;
             var t = new Texture2D(N, N, TextureFormat.RGBA32, false) { name = hole ? "SC_MermiDeligi" : "SC_YumusakNokta", wrapMode = TextureWrapMode.Clamp };
@@ -123,7 +134,7 @@ namespace SonCephe.Combat
                     else px[y * N + x] = new Color32(255, 255, 255, (byte)(255 * a * a));
                 }
             t.SetPixels32(px);
-            t.Apply(false, true);
+            t.Apply(false, !okunabilir);
             return t;
         }
 
@@ -131,10 +142,14 @@ namespace SonCephe.Combat
         {
             if (m_Built) return;
             m_Built = true;
-            var dot = SoftDot(false);
-            if (tracerMaterial == null) tracerMaterial = MakeMat(dot, true, Color.white);
-            if (particleMaterial == null) particleMaterial = MakeMat(dot, false, Color.white);
-            if (decalMaterial == null) decalMaterial = MakeMat(SoftDot(true), false, Color.white);
+            // doku yalnız malzemesi atanmamışsa üretilir (kurulum malzemeleri diskten bağlar)
+            if (tracerMaterial == null || particleMaterial == null)
+            {
+                var dot = Uretilen(SoftDot(false));
+                if (tracerMaterial == null) tracerMaterial = Uretilen(MakeMat(dot, true, Color.white));
+                if (particleMaterial == null) particleMaterial = Uretilen(MakeMat(dot, false, Color.white));
+            }
+            if (decalMaterial == null) decalMaterial = Uretilen(MakeMat(Uretilen(SoftDot(true)), false, Color.white));
 
             // mermi izleri
             m_Tracers = new TracerState[tracerCount];
@@ -154,7 +169,7 @@ namespace SonCephe.Combat
             }
 
             // mermi delikleri (tek quad ağı paylaşılır)
-            var quad = m_Quad = new Mesh { name = "SC_DecalQuad" };
+            var quad = m_Quad = Uretilen(new Mesh { name = "SC_DecalQuad" });
             quad.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) };
             quad.uv = new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 1), new Vector2(1, 1) };
             quad.triangles = new[] { 0, 2, 1, 2, 3, 1 };
