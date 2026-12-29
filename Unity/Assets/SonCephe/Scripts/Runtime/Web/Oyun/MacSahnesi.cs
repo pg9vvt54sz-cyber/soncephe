@@ -43,15 +43,15 @@ namespace SonCephe.Web.Oyun
         void Awake() { Aktif = this; }
 
         /// <summary>
-        /// Sahneyi kurar. a null: Eğitim. Dönen: null oldu, <see cref="Vazgecildi"/> bırakıldı, ötekiler oyuncuya gösterilecek hata yazısı. ilerle(yazı, 0–1) yükleme ekranı içindir.
+        /// Sahneyi kurar. egitim: sunucusuz Eğitim (a null olabilir). Dönen: null oldu, <see cref="Vazgecildi"/> bırakıldı, ötekiler oyuncuya gösterilecek hata yazısı. ilerle(yazı, 0–1) yükleme ekranı içindir.
         /// Kurulum yarıda kalırsa kurulanlar Kapat ile kaldırılır; yeniden denenebilir.
         /// </summary>
-        public async Task<string> Kur(AgIstemci a, KisiSecimi secim, Action<string, float> ilerle)
+        public async Task<string> Kur(AgIstemci a, bool egitimMi, KisiSecimi secim, Action<string, float> ilerle)
         {
             Kapat(); _kapandi = false; int is_ = ++_is; bool Iptal() => _kapandi || is_ != _is || this == null; void Yaz(string s, float o) { if (!Iptal() && ilerle != null) ilerle(s, o); }
             KareYonetici.Yukleniyor = true; string adi = "Harita"; try
             {
-                istemci = a; mac = a != null ? a.Mac : null; var b = mac != null ? mac.Baslangic : null; if (mac != null && b == null) return "Maç bilgisi gelmedi"; string ad = b != null ? b.Harita : EgitimHaritasi; Seyirci = b != null && !string.IsNullOrEmpty(b.Izlenen); KameraKur();
+                istemci = a; mac = a != null && !egitimMi ? a.Mac : null; var b = mac != null ? mac.Baslangic : null; if (b == null && !egitimMi) return "Maç bilgisi gelmedi. Lobiye dönüp tekrar dene."; string ad = b != null ? b.Harita : EgitimHaritasi; Seyirci = b != null && !string.IsNullOrEmpty(b.Izlenen); KameraKur();
                 await HaritaKatalog.Yukle(); if (Iptal()) return Vazgecildi; var bilgi = HaritaKatalog.Al(ad); if (bilgi == null) return "Bu harita oyunun bu sürümünde yok: " + ad; adi = bilgi.Ad; string yaz = adi + " yükleniyor…"; Yaz(yaz, .02f); RenkYonetici.Savas(bilgi.Buyuk, bilgi.Gunduz ? 1f : 0f);
                 var ses = SesCalar.Hazirla(); await Task.WhenAll(KarakterKatalog.Yukle(), SilahVeri.Yukle(), EsyaVeri.Yukle(), DesenVeri.Yukle(), TutusVeri.Yukle(), AracYonetici.Hazirla(), UcakAtlayis.Hazirla()); if (Iptal()) return Vazgecildi; if (KarakterKatalog.Hazir == null || !SilahVeri.Hazir || !EsyaVeri.Hazir) return "Oyun verisi açılamadı. Uygulamayı kapatıp yeniden aç."; Yaz(yaz, .08f);
 
