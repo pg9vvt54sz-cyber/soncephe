@@ -72,6 +72,9 @@ namespace SonCephe.EditorTools
             Prefablar(r);
             Karakterler(r);
             Sahneler(r);
+            var web = new List<string>();
+            SCWebKurulum.Denetle(web);
+            foreach (var x in web) r.sorun.Add(x);
             return r;
         }
 

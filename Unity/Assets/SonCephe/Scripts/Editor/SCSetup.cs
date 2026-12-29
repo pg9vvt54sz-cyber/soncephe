@@ -132,6 +132,8 @@ namespace SonCephe.EditorTools
                 Step("Prefablar", 0.7f);
                 foreach (var l in SCPrefabBuilder.BuildAll(anim)) log.AppendLine(l);
                 if (ali) SCAliMovementSetup.AfterControllerBuilt(false);
+                Step("Web içeriği", 0.8f);
+                SCWebKurulum.Hepsi(log);
                 Step("Test sahnesi", 0.85f);
                 SCSceneBuilder.Build();
                 log.AppendLine("Test sahnesi: " + SCPaths.TestScene);

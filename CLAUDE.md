@@ -13,7 +13,7 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 
 ## Unity geçişinde geçerli kurallar
 - Unity sürümü doğrulanana kadar canlı oyunun yerine geçirilmez.
-- İlk Unity derlemesi başarıyla bitmeden haritaların aktarımına başlanmaz. Sonraki adım: Ambar haritası, Ali, bir silah ve dokunmatik kontroller.
+- Kullanıcı 29.12.2026'da toplu aktarımı başlattı: 4. derlemenin sonucu beklenmeden bütün içerik ve sistemler aktarılır. Sıra ve durum: `Unity/Belgeler/ILERLEME.md`; kesilen iş oradan sürer.
 - iOS önceliklidir, Android derlemesi de doğrulanır.
 - Optimizasyon grafik kalitesi düşürülmeden yapılır.
 - Mevcut `.meta` GUID'leri, C#, FBX ve kaynak dosyaları korunur.
@@ -43,6 +43,7 @@ Android derlemesi #3 (29.12.2026) proje kurulumunda durdu; pre-export yöntemini
 - Unity dalı 149.0-2'den açıldı; 150.0-1 farkı (Buz Perisi, RP değişiklikleri, kol ve eldiven düzeltmeleri) listededir.
 
 ## Teknik notlar
+- Toplu aktarım: `Unity/Tools/Aktarim/BENIOKU.md`. Kaynak web sürümü `claude/oyun` dalındaki 150.0-1'dir (bu daldaki `web/` 149.0-2'dir).
 - Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
 - `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
