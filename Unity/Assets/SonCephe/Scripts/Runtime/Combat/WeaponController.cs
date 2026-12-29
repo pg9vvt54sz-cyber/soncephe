@@ -56,7 +56,7 @@ namespace SonCephe.Combat
                                 bool tracer, out Vector3 endPoint, out IDamageable damaged)
         {
             damaged = null;
-            AI.AINoise.Emit(muzzlePos, 130f, shooter);   // botlar ve zombiler atış sesini duyar
+            AI.AINoise.Emit(muzzlePos, 130f, shooter);   // botlar atış sesini duyar
             Transform ignore = shooter != null ? shooter.transform : null;
             bool hit = RaycastClosest(aimOrigin, aimDir, stats.maxRange, ignore, out var h);
             Vector3 target = hit ? h.point : aimOrigin + aimDir * stats.maxRange;

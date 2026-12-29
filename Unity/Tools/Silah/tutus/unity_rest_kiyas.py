@@ -3,7 +3,7 @@ import bpy, sys, json, numpy as np
 from mathutils import Vector
 d = json.load(open(sys.argv[sys.argv.index('--') + 1])); M = sys.argv[sys.argv.index('--') + 2]
 ESLE = {'Hand': ['Hand'], 'ThumbProximal': ['Thumb1', 'ThumbProximal'], 'ThumbIntermediate': ['Thumb2', 'ThumbIntermediate'], 'ThumbDistal': ['Thumb3', 'ThumbDistal']}
-for kar in ('Erkek', 'Askim', 'Tererist'):
+for kar in ('Erkek', 'Askim'):
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=f'{M}/{kar}.fbx')
     arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE'); ad = {b.name.lower().replace('_', '').replace('.', '').replace(' ', ''): b for b in arm.data.bones}
     P = {}; eksik = []

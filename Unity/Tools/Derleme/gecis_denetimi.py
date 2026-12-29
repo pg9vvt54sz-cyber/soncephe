@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Geçiş listesi web oyununu eksiksiz kapsıyor mu? Hiçbir dosyayı değiştirmez.
 Web ve sunucu kaynak dosyalarından Belgeler/GECIS_LISTESI.md'de `adı` geçmeyenleri ve listeden sonra çıkan web sürümlerini yazar.
-  git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py [dal]   (varsayılan: origin/claude/oyun)
+  git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py   (yeni çekilen FETCH_HEAD ile karşılaştırır; başka kayıt için adını ver)
 """
 import os, re, subprocess, sys
 KOK = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..'))
-DAL = sys.argv[1] if len(sys.argv) > 1 else 'origin/claude/oyun'
+DAL = sys.argv[1] if len(sys.argv) > 1 else "FETCH_HEAD"
 git = lambda *a: subprocess.run(['git', '-C', KOK, *a], check=True, capture_output=True, text=True).stdout
 liste = open(os.path.join(KOK, 'Unity/Belgeler/GECIS_LISTESI.md'), encoding='utf-8').read()
 bolum13 = liste.index('## 13. Sunucu'); son13 = liste.index('## 14.')

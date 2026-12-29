@@ -6,7 +6,7 @@ namespace SonCephe.Character
     /// <summary>
     /// CharacterMotor ve WeaponHolder durumunu Animator parametrelerine çevirir.
     /// Hareket parametreleri humanScale'e bölünür: blend tree pozisyonları klip hızlarıdır (AnimationClip.averageSpeed),
-    /// böylece Erkek, Aşkım ve Terörist aynı hızda yürürken ayakları kaymaz.
+    /// böylece Erkek, Aşkım ve botlar aynı hızda yürürken ayakları kaymaz.
     /// </summary>
     [DefaultExecutionOrder(10)]
     public class CharacterAnimatorDriver : MonoBehaviour

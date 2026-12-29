@@ -6,14 +6,13 @@ namespace SonCephe.Map
 {
     /// <summary>
     /// Harita bilgisi (editörde _harita_duzeni.json'dan üretilir): boyut, mini/tam harita dokuları, bölgeler,
-    /// bot devriye noktaları, zombi bölgeleri, araç doğma noktaları, yağma bölgeleri, helikopter pisti.
-    /// Oynanış sistemleri (botlar, zombiler, araçlar, yağma, HUD haritası) bu varlığı okur.
+    /// bot devriye noktaları, araç doğma noktaları, yağma bölgeleri, helikopter pisti.
+    /// Oynanış sistemleri (botlar, araçlar, yağma, HUD haritası) bu varlığı okur.
     /// </summary>
     [CreateAssetMenu(menuName = "Son Cephe/Harita Bilgisi")]
     public class MapInfoAsset : ScriptableObject
     {
         [Serializable] public class Zone { public string name; public string label; public Rect rect; public int lootQuality = 1; }
-        [Serializable] public class ZombieZone { public string name; public Vector3 center; public float radius; }
         [Serializable] public class VehicleSpawn { public string type; public Vector3 position; public float yaw; }
 
         public float worldSize = 2048f;
@@ -24,7 +23,6 @@ namespace SonCephe.Map
         public Texture2D mapTextureLabeled;
         public List<Zone> zones = new List<Zone>();
         public List<Vector3> botPatrol = new List<Vector3>();
-        public List<ZombieZone> zombieZones = new List<ZombieZone>();
         public List<VehicleSpawn> vehicleSpawns = new List<VehicleSpawn>();
         public Vector3 helipad;
         public List<Vector2> riverCenter = new List<Vector2>();

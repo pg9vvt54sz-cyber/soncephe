@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SonCephe.DebugTools
 {
     /// <summary>
-    /// Girişsiz karakter: test sahnesindeki yan yana dizilmiş karakterlerin (Erkek, Aşkım, Terörist, Zombi)
+    /// Girişsiz karakter: test sahnesindeki yan yana dizilmiş karakterlerin (Erkek, Aşkım)
     /// aynı komutları yerinde oynaması için. Retarget karşılaştırması bu sayede yapılır.
     /// </summary>
     public class CharacterPuppet : MonoBehaviour

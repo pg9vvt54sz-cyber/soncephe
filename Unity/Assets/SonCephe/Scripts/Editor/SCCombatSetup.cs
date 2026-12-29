@@ -20,7 +20,7 @@ namespace SonCephe.EditorTools
         {
             if (AssetDatabase.IsValidFolder(d)) return;
             Directory.CreateDirectory(d);
-            AssetDatabase.Refresh();
+            AssetDatabase.ImportAsset(d);   // yalnız yeni klasör; bütün projeyi tarayan Refresh gerekmez
         }
 
         static T GetOrAdd<T>(GameObject go) where T : Component
@@ -81,23 +81,20 @@ namespace SonCephe.EditorTools
             Texture2D Tex(string name, bool hole)
             {
                 string p = $"{FxDir}/{name}.png";
-                if (!File.Exists(p))
-                {
-                    var t = CombatEffects.SoftDot(hole);
-                    File.WriteAllBytes(p, t.EncodeToPNG());
-                    Object.DestroyImmediate(t);
-                    AssetDatabase.ImportAsset(p);
-                    var ti = (TextureImporter)AssetImporter.GetAtPath(p);
-                    ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.mipmapEnabled = true;
-                    ti.SaveAndReimport();
-                }
-                return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+                var hazir = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+                if (hazir != null) return hazir;
+                return SCDokuYazici.Kaydet(CombatEffects.SoftDot(hole, true), p, ti => { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.mipmapEnabled = true; });
             }
             Material Mat(string name, Texture2D tex, bool additive)
             {
                 string p = $"{FxDir}/{name}.mat";
                 var m = AssetDatabase.LoadAssetAtPath<Material>(p);
-                if (m != null) return m;
+                if (m != null)
+                {
+                    // yarıda kalmış bir kurulumdan kalan malzemenin dokusu boş olabilir
+                    if (m.GetTexture("_BaseMap") == null) { m.SetTexture("_BaseMap", tex); EditorUtility.SetDirty(m); }
+                    return m;
+                }
                 m = CombatEffects.MakeMat(tex, additive, Color.white);
                 m.name = name;
                 AssetDatabase.CreateAsset(m, p);

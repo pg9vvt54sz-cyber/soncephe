@@ -53,7 +53,8 @@ namespace SonCephe.World
             Apply(true);
         }
 
-        void OnDestroy() { if (Instance == this) Instance = null; if (m_Sky != null) Destroy(m_Sky); }
+        Material m_YildizMat;
+        void OnDestroy() { if (Instance == this) Instance = null; if (m_Sky != null) Destroy(m_Sky); if (m_YildizMat != null) Destroy(m_YildizMat); }
 
         float m_ApplyT; ParticleSystemRenderer m_StarsR;
 
@@ -133,7 +134,9 @@ namespace SonCephe.World
             var em = ps.emission; em.rateOverTime = 0f; em.SetBursts(new[] { new ParticleSystem.Burst(0f, 900) });
             var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Hemisphere; sh.radius = 900f; sh.radiusThickness = 0f;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            r.material = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default"));
+            var golgelendirici = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (golgelendirici == null) golgelendirici = Shader.Find("Sprites/Default");
+            r.sharedMaterial = m_YildizMat = new Material(golgelendirici);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             ps.Play();
             return ps;

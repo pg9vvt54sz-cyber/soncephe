@@ -18,17 +18,17 @@ namespace SonCephe.EditorTools
         public const string Settings = Root + "/Settings";
         public const string TestScene = Scenes + "/Sahne_KarakterTest.unity";
 
-        public static readonly string[] Humans = { "Erkek", "Askim", "Tererist", "Zombi" };
+        public static readonly string[] Humans = { "Erkek", "Askim" };
         public const string Dog = "Kopek";
         /// <summary>Bütün silahlar. İlk beşi özgün modeller; sonrakiler tür silahları (keskin nişancı, pompalı, ağır makineli, hafif makineli, tabanca).</summary>
         public static readonly string[] Weapons = { "AKM", "M416", "M16", "Bicak", "ElBombasi", "KSR29", "R870", "M60", "VZ61", "M1911" };
         public static readonly string[] Props = { "Araba", "PatlamisAraba", "Helikopter", "YikikBina", "Kask" };
-        public static readonly string[] AnimatedModels = { "Erkek", "Zombi", "Kopek" };
+        public static readonly string[] AnimatedModels = { "Erkek", "Kopek" };
 
         /// <summary>FBX "Scale Factor" değerleri: karakter gerçek boyuna (m) ölçeklenir.</summary>
         public static readonly Dictionary<string, float> GlobalScale = new Dictionary<string, float>
         {
-            { "Erkek", 1.8387f }, { "Askim", 1.7179f }, { "Tererist", 1.8185f }, { "Zombi", 1.7615f }, { "Kopek", 1.0236f },
+            { "Erkek", 1.8387f }, { "Askim", 1.7179f }, { "Kopek", 1.0236f },
         };
 
         /// <summary>Silah noktaları (Unity uzayı, kabza orijin, +Z namlu).</summary>

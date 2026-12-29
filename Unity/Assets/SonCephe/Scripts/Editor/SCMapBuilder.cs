@@ -103,7 +103,11 @@ namespace SonCephe.EditorTools
             s_Log.AppendLine("SON CEPHE harita kurulumu " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"));
             s_Env = SCLayers.Get(SCLayers.Environment);
             try { a(); }
-            catch (Exception e) { s_Log.AppendLine("HATA: " + e); Debug.LogException(e); }
+            catch (Exception e)
+            {
+                s_Log.AppendLine("HATA: " + e); Debug.LogException(e);
+                if (Application.isBatchMode) throw;   // bulutta yarım haritayla derlemeye devam edilmesin
+            }
             finally
             {
                 EditorUtility.ClearProgressBar();
@@ -118,7 +122,7 @@ namespace SonCephe.EditorTools
 
         static Dictionary<string, object> Json(string path) => O(Parse(File.ReadAllText(path)));
 
-        static void EnsureDir(string d) { if (!AssetDatabase.IsValidFolder(d)) { Directory.CreateDirectory(d); AssetDatabase.Refresh(); } }
+        static void EnsureDir(string d) { if (!AssetDatabase.IsValidFolder(d)) { Directory.CreateDirectory(d); AssetDatabase.ImportAsset(d); } }
 
         // ------------------------------------------------------------------ 1) malzemeler
         public static void BuildMaterials()
@@ -139,7 +143,7 @@ namespace SonCephe.EditorTools
             {
                 string n = Path.GetFileName(dir);
                 var m = MatAsset("T_" + n);
-                SetupLit(m, Tex($"{dir}/{n}_BaseColor.png"), Color.white, Tex($"{dir}/{n}_Normal.png"), Tex($"{dir}/{n}_MetallicSmoothness.png"), 0.4f, 0f);
+                SetupLit(m, Tex($"{dir}/{n}_BaseColor.jpg"), Color.white, Tex($"{dir}/{n}_Normal.jpg"), Tex($"{dir}/{n}_MetallicSmoothness.png"), 0.4f, 0f);
                 EditorUtility.SetDirty(m);
             }
             // arazi katmanları
@@ -626,12 +630,8 @@ namespace SonCephe.EditorTools
                     float a = Mathf.Clamp01(1f - d); a = a * a * (3f - 2f * a);
                     t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
                 }
-            File.WriteAllBytes(p, t.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(t);
-            AssetDatabase.ImportAsset(p);
-            var ti = (TextureImporter)AssetImporter.GetAtPath(p);
-            ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport();
-            s_Dot = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            t.name = "Efekt_YumusakNokta";
+            s_Dot = SCDokuYazici.Kaydet(t, p, ti => { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; });
             return s_Dot;
         }
 
@@ -809,7 +809,7 @@ namespace SonCephe.EditorTools
             SCPhase5Integration.InstallInMapScene(AssetDatabase.LoadAssetAtPath<MapInfoAsset>(DataDir + "/HaritaBilgisi.asset"));
             SCPhase6Integration.InstallInGameScene(rt.info);
 
-            EditorSceneManager.SaveScene(master, MasterScene);
+            SCSahneKayit.Kaydet(master, MasterScene);
             // Aşama 4: araçlar ve maç başında nakliye uçağından atlama (kayıtlı sahne gerekir)
             SceneManager.SetActiveScene(master);
             SCPhase4Integration.InstallInMapScene();
@@ -1135,12 +1135,6 @@ namespace SonCephe.EditorTools
             }
             info.botPatrol.Clear();
             foreach (var o in L(Get(nk, "bot_devriye"))) { var v = V2(o); info.botPatrol.Add(new Vector3(v.x, h0, v.y)); }
-            info.zombieZones.Clear();
-            foreach (var o in L(Get(nk, "zombi_bolge")))
-            {
-                var d = O(o); var v = V2(Get(d, "pos"));
-                info.zombieZones.Add(new MapInfoAsset.ZombieZone { name = S(Get(d, "ad")), center = new Vector3(v.x, h0, v.y), radius = F(Get(d, "yaricap"), 60f) });
-            }
             info.vehicleSpawns.Clear();
             foreach (var o in L(Get(nk, "arac")))
             {
@@ -1155,7 +1149,7 @@ namespace SonCephe.EditorTools
             foreach (var o in L(Get(riv, "merkez"))) info.riverCenter.Add(V2(o));
             EditorUtility.SetDirty(info);
             AssetDatabase.SaveAssets();
-            s_Log.AppendLine($"Harita bilgisi: {info.zones.Count} bölge, {info.botPatrol.Count} devriye noktası, {info.zombieZones.Count} zombi bölgesi, {info.vehicleSpawns.Count} araç noktası");
+            s_Log.AppendLine($"Harita bilgisi: {info.zones.Count} bölge, {info.botPatrol.Count} devriye noktası, {info.vehicleSpawns.Count} araç noktası");
             return info;
         }
 

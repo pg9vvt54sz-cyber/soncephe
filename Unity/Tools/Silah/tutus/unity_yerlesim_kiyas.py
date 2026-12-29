@@ -142,7 +142,7 @@ def unity(kar, silah, mod, pitch, yaw):
     return origin, rot
 
 M = np.diag([-1., 1, 1]); enK = 0; enA = 0; say = 0; kotu = []
-for kar in ('Erkek', 'Askim', 'Tererist'):
+for kar in ('Erkek', 'Askim'):
     for silah, S in HAM['silah'].items():
         if S['tur'] in ('bicak', 'bomba'): continue
         for mod in MOD:

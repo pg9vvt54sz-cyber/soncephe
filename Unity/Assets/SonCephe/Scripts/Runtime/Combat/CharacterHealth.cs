@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SonCephe.Combat
 {
     /// <summary>
-    /// Karakter canı (oyuncu, bot, zombi). 100 can; isabet bölgesine göre çarpan, kask/zırh (IArmorProvider) azaltması,
+    /// Karakter canı (oyuncu, bot). 100 can; isabet bölgesine göre çarpan, kask/zırh (IArmorProvider) azaltması,
     /// düşme hasarı, ölüm (CharacterMotor → Dead, Animator ölüm durumu) ve HUD için son hasar yönleri.
     /// </summary>
     [DisallowMultipleComponent]

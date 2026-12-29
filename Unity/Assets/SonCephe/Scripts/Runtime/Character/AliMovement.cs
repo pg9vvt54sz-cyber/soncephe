@@ -4,8 +4,8 @@ namespace SonCephe.Character
 {
     /// <summary>
     /// Yalnız Ali: PUBG Mobile benzeri akıcı hareketin ayarları ve gövde yönü hesabı. CharacterMotor, PlayerController,
-    /// CharacterAnimatorDriver, HumanoidIK, WeaponHolder ve CameraRig bunu motor.ali üzerinden okur; bileşen yoksa (Esma, bot,
-    /// Terörist, zombi) hepsi eskisi gibi çalışır. Kendi Update'i yoktur: oyuncu denetleyicisi karede bir kez Tick çağırır.
+    /// CharacterAnimatorDriver, HumanoidIK, WeaponHolder ve CameraRig bunu motor.ali üzerinden okur; bileşen yoksa (Esma, bot)
+    /// hepsi eskisi gibi çalışır. Kendi Update'i yoktur: oyuncu denetleyicisi karede bir kez Tick çağırır.
     /// Prefabda yoksa ve denetleyici SC_Ali ise CharacterAnimatorDriver çalışırken ekler.
     /// </summary>
     [DisallowMultipleComponent]

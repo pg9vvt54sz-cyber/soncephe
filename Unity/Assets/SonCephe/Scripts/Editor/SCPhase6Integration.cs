@@ -160,7 +160,7 @@ namespace SonCephe.EditorTools
             lobby.testScene = Path.GetFileNameWithoutExtension(SCPaths.TestScene);
 
             Directory.CreateDirectory(SCPaths.Scenes);
-            EditorSceneManager.SaveScene(scene, LobbyScene);
+            SCSahneKayit.Kaydet(scene, LobbyScene);
             // lobi derleme listesinde ilk sahne
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             list.RemoveAll(s => s.path == LobbyScene);
@@ -198,13 +198,9 @@ namespace SonCephe.EditorTools
                       new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.6f, 0.15f), new GradientAlphaKey(0f, 1f) });
             col.color = g;
             var r = go.GetComponent<ParticleSystemRenderer>();
-            var mat = AssetDatabase.LoadAssetAtPath<Material>(SCPaths.Root + "/Data/M_Lobi_Duman.mat");
-            if (mat == null)
-            {
-                mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default")) { name = "M_Lobi_Duman" };
-                AssetDatabase.CreateAsset(mat, SCPaths.Root + "/Data/M_Lobi_Duman.mat");
-            }
-            r.sharedMaterial = mat;
+            // saydam, yumuşak kenarlı parçacık malzemesi (dokusuz malzemede duman opak kareler olarak çizilirdi)
+            SCCombatSetup.BuildEffectMaterials(out _, out var parcacik, out _);
+            r.sharedMaterial = parcacik;
         }
 
         /// <summary>Düşük/Orta/Yüksek/Ultra kalite seviyeleri yoksa adlarını ve temel değerlerini ayarlar (GraphicsManager çalışma zamanında uygular).</summary>

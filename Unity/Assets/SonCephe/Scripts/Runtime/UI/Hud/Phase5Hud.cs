@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace SonCephe.UI.Hud
 {
-    /// <summary>Aşama 5 göstergeleri: füze uyarısı, saat ve hava durumu, el feneri butonu (mobil), kalan terörist sayısı.</summary>
+    /// <summary>Aşama 5 göstergeleri: füze uyarısı, saat ve hava durumu, el feneri butonu (mobil), kalan düşman sayısı.</summary>
     public class Phase5Hud : MonoBehaviour
     {
         public BotDirector bots;
@@ -50,7 +50,7 @@ namespace SonCephe.UI.Hud
             if (UIKit.Changed(ref m_cWarn, warn))
                 m_Warning.text = warn > 0 ? "FÜZE SALDIRISI! KIRMIZI ALANDAN UZAKLAŞ (" + warn + ")" : warn == 0 ? "Füze saldırısı uyarısı" : "";
 
-            // saat, hava, kalan terörist: saniyede dört kez denetlenir, yalnızca değişince yazılır
+            // saat, hava, kalan düşman: saniyede dört kez denetlenir, yalnızca değişince yazılır
             m_Slow -= Time.unscaledDeltaTime;
             if (m_Slow > 0f) return;
             m_Slow = 0.25f;
@@ -63,7 +63,7 @@ namespace SonCephe.UI.Hud
             if (!minute && !weatherCh && !enemiesCh) return;
             string clock = dn != null ? string.Format("{0:00}:{1:00}", Mathf.FloorToInt(dn.hour), Mathf.FloorToInt(dn.hour % 1f * 60f)) : "";
             string weather = w != null ? WeatherName(w.current) : "";
-            string enemies = bots != null ? "  ·  Terörist: " + m_cEnemies : "";
+            string enemies = bots != null ? "  ·  Düşman: " + m_cEnemies : "";
             m_Clock.text = clock + (weather.Length > 0 ? "  ·  " + weather : "") + enemies;
         }
 

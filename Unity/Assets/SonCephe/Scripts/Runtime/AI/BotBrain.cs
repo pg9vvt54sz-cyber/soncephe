@@ -35,7 +35,7 @@ namespace SonCephe.AI
     public enum BotState { Devriye = 0, Arastir = 1, Catisma = 2, Siper = 3, Olu = 4 }
 
     /// <summary>
-    /// Terörist bot: devriye, oyuncu/zombi algılama (duvar arkasını görmez), sese tepki, çatışma (eğilme, yan adım, siper),
+    /// Düşman bot: devriye, oyuncu algılama (duvar arkasını görmez), sese tepki, çatışma (eğilme, yan adım, siper),
     /// şarjör ve silah değiştirme, binalara girme (kapı açar, NavMesh merdivenleri). Uzaktaki botlar seyrek düşünür.
     /// </summary>
     [RequireComponent(typeof(CharacterMotor))]
@@ -63,7 +63,7 @@ namespace SonCephe.AI
 
         float m_Think, m_SeenTime, m_LastSeen = -99f, m_FireUntil, m_NextBurst, m_StrafeTimer, m_StrafeSign = 1f, m_MissileReady;
         Vector3 m_LastKnown;
-        bool m_HasLastKnown, m_TargetIsZombie;
+        bool m_HasLastKnown;
         CharacterHealth m_TargetHealth; CharacterMotor m_TargetMotor;   // hedef değişince bir kez aranır
         int m_Lod;
 
@@ -73,7 +73,7 @@ namespace SonCephe.AI
             if (health == null) health = GetComponent<CharacterHealth>();
             if (weapons == null) weapons = GetComponent<WeaponController>();
             if (holder == null) holder = GetComponent<WeaponHolder>();
-            if (mover == null) mover = GetComponent<AIMover>() ?? gameObject.AddComponent<AIMover>();
+            if (mover == null && !TryGetComponent(out mover)) mover = gameObject.AddComponent<AIMover>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
             ApplyDifficulty(difficulty);
         }
@@ -108,11 +108,10 @@ namespace SonCephe.AI
         }
 
         // ------------------------------------------------------------ hedefler
-        /// <summary>Bot için düşman mı: oyuncular (katılımcılar) ve zombiler. Diğer teröristler değil.</summary>
+        /// <summary>Bot için düşman mı: oyuncular (katılımcılar). Diğer botlar değil.</summary>
         public static bool IsHostile(Transform t)
         {
             if (t == null) return false;
-            if (t.GetComponent<ZombieAI>() != null) return true;
             return t.GetComponent<MatchParticipant>() != null && t.GetComponent<BotBrain>() == null;
         }
 
@@ -129,8 +128,6 @@ namespace SonCephe.AI
             if (mm != null)
                 foreach (var p in mm.Participants)
                     Consider(p != null ? p.transform : null, eye, darkness, ref best, ref bestD);
-            foreach (var z in ZombieAI.All)
-                if (z != null && !z.IsDead) See(z.transform, z.motor, eye, darkness, ref best, ref bestD);
             return best;
         }
 
@@ -179,7 +176,7 @@ namespace SonCephe.AI
             var seen = FindVisibleTarget(eye, darkness);
             if (seen != null)
             {
-                if (Target != seen) { m_SeenTime = Time.time; m_TargetHealth = seen.GetComponent<CharacterHealth>(); m_TargetMotor = seen.GetComponent<CharacterMotor>(); m_TargetIsZombie = seen.GetComponent<ZombieAI>() != null; }
+                if (Target != seen) { m_SeenTime = Time.time; m_TargetHealth = seen.GetComponent<CharacterHealth>(); m_TargetMotor = seen.GetComponent<CharacterMotor>(); }
                 Target = seen; m_LastSeen = Time.time;
                 m_LastKnown = seen.position; m_HasLastKnown = true;
                 State = BotState.Catisma;
@@ -193,7 +190,7 @@ namespace SonCephe.AI
             }
             else if (State != BotState.Catisma && AINoise.Hear(transform.position, Skill.hearing, 3f, gameObject, out var n))
             {
-                // atış/patlama/zombi sesi: araştır
+                // atış/patlama sesi: araştır
                 m_LastKnown = n.position; m_HasLastKnown = true;
                 State = BotState.Arastir;
             }
@@ -218,17 +215,9 @@ namespace SonCephe.AI
         {
             if (Target == null) return;
             float d = Vector3.Distance(transform.position, Target.position);
-            bool isZombie = m_TargetIsZombie;
             var w = holder != null ? holder.CurrentWeapon : null;
             bool melee = w != null && w.Hold == HoldType.Knife;
             if (melee || d > Skill.viewRange * 0.7f) { mover.SetDestination(Target.position, !melee); return; }
-            if (isZombie && d < 8f)
-            {
-                // zombiden geri çekil
-                Vector3 away = (transform.position - Target.position).normalized;
-                mover.SetDestination(transform.position + away * 8f, true);
-                return;
-            }
             // yan adım (strafe) ve zaman zaman eğilme
             m_StrafeTimer -= m_Think;
             if (m_StrafeTimer <= 0f)

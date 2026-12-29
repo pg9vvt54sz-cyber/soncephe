@@ -9,10 +9,11 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 - `web/` klasörüne yeni oyun özelliği eklenmez.
 - Mevcut web sürümü silinmez ve bozulmaz.
 - VPS ve sunucu altyapısı (`sunucu/`) korunur.
+- Yeni özelliklerin sunucu kısmı bu dalda hazırlanır ve ayrı geliştirme sunucusunda denenir (`node sunucu/gelistirme.js`). Canlı sunucu ve onu besleyen `claude/oyun` dalı değiştirilmez.
 
 ## Unity geçişinde geçerli kurallar
 - Unity sürümü doğrulanana kadar canlı oyunun yerine geçirilmez.
-- İlk Unity derlemesi başarıyla bitmeden haritaların aktarımına başlanmaz. Sonraki adım: Ambar haritası, Ali, bir silah ve dokunmatik kontroller.
+- Kullanıcı 29.12.2026'da toplu aktarımı başlattı: 4. derlemenin sonucu beklenmeden bütün içerik ve sistemler aktarılır. Sıra ve durum: `Unity/Belgeler/ILERLEME.md`; kesilen iş oradan sürer.
 - iOS önceliklidir, Android derlemesi de doğrulanır.
 - Optimizasyon grafik kalitesi düşürülmeden yapılır.
 - Mevcut `.meta` GUID'leri, C#, FBX ve kaynak dosyaları korunur.
@@ -33,18 +34,23 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 | Builder | Windows Micro |
 | Bundle ID | `com.soncephe.unity` |
 | Auto Build | Kapalı; derlemeyi kullanıcı elle başlatır |
-| Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` olmalı (sahneleri üretir); panelde yazılı olduğu doğrulanmadı |
+| Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (sahneleri üretir, projeyi denetler); #3'te çalıştı |
 
-İlk Android derlemesini kullanıcı 29.12.2026'da elle başlattı; sonucu bekleniyor. Sonuç gelince burası ve `Unity/Belgeler/GECIS_DURUMU.md` güncellenir.
+Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export yöntemi çalışıyor. Nedenler düzeltildi (ayrıntı: `Unity/Belgeler/GECIS_DURUMU.md`), 5. derlemeyi kullanıcı elle başlatacak. Başarıyla bitmiş bir Unity derlemesi henüz yok. Sonuç gelince burası ve GECIS_DURUMU.md güncellenir.
 
 ## Web içeriğinin aktarımı
 - Hiçbir mevcut oyun özelliği unutulmaz. Tam liste `Unity/Belgeler/GECIS_LISTESI.md`; bir madde ancak Unity'de çalıştığı görülünce `[x]` olur.
 - Unity dalı 149.0-2'den açıldı; 150.0-1 farkı (Buz Perisi, RP değişiklikleri, kol ve eldiven düzeltmeleri) listededir.
 
 ## Teknik notlar
+- Toplu aktarım: `Unity/Tools/Aktarim/BENIOKU.md`. Kaynak web sürümü `claude/oyun` dalındaki 150.0-1'dir (bu daldaki `web/` 149.0-2'dir).
 - Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
 - `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
+- Commit'ten önce: `python3 Unity/Tools/Derleme/kaynak_denetimi.py` (Unity gerekmez, ~10 sn). Unity içindeki denetim: `SCDenetim.cs`; sorun varken paket çıkmaz.
+- Prefaba ya da sahneye eklenen her MonoBehaviour/ScriptableObject kendi adını taşıyan dosyada durur ("Missing Script" nedeni). `GetComponent<X>() ?? ...`, `Shader.Find(..) ?? ...` ve `?.` kullanılmaz; `== null` ile bakılır.
+- Kodla üretilen doku diske yalnız `SCDokuYazici` ile yazılır; oyunda `Apply(.., true)` ile CPU kopyası bırakılır. FBX'ler malzemesiz içe aktarılır: sahneye doğrudan konan modele `SCPrefabBuilder.Boya` ile malzeme atanır.
 - C# denetimi: `Unity/Tools/Derleme/derleme_denetimi.py`; `Unity/` değişince GitHub'da da çalışır (`unity-kontrol.yml`). Sahne, görüntü ve paketleri denetlemez.
+- RP iletileri ve UC ile seviye alma: `Unity/Belgeler/RP_SUNUCU.md`
 - Web'den aktarılacak her şey: `Unity/Belgeler/GECIS_LISTESI.md`. Eksik ya da incelenmemiş web sürümü var mı: `git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py`
 - Unity paket kimliği `com.soncephe.unity`. Yayındaki uygulama `com.soncephe.oyun` kullanır; aynı yapılırsa onun üstüne kurulur.

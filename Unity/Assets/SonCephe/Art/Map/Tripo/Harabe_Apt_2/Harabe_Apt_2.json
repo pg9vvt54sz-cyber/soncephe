@@ -14,8 +14,8 @@
   "COL": 3000
  },
  "textures": {
-  "baseColor": "Harabe_Apt_2_BaseColor.png",
-  "normal": "Harabe_Apt_2_Normal.png",
+  "baseColor": "Harabe_Apt_2_BaseColor.jpg",
+  "normal": "Harabe_Apt_2_Normal.jpg",
   "metallicSmoothness": "Harabe_Apt_2_MetallicSmoothness.png"
  },
  "source": "Tripo Studio (image/text to 3D)"

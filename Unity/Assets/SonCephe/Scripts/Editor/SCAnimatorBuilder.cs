@@ -9,10 +9,9 @@ namespace SonCephe.EditorTools
 {
     /// <summary>
     /// Animator kontrolcülerini koddan kurar:
-    /// - SC_Insan: Erkek, Aşkım ve Terörist (Humanoid retarget). Temel katman: ayakta/çömelme/yatma blend tree'leri,
+    /// - SC_Insan: Erkek, Aşkım ve botlar (Humanoid retarget). Temel katman: ayakta/çömelme/yatma blend tree'leri,
     ///   zıplama, serbest düşüş, paraşüt, araç koltukları, ölüm. Üst gövde katmanı (kollar): silah tutuşları, nişan,
     ///   şarjör değiştirme, silah değiştirme, bıçak, bomba, hasar.
-    /// - SC_Zombi: zombi yürüyüşü/ölümü + retarget edilmiş koşu ve saldırı.
     /// - SC_Kopek: bekleme, yürüme, koşma, oturma, havlama, etrafa bakma.
     /// Blend tree konumları kliplerin gerçek hızıdır (AnimationClip.averageSpeed) → ayak kayması olmaz.
     /// </summary>
@@ -26,10 +25,8 @@ namespace SonCephe.EditorTools
         /// <summary>Modelin denetleyicisi. Ali'ninki kurulmamışsa ortak insan denetleyicisi.</summary>
         public static string ControllerFor(string model)
         {
-            if (model == "Zombi") return ZombieControllerPath;
             return model == AliModel && File.Exists(AliControllerPath) ? AliControllerPath : HumanControllerPath;
         }
-        public const string ZombieControllerPath = SCPaths.Animation + "/SC_Zombi.controller";
         public const string DogControllerPath = SCPaths.Animation + "/SC_Kopek.controller";
         public const string UpperMaskPath = SCPaths.Animation + "/SC_UstGovde.mask";
         /// <summary>Yalnız Ali: gövde ve baş (AliGovde katmanı).</summary>
@@ -40,7 +37,6 @@ namespace SonCephe.EditorTools
         {
             { "Walk_F", new Vector3(0, 0, 0.965f) }, { "Walk_L", new Vector3(-0.652f, 0, 0) }, { "Crouch_Walk_F", new Vector3(0, 0, 0.625f) },
             { "Crouch_Walk_L", new Vector3(-0.433f, 0, 0) }, { "Prone_Crawl_F", new Vector3(0, 0, 0.289f) }, { "Run_F", new Vector3(0, 0, 4.2f) },
-            { "Zombie_Walk", new Vector3(0, 0, 0.6f) },
         };
 
         public struct Result
@@ -833,56 +829,6 @@ namespace SonCephe.EditorTools
             t.AddChild(mid, 0f);
             t.AddChild(upC, 1f);
             return t;
-        }
-
-        // ================================================================== ZOMBİ
-        public static void BuildZombie(List<string> missing)
-        {
-            var zc = LoadClips(SCPaths.ModelPath("Zombi"));
-            var hc = SCAnimLibrary.MergedHumanClips();
-            // kütüphanedeki zombi klipleri (Quaternius) Zombi modelinin kendi kliplerinden sonra gelir
-            foreach (var n in new[] { "Zombie_Idle", "Zombie_Attack" }) if (!zc.ContainsKey(n) && hc.TryGetValue(n, out var zclip)) zc[n] = zclip;
-            var c = NewController(ZombieControllerPath);
-            P(c, SCAnim.P_Speed, AnimatorControllerParameterType.Float);
-            P(c, SCAnim.P_Mode, AnimatorControllerParameterType.Int);
-            P(c, SCAnim.P_LocoMul, AnimatorControllerParameterType.Float, 1f);
-            P(c, "Attack", AnimatorControllerParameterType.Trigger);
-            P(c, SCAnim.T_Hit, AnimatorControllerParameterType.Trigger);
-            P(c, SCAnim.T_Revive, AnimatorControllerParameterType.Trigger);
-            var layers = c.layers; layers[0].name = "Temel"; layers[0].iKPass = true; c.layers = layers;
-            var sm = c.layers[0].stateMachine;
-
-            var loco = Tree(c, "Hareket", BlendTreeType.Simple1D, SCAnim.P_Speed);
-            var idle = Opt(zc, "Zombie_Idle") ?? C(hc, "Idle", missing);
-            var walk = C(zc, "Zombie_Walk", missing);
-            var run = C(hc, "Run_F", missing);
-            float ws = Mathf.Max(0.2f, Speed(zc, "Zombie_Walk").magnitude);
-            float rs = Mathf.Max(ws + 0.5f, Speed(hc, "Run_F").magnitude);
-            if (idle != null) loco.AddChild(idle, 0f);
-            if (walk != null) loco.AddChild(walk, ws);
-            if (run != null) loco.AddChild(run, rs);
-            var sLoco = S(sm, "Hareket", loco, new Vector2(300, 0));
-            sLoco.speedParameterActive = true; sLoco.speedParameter = SCAnim.P_LocoMul;
-            sm.defaultState = sLoco;
-            var sDeath = S(sm, "Olum", C(zc, "Zombie_Death", missing), new Vector2(600, 0));
-            Any(sm, sDeath, 0.15f).AddCondition(AnimatorConditionMode.Equals, (int)MoveMode.Dead, SCAnim.P_Mode);
-            T(sDeath, sLoco, 0.3f).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Revive);
-
-            c.AddLayer("Saldiri");
-            layers = c.layers;
-            layers[1].avatarMask = UpperMask();
-            layers[1].defaultWeight = 0f;   // CharacterAnimatorDriver saldırı/hasar sırasında 1'e çıkarır
-            c.layers = layers;
-            var up = c.layers[1].stateMachine;
-            var empty = S(up, "Bos", null, new Vector2(300, 0));
-            up.defaultState = empty;
-            var atk = S(up, "Saldir", Opt(zc, "Zombie_Attack") ?? C(hc, "Knife_Attack", missing), new Vector2(600, 0), SCAnim.TagAction);
-            var hit = S(up, "Hasar", C(hc, "Hit_React", missing), new Vector2(600, 100), SCAnim.TagAction);
-            Any(up, atk, 0.1f, true).AddCondition(AnimatorConditionMode.If, 0, "Attack");
-            Any(up, hit, 0.1f, true).AddCondition(AnimatorConditionMode.If, 0, SCAnim.T_Hit);
-            T(atk, empty, 0.25f, true, 0.9f);
-            T(hit, empty, 0.2f, true, 0.9f);
-            EditorUtility.SetDirty(c);
         }
 
         // ================================================================== KÖPEK

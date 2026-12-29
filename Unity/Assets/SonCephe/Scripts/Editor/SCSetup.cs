@@ -100,7 +100,6 @@ namespace SonCephe.EditorTools
         {
             var r = SCAnimatorBuilder.BuildHuman();
             if (SCAnimatorBuilder.BuildAli(r.missing)) SCAliMovementSetup.AfterControllerBuilt(true);
-            SCAnimatorBuilder.BuildZombie(r.missing);
             SCAnimatorBuilder.BuildDog(r.missing);
             AssetDatabase.SaveAssets();
             Debug.Log("[SonCephe] Animator'lar kuruldu. Eksik klip: " + (r.missing.Count == 0 ? "yok" : string.Join(", ", r.missing)));
@@ -125,15 +124,16 @@ namespace SonCephe.EditorTools
                 Step("Animator", 0.55f);
                 var anim = SCAnimatorBuilder.BuildHuman();
                 bool ali = SCAnimatorBuilder.BuildAli(anim.missing);
-                SCAnimatorBuilder.BuildZombie(anim.missing);
                 SCAnimatorBuilder.BuildDog(anim.missing);
-                log.AppendLine("Animator: SC_Insan, " + (ali ? "SC_Ali, " : "") + "SC_Zombi, SC_Kopek. Eksik klip: " + (anim.missing.Count == 0 ? "yok" : string.Join(", ", anim.missing)));
+                log.AppendLine("Animator: SC_Insan, " + (ali ? "SC_Ali, " : "") + "SC_Kopek. Eksik klip: " + (anim.missing.Count == 0 ? "yok" : string.Join(", ", anim.missing)));
                 log.AppendLine("Animasyon kütüphanesi (Quaternius CC0 + CMU mocap):\n" + SCAnimLibrary.Validate() +
                                $"Kütüphaneden kullanılan klip: {anim.fromLibrary.Count}");
                 log.AppendLine($"Blend tree hızları (normalize): ayakta {anim.standMax:0.00}, çömelme {anim.crouchMax:0.00}, yatma {anim.proneMax:0.00}");
                 Step("Prefablar", 0.7f);
                 foreach (var l in SCPrefabBuilder.BuildAll(anim)) log.AppendLine(l);
                 if (ali) SCAliMovementSetup.AfterControllerBuilt(false);
+                Step("Web içeriği", 0.8f);
+                SCWebKurulum.Hepsi(log);
                 Step("Test sahnesi", 0.85f);
                 SCSceneBuilder.Build();
                 log.AppendLine("Test sahnesi: " + SCPaths.TestScene);
@@ -141,7 +141,6 @@ namespace SonCephe.EditorTools
                 SCPhase6Integration.BuildLobbyScene();
                 log.AppendLine("Lobi sahnesi: " + SCPhase6Integration.LobbyScene);
                 AssetDatabase.SaveAssets();
-                AssetDatabase.Refresh();
             }
             catch (System.Exception e)
             {

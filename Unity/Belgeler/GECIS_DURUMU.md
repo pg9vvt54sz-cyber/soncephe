@@ -8,13 +8,13 @@ Dal: `unity-migration`. Temel: `claude/oyun` 149.0-2 (`cf88e3b`). `web/`, `sunuc
 |---|---|
 | Sürüm | 6000.3.31f1 (6.3 LTS), changeset 52445af23368 |
 | Paketler | URP 17.3.0, Input System 1.20.2, AI Navigation 2.0.17, Animation Rigging 1.4.1, Test Framework 1.6.0: bu Editor'ün kendi listesiyle aynı |
-| C# | 183 dosya; Editor, Android ve iOS tanımlarıyla 0 hata |
+| C# | 206 dosya; Editor, Android ve iOS tanımlarıyla 0 hata, 0 uyarı |
 | ProjectSettings | Unity'nin bu sürümle gelen URP şablonundan; katmanlar, 6 kalite düzeyi, iOS 15+, Android 8+, ARM64, IL2CPP |
 | .meta | 38 mevcut GUID korundu, eksikler üretildi (`Tools/Derleme/meta_uret.py`) |
 | Paket kimliği | `com.soncephe.unity`. Yayındaki uygulama `com.soncephe.oyun`; aynı olsaydı telefonda onun üstüne kurulurdu |
 
 ## Bulutta kurulum sırasında üretilenler
-Sahneler, prefablar, malzemeler ve Animator'lar `SCSetup.RunAll` ile üretilir, `SCBulut.Denetle` ile denetlenir. Eksik varsa derleme durur.
+Sahneler, prefablar, malzemeler ve Animator'lar `SCSetup.RunAll` ile üretilir, `SCDenetim` ile denetlenir: ayarlar, betikler, dokular, modeller, malzemeler, prefablar, karakterler, sahneler. Her sorun "dosya → nesne: neden" diye yazılır ve derleme durur. Kaynaklar değişmemişse sağlam dosyalar korunur; korunan dosyada sorun çıkarsa kurulum bir kez baştan yapılır.
 İlk derlemede yalnız Lobi ve Sahne_KarakterTest vardır. Harita aktarımı ilk başarılı derlemeden sonra başlar (önce Ambar).
 
 ## Derleme: Unity Build Automation
@@ -28,9 +28,32 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 
 | Derleme | Sonuç |
 |---|---|
-| İlk Android, 29.12.2026, elle başlatıldı | Bekleniyor |
+| Android #3, 29.12.2026, elle başlatıldı | Başarısız: proje kurulumu durdu (aşağıda) |
+| Android #4, 29.12.2026, elle başlatıldı | Başarısız: test sahnesi kurulurken `SC_YumusakNokta is not readable`. #3'ün hataları görünmedi |
+| Android #5 | Kullanıcı başlatacak |
+
+## Derleme #4'ün nedeni ve düzeltmeler (29.12.2026)
+| Sorun | Neden | Düzeltme |
+|---|---|---|
+| `ArgumentException: Texture 'SC_YumusakNokta' is not readable` | `CombatEffects.SoftDot`, `Apply(false, true)` ile CPU kopyasını siliyordu; kurulum aynı dokuyu PNG'ye çeviriyor | Kurulum okunabilir kopya ister (`SoftDot(delik, true)`), oyunda kopya yine silinir. Bütün PNG'ler `SCDokuYazici` ile yazılır |
+| (Günlükte yoktu, sırada bekliyordu) Test sahnesindeki nakliye uçağı malzemesiz | Modeller malzemesiz içe aktarılır, uçak doğrudan FBX'ten konuyordu | Araç prefabıyla aynı gövde, parça ve enkaz malzemeleri atanır |
+| (Günlükte yoktu) Prefab örneklerine kodla verilen bağlantılar sahne kaydında kaybolabilirdi | Unity, işaretlenmeyen örnek değişikliğini kaydetmez | Sahneler `SCSahneKayit.Kaydet` ile kaydedilir; kaydedilemezse kurulum durur |
+| (Günlükte yoktu) Lobi dumanı opak kareler olarak çizilirdi | Malzemesi dokusuz ve opaktı | Savaş efektlerinin saydam, yumuşak kenarlı parçacık malzemesi kullanılır |
+
+- `kaynak_denetimi.py` "piksel" kuralı: CPU kopyası silinen dokunun okunmasını ve `SCDokuYazici` dışında PNG yazılmasını yakalar. `SCDenetim` üç efekt malzemesini ve dokularını da denetler.
+- Çalışırken üretilen uçak boyası, paraşüt kumaşı ve mini harita daireleri CPU kopyasını artık tutmaz; efekt nesnesi silinince ürettiği doku ve malzemeler de silinir.
+
+## Derleme #3'ün nedenleri ve düzeltmeler (29.12.2026)
+| Hata | Neden | Düzeltme |
+|---|---|---|
+| `Missing Script: Bot_Tererist.prefab` | 23 bileşen sınıfı başka adlı dosyalardaydı; Unity böyle bir betiği prefaba kaydedemez | Her sınıf kendi dosyasında. Terörist ve Zombi kullanıcı isteğiyle kaldırıldı |
+| `MissingComponentException: Zombi_Gece AudioSource` | `GetComponent() ?? AddComponent()`: Editor'de bulunamayan bileşen C# null'ı değildir, ekleme çalışmaz | `TryGetComponent`; aynı kalıp bütün kodda temizlendi |
+| `Error assigning CUBE texture to 2D texture property` | En güçlü açıklama: elle üretilen kısa `.meta` dosyalarında doku şekli yoktu. Gerçek derlemede doğrulanacak | `.meta` dosyaları tam ayarlı; içe aktarıcı 2B'yi zorunlu kılar, denetim küp dokuyu yakalar |
+| (Günlükte yoktu) | 28 harita kaplaması `.png` adlıydı, içeriği JPEG'di | Adları `.jpg` oldu, GUID'leri aynı |
+| (Günlükte yoktu) | Çok malzemeli modellerde yalnız ilk yuva dolduruluyordu, kalanlar pembe çıkardı | Bütün yuvalar doldurulur |
 
 ## Denetim kayıtları
+- 29.12.2026, kapsamlı düzeltmeden sonra: 50/50 C# derlemesi temiz (Editor 20, Android 15, iOS 15), kaynak denetimi 0 sorun (206 betik, 311 doku, 253 model, 53 klip). Bozuk kopyada kaynak denetimi yerleştirilen hataların hepsini yakaladı. Unity Editor bu ortamda yok: `SCDenetim`, EditMode testleri, sahne üretimi ve paket **çalıştırılmadı**; performans ölçülmedi.
 - 29.12.2026, GitHub'da `Unity Kod Denetimi` (522a827): 50/50 C# derlemesi temiz, 959 varlığın tamamında `.meta` var, yinelenen GUID yok.
 - Bilerek hatalı dosya eklenen kopyada denetim hatayı yakaladı (CS0029).
 - 29.12.2026, performans eki (`PERFORMANS_UNITY.md`, 10. bölüm): 6000.3.31f1 ile 50/50 C# derlemesi temiz, saf testler 48/48. Editor'de ve telefonda çalıştırılmadı.

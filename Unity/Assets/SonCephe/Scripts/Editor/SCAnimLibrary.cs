@@ -11,7 +11,7 @@ namespace SonCephe.EditorTools
     /// Ortak animasyon kütüphanesi: SC_AnimKutuphanesi.fbx.
     /// Kaynaklar: Quaternius Universal Animation Library 1+2 (CC0) ve CMU Graphics Lab mocap (BVH, ticari kullanım serbest).
     /// Tools/Animasyon/sc_retarget.py (Blender) bu klipleri Erkek (Ali) iskeletine aktarır; Unity Humanoid avatar ile
-    /// Aşkım (Esma), Terörist, botlar ve zombi aynı klipleri kendi vücut ölçülerinde oynatır. Tek dosya: çoğaltma yok.
+    /// Aşkım (Esma) ve botlar aynı klipleri kendi vücut ölçülerinde oynatır. Tek dosya: çoğaltma yok.
     /// Aynı adlı bir klip hem Erkek.fbx'te hem burada varsa kütüphanedeki (gerçek mocap/elle animasyon) kullanılır.
     /// </summary>
     public static class SCAnimLibrary
