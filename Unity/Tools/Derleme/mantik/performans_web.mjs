@@ -15,6 +15,7 @@ const kl = oku('karlod.js'), ek = (m, re) => m.match(re)[0].replace(/export /g, 
 const Bo = new Function('yukseklik', 'fov', 'b', 'd', 'let P, DK; ' + ek(kl, /DK = Math\.min\(3[^;]*;/).replace('buyut', 'b') + ek(kl, /P = yukseklik[^;]*;/).replace('camera.fov', 'fov') + 'const f = ' + ek(kl, /export const boyMesafe = [^;]*;/).split(' = ').slice(1).join(' = ') + 'return f(d);');
 const anim = [], boy = []; for (const b of [70, 30, 18, 9, 4]) for (const g of [1, 0]) for (const d of [5, 30, 90]) for (const y of [0, 1, 2]) anim.push([b, g, d, y, F.animAra(b, !!g, d, y)]);
 for (const [d, h, f, b] of [[10, 410, 60, 1], [120, 410, 60, 1], [200, 390, 20, 4], [.1, 430, 80, 1.5], [60, 900, 55, 8]]) boy.push([d, h, f, b, Bo(h, f, b, d)]);
+const mesafe = []; const uz = [...oku('duzey.js').matchAll(/uzak: ([\d.]+)/g)].map(m => +m[1]); for (let d = 0; d < 6; d++) for (const y of [0, 1, 2]) for (const i of [0, 1, 2]) mesafe.push([d, y, i, km.mesafeOrani(uz[d], false, y, i)]);
 const sinir = [30, 45, 60, 90, 120].map(f => [f, F.duzeySinir(f)]);
 // GLSL: gece.js'deki işlevler olduğu gibi alınır, three.js'nin RRTAndODTFit'i ve sRGB dönüşümü three dosyasından
 const g = oku('gece.js'), ton = g.match(/`(vec3 CustomToneMapping[\s\S]*?)`\);/)[1], stil = g.match(/vec3 stilHesap[\s\S]*?vec3 stilRenk[^\n]*/)[0];
@@ -32,4 +33,4 @@ const ton_ = await s.evaluate(({ ton, stil, rrt, nokta, poz }) => { const c = do
   doku(0, W, 1, new Float32Array(nokta.flatMap(x => [...x, 1]))); doku(1, H, 1, new Float32Array(poz.flatMap(x => [x[4], 0, 0, 1]))); gl.uniform1i(gl.getUniformLocation(p, 'N'), 0); gl.uniform1i(gl.getUniformLocation(p, 'P'), 1);
   const h = doku(2, W, H, null), f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, h, 0); gl.viewport(0, 0, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3);
   const d = new Float32Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.FLOAT, d); return Array.from(d).filter((_, i) => i % 4 < 3).map(x => +x.toFixed(4)); }, { ton, stil, rrt, nokta, poz });
-await b.close(); writeFileSync(cikti, JSON.stringify({ tempo, lobi, anim, boy, sinir, nokta, poz: poz.map(x => x.slice(0, 4)), renk: ton_ })); console.log('yazıldı', tempo.length, 'tempo,', ton_.length / 3, 'renk');
+await b.close(); writeFileSync(cikti, JSON.stringify({ tempo, lobi, anim, boy, sinir, mesafe, nokta, poz: poz.map(x => x.slice(0, 4)), renk: ton_ })); console.log('yazıldı', tempo.length, 'tempo,', ton_.length / 3, 'renk');

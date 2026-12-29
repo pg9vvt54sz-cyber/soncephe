@@ -111,6 +111,7 @@ static class PerformansTesti
     {
         foreach (var o in L(w["anim"])) { var v = L(o); Bak(Math.Abs(AnimasyonKurali.Aralik((float)S(v[0]), S(v[1]) > 0, (float)S(v[2]), (int)S(v[3])) - S(v[4])) < 1e-4, "animAra"); }
         foreach (var o in L(w["boy"])) { var v = L(o); Bak(Math.Abs(AnimasyonKurali.PikselBoy((float)S(v[0]), (float)S(v[1]), (float)S(v[2]), (float)S(v[3])) / S(v[4]) - 1) < 1e-3, "pikselBoy"); }
+        foreach (var o in L(w["mesafe"])) { var v = L(o); Bak(Math.Abs(AnimasyonKurali.MesafeOrani((int)S(v[0]), (int)S(v[1]), (int)S(v[2])) - S(v[3])) < 1e-5, "mesafeOrani"); }
         foreach (var o in L(w["sinir"])) { var v = L(o); Bak(SonCephe.Profile.GraphicsManager.DuzeySinir((int)S(v[0])) == (int)S(v[1]), "duzeySinir"); }
         for (int d = 0; d < 6; d++) for (int s = 0; s < 6; s++)
         {

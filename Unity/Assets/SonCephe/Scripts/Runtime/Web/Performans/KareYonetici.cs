@@ -79,6 +79,9 @@ namespace SonCephe.Web.Performans
             GorunurlukKapisi.Hepsi(m_Kam, dt);
             RenkYonetici.Kare(dt);
             Lobi();
+            // çoğaltılmış harita parçalarının görünme uzaklığı: düzey, kalite basamağı, ısı ve dürbün
+            var mp = PerfState.Mobile ? MobilePerformanceManager.Instance : null;
+            OrnekYonetici.UzaklikCarpani = Mathf.Max(1f, PerfState.Zoom) * (mp != null ? AnimasyonKurali.MesafeOrani(mp.Quality.Level, AnimatorEleme.Yuk, (int)mp.Thermal.Level) : 1f);
 
             if (Kuyruk.Bekleyen == 0) return;
             var m = MobilePerformanceManager.Instance;

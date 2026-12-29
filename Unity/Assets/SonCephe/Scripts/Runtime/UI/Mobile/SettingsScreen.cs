@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SonCephe.Core;
+using SonCephe.Performance;
 using SonCephe.Profile;
 using SonCephe.UI.Hud;
 using UnityEngine;
@@ -100,6 +101,15 @@ namespace SonCephe.UI.Mobile
                     Toggle("Otomatik grafik ayarı (ilk açılışta)", () => GraphicsManager.Auto, v => GraphicsManager.Auto = v);
                     Row("Görüş açısı (FOV)", 70f, 103f, () => SCSettings.FieldOfView, v => SCSettings.FieldOfView = v);
                     Row("Üçüncü şahıs kamera uzaklığı", 0.7f, 1.6f, () => SCSettings.TppDistance, v => SCSettings.TppDistance = v);
+                    // Son maçın dakika dakika kare hızı, ısınma ve bellek kaydı: metin panoya kopyalanır
+                    Button kop = null;
+                    kop = UIKit.Btn(m_Body, "OlcumKopyala", "AKICILIK ÖLÇÜMÜNÜ KOPYALA", () =>
+                    {
+                        var pm = MobilePerformanceManager.Instance; if (pm == null) return;
+                        bool var_ = pm.Olcum.Ozet.Dakikalar.Count > 0; if (var_) pm.Olcum.Kopyala();
+                        kop.GetComponentInChildren<Text>().text = var_ ? "KOPYALANDI" : "ÖNCE BİR MAÇ OYNAYIN";
+                    }, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(260f, m_Y - 6f), new Vector2(500f, 48f));
+                    m_Y -= 66f;
                     break;
                 case 3:
                     Toggle("Titreşim", () => SCSettings.Vibration, v => SCSettings.Vibration = v);
