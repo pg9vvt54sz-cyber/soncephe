@@ -82,7 +82,7 @@ namespace SonCephe.Web.Savas
         public static string Kalibre(string g) { var s = SilahVeri.Bul(g); return s != null ? s.kalibre : ""; }
         static string SilahAd(string g) { var s = SilahVeri.Bul(g); return s != null ? s.ad : g; }
         static bool YuvaVar(string g, string y) { var s = SilahVeri.Bul(g); return s != null && s.yuvalar != null && Array.IndexOf(s.yuvalar, y) >= 0; }
-        static double Agirlik(string k) { var e = EsyaVeri.Bul(k); return e != null ? SilahDegeri.Tam(e.agirlik) : 0; }
+        public static double Agirlik(string k) { var e = EsyaVeri.Bul(k); return e != null ? SilahDegeri.Tam(e.agirlik) : 0; }
         static double CantaKap(string k) => k == "canta2" ? 250 : k == "canta3" ? 350 : 0;
 
         /// <summary>Yerdeki eşyanın adı (web/game.js lootAd).</summary>

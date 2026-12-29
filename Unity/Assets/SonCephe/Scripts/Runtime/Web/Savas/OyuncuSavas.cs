@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SonCephe.Performance;
 using SonCephe.Web.Hareket;
 using SonCephe.Web.Oyun;
 using SonCephe.Web.Performans;
@@ -22,7 +23,7 @@ namespace SonCephe.Web.Savas
         public readonly BombaEli bomba = new BombaEli(); public readonly YakinDovus yakin = new YakinDovus(); public readonly IyilesmeMotoru iyi = new IyilesmeMotoru(); public readonly FuzeKilidi kilit = new FuzeKilidi(); public readonly BulaniklikMotoru bulanik = new BulaniklikMotoru();
         public readonly SavasSesi ses = new SavasSesi(); public readonly ToplamaSirasi toplama; public readonly SavasHedefi hedef = new SavasHedefi { ben = true, dusman = false, ad = "ben" };
 
-        public float can = 100f; public bool sag = true, yarali; public double kan; /// <summary>Bekleme alanında, arenada ve havada ateş kapalı olabilir (AtesEngellendi, Ateskes).</summary>
+        public float can = 100f; public bool sag = true, yarali; public double kan; /// <summary>Maç akışı ateşi tümden kapatabilir (tören, sahne).</summary>
         public bool atesKapali; /// <summary>Araçtan sarkarak ateş (sürüş tarafı yazar): 0–1; .55'ten sonra nişan alınır.</summary>
         public float sarkma; /// <summary>Bu koltuktan elindeki silahla ateş edilebilir.</summary>
         public bool aracSilah; /// <summary>Kapalı ya da taramalı koltuk: eldeki silah hiç kullanılmaz.</summary>
@@ -119,7 +120,7 @@ namespace SonCephe.Web.Savas
         }
         void Savur(bool agir)
         {
-            if (Suda || !Yaya || Tirman) return; SilahVeri.Bicaklar.TryGetValue(BicakTuru, out var b); var v = yakin.Vur(agir, b != null && b.agir > 0f ? b.agir : 1f); if (v == Vurus.Yok) return; atis.DolumIptal(); IyilesmeKes("vuruş");
+            if (Suda || !Yaya || Tirman) return; var v = yakin.Vur(agir, YakinDovus.AgirCarpan(BicakTuru)); if (v == Vurus.Yok) return; atis.DolumIptal(); IyilesmeKes("vuruş");
             if (H.animator != null) H.animator.Eylem(YakinDovus.Bilgi(v).klip, (float)yakin.Sure); Ses("bicak", agir ? .75f : .6f, agir ? .78f : v == Vurus.Sag ? 1.12f : 1f);
         }
         void YumrukAt()
@@ -167,14 +168,14 @@ namespace SonCephe.Web.Savas
                 case BombaOlayi.Gerildi: if (a != null) a.Eylem("Bomba_Ger", .23f, true); Ses("silah_cek", .25f, 1.9f); break;
                 case BombaOlayi.Indirildi: _atesK = true; if (a != null) a.Eylem("Bomba_Tut", .3f, true); if (nis) S.Duyur("Atış iptal", 1f); break;
                 case BombaOlayi.AtisBasladi: _atesK = true; if (a != null) a.Eylem("Bomba_At", .74f); IyilesmeKes("bomba"); break;
-                case BombaOlayi.ElindenCikti: if (n > 0) { canta.Kullan(t); var y = BombaMotoru.AtisYeri(Yer, WebYaw, GozYuksek + .08f, SavasDunyasi.Aktif); S.bomba.At(y, bomba.Yon, bomba.Sis, DesenVeri.Bomba(S.desenKodu, bomba.Sis), S.Ben, true); if (Net) Mac.BombaAt(y, bomba.Yon, bomba.Sis); Ses("bicak", .35f, .7f); } _silahYaz = true; break;
+                case BombaOlayi.ElindenCikti: if (n > 0) { canta.Kullan(t); var y = BombaMotoru.AtisYeri(Yer, YonY, GozYuksek, SavasDunyasi.Aktif); S.bomba.At(y, bomba.Yon, bomba.Sis, DesenVeri.Bomba(S.desenKodu, bomba.Sis), S.Ben, true); if (Net) Mac.BombaAt(y, bomba.Yon, bomba.Sis); Ses("bicak", .35f, .7f); } _silahYaz = true; break;
                 case BombaOlayi.YeniBomba: _atesK = false; if (a != null) a.Eylem("Bomba_Tut", .3f, true); Ses("silah_cek", .3f, 1.5f); _silahYaz = true; S.CantaDegisti(); break;
                 case BombaOlayi.Vazgecti: _atesK = true; bomba.Al(bomba.Sis, bomba.SilahVardi, bomba.BicakVardi); BombaBirak(); return;
                 case BombaOlayi.Bitti: _atesK = true; bomba.Al(bomba.Sis, bomba.SilahVardi, bomba.BicakVardi); BombaBirak(); return;
             }
-            if (Tirman || bomba.Hal != BombaHali.Ger && bomba.Hal != BombaHali.Tut) { S.bomba.Gizle(); return; } var k = KareYonetici.Kamera; if (bomba.Hal == BombaHali.Ger && k != null) S.bomba.Ciz(BombaMotoru.AtisYeri(Yer, WebYaw, GozYuksek + .08f, SavasDunyasi.Aktif), d, bomba.Sis, k.transform.position); else S.bomba.Gizle();
+            if (Tirman || bomba.Hal != BombaHali.Ger && bomba.Hal != BombaHali.Tut) { S.bomba.Gizle(); return; } var k = KareYonetici.Kamera; if (bomba.Hal == BombaHali.Ger && k != null) S.bomba.Ciz(BombaMotoru.AtisYeri(Yer, YonY, GozYuksek, SavasDunyasi.Aktif), d, bomba.Sis, k.transform.position); else S.bomba.Gizle();
         }
-        float WebYaw => (float)G.yaw; float GozYuksek => (float)Gorus.Goz[Mathf.Clamp(G.durus, 0, 2)];
+        float YonY => 180f - (float)G.yaw * Mathf.Rad2Deg; float GozYuksek => (float)Gorus.Goz[Mathf.Clamp(G.durus, 0, 2)];
         bool Donmus => S.donmus || atesKapali;
 
         // ------------------------------------------------------------------ füze
@@ -193,7 +194,7 @@ namespace SonCephe.Web.Savas
             if (m == null) return; if (m.sarjor <= 0 && m.Yedek > 0 && !atis.Dolduruyor && !(atis.Bekleme > 0)) Doldur(); if (ist == FuzeIstek.Yok || atis.Dolduruyor || atis.Bekleme > 0) return;
             if (ist == FuzeIstek.KilitYok) { S.Duyur("Kilit tamamlanmadı", 1f); return; }
             if (m.sarjor <= 0) { Ses("bos_tetik", .5f); atis.Bekleme = .3; if (m.Yedek > 0) Doldur(); else S.Duyur("Füze kalmadı", 1.2f); return; }
-            if (Donmus) return; m.sarjor--; atis.Bekleme = .6; atis.AtisT = .45; atis.NisT = .9; _shotGecen = 0f; H.atisIste(); Bakis(out var go, out var d); Vector3 o; if (optik.Nisanda || H.baglam.fpp) o = go; else { o = Yer + Vector3.up * (G.durus == 2 ? .4f : G.durus == 1 ? 1.05f : 1.55f); var son = go + d * SavasDunyasi.Isin(go, d, 400f); d = (son - o).normalized; }
+            if (Donmus) return; m.sarjor--; atis.Bekleme = .6; atis.AtisT = .45; atis.NisT = .9; _shotGecen = 0f; S.atisVar = true; Bakis(out var go, out var d); Vector3 o; if (optik.Nisanda || H.baglam.fpp) o = go; else { o = Yer + Vector3.up * (G.durus == 2 ? .4f : G.durus == 1 ? 1.05f : 1.55f); var son = go + d * SavasDunyasi.Isin(go, d, 400f); d = (son - o).normalized; }
             var yan = Vector3.Cross(Vector3.up, d).normalized; o += d * .8f + yan * .16f; int h = kilit.Kilitli ? kilit.Hedef : -1; S.fuze.BenAttim(o, d, h); if (Net) Mac.FuzeAt(d, h); kilit.Dusur(); G.pitch += .03; goz.Itme(.03f); optik.Atis(2.4); _sayac++; if (AtesEttim != null) AtesEttim(o, false); S.CantaDegisti();
         }
 
@@ -207,10 +208,10 @@ namespace SonCephe.Web.Savas
         {
             var d = Deger; var m = Mermi; Bakis(out var go, out var yon); bool sus = Susturucu, gozde = optik.Nisanda && optik.Tp >= .6 || i.fpp; Vector3 o, dd;
             if (gozde || Aracta) { o = go; dd = yon; } else { o = Yer + Vector3.up * GozBoyu(i.durus); dd = (MermiYonetici.NisanNoktasi(go, yon, g.menzil, Yer, hedef, arac) - o).normalized; }
-            double sac = atis.SacilmaCarpani(g, i) * d.Sacilma; Isaretle(go, yon, g.menzil); var nm = NamluYeri(out bool vm); if (S.poligon != null) S.poligon.AtisSayisi++;
+            double sac = atis.SacilmaCarpani(g, i) * d.Sacilma; Isaretle(go, yon, g.menzil); var nm = NamluYeri(out bool vm); if (S.poligon != null) { S.poligon.AtisSayisi++; S.PoligonYaz(); }
             for (int k = Mathf.Max(1, g.parca); k > 0; k--) Mermi1(g, o, AtisMotoru.Sac(dd, sac), nm);
             float kis = d.Namlu == "susturucu" ? .3f : d.Namlu == "alev" ? .6f : 1f; if (vm) EfektYonetici.NamluAtesiGoz(nm, yon, g.id, d.Namlu == "susturucu" ? .22f : d.Namlu == "alev" ? .5f : 1f, goz.Olcek, S.desenKodu, goz.NamluGoz, goz.Kok); else EfektYonetici.NamluAtesi(nm, yon, g.id, kis, S.desenKodu);
-            _sayac++; _shotGecen = 0f; H.atisIste(); tepme.Atis(g.tepme, d.TepmeOrani, i.nisanda, i.nisanda ? OptikMotoru.Buyutme(Durbun) : 1, i.durus, Aracta); if (vm) goz.Atis((float)d.Tepme); optik.Atis(d.Tepme); atis.AtisSonrasi(); _inc = -1; if (H.animator != null && H.animator.SilahIsinde && !atis.Dolduruyor) H.animator.SilahIsiBirak();
+            _sayac++; _shotGecen = 0f; S.atisVar = true; tepme.Atis(g.tepme, d.TepmeOrani, i.nisanda, i.nisanda ? OptikMotoru.Buyutme(Durbun) : 1, i.durus, Aracta); if (vm) goz.Atis((float)d.Tepme); optik.Atis(d.Tepme); atis.AtisSonrasi(); _inc = -1; if (H.animator != null && H.animator.SilahIsinde && !atis.Dolduruyor) H.animator.SilahIsiBirak();
             ses.Ben(g, sus, m.sarjor, d.Sarjor); if (AtesEttim != null) AtesEttim(o, sus); if (!sus) { _duyarT = S.Ms; }
             S.CantaDegisti();
         }
@@ -221,7 +222,7 @@ namespace SonCephe.Web.Savas
                 if (Net) { if (S.Sahada) Mac.MermiVurdu(s.kisi.no, Ag.AgTablo.SilahNo(g.id), o, d, s.kafa); return; } if (!s.kisi.kukla) return;
                 double h = HasarHesabi.Mermi(SilahDegeri.Tam(g.hasar), s.t, SilahDegeri.Tam(g.menzil), s.kafa); if (!s.kisi.yarali) h = HasarHesabi.Keskin(g.id, h, 999); bool oldu = S.YerelHasar(s.kisi, (float)h, "mermi", s.kafa, g.id, s.t); Isaret(oldu, s.kafa); EfektYonetici.Isabet(s.kisi.no, s.kisi.konum + Vector3.up * 1.2f, false, DesenVeri.Silah(S.desenKodu, g.id));
             }
-            else if (s.hedefVar && S.poligon != null) { var r = S.poligon.Vuruldu(s.hedef, Yer); S.PoligonIsabet(r); Isaret(false, r.tam); }
+            else if (s.hedefVar && S.poligon != null) { var r = S.poligon.Vuruldu(s.hedef, Yer); S.PoligonIsabet(s.hedef, r); Isaret(false, r.tam); }
             else if (s.arac >= 0 && S.Sahada) { if (Net) Mac.GovdeVurdu(s.arac, o, d, s.lastik); else if (SavasAraclari.Aktif != null) SavasAraclari.Aktif.Vuruldu(s.arac, g.botHasar > 0 ? g.botHasar : g.hasar, d, s.lastik); }
         }
         // dusman.js ates: nişangâh görünen düşmanın üstündeyken atılınca takıma işaret
@@ -248,7 +249,7 @@ namespace SonCephe.Web.Savas
             // su: silah sırta gider, çıkınca geri gelir (girdiğin andaki silah)
             if (Suda != _suda) { _suda = Suda; if (_suda) { _suSilah = !Sirtta && canta.Elde != null; iyi.Iptal(); atis.DolumIptal(); K.NisanBirak(); if (bomba.Hal != BombaHali.Yok) BombaBirak(false); if (Bicakta) { Bicakta = false; yakin.Birak(); } Sirtta = true; _silahYaz = true; S.CantaDegisti(); } else if (_suSilah && canta.Elde != null) { _suSilah = false; Kina(false); } }
             if (Aracta != _aracta) { _aracta = Aracta; K.NisanBirak(); atis.DolumIptal(); iyi.Iptal(); KaldirmaBirak(); if (_aracta) { if (bomba.Hal != BombaHali.Yok) BombaBirak(false); if (Bicakta) { Bicakta = false; yakin.Birak(); } S.sandik.PencereKapat(); } else S.fuze.UyariYaz(0); _silahYaz = true; }
-            if (g.pitch != g.pitch) g.pitch = 0; bool bas = K.Ates && bg.oyunda; bool elOlur = Yaya && !Suda && !Tirman && bg.oyunda && iyi.Esya == null && !Kaldiriyor && bomba.Hal == BombaHali.Yok; if (elDurbunu.Kare(dt, elOlur, bas, K.nisanIstek || g.kosu && g.hiz > 5.2, UzaklikOlc)) _atesK = true;
+            bool bas = K.Ates && bg.oyunda; bool elOlur = Yaya && !Suda && !Tirman && bg.oyunda && iyi.Esya == null && !Kaldiriyor && bomba.Hal == BombaHali.Yok; if (elDurbunu.Kare(dt, elOlur, bas, K.nisanIstek || g.kosu || g.hiz > 6.9 || !g.yerde && g.vy > 1.5, UzaklikOlc)) _atesK = true;
             var el = El; if (el == ElIsi.Yumruk && K.nisanIstek && !Aracta) K.NisanBirak();
             if (Bicakta && K.nisanIstek && !(yakin.Bekleme > 0) && el == ElIsi.Bicak) { Savur(true); if (K.ayar.aimMode != "tut" && PerfState.Mobile) K.NisanBirak(); }
             if (el != ElIsi.Bomba) { if (!bas) _atesK = false; else if (el != ElIsi.Silah && bg.oyunda && !Donmus) { _atesK = true; if (!Aracta) { if (el == ElIsi.Bicak) { if (!(yakin.Bekleme > 0)) Savur(false); } else YumrukAt(); } } }
@@ -268,7 +269,7 @@ namespace SonCephe.Web.Savas
         void Baglam(float dt)
         {
             var b = H.baglam; var el = El; string tur = Durbun; b.elDurbunu = elDurbunu.Acik; b.optikAcik = optik.Nisanda && optik.K > .3; b.durbun = tur; b.yavasla = _yavas; bool deg = OptikMotoru.Degisken(tur, out _, out double en) && (tur == "x6" || tur == "x8"); b.buyutmeOran = optik.Nisanda && deg ? en / Math.Max(1, optik.BuyutmeSu(tur)) : 1; H.baglam = b;
-            H.el = el == ElIsi.Silah ? ElHali.Silah : el == ElIsi.Bicak ? ElHali.Bicak : el == ElIsi.Bomba ? ElHali.Bomba : ElHali.Bos; var s = Silah; if (s != null) H.sinif = Sinif(s); H.iyilesiyor = iyi.Esya != null; H.bombaAtiyor = bomba.Hal != BombaHali.Yok; H.silahHazir = el == ElIsi.Silah && (atis.NisT > 0 || atis.AtisT > 0); H.enerji = iyi.Enerji; H.kilitli = S.donmus || Kaldiriyor && false;
+            H.el = el == ElIsi.Silah ? ElHali.Silah : el == ElIsi.Bicak ? ElHali.Bicak : el == ElIsi.Bomba ? ElHali.Bomba : ElHali.Bos; var s = Silah; if (s != null) H.sinif = Sinif(s); H.iyilesiyor = iyi.Esya != null; H.bombaAtiyor = bomba.Hal != BombaHali.Yok; H.silahHazir = el == ElIsi.Silah && (atis.NisT > 0 || atis.AtisT > 0); H.enerji = iyi.Enerji; H.kilitli = S.donmus;
             if (H.kamera != null) { H.kamera.tepme = tepme.Geri; H.kamera.tepmeYatis = tepme.Roll; H.kamera.buyutme = elDurbunu.Acik ? elDurbunu.Buyut : optik.Nisanda ? optik.BuyutmeSu(tur) : 1; H.kamera.atisBekleme = Math.Max(0, atis.AtisT); }
         }
         public static SilahSinifi Sinif(SilahBilgi s) => s.fuze ? SilahSinifi.Fuze : s.Tabanca ? SilahSinifi.Tabanca : s.tur == "pompali" ? SilahSinifi.Pompali : s.tur == "agir" ? SilahSinifi.Agir : s.tur == "keskin" || s.keskin ? SilahSinifi.Keskin : s.tur == "smg" ? SilahSinifi.Smg : s.tur == "hafif" ? SilahSinifi.Hafif : SilahSinifi.Taarruz;

@@ -40,7 +40,7 @@ namespace SonCephe.Web.Savas
 
         void ToplaKare(float dt)
         {
-            S.yer.Kare(Yer, Havada, _yakin); if (yarali) _yakin.Clear(); bool olur = Yaya && !Suda; toplama.Cevrimici = Net; toplama.Otomatik = SavasAyari.OtoAl && !S.egitim && S.AlmaAcik; toplama.OtoKask = SavasAyari.OtoKask; toplama.Kare(dt, S.Ms, _yakin, olur, K.Ates || K.nisanIstek || bomba.Hal != BombaHali.Yok || Kaldiriyor);
+            S.yer.Kare(Yer, Havada, _yakin); if (yarali) _yakin.Clear(); bool olur = Yaya && !Suda; toplama.Cevrimici = Net; toplama.Otomatik = SavasAyari.OtoAl; toplama.OtoKask = SavasAyari.OtoKask; toplama.Kare(dt, S.Ms, _yakin, olur, K.Ates || K.nisanIstek || bomba.Hal != BombaHali.Yok || Kaldiriyor);
             if ((_yakinT -= dt) > 0f) return; _yakinT = .12f; YakinYaz();
         }
         void YakinYaz()
@@ -54,7 +54,7 @@ namespace SonCephe.Web.Savas
             var L = S.durum.sandikta; L.Clear(); var a = S.sandik.Acik; if (a != null) { S.durum.sandikAdi = a.ad; S.durum.sandikDeseni = a.desen; foreach (var s in S.sandik.Penceredekiler) foreach (var l in s.esya) L.Add(Satir(l, canta.Onerilen(l.tur))); } else S.durum.sandikAdi = S.durum.sandikDeseni = ""; S.durum.sandikSurumu++;
         }
         /// <summary>Oyuncu listeden seçti: yerdeki ya da açık sandıktaki eşya.</summary>
-        public void Al(string anahtar) { var l = S.yer.Bul(anahtar) ?? S.sandik.Bul(anahtar); if (l == null) return; l.dolu = l.alindi = false; toplama.Sirala(l, true, Yaya && !Suda); }
+        public void Al(string anahtar) { var l = S.yer.Bul(anahtar) ?? S.sandik.Bul(anahtar); if (l == null) return; l.dolu = false; toplama.Sirala(l, true, Yaya && !Suda); }
         /// <summary>Açık sandıktan işe yarayanların hepsi.</summary>
         public void HepsiniAl() { if (S.sandik.Acik == null) return; foreach (var s in S.sandik.Penceredekiler) foreach (var l in s.esya) if (canta.Onerilen(l.tur)) toplama.Sirala(l, true, Yaya && !Suda); }
 
@@ -70,7 +70,6 @@ namespace SonCephe.Web.Savas
         }
 
         // ------------------------------------------------------------------ iyileşme
-        static readonly string[] s_IyiJest = { "Revive_Kneel", "Heal_Use", "Icecek" };
         /// <summary>Çantadaki sargı, ilk yardım ya da enerji içeceği (web kullan); kullanılamıyorsa nedeni yazılır.</summary>
         public void Kullan(string k)
         {
@@ -135,16 +134,21 @@ namespace SonCephe.Web.Savas
         void Vuruldum(float n, Vector3? yer, string tur)
         {
             float yon = float.NaN; if (yer.HasValue) { var d = yer.Value - Yer; yon = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (H.animator != null) H.animator.Vurul(Yan(Mathf.DeltaAngle(H.transform.eulerAngles.y, yon)), n); bulanik.Isabet(n, S.KareHizi); }
-            else if (tur == "mermi") bulanik.Isabet(n, S.KareHizi); optik.Vuruldu(); if (n > 8f) Titret(); S.durum.HasarYaz(n, yon); if (!string.IsNullOrEmpty(tur) && tur != "bolge") SesCalar.Cal("vurulma", .5f);
+            else if (tur == "mermi") bulanik.Isabet(n, S.KareHizi); optik.Vuruldu(); if (n > 8f) Titret(); S.durum.HasarYaz(n, yon);
         }
         /// <summary>Yerel oyuncuya göre açı (derece) → vurulan yan.</summary>
         public static VurusYonu Yan(float aci) => Mathf.Abs(aci) < 45f ? VurusYonu.On : Mathf.Abs(aci) > 135f ? VurusYonu.Arka : aci < 0f ? VurusYonu.Sol : VurusYonu.Sag;
+        internal void Bayildim() { if (!yarali && sag) { kan = 60; can = 0; Yaralan(); } }
+        internal void Kaldirildim() { if (yarali) { can = Mathf.Max(can, 30f); Kalktim(); } }
+        /// <summary>Tırmanma ve zıplama doldurmayı ve iyileşmeyi keser.</summary>
+        internal void IsBirak() { atis.DolumIptal(); IyilesmeKes("zıplama"); }
+        internal void Kapat() { tasiyici.Kapat(); goz.Kapat(); ses.Temizle(); if (H != null && H.kamera != null) { H.kamera.tepme = H.kamera.tepmeYatis = 0; H.kamera.buyutme = 1; } }
         void Yaralan() { yarali = true; kan = kan > 0 ? kan : 60; atis.DolumIptal(); if (iyi.Esya != null) IyilesmeKes("yaralandın"); iyi.Enerji = 0; K.NisanBirak(); KaldirmaBirak(); if (bomba.Hal != BombaHali.Yok) BombaBirak(false); if (Bicakta) { Bicakta = false; yakin.Birak(); } elDurbunu.Ayar(false, false); S.sandik.PencereKapat(); toplama.Sil(); G.durus = 2; _silahYaz = true; }
         void Kalktim() { yarali = false; kan = 0; G.durus = 0; _kaldirildim = true; S.Duyur("Kaldırıldın! Ayağa kalk", 2f); _silahYaz = true; }
         /// <summary>Çevrim dışı hasar (Eğitim'de can düşmez) ve düşme; çevrim içinde sunucuya bildirilir.</summary>
         public void HasarAl(float n, string tur, Vector3? yer = null)
         {
-            if (!sag || n <= 0) return; if (Net) { if (tur == "dusme") Mac.Dustum(n); return; } if (S.egitim) return; var d = new CanDurumu { Can = can, Yelek = canta.Yelek, KaskDayanim = canta.KaskDayanim, Kask = canta.KaskSeviye, Yarali = yarali, Kan = kan }; double g = HasarHesabi.Uygula(ref d, n, tur, false, null); can = (float)d.Can; canta.Yelek = d.Yelek; canta.KaskDayanim = d.KaskDayanim; Vuruldum((float)g, yer, tur); if (can <= 0) Ol(yer, tur); S.CantaDegisti();
+            if (!sag || n <= 0) return; if (Net) { if (tur == "dusme") Mac.Dustum(n); return; } if (S.egitim) { n = Mathf.Min(n, can - 1f); if (n <= 0) return; } var d = new CanDurumu { Can = can, Yelek = canta.Yelek, KaskDayanim = canta.KaskDayanim, Kask = canta.KaskSeviye, Yarali = yarali, Kan = kan }; double g = HasarHesabi.Uygula(ref d, n, tur, false, null); can = (float)d.Can; canta.Yelek = d.Yelek; canta.KaskDayanim = d.KaskDayanim; Vuruldum((float)g, yer, tur); if (can <= 0) Ol(yer, tur); S.CantaDegisti();
         }
         /// <summary>Öldüm: animasyon yönü, sandığa konacaklar. Kim öldürdü bilgisini maç akışı gösterir.</summary>
         public void Ol(Vector3? vuran = null, string tur = null)
@@ -168,7 +172,9 @@ namespace SonCephe.Web.Savas
         public void YuvaDegis(int a, int b) { if (!sag || a == b) return; atis.DolumIptal(); canta.YuvaDegis(a, b); _silahYaz = true; S.CantaDegisti(); }
         /// <summary>6x ve 8x dürbünün büyütmesi (sürgü).</summary>
         public void Buyut(float kat) => optik.Ayarla(Durbun, kat);
-        public void ElDurbunuBas() { bool olur = Yaya && !Suda && !Tirman && bomba.Hal == BombaHali.Yok && iyi.Esya == null; if (elDurbunu.Acik) { elDurbunu.Yakin(); return; } elDurbunu.Ayar(true, olur); }
+        public void ElDurbunuBas() { bool olur = Yaya && !Suda && !Tirman && bomba.Hal == BombaHali.Yok && iyi.Esya == null; elDurbunu.Ayar(!elDurbunu.Acik, olur); }
+        /// <summary>El dürbününün yakınlaştırma düğmesi: 4x, 8x, 16x.</summary>
+        public void ElDurbunuYakin() { if (elDurbunu.Acik) elDurbunu.Yakin(); }
 
         /// <summary>Kopup dönünce sunucudan gelen çanta (DonusBilgisi.Canta).</summary>
         public void Yukle(Dictionary<string, object> v, bool yarali_, float can_) { canta.Yukle(v); can = can_; yarali = yarali_; if (yarali) { kan = 60; G.durus = 2; } Sirtta = true; atis.SilahDegisti(0); _silahYaz = true; if (canta.Elde != null && !yarali) Kina(false); S.GiyimYaz(); S.CantaDegisti(); }

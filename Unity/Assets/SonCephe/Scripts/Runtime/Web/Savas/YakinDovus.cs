@@ -33,6 +33,8 @@ namespace SonCephe.Web.Savas
             if (YumrukBekleme > 0 || Bekleme > 0) return Vurus.Yok; _ySag = !_ySag; bool eski = Yumruk != Vurus.Yok && YumrukT > .2; OncekiYumruk = eski ? Yumruk : Vurus.Yok; OncekiT = YumrukT;
             Yumruk = _ySag ? Vurus.YumrukSag : Vurus.YumrukSol; YumrukT = 0; YumrukSn = _ySag ? YumrukSagSn : YumrukSolSn; YumrukBekleme = YumrukSn * .86; Gard = 1.5; _yVurdu = false; return Yumruk;
         }
+        /// <summary>Son yumruk sağ eldendi; ağda her vuruşta değişen bit (yuB).</summary>
+        public bool SonYumrukSag => _ySag;
         public void Birak() { Su = Yumruk = Vurus.Yok; Gard = 0; }
         /// <summary>Her karede. Dönüş: bu karede isabet anına gelen vuruş.</summary>
         public Vurus Kare(double dt)
@@ -50,6 +52,8 @@ namespace SonCephe.Web.Savas
             if (Math.Abs(o.y - ben.y) > (y ? 1.6f : 1.9f) || L >= enYakin) return false; if (L < (y ? .45 : .5)) return true;
             return (x * yon.x + z * yon.z) / L > (y ? .55 : v == Vurus.Agir ? .7 : .45);
         }
+        /// <summary>Saplamanın süresi bıçağa göre uzar ya da kısalır (web/bicak.js BICAK.agir).</summary>
+        public static float AgirCarpan(string tur) => tur == "karambit" ? .92f : tur == "kelebek" ? .95f : tur == "pala" ? 1.12f : 1f;
         public static float Erim(Vurus v) => v == Vurus.YumrukSag || v == Vurus.YumrukSol ? YumrukErim : Bilgi(v).erim;
         /// <summary>Çevrim dışı hasar; çevrim içinde sunucu kendi sayısını uygular.</summary>
         public static float Hasar(Vurus v) => v == Vurus.Agir ? 105f : v == Vurus.Sag || v == Vurus.Sol ? 60f : SilahVeri.Kural.yumrukHasar;
