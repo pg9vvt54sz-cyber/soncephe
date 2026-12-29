@@ -116,6 +116,8 @@ namespace SonCephe.Web.Arayuz
         public Dugum Ortala() { dagit = Arayuz.Dagit.Orta; hiza = Hiza.Orta; return this; }
         public Dugum Sar() { sar = true; return this; }
         /// <summary>Eşit sütunlu ızgara.</summary>
+        /// <summary>İlk çocuk olarak ekler.</summary>
+        public Dugum Basa(Dugum c) { if (c != null) cocuk.Insert(0, c); return this; }
         public Dugum Izgara(int kolon) { dizim = Dizim.Izgara; kolonlar = new float[kolon]; for (int i = 0; i < kolon; i++) kolonlar[i] = -1; return this; }
         /// <summary>Sütun genişlikleri: artı sayı px, eksi sayı pay (−1 = 1fr).</summary>
         public Dugum Izgara(params float[] kolon) { dizim = Dizim.Izgara; kolonlar = kolon; return this; }

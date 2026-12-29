@@ -1,0 +1,9 @@
+// Arayüzün küçük tabloları: ülke kodları ve Türkçe adları (web/bayrak.js), klan simgeleri (web/ajans.js), klan simgelerinin SVG'leri. node Unity/Tools/Aktarim/is_arayuz_veri.mjs
+import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { WEB } from './tarayici.mjs';
+const BU = path.dirname(fileURLToPath(import.meta.url)), H = path.resolve(BU, '../../Assets/SonCephe/Scripts/Runtime/Web/Arayuz/Ortak'), S = BU + '/simge/';
+const kod = fs.readFileSync(WEB + '/bayrak.js', 'utf8').match(/KOD = '([^']+)'/)[1].split(' '), AD = new Intl.DisplayNames(['tr'], { type: 'region' }), ad = k => { try { return AD.of(k.toUpperCase()) || k.toUpperCase(); } catch { return k.toUpperCase(); } };
+fs.writeFileSync(H + '/UlkeVerisi.cs', `// Unity/Tools/Aktarim/is_arayuz_veri.mjs üretir; elle değiştirilmez.\nnamespace SonCephe.Web.Arayuz\n{\n    static class UlkeVerisi\n    {\n        public const string Kod = "${kod.join(' ')}";\n        public const string Ad = "${kod.map(ad).join('|')}";\n    }\n}\n`);
+const a = fs.readFileSync(WEB + '/ajans.js', 'utf8'), SIM = eval(a.match(/const SIM = (\[[\s\S]*?\]);/)[1]), KAL = a.match(/KALKAN = '([^']+)'/)[1];
+fs.writeFileSync(S + 'klan_zemin.svg', `<svg viewBox="0 0 24 24" fill="currentColor"><path d="${KAL}"/></svg>\n`); fs.writeFileSync(S + 'klan_kenar.svg', `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.1"><path d="${KAL}"/></svg>\n`);
+SIM.forEach((s, i) => { const [d, c] = s.split('|'); fs.writeFileSync(`${S}klan_s${i}.svg`, `<svg viewBox="0 0 24 24"><path d="${d}" transform="translate(12 11.5) scale(.56) translate(-12 -12)" ${c ? 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"' : 'fill="currentColor" fill-rule="evenodd" stroke="currentColor" stroke-width=".6" stroke-linejoin="round"'}/></svg>\n`); });
+console.log(kod.length + ' ülke, ' + SIM.length + ' klan simgesi');

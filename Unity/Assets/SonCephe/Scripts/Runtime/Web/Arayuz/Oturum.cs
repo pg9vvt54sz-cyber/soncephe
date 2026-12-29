@@ -27,6 +27,48 @@ namespace SonCephe.Web.Arayuz
         void YenidenAc();
         /// <summary>Maç sahnesine geçer.</summary>
         void MacaGir(MacBaslangic b);
+        /// <summary>Sunucusuz, tek kişilik eğitim alanı.</summary>
+        void EgitimeGir();
+        /// <summary>Sonradan inen içerik (büyük haritalar, araçlar).</summary>
+        IPaketler Paketler { get; }
+        /// <summary>Lobinin 3B sahnesi; null: yalnız arka plan resmi gösterilir.</summary>
+        ILobiSahne Sahne { get; }
+        /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
+        float Pil { get; }
+        void OyundanCik();
+        /// <summary>Klavye ve fareyle oynanıyor.</summary>
+        bool Bilgisayar { get; }
+    }
+
+    /// <summary>Sonradan inen içerik birimleri; Unity'de IcerikGuncelleyici.</summary>
+    public interface IPaketler
+    {
+        /// <summary>İnmesi gereken bayt; hazırsa 0.</summary>
+        long Eksik(string birim);
+        bool Iniyor { get; }
+        /// <summary>Süren indirmenin birimi ve ilerlemesi.</summary>
+        string InenBirim { get; }
+        long Inen { get; } long Toplam { get; }
+        string Hata { get; }
+        Task<bool> Indir(params string[] birimler);
+        void Dur();
+    }
+
+    /// <summary>Lobideki 3B sahne: karakterler, köpek, araç. Ekran yalnız kimin nerede durduğunu sorar.</summary>
+    public interface ILobiSahne
+    {
+        /// <summary>Kişinin ekrandaki yeri (web pikseli): bas true ise başının üstü, değilse isim kutusunun yeri. Sahnede değilse false.</summary>
+        bool Yer(string gid, bool bas, out float x, out float y);
+        /// <summary>Yerler değişti (kişi geldi, gitti, ekran döndü).</summary>
+        event Action Degisti;
+        /// <summary>Seçim değişti: kendi karakteri yeniden kurulur.</summary>
+        void Tazele();
+        /// <summary>Karakteri parmakla çevirme (piksel).</summary>
+        void Dondur(float dx);
+        /// <summary>Kişi bir hareket yapar (web/jest.js sırası).</summary>
+        void Jest(string gid, int hareket);
+        /// <summary>Lobi görünür mü (tam ekran sayfa açıkken sahne durur).</summary>
+        void Goster(bool gorunur);
     }
 
     /// <summary>Açık oturum: istemci olaylarını ilgilenen ekranlara dağıtır, bitince giriş ekranına döner.</summary>
