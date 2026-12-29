@@ -1,0 +1,64 @@
+# SON CEPHE Unity: Unity Cloud'un ürettiği Xcode projesinden İMZASIZ SonCephe.ipa. YALNIZ ELLE başlar.
+# Unity lisansı, Apple hesabı ve sertifika gerekmez. Yalnız standart Mac makinesi kullanılır (açık depoda ücretsiz); "-large"/"-xlarge" KULLANILMAZ.
+# Buraya şifre, anahtar ya da bağlantı YAZILMAZ. Adımlar: Unity/Belgeler/GITHUB_DERLEME.md
+name: Xcode projesinden IPA
+on:
+  workflow_dispatch:
+    inputs:
+      baglanti:
+        description: "Unity günlüğündeki XCODE ZIP BAĞLANTISI"
+        type: string
+      yapi_no:
+        description: "Bağlantı yoksa: Unity yapı numarası"
+        type: string
+      hedef:
+        description: "Bağlantı yoksa: Unity yapılandırma kimliği"
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: unity-xcode-ipa
+  cancel-in-progress: false
+jobs:
+  ipa:
+    name: İmzasız SonCephe.ipa
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: unity-migration
+          sparse-checkout: Unity/Tools/Derleme
+          persist-credentials: false
+      - name: Xcode projesini indir
+        env:
+          SC_UNITY_KEY_ID: ${{ secrets.UNITY_KEY_ID }}
+          SC_UNITY_KEY_SECRET: ${{ secrets.UNITY_KEY_SECRET }}
+          PROJECT_GUID: ${{ secrets.UNITY_PROJECT_GUID }}
+        run: |
+          # girdiler olay dosyasından okunur: günlük herkese açık, "env" bölümünde bağlantı görünmesin
+          al() { python3 -c 'import json,os,sys; print((json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("inputs") or {}).get(sys.argv[1]) or "")' "$1"; }
+          SC_BAGLANTI="$(al baglanti)"; SC_YAPI_NO="$(al yapi_no)"; SC_HEDEF="$(al hedef)"; export SC_BAGLANTI SC_YAPI_NO SC_HEDEF
+          python3 Unity/Tools/Derleme/xcode_aktar.py indir "$RUNNER_TEMP/xcode.zip"
+          mkdir "$RUNNER_TEMP/xcode" && unzip -q "$RUNNER_TEMP/xcode.zip" -d "$RUNNER_TEMP/xcode" && rm "$RUNNER_TEMP/xcode.zip"
+      - name: İmzasız derle
+        run: |
+          P=$(find "$RUNNER_TEMP/xcode" -maxdepth 3 -name Unity-iPhone.xcodeproj -print -quit)
+          [ -n "$P" ] || { echo "::error::ZIP içinde Unity-iPhone.xcodeproj yok."; exit 1; }
+          xcodebuild -version; df -h /
+          mkdir -p Derleme
+          bash Unity/Tools/Derleme/ipa_olustur.sh "$(dirname "$P")" > xcode.log 2>&1 || { grep -nE "error:|FAILED" xcode.log | head -40; tail -60 xcode.log; exit 1; }
+          mv Derleme/SonCephe_imzasiz.ipa SonCephe.ipa
+          B=$(ls -d Derleme/Payload/*.app)
+          echo "Kimlik: $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$B/Info.plist")"
+          lipo -archs "$B/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$B/Info.plist")"
+          [ -d "$B/Frameworks/UnityFramework.framework" ] || { echo "::error::UnityFramework pakete girmemiş."; exit 1; }
+          [ ! -e "$B/embedded.mobileprovision" ] || { echo "::error::Pakette imza profili var, imzasız olmalıydı."; exit 1; }
+          ls -lh SonCephe.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe_imzasiz_ipa
+          path: SonCephe.ipa
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
