@@ -1,7 +1,7 @@
 {
  "is": {
   "karakter|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/066add21504df89b_Renk.jpg",
     "Dokular/c7a7df2dedc05c20_Normal.jpg",
@@ -9,7 +9,7 @@
    ]
   },
   "karakter|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/93017cff288b561b_Ham.png",
     "Dokular/9825dd2bb8e9f2e6_Renk.jpg",
@@ -18,7 +18,7 @@
    ]
   },
   "karakter|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/8480999525322fbd_Normal.jpg",
     "Dokular/f0cb952ddaad6ba3_Renk.jpg",
@@ -26,7 +26,7 @@
    ]
   },
   "karakter|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/03e5fd5bdb262721_Renk.jpg",
     "Dokular/220b3c8182f37578_Normal.jpg",
@@ -34,28 +34,28 @@
    ]
   },
   "karakter|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/995431ed392f626f_Renk.jpg",
     "Karakter/Ahu.glb"
    ]
   },
   "karakter|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/5e1e26fae445ff7c_Renk.jpg",
     "Karakter/Aysun.glb"
    ]
   },
   "karakter|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/58ef47be1728be6a_Renk.jpg",
     "Karakter/Kumru.glb"
    ]
   },
   "kopek": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/912c9f97fb783ebb_Normal.jpg",
     "Dokular/d7b3c68f426b6024_Renk.jpg",
@@ -63,283 +63,275 @@
    ]
   },
   "kostum|firavun|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/80a06b2c0398fac4_Ham.png",
-    "Dokular/80a06b2c0398fac4_Normal.jpg",
     "Dokular/afa11903dfd34ea7_Renk.png",
     "Kostum/firavun_Can.glb"
    ]
   },
   "kostum|firavun|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/firavun_Elif.glb"
    ]
   },
   "kostum|firavun|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/firavun_Ali.glb"
    ]
   },
   "kostum|firavun|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/firavun_Askim.glb"
    ]
   },
   "kostum|firavun|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/firavun_Ahu.glb"
    ]
   },
   "kostum|firavun|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/firavun_Aysun.glb"
    ]
   },
   "kostum|firavun|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/firavun_Kumru.glb"
    ]
   },
   "kostum|kuzgun|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/c5a3fd65526333b8_Renk.png",
     "Dokular/f3af5fe77801ba1e_Ham.png",
-    "Dokular/f3af5fe77801ba1e_Normal.jpg",
     "Kostum/kuzgun_Can.glb"
    ]
   },
   "kostum|kuzgun|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kuzgun_Elif.glb"
    ]
   },
   "kostum|kuzgun|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kuzgun_Ali.glb"
    ]
   },
   "kostum|kuzgun|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kuzgun_Askim.glb"
    ]
   },
   "kostum|kuzgun|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kuzgun_Ahu.glb"
    ]
   },
   "kostum|kuzgun|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kuzgun_Aysun.glb"
    ]
   },
   "kostum|kuzgun|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kuzgun_Kumru.glb"
    ]
   },
   "kostum|mumya_mavi|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/bf03cb22e0ea3d03_Ham.png",
-    "Dokular/bf03cb22e0ea3d03_Normal.jpg",
     "Dokular/ed2e224aa796a115_Renk.png",
     "Kostum/mumya_mavi_Can.glb"
    ]
   },
   "kostum|mumya_mavi|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_mavi_Elif.glb"
    ]
   },
   "kostum|mumya_mavi|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/bf03cb22e0ea3d03_Ham.png",
-    "Dokular/bf03cb22e0ea3d03_Normal.jpg",
     "Dokular/ed2e224aa796a115_Renk.png",
     "Kostum/mumya_mavi_Ali.glb"
    ]
   },
   "kostum|mumya_mavi|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_mavi_Askim.glb"
    ]
   },
   "kostum|mumya_mavi|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_mavi_Ahu.glb"
    ]
   },
   "kostum|mumya_mavi|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_mavi_Aysun.glb"
    ]
   },
   "kostum|mumya_mavi|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_mavi_Kumru.glb"
    ]
   },
   "kostum|mumya_sari|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/68b971b4db941cb9_Ham.png",
-    "Dokular/68b971b4db941cb9_Normal.jpg",
     "Dokular/91c70a06fdf6920e_Renk.jpg",
     "Kostum/mumya_sari_Can.glb"
    ]
   },
   "kostum|mumya_sari|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_sari_Elif.glb"
    ]
   },
   "kostum|mumya_sari|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_sari_Ali.glb"
    ]
   },
   "kostum|mumya_sari|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_sari_Askim.glb"
    ]
   },
   "kostum|mumya_sari|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_sari_Ahu.glb"
    ]
   },
   "kostum|mumya_sari|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_sari_Aysun.glb"
    ]
   },
   "kostum|mumya_sari|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_sari_Kumru.glb"
    ]
   },
   "kostum|mumya_beyaz|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/bac81333b2b4833d_Renk.jpg",
     "Dokular/fa73f981321cb8fb_Ham.png",
-    "Dokular/fa73f981321cb8fb_Normal.jpg",
     "Kostum/mumya_beyaz_Can.glb"
    ]
   },
   "kostum|mumya_beyaz|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_beyaz_Elif.glb"
    ]
   },
   "kostum|mumya_beyaz|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_beyaz_Ali.glb"
    ]
   },
   "kostum|mumya_beyaz|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_beyaz_Askim.glb"
    ]
   },
   "kostum|mumya_beyaz|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_beyaz_Ahu.glb"
    ]
   },
   "kostum|mumya_beyaz|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_beyaz_Aysun.glb"
    ]
   },
   "kostum|mumya_beyaz|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/mumya_beyaz_Kumru.glb"
    ]
   },
   "kostum|kopekbaligi|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/7f4da115a73cb68e_Renk.jpg",
     "Dokular/9678d350f4c6ff31_Ham.png",
-    "Dokular/9678d350f4c6ff31_Normal.jpg",
     "Kostum/kopekbaligi_Can.glb"
    ]
   },
   "kostum|kopekbaligi|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kopekbaligi_Elif.glb"
    ]
   },
   "kostum|kopekbaligi|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kopekbaligi_Ali.glb"
    ]
   },
   "kostum|kopekbaligi|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kopekbaligi_Askim.glb"
    ]
   },
   "kostum|kopekbaligi|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kopekbaligi_Ahu.glb"
    ]
   },
   "kostum|kopekbaligi|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/7f4da115a73cb68e_Renk.jpg",
     "Dokular/9678d350f4c6ff31_Ham.png",
-    "Dokular/9678d350f4c6ff31_Normal.jpg",
     "Kostum/kopekbaligi_Aysun.glb"
    ]
   },
   "kostum|kopekbaligi|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/kopekbaligi_Kumru.glb"
    ]
   },
   "kostum|kralice|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/066add21504df89b_Renk.jpg",
     "Dokular/8c593df6f0028729_Renk.jpg",
@@ -348,7 +340,7 @@
    ]
   },
   "kostum|kralice|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/93017cff288b561b_Ham.png",
     "Dokular/9825dd2bb8e9f2e6_Renk.jpg",
@@ -357,7 +349,7 @@
    ]
   },
   "kostum|kralice|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/8480999525322fbd_Normal.jpg",
     "Dokular/f0cb952ddaad6ba3_Renk.jpg",
@@ -365,7 +357,7 @@
    ]
   },
   "kostum|kralice|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/03e5fd5bdb262721_Renk.jpg",
     "Dokular/220b3c8182f37578_Normal.jpg",
@@ -373,71 +365,71 @@
    ]
   },
   "kostum|kralice|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/995431ed392f626f_Renk.jpg",
     "Kostum/kralice_Ahu.glb"
    ]
   },
   "kostum|kralice|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/5e1e26fae445ff7c_Renk.jpg",
     "Kostum/kralice_Aysun.glb"
    ]
   },
   "kostum|kralice|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/58ef47be1728be6a_Renk.jpg",
     "Kostum/kralice_Kumru.glb"
    ]
   },
   "kostum|buzperisi|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/15c84bea27220fa0_Renk.jpg",
     "Kostum/buzperisi_Can.glb"
    ]
   },
   "kostum|buzperisi|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/buzperisi_Elif.glb"
    ]
   },
   "kostum|buzperisi|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/buzperisi_Ali.glb"
    ]
   },
   "kostum|buzperisi|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/buzperisi_Askim.glb"
    ]
   },
   "kostum|buzperisi|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/buzperisi_Ahu.glb"
    ]
   },
   "kostum|buzperisi|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/buzperisi_Aysun.glb"
    ]
   },
   "kostum|buzperisi|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/buzperisi_Kumru.glb"
    ]
   },
   "sivil|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/3cd3832d01cdd1e2_Renk.jpg",
     "Dokular/f2c65e7c015655da_Ham.png",
@@ -445,13 +437,13 @@
    ]
   },
   "sivil|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/sivil_Ali.glb"
    ]
   },
   "sivil|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/7096d5e7bb865265_Ham.png",
     "Dokular/d9828ed3d8927066_Renk.jpg",
@@ -459,35 +451,35 @@
    ]
   },
   "sivil|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/sivil_Ahu.glb"
    ]
   },
   "sivil|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/sivil_Aysun.glb"
    ]
   },
   "sivil|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/sivil_Kumru.glb"
    ]
   },
   "uniforma|Can": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/45ed1f1fd220e5ce_Renk.jpg",
-    "Dokular/660a8edd7e656fb2_Normal.jpg",
+    "Dokular/b84010cba30a72b9_Normal.jpg",
     "Kostum/asker55_Can.glb",
     "Kostum/kamo1_Can.glb",
     "Kostum/kamo2_Can.glb"
    ]
   },
   "uniforma|Elif": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/asker55_Elif.glb",
     "Kostum/kamo1_Elif.glb",
@@ -495,17 +487,17 @@
    ]
   },
   "uniforma|Ali": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Dokular/45ed1f1fd220e5ce_Renk.jpg",
-    "Dokular/660a8edd7e656fb2_Normal.jpg",
+    "Dokular/b84010cba30a72b9_Normal.jpg",
     "Kostum/asker55_Ali.glb",
     "Kostum/kamo1_Ali.glb",
     "Kostum/kamo2_Ali.glb"
    ]
   },
   "uniforma|Askim": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/asker55_Askim.glb",
     "Kostum/kamo1_Askim.glb",
@@ -513,7 +505,7 @@
    ]
   },
   "uniforma|Ahu": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/asker55_Ahu.glb",
     "Kostum/kamo1_Ahu.glb",
@@ -521,7 +513,7 @@
    ]
   },
   "uniforma|Aysun": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/asker55_Aysun.glb",
     "Kostum/kamo1_Aysun.glb",
@@ -529,7 +521,7 @@
    ]
   },
   "uniforma|Kumru": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Kostum/asker55_Kumru.glb",
     "Kostum/kamo1_Kumru.glb",
@@ -537,7 +529,7 @@
    ]
   },
   "esyalar": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/aksesuar_ilkyardim.glb",
     "Aksesuar/aksesuar_mermi.glb",
@@ -560,72 +552,74 @@
     "Aksesuar/tac_kelebek.glb",
     "Dokular/0a165ead1acdcdf6_Normal.jpg",
     "Dokular/3cd173322b2fec3b_Renk.jpg",
+    "Dokular/5bf8e0561597a3ed_Renk.jpg",
     "Dokular/7e28fcfba83b459b_Normal.jpg",
     "Dokular/89668701c93dcb92_Renk.jpg",
     "Dokular/a050d8815a247549_Renk.jpg",
     "Dokular/a1aa8e22e71d0831_Renk.jpg",
     "Dokular/c1ce64a7daf946e8_Normal.jpg",
+    "Dokular/e4e536b0d2e647a2_Renk.jpg",
     "Dokular/e899648d1c33a417_MetallicSmoothness.png",
     "Dokular/f0ddb28eaade448c_MetallicSmoothness.png",
     "Dokular/f37c4d1c9df33c6d_Renk.jpg",
+    "Dokular/f381c70e4be2c38d_Renk.png",
     "Dokular/f5e2f8339a62da60_Renk.jpg",
     "KarakterDoku/canta_col_Renk.jpg",
     "KarakterDoku/canta_siyah_Renk.jpg"
    ]
   },
   "askilar|Can|true": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Can.glb",
     "Aksesuar/canta_firavun1.glb",
     "Aksesuar/canta_firavun2.glb",
     "Aksesuar/canta_firavun3.glb",
     "Dokular/944e5178d029cccb_Ham.png",
-    "Dokular/944e5178d029cccb_Normal.jpg",
     "Dokular/a1c893f2a4db732d_Renk.png"
    ]
   },
   "askilar|Elif|false": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Elif.glb"
    ]
   },
   "askilar|Ali|false": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Ali.glb"
    ]
   },
   "askilar|Askim|false": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Askim.glb"
    ]
   },
   "askilar|Ahu|false": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Ahu.glb"
    ]
   },
   "askilar|Aysun|false": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Aysun.glb"
    ]
   },
   "askilar|Kumru|false": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/aski_Kumru.glb"
    ]
   },
   "parasut": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/parasut.glb",
-    "Dokular/2bbdd7f4528fb518_Renk.jpg",
+    "Dokular/6f123c78d1248163_Renk.jpg",
     "KarakterDoku/parasut_bayrak_Renk.jpg",
     "KarakterDoku/parasut_haki_Renk.jpg",
     "KarakterDoku/parasut_kelebek_Renk.jpg",
@@ -636,7 +630,7 @@
    ]
   },
   "eldivenler": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "KarakterDoku/eldiven_anka_Renk.png",
     "KarakterDoku/eldiven_bayrak_Renk.png",
@@ -657,40 +651,40 @@
    ]
   },
   "doktor": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/doktor_band.glb",
     "Aksesuar/doktor_kep.glb",
-    "Dokular/1d97f57f20a11543_Isima.jpg",
-    "Dokular/1d97f57f20a11543_Renk.jpg",
+    "Dokular/8443283abff40e74_Isima.jpg",
+    "Dokular/8443283abff40e74_Renk.jpg",
     "Dokular/93844fd6fa36c8d1_Isima.jpg",
     "Dokular/93844fd6fa36c8d1_Renk.jpg",
     "Kostum/doktor_Elif.glb"
    ]
   },
   "bere": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/bere.glb"
    ]
   },
   "kamoYer": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/kamo_t.glb",
     "Aksesuar/kamo_y.glb"
    ]
   },
   "katalog": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": []
   },
   "eqOrnek": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": []
   },
   "firavunIsik": {
-   "o": "5cbbcc2ba9c19434",
+   "o": "865267e59adc0752",
    "c": [
     "Aksesuar/firavun_isik.glb",
     "Dokular/a8dc4af2020ca3d6_Renk.png"

@@ -29,6 +29,8 @@ namespace SonCephe.Web.Karakter
         public readonly Dictionary<string, Takma> takmalar = new Dictionary<string, Takma>();
         public readonly Dictionary<string, EldivenB> eldivenler = new Dictionary<string, EldivenB>();
         public readonly Dictionary<string, ParasutB> parasutler = new Dictionary<string, ParasutB>();
+        /// <summary>Gece görüş gözlüğünün menteşesi (gece.js; web ekseni, radyan, sn).</summary>
+        public readonly Vector3 nvgEksen, nvgKay; public readonly float nvgAci, nvgSure;
         public readonly Dictionary<string, Vector3> kaskRenk = new Dictionary<string, Vector3>();
         public readonly Dictionary<string, string> askiKume = new Dictionary<string, string>(), cantaRenk = new Dictionary<string, string>();
         /// <summary>Çantanın sırttaki kalınlığı (m): sırt silahı buna göre dışarı kayar (kavrama.js › sirtEk).</summary>
@@ -83,6 +85,7 @@ namespace SonCephe.Web.Karakter
             foreach (var k in O(J["eldiven"])) { var o = k.Value; eldivenler[k.Key] = new EldivenB { id = k.Key, ad = SCJson.S(G(o, "ad")), doku = SCJson.S(G(o, "doku")), hak = SCJson.S(G(o, "hak")), metal = SCJson.F(G(o, "metal")), puruz = SCJson.F(G(o, "puruz")), isi = SCJson.F(G(o, "isi")), kiz = Var(G(o, "kiz")), avuc = V3(G(o, "avuc")) }; }
             foreach (var k in O(J["parasutDesen"])) { var o = k.Value; parasutler[k.Key] = new ParasutB { id = k.Key, ad = SCJson.S(G(G(J["parasut"], k.Key), "ad")), doku = SCJson.S(G(o, "doku")), kenar = V4(G(o, "kenar")), ip = V4(G(o, "ip"), SCJson.F(G(o, "ipAlfa"), .5f)) }; }
             foreach (var k in O(J["kaskRenk"])) kaskRenk[k.Key] = V3(k.Value);
+            { var g = J["nvg"]; nvgEksen = V3(G(g, "e")); nvgKay = V3(G(g, "k")); nvgAci = SCJson.F(G(g, "aci")); nvgSure = SCJson.F(G(g, "sure")); }
             foreach (var k in O(J["askiKume"])) askiKume[k.Key] = SCJson.S(k.Value);
             foreach (var k in O(J["cantaRenk"])) cantaRenk[k.Key] = SCJson.S(k.Value);
             foreach (var k in O(J["fcanta"])) cantaEn[k.Key] = SCJson.F(G(k.Value, "en"));

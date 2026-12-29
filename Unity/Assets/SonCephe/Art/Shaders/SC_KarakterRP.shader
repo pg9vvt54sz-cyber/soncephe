@@ -95,6 +95,11 @@ Shader "SonCephe/KarakterRP"
             {
                 float m = max(c.r, max(c.g, c.b)); if (m > .8) c *= (.8 + .18 * (1.0 - exp((.8 - m) / .18))) / m;
                 if (_SCTonTersi < .5) return c;
+                if (_SCTonTersi > 1.5)
+                {   // RenkYonetici web'in ton eşlemesini uygular: web'deki tersi aynen (pozlama 1,24 kabul edilir)
+                    c = clamp(mul(float3x3(.643038, .311187, .045775, .059269, .931436, .009295, .005962, .063929, .930118), c), 0.0, .99); float3 b = .0245786 - .4329510 * c, m1 = 1.0 - .983729 * c; c = (sqrt(b * b + 4.0 * m1 * (.000090537 + .238081 * c)) - b) / (2.0 * m1);
+                    return max(mul(float3x3(1.764741, -.675778, -.088963, -.147028, 1.160252, -.013224, -.036337, -.162436, 1.198773), c), 0.0) * (.6 / 1.24);
+                }
                 float3 y = mul(float3x3(.6130973, .3395229, .0473793, .0701942, .9163555, .0134523, .0206156, .1095698, .8698151), c);
                 float l = dot(y, AP1_RGB2Y); y = max(lerp(l.xxx, y, 1.0 / ODT_SAT_FACTOR), 0.0); l = max(dot(y, AP1_RGB2Y), 1e-5); y *= pow(l, 1.0 / DIM_SURROUND_GAMMA - 1.0);   // ışıklılığın üssü: xyY'de yalnız Y değişir
                 y = clamp(y, 0.0, .99); float3 a = .0245786 - .4329510 * y, k = 1.0 - .983729 * y; y = (sqrt(a * a + 4.0 * k * (.000090537 + .238081 * y)) - a) / (2.0 * k);

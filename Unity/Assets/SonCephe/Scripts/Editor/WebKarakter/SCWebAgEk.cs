@@ -77,8 +77,6 @@ namespace SonCephe.EditorTools
             if (n.z >= 0f) return new Vector2(n.x, n.y);
             return new Vector2((1f - Mathf.Abs(n.y)) * (n.x >= 0f ? 1f : -1f), (1f - Mathf.Abs(n.x)) * (n.y >= 0f ? 1f : -1f));
         }
-        /// <summary>Kumaş köşesinin eğimi yalnız normalden türetilir; gölgelendirici aynısını hesaplayıp deri dönüşünü geri bulur (SC_KarakterOrtak.hlsl › Egim).</summary>
-        static Vector3 Egim(Vector3 n) => Vector3.Cross(n, Mathf.Abs(n.y) < .9f ? Vector3.up : Vector3.right).normalized;
 
         public static Mesh AgYap(AssetImportContext ctx, GlbBelge g, Dictionary<string, object> md, Dictionary<string, object> pr, Material[] malzeme, Matrix4x4[] bagla, string anahtar)
         {
@@ -110,7 +108,7 @@ namespace SonCephe.EditorTools
                 else if (rp) K.u2[i] = new Vector4(Paket(mal[i * 4], mal[i * 4 + 1]), Paket(mal[i * 4 + 2], mal[i * 4 + 3]), sal == null ? 0f : Paket(sal[i * 4], sal[i * 4 + 1]), sal == null ? 0f : Paket(sal[i * 4 + 2], sal[i * 4 + 3]));
                 else if (bolge != null) K.u2[i] = new Vector4(Paket(bolge[i * 4], bolge[i * 4 + 1]), Paket(bolge[i * 4 + 2], bolge[i * 4 + 3]), elVar ? .014f / ek.y * birim : 0f, 0f);
                 if (kno != null) K.u3[i] = new Vector4(kno[i * 3], kno[i * 3 + 1], kno[i * 3 + 2], 0f);
-                else if (kumas) { var s = Sekizyuz(wn); K.u3[i] = new Vector4(Paket(ksal[i * 4], ksal[i * 4 + 1]), Paket(ksal[i * 4 + 2], ksal[i * 4 + 3]), s.x, s.y); var e = WebKoordinat.Nokta(Egim(wn)); K.egim[i] = new Vector4(e.x, e.y, e.z, 1f); }
+                else if (kumas) { var s = Sekizyuz(wn); K.u3[i] = new Vector4(Paket(ksal[i * 4], ksal[i * 4 + 1]), Paket(ksal[i * 4 + 2], ksal[i * 4 + 3]), s.x, s.y); K.egim[i] = new Vector4(0f, -1f, 0f, 1f); /* gölgelendirici deri dönüşünü bundan bulur: SC_KarakterOrtak.hlsl › DeriKur */ }
                 else if (elVar) K.u3[i] = new Vector4((Mathf.Abs(ham.x) - ek.x) * ek.y, (ham.z - ek.z) * ek.y, (ham.y - ek.w) * ek.y, wn.y);
                 if (pan != null)
                 {   // sivil61.js ve kiyafet.js: kısa paça/kol, bağlama duruşunda uzatılır (sK)
