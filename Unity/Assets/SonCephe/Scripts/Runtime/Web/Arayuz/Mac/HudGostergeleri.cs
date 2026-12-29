@@ -166,8 +166,8 @@ namespace SonCephe.Web.Arayuz
         int Kimde(int lider) { if (lider < 0) return 0; if (lider == H.M.Ben) return H.BenimNo; var u = H.M.Uye(lider); return u != null ? u.TakimNo : 0; }
         void Yan(Dugum d, int no, int lider, bool ben, bool tk, KaleEkrani kl)
         {
-            int n = tk ? Kimde(lider) : 0; if (n > 0) { d.Ekle(Dugum.Satir(Dugum.Yaz(Sayilar.Al(n), 14, Tip.C7, Hex(HaritaCizimi.TakimRengi(n))).Tek().Lh(1).YGolge("0 1px 1px #000,0 0 3px #000"), Dugum.Sim("parasut", 15)).Diz(Hiza.Orta).Bosluk(3).Boy(18).Mutlak(0, float.NaN, float.NaN, 101)); return; }
-            string r = kl != null ? kl.Rol(no) : null; if (r != null) d.Ekle(Dugum.Satir(Dugum.Sim("rol_" + r, 10, "#ffe6a6"), ben ? Dugum.Yaz(KaleEkrani.RolAdi(r), 10, Tip.C6, "#ffe6a6").Tek().Lh(1).YGolge("0 1px 2px #000") : null).Diz(Hiza.Orta).Bosluk(3).Boy(18).Ic(0, ben ? 8 : 6).Zemin("rgba(9,12,16,.6)").Mutlak(0, float.NaN, float.NaN, 100));
+            int n = tk ? Kimde(lider) : 0; if (n > 0) { d.Ekle(Dugum.Satir(Dugum.Yaz(Sayilar.Al(n), 14, Tip.C7, Hex(HaritaCizimi.TakimRengi(n))).Tek().Lh(1).YGolge("0 1px 1px #000,0 0 3px #000"), Dugum.Sim("parasut", 15)).Diz(Hiza.Orta).Bosluk(3).Boy(18).En(40).Mutlak(0, float.NaN, float.NaN, 101)); return; }
+            string r = kl != null ? kl.Rol(no) : null; if (r != null) d.Ekle(Dugum.Satir(Dugum.Sim("rol_" + r, 10, "#ffe6a6"), ben ? Dugum.Yaz(KaleEkrani.RolAdi(r), 10, Tip.C6, "#ffe6a6").Tek().Lh(1).YGolge("0 1px 2px #000") : null).Diz(Hiza.Orta).Bosluk(3).Boy(18).Ic(0, ben ? 8 : 6).En(ben ? 29 + YaziOlcu.En(KaleEkrani.RolAdi(r), Tip.C6, 10) : 22).Zemin("rgba(9,12,16,.6)").Mutlak(0, float.NaN, float.NaN, 100));
         }
         Dugum TakipDugmesi(MacUyesi u)
         {

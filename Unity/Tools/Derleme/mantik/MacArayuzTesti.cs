@@ -84,9 +84,25 @@ static class MacArayuzTesti
     }
     static void Bolum_yukleme() { var o = new Oyun("ada"); var e = o.Y.Ac(new YuklemeEkrani { harita = "canakkale" }); e.takim.Add(new YuklemeEkrani.Kisi { ad = "Kaan", gid = "a", ulke = "TR", kademe = 12 }); e.takim.Add(new YuklemeEkrani.Kisi { ad = "Elif", gid = "b", ulke = "DE", kademe = 23 }); e.Ilerle("Çanakkale yükleniyor…", .42f); o.Y.Guncelle(.03); D("yükleme yüzdesi", o.Var("%42")); o.dok.Kaydet(cikti + "/m_yukleme.json"); e.lobi = e.yeniden = () => { }; e.Hata("Bağlantı kurulamadı"); o.Y.Guncelle(.03); D("hata düğmeleri", o.Var("TEKRAR DENE")); }
 
+    // ---- gerçek geliştirme sunucusu: kayıt, eşleşme, sunucunun kendi iletileriyle arayüz (mac_arayuz.sh)
+    sealed class AnaDongu : System.Threading.SynchronizationContext { readonly Queue<(System.Threading.SendOrPostCallback, object)> q = new Queue<(System.Threading.SendOrPostCallback, object)>(); public override void Post(System.Threading.SendOrPostCallback d, object s) { lock (q) q.Enqueue((d, s)); } public void Kos() { int n; lock (q) n = q.Count; while (n-- > 0) { (System.Threading.SendOrPostCallback d, object s) x; lock (q) x = q.Dequeue(); x.d(x.s); } } }
+    static int Canli(string kapi)
+    {
+        var ana = new AnaDongu(); System.Threading.SynchronizationContext.SetSynchronizationContext(ana); Oyun o = null; AgIstemci ag = null; int kare = 0; AgAdres.Coz("http://127.0.0.1:" + kapi, true, out var adres, out _);
+        async Task Bir(string harita, string mod, int sn, Func<Oyun, bool> bitti, string bekle)
+        {
+            Console.WriteLine("== sunucu: " + harita); o = null; var x = new Oyun(harita); x.A = new AgIstemci(adres, new BellekDepo(), new BellekDepo(), null); x.H.Istemci = ag = x.A; await x.A.Kayit("hud" + (Environment.TickCount & 0xffffff).ToString("x"), "sifre123", "sifre123", true); for (int i = 0; i < 200 && !x.A.Baglanti.Bagli; i++) await Task.Delay(20);
+            x.A.Lobi.Harita = harita; x.A.Lobi.Mod = mod; var b = await x.A.Eslesme.Ara(true); D("maç kuruldu", b != null && b.Harita == harita, b?.Harita); x.D.harita = b.Harita; x.D.mod = b.Mod; x.D.cevrimici = true; x.D.konum = b.Yerim; x.D.sagKalan = 0; x.Basla(); o = x; x.A.Mac.SahneHazir(); double son = AgSaat.Ms + sn * 1000; while (AgSaat.Ms < son && !bitti(x)) await Task.Delay(50);
+            D(bekle, bitti(x), x.Yazi().Replace('\n', '|')); x.Cek("s_" + harita); D("kare hatasız", kare > 20, kare); o = null; x.H.Bitir(); D("arayüz kapandı", !x.Y.Yigin.Any(e => e is HudEkrani)); x.A.Mac.Ayril(); await Task.Delay(100); ag = null; x.A.Dispose();
+        }
+        async Task Hepsi() { await Bir("arena", "manga", 30, x => x.Var("SİLAH SEÇ"), "silah seçme penceresi sunucunun fazıyla açıldı"); await Bir("ada", "tekli", 30, x => x.D.sagKalan > 1 && x.A.Mac.Sayim.Sag > 1, "sağ kalan sayısı sunucudan"); await Bir("canakkale", "tekli", 30, x => x.Var("KALKAN") || x.Var("Komutan") || x.A.Mac.Kale != null, "karargâh göstergesi sunucudan"); }
+        var t = Hepsi(); double bit = AgSaat.Ms + 95000, once = AgSaat.Ms; while (!t.IsCompleted && AgSaat.Ms < bit) { ana.Kos(); ag?.Guncelle(); if (o != null) { double s = AgSaat.Ms; if (s - once >= 33) { o.Kare(1, (float)(s - once) / 1000); once = s; kare++; } } else { once = AgSaat.Ms; } System.Threading.Thread.Sleep(4); }
+        if (t.IsFaulted) { kal++; Console.WriteLine("  ✗ " + string.Join("\n", t.Exception.InnerException.ToString().Split('\n').Take(6))); } else if (!t.IsCompleted) { kal++; Console.WriteLine("  ✗ süre doldu"); } Console.WriteLine($"{gec} geçti, {kal} kaldı"); return kal > 0 ? 1 : 0;
+    }
+
     static int Main(string[] a)
     {
-        kok = a[0]; cikti = a[1]; Directory.CreateDirectory(cikti); { string v = kok + "/Assets/SonCephe/Art/Web/Veri/"; SonCephe.Web.Silah.SilahVeri.Kur(File.ReadAllText(v + "silahlar.json")); SonCephe.Web.Esya.EsyaVeri.Kur(File.ReadAllText(v + "esyalar.json"), File.ReadAllText(v + "esya_yer.json")); } foreach (var m in typeof(MacArayuzTesti).GetMethods(BindingFlags.Static | BindingFlags.NonPublic).Where(m => m.Name.StartsWith("Bolum_")).OrderBy(m => m.MetadataToken)) { string ad = m.Name.Substring(6); if (a.Length > 2 && !a.Skip(2).Contains(ad)) continue; Console.WriteLine("== " + ad); try { m.Invoke(null, null); } catch (TargetInvocationException e) { kal++; Console.WriteLine("  ✗ " + string.Join("\n", e.InnerException.ToString().Split('\n').Take(6))); } }
+        kok = a[0]; cikti = a[1]; Directory.CreateDirectory(cikti); { string v = kok + "/Assets/SonCephe/Art/Web/Veri/"; SonCephe.Web.Silah.SilahVeri.Kur(File.ReadAllText(v + "silahlar.json")); SonCephe.Web.Esya.EsyaVeri.Kur(File.ReadAllText(v + "esyalar.json"), File.ReadAllText(v + "esya_yer.json")); } if (a.Length > 3 && a[2] == "sunucu") return Canli(a[3]); foreach (var m in typeof(MacArayuzTesti).GetMethods(BindingFlags.Static | BindingFlags.NonPublic).Where(m => m.Name.StartsWith("Bolum_")).OrderBy(m => m.MetadataToken)) { string ad = m.Name.Substring(6); if (a.Length > 2 && !a.Skip(2).Contains(ad)) continue; Console.WriteLine("== " + ad); try { m.Invoke(null, null); } catch (TargetInvocationException e) { kal++; Console.WriteLine("  ✗ " + string.Join("\n", e.InnerException.ToString().Split('\n').Take(6))); } }
         Console.WriteLine($"{gec} geçti, {kal} kaldı"); return kal > 0 ? 1 : 0;
     }
 }
