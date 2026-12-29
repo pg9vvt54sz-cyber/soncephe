@@ -2,3 +2,4 @@ karakter
 doku
 catisma
 surus
+hud

@@ -154,11 +154,11 @@ Kaynak: `haritalar` `ambar` `ambarplan` `arena` `arenaplan` `arenaui` `egitim` `
 - [~] Hesap: kayıt, giriş, oturum, kurtarma kodu (A3).
 - [~] Eşleşme (A3): tekli, ikili, 4'lü; 1. ve 3. şahıs ayrı; otomatik takım; süren maça katılma; maça ve takıma geri dönme.
 - [~] Bekleme alanı, uçak (5 desen, rota çizgisi, rütbe kartı, ATLA), takip et ve devret (A5).
-- [ ] Daralan güvenli bölge, kırmızı bölge (A5).
-- [ ] Bayılma, kaldırma, yardım isteme, duruma göre eleme (A3).
+- [~] Daralan güvenli bölge, kırmızı bölge (A5).
+- [~] Bayılma, kaldırma, yardım isteme, duruma göre eleme (A3).
 - [~] Botlar (A3): çevrim içinde sunucudakiler; siper, tünel, kat ve engel yolları sunucudadır.
-- [ ] İzleme (A6): önce takım, sonra bizi bitiren takım; arkadaşın maçını izleme; beni izleyenler.
-- [ ] Zafer töreni, maç sonu sayfası (A6).
+- [~] İzleme (A6): önce takım, sonra bizi bitiren takım; arkadaşın maçını izleme; beni izleyenler.
+- [~] Zafer töreni, maç sonu sayfası (A6).
 - [~] Karşı oyuncuların akıcı oynatılması, kesintide yeniden bağlanma (A3).
 - [~] Sesli konuşma: kendi LiveKit sunucusu, takım ve maç odaları (A6).
 
@@ -167,9 +167,9 @@ Kaynak: `game` `config` `kapi` `net-vps` `ws-isci` `ara` `mac` `takim` `takip` `
 ## 10. Arayüz
 
 - [~] Dokunmatik düğmeler, çoklu dokunma, HUD düzenleyici, 5 parmak (A2 temel, A6 tamamı).
-- [~] Pusula, yuvarlak mini harita, ses yönleri, işaretler; [ ] sağ yarıda büyük harita (A6).
-- [ ] Takım kartları (4 renk), "Düşman" işareti ve metre yazısı (A6).
-- [ ] Maç içi mesaj, lobi yazışması (Global, özel), engelleme (A6).
+- [~] Pusula, yuvarlak mini harita, ses yönleri, işaretler; [~] sağ yarıda büyük harita (A6).
+- [~] Takım kartları (4 renk), "Düşman" işareti ve metre yazısı (A6).
+- [~] Maç içi mesaj, lobi yazışması (Global, özel), engelleme (A6).
 - [~] Lobi: karakter, takım, harita kartı, BAŞLAT; [ ] isim kutuları, HAZIR OL, Fatih girişi, sürüklenen indirme düğmesi (A6).
 - [ ] Harita sayfası, özel oda (numara, şifre, yer seçme, devretme) (A6).
 - [ ] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).
