@@ -1,0 +1,40 @@
+# test_sunucusu.sh doldurup /etc/systemd/system/soncephe-unity-test.service olarak yazar.
+[Unit]
+Description=SON CEPHE Unity test sunucusu (canlidan ayri)
+After=network.target
+
+[Service]
+User=@KISI@
+WorkingDirectory=@HEDEF@/sunucu
+Environment=NODE_ENV=production PORT=@IC@ HOST=127.0.0.1 GELISTIRME_VERI=@HEDEF@/veri WEB_DIR=@HEDEF@/web MAC_ISCI=1 MAC_SINIR=2
+ExecStart=@NODE@ @HEDEF@/sunucu/gelistirme.js
+Restart=on-failure
+RestartSec=5
+UMask=0077
+LimitNOFILE=8192
+
+# canlı oyun her zaman önceliklidir
+Nice=15
+CPUWeight=10
+CPUQuota=80%
+IOWeight=10
+MemoryHigh=900M
+MemoryMax=1200M
+TasksMax=128
+OOMScoreAdjust=900
+
+# canlı oyunun dosyaları ve hesapları bu hizmete görünmez; yazabildiği tek yer kendi verisidir
+InaccessiblePaths=-@CANLI@ -@CANLI@_test -@CANLI@_onceki -@CANLI@_yedek -/etc/soncephe
+ReadWritePaths=@HEDEF@/veri
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+NoNewPrivileges=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

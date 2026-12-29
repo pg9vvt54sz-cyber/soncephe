@@ -1,5 +1,6 @@
 using SonCephe.Map;
 using SonCephe.Profile;
+using SonCephe.Web.Performans;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -9,7 +10,8 @@ namespace SonCephe.Performance
     /// Performans sisteminin tek sürücüsü. AppBootstrap'ın kalıcı "Uygulama" nesnesine eklenir ve yalnızca bu bileşenin Update'i vardır;
     /// kalite, çözünürlük, ısı, bellek, LOD, havuz ve izleme sınıfları MonoBehaviour değildir, sırayla buradan çağrılır.
     ///
-    /// Karar sırası: yarım saniyelik ölçüm penceresi → darboğaz → dinamik çözünürlük (yalnız GPU) → gerekiyorsa geçici kalite basamağı.
+    /// Karar sırası: yarım saniyelik ölçüm penceresi → darboğaz → geçici kalite basamağı → basamaklar tükendiyse ya da telefon ciddi ısındıysa
+    /// sınırlı çözünürlük → yine yetmiyorsa eşit aralıklı yarı hız (Tempo). Görüntü bu yüzden normalde hep tam çözünürlüktedir.
     /// Masaüstünde yalnızca eski davranış (GraphicsManager.Measured) ve izleme çalışır; mobil ayarların hiçbiri uygulanmaz.
     /// </summary>
     [DefaultExecutionOrder(-900)]
@@ -28,6 +30,12 @@ namespace SonCephe.Performance
         /// <summary>Harita tanıma, harita profili ve maç başı hazırlığı.</summary>
         public readonly GameOptimizationManager Game = new GameOptimizationManager();
 
+        /// <summary>Uzun süreli dakika dakika ölçüm (paylaşılabilir metin).</summary>
+        public readonly OlcumKaydi Olcum = new OlcumKaydi();
+        readonly Tempo m_Tempo = new Tempo();
+        static bool s_YariBitti;
+        int m_LobiSinir; bool m_Mac;
+
         PerformanceProfile m_Profile;
         TimingWindow m_Window;
         ShortBenchmark m_Bench;
@@ -39,6 +47,36 @@ namespace SonCephe.Performance
         /// <summary>Isı yüzünden geçici FPS sınırı (0 = yok).</summary>
         public int ThermalFpsCap { get; private set; }
         public Bottleneck LastBottleneck => m_Last;
+        /// <summary>1 tam hız, 2 yarı hız ve keskin görüntü, 3 yarı hıza da yetişemiyor (kalite.js Tempo).</summary>
+        public int TempoHali => m_Tempo.Hal;
+
+        /// <summary>Oyuncunun seçtiği hıza geçici sınırlar: ısı, yarı hız, lobi.</summary>
+        public int LimitFps(int fps)
+        {
+            if (ThermalFpsCap > 0) fps = Mathf.Min(fps, ThermalFpsCap);
+            if (m_Tempo.Bolen == 2 && fps >= 55) fps /= 2;
+            return m_LobiSinir > 0 ? Mathf.Min(fps, m_LobiSinir) : fps;
+        }
+
+        /// <summary>Lobide boşta kalma sınırı (KareYonetici hesaplar; 0: yok).</summary>
+        public void LobiSiniri(int fps)
+        {
+            if (fps == m_LobiSinir) return;
+            m_LobiSinir = fps; m_Window = default; m_Settle = Mathf.Max(m_Settle, 0.5f);
+            if (m_Focused) GraphicsManager.ApplyFps();
+        }
+
+        /// <summary>Maç başladı/bitti: yarı hız kararı maça özeldir; son maç yarı hızda bittiyse yenisi öyle başlar.</summary>
+        public void MacDurumu(bool mac)
+        {
+            if (mac == m_Mac) return;
+            if (m_Mac) s_YariBitti = m_Tempo.Bolen == 2;
+            m_Mac = mac;
+            if (mac) m_Tempo.Hazirla(s_YariBitti); else m_Tempo.Sifirla();
+            Olcum.MacDurumu(mac);
+            if (!mac) GolgelendiriciIsitma.Kaydet();
+            if (m_Focused) GraphicsManager.ApplyFps();
+        }
 
         void Awake()
         {
@@ -63,7 +101,7 @@ namespace SonCephe.Performance
         void OnDestroy()
         {
             if (Instance != this) return;
-            Monitor.Flush();
+            Monitor.Flush(); Olcum.Yaz();
             SceneManager.sceneLoaded -= OnSceneLoaded;
             Application.lowMemory -= OnLowMemory;
             Instance = null;
@@ -90,7 +128,8 @@ namespace SonCephe.Performance
         {
             m_Focused = focused;
             m_Window = default; m_Settle = Mathf.Max(m_Settle, 2f);
-            if (!focused) Monitor.Flush();
+            Olcum.Ara();
+            if (!focused) { Monitor.Flush(); Olcum.Yaz(); }
         }
 
         void OnLowMemory() => Memory.OnLowMemory();
@@ -104,6 +143,7 @@ namespace SonCephe.Performance
             Monitor.Stats.Clear();
             m_Window = default; m_Settle = SettleSeconds;
             Thermal.OnSceneChanged();
+            Olcum.Ara();
             if (!PerfState.Mobile || !m_LevelSet) return;
             // önerilen seviye ilk ölçümden sonra değişmiş olabilir: maç ortasında değil, sahne geçişinde uygulanır
             GraphicsManager.Apply();
@@ -124,6 +164,7 @@ namespace SonCephe.Performance
                 if (m_Focused)
                 {
                     float ms = dt * 1000f;
+                    if (m_Mac && m_Settle <= 0f) TempoKare(dt);
                     if (m_Bench != null) Benchmark(ms);
                     if (m_Settle > 0f) m_Settle -= dt;
                     else
@@ -134,14 +175,26 @@ namespace SonCephe.Performance
                 }
             }
 
+            if (m_Focused) Olcum.Kare(dt * 1000f, Mathf.Max(Monitor.CpuMs, Monitor.GpuMs), (int)Thermal.Level, Quality.Governor.Drop, UrpAccess.RenderScale);
             m_Slow += dt;
             if (m_Slow < 1f) return;
             float step = m_Slow; m_Slow = 0f;
             SlowTick(step);
         }
 
+        void TempoKare(float dt)
+        {
+            int hedef = GraphicsManager.UserFps(); if (ThermalFpsCap > 0) hedef = Mathf.Min(hedef, ThermalFpsCap);
+            int once = m_Tempo.Bolen;
+            bool sonda = Quality.Governor.Drop >= Quality.Governor.settings.maxDrop || !m_Profile.adaptiveQuality;
+            if (m_Tempo.Kare(dt, hedef, Mathf.Max(Monitor.CpuMs, Monitor.GpuMs), Thermal.Level >= ThermalLevel.Ciddi ? 1 : 0, sonda) == once) return;
+            m_Window = default; m_Settle = Mathf.Max(m_Settle, 1f);
+            GraphicsManager.ApplyFps();
+        }
+
         void Evaluate(in FrameSample s)
         {
+            Resolution.SetIzin(GraphicsManager.NetGoruntu, DynamicResolutionManager.Inebilir(GraphicsManager.NetGoruntu, Quality.Governor.Drop, Quality.Governor.settings.maxDrop, Thermal.Level));
             float budget = FramePacing.BudgetMs(Application.targetFrameRate);
             int drop = Quality.Governor.Drop;
             Thermal.AddWindow(s, drop * 10000 + Mathf.RoundToInt(Resolution.Scale * 100f) * 10 + Application.targetFrameRate * 100000);
@@ -149,7 +202,7 @@ namespace SonCephe.Performance
             // hücre yüklenirken görülen kısa sıçrama kalite kararı doğurmasın; uzun sürerse yine değerlendirilir
             bool scaled = Resolution.Evaluate(s, budget);
             m_Last = Resolution.Controller.Last;
-            if (!m_Profile.dynamicResolution) m_Last = FramePacing.Find(s, budget);
+            if (Resolution.Exhausted) m_Last = FramePacing.Find(s, budget);
             var ms = MapStreamer.Instance;
             if (scaled || !m_Profile.adaptiveQuality || (ms != null && ms.Busy)) return;
             if (Quality.Governor.Evaluate(s, budget, m_Last, Resolution.Exhausted, Resolution.AtMax)) { Quality.ApplyDrop(); Lod.Refresh(); }

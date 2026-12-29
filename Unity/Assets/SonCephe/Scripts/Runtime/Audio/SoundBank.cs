@@ -6,7 +6,7 @@ namespace SonCephe.Audio
 {
     /// <summary>
     /// Ses kütüphanesi: Resources/Ses altındaki kliplerini boş ses yuvalarına otomatik bağlar
-    /// (silahlar, mermi çarpmaları, araçlar, nakliye uçağı, zombiler, köpek, kapılar, patlama) ve
+    /// (silahlar, mermi çarpmaları, araçlar, nakliye uçağı, köpek, kapılar, patlama) ve
     /// ortam seslerini (rüzgâr, yağmur, uzak çatışma) çalar. Sahneye elle bir şey eklemek gerekmez.
     /// Sesler bu projede sentezlenmiştir (kayıt değil); gerçek kayıtlarla değiştirmek için aynı adla dosyayı değiştirin.
     /// </summary>
@@ -112,7 +112,7 @@ namespace SonCephe.Audio
             AssignDynamic();
         }
 
-        /// <summary>Sonradan doğan araç ve zombiler: kendi kayıt listelerinden gezilir, sahne taranmaz (bombalar Assign ile kendisi bağlanır).</summary>
+        /// <summary>Sonradan doğan araçlar: kendi kayıt listesinden gezilir, sahne taranmaz (bombalar Assign ile kendisi bağlanır).</summary>
         static void AssignDynamic()
         {
             foreach (var v in Vehicles.Vehicle.All)
@@ -125,8 +125,6 @@ namespace SonCephe.Audio
                 if (vw == null) continue;
                 if (vw.fireClip == null) vw.fireClip = Get("ates_makineli"); if (vw.rocketClip == null) vw.rocketClip = Get("fuze_islik");
             }
-            foreach (var z in AI.ZombieAI.All)
-                if (z != null && Empty(z.groans)) z.groans = Many("zombi_1", "zombi_2", "zombi_3");
         }
 
         /// <summary>Yeni oluşan bombanın sesi (sahne taramasını beklemeden).</summary>

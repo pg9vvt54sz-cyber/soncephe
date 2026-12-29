@@ -1,0 +1,733 @@
+{
+ "aciklama": "Kaynak: kutu50.js, efekt50veri.js. hareket: KUTU_HAR adı, eksen: kapağın döndüğü eksen, ust: gövdenin üstü (m).",
+ "kutular": {
+  "AKM.1": {
+   "model": "Desen/Kutu_AKM_1",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.46,
+   "bicim": "tabut/sade/0"
+  },
+  "AKM.2": {
+   "model": "Desen/Kutu_AKM_2",
+   "hareket": "kapak",
+   "eksen": "",
+   "ust": 0.7,
+   "bicim": "kup/sade/0"
+  },
+  "AKM.3": {
+   "model": "Desen/Kutu_AKM_3",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.68,
+   "bicim": "fici/sade/0"
+  },
+  "AKM.4": {
+   "model": "Desen/Kutu_AKM_4",
+   "hareket": "ters",
+   "eksen": "",
+   "ust": 0.58,
+   "bicim": "kutuk/sade/0"
+  },
+  "AKM.5": {
+   "model": "Desen/Kutu_AKM_5",
+   "hareket": "kutup",
+   "eksen": "",
+   "ust": 1.18,
+   "bicim": "buztaht/sade/0"
+  },
+  "AUG.1": {
+   "model": "Desen/Kutu_AUG_1",
+   "hareket": "topac",
+   "eksen": "",
+   "ust": 0.8,
+   "bicim": "kaya/sade/0"
+  },
+  "AUG.2": {
+   "model": "Desen/Kutu_AUG_2",
+   "hareket": "saat",
+   "eksen": "",
+   "ust": 0.5456,
+   "bicim": "kapsul/kule/1"
+  },
+  "AUG.3": {
+   "model": "Desen/Kutu_AUG_3",
+   "hareket": "petal",
+   "eksen": "",
+   "ust": 0.6,
+   "bicim": "lotus/sade/0"
+  },
+  "AWM.1": {
+   "model": "Desen/Kutu_AWM_1",
+   "hareket": "yorunge",
+   "eksen": "",
+   "ust": 0.7216,
+   "bicim": "kalkan/diken/1"
+  },
+  "AWM.2": {
+   "model": "Desen/Kutu_AWM_2",
+   "hareket": "sekiz",
+   "eksen": "",
+   "ust": 0.62,
+   "bicim": "buz/sade/0"
+  },
+  "AWM.3": {
+   "model": "Desen/Kutu_AWM_3",
+   "hareket": "saat",
+   "eksen": "",
+   "ust": 0.62,
+   "bicim": "kasa/sade/0"
+  },
+  "AWM.4": {
+   "model": "Desen/Kutu_AWM_4",
+   "hareket": "yay",
+   "eksen": "",
+   "ust": 0.984,
+   "bicim": "kafes/diken/2"
+  },
+  "Bicak.1": {
+   "model": "Desen/Kutu_Bicak_1",
+   "hareket": "kapak",
+   "eksen": "",
+   "ust": 0.4048,
+   "bicim": "tabut/diken/1"
+  },
+  "Bicak.2": {
+   "model": "Desen/Kutu_Bicak_2",
+   "hareket": "isin",
+   "eksen": "",
+   "ust": 0.7484,
+   "bicim": "valiz/kaide/1"
+  },
+  "Bicak.3": {
+   "model": "Desen/Kutu_Bicak_3",
+   "hareket": "topac",
+   "eksen": "",
+   "ust": 0.528,
+   "bicim": "lotus/diken/1"
+  },
+  "Bicak.4": {
+   "model": "Desen/Kutu_Bicak_4",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.696,
+   "bicim": "kutuk/diken/2"
+  },
+  "Bicak.5": {
+   "model": "Desen/Kutu_Bicak_5",
+   "hareket": "kapak",
+   "eksen": "",
+   "ust": 0.984,
+   "bicim": "kalkan/zincir/2"
+  },
+  "Bicak.6": {
+   "model": "Desen/Kutu_Bicak_6",
+   "hareket": "isin",
+   "eksen": "",
+   "ust": 0.984,
+   "bicim": "mezar/zincir/2"
+  },
+  "Bomba.1": {
+   "model": "Desen/Kutu_Bomba_1",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.84,
+   "bicim": "fener/sade/0"
+  },
+  "Bomba.2": {
+   "model": "Desen/Kutu_Bomba_2",
+   "hareket": "nabiz",
+   "eksen": "",
+   "ust": 0.616,
+   "bicim": "pil/zincir/1"
+  },
+  "Bomba.3": {
+   "model": "Desen/Kutu_Bomba_3",
+   "hareket": "katman",
+   "eksen": "",
+   "ust": 0.816,
+   "bicim": "fici/kule/2"
+  },
+  "Bomba.4": {
+   "model": "Desen/Kutu_Bomba_4",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.4928,
+   "bicim": "davul/zincir/1"
+  },
+  "Bomba.5": {
+   "model": "Desen/Kutu_Bomba_5",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.82,
+   "bicim": "yumurta/sade/0"
+  },
+  "Groza.1": {
+   "model": "Desen/Kutu_Groza_1",
+   "hareket": "dalga",
+   "eksen": "",
+   "ust": 0.58,
+   "bicim": "hazine/sade/0"
+  },
+  "Groza.2": {
+   "model": "Desen/Kutu_Groza_2",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.7216,
+   "bicim": "kafes/kule/1"
+  },
+  "Groza.3": {
+   "model": "Desen/Kutu_Groza_3",
+   "hareket": "sekiz",
+   "eksen": "",
+   "ust": 0.36,
+   "bicim": "kitap/sade/0"
+  },
+  "Kar98.1": {
+   "model": "Desen/Kutu_Kar98_1",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.82,
+   "bicim": "mezar/sade/0"
+  },
+  "Kar98.2": {
+   "model": "Desen/Kutu_Kar98_2",
+   "hareket": "carp",
+   "eksen": "",
+   "ust": 0.82,
+   "bicim": "kalkan/sade/0"
+  },
+  "Kar98.3": {
+   "model": "Desen/Kutu_Kar98_3",
+   "hareket": "kapak",
+   "eksen": "",
+   "ust": 0.5104,
+   "bicim": "kutuk/kule/1"
+  },
+  "M16.1": {
+   "model": "Desen/Kutu_M16_1",
+   "hareket": "kapak",
+   "eksen": "",
+   "ust": 0.68,
+   "bicim": "hediye/sade/0"
+  },
+  "M16.2": {
+   "model": "Desen/Kutu_M16_2",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.56,
+   "bicim": "petek/sade/0"
+  },
+  "M16.3": {
+   "model": "Desen/Kutu_M16_3",
+   "hareket": "basamak",
+   "eksen": "",
+   "ust": 0.7,
+   "bicim": "pil/sade/0"
+  },
+  "M1911.1": {
+   "model": "Desen/Kutu_M1911_1",
+   "hareket": "zipla",
+   "eksen": "",
+   "ust": 0.68,
+   "bicim": "valiz/sade/0"
+  },
+  "M1911.2": {
+   "model": "Desen/Kutu_M1911_2",
+   "hareket": "dalga",
+   "eksen": "",
+   "ust": 0.5456,
+   "bicim": "akvaryum/zincir/1"
+  },
+  "M1911.3": {
+   "model": "Desen/Kutu_M1911_3",
+   "hareket": "saat",
+   "eksen": "",
+   "ust": 0.94,
+   "bicim": "kure/sade/0"
+  },
+  "M249.1": {
+   "model": "Desen/Kutu_M249_1",
+   "hareket": "carp",
+   "eksen": "",
+   "ust": 0.5,
+   "bicim": "sandik/sade/0"
+  },
+  "M249.2": {
+   "model": "Desen/Kutu_M249_2",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.62,
+   "bicim": "motor/sade/0"
+  },
+  "M249.3": {
+   "model": "Desen/Kutu_M249_3",
+   "hareket": "yay",
+   "eksen": "",
+   "ust": 0.5984,
+   "bicim": "hediye/kanat/1"
+  },
+  "M24.1": {
+   "model": "Desen/Kutu_M24_1",
+   "hareket": "sekiz",
+   "eksen": "",
+   "ust": 0.62,
+   "bicim": "akvaryum/sade/0"
+  },
+  "M24.2": {
+   "model": "Desen/Kutu_M24_2",
+   "hareket": "katman",
+   "eksen": "",
+   "ust": 0.64,
+   "bicim": "lahit/sade/0"
+  },
+  "M24.3": {
+   "model": "Desen/Kutu_M24_3",
+   "hareket": "cember",
+   "eksen": "",
+   "ust": 0.74,
+   "bicim": "kupa/sade/0"
+  },
+  "M416.1": {
+   "model": "Desen/Kutu_M416_1",
+   "hareket": "solu",
+   "eksen": "",
+   "ust": 1,
+   "bicim": "buzkutle/sade/0"
+  },
+  "M416.2": {
+   "model": "Desen/Kutu_M416_2",
+   "hareket": "yorunge",
+   "eksen": "",
+   "ust": 0.62,
+   "bicim": "kapsul/sade/0"
+  },
+  "M416.3": {
+   "model": "Desen/Kutu_M416_3",
+   "hareket": "zipla",
+   "eksen": "",
+   "ust": 0.56,
+   "bicim": "davul/sade/0"
+  },
+  "M416.4": {
+   "model": "Desen/Kutu_M416_4",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.82,
+   "bicim": "kafes/sade/0"
+  },
+  "M416.5": {
+   "model": "Desen/Kutu_M416_5",
+   "hareket": "yayli",
+   "eksen": "",
+   "ust": 0.95,
+   "bicim": "soytari/sade/0"
+  },
+  "M416.6": {
+   "model": "Desen/Kutu_M416_6",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.72,
+   "bicim": "sandik/kaide/5"
+  },
+  "R870.1": {
+   "model": "Desen/Kutu_R870_1",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.7216,
+   "bicim": "mezar/diken/1"
+  },
+  "R870.2": {
+   "model": "Desen/Kutu_R870_2",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.5104,
+   "bicim": "hazine/zincir/1"
+  },
+  "R870.3": {
+   "model": "Desen/Kutu_R870_3",
+   "hareket": "zipla",
+   "eksen": "",
+   "ust": 1.16,
+   "bicim": "totem/sade/0"
+  },
+  "UMP.1": {
+   "model": "Desen/Kutu_UMP_1",
+   "hareket": "nabiz",
+   "eksen": "",
+   "ust": 0.616,
+   "bicim": "kup/zincir/1"
+  },
+  "UMP.2": {
+   "model": "Desen/Kutu_UMP_2",
+   "hareket": "ters",
+   "eksen": "",
+   "ust": 0.5456,
+   "bicim": "motor/kanat/1"
+  },
+  "UMP.3": {
+   "model": "Desen/Kutu_UMP_3",
+   "hareket": "basamak",
+   "eksen": "",
+   "ust": 0.74,
+   "bicim": "satranc/sade/0"
+  },
+  "Uzi.1": {
+   "model": "Desen/Kutu_Uzi_1",
+   "hareket": "topac",
+   "eksen": "",
+   "ust": 0.7484,
+   "bicim": "fici/kaide/1"
+  },
+  "Uzi.2": {
+   "model": "Desen/Kutu_Uzi_2",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.966,
+   "bicim": "hediye/kaide/2"
+  },
+  "Uzi.3": {
+   "model": "Desen/Kutu_Uzi_3",
+   "hareket": "dalga",
+   "eksen": "",
+   "ust": 0.84,
+   "bicim": "ufo/sade/0"
+  },
+  "a.Hatchback": {
+   "model": "Desen/Kutu_a_Hatchback",
+   "hareket": "nabiz",
+   "eksen": "",
+   "ust": 0.894,
+   "bicim": "motor/kaide/2"
+  },
+  "a.MotoKafe": {
+   "model": "Desen/Kutu_a_MotoKafe",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.6392,
+   "bicim": "fici/diken/3"
+  },
+  "a.MotoKros": {
+   "model": "Desen/Kutu_a_MotoKros",
+   "hareket": "zipla",
+   "eksen": "",
+   "ust": 1.11,
+   "bicim": "kaya/kaide/2"
+  },
+  "a.MotoSpor": {
+   "model": "Desen/Kutu_a_MotoSpor",
+   "hareket": "topac",
+   "eksen": "",
+   "ust": 0.6572,
+   "bicim": "motor/diken/4"
+  },
+  "a.Motosiklet": {
+   "model": "Desen/Kutu_a_Motosiklet",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.5828,
+   "bicim": "motor/kule/3"
+  },
+  "a.PembeCabrio": {
+   "model": "Desen/Kutu_a_PembeCabrio",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.6,
+   "bicim": "sandik/diken/2"
+  },
+  "a.SporAraba": {
+   "model": "Desen/Kutu_a_SporAraba",
+   "hareket": "zipla",
+   "eksen": "",
+   "ust": 0.6512,
+   "bicim": "kupa/zincir/1"
+  },
+  "a.Taksi": {
+   "model": "Desen/Kutu_a_Taksi",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.62,
+   "bicim": "muhimmat/sade/0"
+  },
+  "a.TaksiKlasik": {
+   "model": "Desen/Kutu_a_TaksiKlasik",
+   "hareket": "kapak",
+   "eksen": "",
+   "ust": 0.47,
+   "bicim": "sandik/zincir/3"
+  },
+  "a.TaksiLuks": {
+   "model": "Desen/Kutu_a_TaksiLuks",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.888,
+   "bicim": "kupa/kanat/2"
+  },
+  "a.TankCol": {
+   "model": "Desen/Kutu_a_TankCol",
+   "hareket": "topac",
+   "eksen": "",
+   "ust": 0.7,
+   "bicim": "piramit/sade/0"
+  },
+  "a.Toros": {
+   "model": "Desen/Kutu_a_Toros",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.6,
+   "bicim": "lastik/sade/0"
+  },
+  "a.TorosAlev": {
+   "model": "Desen/Kutu_a_TorosAlev",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.678,
+   "bicim": "lastik/kaide/1"
+  },
+  "a.TorosAy": {
+   "model": "Desen/Kutu_a_TorosAy",
+   "hareket": "yorunge",
+   "eksen": "",
+   "ust": 0.44,
+   "bicim": "sandik/kule/1"
+  },
+  "a.TorosBuz": {
+   "model": "Desen/Kutu_a_TorosBuz",
+   "hareket": "takla",
+   "eksen": "",
+   "ust": 0.5456,
+   "bicim": "buz/kanat/1"
+  },
+  "a.TorosGalaksi": {
+   "model": "Desen/Kutu_a_TorosGalaksi",
+   "hareket": "cember",
+   "eksen": "",
+   "ust": 0.744,
+   "bicim": "kapsul/diken/2"
+  },
+  "a.Uaz": {
+   "model": "Desen/Kutu_a_Uaz",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.72,
+   "bicim": "lastik/kule/2"
+  },
+  "a.UstuAcikBuz": {
+   "model": "Desen/Kutu_a_UstuAcikBuz",
+   "hareket": "dalga",
+   "eksen": "",
+   "ust": 0.816,
+   "bicim": "valiz/kule/2"
+  },
+  "a.UstuAcikGun": {
+   "model": "Desen/Kutu_a_UstuAcikGun",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.6392,
+   "bicim": "valiz/diken/3"
+  },
+  "a.ZirhliArac": {
+   "model": "Desen/Kutu_a_ZirhliArac",
+   "hareket": "carp",
+   "eksen": "",
+   "ust": 0.744,
+   "bicim": "muhimmat/diken/2"
+  },
+  "alev": {
+   "model": "Desen/Kutu_alev",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.7896,
+   "bicim": "fener/kanat/3"
+  },
+  "altin": {
+   "model": "Desen/Kutu_altin",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.6148,
+   "bicim": "hazine/kule/4"
+  },
+  "anka": {
+   "model": "Desen/Kutu_anka",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.984,
+   "bicim": "yumurta/zincir/2"
+  },
+  "bayrak": {
+   "model": "Desen/Kutu_bayrak",
+   "hareket": "nabiz",
+   "eksen": "",
+   "ust": 0.53,
+   "bicim": "sandik/kanat/4"
+  },
+  "buz": {
+   "model": "Desen/Kutu_buz",
+   "hareket": "ters",
+   "eksen": "",
+   "ust": 0.5828,
+   "bicim": "buz/kule/3"
+  },
+  "cini": {
+   "model": "Desen/Kutu_cini",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.84,
+   "bicim": "kup/kanat/2"
+  },
+  "col": {
+   "model": "Desen/Kutu_col",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.616,
+   "bicim": "piramit/kule/1"
+  },
+  "damask": {
+   "model": "Desen/Kutu_damask",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.5828,
+   "bicim": "kasa/kule/3"
+  },
+  "ejder": {
+   "model": "Desen/Kutu_ejder",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.7216,
+   "bicim": "yumurta/diken/1"
+  },
+  "fatih": {
+   "model": "Desen/Kutu_fatih",
+   "hareket": "yorunge",
+   "eksen": "",
+   "ust": 0.6952,
+   "bicim": "hazine/kaide/3"
+  },
+  "galaksi": {
+   "model": "Desen/Kutu_galaksi",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.8568,
+   "bicim": "kapsul/kaide/5"
+  },
+  "gece": {
+   "model": "Desen/Kutu_gece",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 1.008,
+   "bicim": "fener/zincir/2"
+  },
+  "gumus": {
+   "model": "Desen/Kutu_gumus",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.8456,
+   "bicim": "kupa/kaide/3"
+  },
+  "kaplan": {
+   "model": "Desen/Kutu_kaplan",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.7708,
+   "bicim": "kafes/zincir/3"
+  },
+  "karbon": {
+   "model": "Desen/Kutu_karbon",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.5828,
+   "bicim": "muhimmat/zincir/3"
+  },
+  "kiraz": {
+   "model": "Desen/Kutu_kiraz",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.72,
+   "bicim": "lotus/zincir/2"
+  },
+  "kuzey": {
+   "model": "Desen/Kutu_kuzey",
+   "hareket": "sekiz",
+   "eksen": "",
+   "ust": 1.0404,
+   "bicim": "fener/kaide/4"
+  },
+  "lav": {
+   "model": "Desen/Kutu_lav",
+   "hareket": "carp",
+   "eksen": "",
+   "ust": 0.912,
+   "bicim": "kaya/zincir/5"
+  },
+  "mermer": {
+   "model": "Desen/Kutu_mermer",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.768,
+   "bicim": "lahit/kule/2"
+  },
+  "neon": {
+   "model": "Desen/Kutu_neon",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.808,
+   "bicim": "pil/kaide/3"
+  },
+  "okyanus": {
+   "model": "Desen/Kutu_okyanus",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.744,
+   "bicim": "akvaryum/kanat/2"
+  },
+  "orman": {
+   "model": "Desen/Kutu_orman",
+   "hareket": "sarkac",
+   "eksen": "",
+   "ust": 0.5452,
+   "bicim": "kutuk/zincir/3"
+  },
+  "pembe": {
+   "model": "Desen/Kutu_pembe",
+   "hareket": "kalp",
+   "eksen": "",
+   "ust": 0.6392,
+   "bicim": "hediye/kule/3"
+  },
+  "safak": {
+   "model": "Desen/Kutu_safak",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.7132,
+   "bicim": "lahit/kaide/1"
+  },
+  "yakut": {
+   "model": "Desen/Kutu_yakut",
+   "hareket": "buyu",
+   "eksen": "",
+   "ust": 0.848,
+   "bicim": "kaya/diken/4"
+  },
+  "yildirim": {
+   "model": "Desen/Kutu_yildirim",
+   "hareket": "titre",
+   "eksen": "",
+   "ust": 0.894,
+   "bicim": "kasa/kaide/2"
+  },
+  "zehir": {
+   "model": "Desen/Kutu_zehir",
+   "hareket": "nabiz",
+   "eksen": "",
+   "ust": 0.7208,
+   "bicim": "fici/zincir/4"
+  },
+  "zumrut": {
+   "model": "Desen/Kutu_zumrut",
+   "hareket": "don",
+   "eksen": "",
+   "ust": 0.752,
+   "bicim": "kaya/kule/3"
+  }
+ }
+}

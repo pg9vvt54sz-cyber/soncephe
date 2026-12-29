@@ -12,6 +12,8 @@ namespace SonCephe.Performance
     public sealed class MemoryOptimizationManager
     {
         public static MemoryOptimizationManager Instance { get; private set; }
+        /// <summary>Bellek azaldı: yeniden yüklenebilecek önbellekler bırakılsın. true: işletim sistemi uyardı (uygulama kapatılabilir).</summary>
+        public static event Action<bool> Azalt;
         const float MinBudget = 96f;
 
         float m_Budget = 320f, m_Timer, m_LastWarning = -999f, m_RestoreAt;
@@ -42,12 +44,13 @@ namespace SonCephe.Performance
             float now = Time.realtimeSinceStartup;
             bool again = now - m_LastWarning < 60f;
             m_LastWarning = now; Warnings++;
-            Squeeze();
+            Squeeze(true);
             if (again) RunCleanup(); else m_CleanPending = true;
         }
 
-        void Squeeze()
+        void Squeeze(bool uyari)
         {
+            var o = Azalt; if (o != null) o(uyari);
             QualitySettings.streamingMipmapsMemoryBudget = Mathf.Max(MinBudget, QualitySettings.streamingMipmapsMemoryBudget * 0.5f);
             ObjectPoolManager.TrimAll(0);
             m_RestoreAt = Time.realtimeSinceStartup + 90f;
@@ -61,7 +64,7 @@ namespace SonCephe.Performance
             m_Timer = 0f;
             AvailableMb = PlatformBridge.AvailableMemoryMb(out bool low);
             float now = Time.realtimeSinceStartup;
-            if (AvailableMb > 0 && (low || AvailableMb < m_LowMb) && now - m_LastWarning > 30f) { m_LastWarning = now; Squeeze(); m_CleanPending = true; }
+            if (AvailableMb > 0 && (low || AvailableMb < m_LowMb) && now - m_LastWarning > 30f) { m_LastWarning = now; Squeeze(low); m_CleanPending = true; }
             else if (m_RestoreAt > 0f && now > m_RestoreAt)
             {
                 // baskı geçtiyse bütçe bir kerede değil dörtte birlik adımlarla geri verilir

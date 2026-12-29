@@ -39,7 +39,7 @@ namespace SonCephe.Weapons
         public float wallCheckRadius = 0.06f;
 
         [Header("Tutuş sistemi (Weapon Grip Profile + hesaplanmış el bağlantıları)")]
-        [Tooltip("Karakter kimliği: silahın el bağlantıları bu ada göre seçilir (Erkek, Askim, Tererist). Boşsa CharacterIdentity'den alınır.")]
+        [Tooltip("Karakter kimliği: silahın el bağlantıları bu ada göre seçilir (Erkek, Askim). Boşsa CharacterIdentity'den alınır.")]
         public string characterId = "";
         [Tooltip("Karakterin vücut ölçüleri: omuz cebi, göz hizası, kol boyu.")]
         public CharacterGripMetrics metrics;

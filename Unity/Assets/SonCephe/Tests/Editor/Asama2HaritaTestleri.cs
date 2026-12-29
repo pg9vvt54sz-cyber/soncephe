@@ -155,7 +155,6 @@ namespace SonCephe.Tests
             Assert.IsNotNull(info);
             Assert.Greater(info.zones.Count, 0);
             Assert.Greater(info.botPatrol.Count, 0);
-            Assert.Greater(info.zombieZones.Count, 0);
             Assert.IsNotNull(info.mapTexture, "Mini harita dokusu yok");
         }
 

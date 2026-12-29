@@ -10,7 +10,7 @@ Play modunda ve cihazda doğrulanmamış olanlar ayrıca belirtilir.
 | Özellik | Durum | Not |
 |---|---|---|
 | Erkek ana karakter, Humanoid avatar | ✅ | |
-| Aşkım ve Terörist'e retargeting (kendi avatarlarıyla) | ✅ | Görünüm ve oranlar korunur |
+| Aşkım'a retargeting (kendi avatarlarıyla) | ✅ | Görünüm ve oranlar korunur |
 | Zombiye retargeting | ✅ | Zombiye özel koşu ve saldırı animasyonu yok |
 | Bekleme, nefes, etrafa bakma | ✅ | Etrafa bakma 9–16 saniyede bir |
 | Yürüme, koşma, depar, 8 yön (blend tree) | ✅ | |
@@ -124,7 +124,7 @@ Tripo Studio hesabınızdan görülmeli.
 
 | Özellik | Durum | Not |
 |---|---|---|
-| ~50 terörist bot (Terörist modeli, oyuncu animasyonları) | ✅ | `BotDirector.botCount` |
+| ~50 düşman bot (`Bot_Dusman`: Erkek modeli, oyuncu animasyonları) | ✅ | `BotDirector.botCount` |
 | Devriye, algılama (duvar arkası görünmez, gece görüş kısalır), sese tepki | ✅ | Atış 130 m, patlama 160 m duyulur |
 | Koşma, eğilme, yan adım, zombiden geri çekilme | ✅ | Gerçek siper arama yok (yan adım + eğilme) |
 | Binalara girme, kapı açma, merdiven | ✅ | NavMesh fırınlanmış olmalı (Harita → 4 - NavMesh Fırınla) |

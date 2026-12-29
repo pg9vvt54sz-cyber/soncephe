@@ -640,7 +640,7 @@ W /= W.sum(-1, keepdims=True)
 Image.fromarray((W * 255).round().astype(np.uint8), 'RGBA').transpose(Image.FLIP_TOP_BOTTOM).save(f'{OUTD}/Arazi_Splat_1024.png')
 
 # ------------------------------------------------------------------ spawn / gameplay points
-SPAWN = dict(bot_devriye=[], zombi_bolge=[], arac=[], yagma_bolge=[], helikopter_pisti=[round(HELIPAD[0], 1), round(HELIPAD[1], 1)])
+SPAWN = dict(bot_devriye=[], arac=[], yagma_bolge=[], helikopter_pisti=[round(HELIPAD[0], 1), round(HELIPAD[1], 1)])
 for r in ROADS:
     if r['kind'] in ('bulvar', 'cadde', 'sokak'):
         t = r['a0'] + 10
@@ -648,9 +648,6 @@ for r in ROADS:
             x, y = (r['c'], t) if r['axis'] == 'y' else (t, r['c'])
             SPAWN['bot_devriye'].append([round(x, 1), round(y, 1)])
             t += 45
-for name, (x, y, rad) in dict(Hastane=(BX - 30, 1060, 60), Park=(BX + 120, 980, 70), Ara_Sokaklar=(BX - 92, 560, 90),
-                               Sanayi=(1700, 600, 120), Dusus_Alani=(360, 1470, 80), Koy=(1000, 1880, 120), Mezarlik_Orman=(250, 1750, 90)).items():
-    SPAWN['zombi_bolge'].append(dict(ad=name, pos=[x, y], yaricap=rad))
 for kind, x, y, yaw in (('ZirhliArac', 1600, 1200, 90), ('ZirhliArac', 1780, 1380, 0), ('AskeriAraba', 1520 + 30, 260, 0), ('AskeriAraba', 560, 900, 0),
                          ('Kamyon', 1650, 450, 90), ('AskeriAraba', BX - 40, 1520, 0), ('Kamyon', 640, 1880, 90), ('Helikopter', HELIPAD[0], HELIPAD[1], 0)):
     SPAWN['arac'].append(dict(tur=kind, pos=[x, y], yaw=yaw))

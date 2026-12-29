@@ -80,7 +80,6 @@ namespace SonCephe.Tests
 
         [TestCase(SCAnimatorBuilder.HumanControllerPath)]
         [TestCase(SCAnimatorBuilder.AliControllerPath)]
-        [TestCase(SCAnimatorBuilder.ZombieControllerPath)]
         [TestCase(SCAnimatorBuilder.DogControllerPath)]
         public void Animator_TumDurumlarinKlibiVar(string path)
         {
@@ -95,7 +94,7 @@ namespace SonCephe.Tests
         {
             foreach (var s in sm.states)
             {
-                if (s.state.name == "Bos") continue; // bilinçli boş durum (zombi saldırı katmanı beklemesi)
+                if (s.state.name == "Bos") continue; // bilinçli boş durum
                 Hareket(s.state.motion, yol + "/" + s.state.name, bos);
             }
             foreach (var alt in sm.stateMachines) Tara(alt.stateMachine, yol + "/" + alt.stateMachine.name, bos);

@@ -10,8 +10,9 @@ namespace SonCephe.Performance
     public class QualityRow
     {
         public string name = "";
-        // dinamik çözünürlük aralığı ve başlangıç ölçeği (yalnızca 3B dünya; arayüz tam çözünürlükte kalır)
-        public float scaleMin = 0.65f, scaleMax = 0.9f, scaleStart = 0.8f;
+        // çizim ölçeği (yalnızca 3B dünya; arayüz tam çözünürlükte kalır). Her düzey tam çözünürlükte başlar ve orada kalır; scaleMin yalnız ısınmada ya da bütün
+        // kalite basamakları tükenince inilebilecek en alt sınırdır (DynamicResolutionManager), oyuncu ayardan bunu da kapatabilir.
+        public float scaleMin = 0.8f, scaleMax = 1f, scaleStart = 1f;
         // gölge
         public float shadowDistance = 45f;      // 0 = gerçek zamanlı gölge kapalı
         public int shadowCascades = 1, shadowResolution = 1024;
@@ -36,7 +37,8 @@ namespace SonCephe.Performance
         public int additionalLights = 2;
         // kamera ve son işleme
         public int msaa = 1;
-        public bool fxaa = true, hdr, bloom;
+        public bool fxaa = true, bloom;
+        public bool hdr;                        // zengin ışık görünümü (duzey.js hdr; RenkYonetici uygular). Renk tamponu her düzeyde HDR'dır, ton eşleme ister
         public bool reflections;
         // küçük harita kamerasının saniyedeki yenileme sayısı
         public float minimapHz = 8f;
@@ -46,37 +48,37 @@ namespace SonCephe.Performance
         /// <summary>İstek belgesinin 4. bölümündeki Düşük / Orta / Yüksek değerleri; aradaki seviyeler bunların ortasıdır.</summary>
         public static QualityRow[] Defaults() => new[]
         {
-            new QualityRow   // Ultra Akıcı = Düşük profil
+            new QualityRow   // Akıcı, zayıf telefon (duzey.js'de de ilk iki satır "Akıcı"dır) = Düşük profil
             {
-                name = "Ultra Akıcı", scaleMin = 0.6f, scaleMax = 0.75f, scaleStart = 0.6f, shadowDistance = 0f, shadowCascades = 1, shadowResolution = 512,
+                name = "Akıcı", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 0f, shadowCascades = 1, shadowResolution = 512,
                 textureMipLimit = 1, textureBudgetMb = 160, anisotropic = 0, lodBias = 0.5f, maximumLodLevel = 0, decorDistance = 100f, treeDistance = 0.55f, terrainPixelError = 2f,
                 grassDensity = 0.15f, grassDistance = 0.6f, charNear = 14f, charMid = 35f, charFar = 80f, skinBones = 2, particles = 0.3f, softParticles = false,
                 additionalLights = 1, msaa = 1, fxaa = false, hdr = false, bloom = false, reflections = false, minimapHz = 5f,
             },
             new QualityRow   // Akıcı: Düşük ile Orta arası
             {
-                name = "Akıcı", scaleMin = 0.6f, scaleMax = 0.8f, scaleStart = 0.7f, shadowDistance = 30f, shadowCascades = 1, shadowResolution = 1024,
+                name = "Akıcı", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 30f, shadowCascades = 1, shadowResolution = 1024,
                 textureMipLimit = 1, textureBudgetMb = 192, anisotropic = 0, lodBias = 0.7f, decorDistance = 150f, treeDistance = 0.7f, terrainPixelError = 1.6f,
                 grassDensity = 0.3f, grassDistance = 0.7f, charNear = 18f, charMid = 45f, charFar = 100f, skinBones = 2, particles = 0.45f,
                 additionalLights = 1, msaa = 1, fxaa = false, hdr = false, bloom = false, reflections = false, minimapHz = 6f,
             },
             new QualityRow   // Dengeli = Orta profil
             {
-                name = "Dengeli", scaleMin = 0.65f, scaleMax = 0.9f, scaleStart = 0.8f, shadowDistance = 45f, shadowCascades = 1, shadowResolution = 1024,
+                name = "Dengeli", scaleMin = 0.8f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 45f, shadowCascades = 1, shadowResolution = 1024,
                 textureMipLimit = 0, textureBudgetMb = 320, anisotropic = 1, lodBias = 0.9f, decorDistance = 200f, treeDistance = 0.85f, terrainPixelError = 1.3f,
                 grassDensity = 0.5f, grassDistance = 0.8f, charNear = 22f, charMid = 60f, charFar = 130f, skinBones = 2, particles = 0.6f,
                 additionalLights = 2, msaa = 1, fxaa = true, hdr = false, bloom = false, reflections = false, minimapHz = 8f,
             },
             new QualityRow   // HD: Orta ile Yüksek arası
             {
-                name = "HD", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 70f, shadowCascades = 2, shadowResolution = 2048,
+                name = "HD", scaleMin = 0.85f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 70f, shadowCascades = 2, shadowResolution = 2048,
                 textureMipLimit = 0, textureBudgetMb = 448, anisotropic = 1, lodBias = 1.2f, decorDistance = 300f, treeDistance = 1f, terrainPixelError = 1f,
                 grassDensity = 0.75f, grassDistance = 0.9f, charNear = 28f, charMid = 80f, charFar = 170f, skinBones = 4, particles = 0.8f, softParticles = true,
-                additionalLights = 3, msaa = 1, fxaa = true, hdr = false, bloom = true, reflections = true, minimapHz = 10f,
+                additionalLights = 3, msaa = 2, fxaa = true, hdr = false, bloom = true, reflections = true, minimapHz = 10f,
             },
             new QualityRow   // HDR = Yüksek profil
             {
-                name = "HDR", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 100f, shadowCascades = 2, shadowResolution = 2048,
+                name = "HDR", scaleMin = 0.85f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 100f, shadowCascades = 2, shadowResolution = 2048,
                 textureMipLimit = 0, textureBudgetMb = 512, anisotropic = 1, lodBias = 1.4f, decorDistance = 400f, treeDistance = 1f, terrainPixelError = 1f,
                 grassDensity = 1f, grassDistance = 1f, charNear = 32f, charMid = 100f, charFar = 220f, skinBones = 4, particles = 1f, softParticles = true,
                 additionalLights = 4, msaa = 2, fxaa = true, hdr = true, bloom = true, reflections = true, minimapHz = 12f,

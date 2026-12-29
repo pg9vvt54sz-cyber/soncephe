@@ -1,0 +1,3931 @@
+{
+ "aciklama": "Kaynak: sesler.js, motorses.js ve bütün play/cal/loop çağrıları. vol, hiz, uzak: sesler.js cal(ad, yer, vol, hiz, uzak, {ref, grup}). ifade: kaynakta hesaplanan değer.",
+ "sesler": {
+  "ad_asfalt_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.27,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_asfalt_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.27,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_asfalt_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.27,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_asfalt_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.27,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_beton_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.223,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_beton_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.177,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_beton_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.184,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_beton_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.185,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_cimen_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.36,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_cimen_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.36,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_cimen_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.36,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_cimen_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.36,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_metal_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.296,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_metal_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.32,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_metal_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.32,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_metal_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.283,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_moloz_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.341,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_moloz_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.341,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_moloz_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.341,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_moloz_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.341,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_su_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.268,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_su_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.268,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_su_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.262,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_su_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.24,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_tahta_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.26,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_tahta_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.26,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_tahta_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.26,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_tahta_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.26,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_toprak_1": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.32,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_toprak_2": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.307,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_toprak_3": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.32,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ad_toprak_4": {
+   "grup": "adim",
+   "onem": 2,
+   "sn": 0.303,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "adim_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.18,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "adim_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.18,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "adim_3": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.18,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "araba_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 4.157,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "arac_gor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 1.35,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "arac_kapi": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 0.7,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "arac_mars": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 1.797,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "arac_mars_agir": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 2.496,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "arac_motor_dizel": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 4.571,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ates_akm": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_akm_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_akm_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_aug": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_aug_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_aug_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_awm": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_awm_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_groza": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.136,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_groza_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.136,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_groza_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.136,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_kar98": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.727,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_kar98_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.727,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_keskin": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.9,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ates_keskin_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.9,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ates_m16": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m16_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m16_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.1,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m24": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.25,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m249": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m249_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m249_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m24_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.25,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m416": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.05,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m416_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.05,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_m416_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.05,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_makineli": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.15,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ates_makineli_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.15,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ates_makineli_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.15,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ates_pompali": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.4,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_pompali_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.4,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_tabanca": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_tabanca_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_tabanca_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_ump": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.105,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_ump_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.105,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_ump_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.105,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_uzi": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.603,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_uzi_2": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.603,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_uzi_3": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.603,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ates_yanma": {
+   "grup": "ortam",
+   "onem": 3,
+   "sn": 8.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "bicak": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.5,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "bomba_islik": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "bomba_sekme": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "bos_tetik": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.28,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "cam_kir_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.25,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "cam_kir_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.05,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "cam_kir_3": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.62,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "canakkale_turku": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 10.9,
+   "kanal": 2,
+   "onyuk": false
+  },
+  "carpma": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 0.96,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "carpma_arac": {
+   "grup": "silah",
+   "onem": 2,
+   "sn": 2.564,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "carpma_beton": {
+   "grup": "silah",
+   "onem": 2,
+   "sn": 0.4,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "carpma_et": {
+   "grup": "silah",
+   "onem": 2,
+   "sn": 0.3,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "carpma_metal": {
+   "grup": "silah",
+   "onem": 2,
+   "sn": 0.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "carpma_tahta": {
+   "grup": "silah",
+   "onem": 2,
+   "sn": 0.243,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "carpma_toprak": {
+   "grup": "silah",
+   "onem": 2,
+   "sn": 0.4,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ekipman_1": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.835,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ekipman_2": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.85,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ekipman_3": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.734,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "esya_al": {
+   "grup": "ui",
+   "onem": 1,
+   "sn": 0.3,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "fon_canakkale": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 144,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "fren": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 1.3,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "fuze_atis": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "fuze_bip": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.12,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "fuze_islik": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 3,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "gece_ortam": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 14.509,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "gok_gurultu_1": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 6.5,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "gok_gurultu_2": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 8,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "gunduz_ortam": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 16,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "havan_tunk": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.95,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "helikopter_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 4.022,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_bayilt": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.307,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_bomba": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.377,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_dayanin": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.627,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_dusman_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.07,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_dusman_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.179,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_hava": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.401,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_hucum": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.162,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_kazamiz": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.681,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_mermi": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.057,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_sarjor": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.748,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_siper": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.204,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_vuruldum": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.171,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_yardim": {
+   "grup": "ui",
+   "onem": 1,
+   "sn": 3.403,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "hk_yat": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.971,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ilk_yardim_1": {
+   "grup": "ui",
+   "onem": 3,
+   "sn": 0.614,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ilk_yardim_2": {
+   "grup": "ui",
+   "onem": 3,
+   "sn": 0.822,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "inis": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.55,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "inis_sert": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.75,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "iyiles": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.053,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "jet_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 5,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kafa_tik": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.16,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "kamyon_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 4.621,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_ac": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.536,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_ahsap_ac_1": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.91,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_ahsap_ac_2": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_ahsap_kapa_1": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.67,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_ahsap_kapa_2": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.581,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_kapa": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.539,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_metal_ac_1": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kapi_metal_kapa_1": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kopek_havla_1": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.418,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "kopek_havla_2": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 0.447,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "korna": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 0.62,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "lobi_muzik": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 76.8,
+   "kanal": 2,
+   "onyuk": false
+  },
+  "mermi_vizilti": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.45,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_agir0": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 4.01497,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_agir1": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 1.40342,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_agir2": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 1.3054,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_araba0": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 2.03805,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_araba1": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 2.12415,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_araba2": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 2.33036,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_araba3": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 2.41293,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_moto0": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 2.72685,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_moto1": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 0.56955,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_moto2": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 0.73243,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_sipertankimg": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 2.35964,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_spor0": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 1.43295,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_spor1": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 1.20873,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_spor2": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 1.45429,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "motor_spor3": {
+   "grup": "arac",
+   "onem": 2,
+   "sn": 1.53637,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "nefes": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 3.48,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "nvg_ac": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.475,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "nvg_kapa": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.327,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "obus_at": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "obus_kama": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 0.75,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "parasut_ac": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.075,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "parasut_ruzgar": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 8,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "patlama": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.904,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "pompa": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.62,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ruzgar": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 10.5,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sarjor_degistir": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.199,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sarjor_keskin": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.767,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sarjor_makineli": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 3.241,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sarjor_pompali": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.32,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sarjor_tabanca": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 1.625,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sarjor_tufek": {
+   "grup": "silah",
+   "onem": 3,
+   "sn": 2.21,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sekme_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.624,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sekme_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.754,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "silah_cek": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.507,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "siper_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "siper_palet": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "sis_bomba": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 7.2,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "su_kulac_1": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.75,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "su_kulac_2": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.75,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "su_sicrama": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 1.3,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "surgu": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.78,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "surun_1": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.6,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "surun_2": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.627,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tirman": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 1.064,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_alan_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.967,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_alan_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.048,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_arka_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.265,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_arka_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.619,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_arka_3": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.72,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_arka_4": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.563,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_arka_5": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.51,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_arka_6": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.336,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_ciz_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.7,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_ciz_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.3,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_drop_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.187,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_drop_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.29,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_dusman_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.656,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_dusman_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.376,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kale_aldik_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.346,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kale_aldik_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.839,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kale_alindi_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.596,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kale_alindi_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.556,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kalkan60_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.581,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kalkan60_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.45,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kalkan60_3": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 4.218,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kalkan_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.121,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kalkan_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.044,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kazandik_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.669,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_kazandik_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.856,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_ortak_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.27,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_ortak_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 3.151,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_yon_alt": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.368,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_yon_arka": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.368,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_yon_on": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.188,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_yon_sag": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.368,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_yon_sol": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.368,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "tz_yon_ust": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.368,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ucak_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 4.604,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "ui_onay": {
+   "grup": "ui",
+   "onem": 1,
+   "sn": 0.5,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "ui_tik": {
+   "grup": "ui",
+   "onem": 1,
+   "sn": 0.062,
+   "kanal": 1,
+   "onyuk": true
+  },
+  "uyari": {
+   "grup": "ui",
+   "onem": 3,
+   "sn": 1,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "uzak_akm": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.8,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "uzak_ates_1": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.201,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "uzak_ates_2": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 2.001,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "uzak_m416": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 1.5,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "uzak_savas": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 13,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "yagmur": {
+   "grup": "ortam",
+   "onem": 1,
+   "sn": 12,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "yardim_et_1": {
+   "grup": "ui",
+   "onem": 3,
+   "sn": 0.63,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "yardim_et_2": {
+   "grup": "ui",
+   "onem": 3,
+   "sn": 1.355,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "yumruk": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.26,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "yumruk_savur": {
+   "grup": "silah",
+   "onem": 1,
+   "sn": 0.26,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "zipla": {
+   "grup": "adim",
+   "onem": 1,
+   "sn": 0.5,
+   "kanal": 1,
+   "onyuk": false
+  },
+  "zirhli_motor": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 3.487,
+   "kanal": 1,
+   "onyuk": false
+  }
+ },
+ "cesitler": {
+  "ad_asfalt": 4,
+  "ad_beton": 4,
+  "ad_toprak": 4,
+  "ad_cimen": 4,
+  "ad_metal": 4,
+  "ad_tahta": 4,
+  "ad_moloz": 4,
+  "ad_su": 4,
+  "su_kulac": 2,
+  "ekipman": 3,
+  "surun": 2,
+  "sekme": 2,
+  "uzak_ates": 2,
+  "gok_gurultu": 2,
+  "kopek_havla": 2,
+  "ilk_yardim": 2,
+  "yardim_et": 2,
+  "cam_kir": 3,
+  "kapi_ahsap_ac": 2,
+  "kapi_ahsap_kapa": 2,
+  "kapi_metal_ac": 1,
+  "kapi_metal_kapa": 1
+ },
+ "gruplar": {
+  "silah": "sfxVol",
+  "adim": "adimVol",
+  "arac": "aracVol",
+  "ortam": "ambVol",
+  "muzik": "muzikVol",
+  "ui": "uiVol"
+ },
+ "grupVarsayilan": {
+  "silah": 1,
+  "adim": 0.9,
+  "arac": 0.9,
+  "ortam": 0.8,
+  "muzik": 0.5,
+  "ui": 0.7,
+  "genel": 0.8,
+  "efekt": 1
+ },
+ "sinir": {
+  "dusuk": 14,
+  "telefon": 22,
+  "asiri": 40,
+  "bilgisayar": 40,
+  "tasma": 12
+ },
+ "uzaklik": {
+  "sesHizi": 343,
+  "gecikmeBasi": 40,
+  "gecikmeTavani": 1.2,
+  "ref": 4,
+  "donguRef": 8,
+  "sonum": 1.1,
+  "donguSonum": 1,
+  "duvarKazanc": 0.62,
+  "duvarKesim": 1100,
+  "uzakKesimBasi": 60,
+  "uzakKesimBol": 34,
+  "duvarEnAz": 3
+ },
+ "yanki": {
+  "kazanc": 0.34,
+  "sure": 0.7
+ },
+ "adim": [
+  {
+   "tur": "egik",
+   "vol": 0.13,
+   "uzak": 9
+  },
+  {
+   "tur": "yuru",
+   "vol": 0.3,
+   "uzak": 22
+  },
+  {
+   "tur": "kos",
+   "vol": 0.5,
+   "uzak": 36
+  },
+  {
+   "tur": "depar",
+   "vol": 0.72,
+   "uzak": 48
+  }
+ ],
+ "motor": {
+  "aileler": {
+   "araba": {
+    "F": [
+     38,
+     67.25,
+     80.94,
+     103.77
+    ],
+    "d": [
+     29,
+     150
+    ],
+    "ses": [
+     0.3,
+     0.62
+    ],
+    "kes": [
+     1500,
+     9000
+    ],
+    "vites": 5
+   },
+   "spor": {
+    "F": [
+     31.94,
+     69.57,
+     103.66,
+     132.84
+    ],
+    "d": [
+     32,
+     205
+    ],
+    "ses": [
+     0.32,
+     0.72
+    ],
+    "kes": [
+     1900,
+     12000
+    ],
+    "vites": 6
+   },
+   "moto": {
+    "F": [
+     21.2,
+     47.73,
+     65.55
+    ],
+    "d": [
+     21,
+     112
+    ],
+    "ses": [
+     0.26,
+     0.6
+    ],
+    "kes": [
+     2200,
+     12000
+    ],
+    "vites": 5
+   },
+   "agir": {
+    "F": [
+     39,
+     70.03,
+     96.43
+    ],
+    "d": [
+     36,
+     112
+    ],
+    "ses": [
+     0.38,
+     0.74
+    ],
+    "kes": [
+     1300,
+     7000
+    ],
+    "vites": 5
+   }
+  },
+  "bas": 0.06
+ },
+ "telsiz": {
+  "fon": {
+   "ses": "fon_canakkale",
+   "vol": 0.3,
+   "bas": 0.25,
+   "boy": 144,
+   "grup": "muzik"
+  },
+  "soz": {
+   "vol": 0.62,
+   "grup": "ui"
+  },
+  "arka": {
+   "vol": 0.13,
+   "grup": "ortam",
+   "sesler": [
+    "tz_arka_1",
+    "tz_arka_2",
+    "tz_arka_3",
+    "tz_arka_4",
+    "tz_arka_5",
+    "tz_arka_6",
+    "tz_ciz_1",
+    "tz_ciz_2"
+   ],
+   "aralik": [
+    60,
+    100
+   ]
+  },
+  "yonler": [
+   "tz_yon_on",
+   "tz_yon_sag",
+   "tz_yon_arka",
+   "tz_yon_sol",
+   "tz_yon_alt",
+   "tz_yon_ust"
+  ],
+  "ara": 6,
+  "yine": 40,
+  "turler": {
+   "dusman": {
+    "sesler": [
+     "tz_dusman_1",
+     "tz_dusman_2"
+    ],
+    "oncelik": 8,
+    "bekleme": 4,
+    "ara": 0.5,
+    "yine": 10
+   },
+   "kazandik": {
+    "sesler": [
+     "tz_kazandik_1",
+     "tz_kazandik_2"
+    ],
+    "oncelik": 7,
+    "bekleme": 5
+   },
+   "kalkan": {
+    "sesler": [
+     "tz_kalkan_1",
+     "tz_kalkan_2"
+    ],
+    "oncelik": 6,
+    "bekleme": 12
+   },
+   "kale_alindi": {
+    "sesler": [
+     "tz_kale_alindi_1",
+     "tz_kale_alindi_2"
+    ],
+    "oncelik": 6,
+    "bekleme": 14
+   },
+   "kale_aldik": {
+    "sesler": [
+     "tz_kale_aldik_1",
+     "tz_kale_aldik_2"
+    ],
+    "oncelik": 6,
+    "bekleme": 14
+   },
+   "kalkan60": {
+    "sesler": [
+     "tz_kalkan60_1",
+     "tz_kalkan60_2",
+     "tz_kalkan60_3"
+    ],
+    "oncelik": 5,
+    "bekleme": 14
+   },
+   "alan": {
+    "sesler": [
+     "tz_alan_1",
+     "tz_alan_2"
+    ],
+    "oncelik": 4,
+    "bekleme": 14
+   },
+   "ortak": {
+    "sesler": [
+     "tz_ortak_1",
+     "tz_ortak_2"
+    ],
+    "oncelik": 4,
+    "bekleme": 14
+   },
+   "drop": {
+    "sesler": [
+     "tz_drop_1",
+     "tz_drop_2"
+    ],
+    "oncelik": 1,
+    "bekleme": 12
+   }
+  }
+ },
+ "haykiris": {
+  "vol": 0.6,
+  "grup": "ortam",
+  "bosluk": 4.5,
+  "turler": {
+   "kazamiz": {
+    "sesler": [
+     "hk_kazamiz"
+    ],
+    "metin": [
+     "Kazamız mübarek olsun kardaşlarım!"
+    ],
+    "oncelik": 10,
+    "yine": 60,
+    "baskasi": false
+   },
+   "yardim": {
+    "sesler": [
+     "hk_yardim"
+    ],
+    "metin": [
+     "Yardım et, yardım et!"
+    ],
+    "oncelik": 9,
+    "yine": 3,
+    "baskasi": false
+   },
+   "vuruldum": {
+    "sesler": [
+     "hk_vuruldum"
+    ],
+    "metin": [
+     "Ah, vuruldum!"
+    ],
+    "oncelik": 8,
+    "yine": 10,
+    "baskasi": false
+   },
+   "hava": {
+    "sesler": [
+     "hk_hava"
+    ],
+    "metin": [
+     "Dikkat, hava saldırısı!"
+    ],
+    "oncelik": 7,
+    "yine": 30,
+    "baskasi": true
+   },
+   "bomba": {
+    "sesler": [
+     "hk_bomba"
+    ],
+    "metin": [
+     "Dikkat, bomba!"
+    ],
+    "oncelik": 7,
+    "yine": 6,
+    "baskasi": true
+   },
+   "siper": {
+    "sesler": [
+     "hk_siper"
+    ],
+    "metin": [
+     "Siperlere gir!"
+    ],
+    "oncelik": 6,
+    "yine": 9,
+    "baskasi": true
+   },
+   "yat": {
+    "sesler": [
+     "hk_yat"
+    ],
+    "metin": [
+     "Yere yat!"
+    ],
+    "oncelik": 6,
+    "yine": 9,
+    "baskasi": true
+   },
+   "bayilt": {
+    "sesler": [
+     "hk_bayilt"
+    ],
+    "metin": [
+     "Düşman vuruldu!"
+    ],
+    "oncelik": 5.5,
+    "yine": 2,
+    "baskasi": false
+   },
+   "mermi": {
+    "sesler": [
+     "hk_mermi"
+    ],
+    "metin": [
+     "Mermim bitti, beni koru!"
+    ],
+    "oncelik": 5,
+    "yine": 14,
+    "baskasi": false
+   },
+   "sarjor": {
+    "sesler": [
+     "hk_sarjor"
+    ],
+    "metin": [
+     "Şarjör dolduruyorum, beni koru!"
+    ],
+    "oncelik": 4,
+    "yine": 12,
+    "baskasi": false
+   },
+   "dusman": {
+    "sesler": [
+     "hk_dusman_1",
+     "hk_dusman_2"
+    ],
+    "metin": [
+     "Düşman yaklaşıyor!",
+     "Yaklaşıyorlar!"
+    ],
+    "oncelik": 3,
+    "yine": 28,
+    "baskasi": true
+   },
+   "hucum": {
+    "sesler": [
+     "hk_hucum"
+    ],
+    "metin": [
+     "Hücum!"
+    ],
+    "oncelik": 2,
+    "yine": 22,
+    "baskasi": false
+   },
+   "dayan": {
+    "sesler": [
+     "hk_dayanin"
+    ],
+    "metin": [
+     "Dayanın gardaşlarım!"
+    ],
+    "oncelik": 1,
+    "yine": 40,
+    "baskasi": true
+   }
+  }
+ },
+ "calmalar": [
+  {
+   "ses": "carpma_arac",
+   "kaynak": "arac.js:228",
+   "yerde": true,
+   "vol": {
+    "ifade": "Math.min(1, vur / 16)"
+   },
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "arac.js:228",
+   "yerde": true,
+   "vol": {
+    "ifade": "Math.min(1, vur / 16)"
+   },
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "arac.js:233",
+   "yerde": true,
+   "vol": 0.4,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "arac.js:237",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "fren",
+   "kaynak": "arac.js:238",
+   "yerde": true,
+   "vol": 0.55,
+   "hiz": {
+    "ifade": "rand(.95, 1.05)"
+   },
+   "uzak": 60
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "arac.js:279",
+   "yerde": true,
+   "vol": 1.3,
+   "hiz": 0.9,
+   "uzak": 400
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "arac.js:288",
+   "yerde": true,
+   "vol": 0.9,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "arac.js:298",
+   "yerde": true,
+   "vol": 0.42,
+   "hiz": 2.3,
+   "uzak": 120
+  },
+  {
+   "ses": "sis_bomba",
+   "kaynak": "arac.js:298",
+   "yerde": true,
+   "vol": 0.35,
+   "hiz": 2.1,
+   "uzak": 45
+  },
+  {
+   "ses": "arac_kapi",
+   "kaynak": "arac.js:361",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": 1,
+   "uzak": 30
+  },
+  {
+   "ses": "arac_mars_agir",
+   "kaynak": "arac.js:361",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 40
+  },
+  {
+   "ses": "arac_mars",
+   "kaynak": "arac.js:361",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": {
+    "ifade": "v.T.tip === 'motor' ? 1.25 : 1"
+   },
+   "uzak": 40
+  },
+  {
+   "ses": "arac_kapi",
+   "kaynak": "arac.js:362",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": 0.95,
+   "uzak": 30
+  },
+  {
+   "ses": "arac_kapi",
+   "kaynak": "arac.js:365",
+   "yerde": true,
+   "vol": 0.4,
+   "hiz": 1.2,
+   "uzak": 20
+  },
+  {
+   "ses": "korna",
+   "kaynak": "arac.js:415",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": {
+    "ifade": "v.T.tip === 'agir' ? .72 : v.T.tip === 'motor' ? 1.25 : 1"
+   },
+   "uzak": 140
+  },
+  {
+   "ses": "korna",
+   "kaynak": "arac.js:416",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": {
+    "ifade": "v.T.tip === 'agir' ? .72 : v.T.tip === 'motor' ? 1.25 : 1"
+   },
+   "uzak": 140
+  },
+  {
+   "ses": "surgu",
+   "kaynak": "arac56.js:39",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": 0.55,
+   "uzak": 60
+  },
+  {
+   "ses": "arac_mars_agir",
+   "kaynak": "arac56.js:47",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 60
+  },
+  {
+   "ses": "bomba_islik",
+   "kaynak": "arac56.js:60",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 1.15,
+   "uzak": 260
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "aracsec.js:13",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "arenaui.js:31",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "arenaui.js:41",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1.5,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "arenaui.js:54",
+   "yerde": false,
+   "vol": 0.8,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "arenaui.js:58",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "arenaui.js:58",
+   "yerde": false,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "arenaui.js:61",
+   "yerde": false,
+   "vol": 0.8,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "arenaui.js:61",
+   "yerde": false,
+   "vol": 0.8,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "cam_kir",
+   "kaynak": "cam89.js:18",
+   "yerde": true,
+   "vol": 0.95,
+   "hiz": {
+    "ifade": ".94 + Math.random() * .12"
+   },
+   "uzak": 90
+  },
+  {
+   "ses": "su_sicrama",
+   "kaynak": "dalis97.js:57",
+   "yerde": false,
+   "vol": {
+    "ifade": "alt ? .22 : .3"
+   },
+   "hiz": {
+    "ifade": "alt ? .72 : 1.12"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "ucak_motor",
+   "dongu": true,
+   "kaynak": "drop.js:30",
+   "vol": 0,
+   "ek": {
+    "ref": 34
+   }
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "drop.js:34",
+   "yerde": true,
+   "vol": 1,
+   "hiz": 0.55,
+   "uzak": 90,
+   "ek": {
+    "ref": 7
+   }
+  },
+  {
+   "ses": "sis_bomba",
+   "kaynak": "drop.js:39",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": 0.8,
+   "uzak": 80,
+   "ek": {
+    "ref": 6
+   }
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "durbuncanta.js:20",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1.3,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "durbuncanta.js:21",
+   "yerde": false,
+   "vol": 0.35,
+   "hiz": 1.15,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "durbuncanta.js:24",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1.3,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "durbuncanta.js:36",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1.3,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "durbuncanta.js:37",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "egitimui.js:24",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1.6,
+   "uzak": 120
+  },
+  {
+   "ses": "fuze_islik",
+   "dongu": true,
+   "kaynak": "fuzeatar52.js:45",
+   "vol": 0.7,
+   "ek": {
+    "ref": 14
+   }
+  },
+  {
+   "ses": "fuze_atis",
+   "kaynak": "fuzeatar52.js:48",
+   "yerde": true,
+   "vol": {
+    "ifade": "ben ? .95 : 1.3"
+   },
+   "hiz": {
+    "ifade": "ben ? 1.02 : .98"
+   },
+   "uzak": 420,
+   "ek": {
+    "ref": 20
+   }
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "fuzeatar52.js:67",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "fuze_bip",
+   "kaynak": "fuzeatar52.js:78",
+   "yerde": false,
+   "vol": {
+    "ifade": "L.ok ? .55 : L.h != null ? .42 : .22"
+   },
+   "hiz": {
+    "ifade": "L.ok ? 1.5 : L.h != null ? 1.15 : .9"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "fuze_bip",
+   "kaynak": "fuzeatar52.js:79",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": {
+    "ifade": "uyS === 2 ? 1.9 : 1.35"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "su_sicrama",
+   "kaynak": "game.js:322",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": {
+    "ifade": "rand(.95, 1.08)"
+   },
+   "uzak": 40,
+   "ek": {
+    "ref": 4
+   }
+  },
+  {
+   "ses": "su_kulac",
+   "kaynak": "game.js:322",
+   "yerde": true,
+   "vol": {
+    "ifade": "ben ? .3 : .5"
+   },
+   "hiz": {
+    "ifade": "rand(.92, 1.1)"
+   },
+   "uzak": 26,
+   "ek": {
+    "ref": 3
+   }
+  },
+  {
+   "ses": "ad_tahta",
+   "kaynak": "game.js:323",
+   "yerde": true,
+   "vol": {
+    "ifade": "ben ? .2 : .42"
+   },
+   "hiz": {
+    "ifade": "rand(.95, 1.15)"
+   },
+   "uzak": 26,
+   "ek": {
+    "ref": 2.6
+   }
+  },
+  {
+   "ses": "ad_metal",
+   "kaynak": "game.js:323",
+   "yerde": true,
+   "vol": {
+    "ifade": "ben ? .2 : .42"
+   },
+   "hiz": {
+    "ifade": "rand(.95, 1.15)"
+   },
+   "uzak": 26,
+   "ek": {
+    "ref": 2.6
+   }
+  },
+  {
+   "ses": "surun",
+   "kaynak": "game.js:325",
+   "yerde": true,
+   "vol": {
+    "ifade": "ben ? 0.2 : 0.35"
+   },
+   "hiz": {
+    "ifade": "rand(0.9, 1.1)"
+   },
+   "uzak": 14,
+   "ek": {
+    "ref": 2
+   }
+  },
+  {
+   "ses": "carpma_et",
+   "kaynak": "game.js:627",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "rand(0.9, 1.15)"
+   },
+   "uzak": 50
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "game.js:627",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "rand(0.9, 1.15)"
+   },
+   "uzak": 50
+  },
+  {
+   "ses": "carpma_tahta",
+   "kaynak": "game.js:627",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "rand(0.9, 1.15)"
+   },
+   "uzak": 50
+  },
+  {
+   "ses": "carpma_toprak",
+   "kaynak": "game.js:627",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "rand(0.9, 1.15)"
+   },
+   "uzak": 50
+  },
+  {
+   "ses": "carpma_beton",
+   "kaynak": "game.js:627",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "rand(0.9, 1.15)"
+   },
+   "uzak": 50
+  },
+  {
+   "ses": "sekme",
+   "kaynak": "game.js:627",
+   "yerde": true,
+   "vol": 0.35,
+   "hiz": {
+    "ifade": "rand(0.9, 1.15)"
+   },
+   "uzak": 40
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "game.js:632",
+   "yerde": true,
+   "vol": 1.3,
+   "hiz": {
+    "ifade": "rand(0.9, 1.05)"
+   },
+   "uzak": 400
+  },
+  {
+   "ses": "mermi_vizilti",
+   "kaynak": "game.js:843",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "kafa_tik",
+   "kaynak": "game.js:848",
+   "yerde": false,
+   "vol": 0.95,
+   "hiz": {
+    "ifade": "rand(.97, 1.04)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "bomba_sekme",
+   "kaynak": "game.js:856",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bomba_sekme",
+   "kaynak": "game.js:856",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "game.js:948",
+   "yerde": false,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "game.js:976",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "yumruk_savur",
+   "kaynak": "game.js:1101",
+   "yerde": false,
+   "vol": 0.35,
+   "hiz": 0.8,
+   "uzak": 120
+  },
+  {
+   "ses": "tirman",
+   "kaynak": "game.js:1117",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1.05,
+   "uzak": 120
+  },
+  {
+   "ses": "tirman",
+   "kaynak": "game.js:1118",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": {
+    "ifade": "c.tip === 'pencere' ? 0.9 : 1.05"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "inis",
+   "kaynak": "game.js:1124",
+   "yerde": false,
+   "vol": 0.45,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1129",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "on ? 0.85 : 1.05"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1133",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1140",
+   "yerde": false,
+   "vol": 0.35,
+   "hiz": 1.4,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:1143",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1151",
+   "yerde": false,
+   "vol": 0.25,
+   "hiz": 1.9,
+   "uzak": 120
+  },
+  {
+   "ses": "bicak",
+   "kaynak": "game.js:1154",
+   "yerde": true,
+   "vol": 0.35,
+   "hiz": 0.7,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1154",
+   "yerde": false,
+   "vol": 0.3,
+   "hiz": 1.5,
+   "uzak": 120
+  },
+  {
+   "ses": "iyiles",
+   "kaynak": "game.js:1158",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "nvg_ac",
+   "kaynak": "game.js:1163",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "nvg_kapa",
+   "kaynak": "game.js:1163",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "parasut_ac",
+   "kaynak": "game.js:1164",
+   "yerde": false,
+   "vol": 0.9,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bicak",
+   "kaynak": "game.js:1178",
+   "yerde": true,
+   "vol": {
+    "ifade": "k === 'agir' ? 0.75 : 0.6"
+   },
+   "hiz": {
+    "ifade": "k === 'agir' ? 0.78 : k === 'sag' ? 1.12 : 1.0"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1179",
+   "yerde": false,
+   "vol": 0.3,
+   "hiz": 1.3,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1179",
+   "yerde": false,
+   "vol": 0.35,
+   "hiz": 1.5,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "game.js:1180",
+   "yerde": false,
+   "vol": 0.2,
+   "hiz": 1.8,
+   "uzak": 120
+  },
+  {
+   "ses": "yumruk_savur",
+   "kaynak": "game.js:1185",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "k === 'sag' ? 0.96 : 1.08"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "yumruk",
+   "kaynak": "game.js:1189",
+   "yerde": false,
+   "vol": 0.95,
+   "hiz": {
+    "ifade": "rand(0.94, 1.08)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "yumruk",
+   "kaynak": "game.js:1190",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1.2,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma_et",
+   "kaynak": "game.js:1193",
+   "yerde": false,
+   "vol": {
+    "ifade": "V.ag ? 1 : 0.85"
+   },
+   "hiz": {
+    "ifade": "V.ag ? 0.8 : 1.15"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "game.js:1194",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1.35,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "game.js:1197",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 0.85,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_onay",
+   "kaynak": "game.js:1316",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "nvg_ac",
+   "kaynak": "game.js:1450",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "nvg_kapa",
+   "kaynak": "game.js:1450",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "su_sicrama",
+   "kaynak": "game.js:1475",
+   "yerde": false,
+   "vol": {
+    "ifade": "vy < -3 || p.hiz > 4 ? .7 : .4"
+   },
+   "hiz": {
+    "ifade": "rand(.95, 1.08)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "su_kulac",
+   "kaynak": "game.js:1477",
+   "yerde": false,
+   "vol": 0.14,
+   "hiz": {
+    "ifade": "rand(.6, .72)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "su_kulac",
+   "kaynak": "game.js:1477",
+   "yerde": false,
+   "vol": 0.3,
+   "hiz": {
+    "ifade": "rand(.92, 1.1)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "su_kulac",
+   "kaynak": "game.js:1481",
+   "yerde": false,
+   "vol": 0.16,
+   "hiz": {
+    "ifade": "rand(1.15, 1.4)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "su_kulac",
+   "kaynak": "game.js:1494",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": {
+    "ifade": "rand(.92, 1.1)"
+   },
+   "uzak": 26,
+   "ek": {
+    "ref": 3
+   }
+  },
+  {
+   "ses": "inis_sert",
+   "kaynak": "game.js:1527",
+   "yerde": false,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "inis",
+   "kaynak": "game.js:1544",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 0.9,
+   "uzak": 120
+  },
+  {
+   "ses": "su_sicrama",
+   "kaynak": "game.js:1554",
+   "yerde": false,
+   "vol": {
+    "ifade": "p.hiz > 4 || p.vel.y < -3 ? 0.7 : 0.4"
+   },
+   "hiz": {
+    "ifade": "rand(.95, 1.08)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "inis_sert",
+   "kaynak": "game.js:1559",
+   "yerde": false,
+   "vol": 0.55,
+   "hiz": {
+    "ifade": "rand(0.95, 1.05)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "inis",
+   "kaynak": "game.js:1559",
+   "yerde": false,
+   "vol": 0.55,
+   "hiz": {
+    "ifade": "rand(0.95, 1.05)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "game.js:1600",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "game.js:1607",
+   "yerde": false,
+   "vol": {
+    "ifade": ".22 + (5 - p.mag) * .04"
+   },
+   "hiz": 1.15,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:1632",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "kopek_havla_1",
+   "kaynak": "game.js:1746",
+   "yerde": true,
+   "vol": 0.9,
+   "hiz": {
+    "ifade": "rand(0.95, 1.08)"
+   },
+   "uzak": 80
+  },
+  {
+   "ses": "kopek_havla_2",
+   "kaynak": "game.js:1746",
+   "yerde": true,
+   "vol": 0.9,
+   "hiz": {
+    "ifade": "rand(0.95, 1.08)"
+   },
+   "uzak": 80
+  },
+  {
+   "ses": "gok_gurultu",
+   "kaynak": "game.js:1781",
+   "yerde": false,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:1820",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:1955",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:2075",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:2076",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:2077",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:2085",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_onay",
+   "kaynak": "game.js:2090",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:2090",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "game.js:2229",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ilk_yardim",
+   "kaynak": "game.js:2282",
+   "yerde": false,
+   "vol": 0.95,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "yumruk_savur",
+   "kaynak": "game.js:2287",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": {
+    "ifade": "rand(0.94, 1.08)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "pompa",
+   "kaynak": "game.js:2340",
+   "yerde": true,
+   "vol": {
+    "ifade": "yer ? .5 : .42"
+   },
+   "hiz": {
+    "ifade": "rand(.97, 1.03)"
+   },
+   "uzak": 26,
+   "ek": {
+    "ref": 2.5
+   }
+  },
+  {
+   "ses": "surgu",
+   "kaynak": "game.js:2340",
+   "yerde": true,
+   "vol": {
+    "ifade": "yer ? .5 : .42"
+   },
+   "hiz": {
+    "ifade": "rand(.97, 1.03)"
+   },
+   "uzak": 26,
+   "ek": {
+    "ref": 2.5
+   }
+  },
+  {
+   "ses": "uzak_ates",
+   "kaynak": "game.js:2342",
+   "yerde": true,
+   "vol": 1.1,
+   "hiz": {
+    "ifade": "rand(0.92, 1.08)"
+   },
+   "uzak": 460,
+   "ek": {
+    "ref": 26
+   }
+  },
+  {
+   "ses": "yardim_et",
+   "kaynak": "game.js:2371",
+   "yerde": false,
+   "vol": 0.95,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "mermi_vizilti",
+   "kaynak": "game.js:2374",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "game.js:2394",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_onay",
+   "kaynak": "game.js:2431",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "game.js:2431",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ucak_motor",
+   "dongu": true,
+   "kaynak": "giris.js:47",
+   "vol": 1
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "giris.js:51",
+   "yerde": false,
+   "vol": 0.7,
+   "hiz": 1.6,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "haritasayfa.js:15",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "hava51.js:42",
+   "yerde": true,
+   "vol": {
+    "ifade": "Math.min(1, .3 + h / 18)"
+   },
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "hava51.js:42",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "inis",
+   "kaynak": "hava51.js:51",
+   "yerde": true,
+   "vol": 0.4,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "inis_sert",
+   "kaynak": "hava51.js:57",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "arac_kapi",
+   "kaynak": "hava51.js:73",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 0.9,
+   "uzak": 30
+  },
+  {
+   "ses": "ekipman_1",
+   "kaynak": "havan56.js:52",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "havan56.js:61",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "havan_tunk",
+   "kaynak": "havan56.js:88",
+   "yerde": true,
+   "vol": 1.25,
+   "hiz": {
+    "ifade": ".96 + Math.random() * .08"
+   },
+   "uzak": 520,
+   "ek": {
+    "ref": 26
+   }
+  },
+  {
+   "ses": "jet_motor",
+   "dongu": true,
+   "kaynak": "hucum52.js:66",
+   "vol": 0,
+   "ek": {
+    "ref": 80
+   }
+  },
+  {
+   "ses": "ucak_motor",
+   "dongu": true,
+   "kaynak": "hucum52.js:66",
+   "vol": 0,
+   "ek": {
+    "ref": 80
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "hucum52.js:69",
+   "yerde": true,
+   "vol": 1.2,
+   "hiz": 0.9,
+   "uzak": 1200,
+   "ek": {
+    "ref": 60
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "hucum52.js:71",
+   "yerde": true,
+   "vol": 1.6,
+   "hiz": 0.7,
+   "uzak": 1600,
+   "ek": {
+    "ref": 90
+   }
+  },
+  {
+   "ses": "bomba_islik",
+   "kaynak": "hucum52.js:80",
+   "yerde": true,
+   "vol": 1.1,
+   "hiz": {
+    "ifade": "rnd(.94, 1.06)"
+   },
+   "uzak": 320,
+   "ek": {
+    "ref": 22
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "hucum52.js:81",
+   "yerde": true,
+   "vol": 1.1,
+   "hiz": 0.7,
+   "uzak": 1100,
+   "ek": {
+    "ref": 50
+   }
+  },
+  {
+   "ses": "fuze_atis",
+   "kaynak": "hucum52.js:81",
+   "yerde": true,
+   "vol": 1.5,
+   "hiz": {
+    "ifade": "rnd(.92, 1.08)"
+   },
+   "uzak": 900,
+   "ek": {
+    "ref": 45
+   }
+  },
+  {
+   "ses": "fuze_islik",
+   "kaynak": "hucum52.js:82",
+   "yerde": true,
+   "vol": 0.9,
+   "hiz": 1.25,
+   "uzak": 190,
+   "ek": {
+    "ref": 12
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "hucum52.js:83",
+   "yerde": true,
+   "vol": 1,
+   "hiz": 0.8,
+   "uzak": 1100,
+   "ek": {
+    "ref": 45
+   }
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "iyisec.js:11",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "iyisec.js:16",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "kapi50.js:103",
+   "yerde": true,
+   "vol": 0.55,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "uyari",
+   "kaynak": "kirmizi.js:11",
+   "yerde": true,
+   "vol": 0.9,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "fuze_islik",
+   "kaynak": "kirmizi.js:13",
+   "yerde": true,
+   "vol": 0.9,
+   "hiz": 1.15,
+   "uzak": 170,
+   "ek": {
+    "ref": 10
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "kirmizi.js:14",
+   "yerde": true,
+   "vol": 1,
+   "hiz": 0.8,
+   "uzak": 900,
+   "ek": {
+    "ref": 40
+   }
+  },
+  {
+   "ses": "bomba_islik",
+   "kaynak": "kurulu56.js:25",
+   "yerde": true,
+   "vol": 1.1,
+   "hiz": {
+    "ifade": "(s.pes || .94) + Math.random() * .12"
+   },
+   "uzak": 320,
+   "ek": {
+    "ref": 22
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "kurulu56.js:29",
+   "yerde": true,
+   "vol": 1,
+   "hiz": 0.8,
+   "uzak": 1400,
+   "ek": {
+    "ref": 50
+   }
+  },
+  {
+   "ses": "yumruk_savur",
+   "kaynak": "mac.js:78",
+   "yerde": true,
+   "vol": 0.6,
+   "hiz": {
+    "ifade": "rand(.94, 1.08)"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "bicak",
+   "kaynak": "mac.js:79",
+   "yerde": true,
+   "vol": {
+    "ifade": "bk === 'agir' ? .75 : .6"
+   },
+   "hiz": {
+    "ifade": "bk === 'agir' ? .78 : 1.06"
+   },
+   "uzak": 120
+  },
+  {
+   "ses": "obus_kama",
+   "kaynak": "obus56.js:46",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1.25,
+   "uzak": 60,
+   "ek": {
+    "ref": 5
+   }
+  },
+  {
+   "ses": "ekipman_1",
+   "kaynak": "obus56.js:59",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "obus56.js:67",
+   "yerde": false,
+   "vol": 0.1,
+   "hiz": 0.62,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "obus56.js:72",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ekipman_1",
+   "kaynak": "obus56.js:91",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 0.85,
+   "uzak": 40,
+   "ek": {
+    "ref": 4
+   }
+  },
+  {
+   "ses": "obus_kama",
+   "kaynak": "obus56.js:91",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": 0.95,
+   "uzak": 80,
+   "ek": {
+    "ref": 6
+   }
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "obus56.js:91",
+   "yerde": true,
+   "vol": 0.55,
+   "hiz": 0.6,
+   "uzak": 60,
+   "ek": {
+    "ref": 5
+   }
+  },
+  {
+   "ses": "obus_at",
+   "kaynak": "obus56.js:97",
+   "yerde": true,
+   "vol": 1.5,
+   "hiz": {
+    "ifade": ".96 + Math.random() * .06"
+   },
+   "uzak": 1600,
+   "ek": {
+    "ref": 70
+   }
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "odaui.js:28",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "odaui.js:29",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
+   "kaynak": "odaui.js:42",
+   "yerde": false,
+   "vol": 0.8,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "silah_cek",
+   "kaynak": "otoal.js:34",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1.3,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_onay",
+   "kaynak": "oyunyaz.js:36",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_onay",
+   "kaynak": "oyunyaz.js:38",
+   "yerde": false,
+   "vol": 0.4,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ekipman",
+   "kaynak": "sesler.js:56",
+   "yerde": true,
+   "vol": {
+    "ifade": "(ben ? .1 : .2) * (tur - 1)"
+   },
+   "hiz": {
+    "ifade": "r(.95, 1.05)"
+   },
+   "uzak": 18,
+   "ek": {
+    "ref": 2
+   }
+  },
+  {
+   "ses": "havan_tunk",
+   "kaynak": "siperbomba126.js:10",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1.15,
+   "uzak": 260,
+   "ek": {
+    "ref": 18
+   }
+  },
+  {
+   "ses": "bomba_islik",
+   "kaynak": "siperbomba126.js:12",
+   "yerde": true,
+   "vol": 0.4,
+   "hiz": 1.1,
+   "uzak": 90,
+   "ek": {
+    "ref": 12
+   }
+  },
+  {
+   "ses": "sis_bomba",
+   "kaynak": "sis.js:14",
+   "yerde": true,
+   "vol": 0.8,
+   "hiz": 1,
+   "uzak": 60,
+   "ek": {
+    "ref": 5
+   }
+  },
+  {
+   "ses": "ui_onay",
+   "kaynak": "sosyal.js:83",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "esya_al",
+   "kaynak": "sosyal.js:87",
+   "yerde": false,
+   "vol": 0.6,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "tank52.js:67",
+   "yerde": true,
+   "vol": {
+    "ifade": "Math.min(1, vur / 12)"
+   },
+   "hiz": 0.8,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "tank52.js:68",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 0.75,
+   "uzak": 120
+  },
+  {
+   "ses": "carpma",
+   "kaynak": "tank52.js:70",
+   "yerde": true,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "siper_palet",
+   "dongu": true,
+   "kaynak": "tank52.js:149",
+   "vol": 0,
+   "ek": {
+    "ref": 11
+   }
+  },
+  {
+   "ses": "patlama",
+   "kaynak": "top51.js:44",
+   "yerde": true,
+   "vol": 0.85,
+   "hiz": 1.42,
+   "uzak": 420
+  },
+  {
+   "ses": "carpma_metal",
+   "kaynak": "top51.js:44",
+   "yerde": true,
+   "vol": 0.4,
+   "hiz": 0.55,
+   "uzak": 60
+  },
+  {
+   "ses": "ates_m249",
+   "kaynak": "top51.js:46",
+   "yerde": true,
+   "vol": {
+    "ifade": "ben ? .55 : .8"
+   },
+   "hiz": {
+    "ifade": ".86 + Math.random() * .08"
+   },
+   "uzak": 330
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "top51.js:56",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "bos_tetik",
+   "kaynak": "top51.js:57",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "surgu",
+   "kaynak": "top51.js:62",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 0.8,
+   "uzak": 20
+  },
+  {
+   "ses": "surgu",
+   "kaynak": "top51.js:62",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 0.7,
+   "uzak": 20
+  },
+  {
+   "ses": "surgu",
+   "kaynak": "top51.js:62",
+   "yerde": true,
+   "vol": 0.7,
+   "hiz": 0.8,
+   "uzak": 20
+  },
+  {
+   "ses": "canakkale_turku",
+   "kaynak": "zafer55.js:42",
+   "yerde": false,
+   "vol": 1,
+   "hiz": 1,
+   "uzak": 120,
+   "ek": {
+    "grup": "muzik"
+   }
+  }
+ ],
+ "cagrisiz": [
+  "ad_asfalt_1",
+  "ad_asfalt_2",
+  "ad_asfalt_3",
+  "ad_asfalt_4",
+  "ad_beton_1",
+  "ad_beton_2",
+  "ad_beton_3",
+  "ad_beton_4",
+  "ad_cimen_1",
+  "ad_cimen_2",
+  "ad_cimen_3",
+  "ad_cimen_4",
+  "ad_moloz_1",
+  "ad_moloz_2",
+  "ad_moloz_3",
+  "ad_moloz_4",
+  "ad_su_1",
+  "ad_su_2",
+  "ad_su_3",
+  "ad_su_4",
+  "ad_toprak_1",
+  "ad_toprak_2",
+  "ad_toprak_3",
+  "ad_toprak_4",
+  "arac_gor",
+  "arac_motor_dizel",
+  "ates_keskin",
+  "ates_keskin_2",
+  "ates_makineli",
+  "ates_makineli_2",
+  "ates_makineli_3",
+  "ates_yanma",
+  "fon_canakkale",
+  "gece_ortam",
+  "gunduz_ortam",
+  "kapi_ac",
+  "kapi_ahsap_ac_1",
+  "kapi_ahsap_ac_2",
+  "kapi_ahsap_kapa_1",
+  "kapi_ahsap_kapa_2",
+  "kapi_kapa",
+  "kapi_metal_ac_1",
+  "kapi_metal_kapa_1",
+  "lobi_muzik",
+  "nefes",
+  "parasut_ruzgar",
+  "ruzgar",
+  "sarjor_degistir",
+  "uzak_savas",
+  "yagmur",
+  "zipla"
+ ]
+}

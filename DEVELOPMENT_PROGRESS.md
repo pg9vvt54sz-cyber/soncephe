@@ -739,3 +739,12 @@ RP Sezon 01 (2026-12-29): `claude/rp-sezon1` dalında tamamlandı, 148.0-1 ile a
 149.0-2: RP'ye üç sade eşya (22 `o.AKM.6`, 43 `e.kiz`, 82 `y.set.pembe`; kural `rp: 1`, elle gönderilemez, efektsizler `kademe.js` EFEKTSIZ / `desen.js` sadeMi). Rütbe sezonu bitişini RP'den alır (`rp.js` sezonBit → `rank.js` esitle), ikisi 03.00 TSİ'de döner, puanlar tam sıfırlanır. Sınama: rp1/sunucu_rp 176/176, v149/sezon149, rp1/ekran_rp a–e, rp1/mac_yeni, rp1/mac_rp, v149/macuc149. Gerçek telefonda denenmedi.
 
 150.0-1: Buz Perisi kıyafeti (`kis*.py`, `kostum50.js` buzperisi: `etek`, `eld`, GLSL `ortu`), RP saçı kaldırıldı (`rp.js` goc hakkı çevirir), ücretsiz sırada 20/22/82. `basEl` önbelleğindeki eksik el bölgesi (eldivenin yüze boyanması) ve 1. şahısta dirseği aşan üçgenlerin atılması düzeltildi. Sınama: `testler/v150/mac150.cjs`.
+Unity (2026-12-29, `unity-migration`): Derleme #3'ün hataları giderildi (Missing Script, eksik AudioSource, küp doku), Terörist ve Zombi kaldırıldı, derleme öncesi denetim (`SCDenetim.cs`, `kaynak_denetimi.py`) eklendi. C# 50/50 temiz. Unity Editor'de çalıştırılmadı; 4. derlemeyi kullanıcı başlatacak. Ayrıntı: Unity/Belgeler/GECIS_DURUMU.md
+
+Unity (2026-12-29, `unity-migration`): Derleme #4'ün hatası (okunamayan efekt dokusu) ve sıradaki malzemesiz uçak sorunu giderildi, PNG yazımı tek yere (`SCDokuYazici`) toplandı. Unity Editor'de çalıştırılmadı; 5. derlemeyi kullanıcı başlatacak.
+
+Unity (2026-12-29): Android derlemesi #5 başarılı (kullanıcı bildirdi). Telefonda denenmedi.
+
+## 151.0-1 – takılma düzeltmeleri (29.12.2026)
+
+Web oyununda maç içi takılmalar giderildi, yeni oyun özelliği eklenmedi. Unity'ye merkezî optimizasyon yöneticisi, harita profilleri ve geliştirici paneli eklendi; Editor'de ve telefonda denenmedi. Ayrıntı: `Belgeler/OPTIMIZASYON_RAPORU_151.md`, `Unity/Belgeler/PERFORMANS_UNITY.md`. IPA, kabuk değişmedikçe Mac beklemeden hazırlanır (`uygulama/kabuk/ipa_doldur.py`).

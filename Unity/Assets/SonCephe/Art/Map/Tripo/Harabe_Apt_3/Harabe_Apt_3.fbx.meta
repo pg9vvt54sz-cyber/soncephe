@@ -1,2 +1,13 @@
 fileFormatVersion: 2
 guid: d141c45b23327bdc3ed96a929d2f01f0
+ModelImporter:
+  serializedVersion: 24200
+  externalObjects: {}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

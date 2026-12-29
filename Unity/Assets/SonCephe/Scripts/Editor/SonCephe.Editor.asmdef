@@ -8,6 +8,9 @@
         "Unity.RenderPipelines.Core.Runtime",
         "Unity.InputSystem",
         "Unity.AI.Navigation",
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.ResourceManager",
         "UnityEngine.UI"
     ],
     "includePlatforms": [ "Editor" ],

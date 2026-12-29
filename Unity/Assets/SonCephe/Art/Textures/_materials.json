@@ -15,28 +15,6 @@
    "Askim_Normal.jpg"
   ]
  },
- "Tererist": {
-  "metallic": 1.0,
-  "roughness": 1.0,
-  "maps": [
-   "Tererist_BaseColor.jpg",
-   "Tererist_Normal.jpg",
-   "Tererist_MetallicSmoothness.png"
-  ],
-  "avg_metal": 0.021,
-  "avg_smooth": 0.16
- },
- "Zombi": {
-  "metallic": 1.0,
-  "roughness": 1.0,
-  "maps": [
-   "Zombi_BaseColor.jpg",
-   "Zombi_Normal.jpg",
-   "Zombi_MetallicSmoothness.png"
-  ],
-  "avg_metal": 0.027,
-  "avg_smooth": 0.176
- },
  "Kopek": {
   "metallic": 1.0,
   "roughness": 1.0,

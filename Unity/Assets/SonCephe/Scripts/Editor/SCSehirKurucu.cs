@@ -220,8 +220,7 @@ namespace SonCephe.EditorTools
             Klasor(Path.GetDirectoryName(path).Replace('\\', '/'));
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
             t.SetPixels32(px);
-            File.WriteAllBytes(path, t.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(t);
+            File.WriteAllBytes(path, SCDokuYazici.Kodla(t));
             AssetDatabase.ImportAsset(path);
             var ti = AssetImporter.GetAtPath(path) as TextureImporter;
             if (ti != null && path.StartsWith(VeriDir))
@@ -397,7 +396,7 @@ namespace SonCephe.EditorTools
                     continue;
                 }
                 var m = MatVarlik("T_" + mk.ad);
-                Lit(m, Doku($"{dir}/{mk.ad}_BaseColor.png"), Color.white, Doku($"{dir}/{mk.ad}_Normal.png"), Doku($"{dir}/{mk.ad}_MetallicSmoothness.png"), 0.4f, 0f);
+                Lit(m, Doku($"{dir}/{mk.ad}_BaseColor.jpg"), Color.white, Doku($"{dir}/{mk.ad}_Normal.jpg"), Doku($"{dir}/{mk.ad}_MetallicSmoothness.png"), 0.4f, 0f);
             }
             // altyapı
             DokuMalzemesi("Sehir_Yol", reg, "Asfalt", Color.white, 0.2f);
@@ -1177,7 +1176,7 @@ namespace SonCephe.EditorTools
 
             Isiklandirma(kok);
             AssetDatabase.SaveAssets();
-            EditorSceneManager.SaveScene(sahne, Sahne);
+            SCSahneKayit.Kaydet(sahne, Sahne);
 
             // ---- sayım
             var ev = SehirSayim.Evler(v, secim);
@@ -1231,8 +1230,7 @@ namespace SonCephe.EditorTools
                 }
             var t = new Texture2D(N, N, TextureFormat.RGBA32, false);
             t.SetPixels32(px);
-            File.WriteAllBytes(SplatYolu, t.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(t);
+            File.WriteAllBytes(SplatYolu, SCDokuYazici.Kodla(t));
 
             string tdYolu = VeriDir + "/Sehir_Zemin.asset";
             var td = AssetDatabase.LoadAssetAtPath<TerrainData>(tdYolu);

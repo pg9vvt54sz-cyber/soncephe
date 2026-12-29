@@ -1,6 +1,8 @@
+using System.Threading.Tasks;
 using SonCephe.Map;
 using SonCephe.Throwables;
 using SonCephe.Vehicles;
+using SonCephe.Web.Performans;
 using UnityEngine;
 
 namespace SonCephe.Performance
@@ -10,15 +12,14 @@ namespace SonCephe.Performance
     /// Ayrı bir Update'i yoktur; MobilePerformanceManager çağırır. Alt sistemlerin yeri:
     ///   harita akışı MapStreamer · havuzlar ObjectPoolManager · çizim, uzaklık ve animasyon LODOptimizationManager · bellek MemoryOptimizationManager ·
     ///   ısı ThermalPerformanceManager · ölçüm PerformanceMonitor · eşya WorldItem ızgarası ve LootSpawner · araç Vehicle (uyku, uzak tekerlek, duyulmayan motor) · efekt CombatEffects ·
-    ///   ses SoundBank ve ObjectPoolManager.PlaySound · gölgelendirici ShaderWarmupManager.
-    /// Su ve ağ için yönetici yoktur: projede yansıma kamerası ya da dalga hesabı yapan su ve ağ kodu bulunmaz (nehir tek malzemedir).
+    ///   ses SoundBank ve ObjectPoolManager.PlaySound · gölgelendirici Web/Performans/GolgelendiriciIsitma.
+    /// Su için yönetici yoktur: yansıma kamerası ya da dalga hesabı yapan su kodu bulunmaz (nehir tek malzemedir). Ağ yükünü Web/Ag istemcisi kendisi yönetir (ikili paketler, web ile aynı sıklık).
     /// Grafik kalitesini değiştiren hiçbir şey yapmaz.
     /// </summary>
     public sealed class GameOptimizationManager
     {
         public static GameOptimizationManager Instance { get; private set; }
 
-        public readonly ShaderWarmupManager Shaders = new ShaderWarmupManager();
         /// <summary>Etkin harita; lobide ve tanınmayan sahnede Bilinmiyor.</summary>
         public GameMap Map { get; private set; }
         /// <summary>Etkin haritanın profili; harita yoksa null.</summary>
@@ -27,6 +28,7 @@ namespace SonCephe.Performance
         public bool Preparing => m_Step >= 0;
 
         int m_Step = -1, m_N;
+        Task m_Variants;   // paketle gelen varyant listesi: bir kez hazırlanır
 
         public GameOptimizationManager() { Instance = this; }
 
@@ -40,7 +42,6 @@ namespace SonCephe.Performance
             Profile = Map == GameMap.Bilinmiyor ? null : MapOptimizationProfile.Load(Map);
             PerfState.VehicleVisualDistance = Profile != null ? Profile.vehicleVisualDistance : float.MaxValue;
             m_Step = Profile != null ? 0 : -1; m_N = 0;
-            if (Profile != null) Shaders.Begin();
             if (Debug.isDebugBuild) Debug.Log("[Performans] Harita: " + Map + (Profile != null ? " (profil yüklendi)" : " (profil yok)"));
         }
 
@@ -51,7 +52,7 @@ namespace SonCephe.Performance
             var p = Profile; m_N++;
             switch (m_Step)
             {
-                case 0: if (Shaders.Step(p.shaderVariantsPerFrame)) Next(); break;
+                case 0: if (VariantsReady()) Next(); break;
                 case 1: if (m_N <= p.warmExplosions) ExplosionFx.Warm(m_N, p.warmExplosions); else Next(); break;
                 case 2: if (m_N <= p.warmSmokes) SmokeVolume.Warm(m_N, p.warmSmokes); else Next(); break;
                 case 3: if (m_N <= p.warmRockets) VehicleRocket.Warm(m_N, p.warmRockets); else Next(); break;
@@ -61,6 +62,15 @@ namespace SonCephe.Performance
         }
 
         void Next() { m_Step++; m_N = 0; }
+
+        /// <summary>Gölgelendirici listesini karelere bölerek hazırlatır (işi GolgelendiriciIsitma yapar). Hata oyunu durdurmaz, hazırlık listesiz sürer.</summary>
+        bool VariantsReady()
+        {
+            if (m_Variants == null) m_Variants = GolgelendiriciIsitma.Varyantlar();
+            if (!m_Variants.IsCompleted) return false;
+            if (m_Variants.IsFaulted) { Debug.LogWarning("[Performans] Gölgelendirici listesi hazırlanamadı: " + m_Variants.Exception.GetBaseException().Message); m_Variants = Task.CompletedTask; }
+            return true;
+        }
 
         /// <summary>Harita akışı ayarına haritanın kendi değerlerini uygular (0 bırakılan değer değişmez).</summary>
         public static StreamingPlanner.Settings Streaming(StreamingPlanner.Settings s)

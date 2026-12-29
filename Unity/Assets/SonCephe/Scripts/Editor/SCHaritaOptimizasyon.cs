@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using SonCephe.Performance;
@@ -15,14 +14,13 @@ using UnityEngine.SceneManagement;
 namespace SonCephe.EditorTools
 {
     /// <summary>
-    /// "Son Cephe/Performans" altındaki harita araçları: harita profilleri, gölgelendirici listesi, harita çözümlemesi ve kapalı haritada görünürlük fırınlama.
+    /// "Son Cephe/Performans" altındaki harita araçları: harita profilleri, harita çözümlemesi ve kapalı haritada görünürlük fırınlama.
     /// Çözümleme hiçbir şeyi değiştirmez; modele, malzemeye, sahneye dokunmaz, yalnızca rapor yazar. Düzeltme kararı insana bırakılır.
     /// </summary>
     public static class SCHaritaOptimizasyon
     {
         const string Menu0 = "Son Cephe/Performans/";
         const string Kaynak = SCPaths.Root + "/Resources/";
-        const string Liste = Kaynak + "Performans/GolgeVaryantlari.shadervariants";
         const string RaporYolu = "Belgeler/HARITA_COZUMLEMESI.md";
 
         // ------------------------------------------------------------ harita profilleri
@@ -44,26 +42,6 @@ namespace SonCephe.EditorTools
                 catch (Exception e) { log.AppendLine("UYARI: harita profili yazılamadı (" + m + "): " + e.Message); }
             }
             log.AppendLine($"Harita profilleri: {var_} mevcut, {yeni} oluşturuldu ({Kaynak + MapOptimizationProfile.ResourceFolder}).");
-        }
-
-        // ------------------------------------------------------------ gölgelendirici listesi
-        /// <summary>
-        /// Editor, açıldığından beri çizilen varyantları izler. Önce Play'de her silah, araç, bomba, kıyafet ve su bir kez kullanılır, sonra bu komut listeyi yazar.
-        /// Böylece listeye bütün varyantlar değil, yalnızca oyunda gerçekten görülenler girer. (Graphics Settings → "Save to asset" düğmesinin aynısıdır.)
-        /// </summary>
-        [MenuItem(Menu0 + "Gölgelendirici Listesini Topla", priority = 61)]
-        public static void ListeMenu()
-        {
-            const BindingFlags F = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public;
-            var kaydet = typeof(ShaderUtil).GetMethod("SaveCurrentShaderVariantCollection", F, null, new[] { typeof(string) }, null);
-            var say = typeof(ShaderUtil).GetMethod("GetCurrentShaderVariantCollectionVariantCount", F, null, Type.EmptyTypes, null);
-            if (kaydet == null) { Debug.LogError("[Performans] Bu Unity sürümünde varyant listesi koddan yazılamıyor. Elle: Project Settings > Graphics > Shader Preloading > Save to asset → " + Liste); return; }
-            int n = say != null ? Convert.ToInt32(say.Invoke(null, null)) : -1;
-            if (n == 0) { Debug.LogWarning("[Performans] Henüz varyant görülmedi. Önce Play'de oynayın."); return; }
-            Directory.CreateDirectory(Path.GetDirectoryName(Liste));
-            kaydet.Invoke(null, new object[] { Liste });
-            AssetDatabase.ImportAsset(Liste);
-            Debug.Log("[Performans] Gölgelendirici listesi yazıldı: " + Liste + " (" + n + " varyant). Geri almak için dosyayı silin.");
         }
 
         // ------------------------------------------------------------ kapalı harita: görünürlük verisi

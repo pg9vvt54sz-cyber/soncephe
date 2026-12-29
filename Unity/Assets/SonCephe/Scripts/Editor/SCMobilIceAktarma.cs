@@ -15,7 +15,29 @@ namespace SonCephe.EditorTools
     public static class SCMobilIceAktarma
     {
         /// <summary>İçe aktarma kuralının sürümü (AssetPostprocessor.GetVersion).</summary>
-        public const uint Surum = 2;
+        public const uint Surum = 3;
+
+        /// <summary>
+        /// Projede küp doku yoktur. Yalnız GUID'li .meta'yı Unity eski sürümden yükseltirken şekli Cube yapabiliyor; o zaman model
+        /// içe aktarması "Error assigning CUBE texture to 2D texture property" verir ve LoadAssetAtPath&lt;Texture2D&gt; boş döner.
+        /// </summary>
+        public static bool Duz2D(TextureImporter ti)
+        {
+            if (ti.textureShape == TextureImporterShape.Texture2D) return false;
+            ti.textureShape = TextureImporterShape.Texture2D;
+            return true;
+        }
+
+        /// <summary>Eski .meta yükseltmesinden kalabilecek model ayarları: malzeme prefabın içinde, birim dosyadan, kimlik ve kaynak temiz.</summary>
+        public static void ModelTemel(ModelImporter mi)
+        {
+            mi.materialLocation = ModelImporterMaterialLocation.InPrefab;
+            mi.useFileUnits = true;
+            mi.preserveHierarchy = false;
+            mi.swapUVChannels = false;
+            mi.indexFormat = ModelImporterIndexFormat.Auto;
+            mi.keepQuads = false;
+        }
 
         /// <summary>Yüksek: 4x4 (yaprak, harita görseli), Normal: 6x6 (renk, normal, arayüz), Düşük: 8x8 (metal/pürüzsüzlük).</summary>
         public enum Kalite { Dusuk, Normal, Yuksek }
@@ -54,9 +76,11 @@ namespace SonCephe.EditorTools
         /// <summary>Android ve iOS ses ayarı. Kısa efekt: ADPCM, yüklenirken açılır (çalma anında işlem yok). Değiştiyse true.</summary>
         public static bool Ses(AudioImporter ai)
         {
-            bool dongu = Dongu(ai.assetPath);
+            var boy = new System.IO.FileInfo(ai.assetPath); long kb = boy.Exists ? boy.Length / 1024 : 0; bool wav = ai.assetPath.EndsWith(".wav", System.StringComparison.OrdinalIgnoreCase);
+            // uzun ses açılınca belleği doldurur (sıkıştırılmış durur); müzik diskten akar (web'de lobi müziği de belleğe açılmaz)
+            bool muzik = kb > (wav ? 5000 : 500), dongu = Dongu(ai.assetPath) || kb > (wav ? 900 : 45);
             var istenen = ai.defaultSampleSettings;   // ön yükleme gibi diğer alanlar varsayılandan gelir
-            istenen.loadType = dongu ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
+            istenen.loadType = muzik ? AudioClipLoadType.Streaming : dongu ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad;
             istenen.compressionFormat = dongu ? AudioCompressionFormat.Vorbis : AudioCompressionFormat.ADPCM;
             istenen.quality = 0.6f;
             istenen.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;

@@ -2,6 +2,7 @@
 using System.Text;
 using SonCephe.Map;
 using SonCephe.Vehicles;
+using SonCephe.Web.Ag;
 using Unity.Profiling;
 using UnityEngine;
 #if ENABLE_INPUT_SYSTEM && SC_INPUT_SYSTEM
@@ -12,7 +13,7 @@ namespace SonCephe.Performance
 {
     /// <summary>
     /// Geliştirici performans paneli. Yalnızca Editor'de ve geliştirme derlemesinde derlenir; yayın paketinde bu sınıf hiç yoktur.
-    /// F8 ya da dört parmakla dokunma açıp kapatır. F9: çizim durumu kaydını başlatır/bitirir (ShaderWarmupManager).
+    /// F8 ya da dört parmakla dokunma açıp kapatır.
     /// Kapalıyken sayaç açık değildir, işi yoktur. Okunamayan değer uydurulmaz, "ölçülemiyor" yazar.
     /// </summary>
     public class PerformancePanel : MonoBehaviour
@@ -20,7 +21,7 @@ namespace SonCephe.Performance
         const string None = "ölçülemiyor";
         ProfilerRecorder m_Draw, m_Batch, m_SetPass, m_Tris, m_Verts, m_Gc, m_Mem;
         readonly StringBuilder m_Sb = new StringBuilder(1024);
-        string m_Text = ""; float m_Next; bool m_Open, m_Held; GUIStyle m_Style;
+        string m_Text = ""; float m_Next; bool m_Open, m_Held; GUIStyle m_Style; AgSurucu m_Net;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Init() { var m = MobilePerformanceManager.Instance; if (m != null && m.GetComponent<PerformancePanel>() == null) m.gameObject.AddComponent<PerformancePanel>(); }
@@ -43,24 +44,25 @@ namespace SonCephe.Performance
 
         void Update()
         {
-            bool key = false, trace = false;
+            bool key = false;
 #if ENABLE_INPUT_SYSTEM && SC_INPUT_SYSTEM
             var kb = Keyboard.current; var ts = Touchscreen.current;
-            if (kb != null) { key = kb.f8Key.isPressed; trace = kb.f9Key.wasPressedThisFrame; }
+            if (kb != null) key = kb.f8Key.isPressed;
             if (ts != null) { int n = 0; var t = ts.touches; for (int i = 0; i < t.Count; i++) if (t[i].press.isPressed) n++; key |= n == 4; }
 #endif
             if (key && !m_Held) SetOpen(!m_Open);
             m_Held = key;
-#if UNITY_6000_0_OR_NEWER
-            if (trace && GameOptimizationManager.Instance != null)
-            {
-                var sh = GameOptimizationManager.Instance.Shaders;
-                if (sh.Tracing) Debug.Log("[Performans] Çizim durumu kaydı: " + (sh.StopTrace() ?? "yazılamadı")); else if (sh.StartTrace()) Debug.Log("[Performans] Çizim durumu kaydı başladı");
-            }
-#endif
             if (!m_Open || Time.unscaledTime < m_Next) return;
             m_Next = Time.unscaledTime + 0.5f;
             Build();
+        }
+
+        /// <summary>Hat TCP üzerindedir: kaybolan paketi işletim sistemi yeniden yollar, uygulama kayıp oranını göremez; gecikme artışı olarak görünür.</summary>
+        string Ping()
+        {
+            if (m_Net == null) m_Net = FindFirstObjectByType<AgSurucu>();
+            int ms = m_Net != null && m_Net.Istemci != null ? m_Net.Istemci.Baglanti.PingMs : -1;
+            return ms >= 0 ? ms + " ms / " + None : "bağlı değil";
         }
 
         static StringBuilder Num(StringBuilder b, ProfilerRecorder r) => r.Valid ? b.Append(r.LastValue) : b.Append(None);
@@ -78,7 +80,7 @@ namespace SonCephe.Performance
             int alive = 0; var mm = Match.MatchManager.Instance; if (mm != null) alive = mm.AliveCount;
             b.Append("Oyuncu       ").Append(alive).Append("   araç ").Append(Vehicle.All.Count).Append("   efekt ").Append(ObjectPoolManager.TotalActive).Append('\n');
             b.Append("Harita       ").Append(g != null ? g.Map.ToString() : "-").Append("   yüklü bölge ").Append(st != null ? st.LoadedCount : 0).Append(g != null && g.Preparing ? "   hazırlanıyor" : "").Append('\n');
-            b.Append("Ping / kayıp ").Append("ağ kodu yok").Append('\n').Append("Havuz        ");
+            b.Append("Ping / kayıp ").Append(Ping()).Append('\n').Append("Havuz        ");
             var pools = ObjectPoolManager.Pools;
             for (int i = 0; i < pools.Count; i++) b.Append(pools[i].Name).Append(' ').Append(pools[i].ActiveCount).Append('/').Append(pools[i].ActiveCount + pools[i].IdleCount).Append("  ");
             m_Text = b.ToString();

@@ -25,6 +25,8 @@ jobs:
           sparse-checkout: Unity
       - name: .meta dosyaları
         run: python3 Unity/Tools/Derleme/meta_uret.py --denetle
+      - name: Kaynak denetimi (betik adları, eksik bileşen tuzakları, platform korumaları, dokular, modeller, klipler, yollar)
+        run: python3 Unity/Tools/Derleme/kaynak_denetimi.py
       - name: Unity sürümü
         id: surum
         run: |

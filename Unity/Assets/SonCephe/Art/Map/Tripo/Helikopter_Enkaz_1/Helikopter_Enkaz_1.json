@@ -14,8 +14,8 @@
   "COL": 1500
  },
  "textures": {
-  "baseColor": "Helikopter_Enkaz_1_BaseColor.png",
-  "normal": "Helikopter_Enkaz_1_Normal.png"
+  "baseColor": "Helikopter_Enkaz_1_BaseColor.jpg",
+  "normal": "Helikopter_Enkaz_1_Normal.jpg"
  },
  "source": "Tripo Studio (image/text to 3D)"
 }

@@ -12,4 +12,4 @@ TARIF={
  'Bicak':dict(tur='bicak',ad='Bıçak',r=((4.6,1.2),(-5.4,2.2)),on=(0,-1,0),tetik=None,l=None,dip=None,gez=0,muz=(22.5,-2),sar=None),
  'ElBombasi':dict(tur='bomba',ad='El bombası',r=((0,3.0),(0,-4.5)),tetik=None,l=None,dip=None,gez=0,muz=(0,5),sar=None),
 }
-KAR=['Erkek','Askim','Tererist']
+KAR=['Erkek','Askim']

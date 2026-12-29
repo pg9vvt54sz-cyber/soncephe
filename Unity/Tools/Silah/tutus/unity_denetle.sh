@@ -12,7 +12,7 @@ echo "== 3) silahın gövdeye yerleşimi: kavrama.js ↔ WeaponHolder.Grip.cs"
 "$PY" -I $T/unity_yerlesim_kiyas.py Web/kavrama.js $A/Scripts/Runtime/Weapons/WeaponGripProfile.cs $T/tutus_unity.json $A/Data/Tutus/tutus_unity.json $T/geo
 if [ -n "$BPY" ]; then
   echo "== 4) karakter FBX: varsayılan poz = bağlama pozu"
-  "$BPY" -I $T/unity_poz_kontrol.py -- "$PWD/$A/Art/Models/Erkek.fbx" "$PWD/$A/Art/Models/Askim.fbx" "$PWD/$A/Art/Models/Tererist.fbx" 2>&1 | grep kemik
+  "$BPY" -I $T/unity_poz_kontrol.py -- "$PWD/$A/Art/Models/Erkek.fbx" "$PWD/$A/Art/Models/Askim.fbx" 2>&1 | grep kemik
   echo "== 5) karakter FBX dinlenme pozu = tutuş verisinin pozu"
   "$BPY" -I $T/unity_rest_kiyas.py -- $T/tutus_unity.json "$PWD/$A/Art/Models" 2>&1 | grep -v "^Blender\|^$\|FBX version\|Data are loaded" | tail -8
   echo "== 6) silah FBX'leri veri kutusuna oturunca tarayıcı geometrisiyle çakışıyor mu"

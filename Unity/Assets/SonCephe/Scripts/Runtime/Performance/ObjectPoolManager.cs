@@ -41,6 +41,9 @@ namespace SonCephe.Performance
             return p;
         }
 
+        /// <summary>Havuz kapatıldı (HavuzYonetici.Sil).</summary>
+        public static void Remove(IPool p) => s_Pools.Remove(p);
+
         /// <summary>Saniyede bir (MobilePerformanceManager).</summary>
         public static void Tick(float dt) { for (int i = 0; i < s_Pools.Count; i++) s_Pools[i].Tick(dt); }
 
@@ -73,25 +76,5 @@ namespace SonCephe.Performance
 
         /// <summary>Maç başında hazırlanan ses kaynakları (GameOptimizationManager).</summary>
         public static void WarmSounds(int total, int reserve) { Sounds.Reserve = reserve; Sounds.Prewarm(total); }
-    }
-
-    /// <summary>Havuzdaki tek seferlik ses: süresi dolunca kendini geri verir (kare başına Update yok, tek zamanlayıcı).</summary>
-    public class PooledSound : MonoBehaviour
-    {
-        [NonSerialized] public AudioSource source;
-        BoundedPool<PooledSound> m_Pool;
-
-        public void Play(AudioClip clip, Vector3 pos, float volume, float min, float max, BoundedPool<PooledSound> pool)
-        {
-            m_Pool = pool;
-            transform.position = pos;
-            source.clip = clip; source.volume = volume; source.minDistance = min; source.maxDistance = max; source.pitch = 1f;
-            source.Play();
-            CancelInvoke();
-            Invoke(nameof(Done), clip.length + 0.1f);
-        }
-
-        void Done() { if (m_Pool != null) m_Pool.Release(this); }
-        void OnDisable() => CancelInvoke();
     }
 }
