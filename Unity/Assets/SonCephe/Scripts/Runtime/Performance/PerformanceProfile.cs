@@ -12,6 +12,10 @@ namespace SonCephe.Performance
     {
         public const string ResourcePath = "Performans/PerformansProfili";
 
+        /// <summary>Koddaki başlangıç değerleri değişince artar; eski sürümle üretilmiş varlık yok sayılır, kurulum onu yeniler.</summary>
+        public const int Surum = 2;
+        [HideInInspector] public int surum;
+
         [Header("Grafik seviyeleri (menüdeki sırayla altı satır)")]
         public QualityRow[] levels = QualityRow.Defaults();
         [Tooltip("Cihaz sınıfı → önerilen grafik seviyesi (Çok düşük, Düşük, Orta, Yüksek, Çok yüksek)")]
@@ -56,7 +60,7 @@ namespace SonCephe.Performance
             {
                 if (s_Current != null) return s_Current;
                 s_Current = Resources.Load<PerformanceProfile>(ResourcePath);
-                if (s_Current == null) { s_Current = CreateInstance<PerformanceProfile>(); s_Current.name = "PerformansProfili (kod)"; }
+                if (s_Current == null || s_Current.surum != Surum) { s_Current = CreateInstance<PerformanceProfile>(); s_Current.name = "PerformansProfili (kod)"; s_Current.surum = Surum; }
                 s_Current.Validate();
                 return s_Current;
             }

@@ -27,9 +27,6 @@ namespace SonCephe.Performance
         public int warmRockets = 2;
         public int warmSounds = 6;
 
-        [Header("Gölgelendirici hazırlığı")]
-        [Tooltip("Bir karede en çok kaç varyant derlenir (yükleme ekranı akıcı kalsın)")] public int shaderVariantsPerFrame = 8;
-
         [Header("Araçlar")]
         [Tooltip("Bu uzaklıktan sonra (dürbün büyütmesine bölünür) tekerlek görselleri iki karede bir işlenir")] public float vehicleVisualDistance = 180f;
 
@@ -62,7 +59,7 @@ namespace SonCephe.Performance
 
         void OnValidate()
         {
-            maxPlayers = Mathf.Max(1, maxPlayers); shaderVariantsPerFrame = Mathf.Max(1, shaderVariantsPerFrame);
+            maxPlayers = Mathf.Max(1, maxPlayers);
             if (loadRadius > 0f && unloadRadius > 0f) unloadRadius = Mathf.Max(unloadRadius, loadRadius + 60f);
         }
     }

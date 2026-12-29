@@ -56,11 +56,11 @@ Tek bir `Update` vardır: `MobilePerformanceManager.Update`. Bileşeni, oyun aç
 
 **Cihaz sınıfı (5):** GPU ailesi %55 (ekran çözünürlüğüyle düzeltilir), işlemci %25, RAM %20; 2 GB altı ve çok zayıf GPU sınıfı aşağı çeker. İlk açılışta 4 sn bekleyip 5 sn gerçek kare süresi ölçülür ve sınıf en çok bir basamak düzelir. Tanınmayan GPU en çok "Orta" başlar.
 Örnek (testte): iPhone 8 Plus → Düşük, 11 ve 12 → Orta, 13 → Yüksek, 15 Pro → Çok yüksek.
-Sınıf yalnızca oyuncu seçim yapmamışsa kullanılır (Ultra Akıcı / Akıcı / Dengeli / HD / HDR; başlangıç FPS'i 30/30/60/60/60).
+Sınıf yalnızca oyuncu seçim yapmamışsa kullanılır (Akıcı hafif / Akıcı / Dengeli / HD / HDR; başlangıç FPS'i 30/30/60/60/60).
 
-**Dinamik çözünürlük:** Ultra Akıcı 0,60–0,75; Akıcı 0,60–0,80; Dengeli 0,65–0,90; HD ve HDR 0,75–1,0; Ultra HD sabit 1,0. Yalnızca GPU darboğazında düşer, CPU darboğazında düşmez. GPU süresi okunamazsa bir adım dener, kazanç yoksa geri alır. Arayüz tam çözünürlükte kalır.
+**Çözünürlük (29.12.2026'da değişti):** Her düzey tam çözünürlükte (1,0) başlar ve orada kalır. Yalnız telefon "ciddi" ısındığında ya da bütün kalite basamakları tükenip GPU yine yetişemediğinde inebilir; alt sınır 0,70 / 0,75 / 0,80 / 0,85 / 0,85, Ultra HD'de hiç inmez (yalnız ısı indirimi). Ayarlar › "Çözünürlük hiç düşmesin" bunu da kapatır. Arayüz hep tam çözünürlüktedir.
 
-**Uyarlamalı kalite:** Ölçek en alta indiği hâlde yetmezse ya da darboğaz CPU ise geçici basamak iner (parçacık/ışık → gölge/bloom → LOD/çimen uzaklığı → gölge). Oyuncu seviyeyi elle seçtiyse en çok 2 basamak. Menüdeki seçim değişmez.
+**Uyarlamalı kalite:** Önce geçici basamak iner (parçacık/ışık → gölge/bloom → LOD/çimen uzaklığı → gölge), sonra çözünürlük, en son eşit aralıklı yarı hız (Tempo: 60 → 30; web kalite.js ile aynı kural). Oyuncu seviyeyi elle seçtiyse en çok 2 basamak. Menüdeki seçim değişmez.
 
 **Isınma:** Android 10+ ısı durumu, Android 11+ ısı payı, iOS `thermalState`; okunamazsa aynı ayarda uzayan iş süresinden tahmin. Geçici FPS sınırı (ekranın tam böleni), ölçek indirimi, en az basamak; soğuyunca her basamak için 45 sn sakinlik beklenir.
 
@@ -125,7 +125,7 @@ Bölüm 1'deki 8–18 arası maddelerin hepsi düzeltildi. Son taramada `Update/
 5. Test Runner > EditMode testlerini çalıştırın.
 6. Geliştirme derlemesi alın: CSV kaydı kendiliğinden tutulur (`persistentDataPath/performans/`). Her sahneyi telefonda oynayıp dosyaları karşılaştırın, değerleri `Resources/Performans/PerformansProfili` varlığından ayarlayın.
 7. Occlusion verisi harita kurulumunda hesaplanır; Occlusion penceresinde sonucu görün.
-8. İlk atış/patlama takılması için gölgelendirici listesi ve çizim durumu kaydı: 10. bölümdeki adımlar.
+8. İlk atış/patlama takılması: gölgelendirici listesi kurulumda, çizim durumu kaydı telefonda kendiliğinden oluşur (10. bölüm).
 9. Ayıklama düzeyi "Medium" paketi küçültebilir; denenmeden açılmadı.
 
 ## 8. Ölçümler
@@ -154,25 +154,38 @@ Bölüm 1'deki 8–18 arası maddelerin hepsi düzeltildi. Son taramada `Update/
 - **Çalışma anında üretilen basit şekiller** (füze, patlama halkası) derlemede pembe görünürse varsayılan malzeme değiştirilmeli; Unity'de görülmedi.
 - **Ağ:** yazılmadı. Uzak oyuncu güncelleme sıklığı ve ağ yükü bu yüzden bu raporun dışındadır.
 
-## 10. Harita optimizasyonu eki (29.12.2026)
+## 10. Web performans katmanı (29.12.2026, `Scripts/Runtime/Web/Performans`)
+
+**Cihazda ölçüm yapılmadı.** Kurallar web'den alındı ve sayısal olarak web koduyla karşılaştırıldı; kare hızı için garanti yoktur.
+
+- **Düzeyler:** menüde beş seçenek (Akıcı, Dengeli, HD, HDR, Ultra HD). Akıcı, zayıf cihazda daha hafif satırı kullanır. 120 FPS'te en çok Dengeli, 90 FPS'te en çok HD çalışır (duzey.js `duzeySinir`). FPS seçenekleri ekranın desteklediği 30/45/60/90/120'dir.
+- **URP varlıkları:** her düzeyin kendi varlığı var (`Settings/SC_URP_Duzey0-5`). MSAA 1/1/1/2/2/4, kaskad 1/1/1/2/2/4, yumuşak gölge HD'den itibaren (ışık da Soft olmalı). Tek varlık olsaydı bu varyantlar derlemede atılırdı.
+- **GPU Resident Drawer ve GPU occlusion: kapalı.** Forward+ ve bütün BatchRendererGroup varyantlarını ister (paket ve ilk açılış büyür), OpenGL ES 3 telefonlarda çalışmaz, `MaterialPropertyBlock` kullanan nesneleri dışarıda bırakır. Harita zaten birleştirilmiş ağ ve GPU instancing (OrnekYonetici) ile çizilir. Gerçek cihazda karşılaştırma ölçümü yapılırsa yeniden değerlendirilir.
+- **Renk (`RenkYonetici`):** gece.js'deki ton eşleme, HDR görünümü, gece görüşü ve renk stilleri 32'lik renk tablosuna yazılır. Kodla kurulan kamera `KameraHazirla`, maç/lobi geçişi `Savas(...)`/`Lobi()` çağırır. Web'in sis rengi `SisRengi` ile çevrilir. Taşınmayan: gece.js'nin yüzey ayrıntı güçlendirmesi (1,32); URP Lit'te karşılığı yoktur, özel gölgelendirici ister.
+- **`KareYonetici`:** tek Update. `Ekle(IKareIsi)` kareye bölünmüş iş, `Tikle(ITik, hz)` aralıklı çağrı. Boş kalan kare süresinin yarısı (0,5-4 ms), yüklemede 14 ms.
+- **`HavuzYonetici`**, **`SesHavuzu`** (22 ses sınırı + önemliye 12 yer), **`AnimatorEleme`**, **`GorunurlukKapisi`** (su yansıması gibi pahalı görüntü yalnız görünürken).
+- **Isıtma (`GolgelendiriciIsitma`):** Vulkan/Metal'de telefonda görülen çizim durumları saklanıp sonraki açılışta önceden kurulur; varyant listesi içerik paketinde gelir; `Isit(...)` yeni modelleri yükleme ekranında bir kez çizer.
+- **Ölçüm (`OlcumKaydi`):** maçta dakika dakika ortalama, %1 düşük, takılma, ısı, bellek. Dosya `performans/olcum_*.txt`; Ayarlar › Görüntü'den kopyalanır. Isınma için en az 20 dakikalık bir maç gerekir.
+- **Sınama:** `python3 Tools/Derleme/mantik_calistir.py Tools/Derleme/mantik/PerformansTesti.cs $PWD/Tools/Derleme/mantik/performans_web.json`
+
+## 11. Harita optimizasyonu eki (29.12.2026)
 
 Mevcut sistemlerin yanına ikinci bir sistem kurulmadı; `MobilePerformanceManager` tek sürücü olarak kaldı ve eksik parçalar ona bağlandı.
 
 | Eklenen | Dosya | İşi |
 |---|---|---|
-| GameOptimizationManager | Performance/GameOptimizationManager.cs | Etkin haritayı sahne adından tanır, profilini yükler, maç başındaki hazırlığı kare başına bir küçük işe böler |
+| GameOptimizationManager | Performance/GameOptimizationManager.cs | Etkin haritayı sahne adından tanır, profilini yükler, maç başındaki hazırlığı kare başına bir küçük işe böler. Gölgelendirici listesini 10. bölümdeki `GolgelendiriciIsitma.Varyantlar` hazırlar; ikinci bir ısıtıcı yoktur |
 | MapOptimizationProfile + MapCatalog | Performance/MapOptimizationProfile.cs, Core/MapCatalog.cs | Çanakkale, Ambar, Karayel Adası, Kum Kale 8v8 ve Şehir için ayrı ScriptableObject. Varlık yoksa aynı değerler koddan gelir. Doku, çözünürlük, gölge ve görüş uzaklığı alanı bilerek yoktur |
-| ShaderWarmupManager | Performance/ShaderWarmupManager.cs | ShaderVariantCollection'ı karelere bölerek, Vulkan/Metal'de GraphicsStateCollection'ı arka planda hazırlar. Dosya yoksa hiçbir şey yapmaz |
 | PerformancePanel | Performance/PerformancePanel.cs | Geliştirici paneli (F8 ya da dört parmak). Yayın derlemesinde sınıf hiç derlenmez |
 | SpatialGrid | Core/SpatialGrid.cs | Yerdeki eşyalar bölgesel ızgarada: `ItemPickup.Scan` artık haritadaki bütün eşyaları gezmez |
-| Harita araçları | Editor/SCHaritaOptimizasyon.cs | Harita profilleri, gölgelendirici listesi, kapalı haritada occlusion, harita çözümlemesi (rapor yazar, hiçbir şeyi değiştirmez) |
+| Harita araçları | Editor/SCHaritaOptimizasyon.cs | Harita profilleri, kapalı haritada occlusion, harita çözümlemesi (rapor yazar, hiçbir şeyi değiştirmez) |
 
 Ayrıca: havuzların maç boyunca korunan yedeği (`BoundedPool.Reserve`), patlama, sis, roket ve ses kaynaklarının maç başında hazırlanması, küçük haritada bütün hücrelerin baştan yüklenmesi, 180 m'den uzaktaki aracın tekerlek görselinin iki karede bir işlenmesi (dürbün büyütmesi hesaba katılır, fizik ve konum aynı), azami uzaklığın dışındaki motor sesinin ve sessiz yağmur döngüsünün durdurulması.
 
 **Kurulmayan alt sistemler ve nedeni**
 
 - WaterOptimizationManager: Unity projesinde yansıma kamerası, dalga ya da su altı efekti yok; nehir tek malzemedir.
-- NetworkOptimizationManager: Unity projesinde ağ kodu yok.
+- NetworkOptimizationManager: ağ istemcisi yazılmadan ölçülecek bir yük yok; sunucu kuralları web ile aynı kalır.
 - WorldStreaming, ObjectPooling, Render, Memory, Animation, Audio, Effect, Vehicle, Loot: işi yapan mevcut sınıflar var (`GameOptimizationManager` açıklamasında yerleri yazılı).
 
 **Önemli:** Unity projesinde Çanakkale, Ambar, Karayel Adası ve Kum Kale sahneleri yoktur; yalnızca şehir haritası üretilir. Bu haritaların profilleri hazırdır, sahne eklenince adından tanınır. İlk bulut derlemesinde yalnız Lobi ve Sahne_KarakterTest vardır; bu ek orada genel değerlerle çalışır. Yayındaki oyun şimdilik `web/` klasöründedir.
@@ -181,19 +194,19 @@ Ayrıca: havuzların maç boyunca korunan yedeği (`BoundedPool.Reserve`), patla
 
 Haritalar aktarılırken aynı hatalar yeniden yapılmasın diye, dört web haritasında gerçekten ölçülen takılma nedenleri:
 
-- İlk kullanımda derlenen gölgelendiriciler (ilk atış, dürbün, bıçak, bomba, ölüm sandığı, araç içi, takım işareti) en uzun kareleri üretiyordu. Unity karşılığı: `ShaderWarmupManager` ve 2.–3. adımdaki kayıtlar.
+- İlk kullanımda derlenen gölgelendiriciler (ilk atış, dürbün, bıçak, bomba, ölüm sandığı, araç içi, takım işareti) en uzun kareleri üretiyordu. Unity karşılığı: `GolgelendiriciIsitma` (varyant listesi, çizim durumu kaydı ve `Isit(nesneler)`).
 - Gölge geçişinde kesimsiz malzemenin dokusu boşuna okunuyordu: gölge geçişinde yalnız yaprak ve tel gibi kesimli malzeme doku kullanmalı (URP'de `_ALPHATEST_ON` yalnız gereken malzemede açık olmalı).
 - Kutu ve zemin sorgularında geçici liste üretmek çöpün başlıca kaynağıydı: `Physics.*NonAlloc` ve `SpatialGrid`.
+- Gökyüzü resmi ilk göründüğü karede hazırlanıyordu (uçağa binince donma): gökyüzü yükleme ekranında bir kez çizilmeli.
+- Ağır hazırlık sırasının sonuna eklenen küçük iş, öndeki bütün derlemeleri bekler: gökyüzü gibi küçük işler sıranın başına konmalı.
 - Araç iç mekânı ve gösterge dokusu binerken yükleniyordu: araca yaklaşınca hazırlanmalı.
 
 **Editor'de yapılacaklar**
 
 1. Harita profilleri bulut derlemesinde kendiliğinden üretilir (`SCBulut.OnExport` → `SCPerformansKurulumu.Uygula`). Yazılamazsa derleme durmaz, oyun aynı değerleri koddan alır.
-2. Play'de bir maç oynayın (her silah, bomba, araç, dürbün), sonra `Gölgelendirici Listesini Topla`.
-3. Geliştirme derlemesinde F9 ile çizim durumu kaydını başlatıp bitirin, dosyayı `Resources/Performans/` altına koyun (Vulkan ve Metal için ayrı).
-4. `Haritaları Çözümle`: rapor `Unity/Belgeler/HARITA_COZUMLEMESI.md` olarak yazılır.
-5. Ambar sahnesi eklenince `Açık Sahneye Occlusion Culling Fırınla`.
+2. `Haritaları Çözümle`: rapor `Unity/Belgeler/HARITA_COZUMLEMESI.md` olarak yazılır.
+3. Ambar sahnesi eklenince `Açık Sahneye Occlusion Culling Fırınla`.
 
-**Geri alma:** `Resources/Performans/Haritalar`, `GolgeVaryantlari` ve `CizimDurumu_*` dosyaları silinirse koddaki değerler ve eski davranış geçerli olur; kodun tamamı bu ekin tek kaydı geri alınarak kaldırılır.
+**Geri alma:** `Resources/Performans/Haritalar` silinirse koddaki değerler ve eski davranış geçerli olur; kodun tamamı bu ekin tek kaydı geri alınarak kaldırılır.
 
-**Denetim (29.12.2026, gerçek Unity 6000.3.31f1 kitaplıkları, paket kaynakları ve iOS modülüyle, `Tools/Derleme/derleme_denetimi.py`):** Editor, Android ve iOS 50/50 derleme temiz; geliştirme derlemesi (`DEVELOPMENT_BUILD`) 15/15 temiz. Bu ekten gelen uyarı yok; iki uyarı (`NavigationStatic` eski) daha önceki kurulum kodundadır. Unity'siz çalışan testler 48/48. Panelin yayın derlemesinde bulunmadığı derlenmiş dosyada doğrulandı. Editor açılmadı, sahne çalıştırılmadı, telefonda denenmedi; FPS, CPU, GPU, bellek ve çizim sayısı: **Test edilmedi**.
+**Denetim (29.12.2026, gerçek Unity 6000.3.31f1 kitaplıkları, paket kaynakları ve iOS modülüyle, `Tools/Derleme/derleme_denetimi.py`):** Editor, Android ve iOS 62/62 derleme temiz (`unity-migration` son hâliyle birleştirildikten sonra); geliştirme derlemesi (`DEVELOPMENT_BUILD`) 18/18 temiz. Bu ekten gelen uyarı yok; iki uyarı (`NavigationStatic` eski) daha önceki kurulum kodundadır. Unity'siz çalışan testler 50/50. Panelin yayın derlemesinde bulunmadığı derlenmiş dosyada doğrulandı. Editor açılmadı, sahne çalıştırılmadı, telefonda denenmedi; FPS, CPU, GPU, bellek ve çizim sayısı: **Test edilmedi**.

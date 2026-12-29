@@ -12,7 +12,7 @@ namespace SonCephe.Performance
 {
     /// <summary>
     /// Geliştirici performans paneli. Yalnızca Editor'de ve geliştirme derlemesinde derlenir; yayın paketinde bu sınıf hiç yoktur.
-    /// F8 ya da dört parmakla dokunma açıp kapatır. F9: çizim durumu kaydını başlatır/bitirir (ShaderWarmupManager).
+    /// F8 ya da dört parmakla dokunma açıp kapatır.
     /// Kapalıyken sayaç açık değildir, işi yoktur. Okunamayan değer uydurulmaz, "ölçülemiyor" yazar.
     /// </summary>
     public class PerformancePanel : MonoBehaviour
@@ -43,21 +43,14 @@ namespace SonCephe.Performance
 
         void Update()
         {
-            bool key = false, trace = false;
+            bool key = false;
 #if ENABLE_INPUT_SYSTEM && SC_INPUT_SYSTEM
             var kb = Keyboard.current; var ts = Touchscreen.current;
-            if (kb != null) { key = kb.f8Key.isPressed; trace = kb.f9Key.wasPressedThisFrame; }
+            if (kb != null) key = kb.f8Key.isPressed;
             if (ts != null) { int n = 0; var t = ts.touches; for (int i = 0; i < t.Count; i++) if (t[i].press.isPressed) n++; key |= n == 4; }
 #endif
             if (key && !m_Held) SetOpen(!m_Open);
             m_Held = key;
-#if UNITY_6000_0_OR_NEWER
-            if (trace && GameOptimizationManager.Instance != null)
-            {
-                var sh = GameOptimizationManager.Instance.Shaders;
-                if (sh.Tracing) Debug.Log("[Performans] Çizim durumu kaydı: " + (sh.StopTrace() ?? "yazılamadı")); else if (sh.StartTrace()) Debug.Log("[Performans] Çizim durumu kaydı başladı");
-            }
-#endif
             if (!m_Open || Time.unscaledTime < m_Next) return;
             m_Next = Time.unscaledTime + 0.5f;
             Build();

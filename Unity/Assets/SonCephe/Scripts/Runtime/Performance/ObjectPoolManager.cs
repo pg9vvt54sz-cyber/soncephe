@@ -41,6 +41,9 @@ namespace SonCephe.Performance
             return p;
         }
 
+        /// <summary>Havuz kapatıldı (HavuzYonetici.Sil).</summary>
+        public static void Remove(IPool p) => s_Pools.Remove(p);
+
         /// <summary>Saniyede bir (MobilePerformanceManager).</summary>
         public static void Tick(float dt) { for (int i = 0; i < s_Pools.Count; i++) s_Pools[i].Tick(dt); }
 
