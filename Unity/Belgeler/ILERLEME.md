@@ -17,17 +17,19 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 14:23 UTC, unity-migration `b8bf5dc` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 14:38 UTC, unity-migration `47510e1` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 633d193 Ses: oda kendiliğinden kurulur, LiveKit yoksa sunucu aktarması; SesTesti ve ortak kukla | 12: Tools (8), Ag (3), Scripts (1) | `3dfd776` 29.12 14:13 |
-| catisma | Ateş, hasar, bomba, eşya, efekt | Sürüyor | 094c45d Çatışma: Eğitim alanı hedefleri, kuklaları, masaları ve sayacı | 647: Kostum (168), Dokular (97), Savas (95), Aksesuar (72), KarakterDoku (50), Karakter (40) | `a6adbec` 29.12 14:13 |
-| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 2c3e5a1 Harita: Karayel Adası (evler, eşya, ağaç, kaya, yol, çimen, su) | 724: Dokular (268), Veri (247), Harita (117), Shaders (48), Tools (31), WebHarita (4) | `123c89c` 29.12 14:13 |
-| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 0f4900a Maç göstergeleri: joystick, nişangâh, pusula, mini harita, sayaç, takım, etiketler | 961: Arayuz (721), Tools (194), Resources (38), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `2ee819a` 29.12 14:13 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 3888f25 Ağ testleri: maç bölümleri (sürüyor), havan ve obüs durumu istemcide güncel tutulur | 16: Tools (9), Ag (6), Scripts (1) | `a65e877` 29.12 14:34 |
+| catisma | Ateş, hasar, bomba, eşya, efekt | Sürüyor | 094c45d Çatışma: Eğitim alanı hedefleri, kuklaları, masaları ve sayacı | 186: Savas (110), Efekt (32), Shaders (24), Tools (10), Veri (4), Silah (3) | `f5b67f5` 29.12 14:34 |
+| doku |  | Sürüyor | f3bf7d7 Ara kayıt: doku 29.12.2026 14:34 UTC (yarım iş, birleştirilmez) | 13: Arac (8), Tools (3), Dokular (1), Silah (1) | `f3bf7d7` 29.12 14:34 |
+| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 2c3e5a1 Harita: Karayel Adası (evler, eşya, ağaç, kaya, yol, çimen, su) | 953: Veri (446), Dokular (294), Harita (119), Shaders (48), Tools (32), WebHarita (4) | `a7a9e44` 29.12 14:34 |
+| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 46bfb81 Unity arayüz: rütbe, sıralama, çerçeveler, oyuncu kartı ve yükselme sahnesi | 2333: Arayuz (761), Veri (456), Tools (301), Dokular (292), Harita (117), Savas (110) | `8e927dc` 29.12 14:34 |
 | karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | ilk commit bekleniyor | 0:  | `42f2fab` 29.12 14:13 |
-| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | 21acb19 Unity arayüz: UC sayfası, şans sandığı, envanter ve karakter ekranları; kuşam ve desen kodu | 976: Arayuz (708), Tools (225), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `c469d1e` 29.12 14:13 |
-| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | e372c9d Sürüş 2: Unity katmanı (AracYonetici, sürücü, oturuş, ateş, kamera, efektler) ve ağır silahlar (havan, | 122: Surus (46), Shaders (18), Agir (18), Malzeme (17), Hareket (5), Tools (5) | `c5a1253` 29.12 14:13 |
+| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | b56944a Unity arayüz: arkadaş paneli, bildirimler, en son oynananlar, özel ve genel yazışma, engelleme, emoji | 999: Arayuz (726), Tools (230), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `fbf0550` 29.12 14:34 |
+| oyun | Sahne bağlantıları ve bütün akış | Sürüyor | b56944a Unity arayüz: arkadaş paneli, bildirimler, en son oynananlar, özel ve genel yazışma, engelleme, emoji | 2291: Arayuz (735), Veri (456), Dokular (292), Tools (282), Harita (117), Savas (110) | `24bc5f2` 29.12 14:34 |
+| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | c012e34 Bekleme alanı: sahne, çarpışma kutuları, silah masaları ve uçak hızları web'den döküldü | 161: Surus (62), Agir (20), Shaders (18), Malzeme (18), Tools (11), Dokular (8) | `aa88413` 29.12 14:34 |
 <!-- /DURUM -->
 
 ## Sahne bağlantıları
@@ -49,6 +51,7 @@ Güncelleme: 29.12.2026 14:23 UTC, unity-migration `b8bf5dc` üstünde. Ayrınt�
 | Hata | Durum |
 |---|---|
 | Android #3 ve #4 derleme hataları | Düzeltildi (`GECIS_DURUMU.md`) |
+| 12 araçta lastik kabartması ters görünecekti | Düzeltildi, araçlar yeniden döküldü; silah ve eşyalarda bu hata yoktu |
 | Ağ sınamasında bir koşuda bomba patladı ama hasar vermedi | Araştırılıyor (agtest). Sunucunun hasar formülü için ayrı bir sınama depoya eklendi (`mantik/ag_saha.cjs`, başka oturum: 9663099); gerçek maçtaki neden henüz kanıtlanmadı |
 
 ## Tamam
