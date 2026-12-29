@@ -1,7 +1,7 @@
 {
  "is": {
   "arac/arac/Toros": {
-   "o": "2a82bf9b24ed335a",
+   "o": "f2db1f64fdfcc832",
    "c": [
     "Arac/Toros.glb",
     "Dokular/2585fe74ecfb1790_Normal.jpg",
@@ -15,7 +15,7 @@
    ]
   },
   "arac/arac/UstuAcikBuz": {
-   "o": "656810b78555bc12",
+   "o": "1f78ccf90af09145",
    "c": [
     "Arac/UstuAcikBuz.glb",
     "Dokular/1dfe9bc424ad778a_Renk.jpg",
@@ -25,7 +25,7 @@
    ]
   },
   "arac/arac/Motosiklet": {
-   "o": "329b332246133b59",
+   "o": "f4e2954dd96397db",
    "c": [
     "Arac/Motosiklet.glb",
     "Dokular/694aeb0d47b301e0_Normal.jpg",
@@ -34,7 +34,7 @@
    ]
   },
   "arac/arac/ZirhliArac": {
-   "o": "cc5020c9e96b0fe5",
+   "o": "cd50b740255d8d8d",
    "c": [
     "Arac/ZirhliArac.glb",
     "Dokular/1893d90c95227e81_Renk.jpg",
@@ -42,7 +42,7 @@
    ]
   },
   "arac/arac/SporAraba": {
-   "o": "9dae317f1cfd9008",
+   "o": "53ced4b20aba9367",
    "c": [
     "Arac/SporAraba.glb",
     "Dokular/1ece8a277539bb35_MetallicSmoothness.png",
@@ -52,7 +52,7 @@
    ]
   },
   "arac/arac/Hatchback": {
-   "o": "dba0496951875c44",
+   "o": "7cc3b50332c40140",
    "c": [
     "Arac/Hatchback.glb",
     "Dokular/58a92f5ed7f7c4a4_MetallicSmoothness.png",
@@ -62,7 +62,7 @@
    ]
   },
   "arac/arac/UstuAcikGun": {
-   "o": "0eb4ee0adc247457",
+   "o": "2e1e0f32c7e8fe09",
    "c": [
     "Arac/UstuAcikGun.glb",
     "Dokular/468f2757fcdae316_Normal.jpg",
@@ -72,7 +72,7 @@
    ]
   },
   "arac/arac/TaksiKlasik": {
-   "o": "adc10b130ed60094",
+   "o": "dede90bfed1fdce8",
    "c": [
     "Arac/TaksiKlasik.glb",
     "Dokular/274d55203aaac980_MetallicSmoothness.png",
@@ -82,7 +82,7 @@
    ]
   },
   "arac/arac/TaksiLuks": {
-   "o": "eea228a0d6a53f4d",
+   "o": "110f07f7377f7dc4",
    "c": [
     "Arac/TaksiLuks.glb",
     "Dokular/166f6df90b79b416_Renk.jpg",
@@ -92,7 +92,7 @@
    ]
   },
   "arac/arac/Uaz": {
-   "o": "24d30e6b3ce0d5ec",
+   "o": "7d53278a5dfe43cf",
    "c": [
     "Arac/Uaz.glb",
     "Dokular/1495b1c575c044a6_Normal.jpg",
@@ -102,7 +102,7 @@
    ]
   },
   "arac/arac/MotoSpor": {
-   "o": "cb4358469066bc14",
+   "o": "3625c2b767cc283a",
    "c": [
     "Arac/MotoSpor.glb",
     "Dokular/39a9680973679913_Normal.jpg",
@@ -111,7 +111,7 @@
    ]
   },
   "arac/arac/MotoKafe": {
-   "o": "2cb256f6d88cc984",
+   "o": "6e1b0056907b8bf9",
    "c": [
     "Arac/MotoKafe.glb",
     "Dokular/77e4ac781dccf64f_Normal.jpg",
@@ -120,7 +120,7 @@
    ]
   },
   "arac/arac/MotoKros": {
-   "o": "4b458bde4201db92",
+   "o": "1d1189b9c6acc9e9",
    "c": [
     "Arac/MotoKros.glb",
     "Dokular/28c6cebcc878f791_Renk.jpg",
@@ -129,7 +129,7 @@
    ]
   },
   "arac/arac/TankCol": {
-   "o": "d2fc776538bda819",
+   "o": "3fd70ab4c796a65b",
    "c": [
     "Arac/TankCol.glb",
     "Dokular/646ba002f47576ac_Renk.jpg",
@@ -138,7 +138,7 @@
    ]
   },
   "arac/arac/Helikopter": {
-   "o": "7a6a1ff4c18ec283",
+   "o": "64238369e3db9103",
    "c": [
     "Arac/Helikopter.glb",
     "Dokular/768ec02dc803fce6_Normal.jpg",
@@ -153,7 +153,7 @@
    ]
   },
   "arac/arac/SiperTankiMG": {
-   "o": "9aaad50b14c36f96",
+   "o": "2752e19a3d69ebec",
    "c": [
     "Arac/SiperTankiMG.glb",
     "Dokular/0114512b761afe78_Renk.jpg",
@@ -165,7 +165,7 @@
    ]
   },
   "arac/arac/SiperTanki": {
-   "o": "6b35d6637342a2ea",
+   "o": "0a1e106d7e36a211",
    "c": [
     "Arac/SiperTanki.glb",
     "Dokular/5c1717bc7467bf28_Normal.jpg",
@@ -176,7 +176,7 @@
    ]
   },
   "arac/arac/AskeriKamyon": {
-   "o": "a83afa7c5eee7091",
+   "o": "1be434fb9a2f6df9",
    "c": [
     "Arac/AskeriKamyon.glb",
     "Dokular/1558adb770e0e32c_Normal.jpg",
@@ -184,7 +184,7 @@
    ]
   },
   "arac/arac/SavasUcagi": {
-   "o": "e0b8b3e7773c32a7",
+   "o": "7f49884c20d58540",
    "c": [
     "Arac/SavasUcagi.glb",
     "Dokular/117a80f791d1ae56_MetallicSmoothness.png",
@@ -194,7 +194,7 @@
    ]
   },
   "arac/arac/Taksi": {
-   "o": "2a82bf9b24ed335a",
+   "o": "f2db1f64fdfcc832",
    "c": [
     "Arac/Taksi.glb",
     "Dokular/0c42421fe4bb9fd7_Isima.jpg",
@@ -202,67 +202,67 @@
    ]
   },
   "arac/taksi": {
-   "o": "79ca31b4487f94e3",
+   "o": "d645cd4fd43fbbdf",
    "c": [
     "Arac/Boya_Taksi.jpg"
    ]
   },
   "arac/boya/TorosAlev": {
-   "o": "b1d37310bc1830f6",
+   "o": "179150cd38156e5d",
    "c": [
     "Arac/Boya_TorosAlev.jpg"
    ]
   },
   "arac/boya/TorosBuz": {
-   "o": "914b8830b199f493",
+   "o": "2ad1a666a34e7278",
    "c": [
     "Arac/Boya_TorosBuz.jpg"
    ]
   },
   "arac/boya/TorosAy": {
-   "o": "4b56f34a88611f2a",
+   "o": "a9e38598061b7570",
    "c": [
     "Arac/Boya_TorosAy.jpg"
    ]
   },
   "arac/boya/TorosGalaksi": {
-   "o": "0c0e84135f404d44",
+   "o": "8f3b5b1807f5de2c",
    "c": [
     "Arac/Boya_TorosGalaksi.jpg"
    ]
   },
   "arac/ucak/alev": {
-   "o": "5996559286fe4448",
+   "o": "f822bbaf617bd2ed",
    "c": [
     "Arac/Boya_Ucak_alev.jpg"
    ]
   },
   "arac/ucak/okyanus": {
-   "o": "61bf3ef5ad0767bd",
+   "o": "409661959621518e",
    "c": [
     "Arac/Boya_Ucak_okyanus.jpg"
    ]
   },
   "arac/ucak/kartal": {
-   "o": "186d5757fc753ecf",
+   "o": "777ea21f6a2d845d",
    "c": [
     "Arac/Boya_Ucak_kartal.jpg"
    ]
   },
   "arac/ucak/neon": {
-   "o": "bf49399fcfcc71ec",
+   "o": "1bf71d029a662879",
    "c": [
     "Arac/Boya_Ucak_neon.jpg"
    ]
   },
   "arac/ucak/bozkurt": {
-   "o": "a4abf59866f9e03d",
+   "o": "4683b65a604642c4",
    "c": [
     "Arac/Boya_Ucak_bozkurt.jpg"
    ]
   },
   "arac/model/NakliyeUcagi": {
-   "o": "b7610e16d78a26a1",
+   "o": "4f0c5a26a8c6b152",
    "c": [
     "Arac/NakliyeUcagi.glb",
     "Dokular/52f7b7a169f04e5d_Normal.jpg",
@@ -270,7 +270,7 @@
    ]
   },
   "arac/arac/PembeCabrio": {
-   "o": "29b7b30648a0bdc4",
+   "o": "699e531c29713425",
    "c": [
     "Arac/PembeCabrio.glb",
     "Dokular/9f872d13eb96d42f_Renk.jpg",

@@ -26,7 +26,7 @@ namespace SonCephe.Web.Arac
         public Transform[] Koltuk { get; private set; } = new Transform[0];
 
         struct Teker { public Transform kol, don; public float r, aci; public bool on; }
-        Transform _yatma, _simit, _gidon, _rotor, _kuyruk, _pervane, _kokpitHava, _model, _kapak, _namlu; Vector3 _gidonYer, _namluYer; Quaternion _gidonDon, _direkDon;
+        Transform _yatma, _simit, _gidon, _rotor, _kuyruk, _pervane, _kokpitHava, _model, _namlu; readonly List<Transform> _kapak = new List<Transform>(3); /* her ayrıntı düzeyinde bir kapak */ Vector3 _gidonYer, _namluYer; Quaternion _gidonDon, _direkDon;
         Teker[] _teker = new Teker[0]; Transform[] _inis = new Transform[0]; Renderer _rotorDisk, _kuyrukDisk, _perDisk;
         readonly List<GameObject> _iceride = new List<GameObject>(), _disarida = new List<GameObject>(), _yakin = new List<GameObject>(), _tekerG = new List<GameObject>();
         readonly List<Renderer> _hepsi = new List<Renderer>(), _onCam = new List<Renderer>(); readonly List<Material[]> _asil = new List<Material[]>();
@@ -75,7 +75,7 @@ namespace SonCephe.Web.Arac
             _teker = T.ToArray();
             Direksiyon = Kasa.Find("Direksiyon"); _simit = Direksiyon != null ? Direksiyon.Find("Simit") : null;
             _gidon = Kasa.Find("Gidon"); if (_gidon != null) { _gidonYer = _gidon.localPosition; _gidonDon = _gidon.localRotation; }
-            KuleT = WebTablo.Bul(m, "Kule"); NamluMil = WebTablo.Bul(m, "Namlu_Mil"); _namlu = NamluMil != null ? NamluMil.Find("Namlu") : null; _kapak = WebTablo.Bul(m, "Kapak");
+            KuleT = WebTablo.Bul(m, "Kule"); NamluMil = WebTablo.Bul(m, "Namlu_Mil"); _namlu = NamluMil != null ? NamluMil.Find("Namlu") : null; foreach (var t in m.GetComponentsInChildren<Transform>(true)) if (t.name == "Kapak") _kapak.Add(t);
             if (_namlu != null) _namluYer = _namlu.localPosition;
             var uc = b.kuleNamluUcu.Length > 0 ? b.kuleNamluUcu[0] : b.namluUclari.Length > 0 ? b.namluUclari[0] : Vector3.zero;
             NamluUcu = new GameObject("Nokta_Namlu").transform; NamluUcu.SetParent(_namlu != null ? _namlu : NamluMil != null ? NamluMil : Kasa, false); NamluUcu.localPosition = uc;
@@ -287,7 +287,7 @@ namespace SonCephe.Web.Arac
         }
 
         /// <summary>Taramalı tankın kapağı: 0 kapalı, 1 açık (tarama83.js).</summary>
-        public void KapakKoy(float a) { if (_kapak != null) _kapak.localRotation = WebDon(-3.02f * a * a * (3f - 2f * a), 0f, 0f); }
+        public void KapakKoy(float a) { var q = WebDon(-3.02f * a * a * (3f - 2f * a), 0f, 0f); foreach (var t in _kapak) t.localRotation = q; }
 
         /// <summary>Hava aracının karesi: guc 0..1 pervane hızı, inis 0..1 takımın kapanması, burun (+ yukarı) ve yatış web radyanı. havada: 0 yerde, 1 uçuşta (jet yerdeyken tekerleri çevresinde yatar).</summary>
         public void Ucus(float dt, float guc, float inis, float burun, float yatis, float havada = 1f)

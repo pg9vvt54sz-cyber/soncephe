@@ -1,7 +1,7 @@
 {
  "is": {
   "ses": {
-   "o": "c877451b0debd7f1",
+   "o": "ad3e3169d128ae0b",
    "c": [
     "LISANSLAR.md",
     "Ses/SES_LISANS.md",
@@ -87,9 +87,6 @@
     "Ses/ates_uzi.mp3",
     "Ses/ates_uzi_2.mp3",
     "Ses/ates_uzi_3.mp3",
-    "Ses/ates_vz61.mp3",
-    "Ses/ates_vz61_2.mp3",
-    "Ses/ates_vz61_3.mp3",
     "Ses/ates_yanma.mp3",
     "Ses/bicak.mp3",
     "Ses/bomba_islik.mp3",
@@ -110,7 +107,7 @@
     "Ses/ekipman_2.mp3",
     "Ses/ekipman_3.mp3",
     "Ses/esya_al.mp3",
-    "Ses/fon_canakkale.mp3",
+    "Ses/fon_canakkale.wav",
     "Ses/fren.mp3",
     "Ses/fuze_atis.mp3",
     "Ses/fuze_bip.mp3",
@@ -249,10 +246,6 @@
     "Ses/yumruk_savur.mp3",
     "Ses/zipla.mp3",
     "Ses/zirhli_motor.mp3",
-    "Ses/zombi_1.mp3",
-    "Ses/zombi_2.mp3",
-    "Ses/zombi_3.mp3",
-    "Ses/zombi_saldiri.mp3",
     "Veri/sesler.json"
    ]
   }

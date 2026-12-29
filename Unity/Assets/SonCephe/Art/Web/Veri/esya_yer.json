@@ -1,0 +1,338 @@
+{
+ "nade": {
+  "model": "Silah/ElBombasi",
+  "olcek": 2.45652,
+  "kay": [
+   -0.00004,
+   0.13926,
+   -0.00017
+  ]
+ },
+ "sis": {
+  "model": "Silah/SisBombasi",
+  "olcek": 1.92917,
+  "kay": [
+   0.00763,
+   0.10625,
+   -0.00731
+  ]
+ },
+ "kirmizi": {
+  "model": "Silah/Durbun_kirmizi",
+  "olcek": 1.97621,
+  "kay": [
+   0.00059,
+   0.01379,
+   -0.00006
+  ]
+ },
+ "x3": {
+  "model": "Silah/Durbun_x3",
+  "olcek": 1.97536,
+  "kay": [
+   0.00272,
+   0.01625,
+   0.00006
+  ]
+ },
+ "x4": {
+  "model": "Silah/Durbun_x4",
+  "olcek": 1.67185,
+  "kay": [
+   -0.00153,
+   0.01437,
+   0.00124
+  ]
+ },
+ "x6": {
+  "model": "Silah/Durbun_x6",
+  "olcek": 1.42412,
+  "kay": [
+   -0.00056,
+   0.01283,
+   -0.00067
+  ]
+ },
+ "x8": {
+  "model": "Silah/Durbun_x8",
+  "olcek": 1.33431,
+  "kay": [
+   -0.00265,
+   0.01227,
+   -0.00002
+  ]
+ },
+ "yan": {
+  "model": "Silah/Durbun_yan",
+  "olcek": 2.24335,
+  "kay": [
+   0.04827,
+   0.01791,
+   0.00001
+  ]
+ },
+ "susturucu": {
+  "model": "Silah/Ek_susturucu",
+  "olcek": 1.5,
+  "kay": [
+   0,
+   0.0349,
+   0
+  ]
+ },
+ "telafi": {
+  "model": "Silah/Ek_telafi",
+  "olcek": 3.80282,
+  "kay": [
+   0,
+   0.05914,
+   -0.0019
+  ]
+ },
+ "alev": {
+  "model": "Silah/Ek_alev",
+  "olcek": 3.80282,
+  "kay": [
+   0,
+   0.05249,
+   -0.02092
+  ]
+ },
+ "dikey": {
+  "model": "Silah/Ek_dikey",
+  "olcek": 2.47706,
+  "kay": [
+   0,
+   0.12785,
+   0
+  ]
+ },
+ "acili": {
+  "model": "Silah/Ek_acili",
+  "olcek": 2.43243,
+  "kay": [
+   0,
+   0.12286,
+   0.00608
+  ]
+ },
+ "genis": {
+  "model": "Silah/Ek_genis",
+  "olcek": 1.16299,
+  "kay": [
+   0,
+   0.2519,
+   -0.04894
+  ]
+ },
+ "hizli": {
+  "model": "Silah/Ek_hizli",
+  "olcek": 1.57434,
+  "kay": [
+   0,
+   0.24409,
+   -0.03114
+  ]
+ },
+ "dipcik": {
+  "model": "Silah/Ek_dipcik",
+  "olcek": 1.25,
+  "kay": [
+   0,
+   0.09525,
+   -0.0025
+  ]
+ },
+ "med": {
+  "model": "Esya/med",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "ammo": {
+  "model": "Esya/ammo",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "enerji": {
+  "model": "Esya/enerji",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "bandaj": {
+  "model": "Esya/bandaj",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "armor": {
+  "model": "Esya/armor",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "armor3": {
+  "model": "Esya/armor3",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "helmet1": {
+  "model": "Esya/helmet1",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "helmet2": {
+  "model": "Esya/helmet2",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "helmet3": {
+  "model": "Esya/helmet3",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "kamo_t": {
+  "model": "Esya/kamo_t",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "kamo_y": {
+  "model": "Esya/kamo_y",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "canta2": {
+  "model": "Esya/canta2",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "canta3": {
+  "model": "Esya/canta3",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ },
+ "mermi:5.56 mm": {
+  "model": "Esya/mermi_556",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ],
+  "kutu": "Esya/MermiKutusu_556",
+  "kovan": "Esya/Kovan_556"
+ },
+ "mermi:7.62 mm": {
+  "model": "Esya/mermi_762",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ],
+  "kutu": "Esya/MermiKutusu_762",
+  "kovan": "Esya/Kovan_762"
+ },
+ "mermi:.300 Magnum": {
+  "model": "Esya/mermi_300",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ],
+  "kutu": "Esya/MermiKutusu_300",
+  "kovan": "Esya/Kovan_300"
+ },
+ "mermi:9 mm": {
+  "model": "Esya/mermi_9",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ],
+  "kutu": "Esya/MermiKutusu_9",
+  "kovan": "Esya/Kovan_9"
+ },
+ "mermi:.45 ACP": {
+  "model": "Esya/mermi_45",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ],
+  "kutu": "Esya/MermiKutusu_45",
+  "kovan": "Esya/Kovan_45"
+ },
+ "mermi:12 kalibre": {
+  "model": "Esya/mermi_12",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ],
+  "kutu": "Esya/MermiKutusu_12",
+  "kovan": "Esya/Kovan_12"
+ },
+ "mermi:Füze": {
+  "model": "Esya/mermi_fuze",
+  "olcek": 1,
+  "kay": [
+   0,
+   0,
+   0
+  ]
+ }
+}

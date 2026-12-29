@@ -58,7 +58,8 @@ namespace SonCephe.Web.Silah
         static async Task YukleIc() { string t = await WebTablo.Metin("Veri/tutus"); if (t != null) Kur(t); else s_Is = null; }
 
         /// <summary>karakter: Erkek, Askim, Can, Elif, Ahu, Aysun, Kumru. Ali'nin eli kendi animasyonundadır (null döner).</summary>
-        public static SilahTutus Bul(string karakter, string silah) => s_T.TryGetValue(karakter + "|" + silah, out var t) ? t : null;
+        /// <summary>Karaktere özel tutuş; yoksa web'deki gibi ortak ("Erkek") tutuş (kavrama.js elVeri).</summary>
+        public static SilahTutus Bul(string karakter, string silah) => karakter == "Ali" ? null : s_T.TryGetValue(karakter + "|" + silah, out var t) || s_T.TryGetValue("Erkek|" + silah, out t) ? t : null;
         public static ElTutus Bicak(string karakter, string tur) => s_B.TryGetValue(karakter + "|" + tur, out var t) ? t : null;
         /// <summary>tur: SilahBilgi.tur ("taarruz", "keskin", "smg"…), "bicak" ya da "bomba".</summary>
         public static TutusProfili Profil(string tur) => s_P.TryGetValue(tur, out var t) ? t : null;
