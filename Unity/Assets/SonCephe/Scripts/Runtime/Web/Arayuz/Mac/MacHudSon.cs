@@ -16,6 +16,8 @@ namespace SonCephe.Web.Arayuz
         public MacSonucu Sonuc { get; private set; } public TakimSonucu[] TakimSonuclari { get; private set; } = Array.Empty<TakimSonucu>(); public ArenaSatiri[] SonTablo { get; private set; } = Array.Empty<ArenaSatiri>();
         /// <summary>Başkasının maçını baştan seyrediyorum.</summary>
         public bool Seyirci => M != null && M.Baslangic != null && !string.IsNullOrEmpty(M.Baslangic.Izlenen);
+        /// <summary>İzlenen gerçek oyuncu bildirilebilir mi (arkadaşının maçını seyreden bildiremez).</summary>
+        public bool Bildirilebilir(int no) { var k = M != null && !Seyirci ? M.Kisi(no) : null; return k != null && !k.Bilgisayar && k.Gid.Length > 0; }
         float sonT = -1, torenT = -1, bekT = -1; bool iste; SonucEkrani sayfa; ZaferEkrani zafer;
 
         void SonBagla() { Sonuc = null; TakimSonuclari = Array.Empty<TakimSonucu>(); SonTablo = Array.Empty<ArenaSatiri>(); sonT = torenT = bekT = -1; iste = false; sayfa = null; zafer = null; if (M == null) return; M.SonucGeldi += SonucAl; M.TakimSonucuGeldi += TakimSonucuAl; M.IzlemeSonu += IzlemeBitti; M.IzlemeDegisti += IzlenenDegisti; M.Kapandi += MacKapandi; M.ArenaTablosu += TabloAl; if (Istemci != null) Istemci.Izleme.Degisti += KisiDegisti; }

@@ -55,7 +55,7 @@ namespace SonCephe.Web.Arayuz
         {
             float k = Mathf.Min(d.w / 40, d.h / 54); K.Bas(A, (d.w - 40 * k) / 2, (d.h - 54 * k) / 2, k, px); var T = D.arac.tekerler; bool mt = D.arac.tur == "motor"; float gx = .01f, gz = .01f; int n = 0; foreach (var t in T) { gx = Mathf.Max(gx, Mathf.Abs(t.x)); gz = Mathf.Max(gz, Mathf.Abs(t.y)); } for (int i = 0; i < T.Length; i++) if ((D.arac.patlakLastik >> i & 1) != 0) n++;
             for (int i = 0; i < T.Length; i++) { float x = mt ? 20 : 20 - Mathf.Sign(T[i].x) * 11.5f * Mathf.Min(1, Mathf.Abs(T[i].x) / gx + .001f), y = 27 - T[i].y / gz * (mt ? 17 : 14); bool p = (D.arac.patlakLastik >> i & 1) != 0; Yastik(x - 3, y - 5.4f, 6, 10.8f, 2, p ? "#fff" : "#15191c"); Yastik(x - 2.6f, y - 5, 5.2f, 10, 1.8f, p ? "#ff2d20" : "#dfe5e9"); }
-            Renk g = n >= 2 ? "#ffb3ab" : "rgba(236,240,243,.92)", c = "#2b3338"; if (mt) { K.Cokgen(s_Motor, g); K.Cizgi(12.5f, 17.5f, 27.5f, 17.5f, 1.6f, c, true); } else { K.Cokgen(s_Govde, g); K.Cokgen(s_On, c); K.Cokgen(s_Arka, c); }
+            Renk g = n >= 2 ? "#ffb3ab" : "rgba(236,240,243,.92)", c = "#2b3338"; if (mt) { K.Cokgen(s_Motor, g, 20, 26); K.Cizgi(12.5f, 17.5f, 27.5f, 17.5f, 1.6f, c, true); } else { K.Cokgen(s_Govde, g, 20, 26); K.Cokgen(s_On, c, 20, 22); K.Cokgen(s_Arka, c, 20, 42); }
         }
         static readonly float[] s_Motor = { 18, 15, 22, 15, 23.5f, 24, 22.5f, 37, 17.5f, 37, 16.5f, 24 }, s_Govde = { 13, 9, 13.9f, 6, 16.2f, 4.2f, 20, 3.5f, 23.8f, 4.2f, 26.1f, 6, 27, 9, 28, 21, 28, 43, 27.2f, 46.8f, 25, 49, 15, 49, 12.8f, 46.8f, 12, 43, 12, 21 }, s_On = { 14.5f, 20, 17, 18.9f, 20, 18.5f, 23, 18.9f, 25.5f, 20, 24.2f, 25, 15.8f, 25 }, s_Arka = { 15.8f, 40, 24.2f, 40, 25.4f, 44, 20, 45, 14.6f, 44 };
         void Yastik(float x, float y, float w, float h, float r, Renk c) { K.Dik(x, y + r, w, h - 2 * r, c); K.Dik(x + r, y, w - 2 * r, r, c); K.Dik(x + r, y + h - r, w - 2 * r, r, c); K.Daire(x + r, y + r, r, c); K.Daire(x + w - r, y + r, r, c); K.Daire(x + r, y + h - r, r, c); K.Daire(x + w - r, y + h - r, r, c); }
@@ -100,7 +100,7 @@ namespace SonCephe.Web.Arayuz
             else k = Dugum.Sutun(Dugum.Satir(uz = Yz("", 23, 25, "#fff", Tip.C7), Dugum.Bos(), mermi = Yz("", 23, 25, "#fff", Tip.C7).YSag()).Bosluk(16), Dugum.Satir(Yz("Uzaklık", 13, 14, "#e2d9c0", Tip.C6), Dugum.Bos(), Yz("Mermi", 13, 14, "#e2d9c0", Tip.C6)), yol).EnAz(H.Y.En <= 820 ? 160 : 178).Ic(6, 14, 8, 14);
             y.Ekle(Dugum.Satir(k.Zemin("rgba(16,18,16,.66)").KenarA(3, "#d9a441")).Dagit(Dagit.Orta).Mutlak(float.NaN, 0, (ob ? 12 : 16) + H.Y.GA, 0));
         }
-        static readonly float[] s_Ok = { 0, 0, 12, 0, 6, 8 }; void OkCiz(Dugum d, SekilAgi A, float px) { K.Bas(A, 0, 0, 1, px); K.Cokgen(s_Ok, "#ff3a2a"); }
+        static readonly float[] s_Ok = { 0, 0, 12, 0, 6, 8 }; void OkCiz(Dugum d, SekilAgi A, float px) { K.Bas(A, 0, 0, 1, px); K.Cokgen(s_Ok, "#ff3a2a", 6, 3); }
 
         // ---- obüs dürbünü (obus56.js durbun): yuvarlak karartma, artı, derece taksimatı, üstte dönen yön şeridi
         void DurbunCiz(Dugum d, SekilAgi A, float px)

@@ -19,7 +19,7 @@ namespace SonCephe.Web.Arayuz
         public override void Acildi() { H.Duzenleniyor = true; if (H.DuzenBasla != null) H.DuzenBasla(); if (Z.taslak == null) Z.Ac(); H.HepsiniYenile(); }
         public override void Kapandi() { if (!H.Duzenleniyor) return; Kapat_(false); }
         public override void Geri() => H.Y.Onayla("Değişiklikler kaydedilmeden çıkılsın mı?", "ÇIK", () => { Kapat_(false); Kapat(); return System.Threading.Tasks.Task.CompletedTask; });
-        void Kapat_(bool kaydet) { H.Duzenleniyor = false; if (H.DuzenBitti != null) H.DuzenBitti(kaydet); else if (kaydet) Z.Kaydet(); else Z.Vazgec(); if (kaydet) H.AyarKaydet(); H.HepsiniYenile(); }
+        void Kapat_(bool kaydet) { H.Duzenleniyor = false; if (H.DuzenBitti != null) H.DuzenBitti(kaydet); else if (kaydet) Z.Kaydet(); else Z.Vazgec(); if (kaydet && H.AyarKaydet != null) H.AyarKaydet(); H.HepsiniYenile(); }
 
         static string Ad_(string id) { var o = HudDuzeni.Oge(id); return o != null ? o.ad : id; }
         bool Durum(out double s, out double a, out bool gizli) { s = 1; a = 1; gizli = false; if (Z.secili == null) return false; gizli = !Z.YerBul(Z.secili, W, He, out _, out _, out s, out a); return true; }

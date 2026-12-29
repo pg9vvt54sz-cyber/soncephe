@@ -93,7 +93,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Karede bir kez, ArayuzYonetici.Guncelle'den önce.</summary>
         public void Guncelle(float dt)
         {
-            if (D == null) return; Zaman += dt; KipBul(); Akis(dt); for (int i = 0; i < L.Count; i++) { var e = L[i]; if (e.Acik) e.Kare(dt); }
+            if (D == null) return; Zaman += dt; KipBul(); Akis(dt); for (int i = 0; i < L.Count; i++) { var e = L[i]; if (e.Acik) e.Kare(dt); } for (int i = pencereler.Count - 1; i >= 0; i--) { if (i >= pencereler.Count) continue; var e = pencereler[i]; if (!e.Acik) pencereler.RemoveAt(i); else if (e.Kok != null) e.Kare(dt); }
         }
         public T Ekran<T>() where T : HudEkrani { for (int i = 0; i < L.Count; i++) if (L[i] is T t) return t; return null; }
         internal void HepsiniYenile() { for (int i = 0; i < L.Count; i++) if (L[i].Acik) L[i].Yenile(); }
