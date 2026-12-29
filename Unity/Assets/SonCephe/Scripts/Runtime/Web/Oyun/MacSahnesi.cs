@@ -104,6 +104,7 @@ namespace SonCephe.Web.Oyun
             arac.oyuncuHasar = (n, tur) => o.HasarAl(n, tur); arac.ezilen = Ezilen; arac.silahGorunsun = (no, v) => { if (no < 0) { o.silahGizli = !v; return; } var u = savas.Kisi(no); if (u != null) u.tasiyici.Gizle(!v); }; arac.iyiles = Iyiles; arac.surucu.silahElde = () => o.El == ElIsi.Silah; arac.surucu.doldurmada = () => o.atis.Dolduruyor;
             if (arac.agir != null) { arac.agir.yalnizFpp = b.Fpp; arac.agir.sirtta = () => o.Sirtta; arac.agir.sirtla = s => o.Kina(s); var K = harita.Veri.L("OBUS_KASA"); if (K.Count > 0) arac.agir.kasaYeri = i => i < K.Count ? HaritaPaketi.Dizi(K[i]) : null; }
             if (mac != null && !Seyirci) { ucak = UcakAtlayis.Kur(mac, h, durum); ucak.FazDegisti += FazDegisti; ucak.UcagaBindi += UcagaBindi; if (ucak.Faz == UcusFazi.Bekleme) DenemeEkle(); } if (Seyirci) IzleyiciKur(b);
+            SurusBaglari.Kur(arac, ucak, harita, savas);
             baglar = new HaritaBaglari(harita, _kopru, savas, oyuncu, arac, mac, durum) { AracYakin = () => arac.binilir != null, Saat = IsikSaati }; islem = new MacIslem(savas, arac, ucak, baglar, oyuncu, mac) { EgitimdenCik = () => Bit(null) };
             savas.OyuncuOldu += Oldum; if (mac != null) { if (b.Harita == "canakkale") _asker = new AskerSesleri(this); var t = o.toplama; var sor = t.Sor; t.Sor = (l, elle) => { if (_deneme.Contains(l.id)) o.Verildi(l, l.adet, elle); else sor(l, elle); }; MacOlaylari(true); }
         }
