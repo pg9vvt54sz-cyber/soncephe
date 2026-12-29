@@ -33,6 +33,8 @@ namespace SonCephe.Web.Arayuz
         IPaketler Paketler { get; }
         /// <summary>Lobinin 3B sahnesi; null: yalnız arka plan resmi gösterilir.</summary>
         ILobiSahne Sahne { get; }
+        /// <summary>Sayfalardaki 3B önizleme; null: yerine küçük resim gösterilir.</summary>
+        IOnizleme Onizleme { get; }
         /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
         float Pil { get; }
         void OyundanCik();
@@ -52,6 +54,16 @@ namespace SonCephe.Web.Arayuz
         string Hata { get; }
         Task<bool> Indir(params string[] birimler);
         void Dur();
+    }
+
+    /// <summary>
+    /// Sayfalardaki 3B önizleme. Kimlik Dugum.Sahne(kimlik) ile verilir: "karakter", "odul:hak", "silah:ad:desen", "bicak:tür:desen", "bomba:Bomba:desen", "sandik:desen", "eldiven:id", "parasut:id", "arac:ad", "rutbe:kademe".
+    /// </summary>
+    public interface IOnizleme
+    {
+        bool Var(string kimlik);
+        void Dondur(string kimlik, float dx, float dy);
+        void Yakin(string kimlik, float kat);
     }
 
     /// <summary>Lobideki 3B sahne: karakterler, köpek, araç. Ekran yalnız kimin nerede durduğunu sorar.</summary>
