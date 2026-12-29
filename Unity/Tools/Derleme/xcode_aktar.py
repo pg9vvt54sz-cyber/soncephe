@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unity'nin ürettiği Xcode projesini imzalamadan önce Unity Build Automation'ın resmî Artifact API'siyle yapıya ekler.
+"""Unity Xcode ZIP dosyasını VPS üzerinden GitHub IPA işine iletir.
 
   xcode_aktar.py deneme          derlemeden önce: anahtar, yetki ve yükleme küçük bir dosyayla denenir (boşa dakika harcanmasın)
   xcode_aktar.py yukle KLASÖR    Xcode projesi ZIP yapılır, yüklenir, GitHub'daki IPA işi başlatılır
@@ -8,10 +8,9 @@
                                  (SC_YAPI_NO + SC_HEDEF) iner
 
 Gizli değerler DEPOYA ve GÜNLÜĞE YAZILMAZ; Unity Build Automation'ın iOS yapılandırmasındaki ortam değişkenlerinden okunur:
-  SC_UNITY_KEY_ID, SC_UNITY_KEY_SECRET   Unity hizmet hesabı ("Automation User")
+  SC_VPS_TOKEN                           VPS kurulumunda üretilen yükleme anahtarı
   SC_GITHUB_TOKEN                        yalnız bu depoda, yalnız "Actions: Read and write" yetkili GitHub anahtarı
   SC_ZIP_PAROLA                          bağlantıyı şifreler; aynısı GitHub'da SC_ZIP_PAROLA adlı gizli değerdir
-Son ikisi olmadan (elle başlatma, bağlantı Unity günlüğünde) çalışmak için SC_ELLE=1 verilir.
 PROJECT_GUID, TARGET_ID, UCB_BUILD_NUMBER değerlerini Unity Build Automation verir. Belge: Unity/Belgeler/GITHUB_DERLEME.md
 """
 import hashlib, json, os, re, secrets, shutil, subprocess, sys, tempfile, time
@@ -237,35 +236,53 @@ def github_dene():
     yaz('UYARI: GitHub denemesinin sonucu zamanında gelmedi; derleme sürüyor.')
 
 
+import http.client
+VPS='agsohbet.app'
+def aktar(f, total):
+    token=ortam('SC_VPS_TOKEN')
+    if not re.fullmatch('[0-9a-f]{64}',token): raise Hata('SC_VPS_TOKEN biçimini kontrol edin.')
+    path='/ipa-transfer/'+secrets.token_hex(32)+'/'
+    digest=hashlib.md5()
+    pos=0
+    while pos<total:
+        data=f.read(8388608)
+        if not data: raise Hata('Eksik dosya.')
+        digest.update(data)
+        for attempt in range(4):
+            c=http.client.HTTPSConnection(VPS,timeout=90)
+            try:
+                c.request('PUT',path+str(pos)+'/'+str(total),data,{'Authorization':'Bearer '+token})
+                status=c.getresponse().status
+            except (OSError,http.client.HTTPException):
+                status=0
+            finally:
+                c.close()
+            if status==204: break
+            if 400<=status<500 or attempt==3: raise Hata('VPS yükleme durdu, bayt %d, HTTP %d'%(pos,status))
+            time.sleep(2**attempt)
+        pos+=len(data)
+    return 'https://'+VPS+path+str(total)+'.zip',digest.hexdigest()
+
 def deneme():
-    eksik = [k for k in ('SC_UNITY_KEY_ID', 'SC_UNITY_KEY_SECRET') + (() if os.environ.get('SC_ELLE') == '1' else ('SC_GITHUB_TOKEN', 'SC_ZIP_PAROLA'))
-             if not os.environ.get(k, '').strip()]
-    if eksik:
-        raise Hata('Unity Cloud → iOS yapılandırması → Advanced settings → Environment variables bölümünde eksik: ' + ', '.join(eksik))
-    oto = otomatik()
-    org, kok = yapi_yolu()
-    yaz('Anahtar kabul edildi.')
-    d, _, m = curl('GET', API + '/orgs/%s/free-tier-status' % quote(org), sure=60)
-    if d == 200:
-        s = json.loads(m)
-        yaz('Ücretsiz plan:', 'evet' if s.get('isFreeTier') else 'hayır', '| aylık sınır doldu:', 'EVET' if s.get('freeTierLimitReached') else 'hayır')
-    with tempfile.TemporaryDirectory() as t:
-        y = os.path.join(t, 'deneme.txt')
-        with open(y, 'w') as f:
-            f.write('Yükleme denemesi\n')
-        yukle(kok, 'yukleme_denemesi_' + secrets.token_hex(3), 'deneme.txt', y)
-    if oto:
-        github_dene()
-    else:
-        yaz('GitHub otomatik başlatma kapalı (SC_GITHUB_TOKEN ve SC_ZIP_PAROLA boş).')
-    yaz('Ek dosya yükleme çalışıyor; Unity derlemesi başlayabilir.')
+    import io
+    if not otomatik(): raise Hata('GitHub ayarları eksik.')
+    data=os.urandom(8388611)
+    url,_=aktar(io.BytesIO(data),len(data))
+    c=http.client.HTTPSConnection(VPS,timeout=90)
+    try:
+        c.request('GET',urlparse(url).path)
+        r=c.getresponse()
+        if r.status!=200 or r.read(len(data)+1)!=data: raise Hata('VPS indirme testi başarısız.')
+    finally: c.close()
+    yaz('VPS aktarım testi başarılı.')
+    github_dene()
 
 
 def gonder(klasor):
     klasor = os.path.abspath(klasor)
     if not os.path.isdir(os.path.join(klasor, 'Unity-iPhone.xcodeproj')):
         raise Hata('Xcode projesi bulunamadı: ' + klasor)
-    _, kok = yapi_yolu()
+    if not otomatik(): raise Hata("GitHub ayarları eksik.")
     gecici = tempfile.mkdtemp()
     try:
         z = os.path.join(gecici, DOSYA)
@@ -274,22 +291,12 @@ def gonder(klasor):
         if r.returncode:
             raise Hata('ZIP yapılamadı: ' + r.stdout[-500:].decode('utf-8', 'replace'))
         yaz('ZIP hazır: %.1f MB' % (os.path.getsize(z) / 1e6))
-        yukle(kok, AD, DOSYA, z)
+        with open(z,"rb") as f: b,ozet=aktar(f,os.path.getsize(z))
     finally:
         shutil.rmtree(gecici, ignore_errors=True)
-    yaz('Yapı no:', ortam('UCB_BUILD_NUMBER'), '| yapılandırma kimliği:', ortam('TARGET_ID'), '| proje kimliği:', ortam('PROJECT_GUID'))
-    b, ozet = baglanti(kok, AD)
-    if not b:
-        raise Hata('ZIP yüklendi ama Unity indirme bağlantısı vermedi.')
-    if otomatik():
-        try:
-            _, sayfa = tetikle({'baglanti': b, 'md5': ozet}, False)
-            yaz('GitHub IPA işi KENDİLİĞİNDEN BAŞLADI:', sayfa or 'GitHub → Actions → Xcode projesinden IPA')
-            return
-        except Hata as e:
-            yaz('UYARI: GitHub işi başlatılamadı:', e, 'ZIP hazır; aşağıdaki bağlantıyla elle başlatın.')
-    yaz('XCODE ZIP BAĞLANTISI (GitHub iş akışına yapıştırın, kimseyle paylaşmayın):')
-    print(b, flush=True)
+    run, sayfa = tetikle({'baglanti': b, 'md5': ozet}, False)
+    if not run: raise Hata('VPS yüklendi, GitHub iş numarası doğrulanamadı.')
+    yaz('GitHub IPA işi KENDİLİĞİNDEN BAŞLADI:', sayfa or run)
 
 
 def indir(hedef):
@@ -344,3 +351,4 @@ if __name__ == '__main__':
     except Hata as e:
         yaz('HATA:', e)
         sys.exit(1)
+
