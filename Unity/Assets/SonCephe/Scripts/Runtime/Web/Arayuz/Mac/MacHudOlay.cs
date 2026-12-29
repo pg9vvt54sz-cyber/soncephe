@@ -23,20 +23,20 @@ namespace SonCephe.Web.Arayuz
         void EkranlariKur()
         {
             Yazisma = new MacYazismasi(Istemci); bildirilen.Clear(); HD.Temizle(); yardim.Clear(); ayrildim = false; kirmizi = null; hucum = null; bolge.B = null; bolge.belli = false; yaraliydi = ateskesVar = beklemede = false; oldurmem = 0; Isaretim = null; IzlenenKisi = -1;
-            Serit = Ekle(new SeritEkrani()); Secim = Ekle(new HudSecimEkrani()); Ekle(new HudEtiketEkrani()); Ekle(new HudNisanEkrani()); Ekle(new HudPusulaEkrani()); Ekle(new HudMiniHaritaEkrani()); Ekle(new HudSayacEkrani()); Ekle(new HudTakimEkrani()); Ekle(new HudCubukEkrani()); Ekle(new HudDugmeEkrani()); Ekle(new YerEkrani()); Ekle(new AracEkrani()); Ekle(new AgirSilahEkrani());
+            Serit = Ekle(new SeritEkrani()); Secim = Ekle(new HudSecimEkrani()); Ekle(new HudEtiketEkrani()); Ekle(new HudNisanEkrani()); Ekle(new HudPusulaEkrani()); Ekle(new HudMiniHaritaEkrani()); Ekle(new HudSayacEkrani()); Ekle(new HudTakimEkrani()); Ekle(new HudCubukEkrani()); Ekle(new HudDugmeEkrani()); Ekle(new YerEkrani()); Ekle(new AracEkrani()); Ekle(new AgirSilahEkrani()); Ekle(new IzleEkrani()); if (M != null) Ekle(new KopukEkrani());
             if (D.harita == "canakkale") Ekle(new KaleEkrani()); if (Arena) Ekle(new ArenaEkrani()); else if (D.harita != "egitim") Ekle(new UcakEkrani()); if (D.harita == "egitim") Ekle(new EgitimEkrani());
             var b = M != null ? M.Baslangic : null; if (b == null) return; if (b.Donus != null) { oldurmem = b.Donus.Oldurme; Mesaj("Maça geri bağlandın", 1.6f); } if (b.Savas != null) SavasAl(b.Savas); if (Bolge.Var(b.Harita) && Kara != null && HD.harita != null) bolge.B = new Bolge(b.Harita, b.Tohum, HD.harita.YariX, HD.harita.yariZ, Kara);
         }
 
         // ---------------------------------------------------------------- bağlama
         void OlaylariBagla()
-        {
+        { SonBagla();
             D.Duyuru += Mesaj; D.Oldurme += OldurmeGeldi; D.Isabet += IsabetYerel; D.HasarAldim += HasarGeldi; D.SesDuyuldu += SesGeldi; D.EsyaAlindi += AlindiGeldi; if (M == null) return;
             M.KisilerDegisti += KisilerGeldi; M.SavasBasladi += SavasAl; M.Bayildi += BayildiGeldi; M.Kaldirildi += KaldirildiGeldi; M.Oldu += OlduGeldi; M.Isabet += IsabetAg; M.AtesEngellendi += AtesEngel; M.DusmanIsareti += DusmanGeldi; M.YaziGeldi += YaziGeldi; M.YaziCokHizli += CokHizli; M.IzleyenlerDegisti += IzleyenGeldi;
             M.YardimYolda += YardimYolda; M.YardimIndi += YardimIndi; M.KirmiziBolgeAcildi += KirmiziGeldi; M.HavaHucumuBasladi += HucumGeldi; M.YardimIstendi += YardimIstedi_; M.DevirIstegi += DevirIstedi; M.DevirSonucu += DevirSonuc; M.EmojiGeldi += EmojiGeldi; M.CanDegisti += CanGeldi; if (Istemci != null) Istemci.Sohbet.OzelGeldi += OzelGeldi;
         }
         void OlaylariCoz()
-        {
+        { SonCoz();
             D.Duyuru -= Mesaj; D.Oldurme -= OldurmeGeldi; D.Isabet -= IsabetYerel; D.HasarAldim -= HasarGeldi; D.SesDuyuldu -= SesGeldi; D.EsyaAlindi -= AlindiGeldi; if (M == null) return;
             M.KisilerDegisti -= KisilerGeldi; M.SavasBasladi -= SavasAl; M.Bayildi -= BayildiGeldi; M.Kaldirildi -= KaldirildiGeldi; M.Oldu -= OlduGeldi; M.Isabet -= IsabetAg; M.AtesEngellendi -= AtesEngel; M.DusmanIsareti -= DusmanGeldi; M.YaziGeldi -= YaziGeldi; M.YaziCokHizli -= CokHizli; M.IzleyenlerDegisti -= IzleyenGeldi;
             M.YardimYolda -= YardimYolda; M.YardimIndi -= YardimIndi; M.KirmiziBolgeAcildi -= KirmiziGeldi; M.HavaHucumuBasladi -= HucumGeldi; M.YardimIstendi -= YardimIstedi_; M.DevirIstegi -= DevirIstedi; M.DevirSonucu -= DevirSonuc; M.EmojiGeldi -= EmojiGeldi; M.CanDegisti -= CanGeldi; if (Istemci != null) Istemci.Sohbet.OzelGeldi -= OzelGeldi;
@@ -99,7 +99,7 @@ namespace SonCephe.Web.Arayuz
         // ---------------------------------------------------------------- her kare
         void Akis(float dt)
         {
-            UzunBasma(); HD.Eskit(Zaman); if (AgdanDoldur && M != null) Doldur_(); if (D == null) return;
+            SonKare(); if (D == null) return; UzunBasma(); HD.Eskit(Zaman); if (AgdanDoldur && M != null) Doldur_(); if (D == null) return;
             if (kirmizi != null) { float g = kirmizi.GecenSn + Zaman - kirmiziT; if (g > kirmizi.UyariSn + kirmizi.SureSn) { kirmizi = null; if (AgdanDoldur) D.kirmiziBolge = default; } else { if (AgdanDoldur) D.kirmiziBolge = new Vector3(kirmizi.Merkez.x, kirmizi.Merkez.z, kirmizi.Yaricap); bool ic = D.sag && !Ucus && KirmiziIcinde(); if (ic && !kirmiziIcte) Mesaj("KIRMIZI BÖLGEDESİN · Buradan uzaklaş ya da bir eve gir", 3.6f); kirmiziIcte = ic; } }
             // ortadaki geri sayım: bekleme alanı, sonra ateşkes
             if (M != null && M.Faz == "bekle" && !Arena) { int sn = (int)Math.Ceiling(-M.SavasSn); if (sn > 0) { beklemede = true; Serit.GeriSay(sn, "saniye sonra uçağa bineceksiniz", "Silahları dene · atışlar can ve istatistiklere sayılmaz"); } else if (beklemede) { beklemede = false; Serit.GeriSay(0, "", ""); } }
@@ -119,6 +119,5 @@ namespace SonCephe.Web.Arayuz
         public void DuzenAc() { if (D == null || Duzenleniyor) return; PencereleriKapat(); Pencere(new DuzenEkrani()); }
         /// <summary>Maçtan ayrılır; onay menüde alınır.</summary>
         public void MactanAyril() { if (ayrildim) return; ayrildim = true; if (Islem != null) Islem.MactanCik(); }
-        public void Lobi() { if (LobiyeDon != null) LobiyeDon(); else MactanAyril(); }
     }
 }

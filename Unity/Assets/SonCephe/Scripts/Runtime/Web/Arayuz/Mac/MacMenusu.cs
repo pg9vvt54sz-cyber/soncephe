@@ -24,7 +24,7 @@ namespace SonCephe.Web.Arayuz
             var g = Dugum.Sutun().Esne().EnAz(0).Kaydir("ay" + sekme + ses).Ic(0, 10, 16, 2); if (Ayar != null) switch (sekme) { case "genel": Genel(g); break; case "grafik": Grafik(g); break; case "kontrol": Kontrol(g); break; default: Hassas(g); break; }
             return Dugum.Sutun(ust, Dugum.Satir(nav, g).Diz(Hiza.Esnet).Bosluk(12).Esne().BoyAz(0).Dis(8, 0, 0, 0)).Ic(Y.GU, 10 + Y.GR, Y.GA, 10 + Y.GS).Dolu().Zemin(Zemin);
         }
-        void Cik() { Y.Onayla("Maçtan ayrılmak istediğine emin misin?", "MAÇTAN AYRIL", () => { Kapat(); H.MactanAyril(); return System.Threading.Tasks.Task.CompletedTask; }); }
+        void Cik() { Y.Onayla("Maçtan ayrılmak istediğine emin misin?", "MAÇTAN AYRIL", () => { Kapat(); H.Lobi(); return System.Threading.Tasks.Task.CompletedTask; }); }
 
         // ---------------------------------------------------------------- parçalar
         static Dugum Kutu(params Dugum[] c) => new Dugum().Izgara(2).Bosluk(26, 0).Ic(7, 14).Dis(0, 0, 6, 0).Kose(3).Kucul(0).Zemin("rgba(255,255,255,.05)").Ekle(c);
