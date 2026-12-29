@@ -134,6 +134,8 @@ namespace SonCephe.Web.Harita
             return k > h ? k : h;
         }
 
+        /// <summary>Bölge dairesinin ortası olabilecek kara (web/buyuk.js kara; sunucu/buyukharita.js ile aynı).</summary>
+        public bool Karada(double x, double z) => _sn > 0 ? Sinir(x, z) < -14 : Al(x, z) > .5;
         /// <summary>Yüzülecek derinlikte su (Çanakkale'de su yoktur: orada "harita dışı" demektir).</summary>
         public bool Suda(double x, double z) => _sn > 0 ? Sinir(x, z) > 0 : Al(x, z) < Yuzme;
 

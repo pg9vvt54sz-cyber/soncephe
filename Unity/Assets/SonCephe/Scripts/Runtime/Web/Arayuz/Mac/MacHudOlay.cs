@@ -25,7 +25,7 @@ namespace SonCephe.Web.Arayuz
             Yazisma = new MacYazismasi(Istemci); bildirilen.Clear(); HD.Temizle(); yardim.Clear(); ayrildim = false; kirmizi = null; hucum = null; bolge.B = null; bolge.belli = false; yaraliydi = ateskesVar = beklemede = false; oldurmem = 0; Isaretim = null; IzlenenKisi = -1;
             Serit = Ekle(new SeritEkrani()); Secim = Ekle(new HudSecimEkrani()); Ekle(new HudEtiketEkrani()); Ekle(new HudNisanEkrani()); Ekle(new HudPusulaEkrani()); Ekle(new HudMiniHaritaEkrani()); Ekle(new HudSayacEkrani()); Ekle(new HudTakimEkrani()); Ekle(new HudCubukEkrani()); Ekle(new HudDugmeEkrani()); Ekle(new YerEkrani()); Ekle(new AracEkrani()); Ekle(new AgirSilahEkrani()); Ekle(new IzleEkrani()); if (M != null) Ekle(new KopukEkrani());
             if (D.harita == "canakkale") Ekle(new KaleEkrani()); if (Arena) Ekle(new ArenaEkrani()); else if (D.harita != "egitim") Ekle(new UcakEkrani()); if (D.harita == "egitim") Ekle(new EgitimEkrani());
-            var b = M != null ? M.Baslangic : null; if (b == null) return; if (b.Donus != null) { oldurmem = b.Donus.Oldurme; Mesaj("Maça geri bağlandın", 1.6f); } if (b.Savas != null) SavasAl(b.Savas); if (Bolge.Var(b.Harita) && Kara != null && HD.harita != null) bolge.B = new Bolge(b.Harita, b.Tohum, HD.harita.YariX, HD.harita.yariZ, Kara);
+            var b = M != null ? M.Baslangic : null; if (b == null) return; if (b.Donus != null) { oldurmem = b.Donus.Oldurme; Mesaj("Maça geri bağlandın", 1.6f); } if (b.Savas != null) SavasAl(b.Savas); if (Bolge.Var(b.Harita) && HD.harita != null) bolge.B = new Bolge(b.Harita, b.Tohum, HD.harita.YariX, HD.harita.yariZ, Kara);
         }
 
         // ---------------------------------------------------------------- bağlama
@@ -66,7 +66,7 @@ namespace SonCephe.Web.Arayuz
         void KaldirildiGeldi(KaldirmaOlayi k) { if (k.Kisi == M.Ben) Mesaj("Kaldırıldın! Ayağa kalk", 2); else if (Dost(k.Kisi)) Serit.Olay(KisiAdi(k.Kisi) + " kaldırıldı"); }
         void OlduGeldi(OlumOlayi o)
         {
-            HD.DusmanSil(o.Kisi); bool ben = o.Olduren == M.Ben && o.Kisi != M.Ben; if (ben) oldurmem++; if (Izle && o.Olduren == IzlenenKisi && o.Kisi != o.Olduren) IzlenenOldurme++; if (!Onemli(o.Kisi, o.Olduren)) return; var s = SatirYap(o.Kisi, o.Olduren, o.Silah, o.Tur, o.Kafadan); s.sayi = oldurmem; OldurmeGeldi(s);
+            HD.DusmanSil(o.Kisi); if (o.Kisi == M.Ben && o.Donecek) { var kl = Ekran<KaleEkrani>(); if (kl != null) kl.RevireGotur(); } bool ben = o.Olduren == M.Ben && o.Kisi != M.Ben; if (ben) oldurmem++; if (Izle && o.Olduren == IzlenenKisi && o.Kisi != o.Olduren) IzlenenOldurme++; if (!Onemli(o.Kisi, o.Olduren)) return; var s = SatirYap(o.Kisi, o.Olduren, o.Silah, o.Tur, o.Kafadan); s.sayi = oldurmem; OldurmeGeldi(s);
         }
         void OldurmeGeldi(OldurmeSatiri s) { if (Serit != null) Serit.Oldurme(s); }
         // aynı isabet hem yerel hesaptan hem sunucudan gelebilir: 0,3 sn içinde ikincisi yalnız uzaklığı tamamlar
