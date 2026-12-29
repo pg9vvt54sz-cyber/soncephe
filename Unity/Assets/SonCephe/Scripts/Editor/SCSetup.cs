@@ -211,7 +211,7 @@ namespace SonCephe.EditorTools
             PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Low);
             // Low bilerek: URP ve ayar kodu yansıma (reflection) kullanır, daha yüksek ayıklama Editor'de denenmeden açılmaz
             PlayerSettings.stripEngineCode = true;               // kullanılmayan motor modülleri pakete girmez
-            PlayerSettings.stripUnusedMeshComponents = true;     // malzemenin okumadığı köşe verileri atılır
+            PlayerSettings.stripUnusedMeshComponents = false;    // malzemesi oyunda değişen ağlar var (silah ve araç desenleri uv2/uv3 okur): ilk malzemeye bakıp atılan köşe verisi geri gelmez
             PlayerSettings.gcIncremental = true;                 // çöp toplama karelere bölünür (ani takılma azalır)
             PlayerSettings.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
             PlayerSettings.SetStackTraceLogType(LogType.Warning, StackTraceLogType.None);

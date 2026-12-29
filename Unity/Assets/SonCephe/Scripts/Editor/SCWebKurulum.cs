@@ -43,6 +43,7 @@ namespace SonCephe.EditorTools
             foreach (var m in TypeCache.GetMethodsWithAttribute<WebDenetimAttribute>().OrderBy(x => x.DeclaringType?.FullName + x.Name, StringComparer.Ordinal))
                 try { m.Invoke(null, new object[] { sorunlar }); }
                 catch (TargetInvocationException e) { sorunlar.Add(m.DeclaringType?.Name + "." + m.Name + ": denetim çalışmadı: " + e.InnerException); }
+                finally { UnityEditor.EditorUtility.UnloadUnusedAssetsImmediate(); }   // denetimler bütün modelleri açar: bellek birikmesin
         }
     }
 }
