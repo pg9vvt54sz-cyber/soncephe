@@ -1,6 +1,6 @@
 # M416 Kelebek Kraliçesi'nin öldürme sandığı: referans görseldeki sandık (ön yüz +Z). Kelebek görselden kabartılır, gövde ölçülü parçalarla kurulur.
 import sys; from rpm import *; from scipy.spatial import ConvexHull; from scipy import ndimage as nd; from PIL import Image,ImageDraw
-PEM=dict(c=hx('dd88b2'),m=(0,.40,0,0)); PEK=dict(c=hx('c9608f'),m=(0,.42,0,0)); LAV=dict(c=hx('b878c4'),m=(0,.38,0,0)); LAK=dict(c=hx('9c60b0'),m=(0,.42,0,0)); KREM=dict(c=hx('d6b9ae'),m=(0,.55,0,0)); KUM=dict(c=hx('e8cec4'),m=(0,.60,0,0)); KURD=dict(c=hx('ea86ae'),m=(0,.26,0,0)); KURI=dict(c=hx('b04a6e'),m=(0,.36,0,0)); AYAK=dict(c=hx('6e2c58'),m=(0,.45,0,0)); GOL=dict(c=hx('cf8a78'),m=(1,.28,0,0)); GULK=dict(c=hx('a8604f'),m=(1,.34,0,0)) # renkler referans görselden ölçüldü
+PEM=dict(c=hx('dd88b2'),m=(0,.40,0,0)); PEK=dict(c=hx('c9608f'),m=(0,.42,0,0)); LAV=dict(c=hx('b878c4'),m=(0,.38,0,0)); LAK=dict(c=hx('9c60b0'),m=(0,.42,0,0)); KREM=dict(c=hx('d6b9ae'),m=(0,.55,0,0)); KUM=dict(c=hx('e8cec4'),m=(0,.60,0,0)); KURD=dict(c=hx('ea86ae'),m=(0,.26,0,0)); KURI=dict(c=hx('b04a6e'),m=(0,.36,0,0)); AYAK=dict(c=hx('6e2c58'),m=(0,.45,0,0)); GOL=dict(c=hx('e09a82'),m=(1,.28,0,0)); GULK=dict(c=hx('a8604f'),m=(1,.34,0,0)) # renkler referans görselden ölçüldü
 W,D=.5,.33; s=Mod('sandik'); OK=lambda m,**k:s.ekle(*m,**k)
 def ko(P,T,M,mat=None,aci=26,d=0,**k):
     if M is PEM and not d: d=6
