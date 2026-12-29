@@ -1,0 +1,31 @@
+{
+    "name": "SonCephe.SesLiveKit",
+    "rootNamespace": "SonCephe.Web.Ag",
+    "references": [
+        "SonCephe.Runtime",
+        "LiveKit"
+    ],
+    "includePlatforms": [
+        "Android",
+        "Editor",
+        "iOS"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "SC_LIVEKIT"
+    ],
+    "versionDefines": [
+        {
+            "name": "io.livekit.livekit-sdk",
+            "expression": "2.2.0",
+            "define": "SC_LIVEKIT"
+        }
+    ],
+    "noEngineReferences": false
+}

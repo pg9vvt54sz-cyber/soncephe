@@ -21,6 +21,17 @@ sealed class Ana : SynchronizationContext
     public void Kos() { int n; lock (q) n = q.Count; while (n-- > 0) { (SendOrPostCallback d, object s) x; lock (q) x = q.Dequeue(); x.d(x.s); } }
 }
 
+sealed class SahteSes : ISesAygiti
+{
+    public Action<float[]> Parca; public SesKuyrugu Kuyruk; public string Gid;
+    public Task<bool> IzinIste() => Task.FromResult(true);
+    public bool MikrofonAc(Action<float[]> p) { Parca = p; return true; }
+    public void MikrofonKapat() { Parca = null; }
+    public void Cal(string g, SesKuyrugu k) { Gid = g; Kuyruk = k; }
+    public void Duzey(string g, float d) { }
+    public void HepsiniSustur() { Kuyruk = null; }
+}
+
 /// <summary>B'nin hattı buradan geçer: sınama hattı gerçek bir ağ kopması gibi (kapanış iletisi olmadan) keser.</summary>
 sealed class Vekil
 {
@@ -190,6 +201,12 @@ static class AgTesti
         D("ikisi aynı takımda", await Bekle(() => A.Lobi.KisiSayisi == 2 && B.Lobi.KisiSayisi == 2 && B.Lobi.TakimKodu == A.Lobi.TakimKodu, 9000) && A.Lobi.BenLider && !B.Lobi.BenLider, A.Lobi.TakimKodu); D("liderin seçimi görünür", await Bekle(() => B.Lobi.GecerliHarita == "ambar"), B.Lobi.GecerliHarita + " " + B.Lobi.GecerliMod);
         D("üyenin kişiliği görünür", await Bekle(() => A.Lobi.Uyeler.Any(u => u.Gid == gB && u.Karakter == "Elif" && u.Silah == "AKM")), string.Join(" | ", A.Lobi.Uyeler.Select(u => u.Gid + " " + u.Ad + " " + u.Karakter + " " + u.Silah))); B.Lobi.Hazir = true; D("hazır", await Bekle(() => A.Lobi.Uyeler.Any(u => u.Gid == gB && u.Hazir)));
         await A.Lobi.LiderlikDevret(gB); D("liderlik devri", await Bekle(() => B.Lobi.BenLider && !A.Lobi.BenLider)); await B.Lobi.LiderlikDevret(gA); await Bekle(() => A.Lobi.BenLider); D("üye maç açamaz", await Kod(B.Eslesme.Ara()) == "lider");
+
+        // ---------------------------------------------------------------- takım sesi (sunucu üzerinden aktarma)
+        bolum = "ses/ "; var sA = new SahteSes(); var sB = new SahteSes(); A.Ses.Aygit = sA; B.Ses.Aygit = sB; A.Ses.TakimAc(true); B.Ses.TakimAc(true); D("yol: aktarma", await Bekle(() => A.Ses.Tur == SesTuru.Aktarma && B.Ses.Tur == SesTuru.Aktarma), A.Ses.Tur + " " + A.Ses.Hata);
+        D("mikrofon izinle açılır", await A.Ses.MikrofonAc() && await Bekle(() => sA.Parca != null)); var tn = new float[SesKodek.Parca]; double vs0 = AgSaat.Ms; int pn = 0; while (pn < 30) { if (AgSaat.Ms - vs0 < pn * 40) { await Task.Yield(); continue; } for (int i = 0; i < tn.Length; i++) tn[i] = Mathf.Sin((pn * tn.Length + i) * .12f) * .4f; sA.Parca(tn); pn++; }
+        D("arkadaş duyar, konuşan görünür", await Bekle(() => sB.Kuyruk != null, 2000) && B.Ses.Konusuyor(gA) && sB.Gid == gA && !B.Ses.Konusuyor(gB)); var dy = new float[4000]; sB.Kuyruk?.Oku(dy, dy.Length, 1); float tepe = 0; foreach (float v in dy) tepe = Mathf.Max(tepe, Mathf.Abs(v)); D("ses düzeyi korunur", tepe > .3f && tepe < .5f, tepe.ToString("0.00"));
+        A.Ses.MikrofonKapat(); D("mikrofon kapanınca aygıt bırakılır", sA.Parca == null); A.Ses.TakimAc(false); B.Ses.TakimAc(false);
 
         var oA = Bagla(A); var oB = Bagla(B); if (sec == "lobi") return;
 
