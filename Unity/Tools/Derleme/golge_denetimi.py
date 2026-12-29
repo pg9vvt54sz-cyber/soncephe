@@ -32,7 +32,7 @@ def isler(f):
         v, r = re.search(r'#pragma\s+vertex\s+(\w+)', g), re.search(r'#pragma\s+fragment\s+(\w+)', g)
         if not v or not r: yield f, ad, '', '', [], 'vertex ya da fragment işlevi yok'; continue
         K = []
-        for m in re.finditer(r'#pragma\s+(multi_compile|shader_feature)(\w*)\s+([^\n]*)', g):
+        for m in re.finditer(r'#pragma\s+(multi_compile|shader_feature)(\w*)\s+([^\n]*)', ortak + '\n' + g): # ortak bölümde yazılan çeşitler de geçerlidir
             if '_instancing' in m[2]: K.append(['INSTANCING_ON']); continue
             if '_fog' in m[2]: K.append(['FOG_LINEAR', 'FOG_EXP2']); continue
             if '_fwd' in m[2]: continue
