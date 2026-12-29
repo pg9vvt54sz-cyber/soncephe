@@ -1,6 +1,6 @@
 // RP60 Kelebek Dansı: lobide ve gerçek maçta. A (hakkı var) çarktan başlatır, B onu görür; yürüyünce kesilir; hakkı olmayan B'nin dansı sunucudan geçmez.
 // node mac_dans.cjs PORT ÇIKTI_KLASÖRÜ [karakter]
-const HK = ['y.tac.kelebek', 'y.sac.kelebek', 'y.kostum.kralice', 'o.M416.6', 'y.kanat.melek', 'j.Dans_Kelebek'];
+const HK = ['y.tac.kelebek', 'y.kostum.kralice', 'o.M416.6', 'y.kanat.melek', 'j.Dans_Kelebek'];
 (async () => { const R = await require('./rp_ortak.cjs')({ HK, tekA: 1, lobi: process.env.LOBISIZ ? null : async (A, B, { D, W, bk, cek }) => {
     const cark = p => p.evaluate(() => { __scL.JST.lobi(); document.getElementById('lbJest').click(); const L = [...document.querySelectorAll('#jestP .jeB')].filter(b => b.style.display !== 'none').map(b => b.textContent); return { on: __scL.JST.acik, L, dugme: getComputedStyle(document.getElementById('lbJest')).display }; });
     const a = await cark(A); D('lobi: hareket çarkında Kelebek Dansı', a.on && a.L.includes('Kelebek Dansı'), a); await W(200); await A.evaluate(() => [...document.querySelectorAll('#jestP .jeB')].find(b => b.textContent === 'Kelebek Dansı').click());
