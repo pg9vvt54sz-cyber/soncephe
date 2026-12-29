@@ -66,7 +66,7 @@ namespace SonCephe.Web.Arayuz
             var mb = Dugum.Satir().Bosluk(4); if (sz == 0) mb.Ekle(Mb("Genel", mo == "genel", () => { smod = "genel"; kayma["iz"] = 0; Yenile(); }, "smod:genel")); foreach (var x in Mod) { string q = x; mb.Ekle(Mb(Kademe.ModAdi(q), mo == q, () => { smod = q; kayma["iz"] = 0; Yenile(); }, "smod:" + q)); }
             Dugum sec = null; if (no > 1) sec = Dugum.Satir(Dugum.Sim("so_sol", 12), Dugum.Yaz(sz > 0 ? sz + ". Sezon" : "Bu sezon", 13, Tip.B7).Lh(1).Tek().EnAz(64).YOrta(), Dugum.Sim("ok_ince", 12)).Diz(Hiza.Orta).Bosluk(4).Boy(36).Ic(0, 10).Kose(2).Zemin("#222a33").Kenar(1, "rgba(255,255,255,.2)").Tikla(() => { int en = Math.Max(1, no - 11); sz = sz == 0 ? no - 1 : sz - 1 >= en ? sz - 1 : 0; kayma["iz"] = 0; Yenile(); }).Ad("sezonsec");
             bool dar = Y.En <= 760, buyuk = Y.Boy >= 600; float bh = buyuk ? 58 : 46; float[] kol = dar ? new[] { 30f, 50, -1.3f, -1.2f, -.7f, -.9f, -.5f } : buyuk ? new[] { 60f, 60, -1.5f, -1.3f, -.8f, -.9f, -.6f } : new[] { 40f, 54, -1.5f, -1.3f, -.8f, -.9f, -.6f };
-            Dugum Bh(string s) => Dugum.Yaz(s, 12.5f, Tip.C6, "#b9c1c8").Lh(1).Tek(); var bas = new Dugum().Izgara(kol).Bosluk(6).Diz(Hiza.Orta).Boy(24).Ic(0, 8).Kucul(0).Zemin("rgba(255,255,255,.08)").Ekle(Bh("Sıra"), new Dugum(), Bh("Oyuncu"), Bh("Rütbe"), Bh("Puan"), Bh("Galibiyet / Maç"), Bh("K/D"));
+            Dugum Bh(string s) => Dugum.Yaz(s, 12.5f, Tip.C6, "#b9c1c8").Lh(1).Tek(); var bas = new Dugum().Izgara(kol).Bosluk(6).Diz(Hiza.Orta).Boy(24).Ic(5.5f, 8).Kucul(0).Zemin("rgba(255,255,255,.08)").Ekle(Bh("Sıra"), new Dugum(), Bh("Oyuncu"), Bh("Rütbe"), Bh("Puan"), Bh("Galibiyet / Maç"), Bh("K/D"));
             Dugum Sat(SiralamaSatiri r, bool ben)
             {
                 string gid = r.Kisi.Gid; string[] ur = { "", "#ffd65a", "#dfe7ef", "#e0a070" }, uz = { "", "linear-gradient(90deg,rgba(255,200,60,.3),transparent 60%)", "linear-gradient(90deg,rgba(205,218,232,.22),transparent 60%)", "linear-gradient(90deg,rgba(208,138,85,.26),transparent 60%)" }; int u = r.Sira > 0 && r.Sira < 4 ? r.Sira : 0; bool kendi = gid == O.Ben;
@@ -204,7 +204,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Kendiliğinden gelen rütbe haberi: Fatih alındı ya da bırakıldı, sezon döndü (web/rutbe.js mesaj).</summary>
         void BaglanRutbe(AgIstemci a)
         {
-            a.Rutbe.Degisti += () => { if (a == Istemci) Duyur(Konu.Hesap); };
+            a.Rutbe.Degisti += () => { if (a != Istemci) return; var h = a.Profil.Ham; var r = a.Rutbe; h["kn"] = (double)r.EnIyiKademe; h["enk"] = (double)r.EnYuksek; if (r.Modlar.TryGetValue(r.AnaMod, out var m) && m != null) h["kp"] = (double)m.Puan; Duyur(Konu.Hesap); }; // gösterim alanları (web/rutbe.js al): kaydı sunucu yazar
             a.Rutbe.Olay += e => { if (a != Istemci) return; if (e.YeniSezon) { Y.Uyari(e.Sezon > 0 ? e.Sezon + ". sezon başladı" : "Yeni sezon başladı"); return; } if (e.YeniKademe > e.EskiKademe) { bekleyenRutbe = e; YukselmeGoster(); } else Y.Uyari($"Sezon sıralamasında ilk {Math.Max(1, a.Rutbe.FatihSayisi)} dışına çıktın · {Kademe.Ad(e.YeniKademe)}"); };
         }
         /// <summary>Maçtayken gelen yükselme lobiye dönünce gösterilir.</summary>

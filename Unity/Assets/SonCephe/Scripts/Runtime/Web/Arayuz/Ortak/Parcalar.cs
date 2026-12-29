@@ -60,7 +60,7 @@ namespace SonCephe.Web.Arayuz
         static Dugum Plaka(string a, int n, float en)
         {
             int i = Math.Max(0, Array.IndexOf(Plk, a)), l = n.ToString().Length; float f = (l < 2 ? 23 : l < 3 ? 22 : l < 4 ? 19.5f : 16.5f) * en / 95;
-            return Dugum.Satir(Dugum.Yaz("S" + n, f, Tip.O7, "#ffe9ad").Lh(1).Tek().YGolge("0 0 1px #120800,0 1px 1px #120800").Ustte()).Ortala().En(en).Boy(en * 31.6f / 95).Ekle(Dugum.Res("Arayuz/Rutbe/plaka", Sigdir.Doldur).Kesit(0, i * .125f, 1, .125f).Dolu());
+            return Dugum.Satir(Dugum.Yaz("S" + n, f, Tip.O7, "#ffe9ad").Lh(1).Tek().YGolge("0 0 1px #120800,0 1px 1px #120800").Ustte()).Ortala().En(en).Boy(en * 31.6f / 95).Basa(Dugum.Res("Arayuz/Rutbe/plaka", Sigdir.Doldur).Kesit(0, i * .125f, 1, .125f).Dolu());
         }
         /// <summary>Kendi avatarın: fotoğraf ve seçili çerçeve profilden.</summary>
         public static Dugum Benim(AgIstemci a, float b, bool tam = false) => Avatar(b, Foto(a.Profil.Metin("foto")), a.Hesap.Bilgi.Gid, a.Profil.Ad, Kademe.CerceveGor(a.Profil), a.Rutbe.SezonNo, tam);
