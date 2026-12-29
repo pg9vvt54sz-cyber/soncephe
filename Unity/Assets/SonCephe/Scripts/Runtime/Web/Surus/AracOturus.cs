@@ -14,7 +14,7 @@ namespace SonCephe.Web.Surus
     public sealed class AracOturus
     {
         /// <summary>El kemikleri: üst kol, ön kol, el, 15 parmak (baş, işaret, orta, yüzük, serçe × 3).</summary>
-        sealed class Kol { public Transform U, F, H; public readonly Transform[] g = new Transform[15]; public Quaternion[] kavra; public int y; public Vector3 dirsek; }
+        internal sealed class Kol { public Transform U, F, H; public readonly Transform[] g = new Transform[15]; public Quaternion[] kavra; public int y; public Vector3 dirsek; }
         public readonly HareketAnimator animator; readonly Transform _kok, _kalca, _bas; readonly Transform[] _omurga = new Transform[5]; readonly Kol _sol, _sag; readonly Transform _uL, _lL, _fL, _uR, _lR, _fR; readonly bool _hazir;
         public string karakter = "Erkek"; public float binT, sark, cik; public AracNesne arac; bool _ilk = true, _basGizli; Vector3 _basBoy;
         float _bw, _sk; Vector3 _hedef; Quaternion _kokDon; bool _mg;
@@ -31,7 +31,7 @@ namespace SonCephe.Web.Surus
             _uL = A.GetBoneTransform(HumanBodyBones.LeftUpperLeg); _lL = A.GetBoneTransform(HumanBodyBones.LeftLowerLeg); _fL = A.GetBoneTransform(HumanBodyBones.LeftFoot); _uR = A.GetBoneTransform(HumanBodyBones.RightUpperLeg); _lR = A.GetBoneTransform(HumanBodyBones.RightLowerLeg); _fR = A.GetBoneTransform(HumanBodyBones.RightFoot);
             _sol = KolBul(A, true); _sag = KolBul(A, false); _hazir = _uL != null && _lL != null && _fL != null && _uR != null && _lR != null && _fR != null;
         }
-        static Kol KolBul(Animator A, bool sol)
+        internal static Kol KolBul(Animator A, bool sol)
         {
             var k = new Kol { y = sol ? 1 : -1, U = A.GetBoneTransform(sol ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), F = A.GetBoneTransform(sol ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), H = A.GetBoneTransform(sol ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand) };
             int b = (int)(sol ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal); for (int i = 0; i < 15; i++) k.g[i] = A.GetBoneTransform((HumanBodyBones)(b + i)); if (k.U == null || k.F == null || k.H == null) return null; try { Kavra(A, k); } catch (Exception e) { Debug.LogException(e); } return k;
@@ -134,7 +134,7 @@ namespace SonCephe.Web.Surus
         }
         static void Parmaklar(Kol e, Quaternion[] poz) { if (poz == null || poz.Length < 15) return; for (int i = 0; i < 15; i++) if (e.g[i] != null) e.g[i].localRotation = poz[i]; }
         // iki kemikli kol; dirsek kutup yönüne bakar
-        static void KolIK(Kol e, Vector3 p, Vector3 kutup)
+        internal static void KolIK(Kol e, Vector3 p, Vector3 kutup)
         {
             Vector3 a = e.U.position; float ab = Vector3.Distance(a, e.F.position), bc = Vector3.Distance(e.F.position, e.H.position); var y = p - a; float l = Mathf.Clamp(y.magnitude, Mathf.Abs(ab - bc) + .002f, (ab + bc) * .998f); if (y.sqrMagnitude < 1e-8f || ab < 1e-4f || bc < 1e-4f) return; y.Normalize();
             var k = Vector3.ProjectOnPlane(kutup, y); if (k.sqrMagnitude < 1e-6f) k = Vector3.ProjectOnPlane(Vector3.down, y); k.Normalize(); float c = Mathf.Clamp((ab * ab + l * l - bc * bc) / (2f * ab * l), -1f, 1f), s = Mathf.Sqrt(1f - c * c); var dir = a + (y * c + k * s) * ab; Yonelt(e.U, e.F, dir - a); Yonelt(e.F, e.H, a + y * l - e.F.position);
