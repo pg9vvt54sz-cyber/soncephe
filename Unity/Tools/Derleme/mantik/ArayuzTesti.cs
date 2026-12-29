@@ -18,7 +18,7 @@ public sealed class SinamaUygulamasi : IUygulama
     public void AdresYaz(string a) => Kur(a);
     void Kur(string a) { Istemci?.Dispose(); Istemci = null; Adres = a; if (AgAdres.Coz(a, true, out var c, out var n)) { Istemci = new AgIstemci(c, Kasa, Yerel, null); Neden = ""; } else Neden = n; IstemciDegisti?.Invoke(); }
     public void YenidenAc() => yenidenAc++; public void MacaGir(MacBaslangic b) => Mac = b;
-    public void EgitimeGir() => egitim++; public int egitim; public readonly SinamaPaketleri Paket = new SinamaPaketleri(); public IPaketler Paketler => Paket; public ILobiSahne Sahne { get; set; } public float Pil => .72f; public IOnizleme Onizleme => null; public void OyundanCik() { } public bool Bilgisayar => false;
+    public void EgitimeGir() => egitim++; public int egitim; public readonly SinamaPaketleri Paket = new SinamaPaketleri(); public IPaketler Paketler => Paket; public ILobiSahne Sahne { get; set; } public float Pil => .72f; public IOnizleme Onizleme => null; public IVitrinSahne Vitrin => null; public void OyundanCik() { } public bool Bilgisayar => false;
     public void Kare() { double s = AgSaat.Ms; Istemci?.Guncelle(); Y.Guncelle((s - t) / 1000); t = s; }
     public Ekran Ust => Y.Yigin.LastOrDefault(e => e.Kat < 300);
 }

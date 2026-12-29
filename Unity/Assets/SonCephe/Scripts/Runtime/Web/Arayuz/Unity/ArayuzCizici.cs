@@ -147,6 +147,14 @@ namespace SonCephe.Web.Arayuz
         }
 
         // ---------------------------------------------------------------- IArayuzCihaz
+        void IArayuzCihaz.Ses(string ad) => Ses.SesCalar.Cal(ad);
+        AudioSource uretilen; AudioClip uretilenKlip;
+        public void SesCal(float[] ornek, int hz)
+        {
+            SesSus(); if (ornek == null || ornek.Length == 0) return; if (uretilen == null) { uretilen = gameObject.AddComponent<AudioSource>(); uretilen.playOnAwake = false; uretilen.spatialBlend = 0; uretilen.bypassReverbZones = true; }
+            uretilenKlip = AudioClip.Create("uretilen", ornek.Length, 1, hz, false); uretilenKlip.SetData(ornek, 0); uretilen.clip = uretilenKlip; uretilen.volume = Performans.SesHavuzu.Duzey[(int)Performans.SesGrubu.Arayuz]; uretilen.Play();
+        }
+        public void SesSus() { if (uretilen != null) uretilen.Stop(); if (uretilenKlip != null) { Destroy(uretilenKlip); uretilenKlip = null; } }
         public void Tik() { Ses.SesCalar.Cal("ui_tik"); if (TitresimAcik) Titresim.Kisa(); }
         public void Titret(int ms) { if (TitresimAcik) Titresim.Kisa(ms); }
         public void PanoYaz(string s) => GUIUtility.systemCopyBuffer = s;

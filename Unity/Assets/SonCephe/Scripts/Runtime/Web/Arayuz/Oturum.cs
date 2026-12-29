@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Threading.Tasks;
 using SonCephe.Web.Ag;
@@ -35,6 +36,8 @@ namespace SonCephe.Web.Arayuz
         ILobiSahne Sahne { get; }
         /// <summary>Sayfalardaki 3B önizleme; null: yerine küçük resim gösterilir.</summary>
         IOnizleme Onizleme { get; }
+        /// <summary>Envanter, karakter ve profil sayfalarında arkada duran 3B sahne; null: sayfa düz zeminle açılır.</summary>
+        IVitrinSahne Vitrin { get; }
         /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
         float Pil { get; }
         void OyundanCik();
@@ -64,6 +67,29 @@ namespace SonCephe.Web.Arayuz
         bool Var(string kimlik);
         void Dondur(string kimlik, float dx, float dy);
         void Yakin(string kimlik, float kat);
+    }
+
+    /// <summary>Lobi sahnesinin sayfa görünümü (web/sayfalar.js C.gorunum, giy, desenGoster, aracGoster, kutuGoster): kamera yaklaşır, seçilen eşya kuşanmadan karakterin üstünde görünür.</summary>
+    public interface IVitrinSahne
+    {
+        /// <summary>"inv:kat", "char" ya da "prof"; null: lobi görünümüne döner ve bütün denemeleri bırakır.</summary>
+        void Bakis(string bolum, bool sirt);
+        void Cevir(float dx);
+        /// <summary>0: sıfırla; 1'den büyük yakınlaştırır.</summary>
+        void Yakin(float kat);
+        /// <summary>Denenen kuşam; null: kuşanılan.</summary>
+        void Giy(Dictionary<string, object> eq);
+        /// <summary>Elde gösterilen silah; null: birinci silah.</summary>
+        void Silah(string ad);
+        /// <summary>Denenen desen: ad silah, "Bicak", "eldiven", "Bomba" ya da "Sis"; ad null: kuşanılan.</summary>
+        void Desen(string ad, string id);
+        /// <summary>Karakterin yanında büyük bıçak modeli; null: gizli.</summary>
+        void Bicak(string tur);
+        void Arac(string ad);
+        /// <summary>Öldürme efekti ve ölüm kutusu: desen kimliği ya da "a.Araç"; boş: gizli.</summary>
+        void Kutu(string id, bool yalnizKutu);
+        /// <summary>Başka oyuncunun profili; null: kendim.</summary>
+        void Oyuncu(OyuncuProfili p);
     }
 
     /// <summary>Lobideki 3B sahne: karakterler, köpek, araç. Ekran yalnız kimin nerede durduğunu sorar.</summary>

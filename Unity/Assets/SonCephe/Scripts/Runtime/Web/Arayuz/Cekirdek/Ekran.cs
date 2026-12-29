@@ -31,6 +31,8 @@ namespace SonCephe.Web.Arayuz
         public virtual void Dondu() { }
         /// <summary>Saniyede bir (açıkken).</summary>
         public virtual void Saniye() { }
+        /// <summary>Her kare (açıkken; canlandırması olan ekranlar kullanır).</summary>
+        public virtual void Kare(double sn) { }
         /// <summary>Geri tuşu ya da kapat düğmesi.</summary>
         public virtual void Geri() => Kapat();
         public void Yenile() => kirli = true;
@@ -59,6 +61,11 @@ namespace SonCephe.Web.Arayuz
     {
         void Tik();
         void Titret(int ms);
+        /// <summary>Arayüz sesi çalar (Ses/SesListesi anahtarı).</summary>
+        void Ses(string ad) { }
+        /// <summary>Kodda üretilen sesi çalar (tek kanal, -1…1).</summary>
+        void SesCal(float[] ornek, int hz) { }
+        void SesSus() { }
         void PanoYaz(string s);
         string PanoOku();
         /// <summary>Yerel kayıt (gizli olmayan küçük değerler).</summary>
@@ -128,6 +135,7 @@ namespace SonCephe.Web.Arayuz
         public void Guncelle(double sn)
         {
             Zaman += sn; saniye += sn; if (saniye >= 1) { saniye %= 1; for (int i = L.Count - 1; i >= 0; i--) if (i < L.Count) L[i].Saniye(); }
+            for (int i = L.Count - 1; i >= 0; i--) if (i < L.Count) L[i].Kare(sn);
             for (int i = 0; i < L.Count; i++)
             {
                 var e = L[i]; if (!e.kirli || Ortulu(i)) continue; e.kirli = false;
