@@ -3,7 +3,7 @@
 import os, re
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "SonCephe", "Art")
 L = {"NamluAlevi": {}, "MermiIzi": {}, "DesenEfekti": {f"_A{i}": f"Web/Desen/Efekt_Atlas{i}.png" for i in range(4)}, "Duman": {"_BaseMap": "Web/Efekt/Sis_Bulut.png"},
-     "Kelebek": {"_BaseMap": "Web/Desen/Kelebek.png"}, "Yangin": {}, "Serit": {}, "FuzeIzi": {}}
+     "Kelebek": {"_BaseMap": "Web/Desen/Kelebek.png"}, "Yangin": {}, "Serit": {}, "FuzeIzi": {}, "SandikIsigi": {}, "YardimDumani": {"_BaseMap": "Web/Efekt/Sis_Bulut.png"}}
 def guid(y): return re.search(r"guid: (\w{32})", open(os.path.join(KOK, y + ".meta")).read()).group(1)
 sablon = open(os.path.join(KOK, "Web/Malzeme/Silah_Desen.mat")).read()
 for ad, doku in L.items():
@@ -14,4 +14,6 @@ for ad, doku in L.items():
     s = re.sub(r"    m_Floats:\n(    - .*\n)+", "    m_Floats: []\n", s); s = re.sub(r"    m_Colors:\n(    - .*\n)+", "    m_Colors: []\n", s)
     s = s.replace("m_LightmapFlags: 4", "m_LightmapFlags: 0").replace("m_EnableInstancingVariants: 1", "m_EnableInstancingVariants: 0")
     open(os.path.join(KOK, "Web/Efekt", ad + ".mat"), "w").write(s)
-print(len(L), "malzeme")
+s = sablon.replace("m_Name: Silah_Desen", "m_Name: SandikUzak"); s = re.sub(r"m_Shader: \{.*?\}", "m_Shader: {fileID: 4800000, guid: %s, type: 3}" % guid("Shaders/SC_WebLit.shader"), s)
+s = s.replace("- _Metallic: 0\n", "- _Metallic: 0.15\n").replace("- _Smoothness: 0.5\n", "- _Smoothness: 0.28\n"); open(os.path.join(KOK, "Web/Efekt/SandikUzak.mat"), "w").write(s)   # sandik.js: köşe renkli, puruz .72, metal .15
+print(len(L) + 1, "malzeme")

@@ -68,6 +68,8 @@ namespace SonCephe.Web.Silah
             if (h >= '1' && h <= '9') { string a = esya + "." + h; return s_D.ContainsKey(a) ? a : ""; }
             return s_DH.TryGetValue(h, out var d) ? d : "";
         }
+        /// <summary>Tek harften desen (yere bırakılan silah; desen.js harfDesen); desensizse "".</summary>
+        public static string HarfDeseni(string harf, string esya) => HarfId(Harf(harf, 0), esya);
         /// <summary>Koda göre silahın deseni; desensizse "".</summary>
         public static string Silah(string kod, string silah) => s_Yer.TryGetValue(silah, out int y) ? HarfId(Harf(kod, y), silah) : "";
         public static string BicakDeseni(string kod) => HarfId(Harf(kod, 11), "Bicak");
