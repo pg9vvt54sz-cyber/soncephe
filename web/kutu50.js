@@ -3,7 +3,7 @@
 import * as THREE from './lib/three.module.js';
 import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 import { EFEKT } from './efekt50veri.js';
-import { glif } from './efekt50.js';
+import { glif } from './efekt50.js'; import { KelebekSuru, halka } from './kelebek.js';
 import { malzeme, renkler } from './desen.js';
 import { Ucg, kristal, kutle, maske, yaka, ucusan, cingirak, tohum, ekMalzeme, BUZ_A, BUZ_K, BUZ_M, SOY } from './desenek50.js';
 
@@ -125,5 +125,10 @@ let sonIs = -1; export function kutuHazirla(id, t) { if (!EFEKT[id] || (GEO.has(
 const DOK = new Set(), VM = d => ekMalzeme(['buz', 'cam', 'kutup', 'kati'][d - 2], .12);
 // id: efekt kimliği → { g: grup, kare(t) }; kare her çağrıda bütün parçaları baştan yerleştirir
 export function kutuYap(id, golge = true) { const E = EFEKT[id]; if (!E) return null; const { P, ust, mil, eks } = geoYap(id), kok = new THREE.Group(), G = new THREE.Group(), B = { g: new THREE.Group(), k: new THREE.Group(), e: new THREE.Group() }, km = malzeme(DM, id, SINIR, 'kutu'); km.side = THREE.DoubleSide; for (const [b, d, g] of P) { const o = new THREE.Mesh(g, d > 1 ? VM(d) : d ? km : SM); o.castShadow = golge && (d < 2 || d === 5); if (d > 1 && d < 5) o.renderOrder = 2 + (d === 3); o.receiveShadow = true; B[b].add(o); } G.add(B.g, B.k, B.e); const [ag, am] = amblem(id), a = new THREE.Mesh(ag, am); a.castShadow = golge; kok.add(G, a); const f = KUTU_HAR[E.a];
-  const kare = t => { if (t !== null) U.value = t % 3600; /* null: boşalan kutu yere iner, durur, amblemi söner */ G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); G.scale.setScalar(1); B.k.position.set(...(mil || [0, 0, 0])); B.k.rotation.set(0, 0, 0); B.k.scale.setScalar(1); B.e.position.set(0, 0, 0); B.e.rotation.set(0, 0, 0); B.e.scale.setScalar(1); if (!(a.visible = t !== null)) return; a.position.set(0, ust + .36, 0); a.rotation.set(0, 0, 0); a.scale.setScalar(1); f(t, G, B.k, B.e, a, eks); }; kare(0); return { g: kok, kare, id }; }
-export const kutuBirak = () => { for (const { P } of GEO.values()) for (const [, , g] of P) g.dispose(); GEO.clear(); for (const [g, m] of AMB.values()) { g.dispose(); m.dispose(); } AMB.clear(); };
+  const kare = t => { if (t !== null) U.value = t % 3600; /* null: boşalan kutu yere iner, durur, amblemi söner */ G.position.set(0, 0, 0); G.rotation.set(0, 0, 0); G.scale.setScalar(1); B.k.position.set(...(mil || [0, 0, 0])); B.k.rotation.set(0, 0, 0); B.k.scale.setScalar(1); B.e.position.set(0, 0, 0); B.e.rotation.set(0, 0, 0); B.e.scale.setScalar(1); if (!(a.visible = t !== null)) return; a.position.set(0, ust + .36, 0); a.rotation.set(0, 0, 0); a.scale.setScalar(1); f(t, G, B.k, B.e, a, eks); }; kare(0); return RPK[id] ? rpKutu(id, RPK[id], kok, G, a, kare, golge) : { g: kok, kare, id }; }
+// tasarım görselindeki kristal kelebekli pembe sandık (RP Sezon 01): gerçek model yüklenince yedek gövdenin yerine geçer; üstünde büyük, çevresinde küçük kelebekler uçar
+const RPK = { 'M416.6': 'sandik_kelebek' }, RPL = new Set();
+function rpKutu(id, ad, kok, G, a, kare, golge) { const S = new KelebekSuru(7), K = new THREE.Group(); K.visible = false; S.m.matrixAutoUpdate = true; kok.add(K, S.m); RPL.add(S); let hz = false, son = 0; const yer = t => { if (t === null) { S.m.visible = false; K.position.y = 0; K.rotation.set(0, 0, 0); return; } S.m.visible = true; K.position.y = .05 + .035 * Math.sin(t * 1.8); K.rotation.y = .05 * Math.sin(t * .9); halka(S, t % 3600, .78, .72, .085); S.koy(0, 0, 1.24 + .06 * Math.sin(t * 1.6), 0, .27, t * .5, 0, 5.5, 1); S.yaz(); };
+  import('./rpmodel.js').then(async R => { const { g } = await R.rpModel(ad), m = new THREE.Mesh(g, R.rpMalzeme('', { doku: ad })); m.castShadow = golge; m.receiveShadow = true; K.add(m); K.visible = true; G.visible = a.visible = false; hz = true; yer(son); }).catch(e => console.warn('rp sandık', e.message));
+  return { g: kok, id, kare(t) { son = t; if (!hz) kare(t); a.visible = false; yer(t); }, birak() { S.birak(); RPL.delete(S); } }; }
+export const kutuBirak = () => { for (const { P } of GEO.values()) for (const [, , g] of P) g.dispose(); GEO.clear(); for (const [g, m] of AMB.values()) { g.dispose(); m.dispose(); } AMB.clear(); for (const S of RPL) S.birak(); RPL.clear(); };

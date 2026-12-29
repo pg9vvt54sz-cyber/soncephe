@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { cerGor } from './kademe.js';
 import { DESEN2, EF0, ciz2 } from './desen2.js';
-import { DESEN3, OZEL, ciz3 } from './desen50.js'; import { ekTak, EK_U } from './desenek50.js';
+import { DESEN3, OZEL, ciz3 } from './desen50.js'; import { ekTak, EK_U, rpSilahBirak } from './desenek50.js';
 import { EFEKT } from './efekt50veri.js';
 import { glifYol } from './efekt50.js';
 import { sisModel } from './sis.js';
@@ -13,10 +13,11 @@ import { BICAK, bicakTur, bicakModel } from './bicak.js';
 import { eldivenGiy } from './eldiven.js';
 // önizleme resimleri: eşya başına tek sayfa resmi (img/desen/t_<ad>.webp), her desen bir göz. Az dosya, az istek; tarayıcı önizlemesindeki dosya sınırına takılmaz.
 const SUT = 6, goz = (dosya, i, n, cls = '') => { const st = Math.ceil(n / SUT); return `<i class="dsR ${cls}" style="background-image:url(img/desen/${dosya}.webp);background-size:${SUT * 100}% ${st * 100}%;background-position:${(i % SUT) / (SUT - 1) * 100}% ${st > 1 ? (i / SUT | 0) / (st - 1) * 100 : 0}%"></i>`; };
-export const desenResim = (ad, id) => { if (DESEN3[id]) return goz(DESEN3[id].g === 'Bicak' ? 'y_' + ad : 'y', DESEN3[id].g === 'Bicak' ? DESEN3[id].k - 1 : YENI.indexOf(id), DESEN3[id].g === 'Bicak' ? 6 : YENI.length + 2); if (ad === 'Bomba' || ad === 'Sis') return goz('y', YENI.length + (ad === 'Sis' ? 1 : 0), YENI.length + 2); const i = id ? DSIRA.indexOf(id) + 1 : 0; return goz('t_' + ad, i, DSIRA.length + 1); };
+const RPR = { 'M416.6': 'm416_ikon' }, RPS = `url(img/rp/kelebek_tam.webp) 74% 50%/auto 86% no-repeat,url(img/rp/kelebek_tam.webp) 18% 20%/auto 44% no-repeat,url(img/rp/kelebek_tam.webp) 45% 90%/auto 34% no-repeat,linear-gradient(100deg,#7a1f58,#e65cae 26%,#ffd3ea 44%,#f58ac6 58%,#c2368c 80%,#5c1546)`; // RP desenlerinin resmi kendi dosyasında durur, ortak resim sayfasının sırası değişmez
+export const desenResim = (ad, id) => { if (RPR[id]) return `<i class="dsR" style="background-image:url(img/rp/${RPR[id]}.webp);background-size:contain;background-position:50% 50%"></i>`; if (DESEN3[id]) return goz(DESEN3[id].g === 'Bicak' ? 'y_' + ad : 'y', DESEN3[id].g === 'Bicak' ? DESEN3[id].k - 1 : YENI.indexOf(id), DESEN3[id].g === 'Bicak' ? 6 : YENI.length + 2); if (ad === 'Bomba' || ad === 'Sis') return goz('y', YENI.length + (ad === 'Sis' ? 1 : 0), YENI.length + 2); const i = id ? DSIRA.indexOf(id) + 1 : 0; return goz('t_' + ad, i, DSIRA.length + 1); };
 export const kasaResim = id => goz('t_kasa', id ? KSIRA.indexOf(id) + 1 : 0, KSIRA.length + 1, 'kasaR'), eldivenResim = id => goz('t_eldiven', id ? ESIRA.indexOf(id) + 1 : 0, ESIRA.length + 1, 'eldR');
-const YENI = Object.keys(DESEN3).filter(id => DESEN3[id].g !== 'Bicak'), SERY = [...Object.keys(DESEN3), ...Object.keys(EFEKT).filter(id => id.startsWith('a.'))]; // yeni desenlerin resim sırası (img/desen/y.webp, y_serit.webp)
-export const seritZemin = id => { const j = SERY.indexOf(id); if (j >= 0) return `url(img/desen/y_serit.webp) 0 ${j / (SERY.length - 1) * 100}%/100% ${SERY.length * 100}%`; const i = DSIRA.indexOf(id), n = DSIRA.length; return i < 0 ? 'none' : `url(img/desen/t_serit.webp) 0 ${i / (n - 1) * 100}%/100% ${n * 100}%`; };
+const YENI = Object.keys(DESEN3).filter(id => DESEN3[id].g !== 'Bicak' && !RPR[id]), SERY = [...Object.keys(DESEN3).filter(id => !RPR[id]), ...Object.keys(EFEKT).filter(id => id.startsWith('a.'))]; // yeni desenlerin resim sırası (img/desen/y.webp, y_serit.webp)
+export const seritZemin = id => { if (RPR[id]) return RPS; const j = SERY.indexOf(id); if (j >= 0) return `url(img/desen/y_serit.webp) 0 ${j / (SERY.length - 1) * 100}%/100% ${SERY.length * 100}%`; const i = DSIRA.indexOf(id), n = DSIRA.length; return i < 0 ? 'none' : `url(img/desen/t_serit.webp) 0 ${i / (n - 1) * 100}%/100% ${n * 100}%`; };
 export const SIRA = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61', 'AUG', 'Groza', 'AWM', 'M249', 'Uzi', 'UMP', 'Kar98', 'M24'];
 // kodda silahın yeri: ilk 8 silah 0-7, sandık 8, çerçeve 9, bıçak 10-11, eldiven 12, sonradan gelen silahlar 13-20, el bombası 21, sis bombası 22 (eski sürümler kodun başını aynen okur)
 export const dsYer = ad => { const i = SIRA.indexOf(ad); return i < 8 ? i : i + 5; }, YER = []; SIRA.forEach(g => { YER[dsYer(g)] = g; }); YER[11] = 'Bicak'; YER[21] = 'Bomba'; YER[22] = 'Sis';
@@ -51,11 +52,12 @@ export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? (EFEKT[id] ? Object.keys(
 // eşyaya göre desen listesi: önce yalnız o eşyanın kendi desenleri, ardından ortak desenler
 export const desenListe = ad => [...(OZEL[ad] || []).map(id => [id, DESEN[id]]), ...(ad === 'Bomba' || ad === 'Sis' ? [] : Object.entries(DESEN))], uygunMu = (ad, id) => !!DESEN[id] && (!DESEN[id].g || DESEN[id].g === ad);
 const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { e: 'elmas', t: 'tac', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
-export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane'], sartYazi = s => s.sn ? `${NADIR[s.sn]} · şans sandığından çıkar` : 'Herkese açık';
+export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane'], sartYazi = s => s.rp ? `RP Sezon 01 · ${s.rp}. seviye ödülü` : s.sn ? `${NADIR[s.sn]} · şans sandığından çıkar` : 'Herkese açık';
 // hk: bu hesabın şans sandığından çıkan ya da yöneticinin gönderdiği eşyaları (sunucu/sans.js, yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
 for (const [h, T] of [['d', DESEN], ['k', KASA], ['b', BICAK], ['e', ELDIVEN]]) for (const id in T) T[id].sart = { ...T[id].sart, hk: h + '.' + id };
+for (const id in DESEN3) if (DESEN3[id].sart.rp) DESEN3[id].sart = { ...DESEN3[id].sart, hk: 'o.' + id };
 export const kilitliMi = s => !!s.sn;
-export const acikMi = (s, p, oz) => !s.sn || !!oz || !!p?.hk?.includes(s.hk) || !window.SC_VPS; // sunucusuz (tek başına) sürümde sandık yoktur, hepsi açıktır
+export const acikMi = (s, p, oz) => !s.sn || (!!oz && !s.rp) || !!p?.hk?.includes(s.hk) || !window.SC_VPS; // sunucusuz (tek başına) sürümde sandık yoktur, hepsi açıktır
 // kısa kod ↔ seçim
 export function kodla(p, oz) { let s = '', son = ''; const bir = g => { const id = p.sd?.[g], d = uygunMu(g, id) && DESEN[id]; return d && acikMi(d.sart, p, oz) ? d.k : '-'; }; SIRA.forEach((g, i) => { const c = bir(g); if (i < 8) s += c; else son += c; }); const k = KASA[p.sk]; return s + (k && acikMi(k.sart, p, oz) ? k.k : '-') + (CK[cerGor(p).split('.')[0]] || '-') + bicakKod(p, oz) + son + bir('Bomba') + bir('Sis') + '--'; }
 function bicakKod(p, oz) { const b = BICAK[p.bm], d = uygunMu('Bicak', p.sd?.Bicak) && DESEN[p.sd.Bicak], e = ELDIVEN[p.ed]; return (b && p.bm !== 'komando' && acikMi(b.sart, p, oz) ? b.k : '-') + (d && acikMi(d.sart, p, oz) ? d.k : '-') + (e && acikMi(e.sart, p, oz) ? e.k : '-'); }
@@ -190,7 +192,7 @@ const BOS = {}; function bombaPisir(sis) { const ad = sis ? '_sis' : '_bomba'; i
 export function bombaUygula(w, ds, sis = false) { const h = w && (sis ? w.userData.sm || w : w), id = bombaDesen(ds, sis); if (!h || (h.userData._ds || '') === id) return; h.userData._ds = id; const S = id ? bombaPisir(sis) : null, sm = w.userData.sm; const gez = o => { if (o !== h && o === sm) return; if (o.isMesh) { if (!id) { if (o.userData.dsM) o.material = o.userData.dsM; } else { const a = PIS.get(o.geometry.attributes.position); if (a && !(sis && o.geometry.parameters?.radiusTop < .02)) { if (!o.geometry.attributes.dsp) o.geometry.setAttribute('dsp', a); o.userData.dsM ||= o.material; o.material = malzeme(o.userData.dsM, id, S, 'bmb'); } } } for (const c of o.children) gez(c); }; gez(h); }
 export function benimKur(ds) { for (let i = 0; i < 23; i++) { const id = dsId(ds, i); if (id && DESEN[id]) BENIM.add(id); } }
 // maç bitti: yalnız başkalarının taşıdığı desenlerin dokusu (≈2,7 MB/desen) ve malzemesi ekran kartından silinir
-export function desenBirak() { for (const [id, t] of DOKU) { if (BENIM.has(id)) continue; t.dispose(); DOKU.delete(id); for (const [k, m] of MAL) if (k.startsWith(id, 36)) { m.dispose(); MAL.delete(k); } } }
+export function desenBirak() { for (const [id, t] of DOKU) { if (BENIM.has(id)) continue; t.dispose(); DOKU.delete(id); for (const [k, m] of MAL) if (k.startsWith(id, 36)) { m.dispose(); MAL.delete(k); } } rpSilahBirak(id => BENIM.has(id)); }
 // maça girerken görülecek desenlerin dokusu önceden çizilir: ilk karşılaşmada takılma olmaz
 export function hazirla(dsL) { const S = new Set(); for (const ds of dsL) for (let i = 0; i < 23; i++) { const id = dsId(ds, i); if (id && DESEN[id] && !DOKU.has(id)) S.add(id); } const L = [...S]; const ilk = L[0], bir = () => { const id = L.shift(); if (!id) { if (ilk && N.ASSETS?.M416 && DESEN[ilk]) { const w = N.normalized('M416'); uygula(w, 'M416', ilk); N.renderer.compile(w, N.camera, N.scene); } return; } const t = doku(id); N.renderer?.initTexture(t); setTimeout(bir, 60); }; if (L.length) setTimeout(bir, 30); }
 export const renkler = id => bilgi(id)?.c || ['#c9d2da', '#1a1f24'], efektVar = id => !!EFEKT[id];

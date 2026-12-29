@@ -1,0 +1,35 @@
+/* RP Sezon 01 · Kelebek Kraliçesi öldürme bildirimi: soldan süzülür, önünde kristal kelebekler uçar. Kelebek: img/rp/kelebek.webp (sol kanat 180, gövde 60; boy 264) */
+.klb{position:absolute;display:block;width:1.36em;height:1em;pointer-events:none;perspective:3em;filter:drop-shadow(0 0 .12em rgba(255,92,176,.85))}
+.klb i,.klb b{position:absolute;top:0;height:100%;background:url(img/rp/kelebek.webp) 0 0/.909em 100% no-repeat}
+.klb i{left:0;width:.682em;transform-origin:100% 50%;animation:klK .34s ease-in-out infinite alternate}
+.klb i+i{left:.682em;transform-origin:50% 50%;animation-name:klS}
+.klb b{left:.568em;width:.227em;background-position:100% 0}
+@keyframes klK{from{transform:rotateY(8deg)}to{transform:rotateY(66deg)}}
+@keyframes klS{from{transform:translateX(-50%) rotateY(-8deg) translateX(50%) scaleX(-1)}to{transform:translateX(-50%) rotateY(-66deg) translateX(50%) scaleX(-1)}}
+/* satır şeridi */
+.feed .srt.ds-M416-6{overflow:visible;-webkit-clip-path:none;clip-path:none;background:none;height:29px;padding:0 34px 0 40px;animation:kbG .7s cubic-bezier(.14,.9,.22,1) both,srC .42s cubic-bezier(.6,0,.9,.4) 2.62s forwards}
+@keyframes kbG{from{transform:translateX(-125%)}to{transform:none}}
+.srt.ds-M416-6::before{display:none}
+.srt.ds-M416-6 .srZ{left:14px;right:0;opacity:1;animation:none;border:solid #e8b49a;border-width:1.5px 0;-webkit-mask:none;mask:none;-webkit-clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,9px 100%);clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,9px 100%);background:linear-gradient(100deg,#7c1c58 0,#c43a8c 26%,#e86ab4 40%,#ffe3f1 47%,#ffe3f1 49%,#e86ab4 56%,#b83080 76%,#741a52 100%);background-size:200% 100%;animation:kbZ 2.8s ease-out both}
+@keyframes kbZ{from{background-position:100% 0}to{background-position:0 0}}
+.srt.ds-M416-6>b{color:#fff;text-shadow:0 1px 2px #5a0f3e,0 0 4px #5a0f3e,0 0 7px rgba(90,15,62,.9)}.srt.ds-M416-6.ben .srA,.srt.ds-M416-6.bana .srO{color:#fff3b8}
+.srt.ds-M416-6 .srS{height:29px;background:linear-gradient(180deg,rgba(74,12,56,.82),rgba(120,28,88,.62));box-shadow:0 0 0 1px #f3c7ae inset}.srt.ds-M416-6 .srS .dsR{height:29px}
+.srt.ds-M416-6::after{display:none}.srt.ds-M416-6 .srP,#srB.ds-M416-6 .srP{display:none}
+.srt>.klb,#srB>.klb{position:absolute;z-index:3}
+.srt .k1{font-size:31px;left:-4px;top:-3px;animation:kbU1 .9s cubic-bezier(.2,.8,.3,1) both}.srt .k2{font-size:15px;right:6px;top:-9px;animation:kbU2 2.9s .15s ease-out both}.srt .k3{font-size:12px;right:46px;bottom:-7px;animation:kbU3 2.9s .3s ease-out both}
+@keyframes kbU1{0%{transform:translate(190px,-16px) rotate(26deg)}55%{transform:translate(60px,9px) rotate(-10deg)}100%{transform:rotate(-14deg)}}
+@keyframes kbU2{0%{transform:translate(-150px,14px) rotate(30deg);opacity:0}12%{opacity:1}45%{transform:translate(10px,-6px) rotate(8deg)}100%{transform:translate(74px,-30px) rotate(24deg);opacity:0}}
+@keyframes kbU3{0%{transform:translate(-190px,-12px) rotate(-20deg);opacity:0}14%{opacity:1}50%{transform:translate(6px,4px) rotate(-6deg)}100%{transform:translate(96px,16px) rotate(20deg);opacity:0}}
+/* kendi öldürmende büyük bildirim */
+#srB.ds-M416-6{height:54px;padding:0 44px 0 66px;gap:12px;overflow:visible;background:none;-webkit-clip-path:none;clip-path:none}
+#srB.on.ds-M416-6{animation:kbB .85s cubic-bezier(.14,.92,.22,1) both,sbC .4s cubic-bezier(.6,0,.9,.4) 2.26s forwards}
+@keyframes kbB{from{transform:translateX(calc(-50% - 78vw))}to{transform:translateX(-50%)}}
+#srB.ds-M416-6::before{display:none}
+#srB.ds-M416-6 .srZ{left:22px;right:0;top:3px;bottom:3px;opacity:1;-webkit-mask:none;mask:none;-webkit-clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,16px 100%);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,16px 100%);border:solid #ecb89c;border-width:2px 0;background:linear-gradient(100deg,#5a1242 0,#a82a76 22%,#dc58a6 40%,#fff0f8 48%,#fff0f8 50%,#dc58a6 58%,#a82a76 78%,#520f3c 100%);background-size:220% 100%;animation:kbZ 2.4s ease-out both}
+#srB.ds-M416-6::after{left:34px;right:10px;bottom:0;background:linear-gradient(90deg,transparent,#ffc9ae 20%,#fff 50%,#ffc9ae 80%,transparent);box-shadow:0 0 12px #ff5cb0}
+#srB.ds-M416-6 .srS .dsR{height:46px;width:104px;filter:drop-shadow(0 2px 3px rgba(74,10,52,.9))}
+#srB.ds-M416-6 div b{color:#fff;text-shadow:0 1px 2px #5a0f3e,0 0 5px #5a0f3e,0 0 12px #8a1f62}#srB.ds-M416-6 div small{color:#fff;text-shadow:0 1px 2px #5a0f3e,0 0 5px #5a0f3e}
+#srB.ds-M416-6 em{color:#fff;-webkit-text-stroke:1px #e8a488;text-shadow:0 2px 3px #6a1448,0 0 14px #ff5cb0}
+#srB .k1{font-size:58px;left:-12px;top:-4px;animation:kbU1 1.05s cubic-bezier(.2,.8,.3,1) both}#srB .k2{font-size:24px;right:14px;top:-15px;animation:kbU2 2.5s .2s ease-out both}#srB .k3{font-size:18px;right:96px;bottom:-12px;animation:kbU3 2.5s .35s ease-out both}#srB .k4{font-size:16px;right:190px;top:-13px;animation:kbU2 2.4s .5s ease-out both}
+@media (max-height:340px){#srB.ds-M416-6{height:44px}#srB .k1{font-size:48px}#srB.ds-M416-6 .srS .dsR{height:38px;width:88px}}
+@media (prefers-reduced-motion:reduce){.klb,.klb i,.srt.ds-M416-6 .srZ,#srB.ds-M416-6 .srZ{animation:none!important}.srt .k2,.srt .k3,#srB .k2,#srB .k3,#srB .k4{display:none}}

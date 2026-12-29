@@ -112,6 +112,8 @@ altin|Altın|fff8c8 ffc42a c88a10|gold-bar|two-coins|yag|don|gun|two-coins|isn|h
 Uzi.3|Uzaylı İstilası|f0ffd8 6cff2c a24aff|ufo|alien-stare|cek|zum|hlk|alien-stare|hal|ufo|dalga
 UMP.3|Satranç Ustası|fffaf0 e0ac3c 2a2420|chess-knight|chess-pawn|kup|dev|dam|chess-pawn|sek|satranc|basamak
 R870.3|Tiki Totemi|ffe28a ff7a1e 14c0a4|totem-mask|pineapple|dal|tit|sic|pineapple|pat|totem|zipla
-M1911.3|Kâşif Haritası|fff2cc c07c34 1f7f9c|compass|treasure-map|yel|spi|pus|treasure-map|yan|kure|saat`;
+M1911.3|Kâşif Haritası|fff2cc c07c34 1f7f9c|compass|treasure-map|yel|spi|pus|treasure-map|yan|kure|saat
+M416.6|Kelebek Kraliçesi|fff0f8 ff5cb0 e8a488|butterfly|butterfly|yor|gli|hlk|butterfly|isn|sandik|buyu
+`;
 export const EFEKT = Object.fromEntries(SATIR.trim().split('\n').map(s => { const [id, ad, r, em, pc, h, e, z, ip, ih, k, a] = s.split('|'); return [id, { id, ad, c: r.split(' ').map(x => '#' + x), em, pc, h, e, z, ip, ih, k, a }]; }));
 export const GLIFLER = [...new Set(Object.values(EFEKT).flatMap(e => [e.em, e.pc, e.ip]))]; // kullanılan bütün biçimler

@@ -108,5 +108,14 @@ const MAL = {}; export function ekMalzeme(tur, olcek = 1) { const k = tur + olce
 
 const GEO = {}; export function ekGeo(id) { return GEO[id] ||= EK[id]().geo(); }
 // silaha takar ya da çıkarır (desen.js uygula çağırır): aynı desende tek geometri ve tek malzeme bütün silahlarda ortaktır
-export function ekTak(w, id) { const e = w.children.find(c => c.userData.dsEk); if (e) { if (e.userData.dsEk === id) return; e.removeFromParent(); } if (!EK[id]) return; const g = ekGeo(id), m = new THREE.Mesh(g, ekMalzeme(BUZLU[id] === 1 ? 'buz' : BUZLU[id] ? 'kutup' : 'kati')); m.name = 'Desen_ek'; m.userData.dsEk = id; m.castShadow = false; m.receiveShadow = false; m.renderOrder = BUZLU[id] ? 3 : 0; w.add(m); }
+// ---- gerçek modelli desen (RP sezonu): silahın gövde ve şarjör ağlarının geometrisi değişir, düğümler yerinde kalır; tutuş, dürbün, şarjör hareketi ve isabet hesabı aynıdır
+const RPS = { 'M416.6': { M416_Govde: 'm416_kelebek', M416_Sarjor: 'm416_sarjor' } }, RPG = {}, RPB = {}; export const rpSilahMi = id => !!RPS[id];
+export function rpSilahHazir(id) { return RPB[id] ||= import('./rpmodel.js').then(async R => { const A = Object.values(RPS[id]), G = await Promise.all(A.map(a => R.rpModel(a))); return RPG[id] = { g: Object.fromEntries(A.map((a, i) => [a, G[i].g])), m: R.rpMalzeme('silah', { doku: A[0] }), birak: () => A.forEach(R.rpBirak) }; }).catch(e => { delete RPB[id]; throw e; }); }
+export function rpSilahBirak(kalsin) { for (const id in RPG) if (!kalsin(id)) { RPG[id].birak(); delete RPG[id]; delete RPB[id]; } }
+const lodSil = o => { o.userData.lg0 = o.userData.lg1 = o.userData.lgR = undefined; };
+function rpTak(w, id) { const Q = RPG[id], T = RPS[id]; w.traverse(o => { const a = o.isMesh && T[o.name]; if (!a || o.userData.rp0) return; o.userData.rp0 = o.userData.lg0 && o.userData.lg1 === o.geometry ? o.userData.lg0 : o.geometry; o.userData.dsM ||= o.material; lodSil(o); o.geometry = Q.g[a]; o.material = Q.m; }); nisangah(w, 1); }
+// tasarımda silahın üstünde nişangâh yoktur; katlanır gez ve arpacık gizlenir (oyunda nişan zaten takılı nişangâhla alınır)
+const nisangah = (w, gizli) => { w.userData.rpNis = gizli; w.traverse(o => { if (o.name === 'Drb_Kat') o.visible = !gizli && !w.userData.drb; }); };
+function rpCikar(w) { w.traverse(o => { if (!o.userData.rp0) return; o.geometry = o.userData.rp0; o.userData.rp0 = null; o.material = o.userData.dsM; lodSil(o); }); if (w.userData.rpNis) nisangah(w, 0); }
+export function ekTak(w, id) { if (!RPS[id]) rpCikar(w); else if (RPG[id]) rpTak(w, id); else rpSilahHazir(id).then(() => { if (w.userData._ds === id) rpTak(w, id); }).catch(e => console.warn('rp silah', e.message)); const e = w.children.find(c => c.userData.dsEk); if (e) { if (e.userData.dsEk === id) return; e.removeFromParent(); } if (!EK[id]) return; const g = ekGeo(id), m = new THREE.Mesh(g, ekMalzeme(BUZLU[id] === 1 ? 'buz' : BUZLU[id] ? 'kutup' : 'kati')); m.name = 'Desen_ek'; m.userData.dsEk = id; m.castShadow = false; m.receiveShadow = false; m.renderOrder = BUZLU[id] ? 3 : 0; w.add(m); }
 export const ekUcgen = id => ekGeo(id).attributes.position.count / 3;
