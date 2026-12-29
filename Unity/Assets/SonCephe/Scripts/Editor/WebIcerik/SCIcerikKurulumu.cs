@@ -55,7 +55,7 @@ namespace SonCephe.EditorTools
             foreach (var g in AssetDatabase.FindAssets("", new[] { Kok.TrimEnd('/') }))
             {
                 string y = AssetDatabase.GUIDToAssetPath(g);
-                if (y.Length == 0 || AssetDatabase.IsValidFolder(y) || y.EndsWith(".cs") || y.EndsWith(".asmdef") || y.Contains("/Editor/") || y.Contains("/Resources/")) continue;
+                if (y.Length == 0 || AssetDatabase.IsValidFolder(y) || y.EndsWith(".cs") || y.EndsWith(".asmdef") || y.EndsWith(".md") || y.Contains("/Editor/") || y.Contains("/Resources/")) continue;   // .md: lisans notları, oyuna girmez
                 l.Add(y);
             }
             return l.Distinct().ToList();   // alt varlıkları olan dosya birden çok kez döner
@@ -69,7 +69,7 @@ namespace SonCephe.EditorTools
                 if (onbellek.TryGetValue(y, out var l)) return l;
                 var k = new List<string>();
                 foreach (var d in AssetDatabase.GetDependencies(y, false))
-                    if (d != y && !d.EndsWith(".cs") && !d.EndsWith(".dll") && !d.EndsWith(".asmdef") && !d.Contains("/Editor/") && !d.Contains("/Resources/") && (d.StartsWith("Assets/") || d.EndsWith(".shader") || d.EndsWith(".shadergraph"))) k.Add(d);
+                    if (d != y && !d.EndsWith(".cs") && !d.EndsWith(".dll") && !d.EndsWith(".asmdef") && !d.EndsWith(".hlsl") && !d.EndsWith(".cginc") && !d.Contains("/Editor/") && !d.Contains("/Resources/") && (d.StartsWith("Assets/") || d.EndsWith(".shader") || d.EndsWith(".shadergraph"))) k.Add(d);
                 return onbellek[y] = k;
             }
             return PaketPlani.Kur(Kok, Varliklar(), y => { var t = AssetDatabase.GetMainAssetTypeAtPath(y); return t != null ? t.Name : ""; }, Bagimli);
@@ -178,6 +178,11 @@ namespace SonCephe.EditorTools
             if (s.BuildAddressablesWithPlayerBuild != AddressableAssetSettings.PlayerBuildOption.BuildWithPlayer) sorunlar.Add("Addressables: paketler oyuncu derlemesinde üretilmiyor");
             if (s.ActivePlayerDataBuilder == null) sorunlar.Add("Addressables: paket üretici (DataBuilder) yok");
             int eksik = 0; string ilk = "";
+            foreach (var x in plan.girisler)   // açılamayan dosya Addressables'ı "Cannot recognize file type" ile durdurur: nedeni burada söylenir
+            {
+                var t = AssetDatabase.GetMainAssetTypeAtPath(x.yol);
+                if (t == null || t == typeof(DefaultAsset) || t.FullName == "UnityEditor.ShaderInclude") sorunlar.Add(x.yol + ": içe aktarılamadı (türü " + (t == null ? "yok" : t.Name) + "), içerik paketi üretilemez");
+            }
             foreach (var x in plan.girisler)
             {
                 var e = s.FindAssetEntry(AssetDatabase.AssetPathToGUID(x.yol));
