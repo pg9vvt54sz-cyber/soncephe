@@ -37,7 +37,7 @@ namespace SonCephe.Web.Oyun
         public bool Seyirci { get; private set; }
         /// <summary>Lobiye dönülsün (gerekçe yazısı ya da null).</summary>
         public event Action<string> Bitti;
-        HaritaCarpismaKoprusu _kopru; IzleyiciUcagi _izUcak; BeklemeAlani _izAlan; AskerSesleri _asker; bool _kapandi; int _is; readonly Nokta _n = new Nokta();
+        HaritaCarpismaKoprusu _kopru; IzleyiciUcagi _izUcak; BeklemeAlani _izAlan; AskerSesleri _asker; KaleKalkani _kalkan; bool _kapandi = true, _haritaIsi; int _is; readonly Nokta _n = new Nokta();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Baslat() => Aktif = null;
         void Awake() { Aktif = this; }
@@ -55,7 +55,7 @@ namespace SonCephe.Web.Oyun
                 await HaritaKatalog.Yukle(); if (Iptal()) return Vazgecildi; var bilgi = HaritaKatalog.Al(ad); if (bilgi == null) return "Bu harita oyunun bu sürümünde yok: " + ad; adi = bilgi.Ad; string yaz = adi + " yükleniyor…"; Yaz(yaz, .02f); RenkYonetici.Savas(bilgi.Buyuk, bilgi.Gunduz ? 1f : 0f);
                 var ses = SesCalar.Hazirla(); await Task.WhenAll(KarakterKatalog.Yukle(), SilahVeri.Yukle(), EsyaVeri.Yukle(), DesenVeri.Yukle(), TutusVeri.Yukle(), AracYonetici.Hazirla(), UcakAtlayis.Hazirla()); if (Iptal()) return Vazgecildi; if (KarakterKatalog.Hazir == null || !SilahVeri.Hazir || !EsyaVeri.Hazir) return "Oyun verisi açılamadı. Uygulamayı kapatıp yeniden aç."; Yaz(yaz, .08f);
 
-                Vector3? merkez = null; if (b != null) merkez = b.Donus != null ? b.Donus.Konum : b.Arena || b.YerdeDogma ? b.Yerim : (Vector3?)null; harita = await HaritaDunyasi.Yukle(ad, new Ilerleme(o => Yaz(yaz, .08f + o * .5f)), merkez); if (Iptal()) return Vazgecildi; if (harita == null) return adi + " yüklenemedi. İnternetini ve boş yerini denetleyip tekrar dene."; harita.Isik.KameraAyarla(kamera);
+                Vector3? merkez = null; if (b != null) merkez = b.Donus != null ? b.Donus.Konum : b.Arena || b.YerdeDogma ? b.Yerim : (Vector3?)null; _haritaIsi = true; harita = await HaritaDunyasi.Yukle(ad, new Ilerleme(o => Yaz(yaz, .08f + o * .5f)), merkez); if (Iptal()) return Vazgecildi; if (harita == null) return adi + " yüklenemedi. İnternetini ve boş yerini denetleyip tekrar dene."; harita.Isik.KameraAyarla(kamera);
                 _kopru = new HaritaCarpismaKoprusu(harita.Carpisma, harita.Veri); if (BeklemeVeri.Hazir) _kopru.bekleme = new BeklemeDunyasi(_kopru); SavasDunyasi.Aktif = new HaritaSavasKoprusu(harita, _kopru);
 
                 Yaz("Karakterin hazırlanıyor…", .6f); BaslangicYeri(b, out var yer, out float yon); var g = MacGiyimi.Ben(mac, secim, KarakterKatalog.Hazir, MacAyarlari.Acik("hideHelmet")); oyuncu = await YerelOyuncu.Olustur(harita, _kopru, kamera, g, yer, yon, transform, Iptal); if (Iptal()) return Vazgecildi; if (oyuncu == null) return "Karakterin yüklenemedi. Tekrar dene.";
@@ -102,11 +102,11 @@ namespace SonCephe.Web.Oyun
         {
             var h = oyuncu.hareket; arac = AracYonetici.Kur(mac, h, durum, _kopru, _kopru); SavasAraclari.Aktif = new AracSavasKoprusu(arac); savas.Koltuk = Koltuk; savas.Zirhta = Zirhta; var o = savas.oyuncuSavas;
             arac.oyuncuHasar = (n, tur) => o.HasarAl(n, tur); arac.ezilen = Ezilen; arac.silahGorunsun = (no, v) => { if (no < 0) { o.silahGizli = !v; return; } var u = savas.Kisi(no); if (u != null) u.tasiyici.Gizle(!v); }; arac.iyiles = Iyiles; arac.surucu.silahElde = () => o.El == ElIsi.Silah; arac.surucu.doldurmada = () => o.atis.Dolduruyor;
-            if (arac.agir != null) { arac.agir.yalnizFpp = b.Fpp; arac.agir.sirtta = () => o.Sirtta; arac.agir.sirtla = s => o.Kina(s); var K = harita.Veri.L("OBUS_KASA"); if (K.Count > 0) arac.agir.kasaYeri = i => i < K.Count ? HaritaPaketi.Dizi(K[i]) : null; }
+            if (arac.agir != null) { arac.agir.yalnizFpp = b != null && b.Fpp; arac.agir.sirtta = () => o.Sirtta; arac.agir.sirtla = s => o.Kina(s); var K = harita.Veri.L("OBUS_KASA"); if (K.Count > 0) arac.agir.kasaYeri = i => i < K.Count ? HaritaPaketi.Dizi(K[i]) : null; }
             if (mac != null && !Seyirci) { ucak = UcakAtlayis.Kur(mac, h, durum); ucak.FazDegisti += FazDegisti; ucak.UcagaBindi += UcagaBindi; if (ucak.Faz == UcusFazi.Bekleme) DenemeEkle(); } if (Seyirci) IzleyiciKur(b);
             SurusBaglari.Kur(arac, ucak, harita, savas);
             baglar = new HaritaBaglari(harita, _kopru, savas, oyuncu, arac, mac, durum) { AracYakin = () => arac.binilir != null, Saat = IsikSaati }; islem = new MacIslem(savas, arac, ucak, baglar, oyuncu, mac) { EgitimdenCik = () => Bit(null) };
-            savas.OyuncuOldu += Oldum; if (mac != null) { if (b.Harita == "canakkale") _asker = new AskerSesleri(this); var t = o.toplama; var sor = t.Sor; t.Sor = (l, elle) => { if (_deneme.Contains(l.id)) o.Verildi(l, l.adet, elle); else sor(l, elle); }; MacOlaylari(true); }
+            savas.OyuncuOldu += Oldum; if (mac != null) { if (b.Harita == "canakkale") _asker = new AskerSesleri(this); _kalkan = KaleKalkani.Kur(harita, mac, durum); if (_kalkan != null) _kopru.kalkan = _kalkan.hesap; var t = o.toplama; var sor = t.Sor; t.Sor = (l, elle) => { if (_deneme.Contains(l.id)) o.Verildi(l, l.adet, elle); else sor(l, elle); }; MacOlaylari(true); }
         }
         bool Koltuk(int no, int koltuk, out Vector3 yer, out float yon) { yer = default; yon = 0f; var v = arac != null ? arac.Bul(no) : null; if (v == null) return false; AracUzay.Konum(v.d, koltuk, 0, _n); yer = new Vector3(-(float)_n.x, (float)_n.y, (float)_n.z); yon = v.Donus.eulerAngles.y; return true; }
         // taramalı siper tankında şoför ile kapaktaki dışındakiler zırhın içindedir (tarama83.js)
@@ -118,11 +118,11 @@ namespace SonCephe.Web.Oyun
         /// <summary>Kurulanların hepsini kaldırır; harita da boşaltılır. Yarım kurulumda da güvenlidir.</summary>
         public void Kapat()
         {
-            _is++; _kapandi = true; Hazir = false; HudBirak(); if (mac != null) MacOlaylari(false); if (_asker != null) { _asker.Kapat(); _asker = null; } if (egitim != null) { egitim.Kapat(); egitim = null; } if (uzak != null) { uzak.Kapat(); uzak = null; } if (islem != null) { islem.Kapat(); islem = null; } if (baglar != null) { baglar.Kapat(); baglar = null; } IzleyiciBirak();
+            _is++; _kapandi = true; Hazir = false; HudBirak(); if (mac != null) MacOlaylari(false); if (_asker != null) { _asker.Kapat(); _asker = null; } if (_kalkan != null) { _kalkan.Kapat(); _kalkan = null; } if (egitim != null) { egitim.Kapat(); egitim = null; } if (uzak != null) { uzak.Kapat(); uzak = null; } if (islem != null) { islem.Kapat(); islem = null; } if (baglar != null) { baglar.Kapat(); baglar = null; } IzleyiciBirak();
             if (ucak != null) { ucak.FazDegisti -= FazDegisti; ucak.UcagaBindi -= UcagaBindi; ucak.Bitir(); Destroy(ucak.gameObject); ucak = null; } if (savas != null) { savas.OyuncuOldu -= Oldum; savas.Kapat(); savas = null; } if (arac != null) { Destroy(arac.gameObject); arac = null; } if (oyuncu != null) { oyuncu.Kapat(); oyuncu = null; }
-            SavasDunyasi.Aktif = null; SavasAraclari.Aktif = null; if (ReferenceEquals(OyunDurumu.Aktif, durum)) OyunDurumu.Aktif = null; durum = null; _kopru = null; _deneme.Clear(); if (harita != null || HaritaDunyasi.Aktif != null) HaritaDunyasi.Bosalt(); harita = null; mac = null; istemci = null; Seyirci = false; AkisSifirla();
+            SavasDunyasi.Aktif = null; SavasAraclari.Aktif = null; if (ReferenceEquals(OyunDurumu.Aktif, durum)) OyunDurumu.Aktif = null; durum = null; _kopru = null; _deneme.Clear(); if (_haritaIsi) { _haritaIsi = false; HaritaDunyasi.Bosalt(); } /* yarıda kalan yükleme de durur; yoksa harita lobide belirirdi */ harita = null; mac = null; istemci = null; Seyirci = false; AkisSifirla();
         }
-        void OnDestroy() { Kapat(); if (Aktif == this) Aktif = null; if (KareYonetici.Kamera == kamera) KareYonetici.Kamera = null; }
+        void OnDestroy() { if (!_kapandi) Kapat(); if (Aktif == this) Aktif = null; if (KareYonetici.Kamera == kamera) KareYonetici.Kamera = null; }
         internal void Bit(string neden) { var e = Bitti; if (e != null) e(neden); }
     }
 }

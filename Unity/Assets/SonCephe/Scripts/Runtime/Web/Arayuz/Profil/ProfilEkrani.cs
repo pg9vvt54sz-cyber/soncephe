@@ -17,7 +17,7 @@ namespace SonCephe.Web.Arayuz
         static readonly HashSet<string> AracVar = new HashSet<string> { "Uaz", "UazKabak", "UazUzay", "Toros", "TorosAlev", "TorosBuz", "TorosAy", "TorosGalaksi", "UstuAcikBuz", "Hatchback", "HiperAraba", "HiperAltin", "HiperLav", "HiperNeon", "UstuAcikGun", "SporAraba", "Taksi", "TaksiKlasik", "TaksiSpor", "TaksiLuks", "Motosiklet", "MotoSpor", "MotoKafe", "MotoKros", "ZirhliArac", "TankCol", "TankKutup", "TankKizil" };
         static readonly string[] Siniflar = { "sedan", "jip", "spor", "taksi", "motor", "zirh" }, YerS = { "Sol üst", "Sol alt", "Sağ alt", "Sağ üst" }, YerA = { "Ön", "Alt rampa", "Üst rampa" };
         public override Konu Konular => Konu.Hesap | Konu.Arkadas | Konu.Rutbe;
-        HesapYonetimi yonet; IGarajSahne S3 => O.Uygulama.Garaj; Dolap D => O.Dolap; Profil P => A.Profil; bool Bagli => A.Baglanti.Bagli;
+        HesapYonetimi yonet; IGarajSahne S3 => O.Garaj; Dolap D => O.Dolap; Profil P => A.Profil; bool Bagli => A.Baglanti.Bagli;
         int Kd => baska != null ? baska.Kademe : P.Kademe; string Ad => baska != null ? baska.Ad : P.Ad; int Sv => Math.Max(1, baska != null ? baska.Seviye : P.Seviye); string Gid => baska != null ? baska.Gid : O.Ben;
         string HamS(string k) => baska != null ? baska.Ham.TryGetValue(k, out var v) ? v as string ?? "" : "" : P.Metin(k);
         /// <summary>Seçili profil arka planı; hakkı yoksa boş (başkasınınkini sunucu denetler).</summary>

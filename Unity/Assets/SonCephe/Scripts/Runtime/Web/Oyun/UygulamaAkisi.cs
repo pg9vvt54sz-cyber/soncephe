@@ -66,7 +66,11 @@ namespace SonCephe.Web.Oyun
         public AgIstemci Istemci => _ag != null ? _ag.Istemci : null; public string Neden => _ag != null ? _ag.Neden : ""; public string Adres => _ag != null ? _ag.Adres : ""; public bool Gelistirme => AgAyar.Gelistirme; public void AdresYaz(string adres) { if (_ag != null) _ag.AdresYaz(adres); }
         public event Action IstemciDegisti; public string Surum => Application.version; public IPaketler Paketler => _paket; public ILobiSahne Sahne { get; set; } public IOnizleme Onizleme { get; set; } public IVitrinSahne Vitrin { get; set; } public IGarajSahne Garaj { get; set; }
         public int EnFps { get { int en = 60; var L = GraphicsManager.FpsOptions(); foreach (var f in L) if (f > en) en = f; return en; } } public int UygunDuzey => (int)GraphicsManager.Recommended(); public int Jiroskop => !SystemInfo.supportsGyroscope ? 0 : JiroskopVar ? 2 : 1;
+#if ENABLE_INPUT_SYSTEM && SC_INPUT_SYSTEM
         static bool JiroskopVar { get { var j = UnityEngine.InputSystem.Gyroscope.current; return j != null && j.enabled && j.wasUpdatedThisFrame; } }
+#else
+        static bool JiroskopVar => Input.gyro.enabled && Input.gyro.rotationRateUnbiased != Vector3.zero;
+#endif
         /// <summary>Düğme düzeni maçın kendi ekranında düzenlenir; lobide açılacak ekran yoktur.</summary>
         public Action DugmeDuzenle { get { var m = MacArayuzu.Aktif; if (m == null || m.Hud == null || !Makine.Oyunda) return null; return m.Hud.DuzenAc; } }
         public float Pil => SystemInfo.batteryStatus == BatteryStatus.Unknown ? -1f : SystemInfo.batteryLevel; public bool Bilgisayar => !PerfState.Mobile;

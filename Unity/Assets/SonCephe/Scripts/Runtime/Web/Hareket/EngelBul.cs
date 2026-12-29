@@ -18,6 +18,9 @@ namespace SonCephe.Web.Hareket
         public double bas = double.NaN, basY;
     }
 
+    /// <summary>Kutulardan önce denenen engeller (siper kenarı, dikenli tel): dünya bunu da uyguluyorsa sorulur. yok: burada hiçbir engele tırmanılmaz (siperin içi).</summary>
+    public interface IEngelDunyasi { Engel EkEngel(Nokta p, double yaw, double r, double hiz, out bool yok); }
+
     /// <summary>
     /// Engel ölçümü (web/tirman.js). Çarpışma kutuları duvarın yönüne göre kesit olarak okunur: eşik, tavan, kalınlık ve ardındaki boş yer.
     /// Geçişin sonunda ayakta duracak boş yer yoksa hareket hiç başlamaz.
@@ -155,7 +158,7 @@ namespace SonCephe.Web.Hareket
         /// <summary>game.js aliEngel: ölçüyü tamamlar; yolun üstü (tavan, balkon) açık değilse null.</summary>
         public Engel Ali(Nokta P, double yaw, double hiz, double r)
         {
-            var o = Bul(P, yaw, r, Math.Max(hiz, 3), .42);
+            Engel o = null; if (C is IEngelDunyasi ek) { o = ek.EkEngel(P, yaw, r, Math.Max(hiz, 3), out bool yok); if (yok) return null; } if (o == null) o = Bul(P, yaw, r, Math.Max(hiz, 3), .42);
             if (o == null) return null;
             double nx = -Math.Sin(o.yaw), nz = -Math.Cos(o.yaw);
             o.yuz = o.tip == EngelTipi.Tirman ? o.d1 - .1 : 2 * o.d1 - o.uc;

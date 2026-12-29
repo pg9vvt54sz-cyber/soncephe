@@ -21,7 +21,7 @@ namespace SonCephe.Web.Oyun
     public struct IslemCubugu { public string yazi; public float gecen, sure; public bool Acik => sure > 0; }
     public struct OldurmeSatiri { public string olduren, olen, silah, desen; /// <summary>tur: mermi, patlama, arac, bicak… (mac.js 'ol' iletisi) · ulke: iki harfli kod · sayi: benim toplam öldürmem.</summary>
         public string tur, oldurenUlke, olenUlke; public int sayi; public bool kafadan, bayiltma, benOldurdum, benOldum, takimdan; public int metre; }
-    public struct IsabetBilgisi { public float hasar; public bool kafadan, oldurdu, bayiltti; public Vector3 konum; }
+    public struct IsabetBilgisi { public float hasar; public bool kafadan, oldurdu, bayiltti; public Vector3 konum; /* öldüren desenin rengi (işaretin ışıması); saydamsa yok */ public Color32 renk; }
     public struct SesIzi { public string tur; public Vector3 konum; public float siddet; }
     public sealed class AracGostergesi
     {
