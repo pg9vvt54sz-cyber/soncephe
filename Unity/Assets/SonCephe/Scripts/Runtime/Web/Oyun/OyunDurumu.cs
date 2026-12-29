@@ -77,6 +77,8 @@ namespace SonCephe.Web.Oyun
         /// <summary>Nişangâhın altında düşman var.</summary>
         public bool dusmanUstunde; public float hedefUzaklik;
         public IslemCubugu islem;
+        /// <summary>Ateşkes sayacı (web/ates145.js): kalan sn, 0 yok · herkes: "ATEŞKES · Kimse kimseyi vuramaz · silahını topla", değilse "KORUMA · Şimdilik vurulmazsın, sen de vuramazsın".</summary>
+        public float ateskesSn; public bool ateskesHerkes;
         public readonly AracGostergesi arac = new AracGostergesi(); public AtlayisGostergesi atlayis; public BolgeGostergesi bolge;
         public int sagKalan, oldurme; public double sureSn;
         public Vector3 konum; public float yon;
