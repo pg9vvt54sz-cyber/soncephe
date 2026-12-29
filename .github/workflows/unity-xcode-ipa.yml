@@ -43,7 +43,7 @@ jobs:
         run: |
           test -s Unity/Tools/Derleme/ipa_olustur.sh
           grep -q '^m_EditorVersion: 6000\.3\.31f1$' Unity/ProjectSettings/ProjectVersion.txt
-          docker manifest inspect unityci/editor:ubuntu-6000.3.31f1-ios-3 >/dev/null
+          docker manifest inspect unityci/editor:ubuntu-6000.3.31f1-ios-4.0.0 >/dev/null
           git rev-parse HEAD > revision.txt
       - uses: game-ci/unity-builder@v4
         env:
@@ -53,7 +53,7 @@ jobs:
         with:
           projectPath: Unity
           unityVersion: 6000.3.31f1
-          customImage: unityci/editor:ubuntu-6000.3.31f1-ios-3
+          customImage: unityci/editor:ubuntu-6000.3.31f1-ios-4.0.0
           targetPlatform: iOS
           buildMethod: SonCephe.EditorTools.SCBuild.CI
           customParameters: -scTarget iOS
