@@ -80,6 +80,8 @@ namespace SonCephe.Web.Arayuz
     {
         readonly List<Ekran> L = new List<Ekran>(); readonly ICizici ciz; double saniye;
         public readonly IArayuzCihaz Cihaz;
+        /// <summary>Ekranların paylaştığı oturum (bkz. Oturum); çekirdek içine bakmaz.</summary>
+        public object Baglam;
         public float En { get; private set; } = 844; public float Boy { get; private set; } = 390;
         /// <summary>Güvenli alan boşlukları: üst, sağ, alt, sol (px).</summary>
         public float GU, GR, GA, GS;

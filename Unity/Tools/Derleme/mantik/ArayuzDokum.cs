@@ -23,8 +23,8 @@ public sealed class Dokum : ICizici
     /// <summary>Resmin dosyası ve boyu: Resources/&lt;ad&gt; ya da Art/Web/&lt;ad&gt;.</summary>
     (string yol, int w, int h) Resim(string ad)
     {
-        if (R.TryGetValue(ad, out var r)) return r;
-        foreach (var k in new[] { "/Assets/SonCephe/Resources/", "/Assets/SonCephe/Art/Web/" }) foreach (var u in new[] { ".png", ".jpg" }) { var y = kok + k + ad + u; if (File.Exists(y)) { Boy(y, out int w, out int h); return R[ad] = (y, w, h); } }
+        if (R.TryGetValue(ad, out var r)) return r; string y0 = ad; if (ad.StartsWith("yerel:")) y0 = "Arayuz/" + ad.Substring(6);
+        foreach (var k in new[] { "/Assets/SonCephe/Resources/", "/Assets/SonCephe/Art/Web/" }) foreach (var u in new[] { ".png", ".jpg" }) { var y = kok + k + y0 + u; if (File.Exists(y)) { Boy(y, out int w, out int h); return R[ad] = (y, w, h); } }
         eksik.Add(ad); return R[ad] = (null, 0, 0);
     }
     static void Boy(string y, out int w, out int h)
