@@ -9,32 +9,33 @@
 const o = (key, t, ad) => ({ k: [key], t, ad }), UC = 'uc', uc = n => ({ k: ['uc.' + n], t: 'uc', uc: n, ad: n + ' UC', n: n >= 25 ? 3 : n >= 10 ? 2 : 1 });
 // UC ödülleri: tabloda UC yazan her yer 5 UC'dir, aşağıdaki premium seviyeler daha büyüktür. Ücretsiz ve premium satırın toplamı UC_TOPLAM olmak zorundadır (tutmazsa sunucu açılmaz):
 // RP'yi bitiren oyuncu gelecek sezon için 600 UC biriktirmiş olur (kullanıcının isteği)
-const UC_TOPLAM = 600, UC_BUYUK = { 9: 10, 15: 25, 19: 10, 25: 25, 29: 10, 33: 10, 36: 25, 39: 10, 45: 10, 48: 25, 53: 10, 56: 25, 59: 10, 62: 10, 68: 25, 73: 10, 78: 10, 80: 25, 84: 10, 87: 10, 92: 10, 95: 25 };
+const UC_TOPLAM = 600, UC_BUYUK = { 9: 10, 15: 25, 19: 10, 25: 25, 29: 10, 33: 10, 36: 25, 39: 10, 45: 10, 48: 25, 53: 5, 56: 25, 59: 5, 62: 10, 68: 25, 73: 10, 78: 10, 80: 25, 84: 10, 87: 10, 92: 10, 95: 25 };
 const av = (id, ad) => o('v.' + id, 'avatar', ad + ' Avatarı'), bg = (id, ad) => o('g.' + id, 'arka', ad + ' Profil Arka Planı'), un = (id, ad) => o('u.' + id, 'unvan', `"${ad}" Ünvanı`), em = (id, ad) => o('m.' + id, 'emoji', ad + ' Emojisi'), ce = (id, ad) => o('c.' + id, 'cerceve', ad + ' Çerçevesi');
 
-// Ana ödüllerin seviyeleri sabittir (kullanıcının belirlediği yerler): 10, 20, 30, 40, 50, 60, 75, 90, 100
+// Premium satırın ana ödülleri (kullanıcının belirlediği yerler): 10, 30, 40, 50, 60, 75, 90, 100. 20. seviyenin ana ödülü Buz Perisi kullanıcının isteğiyle ücretsiz satırdadır (UCRETSIZ1)
 const ANA1 = {
-  10: { k: ['y.tac.kelebek'], t: 'tac', ad: 'Kristal Kelebek Tacı', n: 4 }, 20: { k: ['y.sac.kelebek'], t: 'sac', ad: 'Kelebek Prenses Saçı', n: 4 },
+  10: { k: ['y.tac.kelebek'], t: 'tac', ad: 'Kristal Kelebek Tacı', n: 4 },
   30: { k: ['y.parasut.kelebek'], t: 'parasut', ad: 'Pembe Kelebek Paraşütü', n: 4 }, 40: { k: ['y.canta.ayi1', 'y.canta.ayi2', 'y.canta.ayi3'], t: 'canta', ad: 'Pembe Kraliçe Oyuncak Ayı Çantası', n: 4 },
   50: { k: ['o.M416.6'], t: 'silah', ad: 'M416 - Kelebek Kraliçesi', n: 5 }, 60: { k: ['j.Dans_Kelebek'], t: 'dans', ad: 'Kelebek Dansı', n: 4 },
   75: { k: ['a.PembeCabrio'], t: 'arac', ad: 'Pembe Kraliçe Cabrio', n: 5 }, 90: { k: ['y.kanat.melek'], t: 'kanat', ad: 'Pembe Melek Kanatları', n: 5 },
   100: { k: ['y.kostum.kralice'], t: 'kiyafet', ad: 'Pembe Kraliçe Kadın Kıyafeti', n: 5 } };
-// Premium satırın ana ödül dışındaki 91 yeri, seviye sırasıyla
-// (139) kullanıcının isteğiyle üç UC kutusunun yerine: sade AKM görünümü (22), pembe kız eldiveni (43), pembe takım (82). Seviyeler telefondaki desen50.js › RP, desen.js › ELDIVEN.kiz ve kiyafet.js › RENK.pembe ile aynıdır
-const AKM1 = { k: ['o.AKM.6'], t: 'desen', ad: 'AKM - Gül Kurusu', n: 2 }, ELD1 = { k: ['e.kiz'], t: 'eldiven', ad: 'Pembe Kız Eldiveni', n: 3 }, TKM1 = { k: ['y.set.pembe'], t: 'giysi', ad: 'Pembe Takım', n: 3 };
+// Premium satırın ana ödül dışındaki 92 yeri, seviye sırasıyla
+// (139, 146) kullanıcının isteğiyle: sade AKM görünümü (22) ve pembe takım (82) ücretsiz satırda, pembe kız eldiveni (43) premium satırda; Buz Perisi kıyafeti (20) ücretsiz satırın ana ödülü. Seviyeler telefondaki desen50.js › RP, desen.js › ELDIVEN.kiz ve kiyafet.js › RENK.pembe ile aynıdır
+const AKM1 = { k: ['o.AKM.6'], t: 'desen', ad: 'AKM - Gül Kurusu', n: 2 }, ELD1 = { k: ['e.kiz'], t: 'eldiven', ad: 'Pembe Kız Eldiveni', n: 3 }, TKM1 = { k: ['y.set.pembe'], t: 'giysi', ad: 'Pembe Takım', n: 3 }, BUZ1 = { k: ['y.kostum.buzperisi'], t: 'kiyafet', ad: 'Buz Perisi Kıyafeti', n: 5, ana: 1 };
 const PREMIUM1 = [
   /* 1-9   */ av('kelebek', 'Kristal Kelebek'), UC, em('kalp', 'Kalp'), UC, UC, UC, bg('gul', 'Gül Kristali'), UC, UC,
   /* 11-19 */ em('kelebek', 'Kelebek'), UC, UC, av('tac', 'Rose Gold Taç'), UC, un('kristal', 'Kristal Kalp'), UC, UC, UC,
-  /* 21-29 */ em('tac', 'Taç'), AKM1, UC, av('ayi', 'Pembe Ayı'), UC, UC, UC, bg('inci', 'İnci Beyazı'), UC,
+  /* 20    */ bg('tomurcuk', 'Pembe Tomurcuk'),
+  /* 21-29 */ em('tac', 'Taç'), UC, UC, av('ayi', 'Pembe Ayı'), UC, UC, UC, bg('inci', 'İnci Beyazı'), UC,
   /* 31-39 */ UC, em('opucuk', 'Öpücük'), UC, UC, ce('kelebek', 'Kristal Kelebek'), UC, UC, av('kanat', 'Melek Kanadı'), UC,
   /* 41-49 */ UC, UC, ELD1, em('gulen', 'Gülen Yüz'), UC, UC, un('kelebek', 'Kelebek Avcısı'), UC, UC,
   /* 51-59 */ UC, bg('lavanta', 'Lavanta Gecesi'), UC, UC, UC, UC, em('yildiz', 'Yıldız'), av('gul', 'Kristal Gül'), UC,
   /* 61-74 */ UC, UC, UC, em('zafer', 'Zafer'), UC, UC, bg('saray', 'Kristal Saray'), UC, UC, UC, av('kalkan', 'Kristal Kalkan'), UC, UC, un('muhafiz', 'Kraliçenin Muhafızı'),
-  /* 76-89 */ UC, UC, UC, UC, UC, UC, TKM1, UC, UC, em('ates', 'Pembe Ateş'), UC, UC, ce('ractac', 'Rose Gold Taç'), UC,
+  /* 76-89 */ UC, UC, UC, UC, UC, UC, UC, UC, UC, em('ates', 'Pembe Ateş'), UC, UC, ce('ractac', 'Rose Gold Taç'), UC,
   /* 91-99 */ UC, UC, UC, UC, UC, UC, av('kralice', 'Pembe Kraliçe'), bg('kralice', 'Pembe Kraliçe'), un('kralice', 'Pembe Kraliçe')];
 // Ücretsiz satır: seviye → ödül
-const UCRETSIZ1 = { 1: av('tomurcuk', 'Pembe Tomurcuk'), 5: em('selam', 'Selam'), 10: UC, 15: UC, 20: bg('tomurcuk', 'Pembe Tomurcuk'), 25: UC, 30: em('tesekkur', 'Teşekkür'), 35: UC, 40: UC, 45: av('inci', 'İnci'), 50: UC,
-  55: em('uzgun', 'Üzgün'), 60: UC, 65: UC, 70: un('sezon1', 'Sezon 1 Savaşçısı'), 75: UC, 80: UC, 85: em('kupa', 'Kupa'), 90: ce('sezon1', 'Sezon 1'), 95: UC, 100: UC };
+const UCRETSIZ1 = { 1: av('tomurcuk', 'Pembe Tomurcuk'), 5: em('selam', 'Selam'), 10: UC, 15: UC, 20: BUZ1, 22: AKM1, 25: UC, 30: em('tesekkur', 'Teşekkür'), 35: UC, 40: UC, 45: av('inci', 'İnci'), 50: UC,
+  55: em('uzgun', 'Üzgün'), 60: UC, 65: UC, 70: un('sezon1', 'Sezon 1 Savaşçısı'), 75: UC, 80: UC, 82: TKM1, 85: em('kupa', 'Kupa'), 90: ce('sezon1', 'Sezon 1'), 95: UC, 100: UC };
 const nadir = x => x.n || ({ c: 3, u: 3, g: 2 }[x.k[0].split('.')[0]] || 1);
 function odulKur(ana, prem, ucr, en) { const P = Array(en + 1).fill(null), U = Array(en + 1).fill(null); let i = 0; for (let s = 1; s <= en; s++) { const x = ana[s] ? { ...ana[s], ana: 1 } : prem[i++] === UC ? uc(UC_BUYUK[s] || 5) : prem[i - 1]; if (!x) throw new Error('RP ' + s + '. seviyenin premium ödülü yok'); P[s] = { ...x, n: nadir(x) }; const y = ucr[s] === UC ? uc(5) : ucr[s]; if (y) U[s] = { ...y, n: nadir(y) }; } if (i !== prem.length) throw new Error(`RP premium listesi ${i} olmalı, ${prem.length} var`); const t = [...P, ...U].reduce((a, x) => a + (x?.uc || 0), 0); if (t !== UC_TOPLAM) throw new Error(`RP UC ödülleri toplamı ${UC_TOPLAM} olmalı, ${t}`); return { P, U }; }
 
@@ -65,9 +66,12 @@ const HAFTALIK = [
 // Sezon: 20 görev × 150 RP
 const SEZON = [G.rakip(100), G.mac(50), G.ilk10(10), G.ilk5(5), G.arac(20000), G.esya(500), G.sure(300), G.kaldir(20), G.kafa(25), G.sl('M416', 40), G.saglik(30), G.gunGiris(10), G.gunluk(50), G.haftalik(15), G.takim(15), G.kos(10000), G.inis(20), G.silah(50), G.kazan(3), G.gunGiris(20)].map(x => [...x, 150]);
 
-const SEZONLAR = { 1: { no: 1, ad: 'PEMBE KRALİÇE', set: 'PEMBE KRALİÇE SETİ', gun: 30, fiyat: 660, enSv: 100, svRp: 100, tema: 'pembe', odul: odulKur(ANA1, PREMIUM1, UCRETSIZ1, 100), gunluk: GUNLUK, haftalik: HAFTALIK, haftaGun: [1, 8, 15, 22], sezon: SEZON } };
+const SEZONLAR = { 1: { no: 1, ad: 'PEMBE KRALİÇE', set: 'PEMBE KRALİÇE SETİ', gun: 30, fiyat: 660, enSv: 100, svRp: 100, svUc: 50, tema: 'pembe', odul: odulKur(ANA1, PREMIUM1, UCRETSIZ1, 100), gunluk: GUNLUK, haftalik: HAFTALIK, haftaGun: [1, 8, 15, 22], sezon: SEZON } };
+
+// svUc: UC ile alınan bir seviyenin fiyatı. Kullanıcının kararı (29.12.2026): seviye başına 50 UC, hafta beklenmeden 100'e kadar.
 
 // ---- açılışta denetim: tablo elle bozulursa sunucu yanlış puanla çalışmaz
 for (const S of Object.values(SEZONLAR)) { const top = L => L.reduce((t, x) => t + x[4], 0); if (S.gunluk.reduce((t, k) => t + k.rp, 0) !== 150 || S.gunluk.length !== 5) throw new Error('RP günlük görev toplamı 150 olmalı'); if (new Set(S.gunluk.flatMap(k => k.L.map(x => x[0] + x[1]))).size < 40) throw new Error('RP günlük görev havuzu en az 40 olmalı'); if (S.haftalik.length !== 4 || S.haftalik.some(h => h.length !== 10 || top(h) !== 1250)) throw new Error('RP haftalık görev tablosu hatalı'); if (S.sezon.length !== 20 || top(S.sezon) !== 3000) throw new Error('RP sezon görev tablosu hatalı');
   const g = new Set(); for (const x of [...S.odul.P, ...S.odul.U]) if (x && !x.uc) for (const a of x.k) { if (g.has(a)) throw new Error('RP ödülü iki kez yazılmış: ' + a); g.add(a); } }
+for (const S of Object.values(SEZONLAR)) if (!Number.isInteger(S.svUc) || S.svUc * S.enSv <= [...S.odul.P, ...S.odul.U].reduce((t, o) => t + (o?.uc || 0), 0)) throw new Error('RP seviye fiyatı geçersiz: seviye almak UC kazandırmamalı');
 module.exports = { SEZONLAR };

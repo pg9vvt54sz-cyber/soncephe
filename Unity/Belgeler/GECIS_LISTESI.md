@@ -150,6 +150,7 @@ Kaynak: `haritalar` `ambar` `ambarplan` `arena` `arenaplan` `arenaui` `egitim` `
 ## 9. Maç akışı ve ağ
 
 - [ ] Mevcut sunucuya giriş ve maç protokolü (A3). Önce ayrı test sunucusunda; canlı sunucuya bağlanılmaz.
+  - Ayrı geliştirme sunucusu hazır: `node sunucu/gelistirme.js` (kendi veri klasörü, RP sezonu açık). Canlı kurulumun içinde ve canlı veriyle açılmaz.
 - [ ] Hesap: kayıt, giriş, oturum, kurtarma kodu (A3).
 - [ ] Eşleşme (A3): tekli, ikili, 4'lü; 1. ve 3. şahıs ayrı; otomatik takım; süren maça katılma; maça ve takıma geri dönme.
 - [ ] Bekleme alanı, uçak (5 desen, rota çizgisi, rütbe kartı, ATLA), takip et ve devret (A5). Unity'de çevrimdışı uçak ve atlayış var.
@@ -174,7 +175,11 @@ Kaynak: `game` `config` `kapi` `net-vps` `ws-isci` `ara` `mac` `takim` `takip` `
 - [ ] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).
 - [ ] Profil garajı: üç araç, dört silah, karakter; beğeni ve hediye, maç geçmişi, istatistik, bayrak seçimi (A6).
 - [ ] Rütbe (A6): Bronz'dan Fatih'e, sezon, sıralama, çerçeveler, 3B rozet, rütbe yükselme sahnesi.
-- [ ] RP Sezon 01 (A6): 100 seviye, 660 UC, günlük, haftalık ve sezon görevleri, 3B önizleme, kutlama; 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve. Ödül tablosu yalnız `sunucu/rp_veri.js`.
+- [ ] **RP sistemi** (A3 bağlantı, A6 ekran), Sezon 01 "Pembe Kraliçe": 100 seviye, RP'yi açma 660 UC, günlük, haftalık ve sezon görevleri, kalan süre, geçmiş sezonlar, 3B önizleme, kutlama. Sezon rütbe sezonuyla aynı gün 03.00'te biter. İleti biçimi: `RP_SUNUCU.md`.
+- [ ] **UC ile seviye atlama** (A3, A6), yeni; web'de **yok**, yalnız Unity'de olacak: seviye başına 50 UC, 1, 5, 10 ya da istenen sayıda, haftaları beklemeden 100'e kadar.
+  - Sunucu: hazır ve test edildi, yalnız `unity-migration` dalında (`sunucu/rp.js`, `seviyeSatin`). Canlı sunucuda yok.
+  - Unity'de yapılacak: RP ekranında "Seviye al" düğmesi; adet seçimi (1, 5, 10, 100'e kadar), toplam fiyat, bakiye ve açılacak ödüllerin görüldüğü onay penceresi; UC yetmezse UC sayfasına geçiş; seviye atlama kutlaması. RP'yi açmamış oyuncuya yalnız ücretsiz ödüllerin açılacağı yazılır.
+- [ ] **RP ödül sistemi** (A3, A4, A6): 100 premium ve ücretsiz ödül sırası, tek tek ve "tümünü al", kilit, alındı ve alınabilir durumları, sıradaki büyük ödül, RP'yi sonradan açınca geçmiş seviyelerin ödülleri, sezon sonunda kendiliğinden teslim, toplam 600 UC. 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve ve ana ödüller. Ödül tablosu yalnız `sunucu/rp_veri.js`; Unity'ye elle yazılmaz, sunucudan gelir.
 - [ ] Şans sandığı, UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
 - [ ] Envanter: karakter, bölümler, arama, sıralama, desen ızgaraları (A6).
 - [~] Ayarlar (A6): Genel, grafik (Akıcı, Dengeli, HD, HDR, Ultra HD), FPS 30-120, renk stili, ses grupları ve kutuları, hassasiyet, jiroskop, atış, eğilme ve dürbün modları, titreşim; [ ] düzen ve hassasiyet paylaşım kodları.
@@ -205,7 +210,7 @@ Kaynak: `kalite` `akici98` `akis` `bellek` `golge` `hafif50` `isik` `ikili` `gec
 
 Sunucu Node.js olarak kalır, Unity'ye yazılmaz. Unity istemcisi onun kurallarına uyar. Aşağıdakilerin hepsi korunur:
 
-- Çalışma ve bakım: `server` `kok` `ac` `bekci` `tani` `devir` `yonetici` `isci` `uzak` `izle` `yedek` `caddy_ayar` `sikistir` `paket_uret` `olcum`
+- Çalışma ve bakım: `server` `kok` `ac` `bekci` `tani` `devir` `yonetici` `isci` `uzak` `izle` `yedek` `caddy_ayar` `sikistir` `paket_uret` `olcum`; geliştirme sunucusu (yalnız bu dalda): `gelistirme`
 - Maç: `mac` `denetim` `bot` `botkat51` `siperyol52` `harita` `buyukharita` `ganimet` `malzeme52` `kapi50` `cam89` `ucak` `yerde145` `kirmizi` `hucum52` `siperbomba126` `hava51` `arac56` `kurulu56` `havan56` `obus56` `fuzeatar52` `kale56` `can55` `kar55` `arena` `ambarmac` `sonuc57` `izle63` `izleyen121`
 - Hesap ve sosyal: `hesap` `yetki` `yonet` `bildir` `sosyal` `salon` `ajans` `oda` `sesoda` `ulke`
 - İlerleme: `kademe` `rank` `rp` `rp_veri` `rpolc` `sans` `uc`

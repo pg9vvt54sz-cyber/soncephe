@@ -9,6 +9,7 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 - `web/` klasörüne yeni oyun özelliği eklenmez.
 - Mevcut web sürümü silinmez ve bozulmaz.
 - VPS ve sunucu altyapısı (`sunucu/`) korunur.
+- Yeni özelliklerin sunucu kısmı bu dalda hazırlanır ve ayrı geliştirme sunucusunda denenir (`node sunucu/gelistirme.js`). Canlı sunucu ve onu besleyen `claude/oyun` dalı değiştirilmez.
 
 ## Unity geçişinde geçerli kurallar
 - Unity sürümü doğrulanana kadar canlı oyunun yerine geçirilmez.
@@ -46,5 +47,6 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
 - `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
 - C# denetimi: `Unity/Tools/Derleme/derleme_denetimi.py`; `Unity/` değişince GitHub'da da çalışır (`unity-kontrol.yml`). Sahne, görüntü ve paketleri denetlemez.
+- RP iletileri ve UC ile seviye alma: `Unity/Belgeler/RP_SUNUCU.md`
 - Web'den aktarılacak her şey: `Unity/Belgeler/GECIS_LISTESI.md`. Eksik ya da incelenmemiş web sürümü var mı: `git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py`
 - Unity paket kimliği `com.soncephe.unity`. Yayındaki uygulama `com.soncephe.oyun` kullanır; aynı yapılırsa onun üstüne kurulur.
