@@ -26,6 +26,26 @@ namespace SonCephe.Web.Arayuz
             }
             catch (Exception e) { Debug.LogWarning("[SonCephe] paylaşılamadı: " + e.Message); return false; }
         }
+        /// <summary>Düz yazı (hata kaydı). iOS'ta .txt dosyası olarak, Android'de ileti metni olarak verilir.</summary>
+        public static bool Metin(string metin, string dosyaAdi)
+        {
+            if (string.IsNullOrEmpty(metin)) return false;
+            try
+            {
+#if UNITY_IOS && !UNITY_EDITOR
+                string y = Path.Combine(Application.temporaryCachePath, dosyaAdi); File.WriteAllText(y, metin); return SCPaylasResim(y) != 0;
+#elif UNITY_ANDROID && !UNITY_EDITOR
+                using (var u = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) using (var act = u.GetStatic<AndroidJavaObject>("currentActivity")) using (var IC = new AndroidJavaClass("android.content.Intent")) using (var i = new AndroidJavaObject("android.content.Intent", "android.intent.action.SEND"))
+                {
+                    i.Call<AndroidJavaObject>("setType", "text/plain")?.Dispose(); i.Call<AndroidJavaObject>("putExtra", "android.intent.extra.SUBJECT", dosyaAdi)?.Dispose(); i.Call<AndroidJavaObject>("putExtra", "android.intent.extra.TEXT", metin)?.Dispose(); using (var sec = IC.CallStatic<AndroidJavaObject>("createChooser", i, "Paylaş")) act.Call("startActivity", sec);
+                }
+                return true;
+#else
+                return false;
+#endif
+            }
+            catch (Exception e) { Debug.LogWarning("[SonCephe] paylaşılamadı: " + e.Message); return false; }
+        }
 #if UNITY_ANDROID && !UNITY_EDITOR
         static bool Android(byte[] jpg, string ad)
         {

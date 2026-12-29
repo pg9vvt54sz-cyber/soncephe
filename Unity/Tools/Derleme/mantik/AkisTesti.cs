@@ -1,6 +1,6 @@
 // Uygulama akışının sınaması: önce AkisMakinesi tek başına, sonra gerçek geliştirme sunucusuna karşı gerçek Oturum, ekranlar ve ağ istemcisiyle:
-// giriş → lobi → Ambar → sonuç → lobi → ikinci maç → kopma → aynı maça dönme → uygulama kapanıp açılınca dönme. Sahnenin kendisi (Unity) yerine kukla oyuncu durur; UygulamaAkisi'nin Unity tarafı burada koşmaz.
-//   AG_TEST=AkisTesti.cs AG_ORTAK="AgOrtak.cs ArayuzDokum.cs" ag_testi.sh sunucu
+// giriş → lobi → Ambar → sonuç → lobi → ikinci maç → kopma → aynı maça dönme → uygulama kapanıp açılınca dönme → Kum Kale (8 el, sonuç, el ortasında kopma) → Çanakkale. Sahnenin kendisi (Unity) yerine kukla oyuncu durur; UygulamaAkisi'nin Unity tarafı burada koşmaz.
+//   AG_TEST=AkisTesti.cs AG_ORTAM="ARENA_HIZ=5" ag_testi.sh sunucu   (~90 sn; hız verilmezse Kum Kale dakikalar sürer)
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Threading.Tasks; using SonCephe.Web; using SonCephe.Web.Ag; using SonCephe.Web.Arayuz; using SonCephe.Web.Harita; using SonCephe.Web.Oyun; using SonCephe.Web.Savas; using UnityEngine; using static T;
 
 /// <summary>UygulamaAkisi'nin Unity'siz karşılığı: aynı olay bağları, sahne yerine kukla.</summary>
@@ -23,14 +23,14 @@ sealed class SinamaAkisi : IUygulama, IAkisIsleri
 static class AkisTesti
 {
     static readonly List<SinamaAkisi> U = new List<SinamaAkisi>(); static string kok, haritaVeri;
-    static int Main(string[] a) { kok = Environment.GetEnvironmentVariable("AG_UNITY"); Her = () => { for (int i = U.Count - 1; i >= 0; i--) U[i].Kare(); }; return Kos(a, async q => { await Cevrimdisi(); await Sunucuyla(q[3]); }, 80); }
+    static int Main(string[] a) { kok = Environment.GetEnvironmentVariable("AG_UNITY"); Her = () => { for (int i = U.Count - 1; i >= 0; i--) U[i].Kare(); }; return Kos(a, async q => { await Cevrimdisi(); await Sunucuyla(q[3]); }, 300); }
 
     static async Task Cevrimdisi()
     {
         bolum = "çevrim dışı/ "; Oturum kurulan = null; Action<Oturum, bool> dinle = (o, acik) => { if (acik) kurulan = o; }; Oturum.Kuruldu += dinle; var u = new SinamaAkisi(null, kok) { Neden = "geliştirme sunucusunun adresi girilmemiş", kurMs = 120 }; Oturum.Kuruldu -= dinle; U.Add(u);
         // AyarKoprusu bu olaya bağlanır (kendisi Unity ister: WebAkisTestleri); ayar kaydı ve modeli sunucusuz da çalışmalı
         D("giriş yapılmadan ayarlar bağlanır", kurulan != null && kurulan.Istemci == null && kurulan.Ayar != null); int de = 0; kurulan.Ayar.Degisti += () => de++; var am = new AyarModeli(kurulan.Ayar, u); am.FpsSec(false, 60); kurulan.Ayar.Yaz("vol", .25); var ok = new AyarKaydi(u.Y.Cihaz); D("çevrim dışı değişen ayar cihazda kalır", de == 2 && ok.Sayi("vol") == .25 && ok.Zaman > 0 && am.Fps(false) == 60, de + " " + ok.Sayi("vol") + " " + am.Fps(false)); D("açılmadan Eğitim istenemez", !u.M.EgitimIste() && u.M.Hal == AkisHali.Acilis); u.M.HazirlikBitti(); await Uyu(80);
-        D("sunucu adresi yokken giriş ekranı açılır", u.M.Hal == AkisHali.Kapi && u.Y.Bul<AcilisEkrani>() != null); D("nedeni yazar", u.Metin().Contains("Sunucu ayarlı değil: " + u.Neden), u.Metin()); D("Eğitim düğmesine basıldı", Dokun.Tikla(u.Y, "egitim")); D("yükleniyor", u.M.Hal == AkisHali.Yukleme && u.M.Egitim); D("Eğitim açıldı", await Bekle(() => u.M.Hal == AkisHali.Oyun), u.M.Hal);
+        D("sunucu adresi yokken giriş ekranı açılır", u.M.Hal == AkisHali.Kapi && u.Y.Bul<AcilisEkrani>() != null); D("nedeni yazar", u.Metin().Contains("Sunucu ayarlı değil: " + u.Neden), u.Metin()); u.Y.Geri(); u.Y.Bul<AcilisEkrani>().Geri(); await Uyu(60); D("sunucu yokken geri tuşu giriş formunu açmaz", u.Metin().Contains("Oyun sunucusu") && !u.Metin().Contains("Giriş yap"), u.Metin()); u.Y.Bul<AcilisEkrani>().Form(KapiFormu.Giris, ""); await Uyu(60); Dokun.Yaz(u.Y, "ad", "deneme"); Dokun.Yaz(u.Y, "sifre", "sifre123"); Dokun.Tikla(u.Y, "gonder"); await Uyu(60); D("sunucu yokken giriş denenirse nedeni yazılır", u.Metin().Contains("Oyun sunucusu") && u.Metin().Contains(u.Neden), u.Metin()); D("Eğitim düğmesine basıldı", Dokun.Tikla(u.Y, "egitim")); D("yükleniyor", u.M.Hal == AkisHali.Yukleme && u.M.Egitim); D("Eğitim açıldı", await Bekle(() => u.M.Hal == AkisHali.Oyun), u.M.Hal);
         D("Eğitim'de maç kabul edilmez", !u.M.MacAlir && !u.M.MacBasladi(5, false)); u.M.LobiyeDon(null); D("çıkınca giriş ekranı (oturum yok)", u.M.Hal == AkisHali.Kapi && u.Y.Bul<AcilisEkrani>() != null && !u.iz.Contains("birak"), string.Join(",", u.iz));
         u.hataVer = "harita yüklenemedi"; u.M.EgitimIste(); await Bekle(() => u.M.Hal == AkisHali.Hata); D("kurulum hatası gösterilir", u.iz.Last() == "hata:harita yüklenemedi"); u.hataVer = null; u.M.TekrarDene(); D("tekrar dene", await Bekle(() => u.M.Hal == AkisHali.Oyun)); u.M.LobiyeDon(null);
         u.iz.Clear(); u.M.EgitimIste(); u.M.LobiyeDon(null); u.M.EgitimIste(); await Uyu(400); D("yarıda bırakılan kurulumun sonucu yok sayılır", u.M.Hal == AkisHali.Oyun && u.iz.Count(x => x == "bayat") == 1 && u.iz.Count(x => x == "oyun") == 1, string.Join(",", u.iz)); u.M.LobiyeDon(null);
@@ -54,6 +54,29 @@ static class AkisTesti
         Not("öldürme turu: " + sn);
     }
 
+    /// <summary>Kum Kale uçtan uca: oda → yükleme → 8 el (5 kazanan bitirir) → sonuç → lobi; ikinci maçta el ortasında kopma ve dönüş.</summary>
+    static async Task KumKale(SinamaAkisi v, AgIstemci a, SinamaAkisi ub, Oyuncu B, Vekil hat)
+    {
+        bolum = "Kum Kale/ "; var A = v.Kukla; A.Gid = a.Hesap.Bilgi.Gid; await Bekle(() => ub.M.Hal == AkisHali.Lobi, 3000); if (ub.M.Hal != AkisHali.Lobi) { ub.M.LobiyeDon(null); await Uyu(700); } a.Lobi.Harita = "arena";
+        async Task Oda() { A.Sonuc = B.Sonuc = null; if (a.OzelOda.Oda != null) await Kod(a.OzelOda.Ayril()); if (B.C.OzelOda.Oda != null) await Kod(B.C.OzelOda.Ayril()); await a.OzelOda.Kur("arena", "manga", false, ""); await B.C.OzelOda.Gir(a.OzelOda.Oda.No, ""); await B.C.OzelOda.YerDegistir(1, 0); await Bekle(() => a.OzelOda.Oda.Oyuncular.Length == 2); await a.OzelOda.Baslat(); }
+        await Oda(); D("yükleme ekranı, sonra oyun", await Bekle(() => v.M.Hal == AkisHali.Yukleme || v.M.Hal == AkisHali.Oyun, 20000) && await Bekle(() => v.M.Hal == AkisHali.Oyun && ub.M.Hal == AkisHali.Oyun), v.M.Hal + " " + ub.M.Hal); var b = a.Mac.Baslangic; D("arena maçı, uçak ve bekleme yok", b.Arena && b.Harita == "arena" && v.KayitliMac == b.MacNo, b.Harita + " " + a.Mac.Faz);
+        var c = new HaritaCarpisma(new HaritaPaketi(File.ReadAllBytes(Path.Combine(kok, "Assets/SonCephe/Art/Web/Veri/harita_arena.bytes")))); var w = WebKoordinat.Nokta(b.Yerim); D("doğuş yeri bizim haritada boş ve yerde", c.Yer(w.x, w.z) >= 0 && !c.Engel(w.x, w.z, .35, c.Yer(w.x, w.z)), b.Yerim);
+        int el = 0, yari = 0; bool sonEl = false; int k0 = 0, k1 = 0; ArenaDogusu? dg = null; int dogus = 0, kotu = 0; a.Mac.ArenaBitti += s => { el++; if (s.YariBitti) yari++; k0 = s.Skor0; k1 = s.Skor1; sonEl = s.MacBitti; }; a.Mac.ArenadaDogdum += x => { dg = x; dogus++; var p = WebKoordinat.Nokta(x.Konum); if (c.Engel(p.x, p.z, .35, c.Yer(p.x, p.z))) kotu++; }; ArenaSilahi? sl = null; a.Mac.ArenaSilahSecimi += x => sl = x;
+        D("satın alma süresi", await Bekle(() => a.Mac.Arena.Faz == "don" || a.Mac.Arena.Faz == "oyna", 25000), a.Mac.Arena.Faz); a.Mac.ArenaSilahSec("AKM"); D("silah seçildi", await Bekle(() => sl != null, 3000) && sl.Value.Oldu, sl?.Silah + " " + sl?.Neden);
+        for (int e = 0; e < 8 && A.Sonuc == null; e++)
+        {
+            int e0 = el; if (!await Bekle(() => a.Mac.Arena.Faz == "oyna" && a.Mac.Arena.Tur == e + 1 || A.Sonuc != null, 40000) || A.Sonuc != null) break; var (iyi, kot) = e % 3 == 1 ? (B, A) : (A, B); await Uyu(150);
+            var q = await Denetim.Mac("acik", b.MacNo, "\"r\":3.5"); double qx = q["x"].Sayi(), qz = q["z"].Sayi(); await iyi.Koy(qx - 1.8, qz); await kot.Koy(qx + 1.8, qz); await kot.Ayar("\"kor\":0,\"hp\":2,\"zirh\":0"); iyi.Silah = AgTablo.SilahNo(e == 0 && iyi == A ? "AKM" : "M416"); double son = AgSaat.Ms + 8000;
+            while (el == e0 && AgSaat.Ms < son && a.Mac.Arena.Faz == "oyna") { var n = iyi.Yer + Vector3.up * 1.4f; var y = (kot.Yer + Vector3.up * 1.1f - n).normalized; iyi.Yon = Mathf.Atan2(y.x, y.z) * Mathf.Rad2Deg; iyi.Egim = Mathf.Asin(y.y) * Mathf.Rad2Deg; await Uyu(150); iyi.Atis++; iyi.C.Mac.MermiVurdu(kot.C.Mac.Ben, iyi.Silah, n, y, false); }
+            if (!await Bekle(() => el > e0, 30000)) { D((e + 1) + ". el bitti", false, a.Mac.Arena.Faz); break; }
+        }
+        D("eller oynandı, yarıda taraf değişti, maç bitti", el >= 5 && yari == 1 && sonEl, el + " el, yarı " + yari + ", " + k0 + "-" + k1); D("her elde doğuş geldi, engelin içine doğulmadı", dogus >= el - 1 && kotu == 0, dogus + " doğuş, kötü " + kotu); D("sonuç geldi, akış kendiliğinden lobiye atlamaz", await Bekle(() => A.Sonuc != null && B.Sonuc != null, 15000) && v.M.Hal == AkisHali.Oyun && A.Sonuc.Kazandi != B.Sonuc.Kazandi, Skor(a));
+        v.M.LobiyeDon(null); ub.M.LobiyeDon(null); D("sonuçtan lobiye", v.M.Hal == AkisHali.Lobi && v.Y.Bul<LobiEkrani>() != null && v.KayitliMac == 0 && a.Mac.Durum == MacDurumu.Yok); await Bekle(() => !a.Lobi.Macta && !B.C.Lobi.Macta, 5000); await Uyu(500);
+        // ikinci maç: el ortasında kopma
+        await Oda(); D("ikinci maç açıldı", await Bekle(() => v.M.Hal == AkisHali.Oyun && ub.M.Hal == AkisHali.Oyun, 25000), v.M.Hal); await Bekle(() => a.Mac.Arena.Faz == "oyna", 30000); long no = a.Mac.Baslangic.MacNo; int kn = v.kurulan, tur = a.Mac.Arena.Tur; MacBaslangic dn = null; Action<MacBaslangic> dinle = x => dn = x; a.Mac.GeriDonuldu += dinle; hat.Kopar();
+        D("kopunca aynı maça, sahne yeniden kurulmadan döndü", await Bekle(() => dn != null, 15000) && dn.MacNo == no && v.kurulan == kn && v.M.Hal == AkisHali.Oyun, dn?.MacNo); D("dönüşte el ve faz geldi", await Bekle(() => a.Mac.Arena.Tur >= tur && a.Mac.Arena.Faz.Length > 0, 5000), a.Mac.Arena.Tur + " " + a.Mac.Arena.Faz); a.Mac.GeriDonuldu -= dinle; v.M.LobiyeDon(null); ub.M.LobiyeDon(null); D("maçtan çıkıp lobiye", v.M.Hal == AkisHali.Lobi); await Uyu(700);
+    }
+
     static async Task Sunucuyla(string ambar)
     {
         bolum = "akış/ "; var kasa = new BellekDepo(); var hat = new Vekil(int.Parse(kapi)); var a = Yeni(kasa, "A", hat.Kapi); var u = new SinamaAkisi(a, kok); U.Add(u); u.M.HazirlikBitti(); await Uyu(60); D("giriş ekranı", u.Y.Bul<AcilisEkrani>() != null);
@@ -75,6 +98,8 @@ static class AkisTesti
         bolum = "yeniden açılış/ "; long kayit = u.KayitliMac; u.kapandi = true; U.Remove(u); oyuncular.Remove(A); hepsi.Remove(a); a.Dispose(); await Uyu(600); var a2 = Yeni(kasa, "A2", hat.Kapi); var v = new SinamaAkisi(a2, kok) { KayitliMac = kayit }; v.Kukla = Bagla(a2); U.Add(v); v.M.HazirlikBitti();
         D("oturum sorulmadan sürdü, süren maça dönüldü", await Bekle(() => v.M.Hal == AkisHali.Oyun, 20000) && v.iz.Contains("don") && a2.Mac.Baslangic.MacNo == no, v.M.Hal + " " + string.Join(",", v.iz)); D("dönüşte yeri ve canı geldi", a2.Mac.Baslangic?.Donus != null, a2.Mac.Baslangic?.Donus?.Konum); D("oturum açık sayılıyor", await Bekle(() => v.M.Oturum, 5000));
         v.M.LobiyeDon(null); D("maçtan çıkıp lobiye", v.M.Hal == AkisHali.Lobi && v.Y.Bul<LobiEkrani>() != null); await Uyu(700);
+
+        await KumKale(v, a2, ub, B, hat);
 
         // büyük harita: eşleşmeden doğrudan
         bolum = "büyük harita/ "; a2.Lobi.Harita = "canakkale"; a2.Lobi.Mod = "tekli"; double t0 = AgSaat.Ms; await a2.Eslesme.Ara(true); D("Çanakkale maçı başladı", await Bekle(() => v.M.Hal == AkisHali.Oyun, 25000) && a2.Mac.Baslangic.Harita == "canakkale", v.M.Hal + " " + ((AgSaat.Ms - t0) / 1000).ToString("0.0") + " sn, " + a2.Mac.Baslangic?.Kisiler.Count + " kişi");
