@@ -84,6 +84,7 @@
       if (m.t === 'aj') { if (window.SC_AJ) window.SC_AJ(m); return; }
       if (m.t === 'oda') { if (window.SC_ODA) window.SC_ODA(m); return; } // özel odalar (odaui.js)
       if (m.t === 'uc') { if (window.SC_UC) window.SC_UC(m); return; } // UC talebi sonuçlandı ya da yöneticiye yeni talep geldi (uc.js)
+      if (m.t === 'rp') { if (window.SC_RP) window.SC_RP(m); return; } // Royale Pass: gün değişti, sezon bitti ya da az kaldı (rpui.js)
       if (m.t === 'yon') { if (window.SC_YON) window.SC_YON(m); return; } // yönetici eşya gönderdi (yonetim.js)
       if (m.t === 'baska' || m.t === 'eski_surum') { bitti = true; HS.olay(m.t === 'baska' ? 'baska' : 'surum'); return; }
       if (m.t === 'oturum_yok') { etT = 0; return; } // bağlantı kapanır; open() anahtarı yeniler, yenilenemezse giriş ekranı açılır
@@ -166,6 +167,7 @@
     sans: function (o) { return req(Object.assign({ t: 'sa' }, o)); }, // şans sandığı: bakiye ve çekiliş sunucudadır
     bayrak: function (k) { return req({ t: 'bayrak', k: k }); }, // profilden seçilen bayrak: hesapta saklanır
     uc: function (o) { return req(Object.assign({ t: 'uc' }, o)); }, // UC paketleri: talep, onay, bonus (sunucu/uc.js)
+    rp: function (o) { return req(Object.assign({ t: 'rp' }, o)); }, // Royale Pass: sezon, satın alma, görev ve ödüller (sunucu/rp.js)
     yon: function (o) { return req(Object.assign({ t: 'yon' }, o)); }, // ban ve eşya gönderme: yalnız yönetici hesapta, sunucu denetler
     bil: function (o) { return req(Object.assign({ t: 'bil' }, o)); }, // oyuncu bildirme, bildirim ve ban listesi (sunucu/bildir.js)
     oda: function (o) { return req(Object.assign({ t: 'oda' }, o)); }, // özel odalar
