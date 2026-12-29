@@ -89,7 +89,7 @@ RP ekranı beş kez açılıp kapatıldı: birikme yok (kapalıyken her seferind
 | `mac_yuk` | Çizim yükü ve RP ekranının bellek iadesi | Geçti |
 
 Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç, genel ayarlar, ses, düzen kodları, araçta oturuş, araçların devrilmemesi, tırmanma ve eski kostümler geçti.
-`v118/desen118` 7 adımda, `v50/efekt_ayri` 6 adımda kalıyor; ikisi de RP öncesi sürümde (147.0-1) aynı adımlarda kalıyor.
+`v118/desen118` 7 adımda, `v51/efekt_ayri` 6 adımda kalıyor; ikisi de RP öncesi sürümde (147.0-1) aynı adımlarda kalıyor.
 
 ## Bilinen sınırlar
 - Kelebek Dansı için görsel gelmedi; metindeki sıra uygulandı. Kalp hareketinin hazır kaydı bulunmadığından o bölümde kollar elle yerleştirildi; dansın geri kalanı gerçek hareket kaydıdır.
