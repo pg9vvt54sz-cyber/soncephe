@@ -65,8 +65,8 @@ namespace SonCephe.Web.Harita
             var (p, c) = await Task.Run(() => { var q = new HaritaPaketi(ham); return (q, new HaritaCarpisma(q)); }); if (no != s_No) return null; ilerleme?.Report(.25f);
             var g = new GameObject("Harita_" + ad); var d = g.AddComponent<HaritaDunyasi>(); d._no = no; d.Bilgi = b; d.Veri = p; d.Carpisma = c; d.VeriOku(); Aktif = d;
             string ma = "Harita/malzemeler_" + (b.Buyuk ? ad : "ortak"); d.Malzemeler = await Icerik.Al<HaritaMalzemeleri>(ma); if (d.Malzemeler != null) d._malzemeAdres = ma; if (no != s_No) return null;
-            var oda = await Icerik.Al<TextAsset>(OrtamAdres); if (oda != null) { d._yansima = OrtamKubu.Kur(oda.bytes); Icerik.Birak<TextAsset>(OrtamAdres); } if (no != s_No) return null; ilerleme?.Report(.35f);
-            d.Isik = g.AddComponent<HaritaIsik>(); d.Isik.Kur(d, b, d.Malzemeler != null ? d.Malzemeler.Al("gok") : null, d._yansima);
+            double[] dagin = null; var oda = await Icerik.Al<TextAsset>(OrtamAdres); if (oda != null) { d._yansima = OrtamKubu.Kur(oda.bytes); if (!b.Buyuk) dagin = OrtamKubu.Dagin(oda.bytes); Icerik.Birak<TextAsset>(OrtamAdres); } if (no != s_No) return null; ilerleme?.Report(.35f);
+            d.Isik = g.AddComponent<HaritaIsik>(); d.Isik.Kur(d, b, d.Malzemeler != null ? d.Malzemeler.Al("gok") : null, d._yansima, dagin);
             d.Havuz = g.AddComponent<CarpismaHavuzu>(); d.Havuz.Kur(d);
             if (b.Buyuk) { d.Akis = g.AddComponent<HaritaAkisi>(); if (!await d.Akis.Kur(d, merkez ?? (d.Inis.Length > 0 ? d.Inis[0].nokta : Vector3.zero), ilerleme) || no != s_No) return null; }
             else
