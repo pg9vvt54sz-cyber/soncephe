@@ -33,7 +33,7 @@ namespace SonCephe.Web.Arayuz
         public override Dugum Ciz()
         {
             cx = H.Y.En / 2; cy = H.Y.Boy / 2; sonGap = -1; Dugum C(float x, float y, float w, float h) => Kutu(x, y, w, h).Kose(.5f).Zemin("#fff").Golge("0 0 1px rgba(0,0,0,.95)"); xh = new Dugum().Dolu(); for (int i = 0; i < 4; i++) xh.Ekle(cizgi[i] = i < 2 ? C(cx - .75f, cy, 1.5f, 10) : C(cx, cy - .75f, 10, 1.5f)); kirmizi = false;
-            hit = Kutu(cx - 20, cy - 20, 40, 40).Don(45).Solar(0).Ekle(hitA = new Dugum().Mutlak(5, float.NaN, float.NaN, 19).En(2).Boy(30).Zemin("#fff"), hitB = new Dugum().Mutlak(19, float.NaN, float.NaN, 5).En(30).Boy(2).Zemin("#fff")); vur = Dugum.Yaz("", 13, Tip.C6, "#fff").Tek().Lh(1).YGolge("0 1px 2px #000,0 0 3px #000").Mutlak(cy + 10, float.NaN, float.NaN, cx + 24).En(60).Solar(0);
+            isilti = 0; hit = Kutu(cx - 20, cy - 20, 40, 40).Don(45).Solar(0).Ekle(hitA = new Dugum().Mutlak(5, float.NaN, float.NaN, 19).En(2).Boy(30).Zemin("#fff"), hitB = new Dugum().Mutlak(19, float.NaN, float.NaN, 5).En(30).Boy(2).Zemin("#fff")); vur = Dugum.Yaz("", 13, Tip.C6, "#fff").Tek().Lh(1).YGolge("0 1px 2px #000,0 0 3px #000").Mutlak(cy + 10, float.NaN, float.NaN, cx + 24).En(60).Solar(0);
             var y = Yuzey(xh, hit, vur); for (int i = 0; i < 4; i++) y.Ekle(ayak[i] = Kutu(cx - 15, cy - 15, 30, 30).Solar(0).Ekle(new Dugum().Mutlak(0, 0, 0, 0).Cizim(AyakCiz)));
             string ad = D.islem.Acik ? D.islem.yazi : ""; islemAd = ad; oran = -1; halka = new Dugum { sonuk = !D.islem.Acik }.Mutlak(H.Y.Boy * .56f, float.NaN, float.NaN, cx - 150).En(300).Boy(76).Ekle(halkaYay = new Dugum().Mutlak(0, float.NaN, float.NaN, 121).Kare(58).Cizim(HalkaCiz), halkaSn = Dugum.Yaz("", 16, Tip.B5, "#fff").Tek().YOrta().Lh(1).YGolge("0 1px 3px #000").Mutlak(21, 0, float.NaN, 0), halkaAd = Dugum.Yaz(ad.Length > 0 ? ad + " · vazgeçmek için tekrar bas" : "", 11, Tip.B5, "#fff").Tek().YOrta().Lh(1.2f).YGolge("0 1px 3px #000").Mutlak(61, 0, float.NaN, 0)); return y.Ekle(halka);
         }
@@ -42,9 +42,11 @@ namespace SonCephe.Web.Arayuz
 
         /// <summary>Her atışta nişangâh açılır (game.js xhAc); kick silahın tepme değeridir.</summary>
         public void AtisYapildi(float kick) => acilma = Mathf.Min(30, acilma + 11 + kick * 4);
+        /// <summary>İşaretin ışıması: kafadan isabette kırmızı, yoksa öldüren desenin rengi (web hitMarker drop-shadow).</summary>
+        void Isilti(Color32 c) { int k = c.a == 0 ? 0 : c.r << 16 | c.g << 8 | c.b | 1 << 24; if (k == isilti) return; isilti = k; string g = k == 0 ? "none" : $"0 0 5px rgb({c.r},{c.g},{c.b})"; hitA.Golge(g); hitB.Golge(g); } int isilti;
         public void Isabet(in IsabetBilgisi b, int metre)
         {
-            bool k = b.kafadan; Renk r = k ? "#ff1a12" : b.oldurdu || b.bayiltti ? "#ffd36b" : "#fff"; hitA.Duz(r); hitB.Duz(r); float u = k ? 40 : 30, q = k ? 4 : 2; hitA.w = hitB.h = q; hitA.h = hitB.w = u; hitA.x = hitB.y = 20 - q / 2; hitA.y = hitB.x = 20 - u / 2; hitA.Tazele(); hitB.Tazele(); hit.SolmaKoy(1); hitBit = H.Zaman + (b.oldurdu ? .34f : .16f); if (metre > 0) { vur.YaziKoy(Sayilar.Metre(metre)); vur.SolmaKoy(1); vurBit = H.Zaman + 1; }
+            bool k = b.kafadan; Renk r = k ? "#ff1a12" : b.oldurdu || b.bayiltti ? "#ffd36b" : "#fff"; hitA.Duz(r); hitB.Duz(r); float u = k ? 40 : 30, q = k ? 4 : 2; hitA.w = hitB.h = q; hitA.h = hitB.w = u; hitA.x = hitB.y = 20 - q / 2; hitA.y = hitB.x = 20 - u / 2; Isilti(k ? new Color32(0xff, 0x1a, 0x12, 255) : b.renk); hitA.Tazele(); hitB.Tazele(); hit.SolmaKoy(1); hitBit = H.Zaman + (b.oldurdu ? .34f : .16f); if (metre > 0) { vur.YaziKoy(Sayilar.Metre(metre)); vur.SolmaKoy(1); vurBit = H.Zaman + 1; }
         }
         public override void Kare(float dt)
         {
