@@ -25,7 +25,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _Kanat;                // x kanat açısı, y uç açısı
     float4 _KIs;                  // Firavun selamı: x ışık yüksekliği, y güç
 CBUFFER_END
-float _SCRimK, _SCRimZ, _SCTonTersi, _SCZaman;   // KarakterYonetici yazar: 0 lobi 1 maç · dürbün · ton eşleme (1: URP ACES) · saat
+float _SCRimK, _SCRimZ, _SCTonTersi, _SCZaman;   // KarakterYonetici yazar: 0 lobi 1 maç · dürbün · ton eşleme (0 yok, 1 URP ACES, 2 web'in ACES'i: RenkYonetici) · saat
 TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
 TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
 TEXTURE2D(_KabMap); SAMPLER(sampler_KabMap);
@@ -47,10 +47,19 @@ float3 Dondur(float4 q, float3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v
 float3 Ters(float3 v) { return float3(-v.x, v.y, v.z); }
 
 #ifdef _KUMAS
-// ---- kumaş (kostum50.js › KVS, VS). Web'de deri matrisi köşede bilinir; Unity deriyi önceden işler: dönüş, işlenmiş normal + eğimden geri bulunur (eğim, normalden türetilir: SCWebAgEk.Egim ile aynı)
-float3 Egim(float3 n) { return normalize(cross(n, abs(n.y) < .9 ? float3(0, 1, 0) : float3(1, 0, 0))); }
-struct Deri { float3 n, t, b, n0, t0, b0; };
-float3 DeriDon(Deri d, float3 v) { return d.n * dot(d.n0, v) + d.t * dot(d.t0, v) + d.b * dot(d.b0, v); }
+// ---- kumaş (kostum50.js › KVS, VS). Web'de deri matrisi köşede bilinir; Unity deriyi önceden işler. Kumaş ağında TANGENT = (0,-1,0): deri matrisinden
+// geçmiş hâli web'deki a0'ın kendisidir (astar ve dış yüz aynı sonucu alır). Yatay yön, işlenmiş normalden bulunur; normal dikse en kısa dönüş kullanılır
+struct Deri { float3 a, e, g, e0, g0; };
+Deri DeriKur(float3 n0, float3 n, float3 a)
+{
+    Deri d; d.a = a; float3 A = float3(0, -1, 0), k = cross(A, a);
+    float3 h0 = float3(n0.x, 0, n0.z), h = n - a * dot(n, a); float b0 = length(h0), b = length(h);
+    d.e0 = b0 > .01 ? h0 / b0 : float3(1, 0, 0);
+    float3 y = d.e0 + cross(k, d.e0) + cross(k, cross(k, d.e0)) / max(1.0 + dot(A, a), .05);
+    d.e = lerp(y, b > .01 ? h / b : y, smoothstep(.15, .4, b0)); d.e = normalize(d.e - a * dot(d.e, a) + 1e-6);
+    d.g0 = cross(A, d.e0); d.g = cross(a, d.e); return d;
+}
+float3 DeriDon(Deri d, float3 v) { return d.a * -v.y + d.e * dot(d.e0, v) + d.g * dot(d.g0, v); }
 float3 BacakUstu(float3 p, float3 o, float4 A, float4 B)
 {
     float3 ab = B.xyz - A.xyz; float L = max(dot(ab, ab), 1e-6), t = saturate(dot(p - A.xyz, ab) / L), r = lerp(A.w, B.w, t);
@@ -78,7 +87,7 @@ float3 Kumas(float3 p, float3 yer, float4 sal, Deri d)
 {
     if (sal.x <= .004 || _KKu.w <= .5) return p;
     float3 asa = _KAsa.xyz; float kl = sal.y * .8, es = sal.x;
-    float3 a0 = normalize(DeriDon(d, float3(0, -1, 0))), o = normalize(DeriDon(d, float3(yer.x, 0, yer.z - .012)) + 1e-6);
+    float3 a0 = d.a, o = normalize(DeriDon(d, float3(yer.x, 0, yer.z - .012)) + 1e-6);
     float3 yn = normalize(a0 * (1.0 - es * .8) + (asa + _KRz.xyz) * es * .8 + a0 * .02);
     p += (yn - a0) * kl;
     #ifdef _ETEK
@@ -142,9 +151,7 @@ KoseSonuc Kose(Giris i)
     {
         float4 ks = Ac4(i.u3.xy);
         float4 tersDon = float4(-_KDon.xyz, _KDon.w);
-        Deri d; d.n0 = AyYuz(i.u3.zw); d.t0 = Egim(d.n0); d.b0 = cross(d.n0, d.t0);
-        d.n = normalize(Ters(Dondur(tersDon, s.nW))); d.t = Ters(Dondur(tersDon, TransformObjectToWorldDir(i.egim.xyz, false)));
-        d.t = normalize(d.t - d.n * dot(d.n, d.t)); d.b = cross(d.n, d.t);
+        Deri d = DeriKur(AyYuz(i.u3.zw), normalize(Ters(Dondur(tersDon, s.nW))), normalize(Ters(Dondur(tersDon, TransformObjectToWorldDir(i.egim.xyz, false)))));
         float3 k = Ters(Dondur(tersDon, s.ws - _KYer.xyz)) / max(_KYer.w, 1e-5);
         s.ws = _KYer.xyz + Dondur(_KDon, Ters(Kumas(k, i.u1.xyz, ks, d)) * _KYer.w);
     }

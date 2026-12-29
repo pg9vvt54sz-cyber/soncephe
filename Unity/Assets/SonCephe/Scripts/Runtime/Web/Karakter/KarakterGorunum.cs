@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using SonCephe.Web.Performans;
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -20,7 +21,7 @@ namespace SonCephe.Web.Karakter
         sealed class Parca
         {
             public GameObject o; public Renderer r; public SkinnedMeshRenderer deri; public MeshFilter f; public Mesh[] lod; public Mesh kol, kolUzun; public string ad, tur; public float yaricap; public int ek;
-            public bool acik = true, sabit; public MaterialPropertyBlock b; public int paca = -1, kolBicim = -1;
+            public bool acik = true, golgesiz; public MaterialPropertyBlock b; public int paca = -1, kolBicim = -1;
         }
 
         static class P
@@ -53,6 +54,10 @@ namespace SonCephe.Web.Karakter
         /// <summary>Maçta herkes 2 m çizilir (boy59.js); araçta, havan/obüs başında ve lobide false: kendi ölçüsü.</summary>
         public bool MacBoyu;
         public KumasHal Kumas;
+        /// <summary>Kasktaki gece görüş gözlüğü insin mi (0,45 sn'de iner, objektifleri ışır).</summary>
+        public bool GeceGozlugu;
+        /// <summary>Uzak ve görünmeyen karakterin Animator'ı seyrek güncellenir (AnimatorEleme). Kendi çizelgesini süren sistem Kur'dan önce kapatır.</summary>
+        public bool AnimatorSeyrek = true;
         /// <summary>0 ve üstü: ayrıntı düzeyi elle sabitlenir (lobi, profil: 0).</summary>
         public int SabitDuzey = -1;
         public KarakterGorus Gorus { get; private set; }
@@ -62,7 +67,7 @@ namespace SonCephe.Web.Karakter
         KarakterKatalog _k; readonly Dictionary<string, Transform> _kemik = new Dictionary<string, Transform>(80); readonly Dictionary<string, Transform> _yuva = new Dictionary<string, Transform>(8);
         readonly List<Parca> _govde = new List<Parca>(3), _giysi = new List<Parca>(16); readonly List<GameObject> _takili = new List<GameObject>(8);
         List<(bool doku, string adres)> _tut = new List<(bool, string)>(); string _aski; Transform _model, _kalca; readonly Transform[] _bacak = new Transform[6];
-        Parca _kumas, _kanat, _firavun; readonly KumasYayi _yay = new KumasYayi(); FiravunIsik _isik; float _boy = 1f, _kanatA; int _surum; string _govdeAdres;
+        Parca _kumas, _kanat, _firavun; readonly KumasYayi _yay = new KumasYayi(); FiravunIsik _isik; Transform _nvgM, _nvgL; Vector3 _nvgYer; Quaternion _nvgDon; float _nvgK; float _boy = 1f, _kanatA; int _surum; string _govdeAdres;
 
         // ------------------------------------------------------------ kurulum
         /// <summary>Karakteri kurar ve giydirir. Yeniden çağrılabilir; yeni karakter hazır olana kadar eskisi görünür.</summary>
@@ -93,7 +98,7 @@ namespace SonCephe.Web.Karakter
             foreach (var t in o.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("Yuva_", System.StringComparison.Ordinal)) _yuva[t.name.Substring(5)] = t;
             foreach (var y in new[] { "Sirt1", "Sirt2" }) { var t = new GameObject("Yuva_" + y).transform; t.SetParent(_yuva["Sirt"], false); _yuva[y] = t; }
             _kalca = _kemik["Hips"]; for (int i = 0; i < 6; i++) _bacak[i] = _kemik[BacakAd[i]];
-            _boy = 1f; KarakterYonetici.Ekle(this);
+            _boy = 1f; KarakterYonetici.Ekle(this); if (AnimatorSeyrek) AnimatorEleme.Kaydet(Animator);
         }
 
         static Parca ParcaKur(GameObject o)
@@ -158,7 +163,7 @@ namespace SonCephe.Web.Karakter
                 var bir = new KarakterKatalog.Yer { don = Quaternion.identity, olcek = 1f }; Tak(Al("Aksesuar/doktor_kep"), _yuva["Kafa"], bir, 0);
                 if (_kemik.TryGetValue("Left_UpperArm", out var kol)) { var y = new GameObject("Yuva_Band").transform; y.SetParent(kol, false); y.localRotation = _k.doktorBandDon; _takili.Add(y.gameObject); Tak(Al("Aksesuar/doktor_band"), y, _k.doktorBand, 0); }
             }
-            if (p.kask) foreach (var x in Tak(Al("Aksesuar/kask"), "kask")) { x.ek = 1; if (x.ad.StartsWith("Kask", System.StringComparison.Ordinal) && Eq[KarakterEq.Kask] != "std" && Eq[KarakterEq.Kask].Length > 0) { x.b = new MaterialPropertyBlock(); x.b.SetVector(P.BaseColor, Renk(p.kaskRenk)); x.r.SetPropertyBlock(x.b); } }
+            if (p.kask) foreach (var x in Tak(Al("Aksesuar/kask"), "kask")) { x.ek = 1; bool isik = x.ad.StartsWith("nvgL", System.StringComparison.Ordinal); if (isik) { x.r.shadowCastingMode = ShadowCastingMode.Off; x.golgesiz = true; NvgBul(x.o.transform); } else if (Eq[KarakterEq.Kask] != "std" && Eq[KarakterEq.Kask].Length > 0) { x.b = new MaterialPropertyBlock(); x.b.SetVector(P.BaseColor, Renk(p.kaskRenk)); x.r.SetPropertyBlock(x.b); } }
             if (p.maske.Length > 0) Tak(Al("Aksesuar/maske_" + p.maske), "maske_" + p.maske);
             if (p.gozluk.Length > 0) foreach (var x in Tak(Al("Aksesuar/gozluk_siyah"), "gozluk_siyah")) if (p.gozluk == "altin") { x.b = new MaterialPropertyBlock(); x.b.SetVector(P.BaseColor, Renk(_k.altinRenk)); x.b.SetFloat(P.Metallic, _k.altinMetal); x.b.SetFloat(P.Smoothness, 1f - _k.altinPuruz); x.r.SetPropertyBlock(x.b); }
             if (p.aksesuar.Length > 0) Tak(Al("Aksesuar/aksesuar_" + p.aksesuar), "aksesuar_" + p.aksesuar);
@@ -267,7 +272,7 @@ namespace SonCephe.Web.Karakter
             else { m = p.lod == null || p.lod.Length == 0 ? null : p.lod[Mathf.Min(Mathf.Min(3, s + p.ek), p.lod.Length - 1)]; ac = p.acik && (p.deri != null || p.yaricap >= _k.lodKucuk[s]); }
             if (p.r.enabled != ac) p.r.enabled = ac; if (!ac) return;
             if (m != null) { if (p.deri != null) { if (p.deri.sharedMesh != m) { p.deri.sharedMesh = m; if (p.paca >= 0) { p.deri.SetBlendShapeWeight(p.paca, Plan.sUz.x * 100f); p.deri.SetBlendShapeWeight(p.kolBicim, Plan.sUz.y * 100f); } } } else if (p.f != null && p.f.sharedMesh != m) p.f.sharedMesh = m; }
-            var g = bir ? ShadowCastingMode.Off : ShadowCastingMode.On; if (p.r.shadowCastingMode != g) { p.r.shadowCastingMode = g; p.r.receiveShadows = !bir; }
+            var g = bir || p.golgesiz ? ShadowCastingMode.Off : ShadowCastingMode.On; if (p.r.shadowCastingMode != g) { p.r.shadowCastingMode = g; p.r.receiveShadows = !bir; }
             if (p.tur == "uniforma" && Plan != null) { p.b.SetVector(P.BaseColor, Renk(bir ? _k.uniformaTon[_k.uniformaTon.Length - 1] : Plan.uniTon)); p.r.SetPropertyBlock(p.b); }
         }
 
@@ -282,9 +287,27 @@ namespace SonCephe.Web.Karakter
             for (int i = 0; i < _govde.Count && !Gorunur; i++) Gorunur = _govde[i].r.enabled && _govde[i].r.isVisible; for (int i = 0; i < _giysi.Count && !Gorunur; i++) Gorunur = _giysi[i].r.enabled && _giysi[i].r.isVisible;
             PikselBoy = KarakterLod.PikselBoy(olcek, Vector3.Distance(kamera, Kok.position));
             Uygula(SabitDuzey >= 0 ? SabitDuzey : KarakterLod.Sec(Mathf.Max(0, Duzey), KarakterLod.YukBoy(PikselBoy, KarakterYonetici.Yuk), _k.lodEsik, _k.lodPay));
+            NvgKare(dt);
             if (!Gorunur) return;
             if (_kumas != null) KumasKare(dt);
             if (_kanat != null && _kanat.r.enabled) KanatKare(dt);
+        }
+
+        // gece.js › gozlukGuncelle: gözlük iner/kalkar; değişmiyorsa hiç hesap yapılmaz
+        void NvgBul(Transform isik)
+        {
+            if (_nvgM != null) return; _nvgL = isik.parent; _nvgM = _nvgL.parent; _nvgYer = _nvgM.localPosition; _nvgDon = _nvgM.localRotation; NvgUygula();
+        }
+        void NvgKare(float dt)
+        {
+            float h = GeceGozlugu ? 1f : 0f; if (_nvgM == null) { _nvgK = h; return; } if (_nvgK == h) return;
+            _nvgK = Mathf.MoveTowards(_nvgK, h, dt / _k.nvgSure); NvgUygula();
+        }
+        void NvgUygula()
+        {
+            float s = _nvgK * _nvgK * (3f - 2f * _nvgK), a = _k.nvgAci * s * .5f, t = Mathf.Max(0f, s * 1.6f - .6f), si = Mathf.Sin(a); var e = _k.nvgEksen;
+            _nvgM.localRotation = WebKoordinat.Donus(e.x * si, e.y * si, e.z * si, Mathf.Cos(a)) * _nvgDon; _nvgM.localPosition = _nvgYer + WebKoordinat.Nokta(_k.nvgKay) * t;
+            bool ac = _nvgK > .55f; if (_nvgL.gameObject.activeSelf != ac) _nvgL.gameObject.SetActive(ac);
         }
 
         // rpesya.js › rpGiydir: lobide yavaş açılıp kapanır, maçta toplu durur
@@ -328,13 +351,13 @@ namespace SonCephe.Web.Karakter
         void GiysiSok()
         {
             foreach (var o in _takili) if (o != null) { o.SetActive(false); Destroy(o); }
-            _takili.Clear(); _giysi.Clear(); _kumas = _kanat = _firavun = null; AyiAski.Birak(_aski); _aski = null; if (_isik != null) { Destroy(_isik.gameObject); _isik = null; }
+            _takili.Clear(); _giysi.Clear(); _kumas = _kanat = _firavun = null; _nvgM = _nvgL = null; AyiAski.Birak(_aski); _aski = null; if (_isik != null) { Destroy(_isik.gameObject); _isik = null; }
         }
 
         /// <summary>Karakteri kaldırır, belleği bırakır.</summary>
         public void Sok()
         {
-            KarakterYonetici.Cikar(this); GiysiSok(); Birak(_tut); _govde.Clear(); Hazir = false; Karakter = ""; Eq = null; Plan = null; Duzey = 0;
+            KarakterYonetici.Cikar(this); if (Animator != null) AnimatorEleme.Birak(Animator); GiysiSok(); Birak(_tut); _govde.Clear(); Hazir = false; Karakter = ""; Eq = null; Plan = null; Duzey = 0;
             if (Kok != null) { Kok.gameObject.SetActive(false); Destroy(Kok.gameObject); Kok = null; Animator = null; }
             if (_govdeAdres != null) { Icerik.Birak<GameObject>(_govdeAdres); _govdeAdres = null; }
         }
