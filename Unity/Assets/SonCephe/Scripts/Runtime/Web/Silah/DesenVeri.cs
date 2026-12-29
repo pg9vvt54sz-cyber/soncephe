@@ -20,7 +20,7 @@ namespace SonCephe.Web.Silah
     public sealed class BicakBilgi { public string id, ad, hak, harf; public int nadir, rp; public string Model => "Silah/Bicak_" + id; }
 
     /// <summary>Öldürme ve isabet efekti (efekt50veri.js). parca/amblem adları Veri/efekt_atlas.json'daki gözlerdir.</summary>
-    public sealed class EfektBilgi { public string id, ad, amblem, parca, hareket, amblemHareket, yer, isabetParca, isabetHareket, kutu, kutuHareket; public Color[] renk; }
+    public sealed class EfektBilgi { public string id, ad, amblem, parca, hareket, amblemHareket, yer, isabetParca, isabetHareket, kutu, kutuHareket; public Color[] renk; string _yg; public string YerGoz => _yg ??= "." + yer; }
 
     /// <summary>
     /// Desen kataloğu (Veri/desenler.json, Veri/desen_sinir.json) ve 23 harflik desen kodunun çözümü (desen.js dsId).
@@ -68,6 +68,8 @@ namespace SonCephe.Web.Silah
             if (h >= '1' && h <= '9') { string a = esya + "." + h; return s_D.ContainsKey(a) ? a : ""; }
             return s_DH.TryGetValue(h, out var d) ? d : "";
         }
+        /// <summary>Tek harften desen (yere bırakılan silah; desen.js harfDesen); desensizse "".</summary>
+        public static string HarfDeseni(string harf, string esya) => HarfId(Harf(harf, 0), esya);
         /// <summary>Koda göre silahın deseni; desensizse "".</summary>
         public static string Silah(string kod, string silah) => s_Yer.TryGetValue(silah, out int y) ? HarfId(Harf(kod, y), silah) : "";
         public static string BicakDeseni(string kod) => HarfId(Harf(kod, 11), "Bicak");

@@ -14,7 +14,7 @@ namespace SonCephe.Web.Silah
         const float OYNAT = 70f;
         public string Id { get; private set; } = "";
         public bool Bos { get; private set; }
-        KutuBilgi _b; Transform _g, _kapak, _ek, _amblem; Vector3 _mil; float _t; string _adres; bool _kral, _bitti;
+        KutuBilgi _b; Transform _g, _kapak, _ek, _amblem; Vector3 _mil; float _t; string _adres; bool _kral, _bitti, _heykel; const string HEYKEL = "Esya/Heykel";
 
         /// <summary>id: DesenVeri.Sandik ya da silahın deseni; sandığı olmayan ya da boş id'de heykel kurulur.</summary>
         public static async Task<KutuGorunum> Olustur(string id, Transform ebeveyn)
@@ -32,13 +32,22 @@ namespace SonCephe.Web.Silah
             var b = KutuVeri.Bul(id);
             // Kelebek Kraliçesi ve Pembe Cabrio: gövde yerine kelebekli sandık (kutu50.js rpKutu)
             bool kral = id == "M416.6" || id == "a.PembeCabrio";
-            string adres = kral ? "Desen/Kutu_kelebek" : b != null ? b.model : "Esya/Heykel";
+            string adres = kral ? "Desen/Kutu_kelebek" : b != null ? b.model : "Esya/Ganimet_Sandigi";
             var p = await Icerik.Al<GameObject>(adres);
             if (p == null) return false;
             if (_bitti || this == null) { Icerik.Birak<GameObject>(adres); return false; }
             _adres = adres; _kral = kral; _b = b; Id = b != null ? id : "";
             var o = Instantiate(p, transform, false);
-            if (b == null && !kral) return true;
+            if (b == null && !kral)
+            {   // desensiz: askerî sandık, kapağının üstünde tunç asker heykeli (sandik.js heykelKoy)
+                var h = await Icerik.Al<GameObject>(HEYKEL);
+                if (h == null) return true;
+                if (_bitti || this == null) { Icerik.Birak<GameObject>(HEYKEL); return false; }
+                _heykel = true; var mf = o.GetComponentInChildren<MeshFilter>(); float ust = 0f;
+                if (mf != null && mf.sharedMesh != null) { var k0 = mf.sharedMesh.bounds; ust = o.transform.InverseTransformPoint(mf.transform.TransformPoint(new Vector3(k0.center.x, k0.max.y, k0.center.z))).y; }
+                Instantiate(h, o.transform, false).transform.localPosition = new Vector3(0f, ust, 0f);
+                return true;
+            }
             if (kral) { _g = o.transform; GorunumKaresi.Ekle(this); return true; }
             _g = new GameObject("Hareketli").transform; _g.SetParent(o.transform, false);
             foreach (string ad in new[] { "Govde", "Kapak", "Ek" }) { var t = o.transform.Find(ad); if (t == null) t = WebTablo.Bul(o.transform, ad); if (t == null) continue; t.SetParent(_g, false); if (ad == "Kapak") { _kapak = t; _mil = WebKoordinat.Nokta(t.localPosition); } else if (ad == "Ek") _ek = t; }
@@ -95,6 +104,6 @@ namespace SonCephe.Web.Silah
             t.localPosition = WebKoordinat.Nokta(p.x, p.y, p.z); t.localRotation = WebKoordinat.Donus(q); t.localScale = new Vector3(p.sx, p.sy, p.sz);
         }
 
-        void OnDestroy() { _bitti = true; if (_adres != null) { Icerik.Birak<GameObject>(_adres); _adres = null; } }
+        void OnDestroy() { _bitti = true; if (_heykel) { _heykel = false; Icerik.Birak<GameObject>(HEYKEL); } if (_adres != null) { Icerik.Birak<GameObject>(_adres); _adres = null; } }
     }
 }
