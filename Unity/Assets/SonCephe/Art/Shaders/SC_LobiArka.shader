@@ -20,7 +20,7 @@ Shader "SonCephe/LobiArka"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-            #include "SC_TonTers.hlsl"
+            #include "Assets/SonCephe/Art/Shaders/SC_TonTers.hlsl"
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST, _Dik; float _Poz;
             CBUFFER_END

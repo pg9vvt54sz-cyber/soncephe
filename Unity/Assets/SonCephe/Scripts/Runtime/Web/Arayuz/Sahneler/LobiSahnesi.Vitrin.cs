@@ -21,7 +21,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
             var a = Is; if (a == null || KarakterKatalog.Hazir == null) { if (a != null) _ = KarakterKatalog.Yukle(); return; } string kar, silah, kod, eldiven, desen, tur; KarakterEq eq;
             if (_oyuncu != null)
             {
-                var p = _oyuncu; kar = p.Karakter; silah = string.IsNullOrEmpty(p.Silah) ? "M416" : p.Silah; eq = new KarakterEq(); if (p.Kusam != null) { foreach (var y in KarakterEq.Sira) if (p.Kusam.TryGetValue(y, out var v)) eq[y] = v as string; if (p.Kusam.TryGetValue("kopek", out var kp)) eq.kopek = !(kp is bool b) || b; } eldiven = Ham(p, "ed"); tur = Ham(p, "bm"); desen = p.Desenler != null && p.Desenler.TryGetValue(silah, out var ds) ? ds as string ?? "" : "";
+                OyuncuCoz(_oyuncu, out kar, out eq, out silah, out desen, out eldiven); tur = Ham(_oyuncu, "bm");
             }
             else
             {
@@ -29,8 +29,16 @@ namespace SonCephe.Web.Arayuz.Sahneler
                 if (_dEq != null) foreach (var y in KarakterEq.Sira) { string v = _dEq.TryGetValue(y, out var o) ? o as string ?? "" : "", e = a.Profil.Kusam.TryGetValue(y, out var k) ? k as string ?? "" : ""; if (v != e) eq[y] = v; } if (_dEq != null && _dEq.TryGetValue("kopek", out var kv) && kv is bool kb) eq.kopek = kb;
                 silah = _dSilah ?? s.Silah; bool h = DesenVeri.Hazir; eldiven = _dDesenAd == "eldiven" ? _dDesen : h ? DesenVeri.Eldiven(kod) : ""; desen = _dDesenAd == silah ? _dDesen : h ? DesenVeri.Silah(kod, silah) : ""; tur = _dBicak;
             }
-            _ben.Yaz(kar, eq, silah, desen, eldiven); _ben.Goster(_aracAd == null && !_yalniz); bool bc = _dBicak != null; _ben.Bicak(bc ? tur : null, bc ? _dDesenAd == "Bicak" ? _dDesen : DesenVeri.Hazir ? DesenVeri.BicakDeseni(a.Lobi.Secim.Desen ?? "") : "" : "");
+            KelebekHalka(silah == "M416" && desen == "M416.6"); _ben.Yaz(kar, eq, silah, desen, eldiven); _ben.Goster(_aracAd == null && !_yalniz); bool bc = _dBicak != null; _ben.Bicak(bc ? tur : null, bc ? _dDesenAd == "Bicak" ? _dDesen : DesenVeri.Hazir ? DesenVeri.BicakDeseni(a.Lobi.Secim.Desen ?? "") : "" : "");
             if (KarakterKatalog.Hazir.kisiler.TryGetValue(KarakterKatalog.Hazir.KarTemiz(kar), out var ks) && ks.boy > .5f && Math.Abs(_d.Boy - ks.boy) > .001) { _d.Boy = ks.boy; Duzen(true); _kipir = .2f; }
+        }
+        // elinde kelebekli silah olan karakterin çevresinde birkaç küçük kelebek (kelebek.js lobi)
+        bool _halka; async void KelebekHalka(bool v) { if (_halka == v) return; _halka = v; if (!v) { EfektYonetici.KelebekHalkasiBirak(_ben.Yer); return; } await EfektYonetici.Hazirla(); if (this != null && _halka) EfektYonetici.KelebekHalkasi(_ben.Yer, EfektYonetici.Az ? 3 : 6, .52f, 1.02f, .034f); }
+        /// <summary>Başka oyuncunun profilinden görünüşü.</summary>
+        internal static void OyuncuCoz(OyuncuProfili p, out string kar, out KarakterEq eq, out string silah, out string desen, out string eldiven)
+        {
+            kar = p.Karakter; silah = string.IsNullOrEmpty(p.Silah) ? "M416" : p.Silah; eq = new KarakterEq(); if (p.Kusam != null) { foreach (var y in KarakterEq.Sira) if (p.Kusam.TryGetValue(y, out var v)) eq[y] = v as string; if (p.Kusam.TryGetValue("kopek", out var kp)) eq.kopek = !(kp is bool b) || b; }
+            eldiven = Ham(p, "ed"); desen = p.Desenler != null && p.Desenler.TryGetValue(silah, out var ds) ? ds as string ?? "" : "";
         }
         static string Ham(OyuncuProfili p, string k) => p.Ham != null && p.Ham.TryGetValue(k, out var v) ? v as string ?? "" : "";
 
@@ -82,7 +90,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         }
         void VitrinBirak()
         {
-            _kutuS++; _buyukS++; _aracS++; if (_kutu != null) Destroy(_kutu.gameObject); if (_buyuk != null) Destroy(_buyuk.gameObject); if (_arac != null) Destroy(_arac.gameObject); _kutu = null; _buyuk = null; _arac = null; _kutuId = ""; _buyukAd = _aracAd = null; _bomba = _sis = _efHazir = false; EfektYonetici.Temizle();
+            _kutuS++; _buyukS++; _aracS++; if (_kutu != null) Destroy(_kutu.gameObject); if (_buyuk != null) Destroy(_buyuk.gameObject); if (_arac != null) Destroy(_arac.gameObject); _kutu = null; _buyuk = null; _arac = null; _kutuId = ""; _buyukAd = _aracAd = null; _bomba = _sis = _efHazir = false; _halka = false; EfektYonetici.Temizle();
         }
     }
 }
