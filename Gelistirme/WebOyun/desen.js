@@ -49,7 +49,8 @@ for (const id in ELDIVEN) ELDIVEN[id] = { k: DESEN[id].k, ad: ELDIVEN[id][0] + '
 for (const id in DESEN3) Object.defineProperty(DESEN, id, { value: DESEN3[id] }); // sayılmaz: eski desen listeleri ve sandık değişmez, DESEN[id] her yerde çalışır
 export { BICAK, bicakTur }; const DSIRA = Object.keys(DESEN), KSIRA = Object.keys(KASA), ESIRA = Object.keys(ELDIVEN);
 // RP Sezon 01, 43. seviye: pembe saten, beyaz dantel bilek ve fiyonk. Kendi dokusu DESEN'de sayılmaz durur (silah ve sandık listelerine girmez), yumruk efekti yoktur
-Object.defineProperty(DESEN, 'kiz', { value: { k: 'G', g: 'eldiven', ad: 'Pembe Kız Eldiveni', sart: { sn: 4, rp: 43 }, c: ['#ff9cc8', '#a8386f'], m: .02, r: .46, e: 0, t: [0, 0, 0], sade: 1 } }); ELDIVEN.kiz = { k: 'G', ad: 'Pembe Kız Eldiveni', sart: { sn: 4, rp: 43 }, d: 'kiz', kiz: 1 };
+Object.defineProperty(DESEN, 'kiz', { value: { k: 'G', g: 'eldiven', ad: 'Pembe Kız Eldiveni', sart: { sn: 4, rp: 43 }, c: ['#ff9cc8', '#a8386f'], m: .02, r: .46, e: 0, t: [0, 0, 0], sade: 1 } }); ELDIVEN.kiz = { k: 'G', ad: 'Pembe Kız Eldiveni', sart: { sn: 4, rp: 43 }, d: 'kiz', kiz: 1, avuc: [.78, .26, .46] };
+Object.defineProperty(ELDIVEN, 'buzperisi', { value: { ad: 'Buz Perisi Eldiveni', sart: {}, d: 'buz', kiz: 1, avuc: [.52, .74, .92] } }); // kıyafetin kendi eldiveni: listelerde görünmez, oyuncu eldiven seçmediyse kıyafetle birlikte takılır (eldiven.js)
 const YALNIZ_KASA = { altin: { ad: 'Altın', c: ['#ffd54f', '#4a2f05'], m: .8, r: .26, e: .2, t: [.8, 0, 0] } }, ARB = {}, bilgi = id => DESEN[id] || YALNIZ_KASA[id] || (EFEKT[id] && (ARB[id] ||= { ...EFEKT[id], m: .45, r: .32, e: .9, t: [.5, .2, .2], h: 1 + Object.keys(EFEKT).indexOf(id) % 12 })); // ARB: araç efektlerinin kutu deseni
 export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? (EFEKT[id] ? Object.keys(EFEKT).indexOf(id) % 7 + 1 : 0);
 // eşyaya göre desen listesi: önce yalnız o eşyanın kendi desenleri, ardından ortak desenler

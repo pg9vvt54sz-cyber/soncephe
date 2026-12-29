@@ -1,3 +1,23 @@
+# SON CEPHE 150.0-1 – Buz Perisi kıyafeti; üç ödül RP'nin ücretsiz sırasında
+
+**Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir.**
+
+- Yeni 3B kıyafet: Buz Perisi. Kürk yakalı buz mavisi üst, bir yanı uzun kısa etek, ten gösteren ince yarım çorap, kürklü bot ve kendi eldiveni. Bütün karakterlere oturur.
+- RP'nin ücretsiz sırasında 20. seviye Buz Perisi, 22. seviye AKM - Gül Kurusu, 82. seviye Pembe Takım var. RP'den kazanılan toplam 600 UC değişmedi.
+- RP saçı oyundan kalktı. Saçı kazanmış hesabın hakkı Buz Perisi'ne çevrilir.
+- Düzeltme: bir kıyafetten sonra eldiven takılınca yüzün de eldiven desenine boyanması.
+- RP ekranındaki "sıradaki büyük ödül" ücretsiz sırayı da gösterir.
+
+# SON CEPHE 150.0-1 – Buz Perisi kıyafeti; üç ödül RP'nin ücretsiz sırasında
+
+**Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir.**
+
+- Yeni 3B kıyafet: Buz Perisi. Kürk yakalı buz mavisi üst, bir yanı uzun kısa etek, ten gösteren ince yarım çorap, kürklü bot ve kendi eldiveni. Bütün karakterlere oturur, 1. şahısta kollar da görünür.
+- RP'nin ücretsiz sırasında artık 20. seviye Buz Perisi, 22. seviye AKM - Gül Kurusu, 82. seviye Pembe Takım var. RP'den kazanılan toplam 600 UC değişmedi.
+- RP saçı oyundan kalktı. Saçı kazanmış hesabın hakkı Buz Perisi'ne çevrilir.
+- Düzeltme: bir kıyafetten sonra eldiven takılınca yüzün de eldiven desenine boyanması.
+- RP ekranındaki "sıradaki büyük ödül" ücretsiz sırayı da gösterir.
+
 # SON CEPHE 149.0-2 – pembe takım, sade AKM, kız eldiveni; sezonlar birlikte sıfırlanır
 - RP'de 22. seviye AKM - Gül Kurusu (sade, mat, efektsiz), 43. seviye Pembe Kız Eldiveni (fiyonklu, dantel bilekli), 82. seviye Pembe Takım. RP'den kazanılan toplam 600 UC değişmedi.
 - RP'de KULLAN'a basınca envanter doğrudan o silah deseni ya da eldiven seçili açılır.

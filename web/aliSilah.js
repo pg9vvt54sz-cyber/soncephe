@@ -75,6 +75,7 @@ const uclar = S => S.uc112 ||= (() => { const [a, b] = S.kutu, L = [[0, S.muz[1]
 export const silBirak = rig => { const S = rig.anim?.S; if (S) { S.w = 0; S.p = null; S.tr = 1; S.ad = null; } };
 export const silahYeri = rig => rig.anim?.S?.v ? rig.anim.S.M : null; // eldeki (ya da sırta giden) silahın kök uzayındaki yeri
 
+const EL0 = KOLLAR.map(() => ({ p: new THREE.Vector3(), q: new THREE.Quaternion(), o: new THREE.Vector3() })); // (151) kolların ilk yeri: kişi ve kare başına yeni nesne üretilmez
 // Alt gövde ve gövde katmanlarından sonra çağrılır. o: { el: silah elde olmalı, sabit, tirman: tırmanıyor, sirt: sırttaki yeri (Matrix4) }
 export function silKare(rig, dt, o) {
   const A = rig.anim, T = rig.T; if (!A) return false; const S = A.S ||= { w: 0, nis: 0, sag: 0, sol: 0, egim: 0, p: null, tr: 1, ad: null, v: false, M: new THREE.Matrix4(), ates: 0, pf: -1, pad: '', pw: [-1, -1], ez: 0, tw: [0, 0], pay: [0, 0], son: KOLLAR.map(() => null) }; dt = kis(dt || 0, 0, .1);
@@ -91,12 +92,12 @@ export function silKare(rig, dt, o) {
   const e = 1 - Math.exp(-dt / .09), et = (k, h, t) => { S[k] = (S[k] ?? h) + (h - (S[k] ?? h)) * (S.p ? 1 - Math.exp(-dt / t) : 1); return S[k]; };
   const wy = et('wy', yum(.15, .8, s) * (o.sabit ? 0 : 1), .09), wk = et('wk', yum(2.2, 3.3, s) * (o.sabit ? 0 : 1), .1), wd = et('wd', o.sabit ? 0 : A.dep || 0, .1), wh2 = et('wh', hava ? 1 : 0, .07), sur = et('ws', Yt ? Math.max(Yt.git, Yt.don) * yum(.6, .95, ym) : 0, .1), wn = S.nis * (1 - sur);
   const iv = inceAn(rig, dt, !o.sabit && tr === 0 && ym < .05), iw = iv ? iv.w * (1 - wn) : 0; // silah inceleme
-  const H = S.H ||= new Float64Array(8); for (let i = 0; i < 8; i++) { let v = Pf.bekle[i]; const kar = (D, a) => { v += (D[i] - v) * a; }; kar(Pf.yuru, wy); kar(Pf.kos, wk); kar(Pf.depar, wd); kar(Pf.comel, c); kar(Pf.hava, wh2 * .8); kar(Pf.nisan, wn); kar(Pf.yat, ym); kar(Pf.surun, sur * ym * (1 - wr)); kar(DOLDUR[SW.ust ? 'keskin' : SW.tur] || DOLDUR.hep, wr * (1 - ym) * .9); if (iw) kar(INC_DUR, iw); H[i] = v; } H[0] += .012 * X_.ads * (1 - ym); H[1] += (SW.dip ? .028 : .045) * X_.ads * (1 - ym) * (1 - wr); if (ym > 0) H[5] -= .22 * wr * ym;
+  const H = S.H ||= new Float64Array(8); for (let i = 0; i < 8; i++) { let v = Pf.bekle[i]; v += ((Pf.yuru)[i] - v) * (wy); v += ((Pf.kos)[i] - v) * (wk); v += ((Pf.depar)[i] - v) * (wd); v += ((Pf.comel)[i] - v) * (c); v += ((Pf.hava)[i] - v) * (wh2 * .8); v += ((Pf.nisan)[i] - v) * (wn); v += ((Pf.yat)[i] - v) * (ym); v += ((Pf.surun)[i] - v) * (sur * ym * (1 - wr)); v += ((DOLDUR[SW.ust ? 'keskin' : SW.tur] || DOLDUR.hep)[i] - v) * (wr * (1 - ym) * .9); if (iw) v += ((INC_DUR)[i] - v) * (iw); H[i] = v; } H[0] += .012 * X_.ads * (1 - ym); H[1] += (SW.dip ? .028 : .045) * X_.ads * (1 - ym) * (1 - wr); if (ym > 0) H[5] -= .22 * wr * ym;
   S.yeni = !S.p; if (!S.p) S.p = Float64Array.from(H); else for (let i = 0; i < 8; i++) S.p[i] += (H[i] - S.p[i]) * (1 - Math.exp(-dt / (nh ? .03 : .05))); const p = S.p;
   const kolda = KOLDA[SW.tur] ? wd * (1 - wn) * (1 - ym) * (1 - wh2) : 0, serbest = Math.max(kolda, sur * ym) * (1 - wr);
 
   // iskeleti oku
-  oku(A); const U = A.U, el0 = KOLLAR.map(y => ({ p: P[y.E].clone(), q: G[y.E].clone(), o: P[y.O].clone() }));
+  oku(A); const U = A.U, el0 = EL0; for (const y of KOLLAR) { const e = el0[y.i]; e.p.copy(P[y.E]); e.q.copy(G[y.E]); e.o.copy(P[y.O]); }
 
   // ---- 1) gövde: yana sallanma ve burulma kısılır, öne eğim ve nefes kalır; göğüs silahın duruşuna döner. Kalça ve bacaklara dokunulmaz
   const gw = w * (1 - ym); if (gw > .001) { _f.copy(G[UC]).multiply(QC); _e.setFromQuaternion(_f, 'YZX'); const il = wk * (1 - wn * .75) * (1 - wh2) * (1 - c) * Math.max(0, Math.cos(A.yon || 0)), sal = (A.faz || 0) * 4 * PI, /* (115) ileri koşarken gövde silahın üstüne eğilir ve adımla çalışır */ kd = .34 + .1 * wd + .22 * il, yaw0 = _e.y, pit = _e.x, rol = _e.z, ta = -p[7] * (1 - .35 * Math.abs(Math.sin(A.yon || 0)) * wk), hed = _g.setFromEuler(_e.set(pit * .82 + .03 + .05 * wk - .06 * wn + il * (.12 + .04 * wd + .028 * Math.cos(sal)), ta + yaw0 * kd, rol * (.3 + .25 * il), 'YZX')).multiply(_q.copy(QC).invert());

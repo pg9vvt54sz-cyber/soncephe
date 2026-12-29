@@ -18510,13 +18510,14 @@ function setValueM3( gl, v ) {
 
 	} else {
 
-		if ( arraysEqual( cache, elements ) ) return;
+		// SON CEPHE (151): her çizimde birkaç kez çağrılır; ortak karşılaştırma işlevi farklı dizi türleriyle yavaşlıyor ve çöp üretiyordu
+		let i = 0; while ( i < 9 && cache[ i ] === elements[ i ] ) i ++;
+		if ( i === 9 ) return;
 
-		mat3array.set( elements );
+		for ( ; i < 9; i ++ ) cache[ i ] = elements[ i ];
+		for ( i = 0; i < 9; i ++ ) mat3array[ i ] = cache[ i ];
 
 		gl.uniformMatrix3fv( this.addr, false, mat3array );
-
-		copyArray( cache, elements );
 
 	}
 
@@ -18537,13 +18538,14 @@ function setValueM4( gl, v ) {
 
 	} else {
 
-		if ( arraysEqual( cache, elements ) ) return;
+		// SON CEPHE (151): her çizimde birkaç kez çağrılır; ortak karşılaştırma işlevi farklı dizi türleriyle yavaşlıyor ve çöp üretiyordu
+		let i = 0; while ( i < 16 && cache[ i ] === elements[ i ] ) i ++;
+		if ( i === 16 ) return;
 
-		mat4array.set( elements );
+		for ( ; i < 16; i ++ ) cache[ i ] = elements[ i ];
+		for ( i = 0; i < 16; i ++ ) mat4array[ i ] = cache[ i ];
 
 		gl.uniformMatrix4fv( this.addr, false, mat4array );
-
-		copyArray( cache, elements );
 
 	}
 
@@ -20895,8 +20897,9 @@ function WebGLPrograms( renderer, cubemaps, cubeuvmaps, extensions, capabilities
 
 			premultipliedAlpha: material.premultipliedAlpha,
 
-			doubleSided: material.side === DoubleSide,
-			flipSided: material.side === BackSide,
+			// SON CEPHE (151): derinlik gölgelendiricisi normali kullanmaz (yükseltme dokusu yoksa); yüz ayarı ona ikinci bir program istetmez. Hangi yüzün çizileceği yine malzemeden gelir
+			doubleSided: material.side === DoubleSide && ! ( material.isMeshDepthMaterial && ! material.displacementMap ),
+			flipSided: material.side === BackSide && ! ( material.isMeshDepthMaterial && ! material.displacementMap ),
 
 			useDepthPacking: material.depthPacking >= 0,
 			depthPacking: material.depthPacking || 0,
@@ -22555,6 +22558,9 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
 		result.alphaMap = material.alphaMap;
 		result.alphaTest = material.alphaTest;
 		result.map = material.map;
+
+		// SON CEPHE (151): dokunun gölgeye etkisi yalnız kesimle (alphaTest) olur. Kesimsiz malzemede doku boşuna bağlanıp okunuyor ve ortak gölge malzemesi çizim sırasına göre yeni program istiyordu
+		if ( result.isMeshDepthMaterial === true && ! ( material.alphaTest > 0 ) ) result.map = result.alphaMap = null;
 
 		result.clipShadows = material.clipShadows;
 		result.clippingPlanes = material.clippingPlanes;
@@ -29962,13 +29968,39 @@ class WebGLRenderer {
 
 			if ( material.transparent === true && material.side === DoubleSide && material.forceSinglePass === false ) {
 
-				material.side = BackSide;
-				material.needsUpdate = true;
-				_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+				// SON CEPHE (151): iki yüzün programı saklanır. Eskiden malzeme her karede iki kez "değişti" sayılıyor, ayarları ve anahtar yazısı baştan üretiliyordu; çizilen görüntü aynıdır
+				const mp = properties.get( material );
+				let iki = mp.iki;
 
-				material.side = FrontSide;
-				material.needsUpdate = true;
-				_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+				if ( iki !== undefined && iki.v === material.version && mp.__version === material.version ) {
+
+					material.side = BackSide;
+					mp.currentProgram = iki.ap; mp.uniformsList = iki.al;
+					_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+
+					const ayni = mp.currentProgram === iki.ap;
+					iki.ap = mp.currentProgram; iki.al = mp.uniformsList;
+
+					material.side = FrontSide;
+					if ( ayni ) { mp.currentProgram = iki.op; mp.uniformsList = iki.ol; } else material.needsUpdate = true; // ışık düzeni ya da parça türü değişti: ön yüz de yeniden seçilir
+					_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+
+				} else {
+
+					if ( iki === undefined ) iki = mp.iki = { v: 0, ap: null, al: null, op: null, ol: null };
+
+					material.side = BackSide;
+					material.needsUpdate = true;
+					_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+					iki.ap = mp.currentProgram; iki.al = mp.uniformsList;
+
+					material.side = FrontSide;
+					material.needsUpdate = true;
+					_this.renderBufferDirect( camera, scene, geometry, material, object, group );
+
+				}
+
+				iki.op = mp.currentProgram; iki.ol = mp.uniformsList; iki.v = material.version;
 
 				material.side = DoubleSide;
 
