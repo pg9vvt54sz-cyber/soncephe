@@ -2,6 +2,28 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## RP Sezon 01 – Pembe Kraliçe (dal `claude/rp-sezon1`, yayınlanmadı)
+
+| Sınama (`testler/rp1`) | Ne denendi | Sonuç |
+|---|---|---|
+| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, sahte istekler | 148/148 |
+| `ekran_rp` | RP ekranı, satın alma, ödül alma, kutlama, sezon bitişi; 896×414 ve 640×320 | Geçti |
+| `lobi_rp` | Envanterde giy, çıkar, varsayılana dön; seçim kalıcı; başkaları lobide görür | Geçti |
+| `mac_rp` | Bütün set gerçek maçta, iki oyuncunun ekranında | Geçti |
+| `mac_gorev` | Görevler gerçek maçta ilerler | Geçti |
+| `mac_m416` | Kelebekler, namlu, eleme bildirimi, şarjör efekti; şarjör süresi eskisiyle aynı (2,3 sn) | Geçti |
+| `mac_incele` | Silah inceleme hareketi iki ekranda ve 1. şahısta | Geçti |
+| `mac_dans` | Kelebek Dansı lobide ve maçta; hakkı olmayan yapamaz | Geçti (iki parça hâlinde koşuldu) |
+| `mac_araba` | Cabrio: binme, sürüş, direksiyon, fren, 1. şahıs, enkaz; hız ötekilerle aynı | Geçti |
+| `mac_yolcu` | Cabrioda yolcu; pembe paraşütle iniş, öteki oyuncunun gözünden | Geçti |
+| `mac_sus` | Avatar, çerçeve, arka plan, ünvan, emoji | Geçti |
+| `mac_yuk` | Çizim yükü ve RP ekranının bellek iadesi | Geçti |
+
+Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç, genel ayarlar, ses, düzen kodları, araçta oturuş, araçların devrilmemesi, tırmanma ve eski kostümler geçti.
+`v118/desen118` 7 adımda, `v50/efekt_ayri` 6 adımda kalıyor; ikisi de RP öncesi sürümde (147.0-1) aynı adımlarda kalıyor.
+
+Gerçek telefonda test edilmedi.
+
 ## Sürüm 58
 
 | Test | Sonuç |

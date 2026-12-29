@@ -730,3 +730,5 @@ v144.0-1 (2026-12-28; 143.0-1 ile birleşik): Telefon ısınması ve kasma. Çan
 
 v146.0-1 (2026-12-28): Çanakkale uçaksız ve beklemesiz. Takımlar rastgele bölgede yan yana doğar, ilk 60 sn ateşkes (geç açılan 45 sn korunur), süren maça ilk 4 dakikada katılınır, revirden yürüyerek dönülür. Uçak motoru, bomba/füze ıslığı, rüzgâr, kuş, gece ve uzak uğultu susturuldu; patlamalar durur. Karayel Adası değişmedi. Test: testler/v145.
 147.0-1: Araçlar artık takla atmaz (145'teki takla kaldırıldı). Gövde öne/arkaya en çok 24°, yana 17° yatar; çarpma, düşme ve patlama devirmez. Sınama: testler/v147/devrilmez147.cjs, Çanakkale ve Karayel'de geçti. Gerçek telefonda denenmedi.
+
+RP Sezon 01 (2026-12-29): `claude/rp-sezon1` dalında tamamlandı, yayınlanmadı. Sunucu, 100 seviye, görevler, 9 ana ödül, RP ekranı, sınamalar. Ayrıntı: Belgeler/RP_SEZON01.md

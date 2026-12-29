@@ -2,6 +2,18 @@
 
 **Sürüm 55 gerçek telefonda henüz denenmedi.** iPhone satırları sürüm 54.1'den; zemin süreleri bulut bilgisayarının yazılımsal çiziminden, yalnız birbirleriyle karşılaştırılabilir.
 
+## RP Sezon 01 – çizim yükü
+
+Sayılan yük, yazılımsal çizimli test tarayıcısında; FPS ölçümü değildir. Gerçek telefon ve Unity Profiler: Test edilmedi.
+
+| Uzaklık | RP seti tam giyimli: çizim çağrısı / üçgen | Sıradan oyuncu: çizim çağrısı / üçgen |
+|---|---|---|
+| 3 m | 12 / 64.700 | 21 / 21.700 |
+| 12 m | 10 / 21.900 | 14 / 5.700 |
+| 25 m | 6 / 3.100 | 6 / 1.500 |
+
+Tam giyimli oyuncu daha az çağrıyla ama yakında yaklaşık üç kat üçgenle çizilir. 40 m için sonuç yok (oyuncu duvarın arkasında kaldı).
+
 ## Ultra HD neden 30 karede kalıyordu (sürüm 54.1, gerçek iPhone, hedef 60)
 
 - 12 ölçümün 11'inde yaklaşık 30 kare/sn.
