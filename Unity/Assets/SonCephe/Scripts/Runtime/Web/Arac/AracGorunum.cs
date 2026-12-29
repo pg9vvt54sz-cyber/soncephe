@@ -266,6 +266,36 @@ namespace SonCephe.Web.Arac
             if (sp) { AracSallanma.PaletHizi(hiz, yawHizi, 1.02f, out float a, out float b); if (Mathf.Abs(a) + Mathf.Abs(b) > .01f) { _solYol += a * dt; _sagYol += b * dt; PaletKoy(); } }
         }
 
+        /// <summary>
+        /// Sürüş çekirdeğinin hesapladığı pozu yazar (Surus kolu; Surus/Ucus/Kule yerine tek çağrı): gövde yatması, kasa yaylanması, asılı tekerler, patlak lastik, gidon, direksiyon, palet, kule ve hava aracı.
+        /// </summary>
+        public void Poz(SonCephe.Web.Surus.AracDurum v, float dt)
+        {
+            if (Enkaz || Bilgi == null || _uzak == 3) return;
+            if (Bilgi.hava > 0) { Ucus(dt, (float)v.rot, (float)v.tkS, (float)v.pi, (float)v.ro, (float)v.yzS); return; }
+            _yatma.localRotation = WebDon((float)v.yatRx, 0f, (float)v.yatRz);
+            if (Kasa != _yatma) { Kasa.localRotation = WebDon((float)v.kasaRx, 0f, (float)v.kasaRz); Kasa.localPosition = new Vector3(0f, (float)v.kasaY, 0f); }
+            if (_gidon != null) { _gidon.localRotation = Quaternion.AngleAxis((float)-v.gidonAci * Mathf.Rad2Deg, Bilgi.gidonEksen) * _gidonDon; _gidon.localPosition = _gidonYer; }
+            if (_uzak < 2)
+            {
+                if (_tekerYer == null || _tekerYer.Length != _teker.Length) { _tekerYer = new Vector3[_teker.Length]; for (int i = 0; i < _teker.Length; i++) _tekerYer[i] = _teker[i].kol.localPosition; }
+                float olcek = Bilgi.olcek > 0f ? Bilgi.olcek : 1f;
+                for (int i = 0; i < _teker.Length && i < v.tekDon.Length; i++)
+                {
+                    ref var t = ref _teker[i]; bool patlak = (v.las >> i & 1) != 0; // patlak lastik ezilir ve %24 alçalır (arac.js lasGor)
+                    t.kol.localPosition = _tekerYer[i] + new Vector3(0f, (float)v.tekSus[i] - (patlak ? t.r / olcek * .24f : 0f), 0f); var b = new Vector3(1f, patlak ? .74f : 1f, 1f); if (t.kol.localScale != b) t.kol.localScale = b;
+                    if (t.don != null) t.don.localRotation = Quaternion.Euler((float)(v.tekDon[i] % (Math.PI * 2)) * Mathf.Rad2Deg, 0f, 0f); if (t.on) t.kol.localRotation = Quaternion.Euler(0f, (float)v.aci * Mathf.Rad2Deg, 0f);
+                }
+            }
+            if (_simit != null && _uzak <= 0) _simit.localRotation = _direkDon * Quaternion.Euler(0f, 0f, -(float)v.simit * Mathf.Rad2Deg);
+            if (Bilgi.siper && (_solYol != (float)v.palet[0] || _sagYol != (float)v.palet[1])) { _solYol = (float)v.palet[0]; _sagYol = (float)v.palet[1]; if (_uzak < 2) PaletKoy(); }
+            if (KuleT != null)
+            {   // geri tepme: namlu hızla geri gider, yavaş döner (top51.js 0,42 m · tarama83.js 0,035 m)
+                float g = (float)v.geri, a = Bilgi.makineli ? .7f : .72f; g = g > a ? (1f - g) / (1f - a) : g / a; Kule((float)v.ky, (float)(v.kp - v.olcu.kuleDin), g * (Bilgi.makineli ? .035f : .42f));
+            }
+        }
+        Vector3[] _tekerYer;
+
         const float ADIM = 10.88f / 64f;   // tank52.js: bir baklanın boyu
         void PaletKoy()
         {

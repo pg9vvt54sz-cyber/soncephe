@@ -82,7 +82,8 @@ namespace SonCephe.Web.Surus
     /// <summary>Havada giden tank ya da uçak mermisi: yay çizer, engelde durur (top51.js mermiler, arac56.js bombalar).</summary>
     public sealed class YayliMermi
     {
-        public readonly Nokta x = new Nokta(), v = new Nokta(); public double t, g, omur; public bool var_, vurdu;
+        public readonly Nokta x = new Nokta(), v = new Nokta(); public double t, g, omur; /// <summary>ben: yerel oyuncunun mermisi.</summary>
+        public bool var_, vurdu, ben;
         public void At(double px, double py, double pz, double vx, double vy, double vz, double yercekimi, double sure) { x.x = px; x.y = py; x.z = pz; v.x = vx; v.y = vy; v.z = vz; g = yercekimi; omur = sure; t = 0; var_ = true; vurdu = false; }
         /// <summary>Tank topu: tek adımda ilerler. Çarptığı karede vurdu olur.</summary>
         public void TopAdim(ISurusDunyasi d, double dt)
