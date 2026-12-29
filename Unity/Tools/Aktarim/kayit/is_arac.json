@@ -1,0 +1,281 @@
+{
+ "is": {
+  "arac/arac/Toros": {
+   "o": "f2db1f64fdfcc832",
+   "c": [
+    "Arac/Toros.glb",
+    "Dokular/2585fe74ecfb1790_Normal.jpg",
+    "Dokular/38c9f6ea7573a899_Renk.jpg",
+    "Dokular/404dbdb85c51ffe7_MetallicSmoothness.png",
+    "Dokular/7772703f21cf53ad_MetallicSmoothness.png",
+    "Dokular/7b334b5d97e8e26c_Isima.png",
+    "Dokular/7b334b5d97e8e26c_Renk.png",
+    "Dokular/8ace49461b5b899e_Renk.jpg",
+    "Dokular/db7877c3b303fa24_Normal.jpg"
+   ]
+  },
+  "arac/arac/UstuAcikBuz": {
+   "o": "1f78ccf90af09145",
+   "c": [
+    "Arac/UstuAcikBuz.glb",
+    "Dokular/1dfe9bc424ad778a_Renk.jpg",
+    "Dokular/573e50c0f632d4aa_Normal.jpg",
+    "Dokular/94a543e1ab1dc694_MetallicSmoothness.png",
+    "Dokular/ecaf7a279f2936e3_MetallicSmoothness.png"
+   ]
+  },
+  "arac/arac/Motosiklet": {
+   "o": "f4e2954dd96397db",
+   "c": [
+    "Arac/Motosiklet.glb",
+    "Dokular/694aeb0d47b301e0_Normal.jpg",
+    "Dokular/6aaa03f9e65e0272_MetallicSmoothness.png",
+    "Dokular/7bdf0a49b63c219c_Renk.jpg"
+   ]
+  },
+  "arac/arac/ZirhliArac": {
+   "o": "cd50b740255d8d8d",
+   "c": [
+    "Arac/ZirhliArac.glb",
+    "Dokular/1893d90c95227e81_Renk.jpg",
+    "Dokular/810b53f6b086d795_Normal.jpg"
+   ]
+  },
+  "arac/arac/SporAraba": {
+   "o": "53ced4b20aba9367",
+   "c": [
+    "Arac/SporAraba.glb",
+    "Dokular/1ece8a277539bb35_MetallicSmoothness.png",
+    "Dokular/4fb52959560edd6a_Renk.jpg",
+    "Dokular/91cca5d355c93f6e_MetallicSmoothness.png",
+    "Dokular/f134bee8fc7b86af_Normal.jpg"
+   ]
+  },
+  "arac/arac/Hatchback": {
+   "o": "7cc3b50332c40140",
+   "c": [
+    "Arac/Hatchback.glb",
+    "Dokular/58a92f5ed7f7c4a4_MetallicSmoothness.png",
+    "Dokular/877008ef263fe671_Renk.jpg",
+    "Dokular/9c1db2992301e563_MetallicSmoothness.png",
+    "Dokular/b8fc918a166cef0e_Normal.jpg"
+   ]
+  },
+  "arac/arac/UstuAcikGun": {
+   "o": "2e1e0f32c7e8fe09",
+   "c": [
+    "Arac/UstuAcikGun.glb",
+    "Dokular/468f2757fcdae316_Normal.jpg",
+    "Dokular/947d075c78d5b933_Renk.jpg",
+    "Dokular/be72284e931ac620_MetallicSmoothness.png",
+    "Dokular/c3df71e8f4d820d2_MetallicSmoothness.png"
+   ]
+  },
+  "arac/arac/TaksiKlasik": {
+   "o": "dede90bfed1fdce8",
+   "c": [
+    "Arac/TaksiKlasik.glb",
+    "Dokular/274d55203aaac980_MetallicSmoothness.png",
+    "Dokular/4c5df23c2e6987a9_MetallicSmoothness.png",
+    "Dokular/a8f2e9aefaf0d01a_Normal.jpg",
+    "Dokular/e58798d67046deb0_Renk.jpg"
+   ]
+  },
+  "arac/arac/TaksiLuks": {
+   "o": "110f07f7377f7dc4",
+   "c": [
+    "Arac/TaksiLuks.glb",
+    "Dokular/166f6df90b79b416_Renk.jpg",
+    "Dokular/412f91ab968db3da_MetallicSmoothness.png",
+    "Dokular/482b3f5c37dc62b1_Normal.jpg",
+    "Dokular/ebad9df02cfcf934_MetallicSmoothness.png"
+   ]
+  },
+  "arac/arac/Uaz": {
+   "o": "7d53278a5dfe43cf",
+   "c": [
+    "Arac/Uaz.glb",
+    "Dokular/1495b1c575c044a6_Normal.jpg",
+    "Dokular/4414c71804a3c3f6_MetallicSmoothness.png",
+    "Dokular/679419d10901be5a_MetallicSmoothness.png",
+    "Dokular/8c102dffaa5a3ac1_Renk.jpg"
+   ]
+  },
+  "arac/arac/MotoSpor": {
+   "o": "3625c2b767cc283a",
+   "c": [
+    "Arac/MotoSpor.glb",
+    "Dokular/39a9680973679913_Normal.jpg",
+    "Dokular/6ca5e4891f794ee3_Renk.jpg",
+    "Dokular/97868dcdc41693da_MetallicSmoothness.png"
+   ]
+  },
+  "arac/arac/MotoKafe": {
+   "o": "6e1b0056907b8bf9",
+   "c": [
+    "Arac/MotoKafe.glb",
+    "Dokular/77e4ac781dccf64f_Normal.jpg",
+    "Dokular/a8dd4c858f7f8fc9_MetallicSmoothness.png",
+    "Dokular/f48b02b144b646de_Renk.jpg"
+   ]
+  },
+  "arac/arac/MotoKros": {
+   "o": "1d1189b9c6acc9e9",
+   "c": [
+    "Arac/MotoKros.glb",
+    "Dokular/28c6cebcc878f791_Renk.jpg",
+    "Dokular/427f77e9c69eac47_MetallicSmoothness.png",
+    "Dokular/eeff535b73164c37_Normal.jpg"
+   ]
+  },
+  "arac/arac/TankCol": {
+   "o": "3fd70ab4c796a65b",
+   "c": [
+    "Arac/TankCol.glb",
+    "Dokular/646ba002f47576ac_Renk.jpg",
+    "Dokular/82df4a279d60c6fb_Normal.jpg",
+    "Dokular/f83829918adee084_MetallicSmoothness.png"
+   ]
+  },
+  "arac/arac/Helikopter": {
+   "o": "64238369e3db9103",
+   "c": [
+    "Arac/Helikopter.glb",
+    "Dokular/768ec02dc803fce6_Normal.jpg",
+    "Dokular/903f8aabd4b4f7d6_Renk.jpg",
+    "Dokular/eb079ef143d21358_Renk.jpg"
+   ]
+  },
+  "arac/arac/KucukUcak": {
+   "o": "a758418c4b55a2ea",
+   "c": [
+    "Arac/KucukUcak.glb"
+   ]
+  },
+  "arac/arac/SiperTankiMG": {
+   "o": "2752e19a3d69ebec",
+   "c": [
+    "Arac/SiperTankiMG.glb",
+    "Dokular/0114512b761afe78_Renk.jpg",
+    "Dokular/936df590367a8626_Normal.jpg",
+    "Dokular/9cfb414fd25f31dc_Renk.jpg",
+    "Dokular/ab6cba5b9bc59594_MetallicSmoothness.png",
+    "Dokular/f32d63513adecd91_Normal.jpg",
+    "Dokular/fa60491a93a34eed_MetallicSmoothness.png"
+   ]
+  },
+  "arac/arac/SiperTanki": {
+   "o": "0a1e106d7e36a211",
+   "c": [
+    "Arac/SiperTanki.glb",
+    "Dokular/5c1717bc7467bf28_Normal.jpg",
+    "Dokular/76671da0662eb692_MetallicSmoothness.png",
+    "Dokular/adbe6b77e23feb1d_Renk.jpg",
+    "Dokular/efd25f4c99bf40f3_Renk.jpg",
+    "Dokular/faeb6dc9d8256f5c_Normal.jpg"
+   ]
+  },
+  "arac/arac/AskeriKamyon": {
+   "o": "1be434fb9a2f6df9",
+   "c": [
+    "Arac/AskeriKamyon.glb",
+    "Dokular/1558adb770e0e32c_Normal.jpg",
+    "Dokular/ad58be66141e18a4_Renk.jpg"
+   ]
+  },
+  "arac/arac/SavasUcagi": {
+   "o": "7f49884c20d58540",
+   "c": [
+    "Arac/SavasUcagi.glb",
+    "Dokular/117a80f791d1ae56_MetallicSmoothness.png",
+    "Dokular/6720906290ce3aa3_Renk.jpg",
+    "Dokular/8683a566da42d7c2_MetallicSmoothness.png",
+    "Dokular/d492c4c19f1f93fd_Normal.jpg"
+   ]
+  },
+  "arac/arac/Taksi": {
+   "o": "f2db1f64fdfcc832",
+   "c": [
+    "Arac/Taksi.glb",
+    "Dokular/0c42421fe4bb9fd7_Isima.jpg",
+    "Dokular/0c42421fe4bb9fd7_Renk.jpg"
+   ]
+  },
+  "arac/taksi": {
+   "o": "d645cd4fd43fbbdf",
+   "c": [
+    "Arac/Boya_Taksi.jpg"
+   ]
+  },
+  "arac/boya/TorosAlev": {
+   "o": "179150cd38156e5d",
+   "c": [
+    "Arac/Boya_TorosAlev.jpg"
+   ]
+  },
+  "arac/boya/TorosBuz": {
+   "o": "2ad1a666a34e7278",
+   "c": [
+    "Arac/Boya_TorosBuz.jpg"
+   ]
+  },
+  "arac/boya/TorosAy": {
+   "o": "a9e38598061b7570",
+   "c": [
+    "Arac/Boya_TorosAy.jpg"
+   ]
+  },
+  "arac/boya/TorosGalaksi": {
+   "o": "8f3b5b1807f5de2c",
+   "c": [
+    "Arac/Boya_TorosGalaksi.jpg"
+   ]
+  },
+  "arac/ucak/alev": {
+   "o": "f822bbaf617bd2ed",
+   "c": [
+    "Arac/Boya_Ucak_alev.jpg"
+   ]
+  },
+  "arac/ucak/okyanus": {
+   "o": "409661959621518e",
+   "c": [
+    "Arac/Boya_Ucak_okyanus.jpg"
+   ]
+  },
+  "arac/ucak/kartal": {
+   "o": "777ea21f6a2d845d",
+   "c": [
+    "Arac/Boya_Ucak_kartal.jpg"
+   ]
+  },
+  "arac/ucak/neon": {
+   "o": "1bf71d029a662879",
+   "c": [
+    "Arac/Boya_Ucak_neon.jpg"
+   ]
+  },
+  "arac/ucak/bozkurt": {
+   "o": "4683b65a604642c4",
+   "c": [
+    "Arac/Boya_Ucak_bozkurt.jpg"
+   ]
+  },
+  "arac/model/NakliyeUcagi": {
+   "o": "4f0c5a26a8c6b152",
+   "c": [
+    "Arac/NakliyeUcagi.glb",
+    "Dokular/52f7b7a169f04e5d_Normal.jpg",
+    "Dokular/e57bff69e56cd04d_Renk.jpg"
+   ]
+  },
+  "arac/arac/PembeCabrio": {
+   "o": "699e531c29713425",
+   "c": [
+    "Arac/PembeCabrio.glb",
+    "Dokular/9f872d13eb96d42f_Renk.jpg",
+    "Dokular/f0424dd6bc5bc9e8_Renk.jpg"
+   ]
+  }
+ }
+}

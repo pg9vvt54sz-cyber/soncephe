@@ -1,0 +1,5 @@
+// Hareket karşılaştırmasının web tarafını koşturur: node hareket_web.mjs çıktı.json [senaryo sayısı] [kare]. Ardından: python3 ../mantik_calistir.py HareketTesti.cs çıktı.json
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; const BU = path.dirname(fileURLToPath(import.meta.url)); const { oyunAc } = await import('../../Aktarim/tarayici.mjs');
+const [cik, sen = 16, n = 1200] = process.argv.slice(2), { p, kapat } = await oyunAc({}); await p.route('**/__mantik/hareket.js', r => r.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(BU + '/hareket_web.js', 'utf8') }));
+await p.evaluate(async () => { await __scL.loadSet(['Ali', 'Erkek', 'AnimEk', 'AnimTabanca'], 'x', () => {}); window.HW = await import('/__mantik/hareket.js'); });
+const O = await p.evaluate(() => HW.kucuk()); O.yuruyus = []; for (let i = 0; i < +sen; i++) O.yuruyus.push(JSON.parse(await p.evaluate(([i, n]) => JSON.stringify(HW.yuruyus(i, n)), [i, +n]))); await kapat(); fs.writeFileSync(cik, JSON.stringify(O)); console.log(cik, (fs.statSync(cik).size / 1e6).toFixed(1) + ' MB', O.yuruyus.length + ' senaryo');

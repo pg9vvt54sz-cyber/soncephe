@@ -56,4 +56,4 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 - 29.12.2026, kapsamlı düzeltmeden sonra: 50/50 C# derlemesi temiz (Editor 20, Android 15, iOS 15), kaynak denetimi 0 sorun (206 betik, 311 doku, 253 model, 53 klip). Bozuk kopyada kaynak denetimi yerleştirilen hataların hepsini yakaladı. Unity Editor bu ortamda yok: `SCDenetim`, EditMode testleri, sahne üretimi ve paket **çalıştırılmadı**; performans ölçülmedi.
 - 29.12.2026, GitHub'da `Unity Kod Denetimi` (522a827): 50/50 C# derlemesi temiz, 959 varlığın tamamında `.meta` var, yinelenen GUID yok.
 - Bilerek hatalı dosya eklenen kopyada denetim hatayı yakaladı (CS0029).
-- 29.12.2026, performans eki (`PERFORMANS_UNITY.md`, 11. bölüm): 6000.3.31f1 ile 62/62 C# derlemesi temiz, saf testler 50/50. Editor'de ve telefonda çalıştırılmadı.
+- 29.12.2026, performans eki (`PERFORMANS_UNITY.md`, 11. bölüm): 6000.3.31f1 ile 65/65 C# derlemesi temiz, saf testler 50/50. Editor'de ve telefonda çalıştırılmadı.

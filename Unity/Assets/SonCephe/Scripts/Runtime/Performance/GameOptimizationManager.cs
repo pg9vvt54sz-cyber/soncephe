@@ -13,7 +13,7 @@ namespace SonCephe.Performance
     ///   harita akışı MapStreamer · havuzlar ObjectPoolManager · çizim, uzaklık ve animasyon LODOptimizationManager · bellek MemoryOptimizationManager ·
     ///   ısı ThermalPerformanceManager · ölçüm PerformanceMonitor · eşya WorldItem ızgarası ve LootSpawner · araç Vehicle (uyku, uzak tekerlek, duyulmayan motor) · efekt CombatEffects ·
     ///   ses SoundBank ve ObjectPoolManager.PlaySound · gölgelendirici Web/Performans/GolgelendiriciIsitma.
-    /// Su ve ağ için yönetici yoktur: projede yansıma kamerası ya da dalga hesabı yapan su ve ağ kodu bulunmaz (nehir tek malzemedir).
+    /// Su için yönetici yoktur: yansıma kamerası ya da dalga hesabı yapan su kodu bulunmaz (nehir tek malzemedir). Ağ yükünü Web/Ag istemcisi kendisi yönetir (ikili paketler, web ile aynı sıklık).
     /// Grafik kalitesini değiştiren hiçbir şey yapmaz.
     /// </summary>
     public sealed class GameOptimizationManager

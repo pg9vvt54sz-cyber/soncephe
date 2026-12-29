@@ -27,6 +27,8 @@ namespace SonCephe.EditorTools
             new Satir("Kostum", "Kostum", Paketleme.Ayri),
             new Satir("Aksesuar", "Kostum", Paketleme.Kova, Yer.Yerel, 4),
             new Satir("Silah", "Silah", Paketleme.Ayri),
+            new Satir("Esya", "Silah", Paketleme.Kova, Yer.Yerel, 2),
+            new Satir("Malzeme", "Silah", Paketleme.Birlikte),
             new Satir("Desen", "Desen", Paketleme.Kova, Yer.Yerel, 16),
             new Satir("Klip", "Klip", Paketleme.Ayri),
             new Satir("Ses", "Ses", Paketleme.Kova, Yer.Yerel, 8),

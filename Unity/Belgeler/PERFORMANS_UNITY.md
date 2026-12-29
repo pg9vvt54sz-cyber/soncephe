@@ -152,7 +152,7 @@ Bölüm 1'deki 8–18 arası maddelerin hepsi düzeltildi. Son taramada `Update/
 - **Doku 512 (Düşük profil):** harita dokusu 512'ye iner, karakter dokusu 1024'te kalır.
 - **Harita dokusu:** mobil sınır 1024'tür; Yüksek profildeki 2048 bu yüzden haritada geçerli değildir (önceki karar, bellek için korundu).
 - **Çalışma anında üretilen basit şekiller** (füze, patlama halkası) derlemede pembe görünürse varsayılan malzeme değiştirilmeli; Unity'de görülmedi.
-- **Ağ:** yazılmadı. Uzak oyuncu güncelleme sıklığı ve ağ yükü bu yüzden bu raporun dışındadır.
+- **Ağ:** istemci `Web/Ag` içinde yazıldı (`AG_PROTOKOLU.md`); telefonda ağ yükü ve gerçek mobil ağda gecikme ölçülmedi.
 
 ## 10. Web performans katmanı (29.12.2026, `Scripts/Runtime/Web/Performans`)
 
@@ -185,7 +185,7 @@ Ayrıca: havuzların maç boyunca korunan yedeği (`BoundedPool.Reserve`), patla
 **Kurulmayan alt sistemler ve nedeni**
 
 - WaterOptimizationManager: Unity projesinde yansıma kamerası, dalga ya da su altı efekti yok; nehir tek malzemedir.
-- NetworkOptimizationManager: ağ istemcisi yazılmadan ölçülecek bir yük yok; sunucu kuralları web ile aynı kalır.
+- NetworkOptimizationManager: paketleri ve sıklığı `Web/Ag` istemcisi web ile aynı kurallarla yönetir, üstüne ikinci bir yönetici kurulmadı. Panel ping'i buradan okur.
 - WorldStreaming, ObjectPooling, Render, Memory, Animation, Audio, Effect, Vehicle, Loot: işi yapan mevcut sınıflar var (`GameOptimizationManager` açıklamasında yerleri yazılı).
 
 **Önemli:** Unity projesinde Çanakkale, Ambar, Karayel Adası ve Kum Kale sahneleri yoktur; yalnızca şehir haritası üretilir. Bu haritaların profilleri hazırdır, sahne eklenince adından tanınır. İlk bulut derlemesinde yalnız Lobi ve Sahne_KarakterTest vardır; bu ek orada genel değerlerle çalışır. Yayındaki oyun şimdilik `web/` klasöründedir.
@@ -209,4 +209,4 @@ Haritalar aktarılırken aynı hatalar yeniden yapılmasın diye, dört web hari
 
 **Geri alma:** `Resources/Performans/Haritalar` silinirse koddaki değerler ve eski davranış geçerli olur; kodun tamamı bu ekin tek kaydı geri alınarak kaldırılır.
 
-**Denetim (29.12.2026, gerçek Unity 6000.3.31f1 kitaplıkları, paket kaynakları ve iOS modülüyle, `Tools/Derleme/derleme_denetimi.py`):** Editor, Android ve iOS 62/62 derleme temiz (`unity-migration` son hâliyle birleştirildikten sonra); geliştirme derlemesi (`DEVELOPMENT_BUILD`) 18/18 temiz. Bu ekten gelen uyarı yok; iki uyarı (`NavigationStatic` eski) daha önceki kurulum kodundadır. Unity'siz çalışan testler 50/50. Panelin yayın derlemesinde bulunmadığı derlenmiş dosyada doğrulandı. Editor açılmadı, sahne çalıştırılmadı, telefonda denenmedi; FPS, CPU, GPU, bellek ve çizim sayısı: **Test edilmedi**. Başarılı olan Android derlemesi #5 bu eki içermez; ek bir sonraki derlemede ilk kez paketlenir.
+**Denetim (29.12.2026, gerçek Unity 6000.3.31f1 kitaplıkları, paket kaynakları ve iOS modülüyle, `Tools/Derleme/derleme_denetimi.py`):** Editor, Android ve iOS 65/65 derleme temiz (`unity-migration` son hâliyle birleştirildikten sonra); geliştirme derlemesi (`DEVELOPMENT_BUILD`) 19/19 temiz. Bu ekten gelen uyarı yok; iki uyarı (`NavigationStatic` eski) daha önceki kurulum kodundadır. Unity'siz çalışan testler 50/50. Panelin yayın derlemesinde bulunmadığı derlenmiş dosyada doğrulandı. Editor açılmadı, sahne çalıştırılmadı, telefonda denenmedi; FPS, CPU, GPU, bellek ve çizim sayısı: **Test edilmedi**. Başarılı olan Android derlemesi #5 bu eki içermez; ek bir sonraki derlemede ilk kez paketlenir.
