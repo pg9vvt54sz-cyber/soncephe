@@ -25,7 +25,7 @@ namespace SonCephe.Web.Arayuz
             Yazisma = new MacYazismasi(Istemci); bildirilen.Clear(); HD.Temizle(); yardim.Clear(); ayrildim = false; kirmizi = null; hucum = null; bolge.B = null; bolge.belli = false; yaraliydi = ateskesVar = beklemede = false; oldurmem = 0; Isaretim = null; IzlenenKisi = -1;
             Serit = Ekle(new SeritEkrani()); Secim = Ekle(new HudSecimEkrani()); Ekle(new HudEtiketEkrani()); Ekle(new HudNisanEkrani()); Ekle(new HudPusulaEkrani()); Ekle(new HudMiniHaritaEkrani()); Ekle(new HudSayacEkrani()); Ekle(new HudTakimEkrani()); Ekle(new HudCubukEkrani()); Ekle(new HudDugmeEkrani()); Ekle(new YerEkrani()); Ekle(new AracEkrani()); Ekle(new AgirSilahEkrani()); Ekle(new IzleEkrani()); if (M != null) Ekle(new KopukEkrani());
             if (D.harita == "canakkale") Ekle(new KaleEkrani()); if (Arena) Ekle(new ArenaEkrani()); else if (D.harita != "egitim") Ekle(new UcakEkrani()); if (D.harita == "egitim") Ekle(new EgitimEkrani());
-            var b = M != null ? M.Baslangic : null; if (b == null) return; if (b.Donus != null) { oldurmem = b.Donus.Oldurme; Mesaj("Maça geri bağlandın", 1.6f); } if (b.Savas != null) SavasAl(b.Savas); if (Bolge.Var(b.Harita) && HD.harita != null) bolge.B = new Bolge(b.Harita, b.Tohum, HD.harita.YariX, HD.harita.yariZ, Kara);
+            var b = M != null ? M.Baslangic : null; if (b == null) return; if (b.Donus != null) { oldurmem = b.Donus.Oldurme; if (b.Donus.GeriDonus) Mesaj("Maça geri bağlandın", 1.6f); } if (b.Savas != null) SavasAl(b.Savas); if (Bolge.Var(b.Harita) && HD.harita != null) bolge.B = new Bolge(b.Harita, b.Tohum, HD.harita.YariX, HD.harita.yariZ, Kara);
         }
 
         // ---------------------------------------------------------------- bağlama
@@ -71,7 +71,7 @@ namespace SonCephe.Web.Arayuz
         void OldurmeGeldi(OldurmeSatiri s) { if (Serit != null) Serit.Oldurme(s); }
         // aynı isabet hem yerel hesaptan hem sunucudan gelebilir: 0,3 sn içinde ikincisi yalnız uzaklığı tamamlar
         void IsabetYerel(IsabetBilgisi b) => IsabetGoster(b, 0); void IsabetAg(IsabetOlayi o) => IsabetGoster(new IsabetBilgisi { hasar = o.Hasar, kafadan = o.Kafadan, oldurdu = o.Oldurdu, bayiltti = o.Bayiltti }, o.Metre);
-        void IsabetGoster(IsabetBilgisi b, int metre) { if (metre == 0 && Zaman - isabetT < .3f && b.oldurdu == sonIsabet.oldurdu && b.bayiltti == sonIsabet.bayiltti && Mathf.Abs(b.hasar - sonIsabet.hasar) < .6f) return; sonIsabet = b; isabetT = Zaman; Ekran<HudNisanEkrani>().Isabet(b, metre); }
+        void IsabetGoster(IsabetBilgisi b, int metre) { if (metre == 0 && Zaman - isabetT < .3f && b.oldurdu == sonIsabet.oldurdu && b.bayiltti == sonIsabet.bayiltti && Mathf.Abs(b.hasar - sonIsabet.hasar) < .6f) return; if (metre > 0 && Zaman - isabetT < .3f && b.renk.a == 0) b.renk = sonIsabet.renk; sonIsabet = b; isabetT = Zaman; Ekran<HudNisanEkrani>().Isabet(b, metre); }
         void HasarGeldi(float n, float yonu) { Serit.Hasar(yonu); if (Ayar.vibrate) Y.Cihaz.Titret(Mathf.Clamp((int)(n * 3), 20, 120)); } int kaskOnce;
         void CanGeldi(CanOlayi c) { if (kaskOnce > 0 && c.KaskSeviyesi == 0 && c.Hasar > 0) Mesaj("Kask kırıldı!", 1.5f); kaskOnce = c.KaskSeviyesi; }
         void AtesEngel(bool yeni) { if (Zaman - engelT < 3) return; engelT = Zaman; Mesaj(yeni ? "Bu oyuncu maça yeni girdi, birkaç saniye korunuyor" : "Ateşkes sürüyor · henüz kimse yaralanmaz", 1.8f); } float engelT = -9;
