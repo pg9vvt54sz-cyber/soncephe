@@ -9,7 +9,7 @@ import { motorSesi, AILE, aileAd } from './motorses.js'; import { taklaKur } fro
 import { havaKur } from './hava51.js';
 import { topKur } from './top51.js';
 import { tankKur, SIPER_TANKI, SIPER_TANKI_MG } from './tank52.js'; import { arac56Kur, KAMYON, SAVAS_UCAGI } from './arac56.js'; import { taramaKur } from './tarama83.js';
-import { onKapak, KOK, kokpitKur, kokpitYukle, tekSaat, amblem } from './kokpit.js';
+import { onKapak, KOK, kokpitKur, kokpitYukle, kokpitIsit, kokpitDoku, tekSaat, amblem } from './kokpit.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, PI = Math.PI;
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, lerp = (a, b, t) => a + (b - a) * t, sar = a => Math.atan2(Math.sin(a), Math.cos(a)), ease = (dt, r) => 1 - Math.exp(-dt * r);
 
@@ -174,7 +174,7 @@ export function aracKur(C) {
       if (this.las) lasGor(this); TP.kur(this, h, M); this.t = 0; if (this.kokIst) this.kokpit(); }
     // aracın kendi kokpiti: ilk binişte iner; inene kadar sade iç mekân görünür
     async kokpit() { this.kokIst = true; const g = this.gor, ana = ARAC_ANA(g); if (this.kok || !KOK[ana]) return; try { await kokpitYukle(ana); } catch { return; } if (this.gor !== g || this.kok || !this.root.parent) return; const k = kokpitKur(ana, this.T); if (!k) return; this.kok = k; const ic = this.icA; if (ic) this.iceri(false);
-      if (this.kabin) { this.kasa.remove(this.kabin, this.gos.m); this.kabin = this.kapak = null; } if (this.direk) { this.kasa.remove(this.direk); this.direk = null; } if (this.icG) { this.kasa.remove(this.icG); this.icG = null; } this.kasa.add(k.G); if (!this.T.kapali) this.direksiyonKur(); this.kokGor(false); if (ic) this.iceri(true); }
+      if (this.kabin) { this.kasa.remove(this.kabin, this.gos.m); this.kabin = this.kapak = null; } if (this.direk) { this.kasa.remove(this.direk); this.direk = null; } if (this.icG) { this.kasa.remove(this.icG); this.icG = null; } this.kasa.add(k.G); C.derle?.(k.G); /* (151) iç mekânın gölgelendiricisi arka planda bağlanır */ if (!this.T.kapali) this.direksiyonKur(); this.kokGor(false); if (ic) this.iceri(true); }
     // motosiklet: 1. şahısta gidonun üstünde canlı saat
     motoGos(ac) { const g = this.T.mk?.g; if (!g || this.icA === ac) return; this.icA = ac; if (ac) { this.gos = tekSaat(); const [x, y, z, rx, r] = g; this.gos.m.position.set(x, y, z); this.gos.m.rotation.set(rx + PI / 2, PI, 0, 'XYZ'); this.gos.m.scale.set(r, r, 1); this.gidon.add(this.gos.m); } else if (this.gos) { this.gos.m.removeFromParent(); this.gos = null; } }
     kokGor(ic) { const K = this.kok; if (!K) return; K.yakin.visible = ic; K.uzak.visible = !ic; K.G.visible = ic || !(this.T.kapali || this.T.koltukVar); }
@@ -354,7 +354,10 @@ export function aracKur(C) {
   A.gorunur = u => { if (MGN.nis(u)) return true; const v = u.vehicle, K = v.T.k[u.koltuk || 0] || v.T.k[0]; if (u.binT > .15) return true; return (u.sark || 0) > .3 || !((v.T.kapali && K[3] !== 3) || K[4]); };
 
   // ---- binme ve inme
-  A.yakin = u => { let en = null, d = 1e9; for (const v of vehicles) { if (!v.root.parent || v.bozuk || Math.abs(v.pos.y - u.pos.y) > 2.2) continue; const dx = u.pos.x - v.pos.x, dz = u.pos.z - v.pos.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw), q = Math.hypot(Math.max(0, Math.abs(dx * c - dz * s) - v.hx), Math.max(0, Math.abs(dx * s + dz * c) - v.hz)); if (q < 1.9 && q < d) { d = q; en = v; } } return en; };
+  A.yakin = u => { let en = null, d = 1e9; for (const v of vehicles) { if (!v.root.parent || v.bozuk || Math.abs(v.pos.y - u.pos.y) > 2.2) continue; const dx = u.pos.x - v.pos.x, dz = u.pos.z - v.pos.z, s = Math.sin(v.yaw), c = Math.cos(v.yaw), q = Math.hypot(Math.max(0, Math.abs(dx * c - dz * s) - v.hx), Math.max(0, Math.abs(dx * s + dz * c) - v.hz)); if (q < 1.9 && q < d) { d = q; en = v; } } if (en && !en.onK) { en.onK = 1; onKok(en); } return en; };
+  // (151) binilebilecek kadar yaklaşılan aracın iç mekân dosyası binmeden iner: görünüş değişmez, ilk biniş takılmaz
+  A.hazirla = (u, yukle) => { for (const v of vehicles) if (v.root.parent && KOK[ARAC_ANA(v.gor)] && Math.hypot(v.pos.x - u.pos.x, v.pos.z - u.pos.z) < 40) return kokpitDoku(yukle); return false; }; // (151) boş karede çağrılır
+  async function onKok(v) { const ana = ARAC_ANA(v.gor); if (v.kok || !KOK[ana]) return; try { await kokpitYukle(ana); } catch {} }
   A.secili = v => { const s = SINIF(v?.name), a = s && SECILI(C.prof.eq, s); return a && SINIF(a) === s && ARACLAR[a] && (!ARACLAR[a].ozel || C.ozelMi() && !ARACLAR[a].rp || C.prof.hk?.includes('a.' + a) || !window.SC_VPS) ? a : ''; };
   const donusur = (v, g) => g && g !== v.gor && SINIF(v.name) && SINIF(v.name) === SINIF(g) ? g : '';
   A.bin = (v, s = -1) => { if (v.yakit === 0) return msg('Benzin yok', 2); const q = p(), M = C.MC(), g = A.secili(v); if (M.acik) return M.m({ k: 'bin', i: vehicles.indexOf(v), s, ...(g ? { g } : {}) }); A.bindi(v, s < 0 ? 0 : s); };
@@ -425,7 +428,7 @@ export function aracKur(C) {
     const v = b.v = new Vehicle(ad, 0, 0, 0); scene.remove(v.root); v.root.position.set(0, 0, 0); v.root.scale.setScalar(v.T.tip === 'motor' ? .82 : .50); v.root.rotation.y = -.62; l.stage.add(v.root); };
   // model bellekten çıkarken: ona bağlı malzeme kopyaları ve garaj vitrini de bırakılır (sonra yeniden kurulur)
   // ilk binişte takılma olmasın: her araç türünün iç mekânı bir kez açılıp gölgelendiricileri önceden derlenir (derle: async (kökler) → …)
-  const isinan = new Set(); A.isindir = async derle => { await TNK.isindir(vehicles, derle); A56.isindir(vehicles); const L = []; for (const v of vehicles) if (v.T.ic && !v.icA && !isinan.has(v.gor)) { isinan.add(v.gor); L.push(v); } if (!L.length) return; for (const v of L) v.iceri(true); try { await derle(L.map(v => v.root)); } finally { for (const v of L) if (p()?.vehicle !== v) v.iceri(false); } };
+  const isinan = new Set(); A.isindir = async derle => { if (C.derle) kokpitIsit(C.derle); await TNK.isindir(vehicles, derle); A56.isindir(vehicles); const L = []; for (const v of vehicles) if (v.T.ic && !v.icA && !isinan.has(v.gor)) { isinan.add(v.gor); L.push(v); } if (!L.length) return; for (const v of L) v.iceri(true); try { await derle(L.map(v => v.root)); } finally { for (const v of L) if (p()?.vehicle !== v) v.iceri(false); } };
   A.modelBirak = () => { isinan.clear(); A56.modelBirak(); for (const k in HAZIR) { for (const m of new Set(Object.values(HAZIR[k]))) m?.dispose?.(); delete HAZIR[k]; } A.vitrinBirak?.(); };
   A.temizle = () => { kul.dispose(); A56.temizle(); for (const v of vehicles) v.sil(); vehicles.length = 0; A.sifirla(); };
   A.duz = m => { const q = p(), v = q.vehicle; if (!v) return false; if (q.koltuk > 0) return true; if (v.T.hava) { HV.duz(v, m); return true; } v.pos.x = m.x; v.pos.z = m.z; v.vx *= .3; v.vz *= .3; v.speed *= .3; return true; };

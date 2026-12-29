@@ -1,0 +1,2 @@
+// node calis.cjs cdpPort dosya.js  → sayfada (async () => {...}) çalıştırır
+const { chromium } = require('playwright'), fs = require('fs'); (async () => { const b = await chromium.connectOverCDP('http://127.0.0.1:' + process.argv[2]); const p = b.contexts().flatMap(c => c.pages()).find(p => /127\.0\.0\.1:88/.test(p.url())); const r = await p.evaluate(fs.readFileSync(process.argv[3], 'utf8')); console.log(typeof r === 'string' ? r : JSON.stringify(r, null, 1)); process.exit(0); })().catch(e => { console.log('KALDI', e.message.slice(0, 800)); process.exit(1); });

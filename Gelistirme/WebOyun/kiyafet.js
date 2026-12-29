@@ -54,8 +54,10 @@ export function bolgeKur(mesh) { const g = mesh.geometry; if (g.attributes.bolge
   // bot konçları alt bacağın en altındadır: bağlama pozunda ayak bileğinin üstündeki 16 cm bot sayılır
   const p = g.attributes.position, box = new THREE.Box3().setFromBufferAttribute(p), h = box.max.y - box.min.y; for (let i = 0; i < n; i++) if (a[i * 4 + 1] > 128) { const y = (p.getY(i) - box.min.y) / h; if (y < 0.135) { a[i * 4 + 2] = 255; a[i * 4 + 1] = 0; } }
   g.setAttribute('bolge', new THREE.BufferAttribute(a, 4, true)); const t = mesh.userData.sivAsil; if (t && t !== g && !t.attributes.bolge && t.attributes.position === p) t.setAttribute('bolge', g.attributes.bolge); }
+// (151) clone() malzemenin tanımlarını düşürür: maç ayarı (karlod.js) kopyada da kalsın ki aynı malzeme iki kez derlenmesin
+const kopya = m0 => { const m = m0.clone(); if (m0.defines?.AZ_AYRINTI !== undefined) m.defines = { ...m.defines, AZ_AYRINTI: '' }; return m; };
 function malzeme(rig) { if (rig.kiy) return rig.kiy; const U = { kC1: { value: BOLGE.map(() => new THREE.Color()) }, kC2: { value: BOLGE.map(() => new THREE.Color()) }, kK: { value: new THREE.Vector4() } };
-  rig.model.traverse(o => { if (!o.isSkinnedMesh || o.userData.kiy) return; bolgeKur(o); const m0 = o.material, m = m0.clone(), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; o.userData.kiy = 1; m._rim = 1;
+  rig.model.traverse(o => { if (!o.isSkinnedMesh || o.userData.kiy) return; bolgeKur(o); const m0 = o.material, m = kopya(m0), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; o.userData.kiy = 1; m._rim = 1;
     m.onBeforeCompile = (sh, r) => { once?.call(m0, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = 'attribute vec4 bolge; varying vec4 vBolge;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBolge = bolge;');
       sh.fragmentShader = 'varying vec4 vBolge; uniform vec3 kC1[4]; uniform vec3 kC2[4]; uniform vec4 kK;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
@@ -69,8 +71,8 @@ function malzeme(rig) { if (rig.kiy) return rig.kiy; const U = { kC1: { value: B
 // ---- sivil karakterler: üst / alt / ayakkabı bölgesi modelin maske dokusunda, uzun paça ve kol bacak-kol derisi kumaşa boyanarak yapılır
 // ölçüler boy = 1 iken dinlenme pozunda: kısa paça ucu, çorap altı (pantolon buraya iner), kol ucu; ort: bölgelerin ortanca parlaklığı (sRGB)
 function sivilMalzeme(rig) { if (rig.siv) return rig.siv; const U = { sMaske: { value: null }, ...birim(SOLCU.k) };
-  rig.model.traverse(o => { if (!o.isSkinnedMesh) return; if (/^Etek/.test(o.name)) { o.material = o.material.clone(); o.visible = false; rig.etek = o; return; }
-    const m0 = o.material, m = m0.clone(), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; U.sMaske.value = m0.emissiveMap; m.emissiveMap = null; m._rim = 1;
+  rig.model.traverse(o => { if (!o.isSkinnedMesh) return; if (/^Etek/.test(o.name)) { o.material = kopya(o.material); o.visible = false; rig.etek = o; return; }
+    const m0 = o.material, m = kopya(m0), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; U.sMaske.value = m0.emissiveMap; m.emissiveMap = null; m._rim = 1;
     m.onBeforeCompile = (sh, r) => { once?.call(m0, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = VS_BAS + sh.vertexShader.replace('#include <beginnormal_vertex>', `float sK = position.y > 0.6 ? sUz.y : sUz.x; vec3 objectNormal = mix(normal, _pann.xyz, sK);`).replace('#include <begin_vertex>', `vec3 transformed = position + _pan.xyz * (0.1 * sK); vSp = position;`);
       sh.fragmentShader = FS_BAS + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n' + FS_RENK).replace('#include <normal_fragment_begin>', FS_NOR); };
