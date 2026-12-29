@@ -121,7 +121,7 @@ namespace SonCephe.Web.Arayuz
     {
         readonly IArayuzCihaz c; public MacYerel(IArayuzCihaz cihaz) { c = cihaz; }
         public string Oku(string ad, string yoksa) => c.Oku("mac." + ad, yoksa); public void Yaz(string ad, string v) => c.Yaz("mac." + ad, v);
-        public bool HaritaDoner { get => Oku("rotMap", "0") == "1"; set => Yaz("rotMap", value ? "1" : "0"); }
+        public bool HaritaDoner => MacAyarlari.Acik("rotMap");
         public string Iyi { get => Oku("iyi", "bandaj"); set => Yaz("iyi", value); }
     }
 
