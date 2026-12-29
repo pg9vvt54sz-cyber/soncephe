@@ -16,7 +16,7 @@ namespace SonCephe.Web.Surus
         public int[] kisi = Array.Empty<int>(); public bool dolu;
         /// <summary>Taramalının kapağı 0–1 ve nişancının çıkışı 0–1 (tarama83.js).</summary>
         public float kapak, cik; public float kapakT;
-        internal string istenen; internal bool yukleniyor; internal double sesDur, duranSn; internal int uyku; internal float enkazSn, dumanT, tozT, egzozT, izT, hasarT;
+        internal string istenen; internal bool yukleniyor; internal double sesDur, duranSn; internal int uyku; internal float enkazSn, dumanT, tozT, egzozT, izT; internal bool topToz;
         internal readonly YerIzleri.Uc solUc = new YerIzleri.Uc(), sagUc = new YerIzleri.Uc();
         MotorSesi _motor; SesDongu _ses, _palet; string _sesGor; Transform _ust; bool _bitti;
 
