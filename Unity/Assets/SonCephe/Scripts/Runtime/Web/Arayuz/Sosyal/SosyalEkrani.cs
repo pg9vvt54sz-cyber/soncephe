@@ -14,7 +14,7 @@ namespace SonCephe.Web.Arayuz
         static readonly string[] Hizli = { "Takım olalım mı?", "Hazırım", "Bekle, geliyorum", "Maça giriyoruz", "İyi oyundu" }, Yuzler = { "👍", "😂", "🔥", "❤️", "😎", "🎯", "💪", "🙏" };
         static readonly string[] GrupRenk = { "#7c4a26", "#59636f", "#8a6410", "#285a9e", "#17748f", "#94600c", "#9d431b", "#6a35a3", "#8d2230", "#8d2230" };
         const string KartZemin = "linear-gradient(90deg,rgba(255,255,255,.1),rgba(255,255,255,.035))", Soluk = "#a9b2b9";
-        string tab = "ark", mod, kanal = "global", yazi = "", aranan = "", araMesaj = "", acikKisi; bool msj, menu, ara, emo, ariyor; long acikIleti = -1; OyuncuOzet bulunan; double sonListe; string dipKanal; long sonNo;
+        string tab = "ark", mod, kanal = "global", yazi = "", aranan = "", araMesaj = "", acikKisi; bool msj, menu, ara, emo, ariyor; long acikIleti = -1; OyuncuOzet bulunan; double sonListe; string dipKanal;
         readonly List<LobiKisi> gelen = new List<LobiKisi>(); readonly List<SohbetIletisi> gun = new List<SohbetIletisi>();
 
         public override bool Kaplar => false; public override int Kat => 40; public override Canli Giris => Canli.SoldanGel;
@@ -25,8 +25,8 @@ namespace SonCephe.Web.Arayuz
         public void KanalAc(string k) { msj = true; tab = "msj"; kanal = k ?? ""; Temizle(); yazi = ""; dipKanal = null; if (kanal.Length > 0) A.Sohbet.KanalAc(kanal); else A.Sohbet.KanalKapat(); }
         void Birak() { if (A != null) A.Sohbet.KanalKapat(); }
         void Temizle() { mod = null; menu = ara = emo = false; acikKisi = null; acikIleti = -1; kayma.Remove("soL"); Yenile(); }
-        public override void Acildi() { if (tab == "msj" && kanal.Length > 0) A.Sohbet.KanalAc(kanal); if (!A.Sohbet.Hazir) Is(() => A.Sohbet.Yenile()); else ListeAl(); }
-        public override void Kapandi() => Birak();
+        public override void Acildi() { Y.UyariYeri = 70; if (tab == "msj" && kanal.Length > 0) A.Sohbet.KanalAc(kanal); if (!A.Sohbet.Hazir) Is(() => A.Sohbet.Yenile()); else ListeAl(); }
+        public override void Kapandi() { Y.UyariYeri = 50; Birak(); }
         void ListeAl() { sonListe = Y.Zaman; if (A.Baglanti.Bagli) Is(() => A.Sohbet.ListeYenile(), _ => { }); }
         // açık listede kişi odaya girince düğme kendiliğinden değişsin
         public override void Saniye() { if (Y.Zaman - sonListe > 6) { sonListe = Y.Zaman; if (tab == "son") ListeAl(); else if (!(msj && kanal == "global")) Yenile(); } }
@@ -227,7 +227,7 @@ namespace SonCephe.Web.Arayuz
         {
             bool genel = kanal == "global"; IReadOnlyList<SohbetIletisi> M = genel ? A.Sohbet.Genel : A.Sohbet.Ozel.TryGetValue(kanal, out var o) ? o.Iletiler : (IReadOnlyList<SohbetIletisi>)gun; if (M.Count == 0) { L.Ekle(Bos(genel ? "Global sohbette henüz mesaj yok" : "İlk mesajı sen yaz")); return; }
             // yeni ileti gelince, en alttaysa altta kalır
-            long no = M[M.Count - 1].No; var es = Kok?.Bul("soL"); bool dip = dipKanal != kanal || es == null || no != sonNo && es.icerikBoy - es.kayma - es.h < 60; if (dip) kayma["soL"] = 1e6f; dipKanal = kanal; sonNo = no; string g0 = "";
+            var es = Kok?.Bul("soL"); bool dip = dipKanal != kanal || es == null || es.icerikBoy - es.kayma - es.h < 60; if (dip) kayma["soL"] = 1e6f; dipKanal = kanal; string g0 = "";
             foreach (var m in M)
             {
                 bool ben = m.Gonderen == O.Ben, ac = acikIleti == m.No; string d = Oge.GunAy(m.Zaman), f = m.Gonderen, ad = genel ? m.Ad : AdBul(kanal); if (d != g0) { g0 = d; L.Ekle(Dugum.Yaz(d, 12, Tip.B5, "#98a1a9").YOrta().Dis(8, 0).Kucul(0)); } long n = m.No;
