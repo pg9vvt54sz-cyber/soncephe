@@ -35,6 +35,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
 
         void Awake()
         {
+            if (GetComponent<GarajSahnesi>() == null) gameObject.AddComponent<GarajSahnesi>(); if (GetComponent<OnizlemeSahnesi>() == null) gameObject.AddComponent<OnizlemeSahnesi>();
             if (kamera == null) kamera = Camera.main; if (kamera == null) { var o = new GameObject("LobiKamerasi") { tag = "MainCamera" }; o.transform.SetParent(transform, false); kamera = o.AddComponent<Camera>(); if (FindAnyObjectByType<AudioListener>() == null) o.AddComponent<AudioListener>(); }
             kamera.fieldOfView = (float)LobiDuzen.Gorus; kamera.nearClipPlane = .05f; kamera.farClipPlane = 30f; kamera.clearFlags = CameraClearFlags.SolidColor; kamera.backgroundColor = new Color(.02f, .03f, .035f); RenkYonetici.KameraHazirla(kamera);
             _kok = new GameObject("Sahne").transform; _kok.SetParent(transform, false); _ortam = new SahneOrtami(kamera, transform).Yarimkure(Rk(0xc9dcf5), Rk(0x5b5140), 1.45f).OdaIsigi().Dolgu(Rk(0xd8e6ff), .9f, new Vector3(-6f, 2.5f, 6f), new Vector3(1f, .9f, -1f));
