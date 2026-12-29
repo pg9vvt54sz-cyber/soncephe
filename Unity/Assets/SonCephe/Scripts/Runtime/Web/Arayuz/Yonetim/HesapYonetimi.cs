@@ -76,7 +76,7 @@ namespace SonCephe.Web.Arayuz
         {
             var L = new List<string>(sec); if (L.Count == 0) return; Y.Onayla($"{D.Kisi.Ad} (ID {D.Kisi.Gid}) oyuncusuna {L.Count} eşya gönderilsin mi?", "Gönder", async () =>
             {
-                int yeni = 0; foreach (var k in L) if (!Var(k)) yeni++; await A.Bildirme.HediyeGonder(D.Kisi.Gid, L.ToArray()); D = await A.Bildirme.HesapBak(gid); sec.Clear(); e.Yenile(); Y.Uyari($"{L.Count} eşya gönderildi" + (yeni < L.Count ? $" · {yeni} tanesi yeni açıldı" : "") + (D.Kisi.Cevrimici > 0 ? "" : " · oyuna girince görecek"), 4);
+                var R = await A.Bildirme.HediyeGonder(D.Kisi.Gid, L.ToArray()); D = R.Hesap; sec.Clear(); e.Yenile(); Y.Uyari($"{L.Count} eşya gönderildi" + (R.Yeni < L.Count ? $" · {R.Yeni} tanesi yeni açıldı" : "") + (R.Bildirildi ? "" : " · oyuna girince görecek"), 4);
             });
         }
     }

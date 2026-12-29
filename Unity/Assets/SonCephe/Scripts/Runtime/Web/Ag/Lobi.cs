@@ -154,10 +154,10 @@ namespace SonCephe.Web.Ag
         public IReadOnlyList<TakimDaveti> Davetler => davetler;
         public IReadOnlyList<KatilmaIstegi> Istekler => istekler;
 
-        /// <summary>Çevrimiçi oyuncuyu takıma davet eder; takım yoksa kurar.</summary>
+        /// <summary>Çevrim içi oyuncuyu takıma davet eder; takım yoksa kurar. Sunucu yalnız arkadaşı ya da bugün birlikte oynananı kabul eder (sunucu/sosyal.js); ötekilere AgHata döner.</summary>
         public async Task DavetEt(string g)
         {
-            if (!ark.Cevrimici.ContainsKey(g)) throw new AgHata("yok", "Arkadaşın şu an çevrim içi değil");
+            if (ark.Arkadas(g) && !ark.Cevrimici.ContainsKey(g)) throw new AgHata("yok", "Arkadaşın şu an çevrim içi değil");
             if (takimOda == null) TakimaKatil(AgArac.TakimKodu(), gid);
             if (KisiSayisi >= TakimBoyu) throw new AgHata("dolu", "Takım dolu (4 kişi)");
             // Sunucu daveti takım üyeliğine bakarak iletir: odaya katılma iletisi aynı hattan önce gitti

@@ -119,7 +119,7 @@ sealed class Oyuncu
     /// <summary>Yaralı arkadaşın yanına yürür; yol kapalıysa (kukla engeli görmez) yanına konur.</summary>
     public async Task Yanina(Oyuncu o)
     {
-        await Yuru(o.Yer + Vector3.right * 1.5f); await T.Uyu(300); if ((Yer - o.Yer).magnitude < 3 || Denetim.Kapi == 0) return;
+        if (string.IsNullOrEmpty(Gid)) Gid = C.Hesap.Bilgi.Gid; await Yuru(o.Yer + Vector3.right * 1.5f); await T.Uyu(300); if ((Yer - o.Yer).magnitude < 3 || Denetim.Kapi == 0) return;
         var w = WebKoordinat.Nokta(o.Yer); await Koy(w.x + .8, w.z, w.y);
     }
     /// <summary>Sınama düzeni: kuklayı doğrudan bir yere koyar (web ekseni). İstemci yerini 'duz' ile öğrenir.</summary>

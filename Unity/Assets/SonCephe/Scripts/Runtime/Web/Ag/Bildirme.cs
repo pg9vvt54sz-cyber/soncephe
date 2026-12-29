@@ -12,6 +12,9 @@ namespace SonCephe.Web.Ag
     public sealed class YetkiliKisi { public string Gid, Ad; public bool Cevrimici; }
     public sealed class BildirimListesi { public BildirilenOyuncu[] Oyuncular; public BanKaydi[] Banlilar; public YetkiliKisi[] Yetkililer; public bool Yonetici; }
 
+    /// <summary>Yönetici hediyesinin sonucu. Yeni: oyuncuda önceden olmayan eşya sayısı; Bildirildi: oyuncu çevrim içiydi ve haberi gitti.</summary>
+    public sealed class HediyeSonucu { public HesapDurumu Hesap; public int Yeni; public bool Bildirildi; }
+
     /// <summary>Yönetici ekranındaki hesap durumu (sunucu/yonet.js durum).</summary>
     public sealed class HesapDurumu { public OyuncuOzet Kisi; public bool Yonetici, Yetkili, Ozel; public double BanBitis; public string BanNeden = "", Banlayan = ""; public HashSet<string> Haklar = new HashSet<string>(); }
 
@@ -75,6 +78,10 @@ namespace SonCephe.Web.Ag
         public async Task<HesapDurumu> Banla(string gid, int gun, string neden) => Durum(await ag.Istek(Yon("ban").Ek("gid", gid).Ek("gun", gun).Ek("neden", neden)));
         public async Task<HesapDurumu> BanKaldir(string gid) => Durum(await ag.Istek(Yon("banac").Ek("gid", gid)));
         public async Task<HesapDurumu> YetkiliYap(string gid, bool ver) => Durum(await ag.Istek(Yon("yetkili").Ek("gid", gid).Ek("ver", ver)));
-        public async Task HediyeGonder(string gid, string[] esyalar) => await ag.Istek(Yon("hediye").Ek("gid", gid).Nesne("L", esyalar));
+        public async Task<HediyeSonucu> HediyeGonder(string gid, string[] esyalar)
+        {
+            var d = await ag.Istek(Yon("hediye").Ek("gid", gid).Nesne("L", esyalar));
+            return new HediyeSonucu { Hesap = Durum(d), Yeni = d["yeni"].Tam(), Bildirildi = d["bildirim"].Evet };
+        }
     }
 }

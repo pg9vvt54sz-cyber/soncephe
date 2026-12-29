@@ -115,9 +115,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Kuşanılanlar; oturum değişince yenilenir.</summary>
         public Dolap Dolap { get { if (dolap == null || dolapA != Istemci) { dolapA = Istemci; dolap = new Dolap(this); } return dolap; } }
         partial void KodYaz(Profil p, KisiSecimi s) { s.Kusam = Dolap.KusamKodu(); s.Desen = Dolap.DesenKodu(); }
-        /// <summary>
-        /// Hesaba tanımlı kişisel karakter. Ağ katmanı yalnız "var" bilgisini taşıdığı için (Hesap.Bilgi.OzelKarakter) kimlik, hesapta seçili karakterden okunur; sunucu başkasının karakterini zaten kabul etmez.
-        /// </summary>
-        public string OzelKarakter { get { var b = Istemci.Hesap.Bilgi; if (b == null || !b.OzelKarakter) return ""; var k = EsyaKatalogu.Bul("c:" + Istemci.Profil.Karakter); if (k != null && k.Var('O')) Y.Cihaz.Yaz("ozelkar_" + b.Gid, k.Id); return Y.Cihaz.Oku("ozelkar_" + b.Gid, ""); } }
+        /// <summary>Hesaba tanımlı kişisel karakterin kimliği (sunucudan); yoksa boş.</summary>
+        public string OzelKarakter { get { var b = Istemci.Hesap.Bilgi; return b == null ? "" : b.OzelKarakter; } }
     }
 }
