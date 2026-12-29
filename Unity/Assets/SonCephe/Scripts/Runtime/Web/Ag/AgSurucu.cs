@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using SonCephe.Web.Performans;
 using UnityEngine;
 
 namespace SonCephe.Web.Ag
@@ -36,7 +38,10 @@ namespace SonCephe.Web.Ag
             tek = this;
             Ayar = AgAyar.Yukle();
             Kur(Ayar.Gecerli);
+            OlcumKaydi.Yolla = OlcumYolla;
         }
+
+        void OlcumYolla(Dictionary<string, object> d) { if (Istemci != null) Istemci.OlcumYolla(d); }
 
         /// <summary>Geliştirme ekranı: sunucu adresini değiştirir ve istemciyi yeniden kurar. Boş metin kayıtlı ayara döner.</summary>
         public void AdresYaz(string adres)
@@ -71,6 +76,7 @@ namespace SonCephe.Web.Ag
         {
             if (tek != this) return;
             tek = null;
+            OlcumKaydi.Yolla = null;
             if (Istemci != null) { Istemci.Dispose(); Istemci = null; }
         }
     }
