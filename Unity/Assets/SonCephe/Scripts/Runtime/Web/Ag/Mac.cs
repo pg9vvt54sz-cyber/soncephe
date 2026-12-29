@@ -101,6 +101,9 @@ namespace SonCephe.Web.Ag
         public MacUyesi Uye(int i) { foreach (var u in Uyeler) if (u.No == i) return u; return null; }
         public AgKisi AnlikKisi(int i) => i >= 0 && i < 256 ? anlik[i] : null;
         public MacAraci Arac(int i) => i >= 0 && i < araclar.Length ? araclar[i] : null;
+        /// <summary>Havanın ve obüsün güncel durumu (kullanan, mermi, nişan, dolum): <see cref="SavasBilgisi"/> listesi gelen iletilerle güncel tutulur. Yoksa null.</summary>
+        public MacHavani Havan(int i) => Baslangic?.Savas != null && i >= 0 && i < Baslangic.Savas.Havanlar.Length ? Baslangic.Savas.Havanlar[i] : null;
+        public MacObusu Obus(int i) => Baslangic?.Savas != null && i >= 0 && i < Baslangic.Savas.Obusler.Length ? Baslangic.Savas.Obusler[i] : null;
         /// <summary>Benim takımım ya da karargâhtaki ortağım değilse düşmandır (web/kale56ui.js dost).</summary>
         public bool Dusman(int i) => i != Ben && Uye(i) == null && !KaleDostu(i);
         bool KaleDostu(int i)

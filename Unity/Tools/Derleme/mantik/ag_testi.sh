@@ -11,8 +11,11 @@ if [ "$NE" != sayi ]; then
   AM=3; [ "$NE" = bomba ] && AM=999
   # ses: sunucu LiveKit jetonu üretir (gerçek LiveKit yoktur; odayı SesTesti'nin sahte odası oynar)
   [ "$NE" = ses ] && AG_ORTAM="LIVEKIT_KEY=sinama LIVEKIT_SECRET=sinama-gizli-anahtar-0123456789abcdef LIVEKIT_URL=ws://127.0.0.1:1 $AG_ORTAM"
-  # bomba mesafe: siperlerdeki rastgele bombardıman kapalı (sayımı bozar; 'eski' gerçek akıştır, orada açık). mac: bölümün gerektirdiği kısa süreler
+  # bomba mesafe: siperlerdeki rastgele bombardıman kapalı (sayımı bozar; 'eski' gerçek akıştır, orada açık). mac: bölümün gerektirdiği kısa süreler; hat: sunucu yeniden başlatılabilir
   [ "$NE$2" = bombamesafe ] && AG_ORTAM="SBOMBA_YOK=1 $AG_ORTAM"
+  [ "$NE" = mac ] && case "${2:-hepsi}" in savas|hat) AG_ORTAM="KALE_SN=20 KALE_AL=4 KALE_ARAC_SN=12 SBOMBA_YOK=1 KIRMIZI_ARA=99999 DROP_ARA=99999 $AG_ORTAM";; esac
+  [ "$NE" = mac ] && [ "$2" = arena ] && AG_ORTAM="ARENA_HIZ=5 $AG_ORTAM"
+  [ "$NE$2" = machat ] && export AG_YENIDEN=1
   # shellcheck disable=SC2086
   env PORT=$KAPI HOST=127.0.0.1 GELISTIRME_VERI="$GEC/veri" WEB_DIR="$W/web" KAYIT_SAAT=9999 MAC_ICERIDE=1 MAC_ISCI=1 MAC_SINIR=30 BEKLE_SN=5 SILAHLI=1 ATES_SN=0 HUCUM_ILK=9999 HELI_ILK=9999 AMBAR_HEDEF=${AMBAR_HEDEF:-$AM} AG_SUNUCU="$SUN" $AG_ORTAM node "$BU/ag_sunucu.cjs" > "$GN" 2>&1 & P=$!
   for i in $(seq 160); do curl -s --noproxy '*' "http://127.0.0.1:$KAPI/api/durum" > /dev/null && break; kill -0 $P 2>/dev/null || { cat "$GN"; exit 1; }; sleep .25; done
