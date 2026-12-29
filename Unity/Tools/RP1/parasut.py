@@ -9,4 +9,4 @@ def nok(k): e=A[k]; return e[...,0]+(e[...,2]-e[...,0])*t+e[...,4]*4*t*(1-t),e[.
 x0,y0=nok(i); x1,y1=nok(i+1); yay=-7*4*f*(1-f)*(1-t)**2          # arka kenarda hücre kabarıklığı
 X,Y=x0+(x1-x0)*f,y0+(y1-y0)*f+yay; O=np.stack([nd.map_coordinates(a[...,c],[Y,X],order=1) for c in range(3)],2)
 g=nd.gaussian_filter(O.mean(2),60); O=np.clip(O*(np.median(g)/np.maximum(g,40))[...,None]**.35,0,255)      # görseldeki yana kararma dengelenir
-O=Image.fromarray(O.astype(np.uint8)); O.save(sys.argv[1]+'/parasut_kelebek.webp',quality=88,method=6); print(O.size,os.path.getsize(sys.argv[1]+'/parasut_kelebek.webp')//1024,'KB'); O.save('/tmp/claude-0/s/063057783081/scratchpad/rp/g/paradoku.jpg') if len(sys.argv)>3 else 0
+O=Image.fromarray(O.astype(np.uint8))
