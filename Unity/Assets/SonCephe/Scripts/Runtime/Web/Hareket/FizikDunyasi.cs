@@ -15,7 +15,7 @@ namespace SonCephe.Web.Hareket
         static readonly RaycastHit[] _is = new RaycastHit[1]; static readonly Collider[] _c = new Collider[EnCok]; static CapsuleCollider _kapsul;
 
         /// <summary>Harita verir: suyun derinliği (m, web x/z), merdiven korkuluğu, merdiven altı.</summary>
-        public Func<double, double, double> derin; public Action<Nokta, Nokta, double> kenar; public Action<Nokta, double, Nokta> alti;
+        public Func<double, double, double, double> zemin; public Func<double, double, double> derin; public Action<Nokta, Nokta, double> kenar; public Action<Nokta, double, Nokta> alti;
         /// <summary>Çarpışmanın sayılmayacağı kök (kendi gövdesi, bindiği araç).</summary>
         public Transform kendi;
         public int maske = SCLayers.EnvironmentMask, kameraMaske = SCLayers.EnvironmentMask;
@@ -28,7 +28,7 @@ namespace SonCephe.Web.Hareket
             float kal = en - h.distance - .02f; return kal > 0f && Physics.Raycast(h.point + d * .02f, d, out h, kal, m, QueryTriggerInteraction.Ignore) && !h.transform.IsChildOf(kendi);
         }
 
-        public double Zemin(double x, double z, double y) => Isin(U(x, y + .45, z), Vector3.down, En, maske, out var h) ? h.point.y : y - En;
+        public double Zemin(double x, double z, double y) => zemin != null ? zemin(x, z, y) : Isin(U(x, y + .45, z), Vector3.down, En, maske, out var h) ? h.point.y : y - En;
 
         static CapsuleCollider Kapsul()
         {

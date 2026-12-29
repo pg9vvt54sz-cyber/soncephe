@@ -68,10 +68,11 @@ namespace SonCephe.Web.Hareket
         /// <summary>KOŞ: açık kalan nişan kapanır, ağır yürüyüşte takılmaz.</summary>
         public void Kos() { if (!oyuncu.p.yasiyor || oyuncu.p.yarali) return; if (nisanIstek) { NisanBirak(); if (dokunma.cubuk.kos && dokunma.CubukTutuk) return; } dokunma.Kos(); }
 
+        static bool Tutulan(string d) => d[0] == 'a' || d == "hvYuk" || d == "hvAl" || d == "hvBom" || d == "bTar"; // araç düğmeleri: basış ve bırakış ayrı bildirilir
         void Bas(string d)
         {
             if (d == "fire") { if (_simdi >= _nisKilit || b.aracta) AtesBas(); }
-            else if (d == "bAim") NisanBas(); else if (d == "bLeanL" || d == "bLeanR") oyuncu.EgilBas(d == "bLeanL" ? -1 : 1, nisanIstek, b.silahElde); else if (d == "bGoz") GozBas(); else if (d[0] == 'a' || d == "bMic") { if (Dugme != null) Dugme(d); }
+            else if (d == "bAim") NisanBas(); else if (d == "bLeanL" || d == "bLeanR") oyuncu.EgilBas(d == "bLeanL" ? -1 : 1, nisanIstek, b.silahElde); else if (d == "bGoz") GozBas(); else if (Tutulan(d) || d == "bMic") { if (Dugme != null) Dugme(d); }
         }
         void Birak(string d)
         {
@@ -88,7 +89,7 @@ namespace SonCephe.Web.Hareket
                 case "bProne": oyuncu.DurusDugmesi(2); break;
                 case "bKos": Kos(); break;
                 case "bCam": if (KameraDegis != null) KameraDegis(); break;
-                default: if (d[0] != 'a' && Dugme != null) Dugme(d); break; // araç düğmeleri Bas ile bildirildi
+                default: if (!Tutulan(d) && Dugme != null) Dugme(d); break; // araç düğmeleri Bas ile bildirildi
             }
         }
         /// <summary>Klavye/fare sağ tuş: basılı tutulur.</summary>

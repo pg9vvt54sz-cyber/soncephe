@@ -234,6 +234,7 @@ namespace SonCephe.EditorTools
             {
                 string p = yollar[i];
                 if (!(AssetImporter.GetAtPath(p) is TextureImporter ti)) continue;
+                if (HaritaDokuAyari.Ozel(p, ti)) { ok++; continue; }   // haritanın sayı ve dizi dokuları
                 if (SCMobilIceAktarma.Duz2D(ti)) { ti.SaveAndReimport(); yeni++; log.AppendLine("  küp dokuydu, 2B yapıldı: " + p); }
                 if (p.Contains("/Duzen/")) continue;
                 if ((i & 15) == 0) EditorUtility.DisplayProgressBar("Mobil performans", "Dokular: " + p, i / (float)yollar.Count);

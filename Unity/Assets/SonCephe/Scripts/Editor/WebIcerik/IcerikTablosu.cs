@@ -36,8 +36,11 @@ namespace SonCephe.EditorTools
             new Satir("Veri", "Veri", Paketleme.Birlikte),
             new Satir("Rp", "Rp", Paketleme.Kova, Yer.Yerel, 4),
             new Satir("Efekt", "Efekt", Paketleme.Birlikte),
+            new Satir("Arayuz", "Arayuz", Paketleme.Kova, Yer.Yerel, 8),
             new Satir("Arac", "Arac", Paketleme.Ayri, Yer.Uzak),
             new Satir("Harita", "Harita", Paketleme.Birlikte),
+            new Satir("Agir", "Agir", Paketleme.Birlikte),   // havan, obüs, top ve bombalar
+            new Satir("Ucus", "Ucus", Paketleme.Birlikte),   // bekleme alanı
         };
 
         public sealed class Harita

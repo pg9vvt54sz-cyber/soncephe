@@ -19,6 +19,10 @@ namespace SonCephe.Web.Hareket
     {
         public readonly DokunmaMotoru motor; readonly KontrolAyari _ayar; readonly HashSet<string> _gizli = new HashSet<string> { "zmK", "bDur", "bUse", "bAct", "bChute", "pick", "aGor", "compass" }; readonly Func<string, bool> _gor; readonly Func<int, bool> _var;
         readonly List<int> _canli = new List<int>(10), _bitti = new List<int>(8); readonly List<RaycastResult> _isin = new List<RaycastResult>(8); PointerEventData _ped; EventSystem _pedS;
+        /// <summary>Araç, uçak ve havan düğmeleri (Surus kolu): (x, y, ekran, güvenli alan) → düğme kimliği ya da null. HudDuzeni'nden önce sorulur.</summary>
+        public Func<double, double, HudDuzeni.Kutu, HudDuzeni.Kutu, string> ekDugme;
+        /// <summary>Kipin izin vermediği düğmeler (araçta zıpla, çömel…) hem çizilmez hem dokunulmaz; null: hepsi. cubukYok: joystik bu kipte yok.</summary>
+        public Func<string, bool> izin; public bool cubukYok;
         /// <summary>Düzenleyici açık: parmaklar düğmeleri taşır.</summary>
         public bool Duzenleme { get; private set; }
         int _edP = -1, _edP2 = -1; double _edX, _edY, _edL, _edS; Vector2 _p1, _p2;
@@ -32,18 +36,19 @@ namespace SonCephe.Web.Hareket
         }
 
         // ---- yerler (web'in CSS pikseli: 1/160 inç)
-        public static float Olcek { get { float d = Screen.dpi, o = d > 0f ? d / 160f : Screen.height / 390f; return Mathf.Clamp(o, Mathf.Min(Screen.width, Screen.height) / 900f, Mathf.Min(Screen.width, Screen.height) / 320f); } }
-        static HudDuzeni.Kutu Ekran { get { float o = Olcek; return new HudDuzeni.Kutu(0, 0, Screen.width / o, Screen.height / o); } }
-        static HudDuzeni.Kutu Guvenli { get { float o = Olcek; var g = Screen.safeArea; return new HudDuzeni.Kutu(g.x / o, (Screen.height - g.yMax) / o, g.width / o, g.height / o); } }
+        /// <summary>Arayüzle aynı ölçek (ArayuzCizici.OlcekBul): çizilen düğme ile dokunulan yer hep üst üste.</summary>
+        public static float Olcek => Arayuz.ArayuzCizici.OlcekBul(Screen.width, Screen.height, Screen.dpi);
+        public static HudDuzeni.Kutu Ekran { get { float o = Olcek; return new HudDuzeni.Kutu(0, 0, Screen.width / o, Screen.height / o); } }
+        public static HudDuzeni.Kutu Guvenli { get { float o = Olcek; var g = Screen.safeArea; return new HudDuzeni.Kutu(g.x / o, (Screen.height - g.yMax) / o, g.width / o, g.height / o); } }
 
         /// <summary>Arayüz çizimi için: ögenin ekran pikselinde ortası (y yukarı), boyu ve saydamlığı. false: çizilmez.</summary>
         public bool YerBul(string id, out Vector2 orta, out Vector2 boy, out float saydam)
         {
-            float o = Olcek; var g = HudDuzeni.Oge(id); bool v = _ayar.duzen.YerBul(id, Ekran, Guvenli, out double x, out double y, out double s, out double a); orta = new Vector2((float)x * o, Screen.height - (float)y * o); boy = g == null ? Vector2.zero : new Vector2((float)(g.en * s), (float)(g.boy * s)) * o; saydam = (float)a * (v ? 1f : .3f); return Duzenleme || v && !_gizli.Contains(id);
+            float o = Olcek; var g = HudDuzeni.Oge(id); bool v = _ayar.duzen.YerBul(id, Ekran, Guvenli, out double x, out double y, out double s, out double a); orta = new Vector2((float)x * o, Screen.height - (float)y * o); boy = g == null ? Vector2.zero : new Vector2((float)(g.en * s), (float)(g.boy * s)) * o; saydam = (float)a * (v ? 1f : .3f); return Duzenleme || v && Gorunur(id);
         }
         /// <summary>Oyunun belirlediği görünürlük (yerdeki eşya, kaldır, paraşüt, araca bin, dürbün düğmesi…).</summary>
         public void Goster(string id, bool acik) { if (acik) _gizli.Remove(id); else _gizli.Add(id); }
-        bool Gorunur(string id) => !_gizli.Contains(id);
+        bool Gorunur(string id) => !_gizli.Contains(id) && (izin == null || izin(id)) && !(cubukYok && id == "joy");
         /// <summary>Joystik çizimi: tabanın ve topuzun ortası (ekran pikseli), yarıçap.</summary>
         public void Cubuk(out Vector2 taban, out Vector2 topuz, out float yaricap) { float o = Olcek; bool t = motor.CubukTutuk; double x = t ? motor.cx : motor.jx, y = t ? motor.cy : motor.jy, r = t ? motor.R : motor.jw * CubukMotoru.Yaricap; taban = new Vector2((float)x * o, Screen.height - (float)y * o); yaricap = (float)motor.jw * .5f * o; topuz = taban + new Vector2((float)(motor.TopuzX * r), -(float)(motor.TopuzY * r)) * o; }
 
@@ -54,13 +59,13 @@ namespace SonCephe.Web.Hareket
         string Hedef(Vector2 p, double x, double y)
         {
             if (Engel(p)) return "#"; double w = motor.jw; if (motor.cubuk.kilit && Math.Abs(x - motor.jx) < w * .16 && Math.Abs(y - (motor.jy - w * .71)) < w * .16) return "kilit"; // simge dairenin üstünde (%32 boy, −%37)
-            return _ayar.duzen.Vur(x, y, Ekran, Guvenli, _gor);
+            if (ekDugme != null) { string e = ekDugme(x, y, Ekran, Guvenli); if (e != null) return e; } return _ayar.duzen.Vur(x, y, Ekran, Guvenli, _gor);
         }
 
         /// <summary>Her karede bir kez, oyuncu mantığından önce.</summary>
         public void Kare()
         {
-            _ayar.duzen.YerBul("joy", Ekran, Guvenli, out motor.jx, out motor.jy, out double s, out _); motor.jw = HudDuzeni.Oge("joy").en * s;
+            _ayar.duzen.YerBul("joy", Ekran, Guvenli, out motor.jx, out motor.jy, out double s, out _); motor.jw = HudDuzeni.Oge("joy").en * s; if (cubukYok) motor.jx = -1e5;
 #if ENABLE_INPUT_SYSTEM && SC_INPUT_SYSTEM
             float o = Olcek; _canli.Clear(); var L = Dokunus.activeTouches;
             for (int i = 0; i < L.Count; i++) { var t = L[i]; if (t.phase != Evre.Ended && t.phase != Evre.Canceled) _canli.Add(t.touchId); }

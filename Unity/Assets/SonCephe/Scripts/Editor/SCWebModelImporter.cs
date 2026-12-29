@@ -337,7 +337,7 @@ namespace SonCephe.EditorTools
             var x = GlbBelge.Sc(d);
             if (SCJson.Get(x, "golgeci") != null) return SCWebAgEk.Malzeme(ctx, g, d, x, no);
             var p = SCJson.O(SCJson.Get(d, "pbrMetallicRoughness"));
-            bool isiksiz = SCJson.I(SCJson.Get(x, "isiksiz")) == 1, noktaRenk = SCJson.I(SCJson.Get(x, "noktaRenk")) == 1 || SCJson.I(SCJson.Get(x, "ornekRenk")) == 1;
+            bool isiksiz = SCJson.I(SCJson.Get(x, "isiksiz")) == 1, noktaRenk = SCJson.I(SCJson.Get(x, "noktaRenk")) == 1 || SCJson.I(SCJson.Get(x, "ornekRenk")) == 1 || SCJson.Get(x, "kay") != null || SCJson.I(SCJson.Get(x, "tekNormal")) == 1;
             string yol = OzelGolge(x) ?? (noktaRenk ? WebLitYol : isiksiz ? UnlitYol : LitYol);
             ctx.DependsOnArtifact(yol);
             var sh = AssetDatabase.LoadAssetAtPath<Shader>(yol);
@@ -347,6 +347,9 @@ namespace SonCephe.EditorTools
             if (c.Count == 4) { var r = new Color(SCJson.F(c[0]), SCJson.F(c[1]), SCJson.F(c[2])).gamma; r.a = SCJson.F(c[3]); m.SetColor("_BaseColor", r); }
             if (SCJson.Get(p, "baseColorTexture") != null) Koy(ctx, g, m, "_BaseMap", SCJson.O(p["baseColorTexture"]), true);
             if (noktaRenk) { m.SetFloat("_Isiksiz", isiksiz ? 1f : 0f); if (isiksiz) m.EnableKeyword("_ISIKSIZ"); }
+            if (SCJson.I(SCJson.Get(x, "tekNormal")) == 1) m.SetFloat("_TekNormal", 1);
+            var kay = SCJson.L(SCJson.Get(x, "kay"));   // web'in polygonOffset'i: aynı düzlemdeki çizgi ve lekeler titremesin
+            if (kay.Count == 2) { m.SetFloat("_KayF", SCJson.F(kay[0])); m.SetFloat("_KayU", SCJson.F(kay[1])); }
             if (!isiksiz)
             {
                 m.SetFloat("_Metallic", SCJson.F(SCJson.Get(p, "metallicFactor"), 0f));
