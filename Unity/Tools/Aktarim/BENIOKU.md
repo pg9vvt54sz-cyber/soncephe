@@ -20,6 +20,15 @@ export SC_UNITY=<yer>/Editor SC_IS=<geçici> SC_DXC=<yer>/dxc   # denetimler iç
 
 Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır, ikinci çalıştırmada değişmeyeni atlar.
 
+## Haritalar
+| Komut | Çıktı |
+|---|---|
+| `node is_harita.mjs` / `is_harita_veri.mjs` / `is_ortak.mjs` | Küçük haritaların GLB'si, katalog, mini harita; beş haritanın çarpışma verisi (`Veri/harita_<ad>.bytes`); kapı, cam ve gök malzemeleri |
+| `node is_canakkale.mjs [siper] [tunel] [nesne] [mini]`, `node is_ada.mjs [hepsi] [mini]` | Büyük haritaların akış paketleri (`Veri/harita_<ad>_*.bytes`), malzemeleri (`harita_malzeme_<ad>.json`), mini harita. Ada ~10 dk sürer |
+| `node canakkale_kiyas.mjs <harita> <klasör> [sıra]` | Paketlerden C# ile kurulan sahneyi (`mantik/SahneDokumu.cs`) web'in aynı noktadaki görüntüsüyle yan yana çizer |
+
+`SC_OLCUM=olcum.json` verilirse `mantik/` sınamalarının (SiperTesti, OtTesti, CimenTesti) web tarafı da yazılır.
+
 ## Silah, araç, eşya, ses
 - Sıra: `is_silah`, `is_esya`, `is_arac`, `is_desen`, `is_tablo` (araçların tablosunu okur), `is_kutu` (sandık modellerini okur), `is_ses`.
 - Silah uzayı: metre, +Z namlu, +Y yukarı, kabza orijinde. Bütün parçalar (Govde, Sarjor, Surgu …) orijindedir; noktalar `Veri/silahlar.json` içindedir.
