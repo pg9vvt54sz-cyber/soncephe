@@ -71,6 +71,10 @@ for r in paketler.values():
 BIZIM = []
 for f in glob.glob(PROJE + '/Assets/**/*.asmdef', recursive=True): j = oku(f); A[j['name']] = (f, j); BIZIM.append(j['name'])
 KLASOR = {os.path.dirname(f): n for n, (f, j) in A.items()}
+for n in BIZIM:   # yazım hatalı ya da kurulu olmayan başvuru; koşulu sağlanmayan derlemeler (LiveKit) Unity'de hiç derlenmez
+    if any(c.startswith('SC_') for c in A[n][1].get('defineConstraints', [])) and not EK: continue
+    for x in A[n][1].get('references', []):
+        if (G.get(x[5:]) if x.startswith('GUID:') else x) not in A: sorun.append(f'{n}: "{x}" başvurusu projede ve paketlerde yok'); print('BAŞVURU SORUNU:', sorun[-1])
 REF = {}
 for r in paketler.values():
     for f in glob.glob(r + '/**/*.asmref', recursive=True):
@@ -100,8 +104,8 @@ def bag(n, plat):
     for x in A[n][1].get('references', []):
         x = G.get(x[5:], x) if x.startswith('GUID:') else x
         if x in A and uyar(A[x][1], plat): r.append(x)
-    # Unity, UnityEngine.UI'yi (Editor'de UnityEditor.UI'yi de) bu derlemelere kendisi ekler
-    if n in BIZIM or n.startswith(('Unity.InputSystem', 'Unity.RenderPipelines')):
+    # yalnız paketler için kolaylık; bizim asmdef'lerimiz UI'yi de kendisi yazmalıdır
+    if n not in BIZIM and n.startswith(('Unity.InputSystem', 'Unity.RenderPipelines')):
         r += [x for x in ('UnityEngine.UI', 'UnityEditor.UI') if x in A and uyar(A[x][1], plat)]
     return sorted(set(r))
 
@@ -131,6 +135,13 @@ MOTOR = sorted(glob.glob(D + 'Managed/UnityEngine/*.dll'))
 OYUNCU = {'ios': sorted(f for f in glob.glob(os.environ.get('SC_IOS', '/yok') + '/**/il2cpp/Managed/*.dll', recursive=True) if os.path.basename(f).startswith('UnityEngine'))}
 for _p in ('android', 'ios'):
     if not OYUNCU.get(_p): PLAT[_p].append('ENABLE_UNITY_COLLECTIONS_CHECKS')
+# manifest'te (ve paketlerin bağımlılıklarında) olmayan motor modülü Unity'de kapalıdır; türleri bizim kodumuza görünmez
+_mod = lambda f: re.fullmatch(r'UnityEngine\.(\w+)Module\.dll', os.path.basename(f))
+ACIK = {a[18:].replace('.', '') for a in paketler if a.startswith('com.unity.modules.')}
+_KAT = {a[18:].replace('.', '') for a in KATALOG if a.startswith('com.unity.modules.')} | {os.path.basename(d)[18:].replace('.', '') for d in glob.glob(PM + 'BuiltInPackages/com.unity.modules.*')}
+KAPALI = _KAT - ACIK
+print('Kapalı motor modülleri: ' + (', '.join(sorted(KAPALI)) or 'yok'))
+acik_mi = lambda f: not (_mod(f) and _mod(f)[1].lower() in KAPALI)
 NS = glob.glob(D + 'NetStandard/ref/2.1.0/*.dll') + glob.glob(D + 'NetStandard/compat/2.1.0/shims/*/*.dll')
 NS_ED = glob.glob(D + 'NetStandard/EditorExtensions/*.dll') + glob.glob(D + 'NetStandard/Extensions/**/*.dll', recursive=True)
 EKLENTI = [f for r in paketler.values() for f in glob.glob(r + '/**/*.dll', recursive=True) if '~' not in f[len(r):] and re.search(r'nunit\.framework|Unity\.Burst\.Unsafe|LowLevel\.ILSupport|Mono\.Cecil', f)]
@@ -140,11 +151,9 @@ sonuc = {}
 
 def derle(n, plat):
     j = A[n][1]; cik = f'{IS}/{plat}/{n}.dll'; os.makedirs(os.path.dirname(cik), exist_ok=True)
-    seen, st = set(), bag(n, plat)
-    while st:
-        x = st.pop()
-        if x not in seen: seen.add(x); st += bag(x, plat)
-    refs = NS + (OYUNCU.get(plat) or [f for f in MOTOR if plat == 'editor' or 'UnityEditor' not in os.path.basename(f)]) + EKLENTI + [f'{IS}/{plat}/{x}.dll' for x in seen]
+    # Unity derleyiciye yalnız asmdef'te YAZILI başvuruları verir; dolaylı olanlar eklenirse eksik başvuru burada görünmez (iOS #1: Unity.Mathematics)
+    seen = set(bag(n, plat))
+    refs = NS + [f for f in (OYUNCU.get(plat) or [f for f in MOTOR if plat == 'editor' or 'UnityEditor' not in os.path.basename(f)]) if n not in BIZIM or acik_mi(f)] + EKLENTI + [f'{IS}/{plat}/{x}.dll' for x in seen]
     if plat == 'editor': refs += NS_ED + [D + 'Managed/UnityEditor.Graphs.dll'] + glob.glob(D + 'Managed/Unity.Cecil*.dll')
     src = kaynaklar(n)
     L = ['-target:library', '-nologo', '-nostdlib+', '-langversion:9.0', '-deterministic', '-unsafe+', '-out:' + cik,

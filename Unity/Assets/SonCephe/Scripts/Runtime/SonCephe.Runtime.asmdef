@@ -9,6 +9,7 @@
         "Unity.AI.Navigation",
         "Unity.Addressables",
         "Unity.ResourceManager",
+        "Unity.Mathematics",
         "UnityEngine.UI"
     ],
     "includePlatforms": [],

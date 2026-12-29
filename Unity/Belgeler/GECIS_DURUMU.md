@@ -31,6 +31,16 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 | Android #3, 29.12.2026, elle başlatıldı | Başarısız: proje kurulumu durdu (aşağıda) |
 | Android #4, 29.12.2026, elle başlatıldı | Başarısız: test sahnesi kurulurken `SC_YumusakNokta is not readable`. #3'ün hataları görünmedi |
 | Android #5, 29.12.2026, elle başlatıldı | **Başarılı** (kullanıcı bildirdi; günlük ve hangi commit olduğu buradan görülemiyor) |
+| iOS #1, elle başlatıldı | Başarısız: `HaritaCamlari.cs(20,343)` CS0234 `Unity.Mathematics`. Unity Cloud ücretsiz Apple hesabının imza dosyalarıyla yapılandırmayı başlattı; imzalama adımına gelinmedi |
+
+## iOS #1'in nedeni ve düzeltmeler
+| Sorun | Neden | Düzeltme |
+|---|---|---|
+| CS0234 `Unity.Mathematics` | Paket kuruluydu ama `SonCephe.Runtime.asmdef` ona başvurmuyordu. Unity dolaylı bağımlılığı (URP → Mathematics) derleyiciye vermez | Başvuru eklendi; paket `manifest.json`'a da açıkça yazıldı (1.3.3) |
+| (Günlükte yoktu, sırada bekliyordu) `SCPerformansKurulumu.cs(163)` `GPUResidentDrawerMode` CS0012 | `SonCephe.Editor.asmdef` içinde `Unity.RenderPipelines.GPUDriven.Runtime` yoktu | Başvuru eklendi |
+| Yerel ve GitHub denetimi ikisini de "temiz" gösterdi | `derleme_denetimi.py` dolaylı başvuruları ve kapalı motor modüllerini de derleyiciye veriyordu | Yalnız asmdef'te yazılı başvurular ve açık modüller verilir; olmayan başvuru adı da hatadır. Düzeltmeden önce iki hatayı aynı satırlarda üretti |
+
+Aynı kod Android'i de durdururdu. iOS eklentilerinin çerçeveleri (Foundation, UIKit, Security) Unity'nin varsayılan Xcode listesindedir.
 
 ## Derleme #4'ün nedeni ve düzeltmeler (29.12.2026)
 | Sorun | Neden | Düzeltme |

@@ -22,7 +22,7 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 
 ## Derleme: resmî Unity Build Automation
 - Paketler yalnız Unity Build Automation ile derlenir.
-- Kullanıcı 29.12.2026'da elle başlatılan bir GitHub Actions derlemesi (`unity-paket.yml`) hazırlanmasını istedi; kilitli durur, çalıştırılmadı. Sonra Unity Cloud yolunu seçti: Android orada derlenir, iOS için Cloud'dan Xcode projesi alıp GitHub Mac'inde imzasız IPA yapma yolu araştırılıyor. Ayrıntı: `Unity/Belgeler/GITHUB_DERLEME.md`.
+- Kullanıcı 29.12.2026'da elle başlatılan bir GitHub Actions derlemesi (`unity-paket.yml`) hazırlanmasını istedi; kilitli durur, çalıştırılmadı. Sonra Unity Cloud yolunu seçti: Android orada derlenir, iOS da orada, kullanıcının Siboot'tan aldığı kendi imza dosyalarıyla derlenir. Ayrıntı: `Unity/Belgeler/GITHUB_DERLEME.md`.
 - `UNITY_EMAIL` ve `UNITY_PASSWORD` kullanılmaz. GitHub Actions üzerinden üçüncü taraf Unity lisanslama yöntemi kullanılmaz.
 
 | Ayar | Değer |
@@ -37,7 +37,7 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 | Auto Build | Kapalı; derlemeyi kullanıcı elle başlatır |
 | Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (sahneleri üretir, projeyi denetler); #3'te çalıştı |
 
-Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export yöntemi çalışıyor. Nedenler düzeltildi (ayrıntı: `Unity/Belgeler/GECIS_DURUMU.md`), **Android derlemesi #5 başarılı** (29.12.2026, kullanıcı bildirdi): başarıyla biten ilk Unity derlemesi. Paket telefonda henüz denenmedi, iOS derlemesi yapılmadı. Yeni sonuç gelince burası ve GECIS_DURUMU.md güncellenir.
+Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export yöntemi çalışıyor. Nedenler düzeltildi (ayrıntı: `Unity/Belgeler/GECIS_DURUMU.md`), **Android derlemesi #5 başarılı** (29.12.2026, kullanıcı bildirdi): başarıyla biten ilk Unity derlemesi. Paket telefonda henüz denenmedi, iOS derlemesi #1 C# aşamasında durdu (asmdef başvuruları eksikti, düzeltildi; Android'i de durdururdu). Yeni sonuç gelince burası ve GECIS_DURUMU.md güncellenir.
 
 ## Web içeriğinin aktarımı
 - Hiçbir mevcut oyun özelliği unutulmaz. Tam liste `Unity/Belgeler/GECIS_LISTESI.md`; bir madde ancak Unity'de çalıştığı görülünce `[x]` olur.
@@ -52,6 +52,7 @@ Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export y�
 - Commit'ten önce: `python3 Unity/Tools/Derleme/kaynak_denetimi.py` (Unity gerekmez, ~10 sn). Unity içindeki denetim: `SCDenetim.cs`; sorun varken paket çıkmaz.
 - Prefaba ya da sahneye eklenen her MonoBehaviour/ScriptableObject kendi adını taşıyan dosyada durur ("Missing Script" nedeni). `GetComponent<X>() ?? ...`, `Shader.Find(..) ?? ...` ve `?.` kullanılmaz; `== null` ile bakılır.
 - Kodla üretilen doku diske yalnız `SCDokuYazici` ile yazılır; oyunda `Apply(.., true)` ile CPU kopyası bırakılır. FBX'ler malzemesiz içe aktarılır: sahneye doğrudan konan modele `SCPrefabBuilder.Boya` ile malzeme atanır.
+- Yeni bir paket türü kullanılınca derlemesi ilgili `.asmdef` dosyasına yazılır; dolaylı bağımlılık yetmez.
 - C# denetimi: `Unity/Tools/Derleme/derleme_denetimi.py`; `Unity/` değişince GitHub'da da çalışır (`unity-kontrol.yml`). Sahne, görüntü ve paketleri denetlemez.
 - RP iletileri ve UC ile seviye alma: `Unity/Belgeler/RP_SUNUCU.md`
 - Web'den aktarılacak her şey: `Unity/Belgeler/GECIS_LISTESI.md`. Eksik ya da incelenmemiş web sürümü var mı: `git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py`

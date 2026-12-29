@@ -89,7 +89,7 @@ Android ön denetimi (29.12.2026, `c8a2f43`): C# 70/70, .meta 3351/0 sorun, kayn
 |---|---|---|
 | Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
 | iPhone paketi | İmza dosyaları yok | Apple Developer üyeliği |
-| İmzasız iPhone IPA | Android yolu seçildi: Unity Cloud. iOS için Cloud'dan Xcode projesi alınabildiği doğrulanmadı (`GITHUB_DERLEME.md`) | Cloud iOS ayarı imzasız kaydedilmiyor (kullanıcı denedi). Kullanıcı Siboot'tan kendi `.p12` ve `.mobileprovision` dosyasını dışa aktarıp Unity Cloud iOS ayarında dener (`GITHUB_DERLEME.md`, son bölüm) |
+| iPhone IPA | iOS #1 C# hatasıyla durdu, düzeltildi (`GECIS_DURUMU.md`); imzalama adımı ve 100 dakikalık Mac kotası henüz sınanmadı | Kullanıcı iOS #2'yi başlatır |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |
 | LiveKit ses (yakın ve herkes kanalı) | Resmî SDK 2.2.0'ın büyük kitaplıkları depoya konmadı (`LIVEKIT.md`: liste, boyut, özet). Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
 | Unity istemcisinin yayın sunucusu adresi | Bilerek boş; yalnız geliştirme adresi var. Paket bu hâliyle canlı sunucuya bağlanmaz | Test sunucusunun kurulması (`Unity/TestSunucusu/BENIOKU.md`, kullanıcı onayıyla) |
