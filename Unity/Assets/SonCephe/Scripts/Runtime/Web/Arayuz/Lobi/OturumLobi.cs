@@ -21,8 +21,16 @@ namespace SonCephe.Web.Arayuz
             a.OzelOda.DavetGeldi += d => { if (a == Istemci) Soru(new DavetKutusu { baslik = "ÖZEL ODA DAVETİ", kim = d.Ad, yazi = " seni odasına çağırıyor · " + HaritaBilgi.AdBul(d.Harita) + " · " + d.Kisi + "/" + d.EnCok, evet = "GİR", hayir = "REDDET", yanit = async k => { if (!k) return; await a.OzelOda.Gir(d.No); OdaAc(); } }); };
             a.OzelOda.Kapandi += s => { if (a == Istemci) Y.Uyari(s); };
             a.Mac.DonusOnerisi += m => { if (a == Istemci) Y.Onayla("Süren maçın var: " + HaritaBilgi.AdBul(m.Harita) + ". Dönmek ister misin?", "MAÇA DÖN", async () => { await a.Eslesme.Don(); }); };
+            a.Profil.Yazildi += SecimYolla; a.Hesap.Degisti += SecimYolla; SecimYolla();
             BaglanSosyal(a); BaglanOdul(a);
         }
+        /// <summary>Takıma ve maça gösterilen ad, karakter, silah, kıyafet ve desen kodları.</summary>
+        void SecimYolla()
+        {
+            var a = Istemci; if (a == null || a.Hesap.Bilgi == null) return; var p = a.Profil; var s = new KisiSecimi { Ad = p.Ad, Karakter = p.Karakter, Silah = p.Silah, Bilgisayar = Uygulama.Bilgisayar }; KodYaz(p, s);
+            var e = a.Lobi.Secim; if (e != null && e.Ad == s.Ad && e.Karakter == s.Karakter && e.Silah == s.Silah && e.Kusam == s.Kusam && e.Desen == s.Desen && e.Bilgisayar == s.Bilgisayar) return; a.Lobi.SecimYaz(s);
+        }
+        partial void KodYaz(Profil p, KisiSecimi s);
         partial void BaglanSosyal(AgIstemci a);
         partial void BaglanOdul(AgIstemci a);
 
@@ -92,9 +100,10 @@ namespace SonCephe.Web.Arayuz
         public async void MacIzle(string gid) { try { await Istemci.Eslesme.Izle(gid); } catch (AgHata h) { Y.Uyari(Ekran.Hata(h)); } }
 
         /// <summary>Haritanın içeriği cihazda yoksa sorar, iner, sonra işi yapar.</summary>
-        public void HaritaHazirla(Action sonra)
+        public void HaritaHazirla(Action sonra) => HaritaHazirla(HaritaAdi, sonra);
+        public void HaritaHazirla(string harita, Action sonra)
         {
-            var p = Uygulama.Paketler; var h = Harita; long b = 0; if (p != null) foreach (var x in h.Birimler) b += p.Eksik(x);
+            var p = Uygulama.Paketler; var h = HaritaBilgi.Al(harita); long b = 0; if (p != null) foreach (var x in h.Birimler) b += p.Eksik(x);
             if (b <= 0) { sonra(); return; }
             if (p.Iniyor) { Y.Uyari("Paketler iniyor. Bitince maça girebilirsin."); Y.Ac(new IndirmelerEkrani()); return; }
             Y.Onayla($"{h.Ad} haritası bu cihazda yok. {Guncelleme.HizOlcer.BoyutYazi(b)} iner, bir kez indirmen yeterli.", "İndir ve gir", () => { Indir(h.Birimler, sonra); return Task.CompletedTask; });

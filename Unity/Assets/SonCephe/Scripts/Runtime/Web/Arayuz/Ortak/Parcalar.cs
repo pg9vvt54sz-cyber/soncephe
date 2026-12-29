@@ -56,7 +56,7 @@ namespace SonCephe.Web.Arayuz
             return Dugum.Satir(Dugum.Yaz("S" + n, f, Tip.O7, "#ffe9ad").Lh(1).Tek().YGolge("0 0 1px #120800,0 1px 1px #120800").Ustte()).Ortala().En(en).Boy(en * 31.6f / 95).Ekle(Dugum.Res("Arayuz/Rutbe/plaka", Sigdir.Doldur).Kesit(0, i * .125f, 1, .125f).Dolu());
         }
         /// <summary>Kendi avatarın: fotoğraf ve seçili çerçeve profilden.</summary>
-        public static Dugum Benim(AgIstemci a, float b, bool tam = false) => Avatar(b, Foto(a.Profil.Metin("foto")), a.Hesap.Bilgi.OyuncuId, a.Profil.Ad, Kademe.CerceveGor(a.Profil), a.Rutbe.SezonNo, tam);
+        public static Dugum Benim(AgIstemci a, float b, bool tam = false) => Avatar(b, Foto(a.Profil.Metin("foto")), a.Hesap.Bilgi.Gid, a.Profil.Ad, Kademe.CerceveGor(a.Profil), a.Rutbe.SezonNo, tam);
 
         // ---------------------------------------------------------------- bayrak
         static readonly string[] Kodlar = UlkeVerisi.Kod.Split(' '), Adlar = UlkeVerisi.Ad.Split('|'); static Dictionary<string, int> ulkeNo;
@@ -89,6 +89,9 @@ namespace SonCephe.Web.Arayuz
             int s = l != null && l.Length > 0 && l[0] >= 0 && l[0] < KlanSimgeSayisi ? l[0] : 0, r = l != null && l.Length > 1 && l[1] >= 0 && l[1] < 12 ? l[1] : 0, z = l != null && l.Length > 2 && l[2] >= 0 && l[2] < 12 ? l[2] : 11;
             return new Dugum().Kare(b).Kucul(0).Ekle(Dugum.Sim("klan_zemin", b, KlanRenk[z]).Mutlak(0, float.NaN, float.NaN, 0), Dugum.Sim("klan_kenar", b, KlanRenk[r]).Mutlak(0, float.NaN, float.NaN, 0), Dugum.Sim("klan_s" + s, b, KlanRenk[r]).Mutlak(0, float.NaN, float.NaN, 0));
         }
+
+        static readonly string[] Roller = { "Üye", "Yönetici", "Klan lideri" };
+        public static string RolAdi(int r) => Roller[r < 0 || r > 2 ? 0 : r];
 
         // ---------------------------------------------------------------- küçük parçalar
         /// <summary>UC simgesi (web .ucI: 22,7 × 12,7).</summary>
