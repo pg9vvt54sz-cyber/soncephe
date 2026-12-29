@@ -26,7 +26,7 @@ namespace SonCephe.Web.Oyun
         const string KMac = "sc.web.surenmac"; public static UygulamaAkisi Aktif { get; private set; }
         public AkisMakinesi Makine { get; private set; } public Oturum Oturum { get; private set; } ArayuzYonetici Y; AgSurucu _ag; AgIstemci _bagli; readonly IcerikPaketleri _paket = new IcerikPaketleri(); Task _gecis = Task.CompletedTask; int _gecNo; YuklemeEkrani _yuk; string _yazi; float _yaziT; bool _kapaniyor;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Baslat() => Aktif = null;
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Baslat() { Aktif = null; SahneBaglari.Sifirla(); }
         void Awake()
         {
             if (Aktif != null && Aktif != this) { Destroy(gameObject); return; } Aktif = this; transform.SetParent(null); DontDestroyOnLoad(gameObject); Makine = new AkisMakinesi(this); Makine.Degisti += HalDegisti; Screen.sleepTimeout = SleepTimeout.NeverSleep;
@@ -36,7 +36,8 @@ namespace SonCephe.Web.Oyun
             if (Aktif != this) return; try
             {
                 Y = ArayuzCizici.Al().Yonetici; _yuk = Y.Ac(new YuklemeEkrani()); _yuk.Ilerle("", -1f); await Icerik.Hazirlik; if (_kapaniyor) return; await Tablolar(); if (_kapaniyor) return;
-                MacArayuzu.AyarlariBagla(); _ag = AgSurucu.Al(); _ag.IstemciDegisti += IstemciYenilendi; Oturum = new Oturum(this, Y) { Anasayfa = Anasayfa }; IstemciYenilendi();
+                MacArayuzu.AyarlariBagla(); try { _ag = AgSurucu.Al(); _ag.IstemciDegisti += IstemciYenilendi; } catch (Exception e) { Debug.LogException(e, this); } // ağ kurulamasa da ekranlar ve çevrim dışı Eğitim açılır
+                Oturum = new Oturum(this, Y) { Anasayfa = Anasayfa }; if (_ag != null) IstemciYenilendi(); // ayarlar (AyarKoprusu) burada bağlanır: giriş yapılmış olması gerekmez
             }
             catch (Exception e) { Debug.LogException(e, this); }
             if (!_kapaniyor) Makine.HazirlikBitti();
@@ -131,7 +132,6 @@ namespace SonCephe.Web.Oyun
         void Update()
         {
             if (Y == null) return; if (_yazi != null && (_yaziT -= Time.unscaledDeltaTime) <= 0f && (_yuk == null || !_yuk.Acik)) { Y.Uyari(_yazi, 3.5f); _yazi = null; }
-            if (Makine.Hal == AkisHali.Oyun || Makine.Hal == AkisHali.Yukleme) return; var u = Y.Ust; /* lobinin 3B sahnesi (LobiSahnesi) bunu kendisi yazar */ if (Sahne != null) KareYonetici.LobiOrtulu = u != null && u.Kaplar && !(u is LobiEkrani);
         }
     }
 }

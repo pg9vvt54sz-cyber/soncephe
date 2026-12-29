@@ -59,7 +59,7 @@ namespace SonCephe.EditorTools
         static void Denetle(List<string> sorunlar)
         {
             var S = SCOyunAyar.Sahneler; foreach (var y in S) if (!EditorBuildSettings.scenes.Any(s => s.enabled && s.path == y)) sorunlar.Add("ProjectSettings/EditorBuildSettings.asset → " + y + ": derleme listesinde yok");
-            Ac(S[0], sorunlar, () => { Tek<UygulamaAkisi>(S[0], sorunlar); }); Ac(S[1], sorunlar, () => { }); Ac(S[2], sorunlar, () => { var m = Tek<MacSahnesi>(S[2], sorunlar); if (m != null && m.kamera == null) sorunlar.Add(S[2] + " → " + m.name + ": kamera bağlı değil"); });
+            Ac(S[0], sorunlar, () => { Tek<UygulamaAkisi>(S[0], sorunlar); }); Ac(S[1], sorunlar, () => { var l = Tek<Web.Arayuz.Sahneler.LobiSahnesi>(S[1], sorunlar); if (l != null && l.kamera == null) sorunlar.Add(S[1] + " → " + l.name + ": kamera bağlı değil"); }); Ac(S[2], sorunlar, () => { var m = Tek<MacSahnesi>(S[2], sorunlar); if (m != null && m.kamera == null) sorunlar.Add(S[2] + " → " + m.name + ": kamera bağlı değil"); });
             Adresler(sorunlar);
         }
         static void Ac(string yol, List<string> sorunlar, Action bak)
