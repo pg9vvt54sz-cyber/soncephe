@@ -17,17 +17,17 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 14:11 UTC, unity-migration `6c3e3bb` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 14:23 UTC, unity-migration `b8bf5dc` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 633d193 Ses: oda kendiliğinden kurulur, LiveKit yoksa sunucu aktarması; SesTesti ve ortak kukla | 11: Tools (7), Ag (3), Scripts (1) | `21fb05b` 29.12 14:03 |
-| catisma | Ateş, hasar, bomba, eşya, efekt | Sürüyor | a80f57b Mermi ve hedef katmanı, silah sesleri, birinci şahıs silahı ve kolları, ekran bulanıklığı | 143: Savas (82), Efekt (24), Shaders (22), Tools (7), Veri (3), Silah (2) | `f37c014` 29.12 14:03 |
-| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | c293cf3 Harita: Çanakkale yakın ayrıntısı (çakıl, ayak izi, toz), füze ve bomba modelleri | 662: Dokular (251), Veri (203), Harita (117), Shaders (48), Tools (31), WebHarita (4) | `f6072e7` 29.12 14:03 |
-| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 0f4900a Maç göstergeleri: joystick, nişangâh, pusula, mini harita, sayaç, takım, etiketler | 872: Arayuz (661), Tools (165), Resources (38), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `252694b` 29.12 14:03 |
-| karakter | Karakterler, kıyafetler, kumaş, köpek | Sürüyor | ce96920 Karakter düzeltmeleri: eksik dokular, sivil baş ve eller, etek kumaşı, gece görüş gözlüğü | 484: Kostum (168), Dokular (105), Aksesuar (72), KarakterDoku (50), Karakter (42), Shaders (14) | `0f67cd7` 29.12 14:03 |
-| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | 746dae4 Arayüz: RP sayfası, UC ile seviye alma penceresi, desen küçük resimleri, sınama sunucusu | 891: Arayuz (676), Tools (172), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `2b0f6d5` 29.12 14:03 |
-| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | 10d06fa Sürüş: parçacık, yer izi ve turbo izi yöneticileri, oturuş ölçüleri, dokunma ve kamera ekleri | 106: Surus (35), Shaders (16), Agir (16), Malzeme (16), Hareket (5), Tools (5) | `730bc16` 29.12 14:03 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 633d193 Ses: oda kendiliğinden kurulur, LiveKit yoksa sunucu aktarması; SesTesti ve ortak kukla | 12: Tools (8), Ag (3), Scripts (1) | `3dfd776` 29.12 14:13 |
+| catisma | Ateş, hasar, bomba, eşya, efekt | Sürüyor | 094c45d Çatışma: Eğitim alanı hedefleri, kuklaları, masaları ve sayacı | 647: Kostum (168), Dokular (97), Savas (95), Aksesuar (72), KarakterDoku (50), Karakter (40) | `a6adbec` 29.12 14:13 |
+| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 2c3e5a1 Harita: Karayel Adası (evler, eşya, ağaç, kaya, yol, çimen, su) | 724: Dokular (268), Veri (247), Harita (117), Shaders (48), Tools (31), WebHarita (4) | `123c89c` 29.12 14:13 |
+| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 0f4900a Maç göstergeleri: joystick, nişangâh, pusula, mini harita, sayaç, takım, etiketler | 961: Arayuz (721), Tools (194), Resources (38), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `2ee819a` 29.12 14:13 |
+| karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | ilk commit bekleniyor | 0:  | `42f2fab` 29.12 14:13 |
+| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | 21acb19 Unity arayüz: UC sayfası, şans sandığı, envanter ve karakter ekranları; kuşam ve desen kodu | 976: Arayuz (708), Tools (225), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `c469d1e` 29.12 14:13 |
+| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | e372c9d Sürüş 2: Unity katmanı (AracYonetici, sürücü, oturuş, ateş, kamera, efektler) ve ağır silahlar (havan, | 122: Surus (46), Shaders (18), Agir (18), Malzeme (17), Hareket (5), Tools (5) | `c5a1253` 29.12 14:13 |
 <!-- /DURUM -->
 
 ## Sahne bağlantıları
@@ -43,7 +43,7 @@ Güncelleme: 29.12.2026 14:11 UTC, unity-migration `6c3e3bb` üstünde. Ayrınt�
 | Maç sonu → lobi | Bağlanmadı ("oyun" aşaması) |
 
 ## Sıradaki işlem
-1. karakter ve harita kollarını birleştir. 2. catisma, surus, lobi, hud, agtest kollarını birleştir. 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
+1. harita kolunu birleştir (karakter birleşti). 2. catisma, surus, lobi, hud, agtest kollarını birleştir. 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
 
 ## Hatalar
 | Hata | Durum |
@@ -60,6 +60,7 @@ Güncelleme: 29.12.2026 14:11 UTC, unity-migration `6c3e3bb` üstünde. Ayrınt�
 | Oyun içi güncelleme: içerik grupları, uzak katalog, kaldığı yerden devam eden indirici, bütünlük denetimi, geri dönüş (`Web/Guncelleme`, `GUNCELLEME.md`) | Gerçek yerel HTTP sunucusuyla 61 denetim, paket planı 36, yayım klasörü 8: 0 hata. Paket üretimi ve telefonda indirme denenmedi |
 | Performans altyapısı: 5 grafik düzeyi, renk stilleri, kare bütçesi, havuzlar, ses havuzu, ısınma ve ölçüm kaydı (`Web/Performans`, `PERFORMANS_UNITY.md` 10. bölüm) | Web kodundan üretilen değerlerle 324 denetim, 0 hata. Cihazda FPS, ısı ve bellek ölçülmedi |
 | Hareket, animasyon, kamera, dokunmatik, jiroskop, hassasiyet kodları (`Web/Hareket`, `Art/Web/Klip`): 22 klip dosyası | Web koduyla kare kare karşılaştırma geçti: yürüyüş 36.000, kamera 45.600, zıplama 30.970 kare; paylaşım kodu 25/25. IK, Animator geçişleri ve klibin Unity'deki görüntüsü denenmedi; sahneye henüz bağlı değil |
+| Karakterler (7 + köpek), 114 kayıtlık kıyafet kataloğu, Buz Perisi, etek kumaşı, eldiven, çanta, taç, kanat, paraşüt deseni, doktor (`Web/Karakter`; ~135 MB) | Web'e karşı sayısal sınamaların hepsi 0 fark; 372 model ve 285 gölgelendirici çeşidi 0 hata; tarayıcıda web'le yan yana bakıldı. Unity'de görülmedi. Bakılacak: gaz maskesi, siyah çanta, doktor önlüğü, paraşüt desenleri, hareket hâlinde kumaş |
 | Silahlar, bıçaklar, dürbünler, desenler, sandıklar, araç modelleri, eşyalar, sesler ve denge tabloları (`Web/Silah`, `Web/Arac`, `Web/Esya`, `Web/Ses`; ~220 MB kaynak) | 222 model dosyası okundu, 202 gölgelendirici çeşidi, 589 dosyalık katalog: 0 hata/eksik. Web koduyla sayısal karşılaştırma geçti. Unity'deki görüntü ve ses denenmedi |
 | Ağ istemcisi: hesap, takım, eşleşme, maç, sohbet, klan, RP, UC, şans, rütbe, takım sesi, yeniden bağlanma (`Web/Ag`, `AG_PROTOKOLU.md`) | Yerel geliştirme sunucusunda iki istemciyle 126/126 denetim (birleştirme sonrası iki koşunun birinde bomba hasarı ve ona bağlı iyileşme adımı tutmadı, ikincisi 126/126; nedeni kesinleşmedi, sınama oyuncusunun durduğu yer olabilir); konum paketi, bölge ve ara değer web ile aynı. Araç, kapı, havan, Kum Kale ve Karayel iletileri yazıldı ama henüz koşulmadı; telefonda ve wss ile denenmedi |
 | Ayrı test sunucusu yapılandırması (`Unity/TestSunucusu`): ayrı klasör, kullanıcı, veri, 8092/8444 kapıları | Sahte canlı ortamda 20/20; sınırlı ayarlarla Ambar maçı 112/112. **VPS'e kurulmadı, yayında değil** |
