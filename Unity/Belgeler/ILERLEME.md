@@ -17,11 +17,11 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 16:00 UTC, unity-migration `8a6ade6` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 16:04 UTC, unity-migration `1e85a8a` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | e77744a Eski bomba senaryosu: tek bomba, sıkı ölçüt; belge gerçek sayılarla | 20: Ag (7), Tools (6), Arayuz (4), Belgeler (3) | `789da8e` 29.12 15:54 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Birleşti | | | |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | | | |
 | doku | Araç lastiği kabartması düzeltmesi | Birleşti | | | |
 | harita | Beş harita ve sunucuyla aynı çarpışma | Birleşti | | | |
@@ -42,7 +42,7 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 | Çevrim dışı Eğitim | Var | Yalnız derlendi; acilis kolunda inceleniyor |
 
 ## Sıradaki işlem
-1. **insa** (bulut derleme zinciri) ve **acilis** (ilk açılıştan Eğitim'e yol) incelemelerini birleştir. 2. agtest kolunu birleştir. 3. Kullanıcıdan Android derlemesi iste. 4. Çıkan hataları düzelt, telefondaki ilk denemenin sonucuna göre ilerle, sonra iOS.
+1. **insa** (bulut derleme zinciri) ve **acilis** (ilk açılıştan Eğitim'e yol) incelemelerini birleştir. 2. Kullanıcıdan Android derlemesi iste. 3. Çıkan hataları düzelt, telefondaki ilk denemenin sonucuna göre ilerle, sonra iOS.
 Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, "MAÇA DÖN" önerisinde LOBİ seçeneği, asker sözlerinin ayrı öğesi.
 
 ## Hatalar
@@ -50,7 +50,8 @@ Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü min
 |---|---|
 | Android #3 ve #4 derleme hataları | Düzeltildi (`GECIS_DURUMU.md`) |
 | 12 araçta lastik kabartması ters görünecekti | Düzeltildi, araçlar yeniden döküldü; silah ve eşyalarda bu hata yoktu |
-| Ağ sınamasında bir koşuda bomba patladı ama hasar vermedi | Araştırılıyor (agtest). Sunucunun hasar formülü için ayrı bir sınama depoya eklendi (`mantik/ag_saha.cjs`, başka oturum: 9663099); gerçek maçtaki neden henüz kanıtlanmadı |
+| Ağ sınamasında bomba patladı ama hasar vermedi | **Düzeltildi.** Neden: Unity istemcisi başlangıçta oyuncunun yüksekliğini 0 bildiriyordu; sunucu oyuncuyu yerin altında sayıyor, arazi patlamayı kesiyordu. Sunucu doğru hesaplıyor. 2720 mesafe/siper/duruş ölçümü doğru, eski senaryo 42/42 (`AG_TESTLERI.md`) |
+| Füze bir koşuda patladı ama aracı bulmadı | Nedeni bulunamadı, sonraki 11 koşuda yinelenmedi |
 
 ## Tamam
 | İş | Denetim |
@@ -82,5 +83,5 @@ Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü min
 | Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
 | iPhone paketi | İmza dosyaları yok | Apple Developer üyeliği |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |
-| LiveKit ses (yakın ve herkes kanalı) | Resmî SDK'nın ~260 MB'lık kitaplıkları Git LFS'te, buradan indirilemiyor. Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
+| LiveKit ses (yakın ve herkes kanalı) | Resmî SDK 2.2.0'ın büyük kitaplıkları depoya konmadı (`LIVEKIT.md`: liste, boyut, özet). Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
 | Unity istemcisinin yayın sunucusu adresi | Bilerek boş; yalnız geliştirme adresi var. Paket bu hâliyle canlı sunucuya bağlanmaz | Test sunucusunun kurulması (`Unity/TestSunucusu/BENIOKU.md`, kullanıcı onayıyla) |

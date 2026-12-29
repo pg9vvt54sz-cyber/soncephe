@@ -6,3 +6,4 @@ hud
 lobi
 harita
 oyun
+agtest
