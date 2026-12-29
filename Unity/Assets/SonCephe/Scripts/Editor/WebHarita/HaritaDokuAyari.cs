@@ -12,6 +12,7 @@ namespace SonCephe.EditorTools
     {
         const string Kok = SCPaths.Root + "/Art/Web/Dokular/";
         public override int GetPostprocessOrder() => 200;   // genel doku kuralından sonra
+        public override uint GetVersion() => 1;             // kural değişince artır: buluttaki eski Library yeniden içe aktarılsın
 
         static int Katman(string yol) { string f = Path.GetFileNameWithoutExtension(yol); int i = f.LastIndexOf("_Dizi", System.StringComparison.Ordinal); return i > 0 && int.TryParse(f.Substring(i + 5), out int n) ? n : 0; }
         /// <summary>Bu dokunun ayarını burası mı yönetiyor? (SCPerformansKurulumu genel kuralla üstüne yazmaz.)</summary>
@@ -25,10 +26,24 @@ namespace SonCephe.EditorTools
         {
             var ti = (TextureImporter)assetImporter; if (!Ozel(assetPath, ti)) return;
             string f = Path.GetFileNameWithoutExtension(assetPath); int n = Katman(assetPath); bool veri = f.EndsWith("_Veri", System.StringComparison.Ordinal); int en = n > 0 ? 8192 : 4096;
+            ti.npotScale = TextureImporterNPOTScale.None;   // en yakın ikinin kuvvetine çekilirse dizinin katmanları kayar, sayı dokuları bozulur
             ti.maxTextureSize = en; SCMobilIceAktarma.Doku(ti, veri ? SCMobilIceAktarma.Kalite.Yuksek : SCMobilIceAktarma.Kalite.Normal, en);
             if (veri) { ti.textureType = TextureImporterType.Default; ti.sRGBTexture = false; ti.alphaIsTransparency = false; ti.alphaSource = TextureImporterAlphaSource.FromInput; }
             if (n == 0) return;
             var s = new TextureImporterSettings(); ti.ReadTextureSettings(s); s.textureShape = TextureImporterShape.Texture2DArray; s.flipbookColumns = 1; s.flipbookRows = n; s.alphaIsTransparency = false; s.wrapMode = TextureWrapMode.Repeat; s.streamingMipmaps = false; ti.SetTextureSettings(s); // doku dizisi akışa girmez
+        }
+
+        /// <summary>Dizinin katmanı ve sayı dokusu kaynağındaki boyda mı? Ölçeklenirse zemin katmanları birbirine karışır.</summary>
+        [WebDenetim]
+        static void Denetle(System.Collections.Generic.List<string> sorunlar)
+        {
+            foreach (var g in AssetDatabase.FindAssets("", new[] { Kok.TrimEnd('/') }))
+            {
+                string y = AssetDatabase.GUIDToAssetPath(g); if (!(AssetImporter.GetAtPath(y) is TextureImporter ti) || !Ozel(y, ti)) continue;
+                ti.GetSourceTextureWidthAndHeight(out int w, out int h); int n = Katman(y); var t = AssetDatabase.LoadAssetAtPath<Texture>(y);
+                if (n > 0 && (!(t is Texture2DArray a) || a.depth != n || h % n != 0 || a.width != w || a.height != h / n)) sorunlar.Add(y + ": " + n + " katmanlı doku dizisi olmadı ya da ölçeklendi");
+                else if (n == 0 && (t == null || t.width != w || t.height != h)) sorunlar.Add(y + ": kaynağındaki boyda değil (" + w + "x" + h + " olmalı)");
+            }
         }
     }
 }
