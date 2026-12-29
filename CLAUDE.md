@@ -36,7 +36,7 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 | Auto Build | Kapalı; derlemeyi kullanıcı elle başlatır |
 | Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (sahneleri üretir, projeyi denetler); #3'te çalıştı |
 
-Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export yöntemi çalışıyor. Nedenler düzeltildi (ayrıntı: `Unity/Belgeler/GECIS_DURUMU.md`), 5. derlemeyi kullanıcı elle başlatacak. Başarıyla bitmiş bir Unity derlemesi henüz yok. Sonuç gelince burası ve GECIS_DURUMU.md güncellenir.
+Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export yöntemi çalışıyor. Nedenler düzeltildi (ayrıntı: `Unity/Belgeler/GECIS_DURUMU.md`), **Android derlemesi #5 başarılı** (29.12.2026, kullanıcı bildirdi): başarıyla biten ilk Unity derlemesi. Paket telefonda henüz denenmedi, iOS derlemesi yapılmadı. Yeni sonuç gelince burası ve GECIS_DURUMU.md güncellenir.
 
 ## Web içeriğinin aktarımı
 - Hiçbir mevcut oyun özelliği unutulmaz. Tam liste `Unity/Belgeler/GECIS_LISTESI.md`; bir madde ancak Unity'de çalıştığı görülünce `[x]` olur.
