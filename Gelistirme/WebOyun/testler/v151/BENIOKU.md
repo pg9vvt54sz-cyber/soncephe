@@ -16,3 +16,7 @@ Gerçek sunucu aynı süreçte, oyun Chromium'da çalışır. Çizim komutları 
 | `node calis.cjs CDP kapi_onbellek151.js` | kapı açılıp kırılınca kutu önbelleği doğru mu |
 
 `harita`: ada, canakkale, arena, ambar.
+
+## Adil karşılaştırma
+
+Oyunun uyarlanır çözünürlüğü takılan sürümde görüntüyü küçültür; o sürüm ölçümde daha hızlı görünür. Bu yüzden `ort.cjs` çözünürlüğü ve tempoyu sabit tutar (yalnız ölçüm tarayıcısında, `kalite.js` yanıtı değiştirilerek). Oyundaki gibi serbest bırakmak için `UYAR=1`.

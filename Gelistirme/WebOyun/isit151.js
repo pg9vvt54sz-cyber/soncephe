@@ -16,5 +16,7 @@ export function isitKur({ renderer, scene, vmScene, vmCam }) {
   I.golge = () => { if (!G || !renderer.shadowMap.enabled) return; const g = golgeOrnek(), S = renderer.shadowMap, r0 = S.render, K = G; K.add(g); g.updateMatrixWorld(true); K.remove(g); S.render = function () { K.add(g); try { return r0.apply(this, arguments); } finally { K.remove(g); } }; son.push(() => { S.render = r0; }); };
   // birinci şahıs sahnesi (kollar, silahlar, kovan, bıçak) perdenin arkasında bir kez çizilir
   I.goz = () => { const L = []; vmScene.traverse(o => { L.push(o, o.visible, o.frustumCulled); o.visible = true; o.frustumCulled = false; }); try { vmScene.updateMatrixWorld(true); renderer.render(vmScene, vmCam); } finally { for (let i = 0; i < L.length; i += 3) { L[i].visible = L[i + 1]; L[i].frustumCulled = L[i + 2]; } } };
+  // fotoğraf gökyüzü: uçağa binince ilk kez görünür ve o karede küpe çevrilirdi (resim yüklenir, altı yüz çizilir). Küp üç.js'de saklanır; burada bir kez yapılır
+  I.gok = t => { if (!t?.isTexture) return; const s = new THREE.Scene(); s.background = t; renderer.render(s, vmCam); };
   I.topla = () => { if (G) { const ic = o => { while (o && o !== G) o = o.parent; return !!o; }; for (let i = 0; i < K.length; i += 3) { K[i].frustumCulled = K[i + 2]; if (ic(K[i])) K[i].visible = K[i + 1]; /* perde kapalıyken oyunun kendisi aldıysa (havan, obüs) görünürlüğüne dokunulmaz */ } K.length = 0; G.removeFromParent(); G = null; } for (const f of son.splice(0)) try { f(); } catch (e) { console.warn('ön ısıtma', e.message); } };
   return I; }
