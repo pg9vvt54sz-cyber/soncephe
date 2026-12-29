@@ -2,11 +2,15 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
-## RP Sezon 01 – Pembe Kraliçe (dal `claude/rp-sezon1`, yayınlanmadı)
+## 148.0-1 – 147'den geçiş
+
+`v148/yukselt148`: 147 sunucusunda açılan hesap 148'de aynı giysi, silah ve UC ile, yeniden giriş istemeden açılıyor. Sezon başlatılmadan RP kapalı. `rp baslat hemen` çalışan sunucuda işliyor ve açık oyunda kendiliğinden görünüyor; sunucu yeniden başlayınca sezon sürüyor. `sunucu_rp` 150 geçti. APK ve IPA içindeki 1.227 dosya kaynakla aynı. Gerçek telefon: test edilmedi.
+
+## RP Sezon 01 – Pembe Kraliçe (148.0-1)
 
 | Sınama (`testler/rp1`) | Ne denendi | Sonuç |
 |---|---|---|
-| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, sahte istekler | 148/148 |
+| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, sahte istekler | 150/150 |
 | `ekran_rp` | RP ekranı, satın alma, ödül alma, kutlama, sezon bitişi; 896×414 ve 640×320 | Geçti |
 | `lobi_rp` | Envanterde giy, çıkar, varsayılana dön; seçim kalıcı; başkaları lobide görür | Geçti |
 | `mac_rp` | Bütün set gerçek maçta, iki oyuncunun ekranında | Geçti |

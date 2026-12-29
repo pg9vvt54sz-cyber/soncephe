@@ -18,8 +18,9 @@ class Rp {
   constructor(veri, C) { this.veri = veri; this.C = C; this.saat = C.saat || Date.now; this.s = null; this.mt = -1; this.gunSon = 0; this.bak(); this.z = setInterval(() => { try { this.bak(); } catch (e) { console.error('rp', e); } }, +process.env.RP_BAK_MS || 5000); this.z.unref?.(); }
   // düzenli bakım: sezon dosyası değiştiyse okunur, sezon bittiyse teslim yapılır, gün uyarıları ve gün değişimi çevrim içi oyunculara bildirilir
   bak(now = this.saat()) { let mt = 0; try { mt = fs.statSync(dosya(this.veri)).mtimeMs; } catch {} if (mt !== this.mt) { this.mt = mt; const e = this.s?.no, y = mt ? oku(this.veri) : null; this.s = y && SEZONLAR[y.no] ? { ...y, ilk: y.ilk || gunBasi(y.bas) } : null; if (this.s && this.s.no !== e) this.C.gunluk?.(`RP ${this.s.no}. sezon: ${new Date(this.s.bas).toISOString()} – ${new Date(this.s.bit).toISOString()}`); }
-    if (!this.s) return; const d = this.durum(now); if (d === 'bitti' && this.bitirilen !== this.s.no) { this.bitirilen = this.s.no; this.sezonBitir(now); }
-    const g = gunNo(now), yeniGun = this.gunSon && g !== this.gunSon; this.gunSon = g; if (d === 'acik') for (const c of this.C.acik.values()) if (c.hesap) { if (yeniGun) { this.girdi(c.hesap, now); this.C.send(c, { t: 'rp', k: 'gun' }); } this.uyar(c, now); } }
+    const once = this.sonD, d = this.durum(now), acildi = d === 'acik' && !!once && once !== 'acik'; this.sonD = d; if (!this.s) return; // acildi: sezon sunucu çalışırken başladı, açık oyunlara haber verilir
+    if (d === 'bitti' && this.bitirilen !== this.s.no) { this.bitirilen = this.s.no; this.sezonBitir(now); }
+    const g = gunNo(now), yeniGun = this.gunSon && g !== this.gunSon; this.gunSon = g; if (d === 'acik') for (const c of this.C.acik.values()) if (c.hesap) { if (yeniGun || acildi) { this.girdi(c.hesap, now); this.C.send(c, { t: 'rp', k: 'gun' }); } this.uyar(c, now); } }
   durum(now = this.saat()) { return !this.s ? 'yok' : now < this.s.bas ? 'bekliyor' : now < this.s.bit ? 'acik' : 'bitti'; }
   get V() { return this.s && SEZONLAR[this.s.no]; }
   gunSira(now) { return gunNo(now) - gunNo(this.s.ilk) + 1; } // sezonun kaçıncı günü (1…30)

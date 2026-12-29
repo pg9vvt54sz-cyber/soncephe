@@ -1,9 +1,13 @@
-# Yayınlanmadı – RP Sezon 01: Pembe Kraliçe
+# SON CEPHE 148.0-1 – RP Sezon 01: Pembe Kraliçe
+
+**Eski uygulamalar açılışta yeni dosyaları kendisi indirir; sunucu önce güncellenmelidir.**
 
 - 30 günlük RP: 660 UC, 100 seviye, günlük, haftalık ve sezon görevleri. Sezonu sunucunun sahibi komutla başlatır; o zamana kadar kapalıdır.
 - Ana ödüller: taç (10), saç (20), paraşüt (30), ayı çantası (40), M416 Kelebek Kraliçesi (50), Kelebek Dansı (60), Pembe Cabrio (75), kanatlar (90), kıyafet (100).
 - "Silahı incele" hareketi bütün karakterlerde ve silahlarda geri geldi.
 - Ayrıntı: Belgeler/RP_SEZON01.md
+
+Gerçek telefonda denenmedi.
 
 # SON CEPHE 68.0-1 – Ali sağa ve sola yüklenen hareketlerle gidiyor; silahla koşarken iki eli silahta
 

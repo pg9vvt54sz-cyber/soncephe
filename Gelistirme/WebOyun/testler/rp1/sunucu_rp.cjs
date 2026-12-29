@@ -9,6 +9,7 @@ let R = new Rp(V, C); clearInterval(R.z);
 D('sezon yokken kapalı', R.durum() === 'yok' && R.satin(a, 'istek-0001').hata[0] === 'kapali' && a.sans.uc === 1500);
 let r = baslat(V, { now: t }); D('başlangıç 00.00 TSİ', new Date(r.s.bas).toISOString() === '2027-01-04T21:00:00.000Z' && r.s.bit - r.s.bas === 30 * GUN, r); D('üstüne yazmaz', !!baslat(V, { now: t }).hata);
 R.bak(); D('bekliyor', R.durum() === 'bekliyor' && R.satin(a, 'istek-0001').hata[0] === 'kapali');
+{ const ist = { gid: a.gid, hesap: a }, n = () => giden.filter(x => x[0] === a.gid && x[1].k === 'gun').length, R2 = new Rp(V, C); clearInterval(R2.z); acik.set('x', ist); t = r.s.bas - 1000; R2.gunSon = 0; R2.bak(); const n0 = n(); t = r.s.bas + 500; R2.gunSon = gunNo(t); R2.bak(); D('sezon başlayınca açık oyuna haber', n() === n0 + 1, n() - n0); R2.bak(); D('haber bir kez gider', n() === n0 + 1); acik.delete('x'); giden.length = 0; delete a.rp; }
 t = r.s.bas + 1000; const bas = r.s.bas; D('açık, 1. gün', R.durum() === 'acik' && R.gunSira(t) === 1);
 // satın alma
 D('yetersiz UC', R.satin(b, 'istek-000b').hata[0] === 'uc' && b.sans.uc === 659 && !b.rp.pr); yaz = 0; D('satın alma', R.satin(a, 'istek-0001').yeni === 1 && a.sans.uc === 840 && a.rp.pr === 1 && yaz === 1);

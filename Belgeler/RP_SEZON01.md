@@ -1,6 +1,6 @@
 # RP SEZON 01 – PEMBE KRALİÇE
 
-Dal: `claude/rp-sezon1`. Canlı sunucuya kurulmadı, hiçbir gerçek oyuncunun UC'sine dokunulmadı. Sezon, sunucunun sahibi komut verene kadar kapalıdır.
+Dal: `claude/rp-sezon1`, 148.0-1 ile ana sürüme (`claude/oyun`) girdi. Hiçbir gerçek oyuncunun UC'sine dokunulmadı. Sezon, sunucunun sahibi komut verene kadar kapalıdır.
 
 ## Nerede yapıldı
 Oyuncuların oynadığı oyun `web/` altındaki three.js sürümüdür; APK, IPA ve EXE bunun aynısını paketler. RP bu sürüme ve onun Node sunucusuna yapıldı. `Unity/` projesine RP eklenmedi: bu ortamda Unity Editor yok, Unity prefabı ve Unity Profiler ölçümü yapılamaz. "Prefab" karşılığı burada: model dosyası (`web/img/rp/*.bin`) + doku (`*.webp`) + simge + envanter anahtarı.
@@ -11,7 +11,7 @@ Sunucuda, `sunucu` klasöründe:
 | Komut | Ne yapar |
 |---|---|
 | `node yetki.js rp baslat` | Bu gece 00.00'da (Türkiye) başlatır, 30 gün sürer |
-| `node yetki.js rp baslat hemen` | Hemen başlatır |
+| `node yetki.js rp baslat hemen` | Hemen başlatır; o an oyunda olanlara birkaç saniye içinde kendiliğinden görünür |
 | `node yetki.js rp durum` | Başlangıç, bitiş ve durum |
 
 Süren sezonun üstüne yazılmaz. 2. sezon: `sunucu/rp_veri.js` içindeki `SEZONLAR`'a `2` numarasıyla yeni kayıt.
@@ -75,7 +75,7 @@ RP ekranı beş kez açılıp kapatıldı: birikme yok (kapalıyken her seferind
 ## Testler
 | Sınama (`testler/rp1`) | Ne denendi | Sonuç |
 |---|---|---|
-| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, sahte istekler | 148/148 |
+| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, sahte istekler | 150/150 |
 | `ekran_rp` | RP ekranı, satın alma, ödül alma, kutlama, sezon bitişi; 896×414 ve 640×320 | Geçti |
 | `lobi_rp` | Envanterde giy, çıkar, varsayılana dön; seçim kalıcı; başkaları lobide görür | Geçti |
 | `mac_rp` | Bütün set gerçek maçta, iki oyuncunun ekranında | Geçti |
