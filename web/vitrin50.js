@@ -32,7 +32,8 @@ export const VITRIN = {
     an(i, t, M) { const T = .64, p = kis((t - T) / .36); if (i < 2) { if (t < .04) return 0; const y = i ? 1 : -1, u = yay((t - .04) * 1.55), g = t > .26 && t < T ? sin((t - .26) * 62) * .085 * (1 - (t - .26) * 1.2) : 0, s = .84 * max(.02, u) * (1 + .22 * git((t - .56) / .08) * (1 - p)); kur(M, y * git(p * 1.4) * 1.35, .10 + 1.35 * min(1.1, u) + abs(g) * .8 - .9 * p * p + .6 * sin(p * PI), .1, -.10 - .3 * p, y * p * 2.2 + .22 * sin(t * 13) * (1 - p), g * 1.1 - y * p * 1.9, s, s * (1 + g * .6), s); return 1 - git((p - .55) / .45); }
       const k = i - 2, a = k / 9 * TAU + .3, b = .20 + k * .012, u = cik((t - b) / .42); if (t < b) return 0; const r = .35 + 1.75 * u; kur(M, sin(a) * r, .55 + sin(u * PI) * 1.25 + (k % 3) * .22 - .55 * u * u, cos(a) * r * .8, .9 * u, a + t * 5, (k % 2 ? 1 : -1) * (.5 + u * 1.1), .55 + .35 * u, (.25 + .95 * u)); return min(1, (t - b) * 14) * (1 - git((t - .78) / .22)); } },
   // ---- Kelebek Kraliçesi (M416, RP Sezon 01): küçük kelebekler yerden helezonla yükselir, tek bir kristal kelebekte birleşir; kelebek iki kez ağır ağır kanat çırpar, sonra yeniden küçük kelebeklere dağılır
-  'M416.6': { sure: 2.6, yuz: 1, suru: kelebekSahne, ciz: kelebekSahne2b }
+  'M416.6': { sure: 2.6, yuz: 1, suru: kelebekSahne, ciz: kelebekSahne2b },
+  'a.PembeCabrio': { sure: 2.6, yuz: 1, suru: kelebekSahne, ciz: kelebekSahne2b }
 };
 const M0 = new THREE.Matrix4(), M1 = new THREE.Matrix4();
 // parçalar düz dizilere açılır: köşe konumu, normali, rengi, kenarı, ışığı

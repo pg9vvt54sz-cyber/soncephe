@@ -42,7 +42,7 @@ export function profil50Kur(C, X) {
   const vit = () => { const v = sv()?.vit; return v || (!S.baska && !N() ? C.store.get('profVit', null) : null); }, gecer = r => { const [a, k] = String(r).split('|'); return (a === 'Bicak' || alet(a)) && (!k || DS.DESEN[k]); };
   function raflar() { const p = kisi(); if (S.baska && D.bas?.vg) return []; const L = (vit()?.r || []).filter(gecer).slice(0, 4), tk = a => S.baska ? DS.DESEN[p.sd?.[a]] ? p.sd[a] : '' : X.takD(a);
     for (const a of [...new Set([p.weapon, p.weapon2, ...DS.SIRA.filter(a => tk(a)), 'M416', 'M24', 'AKM', 'M16', ...DS.SIRA])]) { if (L.length >= 4) break; if (a && alet(a) && !L.some(r => r.startsWith(a + '|'))) L.push(a + '|' + tk(a)); } return L; }
-  const acikA = a => !ARACLAR[a].ozel || C.ozel() || !!prof.hk?.includes('a.' + a) || !window.SC_VPS;
+  const acikA = a => !ARACLAR[a].ozel || C.ozel() && !ARACLAR[a].rp || !!prof.hk?.includes('a.' + a) || !window.SC_VPS;
   function araclar() { const p = kisi(); if (S.baska && D.bas?.vg) return []; const L = [0, 1, 2].map(i => { const a = vit()?.a?.[i]; return a && ARAC_VAR.has(a) ? a : ''; }), al = s => { const a = SECILI(p.eq, s); return a && ARAC_VAR.has(a) && !L.includes(a) ? a : (SINIFLAR[s] || []).find(a => !L.includes(a) && (S.baska ? !ARACLAR[a].ozel : acikA(a))) || ''; };
     for (const [i, s] of [[0, 'spor'], [1, 'sedan'], [2, 'zirh']]) if (!L[i]) L[i] = al(s) || al('sedan') || al('taksi'); return L; }
   const dizi = () => ({ r: raflar(), a: araclar(), bm: bicak(kisi()) }), diz = () => sal()?.diz(dizi())?.catch?.(() => {});

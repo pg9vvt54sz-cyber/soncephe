@@ -7,7 +7,7 @@ export const AILE = {
   spor: { F: [31.94, 69.57, 103.66, 132.84], d: [32, 205], ses: [.32, .72], kes: [1900, 12000], vites: 6 },
   moto: { F: [21.2, 47.73, 65.55], d: [21, 112], ses: [.26, .60], kes: [2200, 12000], vites: 5 },
   agir: { F: [39, 70.03, 96.43], d: [36, 112], ses: [.38, .74], kes: [1300, 7000], vites: 5 } };
-export const aileAd = (gor, tip) => tip === 'agir' ? 'agir' : tip === 'motor' ? 'moto' : /^(Hiper|Spor|UstuAcikGun|TaksiSpor)/.test(gor || '') ? 'spor' : 'araba';
+export const aileAd = (gor, tip) => tip === 'agir' ? 'agir' : tip === 'motor' ? 'moto' : /^(Hiper|Spor|UstuAcikGun|PembeCabrio|TaksiSpor)/.test(gor || '') ? 'spor' : 'araba';
 export const motorAd = (gor, tip) => 'motor_' + aileAd(gor, tip);
 // aynı ailede her görünüşün perdesi biraz ayrıdır (±%8)
 export const perde = gor => { let h = 7; for (const c of gor || '') h = h * 31 + c.charCodeAt(0) >>> 0; return .92 + h % 17 / 100; };

@@ -9,7 +9,7 @@ const IK = { havan: S('<path d="M2 21h20M6.500 19.500L14 4.500M12 11l6 8.500" fi
 export const TUR = t => t === 'patlama' || t === 'bomba' || t === 'kirmizi' || t === 'heli' ? 'bomba' : t === 'bicak' ? 'bicak' : t === 'yumruk' ? 'yumruk' : t === 'havan' || t === 'obus' ? 'havan' : t === 'arac' ? 'arac' : t === 'mermi' || t === 'fuze' ? '' : t ? 'alan' : '';
 export const silahResmi = (ad, id) => ad === 'Fuzeatar' ? '<img src="img/esya/agir_Fuzeatar.webp" alt="" style="height:100%;object-fit:contain">' : ad ? desenResim(ad, id) : '';
 // Kelebek Kraliçesi: şeridin önünde uçan kristal kelebekler (iki kanat + gövde, tasarım görselinden kesilmiş img/rp/kelebek.webp)
-const kelebek = s => `<span class="klb ${s}"><i></i><i></i><b></b></span>`, KL = { 'M416.6': 1 };
+const kelebek = s => `<span class="klb ${s}"><i></i><i></i><b></b></span>`, KL = { 'M416.6': 1, 'a.PembeCabrio': 1 };
 export function seritKur({ $, esc }) {
   const f = $('feed'); let buy = null, bt = 0;
   // o: kim, olen (adlar) · silah, desen (öldürenin) · tur · kafa · ben: ben öldürdüm · bana: ben öldüm · dost: takımdan · bayil · sayi: toplam öldürmem

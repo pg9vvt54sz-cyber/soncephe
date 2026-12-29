@@ -68,6 +68,7 @@ a.HiperAltin|Külçe Altın|fff6b4 ffb000 ffd84a|gold-stack|two-coins|fis|dev|gu
 a.HiperLav|Lav Akışı|ffc04c e82a00 ff6a1a|lava|fragmented-meteor|sek|buy|cat|fragmented-meteor|yag|kaya|titre
 a.HiperNeon|Neon Robot|5cf4ff ff38d4 9a4aff|cyborg-face|ucgen|kub|gli|lab|ucgen|sar|pil|saat
 a.UstuAcikGun|Gün Batımı|ffc05c ff4c9a b44aff|sunset|palm-tree|sut|kat|gun|palm-tree|pat|valiz|buyu
+a.PembeCabrio|Kelebek Kraliçesi|fff0f8 ff5cb0 e8a488|butterfly|butterfly|yor|gli|hlk|butterfly|isn|sandik|buyu
 a.SporAraba|Damalı Bayrak|ffffff ff1c1c 3a3a3a|checkered-flag|kare|yan|sal|dam|kare|cap|kupa|zipla
 a.Taksi|Sarı Taksi|ffec7a ffb400 5a4a10|city-car|traffic-cone|sek|gec|dam|traffic-cone|pat|muhimmat|sarkac
 a.TaksiKlasik|Silindir Şapka|fff6c8 ffc800 ffffff|top-hat|bow-tie|yor|dev|saa|bow-tie|cap|sandik|kapak
