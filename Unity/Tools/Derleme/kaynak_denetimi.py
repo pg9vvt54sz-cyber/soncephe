@@ -6,6 +6,7 @@
 Derleyicinin (derleme_denetimi.py) göremediği, Unity'de ancak derleme sırasında ortaya çıkan hataları arar:
   sinif    MonoBehaviour/ScriptableObject kendi adını taşıyan dosyada mı ("Missing Script" nedeni)
   bilesen  GetComponent/Find sonucunda ?? ve ?. ("MissingComponentException" nedeni)
+  piksel   CPU kopyası silinen (Apply(…, true)) dokunun sonradan okunması ("Texture is not readable" nedeni)
   editor   çalışma zamanı kodunda korumasız UnityEditor (Android/iOS derlemesini bozar)
   platform çalışma zamanı kodunda korumasız Android/iOS çağrısı
   doku     bozuk ya da uzantısı içeriğine uymayan görsel, küp doku ayarı, normal haritası adı
@@ -94,6 +95,25 @@ for f, (kod, _) in TEMIZ.items():
     for m in BILESEN.finditer(kod):
         if m[0].startswith('Load') and 'MonoScript' in m[0]: continue      # MonoScript?.GetClass(): bileşen değil, gerçek null
         sorun(f, satir(kod, m.start()), m[0].split('(')[0].strip(), f'sonucunda "{m[1] or m[2]}" kullanılmış; Unity\'nin eksik nesnesi C# null\'ı değildir (== null ile bakılmalı)')
+
+
+# Apply(x, true) dokunun CPU kopyasını siler: sonrasında PNG'ye çevirme ve piksel okuma/yazma istisna atar.
+METOT = re.compile(r'(?m)^(        |    )(?:(?:public|private|internal|protected|static|override|virtual|sealed|async)\s+)*[\w<>\[\],. ]+?\s(\w+)\s*\([^;{}]*\)\s*\{')
+SILEN = re.compile(r'\b(\w+)\s*\.\s*Apply\s*\([^(),]*,\s*(?:makeNoLongerReadable\s*:\s*)?true\s*\)')
+okunamaz = set()      # Sınıf.Metot: okunamayan doku üreten metotlar
+for f, (kod, _) in TEMIZ.items():
+    for m in METOT.finditer(kod):
+        son = kod.find('\n' + m[1] + '}', m.end())
+        govde = kod[m.end():son if son > 0 else len(kod)]
+        for a in SILEN.finditer(govde):
+            if re.search(r'\breturn\s+' + a[1] + r'\s*;', govde): okunamaz.add(os.path.splitext(os.path.basename(f))[0] + '.' + m[2])
+            k = re.search(r'\b' + a[1] + r'\s*\.\s*(EncodeTo\w+|[GS]etPixel\w*|GetRawTextureData|Apply)\b', govde[a.end():])
+            if k: sorun(f, satir(kod, m.end() + a.end() + k.start()), a[1] + '.' + k[1], 'dokunun CPU kopyası daha önce Apply(…, true) ile silinmiş')
+for f, (kod, _) in TEMIZ.items():
+    if os.path.basename(f) != 'SCDokuYazici.cs':
+        for m in re.finditer(r'\bEncodeTo(?:PNG|JPG|EXR|TGA)\b', kod): sorun(f, satir(kod, m.start()), m[0], 'doku yalnız SCDokuYazici ile kaydedilir (okunabilirliği denetler, geçici dokuyu siler)')
+    for m in re.finditer(r'\bSCDokuYazici\s*\.\s*\w+\s*\(\s*(?:\w+\.)*?(\w+\.\w+)\s*\(', kod):
+        if m[1] in okunamaz: sorun(f, satir(kod, m.start()), m[1], 'CPU kopyası silinmiş doku döndürüyor; PNG\'ye çevrilemez')
 
 
 def korumasiz(kod, desen):
