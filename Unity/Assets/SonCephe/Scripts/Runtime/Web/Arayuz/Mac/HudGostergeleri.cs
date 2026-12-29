@@ -99,7 +99,7 @@ namespace SonCephe.Web.Arayuz
         public override Dugum Ciz()
         {
             var y = Yuzey(); var = H.Gorunur("mm") && !BuyukAcik; yer = Yer(out float x, out float yy, out float s, out float a); bool v = H.YerBul("mm", out _, out _, out _, out _); son = H.HD.harita; if (!var || !v && !H.Duzenleniyor) { harita = null; return y; } if (!H.Duzen.Ozel("mm")) a = .96f; if (!v) a *= .3f; birik = 1;
-            var k = Kutu(x - 52, yy - 52, 104, 104).Olcek(s).Saydam(a).Ad("mm").Ekle(new Dugum().Dolu().Kose(52).Zemin("#1a1d20").Golge("0 0 0 2px rgba(8,11,15,.55),0 2px 8px rgba(0,0,0,.35)"), harita = new Dugum().Dolu().Cizim(Resim, son != null ? son.resim : null), ust = new Dugum().Dolu().Cizim(Ust)); Y_.Kur(k); k.Ekle(ses = new Dugum().Dolu().Cizim((d, A, px) => { K.Bas(A, 52, 52, B, px); C.Sesler(H, K); }), bekle = Dugum.Yaz("BEKLEME ALANI", 300 * .075f * B, Tip.B7, "#fff").Tek().YOrta().Lh(1.7f).Zemin("rgba(0,0,0,.55)").Mutlak(77, 6, float.NaN, 6), new Dugum().Dolu().Kose(52).Kenar(2, "rgba(255,255,255,.62)"));
+            var k = Kutu(x - 52, yy - 52, 104, 104).Olcek(s).Saydam(a).Ad("mm").Ekle(new Dugum { zemin = new[] { new Katman { duz = son != null ? son.zemin : (Renk)"#1a1d20" } } }.Dolu().Kose(52).Golge("0 0 0 2px rgba(8,11,15,.55),0 2px 8px rgba(0,0,0,.35)"), harita = new Dugum().Dolu().Cizim(Resim, son != null ? son.resim : null), ust = new Dugum().Dolu().Cizim(Ust)); Y_.Kur(k); k.Ekle(ses = new Dugum().Dolu().Cizim((d, A, px) => { K.Bas(A, 52, 52, B, px); C.Sesler(H, K); }), bekle = Dugum.Yaz("BEKLEME ALANI", 300 * .075f * B, Tip.B7, "#fff").Tek().YOrta().Lh(1.7f).Zemin("rgba(0,0,0,.55)").Mutlak(77, 6, float.NaN, 6), new Dugum().Dolu().Kose(52).Kenar(2, "rgba(255,255,255,.62)"));
             if (H.Duzenleniyor) k.Ekle(new Dugum().Mutlak(-3, -3, -3, -3).Kose(56).Kenar(H.Duzen.secili == "mm" ? 2 : 1, H.Duzen.secili == "mm" ? "#ffd36b" : "rgba(255,211,107,.55)")); y.Ekle(k);
             float w = 104 * s, sy = yy + 52 * s; if (sy + 20 > H.Y.Boy) sy = yy - 52 * s - 19; sure = Dugum.Yaz("00:00", 13, Tip.C7, "#fff").Tek().Lh(1); asama = -1; yolYazi = Dugum.Yaz("", 12, Tip.C7, "#fff").Tek().Lh(13 / 12f).YGolge("0 0 3px #000,0 1px 1px #000");
             sayac = Kutu(x - w / 2, sy, w, 21).Ekle(new Dugum().Mutlak(0, 0, float.NaN, 0).Boy(4).Zemin("rgba(12,16,20,.72)").Ekle(cubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(0).Zemin("#2f8dff"), new Dugum().Mutlak(0, 0, 0).En(5).Zemin("#fff")), yol = Dugum.Satir(Dugum.Sim("kos", 12), yolYazi.EnAz(36)).Bosluk(2).Diz(Hiza.Orta).Mutlak(-13, float.NaN, float.NaN, w / 2 - 25), Dugum.Satir(new Dugum().En(14).Boy(13).Cizim(Ucgen), sure).Bosluk(5).Diz(Hiza.Orta).Boy(17).Ic(0, 7, 0, 4).Zemin("rgba(14,17,20,.66)").Mutlak(4, float.NaN, float.NaN, 0)); return y.Ekle(sayac);
@@ -167,8 +167,11 @@ namespace SonCephe.Web.Arayuz
     public sealed class HudEtiketEkrani : HudEkrani
     {
         sealed class Et { public Dugum kok, no, ad, mt, can, durum, yardim; public int kisi = -1, metre = -1, tno = -1; public string sonAd; public bool yarali, isaret; }
-        public override int Kat => -12; readonly Et[] L = new Et[8]; int n;
-        public override Dugum Ciz() { var y = Yuzey(); for (int i = 0; i < L.Length; i++) { L[i] = i < 4 ? Kur(false) : Kur(true); y.Ekle(L[i].kok); } return y; }
+        public override int Kat => -12; readonly Et[] L = new Et[8]; int n; readonly (Dugum d, int kisi, float bit)[] em = new (Dugum, int, float)[4];
+        /// <summary>Kişinin başının üstünde 3 sn duran emoji (web/emoji.js).</summary>
+        public void Emoji(int kisi, int no) { int s = 0; for (int i = 0; i < em.Length; i++) { if (em[i].kisi == kisi && em[i].bit > H.Zaman) { s = i; break; } if (em[i].bit < em[s].bit) s = i; } em[s].kisi = kisi; em[s].bit = H.Zaman + 3; var d = em[s].d; if (d == null) return; d.resim = EsyaResim.EmojiAdres(no); d.Tazele(); }
+        void EmojiKare() { for (int i = 0; i < em.Length; i++) { var d = em[i].d; if (d == null) continue; bool v = em[i].bit > H.Zaman && !H.MacBitti && H.KisiYeri(em[i].kisi, out _, out _); if (v) { H.KisiYeri(em[i].kisi, out var y, out _); v = Vector3.Distance(y, H.KameraYer) < 120 && H.Ekrana(y + new Vector3(0, 2.5f, 0), out float x, out float e); if (v) { H.Ekrana(y + new Vector3(0, 2.5f, 0), out x, out e); d.YerKoy(x - 26, e - 56); } } d.Gorun(v); } }
+        public override Dugum Ciz() { var y = Yuzey(); for (int i = 0; i < L.Length; i++) { L[i] = i < 4 ? Kur(false) : Kur(true); y.Ekle(L[i].kok); } for (int i = 0; i < em.Length; i++) { em[i].d = new Dugum { sonuk = true, resim = EsyaResim.EmojiAdres(0), sigdir = Sigdir.Icer }.Kare(52).Mutlak(0, float.NaN, float.NaN, 0); y.Ekle(em[i].d); } return y; }
         static Et Kur(bool isaret)
         {
             const string g = "0 1px 2px #000,0 0 3px #000"; var e = new Et { isaret = isaret }; e.kok = new Dugum { sonuk = true }.Mutlak(0, float.NaN, float.NaN, 0).En(180).Boy(36).Solar(1); if (isaret) { e.kok.Ekle(e.no = Dugum.Yaz("▼", 15, Tip.C7, "#fff").Tek().YOrta().Lh(1).YGolge("0 0 3px #000").Mutlak(7, 0, float.NaN, 0), e.mt = Dugum.Yaz("", 12, Tip.C6, "#fff").Tek().YOrta().Lh(1.1f).YGolge(g).Mutlak(21, 0, float.NaN, 0).Saydam(.85f)); return e; }
@@ -180,7 +183,7 @@ namespace SonCephe.Web.Arayuz
         }
         public override void Kare(float dt)
         {
-            if (L[0] == null) return; n = 0; int k = 4; bool acik = !H.MacBitti && !H.Revirde && !H.Duzenleniyor && !D.atlayis.ucakta; if (acik)
+            if (L[0] == null) return; EmojiKare(); n = 0; int k = 4; bool acik = !H.MacBitti && !H.Revirde && !H.Duzenleniyor && !D.atlayis.ucakta; if (acik)
             {
                 var ben = H.GorusYeri; var U = H.M != null ? H.M.Uyeler : null; int gor = H.GorulenKisi; if (U != null) for (int i = 0; i < U.Count && n < 4; i++)
                 {

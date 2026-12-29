@@ -125,8 +125,11 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Resimli daire: (u, v) merkezi, (uk, vk) birim başına doku adımı, aci: haritanın dönüşü. Düğümün cizimResim'i boyanır.</summary>
         public void ResimDaire(float r, float u, float v, float uk, float vk, float aci, Renk c)
         {
-            const int n = 56; float s = (float)Math.Sin(aci), cs = (float)Math.Cos(aci); int m = A.N(ox, oy, c, u, v); var z = Sifir(c); float f = px / k; for (int i = 0; i < n; i++) { float a = 6.2831853f * i / n, X = (float)Math.Cos(a), Y = (float)Math.Sin(a); for (int j = 0; j < 2; j++) { float q = r + (j == 0 ? -f / 2 : f / 2), x = X * q, y = Y * q, wx = x * cs + y * s, wy = -x * s + y * cs; A.N(ox + x * k, oy + y * k, j == 0 ? c : z, u + wx * uk, v + wy * vk); } }
+            // dokunun dışına taşan köşeler doku kenarına çekilir: harita dairenin içinde kendi kenarında biter
+            const int n = 96; float s = (float)Math.Sin(aci), cs = (float)Math.Cos(aci), f = px / k, mu = u < 0 ? 0 : u > 1 ? 1 : u, mv = v < 0 ? 0 : v > 1 ? 1 : v; int m = Nk(mu, mv, u, v, uk, vk, s, cs, c); var z = Sifir(c);
+            for (int i = 0; i < n; i++) { float a = 6.2831853f * i / n, X = (float)Math.Cos(a), Y = (float)Math.Sin(a); for (int j = 0; j < 2; j++) { float q = r + (j == 0 ? -f / 2 : f / 2), x = X * q, y = Y * q, U = u + (x * cs + y * s) * uk, V = v + (-x * s + y * cs) * vk, t = 1; if (U < 0 && mu > U) t = Math.Min(t, mu / (mu - U)); else if (U > 1 && mu < U) t = Math.Min(t, (1 - mu) / (U - mu)); if (V < 0 && mv > V) t = Math.Min(t, mv / (mv - V)); else if (V > 1 && mv < V) t = Math.Min(t, (1 - mv) / (V - mv)); Nk(mu + (U - mu) * t, mv + (V - mv) * t, u, v, uk, vk, s, cs, j == 0 ? c : z); } }
             for (int i = 0; i < n; i++) { int p = m + 1 + i * 2, q = m + 1 + (i + 1) % n * 2; A.U(m, p, q); A.U(p, p + 1, q + 1); A.U(p, q + 1, q); }
         }
+        int Nk(float U, float V, float u, float v, float uk, float vk, float s, float cs, Renk c) { float wx = (U - u) / uk, wy = (V - v) / vk; return A.N(ox + (wx * cs - wy * s) * k, oy + (wx * s + wy * cs) * k, c, U, V); }
     }
 }

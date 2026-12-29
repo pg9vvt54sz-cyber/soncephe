@@ -70,6 +70,8 @@ namespace SonCephe.Web.Savas
         {
             var e = new Dictionary<string, int>(); foreach (var kv in EsyaVeri.Baslangic) e[kv.Key] = kv.Key == "nade" ? cnk ? 2 : 0 : kv.Key == "sis" ? cnk ? 1 : 0 : cnk && kv.Key == "med" ? 1 : kv.Value; oyuncuSavas.Basla(e, EsyaVeri.Kapasite("")); GiyimYaz();
         }
+        // hat kopup aynı maça dönülünce (web/mac.js geriDon): kaçırılan eşya, sandık ve ölümler işlenir, çanta sunucudaki kayıttan gelir
+        void GeriDonuldu(Ag.MacBaslangic b) { if (b.Donus == null) return; EkleKisiler(); Don(b.Donus); GiyimYaz(); CantaDegisti(); }
         void Don(Ag.DonusBilgisi d)
         {
             sandik.AlinanYaz(d.AlinanEsyalar); foreach (var i in d.AlinanEsyalar) { yer.Sil(i); sandik.Cikar(i); } foreach (var l in d.Yerdekiler) EsyaDustu(l); foreach (var s in d.Sandiklar) if (s.Tur == Ag.SandikTuru.Yardim) YardimIndi(s, 60f); else SandikKondu(s); foreach (int i in d.Olenler) { var u = Kisi(i); if (u != null) u.Oldu(null, null); }
@@ -82,14 +84,14 @@ namespace SonCephe.Web.Savas
             if (_bagli) return; _bagli = true; oyuncu.Kontrol.Dugme += Dugme; oyuncu.Hasar += Dustu; oyuncu.Govde.IsBirak += IsBirak; bomba.Bitti += BombaBitti; fuze.CevrimdisiPatladi += FuzeCevrimdisi; sandik.Degisti += oyuncuSavas.SandikYaz; yardim.Duyuru += Duyur; mermi.Gecti += MermiGecti; if (mac == null) return; mac.CantaKaynagi = () => oyuncuSavas.sag && Sahada ? oyuncuSavas.canta.Kaydet() : null;
             mac.CanDegisti += CanDegisti; mac.Bayildi += Bayildi; mac.Kaldirildi += Kaldirildi; mac.KaldirmaSonucu += KaldirmaSonucu; mac.Oldu += Oldu; mac.Isabet += Isabet; mac.VurulmaTepkisi += Tepki; mac.IsabetEfekti += IsabetEfekti; mac.Ateskes += Ateskes; mac.AtesEngellendi += AtesEngellendi; mac.DusmanIsareti += DusmanIsareti; mac.Vizilti += Vizilti;
             mac.EsyaKalkti += EsyaKalkti; mac.EsyaAlinamadi += EsyaAlinamadi; mac.EsyaDustu += EsyaDustu; mac.SandikKondu += SandikKondu; mac.YardimYolda += YardimYolda; mac.YardimIndi += YardimIndi; mac.BombaAtildi += BombaAtildi; mac.Patladi += Patladi; mac.SisAcildi += SisAcildi; mac.FuzeAtildi += FuzeAtildi; mac.FuzePatladi += FuzePatladi; mac.FuzeUyarisi += fuze.UyariYaz; mac.FuzeSayisi += FuzeSayisi; mac.FuzeKilidiKoptu += KilitKoptu;
-            mac.KisilerDegisti += KisilerDegisti; mac.SavasBasladi += SavasBasladi; mac.ArenadaDogdum += ArenadaDogdum; mac.ArenaDegisti += ArenaDegisti; mac.ArenaSilahSecimi += ArenaSilahSecimi; mac.MasadanAlindi += MasadanAlindi; mac.RevirdenKalktim += RevirdenKalktim; mac.AracPatladi += AracPatladi;
+            mac.KisilerDegisti += KisilerDegisti; mac.NumaralarDegisti += NumaralarDegisti; mac.GeriDonuldu += GeriDonuldu; mac.ArenadaDogan += ArenadaDogan; mac.YenidenDogdu += YenidenDogdu; mac.SavasBasladi += SavasBasladi; mac.ArenadaDogdum += ArenadaDogdum; mac.ArenaDegisti += ArenaDegisti; mac.ArenaSilahSecimi += ArenaSilahSecimi; mac.MasadanAlindi += MasadanAlindi; mac.RevirdenKalktim += RevirdenKalktim; mac.AracPatladi += AracPatladi;
         }
         void Coz()
         {
             if (!_bagli) return; _bagli = false; if (oyuncu != null && oyuncu.Kontrol != null) { oyuncu.Kontrol.Dugme -= Dugme; oyuncu.Hasar -= Dustu; oyuncu.Govde.IsBirak -= IsBirak; } bomba.Bitti -= BombaBitti; fuze.CevrimdisiPatladi -= FuzeCevrimdisi; sandik.Degisti -= oyuncuSavas.SandikYaz; yardim.Duyuru -= Duyur; mermi.Gecti -= MermiGecti; if (mac == null) return; mac.CantaKaynagi = null;
             mac.CanDegisti -= CanDegisti; mac.Bayildi -= Bayildi; mac.Kaldirildi -= Kaldirildi; mac.KaldirmaSonucu -= KaldirmaSonucu; mac.Oldu -= Oldu; mac.Isabet -= Isabet; mac.VurulmaTepkisi -= Tepki; mac.IsabetEfekti -= IsabetEfekti; mac.Ateskes -= Ateskes; mac.AtesEngellendi -= AtesEngellendi; mac.DusmanIsareti -= DusmanIsareti; mac.Vizilti -= Vizilti;
             mac.EsyaKalkti -= EsyaKalkti; mac.EsyaAlinamadi -= EsyaAlinamadi; mac.EsyaDustu -= EsyaDustu; mac.SandikKondu -= SandikKondu; mac.YardimYolda -= YardimYolda; mac.YardimIndi -= YardimIndi; mac.BombaAtildi -= BombaAtildi; mac.Patladi -= Patladi; mac.SisAcildi -= SisAcildi; mac.FuzeAtildi -= FuzeAtildi; mac.FuzePatladi -= FuzePatladi; mac.FuzeUyarisi -= fuze.UyariYaz; mac.FuzeSayisi -= FuzeSayisi; mac.FuzeKilidiKoptu -= KilitKoptu;
-            mac.KisilerDegisti -= KisilerDegisti; mac.SavasBasladi -= SavasBasladi; mac.ArenadaDogdum -= ArenadaDogdum; mac.ArenaDegisti -= ArenaDegisti; mac.ArenaSilahSecimi -= ArenaSilahSecimi; mac.MasadanAlindi -= MasadanAlindi; mac.RevirdenKalktim -= RevirdenKalktim; mac.AracPatladi -= AracPatladi;
+            mac.KisilerDegisti -= KisilerDegisti; mac.NumaralarDegisti -= NumaralarDegisti; mac.GeriDonuldu -= GeriDonuldu; mac.ArenadaDogan -= ArenadaDogan; mac.YenidenDogdu -= YenidenDogdu; mac.SavasBasladi -= SavasBasladi; mac.ArenadaDogdum -= ArenadaDogdum; mac.ArenaDegisti -= ArenaDegisti; mac.ArenaSilahSecimi -= ArenaSilahSecimi; mac.MasadanAlindi -= MasadanAlindi; mac.RevirdenKalktim -= RevirdenKalktim; mac.AracPatladi -= AracPatladi;
         }
 
         // kişiler
@@ -99,6 +101,9 @@ namespace SonCephe.Web.Savas
             if (mac.Baslangic == null) return; foreach (var k in mac.Baslangic.Kisiler) if (k.No != mac.Ben && !_kisi.ContainsKey(k.No)) { var u = new UzakSavas(this, k.No); u.hedef.dusman = mac.Dusman(k.No); _kisi[k.No] = u; if (KisiGeldi != null) KisiGeldi(u); }
         }
         void KisiSil(int no) { if (!_kisi.TryGetValue(no, out var u)) return; _kisi.Remove(no); if (KisiGitti != null) KisiGitti(u); u.Kapat(); }
+        // bekleme alanında biri çıkınca numaralar kayar: görünümler yeni numaralarla yeniden kurulur
+        void NumaralarDegisti() { _gid.Clear(); foreach (var kv in _kisi) _gid.Add(kv.Key); foreach (int i in _gid) KisiSil(i); _attigi.Clear(); isaret.Temizle(); oyuncuSavas.hedef.no = Ben; EkleKisiler(); }
+        void ArenadaDogan(Ag.KisiNoktasi o) => Diril(o.Kisi); void YenidenDogdu(Ag.DogmaOlayi o) => Diril(o.Kisi); void Diril(int no) { var u = Kisi(no); if (u != null) u.Dirildi(); }
         internal bool Atilan(int no) => _attigi.TryGetValue(no, out bool s) && s;
         Vector3? YerOf(int no) { if (no < 0) return null; if (no == Ben) return oyuncu.transform.position; var u = Kisi(no); return u != null ? u.Yer : (Vector3?)null; }
 
@@ -108,7 +113,7 @@ namespace SonCephe.Web.Savas
         {
             if (o.Kisi == Ben) oyuncuSavas.Bayildim(); else { var u = Kisi(o.Kisi); if (u != null) u.hedef.yarali = true; } if (o.Vuran == Ben && o.Kisi != Ben) oyuncuSavas.Isaret(true, false);
         }
-        void Kaldirildi(Ag.KaldirmaOlayi o) { if (o.Kisi == Ben) oyuncuSavas.Kaldirildim(); if (o.Kaldiran == Ben) oyuncuSavas.KaldirmaBitti(o.Kisi); }
+        void Kaldirildi(Ag.KaldirmaOlayi o) { if (o.Kisi == Ben) oyuncuSavas.Kaldirildim(); else { var u = Kisi(o.Kisi); if (u != null) u.hedef.yarali = false; } if (o.Kaldiran == Ben) oyuncuSavas.KaldirmaBitti(o.Kisi); }
         void KaldirmaSonucu(bool oldu, int kisi) { if (!oldu) { oyuncuSavas.KaldirmaBitti(kisi); Duyur("İptal edildi", 1.2f); } }
         void Oldu(Ag.OlumOlayi o)
         {
@@ -141,10 +146,11 @@ namespace SonCephe.Web.Savas
         void YardimIndi(Ag.MacSandigi s, float gecen) => yardim.Indi(s.Id, s.Konum, s.Icerik, gecen);
 
         // bomba, füze
-        void BombaAtildi(Ag.AtilanBomba o) { if (o.Kisi == Ben) return; _attigi[o.Kisi] = o.Sis; var u = Kisi(o.Kisi); if (u != null) u.BombaAtti(); var k = mac.Kisi(o.Kisi); bomba.HizlaAt(o.Konum, o.Hiz, o.Sis, DesenVeri.Bomba(k != null ? k.Desen : "", o.Sis), o.Kisi, false); }
+        void BombaAtildi(Ag.AtilanBomba o) { if (o.Kisi == Ben) return; _attigi[o.Kisi] = o.Sis; var u = Kisi(o.Kisi); if (u != null) u.BombaAtti(); var k = mac.Kisi(o.Kisi); /* paketteki Hiz birim atış yönüdür (sunucu/mac.js nd) */ bomba.At(o.Konum, o.Hiz, o.Sis, DesenVeri.Bomba(k != null ? k.Desen : "", o.Sis), o.Kisi, false); }
         void BombaBitti(Vector3 y, bool sis, int atan, bool yerel) { if (mac != null) return; if (sis) SisYonetici.Ekle(y); else { Patlat(y, 8f, false); PatlamaHasari(y, 8f, 120f, atan == Ben); } }
         void Patladi(Ag.PatlamaOlayi o) => Patlat(o.Konum, o.Yaricap > 0f ? o.Yaricap : 8f, o.Bombardiman);
-        void Patlat(Vector3 y, float r, bool buyuk) { if (buyuk) EfektYonetici.BuyukPatlama(y, r); else EfektYonetici.Patlama(y, r); PatlamaEtkisi(y); }
+        /// <summary>Patlama görüntüsü ve kamera/bulanıklık etkisi: havan, obüs, uçak bombası gibi başka kolların patlamaları da bunu çağırır.</summary>
+        public void Patlat(Vector3 y, float r, bool buyuk) { if (buyuk) EfektYonetici.BuyukPatlama(y, r); else EfektYonetici.Patlama(y, r); PatlamaEtkisi(y); }
         /// <summary>Yakın patlama: kamera sarsılır, görüntü bulanır.</summary>
         public void PatlamaEtkisi(Vector3 y) { if (oyuncu.kamera != null) oyuncu.kamera.Patlama(y); if (oyuncuSavas.sag) oyuncuSavas.bulanik.Patlama(Vector3.Distance(y, oyuncu.transform.position), KareHizi); }
         void SisAcildi(Vector3 y) => SisYonetici.Ekle(y);

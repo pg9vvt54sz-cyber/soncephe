@@ -1,7 +1,7 @@
 {
  "is": {
   "ada_hepsi": {
-   "o": "01201b7abc088a60",
+   "o": "d43792f04381cd1d",
    "c": [
     "Dokular/10d4ad895dff1868_Normal.jpg",
     "Dokular/11531f1f1aed2b02_Normal.jpg",
@@ -198,6 +198,12 @@
     "Veri/harita_ada_e9_7.bytes",
     "Veri/harita_ada_nesne.bytes",
     "Veri/harita_malzeme_ada.json"
+   ]
+  },
+  "ada_mini": {
+   "o": "d43792f04381cd1d",
+   "c": [
+    "Harita/mini_ada.jpg"
    ]
   }
  }

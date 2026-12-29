@@ -17,6 +17,8 @@ namespace SonCephe.Web.Oyun
         public IHareketDunyasi bekleme; public IKameraDunyasi beklemeKamera;
         /// <summary>Oyuncu harita sınırına dayandı ("Harita sınırı").</summary>
         public event Action SinirdaDurdu;
+        /// <summary>Haritanın kendi kenarından sonra uygulanan ek engel (araçlar, havan, obüs; AracYonetici).</summary>
+        public Action<Nokta, Nokta, double> kenarEk;
 
         public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; }
 
@@ -49,7 +51,8 @@ namespace SonCephe.Web.Oyun
 
         // ---- merdiven yanları ve altı (merdiven56.js; yalnız 'mer' işaretli rampalar)
         const double MPay = .3, MAlcak = .2, MUst = 1.15;
-        public void Kenar(Nokta p, Nokta o, double dt)
+        public void Kenar(Nokta p, Nokta o, double dt) { HaritaKenari(p, o, dt); if (kenarEk != null) kenarEk(p, o, dt); }
+        void HaritaKenari(Nokta p, Nokta o, double dt)
         {
             if (Bek(p.z)) { if (bekleme != null) bekleme.Kenar(p, o, dt); return; } if (!C.Buyuk) return; _f.Clear(); C.KatlariAl(o.x, o.z, o.x, o.z, _f); var K = C.Kat; foreach (int i in _f)
             {
