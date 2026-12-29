@@ -6,6 +6,7 @@ export const ACIK = {
   'buyuk.js': s => { const i = s.lastIndexOf('return M; }'); s = s.slice(0, i) + `(window.__BH ??= {})[ad] = { M, ${AL.map(a => `get ${a}() { return ${a}; }`).join(', ')} }; ` + s.slice(i); return tek(s, 'hafif: D.TOUCH && uzakK < .9 ? 1 : 0, mob: D.TOUCH ? uzakK < .9 ? 1 : 2 : 0', 'hafif: 0, mob: 2'); },
   'zemin52.js': s => tek(s, 'return { U, uKes, mac, mob,', 'return { BH, pisir, halka, U, uKes, mac, mob,'),
   'kaleciz56.js': s => tek(s, 'return { G, mal, plan,', 'return { TL, torbaG, mT, mTi, malI, mC, mF, G, mal, plan,'),
+  'hucum52.js': s => s + '\nexport { fuzeGeo as __fuze, bombaGeo as __bomba };',
   'ada89.js': s => tek(s, 'X.TUR = TUR;', 'X.TUR = TUR; Object.assign(X, { DK, MK, kitM, otM, esM, otKare });'),
   'harabeciz126.js': s => tek(s, 'return { G, YR, say, MT, plan(', 'return { turKur, MD: M, KU, AT, TS, DZ, L, G, YR, say, MT, plan('),
   // siper: şerit ve sert yerleşim yazıcıları kaydedilebilir (parça + konum); Unity aynı ağı parçalardan kurar

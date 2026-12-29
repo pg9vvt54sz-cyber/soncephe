@@ -99,7 +99,7 @@
    ]
   },
   "canakkale_nesne": {
-   "o": "13e7a35a7e19ccbb",
+   "o": "c1da2a0356273857",
    "c": [
     "Dokular/02580993c04652e7_Veri.png",
     "Dokular/08f6af58e1acc42a_Normal.jpg",
@@ -142,6 +142,8 @@
     "Dokular/fe40bda8db23d151_Renk.jpg",
     "Dokular/ff39a438ef05f7ee_Renk.png",
     "Dokular/ffc5cfe337fb24ff_Renk.jpg",
+    "Harita/Model/hava_bomba.glb",
+    "Harita/Model/hava_fuze.glb",
     "Harita/Model/havan.glb",
     "Harita/Model/havan_mermi.glb",
     "Harita/Model/havan_uzak.glb",
