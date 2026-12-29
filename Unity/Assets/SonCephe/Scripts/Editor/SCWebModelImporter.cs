@@ -37,7 +37,7 @@ namespace SonCephe.EditorTools
         static string[] GatherDependenciesFromSourceFile(string path)
         {
             var l = new List<string> { LitYol, UnlitYol, WebLitYol };
-            try { foreach (var u in new GlbBelge(File.ReadAllBytes(path)).DokuYollari()) l.Add(Coz(path, u)); }
+            try { var g = new GlbBelge(File.ReadAllBytes(path)); foreach (var u in g.DokuYollari()) l.Add(Coz(path, u)); SCWebAgEk.Bagimli(g, l); }
             catch (Exception e) { Debug.LogError("[SonCephe] " + path + ": " + e.Message); }
             return l.ToArray();
         }
@@ -49,6 +49,7 @@ namespace SonCephe.EditorTools
             catch (Exception e) { ctx.LogImportError(ctx.assetPath + ": GLB okunamadı: " + e.Message); return; }
             var bilgi = g.Bilgi;
             bool insan = SCJson.B(SCJson.Get(bilgi, "insan"));
+            SCWebAgEk.Basla();
 
             var malzeme = new Material[g.Liste("materials").Count];
             for (int i = 0; i < malzeme.Length; i++)
@@ -95,9 +96,9 @@ namespace SonCephe.EditorTools
                 var pr = SCJson.L(SCJson.Get(md, "primitives"));
                 if (!aglar.TryGetValue(anahtar, out var ag))
                 {
-                    ag = AgYap(ctx, g, md, pr, malzeme);
+                    ag = SCWebAgEk.Var(pr) ? SCWebAgEk.AgYap(ctx, g, md, SCJson.O(pr[0]), malzeme, deri >= 0 ? Bagla(g, deri) : null, anahtar) : AgYap(ctx, g, md, pr, malzeme);
                     if (deri >= 0) ag.bindposes = Bagla(g, deri);
-                    ag.UploadMeshData(!okunabilir);
+                    ag.UploadMeshData(!okunabilir && !SCWebAgEk.Okunur(ag.name));
                     aglar[anahtar] = ag;
                     ctx.AddObjectToAsset("ag" + anahtar, ag);
                 }
@@ -130,6 +131,7 @@ namespace SonCephe.EditorTools
                     r = T[i].gameObject.AddComponent<MeshRenderer>();
                 }
                 r.sharedMaterials = ml;
+                SCWebAgEk.Tak(T[i].gameObject, ag);
                 r.shadowCastingMode = golge || deri >= 0 ? ShadowCastingMode.On : ShadowCastingMode.Off;
             }
 
@@ -234,7 +236,7 @@ namespace SonCephe.EditorTools
             for (int i = 0; i < d.Length; i += 2) l.Add(new Vector2(d[i], 1f - d[i + 1]));
         }
 
-        static BoneWeight Agirlik(int[] j, float[] w, int i)
+        internal static BoneWeight Agirlik(int[] j, float[] w, int i)
         {
             // Unity ağırlıkları büyükten küçüğe bekler
             for (int a = 0; a < 3; a++)
@@ -285,7 +287,7 @@ namespace SonCephe.EditorTools
         }
 
         // ------------------------------------------------------------ malzeme
-        static Texture2D Doku(AssetImportContext ctx, GlbBelge g, int no, string ne)
+        internal static Texture2D Doku(AssetImportContext ctx, GlbBelge g, int no, string ne)
         {
             string y = Coz(ctx.assetPath, g.DokuYolu(no));
             ctx.DependsOnArtifact(y);
@@ -308,6 +310,7 @@ namespace SonCephe.EditorTools
         {
             var d = g.Oge("materials", no);
             var x = GlbBelge.Sc(d);
+            if (SCJson.Get(x, "golgeci") != null) return SCWebAgEk.Malzeme(ctx, g, d, x, no);
             var p = SCJson.O(SCJson.Get(d, "pbrMetallicRoughness"));
             bool isiksiz = SCJson.I(SCJson.Get(x, "isiksiz")) == 1, noktaRenk = SCJson.I(SCJson.Get(x, "noktaRenk")) == 1 || SCJson.I(SCJson.Get(x, "ornekRenk")) == 1;
             string yol = noktaRenk ? WebLitYol : isiksiz ? UnlitYol : LitYol;
