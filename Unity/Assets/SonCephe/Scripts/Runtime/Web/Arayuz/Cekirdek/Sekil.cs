@@ -167,8 +167,9 @@ namespace SonCephe.Web.Arayuz
             s.k1 = s.k2 = s.k3 = s.k4 = Math.Max(r, Math.Min(ice + 1, enk)); if (s.w <= 0 || s.h <= 0) return;
             Cevre(s, 0, t1); int n = t1.Count / 2, b = A.nokta.Count; float ox = g.x - g.yay, oy = g.y - g.yay;
             for (int k = 0; k < GY.Length; k++) { ic.Clear(); ic.AddRange(t1); Icer(ic, GY[k] > 0 ? GY[k] * ice : GY[k] * R); var c = g.renk.Alfa(saydam * GA[k]); for (int i = 0; i < n; i++) A.N(ic[i * 2] + ox, ic[i * 2 + 1] + oy, c); }
-            for (int k = 0; k < GY.Length - 1; k++) for (int i = 0; i < n; i++) { int j = (i + 1) % n, p = b + k * n; A.U(p + i, p + j, p + n + j); A.U(p + i, p + n + j, p + n + i); }
-            int q = b + (GY.Length - 1) * n; for (int i = 1; i < n - 1; i++) A.U(q, q + i, q + i + 1);
+            int son = GY.Length - 1; bool bos = d.zemin == null && d.resim == null; if (bos) for (int k = 1; k < son; k++) if ((GY[k] > 0 ? GY[k] * ice : GY[k] * R) >= g.yay - .01f) { son = k; break; } // zeminsiz kutuda gölge içeride görünmez (CSS)
+            for (int k = 0; k < son; k++) for (int i = 0; i < n; i++) { int j = (i + 1) % n, p = b + k * n; A.U(p + i, p + j, p + n + j); A.U(p + i, p + n + j, p + n + i); }
+            if (bos) return; int q = b + (GY.Length - 1) * n; for (int i = 1; i < n - 1; i++) A.U(q, q + i, q + i + 1);
         }
         /// <summary>inset gölge: kayan kenarda ince çizgi ya da içeri doğru solan şerit.</summary>
         static void IcGolge(Dugum d, SekilAgi A, Golge g, float px, float saydam)

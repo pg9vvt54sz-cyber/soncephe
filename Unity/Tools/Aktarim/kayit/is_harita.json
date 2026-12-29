@@ -1,0 +1,63 @@
+{
+ "is": {
+  "ambar": {
+   "o": "9d7fa0b53299617f",
+   "c": [
+    "Dokular/43cfdab30b8feab6_Renk.jpg",
+    "Dokular/4a84394737039b5f_Renk.png",
+    "Dokular/5a12c78f4d280b1d_Renk.jpg",
+    "Dokular/7e5a086f913d4f10_Renk.png",
+    "Dokular/9128682e9e402f06_Normal.jpg",
+    "Dokular/9135d2e1734f01a5_Renk.jpg",
+    "Dokular/9b02ae554d325396_Renk.jpg",
+    "Dokular/a38b342249875e33_Renk.jpg",
+    "Dokular/e97f55ee6085a2fa_Renk.jpg",
+    "Dokular/fa68e197fb9207af_Renk.jpg",
+    "Harita/ambar.glb",
+    "Harita/mini_ambar.jpg",
+    "Veri/harita_ambar.bytes"
+   ]
+  },
+  "arena": {
+   "o": "476383744ad8fe1e",
+   "c": [
+    "Dokular/01e1e05f0e3fec80_Renk.jpg",
+    "Dokular/0bac23795c1d83e8_Renk.png",
+    "Dokular/1844a0580c54f05b_Renk.jpg",
+    "Dokular/3bbb4b90fa801ca7_Normal.jpg",
+    "Dokular/454067da3f321097_Normal.jpg",
+    "Dokular/548f8e2d1902b4de_Normal.jpg",
+    "Dokular/884a52585a119ae8_Renk.png",
+    "Dokular/88e67f63ad5d0fbb_Renk.jpg",
+    "Dokular/9135d2e1734f01a5_Renk.jpg",
+    "Dokular/9e29034551c67a87_Renk.jpg",
+    "Dokular/a50d08635cc43f7c_Normal.jpg",
+    "Dokular/bfd262c620986dab_Renk.jpg",
+    "Dokular/c92ccbc330cb234f_Normal.jpg",
+    "Dokular/dd5c283b1a0678f5_Renk.jpg",
+    "Harita/arena.glb",
+    "Harita/mini_arena.jpg",
+    "Veri/harita_arena.bytes"
+   ]
+  },
+  "egitim": {
+   "o": "3fe284e62c602fa7",
+   "c": [
+    "Dokular/0be481fafd1e25ed_Renk.png",
+    "Dokular/1c88362bcc32f197_Renk.jpg",
+    "Dokular/249eab0bb7912c88_Renk.jpg",
+    "Dokular/2e47d82a2230d898_Normal.jpg",
+    "Dokular/32f29def4f5dfa06_Renk.png",
+    "Dokular/4dd30b3b7f3cb8e6_Renk.jpg",
+    "Dokular/5118d3da3c728893_Normal.jpg",
+    "Dokular/6c384b74932f2c82_Renk.jpg",
+    "Dokular/82068b9ed8529934_Renk.jpg",
+    "Dokular/86ec30d33de4a89d_Renk.jpg",
+    "Dokular/f000a9a562923917_Renk.jpg",
+    "Harita/egitim.glb",
+    "Harita/mini_egitim.jpg",
+    "Veri/harita_egitim.bytes"
+   ]
+  }
+ }
+}

@@ -20,8 +20,8 @@ export async function sunucuAc() {
   });
   await new Promise(t => s.listen(0, '127.0.0.1', t)); return s;
 }
-// oyunu lobiye kadar açar ve { p (sayfa), kapat } döner. ara: sorgu dizgesi
-export async function oyunAc({ ara = '', en = 960, boy = 540, gunluk = false } = {}) {
+// oyunu lobiye kadar açar ve { p (sayfa), kapat } döner. ara: sorgu dizgesi; degistir: { 'x.js': kaynak → kaynak }
+export async function oyunAc({ ara = '', en = 960, boy = 540, gunluk = false, degistir = {} } = {}) {
   const s = await sunucuAc(), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--js-flags=--max-old-space-size=8192', '--autoplay-policy=no-user-gesture-required'] });
   const p = await b.newPage({ viewport: { width: en, height: boy } }), hata = [];
   p.on('pageerror', e => { hata.push(e.message); if (hata.length < 6) console.log('SAYFA HATASI', (e.stack || e.message).slice(0, 500)); });
@@ -30,6 +30,7 @@ export async function oyunAc({ ara = '', en = 960, boy = 540, gunluk = false } =
   await p.route('**/*', r => r.request().url().startsWith(kok) || /^(blob|data):/.test(r.request().url()) ? r.continue() : r.abort());
   // giriş ekranı (kapi.js) yerine oyun doğrudan açılır: hesap ve sunucu gerekmez, web dosyaları değişmez
   await p.route('**/kapi.js', r => r.fulfill({ contentType: 'text/javascript', body: `import './yatay.js'; document.querySelector('#kapi')?.remove(); document.body.classList.remove('kapida'); import('./game.js');` }));
+  for (const [ad, f] of Object.entries(degistir)) await p.route('**/' + ad, r => r.fulfill({ contentType: 'text/javascript', body: f(fs.readFileSync(path.join(WEB, ad), 'utf8')) })); // modülün iç işlevlerini döküme açar; dosya diskte değişmez
   await p.goto(`${kok}/${ara}#test`); await p.waitForFunction(() => window.__scL?.state === 'lobby', null, { timeout: 100000 });
   return { p, hata, kok, kapat: async () => { await b.close(); s.close(); } };
 }

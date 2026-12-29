@@ -32,7 +32,8 @@ namespace SonCephe.Web.Arayuz
     // MacHud'un istek yolları: düğme → iş, küçük seçim pencereleri, harita işareti, ses.
     public sealed partial class MacHud
     {
-        public readonly MacHaritaDurumu HD = new MacHaritaDurumu(); public IMacEkIslem Ek; public SesKonusma Ses => Istemci != null ? Istemci.Ses : null;
+        public readonly MacHaritaDurumu HD = new MacHaritaDurumu(); public IMacEkIslem Ek; /// <summary>Eğitim Alanı'nın hedef sayacı.</summary>
+        public Web.Savas.Poligon Poligon; public SesKonusma Ses => Istemci != null ? Istemci.Ses : null;
         /// <summary>Kişinin sahnedeki yeri (UzakGovde). Verilmezse son paketteki yer kullanılır.</summary>
         public KisiYeriBul YerSaglayici;
         /// <summary>İzlenen kişinin numarası; izleme yoksa -1.</summary>
@@ -118,7 +119,7 @@ namespace SonCephe.Web.Arayuz
                 case "s1": YuvaDokun(0); break; case "s2": YuvaDokun(1); break; case "s3": YuvaDokun(2); break; case "bKnife": YuvaDokun(3); break;
                 case "sMed": { string k = Iyi(); if (D.islem.Acik) Islem.IslemIptal(); else if (Adet(k) > 0) Islem.EsyaKullan(k); else Mesaj("İyileştirme malzemen yok", 1.2f); break; }
                 case "sNade": { string k = BombaTuru(); if (Adet(k) == 0) Mesaj(EsyaAd(k) + " yok", 1.2f); else Islem.YuvaSec(D.secili == 4 || D.secili == 5 ? -1 : k == "sis" ? 5 : 4); break; }
-                case "bReload": Islem.Doldur(); break; case "bAct": { var e = EylemVar(true); if (e.HasValue) Islem.Eylem(e.Value.id); break; } case "bUse": { var e = EylemVar(false); if (e.HasValue) Islem.Eylem(e.Value.id); break; }
+                case "bReload": Islem.Doldur(); break; case "bChute": Islem.ParasutAc(); break; case "bAct": { var e = EylemVar(true); if (e.HasValue) Islem.Eylem(e.Value.id); break; } case "bUse": { var e = EylemVar(false); if (e.HasValue) Islem.Eylem(e.Value.id); break; }
                 case "bBag": AcKapa<CantaEkrani>(); break; case "bJest": AcKapa<JestCarki>(); break; case "mm": AcKapa<BuyukHaritaEkrani>(); break; case "pauseBtn": Y.Ac(new MacMenusu { H = this }); break; case "yazB": AcKapa<YazismaEkrani>(); break; case "bBil": AcKapa<BildirEkrani>(); break;
                 case "bSpk": Secim.SesAc(false); break; case "bMic": break; case "aGor": Secim.GarajAc(); break; case "bDur": Secim.DurbunAc(); break; case "bElD": if (Ek != null) Ek.ElDurbunu(); break;
                 case "aKoltuk": Islem.KoltukDegis(SonrakiKoltuk()); break; case "aIn": Islem.AracIn(); break; case "aKorna": Islem.Korna(true); break; case "aTurbo": Islem.Turbo(true); break;
@@ -142,7 +143,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Geri tuşu: açık pencereyi kapatır, yoksa maç menüsü.</summary>
         internal void GeriTusu() { for (int i = pencereler.Count - 1; i >= 0; i--) if (pencereler[i].Acik && pencereler[i].Kat >= -6 && pencereler[i].GeriKapatir) { pencereler[i].Kapat(); return; } if (!MacBitti) Y.Ac(new MacMenusu { H = this }); }
         /// <summary>Boş yere dokunuldu (düğme ve pencere dışı): küçük seçimler kapanır.</summary>
-        public void BosDokunus() { if (Secim != null) Secim.Kapa(); }
+        public void BosDokunus() { if (Secim != null) Secim.Kapa(); var a = Ekran<ArenaEkrani>(); if (a != null) a.BosDokunus(); }
 
         // ---------------------------------------------------------------- harita işareti
         public void IsaretKoy(Vector3? v) { Isaretim = v; if (Islem != null) Islem.HaritaIsareti(v); }

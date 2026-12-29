@@ -39,7 +39,9 @@ namespace SonCephe.Web.Hareket
         public double TopuzX => cubuk.kilit ? 0 : cubuk.ax; public double TopuzY => cubuk.kilit ? -1 : cubuk.ay;
         public int BakanParmak { get { int n = 0; for (int i = 0; i < P.Count; i++) if (P[i].rol == Rol.Bakis) n++; return n; } }
 
-        static string Ortak(string h) => h == "bFire" || h == "bFire2" ? "fire" : h == "bAim" || h == "bLeanL" || h == "bLeanR" || h == "bGoz" || h == "bMic" || h == "bCrouch" || h == "bProne" || h == "bJump" || h.Length > 1 && h[0] == 'a' && h[1] >= 'A' && h[1] <= 'Z' ? h : null;
+        static string Ortak(string h) => h == "bFire" || h == "bFire2" ? "fire" : h == "bAim" || h == "bLeanL" || h == "bLeanR" || h == "bGoz" || h == "bMic" || h == "bCrouch" || h == "bProne" || h == "bJump" || h.Length > 1 && h[0] == 'a' && h[1] >= 'A' && h[1] <= 'Z' || h == "hvYuk" || h == "hvAl" || h == "hvBom" || h == "bTar" ? h : null;
+        /// <summary>Basılı tutulan düğmenin parmağı başka düğmenin üstüne kaydı mı diye sorulur (araç okları, arac.js sec).</summary>
+        public bool ParmakYeri(string tutulan, int sira, out double x, out double y) { x = y = 0; for (int i = 0; i < P.Count; i++) if (P[i].tut == tutulan && sira-- == 0) { x = P[i].x; y = P[i].y; return true; } return false; }
         static bool DokunmaAninda(string h) => h != "bFire" && h != "bFire2" && h != "bAim" && h != "bLeanL" && h != "bLeanR" && h != "bGoz" && h != "bMic";
         public bool Basili(string ad) { for (int i = 0; i < P.Count; i++) if (P[i].tut == ad) return true; return false; }
         Parmak Bul(int id) { for (int i = 0; i < P.Count; i++) if (P[i].id == id) return P[i]; return null; }
@@ -94,6 +96,7 @@ namespace SonCephe.Web.Hareket
                 if (p.cubukta || _kip == CubukKipi.Yaya && ok && Icinde(x, y)) { p.x = x; p.y = y; Tut(p, ok && !p.cubukta); return; }
             }
             if (p.cubukta) { p.x = x; p.y = y; return; }
+            if (p.tut != null && (p.hedef[0] == 'a' || p.hedef[0] == 'h')) { p.x = x; p.y = y; return; } // araç oklarında kayan parmak kamerayı çevirmez, öteki oka geçer
             if (p.rol == Rol.Bakis) { p.x = x; p.y = y; if (dx != 0 || dy != 0) { if (Bak != null) Bak(dx, dy, p.tut ?? ""); } return; }
             if (p.rol == Rol.Dugme) { if (HM.Boy(x - p.bx, y - p.by) >= Kayma) { p.rol = Rol.Bakis; p.x = x; p.y = y; } return; }
             if (p.avucEsik > 0)

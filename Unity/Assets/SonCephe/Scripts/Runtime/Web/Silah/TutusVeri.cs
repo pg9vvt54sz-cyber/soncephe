@@ -31,7 +31,7 @@ namespace SonCephe.Web.Silah
         public bool Poz(string ad, out SilahPoz p) => pozlar.TryGetValue(ad, out p);
     }
 
-    /// <summary>Karakterin silah ölçüleri (tutus.js KAR): omuz cebi, göz, sırt ve kalça yerleri kemik uzayında; kol boyları metre.</summary>
+    /// <summary>Karakterin silah ölçüleri (tutus.js KAR): omuz cebi, göz, sırt ve kalça yerleri kemikten uzaklık olarak bağlama duruşunun kök eksenlerinde; cepDonus (UpperChest), basDonus (Head), kalcaDonus (Right_UpperLeg) kemiklerin bağlama dönüşleri; kol boyları metre.</summary>
     public sealed class KarakterOlcu { public Vector3 cep, goz, sirt, kalca; public Quaternion cepDonus, kalcaDonus, basDonus; public float ustKol, onKol, omuz; }
 
     /// <summary>Ali'nin elle ayarlı duruşu (aliSilah.js): konum, açı (radyan), son iki sayı el ve baş payı.</summary>
@@ -91,7 +91,7 @@ namespace SonCephe.Web.Silah
             foreach (var kv in WebTablo.Alt(j, "karakter"))
             {
                 var d = SCJson.O(kv.Value); var k = WebTablo.Sayilar(SCJson.Get(d, "kol"));
-                s_K[kv.Key] = new KarakterOlcu { cep = WebTablo.Nokta(d, "cep"), goz = WebTablo.Nokta(d, "goz"), sirt = WebTablo.Nokta(d, "sirt"), kalca = WebTablo.Nokta(d, "kalca"), cepDonus = Q(SCJson.Get(d, "qC")), kalcaDonus = Q(SCJson.Get(d, "qH")), basDonus = Q(SCJson.Get(d, "qB")), ustKol = k.Length > 0 ? k[0] : 0f, onKol = k.Length > 1 ? k[1] : 0f, omuz = WebTablo.F(d, "omuz") };
+                s_K[kv.Key] = new KarakterOlcu { cep = WebTablo.Nokta(d, "cep"), goz = WebTablo.Nokta(d, "goz"), sirt = WebTablo.Nokta(d, "sirt"), kalca = WebTablo.Nokta(d, "kalca"), cepDonus = Q(SCJson.Get(d, "qC")), basDonus = Q(SCJson.Get(d, "qH")), kalcaDonus = Q(SCJson.Get(d, "qB")), ustKol = k.Length > 0 ? k[0] : 0f, onKol = k.Length > 1 ? k[1] : 0f, omuz = WebTablo.F(d, "omuz") };
             }
             foreach (var kv in WebTablo.Alt(WebTablo.Alt(j, "ali"), "durus"))
             {

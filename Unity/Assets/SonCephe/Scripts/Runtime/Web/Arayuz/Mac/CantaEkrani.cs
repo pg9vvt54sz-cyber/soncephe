@@ -23,7 +23,7 @@ namespace SonCephe.Web.Arayuz
         static bool Mermi(string id) => id.StartsWith("m_", StringComparison.Ordinal) || id.StartsWith("mermi:", StringComparison.Ordinal);
         static bool Suzulur(string s, string id) => s == "mermi" ? Mermi(id) : s == "saglik" ? id == "med" || id == "bandaj" || id == "enerji" : s == "bomba" ? id == "nade" || id == "sis" : EkYuvasi(id) != null || DurbunMu(id);
         static string Kalibre(string id) { if (id.StartsWith("mermi:", StringComparison.Ordinal)) return id.Substring(6); var s = SilahVeri.Bul(id.Substring(2)); return s != null ? s.kalibre : ""; }
-        internal static Renk MermiRengi(string kalibre) => EsyaVeri.KalibreRengi(kalibre ?? "");
+        internal static Renk MermiRengi(string kalibre) { var c = EsyaVeri.KalibreRengi(kalibre ?? ""); return new Renk((int)(c.r * 255 + .5f), (int)(c.g * 255 + .5f), (int)(c.b * 255 + .5f), 255); }
         /// <summary>Takılır mı: eklenti silahın yuvasına, dürbün silahın türüne bakar.</summary>
         internal static bool Uygun(string silah, string id) { var s = SilahVeri.Bul(silah); if (s == null) return false; string y = EkYuvasi(id); if (y != null) return s.yuvalar != null && Array.IndexOf(s.yuvalar, y) >= 0; return DurbunMu(id) && MacHud.DurbunUyar(silah, id); }
 

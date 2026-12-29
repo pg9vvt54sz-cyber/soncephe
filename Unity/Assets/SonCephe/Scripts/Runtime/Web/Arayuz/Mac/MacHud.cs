@@ -58,7 +58,7 @@ namespace SonCephe.Web.Arayuz
             if (MacBitti) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
             if (id == "compass") return !(Obuste && D.havan.durbunde); if (ust) return true;
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
-            if (id == "bChute") return !Arena && (D.atlayis.ucakta && D.atlayis.atlayabilir || !Ucakta && Ucus && D.atlayis.acilabilir);
+            if (id == "bChute") return !Arena && !Ucakta && Ucus && D.atlayis.acilabilir;
             if (id == "joy") return !Ucakta && (!Aracta || Hava && Sofor) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
             if (id == "aGor") return Aracta && AracGorunumuVar; if (id == "bGoz") return !Havanda && !Aracta; if (id == "bElD") return !Aracta && !Havanda; if (id == "bAct") return EylemVar(true) != null; if (id == "bUse") return !Aracta && !Havanda && EylemVar(false) != null; if (id == "pick") return !Aracta && !Havanda && D.yakinda.Count > 0;
             if (Havanda) return id == "bFire"; bool tb = id[0] == 'b';

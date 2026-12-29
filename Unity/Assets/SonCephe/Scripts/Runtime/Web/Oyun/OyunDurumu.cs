@@ -54,6 +54,8 @@ namespace SonCephe.Web.Oyun
         public bool rotaVar, ucakVar; public Vector2 rotaBas, rotaSon, ucak; public float ucakYon;
         /// <summary>Takımdan izlenen (birlikte atlanan) kişi; -1: yok.</summary>
         public int takipEdilen;
+        /// <summary>beklemeSn: uçağa binmeye kalan (bekleme alanında; öteki hâllerde 0) · otoSn: uçaktan kendiliğinden atılmaya kalan · ucakKarti: kuyruk kartı çizilebilir (kamera yerleşti), yeri kartYeri.</summary>
+        public float beklemeSn, otoSn; public bool ucakKarti; public Vector3 kartYeri, numaraYeri; public int ucakDeseni;
     }
     public struct BolgeGostergesi { public Vector2 merkez, sonrakiMerkez; public float yaricap, sonrakiYaricap, kalanSn, hasar; public int asama; public bool daraliyor, disarida, var; }
 
@@ -78,6 +80,8 @@ namespace SonCephe.Web.Oyun
         /// <summary>Nişangâhın altında düşman var.</summary>
         public bool dusmanUstunde; public float hedefUzaklik;
         public IslemCubugu islem;
+        /// <summary>Ateşkes sayacı (web/ates145.js): kalan sn, 0 yok · herkes: "ATEŞKES · Kimse kimseyi vuramaz · silahını topla", değilse "KORUMA · Şimdilik vurulmazsın, sen de vuramazsın".</summary>
+        public float ateskesSn; public bool ateskesHerkes;
         public readonly AracGostergesi arac = new AracGostergesi(); public AtlayisGostergesi atlayis; public BolgeGostergesi bolge;
         public int sagKalan, oldurme; public double sureSn;
         public Vector3 konum; public float yon;
