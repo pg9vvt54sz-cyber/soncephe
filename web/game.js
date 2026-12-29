@@ -62,7 +62,7 @@ import { kirmiziKur } from './kirmizi.js'; import { hucumKur } from './hucum52.j
 import { aracSecKur } from './aracsec.js'; import { yonetimKur } from './yonetim.js'; import { bildirKur } from './bildir.js'; import { sansKur } from './sans.js'; import { ucKur } from './uc.js';
 import { oyunYazKur } from './oyunyaz.js';
 import { takipKur } from './takip.js';
-import { merdiven56Kur } from './merdiven56.js'; import { merdiven95Kur } from './merdiven95.js'; import { dalisKur } from './dalis97.js'; /* suya dalma */ /* duvar merdivenleri */ /* merdivende düşmeme */ import { savas55Kur, SV, MERDIVEN, merdivenHiz } from './savas55.js'; /* Çanakkale'de asker gibi hareket */ import { sosyalKur } from './sosyal.js'; import { sosyalKur as klipEk } from './sosyalklip.js'; import { jestKur, selamKlip, icecek, firavunKlip } from './jest.js'; import { zeminKur } from './salin.js'; import { fatihGirKur } from './fatihgir.js';
+import { dansOlay } from './aliDans.js'; import { merdiven56Kur } from './merdiven56.js'; import { merdiven95Kur } from './merdiven95.js'; import { dalisKur } from './dalis97.js'; /* suya dalma */ /* duvar merdivenleri */ /* merdivende düşmeme */ import { savas55Kur, SV, MERDIVEN, merdivenHiz } from './savas55.js'; /* Çanakkale'de asker gibi hareket */ import { sosyalKur } from './sosyal.js'; import { sosyalKur as klipEk } from './sosyalklip.js'; import { jestKur, selamKlip, icecek, firavunKlip } from './jest.js'; import { zeminKur } from './salin.js'; import { fatihGirKur } from './fatihgir.js';
 import { lobiAdKur, takimMik, otoHtml } from './lobiad.js';
 import { macKur } from './mac.js';
 import { arenaKur } from './arenaui.js'; import { kitVer } from './malzeme52.js'; import { ateskesKur } from './ates145.js'; import { odaKur } from './odaui.js';
@@ -1224,7 +1224,7 @@ let yerBas = 0; /* (145) uçaksız maçta açılış sözünün söylenebileceğ
 let state = 'load', clockH = 17.5, dayLen = 20 * 60, match = null, chute = null, plane = null, planeSnd = null, amb = {};
 function msg(t, s = 2) { const m = $('msg'); m.textContent = t; clearTimeout(m._t); m._t = setTimeout(() => m.textContent = '', s * 1000); }
 const SERIT = seritKur({ $, esc: t => esc(t) });
-const KEL = kelebekKur(scene, { az: () => Bellek.duzey > 1 || CIHAZ.bas <= 1 });
+const KEL = kelebekKur(scene, { az: () => Bellek.duzey > 1 || CIHAZ.bas <= 1 }); dansOlay.kelebek = (r, v, an) => { if (v.distanceToSquared(camera.position) < 1600) KEL.sac(v, an === 'kalp' ? 12 : 7, { boy: .05, hiz: .62, sure: 1.9, yay: .16 }); }; // Kelebek Dansı: kalpten uçan kelebekler
 const EFEKT = efekt50Kur(scene, { camera, az: () => Bellek.duzey > 1 }), oldurEfekt = (pos, ds, silah, tur, arac) => EFEKT.at(pos, DS.oldurenDesen(ds, silah, tur, arac)); // öldürme efekti: hangi aletle öldürüldüyse onun deseninden (efekt50.js)
 const vurEfekt = (u, id) => { const t = performance.now(); if (!id || !u?.pos || t - (u.vuT || 0) < 190) return; u.vuT = t; EFEKT.isabet({ x: u.pos.x, y: u.pos.y + (u.stance === 2 || u.downed ? .35 : 1.2), z: u.pos.z }, id); }; // isabet efekti: vurulan kişinin üstünde
 function feed(t, ben) { const f = $('feed'), d = document.createElement('div'); d.textContent = t; if (ben) d.className = 'ben'; f.append(d); setTimeout(() => d.remove(), 3000); while (f.children.length > 4) f.firstChild.remove(); } // soldan girer, 3 sn sonra kaybolur
@@ -1605,6 +1605,7 @@ function updatePlayer(dt) {
       { const ss = gst(p.gun).namlu === 'susturucu'; play(atisKayit(GUNS[p.gun]), null, ss ? 0.2 : 0.75, rand(0.95, 1.05) * (GUNS[p.gun].hiz || 1) * (ss ? 1.35 : 1)); if (!ss) NET.gurultu = (NET.gurultu || 0) + 1; surguSes(p.gun, null, p); if (GUNS[p.gun].mag > 9 && p.mag < 6 && !ss) play('bos_tetik', null, .22 + (5 - p.mag) * .04, 1.15); /* şarjör bitiyor: son mermilerde mekanik tık duyulur */ } p.recoil = Math.min(1.5, p.recoil + 0.15); updateHud(true); } }
   // animasyon
   if (p.vehicle && !ARAC.disari(p)) { r.play('Vehicle_Driver', 0.2); return; }
+  if (ali && p.jest && JST.adim(p, dt, L > 0.08 || mouseDown || btnHeld.fire || aimHeld || p.reload > 0 || p.shotT > 0)) { r.play('Dans_Kelebek'); return; } // RP60: hareket, ateş, nişan, hasar keser
   if (ali) { r.play(act?.kind === 'rv' && !(p.curSpeed > .2) && !p.downed ? 'Revive_Kneel' : p.su ? YUZ131.durum(p) : ALI103.durum(p)); return; } // ağa giden durum adı; animasyonu aliAnim.js hareketten çıkarır
   if (JST.adim(p, dt, L > 0.08 || mouseDown || btnHeld.fire || aimHeld || p.reload > 0 || (p.shotT > 0))) return;
   if (p.animLock > 0 && !(r.curName === 'Seat_Exit' && L > 0.3 && p.animLock < 0.3)) { p.animLock -= dt; return; } p.animLock = 0;
@@ -2263,7 +2264,7 @@ const MATE_ANIM = new Set(['Rifle_Hold', 'Fire_Rifle', 'Run_F', 'Walk_F', 'Rifle
   // kütüphane klipleri (eski sürümlerin sıra numaraları bozulmasın diye sona eklendi)
   'Walk_B', 'Walk_L', 'Walk_R', 'Sprint_F', 'Crouch_Walk_B', 'Crouch_Walk_L', 'Crouch_Walk_R', 'Climb_1m', 'Roll', 'Jump_Land', 'Death_Back', 'Hit_Knockback',
   'Heal_Use', 'Revive_Kneel', 'Pickup', 'Downed_Crawl', 'Hit_Chest', 'Hit_Head', 'Hit_Front', 'Hit_Back', 'Hit_Left', 'Hit_Right', 'Pistol_Hold', 'Pistol_Fire', 'Pistol_Reload', 'Dive', 'Takla', 'Run_B', 'Knife_Slash_L', 'Knife_Stab', 'Pencere_Gec',
-  'Icecek', 'El_Salla', 'Asker_Selami', 'Zafer', 'Emote_Yes', 'Emote_Dance', 'Dans_Tavuk', 'Dans_Salsa', 'Perende', 'Seat_Exit', 'Swim_F', 'Swim_Idle', 'Loot_Open', 'Firavun_Selami', ...AG51, 'Mumya_Selami']);
+  'Icecek', 'El_Salla', 'Asker_Selami', 'Zafer', 'Emote_Yes', 'Emote_Dance', 'Dans_Tavuk', 'Dans_Salsa', 'Perende', 'Seat_Exit', 'Swim_F', 'Swim_Idle', 'Loot_Open', 'Firavun_Selami', ...AG51, 'Mumya_Selami', 'Dans_Kelebek']);
 const ANIM_ID = [...MATE_ANIM];
 function netTick(dt) { if ((!NET.sqRoom && !MC.acik) || !player) return; NET.tickT -= dt; const LU = MC.acik ? MC.uyeler : NET.sqPeers;
   if (!MC.acik && NET.tickT <= 0) { const p = player, r2 = v => Math.round(v * 100) / 100, iz = `${r2(p.pos.x)},${r2(p.pos.z)},${r2(p.yaw)},${p.rig.curName},${NET.shots},${p.hp | 0}`; if (iz !== NET.iz) { NET.iz = iz; NET.durT = 0; } else NET.durT = (NET.durT || 0) + 1; NET.tickT = NET.durT > 8 && !TAK.yetkili() ? 0.35 : 0.1; // hiçbir şey değişmiyorsa daha seyrek
@@ -2346,7 +2347,7 @@ const UZUV = uzuvKur({ boxesNear, camera, liste: (() => { const L = [], koy = (n
   if (p?.rig && p.state === 'ground' && !p.fpp) koy(n++, p.rig, p.yaw + Math.PI, p.stance === 2 || p.downed || !p.alive, p.holstered || p.gun === 'YOK' || !p.alive ? 0 : .5, !!(p.vehicle || p.climb));
   for (const b of units.bots) if (b.rig?.root?.visible) koy(n++, b.rig, b.rig.root.rotation.y + (b.rig.legYaw || 0), b.stance === 2 || b.downed || !b.alive, b.alive && !b.downed ? .4 : 0, !!(b.vehicle || b.climb || b.havada || b.rig.aliT?.on));
   for (const o of NET.mates.values()) if (o.rig?.root?.visible) koy(n++, o.rig, o.rig.root.rotation.y + (o.rig.legYaw || 0), o.m?.g?.dn || o.m?.g?.st === 2, 0, !!(o.m?.g?.vh || o.rig.aliT?.on)); L.length = n; return L; }; })() });
-var JST = jestKur({ $, msg, oyuncu: () => player, durum: () => state, lobi: () => lobby, yay: je => sqPres({ je }), birak: () => { mouseDown = false; }, kask: kaskDegis });
+var JST = jestKur({ $, msg, oyuncu: () => player, durum: () => state, lobi: () => lobby, yay: je => sqPres({ je }), hak: a => !!prof.hk?.includes(a) || !window.SC_VPS, birak: () => { mouseDown = false; }, kask: kaskDegis });
 zeminKur((x, z, y) => Math.max(groundAt(x, z, y), boxTopAt(x, z, y)));
 const KIRMIZI = kirmiziKur({ $, scene, camera, play: playC, msg, explosion, player: () => player, T: macT, zemin: (x, z, y) => groundAt(x, z, y), cevrimici: () => MC.acik || AR?.acik, acik: () => BLG.acik, sinir: () => [HALF, HALFZ], hedef: () => BLG.D?.hr ? { x: BLG.D.hx, z: BLG.D.hz, r: BLG.D.hr } : null, saha: () => state === 'game' && GIRIS.faz !== 'bekle' });
 const KURULU = { $, scene, camera, play: playC, msg, explosion, TOUCH, player: () => player, MC: () => MC, HUCUM: () => HUCUM, state: () => state, groundAt: (x, z, y) => groundAt(x, z, y), rayBoxes: (o, d, u) => rayBoxes(o, d, u).t, setStance: s => setStance(s), holster: v => holster(v), nisanBirak: () => nisanBirak(), ates: () => mouseDown || !!btnHeld.fire, hudYenile: () => updateHud(true), duzen: () => editing, sars(a, t) { shake.a = Math.max(shake.a, a); shake.t = Math.max(shake.t, t); },

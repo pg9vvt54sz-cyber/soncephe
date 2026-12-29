@@ -57,3 +57,9 @@ Denetim: `../../v112/sil112.cjs` a–g [silah], `silah112.cjs` 0–3 (14 silah),
 - **Nişan eğimi, eğilme, geri tepme, vurulma tepkisi (aliUst.js), şarjör ve silah değiştirme (aliSilah.js), bomba ve kaldırma (aliEl.js):** kayıt kullanılmadı; anahtar duruşlar ve el IK ile hesaplanır.
 - **Yaralı:** 109'un yatma ve sürünme kayıtları (kaynağı yukarıda).
 - Yeni dosya, hesap ya da ücretli içerik indirilmedi.
+
+## Kelebek Dansı (RP60) – `dans.py` → `aliDansKlip.js`
+- Kaynak: CMU Graphics Lab Motion Capture Database, kayıt **94_13** (sağa sola adım, kol yukarı) ve **05_02** (dönüş, bir ayak geride duruş). Kayıtlar ücretsizdir ve oyunda kullanılabilir; ham dosyalar depoya konmaz.
+- Çalıştırma: `python3 dans.py CMU_KLASORU ../../../aliDansKlip.js [önizleme.jpg]` (klasörde `94_13.bvh` ve `05_02.bvh`); çıktı elle değiştirilmez.
+- Kayıtta olmayan tek bölüm: iki elle kalp. Kollar göğsün önündeki hedefe iki kemikli çözümle, parmaklar `aliDans.js` içindeki PAY oranıyla getirilir.
+- Basan ayak yerde kilitlidir (ölçüm: en çok 0,23 cm kayma). Oynatıcı `aliDans.js`; sınama `testler/rp1/mac_dans.cjs`.

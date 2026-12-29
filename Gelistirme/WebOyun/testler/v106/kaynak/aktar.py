@@ -2,7 +2,7 @@
 import numpy as np, json, struct, glob, os, warnings; warnings.filterwarnings('ignore')
 from scipy.spatial.transform import Rotation as R
 from bvh import Bvh, yum
-GLB='/tmp/claude-0/s/531531472630/scratchpad/ali/web/mj/Ali.glb'
+GLB=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../../web/mj/Ali.glb')
 X,Y,Z=np.eye(3); nrm=lambda v:v/np.linalg.norm(v,axis=-1,keepdims=True)
 BONES=['Hips','Spine','Chest','UpperChest','Neck','Head']+[a+b for a in('Left_','Right_') for b in('Shoulder','UpperArm','LowerArm','Hand')]+[a+b for a in('Left_','Right_') for b in('UpperLeg','LowerLeg','Foot','Toes')]
 class Ali:
