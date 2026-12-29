@@ -3,7 +3,7 @@
 import subprocess as sp, sys, os, re, datetime
 D = sp.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip(); P = D + '/Unity/Belgeler/ILERLEME.md'; S = sys.argv[1] if len(sys.argv) > 1 else ''
 def g(*a): return sp.run(['git', '-C', D, *a], capture_output=True, text=True).stdout.strip()
-KAPSAM = {'doku': 'Araç lastiği kabartması düzeltmesi', 'karakter': 'Karakterler, kıyafetler, kumaş, köpek', 'harita': 'Beş harita ve sunucuyla aynı çarpışma', 'catisma': 'Ateş, hasar, bomba, eşya, efekt', 'surus': 'Araç, uçak, paraşüt, ağır silah',
+KAPSAM = {'insa': 'Bulut derleme zinciri incelemesi', 'acilis': 'İlk açılış ve Eğitim yolu incelemesi', 'doku': 'Araç lastiği kabartması düzeltmesi', 'karakter': 'Karakterler, kıyafetler, kumaş, köpek', 'harita': 'Beş harita ve sunucuyla aynı çarpışma', 'catisma': 'Ateş, hasar, bomba, eşya, efekt', 'surus': 'Araç, uçak, paraşüt, ağır silah',
           'lobi': 'Arayüz çekirdeği, giriş, lobi, envanter, RP', 'hud': 'Maç içi göstergeler ve ekranlar', 'agtest': 'Bomba araştırması, ağ testleri, LiveKit', 'oyun': 'Sahne bağlantıları ve bütün akış'}
 BITEN = open(D + '/Unity/Tools/Devam/biten.txt').read().split()
 sat = []

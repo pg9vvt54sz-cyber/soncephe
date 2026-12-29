@@ -17,35 +17,33 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 15:52 UTC, unity-migration `548a7ef` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 16:00 UTC, unity-migration `8a6ade6` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | e77744a Eski bomba senaryosu: tek bomba, sıkı ölçüt; belge gerçek sayılarla | 208: Arayuz (83), Tools (37), Dokular (30), Shaders (18), Malzeme (16), Esya (14) | `f197e51` 29.12 15:45 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | e77744a Eski bomba senaryosu: tek bomba, sıkı ölçüt; belge gerçek sayılarla | 20: Ag (7), Tools (6), Arayuz (4), Belgeler (3) | `789da8e` 29.12 15:54 |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | | | |
 | doku | Araç lastiği kabartması düzeltmesi | Birleşti | | | |
 | harita | Beş harita ve sunucuyla aynı çarpışma | Birleşti | | | |
 | hud | Maç içi göstergeler ve ekranlar | Birleşti | | | |
 | karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | | | |
 | lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Birleşti | | | |
-| oyun | Sahne bağlantıları ve bütün akış | Sürüyor | b5e16e8 Lobi sahnesi 3B lobi prefabıyla kurulur; gölgelendirici denetimi göreli include'u çözer | 110: Oyun (44), Tools (18), Settings (7), Tests (7), Shaders (5), Savas (5) | `14a55a8` 29.12 15:46 |
+| oyun | Sahne bağlantıları ve bütün akış | Birleşti | | | |
 | surus | Araç, uçak, paraşüt, ağır silah | Birleşti | | | |
 <!-- /DURUM -->
 
 ## Sahne bağlantıları
-**Yeni içerik henüz hiçbir oyun sahnesine bağlı değil.** Bugünkü derleme listesi: eski Lobi ve Sahne_KarakterTest.
-| Bağlantı | Durum |
-|---|---|
-| Açılış → `AgSurucu.Al()`, içerik güncelleme, giriş ekranı | lobi kolunda yazılıyor |
-| Lobi sahnesi: karakter, köpek, araç, ekranlar | lobi kolunda; karakter kolunu bekliyor |
-| Harita yükleme → `HareketKurucu.Oyuncu/Uzak` | oyun kolunda, başladı |
-| Karakter + silah + IK + kamera | oyun kolunda, başladı |
-| Ağ maçı → uzak oyuncular, eşya, araç, kapı | oyun kolunda, başladı |
-| Maç içi göstergeler → `OyunDurumu` | hud kolunda |
-| Maç sonu → lobi | oyun kolunda, başladı |
+Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`, `Web_Mac`) derleme sırasında bulutta üretilir; **Unity'de henüz hiç üretilmedi ve çalıştırılmadı.** Eski akışa dönüş: `SCOyunAyar.YeniAkis = false`.
+| Bağlantı | Kod | Sınama |
+|---|---|---|
+| Açılış → içerik, ayarlar, giriş ekranı → lobi | Var | Akış geliştirme sunucusunda geçti |
+| Lobi → eşleşme → yükleme → maç → sonuç → lobi | Var | Ambar ve Çanakkale geçti (sahnenin yerinde kukla); Kum Kale acilis kolunda |
+| Karakter, silah, IK, kamera, uzak oyuncular, araç, kapı, göstergeler | Var | Yalnız ayrı parçaların mantık sınamaları |
+| Çevrim dışı Eğitim | Var | Yalnız derlendi; acilis kolunda inceleniyor |
 
 ## Sıradaki işlem
-1. Bütün içerik kolları birleşti. 2. agtest kolunu birleştir. 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
+1. **insa** (bulut derleme zinciri) ve **acilis** (ilk açılıştan Eğitim'e yol) incelemelerini birleştir. 2. agtest kolunu birleştir. 3. Kullanıcıdan Android derlemesi iste. 4. Çıkan hataları düzelt, telefondaki ilk denemenin sonucuna göre ilerle, sonra iOS.
+Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, "MAÇA DÖN" önerisinde LOBİ seçeneği, asker sözlerinin ayrı öğesi.
 
 ## Hatalar
 | Hata | Durum |
