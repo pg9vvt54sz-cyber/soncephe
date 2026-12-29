@@ -9,7 +9,7 @@ using UnityEngine;
 namespace SonCephe.Web.Ag
 {
     /// <summary>
-    /// LiveKit odası (resmî SDK: io.livekit.livekit-sdk 2.2.0). Paket projede YOKTUR; eklenince SC_LIVEKIT kendiliğinden tanımlanır ve bu derleme devreye girer.
+    /// LiveKit odası (resmî SDK: io.livekit.livekit-sdk 2.2.0; kurulum: Belgeler/LIVEKIT.md). Paket projede YOKTUR; eklenince SC_LIVEKIT kendiliğinden tanımlanır ve bu derleme devreye girer.
     /// Yayın ayarları web/sesag.js ile aynıdır: 24 kbit/sn, sessizlikte yayın yok (dtx), 'tumu' dışında yedekli paket (red).
     /// </summary>
     public sealed class LiveKitOda : ISesOda
@@ -30,9 +30,11 @@ namespace SonCephe.Web.Ag
         LocalAudioTrack iz;
         MicrophoneSource mik;
         GameObject mikNesne;
-        bool kapandi;
+        bool kapandi, sus;
+        int yayinNesil;
 
-        public bool Bagli => oda.IsConnected;
+        /// <summary>SDK kısa kopmada kendi yeniden bağlanır; o sırada da bağlı sayılır, bittiyse <see cref="Kapandi"/> gelir.</summary>
+        public bool Bagli => !kapandi && oda.IsConnected;
         public event Action<SesOdaSonu> Kapandi;
         public IReadOnlyList<SesYayini> Yayinlar => yayinlar;
 
@@ -124,16 +126,22 @@ namespace SonCephe.Web.Ag
             mik = new MicrophoneSource(null, mikNesne, AudioProcessingOptions.Default); // düzeyi otomatik kazanç ayarlar
             string ad = kanal == SesKanali.Takim ? "takim" : kanal == SesKanali.Yakin ? "yakin" : "tumu";
             iz = LocalAudioTrack.CreateAudioTrack(ad, mik, oda);
-            mik.Start();
+            int nesil = ++yayinNesil;
+            mik.Start(); // izin yoksa hata verir; izni SesKonusma önceden ister
             var benim = iz;
+            if (sus) ((ILocalTrack)iz).SetMute(true);
             bool tamam = await Bitsin(oda.LocalParticipant.PublishTrack(iz, new TrackPublishOptions { Source = TrackSource.SourceMicrophone, AudioEncoding = new AudioEncoding { MaxBitrate = BitHizi }, Dtx = true, Red = kanal != SesKanali.Tumu }));
-            if (tamam) return;
-            if (iz == benim) YayinKapat();
+            if (nesil != yayinNesil || iz != benim) return; // bu arada kapandı ya da kanal değişti
+            if (tamam) { ((ILocalTrack)iz).SetMute(sus); return; }
+            YayinKapat();
             throw new AgHata("ses", "Ses yayını açılamadı");
         }
 
+        public void Sus(bool b) { sus = b; if (iz != null && Bagli) ((ILocalTrack)iz).SetMute(b); }
+
         void YayinKapat()
         {
+            yayinNesil++;
             if (iz != null && Bagli) oda.LocalParticipant.UnpublishTrack(iz, true);
             iz = null;
             if (mik != null) { mik.Stop(); mik.Dispose(); mik = null; }

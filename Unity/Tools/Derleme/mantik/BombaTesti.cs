@@ -60,7 +60,7 @@ static class BombaTesti
     /// <summary>A bombayı atar; patlayınca her kurbanın aldığı hasar beklenenle karşılaştırılır.</summary>
     static async Task<bool> Patlat(string hr, string durum, Oyuncu A, Vector3 yon, Kurban[] K, bool sis = false)
     {
-        long mi = A.C.Mac.Baslangic.MacNo; adim = $"{hr} {durum} {patlama}"; await Hazir(A, 7000); foreach (var k in K) k.O.Klip = KLIP[k.Durus];
+        long mi = A.C.Mac.Baslangic.MacNo; if (patlama % 25 == 0) Not($"{hr} {durum}: {patlama}. patlama"); adim = $"{hr} {durum} {patlama}"; await Hazir(A, 7000); foreach (var k in K) k.O.Klip = KLIP[k.Durus];
         await Task.WhenAll(K.Select(k => k.O.Ayar($"\"hp\":1000,\"zirh\":{Denetim.S(k.Yelek)},\"kor\":-1"))); await A.Ayar("\"esya\":{\"nade\":9,\"sis\":9}"); await Uyu(260);
         PatlamaOlayi? pt = null; Vector3? ss = null; Action<PatlamaOlayi> f = x => pt = x; Action<Vector3> g = x => ss = x; A.C.Mac.Patladi += f; A.C.Mac.SisAcildi += g; foreach (var k in K) k.Alinan = 0; var dinle = K.Select(k => { Action<CanOlayi> c = x => { if (x.HasarTuru == "patlama") k.Alinan += x.Hasar; }; k.O.C.Mac.CanDegisti += c; return c; }).ToArray();
         long bas = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, yon, sis); bool geldi = await Bekle(() => sis ? ss != null : pt != null, 7000); await Uyu(sis ? 1500 : 250);

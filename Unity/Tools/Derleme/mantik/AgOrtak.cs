@@ -24,9 +24,9 @@ sealed class Ana : SynchronizationContext
 
 sealed class SahteSes : ISesAygiti
 {
-    public Action<float[]> Parca; public SesKuyrugu Kuyruk; public string Gid;
-    public Task<bool> IzinIste() => Task.FromResult(true);
-    public bool MikrofonAc(Action<float[]> p) { Parca = p; return true; }
+    public Action<float[]> Parca; public SesKuyrugu Kuyruk; public string Gid; public bool Izin = true; public int IzinN, AcN;
+    public Task<bool> IzinIste() { IzinN++; return Task.FromResult(Izin); }
+    public bool MikrofonAc(Action<float[]> p) { Parca = p; AcN++; return true; }
     public void MikrofonKapat() { Parca = null; }
     public void Cal(string g, SesKuyrugu k) { Gid = g; Kuyruk = k; }
     public void Duzey(string g, float d) { }
