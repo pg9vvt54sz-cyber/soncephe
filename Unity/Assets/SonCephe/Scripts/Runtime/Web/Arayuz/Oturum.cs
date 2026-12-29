@@ -33,6 +33,9 @@ namespace SonCephe.Web.Arayuz
         IPaketler Paketler { get; }
         /// <summary>Lobinin 3B sahnesi; null: yalnız arka plan resmi gösterilir.</summary>
         ILobiSahne Sahne { get; }
+        /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
+        float Pil { get; }
+        void OyundanCik();
     }
 
     /// <summary>Sonradan inen içerik birimleri; Unity'de IcerikGuncelleyici.</summary>
@@ -60,6 +63,8 @@ namespace SonCephe.Web.Arayuz
         void Tazele();
         /// <summary>Karakteri parmakla çevirme (piksel).</summary>
         void Dondur(float dx);
+        /// <summary>Kişi bir hareket yapar (web/jest.js sırası).</summary>
+        void Jest(string gid, int hareket);
         /// <summary>Lobi görünür mü (tam ekran sayfa açıkken sahne durur).</summary>
         void Goster(bool gorunur);
     }
