@@ -112,6 +112,16 @@ namespace SonCephe.Web.Performans
             var i = new CizimIsi(nesneler); KareYonetici.Ekle(i, IsOnceligi.Yuksek); return i.Bitti;
         }
 
+        /// <summary>
+        /// Haritanın kodla çizilen malzemelerini haritanın köşe düzeniyle bir kez çizer: tek tek ve örneklemeli (Graphics.RenderMeshInstanced), çünkü ikisi ayrı varyanttır.
+        /// Oyuncu yürüdükçe açılan parçalar ilk görünüşte takılmasın.
+        /// </summary>
+        public static Task Isit(Material[] malzemeler, VertexAttributeDescriptor[] duzen)
+        {
+            if (malzemeler == null || malzemeler.Length == 0) return Task.CompletedTask;
+            var i = new CizimIsi(malzemeler, duzen); KareYonetici.Ekle(i, IsOnceligi.Yuksek); return i.Bitti;
+        }
+
         sealed class CizimIsi : IKareIsi
         {
             readonly System.Collections.Generic.IReadOnlyList<GameObject> m_L; readonly TaskCompletionSource<bool> m_T = new TaskCompletionSource<bool>();
@@ -119,15 +129,35 @@ namespace SonCephe.Web.Performans
             public Task Bitti => m_T.Task;
             public CizimIsi(System.Collections.Generic.IReadOnlyList<GameObject> l) { m_L = l; }
 
+            const int Birden = 6; readonly Material[] m_M; readonly VertexAttributeDescriptor[] m_D; Mesh m_Ag;
+            public CizimIsi(Material[] m, VertexAttributeDescriptor[] d) { m_L = System.Array.Empty<GameObject>(); m_M = m; m_D = d; }
+            void Malzemeler()
+            {
+                if (m_Ag == null)
+                {
+                    m_Ag = new Mesh { name = "Isitma", hideFlags = HideFlags.DontSave, vertices = new[] { new Vector3(-1f, -1f), new Vector3(-1f, 1f), new Vector3(1f, 1f), new Vector3(1f, -1f) }, normals = new[] { Vector3.back, Vector3.back, Vector3.back, Vector3.back }, colors32 = new Color32[4], uv = new Vector2[4] };
+                    m_Ag.SetVertexBufferParams(4, m_D); m_Ag.triangles = new[] { 0, 1, 2, 0, 2, 3 }; m_Ag.bounds = new Bounds(Vector3.zero, Vector3.one * 2f);
+                }
+                var o = new GameObject("IsitmaParca"); o.AddComponent<MeshFilter>().sharedMesh = m_Ag; var r = o.AddComponent<MeshRenderer>(); var yer = m_K.transform.position + Vector3.forward * 5f; o.transform.position = yer;
+                try
+                {
+                    var L = new System.Collections.Generic.List<Material>(Birden); for (int n = 0; n < Birden && m_I < m_M.Length; m_I++) { var m = m_M[m_I]; if (m == null || m.shader == null) continue; L.Add(m); n++; }
+                    if (L.Count == 0) return; r.sharedMaterials = L.ToArray(); var x = new[] { Matrix4x4.Translate(yer), Matrix4x4.Translate(yer + Vector3.right) };
+                    foreach (var m in L) if (m.enableInstancing) Graphics.RenderMeshInstanced(new RenderParams(m) { camera = m_K, worldBounds = new Bounds(yer, Vector3.one * 6f), receiveShadows = true, shadowCastingMode = ShadowCastingMode.On }, m_Ag, 0, x);
+                    m_K.Render();
+                }
+                finally { UnityEngine.Object.Destroy(o); }
+            }
+
             public bool Adim()
             {
                 try
                 {
                     if (m_K == null) Kur();
-                    if (m_I < m_L.Count) { Ciz(m_L[m_I++]); return false; }
+                    if (m_I < m_L.Count) { Ciz(m_L[m_I++]); return false; } if (m_M != null && m_I < m_M.Length) { Malzemeler(); return false; }
                 }
                 catch (Exception e) { Debug.LogWarning("[Isıtma] " + e.Message); }
-                if (m_K != null) UnityEngine.Object.Destroy(m_K.gameObject);
+                if (m_K != null) UnityEngine.Object.Destroy(m_K.gameObject); if (m_Ag != null) UnityEngine.Object.Destroy(m_Ag);
                 if (m_H != null) { m_H.Release(); UnityEngine.Object.Destroy(m_H); }
                 m_T.TrySetResult(true);
                 return true;
