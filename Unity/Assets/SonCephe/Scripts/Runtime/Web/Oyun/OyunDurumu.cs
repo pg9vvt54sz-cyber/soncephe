@@ -72,7 +72,8 @@ namespace SonCephe.Web.Oyun
 
         public string harita = "", mod = ""; public bool cevrimici, hazir, izliyor;
         public float can = 100, enerji; public bool yarali, sag = true; public float kanSn;
-        public int kaskSeviye, yelekSeviye, cantaSeviye; public float kaskDayanim, yelekDayanim, cantaDolu, cantaKapasite;
+        public int kaskSeviye, yelekSeviye, cantaSeviye; /// <summary>Giyilen kamuflaj: 0 yok, 1 toprak, 2 yeşil.</summary>
+        public int kamuflaj; public float kaskDayanim, yelekDayanim, cantaDolu, cantaKapasite;
         public string cantaGorunum = "";
         public readonly SilahYuvasi[] yuvalar = { new SilahYuvasi(), new SilahYuvasi(), new SilahYuvasi(), new SilahYuvasi() };
         /// <summary>Eldeki yuva; -1: el boş, 4: bomba, 5: sis.</summary>

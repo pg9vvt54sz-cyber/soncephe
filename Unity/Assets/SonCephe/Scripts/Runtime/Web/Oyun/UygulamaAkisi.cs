@@ -131,7 +131,7 @@ namespace SonCephe.Web.Oyun
         void Update()
         {
             if (Y == null) return; if (_yazi != null && (_yaziT -= Time.unscaledDeltaTime) <= 0f && (_yuk == null || !_yuk.Acik)) { Y.Uyari(_yazi, 3.5f); _yazi = null; }
-            if (Makine.Hal == AkisHali.Oyun || Makine.Hal == AkisHali.Yukleme) return; var u = Y.Ust; KareYonetici.LobiOrtulu = Sahne != null && u != null && u.Kaplar && !(u is LobiEkrani);
+            if (Makine.Hal == AkisHali.Oyun || Makine.Hal == AkisHali.Yukleme) return; var u = Y.Ust; /* lobinin 3B sahnesi (LobiSahnesi) bunu kendisi yazar */ if (Sahne != null) KareYonetici.LobiOrtulu = u != null && u.Kaplar && !(u is LobiEkrani);
         }
     }
 }

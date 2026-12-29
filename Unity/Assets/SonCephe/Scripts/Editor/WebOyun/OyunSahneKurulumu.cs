@@ -77,7 +77,7 @@ namespace SonCephe.EditorTools
         static readonly string[] Gerekli =
         {
             "Veri/harita_katalog", "Veri/harita_egitim", "Harita/egitim", "Harita/mini_egitim", "Veri/kiyafet", "Veri/aski", "Veri/silahlar", "Veri/esyalar", "Veri/esya_yer", "Veri/tutus", "Veri/desenler", "Veri/desen_sinir", "Veri/sesler", "Veri/araclar", "Veri/surus",
-            "Veri/bekleme", "Veri/goz_silahi", "Veri/efekt_atlas", "Veri/harita_kapi", "Ucus/Bekleme", "Performans/Varyantlar", "Malzeme/Surus_Parca", "Malzeme/Surus_Iz", "Malzeme/Kalkan"
+            "Veri/bekleme", "Veri/goz_silahi", "Veri/efekt_atlas", "Veri/harita_kapi", "Ucus/Bekleme", "Performans/Varyantlar", "Malzeme/Surus_Parca", "Malzeme/Surus_Iz", "Malzeme/Kalkan", "Malzeme/Zafer_Bayrak", "Aksesuar/zafer_bayragi", "Malzeme/Lobi_Golge", "Malzeme/Surus_Nisan"
         };
         static void Adresler(List<string> sorunlar)
         {
