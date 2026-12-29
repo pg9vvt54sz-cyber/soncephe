@@ -196,6 +196,8 @@ def gonder(klasor):
 def indir(hedef):
     url, ozet = os.environ.get('SC_BAGLANTI', '').strip(), None
     if url:
+        # günlük herkese açık: yapıştırırken bölünen bağlantı birleştirilir, yoksa maske yalnız ilk satırı gizlerdi
+        url = ''.join(url.split())
         print('::add-mask::' + url, flush=True)
     else:
         os.environ['UCB_BUILD_NUMBER'], os.environ['TARGET_ID'] = ortam('SC_YAPI_NO'), ortam('SC_HEDEF')

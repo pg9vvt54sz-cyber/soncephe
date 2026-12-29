@@ -63,13 +63,13 @@ Unity belgeleri bu kez doğrudan okundu (docs.unity.com ve support.unity.com ort
 | `uploadXcodeProject` ayarı | API v2, `settings.platform.xcode`: "upload xcode project with the build artifacts" | Resmî, ama imzalama düşünce yüklenip yüklenmediği yazmıyor; panelde görünüp görünmediği bilinmiyor |
 | Özel Fastlane ayarı (Gymfile) | [Fastlane](https://docs.unity.com/en-us/build-automation/advanced-build-configuration/customize-fastlane-configurations-for-ios-builds) | İmzasız derlemeye izin verdiği yazmıyor |
 
-Unity çalışanının 2017 tarihli [forum yanıtı](https://discussions.unity.com/t/provisioning-profile-xcode-generated-vs-apple-developer-portal-generated/672580) (arama özetinden) bu iletinin profili Xcode reddedince çıktığını söylüyor; demek ki Post-export daha önce çalışır. iOS #2 günlüğü görülmedi.
+Unity çalışanının 2017 tarihli [forum yanıtı](https://discussions.unity.com/t/provisioning-profile-xcode-generated-vs-apple-developer-portal-generated/672580) (arama özetinden) bu iletinin profili Xcode reddedince çıktığını söylüyor; demek ki Post-export daha önce çalışır. iOS #2 günlüğü görülmedi. Kotadan 12 dk 5 sn düştü (kullanıcı bildirdi); bu, Unity aşamasının çalıştığını düşündürür, kanıtlamaz.
 
 ### Dosyalar
 - `Tools/Derleme/xcode_aktar.py`: `deneme`, `yukle`, `indir`. Kopan yükleme kaldığı bayttan sürer, 120 sn veri akmazsa yeniden bağlanır.
 - `Tools/Derleme/xcode_on_denetim.sh`: Unity başlamadan anahtarı ve yüklemeyi küçük bir dosyayla dener; olmuyorsa Mac dakikası harcanmadan durur.
 - `Scripts/Editor/SCXcodeAktar.cs`: `PostExport`. Yalnız iOS'ta çalışır. Yükleme bitince yapıyı bilerek durdurur (**kırmızı görünür, beklenen sonuç**); geçerli bir profil olursa `SC_IMZALA=1` ile Xcode aşaması da sürer.
-- `.github/workflows/unity-xcode-ipa.yml`: yalnız elle. ZIP'i indirir, standart Mac'te `ipa_olustur.sh` ile imzasız derler, `SonCephe_imzasiz_ipa` artifact'ını verir. Düğmesi ancak dosya `main` dalında da varsa görünür.
+- `.github/workflows/unity-xcode-ipa.yml`: yalnız elle. ZIP'i indirir, standart Mac'te `ipa_olustur.sh` ile imzasız derler, `SonCephe_imzasiz_ipa` artifact'ını verir. Düğmesi görünsün diye aynısı `main` dalında da durur (kullanıcı izniyle yalnız bu dosya); burada değişirse oradaki de güncellenmeli, bunun için yeniden izin istenir.
 
 ### Unity Cloud: yalnız iOS yapılandırması
 | Alan | Değer |

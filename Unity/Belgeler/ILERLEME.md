@@ -44,7 +44,7 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 | Çevrim dışı Eğitim | Var | Doğuş, hareket, araç/hedef/masa yerleri motorsuz sınandı (27/27); açılış hatasında Türkçe hata ekranı var |
 
 ## Sıradaki işlem
-1. iOS #2 imzada durdu (profil "Xcode managed"). Yeni yol yazıldı: `GITHUB_DERLEME.md` → "GEÇERLİ YOL". Bekleyen: kullanıcının `main`e `unity-xcode-ipa.yml` konmasına izni, Unity hizmet hesabı anahtarı ve iOS alanları, sonra iOS #3. Android'in yeni içerikle derlenmesi de kullanıcıda. Sonuç gelince düzelt.
+1. iOS #2 imzada durdu (profil "Xcode managed"). Yeni yol yazıldı: `GITHUB_DERLEME.md` → "GEÇERLİ YOL". `unity-xcode-ipa.yml` izinle `main`e kondu. Bekleyen: kullanıcının Mac kotası denetimi (iOS #2: 12 dk 5 sn), Unity hizmet hesabı anahtarı ve iOS alanları, sonra iOS #3. Android'in yeni içerikle derlenmesi de kullanıcıda. Sonuç gelince düzelt.
 2. Paket çıkarsa telefonda: açılış, giriş ekranı, çevrim dışı Eğitim (yürü, koş, zıpla, çömel, sürün, silah, 1. şahıs, araç), çık ve yeniden gir. Hata olursa "HATA n" düğmesi → PAYLAŞ.
 3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla).
 Kalan küçük işler (ilk Unity görüntüsü görüldükten sonra; görmeden gölgelendirici değiştirilmez): Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, asker sözlerinin ayrı öğesi.
@@ -88,7 +88,7 @@ Kalan küçük işler (ilk Unity görüntüsü görüldükten sonra; görmeden g
 | İş | Neden | Gereken |
 |---|---|---|
 | Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
-| iPhone IPA | Unity Cloud ücretsiz Apple hesabının profilini imzada kabul etmiyor. ZIP aktarımı ve Mac iş akışı yazıldı, yalnız sahte sunucuyla denendi | Kullanıcı: `main` izni, Unity anahtarı, iOS alanları, Mac dakikası denetimi |
+| iPhone IPA | Unity Cloud ücretsiz Apple hesabının profilini imzada kabul etmiyor. ZIP aktarımı ve Mac iş akışı yazıldı, yalnız sahte sunucuyla denendi | Kullanıcı: Unity anahtarı, iOS alanları, Mac dakikası denetimi |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |
 | LiveKit ses (yakın ve herkes kanalı) | Resmî SDK 2.2.0'ın büyük kitaplıkları depoya konmadı (`LIVEKIT.md`: liste, boyut, özet). Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
 | Unity istemcisinin yayın sunucusu adresi | Bilerek boş; yalnız geliştirme adresi var. Paket bu hâliyle canlı sunucuya bağlanmaz | Test sunucusunun kurulması (`Unity/TestSunucusu/BENIOKU.md`, kullanıcı onayıyla) |
