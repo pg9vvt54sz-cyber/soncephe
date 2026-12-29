@@ -169,12 +169,13 @@ namespace SonCephe.Web.Arayuz
             }
             if (S.Count == 0) L.Ekle(Bos("Henüz arkadaşın yok", "Üstteki kişi ekleme simgesine dokunup arkadaşının adını ya da oyuncu ID’sini yaz."));
         }
+        static string SonMod(string m) => m == "tekli" ? "Tekli" : m == "ikili" ? "İkili" : m == "manga" ? "Manga" : "Maç";
         void Sonlar(Dugum L)
         {
             foreach (var s in A.Sohbet.SonOynananlar)
             {
                 var k = s.Kisi; string g = k.Gid; string d = k.Cevrimici == 2 ? "Maçta" : k.Cevrimici > 0 && k.TakimBoyu > 1 ? $"Takımda {k.TakimBoyu}/4" : k.Cevrimici > 0 ? "Çevrim içi" : "Çevrim dışı";
-                L.Ekle(Kart(g, k.Ad, k.Cerceve, k.Kademe, k.Seviye, k.Ulke, k.Cevrimici > 0, Alt(d + " · " + Oge.Once(A.Baglanti.SunucuSaati, s.Zaman), k.Cevrimici == 2 ? "#ffd23e" : k.Cevrimici > 0 ? "#7fd08a" : "#8c959d"), Sag(g, k.Cevrimici, k.TakimBoyu), true, KisiIsleri(g, k.Ad, true)));
+                L.Ekle(Kart(g, k.Ad, k.Cerceve, k.Kademe, k.Seviye, k.Ulke, k.Cevrimici > 0, Alt(d + " · " + Oge.Once(A.Baglanti.SunucuSaati, s.Zaman), k.Cevrimici == 2 ? "#ffd23e" : k.Cevrimici > 0 ? "#7fd08a" : "#8c959d"), Sag(g, k.Cevrimici, k.TakimBoyu), true, KisiIsleri(g, k.Ad, true), (s.TakimArkadasi ? "Takım arkadaşı" : "Rakip") + " · " + SonMod(s.Mod)));
             }
             if (A.Sohbet.SonOynananlar.Count == 0) L.Ekle(Bos("Bugün gerçek oyuncuyla maçın yok", "Bugün karşılaştığın en çok 10 gerçek oyuncu burada listelenir. Liste her gece 00.00’da (Türkiye saati) sıfırlanır."));
         }

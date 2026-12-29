@@ -23,13 +23,16 @@ namespace SonCephe.Web.Ag
 
     public sealed class SiralamaSatiri
     {
-        public int Sira, Puan, Kademe, Mac;
-        public double Kd, GalibiyetOrani;
+        /// <summary>Mac, Galibiyet ve Kd yalnız Gizli değilse gelir.</summary>
+        public int Sira, Puan, Kademe, Mac, Galibiyet;
+        public double Kd;
+        /// <summary>Oyuncu istatistiğini gizledi: sunucu maç, galibiyet ve K/D göndermez.</summary>
+        public bool Gizli;
         public string Mod;
         public OyuncuOzet Kisi;
         internal static SiralamaSatiri Coz(JsonDeger o) => o.Tur != JsonTur.Nesne ? null : new SiralamaSatiri
         {
-            Sira = o["s"].Tam(), Puan = o["kp"].Tam(), Kademe = o["kn"].Tam(), Mac = o["mac"].Tam(), Kd = o["kd"].Sayi(), GalibiyetOrani = o["win"].Sayi(), Mod = o["md"].Metin(), Kisi = OyuncuOzet.Coz(o)
+            Sira = o["s"].Tam(), Puan = o["kp"].Tam(), Kademe = o["kn"].Tam(), Mac = o["mac"].Tam(), Kd = o["kd"].Sayi(), Galibiyet = o["win"].Tam(), Gizli = !o["kd"].Var, Mod = o["md"].Metin(), Kisi = OyuncuOzet.Coz(o)
         };
     }
 

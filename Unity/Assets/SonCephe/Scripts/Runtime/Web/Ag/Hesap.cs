@@ -27,7 +27,9 @@ namespace SonCephe.Web.Ag
     public sealed class HesapBilgi
     {
         public string Ad = "", Gid = "", OyuncuId = "", Ulke = "";
-        public bool OzelKarakter, KurtarmaVar, Ozel, Yonetici, Yetkili, YeniHesap;
+        /// <summary>Hesaba tanımlı kişisel karakterin kimliği; yoksa boş.</summary>
+        public string OzelKarakter = "";
+        public bool KurtarmaVar, Ozel, Yonetici, Yetkili, YeniHesap;
         /// <summary>Rütbe sezonu numarası.</summary>
         public int Sezon;
     }
@@ -178,7 +180,7 @@ namespace SonCephe.Web.Ag
             if (!a.Var) return;
             b.Ad = a["ad"].Metin(b.Ad);
             b.Gid = a["id"].Metin(b.Gid);
-            b.OzelKarakter = a["ozelKar"].Evet;
+            if (a["ozelKar"].Geldi) b.OzelKarakter = a["ozelKar"].Metin();
             if (a["kurtarma"].Geldi) b.KurtarmaVar = a["kurtarma"].Evet;
             if (a["prof"].Var) Profil.SunucudanAl(a["prof"]);
         }
