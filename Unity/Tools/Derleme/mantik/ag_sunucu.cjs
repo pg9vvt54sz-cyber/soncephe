@@ -29,6 +29,8 @@ const IS = {
   koy: (q, { m, u }) => { const y = q.y == null ? m.H.zemin(q.x, q.z, (m.H.taban ? m.H.taban(q.x, q.z) : 0) + .4) : q.y; if (u.vh >= 0) m.aracIn(u); Object.assign(u, { x: q.x, y, z: q.z, ix: q.x, iz: q.z, hak: 1, yHak: undefined, hava: 0, sipT: null, hvY: null, durum: 3 }); if (u.dx != null) { u.dx = q.x; u.dz = q.z; } u.gec.length = 0; u.cmX = undefined; m.yolla(u, { k: 'duz', x: Math.round(q.x * 100) / 100, y: Math.round(y * 100) / 100, z: Math.round(q.z * 100) / 100 }); return { x: q.x, y, z: q.z }; },
   ayar: (q, { m, u }) => { for (const k of ['hp', 'zirh', 'kask', 'dn', 'al', 'enT', 'can55', 'silahli', 'uzun']) if (q[k] != null) u[k] = q[k]; if (q.kor != null) { u.kor = m.t + q.kor; u.korT = m.t + q.kor; } if (q.esya) Object.assign(u.esya, q.esya); if (q.elde) for (const e of q.elde) u.elde.set(e, 1); if (q.canlandir) { u.dn = 0; u.kal = 0; u.bayiltan = null; u.kaldiran = null; u.kurtaran = null; u.hp = 100; } m.can(u); return { ok: 1 }; },
   arac: (q, { m }) => ({ L: m.arac.map(arac) }),
+  // haritadaki bütün eşyalar (yerde duranlar; alınanların yalnız numarası)
+  yagma: (q, { m }) => ({ L: [...m.ganimet.values()].filter(l => l.id[0] === 'g').map(l => ({ id: l.id, t: l.kind, x: l.x, y: l.y, z: l.z, n: l.n })), al: [...m.alinan] }),
   aracAyar: (q, { m }) => { const a = m.arac[q.a]; for (const k of ['can', 'yakit', 'mg', 'top']) if (q[k] != null) a[k] = q[k]; if (q.x != null) { a.x = q.x; a.z = q.z; a.y = q.y ?? m.H.yer(q.x, q.z); a.yaw = q.yaw ?? a.yaw; a.hiz = 0; a.no++; } return arac(a); },
   yer: (q, { m }) => ({ y: q.L.map(([x, z, y]) => y3(m.H.zemin(x, z, y == null ? (m.H.taban ? m.H.taban(x, z) : 0) + .4 : y))) }),
   taban: (q, { m }) => ({ y: q.L.map(([x, z]) => m.H.taban ? y3(m.H.taban(x, z)) : 0) }),
