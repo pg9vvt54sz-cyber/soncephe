@@ -1,0 +1,19 @@
+// Desenler: ortak desen dokuları, vitrin parçaları, ölüm kutuları, öldürme sahneleri, efekt biçimleri, heykel, bombalar → Art/Web/Desen (ve Silah/, Esya/)
+import fs from 'fs';
+import { oyunAc } from './tarayici.mjs';
+import { bagla, sayac, yaz, png, kaynakOzet, guncelMi, isBitti } from './yaz.mjs';
+const { p, kapat } = await oyunAc({}), KOD = ['sayfa/silah.js', 'sayfa/desen.js'], DSJ = ['desen.js', 'desen2.js', 'desen50.js', 'efekt50veri.js'];
+const { ds, ef } = await p.evaluate(async () => ({ ds: Object.getOwnPropertyNames((await import('/desen.js')).DESEN), ef: Object.keys((await import('/efekt50veri.js')).EFEKT) }));
+// oyunda olmayan araçların (Mavi Hiper, Kutup/Kızıl Tank, Spor Taksi, Uaz görünümleri) sandıkları aktarılmaz
+const AR = JSON.parse(fs.readFileSync((process.env.SC_HEDEF || '../../Assets/SonCephe/Art/Web') + '/Veri/araclar.json')).araclar, efVar = a => !a.startsWith('a.') || !!AR[a.slice(2)];
+const IS = [...[...ds, ...ef.filter(a => efVar(a) && !ds.includes(a))].map(a => ['doku/' + a, DSJ, `doku('${a}')`]), ...['M416.1', 'AKM.5', 'M416.5'].map(a => ['ek/' + a, ['desenek50.js'], `vitrinParca('${a}', D)`]), ['m416_kelebek', ['rpmodel.js', 'img/rp/m416_kelebek.bin', 'img/rp/m416_kelebek.webp', 'img/rp/m416_sarjor.bin'], 'kelebekSilah(D)'], ['sandik_kelebek', ['rpmodel.js', 'img/rp/sandik_kelebek.bin'], 'kelebekSandik(D)'],
+  ...ef.filter(efVar).map(a => ['kutu/' + a, ['kutu50.js', 'efekt50.js', 'efekt50veri.js', 'desenek50.js'], `kutuModel('${a}', D)`]), ...['M416.1', 'AKM.5', 'M416.5'].map(a => ['vitrin/' + a, ['vitrin50.js', 'desenek50.js'], `vitrin('${a}', D)`]), ['atlas', ['efekt50.js', 'efekt50veri.js'], null], ['sinir', [...DSJ, 'kavrama.js'], null], ['heykel', ['heykel.js'], 'heykel(D)'], ['bomba', ['mj/ElBombasi.glb', 'desen.js'], 'bomba(0, D)'], ['sis', ['sis.js', 'desen.js'], 'bomba(1, D)'], ['kelebek', ['img/rp/kelebek.webp', 'kelebek.js'], null]];
+const yap = IS.map(([a, w, k]) => ['desen/' + a, kaynakOzet(w, KOD), k]).filter(([a, o]) => !guncelMi(a, o)); if (!yap.length) { console.log('desen: hepsi güncel'); await kapat(); process.exit(0); }
+const D = await bagla(p); await p.exposeFunction('scPng', (ad, w, h, d) => { yaz(ad, png(w, h, Buffer.from(d, 'base64'))); D.push(ad); });
+await p.evaluate(async () => { await __scL.loadSet([...Object.keys(__scL.GUNS), 'Bicak', 'ElBombasi', 'Can'], 'x', () => {}); window.SM = await import('/__aktar/desen.js'); await SM.hazirlik(); const M = await import('/__aktar/dok.js'); window.DK = new M.Dokucu(); });
+let hata = 0; for (const [ad, oz, k] of yap) { const n0 = D.length; try {
+  if (ad === 'desen/atlas') { yaz('Veri/efekt_atlas.json', JSON.stringify(await p.evaluate(() => SM.atlas()))); D.push('Veri/efekt_atlas.json'); console.log('atlas'); }
+  else if (ad === 'desen/sinir') { const r = await p.evaluate(() => SM.sinir()); yaz('Veri/desen_sinir.json', JSON.stringify(r, null, 1)); D.push('Veri/desen_sinir.json'); console.log(JSON.stringify(r).slice(0, 400)); }
+  else if (ad === 'desen/kelebek') { const r = await p.evaluate(async () => { const i = new Image(); i.src = 'img/rp/kelebek.webp'; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const u = x.getImageData(0, 0, c.width, c.height).data; let s = ''; for (let j = 0; j < u.length; j += 32768) s += String.fromCharCode.apply(null, u.subarray(j, j + 32768)); await scPng('Desen/Kelebek.png', c.width, c.height, btoa(s)); return [c.width, c.height]; }); console.log('kelebek', r.join('×')); }
+  else console.log(await p.evaluate(`(async () => { const D = DK; return SM.${k}; })()`)); isBitti(ad, oz, D.slice(n0)); } catch (e) { hata++; console.log('HATA', ad, String(e.message).slice(0, 300)); } }
+await kapat(); console.log(JSON.stringify({ yeni: sayac.yeni, degisen: sayac.degisen, ayni: sayac.ayni, hata }));

@@ -1,0 +1,1329 @@
+{
+ "is": {
+  "desen/doku/karbon": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/karbon.png"
+   ]
+  },
+  "desen/doku/orman": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/orman.png"
+   ]
+  },
+  "desen/doku/bayrak": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/bayrak.png"
+   ]
+  },
+  "desen/doku/col": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/col.png"
+   ]
+  },
+  "desen/doku/gece": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/gece.png"
+   ]
+  },
+  "desen/doku/neon": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/neon.png"
+   ]
+  },
+  "desen/doku/yildirim": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/yildirim.png"
+   ]
+  },
+  "desen/doku/fatih": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/fatih.png"
+   ]
+  },
+  "desen/doku/buz": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/buz.png"
+   ]
+  },
+  "desen/doku/alev": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/alev.png"
+   ]
+  },
+  "desen/doku/ejder": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/ejder.png"
+   ]
+  },
+  "desen/doku/damask": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/damask.png"
+   ]
+  },
+  "desen/doku/pembe": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/pembe.png"
+   ]
+  },
+  "desen/doku/safak": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/safak.png"
+   ]
+  },
+  "desen/doku/kaplan": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/kaplan.png"
+   ]
+  },
+  "desen/doku/gumus": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/gumus.png"
+   ]
+  },
+  "desen/doku/zumrut": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/zumrut.png"
+   ]
+  },
+  "desen/doku/okyanus": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/okyanus.png"
+   ]
+  },
+  "desen/doku/zehir": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/zehir.png"
+   ]
+  },
+  "desen/doku/cini": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/cini.png"
+   ]
+  },
+  "desen/doku/kiraz": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/kiraz.png"
+   ]
+  },
+  "desen/doku/yakut": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/yakut.png"
+   ]
+  },
+  "desen/doku/kuzey": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/kuzey.png"
+   ]
+  },
+  "desen/doku/mermer": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/mermer.png"
+   ]
+  },
+  "desen/doku/galaksi": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/galaksi.png"
+   ]
+  },
+  "desen/doku/lav": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/lav.png"
+   ]
+  },
+  "desen/doku/anka": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/anka.png"
+   ]
+  },
+  "desen/doku/M416.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M416.1.png"
+   ]
+  },
+  "desen/doku/M416.5": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M416.5.png"
+   ]
+  },
+  "desen/doku/M416.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M416.2.png"
+   ]
+  },
+  "desen/doku/M416.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M416.3.png"
+   ]
+  },
+  "desen/doku/M416.4": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M416.4.png"
+   ]
+  },
+  "desen/doku/AKM.5": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AKM.5.png"
+   ]
+  },
+  "desen/doku/AKM.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AKM.1.png"
+   ]
+  },
+  "desen/doku/AKM.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AKM.2.png"
+   ]
+  },
+  "desen/doku/AKM.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AKM.3.png"
+   ]
+  },
+  "desen/doku/AKM.4": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AKM.4.png"
+   ]
+  },
+  "desen/doku/M16.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M16.1.png"
+   ]
+  },
+  "desen/doku/M16.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M16.2.png"
+   ]
+  },
+  "desen/doku/M16.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M16.3.png"
+   ]
+  },
+  "desen/doku/Groza.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Groza.1.png"
+   ]
+  },
+  "desen/doku/Groza.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Groza.2.png"
+   ]
+  },
+  "desen/doku/Groza.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Groza.3.png"
+   ]
+  },
+  "desen/doku/AUG.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AUG.1.png"
+   ]
+  },
+  "desen/doku/AUG.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AUG.2.png"
+   ]
+  },
+  "desen/doku/AUG.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AUG.3.png"
+   ]
+  },
+  "desen/doku/M249.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M249.1.png"
+   ]
+  },
+  "desen/doku/M249.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M249.2.png"
+   ]
+  },
+  "desen/doku/M249.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M249.3.png"
+   ]
+  },
+  "desen/doku/Kar98.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Kar98.1.png"
+   ]
+  },
+  "desen/doku/Kar98.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Kar98.2.png"
+   ]
+  },
+  "desen/doku/Kar98.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Kar98.3.png"
+   ]
+  },
+  "desen/doku/M24.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M24.1.png"
+   ]
+  },
+  "desen/doku/M24.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M24.2.png"
+   ]
+  },
+  "desen/doku/M24.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M24.3.png"
+   ]
+  },
+  "desen/doku/AWM.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AWM.1.png"
+   ]
+  },
+  "desen/doku/AWM.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AWM.2.png"
+   ]
+  },
+  "desen/doku/AWM.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AWM.3.png"
+   ]
+  },
+  "desen/doku/AWM.4": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AWM.4.png"
+   ]
+  },
+  "desen/doku/Uzi.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Uzi.1.png"
+   ]
+  },
+  "desen/doku/Uzi.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Uzi.2.png"
+   ]
+  },
+  "desen/doku/Uzi.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Uzi.3.png"
+   ]
+  },
+  "desen/doku/UMP.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/UMP.1.png"
+   ]
+  },
+  "desen/doku/UMP.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/UMP.2.png"
+   ]
+  },
+  "desen/doku/UMP.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/UMP.3.png"
+   ]
+  },
+  "desen/doku/R870.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/R870.1.png"
+   ]
+  },
+  "desen/doku/R870.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/R870.2.png"
+   ]
+  },
+  "desen/doku/R870.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/R870.3.png"
+   ]
+  },
+  "desen/doku/M1911.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M1911.1.png"
+   ]
+  },
+  "desen/doku/M1911.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M1911.2.png"
+   ]
+  },
+  "desen/doku/M1911.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M1911.3.png"
+   ]
+  },
+  "desen/doku/Bicak.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bicak.1.png"
+   ]
+  },
+  "desen/doku/Bicak.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bicak.2.png"
+   ]
+  },
+  "desen/doku/Bicak.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bicak.3.png"
+   ]
+  },
+  "desen/doku/Bicak.4": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bicak.4.png"
+   ]
+  },
+  "desen/doku/Bicak.5": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bicak.5.png"
+   ]
+  },
+  "desen/doku/Bicak.6": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bicak.6.png"
+   ]
+  },
+  "desen/doku/Bomba.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bomba.1.png"
+   ]
+  },
+  "desen/doku/Bomba.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bomba.2.png"
+   ]
+  },
+  "desen/doku/Bomba.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bomba.3.png"
+   ]
+  },
+  "desen/doku/Bomba.4": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bomba.4.png"
+   ]
+  },
+  "desen/doku/Bomba.5": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Bomba.5.png"
+   ]
+  },
+  "desen/doku/Sis.1": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Sis.1.png"
+   ]
+  },
+  "desen/doku/Sis.2": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Sis.2.png"
+   ]
+  },
+  "desen/doku/Sis.3": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Sis.3.png"
+   ]
+  },
+  "desen/doku/Sis.4": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Sis.4.png"
+   ]
+  },
+  "desen/doku/Sis.5": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/Sis.5.png"
+   ]
+  },
+  "desen/doku/M416.6": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/M416.6.png"
+   ]
+  },
+  "desen/doku/AKM.6": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/AKM.6.png"
+   ]
+  },
+  "desen/doku/kiz": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/kiz.png"
+   ]
+  },
+  "desen/ek/M416.1": {
+   "o": "3d6129483d038476",
+   "c": [
+    "Desen/Ek_M416_1.glb"
+   ]
+  },
+  "desen/ek/AKM.5": {
+   "o": "3d6129483d038476",
+   "c": [
+    "Desen/Ek_AKM_5.glb"
+   ]
+  },
+  "desen/ek/M416.5": {
+   "o": "3d6129483d038476",
+   "c": [
+    "Desen/Ek_M416_5.glb"
+   ]
+  },
+  "desen/m416_kelebek": {
+   "o": "cc7fb3aa676a56db",
+   "c": [
+    "Desen/Silah_M416_6.glb",
+    "Dokular/39ec496c91e2cc2f_Renk.jpg"
+   ]
+  },
+  "desen/sandik_kelebek": {
+   "o": "5a5dfbb10b1fdc29",
+   "c": [
+    "Desen/Kutu_kelebek.glb",
+    "Dokular/825963badff9fa0c_Renk.jpg"
+   ]
+  },
+  "desen/kutu/M416.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M416_1.glb"
+   ]
+  },
+  "desen/kutu/M416.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M416_2.glb"
+   ]
+  },
+  "desen/kutu/M416.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M416_3.glb"
+   ]
+  },
+  "desen/kutu/M416.4": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M416_4.glb"
+   ]
+  },
+  "desen/kutu/M416.5": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M416_5.glb"
+   ]
+  },
+  "desen/kutu/AKM.5": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AKM_5.glb"
+   ]
+  },
+  "desen/kutu/AKM.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AKM_1.glb"
+   ]
+  },
+  "desen/kutu/AKM.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AKM_2.glb"
+   ]
+  },
+  "desen/kutu/AKM.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AKM_3.glb"
+   ]
+  },
+  "desen/kutu/AKM.4": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AKM_4.glb"
+   ]
+  },
+  "desen/kutu/M16.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M16_1.glb"
+   ]
+  },
+  "desen/kutu/M16.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M16_2.glb"
+   ]
+  },
+  "desen/kutu/M16.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M16_3.glb"
+   ]
+  },
+  "desen/kutu/Groza.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Groza_1.glb"
+   ]
+  },
+  "desen/kutu/Groza.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Groza_2.glb"
+   ]
+  },
+  "desen/kutu/Groza.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Groza_3.glb"
+   ]
+  },
+  "desen/kutu/AUG.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AUG_1.glb"
+   ]
+  },
+  "desen/kutu/AUG.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AUG_2.glb"
+   ]
+  },
+  "desen/kutu/AUG.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AUG_3.glb"
+   ]
+  },
+  "desen/kutu/M249.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M249_1.glb"
+   ]
+  },
+  "desen/kutu/M249.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M249_2.glb"
+   ]
+  },
+  "desen/kutu/M249.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M249_3.glb"
+   ]
+  },
+  "desen/kutu/Kar98.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Kar98_1.glb"
+   ]
+  },
+  "desen/kutu/Kar98.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Kar98_2.glb"
+   ]
+  },
+  "desen/kutu/Kar98.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Kar98_3.glb"
+   ]
+  },
+  "desen/kutu/M24.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M24_1.glb"
+   ]
+  },
+  "desen/kutu/M24.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M24_2.glb"
+   ]
+  },
+  "desen/kutu/M24.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M24_3.glb"
+   ]
+  },
+  "desen/kutu/AWM.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AWM_1.glb"
+   ]
+  },
+  "desen/kutu/AWM.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AWM_2.glb"
+   ]
+  },
+  "desen/kutu/AWM.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AWM_3.glb"
+   ]
+  },
+  "desen/kutu/AWM.4": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_AWM_4.glb"
+   ]
+  },
+  "desen/kutu/Uzi.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Uzi_1.glb"
+   ]
+  },
+  "desen/kutu/Uzi.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Uzi_2.glb"
+   ]
+  },
+  "desen/kutu/UMP.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_UMP_1.glb"
+   ]
+  },
+  "desen/kutu/UMP.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_UMP_2.glb"
+   ]
+  },
+  "desen/kutu/R870.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_R870_1.glb"
+   ]
+  },
+  "desen/kutu/R870.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_R870_2.glb"
+   ]
+  },
+  "desen/kutu/M1911.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M1911_1.glb"
+   ]
+  },
+  "desen/kutu/M1911.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M1911_2.glb"
+   ]
+  },
+  "desen/kutu/Bicak.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bicak_1.glb"
+   ]
+  },
+  "desen/kutu/Bicak.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bicak_2.glb"
+   ]
+  },
+  "desen/kutu/Bicak.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bicak_3.glb"
+   ]
+  },
+  "desen/kutu/Bicak.4": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bicak_4.glb"
+   ]
+  },
+  "desen/kutu/Bicak.5": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bicak_5.glb"
+   ]
+  },
+  "desen/kutu/Bicak.6": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bicak_6.glb"
+   ]
+  },
+  "desen/kutu/Bomba.1": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bomba_1.glb"
+   ]
+  },
+  "desen/kutu/Bomba.2": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bomba_2.glb"
+   ]
+  },
+  "desen/kutu/Bomba.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bomba_3.glb"
+   ]
+  },
+  "desen/kutu/Bomba.4": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bomba_4.glb"
+   ]
+  },
+  "desen/kutu/Bomba.5": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Bomba_5.glb"
+   ]
+  },
+  "desen/kutu/a.Toros": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_Toros.glb"
+   ]
+  },
+  "desen/kutu/a.TorosAlev": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TorosAlev.glb"
+   ]
+  },
+  "desen/kutu/a.TorosBuz": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TorosBuz.glb"
+   ]
+  },
+  "desen/kutu/a.TorosAy": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TorosAy.glb"
+   ]
+  },
+  "desen/kutu/a.TorosGalaksi": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TorosGalaksi.glb"
+   ]
+  },
+  "desen/kutu/a.UstuAcikBuz": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_UstuAcikBuz.glb"
+   ]
+  },
+  "desen/kutu/a.Uaz": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_Uaz.glb"
+   ]
+  },
+  "desen/kutu/a.UazKabak": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_UazKabak.glb"
+   ]
+  },
+  "desen/kutu/a.UazUzay": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_UazUzay.glb"
+   ]
+  },
+  "desen/kutu/a.Hatchback": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_Hatchback.glb"
+   ]
+  },
+  "desen/kutu/a.HiperAraba": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_HiperAraba.glb"
+   ]
+  },
+  "desen/kutu/a.HiperAltin": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_HiperAltin.glb"
+   ]
+  },
+  "desen/kutu/a.HiperLav": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_HiperLav.glb"
+   ]
+  },
+  "desen/kutu/a.HiperNeon": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_HiperNeon.glb"
+   ]
+  },
+  "desen/kutu/a.UstuAcikGun": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_UstuAcikGun.glb"
+   ]
+  },
+  "desen/kutu/a.PembeCabrio": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_PembeCabrio.glb"
+   ]
+  },
+  "desen/kutu/a.SporAraba": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_SporAraba.glb"
+   ]
+  },
+  "desen/kutu/a.Taksi": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_Taksi.glb"
+   ]
+  },
+  "desen/kutu/a.TaksiKlasik": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TaksiKlasik.glb"
+   ]
+  },
+  "desen/kutu/a.TaksiSpor": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_TaksiSpor.glb"
+   ]
+  },
+  "desen/kutu/a.TaksiLuks": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TaksiLuks.glb"
+   ]
+  },
+  "desen/kutu/a.Motosiklet": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_Motosiklet.glb"
+   ]
+  },
+  "desen/kutu/a.MotoSpor": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_MotoSpor.glb"
+   ]
+  },
+  "desen/kutu/a.MotoKafe": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_MotoKafe.glb"
+   ]
+  },
+  "desen/kutu/a.MotoKros": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_MotoKros.glb"
+   ]
+  },
+  "desen/kutu/a.ZirhliArac": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_ZirhliArac.glb"
+   ]
+  },
+  "desen/kutu/a.TankCol": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_a_TankCol.glb"
+   ]
+  },
+  "desen/kutu/a.TankKutup": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_TankKutup.glb"
+   ]
+  },
+  "desen/kutu/a.TankKizil": {
+   "o": "03373fc78cc03a0d",
+   "c": [
+    "Desen/Kutu_a_TankKizil.glb"
+   ]
+  },
+  "desen/kutu/karbon": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_karbon.glb"
+   ]
+  },
+  "desen/kutu/orman": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_orman.glb"
+   ]
+  },
+  "desen/kutu/bayrak": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_bayrak.glb"
+   ]
+  },
+  "desen/kutu/col": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_col.glb"
+   ]
+  },
+  "desen/kutu/gece": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_gece.glb"
+   ]
+  },
+  "desen/kutu/neon": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_neon.glb"
+   ]
+  },
+  "desen/kutu/yildirim": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_yildirim.glb"
+   ]
+  },
+  "desen/kutu/fatih": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_fatih.glb"
+   ]
+  },
+  "desen/kutu/buz": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_buz.glb"
+   ]
+  },
+  "desen/kutu/alev": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_alev.glb"
+   ]
+  },
+  "desen/kutu/ejder": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_ejder.glb"
+   ]
+  },
+  "desen/kutu/damask": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_damask.glb"
+   ]
+  },
+  "desen/kutu/pembe": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_pembe.glb"
+   ]
+  },
+  "desen/kutu/safak": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_safak.glb"
+   ]
+  },
+  "desen/kutu/kaplan": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_kaplan.glb"
+   ]
+  },
+  "desen/kutu/gumus": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_gumus.glb"
+   ]
+  },
+  "desen/kutu/zumrut": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_zumrut.glb"
+   ]
+  },
+  "desen/kutu/okyanus": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_okyanus.glb"
+   ]
+  },
+  "desen/kutu/zehir": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_zehir.glb"
+   ]
+  },
+  "desen/kutu/cini": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_cini.glb"
+   ]
+  },
+  "desen/kutu/kiraz": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_kiraz.glb"
+   ]
+  },
+  "desen/kutu/yakut": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_yakut.glb"
+   ]
+  },
+  "desen/kutu/kuzey": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_kuzey.glb"
+   ]
+  },
+  "desen/kutu/mermer": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_mermer.glb"
+   ]
+  },
+  "desen/kutu/galaksi": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_galaksi.glb"
+   ]
+  },
+  "desen/kutu/lav": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_lav.glb"
+   ]
+  },
+  "desen/kutu/anka": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_anka.glb"
+   ]
+  },
+  "desen/kutu/altin": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_altin.glb"
+   ]
+  },
+  "desen/kutu/Uzi.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_Uzi_3.glb"
+   ]
+  },
+  "desen/kutu/UMP.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_UMP_3.glb"
+   ]
+  },
+  "desen/kutu/R870.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_R870_3.glb"
+   ]
+  },
+  "desen/kutu/M1911.3": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M1911_3.glb"
+   ]
+  },
+  "desen/kutu/M416.6": {
+   "o": "fc2828478cf17a9b",
+   "c": [
+    "Desen/Kutu_M416_6.glb"
+   ]
+  },
+  "desen/vitrin/M416.1": {
+   "o": "004e407ae302b628",
+   "c": [
+    "Desen/Vitrin_M416_1.glb",
+    "Desen/Vitrin_M416_1_Oynatim.bytes"
+   ]
+  },
+  "desen/vitrin/AKM.5": {
+   "o": "004e407ae302b628",
+   "c": [
+    "Desen/Vitrin_AKM_5.glb",
+    "Desen/Vitrin_AKM_5_Oynatim.bytes"
+   ]
+  },
+  "desen/vitrin/M416.5": {
+   "o": "004e407ae302b628",
+   "c": [
+    "Desen/Vitrin_M416_5.glb",
+    "Desen/Vitrin_M416_5_Oynatim.bytes"
+   ]
+  },
+  "desen/atlas": {
+   "o": "e8446762e4931d0e",
+   "c": [
+    "Desen/Efekt_Atlas0.png",
+    "Desen/Efekt_Atlas1.png",
+    "Desen/Efekt_Atlas2.png",
+    "Desen/Efekt_Atlas3.png",
+    "Veri/efekt_atlas.json"
+   ]
+  },
+  "desen/sinir": {
+   "o": "e65c4ae9fe389810",
+   "c": [
+    "Veri/desen_sinir.json"
+   ]
+  },
+  "desen/heykel": {
+   "o": "921d53dd378920cc",
+   "c": [
+    "Esya/Heykel.glb"
+   ]
+  },
+  "desen/bomba": {
+   "o": "b25c0183265d5014",
+   "c": [
+    "Dokular/578067e23f3bec91_Normal.jpg",
+    "Dokular/986791143dcb2d2e_Renk.jpg",
+    "Silah/ElBombasi.glb"
+   ]
+  },
+  "desen/sis": {
+   "o": "0fbf3cd2c8334591",
+   "c": [
+    "Silah/SisBombasi.glb"
+   ]
+  },
+  "desen/kelebek": {
+   "o": "9766d66a611aad31",
+   "c": [
+    "Desen/Kelebek.png"
+   ]
+  },
+  "desen/doku/a.Toros": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/a.Toros.png"
+   ]
+  },
+  "desen/doku/a.TorosAlev": {
+   "o": "59aedf34c2ef9a36",
+   "c": [
+    "Desen/a.TorosAlev.png"
+   ]
+  }
+ }
+}
