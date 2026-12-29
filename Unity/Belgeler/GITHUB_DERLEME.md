@@ -68,15 +68,15 @@ Unity çalışanının 2017 tarihli [forum yanıtı](https://discussions.unity.c
 ### Dosyalar
 - `Tools/Derleme/xcode_aktar.py`: `deneme`, `yukle`, `coz`, `indir`. Kopan yükleme kaldığı bayttan sürer, 120 sn veri akmazsa yeniden bağlanır.
 - `Tools/Derleme/xcode_on_denetim.sh`: Unity başlamadan anahtarı ve yüklemeyi küçük bir dosyayla dener; olmuyorsa Mac dakikası harcanmadan durur.
-- `Scripts/Editor/SCXcodeAktar.cs`: `PostExport`. Yalnız iOS'ta çalışır. Yükleme bitince yapıyı bilerek durdurur (**kırmızı görünür, beklenen sonuç**); geçerli bir profil olursa `SC_IMZALA=1` ile Xcode aşaması da sürer.
+- `Scripts/Editor/SCXcodeAktar.cs`: Unity Xcode projesini yazınca **kendiliğinden** çalışır (`IPostprocessBuildWithReport`); panel alanı gerekmez. Yalnız iOS'ta ve yalnız Unity Cloud'da. Eksik değişken varsa `SCBulut.OnExport` ilk adımında adını yazıp durur. Yükleme bitince yapıyı bilerek durdurur (**kırmızı görünür, beklenen sonuç**); geçerli bir profil olursa `SC_IMZALA=1` ile Xcode aşaması da sürer.
 - `.github/workflows/unity-xcode-ipa.yml`: yalnız elle. ZIP'i indirir, standart Mac'te `ipa_olustur.sh` ile imzasız derler, `SonCephe_imzasiz_ipa` artifact'ını verir. Düğmesi görünsün diye aynısı `main` dalında da durur (kullanıcı izniyle yalnız bu dosya); burada değişirse oradaki de güncellenmeli, bunun için yeniden izin istenir.
 
 ### Unity Cloud: yalnız iOS yapılandırması
 | Alan | Değer |
 |---|---|
-| Pre-Build Script | `Unity/Tools/Derleme/xcode_on_denetim.sh` |
+| Pre-Build Script (isteğe bağlı) | `Unity/Tools/Derleme/xcode_on_denetim.sh`; hatası yapıyı düşürsün diye varsa "fails build" kutusu açılır. Boşsa aynı denetim proje içe aktarıldıktan sonra yapılır |
 | Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (değişmez) |
-| Post-export method | `SonCephe.EditorTools.SCXcodeAktar.PostExport` |
+| Post-export method (isteğe bağlı) | `SonCephe.EditorTools.SCXcodeAktar.PostExport`; doluysa ikinci kez yüklemez |
 | Environment variables | `SC_UNITY_KEY_ID`, `SC_UNITY_KEY_SECRET`, `SC_GITHUB_TOKEN`, `SC_ZIP_PAROLA` |
 
 Anahtar: Unity Dashboard → Administration → Service Accounts → yeni hesap → Create key; Manage project roles → Automation → "Automation User". Sohbete ve depoya yazılmaz.
@@ -89,8 +89,11 @@ ZIP yüklenince `xcode_aktar.py`, GitHub'daki "Xcode projesinden IPA" işini `wo
 - Ön denetim, GitHub'da küçük bir "Bağlantı denemesi" çalıştırıp sonucunu bekler (en çok 2 dk). Anahtar ya da parola yanlışsa derleme başlamadan durur.
 - ZIP yüklendikten sonra GitHub başlatılamazsa bağlantı yalnız Unity'nin özel günlüğüne yazılır ve iş elle başlatılabilir. GitHub'ın Unity anahtarıyla indirmesi (`UNITY_KEY_ID`, `UNITY_KEY_SECRET`, `UNITY_PROJECT_GUID`) isteğe bağlı yedektir.
 
+### iOS #4 neden imzalamaya geçti (29.12.2026)
+O yapıda `PostExport` çalışmadı. Kanıt: çalışsaydı `SC_IMZALA=1` olmadıkça her durumda hata verip dururdu; GitHub'da da Unity'den gelen ne deneme ne IPA işi var. Aktarım yalnız paneldeki alana bağlıydı ve atlandığında uyarı vermiyordu (tasarım hatası). Alanın neden etkin olmadığı (boş, kaydedilmemiş ya da eski commit) günlük görülmeden **kesin değil**. Düzeltme: yukarıdaki kendiliğinden çalışan kanca ve ön denetim. Durdurma artık `BuildFailedException` ile.
+
 ### Maliyet: ücretsiz sınır AŞILMAMALI
 Unity destek [yazısı](https://support.unity.com/hc/en-us/articles/56054026379540-Build-Automation-blocked-after-exceeding-Free-plan-build-minutes-in-a-previous-month): ücretsiz planda 100 Mac ya da 200 Windows dakikası aşılırsa Build Automation **ertesi ay da kapalı kalır**, ancak ödeme yöntemi eklenince açılır. Yazı Android'i ayırmıyor; o da kapanabilir. Her derlemeden önce Manage organization → Usage allowance bakılır.
 
 ### Test durumu
-Belgeye göre yazılmış sahte sunucuyla 5 senaryo geçti: normal, kopan/donan bağlantı, yanlış anahtar, yetkisiz hesap, dosya sınırı. İnen içerik, çalıştırma izinleri ve bağlar aynı. C# 70/70 temiz. Otomatik başlatma sahte GitHub'la 8 senaryoda denendi (iş akışının kendi adımlarıyla): başarılı, farklı parola, geçersiz ve yetkisiz anahtar, kimlik dönmeyen yanıt, sonradan reddedilme, kısa parola, yarım ayar; gizli değer günlüklere çıkmadı. **Gerçek Unity Cloud'da ve GitHub Mac'inde çalıştırılmadı.** Bilinmeyenler: "Automation User" rolünün yüklemeye yetip yetmediği, bağlantının geçerlilik süresi, gerçek projenin GitHub'daki Xcode ile derlenmesi.
+Belgeye göre yazılmış sahte sunucuyla 5 senaryo geçti: normal, kopan/donan bağlantı, yanlış anahtar, yetkisiz hesap, dosya sınırı. İnen içerik, çalıştırma izinleri ve bağlar aynı. C# 70/70 temiz. Otomatik başlatma sahte GitHub'la 8 senaryoda denendi (iş akışının kendi adımlarıyla): başarılı, farklı parola, geçersiz ve yetkisiz anahtar, kimlik dönmeyen yanıt, sonradan reddedilme, kısa parola, yarım ayar; gizli değer günlüklere çıkmadı. `SCXcodeAktar.cs` Unity sınıflarının taklitleriyle gerçekten çalıştırıldı, 7 senaryo doğru: panel alanı boş/dolu, eksik değişkenler, Android, `SC_IMZALA=1`, bulut dışı, ön betik geçmiş. **Gerçek Unity Cloud'da ve GitHub Mac'inde çalıştırılmadı.** Bilinmeyenler: "Automation User" rolünün yüklemeye yetip yetmediği, bağlantının geçerlilik süresi, gerçek projenin GitHub'daki Xcode ile derlenmesi.

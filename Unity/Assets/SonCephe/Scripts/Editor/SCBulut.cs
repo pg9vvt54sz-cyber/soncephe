@@ -34,6 +34,7 @@ namespace SonCephe.EditorTools
         /// <summary>Unity Build Automation, paketi kendisi derlemeden önce çağırır.</summary>
         public static void OnExport()
         {
+            SCXcodeAktar.OnDenetim();   // yalnız iOS: anahtar eksikse sahne üretimine dakika harcanmaz
             Hazirla(true);
             if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android) SCPerformansKurulumu.AndroidPaket(EditorUserBuildSettings.buildAppBundle);
         }

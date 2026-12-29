@@ -33,6 +33,7 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 | Android #5, 29.12.2026, elle başlatıldı | **Başarılı** (kullanıcı bildirdi; günlük ve hangi commit olduğu buradan görülemiyor) |
 | iOS #1, elle başlatıldı | Başarısız: `HaritaCamlari.cs(20,343)` CS0234 `Unity.Mathematics`. Unity Cloud ücretsiz Apple hesabının imza dosyalarıyla yapılandırmayı başlattı; imzalama adımına gelinmedi |
 | iOS #2, elle başlatıldı | Başarısız: imza profili "Xcode managed", Unity Cloud kabul etmiyor. C# hatası bildirilmedi. Yeni yol: Xcode projesi ZIP → GitHub Mac (`GITHUB_DERLEME.md`, "GEÇERLİ YOL") |
+| iOS #4, elle başlatıldı | Başarısız: yine imzada. Unity aşaması bitti (kullanıcı bildirdi), Xcode ZIP aktarımı çalışmadı; nedeni ve düzeltmesi `GITHUB_DERLEME.md` → "iOS #4". #3'ün sonucu bildirilmedi |
 
 ## iOS #1'in nedeni ve düzeltmeler
 | Sorun | Neden | Düzeltme |

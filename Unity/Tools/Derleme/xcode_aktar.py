@@ -11,7 +11,7 @@ Gizli değerler DEPOYA ve GÜNLÜĞE YAZILMAZ; Unity Build Automation'ın iOS ya
   SC_UNITY_KEY_ID, SC_UNITY_KEY_SECRET   Unity hizmet hesabı ("Automation User")
   SC_GITHUB_TOKEN                        yalnız bu depoda, yalnız "Actions: Read and write" yetkili GitHub anahtarı
   SC_ZIP_PAROLA                          bağlantıyı şifreler; aynısı GitHub'da SC_ZIP_PAROLA adlı gizli değerdir
-Son ikisi yoksa iş elle başlatılır ve bağlantı Unity günlüğüne yazılır.
+Son ikisi olmadan (elle başlatma, bağlantı Unity günlüğünde) çalışmak için SC_ELLE=1 verilir.
 PROJECT_GUID, TARGET_ID, UCB_BUILD_NUMBER değerlerini Unity Build Automation verir. Belge: Unity/Belgeler/GITHUB_DERLEME.md
 """
 import hashlib, json, os, re, secrets, shutil, subprocess, sys, tempfile, time
@@ -238,6 +238,10 @@ def github_dene():
 
 
 def deneme():
+    eksik = [k for k in ('SC_UNITY_KEY_ID', 'SC_UNITY_KEY_SECRET') + (() if os.environ.get('SC_ELLE') == '1' else ('SC_GITHUB_TOKEN', 'SC_ZIP_PAROLA'))
+             if not os.environ.get(k, '').strip()]
+    if eksik:
+        raise Hata('Unity Cloud → iOS yapılandırması → Advanced settings → Environment variables bölümünde eksik: ' + ', '.join(eksik))
     oto = otomatik()
     org, kok = yapi_yolu()
     yaz('Anahtar kabul edildi.')
@@ -249,7 +253,7 @@ def deneme():
         y = os.path.join(t, 'deneme.txt')
         with open(y, 'w') as f:
             f.write('Yükleme denemesi\n')
-        yukle(kok, 'yukleme_denemesi', 'deneme.txt', y)
+        yukle(kok, 'yukleme_denemesi_' + secrets.token_hex(3), 'deneme.txt', y)
     if oto:
         github_dene()
     else:
