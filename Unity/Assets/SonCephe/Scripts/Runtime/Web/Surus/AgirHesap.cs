@@ -7,7 +7,7 @@ namespace SonCephe.Web.Surus
     /// <summary>Uçan ağır mermi (kurulu56.js): t &lt; 0 iken henüz namludan çıkmamıştır; T kestirilen varış, (tx,ty,tz) düşeceği yer.</summary>
     public sealed class AgirMermi
     {
-        public int id, no; public double t, T, x0, y0, z0, vx, vy, vz, g, tx, ty, tz, perde = .94, bol = 22; public bool islik;
+        public string kimlik = ""; public double t, T, x0, y0, z0, vx, vy, vz, g, tx, ty, tz, perde = .94, bol = 22; public bool islik;
         public void Yer(double s, Nokta o) { o.x = x0 + vx * s; o.y = y0 + vy * s - g * s * s / 2; o.z = z0 + vz * s; }
     }
 

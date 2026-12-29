@@ -20,7 +20,8 @@ namespace SonCephe.Web.Surus
         public static AracYonetici Aktif { get; private set; } public const string BinEylemi = "arac_bin";
         public Mac mac { get; private set; } public OyuncuHareket oyuncu { get; private set; } public OyunDurumu durum { get; private set; } public SurusDunyasi dunya { get; private set; } public KaraSurus kara { get; private set; } public HavaSurus hava { get; private set; }
         public AracSurucu surucu { get; private set; } public AracAtesi ates { get; private set; } public AracKamera kamera { get; private set; } /// <summary>Havan ve obüs; kurulmadıysa null.</summary>
-        public AgirSilahlar agir; public readonly List<AracNesne> araclar = new List<AracNesne>(); readonly List<AracDurum> _durumlar = new List<AracDurum>();
+        public AgirSilahlar agir { get; private set; } /// <summary>Hava saldırısı ve yerden fışkıran toprak.</summary>
+        public HavaHucumuGorunum hucum { get; private set; } public readonly List<AracNesne> araclar = new List<AracNesne>(); readonly List<AracDurum> _durumlar = new List<AracDurum>();
         /// <summary>Yanında durulan, binilebilir araç; yoksa null.</summary>
         public AracNesne binilir { get; private set; } /// <summary>Şoförken "bKos"/ilk yardım düğmesi (Çatışma kolu).</summary>
         public Action iyiles; /// <summary>Çevrim dışında yerel oyuncunun hasarı (miktar, neden).</summary>
@@ -29,7 +30,7 @@ namespace SonCephe.Web.Surus
         public Action<int, bool> silahGorunsun; /// <summary>Araç kullanılamaz oldu (Eğitim, görevler).</summary>
         public event Action<AracNesne> AracBozuldu;
         public double simdi { get; private set; } internal float gostergeT; public bool Cevrimici => mac != null; public int BenNo => mac != null ? mac.Ben : 0;
-        sealed class Oturan { public int no; public HareketAnimator a; public UzakGovde u; public AracOturus o; public bool gizli; public Renderer[] r; } readonly List<Oturan> _oturan = new List<Oturan>(); readonly List<MacAraci> _ag = new List<MacAraci>(); int _sira; Action<Nokta, Nokta, double> _eskiKenar; FizikDunyasi _fizik; bool _bagli; AracOturus _kendi;
+        sealed class Oturan { public int no; public HareketAnimator a; public UzakGovde u; public AracOturus o; public bool gizli; public Renderer[] r; public string kar; public AgirEller el; } readonly List<Oturan> _oturan = new List<Oturan>(); readonly List<MacAraci> _ag = new List<MacAraci>(); int _sira; Action<Nokta, Nokta, double> _eskiKenar; FizikDunyasi _fizik; bool _bagli; AracOturus _kendi; AgirEller _kendiEl; float _haritaT;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Baslat() => Aktif = null;
 
@@ -38,7 +39,7 @@ namespace SonCephe.Web.Surus
         /// </summary>
         public static AracYonetici Kur(Mac m, OyuncuHareket o, OyunDurumu D, IHareketDunyasi d = null, IKameraDunyasi k = null)
         {
-            if (Aktif != null) Destroy(Aktif.gameObject); var g = new GameObject("AracYonetici"); var y = g.AddComponent<AracYonetici>(); Aktif = y; y.mac = m; y.oyuncu = o; y.durum = D; y._fizik = o.Fizik; y.dunya = new SurusDunyasi(d ?? o.Fizik, k ?? o.Fizik, y._durumlar); y.kara = new KaraSurus(y.dunya, y); y.hava = new HavaSurus(y.dunya, y); y.surucu = new AracSurucu(y); y.ates = new AracAtesi(y); y.kamera = new AracKamera(y); y._kendi = y.surucu.oturus; y.Bagla(); return y;
+            if (Aktif != null) Destroy(Aktif.gameObject); var g = new GameObject("AracYonetici"); var y = g.AddComponent<AracYonetici>(); Aktif = y; y.mac = m; y.oyuncu = o; y.durum = D; y._fizik = o.Fizik; y.dunya = new SurusDunyasi(d ?? o.Fizik, k ?? o.Fizik, y._durumlar); y.kara = new KaraSurus(y.dunya, y); y.hava = new HavaSurus(y.dunya, y); y.surucu = new AracSurucu(y); y.ates = new AracAtesi(y); y.kamera = new AracKamera(y); y.hucum = new HavaHucumuGorunum(y); if (m != null) y.agir = new AgirSilahlar(y); y._kendi = y.surucu.oturus; y.Bagla(); return y;
         }
         public static async System.Threading.Tasks.Task Hazirla() { await AracVeri.Yukle(); await SurusVeri.Yukle(); await Silah.TutusVeri.Yukle(); }
 
@@ -51,10 +52,10 @@ namespace SonCephe.Web.Surus
         {
             if (ReferenceEquals(Aktif, this)) Aktif = null; if (!_bagli) return; if (surucu.Aracta && oyuncu != null) surucu.Birak(); if (_fizik != null) _fizik.kenar = _eskiKenar; if (oyuncu != null && oyuncu.Kontrol != null) { if (oyuncu.Dokunmatik != null) oyuncu.Dokunmatik.ekDugme = null; oyuncu.Kontrol.Dugme -= surucu.Dugme; oyuncu.Kontrol.DugmeBirak -= surucu.DugmeBirak; }
             if (mac != null) { mac.BinmeYaniti -= surucu.Sonuc; mac.AracGorunumu -= AgGorunum; mac.AracTurbosu -= AgTurbo; mac.AracCani -= AgCan; mac.LastikPatladi -= AgLastik; mac.AracYakiti -= AgYakit; mac.AracMermiSayisi -= AgMermi; mac.TopAtesi -= ates.TopGeldi; mac.MakineliAtesi -= ates.MakineliGeldi; mac.HavaBombasi -= ates.BombaGeldi; mac.HavaBombaSayisi -= AgBomba; mac.AracPatladi -= AgPatladi; mac.AracYenilendi -= AgYeni; mac.Korna -= AgKorna; mac.AractanIndirildi -= AgIndir; mac.YerDuzeltildi -= AgDuzelt; mac.GeriDonuldu -= AgDonus; }
-            foreach (var v in araclar) if (v != null) v.Sil(); araclar.Clear(); _durumlar.Clear(); ates.Sil(); kamera.Sil(); var e = SurusEfekt.Al(); if (e != null) e.Temizle(); if (durum != null) { durum.arac.no = -1; durum.top = default; durum.taramali = default; }
+            foreach (var v in araclar) if (v != null) v.Sil(); araclar.Clear(); _durumlar.Clear(); ates.Sil(); kamera.Sil(); hucum.Sil(); if (agir != null) agir.Sil(); var e = SurusEfekt.Al(); if (e != null) e.Temizle(); if (durum != null) { durum.arac.no = -1; durum.top = default; durum.taramali = default; }
         }
         // yaya gövdesi araçların içinden geçmez (game.js collide)
-        void Kenar(Nokta p, Nokta once, double dt) { if (_eskiKenar != null) _eskiKenar(p, once, dt); if (surucu == null || !surucu.Aracta) SurusDunyasi.AraclardanCik(_durumlar, p, .35, p.y, null); }
+        void Kenar(Nokta p, Nokta once, double dt) { if (_eskiKenar != null) _eskiKenar(p, once, dt); if (surucu == null || !surucu.Aracta) { SurusDunyasi.AraclardanCik(_durumlar, p, .35, p.y, null); if (agir != null) agir.It(p); } }
 
         // ---- araç listesi
         public AracNesne Bul(int no) => no >= 0 && no < araclar.Count ? araclar[no] : null;
@@ -129,7 +130,7 @@ namespace SonCephe.Web.Surus
 
         // ---- araçta oturan başka gövdeler
         /// <summary>Uzak oyuncunun gövdesi kurulunca (Karakter/Maç kolu). Araçtayken kökünü ve kemiklerini bu sınıf yazar.</summary>
-        public void GovdeKaydet(int kisi, UzakGovde u, string karakter = "Erkek") { if (u == null || u.animator == null) return; GovdeSil(kisi); _oturan.Add(new Oturan { no = kisi, u = u, a = u.animator, o = new AracOturus(u.animator) { karakter = karakter } }); }
+        public void GovdeKaydet(int kisi, UzakGovde u, string karakter = "Erkek") { if (u == null || u.animator == null) return; GovdeSil(kisi); _oturan.Add(new Oturan { no = kisi, u = u, a = u.animator, kar = karakter, o = new AracOturus(u.animator) { karakter = karakter } }); }
         public void GovdeSil(int kisi) { for (int i = _oturan.Count - 1; i >= 0; i--) if (_oturan[i].no == kisi) { Gizle(_oturan[i], false); _oturan.RemoveAt(i); } }
         void Gizle(Oturan o, bool g) { if (o.gizli == g) return; o.gizli = g; if (o.u == null) return; if (g) o.r = o.u.GetComponentsInChildren<Renderer>(); if (o.r != null) foreach (var r in o.r) if (r != null) r.forceRenderingOff = g; }
         void Doluluk()
@@ -150,12 +151,12 @@ namespace SonCephe.Web.Surus
         bool _silah = true;
         void Update()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (!_bagli || dt <= 0f || oyuncu == null || !AracVeri.Hazir) return; simdi = Time.timeAsDouble * 1000; kara.simdi = hava.simdi = simdi; kara.cevrimici = Cevrimici; if (mac != null) AgdanKur(); Doluluk(); if (agir != null) agir.Kare(dt); surucu.Kare(dt); Uzaklar(dt); Gorunumler(dt); surucu.Oturt(dt); OturanKok(dt); ates.Kare(dt);
-            bool sg = !surucu.Aracta || _kendi.SilahGorunur; if (sg != _silah) { _silah = sg; if (silahGorunsun != null) silahGorunsun(-1, sg); } if ((gostergeT -= dt) <= 0f) { gostergeT = .1f; Gosterge(); }
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (!_bagli || dt <= 0f || oyuncu == null || !AracVeri.Hazir) return; simdi = Time.timeAsDouble * 1000; kara.simdi = hava.simdi = simdi; kara.cevrimici = Cevrimici; if (mac != null) AgdanKur(); Doluluk(); if (agir != null) agir.Kare(dt); hucum.Kare(dt); surucu.Kare(dt); Uzaklar(dt); Gorunumler(dt); surucu.Oturt(dt); OturanKok(dt); ates.Kare(dt);
+            bool sg = !surucu.Aracta || _kendi.SilahGorunur; if (sg != _silah) { _silah = sg; if (silahGorunsun != null) silahGorunsun(-1, sg); } if ((gostergeT -= dt) <= 0f) { gostergeT = .1f; Gosterge(); } if ((_haritaT -= dt) <= 0f) { _haritaT = .25f; Harita(); }
         }
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (!_bagli || dt <= 0f || oyuncu == null || surucu == null) return; if (surucu.Aracta) _kendi.Kemik(true); var g = SurusEfekt.KameraYeri; for (int i = 0; i < _oturan.Count; i++) { var o = _oturan[i]; if (o.u != null && o.o.arac != null && !o.gizli) { float u = (o.u.transform.position - g).sqrMagnitude; if (u < 14400f) o.o.Kemik(u < 1600f); } } kamera.Kare(dt); if (durum != null) ates.Gosterge(durum); if (agir != null) agir.KareSonu(dt);
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (!_bagli || dt <= 0f || oyuncu == null || surucu == null) return; if (surucu.Aracta) _kendi.Kemik(true); var g = SurusEfekt.KameraYeri; for (int i = 0; i < _oturan.Count; i++) { var o = _oturan[i]; if (o.u != null && o.o.arac != null && !o.gizli) { float u = (o.u.transform.position - g).sqrMagnitude; if (u < 14400f) o.o.Kemik(u < 1600f); } else if (o.u != null && agir != null && !agir.Bos) agir.Eller(o.no, ref o.el, o.a, o.kar, dt); } if (agir != null && !agir.Bos && !surucu.Aracta) agir.Eller(BenNo, ref _kendiEl, oyuncu.animator, _kendi.karakter, dt); kamera.Kare(dt); if (durum != null) ates.Gosterge(durum); if (agir != null) agir.KareSonu(dt);
         }
 
         void Uzaklar(float dt)
@@ -183,12 +184,22 @@ namespace SonCephe.Web.Surus
         // ---- gösterge ve eylem
         void Gosterge()
         {
-            var p = oyuncu.Govde; binilir = !surucu.Aracta && p.yasiyor && !p.yarali && oyuncu.Mantik.hal == HareketHali.Yer && (agir == null || !agir.Var) ? Yakin(p.pos) : null; var D = durum; if (D == null) return; int e = -1; for (int i = 0; i < D.eylemler.Count; i++) if (D.eylemler[i].id == BinEylemi) e = i; if (binilir != null && e < 0) { D.eylemler.Add(new EylemDugmesi { id = BinEylemi, yazi = "Bin", simge = "arac" }); D.eylemSurumu++; } else if (binilir == null && e >= 0) { D.eylemler.RemoveAt(e); D.eylemSurumu++; }
+            var p = oyuncu.Govde; binilir = !surucu.Aracta && p.yasiyor && !p.yarali && oyuncu.Mantik.hal == HareketHali.Yer && (agir == null || !agir.Var) ? Yakin(p.pos) : null; var D = durum; if (D == null) return; EylemYaz(D, BinEylemi, binilir != null ? "Bin" : null, "arac"); EylemYaz(D, AgirSilahlar.EylemAdi, agir != null && !agir.Bos ? agir.DugmeYazisi() : null, "agir");
             var A = D.arac; var v = surucu.arac; if (v == null) { A.no = -1; return; } var d = v.d; int s = surucu.koltuk; A.no = v.No; A.koltuk = s; A.ad = d.bil != null ? d.bil.ad : d.ad; A.gorunum = d.gor; A.tur = d.Hava ? d.bil.hava == 1 ? "helikopter" : "ucak" : d.Siper ? "tank" : d.bil.tip; A.koltukSayisi = d.bil.koltuk.Length; A.hizKmS = Mathf.Round((float)Math.Abs(d.speed) * 3.6f); A.can = d.canM > 0 ? (float)(d.can / d.canM) : 0f; A.yakit = d.yakit < 0 ? -1f : (float)d.yakit / 100f;
             A.irtifa = d.Hava ? Mathf.Max(0f, (float)hava.Yukseklik(d)) : 0f; A.patlakLastik = d.las; A.turbo = d.tur; A.hava = d.Hava; A.surucu = s <= 0; A.topcu = s == 1 && d.TopVar; A.kilitli = surucu.Kilitli; A.jet = d.bil.jet && s <= 0; A.siper = d.Siper && (d.bil.makineli ? s == 1 : s < 2); A.makineliVar = d.bil.makineli; A.otoHiz = surucu.kontrol.oto; A.bombaSayisi = -1; A.topMermi = d.TopVar || d.Hava ? AracSilah.Hak(d) : 0; A.topDolma = Mathf.Max(0f, (float)(d.dolum - simdi) / 1000f);
         }
+        static void EylemYaz(OyunDurumu D, string id, string yazi, string simge)
+        {
+            int e = -1; for (int i = 0; i < D.eylemler.Count; i++) if (D.eylemler[i].id == id) e = i; if (yazi == null) { if (e >= 0) { D.eylemler.RemoveAt(e); D.eylemSurumu++; } return; } if (e >= 0 && D.eylemler[e].yazi == yazi) return; var y = new EylemDugmesi { id = id, yazi = yazi, simge = simge }; if (e >= 0) D.eylemler[e] = y; else D.eylemler.Add(y); D.eylemSurumu++;
+        }
+        // haritada araçlar, havanlar, obüsler ve nişan (D.haritaNoktalari'ndaki yalnız bu türler)
+        void Harita()
+        {
+            var D = durum; if (D == null) return; var L = D.haritaNoktalari; for (int i = L.Count - 1; i >= 0; i--) { string t = L[i].tur; if (t == "tasit" || t == "havan" || t == "obus" || t == "nisan") L.RemoveAt(i); }
+            for (int i = 0; i < araclar.Count; i++) { var v = araclar[i]; if (v != null) L.Add(new HaritaNoktasi { tur = "tasit", konum = v.Konum, yon = WebKoordinat.Yon((float)v.d.yaw), sonuk = v.d.bozuk }); } if (agir != null) agir.Harita(L); D.haritaSurumu++;
+        }
         /// <summary>IOyunIslem.Eylem: araçla ilgiliyse işler ve true döner.</summary>
-        public bool Eylem(string id) { if (id != BinEylemi) return false; surucu.Kullan(); return true; }
+        public bool Eylem(string id) { if (id == BinEylemi) { surucu.Kullan(); return true; } if (id == AgirSilahlar.EylemAdi) { if (agir != null) agir.Kullan(); return true; } return false; }
         // IOyunIslem'in araç kısmı
         public void KoltukDegis(int koltuk) { if (agir != null && agir.Var) agir.RolDegis(); else surucu.Koltuk(koltuk); } public void AracIn() { if (agir != null && agir.Var) agir.Cik(); else if (surucu.Aracta) surucu.In(); } public void Korna(bool basili) { if (basili) surucu.Korna(); } public void Turbo(bool basili) { surucu.kontrol.turbo = basili; }
 
