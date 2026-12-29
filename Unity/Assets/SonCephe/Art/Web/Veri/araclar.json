@@ -1,0 +1,4148 @@
+{
+ "aciklama": "Kaynak: arac.js, arac56.js, hava51.js, tank52.js, top51.js, motorses.js, sunucu/mac.js, sunucu/hava51.js, sunucu/arac56.js. Uzay: +Z ileri, +X sol (Unity: x işareti değişir), metre. direk: [durunca kırma açısı, son hızda açı, daralma eğrisi, kırma hızı, toplama hızı, yanal ivme, yanal tutunma]. koltuk.sark: 1 sol cam, -1 sağ cam, 2 tavan kapağı, 3 arkada oturur, 4 motosiklet arkası. olcu: oyundaki ölçekli gövde.",
+ "araclar": {
+  "Toros": {
+   "ad": "Toros",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/Toros",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": -1
+    },
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.7,
+    "yb": 0.93,
+    "yt": 1.34,
+    "z0": 1.12,
+    "zt": 0.5,
+    "zd": 0.7,
+    "za": -1.25,
+    "renk": 3811872
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1077,
+    "yuk": 1.8398,
+    "hx": 0.9906,
+    "hz": 2.5289,
+    "taban": 3.0445,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4014,
+      "yer": [
+       0.6794,
+       0.3317,
+       1.3916
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4015,
+      "yer": [
+       -0.6945,
+       0.3318,
+       1.3914
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       0.678,
+       0.3303,
+       -1.1151
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       -0.6768,
+       0.3303,
+       -1.1245
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      0.945,
+      0.455
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.86,
+      0.455,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      0.9223,
+      0.72074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0.36,
+      -0.45,
+      0.02
+     ],
+     [
+      -0.36,
+      -0.45,
+      0.02
+     ],
+     [
+      -0.36,
+      -0.43,
+      -0.76
+     ],
+     [
+      0.36,
+      -0.43,
+      -0.76
+     ]
+    ],
+    "can": 1000,
+    "enHiz": 39,
+    "top": false,
+    "r": 0
+   }
+  },
+  "Taksi": {
+   "ad": "Taksi",
+   "tip": "araba",
+   "sinif": "taksi",
+   "surus": "Taksi",
+   "model": "Arac/Taksi",
+   "boya": "Arac/Boya_Taksi",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": -1
+    },
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.7,
+    "yb": 0.93,
+    "yt": 1.34,
+    "z0": 1.12,
+    "zt": 0.5,
+    "zd": 0.7,
+    "za": -1.25,
+    "renk": 2499359
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1077,
+    "yuk": 1.8398,
+    "hx": 0.9906,
+    "hz": 2.5289,
+    "taban": 3.0445,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4014,
+      "yer": [
+       0.6794,
+       0.3317,
+       1.3916
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4015,
+      "yer": [
+       -0.6945,
+       0.3318,
+       1.3914
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       0.678,
+       0.3303,
+       -1.1151
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       -0.6768,
+       0.3303,
+       -1.1245
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      0.945,
+      0.455
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.86,
+      0.455,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      0.9223,
+      0.72074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0.36,
+      -0.45,
+      0.02
+     ],
+     [
+      -0.36,
+      -0.45,
+      0.02
+     ],
+     [
+      -0.36,
+      -0.43,
+      -0.76
+     ],
+     [
+      0.36,
+      -0.43,
+      -0.76
+     ]
+    ],
+    "can": 1000,
+    "enHiz": 39,
+    "top": false,
+    "r": 0
+   }
+  },
+  "SporAraba": {
+   "ad": "Kızıl GT",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/SporAraba",
+   "boya": "",
+   "ton": [
+    0.78,
+    0.42,
+    0.42
+   ],
+   "ozel": true,
+   "rp": 0,
+   "ikiKisilik": true,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "spor",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.88,
+    0.22,
+    0.85,
+    19,
+    20,
+    29,
+    17
+   ],
+   "koltuk": [
+    {
+     "x": 0.37,
+     "y": 0.33,
+     "z": -0.06,
+     "sark": 1
+    },
+    {
+     "x": -0.37,
+     "y": 0.33,
+     "z": -0.06,
+     "sark": -1
+    }
+   ],
+   "ic": {
+    "hw": 0.8,
+    "yb": 0.83,
+    "yt": 1.15,
+    "z0": 1.18,
+    "zt": 0.42,
+    "zd": 0.62,
+    "za": -0.85,
+    "renk": 1513499,
+    "dikis": 10491157
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.445,
+    "en": 2.2264,
+    "yuk": 1.6095,
+    "hx": 1.0464,
+    "hz": 2.5864,
+    "taban": 3.1327,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4587,
+      "yer": [
+       0.8095,
+       0.3791,
+       1.236
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4583,
+      "yer": [
+       -0.8104,
+       0.3788,
+       1.2363
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4655,
+      "yer": [
+       0.7927,
+       0.3847,
+       -1.3527
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.466,
+      "yer": [
+       -0.7938,
+       0.3851,
+       -1.3527
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.37,
+      0.845,
+      0.375
+     ],
+     "egim": 0.4,
+     "yaricap": 0.176
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.37,
+      0.76,
+      0.375,
+      0.4
+     ],
+     "gosterge": [
+      0.37,
+      0.82301,
+      0.63808,
+      0,
+      0.2916,
+      0.12562,
+      "cift"
+     ],
+     "R": 0.176
+    }
+   },
+   "sunucu": null
+  },
+  "Hatchback": {
+   "ad": "Mavi Hatch",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/Hatchback",
+   "boya": "",
+   "ozel": true,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.9,
+    0.22,
+    0.85,
+    18,
+    19,
+    27,
+    16
+   ],
+   "koltuk": [
+    {
+     "x": 0.38,
+     "y": 0.55,
+     "z": 0.1,
+     "sark": 1
+    },
+    {
+     "x": -0.38,
+     "y": 0.55,
+     "z": 0.1,
+     "sark": -1
+    },
+    {
+     "x": -0.38,
+     "y": 0.57,
+     "z": -0.7,
+     "sark": -1
+    },
+    {
+     "x": 0.38,
+     "y": 0.57,
+     "z": -0.7,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.8,
+    "yb": 0.98,
+    "yt": 1.45,
+    "z0": 1.16,
+    "zt": 0.46,
+    "zd": 0.76,
+    "za": -1.45,
+    "renk": 1908774,
+    "dikis": 2381512
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 4.961,
+    "en": 2.2264,
+    "yuk": 1.9933,
+    "hx": 1.0464,
+    "hz": 2.3565,
+    "taban": 3.0567,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4306,
+      "yer": [
+       0.7615,
+       0.3559,
+       1.1796
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4301,
+      "yer": [
+       -0.7612,
+       0.3555,
+       1.1795
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4307,
+      "yer": [
+       0.8018,
+       0.356,
+       -1.3465
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4301,
+      "yer": [
+       -0.8011,
+       0.3555,
+       -1.3467
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.38,
+      0.995,
+      0.515
+     ],
+     "egim": 0.4,
+     "yaricap": 0.18
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.38,
+      0.91,
+      0.515,
+      0.4
+     ],
+     "gosterge": [
+      0.38,
+      0.97284,
+      0.77869,
+      0,
+      0.30132,
+      0.12981,
+      "cift"
+     ],
+     "R": 0.18
+    }
+   },
+   "sunucu": null
+  },
+  "UstuAcikBuz": {
+   "ad": "Mavi Cabrio",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/UstuAcikBuz",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": true,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.34,
+     "y": 0.56,
+     "z": -0.84,
+     "sark": -1
+    },
+    {
+     "x": 0.34,
+     "y": 0.56,
+     "z": -0.84,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.735,
+    "yb": 1.02,
+    "yt": 1.375,
+    "z0": 1.02,
+    "zt": 0.215,
+    "zd": 0.62,
+    "za": -1.24,
+    "renk": 1450028,
+    "dikis": 10474239
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.808,
+    "en": 2.2627,
+    "yuk": 1.8122,
+    "hx": 1.0635,
+    "hz": 2.7588,
+    "taban": 3.3705,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4314,
+      "yer": [
+       0.8121,
+       0.3565,
+       1.5047
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4314,
+      "yer": [
+       -0.8099,
+       0.3565,
+       1.5041
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4314,
+      "yer": [
+       0.8119,
+       0.3565,
+       -1.2758
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4314,
+      "yer": [
+       -0.8093,
+       0.3565,
+       -1.2809
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      1.035,
+      0.375
+     ],
+     "egim": 0.4,
+     "yaricap": 0.186
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.95,
+      0.375,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      1.01264,
+      0.63944,
+      0,
+      0.3078,
+      0.1326,
+      "cift"
+     ],
+     "R": 0.186
+    }
+   },
+   "sunucu": null
+  },
+  "UstuAcikGun": {
+   "ad": "Turuncu Roadster",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/UstuAcikGun",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": true,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "spor",
+   "yakitli": true,
+   "kapali": false,
+   "acik": true,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.33,
+     "y": 0.38,
+     "z": -0.24,
+     "sark": 1
+    },
+    {
+     "x": -0.33,
+     "y": 0.38,
+     "z": -0.24,
+     "sark": -1
+    }
+   ],
+   "ic": {
+    "hw": 0.645,
+    "yb": 0.915,
+    "yt": 1.285,
+    "z0": 0.84,
+    "zt": 0.01,
+    "zd": 0.44,
+    "za": -0.78,
+    "renk": 1906452,
+    "dikis": 16756848
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.082,
+    "en": 2.2748,
+    "yuk": 1.7254,
+    "hx": 1.0692,
+    "hz": 2.4139,
+    "taban": 2.9251,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4472,
+      "yer": [
+       0.8339,
+       0.3696,
+       1.1922
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4472,
+      "yer": [
+       -0.8197,
+       0.3696,
+       1.1917
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4523,
+      "yer": [
+       0.8086,
+       0.3738,
+       -1.2253
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4523,
+      "yer": [
+       -0.7925,
+       0.3738,
+       -1.225
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.33,
+      0.93,
+      0.195
+     ],
+     "egim": 0.4,
+     "yaricap": 0.176
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.33,
+      0.845,
+      0.195,
+      0.4
+     ],
+     "gosterge": [
+      0.33,
+      0.90734,
+      0.46059,
+      0,
+      0.28512,
+      0.12283,
+      "cift"
+     ],
+     "R": 0.176
+    }
+   },
+   "sunucu": null
+  },
+  "PembeCabrio": {
+   "ad": "Pembe Kraliçe Cabrio",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/PembeCabrio",
+   "boya": "",
+   "ozel": true,
+   "rp": 75,
+   "ikiKisilik": true,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "spor",
+   "yakitli": true,
+   "kapali": false,
+   "acik": true,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.345,
+     "y": 0.52,
+     "z": -0.28,
+     "sark": 1
+    },
+    {
+     "x": -0.345,
+     "y": 0.52,
+     "z": -0.28,
+     "sark": -1
+    }
+   ],
+   "ic": {
+    "hw": 0.66,
+    "yb": 0.9,
+    "yt": 1.31,
+    "z0": 0.74,
+    "zt": 0.24,
+    "zd": 0.4,
+    "za": -0.72,
+    "renk": 15125949,
+    "dikis": 14517394
+   },
+   "el": null,
+   "goz": [
+    1.3,
+    -0.24
+   ],
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.2962,
+    "en": 2.299,
+    "yuk": 1.6718,
+    "hx": 1.0805,
+    "hz": 2.5157,
+    "taban": 3.1942,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4374,
+      "yer": [
+       0.81,
+       0.3615,
+       1.2282
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4374,
+      "yer": [
+       -0.81,
+       0.3615,
+       1.2282
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4374,
+      "yer": [
+       0.81,
+       0.3615,
+       -1.4117
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4374,
+      "yer": [
+       -0.81,
+       0.3615,
+       -1.4117
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.33,
+      0.994,
+      0.1231
+     ],
+     "egim": 0.3,
+     "yaricap": 0.187
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": null
+  },
+  "TaksiKlasik": {
+   "ad": "Klasik Taksi",
+   "tip": "araba",
+   "sinif": "taksi",
+   "surus": "Taksi",
+   "model": "Arac/TaksiKlasik",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.34,
+     "y": 0.66,
+     "z": -0.16,
+     "sark": 1
+    },
+    {
+     "x": -0.34,
+     "y": 0.66,
+     "z": -0.16,
+     "sark": -1
+    },
+    {
+     "x": -0.34,
+     "y": 0.68,
+     "z": -0.92,
+     "sark": -1
+    },
+    {
+     "x": 0.34,
+     "y": 0.68,
+     "z": -0.92,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.66,
+    "yb": 1.1,
+    "yt": 1.6,
+    "z0": 0.9,
+    "zt": 0.6,
+    "zd": 0.5,
+    "za": -1.38,
+    "renk": 2760984
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1058,
+    "yuk": 2.1926,
+    "hx": 0.9897,
+    "hz": 2.5289,
+    "taban": 2.9742,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4185,
+      "yer": [
+       0.6727,
+       0.3459,
+       1.3587
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4185,
+      "yer": [
+       -0.6697,
+       0.3459,
+       1.3604
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4026,
+      "yer": [
+       0.6575,
+       0.3327,
+       -1.0965
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4026,
+      "yer": [
+       -0.663,
+       0.3327,
+       -1.0976
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.34,
+      1.115,
+      0.255
+     ],
+     "egim": 0.5,
+     "yaricap": 0.2
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.34,
+      1.03,
+      0.255,
+      0.5
+     ],
+     "gosterge": [
+      0.34,
+      1.08628,
+      0.52078,
+      0,
+      0.15552,
+      0.15552,
+      "tek"
+     ],
+     "R": 0.2
+    }
+   },
+   "sunucu": null
+  },
+  "TaksiLuks": {
+   "ad": "Lüks Taksi",
+   "tip": "araba",
+   "sinif": "taksi",
+   "surus": "Taksi",
+   "model": "Arac/TaksiLuks",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.38,
+     "y": 0.5,
+     "z": 0.34,
+     "sark": 1
+    },
+    {
+     "x": -0.38,
+     "y": 0.5,
+     "z": 0.34,
+     "sark": -1
+    },
+    {
+     "x": -0.38,
+     "y": 0.52,
+     "z": -0.62,
+     "sark": -1
+    },
+    {
+     "x": 0.38,
+     "y": 0.52,
+     "z": -0.62,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.78,
+    "yb": 1,
+    "yt": 1.34,
+    "z0": 1.46,
+    "zt": 0.78,
+    "zd": 1.1,
+    "za": -1.55,
+    "renk": 6180410
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 6.292,
+    "en": 2.3474,
+    "yuk": 1.8842,
+    "hx": 1.1033,
+    "hz": 2.9887,
+    "taban": 3.9029,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4217,
+      "yer": [
+       0.7608,
+       0.3485,
+       1.7764
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4217,
+      "yer": [
+       -0.7626,
+       0.3485,
+       1.7752
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4028,
+      "yer": [
+       0.8033,
+       0.3329,
+       -1.4492
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.4028,
+      "yer": [
+       -0.8087,
+       0.3329,
+       -1.4437
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.38,
+      1.015,
+      0.855
+     ],
+     "egim": 0.4,
+     "yaricap": 0.188
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.38,
+      0.93,
+      0.855,
+      0.4
+     ],
+     "gosterge": [
+      0.38,
+      0.99268,
+      1.11931,
+      0,
+      0.31104,
+      0.134,
+      "cift"
+     ],
+     "R": 0.188
+    }
+   },
+   "sunucu": null
+  },
+  "Uaz": {
+   "ad": "UAZ",
+   "tip": "araba",
+   "sinif": "jip",
+   "surus": "Uaz",
+   "model": "Arac/Uaz",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 26,
+   "ivme": 5.4,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1300,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.86,
+    0.21,
+    0.8,
+    17,
+    18,
+    23.5,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.43,
+     "y": 0.97,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.43,
+     "y": 0.97,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.42,
+     "y": 0.97,
+     "z": -0.8,
+     "sark": -1
+    },
+    {
+     "x": 0.42,
+     "y": 0.97,
+     "z": -0.8,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.76,
+    "yb": 1.41,
+    "yt": 1.93,
+    "z0": 0.7,
+    "zt": 0.34,
+    "zd": 0.55,
+    "za": -1.95,
+    "renk": 2762274,
+    "dikis": 9080936
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.3232,
+    "yuk": 2.7579,
+    "hx": 1.0919,
+    "hz": 2.5289,
+    "taban": 3.1361,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.5123,
+      "yer": [
+       0.7704,
+       0.4234,
+       1.393
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.5123,
+      "yer": [
+       -0.7704,
+       0.4234,
+       1.393
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.5123,
+      "yer": [
+       0.7704,
+       0.4234,
+       -1.1989
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.5123,
+      "yer": [
+       -0.7704,
+       0.4234,
+       -1.1989
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.3924,
+      1.415,
+      0.325
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.3924,
+      1.33,
+      0.325,
+      0.4
+     ],
+     "gosterge": [
+      0.3924,
+      1.3923,
+      0.59074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0.43,
+      0.02,
+      0.02
+     ],
+     [
+      -0.43,
+      0.02,
+      0.02
+     ],
+     [
+      -0.42,
+      0.02,
+      -0.8
+     ],
+     [
+      0.42,
+      0.02,
+      -0.8
+     ]
+    ],
+    "can": 1300,
+    "enHiz": 38,
+    "top": false,
+    "r": 0
+   }
+  },
+  "Motosiklet": {
+   "ad": "Motosiklet",
+   "tip": "motor",
+   "sinif": "motor",
+   "surus": "Motosiklet",
+   "model": "Arac/Motosiklet",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 31,
+   "ivme": 7.4,
+   "fren": 12,
+   "tutunma": 11,
+   "can": 550,
+   "ses": "araba_motor",
+   "motorAile": "moto",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.88,
+    0.22,
+    0.8,
+    20,
+    20,
+    28,
+    17
+   ],
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 0.93,
+     "z": -0.24,
+     "sark": 4
+    },
+    {
+     "x": 0,
+     "y": 0.97,
+     "z": -0.6,
+     "sark": 4
+    }
+   ],
+   "ic": null,
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 2.331,
+    "en": 0.9079,
+    "yuk": 1.3336,
+    "hx": 0.4267,
+    "hz": 1.1072,
+    "taban": 1.6215,
+    "olcek": 1.11,
+    "teker": [
+     {
+      "on": false,
+      "r": 0.3587,
+      "yer": [
+       -0.0006,
+       0.3231,
+       0.7282
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3587,
+      "yer": [
+       -0.0006,
+       0.3232,
+       -0.7326
+      ]
+     }
+    ],
+    "direksiyon": null,
+    "gidonEksen": [
+     0,
+     0.8832,
+     -0.469
+    ],
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0,
+      0,
+      -0.24
+     ],
+     [
+      0,
+      0.02,
+      -0.6
+     ]
+    ],
+    "can": 550,
+    "enHiz": 44,
+    "top": false,
+    "r": 0
+   }
+  },
+  "MotoSpor": {
+   "ad": "Şahin Yarış",
+   "tip": "motor",
+   "sinif": "motor",
+   "surus": "Motosiklet",
+   "model": "Arac/MotoSpor",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 31,
+   "ivme": 7.4,
+   "fren": 12,
+   "tutunma": 11,
+   "can": 550,
+   "ses": "araba_motor",
+   "motorAile": "moto",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.88,
+    0.22,
+    0.8,
+    20,
+    20,
+    28,
+    17
+   ],
+   "koltuk": [
+    {
+     "x": -0.02,
+     "y": 0.92,
+     "z": -0.06,
+     "sark": 4
+    },
+    {
+     "x": -0.02,
+     "y": 1.02,
+     "z": -0.5,
+     "sark": 4
+    }
+   ],
+   "ic": null,
+   "el": [
+    [
+     0.335,
+     -0.03,
+     -0.01
+    ],
+    [
+     -0.245,
+     -0.03,
+     -0.01
+    ]
+   ],
+   "goz": [
+    1.62,
+    -0.02,
+    -0.6
+   ],
+   "one": 0.78,
+   "onF": 0.1,
+   "olcu": {
+    "boy": 2.331,
+    "en": 0.8478,
+    "yuk": 1.27,
+    "hx": 0.3985,
+    "hz": 1.1072,
+    "taban": 1.6128,
+    "olcek": 1.11,
+    "teker": [
+     {
+      "on": false,
+      "r": 0.3305,
+      "yer": [
+       -0.0996,
+       0.2977,
+       0.7515
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3875,
+      "yer": [
+       -0.0842,
+       0.3491,
+       -0.7015
+      ]
+     }
+    ],
+    "direksiyon": null,
+    "gidonEksen": [
+     0,
+     0.968,
+     -0.251
+    ],
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": null
+  },
+  "MotoKafe": {
+   "ad": "Kafe Klasik",
+   "tip": "motor",
+   "sinif": "motor",
+   "surus": "Motosiklet",
+   "model": "Arac/MotoKafe",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 31,
+   "ivme": 7.4,
+   "fren": 12,
+   "tutunma": 11,
+   "can": 550,
+   "ses": "araba_motor",
+   "motorAile": "moto",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.88,
+    0.22,
+    0.8,
+    20,
+    20,
+    28,
+    17
+   ],
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 0.92,
+     "z": -0.12,
+     "sark": 4
+    },
+    {
+     "x": 0,
+     "y": 0.94,
+     "z": -0.52,
+     "sark": 4
+    }
+   ],
+   "ic": null,
+   "el": [
+    [
+     0.345,
+     0.11,
+     -0.055
+    ],
+    [
+     -0.48,
+     0.11,
+     -0.055
+    ]
+   ],
+   "goz": [
+    1.62,
+    -0.06,
+    -0.5
+   ],
+   "one": 0.52,
+   "onF": 0.02,
+   "olcu": {
+    "boy": 2.331,
+    "en": 1.0418,
+    "yuk": 1.2643,
+    "hx": 0.4897,
+    "hz": 1.1072,
+    "taban": 1.6014,
+    "olcek": 1.11,
+    "teker": [
+     {
+      "on": false,
+      "r": 0.3504,
+      "yer": [
+       0.0514,
+       0.3157,
+       0.7367
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.453,
+      "yer": [
+       0.0666,
+       0.4081,
+       -0.706
+      ]
+     }
+    ],
+    "direksiyon": null,
+    "gidonEksen": [
+     0,
+     0.976,
+     -0.219
+    ],
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": null
+  },
+  "MotoKros": {
+   "ad": "Dağ Krosu",
+   "tip": "motor",
+   "sinif": "motor",
+   "surus": "Motosiklet",
+   "model": "Arac/MotoKros",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 31,
+   "ivme": 7.4,
+   "fren": 12,
+   "tutunma": 11,
+   "can": 550,
+   "ses": "araba_motor",
+   "motorAile": "moto",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.88,
+    0.22,
+    0.8,
+    20,
+    20,
+    28,
+    17
+   ],
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 1,
+     "z": -0.18,
+     "sark": 4
+    },
+    {
+     "x": 0,
+     "y": 1.03,
+     "z": -0.54,
+     "sark": 4
+    }
+   ],
+   "ic": null,
+   "el": [
+    [
+     0.43,
+     0.065,
+     -0.06
+    ],
+    [
+     -0.46,
+     0.1,
+     -0.03
+    ]
+   ],
+   "goz": [
+    1.74,
+    -0.14,
+    -0.46
+   ],
+   "one": 0.46,
+   "onF": -0.04,
+   "olcu": {
+    "boy": 2.331,
+    "en": 1.1226,
+    "yuk": 1.4551,
+    "hx": 0.5276,
+    "hz": 1.1072,
+    "taban": 1.6016,
+    "olcek": 1.11,
+    "teker": [
+     {
+      "on": false,
+      "r": 0.3701,
+      "yer": [
+       -0.0122,
+       0.3335,
+       0.7257
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3847,
+      "yer": [
+       0.0147,
+       0.3466,
+       -0.7171
+      ]
+     }
+    ],
+    "direksiyon": null,
+    "gidonEksen": [
+     0,
+     0.916,
+     -0.402
+    ],
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": null
+  },
+  "TankCol": {
+   "ad": "Çöl Tankı",
+   "tip": "agir",
+   "sinif": "zirh",
+   "surus": "ZirhliArac",
+   "model": "Arac/TankCol",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 22,
+   "ivme": 4.6,
+   "fren": 9,
+   "tutunma": 8,
+   "can": 2600,
+   "ses": "zirhli_motor",
+   "motorAile": "agir",
+   "yakitli": false,
+   "kapali": true,
+   "acik": false,
+   "tank": true,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.9,
+    0.22,
+    0.75,
+    14,
+    15,
+    19,
+    14
+   ],
+   "koltuk": [
+    {
+     "x": 0.52,
+     "y": 0.86,
+     "z": 1.2,
+     "sark": 0
+    },
+    {
+     "x": 0,
+     "y": 1.52,
+     "z": -0.3,
+     "sark": 2
+    },
+    {
+     "x": -0.42,
+     "y": 1.52,
+     "z": -0.55,
+     "sark": 2
+    },
+    {
+     "x": 0.42,
+     "y": 1.52,
+     "z": -0.55,
+     "sark": 2
+    }
+   ],
+   "ic": {
+    "hw": 1.12,
+    "yb": 1.36,
+    "yt": 1.86,
+    "z0": 2.16,
+    "zt": 1.62,
+    "zd": 1.8,
+    "za": 0.1,
+    "renk": 8219205,
+    "agir": 1
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 6.8,
+    "en": 2.9988,
+    "yuk": 2.6655,
+    "hx": 1.4094,
+    "hz": 3.23,
+    "taban": 4.08,
+    "olcek": 1,
+    "teker": [],
+    "direksiyon": {
+     "yer": [
+      0.52,
+      1.3,
+      1.53
+     ],
+     "egim": 0.58,
+     "yaricap": 0.214
+    },
+    "gidonEksen": null,
+    "kule": {
+     "dinlenme": 0.008,
+     "namluUcu": [
+      [
+       0,
+       0.0204,
+       2.74
+      ]
+     ],
+     "top": 1
+    },
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.52,
+      1.3,
+      1.53,
+      0.58
+     ],
+     "gosterge": [
+      0.52,
+      1.29298,
+      1.79667,
+      0,
+      0.2,
+      0.0862,
+      "cift"
+     ],
+     "R": 0.214
+    }
+   },
+   "sunucu": null
+  },
+  "ZirhliArac": {
+   "ad": "Zırhlı araç",
+   "tip": "agir",
+   "sinif": "zirh",
+   "surus": "ZirhliArac",
+   "model": "Arac/ZirhliArac",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 22,
+   "ivme": 4.6,
+   "fren": 9,
+   "tutunma": 8,
+   "can": 2600,
+   "ses": "zirhli_motor",
+   "motorAile": "agir",
+   "yakitli": false,
+   "kapali": true,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.9,
+    0.22,
+    0.75,
+    14,
+    15,
+    19,
+    14
+   ],
+   "koltuk": [
+    {
+     "x": 0.52,
+     "y": 1.47,
+     "z": 0.92,
+     "sark": 0
+    },
+    {
+     "x": 0,
+     "y": 1.45,
+     "z": -0.22,
+     "sark": 2
+    },
+    {
+     "x": -0.3,
+     "y": 1.45,
+     "z": -0.7,
+     "sark": 2
+    },
+    {
+     "x": 0.3,
+     "y": 1.45,
+     "z": -0.7,
+     "sark": 2
+    }
+   ],
+   "ic": {
+    "hw": 1.12,
+    "yb": 1.98,
+    "yt": 2.46,
+    "z0": 1.92,
+    "zt": 1.36,
+    "zd": 1.52,
+    "za": -0.2,
+    "renk": 3883828,
+    "agir": 1
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 6.2,
+    "en": 3.4141,
+    "yuk": 2.7546,
+    "hx": 1.6046,
+    "hz": 2.945,
+    "taban": 3.33,
+    "olcek": 1,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.62,
+      "yer": [
+       1.2,
+       0.62,
+       1.54
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.62,
+      "yer": [
+       -1.2,
+       0.62,
+       1.54
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.62,
+      "yer": [
+       1.2,
+       0.62,
+       -1.79
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.62,
+      "yer": [
+       -1.2,
+       0.62,
+       -1.79
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.52,
+      1.92,
+      1.25
+     ],
+     "egim": 0.58,
+     "yaricap": 0.214
+    },
+    "gidonEksen": null,
+    "kule": {
+     "dinlenme": 0,
+     "namluUcu": [
+      [
+       0,
+       0,
+       1.95
+      ]
+     ],
+     "top": 1
+    },
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.52,
+      1.92,
+      1.25,
+      0.58
+     ],
+     "gosterge": [
+      0.52,
+      1.91298,
+      1.51667,
+      0,
+      0.2,
+      0.0862,
+      "cift"
+     ],
+     "R": 0.214
+    }
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0.52,
+      0.5,
+      0.92
+     ],
+     [
+      0,
+      0.6,
+      -0.22
+     ],
+     [
+      -0.3,
+      0.6,
+      -0.7
+     ],
+     [
+      0.3,
+      0.6,
+      -0.7
+     ]
+    ],
+    "can": 2600,
+    "enHiz": 32,
+    "top": true,
+    "r": 0
+   }
+  },
+  "Helikopter": {
+   "ad": "Helikopter",
+   "tip": "hava",
+   "sinif": "heli",
+   "surus": "Helikopter",
+   "model": "Arac/Helikopter",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 50,
+   "ivme": 0,
+   "fren": 0,
+   "tutunma": 0,
+   "can": 1800,
+   "ses": "helikopter_motor",
+   "motorAile": "",
+   "yakitli": false,
+   "kapali": true,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 1,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": null,
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 1.8,
+     "z": 3.45,
+     "sark": 0
+    },
+    {
+     "x": 0,
+     "y": 1.4,
+     "z": 5.05,
+     "sark": 0
+    },
+    {
+     "x": 0.5,
+     "y": 1.3,
+     "z": 1.1,
+     "sark": 0
+    },
+    {
+     "x": -0.5,
+     "y": 1.3,
+     "z": 1.1,
+     "sark": 0
+    }
+   ],
+   "ic": null,
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 16,
+    "en": 5.071,
+    "yuk": 4.3,
+    "hx": 1.35,
+    "hz": 7.36,
+    "taban": 8,
+    "olcek": 1,
+    "teker": [],
+    "direksiyon": null,
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": [
+     [
+      0,
+      0.94,
+      7.9
+     ]
+    ],
+    "kokpitBilgi": null
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0,
+      0.85,
+      3.45
+     ],
+     [
+      0,
+      0.45,
+      5.05
+     ],
+     [
+      0.5,
+      0.35,
+      1.1
+     ],
+     [
+      -0.5,
+      0.35,
+      1.1
+     ]
+    ],
+    "can": 1800,
+    "enHiz": 58,
+    "top": false,
+    "r": 7.5
+   }
+  },
+  "KucukUcak": {
+   "ad": "Küçük uçak",
+   "tip": "hava",
+   "sinif": "ucak",
+   "surus": "KucukUcak",
+   "model": "",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 75,
+   "ivme": 0,
+   "fren": 0,
+   "tutunma": 0,
+   "can": 900,
+   "ses": "ucak_motor",
+   "motorAile": "",
+   "yakitli": false,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 2,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": null,
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 1.65,
+     "z": 0.55,
+     "sark": 0
+    },
+    {
+     "x": 0,
+     "y": 1.67,
+     "z": -0.25,
+     "sark": 0
+    }
+   ],
+   "ic": null,
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 10.18,
+    "en": 10.18,
+    "yuk": 6.108,
+    "hx": 0.85,
+    "hz": 4.6828,
+    "taban": 5.09,
+    "olcek": 1,
+    "teker": [],
+    "direksiyon": null,
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": [
+     [
+      2.15,
+      1.32,
+      2.2
+     ],
+     [
+      -2.15,
+      1.32,
+      2.2
+     ]
+    ],
+    "kokpitBilgi": null
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0,
+      0.7,
+      0.55
+     ],
+     [
+      0,
+      0.72,
+      -0.25
+     ]
+    ],
+    "can": 900,
+    "enHiz": 88,
+    "top": false,
+    "r": 5
+   }
+  },
+  "SiperTankiMG": {
+   "ad": "Taramalı Siper Tankı",
+   "tip": "agir",
+   "sinif": "sipermg",
+   "surus": "SiperTankiMG",
+   "model": "Arac/SiperTankiMG",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 11,
+   "ivme": 3,
+   "fren": 6.5,
+   "tutunma": 8,
+   "can": 2400,
+   "ses": "siper_motor",
+   "motorAile": "agir",
+   "yakitli": false,
+   "kapali": true,
+   "acik": false,
+   "tank": true,
+   "siper": true,
+   "hava": 0,
+   "jet": false,
+   "makineli": true,
+   "bomba": 0,
+   "direk": null,
+   "koltuk": [
+    {
+     "x": 0.42,
+     "y": 1.02,
+     "z": 1.25,
+     "sark": 0
+    },
+    {
+     "x": -0.33,
+     "y": 2.2,
+     "z": 0.48,
+     "sark": 0
+    },
+    {
+     "x": 0.45,
+     "y": 0.98,
+     "z": -1,
+     "sark": 0
+    },
+    {
+     "x": -0.45,
+     "y": 0.98,
+     "z": -1,
+     "sark": 0
+    }
+   ],
+   "ic": null,
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 6.1,
+    "en": 2.6,
+    "yuk": 2.25,
+    "hx": 1.248,
+    "hz": 2.928,
+    "taban": 4.2,
+    "olcek": 1,
+    "teker": [],
+    "direksiyon": null,
+    "gidonEksen": null,
+    "kule": {
+     "dinlenme": 0,
+     "namluUcu": [
+      [
+       0,
+       0.034,
+       1
+      ]
+     ],
+     "top": 0
+    },
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0.42,
+      0.07,
+      1.25
+     ],
+     [
+      -0.33,
+      1.25,
+      0.48
+     ],
+     [
+      0.45,
+      0.03,
+      -1
+     ],
+     [
+      -0.45,
+      0.03,
+      -1
+     ]
+    ],
+    "can": 2400,
+    "enHiz": 17,
+    "top": false,
+    "r": 3
+   }
+  },
+  "SiperTanki": {
+   "ad": "Siper Tankı",
+   "tip": "agir",
+   "sinif": "siper",
+   "surus": "SiperTanki",
+   "model": "Arac/SiperTanki",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 11,
+   "ivme": 3,
+   "fren": 6.5,
+   "tutunma": 8,
+   "can": 2400,
+   "ses": "siper_motor",
+   "motorAile": "agir",
+   "yakitli": false,
+   "kapali": true,
+   "acik": false,
+   "tank": true,
+   "siper": true,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": null,
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 0.95,
+     "z": 0.75,
+     "sark": 0
+    },
+    {
+     "x": 0,
+     "y": 1.15,
+     "z": 0.1,
+     "sark": 0
+    },
+    {
+     "x": 0.42,
+     "y": 1.72,
+     "z": -1.22,
+     "sark": 3
+    },
+    {
+     "x": -0.42,
+     "y": 1.72,
+     "z": -1.22,
+     "sark": 3
+    }
+   ],
+   "ic": null,
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.09,
+    "en": 2.5,
+    "yuk": 2.44,
+    "hx": 1.2,
+    "hz": 2.4432,
+    "taban": 3.5,
+    "olcek": 1,
+    "teker": [],
+    "direksiyon": null,
+    "gidonEksen": null,
+    "kule": {
+     "dinlenme": 0,
+     "namluUcu": [
+      [
+       0,
+       0,
+       1.36
+      ]
+     ],
+     "top": 1
+    },
+    "namluUclari": null,
+    "kokpitBilgi": null
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0,
+      0,
+      0.75
+     ],
+     [
+      0,
+      0.2,
+      0.1
+     ],
+     [
+      0.42,
+      0.77,
+      -1.22
+     ],
+     [
+      -0.42,
+      0.77,
+      -1.22
+     ]
+    ],
+    "can": 2400,
+    "enHiz": 17,
+    "top": true,
+    "r": 2.6
+   }
+  },
+  "AskeriKamyon": {
+   "ad": "Askeri kamyon",
+   "tip": "agir",
+   "sinif": "",
+   "surus": "AskeriKamyon",
+   "model": "Arac/AskeriKamyon",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 21,
+   "ivme": 4.2,
+   "fren": 8,
+   "tutunma": 8,
+   "can": 4200,
+   "ses": "kamyon_motor",
+   "motorAile": "agir",
+   "yakitli": false,
+   "kapali": true,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": null,
+   "koltuk": [
+    {
+     "x": 0.46,
+     "y": 1.6,
+     "z": 1.1,
+     "sark": 1
+    },
+    {
+     "x": -0.46,
+     "y": 1.6,
+     "z": 1.1,
+     "sark": -1
+    },
+    {
+     "x": 0.78,
+     "y": 1.92,
+     "z": -0.35,
+     "sark": 3
+    },
+    {
+     "x": -0.78,
+     "y": 1.92,
+     "z": -0.35,
+     "sark": 3
+    },
+    {
+     "x": 0.78,
+     "y": 1.92,
+     "z": -1.45,
+     "sark": 3
+    },
+    {
+     "x": -0.78,
+     "y": 1.92,
+     "z": -1.45,
+     "sark": 3
+    },
+    {
+     "x": 0.78,
+     "y": 1.92,
+     "z": -2.55,
+     "sark": 3
+    },
+    {
+     "x": -0.78,
+     "y": 1.92,
+     "z": -2.55,
+     "sark": 3
+    }
+   ],
+   "ic": {
+    "hw": 0.9,
+    "yb": 1.98,
+    "yt": 2.66,
+    "z0": 1.93,
+    "zt": 1.7,
+    "zd": 1.6,
+    "za": 0.84,
+    "renk": 4672824,
+    "agir": 1
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 7,
+    "en": 2.9183,
+    "yuk": 3.0517,
+    "hx": 1.3716,
+    "hz": 3.325,
+    "taban": 4.09,
+    "olcek": 1,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.52,
+      "yer": [
+       1.06,
+       0.52,
+       2.06
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.52,
+      "yer": [
+       -1.06,
+       0.52,
+       2.06
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.52,
+      "yer": [
+       1.08,
+       0.52,
+       -0.87
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.52,
+      "yer": [
+       -1.08,
+       0.52,
+       -0.87
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.52,
+      "yer": [
+       1.08,
+       0.52,
+       -2.03
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.52,
+      "yer": [
+       -1.08,
+       0.52,
+       -2.03
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.46,
+      1.92,
+      1.33
+     ],
+     "egim": 0.58,
+     "yaricap": 0.214
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.46,
+      1.92,
+      1.33,
+      0.58
+     ],
+     "gosterge": [
+      0.46,
+      1.91234,
+      1.59906,
+      0,
+      0.2,
+      0.0862,
+      "cift"
+     ],
+     "R": 0.214
+    }
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0.46,
+      0.65,
+      1.1
+     ],
+     [
+      -0.46,
+      0.65,
+      1.1
+     ],
+     [
+      0.78,
+      0.97,
+      -0.35
+     ],
+     [
+      -0.78,
+      0.97,
+      -0.35
+     ],
+     [
+      0.78,
+      0.97,
+      -1.45
+     ],
+     [
+      -0.78,
+      0.97,
+      -1.45
+     ],
+     [
+      0.78,
+      0.97,
+      -2.55
+     ],
+     [
+      -0.78,
+      0.97,
+      -2.55
+     ]
+    ],
+    "can": 4200,
+    "enHiz": 26,
+    "top": false,
+    "r": 3.6
+   }
+  },
+  "SavasUcagi": {
+   "ad": "Savaş uçağı",
+   "tip": "hava",
+   "sinif": "",
+   "surus": "SavasUcagi",
+   "model": "Arac/SavasUcagi",
+   "boya": "",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 95,
+   "ivme": 0,
+   "fren": 0,
+   "tutunma": 0,
+   "can": 1500,
+   "ses": "jet_motor",
+   "motorAile": "",
+   "yakitli": false,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 2,
+   "jet": true,
+   "makineli": false,
+   "bomba": 1,
+   "direk": null,
+   "koltuk": [
+    {
+     "x": 0,
+     "y": 1.9,
+     "z": 3.35,
+     "sark": 0
+    }
+   ],
+   "ic": null,
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 15,
+    "en": 9.86,
+    "yuk": 4.7,
+    "hx": 1.2,
+    "hz": 6.9,
+    "taban": 7.5,
+    "olcek": 1,
+    "teker": [],
+    "direksiyon": null,
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": [
+     [
+      0.95,
+      1.75,
+      4.6
+     ],
+     [
+      -0.95,
+      1.75,
+      4.6
+     ]
+    ],
+    "kokpitBilgi": null
+   },
+   "sunucu": {
+    "koltuk": [
+     [
+      0,
+      0.95,
+      3.35
+     ]
+    ],
+    "can": 1500,
+    "enHiz": 116,
+    "top": false,
+    "r": 6
+   }
+  },
+  "TorosAlev": {
+   "ad": "Alevli Toros",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/Toros",
+   "boya": "Arac/Boya_TorosAlev",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": -1
+    },
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.7,
+    "yb": 0.93,
+    "yt": 1.34,
+    "z0": 1.12,
+    "zt": 0.5,
+    "zd": 0.7,
+    "za": -1.25,
+    "renk": 3811872
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1077,
+    "yuk": 1.8398,
+    "hx": 0.9906,
+    "hz": 2.5289,
+    "taban": 3.0445,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4014,
+      "yer": [
+       0.6794,
+       0.3317,
+       1.3916
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4015,
+      "yer": [
+       -0.6945,
+       0.3318,
+       1.3914
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       0.678,
+       0.3303,
+       -1.1151
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       -0.6768,
+       0.3303,
+       -1.1245
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      0.945,
+      0.455
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.86,
+      0.455,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      0.9223,
+      0.72074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": null
+  },
+  "TorosBuz": {
+   "ad": "Buzlu Toros",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/Toros",
+   "boya": "Arac/Boya_TorosBuz",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": -1
+    },
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.7,
+    "yb": 0.93,
+    "yt": 1.34,
+    "z0": 1.12,
+    "zt": 0.5,
+    "zd": 0.7,
+    "za": -1.25,
+    "renk": 3811872
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1077,
+    "yuk": 1.8398,
+    "hx": 0.9906,
+    "hz": 2.5289,
+    "taban": 3.0445,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4014,
+      "yer": [
+       0.6794,
+       0.3317,
+       1.3916
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4015,
+      "yer": [
+       -0.6945,
+       0.3318,
+       1.3914
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       0.678,
+       0.3303,
+       -1.1151
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       -0.6768,
+       0.3303,
+       -1.1245
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      0.945,
+      0.455
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.86,
+      0.455,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      0.9223,
+      0.72074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": null
+  },
+  "TorosAy": {
+   "ad": "Ay Yıldız Toros",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/Toros",
+   "boya": "Arac/Boya_TorosAy",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": -1
+    },
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.7,
+    "yb": 0.93,
+    "yt": 1.34,
+    "z0": 1.12,
+    "zt": 0.5,
+    "zd": 0.7,
+    "za": -1.25,
+    "renk": 3811872
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1077,
+    "yuk": 1.8398,
+    "hx": 0.9906,
+    "hz": 2.5289,
+    "taban": 3.0445,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4014,
+      "yer": [
+       0.6794,
+       0.3317,
+       1.3916
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4015,
+      "yer": [
+       -0.6945,
+       0.3318,
+       1.3914
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       0.678,
+       0.3303,
+       -1.1151
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       -0.6768,
+       0.3303,
+       -1.1245
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      0.945,
+      0.455
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.86,
+      0.455,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      0.9223,
+      0.72074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": null
+  },
+  "TorosGalaksi": {
+   "ad": "Galaksi Toros",
+   "tip": "araba",
+   "sinif": "sedan",
+   "surus": "Toros",
+   "model": "Arac/Toros",
+   "boya": "Arac/Boya_TorosGalaksi",
+   "ozel": false,
+   "rp": 0,
+   "ikiKisilik": false,
+   "max": 27,
+   "ivme": 5.2,
+   "fren": 12,
+   "tutunma": 7.5,
+   "can": 1000,
+   "ses": "araba_motor",
+   "motorAile": "araba",
+   "yakitli": true,
+   "kapali": false,
+   "acik": false,
+   "tank": false,
+   "siper": false,
+   "hava": 0,
+   "jet": false,
+   "makineli": false,
+   "bomba": 0,
+   "direk": [
+    0.8,
+    0.21,
+    0.8,
+    17,
+    18,
+    25,
+    15
+   ],
+   "koltuk": [
+    {
+     "x": 0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": 1
+    },
+    {
+     "x": -0.36,
+     "y": 0.5,
+     "z": 0.02,
+     "sark": -1
+    },
+    {
+     "x": -0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": -1
+    },
+    {
+     "x": 0.36,
+     "y": 0.52,
+     "z": -0.76,
+     "sark": 1
+    }
+   ],
+   "ic": {
+    "hw": 0.7,
+    "yb": 0.93,
+    "yt": 1.34,
+    "z0": 1.12,
+    "zt": 0.5,
+    "zd": 0.7,
+    "za": -1.25,
+    "renk": 3811872
+   },
+   "el": null,
+   "goz": null,
+   "one": 0,
+   "onF": 0,
+   "olcu": {
+    "boy": 5.324,
+    "en": 2.1077,
+    "yuk": 1.8398,
+    "hx": 0.9906,
+    "hz": 2.5289,
+    "taban": 3.0445,
+    "olcek": 1.21,
+    "teker": [
+     {
+      "on": true,
+      "r": 0.4014,
+      "yer": [
+       0.6794,
+       0.3317,
+       1.3916
+      ]
+     },
+     {
+      "on": true,
+      "r": 0.4015,
+      "yer": [
+       -0.6945,
+       0.3318,
+       1.3914
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       0.678,
+       0.3303,
+       -1.1151
+      ]
+     },
+     {
+      "on": false,
+      "r": 0.3997,
+      "yer": [
+       -0.6768,
+       0.3303,
+       -1.1245
+      ]
+     }
+    ],
+    "direksiyon": {
+     "yer": [
+      0.36,
+      0.945,
+      0.455
+     ],
+     "egim": 0.4,
+     "yaricap": 0.19
+    },
+    "gidonEksen": null,
+    "kule": null,
+    "namluUclari": null,
+    "kokpitBilgi": {
+     "d": [
+      0.36,
+      0.86,
+      0.455,
+      0.4
+     ],
+     "gosterge": [
+      0.36,
+      0.9223,
+      0.72074,
+      0,
+      0.29808,
+      0.12841,
+      "cift"
+     ],
+     "R": 0.19
+    }
+   },
+   "sunucu": null
+  }
+ },
+ "siniflar": {
+  "sedan": [
+   "Toros",
+   "TorosAlev",
+   "TorosBuz",
+   "TorosAy",
+   "TorosGalaksi",
+   "UstuAcikBuz",
+   "UstuAcikGun",
+   "Hatchback",
+   "SporAraba",
+   "PembeCabrio"
+  ],
+  "taksi": [
+   "Taksi",
+   "TaksiKlasik",
+   "TaksiLuks"
+  ],
+  "jip": [
+   "Uaz"
+  ],
+  "motor": [
+   "Motosiklet",
+   "MotoSpor",
+   "MotoKafe",
+   "MotoKros"
+  ],
+  "zirh": [
+   "ZirhliArac",
+   "TankCol"
+  ],
+  "heli": [
+   "Helikopter"
+  ],
+  "ucak": [
+   "KucukUcak"
+  ],
+  "siper": [
+   "SiperTanki"
+  ],
+  "sipermg": [
+   "SiperTankiMG"
+  ]
+ },
+ "buyutme": {
+  "araba": 1.21,
+  "motor": 1.11
+ },
+ "palet": {
+  "adim": 0.17,
+  "izX": 1.02,
+  "onTeker": 0.49,
+  "yanTeker": 0.38
+ },
+ "turbo": {
+  "hiz": 1.28,
+  "ivme": 2.1
+ },
+ "heli": {
+  "ileri": 46,
+  "geri": 14,
+  "yan": 18,
+  "cik": 11,
+  "in": 10,
+  "don": 1.35
+ },
+ "ucak": {
+  "en": 70,
+  "kalk": 25,
+  "stol": 17,
+  "oto": 33,
+  "yp": 0.19,
+  "al": 28
+ },
+ "jet": {
+  "en": 95,
+  "kalk": 34,
+  "stol": 24,
+  "oto": 50,
+  "yp": 0,
+  "al": 34,
+  "ark": 175
+ },
+ "havaTip": {
+  "1": {
+   "cz": [
+    [
+     5.6,
+     1.3
+    ],
+    [
+     1.5,
+     1.8
+    ],
+    [
+     -3,
+     1.2
+    ],
+    [
+     -6.8,
+     0.7
+    ]
+   ],
+   "cg": 1.7,
+   "tavan": 180,
+   "ref": 26,
+   "kam": [
+    17,
+    4.6
+   ]
+  },
+  "2": {
+   "cz": [
+    [
+     3.4,
+     0.9
+    ],
+    [
+     0,
+     1.1
+    ],
+    [
+     -3.6,
+     0.7
+    ],
+    [
+     0.6,
+     0.6,
+     4.6
+    ],
+    [
+     0.6,
+     0.6,
+     -4.6
+    ]
+   ],
+   "cg": 1.7,
+   "tavan": 230,
+   "ref": 20,
+   "kam": [
+    12.5,
+    3.2
+   ]
+  },
+  "jet": {
+   "cz": [
+    [
+     6.2,
+     1
+    ],
+    [
+     2.4,
+     1.3
+    ],
+    [
+     -2.4,
+     1.3
+    ],
+    [
+     -6,
+     1.1
+    ],
+    [
+     -1.4,
+     0.8,
+     4.2
+    ],
+    [
+     -1.4,
+     0.8,
+     -4.2
+    ]
+   ],
+   "cg": 1.9,
+   "tavan": 270,
+   "ref": 60,
+   "kam": [
+    23,
+    4.2
+   ]
+  }
+ },
+ "sunucuHava": {
+  "Helikopter": {
+   "k": [
+    [
+     0,
+     0.85,
+     3.45
+    ],
+    [
+     0,
+     0.45,
+     5.05
+    ],
+    [
+     0.5,
+     0.35,
+     1.1
+    ],
+    [
+     -0.5,
+     0.35,
+     1.1
+    ]
+   ],
+   "can": 1800,
+   "hv": 58,
+   "hava": 1,
+   "tir": 15,
+   "tavan": 210,
+   "r": 7.5,
+   "mg": 500
+  },
+  "KucukUcak": {
+   "k": [
+    [
+     0,
+     0.7,
+     0.55
+    ],
+    [
+     0,
+     0.72,
+     -0.25
+    ]
+   ],
+   "can": 900,
+   "hv": 88,
+   "hava": 2,
+   "tir": 30,
+   "tavan": 260,
+   "r": 5,
+   "mg": 400
+  },
+  "SavasUcagi": {
+   "k": [
+    [
+     0,
+     0.95,
+     3.35
+    ]
+   ],
+   "can": 1500,
+   "hv": 116,
+   "hava": 2,
+   "jet": 1,
+   "tir": 46,
+   "tavan": 300,
+   "r": 6,
+   "mg": 600,
+   "hzAz": 10,
+   "bom": 4
+  }
+ },
+ "top": {
+  "hiz": 120,
+  "g": 12,
+  "ara": 4200,
+  "hak": 20,
+  "r": 8,
+  "don": 1.1,
+  "kal": 0.55,
+  "alt": -0.14,
+  "ust": 0.42,
+  "yuk": 2.25,
+  "omur": 6
+ },
+ "topSunucu": {
+  "hiz": 120,
+  "g": 12,
+  "ara": 4200,
+  "hak": 20,
+  "r": 8,
+  "hasar": 150,
+  "arac": 900,
+  "omur": 6,
+  "don": 1.1,
+  "yuk": 2.25
+ },
+ "makineli": {
+  "ara": 0.1,
+  "menzil": 340,
+  "Helikopter": 500,
+  "KucukUcak": 400,
+  "SavasUcagi": 600,
+  "SiperTankiMG": 300
+ },
+ "makineliSunucu": {
+  "ara": 0.1,
+  "menzil": 340,
+  "hasar": 22,
+  "arac": 26
+ },
+ "taramali": {
+  "ara": 0.09,
+  "serit": 300,
+  "dol": 4500,
+  "don": 4.2,
+  "kal": 3,
+  "alt": -0.22,
+  "ust": 0.55
+ },
+ "taramaliSunucu": {
+  "ara": 0.09,
+  "serit": 300,
+  "dol": 4500,
+  "hasar": 26,
+  "arac": 26,
+  "don": 4.2
+ },
+ "yakit": {
+  "depo": 100,
+  "metreBasi": 0.02,
+  "turboMetreBasi": 0.03
+ },
+ "motor": {
+  "aileler": {
+   "araba": {
+    "F": [
+     38,
+     67.25,
+     80.94,
+     103.77
+    ],
+    "d": [
+     29,
+     150
+    ],
+    "ses": [
+     0.3,
+     0.62
+    ],
+    "kes": [
+     1500,
+     9000
+    ],
+    "vites": 5
+   },
+   "spor": {
+    "F": [
+     31.94,
+     69.57,
+     103.66,
+     132.84
+    ],
+    "d": [
+     32,
+     205
+    ],
+    "ses": [
+     0.32,
+     0.72
+    ],
+    "kes": [
+     1900,
+     12000
+    ],
+    "vites": 6
+   },
+   "moto": {
+    "F": [
+     21.2,
+     47.73,
+     65.55
+    ],
+    "d": [
+     21,
+     112
+    ],
+    "ses": [
+     0.26,
+     0.6
+    ],
+    "kes": [
+     2200,
+     12000
+    ],
+    "vites": 5
+   },
+   "agir": {
+    "F": [
+     39,
+     70.03,
+     96.43
+    ],
+    "d": [
+     36,
+     112
+    ],
+    "ses": [
+     0.38,
+     0.74
+    ],
+    "kes": [
+     1300,
+     7000
+    ],
+    "vites": 5
+   }
+  },
+  "sureler": {
+   "sipertankimg": 2.35964,
+   "araba0": 2.03805,
+   "araba1": 2.12415,
+   "araba2": 2.33036,
+   "araba3": 2.41293,
+   "spor0": 1.43295,
+   "spor1": 1.20873,
+   "spor2": 1.45429,
+   "spor3": 1.53637,
+   "moto0": 2.72685,
+   "moto1": 0.56955,
+   "moto2": 0.73243,
+   "agir0": 4.01497,
+   "agir1": 1.40342,
+   "agir2": 1.3054
+  }
+ },
+ "ucakBoyalari": [
+  {
+   "ad": "Alev Kanat",
+   "doku": "Arac/Boya_Ucak_alev"
+  },
+  {
+   "ad": "Okyanus",
+   "doku": "Arac/Boya_Ucak_okyanus"
+  },
+  {
+   "ad": "Altın Kartal",
+   "doku": "Arac/Boya_Ucak_kartal"
+  },
+  {
+   "ad": "Neon Fırtına",
+   "doku": "Arac/Boya_Ucak_neon"
+  },
+  {
+   "ad": "Bozkurt",
+   "doku": "Arac/Boya_Ucak_bozkurt"
+  }
+ ],
+ "farklar": [
+  {
+   "ad": "AskeriKamyon.sonHiz",
+   "web": 26.9,
+   "sunucu": 26
+  }
+ ]
+}

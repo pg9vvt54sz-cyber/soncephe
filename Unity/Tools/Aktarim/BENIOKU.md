@@ -19,6 +19,13 @@ export SC_UNITY=<yer>/Editor SC_IS=<geçici> SC_DXC=<yer>/dxc   # denetimler iç
 
 Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır, ikinci çalıştırmada değişmeyeni atlar.
 
+## Silah, araç, eşya, ses
+- Sıra: `is_silah`, `is_esya`, `is_arac`, `is_desen`, `is_tablo` (araçların tablosunu okur), `is_kutu` (sandık modellerini okur), `is_ses`.
+- Silah uzayı: metre, +Z namlu, +Y yukarı, kabza orijinde. Bütün parçalar (Govde, Sarjor, Surgu …) orijindedir; noktalar `Veri/silahlar.json` içindedir.
+- Desen: ortak doku (`Desen/<id>.png`, alfa ışıma) + silahın sınırı (`Veri/desen_sinir.json`) + `SC_Desen`. Silah başına desen dokusu üretilmez.
+- Araç boyaları doku, enkaz `Malzeme/Arac_Kul`. Web'de modeli olmayan araç (KucukUcak) tabloda `model: ""` ile durur.
+- Karşılaştırma: `node mantik/silah_web.mjs web.json`, sonra `mantik_calistir.py mantik/SilahTesti.cs web.json <Art/Web>` (Tools/Derleme içinde).
+
 ## Kurallar
 - Çıktı `Assets/SonCephe/Art/Web/<Klasör>/<ad>.glb`, dokular `Art/Web/Dokular` (adları içerik özeti + `_Renk`, `_Normal`, `_MetallicSmoothness`, `_Isima`), tablolar `Art/Web/Veri/<ad>.json`, sesler `Art/Web/Ses`.
 - Ölçü metredir (`olcek` geometriye işlenir). Dosyada web ekseni durur; Unity'ye çevirme tek yerdedir: `WebKoordinat` (x işaret değiştirir).

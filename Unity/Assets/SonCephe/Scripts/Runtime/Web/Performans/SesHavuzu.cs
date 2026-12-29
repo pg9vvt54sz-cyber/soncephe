@@ -110,7 +110,7 @@ namespace SonCephe.Web.Performans
             float kes = uc ? SesKurali.Kesim(m, duvar) : 20000f;
             k.uc = uc; k.menzil = menzil; k.yakin = yakin; k.g = g; k.ses = duvar ? ses * .62f : ses;
             if (uc) k.t.position = konum;
-            k.a.spatialBlend = uc ? 1f : 0f; k.a.clip = klip; k.a.pitch = hiz; k.a.priority = onem == 3 ? 64 : onem == 2 ? 128 : 192;
+            k.a.spatialBlend = uc ? 1f : 0f; k.a.bypassReverbZones = g >= SesGrubu.Arayuz; k.a.clip = klip; k.a.pitch = hiz; k.a.priority = onem == 3 ? 64 : onem == 2 ? 128 : 192;
             k.f.enabled = kes < 16000f; if (k.f.enabled) k.f.cutoffFrequency = kes;
             k.a.volume = k.ses * Azalma(uc, m, yakin) * Duzey[(int)g];
             float gec = uc ? SesKurali.Gecikme(m) : 0f;

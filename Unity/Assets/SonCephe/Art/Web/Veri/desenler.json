@@ -1,0 +1,4969 @@
+{
+ "aciklama": "Kaynak: desen.js, desen2.js, desen50.js, efekt50veri.js. Doku: Desen/<id>. metal/puruz/isima desen gölgelendiricisine, isilti = [süpürme, nabız, akış], hareket = yüzey hareketi 0-15.",
+ "desenler": {
+  "karbon": {
+   "harf": "k",
+   "ad": "Karbon Kırmızı",
+   "esya": "",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "d.karbon",
+   "renk": [
+    "#ff3b30",
+    "#2a0a0a"
+   ],
+   "metal": 0.55,
+   "puruz": 0.34,
+   "isima": 0.55,
+   "isilti": [
+    0,
+    0.35,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 0,
+   "sade": false
+  },
+  "orman": {
+   "harf": "o",
+   "ad": "Orman Dijital",
+   "esya": "",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "d.orman",
+   "renk": [
+    "#9cc26a",
+    "#16240f"
+   ],
+   "metal": 0.12,
+   "puruz": 0.72,
+   "isima": 0,
+   "isilti": [
+    0,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 5,
+   "sade": false
+  },
+  "bayrak": {
+   "harf": "r",
+   "ad": "Al Bayrak",
+   "esya": "",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "d.bayrak",
+   "renk": [
+    "#ff2f3f",
+    "#4a0209"
+   ],
+   "metal": 0.35,
+   "puruz": 0.36,
+   "isima": 0.12,
+   "isilti": [
+    0.35,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 5,
+   "sade": false
+  },
+  "col": {
+   "harf": "c",
+   "ad": "Çöl Fırtınası",
+   "esya": "",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "d.col",
+   "renk": [
+    "#ffc36b",
+    "#3b220c"
+   ],
+   "metal": 0.15,
+   "puruz": 0.62,
+   "isima": 0,
+   "isilti": [
+    0,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 4,
+   "sade": false
+  },
+  "gece": {
+   "harf": "g",
+   "ad": "Gece Mavisi",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.gece",
+   "renk": [
+    "#5aa2ff",
+    "#06112e"
+   ],
+   "metal": 0.5,
+   "puruz": 0.3,
+   "isima": 0.9,
+   "isilti": [
+    0.25,
+    0.35,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 7,
+   "sade": false
+  },
+  "neon": {
+   "harf": "n",
+   "ad": "Neon Devre",
+   "esya": "",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "d.neon",
+   "renk": [
+    "#23f0ff",
+    "#1a0630"
+   ],
+   "metal": 0.45,
+   "puruz": 0.36,
+   "isima": 1.5,
+   "isilti": [
+    0,
+    0.2,
+    0.8
+   ],
+   "hareket": 0,
+   "efekt": 3,
+   "sade": false
+  },
+  "yildirim": {
+   "harf": "m",
+   "ad": "Mor Yıldırım",
+   "esya": "",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "d.yildirim",
+   "renk": [
+    "#c46bff",
+    "#160330"
+   ],
+   "metal": 0.5,
+   "puruz": 0.3,
+   "isima": 1.7,
+   "isilti": [
+    0,
+    0.7,
+    0.3
+   ],
+   "hareket": 0,
+   "efekt": 3,
+   "sade": false
+  },
+  "fatih": {
+   "harf": "f",
+   "ad": "Fatih Altını",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.fatih",
+   "renk": [
+    "#ffd24a",
+    "#5a0710"
+   ],
+   "metal": 0.8,
+   "puruz": 0.24,
+   "isima": 0.35,
+   "isilti": [
+    1,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 4,
+   "sade": false
+  },
+  "buz": {
+   "harf": "z",
+   "ad": "Buz Kristali",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.buz",
+   "renk": [
+    "#a9f1ff",
+    "#0b2f4c"
+   ],
+   "metal": 0.35,
+   "puruz": 0.16,
+   "isima": 0.6,
+   "isilti": [
+    0.8,
+    0.25,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 2,
+   "sade": false
+  },
+  "alev": {
+   "harf": "a",
+   "ad": "Alev",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.alev",
+   "renk": [
+    "#ff8a1f",
+    "#3a0500"
+   ],
+   "metal": 0.35,
+   "puruz": 0.34,
+   "isima": 1.15,
+   "isilti": [
+    0,
+    0.2,
+    1
+   ],
+   "hareket": 0,
+   "efekt": 1,
+   "sade": false
+  },
+  "ejder": {
+   "harf": "e",
+   "ad": "Altın Ejder",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.ejder",
+   "renk": [
+    "#ffc93d",
+    "#1a0d02"
+   ],
+   "metal": 0.72,
+   "puruz": 0.27,
+   "isima": 0.55,
+   "isilti": [
+    1,
+    0.25,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 1,
+   "sade": false
+  },
+  "damask": {
+   "harf": "d",
+   "ad": "Dalgalı Çelik",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.damask",
+   "renk": [
+    "#e2e9ef",
+    "#23292f"
+   ],
+   "metal": 0.92,
+   "puruz": 0.28,
+   "isima": 0,
+   "isilti": [
+    0.5,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 0,
+   "sade": false
+  },
+  "pembe": {
+   "harf": "p",
+   "ad": "Şeker Pembe",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.pembe",
+   "renk": [
+    "#ff8fc6",
+    "#4a1236"
+   ],
+   "metal": 0.2,
+   "puruz": 0.38,
+   "isima": 0.35,
+   "isilti": [
+    0.3,
+    0.2,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 7,
+   "sade": false
+  },
+  "safak": {
+   "harf": "s",
+   "ad": "Şafak Geçişi",
+   "esya": "",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "d.safak",
+   "renk": [
+    "#ff7a5c",
+    "#2a1268"
+   ],
+   "metal": 0.9,
+   "puruz": 0.2,
+   "isima": 0.12,
+   "isilti": [
+    0.9,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 4,
+   "sade": false
+  },
+  "kaplan": {
+   "harf": "t",
+   "ad": "Kaplan Çizgisi",
+   "esya": "",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "d.kaplan",
+   "renk": [
+    "#ff9a2b",
+    "#1c0c02"
+   ],
+   "metal": 0.35,
+   "puruz": 0.36,
+   "isima": 0.25,
+   "isilti": [
+    0.4,
+    0.3,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 0,
+   "sade": false
+  },
+  "gumus": {
+   "harf": "u",
+   "ad": "Gümüş Telkâri",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.gumus",
+   "renk": [
+    "#eef3f8",
+    "#1b2027"
+   ],
+   "metal": 0.88,
+   "puruz": 0.24,
+   "isima": 0.12,
+   "isilti": [
+    0.7,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 4,
+   "sade": false
+  },
+  "zumrut": {
+   "harf": "v",
+   "ad": "Zümrüt",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.zumrut",
+   "renk": [
+    "#38f29a",
+    "#032a1b"
+   ],
+   "metal": 0.45,
+   "puruz": 0.14,
+   "isima": 0.5,
+   "isilti": [
+    0.8,
+    0.25,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 2,
+   "sade": false
+  },
+  "okyanus": {
+   "harf": "w",
+   "ad": "Derin Okyanus",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.okyanus",
+   "renk": [
+    "#3fd0e6",
+    "#04203f"
+   ],
+   "metal": 0.4,
+   "puruz": 0.24,
+   "isima": 0.4,
+   "isilti": [
+    0.35,
+    0,
+    0.7
+   ],
+   "hareket": 0,
+   "efekt": 6,
+   "sade": false
+  },
+  "zehir": {
+   "harf": "x",
+   "ad": "Zehir",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.zehir",
+   "renk": [
+    "#a6ff2e",
+    "#0c1c05"
+   ],
+   "metal": 0.3,
+   "puruz": 0.26,
+   "isima": 1.2,
+   "isilti": [
+    0,
+    0.5,
+    0.5
+   ],
+   "hareket": 0,
+   "efekt": 6,
+   "sade": false
+  },
+  "cini": {
+   "harf": "i",
+   "ad": "Çini",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.cini",
+   "renk": [
+    "#4fb3ff",
+    "#0a245c"
+   ],
+   "metal": 0.1,
+   "puruz": 0.16,
+   "isima": 0.1,
+   "isilti": [
+    0.6,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 5,
+   "sade": false
+  },
+  "kiraz": {
+   "harf": "h",
+   "ad": "Kiraz Dalı",
+   "esya": "",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "d.kiraz",
+   "renk": [
+    "#ffb7d3",
+    "#33101f"
+   ],
+   "metal": 0.2,
+   "puruz": 0.34,
+   "isima": 0.3,
+   "isilti": [
+    0.3,
+    0.25,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 5,
+   "sade": false
+  },
+  "yakut": {
+   "harf": "y",
+   "ad": "Yakut",
+   "esya": "",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "d.yakut",
+   "renk": [
+    "#ff3a5e",
+    "#36020f"
+   ],
+   "metal": 0.5,
+   "puruz": 0.13,
+   "isima": 0.55,
+   "isilti": [
+    0.9,
+    0.25,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 2,
+   "sade": false
+  },
+  "kuzey": {
+   "harf": "b",
+   "ad": "Kuzey Işığı",
+   "esya": "",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "d.kuzey",
+   "renk": [
+    "#5dffb0",
+    "#0b1440"
+   ],
+   "metal": 0.45,
+   "puruz": 0.26,
+   "isima": 1.2,
+   "isilti": [
+    0,
+    0.2,
+    0.9
+   ],
+   "hareket": 0,
+   "efekt": 7,
+   "sade": false
+  },
+  "mermer": {
+   "harf": "q",
+   "ad": "Altın Damar",
+   "esya": "",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "d.mermer",
+   "renk": [
+    "#ffd98a",
+    "#26221c"
+   ],
+   "metal": 0.4,
+   "puruz": 0.18,
+   "isima": 0.25,
+   "isilti": [
+    0.7,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 4,
+   "sade": false
+  },
+  "galaksi": {
+   "harf": "j",
+   "ad": "Galaksi",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.galaksi",
+   "renk": [
+    "#d58bff",
+    "#0a0524"
+   ],
+   "metal": 0.5,
+   "puruz": 0.24,
+   "isima": 1.2,
+   "isilti": [
+    0.2,
+    0.5,
+    0.3
+   ],
+   "hareket": 0,
+   "efekt": 7,
+   "sade": false
+  },
+  "lav": {
+   "harf": "V",
+   "ad": "Lav Çatlağı",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.lav",
+   "renk": [
+    "#ff5a14",
+    "#170604"
+   ],
+   "metal": 0.2,
+   "puruz": 0.58,
+   "isima": 1.7,
+   "isilti": [
+    0,
+    0.45,
+    0.7
+   ],
+   "hareket": 0,
+   "efekt": 1,
+   "sade": false
+  },
+  "anka": {
+   "harf": "A",
+   "ad": "Anka",
+   "esya": "",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "d.anka",
+   "renk": [
+    "#ffb02e",
+    "#4a0716"
+   ],
+   "metal": 0.6,
+   "puruz": 0.24,
+   "isima": 0.7,
+   "isilti": [
+    0.8,
+    0.2,
+    0.5
+   ],
+   "hareket": 0,
+   "efekt": 1,
+   "sade": false
+  },
+  "M416.1": {
+   "harf": "1",
+   "ad": "Buz Diyarı",
+   "esya": "M416",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#f0fcff",
+    "#4ab8ff",
+    "#1a5cff"
+   ],
+   "metal": 0.22,
+   "puruz": 0.12,
+   "isima": 0.55,
+   "isilti": [
+    0.35,
+    0.5,
+    0
+   ],
+   "hareket": 13,
+   "efekt": 1,
+   "sade": false
+  },
+  "M416.5": {
+   "harf": "5",
+   "ad": "Maskara",
+   "esya": "M416",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe27a",
+    "#e01a30",
+    "#3a5cf0"
+   ],
+   "metal": 0.42,
+   "puruz": 0.24,
+   "isima": 0.5,
+   "isilti": [
+    0.5,
+    0.1,
+    0
+   ],
+   "hareket": 15,
+   "efekt": 5,
+   "sade": false
+  },
+  "M416.2": {
+   "harf": "2",
+   "ad": "Yıldız Süvarisi",
+   "esya": "M416",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff2c0",
+    "#8a5cff",
+    "#ff5ad0"
+   ],
+   "metal": 0.5,
+   "puruz": 0.24,
+   "isima": 1.2,
+   "isilti": [
+    0.2,
+    0.4,
+    0.3
+   ],
+   "hareket": 3,
+   "efekt": 2,
+   "sade": false
+  },
+  "M416.3": {
+   "harf": "3",
+   "ad": "Kızıl Samuray",
+   "esya": "M416",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe0a8",
+    "#e01828",
+    "#3a0a10"
+   ],
+   "metal": 0.55,
+   "puruz": 0.26,
+   "isima": 0.5,
+   "isilti": [
+    0.7,
+    0.2,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 3,
+   "sade": false
+  },
+  "M416.4": {
+   "harf": "4",
+   "ad": "Çöl Kartalı",
+   "esya": "M416",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0c0",
+    "#d89a3c",
+    "#6a4a24"
+   ],
+   "metal": 0.3,
+   "puruz": 0.5,
+   "isima": 0.2,
+   "isilti": [
+    0.6,
+    0,
+    0
+   ],
+   "hareket": 1,
+   "efekt": 4,
+   "sade": false
+  },
+  "AKM.5": {
+   "harf": "5",
+   "ad": "Buz Diyarı",
+   "esya": "AKM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#d4fffa",
+    "#22d8d0",
+    "#8a4aff"
+   ],
+   "metal": 0.25,
+   "puruz": 0.13,
+   "isima": 1.5,
+   "isilti": [
+    0.1,
+    0.3,
+    0.3
+   ],
+   "hareket": 14,
+   "efekt": 6,
+   "sade": false
+  },
+  "AKM.1": {
+   "harf": "1",
+   "ad": "Zebani",
+   "esya": "AKM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffd24a",
+    "#ff2a08",
+    "#5a0000"
+   ],
+   "metal": 0.3,
+   "puruz": 0.4,
+   "isima": 1.6,
+   "isilti": [
+    0,
+    0.3,
+    0.5
+   ],
+   "hareket": 4,
+   "efekt": 7,
+   "sade": false
+  },
+  "AKM.2": {
+   "harf": "2",
+   "ad": "Altın Kobra",
+   "esya": "AKM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0a0",
+    "#e0a000",
+    "#1c9a4c"
+   ],
+   "metal": 0.85,
+   "puruz": 0.2,
+   "isima": 0.5,
+   "isilti": [
+    0.9,
+    0,
+    0.2
+   ],
+   "hareket": 11,
+   "efekt": 1,
+   "sade": false
+  },
+  "AKM.3": {
+   "harf": "3",
+   "ad": "Paslı Kıyamet",
+   "esya": "AKM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffc08a",
+    "#b8581e",
+    "#5a7a3a"
+   ],
+   "metal": 0.6,
+   "puruz": 0.6,
+   "isima": 0.5,
+   "isilti": [
+    0.2,
+    0.3,
+    0
+   ],
+   "hareket": 7,
+   "efekt": 2,
+   "sade": false
+  },
+  "AKM.4": {
+   "harf": "4",
+   "ad": "Kuduz Kurt",
+   "esya": "AKM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe0d8",
+    "#e02a2a",
+    "#5a5a68"
+   ],
+   "metal": 0.15,
+   "puruz": 0.55,
+   "isima": 0.8,
+   "isilti": [
+    0.2,
+    0.4,
+    0
+   ],
+   "hareket": 1,
+   "efekt": 3,
+   "sade": false
+  },
+  "M16.1": {
+   "harf": "1",
+   "ad": "Deli Joker",
+   "esya": "M16",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#b43cff",
+    "#22ff7a"
+   ],
+   "metal": 0.25,
+   "puruz": 0.28,
+   "isima": 0.5,
+   "isilti": [
+    0.4,
+    0.2,
+    0
+   ],
+   "hareket": 9,
+   "efekt": 4,
+   "sade": false
+  },
+  "M16.2": {
+   "harf": "2",
+   "ad": "Arı Kovanı",
+   "esya": "M16",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff07a",
+    "#ffaa00",
+    "#6a4200"
+   ],
+   "metal": 0.45,
+   "puruz": 0.25,
+   "isima": 0.9,
+   "isilti": [
+    0.4,
+    0,
+    0.4
+   ],
+   "hareket": 11,
+   "efekt": 5,
+   "sade": false
+  },
+  "M16.3": {
+   "harf": "3",
+   "ad": "Retro Atari",
+   "esya": "M16",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#8affd0",
+    "#ff3ca0",
+    "#3c78ff"
+   ],
+   "metal": 0.2,
+   "puruz": 0.3,
+   "isima": 1.3,
+   "isilti": [
+    0,
+    0.2,
+    0
+   ],
+   "hareket": 9,
+   "efekt": 6,
+   "sade": false
+  },
+  "Groza.1": {
+   "harf": "1",
+   "ad": "Hayalet Gemi",
+   "esya": "Groza",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#c8fff0",
+    "#1ec8a0",
+    "#0a5a70"
+   ],
+   "metal": 0.15,
+   "puruz": 0.5,
+   "isima": 1,
+   "isilti": [
+    0.1,
+    0.4,
+    0.5
+   ],
+   "hareket": 6,
+   "efekt": 7,
+   "sade": false
+  },
+  "Groza.2": {
+   "harf": "2",
+   "ad": "Gece Baykuşu",
+   "esya": "Groza",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe8a8",
+    "#a07a4a",
+    "#5a3a9a"
+   ],
+   "metal": 0.15,
+   "puruz": 0.55,
+   "isima": 0.5,
+   "isilti": [
+    0.3,
+    0.2,
+    0
+   ],
+   "hareket": 5,
+   "efekt": 1,
+   "sade": false
+  },
+  "Groza.3": {
+   "harf": "3",
+   "ad": "Rün Büyücüsü",
+   "esya": "Groza",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#f4c4ff",
+    "#9a28ff",
+    "#4a00c0"
+   ],
+   "metal": 0.4,
+   "puruz": 0.3,
+   "isima": 1.7,
+   "isilti": [
+    0,
+    0.3,
+    0.3
+   ],
+   "hareket": 10,
+   "efekt": 2,
+   "sade": false
+  },
+  "AUG.1": {
+   "harf": "1",
+   "ad": "Kristal Mabet",
+   "esya": "AUG",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#4affea",
+    "#ff6ad8"
+   ],
+   "metal": 0.3,
+   "puruz": 0.1,
+   "isima": 1,
+   "isilti": [
+    0.8,
+    0.2,
+    0
+   ],
+   "hareket": 8,
+   "efekt": 3,
+   "sade": false
+  },
+  "AUG.2": {
+   "harf": "2",
+   "ad": "Siber Akrep",
+   "esya": "AUG",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#c0ff6a",
+    "#00e07a",
+    "#006a48"
+   ],
+   "metal": 0.5,
+   "puruz": 0.3,
+   "isima": 1.7,
+   "isilti": [
+    0,
+    0.1,
+    0.6
+   ],
+   "hareket": 2,
+   "efekt": 4,
+   "sade": false
+  },
+  "AUG.3": {
+   "harf": "3",
+   "ad": "Orkide Perisi",
+   "esya": "AUG",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe0fa",
+    "#ff6ac8",
+    "#8ad04a"
+   ],
+   "metal": 0.15,
+   "puruz": 0.3,
+   "isima": 0.6,
+   "isilti": [
+    0.4,
+    0.3,
+    0
+   ],
+   "hareket": 3,
+   "efekt": 5,
+   "sade": false
+  },
+  "M249.1": {
+   "harf": "1",
+   "ad": "Mamut Zırhı",
+   "esya": "M249",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0dc",
+    "#b88a5a",
+    "#5ab4dc"
+   ],
+   "metal": 0.15,
+   "puruz": 0.6,
+   "isima": 0.4,
+   "isilti": [
+    0.3,
+    0.1,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 6,
+   "sade": false
+  },
+  "M249.2": {
+   "harf": "2",
+   "ad": "Fırtına Boğası",
+   "esya": "M249",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#e6f6ff",
+    "#7a96c0",
+    "#ffd23c"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 1.1,
+   "isilti": [
+    0.1,
+    0.3,
+    0
+   ],
+   "hareket": 7,
+   "efekt": 7,
+   "sade": false
+  },
+  "M249.3": {
+   "harf": "3",
+   "ad": "Havai Fişek",
+   "esya": "M249",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe65a",
+    "#ff3c78",
+    "#3cc8ff"
+   ],
+   "metal": 0.3,
+   "puruz": 0.3,
+   "isima": 1.3,
+   "isilti": [
+    0.3,
+    0.3,
+    0
+   ],
+   "hareket": 5,
+   "efekt": 1,
+   "sade": false
+  },
+  "Kar98.1": {
+   "harf": "1",
+   "ad": "Kuzgun Tüyü",
+   "esya": "Kar98",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#d2dcff",
+    "#4a4a9a",
+    "#c41432"
+   ],
+   "metal": 0.35,
+   "puruz": 0.35,
+   "isima": 0.4,
+   "isilti": [
+    0.5,
+    0.2,
+    0
+   ],
+   "hareket": 11,
+   "efekt": 2,
+   "sade": false
+  },
+  "Kar98.2": {
+   "harf": "2",
+   "ad": "Viking Çeliği",
+   "esya": "Kar98",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe8c0",
+    "#d08c3c",
+    "#5a88b0"
+   ],
+   "metal": 0.75,
+   "puruz": 0.34,
+   "isima": 0.5,
+   "isilti": [
+    0.7,
+    0.1,
+    0
+   ],
+   "hareket": 10,
+   "efekt": 3,
+   "sade": false
+  },
+  "Kar98.3": {
+   "harf": "3",
+   "ad": "Sonbahar Geyiği",
+   "esya": "Kar98",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffd27a",
+    "#e0641e",
+    "#9a3a0a"
+   ],
+   "metal": 0.15,
+   "puruz": 0.45,
+   "isima": 0.6,
+   "isilti": [
+    0.4,
+    0.3,
+    0.1
+   ],
+   "hareket": 1,
+   "efekt": 4,
+   "sade": false
+  },
+  "M24.1": {
+   "harf": "1",
+   "ad": "Derin Köpekbalığı",
+   "esya": "M24",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#d2faff",
+    "#1e8cd2",
+    "#0a3870"
+   ],
+   "metal": 0.35,
+   "puruz": 0.18,
+   "isima": 0.7,
+   "isilti": [
+    0.2,
+    0.1,
+    0.6
+   ],
+   "hareket": 6,
+   "efekt": 5,
+   "sade": false
+  },
+  "M24.2": {
+   "harf": "2",
+   "ad": "Firavun Laneti",
+   "esya": "M24",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe68c",
+    "#d29614",
+    "#1c60d8"
+   ],
+   "metal": 0.75,
+   "puruz": 0.22,
+   "isima": 0.5,
+   "isilti": [
+    1,
+    0,
+    0
+   ],
+   "hareket": 2,
+   "efekt": 6,
+   "sade": false
+  },
+  "M24.3": {
+   "harf": "3",
+   "ad": "Ay Tutulması",
+   "esya": "M24",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0d2",
+    "#ff7828",
+    "#5a1a8c"
+   ],
+   "metal": 0.4,
+   "puruz": 0.3,
+   "isima": 1.3,
+   "isilti": [
+    0.1,
+    0.5,
+    0
+   ],
+   "hareket": 3,
+   "efekt": 7,
+   "sade": false
+  },
+  "AWM.1": {
+   "harf": "1",
+   "ad": "Göksel Grifon",
+   "esya": "AWM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#ffd25a",
+    "#5aa0ff"
+   ],
+   "metal": 0.7,
+   "puruz": 0.16,
+   "isima": 0.5,
+   "isilti": [
+    1,
+    0.1,
+    0
+   ],
+   "hareket": 10,
+   "efekt": 1,
+   "sade": false
+  },
+  "AWM.2": {
+   "harf": "2",
+   "ad": "Kar Leoparı",
+   "esya": "AWM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#a8bcd4",
+    "#4a5a6e"
+   ],
+   "metal": 0.1,
+   "puruz": 0.4,
+   "isima": 0.4,
+   "isilti": [
+    0.5,
+    0.1,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 2,
+   "sade": false
+  },
+  "AWM.3": {
+   "harf": "3",
+   "ad": "Zaman Bükücü",
+   "esya": "AWM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#eaffd6",
+    "#d2a03c",
+    "#3c8a78"
+   ],
+   "metal": 0.8,
+   "puruz": 0.28,
+   "isima": 0.7,
+   "isilti": [
+    0.4,
+    0,
+    0.2
+   ],
+   "hareket": 9,
+   "efekt": 3,
+   "sade": false
+  },
+  "AWM.4": {
+   "harf": "4",
+   "ad": "Kızıl Örümcek",
+   "esya": "AWM",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffc4c4",
+    "#e81428",
+    "#5a0814"
+   ],
+   "metal": 0.4,
+   "puruz": 0.22,
+   "isima": 1.2,
+   "isilti": [
+    0.2,
+    0.4,
+    0.2
+   ],
+   "hareket": 11,
+   "efekt": 4,
+   "sade": false
+  },
+  "Uzi.1": {
+   "harf": "1",
+   "ad": "Duvar Yazısı",
+   "esya": "Uzi",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#00e6c8",
+    "#ff2896"
+   ],
+   "metal": 0.1,
+   "puruz": 0.45,
+   "isima": 0.6,
+   "isilti": [
+    0.2,
+    0.1,
+    0
+   ],
+   "hareket": 8,
+   "efekt": 5,
+   "sade": false
+  },
+  "Uzi.2": {
+   "harf": "2",
+   "ad": "Şeker Patlaması",
+   "esya": "Uzi",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0fa",
+    "#ff78b4",
+    "#64dcff"
+   ],
+   "metal": 0.1,
+   "puruz": 0.2,
+   "isima": 0.5,
+   "isilti": [
+    0.7,
+    0.1,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 6,
+   "sade": false
+  },
+  "Uzi.3": {
+   "harf": "3",
+   "ad": "Uzaylı İstilası",
+   "esya": "Uzi",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#f0ffd8",
+    "#6cff2c",
+    "#a24aff"
+   ],
+   "metal": 0.72,
+   "puruz": 0.2,
+   "isima": 1.5,
+   "isilti": [
+    0.5,
+    0.4,
+    0
+   ],
+   "hareket": 3,
+   "efekt": 4,
+   "sade": false
+  },
+  "UMP.1": {
+   "harf": "1",
+   "ad": "Zehirli Mantar",
+   "esya": "UMP",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#e6ff96",
+    "#88d81e",
+    "#b42ee0"
+   ],
+   "metal": 0.1,
+   "puruz": 0.35,
+   "isima": 1.3,
+   "isilti": [
+    0,
+    0.5,
+    0.3
+   ],
+   "hareket": 6,
+   "efekt": 7,
+   "sade": false
+  },
+  "UMP.2": {
+   "harf": "2",
+   "ad": "Buhar Çarkı",
+   "esya": "UMP",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffdc96",
+    "#c07030",
+    "#5aa0a0"
+   ],
+   "metal": 0.85,
+   "puruz": 0.3,
+   "isima": 0.8,
+   "isilti": [
+    0.5,
+    0.1,
+    0.1
+   ],
+   "hareket": 4,
+   "efekt": 1,
+   "sade": false
+  },
+  "UMP.3": {
+   "harf": "3",
+   "ad": "Satranç Ustası",
+   "esya": "UMP",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fffaf0",
+    "#e0ac3c",
+    "#2a2420"
+   ],
+   "metal": 0.35,
+   "puruz": 0.14,
+   "isima": 0.4,
+   "isilti": [
+    0.9,
+    0,
+    0
+   ],
+   "hareket": 2,
+   "efekt": 5,
+   "sade": false
+  },
+  "R870.1": {
+   "harf": "1",
+   "ad": "Kemik Kıran",
+   "esya": "R870",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fffae6",
+    "#d0c4a0",
+    "#981c1c"
+   ],
+   "metal": 0.1,
+   "puruz": 0.55,
+   "isima": 0.5,
+   "isilti": [
+    0.2,
+    0.3,
+    0
+   ],
+   "hareket": 7,
+   "efekt": 2,
+   "sade": false
+  },
+  "R870.2": {
+   "harf": "2",
+   "ad": "Kraken",
+   "esya": "R870",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#c4fff4",
+    "#1c98a4",
+    "#6a2a98"
+   ],
+   "metal": 0.3,
+   "puruz": 0.24,
+   "isima": 0.9,
+   "isilti": [
+    0.2,
+    0.1,
+    0.6
+   ],
+   "hareket": 3,
+   "efekt": 3,
+   "sade": false
+  },
+  "R870.3": {
+   "harf": "3",
+   "ad": "Tiki Totemi",
+   "esya": "R870",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe28a",
+    "#ff7a1e",
+    "#14c0a4"
+   ],
+   "metal": 0.08,
+   "puruz": 0.5,
+   "isima": 0.9,
+   "isilti": [
+    0.2,
+    0.4,
+    0
+   ],
+   "hareket": 4,
+   "efekt": 6,
+   "sade": false
+  },
+  "M1911.1": {
+   "harf": "1",
+   "ad": "Altın Şerif",
+   "esya": "M1911",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff5b4",
+    "#e6aa1e",
+    "#a03c1c"
+   ],
+   "metal": 0.85,
+   "puruz": 0.22,
+   "isima": 0.3,
+   "isilti": [
+    1,
+    0,
+    0
+   ],
+   "hareket": 10,
+   "efekt": 4,
+   "sade": false
+  },
+  "M1911.2": {
+   "harf": "2",
+   "ad": "Yakuza Koi",
+   "esya": "M1911",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#ff5a30",
+    "#2a78d0"
+   ],
+   "metal": 0.3,
+   "puruz": 0.2,
+   "isima": 0.5,
+   "isilti": [
+    0.6,
+    0.1,
+    0.3
+   ],
+   "hareket": 6,
+   "efekt": 5,
+   "sade": false
+  },
+  "M1911.3": {
+   "harf": "3",
+   "ad": "Kâşif Haritası",
+   "esya": "M1911",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff2cc",
+    "#c07c34",
+    "#1f7f9c"
+   ],
+   "metal": 0.12,
+   "puruz": 0.5,
+   "isima": 0.5,
+   "isilti": [
+    0.4,
+    0.1,
+    0
+   ],
+   "hareket": 5,
+   "efekt": 7,
+   "sade": false
+  },
+  "Bicak.1": {
+   "harf": "1",
+   "ad": "Vampir Dişi",
+   "esya": "Bicak",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffc8d2",
+    "#c40a2c",
+    "#3a0a24"
+   ],
+   "metal": 0.55,
+   "puruz": 0.22,
+   "isima": 1.2,
+   "isilti": [
+    0.3,
+    0.4,
+    0.2
+   ],
+   "hareket": 11,
+   "efekt": 6,
+   "sade": false
+  },
+  "Bicak.2": {
+   "harf": "2",
+   "ad": "Ninja Gölgesi",
+   "esya": "Bicak",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#dce6fa",
+    "#5a688c",
+    "#e42430"
+   ],
+   "metal": 0.8,
+   "puruz": 0.24,
+   "isima": 0.5,
+   "isilti": [
+    0.9,
+    0,
+    0
+   ],
+   "hareket": 2,
+   "efekt": 7,
+   "sade": false
+  },
+  "Bicak.3": {
+   "harf": "3",
+   "ad": "Gül Dikeni",
+   "esya": "Bicak",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffd2dc",
+    "#e61e46",
+    "#1e8a38"
+   ],
+   "metal": 0.3,
+   "puruz": 0.28,
+   "isima": 0.6,
+   "isilti": [
+    0.4,
+    0.3,
+    0
+   ],
+   "hareket": 1,
+   "efekt": 1,
+   "sade": false
+  },
+  "Bicak.4": {
+   "harf": "4",
+   "ad": "Timsah Çenesi",
+   "esya": "Bicak",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#e6ffaa",
+    "#6aa030",
+    "#3a5a1c"
+   ],
+   "metal": 0.3,
+   "puruz": 0.4,
+   "isima": 0.4,
+   "isilti": [
+    0.6,
+    0.1,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 2,
+   "sade": false
+  },
+  "Bicak.5": {
+   "harf": "5",
+   "ad": "Gladyatör",
+   "esya": "Bicak",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0be",
+    "#d09a34",
+    "#b41c1c"
+   ],
+   "metal": 0.88,
+   "puruz": 0.22,
+   "isima": 0.3,
+   "isilti": [
+    1,
+    0,
+    0
+   ],
+   "hareket": 10,
+   "efekt": 3,
+   "sade": false
+  },
+  "Bicak.6": {
+   "harf": "6",
+   "ad": "Azrail",
+   "esya": "Bicak",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#c4ffd4",
+    "#4aa878",
+    "#1a3a2c"
+   ],
+   "metal": 0.5,
+   "puruz": 0.3,
+   "isima": 1.5,
+   "isilti": [
+    0,
+    0.5,
+    0.4
+   ],
+   "hareket": 6,
+   "efekt": 4,
+   "sade": false
+  },
+  "Bomba.1": {
+   "harf": "1",
+   "ad": "Bal Kabağı",
+   "esya": "Bomba",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe66e",
+    "#ff7800",
+    "#6a2490"
+   ],
+   "metal": 0.1,
+   "puruz": 0.45,
+   "isima": 1.6,
+   "isilti": [
+    0,
+    0.5,
+    0
+   ],
+   "hareket": 4,
+   "efekt": 5,
+   "sade": false
+  },
+  "Bomba.2": {
+   "harf": "2",
+   "ad": "Nükleer",
+   "esya": "Bomba",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#f4ff6a",
+    "#a0dc00",
+    "#3c5a0a"
+   ],
+   "metal": 0.4,
+   "puruz": 0.35,
+   "isima": 1.6,
+   "isilti": [
+    0.2,
+    0.4,
+    0
+   ],
+   "hareket": 7,
+   "efekt": 6,
+   "sade": false
+  },
+  "Bomba.3": {
+   "harf": "3",
+   "ad": "Karpuz",
+   "esya": "Bomba",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffc0c0",
+    "#ff3a50",
+    "#28b044"
+   ],
+   "metal": 0.1,
+   "puruz": 0.22,
+   "isima": 0.3,
+   "isilti": [
+    0.8,
+    0,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 7,
+   "sade": false
+  },
+  "Bomba.4": {
+   "harf": "4",
+   "ad": "Disko",
+   "esya": "Bomba",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#ff50ff",
+    "#50f0ff"
+   ],
+   "metal": 0.95,
+   "puruz": 0.1,
+   "isima": 0.8,
+   "isilti": [
+    1,
+    0.2,
+    0
+   ],
+   "hareket": 8,
+   "efekt": 1,
+   "sade": false
+  },
+  "Bomba.5": {
+   "harf": "5",
+   "ad": "Ejder Yumurtası",
+   "esya": "Bomba",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffd27a",
+    "#c83c1c",
+    "#4a7a24"
+   ],
+   "metal": 0.5,
+   "puruz": 0.3,
+   "isima": 1.3,
+   "isilti": [
+    0.3,
+    0.4,
+    0.3
+   ],
+   "hareket": 1,
+   "efekt": 2,
+   "sade": false
+  },
+  "Sis.1": {
+   "harf": "1",
+   "ad": "Pamuk Şeker",
+   "esya": "Sis",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe6f6",
+    "#ff9ad2",
+    "#8fe0ff"
+   ],
+   "metal": 0.05,
+   "puruz": 0.5,
+   "isima": 0.4,
+   "isilti": [
+    0.3,
+    0.2,
+    0
+   ],
+   "hareket": 8,
+   "efekt": 0,
+   "sade": false
+  },
+  "Sis.2": {
+   "harf": "2",
+   "ad": "Kum Rüzgârı",
+   "esya": "Sis",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#f2d9a4",
+    "#c79452",
+    "#6e4a22"
+   ],
+   "metal": 0.1,
+   "puruz": 0.65,
+   "isima": 0.1,
+   "isilti": [
+    0.3,
+    0,
+    0
+   ],
+   "hareket": 12,
+   "efekt": 0,
+   "sade": false
+  },
+  "Sis.3": {
+   "harf": "3",
+   "ad": "Gökkuşağı",
+   "esya": "Sis",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#ff5a5a",
+    "#5aa8ff"
+   ],
+   "metal": 0.3,
+   "puruz": 0.25,
+   "isima": 0.7,
+   "isilti": [
+    0.8,
+    0.1,
+    0
+   ],
+   "hareket": 2,
+   "efekt": 0,
+   "sade": false
+  },
+  "Sis.4": {
+   "harf": "4",
+   "ad": "Hayalet",
+   "esya": "Sis",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#eafff8",
+    "#6ae8c8",
+    "#123c40"
+   ],
+   "metal": 0.1,
+   "puruz": 0.4,
+   "isima": 1.4,
+   "isilti": [
+    0,
+    0.5,
+    0.3
+   ],
+   "hareket": 6,
+   "efekt": 0,
+   "sade": false
+  },
+  "Sis.5": {
+   "harf": "5",
+   "ad": "Fırtına Bulutu",
+   "esya": "Sis",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#f0f6ff",
+    "#6a86b4",
+    "#ffe05a"
+   ],
+   "metal": 0.4,
+   "puruz": 0.35,
+   "isima": 1.4,
+   "isilti": [
+    0.1,
+    0.2,
+    0
+   ],
+   "hareket": 7,
+   "efekt": 0,
+   "sade": false
+  },
+  "M416.6": {
+   "harf": "6",
+   "ad": "Kelebek Kraliçesi",
+   "esya": "M416",
+   "nadir": 4,
+   "rp": 50,
+   "hak": "o.M416.6",
+   "renk": [
+    "#fff0f8",
+    "#ff5cb0",
+    "#e8a488"
+   ],
+   "metal": 0.55,
+   "puruz": 0.3,
+   "isima": 0.5,
+   "isilti": [
+    0.5,
+    0.2,
+    0
+   ],
+   "hareket": 5,
+   "efekt": 1,
+   "sade": false
+  },
+  "AKM.6": {
+   "harf": "6",
+   "ad": "Gül Kurusu",
+   "esya": "AKM",
+   "nadir": 4,
+   "rp": 22,
+   "hak": "o.AKM.6",
+   "renk": [
+    "#c0999c",
+    "#6d4a52"
+   ],
+   "metal": 0.12,
+   "puruz": 0.62,
+   "isima": 0,
+   "isilti": [
+    0,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 0,
+   "sade": true
+  },
+  "kiz": {
+   "harf": "G",
+   "ad": "Pembe Kız Eldiveni",
+   "esya": "eldiven",
+   "nadir": 4,
+   "rp": 43,
+   "hak": "",
+   "renk": [
+    "#ff9cc8",
+    "#a8386f"
+   ],
+   "metal": 0.02,
+   "puruz": 0.46,
+   "isima": 0,
+   "isilti": [
+    0,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.Toros": {
+   "harf": "",
+   "ad": "Toros",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0b0",
+    "#ff7a1e",
+    "#ffc23c"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 4,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TorosAlev": {
+   "harf": "",
+   "ad": "Alevli Toros",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe04a",
+    "#ff2a08",
+    "#ff8a14"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 5,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TorosBuz": {
+   "harf": "",
+   "ad": "Buzlu Toros",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#e4faff",
+    "#3cb0ff",
+    "#ffffff"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 6,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TorosAy": {
+   "harf": "",
+   "ad": "Ay Yıldızlı Toros",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#f01428",
+    "#ff5a6a"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 7,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TorosGalaksi": {
+   "harf": "",
+   "ad": "Galaksi Toros",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ff8cf4",
+    "#5a3cff",
+    "#7ad8ff"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 8,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.UstuAcikBuz": {
+   "harf": "",
+   "ad": "Gökyüzü",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#58c8ff",
+    "#bfeaff"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 9,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.Uaz": {
+   "harf": "",
+   "ad": "Bal Kavanozu",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe66e",
+    "#ff8a14",
+    "#fff0b0"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 10,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.Hatchback": {
+   "harf": "",
+   "ad": "Hız İbresi",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#a0c8ff",
+    "#2448ff",
+    "#ffffff"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 1,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.UstuAcikGun": {
+   "harf": "",
+   "ad": "Gün Batımı",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffc05c",
+    "#ff4c9a",
+    "#b44aff"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 6,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.PembeCabrio": {
+   "harf": "",
+   "ad": "Kelebek Kraliçesi",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff0f8",
+    "#ff5cb0",
+    "#e8a488"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 7,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.SporAraba": {
+   "harf": "",
+   "ad": "Damalı Bayrak",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#ff1c1c",
+    "#3a3a3a"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 8,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.Taksi": {
+   "harf": "",
+   "ad": "Sarı Taksi",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffec7a",
+    "#ffb400",
+    "#5a4a10"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 9,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TaksiKlasik": {
+   "harf": "",
+   "ad": "Silindir Şapka",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#fff6c8",
+    "#ffc800",
+    "#ffffff"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 10,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TaksiLuks": {
+   "harf": "",
+   "ad": "Kutlama",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffffff",
+    "#e0a83c",
+    "#ffe6a8"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 12,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.Motosiklet": {
+   "harf": "",
+   "ad": "Yol Kaskı",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#d4ffaa",
+    "#4ac84a",
+    "#f0ffd8"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 1,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.MotoSpor": {
+   "harf": "",
+   "ad": "Alev Pençesi",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffd8b0",
+    "#ff2a1e",
+    "#ff9a4c"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 2,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.MotoKafe": {
+   "harf": "",
+   "ad": "Kahve Molası",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffe0b0",
+    "#d8762e",
+    "#fff4dc"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 3,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.MotoKros": {
+   "harf": "",
+   "ad": "Çamur Tepesi",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ecff7a",
+    "#4ae01e",
+    "#a07a3c"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 4,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.ZirhliArac": {
+   "harf": "",
+   "ad": "Zırhlı Tabur",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#e8ffb4",
+    "#78b43a",
+    "#c8d890"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 5,
+   "efekt": 0,
+   "sade": true
+  },
+  "a.TankCol": {
+   "harf": "",
+   "ad": "Çöl Kervanı",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffeab4",
+    "#e0a04a",
+    "#c89a5a"
+   ],
+   "metal": 0.45,
+   "puruz": 0.32,
+   "isima": 0.9,
+   "isilti": [
+    0.5,
+    0.2,
+    0.2
+   ],
+   "hareket": 6,
+   "efekt": 0,
+   "sade": true
+  },
+  "altin": {
+   "harf": "",
+   "ad": "Altın",
+   "esya": "sandik",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "renk": [
+    "#ffd54f",
+    "#4a2f05"
+   ],
+   "metal": 0.8,
+   "puruz": 0.26,
+   "isima": 0.2,
+   "isilti": [
+    0.8,
+    0,
+    0
+   ],
+   "hareket": 0,
+   "efekt": 0,
+   "sade": true
+  }
+ },
+ "sandiklar": {
+  "karbon": {
+   "harf": "k",
+   "ad": "Karbon Sandık",
+   "desen": "karbon",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "k.karbon"
+  },
+  "gece": {
+   "harf": "g",
+   "ad": "Gece Sandığı",
+   "desen": "gece",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "k.gece"
+  },
+  "altin": {
+   "harf": "l",
+   "ad": "Altın Sandık",
+   "desen": "altin",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "k.altin"
+  },
+  "neon": {
+   "harf": "n",
+   "ad": "Neon Sandık",
+   "desen": "neon",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "k.neon"
+  },
+  "fatih": {
+   "harf": "f",
+   "ad": "Fatih Sandığı",
+   "desen": "fatih",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.fatih"
+  },
+  "buz": {
+   "harf": "z",
+   "ad": "Buz Sandığı",
+   "desen": "buz",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.buz"
+  },
+  "alev": {
+   "harf": "a",
+   "ad": "Alev Sandığı",
+   "desen": "alev",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.alev"
+  },
+  "ejder": {
+   "harf": "e",
+   "ad": "Ejder Sandığı",
+   "desen": "ejder",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.ejder"
+  },
+  "orman": {
+   "harf": "o",
+   "ad": "Orman Sandığı",
+   "desen": "orman",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "k.orman"
+  },
+  "bayrak": {
+   "harf": "r",
+   "ad": "Al Bayrak Sandığı",
+   "desen": "bayrak",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "k.bayrak"
+  },
+  "col": {
+   "harf": "c",
+   "ad": "Çöl Sandığı",
+   "desen": "col",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "k.col"
+  },
+  "yildirim": {
+   "harf": "m",
+   "ad": "Yıldırım Sandığı",
+   "desen": "yildirim",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "k.yildirim"
+  },
+  "damask": {
+   "harf": "d",
+   "ad": "Çelik Sandık",
+   "desen": "damask",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "k.damask"
+  },
+  "pembe": {
+   "harf": "p",
+   "ad": "Şeker Sandık",
+   "desen": "pembe",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "k.pembe"
+  },
+  "safak": {
+   "harf": "s",
+   "ad": "Şafak Sandığı",
+   "desen": "safak",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "k.safak"
+  },
+  "kaplan": {
+   "harf": "t",
+   "ad": "Kaplan Sandığı",
+   "desen": "kaplan",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "k.kaplan"
+  },
+  "gumus": {
+   "harf": "u",
+   "ad": "Telkâri Sandık",
+   "desen": "gumus",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "k.gumus"
+  },
+  "zumrut": {
+   "harf": "v",
+   "ad": "Zümrüt Sandık",
+   "desen": "zumrut",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "k.zumrut"
+  },
+  "okyanus": {
+   "harf": "w",
+   "ad": "Okyanus Sandığı",
+   "desen": "okyanus",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "k.okyanus"
+  },
+  "zehir": {
+   "harf": "x",
+   "ad": "Zehir Sandığı",
+   "desen": "zehir",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "k.zehir"
+  },
+  "cini": {
+   "harf": "i",
+   "ad": "Çini Sandık",
+   "desen": "cini",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "k.cini"
+  },
+  "kiraz": {
+   "harf": "h",
+   "ad": "Kiraz Sandığı",
+   "desen": "kiraz",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "k.kiraz"
+  },
+  "yakut": {
+   "harf": "y",
+   "ad": "Yakut Sandık",
+   "desen": "yakut",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "k.yakut"
+  },
+  "kuzey": {
+   "harf": "b",
+   "ad": "Kuzey Sandığı",
+   "desen": "kuzey",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "k.kuzey"
+  },
+  "mermer": {
+   "harf": "q",
+   "ad": "Altın Damar Sandığı",
+   "desen": "mermer",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "k.mermer"
+  },
+  "galaksi": {
+   "harf": "j",
+   "ad": "Galaksi Sandığı",
+   "desen": "galaksi",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.galaksi"
+  },
+  "lav": {
+   "harf": "V",
+   "ad": "Lav Sandığı",
+   "desen": "lav",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.lav"
+  },
+  "anka": {
+   "harf": "A",
+   "ad": "Anka Sandığı",
+   "desen": "anka",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "k.anka"
+  }
+ },
+ "eldivenler": {
+  "karbon": {
+   "harf": "k",
+   "ad": "Karbon Eldiven",
+   "desen": "karbon",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "e.karbon"
+  },
+  "pembe": {
+   "harf": "p",
+   "ad": "Şeker Eldiven",
+   "desen": "pembe",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "e.pembe"
+  },
+  "bayrak": {
+   "harf": "r",
+   "ad": "Al Bayrak Eldiven",
+   "desen": "bayrak",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "e.bayrak"
+  },
+  "kaplan": {
+   "harf": "t",
+   "ad": "Kaplan Eldiven",
+   "desen": "kaplan",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "e.kaplan"
+  },
+  "safak": {
+   "harf": "s",
+   "ad": "Şafak Eldiven",
+   "desen": "safak",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "e.safak"
+  },
+  "okyanus": {
+   "harf": "w",
+   "ad": "Okyanus Eldiven",
+   "desen": "okyanus",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "e.okyanus"
+  },
+  "cini": {
+   "harf": "i",
+   "ad": "Çini Eldiven",
+   "desen": "cini",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "e.cini"
+  },
+  "gece": {
+   "harf": "g",
+   "ad": "Gece Eldiven",
+   "desen": "gece",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "e.gece"
+  },
+  "neon": {
+   "harf": "n",
+   "ad": "Neon Eldiven",
+   "desen": "neon",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "e.neon"
+  },
+  "yakut": {
+   "harf": "y",
+   "ad": "Yakut Eldiven",
+   "desen": "yakut",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "e.yakut"
+  },
+  "kuzey": {
+   "harf": "b",
+   "ad": "Kuzey Eldiven",
+   "desen": "kuzey",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "e.kuzey"
+  },
+  "fatih": {
+   "harf": "f",
+   "ad": "Fatih Eldiven",
+   "desen": "fatih",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "e.fatih"
+  },
+  "buz": {
+   "harf": "z",
+   "ad": "Buz Eldiven",
+   "desen": "buz",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "e.buz"
+  },
+  "ejder": {
+   "harf": "e",
+   "ad": "Ejder Eldiven",
+   "desen": "ejder",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "e.ejder"
+  },
+  "anka": {
+   "harf": "A",
+   "ad": "Anka Eldiven",
+   "desen": "anka",
+   "nadir": 4,
+   "rp": 0,
+   "hak": "e.anka"
+  },
+  "kiz": {
+   "harf": "G",
+   "ad": "Pembe Kız Eldiveni",
+   "desen": "kiz",
+   "nadir": 4,
+   "rp": 43,
+   "hak": "e.kiz",
+   "avuc": [
+    0.78,
+    0.26,
+    0.46
+   ],
+   "kiz": 1
+  },
+  "buzperisi": {
+   "ad": "Buz Perisi Eldiveni",
+   "desen": "buz",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "",
+   "avuc": [
+    0.52,
+    0.74,
+    0.92
+   ],
+   "kiz": 1
+  }
+ },
+ "bicaklar": {
+  "komando": {
+   "harf": "k",
+   "ad": "Komando",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "b.komando"
+  },
+  "karambit": {
+   "harf": "r",
+   "ad": "Karambit",
+   "nadir": 0,
+   "rp": 0,
+   "hak": "b.karambit"
+  },
+  "avci": {
+   "harf": "a",
+   "ad": "Avcı",
+   "nadir": 1,
+   "rp": 0,
+   "hak": "b.avci"
+  },
+  "kelebek": {
+   "harf": "b",
+   "ad": "Kelebek",
+   "nadir": 2,
+   "rp": 0,
+   "hak": "b.kelebek"
+  },
+  "pala": {
+   "harf": "p",
+   "ad": "Pala",
+   "nadir": 3,
+   "rp": 0,
+   "hak": "b.pala"
+  }
+ },
+ "ozel": {
+  "M416": [
+   "M416.1",
+   "M416.5",
+   "M416.2",
+   "M416.3",
+   "M416.4",
+   "M416.6"
+  ],
+  "AKM": [
+   "AKM.5",
+   "AKM.1",
+   "AKM.2",
+   "AKM.3",
+   "AKM.4",
+   "AKM.6"
+  ],
+  "M16": [
+   "M16.1",
+   "M16.2",
+   "M16.3"
+  ],
+  "Groza": [
+   "Groza.1",
+   "Groza.2",
+   "Groza.3"
+  ],
+  "AUG": [
+   "AUG.1",
+   "AUG.2",
+   "AUG.3"
+  ],
+  "M249": [
+   "M249.1",
+   "M249.2",
+   "M249.3"
+  ],
+  "Kar98": [
+   "Kar98.1",
+   "Kar98.2",
+   "Kar98.3"
+  ],
+  "M24": [
+   "M24.1",
+   "M24.2",
+   "M24.3"
+  ],
+  "AWM": [
+   "AWM.1",
+   "AWM.2",
+   "AWM.3",
+   "AWM.4"
+  ],
+  "Uzi": [
+   "Uzi.1",
+   "Uzi.2",
+   "Uzi.3"
+  ],
+  "UMP": [
+   "UMP.1",
+   "UMP.2",
+   "UMP.3"
+  ],
+  "R870": [
+   "R870.1",
+   "R870.2",
+   "R870.3"
+  ],
+  "M1911": [
+   "M1911.1",
+   "M1911.2",
+   "M1911.3"
+  ],
+  "Bicak": [
+   "Bicak.1",
+   "Bicak.2",
+   "Bicak.3",
+   "Bicak.4",
+   "Bicak.5",
+   "Bicak.6"
+  ],
+  "Bomba": [
+   "Bomba.1",
+   "Bomba.2",
+   "Bomba.3",
+   "Bomba.4",
+   "Bomba.5"
+  ],
+  "Sis": [
+   "Sis.1",
+   "Sis.2",
+   "Sis.3",
+   "Sis.4",
+   "Sis.5"
+  ]
+ },
+ "sira": [
+  "M416",
+  "AKM",
+  "M1911",
+  "M16",
+  "KSR29",
+  "R870",
+  "M60",
+  "VZ61",
+  "AUG",
+  "Groza",
+  "AWM",
+  "M249",
+  "Uzi",
+  "UMP",
+  "Kar98",
+  "M24"
+ ],
+ "kodYeri": {
+  "M416": 0,
+  "AKM": 1,
+  "M1911": 2,
+  "M16": 3,
+  "KSR29": 4,
+  "R870": 5,
+  "M60": 6,
+  "VZ61": 7,
+  "AUG": 13,
+  "Groza": 14,
+  "AWM": 15,
+  "M249": 16,
+  "Uzi": 17,
+  "UMP": 18,
+  "Kar98": 19,
+  "M24": 20,
+  "Bicak": 11,
+  "Bomba": 21,
+  "Sis": 22
+ },
+ "nadirlik": [
+  "",
+  "Sıradan",
+  "Nadir",
+  "Destansı",
+  "Efsane"
+ ],
+ "ortak": [
+  "karbon",
+  "orman",
+  "damask",
+  "pembe"
+ ],
+ "efektler": {
+  "M416.1": {
+   "ad": "Buz Diyarı",
+   "renk": [
+    "#f0fcff",
+    "#4ab8ff",
+    "#1a5cff"
+   ],
+   "amblem": "buzul",
+   "parca": "snowflake-1",
+   "hareket": "tipi",
+   "amblemHareket": "buy",
+   "yer": "kar",
+   "isabetParca": "kristal",
+   "isabetHareket": "isn",
+   "kutu": "buzkutle",
+   "kutuHareket": "solu"
+  },
+  "M416.2": {
+   "ad": "Yıldız Süvarisi",
+   "renk": [
+    "#fff2c0",
+    "#8a5cff",
+    "#ff5ad0"
+   ],
+   "amblem": "astronaut-helmet",
+   "parca": "round-star",
+   "hareket": "yor",
+   "amblemHareket": "gec",
+   "yer": "pus",
+   "isabetParca": "round-star",
+   "isabetHareket": "sar",
+   "kutu": "kapsul",
+   "kutuHareket": "yorunge"
+  },
+  "M416.3": {
+   "ad": "Kızıl Samuray",
+   "renk": [
+    "#ffe0a8",
+    "#e01828",
+    "#3a0a10"
+   ],
+   "amblem": "samurai-helmet",
+   "parca": "katana",
+   "hareket": "cap",
+   "amblemHareket": "ikz",
+   "yer": "gun",
+   "isabetParca": "cubuk",
+   "isabetHareket": "cap",
+   "kutu": "davul",
+   "kutuHareket": "zipla"
+  },
+  "M416.4": {
+   "ad": "Çöl Kartalı",
+   "renk": [
+    "#fff0c0",
+    "#d89a3c",
+    "#6a4a24"
+   ],
+   "amblem": "eagle-head",
+   "parca": "two-feathers",
+   "hareket": "kan",
+   "amblemHareket": "zum",
+   "yer": "pen",
+   "isabetParca": "two-feathers",
+   "isabetHareket": "pat",
+   "kutu": "kafes",
+   "kutuHareket": "sarkac"
+  },
+  "M416.5": {
+   "ad": "Maskara",
+   "renk": [
+    "#ffe27a",
+    "#e01a30",
+    "#3a5cf0"
+   ],
+   "amblem": "maskara",
+   "parca": "konfeti",
+   "hareket": "gosteri",
+   "amblemHareket": "pop",
+   "yer": "soy",
+   "isabetParca": "iskambil",
+   "isabetHareket": "pat",
+   "kutu": "soytari",
+   "kutuHareket": "yayli"
+  },
+  "AKM.5": {
+   "ad": "Buz Diyarı",
+   "renk": [
+    "#d4fffa",
+    "#22d8d0",
+    "#8a4aff"
+   ],
+   "amblem": "ejderpence",
+   "parca": "kirag",
+   "hareket": "girdap",
+   "amblemHareket": "cars",
+   "yer": "gol",
+   "isabetParca": "kirag",
+   "isabetHareket": "sar",
+   "kutu": "buztaht",
+   "kutuHareket": "kutup"
+  },
+  "AKM.1": {
+   "ad": "Zebani",
+   "renk": [
+    "#ffd24a",
+    "#ff2a08",
+    "#5a0000"
+   ],
+   "amblem": "devil-mask",
+   "parca": "flame",
+   "hareket": "sut",
+   "amblemHareket": "cars",
+   "yer": "pnt",
+   "isabetParca": "flame",
+   "isabetHareket": "sar",
+   "kutu": "tabut",
+   "kutuHareket": "titre"
+  },
+  "AKM.2": {
+   "ad": "Altın Kobra",
+   "renk": [
+    "#fff0a0",
+    "#e0a000",
+    "#1c9a4c"
+   ],
+   "amblem": "cobra",
+   "parca": "scales",
+   "hareket": "sar",
+   "amblemHareket": "sal",
+   "yer": "spi",
+   "isabetParca": "fangs",
+   "isabetHareket": "cap",
+   "kutu": "kup",
+   "kutuHareket": "kapak"
+  },
+  "AKM.3": {
+   "ad": "Paslı Kıyamet",
+   "renk": [
+    "#ffc08a",
+    "#b8581e",
+    "#5a7a3a"
+   ],
+   "amblem": "gas-mask",
+   "parca": "hexagonal-nut",
+   "hareket": "sek",
+   "amblemHareket": "tit",
+   "yer": "dis",
+   "isabetParca": "hexagonal-nut",
+   "isabetHareket": "sek",
+   "kutu": "fici",
+   "kutuHareket": "sarkac"
+  },
+  "AKM.4": {
+   "ad": "Kuduz Kurt",
+   "renk": [
+    "#ffe0d8",
+    "#e02a2a",
+    "#5a5a68"
+   ],
+   "amblem": "direwolf",
+   "parca": "claw-slashes",
+   "hareket": "cap",
+   "amblemHareket": "zum",
+   "yer": "pen",
+   "isabetParca": "claw-slashes",
+   "isabetHareket": "cap",
+   "kutu": "kutuk",
+   "kutuHareket": "ters"
+  },
+  "M16.1": {
+   "ad": "Deli Joker",
+   "renk": [
+    "#ffffff",
+    "#b43cff",
+    "#22ff7a"
+   ],
+   "amblem": "card-joker",
+   "parca": "card-ace-spades",
+   "hareket": "yel",
+   "amblemHareket": "dev",
+   "yer": "dam",
+   "isabetParca": "clubs",
+   "isabetHareket": "pat",
+   "kutu": "hediye",
+   "kutuHareket": "kapak"
+  },
+  "M16.2": {
+   "ad": "Arı Kovanı",
+   "renk": [
+    "#fff07a",
+    "#ffaa00",
+    "#6a4200"
+   ],
+   "amblem": "honeycomb",
+   "parca": "bee",
+   "hareket": "kur",
+   "amblemHareket": "nab",
+   "yer": "alt",
+   "isabetParca": "drop",
+   "isabetHareket": "sek",
+   "kutu": "petek",
+   "kutuHareket": "don"
+  },
+  "M16.3": {
+   "ad": "Retro Atari",
+   "renk": [
+    "#8affd0",
+    "#ff3ca0",
+    "#3c78ff"
+   ],
+   "amblem": "joystick",
+   "parca": "kare",
+   "hareket": "kup",
+   "amblemHareket": "gli",
+   "yer": "lab",
+   "isabetParca": "kare",
+   "isabetHareket": "pat",
+   "kutu": "pil",
+   "kutuHareket": "basamak"
+  },
+  "Groza.1": {
+   "ad": "Hayalet Gemi",
+   "renk": [
+    "#c8fff0",
+    "#1ec8a0",
+    "#0a5a70"
+   ],
+   "amblem": "drakkar",
+   "parca": "ghost",
+   "hareket": "cek",
+   "amblemHareket": "dal",
+   "yer": "hlk",
+   "isabetParca": "anchor",
+   "isabetHareket": "yag",
+   "kutu": "hazine",
+   "kutuHareket": "dalga"
+  },
+  "Groza.2": {
+   "ad": "Gece Baykuşu",
+   "renk": [
+    "#ffe8a8",
+    "#a07a4a",
+    "#5a3a9a"
+   ],
+   "amblem": "owl",
+   "parca": "feather",
+   "hareket": "dal",
+   "amblemHareket": "kat",
+   "yer": "cel",
+   "isabetParca": "feather",
+   "isabetHareket": "sar",
+   "kutu": "kafes",
+   "kutuHareket": "don"
+  },
+  "Groza.3": {
+   "ad": "Rün Büyücüsü",
+   "renk": [
+    "#f4c4ff",
+    "#9a28ff",
+    "#4a00c0"
+   ],
+   "amblem": "magic-portal",
+   "parca": "rune-stone",
+   "hareket": "tac",
+   "amblemHareket": "spi",
+   "yer": "run",
+   "isabetParca": "rune-stone",
+   "isabetHareket": "hal",
+   "kutu": "kitap",
+   "kutuHareket": "sekiz"
+  },
+  "AUG.1": {
+   "ad": "Kristal Mabet",
+   "renk": [
+    "#ffffff",
+    "#4affea",
+    "#ff6ad8"
+   ],
+   "amblem": "crystal-cluster",
+   "parca": "kristal",
+   "hareket": "isn",
+   "amblemHareket": "pop",
+   "yer": "man",
+   "isabetParca": "cut-diamond",
+   "isabetHareket": "isn",
+   "kutu": "kaya",
+   "kutuHareket": "topac"
+  },
+  "AUG.2": {
+   "ad": "Siber Akrep",
+   "renk": [
+    "#c0ff6a",
+    "#00e07a",
+    "#006a48"
+   ],
+   "amblem": "scorpion",
+   "parca": "cubuk",
+   "hareket": "zik",
+   "amblemHareket": "yir",
+   "yer": "alt",
+   "isabetParca": "circuitry",
+   "isabetHareket": "hal",
+   "kutu": "kapsul",
+   "kutuHareket": "saat"
+  },
+  "AUG.3": {
+   "ad": "Orkide Perisi",
+   "renk": [
+    "#ffe0fa",
+    "#ff6ac8",
+    "#8ad04a"
+   ],
+   "amblem": "fairy",
+   "parca": "butterfly",
+   "hareket": "kan",
+   "amblemHareket": "buy",
+   "yer": "man",
+   "isabetParca": "butterfly",
+   "isabetHareket": "sar",
+   "kutu": "lotus",
+   "kutuHareket": "petal"
+  },
+  "M249.1": {
+   "ad": "Mamut Zırhı",
+   "renk": [
+    "#fff0dc",
+    "#b88a5a",
+    "#5ab4dc"
+   ],
+   "amblem": "mammoth",
+   "parca": "stone-block",
+   "hareket": "pat",
+   "amblemHareket": "cars",
+   "yer": "cat",
+   "isabetParca": "stone-block",
+   "isabetHareket": "sek",
+   "kutu": "sandik",
+   "kutuHareket": "carp"
+  },
+  "M249.2": {
+   "ad": "Fırtına Boğası",
+   "renk": [
+    "#e6f6ff",
+    "#7a96c0",
+    "#ffd23c"
+   ],
+   "amblem": "bull",
+   "parca": "tornado",
+   "hareket": "kas",
+   "amblemHareket": "gec",
+   "yer": "spi",
+   "isabetParca": "power-lightning",
+   "isabetHareket": "yag",
+   "kutu": "motor",
+   "kutuHareket": "titre"
+  },
+  "M249.3": {
+   "ad": "Havai Fişek",
+   "renk": [
+    "#ffe65a",
+    "#ff3c78",
+    "#3cc8ff"
+   ],
+   "amblem": "firework-rocket",
+   "parca": "kiv",
+   "hareket": "fis",
+   "amblemHareket": "kat",
+   "yer": "gun",
+   "isabetParca": "kiv",
+   "isabetHareket": "isn",
+   "kutu": "hediye",
+   "kutuHareket": "yay"
+  },
+  "Kar98.1": {
+   "ad": "Kuzgun Tüyü",
+   "renk": [
+    "#d2dcff",
+    "#4a4a9a",
+    "#c41432"
+   ],
+   "amblem": "raven",
+   "parca": "crow-dive",
+   "hareket": "kas",
+   "amblemHareket": "yir",
+   "yer": "cel",
+   "isabetParca": "crow-dive",
+   "isabetHareket": "kur",
+   "kutu": "mezar",
+   "kutuHareket": "sarkac"
+  },
+  "Kar98.2": {
+   "ad": "Viking Çeliği",
+   "renk": [
+    "#ffe8c0",
+    "#d08c3c",
+    "#5a88b0"
+   ],
+   "amblem": "viking-helmet",
+   "parca": "battle-axe",
+   "hareket": "sal",
+   "amblemHareket": "ikz",
+   "yer": "run",
+   "isabetParca": "battle-axe",
+   "isabetHareket": "cap",
+   "kutu": "kalkan",
+   "kutuHareket": "carp"
+  },
+  "Kar98.3": {
+   "ad": "Sonbahar Geyiği",
+   "renk": [
+    "#ffd27a",
+    "#e0641e",
+    "#9a3a0a"
+   ],
+   "amblem": "deer-head",
+   "parca": "maple-leaf",
+   "hareket": "sar",
+   "amblemHareket": "buy",
+   "yer": "cel",
+   "isabetParca": "maple-leaf",
+   "isabetHareket": "yag",
+   "kutu": "kutuk",
+   "kutuHareket": "kapak"
+  },
+  "M24.1": {
+   "ad": "Derin Köpekbalığı",
+   "renk": [
+    "#d2faff",
+    "#1e8cd2",
+    "#0a3870"
+   ],
+   "amblem": "shark-jaws",
+   "parca": "bubbles",
+   "hareket": "fis",
+   "amblemHareket": "dal",
+   "yer": "dal",
+   "isabetParca": "shark-fin",
+   "isabetHareket": "yan",
+   "kutu": "akvaryum",
+   "kutuHareket": "sekiz"
+  },
+  "M24.2": {
+   "ad": "Firavun Laneti",
+   "renk": [
+    "#ffe68c",
+    "#d29614",
+    "#1c60d8"
+   ],
+   "amblem": "anubis",
+   "parca": "gold-scarab",
+   "hareket": "kur",
+   "amblemHareket": "dev",
+   "yer": "lab",
+   "isabetParca": "gold-scarab",
+   "isabetHareket": "hal",
+   "kutu": "lahit",
+   "kutuHareket": "katman"
+  },
+  "M24.3": {
+   "ad": "Ay Tutulması",
+   "renk": [
+    "#fff0d2",
+    "#ff7828",
+    "#5a1a8c"
+   ],
+   "amblem": "eclipse-flare",
+   "parca": "moon",
+   "hareket": "yor",
+   "amblemHareket": "spi",
+   "yer": "saa",
+   "isabetParca": "moon",
+   "isabetHareket": "cap",
+   "kutu": "kupa",
+   "kutuHareket": "cember"
+  },
+  "AWM.1": {
+   "ad": "Göksel Grifon",
+   "renk": [
+    "#ffffff",
+    "#ffd25a",
+    "#5aa0ff"
+   ],
+   "amblem": "griffin-symbol",
+   "parca": "angel-wings",
+   "hareket": "yay",
+   "amblemHareket": "zum",
+   "yer": "gun",
+   "isabetParca": "angel-wings",
+   "isabetHareket": "yag",
+   "kutu": "kalkan",
+   "kutuHareket": "yorunge"
+  },
+  "AWM.2": {
+   "ad": "Kar Leoparı",
+   "renk": [
+    "#ffffff",
+    "#a8bcd4",
+    "#4a5a6e"
+   ],
+   "amblem": "saber-toothed-cat-head",
+   "parca": "paw",
+   "hareket": "yan",
+   "amblemHareket": "gec",
+   "yer": "pen",
+   "isabetParca": "paw",
+   "isabetHareket": "hal",
+   "kutu": "buz",
+   "kutuHareket": "sekiz"
+  },
+  "AWM.3": {
+   "ad": "Zaman Bükücü",
+   "renk": [
+    "#eaffd6",
+    "#d2a03c",
+    "#3c8a78"
+   ],
+   "amblem": "clockwork",
+   "parca": "hourglass",
+   "hareket": "cek",
+   "amblemHareket": "dev",
+   "yer": "saa",
+   "isabetParca": "cog",
+   "isabetHareket": "isn",
+   "kutu": "kasa",
+   "kutuHareket": "saat"
+  },
+  "AWM.4": {
+   "ad": "Kızıl Örümcek",
+   "renk": [
+    "#ffc4c4",
+    "#e81428",
+    "#5a0814"
+   ],
+   "amblem": "masked-spider",
+   "parca": "spider-alt",
+   "hareket": "zin",
+   "amblemHareket": "sal",
+   "yer": "ag",
+   "isabetParca": "spider-web",
+   "isabetHareket": "hal",
+   "kutu": "kafes",
+   "kutuHareket": "yay"
+  },
+  "Uzi.1": {
+   "ad": "Duvar Yazısı",
+   "renk": [
+    "#ffffff",
+    "#00e6c8",
+    "#ff2896"
+   ],
+   "amblem": "spray",
+   "parca": "splash",
+   "hareket": "pat",
+   "amblemHareket": "gli",
+   "yer": "sic",
+   "isabetParca": "splash",
+   "isabetHareket": "hal",
+   "kutu": "fici",
+   "kutuHareket": "topac"
+  },
+  "Uzi.2": {
+   "ad": "Şeker Patlaması",
+   "renk": [
+    "#fff0fa",
+    "#ff78b4",
+    "#64dcff"
+   ],
+   "amblem": "spiral-lollipop",
+   "parca": "wrapped-sweet",
+   "hareket": "sek",
+   "amblemHareket": "pop",
+   "yer": "spi",
+   "isabetParca": "wrapped-sweet",
+   "isabetHareket": "pat",
+   "kutu": "hediye",
+   "kutuHareket": "don"
+  },
+  "UMP.1": {
+   "ad": "Zehirli Mantar",
+   "renk": [
+    "#e6ff96",
+    "#88d81e",
+    "#b42ee0"
+   ],
+   "amblem": "spotted-mushroom",
+   "parca": "mushroom",
+   "hareket": "cic",
+   "amblemHareket": "nab",
+   "yer": "sic",
+   "isabetParca": "par",
+   "isabetHareket": "sar",
+   "kutu": "kup",
+   "kutuHareket": "nabiz"
+  },
+  "UMP.2": {
+   "ad": "Buhar Çarkı",
+   "renk": [
+    "#ffdc96",
+    "#c07030",
+    "#5aa0a0"
+   ],
+   "amblem": "gears",
+   "parca": "cog",
+   "hareket": "kub",
+   "amblemHareket": "don",
+   "yer": "dis",
+   "isabetParca": "cog",
+   "isabetHareket": "sek",
+   "kutu": "motor",
+   "kutuHareket": "ters"
+  },
+  "R870.1": {
+   "ad": "Kemik Kıran",
+   "renk": [
+    "#fffae6",
+    "#d0c4a0",
+    "#981c1c"
+   ],
+   "amblem": "skull-crossed-bones",
+   "parca": "broken-bone",
+   "hareket": "ice",
+   "amblemHareket": "cars",
+   "yer": "cat",
+   "isabetParca": "broken-bone",
+   "isabetHareket": "pat",
+   "kutu": "mezar",
+   "kutuHareket": "titre"
+  },
+  "R870.2": {
+   "ad": "Kraken",
+   "renk": [
+    "#c4fff4",
+    "#1c98a4",
+    "#6a2a98"
+   ],
+   "amblem": "octopus",
+   "parca": "kraken-tentacle",
+   "hareket": "sut",
+   "amblemHareket": "dal",
+   "yer": "hlk",
+   "isabetParca": "kraken-tentacle",
+   "isabetHareket": "isn",
+   "kutu": "hazine",
+   "kutuHareket": "sarkac"
+  },
+  "M1911.1": {
+   "ad": "Altın Şerif",
+   "renk": [
+    "#fff5b4",
+    "#e6aa1e",
+    "#a03c1c"
+   ],
+   "amblem": "western-hat",
+   "parca": "bullets",
+   "hareket": "yil",
+   "amblemHareket": "dev",
+   "yer": "hed",
+   "isabetParca": "bullets",
+   "isabetHareket": "isn",
+   "kutu": "valiz",
+   "kutuHareket": "zipla"
+  },
+  "M1911.2": {
+   "ad": "Yakuza Koi",
+   "renk": [
+    "#ffffff",
+    "#ff5a30",
+    "#2a78d0"
+   ],
+   "amblem": "double-fish",
+   "parca": "drop",
+   "hareket": "hal",
+   "amblemHareket": "dal",
+   "yer": "dal",
+   "isabetParca": "fish-scales",
+   "isabetHareket": "cap",
+   "kutu": "akvaryum",
+   "kutuHareket": "dalga"
+  },
+  "Bicak.1": {
+   "ad": "Vampir Dişi",
+   "renk": [
+    "#ffc8d2",
+    "#c40a2c",
+    "#3a0a24"
+   ],
+   "amblem": "vampire-dracula",
+   "parca": "bat",
+   "hareket": "kur",
+   "amblemHareket": "zum",
+   "yer": "sic",
+   "isabetParca": "fangs",
+   "isabetHareket": "hal",
+   "kutu": "tabut",
+   "kutuHareket": "kapak"
+  },
+  "Bicak.2": {
+   "ad": "Ninja Gölgesi",
+   "renk": [
+    "#dce6fa",
+    "#5a688c",
+    "#e42430"
+   ],
+   "amblem": "ninja-head",
+   "parca": "shuriken",
+   "hareket": "isn",
+   "amblemHareket": "gec",
+   "yer": "spi",
+   "isabetParca": "shuriken",
+   "isabetHareket": "yan",
+   "kutu": "valiz",
+   "kutuHareket": "isin"
+  },
+  "Bicak.3": {
+   "ad": "Gül Dikeni",
+   "renk": [
+    "#ffd2dc",
+    "#e61e46",
+    "#1e8a38"
+   ],
+   "amblem": "rose",
+   "parca": "petal",
+   "hareket": "cic",
+   "amblemHareket": "buy",
+   "yer": "cel",
+   "isabetParca": "petal",
+   "isabetHareket": "yag",
+   "kutu": "lotus",
+   "kutuHareket": "topac"
+  },
+  "Bicak.4": {
+   "ad": "Timsah Çenesi",
+   "renk": [
+    "#e6ffaa",
+    "#6aa030",
+    "#3a5a1c"
+   ],
+   "amblem": "croc-jaws",
+   "parca": "saber-tooth",
+   "hareket": "ice",
+   "amblemHareket": "ikz",
+   "yer": "pen",
+   "isabetParca": "saber-tooth",
+   "isabetHareket": "isn",
+   "kutu": "kutuk",
+   "kutuHareket": "titre"
+  },
+  "Bicak.5": {
+   "ad": "Gladyatör",
+   "renk": [
+    "#fff0be",
+    "#d09a34",
+    "#b41c1c"
+   ],
+   "amblem": "centurion-helmet",
+   "parca": "laurels",
+   "hareket": "tac",
+   "amblemHareket": "cars",
+   "yer": "man",
+   "isabetParca": "laurels",
+   "isabetHareket": "cap",
+   "kutu": "kalkan",
+   "kutuHareket": "kapak"
+  },
+  "Bicak.6": {
+   "ad": "Azrail",
+   "renk": [
+    "#c4ffd4",
+    "#4aa878",
+    "#1a3a2c"
+   ],
+   "amblem": "grim-reaper",
+   "parca": "scythe",
+   "hareket": "cap",
+   "amblemHareket": "tit",
+   "yer": "pnt",
+   "isabetParca": "scythe",
+   "isabetHareket": "hal",
+   "kutu": "mezar",
+   "kutuHareket": "isin"
+  },
+  "Bomba.1": {
+   "ad": "Bal Kabağı",
+   "renk": [
+    "#ffe66e",
+    "#ff7800",
+    "#6a2490"
+   ],
+   "amblem": "pumpkin-lantern",
+   "parca": "candle-flame",
+   "hareket": "yor",
+   "amblemHareket": "pop",
+   "yer": "kav",
+   "isabetParca": "candle-flame",
+   "isabetHareket": "pat",
+   "kutu": "fener",
+   "kutuHareket": "sarkac"
+  },
+  "Bomba.2": {
+   "ad": "Nükleer",
+   "renk": [
+    "#f4ff6a",
+    "#a0dc00",
+    "#3c5a0a"
+   ],
+   "amblem": "radioactive",
+   "parca": "atom",
+   "hareket": "hal",
+   "amblemHareket": "zum",
+   "yer": "hed",
+   "isabetParca": "atom",
+   "isabetHareket": "isn",
+   "kutu": "pil",
+   "kutuHareket": "nabiz"
+  },
+  "Bomba.3": {
+   "ad": "Karpuz",
+   "renk": [
+    "#ffc0c0",
+    "#ff3a50",
+    "#28b044"
+   ],
+   "amblem": "watermelon",
+   "parca": "drop",
+   "hareket": "pat",
+   "amblemHareket": "yir",
+   "yer": "sic",
+   "isabetParca": "drop",
+   "isabetHareket": "yag",
+   "kutu": "fici",
+   "kutuHareket": "katman"
+  },
+  "Bomba.4": {
+   "ad": "Disko",
+   "renk": [
+    "#ffffff",
+    "#ff50ff",
+    "#50f0ff"
+   ],
+   "amblem": "headphones",
+   "parca": "musical-notes",
+   "hareket": "dna",
+   "amblemHareket": "nab",
+   "yer": "dam",
+   "isabetParca": "musical-notes",
+   "isabetHareket": "sar",
+   "kutu": "davul",
+   "kutuHareket": "don"
+  },
+  "Bomba.5": {
+   "ad": "Ejder Yumurtası",
+   "renk": [
+    "#ffd27a",
+    "#c83c1c",
+    "#4a7a24"
+   ],
+   "amblem": "dinosaur-egg",
+   "parca": "fish-scales",
+   "hareket": "ice",
+   "amblemHareket": "buy",
+   "yer": "cat",
+   "isabetParca": "fish-scales",
+   "isabetHareket": "pat",
+   "kutu": "yumurta",
+   "kutuHareket": "titre"
+  },
+  "a.Toros": {
+   "ad": "Toros",
+   "renk": [
+    "#fff0b0",
+    "#ff7a1e",
+    "#ffc23c"
+   ],
+   "amblem": "car-wheel",
+   "parca": "car-wheel",
+   "hareket": "sek",
+   "amblemHareket": "gec",
+   "yer": "las",
+   "isabetParca": "car-wheel",
+   "isabetHareket": "sek",
+   "kutu": "lastik",
+   "kutuHareket": "don"
+  },
+  "a.TorosAlev": {
+   "ad": "Alevli Toros",
+   "renk": [
+    "#ffe04a",
+    "#ff2a08",
+    "#ff8a14"
+   ],
+   "amblem": "burning-meteor",
+   "parca": "fireball",
+   "hareket": "yag",
+   "amblemHareket": "cars",
+   "yer": "kav",
+   "isabetParca": "fireball",
+   "isabetHareket": "pat",
+   "kutu": "lastik",
+   "kutuHareket": "titre"
+  },
+  "a.TorosBuz": {
+   "ad": "Buzlu Toros",
+   "renk": [
+    "#e4faff",
+    "#3cb0ff",
+    "#ffffff"
+   ],
+   "amblem": "snowman",
+   "parca": "par",
+   "hareket": "fis",
+   "amblemHareket": "pop",
+   "yer": "kar",
+   "isabetParca": "snowflake-1",
+   "isabetHareket": "pat",
+   "kutu": "buz",
+   "kutuHareket": "takla"
+  },
+  "a.TorosAy": {
+   "ad": "Ay Yıldızlı Toros",
+   "renk": [
+    "#ffffff",
+    "#f01428",
+    "#ff5a6a"
+   ],
+   "amblem": "ayyildiz",
+   "parca": "ayyildiz",
+   "hareket": "yil",
+   "amblemHareket": "don",
+   "yer": "pnt",
+   "isabetParca": "ayyildiz",
+   "isabetHareket": "isn",
+   "kutu": "sandik",
+   "kutuHareket": "yorunge"
+  },
+  "a.TorosGalaksi": {
+   "ad": "Galaksi Toros",
+   "renk": [
+    "#ff8cf4",
+    "#5a3cff",
+    "#7ad8ff"
+   ],
+   "amblem": "ringed-planet",
+   "parca": "falling-star",
+   "hareket": "cek",
+   "amblemHareket": "spi",
+   "yer": "run",
+   "isabetParca": "falling-star",
+   "isabetHareket": "yag",
+   "kutu": "kapsul",
+   "kutuHareket": "cember"
+  },
+  "a.UstuAcikBuz": {
+   "ad": "Gökyüzü",
+   "renk": [
+    "#ffffff",
+    "#58c8ff",
+    "#bfeaff"
+   ],
+   "amblem": "sun-cloud",
+   "parca": "fluffy-cloud",
+   "hareket": "yan",
+   "amblemHareket": "kat",
+   "yer": "dal",
+   "isabetParca": "fluffy-cloud",
+   "isabetHareket": "hal",
+   "kutu": "valiz",
+   "kutuHareket": "dalga"
+  },
+  "a.Uaz": {
+   "ad": "Bal Kavanozu",
+   "renk": [
+    "#ffe66e",
+    "#ff8a14",
+    "#fff0b0"
+   ],
+   "amblem": "car-wheel",
+   "parca": "drop",
+   "hareket": "yag",
+   "amblemHareket": "gec",
+   "yer": "las",
+   "isabetParca": "drop",
+   "isabetHareket": "sek",
+   "kutu": "lastik",
+   "kutuHareket": "don"
+  },
+  "a.Hatchback": {
+   "ad": "Hız İbresi",
+   "renk": [
+    "#a0c8ff",
+    "#2448ff",
+    "#ffffff"
+   ],
+   "amblem": "speedometer",
+   "parca": "ok",
+   "hareket": "ok",
+   "amblemHareket": "sal",
+   "yer": "las",
+   "isabetParca": "ok",
+   "isabetHareket": "isn",
+   "kutu": "motor",
+   "kutuHareket": "nabiz"
+  },
+  "a.UstuAcikGun": {
+   "ad": "Gün Batımı",
+   "renk": [
+    "#ffc05c",
+    "#ff4c9a",
+    "#b44aff"
+   ],
+   "amblem": "sunset",
+   "parca": "palm-tree",
+   "hareket": "sut",
+   "amblemHareket": "kat",
+   "yer": "gun",
+   "isabetParca": "palm-tree",
+   "isabetHareket": "pat",
+   "kutu": "valiz",
+   "kutuHareket": "buyu"
+  },
+  "a.PembeCabrio": {
+   "ad": "Kelebek Kraliçesi",
+   "renk": [
+    "#fff0f8",
+    "#ff5cb0",
+    "#e8a488"
+   ],
+   "amblem": "butterfly",
+   "parca": "butterfly",
+   "hareket": "yor",
+   "amblemHareket": "gli",
+   "yer": "hlk",
+   "isabetParca": "butterfly",
+   "isabetHareket": "isn",
+   "kutu": "sandik",
+   "kutuHareket": "buyu"
+  },
+  "a.SporAraba": {
+   "ad": "Damalı Bayrak",
+   "renk": [
+    "#ffffff",
+    "#ff1c1c",
+    "#3a3a3a"
+   ],
+   "amblem": "checkered-flag",
+   "parca": "kare",
+   "hareket": "yan",
+   "amblemHareket": "sal",
+   "yer": "dam",
+   "isabetParca": "kare",
+   "isabetHareket": "cap",
+   "kutu": "kupa",
+   "kutuHareket": "zipla"
+  },
+  "a.Taksi": {
+   "ad": "Sarı Taksi",
+   "renk": [
+    "#ffec7a",
+    "#ffb400",
+    "#5a4a10"
+   ],
+   "amblem": "city-car",
+   "parca": "traffic-cone",
+   "hareket": "sek",
+   "amblemHareket": "gec",
+   "yer": "dam",
+   "isabetParca": "traffic-cone",
+   "isabetHareket": "pat",
+   "kutu": "muhimmat",
+   "kutuHareket": "sarkac"
+  },
+  "a.TaksiKlasik": {
+   "ad": "Silindir Şapka",
+   "renk": [
+    "#fff6c8",
+    "#ffc800",
+    "#ffffff"
+   ],
+   "amblem": "top-hat",
+   "parca": "bow-tie",
+   "hareket": "yor",
+   "amblemHareket": "dev",
+   "yer": "saa",
+   "isabetParca": "bow-tie",
+   "isabetHareket": "cap",
+   "kutu": "sandik",
+   "kutuHareket": "kapak"
+  },
+  "a.TaksiLuks": {
+   "ad": "Kutlama",
+   "renk": [
+    "#ffffff",
+    "#e0a83c",
+    "#ffe6a8"
+   ],
+   "amblem": "champagne-cork",
+   "parca": "wine-glass",
+   "hareket": "tac",
+   "amblemHareket": "pop",
+   "yer": "man",
+   "isabetParca": "wine-glass",
+   "isabetHareket": "sar",
+   "kutu": "kupa",
+   "kutuHareket": "buyu"
+  },
+  "a.Motosiklet": {
+   "ad": "Yol Kaskı",
+   "renk": [
+    "#d4ffaa",
+    "#4ac84a",
+    "#f0ffd8"
+   ],
+   "amblem": "full-motorcycle-helmet",
+   "parca": "oak-leaf",
+   "hareket": "yan",
+   "amblemHareket": "don",
+   "yer": "las",
+   "isabetParca": "oak-leaf",
+   "isabetHareket": "pat",
+   "kutu": "motor",
+   "kutuHareket": "sarkac"
+  },
+  "a.MotoSpor": {
+   "ad": "Alev Pençesi",
+   "renk": [
+    "#ffd8b0",
+    "#ff2a1e",
+    "#ff9a4c"
+   ],
+   "amblem": "flame-claws",
+   "parca": "flame",
+   "hareket": "cap",
+   "amblemHareket": "zum",
+   "yer": "kav",
+   "isabetParca": "flame",
+   "isabetHareket": "cap",
+   "kutu": "motor",
+   "kutuHareket": "topac"
+  },
+  "a.MotoKafe": {
+   "ad": "Kahve Molası",
+   "renk": [
+    "#ffe0b0",
+    "#d8762e",
+    "#fff4dc"
+   ],
+   "amblem": "coffee-cup",
+   "parca": "coffee-beans",
+   "hareket": "dal",
+   "amblemHareket": "nab",
+   "yer": "sic",
+   "isabetParca": "coffee-beans",
+   "isabetHareket": "sek",
+   "kutu": "fici",
+   "kutuHareket": "buyu"
+  },
+  "a.MotoKros": {
+   "ad": "Çamur Tepesi",
+   "renk": [
+    "#ecff7a",
+    "#4ae01e",
+    "#a07a3c"
+   ],
+   "amblem": "mountains",
+   "parca": "splash",
+   "hareket": "fis",
+   "amblemHareket": "buy",
+   "yer": "pen",
+   "isabetParca": "splash",
+   "isabetHareket": "yag",
+   "kutu": "kaya",
+   "kutuHareket": "zipla"
+  },
+  "a.ZirhliArac": {
+   "ad": "Zırhlı Tabur",
+   "renk": [
+    "#e8ffb4",
+    "#78b43a",
+    "#c8d890"
+   ],
+   "amblem": "battle-tank",
+   "parca": "missile-swarm",
+   "hareket": "ok",
+   "amblemHareket": "gec",
+   "yer": "hed",
+   "isabetParca": "bullets",
+   "isabetHareket": "yag",
+   "kutu": "muhimmat",
+   "kutuHareket": "carp"
+  },
+  "a.TankCol": {
+   "ad": "Çöl Kervanı",
+   "renk": [
+    "#ffeab4",
+    "#e0a04a",
+    "#c89a5a"
+   ],
+   "amblem": "camel-head",
+   "parca": "palm-tree",
+   "hareket": "yel",
+   "amblemHareket": "kat",
+   "yer": "pus",
+   "isabetParca": "par",
+   "isabetHareket": "hal",
+   "kutu": "piramit",
+   "kutuHareket": "topac"
+  },
+  "karbon": {
+   "ad": "Karbon",
+   "renk": [
+    "#dfe6ec",
+    "#7a8896",
+    "#3a444e"
+   ],
+   "amblem": "hexes",
+   "parca": "altigen",
+   "hareket": "hal",
+   "amblemHareket": "don",
+   "yer": "alt",
+   "isabetParca": "altigen",
+   "isabetHareket": "hal",
+   "kutu": "muhimmat",
+   "kutuHareket": "don"
+  },
+  "orman": {
+   "ad": "Orman",
+   "renk": [
+    "#d8f0a0",
+    "#5a9a3a",
+    "#7a5a30"
+   ],
+   "amblem": "pine-tree",
+   "parca": "linden-leaf",
+   "hareket": "dal",
+   "amblemHareket": "buy",
+   "yer": "cel",
+   "isabetParca": "linden-leaf",
+   "isabetHareket": "pat",
+   "kutu": "kutuk",
+   "kutuHareket": "sarkac"
+  },
+  "bayrak": {
+   "ad": "Al Bayrak",
+   "renk": [
+    "#ffffff",
+    "#e8142a",
+    "#ffb0b8"
+   ],
+   "amblem": "flying-flag",
+   "parca": "ayyildiz",
+   "hareket": "sar",
+   "amblemHareket": "sal",
+   "yer": "pnt",
+   "isabetParca": "ayyildiz",
+   "isabetHareket": "hal",
+   "kutu": "sandik",
+   "kutuHareket": "nabiz"
+  },
+  "col": {
+   "ad": "Çöl",
+   "renk": [
+    "#ffe8b0",
+    "#d8a860",
+    "#a07840"
+   ],
+   "amblem": "cactus",
+   "parca": "par",
+   "hareket": "kas",
+   "amblemHareket": "buy",
+   "yer": "dal",
+   "isabetParca": "par",
+   "isabetHareket": "pat",
+   "kutu": "piramit",
+   "kutuHareket": "don"
+  },
+  "gece": {
+   "ad": "Gece",
+   "renk": [
+    "#e0e4ff",
+    "#5a62b0",
+    "#2a2e60"
+   ],
+   "amblem": "night-sky",
+   "parca": "round-star",
+   "hareket": "yag",
+   "amblemHareket": "kat",
+   "yer": "saa",
+   "isabetParca": "round-star",
+   "isabetHareket": "hal",
+   "kutu": "fener",
+   "kutuHareket": "don"
+  },
+  "neon": {
+   "ad": "Neon",
+   "renk": [
+    "#8afff0",
+    "#ff38e0",
+    "#5a5aff"
+   ],
+   "amblem": "ray-gun",
+   "parca": "halka",
+   "hareket": "yor",
+   "amblemHareket": "gli",
+   "yer": "lab",
+   "isabetParca": "halka",
+   "isabetHareket": "hal",
+   "kutu": "pil",
+   "kutuHareket": "don"
+  },
+  "yildirim": {
+   "ad": "Yıldırım",
+   "renk": [
+    "#ffffff",
+    "#6ab0ff",
+    "#fff06a"
+   ],
+   "amblem": "thunder-struck",
+   "parca": "power-lightning",
+   "hareket": "zik",
+   "amblemHareket": "tit",
+   "yer": "cat",
+   "isabetParca": "power-lightning",
+   "isabetHareket": "cap",
+   "kutu": "kasa",
+   "kutuHareket": "titre"
+  },
+  "fatih": {
+   "ad": "Fatih",
+   "renk": [
+    "#fff2b0",
+    "#e8a81c",
+    "#c01c2c"
+   ],
+   "amblem": "crown",
+   "parca": "imperial-crown",
+   "hareket": "tac",
+   "amblemHareket": "don",
+   "yer": "man",
+   "isabetParca": "kiv",
+   "isabetHareket": "yag",
+   "kutu": "hazine",
+   "kutuHareket": "yorunge"
+  },
+  "buz": {
+   "ad": "Buz",
+   "renk": [
+    "#f0fcff",
+    "#6accff",
+    "#2a7ae0"
+   ],
+   "amblem": "frozen-orb",
+   "parca": "ice-spear",
+   "hareket": "sut",
+   "amblemHareket": "pop",
+   "yer": "kar",
+   "isabetParca": "ice-spear",
+   "isabetHareket": "isn",
+   "kutu": "buz",
+   "kutuHareket": "ters"
+  },
+  "alev": {
+   "ad": "Alev",
+   "renk": [
+    "#fff0a0",
+    "#ff6a10",
+    "#e01a04"
+   ],
+   "amblem": "burning-tree",
+   "parca": "burning-embers",
+   "hareket": "fis",
+   "amblemHareket": "buy",
+   "yer": "kav",
+   "isabetParca": "burning-embers",
+   "isabetHareket": "sar",
+   "kutu": "fener",
+   "kutuHareket": "titre"
+  },
+  "ejder": {
+   "ad": "Ejder",
+   "renk": [
+    "#ffd86a",
+    "#e8300c",
+    "#2a8a3a"
+   ],
+   "amblem": "dragon-head",
+   "parca": "dragon-breath",
+   "hareket": "isn",
+   "amblemHareket": "zum",
+   "yer": "run",
+   "isabetParca": "scales",
+   "isabetHareket": "isn",
+   "kutu": "yumurta",
+   "kutuHareket": "don"
+  },
+  "damask": {
+   "ad": "Dalgalı Çelik",
+   "renk": [
+    "#ffffff",
+    "#a8b4c0",
+    "#586470"
+   ],
+   "amblem": "anvil",
+   "parca": "cubuk",
+   "hareket": "isn",
+   "amblemHareket": "cars",
+   "yer": "dis",
+   "isabetParca": "kiv",
+   "isabetHareket": "cap",
+   "kutu": "kasa",
+   "kutuHareket": "don"
+  },
+  "pembe": {
+   "ad": "Şeker Pembe",
+   "renk": [
+    "#fff0f8",
+    "#ff78b8",
+    "#ffd05a"
+   ],
+   "amblem": "heart-wings",
+   "parca": "hearts",
+   "hareket": "gul",
+   "amblemHareket": "nab",
+   "yer": "man",
+   "isabetParca": "hearts",
+   "isabetHareket": "sar",
+   "kutu": "hediye",
+   "kutuHareket": "kalp"
+  },
+  "safak": {
+   "ad": "Şafak",
+   "renk": [
+    "#fff0b0",
+    "#ff7a5c",
+    "#7a3cd0"
+   ],
+   "amblem": "sunrise",
+   "parca": "sun",
+   "hareket": "yay",
+   "amblemHareket": "kat",
+   "yer": "gun",
+   "isabetParca": "kiv",
+   "isabetHareket": "hal",
+   "kutu": "lahit",
+   "kutuHareket": "buyu"
+  },
+  "kaplan": {
+   "ad": "Kaplan",
+   "renk": [
+    "#ffe0a0",
+    "#ff8a1c",
+    "#4a2408"
+   ],
+   "amblem": "tiger-head",
+   "parca": "claws",
+   "hareket": "yel",
+   "amblemHareket": "zum",
+   "yer": "pen",
+   "isabetParca": "claws",
+   "isabetHareket": "cap",
+   "kutu": "kafes",
+   "kutuHareket": "titre"
+  },
+  "gumus": {
+   "ad": "Gümüş",
+   "renk": [
+    "#ffffff",
+    "#c0ccd8",
+    "#6a88a8"
+   ],
+   "amblem": "jeweled-chalice",
+   "parca": "gem-chain",
+   "hareket": "zin",
+   "amblemHareket": "dev",
+   "yer": "run",
+   "isabetParca": "kiv",
+   "isabetHareket": "sar",
+   "kutu": "kupa",
+   "kutuHareket": "don"
+  },
+  "zumrut": {
+   "ad": "Zümrüt",
+   "renk": [
+    "#d8ffe8",
+    "#28e08a",
+    "#0a7a48"
+   ],
+   "amblem": "emerald",
+   "parca": "emerald",
+   "hareket": "cic",
+   "amblemHareket": "don",
+   "yer": "alt",
+   "isabetParca": "emerald",
+   "isabetHareket": "isn",
+   "kutu": "kaya",
+   "kutuHareket": "don"
+  },
+  "okyanus": {
+   "ad": "Okyanus",
+   "renk": [
+    "#e4fcff",
+    "#30b8e0",
+    "#1050a0"
+   ],
+   "amblem": "big-wave",
+   "parca": "wave-crest",
+   "hareket": "yan",
+   "amblemHareket": "dal",
+   "yer": "dal",
+   "isabetParca": "drop",
+   "isabetHareket": "fis",
+   "kutu": "akvaryum",
+   "kutuHareket": "don"
+  },
+  "zehir": {
+   "ad": "Zehir",
+   "renk": [
+    "#ecffa0",
+    "#8ae01e",
+    "#3a7a0a"
+   ],
+   "amblem": "poison-bottle",
+   "parca": "goo-skull",
+   "hareket": "sar",
+   "amblemHareket": "tit",
+   "yer": "sic",
+   "isabetParca": "goo-skull",
+   "isabetHareket": "yag",
+   "kutu": "fici",
+   "kutuHareket": "nabiz"
+  },
+  "cini": {
+   "ad": "Çini",
+   "renk": [
+    "#ffffff",
+    "#3a9aff",
+    "#1a48c0"
+   ],
+   "amblem": "porcelain-vase",
+   "parca": "lotus-flower",
+   "hareket": "cic",
+   "amblemHareket": "don",
+   "yer": "man",
+   "isabetParca": "lotus-flower",
+   "isabetHareket": "hal",
+   "kutu": "kup",
+   "kutuHareket": "don"
+  },
+  "kiraz": {
+   "ad": "Kiraz Dalı",
+   "renk": [
+    "#fff0f6",
+    "#ff9ac4",
+    "#a04a6a"
+   ],
+   "amblem": "flower-twirl",
+   "parca": "flower-twirl",
+   "hareket": "dal",
+   "amblemHareket": "spi",
+   "yer": "cel",
+   "isabetParca": "flower-twirl",
+   "isabetHareket": "yag",
+   "kutu": "lotus",
+   "kutuHareket": "don"
+  },
+  "yakut": {
+   "ad": "Yakut",
+   "renk": [
+    "#ffd8e0",
+    "#ff2a54",
+    "#980a30"
+   ],
+   "amblem": "cut-diamond",
+   "parca": "rupee",
+   "hareket": "pat",
+   "amblemHareket": "pop",
+   "yer": "alt",
+   "isabetParca": "rupee",
+   "isabetHareket": "isn",
+   "kutu": "kaya",
+   "kutuHareket": "buyu"
+  },
+  "kuzey": {
+   "ad": "Kuzey Işığı",
+   "renk": [
+    "#d8ffe8",
+    "#4affb0",
+    "#6a5aff"
+   ],
+   "amblem": "polar-star",
+   "parca": "cubuk",
+   "hareket": "yay",
+   "amblemHareket": "spi",
+   "yer": "pus",
+   "isabetParca": "kiv",
+   "isabetHareket": "yan",
+   "kutu": "fener",
+   "kutuHareket": "sekiz"
+  },
+  "mermer": {
+   "ad": "Altın Damar",
+   "renk": [
+    "#fffaf0",
+    "#e8c078",
+    "#9a8a70"
+   ],
+   "amblem": "greek-temple",
+   "parca": "ionic-column",
+   "hareket": "sut",
+   "amblemHareket": "buy",
+   "yer": "lab",
+   "isabetParca": "kiv",
+   "isabetHareket": "pat",
+   "kutu": "lahit",
+   "kutuHareket": "don"
+  },
+  "galaksi": {
+   "ad": "Galaksi",
+   "renk": [
+    "#f4d0ff",
+    "#b46aff",
+    "#4a3cff"
+   ],
+   "amblem": "galaxy",
+   "parca": "kiv",
+   "hareket": "cek",
+   "amblemHareket": "spi",
+   "yer": "spi",
+   "isabetParca": "round-star",
+   "isabetHareket": "cap",
+   "kutu": "kapsul",
+   "kutuHareket": "don"
+  },
+  "lav": {
+   "ad": "Lav Çatlağı",
+   "renk": [
+    "#ffe07a",
+    "#ff5a14",
+    "#a01a04"
+   ],
+   "amblem": "volcano",
+   "parca": "fragmented-meteor",
+   "hareket": "fis",
+   "amblemHareket": "cars",
+   "yer": "cat",
+   "isabetParca": "burning-embers",
+   "isabetHareket": "pat",
+   "kutu": "kaya",
+   "kutuHareket": "carp"
+  },
+  "anka": {
+   "ad": "Anka",
+   "renk": [
+    "#fff0a0",
+    "#ff8a1c",
+    "#e0205a"
+   ],
+   "amblem": "eagle-emblem",
+   "parca": "feathered-wing",
+   "hareket": "kan",
+   "amblemHareket": "zum",
+   "yer": "kav",
+   "isabetParca": "feather",
+   "isabetHareket": "yag",
+   "kutu": "yumurta",
+   "kutuHareket": "buyu"
+  },
+  "altin": {
+   "ad": "Altın",
+   "renk": [
+    "#fff8c8",
+    "#ffc42a",
+    "#c88a10"
+   ],
+   "amblem": "gold-bar",
+   "parca": "two-coins",
+   "hareket": "yag",
+   "amblemHareket": "don",
+   "yer": "gun",
+   "isabetParca": "two-coins",
+   "isabetHareket": "isn",
+   "kutu": "hazine",
+   "kutuHareket": "don"
+  },
+  "Uzi.3": {
+   "ad": "Uzaylı İstilası",
+   "renk": [
+    "#f0ffd8",
+    "#6cff2c",
+    "#a24aff"
+   ],
+   "amblem": "ufo",
+   "parca": "alien-stare",
+   "hareket": "cek",
+   "amblemHareket": "zum",
+   "yer": "hlk",
+   "isabetParca": "alien-stare",
+   "isabetHareket": "hal",
+   "kutu": "ufo",
+   "kutuHareket": "dalga"
+  },
+  "UMP.3": {
+   "ad": "Satranç Ustası",
+   "renk": [
+    "#fffaf0",
+    "#e0ac3c",
+    "#2a2420"
+   ],
+   "amblem": "chess-knight",
+   "parca": "chess-pawn",
+   "hareket": "kup",
+   "amblemHareket": "dev",
+   "yer": "dam",
+   "isabetParca": "chess-pawn",
+   "isabetHareket": "sek",
+   "kutu": "satranc",
+   "kutuHareket": "basamak"
+  },
+  "R870.3": {
+   "ad": "Tiki Totemi",
+   "renk": [
+    "#ffe28a",
+    "#ff7a1e",
+    "#14c0a4"
+   ],
+   "amblem": "totem-mask",
+   "parca": "pineapple",
+   "hareket": "dal",
+   "amblemHareket": "tit",
+   "yer": "sic",
+   "isabetParca": "pineapple",
+   "isabetHareket": "pat",
+   "kutu": "totem",
+   "kutuHareket": "zipla"
+  },
+  "M1911.3": {
+   "ad": "Kâşif Haritası",
+   "renk": [
+    "#fff2cc",
+    "#c07c34",
+    "#1f7f9c"
+   ],
+   "amblem": "compass",
+   "parca": "treasure-map",
+   "hareket": "yel",
+   "amblemHareket": "spi",
+   "yer": "pus",
+   "isabetParca": "treasure-map",
+   "isabetHareket": "yan",
+   "kutu": "kure",
+   "kutuHareket": "saat"
+  },
+  "M416.6": {
+   "ad": "Kelebek Kraliçesi",
+   "renk": [
+    "#fff0f8",
+    "#ff5cb0",
+    "#e8a488"
+   ],
+   "amblem": "butterfly",
+   "parca": "butterfly",
+   "hareket": "yor",
+   "amblemHareket": "gli",
+   "yer": "hlk",
+   "isabetParca": "butterfly",
+   "isabetHareket": "isn",
+   "kutu": "sandik",
+   "kutuHareket": "buyu"
+  }
+ }
+}
