@@ -3,11 +3,14 @@
 import subprocess as sp, sys, os, re, datetime
 D = sp.run(['git', 'rev-parse', '--show-toplevel'], capture_output=True, text=True).stdout.strip(); P = D + '/Unity/Belgeler/ILERLEME.md'; S = sys.argv[1] if len(sys.argv) > 1 else ''
 def g(*a): return sp.run(['git', '-C', D, *a], capture_output=True, text=True).stdout.strip()
-KAPSAM = {'karakter': 'Karakterler, kıyafetler, kumaş, köpek', 'harita': 'Beş harita ve sunucuyla aynı çarpışma', 'catisma': 'Ateş, hasar, bomba, eşya, efekt', 'surus': 'Araç, uçak, paraşüt, ağır silah',
+KAPSAM = {'doku': 'Araç lastiği kabartması düzeltmesi', 'karakter': 'Karakterler, kıyafetler, kumaş, köpek', 'harita': 'Beş harita ve sunucuyla aynı çarpışma', 'catisma': 'Ateş, hasar, bomba, eşya, efekt', 'surus': 'Araç, uçak, paraşüt, ağır silah',
           'lobi': 'Arayüz çekirdeği, giriş, lobi, envanter, RP', 'hud': 'Maç içi göstergeler ve ekranlar', 'agtest': 'Bomba araştırması, ağ testleri, LiveKit', 'oyun': 'Sahne bağlantıları ve bütün akış'}
+BITEN = open(D + '/Unity/Tools/Devam/biten.txt').read().split()
 sat = []
 for r in g('for-each-ref', '--format=%(refname:short)', 'refs/remotes/origin/calisma/').split():
-    k = r.split('/')[-1]; dal = 'is/' + k if g('rev-parse', '-q', '--verify', 'is/' + k) else r
+    k = r.split('/')[-1]
+    if k in BITEN: sat.append(f'| {k} | {KAPSAM.get(k, "")} | Birleşti | | | |'); continue
+    dal = 'is/' + k if g('rev-parse', '-q', '--verify', 'is/' + k) else r
     bitti = sp.run(['git', '-C', D, 'merge-base', '--is-ancestor', dal, 'HEAD']).returncode == 0 and not os.path.isdir(f'{S}/is/{k}')
     kok = g('merge-base', dal, 'HEAD'); son = g('log', '--no-merges', '-1', '--format=%h %s', kok + '..' + dal); ds = g('diff', '--name-only', kok, r).split('\n'); ds = [x for x in ds if x]
     kl = {}

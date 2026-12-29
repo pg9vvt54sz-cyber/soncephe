@@ -28,6 +28,9 @@ Shader "SonCephe/WebLit"
         _SrcBlendAlpha("", Float) = 1
         _DstBlendAlpha("", Float) = 0
         _ZWrite("", Float) = 1
+        [Toggle] _TekNormal("Arka yüz normali çevrilmez", Float) = 0
+        _KayF("Derinlik kayması (eğim)", Float) = 0
+        _KayU("Derinlik kayması (birim)", Float) = 0
     }
     SubShader
     {
@@ -44,7 +47,7 @@ Shader "SonCephe/WebLit"
             float4 _OrnekRenk;
             #endif
             half4 _EmissionColor;
-            half _Cutoff, _BumpScale, _OcclusionStrength, _Metallic, _Smoothness, _Isiksiz, _Surface, _Blend, _AlphaClip, _Cull, _SrcBlend, _DstBlend, _SrcBlendAlpha, _DstBlendAlpha, _ZWrite;
+            half _Cutoff, _BumpScale, _OcclusionStrength, _Metallic, _Smoothness, _Isiksiz, _Surface, _Blend, _AlphaClip, _Cull, _SrcBlend, _DstBlend, _SrcBlendAlpha, _DstBlendAlpha, _ZWrite, _KayF, _KayU, _TekNormal;
         CBUFFER_END
         #ifdef INSTANCING_ON
         UNITY_INSTANCING_BUFFER_START(Ornek)
@@ -75,6 +78,7 @@ Shader "SonCephe/WebLit"
             Tags { "LightMode"="UniversalForward" }
             Blend [_SrcBlend] [_DstBlend], [_SrcBlendAlpha] [_DstBlendAlpha]
             ZWrite [_ZWrite]
+            Offset [_KayF], [_KayU]
             Cull [_Cull]
             HLSLPROGRAM
             #pragma target 3.5
@@ -138,7 +142,7 @@ Shader "SonCephe/WebLit"
                 #ifdef _ISIKSIZ
                     half4 d = half4(MixFog(c.rgb, i.nW.w), c.a);
                 #else
-                    half3 n = normalize(i.nW.xyz) * IS_FRONT_VFACE(yuz, 1.0, -1.0);
+                    half3 n = normalize(i.nW.xyz) * (_TekNormal > .5 ? 1.0 : IS_FRONT_VFACE(yuz, 1.0, -1.0));
                     #ifdef _NORMALMAP
                         half3 nt = UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.uv), _BumpScale);
                         half3 b = i.tW.w * cross(n, i.tW.xyz);
@@ -222,7 +226,7 @@ Shader "SonCephe/WebLit"
         {
             Name "DepthOnly"
             Tags { "LightMode"="DepthOnly" }
-            ZWrite On ColorMask R Cull [_Cull]
+            ZWrite On ColorMask R Cull [_Cull] Offset [_KayF], [_KayU]
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex vert
@@ -239,7 +243,7 @@ Shader "SonCephe/WebLit"
         {
             Name "DepthNormals"
             Tags { "LightMode"="DepthNormals" }
-            ZWrite On Cull [_Cull]
+            ZWrite On Cull [_Cull] Offset [_KayF], [_KayU]
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex vert

@@ -11,7 +11,7 @@ namespace SonCephe.Web.Arayuz
         public readonly int imza; public readonly RectTransform rt; public readonly List<Gorunum> cocuk = new List<Gorunum>(); public Dugum d;
         readonly ArayuzCizici ciz; readonly KutuGrafik kutu; readonly YaziGrafik yazi, yazi2; readonly ResimGrafik resim, simge, sahne; readonly CizimGrafik cizim; readonly DokunusAlani dokun; readonly CekmeAlani cek; readonly ScrollRect kaydir; readonly RectTransform icerik; readonly InputField giris; readonly CanvasGroup grup;
         readonly int yuva; Ekran ekran; float taban, saydam, baslama, sonSayac; int kutuOz, yaziOz, resimOz, simgeOz; string sahneAdi; bool kaymaYaz, girisYaz; static readonly List<Gorunum> s_Eski = new List<Gorunum>();
-        static Material s_Gri;
+        static Material s_Gri, s_Parlak;
 
         public static int Imza(Dugum d)
         {
@@ -93,7 +93,7 @@ namespace SonCephe.Web.Arayuz
         {
             if (kutu != null) { int o = KutuOz(n, sd); if (yeni || o != kutuOz || n.cokgen != null) { kutuOz = o; kutu.Yaz(n, sd); } else kutu.Degis(n); }
             if (yazi != null) { int o = YaziOz(n, sd); if (yeni || o != yaziOz) { yaziOz = o; var L = n.satirlar; var t = L != null && L.Count > 0 ? L[0].tip : n.tip; yazi.Yaz(n, sd, t); if (yazi2 != null) foreach (var s in L) if (s.tip != t) { yazi2.Yaz(n, sd, s.tip); break; } } else { yazi.Degis(n); if (yazi2 != null) yazi2.Degis(n); } }
-            if (resim != null) { int o = ResimOz(n, sd); if (yeni || o != resimOz) { resimOz = o; resim.Yaz(n, sd, n.kesit, n.sigdir); resim.material = n.gri ? Gri() : null; } else resim.Degis(n); if (resim.adres != n.resim) c.Dokular.Iste(resim, n.resim); }
+            if (resim != null) { int o = ResimOz(n, sd); if (yeni || o != resimOz) { resimOz = o; resim.Yaz(n, sd, n.kesit, n.sigdir); resim.material = n.gri ? Gri() : n.parlak ? Parlak() : null; } else resim.Degis(n); if (resim.adres != n.resim) c.Dokular.Iste(resim, n.resim); }
             if (simge != null) { int o = ResimOz(n, sd) * 31 + n.simge.GetHashCode(); if (yeni || o != simgeOz) { simgeOz = o; if (Simgeler.Al(n.simge, out var q)) { simge.Yaz(n, sd, new[] { (float)q.x / Simgeler.En(q.atlas), (float)q.y / Simgeler.Boy(q.atlas), (float)q.w / Simgeler.En(q.atlas), (float)q.h / Simgeler.Boy(q.atlas) }, Sigdir.Icer); simge.Doku(c.Dokular.Atlas(q.atlas), Simgeler.En(q.atlas), Simgeler.Boy(q.atlas)); } else Debug.LogError("[SonCephe] simge yok: " + n.simge); } else simge.Degis(n); }
             if (sahne != null) { sahne.Yaz(n, sd, null, Sigdir.Kapla); if (sahneAdi != n.sahne || sahne.mainTexture == null || eski == null || eski.w != n.w || eski.h != n.h) SahneIste(); }
             if (cizim != null) { if (cizim.adres != n.cizimResim) c.Dokular.Iste(cizim, n.cizimResim); if (yeni || eski != n || cizimOz != n.cizimSurumu || cizimSd != sd) { cizimOz = n.cizimSurumu; cizimSd = sd; cizim.Yaz(n, sd); } }
@@ -103,6 +103,7 @@ namespace SonCephe.Web.Arayuz
         public void Tazele() { if (d == null) return; float sd = taban * d.saydam; saydam = sd; Yer(); Gorsel(ciz, d, sd, false, d); }
         public void Tasi() { if (d != null) Yer(); }
 
+        static Material Parlak() { if (s_Parlak == null) { var g = Resources.Load<Shader>("Arayuz/Parlak"); if (g != null) s_Parlak = new Material(g) { name = "SC_Parlak" }; } return s_Parlak; }
         static Material Gri() { if (s_Gri == null) { var g = Resources.Load<Shader>("Arayuz/Gri"); if (g != null) s_Gri = new Material(g) { name = "SC_Gri" }; } return s_Gri; }
         void SahneIste()
         {
@@ -188,7 +189,7 @@ namespace SonCephe.Web.Arayuz
         }
         static int ResimOz(Dugum d, float s)
         {
-            int h = K(K(K(K(23, d.w), d.h), s), R(d.boya)); h = K(K(K(h, d.resimX), d.resimY), (int)d.sigdir); h = K(K(K(K(K(h, d.k1), d.k2), d.k3), d.k4), d.egik); h = K(h, (d.ayna ? 1 : 0) + (d.gri ? 2 : 0)); if (d.kesit != null) foreach (var v in d.kesit) h = K(h, v); return K(K(K(K(h, d.icU), d.icR), d.icA), d.icS);
+            int h = K(K(K(K(23, d.w), d.h), s), R(d.boya)); h = K(K(K(h, d.resimX), d.resimY), (int)d.sigdir); h = K(K(K(K(K(h, d.k1), d.k2), d.k3), d.k4), d.egik); h = K(h, (d.ayna ? 1 : 0) + (d.gri ? 2 : 0) + (d.parlak ? 4 : 0)); if (d.kesit != null) foreach (var v in d.kesit) h = K(h, v); return K(K(K(K(h, d.icU), d.icR), d.icA), d.icS);
         }
     }
 }

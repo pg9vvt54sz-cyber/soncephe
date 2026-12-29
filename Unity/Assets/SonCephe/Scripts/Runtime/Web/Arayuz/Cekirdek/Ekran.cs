@@ -25,6 +25,8 @@ namespace SonCephe.Web.Arayuz
         public abstract Dugum Ciz();
         public virtual void Acildi() { }
         public virtual void Kapandi() { }
+        /// <summary>Ağaç yerleştirildi ve çizildi: sonradan canlı değiştirilen yerler burada konur.</summary>
+        public virtual void Cizildi() { }
         /// <summary>Üstündeki ekran kapandı, yeniden görünür oldu.</summary>
         public virtual void Dondu() { }
         /// <summary>Saniyede bir (açıkken).</summary>
@@ -137,7 +139,7 @@ namespace SonCephe.Web.Arayuz
             for (int i = 0; i < L.Count; i++)
             {
                 var e = L[i]; if (!e.kirli || Ortulu(i)) continue; e.kirli = false;
-                var k = e.Ciz(); Kaymalar(e, k); Yerlesim.Coz(k, En, Boy); if (Sinirla(e, k)) { } e.Kok = k; ciz.Uygula(e, k);
+                var k = e.Ciz(); Kaymalar(e, k); Yerlesim.Coz(k, En, Boy); if (Sinirla(e, k)) { } e.Kok = k; ciz.Uygula(e, k); e.Cizildi();
             }
         }
         static void Kaymalar(Ekran e, Dugum d) { if (d.kaydir != 0 && d.ad != null && e.kayma.TryGetValue(d.ad, out var k)) d.kayma = k; for (int i = 0; i < d.cocuk.Count; i++) Kaymalar(e, d.cocuk[i]); }

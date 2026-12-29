@@ -1,5 +1,5 @@
 // Ağ istemcisinin GERÇEK sunucuyla sınaması: iki istemci aynı süreçte, geliştirme sunucusuna bağlanır (canlı sunucuya asla).
-// Doğrudan değil ag_testi.sh ile koşulur. Değişkenler: <kapı> <sunucu klasörü> <veri klasörü> <ambar.json> [bölüm]
+// Ortak parçalar AgOrtak.cs. Doğrudan değil ag_testi.sh ile koşulur. Değişkenler: <kapı> <sunucu klasörü> <veri klasörü> <ambar.json> [bölüm]
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -12,81 +12,13 @@ using System.Threading.Tasks;
 using SonCephe.Web;
 using SonCephe.Web.Ag;
 using UnityEngine;
+using static T;
 
 /// <summary>Unity'nin ana iş parçacığı bağlamının karşılığı: bütün devamlar döngüde, tek iş parçacığında çalışır.</summary>
-sealed class Ana : SynchronizationContext
-{
-    readonly Queue<(SendOrPostCallback, object)> q = new Queue<(SendOrPostCallback, object)>();
-    public override void Post(SendOrPostCallback d, object s) { lock (q) q.Enqueue((d, s)); }
-    public void Kos() { int n; lock (q) n = q.Count; while (n-- > 0) { (SendOrPostCallback d, object s) x; lock (q) x = q.Dequeue(); x.d(x.s); } }
-}
-
-sealed class SahteSes : ISesAygiti
-{
-    public Action<float[]> Parca; public SesKuyrugu Kuyruk; public string Gid;
-    public Task<bool> IzinIste() => Task.FromResult(true);
-    public bool MikrofonAc(Action<float[]> p) { Parca = p; return true; }
-    public void MikrofonKapat() { Parca = null; }
-    public void Cal(string g, SesKuyrugu k) { Gid = g; Kuyruk = k; }
-    public void Duzey(string g, float d) { }
-    public void HepsiniSustur() { Kuyruk = null; }
-}
-
-/// <summary>B'nin hattı buradan geçer: sınama hattı gerçek bir ağ kopması gibi (kapanış iletisi olmadan) keser.</summary>
-sealed class Vekil
-{
-    readonly TcpListener d = new TcpListener(IPAddress.Loopback, 0); readonly List<TcpClient> acik = new List<TcpClient>(); readonly int hedef;
-    public int Kapi => ((IPEndPoint)d.LocalEndpoint).Port;
-    public Vekil(int h) { hedef = h; d.Start(); Task.Run(Kabul); }
-    async Task Kabul()
-    {
-        while (true)
-        {
-            var a = await d.AcceptTcpClientAsync(); var b = new TcpClient(); await b.ConnectAsync(IPAddress.Loopback, hedef); a.NoDelay = b.NoDelay = true;
-            lock (acik) { acik.Add(a); acik.Add(b); }
-            _ = Tasi(a, b); _ = Tasi(b, a);
-        }
-    }
-    static async Task Tasi(TcpClient a, TcpClient b) { try { await a.GetStream().CopyToAsync(b.GetStream()); } catch { } a.Close(); b.Close(); }
-    public void Kopar() { lock (acik) { foreach (var c in acik) { try { c.Client.LingerState = new LingerOption(true, 0); } catch { } c.Close(); } acik.Clear(); } }
-}
-
-/// <summary>Maçtaki sahte oyuncu: konumunu gerçek sürücü gibi her karede yollar.</summary>
-sealed class Oyuncu
-{
-    public AgIstemci C; public Vector3 Yer, Hedef; public float Yon; public bool Hareketli; public int Atis, Silah; public List<string> Olay = new List<string>();
-    public CanOlayi Can; public int IsabetN, Olum, Oldurme, Dogum; public float SonIsabet; public MacSonucu Sonuc;
-    public void Kare() { if (Hareketli && C.Mac.Durum == MacDurumu.Oyunda) C.Mac.DurumGonder(new YerelDurum { Yer = MacYeri.Yer, Konum = Yer, Yon = Yon, Klip = AgTablo.KlipNo("Rifle_Idle"), Silah = Silah, AtisSayisi = Atis, Arac = -1 }); }
-    public async Task Yuru(Vector3 h, float hiz = 6)
-    {
-        double t = AgSaat.Ms, son = t + (h - Yer).magnitude / hiz * 1000 + 2500; Hedef = h; // yol kapalıysa sunucu geri koyar (duz): süre dolunca bırakılır
-        while ((h - Yer).magnitude > .02f && AgSaat.Ms < son) { double s = AgSaat.Ms; float dt = (float)(s - t) / 1000; t = s; var f = h - Yer; float u = Mathf.Min(f.magnitude, hiz * dt); Yer += f.normalized * u; if (f.sqrMagnitude > .01f) Yon = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; await Task.Yield(); }
-    }
-}
-
 static class AgTesti
 {
-    static int gec, kal; static string adim = ""; static string bolum = "";
-    static readonly Ana ana = new Ana();
-    static readonly List<AgIstemci> hepsi = new List<AgIstemci>();
-    static readonly List<Oyuncu> oyuncular = new List<Oyuncu>();
-    static string kapi, sunucu, veri; static Vekil vekil;
+    static Vekil vekil;
 
-    static bool D(string ad, bool ok, object ek = null) { if (ok) gec++; else kal++; adim = ad; Console.WriteLine((ok ? "GEÇTİ " : "KALDI ") + (AgSaat.Ms / 1000).ToString("000 ") + bolum + ad + (ek == null ? "" : ": " + ek)); return ok; }
-    static async Task<bool> Bekle(Func<bool> f, int ms = 6000) { double son = AgSaat.Ms + ms; while (!f()) { if (AgSaat.Ms > son) return false; await Task.Yield(); } return true; }
-    static async Task Uyu(int ms) { double son = AgSaat.Ms + ms; while (AgSaat.Ms < son) await Task.Yield(); }
-    static string Skor(AgIstemci c) => c.Mac.Arena.Skor0 + "-" + c.Mac.Arena.Skor1;
-    static async Task<string> Kod(Task t) { try { await t; return "ok"; } catch (AgHata h) { return h.Kod; } }
-
-    static AgIstemci Yeni(IDepo kasa, string ad, int k = 0)
-    {
-        if (!AgAdres.Coz("ws://127.0.0.1:" + (k > 0 ? k.ToString() : kapi), true, out var a, out var n)) throw new Exception(n);
-        var c = new AgIstemci(a, kasa, new BellekDepo(), Environment.GetEnvironmentVariable("AG_GUNLUK") == "1" ? s => Console.WriteLine("   [" + ad + "] " + s) : (Action<string>)null);
-        c.Baglanti.Bilinmeyen += (t, m) => Console.WriteLine("   BİLİNMEYEN ileti [" + ad + "]: " + t);
-        c.Mac.Bilinmeyen += k => { Console.WriteLine("   BİLİNMEYEN maç iletisi [" + ad + "]: " + k); kal++; };
-        hepsi.Add(c);
-        return c;
-    }
     static int Node(params string[] a)
     {
         var p = new ProcessStartInfo("node") { WorkingDirectory = sunucu, RedirectStandardOutput = true, RedirectStandardError = true };
@@ -97,21 +29,7 @@ static class AgTesti
         return s.ExitCode;
     }
 
-    static int Main(string[] a)
-    {
-        kapi = a[0]; sunucu = a[1]; veri = a[2];
-        SynchronizationContext.SetSynchronizationContext(ana);
-        vekil = new Vekil(int.Parse(kapi));
-        var t = Hepsi(a[3], a.Length > 4 ? a[4] : "");
-        long kare = 0;
-        // bekçi: sınama 60 sn ilerlemezse nerede kaldığını yazar ve çıkar
-        new Thread(() => { int sn = 0, on = -1; long k0 = 0; while (true) { Thread.Sleep(1000); int n = gec + kal; if (n != on) { on = n; sn = 0; k0 = kare; continue; } if (++sn < 60) continue; Console.WriteLine($"TAKILDI: {bolum} 60 sn'dir ilerleme yok, bu sürede {kare - k0} kare; adım {adim}"); foreach (var o in oyuncular) Console.WriteLine($"   yer {o.Yer} hedef {o.Hedef} durum {o.C.Mac.Durum} bağlı {o.C.Baglanti.Bagli} olay {string.Join(",", o.Olay.Distinct())}"); Environment.Exit(3); } }) { IsBackground = true }.Start();
-        while (!t.IsCompleted) { foreach (var c in hepsi.ToArray()) c.Guncelle(); foreach (var o in oyuncular) o.Kare(); ana.Kos(); kare++; Thread.Sleep(8); }
-        if (t.IsFaulted) { kal++; Console.WriteLine("KALDI beklenmeyen hata: " + t.Exception.InnerException); }
-        foreach (var c in hepsi) c.Dispose();
-        Console.WriteLine($"SONUÇ: {gec} geçti, {kal} kaldı ({kare} kare)");
-        return kal == 0 ? 0 : 1;
-    }
+    static int Main(string[] a) => Kos(a, q => { vekil = new Vekil(int.Parse(kapi)); return Hepsi(q[3], q.Length > 4 ? q[4] : ""); }, 60);
 
     static async Task Hepsi(string ambarJson, string sec)
     {
@@ -283,15 +201,6 @@ static class AgTesti
         oA.Sonuc = null; A.Mac.Ayril(); D("ayrılınca sonuç geldi", await Bekle(() => oA.Sonuc != null, 5000), oA.Sonuc == null ? "yok" : $"yer {oA.Sonuc.Yer}, kaldırma {oB.Sonuc?.Kaldirma}, XP {oA.Sonuc.Xp}"); A.Mac.Birak(); B.Mac.Birak(); await Uyu(300);
     }
 
-    static Oyuncu Bagla(AgIstemci c)
-    {
-        var o = new Oyuncu { C = c, Silah = AgTablo.SilahNo("M1911") }; oyuncular.Add(o); var m = c.Mac; o.Can.Can = 100;
-        m.CantaKaynagi = () => new Dictionary<string, object> { ["med"] = 2, ["w"] = "M416" }; m.CanDegisti += x => o.Can = x; m.Isabet += x => { o.IsabetN++; o.SonIsabet = x.Hasar; }; m.Oldu += x => { if (x.Kisi == m.Ben) { o.Olum++; o.Can.Can = 0; } if (x.Olduren == m.Ben && x.Kisi != m.Ben) o.Oldurme++; }; m.YerDuzeltildi += v => { o.Olay.Add("yer"); o.Yer = v; };
-        m.ArenadaDogdum += x => { o.Dogum++; o.Yer = x.Konum; o.Yon = x.Yon; o.Can.Can = 100; }; m.ArenadaDogan += x => o.Olay.Add("dogan"); m.SonucGeldi += s => o.Sonuc = s; m.AtesEngellendi += b => o.Olay.Add("ates-engel");
-        m.Basladi += b => { o.Yer = b.Yerim; o.Hareketli = false; o.Sonuc = null; }; m.GeriDonuldu += b => { if (b.Donus != null) { o.Yer = b.Donus.Konum; o.Yon = b.Donus.Yon; if (b.Donus.KalanCan >= 0) o.Can.Can = b.Donus.KalanCan; } };
-        return o;
-    }
-    static async Task Dogdur(params Oyuncu[] L) { foreach (var o in L) { o.C.Mac.SahneHazir(); o.Hareketli = true; } await Uyu(300); }
     static async Task Yol(Oyuncu o, params Vector3[] p) { foreach (var v in p) await o.Yuru(new Vector3(v.x, o.Yer.y, v.z)); }
 
     /// <summary>B'nin ekranında A'nın oynatılması: her karede okunur, en büyük sıçrama ve gerçek yere uzaklık ölçülür.</summary>

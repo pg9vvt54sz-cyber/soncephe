@@ -157,7 +157,7 @@ namespace SonCephe.Web.Arayuz
         }
         public override Dugum Ciz()
         {
-            int g = Grup; string rk = "#" + Kademe.GrupRengi[g].ToString("x6"); var c = Css.Renk(rk); string Rk(float a) => $"rgba({c.r},{c.g},{c.b},{a.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)})"; float W = Y.En, H = Y.Boy, b = Math.Min(H * .52f, W * .6f), vm = Math.Min(W, H) / 100, cx = W / 2, cy = H * .38f; string Kar(float o) { int K(int v, int z) => (int)(v * o + z * (1 - o)); return $"rgb({K(c.r, 10)},{K(c.g, 13)},{K(c.b, 18)})"; }
+            int g = Grup; string rk = "#" + Kademe.GrupRengi[g].ToString("x6"); var c = Css.Renk(rk); float W = Y.En, H = Y.Boy, b = Math.Min(H * .52f, W * .6f), vm = Math.Min(W, H) / 100, cx = W / 2, cy = H * .38f; string Kar(float o) { int K(int v, int z) => (int)(v * o + z * (1 - o)); return $"rgb({K(c.r, 10)},{K(c.g, 13)},{K(c.b, 18)})"; }
             var k = Dugum.Sutun().Ortala().Dolu().Zemin($"radial-gradient(60% 80% at 50% 38%,{Kar(.22f)},#05070a)").Tikla(Atla, true).Ad("yukselme").Solar(git ? 0 : 1);
             if (faz >= 2) { float rr = Math.Max(W, H) * .85f; k.Ekle(new Dugum().Kare(rr * 2).Mutlak(cy - rr, float.NaN, float.NaN, cx - rr).Saydam(g > 6 ? .34f : .2f).Cizim((d, m, o) => Isinlar(m, rr, c)).Canlandir(Canli.Don, 30)); }
             float hb = 40 * vm; k.Ekle(new Dugum().Kare(hb).Mutlak(cy - hb / 2, float.NaN, float.NaN, cx - hb / 2).Kose(hb / 2).Kenar(3, rk).Solar(0).Ad("halka")); int n = g > 6 ? 26 : 14; parca = new Dugum[n]; for (int i = 0; i < n; i++) k.Ekle(parca[i] = new Dugum().Kare(5).Mutlak(cy - 2, float.NaN, float.NaN, cx - 2).Kose(2.5f).Zemin(rk).Solar(0));
