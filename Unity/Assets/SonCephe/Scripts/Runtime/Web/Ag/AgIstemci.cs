@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace SonCephe.Web.Ag
@@ -150,6 +151,15 @@ namespace SonCephe.Web.Ag
                 else Baglanti.Gunluk?.Invoke("profil: " + h.Message);
             }
             finally { kayitYolda = false; }
+        }
+
+        /// <summary>Akıcılık ölçümünü yollar ('olc', yanıtsız); bağlı değilken ölçüm atılır.</summary>
+        public bool OlcumYolla(Dictionary<string, object> alanlar)
+        {
+            if (!Baglanti.Bagli) return false;
+            var i = Ileti.Yeni("olc");
+            foreach (var a in alanlar) if (a.Value != null) i.Nesne(a.Key, a.Value);
+            return Baglanti.Gonder(i);
         }
 
         /// <summary>Uygulama öne geldi / arkaya gitti.</summary>
