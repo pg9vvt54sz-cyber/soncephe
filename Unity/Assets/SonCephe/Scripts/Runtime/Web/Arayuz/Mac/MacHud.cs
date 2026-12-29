@@ -58,7 +58,7 @@ namespace SonCephe.Web.Arayuz
             if (MacBitti) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
             if (id == "compass") return !(Obuste && D.havan.durbunde); if (ust) return true;
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
-            if (id == "bChute") return !Arena && (D.atlayis.ucakta && D.atlayis.atlayabilir || !Ucakta && Ucus && D.atlayis.acilabilir);
+            if (id == "bChute") return !Arena && !Ucakta && Ucus && D.atlayis.acilabilir;
             if (id == "joy") return !Ucakta && (!Aracta || Hava && Sofor) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
             if (id == "aGor") return Aracta && AracGorunumuVar; if (id == "bGoz") return !Havanda && !Aracta; if (id == "bElD") return !Aracta && !Havanda; if (id == "bAct") return EylemVar(true) != null; if (id == "bUse") return !Aracta && !Havanda && EylemVar(false) != null; if (id == "pick") return !Aracta && !Havanda && D.yakinda.Count > 0;
             if (Havanda) return id == "bFire"; bool tb = id[0] == 'b';
@@ -96,6 +96,7 @@ namespace SonCephe.Web.Arayuz
             if (D == null) return; Zaman += dt; KipBul(); Akis(dt); for (int i = 0; i < L.Count; i++) { var e = L[i]; if (e.Acik) e.Kare(dt); }
         }
         public T Ekran<T>() where T : HudEkrani { for (int i = 0; i < L.Count; i++) if (L[i] is T t) return t; return null; }
+        internal void HepsiniYenile() { for (int i = 0; i < L.Count; i++) if (L[i].Acik) L[i].Yenile(); }
         T Ekle<T>(T e) where T : HudEkrani { e.H = this; L.Add(e); return e; }
     }
 
@@ -105,6 +106,8 @@ namespace SonCephe.Web.Arayuz
         public MacHud H { get; internal set; }
         protected OyunDurumu D => H.D;
         public override bool Kaplar => false; public override Canli Giris => Canli.Yok;
+        /// <summary>Geri tuşu bu pencereyi kapatır.</summary>
+        public virtual bool GeriKapatir => true;
         public abstract void Kare(float dt);
         public override void Cizildi() { if (H != null && H.D != null) Kare(0); }
         public override void Geri() => H.GeriTusu();
@@ -119,7 +122,7 @@ namespace SonCephe.Web.Arayuz
     {
         readonly IArayuzCihaz c; public MacYerel(IArayuzCihaz cihaz) { c = cihaz; }
         public string Oku(string ad, string yoksa) => c.Oku("mac." + ad, yoksa); public void Yaz(string ad, string v) => c.Yaz("mac." + ad, v);
-        public bool HaritaDoner { get => Oku("rotMap", "0") == "1"; set => Yaz("rotMap", value ? "1" : "0"); }
+        public bool HaritaDoner => MacAyarlari.Acik("rotMap");
         public string Iyi { get => Oku("iyi", "bandaj"); set => Yaz("iyi", value); }
     }
 
