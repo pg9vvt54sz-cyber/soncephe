@@ -18,14 +18,17 @@ namespace SonCephe.EditorTools
     /// </summary>
     public static class OyunSahneKurulumu
     {
-        static readonly Color Koyu = new Color(.031f, .039f, .047f);
+        const string LobiPrefab = "Assets/SonCephe/Prefabs/Web/WebLobi.prefab"; static readonly Color Koyu = new Color(.031f, .039f, .047f);
 
         [WebKurulum(950, "Oyun sahneleri")]
         static void Kur(StringBuilder gunluk)
         {
             var S = SCOyunAyar.Sahneler;
             Sahne(S[0], () => { Kamera("AcilisKamerasi", Koyu); new GameObject("Uygulama").AddComponent<UygulamaAkisi>(); });
-            Sahne(S[1], () => { Kamera("LobiKamerasi", Koyu); });
+            Sahne(S[1], () =>
+            {   // 3B lobi, garaj ve önizlemeler: LobiKurulumu'nun (sıra 800) prefabı
+                var k = Kamera("LobiKamerasi", Koyu); var p = AssetDatabase.LoadAssetAtPath<GameObject>(LobiPrefab); if (p == null) throw new InvalidOperationException("lobi prefabı yok: " + LobiPrefab); var l = (GameObject)PrefabUtility.InstantiatePrefab(p); l.GetComponent<Web.Arayuz.Sahneler.LobiSahnesi>().kamera = k; SCSahneKayit.OrnekleriIsaretle(l);
+            });
             Sahne(S[2], () => { var m = new GameObject("Mac").AddComponent<MacSahnesi>(); var k = Kamera("OyunKamerasi", Koyu); k.transform.SetParent(m.transform, false); m.kamera = k; });
             Listele(); foreach (var y in S) if (!File.Exists(y)) throw new InvalidOperationException("sahne diske yazılamadı: " + y);
             gunluk.AppendLine("Oyun sahneleri: " + string.Join(", ", S.Select(Path.GetFileNameWithoutExtension)) + (SCOyunAyar.YeniAkis ? " (paket bunlarla açılır)" : " (paket eski Lobi ile açılır)"));
