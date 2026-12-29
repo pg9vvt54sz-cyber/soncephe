@@ -3,7 +3,7 @@
 import * as THREE from './lib/three.module.js';
 // three.js bütün gölgeleri tek derinlik malzemesiyle çizer; iskeletli, çoğaltılmış ve düz parçalar ardı ardına geldikçe malzemenin programını her seferinde yeniden arar (şehirde karede ~30 kez).
 // Her tür parça kendi derinlik malzemesini kullanır. Saydamlık kesimli (yaprak, tel) malzemeler eskisi gibi three.js'in kendi kopyasını alır.
-const DM = [0, 1, 2].map(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })), kesik = m => m.alphaTest > 0 || m.displacementMap;
+const DM = [0, 1, 2].map(() => new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking })), kesik = m => m.alphaTest > 0 && (m.map || m.alphaMap) || m.displacementMap;
 const derin = (S, sec) => Object.defineProperty(S.prototype, 'customDepthMaterial', { configurable: true, get() { const m = this.material; if (Array.isArray(m) ? m.some(kesik) : kesik(m)) return undefined; return sec(this); }, set(v) { Object.defineProperty(this, 'customDepthMaterial', { value: v, writable: true, configurable: true }); } });
 derin(THREE.SkinnedMesh, () => DM[0]); derin(THREE.InstancedMesh, o => o.instanceColor ? DM[2] : DM[1]);
 // İskelet verisi: bir karede görünen bütün karakterlerin kemikleri TEK dokuda (her karaktere bir satır) toplanır ve çizim başlamadan bir kez gönderilir.

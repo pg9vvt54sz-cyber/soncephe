@@ -1291,7 +1291,7 @@ async function startMatch() { const yerel = HARITALAR[haritaTemiz(settings.harit
   // gölgelendiriciler maç başlamadan hazırlanır; yoksa her yeni nesne ilk göründüğünde kısa bir donma olur
   yukYazi(''); ATES.isindir(1); VMA.isindir(1); const onN = [HAVUZ.sprite(flashTex, { add: true }), HAVUZ.sprite(smokeTex, {})]; for (const o of onN) if (o.isSprite) { o.scale.setScalar(.001); o.position.copy(player.pos); } /* ilk ateş ve ilk biniş takılmasın */
   try { updateSky(); await ARAC.isindir(async L => L.forEach(o => o && derleK(o))); const dG = new THREE.Group(), ekle = o => dG.add(o); dG.position.copy(player.pos); dG.scale.setScalar(.001);
-    if (!AR.acik) { DROPS.isindir(ekle); KIRMIZI.isindir(ekle); HUCUM.isindir(ekle); HAVAN.isindir(ekle); OBUS.isindir(ekle); if (dunyaAd === 'canakkale') SBOMBA.isindir({ add: ekle }); if (buyukH) SEHIR.isindir?.(ekle); ganIsindir(dG); if (B) await MC.isindir(ekle, dokuIsit); }
+    if (!AR.acik) { ARAC.iz.isindir(ekle); DROPS.isindir(ekle); KIRMIZI.isindir(ekle); HUCUM.isindir(ekle); HAVAN.isindir(ekle); OBUS.isindir(ekle); if (dunyaAd === 'canakkale') SBOMBA.isindir({ add: ekle }); if (buyukH) SEHIR.isindir?.(ekle, derleK); ganIsindir(dG); if (B) await MC.isindir(ekle, dokuIsit); }
     if (AR.acik) AR.isindir(ekle);
     const kE = AR.acik ? '' : DS.oldurenDesen(player.rig.ds, prof.weapon); SANDIK.isindir(kE, ekle); if (!AR.acik) EFEKT.hazirla([kE, DS.oldurenDesen(player.rig.ds, prof.weapon2)]); KOVAN.isindir(Object.values(CAP)); for (const n of ['Bicak', 'ElBombasi']) if (ASSETS[n]) ekle(normalized(n)); ekle(sisModel());
     for (const n in GUNS) if (ASSETS[n]) derleK(ASSETS[n].scene || ASSETS[n]); /* başkalarının elindeki silahlar: yalnız gölgelendirici, doku yüklenmez */

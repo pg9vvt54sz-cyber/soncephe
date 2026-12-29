@@ -20921,6 +20921,9 @@ function WebGLPrograms( renderer, cubemaps, cubeuvmaps, extensions, capabilities
 
 		};
 
+		// SON CEPHE (151): derinlik gölgelendiricisi ışık okumaz; ışık sayısı değişti diye aynı program yeniden derlenmez
+		if ( material.isMeshDepthMaterial ) parameters.numDirLights = parameters.numPointLights = parameters.numSpotLights = parameters.numSpotLightMaps = parameters.numRectAreaLights = parameters.numHemiLights = parameters.numDirLightShadows = parameters.numPointLightShadows = parameters.numSpotLightShadows = parameters.numSpotLightShadowsWithMaps = parameters.numLightProbes = 0;
+
 		return parameters;
 
 	}
@@ -22560,7 +22563,12 @@ function WebGLShadowMap( _renderer, _objects, _capabilities ) {
 		result.map = material.map;
 
 		// SON CEPHE (151): dokunun gölgeye etkisi yalnız kesimle (alphaTest) olur. Kesimsiz malzemede doku boşuna bağlanıp okunuyor ve ortak gölge malzemesi çizim sırasına göre yeni program istiyordu
-		if ( result.isMeshDepthMaterial === true && ! ( material.alphaTest > 0 ) ) result.map = result.alphaMap = null;
+		if ( result.isMeshDepthMaterial === true ) {
+
+			if ( ! ( material.alphaTest > 0 ) ) result.map = result.alphaMap = null;
+			else if ( ! material.map && ! material.alphaMap ) result.alphaTest = 0; // dokusuz kesim hiçbir noktayı elemez (saydamlık hep 1)
+
+		}
 
 		result.clipShadows = material.clipShadows;
 		result.clippingPlanes = material.clippingPlanes;
