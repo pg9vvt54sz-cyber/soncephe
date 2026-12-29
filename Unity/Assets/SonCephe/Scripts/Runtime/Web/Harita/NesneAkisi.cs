@@ -15,18 +15,20 @@ namespace SonCephe.Web.Harita
     internal sealed class NesneAkisi
     {
         sealed class Kademe { internal float D0, D1; internal bool Golge, YalnizGolge; internal int[] AgNo; internal Mesh[] Ag; internal Material[] M; internal int[] Sec = Array.Empty<int>(); internal int N; internal readonly List<int> Kos = new List<int>(); internal OrnekListesi L; }
-        sealed class Grup { internal string Ad; internal int Olc, N0, N, H0, Hn; internal float Yari, Hx, Hz, Hava, Enuz, R, HavaPay; internal bool Uygun; internal Kademe[] K; }
+        sealed class Grup { internal string Ad; internal int Olc, N0, N, H0, Hn; internal float Yari, Hx, Hz, Hava, Enuz, R, HavaPay; internal bool Uygun; internal Kademe[] K; internal float[] Don; }
         readonly List<Grup> _g = new List<Grup>(); readonly HaritaMalzemeleri _m; Matrix4x4[] _x; Vector4[] _renk; Vector3[] _yer; float[] _s; int[] _h; Vector4[] _hk; Mesh[] _aglar; AgPaketi _ap; int _kurulan; bool _bitti; readonly int _katman; bool _degisti;
         const int Kos3 = 3; const float GolgePay = 14f;
         internal NesneAkisi(HaritaMalzemeleri m, int katman) { _m = m; _katman = katman; }
         /// <summary>Ağların hepsi ekran kartında.</summary>
         internal bool Hazir => _aglar != null && _kurulan >= _aglar.Length;
 
+        /// <summary>Paketin yanındaki hücre listesi (Karayel Adası'nın evleri).</summary>
+        internal Vector2Int[] Hucreler = Array.Empty<Vector2Int>();
         internal async Task Yukle(string adres)
         {
             var t = await Icerik.Al<TextAsset>(adres); if (t == null || _bitti) return; var b = t.bytes; Icerik.Birak<TextAsset>(adres);
             var p = await Task.Run(() => { var q = new HaritaPaketi(b); Coz(q); _ap = new AgPaketi(q); return q; }); if (_bitti) return;
-            var ml = p.L("mal"); var M = new Material[ml.Count]; for (int i = 0; i < M.Length; i++) { M[i] = _m.Al(SCJson.S(ml[i])); if (M[i] == null) Debug.LogError("[SonCephe] harita malzemesi yok: " + ml[i]); }
+            var hc = SCJson.Get(p.Bilgi, "hucre"); if (hc != null) { var hl = SCJson.L(hc); Hucreler = new Vector2Int[hl.Count]; for (int i = 0; i < hl.Count; i++) { var h = SCJson.L(hl[i]); Hucreler[i] = new Vector2Int(SCJson.I(h[0]), SCJson.I(h[1])); } } var ml = p.L("mal"); var M = new Material[ml.Count]; for (int i = 0; i < M.Length; i++) { M[i] = _m.Al(SCJson.S(ml[i])); if (M[i] == null) Debug.LogError("[SonCephe] harita malzemesi yok: " + ml[i]); }
             foreach (var o in p.L("grup")) _g.Add(GrupOku(SCJson.O(o), M)); _aglar = new Mesh[_ap.Aglar.Count]; KareYonetici.Ekle(new Kurucu { S = this }, IsOnceligi.Yuksek);
         }
         sealed class Kurucu : IKareIsi { internal NesneAkisi S; public bool Adim() { if (S._bitti || S._ap == null) return true; if (S._kurulan < S._aglar.Length) { int i = S._kurulan; S._aglar[i] = S._ap.Olustur(S._ap.Aglar[i]); S._kurulan++; if (S._kurulan < S._aglar.Length) return false; } S._ap = null; foreach (var g in S._g) foreach (var k in g.K) for (int i = 0; i < k.Ag.Length; i++) k.Ag[i] = S._aglar[k.AgNo[i]]; S._degisti = true; return true; } }
@@ -34,7 +36,7 @@ namespace SonCephe.Web.Harita
         static Grup GrupOku(Dictionary<string, object> o, Material[] M)
         {
             float F(string k, float y = 0) { var v = SCJson.Get(o, k); return v == null ? y : SCJson.F(v); }
-            var kl = SCJson.L(o["K"]); var g = new Grup { Ad = SCJson.S(o["ad"]), Olc = (int)F("olc"), N0 = (int)F("n0"), N = (int)F("n"), H0 = (int)F("h0"), Hn = (int)F("hn"), Yari = F("yari"), Hx = F("hx"), Hz = F("hz"), Hava = F("hava", 1e6f), HavaPay = F("hp", 6), Enuz = F("enuz", 1e6f), R = F("r"), K = new Kademe[kl.Count] };
+            var kl = SCJson.L(o["K"]); var g = new Grup { Ad = SCJson.S(o["ad"]), Olc = (int)F("olc"), N0 = (int)F("n0"), N = (int)F("n"), H0 = (int)F("h0"), Hn = (int)F("hn"), Yari = F("yari"), Hx = F("hx"), Hz = F("hz"), Hava = F("hava", 1e6f), HavaPay = F("hp", 6), Enuz = F("enuz", 1e6f), R = F("r"), K = new Kademe[kl.Count] }; var dn = SCJson.Get(o, "don"); if (dn != null) g.Don = Array.ConvertAll(HaritaPaketi.Dizi(dn), v => (float)v);
             for (int i = 0; i < g.K.Length; i++) { var l = SCJson.L(kl[i]); var pr = SCJson.L(l[3]); var k = g.K[i] = new Kademe { D0 = SCJson.F(l[0]), D1 = SCJson.F(l[1]), Golge = SCJson.I(l[2]) > 0, YalnizGolge = SCJson.I(l[2]) == 2, AgNo = new int[pr.Count], Ag = new Mesh[pr.Count], M = new Material[pr.Count] }; for (int j = 0; j < pr.Count; j++) { var q = SCJson.L(pr[j]); k.AgNo[j] = SCJson.I(q[0]); k.M[j] = M[SCJson.I(q[1])]; } }
             return g;
         }
@@ -79,9 +81,9 @@ namespace SonCephe.Web.Harita
             foreach (var g in _g) if (g.Uygun) foreach (var k in g.K)
                     {
                         if (k.N == 0) { if (k.L != null && yeni) k.L.Sifirla(); continue; } if (k.L == null || k.L.EnCok < k.N) { k.L = new OrnekListesi(null, null, Mathf.Min(g.N, Mathf.Max(32, k.N * 3 / 2))); yeni = true; }
-                        if (yeni)
+                        if (yeni || g.Don != null)
                         {
-                            k.L.Sifirla(); float pay = k.Golge ? GolgePay : 0; for (int c = 0; c < k.Kos.Count; c += Kos3) { int h = k.Kos[c]; var o = _hk[h]; float hr = o.w + g.R * _hs[h]; int s = f.Kure(o.x, o.y, o.z, hr + pay); if (s == 0) continue; for (int j = k.Kos[c + 1]; j < k.Kos[c + 2]; j++) { int i = k.Sec[j]; if (s == 1) { var y = _yer[i]; if (f.Kure(y.x, y.y, y.z, g.R * _s[i] + pay) == 0) continue; } k.L.Ekle(_x[i], _renk[i]); } }
+                            k.L.Sifirla(); float pay = k.Golge ? GolgePay : 0; for (int c = 0; c < k.Kos.Count; c += Kos3) { int h = k.Kos[c]; var o = _hk[h]; float hr = o.w + g.R * _hs[h]; int s = f.Kure(o.x, o.y, o.z, hr + pay); if (s == 0) continue; for (int j = k.Kos[c + 1]; j < k.Kos[c + 2]; j++) { int i = k.Sec[j]; if (s == 1) { var y = _yer[i]; if (f.Kure(y.x, y.y, y.z, g.R * _s[i] + pay) == 0) continue; } k.L.Ekle(g.Don == null ? _x[i] : _x[i] * Matrix4x4.TRS(new Vector3(0, g.Don[0], g.Don[1]), Quaternion.Euler(0, 0, -(Time.time * g.Don[2] + -_yer[i].x % 7f) * Mathf.Rad2Deg), Vector3.one), _renk[i]); } }
                         }
                         for (int j = 0; j < k.Ag.Length; j++) k.L.Ciz(f.Sinir, _katman, k.Ag[j], k.M[j], k.YalnizGolge ? ShadowCastingMode.ShadowsOnly : k.Golge ? ShadowCastingMode.On : ShadowCastingMode.Off, !k.YalnizGolge);
                     }

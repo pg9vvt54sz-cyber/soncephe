@@ -11,6 +11,9 @@ namespace SonCephe.Web.Harita
         public static int Sag(int h, int n) => (int)((uint)h >> n);
         public static double Kis(double v, double a, double b) => v < a ? a : v > b ? b : v;
 
+        /// <summary>maki56.js'in kendi karması: arazi.js'inkinden son iki adımı eksiktir.</summary>
+        public static double KarMaki(int i, int j, int t) { unchecked { int h = i * 374761393 ^ j * 668265263 ^ t * 1274126177; h = (h ^ Sag(h, 13)) * 1103515245; h ^= Sag(h, 16); return (uint)h / 4294967296.0; } }
+
         public static double Kar(double x, double z, double s)
         {
             unchecked

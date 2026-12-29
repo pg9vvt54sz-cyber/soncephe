@@ -20,28 +20,15 @@ namespace SonCephe.Web.Harita
         internal async Task Yukle(string adres, HaritaMalzemeleri m)
         {
             var t = await Icerik.Al<TextAsset>(adres); if (t == null || _bitti) return; var b = t.bytes; Icerik.Birak<TextAsset>(adres);
-            var ap = await Task.Run(() => { var p = new HaritaPaketi(b); _c = p.F4("cali"); _cb = p.I4("cb"); _om = p.U1("om"); _ob = new int[On * On + 1]; for (int j = 0, o = 0; j < On; j++) for (int i = 0; i < On; i++) { _ob[j * On + i] = o; o += OtSayi(i, j, out _); _ob[j * On + i + 1] = o; } return new AgPaketi(p); }); if (_bitti) return;
+            var ap = await Task.Run(() => { var p = new HaritaPaketi(b); _c = p.F4("cali"); _cb = p.I4("cb"); _om = p.U1("om"); _ob = new int[On * On + 1]; for (int j = 0, o = 0; j < On; j++) for (int i = 0; i < On; i++) { _ob[j * On + i] = o; o += OtUretici.OtSayi(i, j, out _); _ob[j * On + i + 1] = o; } return new AgPaketi(p); }); if (_bitti) return;
             for (int i = 0; i < 4; i++) { _ag[i] = ap.Al("yesil" + i); var k = m.Al(i == 3 ? "ot" : "cali"); _m[i] = new Material(k) { name = k.name + i, hideFlags = HideFlags.DontSave }; int n = Say[i] * 2; _l[i] = new OrnekListesi(_ag[i], _m[i], n); _x[i] = new Matrix4x4[n]; _r[i] = new Vector4[n]; }
             _hazir = true;
         }
 
-        internal static double Gur(double x, double y, int s) { double i = Math.Floor(x), j = Math.Floor(y), a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return (WebSayi.Kar(i, j, s) * (1 - u) + WebSayi.Kar(i + 1, j, s) * u) * (1 - v) + (WebSayi.Kar(i, j + 1, s) * (1 - u) + WebSayi.Kar(i + 1, j + 1, s) * u) * v; }
-        /// <summary>8 m'lik hücredeki ot adayı sayısı ve kuruluk (maki56.js otlar).</summary>
-        internal static int OtSayi(int i, int j, out double ku) { double k = Gur(i / 7.1, j / 7.1, 571) * .55 + Gur(i / 2.3, j / 2.3, 572) * .45; ku = .74 + Gur(i / 11.0 + 3, j / 11.0, 574) * .3; return k > .6 ? 21 : k > .52 ? 13 : k > .42 ? 6 : (int)(WebSayi.Kar(i, j, 573) * 4); }
-        /// <summary>Aday otlar: x, z, en, boy, yön, kuruluk (web). var: elenmemiş mi.</summary>
-        internal static void OtUret(int i, int j, int bas, byte[] om, List<double> o)
-        {
-            double x0 = i * 8 - Y, z0 = j * 8 - Y, mx = 0, mz = 0; int n = OtSayi(i, j, out double ku);
-            for (int m = 0; m < n; m++)
-            {
-                double r(int q) => WebSayi.Kar(i * 5 + m, j * 3 + q, 575); if (m % 3 == 0) { mx = r(1) * 8; mz = r(2) * 8; } if ((om[(bas + m) >> 3] >> ((bas + m) & 7) & 1) == 0) continue;
-                double x = x0 + (m % 3 != 0 ? mx + (r(3) - .5) * 3.6 : mx), z = z0 + (m % 3 != 0 ? mz + (r(4) - .5) * 3.6 : mz), s = .8 + r(5) * .9; o.Add(x); o.Add(z); o.Add(s); o.Add(s * (.8 + r(6) * .5)); o.Add(r(7) * 6.283); o.Add(Math.Min(1, Math.Max(0, ku * 1.5 - .3 + (r(9) - .5) * .4)));
-            }
-        }
         readonly List<double> _t = new List<double>(256);
         float[] Otlar(int i, int j)
         {
-            _t.Clear(); OtUret(i, j, _ob[j * On + i], _om, _t); int n = _t.Count / 6; var o = new float[n * 7]; for (int k = 0; k < n; k++) { for (int q = 0; q < 6; q++) o[k * 7 + q] = (float)_t[k * 6 + q]; o[k * 7 + 6] = (float)_a.Al(_t[k * 6], _t[k * 6 + 1]); } return o;
+            _t.Clear(); OtUretici.OtUret(i, j, _ob[j * On + i], _om, _t); int n = _t.Count / 6; var o = new float[n * 7]; for (int k = 0; k < n; k++) { for (int q = 0; q < 6; q++) o[k * 7 + q] = (float)_t[k * 6 + q]; o[k * 7 + 6] = (float)_a.Al(_t[k * 6], _t[k * 6 + 1]); } return o;
         }
 
         void Koy(int k, float x, float y, float z, float yaw, float en, float boy, float tur, float kuru, float ton) { int i = _n[k]; if (i >= _x[k].Length) return; _n[k]++; _x[k][i] = Matrix4x4.TRS(new Vector3(-x, y, z), Quaternion.Euler(0, -yaw * Mathf.Rad2Deg, 0), new Vector3(en, boy, en)); _r[k][i] = new Vector4(tur, kuru, ton, 0); }

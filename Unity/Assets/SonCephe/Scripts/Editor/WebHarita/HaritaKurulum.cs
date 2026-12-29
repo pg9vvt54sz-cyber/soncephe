@@ -32,6 +32,7 @@ namespace SonCephe.EditorTools
             }
         }
 
+        static readonly string[] Gecisler = { "ShadowCaster", "DepthOnly", "DepthNormals" };
         static Material Malzeme(string ad, Dictionary<string, object> o)
         {
             string g = SCJson.S(SCJson.Get(o, "g")), yol = Mal + ad + ".mat"; var sh = AssetDatabase.LoadAssetAtPath<Shader>(SCPaths.Root + "/Art/Shaders/Harita/SC_" + g + ".shader");
@@ -41,6 +42,7 @@ namespace SonCephe.EditorTools
             foreach (var kv in SCJson.O(SCJson.Get(o, "sayi")) ?? new Dictionary<string, object>()) m.SetFloat(kv.Key, SCJson.F(kv.Value));
             foreach (string k in new[] { "renk", "vek" }) foreach (var kv in SCJson.O(SCJson.Get(o, k)) ?? new Dictionary<string, object>()) { var d = HaritaPaketi.Dizi(kv.Value); var c = new Vector4((float)d[0], (float)d[1], (float)d[2], d.Length > 3 ? (float)d[3] : 1f); if (k == "renk") { Color q = c; m.SetColor(kv.Key, q.gamma); } else m.SetVector(kv.Key, c); } // renkler dosyada doğrusal
             foreach (var kv in SCJson.O(SCJson.Get(o, "doku")) ?? new Dictionary<string, object>()) m.SetTexture(kv.Key, Doku(SCJson.S(kv.Value), ad));
+            foreach (string p in Gecisler) m.SetShaderPassEnabled(p, true); foreach (var p in SCJson.L(SCJson.Get(o, "gecisKapali"))) m.SetShaderPassEnabled(SCJson.S(p), false);
             if (SCJson.Get(o, "sira") != null) m.renderQueue = SCJson.I(SCJson.Get(o, "sira")); EditorUtility.SetDirty(m); return m;
         }
         static Texture Doku(string ad, string kim)

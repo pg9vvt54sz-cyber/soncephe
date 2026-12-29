@@ -97,6 +97,70 @@
     "Veri/harita_canakkale_t8.bytes",
     "Veri/harita_canakkale_t9.bytes"
    ]
+  },
+  "canakkale_nesne": {
+   "o": "13e7a35a7e19ccbb",
+   "c": [
+    "Dokular/02580993c04652e7_Veri.png",
+    "Dokular/08f6af58e1acc42a_Normal.jpg",
+    "Dokular/12aea7850f0eaf6d_Renk.jpg",
+    "Dokular/1f8bb78ca14c1953_Renk.png",
+    "Dokular/2177cc51934dc0ae_Renk.jpg",
+    "Dokular/224f9c8513083075_Renk.jpg",
+    "Dokular/29a2b349646f53d4_Renk.jpg",
+    "Dokular/2adf220b00fb5301_Renk.jpg",
+    "Dokular/2b292f9498d3cb38_Dizi14.png",
+    "Dokular/313e4df30ac6547c_Renk.jpg",
+    "Dokular/3a7d9e67cc9d6518_Veri.png",
+    "Dokular/3c037d69e4089e87_Normal.jpg",
+    "Dokular/4350ebbf10c574ff_Normal.jpg",
+    "Dokular/44901e81e3376277_Renk.png",
+    "Dokular/52780c42b6d00d6d_Renk.jpg",
+    "Dokular/5a12c78f4d280b1d_Renk.jpg",
+    "Dokular/5c1717bc7467bf28_Normal.jpg",
+    "Dokular/63d4d8d0d14fc3e0_Renk.jpg",
+    "Dokular/677e99050ee3a1e8_Renk.jpg",
+    "Dokular/6ac5ef458db69a6d_Normal.jpg",
+    "Dokular/7303f998dae064c1_Renk.png",
+    "Dokular/91eb9e317903f9a1_Veri.png",
+    "Dokular/91fdd4277940525d_Renk.png",
+    "Dokular/92dd59b709a892db_Veri.png",
+    "Dokular/98ab8a9e7fc1594f_Veri.png",
+    "Dokular/98f7c799d10bfec5_Renk.png",
+    "Dokular/aac53f9d305d859a_Renk.jpg",
+    "Dokular/adbe6b77e23feb1d_Renk.jpg",
+    "Dokular/b17f6047d3b5b95c_Renk.jpg",
+    "Dokular/bb023547d2ab4ccf_Renk.jpg",
+    "Dokular/be305d44bf2859fb_Renk.jpg",
+    "Dokular/d19c4e48c4c32698_Normal.jpg",
+    "Dokular/d3225458b88b5c3f_Renk.jpg",
+    "Dokular/d475fe2b4f42b6c7_Renk.png",
+    "Dokular/e5785c8a196f421f_Renk.jpg",
+    "Dokular/ee0dad3bcc2dee1d_Renk.png",
+    "Dokular/f1348121df5ecdfc_Renk.jpg",
+    "Dokular/fad475933314253c_Renk.png",
+    "Dokular/fe40bda8db23d151_Renk.jpg",
+    "Dokular/ff39a438ef05f7ee_Renk.png",
+    "Dokular/ffc5cfe337fb24ff_Renk.jpg",
+    "Harita/Model/havan.glb",
+    "Harita/Model/havan_mermi.glb",
+    "Harita/Model/havan_uzak.glb",
+    "Harita/Model/obus.glb",
+    "Harita/Model/obus_kasa.glb",
+    "Harita/Model/obus_kasa_uzak.glb",
+    "Harita/Model/obus_mermi.glb",
+    "Harita/Model/obus_uzak.glb",
+    "Veri/harita_canakkale_bitki.bytes",
+    "Veri/harita_canakkale_nesne.bytes",
+    "Veri/harita_canakkale_yangin.bytes",
+    "Veri/harita_malzeme_canakkale.json"
+   ]
+  },
+  "canakkale_mini": {
+   "o": "f71c6975cafe23d8",
+   "c": [
+    "Harita/mini_canakkale.jpg"
+   ]
   }
  }
 }

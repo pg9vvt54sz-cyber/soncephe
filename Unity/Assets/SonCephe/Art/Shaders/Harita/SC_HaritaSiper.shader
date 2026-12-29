@@ -6,12 +6,16 @@ Shader "SonCephe/HaritaSiper"
     {
         [NoScaleOffset] _Kit("Atlas", 2D) = "gray" {} [NoScaleOffset][Normal] _KitN("Atlas normali", 2D) = "bump" {} [NoScaleOffset] _Kt("Siper toprağı", 2D) = "gray" {} [NoScaleOffset][Normal] _KtN("Toprak normali", 2D) = "bump" {} [NoScaleOffset] _Met("Metal", 2D) = "gray" {} [NoScaleOffset] _Top("Kahverengi toprak", 2D) = "gray" {} [NoScaleOffset] _Okr("Okra toprak", 2D) = "gray" {}
         [NoScaleOffset] _B1("", 2D) = "gray" {} [NoScaleOffset] _B2("", 2D) = "gray" {} [NoScaleOffset] _B3("", 2D) = "gray" {} [NoScaleOffset] _Kir("", 2D) = "gray" {} [NoScaleOffset] _Mac("", 2D) = "black" {} [NoScaleOffset] _Hav("", 2D) = "gray" {}
-        _En("Harita boyu", Float) = 2048 _Cull("", Float) = 2 _KayF("Derinlik eğimi", Float) = 0 _KayU("Derinlik birimi", Float) = 0
+        _En("Harita boyu", Float) = 2000 _Cull("", Float) = 2 _KayF("Derinlik eğimi", Float) = 0 _KayU("Derinlik birimi", Float) = 0
     }
     HLSLINCLUDE
     #pragma target 3.5
-    #include "Assets/SonCephe/Art/Shaders/Harita/SCHarita.hlsl"
+    #pragma multi_compile_instancing
+    #pragma instancing_options assumeuniformscaling nolightprobe nolightmap
+    #ifndef INSTANCING_ON
     #define _OrnekRenk float4(1, 1, 1, 1)
+    #endif
+    #include "Assets/SonCephe/Art/Shaders/Harita/SCHarita.hlsl"
     TEXTURE2D(_Kit); SAMPLER(sampler_Kit); TEXTURE2D(_KitN); TEXTURE2D(_Kt); SAMPLER(sampler_Kt); TEXTURE2D(_KtN); TEXTURE2D(_Met); TEXTURE2D(_Top); TEXTURE2D(_Okr);
     CBUFFER_START(UnityPerMaterial)
         float _En;

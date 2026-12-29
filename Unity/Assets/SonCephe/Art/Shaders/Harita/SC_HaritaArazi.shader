@@ -4,7 +4,7 @@ Shader "SonCephe/HaritaArazi"
     Properties
     {
         [NoScaleOffset] _B1("Hazır renk (karekök) + kaya payı", 2D) = "gray" {} [NoScaleOffset] _B2("n1, n2, kayalık yama, ton", 2D) = "gray" {} [NoScaleOffset] _B3("Üç toprağın ayrıntısı + yükseklik", 2D) = "gray" {} [NoScaleOffset] _Kir("Kireçtaşı", 2D) = "gray" {} [NoScaleOffset] _Mac("Kazılmış toprak (R)", 2D) = "black" {} [NoScaleOffset] _Hav("Kuşbakışı", 2D) = "gray" {}
-        _En("Harita boyu", Float) = 2048 _Cull("", Float) = 2
+        _En("Harita boyu", Float) = 2000 _Cull("", Float) = 2
     }
     HLSLINCLUDE
     #pragma target 3.5
