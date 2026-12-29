@@ -39,8 +39,30 @@ static class SavasTesti
     static int Main(string[] a)
     {
         var w = O(SCJson.Parse(File.ReadAllText(a[0]))); SilahVeri.Kur(File.ReadAllText(Path.Combine(a[1], "silahlar.json"))); EsyaVeri.Kur(File.ReadAllText(Path.Combine(a[1], "esyalar.json")), File.ReadAllText(Path.Combine(a[1], "esya_yer.json")));
-        Yagma(w); Isabet(w); Bomba(w); Tepme(w); Canta(w); Atis(w); Diger(w); Kurallar();
+        Yagma(w); Isabet(w); Bomba(w); Tepme(w); Canta(w); Atis(w); Diger(w); Efektler(w, a[1]); Kurallar();
         Console.WriteLine(s_Kotu == 0 ? "SAVAŞ: hepsi geçti" : "SAVAŞ: " + s_Kotu + " bölüm KALDI"); return s_Kotu == 0 ? 0 : 1;
+    }
+
+    sealed class Toplayan : IEfektYazici
+    {
+        public int n; public double[] t = new double[13]; public System.Text.StringBuilder g = new System.Text.StringBuilder();
+        public void Yaz(in EfektParcasi o) { n++; double[] v = { o.x, o.y, o.z, o.s, o.e, o.u, o.r, o.a, o.k, o.m, o.q, o.c }; for (int i = 0; i < 12; i++) t[i] += v[i] * n; t[12] += o.on ? 1 : 0; g.Append(o.goz).Append(' '); }
+        public double Fark(object w) { var l = L(w); if (n != (int)D(l[0]) || g.ToString() != (string)l[2]) return 9; var q = L(l[1]); double e = 0; for (int i = 0; i < 13; i++) e = Math.Max(e, Math.Abs(t[i] - D(q[i])) / Math.Max(1, Math.Abs(t[i]))); return e; }
+    }
+    static void Efektler(Dictionary<string, object> w, string veri)
+    {
+        DesenVeri.Kur(File.ReadAllText(Path.Combine(veri, "desenler.json")), File.ReadAllText(Path.Combine(veri, "desen_sinir.json"))); int n = 0; double en = 0; string yer = "";
+        foreach (var o in L(w["efekt"]))
+        {
+            var q = L(o); var E = DesenVeri.Efekt((string)q[0]); if (E == null) continue; /* oyundan kalkan araç */ double t = D(q[1]); Toplayan a = new Toplayan(), b = new Toplayan(), c = new Toplayan(); n++;
+            EfektHareketi.Kare(E, t, a); EfektHareketi.Kare(E, t, b, .3); EfektHareketi.Isabet(E, t, c); double f = Math.Max(Math.Max(a.Fark(q[2]), b.Fark(q[3])), Math.Max(c.Fark(q[4]), Math.Abs(EfektHareketi.SureBul(E.id) - D(q[5])))); if (f > en) { en = f; yer = E.id + " " + t + " " + E.hareket + "/" + E.amblemHareket; }
+        }
+        Sonuc("desen efekti (öldürme, uzak, isabet)", n, en, 1e-6, yer); n = 0; en = 0;
+        double Kel(Kelebek k, List<object> P, List<object> S, int i) { double[] v = { k.x, k.y, k.z, k.boy, k.yon, k.evre, k.hiz, k.a }; double f = 0; if (k.a < .01) return Math.Abs(D(S[i * 4 + 3]) - k.a); for (int j = 0; j < 8; j++) f = Math.Max(f, Math.Abs(v[j] - D((j < 4 ? P : S)[i * 4 + j % 4]))); return f; }
+        foreach (var o in L(w["kelebek"])) { var q = L(o); for (int i = 0; i < KelebekHareketi.SahneSayisi; i++) { n++; en = Math.Max(en, Kel(KelebekHareketi.Sahne(i, D(q[0])), L(q[1]), L(q[2]), i)); } }
+        Sonuc("kelebek öldürme sahnesi", n, en, 1e-5); n = 0; en = 0;
+        foreach (var o in L(w["halka"])) { var q = L(o); for (int i = 0; i < 9; i++) { n++; en = Math.Max(en, Kel(KelebekHareketi.Halka(i, D(q[0]), .52, 1.02, .034), L(q[1]), L(q[2]), i)); } }
+        Sonuc("kelebek halkası", n, en, 1e-5);
     }
 
     static void Yagma(Dictionary<string, object> w)

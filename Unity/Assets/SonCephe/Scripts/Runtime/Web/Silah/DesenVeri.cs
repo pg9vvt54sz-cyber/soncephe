@@ -20,7 +20,7 @@ namespace SonCephe.Web.Silah
     public sealed class BicakBilgi { public string id, ad, hak, harf; public int nadir, rp; public string Model => "Silah/Bicak_" + id; }
 
     /// <summary>Öldürme ve isabet efekti (efekt50veri.js). parca/amblem adları Veri/efekt_atlas.json'daki gözlerdir.</summary>
-    public sealed class EfektBilgi { public string id, ad, amblem, parca, hareket, amblemHareket, yer, isabetParca, isabetHareket, kutu, kutuHareket; public Color[] renk; }
+    public sealed class EfektBilgi { public string id, ad, amblem, parca, hareket, amblemHareket, yer, isabetParca, isabetHareket, kutu, kutuHareket; public Color[] renk; string _yg; public string YerGoz => _yg ??= "." + yer; }
 
     /// <summary>
     /// Desen kataloğu (Veri/desenler.json, Veri/desen_sinir.json) ve 23 harflik desen kodunun çözümü (desen.js dsId).
