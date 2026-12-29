@@ -170,20 +170,20 @@ Kaynak: `game` `config` `kapi` `net-vps` `ws-isci` `ara` `mac` `takim` `takip` `
 - [~] Pusula, yuvarlak mini harita, ses yönleri, işaretler; [~] sağ yarıda büyük harita (A6).
 - [~] Takım kartları (4 renk), "Düşman" işareti ve metre yazısı (A6).
 - [~] Maç içi mesaj, lobi yazışması (Global, özel), engelleme (A6).
-- [~] Lobi: karakter, takım, harita kartı, BAŞLAT; [ ] isim kutuları, HAZIR OL, Fatih girişi, sürüklenen indirme düğmesi (A6).
-- [ ] Harita sayfası, özel oda (numara, şifre, yer seçme, devretme) (A6).
-- [ ] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).
-- [ ] Profil garajı: üç araç, dört silah, karakter; beğeni ve hediye, maç geçmişi, istatistik, bayrak seçimi (A6).
-- [ ] Rütbe (A6): Bronz'dan Fatih'e, sezon, sıralama, çerçeveler, 3B rozet, rütbe yükselme sahnesi.
-- [ ] **RP sistemi** (A3 bağlantı, A6 ekran), Sezon 01 "Pembe Kraliçe": 100 seviye, RP'yi açma 660 UC, günlük, haftalık ve sezon görevleri, kalan süre, geçmiş sezonlar, 3B önizleme, kutlama. Sezon rütbe sezonuyla aynı gün 03.00'te biter. İleti biçimi: `RP_SUNUCU.md`.
-- [ ] **UC ile seviye atlama** (A3, A6), yeni; web'de **yok**, yalnız Unity'de olacak: seviye başına 50 UC, 1, 5, 10 ya da istenen sayıda, haftaları beklemeden 100'e kadar.
+- [~] Lobi: karakter, takım, harita kartı, BAŞLAT; [~] isim kutuları, HAZIR OL, Fatih girişi, sürüklenen indirme düğmesi (A6).
+- [~] Harita sayfası, özel oda (numara, şifre, yer seçme, devretme) (A6).
+- [~] Arkadaşlar, En Son, davet, bildirim; Klan: kurma, istek, yetki, sohbet, sıralama, seviye (A6).
+- [~] Profil garajı: üç araç, dört silah, karakter; beğeni ve hediye, maç geçmişi, istatistik, bayrak seçimi (A6).
+- [~] Rütbe (A6): Bronz'dan Fatih'e, sezon, sıralama, çerçeveler, 3B rozet, rütbe yükselme sahnesi.
+- [~] **RP sistemi** (A3 bağlantı, A6 ekran), Sezon 01 "Pembe Kraliçe": 100 seviye, RP'yi açma 660 UC, günlük, haftalık ve sezon görevleri, kalan süre, geçmiş sezonlar, 3B önizleme, kutlama. Sezon rütbe sezonuyla aynı gün 03.00'te biter. İleti biçimi: `RP_SUNUCU.md`.
+- [~] **UC ile seviye atlama** (A3, A6), yeni; web'de **yok**, yalnız Unity'de olacak: seviye başına 50 UC, 1, 5, 10 ya da istenen sayıda, haftaları beklemeden 100'e kadar.
   - Sunucu: hazır ve test edildi, yalnız `unity-migration` dalında (`sunucu/rp.js`, `seviyeSatin`). Canlı sunucuda yok.
   - Unity'de yapılacak: RP ekranında "Seviye al" düğmesi; adet seçimi (1, 5, 10, 100'e kadar), toplam fiyat, bakiye ve açılacak ödüllerin görüldüğü onay penceresi; UC yetmezse UC sayfasına geçiş; seviye atlama kutlaması. RP'yi açmamış oyuncuya yalnız ücretsiz ödüllerin açılacağı yazılır.
-- [ ] **RP ödül sistemi** (A3, A4, A6): 100 premium ve ücretsiz ödül sırası, tek tek ve "tümünü al", kilit, alındı ve alınabilir durumları, sıradaki büyük ödül, RP'yi sonradan açınca geçmiş seviyelerin ödülleri, sezon sonunda kendiliğinden teslim, toplam 600 UC. 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve ve ana ödüller. Ödül tablosu yalnız `sunucu/rp_veri.js`; Unity'ye elle yazılmaz, sunucudan gelir.
-- [ ] Şans sandığı, UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
-- [ ] Envanter: karakter, bölümler, arama, sıralama, desen ızgaraları (A6).
+- [~] **RP ödül sistemi** (A3, A4, A6): 100 premium ve ücretsiz ödül sırası, tek tek ve "tümünü al", kilit, alındı ve alınabilir durumları, sıradaki büyük ödül, RP'yi sonradan açınca geçmiş seviyelerin ödülleri, sezon sonunda kendiliğinden teslim, toplam 600 UC. 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve ve ana ödüller. Ödül tablosu yalnız `sunucu/rp_veri.js`; Unity'ye elle yazılmaz, sunucudan gelir.
+- [~] Şans sandığı, UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
+- [~] Envanter: karakter, bölümler, arama, sıralama, desen ızgaraları (A6).
 - [~] Ayarlar (A6): Genel, grafik (Akıcı, Dengeli, HD, HDR, Ultra HD), FPS 30-120, renk stili, ses grupları ve kutuları, hassasiyet, jiroskop, atış, eğilme ve dürbün modları, titreşim; [ ] düzen ve hassasiyet paylaşım kodları.
-- [ ] Bildirme, yönetim, yetkili görünümü (A6).
+- [~] Bildirme, yönetim, yetkili görünümü (A6).
 - [ ] Klavye ve fare, pencere ayarları (A7, yalnız bilgisayar sürümü yapılırsa).
 
 Kaynak: `dokun` `dokunma` `tuslar` `pencere` `gosterge` `pusula` `harita` `dusman` `oyunyaz` `sosyal` `bildir` `yonetim` `haritasayfa` `odaui` `ajans` `lobiad` `surukle` `fatihgir` `bayrak` `profil50` `profilsalon` `kademe` `rutbe` `rozet3b` `rpui` `rpsahne` `rpsus` `sans` `uc` `sayfalar` `genel118` `kod118` `duzey` `kaydir`
