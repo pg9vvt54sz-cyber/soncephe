@@ -127,8 +127,10 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Oturum açılınca gösterilecek ilk ekranı kurar (lobi).</summary>
         public Func<Ekran> Anasayfa = () => null;
 
-        public Oturum(IUygulama u, ArayuzYonetici y) { Uygulama = u; Y = y; y.Baglam = this; u.IstemciDegisti += Kur; Kur(); }
-        public void Birak() { Uygulama.IstemciDegisti -= Kur; }
+        /// <summary>Oturum kuruldu (true) ya da bırakıldı (false): motor tarafı ayarları buradan bağlar.</summary>
+        public static event Action<Oturum, bool> Kuruldu;
+        public Oturum(IUygulama u, ArayuzYonetici y) { Uygulama = u; Y = y; y.Baglam = this; u.IstemciDegisti += Kur; Kur(); Kuruldu?.Invoke(this, true); }
+        public void Birak() { Uygulama.IstemciDegisti -= Kur; Kuruldu?.Invoke(this, false); }
 
         /// <summary>Verilen konulardan birini izleyen açık ekranları yeniler.</summary>
         public void Duyur(Konu k) { var L = Y.Yigin; for (int i = 0; i < L.Count; i++) if (L[i] is OyunEkrani e && (e.Konular & k) != 0) e.Yenile(); }
