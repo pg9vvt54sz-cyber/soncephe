@@ -157,7 +157,7 @@ namespace SonCephe.Web.Arayuz
         }
         public override Dugum Ciz()
         {
-            int g = Grup; string rk = "#" + Kademe.GrupRengi[g].ToString("x6"); var c = Css.Renk(rk); string Rk(float a) => $"rgba({c.r},{c.g},{c.b},{a.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)})"; float W = Y.En, H = Y.Boy, b = Math.Min(H * .52f, W * .6f), vm = Math.Min(W, H) / 100, cx = W / 2, cy = H * .38f; string Kar(float o) { int K(int v, int z) => (int)(v * o + z * (1 - o)); return $"rgb({K(c.r, 10)},{K(c.g, 13)},{K(c.b, 18)})"; }
+            int g = Grup; string rk = "#" + Kademe.GrupRengi[g].ToString("x6"); var c = Css.Renk(rk); float W = Y.En, H = Y.Boy, b = Math.Min(H * .52f, W * .6f), vm = Math.Min(W, H) / 100, cx = W / 2, cy = H * .38f; string Kar(float o) { int K(int v, int z) => (int)(v * o + z * (1 - o)); return $"rgb({K(c.r, 10)},{K(c.g, 13)},{K(c.b, 18)})"; }
             var k = Dugum.Sutun().Ortala().Dolu().Zemin($"radial-gradient(60% 80% at 50% 38%,{Kar(.22f)},#05070a)").Tikla(Atla, true).Ad("yukselme").Solar(git ? 0 : 1);
             if (faz >= 2) { float rr = Math.Max(W, H) * .85f; k.Ekle(new Dugum().Kare(rr * 2).Mutlak(cy - rr, float.NaN, float.NaN, cx - rr).Saydam(g > 6 ? .34f : .2f).Cizim((d, m, o) => Isinlar(m, rr, c)).Canlandir(Canli.Don, 30)); }
             float hb = 40 * vm; k.Ekle(new Dugum().Kare(hb).Mutlak(cy - hb / 2, float.NaN, float.NaN, cx - hb / 2).Kose(hb / 2).Kenar(3, rk).Solar(0).Ad("halka")); int n = g > 6 ? 26 : 14; parca = new Dugum[n]; for (int i = 0; i < n; i++) k.Ekle(parca[i] = new Dugum().Kare(5).Mutlak(cy - 2, float.NaN, float.NaN, cx - 2).Kose(2.5f).Zemin(rk).Solar(0));
@@ -166,7 +166,7 @@ namespace SonCephe.Web.Arayuz
                 Yz(Dugum.Satir(Dugum.Yaz(Kit.Sayi(faz >= 4 && sayT < 0 ? puan : puan0 >= 0 ? puan0 : puan), 21, Tip.O7, "#ffe04a").Lh(1).Tek().EnAz(70).YSag().Ad("puan"), Dugum.Yaz("puan", 15, Tip.B7).Lh(1)).Diz(Hiza.Orta).Bosluk(5), 4), string.IsNullOrEmpty(cerceve) ? null : Yz(Dugum.Satir(Oge.Avatar(Math.Min(74, H * .18f), Oge.Foto(A.Profil.Metin("foto")), O.Ben, A.Profil.Ad, cerceve, A.Rutbe.SezonNo, true), Dugum.Sutun(Dugum.Yaz("YENİ ÇERÇEVE AÇILDI", 11.5f, Tip.B7, rk).Lh(1.2f).Ara(.9f), Dugum.Yaz(Kademe.CerceveAdi(cerceve) + " çerçevesi", 16, Tip.O7).Lh(1.3f))).Diz(Hiza.Orta).Bosluk(20).Ic(5, 18, 5, 10).Dis(7, 0, 10, 0).Zemin("linear-gradient(90deg,transparent,rgba(255,255,255,.12) 20%,rgba(255,255,255,.12) 80%,transparent)"), 5));
             return k.Ekle(Dugum.Yaz(faz >= 5 ? "Devam etmek için dokun" : "Geçmek için dokun", 12, Tip.B5, "rgba(255,255,255,.6)").Lh(1).Mutlak(float.NaN, 14 + Y.GR, 8 + Y.GA));
         }
-        Dugum Yeni3(int g, float b) { var o = O.Uygulama.Onizleme; string kim = "rutbe:" + g + ":giris"; return o != null && o.Var(kim) ? new Dugum().Kare(b).Sahne(kim).AyriCanvas() : Oge.Rozet(g == 9 ? 100 : g * 5, b * .82f, false); }
+        Dugum Yeni3(int g, float b) { var o = O.Onizleme; string kim = "rutbe:" + g + ":giris"; return o != null && o.Var(kim) ? new Dugum().Kare(b).Sahne(kim).AyriCanvas() : Oge.Rozet(g == 9 ? 100 : g * 5, b * .82f, false); }
         static void Isinlar(SekilAgi m, float r, Renk c)
         {
             const int n = 20; for (int i = 0; i < n; i++) { double a = i * 2 * Math.PI / n, b = a + 5 * Math.PI / 180; float x1 = r + (float)Math.Cos(a) * r * .8f, y1 = r + (float)Math.Sin(a) * r * .8f, x2 = r + (float)Math.Cos(b) * r * .8f, y2 = r + (float)Math.Sin(b) * r * .8f; m.U(m.N(r, r, c), m.N(x1, y1, c.Alfa(0)), m.N(x2, y2, c.Alfa(0))); }

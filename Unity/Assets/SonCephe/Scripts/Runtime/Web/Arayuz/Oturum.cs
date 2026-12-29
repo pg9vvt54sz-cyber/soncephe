@@ -38,11 +38,21 @@ namespace SonCephe.Web.Arayuz
         IOnizleme Onizleme { get; }
         /// <summary>Envanter, karakter ve profil sayfalarında arkada duran 3B sahne; null: sayfa düz zeminle açılır.</summary>
         IVitrinSahne Vitrin { get; }
+        /// <summary>Profil garajının 3B sahnesi; null: çizilmiş arka plan ve küçük resimler gösterilir.</summary>
+        IGarajSahne Garaj { get; }
         /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
         float Pil { get; }
         void OyundanCik();
         /// <summary>Klavye ve fareyle oynanıyor.</summary>
         bool Bilgisayar { get; }
+        /// <summary>Ekranın gösterebildiği en yüksek kare hızı seçeneği (30, 45, 60, 90, 120).</summary>
+        int EnFps { get; }
+        /// <summary>Cihaza uygun grafik düzeyi 0-5 (web/duzey.js cihazDuzey).</summary>
+        int UygunDuzey { get; }
+        /// <summary>Jiroskop: 0 cihazda yok, 1 var, 2 şu an veri geliyor.</summary>
+        int Jiroskop { get; }
+        /// <summary>Maçtaki düğme düzenleyicisini açar; null: bu yapıda yok.</summary>
+        Action DugmeDuzenle { get; }
     }
 
     /// <summary>Sonradan inen içerik birimleri; Unity'de IcerikGuncelleyici.</summary>
@@ -117,8 +127,10 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Oturum açılınca gösterilecek ilk ekranı kurar (lobi).</summary>
         public Func<Ekran> Anasayfa = () => null;
 
-        public Oturum(IUygulama u, ArayuzYonetici y) { Uygulama = u; Y = y; y.Baglam = this; u.IstemciDegisti += Kur; Kur(); }
-        public void Birak() { Uygulama.IstemciDegisti -= Kur; }
+        /// <summary>Oturum kuruldu (true) ya da bırakıldı (false): motor tarafı ayarları buradan bağlar.</summary>
+        public static event Action<Oturum, bool> Kuruldu;
+        public Oturum(IUygulama u, ArayuzYonetici y) { Uygulama = u; Y = y; y.Baglam = this; u.IstemciDegisti += Kur; Kur(); Kuruldu?.Invoke(this, true); }
+        public void Birak() { Uygulama.IstemciDegisti -= Kur; Kuruldu?.Invoke(this, false); }
 
         /// <summary>Verilen konulardan birini izleyen açık ekranları yeniler.</summary>
         public void Duyur(Konu k) { var L = Y.Yigin; for (int i = 0; i < L.Count; i++) if (L[i] is OyunEkrani e && (e.Konular & k) != 0) e.Yenile(); }
