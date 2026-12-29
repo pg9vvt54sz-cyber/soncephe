@@ -2,6 +2,17 @@
 
 **Sürüm 55 gerçek telefonda henüz denenmedi.** iPhone satırları sürüm 54.1'den; zemin süreleri bulut bilgisayarının yazılımsal çiziminden, yalnız birbirleriyle karşılaştırılabilir.
 
+## 151.0-1 – takılma düzeltmeleri
+
+Bütün tablolar ve koşullar: `Belgeler/OPTIMIZASYON_RAPORU_151.md`. Bulut bilgisayarında ölçüldü; telefonda Test edilmedi.
+
+| 30 dakikalık oyun | 150.0-1 | 151.0-1 |
+|---|---|---|
+| Ortalama FPS | 36,3 | 37,2 |
+| İşlemci işi, ms/kare | 7,94 | 7,18 |
+| 16,7 ms'yi aşan kare | 500 | 241 |
+| En uzun iş, ms | 130,6 | 60,0 |
+
 ## RP Sezon 01 – çizim yükü
 
 Sayılan yük, yazılımsal çizimli test tarayıcısında; FPS ölçümü değildir. Gerçek telefon ve Unity Profiler: Test edilmedi.

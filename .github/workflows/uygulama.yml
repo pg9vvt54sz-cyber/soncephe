@@ -32,9 +32,45 @@ permissions:
   actions: read
 
 jobs:
+  # Mac beklemeyen yol: uygulamanın kabuğu (Mac'te derlenen kısım) değişmediyse son IPA'nın kabuğuna yeni oyun dosyaları konur (kabuk/ipa_doldur.py).
+  ios_kabuk:
+    if: ${{ github.event_name == 'push' || inputs.ios }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      hazir: ${{ steps.bul.outputs.hazir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Aynı kabuklu son IPA
+        id: bul
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          K=0; python3 uygulama/kabuk/ipa_doldur.py bul "$RUNNER_TEMP/kabuk" || K=$?
+          [ "$K" = 0 ] && echo "hazir=1" >> "$GITHUB_OUTPUT" && exit 0
+          [ "$K" = 3 ] || exit "$K"
+      - name: Oyunu kopyala ve sunucu adresini yaz
+        if: steps.bul.outputs.hazir == '1'
+        env:
+          SUNUCU: ${{ inputs.sunucu || vars.SUNUCU_ADRESI || '' }}
+        run: bash uygulama/hazirla.sh "$SUNUCU"
+      - name: IPA'yı doldur ve denetle
+        if: steps.bul.outputs.hazir == '1'
+        run: python3 uygulama/kabuk/ipa_doldur.py doldur "$RUNNER_TEMP/kabuk/SON_CEPHE.ipa" uygulama/www "$(tr -d ' \r\n' < uygulama/surum.txt)" SON_CEPHE.ipa
+      - if: steps.bul.outputs.hazir == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe_iOS_imzasiz
+          path: SON_CEPHE.ipa
+          retention-days: 30
+
   # Hangi Mac türünün boş olduğu önceden bilinmez: hepsi aynı anda istenir, ilk biten IPA'yı yükler, sonrakiler hemen durur.
   ios:
-    if: ${{ github.event_name == 'push' || inputs.ios }}
+    needs: ios_kabuk
+    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.ios) && (needs.ios_kabuk.result != 'success' || needs.ios_kabuk.outputs.hazir != '1') }}
     strategy:
       fail-fast: false
       matrix:

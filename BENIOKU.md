@@ -176,6 +176,8 @@ IPA'yı yalnızca Mac'teki Xcode derleyebilir. Bu yüzden derleme GitHub'ın üc
    - `SonCephe_Windows` içinde `SON_CEPHE_Setup.exe`
 6. IPA'yı kendi yönteminle imzala ve yükle.
 
+Uygulamanın Mac'te derlenen kabuğu son IPA'dan beri değişmediyse Mac beklenmez: `uygulama/kabuk/ipa_doldur.py` son IPA'nın kabuğuna yeni oyun dosyalarını koyar ve sonucu denetler (birkaç dakika). Kabuk dosyalarından biri değiştiyse IPA Mac'te derlenir.
+
 Uygulama ayarları:
 - Paket kimliği `com.soncephe.oyun`, ad "Son Cephe".
 - Yalnızca yatay ekran, tam ekran.
