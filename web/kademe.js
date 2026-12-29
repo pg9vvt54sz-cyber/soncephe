@@ -22,18 +22,20 @@ export function rozet(k, boy = 48, cls = '') { k = knDuz(k); const g = grupNo(k)
 // Seçim (prof.cr): '' = otomatik (güncel rütbe), 'yok' = çerçevesiz, 'tac' = o rütbenin çerçevesi, 'tac.2' = 2. sezonun damgalı çerçevesi
 // Çerçeve Elmas'tan başlar: Bronz, Gümüş, Altın ve Platin çerçevesizdir (v51). As ve As Ustası'nda Taç çerçevesi takılır. CERAD: rütbe grubu → çerçeve adı ('' = yok)
 export const CERAD = AD.map((a, g) => g < 4 ? '' : g === 6 || g === 7 ? 'tac' : a), CERCEVE = Object.fromEntries(AD.map((a, g) => [a, { ad: GRUP[g][0] + ' çerçevesi', g }]).filter(([a]) => CERAD.includes(a)));
+// RP sezon çerçeveleri: rütbeyle değil yalnız RP ödülüyle açılır (hak c.<ad>). kr: img/rp/cer.webp'deki yeri (2x2)
+for (const [a, ad, kr] of [['kelebek', 'Kristal Kelebek', 0], ['ractac', 'Rose Gold Taç', 1], ['sezon1', 'RP 1. Sezon', 2]]) CERCEVE[a] = { ad, g: 99, rp: 1, kr };
 export const KARE = { elmas: 0, tac: 1, ashakim: 2, fatih: 3 }; // kare çerçeveler: cer4.webp'deki yeri
 let SEZON = 0; try { SEZON = +localStorage.getItem('sc_sezon') || 0; } catch { /* */ } // Fatih çerçevesinin plakasında yazan güncel sezon (sunucu bildirir)
 export const sezonKur = n => { if (!Number.isInteger(n) || n < 1 || n > 9999 || n === SEZON) return false; SEZON = n; try { localStorage.setItem('sc_sezon', n); } catch { /* */ } return true; }, sezonNo = () => SEZON;
-export const cerCoz = c => { if (typeof c !== 'string' || !/^[a-z]{2,8}(\.\d{1,4})?$/.test(c)) return null; const [a, s] = c.split('.'); return Object.hasOwn(CERCEVE, a) ? { a, g: CERCEVE[a].g, s: s ? +s : 0 } : null; };
+export const cerCoz = c => { if (typeof c !== 'string' || !/^[a-z]{2,8}\d?(\.\d{1,4})?$/.test(c)) return null; const [a, s] = c.split('.'); return Object.hasOwn(CERCEVE, a) ? { a, g: CERCEVE[a].g, s: s && !CERCEVE[a].rp ? +s : 0, rp: CERCEVE[a].rp } : null; };
 export const cerAcik = (c, p) => { if (!c || c === 'yok') return true; const z = cerCoz(c); return !!z && (z.s ? !!p?.cv?.includes(c) : enGrup(p) >= z.g || !!p?.hk?.includes('c.' + c)); };
 export const cerGor = p => !p || p.cr === 'yok' ? '' : p.cr && cerAcik(p.cr, p) ? p.cr : CERAD[grupNo(kno(p))];
-export const cerAdi = c => { const z = cerCoz(c); return z ? GRUP[z.g][0] + (z.s ? ` · ${z.s}. Sezon` : '') : c === 'yok' ? 'Çerçevesiz' : 'Otomatik'; };
+export const cerAdi = c => { const z = cerCoz(c); return z?.rp ? CERCEVE[z.a].ad : z ? GRUP[z.g][0] + (z.s ? ` · ${z.s}. Sezon` : '') : c === 'yok' ? 'Çerçevesiz' : 'Otomatik'; };
 // tam: katmanlı ve hareketli (kanat, taş parıltısı, dolaşan ışık, yıldız); değilse tek küçük durağan resim
 // sezon plakası (plaka.webp: her çerçevenin kendi metalinde; satır sırası PLK). Yazı plakanın iç boşluğuna ortalanır, uzun sayıda küçülür
 const PLK = ['bronz', 'gumus', 'altin', 'platin', 'elmas', 'tac', 'ashakim', 'fatih'], plaka = (a, n, tam) => { const L = String(n).length, f = L < 2 ? 23 : L < 3 ? 22 : L < 4 ? 19.5 : 16.5; return `<svg class="szP ${tam ? 'tam' : ''}" viewBox="0 0 95 31.600" style="--p:${(PLK.indexOf(a) / 7 * 100).toFixed(2)}%"><text x="47.500" y="${(15.6 + f * .406).toFixed(2)}" font-size="${f}">S${n}</text></svg>`; };
 // kare çerçeve: parlaklık şeridi görselin kendi biçimiyle maskelenir; Fatih'in alt plakasında sezon yazar (damgalıda o sezon, değilse güncel sezon)
-const kareCer = (z, tam) => { const i = KARE[z.a], f = z.a === 'fatih', n = z.s || (f ? SEZON : 0), h = c => `<cer-p class="${c}" style="--x:${i % 2 * 100}%;--y:${(i >> 1) * 100}%"></cer-p>`, p = n ? plaka(z.a, n, tam) : ''; return `<span class="cerK kr ${tam ? 'tam ' : ''}g${z.g}" aria-hidden="true">${tam ? `<cer-p class="cHa"></cer-p>${h('kA')}${h('kP')}<cer-p class="cTa"></cer-p><cer-p class="cY1"></cer-p><cer-p class="cY2"></cer-p><cer-p class="cY3"></cer-p>` : h('kS')}${p}</span>`; };
+const kareCer = (z, tam) => { const i = z.rp ? CERCEVE[z.a].kr : KARE[z.a], f = z.a === 'fatih', n = z.s || (f ? SEZON : 0), h = c => `<cer-p class="${c}" style="--x:${i % 2 * 100}%;--y:${(i >> 1) * 100}%"></cer-p>`, p = n ? plaka(z.a, n, tam) : ''; return `<span class="cerK kr ${tam ? 'tam ' : ''}${z.rp ? 'rp' : 'g' + z.g}" aria-hidden="true">${tam ? `<cer-p class="cHa"></cer-p>${h('kA')}${h('kP')}<cer-p class="cTa"></cer-p><cer-p class="cY1"></cer-p><cer-p class="cY2"></cer-p><cer-p class="cY3"></cer-p>` : h('kS')}${p}</span>`; };
 export const cerceve = (c, tam) => { const z = cerCoz(c); return z ? kareCer(z, tam) : ''; };
 // çerçeveli yuvarlak avatar: kap .avK
 export const avSinif = c => { const z = cerCoz(c); return z ? 'avC kr' : 'avB'; };

@@ -147,6 +147,7 @@ export function macKur(C) {
       if (m.kim === ben() && m.i !== ben()) { q.kills++; serit(m, { ben: 1, sayi: q.kills }); if (m.tur !== 'aracPatlama') C.hitMarker(true); } else if (m.i !== ben() && (gercek || AR() || takimda(m.kim) || takimda(m.i))) serit(m, { dost: takimda(m.kim) || AR()?.ayni(m.kim) });
       if (m.i === ben()) { if (m.kim !== m.i && M.K[m.kim]?.gid) M.olduren = M.K[m.kim].gid; C.C55.oldum(m); if (!q.alive) return; q.alive = false; q.downed = false; q.hp = 0; q.pos.set(m.x, m.y, m.z); q.vehicle = null; q.olK = vuran(m); q.die(null, m.tur); return; }
       if (M.K[m.i]?.b && !AR()) sandik(['s' + m.i, m.x, m.y, m.z, m.g, m.sk || M.K[m.kim]?.ds?.[8]]); if (d) d.al = 0; const u = d?.u; if (u && u.alive) { u.alive = false; u.downed = false; u.olT = performance.now(); u.chute?.sil(); u.chute = null; u.rig.root.rotation.x = u.rig.root.rotation.z = 0; ol(u.rig, u.pos, u.yaw, vuran(m), m.tur, u.vv, u.stance === 2); C.silahDusur(u); } C.updateHud(true); },
+    emj(m) { const r = m.i === ben() ? p()?.rig : M.U.get(m.i)?.u?.rig || [...NET.mates.values()].find(o => o.m?.i === m.i)?.rig; C.emoji?.(r, m.n, m.i === ben()); }, // RP emojisi
     yaz(m) { C.yaz.gelen(m); }, bkn(m) { C.yaz.izleyen(m.L); }, yazHiz() { C.msg('Çok hızlı yazıyorsun, biraz bekle', 1.6); },
     tk(m) { for (const t of m.L) { const o = takimda(t[0]); if (o) o.t = t; } C.takip.gelen(m.L); }, dvrI(m) { C.takip.istek(m); }, dvrS(m) { C.takip.sonuc(m); },
     sis(m) { C.sisAc(new V3(m.x, m.y, m.z)); },

@@ -51,7 +51,7 @@ const YALNIZ_KASA = { altin: { ad: 'Altın', c: ['#ffd54f', '#4a2f05'], m: .8, r
 export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? (EFEKT[id] ? Object.keys(EFEKT).indexOf(id) % 7 + 1 : 0);
 // eşyaya göre desen listesi: önce yalnız o eşyanın kendi desenleri, ardından ortak desenler
 export const desenListe = ad => [...(OZEL[ad] || []).map(id => [id, DESEN[id]]), ...(ad === 'Bomba' || ad === 'Sis' ? [] : Object.entries(DESEN))], uygunMu = (ad, id) => !!DESEN[id] && (!DESEN[id].g || DESEN[id].g === ad);
-const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { e: 'elmas', t: 'tac', h: 'ashakim', f: 'fatih' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
+const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { e: 'elmas', t: 'tac', h: 'ashakim', f: 'fatih', k: 'kelebek', r: 'ractac', s: 'sezon1' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
 export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane'], sartYazi = s => s.rp ? `RP Sezon 01 · ${s.rp}. seviye ödülü` : s.sn ? `${NADIR[s.sn]} · şans sandığından çıkar` : 'Herkese açık';
 // hk: bu hesabın şans sandığından çıkan ya da yöneticinin gönderdiği eşyaları (sunucu/sans.js, yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
 for (const [h, T] of [['d', DESEN], ['k', KASA], ['b', BICAK], ['e', ELDIVEN]]) for (const id in T) T[id].sart = { ...T[id].sart, hk: h + '.' + id };

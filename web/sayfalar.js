@@ -1,5 +1,6 @@
 // SON CEPHE – tam ekran lobi sayfaları: Envanter, Karakter, Profil, Ayarlar.
 // Karakter önizlemesi lobideki gerçek zamanlı 3B sahnedir; sayfa yalnız kamerayı kaydırır.
+import { AVATAR, avResim, sahip } from './rpsus.js';
 import { garajKur } from './garaj.js';
 import { KATALOG, KATEGORI, BOLGE, sahipMi, silahKatalogu, giyerMi, eqDuzelt } from './kiyafet.js';
 import { KARLAR, sivilMi, secilebilir } from './karakterler.js';
@@ -96,7 +97,7 @@ export function sayfalarKur(C) {
   function karakter() { kabuk('char', 'KARAKTER', '', `<div class="karSag"><div class="karL kay">${KAR.filter(([k]) => secilebilir(k)).map(([k, n, a, im]) => `<button class="kar ${prof.char === k ? 'sec' : ''}" data-c="${k}"><img src="img/esya/kar_${im}.webp" alt=""><span><b>${n}</b><small>${a}</small></span><i>${prof.char === k ? '✓ SEÇİLİ' : 'SEÇ'}</i></button>`).join('')}</div><p class="not">Karakterini parmağınla çevir, iki parmakla ya da + / − ile yakınlaştır. Seçim lobiye hemen yansır.</p></div>`, 'onz');
     bak({ cx: 0.27 }); for (const b of qa('[data-c]')) b.onclick = () => { if (!secilebilir(b.dataset.c)) return; if (prof.char !== b.dataset.c) { prof.char = b.dataset.c; eqDuzelt(prof.eq); C.kaydet(); C.karakterDegis(); } karakter(); }; }
   // ---------------------------------------------------------------- profil
-  const FOTO = [['img/avatar.jpg', 'Komutan'], ['img/esya/foto_asker.webp', 'Asker'], ['img/esya/foto_elif.webp', 'Kobra'], ['img/esya/foto_ali.webp', 'Ali'], ['img/esya/foto_askim.webp', 'Esma'], ['img/ikon192.png', 'Arma']];
+  const FOTO0 = [['img/avatar.jpg', 'Komutan'], ['img/esya/foto_asker.webp', 'Asker'], ['img/esya/foto_elif.webp', 'Kobra'], ['img/esya/foto_ali.webp', 'Ali'], ['img/esya/foto_askim.webp', 'Esma'], ['img/ikon192.png', 'Arma']], fotolar = () => [...FOTO0, ...sahip(AVATAR, 'v', prof.hk).map(a => [avResim(a), AVATAR[a]])]; // RP avatarları yalnız alınca listeye girer
   let adT = 0; // ad kutusundaki yazıyı kaydeder; sesli=false iken bildirim çıkarmaz
   function adYaz(sesli) { const g = q('#pfAd'); if (!g) return true; const v = g.value; if (v.trim() === prof.name) { if (sesli) C.adKaydet(v); return true; } const t = C.adKaydet(v, !sesli), d = q('#pfDur'); if (d) d.textContent = t ? 'Kaydedildi: ' + prof.name : 'Ad en az 2 karakter olmalı'; const b = q('.pKim b'); if (t && b) b.textContent = prof.name; return t; }
   const PI = { // sayfa simgeleri (kendi çizimimiz)
@@ -133,7 +134,7 @@ export function sayfalarKur(C) {
   function ayarlar() { const A = C.ayar, once = q('.ayGov')?.scrollTop || 0, ayni = S.acik === 'set' && S.ayTab === A.sekme(); S.ayTab = A.sekme();
     kabuk('set', 'AYARLAR', C.macta() ? '<button id="giveUp">MAÇTAN ÇIK</button>' : '', `<nav class="ayNav kay">${A.TABS.map(([k, n]) => `<button data-tab="${k}" class="${A.sekme() === k ? 'on' : ''}">${n}</button>`).join('')}</nav><div class="ayGov kay" id="ayGov">${A.html()}</div>`);
     for (const b of qa('[data-tab]')) b.onclick = () => { if (!A.sec(b.dataset.tab)) ayarlar(); }; A.bagla(q('#ayGov'), ayarlar); if (ayni) q('.ayGov').scrollTop = once; q('#giveUp')?.addEventListener('click', () => { kapat(); C.birak(); }); }
-  const PROF = profil50Kur(C, { S, q, qa, el, kabuk, kapat, bak, envanter, karakter, ayarlar, gecmis, kademeler, adYaz, profil: () => AC2('prof'), FOTO, BAS, ps, takD, baska, birak: baskaBirak, ucAc: () => AC2('uc') });
+  const PROF = profil50Kur(C, { S, q, qa, el, kabuk, kapat, bak, envanter, karakter, ayarlar, gecmis, kademeler, adYaz, profil: () => AC2('prof'), get FOTO() { return fotolar(); }, BAS, ps, takD, baska, birak: baskaBirak, ucAc: () => AC2('uc') });
   // önizleme: tek parmak çevirir, iki parmak / tekerlek yakınlaştırır
   const P = new Map(); let ara0 = 0; C.canvas.addEventListener('pointerdown', e => { if (S.acik && document.body.classList.contains('onizle')) { P.set(e.pointerId, nok(e)); ara0 = 0; } });
   addEventListener('pointermove', e => { const o = P.get(e.pointerId); if (!o) return; const n = nok(e); if (P.size === 1) C.cevir((n.x - o.x) * 0.011); P.set(e.pointerId, n); if (P.size === 2) { const [a, b] = [...P.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (ara0 && S.acik !== 'prof') C.yakinK(d / ara0); ara0 = d; } });
