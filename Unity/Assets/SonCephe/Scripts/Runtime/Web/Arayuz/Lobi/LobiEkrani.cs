@@ -20,6 +20,7 @@ namespace SonCephe.Web.Arayuz
             sahne = O.Uygulama.Sahne; if (sahne != null) { sahne.Degisti += KutuYer; sahne.Tazele(); } slaytT = Y.Zaman;
             string s = Y.Cihaz.Oku("indYer", ""); int n = s.IndexOf(' '); var C = System.Globalization.CultureInfo.InvariantCulture; var F = System.Globalization.NumberStyles.Float; if (n > 0 && float.TryParse(s.Substring(0, n), F, C, out float x) && float.TryParse(s.Substring(n + 1), F, C, out float y)) { indX = x; indY = y; }
         }
+        public override void Dondu() => O.YukselmeGoster();
         public override void Kapandi() { if (sahne != null) sahne.Degisti -= KutuYer; sahne = null; }
         public override void Geri() { if (menu != null || jest) { menu = null; jest = false; Yenile(); } else Y.Onayla("Oyundan çıkılsın mı?", "ÇIK", () => { O.Uygulama.OyundanCik(); return System.Threading.Tasks.Task.CompletedTask; }); }
         public override void Saniye()
@@ -137,7 +138,7 @@ namespace SonCephe.Web.Arayuz
                 hb = S(hop ? "Açık" : "Kapalı", hop, null, Tm(hop ? "hoparlor" : "hoparlor_kapali", hop ? "#fff" : "#aeb7be"), hop ? null : Tm("capraz", "#ff6a5c")).Ad("hop").Tikla(() => { ses.Hoparlor = !ses.Hoparlor; Yenile(); });
             }
             var ust = Dugum.Satir(mb, hb, SohbetSatiri(u, tk), Dugum.Satir(Dugum.Sim("jest", 28, "#fff").Saydam(.95f)).Ortala().En(46 * u).Boy(Math.Max(26, 28 * u)).Kucul(0).Ad("jest").Tikla(() => { jest = !jest; menu = null; Yenile(); })).Diz(Hiza.Son).Bosluk(6 * u);
-            return Dugum.Sutun(ust, Dugum.Satir(B("SIRALAMA", "sira", "rutbe"), B("KLAN", "klan", "klan", A.Klan.Benim != null ? A.Klan.Okunmamis : 0), B("KARAKTER", "karakter", "karakter"), B("ENVANTER", "envanter", "envanter"), B("AYARLAR", "ayar", "ayarlar")).Bosluk(6 * u).Kucul(0)).Diz(Hiza.Son).Bosluk(8 * u).Mutlak(float.NaN, 8 * u, 20).Canlandir(Canli.AsagidanGel, .5f);
+            return Dugum.Sutun(ust, Dugum.Satir(B("SIRALAMA", "sira", "siralama"), B("KLAN", "klan", "klan", A.Klan.Benim != null ? A.Klan.Okunmamis : 0), B("KARAKTER", "karakter", "karakter"), B("ENVANTER", "envanter", "envanter"), B("AYARLAR", "ayar", "ayarlar")).Bosluk(6 * u).Kucul(0)).Diz(Hiza.Son).Bosluk(8 * u).Mutlak(float.NaN, 8 * u, 20).Canlandir(Canli.AsagidanGel, .5f);
         }
         async void MikDegis() { if (mikMesgul) return; var s = A.Ses; if (s.MikrofonAcik) { s.MikrofonKapat(); Yenile(); return; } mikMesgul = true; Yenile(); bool ok = false; try { ok = await s.MikrofonAc(); } finally { mikMesgul = false; Yenile(); } if (!ok && s.Hata.Length > 0) Y.Uyari(s.Hata); }
 

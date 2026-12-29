@@ -152,6 +152,8 @@ namespace SonCephe.Web.Arayuz
         // ---------------------------------------------------------------- uyarı ve pencere
         UyariSeridi serit;
         /// <summary>Kısa süre görünen yazı (web/game.js toast).</summary>
+        /// <summary>Kısa uyarının ekrandaki yatay yeri (yüzde): açık yan panel üstünü kapatmasın.</summary>
+        public float UyariYeri = 50;
         public void Uyari(string yazi, float sn = 2.8f)
         {
             if (string.IsNullOrEmpty(yazi)) return; if (serit == null) serit = new UyariSeridi();
@@ -167,7 +169,7 @@ namespace SonCephe.Web.Arayuz
         public override bool Kaplar => false; public override int Kat => 300; public override Canli Giris => Canli.Yok;
         public override void Saniye() { if (Y.Zaman >= bit) Kapat(); }
         public override Dugum Ciz() => new Dugum().Ekle(Dugum.Yaz(yazi, 14, Tip.B7, "#eef0f2").Lh(1.4f).Zemin("rgba(16,18,21,.92)").Kenar(1, Tema.Cizgi).KenarS(3, Tema.Altin).Ic(10, 18)
-            .Yer(new Olcu(0, 14), default, default, new Olcu(0, 50)).Otele(-50, 0).EnCok(new Olcu(0, 50)).Canlandir(Canli.YukaridanGel, .25f).Anahtar(yazi));
+            .Yer(new Olcu(0, 14), default, default, new Olcu(0, Y.UyariYeri)).Otele(-50, 0).EnCok(new Olcu(0, 50)).Canlandir(Canli.YukaridanGel, .25f).Anahtar(yazi));
     }
 
     /// <summary>Web'deki .onay penceresi.</summary>
