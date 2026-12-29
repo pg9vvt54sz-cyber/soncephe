@@ -7,7 +7,7 @@ namespace SonCephe.Profile
     public enum GraphicsLevel { UltraAkici = 0, Akici = 1, Dengeli = 2, HD = 3, HDR = 4, UltraHD = 5 }
 
     /// <summary>
-    /// Grafik ve FPS ayarları: Ultra Akıcı, Akıcı, Dengeli, HD, HDR, Ultra HD (gölge mesafesi ve çözünürlüğü, LOD, doku, çizim ölçeği, MSAA, yumuşak
+    /// Grafik ve FPS ayarları: Akıcı (zayıf telefonda daha hafif satır), Dengeli, HD, HDR, Ultra HD (gölge mesafesi ve çözünürlüğü, LOD, doku, çizim ölçeği, MSAA, yumuşak
     /// parçacık), yalnızca ekranın desteklediği FPS seçenekleri, cihaza göre otomatik ayar, pil/ısınma için arka planda düşük FPS.
     ///
     /// Bu sınıf oyuncunun KAYITLI tercihinin tek sahibidir. Mobilde seviyenin değerleri PerformanceProfile'dan gelir ve
@@ -16,15 +16,26 @@ namespace SonCephe.Profile
     /// </summary>
     public static class GraphicsManager
     {
-        const string KOld = "gfxLevel", KLevel = "gfxLevel6", KFps = "gfxFps", KAuto = "gfxAuto";
+        const string KOld = "gfxLevel", KLevel = "gfxLevel6", KFps = "gfxFps", KAuto = "gfxAuto", KNet = "gfxNet";
         public static GraphicsLevel Level { get => (GraphicsLevel)PlayerPrefs.GetInt(KLevel, (int)Recommended()); set { PlayerPrefs.SetInt(KLevel, (int)value); Apply(); } }
         public static int Fps { get => PlayerPrefs.GetInt(KFps, DefaultFps()); set { PlayerPrefs.SetInt(KFps, value); Apply(); } }
         public static bool Auto { get => PlayerPrefs.GetInt(KAuto, 1) == 1; set { PlayerPrefs.SetInt(KAuto, value ? 1 : 0); Apply(); } }
 
+        /// <summary>Açık: çizim çözünürlüğü ısınmada ve kritik durumda bile düşmez (önce kare hızı ve süsler kısılır).</summary>
+        public static bool NetGoruntu { get => PlayerPrefs.GetInt(KNet, 0) == 1; set => PlayerPrefs.SetInt(KNet, value ? 1 : 0); }
+
         /// <summary>Oyuncu FPS seçmemişse: telefonda cihaz sınıfına göre (düşük sınıfta kararlı 30), bilgisayarda 60.</summary>
         static int DefaultFps() => PerfState.Mobile ? PerformanceProfile.Current.defaultFps[(int)DevicePerformanceDetector.Tier] : 60;
 
-        public static readonly string[] LevelNames = { "Ultra Akıcı", "Akıcı", "Dengeli", "HD", "HDR", "Ultra HD" };
+        public static readonly string[] LevelNames = { "Akıcı", "Akıcı", "Dengeli", "HD", "HDR", "Ultra HD" };   // duzey.js DUZEY
+        /// <summary>Menüdeki beş seçenek. "Akıcı" zayıf cihazda ilk (en hafif) satırdır.</summary>
+        public static readonly string[] Secenekler = { "Akıcı", "Dengeli", "HD", "HDR", "Ultra HD" };
+        public static int SecenekNo => Mathf.Max(0, (int)Level - 1);
+        public static GraphicsLevel SecenekDuzeyi(int no, GraphicsLevel onerilen) => no > 0 ? (GraphicsLevel)Mathf.Min(no + 1, 5) : onerilen == GraphicsLevel.UltraAkici ? GraphicsLevel.UltraAkici : GraphicsLevel.Akici;
+        public static void SecenekSec(int no) => Level = SecenekDuzeyi(no, Recommended());
+
+        /// <summary>O kare hızında kullanılabilecek en yüksek düzey (duzey.js duzeySinir): 120 FPS → Dengeli, 90 FPS → HD. Kayıtlı seçim değişmez.</summary>
+        public static int DuzeySinir(int fps) => fps >= 120 ? 2 : fps >= 90 ? 3 : 5;
         public static string LevelName(GraphicsLevel l) => LevelNames[Mathf.Clamp((int)l, 0, LevelNames.Length - 1)];
 
         /// <summary>Eski dört düzeyin (düşük, orta, yüksek, ultra) yeni karşılığı (saf).</summary>
@@ -80,6 +91,7 @@ namespace SonCephe.Profile
             Migrate();
             var lvl = Auto && !PlayerPrefs.HasKey(KLevel) ? Recommended() : Level;
             int q = Mathf.Clamp((int)lvl, 0, LevelNames.Length - 1);
+            if (PerfState.Mobile) q = Mathf.Min(q, DuzeySinir(UserFps()));
             // aynı düzeyi yeniden kurmak boşuna doku/gölge tamponu kurulumudur
             if (QualitySettings.names.Length > q && QualitySettings.GetQualityLevel() != q) QualitySettings.SetQualityLevel(q, true);
             if (PerfState.Mobile && MobilePerformanceManager.Instance != null)
@@ -95,10 +107,11 @@ namespace SonCephe.Profile
             QualitySettings.streamingMipmapsActive = true;
             QualitySettings.streamingMipmapsMemoryBudget = new[] { 160f, 192f, 320f, 448f, 512f, 640f }[q];
             QualitySettings.vSyncCount = 0;
-            s_Base = new[] { 0.6f, 0.7f, 0.85f, 1f, 1f, 1f }[q]; s_Adaptive = lvl != GraphicsLevel.UltraHD; s_Scale = 1f;
+            s_Base = 1f; s_Adaptive = lvl != GraphicsLevel.UltraHD && !NetGoruntu; s_Scale = 1f;
             SetRenderScale(s_Base);
             UrpAccess.SetMsaa(q >= 5 ? 4 : q >= 3 ? 2 : 1);
-            UrpAccess.SetHdr(q >= 4);
+            UrpAccess.SetHdr(true);
+            Web.Performans.RenkYonetici.DuzeyDegisti(q, q >= 4);
             UrpAccess.SetShadowDistance(QualitySettings.shadowDistance);
             ApplyFps();
         }
@@ -111,12 +124,12 @@ namespace SonCephe.Profile
             return fps;
         }
 
-        /// <summary>Yalnızca kare hızı sınırını yazar: tercih, varsa ısınma sınırıyla kısılır.</summary>
+        /// <summary>Yalnızca kare hızı sınırını yazar: tercih; varsa ısınma, yarı hız (Tempo) ve lobi sınırıyla kısılır.</summary>
         public static void ApplyFps()
         {
             int fps = UserFps();
             var m = MobilePerformanceManager.Instance;
-            if (m != null && m.ThermalFpsCap > 0) fps = Mathf.Min(fps, m.ThermalFpsCap);
+            if (m != null) fps = m.LimitFps(fps);
             if (Application.targetFrameRate != fps) Application.targetFrameRate = fps;
         }
 

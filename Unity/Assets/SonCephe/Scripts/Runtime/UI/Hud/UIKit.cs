@@ -172,7 +172,7 @@ namespace SonCephe.UI
                     px[y * W + x] = new Color(1f, 1f, 1f, a);
                 }
             t.SetPixels32(px); t.Apply(false, true);
-            return Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f));
+            return Sprite.Create(t, new Rect(0, 0, W, H), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);   // okunamayan dokudan dar kenar çıkarılamaz
         }
 
         /// <summary>Menü açıkken imleci serbest bırak ve oyun girişini kapat.</summary>

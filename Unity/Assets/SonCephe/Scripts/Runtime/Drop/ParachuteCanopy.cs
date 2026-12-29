@@ -442,7 +442,7 @@ namespace SonCephe.Drop
                     px[y * W + x] = c;
                 }
             t.SetPixels32(px);
-            t.Apply(true, false);
+            t.Apply(true, true);   // mipmap üretilir, bir daha okunmayan CPU kopyası bırakılır
             s_Tex[style] = t;
             return t;
         }

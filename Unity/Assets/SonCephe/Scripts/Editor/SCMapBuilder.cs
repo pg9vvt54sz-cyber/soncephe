@@ -630,12 +630,8 @@ namespace SonCephe.EditorTools
                     float a = Mathf.Clamp01(1f - d); a = a * a * (3f - 2f * a);
                     t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
                 }
-            File.WriteAllBytes(p, t.EncodeToPNG());
-            UnityEngine.Object.DestroyImmediate(t);
-            AssetDatabase.ImportAsset(p);
-            var ti = (TextureImporter)AssetImporter.GetAtPath(p);
-            ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport();
-            s_Dot = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            t.name = "Efekt_YumusakNokta";
+            s_Dot = SCDokuYazici.Kaydet(t, p, ti => { ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; });
             return s_Dot;
         }
 
@@ -813,7 +809,7 @@ namespace SonCephe.EditorTools
             SCPhase5Integration.InstallInMapScene(AssetDatabase.LoadAssetAtPath<MapInfoAsset>(DataDir + "/HaritaBilgisi.asset"));
             SCPhase6Integration.InstallInGameScene(rt.info);
 
-            EditorSceneManager.SaveScene(master, MasterScene);
+            SCSahneKayit.Kaydet(master, MasterScene);
             // Aşama 4: araçlar ve maç başında nakliye uçağından atlama (kayıtlı sahne gerekir)
             SceneManager.SetActiveScene(master);
             SCPhase4Integration.InstallInMapScene();

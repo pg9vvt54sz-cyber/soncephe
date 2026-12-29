@@ -29,7 +29,19 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 | Derleme | Sonuç |
 |---|---|
 | Android #3, 29.12.2026, elle başlatıldı | Başarısız: proje kurulumu durdu (aşağıda) |
-| Android #4 | Kullanıcı başlatacak |
+| Android #4, 29.12.2026, elle başlatıldı | Başarısız: test sahnesi kurulurken `SC_YumusakNokta is not readable`. #3'ün hataları görünmedi |
+| Android #5 | Kullanıcı başlatacak |
+
+## Derleme #4'ün nedeni ve düzeltmeler (29.12.2026)
+| Sorun | Neden | Düzeltme |
+|---|---|---|
+| `ArgumentException: Texture 'SC_YumusakNokta' is not readable` | `CombatEffects.SoftDot`, `Apply(false, true)` ile CPU kopyasını siliyordu; kurulum aynı dokuyu PNG'ye çeviriyor | Kurulum okunabilir kopya ister (`SoftDot(delik, true)`), oyunda kopya yine silinir. Bütün PNG'ler `SCDokuYazici` ile yazılır |
+| (Günlükte yoktu, sırada bekliyordu) Test sahnesindeki nakliye uçağı malzemesiz | Modeller malzemesiz içe aktarılır, uçak doğrudan FBX'ten konuyordu | Araç prefabıyla aynı gövde, parça ve enkaz malzemeleri atanır |
+| (Günlükte yoktu) Prefab örneklerine kodla verilen bağlantılar sahne kaydında kaybolabilirdi | Unity, işaretlenmeyen örnek değişikliğini kaydetmez | Sahneler `SCSahneKayit.Kaydet` ile kaydedilir; kaydedilemezse kurulum durur |
+| (Günlükte yoktu) Lobi dumanı opak kareler olarak çizilirdi | Malzemesi dokusuz ve opaktı | Savaş efektlerinin saydam, yumuşak kenarlı parçacık malzemesi kullanılır |
+
+- `kaynak_denetimi.py` "piksel" kuralı: CPU kopyası silinen dokunun okunmasını ve `SCDokuYazici` dışında PNG yazılmasını yakalar. `SCDenetim` üç efekt malzemesini ve dokularını da denetler.
+- Çalışırken üretilen uçak boyası, paraşüt kumaşı ve mini harita daireleri CPU kopyasını artık tutmaz; efekt nesnesi silinince ürettiği doku ve malzemeler de silinir.
 
 ## Derleme #3'ün nedenleri ve düzeltmeler (29.12.2026)
 | Hata | Neden | Düzeltme |
