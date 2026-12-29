@@ -1,0 +1,13 @@
+{
+ "is": {
+  "tablo": {
+   "o": "9b2ad98c456ccc14",
+   "c": [
+    "Veri/desenler.json",
+    "Veri/esyalar.json",
+    "Veri/silahlar.json",
+    "Veri/tutus.json"
+   ]
+  }
+ }
+}
