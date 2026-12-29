@@ -36,7 +36,8 @@ namespace SonCephe.Web.Hareket
         }
 
         // ---- yerler (web'in CSS pikseli: 1/160 inç)
-        public static float Olcek { get { float d = Screen.dpi, o = d > 0f ? d / 160f : Screen.height / 390f; return Mathf.Clamp(o, Mathf.Min(Screen.width, Screen.height) / 900f, Mathf.Min(Screen.width, Screen.height) / 320f); } }
+        /// <summary>Arayüzle aynı ölçek (ArayuzCizici.OlcekBul): çizilen düğme ile dokunulan yer hep üst üste.</summary>
+        public static float Olcek => Arayuz.ArayuzCizici.OlcekBul(Screen.width, Screen.height, Screen.dpi);
         public static HudDuzeni.Kutu Ekran { get { float o = Olcek; return new HudDuzeni.Kutu(0, 0, Screen.width / o, Screen.height / o); } }
         public static HudDuzeni.Kutu Guvenli { get { float o = Olcek; var g = Screen.safeArea; return new HudDuzeni.Kutu(g.x / o, (Screen.height - g.yMax) / o, g.width / o, g.height / o); } }
 
