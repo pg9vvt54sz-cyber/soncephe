@@ -1,3 +1,15 @@
+# SON CEPHE 151.0-1 – takılma düzeltmeleri
+
+**Yalnız oyun dosyaları değişti; sunucu kuralları ve veri biçimi aynı. Uygulamalar açılışta yeni dosyaları kendisi indirir.**
+
+- Karayel Adası'nda uçağa binince yaşanan donma kalktı.
+- İlk atış, ilk dürbün, ilk bıçak ve bomba, ilk ölüm sandığı, ilk araca biniş, ilk turbo ve ilk dalıştaki kısa takılmalar kalktı: bunların hazırlığı artık yükleme ekranında yapılıyor.
+- Paraşütle inerken ve yeni bir bölgeye yaklaşırken beliren ev ayrıntısı, sandık ve enkazlar oyunu takmıyor.
+- Yükleme ekranı biraz daha uzun sürer; karşılığında maç içinde beklenmez.
+- Görüntü, çözünürlük, görüş mesafesi, gölgeler, silah ve araç değerleri aynı kaldı.
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 150.0-1 – Buz Perisi kıyafeti; üç ödül RP'nin ücretsiz sırasında
 
 **Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir.**
