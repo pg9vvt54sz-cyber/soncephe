@@ -630,7 +630,7 @@
    ]
   },
   "eldivenler": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "KarakterDoku/eldiven_anka_Renk.png",
     "KarakterDoku/eldiven_bayrak_Renk.png",
@@ -651,36 +651,36 @@
    ]
   },
   "doktor": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/doktor_band.glb",
     "Aksesuar/doktor_kep.glb",
-    "Dokular/8443283abff40e74_Isima.jpg",
-    "Dokular/8443283abff40e74_Renk.jpg",
+    "Dokular/1db4dbca767e41c4_Isima.jpg",
+    "Dokular/1db4dbca767e41c4_Renk.jpg",
     "Dokular/93844fd6fa36c8d1_Isima.jpg",
     "Dokular/93844fd6fa36c8d1_Renk.jpg",
     "Kostum/doktor_Elif.glb"
    ]
   },
   "bere": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/bere.glb"
    ]
   },
   "kamoYer": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": [
     "Aksesuar/kamo_t.glb",
     "Aksesuar/kamo_y.glb"
    ]
   },
   "katalog": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": []
   },
   "eqOrnek": {
-   "o": "865267e59adc0752",
+   "o": "f1cf7b4600567315",
    "c": []
   },
   "firavunIsik": {
