@@ -38,7 +38,7 @@ namespace SonCephe.Web.Hareket
         /// <summary>dunya verilmezse Unity çarpıştırıcıları kullanılır. Haritanın su, merdiven ve korkuluk sorguları Fizik.derin/kenar/alti ile de bağlanabilir.</summary>
         public void Kur(IHareketDunyasi dunya = null)
         {
-            Fizik = new FizikDunyasi { kendi = transform }; Mantik = new OyuncuMantigi(dunya ?? Fizik, this, new HareketGovde()); KameraM = new KameraMotoru(Fizik); var a = KontrolAyarlari.Ayar; var d = new DokunmaMotoru();
+            Fizik = new FizikDunyasi { kendi = transform }; Mantik = new OyuncuMantigi(dunya ?? Fizik, this, new HareketGovde()); KameraM = new KameraMotoru(dunya as IKameraDunyasi ?? Fizik); if (dunya != null) Fizik.zemin = dunya.Zemin; var a = KontrolAyarlari.Ayar; var d = new DokunmaMotoru();
             Kontrol = new KontrolMantigi(a, Mantik, KameraM, d); Dokunmatik = new DokunmatikGiris(d, a); Mantik.Ileti += s => { var i = Ileti; if (i != null) i(s); }; Kontrol.KameraDegis += () => { baglam.fpp = !baglam.fpp; }; d.Titre += () => { if (a.vibrate) Titresim.Kisa(); };
             baglam.fpp = a.startCam == "fpp"; _kuruldu = true; Isinlan(transform.position, transform.eulerAngles.y);
         }

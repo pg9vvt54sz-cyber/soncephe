@@ -19,6 +19,9 @@ namespace SonCephe.Web.Arayuz
                 case "rutbe": Tek(new RutbeEkrani()); break;
                 case "siralama": { var e = Tek(new RutbeEkrani()); e.Sekme("sira"); break; }
                 case "rp": Tek(new RpEkrani()); break;
+                case "arkadas": ArkadasAc("ark"); break;
+                case "istekler": ArkadasAc("ist"); break;
+                case "klan": Tek(new KlanEkrani()); break;
                 case "indir": Tek(new IndirmelerEkrani()); break;
             }
         }
@@ -36,6 +39,6 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Oyuncu kartı: sıralamadan, arkadaş ve takım listesinden.</summary>
         public void KartAc(string gid) { var e = Y.Bul<OyuncuKartEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new OyuncuKartEkrani { gid = gid }); }
         /// <summary>Yazışma: "global" ya da arkadaş numarası.</summary>
-        public void SohbetAc(string kanal) { }
+        public void SohbetAc(string kanal) { var e = Y.Bul<SosyalEkrani>() ?? Y.Ac(new SosyalEkrani()); e.KanalAc(kanal); }
     }
 }

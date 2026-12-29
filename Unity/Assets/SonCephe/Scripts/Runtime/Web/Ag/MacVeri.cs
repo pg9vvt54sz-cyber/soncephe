@@ -455,7 +455,7 @@ namespace SonCephe.Web.Ag
         /// <summary>Uçaksız harita: herkes yerde doğar.</summary>
         public bool YerdeDogma;
         public MacGiris Giris = new MacGiris();
-        /// <summary>Haritadaki kendi yerimiz.</summary>
+        /// <summary>Haritadaki kendi yerimiz. Sunucu yalnız x ve z yollar, y burada hep 0'dır: yüksekliği çağıran zeminden bulmalıdır. 0 bırakılırsa oyuncu yamaçta yerin altında sayılır ve bomba ona işlemez.</summary>
         public Vector3 Yerim;
         public MacDegisen Kapilar, Camlar;
         public List<MacKisi> Kisiler = new List<MacKisi>();

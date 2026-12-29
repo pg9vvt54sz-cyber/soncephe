@@ -21,6 +21,11 @@ namespace SonCephe.Web.Hareket
         public bool kilitli;
     }
 
+    /// <summary>Takip edilenin yanına uçuş (web/takip.js ucus): yatay hız, yükseklik farkı, gövde yönü. Web ekseni.</summary>
+    public struct UcusHedefi { public double vx, vz, dy, yaw; public bool parasut; }
+    /// <summary>Uçuşa karışan kurallar (Surus kolu): takip ve haritanın kenarı (game.js sinirCek).</summary>
+    public interface IUcusKurali { bool Takip(double dt, out UcusHedefi h); void TakipBirak(); void Sinir(OyuncuMantigi m, double alt, double dt); }
+
     /// <summary>
     /// Oyuncunun bir karesi (web/game.js updatePlayer, jump, setStance, leanTo, egilBas): merdiven, yüzme, karada hareket, uçuş ve paraşüt arasında geçişi yönetir.
     /// Motor bağımsızdır; web koordinatında çalışır.
@@ -36,7 +41,7 @@ namespace SonCephe.Web.Hareket
 
         public HareketHali hal; public bool parasut;
         /// <summary>Uçarken yatay hız (m/sn) ve dikey hız (yukarı +).</summary>
-        public double avX, avZ, dusus;
+        public double avX, avZ, dusus; public IUcusKurali ucusKurali;
         /// <summary>Eğilme: −1 sol, 1 sağ; egilS yumuşatılmış hâli.</summary>
         public int egil; public double egilS; public bool egilKilit; double _egT; bool _egNisan;
         /// <summary>Bu karede depar isteniyor mu.</summary>
@@ -63,7 +68,7 @@ namespace SonCephe.Web.Hareket
 
         /// <summary>Uçaktan ya da araçtan atlama.</summary>
         public void HavayaBirak(double vx, double vy, double vz) { hal = HareketHali.Hava; parasut = false; avX = vx; avZ = vz; dusus = vy; p.durus = 0; p.yerde = false; merdiven.Birak(); yuzme.Birak(p); hava.y = double.NaN; hava.w = hava.dal = 0; havaDurus.Basla(false, -vy, HM.Boy(vx, vz)); egil = 0; }
-        public void KanatAc() { if (hal != HareketHali.Hava || parasut) return; parasut = true; O.Ses("parasut", .7); if (KanatAcildi != null) KanatAcildi(); }
+        public void KanatAc() { if (hal != HareketHali.Hava || parasut) return; parasut = true; dusus = -5; O.Ses("parasut", .7); if (KanatAcildi != null) KanatAcildi(); }
 
         // ---- duruş
         bool DerinSuda => C.Derin(p.pos.x, p.pos.z) > 1.15 && p.pos.y < -.85;
@@ -161,11 +166,14 @@ namespace SonCephe.Web.Hareket
         void HavaKare(double dt, double simdi, double mx, double my)
         {
             var P = p.pos; double yer = C.Zemin(P.x, P.z, P.y), alt = P.y - yer; const double rz = .9;
-            hava.Sur(mx, my, p.yaw, p.pitch, alt, parasut, dt); double hx = hava.vx + Math.Sin(simdi * .11) * rz, hz = hava.vz + Math.Cos(simdi * .13) * rz, k = HM.Pay(dt, hava.k);
-            avX += (hx - avX) * k; avZ += (hz - avZ) * k; P.x += avX * dt; P.z += avZ * dt; dusus += (-hava.vy - dusus) * HM.Pay(dt, hava.kd); P.y += dusus * dt;
+            var hd = default(UcusHedefi); bool tk = ucusKurali != null && ucusKurali.Takip(dt, out hd); if (tk && hd.parasut) KanatAc();
+            hava.Sur(mx, my, p.yaw, p.pitch, alt, parasut, dt); double hx = hava.vx + Math.Sin(simdi * .11) * rz, hz = hava.vz + Math.Cos(simdi * .13) * rz, k = HM.Pay(dt, tk ? 4 : hava.k); if (tk) { hx = hd.vx; hz = hd.vz; hava.y = hd.yaw; }
+            avX += (hx - avX) * k; avZ += (hz - avZ) * k; P.x += avX * dt; P.z += avZ * dt; if (ucusKurali != null) ucusKurali.Sinir(this, alt, dt);
+            if (tk) { double ys = HM.Kis(hd.dy * HM.Pay(dt, 2.6), -72 * dt, 6 * dt); dusus += (ys / Math.Max(dt, 1e-3) - dusus) * Math.Min(1, dt * 4); P.y += ys; if (alt < 22) ucusKurali.TakipBirak(); }
+            else { dusus += (-hava.vy - dusus) * HM.Pay(dt, hava.kd); P.y += dusus * dt; }
             if (!parasut && alt < KanatAcilis) KanatAc();
             double fren = Math.Max(hava.fren, alt < 5 && parasut ? .8 : 0), yw = hava.y;
-            havaDurus.Kare(HM.Boy(avX, avZ), -dusus, avX * Math.Cos(yw) - avZ * Math.Sin(yw) - hava.w * (parasut ? 5 : 9), parasut, fren, parasut ? hava.yon : 0, dt);
+            havaDurus.Kare(HM.Boy(avX, avZ), -dusus, avX * Math.Cos(yw) - avZ * Math.Sin(yw) - hava.w * (parasut ? 5 : 9), parasut, fren, parasut ? tk ? mx : hava.yon : 0, dt);
             p.kok = yw + HM.PI; p.legYaw = HM.Sar(p.yaw - yw); p.hiz = HM.Boy(avX, avZ); p.vy = dusus; p.yerde = false; p.kosu = false;
             if (parasut) C.Carp(P, .45, P.y, 0);
             double lg = C.Zemin(P.x, P.z, P.y); if (P.y > lg) return;
