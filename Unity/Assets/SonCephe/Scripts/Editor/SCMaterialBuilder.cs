@@ -119,15 +119,8 @@ namespace SonCephe.EditorTools
                     float v = line ? 0.28f : mid ? 0.42f : 0.5f + n;
                     t.SetPixel(x, y, new Color(v, v * 0.98f, v * 0.95f));
                 }
-            t.Apply();
-            Directory.CreateDirectory(SCPaths.Materials);
-            File.WriteAllBytes(path, t.EncodeToPNG());
-            Object.DestroyImmediate(t);
-            AssetDatabase.ImportAsset(path);
-            var ti = (TextureImporter)AssetImporter.GetAtPath(path);
-            ti.wrapMode = TextureWrapMode.Repeat;
-            ti.SaveAndReimport();
-            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            t.name = "T_Izgara";
+            return SCDokuYazici.Kaydet(t, path, ti => ti.wrapMode = TextureWrapMode.Repeat);
         }
     }
 }

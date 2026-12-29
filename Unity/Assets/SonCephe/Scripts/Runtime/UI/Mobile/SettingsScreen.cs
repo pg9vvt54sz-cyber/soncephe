@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SonCephe.Core;
+using SonCephe.Performance;
 using SonCephe.Profile;
 using SonCephe.UI.Hud;
 using UnityEngine;
@@ -88,14 +89,27 @@ namespace SonCephe.UI.Mobile
                     Note(SystemInfo.supportsGyroscope ? "Cihazınızda jiroskop var." : "Bu cihazda jiroskop algılanmadı.");
                     break;
                 case 2:
-                    Choice("Grafik", GraphicsManager.LevelNames, () => (int)GraphicsManager.Level, v => GraphicsManager.Level = (GraphicsLevel)v);
+                    Choice("Grafik", GraphicsManager.Secenekler, () => GraphicsManager.SecenekNo, GraphicsManager.SecenekSec);
                     var fps = GraphicsManager.FpsOptions();
                     var labels = fps.ConvertAll(f => f + " FPS").ToArray();
                     Choice("Kare hızı", labels, () => Mathf.Max(0, fps.IndexOf(GraphicsManager.Fps)), v => GraphicsManager.Fps = fps[v]);
                     Note("Yalnızca ekranınızın desteklediği kare hızları gösterilir. Önerilen grafik: " + GraphicsManager.LevelName(GraphicsManager.Recommended()));
+                    Note("120 FPS'te en çok Dengeli, 90 FPS'te en çok HD kullanılır; seçiminiz saklanır, kare hızı düşürülünce geri gelir.");
+                    Choice("Renk stili", Web.Performans.RenkYonetici.StilAdlari, () => Web.Performans.RenkYonetici.StilNo, v => Web.Performans.RenkYonetici.StilNo = v);
+                    Row("Parlaklık", 0.6f, 1.6f, () => Web.Performans.RenkYonetici.Parlaklik, v => Web.Performans.RenkYonetici.Parlaklik = v);
+                    Toggle("Çözünürlük hiç düşmesin (telefon ısınsa bile)", () => GraphicsManager.NetGoruntu, v => GraphicsManager.NetGoruntu = v);
                     Toggle("Otomatik grafik ayarı (ilk açılışta)", () => GraphicsManager.Auto, v => GraphicsManager.Auto = v);
                     Row("Görüş açısı (FOV)", 70f, 103f, () => SCSettings.FieldOfView, v => SCSettings.FieldOfView = v);
                     Row("Üçüncü şahıs kamera uzaklığı", 0.7f, 1.6f, () => SCSettings.TppDistance, v => SCSettings.TppDistance = v);
+                    // Son maçın dakika dakika kare hızı, ısınma ve bellek kaydı: metin panoya kopyalanır
+                    Button kop = null;
+                    kop = UIKit.Btn(m_Body, "OlcumKopyala", "AKICILIK ÖLÇÜMÜNÜ KOPYALA", () =>
+                    {
+                        var pm = MobilePerformanceManager.Instance; if (pm == null) return;
+                        bool var_ = pm.Olcum.Ozet.Dakikalar.Count > 0; if (var_) pm.Olcum.Kopyala();
+                        kop.GetComponentInChildren<Text>().text = var_ ? "KOPYALANDI" : "ÖNCE BİR MAÇ OYNAYIN";
+                    }, new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(260f, m_Y - 6f), new Vector2(500f, 48f));
+                    m_Y -= 66f;
                     break;
                 case 3:
                     Toggle("Titreşim", () => SCSettings.Vibration, v => SCSettings.Vibration = v);
