@@ -69,6 +69,8 @@ namespace SonCephe.Web.Harita
         // ------------------------------------------------------------ değişen kutular
         public void EkleKutu(EkKutu k) { for (int z = Hz(k.Z0); z <= Hz(k.Z1); z++) for (int x = Hx(k.X0); x <= Hx(k.X1); x++) { int h = z * 4096 + x; if (!_ek.TryGetValue(h, out var l)) _ek[h] = l = new List<EkKutu>(); l.Add(k); } }
         public void CikarKutu(EkKutu k) { for (int z = Hz(k.Z0); z <= Hz(k.Z1); z++) for (int x = Hx(k.X0); x <= Hx(k.X1); x++) if (_ek.TryGetValue(z * 4096 + x, out var l)) l.Remove(k); }
+        /// <summary>Dikdörtgene değen eklenmiş kutular (Unity fiziği için).</summary>
+        public void EkleriAl(double x0, double z0, double x1, double z1, List<EkKutu> hedef) { if (_ek.Count == 0) return; for (int z = Hz(z0); z <= Hz(z1); z++) for (int x = Hx(x0); x <= Hx(x1); x++) { var l = Ek(x, z); if (l != null) foreach (var k in l) if (!hedef.Contains(k)) hedef.Add(k); } }
         List<EkKutu> Ek(int x, int z) => _ek.Count > 0 && _ek.TryGetValue(z * 4096 + x, out var l) ? l : null;
 
         // ------------------------------------------------------------ zemin

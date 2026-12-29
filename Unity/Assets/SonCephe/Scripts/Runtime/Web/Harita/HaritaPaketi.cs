@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Text;
 using SonCephe.Map;
 
@@ -15,11 +17,20 @@ namespace SonCephe.Web.Harita
 
         public HaritaPaketi(byte[] b)
         {
+            if (b != null && b.Length > 18 && b[0] == 0x1f && b[1] == 0x8b) b = Ac(b);
             if (b == null || b.Length < 8 || b[0] != 'S' || b[1] != 'C' || b[2] != 'H' || b[3] != '1') throw new FormatException("harita paketi değil");
             int n = BitConverter.ToInt32(b, 4);
             _b = b; _bas = 8 + n;
             Bilgi = SCJson.O(SCJson.Parse(Encoding.UTF8.GetString(b, 8, n)));
             _dizi = SCJson.O(SCJson.Get(Bilgi, "dizi")) ?? new Dictionary<string, object>();
+        }
+
+        // gzip: son dört bayt açılmış boydur
+        static byte[] Ac(byte[] b)
+        {
+            var o = new byte[BitConverter.ToInt32(b, b.Length - 4)]; int k = 0;
+            using (var z = new GZipStream(new MemoryStream(b), CompressionMode.Decompress)) while (k < o.Length) { int n = z.Read(o, k, o.Length - k); if (n <= 0) throw new FormatException("harita paketi eksik"); k += n; }
+            return o;
         }
 
         public bool Var(string ad) => _dizi.ContainsKey(ad);
@@ -41,6 +52,7 @@ namespace SonCephe.Web.Harita
         public short[] I2(string ad) => Al<short>(ad, "i2", 2);
         public ushort[] U2(string ad) => Al<ushort>(ad, "u2", 2);
         public byte[] U1(string ad) => Al<byte>(ad, "u1", 1);
+        public sbyte[] S1(string ad) => Al<sbyte>(ad, "s1", 1);
 
         public List<object> L(string ad) => SCJson.L(SCJson.Get(Bilgi, ad));
         public double S(string ad, double yok = 0) => Sayi(SCJson.Get(Bilgi, ad), yok);
