@@ -42,3 +42,12 @@ Credentials alanı zorunlu; yukarıdaki sıranın 2-3. adımı düştü. Ücretl
 | 3. GitHub Codespaces'te uzak masaüstü, Hub'a kullanıcı kendi girer, dışa aktarma elle | Belirsiz: Unity belgeleri kapsayıcıda (Docker) Personal'ın desteklenmediğini yazıyor | Hub oturumu, disk, bellek; ücretsiz kota ayda 120 çekirdek-saat, 15 GB-ay |
 
 Elenenler: GitHub Actions'ta Personal (Build Server Personal'da yasak, komut satırı etkinleştirmesi belgesiz, şifre ister); sahte ya da başkasına ait imza dosyası (Apple koşulları); Student ve Education (iOS sorununu çözmez); Unity Pro ve kiralık Mac (ücretli).
+
+### Güncel öneri: Siboot + Unity Cloud (29.12.2026, denenmedi)
+Kullanıcının bilgisayarı yok, bu yüzden 1. yol düştü. 3. yol da düştü: Codespaces bir kapsayıcı; Unity belgeleri kapsayıcıda hem Personal'ı hem grafik arayüzlü Editor'ü desteklenmiyor sayıyor.
+
+Kullanıcı IPA'yı Siboot (`github.com/FrizzleM/siboot`) ile kendi Apple hesabıyla imzalıyor. Siboot'un belgesine göre ücretsiz hesabın **gerçek** sertifikası `.p12` (Tools > Certificates > Export), profili `.mobileprovision` (Settings > Developer portal > App IDs) olarak kaydedilebiliyor. Unity Cloud'un Credentials alanı bu iki dosyayı istiyor. Böylece IPA'yı lisanslı Unity Cloud doğrudan üretir; GitHub Mac adımı gerekmez. Çıkan IPA kullanıcının sertifikasıyla imzalı olur, Siboot yeniden imzalar.
+
+Bilinmeyenler: Unity Cloud ücretsiz hesabın dosyalarını kabul ediyor mu (Unity belgesi Apple Developer Program'dan söz ediyor); ayda 100 dakika Mac süresi yetiyor mu; Siboot bu boyutta IPA'yı işliyor mu. Ücretsiz hesapta profil 7 gün geçerli, derleme bu sürede bitmeli. Uygulama kimliği `com.soncephe.unity`, Pre-export method Android ile aynı.
+Tutmazsa: imzasız yapılandırmada iOS dışa aktarma (2. yol); önce Unity desteğine yazılı sorulur.
+`.p12`, `.mobileprovision` ve parolaları depoya ya da sohbete konmaz; depo herkese açıktır.
