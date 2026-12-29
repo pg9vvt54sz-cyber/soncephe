@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SonCephe.Web.Ag;
 using SonCephe.Web.Arayuz;
 using SonCephe.Web.Harita;
+using SonCephe.Web.Performans;
 using SonCephe.Web.Savas;
 using SonCephe.Web.Ses;
 using SonCephe.Web.Surus;
@@ -17,7 +18,7 @@ namespace SonCephe.Web.Oyun
     public sealed class HaritaBaglari
     {
         readonly HaritaDunyasi H; readonly SavasYonetici S; readonly YerelOyuncu Y; readonly AracYonetici A; readonly Mac M; readonly OyunDurumu D; readonly HaritaCarpismaKoprusu K;
-        readonly Vector3[] _ben = new Vector3[1]; int _secili = -1; float _secT, _basT = -1f, _camT, _ortT; bool _benim, _bitti, _boguk; readonly List<int> _yol = new List<int>(16), _gidecek = new List<int>(6); readonly Dictionary<int, Vector3> _once = new Dictionary<int, Vector3>(); Vector3 _suYer; float _suYol, _suT; bool _suSag;
+        readonly Vector3[] _ben = new Vector3[1]; int _secili = -1; float _secT, _basT = -1f, _camT, _ortT; bool _benim, _bitti, _boguk; readonly List<int> _yol = new List<int>(16), _gidecek = new List<int>(6); readonly Dictionary<int, Vector3> _once = new Dictionary<int, Vector3>(); Vector3 _suYer, _onceYer; float _suYol, _suT; bool _suSag;
         /// <summary>Kapı düğmesi araç düğmesinin yerini almasın: araç yakındaysa kapı gösterilmez (web KAPI.dugme).</summary>
         public Func<bool> AracYakin; /// <summary>Maçın ışık saati (sn): bekleme alanında 0.</summary>
         public Func<double> Saat;
@@ -25,7 +26,7 @@ namespace SonCephe.Web.Oyun
 
         public HaritaBaglari(HaritaDunyasi h, HaritaCarpismaKoprusu k, SavasYonetici s, YerelOyuncu y, AracYonetici a, Mac m, OyunDurumu d)
         {
-            H = h; K = k; S = s; Y = y; A = a; M = m; D = d; _suYer = y.Yer; S.Zemin = Zemin; S.EylemTopla += KapiDugmesi; S.mermi.DunyaVuruldu += DunyaVuruldu; S.mermi.Gecti += MermiGecti; S.bomba.Bitti += YerelBomba; S.fuze.CevrimdisiPatladi += YerelFuze; y.hareket.Ses += SesYaz; y.hareket.Ayak += Ayak; y.hareket.Ileti += Ileti; SesCalar.Icerde = Icerde;
+            H = h; K = k; S = s; Y = y; A = a; M = m; D = d; _suYer = _onceYer = y.Yer; S.Zemin = Zemin; S.EylemTopla += KapiDugmesi; S.mermi.DunyaVuruldu += DunyaVuruldu; S.mermi.Gecti += MermiGecti; S.bomba.Bitti += YerelBomba; S.fuze.CevrimdisiPatladi += YerelFuze; y.hareket.Ses += SesYaz; y.hareket.Ayak += Ayak; y.hareket.Ileti += Ileti; SesCalar.Icerde = Icerde;
             if (H.Kapilar != null) { H.Kapilar.Cevrimici = m != null; H.Kapilar.Istendi += KapiIstendi; H.Kapilar.Dondu += KapiDondu; } if (H.Camlar != null) { H.Camlar.Kirildi += CamKirildi; H.Camlar.Ses += CamSesi; }
             if (M == null) return; M.KapiDegisti += KapiDegisti; M.KapilarSifirlandi += KapilarSifirlandi; M.CamKirildi += CamAgdan; M.CamlarSifirlandi += CamlarSifirlandi; M.GeriDonuldu += Yaz; M.Patladi += Patladi; M.FuzePatladi += Patladi; if (M.Baslangic != null) Yaz(M.Baslangic);
         }
@@ -96,7 +97,7 @@ namespace SonCephe.Web.Oyun
             if (_bitti || H == null) return; var p = Y.Yer; bool aracta = Y.hareket.baglam.aracta, sag = S.oyuncuSavas.sag;
             if (H.Isik != null) { H.Isik.MacSn = Saat != null ? Saat() : 0; H.Isik.Havada = D.atlayis.ucakta || D.atlayis.dususte || D.atlayis.parasutte; H.Isik.Buyut = Y.kamera != null ? Mathf.Max(1f, (float)Y.kamera.buyutme) : 1f; }
             if (H.Bolge != null) { var b = D.bolge; if (b.var && p.z < HaritaCarpismaKoprusu.BekZ) H.Bolge.Goster(new Vector3(b.merkez.x, 0f, b.merkez.y), b.yaricap); else H.Bolge.Gizle(); }
-            if (H.Kapilar != null && Uygun && Y.hareket.Govde.durus == 0 && MacAyarlari.Acik("otoKapi")) { float a = (180f - (float)Y.hareket.Govde.yaw * Mathf.Rad2Deg); double hz = Y.hareket.Govde.hiz; if (hz > 2.7) { var c = Y.hareket.Hiz; _benim = true; H.Kapilar.OtoAc(p, c); _benim = false; } }
+            if (H.Kapilar != null && Uygun && Y.hareket.Govde.durus == 0 && MacAyarlari.Acik("otoKapi")) { var hz = (p - _onceYer) / Mathf.Max(dt, .001f); if (Y.hareket.Govde.hiz > 2.7 && hz.sqrMagnitude < 400f) { _benim = true; H.Kapilar.OtoAc(p, hz); _benim = false; } } _onceYer = p;
             if (H.Camlar != null && H.Camlar.Sayi > 0) { CamGecis(p, aracta, sag); if (_yol.Count > 0 && (_camT -= dt) <= 0f) { _camT = .06f; int n = Mathf.Min(6, _yol.Count); _gidecek.Clear(); for (int i = 0; i < n; i++) _gidecek.Add(_yol[i]); _yol.RemoveRange(0, n); M.CamKir(_gidecek); } }
             if (H.Bilgi.Buyuk && H.Akis != null) SuIzi(p, dt); if ((_ortT -= dt) <= 0f) { _ortT = .25f; Ortam(p); }
         }
