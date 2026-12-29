@@ -1,0 +1,28 @@
+# SON CEPHE: geliştirme kuralları
+
+Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve bulut üzerinden yapar.
+
+## Ana platform: Unity 6
+- Ana geliştirme platformu Unity 6'dır.
+- Bütün yeni oyun geliştirmeleri `unity-migration` dalındaki `Unity/` klasöründe yapılır.
+- Yeni özellikler C# ve Unity sistemleriyle yazılır.
+- `web/` klasörüne yeni oyun özelliği eklenmez.
+- Mevcut web sürümü silinmez ve bozulmaz.
+- VPS ve sunucu altyapısı (`sunucu/`) korunur.
+
+## Unity geçişinde geçerli kurallar
+- Unity sürümü doğrulanana kadar canlı oyunun yerine geçirilmez.
+- İlk Unity derlemesi başarıyla bitmeden haritaların aktarımına başlanmaz. Sonraki adım: Ambar haritası, Ali, bir silah ve dokunmatik kontroller.
+- iOS önceliklidir, Android derlemesi de doğrulanır.
+- Optimizasyon grafik kalitesi düşürülmeden yapılır.
+- Mevcut `.meta` GUID'leri, C#, FBX ve kaynak dosyaları korunur.
+- Ücretli hizmetler otomatik etkinleştirilmez.
+- Çalıştırılmayan ya da derlenmeyen hiçbir şey çalışıyor diye gösterilmez. Her aşamanın sonunda yapılanlar, değişen dosyalar, hatalar ve gerçek test sonuçları raporlanır.
+
+## Teknik notlar
+- Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
+- Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
+- `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
+- C# denetimi: `Unity/Tools/Derleme/derleme_denetimi.py`; `Unity/` değişince GitHub'da da çalışır (`unity-kontrol.yml`). Sahne, görüntü ve paketleri denetlemez.
+- Bulut derlemesi `Unity/derle.txt` değişince başlar (`unity-derleme.yml`).
+- Unity paket kimliği `com.soncephe.unity`. Yayındaki uygulama `com.soncephe.oyun` kullanır; aynı yapılırsa onun üstüne kurulur.
