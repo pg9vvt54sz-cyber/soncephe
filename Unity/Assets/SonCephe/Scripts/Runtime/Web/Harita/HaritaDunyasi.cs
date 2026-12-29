@@ -72,6 +72,7 @@ namespace SonCephe.Web.Harita
             else
             {
                 string a = "Harita/" + ad; var pf = await Icerik.Al<GameObject>(a); if (no != s_No) { if (pf != null) Icerik.Birak<GameObject>(a); return null; } if (pf == null) { Bosalt(); return null; }
+                await GolgelendiriciIsitma.Isit(new[] { pf }); if (no != s_No) { Icerik.Birak<GameObject>(a); return null; } // doku ve gölgelendiriciler yükleme ekranında ekran kartına gider
                 d._prefabAdres = a; d._govde = Instantiate(pf, g.transform, false); d._govde.name = ad; Hazirla(d._govde);
             }
             d.Kapilar = g.AddComponent<HaritaKapilari>(); await d.Kapilar.Kur(d); if (no != s_No) return null;

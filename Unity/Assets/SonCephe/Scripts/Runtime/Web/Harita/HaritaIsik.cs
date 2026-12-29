@@ -25,6 +25,8 @@ namespace SonCephe.Web.Harita
         Material _eskiGok; AmbientMode _eskiOrtam; bool _eskiSis; Color _eskiSisR; float _eskiSisA, _eskiSisB; FogMode _eskiSisM; SphericalHarmonicsL2 _eskiSonda; Light _eskiGunes; DefaultReflectionMode _eskiYm; Texture _eskiYt; float _eskiYg;
         static readonly int Poz = Shader.PropertyToID("_HaritaPoz"), Zaman = Shader.PropertyToID("_HaritaZaman"), Ust = Shader.PropertyToID("_Ust"), Orta = Shader.PropertyToID("_Orta"), Alt = Shader.PropertyToID("_Alt"), GunesYon = Shader.PropertyToID("_GunesYon"), GunesRenk = Shader.PropertyToID("_GunesRenk"), Pus = Shader.PropertyToID("_Pus"), Dag = Shader.PropertyToID("_Dag"), Dag2 = Shader.PropertyToID("_Dag2"), Huz = Shader.PropertyToID("_Huz"), Ck = Shader.PropertyToID("_CK"), Yon = Shader.PropertyToID("_Yon");
 
+        /// <summary>Harita gölgelendiricilerinin saati (sn, 3600'de başa döner; _HaritaZaman).</summary>
+        internal static float Saat { get; private set; }
         public Light Gunes => _gunes;
 
         internal void Kur(HaritaDunyasi d, HaritaBilgi b, Material gok, Cubemap yansima)
@@ -41,7 +43,7 @@ namespace SonCephe.Web.Harita
 
         void Update()
         {
-            _zaman += Time.deltaTime; if (_zaman >= 3600f) _zaman -= 3600f; Shader.SetGlobalFloat(Zaman, _zaman);
+            _zaman += Time.deltaTime; if (_zaman >= 3600f) _zaman -= 3600f; Saat = _zaman; Shader.SetGlobalFloat(Zaman, _zaman);
             _t -= Time.deltaTime; if (_t > 0f && Math.Abs(_oncekiKoyu - TunelKoyu) < .004 && Math.Abs(_oncekiBuyut - Buyut) < .01) return;
             _t = .25f; Yaz();
         }

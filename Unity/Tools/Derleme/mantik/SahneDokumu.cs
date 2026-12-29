@@ -33,7 +33,7 @@ static class SahneDokumu
                     }
                 }
         }
-        foreach (string f in new[] { "nesne", "yapi" }) if (File.Exists($"{v}/harita_{ad}_{f}.bytes")) Nesneler(Oku($"{v}/harita_{ad}_{f}.bytes"), x, z);
+        Nesneler(Oku($"{v}/harita_{ad}_nesne.bytes"), x, z); foreach (string f in Directory.GetFiles(v, $"harita_{ad}_e*_*.bytes")) { var hc = Path.GetFileNameWithoutExtension(f).Substring($"harita_{ad}_e".Length).Split('_'); if (Uz((int.Parse(hc[0]) - 16) * 128, (int.Parse(hc[1]) - 16) * 128, 128) < 560) Nesneler(Oku(f), x, z); }
         using (var w = new BinaryWriter(File.Create(a[4]))) { var h = new StringBuilder("["); foreach (var k in Y) { if (h.Length > 1) h.Append(','); h.Append($"[\"{k.Key}\",{k.Value.N},{k.Value.I.Count}]"); } h.Append(']'); while ((h.Length + 4) % 4 != 0) h.Append(' '); var hb = Encoding.ASCII.GetBytes(h.ToString()); w.Write(hb.Length); w.Write(hb); foreach (var k in Y) { foreach (float e in k.Value.V) w.Write(e); foreach (int e in k.Value.I) w.Write(e); } }
         foreach (var k in Y) Console.WriteLine($"{k.Key}: {k.Value.N} köşe, {k.Value.I.Count / 3} üçgen"); return 0;
     }
