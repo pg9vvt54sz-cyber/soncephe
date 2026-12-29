@@ -21,7 +21,7 @@ if [ ! -f "$S/unity/ios.tamam" ]; then curl $X "$B/LinuxEditorTargetInstaller/Un
 if [ ! -x "$S/dxc/bin/dxc" ]; then mkdir -p "$S/dxc"; curl $X -o "$S/dxc/d.tgz" https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2505.1/linux_dxc_2025_07_14.x86_64.tar.gz; tar -xzf "$S/dxc/d.tgz" -C "$S/dxc"; fi
 # Yarım kollar: calisma/<kol> son hâlini açar. Henüz unity-migration'a girmemiş olanlar gelir.
 git fetch -q origin unity-migration '+refs/heads/calisma/*:refs/remotes/origin/calisma/*'
-for r in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/calisma/); do k=${r##*/}; mkdir -p "$S/tmp_$k" "$S/unity/is_$k"; [ -d "$S/is/$k" ] && continue
+for r in $(git for-each-ref --format='%(refname:short)' refs/remotes/origin/calisma/); do k=${r##*/}; grep -qx "$k" Unity/Tools/Devam/biten.txt && continue; mkdir -p "$S/tmp_$k" "$S/unity/is_$k"; [ -d "$S/is/$k" ] && continue
   if git merge-base --is-ancestor "$r" origin/unity-migration; then echo "$k: bitmiş ve birleşmiş"; continue; fi
   git worktree add -q --no-checkout -B "is/$k" "$S/is/$k" "$r"; (cd "$S/is/$k" && git sparse-checkout set Unity sunucu .github && git checkout -q "is/$k"); echo "$k: yarım iş açıldı ($(git log -1 --format=%s "$r" | cut -c1-90))"; done
 echo "Hazır. Ortam: . $S/ortam.sh"
