@@ -20,6 +20,11 @@ namespace SonCephe.EditorTools
     [InitializeOnLoad]
     public static class SCSetup
     {
+        /// <summary>
+        /// Unity test sürümünün kimliği. Yayındaki (web tabanlı) uygulama com.soncephe.oyun kullanır; aynı kimlik verilirse telefonda onun
+        /// ÜSTÜNE kurulur. Unity sürümü canlı oyunun yerine geçirilene kadar ayrı kalmalıdır.
+        /// </summary>
+        public const string PaketKimligi = "com.soncephe.unity";
         const string AutoKey = "SonCephe.AutoSetupDone.";
 
         static SCSetup()
@@ -29,7 +34,8 @@ namespace SonCephe.EditorTools
 
         static void TryAutoRun()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+            // bulut derlemesi kurulumu kendisi çağırır (SCBuild.CI / SCBulut); burada da başlarsa aynı iş iki kez yapılır
+            if (Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode) return;
             if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += TryAutoRun; return; }
             string key = AutoKey + Application.dataPath.GetHashCode();
             if (!EditorPrefs.GetBool(key, false) && !File.Exists(SCPaths.TestScene) && File.Exists(SCPaths.ModelPath("Erkek")))
@@ -141,6 +147,8 @@ namespace SonCephe.EditorTools
             {
                 Debug.LogException(e);
                 log.AppendLine("HATA: " + e.Message);
+                // yarım kurulumla derlemeye devam edilmesin: bulutta hata yukarı iletilir ve derleme durur
+                if (Application.isBatchMode) { Debug.Log("[SonCephe] Kurulum yarıda kaldı:\n" + log); throw; }
             }
             finally { EditorUtility.ClearProgressBar(); }
             Debug.Log("[SonCephe] Kurulum özeti:\n" + log);
@@ -176,9 +184,9 @@ namespace SonCephe.EditorTools
         public static void PlayerSettingsSetup(StringBuilder log)
         {
             PlayerSettings.companyName = "SonCephe";
-            PlayerSettings.productName = "Son Cephe";
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.soncephe.oyun");
-            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, "com.soncephe.oyun");
+            PlayerSettings.productName = "Son Cephe Unity";   // yayındaki uygulamayla karışmasın
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PaketKimligi);
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, PaketKimligi);
             PlayerSettings.bundleVersion = "0.1.0";
 
             // yalnızca yatay ekran
@@ -210,7 +218,7 @@ namespace SonCephe.EditorTools
 
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(SCPaths.UI + "/Ikon.png");
             if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
-            log.AppendLine("Oyuncu ayarları: Son Cephe, com.soncephe.oyun, yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 15+, Android 8.0+.");
+            log.AppendLine("Oyuncu ayarları: Son Cephe Unity, " + PaketKimligi + ", yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 15+, Android 8.0+.");
         }
 
         // ------------------------------------------------------------ URP

@@ -135,7 +135,7 @@ Bu bulut ortamında Unity, Android SDK ve Xcode yok; derleme sizin bilgisayarın
 - HUD DÜZENLE: her butonun yeri, boyutu, şeffaflığı; 2-3-4-5 parmak hazır düzenleri; 3 kayıt yuvası. Ayarlar kalıcıdır.
 
 ## Bulut derlemesi: ücretsiz imzasız IPA, APK ve tarayıcı sürümü (bilgisayar gerekmez)
-`.github/workflows/derleme.yml` GitHub'ın ücretsiz makinelerinde derler (açık/public depoda macOS dakikaları ücretsizdir):
+Güncel yol ve gereken gizli değerler: `Belgeler/GECIS_DURUMU.md`. Depo kökündeki `.github/workflows/unity-derleme.yml` GitHub'ın ücretsiz makinelerinde derler (açık/public depoda macOS dakikaları ücretsizdir):
 1. GitHub'da yeni bir depo açın ve bu klasörü yükleyin (`OriginalAssets` gerekmez).
 2. Depo → Settings → Secrets and variables → Actions → üç gizli ayar ekleyin: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
    - `UNITY_LICENSE`: Unity Personal lisans dosyasının (Unity_lic.ulf) içeriği. Bu dosya Unity Hub'a bir kez giriş yapılan

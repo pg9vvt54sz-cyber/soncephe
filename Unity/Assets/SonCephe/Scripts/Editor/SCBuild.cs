@@ -52,8 +52,8 @@ namespace SonCephe.EditorTools
         }
 
         /// <summary>
-        /// Bulut derlemesi (GitHub Actions / GameCI). Proje ilk kez açıldığında kurulum, harita, NavMesh ve lobi
-        /// burada soru sormadan üretilir, ardından istenen hedef derlenir.
+        /// Bulut derlemesi (GitHub Actions). Sahne, prefab, malzeme ve Animator'lar SCBulut.Hazirla ile soru sormadan üretilir,
+        /// denetlenir, ardından istenen hedef derlenir. Unity Build Automation bunun yerine SCBulut.OnExport'u çağırır.
         ///   -executeMethod SonCephe.EditorTools.SCBuild.CI -scTarget iOS|Android|AndroidAab|WebGL
         /// </summary>
         public static void CI()
@@ -64,18 +64,7 @@ namespace SonCephe.EditorTools
             Debug.Log("[SonCephe] Bulut derlemesi: " + target);
             try
             {
-                if (!File.Exists(SCPaths.TestScene)) SCSetup.RunAll(false);
-                if (!File.Exists(SCMapBuilder.MasterScene) && File.Exists(SCMapBuilder.ArtMap + "/Duzen/_harita_duzeni.json"))
-                {
-                    SCMapBuilder.BuildAllAuto();
-                    if (System.Environment.GetEnvironmentVariable("SC_SKIP_NAVMESH") != "1") SCMapBuilder.BakeNavMeshAuto();
-                }
-                SCPhase6Integration.BuildLobbyScene();
-                // tekrar çalıştırılabilir: ayarı zaten doğru olan varlık yeniden içe aktarılmaz
-                var perf = new System.Text.StringBuilder();
-                SCPerformansKurulumu.Uygula(perf, target != "WebGL");
-                Debug.Log("[SonCephe] Performans kurulumu:\n" + perf);
-                AssetDatabase.SaveAssets();
+                SCBulut.Hazirla(target != "WebGL");
             }
             catch (System.Exception e) { Debug.LogException(e); if (Application.isBatchMode) EditorApplication.Exit(1); return; }
 

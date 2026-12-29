@@ -274,6 +274,8 @@ namespace SonCephe.UI.Lobby
         void StartMatch()
         {
             string scene = m_Map == 0 ? mapScene : testScene;
+            // büyük harita pakette değilse (ilk bulut derlemeleri) test sahnesi açılır
+            if (!Application.CanStreamedLevelBeLoaded(scene) && Application.CanStreamedLevelBeLoaded(testScene)) scene = testScene;
             LobbyChoice.MapScene = scene;
             if (Application.CanStreamedLevelBeLoaded(scene)) StartCoroutine(Load(scene));
             else { OpenPanel(-1); Title("HATA"); Line("Sahne derleme listesinde yok: " + scene + ". Unity'de kurulumu çalıştırın.", -100f, 22, new Color(1f, 0.5f, 0.4f)); }

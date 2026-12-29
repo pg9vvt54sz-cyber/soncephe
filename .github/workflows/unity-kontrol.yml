@@ -1,0 +1,53 @@
+# Unity C# denetimi: Unity LİSANSI İSTEMEZ, Editor'ü çalıştırmaz. Unity'nin kendi derleyicisi, dll'leri ve paketleriyle
+# kodu Editor, Android ve iOS için derler; .meta dosyalarını denetler. Sahne, gölgelendirici ve paket (IPA/APK) DENETLEMEZ.
+name: Unity Kod Denetimi
+on:
+  push:
+    branches: [unity-migration]
+    paths: ['Unity/Assets/**', 'Unity/Packages/**', 'Unity/ProjectSettings/**', 'Unity/Tools/Derleme/**', '.github/workflows/unity-kontrol.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: unity-kontrol-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      SC_UNITY: /home/runner/unity/ed/Editor
+      SC_IOS: /home/runner/unity/ios
+      SC_IS: /home/runner/unity-is
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Unity
+      - name: .meta dosyaları
+        run: python3 Unity/Tools/Derleme/meta_uret.py --denetle
+      - name: Unity sürümü
+        id: surum
+        run: |
+          S=$(sed -n 's/^m_EditorVersion: //p' Unity/ProjectSettings/ProjectVersion.txt)
+          R=$(sed -n 's/^m_EditorVersionWithRevision: .*(\(.*\))$/\1/p' Unity/ProjectSettings/ProjectVersion.txt)
+          test -n "$S" && test -n "$R"
+          echo "s=$S" >> "$GITHUB_OUTPUT"; echo "r=$R" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        id: onbellek
+        with:
+          path: /home/runner/unity
+          key: unity-dll-${{ steps.surum.outputs.s }}-v1
+      - name: Unity kütüphanelerini indir (yalnız derleyici, dll ve paketler)
+        if: steps.onbellek.outputs.cache-hit != 'true'
+        run: |
+          set -o pipefail
+          B=https://download.unity3d.com/download_unity/${{ steps.surum.outputs.r }}
+          V=${{ steps.surum.outputs.s }}
+          mkdir -p /home/runner/unity/ed /home/runner/unity/ios
+          curl -fsS --retry 3 "$B/LinuxEditorInstaller/Unity-$V.tar.xz" | tar -xJ -C /home/runner/unity/ed --wildcards \
+            'Editor/Data/Managed/*' 'Editor/Data/NetStandard/*' 'Editor/Data/NetCoreRuntime/*' 'Editor/Data/DotNetSdkRoslyn/*' \
+            'Editor/Data/Resources/PackageManager/Editor/*' 'Editor/Data/Resources/PackageManager/BuiltInPackages/*'
+          curl -fsS --retry 3 "$B/LinuxEditorTargetInstaller/UnitySetup-iOS-Support-for-Editor-$V.tar.xz" | tar -xJ -C /home/runner/unity/ios --wildcards '*/Variations/il2cpp/Managed/*'
+          du -sh /home/runner/unity
+      - name: C# derleme (Editor, Android, iOS)
+        run: python3 Unity/Tools/Derleme/derleme_denetimi.py

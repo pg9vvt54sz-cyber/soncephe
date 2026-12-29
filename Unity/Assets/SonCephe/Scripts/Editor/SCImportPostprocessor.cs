@@ -177,8 +177,13 @@ namespace SonCephe.EditorTools
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(SCPaths.Root + "/Art/")) return;
+            // harita dokularının kuralı SCMapImportPostprocessor'dadır; ikisi birden yazarsa sonuç çalışma sırasına kalır
+            if (assetPath.StartsWith(SCMapImportPostprocessor.MapRoot) || assetPath.StartsWith(SCMapImportPostprocessor.MapUI)) return;
             var ti = (TextureImporter)assetImporter;
-            if (!ti.importSettingsMissing) return; // yalnızca ilk içe aktarmada
+            // yalnızca ilk içe aktarmada. importSettingsMissing yalnız .meta hiç yokken doğrudur; depodaki sade (yalnız GUID'li) .meta'larda
+            // yanlış döner ve normal haritaları düz renk dokusu olarak içe aktarılırdı. Bu yüzden modellerdeki gibi işaret kullanılır.
+            if (ti.userData != null && ti.userData.Contains(Marker)) return;
+            ti.userData = Marker;
             string file = Path.GetFileNameWithoutExtension(assetPath);
             bool ui = assetPath.StartsWith(SCPaths.UI + "/");
             if (ui)
