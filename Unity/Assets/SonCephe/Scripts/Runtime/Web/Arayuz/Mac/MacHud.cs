@@ -96,6 +96,7 @@ namespace SonCephe.Web.Arayuz
             if (D == null) return; Zaman += dt; KipBul(); Akis(dt); for (int i = 0; i < L.Count; i++) { var e = L[i]; if (e.Acik) e.Kare(dt); }
         }
         public T Ekran<T>() where T : HudEkrani { for (int i = 0; i < L.Count; i++) if (L[i] is T t) return t; return null; }
+        internal void HepsiniYenile() { for (int i = 0; i < L.Count; i++) if (L[i].Acik) L[i].Yenile(); }
         T Ekle<T>(T e) where T : HudEkrani { e.H = this; L.Add(e); return e; }
     }
 

@@ -30,6 +30,8 @@ namespace SonCephe.Web.Oyun
         public bool Acik => no >= 0;
         /// <summary>tur: motor, araba, tank, helikopter, ucak… (web T.tip) · gorunum: araç görünümünün kimliği · koltukSayisi: koltuk noktaları.</summary>
         public string tur = "", gorunum = ""; public int koltukSayisi = 1, bombaSayisi;
+        /// <summary>Tekerlerin yeri: x web'in yanı, y ileri (patlakLastik bitleri bu sıradadır) · gaz: pilotun gazı 0-1.</summary>
+        public Vector2[] tekerler = System.Array.Empty<Vector2>(); public float gaz;
         /// <summary>kilitli: bu koltuktan silah kullanılmaz · jet: bomba düğmesi çıkar · siper: üstü kapalı koltuk (nişan düğmesi topla birlikte görünür) · makineliVar: taramalıya geçilebilir · otoHiz: gaz kilitli · muhimmatVar: helikopter/uçak düğmeleri.</summary>
         public bool kilitli, jet, siper, makineliVar, otoHiz;
     }
