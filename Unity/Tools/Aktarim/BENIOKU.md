@@ -16,6 +16,7 @@ export SC_UNITY=<yer>/Editor SC_IS=<geçici> SC_DXC=<yer>/dxc   # denetimler iç
 | `sayfa/dok.js` | Sayfa içinde: `Dokucu` (dokular, içerik özetiyle tek kopya), `glb(kök, D, {ad, olcek, insan, klipler, sc, tut, adla})`, `gonder(yol, bayt)` |
 | `yaz.mjs` | Dosya yazma, PNG, iş kaydı (`guncelMi`, `isBitti`): kaynağı değişmeyen iş yeniden yapılmaz |
 | `goster.mjs` | Çıkan GLB'yi oyundan bağımsız, düz GLTFLoader ile açıp görüntüsünü alır |
+| `is_efekt.mjs`, `efekt_malzeme.py`, `is_goz.mjs` | Savaş: efekt dokuları ve tabloları, efekt/hedef malzemeleri (köşe renkli SC_WebLit), birinci şahıs silah pozları. Sayısal sınama: `Tools/Derleme/mantik/savas_web.mjs` + `SavasTesti.cs`, sunucuyla `SavasAgTesti.cs` |
 
 Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır, ikinci çalıştırmada değişmeyeni atlar.
 
@@ -27,6 +28,13 @@ Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır
 | `node canakkale_kiyas.mjs <harita> <klasör> [sıra]` | Paketlerden C# ile kurulan sahneyi (`mantik/SahneDokumu.cs`) web'in aynı noktadaki görüntüsüyle yan yana çizer |
 
 `SC_OLCUM=olcum.json` verilirse `mantik/` sınamalarının (SiperTesti, OtTesti, CimenTesti) web tarafı da yazılır.
+
+## Silah, araç, eşya, ses
+- Sıra: `is_silah`, `is_esya`, `is_arac`, `is_desen`, `is_tablo` (araçların tablosunu okur), `is_kutu` (sandık modellerini okur), `is_ses`.
+- Silah uzayı: metre, +Z namlu, +Y yukarı, kabza orijinde. Bütün parçalar (Govde, Sarjor, Surgu …) orijindedir; noktalar `Veri/silahlar.json` içindedir.
+- Desen: ortak doku (`Desen/<id>.png`, alfa ışıma) + silahın sınırı (`Veri/desen_sinir.json`) + `SC_Desen`. Silah başına desen dokusu üretilmez.
+- Araç boyaları doku, enkaz `Malzeme/Arac_Kul`. Web'de modeli olmayan araç (KucukUcak) tabloda `model: ""` ile durur.
+- Karşılaştırma: `node mantik/silah_web.mjs web.json`, sonra `mantik_calistir.py mantik/SilahTesti.cs web.json <Art/Web>` (Tools/Derleme içinde).
 
 ## Kurallar
 - Çıktı `Assets/SonCephe/Art/Web/<Klasör>/<ad>.glb`, dokular `Art/Web/Dokular` (adları içerik özeti + `_Renk`, `_Normal`, `_MetallicSmoothness`, `_Isima`), tablolar `Art/Web/Veri/<ad>.json`, sesler `Art/Web/Ses`.

@@ -1,0 +1,61 @@
+using System;
+using UnityEngine;
+
+namespace SonCephe.Web.Hareket
+{
+    /// <summary>
+    /// Oyuncu kamerası (web/game.js updateCamera, aliKamera, applyLean; kamera105.js): omuz kamerası, birinci şahıs, nişanda göze geçiş, serbest bakış, eğilme, su altı, paraşüt, görüş açısı ve sarsıntı.
+    /// Araçta kamerayı araç kolu sürer (OyuncuHareket.baglam.aracta).
+    /// </summary>
+    [RequireComponent(typeof(Camera)), DisallowMultipleComponent]
+    public sealed class KameraKontrol : MonoBehaviour
+    {
+        Camera _k; readonly KameraTakip _tk = new KameraTakip(); double _goz = double.NaN, _gec, _sT, _sA, _dep; float _fov = 60f; bool _gizli;
+        /// <summary>Omuz kamerası sol omuzda · geri tepmenin kamerayı itişi (m) ve yatması (rad) · nişan büyütmesi (1: yok) · atış sonrası bekleme (sn).</summary>
+        public bool omuzSol; public double tepme, tepmeYatis, buyutme = 1, atisBekleme;
+        /// <summary>Karakterin gövdesi çizilmesin (birinci şahıs, dürbün ya da kamera gövdenin içinde).</summary>
+        public event Action<bool> GovdeGizle; public bool GovdeGizli => _gizli;
+        public double NisanGecis => _gec; /// <summary>Nişanın çıktığı yer ve yön: serbest bakışta da karakterin baktığı yer (mermi buradan hesaplanır).</summary>
+        public Vector3 NisanYeri { get; private set; } public Vector3 NisanYonu { get; private set; } = Vector3.forward;
+        /// <summary>Gözün gövdeye göre yeri verilirse birinci şahısta oraya biner (karakter modelinin göz kemiği).</summary>
+        public Transform goz;
+
+        void Awake() { _k = GetComponent<Camera>(); _k.nearClipPlane = .05f; Performans.RenkYonetici.KameraHazirla(_k); _fov = _k.fieldOfView; }
+        void OnEnable() { Performans.KareYonetici.Kamera = _k; } void OnDisable() { if (ReferenceEquals(Performans.KareYonetici.Kamera, _k)) Performans.KareYonetici.Kamera = null; }
+        public void Sifirla() { _tk.Sifirla(); _goz = double.NaN; _gec = _dep = 0; _sT = _sA = 0; }
+        /// <summary>Patlama ve ağır silah sarsıntısı. a: 0–1, t: sn.</summary>
+        public void Sars(float a, float t) { _sA = Math.Max(_sA, a); _sT = Math.Max(_sT, t); }
+        /// <summary>game.js explosion: 60 m'ye kadar uzaklıkla azalır.</summary>
+        public void Patlama(Vector3 yer) => Sars(Mathf.Clamp01(1f - Vector3.Distance(transform.position, yer) / 60f) * .5f, .5f);
+
+        internal void Kare(OyuncuHareket o, float dt)
+        {
+            var b = o.baglam; if (b.aracta) return; var M = o.Mantik; var p = M.p; var Y = M.yuruyus; var d = o.Durum; bool nis = o.Kontrol.Nisan, hava = b.havada, suda = p.suda && !hava, kapanik = !p.yasiyor || p.yarali;
+            _dep += ((!hava && !nis && p.yasiyor && p.hiz > 4.6 && p.durus == 0 ? 1 : 0) - _dep) * HM.Pay(dt, 6); // hareket.js deparKam: koşarken görüş açısı az açılır
+            _gec = HM.Kis(_gec + (nis ? dt / .10 : -dt / .15), 0, 1); double taban = Gorus.TabanFov(b.fpp, KontrolAyari.FovT, KontrolAyari.FovF), fh = Gorus.OptikFov(taban, nis || b.elDurbunu ? buyutme : 1) + (b.fpp ? 2.5 * _dep : 0) + (hava ? M.havaDurus.dal * 9 + M.havaDurus.il * 3 : 0); _fov += ((float)fh - _fov) * (float)HM.Pay(dt, Gorus.FovGecis); _k.fieldOfView = _fov; o.baglam.fovOran = _fov / taban;
+            double gw = suda ? (p.dalD > 0 ? DalisMotoru.Goz(p) : .75) - p.pos.y : M.hal == HareketHali.Merdiven ? 1.6 : Gorus.Goz[p.durus]; _goz = double.IsNaN(_goz) ? gw : _goz + (gw - _goz) * HM.Pay(dt, 17);
+            Vector3 yer; Quaternion bak = Bakis(p.yaw, p.pitch), don = bak; bool icinde = (b.fpp || b.elDurbunu || nis && _gec >= .6) && !hava && p.yasiyor;
+            if (icinde)
+            {   // göz: duvara 20 cm'den çok yaklaşmaz
+                if (goz != null && b.fpp && !nis) yer = goz.position; else yer = o.transform.position + Vector3.up * (float)(_goz + .05 + (p.suda ? 0 : Y.S.gorY));
+                Vector3 yn = bak * Vector3.forward; yn.y = 0f; float oda = yn.sqrMagnitude > 1e-4f && Physics.Raycast(yer, yn.normalized, out var v, .9f, o.Fizik.kameraMaske, QueryTriggerInteraction.Ignore) ? v.distance : .9f; yer += bak * Vector3.forward * Mathf.Max(0f, Mathf.Min(goz != null && b.fpp && !nis ? .06f : .32f, oda - .2f));
+                NisanYeri = yer; NisanYonu = bak * Vector3.forward; var g = o.Kontrol.goz; if (g.Acik) don = Quaternion.AngleAxis((float)(-g.y * Mathf.Rad2Deg), Vector3.up) * bak * Quaternion.AngleAxis((float)(-g.p * Mathf.Rad2Deg), Vector3.right); if (tepmeYatis != 0) don *= Quaternion.AngleAxis((float)(tepmeYatis * Mathf.Rad2Deg), Vector3.forward);
+                o.KameraM.d = 0;
+            }
+            else
+            {
+                var K = o.KameraM; if (K.d == 0) K.Sifirla(); double yz = hava ? o.Fizik.Zemin(p.pos.x, p.pos.z, p.pos.y) : p.pos.y;
+                K.Kare(_tk.Kare(p, Y, dt, _gec, b.fpp, hava, M.parasut, M.egil, omuzSol, o.Kontrol.ayar.tppUz, tepme, atisBekleme, yz, M.havaDurus.dal), dt);
+                double ky = K.poz.y; if (suda) ky = Math.Min(ky, DalisMotoru.KameraUst(p)); yer = new Vector3(-(float)K.poz.x, (float)ky, (float)K.poz.z); don = Bakis(K.yaw, K.pitch); NisanYeri = new Vector3(-(float)K.asil.x, (float)K.asil.y, (float)K.asil.z); NisanYonu = bak * Vector3.forward;
+            }
+            double l = M.egilS; if (Math.Abs(l) >= .01)
+            {   // eğilme: kamera yana kayar ve yatar, duvara girmez
+                Vector3 yn = bak * Vector3.right * Math.Sign(l); yn.y = 0f; yn.Normalize(); float oda = Physics.Raycast(yer, yn, out var v, 1.1f, o.Fizik.kameraMaske, QueryTriggerInteraction.Ignore) ? v.distance : 1.1f; Vector3 ek = yn * Mathf.Max(0f, Mathf.Min((float)(Math.Abs(l) * Gorus.EgilmeKay), oda - .2f)); yer += ek; NisanYeri += ek; don *= Quaternion.AngleAxis((float)(-l * Gorus.EgilmeYat * Mathf.Rad2Deg), Vector3.forward);
+            }
+            if (_sT > 0) { float s = (float)(_sA * _sT); yer += new Vector3(UnityEngine.Random.Range(-s, s), UnityEngine.Random.Range(-s, s), UnityEngine.Random.Range(-s, s)); _sT -= dt; if (_sT <= 0) _sT = _sA = 0; }
+            transform.SetPositionAndRotation(yer, don); bool gz = icinde || o.KameraM.gizli && !kapanik; if (gz != _gizli) { _gizli = gz; var e = GovdeGizle; if (e != null) e(gz); }
+        }
+        /// <summary>Web bakışı (yaw, pitch rad) → Unity dönüşü.</summary>
+        public static Quaternion Bakis(double yaw, double pitch) => Quaternion.Euler(-(float)(pitch * Mathf.Rad2Deg), 180f - (float)(yaw * Mathf.Rad2Deg), 0f);
+    }
+}

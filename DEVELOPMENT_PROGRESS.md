@@ -741,3 +741,5 @@ RP Sezon 01 (2026-12-29): `claude/rp-sezon1` dalında tamamlandı, 148.0-1 ile a
 Unity (2026-12-29, `unity-migration`): Derleme #3'ün hataları giderildi (Missing Script, eksik AudioSource, küp doku), Terörist ve Zombi kaldırıldı, derleme öncesi denetim (`SCDenetim.cs`, `kaynak_denetimi.py`) eklendi. C# 50/50 temiz. Unity Editor'de çalıştırılmadı; 4. derlemeyi kullanıcı başlatacak. Ayrıntı: Unity/Belgeler/GECIS_DURUMU.md
 
 Unity (2026-12-29, `unity-migration`): Derleme #4'ün hatası (okunamayan efekt dokusu) ve sıradaki malzemesiz uçak sorunu giderildi, PNG yazımı tek yere (`SCDokuYazici`) toplandı. Unity Editor'de çalıştırılmadı; 5. derlemeyi kullanıcı başlatacak.
+
+Unity (2026-12-29): Android derlemesi #5 başarılı (kullanıcı bildirdi). Telefonda denenmedi.

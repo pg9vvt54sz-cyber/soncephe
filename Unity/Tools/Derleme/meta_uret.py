@@ -22,7 +22,7 @@ def govde(yol):
     u = os.path.splitext(yol)[1].lower()
     if u == '.cs': return CS
     if u in ('.asmdef', '.asmref'): return 'AssemblyDefinitionImporter:\n  externalObjects: {}\n' + SON
-    if u in ('.json', '.txt', '.md', '.xml', '.csv'): return 'TextScriptImporter:\n  externalObjects: {}\n' + SON
+    if u in ('.json', '.txt', '.md', '.xml', '.csv', '.bytes'): return 'TextScriptImporter:\n  externalObjects: {}\n' + SON
     if u in DOKU: return 'TextureImporter:\n  externalObjects: {}\n  serializedVersion: 13\n  generateCubemap: 6\n  textureShape: 1\n' + SON
     if u == '.fbx': return 'ModelImporter:\n  serializedVersion: 24200\n  externalObjects: {}\n  materials:\n    materialImportMode: 2\n    materialName: 0\n    materialSearch: 1\n    materialLocation: 1\n' + SON
     if u in ('.wav', '.ogg', '.mp3'): return ''

@@ -5,7 +5,7 @@ Shader "SonCephe/HaritaLambert"
     Properties
     {
         [MainTexture] _BaseMap("Doku", 2D) = "white" {} [Normal] _BumpMap("Normal", 2D) = "bump" {} [MainColor] _BaseColor("Renk", Color) = (1,1,1,1) _OrnekRenk("Kopya rengi", Vector) = (1,1,1,1)
-        _BumpScale("Normal gücü", Float) = 1 _Cutoff("Kesme", Range(0,1)) = .5 _Isima("Kendi ışıması (doku ile çarpılır)", Vector) = (0,0,0,0) _Sek("Seken ışık payı", Float) = 0 _Kose("Köşe rengi tabanı, çarpanı", Vector) = (0,1,0,0) _Ton("Ton (rgb), doygunluk", Vector) = (1,1,1,1) _KutuBoy("Dünya kutusu kaplaması (1/m)", Float) = 1 _IcK("İç mekân ışığı: taban, y, x, z", Vector) = (1,0,0,0)
+        _BumpScale("Normal gücü", Float) = 1 _BumpY("Normal yeşilinin yönü (web v'si Unity'de ters: -1)", Float) = -1 _Cutoff("Kesme", Range(0,1)) = .5 _Isima("Kendi ışıması (doku ile çarpılır)", Vector) = (0,0,0,0) _Sek("Seken ışık payı", Float) = 0 _Kose("Köşe rengi tabanı, çarpanı", Vector) = (0,1,0,0) _Ton("Ton (rgb), doygunluk", Vector) = (1,1,1,1) _KutuBoy("Dünya kutusu kaplaması (1/m)", Float) = 1 _IcK("İç mekân ışığı: taban, y, x, z", Vector) = (1,0,0,0)
         [Toggle(_ALPHATEST_ON)] _AlphaClip("Alfa kesme", Float) = 0 [Toggle(_NORMALMAP)] _NormalVar("Normal haritası", Float) = 0 [Toggle(_BOYA)] _Boya("Boya maskesi", Float) = 0 [Toggle(_SUTUN)] _Sutun("Üç sütun", Float) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Yüz", Float) = 2 _SrcBlend("", Float) = 1 _DstBlend("", Float) = 0 _ZWrite("", Float) = 1 _Kay("Derinlik kayması", Float) = 0
     }
@@ -14,7 +14,7 @@ Shader "SonCephe/HaritaLambert"
     #include "Assets/SonCephe/Art/Shaders/Harita/SCHarita.hlsl"
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap);
     CBUFFER_START(UnityPerMaterial)
-        float4 _BaseMap_ST; half4 _BaseColor; half4 _Isima; float4 _Kose; half4 _Ton; half4 _IcK; float _KutuBoy; half _BumpScale; half _Cutoff; half _Sek;
+        float4 _BaseMap_ST; half4 _BaseColor; half4 _Isima; float4 _Kose; half4 _Ton; half4 _IcK; float _KutuBoy; half _BumpScale; half _BumpY; half _Cutoff; half _Sek;
         #ifndef INSTANCING_ON
         float4 _OrnekRenk;
         #endif
@@ -58,7 +58,7 @@ Shader "SonCephe/HaritaLambert"
             half3 wn = HWeb(y.normal); y.ham = 1; y.renk *= _IcK.x + _IcK.y * wn.y + _IcK.z * wn.x + _IcK.w * wn.z;
         #endif
         #ifdef _NORMALMAP
-            y.normal = HNormal(i.ws, y.normal, i.ek.xy, UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.ek.xy), _BumpScale));
+            y.normal = HNormal(i.ws, y.normal, i.ek.xy, UnpackNormalScale(SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, i.ek.xy), _BumpScale) * half3(1, _BumpY, 1));
         #endif
     }
     void HKes(float4 uv, half4 renk, float3 ws)
