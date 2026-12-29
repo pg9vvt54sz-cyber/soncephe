@@ -45,6 +45,14 @@ namespace SonCephe.Web.Arayuz
         void OyundanCik();
         /// <summary>Klavye ve fareyle oynanıyor.</summary>
         bool Bilgisayar { get; }
+        /// <summary>Ekranın gösterebildiği en yüksek kare hızı seçeneği (30, 45, 60, 90, 120).</summary>
+        int EnFps { get; }
+        /// <summary>Cihaza uygun grafik düzeyi 0-5 (web/duzey.js cihazDuzey).</summary>
+        int UygunDuzey { get; }
+        /// <summary>Jiroskop: 0 cihazda yok, 1 var, 2 şu an veri geliyor.</summary>
+        int Jiroskop { get; }
+        /// <summary>Maçtaki düğme düzenleyicisini açar; null: bu yapıda yok.</summary>
+        Action DugmeDuzenle { get; }
     }
 
     /// <summary>Sonradan inen içerik birimleri; Unity'de IcerikGuncelleyici.</summary>

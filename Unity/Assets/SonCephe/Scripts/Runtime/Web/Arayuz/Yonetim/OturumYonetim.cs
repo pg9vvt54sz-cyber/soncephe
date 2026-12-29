@@ -8,8 +8,8 @@ namespace SonCephe.Web.Arayuz
         void BaglanYonetim(AgIstemci a)
         {
             a.Istatistik.BegeniGeldi += (ad, n) => { if (a != Istemci) return; Y.Bul<ProfilEkrani>()?.Begenildi(n); if (Lobide) Y.Uyari(ad + " profilini beğendi"); };
-            a.Istatistik.HediyeGeldi += (ad, h, pop) => { if (a != Istemci) return; Y.Bul<ProfilEkrani>()?.Populer(pop); if (Lobide) Y.Uyari(ad + " sana hediye gönderdi"); };
             a.Bildirme.YeniBildirim += (ad, n, s) => { if (a != Istemci) return; Y.Bul<AyarlarEkrani>()?.YonetimYeni(); if (Lobide) Y.Uyari($"Yeni bildirim: {ad} · Ayarlar › Yönetim", 4); };
+            a.Uc.YeniTalep += (ad, i, n) => { if (a == Istemci) Y.Bul<AyarlarEkrani>()?.YonetimYeni(); };
             a.Bildirme.YetkiDegisti += v => { if (a != Istemci) return; Y.Bul<AyarlarEkrani>()?.YetkiDegisti(); Y.Uyari(v ? "Sana yetki verildi: Ayarlar › Yönetim bölümünden bildirimlere bakabilirsin" : "Yönetim yetkin kaldırıldı", 5); Duyur(Konu.Hesap); };
             a.Bildirme.HediyeGeldi += L =>
             {

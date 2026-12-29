@@ -26,6 +26,7 @@ namespace SonCephe.Web.Arayuz
                 case "klan": Tek(new KlanEkrani()); break;
                 case "profil": ProfilAc(Ben); break;
                 case "gecmis": Y.Ac(new MacGecmisiEkrani()); break;
+                case "ayarlar": Tek(new AyarlarEkrani()); break;
                 case "indir": Tek(new IndirmelerEkrani()); break;
             }
         }
