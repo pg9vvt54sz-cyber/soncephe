@@ -94,8 +94,10 @@ namespace SonCephe.Web.Surus
         {
             switch (id) { case "aIn": In(); break; case "aKoltuk": Koltuk(); break; case "bTar": Koltuk(koltuk == 1 ? 0 : 1); break; case "aKam": KameraDegis(); break; case "aKorna": Korna(); break; case "aOto": if (Sofor) kontrol.oto = !kontrol.oto; break; case "hvBom": Y.ates.BombaBirak(); break; }
         }
+        /// <summary>Bin/in/koltuk düğmesinin burada işlendiği kare: aynı dokunuş arayüzden (IOyunIslem) ikinci kez gelirse sayılmaz.</summary>
+        public int dugmeKare = -1;
         /// <summary>KontrolMantigi.Dugme: araçla ilgili olanı işler.</summary>
-        internal void Dugme(string id) { if (id == "bUse") { if (arac != null || Y.binilir != null && (Y.durum == null || Y.durum.eylemler.Count == 0 || Y.durum.eylemler[0].id == AracYonetici.BinEylemi)) Kullan(); return; } if (arac == null) return; kontrol.Basildi(id); if (Kilitli && id == "bKos" && Sofor && Y.iyiles != null) Y.iyiles(); }
+        internal void Dugme(string id) { if (id == "bUse") { if (arac != null || Y.binilir != null && (Y.durum == null || Y.durum.eylemler.Count == 0 || Y.durum.eylemler[0].id == AracYonetici.BinEylemi)) { dugmeKare = Time.frameCount; Kullan(); } return; } if (arac == null) return; if (id == "aIn" || id == "aKoltuk") dugmeKare = Time.frameCount; kontrol.Basildi(id); if (Kilitli && id == "bKos" && Sofor && Y.iyiles != null) Y.iyiles(); }
         internal void DugmeBirak(string id) => kontrol.Birakildi(id);
 
         // ---- her kare (arac.js oyuncu, bakis)

@@ -176,7 +176,7 @@ namespace SonCephe.Web.Savas
         }
         void ArenadaDogdum(Ag.ArenaDogusu o)
         {
-            if (!o.Sag) { oyuncuSavas.sag = false; oyuncuSavas.can = 0; return; } oyuncuSavas.Dirilt(); ArenaDonat(o.Uzun, o.Uzun2, o.Bomba, o.Sis); oyuncu.Isinlan(o.Konum, o.Yon); yer.Temizle(); SisYonetici.Temizle(); dusen.Temizle();
+            if (!o.Sag) { oyuncuSavas.sag = false; oyuncuSavas.can = 0; return; } oyuncuSavas.Dirilt(); ArenaDonat(o.Uzun, o.Uzun2, o.Bomba, o.Sis); oyuncu.Isinlan(o.Konum, o.Yon); if (mac.Baslangic.Harita == "ambar" && mac.Arena.Faz == "oyna") return; /* arenaui.js dogur: Ambar'da el sürerken yer temizlenmez */ yer.Temizle(); SisYonetici.Temizle(); dusen.Temizle();
         }
         void ArenaDegisti(Ag.ArenaFazi o) => donmus = o.Faz == "don" || o.Faz == "ara" || o.Faz == "son";
         void ArenaSilahSecimi(Ag.ArenaSilahi o) { if (!o.Oldu || !oyuncuSavas.sag) return; ArenaDonat(o.Uzun, oyuncuSavas.canta.Yuva[1], o.Bomba, o.Sis); }
