@@ -16,4 +16,7 @@ for ad, doku in L.items():
     open(os.path.join(KOK, "Web/Efekt", ad + ".mat"), "w").write(s)
 s = sablon.replace("m_Name: Silah_Desen", "m_Name: SandikUzak"); s = re.sub(r"m_Shader: \{.*?\}", "m_Shader: {fileID: 4800000, guid: %s, type: 3}" % guid("Shaders/SC_WebLit.shader"), s)
 s = s.replace("- _Metallic: 0\n", "- _Metallic: 0.15\n").replace("- _Smoothness: 0.5\n", "- _Smoothness: 0.28\n"); open(os.path.join(KOK, "Web/Efekt/SandikUzak.mat"), "w").write(s)   # sandik.js: köşe renkli, puruz .72, metal .15
-print(len(L) + 1, "malzeme")
+h = s.replace("m_Name: SandikUzak", "m_Name: HedefDemir").replace("- _Metallic: 0.15\n", "- _Metallic: 0.2\n").replace("- _Smoothness: 0.28\n", "- _Smoothness: 0.4\n"); open(os.path.join(KOK, "Web/Efekt/HedefDemir.mat"), "w").write(h)   # egitimui.js: köşe renkli tahta, demir ve çelik
+h = s.replace("m_Name: SandikUzak", "m_Name: HedefKagit").replace("- _Metallic: 0.15\n", "- _Metallic: 0\n").replace("- _Smoothness: 0.28\n", "- _Smoothness: 0.1\n"); t = "    - _BaseMap:\n        m_Texture: {fileID: 2800000, guid: %s, type: 3}\n        m_Scale: {x: 1, y: 1}\n        m_Offset: {x: 0, y: 0}\n" % guid("Web/Efekt/Hedef_Kagit.png")
+h = h.replace("    m_TexEnvs: []\n", "    m_TexEnvs:\n" + t) if "m_TexEnvs: []" in h else re.sub(r"    m_TexEnvs:\n", "    m_TexEnvs:\n" + t, h, count=1); open(os.path.join(KOK, "Web/Efekt/HedefKagit.mat"), "w").write(h)
+print(len(L) + 3, "malzeme")

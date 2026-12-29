@@ -21,7 +21,8 @@ namespace SonCephe.Web.Savas
     {
         public static SavasYonetici Aktif { get; private set; }
         public OyuncuHareket oyuncu; public Ag.Mac mac; public OyunDurumu durum; public OyuncuSavas oyuncuSavas; public BombaYonetici bomba; public FuzeYonetici fuze; public OlumSandiklari sandik; public YardimSandiklari yardim; public YerEsyalari yer;
-        public readonly MermiYonetici mermi = new MermiYonetici(); public Poligon poligon; public readonly DusmanIsaretleri isaret = new DusmanIsaretleri(); public readonly CesetYonetici ceset = new CesetYonetici(); public readonly DusenSilahlar dusen = new DusenSilahlar(); public SavasEkrani ekran; BulaniklikGecisi _bulanik;
+        public readonly MermiYonetici mermi = new MermiYonetici(); public Poligon poligon; /// <summary>Yalnız Eğitim'de dolu.</summary>
+        public EgitimSavas egitimSavas; public readonly DusmanIsaretleri isaret = new DusmanIsaretleri(); public readonly CesetYonetici ceset = new CesetYonetici(); public readonly DusenSilahlar dusen = new DusenSilahlar(); public SavasEkrani ekran; BulaniklikGecisi _bulanik;
         /// <summary>Kendi silah desenlerimin kodu (web DS.kod).</summary>
         public string desenKodu = ""; /// <summary>Arenada geri sayım ve ara: ateş, bomba yok (AR.don).</summary>
         public bool donmus; public bool egitim, cnk; internal bool atisVar;
@@ -48,7 +49,7 @@ namespace SonCephe.Web.Savas
         public static SavasYonetici Olustur(OyuncuHareket oyuncu, Ag.Mac mac, OyunDurumu durum, string harita)
         {
             if (Aktif != null) Aktif.Kapat(); var g = new GameObject("Savas"); var s = g.AddComponent<SavasYonetici>(); s.oyuncu = oyuncu; s.mac = mac; s.durum = durum ?? new OyunDurumu(); s.egitim = harita == "egitim"; s.cnk = harita == "canakkale"; var k = g.transform; Aktif = s;
-            s.bomba = new BombaYonetici(k); s.fuze = new FuzeYonetici(k) { Cevrimici = mac != null, Kamera = oyuncu != null ? oyuncu.kamera : null }; s.sandik = new OlumSandiklari(k); s.yardim = new YardimSandiklari(k, s.sandik); s.yer = new YerEsyalari(k) { Egitim = s.egitim }; s.oyuncuSavas = new OyuncuSavas(s) { }; s.oyuncuSavas.hedef.no = s.Ben; SavasHedefi.Hepsi.Add(s.oyuncuSavas.hedef);
+            s.bomba = new BombaYonetici(k); s.fuze = new FuzeYonetici(k) { Cevrimici = mac != null, Kamera = oyuncu != null ? oyuncu.kamera : null }; s.sandik = new OlumSandiklari(k); s.yardim = new YardimSandiklari(k, s.sandik); s.yer = new YerEsyalari(k) { Egitim = s.egitim }; s.oyuncuSavas = new OyuncuSavas(s) { }; s.oyuncuSavas.hedef.no = s.Ben; SavasHedefi.Hepsi.Add(s.oyuncuSavas.hedef); if (s.egitim && mac == null) s.egitimSavas = new EgitimSavas(s);
             s.ceset.Duvar = oyuncu != null ? oyuncu.Fizik : null; return s;
         }
         /// <summary>Tabloları, modelleri ve efektleri yükler. Maç yükleme ekranında beklenir.</summary>
@@ -56,12 +57,12 @@ namespace SonCephe.Web.Savas
         {
             await Task.WhenAll(SilahVeri.Yukle(), EsyaVeri.Yukle(), DesenVeri.Yukle(), TutusVeri.Yukle(), GozSilahi.Hazirla()); if (_kapandi) return; await EfektYonetici.Hazirla(null, desenler); if (_kapandi) return; await Task.WhenAll(bomba.Hazirla(), fuze.Hazirla(), sandik.Hazirla(), yardim.Hazirla()); if (_kapandi) return;
             var e = await SavasEkrani.Olustur(); if (_kapandi) { if (e != null) Destroy(e.gameObject); return; } ekran = e; var o = oyuncuSavas; if (e != null) { e.optik = o.optik; e.elDurbunu = o.elDurbunu; e.bulanik = o.bulanik; e.kilit = o.kilit; e.fuze = fuze; e.isaret = isaret; } o.bulanik.Telefon = PerfState.Mobile;
-            var k = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; if (k != null) { var b = await BulaniklikGecisi.Olustur(o.bulanik, k); if (_kapandi) { if (b != null) b.Kapat(); return; } _bulanik = b; } _hazir = true;
+            var k = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; if (k != null) { var b = await BulaniklikGecisi.Olustur(o.bulanik, k); if (_kapandi) { if (b != null) b.Kapat(); return; } _bulanik = b; } if (egitimSavas != null) { await egitimSavas.Hazirla(); if (_kapandi) return; } _hazir = true;
         }
         /// <summary>Olayları bağlar, oyuncuyu başlangıç durumuna getirir. ganimet: maç tohumundan üretilen yerdeki eşya (Ganimet.Mac).</summary>
         public void Basla(List<GanimetEsyasi> ganimet, string uzun = "M416", string uzun2 = null)
         {
-            Bagla(); yer.Temizle(); if (ganimet != null) yer.Ekle(ganimet); oyuncuSavas.toplama.Cevrimici = mac != null; if (egitim || mac != null && mac.Baslangic != null && mac.Baslangic.Faz == "savas") Silahsiz(); else oyuncuSavas.Basla(EsyaVeri.Baslangic, EsyaVeri.Kapasite(""), SilahVeri.Bul(uzun) != null ? uzun : "M416", uzun2, "M1911");
+            Bagla(); yer.Temizle(); if (ganimet != null) yer.Ekle(ganimet); if (egitimSavas != null) egitimSavas.Masalar(); oyuncuSavas.toplama.Cevrimici = mac != null; if (egitim || mac != null && mac.Baslangic != null && mac.Baslangic.Faz == "savas") Silahsiz(); else oyuncuSavas.Basla(EsyaVeri.Baslangic, EsyaVeri.Kapasite(""), SilahVeri.Bul(uzun) != null ? uzun : "M416", uzun2, "M1911");
             if (mac != null) { EkleKisiler(); var d = mac.Baslangic != null ? mac.Baslangic.Donus : null; if (d != null) Don(d); } GiyimYaz(); CantaDegisti();
         }
         /// <summary>Uçaktan silahsız atlanır: can malzemesi ve bıçak kalır, bomba yoktur. Çanakkale'de birer bomba da verilir (sunucu/mac.js başlangıç).</summary>
@@ -182,8 +183,10 @@ namespace SonCephe.Web.Savas
         // ------------------------------------------------------------------ oyuncudan gelenler
         void Dustu(float n) => oyuncuSavas.HasarAl(n, "dusme"); void IsBirak() => oyuncuSavas.IsBirak();
         void MermiGecti(Vector3 a, Vector3 b, bool ben) { if (ben || mac != null) return; var d = b - a; float l = d.magnitude; if (l > .1f) MermiYonetici.Vizilti(a, d / l, l, oyuncu.transform.position); }
-        internal bool YerelHasar(SavasHedefi h, float n, string tur, bool kafa, string silah, float mesafe = -1f) { if (poligon != null && h.kukla) { poligon.KuklaVuruldu(Mathf.RoundToInt(mesafe >= 0f ? mesafe : Vector3.Distance(h.konum, oyuncu.transform.position)), n, kafa); if (PoligonYazisi != null) PoligonYazisi(poligon.Ozet); } return false; }
-        internal void PoligonIsabet(Poligon.Sonuc r) { if (PoligonYazisi != null) PoligonYazisi(poligon.Ozet); }
+        internal bool YerelHasar(SavasHedefi h, float n, string tur, bool kafa, string silah, float mesafe = -1f) { if (poligon != null && h.kukla) { poligon.KuklaVuruldu(Mathf.RoundToInt(mesafe >= 0f ? mesafe : Vector3.Distance(h.konum, oyuncu.transform.position)), n, kafa); PoligonYaz(); } return false; }
+        internal void PoligonIsabet(in Poligon.Vurus v, in Poligon.Sonuc r) { if (egitimSavas != null) egitimSavas.Vuruldu(v, r); PoligonYaz(); }
+        /// <summary>Üstteki sayaç yazısı (Atış, İsabet, Puan, son sonuç).</summary>
+        internal void PoligonYaz() { if (poligon != null && PoligonYazisi != null) PoligonYazisi(poligon.Ozet); }
         internal void OldumYaz() { if (OyuncuOldu != null) OyuncuOldu(); }
         internal string ZeminTuru(Vector3 y) { if (Zemin != null) return Zemin(y); return SavasDunyasi.Aktif.Isin(y + Vector3.up * .5f, Vector3.down, 1.5f, out var v) && v.malzeme != null ? v.malzeme : "toprak"; }
         public void Duyur(string yazi, float sn) => durum.DuyuruYaz(yazi, sn);
@@ -200,7 +203,7 @@ namespace SonCephe.Web.Savas
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f || oyuncu == null || oyuncu.Mantik == null || !_bagli) return; _kareSn += (Time.unscaledDeltaTime - _kareSn) * .05f; double ms = Ms;
-            foreach (var kv in _kisi) kv.Value.Kare(dt, ms); oyuncuSavas.Kare(dt); bomba.Kare(dt); fuze.Kare(dt); yardim.Kare(dt); if (poligon != null) poligon.Kare(dt); isaret.Kare(An); AteskesKare(dt); dusen.Kare(dt); sandik.Kare(dt, oyuncu.transform.position, oyuncuSavas.sag && !oyuncuSavas.yarali && !oyuncu.baglam.aracta); if ((_eyT -= dt) <= 0f) { _eyT = .1f; EylemYaz(); }
+            foreach (var kv in _kisi) kv.Value.Kare(dt, ms); oyuncuSavas.Kare(dt); bomba.Kare(dt); fuze.Kare(dt); yardim.Kare(dt); if (egitimSavas != null) egitimSavas.Kare(dt); isaret.Kare(An); AteskesKare(dt); dusen.Kare(dt); sandik.Kare(dt, oyuncu.transform.position, oyuncuSavas.sag && !oyuncuSavas.yarali && !oyuncu.baglam.aracta); if ((_eyT -= dt) <= 0f) { _eyT = .1f; EylemYaz(); }
         }
         void LateUpdate()
         {
@@ -214,7 +217,7 @@ namespace SonCephe.Web.Savas
 
         public void Kapat()
         {
-            if (_kapandi) return; _kapandi = true; Coz(); _gid.Clear(); foreach (var kv in _kisi) _gid.Add(kv.Key); foreach (int i in _gid) KisiSil(i); oyuncuSavas.Kapat(); SavasHedefi.Hepsi.Clear(); ceset.Temizle(); dusen.Temizle(); bomba.Kapat(); fuze.Kapat(); yer.Kapat(); yardim.Kapat(); sandik.Kapat(); SisYonetici.Temizle(); EfektYonetici.Temizle(); if (_bulanik != null) _bulanik.Kapat(); if (ekran != null) Destroy(ekran.gameObject); if (Aktif == this) Aktif = null; Destroy(gameObject);
+            if (_kapandi) return; _kapandi = true; Coz(); _gid.Clear(); foreach (var kv in _kisi) _gid.Add(kv.Key); foreach (int i in _gid) KisiSil(i); oyuncuSavas.Kapat(); if (egitimSavas != null) egitimSavas.Kapat(); SavasHedefi.Hepsi.Clear(); ceset.Temizle(); dusen.Temizle(); bomba.Kapat(); fuze.Kapat(); yer.Kapat(); yardim.Kapat(); sandik.Kapat(); SisYonetici.Temizle(); EfektYonetici.Temizle(); if (_bulanik != null) _bulanik.Kapat(); if (ekran != null) Destroy(ekran.gameObject); if (Aktif == this) Aktif = null; Destroy(gameObject);
         }
         void OnDestroy() { if (!_kapandi) Kapat(); }
         /// <summary>Hazirla bitti.</summary>

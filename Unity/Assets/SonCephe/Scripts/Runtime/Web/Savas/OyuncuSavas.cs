@@ -208,7 +208,7 @@ namespace SonCephe.Web.Savas
         {
             var d = Deger; var m = Mermi; Bakis(out var go, out var yon); bool sus = Susturucu, gozde = optik.Nisanda && optik.Tp >= .6 || i.fpp; Vector3 o, dd;
             if (gozde || Aracta) { o = go; dd = yon; } else { o = Yer + Vector3.up * GozBoyu(i.durus); dd = (MermiYonetici.NisanNoktasi(go, yon, g.menzil, Yer, hedef, arac) - o).normalized; }
-            double sac = atis.SacilmaCarpani(g, i) * d.Sacilma; Isaretle(go, yon, g.menzil); var nm = NamluYeri(out bool vm); if (S.poligon != null) S.poligon.AtisSayisi++;
+            double sac = atis.SacilmaCarpani(g, i) * d.Sacilma; Isaretle(go, yon, g.menzil); var nm = NamluYeri(out bool vm); if (S.poligon != null) { S.poligon.AtisSayisi++; S.PoligonYaz(); }
             for (int k = Mathf.Max(1, g.parca); k > 0; k--) Mermi1(g, o, AtisMotoru.Sac(dd, sac), nm);
             float kis = d.Namlu == "susturucu" ? .3f : d.Namlu == "alev" ? .6f : 1f; if (vm) EfektYonetici.NamluAtesiGoz(nm, yon, g.id, d.Namlu == "susturucu" ? .22f : d.Namlu == "alev" ? .5f : 1f, goz.Olcek, S.desenKodu, goz.NamluGoz, goz.Kok); else EfektYonetici.NamluAtesi(nm, yon, g.id, kis, S.desenKodu);
             _sayac++; _shotGecen = 0f; S.atisVar = true; tepme.Atis(g.tepme, d.TepmeOrani, i.nisanda, i.nisanda ? OptikMotoru.Buyutme(Durbun) : 1, i.durus, Aracta); if (vm) goz.Atis((float)d.Tepme); optik.Atis(d.Tepme); atis.AtisSonrasi(); _inc = -1; if (H.animator != null && H.animator.SilahIsinde && !atis.Dolduruyor) H.animator.SilahIsiBirak();
@@ -222,7 +222,7 @@ namespace SonCephe.Web.Savas
                 if (Net) { if (S.Sahada) Mac.MermiVurdu(s.kisi.no, Ag.AgTablo.SilahNo(g.id), o, d, s.kafa); return; } if (!s.kisi.kukla) return;
                 double h = HasarHesabi.Mermi(SilahDegeri.Tam(g.hasar), s.t, SilahDegeri.Tam(g.menzil), s.kafa); if (!s.kisi.yarali) h = HasarHesabi.Keskin(g.id, h, 999); bool oldu = S.YerelHasar(s.kisi, (float)h, "mermi", s.kafa, g.id, s.t); Isaret(oldu, s.kafa); EfektYonetici.Isabet(s.kisi.no, s.kisi.konum + Vector3.up * 1.2f, false, DesenVeri.Silah(S.desenKodu, g.id));
             }
-            else if (s.hedefVar && S.poligon != null) { var r = S.poligon.Vuruldu(s.hedef, Yer); S.PoligonIsabet(r); Isaret(false, r.tam); }
+            else if (s.hedefVar && S.poligon != null) { var r = S.poligon.Vuruldu(s.hedef, Yer); S.PoligonIsabet(s.hedef, r); Isaret(false, r.tam); }
             else if (s.arac >= 0 && S.Sahada) { if (Net) Mac.GovdeVurdu(s.arac, o, d, s.lastik); else if (SavasAraclari.Aktif != null) SavasAraclari.Aktif.Vuruldu(s.arac, g.botHasar > 0 ? g.botHasar : g.hasar, d, s.lastik); }
         }
         // dusman.js ates: nişangâh görünen düşmanın üstündeyken atılınca takıma işaret
