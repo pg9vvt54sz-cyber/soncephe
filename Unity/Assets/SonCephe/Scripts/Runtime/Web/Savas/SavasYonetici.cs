@@ -62,7 +62,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Olayları bağlar, oyuncuyu başlangıç durumuna getirir. ganimet: maç tohumundan üretilen yerdeki eşya (Ganimet.Mac).</summary>
         public void Basla(List<GanimetEsyasi> ganimet, string uzun = "M416", string uzun2 = null)
         {
-            Bagla(); yer.Temizle(); if (ganimet != null) yer.Ekle(ganimet); if (egitimSavas != null) egitimSavas.Masalar(); oyuncuSavas.toplama.Cevrimici = mac != null; if (egitim || mac != null && mac.Baslangic != null && mac.Baslangic.Faz == "savas") Silahsiz(); else oyuncuSavas.Basla(EsyaVeri.Baslangic, EsyaVeri.Kapasite(""), SilahVeri.Bul(uzun) != null ? uzun : "M416", uzun2, "M1911");
+            Bagla(); ceset.Duvar = oyuncu.Fizik; yer.Temizle(); if (ganimet != null) yer.Ekle(ganimet); if (egitimSavas != null) egitimSavas.Masalar(); oyuncuSavas.toplama.Cevrimici = mac != null; if (egitim || mac != null && mac.Baslangic != null && mac.Baslangic.Faz == "savas") Silahsiz(); else oyuncuSavas.Basla(EsyaVeri.Baslangic, EsyaVeri.Kapasite(""), SilahVeri.Bul(uzun) != null ? uzun : "M416", uzun2, "M1911");
             if (mac != null) { EkleKisiler(); var d = mac.Baslangic != null ? mac.Baslangic.Donus : null; if (d != null) Don(d); } GiyimYaz(); CantaDegisti();
         }
         /// <summary>Uçaktan silahsız atlanır: can malzemesi ve bıçak kalır, bomba yoktur. Çanakkale'de birer bomba da verilir (sunucu/mac.js başlangıç).</summary>
