@@ -219,8 +219,7 @@ namespace SonCephe.Vehicles
 
         public static VehicleRocket Launch(Vector3 pos, Vector3 dir, float speed, float damage, float radius, GameObject instigator, Transform ignoreRoot)
         {
-            if (s_Pool == null) s_Pool = Performance.ObjectPoolManager.Create("Roket", 48, Create, null, x => x.m_Trail.Clear());
-            var r = s_Pool.Get();
+            var r = Pool.Get();
             r.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(dir) * Quaternion.Euler(90f, 0f, 0f));
             r.m_Trail.Clear();   // eski konumdan namluya çizgi çekilmesin
             r.m_Dir = dir.normalized; r.m_Speed = speed; r.m_Damage = damage; r.m_Radius = radius;
@@ -229,6 +228,8 @@ namespace SonCephe.Vehicles
         }
 
         static Performance.BoundedPool<VehicleRocket> s_Pool;
+        static Performance.BoundedPool<VehicleRocket> Pool => s_Pool ??= Performance.ObjectPoolManager.Create("Roket", 48, Create, null, x => x.m_Trail.Clear());
+        public static void Warm(int total, int reserve) { Pool.Reserve = reserve; Pool.Prewarm(total); }
         TrailRenderer m_Trail;
 
         static VehicleRocket Create()

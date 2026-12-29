@@ -75,6 +75,7 @@ namespace SonCephe.EditorTools
             KaydetYonetici("ProjectSettings/DynamicsManager.asset");
             log.AppendLine("Çarpışma matrisi: Hitbox, Pickup ve FirstPerson katmanları fiziksel eşleşmeden çıkarıldı (sorgular aynı).");
             Profil(log);
+            SCHaritaOptimizasyon.Profiller(log);
             Varyantlar(log);
             if (varliklar) { Dokular(log); Sesler(log); Modeller(log); }
             AssetDatabase.SaveAssets();

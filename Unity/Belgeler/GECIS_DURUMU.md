@@ -33,3 +33,4 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 ## Denetim kayıtları
 - 29.12.2026, GitHub'da `Unity Kod Denetimi` (522a827): 50/50 C# derlemesi temiz, 959 varlığın tamamında `.meta` var, yinelenen GUID yok.
 - Bilerek hatalı dosya eklenen kopyada denetim hatayı yakaladı (CS0029).
+- 29.12.2026, performans eki (`PERFORMANS_UNITY.md`, 10. bölüm): 6000.3.31f1 ile 50/50 C# derlemesi temiz, saf testler 48/48. Editor'de ve telefonda çalıştırılmadı.

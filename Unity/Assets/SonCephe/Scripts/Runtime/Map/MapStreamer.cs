@@ -79,6 +79,9 @@ namespace SonCephe.Map
             var drop = DropDirector.Instance;
             // uçaksız başlangıç: oyuncunun çevresi yüksek öncelikle hemen yüklenir (binalar oyuncunun üstüne sonradan açılmasın)
             if (drop == null || (!drop.autoStart && !drop.Running)) yield return PreloadAround(Focus(), cellSize * 0.4f);
+            // küçük harita: kalan hücreler de baştan yüklenir, çatışma sırasında yükleme olmaz
+            var hp = GameOptimizationManager.Active;
+            if (hp != null && hp.preloadWholeMap) yield return PreloadAround(Focus(), 100000f);
         }
 
         void OnDestroy()
@@ -139,6 +142,7 @@ namespace SonCephe.Map
                 lookAhead = prof.streamLookAheadSeconds, maxLookAhead = prof.streamMaxLookAhead, minDwell = prof.streamMinDwell,
                 maxLoaded = PerfState.Mobile ? prof.maxLoadedCells[(int)DevicePerformanceDetector.Tier] : 0,
             };
+            s = GameOptimizationManager.Streaming(s);   // haritanın kendi değerleri
             // uçakta ve yüksekten düşerken yarıçap küçülür: hızla geçilen hücreler boşuna yüklenip boşaltılmasın (yalnız mobil)
             if (PerfState.Mobile || Travel == TravelMode.Arac) s = StreamingPlanner.ForMode(s, Travel, Mathf.Max(0f, height));
 

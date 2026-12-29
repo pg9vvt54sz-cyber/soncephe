@@ -25,6 +25,8 @@ namespace SonCephe.Performance
         public readonly ThermalPerformanceManager Thermal = new ThermalPerformanceManager();
         public readonly MemoryOptimizationManager Memory = new MemoryOptimizationManager();
         public readonly LODOptimizationManager Lod = new LODOptimizationManager();
+        /// <summary>Harita tanıma, harita profili ve maç başı hazırlığı.</summary>
+        public readonly GameOptimizationManager Game = new GameOptimizationManager();
 
         PerformanceProfile m_Profile;
         TimingWindow m_Window;
@@ -46,6 +48,7 @@ namespace SonCephe.Performance
             Thermal.SetSettings(m_Profile.thermalSettings);
             Monitor.Start(m_Profile);
             m_Scene = SceneManager.GetActiveScene().name;
+            Game.OnScene(m_Scene);
             SceneManager.sceneLoaded += OnSceneLoaded;
             Application.lowMemory += OnLowMemory;
             if (PerfState.Mobile)
@@ -97,6 +100,7 @@ namespace SonCephe.Performance
             if (mode != LoadSceneMode.Single) return;   // harita hücreleri: tekil sahne değil
             m_Scene = s.name;
             ObjectPoolManager.ReleaseAll();
+            Game.OnScene(s.name);
             Monitor.Stats.Clear();
             m_Window = default; m_Settle = SettleSeconds;
             Thermal.OnSceneChanged();
@@ -110,6 +114,7 @@ namespace SonCephe.Performance
         {
             float dt = Time.unscaledDeltaTime;
             Monitor.Frame(dt, m_Focused, out bool timing);
+            Game.Tick();
             if (dt > StallSeconds) { m_Window = default; m_DeskT = 0f; m_DeskN = 0; return; }   // yükleme/arka plan dönüşü ölçüme katılmaz
 
             if (!PerfState.Mobile) DesktopScale(dt);

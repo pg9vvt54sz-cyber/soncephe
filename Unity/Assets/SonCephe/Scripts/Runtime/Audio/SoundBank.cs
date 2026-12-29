@@ -58,6 +58,13 @@ namespace SonCephe.Audio
             return a;
         }
 
+        static void Quiet(AudioSource a)
+        {
+            if (a.clip == null) return;
+            if (a.volume <= 0.001f) { if (a.isPlaying) a.Pause(); }
+            else if (!a.isPlaying) a.Play();
+        }
+
         IEnumerator Periodic()
         {
             var wait = new WaitForSeconds(2.5f); int tur = 0;
@@ -70,6 +77,7 @@ namespace SonCephe.Audio
                 bool storm = w != null && w.current == SonCephe.World.WeatherKind.Firtina;
                 bool lobby = SceneManager.GetActiveScene().name == "Lobi";
                 m_Rain.volume = Mathf.MoveTowards(m_Rain.volume, rain ? 0.35f : 0f, 0.1f);
+                Quiet(m_Rain);   // yağmur yokken sessiz döngü çözülmesin
                 m_Wind.volume = storm ? 0.45f : 0.22f;
                 m_War.volume = lobby ? 0.12f : 0.18f;
             }

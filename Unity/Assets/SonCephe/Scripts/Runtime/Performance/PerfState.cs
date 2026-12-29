@@ -30,13 +30,17 @@ namespace SonCephe.Performance
         public static float Zoom = 1f;
         public static float CharNear = 28f, CharMid = 90f, CharFar = 200f;
         public static int SkinBones = 4;
+        /// <summary>Çizen kameranın yeri (LODOptimizationManager her kare yazar; yalnız mobil).</summary>
+        public static Vector3 Eye;
+        /// <summary>Bu uzaklıktan sonra araç tekerlek görselleri iki karede bir işlenir (harita profilinden).</summary>
+        public static float VehicleVisualDistance = float.MaxValue;
 
 #if UNITY_EDITOR
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             s_Mobile = -1; Particles = 1f; MinimapHz = 0f; MinimapTexture = false; Zoom = 1f;
-            CharNear = 28f; CharMid = 90f; CharFar = 200f; SkinBones = 4;
+            CharNear = 28f; CharMid = 90f; CharFar = 200f; SkinBones = 4; VehicleVisualDistance = float.MaxValue;
         }
 #endif
     }

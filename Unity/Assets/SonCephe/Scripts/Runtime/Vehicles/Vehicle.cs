@@ -4,6 +4,7 @@ using SonCephe.Character;
 using SonCephe.Combat;
 using SonCephe.Core;
 using SonCephe.Match;
+using SonCephe.Performance;
 using SonCephe.Throwables;
 using SonCephe.Weapons;
 using UnityEngine;
@@ -240,10 +241,24 @@ namespace SonCephe.Vehicles
             // park hâlinde uyuyan araçta yükseklik değişmez: uzun ışın atılmaz
             if (m_AltTimer <= 0f && (!m_AltKnown || Seats.OccupiedCount > 0 || !Body.IsSleeping())) { m_AltTimer = 0.2f; m_AltKnown = true; MeasureAltitude(); }
 
-            if (Seats.OccupiedCount > 0 || Rpm01 > 0.01f || !Body.IsSleeping()) UpdateVisuals(dt);
+            if (Seats.OccupiedCount > 0 || Rpm01 > 0.01f || !Body.IsSleeping()) Visuals(dt);
             UpdateDamageFx();
             UpdateAudio();
         }
+
+        float m_VisualDt; bool m_VisualSkip;
+        /// <summary>Uzak araçta (tekerlek bir iki piksel) görseller iki karede bir işlenir; atlanan süre sonrakine eklenir. Fizik, konum ve sürüş her karedekiyle aynıdır.</summary>
+        void Visuals(float dt)
+        {
+            m_VisualDt += dt;
+            float far = PerfState.VehicleVisualDistance * PerfState.Zoom;
+            m_VisualSkip = !m_VisualSkip && PerfState.Mobile && far < 1e6f && (transform.position - PerfState.Eye).sqrMagnitude > far * far;
+            if (m_VisualSkip) return;
+            UpdateVisuals(m_VisualDt); m_VisualDt = 0f;
+        }
+
+        /// <summary>Motor sesi duyulur mu: azami uzaklığın dışında ses zaten sıfırdır, çözümü durdurulur.</summary>
+        bool EngineAudible() { if (!PerfState.Mobile) return true; float r = m_Audio.maxDistance + 15f; return (transform.position - PerfState.Eye).sqrMagnitude < r * r; }
 
         protected virtual void LateUpdate()
         {
@@ -714,7 +729,7 @@ namespace SonCephe.Vehicles
         void UpdateAudio()
         {
             if (m_Audio == null) return;
-            bool run = (EngineOn || Rpm01 > 0.05f) && !IsWrecked && engineClip != null;
+            bool run = (EngineOn || Rpm01 > 0.05f) && !IsWrecked && engineClip != null && EngineAudible();
             if (run)
             {
                 if (m_Audio.clip != engineClip) m_Audio.clip = engineClip;

@@ -19,10 +19,14 @@ namespace SonCephe.Throwables
         float m_T = -1f;
         const float Life = 6f;
 
+        static BoundedPool<ExplosionFx> Pool => s_Pool ??= ObjectPoolManager.Create("Patlama", 8, Create, null, x => x.ResetState());
+
+        /// <summary>Maç başında hazırlanır: ilk patlamada parçacık sistemi kurulumu kareyi uzatmaz.</summary>
+        public static void Warm(int total, int reserve) { Pool.Reserve = reserve; Pool.Prewarm(total); }
+
         public static void Play(Vector3 pos, float scale = 1f)
         {
-            if (s_Pool == null) s_Pool = ObjectPoolManager.Create("Patlama", 8, Create, null, x => x.ResetState());
-            var fx = s_Pool.Get();
+            var fx = Pool.Get();
             if (fx != null)
             {
                 fx.transform.position = pos;

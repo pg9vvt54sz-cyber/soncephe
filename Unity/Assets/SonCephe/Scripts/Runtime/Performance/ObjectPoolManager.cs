@@ -59,17 +59,20 @@ namespace SonCephe.Performance
         public static void PlaySound(AudioClip clip, Vector3 pos, float volume, float minDistance = 1f, float maxDistance = 500f)
         {
             if (clip == null) return;
-            if (s_Sounds == null)
-                s_Sounds = Create("Ses", 12, () =>
-                {
-                    var go = new GameObject("HavuzSes"); go.transform.SetParent(Root, false); go.SetActive(false);
-                    var a = go.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1f; a.rolloffMode = AudioRolloffMode.Logarithmic;
-                    var ps = go.AddComponent<PooledSound>(); ps.source = a;
-                    return ps;
-                }, null, s => s.source.Stop());
-            var p = s_Sounds.Get();
+            var p = Sounds.Get();
             if (p != null) p.Play(clip, pos, volume, minDistance, maxDistance, s_Sounds);
         }
+
+        static BoundedPool<PooledSound> Sounds => s_Sounds ??= Create("Ses", 12, () =>
+        {
+            var go = new GameObject("HavuzSes"); go.transform.SetParent(Root, false); go.SetActive(false);
+            var a = go.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1f; a.rolloffMode = AudioRolloffMode.Logarithmic;
+            var ps = go.AddComponent<PooledSound>(); ps.source = a;
+            return ps;
+        }, null, s => s.source.Stop());
+
+        /// <summary>Maç başında hazırlanan ses kaynakları (GameOptimizationManager).</summary>
+        public static void WarmSounds(int total, int reserve) { Sounds.Reserve = reserve; Sounds.Prewarm(total); }
     }
 
     /// <summary>Havuzdaki tek seferlik ses: süresi dolunca kendini geri verir (kare başına Update yok, tek zamanlayıcı).</summary>

@@ -64,8 +64,7 @@ namespace SonCephe.Throwables
 
         public static SmokeVolume Spawn(Vector3 pos)
         {
-            if (s_Pool == null) s_Pool = ObjectPoolManager.Create("SisBulutu", 24, Create, null, x => x.m_Ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear));
-            var s = s_Pool.Get();
+            var s = Pool.Get();
             s.transform.position = pos;
             s.Age = 0f;
             s.m_Trigger.radius = 0.1f;
@@ -74,6 +73,9 @@ namespace SonCephe.Throwables
         }
 
         static BoundedPool<SmokeVolume> s_Pool;
+        static BoundedPool<SmokeVolume> Pool => s_Pool ??= ObjectPoolManager.Create("SisBulutu", 24, Create, null, x => x.m_Ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear));
+        /// <summary>Maç başında hazırlanır: ilk sis bombasında takılma olmaz.</summary>
+        public static void Warm(int total, int reserve) { Pool.Reserve = reserve; Pool.Prewarm(total); }
 
         static SmokeVolume Create()
         {

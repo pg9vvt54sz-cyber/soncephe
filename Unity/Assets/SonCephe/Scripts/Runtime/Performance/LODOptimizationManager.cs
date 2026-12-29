@@ -75,6 +75,7 @@ namespace SonCephe.Performance
             }
             if (Mathf.Abs(zoom - m_Zoom) > 0.05f || (zoom < 1.05f && m_Zoom >= 1.05f)) m_Zoom = zoom < 1.05f ? 1f : zoom;
             PerfState.Zoom = m_Zoom;
+            PerfState.Eye = m_Cam.transform.position;
 
             float bias = LodPolicy.ScopedBias(row.lodBias, m_Zoom);
             if (Mathf.Abs(bias - m_LodBias) > 0.02f || Mathf.Abs(QualitySettings.lodBias - bias) > 0.02f) { m_LodBias = bias; QualitySettings.lodBias = bias; }

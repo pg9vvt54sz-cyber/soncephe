@@ -196,7 +196,8 @@ Kaynak: `sesler`
 
 Bunlar birebir yazılmaz; aynı sonuç Unity sistemleriyle sağlanır ve telefonda ölçülür (A2'den itibaren).
 
-- [~] Uyarlamalı çözünürlük, ısınma ve bellek yönetimi, LOD, gölge sıklığı, nesne havuzu: Unity'de `Performance/` klasöründe kod var, telefonda denenmedi.
+- [~] Uyarlamalı çözünürlük, ısınma ve bellek yönetimi, LOD, gölge sıklığı, nesne havuzu: Unity'de `Performance/` klasöründe kod var, telefonda denenmedi. Harita başına performans profili, gölgelendirici ısıtması, eşya ızgarası ve geliştirici paneli de var (`PERFORMANS_UNITY.md`, 10. bölüm).
+- [~] İlk kullanım hazırlığı ve geliştirici paneli (`isit151` `panel151`, web 151.0-1, yalnız hız düzeltmesi): Unity karşılıkları `ShaderWarmupManager` ve `PerformancePanel`.
 - [ ] Paketlerin telefona inmesi (haritalar, karakterler, araçlar), sürüm bildirimi, akıcılık ölçümünün sunucuya gönderilmesi (A7).
 
 Kaynak: `kalite` `akici98` `akis` `bellek` `golge` `hafif50` `isik` `ikili` `gece` `fpstest51` `olcum` `depo` `paketler` `yukle` `dokual56` `boyut` `surum` `sw` `kenar` `yatay`

@@ -33,6 +33,9 @@ namespace SonCephe.Performance
         readonly float m_ShrinkAfter;
         float m_Timer; int m_Peak;
 
+        /// <summary>Maç boyunca hazır tutulacak nesne sayısı: süreyle küçültme bunun altına inmez (bellek uyarısı ve yükleme ekranı yine boşaltır).</summary>
+        public int Reserve { get; set; }
+
         public string Name { get; }
         public int MaxTotal => m_MaxTotal;
         public int ActiveCount => m_Active.Count;
@@ -106,7 +109,7 @@ namespace SonCephe.Performance
             m_Timer += dt;
             if (m_Timer < m_ShrinkAfter) return;
             m_Timer = 0f;
-            int keep = Math.Max(0, m_Peak - m_Active.Count);
+            int keep = Math.Max(0, Math.Max(m_Peak, Math.Min(Reserve, m_MaxTotal)) - m_Active.Count);
             m_Peak = m_Active.Count;
             int extra = m_Idle.Count - keep;
             if (extra > 0) Trim(m_Idle.Count - (extra + 1) / 2);

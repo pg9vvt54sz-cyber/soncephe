@@ -8,9 +8,14 @@ namespace SonCephe.Items
     /// Yerde duran eşya. Oyuncu yaklaşınca ItemPickup adını, ikonunu ve miktarını gösterir.
     /// Bırakılan eşyalar havuzdan gelir; yağma eşyaları hücre sahnesiyle birlikte yok olur.
     /// </summary>
-    public class WorldItem : MonoBehaviour, IIndexed
+    public class WorldItem : MonoBehaviour, IIndexed, IGridItem
     {
         public static readonly List<WorldItem> All = new List<WorldItem>();
+        // yakındaki eşya sorusu bölgesel yanıtlanır: her karakterin her taraması haritadaki bütün eşyaları gezmez
+        static readonly SpatialGrid<WorldItem> s_Grid = new SpatialGrid<WorldItem>(8f);
+
+        /// <summary>Yatay uzaklığı radius'u aşmayan eşyaları listeye ekler (sırasız).</summary>
+        public static void Near(Vector3 p, float radius, List<WorldItem> result) => s_Grid.Query(p.x, p.z, radius, result);
 
         public ItemDefinition def;
         [Min(1)] public int count = 1;
@@ -28,8 +33,12 @@ namespace SonCephe.Items
         public Sprite Icon => def != null ? def.icon : null;
 
         int IIndexed.ListIndex { get; set; } = -1;
-        void OnEnable() => All.AddIndexed(this);
-        void OnDisable() => All.RemoveIndexed(this);
+        long IGridItem.GridCell { get; set; }
+        int IGridItem.GridSlot { get; set; } = -1;
+        void OnEnable() { All.AddIndexed(this); Placed(); }
+        void OnDisable() { All.RemoveIndexed(this); s_Grid.Remove(this); }
+        /// <summary>Eşyanın yeri değişti: ızgaradaki gözü güncellenir.</summary>
+        public void Placed() { var p = transform.position; s_Grid.Put(this, p.x, p.z); }
 
         /// <summary>Eşya oluşturur (havuzdan veya yeni). Zemine oturtmak için yukarıdan aşağı ışın atar.</summary>
         public static WorldItem Spawn(ItemDefinition def, int count, Vector3 pos, Quaternion rot, Transform parent = null, float durability = -1f, bool snapToGround = true)
@@ -55,6 +64,7 @@ namespace SonCephe.Items
             wi.lootKey = null;
             wi.magazine = -1;   // havuzdan gelen eşyada eski değer kalmasın
             wi.gameObject.SetActive(true);
+            wi.Placed();   // yeni nesne açılırken henüz yerinde değildi
             return wi;
         }
 

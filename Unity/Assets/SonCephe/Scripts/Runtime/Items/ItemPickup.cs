@@ -71,15 +71,20 @@ namespace SonCephe.Items
             if (SCSettings.AutoPickup && m_AutoCooldown <= 0f) AutoPickup();
         }
 
+        static readonly List<WorldItem> s_Near = new List<WorldItem>(32);
+
         void Scan()
         {
             Nearby.Clear();
+            s_Near.Clear();
+            WorldItem.Near(transform.position, nearbyRadius, s_Near);
+            if (s_Near.Count == 0) { if (Local == this) { Focus = null; m_FocusDist = 0f; } return; }
             Vector3 eye = transform.position + Vector3.up * 1.2f;
             Vector3 fwd = view != null ? Vector3.ProjectOnPlane(view.forward, Vector3.up).normalized : transform.forward;
             WorldItem best = null; float bestScore = float.MaxValue; float bestDist = 0f;
-            for (int i = 0; i < WorldItem.All.Count; i++)
+            for (int i = 0; i < s_Near.Count; i++)
             {
-                var wi = WorldItem.All[i];
+                var wi = s_Near[i];
                 if (wi == null || wi.def == null) continue;
                 Vector3 p = wi.transform.position;
                 float d = Vector3.Distance(transform.position, p);
