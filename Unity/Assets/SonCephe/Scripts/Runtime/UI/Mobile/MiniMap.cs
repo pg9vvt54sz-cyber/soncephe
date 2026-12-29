@@ -16,8 +16,8 @@ namespace SonCephe.UI.Mobile
     public class MiniMap : MonoBehaviour, IPointerClickHandler
     {
         static Sprite s_Circle, s_Ring;
-        public static Sprite CircleSprite => s_Circle ??= MakeCircle(false);
-        public static Sprite RingSprite => s_Ring ??= MakeCircle(true);
+        public static Sprite CircleSprite => s_Circle != null ? s_Circle : s_Circle = MakeCircle(false);
+        public static Sprite RingSprite => s_Ring != null ? s_Ring : s_Ring = MakeCircle(true);
         public static Vector3? Marker { get; set; }
 
         Camera m_Cam; RenderTexture m_Rt; RawImage m_Img; Text m_Compass; RectTransform m_Root, m_Dots, m_Full;
@@ -37,8 +37,8 @@ namespace SonCephe.UI.Mobile
                     float a = ring ? Mathf.Clamp01(1f - Mathf.Abs(d - 0.93f) * 25f) : Mathf.Clamp01((1f - d) * 40f);
                     t.SetPixel(x, y, new Color(1f, 1f, 1f, a));
                 }
-            t.Apply();
-            return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f));
+            t.Apply(false, true);   // bir daha okunmaz: CPU kopyası bırakılır
+            return Sprite.Create(t, new Rect(0, 0, n, n), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect);
         }
 
         public void Build(RectTransform safe, Map.MapInfoAsset info)

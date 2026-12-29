@@ -237,11 +237,13 @@ namespace SonCephe.Tests
         {
             var l = QualityRow.Defaults();
             Assert.AreEqual(6, l.Length);
-            // Düşük: 0.60 ölçek, gölge kapalı, çimen %15, dekor 100 m, parçacık %30
-            Assert.AreEqual(0.6f, l[0].scaleStart); Assert.AreEqual(0f, l[0].shadowDistance); Assert.AreEqual(0.15f, l[0].grassDensity); Assert.AreEqual(100f, l[0].decorDistance); Assert.AreEqual(0.3f, l[0].particles);
-            Assert.AreEqual(0.8f, l[2].scaleStart); Assert.AreEqual(0.5f, l[2].grassDensity); Assert.AreEqual(200f, l[2].decorDistance); Assert.AreEqual(0.6f, l[2].particles);
-            Assert.AreEqual(1f, l[4].scaleStart); Assert.AreEqual(1f, l[4].grassDensity); Assert.AreEqual(400f, l[4].decorDistance); Assert.AreEqual(1f, l[4].particles);
-            Assert.AreEqual(0.6f, l[0].scaleMin); Assert.AreEqual(0.75f, l[0].scaleMax); Assert.AreEqual(0.65f, l[2].scaleMin); Assert.AreEqual(0.9f, l[2].scaleMax); Assert.AreEqual(0.75f, l[4].scaleMin); Assert.AreEqual(1f, l[4].scaleMax);
+            // zayıf telefon satırı: gölge kapalı, çimen %15, dekor 100 m, parçacık %30
+            Assert.AreEqual(0f, l[0].shadowDistance); Assert.AreEqual(0.15f, l[0].grassDensity); Assert.AreEqual(100f, l[0].decorDistance); Assert.AreEqual(0.3f, l[0].particles);
+            Assert.AreEqual(0.5f, l[2].grassDensity); Assert.AreEqual(200f, l[2].decorDistance); Assert.AreEqual(0.6f, l[2].particles);
+            Assert.AreEqual(1f, l[4].grassDensity); Assert.AreEqual(400f, l[4].decorDistance); Assert.AreEqual(1f, l[4].particles);
+            // görüntü net: her düzey tam çözünürlükte başlar; sınırlı iniş %70'in altına geçmez, Ultra HD'de hiç yoktur
+            foreach (var r in l) { Assert.AreEqual(1f, r.scaleStart); Assert.AreEqual(1f, r.scaleMax); Assert.GreaterOrEqual(r.scaleMin, 0.7f); }
+            Assert.AreEqual(1f, l[5].scaleMin); Assert.AreEqual("Akıcı", l[0].name); Assert.AreEqual("Akıcı", l[1].name);
             foreach (var r in l)
             {
                 Assert.LessOrEqual(r.scaleMin, r.scaleStart); Assert.LessOrEqual(r.scaleStart, r.scaleMax);
@@ -256,6 +258,24 @@ namespace SonCephe.Tests
                     oncekiGolge = x.shadowDistance; oncekiParcacik = x.particles;
                 }
             }
+        }
+
+        [Test]
+        public void Cozunurluk_YalnizIsinmadaYaDaBasamaklarBitince()
+        {
+            Assert.IsFalse(DynamicResolutionManager.Inebilir(false, 0, 4, ThermalLevel.Isiniyor), "ılık telefonda çözünürlüğe dokunulmaz");
+            Assert.IsFalse(DynamicResolutionManager.Inebilir(false, 3, 4, ThermalLevel.Normal));
+            Assert.IsTrue(DynamicResolutionManager.Inebilir(false, 4, 4, ThermalLevel.Normal)); Assert.IsTrue(DynamicResolutionManager.Inebilir(false, 0, 4, ThermalLevel.Ciddi));
+            Assert.IsFalse(DynamicResolutionManager.Inebilir(true, 4, 4, ThermalLevel.Kritik), "ayardan kapatıldı");
+        }
+
+        [Test]
+        public void Duzey_FpsSiniriVeSecenekler()
+        {
+            Assert.AreEqual(5, Profile.GraphicsManager.DuzeySinir(60)); Assert.AreEqual(3, Profile.GraphicsManager.DuzeySinir(90)); Assert.AreEqual(2, Profile.GraphicsManager.DuzeySinir(120));
+            Assert.AreEqual(5, Profile.GraphicsManager.Secenekler.Length);
+            Assert.AreEqual(Profile.GraphicsLevel.UltraAkici, Profile.GraphicsManager.SecenekDuzeyi(0, Profile.GraphicsLevel.UltraAkici)); Assert.AreEqual(Profile.GraphicsLevel.Akici, Profile.GraphicsManager.SecenekDuzeyi(0, Profile.GraphicsLevel.HD));
+            Assert.AreEqual(Profile.GraphicsLevel.Dengeli, Profile.GraphicsManager.SecenekDuzeyi(1, Profile.GraphicsLevel.HD)); Assert.AreEqual(Profile.GraphicsLevel.UltraHD, Profile.GraphicsManager.SecenekDuzeyi(4, Profile.GraphicsLevel.HD));
         }
 
         // ------------------------------------------------------------ ısınma

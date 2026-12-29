@@ -4,6 +4,7 @@ using System.Text;
 using SonCephe.Combat;
 using SonCephe.Core;
 using SonCephe.Performance;
+using SonCephe.Web.Performans;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
@@ -133,20 +134,51 @@ namespace SonCephe.EditorTools
         {
             var a = GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset;
             if (a == null) { log.AppendLine("URP: varlık yok → önce \"Son Cephe/Kurulumu Çalıştır\"."); return; }
+            // her grafik düzeyinin kendi varlığı: URP derlemede yalnız bu varlıkların istediği varyantları tutar (MSAA, yumuşak gölge, kaskad)
+            int cur = QualitySettings.GetQualityLevel(), bagli = 0;
+            for (int i = 0; i < QualitySettings.names.Length && i < 6; i++)
+            {
+                var d = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(SCPaths.Settings + "/SC_URP_Duzey" + i + ".asset");
+                if (d == null) continue;
+                Duzelt(d);
+                QualitySettings.SetQualityLevel(i, false);
+                if (QualitySettings.renderPipeline != d) { QualitySettings.renderPipeline = d; bagli++; }
+            }
+            QualitySettings.SetQualityLevel(cur, false);
+            log.AppendLine("URP: SRP Batcher açık, dinamik toplama kapalı, LDR renk tablosu" + (Duzelt(a) ? " (düzeltildi)" : "") + "; düzey varlıkları " + (bagli == 0 ? "bağlı." : bagli + " düzeye bağlandı."));
+        }
+
+        /// <summary>Bütün URP varlıklarında aynı olması gerekenler. Değiştiyse true.</summary>
+        static bool Duzelt(UniversalRenderPipelineAsset a)
+        {
             bool d = false;
             if (!a.useSRPBatcher) { a.useSRPBatcher = true; d = true; }
             // SRP Batcher + GPU instancing varken dinamik toplama yalnızca CPU harcar
             if (a.supportsDynamicBatching) { a.supportsDynamicBatching = false; d = true; }
+            // RenkYonetici'nin 32'lik tablosu Neutral + sRGB çıktısıyla okunur (LDR yolu). HDR yolu ve hızlı sRGB yaklaşımı rengi kaydırır
+            if (a.colorGradingMode != ColorGradingMode.LowDynamicRange) { a.colorGradingMode = ColorGradingMode.LowDynamicRange; d = true; }
+            if (a.colorGradingLutSize != TonEgrisi.Boy) { a.colorGradingLutSize = TonEgrisi.Boy; d = true; }
+            if (!a.supportsHDR) { a.supportsHDR = true; d = true; }
+            // GPU Resident Drawer kapalı: Forward+ ve bütün BRG varyantları ister, OpenGL ES'te çalışmaz, MaterialPropertyBlock'lu nesneleri zaten dışarıda bırakır (Belgeler/PERFORMANS_UNITY.md)
+            if (a.gpuResidentDrawerMode != GPUResidentDrawerMode.Disabled) { a.gpuResidentDrawerMode = GPUResidentDrawerMode.Disabled; d = true; }
+            var so = new SerializedObject(a); var p = so.FindProperty("m_UseFastSRGBLinearConversion");
+            if (p != null && p.boolValue) { p.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); d = true; }
             if (d) EditorUtility.SetDirty(a);
-            log.AppendLine("URP (" + a.name + "): SRP Batcher açık, dinamik toplama kapalı" + (d ? " (düzeltildi)." : " (zaten doğru)."));
+            return d;
         }
 
         static void Profil(StringBuilder log)
         {
-            if (AssetDatabase.LoadAssetAtPath<PerformanceProfile>(ProfilYolu) != null) { log.AppendLine("Profil: " + ProfilYolu + " mevcut, değerlerine dokunulmadı."); return; }
+            var eski = AssetDatabase.LoadAssetAtPath<PerformanceProfile>(ProfilYolu);
+            if (eski != null && eski.surum == PerformanceProfile.Surum) { log.AppendLine("Profil: " + ProfilYolu + " mevcut, değerlerine dokunulmadı."); return; }
             Directory.CreateDirectory(ProfilKlasoru);
             var p = ScriptableObject.CreateInstance<PerformanceProfile>();
-            p.Validate();
+            p.surum = PerformanceProfile.Surum; p.Validate();
+            if (eski != null)
+            {   // kimlik (GUID) korunur, değerler yeni sürüme geçer
+                p.name = eski.name; EditorUtility.CopySerialized(p, eski); Object.DestroyImmediate(p); EditorUtility.SetDirty(eski);
+                log.AppendLine("Profil: " + ProfilYolu + " yeni sürüme geçirildi."); return;
+            }
             AssetDatabase.CreateAsset(p, ProfilYolu);
             log.AppendLine("Profil: " + ProfilYolu + " oluşturuldu.");
         }
@@ -310,30 +342,19 @@ namespace SonCephe.EditorTools
     [InitializeOnLoad]
     static class SCPlayUrpKorumasi
     {
-        const string Key = "SonCephe.UrpOncesi";
-        [System.Serializable]
-        class Degerler { public float olcek, golge; public int msaa, kaskad, golgeBoyu, isik; public bool hdr; }
-
+        const string Key = "SonCephe.UrpOncesi.";
         static SCPlayUrpKorumasi() { EditorApplication.playModeStateChanged += Degisti; }
 
         static void Degisti(PlayModeStateChange s)
         {
-            var a = GraphicsSettings.defaultRenderPipeline as UniversalRenderPipelineAsset;
-            if (a == null) return;
-            if (s == PlayModeStateChange.ExitingEditMode)
-                SessionState.SetString(Key, JsonUtility.ToJson(new Degerler
-                {
-                    olcek = a.renderScale, golge = a.shadowDistance, msaa = a.msaaSampleCount, kaskad = a.shadowCascadeCount,
-                    golgeBoyu = a.mainLightShadowmapResolution, isik = a.maxAdditionalLightsCount, hdr = a.supportsHDR,
-                }));
-            else if (s == PlayModeStateChange.EnteredEditMode)
+            if (s != PlayModeStateChange.ExitingEditMode && s != PlayModeStateChange.EnteredEditMode) return;
+            foreach (var g in AssetDatabase.FindAssets("t:UniversalRenderPipelineAsset", new[] { SCPaths.Settings }))
             {
-                string j = SessionState.GetString(Key, "");
-                if (string.IsNullOrEmpty(j)) return;
-                SessionState.EraseString(Key);
-                var d = JsonUtility.FromJson<Degerler>(j);
-                a.renderScale = d.olcek; a.shadowDistance = d.golge; a.msaaSampleCount = d.msaa; a.shadowCascadeCount = d.kaskad;
-                a.mainLightShadowmapResolution = d.golgeBoyu; a.maxAdditionalLightsCount = d.isik; a.supportsHDR = d.hdr;
+                var a = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(AssetDatabase.GUIDToAssetPath(g));
+                if (a == null) continue;
+                if (s == PlayModeStateChange.ExitingEditMode) { SessionState.SetString(Key + g, EditorJsonUtility.ToJson(a)); continue; }
+                string j = SessionState.GetString(Key + g, ""); SessionState.EraseString(Key + g);
+                if (j.Length > 0 && j != EditorJsonUtility.ToJson(a)) EditorJsonUtility.FromJsonOverwrite(j, a);
             }
         }
     }

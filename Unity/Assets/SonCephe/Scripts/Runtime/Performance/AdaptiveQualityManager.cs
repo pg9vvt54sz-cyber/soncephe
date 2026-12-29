@@ -36,7 +36,7 @@ namespace SonCephe.Performance
             QualitySettings.anisotropicFiltering = m_Base.anisotropic <= 0 ? AnisotropicFiltering.Disable : m_Base.anisotropic == 1 ? AnisotropicFiltering.Enable : AnisotropicFiltering.ForceEnable;
             QualitySettings.skinWeights = m_Base.skinBones >= 4 ? SkinWeights.FourBones : SkinWeights.TwoBones;
             QualitySettings.maximumLODLevel = m_Base.maximumLodLevel;
-            UrpAccess.SetHdr(m_Base.hdr);
+            UrpAccess.SetHdr(true);   // ton eşleme (web gece.js) bütün düzeylerde HDR tampon ister; satırdaki hdr yalnız görünümü seçer
             UrpAccess.SetShadowResolution(m_Base.shadowResolution);
             // doku yükleme ana iş parçacığını kare başına en çok bu kadar meşgul eder
             QualitySettings.asyncUploadTimeSlice = 2;
@@ -44,6 +44,7 @@ namespace SonCephe.Performance
             QualitySettings.asyncUploadPersistentBuffer = true;
             ApplyLight();
             ApplyScene();
+            Web.Performans.RenkYonetici.DuzeyDegisti(level, m_Base.hdr);
         }
 
         /// <summary>Kalite basamağı değişince: yalnızca ucuz ayarlar.</summary>
