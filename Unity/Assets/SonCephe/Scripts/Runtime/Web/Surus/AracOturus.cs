@@ -1,0 +1,157 @@
+using System;
+using System.Collections.Generic;
+using SonCephe.Web.Arac;
+using SonCephe.Web.Hareket;
+using SonCephe.Web.Silah;
+using UnityEngine;
+
+namespace SonCephe.Web.Surus
+{
+    /// <summary>
+    /// Araçta oturan bir gövde (arac.js poz, bacakOtur, eller, elKoy, kavraPoz; tarama83.js poz, eller). Kok: kökü koltuğa koyar (Animator'dan sonra, IK'dan önce). Kemik: kalçayı, bacakları ve elleri yazar (IK'dan sonra).
+    /// Kemikler her karede Animator'ın pozundan yeniden hesaplanır.
+    /// </summary>
+    public sealed class AracOturus
+    {
+        /// <summary>El kemikleri: üst kol, ön kol, el, 15 parmak (baş, işaret, orta, yüzük, serçe × 3).</summary>
+        internal sealed class Kol { public Transform U, F, H; public readonly Transform[] g = new Transform[15]; public Quaternion[] kavra; public int y; public Vector3 dirsek; }
+        public readonly HareketAnimator animator; readonly Transform _kok, _kalca, _bas; readonly Transform[] _omurga = new Transform[5]; readonly Kol _sol, _sag; readonly Transform _uL, _lL, _fL, _uR, _lR, _fR; readonly bool _hazir;
+        public string karakter = "Erkek"; public float binT, sark, cik; public AracNesne arac; bool _ilk = true, _basGizli; Vector3 _basBoy;
+        float _bw, _sk; Vector3 _hedef; Quaternion _kokDon; bool _mg;
+        /// <summary>Silah elde görünür mü (sarkan yolcu); oturanda gizlenir.</summary>
+        public bool SilahGorunur { get; private set; } = true;
+        /// <summary>Namlunun gövdeye göre yükseltisi ve bacakların bakışa göre dönüşü (radyan).</summary>
+        public float NisanYuksek { get; private set; } public float BacakYonu { get; private set; } /// <summary>Gövde kökünün yönü (web radyanı).</summary>
+        public double KokYaw { get; private set; }
+
+        public AracOturus(HareketAnimator a)
+        {
+            animator = a; _kok = a.transform; var A = a.Anim; if (A == null || !A.isHuman) return; _kalca = A.GetBoneTransform(HumanBodyBones.Hips); _bas = A.GetBoneTransform(HumanBodyBones.Head); if (_kalca == null) return;
+            _omurga[0] = A.GetBoneTransform(HumanBodyBones.Spine); _omurga[1] = A.GetBoneTransform(HumanBodyBones.Chest); _omurga[2] = A.GetBoneTransform(HumanBodyBones.UpperChest); _omurga[3] = A.GetBoneTransform(HumanBodyBones.Neck); _omurga[4] = _bas;
+            _uL = A.GetBoneTransform(HumanBodyBones.LeftUpperLeg); _lL = A.GetBoneTransform(HumanBodyBones.LeftLowerLeg); _fL = A.GetBoneTransform(HumanBodyBones.LeftFoot); _uR = A.GetBoneTransform(HumanBodyBones.RightUpperLeg); _lR = A.GetBoneTransform(HumanBodyBones.RightLowerLeg); _fR = A.GetBoneTransform(HumanBodyBones.RightFoot);
+            _sol = KolBul(A, true); _sag = KolBul(A, false); _hazir = _uL != null && _lL != null && _fL != null && _uR != null && _lR != null && _fR != null;
+        }
+        internal static Kol KolBul(Animator A, bool sol)
+        {
+            var k = new Kol { y = sol ? 1 : -1, U = A.GetBoneTransform(sol ? HumanBodyBones.LeftUpperArm : HumanBodyBones.RightUpperArm), F = A.GetBoneTransform(sol ? HumanBodyBones.LeftLowerArm : HumanBodyBones.RightLowerArm), H = A.GetBoneTransform(sol ? HumanBodyBones.LeftHand : HumanBodyBones.RightHand) };
+            int b = (int)(sol ? HumanBodyBones.LeftThumbProximal : HumanBodyBones.RightThumbProximal); for (int i = 0; i < 15; i++) k.g[i] = A.GetBoneTransform((HumanBodyBones)(b + i)); if (k.U == null || k.F == null || k.H == null) return null; try { Kavra(A, k); } catch (Exception e) { Debug.LogException(e); } return k;
+        }
+
+        // arac.js kavraPoz: direksiyonu kavrayan parmaklar, bağlama duruşundan (avatarın T duruşu) boğum boğum bükülür
+        static readonly float[] Bukum = { 58f, 74f, 46f }; static readonly Vector3[] Bas = { new Vector3(.45f, .62f, .62f), new Vector3(.30f, .92f, .25f), new Vector3(.16f, .98f, .02f) };
+        static void Kavra(Animator A, Kol k)
+        {
+            for (int i = 0; i < 15; i++) if (k.g[i] == null) return; if (A.avatar == null) return; var S = A.avatar.humanDescription.skeleton; if (S == null || S.Length == 0) return; var d = new Dictionary<string, SkeletonBone>(S.Length); foreach (var s in S) d[s.name] = s;
+            var yer = new Vector3[15]; var don = new Quaternion[15]; var ustDon = new Quaternion[15];
+            for (int i = 0; i < 15; i++)
+            {
+                var p = Vector3.zero; var q = Quaternion.identity; var pu = Quaternion.identity; bool ilk = true; for (var t = k.g[i]; t != null && t != k.H; t = t.parent) { if (!d.TryGetValue(t.name, out var b)) return; if (ilk) ilk = false; else pu = b.rotation * pu; p = b.position + b.rotation * Vector3.Scale(b.scale, p); q = b.rotation * q; } yer[i] = p; don[i] = q; ustDon[i] = pu;
+            }
+            Vector3 a = yer[6].normalized, bb = yer[3] - yer[12]; bb = (bb - a * Vector3.Dot(bb, a)).normalized; Vector3 c = Vector3.Cross(a, bb) * -k.y, eks = Vector3.Cross(a, c).normalized; if (bb == Vector3.zero) return; var f = new Quaternion[15]; // aynalanmış uzayda çapraz çarpım ters çıkar
+            for (int p = 0; p < 5; p++)
+            {
+                Quaternion ust = Quaternion.identity; float t = 0f; for (int n = 0; n < 3; n++)
+                {
+                    int i = p * 3 + n; Quaternion q; if (p > 0) { t += Bukum[n] * (1f + (p - 2) * .05f); q = Quaternion.AngleAxis(t, eks); } else { var u = (n < 2 ? yer[i + 1] - yer[i] : yer[i] - yer[i - 1]).normalized; q = Quaternion.FromToRotation(u, (a * Bas[n].x + bb * Bas[n].y + c * Bas[n].z).normalized); }
+                    var qd = q * don[i]; var pr = n > 0 && k.g[i].parent == k.g[i - 1] ? ust : ustDon[i]; f[i] = Quaternion.Inverse(pr) * qd; ust = qd;
+                }
+            }
+            k.kavra = f;
+        }
+
+        // ---- kök
+        static readonly Nokta _n = new Nokta();
+        static Vector3 V(double x, double y, double z) => new Vector3(-(float)x, (float)y, (float)z);
+        static float Yum(float t) => t * t * (3f - 2f * t);
+        /// <summary>
+        /// yaw, pitch: bakış (web). dis: dışarı sarkıyor. yerel/fpp: kendi gövdem ve 1. şahıs. Kasa pozu yazılmış olmalıdır.
+        /// </summary>
+        public void Kok(AracNesne v, int koltuk, double yaw, double pitch, bool dis, bool yerel, bool fpp, float dt)
+        {
+            if (!_hazir) return; var d = v.d; var K = d.bil.koltuk; if (K.Length == 0) return; int s = Mathf.Clamp(koltuk, 0, K.Length - 1); int m = K[s].sark; bool sof = s == 0, yeni = arac != v; float boy = Mathf.Max(.01f, _kok.localScale.y), pay = .95f * boy; _mg = d.bil.makineli && s == 1 && !d.bozuk && v.gor != null && v.gor.KuleT != null;
+            if (yeni) { binT = _ilk && !yerel ? 0f : .6f; arac = v; sark = 0f; cik = _ilk && !yerel ? 1f : 0f; } _ilk = false;
+            if (_mg)
+            {
+                v.kapakT = .7f; binT = 0f; sark = 0f; cik = Mathf.Min(1f, cik + dt / .55f); v.cik = cik; var G = v.gor.KuleT; _kok.SetPositionAndRotation(G.TransformPoint(new Vector3(-.19f, -.72f - (1f - Yum(cik)), -.10f)), G.rotation); NisanYuksek = (float)d.kp * .5f; BacakYonu = 0f; KokYaw = HM.Sar(d.yaw + d.ky); SilahGorunur = false; return;
+            }
+            float h = sof ? 0f : dis ? 1f : 0f; sark += (h - sark) * Mathf.Min(1f, dt * 9f); if (Mathf.Abs(h - sark) < .01f) sark = h; float sk = sark;
+            AracUzay.KoltukYeri(d, s, sk, out double kx, out double ky, out double kz); if (d.olcu.tavan && !(yerel && fpp)) ky -= .10 * (1 - sk); var M = AracUzay.Kasa(d); M.Nokta(kx, ky, kz, _n); Vector3 yer = V(_n.x, _n.y, _n.z); _bw = 0f;
+            if (binT > 0f) { binT = Mathf.Max(0f, binT - dt); _bw = 1f - Yum(1f - binT / .6f); double yan = (-K[s].yer.x >= 0f ? 1 : -1) * (d.olcu.hx + .5), c = Math.Cos(d.yaw), si = Math.Sin(d.yaw), z = K[s].yer.z * d.olcu.olcek; var bas = V(d.pos.x + yan * c + z * si, d.pos.y + pay, d.pos.z - yan * si + z * c); yer = Vector3.Lerp(yer, bas, _bw); yer.y += Mathf.Sin(_bw * Mathf.PI) * .12f; }
+            M.Yon(0, 1, 0, _n); var yuk = V(_n.x, _n.y, _n.z); M.Yon(0, 0, 1, _n); var ile = V(_n.x, _n.y, _n.z); var kasa = Quaternion.LookRotation(ile, yuk);
+            double kon = m == 3 ? s < d.olcu.yon.Length ? d.olcu.yon[s] == 0 ? HM.PI : d.olcu.yon[s] : HM.PI : 0, fk = HM.Sar(yaw + HM.PI - d.yaw - kon); float ly = sk > .02f ? Mathf.Clamp((float)fk, -1.5f, 1.5f) * sk : 0f, kd = sk > .02f ? (float)fk * sk - ly : 0f;
+            float yana = m == 1 || m == -1 ? -m * .20f * sk : 0f, one = d.Motor ? sof ? yerel && fpp ? double.IsNaN(d.olcu.onF) ? -.12f : (float)d.olcu.onF : d.olcu.one != 0 ? (float)d.olcu.one : .34f : .16f * (1f - sk) : sof && d.olcu.kok ? d.olcu.yat != 0 ? -.06f : .03f : d.olcu.yat != 0 || d.gor == "SporAraba" ? -.30f * (1f - sk) : m == 3 ? 0f : -.16f * (1f - sk);
+            var eg = Quaternion.AngleAxis(one * Mathf.Rad2Deg, Vector3.right) * Quaternion.AngleAxis(-yana * Mathf.Rad2Deg, Vector3.forward); _kokDon = kasa * Quaternion.Euler(0f, -(float)(kon + kd) * Mathf.Rad2Deg, 0f) * eg; _kasa = kasa; _hedef = yer; _sk = sk; KokYaw = HM.Sar(d.yaw + kon + kd); _m = m; _sof = sof; _kx = -K[s].yer.x;
+            _kok.SetPositionAndRotation(yer - Vector3.up * pay, _kokDon); BacakYonu = 0f; NisanYuksek = (float)pitch;
+            if (sk > .02f) { var y = Quaternion.Inverse(_kokDon) * OyuncuHareket.Yon(yaw, pitch); BacakYonu = Mathf.Clamp(Mathf.Atan2(-y.x, y.z), -1.6f, 1.6f) * sk; NisanYuksek = Mathf.Asin(Mathf.Clamp(y.y, -1f, 1f)) * sk; } SilahGorunur = !sof && sk > .35f;
+        }
+        Quaternion _kasa; int _m; bool _sof; float _kx;
+
+        // ---- kemikler
+        static void Yonelt(Transform b, Transform c, Vector3 yon) { Vector3 a = c.position - b.position; if (a.sqrMagnitude < 1e-8f || yon.sqrMagnitude < 1e-8f) return; b.rotation = Quaternion.FromToRotation(a, yon) * b.rotation; }
+        static void Dondur(Transform b, Vector3 eks, float rad) { if (b != null) b.rotation = Quaternion.AngleAxis(rad * Mathf.Rad2Deg, eks) * b.rotation; }
+        public void Kemik(bool eller)
+        {
+            if (!_hazir || arac == null) return; if (_mg) { Taramaci(eller); return; }
+            _kalca.position = _hedef; Bacak(1, _uL, _lL, _fL); Bacak(-1, _uR, _lR, _fR); if (SilahGorunur || !eller) return; El(_sol); El(_sag);
+        }
+        void Bacak(int y, Transform U, Transform L, Transform F)
+        {
+            var d = arac.d; bool mo = d.Motor, kap = d.bil.kapali; int m = _m; float sk = _sk, bw = _bw, ux = y * (mo ? .42f : .16f), uy = mo ? -.52f : m == 3 ? -.05f : kap ? -.08f : .16f, uz = mo ? .74f : .97f, lx = mo ? y * -.05f : y * .04f, ly = mo ? -.93f : m == 3 ? -.98f : kap ? -.85f : -.60f, lz = mo ? -.36f : m == 3 ? .12f : kap ? .5f : .80f;
+            if (_sof && !mo && y < 0) { uz += .02f; ly += .06f; } if (m == 2 && sk > .1f) { uy = -.95f; uz = .25f; ly = -1f; lz = -.1f; }
+            float cam = m == 1 || m == -1 ? sk : 0f; if (cam > 0f) { ux = Mathf.Lerp(ux, -m * .93f, cam); uy = Mathf.Lerp(uy, -.16f, cam); uz = Mathf.Lerp(uz, y == m ? .30f : .16f, cam); lx = Mathf.Lerp(lx, -m * .10f, cam); ly = Mathf.Lerp(ly, -.98f, cam); lz = Mathf.Lerp(lz, .14f, cam); } var q = cam > .5f ? _kasa : _kokDon;
+            if (bw > 0f) { float ad = Mathf.Sin(bw * Mathf.PI) * (y > 0 == _kx >= 0f ? .15f : .65f); ux *= 1f - bw; uy += (-1f - uy) * bw; uz = uz * (1f - bw) + ad * bw; lx *= 1f - bw; ly += (-1f - ly) * bw; lz = lz * (1f - bw) - ad * .6f * bw; }
+            Yonelt(U, L, q * new Vector3(-ux, uy, uz)); Yonelt(L, F, q * new Vector3(-lx, ly, lz));
+        }
+
+        void El(Kol e)
+        {
+            if (e == null) return; var d = arac.d; var g = arac.gor; int y = e.y; Vector3 ot, ileri, ust; Quaternion[] poz = Parmak(e); bool mo = d.Motor;
+            if (_sof && mo && g != null && g.Gidon != null)
+            {
+                var G = d.olcu.el.Length > 1 ? d.olcu.el[y > 0 ? 0 : 1] : null; ot = g.Gidon.TransformPoint(G != null ? V(G[0], G[1], G[2]) : V(y * .350, .036, .040)); ileri = _kasa * V(y * .40, -.32, .86); ust = _kasa * V(-y * .82, .05, .50);
+            }
+            else if (_sof && g != null && g.Direksiyon != null && !d.Hava && !d.Siper)
+            {
+                var D = g.Direksiyon; bool kv = e.kavra != null && d.olcu.kok; double R = d.olcu.simitR > 0 ? d.olcu.simitR : SimitR(g) > 0 ? SimitR(g) : d.Agir ? .225 : .182, a = kv ? .40 : .16, b = (y > 0 ? a : HM.PI - a) + HM.Kis(d.simit, -1, 1), cb = Math.Cos(b), sb = Math.Sin(b); var q = D.rotation;
+                if (kv || e.kavra != null && d.olcu.simitR > 0)
+                {
+                    double n = HM.Boy(1, .22); ileri = q * V(-cb * .22 / n, -sb * .22 / n, 1 / n); ust = q * V(-sb * y, cb * y, 0); ot = D.TransformPoint(V(cb * R, sb * R, 0)) + ileri * .004f; ot += Vector3.Cross(ileri, ust) * (y * .031f); poz = e.kavra; // web'de −uz; aynalanmış uzayda çarpım ters işaretlidir
+                }
+                else { ot = D.TransformPoint(V(cb * R, sb * R, -.022)); ileri = q * V(-cb * .35, -sb * .35 + .12, .92); ust = q * V(-sb * y, cb * y, 0); }
+            }
+            else if (mo) { AracUzay.Kasa(d).Nokta(y * .19, .98, -.30, _n); ot = V(_n.x, _n.y, _n.z); ileri = _kasa * V(-y * .3, -.3, .9); ust = _kasa * V(-y * .5, .8, 0); }
+            else { ot = _kok.position + _kok.rotation * (V(y * .15, 1.10, .36) * _kok.localScale.y); ileri = _kok.rotation * V(-y * .15, -.35, .9); ust = _kok.rotation * V(-y, .15, 0); }
+            ElKoy(e, ot, ileri.normalized, ust, poz);
+        }
+        // simidin yarıçapı ağın kendi ölçüsünden (kokpit.js K.R)
+        AracNesne _rA; string _rG; double _r; double SimitR(AracGorunum g) { if (_rA == arac && _rG == g.Bilgi.id) return _r; _rA = arac; _rG = g.Bilgi.id; _r = 0; if (g.Simit == null) return 0; var f = g.Simit.GetComponentsInChildren<MeshFilter>(true); foreach (var m in f) if (m.sharedMesh != null) { var b = m.sharedMesh.bounds; var e = Vector3.Scale(b.extents, m.transform.localScale); _r = Math.Max(_r, Math.Max(e.x, e.y)); } if (_r > 0) _r -= .014; return _r; }
+        Quaternion[] Parmak(Kol e) { if (!TutusVeri.Hazir) return null; var t = TutusVeri.Bul(karakter, "M416"); if (t == null) return e.kavra; var k = e.y > 0 ? t.sol : t.sag; return k != null ? k.parmak : e.kavra; }
+
+        void ElKoy(Kol e, Vector3 hedef, Vector3 ileri, Vector3 ust, Quaternion[] poz)
+        {
+            if (e.g[6] == null || e.g[3] == null || e.g[12] == null) return; float boy = Vector3.Distance(e.H.position, e.g[6].position); var bil = hedef - ileri * (boy * .92f); KolIK(e, bil, _kok.rotation * V(e.y * .55, -1, -.25));
+            Vector3 a = (e.g[6].position - e.H.position).normalized, b = e.g[3].position - e.g[12].position; if (Vector3.Cross(a, b).sqrMagnitude < 1e-10f || Vector3.Cross(ileri, ust).sqrMagnitude < 1e-8f) return; e.H.rotation = Quaternion.LookRotation(ileri, ust) * Quaternion.Inverse(Quaternion.LookRotation(a, b)) * e.H.rotation; Parmaklar(e, poz);
+        }
+        static void Parmaklar(Kol e, Quaternion[] poz) { if (poz == null || poz.Length < 15) return; for (int i = 0; i < 15; i++) if (e.g[i] != null) e.g[i].localRotation = poz[i]; }
+        // iki kemikli kol; dirsek kutup yönüne bakar
+        internal static void KolIK(Kol e, Vector3 p, Vector3 kutup)
+        {
+            Vector3 a = e.U.position; float ab = Vector3.Distance(a, e.F.position), bc = Vector3.Distance(e.F.position, e.H.position); var y = p - a; float l = Mathf.Clamp(y.magnitude, Mathf.Abs(ab - bc) + .002f, (ab + bc) * .998f); if (y.sqrMagnitude < 1e-8f || ab < 1e-4f || bc < 1e-4f) return; y.Normalize();
+            var k = Vector3.ProjectOnPlane(kutup, y); if (k.sqrMagnitude < 1e-6f) k = Vector3.ProjectOnPlane(Vector3.down, y); k.Normalize(); float c = Mathf.Clamp((ab * ab + l * l - bc * bc) / (2f * ab * l), -1f, 1f), s = Mathf.Sqrt(1f - c * c); var dir = a + (y * c + k * s) * ab; Yonelt(e.U, e.F, dir - a); Yonelt(e.F, e.H, a + y * l - e.F.position);
+        }
+
+        // ---- taramacı: belden yukarısı dışarıda, iki eli silahta, başı nişangâhta
+        void Taramaci(bool eller)
+        {
+            var v = arac; var d = v.d; float k = Yum(Mathf.Clamp01(cik * 1.6f - .6f)), kp = (float)d.kp, eg = (.20f - kp * .45f - (float)d.geri * .018f) * k; Vector3 sg = _kok.right, us = _kok.up; Bel(0, .34f); Bel(1, .36f); Bel(2, .30f); void Bel(int i, float o) { Dondur(_omurga[i], sg, eg * o); Dondur(_omurga[i], us, .30f * o * k); }
+            Dondur(_omurga[3], us, -.16f * k); Dondur(_omurga[3], sg, -eg * .45f - kp * .2f); Dondur(_omurga[4], us, -.14f * k); Dondur(_omurga[4], sg, -eg * .45f - kp * .3f); if (!eller || k < .02f || v.gor == null || v.gor.NamluMil == null) return;
+            var t = TutusVeri.Hazir ? TutusVeri.Bul(karakter, "M249") ?? TutusVeri.Bul("Erkek", "M249") : null; if (t == null) return; var N = v.gor.NamluMil.Find("Namlu"); if (N == null) N = v.gor.NamluMil; Tut(_sol, t.sol, new Vector3(0f, .012f, .03f)); Tut(_sag, t.sag, new Vector3(0f, -.007f, -.021f));
+            void Tut(Kol e, ElTutus q, Vector3 p) { if (e == null || q == null) return; KolIK(e, N.TransformPoint(q.yer + p), _kok.rotation * V(e.y * .75, -1, -.15)); e.H.rotation = N.rotation * q.donus; Parmaklar(e, q.parmak); }
+        }
+
+        /// <summary>1. şahısta baş çizilmez (arac.js basGizle).</summary>
+        public void BasGizle(bool gizle) { if (_bas == null || gizle == _basGizli) return; _basGizli = gizle; if (gizle) { _basBoy = _bas.localScale; _bas.localScale = Vector3.one * .0001f; } else _bas.localScale = _basBoy; }
+        /// <summary>Araçtan inince.</summary>
+        public void Birak() { arac = null; sark = binT = cik = 0f; SilahGorunur = true; BasGizle(false); }
+    }
+}
