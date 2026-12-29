@@ -61,7 +61,7 @@ namespace SonCephe.Web.Oyun
 
         // ------------------------------------------------------------ ölüm ve izleme
         void Oldum() { if (mac == null) return; if (arac.surucu.Aracta) arac.surucu.Birak(); _olumT = Time.time + (mac.Baslangic != null && mac.Baslangic.Arena ? ArenaIzleSn : OlumIzleSn); if (_asker != null) _asker.Sus(); }
-        void GovdeGizle(bool g) { if (_govdeGizli == g || oyuncu == null) return; _govdeGizli = g; oyuncu.TumuGizle(g); if (savas != null) savas.oyuncuSavas.silahGizliHep = g; }
+        void GovdeGizle(bool g) { if (_govdeGizli == g || oyuncu == null) return; _govdeGizli = g; oyuncu.TumuGizle(g); if (savas != null) savas.oyuncuSavas.govdeYok = g; }
 
         void IzlemeKare(float dt)
         {
@@ -90,7 +90,7 @@ namespace SonCephe.Web.Oyun
         }
         void LateUpdate()
         {
-            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; IzlemeKare(dt); HudKare(dt);
+            if (savas == null || oyuncu == null || oyuncu.kok == null || durum == null) return; float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; IzlemeKare(dt);
         }
     }
 }

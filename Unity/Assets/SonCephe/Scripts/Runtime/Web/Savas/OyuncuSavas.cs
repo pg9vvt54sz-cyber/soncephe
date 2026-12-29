@@ -29,7 +29,8 @@ namespace SonCephe.Web.Savas
         public bool aracSilah; /// <summary>Kapalı ya da taramalı koltuk: eldeki silah hiç kullanılmaz.</summary>
         public bool aracKilitli = true; /// <summary>Oyuncunun içinde olduğu araç; yoksa −1.</summary>
         public int arac = -1; public bool surucu; /// <summary>Araçta otururken eldeki silah görünmez (sürüş yazar).</summary>
-        public bool silahGizli;
+        public bool silahGizli; /// <summary>Gövde sahnede yok (ölünce izlerken, seyirci): elindekiler de çizilmez.</summary>
+        public bool govdeYok;
         public bool Sirtta { get; private set; } = true; public bool Bicakta { get; private set; } bool _bicakSilah, _suSilah, _atesK, _suda, _aracta; double _inc = -1, _cekSes; int _sayac; float _hizliAl, _shotGecen = 9f, _suT; double _duyarT;
         float _kafaT = -9f, _isaretT, _bombaGer; int _kare; bool _duvar, _yavas; Vector3 _girisYeri;
         /// <summary>Çevrim içi durum iletisindeki atış sayısı.</summary>

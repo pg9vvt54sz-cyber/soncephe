@@ -13,6 +13,7 @@ using SonCephe.Web.Ses;
 using SonCephe.Web.Silah;
 using SonCephe.Web.Surus;
 using UnityEngine;
+using Nokta = SonCephe.Web.Hareket.Nokta;
 
 namespace SonCephe.Web.Oyun
 {
