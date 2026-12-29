@@ -59,4 +59,6 @@ const out = {};
   out.efekt = []; for (const id in F.EFEKT) for (const t of [.02, .13, .31, .47, .66, .88, .97]) { const E = F.EFEKT[id]; out.efekt.push([id, t, topla(f => F.kare(E, t, f, 1)), topla(f => F.kare(E, t, f, .3)), topla(f => F.kareIs(E, t, f)), F.sure(id)]); }
   const S = K.kelebekSahne(), g = S.m.geometry; out.kelebek = []; for (let i = 0; i <= 40; i++) { S.kare(i / 40, 2.6); out.kelebek.push([i / 40, [...g.attributes.iP.array], [...g.attributes.iD.array]]); }
   const H = new K.KelebekSuru(9); out.halka = []; for (const t of [.3, 5.7, 61.1]) { K.halka(H, t, .52, 1.02, .034); out.halka.push([t, [...H.p.array], [...H.d.array]]); } }
+// ---- şarjör değiştirme ve sürgü eğrileri
+{ const K = await imp('kavrama.js'), v = V(0, 0, 0); out.dolum = []; for (const ad in K.SILAH) { const Q = K.SILAH[ad], Pf = K.PROFIL[Q.tur]; if (!Pf) continue; for (let i = 0; i <= 50; i++) { const t = i / 50 * .999 + .0003, o = K.sarjorEgri(K.dolum(Q, Pf), t), c = K.cekme({ S: Q }, o.d, V(0, 0, 0)), z = K.surgu(Q, t, v); out.dolum.push([ad, t, n6(o.a), n6(o.d), n6(o.k), o.gor ? 1 : 0, o.tak ? 1 : 0, o.fis ? 1 : 0, P3(c), z ? P3(z) : null]); } } }
 fs.writeFileSync(process.argv[2], JSON.stringify(out)); console.log(Object.entries(out).map(([k, v]) => k + ' ' + v.length).join(', ')); process.exit(0);
