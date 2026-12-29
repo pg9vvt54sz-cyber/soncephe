@@ -11,6 +11,8 @@ Kaynak web sürümü: 150.0-1 (`d289c1c`). Son güncelleme: 29.12.2026.
 | Aktarım temeli: web oyununu tarayıcıda açıp içeriği oyunun kendi kodundan döken araçlar (`Unity/Tools/Aktarim`) | 6 örnek model döküldü, görüntüsü doğru |
 | `.glb` içe aktarıcı, malzeme, Humanoid iskelet ve klip çevirici (`Scripts/Editor/SCWeb*.cs`) | C# derlemesi 36/36 temiz; okuyucu 6 gerçek dosyada koşuldu, 0 hata. İçe aktarmanın kendisi Unity'de denenmedi |
 | Gölgelendirici denetimi ve Unity'siz C# mantık testi (`Tools/Derleme/golge_denetimi.py`, `mantik_calistir.py`) | SC_WebLit 36 türev, 0 hata |
+| Oyun içi güncelleme: içerik grupları, uzak katalog, kaldığı yerden devam eden indirici, bütünlük denetimi, geri dönüş (`Web/Guncelleme`, `GUNCELLEME.md`) | Gerçek yerel HTTP sunucusuyla 61 denetim, paket planı 36, yayım klasörü 8: 0 hata. Paket üretimi ve telefonda indirme denenmedi |
+| Performans altyapısı: 5 grafik düzeyi, renk stilleri, kare bütçesi, havuzlar, ses havuzu, ısınma ve ölçüm kaydı (`Web/Performans`, `PERFORMANS_UNITY.md` 10. bölüm) | Web kodundan üretilen değerlerle 324 denetim, 0 hata. Cihazda FPS, ısı ve bellek ölçülmedi |
 
 ## Devam eden (1. dalga)
 | Kol | Kapsam |
@@ -20,7 +22,6 @@ Kaynak web sürümü: 150.0-1 (`d289c1c`). Son güncelleme: 29.12.2026.
 | harita | Ambar, Kum Kale, Eğitim, Çanakkale, Karayel Adası; sunucuyla aynı çarpışma |
 | hareket | Animasyonlar, Animator, hareket motoru, IK, kamera, dokunmatik, jiroskop |
 | ag | Sunucu istemcisi: hesap, takım, eşleşme, maç, sosyal, RP, ses odası |
-| icerik | Addressables, oyun içi güncelleme, performans altyapısı |
 
 ## Sıradaki (2. dalga, 1. dalga birleşince)
 1. Çatışma mekaniği: ateş, tepme, mermi, bomba, sis, füze, eşya, sandık, efektler

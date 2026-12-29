@@ -202,7 +202,7 @@ Kaynak: `sesler`
 Bunlar birebir yazılmaz; aynı sonuç Unity sistemleriyle sağlanır ve telefonda ölçülür (A2'den itibaren).
 
 - [~] Uyarlamalı çözünürlük, ısınma ve bellek yönetimi, LOD, gölge sıklığı, nesne havuzu: Unity'de `Performance/` klasöründe kod var, telefonda denenmedi.
-- [ ] Paketlerin telefona inmesi (haritalar, karakterler, araçlar), sürüm bildirimi, akıcılık ölçümünün sunucuya gönderilmesi (A7).
+- [~] Paketlerin telefona inmesi (haritalar, karakterler, araçlar), sürüm bildirimi, akıcılık ölçümünün sunucuya gönderilmesi (A7).
 
 Kaynak: `kalite` `akici98` `akis` `bellek` `golge` `hafif50` `isik` `ikili` `gece` `fpstest51` `olcum` `depo` `paketler` `yukle` `dokual56` `boyut` `surum` `sw` `kenar` `yatay`
 
