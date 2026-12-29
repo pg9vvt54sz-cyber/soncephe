@@ -1,21 +1,21 @@
 {
  "is": {
   "arac/arac/Toros": {
-   "o": "f2db1f64fdfcc832",
+   "o": "f5a1b5a54c541780",
    "c": [
     "Arac/Toros.glb",
-    "Dokular/2585fe74ecfb1790_Normal.jpg",
     "Dokular/38c9f6ea7573a899_Renk.jpg",
     "Dokular/404dbdb85c51ffe7_MetallicSmoothness.png",
     "Dokular/7772703f21cf53ad_MetallicSmoothness.png",
     "Dokular/7b334b5d97e8e26c_Isima.png",
     "Dokular/7b334b5d97e8e26c_Renk.png",
+    "Dokular/7ef92845523886a2_Normal.jpg",
     "Dokular/8ace49461b5b899e_Renk.jpg",
     "Dokular/db7877c3b303fa24_Normal.jpg"
    ]
   },
   "arac/arac/UstuAcikBuz": {
-   "o": "1f78ccf90af09145",
+   "o": "1053a492f9f0376f",
    "c": [
     "Arac/UstuAcikBuz.glb",
     "Dokular/1dfe9bc424ad778a_Renk.jpg",
@@ -25,7 +25,7 @@
    ]
   },
   "arac/arac/Motosiklet": {
-   "o": "f4e2954dd96397db",
+   "o": "6a8e21ac4df62e2e",
    "c": [
     "Arac/Motosiklet.glb",
     "Dokular/694aeb0d47b301e0_Normal.jpg",
@@ -34,7 +34,7 @@
    ]
   },
   "arac/arac/ZirhliArac": {
-   "o": "cd50b740255d8d8d",
+   "o": "a0f44b89f2eaac7f",
    "c": [
     "Arac/ZirhliArac.glb",
     "Dokular/1893d90c95227e81_Renk.jpg",
@@ -42,7 +42,7 @@
    ]
   },
   "arac/arac/SporAraba": {
-   "o": "53ced4b20aba9367",
+   "o": "99529f3b08748408",
    "c": [
     "Arac/SporAraba.glb",
     "Dokular/1ece8a277539bb35_MetallicSmoothness.png",
@@ -52,7 +52,7 @@
    ]
   },
   "arac/arac/Hatchback": {
-   "o": "7cc3b50332c40140",
+   "o": "0a821a8443891169",
    "c": [
     "Arac/Hatchback.glb",
     "Dokular/58a92f5ed7f7c4a4_MetallicSmoothness.png",
@@ -62,7 +62,7 @@
    ]
   },
   "arac/arac/UstuAcikGun": {
-   "o": "2e1e0f32c7e8fe09",
+   "o": "a1251a5038ce439d",
    "c": [
     "Arac/UstuAcikGun.glb",
     "Dokular/468f2757fcdae316_Normal.jpg",
@@ -72,7 +72,7 @@
    ]
   },
   "arac/arac/TaksiKlasik": {
-   "o": "dede90bfed1fdce8",
+   "o": "3f3886981ca041e1",
    "c": [
     "Arac/TaksiKlasik.glb",
     "Dokular/274d55203aaac980_MetallicSmoothness.png",
@@ -82,7 +82,7 @@
    ]
   },
   "arac/arac/TaksiLuks": {
-   "o": "110f07f7377f7dc4",
+   "o": "d1ea211d688b57e2",
    "c": [
     "Arac/TaksiLuks.glb",
     "Dokular/166f6df90b79b416_Renk.jpg",
@@ -92,7 +92,7 @@
    ]
   },
   "arac/arac/Uaz": {
-   "o": "7d53278a5dfe43cf",
+   "o": "64659f02bde1bb43",
    "c": [
     "Arac/Uaz.glb",
     "Dokular/1495b1c575c044a6_Normal.jpg",
@@ -102,7 +102,7 @@
    ]
   },
   "arac/arac/MotoSpor": {
-   "o": "3625c2b767cc283a",
+   "o": "30d312afe4566a14",
    "c": [
     "Arac/MotoSpor.glb",
     "Dokular/39a9680973679913_Normal.jpg",
@@ -111,7 +111,7 @@
    ]
   },
   "arac/arac/MotoKafe": {
-   "o": "6e1b0056907b8bf9",
+   "o": "d512947b55a2ff53",
    "c": [
     "Arac/MotoKafe.glb",
     "Dokular/77e4ac781dccf64f_Normal.jpg",
@@ -120,7 +120,7 @@
    ]
   },
   "arac/arac/MotoKros": {
-   "o": "1d1189b9c6acc9e9",
+   "o": "d733a012494608ba",
    "c": [
     "Arac/MotoKros.glb",
     "Dokular/28c6cebcc878f791_Renk.jpg",
@@ -129,7 +129,7 @@
    ]
   },
   "arac/arac/TankCol": {
-   "o": "3fd70ab4c796a65b",
+   "o": "40e91dd851a25835",
    "c": [
     "Arac/TankCol.glb",
     "Dokular/646ba002f47576ac_Renk.jpg",
@@ -138,7 +138,7 @@
    ]
   },
   "arac/arac/Helikopter": {
-   "o": "64238369e3db9103",
+   "o": "a26f6ca4263cd8a0",
    "c": [
     "Arac/Helikopter.glb",
     "Dokular/768ec02dc803fce6_Normal.jpg",
@@ -153,7 +153,7 @@
    ]
   },
   "arac/arac/SiperTankiMG": {
-   "o": "2752e19a3d69ebec",
+   "o": "fef3929e8918be7b",
    "c": [
     "Arac/SiperTankiMG.glb",
     "Dokular/0114512b761afe78_Renk.jpg",
@@ -165,7 +165,7 @@
    ]
   },
   "arac/arac/SiperTanki": {
-   "o": "0a1e106d7e36a211",
+   "o": "488684202cfc5ef6",
    "c": [
     "Arac/SiperTanki.glb",
     "Dokular/5c1717bc7467bf28_Normal.jpg",
@@ -176,7 +176,7 @@
    ]
   },
   "arac/arac/AskeriKamyon": {
-   "o": "1be434fb9a2f6df9",
+   "o": "77732505bc733adb",
    "c": [
     "Arac/AskeriKamyon.glb",
     "Dokular/1558adb770e0e32c_Normal.jpg",
@@ -184,7 +184,7 @@
    ]
   },
   "arac/arac/SavasUcagi": {
-   "o": "7f49884c20d58540",
+   "o": "95079521c013da7f",
    "c": [
     "Arac/SavasUcagi.glb",
     "Dokular/117a80f791d1ae56_MetallicSmoothness.png",
@@ -194,7 +194,7 @@
    ]
   },
   "arac/arac/Taksi": {
-   "o": "f2db1f64fdfcc832",
+   "o": "f5a1b5a54c541780",
    "c": [
     "Arac/Taksi.glb",
     "Dokular/0c42421fe4bb9fd7_Isima.jpg",
@@ -202,67 +202,67 @@
    ]
   },
   "arac/taksi": {
-   "o": "d645cd4fd43fbbdf",
+   "o": "9dffdfc42f4bea16",
    "c": [
     "Arac/Boya_Taksi.jpg"
    ]
   },
   "arac/boya/TorosAlev": {
-   "o": "179150cd38156e5d",
+   "o": "588804d902aacdd1",
    "c": [
     "Arac/Boya_TorosAlev.jpg"
    ]
   },
   "arac/boya/TorosBuz": {
-   "o": "2ad1a666a34e7278",
+   "o": "d5f5eabf89666e91",
    "c": [
     "Arac/Boya_TorosBuz.jpg"
    ]
   },
   "arac/boya/TorosAy": {
-   "o": "a9e38598061b7570",
+   "o": "2a321cc8569f557d",
    "c": [
     "Arac/Boya_TorosAy.jpg"
    ]
   },
   "arac/boya/TorosGalaksi": {
-   "o": "8f3b5b1807f5de2c",
+   "o": "b0c3623d5b0534ea",
    "c": [
     "Arac/Boya_TorosGalaksi.jpg"
    ]
   },
   "arac/ucak/alev": {
-   "o": "f822bbaf617bd2ed",
+   "o": "606e4c70ed400f5c",
    "c": [
     "Arac/Boya_Ucak_alev.jpg"
    ]
   },
   "arac/ucak/okyanus": {
-   "o": "409661959621518e",
+   "o": "a241418673451f78",
    "c": [
     "Arac/Boya_Ucak_okyanus.jpg"
    ]
   },
   "arac/ucak/kartal": {
-   "o": "777ea21f6a2d845d",
+   "o": "66135242148dc8d2",
    "c": [
     "Arac/Boya_Ucak_kartal.jpg"
    ]
   },
   "arac/ucak/neon": {
-   "o": "1bf71d029a662879",
+   "o": "1bdd5f4923a59bb3",
    "c": [
     "Arac/Boya_Ucak_neon.jpg"
    ]
   },
   "arac/ucak/bozkurt": {
-   "o": "4683b65a604642c4",
+   "o": "b04f7bd4cb595a26",
    "c": [
     "Arac/Boya_Ucak_bozkurt.jpg"
    ]
   },
   "arac/model/NakliyeUcagi": {
-   "o": "4f0c5a26a8c6b152",
+   "o": "e086e819fff62d13",
    "c": [
     "Arac/NakliyeUcagi.glb",
     "Dokular/52f7b7a169f04e5d_Normal.jpg",
@@ -270,7 +270,7 @@
    ]
   },
   "arac/arac/PembeCabrio": {
-   "o": "699e531c29713425",
+   "o": "abbc7b06a485df48",
    "c": [
     "Arac/PembeCabrio.glb",
     "Dokular/9f872d13eb96d42f_Renk.jpg",
