@@ -54,25 +54,25 @@ sealed class Vekil
 /// <summary>Maçtaki sahte oyuncu: konumunu gerçek sürücü gibi her karede yollar.</summary>
 sealed class Oyuncu
 {
-    public AgIstemci C; public Vector3 Yer; public float Yon; public bool Hareketli; public int Atis, Silah; public List<string> Olay = new List<string>();
+    public AgIstemci C; public Vector3 Yer, Hedef; public float Yon; public bool Hareketli; public int Atis, Silah; public List<string> Olay = new List<string>();
     public CanOlayi Can; public int IsabetN, Olum, Oldurme, Dogum; public float SonIsabet; public MacSonucu Sonuc;
     public void Kare() { if (Hareketli && C.Mac.Durum == MacDurumu.Oyunda) C.Mac.DurumGonder(new YerelDurum { Yer = MacYeri.Yer, Konum = Yer, Yon = Yon, Klip = AgTablo.KlipNo("Rifle_Idle"), Silah = Silah, AtisSayisi = Atis, Arac = -1 }); }
     public async Task Yuru(Vector3 h, float hiz = 6)
     {
-        double t = AgSaat.Ms;
-        while ((h - Yer).magnitude > .02f) { double s = AgSaat.Ms; float dt = (float)(s - t) / 1000; t = s; var f = h - Yer; float u = Mathf.Min(f.magnitude, hiz * dt); Yer += f.normalized * u; if (f.sqrMagnitude > .01f) Yon = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; await Task.Yield(); }
+        double t = AgSaat.Ms, son = t + (h - Yer).magnitude / hiz * 1000 + 2500; Hedef = h; // yol kapalıysa sunucu geri koyar (duz): süre dolunca bırakılır
+        while ((h - Yer).magnitude > .02f && AgSaat.Ms < son) { double s = AgSaat.Ms; float dt = (float)(s - t) / 1000; t = s; var f = h - Yer; float u = Mathf.Min(f.magnitude, hiz * dt); Yer += f.normalized * u; if (f.sqrMagnitude > .01f) Yon = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg; await Task.Yield(); }
     }
 }
 
 static class AgTesti
 {
-    static int gec, kal; static string bolum = "";
+    static int gec, kal; static string adim = ""; static string bolum = "";
     static readonly Ana ana = new Ana();
     static readonly List<AgIstemci> hepsi = new List<AgIstemci>();
     static readonly List<Oyuncu> oyuncular = new List<Oyuncu>();
     static string kapi, sunucu, veri; static Vekil vekil;
 
-    static bool D(string ad, bool ok, object ek = null) { if (ok) gec++; else kal++; Console.WriteLine((ok ? "GEÇTİ " : "KALDI ") + bolum + ad + (ek == null ? "" : ": " + ek)); return ok; }
+    static bool D(string ad, bool ok, object ek = null) { if (ok) gec++; else kal++; adim = ad; Console.WriteLine((ok ? "GEÇTİ " : "KALDI ") + (AgSaat.Ms / 1000).ToString("000 ") + bolum + ad + (ek == null ? "" : ": " + ek)); return ok; }
     static async Task<bool> Bekle(Func<bool> f, int ms = 6000) { double son = AgSaat.Ms + ms; while (!f()) { if (AgSaat.Ms > son) return false; await Task.Yield(); } return true; }
     static async Task Uyu(int ms) { double son = AgSaat.Ms + ms; while (AgSaat.Ms < son) await Task.Yield(); }
     static string Skor(AgIstemci c) => c.Mac.Arena.Skor0 + "-" + c.Mac.Arena.Skor1;
@@ -104,6 +104,8 @@ static class AgTesti
         vekil = new Vekil(int.Parse(kapi));
         var t = Hepsi(a[3], a.Length > 4 ? a[4] : "");
         long kare = 0;
+        // bekçi: sınama 60 sn ilerlemezse nerede kaldığını yazar ve çıkar
+        new Thread(() => { int sn = 0, on = -1; long k0 = 0; while (true) { Thread.Sleep(1000); int n = gec + kal; if (n != on) { on = n; sn = 0; k0 = kare; continue; } if (++sn < 60) continue; Console.WriteLine($"TAKILDI: {bolum} 60 sn'dir ilerleme yok, bu sürede {kare - k0} kare; adım {adim}"); foreach (var o in oyuncular) Console.WriteLine($"   yer {o.Yer} hedef {o.Hedef} durum {o.C.Mac.Durum} bağlı {o.C.Baglanti.Bagli} olay {string.Join(",", o.Olay.Distinct())}"); Environment.Exit(3); } }) { IsBackground = true }.Start();
         while (!t.IsCompleted) { foreach (var c in hepsi.ToArray()) c.Guncelle(); foreach (var o in oyuncular) o.Kare(); ana.Kos(); kare++; Thread.Sleep(8); }
         if (t.IsFaulted) { kal++; Console.WriteLine("KALDI beklenmeyen hata: " + t.Exception.InnerException); }
         foreach (var c in hepsi) c.Dispose();
@@ -194,6 +196,8 @@ static class AgTesti
         var bl = await Kod(B.Bildirme.Liste()); D("yetkisiz bildirim listesi göremez", bl != "ok", bl); D("yönetici listesi", (await A.Bildirme.Liste()).Yonetici);
         await A.Bildirme.HediyeGonder(gB, new[] { "d.karbon" }); D("yönetici hediyesi hak olarak geldi", await Bekle(() => B.Profil.HakVar("d.karbon")));
 
+        A.OlcumYolla(new Dictionary<string, object> { ["fps"] = 59.94, ["dus"] = 41.5, ["takilma"] = 3, ["sn"] = 60, ["gpu"] = "Sınama GPU", ["ist"] = "unity" }); string of = Path.Combine(veri, "olcum.json"); D("akıcılık ölçümü sunucuya yazıldı", await Bekle(() => File.Exists(of), 9000) && File.ReadAllText(of).Contains("59.94") && File.ReadAllText(of).Contains("Sınama GPU"));
+
         // ---------------------------------------------------------------- takım
         bolum = "takım/ "; TakimDaveti td = null; B.Lobi.DavetGeldi += x => td = x;
         A.Lobi.SecimYaz(new KisiSecimi { Ad = "Kaptan", Karakter = "Elif", Silah = "M416" }); B.Lobi.SecimYaz(new KisiSecimi { Ad = "Yoldaş", Karakter = "Elif", Silah = "AKM" });
@@ -269,7 +273,9 @@ static class AgTesti
         MacEsyasi dr = null; B.Mac.EsyaDustu += x => dr = x; A.Mac.EsyaBirak("med", 1, oA.Yer + Vector3.forward); D("bırakılan eşya görüldü", await Bekle(() => dr != null, 3000) && dr.Tur == "med" && (dr.Konum - oA.Yer - Vector3.forward).magnitude < 1.5f, dr?.Id);
         EsyaAlindi? al = null; A.Mac.EsyaKalkti += x => al = x; if (dr != null) { await oB.Yuru(new Vector3(dr.Konum.x, oB.Yer.y, dr.Konum.z) + Vector3.right * .8f); await Uyu(300); B.Mac.EsyaAl(dr.Id, true); } D("eşyayı arkadaş aldı", await Bekle(() => al != null, 3000) && al.Value.Id == dr.Id && al.Value.Kisi == B.Mac.Ben);
         AtilanBomba? nd = null; PatlamaOlayi? pt = null; BayilmaOlayi? by = null; B.Mac.BombaAtildi += x => nd = x; B.Mac.Patladi += x => pt = x; A.Mac.Bayildi += x => { if (x.Kisi == A.Mac.Ben) by = x; };
-        await oB.Yuru(oB.Yer + (oB.Yer - oA.Yer).normalized * 14); for (int n = 0; n < 2 && by == null; n++) { nd = null; pt = null; A.Mac.BombaAt(oA.Yer + Vector3.up * 1.4f, Vector3.down, false); if (n == 0) D("bomba görüldü", await Bekle(() => nd != null, 2000)); await Bekle(() => pt != null, 6000); await Uyu(400); } D("patlama ve hasar", pt != null && oA.Can.Can < 100, $"can {oA.Can.Can}, bayılma {by != null}");
+        for (int n = 0; n < 8 && (oB.Yer - oA.Yer).magnitude < 11; n++) { float ac = n * Mathf.PI / 4; await oB.Yuru(oB.Yer + new Vector3(Mathf.Sin(ac), 0, Mathf.Cos(ac)) * 13); } // kukla araziyi bilmez: açık yönü arar
+        Console.WriteLine($"   patlamadan önce aramız {(oB.Yer - oA.Yer).magnitude:0} m, B'nin yer düzeltmesi {oB.Olay.Count(x => x == "yer")}");
+        for (int n = 0; n < 2 && by == null; n++) { nd = null; pt = null; A.Mac.BombaAt(oA.Yer + Vector3.up * 1.4f, Vector3.down, false); if (n == 0) D("bomba görüldü", await Bekle(() => nd != null, 2000)); await Bekle(() => pt != null, 6000); await Uyu(400); } D("patlama ve hasar", pt != null && oA.Can.Can < 100, $"can {oA.Can.Can}, bayılma {by != null}");
         if (by != null) { oA.Hareketli = false; bool? ks = null; KaldirmaOlayi? kd = null; B.Mac.KaldirmaSonucu += (o, k) => ks = o; A.Mac.Kaldirildi += x => kd = x; await oB.Yuru(oA.Yer + Vector3.right * 1.5f); await Uyu(300); double k0 = AgSaat.Ms; B.Mac.KaldirmayaBasla(A.Mac.Ben); D("arkadaş kaldırdı", await Bekle(() => kd != null, 8000) && kd.Value.Kaldiran == B.Mac.Ben, ((AgSaat.Ms - k0) / 1000).ToString("0.0") + " sn, sonuç " + ks); oA.Hareketli = true; }
         CanOlayi c1 = oA.Can; A.Mac.Iyiles("bandaj"); D("iyileşme sunucudan", await Bekle(() => oA.Can.Can > c1.Can, 3000), c1.Can + " → " + oA.Can.Can);
         await Uyu(3200); dn = null; B.Mac.GeriDonuldu += b => dn = b; vekil.Kopar(); await Bekle(() => dn != null, 15000); D("kopup dönünce çanta sunucudan", dn?.Donus?.Canta != null && dn.Donus.Canta.TryGetValue("med", out var md) && Convert.ToInt32(md) == 2, dn?.Donus?.Canta == null ? "yok" : JsonYaz.Yaz(dn.Donus.Canta)); D("dönünce yerdeki eşyalar", dn?.Donus != null && dn.Donus.AlinanEsyalar.Contains(dr.Id), dn?.Donus?.AlinanEsyalar.Length);

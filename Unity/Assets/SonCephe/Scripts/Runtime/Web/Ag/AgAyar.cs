@@ -16,8 +16,6 @@ namespace SonCephe.Web.Ag
         public string sunucu = "";
         [Tooltip("Yalnız geliştirme yapısında ve Editor'da, yukarısı boşken kullanılır")]
         public string gelistirmeSunucusu = "http://127.0.0.1:8790";
-        [Tooltip("Oyun açılınca kasadaki oturumla kendiliğinden bağlan")]
-        public bool acilistaBaglan = true;
 
         /// <summary>Şifresiz adres (ws, http) yalnız burada kabul edilir.</summary>
         public static bool Gelistirme
