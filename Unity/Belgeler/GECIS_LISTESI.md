@@ -131,19 +131,19 @@ Kaynak: `arac` `aracsec` `arabacam` `kokpit` `kokpit51` `turboiz` `takla145` `mo
 
 ## 8. Haritalar
 
-- [ ] **Ambar** 4'e 4 (A2): kapalı harita, silahlar masalarda, AWM ortada, ölen 4 sn sonra doğar, 30 öldürme kazanır, 4 sn sonra can yenilenir.
-- [ ] **Kum Kale** 8'e 8 (A5): 8 el, 4. elden sonra yer değişimi, silah seçme penceresi, puan tablosu.
-- [ ] **Eğitim Alanı** (A5): 400 × 400 m, sunucusuz; poligon, hedefler ve puan, silah ve malzeme masaları, araç parkı, sürüş yolu, pist, siper evi.
-- [ ] **Çanakkale** 2 × 2 km, 52 oyuncu (A5):
+- [~] **Ambar** 4'e 4 (A2): kapalı harita, silahlar masalarda, AWM ortada, ölen 4 sn sonra doğar, 30 öldürme kazanır, 4 sn sonra can yenilenir.
+- [~] **Kum Kale** 8'e 8 (A5): 8 el, 4. elden sonra yer değişimi, silah seçme penceresi, puan tablosu.
+- [~] **Eğitim Alanı** (A5): 400 × 400 m, sunucusuz; poligon, hedefler ve puan, silah ve malzeme masaları, araç parkı, sürüş yolu, pist, siper evi.
+- [~] **Çanakkale** 2 × 2 km, 52 oyuncu (A5):
   - siperler, yeraltı tünelleri, gözetleme kuleleri, dikenli tel ve demir engeller, bunların üstünden atlama;
   - yıkık kaleler, kışlalar, kerpiç burçlar, çukurlar, kayalıklar, at arabaları, bitki örtüsü, ayak izleri;
   - karargâh: kalkan, ele geçirme, ortaklık, duyuru, komutan uyarıları;
   - 16 havan, 6 obüs, hava saldırısı, siperden bomba, tanklar;
   - yerden başlama, 60 sn ateşkes, bir kez canlanma, revir ve doktor, takım rolleri;
   - gökyüzü ve toz, telsiz, asker sesleri, türkü. "Allah Allah" sesi **eklenmez**.
-- [ ] **Karayel Adası** 4 × 4 km, 100 oyuncu (A5): 19 bölge, içine girilen 319 ev, liman, askerî üs, deniz, köprü, kırılan camlar.
-- [ ] Ortak harita sistemleri (A5): açılan kapılar, kırılan camlar, yollar, ağaç, kaya ve çimen kademeleri, su yüzeyi, duman ve yangın. Unity'de yalnız kapı var.
-- [ ] Çarpışma verisinin sunucuyla aynı olması (A3): `web/harita/canakkale`, `web/harita/ada`, `sunucu/ambar.json.gz`, `sunucu/arena.json.gz`.
+- [~] **Karayel Adası** 4 × 4 km, 100 oyuncu (A5): 19 bölge, içine girilen 319 ev, liman, askerî üs, deniz, köprü, kırılan camlar.
+- [~] Ortak harita sistemleri (A5): açılan kapılar, kırılan camlar, yollar, ağaç, kaya ve çimen kademeleri, su yüzeyi, duman ve yangın.
+- [~] Çarpışma verisinin sunucuyla aynı olması (A3): `web/harita/canakkale`, `web/harita/ada`, `sunucu/ambar.json.gz`, `sunucu/arena.json.gz`.
 
 Kaynak: `haritalar` `ambar` `ambarplan` `arena` `arenaplan` `arenaui` `egitim` `egitimui` `buyuk` `arazi` `ada89` `adayapi89` `cam89` `camveri89` `evler` `kapi50` `kapicek50` `kapiveri50` `yol` `deniz` `doku` `kitveri` `kaya51` `enkaz51` `tunel51` `sehir` `bolgeler` `siper52` `siperag52` `siperciz52` `siperyol52` `siperbomba126` `harabe126` `harabeciz126` `zemin52` `yesil56` `maki56` `gok52` `ayakizi126` `ates55` `ates145` `kale56` `kale56ui` `kaleciz56` `havan56` `havanmodel56` `obus56` `obusmodel56` `kurulu56` `hucum52` `can55` `telsiz56` `haykir126`
 

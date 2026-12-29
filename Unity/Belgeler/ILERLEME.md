@@ -17,14 +17,14 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 15:51 UTC, unity-migration `668e4c1` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 15:52 UTC, unity-migration `548a7ef` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
 | agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | e77744a Eski bomba senaryosu: tek bomba, sıkı ölçüt; belge gerçek sayılarla | 208: Arayuz (83), Tools (37), Dokular (30), Shaders (18), Malzeme (16), Esya (14) | `f197e51` 29.12 15:45 |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | | | |
 | doku | Araç lastiği kabartması düzeltmesi | Birleşti | | | |
-| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 1398da4 Harita: Standard malzemelere web'in oda ortamı ışığı, normal yönü düzeltmesiyle yeniden aktarım, gölge | 53: Dokular (30), Tools (10), Harita (6), Veri (6), Shaders (1) | `97c970b` 29.12 15:45 |
+| harita | Beş harita ve sunucuyla aynı çarpışma | Birleşti | | | |
 | hud | Maç içi göstergeler ve ekranlar | Birleşti | | | |
 | karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | | | |
 | lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Birleşti | | | |
@@ -45,7 +45,7 @@ Güncelleme: 29.12.2026 15:51 UTC, unity-migration `668e4c1` üstünde. Ayrınt�
 | Maç sonu → lobi | oyun kolunda, başladı |
 
 ## Sıradaki işlem
-1. harita kolunu birleştir (karakter birleşti). 2. agtest kolunu birleştir (catisma, surus, hud ve lobi birleşti). 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
+1. Bütün içerik kolları birleşti. 2. agtest kolunu birleştir. 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
 
 ## Hatalar
 | Hata | Durum |
@@ -69,6 +69,7 @@ Güncelleme: 29.12.2026 15:51 UTC, unity-migration `668e4c1` üstünde. Ayrınt�
 | Araç sürüşü (kara, motosiklet, tank, helikopter, uçak), uçaktan atlayış, düşüş, paraşüt, bekleme alanı, havan, obüs, hava saldırısı (`Web/Surus`) | 77 sürüş ölçüsü ve 24 düşüş web ile aynı; ağda 30/30 (yalnız Ada, yalnız Uaz, düz zemin). Ağda sınanmadı: havan, obüs, tank, hava araçları (agtest kolunda). Oyunda görülmedi |
 | Maç içi arayüz: düğmeler, düzenleyici, göstergeler, haritalar, çanta, jest çarkı, yazışma, öldürme şeridi, izleme, zafer, sonuç, Kum Kale, Ambar, karargâh, Eğitim (`Web/Arayuz/Mac`) | Kukla veriyle 50/50, geliştirme sunucusunda 12/12 (Kum Kale, Ada, Çanakkale). Web görüntüsüyle yalnız ana maç ekranı ve büyük harita karşılaştırıldı. Dokunma ve görüntü Unity'de denenmedi. Eksik: çantadaki kamuflaj kutusu, sonuç ekranının karakter sahnesi (oyun kolunda) |
 | Lobi arayüzü: giriş, lobi, Fatih girişi, envanter, mağaza ve UC, RP (UC ile seviye alma dahil), rütbe, arkadaş, klan, profil, ayarlar; 3B lobi, garaj, rozetler (`Web/Arayuz`) | 2B ekranlar yerel sınama sunucusuna bağlı: 110 + 122 + 27 denetim geçti. Garaj, önizleme ve ayar köprüsünün çalışan sınaması yok. Unity'de görülmedi. Web'den farklar: bilgisayara özel ayarlar, garaj fotoğrafını galeriye kaydetme ve Elif'in saçtığı kelebekler yok |
+| Haritalar: Ambar, Kum Kale, Eğitim, Çanakkale, Karayel Adası; çarpışma, parça parça yükleme, su, gök, kapı, cam, bölge duvarı (`Web/Harita`; ~158 MB) | Çarpışma 11 sorgu × 4000 noktada sunucuyla aynı; 658 gölgelendirici çeşidi 0 hata; web çizicisinde yan yana görüntü farkı düşük (en çok Eğitim zemini: biraz bulanık). Unity görüntüsü, FPS ve bellek ölçülmedi. Eksik: Ada'da güneş parlaması (Standard malzemeler), yüksek çözünürlüklü mini harita; Çanakkale siper içi görüntüsü karşılaştırılamadı |
 | Ağ istemcisi: hesap, takım, eşleşme, maç, sohbet, klan, RP, UC, şans, rütbe, takım sesi, yeniden bağlanma (`Web/Ag`, `AG_PROTOKOLU.md`) | Yerel geliştirme sunucusunda iki istemciyle 126/126 denetim (birleştirme sonrası iki koşunun birinde bomba hasarı ve ona bağlı iyileşme adımı tutmadı, ikincisi 126/126; nedeni kesinleşmedi, sınama oyuncusunun durduğu yer olabilir); konum paketi, bölge ve ara değer web ile aynı. Araç, kapı, havan, Kum Kale ve Karayel iletileri yazıldı ama henüz koşulmadı; telefonda ve wss ile denenmedi |
 | Ayrı test sunucusu yapılandırması (`Unity/TestSunucusu`): ayrı klasör, kullanıcı, veri, 8092/8444 kapıları | Sahte canlı ortamda 20/20; sınırlı ayarlarla Ambar maçı 112/112. **VPS'e kurulmadı, yayında değil** |
 
