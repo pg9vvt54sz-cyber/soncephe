@@ -102,6 +102,8 @@ namespace SonCephe.Web.Arayuz
         /// <summary>En üstteki tam ekran (pencere ve uyarılar sayılmaz).</summary>
         public Ekran Ust { get { for (int i = L.Count - 1; i >= 0; i--) if (L[i].Kat < 100) return L[i]; return null; } }
         public event Action Degisti;
+        /// <summary>Bir ekran çizilemedi: öteki ekranlar çizilmeyi sürdürür. Dinleyen yoksa hata yukarı gider.</summary>
+        public Action<Ekran, Exception> CizimHatasi;
 
         public ArayuzYonetici(ICizici c, IArayuzCihaz cihaz) { ciz = c; Cihaz = cihaz; }
 
@@ -139,7 +141,8 @@ namespace SonCephe.Web.Arayuz
             for (int i = 0; i < L.Count; i++)
             {
                 var e = L[i]; if (!e.kirli || Ortulu(i)) continue; e.kirli = false;
-                var k = e.Ciz(); Kaymalar(e, k); Yerlesim.Coz(k, En, Boy); if (Sinirla(e, k)) { } e.Kok = k; ciz.Uygula(e, k); e.Cizildi();
+                var once = e.Kok; try { var k = e.Ciz(); Kaymalar(e, k); Yerlesim.Coz(k, En, Boy); if (Sinirla(e, k)) { } e.Kok = k; ciz.Uygula(e, k); e.Cizildi(); }
+                catch (Exception h) when (CizimHatasi != null) { e.Kok = once; CizimHatasi(e, h); }
             }
         }
         static void Kaymalar(Ekran e, Dugum d) { if (d.kaydir != 0 && d.ad != null && e.kayma.TryGetValue(d.ad, out var k)) d.kayma = k; for (int i = 0; i < d.cocuk.Count; i++) Kaymalar(e, d.cocuk[i]); }
