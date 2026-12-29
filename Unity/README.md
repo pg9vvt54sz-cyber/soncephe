@@ -134,13 +134,8 @@ Bu bulut ortamında Unity, Android SDK ve Xcode yok; derleme sizin bilgisayarın
   yalnız ekranın desteklediği FPS (30/60/90/120), titreşim, otomatik toplama/koşu/kapı.
 - HUD DÜZENLE: her butonun yeri, boyutu, şeffaflığı; 2-3-4-5 parmak hazır düzenleri; 3 kayıt yuvası. Ayarlar kalıcıdır.
 
-## Bulut derlemesi: ücretsiz imzasız IPA, APK ve tarayıcı sürümü (bilgisayar gerekmez)
-Güncel yol ve gereken gizli değerler: `Belgeler/GECIS_DURUMU.md`. Depo kökündeki `.github/workflows/unity-derleme.yml` GitHub'ın ücretsiz makinelerinde derler (açık/public depoda macOS dakikaları ücretsizdir):
-1. GitHub'da yeni bir depo açın ve bu klasörü yükleyin (`OriginalAssets` gerekmez).
-2. Depo → Settings → Secrets and variables → Actions → üç gizli ayar ekleyin: `UNITY_LICENSE`, `UNITY_EMAIL`, `UNITY_PASSWORD`.
-   - `UNITY_LICENSE`: Unity Personal lisans dosyasının (Unity_lic.ulf) içeriği. Bu dosya Unity Hub'a bir kez giriş yapılan
-     herhangi bir bilgisayarda oluşur (Windows: C:\ProgramData\Unity\Unity_lic.ulf). Ayrıntı: https://game.ci/docs/github/activation
-3. Settings → Pages → Source: **GitHub Actions**.
-4. Actions → **SON CEPHE Derleme** → Run workflow.
-5. Bitince: Actions sayfasındaki çalışmada `SonCephe-IPA-imzasiz` (IPA), `SonCephe-Android` (APK) indirilir;
-   tarayıcı sürümü GitHub Pages adresinde açılır. IPA'yı Sideloadly/AltStore/ESign ile kendi Apple ID'nizle imzalayın.
+## Bulut derlemesi (bilgisayar gerekmez)
+Durum, yollar ve gereken gizli değerler: `Belgeler/GECIS_DURUMU.md`.
+1. Depo → Settings → Secrets and variables → Actions → `UNITY_EMAIL` ve `UNITY_PASSWORD` (`UNITY_LICENSE` dosyası artık gerekmez).
+2. `unity-migration` dalında `Unity/derle.txt` değişince `.github/workflows/unity-derleme.yml` başlar.
+3. Çıktılar: `SonCephe_Unity_iOS_imzasiz` (IPA) ve `SonCephe_Unity_Android` (APK). İmzasız IPA telefona kurulmadan önce imzalanmalıdır.

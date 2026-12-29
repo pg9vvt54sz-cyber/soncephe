@@ -22,3 +22,12 @@ Sahneler, prefablar, malzemeler ve Animator'lar `SCSetup.RunAll` ile üretilir, 
 2. **Unity Build Automation**: dal `unity-migration`, proje klasörü `Unity`, sürüm 6000.3.31f1, Pre-export method `SonCephe.EditorTools.SCBulut.OnExport`. iPhone paketi için Apple imza dosyaları gerekir.
 
 Lisanssız denetim: `.github/workflows/unity-kontrol.yml` ya da `Tools/Derleme/derleme_denetimi.py`.
+
+## Denetim kayıtları
+- 29.12.2026, GitHub'da `Unity Kod Denetimi` (522a827): 50/50 C# derlemesi temiz, 959 varlığın tamamında `.meta` var, yinelenen GUID yok.
+- Bilerek hatalı dosya eklenen kopyada denetim hatayı yakaladı (CS0029).
+- `Unity Derleme`: gizli değerler olmadığı için yalnız `plan` çalıştı; Unity kurulumu, lisans, IPA ve APK adımları hiç denenmedi.
+
+## Bilinmesi gerekenler
+- İş akışı Unity'yi kurarken Unity ve Android SDK kullanım koşullarını hesap sahibi adına kabul eder.
+- Personal lisansı açan `@rage-against-the-pixel/unity-cli` topluluk aracıdır, Unity'nin değildir; sürümü 4.2.7'ye sabitlidir.
