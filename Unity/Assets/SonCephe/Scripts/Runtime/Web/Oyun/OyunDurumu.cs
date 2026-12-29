@@ -49,6 +49,8 @@ namespace SonCephe.Web.Oyun
         public bool ucakta, dususte, parasutte, atlayabilir; public float irtifa, hizKmS; public int ucaktakiler;
         /// <summary>Paraşüt açılabilir (AÇ düğmesi) · acilSn: kendiliğinden açılmasına kalan, -1: yok · enCokIrtifa: göstergenin tepesi · kapiSn: atlama kapısının açılmasına kalan.</summary>
         public bool acilabilir; public float acilSn, enCokIrtifa, kapiSn, dususHizi;
+        /// <summary>beklemeSn: uçağa binmeye kalan (bekleme alanında; öteki hâllerde 0) · otoSn: uçaktan kendiliğinden atılmaya kalan · ucakKarti: kuyruk kartı çizilebilir (kamera yerleşti), yeri kartYeri.</summary>
+        public float beklemeSn, otoSn; public bool ucakKarti; public Vector3 kartYeri, numaraYeri; public int ucakDeseni;
         /// <summary>Uçağın yolu (dünya x, z), anlık yeri ve yönü.</summary>
         public bool rotaVar; public Vector2 rotaBas, rotaSon, ucak; public float ucakYon;
         /// <summary>Takımdan izlenen (birlikte atlanan) kişi; -1: yok.</summary>
