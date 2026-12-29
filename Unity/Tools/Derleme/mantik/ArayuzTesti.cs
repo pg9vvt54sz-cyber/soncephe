@@ -18,7 +18,7 @@ public sealed class SinamaUygulamasi : IUygulama
     public void AdresYaz(string a) => Kur(a);
     void Kur(string a) { Istemci?.Dispose(); Istemci = null; Adres = a; if (AgAdres.Coz(a, true, out var c, out var n)) { Istemci = new AgIstemci(c, Kasa, Yerel, null); Neden = ""; } else Neden = n; IstemciDegisti?.Invoke(); }
     public void YenidenAc() => yenidenAc++; public void MacaGir(MacBaslangic b) => Mac = b;
-    public void EgitimeGir() => egitim++; public int egitim; public readonly SinamaPaketleri Paket = new SinamaPaketleri(); public IPaketler Paketler => Paket; public ILobiSahne Sahne { get; set; } public float Pil => .72f; public void OyundanCik() { } public bool Bilgisayar => false;
+    public void EgitimeGir() => egitim++; public int egitim; public readonly SinamaPaketleri Paket = new SinamaPaketleri(); public IPaketler Paketler => Paket; public ILobiSahne Sahne { get; set; } public float Pil => .72f; public IOnizleme Onizleme => null; public void OyundanCik() { } public bool Bilgisayar => false;
     public void Kare() { double s = AgSaat.Ms; Istemci?.Guncelle(); Y.Guncelle((s - t) / 1000); t = s; }
     public Ekran Ust => Y.Yigin.LastOrDefault(e => e.Kat < 300);
 }
@@ -45,7 +45,8 @@ static partial class ArayuzTesti
     public static string Metin(SinamaUygulamasi u) => string.Join("|", u.Y.Yigin.Where(e => e.Kok != null).Select(e => e.Kok.Metin()));
     static int hs; /// <summary>Yeni hesapla lobiye kadar girmiş oyuncu.</summary>
     public static async Task<SinamaUygulamasi> Oyuncu(string on = "ary", float en = 844, float boy = 390) { var u = Yeni(en, boy); await u.Istemci.Kayit(on + ek + hs++, "sifre123", "sifre123", true); u.O.Anasayfa = () => new LobiEkrani(); u.O.Girildi(); await Uyu(250); return u; }
-    public static async Task Kod(string gid, Dictionary<string, object> p) => await Task.CompletedTask;
+    /// <summary>Sınama hesabının sunucudaki kaydına alan yazar (sinama_sunucusu.cjs). alan: JSON nesnesinin içi, ör. "\"sans.uc\":5000".</summary>
+    public static async Task Ver(string gid, string alan) { using var h = new System.Net.Http.HttpClient(); var r = await h.PostAsync("http://127.0.0.1:" + (int.Parse(adres.Substring(adres.LastIndexOf(':') + 1)) + 70), new System.Net.Http.StringContent("{\"gid\":\"" + gid + "\",\"alan\":{" + alan + "}}")); if (!r.IsSuccessStatusCode) throw new Exception("ayar kapısı: " + await r.Content.ReadAsStringAsync()); }
 
     static int Main(string[] a)
     {

@@ -156,6 +156,7 @@ namespace SonCephe.Web.Arayuz
             return Dugum.Satir(c, p < 0 ? null : Dugum.Satir(new Dugum().En(19).Boy(10).Kenar(1.4f, "#dfe4e8").Kose(2).Ekle(new Dugum().Mutlak(.8f, float.NaN, .8f, .8f).En(14.6f * p).Zemin(p < .2f ? "#e5483b" : "#3ad65a").Kose(1)), new Dugum().En(1.6f).Boy(4).Zemin("#dfe4e8")).Diz(Hiza.Orta)).Diz(Hiza.Orta).Bosluk(5).Mutlak(float.NaN, float.NaN, 5 * u, 10 * u);
         }
 
+        public void HareketAc() { jest = true; menu = null; Yenile(); }
         // ---------------------------------------------------------------- hareket çarkı (web/jest.js; yalnız lobide geçerli olanlar)
         static readonly (int no, string ad, string sim, string hak)[] Hareketler = { (0, "Asker selamı", "jest_selam", null), (1, "El salla", "jest_el_salla", null), (2, "Zafer", "jest_zafer", null), (3, "Onayla", "jest_onayla", null), (4, "Dans", "jest_dans", null), (5, "Tavuk dansı", "jest_tavuk", null), (6, "Salsa", "jest_salsa", null), (7, "Perende", "jest_perende", null), (12, "Kelebek Dansı", "jest_kelebek", "j.Dans_Kelebek") };
         Dugum Jest(float u)
