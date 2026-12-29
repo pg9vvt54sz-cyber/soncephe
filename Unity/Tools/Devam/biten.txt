@@ -7,3 +7,4 @@ lobi
 harita
 oyun
 agtest
+insa

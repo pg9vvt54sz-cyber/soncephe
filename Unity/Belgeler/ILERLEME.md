@@ -17,15 +17,17 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 16:04 UTC, unity-migration `1e85a8a` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 16:17 UTC, unity-migration `466d85d` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
+| acilis | İlk açılış ve Eğitim yolu incelemesi | Sürüyor | ilk commit bekleniyor | 14: Arayuz (6), Oyun (5), Tools (2), Audio (1) | `80b48cc` 29.12 16:14 |
 | agtest | Bomba araştırması, ağ testleri, LiveKit | Birleşti | | | |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | | | |
 | doku | Araç lastiği kabartması düzeltmesi | Birleşti | | | |
 | harita | Beş harita ve sunucuyla aynı çarpışma | Birleşti | | | |
 | hud | Maç içi göstergeler ve ekranlar | Birleşti | | | |
+| insa | Bulut derleme zinciri incelemesi | Birleşti | | | |
 | karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | | | |
 | lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Birleşti | | | |
 | oyun | Sahne bağlantıları ve bütün akış | Birleşti | | | |
@@ -42,7 +44,7 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 | Çevrim dışı Eğitim | Var | Yalnız derlendi; acilis kolunda inceleniyor |
 
 ## Sıradaki işlem
-1. **insa** (bulut derleme zinciri) ve **acilis** (ilk açılıştan Eğitim'e yol) incelemelerini birleştir. 2. Kullanıcıdan Android derlemesi iste. 3. Çıkan hataları düzelt, telefondaki ilk denemenin sonucuna göre ilerle, sonra iOS.
+1. **acilis** (ilk açılıştan Eğitim'e yol) incelemesini birleştir (insa birleşti). 2. Kullanıcıdan Android derlemesi iste. 3. Çıkan hataları düzelt, telefondaki ilk denemenin sonucuna göre ilerle, sonra iOS.
 Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, "MAÇA DÖN" önerisinde LOBİ seçeneği, asker sözlerinin ayrı öğesi.
 
 ## Hatalar
@@ -51,6 +53,7 @@ Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü min
 | Android #3 ve #4 derleme hataları | Düzeltildi (`GECIS_DURUMU.md`) |
 | 12 araçta lastik kabartması ters görünecekti | Düzeltildi, araçlar yeniden döküldü; silah ve eşyalarda bu hata yoktu |
 | Ağ sınamasında bomba patladı ama hasar vermedi | **Düzeltildi.** Neden: Unity istemcisi başlangıçta oyuncunun yüksekliğini 0 bildiriyordu; sunucu oyuncuyu yerin altında sayıyor, arazi patlamayı kesiyordu. Sunucu doğru hesaplıyor. 2720 mesafe/siper/duruş ölçümü doğru, eski senaryo 42/42 (`AG_TESTLERI.md`) |
+| Bulut derlemesi incelemesi: pakete giremeyen dosyalar, kapanmayan sahne, atılan sis ve desen verisi, küçülen dokular, iki kez aktarılan arayüz dokuları | Düzeltildi, kalıcı denetimleri eklendi. Unity'de doğrulanmadı. Tahminî APK 600-700 MB. Kalan risk: Windows Micro'nun belleği ("out of memory" görülürse) |
 | Füze bir koşuda patladı ama aracı bulmadı | Nedeni bulunamadı, sonraki 11 koşuda yinelenmedi |
 
 ## Tamam
