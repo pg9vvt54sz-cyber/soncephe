@@ -5,7 +5,7 @@ Gerçek sunucu aynı süreçte, oyun Chromium'da çalışır. Çizim komutları 
 
 | Komut | Ne ölçer |
 |---|---|
-| `node olc.cjs KÖK harita PORT dur,kos,don,cat,arac` | durma, koşma, hızlı kamera, çatışma + patlama, araç |
+| `node olc.cjs KÖK harita PORT dur,kos,don,cat,arac` | durma, koşma, hızlı kamera, çatışma + patlama, araç. `DERLE=1`: maçta derlenen her gölgelendirici ve çağıran yer |
 | `node ek.cjs KÖK harita PORT ucak\|yuz\|dog\|ag` | uçak + paraşüt, su, yeniden doğma, ağ trafiği ve sunucu adımı |
 | `node uzun30.cjs KÖK PORT 30` | haritadan haritaya geçerek kesintisiz oyun, dakikada bir bellek ve kare sayımı |
 | `node derleme151.cjs KÖK harita PORT [ms]` | maç açıldıktan sonra derlenen gölgelendiriciler ve çağıran yer (beklenen: `[]`) |
