@@ -21,7 +21,9 @@ namespace SonCephe.Web.Arayuz.Sahneler
         static readonly List<SahneOrtami> s_L = new List<SahneOrtami>(); static SahneOrtami s_Acik; static Task<Cubemap> s_Is; static Cubemap s_Oda;
         // RoomEnvironment'ın pürüz 1 aydınlatması (gri): 1, y, z, x, xy, yz, 3z²-1, xz, x²-y²
         static readonly float[] Oda = { .433f, .4785f, .4628f, -.0596f, 0f, 0f, .0614f, 0f, -.1133f };
-        public readonly Camera Kamera; readonly Transform _ust; readonly List<Light> _isik = new List<Light>(); SphericalHarmonicsL2 _sh; bool _yansima; float _yansimaK = 1f;
+        public readonly Camera Kamera;
+        /// <summary>Aynı ışığı kullanan ikinci kamera (yansıma).</summary>
+        public Camera EkKamera; readonly Transform _ust; readonly List<Light> _isik = new List<Light>(); SphericalHarmonicsL2 _sh; bool _yansima; float _yansimaK = 1f;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Sifirla() { s_L.Clear(); s_Acik = null; s_Is = null; s_Oda = null; RenderPipelineManager.beginCameraRendering -= Basla; }
@@ -40,18 +42,27 @@ namespace SonCephe.Web.Arayuz.Sahneler
         /// <summary>Zayıf dolgu ışığı: telefonda nesne başına ışık sayısı sınırlıdır, bu yüzden yaygın ışığa katılır (parlaması olmaz).</summary>
         public SahneOrtami Dolgu(Color renk, float guc, Vector3 yer, Vector3 hedef)
         {
-            var d = WebKoordinat.Nokta(yer - hedef).normalized; var c = renk.linear; float a = 1.5f * d.z * d.z - .5f; for (int i = 0; i < 3; i++) { float k = c[i] * guc / Mathf.PI, m = k * 5f / 32f; _sh[i, 0] += k * .25f - m * a; _sh[i, 1] += k * .5f * d.y; _sh[i, 2] += k * .5f * d.z; _sh[i, 3] += k * .5f * d.x; _sh[i, 4] += m * 6f * d.x * d.y; _sh[i, 5] += m * 6f * d.y * d.z; _sh[i, 6] += m * a; _sh[i, 7] += m * 6f * d.x * d.z; _sh[i, 8] += m * 1.5f * (d.x * d.x - d.y * d.y); } s_Acik = null; return this;
+            Yayili(ref _sh, WebKoordinat.Nokta(yer - hedef).normalized, renk.linear * (guc / Mathf.PI)); s_Acik = null; return this;
+        }
+        /// <summary>d yönünden gelen ışığın yaygın katkısı.</summary>
+        internal static void Yayili(ref SphericalHarmonicsL2 _sh, Vector3 d, Color c)
+        {
+            float a = 1.5f * d.z * d.z - .5f; for (int i = 0; i < 3; i++) { float k = c[i], m = k * 5f / 32f; _sh[i, 0] += k * .25f - m * a; _sh[i, 1] += k * .5f * d.y; _sh[i, 2] += k * .5f * d.z; _sh[i, 3] += k * .5f * d.x; _sh[i, 4] += m * 6f * d.x * d.y; _sh[i, 5] += m * 6f * d.y * d.z; _sh[i, 6] += m * a; _sh[i, 7] += m * 6f * d.x * d.z; _sh[i, 8] += m * 1.5f * (d.x * d.x - d.y * d.y); }
         }
 
-        static void Basla(ScriptableRenderContext c, Camera k) { for (int i = 0; i < s_L.Count; i++) if (s_L[i].Kamera == k) { if (s_Acik != s_L[i]) s_L[i].Uygula(); return; } }
+        static void Basla(ScriptableRenderContext c, Camera k) { for (int i = 0; i < s_L.Count; i++) if (s_L[i].Kamera == k || s_L[i].EkKamera == k) { if (s_Acik != s_L[i]) s_L[i].Uygula(); return; } }
         void Uygula()
         {
             for (int i = 0; i < s_L.Count; i++) { bool b = s_L[i] == this; var L = s_L[i]._isik; for (int j = 0; j < L.Count; j++) if (L[j] != null) L[j].enabled = b; } s_Acik = this;
             Light gunes = null; for (int j = 0; j < _isik.Count; j++) if (_isik[j] != null && _isik[j].shadows != LightShadows.None) gunes = _isik[j]; RenderSettings.sun = gunes; RenderSettings.ambientMode = AmbientMode.Custom; RenderSettings.ambientProbe = _sh; RenderSettings.fog = false;
-            if (_yansima && s_Oda != null) { RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = s_Oda; RenderSettings.reflectionIntensity = _yansimaK; }
+            var kup = _kup != null ? _kup : _yansima ? s_Oda : null; if (kup != null) { RenderSettings.defaultReflectionMode = DefaultReflectionMode.Custom; RenderSettings.customReflectionTexture = kup; RenderSettings.reflectionIntensity = _yansimaK; }
         }
         /// <summary>Sahne kapanır; ışığını bir sonraki çizilen kamera kurar.</summary>
         public void Kapat() { for (int j = 0; j < _isik.Count; j++) if (_isik[j] != null) UnityEngine.Object.Destroy(_isik[j].gameObject); _isik.Clear(); s_L.Remove(this); if (s_Acik == this) s_Acik = null; if (s_L.Count == 0) { RenderPipelineManager.beginCameraRendering -= Basla; if (s_Oda != null && RenderSettings.customReflectionTexture == s_Oda) RenderSettings.customReflectionTexture = null; if (s_Oda != null) UnityEngine.Object.Destroy(s_Oda); s_Oda = null; s_Is = null; } }
+
+        Cubemap _kup;
+        /// <summary>Oda yerine sahnenin kendi yansıma kübü ve yaygın ışığı.</summary>
+        public SahneOrtami Studyo(Cubemap c, in SphericalHarmonicsL2 sh) { _sh = _sh + sh; _kup = c; s_Acik = null; return this; }
 
         // ---------------------------------------------------------------- oda yansıması
         static Task<Cubemap> OdaKubu() => s_Is ??= OdaAl();
@@ -88,7 +99,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
         /// <summary>Kamera yerine oturduktan sonra.</summary>
         public void Yerlestir(Camera k)
         {
-            if (!Hazir) return; float z = Mathf.Lerp(k.nearClipPlane, k.farClipPlane, .5f), h = 2f * z * Mathf.Tan(k.fieldOfView * .5f * Mathf.Deg2Rad), w = h * k.aspect; _o.transform.localPosition = new Vector3(-w / 2f, -h / 2f, z); _o.transform.localScale = new Vector3(w, h, 1f);
+            if (!Hazir) return; float z = Mathf.Lerp(k.nearClipPlane, k.farClipPlane, .5f); var p = k.projectionMatrix; float w = 2f * z / p.m00, h = 2f * z / p.m11; _o.transform.localPosition = new Vector3(z * (p.m02 - 1f) / p.m00, z * (p.m12 - 1f) / p.m11, z);   // kayık (merkezden sapan) kamerada da ekranı kaplar
+            _o.transform.localScale = new Vector3(w, h, 1f);
             Vector4 d; if (Kesim.HasValue) d = Kesim.Value; else { float r = k.aspect / ((float)_t.width / _t.height); d = r > 1f ? new Vector4(0f, (1f - 1f / r) / 2f, 1f, 1f / r) : new Vector4((1f - r) / 2f, 0f, r, 1f); } _m.SetVector(Dik, d); _m.SetFloat(Poz, 1.15f * RenkYonetici.Parlaklik);
         }
         public void Kapat() { if (_bitti) return; _bitti = true; if (_t != null) Icerik.Birak<Texture2D>(_adres); _t = null; if (_m != null) UnityEngine.Object.Destroy(_m); if (_o != null) UnityEngine.Object.Destroy(_o); }
