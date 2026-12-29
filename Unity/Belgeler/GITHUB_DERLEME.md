@@ -92,6 +92,9 @@ ZIP yüklenince `xcode_aktar.py`, GitHub'daki "Xcode projesinden IPA" işini `wo
 ### iOS #4 neden imzalamaya geçti (29.12.2026)
 O yapıda `PostExport` çalışmadı. Kanıt: çalışsaydı `SC_IMZALA=1` olmadıkça her durumda hata verip dururdu; GitHub'da da Unity'den gelen ne deneme ne IPA işi var. Aktarım yalnız paneldeki alana bağlıydı ve atlandığında uyarı vermiyordu (tasarım hatası). Alanın neden etkin olmadığı (boş, kaydedilmemiş ya da eski commit) günlük görülmeden **kesin değil**. Düzeltme: yukarıdaki kendiliğinden çalışan kanca ve ön denetim. Durdurma artık `BuildFailedException` ile.
 
+### iOS #5-#7 (29.12.2026, GitHub kayıtlarından)
+#5 bağlantı denemesinde durdu (parola farklıydı). #6 ve #7'de deneme geçti: Unity anahtarı, küçük dosya yükleme, GitHub anahtarı ve parola çalışıyor. İkisinden de IPA işi gelmedi (20.46 UTC itibarıyla); nedeni Unity günlüğü görülmeden **bilinmiyor**. Olası iki açık kapatıldı: istek boyutu sınırına (HTTP 413) takılan parça küçültülür; ön denetim artık yüklenen dosyayı bağlantısından geri indirip karşılaştırır, geciken bağlantı beklenir.
+
 ### Maliyet: ücretsiz sınır AŞILMAMALI
 Unity destek [yazısı](https://support.unity.com/hc/en-us/articles/56054026379540-Build-Automation-blocked-after-exceeding-Free-plan-build-minutes-in-a-previous-month): ücretsiz planda 100 Mac ya da 200 Windows dakikası aşılırsa Build Automation **ertesi ay da kapalı kalır**, ancak ödeme yöntemi eklenince açılır. Yazı Android'i ayırmıyor; o da kapanabilir. Her derlemeden önce Manage organization → Usage allowance bakılır.
 

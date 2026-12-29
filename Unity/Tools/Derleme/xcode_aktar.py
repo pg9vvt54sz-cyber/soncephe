@@ -127,19 +127,23 @@ def yukle(kok, ad, dosya, yerel):
     istek('POST', kok, ['Content-Type: application/json'], json.dumps(kayit).encode(), (200, 201))
     yol = kok + '/' + quote(ad) + '/upload/' + quote(dosya)
     istek('POST', yol, [TUS, 'Upload-Length: %d' % boy], b'', (200, 201))
-    yer, hata, bas = 0, 0, time.time()
+    yer, hata, bas, parca = 0, 0, time.time(), PARCA
     with open(yerel, 'rb') as f:
         while yer < boy:
             f.seek(yer)
-            p = f.read(PARCA)
+            p = f.read(parca)
             d, _, m = curl('PATCH', API + yol, [TUS, 'Upload-Offset: %d' % yer, 'Content-Type: application/offset+octet-stream', 'Expect:'], p)
             if d in (200, 204):
                 yer += len(p)
                 hata = 0
                 yaz('Yüklenen: %.0f / %.0f MB' % (yer / 1e6, boy / 1e6))
                 continue
+            if (d == 413 or hata >= 2) and parca > 1 << 20:   # hizmetin istek başına sınırı belgede yazmıyor: parça küçültülür
+                parca = max(parca // 4, 1 << 20)
+                hata = 0
+                yaz('Parça boyutu %.0f MB yapıldı (%s).' % (parca / 1e6, 'HTTP %d' % d if d else 'bağlantı koptu'))
             hata += 1
-            if hata > 5 or d in (401, 403, 404, 413):
+            if hata > 5 or d in (401, 403, 404) or d == 413 and len(p) <= 1 << 20:
                 raise Hata('Yükleme %d. baytta durdu: %s' % (yer, aciklama(d, m)))
             time.sleep(BEKLE * hata)
             y = konum(yol)
@@ -151,11 +155,14 @@ def yukle(kok, ad, dosya, yerel):
 
 
 def baglanti(kok, ad):
-    for a in json.loads(istek('GET', kok + '?internalUrls=false')[2]):
-        if ad in (a.get('name'), a.get('key')):
-            for f in a.get('files') or []:
-                if f.get('href'):
-                    return f['href'], f.get('md5sum')
+    """(indirme bağlantısı, md5). Yapı sürerken bağlantının listeye girmesi gecikebilir."""
+    for i in range(8):
+        for a in json.loads(istek('GET', kok + '?internalUrls=false')[2]):
+            if ad in (a.get('name'), a.get('key')):
+                for f in a.get('files') or []:
+                    if str(f.get('href') or '').startswith('http'):
+                        return f['href'], f.get('md5sum')
+        time.sleep(BEKLE)
     return None, None
 
 
@@ -253,7 +260,17 @@ def deneme():
         y = os.path.join(t, 'deneme.txt')
         with open(y, 'w') as f:
             f.write('Yükleme denemesi\n')
-        yukle(kok, 'yukleme_denemesi_' + secrets.token_hex(3), 'deneme.txt', y)
+        ad = 'yukleme_denemesi_' + secrets.token_hex(3)
+        yukle(kok, ad, 'deneme.txt', y)
+        # GitHub'ın yapacağı indirme: bağlantı anahtarsız açılıyor mu, içerik aynı mı
+        b, _ = baglanti(kok, ad)
+        if not b:
+            raise Hata('Dosya yüklendi ama Unity indirme bağlantısı vermedi.')
+        g = os.path.join(t, 'geri.txt')
+        s, _, _ = curl('GET', b, cikti=g, kimlik=False, sure=60)
+        if s != 200 or open(g, 'rb').read() != open(y, 'rb').read():
+            raise Hata('Yüklenen dosya bağlantısından geri inmedi (HTTP %s).' % s)
+        yaz('Yüklenen dosya bağlantısından geri indi.')
     if oto:
         github_dene()
     else:
