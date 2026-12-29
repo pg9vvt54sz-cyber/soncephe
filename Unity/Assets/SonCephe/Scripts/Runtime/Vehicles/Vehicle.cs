@@ -561,7 +561,7 @@ namespace SonCephe.Vehicles
             }
         }
 
-        /// <summary>Hareket eden araç önündeki/yanındaki yayalara (oyuncu, bot, zombi, köpek) hızına göre hasar verir.</summary>
+        /// <summary>Hareket eden araç önündeki/yanındaki yayalara (oyuncu, bot, köpek) hızına göre hasar verir.</summary>
         void CheckPedestrianHits()
         {
             Vector3 half = new Vector3(Mathf.Max(0.5f, spec.size.x * 0.5f) + 0.3f, Mathf.Max(0.5f, spec.size.y * 0.5f), Mathf.Max(0.5f, spec.size.z * 0.5f) + 0.5f);

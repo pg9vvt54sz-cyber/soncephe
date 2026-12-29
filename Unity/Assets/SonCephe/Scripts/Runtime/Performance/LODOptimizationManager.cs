@@ -9,7 +9,7 @@ namespace SonCephe.Performance
 {
     /// <summary>
     /// Uzaklığa göre ayrıntı: dürbün büyütmesini ölçer, LOD sapmasını ve yerdeki eşya görünme uzaklığını dürbüne uyarlar;
-    /// karakterlerin (bot, zombi, uzak oyuncu) ayak IK, parmak pozu, deri kemiği ve gölge ayrıntısını sırayla günceller.
+    /// karakterlerin (bot, uzak oyuncu) ayak IK, parmak pozu, deri kemiği ve gölge ayrıntısını sırayla günceller.
     /// Kamera karakterin yanındaysa (yerel oyuncu, izlenen oyuncu) uzaklık küçük olduğundan ayrıntı her zaman tamdır.
     /// İsabet kutuları, hareket, yapay zekâ ve ateş etme etkilenmez.
     /// </summary>

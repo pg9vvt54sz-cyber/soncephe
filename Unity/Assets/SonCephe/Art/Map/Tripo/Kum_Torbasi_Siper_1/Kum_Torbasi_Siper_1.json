@@ -14,8 +14,8 @@
   "COL": 1500
  },
  "textures": {
-  "baseColor": "Kum_Torbasi_Siper_1_BaseColor.png",
-  "normal": "Kum_Torbasi_Siper_1_Normal.png"
+  "baseColor": "Kum_Torbasi_Siper_1_BaseColor.jpg",
+  "normal": "Kum_Torbasi_Siper_1_Normal.jpg"
  },
  "source": "Tripo Studio (image/text to 3D)"
 }

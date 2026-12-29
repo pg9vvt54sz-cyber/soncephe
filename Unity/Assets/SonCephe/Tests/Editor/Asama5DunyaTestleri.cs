@@ -27,23 +27,6 @@ namespace SonCephe.Tests
         }
 
         [Test]
-        public void ZombiTurleri()
-        {
-            Assert.IsTrue(ZombieStats.For(ZombieType.Kosan).runs);
-            Assert.IsFalse(ZombieStats.For(ZombieType.Yavas).runs);
-            Assert.Greater(ZombieStats.For(ZombieType.Guclu).health, ZombieStats.For(ZombieType.Yavas).health * 2f);
-            Assert.AreEqual(ZombieType.Guclu, ZombieSpawner.PickType(new Vector3(0.6f, 0.3f, 0.1f), 0.97f));
-        }
-
-        [Test]
-        public void GeceZombiSayisiArtarSabahAzalir()
-        {
-            Assert.AreEqual(6, ZombieSpawner.TargetCount(0f, 6, 60));
-            Assert.AreEqual(60, ZombieSpawner.TargetCount(1f, 6, 60));
-            Assert.Less(ZombieSpawner.TargetCount(0.3f, 6, 60), ZombieSpawner.TargetCount(0.8f, 6, 60));
-        }
-
-        [Test]
         public void GunesVeKaranlik()
         {
             Assert.AreEqual(1f, DayNightCycle.SunElevation(12f), 1e-4f);

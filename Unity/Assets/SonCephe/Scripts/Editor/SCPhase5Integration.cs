@@ -9,51 +9,28 @@ using UnityEngine;
 namespace SonCephe.EditorTools
 {
     /// <summary>
-    /// Aşama 5 (terörist botlar, zombiler, füze saldırısı, gece-gündüz, hava durumu, el feneri) kurulumu.
-    /// Bot ve zombi prefabları mevcut karakter prefablarının varyantıdır: aynı model, animasyon, hasar kutuları ve silahlar.
+    /// Aşama 5 (düşman botlar, füze saldırısı, gece-gündüz, hava durumu, el feneri) kurulumu.
+    /// Bot prefabını SCPrefabBuilder.BuildBot kurar: aynı model, animasyon, hasar kutuları ve silahlar.
     /// </summary>
     public static class SCPhase5Integration
     {
-        public const string BotPrefab = SCPrefabBuilder.CharDir + "/Bot_Tererist.prefab";
-        public const string ZombiePrefab = SCPrefabBuilder.CharDir + "/Zombi_Gece.prefab";
-
-        public static string BuildAssets()
+        /// <summary>
+        /// Botun yapay zekâ, silah ve ses bileşenleri. BotBrain ateş, şarjör ve bıçak için WeaponController ister; yan karakter
+        /// prefabında yoktur. "GetComponent() ?? AddComponent()" bilerek kullanılmaz: Editor'de bulunamayan bileşen C# null'ı değildir,
+        /// ekleme hiç çalışmaz ve ilk erişimde MissingComponentException atılır.
+        /// </summary>
+        public static void InstallOnBot(GameObject go)
         {
-            bool a = MakeVariant(SCPrefabBuilder.CharPrefabPath("Tererist"), BotPrefab, go =>
-            {
-                go.AddComponent<AIMover>();
-                // BotBrain ateş, şarjör ve bıçak için WeaponController ister; Karakter_* prefabında yoktur (yalnız oyuncuya eklenir)
-                var wc = go.GetComponent<SonCephe.Combat.WeaponController>();
-                if (wc == null) wc = go.AddComponent<SonCephe.Combat.WeaponController>();
-                wc.stats = SCCombatSetup.BuildGunStats();
-                var src = go.GetComponent<AudioSource>();
-                if (src == null) src = go.AddComponent<AudioSource>();
-                src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 3f; src.maxDistance = 400f; src.rolloffMode = AudioRolloffMode.Logarithmic;
-                wc.audioSource = src;
-                go.AddComponent<BotBrain>();
-            });
-            bool b = MakeVariant(SCPrefabBuilder.CharPrefabPath("Zombi"), ZombiePrefab, go =>
-            {
-                go.AddComponent<AIMover>();
-                var z = go.AddComponent<ZombieAI>();
-                var src = go.GetComponent<AudioSource>() ?? go.AddComponent<AudioSource>();
-                src.spatialBlend = 1f; src.playOnAwake = false; src.maxDistance = 35f; src.rolloffMode = AudioRolloffMode.Linear;
-                z.voice = src;
-            });
-            return "Yapay zekâ prefabları: " + (a ? "Bot_Tererist " : "") + (b ? "Zombi_Gece" : "");
+            GetOrAdd<AIMover>(go);
+            var wc = GetOrAdd<SonCephe.Combat.WeaponController>(go);
+            wc.stats = SCCombatSetup.BuildGunStats();
+            var src = GetOrAdd<AudioSource>(go);
+            src.playOnAwake = false; src.spatialBlend = 1f; src.minDistance = 3f; src.maxDistance = 400f; src.rolloffMode = AudioRolloffMode.Logarithmic;
+            wc.audioSource = src;
+            GetOrAdd<BotBrain>(go);
         }
 
-        static bool MakeVariant(string src, string dst, System.Action<GameObject> setup)
-        {
-            var baseP = AssetDatabase.LoadAssetAtPath<GameObject>(src);
-            if (baseP == null) { Debug.LogWarning("[SonCephe] Temel prefab yok: " + src); return false; }
-            var inst = (GameObject)PrefabUtility.InstantiatePrefab(baseP);
-            inst.name = System.IO.Path.GetFileNameWithoutExtension(dst);
-            setup(inst);
-            PrefabUtility.SaveAsPrefabAsset(inst, dst);
-            Object.DestroyImmediate(inst);
-            return true;
-        }
+        static T GetOrAdd<T>(GameObject go) where T : Component => go.TryGetComponent<T>(out var c) ? c : go.AddComponent<T>();
 
         public static void InstallOnPlayer(GameObject player)
         {
@@ -67,36 +44,30 @@ namespace SonCephe.EditorTools
             return new GameObject(name).AddComponent<T>();
         }
 
-        /// <summary>Test sahnesi: öğle, sabit açık hava, 4 bot ve az sayıda zombi (gece olunca).</summary>
+        /// <summary>Test sahnesi: öğle, sabit açık hava, 4 bot.</summary>
         public static void InstallInTestScene()
         {
             var dn = Root<DayNightCycle>("GeceGunduz");
             dn.hour = 12f; dn.dayLengthMinutes = 8f;
             var w = Root<WeatherSystem>("HavaDurumu");
             w.randomize = false; w.current = WeatherKind.Acik;
-            var bots = Root<BotDirector>("Teroristler");
-            bots.botPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BotPrefab);
+            var bots = Root<BotDirector>("DusmanBotlar");
+            bots.botPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SCPrefabBuilder.BotPrefabPath);
             bots.botCount = 4; bots.fallbackCenter = new Vector3(-25f, 0f, 35f); bots.fallbackRadius = 8f; bots.missileShare = 0f;
-            var zs = Root<ZombieSpawner>("Zombiler");
-            zs.zombiePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ZombiePrefab);
-            zs.maxNight = 10; zs.maxDay = 0; zs.fallbackCenter = new Vector3(40f, 0f, 40f); zs.minPlayerDistance = 15f;
             Root<Phase5Hud>("Asama5HUD").bots = bots;
             EditorSceneManager.MarkSceneDirty(dn.gameObject.scene);
         }
 
-        /// <summary>Harita: gün batımında başlar, 24 dakikalık gün, rastgele hava, 50 terörist, gece zombi sürüleri.</summary>
+        /// <summary>Harita: gün batımında başlar, 24 dakikalık gün, rastgele hava, 50 düşman bot.</summary>
         public static void InstallInMapScene(MapInfoAsset info)
         {
             var dn = Root<DayNightCycle>("GeceGunduz");
             dn.hour = 17.5f; dn.dayLengthMinutes = 24f;
             var w = Root<WeatherSystem>("HavaDurumu");
             w.randomize = true;
-            var bots = Root<BotDirector>("Teroristler");
-            bots.botPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BotPrefab);
+            var bots = Root<BotDirector>("DusmanBotlar");
+            bots.botPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(SCPrefabBuilder.BotPrefabPath);
             bots.mapInfo = info; bots.botCount = 50;
-            var zs = Root<ZombieSpawner>("Zombiler");
-            zs.zombiePrefab = AssetDatabase.LoadAssetAtPath<GameObject>(ZombiePrefab);
-            zs.mapInfo = info;
             Root<Phase5Hud>("Asama5HUD").bots = bots;
             EditorSceneManager.MarkSceneDirty(dn.gameObject.scene);
         }

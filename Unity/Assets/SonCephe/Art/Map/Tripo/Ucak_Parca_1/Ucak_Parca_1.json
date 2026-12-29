@@ -14,8 +14,8 @@
   "COL": 1500
  },
  "textures": {
-  "baseColor": "Ucak_Parca_1_BaseColor.png",
-  "normal": "Ucak_Parca_1_Normal.png"
+  "baseColor": "Ucak_Parca_1_BaseColor.jpg",
+  "normal": "Ucak_Parca_1_Normal.jpg"
  },
  "source": "Tripo Studio (image/text to 3D)"
 }

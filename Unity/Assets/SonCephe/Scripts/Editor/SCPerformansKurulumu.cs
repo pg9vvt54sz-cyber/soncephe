@@ -197,11 +197,13 @@ namespace SonCephe.EditorTools
 
         static void Dokular(StringBuilder log)
         {
-            int ok = 0, yeni = 0; var yollar = new List<string>(Yollar("t:Texture2D"));
+            int ok = 0, yeni = 0; var yollar = new List<string>(Yollar("t:Texture2D t:Cubemap"));
             for (int i = 0; i < yollar.Count; i++)
             {
                 string p = yollar[i];
-                if (!(AssetImporter.GetAtPath(p) is TextureImporter ti) || p.Contains("/Duzen/")) continue;
+                if (!(AssetImporter.GetAtPath(p) is TextureImporter ti)) continue;
+                if (SCMobilIceAktarma.Duz2D(ti)) { ti.SaveAndReimport(); yeni++; log.AppendLine("  küp dokuydu, 2B yapıldı: " + p); }
+                if (p.Contains("/Duzen/")) continue;
                 if ((i & 15) == 0) EditorUtility.DisplayProgressBar("Mobil performans", "Dokular: " + p, i / (float)yollar.Count);
                 bool arayuz = p.StartsWith(SCPaths.UI + "/");
                 KuralOku(ti, p, arayuz, out var k, out int max);
@@ -274,9 +276,11 @@ namespace SonCephe.EditorTools
             if (hit < 0) S("Proje katmanları eklenmemiş.");
             else if (!Physics.GetIgnoreLayerCollision(hit, 0)) S("Çarpışma matrisi uygulanmamış (oyun açılışta yine uygular).");
 
-            foreach (var p in Yollar("t:Texture2D"))
+            foreach (var p in Yollar("t:Texture2D t:Cubemap"))
             {
-                if (!(AssetImporter.GetAtPath(p) is TextureImporter ti) || p.Contains("/Duzen/")) continue;
+                if (!(AssetImporter.GetAtPath(p) is TextureImporter ti)) continue;
+                if (ti.textureShape != TextureImporterShape.Texture2D) S("Küp doku olarak içe aktarılmış: " + p);
+                if (p.Contains("/Duzen/")) continue;
                 bool arayuz = p.StartsWith(SCPaths.UI + "/");
                 if (ti.isReadable) S("Read/Write açık doku: " + p);
                 if (arayuz && ti.mipmapEnabled) S("Arayüz dokusunda mipmap açık (düşük kalitede bulanıklaşır): " + p);

@@ -1,7 +1,7 @@
 # SON CEPHE - animasyon aktarma (retarget) hattı, Blender (bpy) ile çalışır.
 #
 # Kaynak: Quaternius Universal Animation Library 1+2 (CC0, FBX) ve CMU mocap (BVH, ticari kullanım serbest).
-# Hedef: Erkek (Ali) iskeleti (Tripo rig, glTF). Aşkım (Esma) ve Terörist aynı kemik adlarını kullandığı için
+# Hedef: Erkek (Ali) iskeleti (Tripo rig, glTF). Aşkım (Esma) aynı kemik adlarını kullandığı için
 # web oyununda doğrudan, Unity'de Humanoid avatar üzerinden çalışır.
 #
 # Yöntem: kemik yönü hizalamalı dünya uzayı rotasyon aktarımı.

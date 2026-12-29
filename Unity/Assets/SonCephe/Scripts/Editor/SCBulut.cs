@@ -37,28 +37,45 @@ namespace SonCephe.EditorTools
             if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.Android) SCPerformansKurulumu.AndroidPaket(EditorUserBuildSettings.buildAppBundle);
         }
 
+        const string DamgaYolu = "Library/SonCephe/kurulum_damgasi.txt";
+
+        /// <summary>
+        /// Kurar, denetler, gerekirse BİR kez baştan kurup yeniden denetler. Üretilmiş dosyalar sağlam ve kaynakları değişmemişse
+        /// kurulum tekrarlanmaz. Denetim ikinci turda da sorun bulursa istisna atılır ve derleme durur.
+        /// </summary>
         public static void Hazirla(bool mobil)
         {
             var log = new StringBuilder();
             log.AppendLine("Unity " + Application.unityVersion + ", hedef " + EditorUserBuildSettings.activeBuildTarget);
             try
             {
-                if (!File.Exists(SCPaths.TestScene) || !File.Exists(SCPhase6Integration.LobbyScene)) SCSetup.RunAll(false);
-                if (Acik("SC_HARITA") && !File.Exists(SCMapBuilder.MasterScene) && File.Exists(SCMapBuilder.ArtMap + "/Duzen/_harita_duzeni.json"))
-                {
-                    SCMapBuilder.BuildAllAuto();
-                    if (!Acik("SC_SKIP_NAVMESH")) SCMapBuilder.BakeNavMeshAuto();
-                    SCPhase6Integration.BuildLobbyScene();   // lobi arka planı harita modelleriyle
-                }
-                SahneListesi();
-                YapiNumarasi();
-                SCPerformansKurulumu.Uygula(log, mobil);     // tekrar çalıştırılabilir: doğru olan varlık yeniden içe aktarılmaz
-                AssetDatabase.SaveAssets();
+                if (File.Exists(DamgaYolu)) File.Delete(DamgaYolu);   // yarıda kalan hazırlıktan kalan damga geçerli sayılmasın
+                string imza = KaynakImzasi();
+                EskileriSil(log);
 
-                var sorun = Denetle();
-                log.AppendLine(sorun.Count == 0 ? "DENETİM: temiz" : "DENETİM: " + sorun.Count + " sorun");
-                foreach (var s in sorun) log.AppendLine("  ✘ " + s);
-                if (sorun.Count > 0) throw new InvalidOperationException("Kurulum denetimi başarısız: " + string.Join(" | ", sorun));
+                string neden = KurulumNedeni(imza);
+                if (neden != null) { log.AppendLine("Kurulum: " + neden); SCSetup.RunAll(false); }
+                else log.AppendLine("Kurulum: kaynaklar değişmemiş, üretilmiş dosyalar korunuyor.");
+                Tamamla(log, mobil);
+
+                var sonuc = SCDenetim.Calistir();
+                if (!sonuc.Temiz && neden == null)
+                {
+                    log.AppendLine(sonuc.ToString()).AppendLine("Korunan dosyalarda sorun var: kurulum baştan yapılıyor.");
+                    SCSetup.RunAll(false);
+                    Tamamla(log, mobil);
+                    sonuc = SCDenetim.Calistir();
+                }
+                log.Append(sonuc);
+                if (!sonuc.Temiz) throw new InvalidOperationException("Kurulum denetimi başarısız (" + sonuc.sorun.Count + " sorun): " + string.Join(" | ", sonuc.sorun));
+
+                log.AppendLine("Performans denetimi (bilgi, derlemeyi durdurmaz):");
+                SCPerformansKurulumu.Denetle(log);
+
+                Directory.CreateDirectory(Path.GetDirectoryName(DamgaYolu));
+                File.WriteAllText(DamgaYolu, imza);
+                Directory.CreateDirectory(Path.GetDirectoryName(ImzaYolu));
+                File.WriteAllText(ImzaYolu, imza);
             }
             catch (Exception e) { log.AppendLine("HATA: " + e); throw; }
             finally
@@ -67,6 +84,71 @@ namespace SonCephe.EditorTools
                 File.WriteAllText(RaporYolu, log.ToString());
                 Debug.Log("[SonCephe] Bulut hazırlığı:\n" + log);
             }
+        }
+
+        /// <summary>Son başarılı kurulumun kaynak imzası. Damgadan farkı: damga yalnız o anki hazırlık tamamlandıysa vardır.</summary>
+        const string ImzaYolu = "Library/SonCephe/kurulum_imzasi.txt";
+
+        /// <summary>Bu hazırlık denetimden geçti mi? Derleme kapısı (SCBulutKapisi) bakar.</summary>
+        public static bool Hazir => File.Exists(DamgaYolu);
+
+        static string KurulumNedeni(string imza)
+        {
+            if (!File.Exists(SCPhase6Integration.LobbyScene) || !File.Exists(SCPaths.TestScene)) return "sahneler yok, sıfırdan kuruluyor";
+            if (!File.Exists(ImzaYolu)) return "önceki kurulumun kaydı yok, baştan kuruluyor";
+            return File.ReadAllText(ImzaYolu).Trim() == imza ? null : "kaynak dosyalar değişmiş, üretilmiş dosyalar yenileniyor";
+        }
+
+        /// <summary>
+        /// Üretimi etkileyen kaynakların özeti: betik, veri ve içe aktarma ayarlarının içeriği; büyük ikili dosyaların (FBX, doku, ses) yolu ve boyutu.
+        /// Üretilen klasörler (Prefabs, Materials, Scenes, …) katılmaz, yoksa imza her kurulumda değişirdi.
+        /// </summary>
+        static string KaynakImzasi()
+        {
+            var b = new StringBuilder(Application.unityVersion);
+            foreach (var kok in new[] { SCPaths.Root + "/Art", SCPaths.Root + "/Resources", SCPaths.Root + "/Scripts", SCPaths.Root + "/Data/Tutus" })
+            {
+                if (!Directory.Exists(kok)) continue;
+                foreach (var f in Directory.GetFiles(kok, "*", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/')).OrderBy(x => x, StringComparer.Ordinal))
+                {
+                    if (f.EndsWith(".meta") || f.Contains("/Resources/Performans")) continue;   // Unity içe aktarırken .meta'yı genişletir; ayarların kaynağı betiklerdir
+                    b.Append('\n').Append(f).Append(' ');
+                    if (f.EndsWith(".cs") || f.EndsWith(".json")) b.Append(Hash128.Compute(File.ReadAllText(f))); else b.Append(new FileInfo(f).Length);
+                }
+            }
+            if (File.Exists("Packages/manifest.json")) b.Append('\n').Append(File.ReadAllText("Packages/manifest.json"));
+            return Hash128.Compute(b.ToString()).ToString();
+        }
+
+        /// <summary>
+        /// Oyundan kaldırılan karakterlerin önceki derlemelerden (bulut önbelleği) kalmış üretilmiş dosyaları. Kaynakları artık olmadığı için
+        /// kalırlarsa "Missing Script" ve eksik model hatası verirler.
+        /// </summary>
+        static void EskileriSil(StringBuilder log)
+        {
+            string p = SCPaths.Prefabs + "/Karakterler/";
+            var eski = new List<string>
+            {
+                p + "Bot_Tererist.prefab", p + "Zombi_Gece.prefab", p + "Karakter_Tererist.prefab", p + "Karakter_Zombi.prefab",
+                SCPaths.Animation + "/SC_Zombi.controller", SCPaths.MaterialPath("Tererist"), SCPaths.MaterialPath("Zombi"),
+                SCGripBuilder.MetricsPath("Tererist"),
+            };
+            foreach (var y in eski)
+                if (File.Exists(y) && AssetDatabase.DeleteAsset(y)) log.AppendLine("Eski üretilmiş dosya silindi: " + y);
+        }
+
+        static void Tamamla(StringBuilder log, bool mobil)
+        {
+            if (Acik("SC_HARITA") && !File.Exists(SCMapBuilder.MasterScene) && File.Exists(SCMapBuilder.ArtMap + "/Duzen/_harita_duzeni.json"))
+            {
+                SCMapBuilder.BuildAllAuto();
+                if (!Acik("SC_SKIP_NAVMESH")) SCMapBuilder.BakeNavMeshAuto();
+                SCPhase6Integration.BuildLobbyScene();   // lobi arka planı harita modelleriyle
+            }
+            SahneListesi();
+            YapiNumarasi();
+            SCPerformansKurulumu.Uygula(log, mobil);     // tekrar çalıştırılabilir: doğru olan varlık yeniden içe aktarılmaz
+            AssetDatabase.SaveAssets();
         }
 
         /// <summary>Lobi ilk, test sahnesi ikinci; dosyası olmayan kayıtlar çıkarılır.</summary>
@@ -83,60 +165,25 @@ namespace SonCephe.EditorTools
             PlayerSettings.Android.bundleVersionCode = no;
             PlayerSettings.iOS.buildNumber = no.ToString();
         }
-
-        /// <summary>Yalnızca okur. Oyunun açılması için şart olan üretilmiş varlıkları sayar.</summary>
-        public static List<string> Denetle()
-        {
-            var s = new List<string>();
-            void Olmali<T>(string yol) where T : UnityEngine.Object { if (AssetDatabase.LoadAssetAtPath<T>(yol) == null) s.Add("yok: " + yol); }
-
-            if (!(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset)) s.Add("URP varlığı atanmamış");
-            foreach (var ad in Core.SCLayers.All) if (LayerMask.NameToLayer(ad) < 0) s.Add("katman yok: " + ad);
-            if (PlayerSettings.GetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.iOS) == "com.soncephe.oyun") s.Add("paket kimliği yayındaki uygulamayla aynı");
-
-            Olmali<SceneAsset>(SCPhase6Integration.LobbyScene);
-            Olmali<SceneAsset>(SCPaths.TestScene);
-            foreach (var n in new[] { "Erkek", "Askim" }) PrefabDenetle(SCPrefabBuilder.PlayerPrefabPath(n), s);
-            foreach (var n in SCPaths.Humans)
-            {
-                PrefabDenetle(SCPrefabBuilder.CharPrefabPath(n), s);
-                var a = SCAvatarTools.LoadAvatar(SCPaths.ModelPath(n));
-                if (a == null || !a.isValid || !a.isHuman) s.Add("Humanoid avatar geçersiz: " + n);
-            }
-            PrefabDenetle(SCPrefabBuilder.DogPrefabPath, s);
-            foreach (var n in SCPaths.Weapons) PrefabDenetle(SCPrefabBuilder.WeaponPrefabPath(n), s);
-            if (EditorBuildSettings.scenes.Length < 2) s.Add("derleme listesinde " + EditorBuildSettings.scenes.Length + " sahne var, en az 2 olmalı");
-            return s;
-        }
-
-        static void PrefabDenetle(string yol, List<string> s)
-        {
-            var go = AssetDatabase.LoadAssetAtPath<GameObject>(yol);
-            if (go == null) { s.Add("yok: " + yol); return; }
-            foreach (var t in go.GetComponentsInChildren<Transform>(true))
-                if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject) > 0) s.Add("eksik betik: " + yol + " → " + t.name);
-            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
-            {
-                if (r is ParticleSystemRenderer || r is LineRenderer || r is TrailRenderer) continue;
-                foreach (var m in r.sharedMaterials)
-                    if (m == null || m.shader == null || m.shader.name == "Hidden/InternalErrorShader") { s.Add("malzeme eksik ya da bozuk: " + yol + " → " + r.name); break; }
-            }
-            var an = go.GetComponentInChildren<Animator>(true);
-            if (an != null && an.runtimeAnimatorController == null) s.Add("Animator denetleyicisi yok: " + yol);
-        }
     }
 
     /// <summary>
-    /// Sahneler depoda durmaz, OnExport üretir. Buluttaki "Pre-export method" alanı boş kalırsa boş bir uygulama "başarılı" görünmesin:
-    /// sahneler yoksa derleme nedeni yazarak durur.
+    /// Sahneler depoda durmaz, OnExport üretir. Buluttaki "Pre-export method" alanı boş kalırsa ya da hazırlık yarıda kesilirse
+    /// boş veya bozuk bir uygulama "başarılı" görünmesin: denetimden geçmemiş proje nedeni yazılarak durdurulur.
     /// </summary>
     sealed class SCBulutKapisi : IPreprocessBuildWithReport
     {
         public int callbackOrder => -1000;
         public void OnPreprocessBuild(BuildReport report)
         {
-            if (!Application.isBatchMode || (File.Exists(SCPhase6Integration.LobbyScene) && File.Exists(SCPaths.TestScene))) return;
-            throw new BuildFailedException("[SonCephe] Sahneler üretilmemiş. Unity Build Automation'da Pre-export method alanına SonCephe.EditorTools.SCBulut.OnExport yazın.");
+            if (!Application.isBatchMode) return;
+            if (!File.Exists(SCPhase6Integration.LobbyScene) || !File.Exists(SCPaths.TestScene))
+                throw new BuildFailedException("[SonCephe] Sahneler üretilmemiş. Unity Build Automation'da Pre-export method alanına SonCephe.EditorTools.SCBulut.OnExport yazın.");
+            if (!SCBulut.Hazir)
+                throw new BuildFailedException("[SonCephe] Proje hazırlığı denetimden geçmedi; ayrıntı " + SCBulut.RaporYolu + " dosyasında ve günlükteki \"Bulut hazırlığı\" bölümünde.");
+            var ilk = EditorBuildSettings.scenes.FirstOrDefault(s => s.enabled);
+            if (ilk == null || ilk.path != SCPhase6Integration.LobbyScene)
+                throw new BuildFailedException("[SonCephe] Derleme listesinin ilk sahnesi Lobi değil: " + (ilk != null ? ilk.path : "liste boş"));
         }
     }
 }

@@ -19,7 +19,7 @@ namespace SonCephe.Combat
         public string weaponId;         // "AKM", "ElBombasi", "Dusme" ...
     }
 
-    /// <summary>Hasar alabilen her şey (oyuncu, bot, zombi, araç, kırılabilir nesne).</summary>
+    /// <summary>Hasar alabilen her şey (oyuncu, bot, araç, kırılabilir nesne).</summary>
     public interface IDamageable
     {
         bool IsAlive { get; }

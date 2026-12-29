@@ -34,9 +34,9 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 | Builder | Windows Micro |
 | Bundle ID | `com.soncephe.unity` |
 | Auto Build | Kapalı; derlemeyi kullanıcı elle başlatır |
-| Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` olmalı (sahneleri üretir); panelde yazılı olduğu doğrulanmadı |
+| Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (sahneleri üretir, projeyi denetler); #3'te çalıştı |
 
-İlk Android derlemesini kullanıcı 29.12.2026'da elle başlattı; sonucu bekleniyor. Sonuç gelince burası ve `Unity/Belgeler/GECIS_DURUMU.md` güncellenir.
+Android derlemesi #3 (29.12.2026) proje kurulumunda durdu; pre-export yönteminin çalıştığı bu derlemede görüldü. Nedenler düzeltildi (ayrıntı: `Unity/Belgeler/GECIS_DURUMU.md`), 4. derlemeyi kullanıcı elle başlatacak. Başarıyla bitmiş bir Unity derlemesi henüz yok. Sonuç gelince burası ve GECIS_DURUMU.md güncellenir.
 
 ## Web içeriğinin aktarımı
 - Hiçbir mevcut oyun özelliği unutulmaz. Tam liste `Unity/Belgeler/GECIS_LISTESI.md`; bir madde ancak Unity'de çalıştığı görülünce `[x]` olur.
@@ -46,6 +46,8 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 - Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
 - `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
+- Commit'ten önce: `python3 Unity/Tools/Derleme/kaynak_denetimi.py` (Unity gerekmez, ~10 sn). Unity içindeki denetim: `SCDenetim.cs`; sorun varken paket çıkmaz.
+- Prefaba ya da sahneye eklenen her MonoBehaviour/ScriptableObject kendi adını taşıyan dosyada durur ("Missing Script" nedeni). `GetComponent<X>() ?? ...`, `Shader.Find(..) ?? ...` ve `?.` kullanılmaz; `== null` ile bakılır.
 - C# denetimi: `Unity/Tools/Derleme/derleme_denetimi.py`; `Unity/` değişince GitHub'da da çalışır (`unity-kontrol.yml`). Sahne, görüntü ve paketleri denetlemez.
 - RP iletileri ve UC ile seviye alma: `Unity/Belgeler/RP_SUNUCU.md`
 - Web'den aktarılacak her şey: `Unity/Belgeler/GECIS_LISTESI.md`. Eksik ya da incelenmemiş web sürümü var mı: `git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py`

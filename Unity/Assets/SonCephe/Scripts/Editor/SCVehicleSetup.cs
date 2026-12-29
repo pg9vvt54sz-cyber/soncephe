@@ -71,7 +71,8 @@ namespace SonCephe.EditorTools
                     if (string.IsNullOrEmpty(spec.id)) spec.id = ad;
                     if (string.IsNullOrEmpty(spec.displayName)) spec.displayName = ad;
                     if (ids.Contains(spec.id)) { Debug.LogWarning("[SonCephe] " + spec.id + " zaten ZIP modelinden kuruldu; " + ad + " atlandı."); continue; }
-                    AssetDatabase.ImportAsset(fbx);
+                    // yalnız henüz tanınmayan dosya içe aktarılır; hazır model her kurulumda yeniden işlenmez
+                    if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) AssetDatabase.ImportAsset(fbx);
                     if (AssetDatabase.LoadAssetAtPath<GameObject>(fbx) == null) { Debug.LogWarning("[SonCephe] " + fbx + " içe aktarılamadı."); continue; }
                     // malzemeler (model üreticisi): gövde/kule/namlu → <Ad>_Govde, tekerlek/pervane → <Ad>_Parca, enkaz → <Ad>_Enkaz
                     var govde = ModelMaterial(ad, "", ad);

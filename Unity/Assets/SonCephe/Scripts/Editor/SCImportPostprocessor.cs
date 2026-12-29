@@ -8,27 +8,27 @@ namespace SonCephe.EditorTools
     /// <summary>
     /// SON CEPHE modelleri ve dokuları için otomatik içe aktarma ayarları.
     /// - İnsan karakterler: Humanoid avatar (her biri kendi avatarı), gerçek boy ölçeği, eksen dönüşümü fırınlanmış.
-    ///   Animasyonlar Erkek'ten (ve Zombi'den) gelir; Humanoid retarget ile Aşkım ve Terörist'e aktarılır.
+    ///   Animasyonlar Erkek'ten gelir; Humanoid retarget ile Aşkım'a aktarılır.
     /// - Köpek: Generic rig. Silah/prop: rig yok.
     /// - Klipler: "Armature|" öneki silinir, döngü ve root motion ayarları yapılır, Kneel_Shoot ikiye bölünür.
     /// Ayarlar yalnızca ilk içe aktarmada yazılır; sonradan Inspector'da yapılan değişiklikler korunur.
     /// </summary>
     public class SCImportPostprocessor : AssetPostprocessor
     {
-        public const string Marker = "soncephe-import-v1";
+        public const string Marker = "soncephe-import-v2";
 
         static readonly HashSet<string> Loop = new HashSet<string>
         {
             "Idle", "Walk_F", "Walk_L", "Crouch_Idle", "Crouch_Walk_F", "Crouch_Walk_L", "Prone_Idle", "Prone_Crawl_F",
             "Jump_Air", "Rifle_Hold", "Rifle_Sprint", "Pistol_Hold", "Pistol_Aim", "Knife_Hold", "Grenade_Hold", "Unarmed_Arms",
-            "Freefall", "Parachute", "Vehicle_Driver", "Vehicle_Passenger", "Fire_Rifle", "Run_F", "Kneel_Aim", "Zombie_Walk",
+            "Freefall", "Parachute", "Vehicle_Driver", "Vehicle_Passenger", "Fire_Rifle", "Run_F", "Kneel_Aim",
             "Dog_Idle", "Dog_Walk", "Dog_Run", "Dog_Sit",
         };
 
         /// <summary>Yatay kök hareketi pozda fırınlanmayan (averageSpeed ölçülen) yürüyüş klipleri.</summary>
         static readonly HashSet<string> Locomotion = new HashSet<string>
         {
-            "Walk_F", "Walk_L", "Crouch_Walk_F", "Crouch_Walk_L", "Prone_Crawl_F", "Run_F", "Zombie_Walk",
+            "Walk_F", "Walk_L", "Crouch_Walk_F", "Crouch_Walk_L", "Prone_Crawl_F", "Run_F",
         };
 
         string ModelName => Path.GetFileNameWithoutExtension(assetPath);
@@ -42,6 +42,7 @@ namespace SonCephe.EditorTools
             if (mi.userData != null && mi.userData.Contains(Marker)) return;
             string n = ModelName;
 
+            SCMobilIceAktarma.ModelTemel(mi);
             mi.useFileScale = true;
             mi.bakeAxisConversion = true;
             mi.materialImportMode = ModelImporterMaterialImportMode.None;
@@ -73,7 +74,7 @@ namespace SonCephe.EditorTools
                 mi.animationType = ModelImporterAnimationType.Human;
                 mi.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
                 mi.optimizeGameObjects = false;     // kemiklere yuva/IK bağlanacak
-                mi.importAnimation = n == "Erkek" || n == "Zombi";
+                mi.importAnimation = n == "Erkek";
                 mi.animationCompression = ModelImporterAnimationCompression.Optimal;
                 mi.resampleCurves = true;
             }
@@ -171,7 +172,24 @@ namespace SonCephe.EditorTools
         /// <summary>Sesler: mobil sıkıştırma (motor/ortam döngüsü Vorbis bellekte sıkışık, kısa efekt ADPCM). Bilgisayar ayarı değişmez.</summary>
         void OnPreprocessAudio()
         {
-            if (assetPath.StartsWith(SCPaths.Root + "/")) SCMobilIceAktarma.Ses((AudioImporter)assetImporter);
+            if (!assetPath.StartsWith(SCPaths.Root + "/")) return;
+            var ai = (AudioImporter)assetImporter;
+            if (ai.userData == null || !ai.userData.Contains(Marker))
+            {
+                // yalın .meta'dan gelebilecek eski sürüm değerleri yerine Unity'nin bugünkü varsayılanları açıkça yazılır
+                ai.userData = Marker;
+                ai.forceToMono = false;
+                ai.ambisonic = false;
+                ai.loadInBackground = false;
+                var s = ai.defaultSampleSettings;
+                s.loadType = AudioClipLoadType.DecompressOnLoad;
+                s.compressionFormat = AudioCompressionFormat.Vorbis;
+                s.quality = 1f;
+                s.sampleRateSetting = AudioSampleRateSetting.PreserveSampleRate;
+                s.preloadAudioData = true;
+                ai.defaultSampleSettings = s;
+            }
+            SCMobilIceAktarma.Ses(ai);
         }
 
         void OnPreprocessTexture()
@@ -180,6 +198,7 @@ namespace SonCephe.EditorTools
             // harita dokularının kuralı SCMapImportPostprocessor'dadır; ikisi birden yazarsa sonuç çalışma sırasına kalır
             if (assetPath.StartsWith(SCMapImportPostprocessor.MapRoot) || assetPath.StartsWith(SCMapImportPostprocessor.MapUI)) return;
             var ti = (TextureImporter)assetImporter;
+            SCMobilIceAktarma.Duz2D(ti);
             // yalnızca ilk içe aktarmada. importSettingsMissing yalnız .meta hiç yokken doğrudur; depodaki sade (yalnız GUID'li) .meta'larda
             // yanlış döner ve normal haritaları düz renk dokusu olarak içe aktarılırdı. Bu yüzden modellerdeki gibi işaret kullanılır.
             if (ti.userData != null && ti.userData.Contains(Marker)) return;

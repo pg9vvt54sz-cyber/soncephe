@@ -29,7 +29,8 @@ def save_img(img, path, size=None):
     img2 = img.copy()
     if size and max(img2.size) > size:
         img2.scale(size, size)
-    img2.filepath_raw = path; img2.file_format = 'PNG'
+    # biçim uzantıyla aynı olmalı: içeriği JPEG olan .png dosyasını Unity bozuk sayabilir
+    img2.filepath_raw = path; img2.file_format = 'JPEG' if path.endswith('.jpg') else 'PNG'
     img2.save()
     bpy.data.images.remove(img2)
 
@@ -119,10 +120,10 @@ def main():
         if bsdf:
             bc = img_of(bsdf.inputs['Base Color'])
             if bc:
-                p = os.path.join(out_dir, f'{name}_BaseColor.png'); save_img(bc, p); tex['baseColor'] = os.path.basename(p)
+                p = os.path.join(out_dir, f'{name}_BaseColor.jpg'); save_img(bc, p); tex['baseColor'] = os.path.basename(p)
             nm = img_of(bsdf.inputs['Normal'])
             if nm:
-                p = os.path.join(out_dir, f'{name}_Normal.png'); save_img(nm, p); tex['normal'] = os.path.basename(p)
+                p = os.path.join(out_dir, f'{name}_Normal.jpg'); save_img(nm, p); tex['normal'] = os.path.basename(p)
             mr = img_of(bsdf.inputs['Roughness']) or img_of(bsdf.inputs['Metallic'])
             if mr:
                 w, h = mr.size

@@ -20,7 +20,7 @@ namespace SonCephe.EditorTools
         {
             if (AssetDatabase.IsValidFolder(d)) return;
             Directory.CreateDirectory(d);
-            AssetDatabase.Refresh();
+            AssetDatabase.ImportAsset(d);   // yalnız yeni klasör; bütün projeyi tarayan Refresh gerekmez
         }
 
         static T GetOrAdd<T>(GameObject go) where T : Component

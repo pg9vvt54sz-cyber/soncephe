@@ -71,7 +71,7 @@ Menüden **Son Cephe → Araçlar → Animasyon Kütüphanesini Kur** komutunu �
 
 1. FBX'i Humanoid olarak içe aktarır (Erkek ölçeği 1.8387).
 2. Avatarı doğrular.
-3. `SC_Insan` ve `SC_Zombi` Animator'larını yeniden kurar.
+3. `SC_Insan`, `SC_Ali` ve `SC_Kopek` Animator'larını yeniden kurar.
 
 Kütüphanedeki bir klip, Erkek.fbx'teki aynı adlı prosedürel klibin yerine geçer.
 
@@ -93,7 +93,7 @@ Kütüphanedeki bir klip, Erkek.fbx'teki aynı adlı prosedürel klibin yerine g
 - **Eşya ve iyileştirme:** Eşya alma, sağlık kiti kullanma (`HealingUser` başlatır), sandık açma ve kapı.
 - **Takım arkadaşını kaldırma:** Diz çökme klibi (`reviving`).
 - **Lobi hareketleri:** Dans, onaylama ve kollarını kavuşturma.
-- **Zombi:** Bekleme ve tırmalama saldırısı.
+- **Zombi klipleri:** Kütüphane dosyasında duruyor, hiçbir karakter kullanmıyor (zombi oyundan kaldırıldı).
 
 ## Hâlâ prosedürel ya da eksik olanlar
 

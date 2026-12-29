@@ -13,11 +13,10 @@ Bu klasör, Son Cephe oyununun Unity kaynak projesidir.
   nişancı koltukları, koltuk değiştirme, zırhlı araçta 12.7 mm makineli, can/yakıt/hız göstergeleri, hasarda duman-ateş,
   patlama ve enkaz. Maç başında nakliye uçağından atlama: serbest düşüş, elle/otomatik paraşüt (hareketli kumaş ve ipler),
   yükseklik/hız göstergesi, lideri/arkadaşı takip, iniş.
-- **Aşama 5** (bitti, Unity'de doğrulanacak): 50 terörist bot (devriye, duvar arkasını görmeyen algılama, sese tepki,
+- **Aşama 5** (bitti, Unity'de doğrulanacak): 50 düşman bot (devriye, duvar arkasını görmeyen algılama, sese tepki,
   eğilme/yan adım/çatışma, kapı açıp binalara girme, şarjör ve silah değiştirme, 3 zorluk, uzaktakiler seyrek güncellenir),
   kurgusal füze saldırısı (5 sn kırmızı uyarı alanı + ekran uyarısı, dengeli alan hasarı), dinamik gece-gündüz (güneş, ay,
-  yıldızlar, gün batımı, sokak lambaları), hava durumu (açık/bulutlu/yağmur/sis/fırtına, rüzgâr), gece zombi sürüleri
-  (yavaş/koşan/güçlü; oyunculara ve botlara saldırır, sabah azalır; nesne havuzu), el feneri (L).
+  yıldızlar, gün batımı, sokak lambaları), hava durumu (açık/bulutlu/yağmur/sis/fırtına, rüzgâr), el feneri (L).
 - Lobi, online ve mobil arayüz sonraki aşamalardır (bkz. `Belgeler/EKSIKLER.md`).
 - Ali akıcı hareket sistemi: `Belgeler/ALI_HAREKET.md` (menü: Son Cephe/Ali).
 
@@ -86,7 +85,7 @@ Test sahnesinde başlangıç silahları ve mermi verilir.
 | Esc | Fare imlecini serbest bırak | | |
 
 Ekrandaki **Animasyon Test Paneli** (Hareket, Silah, Durum, Kamera, Köpek sekmeleri) bütün animasyonları
-oyuncu ve yandaki dört kukla karakter (Asker, Aşkım, Terörist, Zombi) üzerinde ayrı ayrı oynatır;
+oyuncu ve yandaki iki kukla karakter (Asker, Aşkım) üzerinde ayrı ayrı oynatır;
 serbest düşüş/paraşüt testi için oyuncuyu 150 m yukarı taşır.
 
 Sahnede test parkuru var: 15°/35°/58° rampalar, 12 basamaklı merdiven, eğilme tüneli (1,35 m), sürünme tüneli (0,75 m),

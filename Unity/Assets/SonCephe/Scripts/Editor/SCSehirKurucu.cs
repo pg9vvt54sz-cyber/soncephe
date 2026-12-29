@@ -397,7 +397,7 @@ namespace SonCephe.EditorTools
                     continue;
                 }
                 var m = MatVarlik("T_" + mk.ad);
-                Lit(m, Doku($"{dir}/{mk.ad}_BaseColor.png"), Color.white, Doku($"{dir}/{mk.ad}_Normal.png"), Doku($"{dir}/{mk.ad}_MetallicSmoothness.png"), 0.4f, 0f);
+                Lit(m, Doku($"{dir}/{mk.ad}_BaseColor.jpg"), Color.white, Doku($"{dir}/{mk.ad}_Normal.jpg"), Doku($"{dir}/{mk.ad}_MetallicSmoothness.png"), 0.4f, 0f);
             }
             // altyapı
             DokuMalzemesi("Sehir_Yol", reg, "Asfalt", Color.white, 0.2f);

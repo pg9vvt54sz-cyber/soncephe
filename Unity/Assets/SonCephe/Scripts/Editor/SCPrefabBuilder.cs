@@ -28,6 +28,9 @@ namespace SonCephe.EditorTools
         public static string WeaponPrefabPath(string n) => WeaponDir + "/Silah_" + n + ".prefab";
         public static string PropPrefabPath(string n) => PropDir + "/" + n + ".prefab";
         public const string DogPrefabPath = CharDir + "/Kopek.prefab";
+        /// <summary>Düşman bot: Erkek modeli, ortak insan Animator'ı (SC_Insan), M16, kasksız.</summary>
+        public const string BotPrefabPath = CharDir + "/Bot_Dusman.prefab";
+        public const string BotModel = "Erkek";
 
         // ------------------------------------------------------------ veri varlıkları
         public static LocomotionProfile Profile()
@@ -96,8 +99,19 @@ namespace SonCephe.EditorTools
             go.transform.localRotation = Quaternion.identity;
             var mat = SCMaterialBuilder.GetOrCreate(name);
             if (mat != null)
-                foreach (var r in go.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = mat;
+                foreach (var r in go.GetComponentsInChildren<Renderer>(true)) Boya(r, mat);
             return go;
+        }
+
+        /// <summary>
+        /// Çizicinin BÜTÜN malzeme yuvalarını doldurur. sharedMaterial yalnız ilkini değiştirir; modeller malzemesiz içe aktarıldığı için
+        /// kalan yuvalarda Unity'nin yerleşik "Default-Material"i (URP'de pembe) kalırdı.
+        /// </summary>
+        internal static void Boya(Renderer r, Material mat)
+        {
+            var m = new Material[Mathf.Max(1, r.sharedMaterials.Length)];
+            for (int i = 0; i < m.Length; i++) m[i] = mat;
+            r.sharedMaterials = m;
         }
 
         internal static void TuneLods(GameObject model, float l0, float l1, float l2)
@@ -195,16 +209,22 @@ namespace SonCephe.EditorTools
                         mc.sharedMesh = mf.sharedMesh;
                     }
                     SCLayers.SetLayerRecursive(root, SCLayers.Get(SCLayers.Environment));
-                    GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic | StaticEditorFlags.NavigationStatic);
+                    GameObjectUtility.SetStaticEditorFlags(root, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
                 }
                 Save(root, PropPrefabPath(n));
             }
         }
 
         // ------------------------------------------------------------ karakterler
-        public static GameObject BuildCharacter(string n, bool player, SCAnimatorBuilder.Result anim)
+        public static GameObject BuildCharacter(string n, bool player, SCAnimatorBuilder.Result anim) =>
+            BuildCharacter(n, player, false, player ? PlayerPrefabPath(n) : CharPrefabPath(n), anim);
+
+        /// <summary>Düşman bot prefabı. Ayrı bir modeli yoktur; bileşenler tek seferde, eksiksiz kurulur (varyant değil).</summary>
+        public static GameObject BuildBot(SCAnimatorBuilder.Result anim) => BuildCharacter(BotModel, false, true, BotPrefabPath, anim);
+
+        static GameObject BuildCharacter(string n, bool player, bool bot, string prefabPath, SCAnimatorBuilder.Result anim)
         {
-            var root = new GameObject(player ? "Oyuncu_" + n : "Karakter_" + n);
+            var root = new GameObject(Path.GetFileNameWithoutExtension(prefabPath));
             int layer = SCLayers.Get(player ? SCLayers.Player : SCLayers.Character);
             var model = InstModel(n, root.transform);
             if (model == null) { Object.DestroyImmediate(root); return null; }
@@ -213,12 +233,12 @@ namespace SonCephe.EditorTools
             var animator = model.GetComponent<Animator>();
             if (animator == null) animator = model.AddComponent<Animator>();
             animator.avatar = SCAvatarTools.LoadAvatar(SCPaths.ModelPath(n));
-            string ctrl = SCAnimatorBuilder.ControllerFor(n);
+            string ctrl = bot ? SCAnimatorBuilder.HumanControllerPath : SCAnimatorBuilder.ControllerFor(n);
             animator.runtimeAnimatorController = AssetDatabase.LoadAssetAtPath<AnimatorController>(ctrl);
             animator.applyRootMotion = false;
             animator.cullingMode = player ? AnimatorCullingMode.AlwaysAnimate : AnimatorCullingMode.CullUpdateTransforms;
             model.AddComponent<HumanoidIK>();
-            if (n != "Zombi") model.AddComponent<HandIKRig>();
+            model.AddComponent<HandIKRig>();
 
             var cc = root.AddComponent<CharacterController>();
             cc.radius = 0.3f; cc.height = 1.8f; cc.center = new Vector3(0f, 0.92f, 0f); cc.stepOffset = 0.38f; cc.slopeLimit = 48f; cc.skinWidth = 0.03f;
@@ -236,27 +256,23 @@ namespace SonCephe.EditorTools
             }
             if (anim.standMax > 0f) { driver.standMaxTreeSpeed = anim.standMax; driver.crouchMaxTreeSpeed = anim.crouchMax; driver.proneMaxTreeSpeed = anim.proneMax; }
 
-            if (n != "Zombi")
-            {
-                var holder = root.AddComponent<WeaponHolder>();
-                holder.startPistol = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("M1911"));
-                holder.motor = motor; holder.animDriver = driver; holder.sockets = sockets; holder.animator = animator;
-                driver.weapons = holder;
-                string primary = n == "Tererist" ? "M16" : "AKM";
-                holder.startPrimary = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath(primary));
-                holder.startSecondary = n == "Tererist" ? null : AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("M416"));
-                holder.startKnife = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("Bicak"));
-                holder.startGrenade = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("ElBombasi"));
-                var vis = root.AddComponent<EquipmentVisuals>();
-                vis.sockets = sockets;
-                vis.helmetPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropPrefabPath("Kask"));
-                vis.helmetLevel = n == "Tererist" ? 0 : 1;
-                SCGripBuilder.InstallOnCharacter(root, model, n);
-            }
+            var holder = root.AddComponent<WeaponHolder>();
+            holder.startPistol = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("M1911"));
+            holder.motor = motor; holder.animDriver = driver; holder.sockets = sockets; holder.animator = animator;
+            driver.weapons = holder;
+            holder.startPrimary = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath(bot ? "M16" : "AKM"));
+            holder.startSecondary = bot ? null : AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("M416"));
+            holder.startKnife = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("Bicak"));
+            holder.startGrenade = AssetDatabase.LoadAssetAtPath<WeaponModel>(WeaponPrefabPath("ElBombasi"));
+            var vis = root.AddComponent<EquipmentVisuals>();
+            vis.sockets = sockets;
+            vis.helmetPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(PropPrefabPath("Kask"));
+            vis.helmetLevel = bot ? 0 : 1;
+            SCGripBuilder.InstallOnCharacter(root, model, n);
             root.AddComponent<FirstPersonBodyHider>().animator = animator;
             var id = root.AddComponent<CharacterIdentity>();
-            id.kind = n switch { "Askim" => CharacterKind.Askim, "Tererist" => CharacterKind.Tererist, "Zombi" => CharacterKind.Zombi, _ => CharacterKind.Erkek };
-            id.displayName = CharacterIdentity.DefaultName(id.kind);
+            id.kind = n == "Askim" ? CharacterKind.Askim : CharacterKind.Erkek;
+            id.displayName = bot ? "Düşman" : CharacterIdentity.DefaultName(id.kind);
             id.portrait = AssetDatabase.LoadAssetAtPath<Sprite>(SCPaths.UI + "/Portraits/" + n + ".png");
             if (player)
             {
@@ -267,9 +283,10 @@ namespace SonCephe.EditorTools
             SCCombatSetup.InstallOnCharacter(root, player);
             if (player) SCPhase3Integration.InstallOnPlayer(root);
             if (player) SCPhase5Integration.InstallOnPlayer(root);
-            if (player) SCPhase4Integration.InstallOnPlayer(root); else if (n != "Zombi") SCPhase4Integration.InstallOnCharacter(root);
+            if (player) SCPhase4Integration.InstallOnPlayer(root); else SCPhase4Integration.InstallOnCharacter(root);
+            if (bot) SCPhase5Integration.InstallOnBot(root);
             SCLayers.SetLayerRecursive(root, layer);
-            return Save(root, player ? PlayerPrefabPath(n) : CharPrefabPath(n));
+            return Save(root, prefabPath);
         }
 
         public static void BuildDog()
@@ -314,9 +331,9 @@ namespace SonCephe.EditorTools
             log.Add(SCPhase4Integration.BuildAssets());
             foreach (var n in new[] { "Erkek", "Askim" }) BuildCharacter(n, true, anim);
             foreach (var n in SCPaths.Humans) BuildCharacter(n, false, anim);
-            log.Add("Karakter prefabları: Oyuncu_Erkek, Oyuncu_Askim, Karakter_Erkek/Askim/Tererist/Zombi");
+            log.Add("Karakter prefabları: Oyuncu_Erkek, Oyuncu_Askim, Karakter_Erkek, Karakter_Askim");
             BuildDog(); log.Add("Köpek prefabı");
-            log.Add(SCPhase5Integration.BuildAssets());
+            if (BuildBot(anim) != null) log.Add("Bot prefabı: " + BotPrefabPath);
             AssetDatabase.SaveAssets();
             return log;
         }

@@ -14,8 +14,8 @@
   "COL": 1200
  },
  "textures": {
-  "baseColor": "Otobus_Enkaz_1_BaseColor.png",
-  "normal": "Otobus_Enkaz_1_Normal.png",
+  "baseColor": "Otobus_Enkaz_1_BaseColor.jpg",
+  "normal": "Otobus_Enkaz_1_Normal.jpg",
   "metallicSmoothness": "Otobus_Enkaz_1_MetallicSmoothness.png"
  },
  "source": "Tripo Studio (image/text to 3D)"

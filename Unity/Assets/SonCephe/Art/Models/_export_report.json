@@ -70,47 +70,6 @@
   ],
   "actions": []
  },
- "Tererist": {
-  "height_units": 0.9788,
-  "unity_global_scale": 1.8185,
-  "lods": [
-   [
-    "Tererist_LOD0",
-    90856
-   ],
-   [
-    "Tererist_LOD1",
-    19794
-   ],
-   [
-    "Tererist_LOD2",
-    5398
-   ]
-  ],
-  "actions": []
- },
- "Zombi": {
-  "height_units": 0.9992,
-  "unity_global_scale": 1.7615,
-  "lods": [
-   [
-    "Zombi_LOD0",
-    86461
-   ],
-   [
-    "Zombi_LOD1",
-    18965
-   ],
-   [
-    "Zombi_LOD2",
-    5171
-   ]
-  ],
-  "actions": [
-   "Zombie_Death",
-   "Zombie_Walk"
-  ]
- },
  "Kopek": {
   "height_units": 0.6643,
   "unity_global_scale": 1.0236,

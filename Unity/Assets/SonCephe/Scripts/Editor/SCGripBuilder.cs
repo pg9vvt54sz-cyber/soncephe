@@ -24,7 +24,7 @@ namespace SonCephe.EditorTools
         public const string Dir = SCPaths.Data + "/Tutus";
         public const string DataPath = Dir + "/tutus_unity.json";
         public const string ModelTablePath = Dir + "/silah_modelleri.json";
-        public static readonly string[] Characters = { "Erkek", "Askim", "Tererist" };
+        public static readonly string[] Characters = { "Erkek", "Askim" };
 
         // ------------------------------------------------------------ veri (JsonUtility şeması)
         [Serializable] public class ElKaydi { public bool gecerli; public float[] p; public float[] r; public float[] x; public float[] d; }
@@ -187,10 +187,16 @@ namespace SonCephe.EditorTools
                 for (int i = 0; i < n; i++)
                 {
                     string key = part != null && part.malzemeler != null && i < part.malzemeler.Length ? part.malzemeler[i] : weapon;
-                    mats[i] = SCMaterialBuilder.GetOrCreate(key) ?? SCMaterialBuilder.GetOrCreate(weapon);
+                    mats[i] = MaterialFor(key, weapon);
                 }
                 r.sharedMaterials = mats;
             }
+        }
+
+        static Material MaterialFor(string key, string weapon)
+        {
+            var m = SCMaterialBuilder.GetOrCreate(key);
+            return m != null ? m : SCMaterialBuilder.GetOrCreate(weapon);
         }
 
         static bool ModelBounds(GameObject model, out Bounds b)
@@ -381,7 +387,7 @@ namespace SonCephe.EditorTools
         {
             var paths = new List<string>();
             if (SCAnimLibrary.Exists) paths.Add(SCAnimLibrary.ModelPath);
-            foreach (string n in SCPaths.AnimatedModels) if (SCPaths.IsHuman(n) && n != "Zombi") paths.Add(SCPaths.ModelPath(n));
+            foreach (string n in SCPaths.AnimatedModels) if (SCPaths.IsHuman(n)) paths.Add(SCPaths.ModelPath(n));
             int clipsChanged = 0;
             foreach (string path in paths.Distinct())
             {

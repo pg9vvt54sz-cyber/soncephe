@@ -68,7 +68,7 @@ namespace SonCephe.Character
         public const int AliTorsoLayer = 2;
     }
 
-    /// <summary>Animator'da olmayan parametreye yazmayı sessizce atlar (zombi/köpek kontrolcüleri daha az parametre içerir).</summary>
+    /// <summary>Animator'da olmayan parametreye yazmayı sessizce atlar (köpek kontrolcüsü daha az parametre içerir).</summary>
     public sealed class AnimatorParams
     {
         readonly Animator m_Animator;

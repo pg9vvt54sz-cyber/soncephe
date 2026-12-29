@@ -51,14 +51,6 @@ def engine(name,rpmhz,harsh):
     x=lp(x,1200)+lp(noise(d),400)*harsh; save(name,loopfade(x),0.75)
 engine('araba_motor',38,0.4); engine('kamyon_motor',24,0.8); engine('zirhli_motor',28,0.9)
 d=1.2;n=int(SR*d); save('carpma',np.tanh((lp(noise(d),2500)*env(n,0.001,0.12)*2+bp(noise(d),3000,9000)*env(n,0.002,0.3)*0.4)*2))
-# zombi inlemesi (formant)
-def groan(name,f0,dur,seed):
-    g=np.random.default_rng(seed); tt=t(dur); f=f0*(1+0.15*np.sin(2*np.pi*g.uniform(1,3)*tt))+g.standard_normal(len(tt)).cumsum()*0.002
-    src=ss.sawtooth(2*np.pi*np.cumsum(f)/SR)+0.6*noise(dur)
-    x=bp(src,300,900)*1.2+bp(src,1000,1500)*0.6+bp(src,2300,2800)*0.3
-    save(name,x*env(len(tt),0.25,dur*0.6),0.8)
-groan('zombi_1',85,1.8,1); groan('zombi_2',70,2.2,2); groan('zombi_3',110,1.4,3)
-d=0.5;n=int(SR*d); save('zombi_saldiri',np.tanh(bp(ss.sawtooth(2*np.pi*150*t(d))+noise(d),400,2500)*env(n,0.01,0.15)*3))
 # köpek havlaması
 def bark(name,f0,seed):
     d=0.35;tt=t(d);f=f0*(1+0.6*np.exp(-tt*25)); src=ss.sawtooth(2*np.pi*np.cumsum(f)/SR)+0.4*noise(d)

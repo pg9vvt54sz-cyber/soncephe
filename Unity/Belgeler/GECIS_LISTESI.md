@@ -219,4 +219,6 @@ Sunucu Node.js olarak kalır, Unity'ye yazılmaz. Unity istemcisi onun kurallar�
 
 Web'den kaldırıldı; kullanıcı istemedikçe Unity'ye **yeniden eklenmez**: KSR-29, M60, VZ61 (yerlerine M24, M249, Uzi), holografik ve 2x dürbün, Mavi Hiper ve görünümleri, Kutup Tankı, Kızıl Tank ve Spor Taksi (modelleri duruyor, seçilemiyor), Mert ve Terörist, Yeşil Vadi, gece modu ve fener, HIZ çubuğu, RP saçı, düşmanı duvar arkasından gösterme, araçların takla atması, Çanakkale'de topçu gemileri ve deniz.
 
-Unity projesinde olup canlı oyunda olmayanlar: eski Yıkık Şehir, zombiler, gece-gündüz, yağmur ve fırtına, füze botları. Kodları silinmez; oyuna alınıp alınmayacağına kullanıcı karar verir.
+Unity projesinde olup canlı oyunda olmayanlar: eski Yıkık Şehir, gece-gündüz, yağmur ve fırtına, füze botları. Kodları silinmez; oyuna alınıp alınmayacağına kullanıcı karar verir.
+
+Terörist ve Zombi karakterleri kullanıcının isteğiyle 29.12.2026'da Unity projesinden de tamamen kaldırıldı, yeniden eklenmez. Düşman botlar `Bot_Dusman` prefabıdır ve şimdilik oyuncuyla aynı Erkek modelini kullanır; web'deki farklı düşman üniforması Unity'ye henüz aktarılmadı.

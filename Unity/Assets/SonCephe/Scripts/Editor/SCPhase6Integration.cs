@@ -201,7 +201,9 @@ namespace SonCephe.EditorTools
             var mat = AssetDatabase.LoadAssetAtPath<Material>(SCPaths.Root + "/Data/M_Lobi_Duman.mat");
             if (mat == null)
             {
-                mat = new Material(Shader.Find("Universal Render Pipeline/Particles/Unlit") ?? Shader.Find("Sprites/Default")) { name = "M_Lobi_Duman" };
+                var golge = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (golge == null) golge = Shader.Find("Sprites/Default");
+                mat = new Material(golge) { name = "M_Lobi_Duman" };
                 AssetDatabase.CreateAsset(mat, SCPaths.Root + "/Data/M_Lobi_Duman.mat");
             }
             r.sharedMaterial = mat;

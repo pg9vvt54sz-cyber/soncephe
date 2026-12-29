@@ -39,7 +39,8 @@ namespace SonCephe.AI
             m_Ring = ring.transform;
             m_Ring.position = m_Target + Vector3.up * 0.05f;
             m_Ring.localScale = new Vector3(Radius * 2f, 0.02f, Radius * 2f);
-            var sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Unlit/Color");
+            var sh = Shader.Find("Universal Render Pipeline/Unlit");
+            if (sh == null) sh = Shader.Find("Unlit/Color");
             m_RingMat = new Material(sh);
             SetTransparent(m_RingMat);
             ring.GetComponent<Renderer>().sharedMaterial = m_RingMat;

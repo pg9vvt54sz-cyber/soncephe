@@ -14,8 +14,8 @@
   "COL": 2500
  },
  "textures": {
-  "baseColor": "Depo_Tripo_1_BaseColor.png",
-  "normal": "Depo_Tripo_1_Normal.png",
+  "baseColor": "Depo_Tripo_1_BaseColor.jpg",
+  "normal": "Depo_Tripo_1_Normal.jpg",
   "metallicSmoothness": "Depo_Tripo_1_MetallicSmoothness.png"
  },
  "source": "Tripo Studio (image/text to 3D)"

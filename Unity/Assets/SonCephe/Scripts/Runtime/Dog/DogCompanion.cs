@@ -99,7 +99,7 @@ namespace SonCephe.Dog
             if (o != null) m_LastOwnerPos = o.position;
         }
 
-        /// <summary>Tehlike (düşman, zombi, patlama) bildir: köpek o yöne döner ve havlar.</summary>
+        /// <summary>Tehlike (düşman, patlama) bildir: köpek o yöne döner ve havlar.</summary>
         public void Alert(Vector3 worldPoint, float duration = 3f)
         {
             if (lobbyMode) return;

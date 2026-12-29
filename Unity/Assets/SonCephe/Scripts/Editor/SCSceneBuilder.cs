@@ -65,7 +65,7 @@ namespace SonCephe.EditorTools
 
             // yan yana karakterler
             var puppets = new List<CharacterPuppet>();
-            string[] names = { "Erkek", "Askim", "Tererist", "Zombi" };
+            string[] names = SCPaths.Humans;
             for (int i = 0; i < names.Length; i++)
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(SCPrefabBuilder.CharPrefabPath(names[i]));
@@ -108,7 +108,7 @@ namespace SonCephe.EditorTools
             SCPhase3Integration.InstallInScene();
             // Aşama 4: araç HUD'u, araçlar ve (kapalı) uçaktan atlama yöneticisi
             SCPhase4Integration.InstallInTestScene();
-            // Aşama 5: gece-gündüz, hava, terörist botlar, zombiler
+            // Aşama 5: gece-gündüz, hava, düşman botlar
             SCPhase5Integration.InstallInTestScene();
             // Aşama 6-8: mobil kontroller, ayarlar, profil kaydı
             SCPhase6Integration.InstallInGameScene(null);
@@ -118,7 +118,7 @@ namespace SonCephe.EditorTools
             AddToBuild(SCPaths.TestScene);
         }
 
-        static string CharacterLabel(string n) => n switch { "Askim" => "Aşkım", "Tererist" => "Terörist", "Zombi" => "Zombi", _ => "Asker (Erkek)" };
+        static string CharacterLabel(string n) => n == "Askim" ? "Aşkım" : "Asker (Erkek)";
 
         static void Label(Transform parent, string text)
         {
@@ -129,6 +129,8 @@ namespace SonCephe.EditorTools
             var tm = go.AddComponent<TextMesh>();
             tm.text = text; tm.characterSize = 0.06f; tm.fontSize = 48; tm.anchor = TextAnchor.MiddleCenter; tm.alignment = TextAlignment.Center;
             tm.color = new Color(1f, 0.8f, 0.25f);
+            var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font != null) { tm.font = font; go.GetComponent<MeshRenderer>().sharedMaterial = font.material; }   // malzemesiz yazı pembe çizilir
         }
 
         public static void AddToBuild(string path)
@@ -148,7 +150,7 @@ namespace SonCephe.EditorTools
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = m;
             go.layer = s_Env;
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.NavigationStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
             return go;
         }
 

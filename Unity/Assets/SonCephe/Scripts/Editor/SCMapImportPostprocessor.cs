@@ -24,6 +24,7 @@ namespace SonCephe.EditorTools
         {
             if (!IsMap(assetPath)) return;
             var mi = (ModelImporter)assetImporter;
+            SCMobilIceAktarma.ModelTemel(mi);
             mi.globalScale = 1f;
             mi.useFileScale = true;
             mi.importAnimation = false;
@@ -32,7 +33,8 @@ namespace SonCephe.EditorTools
             mi.importLights = false;
             mi.importBlendShapes = false;
             mi.importVisibility = false;
-            mi.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            // URP'nin kendi FBX malzeme çeviricisi çalışır (URP/Lit, _BaseMap/_BumpMap); eski "Standard" yolu _MainTex yazar ve pembe malzeme bırakabilir
+            mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
             mi.importNormals = ModelImporterNormals.Import;
             mi.importTangents = ModelImporterTangents.CalculateMikk;
             mi.meshCompression = ModelImporterMeshCompression.Off;
@@ -49,6 +51,7 @@ namespace SonCephe.EditorTools
             bool map = IsMap(assetPath), ui = assetPath.StartsWith(MapUI);
             if (!map && !ui) return;
             var ti = (TextureImporter)assetImporter;
+            SCMobilIceAktarma.Duz2D(ti);
             string file = System.IO.Path.GetFileNameWithoutExtension(assetPath);
             int max = 1024;
             var kalite = SCMobilIceAktarma.Kalite.Normal;
@@ -76,6 +79,7 @@ namespace SonCephe.EditorTools
             else if (file.EndsWith("_Normal"))
             {
                 ti.textureType = TextureImporterType.NormalMap;
+                ti.sRGBTexture = false;
             }
             else if (file.EndsWith("_MetallicSmoothness"))
             {
