@@ -87,6 +87,7 @@ Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü min
 |---|---|---|
 | Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
 | iPhone paketi | İmza dosyaları yok | Apple Developer üyeliği |
+| GitHub Actions ile APK ve imzasız IPA | İş akışı yazıldı (`unity-paket.yml`, yalnız elle), hiç çalıştırılmadı; Unity lisans yolu seçilmedi (`GITHUB_DERLEME.md`) | Kullanıcının lisans kararı ve dosyanın `main` dalına konması için onayı |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |
 | LiveKit ses (yakın ve herkes kanalı) | Resmî SDK 2.2.0'ın büyük kitaplıkları depoya konmadı (`LIVEKIT.md`: liste, boyut, özet). Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
 | Unity istemcisinin yayın sunucusu adresi | Bilerek boş; yalnız geliştirme adresi var. Paket bu hâliyle canlı sunucuya bağlanmaz | Test sunucusunun kurulması (`Unity/TestSunucusu/BENIOKU.md`, kullanıcı onayıyla) |

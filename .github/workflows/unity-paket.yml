@@ -1,0 +1,170 @@
+# SON CEPHE Unity: Android APK ve imzasız iPhone IPA. YALNIZ ELLE başlar; push, zamanlama ya da PR ile çalışmaz.
+# Lisans: Unity Editor lisanssız derlemez. Lisans yolu henüz seçilmedi (Unity/Belgeler/GITHUB_DERLEME.md); Unity/Tools/Derleme/lisans_ac.sh
+# depoya eklenene kadar "kapi" işi nedenini yazıp durur, derleme başlamaz. Buraya şifre, seri no ya da lisans dosyası YAZILMAZ.
+# Maliyet: yalnız standart makineler (açık depoda ücretsiz). "-large"/"-xlarge" makine KULLANILMAZ, onlar açık depoda da ücretlidir.
+name: Unity APK ve IPA
+on:
+  workflow_dispatch:
+    inputs:
+      android:
+        description: "Android APK"
+        type: boolean
+        default: true
+      ios:
+        description: "iPhone IPA (imzasız)"
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: unity-paket
+  cancel-in-progress: false
+env:
+  DAL: unity-migration
+jobs:
+  kapi:
+    name: Ön denetim
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      hedefler: ${{ steps.h.outputs.hedefler }}
+      surum: ${{ steps.h.outputs.surum }}
+      degisiklik: ${{ steps.h.outputs.degisiklik }}
+      sha: ${{ steps.h.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.DAL }}
+          sparse-checkout: Unity
+          persist-credentials: false
+      - id: h
+        name: Hedefler, sürüm ve lisans yolu
+        env:
+          ANDROID: ${{ inputs.android }}
+          IOS: ${{ inputs.ios }}
+        run: |
+          L=; [ "$ANDROID" = true ] && L='"Android"'; [ "$IOS" = true ] && L="${L:+$L,}\"iOS\""
+          [ -n "$L" ] || { echo "::error::Android ya da iPhone kutularından en az birini işaretle."; exit 1; }
+          P=Unity/ProjectSettings/ProjectVersion.txt
+          V=$(sed -n 's/^m_EditorVersion: //p' $P); R=$(sed -n 's/^m_EditorVersionWithRevision: .*(\(.*\))$/\1/p' $P)
+          [ "$V" = 6000.3.31f1 ] && [ -n "$R" ] || { echo "::error::Beklenen Unity sürümü 6000.3.31f1, projede: $V"; exit 1; }
+          { echo "hedefler=[$L]"; echo "surum=$V"; echo "degisiklik=$R"; echo "sha=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+          [ -f Unity/Tools/Derleme/lisans_ac.sh ] && [ -f Unity/Tools/Derleme/lisans_birak.sh ] || { echo "::error title=Unity lisansı seçilmedi::Derleme YAPILMADI. Seçenekler: Unity/Belgeler/GITHUB_DERLEME.md"; exit 1; }
+      - name: Kaynak denetimi
+        run: python3 Unity/Tools/Derleme/meta_uret.py --denetle && python3 Unity/Tools/Derleme/kaynak_denetimi.py
+
+  unity:
+    name: Unity ${{ matrix.hedef }}
+    needs: kapi
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350          # GitHub'ın iş sınırı 6 saat
+    environment: unity-lisans     # lisans gizli değerleri yalnız bu ortamda durur; ortamda "Required reviewers" açılmalı
+    strategy:
+      fail-fast: false
+      max-parallel: 1             # aynı lisans iki makinede birden açılmasın
+      matrix:
+        hedef: ${{ fromJSON(needs.kapi.outputs.hedefler) }}
+    steps:
+      - name: Disk alanı aç
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/share/swift
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.kapi.outputs.sha }}
+          sparse-checkout: Unity
+          persist-credentials: false
+      - name: Unity Hub ve Editor (Unity'nin resmî paket deposundan)
+        env:
+          V: ${{ needs.kapi.outputs.surum }}
+          R: ${{ needs.kapi.outputs.degisiklik }}
+          HEDEF: ${{ matrix.hedef }}
+        run: |
+          set -eo pipefail
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL --retry 3 https://hub.unity3d.com/linux/keys/public | gpg --dearmor | sudo tee /etc/apt/keyrings/unityhub.gpg > /dev/null
+          echo "deb [arch=amd64 signed-by=/etc/apt/keyrings/unityhub.gpg] https://hub.unity3d.com/linux/repos/deb stable main" | sudo tee /etc/apt/sources.list.d/unityhub.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq unityhub xvfb
+          case "$HEDEF" in Android) M="android android-sdk-ndk-tools android-open-jdk";; iOS) M=ios;; esac
+          hub() { xvfb-run -a unityhub --no-sandbox --headless "$@"; }
+          hub install-path --set "$HOME/Unity"
+          # shellcheck disable=SC2086
+          hub install --version "$V" --changeset "$R" --module $M --childModules
+          E="$HOME/Unity/$V/Editor/Unity"; test -x "$E"; echo "SC_EDITOR=$E" >> "$GITHUB_ENV"; df -h /
+      - name: Lisansı aç
+        run: bash Unity/Tools/Derleme/lisans_ac.sh
+      - name: Sahneleri üret, denetle, içeriği kur ve derle
+        env:
+          SC_YAPI_NO: ${{ github.run_number }}
+          HEDEF: ${{ matrix.hedef }}
+        run: |
+          mkdir -p gunluk
+          xvfb-run -a "$SC_EDITOR" -batchmode -quit -projectPath Unity -buildTarget "$HEDEF" \
+            -executeMethod SonCephe.EditorTools.SCBuild.CI -scTarget "$HEDEF" -logFile "$PWD/gunluk/unity.log" \
+            || { grep -nE "error CS|\[SonCephe\]|HATA|Exception|out of memory|No valid Unity Editor license" gunluk/unity.log | tail -60; tail -60 gunluk/unity.log; exit 1; }
+      - name: Lisansı bırak
+        if: always()
+        run: bash Unity/Tools/Derleme/lisans_birak.sh
+      - name: Kurulum raporu ve disk
+        if: always()
+        run: |
+          mkdir -p gunluk; cp Unity/Derleme/kurulum_raporu.txt gunluk/ 2>/dev/null && cat gunluk/kurulum_raporu.txt || echo "Rapor yok: Unity kurulum adımına ulaşamadı"
+          df -h /
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gunluk_${{ matrix.hedef }}
+          path: gunluk
+          retention-days: 7
+          if-no-files-found: ignore
+      - name: Çıktı gerçekten var mı
+        env:
+          HEDEF: ${{ matrix.hedef }}
+        run: |
+          set -e
+          if [ "$HEDEF" = Android ]; then python3 -m zipfile -l Unity/Derleme/Android/SonCephe.apk > apk.txt; grep -q 'lib/arm64-v8a/libil2cpp.so' apk.txt; ls -lh Unity/Derleme/Android/SonCephe.apk
+          else test -d Unity/Derleme/iOS/Unity-iPhone.xcodeproj; tar -czf xcode.tgz -C Unity/Derleme iOS; ls -lh xcode.tgz; fi
+      - uses: actions/upload-artifact@v4
+        if: matrix.hedef == 'Android'
+        with:
+          name: SonCephe_Unity_Android
+          path: Unity/Derleme/Android/SonCephe.apk
+          compression-level: 0
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: matrix.hedef == 'iOS'
+        with:
+          name: ara_xcode_projesi
+          path: xcode.tgz
+          compression-level: 0
+          retention-days: 1
+
+  ipa:
+    name: iPhone IPA (imzasız)
+    needs: [kapi, unity]
+    # Android düşse de iOS projesi üretildiyse sürer; proje yoksa indirme adımı kırmızı biter
+    if: ${{ !cancelled() && inputs.ios && needs.kapi.result == 'success' && needs.unity.result != 'skipped' }}
+    runs-on: macos-26
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.kapi.outputs.sha }}
+          sparse-checkout: Unity/Tools/Derleme
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ara_xcode_projesi
+      - name: Xcode ile derle (sertifika ve Apple hesabı gerekmez)
+        working-directory: Unity
+        run: |
+          mkdir -p Derleme && tar -xzf ../xcode.tgz -C Derleme && rm ../xcode.tgz
+          xcodebuild -version; df -h /
+          bash Tools/Derleme/ipa_olustur.sh Derleme/iOS > xcode.log 2>&1 || { grep -nE "error:|FAILED" xcode.log | head -40; tail -60 xcode.log; exit 1; }
+          unzip -l Derleme/SonCephe_imzasiz.ipa | grep 'Payload/.*\.app/Info.plist'; ls -lh Derleme/SonCephe_imzasiz.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SonCephe_Unity_iOS_imzasiz
+          path: Unity/Derleme/SonCephe_imzasiz.ipa
+          compression-level: 0
+          retention-days: 14
