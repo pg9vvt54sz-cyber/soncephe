@@ -21,6 +21,7 @@ namespace SonCephe.Web.Arayuz
                 case "rp": Tek(new RpEkrani()); break;
                 case "arkadas": ArkadasAc("ark"); break;
                 case "istekler": ArkadasAc("ist"); break;
+                case "klan": Tek(new KlanEkrani()); break;
                 case "indir": Tek(new IndirmelerEkrani()); break;
             }
         }
