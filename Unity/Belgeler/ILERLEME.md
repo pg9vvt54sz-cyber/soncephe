@@ -17,19 +17,19 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 14:55 UTC, unity-migration `034491d` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 15:13 UTC, unity-migration `4318fe3` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 97ef0c0 Karayel uçağının hızı düzeltildi (92 m/sn), ağ ve ses sınamaları, LIVEKIT.md | 17: Tools (9), Ag (6), Scripts (1), Belgeler (1) | `b991571` 29.12 14:54 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 876bad6 Başlangıç yeri yüksekliğiyle okunur; bomba sınaması kök nedeni (y = 0) düzeltildi | 699: Kostum (168), Savas (110), Dokular (101), Aksesuar (72), KarakterDoku (50), Karakter (42) | `aae51a1` 29.12 15:05 |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | ilk commit bekleniyor | 0:  | `8e1bcca` 29.12 14:55 |
 | doku |  | Sürüyor | f3bf7d7 Ara kayıt: doku 29.12.2026 14:34 UTC (yarım iş, birleştirilmez) | 13: Arac (8), Tools (3), Dokular (1), Silah (1) | `f3bf7d7` 29.12 14:34 |
-| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 152377a Harita: Karayel Adası evlerinin üçgenleri düzeltildi, mini harita | 954: Veri (446), Dokular (294), Harita (119), Shaders (48), Tools (33), WebHarita (4) | `f333423` 29.12 14:55 |
-| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 2719257 Maç içi arayüz: düğmeler, göstergeler, paneller, karargâh, arena, araç, ağır silah ve düğme düzenleyic | 2343: Arayuz (769), Veri (456), Tools (302), Dokular (292), Harita (117), Savas (110) | `e7a0f71` 29.12 14:55 |
+| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | 835dcdb Harita: ada karşılaştırması ve aktarma belgesi | 956: Veri (446), Dokular (299), Harita (119), Shaders (48), Tools (33), WebHarita (4) | `7ba283b` 29.12 15:05 |
+| hud | Maç içi göstergeler ve ekranlar | Sürüyor | b896428 Arayüz: harita açıklama kutusu, çanta etiketleri, isabet işaretinin desen ışıması; geliştirme sunucusu | 2226: Arayuz (788), Veri (452), Tools (306), Dokular (294), Harita (119), Shaders (66) | `3042744` 29.12 15:05 |
 | karakter | Karakterler, kıyafetler, kumaş, köpek | Birleşti | ilk commit bekleniyor | 0:  | `42f2fab` 29.12 14:13 |
-| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | f4f79ff Unity arayüz: klan sayfası (bul, kur, davet, üyeler, yetkiler, sohbet, istekler, sıralama, olaylar, dü | 1044: Arayuz (751), Tools (250), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `d5e2663` 29.12 14:55 |
-| oyun | Sahne bağlantıları ve bütün akış | Sürüyor | 51885be Oyun: uzak oyuncular ve izleme kamerası | 2214: Arayuz (780), Veri (452), Tools (304), Dokular (294), Harita (119), Shaders (66) | `11f4b93` 29.12 14:55 |
-| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | fdb7ea9 Sürüş 3: uçak ve atlayış, bekleme alanı, ağ sınaması | 169: Surus (62), Agir (20), Shaders (18), Malzeme (18), Tools (11), Dokular (10) | `e58dc44` 29.12 14:55 |
+| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | aeec86e Rütbe sınaması: sıralamada görünen ayrı puan | 1258: Arayuz (768), Tools (266), Savas (105), Resources (36), Efekt (30), Shaders (20) | `b003053` 29.12 15:05 |
+| oyun | Sahne bağlantıları ve bütün akış | Sürüyor | 3393f7e Oyun: lobi, HUD ve ağ düzeltmeleriyle birleşim; ayar ekranının uygulama bilgileri | 2251: Arayuz (788), Veri (452), Tools (306), Dokular (294), Harita (119), Shaders (66) | `d64f516` 29.12 15:05 |
+| surus | Araç, uçak, paraşüt, ağır silah | Birleşti | ilk commit bekleniyor | 0:  | `e58dc44` 29.12 14:55 |
 <!-- /DURUM -->
 
 ## Sahne bağlantıları
