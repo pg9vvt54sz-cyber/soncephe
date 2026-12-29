@@ -3,7 +3,7 @@
 import os, re
 KOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "SonCephe", "Art")
 L = {"NamluAlevi": {}, "MermiIzi": {}, "DesenEfekti": {f"_A{i}": f"Web/Desen/Efekt_Atlas{i}.png" for i in range(4)}, "Duman": {"_BaseMap": "Web/Efekt/Sis_Bulut.png"},
-     "Kelebek": {"_BaseMap": "Web/Desen/Kelebek.png"}, "Yangin": {}, "Serit": {}, "FuzeIzi": {}, "SandikIsigi": {}, "YardimDumani": {"_BaseMap": "Web/Efekt/Sis_Bulut.png"}}
+     "Kelebek": {"_BaseMap": "Web/Desen/Kelebek.png"}, "Yangin": {}, "Bulaniklik": {}, "Serit": {}, "FuzeIzi": {}, "SandikIsigi": {}, "YardimDumani": {"_BaseMap": "Web/Efekt/Sis_Bulut.png"}}
 def guid(y): return re.search(r"guid: (\w{32})", open(os.path.join(KOK, y + ".meta")).read()).group(1)
 sablon = open(os.path.join(KOK, "Web/Malzeme/Silah_Desen.mat")).read()
 for ad, doku in L.items():

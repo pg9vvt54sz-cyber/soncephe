@@ -82,6 +82,12 @@ namespace SonCephe.Web.Savas
             b._ates.AlevAt(namlu, yon, (s != null ? s.alev : 1f) * kis * (px >= 5f ? 1f : Mathf.Min(2.7f, 5f / Mathf.Max(px, .1f))), pem);
             if (kovan && s != null) b._kovan.At(namlu, yon, silah, Kamera); if (kis >= .5f) b.Isik(namlu, pem ? new Color32(0xff, 0x6f, 0xc0, 255) : new Color32(0xff, 0xaa, 0x55, 255), 6f, 14f, .05f);
         }
+        /// <summary>Birinci şahıs silahının alevi (web/game.js vmUpdate, vmShot): alev gözün önündeki küçültülmüş silaha göre küçülür, dünyayı aydınlatan ışık küçülmez, kovan göz uzayında atılır.</summary>
+        public static void NamluAtesiGoz(Vector3 namlu, Vector3 yon, string silah, float kis, float olcek, string desenKodu, Vector3 namluGoz, Transform gozUzayi)
+        {
+            if (!Hazir) return; var b = s_Ben; var s = SilahVeri.Bul(silah); bool pem = KelebekMi(desenKodu, silah); b._ates.AlevAt(namlu, yon.normalized, 1.05f * (s != null ? s.alev : 1f) * kis * olcek, pem); b._kovan.Gozde(namluGoz, silah, gozUzayi);
+            b.Isik(namlu, pem ? new Color32(0xff, 0x6f, 0xc0, 255) : new Color32(0xff, 0xaa, 0x55, 255), 5f, 14f, .05f);
+        }
         static float PikselBoy(Vector3 p, float boy) { var k = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; if (k == null) return 99f; float u = Vector3.Distance(p, k.transform.position); return boy / Mathf.Max(.1f, u) * k.pixelHeight / (2f * Mathf.Tan(k.fieldOfView * .5f * Mathf.Deg2Rad)); }
         /// <summary>Yalnız kovan (susturuculu uzak atış).</summary>
         public static void Kovan(Vector3 namlu, Vector3 yon, string silah) { if (Hazir) s_Ben._kovan.At(namlu, yon.normalized, silah, Kamera); }
