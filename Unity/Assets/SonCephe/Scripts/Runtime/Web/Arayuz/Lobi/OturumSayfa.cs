@@ -1,3 +1,5 @@
+using SonCephe.Web.Ag;
+
 namespace SonCephe.Web.Arayuz
 {
     /// <summary>Sayfaların tek açılış yeri: lobi düğmeleri, bildirimler ve sayfalar arası geçişler buradan geçer.</summary>
@@ -22,6 +24,9 @@ namespace SonCephe.Web.Arayuz
                 case "arkadas": ArkadasAc("ark"); break;
                 case "istekler": ArkadasAc("ist"); break;
                 case "klan": Tek(new KlanEkrani()); break;
+                case "profil": ProfilAc(Ben); break;
+                case "gecmis": Y.Ac(new MacGecmisiEkrani()); break;
+                case "ayarlar": Tek(new AyarlarEkrani()); break;
                 case "indir": Tek(new IndirmelerEkrani()); break;
             }
         }
@@ -35,7 +40,13 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Şans sandığı, verilen eşya seçili. Web'de olduğu gibi şimdilik kapalıdır (SANS_ACIK): lobide düğmesi yoktur.</summary>
         public void SansAc(string hak) { var e = Y.Bul<SansEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new SansEkrani { sec = hak ?? "" }); }
         /// <summary>Oyuncunun profil sayfası; kendi numaram kendi profilimi açar.</summary>
-        public void ProfilAc(string gid) { }
+        public async void ProfilAc(string gid)
+        {
+            if (string.IsNullOrEmpty(gid)) return; if (gid == Ben) { ProfilKoy(null); return; } int no = ++profilNo; OyuncuProfili p;
+            try { p = await Istemci.Istatistik.ProfilAl(gid); } catch (AgHata h) { Y.Uyari(Ekran.Hata(h)); return; } if (no == profilNo && !(Y.Bul<AcilisEkrani>() is AcilisEkrani)) ProfilKoy(p);
+        }
+        int profilNo;
+        void ProfilKoy(OyuncuProfili p) { profilNo++; var e = Y.Bul<ProfilEkrani>(); if (e != null) { if (p == null && e.baska == null) return; Y.Kapat(e); } Y.Ac(new ProfilEkrani { baska = p }); }
         /// <summary>Oyuncu kartı: sıralamadan, arkadaş ve takım listesinden.</summary>
         public void KartAc(string gid) { var e = Y.Bul<OyuncuKartEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new OyuncuKartEkrani { gid = gid }); }
         /// <summary>Yazışma: "global" ya da arkadaş numarası.</summary>

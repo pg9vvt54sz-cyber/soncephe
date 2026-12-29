@@ -38,11 +38,21 @@ namespace SonCephe.Web.Arayuz
         IOnizleme Onizleme { get; }
         /// <summary>Envanter, karakter ve profil sayfalarında arkada duran 3B sahne; null: sayfa düz zeminle açılır.</summary>
         IVitrinSahne Vitrin { get; }
+        /// <summary>Profil garajının 3B sahnesi; null: çizilmiş arka plan ve küçük resimler gösterilir.</summary>
+        IGarajSahne Garaj { get; }
         /// <summary>Pil doluluğu 0-1; bilinmiyorsa -1.</summary>
         float Pil { get; }
         void OyundanCik();
         /// <summary>Klavye ve fareyle oynanıyor.</summary>
         bool Bilgisayar { get; }
+        /// <summary>Ekranın gösterebildiği en yüksek kare hızı seçeneği (30, 45, 60, 90, 120).</summary>
+        int EnFps { get; }
+        /// <summary>Cihaza uygun grafik düzeyi 0-5 (web/duzey.js cihazDuzey).</summary>
+        int UygunDuzey { get; }
+        /// <summary>Jiroskop: 0 cihazda yok, 1 var, 2 şu an veri geliyor.</summary>
+        int Jiroskop { get; }
+        /// <summary>Maçtaki düğme düzenleyicisini açar; null: bu yapıda yok.</summary>
+        Action DugmeDuzenle { get; }
     }
 
     /// <summary>Sonradan inen içerik birimleri; Unity'de IcerikGuncelleyici.</summary>
