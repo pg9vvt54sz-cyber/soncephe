@@ -226,6 +226,13 @@ namespace SonCephe.EditorTools
                 ti.sRGBTexture = false;
                 SCMobilIceAktarma.Doku(ti, SCMobilIceAktarma.Kalite.Normal, 2048);
             }
+            else if (file.EndsWith("_Ham"))
+            {
+                // web gölgelendiricilerinin ham sayı dokusu (kabartma + metal, bölge maskesi): doğrusal, tam boy
+                ti.textureType = TextureImporterType.Default;
+                ti.sRGBTexture = false;
+                SCMobilIceAktarma.Doku(ti, SCMobilIceAktarma.Kalite.Normal, 2048);
+            }
             else if (file.EndsWith("_MetallicSmoothness"))
             {
                 ti.textureType = TextureImporterType.Default;

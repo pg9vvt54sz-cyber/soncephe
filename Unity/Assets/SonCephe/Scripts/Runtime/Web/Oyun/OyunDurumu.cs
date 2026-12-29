@@ -91,12 +91,17 @@ namespace SonCephe.Web.Oyun
 
         public readonly List<CantaSatiri> canta = new List<CantaSatiri>(); public readonly List<YerEsyasi> yakinda = new List<YerEsyasi>();
         public readonly List<EylemDugmesi> eylemler = new List<EylemDugmesi>();
+        /// <summary>Açık ölüm/yardım sandığı: başlığı (kapalıysa boş) ve eşyaları. Almak: Al(anahtar) · kapatmak: Eylem("sandik_kapat").</summary>
+        public string sandikAdi = "", sandikDeseni = ""; public readonly List<YerEsyasi> sandikta = new List<YerEsyasi>(); public int sandikSurumu;
         /// <summary>Çanta, yuva, yakındaki eşya ya da eylem listesi değişince artar; arayüz yalnız o zaman yeniden çizer.</summary>
         public int esyaSurumu, yakinSurumu, eylemSurumu;
 
         /// <summary>Hasar aldım: miktar ve geldiği yön (Unity y açısı; yönsüzse NaN).</summary>
         public event Action<float, float> HasarAldim; public event Action<IsabetBilgisi> Isabet; public event Action<OldurmeSatiri> Oldurme;
         public event Action<string, float> Duyuru; public event Action<SesIzi> SesDuyuldu;
+
+        /// <summary>Çantaya eşya girdi: kimliği ve adedi ("aldın" bildirimi, 1,6 sn).</summary>
+        public event Action<string, int> EsyaAlindi; public void AlindiYaz(string id, int adet) { if (EsyaAlindi != null) EsyaAlindi(id, adet); }
 
         public void HasarYaz(float miktar, float yonu) { if (HasarAldim != null) HasarAldim(miktar, yonu); }
         public void IsabetYaz(IsabetBilgisi b) { if (Isabet != null) Isabet(b); }
