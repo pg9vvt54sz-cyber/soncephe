@@ -5,16 +5,12 @@ namespace SonCephe.Web.Arayuz
 {
     /// <summary>Resim, atlas simgesi ya da 3B görüntü (RenderTexture). Doku gelene kadar hiçbir şey çizmez.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
-    public sealed class ResimGrafik : MaskableGraphic
+    public sealed class ResimGrafik : ResimTabani
     {
-        Dugum d; float saydam = 1, en, boy; Texture doku; float[] kesit; Sigdir sigdir;
-        internal string adres;
-
-        public override Texture mainTexture => doku != null ? doku : s_WhiteTexture;
+        Dugum d; float saydam = 1; float[] kesit; Sigdir sigdir;
 
         internal void Yaz(Dugum dugum, float s, float[] k, Sigdir sd) { d = dugum; saydam = s; kesit = k; sigdir = sd; SetVerticesDirty(); }
         internal void Degis(Dugum dugum) => d = dugum;
-        internal void Doku(Texture t, float w, float h) { if (ReferenceEquals(doku, t) && en == w && boy == h) return; doku = t; en = w; boy = h; SetMaterialDirty(); SetVerticesDirty(); }
 
         protected override void OnPopulateMesh(VertexHelper vh)
         {
