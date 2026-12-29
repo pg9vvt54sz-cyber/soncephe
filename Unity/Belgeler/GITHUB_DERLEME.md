@@ -31,3 +31,14 @@ unity.com belgeleri buradan açılamadı; bilgiler arama özetlerinden.
 - Ücretsiz Mac süresi ayda 100 dk; sıfırdan içe aktarma ve IL2CPP'nin buna sığacağı bilinmiyor.
 
 Sıra: (1) Android #6 sonucu, (2) kullanıcı Unity Cloud'da iOS ayarının imza dosyasız kaydedilip kaydedilmediğine bakar, derleme başlatmaz, (3) kaydediliyorsa ZIP yöntemi ve yalnız Mac adımını çalıştıran ayrı iş akışı yazılır.
+
+### Güncelleme: Cloud iOS ayarı imzasız kaydedilmiyor (kullanıcı denedi, 29.12.2026)
+Credentials alanı zorunlu; yukarıdaki sıranın 2-3. adımı düştü. Ücretli Apple üyeliği alınmayacak. Bütün yollarda son adım aynı: Xcode projesi → GitHub Mac'inde `ipa_olustur.sh`. Açık soru yalnız Xcode projesinin nerede üretileceği. Hiçbiri denenmedi.
+
+| Yol | Lisans | Bilinmeyen |
+|---|---|---|
+| 1. Ödünç bilgisayar (Windows/Mac), Unity Hub'da kullanıcının oturumu, menü "Son Cephe → Derleme → iOS Xcode Projesi" | Personal'ın belgeli kullanımı | Forumda Windows'ta bozuk Xcode projesi bildirimi var; bizimki denenmedi |
+| 2. Unity Cloud'da imza istemeyen ayrı bir yapılandırma, içinde iOS dışa aktarma | Unity'nin kendi lisanslı hizmeti; bu kullanım belgelenmemiş, Unity'ye sorulmalı | O makinede iOS modülü var mı (`BuildPipeline.IsBuildTargetSupported`), ek dosya indirilebiliyor mu, ücretsiz dakika yeter mi |
+| 3. GitHub Codespaces'te uzak masaüstü, Hub'a kullanıcı kendi girer, dışa aktarma elle | Belirsiz: Unity belgeleri kapsayıcıda (Docker) Personal'ın desteklenmediğini yazıyor | Hub oturumu, disk, bellek; ücretsiz kota ayda 120 çekirdek-saat, 15 GB-ay |
+
+Elenenler: GitHub Actions'ta Personal (Build Server Personal'da yasak, komut satırı etkinleştirmesi belgesiz, şifre ister); sahte ya da başkasına ait imza dosyası (Apple koşulları); Student ve Education (iOS sorununu çözmez); Unity Pro ve kiralık Mac (ücretli).
