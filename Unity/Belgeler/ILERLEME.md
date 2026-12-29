@@ -36,11 +36,11 @@ Güncelleme: 29.12.2026 14:23 UTC, unity-migration `b8bf5dc` üstünde. Ayrınt�
 |---|---|
 | Açılış → `AgSurucu.Al()`, içerik güncelleme, giriş ekranı | lobi kolunda yazılıyor |
 | Lobi sahnesi: karakter, köpek, araç, ekranlar | lobi kolunda; karakter kolunu bekliyor |
-| Harita yükleme → `HareketKurucu.Oyuncu/Uzak` | Bağlanmadı ("oyun" aşaması) |
-| Karakter + silah + IK + kamera | Bağlanmadı ("oyun" aşaması) |
-| Ağ maçı → uzak oyuncular, eşya, araç, kapı | Bağlanmadı ("oyun" aşaması) |
+| Harita yükleme → `HareketKurucu.Oyuncu/Uzak` | oyun kolunda, başladı |
+| Karakter + silah + IK + kamera | oyun kolunda, başladı |
+| Ağ maçı → uzak oyuncular, eşya, araç, kapı | oyun kolunda, başladı |
 | Maç içi göstergeler → `OyunDurumu` | hud kolunda |
-| Maç sonu → lobi | Bağlanmadı ("oyun" aşaması) |
+| Maç sonu → lobi | oyun kolunda, başladı |
 
 ## Sıradaki işlem
 1. harita kolunu birleştir (karakter birleşti). 2. catisma, surus, lobi, hud, agtest kollarını birleştir. 3. **oyun** aşaması: yukarıdaki sahne bağlantılarını kur (giriş → lobi → eşleşme → harita → maç → sonuç → lobi; Eğitim çevrim dışı), derleme listesine yeni sahneleri ekle. 4. Kullanıcıdan Android derlemesi iste.
