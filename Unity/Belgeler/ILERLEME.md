@@ -13,6 +13,7 @@ Kaynak web sürümü: 150.0-1 (`d289c1c`). Son güncelleme: 29.12.2026.
 | Gölgelendirici denetimi ve Unity'siz C# mantık testi (`Tools/Derleme/golge_denetimi.py`, `mantik_calistir.py`) | SC_WebLit 36 türev, 0 hata |
 | Oyun içi güncelleme: içerik grupları, uzak katalog, kaldığı yerden devam eden indirici, bütünlük denetimi, geri dönüş (`Web/Guncelleme`, `GUNCELLEME.md`) | Gerçek yerel HTTP sunucusuyla 61 denetim, paket planı 36, yayım klasörü 8: 0 hata. Paket üretimi ve telefonda indirme denenmedi |
 | Performans altyapısı: 5 grafik düzeyi, renk stilleri, kare bütçesi, havuzlar, ses havuzu, ısınma ve ölçüm kaydı (`Web/Performans`, `PERFORMANS_UNITY.md` 10. bölüm) | Web kodundan üretilen değerlerle 324 denetim, 0 hata. Cihazda FPS, ısı ve bellek ölçülmedi |
+| Hareket, animasyon, kamera, dokunmatik, jiroskop, hassasiyet kodları (`Web/Hareket`, `Art/Web/Klip`): 22 klip dosyası | Web koduyla kare kare karşılaştırma geçti: yürüyüş 36.000, kamera 45.600, zıplama 30.970 kare; paylaşım kodu 25/25. IK, Animator geçişleri ve klibin Unity'deki görüntüsü denenmedi; sahneye henüz bağlı değil |
 
 ## Devam eden (1. dalga)
 | Kol | Kapsam |
@@ -20,10 +21,9 @@ Kaynak web sürümü: 150.0-1 (`d289c1c`). Son güncelleme: 29.12.2026.
 | karakter | 7 karakter, kıyafetler, Buz Perisi, etek kumaşı, eldiven, çanta, paraşüt görünümü, köpek |
 | silah | Silahlar, eklentiler, dürbünler, desenler, bıçak, bomba, araç modelleri, eşyalar, sesler, denge tabloları |
 | harita | Ambar, Kum Kale, Eğitim, Çanakkale, Karayel Adası; sunucuyla aynı çarpışma |
-| hareket | Animasyonlar, Animator, hareket motoru, IK, kamera, dokunmatik, jiroskop |
 | ag | Sunucu istemcisi: hesap, takım, eşleşme, maç, sosyal, RP, ses odası |
 
-## Sıradaki (2. dalga, 1. dalga birleşince)
+## 2. dalga (çatışma, sürüş ve lobi kolları başladı)
 1. Çatışma mekaniği: ateş, tepme, mermi, bomba, sis, füze, eşya, sandık, efektler
 2. Araç sürüşü, uçak, atlayış, paraşüt, tank, havan, obüs
 3. Ekranlar: giriş, lobi, envanter, RP, rütbe, sans, arkadaş, klan, ayarlar, maç içi göstergeler
