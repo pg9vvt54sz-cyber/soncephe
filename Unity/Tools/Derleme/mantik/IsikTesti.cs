@@ -14,6 +14,10 @@ static class IsikTesti
             var w = SCJson.L(r[8]); if (w.Count != c.Count) { Console.WriteLine("sayı farklı " + w.Count + " " + c.Count); return 1; }
             for (int i = 0; i < c.Count; i++) { double f = Math.Abs(Convert.ToDouble(w[i]) - c[i]); if (f > enb) { enb = f; yer = ad + " sn " + S(3) + " alan " + i + " web " + w[i] + " unity " + c[i]; } n++; }
         }
+        // oda ortamının dağınık ışığı: Unity'nin sonda işleviyle her eksenin iki ucunun ortalaması, küpün o iki yüzünün ortalamasıdır; uçlardaki sapma bilgi içindir
+        var y = new[] { .20, .32, .96, .01, 1.02, .09 }; var k = OrtamKubu.Dagin(y); double sap = 0, ort = 0; Func<double, double, double, double> E = (p, q, z) => k[0] - k[6] + k[3] * p + k[1] * q + k[2] * z + 3 * k[6] * z * z + k[8] * (p * p - q * q);
+        for (int i = 0; i < 3; i++) { double u = E(i == 0 ? 1 : 0, i == 1 ? 1 : 0, i == 2 ? 1 : 0), v = E(i == 0 ? -1 : 0, i == 1 ? -1 : 0, i == 2 ? -1 : 0); ort = Math.Max(ort, Math.Abs(u + v - y[i * 2] - y[i * 2 + 1])); sap = Math.Max(sap, Math.Max(Math.Abs(u - y[i * 2]), Math.Abs(v - y[i * 2 + 1]))); }
+        Console.WriteLine($"oda ışığı: eksen ortalaması farkı {ort:E1}, uçlarda en çok {sap * .28:F3} (.28 ile)"); if (ort > 1e-9) return 1;
         Console.WriteLine($"{n} sayı, en büyük fark {enb:E2} ({yer})"); return enb < 1e-6 ? 0 : 1;
     }
 }
