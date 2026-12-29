@@ -126,7 +126,7 @@ namespace SonCephe.EditorTools
             if (!kumas && K.uv != null && ml.HasProperty("_BumpMap") && ml.GetTexture("_BumpMap") != null)
             {   // eğim tam ağdan bir kez: düzeyler arasında ışık değişmez
                 var gecici = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32, vertices = K.p, normals = K.nr, uv = K.uv, triangles = Cevir(tam) };
-                gecici.RecalculateTangents(); K.egim = gecici.tangents; UnityEngine.Object.DestroyImmediate(gecici);
+                gecici.RecalculateTangents(); K.egim = gecici.tangents; for (int i = 0; i < K.egim.Length; i++) if (!(((Vector3)K.egim[i]).sqrMagnitude > .25f)) { var e = Vector3.Cross(K.nr[i], Mathf.Abs(K.nr[i].y) < .9f ? Vector3.up : Vector3.right).normalized; K.egim[i] = new Vector4(e.x, e.y, e.z, 1f); } /* düz renk parçada (tek uv noktası) eğim tanımsızdır */ UnityEngine.Object.DestroyImmediate(gecici);
             }
             var o = new Ek { tur = tur, birim = birim };
             var L = new List<Mesh> { Kur(K, tam, ad, bagla) };

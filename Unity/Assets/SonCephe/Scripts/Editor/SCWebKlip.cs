@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SonCephe.Map;
 using SonCephe.Web;
+using SonCephe.Web.Hareket;
 using UnityEditor;
 using UnityEngine;
 
@@ -34,7 +35,7 @@ namespace SonCephe.EditorTools
             var clip = new AnimationClip { name = SCJson.S(SCJson.Get(d, "name")), frameRate = kare, legacy = false };
             int n = Mathf.Max(2, Mathf.RoundToInt(sure * kare) + 1);
             bool dongu = SCJson.B(SCJson.Get(bilgi, "dongu"));
-            if (avatar != null) Insan(clip, L, kok, avatar, n, sure); else Genel(clip, L, kok, n, sure);
+            if (avatar != null) Insan(clip, L, kok, avatar, n, sure, dongu); else Genel(clip, L, kok, n, sure, dongu);
             var ay = AnimationUtility.GetAnimationClipSettings(clip);
             ay.loopTime = dongu; ay.loopBlend = false; ay.startTime = 0f; ay.stopTime = sure;
             // hareketi CharacterMotor yapar: klibin kök hareketi duruşa fırınlanır, karakter ikinci kez taşınmaz
@@ -63,14 +64,14 @@ namespace SonCephe.EditorTools
 
         static Quaternion Q(float[] v, int i) => WebKoordinat.Donus(v[i * 4], v[i * 4 + 1], v[i * 4 + 2], v[i * 4 + 3]).normalized;
 
-        static void Insan(AnimationClip clip, List<Kanal> L, GameObject kok, Avatar avatar, int n, float sure)
+        static void Insan(AnimationClip clip, List<Kanal> L, GameObject kok, Avatar avatar, int n, float sure, bool dongu)
         {
             var hepsi = kok.GetComponentsInChildren<Transform>(true);
             var p0 = new Vector3[hepsi.Length]; var r0 = new Quaternion[hepsi.Length]; var s0 = new Vector3[hepsi.Length];
             for (int i = 0; i < hepsi.Length; i++) { p0[i] = hepsi[i].localPosition; r0[i] = hepsi[i].localRotation; s0[i] = hepsi[i].localScale; }
             int kas = HumanTrait.MuscleCount;
-            var E = new Keyframe[kas + 7][];
-            for (int i = 0; i < E.Length; i++) E[i] = new Keyframe[n];
+            var E = new float[kas + 7][];
+            for (int i = 0; i < E.Length; i++) E[i] = new float[n];
             var poz = new HumanPose();
             var eski = Quaternion.identity;
             using (var h = new HumanPoseHandler(avatar, kok.transform))
@@ -79,15 +80,15 @@ namespace SonCephe.EditorTools
                     float t = sure * f / (n - 1);
                     foreach (var c in L) Uygula(c, t);
                     h.GetHumanPose(ref poz);
-                    for (int i = 0; i < kas; i++) E[i][f] = new Keyframe(t, poz.muscles[i]);
+                    for (int i = 0; i < kas; i++) E[i][f] = poz.muscles[i];
                     var q = poz.bodyRotation;
                     if (f > 0 && Quaternion.Dot(q, eski) < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
                     eski = q;
-                    float[] k = { poz.bodyPosition.x, poz.bodyPosition.y, poz.bodyPosition.z, q.x, q.y, q.z, q.w };
-                    for (int i = 0; i < 7; i++) E[kas + i][f] = new Keyframe(t, k[i]);
+                    E[kas][f] = poz.bodyPosition.x; E[kas + 1][f] = poz.bodyPosition.y; E[kas + 2][f] = poz.bodyPosition.z;
+                    E[kas + 3][f] = q.x; E[kas + 4][f] = q.y; E[kas + 5][f] = q.z; E[kas + 6][f] = q.w;
                 }
             string[] kad = { "RootT.x", "RootT.y", "RootT.z", "RootQ.x", "RootQ.y", "RootQ.z", "RootQ.w" };
-            for (int i = 0; i < E.Length; i++) clip.SetCurve("", typeof(Animator), i < kas ? KasAdi(HumanTrait.MuscleName[i]) : kad[i - kas], Egri(E[i]));
+            for (int i = 0; i < E.Length; i++) clip.SetCurve("", typeof(Animator), i < kas ? KasAdi(HumanTrait.MuscleName[i]) : kad[i - kas], Egri(E[i], sure, dongu, i < kas ? KasHata : KokHata));
             for (int i = 0; i < hepsi.Length; i++) { hepsi[i].localPosition = p0[i]; hepsi[i].localRotation = r0[i]; hepsi[i].localScale = s0[i]; }
         }
 
@@ -103,29 +104,31 @@ namespace SonCephe.EditorTools
             return ad;
         }
 
-        static AnimationCurve Egri(Keyframe[] k)
+        /// <summary>Gözle ayırt edilmeyen sapma payı: kasta 0,002 (en geniş eklemde ~0,2°), kök konum/dönüşte 0,0004.</summary>
+        const float KasHata = .002f, KokHata = .0004f;
+
+        static AnimationCurve Egri(float[] v, float sure, bool dongu, float hata)
         {
+            float dt = sure / (v.Length - 1);
+            var m = EgriAzalt.Egim(v, dt, dongu);
             // değişmeyen eğri iki anahtara iner
             bool sabit = true;
-            for (int i = 1; i < k.Length; i++) if (Mathf.Abs(k[i].value - k[0].value) > 1e-5f) { sabit = false; break; }
-            if (sabit) k = new[] { k[0], k[k.Length - 1] };
-            for (int i = 0; i < k.Length; i++)
-            {
-                int a = Mathf.Max(0, i - 1), b = Mathf.Min(k.Length - 1, i + 1);
-                float e = k[b].time > k[a].time ? (k[b].value - k[a].value) / (k[b].time - k[a].time) : 0f;
-                k[i].inTangent = k[i].outTangent = e;
-            }
+            for (int i = 1; i < v.Length; i++) if (Mathf.Abs(v[i] - v[0]) > 1e-5f) { sabit = false; break; }
+            if (sabit) return new AnimationCurve(new Keyframe(0f, v[0], 0f, 0f), new Keyframe(sure, v[0], 0f, 0f));
+            var S = EgriAzalt.Sec(v, m, dt, hata);
+            var k = new Keyframe[S.Count];
+            for (int i = 0; i < k.Length; i++) k[i] = new Keyframe(S[i] == v.Length - 1 ? sure : S[i] * dt, v[S[i]], m[S[i]], m[S[i]]);
             return new AnimationCurve(k);
         }
 
-        static void Genel(AnimationClip clip, List<Kanal> L, GameObject kok, int n, float sure)
+        static void Genel(AnimationClip clip, List<Kanal> L, GameObject kok, int n, float sure, bool dongu)
         {
             string[][] ek = { new[] { "localRotation.x", "localRotation.y", "localRotation.z", "localRotation.w" }, new[] { "localPosition.x", "localPosition.y", "localPosition.z" }, new[] { "localScale.x", "localScale.y", "localScale.z" } };
             foreach (var c in L)
             {
                 var p0 = c.t.localPosition; var r0 = c.t.localRotation; var s0 = c.t.localScale;
-                var E = new Keyframe[ek[c.tur].Length][];
-                for (int i = 0; i < E.Length; i++) E[i] = new Keyframe[n];
+                var E = new float[ek[c.tur].Length][];
+                for (int i = 0; i < E.Length; i++) E[i] = new float[n];
                 var eski = Quaternion.identity;
                 for (int f = 0; f < n; f++)
                 {
@@ -135,10 +138,10 @@ namespace SonCephe.EditorTools
                     if (f > 0 && Quaternion.Dot(q, eski) < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w);
                     eski = q;
                     var v = c.tur == 1 ? c.t.localPosition : c.t.localScale;
-                    for (int i = 0; i < E.Length; i++) E[i][f] = new Keyframe(t, c.tur == 0 ? q[i] : v[i]);
+                    for (int i = 0; i < E.Length; i++) E[i][f] = c.tur == 0 ? q[i] : v[i];
                 }
                 string yol = AnimationUtility.CalculateTransformPath(c.t, kok.transform);
-                for (int i = 0; i < E.Length; i++) clip.SetCurve(yol, typeof(Transform), ek[c.tur][i], Egri(E[i]));
+                for (int i = 0; i < E.Length; i++) clip.SetCurve(yol, typeof(Transform), ek[c.tur][i], Egri(E[i], sure, dongu, KokHata));
                 c.t.localPosition = p0; c.t.localRotation = r0; c.t.localScale = s0;
             }
         }

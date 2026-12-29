@@ -1,0 +1,1940 @@
+{
+ "aciklama": "Kaynak: silahlar.js, tutus.js, tepme56.js, durbunray.js, canta.js, sunucu/mac.js. Uzunluk m, süre sn, noktalar web silah uzayında (+Z namlu, +X sol; Unity: x işareti değişir).",
+ "silahlar": {
+  "M416": {
+   "ad": "M416",
+   "no": 0,
+   "tur": "taarruz",
+   "turAd": "Taarruz tüfeği",
+   "hasar": 24,
+   "botHasar": 40,
+   "aralik": 0.15,
+   "sarjor": 30,
+   "yedek": 130,
+   "sacilma": 0.012,
+   "geriTepme": 1,
+   "menzil": 330,
+   "dolum": 2.3,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "ates_m416",
+   "cesit": 3,
+   "sesUzak": "uzak_m416",
+   "alev": 1,
+   "kalibre": "5.56 mm",
+   "yuvalar": [
+    "namlu",
+    "kabza",
+    "sarjor",
+    "dipcik"
+   ],
+   "tepme": {
+    "dikey": 0.6,
+    "yatay": 0.2,
+    "geri": 1,
+    "surukle": 0.1,
+    "ilk": 1
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.066,
+     0.45
+    ],
+    "dipcik": [
+     0,
+     0.032,
+     -0.448
+    ],
+    "kabza": [
+     0,
+     -0.038,
+     -0.147
+    ],
+    "tetik": [
+     0,
+     -0.003,
+     -0.085
+    ],
+    "gez": 0.128,
+    "sarjorKutu": [
+     [
+      -0.0236,
+      -0.1429,
+      -0.0553
+     ],
+     [
+      0.0233,
+      0.0154,
+      0.0377
+     ]
+    ],
+    "kutu": [
+     [
+      -0.041,
+      -0.1429,
+      -0.4499
+     ],
+     [
+      0.0406,
+      0.1424,
+      0.4499
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1024,
+    "z0": -0.092,
+    "z1": 0.204,
+    "zc": 0.032,
+    "sabit": true,
+    "goz": [
+     0.127,
+     -0.118,
+     0.127,
+     0.245,
+     0.2
+    ]
+   }
+  },
+  "M16": {
+   "ad": "M16A4",
+   "no": 3,
+   "tur": "taarruz",
+   "turAd": "Taarruz tüfeği",
+   "hasar": 26,
+   "botHasar": 43,
+   "aralik": 0.16,
+   "sarjor": 30,
+   "yedek": 130,
+   "sacilma": 0.011,
+   "geriTepme": 1.05,
+   "menzil": 370,
+   "dolum": 2.3,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "ates_m16",
+   "cesit": 3,
+   "sesUzak": "uzak_m416",
+   "alev": 1,
+   "kalibre": "5.56 mm",
+   "yuvalar": [
+    "namlu",
+    "kabza",
+    "sarjor",
+    "dipcik"
+   ],
+   "tepme": {
+    "dikey": 0.66,
+    "yatay": 0.24,
+    "geri": 1.05,
+    "surukle": -0.08,
+    "ilk": 1.05
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.065,
+     0.499
+    ],
+    "dipcik": [
+     0,
+     0.03,
+     -0.494
+    ],
+    "kabza": [
+     0,
+     -0.029,
+     -0.239
+    ],
+    "tetik": [
+     0,
+     -0.001,
+     -0.181
+    ],
+    "gez": 0.134,
+    "sarjorKutu": [
+     [
+      -0.0189,
+      -0.1412,
+      -0.1441
+     ],
+     [
+      0.0196,
+      0.0259,
+      -0.0488
+     ]
+    ],
+    "kutu": [
+     [
+      -0.041,
+      -0.1412,
+      -0.5
+     ],
+     [
+      0.036,
+      0.1412,
+      0.5
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1345,
+    "z0": -0.192,
+    "z1": -0.074,
+    "zc": -0.13,
+    "sabit": false,
+    "goz": [
+     0.1385,
+     -0.205,
+     0.13,
+     0.3,
+     0.22
+    ]
+   }
+  },
+  "AUG": {
+   "ad": "AUG A3",
+   "no": 8,
+   "tur": "taarruz",
+   "turAd": "Taarruz tüfeği",
+   "hasar": 25,
+   "botHasar": 42,
+   "aralik": 0.148,
+   "sarjor": 30,
+   "yedek": 130,
+   "sacilma": 0.0095,
+   "geriTepme": 0.92,
+   "menzil": 340,
+   "dolum": 2.4,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "ates_aug",
+   "cesit": 3,
+   "sesUzak": "uzak_m416",
+   "alev": 1,
+   "kalibre": "5.56 mm",
+   "yuvalar": [
+    "namlu",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 0.54,
+    "yatay": 0.17,
+    "geri": 0.95,
+    "surukle": 0.06,
+    "ilk": 1
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.07,
+     0.393
+    ],
+    "dipcik": [
+     0,
+     0.03,
+     -0.382
+    ],
+    "kabza": [
+     0,
+     -0.034,
+     0.0115
+    ],
+    "tetik": [
+     0,
+     0.015,
+     0.081
+    ],
+    "gez": 0.139,
+    "sarjorKutu": [
+     [
+      -0.0249,
+      -0.1489,
+      -0.185
+     ],
+     [
+      0.0249,
+      0.0354,
+      -0.0646
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0496,
+      -0.1489,
+      -0.3946
+     ],
+     [
+      0.0498,
+      0.1489,
+      0.395
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1141,
+    "z0": 0.014,
+    "z1": 0.196,
+    "zc": 0.086,
+    "sabit": true,
+    "goz": [
+     0.137,
+     -0.025,
+     0.137,
+     0.22,
+     0.22
+    ]
+   }
+  },
+  "M249": {
+   "ad": "M249",
+   "no": 11,
+   "tur": "agir",
+   "turAd": "Ağır makineli",
+   "hasar": 24,
+   "botHasar": 41,
+   "aralik": 0.132,
+   "sarjor": 100,
+   "yedek": 130,
+   "sacilma": 0.021,
+   "geriTepme": 1.12,
+   "menzil": 350,
+   "dolum": 5.2,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "makineli",
+   "ses": "ates_m249",
+   "cesit": 3,
+   "sesUzak": "uzak_m416",
+   "alev": 1.2,
+   "kalibre": "5.56 mm",
+   "yuvalar": [],
+   "tepme": {
+    "dikey": 0.5,
+    "yatay": 0.3,
+    "geri": 1.1,
+    "surukle": -0.12,
+    "ilk": 1.25
+   },
+   "isabetTavani": 260,
+   "nokta": {
+    "namlu": [
+     0,
+     0.039,
+     0.518
+    ],
+    "dipcik": [
+     0,
+     -0.005,
+     -0.502
+    ],
+    "kabza": [
+     0,
+     -0.083,
+     -0.131
+    ],
+    "tetik": [
+     0,
+     -0.048,
+     -0.068
+    ],
+    "gez": 0.104,
+    "sarjorKutu": [
+     [
+      0.0177,
+      -0.1235,
+      -0.0201
+     ],
+     [
+      0.0635,
+      -0.0235,
+      0.0614
+     ]
+    ],
+    "kutu": [
+     [
+      -0.058,
+      -0.1469,
+      -0.52
+     ],
+     [
+      0.0635,
+      0.1468,
+      0.52
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.0896,
+    "z0": -0.165,
+    "z1": 0.046,
+    "zc": -0.066,
+    "sabit": true,
+    "goz": [
+     0.0975,
+     -0.2,
+     0.11,
+     0.38,
+     0.2
+    ]
+   }
+  },
+  "AKM": {
+   "ad": "AKM",
+   "no": 1,
+   "tur": "taarruz",
+   "turAd": "Taarruz tüfeği",
+   "hasar": 28,
+   "botHasar": 47,
+   "aralik": 0.175,
+   "sarjor": 30,
+   "yedek": 130,
+   "sacilma": 0.018,
+   "geriTepme": 1.35,
+   "menzil": 300,
+   "dolum": 2.4,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "ates_akm",
+   "cesit": 3,
+   "sesUzak": "uzak_akm",
+   "alev": 1.12,
+   "kalibre": "7.62 mm",
+   "yuvalar": [
+    "namlu",
+    "kabza",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 0.95,
+    "yatay": 0.36,
+    "geri": 1.4,
+    "surukle": 0.22,
+    "ilk": 1.15
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.074,
+     0.438
+    ],
+    "dipcik": [
+     0,
+     0.039,
+     -0.435
+    ],
+    "kabza": [
+     0,
+     -0.007,
+     -0.162
+    ],
+    "tetik": [
+     0,
+     0.027,
+     -0.109
+    ],
+    "gez": 0.128,
+    "sarjorKutu": [
+     [
+      -0.0176,
+      -0.1293,
+      -0.0541
+     ],
+     [
+      0.0175,
+      0.0677,
+      0.0824
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0433,
+      -0.1293,
+      -0.44
+     ],
+     [
+      0.0288,
+      0.1293,
+      0.4401
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1228,
+    "z0": -0.18,
+    "z1": 0.012,
+    "zc": -0.082,
+    "sabit": true,
+    "goz": [
+     0.129,
+     0.035,
+     0.1265,
+     0.4,
+     0.27
+    ]
+   }
+  },
+  "Groza": {
+   "ad": "Groza",
+   "no": 9,
+   "tur": "taarruz",
+   "turAd": "Taarruz tüfeği",
+   "hasar": 27,
+   "botHasar": 45,
+   "aralik": 0.14,
+   "sarjor": 30,
+   "yedek": 130,
+   "sacilma": 0.015,
+   "geriTepme": 1.2,
+   "menzil": 280,
+   "dolum": 2.5,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "ates_groza",
+   "cesit": 3,
+   "sesUzak": "uzak_akm",
+   "alev": 1.1,
+   "kalibre": "7.62 mm",
+   "yuvalar": [
+    "namlu",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 0.84,
+    "yatay": 0.31,
+    "geri": 1.3,
+    "surukle": -0.18,
+    "ilk": 1.1
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.065,
+     0.35
+    ],
+    "dipcik": [
+     0,
+     0.06,
+     -0.346
+    ],
+    "kabza": [
+     0,
+     -0.029,
+     0.0655
+    ],
+    "tetik": [
+     0,
+     0.016,
+     0.143
+    ],
+    "gez": 0.186,
+    "sarjorKutu": [
+     [
+      -0.0207,
+      -0.1833,
+      -0.1506
+     ],
+     [
+      0.0193,
+      0.0525,
+      0.0203
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0437,
+      -0.1833,
+      -0.3499
+     ],
+     [
+      0.0422,
+      0.1831,
+      0.3499
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1784,
+    "z0": 0.068,
+    "z1": 0.182,
+    "zc": 0.106,
+    "sabit": true,
+    "goz": [
+     0.183,
+     -0.015,
+     0.183,
+     0.19,
+     0.22
+    ]
+   }
+  },
+  "Kar98": {
+   "ad": "Kar98k",
+   "no": 14,
+   "tur": "keskin",
+   "turAd": "Keskin nişancı tüfeği",
+   "hasar": 84,
+   "botHasar": 84,
+   "aralik": 1.25,
+   "sarjor": 5,
+   "yedek": 40,
+   "sacilma": 0.0046,
+   "geriTepme": 3.5,
+   "menzil": 420,
+   "dolum": 3.4,
+   "atis": "tek",
+   "parca": 1,
+   "fuze": false,
+   "keskin": true,
+   "kurma": 0.5,
+   "dolumSesi": "keskin",
+   "ses": "ates_kar98",
+   "cesit": 2,
+   "sesUzak": "uzak_akm",
+   "alev": 1.42,
+   "kalibre": "7.62 mm",
+   "yuvalar": [
+    "namlu"
+   ],
+   "tepme": {
+    "dikey": 3,
+    "yatay": 0.55,
+    "geri": 2.2,
+    "surukle": 0.1,
+    "ilk": 1
+   },
+   "isabetTavani": 18,
+   "nokta": {
+    "namlu": [
+     0,
+     0.05,
+     0.552
+    ],
+    "dipcik": [
+     0,
+     -0.03,
+     -0.55
+    ],
+    "kabza": [
+     0,
+     -0.004,
+     -0.278
+    ],
+    "tetik": [
+     0,
+     -0.009,
+     -0.209
+    ],
+    "kovan": [
+     0,
+     0.072,
+     -0.135
+    ],
+    "surgu": [
+     -0.03,
+     0.034,
+     -0.18
+    ],
+    "gez": 0.094,
+    "sarjorKutu": [
+     [
+      -0.006,
+      0.066,
+      -0.165
+     ],
+     [
+      0.006,
+      0.078,
+      -0.097
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0327,
+      -0.0911,
+      -0.555
+     ],
+     [
+      0.0331,
+      0.0911,
+      0.555
+     ]
+    ]
+   },
+   "ustenDolum": true,
+   "ray": {
+    "y": 0.0827,
+    "z0": -0.026,
+    "z1": 0.156,
+    "zc": 0.046,
+    "sabit": true,
+    "goz": [
+     0.0915,
+     -0.01,
+     0.0905,
+     0.53,
+     0.3
+    ]
+   }
+  },
+  "M24": {
+   "ad": "M24",
+   "no": 15,
+   "tur": "keskin",
+   "turAd": "Keskin nişancı tüfeği",
+   "hasar": 92,
+   "botHasar": 92,
+   "aralik": 1.05,
+   "sarjor": 5,
+   "yedek": 40,
+   "sacilma": 0.004,
+   "geriTepme": 3.3,
+   "menzil": 460,
+   "dolum": 3,
+   "atis": "tek",
+   "parca": 1,
+   "fuze": false,
+   "keskin": true,
+   "kurma": 0.45,
+   "dolumSesi": "keskin",
+   "ses": "ates_m24",
+   "cesit": 2,
+   "sesUzak": "uzak_akm",
+   "alev": 1.45,
+   "kalibre": "7.62 mm",
+   "yuvalar": [
+    "namlu"
+   ],
+   "tepme": {
+    "dikey": 2.8,
+    "yatay": 0.5,
+    "geri": 2.1,
+    "surukle": -0.1,
+    "ilk": 1
+   },
+   "isabetTavani": 18,
+   "nokta": {
+    "namlu": [
+     0,
+     0.063,
+     0.545
+    ],
+    "dipcik": [
+     0,
+     -0.003,
+     -0.542
+    ],
+    "kabza": [
+     0,
+     -0.004,
+     -0.2865
+    ],
+    "tetik": [
+     0,
+     -0.003,
+     -0.22
+    ],
+    "kovan": [
+     0,
+     0.078,
+     -0.135
+    ],
+    "surgu": [
+     -0.031,
+     0.045,
+     -0.22
+    ],
+    "gez": 0.088,
+    "sarjorKutu": [
+     [
+      -0.006,
+      0.072,
+      -0.165
+     ],
+     [
+      0.006,
+      0.084,
+      -0.097
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0314,
+      -0.0829,
+      -0.545
+     ],
+     [
+      0.03,
+      0.0831,
+      0.5451
+     ]
+    ]
+   },
+   "ustenDolum": true,
+   "ray": {
+    "y": 0.0905,
+    "z0": -0.168,
+    "z1": 0.046,
+    "zc": -0.062,
+    "sabit": false,
+    "goz": [
+     0.085,
+     -0.04,
+     0.0835,
+     0.505,
+     0.2
+    ]
+   }
+  },
+  "AWM": {
+   "ad": "AWM",
+   "no": 10,
+   "tur": "keskin",
+   "turAd": "Keskin nişancı tüfeği",
+   "hasar": 125,
+   "botHasar": 125,
+   "aralik": 1.4,
+   "sarjor": 5,
+   "yedek": 20,
+   "sacilma": 0.0035,
+   "geriTepme": 3.9,
+   "menzil": 550,
+   "dolum": 3.4,
+   "atis": "tek",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0.5,
+   "dolumSesi": "keskin",
+   "ses": "ates_awm",
+   "cesit": 2,
+   "sesUzak": "",
+   "alev": 1.6,
+   "kalibre": ".300 Magnum",
+   "yuvalar": [
+    "namlu",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 3.6,
+    "yatay": 0.6,
+    "geri": 2.5,
+    "surukle": 0.1,
+    "ilk": 1
+   },
+   "isabetTavani": 18,
+   "nokta": {
+    "namlu": [
+     0,
+     0.086,
+     0.6
+    ],
+    "dipcik": [
+     0,
+     0.02,
+     -0.6
+    ],
+    "kabza": [
+     0,
+     0.001,
+     -0.308
+    ],
+    "tetik": [
+     0,
+     0.02,
+     -0.254
+    ],
+    "surgu": [
+     -0.046,
+     0.052,
+     -0.25
+    ],
+    "gez": 0.109,
+    "sarjorKutu": [
+     [
+      -0.0104,
+      -0.0165,
+      -0.2058
+     ],
+     [
+      0.0104,
+      0.0815,
+      -0.1158
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0479,
+      -0.0506,
+      -0.6
+     ],
+     [
+      0.0256,
+      0.1078,
+      0.6
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1078,
+    "z0": -0.285,
+    "z1": -0.045,
+    "zc": -0.165,
+    "sabit": true,
+    "goz": [
+     0.128,
+     -0.26,
+     0.126,
+     -0.05,
+     0.12
+    ]
+   }
+  },
+  "Uzi": {
+   "ad": "Micro Uzi",
+   "no": 12,
+   "tur": "hafif",
+   "turAd": "Hafif makineli",
+   "hasar": 15,
+   "botHasar": 25,
+   "aralik": 0.105,
+   "sarjor": 25,
+   "yedek": 130,
+   "sacilma": 0.023,
+   "geriTepme": 0.7,
+   "menzil": 110,
+   "dolum": 1.7,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tabanca",
+   "ses": "ates_uzi",
+   "cesit": 3,
+   "sesUzak": "",
+   "alev": 0.78,
+   "kalibre": "9 mm",
+   "yuvalar": [
+    "namlu",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 0.38,
+    "yatay": 0.2,
+    "geri": 0.75,
+    "surukle": 0.08,
+    "ilk": 0.9
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.061,
+     0.164
+    ],
+    "dipcik": null,
+    "kabza": [
+     0,
+     -0.035,
+     -0.0245
+    ],
+    "tetik": [
+     0,
+     0.004,
+     0.039
+    ],
+    "gez": 0.12,
+    "sarjorKutu": [
+     [
+      -0.0122,
+      -0.1219,
+      -0.0432
+     ],
+     [
+      0.0124,
+      0.0103,
+      0.0026
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0264,
+      -0.1219,
+      -0.165
+     ],
+     [
+      0.0421,
+      0.1219,
+      0.165
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1129,
+    "z0": -0.096,
+    "z1": 0.086,
+    "zc": -0.012,
+    "sabit": true,
+    "goz": [
+     0.118,
+     -0.125,
+     0.118,
+     0.1,
+     0.26
+    ]
+   }
+  },
+  "UMP": {
+   "ad": "UMP45",
+   "no": 13,
+   "tur": "smg",
+   "turAd": "Hafif makineli",
+   "hasar": 22,
+   "botHasar": 36,
+   "aralik": 0.16,
+   "sarjor": 30,
+   "yedek": 130,
+   "sacilma": 0.0135,
+   "geriTepme": 0.8,
+   "menzil": 180,
+   "dolum": 2.1,
+   "atis": "seri",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "ates_ump",
+   "cesit": 3,
+   "sesUzak": "",
+   "alev": 0.85,
+   "kalibre": ".45 ACP",
+   "yuvalar": [
+    "namlu",
+    "kabza",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 0.52,
+    "yatay": 0.15,
+    "geri": 0.85,
+    "surukle": 0.05,
+    "ilk": 1
+   },
+   "isabetTavani": 90,
+   "nokta": {
+    "namlu": [
+     0,
+     0.078,
+     0.344
+    ],
+    "dipcik": [
+     0,
+     0.045,
+     -0.342
+    ],
+    "kabza": [
+     0,
+     -0.017,
+     -0.0425
+    ],
+    "tetik": [
+     0,
+     0.013,
+     0.011
+    ],
+    "gez": 0.142,
+    "sarjorKutu": [
+     [
+      -0.0164,
+      -0.153,
+      0.0939
+     ],
+     [
+      0.0163,
+      0.0534,
+      0.1834
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0295,
+      -0.153,
+      -0.3449
+     ],
+     [
+      0.0296,
+      0.153,
+      0.345
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1317,
+    "z0": -0.028,
+    "z1": 0.128,
+    "zc": 0.052,
+    "sabit": true,
+    "goz": [
+     0.14,
+     -0.055,
+     0.142,
+     0.285,
+     0.24
+    ]
+   }
+  },
+  "R870": {
+   "ad": "Remington 870",
+   "no": 5,
+   "tur": "pompali",
+   "turAd": "Pompalı tüfek",
+   "hasar": 11,
+   "botHasar": 17,
+   "aralik": 0.95,
+   "sarjor": 5,
+   "yedek": 25,
+   "sacilma": 0.055,
+   "geriTepme": 3.6,
+   "menzil": 55,
+   "dolum": 3.4,
+   "atis": "tek",
+   "parca": 8,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0.3,
+   "dolumSesi": "pompali",
+   "ses": "ates_pompali",
+   "cesit": 2,
+   "sesUzak": "",
+   "alev": 1.5,
+   "kalibre": "12 kalibre",
+   "yuvalar": [],
+   "tepme": {
+    "dikey": 3.2,
+    "yatay": 0.7,
+    "geri": 2.3,
+    "surukle": 0,
+    "ilk": 1
+   },
+   "isabetTavani": 22,
+   "nokta": {
+    "namlu": [
+     0,
+     0.08,
+     0.565
+    ],
+    "dipcik": [
+     0,
+     -0.015,
+     -0.563
+    ],
+    "kabza": [
+     0,
+     0.0285,
+     -0.28
+    ],
+    "tetik": [
+     0,
+     0.026,
+     -0.208
+    ],
+    "kovan": [
+     0,
+     0.024,
+     -0.09
+    ],
+    "gez": 0.104,
+    "sarjorKutu": [
+     [
+      -0.0102,
+      0.0138,
+      -0.106
+     ],
+     [
+      0.0102,
+      0.0342,
+      -0.046
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0207,
+      -0.0879,
+      -0.5633
+     ],
+     [
+      0.0207,
+      0.1,
+      0.569
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.1055,
+    "z0": -0.188,
+    "z1": -0.052,
+    "zc": -0.12,
+    "sabit": false,
+    "goz": [
+     0.1035,
+     -0.05,
+     0.0985,
+     0.557,
+     0.27
+    ]
+   }
+  },
+  "M1911": {
+   "ad": "M1911",
+   "no": 2,
+   "tur": "tabanca",
+   "turAd": "Tabanca",
+   "hasar": 15,
+   "botHasar": 22,
+   "aralik": 0.2,
+   "sarjor": 7,
+   "yedek": 35,
+   "sacilma": 0.02,
+   "geriTepme": 1.7,
+   "menzil": 90,
+   "dolum": 1.8,
+   "atis": "yari",
+   "parca": 1,
+   "fuze": false,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tabanca",
+   "ses": "ates_tabanca",
+   "cesit": 3,
+   "sesUzak": "",
+   "alev": 0.72,
+   "kalibre": ".45 ACP",
+   "yuvalar": [
+    "namlu",
+    "sarjor"
+   ],
+   "tepme": {
+    "dikey": 1.25,
+    "yatay": 0.35,
+    "geri": 1.1,
+    "surukle": 0,
+    "ilk": 1
+   },
+   "isabetTavani": 34,
+   "nokta": {
+    "namlu": [
+     0,
+     0.14,
+     0.12
+    ],
+    "dipcik": null,
+    "kabza": [
+     0,
+     0.06,
+     -0.0825
+    ],
+    "tetik": [
+     0,
+     0.103,
+     -0.009
+    ],
+    "gez": 0.156,
+    "sarjorKutu": [
+     [
+      -0.0086,
+      0,
+      -0.1165
+     ],
+     [
+      0.0086,
+      0.1337,
+      -0.0283
+     ]
+    ],
+    "kutu": [
+     [
+      -0.0132,
+      0,
+      -0.1195
+     ],
+     [
+      0.0132,
+      0.1691,
+      0.1195
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": {
+    "y": 0.168,
+    "z0": -0.052,
+    "z1": 0.074,
+    "zc": 0.012,
+    "sabit": false,
+    "goz": [
+     0.1672,
+     -0.065,
+     0.1662,
+     0.106,
+     0.3
+    ]
+   }
+  },
+  "Fuzeatar": {
+   "ad": "Füzeatar",
+   "no": 16,
+   "tur": "fuze",
+   "turAd": "Güdümlü",
+   "hasar": 130,
+   "botHasar": 130,
+   "aralik": 0.6,
+   "sarjor": 1,
+   "yedek": 0,
+   "sacilma": 0.001,
+   "geriTepme": 2,
+   "menzil": 400,
+   "dolum": 3.5,
+   "atis": "tek",
+   "parca": 1,
+   "fuze": true,
+   "keskin": false,
+   "kurma": 0,
+   "dolumSesi": "tufek",
+   "ses": "fuze_atis",
+   "cesit": 1,
+   "sesUzak": "",
+   "alev": 1,
+   "kalibre": "Füze",
+   "yuvalar": [],
+   "tepme": {
+    "dikey": 2.4,
+    "yatay": 0.3,
+    "geri": 2,
+    "surukle": 0,
+    "ilk": 1
+   },
+   "isabetTavani": 0,
+   "nokta": {
+    "namlu": [
+     0.015,
+     0.112,
+     0.66
+    ],
+    "dipcik": [
+     0.015,
+     0.034,
+     -0.37
+    ],
+    "kabza": [
+     0,
+     -0.038,
+     -0.147
+    ],
+    "tetik": [
+     0,
+     0.012,
+     -0.082
+    ],
+    "gez": 0.16,
+    "kutu": [
+     [
+      -0.046,
+      -0.088,
+      -0.8
+     ],
+     [
+      0.156,
+      0.207,
+      0.655
+     ]
+    ]
+   },
+   "ustenDolum": false,
+   "ray": null
+  }
+ },
+ "eskiAd": {
+  "KSR29": "M24",
+  "M60": "M249",
+  "VZ61": "Uzi"
+ },
+ "uzunlar": [
+  "M416",
+  "AKM",
+  "M16",
+  "AUG",
+  "Groza",
+  "M249",
+  "Uzi",
+  "UMP",
+  "Kar98",
+  "M24",
+  "AWM",
+  "R870"
+ ],
+ "eklentiler": {
+  "susturucu": {
+   "yuva": "namlu",
+   "tepme": 0.95,
+   "dagilma": 1,
+   "sarjor": 1,
+   "dolum": 1
+  },
+  "telafi": {
+   "yuva": "namlu",
+   "tepme": 0.78,
+   "dagilma": 1,
+   "sarjor": 1,
+   "dolum": 1
+  },
+  "alev": {
+   "yuva": "namlu",
+   "tepme": 1,
+   "dagilma": 0.9,
+   "sarjor": 1,
+   "dolum": 1
+  },
+  "dikey": {
+   "yuva": "kabza",
+   "tepme": 0.85,
+   "dagilma": 1,
+   "sarjor": 1,
+   "dolum": 1
+  },
+  "acili": {
+   "yuva": "kabza",
+   "tepme": 1,
+   "dagilma": 0.88,
+   "sarjor": 1,
+   "dolum": 1
+  },
+  "genis": {
+   "yuva": "sarjor",
+   "tepme": 1,
+   "dagilma": 1,
+   "sarjor": 1.3333333333333333,
+   "dolum": 1
+  },
+  "hizli": {
+   "yuva": "sarjor",
+   "tepme": 1,
+   "dagilma": 1,
+   "sarjor": 1,
+   "dolum": 0.7
+  },
+  "dipcik": {
+   "yuva": "dipcik",
+   "tepme": 0.9,
+   "dagilma": 0.9,
+   "sarjor": 1,
+   "dolum": 1
+  }
+ },
+ "durbunler": {
+  "kirmizi": {
+   "h": 0.0382,
+   "a": 0.0328,
+   "b": 0.0409,
+   "r": 0.0125,
+   "d": 0.158,
+   "yz": -0.058
+  },
+  "x3": {
+   "h": 0.0295,
+   "a": -0.0684,
+   "b": 0.0684,
+   "r": 0.014,
+   "d": 0.055,
+   "yz": 0.055
+  },
+  "x4": {
+   "h": 0.03,
+   "a": -0.0816,
+   "b": 0.0801,
+   "r": 0.016,
+   "d": 0.06,
+   "yz": 0.046
+  },
+  "x6": {
+   "h": 0.034,
+   "a": -0.1119,
+   "b": 0.1129,
+   "r": 0.0215,
+   "d": 0.07,
+   "yz": 0.06
+  },
+  "x8": {
+   "h": 0.041,
+   "a": -0.135,
+   "b": 0.135,
+   "r": 0.0245,
+   "d": 0.08,
+   "yz": 0.04
+  },
+  "yan": {
+   "h": 0.066,
+   "a": -0.023,
+   "b": 0.023,
+   "r": 0.0118,
+   "d": 0.085,
+   "egik": 0.7853981633974483
+  }
+ },
+ "durbunSira": [
+  "kirmizi",
+  "x3",
+  "x4",
+  "x6",
+  "x8"
+ ],
+ "isabetParca": [
+  {
+   "kemik": "Head",
+   "uc": "Head",
+   "r": 0.113,
+   "bas": 1,
+   "uz": 0
+  },
+  {
+   "kemik": "Neck",
+   "uc": "Chest",
+   "r": 0.139,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "UpperChest",
+   "uc": "Hips",
+   "r": 0.175,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Chest",
+   "uc": "Hips",
+   "r": 0.17,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Spine",
+   "uc": "Hips",
+   "r": 0.16,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Left_Shoulder",
+   "uc": "Left_UpperArm",
+   "r": 0.098,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Left_UpperArm",
+   "uc": "Left_UpperLeg",
+   "r": 0.087,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Left_UpperArm",
+   "uc": "Left_LowerArm",
+   "r": 0.061,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Left_LowerArm",
+   "uc": "Left_Hand",
+   "r": 0.049,
+   "bas": 0,
+   "uz": 0.11
+  },
+  {
+   "kemik": "Left_UpperLeg",
+   "uc": "Left_LowerLeg",
+   "r": 0.092,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Left_LowerLeg",
+   "uc": "Left_Foot",
+   "r": 0.069,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Left_Foot",
+   "uc": "Left_Toes",
+   "r": 0.055,
+   "bas": 0,
+   "uz": 0.07
+  },
+  {
+   "kemik": "Right_Shoulder",
+   "uc": "Right_UpperArm",
+   "r": 0.098,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Right_UpperArm",
+   "uc": "Right_UpperLeg",
+   "r": 0.087,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Right_UpperArm",
+   "uc": "Right_LowerArm",
+   "r": 0.061,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Right_LowerArm",
+   "uc": "Right_Hand",
+   "r": 0.049,
+   "bas": 0,
+   "uz": 0.11
+  },
+  {
+   "kemik": "Right_UpperLeg",
+   "uc": "Right_LowerLeg",
+   "r": 0.092,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Right_LowerLeg",
+   "uc": "Right_Foot",
+   "r": 0.069,
+   "bas": 0,
+   "uz": 0
+  },
+  {
+   "kemik": "Right_Foot",
+   "uc": "Right_Toes",
+   "r": 0.055,
+   "bas": 0,
+   "uz": 0.07
+  }
+ ],
+ "nisangah": {
+  "demir": {
+   "ad": "Demir nişangâh",
+   "buyutme": 1.2,
+   "kisa": "DN"
+  },
+  "kirmizi": {
+   "ad": "Refleks nişangâh",
+   "buyutme": 1.35,
+   "kisa": "1x"
+  },
+  "yan": {
+   "ad": "Yan nişangâh",
+   "buyutme": 1.25,
+   "kisa": "YN"
+  },
+  "x3": {
+   "ad": "3x dürbün",
+   "buyutme": 3,
+   "kisa": "3x"
+  },
+  "x4": {
+   "ad": "4x dürbün",
+   "buyutme": 4,
+   "kisa": "4x"
+  },
+  "x6": {
+   "ad": "6x dürbün",
+   "buyutme": 6,
+   "kisa": "6x"
+  },
+  "x8": {
+   "ad": "8x dürbün",
+   "buyutme": 8,
+   "kisa": "8x"
+  },
+  "fuze": {
+   "ad": "Füzeatar dürbünü",
+   "buyutme": 3,
+   "kisa": "3x"
+  }
+ },
+ "kurallar": {
+  "kafa": 2.2,
+  "menzilKayip": 0.25,
+  "kaskKes": [
+   0,
+   0.3,
+   0.4,
+   0.55
+  ],
+  "kaskAsinma": 0.6,
+  "zirhPay": 0.5,
+  "yaraliCarpan": 0.6,
+  "keskinAltUst": [
+   50,
+   99
+  ],
+  "bicak": {
+   "hafif": 70,
+   "agir": 105,
+   "menzil": 3.6,
+   "menzilAgir": 3.2,
+   "ara": 0.45,
+   "araAgir": 0.85
+  },
+  "yumruk": {
+   "hasar": 22,
+   "menzil": 2.7,
+   "ara": 0.38
+  },
+  "bomba": {
+   "yaricap": 8,
+   "hasar": 120,
+   "us": 1.2,
+   "fitil": 3.2,
+   "hiz": 17,
+   "yukari": 5,
+   "g": 9.8
+  },
+  "sacilma": {
+   "nisanDurbun": 0.19,
+   "nisan": 0.32,
+   "fpp": 0.85,
+   "hareket": 1.4,
+   "comelik": 0.7,
+   "havada": 2.5,
+   "ilkMermiEsik": 0.06,
+   "ilkMermi": 0.22,
+   "normal": 0.6
+  },
+  "ses": {
+   "susturucu": 32,
+   "normal": 150
+  }
+ },
+ "fuze": {
+  "hiz": 90,
+  "don": 1.9,
+  "omur": 6.2,
+  "menzil": 400,
+  "kilit": 1.2,
+  "R": 7,
+  "en": 10,
+  "koni": 0.16,
+  "koniD": 0.11
+ },
+ "bicakVurus": {
+  "sag": {
+   "T": 0.5,
+   "an": 0.3,
+   "erim": 2.3
+  },
+  "sol": {
+   "T": 0.5,
+   "an": 0.3,
+   "erim": 2.3
+  },
+  "agir": {
+   "T": 0.98,
+   "an": 0.37,
+   "erim": 2,
+   "ag": 1
+  },
+  "cek": {
+   "T": 0.62
+  },
+  "bak": {
+   "T": 3.4
+  }
+ },
+ "bicakKlip": {
+  "sag": "Knife_Attack",
+  "sol": "Knife_Slash_L",
+  "agir": "Knife_Stab"
+ },
+ "sunucu": {
+  "SIL": {
+   "M416": [
+    24,
+    0.15,
+    330,
+    1
+   ],
+   "AKM": [
+    28,
+    0.175,
+    300,
+    1
+   ],
+   "M1911": [
+    15,
+    0.2,
+    90,
+    1
+   ],
+   "M16": [
+    26,
+    0.16,
+    370,
+    1
+   ],
+   "M249": [
+    24,
+    0.132,
+    350,
+    1
+   ],
+   "Uzi": [
+    15,
+    0.105,
+    110,
+    1
+   ],
+   "UMP": [
+    22,
+    0.16,
+    180,
+    1
+   ],
+   "Kar98": [
+    84,
+    1.25,
+    420,
+    1
+   ],
+   "M24": [
+    92,
+    1.05,
+    460,
+    1
+   ],
+   "R870": [
+    11,
+    0.95,
+    55,
+    8
+   ],
+   "AUG": [
+    25,
+    0.148,
+    340,
+    1
+   ],
+   "Groza": [
+    27,
+    0.14,
+    280,
+    1
+   ],
+   "AWM": [
+    125,
+    1.4,
+    550,
+    1
+   ]
+  },
+  "SIL_ARAC": {
+   "M416": 40,
+   "M16": 43,
+   "AUG": 42,
+   "M249": 41,
+   "AKM": 47,
+   "Groza": 45,
+   "Uzi": 25,
+   "UMP": 36,
+   "R870": 17,
+   "M1911": 22
+  },
+  "SRJ": {
+   "M416": 90,
+   "AKM": 90,
+   "M1911": 34,
+   "M16": 90,
+   "M249": 260,
+   "Uzi": 90,
+   "UMP": 90,
+   "Kar98": 18,
+   "M24": 18,
+   "R870": 22,
+   "AUG": 90,
+   "Groza": 90,
+   "AWM": 18
+  },
+  "IYI": {
+   "med": [
+    4,
+    60,
+    100
+   ],
+   "bandaj": [
+    2.5,
+    15,
+    80
+   ],
+   "enerji": [
+    3,
+    0,
+    100
+   ]
+  },
+  "KASK": [
+   0,
+   0.3,
+   0.4,
+   0.55
+  ],
+  "SIS": {
+   "ac": 2.2,
+   "sure": 8.6,
+   "r": 4.4
+  }
+ },
+ "farklar": []
+}

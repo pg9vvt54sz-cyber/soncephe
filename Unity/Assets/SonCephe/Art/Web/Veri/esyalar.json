@@ -1,0 +1,277 @@
+{
+ "aciklama": "Kaynak: canta.js, enerji.js, malzeme52.js, otoal.js, sis.js, bombaat.js, sunucu/mac.js.",
+ "esyalar": {
+  "bandaj": {
+   "ad": "Sargı bezi",
+   "agirlik": 2,
+   "gorsel": "diger_Bandaj",
+   "aciklama": "2,5 sn · +15 can, en çok 80 cana kadar"
+  },
+  "med": {
+   "ad": "İlk yardım çantası",
+   "agirlik": 10,
+   "gorsel": "diger_Ilkyardim_Kutu",
+   "aciklama": "4 sn · +60 can"
+  },
+  "enerji": {
+   "ad": "Enerji içeceği",
+   "agirlik": 4,
+   "gorsel": "diger_Enerji_Icecegi",
+   "aciklama": "3 sn · enerji barını doldurur: 100 sn boyunca can yavaşça dolar, hız artar"
+  },
+  "nade": {
+   "ad": "El bombası",
+   "agirlik": 12,
+   "gorsel": "bomba_ElBombasi",
+   "aciklama": "Bomba butonuyla atılır"
+  },
+  "sis": {
+   "ad": "Sis bombası",
+   "agirlik": 8,
+   "gorsel": "bomba_Sis",
+   "aciklama": "7 sn görüşü kapatan sis perdesi"
+  },
+  "susturucu": {
+   "ad": "Susturucu",
+   "agirlik": 8,
+   "gorsel": "ek_susturucu",
+   "aciklama": "Atış yeri haritada görünmez, ses kısılır"
+  },
+  "telafi": {
+   "ad": "Kompansatör",
+   "agirlik": 8,
+   "gorsel": "ek_telafi",
+   "aciklama": "Geri tepme −%22"
+  },
+  "alev": {
+   "ad": "Alev gizleyen",
+   "agirlik": 6,
+   "gorsel": "ek_alev",
+   "aciklama": "Namlu alevi küçülür, dağılma −%10"
+  },
+  "dikey": {
+   "ad": "Dikey kabza",
+   "agirlik": 6,
+   "gorsel": "ek_dikey",
+   "aciklama": "Geri tepme −%15"
+  },
+  "acili": {
+   "ad": "Açılı kabza",
+   "agirlik": 6,
+   "gorsel": "ek_acili",
+   "aciklama": "Dağılma −%12"
+  },
+  "genis": {
+   "ad": "Genişletilmiş şarjör",
+   "agirlik": 8,
+   "gorsel": "ek_genis",
+   "aciklama": "Şarjör +%33 mermi"
+  },
+  "hizli": {
+   "ad": "Hızlı şarjör",
+   "agirlik": 7,
+   "gorsel": "ek_hizli",
+   "aciklama": "Değiştirme süresi −%30"
+  },
+  "dipcik": {
+   "ad": "Taktik dipçik",
+   "agirlik": 8,
+   "gorsel": "ek_dipcik",
+   "aciklama": "Geri tepme −%10, dağılma −%10"
+  },
+  "x3": {
+   "ad": "3x dürbün",
+   "agirlik": 6,
+   "gorsel": "ek_x3",
+   "aciklama": ""
+  },
+  "x4": {
+   "ad": "4x dürbün",
+   "agirlik": 7,
+   "gorsel": "ek_x4",
+   "aciklama": ""
+  },
+  "x6": {
+   "ad": "6x dürbün",
+   "agirlik": 8,
+   "gorsel": "ek_x6",
+   "aciklama": ""
+  },
+  "x8": {
+   "ad": "8x dürbün",
+   "agirlik": 9,
+   "gorsel": "ek_x8",
+   "aciklama": ""
+  },
+  "kirmizi": {
+   "ad": "Refleks nişangâh",
+   "agirlik": 4,
+   "gorsel": "ek_kirmizi",
+   "aciklama": ""
+  },
+  "yan": {
+   "ad": "Yan nişangâh",
+   "agirlik": 4,
+   "gorsel": "ek_yan",
+   "aciklama": "Ana dürbünle birlikte takılır"
+  }
+ },
+ "iyilestirme": {
+  "med": {
+   "sure": 4,
+   "can": 60,
+   "tavan": 100
+  },
+  "bandaj": {
+   "sure": 2.5,
+   "can": 15,
+   "tavan": 80
+  },
+  "enerji": {
+   "sure": 3,
+   "can": 0,
+   "tavan": 100
+  }
+ },
+ "enerji": {
+  "azal": 1,
+  "kademe": [
+   {
+    "en": 1,
+    "can": 0.25,
+    "hiz": 1
+   },
+   {
+    "en": 20,
+    "can": 0.4,
+    "hiz": 1.03
+   },
+   {
+    "en": 60,
+    "can": 0.55,
+    "hiz": 1.06
+   },
+   {
+    "en": 90,
+    "can": 0.7,
+    "hiz": 1.06
+   }
+  ]
+ },
+ "kapasite": {
+  "": 150,
+  "kucuk_col": 250,
+  "kucuk_siyah": 250,
+  "buyuk_col": 350,
+  "buyuk_siyah": 350,
+  "firavun1": 250,
+  "firavun2": 300,
+  "firavun3": 350,
+  "ayi1": 250,
+  "ayi2": 300,
+  "ayi3": 350
+ },
+ "kendiliginden": {
+  "bandaj": 3
+ },
+ "toplamaSiniri": {
+  "med": 3,
+  "enerji": 3,
+  "nade": 2,
+  "sis": 2,
+  "bandaj": 3
+ },
+ "elleTavan": 99,
+ "mermiAgirlik": {
+  "R870": 0.5,
+  "AWM": 0.5,
+  "Fuzeatar": 2,
+  "diger": 0.12
+ },
+ "kalibre": {
+  "5.56 mm": {
+   "kart": "556",
+   "renk": "#4fc85e"
+  },
+  "7.62 mm": {
+   "kart": "762",
+   "renk": "#a8683a"
+  },
+  ".300 Magnum": {
+   "kart": "300",
+   "renk": "#e2402f"
+  },
+  "9 mm": {
+   "kart": "9",
+   "renk": "#f3c431"
+  },
+  ".45 ACP": {
+   "kart": "45",
+   "renk": "#58a6f2"
+  },
+  "12 kalibre": {
+   "kart": "12",
+   "renk": "#ff9440"
+  },
+  "Füze": {
+   "kart": "fuze",
+   "renk": "#e8703a"
+  }
+ },
+ "kask": [
+  {
+   "seviye": 0,
+   "kes": 0,
+   "dayaniklilik": 0
+  },
+  {
+   "seviye": 1,
+   "kes": 0.3,
+   "dayaniklilik": 100
+  },
+  {
+   "seviye": 2,
+   "kes": 0.4,
+   "dayaniklilik": 100
+  },
+  {
+   "seviye": 3,
+   "kes": 0.55,
+   "dayaniklilik": 100
+  }
+ ],
+ "yelek": {
+  "2": 50,
+  "3": 100,
+  "pay": 0.5
+ },
+ "baslangic": {
+  "med": 1,
+  "bandaj": 3,
+  "enerji": 1,
+  "nade": 2,
+  "sis": 1
+ },
+ "sis": {
+  "ac": 2.2,
+  "yay": 1.3,
+  "dur": 7,
+  "sol": 4.5,
+  "r": 4.4
+ },
+ "sisSunucu": {
+  "ac": 2.2,
+  "sure": 8.6,
+  "r": 4.4
+ },
+ "bomba": {
+  "yaricap": 8,
+  "hasar": 120,
+  "us": 1.2,
+  "fitil": 3.2,
+  "hiz": 17,
+  "yukari": 5,
+  "g": 9.8
+ },
+ "farklar": []
+}
