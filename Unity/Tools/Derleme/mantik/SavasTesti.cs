@@ -39,7 +39,7 @@ static class SavasTesti
     static int Main(string[] a)
     {
         var w = O(SCJson.Parse(File.ReadAllText(a[0]))); SilahVeri.Kur(File.ReadAllText(Path.Combine(a[1], "silahlar.json"))); EsyaVeri.Kur(File.ReadAllText(Path.Combine(a[1], "esyalar.json")), File.ReadAllText(Path.Combine(a[1], "esya_yer.json")));
-        Yagma(w); Isabet(w); Bomba(w); Tepme(w); Canta(w); Atis(w); Diger(w); Efektler(w, a[1]); Kurallar();
+        TutusVeri.Kur(File.ReadAllText(Path.Combine(a[1], "tutus.json"))); Yagma(w); Dolum(w); Isabet(w); Bomba(w); Tepme(w); Canta(w); Atis(w); Diger(w); Efektler(w, a[1]); Kurallar();
         Console.WriteLine(s_Kotu == 0 ? "SAVAŞ: hepsi geçti" : "SAVAŞ: " + s_Kotu + " bölüm KALDI"); return s_Kotu == 0 ? 0 : 1;
     }
 
@@ -161,6 +161,16 @@ static class SavasTesti
         foreach (var o in L(w["poligon"])) { var q = L(o); G.Kare(1.0 / 60); n++; bool v = G.Isin(P(q[0]), P(q[1]), 400f, out var r); var s = q[2] == null ? null : L(q[2]); double f = v != (s != null) ? 9 : 0; if (v && s != null) { var c = G.Vuruldu(r, new Vector3(-4f, 0f, 41f)); f = Math.Max(Math.Abs(r.t - D(s[0])), G.Hedefler.IndexOf(r.h) != (int)D(s[1]) || c.puan != (int)D(s[2]) || c.tam != (D(s[3]) == 1) || G.Son != (string)s[4] ? 9 : 0); if (f > en) yer = "#" + n + " " + G.Son + " ≠ " + s[4]; } else if (f > en) yer = "#" + n + " " + v; en = Math.Max(en, f); }
         Sonuc("poligon", n, en, .002, yer);
         n = 0; en = 0; var M = Poligon.Masalar(); var W = L(w["masa"]); if (M.Count != W.Count) en = 9; for (int k = 0; k < Math.Min(M.Count, W.Count); k++) { var q = L(W[k]); n++; if (M[k].tur != (string)q[0]) en = 9; en = Math.Max(en, (M[k].yer - new Vector3(-(float)D(q[1]), (float)D(q[2]), (float)D(q[3]))).magnitude); } Sonuc("eğitim masaları", n, en, 1e-4);
+    }
+
+    static void Dolum(Dictionary<string, object> w)
+    {
+        int n = 0; double en = 0; string yer = ""; foreach (var o in L(w["dolum"]))
+        {
+            var q = L(o); var g = SilahVeri.Bul((string)q[0]); if (g == null) continue; n++; float t = (float)D(q[1]); var e = DolumEgrisi.Al(g, t); double f = Math.Max(Math.Abs(e.a - D(q[2])), Math.Max(Math.Abs(e.d - D(q[3])), Math.Abs(e.k - D(q[4])))); if (e.gor != (D(q[5]) == 1) || e.tak != (D(q[6]) == 1) || e.fisek != (D(q[7]) == 1)) f = 9;
+            f = Math.Max(f, (DolumEgrisi.Cekme(g, e.d) - P(q[8])).magnitude); bool z = DolumEgrisi.Surgu(g, t, out var v); if (z != (q[9] != null)) f = Math.Max(f, z && v.magnitude < 1e-3 || !z && P(q[9]).magnitude < 1e-3 ? 0 : 9); else if (z) f = Math.Max(f, (v - P(q[9])).magnitude); if (f > en) { en = f; yer = q[0] + " t " + t; }
+        }
+        Sonuc("şarjör değiştirme ve sürgü eğrileri", n, en, .002, yer);
     }
 
     static void Ist(string ad, bool iyi) => Sonuc(ad, 1, iyi ? 0 : 1, 0, "beklenen olmadı");
