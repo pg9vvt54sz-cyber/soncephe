@@ -22,6 +22,8 @@ namespace SonCephe.Web.Arac
         public Transform NamluMil { get; private set; }
         public Transform NamluUcu { get; private set; }
         public Transform Direksiyon { get; private set; }
+        /// <summary>Çevrilen direksiyon simidi, motosikletin gidonu ve yatan gövde (binenin elleri ve turbo izi bunlara bağlanır).</summary>
+        public Transform Simit => _simit; public Transform Gidon => _gidon; public Transform Yatma => _yatma; public bool Yakin => _uzak == 0; public bool Uzak => _uzak >= 2;
         /// <summary>Oturma noktaları (Kasa altında, koltuk sırasıyla).</summary>
         public Transform[] Koltuk { get; private set; } = new Transform[0];
 

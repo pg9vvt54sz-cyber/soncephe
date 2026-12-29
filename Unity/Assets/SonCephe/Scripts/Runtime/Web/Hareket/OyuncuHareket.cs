@@ -21,7 +21,9 @@ namespace SonCephe.Web.Hareket
         public KontrolBaglam baglam = new KontrolBaglam { oyunda = true, durbun = "demir", fovOran = 1, buyutmeOran = 1, aracDuyar = 1 };
         public ElHali el; public SilahSinifi sinif; public bool iyilesiyor, bombaAtiyor, silahHazir, kilitli; public double enerji;
         /// <summary>Bu karede mermi çıktı: üst gövde teper (silah kolu true yapar, kare sonunda sıfırlanır).</summary>
-        public bool atisOldu;
+        public bool atisOldu; /// <summary>Araçtaki yolcu elinde silahla oturuyor: üst gövde yaya gibi nişan alır, bacakları Surus kolu oturtur.</summary>
+        public bool aracSilahli; /// <summary>Bu karenin çubuk ve klavye girdisi (araç sürüşü okur).</summary>
+        public OyuncuGirdi Girdi { get; private set; }
 
         public event Action<string, float> Ses; public event Action<float> Hasar; /// <summary>Ayak basışı: yer, hız (m/sn).</summary>
         public event Action<Vector3, float> Ayak; public event Action<string> Ileti; CharacterController _cc; double _t; bool _kuruldu;
@@ -50,9 +52,9 @@ namespace SonCephe.Web.Hareket
         {
             if (!_kuruldu) Kur(); _t += dt; var p = Govde; baglam.havada = Mantik.hal == HareketHali.Hava; baglam.yaya = !baglam.aracta && !baglam.havada; baglam.silahElde = el == ElHali.Silah && !p.suda; Kontrol.b = baglam;
             Dokunmatik.Kare(); Vector2 tus = Dokunmatik.Klavye(Kontrol, out bool sh); jiroskop.Kare(Kontrol.ayar.gyroMode != "kapali", Kontrol.JiroAcik, dt, Kontrol);
-            var g = new OyuncuGirdi { silahli = el == ElHali.Silah, bos = el != ElHali.Silah, iyi = iyilesiyor, bombaAt = bombaAtiyor, silahHazir = silahHazir, enerji = enerji, kilitli = kilitli }; Kontrol.Kare(dt, _t, tus.x, tus.y, sh, ref g);
+            var g = new OyuncuGirdi { silahli = el == ElHali.Silah, bos = el != ElHali.Silah, iyi = iyilesiyor, bombaAt = bombaAtiyor, silahHazir = silahHazir, enerji = enerji, kilitli = kilitli }; Kontrol.Kare(dt, _t, tus.x, tus.y, sh, ref g); Girdi = g;
             if (!baglam.aracta && p.yasiyor) { Mantik.Kare(dt, _t, g); Yaz(); }
-            var d = HareketDurumu.Yerel(Mantik); if (baglam.aracta) d.hal = GovdeHali.Arac; d.el = el; d.sinif = sinif; d.nisan = Kontrol.Nisan || el == ElHali.Silah && (g.ates || silahHazir); d.ads = Kontrol.Nisan; d.atis = atisOldu; Durum = d;
+            var d = HareketDurumu.Yerel(Mantik); if (baglam.aracta && !aracSilahli) d.hal = GovdeHali.Arac; d.el = el; d.sinif = sinif; d.nisan = Kontrol.Nisan || el == ElHali.Silah && (g.ates || silahHazir); d.ads = Kontrol.Nisan; d.atis = atisOldu; Durum = d;
             if (animator != null) animator.Kare(d, dt);
         }
         internal void KareSonu(float dt) { if (!_kuruldu) return; if (kamera != null) kamera.Kare(this, dt); atisOldu = false; Kontrol.KareSonu(); }
