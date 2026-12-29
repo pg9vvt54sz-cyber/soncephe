@@ -49,6 +49,8 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla), sonra iOS derlemesi.
 Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, asker sözlerinin ayrı öğesi.
 
+Android ön denetimi (29.12.2026, `c8a2f43`): C# 70/70, .meta 3351/0 sorun, kaynak denetimi 0 sorun, Windows yol/ad denetimi temiz.
+
 ## Hatalar
 | Hata | Durum |
 |---|---|
@@ -87,7 +89,7 @@ Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü min
 |---|---|---|
 | Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
 | iPhone paketi | İmza dosyaları yok | Apple Developer üyeliği |
-| GitHub Actions ile APK ve imzasız IPA | İş akışı yazıldı (`unity-paket.yml`, yalnız elle), hiç çalıştırılmadı; Unity lisans yolu seçilmedi (`GITHUB_DERLEME.md`) | Kullanıcının lisans kararı ve dosyanın `main` dalına konması için onayı |
+| İmzasız iPhone IPA | Android yolu seçildi: Unity Cloud. iOS için Cloud'dan Xcode projesi alınabildiği doğrulanmadı (`GITHUB_DERLEME.md`) | Kullanıcı Unity Cloud'da iOS ayarının imza dosyasız kaydedilip kaydedilmediğine bakar |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |
 | LiveKit ses (yakın ve herkes kanalı) | Resmî SDK 2.2.0'ın büyük kitaplıkları depoya konmadı (`LIVEKIT.md`: liste, boyut, özet). Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
 | Unity istemcisinin yayın sunucusu adresi | Bilerek boş; yalnız geliştirme adresi var. Paket bu hâliyle canlı sunucuya bağlanmaz | Test sunucusunun kurulması (`Unity/TestSunucusu/BENIOKU.md`, kullanıcı onayıyla) |

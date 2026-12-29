@@ -22,7 +22,7 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 
 ## Derleme: resmî Unity Build Automation
 - Paketler yalnız Unity Build Automation ile derlenir.
-- Kullanıcı 29.12.2026'da elle başlatılan bir GitHub Actions derlemesi (`unity-paket.yml`) hazırlanmasını istedi; lisans yolu seçilmedi, çalıştırılmadı. Ayrıntı: `Unity/Belgeler/GITHUB_DERLEME.md`.
+- Kullanıcı 29.12.2026'da elle başlatılan bir GitHub Actions derlemesi (`unity-paket.yml`) hazırlanmasını istedi; kilitli durur, çalıştırılmadı. Sonra Unity Cloud yolunu seçti: Android orada derlenir, iOS için Cloud'dan Xcode projesi alıp GitHub Mac'inde imzasız IPA yapma yolu araştırılıyor. Ayrıntı: `Unity/Belgeler/GITHUB_DERLEME.md`.
 - `UNITY_EMAIL` ve `UNITY_PASSWORD` kullanılmaz. GitHub Actions üzerinden üçüncü taraf Unity lisanslama yöntemi kullanılmaz.
 
 | Ayar | Değer |
