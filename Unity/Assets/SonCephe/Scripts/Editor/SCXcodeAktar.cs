@@ -9,7 +9,7 @@ using Debug = UnityEngine.Debug;
 namespace SonCephe.EditorTools
 {
     /// <summary>
-    /// Xcode projesini imzalamadan önce yapıya ekler; imzasız IPA'yı ondan GitHub'ın Mac makinesi üretir (unity-xcode-ipa.yml).
+    /// Xcode projesini imzalamadan önce yapıya ekler; GitHub'daki işi başlatır, imzasız IPA'yı onun Mac makinesi üretir (unity-xcode-ipa.yml).
     /// Unity Build Automation → YALNIZ iOS yapılandırması → Advanced Settings → "Post-export method": SonCephe.EditorTools.SCXcodeAktar.PostExport
     /// Unity bu yöntemi proje üretildikten sonra, Xcode başlamadan önce çağırır. Android yapılandırması çağırmaz; çağırsa da iş yapmaz.
     /// </summary>
@@ -29,7 +29,7 @@ namespace SonCephe.EditorTools
 
             // Ücretsiz Apple hesabının profiliyle imzalama başarısız olacağı için Xcode aşaması başlatılmaz: Mac dakikası boşa gitmez.
             if (Environment.GetEnvironmentVariable("SC_IMZALA") != "1")
-                throw new Exception("[SonCephe] XCODE PROJESİ YÜKLENDİ. Yapı bilerek burada durduruldu; kırmızı görünmesi beklenen sonuçtur. Sıradaki adım: GitHub → Xcode projesinden IPA.");
+                throw new Exception("[SonCephe] XCODE PROJESİ YÜKLENDİ. Yapı bilerek burada durduruldu; kırmızı görünmesi beklenen sonuçtur. Sıradaki adım yukarıda yazıyor.");
         }
 
         static int Calistir(string betik, string klasor, out string cikti)

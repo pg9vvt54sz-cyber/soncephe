@@ -44,7 +44,7 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 | Çevrim dışı Eğitim | Var | Doğuş, hareket, araç/hedef/masa yerleri motorsuz sınandı (27/27); açılış hatasında Türkçe hata ekranı var |
 
 ## Sıradaki işlem
-1. iOS #2 imzada durdu (profil "Xcode managed"). Yeni yol yazıldı: `GITHUB_DERLEME.md` → "GEÇERLİ YOL". `unity-xcode-ipa.yml` izinle `main`e kondu. Bekleyen: kullanıcının Mac kotası denetimi (iOS #2: 12 dk 5 sn), Unity hizmet hesabı anahtarı ve iOS alanları, sonra iOS #3. Android'in yeni içerikle derlenmesi de kullanıcıda. Sonuç gelince düzelt.
+1. iOS #2 imzada durdu (profil "Xcode managed"). Yeni yol yazıldı: `GITHUB_DERLEME.md` → "GEÇERLİ YOL". `unity-xcode-ipa.yml` izinle `main`e kondu. Bekleyen: kullanıcının Mac kotası denetimi (iOS #2: 12 dk 5 sn), Unity hizmet hesabı anahtarı, GitHub anahtarı, `SC_ZIP_PAROLA` ve iOS alanları, sonra iOS #3 (IPA işi kendiliğinden başlar). Android'in yeni içerikle derlenmesi de kullanıcıda. Sonuç gelince düzelt.
 2. Paket çıkarsa telefonda: açılış, giriş ekranı, çevrim dışı Eğitim (yürü, koş, zıpla, çömel, sürün, silah, 1. şahıs, araç), çık ve yeniden gir. Hata olursa "HATA n" düğmesi → PAYLAŞ.
 3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla).
 Kalan küçük işler (ilk Unity görüntüsü görüldükten sonra; görmeden gölgelendirici değiştirilmez): Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, asker sözlerinin ayrı öğesi.

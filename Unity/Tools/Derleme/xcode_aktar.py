@@ -2,13 +2,19 @@
 """Unity'nin ürettiği Xcode projesini imzalamadan önce Unity Build Automation'ın resmî Artifact API'siyle yapıya ekler.
 
   xcode_aktar.py deneme          derlemeden önce: anahtar, yetki ve yükleme küçük bir dosyayla denenir (boşa dakika harcanmasın)
-  xcode_aktar.py yukle KLASÖR    Xcode projesi ZIP yapılır, yüklenir, indirme bağlantısı günlüğe yazılır
-  xcode_aktar.py indir DOSYA     GitHub Mac'inde: ZIP bağlantıdan (SC_BAGLANTI) ya da anahtarla (SC_YAPI_NO + SC_HEDEF) iner
+  xcode_aktar.py yukle KLASÖR    Xcode projesi ZIP yapılır, yüklenir, GitHub'daki IPA işi başlatılır
+  xcode_aktar.py coz             GitHub'da: şifreli denemeyi çözer (parola iki yerde aynı mı)
+  xcode_aktar.py indir DOSYA     GitHub Mac'inde: ZIP şifreli bağlantıdan (SC_SIFRELI), düz bağlantıdan (SC_BAGLANTI) ya da anahtarla
+                                 (SC_YAPI_NO + SC_HEDEF) iner
 
-Anahtar DEPOYA YAZILMAZ: SC_UNITY_KEY_ID ve SC_UNITY_KEY_SECRET ortam değişkenlerinden okunur (Unity hizmet hesabı, "Automation User").
+Gizli değerler DEPOYA ve GÜNLÜĞE YAZILMAZ; Unity Build Automation'ın iOS yapılandırmasındaki ortam değişkenlerinden okunur:
+  SC_UNITY_KEY_ID, SC_UNITY_KEY_SECRET   Unity hizmet hesabı ("Automation User")
+  SC_GITHUB_TOKEN                        yalnız bu depoda, yalnız "Actions: Read and write" yetkili GitHub anahtarı
+  SC_ZIP_PAROLA                          bağlantıyı şifreler; aynısı GitHub'da SC_ZIP_PAROLA adlı gizli değerdir
+Son ikisi yoksa iş elle başlatılır ve bağlantı Unity günlüğüne yazılır.
 PROJECT_GUID, TARGET_ID, UCB_BUILD_NUMBER değerlerini Unity Build Automation verir. Belge: Unity/Belgeler/GITHUB_DERLEME.md
 """
-import hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
+import hashlib, json, os, re, secrets, shutil, subprocess, sys, tempfile, time
 from urllib.parse import quote, urlparse
 
 API = os.environ.get('SC_API', 'https://build-automation.services.api.unity.com/v2').rstrip('/')
@@ -18,6 +24,8 @@ DURGUN = int(os.environ.get('SC_DURGUN', 120))   # bu kadar saniye veri akmazsa 
 SINIR = 5 * 1000 ** 3          # hizmetin dosya sınırı
 AD, DOSYA = 'xcode_projesi', 'SonCephe_Xcode.zip'
 TUS = 'Tus-Resumable: 1.0.0'
+GITHUB = os.environ.get('SC_GITHUB_API', 'https://api.github.com').rstrip('/') + '/repos/pg9vvt54sz-cyber/soncephe/actions'
+IS_AKISI, DAL = 'unity-xcode-ipa.yml', 'unity-migration'   # iş bu daldaki dosyayla çalışır
 
 
 class Hata(Exception):
@@ -151,7 +159,86 @@ def baglanti(kok, ad):
     return None, None
 
 
+def otomatik():
+    """GitHub işi kendiliğinden başlatılacak mı? Yarım ayar sessizce elle kullanıma düşmez."""
+    if not os.environ.get('SC_GITHUB_TOKEN', '').strip() and not os.environ.get('SC_ZIP_PAROLA', '').strip():
+        return False
+    ortam('SC_GITHUB_TOKEN')
+    if len(ortam('SC_ZIP_PAROLA')) < 16:
+        raise Hata('SC_ZIP_PAROLA en az 16 karakter olmalı.')
+    return True
+
+
+def openssl(veri, coz=False):
+    # parola komut satırında değil ortamda durur
+    r = subprocess.run(['openssl', 'enc', '-aes-256-cbc', '-md', 'sha256', '-pbkdf2', '-iter', '200000', '-base64', '-A', '-pass', 'env:SC_P'] + (['-d'] if coz else ['-salt']),
+                       input=veri, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=dict(os.environ, SC_P=ortam('SC_ZIP_PAROLA')))
+    return r.stdout if r.returncode == 0 else None
+
+
+def sifrele(bilgi):
+    s = openssl(json.dumps(bilgi).encode())
+    if not s:
+        raise Hata('Bağlantı şifrelenemedi (openssl).')
+    return s.decode().strip()
+
+
+def coz(metin):
+    try:
+        b = json.loads(openssl(''.join(metin.split()).encode(), True) or b'')
+    except ValueError:
+        b = None
+    if not isinstance(b, dict):
+        raise Hata('Şifre çözülemedi: SC_ZIP_PAROLA Unity Cloud ile GitHub\'da aynı değil.')
+    return b
+
+
+def github(yontem, yol, govde=None):
+    b = ['Authorization: Bearer ' + ortam('SC_GITHUB_TOKEN'), 'Accept: application/vnd.github+json', 'X-GitHub-Api-Version: 2022-11-28', 'User-Agent: unity-derleme']
+    for i in range(4):
+        s = curl(yontem, GITHUB + yol, b, None if govde is None else json.dumps(govde).encode(), kimlik=False, sure=60)
+        if s[0] and s[0] < 500 and s[0] != 429:
+            break
+        time.sleep(BEKLE * (i + 1))
+    if s[0] not in (200, 204):
+        ek = {401: 'GitHub anahtarı geçersiz ya da süresi dolmuş', 403: 'GitHub anahtarında "Actions: Read and write" yetkisi yok',
+              404: 'GitHub anahtarı bu depoyu görmüyor', 422: 'iş akışı bu girdileri kabul etmedi'}.get(s[0], 'GitHub yanıt vermedi')
+        raise Hata('%s (HTTP %d).' % (ek, s[0]))
+    return json.loads(s[2]) if s[2].strip() else {}
+
+
+def tetikle(bilgi, sinama):
+    """GitHub işini başlatır, çalışmanın kimliğini ve sayfasını döndürür."""
+    etiket = '%s #%s · %s' % (ortam('TARGET_ID'), ortam('UCB_BUILD_NUMBER'), secrets.token_hex(4))
+    y = github('POST', '/workflows/' + IS_AKISI + '/dispatches', {'ref': DAL, 'return_run_details': True,
+               'inputs': {'sifreli': sifrele(bilgi), 'sinama': 'true' if sinama else 'false', 'etiket': etiket}})
+    if y.get('workflow_run_id'):
+        return y['workflow_run_id'], y.get('html_url')
+    for _ in range(6):   # kimlik dönmediyse çalışma adındaki etiketle bulunur
+        time.sleep(BEKLE)
+        for c in github('GET', '/workflows/' + IS_AKISI + '/runs?event=workflow_dispatch&per_page=10').get('workflow_runs') or []:
+            if etiket in (c.get('display_title') or ''):
+                return c['id'], c.get('html_url')
+    return None, None
+
+
+def github_dene():
+    kimlik, sayfa = tetikle({'sinama': True}, True)
+    yaz('GitHub denemesi başlatıldı.', sayfa or '')
+    son = time.time() + 24 * BEKLE
+    while kimlik and time.time() < son:
+        time.sleep(BEKLE)
+        c = github('GET', '/runs/%s' % kimlik)
+        if c.get('status') == 'completed':
+            if c.get('conclusion') != 'success':
+                raise Hata('GitHub denemesi başarısız; büyük olasılıkla SC_ZIP_PAROLA GitHub\'da yok ya da farklı. Ayrıntı: %s' % sayfa)
+            yaz('GitHub otomatik başlatma çalışıyor.')
+            return
+    yaz('UYARI: GitHub denemesinin sonucu zamanında gelmedi; derleme sürüyor.')
+
+
 def deneme():
+    oto = otomatik()
     org, kok = yapi_yolu()
     yaz('Anahtar kabul edildi.')
     d, _, m = curl('GET', API + '/orgs/%s/free-tier-status' % quote(org), sure=60)
@@ -163,6 +250,10 @@ def deneme():
         with open(y, 'w') as f:
             f.write('Yükleme denemesi\n')
         yukle(kok, 'yukleme_denemesi', 'deneme.txt', y)
+    if oto:
+        github_dene()
+    else:
+        yaz('GitHub otomatik başlatma kapalı (SC_GITHUB_TOKEN ve SC_ZIP_PAROLA boş).')
     yaz('Ek dosya yükleme çalışıyor; Unity derlemesi başlayabilir.')
 
 
@@ -183,18 +274,27 @@ def gonder(klasor):
     finally:
         shutil.rmtree(gecici, ignore_errors=True)
     yaz('Yapı no:', ortam('UCB_BUILD_NUMBER'), '| yapılandırma kimliği:', ortam('TARGET_ID'), '| proje kimliği:', ortam('PROJECT_GUID'))
-    try:
-        b, _ = baglanti(kok, AD)
-    except Hata as e:
-        b = None
-        yaz('Bağlantı alınamadı:', e)
-    yaz('XCODE ZIP BAĞLANTISI (GitHub iş akışına yapıştırın, kimseyle paylaşmayın):' if b else 'Unity bağlantı vermedi; dosyayı GitHub yapı numarasıyla indirebilir.')
-    if b:
-        print(b, flush=True)
+    b, ozet = baglanti(kok, AD)
+    if not b:
+        raise Hata('ZIP yüklendi ama Unity indirme bağlantısı vermedi.')
+    if otomatik():
+        try:
+            _, sayfa = tetikle({'baglanti': b, 'md5': ozet}, False)
+            yaz('GitHub IPA işi KENDİLİĞİNDEN BAŞLADI:', sayfa or 'GitHub → Actions → Xcode projesinden IPA')
+            return
+        except Hata as e:
+            yaz('UYARI: GitHub işi başlatılamadı:', e, 'ZIP hazır; aşağıdaki bağlantıyla elle başlatın.')
+    yaz('XCODE ZIP BAĞLANTISI (GitHub iş akışına yapıştırın, kimseyle paylaşmayın):')
+    print(b, flush=True)
 
 
 def indir(hedef):
     url, ozet = os.environ.get('SC_BAGLANTI', '').strip(), None
+    if os.environ.get('SC_SIFRELI', '').strip():
+        b = coz(os.environ['SC_SIFRELI'])
+        url, ozet = str(b.get('baglanti') or ''), b.get('md5')
+        if not url:
+            raise Hata('Şifreli girdide bağlantı yok.')
     if url:
         # günlük herkese açık: yapıştırırken bölünen bağlantı birleştirilir, yoksa maske yalnız ilk satırı gizlerdi
         url = ''.join(url.split())
@@ -230,10 +330,13 @@ if __name__ == '__main__':
             deneme()
         elif len(k) == 2 and k[0] == 'yukle':
             gonder(k[1])
+        elif k == ['coz']:
+            coz(ortam('SC_SIFRELI'))
+            yaz('Şifre çözüldü: parola iki yerde aynı.')
         elif len(k) == 2 and k[0] == 'indir':
             indir(k[1])
         else:
-            raise Hata('Kullanım: deneme | yukle KLASÖR | indir DOSYA')
+            raise Hata('Kullanım: deneme | yukle KLASÖR | coz | indir DOSYA')
     except Hata as e:
         yaz('HATA:', e)
         sys.exit(1)

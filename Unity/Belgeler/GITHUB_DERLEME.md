@@ -66,7 +66,7 @@ Unity belgeleri bu kez doğrudan okundu (docs.unity.com ve support.unity.com ort
 Unity çalışanının 2017 tarihli [forum yanıtı](https://discussions.unity.com/t/provisioning-profile-xcode-generated-vs-apple-developer-portal-generated/672580) (arama özetinden) bu iletinin profili Xcode reddedince çıktığını söylüyor; demek ki Post-export daha önce çalışır. iOS #2 günlüğü görülmedi. Kotadan 12 dk 5 sn düştü (kullanıcı bildirdi); bu, Unity aşamasının çalıştığını düşündürür, kanıtlamaz.
 
 ### Dosyalar
-- `Tools/Derleme/xcode_aktar.py`: `deneme`, `yukle`, `indir`. Kopan yükleme kaldığı bayttan sürer, 120 sn veri akmazsa yeniden bağlanır.
+- `Tools/Derleme/xcode_aktar.py`: `deneme`, `yukle`, `coz`, `indir`. Kopan yükleme kaldığı bayttan sürer, 120 sn veri akmazsa yeniden bağlanır.
 - `Tools/Derleme/xcode_on_denetim.sh`: Unity başlamadan anahtarı ve yüklemeyi küçük bir dosyayla dener; olmuyorsa Mac dakikası harcanmadan durur.
 - `Scripts/Editor/SCXcodeAktar.cs`: `PostExport`. Yalnız iOS'ta çalışır. Yükleme bitince yapıyı bilerek durdurur (**kırmızı görünür, beklenen sonuç**); geçerli bir profil olursa `SC_IMZALA=1` ile Xcode aşaması da sürer.
 - `.github/workflows/unity-xcode-ipa.yml`: yalnız elle. ZIP'i indirir, standart Mac'te `ipa_olustur.sh` ile imzasız derler, `SonCephe_imzasiz_ipa` artifact'ını verir. Düğmesi görünsün diye aynısı `main` dalında da durur (kullanıcı izniyle yalnız bu dosya); burada değişirse oradaki de güncellenmeli, bunun için yeniden izin istenir.
@@ -77,14 +77,20 @@ Unity çalışanının 2017 tarihli [forum yanıtı](https://discussions.unity.c
 | Pre-Build Script | `Unity/Tools/Derleme/xcode_on_denetim.sh` |
 | Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` (değişmez) |
 | Post-export method | `SonCephe.EditorTools.SCXcodeAktar.PostExport` |
-| Environment variables | `SC_UNITY_KEY_ID`, `SC_UNITY_KEY_SECRET` |
+| Environment variables | `SC_UNITY_KEY_ID`, `SC_UNITY_KEY_SECRET`, `SC_GITHUB_TOKEN`, `SC_ZIP_PAROLA` |
 
 Anahtar: Unity Dashboard → Administration → Service Accounts → yeni hesap → Create key; Manage project roles → Automation → "Automation User". Sohbete ve depoya yazılmaz.
 
-Sonra: günlükteki "XCODE ZIP BAĞLANTISI" → GitHub Actions → "Xcode projesinden IPA". Bağlantının süresi dolarsa GitHub gizli değerleri `UNITY_KEY_ID`, `UNITY_KEY_SECRET`, `UNITY_PROJECT_GUID` ile yapı numarası kullanılabilir (isteğe bağlı).
+### Otomatik başlatma (kullanıcı istedi, 29.12.2026)
+ZIP yüklenince `xcode_aktar.py`, GitHub'daki "Xcode projesinden IPA" işini `workflow_dispatch` ile başlatır; elle bağlantı kopyalanmaz. Unity derlemesini yine kullanıcı elle başlatır.
+- `SC_GITHUB_TOKEN`: ince ayarlı GitHub anahtarı; yalnız `soncephe` deposu, yalnız "Actions: Read and write", süreli. Kod yazamaz. `repository_dispatch` seçilmedi, çünkü depoya yazma yetkisi isterdi.
+- `SC_ZIP_PAROLA`: en az 16 karakter. Unity Cloud'da ortam değişkeni, GitHub'da aynı adlı gizli değer (Settings → Secrets and variables → Actions). İndirme bağlantısı bununla şifrelenir (AES-256); Unity anahtarı GitHub'a hiç girmez.
+- İş `unity-migration` dalındaki dosyayla çalışır; `main`deki eski kopya yalnız düğme içindir ve değişmesi gerekmez.
+- Ön denetim, GitHub'da küçük bir "Bağlantı denemesi" çalıştırıp sonucunu bekler (en çok 2 dk). Anahtar ya da parola yanlışsa derleme başlamadan durur.
+- ZIP yüklendikten sonra GitHub başlatılamazsa bağlantı yalnız Unity'nin özel günlüğüne yazılır ve iş elle başlatılabilir. GitHub'ın Unity anahtarıyla indirmesi (`UNITY_KEY_ID`, `UNITY_KEY_SECRET`, `UNITY_PROJECT_GUID`) isteğe bağlı yedektir.
 
 ### Maliyet: ücretsiz sınır AŞILMAMALI
 Unity destek [yazısı](https://support.unity.com/hc/en-us/articles/56054026379540-Build-Automation-blocked-after-exceeding-Free-plan-build-minutes-in-a-previous-month): ücretsiz planda 100 Mac ya da 200 Windows dakikası aşılırsa Build Automation **ertesi ay da kapalı kalır**, ancak ödeme yöntemi eklenince açılır. Yazı Android'i ayırmıyor; o da kapanabilir. Her derlemeden önce Manage organization → Usage allowance bakılır.
 
 ### Test durumu
-Belgeye göre yazılmış sahte sunucuyla 5 senaryo geçti: normal, kopan/donan bağlantı, yanlış anahtar, yetkisiz hesap, dosya sınırı. İnen içerik, çalıştırma izinleri ve bağlar aynı. C# 70/70 temiz. **Gerçek Unity Cloud'da ve GitHub Mac'inde çalıştırılmadı.** Bilinmeyenler: "Automation User" rolünün yüklemeye yetip yetmediği, bağlantının geçerlilik süresi, gerçek projenin GitHub'daki Xcode ile derlenmesi.
+Belgeye göre yazılmış sahte sunucuyla 5 senaryo geçti: normal, kopan/donan bağlantı, yanlış anahtar, yetkisiz hesap, dosya sınırı. İnen içerik, çalıştırma izinleri ve bağlar aynı. C# 70/70 temiz. Otomatik başlatma sahte GitHub'la 8 senaryoda denendi (iş akışının kendi adımlarıyla): başarılı, farklı parola, geçersiz ve yetkisiz anahtar, kimlik dönmeyen yanıt, sonradan reddedilme, kısa parola, yarım ayar; gizli değer günlüklere çıkmadı. **Gerçek Unity Cloud'da ve GitHub Mac'inde çalıştırılmadı.** Bilinmeyenler: "Automation User" rolünün yüklemeye yetip yetmediği, bağlantının geçerlilik süresi, gerçek projenin GitHub'daki Xcode ile derlenmesi.
