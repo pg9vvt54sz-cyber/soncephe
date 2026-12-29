@@ -13,6 +13,8 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 4. Otomatik kaydı aç: `Unity/Tools/Devam/kaydet.sh S 115` (arka planda; 10 dakikada bir, commit edilmemiş dosyalar dahil).
 5. Biten kolu unity-migration'a birleştir, denetle, gönder, bu dosyayı güncelle. Sonra "Sıradaki işlem".
 
+**Aynı dalda başka bir çalışma da commit atıyor** (son: `0e5f03d`). Her göndermeden önce `git fetch` + birleştirme yapılır, zorla gönderilmez; o çalışmanın yazdığı araç yeniden yazılmaz.
+
 ## İş kollarının son durumu
 <!-- DURUM -->
 Güncelleme: 29.12.2026 13:53 UTC, unity-migration `c4132fc` üstünde. Ayrıntı: `git log calisma/<kol>`.
@@ -47,7 +49,7 @@ Güncelleme: 29.12.2026 13:53 UTC, unity-migration `c4132fc` üstünde. Ayrınt�
 | Hata | Durum |
 |---|---|
 | Android #3 ve #4 derleme hataları | Düzeltildi (`GECIS_DURUMU.md`) |
-| Ağ sınamasında bir koşuda bomba patladı ama hasar vermedi | Araştırılıyor (agtest) |
+| Ağ sınamasında bir koşuda bomba patladı ama hasar vermedi | Araştırılıyor (agtest). Sunucunun hasar formülü için ayrı bir sınama depoya eklendi (`mantik/ag_saha.cjs`, başka oturum: 9663099); gerçek maçtaki neden henüz kanıtlanmadı |
 
 ## Tamam
 | İş | Denetim |
