@@ -3,7 +3,7 @@ const tek = (s, a, b) => { if (s.split(a).length !== 2) throw Error('web kaynağ
 const AL = 'parcaKur araziDilim araziBol MT T Nn HMs hucre kabukKur ayrintiKur kayaGeo agacKare panoBlok cimKare AG KIT KR_ ADA G kalan OZ ozel sil matris renk SCZ KLC YSL HRC Z GK TNL A J D rAl yolD evMal adaTur haritaRes'.split(' ');
 export const ACIK = {
   // toprak: telefonun yolu (hazır üç harita, piksel başına 5 okuma) kullanılır; Unity de aynı haritaları okur
-  'buyuk.js': s => { const i = s.lastIndexOf('return M; }'); s = s.slice(0, i) + `(window.__BH ??= {})[ad] = { M, ${AL.map(a => `get ${a}() { return ${a}; }`).join(', ')} }; ` + s.slice(i); return tek(s, 'hafif: D.TOUCH && uzakK < .9 ? 1 : 0, mob: D.TOUCH ? uzakK < .9 ? 1 : 2 : 0', 'hafif: 0, mob: 2'); },
+  'buyuk.js': s => { s = tek(s, 'for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; });', ''); /* köşe dizileri dökülecek */ const i = s.lastIndexOf('return M; }'); s = s.slice(0, i) + `(window.__BH ??= {})[ad] = { M, ${AL.map(a => `get ${a}() { return ${a}; }`).join(', ')} }; ` + s.slice(i); return tek(s, 'hafif: D.TOUCH && uzakK < .9 ? 1 : 0, mob: D.TOUCH ? uzakK < .9 ? 1 : 2 : 0', 'hafif: 0, mob: 2'); },
   'zemin52.js': s => tek(s, 'return { U, uKes, mac, mob,', 'return { BH, pisir, halka, U, uKes, mac, mob,'),
   'kaleciz56.js': s => tek(s, 'return { G, mal, plan,', 'return { TL, torbaG, mT, mTi, malI, mC, mF, G, mal, plan,'),
   'hucum52.js': s => s + '\nexport { fuzeGeo as __fuze, bombaGeo as __bomba };',
