@@ -151,7 +151,7 @@ namespace SonCephe.EditorTools.WebHareket
         // omurga, baş ve kollar; kök, bacaklar ve Unity'nin IK hedefleri gövde katmanında kalır
         static AvatarMask UstMaske()
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(HareketAdlari.Maske)); var k = AssetDatabase.LoadAssetAtPath<AvatarMask>(HareketAdlari.Maske); if (k == null) { k = new AvatarMask(); AssetDatabase.CreateAsset(k, HareketAdlari.Maske); }
+            Directory.CreateDirectory(Path.GetDirectoryName(HareketAdlari.Maske)); AssetDatabase.Refresh(); var k = AssetDatabase.LoadAssetAtPath<AvatarMask>(HareketAdlari.Maske); if (k == null) { k = new AvatarMask(); AssetDatabase.CreateAsset(k, HareketAdlari.Maske); }
             for (int i = 0; i < (int)AvatarMaskBodyPart.LastBodyPart; i++) { var b = (AvatarMaskBodyPart)i; k.SetHumanoidBodyPartActive(b, b == AvatarMaskBodyPart.Body || b == AvatarMaskBodyPart.Head || b == AvatarMaskBodyPart.LeftArm || b == AvatarMaskBodyPart.RightArm || b == AvatarMaskBodyPart.LeftFingers || b == AvatarMaskBodyPart.RightFingers); }
             EditorUtility.SetDirty(k); return k;
         }

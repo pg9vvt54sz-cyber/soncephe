@@ -84,6 +84,25 @@ namespace SonCephe.Web.Hareket
             x = o.kx == 'b' ? o.x : o.kx == 's' ? W - o.x : W / 2 + o.x; y = o.ky == 'b' ? o.y : o.ky == 's' ? H - o.y : H / 2 + o.y; if (id == "bFire2") y = H - Math.Min(320, H - 58); if (id == "bKos") y = H - Math.Min(247, H - 110); return true;
         }
 
+        /// <summary>Ögenin yerini oyuncu mu belirledi. Varsayılan yerler ekranın güvenli alanına (çentik, alt çubuk) göredir, elle konan yer ekranın kendisine.</summary>
+        public bool Ozel(string id) { var L = taslak ?? kullanilan; return L != null && L.ContainsKey(id); }
+        /// <summary>Bu noktadaki öge (px, y aşağı); üst üste gelirse ortası en yakın olan. gorunur: oyun şu an gösteriyor mu (null: hepsi).</summary>
+        public string Vur(double px, double py, Kutu ekran, Kutu guvenli, Func<string, bool> gorunur)
+        {
+            string en = ""; double ed = 1;
+            foreach (var o in HudVeri.Ogeler)
+            {
+                if (o.id == "joy" && gorunur != null || gorunur != null && !gorunur(o.id)) continue; bool v = YerBul(o.id, ekran, guvenli, out double x, out double y, out double s, out _); if (!v && taslak == null) continue;
+                double dx = Math.Abs(px - x) / (o.en * s / 2), dy = Math.Abs(py - y) / (o.boy * s / 2), u = o.en == o.boy ? HM.Boy(dx, dy) : Math.Max(dx, dy); if (u < ed) { ed = u; en = o.id; }
+            }
+            return en;
+        }
+        public struct Kutu { public double x, y, en, boy; public Kutu(double x, double y, double en, double boy) { this.x = x; this.y = y; this.en = en; this.boy = boy; } }
+        public bool YerBul(string id, Kutu ekran, Kutu guvenli, out double x, out double y, out double s, out double a)
+        {
+            if (Ozel(id)) return YerBul(id, ekran.en, ekran.boy, out x, out y, out s, out a); bool v = YerBul(id, guvenli.en, guvenli.boy, out x, out y, out s, out a); x += guvenli.x; y += guvenli.y; return v;
+        }
+
         // ---- düzenleyici
         static Dictionary<string, AyarKodu.Yer> Kopya(Dictionary<string, AyarKodu.Yer> L) => L == null || L.Count == 0 ? null : new Dictionary<string, AyarKodu.Yer>(L);
         static bool Ayni(Dictionary<string, AyarKodu.Yer> a, Dictionary<string, AyarKodu.Yer> b)

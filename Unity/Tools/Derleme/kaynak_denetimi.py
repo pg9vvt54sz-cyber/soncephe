@@ -183,7 +183,7 @@ if CB and 'Erkek.fbx' in KLIP:
             if ad not in insan and ad not in KLIP.get('Kopek.fbx', ()): sorun(CB[0], satir(kod, m.start()), ad, 'Animator\'ın istediği klip hiçbir FBX\'te yok')
 
 # ------------------------------------------------------------------ sabit yollar
-URETILEN = ('/Prefabs', '/Materials', '/Scenes', '/Data', '/Animation/', '/Settings', '/Resources/Performans', '/Generated')
+URETILEN = ('/Prefabs', '/Materials', '/Scenes', '/Data', '/Animation/', '/Settings', '/Resources/Performans', '/Klip/WebHareket.controller', '/Generated')
 for f, (_, yazili) in TEMIZ.items():
     for m in re.finditer(r'"(Assets/SonCephe/[^"{}*]+)"', yazili):
         y = m[1].rstrip('/')
