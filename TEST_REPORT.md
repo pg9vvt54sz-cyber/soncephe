@@ -2,6 +2,23 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## 151.0-1 – takılma düzeltmeleri
+
+| Sınama | Sonuç |
+|---|---|
+| Aynı oturumda haritadan haritaya (`v151/sira151`, 9 giriş, her harita en az iki kez) | sürüyor, sonucu eklenecek |
+| Çanakkale'ye ikinci giriş ve bombalı saldırı (`v151/tekrar151`) | yarıda kalan kare 0 |
+| Havan ve obüs (`v151/havan151`) | 7/7, eski sürümle aynı |
+| Kutu, zemin, itme, ışın (`v151/kutu151`) | eski sürümle 0 fark |
+| Gölge (`v151/golge_ayni`) | görüntü bayt bayt aynı |
+| RP seti gerçek maçta (`rp1/mac_rp`) | 8/8 |
+| Sunucu RP kuralları (`rp1/sunucu_rp`) | 184/184 |
+| Gölgelendirici, dört harita | bozuk 0 |
+| Yüz, bellek, tel tırmanma, araç devrilme, sezon, dondurma (`v131` `v142` `v147` `v149` `v133`) | Geçti (tank ve havan düzeltmesinden önceki kodla) |
+| `v138/ucak141` | 4/1; aynı madde 150.0-1'de de kalıyor (sınama eski: Çanakkale 145'ten beri yerde başlıyor) |
+
+Gerçek telefon: Test edilmedi.
+
 ## 149.0-2 – üç yeni RP eşyası ve birlikte sıfırlanan sezonlar
 
 `rp1/sunucu_rp` 176/176. `rp1/ekran_rp` c ve e (896×414): üç eşyanın 3B önizlemesi, AL, KULLAN, takma ve hesaba yazılma. `rp1/mac_yeni` (iki oyuncu, gerçek sunucu): sahibinde görünür, öteki ekranda pembe takım görünür, hakkı olmayanınkini sunucu siler, AKM ateş eder, efekt yok. `v149/sezon149` (saat ileri alınarak): RP başlayınca rütbe sezonunun bitişi eşitlenir, 03.00'te ikisi birlikte döner, puanlar sıfırlanır, geçmiş sezon saklanır, sonraki sezon da 03.00'te biter. `rp1/ekran_rp` a, b, d, `rp1/mac_rp`, `v149/macuc149` yeniden geçti. Gerçek telefonda ve canlı sunucuda test edilmedi.
