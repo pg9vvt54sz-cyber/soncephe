@@ -15,7 +15,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>3B önizleme varsa sahne, yoksa verilen küçük resim.</summary>
         protected Dugum Onizle(string kimlik, float en, float boy, Func<Dugum> resim)
         {
-            var o = O.Uygulama.Onizleme; if (o == null || !o.Var(kimlik)) return Dugum.Satir(resim()).Ortala().En(en).Boy(boy);
+            var o = O.Onizleme; if (o == null || !o.Var(kimlik)) return Dugum.Satir(resim()).Ortala().En(en).Boy(boy);
             return new Dugum().En(en).Boy(boy).Sahne(kimlik).AyriCanvas().Cek(c => o.Dondur(kimlik, c.dx, c.dy)).Ad("onizleme");
         }
         protected static string Iki(int n) => n.ToString("00");
