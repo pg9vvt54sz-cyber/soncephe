@@ -73,7 +73,7 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Eğitim Alanı'nın sayacı (web/egitimui.js #egU): atış, isabet, puan, son vuruş ve YENİLE.</summary>
     public sealed class EgitimEkrani : HudEkrani
     {
-        public override int Kat => -9; int im = -1; string sonYazi = ""; int Imza() { var p = H.Poligon; return p == null ? 0 : p.AtisSayisi * 100003 + p.Isabet * 101 + p.Puan; }
+        public override int Kat => -9; int im = -1; string sonYazi = ""; int Imza() { var p = H.Poligon; return p == null ? -2 : p.AtisSayisi * 100003 + p.Isabet * 101 + p.Puan; }
         public override Dugum Ciz()
         {
             var p = H.Poligon; im = Imza(); sonYazi = p != null ? p.Son : ""; if (H.MacBitti || H.Duzenleniyor || p == null) return Yuzey(); Parca N(int v) => Dugum.P(v.ToString(), "#f4d27a", 14, Tip.C7); Parca T(string t) => Dugum.P(t, "#fff", 14, Tip.C6);

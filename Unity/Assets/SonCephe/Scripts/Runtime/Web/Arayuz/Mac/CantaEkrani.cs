@@ -83,7 +83,7 @@ namespace SonCephe.Web.Arayuz
         Dugum SatirCiz(Satir x)
         {
             bool s = sec == x.anahtar; var d = new Dugum().Boy(kisa ? 36 : 44).Dis(0, 0, 2, 0).Kucul(0).Kirp().Zemin("linear-gradient(#b9bcbc,#a9adad)").Ekle(new Dugum().Mutlak(0, float.NaN, 0, 0).EnY(43).Zemin("linear-gradient(90deg,rgba(255,255,255,.34),rgba(255,255,255,0))"), Dugum.Res(MacResim.Esya(x.id), Sigdir.Icer).Mutlak(2, float.NaN, 2, 5).EnY(36), Dugum.Yaz(x.ad, 11.5f, Tip.C6, "#14181a").Satirlar(2).Lh(1.02f).Yer(new Olcu(4), new Olcu(5), default, new Olcu(0, 43)));
-            if (x.n > 1 || x.mermi) d.Ekle(Dugum.Yaz(Sayilar.Al(x.n), 13, Tip.C7, "#14181a").Tek().Lh(1).Mutlak(float.NaN, 5, 3)); if (x.mermi) { var c = new Dugum().Mutlak(0, float.NaN, 0, 0).En(3); c.zemin = new[] { new Katman { duz = x.renk } }; d.Ekle(c); } if (s) d.Ekle(new Dugum().Dolu().Kenar(2, "#ffc83d")); return d.Tikla(() => { sec = s ? null : x.anahtar; Yenile(); }).CekYatay(e => EsyaCek(x, e)).Ad("ck:" + x.anahtar);
+            if (x.n > 1 || x.mermi) d.Ekle(Dugum.Yaz(Sayilar.Al(x.n), 13, Tip.C7, "#14181a").Tek().Lh(1).Mutlak(float.NaN, 5, 3)); if (x.mermi) { var c = new Dugum().Mutlak(0, float.NaN, 0, 0).En(3); c.Duz(x.renk); d.Ekle(c); } if (s) d.Ekle(new Dugum().Dolu().Kenar(2, "#ffc83d")); return d.Tikla(() => { sec = s ? null : x.anahtar; Yenile(); }).CekYatay(e => EsyaCek(x, e)).Ad("ck:" + x.anahtar);
         }
         Dugum Sutun()
         {

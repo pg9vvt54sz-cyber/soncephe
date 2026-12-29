@@ -19,7 +19,7 @@ namespace SonCephe.Web.Arayuz
         public override void Acildi() { H.Duzenleniyor = true; if (H.DuzenBasla != null) H.DuzenBasla(); if (Z.taslak == null) Z.Ac(); H.HepsiniYenile(); }
         public override void Kapandi() { if (!H.Duzenleniyor) return; Kapat_(false); }
         public override void Geri() => H.Y.Onayla("Değişiklikler kaydedilmeden çıkılsın mı?", "ÇIK", () => { Kapat_(false); Kapat(); return System.Threading.Tasks.Task.CompletedTask; });
-        void Kapat_(bool kaydet) { H.Duzenleniyor = false; if (H.DuzenBitti != null) H.DuzenBitti(kaydet); else if (kaydet) Z.Kaydet(); else Z.Vazgec(); if (kaydet) H.AyarKaydet(); H.HepsiniYenile(); }
+        void Kapat_(bool kaydet) { H.Duzenleniyor = false; if (H.DuzenBitti != null) H.DuzenBitti(kaydet); else if (kaydet) Z.Kaydet(); else Z.Vazgec(); if (kaydet && H.AyarKaydet != null) H.AyarKaydet(); H.HepsiniYenile(); }
 
         static string Ad_(string id) { var o = HudDuzeni.Oge(id); return o != null ? o.ad : id; }
         bool Durum(out double s, out double a, out bool gizli) { s = 1; a = 1; gizli = false; if (Z.secili == null) return false; gizli = !Z.YerBul(Z.secili, W, He, out _, out _, out s, out a); return true; }
@@ -36,17 +36,22 @@ namespace SonCephe.Web.Arayuz
         {
             secim = Z.secili; bool var = Durum(out double s, out double a, out bool gizli); sonS = s; sonA = a; bool kalan = var && HudDuzeni.Kalanlar.Contains(Z.secili); if (float.IsNaN(px)) { px = (W - 262) / 2; py = 6 + H.Y.GU; } sy = ay = null; var y = Yuzey();
             panel = Dugum.Sutun(
-                Dugum.Satir(Dugum.Yaz("⠿", 16, Tip.C7, "#ffd36b").Tek().YOrta().Lh(25 / 16f).En(30).Cek(c => { if (c.basladi) { tx = px; ty = py; } px = Mathf.Clamp(tx + c.dx, 4, W - 266); py = Mathf.Clamp(ty + c.dy, 4, He - 60); if (panel != null) panel.YerKoy(px, py); if (c.bitti) Yenile(); }).Ad("edTut"), Dugum.Bos(), Dg(geri ? "GERİ AL" : "SIFIRLA", Sifirla).Ad("edReset"), Dg("KAYDET", () => { Kapat_(true); Kapat(); H.Mesaj("Buton düzeni kaydedildi ve yedeklendi", 2.5f); }, true).Ad("edSave")).Diz(Hiza.Orta).Bosluk(5),
+                Dugum.Satir(Dugum.Yaz("⠿", 16, Tip.C7, "#ffd36b").Tek().YOrta().Lh(25 / 16f).En(30).Cek(c => { if (c.basladi) { tx = px; ty = py; } px = Mathf.Clamp(tx + c.dx, 4, W - 266); py = Mathf.Clamp(ty + c.dy, 4, He - 60); if (panel != null) panel.YerKoy(px, py); if (c.bitti) Yenile(); }).Ad("edTut"), Dugum.Bos(), Dg(geri ? "GERİ AL" : "SIFIRLA", Sifirla).Ad("edReset"), Dg("KAYDET", Kaydet, true).Ad("edSave")).Diz(Hiza.Orta).Bosluk(5),
                 Dugum.Satir(Dugum.Yaz(var ? Ad_(Z.secili) : "Bir butona dokun", 13, Tip.C7, "#fff").Tek().Esne().EnAz(0), var && !kalan ? Dg(gizli ? "GÖSTER" : "GİZLE", () => { Z.Gizle(Z.secili, W, He); geri = false; Yenile(); }).Ad("edGiz") : null).Diz(Hiza.Orta).Bosluk(5).BoyAz(25).Dis(4, 0, 0, 0),
                 Satir("Boyut", s, .5, 2, v => Yaz(v, 0, true), ref sy), Satir("Saydamlık", a, .15, 1, v => Yaz(0, v, false), ref ay),
                 Dugum.Satir(Dg("YEDEKTEN YÜKLE", Yedek).Buyu(1).Ad("edYed"), Dg("KODU KOPYALA", () => { H.Y.Cihaz.PanoYaz(Z.Kod()); H.Mesaj("Kod kopyalandı", 2); }).Buyu(1).Ad("edKop"), Dg("KOD YÜKLE", () => { kod = !kod; Yenile(); }).Buyu(1).Ad("edKodB")).Bosluk(4).Dis(4, 0, 0, 0),
                 kod ? Dugum.Satir(Kit.Alan("edKodI", kodYazi, "Kodu buraya yapıştır", v => kodYazi = v, 1200, GirisTuru.Yazi, v => { kodYazi = v; KodYukle(); }).Boy(30).Esne().EnAz(0), Dg("TAMAM", KodYukle, true).Ad("edKodT")).Diz(Hiza.Orta).Bosluk(4).Dis(4, 0, 0, 0) : null
             ).En(262).Ic(4, 6).Kose(6).Kenar(1, "rgba(232,178,58,.45)").Zemin("rgba(18,21,25,.94)").Golge("0 4px 16px rgba(0,0,0,.5)").Mutlak(py, float.NaN, float.NaN, px).Tikla(() => { }, true).Ad("hudEd"); return y.Ekle(panel);
         }
+        void Kaydet()
+        {
+            bool bos = Z.taslak == null || Z.taslak.Count == 0; void Bitir() { Kapat_(true); Kapat(); H.Mesaj(bos ? "Butonlar sıfırlandı. Eski düzenin yedekte" : "Buton düzeni kaydedildi ve yedeklendi", 2.5f); }
+            if (!bos || Z.kullanilan == null || Z.kullanilan.Count == 0) { Bitir(); return; } H.Y.Onayla("Butonların yeri sıfırlansın mı?", "Sıfırla", () => { Bitir(); return System.Threading.Tasks.Task.CompletedTask; }, "İptal edersen SIFIRLA yerine çıkan GERİ AL ile eski düzenin geri gelir.");
+        }
         void Sifirla()
         {
             if (geri) { Z.SifirlaYaDaGeriAl(); geri = false; H.Mesaj("Eski düzenin geri geldi", 2); Yenile(); return; }
-            H.Y.Onayla("Butonların yeri sıfırlansın mı?", "SIFIRLA", () => { geri = !Z.SifirlaYaDaGeriAl(); H.Mesaj("Butonlar sıfırlandı. Eski düzenin yedekte", 2.5f); Yenile(); return System.Threading.Tasks.Task.CompletedTask; }, "İptal edersen eski düzenin geri gelir.");
+            Z.SifirlaYaDaGeriAl(); geri = true; Yenile();
         }
         void Yedek() { bool v = Z.YedekYukle(); H.Mesaj(v ? "Yedekteki düzen geldi. Kalması için KAYDET" : "Yedekte başka düzen yok", 2.5f); geri = false; Yenile(); }
         void KodYukle()
