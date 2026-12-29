@@ -141,7 +141,7 @@ namespace SonCephe.Web.Savas
         void YardimIndi(Ag.MacSandigi s, float gecen) => yardim.Indi(s.Id, s.Konum, s.Icerik, gecen);
 
         // bomba, füze
-        void BombaAtildi(Ag.AtilanBomba o) { if (o.Kisi == Ben) return; _attigi[o.Kisi] = o.Sis; var u = Kisi(o.Kisi); if (u != null) u.BombaAtti(); var k = mac.Kisi(o.Kisi); bomba.HizlaAt(o.Konum, o.Hiz, o.Sis, DesenVeri.Bomba(k != null ? k.Desen : "", o.Sis), o.Kisi, false); }
+        void BombaAtildi(Ag.AtilanBomba o) { if (o.Kisi == Ben) return; _attigi[o.Kisi] = o.Sis; var u = Kisi(o.Kisi); if (u != null) u.BombaAtti(); var k = mac.Kisi(o.Kisi); /* paketteki Hiz birim atış yönüdür (sunucu/mac.js nd) */ bomba.At(o.Konum, o.Hiz, o.Sis, DesenVeri.Bomba(k != null ? k.Desen : "", o.Sis), o.Kisi, false); }
         void BombaBitti(Vector3 y, bool sis, int atan, bool yerel) { if (mac != null) return; if (sis) SisYonetici.Ekle(y); else { Patlat(y, 8f, false); PatlamaHasari(y, 8f, 120f, atan == Ben); } }
         void Patladi(Ag.PatlamaOlayi o) => Patlat(o.Konum, o.Yaricap > 0f ? o.Yaricap : 8f, o.Bombardiman);
         void Patlat(Vector3 y, float r, bool buyuk) { if (buyuk) EfektYonetici.BuyukPatlama(y, r); else EfektYonetici.Patlama(y, r); PatlamaEtkisi(y); }
