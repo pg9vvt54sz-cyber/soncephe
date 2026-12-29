@@ -56,7 +56,7 @@ namespace SonCephe.Web.Arayuz
         {
             if (Duzenleniyor) return id != "pick" && id != "bAct" && id != "bChute";
             if (MacBitti) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
-            if (id == "compass") return !(Obuste && D.havan.durbunde); if (id == "bMic" || id == "bSpk") return M != null && M.Uyeler.Count > 1 || Istemci == null || M == null; if (ust) return true;
+            if (id == "compass") return !(Obuste && D.havan.durbunde); if (ust) return true;
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
             if (id == "bChute") return !Arena && (D.atlayis.ucakta && D.atlayis.atlayabilir || !Ucakta && Ucus && D.atlayis.acilabilir);
             if (id == "joy") return !Ucakta && (!Aracta || Hava && Sofor) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
