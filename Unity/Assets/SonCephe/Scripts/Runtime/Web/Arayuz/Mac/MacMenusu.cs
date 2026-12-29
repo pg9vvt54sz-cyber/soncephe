@@ -51,6 +51,7 @@ namespace SonCephe.Web.Arayuz
         // ---------------------------------------------------------------- Genel
         static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") };
         Dugum AM(string k, string ad, string not = null) => A(ad, MacAyarlari.Acik(k), v => MacAyarlari.Yaz(k, v), not);
+        static readonly (string, string)[] Bicimler = { ("0", "Düğme"), ("1", "Direksiyon"), ("2", "Çubuk"), ("3", "Jiroskop") };
         void Genel(Dugum g)
         {
             var S = Ayar; g.Ekle(Kutu(A("Nişan Yardımı", S.aimAssist, v => S.aimAssist = v, "Nişangâh düşmanın üstündeyken bakış yavaşlar. Mermiyi yönlendirmez."), AM("duvarE", "Duvar Engellemesi", "Silahının önü duvarla kapalıysa nişangâhta kırmızı çarpı çıkar."),
@@ -83,6 +84,8 @@ namespace SonCephe.Web.Arayuz
                 var us = Dugum.Satir(kutu, Dugum.Yaz(yz, 13.5f, Tip.B5, "#e3e6ea").Tek(), y).Diz(Hiza.Orta).Bosluk(9).BoyAz(26); if (kutu != null) us.Tikla(() => { MacAyarlari.Yaz(q, !ac); Yenile(); }).Ad("kt:" + kt); var s = Surgu(0, 1, .01f, MacAyarlari.Sayi(ad), y, Yuzde1, v => { MacAyarlari.Yaz(a, v); if (!ac && v > 0) { MacAyarlari.Yaz(q, true); Yenile(); } }, 26, out _); if (!ac) s.saydam = .35f; k.Ekle(Dugum.Sutun(us, Dugum.Satir(Dugum.Sim("spk", 18, "#c3c8ce"), s.Esne()).Diz(Hiza.Orta).Bosluk(8)));
             }
             g.Ekle(k, Dugum.Yaz("Hoparlör butonu yalnız oyuncu seslerini kapatır; oyun sesleri buradaki düzeyle sürer.", 12, Tip.B5, "rgba(238,240,242,.6)").Lh(1.4f));
+            if (H == null || H.Surus == null) return; var K = H.Surus; string Dy(float v) => Math.Round(v * 100) + "%"; var dy = Dugum.Yaz(Dy(K.Duyar), 13.5f, Tip.B7, Tema.Altin2).Tek();
+            g.Ekle(Kutu(B("Sürüş Düğmeleri", ((int)K.Bicim).ToString(), Bicimler, v => K.Bicim = (Web.Surus.SurusBicimi)int.Parse(v), "Düğme: sol ve sağ okları. Direksiyon: çevrilen direksiyon. Çubuk: hareket çubuğu. Jiroskop: telefonu yana eğersin.", true).Kapla(2), Dugum.Sutun(Dugum.Satir(Ad_("Araçta Bakış Hassasiyeti", null).Esne(), dy).Diz(Hiza.Orta), Surgu(.3f, 2, .05f, K.Duyar, dy, Dy, v => K.Duyar = v, 28, out _)).Kapla(2)));
         }
 
         // ---------------------------------------------------------------- Kontroller (lobiden açılınca) ve Hassasiyet
