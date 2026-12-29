@@ -17,11 +17,14 @@ Koşma: `AG_PROTOKOLU.md` › 8.
 | Aynı yerde y = 0, zemin 1,8-4,8 m | 12/12 hasarsız |
 | Aynı yerde y = 0, zemin 6 m'den yüksek | 12/12 hasarlı (sunucu düzeltti) |
 | Aynı yerde, zemine basan oyuncu | 24/24 hesaplanan hasarı aldı |
-| Düzeltmeden sonra eski senaryo (Çanakkale, bot ve rastgele bombardıman açık, 2 iş parçacığı yük) | 94 koşunun 94'ünde bomba işledi |
+| Düzeltmeden sonra eski senaryo (Çanakkale, bot ve rastgele bombardıman açık, 2 iş parçacığı yük) | art arda 42/42: tek bomba, bayılma, kaldırma ve iyileşme tam; hata 0 |
 
 **Düzeltme:** `MacBaslangic.Yerim` artık `konum`'dan yüksekliğiyle okunur; kukla araziyi izler. Sunucuda bomba uçuşu, görüş, hasar ve takım kuralı doğru çalışıyor.
 
 **Sunucuda isteğe bağlı sertleştirme (yapılmadı):** `sunucu/denetim.js` `dikey` içindeki `- 5` payı, hileli bir telefonun yerin altından konum bildirip patlamadan korunmasına izin verir. Pay 1,5 m'ye indirilebilir; merdiven, köprü ve siperlerde ayrıca denenmeden canlıya alınmamalıdır.
+
+**Sınamanın kendi hatası (düzeltildi):** Daha önceki koşularda kaldırma bazen olmuyor, ölçüt de bunu geçti sayıyordu (ör. 30 koşunun 8'i). İzlenen beş örnekte neden aynıydı: yakında başka bir sınama çiftinin bombası patlayınca kukla onu kendisininki sanıyor, gereksiz ikinci bombayı atıyor ve yerdeki oyuncuyu öldürüyordu. Kukla artık tek bomba atar; akışın bir adımı eksikse koşu geçmez. Eski 30/30 gibi toplamlar yalnız "bomba işledi" anlamına gelir.
+O yabancı bombalar 2-2,5 m'den hasar vermedi. Görüş açık, doğuş koruması bitmişti; kodda geriye takım arkadaşı kuralı kalıyor (`mac.js` `dost`). Takımları ayrıca yazdırılmadı.
 
 ### Mesafe tablosu
 Beklenen hasar istemci tarafında bağımsız hesaplandı: `120 × (1 − d/8)^1,2`, yelek payı, arazi ve kutu görüşü. Sayılar doğru/deneme; parantezde en büyük sapma (can). Her düşman satırında ayakta, çömelik, yatık × yelekli, yeleksiz × 5 tekrar vardır.
@@ -55,12 +58,12 @@ Yalıtılmış sunucu denetimi (`ag_saha.cjs`): 264 denetimli patlama ve 256 do�
 
 | Koşu | Son sonuç |
 |---|---|
-| Çanakkale: araç, tank, havan, obüs, füze, karargâh, helikopter, uçak, revir, izleme | 110 geçti, 0 kaldı (art arda iki koşu) |
+| Çanakkale: araç, tank, havan, obüs, füze, karargâh, helikopter, uçak, revir, izleme | 110 geçti, 0 kaldı (art arda üç koşu) |
 | Karayel Adası: uçak, takip, kapı, cam, araç, yardım, kırmızı bölge, alan | 42 geçti, 0 kaldı |
-| Kum Kale: 8 el, silah, yer değişimi, puan, kapı, AWM | 28 geçti, 0 kaldı |
-| Bozuk hat | 13 geçti, 0 kaldı (iki koşu) |
+| Kum Kale: 8 el, silah, yer değişimi, puan, kapı, AWM | 27 geçti, 0 kaldı |
+| Bozuk hat | 13 geçti, 0 kaldı (üç koşu) |
 | Ses | 38 geçti, 0 kaldı |
-| Lobi, Ambar ve Çanakkale akışı (`hepsi`) | sayılar temiz; akış 126 geçti, 0 kaldı (üç koşu) |
+| Lobi, Ambar ve Çanakkale akışı (`hepsi`) | sayılar temiz; akış 126 geçti, 0 kaldı (altı koşu) |
 
 | Sistem | Ölçülen |
 |---|---|
@@ -107,8 +110,7 @@ Sahte LiveKit odaları, gerçek sunucu jetonu: takım, yakın (11 uzaklıkta dü
 | Ses odaları elle açılmazsa kurulmuyordu; paket yoksa ses hiç çalışmıyordu | artık kendiliğinden kurulur, aktarmaya düşer |
 
 ## Açık kalanlar
-- Füze bir uzun koşuda patladı ama aracı bulmadı; sonraki 9 koşuda tekrarlamadı. Arada kalan arazi tümseği olabilir, kanıtlanmadı.
-- Ağır yük altında (makinede işlemci sayısının 10 katı iş) karşı oyuncunun görüntüsü iki koşuda ilk okumada yerinden 0,6 m'den fazla geride kaldı; son paketi doğruydu. Oyundaki gibi her karede okununca beş koşuda tekrarlamadı.
-- 94 bomba koşusunun birinde bomba işledi ama kuklanın arkadaşı yaralıya ulaşamadı (kukla engeli görmez); kukla düzeltildi.
+- Füze bir uzun koşuda patladı ama aracı bulmadı; sonraki 10 koşuda tekrarlamadı. Arada kalan arazi tümseği olabilir, kanıtlanmadı.
+- Ağır yük altında (makinede işlemci sayısının 10 katı iş) karşı oyuncunun görüntüsü iki koşuda ilk okumada yerinden 0,6 m'den fazla geride kaldı; son paketi doğruydu. Oyundaki gibi her karede okununca altı koşuda tekrarlamadı.
 - Sunucuda (değiştirilmedi): havada araçtan inen oyuncunun reddedilen bir paketi de düşüş sınırını (`hava51.js` `dusus`, `hvY`) aşağı çeker; ardından her paket reddedilir ve oyuncu havada asılı kalır. Yolcu inerken eski yerini bildirirse olur; istemci bildirmediği sürece görülmez. En küçük düzeltme: `hvY`'yi yalnız konum kabul edilince yazmak.
 - Havada araçtan inen, kara durumu bildirirse sunucu düşüşü atlar; oyuncu kodu inerken `Hava` bildirmelidir.
