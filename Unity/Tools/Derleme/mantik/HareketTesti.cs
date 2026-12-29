@@ -24,7 +24,7 @@ static class HareketTesti
         foreach (var f in L(s["doseme"])) { var q = L(f); w.dosemeler.Add(new KutuDunyasi.Doseme { x0 = D(q[0]), x1 = D(q[1]), z0 = D(q[2]), z1 = D(q[3]), eksen = (int)D(q[4]), y0 = D(q[5]), y1 = D(q[6]) }); }
         if (su < 1e8) { w.taban = (x, z) => x <= su ? 0 : Math.Max(-6, -(x - su) * .8); w.derin = (x, z) => Math.Max(0, -w.taban(x, z)); }
         var o = new Olay(); var g = new HareketGovde(); var M = new OyuncuMantigi(w, o, g); foreach (var m in L(s["merdiven"])) { var q = L(m); M.merdiven.liste.Add(new Merdiven(D(q[0]), D(q[1]), D(q[2]), D(q[3]), D(q[4]), D(q[5]))); }
-        var bas = L(s["bas"]); M.Sifirla(D(bas[0]), D(bas[1]), D(bas[2]), 0); var K = L(s["girdi"]); var F = L(s["faz"]); var R = L(s["sonuc"]); double t = 1000, enUzak = 0; var en = new double[16]; int ilk = -1, durumSay = 0; var gor = new HashSet<int>();
+        var bas = L(s["bas"]); M.Sifirla(D(bas[0]), D(bas[1]), D(bas[2]), 0); var K = L(s["girdi"]); var F = L(s["faz"]); var R = L(s["sonuc"]); double t = 1000, enUzak = 0; var en = new double[16]; int ilk = -1, durumSay = 0; var gor = new HashSet<int>(); var KM = L(s["kam"]); var TK = new KameraTakip(); double gec = 0;
         for (int i = 0; i < K.Count; i++)
         {
             var k = L(K[i]); double dt = D(k[0]); int bit = (int)D(k[5]), ds = (int)D(k[6]); t += dt; g.yaw = D(k[1]); g.pitch = D(k[2]); M.yuruyus.faz = D(F[i]); if (ds >= 0) M.DurusYap(ds); if ((bit & 16) != 0) M.Zipla();
@@ -33,9 +33,17 @@ static class HareketTesti
             int durum = (S.yerde ? 1 : 0) | (M.yuruyus.tir != null ? 2 : 0) | (mer ? 4 : 0) | (g.suda ? 8 : 0) | g.durus << 4; gor.Add(durum);
             var c = new[] { g.pos.x, g.pos.y, g.pos.z, g.kok, g.hiz, S.vy, S.gorY, M.yuruyus.durus.com, M.yuruyus.durus.Yerdelik, g.dalD, durum, M.yuruyus.hazir, M.yuzme.dalis.nefes, g.suda ? M.yuzme.durum.eg : 0, g.suda ? M.yuzme.durum.ro : 0, o.hasar };
             var r = L(R[i]); for (int j = 0; j < 16; j++) { double f = j == 3 ? Math.Abs(HM.Sar(c[3] - D(r[3]))) : Math.Abs(c[j] - D(r[j])); if (f > en[j]) en[j] = f; if (f > 1e-4 && ilk < 0) { ilk = i; Console.WriteLine($"    kare {i}: {AD[j]} C# {c[j]:F5} web {D(r[j]):F5} · durum C# {durum} web {D(r[10])} · yer {c[0]:F2},{c[1]:F2},{c[2]:F2} web {D(r[0]):F2},{D(r[1]):F2},{D(r[2]):F2}"); } }
+            { int o1 = i % 400 > 340 ? i % 800 > 400 ? 1 : -1 : 0; gec = HM.Kis(gec + ((bit & 4) != 0 ? dt / .10 : -dt / .15), 0, 1); KamBak(L(KM[i]), TK.Kare(g, M.yuruyus, dt, gec, false, false, false, o1, i % 900 >= 600, 1 + (i % 700 < 200 ? .3 : 0), i % 50 < 4 ? .02 : 0, i % 310 < 25 ? .2 : 0, 0, 0), i); }
             enUzak = Math.Max(enUzak, HM.Boy(g.pos.x, g.pos.z)); durumSay = gor.Count;
         }
+        for (int j = 0; j < 400; j++) { g.pos.y = 60 - j * .15; KamBak(L(KM[K.Count + j]), TK.Kare(g, M.yuruyus, 1 / 60.0, 0, false, true, j > 150, 0, (K.Count - 1) % 900 >= 600, 1 + ((K.Count - 1) % 700 < 200 ? .3 : 0), (K.Count - 1) % 50 < 4 ? .02 : 0, 0, 0, (j % 90) / 90.0), K.Count + j); }
         Zipla(L(s["zip"]), D(s["no"])); double top = 0; foreach (var e in en) top = Math.Max(top, e); Bak("yürüyüş senaryosu " + D(s["no"]), ilk < 0, $"{K.Count} kare, {durumSay} ayrı durum, en büyük fark {top:E1}");
+    }
+
+    static int kamKare, kamHata; static double kamEn; static readonly string[] KAD = { "x", "y", "z", "yaw", "pitch", "omuz", "uzak", "gec", "geri", "comel", "surun", "acele", "taban", "hava", "havaUzak" };
+    static void KamBak(List<object> r, KameraMotoru.Girdi q, int i)
+    {
+        var c = new double[] { q.x, q.y, q.z, q.yaw, q.pitch, q.omuz, q.uzak, q.gec, q.geri, q.comel, q.surun, q.acele, q.taban, q.hava, q.havaUzak }; kamKare++; bool kotu = false; for (int j = 0; j < 15; j++) { double f = j == 3 ? Math.Abs(HM.Sar(c[3] - D(r[3]))) : Math.Abs(c[j] - D(r[j])); kamEn = Math.Max(kamEn, f); if (f > 1e-4) { if (!kotu && kamHata < 6) Console.WriteLine($"    kamera kare {i}: {KAD[j]} C# {c[j]:F5} web {D(r[j]):F5}"); kotu = true; } } if (kotu) kamHata++;
     }
 
     static int zipKare, zipHata; static double zipEn;
@@ -58,6 +66,7 @@ static class HareketTesti
     static int Main(string[] a)
     {
         var O = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); foreach (var s in L(O["yuruyus"])) Yuruyus(SCJson.O(s));
+        Bak("kamera takibi (aliKamera)", kamHata == 0, $"{kamKare} kare, en büyük fark {kamEn:E1}, sapan {kamHata}");
         Bak("zıplama evreleri (aliZip)", zipHata == 0, $"{zipKare} kare, en büyük fark {zipEn:E1}, sapan {zipHata}");
         { var C = new CubukMotoru(); Tablo("joystik (cubuk104)", L(O["cubuk"]), q => { var s = L(q[0]); switch ((string)s[0]) { case "d": C.Dugme(B(s[1])); break; case "s": C.Sifirla(); break; default: C.Cek(D(s[1]), D(s[2]), D(s[3]), D(s[4])); break; } return new[] { C.x, C.y, C.L, C.ax, C.ay, C.depar ? 1 : 0, C.kos ? 1 : 0, C.kilit ? 1.0 : 0 }; }); }
         { var J = new JiroskopMotoru(); double en = 0; int n = 0; foreach (var k in L(O["jiro"])) { var q = L(k); if (B(q[0])) J.Sifirla(); var w = L(q[3]); var g = q[4] == null ? null : L(q[4]); J.Adim(D(w[0]), D(w[1]), D(w[2]), g != null, g != null ? D(g[0]) : 0, g != null ? D(g[1]) : 0, g != null ? D(g[2]) : 0, (int)D(q[1]), D(q[2])); en = Math.Max(en, Math.Max(Math.Abs(J.yaw - D(q[5])), Math.Abs(J.pitch - D(q[6])))); n++; } Bak("jiroskop", en < 1e-6, $"{n} ölçüm, en büyük fark {en:E1}"); }

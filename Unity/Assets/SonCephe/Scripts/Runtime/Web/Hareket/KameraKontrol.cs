@@ -10,7 +10,7 @@ namespace SonCephe.Web.Hareket
     [RequireComponent(typeof(Camera)), DisallowMultipleComponent]
     public sealed class KameraKontrol : MonoBehaviour
     {
-        Camera _k; readonly KameraTakip _tk = new KameraTakip(); double _goz = double.NaN, _gec, _sT, _sA; float _fov = 60f; bool _gizli;
+        Camera _k; readonly KameraTakip _tk = new KameraTakip(); double _goz = double.NaN, _gec, _sT, _sA, _dep; float _fov = 60f; bool _gizli;
         /// <summary>Omuz kamerası sol omuzda · geri tepmenin kamerayı itişi (m) ve yatması (rad) · nişan büyütmesi (1: yok) · atış sonrası bekleme (sn).</summary>
         public bool omuzSol; public double tepme, tepmeYatis, buyutme = 1, atisBekleme;
         /// <summary>Karakterin gövdesi çizilmesin (birinci şahıs, dürbün ya da kamera gövdenin içinde).</summary>
@@ -22,7 +22,7 @@ namespace SonCephe.Web.Hareket
 
         void Awake() { _k = GetComponent<Camera>(); _k.nearClipPlane = .05f; Performans.RenkYonetici.KameraHazirla(_k); _fov = _k.fieldOfView; }
         void OnEnable() { Performans.KareYonetici.Kamera = _k; } void OnDisable() { if (ReferenceEquals(Performans.KareYonetici.Kamera, _k)) Performans.KareYonetici.Kamera = null; }
-        public void Sifirla() { _tk.Sifirla(); _goz = double.NaN; _gec = 0; _sT = _sA = 0; }
+        public void Sifirla() { _tk.Sifirla(); _goz = double.NaN; _gec = _dep = 0; _sT = _sA = 0; }
         /// <summary>Patlama ve ağır silah sarsıntısı. a: 0–1, t: sn.</summary>
         public void Sars(float a, float t) { _sA = Math.Max(_sA, a); _sT = Math.Max(_sT, t); }
         /// <summary>game.js explosion: 60 m'ye kadar uzaklıkla azalır.</summary>
@@ -31,8 +31,9 @@ namespace SonCephe.Web.Hareket
         internal void Kare(OyuncuHareket o, float dt)
         {
             var b = o.baglam; if (b.aracta) return; var M = o.Mantik; var p = M.p; var Y = M.yuruyus; var d = o.Durum; bool nis = o.Kontrol.Nisan, hava = b.havada, suda = p.suda && !hava, kapanik = !p.yasiyor || p.yarali;
-            _gec = HM.Kis(_gec + (nis ? dt / .10 : -dt / .15), 0, 1); double taban = Gorus.TabanFov(b.fpp, KontrolAyari.FovT, KontrolAyari.FovF), fh = Gorus.OptikFov(taban, nis || b.elDurbunu ? buyutme : 1) + (hava ? M.havaDurus.dal * 9 + M.havaDurus.il * 3 : 0); _fov += ((float)fh - _fov) * (float)HM.Pay(dt, Gorus.FovGecis); _k.fieldOfView = _fov; o.baglam.fovOran = _fov / taban;
-            double gw = suda ? (p.dalD > 0 ? DalisMotoru.KameraUst(p) > 1e8 ? .75 : DalisMotoru.KameraUst(p) : .75) - p.pos.y : Gorus.Goz[p.durus]; _goz = double.IsNaN(_goz) ? gw : _goz + (gw - _goz) * HM.Pay(dt, 17);
+            _dep += ((!hava && !nis && p.yasiyor && p.hiz > 4.6 && p.durus == 0 ? 1 : 0) - _dep) * HM.Pay(dt, 6); // hareket.js deparKam: koşarken görüş açısı az açılır
+            _gec = HM.Kis(_gec + (nis ? dt / .10 : -dt / .15), 0, 1); double taban = Gorus.TabanFov(b.fpp, KontrolAyari.FovT, KontrolAyari.FovF), fh = Gorus.OptikFov(taban, nis || b.elDurbunu ? buyutme : 1) + (b.fpp ? 2.5 * _dep : 0) + (hava ? M.havaDurus.dal * 9 + M.havaDurus.il * 3 : 0); _fov += ((float)fh - _fov) * (float)HM.Pay(dt, Gorus.FovGecis); _k.fieldOfView = _fov; o.baglam.fovOran = _fov / taban;
+            double gw = suda ? (p.dalD > 0 ? DalisMotoru.Goz(p) : .75) - p.pos.y : M.hal == HareketHali.Merdiven ? 1.6 : Gorus.Goz[p.durus]; _goz = double.IsNaN(_goz) ? gw : _goz + (gw - _goz) * HM.Pay(dt, 17);
             Vector3 yer; Quaternion bak = Bakis(p.yaw, p.pitch), don = bak; bool icinde = (b.fpp || b.elDurbunu || nis && _gec >= .6) && !hava && p.yasiyor;
             if (icinde)
             {   // göz: duvara 20 cm'den çok yaklaşmaz
