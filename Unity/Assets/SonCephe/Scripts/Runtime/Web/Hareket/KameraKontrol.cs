@@ -28,9 +28,18 @@ namespace SonCephe.Web.Hareket
         /// <summary>game.js explosion: 60 m'ye kadar uzaklıkla azalır.</summary>
         public void Patlama(Vector3 yer) => Sars(Mathf.Clamp01(1f - Vector3.Distance(transform.position, yer) / 60f) * .5f, .5f);
 
+        /// <summary>Araç kamerası (Surus kolu) bunlarla aynı kamerayı sürer: araçta sarkıp nişan alan yolcuda yaya kamerası çalışır; öteki hâllerde yer, görüş açısı, sarsıntı ve gövde gizliliği dışarıdan yazılır.</summary>
+        public bool yayaKamerasi; public float Fov { get => _fov; set { _fov = value; _k.fieldOfView = value; } } public Camera Kamera => _k;
+        /// <summary>Kareyi yazar ve sarsıntıyı ilerletir. nisanYeri: merminin ve nişangâhın çıktığı yer.</summary>
+        public void DisaridanYaz(Vector3 yer, Quaternion don, Vector3 nisanYeri, Vector3 nisanYonu, bool govdeGizli, float dt)
+        {
+            NisanYeri = nisanYeri; NisanYonu = nisanYonu; if (_sT > 0) { float s = (float)(_sA * _sT); yer += new Vector3(UnityEngine.Random.Range(-s, s), UnityEngine.Random.Range(-s, s), UnityEngine.Random.Range(-s, s)); _sT -= dt; if (_sT <= 0) _sT = _sA = 0; }
+            transform.SetPositionAndRotation(yer, don); if (govdeGizli != _gizli) { _gizli = govdeGizli; var e = GovdeGizle; if (e != null) e(govdeGizli); }
+        }
+
         internal void Kare(OyuncuHareket o, float dt)
         {
-            var b = o.baglam; if (b.aracta) return; var M = o.Mantik; var p = M.p; var Y = M.yuruyus; var d = o.Durum; bool nis = o.Kontrol.Nisan, hava = b.havada, suda = p.suda && !hava, kapanik = !p.yasiyor || p.yarali;
+            var b = o.baglam; if (b.aracta && !yayaKamerasi) return; var M = o.Mantik; var p = M.p; var Y = M.yuruyus; var d = o.Durum; bool nis = o.Kontrol.Nisan, hava = b.havada, suda = p.suda && !hava, kapanik = !p.yasiyor || p.yarali;
             _dep += ((!hava && !nis && p.yasiyor && p.hiz > 4.6 && p.durus == 0 ? 1 : 0) - _dep) * HM.Pay(dt, 6); // hareket.js deparKam: koşarken görüş açısı az açılır
             _gec = HM.Kis(_gec + (nis ? dt / .10 : -dt / .15), 0, 1); double taban = Gorus.TabanFov(b.fpp, KontrolAyari.FovT, KontrolAyari.FovF), fh = Gorus.OptikFov(taban, nis || b.elDurbunu ? buyutme : 1) + (b.fpp ? 2.5 * _dep : 0) + (hava ? M.havaDurus.dal * 9 + M.havaDurus.il * 3 : 0); _fov += ((float)fh - _fov) * (float)HM.Pay(dt, Gorus.FovGecis); _k.fieldOfView = _fov; o.baglam.fovOran = _fov / taban;
             double gw = suda ? (p.dalD > 0 ? DalisMotoru.Goz(p) : .75) - p.pos.y : M.hal == HareketHali.Merdiven ? 1.6 : Gorus.Goz[p.durus]; _goz = double.IsNaN(_goz) ? gw : _goz + (gw - _goz) * HM.Pay(dt, 17);
