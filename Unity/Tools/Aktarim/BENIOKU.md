@@ -19,6 +19,15 @@ export SC_UNITY=<yer>/Editor SC_IS=<geçici> SC_DXC=<yer>/dxc   # denetimler iç
 
 Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır, ikinci çalıştırmada değişmeyeni atlar.
 
+## Haritalar
+| Komut | Çıktı |
+|---|---|
+| `node is_harita.mjs` / `is_harita_veri.mjs` / `is_ortak.mjs` | Küçük haritaların GLB'si, katalog, mini harita; beş haritanın çarpışma verisi (`Veri/harita_<ad>.bytes`); kapı, cam ve gök malzemeleri |
+| `node is_canakkale.mjs [siper] [tunel] [nesne] [mini]`, `node is_ada.mjs [hepsi] [mini]` | Büyük haritaların akış paketleri (`Veri/harita_<ad>_*.bytes`), malzemeleri (`harita_malzeme_<ad>.json`), mini harita. Ada ~10 dk sürer |
+| `node canakkale_kiyas.mjs <harita> <klasör> [sıra]` | Paketlerden C# ile kurulan sahneyi (`mantik/SahneDokumu.cs`) web'in aynı noktadaki görüntüsüyle yan yana çizer |
+
+`SC_OLCUM=olcum.json` verilirse `mantik/` sınamalarının (SiperTesti, OtTesti, CimenTesti) web tarafı da yazılır.
+
 ## Kurallar
 - Çıktı `Assets/SonCephe/Art/Web/<Klasör>/<ad>.glb`, dokular `Art/Web/Dokular` (adları içerik özeti + `_Renk`, `_Normal`, `_MetallicSmoothness`, `_Isima`), tablolar `Art/Web/Veri/<ad>.json`, sesler `Art/Web/Ses`.
 - Ölçü metredir (`olcek` geometriye işlenir). Dosyada web ekseni durur; Unity'ye çevirme tek yerdedir: `WebKoordinat` (x işaret değiştirir).
