@@ -17,11 +17,11 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 16:17 UTC, unity-migration `466d85d` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 16:26 UTC, unity-migration `e1f9660` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| acilis | İlk açılış ve Eğitim yolu incelemesi | Sürüyor | ilk commit bekleniyor | 14: Arayuz (6), Oyun (5), Tools (2), Audio (1) | `80b48cc` 29.12 16:14 |
+| acilis | İlk açılış ve Eğitim yolu incelemesi | Birleşti | | | |
 | agtest | Bomba araştırması, ağ testleri, LiveKit | Birleşti | | | |
 | catisma | Ateş, hasar, bomba, eşya, efekt | Birleşti | | | |
 | doku | Araç lastiği kabartması düzeltmesi | Birleşti | | | |
@@ -39,13 +39,15 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 | Bağlantı | Kod | Sınama |
 |---|---|---|
 | Açılış → içerik, ayarlar, giriş ekranı → lobi | Var | Akış geliştirme sunucusunda geçti |
-| Lobi → eşleşme → yükleme → maç → sonuç → lobi | Var | Ambar ve Çanakkale geçti (sahnenin yerinde kukla); Kum Kale acilis kolunda |
+| Lobi → eşleşme → yükleme → maç → sonuç → lobi | Var | Ambar, Çanakkale ve Kum Kale (8 el, kopma ve dönüş) geçti: 65/65, sahnenin yerinde kukla |
 | Karakter, silah, IK, kamera, uzak oyuncular, araç, kapı, göstergeler | Var | Yalnız ayrı parçaların mantık sınamaları |
-| Çevrim dışı Eğitim | Var | Yalnız derlendi; acilis kolunda inceleniyor |
+| Çevrim dışı Eğitim | Var | Doğuş, hareket, araç/hedef/masa yerleri motorsuz sınandı (27/27); açılış hatasında Türkçe hata ekranı var |
 
 ## Sıradaki işlem
-1. **acilis** (ilk açılıştan Eğitim'e yol) incelemesini birleştir (insa birleşti). 2. Kullanıcıdan Android derlemesi iste. 3. Çıkan hataları düzelt, telefondaki ilk denemenin sonucuna göre ilerle, sonra iOS.
-Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, "MAÇA DÖN" önerisinde LOBİ seçeneği, asker sözlerinin ayrı öğesi.
+1. Kullanıcı Android derlemesini başlatır (`unity-migration`); sonuç ya da günlük gelince düzelt.
+2. Paket çıkarsa telefonda: açılış, giriş ekranı, çevrim dışı Eğitim (yürü, koş, zıpla, çömel, sürün, silah, 1. şahıs, araç), çık ve yeniden gir. Hata olursa "HATA n" düğmesi → PAYLAŞ.
+3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla), sonra iOS derlemesi.
+Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, "MAÇA DÖN" önerisinde LOBİ seçeneği, asker sözlerinin ayrı öğesi, yüklenemeyen araç modelinin her karede yeniden denenmesi, `KarakterKatalog.Yukle` hatalı görevi saklıyor.
 
 ## Hatalar
 | Hata | Durum |
@@ -70,7 +72,7 @@ Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü min
 | Çatışma: ateş, tepme, hasar, bomba, sis, füze, bıçak, çanta, yağma, ölüm sandığı, dürbünler, efektler, Eğitim poligonu (`Web/Savas`) | Yağma listesi 4 harita × 4 tohumda (79.452 eşya) sunucuyla aynı; geliştirme sunucusunda iki istemciyle 18/18. Bileşenler Unity'de koşmadı. Ağda sınanmadı: füze, araç vurma, yardım sandığı, kaldırma, arena silah seçimi. Çanakkale asker sesleri henüz yok (oyun kolunda) |
 | Araç sürüşü (kara, motosiklet, tank, helikopter, uçak), uçaktan atlayış, düşüş, paraşüt, bekleme alanı, havan, obüs, hava saldırısı (`Web/Surus`) | 77 sürüş ölçüsü ve 24 düşüş web ile aynı; ağda 30/30 (yalnız Ada, yalnız Uaz, düz zemin). Ağda sınanmadı: havan, obüs, tank, hava araçları (agtest kolunda). Oyunda görülmedi |
 | Maç içi arayüz: düğmeler, düzenleyici, göstergeler, haritalar, çanta, jest çarkı, yazışma, öldürme şeridi, izleme, zafer, sonuç, Kum Kale, Ambar, karargâh, Eğitim (`Web/Arayuz/Mac`) | Kukla veriyle 50/50, geliştirme sunucusunda 12/12 (Kum Kale, Ada, Çanakkale). Web görüntüsüyle yalnız ana maç ekranı ve büyük harita karşılaştırıldı. Dokunma ve görüntü Unity'de denenmedi. Eksik: çantadaki kamuflaj kutusu, sonuç ekranının karakter sahnesi (oyun kolunda) |
-| Lobi arayüzü: giriş, lobi, Fatih girişi, envanter, mağaza ve UC, RP (UC ile seviye alma dahil), rütbe, arkadaş, klan, profil, ayarlar; 3B lobi, garaj, rozetler (`Web/Arayuz`) | 2B ekranlar yerel sınama sunucusuna bağlı: 110 + 122 + 27 denetim geçti. Garaj, önizleme ve ayar köprüsünün çalışan sınaması yok. Unity'de görülmedi. Web'den farklar: bilgisayara özel ayarlar, garaj fotoğrafını galeriye kaydetme ve Elif'in saçtığı kelebekler yok |
+| Lobi arayüzü: giriş, lobi, Fatih girişi, envanter, mağaza ve UC, RP (UC ile seviye alma dahil), rütbe, arkadaş, klan, profil, ayarlar; 3B lobi, garaj, rozetler (`Web/Arayuz`) | 2B ekranlar yerel sınama sunucusuna bağlı sınandı; birleşmiş kodda yönetim, UC, klan, profil, RP, rütbe, sosyal, lobi 165/165. Garaj, önizleme ve ayar köprüsünün çalışan sınaması yok. Unity'de görülmedi. Web'den farklar: bilgisayara özel ayarlar, garaj fotoğrafını galeriye kaydetme ve Elif'in saçtığı kelebekler yok |
 | Haritalar: Ambar, Kum Kale, Eğitim, Çanakkale, Karayel Adası; çarpışma, parça parça yükleme, su, gök, kapı, cam, bölge duvarı (`Web/Harita`; ~158 MB) | Çarpışma 11 sorgu × 4000 noktada sunucuyla aynı; 658 gölgelendirici çeşidi 0 hata; web çizicisinde yan yana görüntü farkı düşük (en çok Eğitim zemini: biraz bulanık). Unity görüntüsü, FPS ve bellek ölçülmedi. Eksik: Ada'da güneş parlaması (Standard malzemeler), yüksek çözünürlüklü mini harita; Çanakkale siper içi görüntüsü karşılaştırılamadı |
 | Sahne bağlantıları: `Web_Acilis` → `Web_Lobi` → `Web_Mac`, sonuç, zafer töreni, kopunca maça dönme, çevrim dışı Eğitim (`Web/Oyun`) | Geliştirme sunucusuna karşı akış 50/50 (Ambar ve Çanakkale; sahnenin yerinde kukla oyuncu). 539 merdiven ve 240 tören yeri sınandı. Kum Kale uçtan uca sınanmadı. Unity'de ve telefonda hiç çalışmadı |
 | Ağ istemcisi: hesap, takım, eşleşme, maç, sohbet, klan, RP, UC, şans, rütbe, takım sesi, yeniden bağlanma (`Web/Ag`, `AG_PROTOKOLU.md`) | Yerel geliştirme sunucusunda iki istemciyle 126/126 denetim (birleştirme sonrası iki koşunun birinde bomba hasarı ve ona bağlı iyileşme adımı tutmadı, ikincisi 126/126; nedeni kesinleşmedi, sınama oyuncusunun durduğu yer olabilir); konum paketi, bölge ve ara değer web ile aynı. Araç, kapı, havan, Kum Kale ve Karayel iletileri yazıldı ama henüz koşulmadı; telefonda ve wss ile denenmedi |

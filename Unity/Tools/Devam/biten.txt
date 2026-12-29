@@ -8,3 +8,4 @@ harita
 oyun
 agtest
 insa
+acilis
