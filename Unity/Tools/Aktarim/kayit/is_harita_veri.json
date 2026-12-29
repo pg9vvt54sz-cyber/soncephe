@@ -1,0 +1,16 @@
+{
+ "is": {
+  "canakkale": {
+   "o": "7b9120a79b833781",
+   "c": [
+    "Veri/harita_canakkale.bytes"
+   ]
+  },
+  "ada": {
+   "o": "94f809ed3d524f67",
+   "c": [
+    "Veri/harita_ada.bytes"
+   ]
+  }
+ }
+}
