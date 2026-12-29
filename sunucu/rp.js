@@ -61,7 +61,7 @@ class Rp {
 
   // ---- seviye ödülleri. sat: 'u' ücretsiz, 'p' premium
   bekleyen(r) { const O = this.Vno(r.no).odul, sv = this.seviye(r), L = []; for (let i = 1; i <= sv; i++) { if (O.U[i] && !r.au.includes(i)) L.push(['u', i]); if (r.pr && !r.ap.includes(i)) L.push(['p', i]); } return L; }
-  verOdul(a, r, L) { const O = this.Vno(r.no).odul, p = a.prof ||= {}; for (const [s, i] of L) { (s === 'u' ? r.au : r.ap).push(i); KDM.hakEkle(p, (s === 'u' ? O.U : O.P)[i].k); } this.C.H.kirli.add(a); }
+  verOdul(a, r, L) { const O = this.Vno(r.no).odul, p = a.prof ||= {}; let uc = 0; for (const [s, i] of L) { const o = (s === 'u' ? O.U : O.P)[i]; (s === 'u' ? r.au : r.ap).push(i); if (o.uc) uc += o.uc; else KDM.hakEkle(p, o.k); } if (uc) { this.C.SANS.ekle(a, uc); this.C.gunluk?.(`RP ödülü: sezon ${r.no}, ${a.gid}, +${uc} UC`); } this.C.H.kirli.add(a); }
   odulAl(a, sat, sv, now = this.saat()) { const r = this.al(a, now); if (!r || r.no !== this.s?.no || this.durum(now) !== 'acik') return { hata: ['kapali', 'RP sezonu açık değil'] }; const B = this.bekleyen(r); if (sat === '*') { if (!B.length) return { hata: ['yok', 'Alınacak ödül yok'] }; this.verOdul(a, r, B); this.yaz(a); return { L: B }; }
     if ((sat !== 'u' && sat !== 'p') || !Number.isInteger(sv) || !(sat === 'u' ? this.V.odul.U : this.V.odul.P)[sv]) return { hata: ['yok', 'Ödül bulunamadı'] }; if (!B.some(x => x[0] === sat && x[1] === sv)) return { hata: (sat === 'u' ? r.au : r.ap).includes(sv) ? ['alindi', 'Bu ödülü zaten aldın'] : sat === 'p' && !r.pr ? ['premium', 'Premium ödül için RP’yi açmalısın'] : ['seviye', `Bu ödül RP ${sv} seviyesinde açılır`] };
     this.verOdul(a, r, [[sat, sv]]); this.yaz(a); return { L: [[sat, sv]] }; }

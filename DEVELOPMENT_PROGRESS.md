@@ -733,3 +733,5 @@ v146.0-1 (2026-12-28): Çanakkale uçaksız ve beklemesiz. Takımlar rastgele b�
 147.0-1: Araçlar artık takla atmaz (145'teki takla kaldırıldı). Gövde öne/arkaya en çok 24°, yana 17° yatar; çarpma, düşme ve patlama devirmez. Sınama: testler/v147/devrilmez147.cjs, Çanakkale ve Karayel'de geçti. Gerçek telefonda denenmedi.
 
 RP Sezon 01 (2026-12-29): `claude/rp-sezon1` dalında tamamlandı, 148.0-1 ile ana sürüme girdi. Sunucu, 100 seviye, görevler, 9 ana ödül, RP ekranı, sınamalar. Ayrıntı: Belgeler/RP_SEZON01.md
+
+149.0-1: RP'deki sıradan desen, araba ve kıyafet ödüllerinin yerine toplam 600 UC kondu (premium 65 seviyede 540, ücretsiz 12 seviyede 60). Maçlar UC vermez (`sans.js` maç kazancı kaldırıldı). RP'de başka ödüle basınca araba hemen kalkar. Sınama: rp1/sunucu_rp 164/164, rp1/ekran_rp a, b, c, d, v149/macuc149. Gerçek telefonda denenmedi.

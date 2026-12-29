@@ -11,7 +11,7 @@ const SET = { kostum: 'kralice', tac: 'kelebek', sac: 'kelebek', kask: '', maske
 // giysi önizlemesinde kameranın baktığı yer: [orta yükseklik, görünen boy, yön]
 const BAK = { tac: [1.66, .62, .35], sac: [1.52, .95, 2.4], kask: [1.62, .72, .4], maske: [1.60, .62, .2], gozluk: [1.62, .55, .2], canta: [1.22, 1.15, 2.75], kanat: [1.22, 1.62, 2.75], aksesuar: [.95, .8, .6], eldiven: [1.15, 1.0, -.35], tum: [.94, 1.98, .25] };
 // modeli olmayan ödüller (avatar, çerçeve, arka plan, ünvan, emoji) sayfada kendi kullanıldığı biçimle gösterilir
-export const ucBoyutlu = o => !!o && !/^[vgumc]\./.test(o.k[0]);
+export const ucBoyutlu = o => !!o && !/^([vgumc]|uc)\./.test(o.k[0]);
 
 export function rpSahneKur(C) {
   const { EK } = C; let s = null, no = 0; const A = { get acik() { return !!s; }, get S() { return s; } };
@@ -44,9 +44,9 @@ export function rpSahneKur(C) {
     let ds = null; if (h === 'e') { ds = DS.kodla(C.prof, true).split(''); ds[12] = DS.ELDIVEN[a]?.k || '-'; ds = ds.join(''); }
     const K = await kisi(dans || a === 'kostum' ? 'Elif' : a === 'sac' && ['Aysun', 'Kumru'].includes(kr) ? 'Elif' : kr, eq, { ds, silah: h === 'e' ? 'M416' : '' }), B = BAK[h === 'e' ? 'eldiven' : BAK[a] ? a : 'tum'], n = { kok: new THREE.Group(), cy: B[0], boy: B[1], en: B[1] * .6, yaw: B[2], yer: 1, p: .04, tur: dans ? 'dans' : 'giysi', rig: K.r, kare: K.kare, birak: K.birak }; n.kok.add(K.r.root); n.kok.traverse(() => {});
     if (dans) { let d0 = 0; n.boy = 2.3; n.en = 1.9; n.yaw = 0; n.kare = d => { if (!K.r.dns || K.r.dns.son) { d0 += d; if (d0 > .8) { d0 = 0; K.r.dns = null; C.dans(K.r); } } K.kare(d); }; C.dans(K.r); } return n; }
-  // o: ödül ya da null (karşılama). Dönen söz model ekrana gelince biter; arada başka ödül istenirse eskisi atılır
-  A.goster = async o => { if (!s) A.ac(); const n0 = ++no, eski = s.n; s.bek = true; let n = null; try { n = o ? await yap(o) : await kahraman(); } catch (e) { console.warn('rp önizleme', e); } if (!s || n0 !== no) { if (n) { n.kok.removeFromParent(); n.birak?.(); } return false; } if (s.n === eski) at(); s.bek = false; if (!n) return false; s.n = n; s.S.add(n.kok); s.y = n.y0 ?? n.yaw ?? 0; s.p = n.p ?? .05; s.z = s.zh = 1; s.bos = 9; s.yer.visible = !!n.yer; s.ciz = 1; yerles(); return true; };
-  A.bosalt = () => { no++; if (s) { at(); s.ciz = 1; s.yer.visible = false; } };
+  // o: ödül ya da null (karşılama). Dönen söz model ekrana gelince biter; önceki model hemen kalkar (yeni ödül yüklenirken eski araba görünmez), arada başka ödül istenirse eskisi atılır
+  A.goster = async o => { if (!s) A.ac(); const n0 = ++no; at(); s.yer.visible = false; s.ciz = 1; s.bek = true; let n = null; try { n = o ? await yap(o) : await kahraman(); } catch (e) { console.warn('rp önizleme', e); } if (!s || n0 !== no) { if (n) { n.kok.removeFromParent(); n.birak?.(); } return false; } s.bek = false; if (!n) return false; s.n = n; s.S.add(n.kok); s.y = n.y0 ?? n.yaw ?? 0; s.p = n.p ?? .05; s.z = s.zh = 1; s.bos = 9; s.yer.visible = !!n.yer; s.ciz = 1; yerles(); return true; };
+  A.bosalt = () => { no++; if (s) { at(); s.bek = false; s.ciz = 1; s.yer.visible = false; } };
   A.yer = k => { if (s) { s.kutu = k; yerles(); } }; // modelin ekranda duracağı dikdörtgen: [x, y, en, boy] (oyun pikseli)
   A.cevir = (x, y) => { if (!s) return; s.y += x * .011; s.p = kis(s.p + y * .006, -.45, 1.15); s.bos = 0; s.ciz = 1; }; A.yakin = f => { if (s) { s.zh = kis(s.zh * f, .7, 4); s.bos = 0; } }; A.sifirla = () => { if (s?.n) { s.y = s.n.y0 ?? s.n.yaw ?? 0; s.p = s.n.p ?? .05; s.zh = 1; } };
   function yerles() { const n = s?.n, K = s?.kutu; if (!K || !n) return; const W = EK.W, H = EK.H, k = s.k; s.W = W; s.H = H; const pm = Math.min(K[3] / n.boy, K[2] / Math.max(.05, n.en)) * s.z, D = H / (2 * pm * TG), cx = K[0] + K[2] / 2, cyp = K[1] + K[3] / 2, m = new V3((n.ox || 0) * (1 - kis(s.z - 1, 0, 1)), n.cy, 0);

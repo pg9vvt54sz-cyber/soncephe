@@ -2,6 +2,10 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## 149.0-1 – RP'de UC ödülleri (toplam 600)
+
+`rp1/sunucu_rp` 164/164: 660 UC'ye RP alan hesap 100. seviyede toplam 600 UC almış olur, premium açılmadan premium UC verilmez, aynı seviye ikinci kez ödenmez, "tümünü al" ve sezon sonu teslimi doğru toplamı bir kez ekler. `rp1/ekran_rp` a, b, c (896×414): kutular, önizleme, toplu alma penceresi ve sayfadaki bakiye. `rp1/ekran_rp` d (normal ve düşük grafik): ödüle ya da bölüme basınca araba aynı anda kalkar, kapatınca geri gelir. `v149/macuc149`: kazanılan, kaybedilen ve Kum Kale maçı bakiyeyi değiştirmez; istatistik, deneyim ve RP görevleri işler. Gerçek telefonda denenmedi.
+
 ## 148.0-1 – 147'den geçiş
 
 `v148/yukselt148`: 147 sunucusunda açılan hesap 148'de aynı giysi, silah ve UC ile, yeniden giriş istemeden açılıyor. Sezon başlatılmadan RP kapalı. `rp baslat hemen` çalışan sunucuda işliyor ve açık oyunda kendiliğinden görünüyor; sunucu yeniden başlayınca sezon sürüyor. `sunucu_rp` 150 geçti. APK ve IPA içindeki 1.227 dosya kaynakla aynı. Gerçek telefon: test edilmedi.

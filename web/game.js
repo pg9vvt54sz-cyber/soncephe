@@ -1341,7 +1341,7 @@ function endMatch(won) {
   SONUC.hazir({ yerel: 1, won, place, takim: units.bots.length + 1, boy: 1, kills: player.kills, dmg: Math.round(player.dmgDone), surv, xp }, SONUC.secti); // pencere kendiliğinden açılmaz: sağ üstte LOBİYE DÖN (sonuc57.js)
 }
 // çevrim içi maç sonucu: bütün sayılar sunucudan gelir ve hesaba orada yazılır
-function macSonu(S) { C55.bitir(); K56.bitir(); OYAZ.basla(); /* maçın takım yazışması silinir, özel mesajlar kalır */ SANS.bakiye(S.ucB); GOS.izleBitir(); CANTA.kapat(); SANDIK.kapat(); GIRIS.kapat(); state = 'end'; document.exitPointerLock?.(); if (S.prof) { for (const k of ['matches', 'wins', 'deaths', 'kills', 'dmg', 'time', 'best', 'level', 'xp', 'history', 'kp', 'kpEn', 'kn', 'enk', 'cv']) if (S.prof[k] != null) prof[k] = S.prof[k]; saveProf(); refreshProfile(); } SONUC.hazir(S, S.terk || SONUC.secti); }
+function macSonu(S) { C55.bitir(); K56.bitir(); OYAZ.basla(); /* maçın takım yazışması silinir, özel mesajlar kalır */ GOS.izleBitir(); CANTA.kapat(); SANDIK.kapat(); GIRIS.kapat(); state = 'end'; document.exitPointerLock?.(); if (S.prof) { for (const k of ['matches', 'wins', 'deaths', 'kills', 'dmg', 'time', 'best', 'level', 'xp', 'history', 'kp', 'kpEn', 'kn', 'enk', 'cv']) if (S.prof[k] != null) prof[k] = S.prof[k]; saveProf(); refreshProfile(); } SONUC.hazir(S, S.terk || SONUC.secti); }
 // ölünce hayattaki takım arkadaşları izlenir (numarayla geçiş); hepsi ölünce maç sonu açılır
 function izle() { state = 'spec'; $('vig').style.boxShadow = ''; GOS.izleBasla(); }
 // (121) lobiye dönüş hiçbir durumda takılmaz: onay penceresi açıkken yeniden doğulsa, izlenen kişi ölse, sonuç gecikse ya da temizlik sırasında bir adım hata verse de oyuncu lobiye geçer

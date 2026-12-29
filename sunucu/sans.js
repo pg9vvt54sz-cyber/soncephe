@@ -1,13 +1,13 @@
 // SON CEPHE – şans sandığı: UC bakiyesi, çekiliş ve UC kazanma yolları. UC ayrıca yönetici onayıyla paket olarak yüklenir (uc.js).
 // Tek doğru kaynak burasıdır: bakiye ve çıkan eşya sunucuda belirlenir (crypto.randomInt), telefondan gelen hiçbir sayı okunmaz. Çekiliş tek adımda (await'siz) biter:
 // aynı anda gelen iki istek birbirinin parasını harcayamaz; aynı istek numarası ikinci kez gelirse (yanıt yolda kaybolmuştur) yeniden ücret alınmaz, aynı sonuç döner.
-// Hesap kaydı (a.sans): { uc, gun: son günlük hediyenin günü, mg/mk: maçlardan bugün kazanılan, n: toplam çevirme, son: { no, S, t } }. Çıkan eşya hesabın hk listesine yazılır (kademe.js › hakEkle).
+// Hesap kaydı (a.sans): { uc, gun: son günlük hediyenin günü, mg/mk: 148 ve öncesinde maçlardan o gün kazanılan (artık kullanılmaz), n: toplam çevirme, son: { no, S, t } }. Çıkan eşya hesabın hk listesine yazılır (kademe.js › hakEkle).
 'use strict';
 const crypto = require('crypto'), KDM = require('./kademe.js');
 const FIYAT = { 1: 60, 10: 500 }, UST = 9999999, PAY = 10000;
 // Olasılıklar (on binde): eşya toplam %10, geri kalanı teselli UC. İADE: aynı eşya yeniden çıkınca geri verilen UC. Ödül listesiyle birlikte telefona gider ve sayfada yazılır.
 const ORAN = { 4: 30, 3: 120, 2: 250, 1: 600 }, TESELLI = [[20, 500], [15, 1200], [10, 2800], [5, 4500]], IADE = { 1: 10, 2: 20, 3: 40, 4: 100 };
-const KAZANC = { ilk: 500, gun: 60, macGun: 200, bitir: 5, oldurme: 3, bot: 1, oldurmeEn: 15, ilk10: 10, birinci: 25, kale: 3, kaleZafer: 5 };
+const KAZANC = { ilk: 500, gun: 60 }; // maçlar UC vermez (149, kullanıcının isteği): UC yalnız ilk giriş, günlük giriş, RP ödülü, şans sandığı ve onaylanan paketten gelir
 const tablo = (h, T, sart = x => x[1]) => Object.keys(T).filter(k => sart(T[k]).sn > 0).map(k => [h + '.' + k, sart(T[k]).sn]);
 const LISTE = [...tablo('d', KDM.DESEN), ...tablo('a', KDM.ARAC, x => x), ...tablo('k', KDM.KASA), ...tablo('b', KDM.BICAK), ...tablo('e', KDM.ELDIVEN), ...tablo('y', KDM.GIYSI, x => x)];
 const HAVUZ = { 1: [], 2: [], 3: [], 4: [] }; for (const [k, sn] of LISTE) HAVUZ[sn].push(k);
@@ -37,18 +37,12 @@ class Sans {
   ekle(a, n) { const S = this.al(a); S.uc = Math.min(UST, S.uc + tam(n)); this.C.H.kirli.add(a); return S.uc; }
   // oyuna giriş: ilk giriş hediyesi (bir kez) ve günlük giriş (Türkiye gününe göre günde bir; saat geri alınırsa yeniden verilmez)
   girdi(a, now = Date.now()) { const S = this.al(a), K = [], g = gunNo(now); if (S.ilk) { delete S.ilk; this.ekle(a, KAZANC.ilk); K.push(['ilk', KAZANC.ilk]); } if (g > S.gun) { S.gun = g; this.ekle(a, KAZANC.gun); K.push(['gun', KAZANC.gun]); } return { uc: S.uc, K }; }
-  bugun(S, now) { const g = gunNo(now); if (g > S.mg) { S.mg = g; S.mk = 0; } return S.mk; }
-  // maç sonucu: sayılar maç sunucusundan gelir. Erken ayrılana ve sunucu hatasıyla kapanan maça UC yok; günde en çok KAZANC.macGun
-  mac(a, s, now = Date.now()) { const S = this.al(a), Z = KAZANC, once = this.bugun(S, now); let n = 0; if (!s.terk && !s.puansiz) { const gk = Math.min(sayi(s.kills), sayi(s.gk)), bk = sayi(s.kills) - gk, yeter = sayi(s.surv) >= 180;
-      if (s.arena) n = (yeter ? Z.kale + (s.won ? Z.kaleZafer : 0) : 0) + Math.min(5, gk);
-      else n = (yeter ? Z.bitir + (s.won ? Z.birinci : 0) + (s.place <= 10 && s.takim >= 20 ? Z.ilk10 : 0) : 0) + Math.min(Z.oldurmeEn, gk * Z.oldurme + bk * Z.bot); }
-    n = Math.max(0, Math.min(Math.floor(n), Z.macGun - once)); S.mk += n; s.uc = n; s.ucB = this.ekle(a, n); if (S.mk >= Z.macGun) s.ucS = 1; const h = a.prof?.history?.[0]; if (h) h.uc = n; return n; } // maç geçmişinde de görünür
   // çevirme. no: isteğin telefonda üretilen numarası
   cevir(a, n, no) { const f = n === 1 || n === 10 ? FIYAT[n] : 0; if (!f || typeof no !== 'string' || !/^[\w-]{8,40}$/.test(no)) return { hata: ['is', 'Geçersiz çevirme isteği'] }; const S = this.al(a);
     if (S.son?.no === no) return { uc: S.uc, S: S.son.S, hk: a.prof?.hk || [] }; if (S.uc < f) return { hata: ['uc', `Yeterli UC yok (${S.uc}/${f})`] };
     S.uc -= f; const oz = this.C.ozelMi?.(a.gid), p = a.prof ||= {}, L = []; for (let i = 0; i < n; i++) { const r = cek(); if (r.k) { if (oz || p.hk?.includes?.(r.k)) r.iade = IADE[r.sn]; else KDM.hakEkle(p, [r.k]); } S.uc = Math.min(UST, S.uc + (r.uc || r.iade || 0)); L.push(r); }
     S.n += n; S.son = { no, S: L, t: Date.now() }; this.C.H.kirli.add(a); return { uc: S.uc, S: L, hk: p.hk || [] }; }
-  ozet(a, now = Date.now()) { const S = this.al(a); return { uc: S.uc, mk: this.bugun(S, now), fiyat: FIYAT, oran: ORAN, teselli: TESELLI, iade: IADE, kazanc: KAZANC, L: LISTE, hk: a.prof?.hk || [] }; }
+  ozet(a) { const S = this.al(a); return { uc: S.uc, fiyat: FIYAT, oran: ORAN, teselli: TESELLI, iade: IADE, kazanc: KAZANC, L: LISTE, hk: a.prof?.hk || [] }; }
   mesaj(c, m, ack) { const { H } = this.C, a = c.hesap; if (H.dolu('sa' + c.gid, 30, 10000)) return ack(false, 'hiz', 'Çok hızlı, biraz bekle'); H.art('sa' + c.gid, 10000);
     if (m.is === 'al') { const { K } = this.girdi(a); return ack(true, null, null, { ...this.ozet(a), K }); }
     if (m.is === 'cevir') { const r = this.cevir(a, m.n, m.no); return r.hata ? ack(false, ...r.hata) : ack(true, null, null, r); }

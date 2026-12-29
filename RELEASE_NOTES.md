@@ -1,3 +1,15 @@
+# SON CEPHE 149.0-1 – RP ödüllerinde desen yerine toplam 600 UC
+
+**Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir.**
+
+- RP'deki sıradan silah, sandık, eldiven, bıçak, araba ve kıyafet ödülleri kalktı; yerlerine 5, 10 ve 25 UC'lik ödüller geldi. RP'yi 100. seviyeye kadar bitiren oyuncu toplam 600 UC kazanır (premium 540, ücretsiz 60).
+- 9 büyük ödül aynı seviyelerde duruyor. Avatar, emoji, profil arka planı, çerçeve ve ünvanlar da duruyor.
+- UC ödülü alınır alınmaz bakiyeye eklenir, aynı seviye ikinci kez verilmez.
+- Maç oynamak, bitirmek ya da kazanmak artık UC vermez. İlk giriş (500) ve günlük giriş (60) hediyesi duruyor.
+- RP'de başka bir ödüle basınca karşılama arabası hemen kalkar; düşük grafikte araba resmi de kalkar.
+
+Gerçek telefonda denenmedi.
+
 # SON CEPHE 148.0-1 – RP Sezon 01: Pembe Kraliçe
 
 **Eski uygulamalar açılışta yeni dosyaları kendisi indirir; sunucu önce güncellenmelidir.**

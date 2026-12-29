@@ -20,7 +20,8 @@ Süren sezonun üstüne yazılmaz. 2. sezon: `sunucu/rp_veri.js` içindeki `SEZO
 - 660 UC, 100 seviye, seviye başına 100 RP. Fazla puan sonraki seviyeye geçer.
 - RP almadan da görev yapılır ve seviye ilerler. RP sonradan alınırsa geçilmiş seviyelerin bütün RP ödülleri alınabilir olur.
 - UC düşme ile RP'nin açılması sunucuda tek adımdır. Aynı anda gelen iki istek ikinci kez UC düşmez. UC yetmezse hiçbir şey değişmez ve "Yetersiz UC" yazar.
-- UC tek yerde durur (oyunun eski UC'si). RP ödüllerinde UC, sandık kuponu, oyun parası, jeton, geliştirme malzemesi ve sprey yoktur; bunlar oyunun ekonomisinde bulunmuyor, yenisi uydurulmadı.
+- UC tek yerde durur (oyunun eski UC'si, `sans.js`). Sıradan silah, sandık, eldiven, bıçak, araba ve kıyafet görünümleri 149.0-1'de sahibin isteğiyle kaldırıldı, yerlerine 5, 10 ve 25 UC'lik ödüller kondu: premium 65 seviyede 540 UC, ücretsiz 12 seviyede 60 UC, toplam 600 UC. RP'yi bitiren oyuncu gelecek sezon için 600 UC biriktirmiş olur. Miktarlar `rp_veri.js` içinde `UC_BUYUK` ve `UC_TOPLAM` satırlarındadır; toplam tutmazsa sunucu açılmaz.
+- UC ödülü her seviye için bir kez, alındığı anda (ya da sezon sonunda kendiliğinden) bakiyeye eklenir ve sunucu günlüğüne yazılır. Sandık kuponu, oyun parası, jeton, geliştirme malzemesi ve sprey yoktur.
 - Kozmetikler sezon bitince de oyuncuda kalır. Alınmamış ama hak edilmiş ödüller sezon sonunda kendiliğinden verilir.
 - Görevler: günde 5 görev 150 RP; 4 hafta × 10 görev, haftada 1.250 RP; sezon boyunca 20 görev × 150 RP. Toplam 12.500, gereken 10.000.
 - Görevleri maç sunucusu sayar (vuruş, mesafe, iniş, bölge, kaldırma…). Telefon puan gönderemez. Özel oda sayılmaz.
@@ -75,7 +76,7 @@ RP ekranı beş kez açılıp kapatıldı: birikme yok (kapalıyken her seferind
 ## Testler
 | Sınama (`testler/rp1`) | Ne denendi | Sonuç |
 |---|---|---|
-| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, sahte istekler | 150/150 |
+| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, UC ödülleri, sahte istekler | 164/164 |
 | `ekran_rp` | RP ekranı, satın alma, ödül alma, kutlama, sezon bitişi; 896×414 ve 640×320 | Geçti |
 | `lobi_rp` | Envanterde giy, çıkar, varsayılana dön; seçim kalıcı; başkaları lobide görür | Geçti |
 | `mac_rp` | Bütün set gerçek maçta, iki oyuncunun ekranında | Geçti |
@@ -102,102 +103,102 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | Seviye | RP (660 UC) | Ücretsiz |
 |---|---|---|
 | 1 | Kristal Kelebek Avatarı | Pembe Tomurcuk Avatarı |
-| 2 | Kiraz Çiçeği Silah Deseni |  |
+| 2 | 5 UC |  |
 | 3 | Kalp Emojisi |  |
-| 4 | Şafak Sandık Deseni |  |
-| 5 | Bayrak Eldiven | Selam Emojisi |
-| 6 | Kum Rengi Paraşüt |  |
+| 4 | 5 UC |  |
+| 5 | 5 UC | Selam Emojisi |
+| 6 | 5 UC |  |
 | 7 | Gül Kristali Profil Arka Planı |  |
-| 8 | Şafak Silah Deseni |  |
-| 9 | Kiraz Çiçeği Sandık Deseni |  |
-| **10** | **Kristal Kelebek Tacı** | Bayrak Sandık Deseni |
+| 8 | 5 UC |  |
+| 9 | 10 UC |  |
+| **10** | **Kristal Kelebek Tacı** | 5 UC |
 | 11 | Kelebek Emojisi |  |
-| 12 | Gece Kaskı |  |
-| 13 | Çöl Silah Deseni |  |
+| 12 | 5 UC |  |
+| 13 | 5 UC |  |
 | 14 | Rose Gold Taç Avatarı |  |
-| 15 | Çöl Sandık Deseni | Mermilik |
+| 15 | 25 UC | 5 UC |
 | 16 | "Kristal Kalp" Ünvanı |  |
-| 17 | Şafak Eldiven |  |
-| 18 | Gaz Maskesi |  |
-| 19 | Bayrak Silah Deseni |  |
+| 17 | 5 UC |  |
+| 18 | 5 UC |  |
+| 19 | 10 UC |  |
 | **20** | **Kelebek Prenses Saçı** | Pembe Tomurcuk Profil Arka Planı |
 | 21 | Taç Emojisi |  |
-| 22 | Kaplan Sandık Deseni |  |
-| 23 | Şehir Kamuflajı Takımı |  |
+| 22 | 5 UC |  |
+| 23 | 5 UC |  |
 | 24 | Pembe Ayı Avatarı |  |
-| 25 | Gümüş Silah Deseni | Büyük Çöl Çantası |
-| 26 | Avcı Bıçağı |  |
-| 27 | Gümüş Sandık Deseni |  |
+| 25 | 25 UC | 5 UC |
+| 26 | 5 UC |  |
+| 27 | 5 UC |  |
 | 28 | İnci Beyazı Profil Arka Planı |  |
-| 29 | Kaplan Eldiven |  |
+| 29 | 10 UC |  |
 | **30** | **Pembe Kelebek Paraşütü** | Teşekkür Emojisi |
-| 31 | Kaplan Silah Deseni |  |
+| 31 | 5 UC |  |
 | 32 | Öpücük Emojisi |  |
-| 33 | Okyanus Sandık Deseni |  |
-| 34 | Küçük Siyah Çanta |  |
-| 35 | Kristal Kelebek Çerçevesi | Gece Sandık Deseni |
-| 36 | Zümrüt Silah Deseni |  |
-| 37 | Zümrüt Sandık Deseni |  |
+| 33 | 10 UC |  |
+| 34 | 5 UC |  |
+| 35 | Kristal Kelebek Çerçevesi | 5 UC |
+| 36 | 25 UC |  |
+| 37 | 5 UC |  |
 | 38 | Melek Kanadı Avatarı |  |
-| 39 | Çini Eldiven |  |
-| **40** | **Pembe Kraliçe Oyuncak Ayı Çantası** | Kar Kaskı |
-| 41 | Zehir Silah Deseni |  |
-| 42 | Gece Takımı |  |
-| 43 | Zehir Sandık Deseni |  |
+| 39 | 5 UC |  |
+| **40** | **Pembe Kraliçe Oyuncak Ayı Çantası** | 5 UC |
+| 41 | 5 UC |  |
+| 42 | 5 UC |  |
+| 43 | 5 UC |  |
 | 44 | Gülen Yüz Emojisi |  |
-| 45 | Çini Silah Deseni | İnci Avatarı |
-| 46 | Altın Gözlük |  |
+| 45 | 10 UC | İnci Avatarı |
+| 46 | 5 UC |  |
 | 47 | "Kelebek Avcısı" Ünvanı |  |
-| 48 | Çini Sandık Deseni |  |
-| 49 | Gece Eldiven |  |
-| **50** | **M416 - Kelebek Kraliçesi** | Okyanus Silah Deseni |
-| 51 | Gece Silah Deseni |  |
+| 48 | 25 UC |  |
+| 49 | 5 UC |  |
+| **50** | **M416 - Kelebek Kraliçesi** | 5 UC |
+| 51 | 5 UC |  |
 | 52 | Lavanta Gecesi Profil Arka Planı |  |
-| 53 | Yakut Sandık Deseni |  |
-| 54 | Kelebek Bıçak |  |
-| 55 | Lacivert Paraşüt | Üzgün Emojisi |
-| 56 | Yakut Silah Deseni |  |
+| 53 | 10 UC |  |
+| 54 | 5 UC |  |
+| 55 | 5 UC | Üzgün Emojisi |
+| 56 | 25 UC |  |
 | 57 | Yıldız Emojisi |  |
 | 58 | Kristal Gül Avatarı |  |
-| 59 | Neon Eldiven |  |
-| **60** | **Kelebek Dansı** | Okyanus Eldiven |
-| 61 | Neon Sandık Deseni |  |
-| 62 | Neon Silah Deseni |  |
-| 63 | Kar Kamuflajı Takımı |  |
+| 59 | 5 UC |  |
+| **60** | **Kelebek Dansı** | 5 UC |
+| 61 | 5 UC |  |
+| 62 | 10 UC |  |
+| 63 | 5 UC |  |
 | 64 | Zafer Emojisi |  |
-| 65 | Mermer Sandık Deseni | Büyük Siyah Çanta |
-| 66 | Mermer Silah Deseni |  |
+| 65 | 5 UC | 5 UC |
+| 66 | 5 UC |  |
 | 67 | Kristal Saray Profil Arka Planı |  |
-| 68 | Yakut Eldiven |  |
-| 69 | Yıldırım Sandık Deseni |  |
-| 70 | Yıldırım Silah Deseni | "Sezon 1 Savaşçısı" Ünvanı |
+| 68 | 25 UC |  |
+| 69 | 5 UC |  |
+| 70 | 5 UC | "Sezon 1 Savaşçısı" Ünvanı |
 | 71 | Kristal Kalkan Avatarı |  |
-| 72 | Turuncu Paraşüt |  |
-| 73 | Kuzey Işıkları Sandık Deseni |  |
+| 72 | 5 UC |  |
+| 73 | 10 UC |  |
 | 74 | "Kraliçenin Muhafızı" Ünvanı |  |
-| **75** | **Pembe Kraliçe Cabrio** | Bayrak Paraşütü |
-| 76 | Kuzey Işıkları Silah Deseni |  |
-| 77 | Kuzey Işıkları Eldiven |  |
-| 78 | Hatchback Araç Görünümü |  |
-| 79 | Altın Sandık Deseni |  |
-| 80 | Bordo Takım | Deniz Takımı |
-| 81 | Buz Silah Deseni |  |
-| 82 | Pala |  |
-| 83 | Buz Sandık Deseni |  |
-| 84 | Buz Eldiven |  |
+| **75** | **Pembe Kraliçe Cabrio** | 5 UC |
+| 76 | 5 UC |  |
+| 77 | 5 UC |  |
+| 78 | 5 UC |  |
+| 79 | 5 UC |  |
+| 80 | 25 UC | 5 UC |
+| 81 | 5 UC |  |
+| 82 | 5 UC |  |
+| 83 | 5 UC |  |
+| 84 | 10 UC |  |
 | 85 | Pembe Ateş Emojisi | Kupa Emojisi |
-| 86 | Alev Silah Deseni |  |
-| 87 | Alev Sandık Deseni |  |
+| 86 | 5 UC |  |
+| 87 | 10 UC |  |
 | 88 | Rose Gold Taç Çerçevesi |  |
-| 89 | Galaksi Silah Deseni |  |
+| 89 | 5 UC |  |
 | **90** | **Pembe Melek Kanatları** | Sezon 1 Çerçevesi |
-| 91 | Galaksi Sandık Deseni |  |
-| 92 | Lav Silah Deseni |  |
-| 93 | Ejder Eldiven |  |
-| 94 | Lav Sandık Deseni |  |
-| 95 | Ejder Silah Deseni | Anka Sandık Deseni |
-| 96 | Spor Araba Görünümü |  |
+| 91 | 5 UC |  |
+| 92 | 10 UC |  |
+| 93 | 5 UC |  |
+| 94 | 5 UC |  |
+| 95 | 25 UC | 5 UC |
+| 96 | 5 UC |  |
 | 97 | Pembe Kraliçe Avatarı |  |
 | 98 | Pembe Kraliçe Profil Arka Planı |  |
 | 99 | "Pembe Kraliçe" Ünvanı |  |
-| **100** | **Pembe Kraliçe Kadın Kıyafeti** | Anka Silah Deseni |
+| **100** | **Pembe Kraliçe Kadın Kıyafeti** | 5 UC |
