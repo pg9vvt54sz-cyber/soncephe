@@ -1,5 +1,0 @@
-# Bu dosya unity-migration dalında değişince Unity bulut derlemesi başlar (.github/workflows/unity-derleme.yml).
-# hedefler: iOS, Android, WebGL (virgülle)   harita: 1 = eski Yıkık Şehir haritası da kurulur (uzun sürer)
-hedefler=iOS,Android
-harita=0
-deneme=1

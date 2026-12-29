@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -15,7 +17,7 @@ namespace SonCephe.EditorTools
     /// Eksik ya da bozuk bir şey varsa istisna atılır ve derleme DURUR; yarım kurulumdan paket çıkmaz.
     ///
     /// Unity Build Automation → Advanced Settings → "Pre-export method": SonCephe.EditorTools.SCBulut.OnExport
-    /// GitHub Actions → SCBuild.CI
+    /// Komut satırı → SCBuild.CI
     ///
     /// Ortam değişkenleri:
     ///   SC_HARITA=1        eski Yıkık Şehir haritası da kurulur (uzun sürer; ilk derlemelerde kapalı)
@@ -121,6 +123,20 @@ namespace SonCephe.EditorTools
             }
             var an = go.GetComponentInChildren<Animator>(true);
             if (an != null && an.runtimeAnimatorController == null) s.Add("Animator denetleyicisi yok: " + yol);
+        }
+    }
+
+    /// <summary>
+    /// Sahneler depoda durmaz, OnExport üretir. Buluttaki "Pre-export method" alanı boş kalırsa boş bir uygulama "başarılı" görünmesin:
+    /// sahneler yoksa derleme nedeni yazarak durur.
+    /// </summary>
+    sealed class SCBulutKapisi : IPreprocessBuildWithReport
+    {
+        public int callbackOrder => -1000;
+        public void OnPreprocessBuild(BuildReport report)
+        {
+            if (!Application.isBatchMode || (File.Exists(SCPhase6Integration.LobbyScene) && File.Exists(SCPaths.TestScene))) return;
+            throw new BuildFailedException("[SonCephe] Sahneler üretilmemiş. Unity Build Automation'da Pre-export method alanına SonCephe.EditorTools.SCBulut.OnExport yazın.");
         }
     }
 }

@@ -135,7 +135,5 @@ Bu bulut ortamında Unity, Android SDK ve Xcode yok; derleme sizin bilgisayarın
 - HUD DÜZENLE: her butonun yeri, boyutu, şeffaflığı; 2-3-4-5 parmak hazır düzenleri; 3 kayıt yuvası. Ayarlar kalıcıdır.
 
 ## Bulut derlemesi (bilgisayar gerekmez)
-Durum, yollar ve gereken gizli değerler: `Belgeler/GECIS_DURUMU.md`.
-1. Depo → Settings → Secrets and variables → Actions → `UNITY_EMAIL` ve `UNITY_PASSWORD` (`UNITY_LICENSE` dosyası artık gerekmez).
-2. `unity-migration` dalında `Unity/derle.txt` değişince `.github/workflows/unity-derleme.yml` başlar.
-3. Çıktılar: `SonCephe_Unity_iOS_imzasiz` (IPA) ve `SonCephe_Unity_Android` (APK). İmzasız IPA telefona kurulmadan önce imzalanmalıdır.
+Paketleri resmî Unity Build Automation derler. Ayarlar ve durum: `Belgeler/GECIS_DURUMU.md`. Web'den aktarılacak her şey: `Belgeler/GECIS_LISTESI.md`.
+

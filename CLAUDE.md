@@ -19,10 +19,32 @@ Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve b
 - Ücretli hizmetler otomatik etkinleştirilmez.
 - Çalıştırılmayan ya da derlenmeyen hiçbir şey çalışıyor diye gösterilmez. Her aşamanın sonunda yapılanlar, değişen dosyalar, hatalar ve gerçek test sonuçları raporlanır.
 
+## Derleme: resmî Unity Build Automation
+- Paketler yalnız Unity Build Automation ile derlenir.
+- `UNITY_EMAIL` ve `UNITY_PASSWORD` kullanılmaz. GitHub Actions üzerinden üçüncü taraf Unity lisanslama yöntemi kullanılmaz.
+
+| Ayar | Değer |
+|---|---|
+| Proje | Son Cephe |
+| Branch | `unity-migration` |
+| Project subfolder | `Unity` |
+| Unity sürümü | 6000.3.31f1 |
+| Platform | Android |
+| Builder | Windows Micro |
+| Bundle ID | `com.soncephe.unity` |
+| Auto Build | Kapalı; derlemeyi kullanıcı elle başlatır |
+| Pre-export method | `SonCephe.EditorTools.SCBulut.OnExport` olmalı (sahneleri üretir); panelde yazılı olduğu doğrulanmadı |
+
+İlk Android derlemesini kullanıcı 29.12.2026'da elle başlattı; sonucu bekleniyor. Sonuç gelince burası ve `Unity/Belgeler/GECIS_DURUMU.md` güncellenir.
+
+## Web içeriğinin aktarımı
+- Hiçbir mevcut oyun özelliği unutulmaz. Tam liste `Unity/Belgeler/GECIS_LISTESI.md`; bir madde ancak Unity'de çalıştığı görülünce `[x]` olur.
+- Unity dalı 149.0-2'den açıldı; 150.0-1 farkı (Buz Perisi, RP değişiklikleri, kol ve eldiven düzeltmeleri) listededir.
+
 ## Teknik notlar
 - Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
 - `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
 - C# denetimi: `Unity/Tools/Derleme/derleme_denetimi.py`; `Unity/` değişince GitHub'da da çalışır (`unity-kontrol.yml`). Sahne, görüntü ve paketleri denetlemez.
-- Bulut derlemesi `Unity/derle.txt` değişince başlar (`unity-derleme.yml`).
+- Web'den aktarılacak her şey: `Unity/Belgeler/GECIS_LISTESI.md`. Eksik ya da incelenmemiş web sürümü var mı: `git fetch origin claude/oyun && python3 Unity/Tools/Derleme/gecis_denetimi.py`
 - Unity paket kimliği `com.soncephe.unity`. Yayındaki uygulama `com.soncephe.oyun` kullanır; aynı yapılırsa onun üstüne kurulur.

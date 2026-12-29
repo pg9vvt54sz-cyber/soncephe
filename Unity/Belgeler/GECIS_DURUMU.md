@@ -2,7 +2,7 @@
 
 Dal: `unity-migration`. Temel: `claude/oyun` 149.0-2 (`cf88e3b`). `web/`, `sunucu/`, `uygulama/` ve mevcut iş akışları değişmedi.
 
-**Hiçbir Unity derlemesi henüz yapılmadı.** Aşağıda "geçti" yazan her şey yalnız C# derleme denetimidir; sahne, görüntü, IL2CPP ve telefon denenmedi.
+**Tamamlanmış bir Unity derlemesi henüz yok.** Aşağıda "geçti" yazan her şey yalnız C# derleme denetimidir; sahne, görüntü, IL2CPP ve telefon denenmedi.
 
 | Konu | Durum |
 |---|---|
@@ -17,17 +17,19 @@ Dal: `unity-migration`. Temel: `claude/oyun` 149.0-2 (`cf88e3b`). `web/`, `sunuc
 Sahneler, prefablar, malzemeler ve Animator'lar `SCSetup.RunAll` ile üretilir, `SCBulut.Denetle` ile denetlenir. Eksik varsa derleme durur.
 İlk derlemede yalnız Lobi ve Sahne_KarakterTest vardır. Harita aktarımı ilk başarılı derlemeden sonra başlar (önce Ambar).
 
-## Derleme yolları
-1. **GitHub Actions** (`.github/workflows/unity-derleme.yml`): `UNITY_EMAIL` ve `UNITY_PASSWORD` gizli değerleri eklenir, `Unity/derle.txt` değişince başlar. iPhone için imzasız IPA, Android için APK verir.
-2. **Unity Build Automation**: dal `unity-migration`, proje klasörü `Unity`, sürüm 6000.3.31f1, Pre-export method `SonCephe.EditorTools.SCBulut.OnExport`. iPhone paketi için Apple imza dosyaları gerekir.
+## Derleme: Unity Build Automation
+Kullanıcı 29.12.2026'da kurdu: proje Son Cephe, dal `unity-migration`, proje klasörü `Unity`, sürüm 6000.3.31f1, Android, Windows Micro, paket kimliği `com.soncephe.unity`, Auto Build kapalı.
 
-Lisanssız denetim: `.github/workflows/unity-kontrol.yml` ya da `Tools/Derleme/derleme_denetimi.py`.
+- **Pre-export method** alanında `SonCephe.EditorTools.SCBulut.OnExport` yazmalıdır. Sahneler depoda yoktur, bu yöntem üretir. Boşsa derleme açıklamalı hatayla durur.
+- iPhone paketi için Apple Developer üyeliği ve imza dosyaları gerekir.
+- `UNITY_EMAIL` / `UNITY_PASSWORD` ile GitHub Actions üzerinden lisans açma yolu kullanıcının kararıyla kaldırıldı.
+
+Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tools/Derleme/derleme_denetimi.py`.
+
+| Derleme | Sonuç |
+|---|---|
+| İlk Android, 29.12.2026, elle başlatıldı | Bekleniyor |
 
 ## Denetim kayıtları
 - 29.12.2026, GitHub'da `Unity Kod Denetimi` (522a827): 50/50 C# derlemesi temiz, 959 varlığın tamamında `.meta` var, yinelenen GUID yok.
 - Bilerek hatalı dosya eklenen kopyada denetim hatayı yakaladı (CS0029).
-- `Unity Derleme`: gizli değerler olmadığı için yalnız `plan` çalıştı; Unity kurulumu, lisans, IPA ve APK adımları hiç denenmedi.
-
-## Bilinmesi gerekenler
-- İş akışı Unity'yi kurarken Unity ve Android SDK kullanım koşullarını hesap sahibi adına kabul eder.
-- Personal lisansı açan `@rage-against-the-pixel/unity-cli` topluluk aracıdır, Unity'nin değildir; sürümü 4.2.7'ye sabitlidir.

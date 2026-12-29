@@ -52,7 +52,7 @@ namespace SonCephe.EditorTools
         }
 
         /// <summary>
-        /// Bulut derlemesi (GitHub Actions). Sahne, prefab, malzeme ve Animator'lar SCBulut.Hazirla ile soru sormadan üretilir,
+        /// Komut satırından derleme. Sahne, prefab, malzeme ve Animator'lar SCBulut.Hazirla ile soru sormadan üretilir,
         /// denetlenir, ardından istenen hedef derlenir. Unity Build Automation bunun yerine SCBulut.OnExport'u çağırır.
         ///   -executeMethod SonCephe.EditorTools.SCBuild.CI -scTarget iOS|Android|AndroidAab|WebGL
         /// </summary>
