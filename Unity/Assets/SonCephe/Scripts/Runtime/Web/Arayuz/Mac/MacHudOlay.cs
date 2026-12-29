@@ -66,7 +66,7 @@ namespace SonCephe.Web.Arayuz
         void KaldirildiGeldi(KaldirmaOlayi k) { if (k.Kisi == M.Ben) Mesaj("Kaldırıldın! Ayağa kalk", 2); else if (Dost(k.Kisi)) Serit.Olay(KisiAdi(k.Kisi) + " kaldırıldı"); }
         void OlduGeldi(OlumOlayi o)
         {
-            HD.DusmanSil(o.Kisi); bool ben = o.Olduren == M.Ben && o.Kisi != M.Ben; if (ben) oldurmem++; if (Izle && o.Olduren == IzlenenKisi && o.Kisi != o.Olduren) IzlenenOldurme++; if (!Onemli(o.Kisi, o.Olduren)) return; var s = SatirYap(o.Kisi, o.Olduren, o.Silah, o.Tur, o.Kafadan); s.sayi = oldurmem; OldurmeGeldi(s);
+            HD.DusmanSil(o.Kisi); if (o.Kisi == M.Ben && o.Donecek) { var kl = Ekran<KaleEkrani>(); if (kl != null) kl.RevireGotur(); } bool ben = o.Olduren == M.Ben && o.Kisi != M.Ben; if (ben) oldurmem++; if (Izle && o.Olduren == IzlenenKisi && o.Kisi != o.Olduren) IzlenenOldurme++; if (!Onemli(o.Kisi, o.Olduren)) return; var s = SatirYap(o.Kisi, o.Olduren, o.Silah, o.Tur, o.Kafadan); s.sayi = oldurmem; OldurmeGeldi(s);
         }
         void OldurmeGeldi(OldurmeSatiri s) { if (Serit != null) Serit.Oldurme(s); }
         // aynı isabet hem yerel hesaptan hem sunucudan gelebilir: 0,3 sn içinde ikincisi yalnız uzaklığı tamamlar

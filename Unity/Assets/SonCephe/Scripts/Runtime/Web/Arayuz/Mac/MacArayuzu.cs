@@ -67,7 +67,7 @@ namespace SonCephe.Web.Arayuz
             Bitir(); if (b == null || b.oyuncu == null || b.oyuncu.Kontrol == null || b.durum == null || b.islem == null) { Debug.LogError("[SonCephe] MacArayuzu.Basla: eksik bağ"); return; }
             AyarlariBagla(); SavasAyari.Oku(MacAyarlari.Sozluk()); Bag = b; _kontrol = b.oyuncu.Kontrol; _motor = _kontrol.dokunma; var g = b.oyuncu.Dokunmatik; var ayar = KontrolAyarlari.Ayar;
             var h = Hud = new MacHud(ArayuzCizici.Al().Yonetici, ayar.duzen) { Istemci = b.istemci, Ayar = ayar, AyarKaydet = KontrolAyarlari.Kaydet, Ek = b.islem as IMacEkIslem, Poligon = b.poligon, Surus = b.surus, YerSaglayici = b.kisiYeri, LobiyeDon = b.lobi, Ekrana = Ekrana };
-            if (b.zaferToreni != null) h.ZaferToreni += b.zaferToreni; h.K.basili = _motor.Basili; h.DuzenBasla = g.DuzenlemeAc; h.DuzenBitti = g.DuzenlemeKapat; if (b.harita != null) HaritaKoy(b.harita); KonusmaYaz(); KameraOku();
+            if (b.zaferToreni != null) h.ZaferToreni += b.zaferToreni; h.K.basili = _motor.Dokunulan; h.DuzenBasla = g.DuzenlemeAc; h.DuzenBitti = g.DuzenlemeKapat; if (b.harita != null) HaritaKoy(b.harita); KonusmaYaz(); KameraOku();
             h.Basla(b.durum, b.mac, b.islem); _izin = h.Gorunur; g.izin = _izin; for (int i = 0; i < Oyunun.Length; i++) { _gor[i] = h.Gorunur(Oyunun[i]); g.Goster(Oyunun[i], _gor[i]); }
             _kontrol.Dugme += h.Dugme; _kontrol.DugmeBirak += h.DugmeBirak; _motor.Titre += Titre;
         }
