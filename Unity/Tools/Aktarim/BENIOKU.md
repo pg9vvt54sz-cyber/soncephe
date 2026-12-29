@@ -16,6 +16,7 @@ export SC_UNITY=<yer>/Editor SC_IS=<geçici> SC_DXC=<yer>/dxc   # denetimler iç
 | `sayfa/dok.js` | Sayfa içinde: `Dokucu` (dokular, içerik özetiyle tek kopya), `glb(kök, D, {ad, olcek, insan, klipler, sc, tut, adla})`, `gonder(yol, bayt)` |
 | `yaz.mjs` | Dosya yazma, PNG, iş kaydı (`guncelMi`, `isBitti`): kaynağı değişmeyen iş yeniden yapılmaz |
 | `goster.mjs` | Çıkan GLB'yi oyundan bağımsız, düz GLTFLoader ile açıp görüntüsünü alır |
+| `is_efekt.mjs`, `efekt_malzeme.py`, `is_goz.mjs` | Savaş: efekt dokuları ve tabloları, efekt/hedef malzemeleri (köşe renkli SC_WebLit), birinci şahıs silah pozları. Sayısal sınama: `Tools/Derleme/mantik/savas_web.mjs` + `SavasTesti.cs`, sunucuyla `SavasAgTesti.cs` |
 
 Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır, ikinci çalıştırmada değişmeyeni atlar.
 

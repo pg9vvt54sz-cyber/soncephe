@@ -44,8 +44,10 @@ namespace SonCephe.Web.Arayuz
         public bool Izle, Ucus, Ucakta, Aracta, Sofor, Yolcu, Hava, Jet, Kilitli, Siper, Top, Taramali, Havanda, Obuste, Arena, Ambar, Suda; public Elde Elindeki;
         public enum Elde : byte { Silah, Yumruk, Bicak, Bomba }
 
+        public bool HaritaAcik { get; private set; }
         void KipBul()
         {
+            HaritaAcik = Y.Bul<BuyukHaritaEkrani>() != null;
             var d = D; var a = d.arac; Izle = d.izliyor; Ucakta = d.atlayis.ucakta; Ucus = Ucakta || d.atlayis.dususte || d.atlayis.parasutte; Aracta = a.Acik; Sofor = Aracta && a.surucu; Yolcu = Aracta && !a.surucu; Hava = Aracta && a.hava; Jet = Aracta && a.jet;
             Kilitli = Aracta && a.kilitli; Siper = Aracta && a.siper; Top = d.top.var; Taramali = d.taramali.var; Havanda = d.havan.var; Obuste = d.havan.var && d.havan.obus; Suda = d.suda && !Aracta && !Ucus; Ambar = d.harita == "ambar"; Arena = Ambar || d.harita == "arena";
             Elindeki = d.secili == 4 || d.secili == 5 ? Elde.Bomba : d.secili == 3 ? Elde.Bicak : d.secili < 0 || !d.yuvalar[d.secili].Dolu ? Elde.Yumruk : Elde.Silah;
@@ -55,11 +57,11 @@ namespace SonCephe.Web.Arayuz
         public bool Gorunur(string id)
         {
             if (Duzenleniyor) return id != "pick" && id != "bAct" && id != "bChute";
-            if (MacBitti) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
+            if (MacBitti) return false; if (HaritaAcik && (id == "mm" || id == "compass" || id == "pauseBtn" || id == "bBil" || id == "pick")) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
             if (id == "compass") return !(Obuste && D.havan.durbunde); if (ust) return true;
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
             if (id == "bChute") return !Arena && !Ucakta && Ucus && D.atlayis.acilabilir;
-            if (id == "joy") return !Ucakta && (!Aracta || Hava && Sofor) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
+            if (id == "joy") return !Ucakta && (!Aracta || Sofor && (Hava || Surus != null && Surus.Bicim == Web.Surus.SurusBicimi.Cubuk)) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
             if (id == "aGor") return Aracta && AracGorunumuVar; if (id == "bGoz") return !Havanda && !Aracta; if (id == "bElD") return !Aracta && !Havanda; if (id == "bAct") return EylemVar(true) != null; if (id == "bUse") return !Aracta && !Havanda && EylemVar(false) != null; if (id == "pick") return !Aracta && !Havanda && D.yakinda.Count > 0;
             if (Havanda) return id == "bFire"; bool tb = id[0] == 'b';
             if (id == "zmK") return D.buyutme.var && Elindeki == Elde.Silah; if (id == "bDur") return Ambar && Elindeki == Elde.Silah; if (id == "sMed") return !Arena;
