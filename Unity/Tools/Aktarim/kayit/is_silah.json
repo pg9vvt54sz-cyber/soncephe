@@ -1,7 +1,7 @@
 {
  "is": {
   "silah/M416": {
-   "o": "5897af2b92cb62fe",
+   "o": "8e08018ca112b8d9",
    "c": [
     "Dokular/3e630280ec3324b9_Renk.jpg",
     "Dokular/813fa13136011f52_MetallicSmoothness.png",
@@ -10,7 +10,7 @@
    ]
   },
   "silah/M16": {
-   "o": "81272fc34da4d978",
+   "o": "c3d204fda5077bd7",
    "c": [
     "Dokular/2f89fb7fd9994b8f_Renk.jpg",
     "Dokular/6947450626687cc9_MetallicSmoothness.png",
@@ -19,7 +19,7 @@
    ]
   },
   "silah/AUG": {
-   "o": "32eef398a707bdd4",
+   "o": "750c91107c73fffd",
    "c": [
     "Dokular/0b6a08354f68ff8e_Normal.jpg",
     "Dokular/5da70074ab2ebf7c_Renk.jpg",
@@ -28,7 +28,7 @@
    ]
   },
   "silah/M249": {
-   "o": "43ed7f614115fee9",
+   "o": "68bb03d28232905b",
    "c": [
     "Dokular/110404f47ad0ff07_Renk.jpg",
     "Dokular/a1075c69bb72987d_Normal.jpg",
@@ -37,7 +37,7 @@
    ]
   },
   "silah/AKM": {
-   "o": "139c6770ab48fa32",
+   "o": "77598b8582e4d6bb",
    "c": [
     "Dokular/2d7ae3751a0f88f3_Normal.jpg",
     "Dokular/3199625e3a9c7247_MetallicSmoothness.png",
@@ -46,7 +46,7 @@
    ]
   },
   "silah/Groza": {
-   "o": "7d5fa8615656024b",
+   "o": "698d4f516f6741e0",
    "c": [
     "Dokular/0cedb427c5c3ed38_Normal.jpg",
     "Dokular/98d4dc4ae777791b_Renk.jpg",
@@ -55,7 +55,7 @@
    ]
   },
   "silah/Kar98": {
-   "o": "5fe74f341abd5cfa",
+   "o": "e7cb28ee09e3aac0",
    "c": [
     "Dokular/0d1a97dfa3528585_MetallicSmoothness.png",
     "Dokular/7429d77d5c64e9bf_Normal.jpg",
@@ -64,7 +64,7 @@
    ]
   },
   "silah/M24": {
-   "o": "bb42bbdab19225ed",
+   "o": "7b5d3a71449cc211",
    "c": [
     "Dokular/9c04c536904bbb5d_Renk.jpg",
     "Dokular/9d50485371500cc3_Normal.jpg",
@@ -73,7 +73,7 @@
    ]
   },
   "silah/AWM": {
-   "o": "0d7a5e4748c76ac3",
+   "o": "bd7b2e29b9ab0fb1",
    "c": [
     "Dokular/2d6b18fbf658819d_Renk.jpg",
     "Dokular/85868da10e4e2f56_MetallicSmoothness.png",
@@ -83,7 +83,7 @@
    ]
   },
   "silah/Uzi": {
-   "o": "bbac37cd50256519",
+   "o": "4a06a5c0f9d7b987",
    "c": [
     "Dokular/0cdf5008af9a489e_Renk.jpg",
     "Dokular/8ffc1a4e290e454e_Normal.jpg",
@@ -92,7 +92,7 @@
    ]
   },
   "silah/UMP": {
-   "o": "1583e12a598603d9",
+   "o": "eaf4aafcf23c8119",
    "c": [
     "Dokular/0f337a5edc87288e_Normal.jpg",
     "Dokular/8c45d137c125eb8b_Renk.jpg",
@@ -101,7 +101,7 @@
    ]
   },
   "silah/R870": {
-   "o": "108fb84aefae32b0",
+   "o": "b4eef25a16e5fe11",
    "c": [
     "Dokular/4403e691413adf21_Renk.jpg",
     "Dokular/5ba38d60f3386af1_Renk.jpg",
@@ -110,7 +110,7 @@
    ]
   },
   "silah/M1911": {
-   "o": "6947624d8ff11477",
+   "o": "093d395d25892c7c",
    "c": [
     "Dokular/58542ff5e23f8ef2_Normal.jpg",
     "Dokular/8246a43e41102600_Renk.jpg",
@@ -119,7 +119,7 @@
    ]
   },
   "silah/Fuzeatar": {
-   "o": "18bacc07e48e86b6",
+   "o": "c4c24a1124b4e271",
    "c": [
     "Dokular/34cf0058d7f351b0_MetallicSmoothness.png",
     "Dokular/9ba85ec1435ba0de_Normal.jpg",
@@ -128,7 +128,7 @@
    ]
   },
   "durbun/kirmizi": {
-   "o": "7cf7166dbee08b9f",
+   "o": "50cbd09b461f0b55",
    "c": [
     "Dokular/0771b16b8a199bef_MetallicSmoothness.png",
     "Dokular/83b096e57bf6d4c0_Renk.jpg",
@@ -137,37 +137,37 @@
    ]
   },
   "durbun/x3": {
-   "o": "7cf7166dbee08b9f",
+   "o": "50cbd09b461f0b55",
    "c": [
     "Silah/Durbun_x3.glb"
    ]
   },
   "durbun/x4": {
-   "o": "7cf7166dbee08b9f",
+   "o": "50cbd09b461f0b55",
    "c": [
     "Silah/Durbun_x4.glb"
    ]
   },
   "durbun/x6": {
-   "o": "7cf7166dbee08b9f",
+   "o": "50cbd09b461f0b55",
    "c": [
     "Silah/Durbun_x6.glb"
    ]
   },
   "durbun/x8": {
-   "o": "7cf7166dbee08b9f",
+   "o": "50cbd09b461f0b55",
    "c": [
     "Silah/Durbun_x8.glb"
    ]
   },
   "durbun/yan": {
-   "o": "7cf7166dbee08b9f",
+   "o": "50cbd09b461f0b55",
    "c": [
     "Silah/Durbun_yan.glb"
    ]
   },
   "bicak/komando": {
-   "o": "78250112ed7eddd5",
+   "o": "959f5ce7716d7fd3",
    "c": [
     "Dokular/3aa5b625457d12ef_Renk.jpg",
     "Dokular/921d5d7fa3635849_Normal.jpg",
@@ -175,73 +175,73 @@
    ]
   },
   "bicak/karambit": {
-   "o": "78250112ed7eddd5",
+   "o": "959f5ce7716d7fd3",
    "c": [
     "Silah/Bicak_karambit.glb"
    ]
   },
   "bicak/avci": {
-   "o": "78250112ed7eddd5",
+   "o": "959f5ce7716d7fd3",
    "c": [
     "Silah/Bicak_avci.glb"
    ]
   },
   "bicak/kelebek": {
-   "o": "78250112ed7eddd5",
+   "o": "959f5ce7716d7fd3",
    "c": [
     "Silah/Bicak_kelebek.glb"
    ]
   },
   "bicak/pala": {
-   "o": "78250112ed7eddd5",
+   "o": "959f5ce7716d7fd3",
    "c": [
     "Silah/Bicak_pala.glb"
    ]
   },
   "ek/susturucu": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_susturucu.glb"
    ]
   },
   "ek/telafi": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_telafi.glb"
    ]
   },
   "ek/alev": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_alev.glb"
    ]
   },
   "ek/dikey": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_dikey.glb"
    ]
   },
   "ek/acili": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_acili.glb"
    ]
   },
   "ek/genis": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_genis.glb"
    ]
   },
   "ek/hizli": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_hizli.glb"
    ]
   },
   "ek/dipcik": {
-   "o": "4399b8a3de7e0ea4",
+   "o": "232b1e4ea7a27277",
    "c": [
     "Silah/Ek_dipcik.glb"
    ]
@@ -261,13 +261,13 @@
    ]
   },
   "fuze": {
-   "o": "4f459aeb68a7597d",
+   "o": "ed23b20e6ac27e8f",
    "c": [
     "Silah/Fuze.glb"
    ]
   },
   "optik": {
-   "o": "47a560cb0719b507",
+   "o": "1e89d372eb1c5ab3",
    "c": [
     "Silah/Optik/keskin_cam.png",
     "Silah/Optik/keskin_catlak.png",

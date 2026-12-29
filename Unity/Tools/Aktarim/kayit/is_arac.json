@@ -1,21 +1,21 @@
 {
  "is": {
   "arac/arac/Toros": {
-   "o": "f2db1f64fdfcc832",
+   "o": "f5a1b5a54c541780",
    "c": [
     "Arac/Toros.glb",
-    "Dokular/2585fe74ecfb1790_Normal.jpg",
     "Dokular/38c9f6ea7573a899_Renk.jpg",
     "Dokular/404dbdb85c51ffe7_MetallicSmoothness.png",
     "Dokular/7772703f21cf53ad_MetallicSmoothness.png",
     "Dokular/7b334b5d97e8e26c_Isima.png",
     "Dokular/7b334b5d97e8e26c_Renk.png",
+    "Dokular/7ef92845523886a2_Normal.jpg",
     "Dokular/8ace49461b5b899e_Renk.jpg",
     "Dokular/db7877c3b303fa24_Normal.jpg"
    ]
   },
   "arac/arac/UstuAcikBuz": {
-   "o": "1f78ccf90af09145",
+   "o": "1053a492f9f0376f",
    "c": [
     "Arac/UstuAcikBuz.glb",
     "Dokular/1dfe9bc424ad778a_Renk.jpg",
@@ -25,7 +25,7 @@
    ]
   },
   "arac/arac/Motosiklet": {
-   "o": "f4e2954dd96397db",
+   "o": "6a8e21ac4df62e2e",
    "c": [
     "Arac/Motosiklet.glb",
     "Dokular/694aeb0d47b301e0_Normal.jpg",
@@ -42,7 +42,7 @@
    ]
   },
   "arac/arac/SporAraba": {
-   "o": "53ced4b20aba9367",
+   "o": "99529f3b08748408",
    "c": [
     "Arac/SporAraba.glb",
     "Dokular/1ece8a277539bb35_MetallicSmoothness.png",
@@ -52,7 +52,7 @@
    ]
   },
   "arac/arac/Hatchback": {
-   "o": "7cc3b50332c40140",
+   "o": "0a821a8443891169",
    "c": [
     "Arac/Hatchback.glb",
     "Dokular/58a92f5ed7f7c4a4_MetallicSmoothness.png",
@@ -62,7 +62,7 @@
    ]
   },
   "arac/arac/UstuAcikGun": {
-   "o": "2e1e0f32c7e8fe09",
+   "o": "a1251a5038ce439d",
    "c": [
     "Arac/UstuAcikGun.glb",
     "Dokular/468f2757fcdae316_Normal.jpg",
@@ -72,7 +72,7 @@
    ]
   },
   "arac/arac/TaksiKlasik": {
-   "o": "dede90bfed1fdce8",
+   "o": "3f3886981ca041e1",
    "c": [
     "Arac/TaksiKlasik.glb",
     "Dokular/274d55203aaac980_MetallicSmoothness.png",
@@ -82,7 +82,7 @@
    ]
   },
   "arac/arac/TaksiLuks": {
-   "o": "110f07f7377f7dc4",
+   "o": "d1ea211d688b57e2",
    "c": [
     "Arac/TaksiLuks.glb",
     "Dokular/166f6df90b79b416_Renk.jpg",
@@ -92,7 +92,7 @@
    ]
   },
   "arac/arac/Uaz": {
-   "o": "7d53278a5dfe43cf",
+   "o": "64659f02bde1bb43",
    "c": [
     "Arac/Uaz.glb",
     "Dokular/1495b1c575c044a6_Normal.jpg",
@@ -102,7 +102,7 @@
    ]
   },
   "arac/arac/MotoSpor": {
-   "o": "3625c2b767cc283a",
+   "o": "30d312afe4566a14",
    "c": [
     "Arac/MotoSpor.glb",
     "Dokular/39a9680973679913_Normal.jpg",
@@ -270,7 +270,7 @@
    ]
   },
   "arac/arac/PembeCabrio": {
-   "o": "699e531c29713425",
+   "o": "abbc7b06a485df48",
    "c": [
     "Arac/PembeCabrio.glb",
     "Dokular/9f872d13eb96d42f_Renk.jpg",
