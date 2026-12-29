@@ -6,6 +6,7 @@ using System.Text;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
@@ -71,6 +72,10 @@ namespace SonCephe.EditorTools
 
                 log.AppendLine("Performans denetimi (bilgi, derlemeyi durdurmaz):");
                 SCPerformansKurulumu.Denetle(log);
+
+                // değişmiş açık sahne kalırsa Addressables "Unsaved scenes" ile durur; boş sahne belleği de boşaltır
+                EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+                EditorUtility.UnloadUnusedAssetsImmediate();
 
                 Directory.CreateDirectory(Path.GetDirectoryName(DamgaYolu));
                 File.WriteAllText(DamgaYolu, imza);
@@ -150,6 +155,7 @@ namespace SonCephe.EditorTools
             YapiNumarasi();
             SCPerformansKurulumu.Uygula(log, mobil);     // tekrar çalıştırılabilir: doğru olan varlık yeniden içe aktarılmaz
             AssetDatabase.SaveAssets();
+            EditorUtility.UnloadUnusedAssetsImmediate();   // sırada denetim ve içerik paketi var: makinenin belleği dolmasın
         }
 
         /// <summary>Sıra ve hangi sahnelerin gireceği SCOyunAyar.YeniAkis'e bağlıdır.</summary>

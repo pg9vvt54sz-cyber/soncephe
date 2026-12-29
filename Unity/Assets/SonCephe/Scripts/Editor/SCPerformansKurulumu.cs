@@ -163,6 +163,12 @@ namespace SonCephe.EditorTools
             if (a.gpuResidentDrawerMode != GPUResidentDrawerMode.Disabled) { a.gpuResidentDrawerMode = GPUResidentDrawerMode.Disabled; d = true; }
             var so = new SerializedObject(a); var p = so.FindProperty("m_UseFastSRGBLinearConversion");
             if (p != null && p.boolValue) { p.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); d = true; }
+            // oyunda ışık çerezi, ışık katmanı ve yansıma küresi yok: açık kalırsa URP/Lit'in varyantları (derleme süresi ve paket) katlanır, görüntü değişmez
+            foreach (var ad in new[] { "m_SupportsLightCookies", "m_SupportsLightLayers", "m_ReflectionProbeBlending", "m_ReflectionProbeBoxProjection" })
+            {
+                p = so.FindProperty(ad);
+                if (p != null && p.boolValue) { p.boolValue = false; so.ApplyModifiedPropertiesWithoutUndo(); d = true; }
+            }
             if (d) EditorUtility.SetDirty(a);
             return d;
         }
@@ -235,6 +241,7 @@ namespace SonCephe.EditorTools
                 string p = yollar[i];
                 if (!(AssetImporter.GetAtPath(p) is TextureImporter ti)) continue;
                 if (HaritaDokuAyari.Ozel(p, ti)) { ok++; continue; }   // haritanın sayı ve dizi dokuları
+                if (p.StartsWith(SCWebArayuzIceAktarma.Kok) || p.StartsWith(SCWebArayuzIceAktarma.Yerel)) { ok++; continue; }   // web arayüzünün kuralı ayrı: burada değişirse her kurulumda yeniden içe aktarılır
                 if (SCMobilIceAktarma.Duz2D(ti)) { ti.SaveAndReimport(); yeni++; log.AppendLine("  küp dokuydu, 2B yapıldı: " + p); }
                 if (p.Contains("/Duzen/")) continue;
                 if ((i & 15) == 0) EditorUtility.DisplayProgressBar("Mobil performans", "Dokular: " + p, i / (float)yollar.Count);
@@ -256,6 +263,7 @@ namespace SonCephe.EditorTools
             bool harita = p.StartsWith(SCMapImportPostprocessor.MapRoot), maske = ad.EndsWith("_MetallicSmoothness");
             k = SCMobilIceAktarma.Kalite.Normal; max = harita || maske ? 1024 : 2048;
             if (p.StartsWith(SCMapImportPostprocessor.MapUI)) { k = SCMobilIceAktarma.Kalite.Yuksek; max = 2048; }
+            else if (p.StartsWith(SCWebSilahIceAktarma.Optik)) max = 4096;   // SCWebSilahIceAktarma'daki kural
             else if (harita && maske) k = SCMobilIceAktarma.Kalite.Dusuk;
             else if (harita && (ad.StartsWith("Yaprak") || ad.StartsWith("Cim_Detay"))) k = SCMobilIceAktarma.Kalite.Yuksek;
         }
