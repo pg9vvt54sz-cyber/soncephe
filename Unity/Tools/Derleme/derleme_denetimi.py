@@ -9,7 +9,7 @@ Sahne, prefab, gölgelendirici ya da IL2CPP DENETLEMEZ: bunlar yalnız gerçek U
   python3 derleme_denetimi.py            → editor, android ve ios
   python3 derleme_denetimi.py editor     → yalnız biri
 """
-import sys, os, json, glob, re, subprocess, tarfile, concurrent.futures as cf
+import sys, os, json, glob, hashlib, re, subprocess, tarfile, concurrent.futures as cf
 
 BU = os.path.dirname(os.path.abspath(__file__))
 PROJE = os.path.abspath(os.path.join(BU, '..', '..'))
@@ -142,11 +142,19 @@ def derle(n, plat):
     L = ['-target:library', '-nologo', '-nostdlib+', '-langversion:9.0', '-deterministic', '-unsafe+', '-out:' + cik,
          '-nowarn:0649,0414,1591,0169,0612,0108,0219,0067,1701,1702,8632' + ('' if n in BIZIM else ',0618,0436,0672')]
     L += ['-define:' + ';'.join(TEMEL + PLAT[plat] + surum_tanimlari(j))] + [f'-r:"{f}"' for f in refs if os.path.exists(f)] + [f'"{s}"' for s in src]
-    rsp = cik[:-4] + '.rsp'; open(rsp, 'w').write('\n'.join(L))
+    rsp = cik[:-4] + '.rsp'; damga = cik[:-4] + '.damga'
+    # Unity paketleri kaynakları, tanımları ve bağımlılıkları değişmedikçe yeniden derlenmez; bizim kodumuz her seferinde derlenir
+    if n not in BIZIM:
+        dz = lambda f: f'{f}|{os.stat(f).st_size}|{os.stat(f).st_mtime_ns}'
+        oz = hashlib.sha256('\n'.join(L + [dz(f) for f in src] + [open(f'{IS}/{plat}/{x}.damga').read() if os.path.exists(f'{IS}/{plat}/{x}.damga') else 'yok' for x in sorted(seen)]).encode()).hexdigest()
+        if os.path.exists(cik) and os.path.exists(damga) and open(damga).read() == oz: sonuc[(plat, n)] = (0, 0); return
+        if os.path.exists(damga): os.remove(damga)
+    open(rsp, 'w').write('\n'.join(L))
     r = subprocess.run([D + 'NetCoreRuntime/dotnet', D + 'DotNetSdkRoslyn/csc.dll', '-noconfig', '@' + rsp], capture_output=True, text=True)
     s = (r.stdout + r.stderr).splitlines()
     er = sorted({l for l in s if re.search(r'\berror\b', l)}); wr = sorted({l for l in s if ' warning ' in l})
     sonuc[(plat, n)] = (r.returncode, len(er))
+    if n not in BIZIM and r.returncode == 0: open(damga, 'w').write(oz)
     if n in BIZIM or r.returncode:
         cikti = [f'{plat:8s}{n:44s} {"TAMAM" if r.returncode == 0 else "HATA "} hata {len(er)}, uyarı {len(wr)}, dosya {len(src)}']
         cikti += ['    ' + l.replace(PROJE + '/', '')[:330] for l in er[:40 if n in BIZIM else 6]]

@@ -1,0 +1,2 @@
+// Ağ sınaması için sunucunun kendi zemini: node surus_zemin.cjs <sunucu klasörü> <harita> <x> <z> <y> <yarı> çıktı.json (web ekseni, 1 m aralık)
+const [, , S, h, x, z, y, r, c] = process.argv, path = require('path'); const H = require(path.resolve(S, 'harita.js')); H.araziHazir.then(() => { const M = H.haritaAl(h), n = 2 * r + 1, L = new Array(n * n); for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) L[j * n + i] = +M.zemin(+x + i - r, +z + j - r, +y + 6).toFixed(3); require('fs').writeFileSync(c, JSON.stringify({ x: +x - r, z: +z - r, n, L })); process.exit(0); });
