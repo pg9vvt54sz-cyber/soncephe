@@ -1,0 +1,121 @@
+{
+ "is": {
+  "ali": {
+   "o": "88371e9761b83cc4",
+   "c": [
+    "Klip/ali.glb"
+   ]
+  },
+  "comel": {
+   "o": "88371e9761b83cc4",
+   "c": [
+    "Klip/comel.glb"
+   ]
+  },
+  "yat": {
+   "o": "53c08be38df69eb6",
+   "c": [
+    "Klip/yat.glb"
+   ]
+  },
+  "zip": {
+   "o": "cf04520a577e8fa5",
+   "c": [
+    "Klip/zip.glb"
+   ]
+  },
+  "tir": {
+   "o": "592646b46a70ba61",
+   "c": [
+    "Klip/tir.glb"
+   ]
+  },
+  "dans": {
+   "o": "d1c0b8ac8407c7b5",
+   "c": [
+    "Klip/dans.glb"
+   ]
+  },
+  "olum": {
+   "o": "8e30c7c90732b2e0",
+   "c": [
+    "Klip/olum.glb"
+   ]
+  },
+  "yuz": {
+   "o": "1db233c586a0696b",
+   "c": [
+    "Klip/yuz.glb"
+   ]
+  },
+  "hava": {
+   "o": "4ef8936385f4d36c",
+   "c": [
+    "Klip/hava.glb"
+   ]
+  },
+  "el": {
+   "o": "618d74fb41fa5c97",
+   "c": [
+    "Klip/el.glb"
+   ]
+  },
+  "silah_taarruz": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_taarruz.glb"
+   ]
+  },
+  "silah_tabanca": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_tabanca.glb"
+   ]
+  },
+  "silah_keskin": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_keskin.glb"
+   ]
+  },
+  "silah_smg": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_smg.glb"
+   ]
+  },
+  "silah_hafif": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_hafif.glb"
+   ]
+  },
+  "silah_pompali": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_pompali.glb"
+   ]
+  },
+  "silah_agir": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_agir.glb"
+   ]
+  },
+  "silah_fuze": {
+   "o": "d86fbea5ef06bd3b",
+   "c": [
+    "Klip/silah_fuze.glb"
+   ]
+  },
+  "eski": {
+   "o": "cf1a0d14f3b7af37",
+   "c": [
+    "Klip/eski_anim51.glb",
+    "Klip/eski_hareket62.glb",
+    "Klip/eski_sosyal.glb",
+    "Klip/eski_temel.glb"
+   ]
+  }
+ }
+}
