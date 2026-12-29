@@ -1,7 +1,7 @@
 // SON CEPHE – sosyal hareketler (selam, el sallama, zafer, danslar): çark menüsü, oynatma ve asker selamı klibi.
 // Hareketler gerçek kayıttır (sosyalklip.js); yalnız asker selamının kol pozu iskelete göre çözülür. Maçta herkes görür (klip numarası ağdan gider), lobide takım görür.
 import * as THREE from './lib/three.module.js';
-import { EMOJI, emResim } from './rpsus.js'; import { DANS_AD, DANS_SURE, dansta } from './aliDans.js';
+import { EMOJI, emResim } from './rpsus.js'; import { DANS_AD, DANS_SURE, dansta } from './aliDans.js'; import { INC_AD, INC_SURE } from './aliIncele.js';
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 const I = d => `<svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`, BAS = (x, y) => `<circle cx="${x}" cy="${y}" r="4.6" fill="currentColor" stroke="none"/>`;
 // [klip, ad, süre (0: döngü, sn), simge]
@@ -23,7 +23,7 @@ export const JEST = [
   ['Mumya_Selami', 'Mumya', 0, I(BAS(17, 11) + '<path d="M17 19v14M17 33l-5 11M17 33l5 11M17 21h24M17 26h21M13 7l9 2M12 12l10 1"/>'), 'mumya'],
   // RP60: yalnız ödülü alan hesapta (j.Dans_Kelebek); klip değil gövde katmanıdır (aliDans.js)
   [DANS_AD, 'Kelebek Dansı', DANS_SURE, I('<path d="M24 17v19M24 17l-3-6M24 17l3-6"/><path d="M24 21C19 9 7 9 7 17c0 6 6 9 13 9-7 1-9 5-7 9 3 5 9 2 11-6 2 8 8 11 11 6 2-4 0-8-7-9 7 0 13-3 13-9 0-8-12-8-17 4z" fill="currentColor" fill-opacity=".28"/>'), 'rp']];
-const VAR = (r, ad) => ad === DANS_AD ? !!r.sade : !!r.clips[ad]; let HAK = () => false;
+const VAR = (r, ad) => ad === DANS_AD || ad === INC_AD ? !!r.sade : !!r.clips[ad]; let HAK = () => false;
 let MACTA = () => true; const uygun = (j, r) => (j[0] === 'Kask' || !r || VAR(r, j[0])) /* (132) karakterde kaydı olmayan hareket çarkta durmaz */ && (!j[4] || (j[4] === 'mac' ? MACTA() : j[4] === 'rp' ? HAK('j.' + j[0]) : j[4] === 'mumya' ? /^mumya/.test(r?.kosId || '') : r?.kosId === j[4]));
 // Firavun Selamı: iki gerçek kayıttan kurulur – kollar göğüste çapraz (Lobby_FoldArms) → kollar göğe (Zafer kaydının kolları) → yine çapraz. Bacak, gövde ve baş ilk kayıttan gelir (ayak kaymaz).
 export function firavunKlip(o) { const A = o.Lobby_FoldArms, Z = o.Zafer; if (!A || !Z) return null; const SR = 3.2, N = Math.round(SR * 24), T = Array.from({ length: N + 1 }, (_, i) => SR * i / N), ss = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * x * (x * (x * 6 - 15) + 10); }, KOL = /^(Left|Right)_(Shoulder|UpperArm|LowerArm|Hand|Thumb|Index|Middle|Ring|Pinky)/, q = new Q4(), h = new Q4(), tr = [];
@@ -56,8 +56,8 @@ export function jestKur(C) { const { $ } = C, k = document.createElement('div');
   const diz = r => { let en = 0; for (const b of k.querySelectorAll('.em')) { const v = C.hak('m.' + EMOJI[+b.dataset.e][0]) && !!C.emoji; b.style.display = v ? '' : 'none'; if (v) { en++; if (!b.firstChild) b.innerHTML = `<img src="${emResim(+b.dataset.e)}" alt="">`; } } k.classList.toggle('emV', en > 0); const L = [...k.querySelectorAll('.jeB[data-i]')].filter(b => { const u = uygun(JEST[+b.dataset.i], r); b.style.display = u ? '' : 'none'; return u; }); k.classList.toggle('jeY', !L.length); L.forEach((b, n) => { const a = n / L.length * 6.28319 - 1.5708; b.style.left = (50 + Math.cos(a) * 37).toFixed(1) + '%'; b.style.top = (50 + Math.sin(a) * 37).toFixed(1) + '%'; }); }, benRig = () => C.durum() === 'lobby' ? C.lobi()?.rig : C.oyuncu()?.rig; diz(null);
   MACTA = () => C.durum() !== 'lobby'; HAK = C.hak; const A = { liste: JEST, get acik() { return k.classList.contains('on'); } };
   // durarak yapılan kısa iş (silah inceleme, kask): kamera değişmez, silah ya da şarjör beklemez
-  A.is = (p, klip, sure) => { if (!A.olur(p) || !p.rig.clips[klip] || p.reload > 0 || p.shotT > 0 || p.curSpeed > .1) return false; p.rig.play(klip, .16, p.rig.clips[klip].duration / sure, true); if (p.rig.cur) p.rig.cur.time = 0; p.jest = { i: -1, k: klip, t: 0, T: sure - .04 }; return true; };
-  A.incele = p => { if (!p || p.jest?.k === 'Silah_Incele') return false; if (p.holstered || p.gun === 'YOK' || p.bicakta) { C.msg('Önce silahı eline al', 1.2); return false; } if (!A.olur(p)) { C.msg('Ayakta ve dururken yapılır', 1.2); return false; } return A.is(p, 'Silah_Incele', JEST[9][2]); }; let son = 0, acT = 0;
+  A.is = (p, klip, sure) => { if (!A.olur(p) || !VAR(p.rig, klip) || p.reload > 0 || p.shotT > 0 || p.curSpeed > .1) return false; p.rig.play(klip, .16, (p.rig.clips[klip]?.duration || sure) / sure, true); if (p.rig.cur) p.rig.cur.time = 0; p.jest = { i: -1, k: klip, t: 0, T: sure - .04 }; return true; };
+  A.incele = p => { if (!p || p.jest?.k === 'Silah_Incele') return false; if (p.holstered || p.gun === 'YOK' || p.bicakta) { C.msg('Önce silahı eline al', 1.2); return false; } if (!A.olur(p)) { C.msg('Ayakta ve dururken yapılır', 1.2); return false; } const v = A.is(p, INC_AD, INC_SURE); if (v) C.inceledi?.(p); return v; }; let son = 0, acT = 0;
   A.ac = v => { const on = v ?? !A.acik; if (on) { const p = C.oyuncu(); if (C.durum() !== 'lobby' && !A.olur(p)) return C.msg('Ayakta ve yerdeyken yapılır', 1.2); acT = performance.now(); diz(benRig()); } k.classList.toggle('on', on); };
   A.olur = p => !!p && p.alive && !p.su && !p.downed && !p.vehicle && !p.climb && !p.heal && p.state === 'ground' && p.onGround && p.stance === 0 && !(p.knifeT > 0) && !p.nd;
   // RP emojisi: her durumda (yürürken, araçta) gösterilir; maçta sunucu dağıtır, lobide takım görür. İki emoji arası 2,5 sn
