@@ -108,7 +108,9 @@ namespace SonCephe.Web.Surus
     /// <summary>Modelden ölçülmüş sayılar (Veri/surus.json; is_surus.mjs). Uzay: web kökü; tek[i] = {x, y, z ölçeksiz, r ölçekli}.</summary>
     public sealed class SurusOlcu
     {
-        public double len, wid, hgt, hx, hz, taban, alt, isinY, yb, yt, yuk, olcek = 1, kuleDin; public double[][] tek = Array.Empty<double[]>(), ucu = Array.Empty<double[]>(); public double[] yon = Array.Empty<double>(), goz, gozA, kuleG, kuleP, kuleUc; public bool[] gizli = Array.Empty<bool>(); public bool kuleTop, kok;
+        public double len, wid, hgt, hx, hz, taban, alt, isinY, yb, yt, yuk, olcek = 1, kuleDin; public double[][] tek = Array.Empty<double[]>(), ucu = Array.Empty<double[]>(); public double[] yon = Array.Empty<double>(), goz, gozA, kuleG, kuleP, kuleUc; public bool[] gizli = Array.Empty<bool>(); public bool kuleTop, kok, tavan;
+        /// <summary>Oturuş (arac.js ARACLAR): motosiklette tutacakların gidondaki yeri, şoförün öne eğilmesi (3. ve 1. şahıs), koltuğun geriye yatması, direksiyonun yarıçapı.</summary>
+        public double[][] el = Array.Empty<double[]>(); public double one, onF = double.NaN, yat, simitR;
         /// <summary>Ölçüsü dökülmemiş araç (modeli yoksa) tablodaki değerlerle kurulur.</summary>
         public static SurusOlcu Bilgiden(AracBilgi b) => b == null ? new SurusOlcu { len = 4.4, wid = 1.7, hgt = 1.5, hx = .8, hz = 2.1, taban = 2.5, alt = .2 } : new SurusOlcu { len = b.boy, wid = b.en, hgt = b.yuk, hx = b.yariEn, hz = b.yariBoy, taban = b.taban, alt = .2, olcek = b.olcek, yon = new double[b.koltuk.Length], gizli = new bool[b.koltuk.Length] };
     }
