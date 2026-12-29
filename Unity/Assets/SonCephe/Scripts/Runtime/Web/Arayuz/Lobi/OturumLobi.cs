@@ -20,7 +20,7 @@ namespace SonCephe.Web.Arayuz
             a.Lobi.IstekGeldi += i => { if (a == Istemci) Soru(new DavetKutusu { baslik = "TAKIMA KATILMA İSTEĞİ", kim = i.Ad, yazi = " takımına katılmak istiyor.", evet = "KABUL ET", hayir = "REDDET", yanit = k => a.Lobi.IstekYanitla(i, k) }); };
             a.OzelOda.DavetGeldi += d => { if (a == Istemci) Soru(new DavetKutusu { baslik = "ÖZEL ODA DAVETİ", kim = d.Ad, yazi = " seni odasına çağırıyor · " + HaritaBilgi.AdBul(d.Harita) + " · " + d.Kisi + "/" + d.EnCok, evet = "GİR", hayir = "REDDET", yanit = async k => { if (!k) return; await a.OzelOda.Gir(d.No); OdaAc(); } }); };
             a.OzelOda.Kapandi += s => { if (a == Istemci) Y.Uyari(s); };
-            a.Mac.DonusOnerisi += m => { if (a == Istemci) Y.Onayla("Süren maçın var: " + HaritaBilgi.AdBul(m.Harita) + ". Dönmek ister misin?", "MAÇA DÖN", async () => { await a.Eslesme.Don(); }); };
+            a.Mac.DonusOnerisi += m => { if (a == Istemci) Y.Ac(new OnayPenceresi { baslik = "MAÇIN DEVAM EDİYOR", alt = HaritaBilgi.AdBul(m.Harita) + " maçından çıktın ama maç hâlâ sürüyor. Kaldığın yerden devam edebilirsin. Lobiyi seçersen maçtan ayrılırsın.", hayir = "LOBİ", hayirIsi = () => a.Mac.DonmeyiBirak(), evet = "MAÇA TEKRAR GİR", isi = async () => { await a.Eslesme.Don(); } }); };
             a.Profil.Yazildi += SecimYolla; a.Hesap.Degisti += SecimYolla; SecimYolla();
             BaglanSosyal(a); BaglanOdul(a); BaglanYonetim(a);
         }

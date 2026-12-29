@@ -180,13 +180,14 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Web'deki .onay penceresi.</summary>
     public sealed class OnayPenceresi : Ekran
     {
-        public string baslik, evet = "TAMAM", alt, hata; public Func<System.Threading.Tasks.Task> isi;
+        public string baslik, evet = "TAMAM", hayir = "İptal", alt, hata; public Func<System.Threading.Tasks.Task> isi, hayirIsi;
         public override bool Kaplar => false; public override int Kat => 150;
         public override Dugum Ciz() => Tam(Dugum.Sutun(
                 Dugum.Yaz(baslik, 16, Tip.B7, "#fff").Lh(1.35f).YOrta(),
                 hata != null ? Dugum.Yaz(hata, 13, Tip.B5, "#ff9d8f").YOrta() : alt != null ? Dugum.Yaz(alt, 13, Tip.B5, "rgba(238,240,242,.7)").YOrta() : null,
-                Dugum.Satir(Kit.Dugme("İptal", Kapat).Esne().Etkin(!Mesgul), Kit.AltinDugme(evet, Evet).Ad("onay_evet").Esne().Etkin(!Mesgul)).Bosluk(10).Dis(8, 0, 0, 0))
+                Dugum.Satir(Kit.Dugme(hayir, Hayir).Ad("onay_hayir").Esne().Etkin(!Mesgul), Kit.AltinDugme(evet, Evet).Ad("onay_evet").Esne().Etkin(!Mesgul)).Bosluk(10).Dis(8, 0, 0, 0))
             .Bosluk(8).Ic(18).Zemin("#15181c").Kenar(1, Tema.Cizgi).Kose(12).En(380).EnCok(new Olcu(0, 92)).Golge("0 20px 60px rgba(0,0,0,.6)").Tikla(() => { }, true)).Ortala().Zemin("rgba(0,0,0,.6)").Tikla(() => { if (!Mesgul) Kapat(); }, true);
+        void Hayir() { hata = null; if (hayirIsi == null) { Kapat(); return; } Is(async () => { await hayirIsi(); Kapat(); }, h => hata = h); }
         void Evet() { hata = null; if (isi == null) { Kapat(); return; } Is(async () => { await isi(); Kapat(); }, h => hata = h); }
     }
 }

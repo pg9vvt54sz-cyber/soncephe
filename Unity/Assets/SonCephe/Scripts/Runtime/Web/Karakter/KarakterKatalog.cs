@@ -129,7 +129,7 @@ namespace SonCephe.Web.Karakter
         static void Sifirla() { _is = null; Hazir = null; }
 
         /// <summary>Kataloğu bir kez yükler (oyun boyunca bellekte kalır).</summary>
-        public static Task<KarakterKatalog> Yukle() => _is ??= Ac();
+        public static Task<KarakterKatalog> Yukle() { if (_is != null && (_is.IsFaulted || _is.IsCanceled)) _is = null; return _is ??= Ac(); }
         static async Task<KarakterKatalog> Ac()
         {
             var a = await Icerik.Al<TextAsset>("Veri/kiyafet"); var b = await Icerik.Al<TextAsset>("Veri/aski");

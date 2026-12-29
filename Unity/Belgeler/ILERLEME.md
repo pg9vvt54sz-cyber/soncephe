@@ -47,7 +47,7 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 1. Kullanıcı Android derlemesini başlatır (`unity-migration`); sonuç ya da günlük gelince düzelt.
 2. Paket çıkarsa telefonda: açılış, giriş ekranı, çevrim dışı Eğitim (yürü, koş, zıpla, çömel, sürün, silah, 1. şahıs, araç), çık ve yeniden gir. Hata olursa "HATA n" düğmesi → PAYLAŞ.
 3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla), sonra iOS derlemesi.
-Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, "MAÇA DÖN" önerisinde LOBİ seçeneği, asker sözlerinin ayrı öğesi, yüklenemeyen araç modelinin her karede yeniden denenmesi, `KarakterKatalog.Yukle` hatalı görevi saklıyor.
+Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, asker sözlerinin ayrı öğesi.
 
 ## Hatalar
 | Hata | Durum |

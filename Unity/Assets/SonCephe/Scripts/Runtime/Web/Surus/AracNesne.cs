@@ -25,14 +25,15 @@ namespace SonCephe.Web.Surus
         internal AracNesne(int no, string ad, string gorunum, Transform ust) { _ust = ust; d.no = no; d.Kur(ad, gorunum); istenen = d.gor; kisi = new int[Math.Max(1, d.bil != null ? d.bil.koltuk.Length : 1)]; for (int i = 0; i < kisi.Length; i++) kisi[i] = -1; }
 
         /// <summary>Görünüm değişimi (arac.js gorunum): yeni model inene kadar eskisi kalır.</summary>
-        public void Gorunum(string g) { if (string.IsNullOrEmpty(g) || istenen == g || AracVeri.Bul(g) == null) return; istenen = g; if (gor != null) Yukle(); else d.Kur(d.ad, g); }
+        public void Gorunum(string g) { if (string.IsNullOrEmpty(g) || istenen == g || AracVeri.Bul(g) == null) return; istenen = g; _sonra = 0f; if (gor != null) Yukle(); else d.Kur(d.ad, g); }
 
+        float _sonra;
         internal async void Yukle()
         {
-            if (yukleniyor || _bitti) return; var b = AracVeri.Bul(istenen); if (b == null || !b.Modeli) return; yukleniyor = true;
+            if (yukleniyor || _bitti || Time.unscaledTime < _sonra) return; var b = AracVeri.Bul(istenen); if (b == null || !b.Modeli) return; yukleniyor = true;
             while (!_bitti && (gor == null || gor.Bilgi.id != istenen))
             {
-                string id = istenen; AracGorunum y = null; try { y = await AracGorunum.Olustur(id, _ust); } catch (Exception e) { Debug.LogException(e); } if (y == null) break;
+                string id = istenen; AracGorunum y = null; try { y = await AracGorunum.Olustur(id, _ust); } catch (Exception e) { Debug.LogException(e); } if (y == null) { _sonra = Time.unscaledTime + 10f; break; } // yüklenemeyen model her karede değil, 10 sn sonra yeniden denenir
                 if (_bitti || id != istenen) { UnityEngine.Object.Destroy(y.gameObject); continue; }
                 bool ic = gor != null && gor.Iceride; if (gor != null) UnityEngine.Object.Destroy(gor.gameObject); gor = y; if (d.gor != id) { double can = d.canM; d.Kur(d.ad, id); d.canM = can; KaraSurus.LastikGor(d); } y.transform.SetPositionAndRotation(Konum, Donus); if (d.bozuk) y.EnkazYap(); else if (ic) y.Icine(true);
             }
