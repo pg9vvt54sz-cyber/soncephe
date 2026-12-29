@@ -134,6 +134,8 @@ namespace SonCephe.Web.Arayuz
         public Dugum Olcek(float k) { olcek = k; return this; }
         public Dugum Oran(float r) { oran = r; return this; }
         public Dugum Gizle(bool g = true) { gizli = g; return this; }
+        /// <summary>Yerini korur ama çizilmez; Gorun() ile değişir.</summary>
+        public Dugum Sonuk(bool s = true) { sonuk = s; return this; }
         public Dugum Kirp() { kirp = true; return this; }
         /// <summary>Kaydırılabilir kutu: 1 dikey, 2 yatay. Ad verilirse kayma ekran yeniden çizilince korunur.</summary>
         public Dugum Kaydir(string ad, int yon = 1) { kaydir = yon; kirp = true; this.ad = ad; return this; }

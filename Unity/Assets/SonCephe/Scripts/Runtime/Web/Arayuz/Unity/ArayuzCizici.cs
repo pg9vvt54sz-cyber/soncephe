@@ -147,6 +147,7 @@ namespace SonCephe.Web.Arayuz
         }
 
         // ---------------------------------------------------------------- IArayuzCihaz
+        void IArayuzCihaz.Ses(string ad) => Ses.SesCalar.Cal(ad);
         public void Tik() { Ses.SesCalar.Cal("ui_tik"); if (TitresimAcik) Titresim.Kisa(); }
         public void Titret(int ms) { if (TitresimAcik) Titresim.Kisa(ms); }
         public void PanoYaz(string s) => GUIUtility.systemCopyBuffer = s;

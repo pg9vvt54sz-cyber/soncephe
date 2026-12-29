@@ -73,7 +73,7 @@ namespace SonCephe.Web.Arayuz
         Dugum Sahne_()
         {
             float en = Math.Min(860, Y.En - 24), boy = Math.Min(430, Y.Boy - 16), g = (en - 5 * 7) / 6, h = (boy - 2 * 7) / 3; var k = new Dugum().En(en).Boy(boy); int[] kx = { 0, 1, 2, 3, 4, 5, 5, 5, 4, 3, 2, 1, 0, 0 }, ky = { 0, 0, 0, 0, 0, 0, 1, 2, 2, 2, 2, 2, 2, 1 };
-            for (int i = 0; i < 14; i++) k.Ekle(new Dugum().Mutlak(ky[i] * (h + 7), float.NaN, float.NaN, kx[i] * (g + 7)).En(g).Boy(h).Solar(i == isik ? 1 : .6f).Ad("h" + i).Ekle(Kutu(halka[i].e, halka[i].uc, halka[i].e != null ? halka[i].e.Sn : 0, h, null, null, null).En(g), new Dugum().Dolu().Kenar(2, "#ffe08a").Kose(5).Golge("0 0 22px rgba(255,208,90,.8)").Ad("hy" + i).Sonuk(i != isik)));
+            for (int i = 0; i < 14; i++) k.Ekle(new Dugum().Mutlak(ky[i] * (h + 7), float.NaN, float.NaN, kx[i] * (g + 7)).En(g).Boy(h).Solar(i == isik ? 1 : .6f).Ad("h" + i).Ekle(Kutu(halka[i].e, halka[i].uc, halka[i].e != null ? halka[i].e.Sn : 0, h, null, null, null).En(g), new Dugum().Dolu().Kenar(3, "#ffe08a").Kose(5).Ad("hy" + i).Sonuk(i != isik)));
             k.Ekle(Dugum.Sutun(Dugum.Sim("sans_sandik", Math.Min(h * 1.1f, 150)), Dugum.Yaz("Geçmek için dokun", 12, Tip.B5, "#cfd5da").Lh(1)).Ortala().Bosluk(4).Mutlak(h + 7, g + 7, h + 7, g + 7)); return Dugum.Sutun(k).Ortala().Dolu().Zemin("radial-gradient(50% 50% at 50% 50%,#4a2413,#0d0f12 72%)").Tikla(() => atla = true, true).Ad("sahne");
         }
         Dugum Sonuc()

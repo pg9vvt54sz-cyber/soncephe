@@ -11,6 +11,8 @@ namespace SonCephe.Web.Arayuz
         /// <summary>D destansı ya da parlak desen, V vitrin deseni, S sade desen ya da sivil giysi, E kısa etek, A ayrı aksesuar, O kişisel karakter.</summary>
         public bool Var(char c) => oz.IndexOf(c) >= 0;
         public int Koltuk => oz.Length > 0 && char.IsDigit(oz[0]) ? oz[0] - '0' : 0;
+        /// <summary>Listeye başta eklenen "Standart" öğesi.</summary>
+        public Esya Duz() { oz = ""; return this; }
         internal static Esya Coz(string s) { var p = s.Split(';'); return new Esya { Tur = p[0][0], Bolum = p[1], Id = p[2], Ad = p[3], Harf = p[4], Sn = int.Parse(p[5]), Rp = int.Parse(p[6]), Renk = p[7], oz = p[8], Hak = p[9] }; }
         /// <summary>Nasıl açıldığı (web/desen.js sartYazi).</summary>
         public string Sart => Rp > 0 ? Tur == 'y' ? "RP Sezon 01 ödülü" : $"RP Sezon 01 · {Rp}. seviye ödülü" : Sn > 0 ? EsyaKatalogu.Nadirlik[Math.Min(4, Sn)] + " · şans sandığından çıkar" : "Herkese açık";

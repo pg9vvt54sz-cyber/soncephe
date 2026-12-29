@@ -48,6 +48,13 @@ namespace SonCephe.Web.Arayuz
             int no = damga > 0 ? damga : cAd == "fatih" ? sezonNo : 0; if (no > 0) cer.Ekle(Plaka(cAd, no, q * (tam ? .42f : .7f)).Yer(new Olcu(0, 83.9f), default, default, new Olcu(0, 50)).Otele(-50, -50));
             return d.Ekle(cer);
         }
+        /// <summary>Yalnız çerçeve ("tac.1"); yoksa null.</summary>
+        public static Dugum Cerceve(string c, float b, int sezonNo = 0)
+        {
+            if (!Kademe.CerceveCoz(c, out string a, out _, out int s)) return null; int y = KareYeri(a); bool rp = y < 0; if (rp) y = RpYeri(a); if (y < 0) return null;
+            var d = new Dugum().Kare(b).Kucul(0).Ekle(Dugum.Res(rp ? "Arayuz/Rp/cerk" : "Arayuz/Rutbe/cer4k", Sigdir.Doldur).Kesit(y % 2 * .5f, y / 2 * .5f, .5f, .5f).Dolu()); if (s == 0 && a == "fatih") s = sezonNo;
+            return s > 0 ? d.Ekle(Plaka(a, s, b * .7f).Yer(new Olcu(0, 83.9f), default, default, new Olcu(0, 50)).Otele(-50, -50)) : d;
+        }
         static string F(float v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         static readonly string[] Plk = { "bronz", "gumus", "altin", "platin", "elmas", "tac", "ashakim", "fatih" };
         static Dugum Plaka(string a, int n, float en)
