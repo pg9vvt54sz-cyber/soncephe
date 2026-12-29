@@ -13,6 +13,7 @@ export function geoKur(h, m = null) { const D = h.D, g = new THREE.BufferGeometr
 // dosya bir kez okunur; geometri bütün kişilerde ortaktır
 export function rpModel(ad) { let e = VERI.get(ad); if (!e) { e = fetch('img/rp/' + ad + '.bin').then(r => { if (!r.ok) throw Error('model ' + ad); return r.arrayBuffer(); }).then(b => { const h = coz(b), g = geoKur(h); g.userData.rp = ad; h.D = null; return { g, h }; }); e.catch(() => VERI.delete(ad)); VERI.set(ad, e); } return e; }
 export function rpBirak(ad) { const e = VERI.get(ad); if (e) { VERI.delete(ad); e.then(q => q.g.dispose(), () => {}); } }
+// taze: ortak listeye girmeyen, sahibi bırakınca silinen malzeme (RP kıyafeti)
 // tür: '' takı · 'sac' (salınan saç) · 'kanat' (açılıp kapanan) · iki: arka yüz de çizilir
 // renk dokusu: kullanıcının tasarım görselinden alınır (Unity/Tools/RP1, doku()); dosyada doku:1 yazan modeller kullanır
 const BOS = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); BOS.needsUpdate = true; const DOK = new Map();
@@ -23,8 +24,8 @@ const TERS = `vec3 rTers(vec3 c) { float m = max(c.r, max(c.g, c.b)); if (m > 0.
   c = clamp(mat3(0.643038, 0.059269, 0.005962, 0.311187, 0.931436, 0.063929, 0.045775, 0.009295, 0.930118) * c, 0.0, 0.99); vec3 a = 0.0245786 - 0.4329510 * c, k = 1.0 - 0.983729 * c; c = (sqrt(a * a + 4.0 * k * (0.000090537 + 0.238081 * c)) - a) / (2.0 * k); c = max(mat3(1.764741, -0.147028, -0.036337, -0.675778, 1.160252, -0.162436, -0.088963, -0.013224, 1.198773) * c, 0.0) * 0.6 / 1.24;
 #endif
   return c; }\n`;
-export function rpMalzeme(tur = '', o = {}) { const k = tur + '|' + (o.doku || '') + '|' + (o.no || 0); if (MAL.has(k)) return MAL.get(k); const iki = tur === 'sac' || tur === 'kanat' || o.iki, m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 1, envMapIntensity: 1.2, side: iki ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'RP_' + (tur || 'taki'); m._rim = 1;
-  const U = m.userData.U = { uSl: { value: new THREE.Vector4(0, 0, 0, .004) }, uKa: { value: new THREE.Vector4(.35, .25, 0, 0) }, uDo: { value: o.doku ? rpDoku(o.doku) : BOS } }; // uSl: salınım vektörü (yerel, m) + titreşim · uKa: kanat açısı, uç açısı
+export function rpMalzeme(tur = '', o = {}) { const k = tur + '|' + (o.doku || '') + '|' + (o.no || 0); if (!o.taze && MAL.has(k)) return MAL.get(k); const iki = tur === 'sac' || tur === 'kanat' || o.iki, m = new THREE.MeshStandardMaterial({ roughness: .5, metalness: 1, envMapIntensity: 1.2, side: iki ? THREE.DoubleSide : THREE.FrontSide }); m.name = 'RP_' + (tur || 'taki'); m._rim = 1;
+  const U = m.userData.U = { uSl: { value: new THREE.Vector4(0, 0, 0, .004) }, uKa: { value: new THREE.Vector4(.35, .25, 0, 0) }, uDo: { value: o.dokuT || (o.doku ? rpDoku(o.doku) : BOS) } }; // uSl: salınım vektörü (yerel, m) + titreşim · uKa: kanat açısı, uç açısı
   m.onBeforeCompile = s => { Object.assign(s.uniforms, U, { uKz: ZAMAN, rimK: RIMK, rimZ: RIMZ });
     const V = 'varying vec4 vRk; varying vec4 vMal; varying vec2 vRu; varying vec4 vRp; varying float vDo;\n';
     s.vertexShader = 'attribute vec4 rk; attribute vec4 mal; attribute vec4 sal; uniform vec4 uSl; uniform vec4 uKa; uniform float uKz;\n' + V + s.vertexShader.replace('#include <beginnormal_vertex>', `vec3 objectNormal = normal.xyz;
@@ -62,4 +63,4 @@ export function rpMalzeme(tur = '', o = {}) { const k = tur + '|' + (o.doku || '
     vec3 bo = rDo * vec3(0.94, 0.94, 0.98) * kl * (0.43 + 0.37 * yu * yu + 0.10 * yu) + mix(rDo, vec3(1.0), 0.40) * (0.19 * b1 + 0.13 * b2 + 0.12 * kz * kz * yu + sh * 0.10 + min(sp, 2.0) * 0.04), mt = rDo * kl * (0.24 + 0.95 * smoothstep(0.42, 1.55, rMe) * smoothstep(-0.9, 0.4, ny) + 0.40 * b2) + mix(rDo, vec3(1.0, 0.92, 0.88), 0.62) * (0.75 * b1 + 0.30 * b2 + min(sp, 2.0) * 0.08); bo = mix(bo, mt, cm); // cila: gökyüzü ve ufuk çizgisi yansır; metal parça canlı yansır
     outgoingLight = rTers(mix(mix(mix(ma, me, vMal.x), re, vDo), bo, ci) * (1.0 + rTel * 0.0) + totalEmissiveRadiance); }
 #include <opaque_fragment>`); };
-  if (tur === 'kanat') m.defines = { ...m.defines, RP_KANAT: '' }; m.customProgramCacheKey = () => 'rp8' + (tur === 'kanat' ? 'k' : ''); MAL.set(k, m); return m; }
+  if (tur === 'kanat') m.defines = { ...m.defines, RP_KANAT: '' }; m.customProgramCacheKey = () => 'rp8' + (tur === 'kanat' ? 'k' : ''); if (!o.taze) MAL.set(k, m); return m; }
