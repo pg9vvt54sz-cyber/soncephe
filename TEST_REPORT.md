@@ -2,6 +2,10 @@
 
 Bütün testler otomatik ve bulut bilgisayarında yapıldı. Tarayıcı testlerinde Chromium kullanıldı, çok oyunculu testlerde oyunun kendi sunucusu çalıştırıldı.
 
+## 149.0-2 – üç yeni RP eşyası ve birlikte sıfırlanan sezonlar
+
+`rp1/sunucu_rp` 176/176. `rp1/ekran_rp` c ve e (896×414): üç eşyanın 3B önizlemesi, AL, KULLAN, takma ve hesaba yazılma. `rp1/mac_yeni` (iki oyuncu, gerçek sunucu): sahibinde görünür, öteki ekranda pembe takım görünür, hakkı olmayanınkini sunucu siler, AKM ateş eder, efekt yok. `v149/sezon149` (saat ileri alınarak): RP başlayınca rütbe sezonunun bitişi eşitlenir, 03.00'te ikisi birlikte döner, puanlar sıfırlanır, geçmiş sezon saklanır, sonraki sezon da 03.00'te biter. `rp1/ekran_rp` a, b, d, `rp1/mac_rp`, `v149/macuc149` yeniden geçti. Gerçek telefonda ve canlı sunucuda test edilmedi.
+
 ## 149.0-1 – RP'de UC ödülleri (toplam 600)
 
 `rp1/sunucu_rp` 164/164: 660 UC'ye RP alan hesap 100. seviyede toplam 600 UC almış olur, premium açılmadan premium UC verilmez, aynı seviye ikinci kez ödenmez, "tümünü al" ve sezon sonu teslimi doğru toplamı bir kez ekler. `rp1/ekran_rp` a, b, c (896×414): kutular, önizleme, toplu alma penceresi ve sayfadaki bakiye. `rp1/ekran_rp` d (normal ve düşük grafik): ödüle ya da bölüme basınca araba aynı anda kalkar, kapatınca geri gelir. `v149/macuc149`: kazanılan, kaybedilen ve Kum Kale maçı bakiyeyi değiştirmez; istatistik, deneyim ve RP görevleri işler. Gerçek telefonda denenmedi.

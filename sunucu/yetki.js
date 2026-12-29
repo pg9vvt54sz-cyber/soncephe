@@ -3,7 +3,7 @@
 //   node yetki.js ozel al Esma     özel hesaptan çıkarır
 //   node yetki.js liste            bütün listeleri gösterir
 //   node yetki.js fatih Ali ikili    bu sezon için Fatih yapar (tekli, ikili ya da manga); puan düşerse ya da sezon biterse herkes gibi kaybeder
-//   node yetki.js rp baslat         Royale Pass sezonunu başlatır: bu gece 00.00'da (hemen başlasın: rp baslat hemen). Süren sezonun üstüne yazmaz
+//   node yetki.js rp baslat         Royale Pass sezonunu başlatır: gece 03.00'te (hemen başlasın: rp baslat hemen). Süren sezonun üstüne yazmaz
 //   node yetki.js rp durum          sezonun başlangıç ve bitiş zamanını gösterir
 //   node yetki.js seviye Ali 50      seviyeyi 50 yapar (1-100; seviyesi zaten yüksekse dokunmaz)
 //   Ad ya da ID yerine kar:Kumru yazılırsa o kişisel karakterin sahibi olan hesap bulunur (karakter-sahipleri.json)

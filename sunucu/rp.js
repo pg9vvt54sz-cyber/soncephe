@@ -6,12 +6,12 @@
 //   n: { gun: giriş günü sayısı, sg: son giriş günü, g: tamamlanan günlük, h: tamamlanan haftalık }, bl: verilmiş son gün uyarısı }. Geçmiş sezonlar: a.rpg. Sezon sonunda teslim edilenler: a.rpt (oyuncu görünce silinir).
 'use strict';
 const fs = require('fs'), path = require('path'), KDM = require('./kademe.js'), { gunNo } = require('./sans.js'), { SEZONLAR } = require('./rp_veri.js');
-const GUN = 86400000, TR = 3 * 3600000, UYARI = [1, 3, 7], sayi = v => Number.isFinite(v) && v > 0 ? v : 0, gunBasi = t => gunNo(t) * GUN - TR; // Türkiye gününün 00.00'ı
+const GUN = 86400000, TR = 3 * 3600000, UYARI = [1, 3, 7], sayi = v => Number.isFinite(v) && v > 0 ? v : 0, gunBasi = t => gunNo(t) * GUN - TR, SIFIR = 3 * 3600000; // Türkiye gününün 00.00'ı; sezon o günün 03.00'ünde döner (rütbe sezonu da aynı anda, rank.js)
 const dosya = veri => path.join(veri, 'rp_sezon.json');
-const oku = veri => { try { const s = JSON.parse(fs.readFileSync(dosya(veri), 'utf8')); return Number.isInteger(s?.no) && s.bas > 0 && s.bit > s.bas ? s : null; } catch (e) { if (e.code !== 'ENOENT') console.error('rp_sezon.json okunamadı', e.message); return null; } };
-// yeni sezon: hemen değilse bir sonraki 00.00'da (Türkiye) başlar ve tam 'gun' gün sürer. Süren sezonun üstüne yazılmaz.
+const oku = veri => { try { const s = JSON.parse(fs.readFileSync(dosya(veri), 'utf8')); return Number.isInteger(s?.no) && s.bas > 0 && s.bit > s.bas ? { ...s, bit: gunBasi(s.bit) === s.bit ? s.bit + SIFIR : s.bit } /* 149.0-2'den önce başlatılan sezon 00.00'da biterdi */ : null; } catch (e) { if (e.code !== 'ENOENT') console.error('rp_sezon.json okunamadı', e.message); return null; } };
+// yeni sezon: hemen değilse bir sonraki gece 03.00'te (Türkiye) başlar, 'gun' gün sonra yine gece 03.00'te biter. Süren sezonun üstüne yazılmaz.
 function baslat(veri, { hemen, now = Date.now(), no } = {}) { const s = oku(veri); if (s && now < s.bit) return { hata: `${s.no}. sezon sürüyor, bitmeden yenisi başlatılamaz` }; const n = no || (s ? s.no + 1 : 1), V = SEZONLAR[n]; if (!V) return { hata: `${n}. sezonun tablosu rp_veri.js'te yok` };
-  const ilk = hemen ? gunBasi(now) : gunBasi(now) + GUN, y = { no: n, bas: hemen ? now : ilk, ilk, bit: ilk + V.gun * GUN }, f = dosya(veri), t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(y), { mode: 0o640 }); fs.renameSync(t, f); return { s: y }; }
+  const ilk = hemen || now < gunBasi(now) + SIFIR ? gunBasi(now) : gunBasi(now) + GUN, y = { no: n, bas: hemen ? now : ilk + SIFIR, ilk, bit: ilk + V.gun * GUN + SIFIR }, f = dosya(veri), t = f + '.tmp'; fs.writeFileSync(t, JSON.stringify(y), { mode: 0o640 }); fs.renameSync(t, f); return { s: y }; }
 
 class Rp {
   // C: H, SANS, acik (gid → bağlantı), send, gunluk(metin), saat() (yalnız testte değiştirilir)
@@ -23,7 +23,9 @@ class Rp {
     const g = gunNo(now), yeniGun = this.gunSon && g !== this.gunSon; this.gunSon = g; if (d === 'acik') for (const c of this.C.acik.values()) if (c.hesap) { if (yeniGun || acildi) { this.girdi(c.hesap, now); this.C.send(c, { t: 'rp', k: 'gun' }); } this.uyar(c, now); } }
   durum(now = this.saat()) { return !this.s ? 'yok' : now < this.s.bas ? 'bekliyor' : now < this.s.bit ? 'acik' : 'bitti'; }
   get V() { return this.s && SEZONLAR[this.s.no]; }
-  gunSira(now) { return gunNo(now) - gunNo(this.s.ilk) + 1; } // sezonun kaçıncı günü (1…30)
+  gunSira(now) { return Math.min(this.V.gun, gunNo(now) - gunNo(this.s.ilk) + 1); } // sezonun kaçıncı günü (1…30); son gece 00.00–03.00 arası son günden sayılır
+  // rütbe sezonunun bağlanacağı bitiş (rank.js): sezon bekliyor ya da açıksa
+  sezonBit(now = this.saat()) { const s = oku(this.veri); return s && SEZONLAR[s.no] && now < s.bit ? { bit: s.bit, gun: SEZONLAR[s.no].gun } : null; }
 
   // ---- oyuncunun kaydı. Önceki sezonun kaydı kapanmadan yenisi açılmaz
   al(a, now = this.saat()) { let r = a.rp; if (r && this.s && r.no !== this.s.no) { this.kapat(a, r); r = null; } if (!r) { if (this.durum(now) !== 'acik') return null; r = a.rp = { no: this.s.no, p: 0, au: [], ap: [], i: {}, gt: [], n: { gun: 0, sg: 0, g: 0, h: 0 } }; this.C.H.kirli.add(a); } if (this.durum(now) === 'acik') this.gunDon(a, r, now); return r; }
@@ -70,7 +72,7 @@ class Rp {
   kapat(a, r) { const V = this.Vno(r.no); if (V) { for (const x of this.acikGorev(r.no, V.gun)) if ((x.k[0] !== 'g' || r.gd === V.gun) && !r.gt.includes(x.k) && this.bitti(r, x)) r.p += x.rp; if (r.gd >= 1 && r.gd < V.gun) for (const x of this.gunun(r.no, r.gd)) if (!r.gt.includes(x.k) && this.bitti(r, x)) r.p += x.rp; const B = this.bekleyen(r); this.verOdul(a, r, B); a.rpg = [{ no: r.no, ad: V.ad, p: r.p, sv: this.seviye(r), pr: r.pr ? 1 : 0, pt: r.pt, g: r.n.g, h: r.n.h }, ...(Array.isArray(a.rpg) ? a.rpg : [])].slice(0, 40); if (r.p > 0 || r.pr) a.rpt = { no: r.no, ad: V.ad, sv: this.seviye(r), L: B }; } delete a.rp; this.C.H.kirli.add(a); }
   sezonBitir(now) { let n = 0; for (const a of this.C.H.gid.values()) if (a.rp && a.rp.no <= this.s.no) { this.kapat(a, a.rp); this.C.H.yazSimdi(a); n++; } if (n) this.C.gunluk?.(`RP ${this.s.no}. sezon bitti: ${n} hesap kapatıldı`); for (const c of this.C.acik.values()) this.C.send(c, { t: 'rp', k: 'bitti' }); return n; }
   // 7, 3 ve 1 gün kala bir kez
-  kalan(now) { const k = Math.ceil((this.s.bit - now) / GUN); return UYARI.find(g => k <= g) || 0; }
+  kalan(now) { const k = Math.ceil((this.s.bit - SIFIR - now) / GUN); return UYARI.find(g => k <= g) || 0; }
   uyar(c, now = this.saat()) { if (this.durum(now) !== 'acik') return 0; const u = this.kalan(now); if (!u) return 0; const r = this.al(c.hesap, now); if (r.bl && r.bl <= u) return 0; r.bl = u; this.C.H.kirli.add(c.hesap); this.C.send(c, { t: 'rp', k: 'kalan', g: u, n: this.bekleyen(r).length }); return u; }
   // bağlanınca: giriş görevi ve lobide gösterilecek kısa bilgi
   giris(a, now = this.saat()) { this.girdi(a, now); return this.kisa(a, now); }
@@ -80,7 +82,7 @@ class Rp {
   // ---- telefonun gördüğü durum. tablo: ödül tablosu yalnız istenince (sayfa ilk açılışta) gider
   ozet(a, tablo, now = this.saat()) { const d = this.durum(now), V = this.V, r = d === 'acik' ? this.al(a, now) : null, uc = this.C.SANS.al(a).uc, o = { d, simdi: now, uc, hk: a.prof?.hk || [], gs: (a.rpg || []).map(x => ({ no: x.no, ad: x.ad, sv: x.sv, pr: x.pr, p: x.p })), son: a.rpt }; if (!V) return o;
     Object.assign(o, { no: V.no, ad: V.ad, set: V.set, bas: this.s.bas, bit: this.s.bit, gun: V.gun, fiyat: V.fiyat, enSv: V.enSv, svRp: V.svRp }); if (tablo) o.odul = { P: V.odul.P, U: V.odul.U }; if (!r) return o; const g = this.gunSira(now), G = x => [x.k, x.ad, x.ac, Math.floor(Math.min(x.h, this.deger(r, x))), x.h, x.rp, r.gt.includes(x.k) ? 2 : this.bitti(r, x) ? 1 : 0, x.o === 'sure' ? 1 : 0];
-    return Object.assign(o, { p: r.p, sv: this.seviye(r), pr: r.pr ? 1 : 0, au: r.au, ap: r.ap, gs1: g, gunBit: gunBasi(now) + GUN, gunluk: this.gunun(r.no, g).map(G), haftalik: V.haftaGun.map((b, h) => g >= b ? { a: 1, L: this.hafta(r.no, h).map(G) } : { a: 0, t: this.s.ilk + (b - 1) * GUN }), sezon: this.sezon(r.no).map(G) }); }
+    return Object.assign(o, { p: r.p, sv: this.seviye(r), pr: r.pr ? 1 : 0, au: r.au, ap: r.ap, gs1: g, gunBit: g >= V.gun ? this.s.bit : gunBasi(now) + GUN, gunluk: this.gunun(r.no, g).map(G), haftalik: V.haftaGun.map((b, h) => g >= b ? { a: 1, L: this.hafta(r.no, h).map(G) } : { a: 0, t: this.s.ilk + (b - 1) * GUN }), sezon: this.sezon(r.no).map(G) }); }
   mesaj(c, m, ack) { const { H } = this.C, a = c.hesap, now = this.saat(); if (H.dolu('rp' + c.gid, 60, 20000)) return ack(false, 'hiz', 'Çok hızlı, biraz bekle'); H.art('rp' + c.gid, 20000); const son = ek => ack(true, null, null, { ...this.ozet(a, m.tb === 1, now), ...ek }), cevap = x => x.hata ? ack(false, ...x.hata, { d: this.durum(now) }) : son({ s: x });
     switch (m.is) { case 'al': return son(); case 'satin': return cevap(this.satin(a, m.no, now)); case 'gorev': return cevap(this.gorevAl(a, String(m.k || ''), now)); case 'odul': return cevap(this.odulAl(a, m.s, m.sv, now)); case 'gordum': { if (a.rpt) { delete a.rpt; H.kirli.add(a); } return son(); } }
     return ack(false, 'is', 'Bilinmeyen istek'); }

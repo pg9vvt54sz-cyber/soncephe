@@ -10,18 +10,19 @@ Sunucuda, `sunucu` klasöründe:
 
 | Komut | Ne yapar |
 |---|---|
-| `node yetki.js rp baslat` | Bu gece 00.00'da (Türkiye) başlatır, 30 gün sürer |
+| `node yetki.js rp baslat` | Gece 03.00'te (Türkiye) başlatır, 30 gün sonra yine gece 03.00'te biter |
 | `node yetki.js rp baslat hemen` | Hemen başlatır; o an oyunda olanlara birkaç saniye içinde kendiliğinden görünür |
 | `node yetki.js rp durum` | Başlangıç, bitiş ve durum |
 
-Süren sezonun üstüne yazılmaz. 2. sezon: `sunucu/rp_veri.js` içindeki `SEZONLAR`'a `2` numarasıyla yeni kayıt.
+Süren sezonun üstüne yazılmaz. Rütbe sezonu (`sunucu/rank.js`) bitişini RP'den alır: ikisi aynı anda, gece 03.00'te döner ve bütün rütbe puanları sıfırlanır; damgalı çerçeveler ve geçmiş sezon özeti kalır. 2. sezon: `sunucu/rp_veri.js` içindeki `SEZONLAR`'a `2` numarasıyla yeni kayıt.
 
 ## Kurallar
 - 660 UC, 100 seviye, seviye başına 100 RP. Fazla puan sonraki seviyeye geçer.
 - RP almadan da görev yapılır ve seviye ilerler. RP sonradan alınırsa geçilmiş seviyelerin bütün RP ödülleri alınabilir olur.
 - UC düşme ile RP'nin açılması sunucuda tek adımdır. Aynı anda gelen iki istek ikinci kez UC düşmez. UC yetmezse hiçbir şey değişmez ve "Yetersiz UC" yazar.
-- UC tek yerde durur (oyunun eski UC'si, `sans.js`). Sıradan silah, sandık, eldiven, bıçak, araba ve kıyafet görünümleri 149.0-1'de sahibin isteğiyle kaldırıldı, yerlerine 5, 10 ve 25 UC'lik ödüller kondu: premium 65 seviyede 540 UC, ücretsiz 12 seviyede 60 UC, toplam 600 UC. RP'yi bitiren oyuncu gelecek sezon için 600 UC biriktirmiş olur. Miktarlar `rp_veri.js` içinde `UC_BUYUK` ve `UC_TOPLAM` satırlarındadır; toplam tutmazsa sunucu açılmaz.
+- UC tek yerde durur (oyunun eski UC'si, `sans.js`). Sıradan silah, sandık, eldiven, bıçak, araba ve kıyafet görünümleri 149.0-1'de sahibin isteğiyle kaldırıldı, yerlerine 5, 10 ve 25 UC'lik ödüller kondu: premium 62 seviyede 540 UC, ücretsiz 12 seviyede 60 UC, toplam 600 UC. RP'yi bitiren oyuncu gelecek sezon için 600 UC biriktirmiş olur. Miktarlar `rp_veri.js` içinde `UC_BUYUK` ve `UC_TOPLAM` satırlarındadır; toplam tutmazsa sunucu açılmaz.
 - UC ödülü her seviye için bir kez, alındığı anda (ya da sezon sonunda kendiliğinden) bakiyeye eklenir ve sunucu günlüğüne yazılır. Sandık kuponu, oyun parası, jeton, geliştirme malzemesi ve sprey yoktur.
+- 149.0-2'de sahibin isteğiyle üç UC kutusunun yerine sade eşya kondu: 22 AKM - Gül Kurusu (mat tek renk, öldürme efekti ve özel kutusu yok), 43 Pembe Kız Eldiveni, 82 Pembe Takım (üst, pantolon, bot, eldiven). Toplam 600 UC aynı kaldı (39, 59 ve 78. seviyeler 10 UC oldu).
 - Kozmetikler sezon bitince de oyuncuda kalır. Alınmamış ama hak edilmiş ödüller sezon sonunda kendiliğinden verilir.
 - Görevler: günde 5 görev 150 RP; 4 hafta × 10 görev, haftada 1.250 RP; sezon boyunca 20 görev × 150 RP. Toplam 12.500, gereken 10.000.
 - Görevleri maç sunucusu sayar (vuruş, mesafe, iniş, bölge, kaldırma…). Telefon puan gönderemez. Özel oda sayılmaz.
@@ -76,7 +77,7 @@ RP ekranı beş kez açılıp kapatıldı: birikme yok (kapalıyken her seferind
 ## Testler
 | Sınama (`testler/rp1`) | Ne denendi | Sonuç |
 |---|---|---|
-| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, UC ödülleri, sahte istekler | 164/164 |
+| `sunucu_rp` | Satın alma, yetersiz UC, aynı anda iki istek, görev, puan, seviye, geç alım, ödül, sezon sonu, UC ödülleri, sahte istekler | 176/176 |
 | `ekran_rp` | RP ekranı, satın alma, ödül alma, kutlama, sezon bitişi; 896×414 ve 640×320 | Geçti |
 | `lobi_rp` | Envanterde giy, çıkar, varsayılana dön; seçim kalıcı; başkaları lobide görür | Geçti |
 | `mac_rp` | Bütün set gerçek maçta, iki oyuncunun ekranında | Geçti |
@@ -123,7 +124,7 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | 19 | 10 UC |  |
 | **20** | **Kelebek Prenses Saçı** | Pembe Tomurcuk Profil Arka Planı |
 | 21 | Taç Emojisi |  |
-| 22 | 5 UC |  |
+| 22 | AKM - Gül Kurusu |  |
 | 23 | 5 UC |  |
 | 24 | Pembe Ayı Avatarı |  |
 | 25 | 25 UC | 5 UC |
@@ -140,11 +141,11 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | 36 | 25 UC |  |
 | 37 | 5 UC |  |
 | 38 | Melek Kanadı Avatarı |  |
-| 39 | 5 UC |  |
+| 39 | 10 UC |  |
 | **40** | **Pembe Kraliçe Oyuncak Ayı Çantası** | 5 UC |
 | 41 | 5 UC |  |
 | 42 | 5 UC |  |
-| 43 | 5 UC |  |
+| 43 | Pembe Kız Eldiveni |  |
 | 44 | Gülen Yüz Emojisi |  |
 | 45 | 10 UC | İnci Avatarı |
 | 46 | 5 UC |  |
@@ -160,7 +161,7 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | 56 | 25 UC |  |
 | 57 | Yıldız Emojisi |  |
 | 58 | Kristal Gül Avatarı |  |
-| 59 | 5 UC |  |
+| 59 | 10 UC |  |
 | **60** | **Kelebek Dansı** | 5 UC |
 | 61 | 5 UC |  |
 | 62 | 10 UC |  |
@@ -179,11 +180,11 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | **75** | **Pembe Kraliçe Cabrio** | 5 UC |
 | 76 | 5 UC |  |
 | 77 | 5 UC |  |
-| 78 | 5 UC |  |
+| 78 | 10 UC |  |
 | 79 | 5 UC |  |
 | 80 | 25 UC | 5 UC |
 | 81 | 5 UC |  |
-| 82 | 5 UC |  |
+| 82 | Pembe Takım |  |
 | 83 | 5 UC |  |
 | 84 | 10 UC |  |
 | 85 | Pembe Ateş Emojisi | Kupa Emojisi |

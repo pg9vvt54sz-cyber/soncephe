@@ -9,7 +9,7 @@
 const o = (key, t, ad) => ({ k: [key], t, ad }), UC = 'uc', uc = n => ({ k: ['uc.' + n], t: 'uc', uc: n, ad: n + ' UC', n: n >= 25 ? 3 : n >= 10 ? 2 : 1 });
 // UC ödülleri: tabloda UC yazan her yer 5 UC'dir, aşağıdaki premium seviyeler daha büyüktür. Ücretsiz ve premium satırın toplamı UC_TOPLAM olmak zorundadır (tutmazsa sunucu açılmaz):
 // RP'yi bitiren oyuncu gelecek sezon için 600 UC biriktirmiş olur (kullanıcının isteği)
-const UC_TOPLAM = 600, UC_BUYUK = { 9: 10, 15: 25, 19: 10, 25: 25, 29: 10, 33: 10, 36: 25, 45: 10, 48: 25, 53: 10, 56: 25, 62: 10, 68: 25, 73: 10, 80: 25, 84: 10, 87: 10, 92: 10, 95: 25 };
+const UC_TOPLAM = 600, UC_BUYUK = { 9: 10, 15: 25, 19: 10, 25: 25, 29: 10, 33: 10, 36: 25, 39: 10, 45: 10, 48: 25, 53: 10, 56: 25, 59: 10, 62: 10, 68: 25, 73: 10, 78: 10, 80: 25, 84: 10, 87: 10, 92: 10, 95: 25 };
 const av = (id, ad) => o('v.' + id, 'avatar', ad + ' Avatarı'), bg = (id, ad) => o('g.' + id, 'arka', ad + ' Profil Arka Planı'), un = (id, ad) => o('u.' + id, 'unvan', `"${ad}" Ünvanı`), em = (id, ad) => o('m.' + id, 'emoji', ad + ' Emojisi'), ce = (id, ad) => o('c.' + id, 'cerceve', ad + ' Çerçevesi');
 
 // Ana ödüllerin seviyeleri sabittir (kullanıcının belirlediği yerler): 10, 20, 30, 40, 50, 60, 75, 90, 100
@@ -20,15 +20,17 @@ const ANA1 = {
   75: { k: ['a.PembeCabrio'], t: 'arac', ad: 'Pembe Kraliçe Cabrio', n: 5 }, 90: { k: ['y.kanat.melek'], t: 'kanat', ad: 'Pembe Melek Kanatları', n: 5 },
   100: { k: ['y.kostum.kralice'], t: 'kiyafet', ad: 'Pembe Kraliçe Kadın Kıyafeti', n: 5 } };
 // Premium satırın ana ödül dışındaki 91 yeri, seviye sırasıyla
+// (139) kullanıcının isteğiyle üç UC kutusunun yerine: sade AKM görünümü (22), pembe kız eldiveni (43), pembe takım (82). Seviyeler telefondaki desen50.js › RP, desen.js › ELDIVEN.kiz ve kiyafet.js › RENK.pembe ile aynıdır
+const AKM1 = { k: ['o.AKM.6'], t: 'desen', ad: 'AKM - Gül Kurusu', n: 2 }, ELD1 = { k: ['e.kiz'], t: 'eldiven', ad: 'Pembe Kız Eldiveni', n: 3 }, TKM1 = { k: ['y.set.pembe'], t: 'giysi', ad: 'Pembe Takım', n: 3 };
 const PREMIUM1 = [
   /* 1-9   */ av('kelebek', 'Kristal Kelebek'), UC, em('kalp', 'Kalp'), UC, UC, UC, bg('gul', 'Gül Kristali'), UC, UC,
   /* 11-19 */ em('kelebek', 'Kelebek'), UC, UC, av('tac', 'Rose Gold Taç'), UC, un('kristal', 'Kristal Kalp'), UC, UC, UC,
-  /* 21-29 */ em('tac', 'Taç'), UC, UC, av('ayi', 'Pembe Ayı'), UC, UC, UC, bg('inci', 'İnci Beyazı'), UC,
+  /* 21-29 */ em('tac', 'Taç'), AKM1, UC, av('ayi', 'Pembe Ayı'), UC, UC, UC, bg('inci', 'İnci Beyazı'), UC,
   /* 31-39 */ UC, em('opucuk', 'Öpücük'), UC, UC, ce('kelebek', 'Kristal Kelebek'), UC, UC, av('kanat', 'Melek Kanadı'), UC,
-  /* 41-49 */ UC, UC, UC, em('gulen', 'Gülen Yüz'), UC, UC, un('kelebek', 'Kelebek Avcısı'), UC, UC,
+  /* 41-49 */ UC, UC, ELD1, em('gulen', 'Gülen Yüz'), UC, UC, un('kelebek', 'Kelebek Avcısı'), UC, UC,
   /* 51-59 */ UC, bg('lavanta', 'Lavanta Gecesi'), UC, UC, UC, UC, em('yildiz', 'Yıldız'), av('gul', 'Kristal Gül'), UC,
   /* 61-74 */ UC, UC, UC, em('zafer', 'Zafer'), UC, UC, bg('saray', 'Kristal Saray'), UC, UC, UC, av('kalkan', 'Kristal Kalkan'), UC, UC, un('muhafiz', 'Kraliçenin Muhafızı'),
-  /* 76-89 */ UC, UC, UC, UC, UC, UC, UC, UC, UC, em('ates', 'Pembe Ateş'), UC, UC, ce('ractac', 'Rose Gold Taç'), UC,
+  /* 76-89 */ UC, UC, UC, UC, UC, UC, TKM1, UC, UC, em('ates', 'Pembe Ateş'), UC, UC, ce('ractac', 'Rose Gold Taç'), UC,
   /* 91-99 */ UC, UC, UC, UC, UC, UC, av('kralice', 'Pembe Kraliçe'), bg('kralice', 'Pembe Kraliçe'), un('kralice', 'Pembe Kraliçe')];
 // Ücretsiz satır: seviye → ödül
 const UCRETSIZ1 = { 1: av('tomurcuk', 'Pembe Tomurcuk'), 5: em('selam', 'Selam'), 10: UC, 15: UC, 20: bg('tomurcuk', 'Pembe Tomurcuk'), 25: UC, 30: em('tesekkur', 'Teşekkür'), 35: UC, 40: UC, 45: av('inci', 'İnci'), 50: UC,

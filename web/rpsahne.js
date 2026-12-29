@@ -33,9 +33,9 @@ export function rpSahneKur(C) {
     let t = 0; return { kok, tur: 'set', cy: 1.0, boy: 2.42, en: 1.0, ox: v ? .62 : -.62, yaw: 0, p: .1, yer: 1, don: K.r.root, y0: .16, kare(d) { t += d; K.kare(d); K.r.root.position.x = -.62 + .012 * Math.sin(t * .8); K.r.root.rotation.z = .006 * Math.sin(t * .8); if ((this.sk = (this.sk || 6) - d) < 0) { this.sk = 9; C.kelebek?.(K.r); } }, birak() { K.birak(); v?.root.removeFromParent(); } }; }
   // hazır bir nesneyi ortalar, boyunu ölçer
   function nesne(o, e = {}) { const w = new THREE.Group(); w.add(o); w.updateMatrixWorld(true); const b = new THREE.Box3().setFromObject(o), m = b.getCenter(new V3()), g = b.getSize(new V3()); o.position.sub(m); return { kok: w, cy: 0, boy: g.y * 1.12, en: Math.max(g.x, g.z) * 1.12, yaw: 0, ...e }; }
-  const silah = (id, e) => { const w = C.normalized('M416'); DS.uygula(w, 'M416', id); return nesne(w, { yaw: Math.PI / 2, p: .04, otom: .35, ...e }); };
+  const silah = (g, id, e) => { const w = C.normalized(g); DS.uygula(w, g, id); return nesne(w, { yaw: Math.PI / 2, p: .04, otom: .35, ...e }); };
   async function yap(o) { const k = o.k[o.k.length - 1], [h, a, b] = k.split('.'), kr = C.kar();
-    if (h === 'o' || h === 'd') { if (!C.ASSETS.M416) await C.loadSet(['M416'], 'silah', () => {}); return silah(h === 'o' ? k.slice(2) : a, { tur: 'silah' }); }
+    if (h === 'o' || h === 'd') { const g = h === 'o' ? a : 'M416'; if (!C.ASSETS[g]) await C.loadSet([g], 'silah', () => {}); return silah(g, h === 'o' ? k.slice(2) : a, { tur: 'silah' }); }
     if (h === 'k') { const q = C.kutuYap(a, false); const n = nesne(q.g, { yaw: .5, p: .22, otom: .3, tur: 'sandik' }); let t = 0; n.kare = d => q.kare(t += d); n.birak = () => q.birak?.(); return n; }
     if (h === 'b') { if (!C.ASSETS.Bicak) await C.loadSet(['Bicak'], 'oyun', () => {}); return nesne(DS.bicakUygula(bicakModel(a, C.normalized), a, ''), { yaw: .4, otom: .5, tur: 'bicak' }); }
     if (h === 'a') { const L = ARAC_YUK(a); if (!L.every(n => C.ASSETS[n])) await C.loadSet(L, 'arac', () => {}); const v = C.arac(a); v.root.updateMatrixWorld(true); const g = new THREE.Box3().setFromObject(v.root).getSize(new V3()), w = new THREE.Group(); w.add(v.root); return { kok: w, cy: g.y * .46, boy: g.y * 1.25, en: g.z * .92, yaw: -.75, p: .16, yer: 1, otom: .18, tur: 'arac' }; }

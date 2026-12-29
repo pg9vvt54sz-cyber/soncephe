@@ -1,3 +1,9 @@
+# SON CEPHE 149.0-2 – pembe takım, sade AKM, kız eldiveni; sezonlar birlikte sıfırlanır
+- RP'de 22. seviye AKM - Gül Kurusu (sade, mat, efektsiz), 43. seviye Pembe Kız Eldiveni (fiyonklu, dantel bilekli), 82. seviye Pembe Takım. RP'den kazanılan toplam 600 UC değişmedi.
+- RP'de KULLAN'a basınca envanter doğrudan o silah deseni ya da eldiven seçili açılır.
+- Rütbe sezonu RP ile aynı gün, gece 03.00'te (Türkiye) biter. Bütün rütbe puanları sıfırlanır; kazanılmış çerçeveler ve geçmiş sezon özeti kalır.
+- Uygulama ve sunucu birlikte güncellenmeli.
+
 # SON CEPHE 149.0-1 – RP ödüllerinde desen yerine toplam 600 UC
 
 **Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir.**
