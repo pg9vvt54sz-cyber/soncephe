@@ -17,13 +17,18 @@ namespace SonCephe.Web.Ag
     public sealed class MacGecmisi
     {
         public string Tarih, Harita, Mod;
-        public bool Kazandi;
-        public int Yer, Oldurme, Xp, Uc, Takim, Kisi, Kademe, Puan, PuanFarki;
+        public bool Kazandi, Berabere;
+        /// <summary>false: puansız maç (Kademe, Puan ve PuanFarki gelmez). OzelOda: yalnız geçmişe yazılan maç.</summary>
+        public bool Dereceli, OzelOda;
+        /// <summary>Boy: takım boyu (1, 2, 4; Arena 8). Gercek, Bot: maçtaki gerçek ve bilgisayar oyuncu sayısı.</summary>
+        public int Yer, Oldurme, Xp, Uc, Takim, Kisi, Kademe, Puan, PuanFarki, Boy, Gercek, Bot;
+        /// <summary>Kaldırdığım arkadaş sayısı; eski kayıtta yoksa null.</summary>
+        public int? Kaldirma;
         public double Hasar, YasamaSn;
         internal static MacGecmisi Coz(JsonDeger h) => new MacGecmisi
         {
             Tarih = h["d"].Metin(), Harita = h["hr"].Metin(), Mod = h["rm"].Metin(), Kazandi = h["won"].Evet, Yer = h["place"].Tam(), Oldurme = h["kills"].Tam(), Xp = h["xp"].Tam(), Uc = h["uc"].Tam(), Takim = h["takim"].Tam(),
-            Kisi = h["kisi"].Tam(), Kademe = h["kn"].Tam(), Puan = h["kp"].Tam(), PuanFarki = h["kpd"].Tam(), Hasar = h["dmg"].Sayi(), YasamaSn = h["surv"].Sayi()
+            Kisi = h["kisi"].Tam(), Kademe = h["kn"].Tam(), Puan = h["kp"].Tam(), PuanFarki = h["kpd"].Tam(), Berabere = h["ber"].Evet, Dereceli = h["kp"].Var, OzelOda = h["oda"].Evet, Boy = h["boy"].Tam(), Gercek = h["g"].Tam(), Bot = h["b"].Tam(), Kaldirma = h["kal"].Var ? h["kal"].Tam() : (int?)null, Hasar = h["dmg"].Sayi(), YasamaSn = h["surv"].Sayi()
         };
     }
 

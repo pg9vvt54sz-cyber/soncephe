@@ -38,7 +38,7 @@ namespace SonCephe.Web.Performans
         static double Hdr(double c, double h, double e) { c = h + (c - h) * 1.20; return Kes(c + (c * c * (3 - 2 * c) - c) * 0.32 + e, 0, 1); }
 
         // gece.js stilHesap: sütun sütun 3x3 matris, ekleme, üst sınır
-        static readonly double[][] M =
+        internal static readonly double[][] M =
         {
             null,
             new[] { 1.33922, -0.07828, -0.07828, -0.26276, 1.15474, -0.26276, -0.02646, -0.02646, 1.39104, -0.025, -0.025, -0.025, 1.0 },

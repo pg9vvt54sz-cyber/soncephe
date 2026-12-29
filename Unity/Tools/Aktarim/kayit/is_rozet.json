@@ -1,0 +1,61 @@
+{
+ "is": {
+  "rozet/bronz": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Dokular/788ba6626d545ee5_Renk.jpg",
+    "Dokular/d82eebe22a652f25_MetallicSmoothness.png",
+    "Dokular/fe75dcdd5764ee7d_Normal.jpg",
+    "Esya/Rozet_bronz.glb"
+   ]
+  },
+  "rozet/gumus": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Esya/Rozet_gumus.glb"
+   ]
+  },
+  "rozet/altin": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Esya/Rozet_altin.glb"
+   ]
+  },
+  "rozet/platin": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Dokular/7cb18e927f0d8262_MetallicSmoothness.png",
+    "Dokular/97aa22ae15c6e30b_Renk.jpg",
+    "Dokular/b004e15afb17cb5a_Normal.jpg",
+    "Esya/Rozet_platin.glb"
+   ]
+  },
+  "rozet/asusta": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Dokular/36e82900e46b1999_Renk.jpg",
+    "Dokular/387779b3ad92d730_MetallicSmoothness.png",
+    "Dokular/44764983a4e99f7b_Normal.jpg",
+    "Esya/Rozet_asusta.glb"
+   ]
+  },
+  "rozet/ashakim": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Dokular/0dc9f4490fb81422_MetallicSmoothness.png",
+    "Dokular/92829ac6ced577ed_Renk.jpg",
+    "Dokular/f73fe55895c7af88_Normal.jpg",
+    "Esya/Rozet_ashakim.glb"
+   ]
+  },
+  "rozet/kanat": {
+   "o": "7a10a3dad0bf6b50",
+   "c": [
+    "Dokular/4eb875c602dfc721_Normal.jpg",
+    "Dokular/63b179fcc9198c9d_MetallicSmoothness.png",
+    "Dokular/d2dbdb1f14c3bb35_Renk.jpg",
+    "Esya/Rozet_kanat.glb"
+   ]
+  }
+ }
+}

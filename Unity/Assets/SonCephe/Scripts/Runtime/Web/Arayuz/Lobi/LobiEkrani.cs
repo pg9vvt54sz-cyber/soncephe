@@ -17,9 +17,12 @@ namespace SonCephe.Web.Arayuz
 
         public override void Acildi()
         {
-            sahne = O.Uygulama.Sahne; if (sahne != null) { sahne.Degisti += KutuYer; sahne.Tazele(); } slaytT = Y.Zaman;
+            SahneBagla(); slaytT = Y.Zaman;
             string s = Y.Cihaz.Oku("indYer", ""); int n = s.IndexOf(' '); var C = System.Globalization.CultureInfo.InvariantCulture; var F = System.Globalization.NumberStyles.Float; if (n > 0 && float.TryParse(s.Substring(0, n), F, C, out float x) && float.TryParse(s.Substring(n + 1), F, C, out float y)) { indX = x; indY = y; }
         }
+        /// <summary>3B sahne ekrandan sonra da açılabilir (Unity sahnesi yüklenirken).</summary>
+        void SahneBagla() { var s = O.LobiSahne; if (ReferenceEquals(s, sahne)) return; if (sahne != null) sahne.Degisti -= KutuYer; sahne = s; if (s != null) { s.Degisti += KutuYer; s.Tazele(); } Yenile(); }
+        public override void Kare(double sn) => SahneBagla();
         public override void Dondu() => O.YukselmeGoster();
         public override void Kapandi() { if (sahne != null) sahne.Degisti -= KutuYer; sahne = null; }
         public override void Geri() { if (menu != null || jest) { menu = null; jest = false; Yenile(); } else Y.Onayla("Oyundan çıkılsın mı?", "ÇIK", () => { O.Uygulama.OyundanCik(); return System.Threading.Tasks.Task.CompletedTask; }); }
@@ -43,8 +46,8 @@ namespace SonCephe.Web.Arayuz
         {
             float u = U; var a = A; kutular.Clear(); if (a == null) return new Dugum(); var ks = Kisiler();
             var kok = new Dugum().Mutlak(0, 0, 0, 0);
-            if (O.Uygulama.Sahne == null) kok.Ekle(Dugum.Res("Arayuz/Lobi/lobi_us").Dolu());
-            kok.Ekle(new Dugum().Dolu().Cek(c => { if (sahne != null) sahne.Dondur(c.dx); }).Tikla(() => { if (menu != null || jest) { menu = null; jest = false; Yenile(); } }, true));
+            if (O.LobiSahne == null) kok.Ekle(Dugum.Res("Arayuz/Lobi/lobi_us").Dolu());
+            kok.Ekle(new Dugum().Dolu().Cek(c => { if (sahne != null) sahne.Dondur(c.dx); }).Tikla(() => { if (menu != null || jest) { menu = null; jest = false; Yenile(); } else if (sahne is ILobiDokunus d) d.Dokun(); }, true));
             var ic = new Dugum().Mutlak(Y.GU, Y.GR, Y.GA, Y.GS); kok.Ekle(ic);
             var kutu = new Dugum().Dolu(); kok.Ekle(kutu); for (int i = 0; i < ks.Count; i++) KutuEkle(kutu, ks, i, u);
             ic.Ekle(Profil(u), Arkadas(u), SagUst(u), Oyna(u, ks), Menu(u), Durum(u), Indirme(u)); if (jest) ic.Ekle(Jest(u)); if (menu != null) MenuKutusu(kok, ks);
@@ -190,7 +193,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Baş üstü ve isim kutusu yerleri; kutu alttaki menünün üstüne taşmaz.</summary>
         bool Yer(List<Kisi> ks, int i, out float bx, out float by, out float ax, out float ay)
         {
-            var s = O.Uygulama.Sahne; ax = ay = 0; if (s != null) { if (!s.Yer(ks[i].gid, true, out bx, out by) || !s.Yer(ks[i].gid, false, out ax, out ay)) return false; }
+            var s = O.LobiSahne; ax = ay = 0; if (s != null) { if (!s.Yer(ks[i].gid, true, out bx, out by) || !s.Yer(ks[i].gid, false, out ax, out ay)) return false; }
             else { int n = ks.Count; float k = Math.Max(.74f, Math.Min(1.08f, Y.En / Y.Boy / 2)); bx = ax = n == 1 ? .475f * Y.En : .525f * Y.En + Dizilis[n - 1][i] * k * Y.Boy; by = (n == 1 ? .085f : .2f) * Y.Boy; ay = (n == 1 ? .65f : .7f) * Y.Boy; }
             ay = Math.Min(ay, Y.Boy - Y.GA - 63 - (ks.Count > 1 ? 34 : 60) * U); return true;
         }

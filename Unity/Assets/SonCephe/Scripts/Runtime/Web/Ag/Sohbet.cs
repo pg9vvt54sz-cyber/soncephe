@@ -21,7 +21,14 @@ namespace SonCephe.Web.Ag
     }
 
     /// <summary>Son maçta birlikte oynananlar.</summary>
-    public sealed class SonOynanan { public OyuncuOzet Kisi; public double Zaman; public int Mac; }
+    public sealed class SonOynanan
+    {
+        public OyuncuOzet Kisi; public double Zaman;
+        /// <summary>Maçın türü (tekli, ikili, manga…): sunucunun adıyla.</summary>
+        public string Mod;
+        /// <summary>true: takım arkadaşımdı, false: rakip.</summary>
+        public bool TakimArkadasi;
+    }
 
     /// <summary>
     /// Yazışma: Global kanal, arkadaşlarla özel yazışma, son oynananlar ve engelleme (web/sosyal.js, sunucu/sosyal.js).
@@ -110,7 +117,7 @@ namespace SonCephe.Web.Ag
 
         void Uygula(JsonDeger d)
         {
-            if (d["son"].Var) { son.Clear(); foreach (var o in d["son"]) son.Add(new SonOynanan { Kisi = OyuncuOzet.Coz(o), Zaman = o["t"].Sayi(), Mac = o["m"].Tam() }); }
+            if (d["son"].Var) { son.Clear(); foreach (var o in d["son"]) son.Add(new SonOynanan { Kisi = OyuncuOzet.Coz(o), Zaman = o["t"].Sayi(), Mod = o["m"].Metin(), TakimArkadasi = o["k"].Evet }); }
             if (d["eng"].Var) { engelli.Clear(); foreach (var o in d["eng"]) engelli[o["g"].Metin()] = Profil.AdTemiz(o["n"].Metin()); }
             if (d["gm"].Var)
             {

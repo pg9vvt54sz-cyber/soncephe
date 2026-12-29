@@ -35,6 +35,8 @@ namespace SonCephe.Web.Arayuz
         public Dictionary<string, object> Nesne(string k) => Al(k) as Dictionary<string, object>;
         public List<string> Liste(string k) { var r = new List<string>(); if (Al(k) is List<object> l) foreach (var x in l) if (x is string s) r.Add(s); return r; }
 
+        /// <summary>Sürgü çekilirken: hemen geçerli olur, bırakılınca <see cref="Kaydet"/> ile saklanır.</summary>
+        public void Gecici(string k, object v) { Ham[k] = v; Degisti?.Invoke(); }
         /// <summary>Tek ayarı yazar ve kaydeder.</summary>
         public void Yaz(string k, object v) { Ham[k] = v; Kaydet(); }
         public void Yaz(string k, List<string> l) { var o = new List<object>(); foreach (var s in l) o.Add(s); Yaz(k, (object)o); }
