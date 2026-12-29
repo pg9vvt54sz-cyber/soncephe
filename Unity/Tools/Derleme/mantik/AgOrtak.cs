@@ -92,7 +92,12 @@ sealed class Oyuncu
     /// <summary>Bindiği araç; -1 yaya. Sürücü aracın yerini yollar, yolcu kendi numarasını.</summary>
     public int Arac = -1, Koltuk; public float AracHizi; public bool Pilot, Kule, Havada; public float KuleYonu, KuleEgim, AracEgim, AracYatis, Rotor; public MacYeri Durak = MacYeri.Yer; public bool Parasut;
     public YerelDurum Durum() => new YerelDurum { Yer = Durak, Konum = Yer, Yon = Yon, Egim = Egim, Klip = AgTablo.KlipNo(Klip), Silah = Silah, AtisSayisi = Atis, Arac = Arac, Surucu = Arac >= 0 && Koltuk == 0, AracHizi = AracHizi, Pilot = Pilot, KuleNisancisi = Kule, KuleYonu = KuleYonu, KuleEgim = KuleEgim, AracEgim = AracEgim, AracYatis = AracYatis, Rotor = Rotor, Parasut = Parasut };
-    public void Kare() { if (Hareketli && C.Mac.Durum == MacDurumu.Oyunda) C.Mac.DurumGonder(Durum()); }
+    public void Kare()
+    {
+        if (!Hareketli || C.Mac.Durum != MacDurumu.Oyunda) return;
+        if (Arac >= 0 && Koltuk > 0) { var a = C.Mac.Arac(Arac); if (a != null) Yer = new Vector3(a.Konum.x, a.Hava ? a.Konum.y : Yer.y, a.Konum.z); } // yolcu araçla birlikte gider: inerken eski yerini bildirmesin
+        C.Mac.DurumGonder(Durum());
+    }
 
     /// <summary>Başlangıç iletisinde yükseklik yoktur (web'de telefon zeminden bulur): kukla da haritadan bulur. Bulunmazsa oyuncu yamaçta yerin altında sayılır.</summary>
     public async Task YereBas() { var w = WebKoordinat.Nokta(Yer); var o = await Denetim.Mac("yer", C.Mac.Baslangic.MacNo, $"\"L\":[[{Denetim.S(w.x)},{Denetim.S(w.z)}]]"); Yer.y = o["y"][0].F(); }

@@ -3,6 +3,8 @@
 // Sınama kapısı sunucunun gerçek durumunu okur (karşılaştırma için) ve kuklaları yerleştirir. Hasar, isabet ve patlama her zaman sunucunun kendi yolundan geçer.
 'use strict';
 const path = require('path'), http = require('http'), fs = require('fs'), SUN = path.resolve(process.env.AG_SUNUCU);
+// AG_YENIDEN=1: bu süreç yalnız gözcüdür; sunucuyu alt süreçte açar, 'dur' ile kapanınca 3 sn sonra aynı veriyle yeniden açar (sunucunun yeniden başlaması)
+if (process.env.AG_YENIDEN === '1') { let c, son = 0; const ac = () => { c = require('child_process').spawn(process.execPath, [__filename], { stdio: 'inherit', env: { ...process.env, AG_YENIDEN: '' } }); c.on('exit', () => son ? process.exit(0) : setTimeout(ac, 3000)); }; for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { son = 1; c.kill(s); }); ac(); return; }
 process.env.MAC_ICERIDE = '1'; require(path.join(SUN, 'gelistirme.js'));
 const { Mac, Maclar } = require(path.join(SUN, 'mac.js')), maclar = new Map(), IZ = process.env.AG_IZ, izler = [];
 const y3 = v => Math.round(v * 1000) / 1000, iz = o => { o.ms = Date.now(); izler.push(o); if (izler.length > 20000) izler.splice(0, 5000); if (IZ) fs.appendFileSync(IZ, JSON.stringify(o) + '\n'); };
@@ -14,6 +16,8 @@ const uz = u => ({ i: u.i, bot: u.bot ? 1 : 0, x: y3(u.x), y: y3(u.y), z: y3(u.z
   let say = 0; bak(Mac.prototype);
   const pa = Mac.prototype.patla; Mac.prototype.patla = function (x, y, z, r, en, by, tur = 'patlama') { const L = this.birim.filter(u => u.al && u.durum >= 2 && Math.hypot(u.x - x, u.z - z) < r + 6).map(u => ({ u, o: uz(u), d: y3(Math.hypot(u.x - x, u.y + 1 - y - .6, u.z - z)), g: this.H.gorur(x, y + .6, z, u.x, u.y + (u.durus === 2 ? .4 : 1), u.z) ? 1 : 0, kor: y3(Math.max(this.ates || 0, u.kor || 0, u.korT || 0) - this.t) })); this._pt = 1; pa.call(this, x, y, z, r, en, by, tur); this._pt = 0; iz({ iz: 'patla', mi: this.id, hr: this.hr, x, y, z, r, en, tur, by: by?.i ?? -1, L: L.map(q => ({ ...q.o, d: q.d, g: q.g, kor: q.kor, hp2: y3(q.u.hp), zirh2: y3(q.u.zirh), dn2: q.u.dn, al2: q.u.al })) }); }; }
 { const yo = Mac.prototype.yolla; Mac.prototype.yolla = function (u, o) { if (o.k === 'duz') iz({ iz: 'duz', mi: this.id, i: u.i, o }); return yo.call(this, u, o); }; }
+
+{ const K = require(path.join(SUN, 'kurulu56.js')).Kurulu.prototype, p = K.patlat; K.patlat = function (s) { iz({ iz: 'kurulu', mi: this.M.id, tur: this.o.tur, x: s.x, y: s.y, z: s.z, by: s.by?.i ?? -1 }); return p.call(this, s); }; }
 
 const bul = q => { const m = maclar.get(+q.mi); if (!m || m.bitti) return {}; return { m, u: q.gid ? m.gercek.findLast(u => u.gid === String(q.gid)) : m.birim[q.i] }; };
 const arac = a => ({ i: a.i, ad: a.ad, x: y3(a.x), y: y3(a.y), z: y3(a.z), yaw: y3(a.yaw), can: y3(a.can), en: a.t.can, yakit: a.yakit ?? -1, las: a.las | 0, hiz: y3(a.hiz), hava: a.t.hava ? 1 : 0, kale: a.kale ? 1 : 0, top: a.top || 0, mg: a.mg || 0, kol: a.kol.map(u => u ? u.i : -1), r: a.t.r || 0, patladi: a.patladi ? 1 : 0, k: a.t.k });
@@ -40,6 +44,11 @@ const IS = {
   havan: (q, { m }) => ({ L: (m.havan?.L || []).map(h => ({ i: h.i, x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, b: h.b ? h.b.i : -1, sx: y3(h.sx), sy: y3(h.sy), sz: y3(h.sz) })) }),
   obus: (q, { m }) => ({ L: (m.obus?.L || []).map(h => { const e = m.obus.don(h, .86, -.98), d = m.obus.don(h, -.52, -1.62); return { i: h.i, x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, dol: h.dol, b: h.b ? h.b.i : -1, y2: h.y2 ? h.y2.i : -1, a: h.a, e: h.e, nis: e.map(y3), kama: d.map(y3) }; }) }),
   kale: (q, { m }) => m.kale ? { d: m.kale.d, V: m.kale.V, R: m.kale.R, y: m.kale.y, sahip: m.kale.sahip, B: m.kale.bilgi() } : {},
+  // maç saatini ileri ya da geri alır (alan, kırmızı bölge ve yardım sandığı için dakikalarca beklenmesin); istemci DurumuYenile ile öğrenir
+  saat: (q, { m }) => { const e = m.t; if (q.en && e < q.en) return { eski: e }; m.t0 -= (q.t - e) * 1000; m.t = q.t; for (const u of m.birim) { if (u.kor > 0) u.kor += q.t - e; if (u.korT > 0) u.korT += q.t - e; } return { eski: e, t0: m.t0 }; },
+  kara: (q, { m }) => ({ k: !m.H.kara || m.H.kara(q.x, q.z) ? 1 : 0 }),
+  // haritaya araç ekler (oyunda bugün hiçbir haritaya konmayan savaş uçağı gibi)
+  aracEkle: (q, { m }) => arac(require(path.join(SUN, 'hava51.js')).ekle(m, q.ad, q.x, q.z, q.yaw || 0)),
   gorur: (q, { m }) => ({ g: m.H.gorur(...q.a, ...q.b, q.pay ?? .3) ? 1 : 0 }), blg: (q, { m }) => ({ D: m.blD, kb: m.kirmizi?.z || null, tohum: m.tohum }),
   dur: () => { setTimeout(() => process.exit(0), 50); return { ok: 1 }; }
 };
