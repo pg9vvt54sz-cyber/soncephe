@@ -19,9 +19,13 @@ namespace SonCephe.Web
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Sifirla() => K.Clear();
 
+        /// <summary>Açılıştaki içerik güncellemesi (IcerikGuncelleyici). Bitmeden hiçbir içerik yüklenmez; Addressables'ı doğrudan kullanan kod da önce bunu bekler.</summary>
+        public static Task Hazirlik = Task.CompletedTask;
+
         /// <summary>İçeriği yükler; bulunamazsa null döner ve hatayı bir kez yazar.</summary>
         public static async Task<T> Al<T>(string adres) where T : UnityEngine.Object
         {
+            if (!Hazirlik.IsCompleted) await Hazirlik;
             var a = (adres, typeof(T));
             if (!K.TryGetValue(a, out var k)) K[a] = k = new Kayit { h = Addressables.LoadAssetAsync<T>(adres) };
             k.sayi++;
