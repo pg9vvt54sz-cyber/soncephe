@@ -10,10 +10,13 @@ namespace SonCephe.Web.Harita
         /// <summary>Dikdörtgen alanlar: x0, x1, z0, z1. Yıkıntıların içi (0,5 m payla) ve karargâhın avlusu (2 m payla) boş kalır.</summary>
         public static bool Icinde(List<double[]> L, double x, double z, double pay) { for (int i = 0; i < L.Count; i++) { var r = L[i]; if (x > r[0] - pay && x < r[1] + pay && z > r[2] - pay && z < r[3] + pay) return true; } return false; }
 
+        // harabeciz126.js gur: arazi.js'in karma sayısıyla (otlarınki maki56.js'in kendi karmasıdır)
+        static double Gur(double x, double y) { int i = (int)Math.Floor(x), j = (int)Math.Floor(y); double a = x - i, b = y - j, u = a * a * (3 - 2 * a), v = b * b * (3 - 2 * b); return WebSayi.Kar(i, j, 101) * (1 - u) * (1 - v) + WebSayi.Kar(i + 1, j, 101) * u * (1 - v) + WebSayi.Kar(i, j + 1, 101) * (1 - u) * v + WebSayi.Kar(i + 1, j + 1, 101) * u * v; }
+
         /// <summary>Hücre (i, j)'nin çakılları: x, z, boy, tür, rx, ry, rz. Sipere, krater ve tele yakın olan, yıkıntı ve karargâhtaki elenir.</summary>
         public static void Cakil(int i, int j, SiperSorgu sp, List<double[]> harabe, double[] kale, List<double> o)
         {
-            double y = OtUretici.Gur(i * .19, j * .19, 101); int ad = y > .62 ? 4 : y > .46 ? 2 : WebSayi.Kar(i, j, 102) < .4 ? 1 : 0;
+            double y = Gur(i * .19, j * .19); int ad = y > .62 ? 4 : y > .46 ? 2 : WebSayi.Kar(i, j, 102) < .4 ? 1 : 0;
             for (int k = 0; k < ad; k++)
             {
                 double R(int c) => WebSayi.Kar(i * 4 + k, j * 3 + c, 103); double x = (i + R(1)) * Hucre, z = (j + R(2)) * Hucre, b = R(3); b = .035 + b * b * b * .26;
