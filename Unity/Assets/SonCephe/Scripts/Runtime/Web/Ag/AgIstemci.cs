@@ -64,7 +64,7 @@ namespace SonCephe.Web.Ag
             Mac = new Mac(ag, Hesap.Profil);
             Eslesme = new Eslesme(ag, Mac, Lobi);
             Izleme = new Izleme(Mac, Eslesme);
-            Ses = new SesKonusma(ag, Mac);
+            Ses = new SesKonusma(ag, Mac, Lobi) { Kulak = () => { var k = Mac.AnlikKisi(Izleme.Kisi); return k != null ? k.Konum : Mac.SonYerim; } };
             Mac.Basladi += b => Lobi.Macta = true;
 
             ag.ErisimAnahtari = Hesap.Erisim;

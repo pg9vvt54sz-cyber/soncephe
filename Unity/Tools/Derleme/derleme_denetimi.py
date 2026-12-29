@@ -6,6 +6,7 @@ Sahne, prefab, gölgelendirici ya da IL2CPP DENETLEMEZ: bunlar yalnız gerçek U
 
   SC_UNITY=/yol/Editor   (içinde Data/ olan klasör)   SC_IS=/yol/gecici
   SC_IOS=/yol   (isteğe bağlı: açılmış iOS modülü; iPhone denetimi gerçek oyuncu kütüphaneleriyle yapılır)
+  SC_EK_PAKET=/yol  (isteğe bağlı: manifest'te olmayan bir paketin klasörü, ör. LiveKit SDK; projeye eklenmeden onunla derlenir)
   python3 derleme_denetimi.py            → editor, android ve ios
   python3 derleme_denetimi.py editor     → yalnız biri
 """
@@ -28,7 +29,12 @@ def oku(f): return json.load(open(f, encoding='utf-8-sig'))
 KATALOG = oku(PM + 'Editor/manifest.json')['packages']
 
 
+EK = os.environ.get('SC_EK_PAKET')
+EK_AD = oku(EK + '/package.json')['name'] if EK else None
+
+
 def paket_yolu(ad, istenen):
+    if ad == EK_AD: return EK
     b = PM + 'BuiltInPackages/' + ad
     if os.path.isfile(b + '/package.json'): return b
     s = KATALOG.get(ad, {}).get('version') or istenen
@@ -41,6 +47,7 @@ def paket_yolu(ad, istenen):
 
 
 manifest = oku(PROJE + '/Packages/manifest.json')['dependencies']
+if EK: manifest[EK_AD] = oku(EK + '/package.json')['version']
 paketler, surumler, sorun = {}, {}, []
 yigin = [(a, s, 'manifest') for a, s in manifest.items()]
 while yigin:
@@ -127,6 +134,7 @@ for _p in ('android', 'ios'):
 NS = glob.glob(D + 'NetStandard/ref/2.1.0/*.dll') + glob.glob(D + 'NetStandard/compat/2.1.0/shims/*/*.dll')
 NS_ED = glob.glob(D + 'NetStandard/EditorExtensions/*.dll') + glob.glob(D + 'NetStandard/Extensions/**/*.dll', recursive=True)
 EKLENTI = [f for r in paketler.values() for f in glob.glob(r + '/**/*.dll', recursive=True) if '~' not in f[len(r):] and re.search(r'nunit\.framework|Unity\.Burst\.Unsafe|LowLevel\.ILSupport|Mono\.Cecil', f)]
+if EK: EKLENTI += [f for r in (EK, paketler.get('com.unity.nuget.newtonsoft-json', EK)) for f in glob.glob(r + '/Runtime/**/*.dll', recursive=True) if re.search(r'Google\.Protobuf|CompilerServices\.Unsafe|Newtonsoft\.Json\.dll', f) and 'AOT' not in f]
 sonuc = {}
 
 
