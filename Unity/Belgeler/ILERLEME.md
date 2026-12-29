@@ -44,12 +44,12 @@ Bütün bağlantıların kodu yazıldı. Sahneler (`Web_Acilis` ilk, `Web_Lobi`,
 | Çevrim dışı Eğitim | Var | Doğuş, hareket, araç/hedef/masa yerleri motorsuz sınandı (27/27); açılış hatasında Türkçe hata ekranı var |
 
 ## Sıradaki işlem
-1. Kullanıcı Android derlemesini başlatır (`unity-migration`); sonuç ya da günlük gelince düzelt.
+1. Kullanıcı Unity Cloud'da iOS #2'yi ve Android'i başlatır (`unity-migration`, `e0e108c` ya da sonrası); sonuç ya da günlük gelince düzelt. Sonuç gelmeden yapılacak başka zorunlu iş yok.
 2. Paket çıkarsa telefonda: açılış, giriş ekranı, çevrim dışı Eğitim (yürü, koş, zıpla, çömel, sürün, silah, 1. şahıs, araç), çık ve yeniden gir. Hata olursa "HATA n" düğmesi → PAYLAŞ.
-3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla), sonra iOS derlemesi.
-Kalan küçük işler: Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, asker sözlerinin ayrı öğesi.
+3. Çevrim içi deneme için ayrı test sunucusu (`Unity/TestSunucusu`, kullanıcı onayıyla).
+Kalan küçük işler (ilk Unity görüntüsü görüldükten sonra; görmeden gölgelendirici değiştirilmez): Ada'da güneş parlaması, yüksek çözünürlüklü mini harita, asker sözlerinin ayrı öğesi.
 
-Android ön denetimi (29.12.2026, `c8a2f43`): C# 70/70, .meta 3351/0 sorun, kaynak denetimi 0 sorun, Windows yol/ad denetimi temiz.
+Ön denetim (29.12.2026, `e0e108c`, düzeltilmiş katı denetimle): C# Editor 28/28, Android 21/21, iOS 21/21; GitHub denetimi başarılı; .meta 3351/0 sorun, kaynak denetimi 0 sorun, Windows yol/ad denetimi temiz.
 
 ## Hatalar
 | Hata | Durum |
@@ -88,7 +88,6 @@ Android ön denetimi (29.12.2026, `c8a2f43`): C# 70/70, .meta 3351/0 sorun, kayn
 | İş | Neden | Gereken |
 |---|---|---|
 | Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
-| iPhone paketi | İmza dosyaları yok | Apple Developer üyeliği |
 | iPhone IPA | iOS #1 C# hatasıyla durdu, düzeltildi (`GECIS_DURUMU.md`); imzalama adımı ve 100 dakikalık Mac kotası henüz sınanmadı | Kullanıcı iOS #2'yi başlatır |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |
 | LiveKit ses (yakın ve herkes kanalı) | Resmî SDK 2.2.0'ın büyük kitaplıkları depoya konmadı (`LIVEKIT.md`: liste, boyut, özet). Bağlayıcı yazıldı ve kapalı; takım sesi sunucu aktarmasıyla çalışacak | Paketin Unity'den eklenmesi (`SC_LIVEKIT`) |
