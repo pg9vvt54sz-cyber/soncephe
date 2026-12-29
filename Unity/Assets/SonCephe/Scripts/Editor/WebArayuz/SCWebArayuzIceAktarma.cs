@@ -13,7 +13,7 @@ namespace SonCephe.EditorTools
         void OnPreprocessTexture()
         {
             if (!assetPath.StartsWith(Kok) && !assetPath.StartsWith(Yerel) || !(assetImporter is TextureImporter ti)) return;
-            bool atlas = assetPath.EndsWith("/simgeler.png");
+            bool atlas = assetPath.EndsWith("/simgeler.png") || assetPath.EndsWith("/macsimge.png");
             ti.textureType = TextureImporterType.Default; ti.textureShape = TextureImporterShape.Texture2D; ti.sRGBTexture = true; ti.alphaIsTransparency = true; ti.wrapMode = TextureWrapMode.Clamp; ti.filterMode = atlas ? FilterMode.Trilinear : FilterMode.Bilinear;
             ti.npotScale = TextureImporterNPOTScale.None; ti.mipmapEnabled = atlas; ti.streamingMipmaps = false; ti.isReadable = false; ti.anisoLevel = 1; ti.maxTextureSize = 2048; ti.textureCompression = TextureImporterCompression.CompressedHQ;
             foreach (var p in new[] { "Android", "iPhone" })

@@ -40,9 +40,28 @@ namespace SonCephe.Web.Arayuz
 
         static readonly List<(int p, int b, int s, float w, bool bosluk, bool satir)> Kelime = new List<(int, int, int, float, bool, bool)>();
 
+        /// <summary>Tek satıra sığan yazı: parçalar bölünmeden konur, bellek ayrılmaz (maç sayaçları her değişmede buradan geçer).</summary>
+        static bool TekDiz(Parca[] P, Tip tip, float boy, float satirYuk, float ara, float enCok, int hiza, List<SatirParca> satirlar, out float en)
+        {
+            float w = 0, ustB = 0, altB = 0; en = 0;
+            for (int i = 0; i < P.Length; i++)
+            {
+                var s = P[i].yazi; if (string.IsNullOrEmpty(s)) continue; if (s.IndexOf('\n') >= 0 || s[s.Length - 1] == ' ' && i == P.Length - 1) return false;
+                var t = P[i].tipli ? P[i].tip : tip; float b = P[i].boy > 0 ? P[i].boy : boy; w += En(s, t, b, ara); ustB = Math.Max(ustB, Ust(t) * b); altB = Math.Max(altB, Alt(t) * b);
+            }
+            if (w == 0 || w > enCok + .01f) return false; float x = float.IsInfinity(enCok) ? 0 : hiza == 1 ? (enCok - w) / 2 : hiza == 2 ? enCok - w : 0, taban = (satirYuk - ustB - altB) / 2 + ustB;
+            for (int i = 0; i < P.Length; i++)
+            {
+                var s = P[i].yazi; if (string.IsNullOrEmpty(s)) continue; var t = P[i].tipli ? P[i].tip : tip; float b = P[i].boy > 0 ? P[i].boy : boy, e = En(s, t, b, ara);
+                satirlar.Add(new SatirParca { yazi = s, x = x, en = e, taban = taban, boy = b, tip = t, renk = P[i].renk, renkli = P[i].renkli }); x += e;
+            }
+            en = (float)Math.Ceiling(w * 8 - .01f) / 8; return true;
+        }
+
         /// <summary>Parçaları verilen ene sığdırır. satirlar null ise yalnız ölçer. tek: sarmaz, sığmayanı "…" ile keser.</summary>
         public static void Diz(Parca[] P, Tip tip, float boy, float satirYuk, float ara, float enCok, bool tek, int satirCok, int hiza, List<SatirParca> satirlar, out float en, out float yuk)
         {
+            if (tek && satirlar != null && TekDiz(P, tip, boy, satirYuk, ara, enCok, hiza, satirlar, out en)) { yuk = satirYuk; return; }
             en = 0; yuk = 0; var K = Kelime; K.Clear();
             for (int p = 0; p < P.Length; p++)
             {

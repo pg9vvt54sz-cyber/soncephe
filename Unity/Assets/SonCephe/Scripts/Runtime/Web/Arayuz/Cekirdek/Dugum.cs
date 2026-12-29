@@ -25,6 +25,9 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Sürükleme bilgisi: konumlar düğümün kendi sol üstünden px.</summary>
     public struct Cekme { public float x, y, dx, dy, en, boy; public bool basladi, bitti; }
 
+    /// <summary>Düğümün ekrandaki karşılığı: ağaç yeniden kurulmadan tek düğümü günceller (maç göstergeleri her karede bununla çalışır).</summary>
+    public interface IGorsel { void Tazele(); void Tasi(); }
+
     /// <summary>Yazı girişi alanı.</summary>
     public sealed class GirisAlani { public string deger = "", yer = ""; public int enCok; public GirisTuru tur; public Action<string> degisti, gonder; public Action<bool> odak; public Renk renk = Renk.Beyaz, yerRenk = "rgba(255,255,255,.45)"; public Tip tip; public float boy = 16; public int hiza; }
 
@@ -51,6 +54,11 @@ namespace SonCephe.Web.Arayuz
         public Canli canli; public float canliSure, canliGecik; public string sahne; public bool ayriCanvas; public Func<string> canliYazi; public float canliAralik = 1; public Action<float> kaydirildi; public string anahtar;
         // ---- liste (yalnız görünen öğeler kurulur)
         public int adet; public float ogeEn, ogeBoy; public int listeKolon = 1; public Func<int, Dugum> uret; public float kayma; public int listeIlk = -1, listeSon = -1;
+        // ---- serbest çizim: üçgenleri çağıran üretir (düğüm, ağ, bir fiziksel piksel). cizimResim verilirse u, v o resimdendir (sol üst 0,0). cizimSurumu değişince yeniden çizilir.
+        public Action<Dugum, SekilAgi, float> cizim; public string cizimResim; public int cizimSurumu;
+        /// <summary>Ağaçta durur ama çizilmez (Gorun).</summary>
+        public bool sonuk; /// <summary>Altındakilerle birlikte solma (CanvasGroup); NaN: yok. Solma() ile değişir.</summary>
+        public float solma = float.NaN; internal IGorsel gor;
         // ---- sonuç
         public float x, y, w, h, icerikEn, icerikBoy; public List<SatirParca> satirlar;
         public readonly List<Dugum> cocuk = new List<Dugum>();
@@ -161,6 +169,25 @@ namespace SonCephe.Web.Arayuz
         public Dugum Ustte() { ustte = true; return this; }
         public Dugum YGolge(string css) { yaziGolge = Css.Golge(css); return this; }
 
+        // -------------------------------------------------------------- yerinde güncelleme (yalnız çizilmiş düğümde; ağacın yerleşimi değişmez)
+        public Dugum Cizim(Action<Dugum, SekilAgi, float> f, string resim = null) { cizim = f; cizimResim = resim; return this; }
+        /// <summary>Renk, yazı, resim değişti: yazı kutusunun içinde yeniden dizilir.</summary>
+        public void Tazele() { if (yazi != null) Yerlesim.YaziYenile(this); if (gor != null) gor.Tazele(); }
+        /// <summary>Yalnız yer, dönme, ölçek ya da görünürlük değişti.</summary>
+        public void Tasi() { if (gor != null) gor.Tasi(); }
+        /// <summary>Serbest çizimi yeniler.</summary>
+        public void CizimYenile() { cizimSurumu++; if (gor != null) gor.Tazele(); }
+        public Dugum Solar(float a) { solma = a; return this; }
+        public void SolmaKoy(float a) { a = a < 0 ? 0 : a > 1 ? 1 : a; if (solma == a) return; solma = a; if (gor != null) gor.Tasi(); }
+        public void Gorun(bool g) { if (sonuk != g) return; sonuk = !g; if (gor != null) gor.Tasi(); }
+        /// <summary>Tek parçalı yazıyı değiştirir; aynıysa iş yapmaz.</summary>
+        public void YaziKoy(string s) { if (ReferenceEquals(yazi[0].yazi, s) || yazi[0].yazi == s) return; yazi[0].yazi = s; Tazele(); }
+        public void RenkKoy(Renk r) { if (renk.Ayni(r)) return; renk = r; if (gor != null) gor.Tazele(); }
+        public void BoyaKoy(Renk r) { if (boya.Ayni(r)) return; boya = r; if (gor != null) gor.Tazele(); }
+        /// <summary>Kutunun yerini değiştirir (üst kutunun sol üstünden px).</summary>
+        public void YerKoy(float yx, float yy) { if (x == yx && y == yy) return; x = yx; y = yy; if (gor != null) gor.Tasi(); }
+        public void EnKoy(float v) { if (w == v) return; w = v; if (gor != null) { gor.Tasi(); gor.Tazele(); } }
+
         // -------------------------------------------------------------- etkileşim
         public Dugum Tikla(Action a, bool sessiz = false) { tikla = a; this.sessiz = sessiz; return this; }
         public Dugum Bas(Action bas, Action birak = null) { basili = bas; birakildi = birak; return this; }
@@ -185,6 +212,6 @@ namespace SonCephe.Web.Arayuz
         {
             var s = new System.Text.StringBuilder(); Topla(this, s); return s.ToString();
         }
-        static void Topla(Dugum d, System.Text.StringBuilder s) { if (d.gizli) return; if (d.yazi != null) { foreach (var p in d.yazi) s.Append(p.yazi); s.Append(' '); } foreach (var c in d.cocuk) Topla(c, s); }
+        static void Topla(Dugum d, System.Text.StringBuilder s) { if (d.gizli || d.sonuk) return; if (d.yazi != null) { foreach (var p in d.yazi) s.Append(p.yazi); s.Append(' '); } foreach (var c in d.cocuk) Topla(c, s); }
     }
 }

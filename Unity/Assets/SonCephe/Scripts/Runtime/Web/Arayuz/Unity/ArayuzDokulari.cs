@@ -10,11 +10,11 @@ namespace SonCephe.Web.Arayuz
     sealed class ArayuzDokulari
     {
         const int Bekleyen = 48;
-        readonly Dictionary<string, int> sayi = new Dictionary<string, int>(); readonly LinkedList<string> bos = new LinkedList<string>(); Texture2D atlas;
+        readonly Dictionary<string, int> sayi = new Dictionary<string, int>(); readonly LinkedList<string> bos = new LinkedList<string>(); readonly Texture2D[] atlas = new Texture2D[2];
 
-        public Texture2D Atlas { get { if (atlas == null) { atlas = Resources.Load<Texture2D>("Arayuz/simgeler"); if (atlas == null) Debug.LogError("[SonCephe] simge atlası yok"); } return atlas; } }
+        public Texture2D Atlas(int i) { if (atlas[i] == null) { atlas[i] = Resources.Load<Texture2D>(Simgeler.Dosya(i)); if (atlas[i] == null) Debug.LogError("[SonCephe] simge atlası yok: " + Simgeler.Dosya(i)); } return atlas[i]; }
 
-        public async void Iste(ResimGrafik g, string adres)
+        public async void Iste(ResimTabani g, string adres)
         {
             Birak(g); g.adres = adres; if (string.IsNullOrEmpty(adres)) return;
             if (adres.StartsWith("yerel:", System.StringComparison.Ordinal)) { var y = Resources.Load<Texture2D>("Arayuz/" + adres.Substring(6)); if (y != null) g.Doku(y, y.width, y.height); else Debug.LogError("[SonCephe] resim yok: " + adres); return; }
@@ -24,7 +24,7 @@ namespace SonCephe.Web.Arayuz
         }
         readonly HashSet<string> tutulan = new HashSet<string>(); // Icerik sayacı bizim için 1'dir
 
-        public void Birak(ResimGrafik g)
+        public void Birak(ResimTabani g)
         {
             var a = g.adres; g.adres = null; g.Doku(null, 0, 0); if (string.IsNullOrEmpty(a) || !sayi.TryGetValue(a, out int n)) return;
             if (n > 1) { sayi[a] = n - 1; return; }

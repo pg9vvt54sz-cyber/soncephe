@@ -47,14 +47,15 @@ public sealed class Dokum : ICizici
     }
     void Ciz(Dugum d, float ox, float oy, float sd, float[] M, float[] k, float px)
     {
-        if (d.gizli) return; sd *= d.saydam; if (sd <= 0) return;
+        if (d.gizli || d.sonuk) return; sd *= d.saydam; if (!float.IsNaN(d.solma)) sd *= d.solma; if (sd <= 0) return;
         float x = d.x + d.oteX * .01f * d.w + d.otePx, y = d.y + d.oteY * .01f * d.h + d.otePy; M = Carp(M, new[] { 1f, 0, 0, 1, x, y });
         if (d.donme != 0 || d.olcek != 1) { float a = d.donme * (float)Math.PI / 180, c = (float)Math.Cos(a) * d.olcek, n = (float)Math.Sin(a) * d.olcek, w = d.w / 2, h = d.h / 2; M = Carp(M, new[] { c, n, -n, c, w - c * w + n * h, h - n * w - c * h }); }
         A.Temizle(); Sekil.Kutu(d, A, px, sd); Ag(null, M, k);
         if (d.resim != null) { var r = Resim(d.resim); A.Temizle(); float rw = r.w, rh = r.h; if (d.kesit != null) { rw *= d.kesit[2]; rh *= d.kesit[3]; } if (r.yol != null) { Sekil.Resim(d, A, rw, rh, px, sd); Ag(r.yol, M, k, d.gri); } }
+        if (d.cizim != null) { string yol = null; if (d.cizimResim != null) yol = Resim(d.cizimResim).yol; if (d.cizimResim == null || yol != null) { A.Temizle(); d.cizim(d, A, px); if (sd < 1) for (int i = 0; i < A.nokta.Count; i++) { var n = A.nokta[i]; n.c = n.c.Alfa(sd); A.nokta[i] = n; } Ag(yol, M, k); } }
         if (d.simge != null)
         {
-            if (Simgeler.Al(d.simge, out var q)) { var e = d.sigdir; d.sigdir = Sigdir.Icer; d.kesit = new[] { (float)q.x / Simgeler.AtlasEn, (float)q.y / Simgeler.AtlasBoy, (float)q.w / Simgeler.AtlasEn, (float)q.h / Simgeler.AtlasBoy }; A.Temizle(); Sekil.Resim(d, A, q.w, q.h, px, sd); d.sigdir = e; Ag(kok + "/Assets/SonCephe/Resources/Arayuz/simgeler.png", M, k); } else eksik.Add("simge:" + d.simge);
+            if (Simgeler.Al(d.simge, out var q)) { var e = d.sigdir; d.sigdir = Sigdir.Icer; d.kesit = new[] { (float)q.x / Simgeler.En(q.atlas), (float)q.y / Simgeler.Boy(q.atlas), (float)q.w / Simgeler.En(q.atlas), (float)q.h / Simgeler.Boy(q.atlas) }; A.Temizle(); Sekil.Resim(d, A, q.w, q.h, px, sd); d.sigdir = e; Ag(kok + "/Assets/SonCephe/Resources/" + Simgeler.Dosya(q.atlas) + ".png", M, k); } else eksik.Add("simge:" + d.simge);
         }
         if (d.satirlar != null) foreach (var p in d.satirlar) Yaz(d, p.yazi, p.x, p.taban, p.boy, p.tip, p.renkli ? p.renk : d.renk, sd, M, k);
         if (d.giris != null) { var g = d.giris; bool b = g.deger.Length == 0; float gy = d.kU + d.icU, gh = d.h - gy - d.icA - d.kA; string yz = b ? g.yer ?? "" : g.tur == GirisTuru.Sifre ? new string('•', g.deger.Length) : g.deger; float gw = YaziOlcu.En(yz, g.tip, g.boy), gx = g.hiza == 1 ? (d.w - gw) / 2 : d.icS + d.kS; float tb = g.tur == GirisTuru.CokSatir ? gy + YaziOlcu.Ust(g.tip) * g.boy : gy + gh / 2 + (YaziOlcu.Ust(g.tip) - YaziOlcu.Alt(g.tip)) * g.boy / 2; Yaz(d, yz, gx, tb, g.boy, g.tip, b ? g.yerRenk : g.renk, sd, M, k); }
