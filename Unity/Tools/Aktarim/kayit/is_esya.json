@@ -1,0 +1,347 @@
+{
+ "is": {
+  "esya/med": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/0b7c3a7bee458059_Normal.jpg",
+    "Dokular/6af700ad2b2261ae_MetallicSmoothness.png",
+    "Dokular/b3da4e026f37a157_Renk.jpg",
+    "Esya/med.glb"
+   ]
+  },
+  "esya/ammo": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/7e28fcfba83b459b_Normal.jpg",
+    "Dokular/e899648d1c33a417_MetallicSmoothness.png",
+    "Dokular/f5e2f8339a62da60_Renk.jpg",
+    "Esya/ammo.glb"
+   ]
+  },
+  "esya/enerji": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/77f7ebe4caf6633f_Renk.jpg",
+    "Esya/enerji.glb"
+   ]
+  },
+  "esya/bandaj": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/719f01286b00ea15_Renk.jpg",
+    "Esya/bandaj.glb"
+   ]
+  },
+  "esya/armor": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/066add21504df89b_Renk.jpg",
+    "Esya/armor.glb"
+   ]
+  },
+  "esya/armor3": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Esya/armor3.glb"
+   ]
+  },
+  "esya/helmet1": {
+   "o": "610f345ad31490b1",
+   "c": [
+    "Dokular/0a165ead1acdcdf6_Normal.jpg",
+    "Dokular/a1aa8e22e71d0831_Renk.jpg",
+    "Esya/helmet1.glb"
+   ]
+  },
+  "esya/helmet2": {
+   "o": "610f345ad31490b1",
+   "c": [
+    "Esya/helmet2.glb"
+   ]
+  },
+  "esya/helmet3": {
+   "o": "610f345ad31490b1",
+   "c": [
+    "Esya/helmet3.glb"
+   ]
+  },
+  "esya/kamo_t": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Esya/kamo_t.glb"
+   ]
+  },
+  "esya/kamo_y": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Esya/kamo_y.glb"
+   ]
+  },
+  "esya/canta2": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/e7d26ccd2bd6bf85_Renk.jpg",
+    "Esya/canta2.glb"
+   ]
+  },
+  "esya/canta3": {
+   "o": "5f49dcc62ddfab9d",
+   "c": [
+    "Dokular/89668701c93dcb92_Renk.jpg",
+    "Esya/canta3.glb"
+   ]
+  },
+  "esya/mermi/556": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Dokular/f721a9c2b6a57fc5_Renk.png",
+    "Esya/mermi_556.glb"
+   ]
+  },
+  "esya/mermi/762": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Dokular/144fa5fa6b984d6c_Renk.png",
+    "Esya/mermi_762.glb"
+   ]
+  },
+  "esya/mermi/300": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Dokular/74637e678b81abff_Renk.png",
+    "Esya/mermi_300.glb"
+   ]
+  },
+  "esya/mermi/9": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Dokular/b1a57e6f379e0fe1_Renk.png",
+    "Esya/mermi_9.glb"
+   ]
+  },
+  "esya/mermi/45": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Dokular/21d1e2e1190a850b_Renk.png",
+    "Esya/mermi_45.glb"
+   ]
+  },
+  "esya/mermi/12": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Dokular/0a62e39019a9e916_Renk.png",
+    "Esya/mermi_12.glb"
+   ]
+  },
+  "esya/fuze": {
+   "o": "9b13ff1c4267292f",
+   "c": [
+    "Dokular/8ea272e4a2e32c3f_MetallicSmoothness.png",
+    "Dokular/9ba85ec1435ba0de_Normal.jpg",
+    "Dokular/abca3bda187a430a_Renk.jpg",
+    "Esya/mermi_fuze.glb"
+   ]
+  },
+  "esya/fuzeUcan": {
+   "o": "caf12ac1f73ccd37",
+   "c": [
+    "Silah/Fuze_Ucan.glb"
+   ]
+  },
+  "esya/kovan/556": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Kovan_556.glb"
+   ]
+  },
+  "esya/kutu/556": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/MermiKutusu_556.glb"
+   ]
+  },
+  "esya/kovan/762": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Kovan_762.glb"
+   ]
+  },
+  "esya/kutu/762": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/MermiKutusu_762.glb"
+   ]
+  },
+  "esya/kovan/300": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Kovan_300.glb"
+   ]
+  },
+  "esya/kutu/300": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/MermiKutusu_300.glb"
+   ]
+  },
+  "esya/kovan/9": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Kovan_9.glb"
+   ]
+  },
+  "esya/kutu/9": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/MermiKutusu_9.glb"
+   ]
+  },
+  "esya/kovan/45": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Kovan_45.glb"
+   ]
+  },
+  "esya/kutu/45": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/MermiKutusu_45.glb"
+   ]
+  },
+  "esya/kovan/12": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Kovan_12.glb"
+   ]
+  },
+  "esya/kutu/12": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/MermiKutusu_12.glb"
+   ]
+  },
+  "esya/canta/kucuk_siyah_Erkek": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_siyah_Erkek.glb"
+   ]
+  },
+  "esya/canta/kucuk_siyah_Askim": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_siyah_Askim.glb"
+   ]
+  },
+  "esya/canta/kucuk_siyah_Can": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_siyah_Can.glb"
+   ]
+  },
+  "esya/canta/kucuk_siyah_Elif": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_siyah_Elif.glb"
+   ]
+  },
+  "esya/canta/kucuk_col_Erkek": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_col_Erkek.glb"
+   ]
+  },
+  "esya/canta/kucuk_col_Askim": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_col_Askim.glb"
+   ]
+  },
+  "esya/canta/kucuk_col_Can": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_col_Can.glb"
+   ]
+  },
+  "esya/canta/kucuk_col_Elif": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_kucuk_col_Elif.glb"
+   ]
+  },
+  "esya/canta/buyuk_siyah_Erkek": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_siyah_Erkek.glb"
+   ]
+  },
+  "esya/canta/buyuk_siyah_Askim": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_siyah_Askim.glb"
+   ]
+  },
+  "esya/canta/buyuk_siyah_Can": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_siyah_Can.glb"
+   ]
+  },
+  "esya/canta/buyuk_siyah_Elif": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_siyah_Elif.glb"
+   ]
+  },
+  "esya/canta/buyuk_col_Erkek": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_col_Erkek.glb"
+   ]
+  },
+  "esya/canta/buyuk_col_Askim": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_col_Askim.glb"
+   ]
+  },
+  "esya/canta/buyuk_col_Can": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_col_Can.glb"
+   ]
+  },
+  "esya/canta/buyuk_col_Elif": {
+   "o": "ba506710ffef7aea",
+   "c": [
+    "Esya/Canta_buyuk_col_Elif.glb"
+   ]
+  },
+  "esya/sandik": {
+   "o": "13eee4bdd3a684e7",
+   "c": [
+    "Dokular/1188eb6bd97df2bf_Normal.jpg",
+    "Dokular/a228bd2e3a8c13a9_Renk.jpg",
+    "Dokular/f040e86c0271f128_MetallicSmoothness.png",
+    "Esya/Ganimet_Sandigi.glb"
+   ]
+  },
+  "esya/yardim": {
+   "o": "6ab70fb8412b35b7",
+   "c": [
+    "Esya/Yardim_Sandigi.glb"
+   ]
+  },
+  "esya/elDurbun": {
+   "o": "d7f2bd277b8af7bb",
+   "c": [
+    "Silah/Optik/el_durbunu.png"
+   ]
+  },
+  "esya/yer": {
+   "o": "61b6877c31f44649",
+   "c": [
+    "Veri/esya_yer.json"
+   ]
+  }
+ }
+}

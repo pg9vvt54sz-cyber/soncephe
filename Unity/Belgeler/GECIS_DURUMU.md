@@ -2,7 +2,7 @@
 
 Dal: `unity-migration`. Temel: `claude/oyun` 149.0-2 (`cf88e3b`). `web/`, `sunucu/`, `uygulama/` ve mevcut iş akışları değişmedi.
 
-**Tamamlanmış bir Unity derlemesi henüz yok.** Aşağıda "geçti" yazan her şey yalnız C# derleme denetimidir; sahne, görüntü, IL2CPP ve telefon denenmedi.
+**İlk başarılı Unity derlemesi: Android #5 (29.12.2026).** Proje kurulumu, `SCDenetim`, IL2CPP ve paketleme bu derlemede geçti. Paket telefonda açılmadı: görüntü, dokunma, FPS, RAM ve ısınma **test edilmedi**. iOS derlemesi yapılmadı.
 
 | Konu | Durum |
 |---|---|
@@ -30,7 +30,7 @@ Lisanssız C# denetimi sürer: `.github/workflows/unity-kontrol.yml` ya da `Tool
 |---|---|
 | Android #3, 29.12.2026, elle başlatıldı | Başarısız: proje kurulumu durdu (aşağıda) |
 | Android #4, 29.12.2026, elle başlatıldı | Başarısız: test sahnesi kurulurken `SC_YumusakNokta is not readable`. #3'ün hataları görünmedi |
-| Android #5 | Kullanıcı başlatacak |
+| Android #5, 29.12.2026, elle başlatıldı | **Başarılı** (kullanıcı bildirdi; günlük ve hangi commit olduğu buradan görülemiyor) |
 
 ## Derleme #4'ün nedeni ve düzeltmeler (29.12.2026)
 | Sorun | Neden | Düzeltme |

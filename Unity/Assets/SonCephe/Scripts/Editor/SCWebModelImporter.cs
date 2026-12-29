@@ -37,7 +37,13 @@ namespace SonCephe.EditorTools
         static string[] GatherDependenciesFromSourceFile(string path)
         {
             var l = new List<string> { LitYol, UnlitYol, WebLitYol };
-            try { foreach (var u in new GlbBelge(File.ReadAllBytes(path)).DokuYollari()) l.Add(Coz(path, u)); }
+            try
+            {
+                var g = new GlbBelge(File.ReadAllBytes(path));
+                foreach (var u in g.DokuYollari()) l.Add(Coz(path, u));
+                for (int i = 0; i < g.Liste("materials").Count; i++) { string y = OzelGolge(GlbBelge.Sc(g.Oge("materials", i))); if (y != null && !l.Contains(y)) l.Add(y); }
+                SCWebAgEk.Bagimli(g, l);
+            }
             catch (Exception e) { Debug.LogError("[SonCephe] " + path + ": " + e.Message); }
             return l.ToArray();
         }
@@ -49,6 +55,7 @@ namespace SonCephe.EditorTools
             catch (Exception e) { ctx.LogImportError(ctx.assetPath + ": GLB okunamadı: " + e.Message); return; }
             var bilgi = g.Bilgi;
             bool insan = SCJson.B(SCJson.Get(bilgi, "insan"));
+            SCWebAgEk.Basla();
 
             var malzeme = new Material[g.Liste("materials").Count];
             for (int i = 0; i < malzeme.Length; i++)
@@ -95,9 +102,9 @@ namespace SonCephe.EditorTools
                 var pr = SCJson.L(SCJson.Get(md, "primitives"));
                 if (!aglar.TryGetValue(anahtar, out var ag))
                 {
-                    ag = AgYap(ctx, g, md, pr, malzeme);
+                    ag = SCWebAgEk.Var(pr) ? SCWebAgEk.AgYap(ctx, g, md, SCJson.O(pr[0]), malzeme, deri >= 0 ? Bagla(g, deri) : null, anahtar) : AgYap(ctx, g, md, pr, malzeme);
                     if (deri >= 0) ag.bindposes = Bagla(g, deri);
-                    ag.UploadMeshData(!okunabilir);
+                    ag.UploadMeshData(!okunabilir && !SCWebAgEk.Okunur(ag.name));
                     aglar[anahtar] = ag;
                     ctx.AddObjectToAsset("ag" + anahtar, ag);
                 }
@@ -130,6 +137,7 @@ namespace SonCephe.EditorTools
                     r = T[i].gameObject.AddComponent<MeshRenderer>();
                 }
                 r.sharedMaterials = ml;
+                SCWebAgEk.Tak(T[i].gameObject, ag);
                 r.shadowCastingMode = golge || deri >= 0 ? ShadowCastingMode.On : ShadowCastingMode.Off;
             }
 
@@ -174,7 +182,7 @@ namespace SonCephe.EditorTools
         {
             // aktarıcı bir ağın bütün parçalarını aynı köşe dizisine yazar; başka kaynaktan gelirse diziler art arda eklenir
             var mesh = new Mesh { name = SCJson.S(SCJson.Get(md, "name"), "ag") };
-            var P = new List<Vector3>(); var N = new List<Vector3>(); var U0 = new List<Vector2>(); var U1 = new List<Vector2>(); var C = new List<Color>(); var W = new List<BoneWeight>();
+            var P = new List<Vector3>(); var N = new List<Vector3>(); var U0 = new List<Vector2>(); var U1 = new List<Vector2>(); var U2 = new List<Vector4>(); var U3 = new List<Vector4>(); var C = new List<Color>(); var W = new List<BoneWeight>();
             var tabanlar = new Dictionary<int, int>();
             var alt = new List<int[]>();
             bool egim = false;
@@ -190,6 +198,7 @@ namespace SonCephe.EditorTools
                     P.AddRange(v);
                     if (SCJson.Get(a, "NORMAL") != null) N.AddRange(V3(g.Ondalik(SCJson.I(a["NORMAL"]), out _), true));
                     Uv(g, a, "TEXCOORD_0", U0, P.Count); Uv(g, a, "TEXCOORD_1", U1, P.Count);
+                    Ozel(g, a, "_UV2", U2, P.Count); Ozel(g, a, "_UV3", U3, P.Count);
                     if (SCJson.Get(a, "COLOR_0") != null)
                     {
                         var c = g.Ondalik(SCJson.I(a["COLOR_0"]), out int k);
@@ -213,6 +222,8 @@ namespace SonCephe.EditorTools
             mesh.SetVertices(P);
             if (U0.Count > 0) { Tamamla(U0, P.Count); mesh.SetUVs(0, U0); }
             if (U1.Count > 0) { Tamamla(U1, P.Count); mesh.SetUVs(1, U1); }
+            if (U2.Count > 0) { while (U2.Count < P.Count) U2.Add(Vector4.zero); mesh.SetUVs(2, U2); }
+            if (U3.Count > 0) { while (U3.Count < P.Count) U3.Add(Vector4.zero); mesh.SetUVs(3, U3); }
             if (C.Count > 0) { while (C.Count < P.Count) C.Add(Color.white); mesh.SetColors(C); }
             if (W.Count > 0) { while (W.Count < P.Count) W.Add(new BoneWeight { weight0 = 1f }); mesh.boneWeights = W.ToArray(); }
             mesh.subMeshCount = alt.Count;
@@ -234,7 +245,16 @@ namespace SonCephe.EditorTools
             for (int i = 0; i < d.Length; i += 2) l.Add(new Vector2(d[i], 1f - d[i + 1]));
         }
 
-        static BoneWeight Agirlik(int[] j, float[] w, int i)
+        /// <summary>Gölgelendiricinin köşe verisi (4'lü): değerler web'deki gibi durur, eksen çevrimi gölgelendiricidedir.</summary>
+        static void Ozel(GlbBelge g, Dictionary<string, object> a, string k, List<Vector4> l, int son)
+        {
+            if (SCJson.Get(a, k) == null) return;
+            var d = g.Ondalik(SCJson.I(a[k]), out _);
+            while (l.Count < son - d.Length / 4) l.Add(Vector4.zero);
+            for (int i = 0; i + 3 < d.Length; i += 4) l.Add(new Vector4(d[i], d[i + 1], d[i + 2], d[i + 3]));
+        }
+
+        internal static BoneWeight Agirlik(int[] j, float[] w, int i)
         {
             // Unity ağırlıkları büyükten küçüğe bekler
             for (int a = 0; a < 3; a++)
@@ -285,7 +305,7 @@ namespace SonCephe.EditorTools
         }
 
         // ------------------------------------------------------------ malzeme
-        static Texture2D Doku(AssetImportContext ctx, GlbBelge g, int no, string ne)
+        internal static Texture2D Doku(AssetImportContext ctx, GlbBelge g, int no, string ne)
         {
             string y = Coz(ctx.assetPath, g.DokuYolu(no));
             ctx.DependsOnArtifact(y);
@@ -304,13 +324,21 @@ namespace SonCephe.EditorTools
             m.SetTextureOffset(ozellik, new Vector2(ox, 1f - ry - oy));
         }
 
+        /// <summary>Web'de gölgelendiriciyle yapılan görünüm (extras.sc.sh, örn. "SC_Buz") → Art/Shaders'taki karşılığı; yoksa null.</summary>
+        static string OzelGolge(Dictionary<string, object> x)
+        {
+            string ad = SCJson.S(SCJson.Get(x, "sh"));
+            return ad.Length > 0 ? "Assets/SonCephe/Art/Shaders/" + ad + ".shader" : null;
+        }
+
         static Material MalzemeYap(AssetImportContext ctx, GlbBelge g, int no)
         {
             var d = g.Oge("materials", no);
             var x = GlbBelge.Sc(d);
+            if (SCJson.Get(x, "golgeci") != null) return SCWebAgEk.Malzeme(ctx, g, d, x, no);
             var p = SCJson.O(SCJson.Get(d, "pbrMetallicRoughness"));
             bool isiksiz = SCJson.I(SCJson.Get(x, "isiksiz")) == 1, noktaRenk = SCJson.I(SCJson.Get(x, "noktaRenk")) == 1 || SCJson.I(SCJson.Get(x, "ornekRenk")) == 1 || SCJson.Get(x, "kay") != null || SCJson.I(SCJson.Get(x, "tekNormal")) == 1;
-            string yol = noktaRenk ? WebLitYol : isiksiz ? UnlitYol : LitYol;
+            string yol = OzelGolge(x) ?? (noktaRenk ? WebLitYol : isiksiz ? UnlitYol : LitYol);
             ctx.DependsOnArtifact(yol);
             var sh = AssetDatabase.LoadAssetAtPath<Shader>(yol);
             if (sh == null) { ctx.LogImportError(ctx.assetPath + ": gölgelendirici yok: " + yol); sh = Shader.Find("Universal Render Pipeline/Lit"); }
@@ -344,6 +372,8 @@ namespace SonCephe.EditorTools
                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
                 }
             }
+            var sayi = SCJson.O(SCJson.Get(x, "sayi"));
+            if (sayi != null) foreach (var kv in sayi) m.SetFloat(kv.Key, SCJson.F(kv.Value));
             string alfa = SCJson.S(SCJson.Get(d, "alphaMode"));
             SCWebMalzeme.Yuzey(m, alfa == "BLEND", SCJson.I(SCJson.Get(x, "ekle")) == 1, alfa == "MASK" ? SCJson.F(SCJson.Get(d, "alphaCutoff"), .5f) : -1f,
                 SCJson.B(SCJson.Get(d, "doubleSided")) ? 0 : SCJson.I(SCJson.Get(x, "ters")) == 1 ? 1 : 2);
