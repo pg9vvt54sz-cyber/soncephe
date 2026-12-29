@@ -36,6 +36,6 @@ Kaynak web sürümü: 150.0-1 (`d289c1c`). Son güncelleme: 29.12.2026.
 ## Engellenen
 | İş | Neden | Gereken |
 |---|---|---|
-| Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. #4 proje kurulumunda durdu, nedeni düzeltildi (`GECIS_DURUMU.md`); #5 bekleniyor | Kullanıcı sonucu ya da günlüğü iletir |
+| Unity Cloud derleme sonucu | Bu ortamdan günlük okunamıyor. Android #5 başarılı (29.12.2026); paket telefonda denenmedi (`GECIS_DURUMU.md`) | Kullanıcı sonucu ya da günlüğü iletir |
 | iPhone paketi | İmza dosyaları yok | Apple Developer üyeliği |
 | Uzak içerik dağıtımı | Canlı VPS'e yükleme yapılmayacak | Kullanıcı kararı |

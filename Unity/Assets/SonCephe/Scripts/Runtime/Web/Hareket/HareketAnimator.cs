@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace SonCephe.Web.Hareket
+{
+    /// <summary>
+    /// HareketDurumu'nu Animator'a çevirir (HareketKurulumu'nun kurduğu WebHareket denetleyicisi). Yerel oyuncu, uzak oyuncu ve bot aynı kodu kullanır.
+    /// Gidişin zamanı saatten değil gövdenin yolundan gelir (YurumeEvresi): ayak kaymaz. Zıplama gövdenin gerçek düşey hareketine, tırmanma ve yatma motorun evresine bağlıdır.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class HareketAnimator : MonoBehaviour
+    {
+        [SerializeField] Animator m_Anim; public Animator Anim => m_Anim; public HareketIK ik;
+        public readonly YurumeEvresi adim = new YurumeEvresi(); public readonly DonusTakibi donus = new DonusTakibi(); public readonly ZiplamaEvresi zipla = new ZiplamaEvresi(); public readonly UstGovde ust = new UstGovde();
+        /// <summary>IK katmanının payları (aliKatman.js): ayak yalnız yerde, el silahtayken.</summary>
+        public float AyakPay { get; private set; } public float ElPay { get; private set; } public HareketDurumu Son { get; private set; } public float SilahPay { get; private set; } public float NisanPay { get; private set; }
+        /// <summary>Animator'ın bastığı ayak: 1 sol, 2 sağ (uzak oyuncunun adım sesi).</summary>
+        public event Action<int> AyakBasti; public event Action<string> IsBitti;
+
+        static readonly Dictionary<string, int> s_Ad = new Dictionary<string, int>(128); static int[] s_P; static readonly int s_Bos = Animator.StringToHash(HareketAdlari.Bos);
+        static int H(string s) { if (!s_Ad.TryGetValue(s, out int h)) s_Ad[s] = h = Animator.StringToHash(s); return h; }
+        static readonly int pSag = Animator.StringToHash(HareketAdlari.Sag), pIleri = Animator.StringToHash(HareketAdlari.Ileri), pHiz = Animator.StringToHash(HareketAdlari.Hiz), pCom = Animator.StringToHash(HareketAdlari.Com), pEvre = Animator.StringToHash(HareketAdlari.Evre), pNisan = Animator.StringToHash(HareketAdlari.Nisan), pYat = Animator.StringToHash(HareketAdlari.YatT), pKalk = Animator.StringToHash(HareketAdlari.KalkT),
+            pZip = Animator.StringToHash(HareketAdlari.ZipT), pZipK = Animator.StringToHash(HareketAdlari.ZipK), pZX = Animator.StringToHash(HareketAdlari.ZipX), pZY = Animator.StringToHash(HareketAdlari.ZipY), pInis = Animator.StringToHash(HareketAdlari.InisT), pTir = Animator.StringToHash(HareketAdlari.TirT), pMer = Animator.StringToHash(HareketAdlari.MerT), pDon = Animator.StringToHash(HareketAdlari.DonT),
+            pYuz = Animator.StringToHash(HareketAdlari.YuzT), pYG = Animator.StringToHash(HareketAdlari.YuzGit), pYD = Animator.StringToHash(HareketAdlari.YuzDal), pYK = Animator.StringToHash(HareketAdlari.YuzDik), pHX = Animator.StringToHash(HareketAdlari.HavaX), pHY = Animator.StringToHash(HareketAdlari.HavaY), pSil = Animator.StringToHash(HareketAdlari.SilT), pEyl = Animator.StringToHash(HareketAdlari.EylemT);
+        static readonly string[] s_DonS = { "DonS45", "DonS90", "DonS135", "DonS180" }, s_DonL = { "DonL45", "DonL90", "DonL135", "DonL180" }, s_ComS = { "ComDonS45", "ComDonS90", "ComDonS135" }, s_ComL = { "ComDonL45", "ComDonL90", "ComDonL135" };
+        static readonly string[] s_Yer = Ekle(HareketAdlari.SilahAile, HareketAdlari.SilahYat); static readonly string[] s_Zip = { "Yuru_S", "Yuru_L", "Kos_S", "Kos_L", "Depar_S", "Depar_L" }, s_ZK = Ekle(s_Zip, "_K"), s_ZU = Ekle(s_Zip, "_U"); static readonly string[][] s_Is = Isler();
+        static string[] Ekle(string[] a, string e) { var b = new string[a.Length]; for (int i = 0; i < a.Length; i++) b[i] = a[i] + e; return b; }
+        static string[][] Isler() { var b = new string[HareketAdlari.SilahIs.Length][]; for (int i = 0; i < b.Length; i++) b[i] = Ekle(HareketAdlari.SilahAile, "_" + HareketAdlari.SilahIs[i]); return b; }
+
+        string _g = "", _s = "", _e = "", _jest = "", _olum = "Olum_Diz", _arac = "Vehicle_Driver"; int _donNo, _is = -1; float _isT, _isS, _eyT, _eyS, _eyAg, _jestT, _parAc; bool _eyTut, _olu, _jestYer; double _sag, _ileri, _hiz; bool _ilk = true;
+
+        public void Kur(Animator a, HareketIK k) { m_Anim = a; ik = k; if (k != null) k.Kur(this); a.applyRootMotion = false; Sifirla(); }
+        public void Sifirla() { _ilk = true; _g = _s = _e = _jest = ""; _is = -1; _eyS = 0f; _olu = false; zipla.Sifirla(); ust.Sifirla(); adim.evre = 0; SilahPay = NisanPay = 0f; if (ik != null) ik.Sifirla(); }
+
+        // ---- dışarıdan istenen işler
+        /// <summary>Doldur, Cek, Koy, Incele: verilen sürede baştan sona oynar.</summary>
+        public bool SilahIsi(string ad, float sure) { int i = Array.IndexOf(HareketAdlari.SilahIs, ad); if (i < 0 || sure <= 0f || Son.el != ElHali.Silah || Son.sinif == SilahSinifi.Fuze && ad == "Incele") return false; _is = i; _isT = 0f; _isS = sure; _s = ""; return true; }
+        public void SilahIsiBirak() { if (_is >= 0) { _is = -1; _s = ""; } }
+        public bool SilahIsinde => _is >= 0; /// <summary>Süren silah işinin evresi 0–1.</summary>
+        public float SilahIsEvresi => _is < 0 ? 1f : _isT / _isS;
+        /// <summary>Kol ve gövde eylemi (Bomba_Ger, Bomba_At, Knife_Attack, Punch_Jab, Heal_Use, Al, Kask_Tak…). tut: sonunda bekler, EylemBirak'a kadar kalır.</summary>
+        public void Eylem(string ad, float sure, bool tut = false) { if (m_Anim == null) return; _e = ad; _eyT = 0f; _eyS = Mathf.Max(.05f, sure); _eyTut = tut; Gec(HareketAdlari.Eylem, ad, .06f); }
+        public void EylemBirak() { _eyS = 0f; }
+        /// <summary>Selam, dans: durunca oynar, yürüyünce, ateşte ya da zıplayınca kesilir.</summary>
+        public bool Jest(string ad) { if (!HareketAdlari.Sosyal(ad) || Son.hal != GovdeHali.Yer || Son.hiz > .3 || Son.com > .1 || !Son.yerde || _olu) return false; _jest = ad; _jestT = 0f; _jestYer = false; return true; }
+        public void JestBirak() => _jest = ""; public bool JestVar => _jest.Length > 0;
+        /// <summary>Araç oturuşu: "Vehicle_Driver", binerken "Seat_Enter", inerken "Seat_Exit".</summary>
+        public void AracPozu(string ad) => _arac = ad;
+        /// <summary>Kurşunun geldiği yön: gövde sarsılır.</summary>
+        public void Vurul(VurusYonu y, float hasar) => ust.Vurul(y, hasar);
+        /// <summary>aliOlum.js olumSec: vuruşun yönüne, patlamaya ve hıza göre düşüş.</summary>
+        public void OlumSec(VurusYonu y, bool patlama) => _olum = Son.yerdelik > .5 ? "Olum_Yat" : patlama ? "Olum_Arka" : Son.hiz > 3.6 && y != VurusYonu.On ? "Olum_Diz" : y == VurusYonu.On ? "Olum_Arka" : y == VurusYonu.Sol ? "Olum_Sag" : y == VurusYonu.Sag ? "Olum_Sol" : "Olum_Diz";
+
+        void Gec(int katman, string durum, float sure) { m_Anim.CrossFadeInFixedTime(H(durum), sure, katman, 0f); }
+        void Govde(string durum, float sure) { if (_g == durum) return; _g = durum; if (_ilk) m_Anim.Play(H(durum), 0, 0f); else Gec(HareketAdlari.Govde, durum, sure); }
+
+        public void Kare(in HareketDurumu d, float dt)
+        {
+            if (m_Anim == null || m_Anim.runtimeAnimatorController == null) return; Son = d; var A = m_Anim; bool yerHal = d.hal == GovdeHali.Yer;
+            // gidiş: gövdeye göre hız, kısa bir yumuşatmayla
+            double k = _ilk ? 1 : HM.Pay(dt, d.ben ? 22 : 12); _sag += (d.sag - _sag) * k; _ileri += (d.ileri - _ileri) * k; _hiz = HM.Boy(_sag, _ileri); if (_hiz < .02 && d.hiz < .02) _sag = _ileri = _hiz = 0; double yon = _hiz > .05 ? Math.Atan2(_sag, _ileri) : 0;
+
+            // zıplama ve iniş
+            if (yerHal) { zipla.Kare(dt, transform.position.y, double.NaN, _hiz, yon, adim.evre, d.yerde, d.hazir, d.dikeyHiz, d.hedefHiz); if (!double.IsNaN(zipla.yeniEvre)) adim.evre = zipla.yeniEvre; } else zipla.Sifirla();
+            bool ucus = yerHal && (zipla.hal == ZiplaHali.Ucus || zipla.hal == ZiplaHali.Cokus);
+            // yerinde dönüş
+            if (yerHal && d.yerde) donus.Kare(dt, d.kok, _hiz <= .3 && zipla.hal == ZiplaHali.Yok && _jest.Length == 0, d.com > .5); else donus.Sifirla(d.kok);
+            int bas = adim.Kare(dt, _hiz, yon, d.com, d.hal == GovdeHali.Yat, ucus); if (bas != 0 && (yerHal || d.hal == GovdeHali.Yat) && AyakBasti != null) AyakBasti(bas);
+
+            A.SetFloat(pSag, (float)_sag); A.SetFloat(pIleri, (float)_ileri); A.SetFloat(pHiz, (float)_hiz); A.SetFloat(pCom, (float)d.com); A.SetFloat(pEvre, (float)adim.evre);
+            if (d.hal != GovdeHali.Olu) _olu = false; if (_jest.Length > 0 && (!yerHal || _hiz > .3 || d.nisan || d.atis || !d.yerde || d.hazir > 0 || d.com > .1)) _jest = "";
+            switch (d.hal)
+            {
+                case GovdeHali.Olu: if (!_olu) { _olu = true; Govde(_olum, .12f); } break;
+                case GovdeHali.Arac: Govde(_arac, .2f); break;
+                case GovdeHali.Tirman: A.SetFloat(pTir, (float)HM.Kis(d.tirEvre, 0, 1)); Govde(d.tirKayit, .09f); break;
+                case GovdeHali.Merdiven: A.SetFloat(pMer, (float)d.merEvre); Govde(HareketAdlari.Merdiven, .18f); break;
+                case GovdeHali.Yuzme: A.SetFloat(pYuz, (float)d.yuzEvre); A.SetFloat(pYG, (float)d.yuzHiz); A.SetFloat(pYD, (float)d.yuzDal); A.SetFloat(pYK, (float)d.yuzDik); Govde(HareketAdlari.Yuzme, .3f); break;
+                case GovdeHali.Dusus: Hava(d); Govde(HareketAdlari.Dusus, .35f); _parAc = 0f; break;
+                case GovdeHali.Parasut: Hava(d); if (_g != "Parasut_Acilis" && _g != HareketAdlari.Parasut) Govde(d.kanatSure < 1 ? "Parasut_Acilis" : HareketAdlari.Parasut, .12f); else if ((_parAc += dt) > .7f) Govde(HareketAdlari.Parasut, .45f); break;
+                case GovdeHali.Yat:
+                    if (d.yat == YatHali.Yatiyor) { A.SetFloat(pYat, (float)d.yatEvre); Govde(d.yatKayit == YatKaydi.YatDik ? "YatDik" : "YatCom", .08f); }
+                    else if (d.yat == YatHali.Kalkiyor) { A.SetFloat(pKalk, (float)d.yatEvre); Govde(d.yatKayit == YatKaydi.KalkDik ? "KalkDik" : "KalkCom", .08f); }
+                    else Govde(HareketAdlari.Surun, .14f); break;
+                default: Yerde(d, dt); break;
+            }
+            Kollar(d, dt); _ilk = false;
+        }
+
+        void Hava(in HareketDurumu d) { m_Anim.SetFloat(pHX, (float)d.havaYan); double y = d.havaIl - d.havaFr; m_Anim.SetFloat(pHY, (float)(d.hal == GovdeHali.Parasut ? -d.havaFr : y + (2 - y) * d.havaDal)); }
+
+        void Yerde(in HareketDurumu d, float dt)
+        {
+            var A = m_Anim; var Z = zipla;
+            if (Z.hal == ZiplaHali.Cokus || Z.hal == ZiplaHali.Ucus)
+            {
+                A.SetFloat(pZip, (float)Z.p); A.SetFloat(pZipK, (float)Z.CokusEvre(d.hazir)); A.SetFloat(pZX, (float)((Z.yanS ? 1 : -1) * Z.w[2])); A.SetFloat(pZY, (float)(Z.w[1] - Z.w[3]));
+                int n = (Z.ad == "Yuru" ? 0 : Z.ad == "Kos" ? 2 : 4) + (Z.ayak == 'S' ? 0 : 1);
+                if (Z.hal == ZiplaHali.Cokus) Govde(Z.tekAyak ? s_ZK[n] : HareketAdlari.ZipCokus, .07f); else if (Z.dus > .5) Govde(HareketAdlari.Dusme, .16f); else Govde(Z.tekAyak ? s_ZU[n] : HareketAdlari.ZipUcus, _g == HareketAdlari.Dusme ? .16f : Z.kf < 1 ? .13f : .1f); return;
+            }
+            if (Z.hal == ZiplaHali.Inis)
+            {
+                double u = HM.Kis(Z.inisT / Z.inisSure, 0, 1); A.SetFloat(pInis, (float)u); bool git = Z.giden && Z.inis != "In_Sert";
+                if (u < (git ? .12 : .55) && Z.inisW > .9) { Govde(Z.inis, .05f); return; } Govde(HareketAdlari.Yer, Mathf.Clamp((float)((1 - u) * Z.inisSure), .1f, .4f)); return;
+            }
+            if (_jest.Length > 0)
+            {
+                Govde(_jest, .18f); _jestT += dt; var b = A.GetCurrentAnimatorStateInfo(0); if (b.shortNameHash == H(_jest)) { _jestYer = true; if (!b.loop && b.normalizedTime > .93f) _jest = ""; } else if (_jestYer || _jestT > 1f) _jest = ""; if (_jest.Length > 0) return;
+            }
+            if (donus.Var)
+            {
+                var L = donus.Com ? donus.Sola ? s_ComL : s_ComS : donus.Sola ? s_DonL : s_DonS; A.SetFloat(pDon, (float)donus.Evre); if (_donNo != donus.sayac) { _donNo = donus.sayac; string y = L[Math.Min(donus.Sinif, L.Length - 1)]; if (_g == y) _g = ""; Govde(y, .08f); return; }
+                if (donus.Agirlik > .1 || donus.Evre < .5) return;
+            }
+            Govde(HareketAdlari.Yer, _g.StartsWith("Kalk", StringComparison.Ordinal) ? .12f : .15f);
+        }
+
+        void Kollar(in HareketDurumu d, float dt)
+        {
+            var A = m_Anim; bool yer = d.hal == GovdeHali.Yer || d.hal == GovdeHali.Yat; bool sil = d.el == ElHali.Silah && yer && _jest.Length == 0 && !d.yarali;
+            float n = d.nisan && sil ? 1f : 0f; NisanPay = _ilk ? n : Mathf.MoveTowards(NisanPay, n, dt / (n > NisanPay ? .10f : .18f)); A.SetFloat(pNisan, Mathf.SmoothStep(0f, 1f, NisanPay));
+            SilahPay = _ilk ? sil ? 1f : 0f : Mathf.MoveTowards(SilahPay, sil ? 1f : 0f, dt / (sil ? .16f : .12f)); A.SetLayerWeight(HareketAdlari.Silah, Mathf.SmoothStep(0f, 1f, SilahPay));
+            if (d.el == ElHali.Silah)
+            {
+                int s = (int)d.sinif; string h; if (_is >= 0) { _isT += dt; if (_isT >= _isS || !yer) { string b = HareketAdlari.SilahIs[_is]; _is = -1; if (IsBitti != null) IsBitti(b); } }
+                if (_is >= 0) { h = s_Is[_is][s]; A.SetFloat(pSil, Mathf.Clamp01(_isT / _isS)); } else h = d.yerdelik > .5 ? s_Yer[s] : HareketAdlari.SilahAile[s];
+                if (_s != h) { bool ilk = _s.Length == 0 && SilahPay < .02f; _s = h; if (ilk) A.Play(H(h), HareketAdlari.Silah, 0f); else Gec(HareketAdlari.Silah, h, _is >= 0 ? .10f : .18f); }
+            }
+            else { _is = -1; if (_s.Length > 0 && SilahPay <= 0f) { _s = ""; A.Play(s_Bos, HareketAdlari.Silah, 0f); } }
+            if (_e.Length > 0) { _eyT += dt; A.SetFloat(pEyl, _eyS > 0f ? Mathf.Clamp01(_eyT / _eyS) : 1f); }
+            bool ey = _e.Length > 0 && _eyS > 0f && yer && (_eyTut || _eyT < _eyS); _eyAg = Mathf.MoveTowards(_eyAg, ey ? 1f : 0f, dt / (ey ? .08f : .16f)); A.SetLayerWeight(HareketAdlari.Eylem, _eyAg); if (!ey && _eyAg <= 0f && _e.Length > 0) { string b = _e; _e = ""; A.Play(s_Bos, HareketAdlari.Eylem, 0f); if (IsBitti != null) IsBitti(b); }
+
+            bool ucus = zipla.hal == ZiplaHali.Ucus; AyakPay = Mathf.MoveTowards(AyakPay, d.hal == GovdeHali.Yer && d.yerde && !ucus && _jest.Length == 0 ? 1f : 0f, dt / (d.yerde && !ucus ? .10f : .045f));
+            ElPay = Mathf.MoveTowards(ElPay, sil && _is < 0 && _eyAg <= 0f ? 1f : 0f, dt / (sil && _is < 0 ? .10f : .045f)); // şarjör değiştirirken, çekerken ve bomba atarken kolu klip sürer
+            var g = new UstGovde.Girdi { pitch = d.pitch, egil = d.egil, nis = Mathf.SmoothStep(0f, 1f, NisanPay), el = SilahPay, yat = d.yerdelik, dep = HM.Yum(YuruyusHareketi.Kosu + .05, YuruyusHareketi.HizliKosu, _hiz) * (1 - d.com), com = d.com, ads = d.ads, kapali = !yer || _jest.Length > 0 || d.yarali, ben = d.ben, atis = d.atis, sinif = d.sinif }; ust.Kare(dt, g);
+        }
+    }
+}
