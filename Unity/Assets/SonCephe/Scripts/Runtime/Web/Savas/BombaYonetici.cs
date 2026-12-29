@@ -12,13 +12,15 @@ namespace SonCephe.Web.Savas
     /// </summary>
     public sealed class BombaYonetici
     {
-        sealed class Bomba { public Vector3 p, v; public Vector3 don; public float t; public bool sis, yerel; public int atan; public string desen; public EldeGorunum g; public bool bitti; }
+        sealed class Bomba { public Vector3 p, v; public Vector3 don; public float t; public bool sis, yerel; public int atan; public string desen; public EldeGorunum g; public bool bitti, duyuldu; }
         const int CN = 56;
         readonly List<Bomba> _l = new List<Bomba>(); readonly Stack<EldeGorunum>[] _bos = { new Stack<EldeGorunum>(), new Stack<EldeGorunum>() }; readonly Transform _kok;
         EfektAgi _cizgi, _halka; readonly Vector3[] _yol = new Vector3[320]; bool _kapandi;
         /// <summary>Bomba patladı ya da sis açıldı (yer, sis, atan, yerel atış). Çevrim dışında hasarı dinleyen hesaplar.</summary>
         public event Action<Vector3, bool, int, bool> Bitti;
         public int Sayi => _l.Count;
+        /// <summary>Başkasının attığı el bombası yakına düştü mü; her bomba bir kez sayılır (asker sesleri).</summary>
+        public bool YeniYakin(Vector3 p, float r) { bool v = false; for (int i = 0; i < _l.Count; i++) { var b = _l[i]; if (b.sis || b.yerel || b.duyuldu || (b.p - p).sqrMagnitude > r * r) continue; b.duyuldu = v = true; } return v; }
         public BombaYonetici(Transform kok) { _kok = kok; }
 
         /// <summary>Yükleme ekranında: çizginin malzemesi ve bomba modelleri.</summary>
@@ -45,7 +47,7 @@ namespace SonCephe.Web.Savas
         {
             for (int i = _l.Count - 1; i >= 0; i--)
             {
-                var b = _l[i]; float h = b.v.magnitude; b.don.x += dt * h * .9f; b.don.z += dt * h * .4f; if (BombaMotoru.Kare(ref b.p, ref b.v, dt, SavasDunyasi.Aktif)) SesCalar.Cal("bomba_sekme", b.p, .6f);
+                var b = _l[i]; float h = b.v.magnitude; b.don.x += dt * h * .9f; b.don.z += dt * h * .4f; if (BombaMotoru.Kare(ref b.p, ref b.v, dt, SavasDunyasi.Aktif)) SesCalar.Cal("bomba_sekme", b.p, .6f); if (SavasDunyasi.BombaSek != null) SavasDunyasi.BombaSek(ref b.p, ref b.v);
                 if (b.g != null) b.g.transform.SetPositionAndRotation(b.p, Quaternion.Euler(b.don.x * Mathf.Rad2Deg, 0f, -b.don.z * Mathf.Rad2Deg));
                 if ((b.t -= dt) > 0f) continue;
                 b.bitti = true; _l.RemoveAt(i); Geri(b.g, b.sis); b.g = null; if (Bitti != null) Bitti(b.p, b.sis, b.atan, b.yerel);

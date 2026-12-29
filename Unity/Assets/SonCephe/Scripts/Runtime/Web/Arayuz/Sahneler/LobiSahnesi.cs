@@ -29,7 +29,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         static void Bagla() { SceneManager.sceneLoaded -= Yuklendi; SceneManager.sceneLoaded += Yuklendi; Yuklendi(SceneManager.GetActiveScene(), LoadSceneMode.Single); }
         static void Yuklendi(Scene s, LoadSceneMode m)
         {
-            if (s.name != "Web_Lobi" && s.name != "WebLobi") return; foreach (var o in s.GetRootGameObjects()) if (o.GetComponentInChildren<LobiSahnesi>(true) != null) return;
+            if (s.name != "Web_Lobi") return; foreach (var o in s.GetRootGameObjects()) if (o.GetComponentInChildren<LobiSahnesi>(true) != null) return;
             var g = new GameObject("LobiSahnesi"); SceneManager.MoveGameObjectToScene(g, s); g.AddComponent<LobiSahnesi>();
         }
 

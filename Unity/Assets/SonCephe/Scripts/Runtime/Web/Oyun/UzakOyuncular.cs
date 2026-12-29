@@ -24,6 +24,8 @@ namespace SonCephe.Web.Oyun
         static readonly Comparison<Aday> Yakindan = (a, b) => a.d.CompareTo(b.d);
         /// <summary>İzlenen kişi; −1: yok. Her zaman çizilir.</summary>
         public int Izlenen = -1;
+        /// <summary>Tören kamerasında çizilmeyecekler (numara → gizli); null: hepsi görünür.</summary>
+        public Func<int, bool> Gizli;
         /// <summary>Kurulu gövde sayısı · sırada bekleyen (yükleme ekranı bunun boşalmasını bekler).</summary>
         public int Sayi => _var.Count; public int Bekleyen => _sira.Count + _kuruluyor;
 
@@ -47,12 +49,14 @@ namespace SonCephe.Web.Oyun
             if (_kapandi) return; if (_tazele) { _tazele = false; Tazele(); } if ((_t -= dt) <= 0f) { _t = SecimSn; Sec(); } while (_kuruluyor < AyniAnda && _sira.Count > 0) { int no = _sira.Dequeue(); if (!_secili.Contains(no) || _var.ContainsKey(no)) continue; var u = S.Kisi(no); if (u != null) Kur(u); }
         }
 
+        /// <summary>Kimin çizileceğini beklemeden yeniden seçer.</summary>
+        public void HemenSec() => _t = 0f;
         void Sec()
         {
             var kam = KareYonetici.Kamera; var goz = kam != null ? kam.transform.position : S.oyuncu.transform.position; float sinir = (kam != null ? kam.farClipPlane : 480f) + SinirPay; _aday.Clear();
             foreach (var kv in S.Kisiler)
             {
-                var u = kv.Value; var k = M.AnlikKisi(kv.Key); if (k == null || k.SonPaket <= 0 || k.Yer == MacYeri.Ucak || u.Olu && u.OluSn > OluSn) continue; bool yakin = kv.Key == Izlenen || !M.Dusman(kv.Key) && !Bekleme; if (!u.Olu && S.Ms - k.SonPaket > PaketMs) continue;
+                var u = kv.Value; var k = M.AnlikKisi(kv.Key); if (Gizli != null && Gizli(kv.Key) || k == null || k.SonPaket <= 0 || k.Yer == MacYeri.Ucak || u.Olu && u.OluSn > OluSn) continue; bool yakin = kv.Key == Izlenen || !M.Dusman(kv.Key) && !Bekleme; if (!u.Olu && S.Ms - k.SonPaket > PaketMs) continue;
                 var y = u.Yer == Vector3.zero ? k.Konum : u.Yer; float d = Vector3.Distance(y, goz); bool var = _var.ContainsKey(kv.Key); if (var) d -= Oncelik; if (yakin) d = d * .001f - 1f; else if (d > sinir) continue; _aday.Add(new Aday { no = kv.Key, d = d });
             }
             _aday.Sort(Yakindan); int n = Mathf.Min(_aday.Count, PerfState.Mobile ? 60 : 99); _secili.Clear(); for (int i = 0; i < n; i++) _secili.Add(_aday[i].no); _cik.Clear(); foreach (var kv in _var) if (!_secili.Contains(kv.Key)) _cik.Add(kv.Key); for (int i = 0; i < _cik.Count; i++) Birak(_var[_cik[i]]);

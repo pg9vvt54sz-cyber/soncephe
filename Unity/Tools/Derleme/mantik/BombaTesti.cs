@@ -61,7 +61,7 @@ static class BombaTesti
     static async Task<bool> Patlat(string hr, string durum, Oyuncu A, Vector3 yon, Kurban[] K, bool sis = false)
     {
         long mi = A.C.Mac.Baslangic.MacNo; if (patlama % 25 == 0) Not($"{hr} {durum}: {patlama}. patlama"); adim = $"{hr} {durum} {patlama}"; await Hazir(A, 7000); foreach (var k in K) k.O.Klip = KLIP[k.Durus];
-        await Task.WhenAll(K.Select(k => k.O.Ayar($"\"hp\":1000,\"zirh\":{Denetim.S(k.Yelek)},\"kor\":-1"))); await A.Ayar("\"esya\":{\"nade\":9,\"sis\":9}"); if (!K.Any(k => k.O == A)) await A.Ayar("\"hp\":1000,\"kor\":-1"); if (!A.C.Mac.Baslangic.Arena) await Denetim.Mac("saat", mi, "\"t\":90,\"en\":300"); await Uyu(260);
+        await Task.WhenAll(K.Select(k => k.O.Ayar($"\"hp\":1000,\"zirh\":{Denetim.S(k.Yelek)},\"kor\":-1"))); await A.Ayar("\"esya\":{\"nade\":9,\"sis\":9}"); if (!K.Any(k => k.O == A)) await A.Ayar("\"hp\":1000,\"kor\":-1"); await Denetim.Mac("saat", mi, "\"t\":90,\"en\":300"); await Uyu(260);
         PatlamaOlayi? pt = null; Vector3? ss = null; Action<PatlamaOlayi> f = x => pt = x; Action<Vector3> g = x => ss = x; A.C.Mac.Patladi += f; A.C.Mac.SisAcildi += g; foreach (var k in K) k.Alinan = 0; var dinle = K.Select(k => { Action<CanOlayi> c = x => { if (x.HasarTuru == "patlama") k.Alinan += x.Hasar; }; k.O.C.Mac.CanDegisti += c; return c; }).ToArray();
         long bas = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(); A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, yon, sis); bool geldi = await Bekle(() => sis ? ss != null : pt != null, 7000); await Uyu(sis ? 1500 : 250);
         A.C.Mac.Patladi -= f; A.C.Mac.SisAcildi -= g; for (int i = 0; i < K.Length; i++) K[i].O.C.Mac.CanDegisti -= dinle[i];
@@ -142,40 +142,50 @@ static class BombaTesti
     /// <summary>Aynı yerde iki kukla: biri yere basar, öteki başlangıç iletisindeki y = 0 ile durur (düzeltilmeden önceki sınama kuklası).</summary>
     static async Task Neden()
     {
-        var A = await Kisi("NedenA"); var B = await Kisi("NedenB"); await OdaMaci("canakkale", "ikili", false, (A, 0), (B, 1)); await Dogdur(A, B); long mi = A.C.Mac.Baslangic.MacNo; D("neden: başlangıç iletisi yükseklik vermez", A.C.Mac.Baslangic.Yerim.y == 0); int altYok = 0, altN = 0, ustYok = 0, ustN = 0, yerYok = 0, yerN = 0;
+        var A = await Kisi("NedenA"); var B = await Kisi("NedenB"); await OdaMaci("canakkale", "ikili", false, (A, 0), (B, 1)); await Dogdur(A, B); long mi = A.C.Mac.Baslangic.MacNo; { var yw = WebKoordinat.Nokta(A.C.Mac.Baslangic.Yerim); var yz = (await Denetim.Mac("yer", mi, $"\"L\":[[{Denetim.S(yw.x)},{Denetim.S(yw.z)}]]"))["y"][0].Sayi(); D("neden: başlangıç yeri yüksekliğiyle gelir", Math.Abs(yz - yw.y) < .1, $"{yw.y:0.00} / zemin {yz:0.00}"); } int altYok = 0, altN = 0, ustYok = 0, ustN = 0, yerYok = 0, yerN = 0;
         for (int i = 0; i < 24; i++)
         {
             JsonDeger y; double h; int den = 0; bool alcak = i % 2 == 0; do { y = await Denetim.Mac("acik", mi, "\"r\":1.5,\"egim\":1.5," + (alcak ? "\"az\":1.8,\"en\":4.8" : "\"az\":6")); h = y["y"].Sayi(); } while (y["yok"].Var && ++den < 20); await A.Koy(y["x"].Sayi(), y["z"].Sayi());
             foreach (bool sifir in new[] { true, false })
             {
                 adim = $"neden {i} {sifir}";
-                if (sifir) A.Yer.y = 0; else await A.YereBas(); await A.Ayar("\"hp\":1000,\"zirh\":0,\"kor\":-1,\"esya\":{\"nade\":3}"); await Uyu(700); float al = 0; Action<CanOlayi> f = x => { if (x.HasarTuru == "patlama") al += x.Hasar; }; A.C.Mac.CanDegisti += f; PatlamaOlayi? pt = null; Action<PatlamaOlayi> g = x => pt = x; A.C.Mac.Patladi += g; int dz = A.Duz;
-                A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, Vector3.down, false); await Bekle(() => pt != null, 6000); await Uyu(250); A.C.Mac.CanDegisti -= f; A.C.Mac.Patladi -= g; patlama++; var s = await A.Sunucuda(); if (!sifir) { yerN++; if (al < 100) yerYok++; } else if (alcak) { altN++; if (al == 0) altYok++; } else { ustN++; if (al == 0) ustYok++; }
+                if (sifir) A.Yer.y = 0; else await A.Koy(y["x"].Sayi(), y["z"].Sayi()); // (y = 0'dan 4,2 m'den fazla yükselme sunucuda kabul edilmez: doğrudan yerine konur)
+                await A.Ayar("\"hp\":1000,\"zirh\":0,\"kor\":-1,\"esya\":{\"nade\":3}"); await Uyu(700); float al = 0; Action<CanOlayi> f = x => { if (x.HasarTuru == "patlama") al += x.Hasar; }; A.C.Mac.CanDegisti += f; PatlamaOlayi? pt = null; Action<PatlamaOlayi> g = x => { if (Yatay2(x.Konum, A.Yer) < 6) pt = x; }; A.C.Mac.Patladi += g; int dz = A.Duz; long bas = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, Vector3.down, false); await Bekle(() => pt != null, 6000); await Uyu(250); A.C.Mac.CanDegisti -= f; A.C.Mac.Patladi -= g; patlama++; var s = await A.Sunucuda(); if (!sifir)
+                {
+                    // Yamaçta bomba sekip tepenin ardına gidebilir: beklenen hasar patladığı yere göre bağımsız hesaplanır (arazi ve kutu görüşü dahil)
+                    yerN++; var iz = await Denetim.Iste("iz", $"{{\"iz\":\"patla\",\"mi\":{mi},\"bas\":{bas}}}"); bool bulundu = false; foreach (var q in iz["L"]) if (q["by"].Tam() == A.C.Mac.Ben && !bulundu) { bulundu = true; var w = WebKoordinat.Nokta(A.Yer); double px = q["x"].Sayi(), py = q["y"].Sayi(), pz = q["z"].Sayi(); var b = await Hesap(mi, px, py, pz, w.x, w.y, w.z, 0, 0); if (Math.Abs(b.Can - al) > 1.2) yerYok++; if (al < 100) Not($"yamaç: zemin {h:0.00}, bomba ({px - w.x:0.0} {py - w.y:0.0} {pz - w.z:0.0}) m öteye sekti, beklenen {b.Can:0.0}, alınan {al:0.0}"); }
+                    if (!bulundu) yerYok++;
+                } else if (alcak) { altN++; if (al == 0) altYok++; } else { ustN++; if (al == 0) ustYok++; }
                 if (i < 4) Not($"neden: zemin {h:0.00} m, kukla {(sifir ? "y=0" : "yerde")}: sunucuda y {s["y"].Sayi():0.00}, hasar {al:0.0}");
             }
         }
-        D("neden: y = 0 kukla, zemin 1,8-4,8 m: hasar YOK (eski sınamanın arızası yeniden üretildi)", altYok == altN, $"{altYok}/{altN}"); D("neden: y = 0 kukla, zemin > 5 m: sunucu yerini düzeltir, hasar var", ustYok == 0, $"hasarsız {ustYok}/{ustN}"); D("neden: yere basan kukla her yerde hasar alır", yerYok == 0, $"hasarsız {yerYok}/{yerN}"); await Bitir(A, B);
+        D("neden: y = 0 kukla, zemin 1,8-4,8 m: hasar YOK (eski sınamanın arızası yeniden üretildi)", altYok == altN, $"{altYok}/{altN}"); D("neden: y = 0 kukla, zemin > 5 m: sunucu yerini düzeltir, hasar var", ustYok == 0, $"hasarsız {ustYok}/{ustN}"); D("neden: yere basan kukla hesaplanan hasarı alır", yerYok == 0, $"{yerN - yerYok}/{yerN}"); await Bitir(A, B);
     }
 
     // ---------------------------------------------------------------- eski senaryo, arka arkaya
     /// <summary>AgTesti'nin Çanakkale bölümündeki akış: eşleşmeyle maç (50 bot), arkadaş uzaklaşır, bomba ayağın dibinde patlar, arkadaş kaldırır. AG_YUK: işlemciyi meşgul eden iş parçacığı.</summary>
+    static float Yatay2(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
     static async Task Eski()
     {
         int N = int.TryParse(Environment.GetEnvironmentVariable("AG_ESKI"), out int n) ? n : 12, yuk = int.TryParse(Environment.GetEnvironmentVariable("AG_YUK"), out int yy) ? yy : 2; bool eskiKukla = Environment.GetEnvironmentVariable("AG_ESKI_KUKLA") == "1", dur = false; for (int i = 0; i < yuk; i++) new System.Threading.Thread(() => { double v = 0; while (!dur) v += Math.Sqrt(v + 1); }) { IsBackground = true, Priority = System.Threading.ThreadPriority.BelowNormal }.Start();
-        int P = int.TryParse(Environment.GetEnvironmentVariable("AG_CIFT"), out int cf) ? cf : 3; int say = 0, iyi = 0; async Task Cift(int no)
+        int P = int.TryParse(Environment.GetEnvironmentVariable("AG_CIFT"), out int cf) ? cf : 3; int say = 0, iyi = 0, kotu = 0, kesik = 0; async Task Cift(int no)
         {
             var A = await Kisi("Eski" + no + "A"); var B = await Kisi("Eski" + no + "B"); await Takim(A, B, "canakkale", "manga");
-            while (say < N)
+            while (iyi + kotu < N && say < N * 3) // botun kestiği koşu sayılmaz, yerine yenisi yapılır
             {
                 int k = ++say; B.C.Lobi.Hazir = true; await Uyu(400); MacBaslangic bB = null; Action<MacBaslangic> f = b => bB = b; B.C.Mac.Basladi += f; try { await A.C.Eslesme.Ara(true); } catch (AgHata h) { Not($"eski {k}: eşleşme {h.Kod}"); say--; await Uyu(1500); continue; } await Bekle(() => bB != null); B.C.Mac.Basladi -= f; long mi = A.C.Mac.Baslangic.MacNo; A.Can.Can = B.Can.Can = 100;
-                if (eskiKukla) { foreach (var o in new[] { A, B }) { o.C.Mac.SahneHazir(); o.Hareketli = true; } await Uyu(300); } else await Dogdur(A, B); await Uyu(800); BayilmaOlayi? by = null; Action<BayilmaOlayi> bf = x => { if (x.Kisi == A.C.Mac.Ben) by = x; }; A.C.Mac.Bayildi += bf; int olA = A.Olum, olB = B.Olum;
+                if (eskiKukla) { foreach (var o in new[] { A, B }) { o.Yer.y = 0; o.C.Mac.SahneHazir(); o.Hareketli = true; } await Uyu(300); } else await Dogdur(A, B); await Uyu(800); BayilmaOlayi? by = null; Action<BayilmaOlayi> bf = x => { if (x.Kisi == A.C.Mac.Ben) by = x; }; A.C.Mac.Bayildi += bf; int olA = A.Olum, olB = B.Olum; string olum = ""; long mno = mi; Action<OlumOlayi> of = x => { if (A.C.Mac.Baslangic != null && A.C.Mac.Baslangic.MacNo == mno && (x.Kisi == A.C.Mac.Ben || x.Kisi == B.C.Mac.Ben)) olum += $" [{(x.Kisi == A.C.Mac.Ben ? "atan" : "kaldıran")} öldü: tür {x.Tur}, öldüren {(x.Olduren == A.C.Mac.Ben ? "kendisi" : x.Olduren == B.C.Mac.Ben ? "arkadaşı" : x.Olduren < 0 ? "yok" : "bot " + x.Olduren)}]"; }; A.C.Mac.Oldu += of;
                 for (int i = 0; i < 8 && (B.Yer - A.Yer).magnitude < 11; i++) { float ac = i * Mathf.PI / 4; if (eskiKukla) { var h = B.Yer + new Vector3(Mathf.Sin(ac), 0, Mathf.Cos(ac)) * 13; double t = AgSaat.Ms; while ((h - B.Yer).magnitude > .1f && AgSaat.Ms < t + 4000) { B.Yer = Vector3.MoveTowards(B.Yer, h, .05f); await Uyu(8); } } else await B.Yuru(B.Yer + new Vector3(Mathf.Sin(ac), 0, Mathf.Cos(ac)) * 13); }
                 var s0 = await A.Sunucuda(); bool bot = by != null || A.Olum > olA; PatlamaOlayi? pt = null; Action<PatlamaOlayi> pf = x => { if ((x.Konum - A.Yer).magnitude < 6) pt = x; }; A.C.Mac.Patladi += pf; for (int i = 0; i < 2 && by == null; i++) { pt = null; A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, Vector3.down, false); await Bekle(() => pt != null, 6000); patlama++; await Uyu(400); }
                 A.C.Mac.Patladi -= pf; A.C.Mac.Bayildi -= bf; var z = await Denetim.Mac("yer", mi, $"\"L\":[[{Denetim.S(s0["x"].Sayi())},{Denetim.S(s0["z"].Sayi())}]]"); double zm = z["y"][0].Sayi(); bool ok = by != null && by.Value.Vuran == A.C.Mac.Ben; string ek = $"zemin {zm:0.00}, sunucuda y {s0["y"].Sayi():0.00}, can {A.Can.Can}, bayılma {by != null}{(bot ? ", bot vurdu" : "")}";
-                if (ok) { KaldirmaOlayi? kd = null; Action<KaldirmaOlayi> kf = x => kd = x; A.C.Mac.Kaldirildi += kf; A.Hareketli = false; await B.Yuru(A.Yer + Vector3.right * 1.5f); await Uyu(300); B.C.Mac.KaldirmayaBasla(A.C.Mac.Ben); bool kk = await Bekle(() => kd != null, 8000); A.C.Mac.Kaldirildi -= kf; await Uyu(400); float c1 = A.Can.Can; A.C.Mac.Iyiles("bandaj"); bool iy = await Bekle(() => A.Can.Can > c1, 3000); ek += $", kaldırma {kk}, iyileşme {c1} → {A.Can.Can}"; if (!kk && B.Olum == olB && !B.Can.Yarali) ok = false; }
-                if (ok) iyi++; D($"eski senaryo {k}", ok || eskiKukla || bot && by != null, ek); await Bitir(A, B); await Bekle(() => !A.C.Lobi.Macta && !B.C.Lobi.Macta);
+                if (ok) { KaldirmaOlayi? kd = null; Action<KaldirmaOlayi> kf = x => { if (x.Kisi == A.C.Mac.Ben) kd = x; }; A.C.Mac.Kaldirildi += kf; A.Hareketli = false; await B.Yanina(A); var sa = await A.Sunucuda(); var sb = await B.Sunucuda(); ek += $", kaldıran {Math.Sqrt(Math.Pow(sa["x"].Sayi() - sb["x"].Sayi(), 2) + Math.Pow(sa["z"].Sayi() - sb["z"].Sayi(), 2)):0.0} m ötede (yerde {sb["dn"].Tam()})"; bool? ks = null; Action<bool, int> ksf = (o, _) => ks = o; B.C.Mac.KaldirmaSonucu += ksf; B.C.Mac.KaldirmayaBasla(A.C.Mac.Ben); bool kk = await Bekle(() => kd != null, 8000); A.C.Mac.Kaldirildi -= kf; B.C.Mac.KaldirmaSonucu -= ksf; await Uyu(400); float c1 = A.Can.Can; A.C.Mac.Iyiles("bandaj"); bool iy = await Bekle(() => A.Can.Can > c1, 3000); var s1 = await A.Sunucuda(); ek += $", kaldırma {kk} (yanıt {ks}), iyileşme {c1} → {A.Can.Can} (sunucu: sağ {s1["al"].Tam()}, yerde {s1["dn"].Tam()}, can {s1["hp"].Sayi():0}; ölüm {A.Olum - olA})"; var s2 = await B.Sunucuda(); ok = kk && iy; if (!ok) bot |= A.Olum > olA || B.Olum > olB || s2["dn"].Tam() == 1 || s2["al"].Tam() == 0; }
+                // Yalnız bütün akış (bomba, kaldırma, iyileşme) tamamsa geçer. Botun öldürdüğü ya da düşürdüğü koşu "kesildi" sayılır, geçti sayılmaz.
+                A.C.Mac.Oldu -= of; ek += olum;
+                if (ok) { iyi++; D($"eski senaryo {k}", true, ek); } else if (bot && !eskiKukla) { kesik++; Not($"eski senaryo {k} KESİLDİ (bot): {ek}"); } else { kotu++; if (eskiKukla) Not($"eski senaryo {k} hatalı: {ek}"); else D($"eski senaryo {k}", false, ek); }
+                await Bitir(A, B); await Bekle(() => !A.C.Lobi.Macta && !B.C.Lobi.Macta);
             }
         }
-        await Task.WhenAll(Enumerable.Range(0, P).Select(Cift)); dur = true; D("eski senaryo toplam", eskiKukla || iyi >= N - 1, $"{iyi}/{say}{(eskiKukla ? " (düzeltilmemiş kuklayla)" : "")}, yük {yuk} iş parçacığı");
+        await Task.WhenAll(Enumerable.Range(0, P).Select(Cift)); dur = true; D("eski senaryo toplam", eskiKukla || kotu == 0 && iyi >= N, $"tam {iyi}, hatalı {kotu}, bot kesti {kesik} / {say} koşu{(eskiKukla ? " (düzeltilmemiş kuklayla)" : "")}, yük {yuk} iş parçacığı");
     }
 }

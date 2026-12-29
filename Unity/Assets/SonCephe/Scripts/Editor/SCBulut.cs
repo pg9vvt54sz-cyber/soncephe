@@ -95,6 +95,7 @@ namespace SonCephe.EditorTools
         static string KurulumNedeni(string imza)
         {
             if (!File.Exists(SCPhase6Integration.LobbyScene) || !File.Exists(SCPaths.TestScene)) return "sahneler yok, sıfırdan kuruluyor";
+            if (OyunSahneKurulumu.Eksik) return "oyun sahneleri yok, sıfırdan kuruluyor";
             if (!File.Exists(ImzaYolu)) return "önceki kurulumun kaydı yok, baştan kuruluyor";
             return File.ReadAllText(ImzaYolu).Trim() == imza ? null : "kaynak dosyalar değişmiş, üretilmiş dosyalar yenileniyor";
         }
@@ -151,13 +152,8 @@ namespace SonCephe.EditorTools
             AssetDatabase.SaveAssets();
         }
 
-        /// <summary>Lobi ilk, test sahnesi ikinci; dosyası olmayan kayıtlar çıkarılır.</summary>
-        static void SahneListesi()
-        {
-            var yollar = new List<string> { SCPhase6Integration.LobbyScene, SCPaths.TestScene };
-            foreach (var s in EditorBuildSettings.scenes) if (s.enabled && !yollar.Contains(s.path)) yollar.Add(s.path);
-            EditorBuildSettings.scenes = yollar.Where(File.Exists).Select(y => new EditorBuildSettingsScene(y, true)).ToArray();
-        }
+        /// <summary>Sıra ve hangi sahnelerin gireceği SCOyunAyar.YeniAkis'e bağlıdır.</summary>
+        static void SahneListesi() => OyunSahneKurulumu.Listele();
 
         static void YapiNumarasi()
         {
@@ -177,13 +173,13 @@ namespace SonCephe.EditorTools
         public void OnPreprocessBuild(BuildReport report)
         {
             if (!Application.isBatchMode) return;
-            if (!File.Exists(SCPhase6Integration.LobbyScene) || !File.Exists(SCPaths.TestScene))
+            if (!File.Exists(SCPhase6Integration.LobbyScene) || !File.Exists(SCPaths.TestScene) || OyunSahneKurulumu.Eksik)
                 throw new BuildFailedException("[SonCephe] Sahneler üretilmemiş. Unity Build Automation'da Pre-export method alanına SonCephe.EditorTools.SCBulut.OnExport yazın.");
             if (!SCBulut.Hazir)
                 throw new BuildFailedException("[SonCephe] Proje hazırlığı denetimden geçmedi; ayrıntı " + SCBulut.RaporYolu + " dosyasında ve günlükteki \"Bulut hazırlığı\" bölümünde.");
             var ilk = EditorBuildSettings.scenes.FirstOrDefault(s => s.enabled);
-            if (ilk == null || ilk.path != SCPhase6Integration.LobbyScene)
-                throw new BuildFailedException("[SonCephe] Derleme listesinin ilk sahnesi Lobi değil: " + (ilk != null ? ilk.path : "liste boş"));
+            if (ilk == null || ilk.path != OyunSahneKurulumu.IlkSahne)
+                throw new BuildFailedException("[SonCephe] Derleme listesinin ilk sahnesi " + OyunSahneKurulumu.IlkSahne + " değil: " + (ilk != null ? ilk.path : "liste boş"));
         }
     }
 }

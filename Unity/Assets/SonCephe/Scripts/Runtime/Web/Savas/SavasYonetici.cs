@@ -154,7 +154,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Yakın patlama: kamera sarsılır, görüntü bulanır.</summary>
         public void PatlamaEtkisi(Vector3 y) { if (oyuncu.kamera != null) oyuncu.kamera.Patlama(y); if (oyuncuSavas.sag) oyuncuSavas.bulanik.Patlama(Vector3.Distance(y, oyuncu.transform.position), KareHizi); }
         void SisAcildi(Vector3 y) => SisYonetici.Ekle(y);
-        void PatlamaHasari(Vector3 y, float r, float en, bool benim)
+        internal void PatlamaHasari(Vector3 y, float r, float en, bool benim)
         {
             bool vurdu = false; var L = SavasHedefi.Hepsi; for (int i = 0; i < L.Count; i++) { var h = L[i]; if (!h.yasiyor) continue; float d = Vector3.Distance(h.konum + Vector3.up * .8f, y); double n = HasarHesabi.Patlama(d, r, en); if (n <= 0 || !SavasDunyasi.Gorur(y + Vector3.up * .6f, h.Gogus)) continue; if (h.ben) oyuncuSavas.HasarAl((float)n, "patlama", y); else { YerelHasar(h, (float)n, "patlama", false, null, Vector3.Distance(h.konum, oyuncu.transform.position)); vurdu = true; } } if (vurdu && benim) oyuncuSavas.Isaret(false, false);
         }
@@ -176,7 +176,7 @@ namespace SonCephe.Web.Savas
         }
         void ArenadaDogdum(Ag.ArenaDogusu o)
         {
-            if (!o.Sag) { oyuncuSavas.sag = false; oyuncuSavas.can = 0; return; } oyuncuSavas.Dirilt(); ArenaDonat(o.Uzun, o.Uzun2, o.Bomba, o.Sis); oyuncu.Isinlan(o.Konum, o.Yon); yer.Temizle(); SisYonetici.Temizle(); dusen.Temizle();
+            if (!o.Sag) { oyuncuSavas.sag = false; oyuncuSavas.can = 0; return; } oyuncuSavas.Dirilt(); ArenaDonat(o.Uzun, o.Uzun2, o.Bomba, o.Sis); oyuncu.Isinlan(o.Konum, o.Yon); if (mac.Baslangic.Harita == "ambar" && mac.Arena.Faz == "oyna") return; /* arenaui.js dogur: Ambar'da el sürerken yer temizlenmez */ yer.Temizle(); SisYonetici.Temizle(); dusen.Temizle();
         }
         void ArenaDegisti(Ag.ArenaFazi o) => donmus = o.Faz == "don" || o.Faz == "ara" || o.Faz == "son";
         void ArenaSilahSecimi(Ag.ArenaSilahi o) { if (!o.Oldu || !oyuncuSavas.sag) return; ArenaDonat(o.Uzun, oyuncuSavas.canta.Yuva[1], o.Bomba, o.Sis); }
@@ -200,7 +200,7 @@ namespace SonCephe.Web.Savas
         internal void CantaDegisti() => _cantaKirli = true;
         internal void GiyimYaz()
         {
-            var c = oyuncuSavas.canta; int cs = c.CantaSeviye; bool ayi = CantaTuru == "ayi", fir = CantaTuru == "firavun"; durum.cantaGorunum = cs < 2 ? "" : ayi ? cs == 2 ? "ayi1" : "ayi3" : fir ? cs == 2 ? "firavun1" : "firavun3" : cs == 2 ? "kucuk_siyah" : "buyuk_col"; if (GiyimDegisti != null) GiyimDegisti(c.KaskDayanim > 0 ? c.KaskSeviye : 0, c.YelekSeviye, cs, c.Kamuflaj);
+            var c = oyuncuSavas.canta; int cs = c.CantaSeviye; bool ayi = CantaTuru == "ayi", fir = CantaTuru == "firavun"; durum.cantaGorunum = cs < 2 ? "" : ayi ? cs == 2 ? "ayi1" : "ayi3" : fir ? cs == 2 ? "firavun1" : "firavun3" : cs == 2 ? "kucuk_siyah" : "buyuk_col"; durum.kamuflaj = c.Kamuflaj; if (GiyimDegisti != null) GiyimDegisti(c.KaskDayanim > 0 ? c.KaskSeviye : 0, c.YelekSeviye, cs, c.Kamuflaj);
         }
         /// <summary>Karakterin çanta görünümü: "ayi", "firavun" ya da boş; bulunan çantanın deseni buna göre seçilir.</summary>
         public string CantaTuru = "";

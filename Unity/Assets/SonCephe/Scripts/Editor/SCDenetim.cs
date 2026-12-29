@@ -101,7 +101,7 @@ namespace SonCephe.EditorTools
             const string BS = PS + "/EditorBuildSettings.asset";
             var sahneler = EditorBuildSettings.scenes.Where(s => s.enabled).ToArray();
             if (sahneler.Length < 2) r.S(BS, null, "derleme listesinde " + sahneler.Length + " sahne var, en az 2 olmalı");
-            if (sahneler.Length > 0 && sahneler[0].path != SCPhase6Integration.LobbyScene) r.S(BS, sahneler[0].path, "ilk sahne Lobi değil");
+            if (sahneler.Length > 0 && sahneler[0].path != OyunSahneKurulumu.IlkSahne) r.S(BS, sahneler[0].path, "ilk sahne " + OyunSahneKurulumu.IlkSahne + " değil");
             foreach (var s in sahneler) if (!File.Exists(s.path)) r.S(BS, s.path, "listedeki sahne dosyası yok");
         }
 
@@ -350,7 +350,7 @@ namespace SonCephe.EditorTools
                     if (l.erkek == null) r.S(y, l.name, "LobbyController.erkek bağlı değil");
                     if (l.askim == null) r.S(y, l.name, "LobbyController.askim bağlı değil");
                     if (l.stage == null) r.S(y, l.name, "LobbyController.stage bağlı değil");
-                    if (!EditorBuildSettings.scenes.Any(s => s.enabled && Path.GetFileNameWithoutExtension(s.path) == l.testScene)) r.S(y, l.name, "lobinin açacağı test sahnesi derleme listesinde yok: " + l.testScene);
+                    if (!Web.Oyun.SCOyunAyar.YeniAkis && !EditorBuildSettings.scenes.Any(s => s.enabled && Path.GetFileNameWithoutExtension(s.path) == l.testScene)) r.S(y, l.name, "lobinin açacağı test sahnesi derleme listesinde yok: " + l.testScene);
                 }
             }
             if (Sahne(r, SCPaths.TestScene))

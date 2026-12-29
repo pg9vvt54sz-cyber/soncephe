@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SonCephe.Web.Hareket;
 using SonCephe.Web.Harita;
+using SonCephe.Web.Surus;
 
 namespace SonCephe.Web.Oyun
 {
@@ -9,7 +10,7 @@ namespace SonCephe.Web.Oyun
     /// Haritanın çarpışmasını (HaritaCarpisma: sunucunun kullandığı kutu, döşeme, arazi, siper verisi) hareketin, kameranın ve sürüşün sorduğu biçime çevirir. Motor bağımsızdır; web koordinatında çalışır.
     /// Kurallar web/game.js groundAt, boxTopAt, collide, ustEngel, suDerin, merdivenAlti ve web/merdiven56.js ile aynıdır. z &gt; 5000 bekleme alanıdır (BEK_Z), orada <see cref="bekleme"/> yanıtlar.
     /// </summary>
-    public class HaritaCarpismaKoprusu : IHareketDunyasi, IKameraDunyasi
+    public class HaritaCarpismaKoprusu : IHareketDunyasi, IKameraDunyasi, IAracDunyasi, IEngelDunyasi
     {
         public const double BekZ = 5000;
         public readonly HaritaCarpisma C; readonly HashSet<int> _k = new HashSet<int>(), _f = new HashSet<int>(); readonly List<HaritaCarpisma.EkKutu> _e = new List<HaritaCarpisma.EkKutu>(); readonly byte[] _yok;
@@ -19,6 +20,8 @@ namespace SonCephe.Web.Oyun
         public event Action SinirdaDurdu;
         /// <summary>Haritanın kendi kenarından sonra uygulanan ek engel (araçlar, havan, obüs; AracYonetici).</summary>
         public Action<Nokta, Nokta, double> kenarEk;
+        /// <summary>Karargâhın kalkanı (Çanakkale); yoksa null.</summary>
+        public KalkanHesabi kalkan;
 
         public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; }
 
@@ -30,8 +33,24 @@ namespace SonCephe.Web.Oyun
         public void Carp(Nokta p, double r, double y, double boy)
         {
             if (Bek(p.z)) { if (bekleme != null) bekleme.Carp(p, r, y, boy); return; }
-            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, boy > 0 ? boy : 1.6); if (C.Buyuk && C.Arazi.SinirIcine(ref x, ref z) && SinirdaDurdu != null) SinirdaDurdu(); p.x = x; p.z = z;
+            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, boy > 0 ? boy : 1.6); if (C.Buyuk && C.Arazi.SinirIcine(ref x, ref z) && SinirdaDurdu != null) SinirdaDurdu(); p.x = x; p.z = z; if (kalkan != null) kalkan.It(p, r, y, true);
         }
+        /// <summary>Araç siper duvarına takılmaz; ağır olanı dikenli teli ezer (buyuk.js siperIt).</summary>
+        public void AracCarp(Nokta p, double r, double y, bool agir)
+        {
+            if (Bek(p.z)) { if (bekleme != null) bekleme.Carp(p, r, y, 0); return; }
+            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, 1.6, false, agir ? 2 : 1); if (C.Buyuk) C.Arazi.SinirIcine(ref x, ref z); p.x = x; p.z = z; if (kalkan != null) kalkan.It(p, r, y, false);
+        }
+
+        // ---- siper duvarı, dikenli tel ve demir engel (buyuk.js siperTirman; siper52.js tirman, engelTir)
+        SiperSorgu.BosMu _bos; bool AyaktaBos(double x, double y, double z, double r) { _q.x = x; _q.y = y; _q.z = z; Carp(_q, r, y, 0); double a = _q.x - x, b = _q.z - z; return a * a + b * b < .0009; }
+        public Engel EkEngel(Nokta p, double yaw, double r, double hiz, out bool yok)
+        {
+            yok = false; if (Bek(p.z) || !C.Buyuk || C.Arazi.Siper == null) return null; var S = C.Arazi.Siper; if (_bos == null) _bos = AyaktaBos; var t = S.Tirman(p.x, p.y, p.z, yaw, r, _bos, false, out yok); if (yok) return null; if (t != null && t.Merdivenle) { yok = true; return null; }
+            if (t == null) t = S.EngelTir(p.x, p.y, p.z, yaw, r, hiz, _bos); if (t == null) return null;
+            var o = new Engel { tip = t.Tel ? EngelTipi.Atla : EngelTipi.Tirman, h = t.H, s = t.Ust, g = t.G, yaw = t.Yaw, uc = t.Tel ? t.Uc : double.NaN, dus = t.UzunDusus, d0 = t.D[0], d1 = t.D[1], d2 = t.D[2] }; Yaz(o.P0, t.P, 0); Yaz(o.P1, t.P, 3); Yaz(o.P2, t.P, 6); Yaz(o.P3, t.P, 9); return o;
+        }
+        static void Yaz(Nokta n, double[] P, int i) { n.x = P[i]; n.y = P[i + 1]; n.z = P[i + 2]; }
         double KatY(int i, double x, double z)
         {
             int j = i * 6, e = C.Eksen[i] & 3; var K = C.Kat; return e == 0 ? K[j + 4] : K[j + 4] + (K[j + 5] - K[j + 4]) * HM.Kis(e == 1 ? (x - K[j]) / (K[j + 1] - K[j]) : (z - K[j + 2]) / (K[j + 3] - K[j + 2]), 0, 1);
@@ -81,7 +100,7 @@ namespace SonCephe.Web.Oyun
         }
 
         // ---- kamera ve araç ışını
-        double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Bek(o.z) ? beklemeKamera != null ? beklemeKamera.Isin(o, dx, dy, dz, en) : dy < 0 ? Math.Min(en, o.y / -dy) : en : C.Isin(o.x, o.y, o.z, dx, dy, dz, en);
+        double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Bek(o.z) ? beklemeKamera != null ? beklemeKamera.Isin(o, dx, dy, dz, en) : dy < 0 ? Math.Min(en, o.y / -dy) : en : kalkan != null ? kalkan.Isin(o.x, o.y, o.z, dx, dy, dz, C.Isin(o.x, o.y, o.z, dx, dy, dz, en)) : C.Isin(o.x, o.y, o.z, dx, dy, dz, en);
         double IKameraDunyasi.Kat(Nokta a, Nokta b)
         {
             if (Bek(a.z)) return beklemeKamera != null ? beklemeKamera.Kat(a, b) : 1; double x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.Sqrt(x * x + y * y + z * z); if (l < .01) return 1; double t = C.Isin(a.x, a.y, a.z, x / l, y / l, z / l, l + .2); if (t >= l + .2) return 1; return HM.Kis((t - .2) / l, 0, 1);

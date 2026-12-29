@@ -86,8 +86,13 @@ namespace SonCephe.Web.Ag
         public double[] Yol = Array.Empty<double>();
         /// <summary>Uçağın görünümü (kartın sahibi en çok ödül alan oyuncu); yoksa null.</summary>
         public Dictionary<string, object> UcakKarti;
+        /// <summary>Uçağın boyası (web/ucakui.js UCAK_DESEN sırası), herkeste aynı; bilinmiyorsa -1.</summary>
+        public int Boya = -1;
+        /// <summary>Boyanın iletideki alanları {ds}. İletinin belgesi iş bitince havuza döndüğü için ayrı belgedir.</summary>
         internal JsonDeger Ham;
-        public const double AtlamaSn = 6, UcusHizi = 58, Irtifa = 1500; // web/giris.js ATLA, HIZ, IRTIFA
+        public const double AtlamaSn = 6, Irtifa = 1500; // web/giris.js ATLA, IRTIFA
+        /// <summary>Uçağın hızı (m/sn) haritaya göredir (web/haritalar.js ucak, sunucu/buyukharita.js hiz): Karayel Adası 92, ötekiler 58.</summary>
+        public double UcusHizi = 58;
 
         /// <param name="sn">Uçağa binildiğinden beri geçen saniye.</param>
         public Vector3 UcakYeri(double sn)
@@ -455,7 +460,7 @@ namespace SonCephe.Web.Ag
         /// <summary>Uçaksız harita: herkes yerde doğar.</summary>
         public bool YerdeDogma;
         public MacGiris Giris = new MacGiris();
-        /// <summary>Haritadaki kendi yerimiz. Sunucu yalnız x ve z yollar, y burada hep 0'dır: yüksekliği çağıran zeminden bulmalıdır. 0 bırakılırsa oyuncu yamaçta yerin altında sayılır ve bomba ona işlemez.</summary>
+        /// <summary>Haritadaki kendi yerimiz. Yerde doğulan haritalarda (Çanakkale) ve dönüşte yükseklik de doğrudur; uçaklı haritada y = 0'dır, giriş <see cref="Giris"/> ile yapılır.</summary>
         public Vector3 Yerim;
         public MacDegisen Kapilar, Camlar;
         public List<MacKisi> Kisiler = new List<MacKisi>();
@@ -491,11 +496,12 @@ namespace SonCephe.Web.Ag
                 MacNo = mi, Harita = m["hr"].Metin(), Mod = m["mod"].Metin(), Faz = m["faz"].Metin(), TakimBoyu = m["boy"].Tam(4), Ben = m["ben"].Tam(), Takim = m["tk"].Tam(), TakimNo = m["no"].Tam(1), Tohum = unchecked((uint)m["tohum"].Uzun()),
                 BeklemeSn = m["bek"].Sayi(40), Baslangic = m["t0"].Sayi(), SunucuSaati = m["sn"].Sayi(), YerdeDogma = m["yd"].Evet, Yerim = MacCevir.Yer(m["yer"][0].Sayi(), 0, m["yer"][1].Sayi()),
                 Kapilar = MacDegisen.Coz(m["kp"]), Camlar = MacDegisen.Coz(m["cm"]), Izlenen = m["sey"].Metin(null),
-                Giris = new MacGiris { BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object> }
+                Giris = new MacGiris { UcusHizi = m["hr"].Esit("ada") ? 92 : 58, BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object>, Boya = go["ds"].Tam(-1), Ham = JsonBelge.Coz("{\"ds\":" + go["ds"].Tam(-1) + "}").Kok }
             };
             foreach (var k in m["kisi"]) o.Kisiler.Add(MacKisi.Coz(k));
             if (m["arac"].Var) o.Savas = SavasBilgisi.Coz(m);
             o.Donus = DonusCoz(m, mi);
+            if (o.Donus != null) o.Yerim = o.Donus.Konum; // 'yer' alanında yükseklik yoktur; 'konum' tamdır. y = 0 kalırsa oyuncu yamacın altında sayılır, bomba ona işlemez
             return o;
         }
     }

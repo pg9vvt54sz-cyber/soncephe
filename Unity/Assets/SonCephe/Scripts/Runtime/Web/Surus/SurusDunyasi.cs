@@ -4,6 +4,9 @@ using SonCephe.Web.Hareket;
 
 namespace SonCephe.Web.Surus
 {
+    /// <summary>Haritanın aracı yayadan ayrı iten engelleri varsa (siper, dikenli tel) dünya bunu da uygular.</summary>
+    public interface IAracDunyasi { void AracCarp(Nokta p, double r, double y, bool agir); }
+
     /// <summary>
     /// Sürüşün dünyası: hareket kolunun IHareketDunyasi'si (FizikDunyasi ya da haritanın çarpışması), kamera ışını ve öteki araçların gövde kutuları (game.js collide).
     /// Haritaya özel bilgiler (küçük taşlar, sınır, kıyı) temsilcilerle bağlanır; bağlanmazsa yalnız çarpıştırıcılar geçerlidir.
@@ -18,7 +21,7 @@ namespace SonCephe.Web.Surus
         public SurusDunyasi(IHareketDunyasi d, IKameraDunyasi k, List<AracDurum> a) { dunya = d; kamera = k; araclar = a; }
         public double Zemin(double x, double z, double y) => dunya.Zemin(x, z, y);
         public double KutuUstu(double x, double z, double y) => kutuUstu != null ? kutuUstu(x, z, y) : -99; // çarpıştırıcılı dünyada Zemin kutuları da görür
-        public void Carp(Nokta p, double r, double y, AracDurum haric) { AraclardanCik(araclar, p, r, y, haric); dunya.Carp(p, r, y, 0); }
+        public void Carp(Nokta p, double r, double y, AracDurum haric) { AraclardanCik(araclar, p, r, y, haric); if (haric != null && dunya is IAracDunyasi a) a.AracCarp(p, r, y, haric.Agir); else dunya.Carp(p, r, y, 0); }
         public void Taslar(double x, double z, double r, List<SurusTasi> L) { if (taslar != null) taslar(x, z, r, L); }
         public double Isin(double ox, double oy, double oz, double dx, double dy, double dz, double en) { _o.x = ox; _o.y = oy; _o.z = oz; return kamera.Isin(_o, dx, dy, dz, en); }
         public double Derin(double x, double z) => dunya.Derin(x, z);

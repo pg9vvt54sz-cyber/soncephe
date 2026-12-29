@@ -50,7 +50,7 @@ def dene(x):
     if hata: return f, ad, k, [hata]
     h = tempfile.NamedTemporaryFile('w', suffix='.hlsl', dir=IS, delete=False); h.write(re.sub(r'#pragma\s+(?!once)[^\n]*', '', kod.replace('#include_with_pragmas', '#include'))); h.close(); o = []
     for e, p, a in ((giris[0], 'vs_6_2', 'VERTEX'), (giris[1], 'ps_6_2', 'FRAGMENT')):
-        c = [DXC, '-T', p, '-E', e, h.name, '-I', IS, '-HV', '2018', '-Zpc', '-Wno-conversion', '-Wno-parentheses-equality', '-no-warnings', '-Fo', os.devnull] + [y for d in TEMEL + [f'SHADER_STAGE_{a}=1'] + [q + '=1' for q in k] for y in ('-D', d)]
+        c = [DXC, '-T', p, '-E', e, h.name, '-I', IS, '-I', os.path.dirname(os.path.abspath(f)), '-HV', '2018', '-Zpc', '-Wno-conversion', '-Wno-parentheses-equality', '-no-warnings', '-Fo', os.devnull] + [y for d in TEMEL + [f'SHADER_STAGE_{a}=1'] + [q + '=1' for q in k] for y in ('-D', d)]
         r = subprocess.run(c, capture_output=True, text=True)
         if r.returncode: o += [l for l in r.stderr.replace(IS + '/', '').splitlines() if 'error' in l][:4]
     return f, ad, k, o
