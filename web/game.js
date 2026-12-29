@@ -2282,7 +2282,7 @@ function netTick(dt) { if ((!NET.sqRoom && !MC.acik) || !player) return; NET.tic
   for (const [k, o] of NET.mates) if (!seen.has(k)) { scene.remove(o.rig.root); NET.mates.delete(k); }
   mateRows(); }
 const an0 = a => ANIM_ID[clamp(a | 0, 0, ANIM_ID.length - 1)];
-function arkadasParasut(o, m, dt) { if (m.g.par && m.g.al) { if (!o.par) { o.par = new Parasut('haki'); o.rig.root.add(o.par.kok); o.par.acil(); } } else if (o.par && o.par.durum !== 'kapaniyor' && o.par.durum !== 'kapali') o.par.kapan(); if (o.par && !o.par.guncelle(dt)) { o.par.sil(); o.par = null; } }
+function arkadasParasut(o, m, dt) { if (m.g.par && m.g.al) { if (!o.par) { o.par = new Parasut(o.rig.eq?.parasut || 'haki'); o.rig.root.add(o.par.kok); o.par.acil(); } } else if (o.par && o.par.durum !== 'kapaniyor' && o.par.durum !== 'kapali') o.par.kapan(); if (o.par && !o.par.guncelle(dt)) { o.par.sil(); o.par = null; } }
 function clearMates() { for (const o of NET.mates.values()) { scene.remove(o.rig.root); kokSil(o.rig.root); } NET.mates.clear(); mateRows(); }
 function nameTag(text) { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.font = '700 30px Oswald, sans-serif'; g.textAlign = 'center'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(text, 128, 42); g.fillStyle = '#8fd0ff'; g.fillText(text, 128, 42);
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, transparent: true })); s.scale.set(1.6, 0.4, 1); s.position.y = 2.25; s.renderOrder = 10; return s; }

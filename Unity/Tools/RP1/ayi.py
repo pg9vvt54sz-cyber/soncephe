@@ -118,7 +118,37 @@ def kolcak():
         P,T,_=boru(np.array(o([(186,794,-318),(250,800,-276),(325,810,-222),(400,822,-150)]))[:],30,4,yukari=(0,0,1),yassi=.14,kesit=[(1,-1),(1,1),(-1,1),(-1,-1)]); r.ekle(P,T,KAY,KU,dok=0,aci=40,d=3)
         t1=nrm(V(-9*y,60,12)); a1=nrm(X-t1*(t1@X)); toka(o([(229,538,-364)])[0],a1,t1,104,92); t2=nrm(V(0,60,16)); toka(o([(190,797,-312)])[0],nrm(X-t2*(t2@X)),t2,86,80,6.4)
     return r.bitir(lambda P:np.c_[(X0-P[:,0])*K0,(Y0-P[:,1])*K0,-(P[:,2]+215)*K0])
+def aski():
+    """karakterin omzuna örülen askı: düz durur (y: boy, metre; ilk .40 kapitone, sonraki .46 dokuma kayış). Oyun bunu omuz çizgisine büker (rpesya.js)"""
+    r=Res('aski',KUTU); X=V(1.,0,0); KAP=hx('cf97d6'); BIYE=hx('b47cba'); IC=hx('a46fa8'); DEL=hx('74406c'); IP=hx('e6bff0'); YAMA=hx('ad72b4'); KAY=hx('a066a0'); KU=(0,.80,.02,0)
+    def cat(Q,n): Y=crom(np.array(Q,float),n); t=nrm(np.gradient(Y,axis=0)); a=nrm(X-t*(t@X)[:,None]); return Y,t,a,np.cross(t,a)
+    def serit(Q,w,kal,n,nu,c,dis=None,ci=None,m=KU,d=3): # düz şerit; dis(x,s) → (kabarma, koyuluk)
+        Y,t,a,b=cat(Q,n); s=np.r_[0,np.cumsum(np.linalg.norm(np.diff(Y,axis=0),axis=1))]; w=np.broadcast_to(w,(n,)); u=np.linspace(-1,1,nu); x=np.r_[u[::-1],u]; ust=np.r_[np.ones(nu),np.zeros(nu)]; XX=np.outer(w/2,x); SS=np.outer(s,np.ones(2*nu)); h,k=dis(XX,SS) if dis else (0*XX,0*XX+1)
+        H=np.where(ust>0,kal/2+h,-kal/2); P=(Y[:,None]+a[:,None]*XX[...,None]+b[:,None]*H[...,None]).reshape(-1,3); C=np.where(ust[None,:,None]>0,np.asarray(c)*k[...,None],np.asarray(c if ci is None else ci)).reshape(-1,3); N=2*nu; i,j=[q.ravel() for q in np.meshgrid(np.arange(n-1),np.arange(N),indexing='ij')]; j2=(j+1)%N
+        T=np.concatenate([np.stack([i*N+j,i*N+j2,(i+1)*N+j2],1),np.stack([i*N+j,(i+1)*N+j2,(i+1)*N+j],1)]); uc=np.arange(N); T=np.concatenate([T]+[np.stack([np.full(N-2,o),o+(uc[2:] if z else uc[1:-1]),o+(uc[1:-1] if z else uc[2:])],1) for o,z in((0,1),((n-1)*N,0))]); r.ekle(P,T,np.clip(C,0,1),m,dok=0,aci=62,d=d)
+        return lambda x_,s_,h_:(lambda q:np.stack([np.interp(s_,s,q[:,z]) for z in range(3)],-1))(Y)+(lambda q:np.stack([np.interp(s_,s,q[:,z]) for z in range(3)],-1))(a)*np.asarray(x_)[...,None]+(lambda q:np.stack([np.interp(s_,s,q[:,z]) for z in range(3)],-1))(b)*np.asarray(h_)[...,None],s[-1],(Y,t,a,b,s)
+    def dikis(yer_,A,B,h,c=IP,uz=11,ara=8,en=1.7,ters=False): # yüzeye basan iplik dikişleri
+        A,B=np.array(A,float),np.array(B,float); L=np.linalg.norm(B-A); n=max(1,int(L/(uz+ara))); t=(B-A)/L; q=np.array([-t[1],t[0]])*en; o=(np.arange(n)+.5)*L/n; p=A+t*o[:,None]; K=np.stack([p-t*uz/2,p-q,p+t*uz/2,p+q],1).reshape(-1,2); hh=h(K[:,0],K[:,1]) if callable(h) else np.full(len(K),float(h)); P=yer_(K[:,0],K[:,1],hh); i=np.arange(n)[:,None]*4; T=np.concatenate([i+[0,1,2],i+[0,2,3]]); r.ekle(P,T if ters else T[:,::-1],c,(0,.6,0,0),dok=0,aci=0)
+    def toka(c,a,t,w,h,k=7.,orta=True):
+        c,a,t=[np.asarray(v,float) for v in(c,a,t)]; R=16; K=[]
+        for sx,sy,f0 in((1,1,0),(-1,1,pi/2),(-1,-1,pi),(1,-1,1.5*pi)): K+=[c+a*(sx*(w/2-R)+R*cos(f))+t*(sy*(h/2-R)+R*sin(f)) for f in f0+np.linspace(0,pi/2,6)]
+        P,T,_=boru(np.array(K),k,10,kapali=True,yukari=np.cross(a,t),yassi=.85); r.ekle(P,T,GUL['c'],GUL['m'],dok=0,aci=60)
+        if orta: P,T,_=boru(np.array([c-a*w/2,c,c+a*w/2]),k*.8,10); r.ekle(P,T,GUL['c'],GUL['m'],dok=0,aci=60)
+    PR=62.; LP=.40/K0; LK=.46/K0
+    def kap(x,s): f=lambda q:abs(((q/PR+.5)%1)-.5)*PR; e=np.minimum(f(x*1.15+s),f(x*1.15-s)); k=np.minimum(1,e/11)**.55; kn=np.clip((58-abs(x))/9,0,1)**.5; return (1+9*k)*kn,.70+.30*k*(.6+.4*kn)
+    duz=lambda a,b,z=0.:[(0,a+(b-a)*t,z) for t in(0,.33,.66,1)]
+    n=130; Q=duz(0,LP); W=np.interp(np.linspace(0,1,n),[0,.3,.5,.85,1],[104,110,122,118,104]); f,L,(Y,t,a,b,sy)=serit(Q,W,16,n,15,KAP,kap,IC)
+    for e in(1,-1): Z=Y+a*(W/2*e)[:,None]; P,T,_=boru(Z[::4],6.6,6,yassi=1.3); r.ekle(P,T,BIYE,KU,dok=0,aci=70,d=3); [dikis(f,(e*45,20+i*L/14),(e*45,20+(i+.92)*L/14 if i<13 else L-4),lambda x,s:8.8+0*x,uz=13,ara=10) for i in range(14)]
+    dikis(f,(-40,L-86),(40,L-86),13.,uz=9,ara=6)
+    # X dikişli yama, dokuma kayış (iki kat), kayış köprüsü, altın tokalar
+    g,L2,_=serit(duz(LP-66,LP+54,-3.),96,30,8,5,YAMA)
+    for A,B in(((-39,8),(39,8)),((-39,L2-10),(39,L2-10)),((-39,8),(-39,L2-10)),((39,8),(39,L2-10)),((-39,8),(39,L2-10)),((39,8),(-39,L2-10))): dikis(g,A,B,16.,uz=9,ara=6)
+    serit(duz(LP+30,LP+LK),70,8,60,3,KAY); serit(duz(LP+60,LP+430,-9.),64,6,24,3,KAY*.90); serit(duz(LP+330,LP+372,-14.),78,8,5,3,KAY*.94)
+    t1=V(0,1.,0); toka((0,LP+74,-16),X,t1,112,96); toka((0,LP+440,-12),X,t1,92,80,6.4)
+    return r.bitir(lambda P:np.c_[P[:,0]*K0,P[:,1]*K0,-P[:,2]*K0])
 if __name__=='__main__':
+    yaz(aski(),sys.argv[1]+'/canta_aski.bin',L=((.40,.006),(.15,.02),(.05,.06)),buk=lambda P:np.stack([P[:,0]+P[:,1]*.25,(.11+P[:,2])*np.cos(P[:,1]/.11),(.11+P[:,2])*np.sin(P[:,1]/.11)],1))
+    if len(sys.argv)>3: raise SystemExit # yalnız askı
     yaz(kolcak(),sys.argv[1]+'/canta_kolcak.bin',L=((.36,.008),(.12,.03),(.04,.1)))
     doku(sys.argv[2]+'/ayi.png',KUTU,814,sys.argv[1]+'/canta_ayi.webp',fon=lambda a:((a.max(2)>118)&(a[...,2]<a[...,0]*1.0))|yuz(a))
     for sv in(1,2,3): yaz(ciz(sv),sys.argv[1]+f'/canta_ayi{sv}.bin',L=((.42,.006),(.15,.02),(.05,.07)),uv=True,bilgi=dict(doku='canta_ayi'))

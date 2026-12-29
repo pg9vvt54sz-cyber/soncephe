@@ -44,6 +44,8 @@ function olc(rig, kos) { const k = rig.kar + '|' + kos; let e = OLC.get(k); if (
   const S = Kz && Kz.length ? Kz : G, on = (x, yy) => Math.max(isin(S, x, yy, 0, 0, 0, 1), isin(G, x, yy, 0, 0, 0, 1)); e = { y, b: A.b + sirt * .85, e: A.e, on }; e.cap = [[.082, .148], [.044, .098], [.004, .046], [-.040, -.004], [-.086, -.050]].map(([x, yy]) => { const z = Math.max(on(x, yy), on(x - .018, yy - .012), on(x + .018, yy + .012)); return [x, yy, z > 0 ? z + .003 : .15, 0]; });
   if (!kos || Kz) OLC.set(k, e); return e; }
 
+// ölçü, ayı çantasının kolçakları için de kullanılır (rpesya.js)
+export const olcAski = (rig, kos) => olc(rig, kos);
 // ---- askı örgüsü
 const _e = new THREE.Euler(), PROF = [[0, 0], [.08, 1], [.92, 1], [1, 0]];
 function orgu(D, id, rig, kos) { const O = olc(rig, kos), K = FCANTA[id], P = [], N = [], U = [], I = [], e = _e.set(-O.e, 0, 0).clone(), geri = O.b + .008, nok = (x, y, z) => { const v = new V3(x, y, z).applyEuler(e); v.z -= geri; return v; }, As = D.aski;

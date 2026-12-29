@@ -175,9 +175,9 @@ def sade(P,O,T,L):
     """meshoptimizer ile azalan üçgen listeleri. O: köşe öznitelikleri (n×k). L: [(oran, hata)]"""
     with tempfile.TemporaryDirectory() as d:
         P.astype('<f4').tofile(d+'/p'); O.astype('<f4').tofile(d+'/o'); T.astype('<u4').tofile(d+'/t'); json.dump(dict(n=len(P),k=O.shape[1],L=L),open(d+'/j','w')); subprocess.run(['node',BURA+'/kademe.mjs',d],check=True); return [np.fromfile(f'{d}/c{i}','<u4').reshape(-1,3) for i in range(len(L))]
-def yaz(s,yol,L=((.45,.004),(.18,.02),(.07,.06)),bilgi=None,uv=False,ilk=True,diz=None):
-    """ilk=False: ham (çok sık) ağ yazılmaz, yalnız sadeleştirilmiş düzeyler"""
-    P,N,C,M,S_,U,T=diz if diz else s.normal(); O=np.c_[N*.25,C*.5,M*.3]+0; O=np.c_[O,U*1.5] if diz else O; LL=([T] if ilk else [])+(sade(P,O,T,[list(x) for x in L]) if L else [])
+def yaz(s,yol,L=((.45,.004),(.18,.02),(.07,.06)),bilgi=None,uv=False,ilk=True,diz=None,buk=None):
+    """ilk=False: ham (çok sık) ağ yazılmaz, yalnız sadeleştirilmiş düzeyler. buk: sadeleştirme bu bükülmüş biçimde ölçülür (oyunda bükülecek düz parçada boyuna bölmeler kaybolmasın)"""
+    P,N,C,M,S_,U,T=diz if diz else s.normal(); O=np.c_[N*.25,C*.5,M*.3]+0; O=np.c_[O,U*1.5] if diz else O; LL=([T] if ilk else [])+(sade(buk(P) if buk else P,O,T,[list(x) for x in L]) if L else [])
     # köşeler ilk kullanım sırasına dizilir (önbellek)
     o=np.concatenate([t.reshape(-1) for t in LL]); _,ilk=np.unique(o,return_index=True); sira=o[np.sort(ilk)]; yeni=np.full(len(P),-1); yeni[sira]=np.arange(len(sira)); P,N,C,M,S_,U=[a[sira] for a in(P,N,C,M,S_,U)]; LL=[yeni[t] for t in LL]
     lo=P.min(0); en=np.maximum(np.ptp(P,0),1e-6); b=b''; h=dict(n=len(P),lo=lo.round(6).tolist(),en=en.round(6).tolist(),d=[],**(bilgi or {}))
