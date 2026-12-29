@@ -457,7 +457,7 @@ namespace SonCephe.Web.Ag
         /// <summary>Uçaksız harita: herkes yerde doğar.</summary>
         public bool YerdeDogma;
         public MacGiris Giris = new MacGiris();
-        /// <summary>Haritadaki kendi yerimiz. Sunucu yalnız x ve z yollar, y burada hep 0'dır: yüksekliği çağıran zeminden bulmalıdır. 0 bırakılırsa oyuncu yamaçta yerin altında sayılır ve bomba ona işlemez.</summary>
+        /// <summary>Haritadaki kendi yerimiz. Yerde doğulan haritalarda (Çanakkale) ve dönüşte yükseklik de doğrudur; uçaklı haritada y = 0'dır, giriş <see cref="Giris"/> ile yapılır.</summary>
         public Vector3 Yerim;
         public MacDegisen Kapilar, Camlar;
         public List<MacKisi> Kisiler = new List<MacKisi>();
@@ -498,6 +498,7 @@ namespace SonCephe.Web.Ag
             foreach (var k in m["kisi"]) o.Kisiler.Add(MacKisi.Coz(k));
             if (m["arac"].Var) o.Savas = SavasBilgisi.Coz(m);
             o.Donus = DonusCoz(m, mi);
+            if (o.Donus != null) o.Yerim = o.Donus.Konum; // 'yer' alanında yükseklik yoktur; 'konum' tamdır. y = 0 kalırsa oyuncu yamacın altında sayılır, bomba ona işlemez
             return o;
         }
     }

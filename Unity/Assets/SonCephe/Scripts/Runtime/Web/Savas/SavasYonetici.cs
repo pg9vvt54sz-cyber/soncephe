@@ -154,7 +154,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Yakın patlama: kamera sarsılır, görüntü bulanır.</summary>
         public void PatlamaEtkisi(Vector3 y) { if (oyuncu.kamera != null) oyuncu.kamera.Patlama(y); if (oyuncuSavas.sag) oyuncuSavas.bulanik.Patlama(Vector3.Distance(y, oyuncu.transform.position), KareHizi); }
         void SisAcildi(Vector3 y) => SisYonetici.Ekle(y);
-        void PatlamaHasari(Vector3 y, float r, float en, bool benim)
+        internal void PatlamaHasari(Vector3 y, float r, float en, bool benim)
         {
             bool vurdu = false; var L = SavasHedefi.Hepsi; for (int i = 0; i < L.Count; i++) { var h = L[i]; if (!h.yasiyor) continue; float d = Vector3.Distance(h.konum + Vector3.up * .8f, y); double n = HasarHesabi.Patlama(d, r, en); if (n <= 0 || !SavasDunyasi.Gorur(y + Vector3.up * .6f, h.Gogus)) continue; if (h.ben) oyuncuSavas.HasarAl((float)n, "patlama", y); else { YerelHasar(h, (float)n, "patlama", false, null, Vector3.Distance(h.konum, oyuncu.transform.position)); vurdu = true; } } if (vurdu && benim) oyuncuSavas.Isaret(false, false);
         }

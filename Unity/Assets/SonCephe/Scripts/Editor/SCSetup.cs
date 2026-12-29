@@ -140,6 +140,7 @@ namespace SonCephe.EditorTools
                 Step("Lobi", 0.92f);
                 SCPhase6Integration.BuildLobbyScene();
                 log.AppendLine("Lobi sahnesi: " + SCPhase6Integration.LobbyScene);
+                OyunSahneKurulumu.Listele();   // hangi sahneyle açılacağı: SCOyunAyar.YeniAkis
                 AssetDatabase.SaveAssets();
             }
             catch (System.Exception e)

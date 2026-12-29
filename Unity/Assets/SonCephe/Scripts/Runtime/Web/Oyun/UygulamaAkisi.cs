@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SonCephe.Performance;
+using SonCephe.Profile;
 using SonCephe.Web.Ag;
 using SonCephe.Web.Arayuz;
 using SonCephe.Web.Guncelleme;
@@ -63,7 +64,11 @@ namespace SonCephe.Web.Oyun
 
         // ------------------------------------------------------------ IUygulama
         public AgIstemci Istemci => _ag != null ? _ag.Istemci : null; public string Neden => _ag != null ? _ag.Neden : ""; public string Adres => _ag != null ? _ag.Adres : ""; public bool Gelistirme => AgAyar.Gelistirme; public void AdresYaz(string adres) { if (_ag != null) _ag.AdresYaz(adres); }
-        public event Action IstemciDegisti; public string Surum => Application.version; public IPaketler Paketler => _paket; public ILobiSahne Sahne { get; set; } public IOnizleme Onizleme { get; set; } public IVitrinSahne Vitrin { get; set; }
+        public event Action IstemciDegisti; public string Surum => Application.version; public IPaketler Paketler => _paket; public ILobiSahne Sahne { get; set; } public IOnizleme Onizleme { get; set; } public IVitrinSahne Vitrin { get; set; } public IGarajSahne Garaj { get; set; }
+        public int EnFps { get { int en = 60; var L = GraphicsManager.FpsOptions(); foreach (var f in L) if (f > en) en = f; return en; } } public int UygunDuzey => (int)GraphicsManager.Recommended(); public int Jiroskop => !SystemInfo.supportsGyroscope ? 0 : JiroskopVar ? 2 : 1;
+        static bool JiroskopVar { get { var j = UnityEngine.InputSystem.Gyroscope.current; return j != null && j.enabled && j.wasUpdatedThisFrame; } }
+        /// <summary>Düğme düzeni maçın kendi ekranında düzenlenir; lobide açılacak ekran yoktur.</summary>
+        public Action DugmeDuzenle { get { var m = MacArayuzu.Aktif; if (m == null || m.Hud == null || !Makine.Oyunda) return null; return m.Hud.DuzenAc; } }
         public float Pil => SystemInfo.batteryStatus == BatteryStatus.Unknown ? -1f : SystemInfo.batteryLevel; public bool Bilgisayar => !PerfState.Mobile;
         public void MacaGir(MacBaslangic b) { if (b != null) Makine.MacBasladi(b.MacNo, !string.IsNullOrEmpty(b.Izlenen)); } public void EgitimeGir() => Makine.EgitimIste();
         public void OyundanCik() { _kapaniyor = true; Application.Quit(); }
@@ -102,13 +107,13 @@ namespace SonCephe.Web.Oyun
         async Task Sirada(Task once, Func<Task> f, int no) { try { await once; } catch (Exception e) { Debug.LogException(e, this); } if (_kapaniyor || no != _gecNo) return; try { await f(); } catch (Exception e) { Debug.LogException(e, this); } }
 
         void LobiSahnesineGec() { if (SceneManager.GetActiveScene().name == SCOyunAyar.Lobi && MacSahnesi.Aktif == null && _gecis.IsCompleted) return; if (MacSahnesi.Aktif != null) MacSahnesi.Aktif.Kapat(); Sirala(LobiKur); }
-        async Task LobiKur() { RenkYonetici.Lobi(); KareYonetici.Yukleniyor = false; if (!await SahneAc(SCOyunAyar.Lobi)) return; await Temizle(); }
+        async Task LobiKur() { MobilePerformanceManager.LoadingScreen(); RenkYonetici.Lobi(); KareYonetici.Yukleniyor = false; if (!await SahneAc(SCOyunAyar.Lobi)) return; await Temizle(); }
 
         async Task OyunKur(int nesil, bool egitim)
         {
-            if (nesil != Makine.Nesil) return; if (MacSahnesi.Aktif != null) MacSahnesi.Aktif.Kapat(); if (!await SahneAc(SCOyunAyar.Mac)) { Makine.Kuruldu(nesil, "Oyun sahnesi açılamadı. Uygulamayı kapatıp yeniden aç."); return; }
+            if (nesil != Makine.Nesil) return; MobilePerformanceManager.LoadingScreen(); if (MacSahnesi.Aktif != null) MacSahnesi.Aktif.Kapat(); if (!await SahneAc(SCOyunAyar.Mac)) { Makine.Kuruldu(nesil, "Oyun sahnesi açılamadı. Uygulamayı kapatıp yeniden aç."); return; }
             await Temizle(); if (_kapaniyor || nesil != Makine.Nesil) return; var s = MacSahnesi.Aktif; if (s == null) { Makine.Kuruldu(nesil, "Oyun sahnesi eksik. Uygulamayı yeniden kur."); return; }
-            s.Bitti += Makine.LobiyeDon; string h = await s.Kur(Istemci, egitim, Istemci != null ? Istemci.Lobi.Secim : null, (y, o) => { if (nesil == Makine.Nesil) Ilerle(y, o); }); if (_kapaniyor) return; if (h != null && s != null) s.Kapat(); if (nesil == Makine.Nesil) Makine.Kuruldu(nesil, h);
+            s.Bitti += Makine.LobiyeDon; string h; try { h = await s.Kur(Istemci, egitim, Istemci != null ? Istemci.Lobi.Secim : null, (y, o) => { if (nesil == Makine.Nesil) Ilerle(y, o); }); } catch (Exception e) { Debug.LogException(e, this); h = "Oyun kurulamadı: " + e.Message; } if (_kapaniyor) return; if (h != null && s != null) s.Kapat(); if (nesil == Makine.Nesil) Makine.Kuruldu(nesil, h);
         }
         /// <summary>Sahneyi tek başına açar; eskisi bellekten çıkar.</summary>
         async Task<bool> SahneAc(string ad)

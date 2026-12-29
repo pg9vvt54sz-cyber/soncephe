@@ -108,8 +108,6 @@ namespace SonCephe.Web.Ag
         public (string ad, int rp)[] RpDokumu = Array.Empty<(string, int)>();
         /// <summary>Arena skoru: biz, onlar.</summary>
         public int[] Skor = Array.Empty<int>();
-        /// <summary>Kazanılan UC; UcSiniri: bugünkü kazanç sınırı doldu.</summary>
-        public int Uc; public bool UcSiniri;
 
         internal static MacSonucu Coz(JsonDeger m) => new MacSonucu
         {
