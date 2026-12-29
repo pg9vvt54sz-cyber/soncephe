@@ -17,17 +17,17 @@ Kullanıcı yalnız "Devam et" dediğinde ya da zamanlanmış görev çalıştı
 
 ## İş kollarının son durumu
 <!-- DURUM -->
-Güncelleme: 29.12.2026 13:53 UTC, unity-migration `c4132fc` üstünde. Ayrıntı: `git log calisma/<kol>`.
+Güncelleme: 29.12.2026 14:11 UTC, unity-migration `6c3e3bb` üstünde. Ayrıntı: `git log calisma/<kol>`.
 
 | Kol | Kapsam | Durum | Son commit | Değişen dosyalar | Ara kayıt (calisma/) |
 |---|---|---|---|---|---|
-| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | ilk commit bekleniyor | 6: Tools (6) | `d5aa755` 29.12 13:52 |
-| catisma | Ateş, hasar, bomba, eşya, efekt | Sürüyor | 5085da4 Dürbün, nokta, el dürbünü, füze göstergesi, düşman işareti ve perde katmanı | 131: Savas (74), Efekt (24), Shaders (22), Tools (5), Veri (2), Silah (2) | `5085da4` 29.12 13:51 |
-| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | f9425e0 Harita: Çanakkale nesneleri, malzemeleri ve gölgelendiricileri; Karayel Adası akışı | 591: Veri (202), Dokular (183), Harita (115), Shaders (48), Tools (31), WebHarita (4) | `936fd91` 29.12 13:53 |
-| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 753874b Arayüz çekirdeği: maç için canlı değer yazma, elle çizim ve ikinci simge atlası | 776: Arayuz (631), Tools (100), Resources (37), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `c16cfe9` 29.12 13:53 |
-| karakter | Karakterler, kıyafetler, kumaş, köpek | Sürüyor | d5061d0 Karakter aktarımı: aktarıcı, modeller, kıyafetler, gölgelendiriciler ve çalışma zamanı | 485: Kostum (168), Dokular (106), Aksesuar (72), KarakterDoku (50), Karakter (42), Shaders (14) | `de1eb5e` 29.12 13:53 |
-| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | fdbb0d9 ara | 844: Arayuz (638), Tools (163), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `f9d0754` 29.12 13:53 |
-| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | e34e869 Sürüş: görsel içerik ve gölgelendiriciler (parçacık atlası, paraşüt desenleri, havan, obüs, mermi, füz | 122: Surus (27), Shaders (24), Malzeme (22), Efekt (20), Agir (16), Tools (5) | `29acb86` 29.12 13:53 |
+| agtest | Bomba araştırması, ağ testleri, LiveKit | Sürüyor | 633d193 Ses: oda kendiliğinden kurulur, LiveKit yoksa sunucu aktarması; SesTesti ve ortak kukla | 11: Tools (7), Ag (3), Scripts (1) | `21fb05b` 29.12 14:03 |
+| catisma | Ateş, hasar, bomba, eşya, efekt | Sürüyor | a80f57b Mermi ve hedef katmanı, silah sesleri, birinci şahıs silahı ve kolları, ekran bulanıklığı | 143: Savas (82), Efekt (24), Shaders (22), Tools (7), Veri (3), Silah (2) | `f37c014` 29.12 14:03 |
+| harita | Beş harita ve sunucuyla aynı çarpışma | Sürüyor | c293cf3 Harita: Çanakkale yakın ayrıntısı (çakıl, ayak izi, toz), füze ve bomba modelleri | 662: Dokular (251), Veri (203), Harita (117), Shaders (48), Tools (31), WebHarita (4) | `f6072e7` 29.12 14:03 |
+| hud | Maç içi göstergeler ve ekranlar | Sürüyor | 0f4900a Maç göstergeleri: joystick, nişangâh, pusula, mini harita, sayaç, takım, etiketler | 872: Arayuz (661), Tools (165), Resources (38), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `252694b` 29.12 14:03 |
+| karakter | Karakterler, kıyafetler, kumaş, köpek | Sürüyor | ce96920 Karakter düzeltmeleri: eksik dokular, sivil baş ve eller, etek kumaşı, gece görüş gözlüğü | 484: Kostum (168), Dokular (105), Aksesuar (72), KarakterDoku (50), Karakter (42), Shaders (14) | `0f67cd7` 29.12 14:03 |
+| lobi | Arayüz çekirdeği, giriş, lobi, envanter, RP | Sürüyor | 746dae4 Arayüz: RP sayfası, UC ile seviye alma penceresi, desen küçük resimleri, sınama sunucusu | 891: Arayuz (676), Tools (172), Resources (36), Arayuz.meta (2), WebArayuz (2), WebArayuz.meta (1) | `2b0f6d5` 29.12 14:03 |
+| surus | Araç, uçak, paraşüt, ağır silah | Sürüyor | 10d06fa Sürüş: parçacık, yer izi ve turbo izi yöneticileri, oturuş ölçüleri, dokunma ve kamera ekleri | 106: Surus (35), Shaders (16), Agir (16), Malzeme (16), Hareket (5), Tools (5) | `730bc16` 29.12 14:03 |
 <!-- /DURUM -->
 
 ## Sahne bağlantıları
