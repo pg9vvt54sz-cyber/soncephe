@@ -236,7 +236,7 @@ namespace SonCephe.Web.Savas
         public void Isaret(bool oldurdu, bool kafa)
         {
             float t = Time.unscaledTime; if (kafa) { if (t - _kafaT > .06f) Ses("kafa_tik", .95f, UnityEngine.Random.Range(.97f, 1.04f)); _kafaT = t; } bool kz = t - _kafaT < .26f; var id = DesenVeri.Olduren(S.desenKodu, canta.Elde, El == ElIsi.Bicak ? "bicak" : El == ElIsi.Yumruk ? "yumruk" : El == ElIsi.Bomba ? "bomba" : "mermi", null); var q = DesenVeri.Bul(id);
-            if (IsabetIsareti != null) IsabetIsareti(oldurdu, kz, kz ? new Color32(0xff, 0x1a, 0x12, 255) : q != null && q.renk != null && q.renk.Length > 0 ? q.renk[0] : Color.white); S.durum.IsabetYaz(new IsabetBilgisi { kafadan = kz, oldurdu = oldurdu, konum = Vector3.zero }); if (oldurdu) Titret();
+            if (IsabetIsareti != null) IsabetIsareti(oldurdu, kz, kz ? new Color32(0xff, 0x1a, 0x12, 255) : q != null && q.renk != null && q.renk.Length > 0 ? q.renk[0] : Color.white); S.durum.IsabetYaz(new IsabetBilgisi { kafadan = kz, oldurdu = oldurdu, konum = Vector3.zero, renk = !kz && q != null && q.renk != null && q.renk.Length > 0 ? (Color32)q.renk[0] : default }); if (oldurdu) Titret();
         }
         void Titret() { if (K.ayar.vibrate) Titresim.Kisa(); }
 
