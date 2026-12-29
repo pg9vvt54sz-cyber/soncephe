@@ -14,7 +14,7 @@ Shader "SonCephe/GolgeZemini"
         {
             Name "Golge"
             Tags { "LightMode"="UniversalForward" }
-            Blend SrcAlpha OneMinusSrcAlpha ZWrite Off Cull Back
+            Blend SrcAlpha OneMinusSrcAlpha, One OneMinusSrcAlpha ZWrite Off Cull Back
             HLSLPROGRAM
             #pragma target 3.5
             #pragma vertex vert
