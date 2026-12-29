@@ -1,97 +1,108 @@
-# SON CEPHE Unity: Unity Cloud'un ürettiği Xcode projesinden İMZASIZ SonCephe.ipa.
-# Unity Cloud, ZIP'i yükleyince bu işi unity-migration dalındaki dosyayla kendisi başlatır (xcode_aktar.py, bağlantı şifreli gelir).
-# Elle de başlatılabilir. Push, zamanlama ya da PR ile ÇALIŞMAZ; Unity derlemesini kullanıcı elle başlatır.
-# Unity lisansı, Apple hesabı ve sertifika gerekmez. Yalnız standart Mac makinesi kullanılır (açık depoda ücretsiz); "-large"/"-xlarge" KULLANILMAZ.
-# Buraya şifre, anahtar ya da bağlantı YAZILMAZ. Adımlar: Unity/Belgeler/GITHUB_DERLEME.md
 name: Xcode projesinden IPA
-run-name: ${{ inputs.sinama && 'Bağlantı denemesi' || 'Xcode projesinden IPA' }} ${{ inputs.etiket }}
+run-name: GameCI iOS • ${{ github.ref_name }}
 on:
   workflow_dispatch:
     inputs:
       baglanti:
-        description: "Unity günlüğündeki XCODE ZIP BAĞLANTISI"
+        description: "GameCI için boş bırak"
         type: string
       yapi_no:
-        description: "Bağlantı yoksa: Unity yapı numarası"
+        description: "GameCI için boş bırak"
         type: string
       hedef:
-        description: "Bağlantı yoksa: Unity yapılandırma kimliği"
-        type: string
-      sifreli:
-        description: "Boş bırakın (Unity Cloud doldurur)"
-        type: string
-      sinama:
-        description: "Yalnız bağlantı denemesi, IPA üretmez"
-        type: boolean
-        default: false
-      etiket:
-        description: "Boş bırakın (Unity Cloud doldurur)"
+        description: "GameCI için boş bırak"
         type: string
 permissions:
   contents: read
 concurrency:
-  group: unity-xcode-ipa-${{ inputs.sinama }}
+  group: soncephe-gameci-ios
   cancel-in-progress: false
 jobs:
-  sinama:
-    name: Bağlantı denemesi
-    if: ${{ inputs.sinama }}
+  export:
+    if: github.ref == 'refs/heads/ios-gameci'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 80
     steps:
+      - name: Unity Personal ayarlarını kontrol et
+        shell: bash
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          missing=0
+          for key in UNITY_LICENSE UNITY_EMAIL UNITY_PASSWORD; do
+            if [[ -z "${!key:-}" ]]; then echo "::error::Eksik GitHub secret $key"; missing=1; fi
+          done
+          exit "$missing"
       - uses: actions/checkout@v4
         with:
-          ref: unity-migration
-          sparse-checkout: Unity/Tools/Derleme
           persist-credentials: false
-      - name: Parola iki yerde aynı mı
-        env:
-          SC_ZIP_PAROLA: ${{ secrets.SC_ZIP_PAROLA }}
+          lfs: true
+      - name: Proje ve iOS imajını kontrol et
         run: |
-          SC_SIFRELI="$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"]))["inputs"].get("sifreli") or "")')"; export SC_SIFRELI
-          python3 Unity/Tools/Derleme/xcode_aktar.py coz
-
+          test -s Unity/Tools/Derleme/ipa_olustur.sh
+          grep -q '^m_EditorVersion: 6000\.3\.31f1$' Unity/ProjectSettings/ProjectVersion.txt
+          docker manifest inspect unityci/editor:ubuntu-6000.3.31f1-ios-3 >/dev/null
+          git rev-parse HEAD > revision.txt
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: Unity
+          unityVersion: 6000.3.31f1
+          customImage: unityci/editor:ubuntu-6000.3.31f1-ios-3
+          targetPlatform: iOS
+          buildMethod: SonCephe.EditorTools.SCBuild.CI
+          customParameters: -scTarget iOS
+          versioning: None
+      - name: Xcode çıktısını paketle
+        run: |
+          test -s Unity/Derleme/iOS/Unity-iPhone.xcodeproj/project.pbxproj
+          tar -cf export.tar Unity/Derleme/iOS Unity/Tools/Derleme/ipa_olustur.sh revision.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gameci-xcode
+          overwrite: true
+          path: export.tar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 1
   ipa:
-    name: İmzasız SonCephe.ipa
-    if: ${{ !inputs.sinama }}
+    needs: export
     runs-on: macos-26
-    timeout-minutes: 180
+    timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
         with:
-          ref: unity-migration
-          sparse-checkout: Unity/Tools/Derleme
-          persist-credentials: false
-      - name: Xcode projesini indir
-        env:
-          SC_UNITY_KEY_ID: ${{ secrets.UNITY_KEY_ID }}
-          SC_UNITY_KEY_SECRET: ${{ secrets.UNITY_KEY_SECRET }}
-          PROJECT_GUID: ${{ secrets.UNITY_PROJECT_GUID }}
-          SC_ZIP_PAROLA: ${{ secrets.SC_ZIP_PAROLA }}
+          name: gameci-xcode
+      - name: İmzasız IPA üret ve doğrula
         run: |
-          # girdiler olay dosyasından okunur: günlük herkese açık, "env" bölümünde bağlantı görünmesin
-          al() { python3 -c 'import json,os,sys; print((json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("inputs") or {}).get(sys.argv[1]) or "")' "$1"; }
-          SC_BAGLANTI="$(al baglanti)"; SC_YAPI_NO="$(al yapi_no)"; SC_HEDEF="$(al hedef)"; SC_SIFRELI="$(al sifreli)"; export SC_BAGLANTI SC_YAPI_NO SC_HEDEF SC_SIFRELI
-          python3 Unity/Tools/Derleme/xcode_aktar.py indir "$RUNNER_TEMP/xcode.zip"
-          mkdir "$RUNNER_TEMP/xcode" && unzip -q "$RUNNER_TEMP/xcode.zip" -d "$RUNNER_TEMP/xcode" && rm "$RUNNER_TEMP/xcode.zip"
-      - name: İmzasız derle
-        run: |
-          P=$(find "$RUNNER_TEMP/xcode" -maxdepth 3 -name Unity-iPhone.xcodeproj -print -quit)
-          [ -n "$P" ] || { echo "::error::ZIP içinde Unity-iPhone.xcodeproj yok."; exit 1; }
-          xcodebuild -version; df -h /
-          mkdir -p Derleme
-          bash Unity/Tools/Derleme/ipa_olustur.sh "$(dirname "$P")" > xcode.log 2>&1 || { grep -nE "error:|FAILED" xcode.log | head -40; tail -60 xcode.log; exit 1; }
-          mv Derleme/SonCephe_imzasiz.ipa SonCephe.ipa
-          B=$(ls -d Derleme/Payload/*.app)
-          echo "Kimlik: $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$B/Info.plist")"
-          lipo -archs "$B/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$B/Info.plist")"
-          [ -d "$B/Frameworks/UnityFramework.framework" ] || { echo "::error::UnityFramework pakete girmemiş."; exit 1; }
-          [ ! -e "$B/embedded.mobileprovision" ] || { echo "::error::Pakette imza profili var, imzasız olmalıydı."; exit 1; }
-          ls -lh SonCephe.ipa
+          tar -xf export.tar
+          cd Unity
+          xcodebuild -version
+          bash Tools/Derleme/ipa_olustur.sh
+          cd Derleme
+          unzip -tq SonCephe_imzasiz.ipa
+          apps=(Payload/*.app)
+          test "${#apps[@]}" -eq 1
+          app="${apps[0]}"
+          exe=$(plutil -extract CFBundleExecutable raw "$app/Info.plist")
+          lipo -verify_arch arm64 "$app/$exe"
+          test -d "$app/Frameworks/UnityFramework.framework"
+          test ! -e "$app/embedded.mobileprovision"
+          mv SonCephe_imzasiz.ipa SonCephe.ipa
+          shasum -a 256 SonCephe.ipa > SHA256.txt
+          cp ../../revision.txt .
       - uses: actions/upload-artifact@v4
         with:
           name: SonCephe_imzasiz_ipa
-          path: SonCephe.ipa
+          path: |
+            Unity/Derleme/SonCephe.ipa
+            Unity/Derleme/SHA256.txt
+            Unity/Derleme/revision.txt
           if-no-files-found: error
+          retention-days: 3
           compression-level: 0
-          retention-days: 14
