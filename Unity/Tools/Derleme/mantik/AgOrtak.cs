@@ -99,7 +99,7 @@ sealed class Oyuncu
         C.Mac.DurumGonder(Durum());
     }
 
-    /// <summary>Başlangıç iletisinde yükseklik yoktur (web'de telefon zeminden bulur): kukla da haritadan bulur. Bulunmazsa oyuncu yamaçta yerin altında sayılır.</summary>
+    /// <summary>Kuklayı olduğu yerde zemine indirir (sınama düzeni).</summary>
     public async Task YereBas() { var w = WebKoordinat.Nokta(Yer); var o = await Denetim.Mac("yer", C.Mac.Baslangic.MacNo, $"\"L\":[[{Denetim.S(w.x)},{Denetim.S(w.z)}]]"); Yer.y = o["y"][0].F(); }
 
     /// <summary>Düz çizgide yürür; yerin yüksekliği yol boyunca önceden sorulur. Yol kapalıysa sunucu geri koyar ('duz'), süre dolunca bırakılır.</summary>
@@ -173,10 +173,10 @@ static class T
         TakimDaveti td = null; Action<TakimDaveti> f = x => td = x; B.C.Lobi.DavetGeldi += f; A.C.Lobi.Harita = harita; A.C.Lobi.Mod = mod; for (int i = 0; i < 12; i++) { string k = await Kod(A.C.Lobi.DavetEt(B.Gid)); if (k == "ok") break; await Uyu(700); }
         await Bekle(() => td != null, 9000); B.C.Lobi.DavetGeldi -= f; if (td == null) throw new Exception("takım daveti gelmedi"); B.C.Lobi.DavetYanitla(td, true); if (!await Bekle(() => A.C.Lobi.KisiSayisi == 2 && B.C.Lobi.KisiSayisi == 2, 9000)) throw new Exception("takım kurulamadı");
     }
-    /// <summary>Sahne kuruldu: kukla yere basar, konum göndermeye başlar.</summary>
+    /// <summary>Sahne kuruldu: kukla başlangıç iletisindeki yerinden (Yerim, yüksekliğiyle) konum göndermeye başlar.</summary>
     public static async Task Dogdur(params Oyuncu[] L)
     {
-        foreach (var o in L) { o.C.Mac.SahneHazir(); if (Denetim.Kapi > 0 && o.C.Mac.Baslangic.YerdeDogma && o.C.Mac.Baslangic.Donus == null) await o.YereBas(); o.Hareketli = true; }
+        foreach (var o in L) { o.C.Mac.SahneHazir(); o.Hareketli = true; }
         await Uyu(300);
     }
     /// <summary>Özel oda: takim[i] = L[i]'nin takımı. Hepsi maça girince döner.</summary>
