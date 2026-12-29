@@ -148,7 +148,7 @@ static class T
     /// <summary>Yeni hesap açar, bağlanır, kuklasını kurar.</summary>
     public static async Task<Oyuncu> Kisi(string ad, int k = 0, IDepo kasa = null)
     {
-        string g = ad + "_" + (DateTimeOffset.UtcNow.ToUnixTimeSeconds() % 100000) + (char)('a' + hesapNo % 26) + (hesapNo++ / 26); var c = Yeni(kasa ?? new BellekDepo(), ad, k); await c.Kayit(g, "gizli" + g, "gizli" + g, true);
+        string g = ad.Substring(0, Math.Min(8, ad.Length)) + "_" + (DateTimeOffset.UtcNow.ToUnixTimeSeconds() % 100000) + (char)('a' + hesapNo % 26) + (hesapNo++ / 26); var c = Yeni(kasa ?? new BellekDepo(), ad, k); await c.Kayit(g, "gizli" + g, "gizli" + g, true);
         if (!await Bekle(() => c.Baglanti.Bagli && c.Hesap.Bilgi != null && c.Hesap.Bilgi.Gid.Length == 9, 15000)) throw new Exception("bağlanamadı: " + ad); c.Lobi.SecimYaz(new KisiSecimi { Ad = ad, Karakter = "Can", Silah = "M416" }); var o = Bagla(c); return o;
     }
     public static Oyuncu Bagla(AgIstemci c)

@@ -115,7 +115,7 @@ static class BombaTesti
         // ileri atış: sekme ve yuvarlanma sunucuda; hasar patlama yerine göre
         for (int i = 0; i < Tekrar * 2; i++)
         {
-            await Hazir(A, 14000); var y = await Denetim.Mac("acik", mi, $"\"r\":{(dar ? 1.5 : 5)},\"egim\":1.5"); double x = y["x"].Sayi(), z = y["z"].Sayi(), ac = R.NextDouble() * 6.28, u = 6 + R.NextDouble() * 14; await A.Koy(x, z); var o = await Denetim.Mac("acik", mi, "\"r\":.8,\"egim\":2");
+            await Hazir(A, 14000); var y = await Denetim.Mac("acik", mi, $"\"r\":{(dar ? 1.5 : 5)},\"egim\":1.5"); double x = y["x"].Sayi(), z = y["z"].Sayi(), ac = R.NextDouble() * 6.28, u = 6 + R.NextDouble() * 14; await A.Koy(x, z); var o = await Denetim.Mac("acik", mi, "\"r\":0.8,\"egim\":2");
             var h = await Yakin(mi, x + Math.Sin(ac) * u, z + Math.Cos(ac) * u) ?? new[] { o["x"].Sayi(), o["z"].Sayi() }; await B.Koy(h[0], h[1]); await E.Koy(h[0] + .5, h[1]); await F.Koy(h[0], h[1]); var yn = WebKoordinat.Nokta((float)Math.Sin(ac), -.35f + (float)R.NextDouble() * .5f, (float)Math.Cos(ac));
             await Patlat(hr, "ileri atış", A, yn.normalized, new[] { new Kurban { O = A, Kim = "kendi" }, new Kurban { O = B, Kim = "düşman", Durus = i % 3 }, new Kurban { O = E, Kim = "düşman", Yelek = 100 }, new Kurban { O = F, Kim = "takım arkadaşı", Hasarsiz = true } });
         }
@@ -130,7 +130,7 @@ static class BombaTesti
     static async Task<bool> Bos(long mi, double x, double z)
     {
         var y = (await Denetim.Mac("yer", mi, $"\"L\":[[{Denetim.S(x)},{Denetim.S(z)}]]"))["y"][0].Sayi(); var m = await Denetim.Mac("mac", mi); if (Math.Abs(x) > m["X"].Sayi() - 1 || Math.Abs(z) > m["Z"].Sayi() - 1) return false;
-        var k = await Denetim.Mac("kutu", mi, $"\"x\":{Denetim.S(x)},\"z\":{Denetim.S(z)},\"r\":.4"); foreach (var q in k["L"]) if (q[5].Sayi() > y + .1 && q[4].Sayi() < y + 1.7) return false; return true;
+        var k = await Denetim.Mac("kutu", mi, $"\"x\":{Denetim.S(x)},\"z\":{Denetim.S(z)},\"r\":0.4"); foreach (var q in k["L"]) if (q[5].Sayi() > y + .1 && q[4].Sayi() < y + 1.7) return false; return true;
     }
     static async Task<double[]> Yon2(long mi, double x, double z, double a, double b)
     {
