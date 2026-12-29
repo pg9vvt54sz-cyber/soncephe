@@ -17,13 +17,15 @@ namespace SonCephe.Web.Harita
         /// <summary>Kopya ekler; dolu listede -1. renk doğrusal.</summary>
         public int Ekle(in Matrix4x4 m, Vector4 renk) { if (Sayi >= EnCok) return -1; int i = Sayi++; _d[i / Dilim][i % Dilim] = m; _r[i / Dilim][i % Dilim] = renk; _yeni = true; return i; }
         public void Yaz(int i, in Matrix4x4 m) { if (i >= 0 && i < Sayi) _d[i / Dilim][i % Dilim] = m; }
-        public void Ciz(Bounds b, int katman)
+        public void Ciz(Bounds b, int katman) => Ciz(b, katman, _ag, _m, _golge ? ShadowCastingMode.On : ShadowCastingMode.Off, true);
+        /// <summary>Aynı kopyaları verilen ağ ve malzemeyle çizer (çok malzemeli nesnenin parçaları).</summary>
+        public void Ciz(Bounds b, int katman, Mesh ag, Material m, ShadowCastingMode golge, bool golgeAl)
         {
-            if (Sayi == 0 || _ag == null || _m == null) return;
+            if (Sayi == 0 || ag == null || m == null) return;
             for (int q = 0; q * Dilim < Sayi; q++)
             {
                 if (_yeni) _b[q].SetVectorArray(RenkNo, _r[q]);
-                Graphics.RenderMeshInstanced(new RenderParams(_m) { worldBounds = b, matProps = _b[q], layer = katman, receiveShadows = true, shadowCastingMode = _golge ? ShadowCastingMode.On : ShadowCastingMode.Off }, _ag, 0, _d[q], Mathf.Min(Dilim, Sayi - q * Dilim));
+                Graphics.RenderMeshInstanced(new RenderParams(m) { worldBounds = b, matProps = _b[q], layer = katman, receiveShadows = golgeAl, shadowCastingMode = golge }, ag, 0, _d[q], Mathf.Min(Dilim, Sayi - q * Dilim));
             }
             _yeni = false;
         }

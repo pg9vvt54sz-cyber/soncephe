@@ -15,9 +15,9 @@ namespace SonCephe.Web.Harita
         public sealed class Ag { public string Ad; public int V0, VN, I0, IN; public bool Genis, Uv1; public int[] Alt; public Bounds Sinir; public string[] Malzeme; }
         public readonly List<Ag> Aglar = new List<Ag>();
         readonly float[] _p, _u, _u1; readonly byte[] _b; readonly ushort[] _i; readonly uint[] _i4;
-        static readonly VertexAttributeDescriptor[] D1 = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3, 0), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4, 1), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4, 1), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2, 2) };
+        internal static readonly VertexAttributeDescriptor[] D1 = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3, 0), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm8, 4, 1), new VertexAttributeDescriptor(VertexAttribute.Color, VertexAttributeFormat.UNorm8, 4, 1), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 2, 2) };
         static readonly VertexAttributeDescriptor[] D2 = { D1[0], D1[1], D1[2], D1[3], new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 2, 3) };
-        const MeshUpdateFlags Hizli = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
+        internal const MeshUpdateFlags Hizli = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
 
         /// <summary>Ağ oluşturmaz, yalnız dizileri çıkarır (iş parçacığında çağrılabilir).</summary>
         public AgPaketi(HaritaPaketi p)

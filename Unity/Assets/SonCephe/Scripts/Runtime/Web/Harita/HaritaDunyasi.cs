@@ -77,7 +77,7 @@ namespace SonCephe.Web.Harita
             d.Kapilar = g.AddComponent<HaritaKapilari>(); await d.Kapilar.Kur(d); if (no != s_No) return null;
             d.Camlar = g.AddComponent<HaritaCamlari>(); d.Camlar.Kur(d); d.Bolge = g.AddComponent<BolgeDuvari>(); d.Bolge.Kur(d);
             SesHavuzu.Engel = (a, b) => !d.Gorur(a, b); // arada duvar varsa ses boğuklaşır
-            ilerleme?.Report(1f); Acildi?.Invoke(d); return d;
+            if (d.Akis != null) d.Akis.Basla(); ilerleme?.Report(1f); Acildi?.Invoke(d); return d;
         }
 
         /// <summary>Haritayı ve yüklenmekte olanı kaldırır; bellek Addressables'a geri verilir.</summary>

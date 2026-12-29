@@ -23,7 +23,11 @@ half4 HFrag(Ara i, FRONT_FACE_TYPE yuz : FRONT_FACE_SEMANTIC) : SV_Target
         g.vertexLighting = i.isik; g.bakedGI = SampleSH(y.normal); g.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); g.shadowMask = half4(1, 1, 1, 1);
         half3 d = UniversalFragmentBlinnPhong(g, y.renk, half4(0, 0, 0, 1), 0, y.isima, y.alfa, half3(0, 0, 1)).rgb; d = lerp(d, y.renk, y.ham);
     #endif
-    return half4(MixFog(d, i.nW.w), y.alfa);
+    #ifdef HONCARP // önceden çarpılmış saydamlık
+        return half4(MixFog(d, i.nW.w) * y.alfa, y.alfa);
+    #else
+        return half4(MixFog(d, i.nW.w), y.alfa);
+    #endif
 }
 // gölge ve derinlik
 float3 _LightDirection, _LightPosition;

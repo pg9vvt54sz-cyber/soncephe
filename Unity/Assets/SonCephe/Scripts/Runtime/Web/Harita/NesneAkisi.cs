@@ -1,0 +1,93 @@
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using SonCephe.Map;
+using SonCephe.Web.Performans;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+namespace SonCephe.Web.Harita
+{
+    /// <summary>
+    /// Büyük haritada tekrar eden ve tekil nesneler (yıkıntı, kaya, ağaç, siper eşyası, karargâh, yol): benzersiz ağ + yer listesi (sayfa/nesne.js).
+    /// Ayrıntı düzeyi saniyede birkaç kez uzaklığa göre seçilir (web'in uzaklıkları); her karede yalnız görüş alanına girenler GPU instancing ile çizilir. Nesne başına GameObject ya da Update yoktur.
+    /// </summary>
+    internal sealed class NesneAkisi
+    {
+        sealed class Kademe { internal float D0, D1; internal bool Golge, YalnizGolge; internal int[] AgNo; internal Mesh[] Ag; internal Material[] M; internal int[] Sec = Array.Empty<int>(); internal int N; internal readonly List<int> Kos = new List<int>(); internal OrnekListesi L; }
+        sealed class Grup { internal string Ad; internal int Olc, N0, N, H0, Hn; internal float Yari, Hx, Hz, Hava, Enuz, R, HavaPay; internal bool Uygun; internal Kademe[] K; }
+        readonly List<Grup> _g = new List<Grup>(); readonly HaritaMalzemeleri _m; Matrix4x4[] _x; Vector4[] _renk; Vector3[] _yer; float[] _s; int[] _h; Vector4[] _hk; Mesh[] _aglar; AgPaketi _ap; int _kurulan; bool _bitti; readonly int _katman; bool _degisti;
+        const int Kos3 = 3; const float GolgePay = 14f;
+        internal NesneAkisi(HaritaMalzemeleri m, int katman) { _m = m; _katman = katman; }
+        /// <summary>Ağların hepsi ekran kartında.</summary>
+        internal bool Hazir => _aglar != null && _kurulan >= _aglar.Length;
+
+        internal async Task Yukle(string adres)
+        {
+            var t = await Icerik.Al<TextAsset>(adres); if (t == null || _bitti) return; var b = t.bytes; Icerik.Birak<TextAsset>(adres);
+            var p = await Task.Run(() => { var q = new HaritaPaketi(b); Coz(q); _ap = new AgPaketi(q); return q; }); if (_bitti) return;
+            var ml = p.L("mal"); var M = new Material[ml.Count]; for (int i = 0; i < M.Length; i++) { M[i] = _m.Al(SCJson.S(ml[i])); if (M[i] == null) Debug.LogError("[SonCephe] harita malzemesi yok: " + ml[i]); }
+            foreach (var o in p.L("grup")) _g.Add(GrupOku(SCJson.O(o), M)); _aglar = new Mesh[_ap.Aglar.Count]; KareYonetici.Ekle(new Kurucu { S = this }, IsOnceligi.Yuksek);
+        }
+        sealed class Kurucu : IKareIsi { internal NesneAkisi S; public bool Adim() { if (S._bitti || S._ap == null) return true; if (S._kurulan < S._aglar.Length) { int i = S._kurulan; S._aglar[i] = S._ap.Olustur(S._ap.Aglar[i]); S._kurulan++; if (S._kurulan < S._aglar.Length) return false; } S._ap = null; foreach (var g in S._g) foreach (var k in g.K) for (int i = 0; i < k.Ag.Length; i++) k.Ag[i] = S._aglar[k.AgNo[i]]; S._degisti = true; return true; } }
+
+        static Grup GrupOku(Dictionary<string, object> o, Material[] M)
+        {
+            float F(string k, float y = 0) { var v = SCJson.Get(o, k); return v == null ? y : SCJson.F(v); }
+            var kl = SCJson.L(o["K"]); var g = new Grup { Ad = SCJson.S(o["ad"]), Olc = (int)F("olc"), N0 = (int)F("n0"), N = (int)F("n"), H0 = (int)F("h0"), Hn = (int)F("hn"), Yari = F("yari"), Hx = F("hx"), Hz = F("hz"), Hava = F("hava", 1e6f), HavaPay = F("hp", 6), Enuz = F("enuz", 1e6f), R = F("r"), K = new Kademe[kl.Count] };
+            for (int i = 0; i < g.K.Length; i++) { var l = SCJson.L(kl[i]); var pr = SCJson.L(l[3]); var k = g.K[i] = new Kademe { D0 = SCJson.F(l[0]), D1 = SCJson.F(l[1]), Golge = SCJson.I(l[2]) > 0, YalnizGolge = SCJson.I(l[2]) == 2, AgNo = new int[pr.Count], Ag = new Mesh[pr.Count], M = new Material[pr.Count] }; for (int j = 0; j < pr.Count; j++) { var q = SCJson.L(pr[j]); k.AgNo[j] = SCJson.I(q[0]); k.M[j] = M[SCJson.I(q[1])]; } }
+            return g;
+        }
+        // yerler: konum mm (64 m hücre içinde artışlı), dönüş i16, ölçek f4; web → Unity burada
+        void Coz(HaritaPaketi p)
+        {
+            var P = SiperPaketi.Sutun(p.I4("ny"), 3); var Q = p.I2("nq"); var S = p.F4("no"); var C = p.F4("nr"); _h = p.I4("nh"); int n = P.Length / 3; _x = new Matrix4x4[n]; _yer = new Vector3[n]; _s = new float[n]; _renk = new Vector4[n]; bool renk = C.Length == n * 4;
+            for (int i = 0; i < n; i++)
+            {
+                var y = _yer[i] = new Vector3(-P[i * 3] * .001f, P[i * 3 + 1] * .001f, P[i * 3 + 2] * .001f); float a = Q[i * 4] / 32767f, b = -Q[i * 4 + 1] / 32767f, c = -Q[i * 4 + 2] / 32767f, d = Q[i * 4 + 3] / 32767f, l = 1f / Mathf.Sqrt(a * a + b * b + c * c + d * d); _x[i] = Matrix4x4.TRS(y, new Quaternion(a * l, b * l, c * l, d * l), new Vector3(S[i * 3], S[i * 3 + 1], S[i * 3 + 2]));
+                _s[i] = Mathf.Max(S[i * 3], Mathf.Max(S[i * 3 + 1], S[i * 3 + 2])); _renk[i] = renk ? new Vector4(C[i * 4], C[i * 4 + 1], C[i * 4 + 2], C[i * 4 + 3]) : Vector4.one;
+            }
+            _hk = new Vector4[_h.Length / 2]; for (int h = 0; h < _hk.Length; h++) { int a = _h[h * 2], m = _h[h * 2 + 1]; Vector3 e = _yer[a], u = e; float s = 0; for (int i = a; i < a + m; i++) { e = Vector3.Min(e, _yer[i]); u = Vector3.Max(u, _yer[i]); s = Mathf.Max(s, _s[i]); } var o = (e + u) / 2; _hk[h] = new Vector4(o.x, o.y, o.z, (u - e).magnitude / 2); _hs.Add(s); }
+        }
+        readonly List<float> _hs = new List<float>();
+
+        /// <summary>x, z: kamera (Unity). hava: yerden yükseklik. carpan: grafik kalitesinin ayrıntı payı × dürbün.</summary>
+        internal void Planla(float x, float z, float hava, float gorus, float carpan, bool gizli)
+        {
+            if (_h == null) return; _degisti = true;
+            foreach (var g in _g)
+            {
+                foreach (var k in g.K) { k.N = 0; k.Kos.Clear(); } g.Uygun = !gizli && hava < g.Hava; if (!g.Uygun) continue; float hv = Mathf.Max(0, hava - g.HavaPay), en = g.Enuz * (g.Enuz < 2000 ? carpan : 1); float lim = Mathf.Min(gorus + 30, en);
+                for (int h = g.H0; h < g.H0 + g.Hn; h++)
+                {
+                    var c = _hk[h]; float hs = _hs[h], pay = c.w + g.Yari + g.Hx + g.Hz, dx = c.x - x, dz = c.z - z, ym = Mathf.Sqrt(dx * dx + dz * dz) - pay, sl = g.Olc == 1 ? Mathf.Min(gorus + 30, en * Mathf.Max(.6f, hs)) : lim; if (ym > sl) continue;
+                    int a = _h[h * 2], m = _h[h * 2 + 1]; foreach (var k in g.K) { k.Kos.Add(h); k.Kos.Add(k.N); }
+                    for (int i = a; i < a + m; i++)
+                    {
+                        float px = Mathf.Abs(_yer[i].x - x), pz = Mathf.Abs(_yer[i].z - z), s = _s[i], u; if (g.Hx > 0) { px = Mathf.Max(0, px - g.Hx); pz = Mathf.Max(0, pz - g.Hz); u = Mathf.Sqrt(px * px + pz * pz); } else u = Mathf.Max(0, Mathf.Sqrt(px * px + pz * pz) - g.Yari);
+                        if (u > (g.Olc == 1 ? Mathf.Min(gorus + 30, en * Mathf.Max(.6f, s)) : lim)) continue; float d = Mathf.Sqrt(u * u + hv * hv), q = g.Olc == 2 ? carpan * s : carpan;
+                        foreach (var k in g.K) if (d >= k.D0 * q && (d < k.D1 * q || k.D1 > 9e5f)) { if (k.N >= k.Sec.Length) Array.Resize(ref k.Sec, Mathf.Max(64, k.N * 2)); k.Sec[k.N++] = i; }
+                    }
+                    foreach (var k in g.K) { int j = k.Kos.Count - 1; if (k.Kos[j] == k.N) k.Kos.RemoveRange(j - 1, 2); else k.Kos.Add(k.N); }
+                }
+            }
+        }
+
+        internal void Ciz(KameraSuzgeci f, bool kamera)
+        {
+            if (!Hazir) return; bool yeni = _degisti || kamera; _degisti = false;
+            foreach (var g in _g) if (g.Uygun) foreach (var k in g.K)
+                    {
+                        if (k.N == 0) { if (k.L != null && yeni) k.L.Sifirla(); continue; } if (k.L == null || k.L.EnCok < k.N) { k.L = new OrnekListesi(null, null, Mathf.Min(g.N, Mathf.Max(32, k.N * 3 / 2))); yeni = true; }
+                        if (yeni)
+                        {
+                            k.L.Sifirla(); float pay = k.Golge ? GolgePay : 0; for (int c = 0; c < k.Kos.Count; c += Kos3) { int h = k.Kos[c]; var o = _hk[h]; float hr = o.w + g.R * _hs[h]; int s = f.Kure(o.x, o.y, o.z, hr + pay); if (s == 0) continue; for (int j = k.Kos[c + 1]; j < k.Kos[c + 2]; j++) { int i = k.Sec[j]; if (s == 1) { var y = _yer[i]; if (f.Kure(y.x, y.y, y.z, g.R * _s[i] + pay) == 0) continue; } k.L.Ekle(_x[i], _renk[i]); } }
+                        }
+                        for (int j = 0; j < k.Ag.Length; j++) k.L.Ciz(f.Sinir, _katman, k.Ag[j], k.M[j], k.YalnizGolge ? ShadowCastingMode.ShadowsOnly : k.Golge ? ShadowCastingMode.On : ShadowCastingMode.Off, !k.YalnizGolge);
+                    }
+        }
+        internal void Bosalt() { _bitti = true; if (_aglar != null) foreach (var a in _aglar) if (a != null) UnityEngine.Object.Destroy(a); _g.Clear(); _aglar = null; }
+        /// <summary>Çizilen kopya sayısı (denetim ve ölçüm).</summary>
+        internal int Cizilen { get { int n = 0; foreach (var g in _g) if (g.Uygun) foreach (var k in g.K) if (k.L != null) n += k.L.Sayi; return n; } }
+    }
+}
