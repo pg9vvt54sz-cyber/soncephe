@@ -12,6 +12,8 @@ Derleyicinin (derleme_denetimi.py) göremediği, Unity'de ancak derleme sırası
   doku     bozuk ya da uzantısı içeriğine uymayan görsel, küp doku ayarı, normal haritası adı
   model    bozuk FBX; Animator'ın istediği kliplerin FBX'lerde bulunması
   yol      kodda geçen sabit Assets/... yollarının diskte bulunması
+  ayar     paketi sessizce bozan proje ayarları: sis varyantı, köşe verisi ayıklama; korumasız eski girdi (Input) çağrısı
+  adlar    Windows'ta açılmayan ya da yalnız harf büyüklüğüyle ayrılan dosya adı, uzun yol
   kaldirilan  oyundan kaldırılan karakterlerin izi
 Her sorun "dosya:satır: nesne: neden" biçimindedir; sorun varsa çıkış kodu 1.
 Sahneyi, prefabı ve malzemeyi üretilince denetleyen: Unity içindeki SCDenetim.cs (SCBulut.OnExport çağırır).
@@ -208,6 +210,35 @@ for f in dosyalar(KOK + '/Assets', '.json'):
     t = oku(f)
     for m in re.finditer(r'"([^"\n]+\.(?:png|jpg|jpeg|tga))"', t):
         if os.path.basename(m[1]) not in TUM: sorun(f, satir(t, m.start()), m[1], 'JSON kaydındaki kaplama projede yok')
+
+# ------------------------------------------------------------------ proje ayarları (derleme durmaz ama paket bozulur)
+def ayar(dosya, ad):
+    m = re.search(r'^\s*' + ad + r': *(\S*)', oku(dosya), re.M)
+    return m[1] if m else None
+
+GS, PS = (os.path.join(KOK, 'ProjectSettings', a) for a in ('GraphicsSettings.asset', 'ProjectSettings.asset'))
+SIS = {'Linear': 'm_FogKeepLinear', 'Exponential': 'm_FogKeepExp', 'ExponentialSquared': 'm_FogKeepExp2'}
+if ayar(GS, 'm_FogStripping') != '1': sorun(GS, 0, 'm_FogStripping', 'Custom (1) değil; içerik paketlerinde sahne olmadığından sis varyantları atılır')
+for f, (kod, _) in TEMIZ.items():
+    if os.sep + os.path.join('Runtime', 'Web') + os.sep not in f: continue
+    for m in re.finditer(r'fogMode\s*=\s*FogMode\.(\w+)', kod):
+        sayim['ayar'] = sayim.get('ayar', 0) + 1
+        if ayar(GS, SIS[m[1]]) != '1': sorun(f, satir(kod, m.start()), 'FogMode.' + m[1], 'bu sisin varyantı pakete girmiyor (GraphicsSettings)')
+if ayar(PS, 'StripUnusedMeshComponents') != '0': sorun(PS, 0, 'StripUnusedMeshComponents', 'Optimize Mesh Data açık; malzemesi oyunda değişen silah ve araçların desen verisi (uv2, uv3) atılır')
+if ayar(PS, 'activeInputHandler') == '1':      # yalnız yeni girdi sistemi: UnityEngine.Input istisna atar
+    for f, (kod, _) in TEMIZ.items():
+        if os.sep + 'Runtime' + os.sep not in f: continue
+        for no, metin, k in korumasiz(kod, r'(?<![\w.])Input\.(?:[a-z]\w*|Get\w+)'):
+            if not any('INPUT' in x for x in k): sorun(f, no, metin, 'yeni girdi sistemi açıkken istisna atar; #if ENABLE_LEGACY_INPUT_MANAGER içinde olmalı')
+
+# ------------------------------------------------------------------ dosya adları (derleme makinesi Windows)
+gor = {}
+for d, k, fs in os.walk(KOK + '/Assets'):
+    for a in k + fs:
+        y = os.path.relpath(os.path.join(d, a), KOK); sayim['ad'] = sayim.get('ad', 0) + 1
+        if re.search(r'[<>:"|?*\\]|[. ]$', a) or re.match(r'(?i)(con|prn|aux|nul|com\d|lpt\d)(\.|$)', a): sorun(os.path.join(d, a), 0, '', "Windows'ta geçersiz ad")
+        if gor.setdefault(y.lower(), y) != y: sorun(os.path.join(d, a), 0, gor[y.lower()], "yalnız harf büyüklüğü farklı; Windows'ta tek dosya olur")
+        if len(y) > 150: sorun(os.path.join(d, a), 0, '', f"yol {len(y)} karakter; Windows'un 260 sınırına yaklaşır")
 
 # ------------------------------------------------------------------ kaldırılan karakterler
 KALDIRILAN = re.compile(r'Tererist|Zombi(?!e)|ZombieAI')
