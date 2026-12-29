@@ -149,13 +149,18 @@ static class BombaTesti
             foreach (bool sifir in new[] { true, false })
             {
                 adim = $"neden {i} {sifir}";
-                if (sifir) A.Yer.y = 0; else await A.YereBas(); await A.Ayar("\"hp\":1000,\"zirh\":0,\"kor\":-1,\"esya\":{\"nade\":3}"); await Uyu(700); float al = 0; Action<CanOlayi> f = x => { if (x.HasarTuru == "patlama") al += x.Hasar; }; A.C.Mac.CanDegisti += f; PatlamaOlayi? pt = null; Action<PatlamaOlayi> g = x => { if (Yatay2(x.Konum, A.Yer) < 6) pt = x; }; A.C.Mac.Patladi += g; int dz = A.Duz; long bas = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-                A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, Vector3.down, false); await Bekle(() => pt != null, 6000); await Uyu(250); A.C.Mac.CanDegisti -= f; A.C.Mac.Patladi -= g; patlama++; var s = await A.Sunucuda(); if (!sifir) { yerN++; if (al < 100) yerYok++; } else if (alcak) { altN++; if (al == 0) altYok++; } else { ustN++; if (al == 0) ustYok++; }
-                if (!sifir && al < 100) { var iz = await Denetim.Iste("iz", $"{{\"iz\":\"patla\",\"mi\":{mi},\"bas\":{bas}}}"); Not($"beklenmedik: zemin {h:0.00}, hasar {al:0.0}, patlama geldi {pt != null}, düzeltme {A.Duz - dz}, sunucu {s}, izler " + string.Join(" | ", iz["L"].Liste(q => $"by {q["by"].Tam()} ({q["x"].Sayi():0.0} {q["y"].Sayi():0.0} {q["z"].Sayi():0.0}) " + string.Join(",", q["L"].Liste(u => $"{u["i"].Tam()}: d {u["d"].Sayi():0.0} g {u["g"].Tam()} kor {u["kor"].Sayi():0.0} hp {u["hp"].Sayi():0}→{u["hp2"].Sayi():0}"))))); }
+                if (sifir) A.Yer.y = 0; else await A.Koy(y["x"].Sayi(), y["z"].Sayi()); // (y = 0'dan 4,2 m'den fazla yükselme sunucuda kabul edilmez: doğrudan yerine konur)
+                await A.Ayar("\"hp\":1000,\"zirh\":0,\"kor\":-1,\"esya\":{\"nade\":3}"); await Uyu(700); float al = 0; Action<CanOlayi> f = x => { if (x.HasarTuru == "patlama") al += x.Hasar; }; A.C.Mac.CanDegisti += f; PatlamaOlayi? pt = null; Action<PatlamaOlayi> g = x => { if (Yatay2(x.Konum, A.Yer) < 6) pt = x; }; A.C.Mac.Patladi += g; int dz = A.Duz; long bas = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+                A.C.Mac.BombaAt(A.Yer + Vector3.up * 1.4f, Vector3.down, false); await Bekle(() => pt != null, 6000); await Uyu(250); A.C.Mac.CanDegisti -= f; A.C.Mac.Patladi -= g; patlama++; var s = await A.Sunucuda(); if (!sifir)
+                {
+                    // Yamaçta bomba sekip tepenin ardına gidebilir: beklenen hasar patladığı yere göre bağımsız hesaplanır (arazi ve kutu görüşü dahil)
+                    yerN++; var iz = await Denetim.Iste("iz", $"{{\"iz\":\"patla\",\"mi\":{mi},\"bas\":{bas}}}"); bool bulundu = false; foreach (var q in iz["L"]) if (q["by"].Tam() == A.C.Mac.Ben && !bulundu) { bulundu = true; var w = WebKoordinat.Nokta(A.Yer); double px = q["x"].Sayi(), py = q["y"].Sayi(), pz = q["z"].Sayi(); var b = await Hesap(mi, px, py, pz, w.x, w.y, w.z, 0, 0); if (Math.Abs(b.Can - al) > 1.2) yerYok++; if (al < 100) Not($"yamaç: zemin {h:0.00}, bomba ({px - w.x:0.0} {py - w.y:0.0} {pz - w.z:0.0}) m öteye sekti, beklenen {b.Can:0.0}, alınan {al:0.0}"); }
+                    if (!bulundu) yerYok++;
+                } else if (alcak) { altN++; if (al == 0) altYok++; } else { ustN++; if (al == 0) ustYok++; }
                 if (i < 4) Not($"neden: zemin {h:0.00} m, kukla {(sifir ? "y=0" : "yerde")}: sunucuda y {s["y"].Sayi():0.00}, hasar {al:0.0}");
             }
         }
-        D("neden: y = 0 kukla, zemin 1,8-4,8 m: hasar YOK (eski sınamanın arızası yeniden üretildi)", altYok == altN, $"{altYok}/{altN}"); D("neden: y = 0 kukla, zemin > 5 m: sunucu yerini düzeltir, hasar var", ustYok == 0, $"hasarsız {ustYok}/{ustN}"); D("neden: yere basan kukla her yerde hasar alır", yerYok == 0, $"hasarsız {yerYok}/{yerN}"); await Bitir(A, B);
+        D("neden: y = 0 kukla, zemin 1,8-4,8 m: hasar YOK (eski sınamanın arızası yeniden üretildi)", altYok == altN, $"{altYok}/{altN}"); D("neden: y = 0 kukla, zemin > 5 m: sunucu yerini düzeltir, hasar var", ustYok == 0, $"hasarsız {ustYok}/{ustN}"); D("neden: yere basan kukla hesaplanan hasarı alır", yerYok == 0, $"{yerN - yerYok}/{yerN}"); await Bitir(A, B);
     }
 
     // ---------------------------------------------------------------- eski senaryo, arka arkaya

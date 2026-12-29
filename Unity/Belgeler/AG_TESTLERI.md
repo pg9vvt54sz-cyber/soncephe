@@ -1,0 +1,94 @@
+# Ağ sınamaları: sonuçlar (29.12.2026)
+
+C# istemcisi (`Web/Ag`), web 150.0-1'in **gerçek sunucu koduna** karşı yerel olarak koştu: 2-4 sahte oyuncu, ayrı kapı, geçici veri. Canlı sunucuya bağlanılmadı. Sunucu dosyaları değişmedi.
+Bunlar **ağ ve kural** sınamalarıdır. Ekran, sahne, görüntü, telefon ve gerçek mobil hat burada denenmedi.
+
+Koşma: `AG_PROTOKOLU.md` › 8.
+
+## Bomba hasarı
+
+**Belirti:** Çanakkale'de atan oyuncu ayağının dibindeki bombadan bazen hiç hasar almıyordu.
+
+**Kök neden (kanıtlı): oyuncunun yeri y = 0 bildiriliyordu.** Başlangıç iletisinin `yer` alanı yalnız `[x, z]`'dir; yükseklik `konum` alanındadır. İstemci `Yerim`'i `yer`'den dolduruyor, sınama kuklası da onu olduğu gibi yolluyordu. Sunucu yerin 5 m altına kadar olan konumu kabul eder; bomba zeminin üstünde patlayınca arada arazi kalır ve hasar 0 olur. Zemin 5 m'den yüksekse sunucu yeri düzelttiği için sorun görünmüyordu: "bazen" oluşunun nedeni budur.
+
+| Kanıt | Sonuç |
+|---|---|
+| Eski kukla, 60 koşu | yerin altında 8/8 hasarsız, zeminde 52/52 hasarlı |
+| Aynı yerde y = 0, zemin 1,8-4,8 m | 12/12 hasarsız |
+| Aynı yerde y = 0, zemin 6 m'den yüksek | 12/12 hasarlı (sunucu düzeltti) |
+| Aynı yerde, zemine basan oyuncu | @NEDEN@ hesaplanan hasar |
+| Düzeltmeden sonra eski senaryo (Çanakkale, bot ve rastgele bombardıman açık, 2 iş parçacığı yük) | 70 koşunun 70'inde bomba işledi |
+
+**Düzeltme:** `MacBaslangic.Yerim` artık `konum`'dan yüksekliğiyle okunur; kukla araziyi izler. Sunucuda bomba uçuşu, görüş, hasar ve takım kuralı doğru çalışıyor.
+
+**Sunucuda isteğe bağlı sertleştirme (yapılmadı):** `sunucu/denetim.js` `dikey` içindeki `- 5` payı, hileli bir telefonun yerin altından konum bildirip patlamadan korunmasına izin verir. Pay 1,5 m'ye indirilebilir; merdiven, köprü ve siperlerde ayrıca denenmeden canlıya alınmamalıdır.
+
+### Mesafe tablosu
+Beklenen hasar istemci tarafında bağımsız hesaplandı: `120 × (1 − d/8)^1,2`, yelek payı, arazi ve kutu görüşü. Sayılar doğru/deneme; parantezde en büyük sapma (can). Her düşman satırında ayakta, çömelik, yatık × yelekli, yeleksiz × 5 tekrar vardır.
+
+| Durum | Ambar | Kum Kale | Çanakkale | Karayel |
+|---|---|---|---|---|
+@TABLO@
+
+Toplam **2720/2720** ölçüm. Bir patlama birden çok kişide ölçülür; bir haritanın turu 171 patlamadır, dört haritada 600'ü aşar. Takım arkadaşı ve 8 m dışı 0 hasar aldı. 100 canla: Ambar ve Kum Kale'de ölür, Çanakkale ve Karayel'de bayılır; yelekli 1 m'de sağ kalır (49-50 can).
+Yalıtılmış sunucu denetimi (`ag_saha.cjs`): 264 denetimli patlama ve 256 doğuş denemesi, 0 hata.
+
+## Maç sistemleri
+
+| Koşu | Son sonuç |
+|---|---|
+| Çanakkale: araç, tank, havan, obüs, füze, karargâh, helikopter, uçak, revir, izleme | @SAVAS@ |
+| Karayel Adası: uçak, takip, kapı, cam, araç, yardım, kırmızı bölge, alan | 42 geçti, 0 kaldı |
+| Kum Kale: 8 el, silah, yer değişimi, puan, kapı, AWM | 28 geçti, 0 kaldı |
+| Bozuk hat | 13 geçti, 0 kaldı (iki koşu) |
+| Ses | 38 geçti, 0 kaldı |
+| Lobi, Ambar ve Çanakkale akışı (`hepsi`) | @HEPSI@ |
+
+| Sistem | Ölçülen |
+|---|---|
+| Araç | 9 m'den uzaktan binilmez; düşman binemez; koltuklar dört ekranda aynı; 110 m sürüşte sıçrama 0 cm, karşı ekran en çok 2,7 m geride; yakıt sunucu 97,80 = hesap 97,80; bitince ikisi de iner |
+| Araç hasarı | mermi, lastik, çarpma (tek seferde canın %12'si), hızlı araçla ezme 200; patlayınca içindeki ölür |
+| Sürücü kopunca | araç durur, yolcu inebilir; sürücü aynı koltuğa döner ve sürer |
+| Tank | top 1000 → 663 can; dolmadan atmaz; araca 900; patlayınca içindeki ölmez; makineli 15/15, şoför atamaz |
+| Havan | 3/3 atış, hasar uzaklığa uygun; uçuş süresi 5,35 sn (hesap 5,37); dolu havana ikinci kişi geçemez; uzaklaşan düşer |
+| Obüs | nişancı ve doldurucu; ikiyle dolum 4,0 sn; 3/3 atış; nişancı çıkınca doldurucu nişancı olur |
+| Füze | kilit 1,2 sn, hedefe uyarı, tek füzede araç yok olur, 3,5 sn ara |
+| Karargâh | sahipsizken aracına binilmez; ele geçirme üç ekranda aynı; helikopter ve kamyon yalnız sahibine |
+| Helikopter | 40 m kalkış, 200-390 m uçuş; sıçrama en çok 9 cm; makineli 12/12; havada inen düşer; iniş; patlama; yeniden gelme |
+| Savaş uçağı | uçuş ve 3 bomba (r 13). Bugün hiçbir haritaya konmuyor; sınama için eklendi |
+| Revir, izleme | tek hak, 2,4 sn sonra yatak, 8,2 sn sonra canlanma; takım arkadaşı ve öldüren takım izlenir; lobiden izleyen konum göndermez, çıkınca listeden düşer |
+| Uçak (Karayel) | yer sunucuyla 0,0 m fark; erken atlama reddi; takipçi liderle atlar ve ~8 m yanına iner |
+| Kapı, cam | 1409 kapı, 5891 cam; açma ve kırma üç istemcide aynı; kopup dönen ve sonradan giren de görür; açanı yalnız takımı bilir |
+| Yardım sandığı | yer ve içerik iki ekranda aynı; aynı eşyayı ikinci kişi alamaz |
+| Kırmızı bölge | uyarı 12,0 sn; 6/6 hasar formüle uygun |
+| Güvenli alan | 9/9 an sunucuyla aynı; dışarıda 2,49 can/sn (kural 2,60) |
+| Kum Kale | 5-3 biten 8 elin puanı iki yanda aynı; 4. elden sonra yer değişti; her elde ayrı silah seçildi; yeni elde kapılar sıfırlandı |
+
+Zırhlı araçta bomba, yakın dövüş, tabanca ve yağma ayrıca `SavasAgTesti.cs` ile sınanır (18/18).
+
+### Bozuk hat
+| Durum | Karşı ekranda sıçrama | En çok geride | Sunucu düzeltmesi |
+|---|---|---|---|
+| Temiz | 1 cm | 1,4 m | 0 |
+| 120 ms | 2 cm | 1,9 m | 0 |
+| 120 ± 80 ms | 28 cm | 2,7 m | 0 |
+| 300 ± 100 ms | 14 cm | 4,0 m | 0 |
+
+Hat 4 sn takılınca bağlantı kopmadı, kaçan iletiler sırayla geldi. Art arda 6 kopmanın 6'sında aynı maça ve aynı yere dönüldü (en uzun 0,6 sn). Sunucu yeniden başlayınca 4,6 sn'de bağlanıldı; maç kapandı (maçlar bellektedir), oturum sürdü, yeni maç açıldı. Paketler WebSocket/TCP üzerinden sırayla gelir; sıra bozulması bu yüzden denenmedi.
+
+### Ses
+Sahte LiveKit odaları, gerçek sunucu jetonu: takım, yakın (11 uzaklıkta düzey doğru) ve herkes kanalı, kişi susturma, bas-konuş, izin reddi, arka plan (62 sn), yeni jetonla dönüş (1,0 sn), ses sunucusu yokken aktarmaya düşüş (16,6 sn) ve geri dönüş. Gerçek LiveKit sunucusu ve telefon denenmedi: `LIVEKIT.md`.
+
+## Bulunup düzeltilen istemci hataları
+| Hata | Etkisi |
+|---|---|
+| `Yerim` yüksekliği 0 | oyuncu yerin altında sayılır, bomba işlemez |
+| Uçak hızı her haritada 58 | Karayel'de (92) uçağın yeri 10 saniyede ~470 m kayar, atlama anı yanlış |
+| Uçağın boyası okunmuyordu | herkes ayrı desen görürdü |
+| Havan ve obüsün listedeki durumu güncellenmiyordu | dolu, boş ve kullanan bilgisi başlangıçta kalırdı |
+| Ses odaları elle açılmazsa kurulmuyordu; paket yoksa ses hiç çalışmıyordu | artık kendiliğinden kurulur, aktarmaya düşer |
+
+## Açık kalanlar
+@ACIK@
+- Sunucuda (değiştirilmedi): havada araçtan inen oyuncunun reddedilen bir paketi de düşüş sınırını (`hava51.js` `dusus`, `hvY`) aşağı çeker; ardından her paket reddedilir ve oyuncu havada asılı kalır. Yolcu inerken eski yerini bildirirse olur; istemci bildirmediği sürece görülmez. En küçük düzeltme: `hvY`'yi yalnız konum kabul edilince yazmak.
+- Havada araçtan inen, kara durumu bildirirse sunucu düşüşü atlar; oyuncu kodu inerken `Hava` bildirmelidir.
