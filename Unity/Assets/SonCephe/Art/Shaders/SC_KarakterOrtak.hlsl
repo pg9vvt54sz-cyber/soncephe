@@ -15,6 +15,7 @@ CBUFFER_START(UnityPerMaterial)
     half4 _KU1, _KU2, _KP1, _KP2, _KB1, _KB2, _KE1, _KE2, _KK;
     // sivil: üst, alt, ayakkabı rengi · hangi bölge boyanır · uzun paça, uzun kol, çizgi · kumaş eldiven
     half4 _SR0, _SR1, _SR2, _SAc, _SUz, _SEl, _Ten, _SOrt;
+    half4 _Kam0, _Kam1, _Kam2, _Kam3, _KamAc;   // kamuflaj: üst ve alt parçanın ikinci, üçüncü rengi · hangisi kamuflajlı
     float4 _SOl; float _KolUcu;
     // eldiven deseni: x metal y pürüz z ışıma w açık renk · avuç · açık mı
     half4 _EldM, _EldD; half _EldA;   // _EldA: 0 yok, yoksa karakterin boy ölçeği
@@ -39,6 +40,21 @@ struct Giris
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 struct KoseSonuc { float3 ws; float3 nW; float4 bolge; float4 mal; float4 sal; };
+
+// ---- kamuflaj lekeleri (sivil61.js › FS_KAM ile aynı sayılar); p: dinlenme pozundaki web yeri
+float SCKamH(float x, float y, float z) { return frac(x * y * z * (x + y + z)); }
+float SCKamN(float3 x)
+{
+    float3 i = floor(x), f = frac(x); f = f * f * (3.0 - 2.0 * f);
+    float4 a = frac(float4(i.x, i.x + 1.0, i.y, i.y + 1.0) * 0.3183099 + 0.1) * 17.0; float2 z = frac(float2(i.z, i.z + 1.0) * 0.3183099 + 0.1) * 17.0;
+    return lerp(lerp(lerp(SCKamH(a.x, a.z, z.x), SCKamH(a.y, a.z, z.x), f.x), lerp(SCKamH(a.x, a.w, z.x), SCKamH(a.y, a.w, z.x), f.x), f.y),
+                lerp(lerp(SCKamH(a.x, a.z, z.y), SCKamH(a.y, a.z, z.y), f.x), lerp(SCKamH(a.x, a.w, z.y), SCKamH(a.y, a.w, z.y), f.x), f.y), f.z);
+}
+half3 SCKamuflaj(half3 t, half3 b, half3 c, float3 p)
+{
+    float n = SCKamN(p * float3(30, 40, 30) + 11.0) * .68 + SCKamN(p * float3(75, 95, 75) + 5.0) * .32, m = SCKamN(p * float3(36, 50, 36) + 37.0) * .66 + SCKamN(p * float3(90, 110, 90) + 19.0) * .34;
+    t = lerp(t, b, smoothstep(.50, .53, n)); return lerp(t, c, smoothstep(.585, .61, m));
+}
 
 float2 Ac2(float v) { v = floor(v + .5); float y = floor(v / 256.0); return float2(v - y * 256.0, y) / 255.0; }
 float4 Ac4(float2 v) { return float4(Ac2(v.x), Ac2(v.y)); }

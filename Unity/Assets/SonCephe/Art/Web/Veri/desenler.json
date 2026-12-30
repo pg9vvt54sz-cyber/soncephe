@@ -626,9 +626,9 @@
    "harf": "1",
    "ad": "Buz Diyarı",
    "esya": "M416",
-   "nadir": 0,
+   "nadir": 5,
    "rp": 0,
-   "hak": "",
+   "hak": "o.M416.1",
    "renk": [
     "#f0fcff",
     "#4ab8ff",
@@ -650,9 +650,9 @@
    "harf": "5",
    "ad": "Maskara",
    "esya": "M416",
-   "nadir": 0,
+   "nadir": 5,
    "rp": 0,
-   "hak": "",
+   "hak": "o.M416.5",
    "renk": [
     "#ffe27a",
     "#e01a30",
@@ -3188,7 +3188,8 @@
   "Sıradan",
   "Nadir",
   "Destansı",
-  "Efsane"
+  "Efsane",
+  "Kızıl Efsane"
  ],
  "ortak": [
   "karbon",

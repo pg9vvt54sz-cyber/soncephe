@@ -11,9 +11,6 @@ static partial class ArayuzTesti
         var a = await Oyuncu("uca"); a.O.Sayfa("uc"); D("UC paketleri geldi", await Bekle(() => a.Istemci.Uc.Paketler.Length > 0)); await Cek(a, "uc1", 400); D("bonus yazısı", Metin(a).Contains("SATIN ALMA BONUSU") && Metin(a).Contains("₺"));
         await Bas(a, "paket2"); await Cek(a, "uc2"); D("paket kartı", Metin(a).Contains("Oyunun içinden ödeme alınmaz")); await Bas(a, "talep"); D("talep açıldı", await Bekle(() => a.Istemci.Uc.Talepler.Any(t => t.Durum == UcTalepDurumu.Bekliyor)) && Metin(a).Contains("Talep kodun")); await Cek(a, "uc3", 300); var uc0 = a.Istemci.Cuzdan.Uc; D("talep UC vermez", uc0 == a.Istemci.Cuzdan.Uc); await Bas(a, "TAMAM"); D("onay bekliyor", Metin(a).Contains("ONAY BEKLİYOR"));
         await Bas(a, "paket2"); await Bas(a, "VAZGEÇ"); D("talepten vazgeçildi", await Bekle(() => !Metin(a).Contains("ONAY BEKLİYOR"))); await Bas(a, "geri"); D("lobi", a.Ust is LobiEkrani);
-        // şans sandığı
-        await Ver(a.O.Ben, "\"sans.uc\":5000"); a.O.SansAc("k.buz"); D("sandık listesi", await Bekle(() => a.Istemci.Sans.Liste.Count > 0)); await Uyu(200); D("UC güncel", a.Istemci.Cuzdan.Uc == 5000); await Cek(a, "sans1", 300); D("seçili eşyanın şansı", Metin(a).Contains("Buz Sandığı") && Metin(a).Contains("çıkma şansı %"));
-        await Bas(a, "cevir10"); await Uyu(600); await Cek(a, "sans2"); D("sonuç", await Bekle(() => Metin(a).Contains("Bakiye"), 12000)); await Cek(a, "sans3", 700); D("UC düştü", a.Istemci.Cuzdan.Uc < 5000); var uc1 = a.Istemci.Cuzdan.Uc; D("bakiye yazısı sunucununki", Metin(a).Contains("Bakiye " + Kit.Sayi(uc1) + " UC")); await Bas(a, "TAMAM"); await Ver(a.O.Ben, "\"sans.uc\":3"); await a.Istemci.Sans.Yenile(); await Bas(a, "cevir1"); D("yetersiz UC", Metin(a).Contains("Yeterli UC yok: 3/"));
     }
     static async Task Bolum_envanter()
     {

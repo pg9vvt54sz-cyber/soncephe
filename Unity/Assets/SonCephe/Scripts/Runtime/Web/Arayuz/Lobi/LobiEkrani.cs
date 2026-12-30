@@ -88,10 +88,10 @@ namespace SonCephe.Web.Arayuz
             var slaytlar = new[] {
                 Slayt("Etkinlikler", "Arayuz/Esya/arac_SporAraba", "KIZIL GT", "linear-gradient(105deg,#f29a7c,#f7c3a4 34%,#8ed8cf 70%,#2b3b47 78%)", .7f, .82f, "etkinlik"),
                 Slayt(rp.SetAdi.Length > 0 ? Kit.Buyuk(rp.SetAdi) : "ROYALE PASS", "Arayuz/Rp/av_kralice", rp.Bitis > 0 ? Math.Max(0, (int)Math.Ceiling((rp.Bitis - AgSaat.Simdi) / 864e5)) + " gün kaldı" : "Royale Pass", "linear-gradient(120deg,#8a2a78,#d94f9b)", .44f, 1.04f, "rp"),
-                Slayt("Mağaza", "Arayuz/Uc/p5", "UC", "linear-gradient(105deg,#17202b,#3f4f63 46%,#c08a3a 76%,#2a2a2a 82%)", .66f, 1.12f, "uc") };
+                Slayt("Mağaza", "Arayuz/Esya/kostum_gecekralicesi", "BUZ DİYARI · MASKARA", "linear-gradient(105deg,#2a0709,#a3161c 46%,#e0463a 76%,#2a0709 82%)", .66f, 1.12f, "sans") };
             Dugum Slayt(string ad, string gor, string et, string zemin, float ge, float be, string sayfa)
             {
-                float h = 58.3f * en / 137.6f; return new Dugum().Dolu().Zemin(zemin).Kirp().Tikla(sayfa == null ? null : (Action)(() => O.Sayfa(sayfa))).Ekle(Dugum.Res(gor, Sigdir.Icer).En(en * ge).Boy(h * be).Mutlak(h * (1 - be) / 2 + 1, float.NaN, float.NaN, en * (sayfa == "rp" ? .2f : .09f)),
+                float h = 58.3f * en / 137.6f; return new Dugum().Dolu().Zemin(zemin).Kirp().Tikla(sayfa == null ? null : (Action)(() => { if (sayfa == "sans") O.SansAc(""); else O.Sayfa(sayfa); })).Ekle(Dugum.Res(gor, Sigdir.Icer).En(en * ge).Boy(h * be).Mutlak(h * (1 - be) / 2 + 1, float.NaN, float.NaN, en * (sayfa == "rp" ? .2f : .09f)),
                     Dugum.Yaz(ad, 11.3f * en / 137.6f, Tip.C7, "#fff").Lh(1).Tek().YGolge("0 0 3px #000,0 1px 2px #000").Mutlak(float.NaN, float.NaN, 2.9f, 5.5f), Dugum.Yaz(et, 7.7f * en / 137.6f, Tip.C7, "#14181c").Lh(1.1f).Tek().Ic(1.2f, 3.9f).Mutlak(4.1f, float.NaN, float.NaN, 5.5f).Zemin("#ffe03a"));
             }
             var nokta = Dugum.Satir().Bosluk(3).Mutlak(float.NaN, en * .2f, 4.1f); for (int i = 0; i < 3; i++) nokta.Ekle(new Dugum().En(i == slayt ? 12.4f : 5.5f).Boy(2).Zemin(i == slayt ? "#ffd21f" : "rgba(10,14,18,.75)"));
@@ -100,7 +100,7 @@ namespace SonCephe.Web.Arayuz
                 Dugum.Satir(
                     Dugum.Satir(Dugum.Sim("rp", 28, "#ffd0e8"), Dugum.Yaz("RP", 8.5f, Tip.O7, "#ffd0e8").Lh(1).Tek().Yer(new Olcu(0, 50), default, default, new Olcu(0, 50)).Otele(-50, -50)).Ortala().Esne().Zemin("linear-gradient(150deg,rgba(255,95,176,.75),rgba(110,30,130,.8))").Tikla(() => O.Sayfa("rp")).Ad("rp")
                         .Ekle(Dugum.Yaz(rp.Seviye.ToString(), 11, Tip.C7, "#c02a7c").Lh(1.45f).Ara(.3f).Tek().YOrta().Ic(0, 3).EnAz(17).Mutlak(float.NaN, -3, -3).Zemin("#fff").Kose(8).Ustte(), bekler ? new Dugum().Kare(9).Kose(5).Zemin("#ff2f55").Mutlak(-3, -3) : null),
-                    Dugum.Satir(Dugum.Sim("sepet", 26, "#fff")).Ortala().Esne().Tikla(() => O.Sayfa("uc")).Ad("sepet")).Diz(Hiza.Esnet).Boy(Math.Max(33, 41.6f * u)).Zemin("rgba(30,40,54,.9)"),
+                    Dugum.Satir(Dugum.Sim("sepet", 26, "#fff")).Ortala().Esne().Tikla(() => O.SansAc("")).Ad("sepet")).Diz(Hiza.Esnet).Boy(Math.Max(33, 41.6f * u)).Zemin("rgba(30,40,54,.9)"),
                 new Dugum().Boy(58.3f * en / 137.6f).Zemin("#1c232c").Kirp().Ekle(slaytlar[slayt].Anahtar("s" + slayt).Canlandir(Canli.SolukBelir, .3f), Dugum.Satir(Dugum.Yaz((slayt + 1).ToString(), 12.4f, Tip.C7, "#fff").Lh(1).Tek(), Dugum.Sim("ok_sag", 10, "#fff")).Ortala().Bosluk(3).En(26).Mutlak(0, 0, 0).Zemin("linear-gradient(90deg,transparent,rgba(12,16,20,.82) 40%)").Tikla(() => { slayt = (slayt + 1) % 3; slaytT = Y.Zaman; Yenile(); }).Ad("sonraki"), nokta))
                 .En(en).Mutlak(4, 8).Canlandir(Canli.SagdanGel, .5f);
         }

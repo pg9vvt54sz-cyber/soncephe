@@ -27,9 +27,9 @@ namespace SonCephe.Web.Karakter
         static class P
         {
             static int I(string s) => Shader.PropertyToID(s);
-            public static readonly int BaseColor = I("_BaseColor"), BaseMap = I("_BaseMap"), Metallic = I("_Metallic"), Smoothness = I("_Smoothness"), KK = I("_KK"), SAc = I("_SAc"), SUz = I("_SUz"), SEl = I("_SEl"), Dus = I("_Dus"),
+            public static readonly int BaseColor = I("_BaseColor"), BaseMap = I("_BaseMap"), Metallic = I("_Metallic"), Smoothness = I("_Smoothness"), KK = I("_KK"), SAc = I("_SAc"), SUz = I("_SUz"), SEl = I("_SEl"), KamAc = I("_KamAc"), Dus = I("_Dus"),
                 EldTex = I("_EldTex"), EldM = I("_EldM"), EldD = I("_EldD"), EldA = I("_EldA"), KYer = I("_KYer"), KDon = I("_KDon"), KAsa = I("_KAsa"), KRz = I("_KRz"), KKu = I("_KKu"), Kanat = I("_Kanat"), KIs = I("_KIs");
-            public static readonly int[] R1 = { I("_KU1"), I("_KP1"), I("_KB1"), I("_KE1") }, R2 = { I("_KU2"), I("_KP2"), I("_KB2"), I("_KE2") }, SR = { I("_SR0"), I("_SR1"), I("_SR2") }, KBac = { I("_KBac0"), I("_KBac1"), I("_KBac2"), I("_KBac3"), I("_KBac4"), I("_KBac5") };
+            public static readonly int[] R1 = { I("_KU1"), I("_KP1"), I("_KB1"), I("_KE1") }, R2 = { I("_KU2"), I("_KP2"), I("_KB2"), I("_KE2") }, SR = { I("_SR0"), I("_SR1"), I("_SR2") }, Kam = { I("_Kam0"), I("_Kam1"), I("_Kam2"), I("_Kam3") }, KBac = { I("_KBac0"), I("_KBac1"), I("_KBac2"), I("_KBac3"), I("_KBac4"), I("_KBac5") };
         }
         static readonly string[] BacakAd = { "Left_UpperLeg", "Left_LowerLeg", "Left_Foot", "Right_UpperLeg", "Right_LowerLeg", "Right_Foot" };
 
@@ -135,15 +135,16 @@ namespace SonCephe.Web.Karakter
             var is_ = new List<Task>();
             async Task Model(string ad) { if (M.ContainsKey(ad)) return; M[ad] = null; var g = await Icerik.Al<GameObject>(ad); if (g != null) { tut.Add((false, ad)); M[ad] = g; } }
             async Task Resim(string ad) { if (T.ContainsKey(ad)) return; T[ad] = null; var g = await Icerik.Al<Texture2D>(ad); if (g != null) { tut.Add((true, ad)); T[ad] = g; } }
-            if (p.dosya.Length > 0) is_.Add(Model(p.dosya)); if (p.kamo.Length > 0) is_.Add(Model(p.kamo));
+            if (p.dosya.Length > 0) is_.Add(Model(p.dosya)); if (p.kamo.Length > 0) is_.Add(Model(p.kamo)); if (p.kostumDoku.Length > 0) is_.Add(Resim(p.kostumDoku));
             if (p.kask) is_.Add(Model("Aksesuar/kask")); if (p.maske.Length > 0) is_.Add(Model("Aksesuar/maske_" + p.maske)); if (p.gozluk.Length > 0) is_.Add(Model("Aksesuar/gozluk_siyah"));
             if (p.aksesuar.Length > 0) is_.Add(Model("Aksesuar/aksesuar_" + p.aksesuar)); if (p.tac.Length > 0) is_.Add(Model("Aksesuar/tac_" + p.tac)); if (p.kanat.Length > 0) is_.Add(Model("Aksesuar/kanat_" + p.kanat));
             if (d.bere) is_.Add(Model("Aksesuar/bere")); if (d.doktor) { is_.Add(Model("Kostum/doktor_Elif")); is_.Add(Model("Aksesuar/doktor_kep")); is_.Add(Model("Aksesuar/doktor_band")); }
-            string canta = "", cantaRenk = null; bool ayi = _k.ayiOl.ContainsKey(p.canta), fir = p.canta.StartsWith("firavun", System.StringComparison.Ordinal);
+            string canta = "", cantaRenk = null; bool ayi = _k.ayiOl.ContainsKey(p.canta), turk = p.canta == "turk", fir = p.canta.StartsWith("firavun", System.StringComparison.Ordinal);
             if (p.canta.Length > 0)
             {
                 if (ayi) { canta = "Aksesuar/canta_" + p.canta; is_.Add(Model("Aksesuar/canta_aski")); }
                 else if (fir) { canta = "Aksesuar/canta_" + p.canta; is_.Add(Model("Aksesuar/aski_" + Karakter)); }
+                else if (turk) canta = "Aksesuar/canta_turk_" + _k.askiKume[Karakter];
                 else { var b = p.canta.Split('_'); canta = "Aksesuar/canta_" + b[0] + "_" + _k.askiKume[Karakter]; cantaRenk = "KarakterDoku/" + _k.cantaRenk[b[1]]; is_.Add(Resim(cantaRenk)); }
                 is_.Add(Model(canta));
             }
@@ -177,13 +178,15 @@ namespace SonCephe.Web.Karakter
 
         static Vector4 Renk(Vector3 v) => new Vector4(v.x, v.y, v.z, 1f);
 
+        static void KamBoya(MaterialPropertyBlock b, GiyimPlani p) { b.SetVector(P.KamAc, p.kamAc); if (p.kamAc != Vector2.zero) for (int i = 0; i < 4; i++) b.SetVector(P.Kam[i], Renk(p.kam[i])); }
+
         void GovdeBoya(Parca g, GiyimPlani p, KarakterKatalog.EldivenB eld, Dictionary<string, Texture2D> T)
         {
             var b = g.b ??= new MaterialPropertyBlock(); b.Clear(); bool dolu = false;
-            if (g.ad == "Etek") { b.SetVector(P.BaseColor, Renk(p.sr[1])); dolu = true; }
+            if (g.ad == "Etek") { b.SetVector(P.BaseColor, Renk(p.sr[1])); KamBoya(b, p); dolu = true; }
             else if (g.tur == "elif" || g.tur == "sivil")
             {
-                for (int i = 0; i < 3; i++) b.SetVector(P.SR[i], Renk(p.sr[i])); b.SetVector(P.SAc, p.sAc); b.SetVector(P.SUz, p.sUz); if (g.tur == "sivil") b.SetVector(P.SEl, p.sEl); dolu = true;
+                for (int i = 0; i < 3; i++) b.SetVector(P.SR[i], Renk(p.sr[i])); b.SetVector(P.SAc, p.sAc); b.SetVector(P.SUz, p.sUz); KamBoya(b, p); if (g.tur == "sivil") b.SetVector(P.SEl, p.sEl); dolu = true;
                 if (g.paca >= 0) g.deri.SetBlendShapeWeight(g.paca, p.sUz.x * 100f); if (g.kolBicim >= 0) g.deri.SetBlendShapeWeight(g.kolBicim, p.sUz.y * 100f);
             }
             else if (g.tur == "govde" && p.guc != Vector4.zero) { for (int i = 0; i < 4; i++) { b.SetVector(P.R1[i], Renk(p.r1[i])); b.SetVector(P.R2[i], Renk(p.r2[i])); } b.SetVector(P.KK, p.guc); dolu = true; }
@@ -208,6 +211,7 @@ namespace SonCephe.Web.Karakter
                 else if (x.tur == "kostum" || x.tur == "rp")
                 {
                     if (_k.kostumler.TryGetValue(p.kostum, out var ko) && ko.sal) { x.b = new MaterialPropertyBlock(); _kumas = x; }
+                    if (p.kostumDoku.Length > 0 && T.TryGetValue(p.kostumDoku, out var kd) && kd != null) { if (x.b == null) x.b = new MaterialPropertyBlock(); x.b.SetTexture(P.BaseMap, kd); r.SetPropertyBlock(x.b); }
                     if (p.kostum == "firavun") _firavun = x;
                 }
                 else if (x.tur != "kamo" && x.tur != "doktor") GovdeBoya(x, p, eld, T);
@@ -227,7 +231,7 @@ namespace SonCephe.Web.Karakter
         void CantaTak(GiyimPlani p, GameObject kalip, bool ayi, bool fir, GameObject aski, Texture2D renk)
         {
             if (kalip == null) return;
-            if (!ayi && !fir) { string t = p.canta.StartsWith("buyuk", System.StringComparison.Ordinal) ? "canta_buyuk" : "canta_kucuk"; foreach (var x in Tak(kalip, t)) if (renk != null) { x.b = new MaterialPropertyBlock(); x.b.SetTexture(P.BaseMap, renk); x.r.SetPropertyBlock(x.b); } return; }
+            if (!ayi && !fir) { string t = p.canta.StartsWith("buyuk", System.StringComparison.Ordinal) ? "canta_buyuk" : p.canta == "turk" ? "canta_turk" : "canta_kucuk"; foreach (var x in Tak(kalip, t)) if (renk != null) { x.b = new MaterialPropertyBlock(); x.b.SetTexture(P.BaseMap, renk); x.r.SetPropertyBlock(x.b); } return; }
             // firavuncanta.js, rpesya.js: gövde sırtın eğimine yatırılır, askılar omuz çizgisinden geçer
             string kos = p.kostum; var O = _k.AskiOlcu(Karakter, kos); if (O == null) return;
             Tak(kalip, _yuva["Sirt"], new KarakterKatalog.Yer { yer = new Vector3(0f, 0f, -(O.b + (ayi ? .006f : .008f))), don = Quaternion.AngleAxis(-O.e * Mathf.Rad2Deg, Vector3.right), olcek = 1f }, 0);

@@ -14,14 +14,16 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Listeye başta eklenen "Standart" öğesi.</summary>
         public Esya Duz() { oz = ""; return this; }
         internal static Esya Coz(string s) { var p = s.Split(';'); return new Esya { Tur = p[0][0], Bolum = p[1], Id = p[2], Ad = p[3], Harf = p[4], Sn = int.Parse(p[5]), Rp = int.Parse(p[6]), Renk = p[7], oz = p[8], Hak = p[9] }; }
+        /// <summary>Mağaza sandığından çıkan türler (web/desen.js magazada, sunucu/sans.js TUM): iki kırmızı silah deseni, eldivenler, giysiler.</summary>
+        public bool Magazada => Sn > 0 && Rp == 0 && Hak.Length > 1 && Hak[1] == '.' && (Hak[0] == 'o' || Hak[0] == 'e' || Hak[0] == 'y');
         /// <summary>Nasıl açıldığı (web/desen.js sartYazi).</summary>
-        public string Sart => Rp > 0 ? Tur == 'y' ? "RP Sezon 01 ödülü" : $"RP Sezon 01 · {Rp}. seviye ödülü" : Sn > 0 ? EsyaKatalogu.Nadirlik[Math.Min(4, Sn)] + " · şans sandığından çıkar" : "Herkese açık";
+        public string Sart => Rp > 0 ? Tur == 'y' ? "RP Sezon 01 ödülü" : $"RP Sezon 01 · {Rp}. seviye ödülü" : Sn > 0 ? EsyaKatalogu.Nadirlik[Math.Min(5, Sn)] + (Magazada ? " · Mağaza sandığından çıkar" : " · şu an mağazada yok") : "Herkese açık";
     }
 
     /// <summary>Eşya tabloları; web'deki desen.js, kiyafet.js, arac.js ve karakterler.js'ten üretilir.</summary>
     public static class EsyaKatalogu
     {
-        public static readonly string[] Nadirlik = { "", "Sıradan", "Nadir", "Destansı", "Efsane" };
+        public static readonly string[] Nadirlik = { "", "Sıradan", "Nadir", "Destansı", "Efsane", "Kızıl Efsane" };
         /// <summary>Desen kodundaki silah sırası (web/desen.js SIRA); değişmez.</summary>
         public static readonly string[] Silahlar = { "M416", "AKM", "M1911", "M16", "KSR29", "R870", "M60", "VZ61", "AUG", "Groza", "AWM", "M249", "Uzi", "UMP", "Kar98", "M24" };
         /// <summary>Kuşam kodundaki sıra (web/kiyafet.js SIRA). "sac" oyundan kalkan yerdir, hep boştur.</summary>

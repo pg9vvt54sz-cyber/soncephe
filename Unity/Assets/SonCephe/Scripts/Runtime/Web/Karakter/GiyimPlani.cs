@@ -49,6 +49,10 @@ namespace SonCephe.Web.Karakter
         public readonly Vector3[] r1 = new Vector3[4], r2 = new Vector3[4]; public Vector4 guc;
         // sivil: üst, alt, ayakkabı rengi · hangisi boyanır · x uzun paça, y uzun kol, z çizgi · kumaş eldiven (w: var)
         public readonly Vector3[] sr = new Vector3[3]; public Vector3 sAc, sUz; public Vector4 sEl;
+        /// <summary>Kamuflaj: üst ve alt parçanın ikinci, üçüncü rengi · hangisi kamuflajlı (web/sivil61.js › kamKur).</summary>
+        public readonly Vector3[] kam = new Vector3[4]; public Vector2 kamAc;
+        /// <summary>Ağı başka kıyafetle ortak olan kıyafetin renk dokusu (boş: modelin kendi dokusu).</summary>
+        public string kostumDoku = "";
 
         const float BOYA = .94f;   // kiyafet.js › kK
 
@@ -59,6 +63,8 @@ namespace SonCephe.Web.Karakter
             if (e != null && e.sivil) { if (!K.Giyer(e, kar)) return false; renk = e.renk; uzun = e.uzun; cizgi = e.cizgi; etek = e.etek; return true; }
             return false;
         }
+
+        void Kamuflaj(KarakterKatalog K, int i, string id) { if (i > 1) return; var e = K.Bul(KarakterEq.Sira[i], id); if (e == null || e.kam == null) return; kam[i * 2] = e.kam[0]; kam[i * 2 + 1] = e.kam[1]; kamAc[i] = 1f; }
 
         static bool TakimRengi(KarakterKatalog K, string kat, string id, out Vector3 renk)
         {
@@ -88,7 +94,8 @@ namespace SonCephe.Web.Karakter
             bool siv = kos.Length == 0 && !uni && !sivilKar && !d.doktor && SivilVar(K, kar, q);
             if (kos.Length > 0) { q[KarakterEq.Maske] = q[KarakterEq.Gozluk] = q[KarakterEq.Aksesuar] = ""; if (!ko.kask || d.lobi) kaskYok = true; }
             p.kostum = kos; p.tur = uni ? Ust.Uniforma : kos.Length > 0 ? ko.rp ? Ust.KostumRp : Ust.Kostum : siv ? Ust.Sivil : Ust.Kendi;
-            p.dosya = uni ? "Kostum/asker55_" + kar : kos.Length > 0 ? "Kostum/" + kos + "_" + kar : siv ? "Kostum/sivil_" + kar : "";
+            p.dosya = uni ? "Kostum/asker55_" + kar : kos.Length > 0 ? "Kostum/" + ko.asil + "_" + kar : siv ? "Kostum/sivil_" + kar : "";
+            if (!uni && kos.Length > 0 && ko.renk.Length > 0) p.kostumDoku = "KarakterDoku/" + ko.renk;
             p.govde = p.tur == Ust.Kendi;
 
             // ---- renkler
@@ -100,7 +107,7 @@ namespace SonCephe.Web.Karakter
                     if (e != null && e.sivil) var = Sec(K, kat, id, kar, out r, out uz, out cz, out et);
                     else { var = TakimRengi(K, kat, id, out r); uz = kat == "pantolon"; }
                     if (!var) continue;
-                    p.sAc[i] = 1f; p.sr[i] = r; if (i == 0) { p.sUz.y = uz ? 1f : 0f; p.sUz.z = cz ? 1f : 0f; } else if (i == 1) { p.sUz.x = uz ? 1f : 0f; p.etek = et; }
+                    p.sAc[i] = 1f; p.sr[i] = r; p.Kamuflaj(K, i, id); if (i == 0) { p.sUz.y = uz ? 1f : 0f; p.sUz.z = cz ? 1f : 0f; } else if (i == 1) { p.sUz.x = uz ? 1f : 0f; p.etek = et; }
                 }
                 if (!p.govde) p.etek = false;
             }
@@ -117,7 +124,7 @@ namespace SonCephe.Web.Karakter
                     {
                         string kat = KarakterEq.Sira[i], id = q[i];
                         if (!Sec(K, kat, id, kar, out var r, out bool uz, out bool cz, out bool et)) { if (!TakimRengi(K, kat, id, out r)) r = K.sivilBos[i]; uz = true; cz = et = false; }
-                        p.sAc[i] = 1f; p.sr[i] = r; if (i == 0) { p.sUz.y = uz ? 1f : 0f; p.sUz.z = cz ? 1f : 0f; } else if (i == 1) { p.sUz.x = uz ? 1f : 0f; p.etek = et; }
+                        p.sAc[i] = 1f; p.sr[i] = r; p.Kamuflaj(K, i, id); if (i == 0) { p.sUz.y = uz ? 1f : 0f; p.sUz.z = cz ? 1f : 0f; } else if (i == 1) { p.sUz.x = uz ? 1f : 0f; p.etek = et; }
                     }
                     if (K.takimlar.TryGetValue(q[KarakterEq.Eldiven], out var te) && te.boyali) p.sEl = new Vector4(te.r2.x, te.r2.y, te.r2.z, 1f);
                 }

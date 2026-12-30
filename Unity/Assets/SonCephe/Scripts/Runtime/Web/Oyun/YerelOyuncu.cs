@@ -37,7 +37,7 @@ namespace SonCephe.Web.Oyun
         // ------------------------------------------------------------ silah ve birinci şahıs kolu
         public async Task SavasBagla(SavasYonetici s)
         {
-            _savas = s; var o = s.oyuncuSavas; o.GovdeKur(gorunum.Karakter, gorunum.Kemik, hareket.animator.ik, gorunum.Animator, gorunum.Kok); o.tasiyici.SirtEk = () => gorunum != null ? gorunum.SirtEk : 0f; string c = giyim.eq != null ? giyim.eq[KarakterEq.Canta] : ""; s.CantaTuru = c.StartsWith("ayi", StringComparison.Ordinal) ? "ayi" : c.StartsWith("firavun", StringComparison.Ordinal) ? "firavun" : ""; s.GiyimDegisti += Bulunan;
+            _savas = s; var o = s.oyuncuSavas; o.GovdeKur(gorunum.Karakter, gorunum.Kemik, hareket.animator.ik, gorunum.Animator, gorunum.Kok); o.tasiyici.SirtEk = () => gorunum != null ? gorunum.SirtEk : 0f; string c = giyim.eq != null ? giyim.eq[KarakterEq.Canta] : ""; s.CantaTuru = c.StartsWith("ayi", StringComparison.Ordinal) ? "ayi" : c.StartsWith("firavun", StringComparison.Ordinal) ? "firavun" : c == "turk" ? "turk" : ""; s.GiyimDegisti += Bulunan;
             var g = new GameObject("GozKolu"); g.transform.SetParent(kok.transform, false); var k = g.AddComponent<KarakterGorunum>(); k.AnimatorSeyrek = false; k.SabitDuzey = 0; k.GorusSec(KarakterGorus.Birinci); bool oldu = await k.Kur(giyim.karakter, giyim.eq, giyim.durum); if (_kapandi || k == null) { if (g != null) UnityEngine.Object.Destroy(g); return; } if (!oldu) { UnityEngine.Object.Destroy(g); return; }
             kol = k; o.goz.KolKoy(g, k.Animator, gorunum.Kok, gorunum.Animator, gorunum.Karakter); o.goz.UzunKol = u => { if (kol != null) kol.GorusSec(u ? KarakterGorus.BirinciUzunKol : KarakterGorus.Birinci); };
         }

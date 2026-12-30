@@ -91,7 +91,7 @@ namespace SonCephe.EditorTools
             Vector4 ek = elVar ? new Vector4(SCJson.F(eld[0]), SCJson.F(eld[1]), SCJson.F(eld[2]), SCJson.F(eld[3])) : Vector4.zero;
             int n = p.Length / 3;
             var K = new Kose { n = n, p = new Vector3[n], nr = nr == null ? null : new Vector3[n], uv = uv == null ? null : new Vector2[n], c = c == null ? null : new Color[n] };
-            bool u1 = rp || kabart || pan != null || kn != null, u2 = bolge != null || rp || dk != null || oteki != null, u3 = elVar || kumas || kno != null;
+            bool u1 = rp || kabart || pan != null || kn != null || ad == "Etek" /* kamuflaj lekelerinin yeri */, u2 = bolge != null || rp || dk != null || oteki != null, u3 = elVar || kumas || kno != null;
             if (u1) K.u1 = new Vector4[n]; if (u2) K.u2 = new Vector4[n]; if (u3) K.u3 = new Vector4[n]; if (kumas) K.egim = new Vector4[n];
             if (pan != null) { K.pacaP = new Vector3[n]; K.pacaN = new Vector3[n]; K.kolP = new Vector3[n]; K.kolN = new Vector3[n]; }
             for (int i = 0; i < n; i++)

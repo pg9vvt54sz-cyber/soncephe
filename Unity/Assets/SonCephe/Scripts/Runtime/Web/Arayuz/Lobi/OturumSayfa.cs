@@ -38,8 +38,8 @@ namespace SonCephe.Web.Arayuz
         public void EnvanterAc(string hak) { var e = Y.Bul<EnvanterEkrani>(); if (e != null) Y.Kapat(e); e = new EnvanterEkrani(); e.Sec(hak); Y.Ac(e); }
         /// <summary>RP sayfasını bu ödülün önizlemesiyle açar.</summary>
         public void RpAc(string hak) { var e = Y.Bul<RpEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new RpEkrani { hedef = hak }); }
-        /// <summary>Şans sandığı, verilen eşya seçili. Kızıl GT sandıktan değil etkinlikten kazanılır. Web'de olduğu gibi şimdilik kapalıdır (SANS_ACIK): lobide düğmesi yoktur.</summary>
-        public void SansAc(string hak) { if (hak == Etkinlik.Odul) { Sayfa("etkinlik"); return; } var e = Y.Bul<SansEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new SansEkrani { sec = hak ?? "" }); }
+        /// <summary>Mağaza, verilen eşya seçili (boşsa seçimsiz). Kızıl GT sandıktan değil etkinlikten kazanılır; mağazada çıkmayan eşya için sayfa açılmaz.</summary>
+        public void SansAc(string hak) { if (hak == Etkinlik.Odul) { Sayfa("etkinlik"); return; } var es = EsyaKatalogu.Hak(hak); if (es != null && !es.Magazada) { Y.Uyari("Bu eşya şu an mağazada yok"); return; } var e = Y.Bul<SansEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new SansEkrani { sec = hak ?? "" }); }
         /// <summary>Oyuncunun profil sayfası; kendi numaram kendi profilimi açar.</summary>
         public async void ProfilAc(string gid)
         {

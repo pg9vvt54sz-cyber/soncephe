@@ -36,7 +36,7 @@ namespace SonCephe.Web.Arayuz
             switch (h)
             {
                 case "d": d = Desen("M416", a); break; case "k": d = Desen("kasa", a); break; case "e": d = Desen("eldiven", a); break; case "b": d = Desen("b_" + a, ""); break;
-                case "o": d = Dugum.Res("Arayuz/Rp/" + a.ToLowerInvariant() + "_ikon", Sigdir.Icer); break;
+                case "o": d = b != "6" ? Desen(a, a + "." + b) : Dugum.Res("Arayuz/Rp/" + a.ToLowerInvariant() + "_ikon", Sigdir.Icer); break;
                 case "a": d = Dugum.Res(a == "PembeCabrio" ? "Arayuz/Rp/cabrio_ikon" : "Arayuz/Esya/arac_" + a, Sigdir.Icer); break;
                 case "y": d = Dugum.Res("Arayuz/Esya/" + a + "_" + b, Sigdir.Icer); break; case "j": d = Dugum.Res("Arayuz/Rp/dans_ikon", Sigdir.Icer); break;
                 case "v": return Dugum.Satir(Dugum.Res("Arayuz/Rp/av_" + a).Kare(m).Kose(m / 2)).Ortala().En(en).Boy(boy);

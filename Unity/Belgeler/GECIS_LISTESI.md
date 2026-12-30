@@ -43,7 +43,7 @@ Arada tek sürüm var (150.0-1, 65 dosya). İçeriğin tamamı:
 - [~] Sivil giysiler (A4): tişört, uzun kollu, şort, pantolon, etek (yalnız kadın karakterler), spor ayakkabı; 12 renk.
 - [~] Kask (5 renk), gizleme ve tak/çıkar hareketi (A4).
 - [~] Gaz maskesi, güneş gözlüğü, altın çerçeve gözlük (A4).
-- [~] Çantalar (A4): taktik ve büyük (çöl, siyah), Firavun 1-3, RP oyuncak ayı 1-3; kapasite 150/250/300/350.
+- [~] Çantalar (A4): taktik ve büyük (çöl, siyah), Firavun 1-3, RP oyuncak ayı 1-3, Ay Yıldız Çantası (mağaza); kapasite 150/250/300/350.
 - [~] Taç, melek kanatları (açılıp kapanır), kemer ilk yardım çantası, kemer mermi kutusu (A4).
 - [~] Paraşüt görünümleri (A4): Haki, Siyah, Kum, Lacivert, Kırmızı beyaz, Turuncu, Pembe Kelebek (RP).
 - [~] Eldivenler (A4): 15 desen, Pembe Kız Eldiveni (RP 43), Buz Perisi eldiveni.
@@ -180,7 +180,7 @@ Kaynak: `game` `config` `kapi` `net-vps` `ws-isci` `ara` `mac` `takim` `takip` `
   - Sunucu: hazır ve test edildi, yalnız `unity-migration` dalında (`sunucu/rp.js`, `seviyeSatin`). Canlı sunucuda yok.
   - Unity'de yapılacak: RP ekranında "Seviye al" düğmesi; adet seçimi (1, 5, 10, 100'e kadar), toplam fiyat, bakiye ve açılacak ödüllerin görüldüğü onay penceresi; UC yetmezse UC sayfasına geçiş; seviye atlama kutlaması. RP'yi açmamış oyuncuya yalnız ücretsiz ödüllerin açılacağı yazılır.
 - [~] **RP ödül sistemi** (A3, A4, A6): 100 premium ve ücretsiz ödül sırası, tek tek ve "tümünü al", kilit, alındı ve alınabilir durumları, sıradaki büyük ödül, RP'yi sonradan açınca geçmiş seviyelerin ödülleri, sezon sonunda kendiliğinden teslim, toplam 600 UC. 9 avatar, 6 arka plan, 5 ünvan, 12 emoji, 3 çerçeve ve ana ödüller. Ödül tablosu yalnız `sunucu/rp_veri.js`; Unity'ye elle yazılmaz, sunucudan gelir.
-- [~] Şans sandığı, UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Etkinlik kartı Kızıl GT yarış yolunu açar (30.12.2026; `Unity/Belgeler/ETKINLIK.md`). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
+- [~] Mağaza (60 / 500 UC sandık: kırmızı Buz Diyarı ve Maskara, 4 yeni kıyafet, kamuflaj tişört/şort/etek; 30.12.2026, `Unity/Belgeler/MAGAZA.md`), UC bakiyesi, 6 UC paketi ve yönetici onayı, etkinlik kartı (A6). Etkinlik kartı Kızıl GT yarış yolunu açar (30.12.2026; `Unity/Belgeler/ETKINLIK.md`). Mağaza sürümünde ödeme kuralları ayrıca incelenecek.
 - [~] Envanter: karakter, bölümler, arama, sıralama, desen ızgaraları (A6).
 - [~] Ayarlar (A6): Genel, grafik (Akıcı, Dengeli, HD, HDR, Ultra HD), FPS 30-120, renk stili, ses grupları ve kutuları, hassasiyet, jiroskop, atış, eğilme ve dürbün modları, titreşim; düzen ve hassasiyet paylaşım kodları.
 - [~] Bildirme, yönetim, yetkili görünümü (A6).

@@ -20,7 +20,7 @@ namespace SonCephe.Web.Ag
     public readonly struct UcKazanci { public readonly string Neden; public readonly int Uc; public UcKazanci(string n, int u) { Neden = n; Uc = u; } }
 
     /// <summary>
-    /// Şans sandığı (web/sans.js, sunucu/sans.js). Çekilişi sunucu yapar. İşlem numarası sonuç gelene kadar saklanır:
+    /// Mağaza sandığı (web/sans.js, sunucu/sans.js). Çekilişi sunucu yapar. İşlem numarası sonuç gelene kadar saklanır:
     /// bağlantı koparsa aynı çevirme yinelenir, sunucu aynı sonucu döndürür ve ikinci kez UC almaz.
     /// </summary>
     public sealed class Sans
@@ -34,7 +34,9 @@ namespace SonCephe.Web.Ag
         public int OnFiyat { get; private set; }
         /// <summary>Sunucunun oran, teselli ve iade tabloları (ekranda gösterilir).</summary>
         public Dictionary<string, object> Tablolar { get; private set; } = new Dictionary<string, object>();
-        /// <summary>Çıkabilecek eşyalar: [anahtar, sınıf, …].</summary>
+        /// <summary>Payların tamamı: bir eşyanın şansı kendi payı / Pay.</summary>
+        public int Pay { get; private set; } = 100000;
+        /// <summary>Çıkabilecek eşyalar: [anahtar, sınıf, pay].</summary>
         public List<object> Liste { get; private set; } = new List<object>();
         /// <summary>Sonucu bilinmeyen çevirmenin adedi; yoksa 0.</summary>
         public int Belirsiz => no != null ? adet : 0;
@@ -55,6 +57,7 @@ namespace SonCephe.Web.Ag
             Giris(d);
             TekFiyat = d["fiyat"]["1"].Tam();
             OnFiyat = d["fiyat"]["10"].Tam();
+            Pay = Math.Max(1, d["pay"].Tam(100000));
             foreach (var k in new[] { "oran", "teselli", "iade", "kazanc" }) Tablolar[k] = d[k].Kopya();
             Liste = d["L"].Kopya() as List<object> ?? new List<object>();
             Degisti?.Invoke();

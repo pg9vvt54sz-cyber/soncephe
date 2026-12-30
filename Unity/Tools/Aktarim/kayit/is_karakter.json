@@ -429,42 +429,51 @@
    ]
   },
   "sivil|Can": {
-   "o": "f1cf7b4600567315",
+   "o": "440c3ca67f97b8af",
    "c": [
+    "Dokular/066add21504df89b_Renk.jpg",
     "Dokular/3cd3832d01cdd1e2_Renk.jpg",
+    "Dokular/c7a7df2dedc05c20_Normal.jpg",
     "Dokular/f2c65e7c015655da_Ham.png",
     "Kostum/sivil_Can.glb"
    ]
   },
   "sivil|Ali": {
-   "o": "f1cf7b4600567315",
+   "o": "440c3ca67f97b8af",
    "c": [
+    "Dokular/8480999525322fbd_Normal.jpg",
+    "Dokular/f0cb952ddaad6ba3_Renk.jpg",
     "Kostum/sivil_Ali.glb"
    ]
   },
   "sivil|Askim": {
-   "o": "f1cf7b4600567315",
+   "o": "440c3ca67f97b8af",
    "c": [
+    "Dokular/03e5fd5bdb262721_Renk.jpg",
+    "Dokular/220b3c8182f37578_Normal.jpg",
     "Dokular/7096d5e7bb865265_Ham.png",
     "Dokular/d9828ed3d8927066_Renk.jpg",
     "Kostum/sivil_Askim.glb"
    ]
   },
   "sivil|Ahu": {
-   "o": "f1cf7b4600567315",
+   "o": "440c3ca67f97b8af",
    "c": [
+    "Dokular/995431ed392f626f_Renk.jpg",
     "Kostum/sivil_Ahu.glb"
    ]
   },
   "sivil|Aysun": {
-   "o": "f1cf7b4600567315",
+   "o": "440c3ca67f97b8af",
    "c": [
+    "Dokular/5e1e26fae445ff7c_Renk.jpg",
     "Kostum/sivil_Aysun.glb"
    ]
   },
   "sivil|Kumru": {
-   "o": "f1cf7b4600567315",
+   "o": "440c3ca67f97b8af",
    "c": [
+    "Dokular/58ef47be1728be6a_Renk.jpg",
     "Kostum/sivil_Kumru.glb"
    ]
   },
@@ -529,7 +538,7 @@
    ]
   },
   "esyalar": {
-   "o": "f1cf7b4600567315",
+   "o": "44f52de980d329ba",
    "c": [
     "Aksesuar/aksesuar_ilkyardim.glb",
     "Aksesuar/aksesuar_mermi.glb",
@@ -545,14 +554,21 @@
     "Aksesuar/canta_kucuk_Can.glb",
     "Aksesuar/canta_kucuk_Elif.glb",
     "Aksesuar/canta_kucuk_Erkek.glb",
+    "Aksesuar/canta_turk_Askim.glb",
+    "Aksesuar/canta_turk_Can.glb",
+    "Aksesuar/canta_turk_Elif.glb",
+    "Aksesuar/canta_turk_Erkek.glb",
     "Aksesuar/gozluk_siyah.glb",
     "Aksesuar/kanat_melek.glb",
     "Aksesuar/kask.glb",
     "Aksesuar/maske_gaz.glb",
     "Aksesuar/tac_kelebek.glb",
     "Dokular/0a165ead1acdcdf6_Normal.jpg",
+    "Dokular/2858c2af88630b8a_Renk.jpg",
     "Dokular/3cd173322b2fec3b_Renk.jpg",
+    "Dokular/47580f966385685a_Normal.jpg",
     "Dokular/5bf8e0561597a3ed_Renk.jpg",
+    "Dokular/5ca8aff70e7b7ad5_MetallicSmoothness.png",
     "Dokular/7e28fcfba83b459b_Normal.jpg",
     "Dokular/89668701c93dcb92_Renk.jpg",
     "Dokular/a050d8815a247549_Renk.jpg",
@@ -676,11 +692,11 @@
    ]
   },
   "katalog": {
-   "o": "f1cf7b4600567315",
+   "o": "44f52de980d329ba",
    "c": []
   },
   "eqOrnek": {
-   "o": "f1cf7b4600567315",
+   "o": "44f52de980d329ba",
    "c": []
   },
   "firavunIsik": {
@@ -688,6 +704,30 @@
    "c": [
     "Aksesuar/firavun_isik.glb",
     "Dokular/a8dc4af2020ca3d6_Renk.png"
+   ]
+  },
+  "kostumDoku|atesperisi": {
+   "o": "440c3ca67f97b8af",
+   "c": [
+    "KarakterDoku/kostum_atesperisi_Renk.jpg"
+   ]
+  },
+  "kostumDoku|gecekralicesi": {
+   "o": "440c3ca67f97b8af",
+   "c": [
+    "KarakterDoku/kostum_gecekralicesi_Renk.jpg"
+   ]
+  },
+  "kostumDoku|zumrutfiravun": {
+   "o": "440c3ca67f97b8af",
+   "c": [
+    "KarakterDoku/kostum_zumrutfiravun_Renk.png"
+   ]
+  },
+  "kostumDoku|buzkuzgunu": {
+   "o": "440c3ca67f97b8af",
+   "c": [
+    "KarakterDoku/kostum_buzkuzgunu_Renk.png"
    ]
   }
  }

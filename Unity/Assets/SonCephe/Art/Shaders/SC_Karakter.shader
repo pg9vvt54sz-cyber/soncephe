@@ -30,6 +30,11 @@ Shader "SonCephe/Karakter"
         [HideInInspector] _SR0("", Vector) = (0,0,0,0)
         [HideInInspector] _SR1("", Vector) = (0,0,0,0)
         [HideInInspector] _SR2("", Vector) = (0,0,0,0)
+        [HideInInspector] _Kam0("", Vector) = (0,0,0,0)
+        [HideInInspector] _Kam1("", Vector) = (0,0,0,0)
+        [HideInInspector] _Kam2("", Vector) = (0,0,0,0)
+        [HideInInspector] _Kam3("", Vector) = (0,0,0,0)
+        [HideInInspector] _KamAc("", Vector) = (0,0,0,0)
         [HideInInspector] _SAc("", Vector) = (0,0,0,0)
         [HideInInspector] _SUz("", Vector) = (0,0,0,0)
         [HideInInspector] _SEl("", Vector) = (0,0,0,0)
@@ -76,6 +81,7 @@ Shader "SonCephe/Karakter"
             #pragma shader_feature_local _KUMAS
             #pragma shader_feature_local_fragment _BOLGE
             #pragma shader_feature_local_fragment _SIVIL
+            #pragma shader_feature_local_fragment _ETEKLIK
             #pragma shader_feature_local_fragment _KOSTUM
             #pragma shader_feature_local_fragment _UNIFORMA
             #pragma shader_feature_local_fragment _KOSERENK
@@ -122,12 +128,16 @@ Shader "SonCephe/Karakter"
                     half3 mk = smoothstep(.3, .7, mh); half lm = dot(c, half3(.2126, .7152, .0722)); half3 g = clamp(pow(max(lm / _SOrt.xyz, 1e-4), .62), .42, 1.55);
                     mk.x *= step(.46, y) * step(ax, _SOl.z + .035) * step(y, .88); mk.y *= step(_SOl.x - .03, y) * step(y, .60) * step(ax, .2); if (y > _SOl.y + .012) mk.z = 0;
                     half3 ust = _SR0.rgb; if (_SUz.z > .5 && frac((ax > .098 ? ax : y) * 34.0) < .36) ust = half3(.80, .79, .76);
-                    c = lerp(c, ust * g.x, mk.x * _SAc.x); c = lerp(c, _SR1.rgb * g.y, mk.y * _SAc.y); c = lerp(c, _SR2.rgb * g.z, mk.z * _SAc.z);
+                    half3 alt = _SR1.rgb; if (_KamAc.x > .5) ust = SCKamuflaj(ust, _Kam0.rgb, _Kam1.rgb, sp); if (_KamAc.y > .5) alt = SCKamuflaj(alt, _Kam2.rgb, _Kam3.rgb, sp);
+                    c = lerp(c, ust * g.x, mk.x * _SAc.x); c = lerp(c, alt * g.y, mk.y * _SAc.y); c = lerp(c, _SR2.rgb * g.z, mk.z * _SAc.z);
                     half kat = .93 + .07 * sin(y * 150.0 + sin(sp.x * 70.0 + y * 40.0) * 1.7) * sin(sp.z * 60.0 + y * 25.0);
                     half pa = _SUz.x * step(ax, .2) * step(_SOl.y, y) * (1 - smoothstep(_SOl.x + .02, _SOl.x + .05, y)); c = lerp(c, _SR1.rgb * kat * (y < _SOl.y + .007 ? .7 : 1.0), pa);
                     half ko = _SUz.y * step(.6, y) * smoothstep(_SOl.z - .022, _SOl.z - .008, ax) * step(ax, _KolUcu); c = lerp(c, _SR0.rgb * kat * (ax > _KolUcu - .008 ? .72 : 1.0), ko);
                     if ((y > .6 ? _SUz.y : _SUz.x) > .5) on = 1;   // uzatılan kumaşın iç yüzü de dıştan ışık alır (FS_NOR)
                 }
+                #endif
+                #ifdef _ETEKLIK
+                if (_KamAc.y > .5) c = SCKamuflaj(c, _Kam2.rgb, _Kam3.rgb, i.a1.xyz);
                 #endif
                 #ifdef _UNIFORMA
                 if (_Dus > .5)

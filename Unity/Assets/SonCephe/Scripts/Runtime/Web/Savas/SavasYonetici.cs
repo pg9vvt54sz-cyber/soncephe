@@ -200,9 +200,9 @@ namespace SonCephe.Web.Savas
         internal void CantaDegisti() => _cantaKirli = true;
         internal void GiyimYaz()
         {
-            var c = oyuncuSavas.canta; int cs = c.CantaSeviye; bool ayi = CantaTuru == "ayi", fir = CantaTuru == "firavun"; durum.cantaGorunum = cs < 2 ? "" : ayi ? cs == 2 ? "ayi1" : "ayi3" : fir ? cs == 2 ? "firavun1" : "firavun3" : cs == 2 ? "kucuk_siyah" : "buyuk_col"; durum.kamuflaj = c.Kamuflaj; if (GiyimDegisti != null) GiyimDegisti(c.KaskDayanim > 0 ? c.KaskSeviye : 0, c.YelekSeviye, cs, c.Kamuflaj);
+            var c = oyuncuSavas.canta; int cs = c.CantaSeviye; bool ayi = CantaTuru == "ayi", fir = CantaTuru == "firavun"; durum.cantaGorunum = cs < 2 ? "" : CantaTuru == "turk" ? "turk" : ayi ? cs == 2 ? "ayi1" : "ayi3" : fir ? cs == 2 ? "firavun1" : "firavun3" : cs == 2 ? "kucuk_siyah" : "buyuk_col"; durum.kamuflaj = c.Kamuflaj; if (GiyimDegisti != null) GiyimDegisti(c.KaskDayanim > 0 ? c.KaskSeviye : 0, c.YelekSeviye, cs, c.Kamuflaj);
         }
-        /// <summary>Karakterin çanta görünümü: "ayi", "firavun" ya da boş; bulunan çantanın deseni buna göre seçilir.</summary>
+        /// <summary>Karakterin çanta görünümü: "ayi", "firavun", "turk" ya da boş; bulunan çantanın deseni buna göre seçilir.</summary>
         public string CantaTuru = "";
 
         // ------------------------------------------------------------------ kare

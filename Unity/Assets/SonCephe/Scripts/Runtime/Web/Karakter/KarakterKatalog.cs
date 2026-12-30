@@ -9,9 +9,11 @@ namespace SonCephe.Web.Karakter
     /// <summary>Karakter ve kıyafet kataloğu: Veri/kiyafet.json (üretici: is_karakter.mjs, web kaynaklarından). Renkler doğrusaldır (sRGB değil).</summary>
     public sealed class KarakterKatalog
     {
-        public sealed class Esya { public string kat, id, ad, hak, tur, gizle, yuva; public int sn, rp; public bool sivil, destan, uzun, cizgi, etek; public Vector3 renk; public string[] dosya, kar; }
+        public sealed class Esya { public string kat, id, ad, hak, tur, gizle, yuva; public int sn, rp; public bool sivil, destan, uzun, cizgi, etek; public Vector3 renk; public string[] dosya, kar; /// <summary>Kamuflajın ikinci ve üçüncü rengi (web/sivil61.js › kamo); düz renkte null.</summary>
+            public Vector3[] kam; }
         public sealed class Takim { public string ad; public bool boyali; public Vector3 r1, r2; }
-        public sealed class KostumB { public string id, ad, eld; public bool kask, rp, sal, etek; public Vector3 bac; }
+        public sealed class KostumB { public string id, ad, eld; public bool kask, rp, sal, etek; public Vector3 bac; /// <summary>Ağı ortak olan asıl kıyafet (kendisi: id) · onun yerine takılan renk dokusu (KarakterDoku; boş: kendi dokusu).</summary>
+            public string asil, renk; }
         public sealed class Kisi { public string id, ad, acik; public float boy, boyOran, birim, sirtZ; public Vector3 kalca; public bool ozel, sivil, etek; }
         public struct Yer { public Vector3 yer; public Quaternion don; public float olcek; }
         public sealed class Takma { public string yuva; public Dictionary<string, Yer> kar = new Dictionary<string, Yer>(); }
@@ -52,6 +54,7 @@ namespace SonCephe.Web.Karakter
         static object G(object o, string k) => SCJson.Get(SCJson.O(o), k);
         static Vector3 V3(object o) { var l = SCJson.L(o); return l.Count < 3 ? Vector3.zero : new Vector3(SCJson.F(l[0]), SCJson.F(l[1]), SCJson.F(l[2])); }
         static Vector4 V4(object o, float w = 0f) { var l = SCJson.L(o); return l.Count < 3 ? Vector4.zero : new Vector4(SCJson.F(l[0]), SCJson.F(l[1]), SCJson.F(l[2]), l.Count > 3 ? SCJson.F(l[3]) : w); }
+        static Vector3[] KamOku(object o) { var l = SCJson.L(o); return l.Count < 2 ? null : new[] { V3(l[0]), V3(l[1]) }; }
         static string[] S(object o) { var l = SCJson.L(o); var y = new string[l.Count]; for (int i = 0; i < y.Length; i++) y[i] = SCJson.S(l[i]); return y; }
         static float[] F(object o) { var l = SCJson.L(o); var y = new float[l.Count]; for (int i = 0; i < y.Length; i++) y[i] = SCJson.F(l[i]); return y; }
         static bool Var(object o) => o is bool b ? b : o != null && SCJson.F(o) != 0f;
@@ -73,14 +76,14 @@ namespace SonCephe.Web.Karakter
                 {
                     kat = SCJson.S(G(o, "kat")), id = SCJson.S(G(o, "id")), ad = SCJson.S(G(o, "ad")), hak = SCJson.S(G(o, "hak")), tur = SCJson.S(G(o, "tur")), gizle = SCJson.S(G(o, "gizle")), yuva = SCJson.S(G(o, "yuva")),
                     sn = SCJson.I(G(o, "sn")), rp = SCJson.I(G(o, "rp")), sivil = Var(G(o, "sivil")), destan = Var(G(o, "destan")), uzun = Var(G(o, "uzun")), cizgi = Var(G(o, "cizgi")), etek = Var(G(o, "etek")),
-                    renk = V3(G(o, "renk")), dosya = S(G(o, "dosya")), kar = S(G(o, "kar")),
+                    renk = V3(G(o, "renk")), kam = KamOku(G(o, "kam")), dosya = S(G(o, "dosya")), kar = S(G(o, "kar")),
                 };
                 esyalar.Add(e); _bul[e.kat + "." + e.id] = e;
             }
             foreach (var o in SCJson.L(J["kategori"])) { var l = SCJson.L(o); kategoriler.Add((SCJson.S(l[0]), SCJson.S(l[1]))); }
             foreach (var k in O(J["karakter"])) { var o = k.Value; kisiler[k.Key] = new Kisi { id = k.Key, ad = SCJson.S(G(o, "ad")), acik = SCJson.S(G(o, "acik")), boy = SCJson.F(G(o, "boy")), boyOran = SCJson.F(G(o, "boyOran")), birim = SCJson.F(G(o, "birim")), sirtZ = SCJson.F(G(o, "sirtZ")), kalca = WebKoordinat.Nokta(V3(G(o, "kalca"))), ozel = Var(G(o, "ozel")), sivil = Var(G(o, "sivil")), etek = Var(G(o, "etek")) }; }
             foreach (var k in O(J["renk"])) { var o = k.Value; takimlar[k.Key] = new Takim { ad = SCJson.S(G(o, "ad")), boyali = G(o, "r1") != null, r1 = V3(G(o, "r1")), r2 = V3(G(o, "r2")) }; }
-            foreach (var k in O(J["kostum"])) { var o = k.Value; kostumler[k.Key] = new KostumB { id = k.Key, ad = SCJson.S(G(o, "ad")), eld = SCJson.S(G(o, "eld")), kask = Var(G(o, "kask")), rp = Var(G(o, "rp")), sal = Var(G(o, "sal")), etek = Var(G(o, "etek")), bac = V3(G(J["bac"], k.Key)) }; }
+            foreach (var k in O(J["kostum"])) { var o = k.Value; kostumler[k.Key] = new KostumB { id = k.Key, asil = SCJson.S(G(o, "asil"), k.Key), renk = SCJson.S(G(o, "renk")), ad = SCJson.S(G(o, "ad")), eld = SCJson.S(G(o, "eld")), kask = Var(G(o, "kask")), rp = Var(G(o, "rp")), sal = Var(G(o, "sal")), etek = Var(G(o, "etek")), bac = V3(G(J["bac"], k.Key)) }; }
             foreach (var k in O(J["takma"])) { var t = new Takma { yuva = SCJson.S(G(k.Value, "yuva")) }; foreach (var q in O(G(k.Value, "kar"))) t.kar[q.Key] = YerOku(q.Value); takmalar[k.Key] = t; }
             foreach (var k in O(J["eldiven"])) { var o = k.Value; eldivenler[k.Key] = new EldivenB { id = k.Key, ad = SCJson.S(G(o, "ad")), doku = SCJson.S(G(o, "doku")), hak = SCJson.S(G(o, "hak")), metal = SCJson.F(G(o, "metal")), puruz = SCJson.F(G(o, "puruz")), isi = SCJson.F(G(o, "isi")), kiz = Var(G(o, "kiz")), avuc = V3(G(o, "avuc")) }; }
             foreach (var k in O(J["parasutDesen"])) { var o = k.Value; parasutler[k.Key] = new ParasutB { id = k.Key, ad = SCJson.S(G(G(J["parasut"], k.Key), "ad")), doku = SCJson.S(G(o, "doku")), kenar = V4(G(o, "kenar")), ip = V4(G(o, "ip"), SCJson.F(G(o, "ipAlfa"), .5f)) }; }
@@ -90,6 +93,7 @@ namespace SonCephe.Web.Karakter
             foreach (var k in O(J["cantaRenk"])) cantaRenk[k.Key] = SCJson.S(k.Value);
             foreach (var k in O(J["fcanta"])) cantaEn[k.Key] = SCJson.F(G(k.Value, "en"));
             foreach (var k in O(J["ayi"])) { cantaEn[k.Key] = SCJson.F(G(k.Value, "en")); ayiOl[k.Key] = SCJson.F(G(k.Value, "ol")); }
+            cantaEn["turk"] = SCJson.F(G(J["cantaEn"], "turk"));
             foreach (var r in cantaRenk.Keys) { cantaEn["kucuk_" + r] = SCJson.F(G(J["cantaEn"], "k")); cantaEn["buyuk_" + r] = SCJson.F(G(J["cantaEn"], "b")); }
             sivilBos[0] = V3(G(J["sivilBos"], "ust")); sivilBos[1] = V3(G(J["sivilBos"], "pantolon")); sivilBos[2] = V3(G(J["sivilBos"], "ayakkabi"));
             var ton = SCJson.L(J["uniformaTon"]); uniformaTon = new Vector3[ton.Count]; for (int i = 0; i < ton.Count; i++) uniformaTon[i] = V3(ton[i]);
