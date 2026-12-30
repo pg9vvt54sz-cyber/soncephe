@@ -2,6 +2,7 @@
 // Karakter önizlemesi lobideki gerçek zamanlı 3B sahnedir; sayfa yalnız kamerayı kaydırır.
 import { AVATAR, avResim, sahip } from './rpsus.js';
 import { garajKur } from './garaj.js';
+import { ETK_ODUL } from './etkinlik.js';
 import { KATALOG, KATEGORI, BOLGE, sahipMi, silahKatalogu, giyerMi, eqDuzelt } from './kiyafet.js';
 import { KARLAR, sivilMi, secilebilir } from './karakterler.js';
 import { nok } from './yatay.js';
@@ -49,7 +50,7 @@ export function sayfalarKur(C) {
   const dsAd = e => e?.silah && DS.SIRA.includes(e.silah === true ? e.id : e.silah) ? (e.silah === true ? e.id : e.silah) : '', acikD = s => DS.acikMi(s, prof, C.ozel()), takD = ad => { const d = prof.sd?.[ad]; return DS.DESEN[d] && acikD(DS.DESEN[d].sart) ? d : ''; };
   const silahImg = e => { const a = dsAd(e); return a ? DS.desenResim(a, takD(a)) + (n => n ? `<u class="dsO">${n + 1} desen</u>` : '')(DS.desenListe(a).filter(([, d]) => acikD(d.sart)).length) : `<img src="${e.img}" alt="" loading="lazy">`; };
   // kilitli eşya şans sandığından çıkar: sandık sayfası açılır, GERİ envanterde kaldığı yere döner
-  function sandik(k) { if (C.RPS.odulMu(k)) { GARAJ.kapat(); C.bicakGoster(null); C.giy(); C.silahTak(prof.weapon); C.desenGoster(); C.RPS.hedef(k); return AC2('rp'); } const g = { sekme: S.sekme, kat: S.kat, sec: S.sec, des: S.des }; GARAJ.kapat(); C.bicakGoster(null); C.giy(); C.silahTak(prof.weapon); C.desenGoster(); C.SANS.sayfa({ kabuk, q, qa, S }, k, () => { Object.assign(S, g); envanter(); }); }
+  function sandik(k) { if (k === ETK_ODUL) { GARAJ.kapat(); C.bicakGoster(null); C.giy(); C.silahTak(prof.weapon); C.desenGoster(); return AC2('etk'); } if (C.RPS.odulMu(k)) { GARAJ.kapat(); C.bicakGoster(null); C.giy(); C.silahTak(prof.weapon); C.desenGoster(); C.RPS.hedef(k); return AC2('rp'); } const g = { sekme: S.sekme, kat: S.kat, sec: S.sec, des: S.des }; GARAJ.kapat(); C.bicakGoster(null); C.giy(); C.silahTak(prof.weapon); C.desenGoster(); C.SANS.sayfa({ kabuk, q, qa, S }, k, () => { Object.assign(S, g); envanter(); }); }
   const DI = desenIzgaraKur(S, C, q, qa, { izgara: () => izgara(), alt: () => alt(), kusan: (e, y) => kusan(e, y), sandik: k => sandik(k), efekt: (...a) => efektGor(...a) });
   // sandık ve çerçeve ızgarası
   const OZ = () => S.kat === 'kasa' ? [['', { ad: 'Standart', sart: {} }], ...Object.entries(DS.KASA)] : [['', { ad: 'Çerçevesiz', sart: {} }], ...Object.entries(KD.CERCEVE).map(([k, c]) => [k, { ...c, sart: {} }])];
@@ -141,7 +142,7 @@ export function sayfalarKur(C) {
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { P.delete(e.pointerId); ara0 = 0; });
   addEventListener('wheel', e => { if (S.acik && S.acik !== 'prof' /* profil sahnesi sabittir */ && S.acik !== 'rp' && e.target === C.canvas) C.yakinK(e.deltaY < 0 ? 1.12 : 0.89); }, { passive: true });
   addEventListener('keydown', e => { if (e.code === 'Escape' && S.acik) { e.stopImmediatePropagation(); S.acik === 'kad' && S.dogru ? kapat() : S.acik === 'gec' || S.acik === 'kad' ? profil() : S.acik === 'aj' && C.AJANS.geri() || S.acik === 'rp' && C.RPS.geri() || kapat(); } }, true);
-  const AC = { inv: envanter, char: karakter, prof: profil, gec: gecmis, kad: kademeler, set: ayarlar, aj: () => C.AJANS.sayfa({ kabuk, q, qa, S }), sans: k => C.SANS.sayfa({ kabuk, q, qa, S }, k), uc: () => C.UCS.sayfa({ kabuk, q, qa, S }), rp: () => C.RPS.sayfa({ kabuk, q, qa, S }) };
+  const AC = { inv: envanter, char: karakter, prof: profil, gec: gecmis, kad: kademeler, set: ayarlar, aj: () => C.AJANS.sayfa({ kabuk, q, qa, S }), sans: k => C.SANS.sayfa({ kabuk, q, qa, S }, k), uc: () => C.UCS.sayfa({ kabuk, q, qa, S }), rp: () => C.RPS.sayfa({ kabuk, q, qa, S }), etk: () => C.ETKS.sayfa({ kabuk, q, qa, S }) };
   function AC2(k, tab) { baskaBirak(); if (k !== 'kart') S.dogru = !!tab; S.sec = null; S.duzen = false; AC[k](tab); }
   return { ac: AC2, baska, kapat, slMesaj: m => PROF.mesaj(m), profTazele: () => PROF.tazele(), yenile: () => S.acik && AC[S.acik](), get acik() { return S.acik; }, S };
 }

@@ -118,6 +118,7 @@ const gunluk = t => console.log(new Date().toISOString().slice(0, 19), t);
 const M = new Yonetici({ veri: DATA, gunluk, rutbeNo: (g, m) => { const a = H.gid.get(g); if (!a) return; const R = RK.al(a); return m && R.m[m] ? modKn(R.m[m]) : enIyi(R)[1]; }, ozelYetki: g => { const L = (H.gid.get(g)?.prof?.hk || []).filter(k => k.startsWith('a.')).map(k => k.slice(2)); return SOS.ozelMi(g) ? (L.includes('PembeCabrio') ? 2 : 1) : L.length ? L : 0; }, basladi: (L, mod) => SOS.oynadi(L, mod), durumDegisti: g => { haberVer(acik.get(g)); BLD.gorundu(g); }, sonucYaz: (g, s) => { const a = H.gid.get(g); if (!a) return null; const p = H.macYaz(a, s); if (s.oda) { delete s.rp; return p; } try { RP.mac(a, s); } catch (e) { console.error('rp', e); } try { AJ.mac(g, s); } catch (e) { console.error('ajans', e); } return p; }, macBitti: (id, T) => { ODA.macBitti(id); if (!LK?.acik) return; LK.odaSil('m' + id); for (const t of T) LK.odaSil(`m${id}-t${t}`); } });
 const ODA = new (require('./oda.js').Odalar)({ H, acik, send, M, engelli: (a, b) => SOS.engelli(a, b) || SOS.engelli(b, a), kart: g => kadCer(g), gunluk }); // özel odalar → oda.js
 // yönetim: ban verilince oyuncu maçtan ayrılmış sayılır ve bağlantısı kapanır; yeniden bağlanamaz (hesap.js › bak, yenile)
+const ETK = new (require('./etkinlik.js').Etkinlik)({ H, SANS, gunluk }); // etkinlik: Kızıl GT yarış yolu → etkinlik.js
 const RP = new (require('./rp.js').Rp)(DATA, { H, SANS, acik, send, gunluk }); // Royale Pass: sezon, satın alma, görevler, seviye ödülleri → rp.js
 RPB = RP; RK.esitle();
 const UCP = new Uc({ H, SANS, SOS, acik, send, kaydet: (c, a, is, ek) => YON.kaydet(c, a, is, ek), arkadaslar: g => gidler(players[kart.get(g)]?.fr, 60).filter(b => SOS.C.arkadas(g, b)) }); // UC paketleri ve talepler → uc.js
@@ -206,6 +207,7 @@ function mesajAl(c, raw, ikili) { try { const now = Date.now();
       case 'sa': return SANS.mesaj(c, m, ack); // şans sandığı → sans.js (bakiye ve çekiliş yalnız orada)
       case 'aj': return AJ.mesaj(c, m, ack); // ajanslar → ajans.js (yetki orada denetlenir)
       case 'rp': return RP.mesaj(c, m, ack); // Royale Pass → rp.js
+      case 'etk': return ETK.mesaj(c, m, ack); // etkinlik: UC ile atış, adım, ödül → etkinlik.js
       case 'uc': return UCP.mesaj(c, m, ack); // UC paketleri: talep, yönetici onayı, satın alma bonusu → uc.js
       case 'bil': return BLD.mesaj(c, m, ack); // oyuncu bildirme, bildirim ve ban listesi → bildir.js (yetki orada denetlenir)
       case 'yon': return YON.mesaj(c, m, ack); // ban ve eşya gönderme → yonet.js (yetki orada denetlenir)
