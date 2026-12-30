@@ -10,7 +10,7 @@ const ALET = new Set([...KDM.GUN, 'Bicak', 'Bomba', 'Sis']), say = v => Number.i
 const aracGecer = (a, p, oz) => typeof a === 'string' && ARAC.has(a) && (!KDM.ARAC[a]?.sn || !!oz || KDM.hak(p, 'a', a));
 // raf: '<alet>|<desen>' – desen boşsa standart görünüm. Yalnız sahip olunan geçer
 function rafGecer(r, p, oz) { if (typeof r !== 'string' || r.length > 40) return false; const [g, d, x] = r.split('|'); if (x !== undefined || d === undefined || !ALET.has(g)) return false; if (d === '') return true;
-  if (d.startsWith(g + '.')) { const n = d.slice(g.length + 1); return /^[1-9]$/.test(n) && +n <= (KDM.OZEL[g] || 0); } if (g === 'Bomba' || g === 'Sis' || !Object.hasOwn(KDM.DESEN, d)) return false; return !KDM.DESEN[d][1].sn || !!oz || KDM.hak(p, 'd', d); }
+  if (d.startsWith(g + '.')) return KDM.ozelGecer(g, d, p, oz); /* kilitli desen (RP, Mağaza) yalnız sahibinde */ if (g === 'Bomba' || g === 'Sis' || !Object.hasOwn(KDM.DESEN, d)) return false; return !KDM.DESEN[d][1].sn || !!oz || KDM.hak(p, 'd', d); }
 
 class Salon {
   // C: H, acik (gid → bağlantı), send, engelli(a, b), arkadas(a, b), ozelMi(g), ekip(g): yönetici ya da yetkili

@@ -19,16 +19,24 @@ export const SKAR = {
   Kumru: { tur: 'k', ten: [.72, .92, 1.2] } };
 let RIMK = { value: 0 }, kucuk = () => false; export function sivilKur(C) { RIMK = C.rimk || RIMK; kucuk = C.kucuk || kucuk; }
 export const VS_BAS = 'varying vec3 vSp; attribute vec4 _pan; attribute vec4 _pann; uniform vec3 sUz;\n';
-export const FS_BAS = 'varying vec3 vSp; uniform sampler2D sMaske; uniform vec3 sRenk[3]; uniform vec3 sAc; uniform vec3 sOrt; uniform vec3 sOl; uniform vec3 sUz; uniform float sKo;\n';
+// kamuflaj (Mağaza): her bölgenin iki ek rengi; leke yeri gövdenin dinlenme pozundan (boy = 1) gelir. Unity: SC_KarakterOrtak.hlsl › SCKamuflaj
+export const FS_KAM = `uniform vec3 sKam[4]; uniform vec2 sKa;
+float kN(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); vec4 a = fract(vec4(i.x, i.x + 1.0, i.y, i.y + 1.0) * 0.3183099 + 0.1) * 17.0; vec2 z = fract(vec2(i.z, i.z + 1.0) * 0.3183099 + 0.1) * 17.0;
+  #define kH(X, Y, Z) fract((X) * (Y) * (Z) * ((X) + (Y) + (Z)))
+  return mix(mix(mix(kH(a.x, a.z, z.x), kH(a.y, a.z, z.x), f.x), mix(kH(a.x, a.w, z.x), kH(a.y, a.w, z.x), f.x), f.y), mix(mix(kH(a.x, a.z, z.y), kH(a.y, a.z, z.y), f.x), mix(kH(a.x, a.w, z.y), kH(a.y, a.w, z.y), f.x), f.y), f.z); }
+vec3 kamo(vec3 t, vec3 b, vec3 c, vec3 p) { float n = kN(p * vec3(30.0, 40.0, 30.0) + 11.0) * 0.68 + kN(p * vec3(75.0, 95.0, 75.0) + 5.0) * 0.32, m = kN(p * vec3(36.0, 50.0, 36.0) + 37.0) * 0.66 + kN(p * vec3(90.0, 110.0, 90.0) + 19.0) * 0.34;
+  t = mix(t, b, smoothstep(0.50, 0.53, n)); return mix(t, c, smoothstep(0.585, 0.61, m)); }
+`;
+export const FS_BAS = FS_KAM + 'varying vec3 vSp; uniform sampler2D sMaske; uniform vec3 sRenk[3]; uniform vec3 sAc; uniform vec3 sOrt; uniform vec3 sOl; uniform vec3 sUz; uniform float sKo;\n';
 export const FS_RENK = `{ vec3 mk = smoothstep(0.3, 0.7, texture2D(sMaske, vMapUv).rgb), k0 = diffuseColor.rgb; float lm = dot(k0, vec3(0.2126, 0.7152, 0.0722)), ax = abs(vSp.x), y = vSp.y;
         vec3 g = clamp(pow(vec3(lm) / sOrt, vec3(0.62)), 0.42, 1.55); mk.x *= step(0.46, y) * step(ax, sOl.z + 0.035) * step(y, 0.88); mk.y *= step(sOl.x - 0.03, y) * step(y, 0.60) * step(ax, 0.2); if (y > sOl.y + 0.012) mk.z = 0.0; // çorap kendi renginde kalır
-        vec3 ust = sRenk[0]; if (sUz.z > 0.5 && fract((ax > 0.098 ? ax : y) * 34.0) < 0.36) ust = vec3(0.80, 0.79, 0.76);
-        diffuseColor.rgb = mix(diffuseColor.rgb, ust * g.x, mk.x * sAc.x); diffuseColor.rgb = mix(diffuseColor.rgb, sRenk[1] * g.y, mk.y * sAc.y); diffuseColor.rgb = mix(diffuseColor.rgb, sRenk[2] * g.z, mk.z * sAc.z);
+        vec3 ust = sRenk[0]; if (sUz.z > 0.5 && fract((ax > 0.098 ? ax : y) * 34.0) < 0.36) ust = vec3(0.80, 0.79, 0.76); vec3 alt = sRenk[1]; if (sKa.x > 0.5) ust = kamo(ust, sKam[0], sKam[1], vSp); if (sKa.y > 0.5) alt = kamo(alt, sKam[2], sKam[3], vSp);
+        diffuseColor.rgb = mix(diffuseColor.rgb, ust * g.x, mk.x * sAc.x); diffuseColor.rgb = mix(diffuseColor.rgb, alt * g.y, mk.y * sAc.y); diffuseColor.rgb = mix(diffuseColor.rgb, sRenk[2] * g.z, mk.z * sAc.z);
         float kat = 0.93 + 0.07 * sin(y * 150.0 + sin(vSp.x * 70.0 + y * 40.0) * 1.7) * sin(vSp.z * 60.0 + y * 25.0);
         float pa = sUz.x * step(ax, 0.2) * step(sOl.y, y) * (1.0 - smoothstep(sOl.x + 0.02, sOl.x + 0.05, y)); diffuseColor.rgb = mix(diffuseColor.rgb, sRenk[1] * kat * (y < sOl.y + 0.007 ? 0.7 : 1.0), pa);
         float ko = sUz.y * step(0.6, y) * smoothstep(sOl.z - 0.022, sOl.z - 0.008, ax) * step(ax, sKo); diffuseColor.rgb = mix(diffuseColor.rgb, sRenk[0] * kat * (ax > sKo - 0.008 ? 0.72 : 1.0), ko); }`;
 export const FS_NOR = THREE.ShaderChunk.normal_fragment_begin.replace('gl_FrontFacing ? 1.0 : - 1.0', '(gl_FrontFacing || (vSp.y > 0.6 ? sUz.y : sUz.x) > 0.5) ? 1.0 : - 1.0');
-export const birim = S => ({ sRenk: { value: [0, 1, 2].map(() => new THREE.Color()) }, sAc: { value: new THREE.Vector3() }, sOrt: { value: new THREE.Vector3(...S.ort.map(v => v ** 2.2)) }, sOl: { value: new THREE.Vector3(...S.o) }, sUz: { value: new THREE.Vector3() }, sKo: { value: S.kol } }); // sUz: uzun paça, uzun kol, çizgi
+export const birim = S => ({ sRenk: { value: [0, 1, 2].map(() => new THREE.Color()) }, sAc: { value: new THREE.Vector3() }, sOrt: { value: new THREE.Vector3(...S.ort.map(v => v ** 2.2)) }, sOl: { value: new THREE.Vector3(...S.o) }, sUz: { value: new THREE.Vector3() }, sKam: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, sKa: { value: new THREE.Vector2() }, sKo: { value: S.kol } }); // sUz: uzun paça, uzun kol, çizgi
 // ---- dosyalar
 const ORT = new Map(), KAR = new Map();
 async function bin(yol) { const r = await fetch('img/kostum/' + yol + '.bin'); if (!r.ok) throw Error('giysi ' + yol); const b = await r.arrayBuffer(), n = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), T = { f4: Float32Array, u2: Uint16Array, u1: Uint8Array, i1: Int8Array, i2: Int16Array };
@@ -53,12 +61,17 @@ function malzeme(kar, O) { const K = SKAR[kar], S = SOLCU[K.tur], U = { ...birim
       { normal = normalize(mix(normal, normalize(vNormal) * faceDirection, smoothstep(10.0, 32.0, vViewPosition.z * rimZ))); float rr = 1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), uz = smoothstep(6.0, 55.0, vViewPosition.z * rimZ); // öteki karakterlerle aynı taban ve kenar ışığı
         totalEmissiveRadiance += rimK * (max(mix(vec3(dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11))), diffuseColor.rgb, 1.45), 0.0) * (0.30 + 0.38 * uz) + vec3(0.012 + 0.018 * uz)) + vec3(1.0, 0.89, 0.73) * (rimK * 0.14 * (1.0 + 2.2 * uz)) * pow(rr, 3.0 - 0.9 * uz); }`); };
   m.customProgramCacheKey = () => 'sivil61'; return m; }
+// L: [üst, alt] parça; kam: [ikinci, üçüncü renk]
+export function kamKur(U, L) { L.forEach((e, i) => { const k = e?.kam; U.sKa.value.setComponent(i, k ? 1 : 0); if (k) for (let j = 0; j < 2; j++) U.sKam.value[i * 2 + j].set(k[j]); }); }
 const ETM = new THREE.MeshStandardMaterial({ roughness: .86, side: THREE.DoubleSide });
-function boya(rig, R) { const U = rig.kosM?.material.userData.U; if (!U) return; R.renk.forEach((c, i) => { U.sAc.value.setComponent(i, c == null ? 0 : 1); if (c != null) U.sRenk.value[i].set(c); }); if (R.eldiven != null) { const c = new THREE.Color(R.eldiven); U.sEl.value.set(c.r, c.g, c.b, 1); } else U.sEl.value.w = 0; U.sUz.value.set(R.paca ? 1 : 0, R.kol ? 1 : 0, R.cizgi ? 1 : 0); const E = rig.sivE; if (E) { E.visible = !!R.etek; if (R.etek) E.material.color.set(R.renk[1]); } }
+export function etekMalz(m0) { const m = m0.clone(), U = m.userData.U = { sKam: { value: [0, 1, 2, 3].map(() => new THREE.Color()) }, sKa: { value: new THREE.Vector2() } }, once = m0.onBeforeCompile, k = m0.customProgramCacheKey?.call(m0) || '';
+  m.onBeforeCompile = (s, r) => { once?.call(m0, s, r); Object.assign(s.uniforms, U); s.vertexShader = 'varying vec3 vEp;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvEp = position;'); s.fragmentShader = 'varying vec3 vEp;\n' + FS_KAM + s.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\n if (sKa.y > 0.5) diffuseColor.rgb = kamo(diffuseColor.rgb, sKam[2], sKam[3], vEp);'); };
+  m.customProgramCacheKey = () => k + 'etekK'; return m; }
+function boya(rig, R) { const U = rig.kosM?.material.userData.U; if (!U) return; R.renk.forEach((c, i) => { U.sAc.value.setComponent(i, c == null ? 0 : 1); if (c != null) U.sRenk.value[i].set(c); }); if (R.eldiven != null) { const c = new THREE.Color(R.eldiven); U.sEl.value.set(c.r, c.g, c.b, 1); } else U.sEl.value.w = 0; U.sUz.value.set(R.paca ? 1 : 0, R.kol ? 1 : 0, R.cizgi ? 1 : 0); kamKur(U, R.parca || []); const E = rig.sivE; if (E) { E.visible = !!R.etek; if (R.etek) { E.material.color.set(R.renk[1]); kamKur(E.material.userData.U, R.parca || []); } } }
 // R: { renk: [üst, alt, ayakkabı], paca, kol, cizgi, etek }. Dosya inene kadar karakter önceki kıyafetiyle görünür.
 export function sivilTak(rig, R, kol = false) { const id = 'sivil|' + rig.kar; rig.sivR = R; if (rig.kosId === id && rig.kosM) return boya(rig, R); if (rig.sivB) return; rig.sivB = 1;
   govde(rig.kar).then(V => { rig.sivB = 0; if (!rig.sivR) return; const h = V.O.h, o = kostumAgi(rig, id, is => { kemik(V.g, h.d_ki, h.k, is); kemik(V.b, V.bki, V.bk, is); if (V.e) kemik(V.e, h.d_eki, h.k, is); return V.g; }, malzeme(rig.kar, V.O), kol, kol ? null : q => { if (/^Migfer/.test(q.name)) return true; bolgeKur({ geometry: V.b, skeleton: q.skeleton }); return V.b; }); if (!o) return; o.userData.oz = 1;
-    if (V.e && !kol) { const e = rig.sivE = new THREE.SkinnedMesh(V.e, ETM.clone()); e.name = 'Etek_Sivil'; e.userData.kostum = id; e.castShadow = o.castShadow; e.receiveShadow = true; e.frustumCulled = false; o.parent.add(e); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); e.bind(o.skeleton, o.bindMatrix); e.updateMatrixWorld(true); }
+    if (V.e && !kol) { const e = rig.sivE = new THREE.SkinnedMesh(V.e, etekMalz(ETM)); e.name = 'Etek_Sivil'; e.userData.kostum = id; e.castShadow = o.castShadow; e.receiveShadow = true; e.frustumCulled = false; o.parent.add(e); e.position.copy(o.position); e.quaternion.copy(o.quaternion); e.scale.copy(o.scale); e.bind(o.skeleton, o.bindMatrix); e.updateMatrixWorld(true); }
     eldivenSar(rig); boya(rig, rig.sivR); rig.lodT = 0; }).catch(e => { rig.sivB = 0; if (!/bırakıldı/.test(e?.message)) console.warn('sivil giysi açılamadı', e?.message); }); }
 export function sivilTemizle(can) { for (const [k, e] of [...KAR]) if (!can.has('sivil|' + k)) { KAR.delete(k); e.v?.birak(); } for (const [t, e] of [...ORT]) if (![...KAR.keys()].some(k => SKAR[k].tur === t)) { ORT.delete(t); e.v?.birak(); } }
 export const sivilDurum = () => ({ ort: [...ORT.keys()], kar: [...KAR.keys()] });

@@ -21,8 +21,8 @@ const T = {
   'M416.6': [0, .55, .3, .5, .5, .2, 0, 5] // RP Sezon 01, 50. seviye: gerçek modeli desenek50.js takar, buradaki boya yalnız model yüklenirken görünür
   , 'AKM.6': ['Gül Kurusu', .12, .62, 0, 0, 0, 0, 0, ['#c0999c', '#6d4a52']] // RP Sezon 01, 22. seviye: bilerek sade; mat tek renk boya, ışıma, 3B parça, öldürme efekti ve özel kutu yok
 };
-const RP = { 'M416.6': 50, 'AKM.6': 22 }, SADE = new Set(['AKM.6']) /* yalnız boya: efekti ve kutusu yoktur (sunucu/kademe.js EFEKTSIZ) */; // sezon ödülü: yalnız kazanan hesapta açılır (sunucu/kademe.js OZEL_RP)
-export const DESEN3 = Object.fromEntries(Object.entries(T).map(([id, [ad, m, r, e, a, b, c, h, rk]]) => [id, { g: id.split('.')[0], k: id.split('.')[1], ad: ad || EFEKT[id].ad, sart: RP[id] ? { sn: 4, rp: RP[id] } : {}, sade: SADE.has(id) ? 1 : 0, dst: SADE.has(id) ? 0 : 1, vit: ['M416.1', 'M416.5', 'AKM.5', 'M416.6'].includes(id), /* vitrin: 3B ek parçalı, kırmızı kart */ c: rk || EFEKT[id].c, m, r, e, t: [a, b, c], h, ozel: 1 }]));
+const SND = { 'M416.1': 5, 'M416.5': 5 } /* Mağaza sandığının kırmızı eşyaları: yalnız çıkaran hesapta açılır (sunucu/kademe.js OZEL_SN) */, RP = { 'M416.6': 50, 'AKM.6': 22 }, SADE = new Set(['AKM.6']) /* yalnız boya: efekti ve kutusu yoktur (sunucu/kademe.js EFEKTSIZ) */; // sezon ödülü: yalnız kazanan hesapta açılır (sunucu/kademe.js OZEL_RP)
+export const DESEN3 = Object.fromEntries(Object.entries(T).map(([id, [ad, m, r, e, a, b, c, h, rk]]) => [id, { g: id.split('.')[0], k: id.split('.')[1], ad: ad || EFEKT[id].ad, sart: RP[id] ? { sn: 4, rp: RP[id] } : SND[id] ? { sn: SND[id] } : {}, sade: SADE.has(id) ? 1 : 0, dst: SADE.has(id) ? 0 : 1, vit: ['M416.1', 'M416.5', 'AKM.5', 'M416.6'].includes(id), /* vitrin: 3B ek parçalı, kırmızı kart */ c: rk || EFEKT[id].c, m, r, e, t: [a, b, c], h, ozel: 1 }]));
 export const OZEL = {}; for (const id in DESEN3) (OZEL[DESEN3[id].g] ||= []).push(id); // eşya → kendi desenleri
 
 const W = 1024, H = 512, TAU = Math.PI * 2, PI = Math.PI, { sin, cos, max, abs } = Math;

@@ -8,7 +8,7 @@ import { DESEN3, OZEL, ciz3 } from './desen50.js'; import { ekTak, EK_U, rpSilah
 import { EFEKT } from './efekt50veri.js';
 import { glifYol } from './efekt50.js';
 import { sisModel } from './sis.js';
-export { OZEL };
+export { OZEL, DESEN3 };
 import { BICAK, bicakTur, bicakModel } from './bicak.js';
 import { eldivenGiy } from './eldiven.js';
 // önizleme resimleri: eşya başına tek sayfa resmi (img/desen/t_<ad>.webp), her desen bir göz. Az dosya, az istek; tarayıcı önizlemesindeki dosya sınırına takılmaz.
@@ -38,7 +38,7 @@ export const DESEN = {
   ...DESEN2
 };
 // v50: her silahta aynı duran bu dört desen artık herkese verilmez; yalnız sandıktan çıkaran ya da yöneticinin gönderdiği oyuncu görür. Seçili olan oyuncu o silahın kendi ilk desenine geçer (sunucudaki kademe.js ile aynı)
-export const ORTAK = ['karbon', 'orman', 'damask', 'pembe'], ortakGoc = (p, oz) => { let n = 0; if (p?.sd && window.SC_VPS) for (const g in p.sd) { const d = p.sd[g]; if (!ORTAK.includes(d) || acikMi(DESEN[d].sart, p, oz)) continue; const y = (OZEL[g] || [])[0]; if (y) p.sd[g] = y; else delete p.sd[g]; n++; } return n; };
+export const ORTAK = ['karbon', 'orman', 'damask', 'pembe'], ortakGoc = (p, oz) => { let n = 0; if (p?.sd && window.SC_VPS) for (const g in p.sd) { const d = p.sd[g]; if (!ORTAK.includes(d) || acikMi(DESEN[d].sart, p, oz)) continue; const y = (OZEL[g] || []).find(i => !DESEN[i]?.sart.sn); if (y) p.sd[g] = y; else delete p.sd[g]; n++; } return n; };
 export const KASA = {
   karbon: { k: 'k', ad: 'Karbon Sandık', sart: {}, d: 'karbon' }, gece: { k: 'g', ad: 'Gece Sandığı', sart: { sn: 1 }, d: 'gece' }, altin: { k: 'l', ad: 'Altın Sandık', sart: { sn: 3 }, d: 'altin' }, neon: { k: 'n', ad: 'Neon Sandık', sart: { sn: 3 }, d: 'neon' },
   fatih: { k: 'f', ad: 'Fatih Sandığı', sart: { sn: 4 }, d: 'fatih' }, buz: { k: 'z', ad: 'Buz Sandığı', sart: { sn: 4 }, d: 'buz' }, alev: { k: 'a', ad: 'Alev Sandığı', sart: { sn: 4 }, d: 'alev' }, ejder: { k: 'e', ad: 'Ejder Sandığı', sart: { sn: 4 }, d: 'ejder' }
@@ -56,10 +56,10 @@ export const efTur = id => DESEN[id]?.ef ?? EF0[id] ?? (EFEKT[id] ? Object.keys(
 // eşyaya göre desen listesi: önce yalnız o eşyanın kendi desenleri, ardından ortak desenler
 export const desenListe = ad => [...(OZEL[ad] || []).map(id => [id, DESEN[id]]), ...(ad === 'Bomba' || ad === 'Sis' ? [] : Object.entries(DESEN))], uygunMu = (ad, id) => !!DESEN[id] && (!DESEN[id].g || DESEN[id].g === ad);
 const HARF = T => Object.fromEntries(Object.entries(T).map(([id, d]) => [d.k, id])), DH = HARF(DESEN), KH = HARF(KASA), EH = HARF(ELDIVEN), CH = { e: 'elmas', t: 'tac', h: 'ashakim', f: 'fatih', k: 'kelebek', r: 'ractac', s: 'sezon1' }, CK = Object.fromEntries(Object.entries(CH).map(([k, a]) => [a, k]));
-export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane'], sartYazi = s => s.rp ? `RP Sezon 01 · ${s.rp}. seviye ödülü` : s.sn ? `${NADIR[s.sn]} · şans sandığından çıkar` : 'Herkese açık';
+export const NADIR = ['', 'Sıradan', 'Nadir', 'Destansı', 'Efsane', 'Kızıl Efsane'], magazada = hk => /^[oey]\./.test(hk || ''), /* Mağaza'da çıkan türler (sunucu/sans.js › TUM): iki kırmızı silah deseni, eldivenler, giysiler */ sartYazi = s => s.rp ? `RP Sezon 01 · ${s.rp}. seviye ödülü` : s.sn ? magazada(s.hk) ? `${NADIR[s.sn]} · Mağaza sandığından çıkar` : `${NADIR[s.sn]} · şu an mağazada yok` : 'Herkese açık';
 // hk: bu hesabın şans sandığından çıkan ya da yöneticinin gönderdiği eşyaları (sunucu/sans.js, yonet.js). Anahtar her eşyanın açılma koşuluna yazılır: sandık, aynı adlı desenle birlikte açılmaz
 for (const [h, T] of [['d', DESEN], ['k', KASA], ['b', BICAK], ['e', ELDIVEN]]) for (const id in T) T[id].sart = { ...T[id].sart, hk: h + '.' + id };
-for (const id in DESEN3) if (DESEN3[id].sart.rp) DESEN3[id].sart = { ...DESEN3[id].sart, hk: 'o.' + id };
+for (const id in DESEN3) if (DESEN3[id].sart.sn) DESEN3[id].sart = { ...DESEN3[id].sart, hk: 'o.' + id };
 export const kilitliMi = s => !!s.sn, sadeMi = id => !!DESEN[id]?.sade; // sade: yalnız görünüş, öldürme efekti ve kutusu yok
 export const acikMi = (s, p, oz) => !s.sn || (!!oz && !s.rp) || !!p?.hk?.includes(s.hk) || !window.SC_VPS; // sunucusuz (tek başına) sürümde sandık yoktur, hepsi açıktır
 // kısa kod ↔ seçim

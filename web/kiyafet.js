@@ -3,7 +3,7 @@
 import { KAFA } from './ince.js';
 import * as THREE from './lib/three.module.js';
 import { sivilMi, KARLAR, secilebilir } from './karakterler.js';
-import { sivilTak, SKAR, SOLCU, birim, VS_BAS, FS_BAS, FS_RENK, FS_NOR } from './sivil61.js';
+import { sivilTak, kamKur, etekMalz, SKAR, SOLCU, birim, VS_BAS, FS_BAS, FS_RENK, FS_NOR } from './sivil61.js';
 import { uniEq, uniYenile, uniSon, uniMi } from './uniforma55.js';
 import { sirtCantasi, CANTA_EN } from './esya3d.js';
 import { KOSTUM, kostumMu, kostumGiy } from './kostum50.js';
@@ -13,7 +13,7 @@ import { AYI, ayiMi, ayiTak, rpGiydir, rpSok, RP_GIYSI, RP_YER } from './rpesya.
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 // sivil kıyafetler: bütün karakterler giyer (Kobra kendi gövdesiyle, ötekiler sivil61.js ile). [ad, renk]
 const SR = { beyaz: ['Beyaz', 0xe8e6e0], siyah: ['Siyah', 0x24262b], gri: ['Gri', 0x8b8f94], kirmizi: ['Kırmızı', 0xb5262c], mavi: ['Mavi', 0x24508f], yesil: ['Yeşil', 0x33693d], sari: ['Sarı', 0xe5b52c], pembe: ['Pembe', 0xd98aa4], lacivert: ['Lacivert', 0x1c2b50], haki: ['Haki', 0x8f8159], kot: ['Kot', 0x2e4a70], kahve: ['Kahverengi', 0x6d4a31] };
-// son sayı sn: 0 herkese açık, 1-4 yalnız şans sandığından çıkar (nadirlik; sunucu/kademe.js › GIYSI ile aynı)
+// son sayı sn: 0 herkese açık, 1-4 yalnız Mağaza sandığından çıkar (nadirlik; sunucu/kademe.js › GIYSI ile aynı)
 export const RENK = { std: ['Standart', null, null, 0], orman: ['Orman', 0x26331a, 0x6d7a45, 0], col: ['Çöl', 0x8c6a40, 0xdcc08c, 0], gece: ['Gece', 0x0b0c0e, 0x33363b, 1], sehir: ['Şehir', 0x33373d, 0x9aa1a8, 1], kar: ['Kar', 0x8f9aa2, 0xf4f7f9, 2], deniz: ['Lacivert', 0x0e182b, 0x425c84, 2], bordo: ['Bordo', 0x360a10, 0x8e2b35, 2], pembe: ['Pembe', 0xa84a76, 0xf4bcd2, 0, 82] }; // beşinci değer: RP eşyasının seviyesi (82. seviye ödülü)
 export const BOLGE = ['ust', 'pantolon', 'ayakkabi', 'eldiven'];
 export const PRENK = { haki: ['Haki', 0x5d6740, 0x3c4429, 0], siyah: ['Siyah', 0x24272b, 0x121417, 0], kum: ['Kum', 0xc2a572, 0x8d7444, 1], lacivert: ['Lacivert', 0x2b4272, 0x17233f, 1], bayrak: ['Kırmızı beyaz', 0xc8202c, 0xe9e9ea, 2], turuncu: ['Turuncu', 0xe07a1c, 0x2c2e33, 2], kelebek: ['Pembe Kelebek', 0xf6dfe9, 0xd06aa5, 0, 1] }; // son 1: RP eşyası
@@ -21,7 +21,7 @@ export const KATEGORI = [ // [anahtar, ad, sekme]
   ['kostum', 'Destansı kıyafetler', 'giysi'], ['set', 'Kıyafet setleri', 'giysi'], ['ust', 'Üst kıyafetler', 'giysi'], ['pantolon', 'Pantolonlar', 'giysi'], ['ayakkabi', 'Ayakkabılar', 'giysi'], ['eldiven', 'Eldivenler', 'giysi'], ['kask', 'Kasklar', 'giysi'], ['maske', 'Maskeler', 'giysi'], ['gozluk', 'Gözlükler', 'giysi'], ['canta', 'Çantalar', 'giysi'], ['tac', 'Taçlar', 'giysi'], ['kanat', 'Kanatlar', 'giysi'], ['parasut', 'Paraşütler', 'giysi'], ['aksesuar', 'Aksesuarlar', 'giysi'],
   ['tufek', 'Tüfekler', 'muhimmat'], ['keskin', 'Keskin nişancı tüfekleri', 'muhimmat'], ['diger', 'Diğer silahlar', 'muhimmat'], ['tabanca', 'Tabancalar', 'muhimmat'], ['bicak', 'Bıçaklar', 'muhimmat'], ['bomba', 'Bombalar', 'muhimmat']];
 export const KATALOG = []; const ekle = (kat, id, ad, sn = 0, o = {}) => KATALOG.push({ kat, id, ad, sn, img: `img/esya/${kat}_${id}.webp`, ...o });
-for (const [k, K] of Object.entries(KOSTUM)) ekle('kostum', k, K.ad, 0, { destan: 1, ...(K.rp && { rp: 1 }) }); // destansı (kırmızı kart), herkese açık
+for (const [k, K] of Object.entries(KOSTUM)) ekle('kostum', k, K.ad, K.sn || 0, { destan: 1, ...(K.rp && !K.sn && { rp: 1 }) }); /* sn: Mağaza sandığından */ // destansı (kırmızı kart), herkese açık
 for (const [k, [ad, , , sn, rp]] of Object.entries(RENK)) { const o = rp ? { rp } : {}; ekle('set', k, ad + ' takım', sn && 3, o); ekle('ust', k, ad + ' üst', sn, o); ekle('pantolon', k, ad + ' pantolon', sn, o); ekle('ayakkabi', k, ad + ' bot', sn, o); ekle('eldiven', k, ad + ' eldiven', sn, o); }
 for (const k of ['std', 'orman', 'col', 'gece', 'kar']) ekle('kask', k, k === 'std' ? 'Taktik kask' : RENK[k][0] + ' kask', RENK[k][3]);
 ekle('maske', 'gaz', 'Gaz maskesi', 1); ekle('gozluk', 'siyah', 'Güneş gözlüğü'); ekle('gozluk', 'altin', 'Altın çerçeve gözlük', 2);
@@ -31,6 +31,9 @@ ekle('aksesuar', 'ilkyardim', 'Kemer ilk yardım çantası'); ekle('aksesuar', '
 const siv = (kat, tur, L, ad, o) => { for (const r of L) ekle(kat, tur + '_' + r, SR[r][0] + ' ' + ad, 0, { sivil: 1, tur, renk: SR[r][1], ...o }); };
 siv('ust', 't', ['beyaz', 'siyah', 'gri', 'kirmizi', 'mavi', 'yesil', 'sari', 'pembe'], 'tişört'); siv('ust', 'c', ['lacivert', 'kirmizi'], 'çizgili tişört', { cizgi: 1 }); siv('ust', 'u', ['gri', 'siyah', 'haki'], 'uzun kollu tişört', { uzun: 1 });
 siv('pantolon', 's', ['siyah', 'haki', 'kot', 'gri', 'kirmizi'], 'şort'); siv('pantolon', 'p', ['kot', 'siyah', 'haki', 'gri', 'kahve'], 'pantolon', { uzun: 1 }); siv('pantolon', 'e', ['siyah', 'kot', 'kirmizi', 'pembe'], 'kısa etek', { etek: 1 });
+// kamuflajlı asker tişörtü, şortu ve eteği: yalnız Mağaza sandığından (sunucu/kademe.js › GIYSI). [ad, renk, [ikinci, üçüncü renk], sn]
+export const KAMR = { orman: ['Orman', 0x565b3f, [0x2a2f20, 0x6f5d42], 1], col: ['Çöl', 0xc9ad7c, [0x94713f, 0xe6d6b0], 1], gece: ['Gece', 0x34383f, [0x14161a, 0x5a616b], 2], kar: ['Kar', 0xe6ebee, [0x98a5ae, 0x5f6b75], 2] };
+for (const [kat, tur, ad, o] of [['ust', 'k', 'kamuflaj tişört'], ['pantolon', 'k', 'kamuflaj şort'], ['pantolon', 'g', 'kamuflaj etek', { etek: 1 }]]) for (const [r, [a, renk, kam, sn]] of Object.entries(KAMR)) ekle(kat, tur + '_' + r, a + ' ' + ad, sn, { sivil: 1, tur, renk, kam, ...o });
 siv('ayakkabi', 'a', ['beyaz', 'siyah', 'kirmizi', 'mavi'], 'spor ayakkabı');
 export const giyerMi = (e, kar) => !e.etek || SKAR[kar]?.tur !== 'e'; // bütün giysiler bütün karakterlerde (sürüm 61); kısa etek yalnız kadın karakterlerde
 export function silahKatalogu(SILAH) { const K = { taarruz: 'tufek', keskin: 'keskin', tabanca: 'tabanca', bicak: 'bicak', bomba: 'bomba' };
@@ -53,7 +56,7 @@ export function bolgeKur(mesh) { const g = mesh.geometry; if (g.attributes.bolge
   for (let i = 0; i < n; i++) { const w = [0, 0, 0, 0]; for (let j = 0; j < 4; j++) { const k = kb[si.getComponent(i, j)]; if (k >= 0) w[k] += sw.getComponent(i, j); } for (let j = 0; j < 4; j++) a[i * 4 + j] = Math.round(Math.min(1, w[j]) * 255); }
   // bot konçları alt bacağın en altındadır: bağlama pozunda ayak bileğinin üstündeki 16 cm bot sayılır
   const p = g.attributes.position, box = new THREE.Box3().setFromBufferAttribute(p), h = box.max.y - box.min.y; for (let i = 0; i < n; i++) if (a[i * 4 + 1] > 128) { const y = (p.getY(i) - box.min.y) / h; if (y < 0.135) { a[i * 4 + 2] = 255; a[i * 4 + 1] = 0; } }
-  g.setAttribute('bolge', new THREE.BufferAttribute(a, 4, true)); const t = mesh.userData.sivAsil; if (t && t !== g && !t.attributes.bolge && t.attributes.position === p) t.setAttribute('bolge', g.attributes.bolge); }
+  g.setAttribute('bolge', new THREE.BufferAttribute(a, 4, true)); const t = mesh.userData?.sivAsil; if (t && t !== g && !t.attributes.bolge && t.attributes.position === p) t.setAttribute('bolge', g.attributes.bolge); }
 function malzeme(rig) { if (rig.kiy) return rig.kiy; const U = { kC1: { value: BOLGE.map(() => new THREE.Color()) }, kC2: { value: BOLGE.map(() => new THREE.Color()) }, kK: { value: new THREE.Vector4() } };
   rig.model.traverse(o => { if (!o.isSkinnedMesh || o.userData.kiy) return; bolgeKur(o); const m0 = o.material, m = m0.clone(), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; o.userData.kiy = 1; m._rim = 1;
     m.onBeforeCompile = (sh, r) => { once?.call(m0, sh, r); Object.assign(sh.uniforms, U);
@@ -69,7 +72,7 @@ function malzeme(rig) { if (rig.kiy) return rig.kiy; const U = { kC1: { value: B
 // ---- sivil karakterler: üst / alt / ayakkabı bölgesi modelin maske dokusunda, uzun paça ve kol bacak-kol derisi kumaşa boyanarak yapılır
 // ölçüler boy = 1 iken dinlenme pozunda: kısa paça ucu, çorap altı (pantolon buraya iner), kol ucu; ort: bölgelerin ortanca parlaklığı (sRGB)
 function sivilMalzeme(rig) { if (rig.siv) return rig.siv; const U = { sMaske: { value: null }, ...birim(SOLCU.k) };
-  rig.model.traverse(o => { if (!o.isSkinnedMesh) return; if (/^Etek/.test(o.name)) { o.material = o.material.clone(); o.visible = false; rig.etek = o; return; }
+  rig.model.traverse(o => { if (!o.isSkinnedMesh) return; if (/^Etek/.test(o.name)) { o.material = etekMalz(o.material); o.visible = false; rig.etek = o; return; }
     const m0 = o.material, m = m0.clone(), once = m0.onBeforeCompile, anahtar = m0.customProgramCacheKey?.call(m0) || ''; U.sMaske.value = m0.emissiveMap; m.emissiveMap = null; m._rim = 1;
     m.onBeforeCompile = (sh, r) => { once?.call(m0, sh, r); Object.assign(sh.uniforms, U);
       sh.vertexShader = VS_BAS + sh.vertexShader.replace('#include <beginnormal_vertex>', `float sK = position.y > 0.6 ? sUz.y : sUz.x; vec3 objectNormal = mix(normal, _pann.xyz, sK);`).replace('#include <begin_vertex>', `vec3 transformed = position + _pan.xyz * (0.1 * sK); vSp = position;`);
@@ -77,12 +80,12 @@ function sivilMalzeme(rig) { if (rig.siv) return rig.siv; const U = { sMaske: { 
     m.customProgramCacheKey = () => anahtar + 'siv'; o.material = m; });
   return rig.siv = U; }
 function sivilGiydir(rig, eq) { const U = sivilMalzeme(rig), bul = kat => { const e = KATALOG.find(e => e.kat === kat && e.id === eq[kat]); if (e?.sivil) return giyerMi(e, rig.kar) ? e : null; const r = RENK[eq[kat]]; return r && r[1] != null ? { renk: kat === 'pantolon' ? r[1] : r[2], uzun: kat === 'pantolon' } : null; };
-  const L = [bul('ust'), bul('pantolon'), bul('ayakkabi')]; L.forEach((e, i) => { U.sAc.value.setComponent(i, e ? 1 : 0); if (e) U.sRenk.value[i].set(e.renk); }); U.sUz.value.set(L[1]?.uzun ? 1 : 0, L[0]?.uzun ? 1 : 0, L[0]?.cizgi ? 1 : 0);
-  if (rig.etek) { rig.etek.visible = !!L[1]?.etek; if (L[1]?.etek) rig.etek.material.color.set(L[1].renk); } }
+  const L = [bul('ust'), bul('pantolon'), bul('ayakkabi')]; L.forEach((e, i) => { U.sAc.value.setComponent(i, e ? 1 : 0); if (e) U.sRenk.value[i].set(e.renk); }); U.sUz.value.set(L[1]?.uzun ? 1 : 0, L[0]?.uzun ? 1 : 0, L[0]?.cizgi ? 1 : 0); kamKur(U, L.slice(0, 2));
+  if (rig.etek) { rig.etek.visible = !!L[1]?.etek; if (L[1]?.etek) { rig.etek.material.color.set(L[1].renk); kamKur(rig.etek.material.userData.U, L.slice(0, 2)); } } }
 // asker gövdeli karakterde sivil parça var mı? Varsa bütün gövde sivil çizilir: seçilmeyen üst, alt ve ayakkabı sade renkte kalır, kamuflaj seçiliyse onun rengini alır
 export const sivilVar = (kar, eq) => !!SKAR[kar] && ['ust', 'pantolon', 'ayakkabi'].some(k => KATALOG.some(e => e.kat === k && e.id === eq[k] && e.sivil && giyerMi(e, kar)));
 function sivilSec(rig, eq) { if (!sivilVar(rig.kar, eq)) return null; const bul = (kat, bos) => { const e = KATALOG.find(e => e.kat === kat && e.id === eq[kat]); if (e?.sivil && giyerMi(e, rig.kar)) return e; const r = RENK[eq[kat]]; return r && r[1] != null ? { renk: kat === 'pantolon' ? r[1] : r[2], uzun: 1 } : bos; };
-  const u = bul('ust', { renk: 0x8f8159, uzun: 1 }), p = bul('pantolon', { renk: 0x6b6146, uzun: 1 }), a = bul('ayakkabi', { renk: 0x3a332a }); return { renk: [u.renk, p.renk, a.renk], kol: !!u.uzun, paca: !!p.uzun, cizgi: !!u.cizgi, etek: !!p.etek, eldiven: RENK[eq.eldiven]?.[2] ?? null }; }
+  const u = bul('ust', { renk: 0x8f8159, uzun: 1 }), p = bul('pantolon', { renk: 0x6b6146, uzun: 1 }), a = bul('ayakkabi', { renk: 0x3a332a }); return { parca: [u, p], renk: [u.renk, p.renk, a.renk], kol: !!u.uzun, paca: !!p.uzun, cizgi: !!u.cizgi, etek: !!p.etek, eldiven: RENK[eq.eldiven]?.[2] ?? null }; }
 // ---- kemiğe takılan eşyalar. Yer ve dönüş kök uzayında (metre) verilir; bağlama pozundaki kemik yönü Rig kurulurken saklanır.
 const BAG = { bas: 'Head', sirt: 'UpperChest', kalca: 'Hips' };
 export function kemikSakla(rig) { rig.root.updateMatrixWorld(true); const rq = rig.root.getWorldQuaternion(new Q4()); rig.kbag = {}; for (const [k, n] of Object.entries(BAG)) { const b = rig.bones[n]; if (b) rig.kbag[k] = { b, q: b.getWorldQuaternion(new Q4()).invert().multiply(rq), s: b.getWorldScale(new V3()).x || 1, p: rig.root.worldToLocal(b.getWorldPosition(new V3())) }; } }
