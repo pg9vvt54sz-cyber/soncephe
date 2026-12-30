@@ -86,7 +86,7 @@ namespace SonCephe.Web.Arayuz
         {
             float en = Math.Max(112, 163 * u); var rp = A.Rp; bool bekler = rp.Bekleyen > 0 || GorevBekler();
             var slaytlar = new[] {
-                Slayt("Etkinlikler", "Arayuz/Esya/arac_SporAraba", "Yakında", "linear-gradient(105deg,#f29a7c,#f7c3a4 34%,#8ed8cf 70%,#2b3b47 78%)", .7f, .82f, null),
+                Slayt("Etkinlikler", "Arayuz/Esya/arac_SporAraba", "KIZIL GT", "linear-gradient(105deg,#f29a7c,#f7c3a4 34%,#8ed8cf 70%,#2b3b47 78%)", .7f, .82f, "etkinlik"),
                 Slayt(rp.SetAdi.Length > 0 ? Kit.Buyuk(rp.SetAdi) : "ROYALE PASS", "Arayuz/Rp/av_kralice", rp.Bitis > 0 ? Math.Max(0, (int)Math.Ceiling((rp.Bitis - AgSaat.Simdi) / 864e5)) + " gün kaldı" : "Royale Pass", "linear-gradient(120deg,#8a2a78,#d94f9b)", .44f, 1.04f, "rp"),
                 Slayt("Mağaza", "Arayuz/Uc/p5", "UC", "linear-gradient(105deg,#17202b,#3f4f63 46%,#c08a3a 76%,#2a2a2a 82%)", .66f, 1.12f, "uc") };
             Dugum Slayt(string ad, string gor, string et, string zemin, float ge, float be, string sayfa)

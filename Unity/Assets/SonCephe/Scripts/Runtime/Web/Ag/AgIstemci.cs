@@ -29,6 +29,7 @@ namespace SonCephe.Web.Ag
         public Rp Rp { get; }
         public UcMagaza Uc { get; }
         public Sans Sans { get; }
+        public Etkinlik Etkinlik { get; }
         public Rutbe Rutbe { get; }
         public Istatistik Istatistik { get; }
         public Bildirme Bildirme { get; }
@@ -58,6 +59,7 @@ namespace SonCephe.Web.Ag
             Rp = new Rp(ag, Cuzdan);
             Uc = new UcMagaza(ag, Cuzdan);
             Sans = new Sans(ag, Cuzdan);
+            Etkinlik = new Etkinlik(ag, Cuzdan);
             Rutbe = new Rutbe(ag, Hesap);
             Istatistik = new Istatistik(ag, Hesap);
             Bildirme = new Bildirme(ag, Hesap, Cuzdan);
@@ -123,7 +125,7 @@ namespace SonCephe.Web.Ag
         void Birak()
         {
             Baglanti.Kapat();
-            Mac.Cikis(); Eslesme.Koptu(); Ses.Cikis(); Lobi.Cikis(); Arkadaslar.Cikis(); OzelOda.Cikis(); Sohbet.Cikis(); Klan.Cikis(); Rp.Cikis(); Sans.Cikis(); Cuzdan.Cikis();
+            Mac.Cikis(); Eslesme.Koptu(); Ses.Cikis(); Lobi.Cikis(); Arkadaslar.Cikis(); OzelOda.Cikis(); Sohbet.Cikis(); Klan.Cikis(); Rp.Cikis(); Sans.Cikis(); Etkinlik.Cikis(); Cuzdan.Cikis();
         }
 
         // ---------------------------------------------------------------- her kare

@@ -21,6 +21,7 @@ namespace SonCephe.Web.Arayuz
                 case "rutbe": Tek(new RutbeEkrani()); break;
                 case "siralama": { var e = Tek(new RutbeEkrani()); e.Sekme("sira"); break; }
                 case "rp": Tek(new RpEkrani()); break;
+                case "etkinlik": Tek(new EtkinlikEkrani()); break;
                 case "arkadas": ArkadasAc("ark"); break;
                 case "istekler": ArkadasAc("ist"); break;
                 case "klan": Tek(new KlanEkrani()); break;
@@ -37,8 +38,8 @@ namespace SonCephe.Web.Arayuz
         public void EnvanterAc(string hak) { var e = Y.Bul<EnvanterEkrani>(); if (e != null) Y.Kapat(e); e = new EnvanterEkrani(); e.Sec(hak); Y.Ac(e); }
         /// <summary>RP sayfasını bu ödülün önizlemesiyle açar.</summary>
         public void RpAc(string hak) { var e = Y.Bul<RpEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new RpEkrani { hedef = hak }); }
-        /// <summary>Şans sandığı, verilen eşya seçili. Web'de olduğu gibi şimdilik kapalıdır (SANS_ACIK): lobide düğmesi yoktur.</summary>
-        public void SansAc(string hak) { var e = Y.Bul<SansEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new SansEkrani { sec = hak ?? "" }); }
+        /// <summary>Şans sandığı, verilen eşya seçili. Kızıl GT sandıktan değil etkinlikten kazanılır. Web'de olduğu gibi şimdilik kapalıdır (SANS_ACIK): lobide düğmesi yoktur.</summary>
+        public void SansAc(string hak) { if (hak == Etkinlik.Odul) { Sayfa("etkinlik"); return; } var e = Y.Bul<SansEkrani>(); if (e != null) Y.Kapat(e); Y.Ac(new SansEkrani { sec = hak ?? "" }); }
         /// <summary>Oyuncunun profil sayfası; kendi numaram kendi profilimi açar.</summary>
         public async void ProfilAc(string gid)
         {
