@@ -6,9 +6,9 @@
 const crypto = require('crypto'), KDM = require('./kademe.js');
 const FIYAT = { 1: 60, 10: 500 }, UST = 9999999, PAY = 100000;
 // Olasılıklar (yüz binde). Her eşyanın kendi payı vardır (LISTE: [anahtar, nadirlik, pay]); geri kalanı teselli UC'dir. İADE: aynı eşya yeniden çıkınca geri verilen UC. Hepsi telefona gider ve sayfada yazılır.
-// Kullanıcının isteği (30.12.2026): Buz Diyarı ve Maskara kırmızı ve çok az çıkar; dört kıyafet (iki kadın, iki erkek) biraz daha sık; asker tişörtü, şortu ve eteği sık.
+// Kullanıcının isteği (30.12.2026): Buz Diyarı ve Maskara kırmızı ve çok az çıkar; dört kıyafet (iki kadın, iki erkek) biraz daha sık; asker tişörtü, şortu ve eteği sık. Sonradan Türk çantası (Ay Yıldız) eklendi.
 // Silah olarak yalnız o ikisi vardır; öteki silah desenleri, bıçaklar, araç ve ganimet sandığı desenleri Mağaza'da çıkmaz (sahip olanda ve yöneticinin gönderdiğinde açık kalır). Telefondaki eşi: web/desen.js › magazada
-const OZEL_PAY = { 'o.M416.1': 150, 'o.M416.5': 150, 'y.kostum.atesperisi': 500, 'y.kostum.gecekralicesi': 500, 'y.kostum.zumrutfiravun': 500, 'y.kostum.buzkuzgunu': 500 }, KAMU = /^y\.(ust\.k|pantolon\.[kg])_/, KAMU_PAY = { 1: 1250, 2: 750 };
+const OZEL_PAY = { 'o.M416.1': 150, 'o.M416.5': 150, 'y.kostum.atesperisi': 500, 'y.kostum.gecekralicesi': 500, 'y.kostum.zumrutfiravun': 500, 'y.kostum.buzkuzgunu': 500, 'y.canta.turk': 1000 }, KAMU = /^y\.(ust\.k|pantolon\.[kg])_/, KAMU_PAY = { 1: 1250, 2: 750 };
 const KALAN = { 4: 800, 3: 2000, 2: 7000, 1: 9000 }; // öteki eşyalar: nadirliğin toplam payı, aynı nadirliktekiler arasında eşit bölünür
 const TESELLI_P = [[20, .06], [15, .14], [10, .30], [5, .50]], IADE = { 1: 10, 2: 20, 3: 40, 4: 150, 5: 500 };
 const KAZANC = { ilk: 500, gun: 60 }; // maçlar UC vermez (149, kullanıcının isteği): UC yalnız ilk giriş, günlük giriş, RP ödülü, şans sandığı ve onaylanan paketten gelir

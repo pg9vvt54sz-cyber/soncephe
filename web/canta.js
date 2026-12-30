@@ -29,7 +29,7 @@ export function mermiKur(v) { v = yeniKayit(v); const A = {}, Y = {}; for (const
 // kalibre başına tek satır: [silah, yedek, bu mermiyi kullanan taşınan silahlar]
 export const mermiler = p => { const L = {}; for (const g in p.ammo) { const e = L[CAP[g]] ||= [g, p.ammo[g][1], []]; if (p.slots.includes(g)) { if (!e[2].length) e[0] = g; e[2].push(g); } } return Object.values(L); };
 const MERMI_AG = { R870: .5, AWM: .5, Fuzeatar: 2 };
-export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 350, buyuk_siyah: 350, firavun1: 250, firavun2: 300, firavun3: 350, ayi1: 250, ayi2: 300, ayi3: 350 };
+export const KAPASITE = { '': 150, kucuk_col: 250, kucuk_siyah: 250, buyuk_col: 350, buyuk_siyah: 350, turk: 350, firavun1: 250, firavun2: 300, firavun3: 350, ayi1: 250, ayi2: 300, ayi3: 350 };
 
 // silahın eklentilerle birlikte geçerli değerleri
 export function silahDegeri(G, e = {}) { const v = { ...G }; let k = G.kick || 1, s = G.spread; v.namlu = e.namlu || '';
