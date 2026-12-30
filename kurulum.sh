@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SON CEPHE – VPS kurulumu (Ubuntu 20.04+ / Debian 11+)
 # Kullanım:
-#   sudo bash kurulum.sh                      -> http://SUNUCU_IP:8080
+#   sudo bash kurulum.sh                      -> güncelleme: kayıtlı adres aynen kullanılır (hiç adres verilmediyse http://SUNUCU_IP:8080)
 #   sudo bash kurulum.sh oyun.alanadin.com    -> https://oyun.alanadin.com (Caddy ile otomatik SSL)
 #   sudo bash kurulum.sh --geri               -> son güncellemeden önceki çalışan sürüme döner (oyuncu verisi değişmez)
 # Güncellemede: yeni sürüm önce ayrı kapıda, boş veriyle denenir; oyuncu olsa da beklenmez ve kimse düşmez (süren maçlar eski süreçte biter, sunucu/devir.js);
@@ -13,6 +13,17 @@ DOMAIN="${1:-}"; PORT="${PORT:-8080}"; TARGET="${TARGET:-/opt/soncephe}"
 GERI=0; if [ "$DOMAIN" = --geri ]; then GERI=1; DOMAIN=""; fi
 ONCEKI="${TARGET}_onceki"; HAZIR="${TARGET}_hazirlik"; YD="${TARGET}_yedek"; BIRIM="/etc/systemd/system/soncephe.service"
 [ "$(id -u)" -eq 0 ] || { echo "Root olarak çalıştır: sudo bash kurulum.sh"; exit 1; }
+# ---------------------------------------------------------------- oyunun adresi: yanlış yazılan adres oyunu eski adresinden sökmesin
+CADDY_K="${CADDY_K:-/etc/caddy}"
+alan_dogru() { case "$1" in alanadin.com|*.alanadin.com|*.adin.com|*.site.com|*.alanadi.com|example.com|*.example.com) return 1;; esac; [[ "$1" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*\.[a-z][a-z0-9-]*[a-z0-9]$ ]]; }
+kayitli_alan() { local f a; while IFS= read -r f; do a="$(sed -n '1s/ {$//p' "$f")"; if alan_dogru "$a"; then echo "$a"; return 0; fi; done < <(ls -1 "$CADDY_K/soncephe.caddy" 2>/dev/null; ls -1r "$CADDY_K"/soncephe.caddy.yedek-* 2>/dev/null); return 0; } # şimdiki ayar, bozuksa en yeni yedekten başlayarak son sağlam adres
+if [ "$GERI" = 0 ]; then
+  KAYITLI="$(kayitli_alan)"; DOMAIN="${DOMAIN,,}"
+  if [ -z "$DOMAIN" ]; then DOMAIN="$KAYITLI"; if [ -n "$DOMAIN" ]; then echo "Oyunun kayıtlı adresi kullanılıyor: $DOMAIN"; fi
+  elif ! alan_dogru "$DOMAIN"; then echo "HATA: '$DOMAIN' gerçek bir alan adı değil. Hiçbir şey değiştirilmedi."; echo "Şunu çalıştır: sudo bash kurulum.sh${KAYITLI:+ $KAYITLI}"; exit 1
+  elif [ "$DOMAIN" != "$KAYITLI" ] && ! getent hosts "$DOMAIN" >/dev/null; then echo "HATA: $DOMAIN adresi internette bulunamadı (yazım hatası olabilir). Hiçbir şey değiştirilmedi.${KAYITLI:+ Kayıtlı adres: $KAYITLI}"; exit 1
+  elif [ -n "$KAYITLI" ] && [ "$DOMAIN" != "$KAYITLI" ]; then echo "UYARI: oyunun adresi $KAYITLI yerine $DOMAIN olacak."; fi
+fi
 command -v apt-get >/dev/null || { echo "Bu betik Ubuntu/Debian içindir. Diğer sistemlerde Docker kullan (BENIOKU.md)."; exit 1; }
 
 # ---------------------------------------------------------------- oyunu başlatma, sağlık, geri dönüş
@@ -204,7 +215,7 @@ if [ -n "$DOMAIN" ]; then
     apt-get update -y && apt-get install -y caddy
   fi
   # Oyunun ayarı ayrı dosyadadır; Caddy'de başka sitelerin varsa onlara dokunulmaz. Eski ayar her seferinde yedeklenir.
-  CF=/etc/caddy/Caddyfile; SC=/etc/caddy/soncephe.caddy; mkdir -p /etc/caddy; touch "$CF" "$SC"
+  CF="$CADDY_K/Caddyfile"; SC="$CADDY_K/soncephe.caddy"; mkdir -p "$CADDY_K"; touch "$CF" "$SC"
   ZAMAN="$(date +%Y%m%d-%H%M%S)"; cp -p "$CF" "$CF.yedek-$ZAMAN"; cp -p "$SC" "$SC.yedek-$ZAMAN"
   # Caddy ayarı yenilenince (sertifika, başka site eklenmesi) oyundakilerin bağlantısı kopmasın: açık bağlantılar 1 saat korunur (Caddy 2.7+)
   KORU=""; CV="$(caddy version 2>/dev/null | sed 's/^v//; s/[^0-9.].*//')"; if [ -n "$CV" ] && [ "$(printf '2.7.0\n%s\n' "$CV" | sort -V | head -1)" = "2.7.0" ]; then KORU=" {
@@ -289,6 +300,7 @@ EOF
   # Caddy dosyaları okuyamıyorsa (izin vb.) eski düzene dönülür: site açık kalır
   sleep 2; KOD="$(curl -s -o /dev/null -m 10 -w '%{http_code}' -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/index.html" || true)"
   case "$KOD" in 403|404|500) echo "UYARI: Caddy oyun dosyalarını okuyamadı ($KOD); dosyaları oyun sunucusu verecek."; caddy_yaz tek; caddy_yenile;; esac
+  case "$(curl -s -m 10 -k --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/saglik" || true)" in *'"ok":true'*) echo "Adres denetimi: https://$DOMAIN oyuna bağlı.";; *) echo "UYARI: https://$DOMAIN oyuna bağlanmıyor. Bu çıktıyı gönder; Caddy kayıtları: journalctl -u caddy -n 30";; esac
   # Sesli konuşma sunucusu (LiveKit, ücretsiz, bu makinede). Kurulamazsa oyun etkilenmez. İstemiyorsan: SES=0 bash kurulum.sh alan.adi
   if [ "${SES:-1}" = 1 ] && var_systemd; then
     LKO="$(cksum < /etc/soncephe/livekit.env 2>/dev/null || true)" # ses anahtarı değişmediyse oyun ikinci kez yeniden başlatılmaz (oyuncular iki kez düşmesin)
