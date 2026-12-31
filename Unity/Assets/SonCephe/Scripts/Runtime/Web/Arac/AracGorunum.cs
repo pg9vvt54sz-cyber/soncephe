@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SonCephe.Web.Arac
 {
@@ -93,6 +94,7 @@ namespace SonCephe.Web.Arac
                 else if (ad.StartsWith("teker_on", StringComparison.Ordinal) || ad.StartsWith("teker_arka", StringComparison.Ordinal)) _tankTeker.Add(new KeyValuePair<Transform, bool>(r.transform, ad.Contains("_sag")));
             }
             // iç görünüş parçaları (arac.js iceri): içerideyken görünenler ve gizlenenler
+            IcGovde();
             Bol(Kasa.Find("Kabin"), _iceride); Bol(Kasa.Find("Gosterge"), _iceride); Bol(WebTablo.Bul(m, "Kokpit_Yakin"), _iceride); Bol(WebTablo.Bul(m, "Kokpit_Uzak"), _disarida); Bol(WebTablo.Bul(m, "Kule_Taban"), _disarida);
             if (b.kapali) { if (KuleT != null) Bol(KuleT, _disarida); if (Direksiyon != null) Bol(Direksiyon, _iceride); }
             if (!b.kapali && Direksiyon != null) _yakin.Add(Direksiyon.gameObject);
@@ -104,6 +106,21 @@ namespace SonCephe.Web.Arac
             GorunumKaresi.Ekle(this);
         }
         bool _acik, _camli;
+
+        // Tools/Aktarim/arac_ic_kesim.py: ön ve arka cam arası (tavan, direkler, gövdeye boyalı camlar) kesilmiş gövde. İçeriden bakarken asıl gövde yalnız gölge düşürür.
+        readonly List<KeyValuePair<Renderer, ShadowCastingMode>> _kesilen = new List<KeyValuePair<Renderer, ShadowCastingMode>>();
+        void IcGovde()
+        {
+            var ic = Kasa.Find("Govde_Ic"); if (ic == null) return;
+            _iceride.Add(ic.gameObject);
+            foreach (Transform c in Kasa)
+            {
+                if (c == ic || Array.IndexOf(s_IcDisi, c.name) >= 0) continue;
+                foreach (var r in c.GetComponentsInChildren<Renderer>(true))
+                    if (r.sharedMaterial != null && !r.sharedMaterial.name.StartsWith("boya", StringComparison.Ordinal) && !_govdeCam.Contains(r) && !_onCam.Contains(r)) _kesilen.Add(new KeyValuePair<Renderer, ShadowCastingMode>(r, r.shadowCastingMode));
+            }
+        }
+        static readonly string[] s_IcDisi = { "Onarkacam", "Kokpit", "Direksiyon", "Kabin", "Gosterge", "Kule", "Kule_Taban", "Oturak", "Nokta_Namlu" };
 
         static void Bol(Transform t, List<GameObject> l) { if (t != null) l.Add(t.gameObject); }
         static Renderer Cizici(Transform m, string ad) { var t = WebTablo.Bul(m, ad); return t != null ? t.GetComponentInChildren<Renderer>(true) : null; }
@@ -228,6 +245,7 @@ namespace SonCephe.Web.Arac
                 r.gameObject.SetActive(ic || !Bilgi.kapali && (!_camli || _acik));
                 r.GetPropertyBlock(_mpb); _mpb.SetFloat(Dis, ic ? 0f : 1f); r.SetPropertyBlock(_mpb); _mpb.Clear();
             }
+            foreach (var k in _kesilen) if (k.Key != null) k.Key.shadowCastingMode = ic ? ShadowCastingMode.ShadowsOnly : k.Value;
             // içeriden bakarken gövdenin kendi (gökyüzünü yansıtan, renkli) camı çizilmez; ön ve arkada yalnız saydam cam kalır (arac.js iceri)
             bool onVar = _onCam.Count > 0 && Bilgi.rp <= 0;
             foreach (var r in _govdeCam)

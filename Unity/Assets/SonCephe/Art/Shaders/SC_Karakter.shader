@@ -109,6 +109,10 @@ Shader "SonCephe/Karakter"
                 half3 c = doku.rgb * _BaseColor.rgb, isima = 0; half ruf = _Ruf, met = 0, kPar = 0, kMet = 0, on = IS_FRONT_VFACE(yuzV, 1.0, -1.0);
                 float vz = Uzak(i.ws), rz = vz * _SCRimZ; half uz = smoothstep(6.0, 55.0, rz);
                 const half3 Y3 = half3(.3, .59, .11);
+                #if defined(_BOLGE) || defined(_SIVIL) || defined(_UNIFORMA)
+                // çıplak ten: dokudaki kırmızı/yeşil oranından (haki kumaş ~1,3 · ten ~2,4 · bayrak kırmızısı 5+)
+                half tenO = c.r / max(c.g, .004), tenM = smoothstep(1.6, 2.0, tenO) * (1 - smoothstep(3.4, 4.4, tenO)) * smoothstep(.06, .14, c.r);
+                #endif
                 #if defined(_KOSERENK) || defined(_UNIFORMA)
                     c *= i.renk.rgb;
                 #endif
@@ -117,7 +121,7 @@ Shader "SonCephe/Karakter"
                     half3 k0 = c; half lm = dot(k0, Y3); half4 bk = saturate(i.a2) * _KK;
                     half arma = max(smoothstep(1.9, 2.6, k0.r / max(k0.g, .012)) * step(.05, k0.r), smoothstep(.48, .62, lm));
                     half deri = smoothstep(2.1, 2.9, k0.r / max(k0.b, .012)) * step(.16, k0.r); bk.w *= 1 - deri; bk.x *= 1 - deri * step(.3, i.a2.w);
-                    half t = _Can > .5 ? smoothstep(.10, .30, lm) : smoothstep(.02, .2, lm), g = _Can > .5 ? clamp(.30 + lm * 3.5, .35, 1.5) : clamp(.42 + lm * 3.6, .35, 1.5); bk *= 1 - arma;
+                    half t = _Can > .5 ? smoothstep(.10, .30, lm) : smoothstep(.02, .2, lm), g = _Can > .5 ? clamp(.30 + lm * 3.5, .35, 1.5) : clamp(.42 + lm * 3.6, .35, 1.5); bk *= 1 - arma; tenM *= 1 - max(max(bk.x, bk.y), max(bk.z, bk.w));
                     c = lerp(c, lerp(_KU1.rgb, _KU2.rgb, t) * g, bk.x); c = lerp(c, lerp(_KP1.rgb, _KP2.rgb, t) * g, bk.y); c = lerp(c, lerp(_KB1.rgb, _KB2.rgb, t) * g, bk.z); c = lerp(c, lerp(_KE1.rgb, _KE2.rgb, t) * g, bk.w);
                 }
                 #endif
@@ -125,7 +129,7 @@ Shader "SonCephe/Karakter"
                 {   // sivil61.js › FS_RENK: üst / alt / ayakkabı bölgesi, uzun paça ve kol
                     half3 mh = SAMPLE_TEXTURE2D(_Maske, sampler_Maske, i.uv.xy).rgb; float3 sp = i.a1.xyz; float ax = abs(sp.x), y = sp.y;
                     if (_Ten.w > .5) { half de = smoothstep(1.7, 2.5, c.r / max(c.b, .004)) * (1 - smoothstep(.25, .6, max(max(mh.r, mh.g), mh.b))); half3 t0 = c; c = lerp(t0, t0 * _Ten.rgb, de); half el = _SEl.w * smoothstep(.372, .378, ax); c = lerp(c, _SEl.rgb * (.55 + .9 * saturate(dot(t0, Y3) * 2.2)), el); }
-                    half3 mk = smoothstep(.3, .7, mh); half lm = dot(c, half3(.2126, .7152, .0722)); half3 g = clamp(pow(max(lm / _SOrt.xyz, 1e-4), .62), .42, 1.55);
+                    half3 mk = smoothstep(.3, .7, mh); tenM *= 1 - smoothstep(.2, .5, max(max(mh.r, mh.g), mh.b)); half lm = dot(c, half3(.2126, .7152, .0722)); half3 g = clamp(pow(max(lm / _SOrt.xyz, 1e-4), .62), .42, 1.55);
                     mk.x *= step(.46, y) * step(ax, _SOl.z + .035) * step(y, .88); mk.y *= step(_SOl.x - .03, y) * step(y, .60) * step(ax, .2); if (y > _SOl.y + .012) mk.z = 0;
                     half3 ust = _SR0.rgb; if (_SUz.z > .5 && frac((ax > .098 ? ax : y) * 34.0) < .36) ust = half3(.80, .79, .76);
                     half3 alt = _SR1.rgb; if (_KamAc.x > .5) ust = SCKamuflaj(ust, _Kam0.rgb, _Kam1.rgb, sp); if (_KamAc.y > .5) alt = SCKamuflaj(alt, _Kam2.rgb, _Kam3.rgb, sp);
@@ -150,6 +154,9 @@ Shader "SonCephe/Karakter"
                         c = lerp(c, half3(.50, .72, 1.16) * (.022 + 1.18 * dl), kum);
                     }
                 }
+                #endif
+                #if defined(_BOLGE) || defined(_SIVIL) || defined(_UNIFORMA)
+                { half tl = dot(c, Y3); c = lerp(c, max(tl + (c - tl) * .60, 0) * 1.10, tenM); }   // güçlü güneşte ten turuncuya kaymasın
                 #endif
                 half4 kab = 0;
                 #ifdef _KOSTUM
