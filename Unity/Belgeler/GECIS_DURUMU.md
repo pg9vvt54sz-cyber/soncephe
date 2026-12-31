@@ -143,3 +143,5 @@ Kullanıcı bildirdi: Karayel'de adam karşıda ama görünmüyor, ateş edince 
 
 ## 31.12.2026: silahla zıplarken baş yukarı bakıyordu (düzeltildi, pakette değil)
 **Neden:** koşu tutuşu başı öne eğik gövdeye göre geri kaldırır; koşarak zıplayınca gövde dikleşir, baş 13-30° göğe bakıyordu. **Düzeltme:** zıplama, düşme ve inişte (0,1 sn'de girer, 0,3 sn'de çıkar) baş koşudaki gibi yaklaşık 11° aşağıda durur, nişan yukarı ya da aşağıysa ona uyar (`LobiTutus.BasDuz`, `HareketIK.BasDuz`; yüzün yönü `Yuva_Kafa`'dan). Sınama: `tutus_sim.py <klasör> Can M416 ziphepsi`, ardından `bas_olc.py <klasör>` (`basham`: eski hâl). Telefonda denenmedi.
+
+**`sc-android-apk` #2 başarılı** (31.12.2026, commit `c6c014f7`, 48 Windows dakikası, 645.364.116 bayt): güncelleme listesi pakette (derleme günlüğünden), GitHub'a taşındı. Karayel ve baş düzeltmeleri içinde değil; telefonda denenmedi.
