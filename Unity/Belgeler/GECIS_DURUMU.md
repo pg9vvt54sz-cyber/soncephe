@@ -78,3 +78,5 @@ Dal `claude/gifted-keller-gatrln`. İki paket de derlendi, bozuk olmadıkları d
 - GitHub'ın Mac'i iki kez denendi, 15 dakikada makine verilmedi; o yol sınanmadı.
 - Unity'nin indirme bağlantısı 5 dakika geçerlidir, saklanmaz. Telefona vermek için `unity-xcode-ipa.yml` işi `tasima` ve `acik_ad` ile çalıştırılır; dosya GitHub'da 7 gün durur.
 - Kalan ücretsiz süre (kullanıcının verdiği 78/83 dakikadan hesaplandı): Windows yaklaşık 14, Mac yaklaşık 41 dakika.
+- **IPA telefonda açıldı** (kullanıcı, 31.12.2026): giriş ekranı geldi, "Sunucu adresi yok" yazdı. Kullanıcı kararı: Unity sürümü canlı oyuna bağlanır, kendi hesabıyla ve arkadaşlarıyla oynar. Adres depoda durmaz; Unity Cloud yapılandırmasındaki `SC_SUNUCU` ortam değişkeninden `SCAgKurulum` yazar (`sc-ios-xcode`, `sc-android-apk`). Canlı sunucuda bir şey değiştirilmedi.
+- Canlı sunucunun kodunda "UC ile seviye al" yok; Unity'deki düğme bu durumda gizlenir.

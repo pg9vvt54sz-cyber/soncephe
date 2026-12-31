@@ -4,7 +4,7 @@ namespace SonCephe.Web.Ag
 {
     /// <summary>
     /// Sunucu adresi ayarı (Resources/SCAgAyar). Yayın adresi depoya YAZILMAZ: alan boş bırakılır, geliştirme adresi yalnız geliştirme yapılarında kullanılır.
-    /// Oyuncu sürümü için adres, dağıtımdan önce bu varlığa elle girilir.
+    /// Oyuncu sürümünde adresi SCAgKurulum, derleme makinesinin SC_SUNUCU ortam değişkeninden yazar.
     /// </summary>
     [CreateAssetMenu(menuName = "Son Cephe/Ağ Ayarı", fileName = "SCAgAyar")]
     public sealed class AgAyar : ScriptableObject

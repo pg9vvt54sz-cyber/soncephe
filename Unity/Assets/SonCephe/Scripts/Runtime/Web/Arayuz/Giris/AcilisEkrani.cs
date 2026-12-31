@@ -85,7 +85,7 @@ namespace SonCephe.Web.Arayuz
                 .Zemin("#0c0e10");
             if (hataYazi != null) d.Ekle(Dugum.Sutun(Dugum.Yaz(hataYazi, 12, Tip.B5, "#ffb4a4").Lh(1.45f).YOrta(),
                 Dugum.Satir(Ince(hataDugme, hataIsi), O.Uygulama.Gelistirme ? Ince("Sunucuyu Değiştir", () => Form(KapiFormu.Sunucu, ""), true) : null).Bosluk(8).Ortala().Dis(12, 0, 0, 0))
-                .Yer(default, default, Math.Max(Y.GA + 26, Y.Boy * .13f), new Olcu(0, 50)).Otele(-50, 0).En(Math.Min(300, Y.En * .6f)));
+                .Mutlak(float.NaN, Math.Max(Y.GR + 26, Y.En * .05f), alt, float.NaN).En(Math.Min(300, Y.En * .36f))); // sağda: ortada olunca geniş ekranda oyunun adının üstüne biniyordu
             if (form != KapiFormu.Yok) d.Ekle(FormCiz());
             return d;
         }

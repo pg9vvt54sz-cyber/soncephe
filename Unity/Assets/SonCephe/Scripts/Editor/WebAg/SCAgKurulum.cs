@@ -13,6 +13,8 @@ namespace SonCephe.EditorTools
     /// </summary>
     public static class SCAgKurulum
     {
+        /// <summary>Oyuncu paketinin bağlanacağı sunucu, örnek: https://alan.adi</summary>
+        const string AdresDegiskeni = "SC_SUNUCU";
         const string Klasor = "Assets/SonCephe/Resources", Dosya = Klasor + "/" + AgAyar.Kaynak + ".asset";
 
         [WebKurulum(700, "Ağ ayarları")]
@@ -38,8 +40,17 @@ namespace SonCephe.EditorTools
             {
                 if (!AssetDatabase.IsValidFolder(Klasor)) AssetDatabase.CreateFolder("Assets/SonCephe", "Resources");
                 AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<AgAyar>(), Dosya);
-                gunluk.AppendLine("Ağ: " + Dosya + " oluşturuldu (sunucu adresi boş)");
+                gunluk.AppendLine("Ağ: " + Dosya + " oluşturuldu");
             }
+            // Yayın adresi depoda durmaz; Unity Cloud yapılandırmasının ortam değişkeninden gelir
+            var ayar = AssetDatabase.LoadAssetAtPath<AgAyar>(Dosya);
+            string adres = (Environment.GetEnvironmentVariable(AdresDegiskeni) ?? "").Trim();
+            if (adres.Length > 0)
+            {
+                if (!AgAdres.Coz(adres, false, out _, out string neden)) throw new InvalidOperationException("[SonCephe] " + AdresDegiskeni + ": " + neden);
+                if (ayar.sunucu != adres) { ayar.sunucu = adres; EditorUtility.SetDirty(ayar); AssetDatabase.SaveAssetIfDirty(ayar); }
+            }
+            Debug.Log(string.IsNullOrWhiteSpace(ayar.sunucu) ? "[SonCephe] SUNUCU ADRESİ YOK (" + AdresDegiskeni + " boş): paket yalnız çevrim dışı Eğitim'i açar." : "[SonCephe] Sunucu adresi pakete yazıldı.");
         }
 
         [WebDenetim]
