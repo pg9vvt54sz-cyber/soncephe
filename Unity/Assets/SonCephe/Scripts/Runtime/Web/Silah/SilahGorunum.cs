@@ -110,6 +110,9 @@ namespace SonCephe.Web.Silah
             _giyilen = yeni; for (int i = 0; i < _govde.Count; i++) if (_govde[i] != null) { _govde[i].sharedMaterials = yeni[i]; _govde[i].enabled = _kral == null; }
         }
         Material[][] _giyilen;
+        static readonly List<Renderer> s_r = new List<Renderer>();
+        // uçakta ya da araçta gizliyken bırakılan silah bir sonraki kullanımda görünmez kalmasın (şarjör ve dürbün dahil)
+        void OnDisable() { GetComponentsInChildren(true, s_r); for (int i = 0; i < s_r.Count; i++) if (s_r[i].forceRenderingOff) s_r[i].forceRenderingOff = false; s_r.Clear(); }
 
         /// <summary>
         /// Silahın gövdesi çizilebilir durumda mı bakar, değilse düzeltir (lobi yarım saniyede bir çağırır). false: ağ ya da malzeme kaybolmuş, silah yeniden kurulmalı.

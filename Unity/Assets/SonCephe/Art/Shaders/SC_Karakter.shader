@@ -107,7 +107,7 @@ Shader "SonCephe/Karakter"
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
                 float2 wu = i.uv.zw; half4 doku = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv.xy);
                 half3 c = doku.rgb * _BaseColor.rgb, isima = 0; half ruf = _Ruf, met = 0, kPar = 0, kMet = 0, on = IS_FRONT_VFACE(yuzV, 1.0, -1.0);
-                float vz = Uzak(i.ws), rz = vz * _SCRimZ; half uz = smoothstep(6.0, 55.0, rz);
+                float vz = Uzak(i.ws), rz = vz * _SCRimZ; half uz = smoothstep(6.0, 55.0, rz), rimK = _SCRimK * lerp(.42, 1.0, smoothstep(12.0, 70.0, rz));   // yakında kumaşın karşıtlığı kalır (web'de dolgu ışığı yakında da tam: asker soluk görünüyordu)
                 const half3 Y3 = half3(.3, .59, .11);
                 #if defined(_BOLGE) || defined(_SIVIL) || defined(_UNIFORMA)
                 // çıplak ten: dokudaki kırmızı/yeşil oranından (haki kumaş ~1,3 · ten ~2,4 · bayrak kırmızısı 5+)
@@ -156,7 +156,7 @@ Shader "SonCephe/Karakter"
                 }
                 #endif
                 #if defined(_BOLGE) || defined(_SIVIL) || defined(_UNIFORMA)
-                { half tl = dot(c, Y3); c = lerp(c, max(tl + (c - tl) * .60, 0) * 1.10, tenM); }   // güçlü güneşte ten turuncuya kaymasın
+                { half tl = dot(c, Y3); c = lerp(c, max(tl + (c - tl) * .80, 0) * 1.04, tenM); }   // güçlü güneşte ten turuncuya kaymasın
                 #endif
                 half4 kab = 0;
                 #ifdef _KOSTUM
@@ -186,7 +186,7 @@ Shader "SonCephe/Karakter"
                 half3 v = GetWorldSpaceNormalizeViewDir(i.ws);
                 // ---- uzak görünüş ve kenar ışığı (game.js › rimify ve kıyafetlerin kendi sayıları)
                 #if defined(_BOLGE) || defined(_UNIFORMA)
-                { half uu = smoothstep(16.0, 46.0, rz), ll = dot(c, Y3); half3 z = _Dus > .5 ? half3(.34, .50, .86) * (.050 + .80 * ll) : half3(.60, .74, .38) * (.040 + .56 * ll);
+                { half uu = .55 * smoothstep(60.0, 160.0, rz), ll = dot(c, Y3); half3 z = _Dus > .5 ? half3(.34, .50, .86) * (.050 + .80 * ll) : half3(.60, .74, .38) * (.040 + .56 * ll);
                   #ifdef _BOLGE
                   z = half3(.60, .72, .40) * (.030 + .42 * ll); uu *= _Can;
                   #endif
@@ -195,15 +195,15 @@ Shader "SonCephe/Karakter"
                 #if defined(_BOLGE) || defined(_SIVIL) || defined(_UNIFORMA) || (defined(_KOSTUM))
                 if (_Mavi < .5)
                 {
-                    n = normalize(lerp(n, nG, smoothstep(10.0, 32.0, rz))); half rr = 1 - saturate(abs(dot(n, v))), kn = pow(max(rr, 1e-4), 3.0 - .9 * uz), gri = dot(c, Y3); half3 canli = max(lerp(half3(gri, gri, gri), c, 1.45), 0);
+                    n = normalize(lerp(n, nG, smoothstep(28.0, 80.0, rz))); half rr = 1 - saturate(abs(dot(n, v))), kn = pow(max(rr, 1e-4), 3.0 - .9 * uz), gri = dot(c, Y3); half3 canli = max(lerp(half3(gri, gri, gri), c, 1.45), 0);
                     #if defined(_UNIFORMA)
-                        isima += _SCRimK * (c * .40 + .008) + half3(1, .92, .80) * (_SCRimK * .13 * (1 - .7 * uz)) * kn;
+                        isima += rimK * (c * .40 + .008) + half3(1, .92, .80) * (rimK * .13 * (1 - .7 * uz)) * kn;
                     #elif defined(_KOSTUM)
-                        isima += _SCRimK * (c * (.26 + .34 * uz) + (.010 + .016 * uz)) + half3(1, .89, .73) * (_SCRimK * .12 * (1 + 2.2 * uz)) * kn;
+                        isima += rimK * (c * (.26 + .34 * uz) + (.010 + .016 * uz)) + half3(1, .89, .73) * (rimK * .12 * (1 + 2.2 * uz)) * kn;
                     #else
                         // 0xfff1dc doğrusal: 1, .879, .716
-                        isima += _Can > .5 ? _SCRimK * (canli * .26 + .010) + half3(1, .879, .716) * (_SCRimK * .14 * (1 - .9 * uz)) * kn
-                                           : _SCRimK * (canli * (.30 + .38 * uz) + (.012 + .018 * uz)) + half3(1, .879, .716) * (_SCRimK * .14 * (1 + 2.2 * uz)) * kn;
+                        isima += _Can > .5 ? rimK * (canli * .26 + .010) + half3(1, .879, .716) * (rimK * .14 * (1 - .9 * uz)) * kn
+                                           : rimK * (canli * (.30 + .38 * uz) + (.012 + .018 * uz)) + half3(1, .879, .716) * (rimK * .14 * (1 + 2.2 * uz)) * kn;
                     #endif
                 }
                 #endif

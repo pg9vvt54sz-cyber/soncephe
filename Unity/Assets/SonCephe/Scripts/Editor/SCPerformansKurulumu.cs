@@ -251,7 +251,7 @@ namespace SonCephe.EditorTools
                 if (ti.isReadable) { ti.isReadable = false; d = true; }
                 // doku akışı yalnızca mipmap'i olan 3B dokularda; arayüz dokuları her zaman tam boy kalır
                 // silah deseni ağın UV'sinden değil yerinden okunur: akış hangi düzeyin gerektiğini bilemez ve deseni bulanık tek renge düşürür
-                bool akis = !p.StartsWith(SCWebSilahIceAktarma.Desen); if (!arayuz && ti.mipmapEnabled && ti.streamingMipmaps != akis) { ti.streamingMipmaps = akis; d = true; }
+                bool akis = !p.StartsWith(SCWebSilahIceAktarma.Desen) && !SCWebDokuNetligi.Karakter(p); if (!arayuz && ti.mipmapEnabled && ti.streamingMipmaps != akis) { ti.streamingMipmaps = akis; d = true; }
                 if (d) { ti.SaveAndReimport(); yeni++; } else ok++;
             }
             log.AppendLine($"Dokular: {ok} doğru, {yeni} düzeltildi (iOS ASTC; Android ASTC, AAB'de ETC2 yedeği).");
@@ -265,6 +265,7 @@ namespace SonCephe.EditorTools
             k = SCMobilIceAktarma.Kalite.Normal; max = harita || maske ? 1024 : 2048;
             if (p.StartsWith(SCMapImportPostprocessor.MapUI)) { k = SCMobilIceAktarma.Kalite.Yuksek; max = 2048; }
             else if (p.StartsWith(SCWebSilahIceAktarma.Optik)) max = 4096;   // SCWebSilahIceAktarma'daki kural
+            else if (SCWebDokuNetligi.Karakter(p)) k = SCMobilIceAktarma.Kalite.Yuksek;   // yüz ve üniforma net
             else if (harita && maske) k = SCMobilIceAktarma.Kalite.Dusuk;
             else if (harita && (ad.StartsWith("Yaprak") || ad.StartsWith("Cim_Detay"))) k = SCMobilIceAktarma.Kalite.Yuksek;
         }

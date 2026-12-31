@@ -12,7 +12,7 @@ namespace SonCephe.Web.Hareket
     /// </summary>
     public sealed class KontrolAyari
     {
-        public const double FovT = 80, FovF = 90, DugmeSaydam = .9, JoyOlu = .08;
+        public const double FovT = 75, FovF = 90, DugmeSaydam = .9, JoyOlu = .08;
         public readonly Hassasiyet hassas = new Hassasiyet(); public readonly HudDuzeni duzen = new HudDuzeni();
         /// <summary>gyroMode: kapali | nisan | her · aimMode, egMod: dokun | tut | karma · joyTur: sabit | serbest | kayan · startCam: tpp | fpp</summary>
         public string gyroMode = "kapali", aimMode = "dokun", egMod = "tut", joyTur = "serbest", startCam = "tpp";

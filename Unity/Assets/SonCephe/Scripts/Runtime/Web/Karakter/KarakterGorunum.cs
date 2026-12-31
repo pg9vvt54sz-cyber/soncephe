@@ -290,7 +290,7 @@ namespace SonCephe.Web.Karakter
             Gorunur = false;
             for (int i = 0; i < _govde.Count && !Gorunur; i++) Gorunur = _govde[i].r.enabled && _govde[i].r.isVisible; for (int i = 0; i < _giysi.Count && !Gorunur; i++) Gorunur = _giysi[i].r.enabled && _giysi[i].r.isVisible;
             PikselBoy = KarakterLod.PikselBoy(olcek, Vector3.Distance(kamera, Kok.position));
-            Uygula(SabitDuzey >= 0 ? SabitDuzey : KarakterLod.Sec(Mathf.Max(0, Duzey), KarakterLod.YukBoy(PikselBoy, KarakterYonetici.Yuk), _k.lodEsik, _k.lodPay));
+            Uygula(SabitDuzey >= 0 ? SabitDuzey : KarakterLod.Sec(Mathf.Max(0, Duzey), KarakterLod.YukBoy(PikselBoy * (KarakterYonetici.Yuk == 0 ? KarakterLod.Netlik : 1f), KarakterYonetici.Yuk), _k.lodEsik, _k.lodPay));
             NvgKare(dt);
             if (!Gorunur) return;
             if (_kumas != null) KumasKare(dt);

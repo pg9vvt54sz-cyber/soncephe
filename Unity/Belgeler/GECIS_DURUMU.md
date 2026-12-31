@@ -98,3 +98,19 @@ Ayrıca: "Unity" açılış görüntüsü kapalı, uygulama adı "Son Cephe", gi
 
 iOS `sc-ios-xcode` #4 başarılı (commit `ee6d84d0`, 16,8 Mac dakikası, 512.833.818 bayt): bu düzeltmeler ve oyun içi güncelleme adresi içinde. Telefonda denenmedi. Kalan ücretsiz süre (hesap): Windows yaklaşık 14, Mac yaklaşık 8 dakika. APK aylık hak yenilenince derlenir (Android #8 42 dakika sürdü).
 **Ücretsiz dakika bir kez bile aşılırsa** derleme kilitlenir ve yeni ayda da açılmaz, ödeme yöntemi ister ([Unity destek](https://support.unity.com/hc/en-us/articles/56054026379540)). Yetmeyeceği belli olan derleme başlatılmaz.
+
+## 31.12.2026: ikinci telefon listesi (kod hazır, paket yok, telefonda denenmedi)
+Kullanıcının 31.12.2026'da bildirdiği hatalar ve isteklerin hepsi `claude/gifted-keller-gatrln` dalında. Aylık ücretsiz dakika yenilenince tek paket çıkar (iOS #5, sonra Android). Unity burada çalışmadığı için görüntüler yaklaşık çizicilerle bakıldı.
+
+| Konu | Yapılan | Üretici / yer |
+|---|---|---|
+| Karakterler net değil | v65'te silinen asıl üniforma dokusu (dikiş, yelek, kamuflaj, bot) geri geldi; Ali ve Askim 2048; karakter dokuları akışa girmez, ASTC 4x4; tam ağ 1,6 kat uzağa; yakında dolgu ışığı az, uzakta düz renge dönüş 60 m'den sonra ve yarım; görüş açısı 80 → 75 (rakip %8 büyük). Ali'nin Çanakkale yakası çeneye batmıyor | `Tools/Aktarim/ktx_coz.mjs`, `karakter_ayrinti.py`, `uniforma_yaka.py`; `SC_Karakter.shader`, `KarakterLod.Netlik`, `SCWebDokuNetligi.Karakter`, `KontrolAyari.FovT` |
+| Araçlar | Boya, cam, plaka, lamba, motor, zırh | `arac_parlat.py`, `arac_zirh.py`, `arac_moto.py`, `arac_plaka.py`, `arac_kaplama.py` (MESHOPT ister) |
+| Araçtan ateş, biniş, iniş | Yan koltuk kapı üstüne oturur; biniş ve iniş hareketi. Modellerde ayrı kapı yok, kapı açılmaz | `AracOturus.cs` |
+| Yardım sandığı | 1,65 kat büyük (2,25 m), içinden geçilmez, üstüne çıkılır | `YardimSandiklari.Buyutme` |
+| Silah ve araç sesi | Kendi ve CC0 seslerden yeniden işlendi | `ses_silah.py`, `ses_motor.py` |
+| Hareket | Joystick, duruş, zıplama, tırmanma hızlı; web'den bilerek farklı | `HareketHizi.cs`, `GercekHiz` |
+| Haritalar | Görünmez engel, havada kaya, içinden geçilen moloz | `harita_onar.py` (`yer` → `HaritaGorunTesti.cs` → `kutu`); ek kutular ganimet hesabına girmez (`HaritaCarpisma.AsilEngel`) |
+| Öldürme satırı | Sunucu bota ad vermiyor: istemci maça göre sabit ad verir. Bayıltılanı bitirenin kill alması `sunucu/mac.js` içinde hazır, **canlıda değil** | `Ag/BotAdlari.cs`, `sunucu/testler/bitiren.cjs` |
+
+Web'den yeniden aktarım yapılırsa bu üreticiler yeniden koşulur; yoksa web'in eski hâli geri gelir.

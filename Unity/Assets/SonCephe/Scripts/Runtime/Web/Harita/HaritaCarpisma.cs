@@ -37,7 +37,7 @@ namespace SonCephe.Web.Harita
         {
             Ad = p.Yazi("ad"); Buyuk = p.Yazi("tur") == "buyuk"; X = p.S("X"); Z = p.S("Z");
             var m = p.L("mat"); MalzemeAdlari = new string[m.Count]; for (int i = 0; i < m.Count; i++) MalzemeAdlari[i] = SCJson.S(m[i]);
-            B = p.F4("kutu"); Mat = p.U1("mat"); Ray = p.U1("ray"); _yok = p.Var("yok") ? p.U1("yok") : null; if (!Web && p.Var("ekKutu")) EkKutular(p.F4("ekKutu"), ref B, ref Mat, ref Ray, ref _yok, MalzemeAdlari); Sayi = Mat.Length;
+            B = p.F4("kutu"); Mat = p.U1("mat"); Ray = p.U1("ray"); _yok = p.Var("yok") ? p.U1("yok") : null; _asil = Mat.Length; if (!Web && p.Var("ekKutu")) EkKutular(p.F4("ekKutu"), ref B, ref Mat, ref Ray, ref _yok, MalzemeAdlari); Sayi = Mat.Length;
             Kat = p.F8("kat"); Eksen = p.U1("eksen");
             if (Buyuk) Arazi = new AraziVeri(p);
             _ox = X + 40; _oz = Z + 40; _gw = (int)Math.Ceiling((2 * X + 80) / Ho); _gh = (int)Math.Ceiling((2 * Z + 80) / Ho);
@@ -45,6 +45,7 @@ namespace SonCephe.Web.Harita
             _damga = new uint[Sayi];
         }
 
+        readonly int _asil;
         /// <summary>Yalnız web ile karşılaştırma sınamalarında true: ek kutular okunmaz.</summary>
         public static bool Web;
         // Web'de görünen ama içinden geçilen kütleler (moloz yığını, uçurum, enkaz kenarı): Tools/Aktarim/harita_onar.py. Betondur, bastığı ve tırmandığı yer sayılır.
@@ -133,14 +134,17 @@ namespace SonCephe.Web.Harita
 
         // ------------------------------------------------------------ kutular
         /// <summary>(x, z)'de yürümeye engel kutu var mı (engel).</summary>
-        public bool Engel(double x, double z, double r = .4, double y = 0)
+        public bool Engel(double x, double z, double r = .4, double y = 0) => EngelSor(x, z, r, y, Sayi);
+        /// <summary>Ganimet yerleri sunucuyla aynı hesaptan çıkar: sonradan eklenen kutular (EkKutular) sayılmaz.</summary>
+        public bool AsilEngel(double x, double z, double r, double y) => EngelSor(x, z, r, y, _asil);
+        bool EngelSor(double x, double z, double r, double y, int son)
         {
             for (int b = Hz(z - r); b <= Hz(z + r); b++) for (int a = Hx(x - r); a <= Hx(x + r); a++)
             {
                 if (a < 0 || b < 0 || a >= _gw || b >= _gh) continue; int h = b * _gw + a;
                 for (int q = _kb[h]; q < _kb[h + 1]; q++)
                 {
-                    int i = _kl[q], j = i * 6; if (Buyuk ? Ray[i] == 1 : Ray[i] != 0) continue;
+                    int i = _kl[q], j = i * 6; if (i >= son || (Buyuk ? Ray[i] == 1 : Ray[i] != 0)) continue;
                     if (!(B[j + 5] > y + .12) || (_yok == null || _yok[i] == 0) && B[j + 4] > y + .7) continue;
                     if (x > B[j] - r && x < B[j + 1] + r && z > B[j + 2] - r && z < B[j + 3] + r) return true;
                 }

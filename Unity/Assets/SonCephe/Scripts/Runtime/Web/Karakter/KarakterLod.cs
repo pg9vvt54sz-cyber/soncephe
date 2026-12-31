@@ -5,6 +5,9 @@ namespace SonCephe.Web.Karakter
     /// <summary>karlod.js ve kopek51.js: ölçüt uzaklık değil, karakterin ekrandaki piksel boyudur. Motor nesnesi kullanmaz.</summary>
     public static class KarakterLod
     {
+        /// <summary>Telefon zorlanmıyorken tam ağ web'dekinden bu kadar daha uzağa çizilir: rakibin üstü başı uzakta da seçilir.</summary>
+        public const float Netlik = 1.6f;
+
         /// <summary>1 m'lik boyun 1 m uzakta kaç piksel olduğu. buyut: dürbün büyütmesi (ayrıntıyı yükseltir).</summary>
         public static float Olcek(float pikselYukseklik, float fovDerece, float buyut = 1f) =>
             pikselYukseklik / (2f * Mathf.Tan(fovDerece * Mathf.Deg2Rad / 2f)) * Mathf.Min(3f, Mathf.Max(1f, buyut * .75f));
