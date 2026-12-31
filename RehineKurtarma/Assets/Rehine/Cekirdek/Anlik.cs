@@ -10,7 +10,7 @@ namespace Rehine
     public sealed class AnlikDurum
     {
         public uint an, sonGirdi; public byte ben; public HareketDurum h; public Hal hal; public float can, kask, yelek, kanama, dogus, iyiles, dolum, etkilesim, bekle, tetik; public int etkiHedef, ilkyardim, hak, oldurme; public SilahNo silah;
-        public readonly int[] mermi = new int[3], yedek = new int[3], bomba = new int[3]; public AracDurum arac; public float aracCan; public int surucu; public int dusman, kurtulan; public V3 kurtarma;
+        public readonly int[] mermi = new int[3], bomba = new int[3]; public AracDurum arac; public float aracCan; public int surucu; public int dusman, kurtulan; public V3 kurtarma;
         public readonly List<Ucus> ucus = new List<Ucus>(); public int ucusNo, ucusSira; public readonly List<Gorunum> kisi = new List<Gorunum>(80);
         public float Sure => an * Kural.DT;
 
@@ -19,7 +19,7 @@ namespace Rehine
         public static void Yaz(Yazici y, Mac m, Kisi b)
         {
             y.Yeni(Kod.Anlik).U(m.an).U(b.sonGirdi).B(b.no).F(b.h.p.x).F(b.h.p.y).F(b.h.p.z).F(b.h.v.x).F(b.h.v.y).F(b.h.v.z).F(b.h.yana).F(b.h.ziplamaSoguma).B((byte)b.h.durus | (b.h.yerde ? 4 : 0)).B((byte)b.hal);
-            y.B((int)Mat.Kis(b.can + .99f, 0, 100)).B((int)b.kask).B((int)b.yelek).M(b.kanama).M(b.dogus).M(b.iyiles).M(b.dolum).M(b.etkilesim).F(b.bekle).F(b.tetik).B(b.etkiHedef).B(b.ilkyardim).B(b.hak).S(b.oldurme).B((byte)b.silah); for (int i = 0; i < 3; i++) y.S(b.mermi[i]).S(b.yedek[i]).B(b.bomba[i]);
+            y.B((int)Mat.Kis(b.can + .99f, 0, 100)).B((int)b.kask).B((int)b.yelek).M(b.kanama).M(b.dogus).M(b.iyiles).M(b.dolum).M(b.etkilesim).F(b.bekle).F(b.tetik).B(b.etkiHedef).B(b.ilkyardim).B(b.hak).S(b.oldurme).B((byte)b.silah); for (int i = 0; i < 3; i++) y.B(b.mermi[i]).B(b.bomba[i]);
             y.F(m.arac.p.x).F(m.arac.p.y).F(m.arac.p.z).F(m.arac.yaw).F(m.arac.hiz).F(m.arac.direksiyon).S((int)Math.Ceiling(m.aracCan)).B(m.surucu).B(m.Dusman).B(m.Kurtulan).P(m.kurtarma);
             int n = 0; foreach (var u in m.ucus) if (m.sure < u.Sonu) n++; y.B(n); int no = 0, bn = 255; for (int i = 0; i < m.ucus.Count; i++) { var u = m.ucus[i]; if (m.sure >= u.Sonu) continue; if (i == b.ucus && b.hal == Hal.Iniste) bn = no; y.P(u.nokta).A(u.yaw).F(u.bas).B(u.yolcu); no++; } y.B(bn).B(b.ucusSira);
             int yer = y.n; y.B(0); int c = 0;
@@ -33,7 +33,7 @@ namespace Rehine
         public void Oku(Okuyucu o)
         {
             an = o.U(); sonGirdi = o.U(); ben = (byte)o.B(); h.p = new V3(o.F(), o.F(), o.F()); h.v = new V3(o.F(), o.F(), o.F()); h.yana = o.F(); h.ziplamaSoguma = o.F(); int f = o.B(); h.durus = (Durus)(f & 3); h.yerde = (f & 4) != 0; h.boy = Kural.Boy(h.durus); hal = (Hal)o.B();
-            can = o.B(); kask = o.B(); yelek = o.B(); kanama = o.M(); dogus = o.M(); iyiles = o.M(); dolum = o.M(); etkilesim = o.M(); bekle = o.F(); tetik = o.F(); etkiHedef = o.B(); ilkyardim = o.B(); hak = o.B(); oldurme = o.S(); silah = (SilahNo)o.B(); for (int i = 0; i < 3; i++) { mermi[i] = o.S(); yedek[i] = o.S(); bomba[i] = o.B(); }
+            can = o.B(); kask = o.B(); yelek = o.B(); kanama = o.M(); dogus = o.M(); iyiles = o.M(); dolum = o.M(); etkilesim = o.M(); bekle = o.F(); tetik = o.F(); etkiHedef = o.B(); ilkyardim = o.B(); hak = o.B(); oldurme = o.S(); silah = (SilahNo)o.B(); for (int i = 0; i < 3; i++) { mermi[i] = o.B(); bomba[i] = o.B(); }
             arac.p = new V3(o.F(), o.F(), o.F()); arac.yaw = o.F(); arac.hiz = o.F(); arac.direksiyon = o.F(); aracCan = o.S(); surucu = o.B(); if (surucu == 255) surucu = -1; dusman = o.B(); kurtulan = o.B(); kurtarma = o.P();
             ucus.Clear(); int n = o.B(); for (int i = 0; i < n; i++) ucus.Add(new Ucus { nokta = o.P(), yaw = o.A(), bas = o.F(), yolcu = (byte)o.B() }); ucusNo = o.B(); if (ucusNo == 255) ucusNo = -1; ucusSira = o.B();
             kisi.Clear(); n = o.B(); for (int i = 0; i < n; i++)

@@ -26,7 +26,7 @@ namespace Rehine
 
         public void Ates(Vector3 namlu, Vector3 yon, Vector3 son, bool benim)
         {
-            At(parla, namlu + yon * .06f, Vector3.zero, Random.Range(.22f, .36f), .045f, new Color(1, .82f, .45f)); Isik.b.Parla(namlu + yon * .2f, 7, new Color(2.4f, 1.6f, .8f), .06f); if (Random.value < .5f) At(duman, namlu + yon * .1f, yon * .8f + Vector3.up * .3f, .16f, .7f, new Color(.6f, .6f, .6f, .28f));
+            At(parla, namlu + yon * .06f, Vector3.zero, benim ? Random.Range(.09f, .14f) : Random.Range(.22f, .36f), .045f, new Color(1, .82f, .45f)); Isik.b.Parla(namlu + yon * .2f, 7, new Color(2.4f, 1.6f, .8f), .06f); if (Random.value < .5f) At(duman, namlu + yon * .1f, yon * .8f + Vector3.up * .3f, .16f, .7f, new Color(.6f, .6f, .6f, .28f));
             float l = (son - namlu).magnitude; if (l < 3) return; ref var i = ref iz[izNo = (izNo + 1) % iz.Length]; i.a = namlu; i.c = son; i.t = 0; i.sure = l / 320f; i.l.startColor = new Color(1, .7f, .3f, 0); i.l.endColor = new Color(1, .85f, .5f, benim ? .55f : .9f); i.l.enabled = true;
         }
         public void Carpma(Vector3 p, Vector3 n, bool kanli)

@@ -11,7 +11,7 @@ namespace Rehine.Sunucu
     {
         sealed class Tel
         {
-            public TcpClient c; public string ad, anahtar = ""; public int id, kod, uye, ben = -1; public bool macta, bitti; public string hata = ""; public readonly AnlikDurum a = new AnlikDurum(); readonly byte[] b = new byte[70000]; int n; public long alinan; public int anlik, olay, sohbet; public string jeton = ""; public int kanal = -1; public float enFark; uint no; public readonly List<(Girdi g, HareketDurum d)> gecmis = new List<(Girdi, HareketDurum)>(); HareketDurum t; bool basladi; readonly Harita h; readonly List<Olay> ol = new List<Olay>();
+            public TcpClient c; public string ad, anahtar = ""; public int id, kod, uye, ben = -1; public bool macta, bitti; public string hata = "", bilgi = ""; public readonly List<(int no, string ad, int durum)> ark = new List<(int, string, int)>(); public readonly List<int> istek = new List<int>(); public int davetKod; public readonly AnlikDurum a = new AnlikDurum(); readonly byte[] b = new byte[70000]; int n; public long alinan; public int anlik, olay, sohbet; public string jeton = ""; public int kanal = -1; public float enFark; uint no; public readonly List<(Girdi g, HareketDurum d)> gecmis = new List<(Girdi, HareketDurum)>(); HareketDurum t; bool basladi; readonly Harita h; readonly List<Olay> ol = new List<Olay>();
             public Tel(Harita h, string ad, int kapi) { this.h = h; this.ad = ad; Baglan(kapi); }
             public void Baglan(int kapi) { c?.Close(); n = 0; c = new TcpClient("127.0.0.1", kapi) { NoDelay = true }; basladi = false; gecmis.Clear(); Y(new Yazici().Yeni(Kod.Merhaba).S(Kural.SURUM).Y(ad).Y(anahtar)); }
             public void Y(Yazici y) { var v = y.Kopya(); c.GetStream().Write(v, 0, v.Length); }
@@ -30,6 +30,9 @@ namespace Rehine.Sunucu
                     case Kod.SesJeton: kanal = o.B(); o.Y(); jeton = o.Y(); break;
                     case Kod.Hata: hata = o.Y(); break;
                     case Kod.MacBitti: bitti = true; break;
+                    case Kod.Bilgi: bilgi = o.Y(); break;
+                    case Kod.Arkadaslar: { o.I(); ark.Clear(); istek.Clear(); int k = o.B(); for (int i = 0; i < k; i++) ark.Add((o.I(), o.Y(), o.B())); k = o.B(); for (int i = 0; i < k; i++) { istek.Add(o.I()); o.Y(); } break; }
+                    case Kod.DavetGeldi: o.I(); o.Y(); davetKod = o.I(); break;
                     case Kod.Olaylar: ol.Clear(); AnlikDurum.OlayOku(o, ol); olay += ol.Count; if (!o.Bitti) throw new Exception("olay artığı"); break;
                     case Kod.Anlik:
                         a.Oku(o); anlik++; if (!o.Bitti) throw new Exception("anlık artığı"); if (a.hal != Hal.Saglam) { basladi = false; gecmis.Clear(); return; }
@@ -47,9 +50,12 @@ namespace Rehine.Sunucu
         }
         public static int Calistir(Harita h, Gezinme g, int odaSayi, int sn)
         {
-            const int KP = 17777; var s = new Salon(h, g, 600, 100, 600); _ = s.Dinle(KP); new Thread(s.Dongu) { IsBackground = true }.Start(); Thread.Sleep(200); int hata = 0; void Bak(bool d, string m) { Console.WriteLine((d ? "  tamam  " : "  HATA   ") + m); if (!d) hata++; }
+            const int KP = 17777; string veri = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "rehine-deneme-" + Environment.ProcessId); var s = new Salon(h, g, 600, 100, 600, veri); _ = s.Dinle(KP); new Thread(s.Dongu) { IsBackground = true }.Start(); Thread.Sleep(200); int hata = 0; void Bak(bool d, string m) { Console.WriteLine((d ? "  tamam  " : "  HATA   ") + m); if (!d) hata++; }
             var hep = new List<Tel>(); void Bekle(int ms) { var w = Stopwatch.StartNew(); while (w.ElapsedMilliseconds < ms) { foreach (var t in hep) t.Oku(); Thread.Sleep(5); } }
             for (int i = 0; i < odaSayi * 5; i++) hep.Add(new Tel(h, "Tel" + i, KP)); Bekle(400); Bak(hep.TrueForAll(t => t.id > 0), $"{hep.Count} telefon bağlandı");
+            { Tel a1 = hep[0], a2 = hep[1], a3 = hep[2]; a1.Y(new Yazici().Yeni(Kod.ArkadasEkle).I(a2.id)); a1.Y(new Yazici().Yeni(Kod.ArkadasEkle).I(12)); Bekle(1300); Bak(a2.istek.Contains(a1.id) && a1.hata.Contains("yok"), "arkadaşlık isteği ulaştı, olmayan kod reddedildi"); a2.Y(new Yazici().Yeni(Kod.ArkadasYanit).I(a1.id).B(1)); Bekle(1300); Bak(a1.ark.Exists(x => x.no == a2.id && x.ad == a2.ad && x.durum == 1) && a2.ark.Count == 1 && a2.istek.Count == 0, "istek kabul edildi, arkadaş çevrim içi görünüyor");
+              a1.Y(new Yazici().Yeni(Kod.ArkadasDavet).I(a3.id)); Bekle(200); Bak(a3.davetKod == 0 && a1.kod == 0, "arkadaş olmayana davet gitmiyor"); a3.Y(new Yazici().Yeni(Kod.DavetKabul).I(1234)); a1.Y(new Yazici().Yeni(Kod.ArkadasDavet).I(a2.id)); Bekle(300); Bak(a2.davetKod == a1.kod && a1.kod >= 1000, "davet geldi, gizli oda kuruldu"); a2.Y(new Yazici().Yeni(Kod.DavetKabul).I(a2.davetKod)); Bekle(300); Bak(a1.uye == 2 && a3.hata.Contains("süresi"), "davetle odaya girildi, davetsiz kabul reddedildi"); int no2 = a2.id; a1.Y(new Yazici().Yeni(Kod.OdaCik)); a2.Y(new Yazici().Yeni(Kod.OdaCik)); Bekle(200);
+              s.Kaydet(); var df = new Defter(veri); Bak(df.Bul(a2.anahtar)?.no == no2 && df.No(no2).arkadas.Contains(a1.id) && !System.IO.File.ReadAllText(veri + "/hesaplar.json").Contains(a2.anahtar), "hesap ve arkadaşlık diskte; gizli anahtar dosyada açık durmuyor"); }
             for (int i = 0; i < odaSayi; i++) hep[i * 5].Y(new Yazici().Yeni(Kod.OdaKur).B(i % 3).B(i == 0 ? 1 : 0)); Bekle(300); Bak(hep[0].kod >= 1000, "oda kuruldu, kod " + hep[0].kod);
             for (int i = 0; i < odaSayi; i++) for (int j = 1; j < 5; j++) hep[i * 5 + j].Y(new Yazici().Yeni(Kod.OdaGir).I(hep[i * 5].kod)); Bekle(300); Bak(hep[0].uye == 5, "kodla giriş: odada " + hep[0].uye + " kişi");
             hep[0].Y(new Yazici().Yeni(Kod.Sohbet).Y("selam <b>tim</b>")); hep[2].Y(new Yazici().Yeni(Kod.SesIste)); Bekle(200); Bak(hep[4].sohbet == 1 && (odaSayi < 2 || hep[5].sohbet == 0), "oda sohbeti yalnız kendi odasına gitti"); Bak(SesJetonu.Acik ? hep[2].kanal == 1 && hep[2].jeton.Split('.').Length == 3 : hep[2].kanal == 255, "ses jetonu: " + (SesJetonu.Acik ? "üretildi" : "LiveKit anahtarı yok, 'kapalı' yanıtı geldi"));

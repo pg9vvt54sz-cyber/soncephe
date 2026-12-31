@@ -13,13 +13,13 @@ namespace Rehine
             public Ust ust; public float ustSure, tepme, ifadeBit; public int olumYon, ifade = -1; public Vector3 adimP; public float adimY, kurtulma, goster, yazildi;
             public void Ekle(in Gorunum y, uint a) { if (say > 0 && a <= an[0]) return; for (int i = 3; i > 0; i--) { o[i] = o[i - 1]; an[i] = an[i - 1]; } o[0] = y; an[0] = a; say = Mathf.Min(4, say + 1); }
         }
-        struct Tahmin { public HareketDurum h; public AracDurum arac; public float bekle, tetik, dolum; public int m0, m1, y0, y1; public bool atesBasili, bombaBasili; public SilahNo silah; }
+        struct Tahmin { public HareketDurum h; public AracDurum arac; public float bekle, tetik, dolum; public int m0, m1; public bool atesBasili, bombaBasili; public SilahNo silah; }
 
         public static Sahne b; public static Camera kam; public bool acik, bitti; public IKanal kanal; public readonly List<K> kisi = new List<K>(); public K ben; public readonly AnlikDurum d = new AnlikDurum(); public int zorluk; public bool durumVar;
         Tahmin t; HareketDurum onceki; readonly List<Girdi> bekleyen = new List<Girdi>(); Girdi sonGirdi; uint girdiNo; float birikme, zaman; Vector3 kayma; readonly List<Olay> olay = new List<Olay>(); readonly Yazici yz = new Yazici(); AracDurum aracOnce, aracYeni; float aracZaman;
-        public bool birinci, durbun; bool gozlukKapali, gozlukElle; static float sars; float nisanK, uzaklik = 2.6f, egik, tekme; public float Zum = 1; public Vector3 NisanNoktasi; public float HasarYon, HasarAn = -9, VurusAn = -9; public bool VurusOldu; public int etkiTuru; public bool aracYakin; Vector3 kamP; Quaternion kamQ = Quaternion.identity; float serbestYaw, serbestPitch;
+        public bool durbun; bool gozlukKapali, gozlukElle; static float sars; float nisanK, egik, tekme; public float Zum = 1; public Vector3 NisanNoktasi; public float HasarYon, HasarAn = -9, VurusAn = -9; public bool VurusOldu; public int etkiTuru; public bool aracYakin; float serbestYaw, serbestPitch;
         Transform arac; sealed class Heli { public Transform t, p, k; public LineRenderer[] ip = new LineRenderer[2]; } readonly List<Heli> heli = new List<Heli>(); LineRenderer yay; Transform halka; Transform menuKok; readonly List<KisiGorsel> menuKisi = new List<KisiGorsel>(); float menuZaman;
-        public float Sure => d.Sure; public float KalanSure => Mathf.Max(0, Kural.MAC_SURESI - d.Sure); public HareketDurum Durum => t.h; public int Mermi(int s) => s == 0 ? t.m0 : s == 1 ? t.m1 : 0; public float Dolum => t.dolum; public bool Goz => Isik.b.Gorus; public bool Suruyor => d.hal == Hal.Aracta && d.surucu == (ben == null ? -9 : ben.no); public AracDurum AracYeri => aracYeni;
+        public float Sure => d.Sure; public float KalanSure => Mathf.Max(0, Kural.MAC_SURESI - d.Sure); public HareketDurum Durum => t.h; public int Mermi(int s) => s == 0 ? t.m0 : s == 1 ? t.m1 : 0; public float Dolum => t.dolum; public bool SarjorBos => d.hal == Hal.Saglam && t.silah != SilahNo.Bicak && Mermi((int)t.silah) == 0; public bool Goz => Isik.b.Gorus; public bool Suruyor => d.hal == Hal.Aracta && d.surucu == (ben == null ? -9 : ben.no); public AracDurum AracYeri => aracYeni;
         public static void Sars(float v) { sars = Mathf.Max(sars, v); }
 
         void Awake()
@@ -49,7 +49,7 @@ namespace Rehine
         {
             Bitir(); if (menuKok != null) { foreach (var x in menuKisi) x.Yok(); menuKisi.Clear(); Destroy(menuKok.gameObject); menuKok = null; }
             kanal = k; int benNo = o.B(); zorluk = o.B(); int n = o.B(); for (int i = 0; i < n; i++) { var x = new K { no = (byte)o.B(), tur = (Tur)o.B(), gorunus = (byte)o.B(), ad = o.Y(), id = o.I() }; x.g = new KisiGorsel(x.tur, x.gorunus, transform); x.g.Gorunur = false; kisi.Add(x); if (x.no == benNo) ben = x; }
-            girdiNo = 0; bekleyen.Clear(); durumVar = false; bitti = false; acik = true; birinci = Ayar.Birinci; durbun = false; gozlukKapali = gozlukElle = false; Zum = 1; zaman = 0; kayma = Vector3.zero; sonGirdi = default; HasarAn = VurusAn = -9; Isik.b.Yanginlar(); Isik.b.Gorus = false; Kontrol.b.Sifirla(); birikme = 0;
+            girdiNo = 0; gozVar = false; izlenen = null; bekleyen.Clear(); durumVar = false; bitti = false; acik = true; durbun = false; gozlukKapali = gozlukElle = false; Zum = 1; zaman = 0; kayma = Vector3.zero; sonGirdi = default; HasarAn = VurusAn = -9; Isik.b.Yanginlar(); Isik.b.Gorus = false; Kontrol.b.Sifirla(); birikme = 0;
         }
         /// <summary>Maç sürerken bağlantı kopup geri gelince: kendi numarası aynı kalır, sahne yeniden kurulur.</summary>
         public void Bitir()
@@ -66,7 +66,7 @@ namespace Rehine
             aracOnce = aracYeni; aracYeni = d.arac; aracZaman = 0;
             // sunucunun gördüğü yerden, henüz işlenmemiş girdiler yeniden atılır
             while (bekleyen.Count > 0 && bekleyen[0].no <= d.sonGirdi) { sonGirdi = bekleyen[0]; bekleyen.RemoveAt(0); }
-            var es = t.h.p; t.h.p = d.h.p; t.h.v = d.h.v; t.h.yana = d.h.yana; t.h.ziplamaSoguma = d.h.ziplamaSoguma; t.h.durus = d.h.durus; t.h.yerde = d.h.yerde; t.h.boy = d.h.boy; t.arac = d.arac; t.bekle = d.bekle; t.tetik = d.tetik; t.dolum = d.dolum; t.m0 = d.mermi[0]; t.m1 = d.mermi[1]; t.y0 = d.yedek[0]; t.y1 = d.yedek[1]; t.silah = d.silah; t.atesBasili = (sonGirdi.tus & Tus.Ates) != 0; t.bombaBasili = (sonGirdi.tus & Tus.Bomba) != 0;
+            var es = t.h.p; t.h.p = d.h.p; t.h.v = d.h.v; t.h.yana = d.h.yana; t.h.ziplamaSoguma = d.h.ziplamaSoguma; t.h.durus = d.h.durus; t.h.yerde = d.h.yerde; t.h.boy = d.h.boy; t.arac = d.arac; t.bekle = d.bekle; t.tetik = d.tetik; t.dolum = d.dolum; t.m0 = d.mermi[0]; t.m1 = d.mermi[1]; t.silah = d.silah; t.atesBasili = (sonGirdi.tus & Tus.Ates) != 0; t.bombaBasili = (sonGirdi.tus & Tus.Bomba) != 0;
             var on = t.h; foreach (var g in bekleyen) { on = t.h; Adim1(ref t, g, false); } onceki = on;
             if (d.hal == Hal.Saglam && eskiHal == Hal.Saglam && !ilk) { var f = Varlik.V(es - t.h.p); if (f.sqrMagnitude < 4) kayma += f; else kayma = Vector3.zero; } else { kayma = Vector3.zero; onceki = t.h; }
             if (eskiHal == Hal.Iniste && d.hal == Hal.Saglam) { SesCal.Duz("Adim2", .8f); if (Ayar.Titresim) Handheld.Vibrate(); }
@@ -77,9 +77,9 @@ namespace Rehine
         {
             const float dt = Kural.DT; if (d.hal == Hal.Aracta) { if (Suruyor) Arac.Adim(ref t.arac, g.ix, g.iz, Varlik.harita, dt); return; } if (d.hal != Hal.Saglam) return;
             Hareket.Adim(ref t.h, g, Varlik.harita, dt); t.bekle -= dt; if (g.silah != t.silah) { t.silah = g.silah; t.dolum = 0; t.bekle = .45f; if (goster) SesCal.Duz("Al", .35f, 1.2f); }
-            int s = (int)t.silah; var w = Silah.Liste[s]; int m = s == 0 ? t.m0 : t.m1, y = s == 0 ? t.y0 : t.y1; bool ates = (g.tus & Tus.Ates) != 0;
-            if (t.dolum > 0) { t.dolum -= dt; if (t.dolum <= 0) { int al = Mathf.Min(w.sarjor - m, y); m += al; y -= al; } }
-            else if (w.sarjor > 0 && y > 0 && m < w.sarjor && ((g.tus & Tus.Sarjor) != 0 || (m == 0 && t.bekle <= 0))) { t.dolum = w.dolum; if (goster) { SesCal.Duz("Sarjor", .7f, 2.1f / w.dolum); Oynat(ben, Ust.Sarjor); } }
+            int s = (int)t.silah; var w = Silah.Liste[s]; int m = s == 0 ? t.m0 : t.m1; bool ates = (g.tus & Tus.Ates) != 0;
+            if (t.dolum > 0) { t.dolum -= dt; if (t.dolum <= 0) m = w.sarjor; }
+            else if (w.sarjor > 0 && m < w.sarjor && (g.tus & Tus.Sarjor) != 0) { t.dolum = w.dolum; if (goster) { SesCal.Duz("Sarjor", .7f, 2.1f / w.dolum); Oynat(ben, Ust.Sarjor); } }
             bool bb = (g.tus & Tus.Bomba) != 0; if (bb && !t.bombaBasili && t.bekle <= .1f && d.bomba[(int)g.bomba] > 0) { t.bekle = .7f; if (goster) { Oynat(ben, Ust.Bomba); SesCal.Duz("BombaAt", .7f); } } t.bombaBasili = bb;
             if (ates && t.dolum <= 0 && t.bekle <= 0 && !t.h.kosuyor && ((w.oto && (g.tus & Tus.TekAtis) == 0) || !t.atesBasili))
             {
@@ -87,7 +87,7 @@ namespace Rehine
                 else if (m > 0) { m--; t.bekle = Mathf.Max(-dt, t.bekle) + w.aralik; t.tetik = Mathf.Min(1, t.tetik + .13f); if (goster) KendiAtis(g, w, t); }
                 else if (goster && !t.atesBasili) SesCal.Duz("Bos", .6f);
             }
-            t.tetik = Mathf.Max(0, t.tetik - dt * 1.4f); t.atesBasili = ates; if (s == 0) { t.m0 = m; t.y0 = y; } else if (s == 1) { t.m1 = m; t.y1 = y; }
+            t.tetik = Mathf.Max(0, t.tetik - dt * 1.4f); t.atesBasili = ates; if (s == 0) t.m0 = m; else if (s == 1) t.m1 = m;
         }
         void KendiAtis(in Girdi g, Silah w, in Tahmin t)
         {
@@ -117,7 +117,7 @@ namespace Rehine
                     case OlayTur.RehineCozuldu: Arayuz.b.Bildir("REHİNE ÇÖZÜLDÜ. YEŞİL ALANA GÖTÜR", false); SesCal.Duz("Cozuldu", .8f); break;
                     case OlayTur.RehineKurtuldu: Arayuz.b.Bildir("REHİNE KURTARILDI: " + (h == null ? "" : h.ad), false); SesCal.Duz("Kurtuldu", .8f); break;
                     case OlayTur.Iyilesti: if (x == ben) SesCal.Duz("Al", .6f); break;
-                    case OlayTur.Toplandi: if (x == ben) { SesCal.Duz("Al", .5f); string s = "+30 mermi"; int bm = (e.a & 7) - 1; if (bm >= 0) s += bm == 0 ? ", +1 el bombası" : bm == 1 ? ", +1 sis bombası" : ", +1 molotof"; if ((e.a & 8) != 0) s += ", +1 ilk yardım"; Arayuz.b.Kucuk(s); } break;
+                    case OlayTur.Toplandi: if (x == ben) { SesCal.Duz("Al", .5f); string s = ""; int bm = (e.a & 7) - 1; if (bm >= 0) s = bm == 0 ? "+1 el bombası" : bm == 1 ? "+1 sis bombası" : "+1 molotof"; if ((e.a & 8) != 0) s += (s == "" ? "" : ", ") + "+1 ilk yardım"; if (s != "") Arayuz.b.Kucuk(s); } break;
                     case OlayTur.Bindi: case OlayTur.Indi: if (x == ben) SesCal.Duz("Dugme", .5f); break;
                     case OlayTur.AracPatladi: Efekt.b.Patla(p + Vector3.up, BombaTur.El); break;
                 }
@@ -143,17 +143,11 @@ namespace Rehine
             SesCal.Sur("ruzgar", "Ruzgar", Vector3.zero, .22f, 10, 1, false); SesCal.Sur("kalp", "Kalp", Vector3.zero, d.hal == Hal.Yarali ? .8f : d.hal == Hal.Saglam && d.can < 30 ? .5f : 0, 10, 1, false); halka.gameObject.SetActive(true); halka.position = Varlik.V(d.kurtarma); 
         }
 
-        /// <summary>Üçüncü şahısta kamera omuzdadır; mermi gözden çıkar. Kameranın gösterdiği yer bulunup atış oraya çevrilir.</summary>
-        void NisanBul(ref Girdi g)
-        {
-            g.yaw = Kontrol.b.yaw; g.pitch = Kontrol.b.pitch; if (birinci || d.hal != Hal.Saglam || Kontrol.b.serbest) { NisanNoktasi = kam.transform.position + kam.transform.forward * 60; return; }
-            V3 y = Mat.Yon(g.yaw, g.pitch), goz = Hareket.Goz(t.h), a = Varlik.V(kamP); float bas = Mathf.Max(.2f, V3.Nokta(goz - a, y) + .5f); a = a + y * bas; float u = 150; var i = Varlik.harita.Isin(a, y, u); if (i.var) u = i.t;
-            foreach (var x in kisi) { if (x == ben || !x.var || x.tur != Tur.Terorist || x.s.hal == Hal.Olu) continue; if (Hareket.Vurus(a, y, x.p, x.s.yaw, x.s.durus, x.s.yana, u, out float u2) > 0) u = u2; } V3 h = a + y * u, f = h - goz; NisanNoktasi = Varlik.V(h); if (u + bas < 2.2f) return; if (Mathf.Abs(Mat.AciFark(g.yaw, Mat.YawBul(f))) < 25) { g.yaw = Mat.YawBul(f); g.pitch = Mat.PitchBul(f); }
-        }
+        void NisanBul(ref Girdi g) { g.yaw = Kontrol.b.yaw; g.pitch = Kontrol.b.pitch; NisanNoktasi = kam.transform.position + kam.transform.forward * 60; }
 
         void Kendim(float dt, float sure)
         {
-            var x = ben; var ko = Kontrol.b; Vector3 p; float a = Mathf.Clamp01(birikme / Kural.DT); ref var r = ref x.g.istek; r = default; r.hal = d.hal; r.silah = t.silah; r.pitch = ko.pitch; r.durus = t.h.durus; r.yerde = t.h.yerde; r.kosuyor = t.h.kosuyor; r.yana = t.h.yana; r.nisan = (ko.nisan || ko.ates || t.tetik > .05f) && !durbun; Vector3? hz = Varlik.V(t.h.v);
+            var x = ben; var ko = Kontrol.b; Vector3 p; float a = Mathf.Clamp01(birikme / Kural.DT); ref var r = ref x.g.istek; r = default; r.hal = d.hal; r.silah = t.silah; r.pitch = ko.pitch; r.durus = t.h.durus; r.yerde = t.h.yerde; r.kosuyor = t.h.kosuyor; r.yana = t.h.yana; r.nisan = !durbun; Vector3? hz = Varlik.V(t.h.v);
             if (d.hal == Hal.Iniste && d.ucusNo >= 0 && d.ucusNo < d.ucus.Count) { var u = d.ucus[d.ucusNo]; float zy = Varlik.harita.ZeminY(u.nokta.x, u.nokta.z, 1.2f); u.Yolcu(d.ucusSira, sure, zy, out V3 q, out bool hal); p = Varlik.V(q); r.halat = true; r.yerde = false; hz = Vector3.zero; if (!hal) r.halat = true; }
             else { p = Vector3.Lerp(Varlik.V(onceki.p), Varlik.V(t.h.p), a) + kayma; }
             x.p = t.h.p; x.s.hal = d.hal; Ustu(x, ref r, dt, d.etkilesim > 0 ? (d.etkiHedef >= 0 && Bul(d.etkiHedef) != null && Bul(d.etkiHedef).tur == Tur.Asker ? Ust.Kaldir : Ust.Etkiles) : d.iyiles > 0 ? Ust.Iyiles : Ust.Yok); if (d.hal == Hal.Olu) r.olumYon = x.olumYon; bool gor = d.hal != Hal.Aracta; x.g.Gorunur = gor; if (gor) { x.g.Guncelle(p, d.hal == Hal.Yarali || d.hal == Hal.Olu ? Mathf.LerpAngle(x.g.g.transform.eulerAngles.y, ko.yaw, 0) : ko.yaw, dt, 0, hz); AdimSesi(x, p, t.h.v.YatayBoy, t.h.yerde && d.hal == Hal.Saglam, t.h.durus, .5f); }
@@ -172,7 +166,7 @@ namespace Rehine
         {
             if (!x.var) { x.g.Gorunur = false; return; } int i = 0; while (i < x.say - 1 && x.an[i] > zaman) i++; var s = x.o[i]; if (i > 0) { var n = x.o[i - 1]; float k = Mathf.Clamp01((zaman - x.an[i]) / Mathf.Max(1, x.an[i - 1] - x.an[i])); float uz = V3.Uzaklik(s.p, n.p); if (uz < 6) { s.p = V3.Ara(s.p, n.p, k); s.yaw = s.yaw + Mat.AciFark(s.yaw, n.yaw) * k; s.pitch = Mathf.Lerp(s.pitch, n.pitch, k); s.yana = Mathf.Lerp(s.yana, n.yana, k); } else if (k > .5f) s = n; }
             var c = kam.transform.position; var hed = Varlik.V(s.p); float d2 = (hed - c).magnitude; if (d2 > 45 && x.g.g.activeSelf && (Varlik.V(x.p) - hed).sqrMagnitude < 9) s.p = V3.Ara(x.p, s.p, 1 - Mathf.Exp(-dt * 9)); x.p = s.p; x.s = s; var p = Varlik.V(s.p);
-            bool gor = s.hal != Hal.Aracta && d2 < 170 && (d2 < 12 || Vector3.Dot(p - c, kam.transform.forward) > -4) && !(s.hal == Hal.Kurtuldu && Time.time - x.kurtulma > 6); if (s.hal == Hal.Kurtuldu) { if (x.kurtulma <= 0) x.kurtulma = Time.time; } x.g.Gorunur = gor; if (!gor) return;
+            bool gor = s.hal != Hal.Aracta && !(s.hal == Hal.Saglam && (hed + Vector3.up * Mathf.Clamp(c.y - hed.y, 0, 1.6f) - c).sqrMagnitude < .3f) && d2 < 170 && (d2 < 12 || Vector3.Dot(p - c, kam.transform.forward) > -4) && !(s.hal == Hal.Kurtuldu && Time.time - x.kurtulma > 6); if (s.hal == Hal.Kurtuldu) { if (x.kurtulma <= 0) x.kurtulma = Time.time; } x.g.Gorunur = gor; if (!gor) return;
             ref var r = ref x.g.istek; r = default; r.hal = s.hal; r.durus = s.durus; r.pitch = s.pitch; r.yana = s.yana; r.kosuyor = s.kosuyor; r.yerde = s.yerde; r.nisan = s.nisan; r.silah = s.silah; r.sivil = x.tur == Tur.Rehine; r.olumYon = x.olumYon; if (s.hal == Hal.Iniste) { r.halat = true; r.yerde = false; } if (s.dolum && x.ust != Ust.Sarjor) Oynat(x, Ust.Sarjor);
             Ustu(x, ref r, dt, s.etki == 1 ? Ust.Etkiles : s.etki == 2 ? Ust.Iyiles : Ust.Yok); x.g.Guncelle(p, s.yaw, dt, d2, s.hal == Hal.Iniste ? Vector3.zero : (Vector3?)null); if (d2 < 40) AdimSesi(x, p, x.g.Hiz, s.yerde && s.hal == Hal.Saglam, s.durus, .9f);
         }
@@ -198,20 +192,24 @@ namespace Rehine
         {
             var ko = Kontrol.b; bool nis = ko.nisan && d.hal == Hal.Saglam && !t.h.kosuyor && t.silah != SilahNo.Bicak; nisanK = Mathf.MoveTowards(nisanK, nis ? 1 : 0, dt * 6.5f); float n = Mathf.SmoothStep(0, 1, nisanK); if (ko.serbest) { serbestYaw = ko.serbestYaw; serbestPitch = ko.serbestPitch; } else { serbestYaw = Mathf.LerpAngle(serbestYaw, 0, dt * 10); serbestPitch = Mathf.Lerp(serbestPitch, 0, dt * 10); }
             float yaw = ko.yaw + serbestYaw, pit = Mathf.Clamp(ko.pitch + serbestPitch, -80, 80); var q = Quaternion.Euler(-pit, yaw, 0); sars = Mathf.MoveTowards(sars, 0, dt * 1.8f); float zs = Time.time * 22; var sq = Quaternion.Euler((Mathf.PerlinNoise(zs, 0) - .5f) * sars * 9, (Mathf.PerlinNoise(0, zs) - .5f) * sars * 9, (Mathf.PerlinNoise(zs, zs) - .5f) * sars * 5);
-            float zum = durbun ? Mathf.Lerp(3, 10, (Zum - 1) / 3) : Mathf.Lerp(1, Mathf.Max(1.2f, Zum), n), fov = 2 * Mathf.Atan(Mathf.Tan(29 * Mathf.Deg2Rad) / zum) * Mathf.Rad2Deg; if (t.h.kosuyor && !durbun) fov += 3; kam.fieldOfView = durbun ? fov : Mathf.Lerp(kam.fieldOfView, fov, 1 - Mathf.Exp(-dt * 14)); Vector3 p; bool bir = false; egik = Mathf.Lerp(egik, t.h.yana, dt * 9); ko.bakmaCarpan = 1 / Mathf.Pow(zum, .9f);
-            if (d.hal == Hal.Aracta) { var piv = arac.position + Vector3.up * 2.9f; p = Cek(piv, q, 0, 7.2f, dt); }
-            else if (d.hal == Hal.Iniste) { var piv = ben.g.g.transform.position + Vector3.up * 1.2f; float g = d.ucusNo >= 0 && d.ucusNo < d.ucus.Count ? zaman * Kural.DT - d.ucus[d.ucusNo].bas : 9; if (g < Ucus.VARIS - 1.5f && d.ucus.Count > 0) { var ht = heli[Mathf.Clamp(d.ucusNo, 0, 1)].t; piv = ht.position + Vector3.up * 1.5f; p = Cek(piv, q, 0, 15, dt); } else p = Cek(piv, q, .7f, 5.2f, dt); }
-            else if (d.hal == Hal.Olu || d.hal == Hal.Yarali) p = Cek(ben.g.g.transform.position + Vector3.up * .7f, q, 0, 3.4f, dt);
-            else if (birinci || durbun) { bir = true; var bas = ben.g.Bas; var goz = bas + q * new Vector3(0, .075f, .115f); if (nis && !durbun) { var s = ben.g.Silah + q * new Vector3(0, .158f, -.03f); goz = Vector3.Lerp(goz, s, n); } p = goz; q = q * Quaternion.Euler(0, 0, -egik * 7); }
-            else { float boy = t.h.durus == Durus.Ayakta ? 1.72f : t.h.durus == Durus.Egik ? 1.18f : .62f; gozY = Mathf.Lerp(gozY <= 0 ? boy : gozY, boy, dt * 9); var piv = ben.g.g.transform.position + Vector3.up * gozY; float yn = Mathf.Lerp(.52f, .46f, n) * (egik < -.3f && nis ? -1 : 1) + egik * .35f; yanS = Mathf.Lerp(yanS, yn, dt * 10); p = Cek(piv, q, yanS, t.h.kosuyor ? 3.0f : Mathf.Lerp(2.6f, 1.25f, n), dt); }
-            kamP = p; kamQ = q; kam.transform.SetPositionAndRotation(p, q * sq); kam.nearClipPlane = bir ? .035f : .08f; ben.g.GovdeGizle(durbun && bir);
+            float zum = durbun ? Mathf.Lerp(3, 10, (Zum - 1) / 3) : Mathf.Lerp(1, Mathf.Max(1.2f, Zum), n), fov = 2 * Mathf.Atan(Mathf.Tan(29 * Mathf.Deg2Rad) / zum) * Mathf.Rad2Deg; if (t.h.kosuyor && !durbun) fov += 3; kam.fieldOfView = durbun ? fov : Mathf.Lerp(kam.fieldOfView, fov, 1 - Mathf.Exp(-dt * 14)); egik = Mathf.Lerp(egik, t.h.yana, dt * 9); ko.bakmaCarpan = 1 / Mathf.Pow(zum, .9f);
+            // Oyun yalnız birinci şahıstır: kamera her durumda askerin gözündedir.
+            Vector3 p; float yakin = .035f; bool gizle = false; var kokT = ben.g.g.transform; K izle = null; if (d.hal == Hal.Olu && d.hak <= 0) foreach (var x in kisi) if (x != ben && x.tur == Tur.Asker && x.var && x.s.hal == Hal.Saglam && x.g.g.activeSelf) { izle = x; break; }
+            if (izle != izlenen) { if (izlenen != null) izlenen.g.GovdeGizle(false); izlenen = izle; }
+            if (izle != null) { q = Quaternion.Euler(-izle.s.pitch, izle.s.yaw, 0); p = izle.g.Bas + q * new Vector3(0, .09f, .16f); izle.g.GovdeGizle(true); yakin = .08f; }
+            else if (d.hal == Hal.Aracta) p = arac.position + arac.rotation * new Vector3(Suruyor ? -.35f : .35f, 3.02f, .55f);
+            else if (d.hal == Hal.Olu || d.hal == Hal.Yarali) { p = ben.g.Bas; p.y = Mathf.Max(p.y, kokT.position.y + .28f) + .06f; if (d.hal == Hal.Olu) q = q * Quaternion.Euler(0, 0, 32); gizle = true; }
+            else
+            {
+                Vector3 goz = ben.g.Bas + q * new Vector3(0, .075f, .115f), nisP = goz; bool ates = t.silah != SilahNo.Bicak && d.hal == Hal.Saglam && !durbun;
+                if (ates && !t.h.kosuyor) { bool tb = t.silah == SilahNo.Tabanca; ben.g.SilahCevir(Quaternion.Euler(-ko.pitch, ko.yaw, 0), Mathf.Max(n, .6f)); goz = ben.g.Silah + ben.g.SilahYon * (tb ? new Vector3(-.10f, .16f, -.30f) : new Vector3(-.10f, .275f, -.16f)); nisP = ben.g.Silah + ben.g.SilahYon * (tb ? new Vector3(0, .088f, -.27f) : new Vector3(0, .214f, -.06f)); if (n > .5f) yakin = .08f; } else n = 0;
+                var yer = Quaternion.Inverse(kokT.rotation) * (goz - kokT.position); gozYer = gozVar ? Vector3.Lerp(gozYer, yer, 1 - Mathf.Exp(-dt * 16)) : yer; gozVar = true; p = Vector3.Lerp(kokT.position + kokT.rotation * gozYer, nisP, n);
+                var ic = kokT.position; ic.y = p.y; var f = p - ic; float u = f.magnitude; if (u > .02f && d.hal == Hal.Saglam) { var i = Varlik.harita.Isin(Varlik.V(ic), Varlik.V(f / u), u + .1f); if (i.var) p = ic + f / u * Mathf.Max(0, i.t - .1f); }   // göz duvarın içine girmez
+                q = q * Quaternion.Euler(0, 0, -egik * 7); gizle = durbun;
+            }
+            kam.transform.SetPositionAndRotation(p, q * sq); kam.nearClipPlane = yakin; ben.g.GovdeGizle(gizle);
         }
-        float gozY, yanS = .5f;
-        Vector3 Cek(Vector3 piv, Quaternion q, float yan, float geri, float dt)
-        {
-            uzaklik = Mathf.Lerp(uzaklik, geri, 1 - Mathf.Exp(-dt * 9)); var h = Varlik.harita; if (Mathf.Abs(yan) > .02f) { var y = q * Vector3.right * Mathf.Sign(yan); var i = h.Isin(Varlik.V(piv), Varlik.V(y), Mathf.Abs(yan) + .22f); piv += y * (i.var ? Mathf.Max(0, i.t - .22f) : Mathf.Abs(yan)); }
-            var a = q * Vector3.back; float u = uzaklik; foreach (var k in new[] { Vector3.zero, Vector3.right * .14f, Vector3.left * .14f, Vector3.up * .12f }) { var i = h.Isin(Varlik.V(piv + q * k * .5f), Varlik.V((a * uzaklik + q * k * .5f).normalized), uzaklik + .2f); if (i.var) u = Mathf.Min(u, Mathf.Max(.15f, i.t - .2f)); } return piv + a * u;
-        }
+        Vector3 gozYer; bool gozVar; K izlenen;
 
         void Gozluk()
         {

@@ -9,7 +9,7 @@ namespace Rehine
     {
         public byte no, gorunus; public Tur tur; public Hal hal; public string ad = ""; public HareketDurum h;
         public float can = 100, kask, yelek, kanama, dogus, bekle, dolum, iyiles, etkilesim, atisIzi, tetik; public int etkiHedef = -1;
-        public SilahNo silah; public readonly int[] mermi = new int[3], yedek = new int[3], bomba = new int[3]; public int ilkyardim, hak, oldurme, kurtardi;
+        public SilahNo silah; public readonly int[] mermi = new int[3], bomba = new int[3]; public int ilkyardim, hak, oldurme, kurtardi;
         public Girdi son; public bool atesBasili, bombaBasili, binBasili, bagli = true; public uint sonGirdi, atisNo; public readonly Queue<Girdi> kuyruk = new Queue<Girdi>();
         public int ucus = -1, ucusSira;
         // yapay zekâ

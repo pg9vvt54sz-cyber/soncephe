@@ -15,7 +15,7 @@ half3 REk(float3 p, half3 n)
 {
     half3 c = 0;
     [unroll] for (int i = 0; i < R_ISIK; i++) { float3 d = _RIsikP[i].xyz - p; float k = dot(d, d); half a = saturate(1 - k * _RIsikP[i].w); c += _RIsikC[i].rgb * (a * a * (0.25h + 0.75h * saturate(dot(n, d * rsqrt(max(k, 1e-4)))))); }
-    if (_RFenerP.w > 0) { float3 d = _RFenerP.xyz - p; float l = length(d); float3 u = d / max(l, 1e-3); half k = smoothstep(_RFenerD.w, _RFenerD.w + 0.25, dot(-u, _RFenerD.xyz)); c += _RFenerP.w * k * (0.35h + 0.65h * saturate(dot(n, u))) / (1 + l * l * 0.012); }
+    if (_RFenerP.w > 0) { float3 d = _RFenerP.xyz - p; float l = length(d); float3 u = d / max(l, 1e-3); half k = smoothstep(_RFenerD.w, _RFenerD.w + 0.25, dot(-u, _RFenerD.xyz)); c += _RFenerP.w * k * (0.35h + 0.65h * saturate(dot(n, u))) * (l * l / (l * l + 14)) / (1 + l * l * 0.008); }
     return c;
 }
 // teğet gerektirmeyen normal haritası

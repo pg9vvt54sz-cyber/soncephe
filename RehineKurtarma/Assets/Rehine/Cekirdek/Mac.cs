@@ -26,7 +26,7 @@ namespace Rehine
         Kisi Ekle(Tur t) { var k = new Kisi { no = (byte)hepsi.Count, tur = t }; k.h.yerde = true; k.h.boy = 1.8f; hepsi.Add(k); return k; }
         void Donat(Kisi k)
         {
-            k.can = 100; k.kask = 100; k.yelek = 100; k.ilkyardim = 3; k.silah = SilahNo.Tufek; for (int i = 0; i < 3; i++) { k.mermi[i] = Silah.Liste[i].sarjor; k.yedek[i] = Silah.Liste[i].yedek; k.bomba[i] = 2; }
+            k.can = 100; k.kask = 100; k.yelek = 100; k.ilkyardim = 3; k.silah = SilahNo.Tufek; for (int i = 0; i < 3; i++) { k.mermi[i] = Silah.Liste[i].sarjor; k.bomba[i] = 2; }
             k.dolum = k.iyiles = k.bekle = k.kanama = k.etkilesim = 0; k.etkiHedef = -1;
         }
         double R(double a, double b) => a + (b - a) * r.NextDouble();
@@ -83,12 +83,26 @@ namespace Rehine
         public void Adim()
         {
             olay.Clear(); if (bitti) return; an++; sure = an * Kural.DT; yolHakki = 2; float dt = Kural.DT;
-            foreach (var k in asker) Oyuncu(k, dt);
+            foreach (var k in asker) Oyuncu(k, dt); Ayir();
             AracAdim(dt); foreach (var k in terorist) if (k.hal != Hal.Olu) Yapay(k, dt); foreach (var k in rehine) RehineAdim(k, dt);
             for (int i = bomba.Count - 1; i >= 0; i--) { var b = bomba[i]; if (Bomba.Adim(ref b, h, dt)) { bomba.RemoveAt(i); Patla(b); } else bomba[i] = b; }
             for (int i = alan.Count - 1; i >= 0; i--) { var a = alan[i]; if (sure > a.bitis) { alan.RemoveAt(i); continue; } if (a.tur == BombaTur.Molotof && an % 6 == 0) foreach (var k in hepsi) if (k.Vurulur && V3.YatayUzaklik(k.h.p, a.p) < Kural.ALEV_YARI && Math.Abs(k.h.p.y - a.p.y) < 1.8f && !(k.tur == Tur.Rehine && Dost(a.atan) == false)) Hasar(k, k.tur == Tur.Terorist ? 9f : 4.6f, a.atan, 0, a.p); }
             int s = (int)(an % 32); foreach (var k in hepsi) { k.iz[s] = k.h.p; k.izYaw[s] = k.h.yaw; k.izDurus[s] = k.h.durus; }
             Durum();
+        }
+        /// <summary>Üst üste binen askerleri yavaşça ayırır; duvarın içine itmez, basamaktan düşürmez.</summary>
+        void Ayir()
+        {
+            const float R = .56f, HIZ = .035f;
+            for (int i = 0; i < asker.Count; i++) for (int j = i + 1; j < asker.Count; j++)
+            {
+                Kisi a = asker[i], b = asker[j]; if (a.hal != Hal.Saglam || b.hal != Hal.Saglam || Math.Abs(a.h.p.y - b.h.p.y) > 1.2f) continue; float dx = b.h.p.x - a.h.p.x, dz = b.h.p.z - a.h.p.z, l = (float)Math.Sqrt(dx * dx + dz * dz); if (l >= R) continue;
+                if (l < .01f) { dx = Mat.Cos(i * 2.4f + j); dz = Mat.Sin(i * 2.4f + j); l = 1; } float m = Math.Min(HIZ, (R - Math.Min(l, R)) * .5f + .004f) / l; Kaydir(a, -dx * m, -dz * m); Kaydir(b, dx * m, dz * m);
+            }
+        }
+        void Kaydir(Kisi k, float dx, float dz)
+        {
+            float x = k.h.p.x + dx, z = k.h.p.z + dz, y = k.h.p.y; h.It(ref x, ref z, y, y + Kural.Boy(k.h.durus), .3f, .35f); if (Math.Abs(x - k.h.p.x) > .08f || Math.Abs(z - k.h.p.z) > .08f || (k.h.yerde && Math.Abs(h.ZeminY(x, z, y + .4f) - y) > .4f)) return; k.h.p = new V3(x, y, z);
         }
         bool Dost(int no) => no >= 0 && no < hepsi.Count && hepsi[no].tur == Tur.Asker;
 
@@ -122,8 +136,8 @@ namespace Rehine
             Hareket.Adim(ref k.h, gi, h, dt); k.bekle -= dt; k.atisIzi -= dt;
             if (gi.silah != k.silah) { k.silah = gi.silah; k.dolum = 0; k.bekle = .45f; }
             int s = (int)k.silah; var w = Silah.Liste[s]; bool ates = (gi.tus & Tus.Ates) != 0, etki = (gi.tus & Tus.Etkiles) != 0;
-            if (k.dolum > 0) { k.dolum -= dt; if (k.dolum <= 0) { int al = Math.Min(w.sarjor - k.mermi[s], k.yedek[s]); k.mermi[s] += al; k.yedek[s] -= al; } }
-            else if (w.sarjor > 0 && k.yedek[s] > 0 && k.mermi[s] < w.sarjor && ((gi.tus & Tus.Sarjor) != 0 || (k.mermi[s] == 0 && k.bekle <= 0))) { k.dolum = w.dolum; Yay(OlayTur.Dolum, k.no, k.no, k.h.p, default, (byte)s); }
+            if (k.dolum > 0) { k.dolum -= dt; if (k.dolum <= 0) k.mermi[s] = w.sarjor; }   // mermi sınırsızdır; şarjörü oyuncu kendi doldurur
+            else if (w.sarjor > 0 && k.mermi[s] < w.sarjor && (gi.tus & Tus.Sarjor) != 0) { k.dolum = w.dolum; Yay(OlayTur.Dolum, k.no, k.no, k.h.p, default, (byte)s); }
             // iyileşme
             if ((gi.tus & Tus.Iyiles) != 0 && k.iyiles <= 0 && k.ilkyardim > 0 && k.can < 99) k.iyiles = Kural.IYILES;
             if (k.iyiles > 0) { if (ates || k.h.kosuyor || etki) k.iyiles = 0; else if ((k.iyiles -= dt) <= 0) { k.iyiles = 0; k.ilkyardim--; k.can = Math.Min(100, k.can + 65); Yay(OlayTur.Iyilesti, k.no, k.no, k.h.p); } }
@@ -191,7 +205,7 @@ namespace Rehine
         {
             if (an % 5 != 0) return;
             foreach (var o in terorist) if (o.hal == Hal.Olu && !o.toplandi && V3.Uzaklik(o.h.p, k.h.p) < 1.3f)
-                { o.toplandi = true; k.yedek[0] = Math.Min(240, k.yedek[0] + 30); int e = 0; for (int i = 0; i < 3; i++) if (o.bomba[i] > 0 && k.bomba[i] < 4) { k.bomba[i]++; e = i + 1; } if (r.Next(5) == 0 && k.ilkyardim < 5) { k.ilkyardim++; e |= 8; } Yay(OlayTur.Toplandi, k.no, o.no, o.h.p, default, (byte)e); }
+                { o.toplandi = true; int e = 0; for (int i = 0; i < 3; i++) if (o.bomba[i] > 0 && k.bomba[i] < 4) { k.bomba[i]++; e = i + 1; } if (r.Next(5) == 0 && k.ilkyardim < 5) { k.ilkyardim++; e |= 8; } Yay(OlayTur.Toplandi, k.no, o.no, o.h.p, default, (byte)e); }
         }
 
         // ---------------------------------------------------------------- hasar

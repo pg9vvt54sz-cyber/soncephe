@@ -5,8 +5,8 @@ namespace Rehine
 {
     public enum Kod : byte
     {
-        Merhaba = 1, OdaKur, OdaGir, HizliOyna, OdaListe, OdaCik, Hazir, Basla, Girdi, Sohbet, Ifade, SesIste, Yokla, AnaMenu, Konusuyor,
-        Hosgeldin = 64, Oda, Odalar, MacBasla, Anlik, Olaylar, SohbetGeldi, IfadeGeldi, SesJeton, YoklaYanit, MacBitti, Hata, KonusuyorGeldi
+        Merhaba = 1, OdaKur, OdaGir, HizliOyna, OdaListe, OdaCik, Hazir, Basla, Girdi, Sohbet, Ifade, SesIste, Yokla, AnaMenu, Konusuyor, ArkadasListe, ArkadasEkle, ArkadasYanit, ArkadasSil, ArkadasDavet, DavetKabul,
+        Hosgeldin = 64, Oda, Odalar, MacBasla, Anlik, Olaylar, SohbetGeldi, IfadeGeldi, SesJeton, YoklaYanit, MacBitti, Hata, KonusuyorGeldi, Arkadaslar, DavetGeldi, Bilgi
     }
     public enum OlayTur : byte { Ates = 1, Vurdun, Hasar, Olum, Patlama, BombaAtildi, RehineCozuldu, RehineKurtuldu, RehineOldu, Yaralandi, Kaldirildi, Dolum, Bicak, Iyilesti, Toplandi, Bindi, Indi, AracPatladi }
 

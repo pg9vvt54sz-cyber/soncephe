@@ -18,7 +18,6 @@ namespace Rehine
         public static float Ses { get => F("ses", .9f); set { F2("ses", value); SesCal.Genel = value; } }
         public static float SohbetSes { get => F("sohbetses", 1); set => F2("sohbetses", value); }
         public static bool Hoparlor { get => F("hop", 1) > .5f; set => F2("hop", value ? 1 : 0); }
-        public static bool Birinci { get => F("birinci", 0) > .5f; set => F2("birinci", value ? 1 : 0); }
         public static bool Titresim { get => F("titresim", 1) > .5f; set => F2("titresim", value ? 1 : 0); }
         public static bool SolAtes { get => F("solates", 1) > .5f; set => F2("solates", value ? 1 : 0); }
         public static bool BasNisan { get => F("basnisan", 0) > .5f; set => F2("basnisan", value ? 1 : 0); }

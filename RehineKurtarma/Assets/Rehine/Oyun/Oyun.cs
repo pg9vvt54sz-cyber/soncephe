@@ -7,12 +7,12 @@ using UnityEngine.UI;
 
 namespace Rehine
 {
-    public struct OdaKisi { public int id; public string ad; public bool hazir, kurucu, bagli; } public struct OdaSatir { public int kod, kisi, zorluk; public string kurucu; public bool macta; }
+    public struct OdaKisi { public int id; public string ad; public bool hazir, kurucu, bagli; } public struct ArkadasSatir { public int no, durum; public string ad; } public struct OdaSatir { public int kod, kisi, zorluk; public string kurucu; public bool macta; }
 
     /// <summary>Oyunun başlangıcı ve durumu: yükleme, menü, sunucu bağlantısı, oda, maç.</summary>
     public sealed class Oyun : MonoBehaviour
     {
-        public static Oyun b; public IKanal kanal; public int kimlik, cevrimici; public bool girildi, yerel; bool istenen; float tekrar; int denemeSay; Action girince; public int odaKod, odaZorluk; public bool odaMacta, odaGizli; public readonly List<OdaKisi> odaKisi = new List<OdaKisi>(); public readonly List<OdaSatir> odalar = new List<OdaSatir>(); public readonly List<string> sohbet = new List<string>(); GameObject yukleme; Image yukCubuk; Text not; float notBit; bool hazir;
+        public static Oyun b; public IKanal kanal; public int kimlik, cevrimici; public bool girildi, yerel; bool istenen; float tekrar; int denemeSay; Action girince; public int odaKod, odaZorluk; public bool odaMacta, odaGizli; public readonly List<OdaKisi> odaKisi = new List<OdaKisi>(); public readonly List<OdaSatir> odalar = new List<OdaSatir>(); public readonly List<string> sohbet = new List<string>(); public int arkadasKodu; public readonly List<ArkadasSatir> arkadas = new List<ArkadasSatir>(), istek = new List<ArkadasSatir>(); GameObject yukleme; Image yukCubuk; Text not; float notBit; bool hazir;
 
         void Awake() { b = this; DontDestroyOnLoad(gameObject); Screen.sleepTimeout = SleepTimeout.NeverSleep; Screen.orientation = ScreenOrientation.AutoRotation; Screen.autorotateToPortrait = Screen.autorotateToPortraitUpsideDown = false; Screen.autorotateToLandscapeLeft = Screen.autorotateToLandscapeRight = true; Application.runInBackground = false; }
         IEnumerator Start()
@@ -47,7 +47,7 @@ namespace Rehine
             switch (k)
             {
                 case Kod.Hosgeldin: kimlik = o.I(); Ayar.Anahtar = o.Y(); SesliSohbet.b.SunucudaVar = o.B() != 0; cevrimici = o.S(); Ayar.Kaydet(); girildi = true; denemeSay = 0; tekrar = 0; { var g = girince; girince = null; g?.Invoke(); } break;
-                case Kod.Oda: { int eski = odaKod; bool em = odaMacta; odaKod = o.I(); odaZorluk = o.B(); odaMacta = o.B() != 0; odaGizli = o.B() != 0; int n = o.B(); odaKisi.Clear(); for (int i = 0; i < n; i++) { var x = new OdaKisi { id = o.I(), ad = o.Y(), hazir = o.B() != 0, kurucu = o.B() != 0, bagli = o.B() != 0 }; odaKisi.Add(x); SesliSohbet.b.adlar[x.id] = x.ad; } SesliSohbet.b.Kanal(odaKod.ToString()); SesliSohbet.b.Duzeyler(); if (eski != odaKod) sohbet.Clear(); if (!Sahne.b.acik && !Menu.b.SonucAcik) Menu.b.Oda(); break; }
+                case Kod.Oda: { int eski = odaKod; bool em = odaMacta; odaKod = o.I(); odaZorluk = o.B(); odaMacta = o.B() != 0; odaGizli = o.B() != 0; int n = o.B(); odaKisi.Clear(); for (int i = 0; i < n; i++) { var x = new OdaKisi { id = o.I(), ad = o.Y(), hazir = o.B() != 0, kurucu = o.B() != 0, bagli = o.B() != 0 }; odaKisi.Add(x); SesliSohbet.b.adlar[x.id] = x.ad; } SesliSohbet.b.Kanal(odaKod.ToString()); SesliSohbet.b.Duzeyler(); if (eski != odaKod) sohbet.Clear(); if (!Sahne.b.acik && !Menu.b.SonucAcik && !(Menu.b.ArkadasAcik && eski == odaKod)) Menu.b.Oda(); break; }
                 case Kod.Odalar: { cevrimici = o.S(); int n = o.B(); odalar.Clear(); for (int i = 0; i < n; i++) odalar.Add(new OdaSatir { kod = o.I(), kurucu = o.Y(), kisi = o.B(), zorluk = o.B(), macta = o.B() != 0 }); bool odaydi = odaKod != 0; odaKod = 0; odaKisi.Clear(); SesliSohbet.b.Kanal("lobi"); if (Sahne.b.acik && !yerel) { Sahne.b.Bitir(); Arayuz.b.Goster(false); Sahne.b.MenuKur(); Menu.b.Lobi(); Not("Maç bitmiş"); } else if (Menu.b.LobiAcik || odaydi) Menu.b.Lobi(); break; }
                 case Kod.MacBasla: Menu.b.Kapat(); Sahne.b.Basla(kanal, o); Arayuz.b.Goster(true); Arayuz.b.Bildir("HELİKOPTER BÖLGEYE GİRİYOR", false); SesCal.Duz("Telsiz", .6f); break;
                 case Kod.Anlik: if (Sahne.b.acik) Sahne.b.Anlik(o); break;
@@ -57,6 +57,9 @@ namespace Rehine
                 case Kod.SesJeton: { int t = o.B(); string u = o.Y(), j = o.Y(); SesliSohbet.b.Jeton(t, u, j); break; }
                 case Kod.MacBitti: { bool kaz = o.B() != 0; string s = o.Y(); float su = o.F(); int ku = o.B(), n = o.B(); var l = new List<string[]>(); for (int i = 0; i < n; i++) { int no = o.B(), ol = o.S(), kr = o.B(); var x = Sahne.b.Bul(no); l.Add(new[] { x == null ? "Asker" : x.ad, ol.ToString(), kr.ToString() }); } Sahne.b.bitti = true; SesCal.Duz(kaz ? "Kurtuldu" : "Kotu", .8f); StartCoroutine(Sonuc(kaz, s, su, ku, l)); break; }
                 case Kod.Hata: Not(o.Y()); break;
+                case Kod.Bilgi: Not(o.Y()); break;
+                case Kod.Arkadaslar: { arkadasKodu = o.I(); int n = o.B(); arkadas.Clear(); istek.Clear(); for (int i = 0; i < n; i++) arkadas.Add(new ArkadasSatir { no = o.I(), ad = o.Y(), durum = o.B() }); n = o.B(); for (int i = 0; i < n; i++) istek.Add(new ArkadasSatir { no = o.I(), ad = o.Y() }); arkadas.Sort((x, y) => (x.durum == 0) != (y.durum == 0) ? (x.durum == 0 ? 1 : -1) : string.Compare(x.ad, y.ad, StringComparison.CurrentCultureIgnoreCase)); Menu.b.ArkadasDegisti(); break; }
+                case Kod.DavetGeldi: { o.I(); string ad = o.Y(); int kod = o.I(); if (Sahne.b.acik) Not(ad + " seni odasına çağırıyor"); else Menu.b.Davet(ad, kod); SesCal.Duz("Telsiz", .6f); break; }
             }
         }
         IEnumerator Sonuc(bool k, string s, float su, int ku, List<string[]> l) { yield return new WaitForSeconds(2.2f); if (!Sahne.b.acik) yield break; Sahne.b.Bitir(); Arayuz.b.Goster(false); Sahne.b.MenuKur(); Menu.b.Sonuc(k, s, su, ku, l); }

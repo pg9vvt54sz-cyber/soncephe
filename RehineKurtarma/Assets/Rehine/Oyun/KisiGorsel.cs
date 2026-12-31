@@ -17,6 +17,8 @@ namespace Rehine
             silahT = new GameObject("Silah").transform; silahT.SetParent(g.transform, false); silahF = silahT.gameObject.AddComponent<MeshFilter>(); silahR = silahT.gameObject.AddComponent<MeshRenderer>(); silahR.lightProbeUsage = LightProbeUsage.Off; silahR.reflectionProbeUsage = ReflectionProbeUsage.Off; d = new AskerDurus(I, gv); basNo = System.Array.IndexOf(I.ad, "Head"); if (basNo < 0) basNo = 0;
         }
         public bool Gorunur { set { if (g.activeSelf != value) { g.SetActive(value); ilk = true; } } }
+        /// <summary>Birinci şahısta nişan alınırken silahı tam bakış yönüne çevirir (kabza yerinde kalır).</summary>
+        public void SilahCevir(Quaternion q, float n) { silahT.rotation = Quaternion.Slerp(silahT.rotation, q, n); }
         public void GovdeGizle(bool b) { r.shadowCastingMode = b ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On; }
         public Vector3 Namlu => silahT.TransformPoint(NAMLU[(int)silah > 2 ? 0 : (int)silah]); public Quaternion SilahYon => silahT.rotation; public Vector3 Bas => kemik[basNo].position; public float Hiz => new Vector2(hiz.x, hiz.z).magnitude; public Vector3 Silah => silahT.position;
 

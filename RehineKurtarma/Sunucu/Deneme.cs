@@ -15,6 +15,7 @@ namespace Rehine.Sunucu
             {
                 var gi = new Girdi { no = ++no, yaw = k.son.yaw, pitch = 0, gorulenAn = m.an }; plan -= dt; if (k.hal != Hal.Saglam) return gi;
                 Kisi h = null; float en = 60; V3 g0 = Hareket.Goz(k.h); foreach (var t in m.terorist) if (t.hal == Hal.Saglam) { float d = V3.Uzaklik(t.h.p, k.h.p); if (d < en && m.h.Gorur(g0, t.h.p + new V3(0, Kural.Boy(t.h.durus) * .6f, 0))) { en = d; h = t; } }
+                if (k.silah != SilahNo.Bicak && k.mermi[(int)k.silah] == 0) gi.tus |= Tus.Sarjor;
                 if (h != null) { V3 d = h.h.p + new V3(0, Kural.Boy(h.h.durus) * .66f, 0) - g0; float hy = Mat.YawBul(d); gi.yaw = Mat.AciYaklas(k.son.yaw, hy, 300 * dt) + (float)(r.NextDouble() - .5) * 1.0f; gi.pitch = Mat.PitchBul(d) + (float)(r.NextDouble() - .5); gi.tus |= Tus.Nisan; if (Math.Abs(Mat.AciFark(gi.yaw, hy)) < 3) gi.tus |= Tus.Ates; return gi; }
                 if (k.can < 55 && k.ilkyardim > 0) { gi.tus |= Tus.Iyiles; return gi; }
                 V3 hedef = m.kurtarma; bool pesimde = false; foreach (var e in m.rehine) if (e.hal == Hal.Saglam && e.hedef == k.no) pesimde = true; Kisi b = null; if (!pesimde) { float eu = 1e9f; foreach (var e in m.rehine) if (e.hal == Hal.Bagli) { float d = V3.Uzaklik(e.h.p, k.h.p); if (d < eu) { eu = d; b = e; } } foreach (var a in m.asker) if (a != k && a.hal == Hal.Yarali) b = a; if (b != null) hedef = b.h.p; }
