@@ -145,3 +145,6 @@ Kullanıcı bildirdi: Karayel'de adam karşıda ama görünmüyor, ateş edince 
 **Neden:** koşu tutuşu başı öne eğik gövdeye göre geri kaldırır; koşarak zıplayınca gövde dikleşir, baş 13-30° göğe bakıyordu. **Düzeltme:** zıplama, düşme ve inişte (0,1 sn'de girer, 0,3 sn'de çıkar) baş koşudaki gibi yaklaşık 11° aşağıda durur, nişan yukarı ya da aşağıysa ona uyar (`LobiTutus.BasDuz`, `HareketIK.BasDuz`; yüzün yönü `Yuva_Kafa`'dan). Sınama: `tutus_sim.py <klasör> Can M416 ziphepsi`, ardından `bas_olc.py <klasör>` (`basham`: eski hâl). Telefonda denenmedi.
 
 **`sc-android-apk` #2 başarılı** (31.12.2026, commit `c6c014f7`, 48 Windows dakikası, 645.364.116 bayt): güncelleme listesi pakette (derleme günlüğünden), GitHub'a taşındı. Karayel ve baş düzeltmeleri içinde değil; telefonda denenmedi.
+
+## 31.12.2026: silah sesleri, örnek kayıtlara göre (hazır, onay bekliyor, oyunda değil)
+Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi olduğundan kayıtlar depoya ve oyuna konmaz. `Tools/Aktarim/ses_olc.py` kayıtların bant güçlerini ve sönüşünü ölçer (`ses_hedef.json`, ses içermez), `ses_silah.py` kendi CC0 kayıtlarımızı bu ölçülere oturtur (ortalama uzaklık 5,0-9,9 dB'den 1,1-4,1 dB'ye indi; kulakla denetlenmedi). Kullanıcı onaylarsa: `python3 Unity/Tools/Aktarim/ses_silah.py` (numpy, scipy, ffmpeg) sesleri yazar.

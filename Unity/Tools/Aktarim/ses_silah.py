@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Silah seslerini gerçek kayıtlardan (CC0, SES_LISANS.md) yeniden kurar: sert patlama, dolgun göğüs, kısa gövde, açık havada yankı. Kaynak: TEMEL kaydındaki mp3'ler. ffmpeg ister.
 Seri atışta (saniyede 7-20 mermi) sesler birbirine karışmasın diye gövde çabuk söner, yankı ayrı ve alçaktır."""
-import os, subprocess, sys, numpy as np
+import json, os, subprocess, sys, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 from scipy import signal as S
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import ses_olc
 SR = 44100; TEMEL = 'd4f82aa'; D = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'Assets', 'SonCephe', 'Art', 'Web', 'Ses')); KOK = os.path.normpath(os.path.join(D, *['..'] * 6)); _k = {}
 def oku(ad):
     if ad not in _k:
@@ -44,6 +45,30 @@ def yanki(x, n, r, pay, sure):
     m = int(sure * SR); t = np.arange(m) / SR; h = r.normal(size=m) * np.exp(-t / (sure * .22)) * np.clip(t / .035, 0, 1); h = sz(h, 'lowpass', 2600, 2); h = sz(h, 'highpass', 110, 1); h /= np.sqrt((h ** 2).sum()); k = S.fftconvolve(x[:int(.16 * SR)], h)[:n]; k = np.pad(k, (0, n - len(k)))
     for g, a in ((.087, .5), (.151, .33)): i = int(g * SR * (1 + r.uniform(-.06, .06))); q = sz(x[:int(.12 * SR)], 'lowpass', 1900, 2)[:max(0, n - i)]; k[i:i + len(q)] += q * a * .8
     return k * pay
+# ses_hedef.json (ses_olc.py): kullanıcının verdiği örnek kayıtların ölçüleri. Ses kendi kaydımızdır; yalnız bantların gücü ve sönüşü örneğe oturtulur
+HD = json.load(open(ses_olc.YER)) if os.path.exists(ses_olc.YER) else {}
+def seri(x, ara, kac=7):
+    """Seri atış: ses oyunda üst üste biner, ölçü de öyle alınır. Dönen: son atışın başından sonrası."""
+    if ara <= 0: return x
+    k = int(ara * SR); y = np.zeros(k * kac + len(x)); [y.__iadd__(np.pad(x, (i * k, len(y) - i * k - len(x)))) for i in range(kac)]; return y[(kac - 1) * k:]
+def fark(x, h):
+    T_ = np.array(h['dB']); m = T_.shape[1]; son = ses_olc.ZAMAN[m - 1]; b = int(np.argmax(np.abs(x) > np.abs(x).max() * .3)); G, _ = ses_olc.izgara(ses_olc.guc(seri(x, h['ara']), b, int((son + .02) * SR / ses_olc.HOP) + 2), son); f = T_ - G; w = np.clip((T_ + 60) / 50, .05, 1); return f - (f * w).sum() / w.sum(), w
+def suz(x, K):
+    """K (bant, zaman) dB kazancı kısa süreli tayfa uygulanır; ölçülen süreden sonrası son kazancı taşır."""
+    W, H = 512, 128; n = len(x); p = np.pad(x, (W, W * 2)); w = np.sqrt(np.hanning(W + 1)[:-1]); b = int(np.argmax(np.abs(x) > np.abs(x).max() * .3)); f = np.log(np.maximum(np.fft.rfftfreq(W, 1 / SR), 30)); lo = np.log(ses_olc.ORTA); y = np.zeros(len(p)); z = ses_olc.ZAMAN[:K.shape[1]]; Kf = np.stack([np.interp(f, lo, K[:, i]) for i in range(K.shape[1])])
+    for i in range(0, len(p) - W, H):
+        t = np.clip((i + W / 2 - W - b) / SR, 0, z[-1]); q = np.clip(np.searchsorted(z, t) - 1, 0, len(z) - 2) if len(z) > 1 else 0; o = (t - z[q]) / (z[q + 1] - z[q]); g = 10 ** ((Kf[q] * (1 - o) + Kf[q + 1] * o) / 20); y[i:i + W] += np.fft.irfft(np.fft.rfft(p[i:i + W] * w) * g, W) * w
+    return y[W:W + n] / 2
+def dolgun(y, d):
+    y = y / np.abs(y).max(); kz = d
+    for _ in range(12):
+        q = np.tanh(y * kz); kz *= (.52 / np.sqrt(np.convolve(q ** 2, np.ones(441) / 441, 'same').max())) ** .8; kz = min(max(kz, 1), 9)
+    return np.tanh(y * kz)
+def uydur(x, h, a):
+    K = np.zeros_like(np.array(h['dB'])); y = x
+    for i in range(9): f, w = fark(y, h); K = np.clip(K + f * w * .75, -40, 26); K -= max(0, np.median(K)); y = dolgun(suz(x, K), a['d'])
+    n = len(y); t = np.arange(n) / SR; return y * np.clip((a['t'] - t) / (a['t'] * .25), 0, 1)
+def olcu(x, h): f, w = fark(x, h); return float(np.sqrt((f ** 2 * w).sum() / w.sum()))
 def kur(ad, a, j):
     r = np.random.default_rng(abs(hash(ad)) % 1 + sum(map(ord, ad)) * 7 + j); n = int(a['t'] * SR); x = np.zeros(n)
     for kay, h, p in a['k']:
@@ -55,7 +80,7 @@ def kur(ad, a, j):
     cat = sz(r.normal(size=n), 'highpass', 2600, 2) * np.exp(-t / .0032) * a['c'] * 3.4; y = kuru + gogus + cat; y /= np.abs(y).max(); kz = a['d']
     for _ in range(12):   # bütün silahlar aynı dolgunlukta duyulur
         q = np.tanh(y * kz); kz *= (.52 / np.sqrt(np.convolve(q ** 2, np.ones(441) / 441, 'same').max())) ** .8; kz = min(max(kz, 1), 9)
-    y = np.tanh(y * kz); y = sz(y, 'lowpass', a['lp'], 2) + mekanizma(ad, n, r); y += yanki(y, n, r, a['y'], min(a['t'], 1.6)); y *= np.clip((a['t'] - t) / (a['t'] * .25), 0, 1); return y
+    y = np.tanh(y * kz); y = sz(y, 'lowpass', a['lp'], 2) + mekanizma(ad, n, r); y += yanki(y, n, r, a['y'], min(a['t'], 1.6)); y *= np.clip((a['t'] - t) / (a['t'] * .25), 0, 1); return uydur(y, HD[ad], a) if ad in HD else y
 def yaz(ad, x, tp=.97):
     x = x / np.abs(x).max() * tp; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', 'pipe:0', '-c:a', 'libmp3lame', '-b:a', '128k', f'{D}/{ad}.mp3'], input=x.astype('f4').tobytes(), check=True)
 def main():
@@ -67,4 +92,5 @@ def main():
     with ThreadPoolExecutor(6) as p: L = list(p.map(is_, [(ad, a, j) for ad, a in T.items() for j in range(a['n'])]))
     for ad, (k, f, py, t) in U.items():
         x = next(x for a, j, x in L if a == k and j == 0); n = int(t * SR); y = np.zeros(n); m = min(n, len(x)); y[:m] = x[:m]; y = sz(y, 'lowpass', f, 2); y += yanki(y / np.abs(y).max(), n, np.random.default_rng(5), py, t); yaz(ad, y * np.clip((t - np.arange(n) / SR) / (t * .3), 0, 1), .92)
+    for ad in HD: print(ad, 'örneğe uzaklık %.1f dB' % olcu(next(x for b, j, x in L if b == ad and j == 0), HD[ad]))
 if __name__ == '__main__': main()
