@@ -142,8 +142,8 @@ namespace SonCephe.Web.Surus
         {
             for (int i = _oturan.Count - 1; i >= 0; i--)
             {
-                var o = _oturan[i]; if (o.u == null) { _oturan.RemoveAt(i); continue; } var k = mac != null ? mac.AnlikKisi(o.no) : null; var v = k != null && k.Sag && k.Arac >= 0 ? Bul(k.Arac) : null; if (v == null) { if (o.o.arac != null) { o.o.Birak(); o.u.aracta = false; Gizle(o, false); if (silahGorunsun != null) silahGorunsun(o.no, true); } continue; }
-                bool dis = k.Koltuk > 0 && AgTablo.KlipAdi(k.Klip) != "Vehicle_Driver"; bool once = o.o.SilahGorunur, ilk = o.o.arac == null; o.o.Kok(v, k.Koltuk, HM.Sar(WebKoordinat.WebYon(k.Yon) - HM.PI), k.Egim * Mathf.Deg2Rad, dis, false, false, dt); o.u.aracta = o.o.sark < .35f; Gizle(o, !Binis.Gorunur(v.d, k.Koltuk, o.o.sark, o.o.binT / .6)); if (silahGorunsun != null && (ilk || once != o.o.SilahGorunur)) silahGorunsun(o.no, o.o.SilahGorunur);
+                var o = _oturan[i]; if (o.u == null) { _oturan.RemoveAt(i); continue; } var k = mac != null ? mac.AnlikKisi(o.no) : null; var v = k != null && k.Sag && k.Arac >= 0 ? Bul(k.Arac) : null; if (v == null) { if (o.o.arac != null) { if (k != null && k.Sag) o.o.InisBasla(); o.o.Birak(); o.u.aracta = false; Gizle(o, false); if (silahGorunsun != null) silahGorunsun(o.no, true); } continue; }
+                bool dis = k.Koltuk > 0 && AgTablo.KlipAdi(k.Klip) != "Vehicle_Driver"; bool once = o.o.SilahGorunur, ilk = o.o.arac == null; o.o.Kok(v, k.Koltuk, HM.Sar(WebKoordinat.WebYon(k.Yon) - HM.PI), k.Egim * Mathf.Deg2Rad, dis, false, false, dt); o.u.aracta = o.o.sark < .35f; Gizle(o, !Binis.Gorunur(v.d, k.Koltuk, o.o.sark, o.o.Binme)); if (silahGorunsun != null && (ilk || once != o.o.SilahGorunur)) silahGorunsun(o.no, o.o.SilahGorunur);
             }
         }
 
@@ -156,7 +156,7 @@ namespace SonCephe.Web.Surus
         }
         void LateUpdate()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (!_bagli || dt <= 0f || oyuncu == null || surucu == null) return; if (surucu.Aracta) _kendi.Kemik(true); var g = SurusEfekt.KameraYeri; for (int i = 0; i < _oturan.Count; i++) { var o = _oturan[i]; if (o.u != null && o.o.arac != null && !o.gizli) { float u = (o.u.transform.position - g).sqrMagnitude; if (u < 14400f) o.o.Kemik(u < 1600f); } else if (o.u != null && agir != null && !agir.Bos) agir.Eller(o.no, ref o.el, o.a, o.kar, dt); } if (agir != null && !agir.Bos && !surucu.Aracta) agir.Eller(BenNo, ref _kendiEl, oyuncu.animator, _kendi.karakter, dt); kamera.Kare(dt); if (durum != null) ates.Gosterge(durum); if (agir != null) agir.KareSonu(dt);
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (!_bagli || dt <= 0f || oyuncu == null || surucu == null) return; if (surucu.Aracta) _kendi.Kemik(true); else _kendi.InisKare(dt); var g = SurusEfekt.KameraYeri; for (int i = 0; i < _oturan.Count; i++) { var o = _oturan[i]; if (o.u != null && o.o.arac != null && !o.gizli) { float u = (o.u.transform.position - g).sqrMagnitude; if (u < 14400f) o.o.Kemik(u < 1600f); } else if (o.u != null && o.o.Iniyor) o.o.InisKare(dt); else if (o.u != null && agir != null && !agir.Bos) agir.Eller(o.no, ref o.el, o.a, o.kar, dt); } if (agir != null && !agir.Bos && !surucu.Aracta) agir.Eller(BenNo, ref _kendiEl, oyuncu.animator, _kendi.karakter, dt); kamera.Kare(dt); if (durum != null) ates.Gosterge(durum); if (agir != null) agir.KareSonu(dt);
         }
 
         void Uzaklar(float dt)

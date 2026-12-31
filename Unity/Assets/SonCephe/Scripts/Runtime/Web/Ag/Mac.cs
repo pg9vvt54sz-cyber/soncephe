@@ -97,7 +97,7 @@ namespace SonCephe.Web.Ag
         public double SavasSn => Baslangic == null ? 0 : (AgSaat.Simdi + Fark - Baslangic.Baslangic) / 1000 - Baslangic.BeklemeSn;
 
         public MacKisi Kisi(int i) => i >= 0 && i < kisiler.Length ? kisiler[i] : null;
-        public string Ad(int i) { var k = Kisi(i); return k != null && k.Ad.Length > 0 ? k.Ad : "Düşman"; }
+        public string Ad(int i) { var k = Kisi(i); return k != null && k.Ad.Length > 0 ? k.Ad : i >= 0 && Baslangic != null ? BotAdlari.Ad(Baslangic.MacNo, i) : "Düşman"; }
         public MacUyesi Uye(int i) { foreach (var u in Uyeler) if (u.No == i) return u; return null; }
         public AgKisi AnlikKisi(int i) => i >= 0 && i < 256 ? anlik[i] : null;
         public MacAraci Arac(int i) => i >= 0 && i < araclar.Length ? araclar[i] : null;

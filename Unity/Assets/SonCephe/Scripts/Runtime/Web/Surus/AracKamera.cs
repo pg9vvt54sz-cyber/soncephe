@@ -77,7 +77,7 @@ namespace SonCephe.Web.Surus
             var K = Y.oyuncu.kamera; var yon = don * Vector3.forward; if (gy != 0f || gp != 0f) don = Quaternion.AngleAxis(-gy * Mathf.Rad2Deg, Vector3.up) * don * Quaternion.AngleAxis(-gp * Mathf.Rad2Deg, Vector3.right); K.Fov = (float)_fov; Y.surucu.oturus.BasGizle(basGizli); K.DisaridanYaz(yer, don, yer, yon, gizli, dt);
         }
         static double Taban(OyuncuHareket o) => Gorus.TabanFov(o.baglam.fpp, KontrolAyari.FovT, KontrolAyari.FovF);
-        bool GovdeGorunur(AracNesne v, int s) => Binis.Gorunur(v.d, s, Y.surucu.sarkma.sark, Y.surucu.oturus.binT / .6);
+        bool GovdeGorunur(AracNesne v, int s) => Binis.Gorunur(v.d, s, Y.surucu.sarkma.sark, Y.surucu.oturus.Binme);
 
         void Birinci(AracNesne v, int s, double h, float dt, float gy, float gp)
         {

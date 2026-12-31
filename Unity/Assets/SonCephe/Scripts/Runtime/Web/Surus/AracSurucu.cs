@@ -62,7 +62,7 @@ namespace SonCephe.Web.Surus
             SesCalar.Cal("arac_kapi", v.Konum, .8f, .95f, 30f); if (Y.Cevrimici) Y.mac.AractanIn(); if (sof) { d.speed = d.vx = d.vz = d.yawV = 0; } double n = sessiz ? 0 : Binis.InisHasari(h); if (n > 0) Y.InisHasari(n); Haber();
         }
         void Bosalt() { Y.kara.TurboTut(arac.d, false); for (int i = 0; i < arac.kisi.Length; i++) if (arac.kisi[i] == Y.BenNo) arac.kisi[i] = -1; }
-        void Cik(AracNesne v) { Bosalt(); arac = null; koltuk = 0; gaz = 0; sarkma.disT = sarkma.sark = 0; O.baglam.aracta = false; O.aracSilahli = false; O.kilitli = false; if (O.animator != null) O.animator.AracPozu("Vehicle_Driver"); oturus.Birak(); kontrol.Birak(); O.Kontrol.Birakti(); if (v.gor != null) v.gor.Icine(false); Y.kamera.Birak(); }
+        void Cik(AracNesne v) { Bosalt(); arac = null; koltuk = 0; gaz = 0; sarkma.disT = sarkma.sark = 0; O.baglam.aracta = false; O.aracSilahli = false; O.kilitli = false; if (O.animator != null) O.animator.AracPozu("Vehicle_Driver"); if (O.Govde.yasiyor) oturus.InisBasla(); oturus.Birak(); kontrol.Birak(); O.Kontrol.Birakti(); if (v.gor != null) v.gor.Icine(false); Y.kamera.Birak(); }
         /// <summary>Ölünce, savaştan çıkınca: iniş yeri aranmaz.</summary>
         public void Birak() { if (arac == null) return; Cik(arac); Haber(); }
         /// <summary>n &lt; 0: sıradaki boş koltuk.</summary>
