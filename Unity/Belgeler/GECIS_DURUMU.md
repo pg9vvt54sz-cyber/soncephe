@@ -95,3 +95,6 @@ Kullanıcı canlı hesabıyla girdi, maç oynadı, araç sürdü. Bildirdiği ha
 | Lobiye dönmüyor | Akışta hata bulunamadı; sonuç sayfası aynı kaymadan etkileniyordu | Kayma düzeltmesi; ikinci basış beklemeden lobiye döner |
 
 Ayrıca: "Unity" açılış görüntüsü kapalı, uygulama adı "Son Cephe", girişte Eğitim düğmesi yok (lobide duruyor), yükleme ekranında yazı yerine altta çubuk.
+
+iOS `sc-ios-xcode` #4 başarılı (commit `ee6d84d0`, 16,8 Mac dakikası, 512.833.818 bayt): bu düzeltmeler ve oyun içi güncelleme adresi içinde. Telefonda denenmedi. Kalan ücretsiz süre (hesap): Windows yaklaşık 14, Mac yaklaşık 8 dakika. APK aylık hak yenilenince derlenir (Android #8 42 dakika sürdü).
+**Ücretsiz dakika bir kez bile aşılırsa** derleme kilitlenir ve yeni ayda da açılmaz, ödeme yöntemi ister ([Unity destek](https://support.unity.com/hc/en-us/articles/56054026379540)). Yetmeyeceği belli olan derleme başlatılmaz.
