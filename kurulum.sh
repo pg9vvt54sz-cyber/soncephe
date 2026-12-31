@@ -48,7 +48,7 @@ izinler() { # oyun dosyalarını herkes okuyabilir (Caddy); oyuncu verisini (şi
   chown -R soncephe: "$TARGET/sunucu/veri"; chmod -R u=rwX,go= "$TARGET/sunucu/veri"; }
 geri_don() { # önceki çalışan sürümün dosyaları yerine konur; oyuncu verisine ve hazırlanmış APK'ya dokunulmaz
   [ -f "$ONCEKI/sunucu/server.js" ] || return 1
-  rsync -ac --delete --delay-updates --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/.soncephe.service' --exclude '/.apk.*' "$ONCEKI"/ "$TARGET"/
+  rsync -ac --delete --delay-updates --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/web/unity-icerik' --exclude '/.soncephe.service' --exclude '/.apk.*' "$ONCEKI"/ "$TARGET"/
   if var_systemd && [ -f "$ONCEKI/.soncephe.service" ]; then cp "$ONCEKI/.soncephe.service" "$BIRIM"; fi
   izinler; oyun_yeniden; saglik_bekle "$PORT" 30; }
 if [ "$GERI" = 1 ]; then
@@ -109,7 +109,7 @@ mkdir -p "$TARGET"
 # Canlı sürüm şu anda yanıt vermiyorsa eldeki eski (çalıştığı bilinen) kopya korunur.
 if [ "$SRC" != "$TARGET" ] && [ -f "$TARGET/sunucu/server.js" ] && { [ ! -d "$ONCEKI" ] || saglik_ok; }; then
   rm -rf "$ONCEKI.yeni"; mkdir -p "$ONCEKI.yeni"
-  if rsync -a --link-dest="$TARGET"/ --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/.apk.*' "$TARGET"/ "$ONCEKI.yeni"/; then
+  if rsync -a --link-dest="$TARGET"/ --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/web/unity-icerik' --exclude '/.apk.*' "$TARGET"/ "$ONCEKI.yeni"/; then
     [ ! -f "$BIRIM" ] || cp -p "$BIRIM" "$ONCEKI.yeni/.soncephe.service"
     rm -rf "$ONCEKI"; mv "$ONCEKI.yeni" "$ONCEKI"; echo "Çalışan sürüm saklandı: $ONCEKI (dönmek için: sudo bash kurulum.sh --geri)"
   else rm -rf "$ONCEKI.yeni"; echo "HATA: çalışan sürüm saklanamadı (disk dolu olabilir). Kurulum durduruldu; canlı oyun DEĞİŞMEDİ."; exit 1; fi
@@ -122,9 +122,10 @@ if [ -n "$(ls -A "$TARGET/sunucu/veri" 2>/dev/null)" ]; then
   ls -1t "$YD"/hesaplar-*.tar.gz | tail -n +6 | while read -r E; do rm -f -- "$E"; done
 fi
 # -c: dosyalar içeriğine göre karşılaştırılır (boyutu ve saati aynı kalmış değişik dosya atlanmasın)
-if [ "$SRC" != "$TARGET" ]; then rsync -ac --delete --delay-updates --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' --exclude '/web/paket.json' --exclude '/web/indir' "$SRC"/ "$TARGET"/; fi
+if [ "$SRC" != "$TARGET" ]; then rsync -ac --delete --delay-updates --exclude 'sunucu/veri' --exclude 'sunucu/node_modules' --exclude '/web/paket.json' --exclude '/web/indir' --exclude '/web/unity-icerik' "$SRC"/ "$TARGET"/; fi
 # Uygulamaların (APK, IPA, EXE) parçalı güncellemesi için kaynak listesi: her dosyanın yolu, boyutu ve SHA-256 özeti
 node "$TARGET/sunucu/paket_uret.js" "$TARGET/web" "$(cat "$TARGET/uygulama/surum.txt" 2>/dev/null | tr -d ' \r\n')" || echo "UYARI: kaynak listesi üretilemedi (oyun çalışır, uygulamalar güncelleme almaz)"
+mkdir -p "$TARGET/web/unity-icerik" # Unity uygulamasının oyun içi güncellemesi (Unity/Belgeler/GUNCELLEME.md): kurulumlar bu klasöre dokunmaz
 mkdir -p "$TARGET/sunucu/node_modules"; rsync -a --delete --delay-updates "$HAZIR/sunucu/node_modules"/ "$TARGET/sunucu/node_modules"/ # denemede çalıştığı görülen modüller
 dene_temizle; trap - EXIT; cd "$TARGET/sunucu"; izinler
 
@@ -192,7 +193,7 @@ if [ "$CANLI" = 1 ]; then
   if oyun_yenile; then echo "Geçiş tamam: kimse düşmedi; süren maçlar eski süreçte bitecek."
   else
     echo "---- oyunun son kayıtları"; if var_systemd; then journalctl -u soncephe -n 25 --no-pager 2>/dev/null || true; else tail -n 25 "$TARGET/sunucu/veri/sunucu.log" 2>/dev/null || true; fi; echo "----"
-    if saglik_ok && [ -f "$ONCEKI/sunucu/server.js" ]; then rsync -ac --delete --delay-updates --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/.soncephe.service' --exclude '/.apk.*' "$ONCEKI"/ "$TARGET"/; izinler; echo "HATA: yeni sürüm devralamadı. Önceki sürüm hiç kapanmadan çalışıyor; güncelleme YAPILMADI. Yukarıdaki kayıtları gönder."; exit 1; fi
+    if saglik_ok && [ -f "$ONCEKI/sunucu/server.js" ]; then rsync -ac --delete --delay-updates --exclude '/sunucu/veri' --exclude '/web/indir' --exclude '/web/unity-icerik' --exclude '/.soncephe.service' --exclude '/.apk.*' "$ONCEKI"/ "$TARGET"/; izinler; echo "HATA: yeni sürüm devralamadı. Önceki sürüm hiç kapanmadan çalışıyor; güncelleme YAPILMADI. Yukarıdaki kayıtları gönder."; exit 1; fi
     oyun_yeniden
   fi
 else oyun_yeniden; fi
