@@ -80,3 +80,4 @@ Dal `claude/gifted-keller-gatrln`. İki paket de derlendi, bozuk olmadıkları d
 - Kalan ücretsiz süre (kullanıcının verdiği 78/83 dakikadan hesaplandı): Windows yaklaşık 14, Mac yaklaşık 41 dakika.
 - **IPA telefonda açıldı** (kullanıcı, 31.12.2026): giriş ekranı geldi, "Sunucu adresi yok" yazdı. Kullanıcı kararı: Unity sürümü canlı oyuna bağlanır, kendi hesabıyla ve arkadaşlarıyla oynar. Adres depoda durmaz; Unity Cloud yapılandırmasındaki `SC_SUNUCU` ortam değişkeninden `SCAgKurulum` yazar (`sc-ios-xcode`, `sc-android-apk`). Canlı sunucuda bir şey değiştirilmedi.
 - Canlı sunucunun kodunda "UC ile seviye al" yok; Unity'deki düğme bu durumda gizlenir.
+- Unity dakikası yetmeyince adres hazır pakete sonradan yazılır: `unity-xcode-ipa.yml`, `apk_adres` (adres), `apk_is` (dosyayı taşıyan iş), IPA için `acik_ad=SonCephe.ipa`. Yalnız adres değişir (`paket_adres.py`); kod değişiklikleri bu yolla pakete girmez.

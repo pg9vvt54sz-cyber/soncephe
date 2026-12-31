@@ -5,7 +5,7 @@
 # Push, zamanlama ya da PR ile ÇALIŞMAZ. Unity lisansı, Apple hesabı ve sertifika gerekmez. Yalnız standart Mac makinesi kullanılır.
 # Buraya şifre, anahtar ya da bağlantı YAZILMAZ. Adımlar: RehineKurtarma/DERLEME.md, SON CEPHE: Unity/Belgeler/GITHUB_DERLEME.md
 name: Xcode projesinden IPA
-run-name: ${{ inputs.apk_adres && 'SON CEPHE APK' || inputs.tasima && 'Dosya taşıma' || inputs.sinama && 'Bağlantı denemesi' || 'Xcode projesinden IPA' }} ${{ inputs.etiket }}
+run-name: ${{ inputs.apk_adres && 'SON CEPHE paketine sunucu adresi' || inputs.tasima && 'Dosya taşıma' || inputs.sinama && 'Bağlantı denemesi' || 'Xcode projesinden IPA' }} ${{ inputs.etiket }}
 on:
   workflow_dispatch:
     inputs:
@@ -19,10 +19,10 @@ on:
         type: boolean
         default: false
       apk_adres:
-        description: "SON CEPHE APK: hazır APK'ya sunucu adresini yazıp yeniden imzalar (ör. https://alan.adi)"
+        description: "Hazır SON CEPHE APK ya da IPA'sına sunucu adresini yazar (ör. https://alan.adi); dosya: acik_ad, boşsa SonCephe.apk"
         type: string
       apk_is:
-        description: "apk_adres için: SonCephe.apk dosyasını taşıyan işin numarası"
+        description: "apk_adres için: dosyayı taşıyan işin numarası"
         type: string
       acik_ad:
         description: "Taşımada: yazılırsa dosya şifrelenmeden bu adla konur (ör. SonCephe.ipa)"
@@ -110,9 +110,9 @@ jobs:
           compression-level: 0
           retention-days: ${{ inputs.acik_ad && 7 || 1 }}
 
-  # Unity çalıştırmaz: Unity Cloud'un ürettiği APK'ya yalnız sunucu adresi yazılır. İmza her seferinde yeni deneme anahtarıdır, eski APK önce kaldırılır.
+  # Unity çalıştırmaz: Unity Cloud'un ürettiği pakete yalnız sunucu adresi yazılır. IPA imzasız kalır. APK'nın imzası her seferinde yeni deneme anahtarıdır, eski APK önce kaldırılır.
   apk:
-    name: SON CEPHE APK
+    name: Pakete sunucu adresi
     if: ${{ inputs.apk_adres }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -127,26 +127,31 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@v4
         with:
-          name: SonCephe.apk
+          name: ${{ inputs.acik_ad || 'SonCephe.apk' }}
           run-id: ${{ inputs.apk_is }}
           github-token: ${{ github.token }}
           path: kaynak
-      - name: Adresi yaz, hizala, imzala, doğrula
+      - name: Adresi yaz, APK ise imzala, doğrula
         env:
+          DOSYA: ${{ inputs.acik_ad || 'SonCephe.apk' }}
           ADRES: ${{ inputs.apk_adres }}
         run: |
-          pip install -q UnityPy==1.26.2
-          python3 Unity/Tools/Derleme/apk_adres.py kaynak/SonCephe.apk yamali.apk "$ADRES"
+          mkdir cikti
+          if [ "$DOSYA" = SonCephe.ipa ]; then
+            python3 Unity/Tools/Derleme/paket_adres.py "kaynak/$DOSYA" cikti/SonCephe_online.ipa "$ADRES"
+            unzip -tq cikti/SonCephe_online.ipa; ls -l cikti; exit 0
+          fi
+          python3 Unity/Tools/Derleme/paket_adres.py kaynak/SonCephe.apk yamali.apk "$ADRES"
           BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | grep -E '/(3[5-9])\.[0-9.]+/$' | sort -V | tail -1)"; echo "$BT"
-          mkdir cikti; "${BT}zipalign" -P 16 4 yamali.apk hizali.apk; "${BT}zipalign" -c -P 16 4 hizali.apk
+          "${BT}zipalign" -P 16 4 yamali.apk hizali.apk; "${BT}zipalign" -c -P 16 4 hizali.apk
           P="$(openssl rand -hex 16)"; export P; keytool -genkeypair -keystore anahtar.jks -storepass:env P -keypass:env P -alias deneme -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Son Cephe Deneme"
           "${BT}apksigner" sign --ks anahtar.jks --ks-pass env:P --key-pass env:P --out cikti/SonCephe_online.apk hizali.apk; rm anahtar.jks
           "${BT}apksigner" verify --print-certs -v cikti/SonCephe_online.apk | head -8; "${BT}zipalign" -c -P 16 4 cikti/SonCephe_online.apk
           "${BT}aapt2" dump badging cikti/SonCephe_online.apk | head -4; unzip -tq cikti/SonCephe_online.apk; ls -l cikti
       - uses: actions/upload-artifact@v4
         with:
-          name: SonCephe_online_apk
-          path: cikti/SonCephe_online.apk
+          name: SonCephe_online_${{ inputs.acik_ad == 'SonCephe.ipa' && 'ipa' || 'apk' }}
+          path: cikti
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
