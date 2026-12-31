@@ -291,91 +291,91 @@
   "ates_akm": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_akm_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_akm_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_aug": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.7,
+   "sn": 0.95,
    "kanal": 1,
    "onyuk": true
   },
   "ates_aug_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.7,
+   "sn": 0.95,
    "kanal": 1,
    "onyuk": true
   },
   "ates_aug_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.7,
+   "sn": 0.95,
    "kanal": 1,
    "onyuk": true
   },
   "ates_awm": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.45,
+   "sn": 2.1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_awm_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.45,
+   "sn": 2.1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_groza": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1.136,
    "kanal": 1,
    "onyuk": true
   },
   "ates_groza_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1.136,
    "kanal": 1,
    "onyuk": true
   },
   "ates_groza_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1.136,
    "kanal": 1,
    "onyuk": true
   },
   "ates_kar98": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 1.727,
    "kanal": 1,
    "onyuk": true
   },
   "ates_kar98_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 1.727,
    "kanal": 1,
    "onyuk": true
   },
@@ -396,28 +396,28 @@
   "ates_m16": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1.1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m16_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1.1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m16_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.66,
+   "sn": 1.1,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m24": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 2.25,
    "kanal": 1,
    "onyuk": true
   },
@@ -445,28 +445,28 @@
   "ates_m24_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 2.25,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m416": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.62,
+   "sn": 1.05,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m416_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.62,
+   "sn": 1.05,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m416_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.62,
+   "sn": 1.05,
    "kanal": 1,
    "onyuk": true
   },
@@ -529,42 +529,42 @@
   "ates_ump": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.5,
+   "sn": 1.105,
    "kanal": 1,
    "onyuk": true
   },
   "ates_ump_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.5,
+   "sn": 1.105,
    "kanal": 1,
    "onyuk": true
   },
   "ates_ump_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.5,
+   "sn": 1.105,
    "kanal": 1,
    "onyuk": true
   },
   "ates_uzi": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.45,
+   "sn": 0.603,
    "kanal": 1,
    "onyuk": true
   },
   "ates_uzi_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.45,
+   "sn": 0.603,
    "kanal": 1,
    "onyuk": true
   },
   "ates_uzi_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.45,
+   "sn": 0.603,
    "kanal": 1,
    "onyuk": true
   },
@@ -3120,6 +3120,14 @@
   },
   {
    "ses": "ui_tik",
+   "kaynak": "game.js:2075",
+   "yerde": false,
+   "vol": 0.5,
+   "hiz": 1,
+   "uzak": 120
+  },
+  {
+   "ses": "ui_tik",
    "kaynak": "game.js:2076",
    "yerde": false,
    "vol": 0.5,
@@ -3136,15 +3144,7 @@
   },
   {
    "ses": "ui_tik",
-   "kaynak": "game.js:2078",
-   "yerde": false,
-   "vol": 0.5,
-   "hiz": 1,
-   "uzak": 120
-  },
-  {
-   "ses": "ui_tik",
-   "kaynak": "game.js:2086",
+   "kaynak": "game.js:2085",
    "yerde": false,
    "vol": 0.5,
    "hiz": 1,
@@ -3152,7 +3152,7 @@
   },
   {
    "ses": "ui_onay",
-   "kaynak": "game.js:2091",
+   "kaynak": "game.js:2090",
    "yerde": false,
    "vol": 0.6,
    "hiz": 1,
@@ -3160,7 +3160,7 @@
   },
   {
    "ses": "ui_tik",
-   "kaynak": "game.js:2091",
+   "kaynak": "game.js:2090",
    "yerde": false,
    "vol": 0.6,
    "hiz": 1,
@@ -3168,7 +3168,7 @@
   },
   {
    "ses": "esya_al",
-   "kaynak": "game.js:2230",
+   "kaynak": "game.js:2229",
    "yerde": false,
    "vol": 0.6,
    "hiz": 1,
@@ -3176,7 +3176,7 @@
   },
   {
    "ses": "ilk_yardim",
-   "kaynak": "game.js:2283",
+   "kaynak": "game.js:2282",
    "yerde": false,
    "vol": 0.95,
    "hiz": 1,
@@ -3184,7 +3184,7 @@
   },
   {
    "ses": "yumruk_savur",
-   "kaynak": "game.js:2288",
+   "kaynak": "game.js:2287",
    "yerde": true,
    "vol": 0.6,
    "hiz": {
@@ -3194,7 +3194,7 @@
   },
   {
    "ses": "pompa",
-   "kaynak": "game.js:2341",
+   "kaynak": "game.js:2340",
    "yerde": true,
    "vol": {
     "ifade": "yer ? .5 : .42"
@@ -3209,7 +3209,7 @@
   },
   {
    "ses": "surgu",
-   "kaynak": "game.js:2341",
+   "kaynak": "game.js:2340",
    "yerde": true,
    "vol": {
     "ifade": "yer ? .5 : .42"
@@ -3224,7 +3224,7 @@
   },
   {
    "ses": "uzak_ates",
-   "kaynak": "game.js:2343",
+   "kaynak": "game.js:2342",
    "yerde": true,
    "vol": 1.1,
    "hiz": {
@@ -3237,7 +3237,7 @@
   },
   {
    "ses": "yardim_et",
-   "kaynak": "game.js:2372",
+   "kaynak": "game.js:2371",
    "yerde": false,
    "vol": 0.95,
    "hiz": 1,
@@ -3245,7 +3245,7 @@
   },
   {
    "ses": "mermi_vizilti",
-   "kaynak": "game.js:2375",
+   "kaynak": "game.js:2374",
    "yerde": true,
    "vol": 0.6,
    "hiz": 1,
@@ -3253,7 +3253,7 @@
   },
   {
    "ses": "esya_al",
-   "kaynak": "game.js:2395",
+   "kaynak": "game.js:2394",
    "yerde": false,
    "vol": 0.6,
    "hiz": 1,
@@ -3261,7 +3261,7 @@
   },
   {
    "ses": "ui_onay",
-   "kaynak": "game.js:2432",
+   "kaynak": "game.js:2431",
    "yerde": false,
    "vol": 0.5,
    "hiz": 1,
@@ -3269,7 +3269,7 @@
   },
   {
    "ses": "ui_tik",
-   "kaynak": "game.js:2432",
+   "kaynak": "game.js:2431",
    "yerde": false,
    "vol": 0.5,
    "hiz": 1,

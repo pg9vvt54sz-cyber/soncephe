@@ -2,15 +2,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { oyunAc, WEB } from './tarayici.mjs';
-import { HEDEF, yaz, sayac, kaynakOzet, guncelMi, isBitti } from './yaz.mjs';
+import { yaz, sayac, kaynakOzet, guncelMi, isBitti } from './yaz.mjs';
 import { sabit, ifade, sayi } from './kaynak.mjs';
 const L = fs.readdirSync(WEB + '/s').sort(), MP = L.filter(a => a.endsWith('.mp3') && !/^(ates_vz61|zombi)/.test(a)) /* oyundan kalkan VZ61 ve zombi sesleri geri gelmez */, JS = fs.readdirSync(WEB).filter(a => a.endsWith('.js')).sort(), oz = kaynakOzet([...MP.map(a => 's/' + a), ...JS], ['is_ses.mjs', 'kaynak.mjs']);
 if (guncelMi('ses', oz)) { console.log('ses: güncel'); process.exit(0); }
-// kullanıcının verdiği silah sesleri (silah_sesi.py): web'deki kayıt bunların üstüne yazılmaz, depodaki dosya kalır
-const KULLANICI = /^ates_(m416|akm|m16|aug|groza|m249|ump|uzi|m24|kar98|awm)(_\d)?\.mp3$/;
 const D = [], koy = (ad, b) => { yaz(ad, b); D.push(ad); }, { p, kapat } = await oyunAc({}), MOT = MP.filter(a => a.startsWith('motor_')).map(a => a.slice(0, -4)), BIL = {};
 const FONAD = sabit('web/telsiz56.js', 'FON'), FONB = [sabit('web/telsiz56.js', 'BAS'), sabit('web/telsiz56.js', 'BOY'), sabit('web/telsiz56.js', 'HZ')];
-for (const a of MP) { const ad = a.slice(0, -4), b = fs.readFileSync(KULLANICI.test(a) ? path.join(HEDEF, 'Ses', a) : path.join(WEB, 's', a)), fon = ad === FONAD, dongu = MOT.includes(ad) || fon; // fon türküsünün iki ucundaki taşma da kesilir; web gibi 16 kHz tek kanal
+for (const a of MP) { const ad = a.slice(0, -4), b = fs.readFileSync(path.join(WEB, 's', a)), fon = ad === FONAD, dongu = MOT.includes(ad) || fon; // fon türküsünün iki ucundaki taşma da kesilir; web gibi 16 kHz tek kanal
   const r = await p.evaluate(async ([u, kes, ad, fon]) => { const b = Uint8Array.from(atob(u), c => c.charCodeAt(0)), HZ = fon ? fon[2] : 44100, o = new OfflineAudioContext(fon ? 1 : 2, 1, HZ), B = await o.decodeAudioData(b.buffer), R = { sn: +B.duration.toFixed(3), kanal: B.numberOfChannels }; if (kes) { const { SURE, BAS } = await import('/motorses.js'), n0 = Math.round((fon ? fon[0] : BAS) * HZ), n = Math.round((fon ? fon[1] : Math.min(SURE[ad.slice(6)], B.duration - BAS)) * HZ), k = fon ? 1 : B.numberOfChannels, S = new Int16Array(n * k); for (let c = 0; c < k; c++) { const d = B.getChannelData(c), d2 = fon && B.numberOfChannels > 1 ? B.getChannelData(1) : null; for (let i = 0; i < n; i++) S[i * k + c] = Math.max(-1, Math.min(1, d2 ? (d[n0 + i] + d2[n0 + i]) / 2 : d[n0 + i])) * 32767; } const q = new Uint8Array(S.buffer); let t = ''; for (let i = 0; i < q.length; i += 32768) t += String.fromCharCode.apply(null, q.subarray(i, i + 32768)); R.pcm = btoa(t); R.kanal = k; R.hz = HZ; R.dongu = +(n / HZ).toFixed(5); } return R; }, [b.toString('base64'), dongu, ad, fon ? FONB : null]);
   if (r.pcm) { const q = Buffer.from(r.pcm, 'base64'), h = Buffer.alloc(44); h.write('RIFF', 0); h.writeUInt32LE(36 + q.length, 4); h.write('WAVEfmt ', 8); h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(r.kanal, 22); h.writeUInt32LE(r.hz, 24); h.writeUInt32LE(2 * r.hz * r.kanal, 28); h.writeUInt16LE(2 * r.kanal, 32); h.writeUInt16LE(16, 34); h.write('data', 36); h.writeUInt32LE(q.length, 40); koy(`Ses/${ad}.wav`, Buffer.concat([h, q])); r.sn = r.dongu; } else koy(`Ses/${a}`, b);
   BIL[ad] = { sn: r.sn, kanal: r.kanal }; }
