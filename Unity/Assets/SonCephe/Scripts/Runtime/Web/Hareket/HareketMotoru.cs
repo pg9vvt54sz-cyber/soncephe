@@ -75,6 +75,15 @@ namespace SonCephe.Web.Hareket
             return g;
         }
 
+        // Yarım metreden dik yükselen arazi duvardır: koşarak ya da zıplayarak içinden tepesine çıkılmaz, boyunca kayılır (kutu ve döşeme Zemin'de zaten bir basamağı aşamaz)
+        void Yamac(Nokta p, double x0, double z0)
+        {
+            double y1 = D.Zemin(p.x, p.z, p.y); if (y1 - p.y <= Basamak) return; const double a = .15;
+            double gx = D.Zemin(p.x + a, p.z, p.y) - D.Zemin(p.x - a, p.z, p.y), gz = D.Zemin(p.x, p.z + a, p.y) - D.Zemin(p.x, p.z - a, p.y), l = HM.Boy(gx, gz); if (l < 1e-6) { p.x = x0; p.z = z0; return; }
+            gx /= l; gz /= l; double q = (p.x - x0) * gx + (p.z - z0) * gz; if (q > 0) { p.x -= gx * q; p.z -= gz * q; double w = vx * gx + vz * gz; if (w > 0) { vx -= gx * w; vz -= gz * w; } if (!yerde && (w = kx * gx + kz * gz) > 0) { kx -= gx * w; kz -= gz * w; } }
+            if (D.Zemin(p.x, p.z, p.y) - p.y > Basamak) { p.x = x0; p.z = z0; }
+        }
+
         void IcAdim(Nokta p, Girdi g, double r, double h)
         {
             double L = HM.Boy(g.x, g.z); bool ileri = L > 1e-3 && g.hiz > 0;
@@ -124,18 +133,21 @@ namespace SonCephe.Web.Hareket
                         }
                     }
                 }
+                if (m > 0 && !HareketHizi.Web) Yamac(p, x0, z0);
                 double hx = p.x, hz = p.z; D.It(p, r, p.y);
                 // engel basamak mı: bir basamak yukarıdan yol açıksa ve gidilen yönde basılacak yüzey varsa geçilir
                 if (yerde && m > 0 && HM.Boy(p.x - hx, p.z - hz) > 1e-4)
                 {
-                    double ux = mx / m, uz = mz / m; bool v = false;
-                    for (int j = 1; j <= 2 && !v; j++) { double c = D.Zemin(hx + ux * r * j * .55, hz + uz * r * j * .55, p.y) - p.y; v = c > .02 && c <= Basamak; }
+                    double ux = mx / m, uz = mz / m, bas = Basamak; bool v = false;
+                    for (int j = 1; j <= 2 && !v; j++) { double c = D.Zemin(hx + ux * r * j * .55, hz + uz * r * j * .55, p.y) - p.y; v = c > .02 && c <= Basamak; if (v && !HareketHizi.Web) bas = c + .02; } // yalnız basılacak yüzey kadar yükselir: yokuşta yarım metrelik kayanın içine girilmez
                     if (v)
                     {
-                        D0.x = hx; D0.y = p.y; D0.z = hz; D.It(D0, r, p.y + Basamak);
+                        D0.x = hx; D0.y = p.y; D0.z = hz; D.It(D0, r, p.y + bas);
                         if (HM.Boy(D0.x - hx, D0.z - hz) < HM.Boy(p.x - hx, p.z - hz) - 1e-4) { p.x = D0.x; p.z = D0.z; }
                     }
                 }
+                // engelin içinde kalan gövde (siperin kıyısından düşme, kutunun kenarına iniş) tek karede metrelerce atılmaz, en çok 9 m/sn ile dışarı kayar
+                if (!HareketHizi.Web) { double bx = p.x - hx, bz = p.z - hz, bl = HM.Boy(bx, bz), en = Math.Max(9 * h, m / parca * 1.6); if (bl > en) { p.x = hx + bx / bl * en; p.z = hz + bz / bl * en; } }
                 // itilme yönündeki hız silinir: duvara sürtünerek gidilir, duvarda hız birikmez
                 double ix = p.x - hx, iz = p.z - hz, il = HM.Boy(ix, iz);
                 if (il > 1e-6)
@@ -150,6 +162,7 @@ namespace SonCephe.Web.Hareket
             if (!yerde)
             {
                 double vy0 = vy; vy = Math.Max(-EnDusus, vy - G * h); p.y += (vy0 + vy) / 2 * h;
+                if (vy > 0 && g0 > p.y && !HareketHizi.Web) p.y = Math.Min(g0, p.y + 9 * h); // yokuş yukarı zıplarken ayak toprağın altında kalmaz
                 if (vy > 0) { double t = D.Tavan(p.x, p.z, p.y); if (p.y > t) { p.y = Math.Max(g0, t); vy = 0; } }
                 double g1 = Math.Max(g0, Yer(p, r));
                 if (vy <= 0 && p.y <= g1)
@@ -160,6 +173,7 @@ namespace SonCephe.Web.Hareket
                 }
             }
             else if (p.y - g0 > Basamak) { yerde = false; vy = 0; kx = vx; kz = vz; } // kenardan çıktı
+            else if (g0 - p.y > Basamak + .15 && !HareketHizi.Web) p.y += Math.Min(g0 - p.y, 7 * h); // siper içindeki yüksek sete itildi: bir karede bir metre zıplamaz, çıkar
             else { gorY += p.y - g0; p.y = g0; }                                     // basamak ve yamaç: yere yapışık
             dik = false; egim = 0;
             if (yerde)

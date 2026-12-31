@@ -88,15 +88,22 @@ namespace SonCephe.Web.Hareket
         double HareketMotoru.IDunya.Zemin(double x, double z, double y) => ZeminSu(x, z, y);
         void HareketMotoru.IDunya.It(Nokta p, double r, double y) { if (yatK > .02) YatIt(p, gvd); else C.Carp(p, r, y, GovdeBoy); }
         double HareketMotoru.IDunya.Tavan(double x, double z, double y) => C.Tavan(x, z, y) - Boy - .1; // sıçrarken gövde uzar
-        void HareketMotoru.IDunya.Son(Nokta p, Nokta once, double dt) { C.Kenar(p, once, dt); if (S.yerde) C.Alti(p, yatK > .02 ? ComelAltC - (ComelAltC - YatAlt) * yatK : ComelAlt - (ComelAlt - ComelAltC) * boyK, once); }
+        void HareketMotoru.IDunya.Son(Nokta p, Nokta once, double dt) { C.Kenar(p, once, dt); double boy = yatK > .02 ? ComelAltC - (ComelAltC - YatAlt) * yatK : ComelAlt - (ComelAlt - ComelAltC) * boyK; if (S.yerde) C.Alti(p, boy, once); else if (!HareketHizi.Web) HavaAlti(p, boy, once); }
+
+        // zıplayan da merdivenin yanından altına giremez: girerse inişte 1–3 m yana atılıyordu. Yalnız geri alma sayılır; uzağa itme burada uygulanmaz
+        void HavaAlti(Nokta p, double boy, Nokta once)
+        {
+            _g.Al(p); C.Alti(_g, boy, once); double ix = _g.x - p.x, iz = _g.z - p.z, l = HM.Boy(ix, iz); if (l < 1e-6 || l > HM.Boy(p.x - once.x, p.z - once.z) + .02) return;
+            p.x = _g.x; p.z = _g.z; ix /= l; iz /= l; double w = S.vx * ix + S.vz * iz, q = S.kx * ix + S.kz * iz; if (w < 0) { S.vx -= ix * w; S.vz -= iz * w; } if (q < 0) { S.kx -= ix * q; S.kz -= iz * q; }
+        }
 
         // yatan gövde: baş, göğüs, kalça ve ayaklar ayrı ayrı engelden çıkarılır; kök toplam itmeyi alır
         double YatIt(Nokta p, double yon)
         {
-            double sx = Math.Sin(yon) * yatK, sz = Math.Cos(yon) * yatK, top = 0;
+            double sx = Math.Sin(yon) * yatK, sz = Math.Cos(yon) * yatK, top = 0, x0 = p.x, z0 = p.z, it = 0;
             for (int t = 0; t < 3; t++)
             {
-                double it = 0;
+                it = 0;
                 for (int i = 0; i < 4; i++)
                 {
                     D1.x = p.x + sx * DaireU[i]; D1.z = p.z + sz * DaireU[i];
@@ -104,8 +111,10 @@ namespace SonCephe.Web.Hareket
                     double x = D1.x, z = D1.z; C.Carp(D1, DaireR[i], D1.y, GovdeBoy);
                     double a = D1.x - x, b = D1.z - z; if (a != 0 || b != 0) { p.x += a; p.z += b; it += HM.Boy(a, b); }
                 }
-                top += it; if (it < 1e-4) return top;
+                top += it; if (it < 1e-4) break;
             }
+            // iki yandan sıkışan gövde sığmıyorsa itmeler birbirini duvarın öbür yanına kadar taşırdı: yalnız kök duvarın dışında tutulur
+            if (!HareketHizi.Web && (it > .02 || HM.Boy(p.x - x0, p.z - z0) > .12)) { p.x = x0; p.z = z0; C.Carp(p, .25, p.y, GovdeBoy); return top + 1; }
             return top;
         }
 
@@ -176,7 +185,7 @@ namespace SonCephe.Web.Hareket
             // gövde gittiği yöne döner; ateşte ve nişanda kameraya bakar. Geri giderken arkasını dönmez; geriye depar yoktur
             double yon = L > .05 ? Math.Atan2(sag, ileri) : 0; geri = Math.Abs(yon) > (geri ? 1.65 : 1.8); if (geri && !yatik) hizli = false; yanG = g.silahli && dik;
             double sap = dik || p.yarali || geri || yatik ? 0 : havada || hzD ? sapK : yon; // havada gövde kalkıştaki yönünü korur
-            double c = durus.com; boyK = comel ? c : 0; double yd = durus.Yerdelik; bool yat = yatik || yd > 0; yatK = yatik ? yd : 0; // kalkarken yer zaten denetlendiği için hemen tam boydur
+            double c = durus.com, yd = durus.Yerdelik; boyK = comel ? yd > 0 && !HareketHizi.Web ? 1 : c : yatik && !HareketHizi.Web ? c : 0; /* çömelikten yatarken ve yerden çömelmeye kalkarken gövde tam boy sayılmaz: merdiven altından atılmaz */ bool yat = yatik || yd > 0; yatK = yatik ? yd : 0; // kalkarken yer zaten denetlendiği için hemen tam boydur
             bool suda = C.Derin(P.x, P.z) > Su && P.y < -Su + .3;
             double hc = (nisan ? ComelNisan : ates ? ComelAtes : hizli ? bos ? ComelHizliBos : ComelHizli : bos ? ComelBos : ComelHiz) * (!geri && !dik ? 1 : 1 - .15 * Math.Min(1, Math.Abs(yon) / 1.571) - .07 * Math.Max(0, Math.Abs(yon) / 1.571 - 1));
             G.hiz = L < .05 ? 0 : k * yavas * (p.yarali ? Yarali : nisan ? Nisan : ates ? Ates : hizli ? bos ? HizliBos : HizliKosu : geri || dik ? bos ? GeriBos : GeriHiz : bos ? KosuBos : Kosu);

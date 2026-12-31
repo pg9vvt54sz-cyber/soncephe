@@ -59,6 +59,7 @@ namespace SonCephe.Web.Hareket
         public double Derin(double x, double z) => derin != null ? derin(x, z) : 0;
         public void Kenar(Nokta p, Nokta once, double dt) { if (kenar != null) kenar(p, once, dt); }
         public void Alti(Nokta p, double boy, Nokta once) { if (alti != null) alti(p, boy, once); }
+        public bool AltiDar(double x, double y, double z, double boy) => false;
 
         /// <summary>
         /// Çevredeki engeller. Eksene paralel kutu çarpıştırıcıları olduğu gibi; dönük kutular ve ağlar 20 cm'lik hücrelerle ölçülür (üst yüz, pencere boşluğu ve lento ayrı ayrı). Yalnız zıplama düğmesine basılınca çağrılır.

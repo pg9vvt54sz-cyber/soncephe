@@ -89,8 +89,12 @@ namespace SonCephe.Web.Oyun
                 int i = _al[n], j = i * 6; var K = C.Kat; if (!Yasak(i, p.x, p.y, p.z, boy)) continue;
                 if (o != null && !Yasak(i, o.x, p.y, o.z, boy)) { if (!Yasak(i, o.x, p.y, p.z, boy)) p.x = o.x; else if (!Yasak(i, p.x, p.y, o.z, boy)) p.z = o.z; else { p.x = o.x; p.z = o.z; } continue; }
                 bool X = (C.Eksen[i] & 3) == 1; double a = K[X ? j + 2 : j] - .06, b = K[X ? j + 3 : j + 1] + .06, v = X ? p.z : p.x, x = p.x, z = p.z; if (Math.Abs(b - v) < Math.Abs(a - v)) { double w = a; a = b; b = w; }
-                for (int t = 0; t < 2; t++) { double h = t == 0 ? a : b; _q.x = X ? x : h; _q.y = p.y; _q.z = X ? h : z; Carp(_q, .3, p.y, 0); if (Math.Abs((X ? _q.z : _q.x) - h) < .35 && !Yasak(i, _q.x, p.y, _q.z, boy)) { p.x = _q.x; p.z = _q.z; break; } }
+                for (int t = 0; t < 2; t++) { double h = t == 0 ? a : b; _q.x = X ? x : h; _q.y = p.y; _q.z = X ? h : z; Carp(_q, .3, p.y, 0); if (Math.Abs((X ? _q.z : _q.x) - h) < .35 && !Yasak(i, _q.x, p.y, _q.z, boy)) { double ix = _q.x - p.x, iz = _q.z - p.z, l = Math.Sqrt(ix * ix + iz * iz), k = o != null && l > .05 ? .05 / l : 1; p.x += ix * k; p.z += iz * k; break; } } // yürürken bir adımda en çok 5 cm: gövde metrelerce yana atılmaz
             }
+        }
+        public bool AltiDar(double x, double y, double z, double boy)
+        {
+            if (Bek(z)) return bekleme != null && bekleme.AltiDar(x, y, z, boy); _f.Clear(); C.KatlariAl(x, z, x, z, _f); foreach (int i in _f) if ((C.Eksen[i] & 3) != 0 && Yasak(i, x, y, z, boy)) return true; return false;
         }
         public void Kutular(double x, double z, double r, List<HareketKutu> L)
         {

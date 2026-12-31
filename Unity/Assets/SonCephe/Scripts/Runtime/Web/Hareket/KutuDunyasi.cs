@@ -83,6 +83,7 @@ namespace SonCephe.Web.Hareket
         public double Derin(double x, double z) => derin != null ? derin(x, z) : 0;
         public void Kenar(Nokta p, Nokta once, double dt) { if (kenar != null) kenar(p, once, dt); }
         public void Alti(Nokta p, double boy, Nokta once) { if (alti != null) alti(p, boy, once); }
+        public bool AltiDar(double x, double y, double z, double boy) => false;
         public void Kutular(double x, double z, double r, List<HareketKutu> L)
         {
             Yakin(x, z, r); for (int i = 0; i < _y.Count; i++) L.Add(_hep[_y[i]]);

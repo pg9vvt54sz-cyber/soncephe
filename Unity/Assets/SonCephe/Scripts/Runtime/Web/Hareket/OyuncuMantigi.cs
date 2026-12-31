@@ -63,7 +63,7 @@ namespace SonCephe.Web.Hareket
         public void Sifirla(double x, double y, double z, double yaw)
         {
             p.pos.x = x; p.pos.y = y; p.pos.z = z; p.yaw = yaw; p.durus = 0; p.hiz = p.vy = p.legYaw = 0; p.suda = false; p.yerde = true; p.kosu = false;
-            hal = HareketHali.Yer; parasut = false; merdiven.Birak(); yuzme.Birak(p); yuzme.dalis.Sifirla(p); yuruyus.S.Tasindi(p.pos); yuruyus.tir = null; yuruyus.durus.Sifirla(); egil = 0; egilS = 0; egilKilit = false; _merT = 0;
+            _kurT = _sikT = 0; hal = HareketHali.Yer; parasut = false; merdiven.Birak(); yuzme.Birak(p); yuzme.dalis.Sifirla(p); yuruyus.S.Tasindi(p.pos); yuruyus.tir = null; yuruyus.durus.Sifirla(); egil = 0; egilS = 0; egilKilit = false; _merT = 0;
         }
 
         /// <summary>Uçaktan ya da araçtan atlama.</summary>
@@ -79,6 +79,7 @@ namespace SonCephe.Web.Hareket
             double r = p.radius - .03, u = p.pos.y + Boy98[s]; _k.Clear(); C.Kutular(p.pos.x, p.pos.z, .3, _k);
             for (int i = 0; i < _k.Count; i++) { var b = _k[i]; if (!b.isin && b.Asili && b.y0 > p.pos.y + .3 && b.y0 < u && b.h > p.pos.y + .4 && p.pos.x > b.x0 - r && p.pos.x < b.x1 + r && p.pos.z > b.z0 - r && p.pos.z < b.z1 + r) return false; }
             if (C.Tavan(p.pos.x, p.pos.z, p.pos.y) < u) return false;
+            if (C.AltiDar(p.pos.x, p.pos.y, p.pos.z, p.durus == 2 && s != 0 ? 1.36 : 1.78)) return false;
             _q.Al(p.pos); C.Alti(_q, p.durus == 2 && s != 0 ? 1.36 : 1.78, p.pos); return HM.Boy(_q.x - p.pos.x, _q.z - p.pos.z) <= .01;
         }
 
@@ -101,13 +102,44 @@ namespace SonCephe.Web.Hareket
             if (hal == HareketHali.Merdiven) { merdiven.Zipla(); return; }
             if (hal == HareketHali.Hava) { KanatAc(); return; }
             if (p.suda) { if (p.dalD < .3 && yuruyus.Tirman(p)) { yuzme.Birak(p); p.suda = false; } else yuzme.dalis.Yukari(); return; }
-            if (p.yarali) return;
+            if (p.yarali || _kurT > 0) return;
+            if (_sikT > .8 && yuruyus.tir == null && Kurtul()) return;
             if (p.durus == 0 && yuruyus.S.yerde && merdiven.liste.Count > 0)
             {   // siper merdiveninin önünde zıpla: kendiliğinden çıkar
                 var m = merdiven.Bul(p.pos, -Math.Sin(p.yaw), -Math.Cos(p.yaw), out bool u); if (m != null && m.ahsap && !u) { Tutun(m, false); merdiven.oto = true; return; }
             }
             int s0 = p.durus; if (s0 != 0) DurusYap(0);
             if (p.durus == 0 && s0 != 2) yuruyus.Zipla(p, s0 == 1);
+        }
+
+        // ---- sıkışma: iki kayanın ya da kutunun arasına düşen oyuncu joystiği iter ama kıpırdayamazsa zıplama düğmesi onu en yakın boş yere çıkarır. Önünde yalnız duvar olan oyuncuya dokunmaz: hiçbir yöne yol yoksa çalışır
+        double _sikT, _kurT, _kurS; readonly Nokta _sikY = new Nokta(), _kurA = new Nokta(), _kurB = new Nokta();
+        void Sikisma(double dt, double L)
+        {
+            if (L < .3 || hal != HareketHali.Yer || p.suda || HM.Boy(p.pos.x - _sikY.x, p.pos.z - _sikY.z) > .3) { _sikY.Al(p.pos); _sikT = 0; return; }
+            _sikT += dt;
+        }
+        bool Sigar(double x, double y, double z, double r)
+        {
+            _q.x = x; _q.y = y; _q.z = z; C.Carp(_q, r, y, 0); if (Math.Abs(_q.x - x) + Math.Abs(_q.z - z) > .02) return false; // iki kutunun itmesi birbirini götürebilir: ayrıca tek tek bakılır
+            _k.Clear(); C.Kutular(x, z, r, _k); for (int i = 0; i < _k.Count; i++) { var b = _k[i]; if (b.isin || y > b.h - .3 || b.Asili && y + 1.6 < b.y0) continue; double dx = x - HM.Kis(x, b.x0, b.x1), dz = z - HM.Kis(z, b.z0, b.z1); if (dx * dx + dz * dz < (r - .02) * (r - .02)) return false; }
+            return true;
+        }
+        bool Kurtul()
+        {
+            var P = p.pos; if (!yuruyus.S.dik) for (int i = 0; i < 8; i++) { double a = i * HM.PI / 4, x = P.x + Math.Sin(a) * .45, z = P.z + Math.Cos(a) * .45, g = C.Zemin(x, z, P.y); if (Math.Abs(g - P.y) <= .45 && Sigar(x, Math.Max(g, P.y), z, p.radius)) return false; }
+            for (double u = .5; u < 3.1; u += .2) for (double k = 0; k < 2.7; k += .5) for (int i = 0; i < 16; i++)
+            {
+                double a = p.yaw + HM.PI + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * HM.PI / 8, x = P.x + Math.Sin(a) * u, z = P.z + Math.Cos(a) * u, g = C.Zemin(x, z, P.y + k); if (g > P.y + 2.7 || g < P.y - 3 || C.Derin(x, z) > 1.1 || !Sigar(x, g, z, p.radius) || C.Tavan(x, z, g) < g + 1.75 || C.AltiDar(x, g, z, 1.78) || Math.Abs(C.Zemin(x + .15, z, g) - C.Zemin(x - .15, z, g)) > .32 || Math.Abs(C.Zemin(x, z + .15, g) - C.Zemin(x, z - .15, g)) > .32) continue;
+                double ust = Math.Max(g, P.y) + .32; if (C.Tavan(P.x, P.z, P.y) < ust + 1.6) continue; bool yol = true; for (double t = .1; t < 1 && yol; t += .1) yol = Sigar(P.x + (x - P.x) * t, ust, P.z + (z - P.z) * t, .16); if (!yol) continue;
+                _kurA.Al(P); _kurB.x = x; _kurB.y = g; _kurB.z = z; _kurT = _kurS = .35 + .16 * Math.Abs(g - P.y) + .06 * u; _sikT = 0; p.durus = 0; p.Birak(); O.Ses("tirman", .5); return true;
+            }
+            return false;
+        }
+        void KurtulKare(double dt)
+        {
+            _kurT = Math.Max(0, _kurT - dt); double t = 1 - _kurT / _kurS, y = HM.Yum(0, .6, t), h = HM.Yum(.25, 1, t); double ust = Math.Max(_kurA.y, _kurB.y) + .12; var P = p.pos;
+            P.x = _kurA.x + (_kurB.x - _kurA.x) * h; P.z = _kurA.z + (_kurB.z - _kurA.z) * h; P.y = t < .7 ? _kurA.y + (ust - _kurA.y) * y : ust + (_kurB.y - ust) * HM.Yum(.7, 1, t); p.hiz = 0; p.yerde = true; p.vy = 0; if (_kurT <= 0) { P.Al(_kurB); yuruyus.S.Tasindi(P); _sikY.Al(P); }
         }
 
         void Tutun(Merdiven m, bool ustten) { merdiven.Basla(m, ustten, p.pos, yuruyus.S.BakVar ? yuruyus.S.bak : p.yaw + HM.PI); hal = HareketHali.Merdiven; p.hiz = 0; p.kosu = false; p.Birak(); }
@@ -138,6 +170,8 @@ namespace SonCephe.Web.Hareket
             _sayac = simdi; double mx = g.kilitli ? 0 : g.tusX + g.cubukX, my = g.kilitli ? 0 : g.tusY + g.cubukY, L = HM.Boy(mx, my); if (L > 1) { mx /= L; my /= L; }
             if (hal == HareketHali.Hava) { HavaKare(dt, simdi, mx, my); return; }
             if (hal == HareketHali.Merdiven) { MerdivenKare(dt, simdi, my, L, g.depar); return; }
+            if (_kurT > 0) { KurtulKare(dt); return; }
+            Sikisma(dt, L);
             double si = Math.Sin(p.yaw), co = Math.Cos(p.yaw);
             if (L > .12 && merdiven.liste.Count > 0 && p.durus == 0 && !p.yarali && !p.suda && !(my < -.5 && g.nisan) && simdi > _merT && yuruyus.tir == null && yuruyus.S.yerde)
             {   // merdivene yürüyünce tutunur

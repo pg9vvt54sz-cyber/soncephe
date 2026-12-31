@@ -56,6 +56,8 @@ namespace SonCephe.Web.Hareket
         void Kenar(Nokta p, Nokta once, double dt);
         /// <summary>Merdiven altı: gövde boyundan alçak yere girilmez.</summary>
         void Alti(Nokta p, double boy, Nokta once);
+        /// <summary>Orada boy yüksekliğindeki gövde merdivenin altına sığmıyor mu (ayağa kalkma denetimi).</summary>
+        bool AltiDar(double x, double y, double z, double boy);
         /// <summary>Çevredeki kutuları listeye ekler (engel ölçümü; liste temizlenmiş gelir).</summary>
         void Kutular(double x, double z, double r, List<HareketKutu> L);
     }
