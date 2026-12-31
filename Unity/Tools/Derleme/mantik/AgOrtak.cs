@@ -125,7 +125,12 @@ sealed class Oyuncu
     /// <summary>Sınama düzeni: kuklayı doğrudan bir yere koyar (web ekseni). İstemci yerini 'duz' ile öğrenir.</summary>
     public async Task Koy(double x, double z, double? y = null)
     {
-        int d = Duz; var o = await Denetim.Mac("koy", C.Mac.Baslangic.MacNo, $"\"gid\":\"{Gid}\",\"x\":{Denetim.S(x)},\"z\":{Denetim.S(z)}" + (y.HasValue ? ",\"y\":" + Denetim.S(y.Value) : "")); await T.Bekle(() => Duz > d, 3000); Yer = Denetim.U(o); await T.Uyu(120);
+        // yoldaki eski konum paketi sunucuda oyuncuyu geri çekebilir: yerinde durduğu görülene kadar yeniden konur
+        for (int i = 0; i < 4; i++)
+        {
+            int d = Duz; var o = await Denetim.Mac("koy", C.Mac.Baslangic.MacNo, $"\"gid\":\"{Gid}\",\"x\":{Denetim.S(x)},\"z\":{Denetim.S(z)}" + (y.HasValue ? ",\"y\":" + Denetim.S(y.Value) : "")); await T.Bekle(() => Duz > d, 3000); Yer = Denetim.U(o); await T.Uyu(120);
+            var s = await Sunucuda(); if ((Denetim.U(s) - Yer).magnitude < 1.5f) return; await T.Uyu(150);
+        }
     }
     public Task<JsonDeger> Ayar(string ek) => Denetim.Mac("ayar", C.Mac.Baslangic.MacNo, $"\"gid\":\"{Gid}\"," + ek);
     public Task<JsonDeger> Sunucuda() => Denetim.Mac("kisi", C.Mac.Baslangic.MacNo, $"\"gid\":\"{Gid}\"");
