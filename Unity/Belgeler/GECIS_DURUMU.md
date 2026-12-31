@@ -148,3 +148,6 @@ Kullanıcı bildirdi: Karayel'de adam karşıda ama görünmüyor, ateş edince 
 
 ## 31.12.2026: silah sesleri, örnek kayıtlara göre (oyuna yazıldı, pakette değil, telefonda dinlenmedi)
 Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi olduğundan kayıtlar depoya ve oyuna konmaz. `Tools/Aktarim/ses_olc.py` kayıtların bant güçlerini ve sönüşünü ölçer (`ses_hedef.json`, ses içermez), `ses_silah.py` kendi CC0 kayıtlarımızı bu ölçülere oturtur (ortalama uzaklık 5,0-9,9 dB'den 1,1-4,1 dB'ye indi; kulakla denetlenmedi). Kullanıcı onayladı; `python3 Unity/Tools/Aktarim/ses_silah.py` (numpy, scipy, ffmpeg) çalıştırıldı: 11 silahın 30 atış sesi ve `uzak_m416`, `uzak_akm` yenilendi. iOS #2 ve Android #2 bu sesleri içermez.
+
+## 31.12.2026: iOS #3 ve Android #3
+`son-cephe-ios` #3 ve `sc-android-apk` #3 başarılı (commit `625ec9cb`): Karayel düzeltmesi, zıplarken baş ve 11 silahın yeni sesi içinde; güncelleme listesi iki pakette de var (derleme günlüğünden). IPA 582.582.472 bayt, imzasız. GitHub'a taşındı (7 gün durur). Telefonda denenmedi.
