@@ -44,13 +44,16 @@ def poz(govde, silah, t):
     for i, b in enumerate(KL):
         u = W[b['ust']] if b['ust'] >= 0 else np.array([0, 0, 0, 1.]); n = AAD.get(b['ad']); w = qm(u, b['q']) if n is None else qm(qm(G[n], qi(AG[n])), KG[i]); w = w / np.linalg.norm(w); W.append(w); r.append(qm(qi(u), w).tolist())
     h = a.get(('Hips', 'translation'), np.array(ALI[0]['p'])); d = (h - np.array(ALI[0]['p'])) * (KL[0]['p'][1] / ALI[0]['p'][1]); return r, (np.array(KL[0]['p']) + d).tolist()
-TUR = json.load(open(ART + '/Veri/silahlar.json'))['silahlar'][SIL]['tur']; S = 'silah_' + TUR; kare = []
+TUR = json.load(open(ART + '/Veri/silahlar.json'))['silahlar'][SIL]['tur']; S = 'silah_' + TUR; kare = []; ZIP = 0 if 'basham' in sys.argv else 1 # basham: baş düzeltmesi kapalı (eski hâl)
 def ekle(ad, govde, silah, t, tekrar=1, **k): q, h = poz(govde, silah and (S, silah), t); [kare.append(dict(k, ad=ad, q=q, hip=h, evre=t)) for _ in range(tekrar)]
 if 'lobi' in sys.argv: ekle('lobi', ('ali', 'Bekle'), None, 0)
 elif 'zip' in sys.argv: # silahla zıplama: çöküş, uçuş, iniş (tutus_ciz.py zip)
     for ad, u in (('Dur_K', (.6,)), ('Dur_U', (.05, .35, .6, .9)), ('In_Normal', (.15, .4))):
-        for t in u: ekle(f'zip_{ad[:3]}{ad[-1]}{int(t * 100)}', ('zip', ad), 'Bekle', t, 20, hava=1 if ad != 'In_Normal' else .6)
-    for t in (.2, .5, .8): ekle(f'zipkos{int(t * 100)}', ('zip', 'Kos_S_U'), 'Kos', t, 20, hava=1, hiz=5)
+        for t in u: ekle(f'zip_{ad[:3]}{ad[-1]}{int(t * 100)}', ('zip', ad), 'Bekle', t, 20, hava=1 if ad != 'In_Normal' else .6, zip=ZIP)
+    for t in (.2, .5, .8): ekle(f'zipkos{int(t * 100)}', ('zip', 'Kos_S_U'), 'Kos', t, 20, hava=1, hiz=5, zip=ZIP)
+elif 'ziphepsi' in sys.argv: # bütün zıplama, uçuş ve iniş klipleri: baş nereye bakıyor (bas_olc.py)
+    for ad in sorted(x['name'] for x in Glb(f'{ART}/Klip/zip.glb').j['animations']):
+        for t in (.1, .3, .5, .7, .9): ekle(f'{ad}_{int(t * 100)}', ('zip', ad), 'Kos' if 'Kos' in ad or 'Depar' in ad else 'Yuru' if 'Yuru' in ad else 'Bekle', t, 12, hava=.6 if ad.startswith('In') else 1, zip=ZIP, hiz=6.3 if 'Depar' in ad else 4.2 if 'Kos' in ad else 1.6 if 'Yuru' in ad else 0)
 else:
     ekle('bekle', ('ali', 'Bekle'), 'Bekle', .3, 30)
     for i in range(24): ekle(f'yuru{i:02}', ('ali', 'Yuru_I'), 'Yuru', i / 24, hiz=1.6, dt=.045)
