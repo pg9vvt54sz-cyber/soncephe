@@ -78,7 +78,12 @@ namespace SonCephe.Web.Harita
             if (!_hazir || _bitti) return; _k.Kare(); var p = Bakis(); double x = -p.x, y = p.y, z = p.z; var a = _d.Carpisma.Arazi;
             if ((_t -= Time.unscaledDeltaTime) <= 0) { _t = .3f; Planla(p, x, y, z, a); }
             if (_tunel != null) { var f = _kam != null ? _kam.transform.forward : Vector3.forward; double l = Math.Max(1e-6, Math.Sqrt(f.x * f.x + f.z * f.z)); _tunel.Kare(x, y, z, -f.x / l, f.z / l); bool g = !_tunel.Kapali; if (_disKok.activeSelf != g) { _disKok.SetActive(g); _siperKok.SetActive(g); } _d.Isik.TunelKoyu = (float)_tunel.Losluk(x, y - .2, z); }
-            if (_kam == null) return; bool k = _suz.Yenile(_kam); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_ot != null) _ot.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz);
+            if (_kam == null) return; bool k = _suz.Yenile(_kam); GolgeSinir(); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_ot != null) _ot.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz);
+        }
+        // Güneş ve gölge mesafesi yavaş değişir; seçim en geç bir sonraki planlamada (0,3 sn) yenilenir
+        void GolgeSinir()
+        {
+            var g = _d.Isik.Gunes; bool tek = g != null && g.type == LightType.Directional && !_kam.orthographic; _suz.Golge(tek ? Performance.UrpAccess.ShadowDistance : -1f, tek ? g.transform.forward : Vector3.zero, _kam.fieldOfView * .5f, _kam.aspect);
         }
         void Planla(Vector3 p, double x, double y, double z, AraziVeri a)
         {

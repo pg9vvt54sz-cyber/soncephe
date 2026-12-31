@@ -21,7 +21,7 @@ namespace SonCephe.Web.Harita
         // su
         Mesh _suAg; Material _suM; GameObject _su; Texture2D _derin; readonly Vector4[] _iz = new Vector4[Iz]; int _izSira; bool _izVar; float _olcek = 1; bool _altta;
         // çimen (0) ve yakın bitkiler (1–4)
-        readonly Mesh[] _ag = new Mesh[5]; readonly Material[] _bm = new Material[5]; readonly OrnekListesi[] _l = new OrnekListesi[5]; readonly Matrix4x4[][] _x = new Matrix4x4[5][]; readonly Vector4[][] _r = new Vector4[5][]; readonly int[] _n = new int[5]; static readonly int[] EnCok = { 9000, 1500, 2200, 260, 420 };
+        readonly Mesh[] _ag = new Mesh[5]; readonly Material[] _bm = new Material[5]; readonly OrnekListesi[] _l = new OrnekListesi[5]; readonly OrnekSecimi[] _s = new OrnekSecimi[5]; static readonly int[] EnCok = { 9000, 1500, 2200, 260, 420 };
         byte[] _cm, _ot; int[] _ob; int _cb, _cn, _ot0, _otn; readonly Dictionary<int, float[]> _kare = new Dictionary<int, float[]>(256); readonly List<double> _t = new List<double>(2048); double _bx = 1e9, _bz; float _bq; bool _eksik, _yeni, _bitkiVar;
 
         internal AdaAkisi(HaritaDunyasi d, Transform kok, HaritaMalzemeleri m) { _d = d; _a = d.Carpisma.Arazi; _kok = kok; _m = m; _katman = kok.gameObject.layer; for (int i = 0; i < Iz; i++) _iz[i] = new Vector4(0, 0, 9, 0); }
@@ -33,7 +33,7 @@ namespace SonCephe.Web.Harita
             var v = await Task.Run(() => { var b = new byte[Derin * Derin]; double k = a.W / Derin; Parallel.For(0, Derin, j => { for (int i = 0; i < Derin; i++) { double h = -a.Al((i + .5) * k - a.Y, (j + .5) * k - a.Y); b[j * Derin + i] = h <= -1 ? (byte)0 : (byte)Math.Min(255, Math.Round(Math.Sqrt((h + 1) / 15) * 255)); } }); return b; }); if (_bitti) return;
             _derin = new Texture2D(Derin, Derin, TextureFormat.R8, false, true) { name = "su derinliği", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave }; _derin.LoadRawTextureData(v); _derin.Apply(false, true); SuKur();
             const string ad = "Veri/harita_ada_bitki"; var t = await Icerik.Al<TextAsset>(ad); if (t == null || _bitti) return; var bt = t.bytes; Icerik.Birak<TextAsset>(ad); HaritaPaketi p = null; var ap = await Task.Run(() => { p = new HaritaPaketi(bt); _cm = p.U1("cm"); _ot = p.U1("ot"); _ob = p.I4("ob"); return new AgPaketi(p); }); if (_bitti) return;
-            _cb = (int)p.S("cb"); _cn = (int)p.S("cn"); _ot0 = (int)p.S("ot0"); _otn = (int)p.S("otn"); for (int i = 0; i < 5; i++) { _ag[i] = ap.Al(i == 0 ? "cimen" : "ot" + (i - 1)); _bm[i] = _m.Al(i == 0 ? "cimen" : "ada_ot"); _l[i] = new OrnekListesi(_ag[i], _bm[i], EnCok[i]); _x[i] = new Matrix4x4[EnCok[i]]; _r[i] = new Vector4[EnCok[i]]; } _bitkiVar = true; _hazir = true;
+            _cb = (int)p.S("cb"); _cn = (int)p.S("cn"); _ot0 = (int)p.S("ot0"); _otn = (int)p.S("otn"); for (int i = 0; i < 5; i++) { _ag[i] = ap.Al(i == 0 ? "cimen" : "ot" + (i - 1)); _bm[i] = _m.Al(i == 0 ? "cimen" : "ada_ot"); _l[i] = new OrnekListesi(_ag[i], _bm[i], EnCok[i]); _s[i] = new OrnekSecimi(EnCok[i]); } _bitkiVar = true; _hazir = true;
         }
 
         void SuKur()
@@ -65,20 +65,20 @@ namespace SonCephe.Web.Harita
         {
             _t.Clear(); CimenUretici.Uret(i, j, _cb, _cn, _cm, _t); int n = _t.Count / 5; var o = new float[n * 7]; for (int k = 0; k < n; k++) { double x = _t[k * 5], z = _t[k * 5 + 1], v = WebSayi.Kar(x * 9, z * 9, 3); int t = (int)_t[k * 5 + 4]; int c = k * 7; o[c] = (float)x; o[c + 1] = (float)_a.Al(x, z) - .03f; o[c + 2] = (float)z; o[c + 3] = (float)_t[k * 5 + 2]; o[c + 4] = (float)_t[k * 5 + 3]; o[c + 5] = t == 2 ? 0 : t == 3 ? 1 : v < .46 ? 2 : v < .8 ? 3 : 4; o[c + 6] = (float)(1.05 + v * .3); } return o;
         }
-        void Koy(int k, float x, float y, float z, float yaw, float s, Vector4 renk) { int i = _n[k]; if (i >= EnCok[k]) return; _n[k]++; _x[k][i] = Matrix4x4.TRS(new Vector3(-x, y, z), Quaternion.Euler(0, -yaw * Mathf.Rad2Deg, 0), new Vector3(s, s, s)); _r[k][i] = renk; }
+        void Koy(int k, float x, float y, float z, float yaw, float s, Vector4 renk) { var l = _s[k]; if (l.N >= l.EnCok) return; l.Ekle(Matrix4x4.TRS(new Vector3(-x, y, z), Quaternion.Euler(0, -yaw * Mathf.Rad2Deg, 0), new Vector3(s, s, s)), renk, new Vector4(-x, y + .3f, z, .9f)); }
         void Bitki(double x, double z, float hava, float q)
         {
-            if (!_bitkiVar) return; q = Mathf.Clamp(q, .7f, 1.6f); if (hava > 25) { if (_n[0] + _n[1] + _n[2] > 0) { for (int k = 0; k < 5; k++) _n[k] = 0; _yeni = true; } _bx = 1e9; _eksik = false; return; }
-            if (Math.Abs(x - _bx) + Math.Abs(z - _bz) < 5 && q == _bq && !_eksik) return; _bx = x; _bz = z; _bq = q; _eksik = false; _yeni = true; for (int k = 0; k < 5; k++) _n[k] = 0; const int B = CimenUretici.Boy; double r = CimenR * q; int hak = 14;
+            if (!_bitkiVar) return; q = Mathf.Clamp(q, .7f, 1.6f); if (hava > 25) { if (_s[0].N + _s[1].N + _s[2].N > 0) { for (int k = 0; k < 5; k++) _s[k].Sifirla(); _yeni = true; } _bx = 1e9; _eksik = false; return; }
+            if (Math.Abs(x - _bx) + Math.Abs(z - _bz) < 5 && q == _bq && !_eksik) return; _bx = x; _bz = z; _bq = q; _eksik = false; _yeni = true; for (int k = 0; k < 5; k++) _s[k].Sifirla(); const int B = CimenUretici.Boy; double r = CimenR * q; int hak = 14;
             for (int j = (int)Math.Floor((z - r) / B); j <= (int)Math.Floor((z + r) / B); j++) for (int i = (int)Math.Floor((x - r) / B); i <= (int)Math.Floor((x + r) / B); i++)
-                { double dx = (i + .5) * B - x, dz = (j + .5) * B - z; if (dx * dx + dz * dz > r * r) continue; int k = (j + 4096) * 8192 + i + 4096; if (!_kare.TryGetValue(k, out var L)) { if (hak-- <= 0) { _eksik = true; continue; } if (_kare.Count > 300) _kare.Clear(); _kare[k] = L = CimenKare(i, j); } for (int c = 0; c < L.Length; c += 7) { var w = Renkler[(int)L[c + 5]] * L[c + 6]; w.w = 1; Koy(0, L[c], L[c + 1], L[c + 2], L[c + 3], L[c + 4], w); } }
+                { double dx = (i + .5) * B - x, dz = (j + .5) * B - z; if (dx * dx + dz * dz > r * r) continue; int k = (j + 4096) * 8192 + i + 4096; if (!_kare.TryGetValue(k, out var L)) { if (hak-- <= 0) { _eksik = true; continue; } if (_kare.Count > 300) _kare.Clear(); _kare[k] = L = CimenKare(i, j); } for (int c = 0; c < L.Length; c += 7) { var w = Renkler[(int)L[c + 5]] * L[c + 6]; w.w = 1; Koy(0, L[c], L[c + 1], L[c + 2], L[c + 3], L[c + 4], w); } _s[0].HucreBitti(); }
             r = OtR * q; for (int j = Math.Max(_ot0, (int)Math.Floor((z - r) / 16)); j <= Math.Min(_ot0 + _otn - 1, (int)Math.Floor((z + r) / 16)); j++) for (int i = Math.Max(_ot0, (int)Math.Floor((x - r) / 16)); i <= Math.Min(_ot0 + _otn - 1, (int)Math.Floor((x + r) / 16)); i++)
-                { double dx = (i + .5) * 16 - x, dz = (j + .5) * 16 - z; if (dx * dx + dz * dz > (r + 6) * (r + 6)) continue; int h = (j - _ot0) * _otn + i - _ot0; for (int k = _ob[h] * 4; k < _ob[h + 1] * 4; k += 4) { float px = (i + _ot[k] / 255f) * 16, pz = (j + _ot[k + 1] / 255f) * 16; Koy(1 + (_ot[k + 3] >> 6), px, (float)_a.Al(px, pz) - .03f, pz, _ot[k + 2] / 255f * 6.2832f, (_ot[k + 3] & 63) / 60f + .3f, Vector4.one); } }
+                { double dx = (i + .5) * 16 - x, dz = (j + .5) * 16 - z; if (dx * dx + dz * dz > (r + 6) * (r + 6)) continue; int h = (j - _ot0) * _otn + i - _ot0; for (int k = _ob[h] * 4; k < _ob[h + 1] * 4; k += 4) { float px = (i + _ot[k] / 255f) * 16, pz = (j + _ot[k + 1] / 255f) * 16; Koy(1 + (_ot[k + 3] >> 6), px, (float)_a.Al(px, pz) - .03f, pz, _ot[k + 2] / 255f * 6.2832f, (_ot[k + 3] & 63) / 60f + .3f, Vector4.one); } for (int k = 1; k < 5; k++) _s[k].HucreBitti(); }
         }
 
         internal void Ciz(KameraSuzgeci f, bool kamera)
         {
-            for (int i = 0; i < _acik.Count; i++) _acik[i].N.Ciz(f, kamera); if (_bitkiVar) for (int k = 0; k < 5; k++) { if (kamera || _yeni) { _l[k].Sifirla(); for (int i = 0; i < _n[k]; i++) { ref var m = ref _x[k][i]; if (f.Kure(m.m03, m.m13 + .3f, m.m23, .9f) != 0) _l[k].Ekle(m, _r[k][i]); } } _l[k].Ciz(f.Sinir, _katman, _ag[k], _bm[k], ShadowCastingMode.Off, k == 0); } _yeni = false;
+            for (int i = 0; i < _acik.Count; i++) _acik[i].N.Ciz(f, kamera); if (_bitkiVar) for (int k = 0; k < 5; k++) { if (kamera || _yeni) _s[k].Sec(f, _l[k]); _l[k].Ciz(f.Sinir, _katman, _ag[k], _bm[k], ShadowCastingMode.Off, k == 0); } _yeni = false;
             if (!_izVar || !GorunurlukKapisi.Acik("su")) return; bool var_ = false; for (int i = 0; i < Iz; i++) if (_iz[i].z < 3) { _iz[i].z += Time.deltaTime; var_ = true; } _izVar = var_; Shader.SetGlobalVectorArray(IzNo, _iz); Shader.SetGlobalFloat(IzN, var_ ? 1 : 0);
         }
 

@@ -167,3 +167,21 @@ Bölüm 1'deki 8–18 arası maddelerin hepsi düzeltildi. Son taramada `Update/
 - **Isıtma (`GolgelendiriciIsitma`):** Vulkan/Metal'de telefonda görülen çizim durumları saklanıp sonraki açılışta önceden kurulur; varyant listesi içerik paketinde gelir; `Isit(...)` yeni modelleri yükleme ekranında bir kez çizer.
 - **Ölçüm (`OlcumKaydi`):** maçta dakika dakika ortalama, %1 düşük, takılma, ısı, bellek. Dosya `performans/olcum_*.txt`; Ayarlar › Görüntü'den kopyalanır. Isınma için en az 20 dakikalık bir maç gerekir.
 - **Sınama:** `python3 Tools/Derleme/mantik_calistir.py Tools/Derleme/mantik/PerformansTesti.cs $PWD/Tools/Derleme/mantik/performans_web.json`
+
+## 11. Harita çiziminde boşa giden iş (31.12.2026, `claude/gifted-keller-gatrln` dalı)
+
+**Cihazda ölçülmedi.** Kalite ayarı, uzaklık, model ve gölge çözünürlüğü değişmedi; yalnız ekranda karşılığı olmayan iş kaldırıldı.
+
+- **Gölge haritası (`KameraSuzgeci.GolgeDuser`, `NesneAkisi`):** örneklemeli çizimin sınırı bütün görüş alanı olduğundan Unity gölge haritasında eleme yapamıyordu. Çanakkale harabeleri 700 m'ye kadar gölge haritasına çiziliyordu; gölge ise en çok 30–130 m'de görünür. Artık gölgesi görünen bir yere düşmeyen kopya yalnız ekrana çizilir. Gerçek harita verisiyle 400 kamera yerinin ortalaması (bin üçgen, gölge kademeleriyle):
+
+| Düzey | Gölge | Önce | Sonra |
+|---|---|---|---|
+| 1 Akıcı | 30 m | 43 | 10 |
+| 2 Dengeli | 45 m | 61 | 15 |
+| 3 HD | 70 m | 164 | 51 |
+| 4 HDR | 100 m | 184 | 77 |
+| 5 Ultra HD | 130 m | 451 | 243 |
+
+- **Örnek listeleri (`OrnekListesi`):** tek kopyalık liste bile 511 kopyalık dizi ayırıyor, kamera her kıpırdadığında hepsini gönderiyordu. Dizi artık kopya sayısı kadar.
+- **Çimen, ot, çalı (`OrnekSecimi`):** eleme önce hücreye bakar. Seçilen kopyalar ve sıraları aynıdır.
+- **Sınama:** `python3 Tools/Derleme/mantik_calistir.py Tools/Derleme/mantik/SecimTesti.cs $H/KameraSuzgeci.cs $H/OrnekSecimi.cs $PWD/Assets/SonCephe/Art/Web/Veri` (`H=Assets/SonCephe/Scripts/Runtime/Web/Harita`). 2.400 kamerada seçim farkı 0; gölgesi görünen 335.470 nesneden yanlış elenen 0.

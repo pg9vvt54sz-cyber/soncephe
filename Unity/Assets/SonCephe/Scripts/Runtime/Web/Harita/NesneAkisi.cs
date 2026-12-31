@@ -14,7 +14,7 @@ namespace SonCephe.Web.Harita
     /// </summary>
     internal sealed class NesneAkisi
     {
-        sealed class Kademe { internal float D0, D1; internal bool Golge, YalnizGolge; internal int[] AgNo; internal Mesh[] Ag; internal Material[] M; internal int[] Sec = Array.Empty<int>(); internal int N; internal readonly List<int> Kos = new List<int>(); internal OrnekListesi L; }
+        sealed class Kademe { internal float D0, D1; internal bool Golge, YalnizGolge; internal int[] AgNo; internal Mesh[] Ag; internal Material[] M; internal int[] Sec = Array.Empty<int>(); internal int N; internal readonly List<int> Kos = new List<int>(); internal OrnekListesi L, U; }
         sealed class Grup { internal string Ad; internal int Olc, N0, N, H0, Hn; internal float Yari, Hx, Hz, Hava, Enuz, R, HavaPay; internal bool Uygun; internal Kademe[] K; internal float[] Don; }
         readonly List<Grup> _g = new List<Grup>(); readonly HaritaMalzemeleri _m; Matrix4x4[] _x; Vector4[] _renk; Vector3[] _yer; float[] _s; int[] _h; Vector4[] _hk; Mesh[] _aglar; AgPaketi _ap; int _kurulan; bool _bitti; readonly int _katman; bool _degisti;
         const int Kos3 = 3; const float GolgePay = 14f;
@@ -84,16 +84,20 @@ namespace SonCephe.Web.Harita
             if (!Hazir) return; bool yeni = _degisti || kamera; _degisti = false;
             foreach (var g in _g) if (g.Uygun) foreach (var k in g.K)
                     {
-                        if (k.N == 0) { if (k.L != null && yeni) k.L.Sifirla(); continue; } if (k.L == null || k.L.EnCok < k.N) { k.L = new OrnekListesi(null, null, Mathf.Min(g.N, Mathf.Max(32, k.N * 3 / 2))); yeni = true; }
+                        if (k.N == 0) { if (yeni) { if (k.L != null) k.L.Sifirla(); if (k.U != null) k.U.Sifirla(); } continue; } if (k.L == null || k.L.EnCok < k.N) { k.L = new OrnekListesi(null, null, Mathf.Min(g.N, Mathf.Max(32, k.N * 3 / 2))); k.U = null; yeni = true; }
                         if (yeni || g.Don != null)
                         {
-                            k.L.Sifirla(); float pay = k.Golge ? GolgePay : 0; for (int c = 0; c < k.Kos.Count; c += Kos3) { int h = k.Kos[c]; var o = _hk[h]; float hr = o.w + g.R * _hs[h]; int s = f.Kure(o.x, o.y, o.z, hr + pay); if (s == 0) continue; for (int j = k.Kos[c + 1]; j < k.Kos[c + 2]; j++) { int i = k.Sec[j]; if (s == 1) { var y = _yer[i]; if (f.Kure(y.x, y.y, y.z, g.R * _s[i] + pay) == 0) continue; } k.L.Ekle(g.Don == null ? _x[i] : _x[i] * Matrix4x4.TRS(new Vector3(0, g.Don[0], g.Don[1]), Quaternion.Euler(0, 0, -(Time.time * g.Don[2] + -_yer[i].x % 7f) * Mathf.Rad2Deg), Vector3.one), _renk[i]); } }
+                            // L: gölgesi görünen kopyalar (gölge haritasına da çizilir). U: gölgesi görünen hiçbir yere düşmeyenler; yalnız ekrana çizilir.
+                            k.L.Sifirla(); if (k.U != null) k.U.Sifirla(); float pay = k.Golge ? GolgePay : 0; for (int c = 0; c < k.Kos.Count; c += Kos3) { int h = k.Kos[c]; var o = _hk[h]; float hr = o.w + g.R * _hs[h]; int s = f.Kure(o.x, o.y, o.z, hr + pay); if (s == 0) continue; for (int j = k.Kos[c + 1]; j < k.Kos[c + 2]; j++) { int i = k.Sec[j]; var y = _yer[i]; float yr = g.R * _s[i]; if (s == 1 && f.Kure(y.x, y.y, y.z, yr + pay) == 0) continue; var hedef = k.L;
+                                    if (k.Golge && !f.GolgeDuser(y.x, y.y, y.z, yr)) { if (k.YalnizGolge || f.Kure(y.x, y.y, y.z, yr) == 0) continue; if (k.U == null) k.U = new OrnekListesi(null, null, k.L.EnCok); hedef = k.U; }
+                                    hedef.Ekle(g.Don == null ? _x[i] : _x[i] * Matrix4x4.TRS(new Vector3(0, g.Don[0], g.Don[1]), Quaternion.Euler(0, 0, -(Time.time * g.Don[2] + -_yer[i].x % 7f) * Mathf.Rad2Deg), Vector3.one), _renk[i]); } }
                         }
                         for (int j = 0; j < k.Ag.Length; j++) k.L.Ciz(f.Sinir, _katman, k.Ag[j], k.M[j], k.YalnizGolge ? ShadowCastingMode.ShadowsOnly : k.Golge ? ShadowCastingMode.On : ShadowCastingMode.Off, !k.YalnizGolge);
+                        if (k.U != null && k.U.Sayi > 0) for (int j = 0; j < k.Ag.Length; j++) k.U.Ciz(f.Sinir, _katman, k.Ag[j], k.M[j], ShadowCastingMode.Off, true);
                     }
         }
         internal void Bosalt() { _bitti = true; if (_aglar != null) foreach (var a in _aglar) if (a != null) UnityEngine.Object.Destroy(a); _g.Clear(); _aglar = null; }
         /// <summary>Çizilen kopya sayısı (denetim ve ölçüm).</summary>
-        internal int Cizilen { get { int n = 0; foreach (var g in _g) if (g.Uygun) foreach (var k in g.K) if (k.L != null) n += k.L.Sayi; return n; } }
+        internal int Cizilen { get { int n = 0; foreach (var g in _g) if (g.Uygun) foreach (var k in g.K) { if (k.L != null) n += k.L.Sayi; if (k.U != null) n += k.U.Sayi; } return n; } }
     }
 }

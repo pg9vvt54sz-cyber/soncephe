@@ -1,14 +1,19 @@
-# REHİNE KURTARMA: Unity Cloud'un ürettiği Xcode projesinden İMZASIZ Rehine.ipa.
-# Bu daldaki dosya yalnız yeni oyun içindir. Dosya adı bilerek SON CEPHE'dekiyle aynıdır: GitHub, elle başlatmayı yalnız "main" dalında adı
+# Unity Cloud'un ürettiği Xcode projesinden İMZASIZ IPA: "oyun" seçimine göre Rehine.ipa ya da SonCephe.ipa.
+# İki oyun aynı sırayı kullanır (concurrency), aynı anda derlenmez. Seçim boşsa Rehine Kurtarma derlenir. Dosya adı bilerek SON CEPHE'dekiyle aynıdır: GitHub, elle başlatmayı yalnız "main" dalında adı
 # bulunan iş akışına açar; çalışan içerik ise başlatılan dalın dosyasıdır. "main" ve "unity-migration" dallarına dokunulmaz.
 # Unity Cloud, ZIP'i yükleyince bu işi kendisi başlatır (RehineKurtarma/Araclar/Derleme/xcode_aktar.py, bağlantı şifreli gelir).
 # Push, zamanlama ya da PR ile ÇALIŞMAZ. Unity lisansı, Apple hesabı ve sertifika gerekmez. Yalnız standart Mac makinesi kullanılır.
-# Buraya şifre, anahtar ya da bağlantı YAZILMAZ. Adımlar: RehineKurtarma/DERLEME.md
+# Buraya şifre, anahtar ya da bağlantı YAZILMAZ. Adımlar: RehineKurtarma/DERLEME.md, SON CEPHE: Unity/Belgeler/GITHUB_DERLEME.md
 name: Xcode projesinden IPA
 run-name: ${{ inputs.sinama && 'Bağlantı denemesi' || 'Xcode projesinden IPA' }} ${{ inputs.etiket }}
 on:
   workflow_dispatch:
     inputs:
+      oyun:
+        description: "Hangi oyun"
+        type: choice
+        options: [Rehine, SonCephe]
+        default: Rehine
       baglanti:
         description: "Unity günlüğündeki XCODE ZIP BAĞLANTISI"
         type: string
@@ -53,15 +58,21 @@ jobs:
           python3 RehineKurtarma/Araclar/Derleme/xcode_aktar.py coz
 
   ipa:
-    name: İmzasız Rehine.ipa
+    name: İmzasız ${{ inputs.oyun || 'Rehine' }}.ipa
     if: ${{ !inputs.sinama }}
     runs-on: macos-26
     timeout-minutes: 180
+    env:
+      OYUN: ${{ inputs.oyun || 'Rehine' }}
+      ARAC: ${{ inputs.oyun == 'SonCephe' && 'Unity/Tools/Derleme' || 'RehineKurtarma/Araclar/Derleme' }}
+      KIMLIK: ${{ inputs.oyun == 'SonCephe' && 'com.soncephe.unity' || 'com.soncephe.rehine' }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: claude/gifted-keller-gatrln
-          sparse-checkout: RehineKurtarma/Araclar/Derleme
+          sparse-checkout: |
+            RehineKurtarma/Araclar/Derleme
+            Unity/Tools/Derleme
           persist-credentials: false
       - name: Xcode projesini indir
         env:
@@ -73,7 +84,7 @@ jobs:
           # girdiler olay dosyasından okunur: günlük herkese açık, "env" bölümünde bağlantı görünmesin
           al() { python3 -c 'import json,os,sys; print((json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("inputs") or {}).get(sys.argv[1]) or "")' "$1"; }
           SC_BAGLANTI="$(al baglanti)"; SC_YAPI_NO="$(al yapi_no)"; SC_HEDEF="$(al hedef)"; SC_SIFRELI="$(al sifreli)"; export SC_BAGLANTI SC_YAPI_NO SC_HEDEF SC_SIFRELI
-          python3 RehineKurtarma/Araclar/Derleme/xcode_aktar.py indir "$RUNNER_TEMP/xcode.zip"
+          python3 "$ARAC/xcode_aktar.py" indir "$RUNNER_TEMP/xcode.zip"
           mkdir "$RUNNER_TEMP/xcode" && unzip -q "$RUNNER_TEMP/xcode.zip" -d "$RUNNER_TEMP/xcode" && rm "$RUNNER_TEMP/xcode.zip"
       - name: İmzasız derle
         run: |
@@ -81,18 +92,19 @@ jobs:
           [ -n "$P" ] || { echo "::error::ZIP içinde Unity-iPhone.xcodeproj yok."; exit 1; }
           xcodebuild -version; df -h /
           mkdir -p Derleme
-          bash RehineKurtarma/Araclar/Derleme/ipa_olustur.sh "$(dirname "$P")" > xcode.log 2>&1 || { grep -nE "error:|FAILED" xcode.log | head -40; tail -60 xcode.log; exit 1; }
-          mv Derleme/Rehine_imzasiz.ipa Rehine.ipa
+          bash "$ARAC/ipa_olustur.sh" "$(dirname "$P")" > xcode.log 2>&1 || { grep -nE "error:|FAILED" xcode.log | head -40; tail -60 xcode.log; exit 1; }
+          mv "Derleme/${OYUN}_imzasiz.ipa" "$OYUN.ipa"
           B=$(ls -d Derleme/Payload/*.app)
-          echo "Kimlik: $(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$B/Info.plist")"
+          K=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$B/Info.plist"); echo "Kimlik: $K"
+          [ "$K" = "$KIMLIK" ] || { echo "::error::Paket kimliği $KIMLIK olmalıydı: başka oyunun projesi verilmiş."; exit 1; }
           lipo -archs "$B/$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$B/Info.plist")"
           [ -d "$B/Frameworks/UnityFramework.framework" ] || { echo "::error::UnityFramework pakete girmemiş."; exit 1; }
           [ ! -e "$B/embedded.mobileprovision" ] || { echo "::error::Pakette imza profili var, imzasız olmalıydı."; exit 1; }
-          ls -lh Rehine.ipa
+          ls -lh "$OYUN.ipa"
       - uses: actions/upload-artifact@v4
         with:
-          name: Rehine_imzasiz_ipa
-          path: Rehine.ipa
+          name: ${{ env.OYUN }}_imzasiz_ipa
+          path: ${{ env.OYUN }}.ipa
           if-no-files-found: error
           compression-level: 0
           retention-days: 14

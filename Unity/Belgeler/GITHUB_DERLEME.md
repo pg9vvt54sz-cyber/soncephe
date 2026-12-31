@@ -52,6 +52,14 @@ Bilinmeyenler: Unity Cloud ücretsiz hesabın dosyalarını kabul ediyor mu (Uni
 Tutmazsa: imzasız yapılandırmada iOS dışa aktarma (2. yol); önce Unity desteğine yazılı sorulur.
 `.p12`, `.mobileprovision` ve parolaları depoya ya da sohbete konmaz; depo herkese açıktır.
 
+## Rehine Kurtarma ile ortak yeni yol (31.12.2026)
+Eski iki yapılandırmaya (`son-cephe-android`, `son-cephe-ios`) dokunulmadı. Yanlarına `claude/gifted-keller-gatrln` dalını derleyen iki yenisi eklendi: **`SC Android APK`** (`sc-android-apk`) ve **`SC iOS Xcode`** (`sc-ios-xcode`). Otomatik derleme kapalı.
+
+- iOS: anahtar gerekmez. Xcode projesini Unity Cloud'un kendi `uploadXcodeProject` ayarı yapıya ekler (`SCXcodeAktar.Yerlesik`; dört `SC_` değişkeni boşken geçerli). İmza bilgisi olmadığından yapının kırmızı bitmesi beklenir.
+- IPA: o dalda `unity-xcode-ipa.yml`, `oyun` = `SonCephe`, `baglanti` = yapının Xcode ZIP bağlantısı. Çıktı `SonCephe_imzasiz_ipa`. Paket kimliği yanlışsa iş durur.
+- İki oyun aynı anda derlenmez; Unity Cloud'da biri bitmeden öteki başlatılmaz, GitHub'da ortak sıra vardır.
+- **Durum: SON CEPHE için henüz çalıştırılmadı.**
+
 ## GEÇERLİ YOL: Xcode projesi Unity Cloud'dan, imzasız IPA GitHub Mac'inden (29.12.2026)
 Yukarıdaki Siboot + Unity Cloud imzalaması **kapandı**. iOS #2: "provisioning profile … is an Xcode managed profile which Unity Build Automation cannot use for signing". Ücretsiz Apple hesabı yalnız bu tür profil verir.
 

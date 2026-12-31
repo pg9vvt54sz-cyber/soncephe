@@ -27,6 +27,8 @@ namespace SonCephe.Performance
         }
         public static void SetMsaa(int samples) { var a = Asset; if (a != null && a.msaaSampleCount != samples) a.msaaSampleCount = samples; }
         public static void SetHdr(bool on) { var a = Asset; if (a != null && a.supportsHDR != on) a.supportsHDR = on; }
+        /// <summary>Etkin gölge mesafesi. Okunamıyorsa eksi: çağıran bunu "bilinmiyor" sayar.</summary>
+        public static float ShadowDistance { get { var a = Asset; return a != null ? a.shadowDistance : -1f; } }
         public static void SetShadowDistance(float d) { var a = Asset; if (a != null && !Mathf.Approximately(a.shadowDistance, d)) a.shadowDistance = d; }
         public static void SetShadowCascades(int n) { var a = Asset; n = Mathf.Clamp(n, 1, 4); if (a != null && a.shadowCascadeCount != n) a.shadowCascadeCount = n; }
         public static void SetShadowResolution(int px) { var a = Asset; if (a != null && a.mainLightShadowmapResolution != px) a.mainLightShadowmapResolution = px; }
@@ -93,6 +95,7 @@ namespace SonCephe.Performance
         }
         public static void SetMsaa(int samples) => Set("msaaSampleCount", samples);
         public static void SetHdr(bool on) => Set("supportsHDR", on);
+        public static float ShadowDistance { get { var p = Prop("shadowDistance", out var rp); return p != null ? (float)p.GetValue(rp) : -1f; } }
         public static void SetShadowDistance(float d) => Set("shadowDistance", d);
         public static void SetShadowCascades(int n) => Set("shadowCascadeCount", Mathf.Clamp(n, 1, 4));
         public static void SetShadowResolution(int px) => Set("mainLightShadowmapResolution", px);
