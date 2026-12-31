@@ -2,7 +2,7 @@
 
 Varsayılan: **kapalı**. `SC_ICERIK_ADRES` boşken bütün içerik uygulamanın içindedir, sunucu gerekmez, oyun eksiksiz çalışır.
 
-31.12.2026: `sc-ios-xcode` ve `sc-android-apk` hedeflerinde `SC_ICERIK_ADRES=https://agsohbet.app/unity-icerik/` ve `SC_ICERIK_HEPSI=1` verildi: uygulama tamdır, açılışta bu klasöre bakar. Sunucuda klasör henüz yok (404), o yüzden inen bir şey olmaz. Telefonda denenmedi.
+31.12.2026: `sc-ios-xcode` ve `sc-android-apk` hedeflerinde `SC_ICERIK_ADRES=https://agsohbet.app/unity-icerik/` ve `SC_ICERIK_HEPSI=1` verildi: uygulama tamdır, açılışta bu klasöre bakar. Yeni kuruluştaki `son-cephe-ios` ve `sc-android-apk` da aynı ayardadır. Sunucudaki yeri `/opt/soncephe/web/unity-icerik` (kurulum.sh açar, güncelleme ve geri dönüş silmez; Caddy doğrudan verir). İlk içerik konana kadar boştur, inen bir şey olmaz. Yalnız değişen paketlerin konması yeter. Telefonda denenmedi.
 
 ## Ne nereden güncellenir
 | Değişiklik | Yol |

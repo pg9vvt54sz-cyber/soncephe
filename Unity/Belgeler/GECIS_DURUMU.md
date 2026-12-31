@@ -132,5 +132,5 @@ Web'den yeniden aktarım yapılırsa bu üreticiler yeniden koşulur; yoksa web'
 | RP günlük görevleri | Dar ve uzun panel, başlığından kapanır ve açılır (seçim saklanır): çantada seviyelerin sağında, büyük haritanın solunda | `GorevPaneli.cs` |
 | Silah sesleri | Kendi ve CC0 seslerden; PUBG dosyası kullanılmadı, dinlenmedi | `ses_silah.py` |
 
-**Kask ve yelek atma sunucu ister:** `sunucu/mac.js` (`ustunden`, `zt`, `basla.zat`) bu dalda hazır, **canlıda değil**. Canlı sunucu `zat` yollamadıkça uygulama atmayı açmaz ve bunu yazar; çanta atma şimdi de çalışır. Sınama: `sunucu/testler/zirh_at.cjs`.
+**Kask ve yelek atma sunucu ister:** `sunucu/mac.js` (`ustunden`, `zt`, `basla.zat`) `claude/oyun` dalına gönderildi (31.12.2026, kullanıcı onayıyla); kullanıcı VPS komutunu çalıştırınca canlıya geçer. Canlı sunucu `zat` yollamadıkça uygulama atmayı açmaz ve bunu yazar; çanta atma şimdi de çalışır. Sınama: `sunucu/testler/zirh_at.cjs`.
 Yeni kuruluştaki Android derlemesi #1, kullanıcının Unity hesabından silindi; yeniden başlatılmadı.
