@@ -85,9 +85,10 @@ namespace SonCephe.Web.Savas
         // ------------------------------------------------------------------ kare
         static float Pay(float dt, float k) => 1f - Mathf.Exp(-dt * k);
         /// <summary>Kameradan sonra, karede bir kez.</summary>
+        /// <remarks>Görünüm küçültülerek çizildiğinden nişangâh göze 3–5 cm yaklaşır; haritanın yakın kırpması (10 cm) onu keserdi. Silah görünürken kamera o kadar yakını da çizer, kaldırılınca eskisine döner.</remarks>
         public void Kare(in GozGirdi g, Camera kam, float dt)
         {
-            _kare++; if (Kok == null) return; if (!g.gorunur || kam == null || !GozVeri.Hazir) { if (Kok.gameObject.activeSelf) { SarjorGeri(); Kok.gameObject.SetActive(false); } _kick *= Mathf.Exp(-dt * 13f); return; }
+            _kare++; if (Kok == null) return; if (!g.gorunur || kam == null || !GozVeri.Hazir) { YakinBirak(); if (Kok.gameObject.activeSelf) { SarjorGeri(); Kok.gameObject.SetActive(false); } _kick *= Mathf.Exp(-dt * 13f); return; }
             if (Kok.parent != kam.transform) { Kok.SetParent(kam.transform, false); } if (!Kok.gameObject.activeSelf) Kok.gameObject.SetActive(true); Kok.localPosition = Vector3.zero; Kok.localRotation = Quaternion.identity; Kok.localScale = Vector3.one;
             _an += dt; _bcK += ((g.bicakta ? 1f : 0f) - _bcK) * Pay(dt, 16f); SilahSec(g); bool silah = _bcK < .85f && g.silah != null && !g.kinda; if (_e != null && _e.h.gameObject.activeSelf != silah) _e.h.gameObject.SetActive(silah);
             _cek = Mathf.Max(0f, _cek - dt / (g.hizliAl ? .15f : .34f)); _kick *= Mathf.Exp(-dt * 13f); _ky *= Mathf.Exp(-dt * 12f); float hp = _hp = 1f - g.nisan; _run += ((g.rahat ? g.kosu : 0f) - _run) * Pay(dt, 8f); _spr += ((g.rahat ? g.depar : 0f) - _spr) * Pay(dt, g.rahat ? 8f : 24f); _iy += ((g.iyilesiyor ? 1f : 0f) - _iy) * Pay(dt, 9f);
@@ -128,7 +129,11 @@ namespace SonCephe.Web.Savas
             // görüş açısı farkı ve küçültme; namlu duvara değecekse daha da küçülür
             float uc = _e != null && _e.g != null && silah ? Kok.InverseTransformPoint(_e.g.Namlu.position).z : .6f, r = Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad) / Mathf.Tan(vf * .5f * Mathf.Deg2Rad), on = SavasDunyasi.Isin(kam.transform.position, kam.transform.forward, .6f); float k = Mathf.Clamp((on - .015f) / Mathf.Max(.3f, uc), KEN, K); Olcek = k < Olcek ? k : Mathf.MoveTowards(Olcek, k, dt);
             Kok.localScale = new Vector3(Olcek * r, Olcek * r, Olcek);
+            if (_yk != kam) { YakinBirak(); _yk = kam; _y0 = kam.nearClipPlane; } kam.nearClipPlane = Mathf.Min(_y0, Olcek * YAKIN);
         }
+        /// <summary>Yakın kırpma, silahın kendi ölçüsünde (m): en yakın nişangâh gözden 12 cm önde durur.</summary>
+        const float YAKIN = .09f; Camera _yk; float _y0;
+        void YakinBirak() { if (_yk != null) _yk.nearClipPlane = _y0; _yk = null; }
         static void Ac(Component c, bool a) { if (c != null && c.gameObject.activeSelf != a) c.gameObject.SetActive(a); }
 
         void Eller(in GozGirdi g, SilahBilgi b, bool silah, bool bic, bool bom, Vector3 oy, Quaternion oq, float ac, bool pis)

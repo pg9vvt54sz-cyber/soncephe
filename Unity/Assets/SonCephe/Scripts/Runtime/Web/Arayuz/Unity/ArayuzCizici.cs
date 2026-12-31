@@ -35,8 +35,9 @@ namespace SonCephe.Web.Arayuz
         internal readonly ArayuzDokulari Dokular = new ArayuzDokulari();
 
         public ArayuzYonetici Yonetici { get; private set; }
-        /// <summary>3B önizlemeleri çizen taraf (LobiSahnesi).</summary>
-        public ISahneSaglayici Sahne;
+        /// <summary>3B önizlemeleri çizen taraf (LobiSahnesi). Sahne ekrandan sonra açılırsa bekleyen önizlemeler yeniden istenir.</summary>
+        public ISahneSaglayici Sahne { get => sahne; set { if (ReferenceEquals(sahne, value)) return; sahne = value; if (value != null) foreach (var e in Y.Keys) e.Yenile(); } }
+        ISahneSaglayici sahne;
         /// <summary>Titreşim ayarı (Ayarlar › Genel).</summary>
         public static bool TitresimAcik = true;
 
@@ -116,13 +117,14 @@ namespace SonCephe.Web.Arayuz
                 y.isin = y.g.AddComponent<GraphicRaycaster>(); y.grup = y.g.AddComponent<CanvasGroup>(); Y[e] = y; Sirala();
                 if (e.Giris != Canli.Yok) { y.girisT = Time.unscaledTime; y.grup.alpha = 0; }
             }
-            int im = Gorunum.Imza(k); if (y.kok != null && y.kok.imza != im) { Geri(y.kok); y.kok = null; }
-            if (y.kok == null) { y.kok = Al(im); y.kok.rt.SetParent(y.g.transform, false); }
-            y.kok.Uygula(this, e, k, 1); y.kok.rt.anchorMin = y.kok.rt.anchorMax = new Vector2(.5f, .5f); y.kok.rt.anchoredPosition = Vector2.zero;
+            int im = Gorunum.Imza(k); float kay = 0; if (y.kok != null && y.kok.imza != im) { kay = y.kok.Kay; Geri(y.kok); y.kok = null; }
+            if (y.kok == null) { y.kok = Al(im); y.kok.rt.SetParent(y.g.transform, false); y.kok.kok = true; y.kok.KayKoy(kay); }
+            y.kok.Uygula(this, e, k, 1);
         }
         void Sirala() { var L = Yonetici.Yigin; for (int i = 0; i < L.Count; i++) if (Y.TryGetValue(L[i], out var y)) y.c.sortingOrder = SiraTabani + L[i].Kat * 10 + i; }
         public void Kaldir(Ekran e) { if (!Y.TryGetValue(e, out var y)) return; Y.Remove(e); if (y.kok != null) Geri(y.kok); Destroy(y.g); }
-        public void Goster(Ekran e, bool g) { if (Y.TryGetValue(e, out var y)) { if (y.c.enabled != g) { y.c.enabled = g; y.isin.enabled = g; } Sirala(); } }
+        /// <summary>Örtülen ekran bütünüyle kapanır: yalnız Canvas kapatılırsa içindeki ayrı Canvas'lar (sayaçlar, 3B önizlemeler) kök sayılıp yer değiştirir ve üstte çizilmeyi sürdürür.</summary>
+        public void Goster(Ekran e, bool g) { if (Y.TryGetValue(e, out var y)) { if (y.g.activeSelf != g) { y.g.SetActive(g); if (g) e.Yenile(); } Sirala(); } }
         public void OdakBirak() { var es = EventSystem.current; if (es != null && es.currentSelectedGameObject != null && es.currentSelectedGameObject.GetComponent<InputField>() != null) es.SetSelectedGameObject(null); }
 
         internal Gorunum Al(int imza)
@@ -145,9 +147,9 @@ namespace SonCephe.Web.Arayuz
             float kay = 0; var es = EventSystem.current; var o = es != null ? es.currentSelectedGameObject : null; Yuzey sahip = null;
             if (klavye > 0 && o != null && o.GetComponent<InputField>() != null)
             {
-                var k = new Vector3[4]; ((RectTransform)o.transform).GetWorldCorners(k); foreach (var y in Y.Values) if (y.kok != null && o.transform.IsChildOf(y.g.transform)) { sahip = y; kay = Mathf.Max(0, klavye + 14 * olcek - (k[0].y - y.kok.rt.anchoredPosition.y * olcek)) / olcek; }
+                var k = new Vector3[4]; ((RectTransform)o.transform).GetWorldCorners(k); foreach (var y in Y.Values) if (y.kok != null && o.transform.IsChildOf(y.g.transform)) { sahip = y; kay = Mathf.Max(0, klavye + 14 * olcek - (k[0].y - y.kok.Kay * olcek)) / olcek; }
             }
-            foreach (var y in Y.Values) if (y.kok != null) y.kok.rt.anchoredPosition = new Vector2(0, y == sahip ? kay : 0);
+            foreach (var y in Y.Values) if (y.kok != null) y.kok.KayKoy(y == sahip ? kay : 0);
         }
 
         // ---------------------------------------------------------------- IArayuzCihaz

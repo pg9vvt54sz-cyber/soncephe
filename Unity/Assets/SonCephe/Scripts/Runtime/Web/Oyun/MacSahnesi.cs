@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using SonCephe.Web.Ag;
+using SonCephe.Web.Arac;
 using SonCephe.Web.Arayuz;
 using SonCephe.Web.Esya;
 using SonCephe.Web.Hareket;
@@ -66,13 +67,33 @@ namespace SonCephe.Web.Oyun
                 if (mac == null) egitim = new EgitimSahnesi(this); else uzak = new UzakOyuncular(savas, arac, ucak, mac, KarakterKatalog.Hazir, transform);
 
                 Yaz("Görüntü hazırlanıyor…", .86f); if (harita.Akis != null) { harita.Akis.OncedenHazirla(oyuncu.Yer.z < HaritaCarpismaKoprusu.BekZ ? oyuncu.Yer : harita.Inis.Length > 0 ? harita.Inis[0].nokta : Vector3.zero); await Bekle(() => harita == null || harita.Akis.Hazir, 25f, Iptal); if (Iptal()) return Vazgecildi; harita.Akis.KamerayiIzle(); }
-                await Enfazla(GolgelendiriciIsitma.Varyantlar(o => Yaz("Görüntü hazırlanıyor…", .9f + o * .07f)), 7f, Iptal); if (Iptal()) return Vazgecildi; await Enfazla(ses, 5f, Iptal); if (Iptal()) return Vazgecildi; Yaz("Hazır", .98f);
+                float vs = Time.realtimeSinceStartup + VaryantSn; await GolgelendiriciIsitma.Varyantlar(o => Yaz("Görüntü hazırlanıyor…", .88f + o * .07f), () => !Iptal() && Time.realtimeSinceStartup < vs); if (Iptal()) return Vazgecildi; await Enfazla(ses, 5f, Iptal); if (Iptal()) return Vazgecildi; await CevreyiIsit(o => Yaz("Görüntü hazırlanıyor…", .95f + o * .04f), Iptal); if (Iptal()) return Vazgecildi; Yaz("Hazır", .99f);
                 HudKur(); if (mac != null) mac.SahneHazir(); if (Iptal()) return Vazgecildi; Hazir = true; if (egitim != null) egitim.Basla(); if (uzak != null) await Bekle(() => uzak == null || uzak.Sayi > 0 && uzak.Bekleyen == 0, 2.5f, Iptal); if (Iptal()) return Vazgecildi;
                 oyuncu.hareket.kilitli = ucak != null && ucak.Faz == UcusFazi.Ucak; Yaz("Hazır", 1f); IlkMesaj(b); return null;
             }
             catch (Exception e) { Debug.LogException(e, this); return Iptal() ? Vazgecildi : adi + " açılırken bir sorun oldu. Tekrar dene. (" + e.GetType().Name + ")"; }
             finally { if (is_ == _is) KareYonetici.Yukleniyor = false; }
         }
+
+        /// <summary>Gölgelendirici listesine yükleme ekranında verilen en uzun süre (sn). Yalnız ilk maçta gerekir; sonrakilerde liste zaten hazırdır.</summary>
+        const float VaryantSn = 20f; static bool s_Isindi;
+        /// <summary>
+        /// Uygulamanın ilk maçında, yükleme ekranının arkasında: oyun kamerası çevresine bir kez döner ve önüne bir araç konur. Ekran kartının ilk görünüşte yaptığı iş (çizim durumu, doku ve ağ aktarımı) oyuna değil yüklemeye düşer.
+        /// Kamera başkasındaysa (izleme, uçak) yapılmaz.
+        /// </summary>
+        async Task CevreyiIsit(Action<float> ilerle, Func<bool> iptal)
+        {
+            var k = oyuncu != null ? oyuncu.kamera : null; if (s_Isindi || k == null || k.disKamera || kamera == null) return; s_Isindi = true; AracGorunum a = null;
+            try
+            {
+                string id = null; if (arac != null) for (int i = 0; i < arac.araclar.Count && id == null; i++) if (arac.araclar[i] != null) id = arac.araclar[i].istenen; if (id != null) { var t = AracGorunum.Olustur(id, transform); await Enfazla(t, 8f, iptal); if (t.Status == TaskStatus.RanToCompletion) a = t.Result; else Birakilan(t); } if (iptal() || k == null) return;
+                k.disKamera = true; var g = kamera.transform; var yer = oyuncu.Yer + Vector3.up * 1.6f; const int N = 12;
+                for (int i = 0; i < N * 2; i++) { var d = Quaternion.Euler(i < N ? 4f : 14f, i * (360f / N), 0f); g.SetPositionAndRotation(yer, d); if (a != null) a.transform.SetPositionAndRotation(yer + d * new Vector3(0f, -1f, 9f), Quaternion.Euler(0f, i * 50f, 0f)); ilerle((i + 1f) / (N * 2)); await Task.Yield(); if (iptal() || k == null || oyuncu == null) return; }
+            }
+            catch (Exception e) { Debug.LogWarning("[SonCephe] çevre ısıtılamadı: " + e.Message); }
+            finally { if (k != null) { k.disKamera = false; k.Sifirla(); } if (a != null) Destroy(a.gameObject); }
+        }
+        static async void Birakilan(Task<AracGorunum> t) { try { var a = await t; if (a != null) Destroy(a.gameObject); } catch (Exception e) { Debug.LogWarning("[SonCephe] araç modeli: " + e.Message); } }
 
         sealed class Ilerleme : IProgress<float> { readonly Action<float> f; public Ilerleme(Action<float> f) { this.f = f; } public void Report(float v) => f(v); }
         static async Task Bekle(Func<bool> oldu, float sn, Func<bool> iptal) { float t = Time.realtimeSinceStartup + sn; while (!iptal() && !oldu() && Time.realtimeSinceStartup < t) await Task.Yield(); }

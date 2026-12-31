@@ -12,22 +12,25 @@ namespace SonCephe.Web.Arayuz
     {
         public sealed class Kisi { public string gid = "", ad = "", ulke = "", cerceve = ""; public int kademe; }
         /// <summary>Boş: açılış görüntüsü.</summary>
-        public string harita = ""; public readonly List<Kisi> takim = new List<Kisi>(); public Action yeniden, lobi, kayit; string yazi = ""; bool hata; float oran = -1; int yuzde = -1; Dugum yz, cubuk;
+        public string harita = ""; public readonly List<Kisi> takim = new List<Kisi>(); public Action yeniden, lobi, kayit; string yazi = ""; bool hata; float oran; Dugum cubuk;
         public override int Kat => 95; public override Canli Giris => Canli.Yok; public override void Geri() { if (hata && lobi != null) lobi(); }
         static float Kis(float a, float v, float b) => Mathf.Clamp(v, a, b);
 
-        /// <summary>İlerleme: "Karayel Adası yükleniyor…", 0-1. Yalnız yazı ve dolum yenilenir.</summary>
+        /// <summary>İlerleme (0-1): alttaki çubuk dolar. Yazı yalnız hata kaydı içindir, ekranda görünmez (kullanıcı kararı).</summary>
         public void Ilerle(string t, float o)
         {
-            int p = o >= 0 ? Mathf.RoundToInt(Mathf.Clamp01(o) * 100) : -1; if (t == yazi && p == yuzde && !hata) return; bool kur = hata || yazi.Length == 0 != (t.Length == 0) || p < 0 != yuzde < 0; hata = false; yazi = t; yuzde = p; oran = o; if (!Acik) return; if (kur || yz == null) { Yenile(); return; } yz.YaziKoy(Yazi()); if (cubuk != null) cubuk.EnKoy(54 + (Y.En * .3f - 54) * Mathf.Clamp01(o));
+            float y = o >= 0 ? Mathf.Clamp01(o) : oran; if (!hata && cubuk != null && y == oran) return; bool kur = hata || cubuk == null; hata = false; oran = y; yazi = ""; if (!Acik) return; if (kur) { Yenile(); return; } cubuk.EnKoy(Dolu());
         }
-        public void Hata(string t) { hata = true; yazi = t; yuzde = -1; Yenile(); } string Yazi() => yuzde >= 0 ? yazi + " %" + yuzde : yazi;
+        /// <summary>Alt çubuk: ekranın iki yanından eşit boşluk, en altta.</summary>
+        float Yan => Mathf.Max(Mathf.Max(Y.GS, Y.GR) + 14, Y.En * .05f); float Dolu() => Mathf.Max(CBoy, (Y.En - Yan * 2) * oran); const float CBoy = 6;
+        public void Hata(string t) { hata = true; yazi = t; Yenile(); }
         public override Dugum Ciz()
         {
-            yz = cubuk = null; float W = Y.En, H = Y.Boy; bool ilk = harita.Length == 0; var h = ilk ? null : HaritaBilgi.Al(harita); var k = new Dugum().Zemin("#0b0d10").Ekle(Dugum.Res(ilk ? "yerel:acilis" : h.Yukleme, Sigdir.Doldur).ResimYer(.5f, ilk ? .4f : .35f).Dolu(), new Dugum().Dolu().Zemin("linear-gradient(0deg,rgba(8,10,12,.82),rgba(8,10,12,0) 46%)"), new Dugum().Dolu().Zemin("linear-gradient(90deg,rgba(8,10,12,.72),rgba(8,10,12,.12) 52%,rgba(8,10,12,0))"));
-            var a = Dugum.Sutun(cubuk = new Dugum().En(yuzde >= 0 ? 54 + (W * .3f - 54) * Mathf.Clamp01(oran) : 54).Boy(3).Dis(0, 0, 12, 0).Kendi(Hiza.Bas).Zemin("#ffcf57"), Dugum.Yaz(ilk ? "SON CEPHE" : h.Ad, Kis(34, H * .13f, 62), Tip.O7, ilk ? "#f1c65c" : "#fff").Lh(1).Ara(.8f).YGolge("0 3px 24px rgba(0,0,0,.6)"), ilk ? null : Dugum.Yaz(h.Boy, 17, Tip.C6, "#e3e7ea").Lh(1.2f).Dis(8, 0, 0, 0)).EnCok(W * .56f).Mutlak(float.NaN, float.NaN, Mathf.Max(Y.GA + 24, H * .09f), Mathf.Max(Y.GS + 26, W * .05f)); k.Ekle(a);
+            cubuk = null; float W = Y.En, H = Y.Boy; bool ilk = harita.Length == 0; var h = ilk ? null : HaritaBilgi.Al(harita); var k = new Dugum().Zemin("#0b0d10").Ekle(Dugum.Res(ilk ? "yerel:acilis" : h.Yukleme, Sigdir.Doldur).ResimYer(.5f, ilk ? .4f : .35f).Dolu(), new Dugum().Dolu().Zemin("linear-gradient(0deg,rgba(8,10,12,.82),rgba(8,10,12,0) 46%)"), new Dugum().Dolu().Zemin("linear-gradient(90deg,rgba(8,10,12,.72),rgba(8,10,12,.12) 52%,rgba(8,10,12,0))"));
+            var a = Dugum.Sutun(Dugum.Yaz(ilk ? "SON CEPHE" : h.Ad, Kis(34, H * .13f, 62), Tip.O7, ilk ? "#f1c65c" : "#fff").Lh(1).Ara(.8f).YGolge("0 3px 24px rgba(0,0,0,.6)"), ilk ? null : Dugum.Yaz(h.Boy, 17, Tip.C6, "#e3e7ea").Lh(1.2f).Dis(8, 0, 0, 0)).EnCok(W * .56f).Mutlak(float.NaN, float.NaN, Mathf.Max(Y.GA + 24, H * .09f), Mathf.Max(Y.GS + 26, W * .05f)); k.Ekle(a);
             if (!ilk && takim.Count > 0) { var s = Dugum.Satir().Bosluk(12).Mutlak(float.NaN, Mathf.Max(Y.GR + 22, W * .04f), Mathf.Max(Y.GA + 22, H * .08f), float.NaN); for (int i = 0; i < takim.Count && i < 8; i++) { var u = takim[i]; s.Ekle(Dugum.Sutun(Dugum.Satir(Oge.Bayrak(u.ulke, 10), Dugum.Yaz(u.ad, 13, Tip.C6, "#fff").Tek().Lh(1.2f).EnAz(0).YGolge("0 1px 6px #000")).Diz(Hiza.Orta).Bosluk(3).EnCok(104), Dugum.Satir(Oge.Rozet(u.kademe, 20, false), Dugum.Yaz(Kademe.Ad(u.kademe), 11.5f, Tip.B5, "rgba(255,255,255,.88)").Tek().YGolge("0 1px 6px #000")).Diz(Hiza.Orta).Bosluk(3)).Diz(Hiza.Orta).Bosluk(1).En(104)); } k.Ekle(s); }
-            if (yazi.Length > 0) k.Ekle(Dugum.Satir(yz = Dugum.Yaz(Yazi(), 16, Tip.C6, "#fff").YOrta().Lh(1.35f).EnCok(Mathf.Min(560, W * .84f)).Ic(10, 18).Kose(4).Zemin("rgba(10,13,16,.82)")).Dagit(Dagit.Orta).Mutlak(Mathf.Max(Y.GU + 18, H * .12f), 0, float.NaN, 0));
+            if (!hata) k.Ekle(new Dugum().Ekle(cubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(Dolu()).Kose(CBoy / 2).Zemin("#ffcf57")).Mutlak(float.NaN, Yan, Mathf.Max(Y.GA + 6, 12), Yan).Boy(CBoy).Kose(CBoy / 2).Zemin("rgba(255,255,255,.2)"));
+            else k.Ekle(Dugum.Satir(Dugum.Yaz(yazi, 16, Tip.C6, "#fff").YOrta().Lh(1.35f).EnCok(Mathf.Min(560, W * .84f)).Ic(10, 18).Kose(4).Zemin("rgba(10,13,16,.82)")).Dagit(Dagit.Orta).Mutlak(Mathf.Max(Y.GU + 18, H * .12f), 0, float.NaN, 0));
             if (hata) { Dugum Dg(string t, bool altin, Action e) => Dugum.Yaz(t, 16, Tip.C7, altin ? "#15120a" : "#fff").Tek().YOrta().Ara(.64f).Lh(44 / 16f).EnAz(150).Kose(8).Kenar(1, altin ? "#e8b23a" : "rgba(255,255,255,.35)").Zemin(altin ? "#e8b23a" : "rgba(20,24,28,.8)").Tikla(e); k.Ekle(Dugum.Satir(yeniden != null ? Dg("TEKRAR DENE", true, yeniden).Ad("loadBtn") : null, lobi != null ? Dg("LOBİYE DÖN", false, lobi).Ad("loadLobi") : null, kayit != null ? Dg("KAYDI PAYLAŞ", false, kayit).Ad("loadKayit") : null).Bosluk(12).Dagit(Dagit.Orta).Mutlak(H * .46f, 0, float.NaN, 0)); } return k;
         }
     }

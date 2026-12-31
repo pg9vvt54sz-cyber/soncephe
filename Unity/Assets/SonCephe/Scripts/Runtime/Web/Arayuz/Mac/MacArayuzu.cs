@@ -41,7 +41,7 @@ namespace SonCephe.Web.Arayuz
         public Camera Kamera;
         // görünürlüğü oyunun belirlediği düğmeler: DokunmatikGiris'te kapalı başlar
         static readonly string[] Oyunun = { "zmK", "bDur", "bUse", "bAct", "bChute", "pick", "aGor", "compass" };
-        readonly bool[] _gor = new bool[8]; Func<string, bool> _izin; DokunmaMotoru _motor; KontrolMantigi _kontrol; float _kisAcik = -1; bool _bos;
+        readonly bool[] _gor = new bool[8]; Func<string, bool> _izin; DokunmaMotoru _motor; KontrolMantigi _kontrol; float _kisAcik = -1; bool _bos; int _bakan, _sonBak;
 
         static bool s_Ayar;
         /// <summary>Cihazdaki ayarları okur, grafik ve ses düzeylerini uygular. Uygulama açılışında ve maç başında çağrılır; ikinci çağrı iş yapmaz.</summary>
@@ -116,7 +116,8 @@ namespace SonCephe.Web.Arayuz
             if (h != null && n >= 2) Kistir(h, Input.GetTouch(0).position, Input.GetTouch(1).position); else _kisAcik = -1;
             if (Input.GetMouseButtonDown(0)) bas = true; float t = Input.mouseScrollDelta.y; if (h != null && t != 0) h.Teker(Mathf.Sign(t));
 #endif
-            if (_bos && _motor.BakanParmak > 0) Hud.BosDokunus(); _bos = bas; // dokunuşu önce DokunmatikGiris çözer: bakışa dönen parmak boş yere basmıştır
+            // dokunuşu önce DokunmatikGiris çözer: bakışa dönen yeni parmak boş yere basmıştır; dokunuştan önce de bakan parmak sayılmaz
+            int bak = _motor.BakanParmak; if (bas && !_bos) _bakan = _sonBak; if (_bos && bak > _bakan) Hud.BosDokunus(); _bos = bas; _sonBak = bak;
         }
         void Kistir(BuyukHaritaEkrani h, Vector2 a, Vector2 b)
         {

@@ -2,6 +2,8 @@
 
 Varsayılan: **kapalı**. `SC_ICERIK_ADRES` boşken bütün içerik uygulamanın içindedir, sunucu gerekmez, oyun eksiksiz çalışır.
 
+31.12.2026: `sc-ios-xcode` ve `sc-android-apk` hedeflerinde `SC_ICERIK_ADRES=https://agsohbet.app/unity-icerik/` ve `SC_ICERIK_HEPSI=1` verildi: uygulama tamdır, açılışta bu klasöre bakar. Sunucuda klasör henüz yok (404), o yüzden inen bir şey olmaz. Telefonda denenmedi.
+
 ## Ne nereden güncellenir
 | Değişiklik | Yol |
 |---|---|

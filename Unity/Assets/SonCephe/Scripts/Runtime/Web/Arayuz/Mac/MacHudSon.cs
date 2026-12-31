@@ -37,7 +37,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Lobi düğmesi: sonuç belliyse sayfası açılır; maç sürüyorsa ayrılınır ve sunucunun sonucu beklenir (R.iste).</summary>
         public void Lobi()
         {
-            if (M == null || Seyirci) { MactanAyril(); if (LobiyeDon != null) LobiyeDon(); return; } if (iste) return; iste = true; if (Sonuc != null) { SayfaAc(); return; } bekT = Zaman + 1.2f; MactanAyril();
+            if (M == null || Seyirci) { MactanAyril(); if (LobiyeDon != null) LobiyeDon(); return; } if (iste && Sonuc == null) { if (LobiyeDon != null) LobiyeDon(); return; } /* ikinci basış beklemeden döner */ iste = true; if (Sonuc != null) { SayfaAc(); return; } bekT = Zaman + 1.2f; MactanAyril();
         }
         void SonKare()
         {

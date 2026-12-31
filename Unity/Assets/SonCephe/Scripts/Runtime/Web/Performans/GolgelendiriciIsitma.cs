@@ -88,8 +88,8 @@ namespace SonCephe.Web.Performans
             catch (Exception e) { s_Izliyor = false; Debug.LogWarning("[Isıtma] kaydedilemedi: " + e.Message); }
         }
 
-        /// <summary>Yükleme ekranında: paketle gelen varyant listesini parça parça ısıtır.</summary>
-        public static async Task Varyantlar(Action<float> ilerle = null)
+        /// <summary>Yükleme ekranında: paketle gelen varyant listesini parça parça ısıtır. surer false olunca durur (kalanı sonraki yüklemede sürer): oyun oynanırken gölgelendirici derlenmesi takılma demektir.</summary>
+        public static async Task Varyantlar(Action<float> ilerle, Func<bool> surer)
         {
             var v = await Icerik.Al<ShaderVariantCollection>("Performans/Varyantlar");
             if (v == null) return;
@@ -97,7 +97,7 @@ namespace SonCephe.Web.Performans
             {
                 if (v.WarmUpProgressively(8)) break;
                 if (ilerle != null) ilerle(v.variantCount > 0 ? v.warmedUpVariantCount / (float)v.variantCount : 1f);
-                await Task.Yield();
+                await Task.Yield(); if (!surer()) return;
             }
             if (ilerle != null) ilerle(1f);
         }

@@ -82,3 +82,16 @@ Dal `claude/gifted-keller-gatrln`. İki paket de derlendi, bozuk olmadıkları d
 - Canlı sunucunun kodunda "UC ile seviye al" yok; Unity'deki düğme bu durumda gizlenir.
 - Unity dakikası yetmeyince adres hazır pakete sonradan yazılır: `unity-xcode-ipa.yml`, `apk_adres` (adres), `apk_is` (dosyayı taşıyan iş), IPA için `acik_ad=SonCephe.ipa`. Yalnız adres değişir (`paket_adres.py`); kod değişiklikleri bu yolla pakete girmez.
 - iOS `sc-ios-xcode` #3 başarılı (16 Mac dakikası, 512.907.995 bayt): sunucu adresi, giriş ekranı ve RP düzeltmeleri içinde. Telefonda denenmedi. Oyun içi içerik güncellemesi kapalı (`SC_ICERIK_ADRES` boş).
+
+## 31.12.2026: ilk telefon denemesi (iPhone, `SonCephe_yeni.ipa`)
+Kullanıcı canlı hesabıyla girdi, maç oynadı, araç sürdü. Bildirdiği hatalar ve bulunan nedenler (düzeltmeler telefonda henüz denenmedi):
+
+| Belirti | Neden | Düzeltme |
+|---|---|---|
+| Butonlar, harita, lobi, desen sayfası kayıyor ya da görünmüyor | Bir ekranın kökü olan parça (orta dayanaklı) havuzdan başka ekrana çocuk olarak veriliyor, yarım ekran kayıyordu; örtülen ekranın iç Canvas'ları açık kalıyordu | `Gorunum.kok`: dayanak her yerleşimde denetlenir; örtülen ekran `SetActive(false)` |
+| Araçtan inince karakter yok | Koltukta modelin kökü dünyada yazılıyor, inince geri alınmıyordu | `AracOturus.KokSifirla` |
+| Nişangâh görünmüyor | Kameranın yakın kırpması 10 cm; nişangâh göze 3,6–8 cm | Silah görünürken yakın kırpma 2,7 cm (`GozSilahi.YAKIN`) |
+| İlk girişte takılma | Gölgelendirici listesi 7 sn'de bitmezse oyun sırasında sürüyordu | Yalnız yüklemede (en çok 20 sn); ilk maçta kamera yükleme arkasında çevreye bir kez döner. Kazanç ölçülmedi |
+| Lobiye dönmüyor | Akışta hata bulunamadı; sonuç sayfası aynı kaymadan etkileniyordu | Kayma düzeltmesi; ikinci basış beklemeden lobiye döner |
+
+Ayrıca: "Unity" açılış görüntüsü kapalı, uygulama adı "Son Cephe", girişte Eğitim düğmesi yok (lobide duruyor), yükleme ekranında yazı yerine altta çubuk.

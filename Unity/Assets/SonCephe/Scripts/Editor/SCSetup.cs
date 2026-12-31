@@ -184,7 +184,8 @@ namespace SonCephe.EditorTools
         public static void PlayerSettingsSetup(StringBuilder log)
         {
             PlayerSettings.companyName = "SonCephe";
-            PlayerSettings.productName = "Son Cephe Unity";   // yayındaki uygulamayla karışmasın
+            PlayerSettings.productName = "Son Cephe";   // kullanıcı kararı: ekranda "Unity" yazmasın; yayındaki uygulamadan paket kimliğiyle ayrılır
+            PlayerSettings.SplashScreen.show = false; PlayerSettings.SplashScreen.showUnityLogo = false;   // Unity 6: kişisel lisansta da kapatılabilir
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PaketKimligi);
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, PaketKimligi);
             PlayerSettings.bundleVersion = "0.1.0";
@@ -218,7 +219,7 @@ namespace SonCephe.EditorTools
 
             var icon = AssetDatabase.LoadAssetAtPath<Texture2D>(SCPaths.UI + "/Ikon.png");
             if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
-            log.AppendLine("Oyuncu ayarları: Son Cephe Unity, " + PaketKimligi + ", yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 15+, Android 8.0+.");
+            log.AppendLine("Oyuncu ayarları: Son Cephe, " + PaketKimligi + ", yatay ekran, Linear, IL2CPP ARM64, Vulkan/GLES3, Metal, iOS 15+, Android 8.0+.");
         }
 
         // ------------------------------------------------------------ URP

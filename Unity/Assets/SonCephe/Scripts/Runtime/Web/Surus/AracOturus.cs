@@ -152,6 +152,8 @@ namespace SonCephe.Web.Surus
         /// <summary>1. şahısta baş çizilmez (arac.js basGizle).</summary>
         public void BasGizle(bool gizle) { if (_bas == null || gizle == _basGizli) return; _basGizli = gizle; if (gizle) { _basBoy = _bas.localScale; _bas.localScale = Vector3.one * .0001f; } else _bas.localScale = _basBoy; }
         /// <summary>Araçtan inince.</summary>
-        public void Birak() { arac = null; sark = binT = cik = 0f; SilahGorunur = true; BasGizle(false); }
+        public void Birak() { arac = null; sark = binT = cik = 0f; SilahGorunur = true; BasGizle(false); KokSifirla(); }
+        /// <summary>Koltukta kök dünyada yazılır (Kok); inince oyuncunun ayağının altına, modelin kendi yerine döner. Dönmezse gövde araçtaki yerinde asılı kalır, oyuncu görünmez.</summary>
+        void KokSifirla() { if (_kok != null && _kok.parent != null) { _kok.localPosition = Vector3.zero; _kok.localRotation = Quaternion.identity; } }
     }
 }

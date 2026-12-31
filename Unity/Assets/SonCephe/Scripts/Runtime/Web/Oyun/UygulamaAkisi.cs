@@ -89,8 +89,7 @@ namespace SonCephe.Web.Oyun
         // ------------------------------------------------------------ IAkisIsleri
         public long KayitliMac { get => long.TryParse(PlayerPrefs.GetString(KMac, "0"), out long v) ? v : 0; set { PlayerPrefs.SetString(KMac, value.ToString()); PlayerPrefs.Save(); } }
         void IAkisIsleri.KapiAc(string yazi) { YuklemeKapat(); LobiSahnesineGec(); Kapi(); Soyle(yazi); }
-        void Kapi() { if (Y.Bul<AcilisEkrani>() == null) Y.Ac(new AcilisEkrani()); EgitimDugmesiKoy(); }
-        void EgitimDugmesiKoy() { if (Y.Bul<EgitimDugmesi>() == null) Y.Ac(new EgitimDugmesi(EgitimeGir, () => Istemci == null ? "Sunucu ayarlı değil: " + Neden : !Y.Cihaz.InternetVar ? "İnternet bağlantın yok" : "")); }
+        void Kapi() { if (Y.Bul<AcilisEkrani>() == null) Y.Ac(new AcilisEkrani()); }
         void IAkisIsleri.LobiAc(string yazi) { LobiSahnesineGec(); if (Y.Bul<LobiEkrani>() == null) Y.Ac(new LobiEkrani()); Soyle(yazi); }
         void IAkisIsleri.MacBirak() { var a = Istemci; if (a != null && a.Mac.Durum != MacDurumu.Yok) a.Mac.Birak(); if (a != null) a.Izleme.Birak(); }
         async void IAkisIsleri.MacaDon() { try { await Istemci.Eslesme.Don(); } catch (AgHata h) { KayitliMac = 0; if (h.Kod != "iptal") Soyle("Maçına dönülemedi: " + Ekran.Hata(h)); } catch (Exception e) { Debug.LogException(e, this); } }
@@ -102,7 +101,7 @@ namespace SonCephe.Web.Oyun
 
         void HalDegisti(AkisHali h)
         {
-            HataEkrani.Adim(h + (Makine.Oyunda ? " · " + HaritaAdi() : "")); if (h != AkisHali.Acilis) HataEkrani.Acildi(); if (h != AkisHali.Kapi && Y != null) { var e = Y.Bul<EgitimDugmesi>(); if (e != null) Y.Kapat(e); } else if (h == AkisHali.Kapi && Oturum != null) EgitimDugmesiKoy(); if (h == AkisHali.Lobi) IcerikGuncelleyici.Hazir();
+            HataEkrani.Adim(h + (Makine.Oyunda ? " · " + HaritaAdi() : "")); if (h != AkisHali.Acilis) HataEkrani.Acildi(); if (h == AkisHali.Lobi) IcerikGuncelleyici.Hazir();
         }
 
         // ------------------------------------------------------------ yükleme ekranı

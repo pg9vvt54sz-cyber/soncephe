@@ -79,6 +79,12 @@ namespace SonCephe.Web.Arayuz
             if (y.text != (a.yer ?? "")) y.text = a.yer ?? ""; if (giris.text != a.deger) giris.text = a.deger; girisYaz = false;
         }
 
+        // Havuzdaki parça bir ekranda kök, ötekinde çocuk olabilir; ayrı Canvas taşıyan parçanın yerini de Unity değiştirebilir. Bu yüzden dayanak her yerleşimde denetlenir.
+        static readonly Vector2 s_Sol = new Vector2(0, 1), s_Orta = new Vector2(.5f, .5f);
+        /// <summary>Ekranın kökü: ortaya dayanır, yeri düğümden değil klavye kaymasından gelir.</summary>
+        internal bool kok; float kay; internal float Kay => kay;
+        internal void KayKoy(float k) { kay = k; if (d != null) Yer(); }
+
         public void Uygula(ArayuzCizici c, Ekran e, Dugum n, float sd)
         {
             bool yeni = d == null; var eski = d; if (eski != null && eski != n && eski.gor == this) eski.gor = null; d = n; n.gor = this; taban = sd; ekran = e; sd *= n.saydam; bool sdDegisti = sd != saydam; saydam = sd; Yer();
@@ -115,10 +121,11 @@ namespace SonCephe.Web.Arayuz
         {
             if (rt.gameObject.activeSelf == d.sonuk) rt.gameObject.SetActive(!d.sonuk);
             if (grup != null && d.canli == Canli.Yok) { float a = float.IsNaN(d.solma) ? 1 : d.solma; if (grup.alpha != a) grup.alpha = a; }
+            var a0 = kok ? s_Orta : s_Sol; if (rt.anchorMin != a0) rt.anchorMin = a0; if (rt.anchorMax != a0) rt.anchorMax = a0; if (rt.pivot != s_Orta) rt.pivot = s_Orta; if (rt.localPosition.z != 0) { var q = rt.localPosition; q.z = 0; rt.localPosition = q; }
             var b = new Vector2(d.w, d.h); if (rt.sizeDelta != b) rt.sizeDelta = b; var p = Konum(); if (rt.anchoredPosition != p) rt.anchoredPosition = p;
             var r = Quaternion.Euler(0, 0, -d.donme); if (d.canli != Canli.Don && rt.localRotation != r) rt.localRotation = r; var s = new Vector3(d.olcek, d.olcek, 1); if (rt.localScale != s) rt.localScale = s;
         }
-        Vector2 Konum() => new Vector2(d.x + d.oteX * .01f * d.w + d.otePx + d.w / 2, -(d.y + d.oteY * .01f * d.h + d.otePy + d.h / 2));
+        Vector2 Konum() => kok ? new Vector2(0, kay) : new Vector2(d.x + d.oteX * .01f * d.w + d.otePx + d.w / 2, -(d.y + d.oteY * .01f * d.h + d.otePy + d.h / 2));
 
         void Cocuklar(float sd)
         {
@@ -170,7 +177,7 @@ namespace SonCephe.Web.Arayuz
         {
             ciz.Cikar(this); if (sahneAdi != null && ciz.Sahne != null) ciz.Sahne.Kapat(sahneAdi); sahneAdi = null; if (sahne != null) sahne.Doku(null, 0, 0); if (resim != null) ciz.Dokular.Birak(resim); if (cizim != null) ciz.Dokular.Birak(cizim); if (d != null && d.gor == this) d.gor = null; if (!rt.gameObject.activeSelf) rt.gameObject.SetActive(true);
             if (giris != null && giris.isFocused) giris.DeactivateInputField(); d = null; ekran = null; if (dokun != null) dokun.d = null; if (cek != null) cek.d = null; if (grup != null) grup.alpha = 1; if (kaydir != null) kaydir.velocity = Vector2.zero;
-            rt.localRotation = Quaternion.identity; rt.localScale = Vector3.one;
+            kok = false; kay = 0; rt.anchorMin = rt.anchorMax = s_Sol; rt.localRotation = Quaternion.identity; rt.localScale = Vector3.one;
         }
 
         // ---- görünüş özetleri: aynıysa ağ yeniden kurulmaz
