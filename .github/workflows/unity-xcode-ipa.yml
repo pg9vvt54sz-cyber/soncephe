@@ -15,7 +15,7 @@ on:
         options: [Rehine, SonCephe]
         default: Rehine
       tasima:
-        description: "Yalnız dosya taşıma: bağlantıdaki APK/IPA şifrelenip taslak sürüme konur"
+        description: "Yalnız dosya taşıma: bağlantıdaki APK/IPA şifrelenip bir günlüğüne saklanır"
         type: boolean
         default: false
       baglanti:
@@ -61,23 +61,19 @@ jobs:
           SC_SIFRELI="$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"]))["inputs"].get("sifreli") or "")')"; export SC_SIFRELI
           python3 RehineKurtarma/Araclar/Derleme/xcode_aktar.py coz
 
-  # Bağlantıdaki dosyayı alıcının açık anahtarıyla şifreler. Taslak sürümü yalnız depoya yazabilenler görür; teslimden sonra silinir.
+  # Bağlantıdaki dosyayı alıcının açık anahtarıyla şifreler. Dosya bir gün sonra kendiliğinden silinir.
   tasima:
     name: Dosya taşıma
     if: ${{ inputs.tasima }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    permissions:
-      contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: claude/gifted-keller-gatrln
           sparse-checkout: RehineKurtarma/Araclar/Derleme
           persist-credentials: false
-      - name: İndir, şifrele, taslağa koy
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: İndir ve şifrele
         run: |
           python3 - "$RUNNER_TEMP/ayar" <<'PY'
           import json, os, sys
@@ -89,7 +85,14 @@ jobs:
           curl -sS --fail --retry 3 --max-time 600 -K "$RUNNER_TEMP/ayar" -o "$RUNNER_TEMP/dosya"
           stat -c 'Boyut: %s' "$RUNNER_TEMP/dosya"; sha256sum "$RUNNER_TEMP/dosya" | cut -d' ' -f1
           openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -in "$RUNNER_TEMP/dosya" -out "$RUNNER_TEMP/dosya.cms" RehineKurtarma/Araclar/Derleme/alici.pem
-          gh release create "aktarim-$GITHUB_RUN_ID" "$RUNNER_TEMP/dosya.cms" --repo "$GITHUB_REPOSITORY" --draft --title "Geçici dosya aktarımı" --notes "Şifreli; teslimden sonra silinir."
+          rm "$RUNNER_TEMP/dosya"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sifreli_dosya
+          path: ${{ runner.temp }}/dosya.cms
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
   ipa:
     name: İmzasız ${{ inputs.oyun || 'Rehine' }}.ipa

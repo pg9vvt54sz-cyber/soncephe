@@ -1,6 +1,6 @@
 # APK ve IPA alma
 
-**Durum (31.12.2026):** Android derlemesi #1 başarılı (Unity Cloud, 21,3 dakika, APK 120 MB). Telefonda denenmedi. iOS derlemesi başlatılamadı: Unity Cloud, yapılandırmaya bir imza kaydı bağlanmadan iOS derlemesini kabul etmiyor (HTTP 409 "not linked to any signing credentials").
+**Durum (31.12.2026):** Android derlemesi #1 başarılı (Unity Cloud, 21,3 dakika, APK 120 MB). Telefonda denenmedi. iOS derlemesi #1 5,2 dakikada durdu: LiveKit paketindeki kamera kodu yüzünden iOS kamera açıklaması istiyordu, eklendi. Unity Cloud, imza kaydı bağlı olmayan iOS yapılandırmasını derlemiyor; bu yüzden SON CEPHE'nin kaydı bağlı ve yapılandırmada `com.soncephe.unity` yazıyor. Paket yine `com.soncephe.rehine` kimliğiyle çıkar (`RehineKurulum.Kimlik`), Xcode adımı imzalamaz (`Araclar/iOS`).
 
 Unity Cloud → Son Cephe projesi → Build Automation → Configurations → yeni yapılandırma. SON CEPHE'nin yapılandırmaları olduğu gibi kalır.
 
