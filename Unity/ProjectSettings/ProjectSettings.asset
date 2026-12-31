@@ -534,7 +534,7 @@ PlayerSettings:
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
-  cameraUsageDescription: 
+  cameraUsageDescription: "Oyun kameray\u0131 kullanmaz. Bu a\xE7\u0131klama yaln\u0131zca sesli konu\u015Fma paketinin i\xE7inde kamera kodu bulundu\u011Fu i\xE7in gereklidir."
   locationUsageDescription: 
   microphoneUsageDescription: "Tak\u0131m arkada\u015Flar\u0131nla sesli konu\u015Fabilmen i\xE7in mikrofon kullan\u0131l\u0131r. Mikrofon yaln\u0131zca sen a\xE7t\u0131\u011F\u0131nda \xE7al\u0131\u015F\u0131r."
   bluetoothUsageDescription: 
