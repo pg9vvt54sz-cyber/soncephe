@@ -4,7 +4,7 @@ import { HARITALAR } from '/haritalar.js';
 const L = __scL;
 export { paket } from './paket.mjs';
 export const grup = () => { let g = null; for (const c of L.scene.children) if (c.isGroup && (!g || c.children.length > g.children.length)) g = c; return g; };
-export async function ac(ad, ek) { ek ??= ad === 'ada' ? ['Kit_Doga'] : []; const m = HARITALAR[ad].m; L.haritaSec(ad); if (m.hazirla) await m.hazirla(); ek = [...(HARITALAR[ad].ek || []), ...ek]; if (ek.length) await L.loadSet(ek, 'x', () => {}); L.dunyaKur(); return grup(); }
+export async function ac(ad, ek) { ek ??= ad === 'ada' || ad === 'canakkale' ? ['Kit_Doga'] : []; /* kayaların modeli: yüklenmezse kayaların yalnız çarpışması kalır */ const m = HARITALAR[ad].m; L.haritaSec(ad); if (m.hazirla) await m.hazirla(); ek = [...(HARITALAR[ad].ek || []), ...ek]; if (ek.length) await L.loadSet(ek, 'x', () => {}); L.dunyaKur(); return grup(); }
 // haritalar.js bilgileri (işlev olmayan her alan)
 export function katalog() { const o = {}; for (const [ad, b] of Object.entries(HARITALAR)) { const k = o[ad] = {}; for (const [a, v] of Object.entries(b)) if (a !== 'm' && typeof v !== 'function') k[a] = v; k.img = 'Harita/kart_' + ad; k.INIS = b.m.INIS; k.ETIKET = b.m.ETIKET || []; k.ARAC_YER = b.m.ARAC_YER || []; } return o; }
 // oyunun çarpışma kutuları ve basamakları; sunucu dosyalarıyla (ambar.json.gz) aynı düzen

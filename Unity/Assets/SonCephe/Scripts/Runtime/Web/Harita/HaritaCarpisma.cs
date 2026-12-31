@@ -37,12 +37,21 @@ namespace SonCephe.Web.Harita
         {
             Ad = p.Yazi("ad"); Buyuk = p.Yazi("tur") == "buyuk"; X = p.S("X"); Z = p.S("Z");
             var m = p.L("mat"); MalzemeAdlari = new string[m.Count]; for (int i = 0; i < m.Count; i++) MalzemeAdlari[i] = SCJson.S(m[i]);
-            B = p.F4("kutu"); Mat = p.U1("mat"); Ray = p.U1("ray"); Sayi = Mat.Length; _yok = p.Var("yok") ? p.U1("yok") : null;
+            B = p.F4("kutu"); Mat = p.U1("mat"); Ray = p.U1("ray"); _yok = p.Var("yok") ? p.U1("yok") : null; if (!Web && p.Var("ekKutu")) EkKutular(p.F4("ekKutu"), ref B, ref Mat, ref Ray, ref _yok, MalzemeAdlari); Sayi = Mat.Length;
             Kat = p.F8("kat"); Eksen = p.U1("eksen");
             if (Buyuk) Arazi = new AraziVeri(p);
             _ox = X + 40; _oz = Z + 40; _gw = (int)Math.Ceiling((2 * X + 80) / Ho); _gh = (int)Math.Ceiling((2 * Z + 80) / Ho);
             Izgara(Sayi, false, out _kb, out _kl); Izgara(Eksen.Length, true, out _fb, out _fl);
             _damga = new uint[Sayi];
+        }
+
+        /// <summary>Yalnız web ile karşılaştırma sınamalarında true: ek kutular okunmaz.</summary>
+        public static bool Web;
+        // Web'de görünen ama içinden geçilen kütleler (moloz yığını, uçurum, enkaz kenarı): Tools/Aktarim/harita_onar.py. Betondur, bastığı ve tırmandığı yer sayılır.
+        static void EkKutular(float[] e, ref float[] B, ref byte[] Mat, ref byte[] Ray, ref byte[] yok, string[] adlar)
+        {
+            int n = Mat.Length, m = e.Length / 6; var b = new float[(n + m) * 6]; Array.Copy(B, b, n * 6); Array.Copy(e, 0, b, n * 6, m * 6); var t = new byte[n + m]; Array.Copy(Mat, t, n); var r = new byte[n + m]; Array.Copy(Ray, r, n); byte bt = (byte)Math.Max(0, Array.IndexOf(adlar, "beton")); for (int i = n; i < n + m; i++) t[i] = bt;
+            if (yok != null) Array.Resize(ref yok, n + m); B = b; Mat = t; Ray = r;
         }
 
         int Hx(double x) => (int)WebSayi.Kis(Math.Floor((x + _ox) / Ho), -2, _gw + 1);

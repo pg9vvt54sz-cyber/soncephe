@@ -7,7 +7,7 @@ static class HaritaTesti
     static double S(double v) => double.IsPositiveInfinity(v) ? 1e30 : double.IsNegativeInfinity(v) ? -1e30 : v;
     static double[] Yol(SiperSorgu.Tirmanis t) { if (t == null) return Array.Empty<double>(); var o = new double[17]; t.P.CopyTo(o, 0); o[12] = t.H; t.D.CopyTo(o, 13); o[16] = t.Yaw; return o; }
     static int Main(string[] a)
-    {
+    { HaritaCarpisma.Web = true;
         var J = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); int kotu = 0;
         foreach (var kv in J)
         {
