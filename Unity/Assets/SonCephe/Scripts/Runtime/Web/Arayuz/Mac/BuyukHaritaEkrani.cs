@@ -15,7 +15,8 @@ namespace SonCephe.Web.Arayuz
         public static float HaritaBoyu(ArayuzYonetici y) => Mathf.Min(y.Boy - 58, y.En * .56f - 50);
         /// <summary>Panelin sol kenarı (px): ortadaki yazılar ona göre kayar.</summary>
         public static float Sol(MacHud h) => h.Y.En - HaritaBoyu(h.Y) - 62 - Mathf.Max(6, h.Y.GR);
-        public override void Acildi() { lej = H.Yerel.Oku("hrtLej", "1") == "1"; }
+        GorevPaneli rp; public override void Acildi() { lej = H.Yerel.Oku("hrtLej", "1") == "1"; rp = new GorevPaneli(H, "fmrp"); rp.Ac(); }
+        public override void Kapandi() { if (rp != null) rp.Kapat(); }
 
         // ---------------------------------------------------------------- çevirme (harita.js dunya, ekran, sinirla, yakin)
         void Sinirla() { float gx = Mathf.Max(0, yarX - W / 2 / OlX), gz = Mathf.Max(0, yarZ - W / 2 / OlZ); cx = Mathf.Clamp(cx, -gx, gx); cz = Mathf.Clamp(cz, -gz, gz); }
@@ -52,14 +53,14 @@ namespace SonCephe.Web.Arayuz
         {
             son = H.HD.harita; if (son != null) { yarX = son.YariX; yarZ = son.yariZ; } W = HaritaBoyu(H.Y); Sinirla(); isaretVar = H.Isaretim.HasValue; tkSay = TakimIsr().Count; birik = 1;
             var r = HaritaAlani; float sol = Sol(H); var p = Kutu(sol, 0, H.Y.En - sol, H.Y.Boy).Zemin("linear-gradient(90deg,rgba(13,16,19,.86),rgba(13,16,19,.95) 12%)").KenarS(1, "rgba(255,255,255,.16)").Tikla(() => { }, true);
-            var h = Kutu(r.x - sol, r.y, W, W).Zemin("#232a22").Kirp().Cek(Dokun).Ad("fm").Ekle(resim = son != null && son.resim != null ? new Dugum { resim = son.resim, sigdir = Sigdir.Doldur, kesit = new float[] { 0, 0, 1, 1 } }.Dolu() : null, ust = new Dugum().Dolu().Cizim(Ust)); I.Kur(h, "0 0 2px rgba(0,0,0,.75),0 0 1.2px rgba(0,0,0,.75)"); Y_.Kur(h); if (lej) h.Ekle(Lejant());
+            var h = Kutu(r.x - sol, r.y, W, W).Zemin("#232a22").Kirp().Cek(Dokun).Ad("fm").Ekle(resim = son != null && son.resim != null ? new Dugum { resim = son.resim, sigdir = Sigdir.Doldur, kesit = new float[] { 0, 0, 1, 1 } }.Dolu() : null, ust = new Dugum().Dolu().Cizim(Ust).Onden()); I.Kur(h, "0 0 2px rgba(0,0,0,.75),0 0 1.2px rgba(0,0,0,.75)"); Y_.Kur(h); if (lej) h.Ekle(Lejant());
             float x = r.xMax - sol + 4, w = 44; var s = Dugum.Sutun(Dg("hr_kapat", 46, 28, Kapat, "fmKapat"), Dg("hr_tum", 40, 24, () => { oto = false; zoom = 1; cx = cz = 0; Yenile(); }, "fmTum"), Dugum.Satir(Dugum.Yaz("+", 30, Tip.C6, "#fff").Lh(1)).Ortala().Boy(32).Ad("fmArti").Tikla(() => Dugme(1.6f)), cubuk = new Dugum().Esne().Cek(Cubuk).Ad("fmCub").Ekle(new Dugum().Mutlak(4, float.NaN, 4, w / 2 - 1).En(2).Zemin("rgba(255,255,255,.5)"), topuz = new Dugum().Mutlak(0, float.NaN, float.NaN, w / 2 - 11).En(22).Boy(10).Kose(2).Zemin("#fff").Golge("0 1px 4px rgba(0,0,0,.7)")),
                 Dugum.Satir(Dugum.Yaz("−", 30, Tip.C6, "#fff").Lh(1)).Ortala().Boy(32).Ad("fmEksi").Tikla(() => Dugme(1 / 1.6f)), Dugum.Satir(Dugum.Yaz("OTO", 15, Tip.C7, oto ? "#f0b232" : "#dfe4e8").Tek().Lh(1).Ara(.45f)).Ortala().Boy(30).Dis(4, 3, 2, 3).Kenar(2, oto ? "#f0b232" : "rgba(255,255,255,.55)").Ad("fmOto").Tikla(() => { oto = !oto; if (oto && zoom <= 1.01f) zoom = Mathf.Min(4, EnCok); Yenile(); }),
                 Dg("hr_ben", 40, 24, Ortala, "fmBen")).Mutlak(r.y, float.NaN, float.NaN, x).En(w).Boy(W + 42);
             var ok = new Dugum().Cizim((d, A, px) => { const float o = 17 / 24f; K.Bas(A, 0, 0, o, px); K.Cizgi(5, 9, 12, 16, 2.4f, "#f0b232", true); K.Cizgi(12, 16, 19, 9, 2.4f, "#f0b232", true); }).Kare(17).Don(lej ? 0 : -90); Dugum Grup(params Dugum[] c) => Dugum.Satir(c).Boy(36).Zemin("rgba(30,35,40,.92)"); Dugum Ayrac(Dugum d) => d.Ekle(new Dugum().Mutlak(10, float.NaN, 10, 0).En(1).Zemin("rgba(255,255,255,.35)"));
             var a = Dugum.Satir(Grup(Dugum.Satir(Dugum.Yaz("Açıklama", 16, Tip.C7, "#f0b232").Tek().Lh(1), ok).Diz(Hiza.Orta).Bosluk(8).Ic(0, 10, 0, 12).Boy(36).Ad("fmLejB").Tikla(() => { lej = !lej; H.Yerel.Yaz("hrtLej", lej ? "1" : "0"); Yenile(); }), Ayrac(Dg("hr_goz", 36, 24, () => { simge = !simge; Yenile(); }, "fmGoz", simge ? "#fff" : "#9aa3ab").En(48).Ekle(simge ? null : new Dugum().Cizim((d, A, px) => { K.Bas(A, 0, 0, 1, px); K.Cizgi(4, 4, 20, 20, 1.8f, "#9aa3ab", true); }).Mutlak(6, float.NaN, float.NaN, 12).Kare(24)))), Dugum.Bos(),
                 Grup(Dg("hr_isr", 36, 24, () => { isr = !isr; Yenile(); }, "fmIsr", isr ? "#f5a81c" : "#fff").En(48), Ayrac(Dg("hr_tk", 36, 24, Takimdan, "fmTk", "#fff", tkSay > 0).En(48)), Ayrac(Dg("hr_sil", 36, 24, () => { H.IsaretKoy(null); Kirli(); }, "fmSil", "#fff", isaretVar).En(48)))).Mutlak(r.yMax + 6, float.NaN, float.NaN, r.x - sol).En(W);
-            return Yuzey(p.Ekle(h, s, a));
+            return Yuzey(p.Ekle(h, s, a), rp.Ciz(sol - 6, r.y, W + 42));
         }
         void Ortala() { if (!Benim(out var p)) { H.Y.Uyari("Bekleme alanındasın: maç başlayınca yerin görünür"); return; } zoom = zoom <= 1.01f ? Mathf.Min(4, EnCok) : zoom; cx = p.x; cz = p.y; Sinirla(); Yaz(); }
         Vector2 cubD; void Cubuk(Cekme e) { if (e.basladi) { bool ben = Benim(out var p); cubD = zoom <= 1.01f && ben ? p : Dunya(W / 2, W / 2); } float o = 1 - Mathf.Clamp01((e.y - 8) / Mathf.Max(1, e.boy - 16)); Yakin(Mathf.Pow(EnCok, o), W / 2, W / 2, cubD); }
@@ -85,6 +86,7 @@ namespace SonCephe.Web.Arayuz
         static bool Orta(float a, float b, float s, out float o) { float l = Mathf.Max(a, -s), r = Mathf.Min(b, s); o = (l + r) / 2; return r - l > 11; }
         public override void Kare(float dt)
         {
+            if (rp.Kare(dt)) Yenile();
             if (H.HD.harita != son || H.MacBitti) { if (H.MacBitti) Kapat(); else Yenile(); return; } birik += dt; if (birik < 1 / 20f) return; birik = 0; if (H.Isaretim.HasValue != isaretVar || TakimIsr().Count != tkSay) { Kirli(); if (dt > 0) return; } if (oto && Benim(out var p)) { cx = p.x; cz = p.y; Sinirla(); } Yaz();
         }
     }

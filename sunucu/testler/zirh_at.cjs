@@ -1,0 +1,12 @@
+// Üstteki kask ve yelek yere atılır, yıprandığı kadarıyla geri alınır; üstte olmayan atılamaz. Çalıştır: node sunucu/testler/zirh_at.cjs
+'use strict'; const { Mac } = (() => { const m = require('../mac.js'); return { Mac: m.Mac || Object.values(m).find(v => typeof v === 'function' && v.prototype?.ele) }; })(); let hata = 0;
+const kur = hr => { const L = [], Y = [], m = Object.create(Mac.prototype); Object.assign(m, { faz: 'savas', t: 100, yerde: 0, arac: [], sandiklar: [], ganimet: new Map(), alinan: new Set(), dno: 0, id: 1, hr, H: { zemin: () => 0 }, takim: [], birim: [], herkes: o => L.push(o), yolla: (u, o) => Y.push(o) });
+  const u = { i: 0, tk: 0, gid: 'g', al: 1, hp: 100, zirh: 72, kask: { dur: 41, lvl: 3 }, vh: -1, dn: 0, x: 0, y: 0, z: 0, esya: {}, elde: new Map([['helmet3', 1]]), kan: 0 }; m.birim.push(u); const at = (e, zt = 1) => m.mesaj(u, { k: 'at', e, n: 5, x: .5, y: 0, z: .5, zt }, 0), al = () => { const l = [...m.ganimet.values()].pop(); m.mesaj(u, { k: 'al', id: l.id, el: 1 }, 0); }; return { m, u, L, Y, at, al }; };
+const bak = (ad, v, b) => { v = JSON.stringify(v); b = JSON.stringify(b); if (v !== b) hata++; console.log(v === b ? 'GEÇTİ' : 'KALDI', ad, v, v === b ? '' : '≠ ' + b); };
+let k = kur('ada'); k.at('helmet3'); bak('kask çıkar', [k.u.kask, k.m.ganimet.size, k.u.elde.get('helmet3'), k.L.map(o => o.k + ':' + o.kind + ':' + o.n)], [{ lvl: 0, dur: 0 }, 1, 0, ['dr:helmet3:1']]); bak('oyuncuya yeni durum', [k.Y[0].k, k.Y[0].kl, k.Y[0].kd], ['can', 0, 0]);
+k.at('helmet3'); bak('ikinci kez atılamaz', k.m.ganimet.size, 1); k.al(); bak('kask yıprandığı kadarıyla döner', k.u.kask, { lvl: 3, dur: 41 }); bak('son durum yollanır', [k.Y.at(-1).k, k.Y.at(-1).kd], ['can', 41]);
+k.at('armor'); bak('başka seviye yelek atılamaz', [k.u.zirh, k.m.ganimet.size], [72, 0]); k.at('armor3'); bak('yelek çıkar', [k.u.zirh, k.m.ganimet.size], [0, 1]); k.al(); bak('yelek 72 döner', k.u.zirh, 72);
+k = kur('ada'); k.u.zirh = 30; k.at('armor'); bak('Sv.2 yelek', k.u.zirh, 0); k = kur('ada'); k.u.dn = 1; k.at('helmet3'); bak('yerdeyken atılamaz', [k.u.kask.lvl, k.m.ganimet.size], [3, 0]);
+k = kur('ada'); k.u.zirh = 30; k.u.zt = 'armor3'; k.at('armor3'); k.al(); bak('yıpranmış Sv.3', [k.u.zirh, k.u.zt], [30, 'armor3']);
+k = kur('canakkale'); k.at('helmet3'); bak('Çanakkale kask görünümü', k.L.map(o => o.k), ['kask55', 'dr']);
+console.log(hata ? 'SONUÇ: ' + hata + ' hata' : 'SONUÇ: sorun yok'); process.exit(hata ? 1 : 0);

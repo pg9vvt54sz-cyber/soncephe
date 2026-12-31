@@ -62,7 +62,7 @@ namespace SonCephe.Web.Hareket
         {
             if (m_Anim == null || m_Anim.runtimeAnimatorController == null) return; Son = d; var A = m_Anim; bool yerHal = d.hal == GovdeHali.Yer;
             // gidiş: gövdeye göre hız, kısa bir yumuşatmayla
-            double k = _ilk ? 1 : HM.Pay(dt, d.ben ? 22 : 12); _sag += (d.sag - _sag) * k; _ileri += (d.ileri - _ileri) * k; _hiz = HM.Boy(_sag, _ileri); if (_hiz < .02 && d.hiz < .02) _sag = _ileri = _hiz = 0; double yon = _hiz > .05 ? Math.Atan2(_sag, _ileri) : 0;
+            double k = _ilk ? 1 : HM.Pay(dt, d.ben ? HareketHizi.AnimBen : HareketHizi.AnimUzak); _sag += (d.sag - _sag) * k; _ileri += (d.ileri - _ileri) * k; _hiz = HM.Boy(_sag, _ileri); if (_hiz < .02 && d.hiz < .02) _sag = _ileri = _hiz = 0; double yon = _hiz > .05 ? Math.Atan2(_sag, _ileri) : 0;
 
             // zıplama ve iniş
             if (yerHal) { zipla.Kare(dt, transform.position.y, double.NaN, _hiz, yon, adim.evre, d.yerde, d.hazir, d.dikeyHiz, d.hedefHiz); if (!double.IsNaN(zipla.yeniEvre)) adim.evre = zipla.yeniEvre; } else zipla.Sifirla();
@@ -122,7 +122,7 @@ namespace SonCephe.Web.Hareket
         void Kollar(in HareketDurumu d, float dt)
         {
             var A = m_Anim; bool yer = d.hal == GovdeHali.Yer || d.hal == GovdeHali.Yat; bool sil = d.el == ElHali.Silah && yer && _jest.Length == 0 && !d.yarali;
-            float n = d.nisan && sil ? 1f : 0f; NisanPay = _ilk ? n : Mathf.MoveTowards(NisanPay, n, dt / (n > NisanPay ? .10f : .18f)); A.SetFloat(pNisan, Mathf.SmoothStep(0f, 1f, NisanPay));
+            float n = d.nisan && sil ? 1f : 0f; NisanPay = _ilk ? n : Mathf.MoveTowards(NisanPay, n, dt / (n > NisanPay ? HareketHizi.Omuzla : .18f)); A.SetFloat(pNisan, Mathf.SmoothStep(0f, 1f, NisanPay));
             SilahPay = _ilk ? sil ? 1f : 0f : Mathf.MoveTowards(SilahPay, sil ? 1f : 0f, dt / (sil ? .16f : .12f)); A.SetLayerWeight(HareketAdlari.Silah, Mathf.SmoothStep(0f, 1f, SilahPay));
             if (d.el == ElHali.Silah)
             {
@@ -136,7 +136,7 @@ namespace SonCephe.Web.Hareket
 
             bool ucus = zipla.hal == ZiplaHali.Ucus; AyakPay = Mathf.MoveTowards(AyakPay, d.hal == GovdeHali.Yer && d.yerde && !ucus && _jest.Length == 0 ? 1f : 0f, dt / (d.yerde && !ucus ? .10f : .045f));
             ElPay = Mathf.MoveTowards(ElPay, sil && _is < 0 && _eyAg <= 0f ? 1f : 0f, dt / (sil && _is < 0 ? .10f : .045f)); // şarjör değiştirirken, çekerken ve bomba atarken kolu klip sürer
-            DeparPay = (float)(HM.Yum(YuruyusHareketi.Kosu + .05, YuruyusHareketi.HizliKosu, _hiz) * (1 - d.com)); var g = new UstGovde.Girdi { pitch = d.pitch, egil = d.egil, nis = Mathf.SmoothStep(0f, 1f, NisanPay), el = SilahPay, yat = d.yerdelik, dep = DeparPay, com = d.com, ads = d.ads, kapali = !yer || _jest.Length > 0 || d.yarali, ben = d.ben, atis = d.atis, sinif = d.sinif }; ust.Kare(dt, g);
+            DeparPay = (float)(HM.Yum(YuruyusHareketi.Kosu + .05, YuruyusHareketi.HizliKosu, _hiz) * (1 - d.com)); var g = new UstGovde.Girdi { pitch = d.pitch, egil = d.egil, nis = Mathf.SmoothStep(0f, 1f, NisanPay), el = SilahPay, yat = d.yerdelik, dep = DeparPay, com = d.com, ads = d.ads, kapali = !yer || _jest.Length > 0 || d.yarali, ben = d.ben, atis = d.atis, sag = yer ? _sag * (1 - d.com * .5) : 0, sinif = d.sinif }; ust.Kare(dt, g);
         }
     }
 }

@@ -1,4 +1,5 @@
 using System;
+using SonCephe.Web.Hareket;
 using SonCephe.Web.Oyun;
 using SonCephe.Web.Surus;
 using UnityEngine;
@@ -10,6 +11,11 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Sürüş düğmelerinin durumu ve biçimi; dokunuş onundur, burada yalnız çizilir. Araç sistemi yoksa boş kalır.</summary>
         public AracKontrol Surus; Func<string, bool> aracGorunur;
         /// <summary>Hangi araç düğmesi görünür (sınamada elle verilir).</summary>
+        /// <summary>Araç düğmesinin ortası (px, y aşağı), ölçeği ve saydamlığı: oyuncunun düzeni, yoksa varsayılan. Dönen: oyuncu gizlemedi.</summary>
+        public bool AracYer(AracKontrol.Dugme d, bool pilot, out float x, out float y, out float s, out float a)
+        {
+            bool v = AracKontrol.Yer(AracDuzeni, d, pilot, new HudDuzeni.Kutu(0, 0, Y.En, Y.Boy), new HudDuzeni.Kutu(Y.GS, Y.GU, Y.En - Y.GS - Y.GR, Y.Boy - Y.GU - Y.GA), out double dx, out double dy, out double ds, out double da); x = (float)dx; y = (float)dy; s = (float)ds; a = (float)da; return v;
+        }
         public Func<string, bool> AracDugmesi { get => aracGorunur ?? (Surus != null ? Surus.Gorunur : (Func<string, bool>)null); set => aracGorunur = value; }
     }
 
@@ -24,18 +30,20 @@ namespace SonCephe.Web.Arayuz
         bool Var => H.Aracta && !H.Izle && !H.Ucus && !H.MacBitti && !H.Revirde || H.Havanda && !H.MacBitti; bool Pilot => D.arac.Acik && D.arac.surucu && (D.arac.hava || D.arac.siper && !D.arac.makineliVar);
         long Imza()
         {
+            if (H.AracDuzenleniyor) { long q = 1L << 62; foreach (var o in AracOge.Ogeler) { H.AracYer(AracKontrol.Bul(o.id), false, out float x, out float yy, out float s, out float sa); q = q * 31 + (long)(x * 8) * 7 + (long)(yy * 8) * 13 + (long)(s * 100) * 17 + (long)(sa * 100); } return (q * 31 + (H.AracDuzeni.secili ?? "").GetHashCode()) | 1; }
             if (!Var || H.Duzenleniyor) return 0; long m = 1; var g = H.AracDugmesi; if (g != null) for (int i = 0; i < Simge.Length; i++) if (g(Simge[i].id)) m |= 2L << i; var a = D.arac; m |= (long)(H.K.fpp ? 1 : 0) << 20 | (long)(a.koltuk & 7) << 21 | (long)(a.koltukSayisi & 15) << 24 | (long)(Pilot ? 1 : 0) << 28 | (long)(a.surucu ? 1 : 0) << 29 | (long)(a.Acik ? 1 : 0) << 30 | (long)((a.no + 1) & 255) << 31 | (long)(a.patlakLastik & 63) << 40; return m;
         }
         public override Dugum Ciz()
         {
             imza = Imza(); Array.Clear(L, 0, L.Length); hiz = can = irt = ad = null; sonHiz = sonIrt = -1; sonCan = -1; sonDir = 9; acik = imza != 0; var y = Yuzey(); if (!acik) return y; var gor = H.AracDugmesi; bool pilot = Pilot;
+            if (H.AracDuzenleniyor) { for (int i = 0; i < Simge.Length; i++) { var (id, sim) = Simge[i]; if (Array.Exists(AracOge.Ogeler, o => o.id == id)) y.Ekle((L[i] = Kur(AracKontrol.Bul(id), sim, false)).kok); } return y; }
             for (int i = 0; i < Simge.Length; i++) { var (id, sim) = Simge[i]; if (gor == null || !gor(id)) continue; var d = AracKontrol.Bul(id); if (d == null) continue; y.Ekle((L[i] = Kur(d, sim, pilot)).kok); }
             if (D.arac.Acik) { y.Ekle(Serit()); if (!D.arac.hava && !D.arac.siper && D.arac.tekerler != null && D.arac.tekerler.Length > 0) y.Ekle(Lastikler()); } return y;
         }
         Dg Kur(AracKontrol.Dugme d, string sim, bool pilot)
         {
-            bool k = pilot && d.ax > 0; float q = k ? d.ax : d.x, a = k ? d.ay : d.y, b = d.en, X = d.sag || k ? H.Y.En - H.Y.GR - q : H.Y.GS + q, Z = d.yukari ? (H.Y.Boy + H.Y.GU - H.Y.GA) * .5f - a : H.Y.Boy - H.Y.GA - a; var g = new Dg { d = d }; bool tar = d.id == "bTar", kam = d.id == "aKam";
-            g.kok = Kutu(X - b / 2, Z - b / 2, b, b).Ad(d.id); if (d.id == "aDir") { g.simge = new Dugum().Dolu().Cizim(DireksiyonCiz); g.kok.Ekle(g.simge); return g; }
+            float b = d.en; bool gor = H.AracYer(d, pilot, out float X, out float Z, out float ol, out float sa); var g = new Dg { d = d }; bool tar = d.id == "bTar", kam = d.id == "aKam";
+            g.kok = Kutu(X - b / 2, Z - b / 2, b, b).Olcek(ol).Saydam(gor ? sa : H.Duzenleniyor ? sa * .3f : 0).Ad(d.id); if (H.AracDuzenleniyor) { bool sec = H.AracDuzeni.secili == d.id; g.kok.Ekle(new Dugum().Mutlak(-3, -3, -3, -3).Kenar(sec ? 2 : 1, sec ? "#ffd36b" : "rgba(255,211,107,.55)").Kose(b)); } if (d.id == "aDir") { g.simge = new Dugum().Dolu().Cizim(DireksiyonCiz); g.kok.Ekle(g.simge); return g; }
             g.kok.Ekle(new Dugum().Dolu().Kose(b).Zemin(tar ? "rgba(12,14,18,.34)" : "rgba(58,60,62,.5)"), g.acik = new Dugum { sonuk = true }.Dolu().Kose(b).Zemin("rgba(34,36,38,.62)")); float s = tar ? 44 : kam ? b * .92f : b * .52f; g.simge = Dugum.Sim(sim, s, "#fff").Mutlak((b - s) / 2, float.NaN, float.NaN, (b - s) / 2); if (kam) g.simge.Saydam(.55f); g.kok.Ekle(g.simge);
             if (kam) g.kok.Ekle(Dugum.Yaz(H.K.fpp ? "1. Şahıs" : "3. Şahıs", 9.5f, Tip.C6, "#fff").Tek().YOrta().Lh(1).YGolge("0 0 3px #000").Mutlak(b / 2 - 4.75f, -8, float.NaN, -8)); else if (d.id != "aKoltuk" && !tar) { float f = d.id == "aTurbo" ? 13.5f : 11; g.kok.Ekle(Dugum.Yaz(d.ad, f, Tip.C6, "#fff").Tek().YOrta().Lh(1).YGolge("0 1px 2px #000").Mutlak(b + 2, -20, float.NaN, -20)); } return g;
         }
@@ -63,7 +71,7 @@ namespace SonCephe.Web.Arayuz
         public override void Kare(float dt)
         {
             if (dt > 0 && imza != Imza()) { Yenile(); return; } if (!acik) return;
-            for (int i = 0; i < L.Length; i++) { var g = L[i]; if (g == null) continue; if (g.acik == null) { float d = H.Surus != null ? H.Surus.DireksiyonYeri : 0; if (Mathf.Abs(d - sonDir) > .004f) { sonDir = d; g.simge.CizimYenile(); } continue; } bool b = g.d.basili || g.d.id == "aOto" && D.arac.otoHiz || g.d.id == "aTurbo" && D.arac.turbo; int v = b ? 1 : 0; if (v == g.son) continue; g.son = v; g.acik.Gorun(b); g.simge.RenkKoy(b ? "#ffc233" : "#fff"); }
+            if (H.AracDuzenleniyor) return; for (int i = 0; i < L.Length; i++) { var g = L[i]; if (g == null) continue; if (g.acik == null) { float d = H.Surus != null ? H.Surus.DireksiyonYeri : 0; if (Mathf.Abs(d - sonDir) > .004f) { sonDir = d; g.simge.CizimYenile(); } continue; } bool b = g.d.basili || g.d.id == "aOto" && D.arac.otoHiz || g.d.id == "aTurbo" && D.arac.turbo; int v = b ? 1 : 0; if (v == g.son) continue; g.son = v; g.acik.Gorun(b); g.simge.RenkKoy(b ? "#ffc233" : "#fff"); }
             if (hiz == null) return; var a = D.arac; int h = Mathf.RoundToInt(Mathf.Abs(a.hizKmS)); if (h != sonHiz) { sonHiz = h; hiz.YaziKoy(Sayilar.Al(h)); } float c = Mathf.Clamp01(a.can); if (Mathf.Abs(c - sonCan) > .004f && can != null) { sonCan = c; can.EnKoy((a.surucu ? 62 : 40) * c); can.BoyaKoy(c < .3f ? "#ff5a3c" : "#e9e6da"); }
             if (irt != null && (Mathf.RoundToInt(a.irtifa) != irtM || gazY >= 0 && Mathf.RoundToInt(a.gaz * 100) != gazY)) irt.YaziKoy(Irtifa());
         }

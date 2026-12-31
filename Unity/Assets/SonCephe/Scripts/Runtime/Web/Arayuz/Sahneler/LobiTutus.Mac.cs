@@ -16,6 +16,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public struct MacGirdi { public float dt, hiz, yon, evre, com, yat, surun, hava, nisan, depar, dolum, cek, koy, incele, eylem, duvar, atisGecen; public bool tetik; public UstGovde ust; public Vector3 bak; }
 
         static readonly string[] s_Durus = { "yuru", "kos", "depar", "comel", "hava", "nisan", "yat", "surun" };
+        static readonly float[] s_Rahat = { -.035f, -.13f, .02f, -.16f, .16f, -.06f };
         readonly float[] _p = new float[8], _h = new float[8]; float _wy, _wk, _wd, _wh, _ws, _wr, _solW, _yk, _ad, _faz, _nefT; bool _mVar; Vector3 _uc, _el; bool _elVar; Quaternion _gd = Quaternion.identity; Transform _kalca;
         public bool Hazir => _hazir;
 
@@ -39,6 +40,10 @@ namespace SonCephe.Web.Arayuz.Sahneler
             _wr = g.dolum >= 0f && g.dolum < 1f ? Yum(0f, .12f, g.dolum) * (1f - Yum(.88f, 1f, g.dolum)) : Mathf.Max(0f, _wr - dt / .12f);
             for (int i = 0; i < 8; i++) _h[i] = 0f; Kar(_h, tur, "bekle", 1f); Kar(_h, tur, "yuru", _wy); Kar(_h, tur, "kos", _wk); Kar(_h, tur, "depar", _wd); Kar(_h, tur, "comel", g.com * (1f - ym)); Kar(_h, tur, "hava", _wh * .8f); Kar(_h, tur, "nisan", wn); Kar(_h, tur, "yat", ym); Kar(_h, tur, "surun", _ws * ym * (1f - _wr));
             if (_wr > 0f && TutusVeri.AliDoldur(usten ? "keskin" : tur, out var d)) Kar(_h, d, _wr * (1f - ym) * .9f);
+            if (dipcik && tur != "fuze")
+            {   // rahat tutuş: dururken ve yürürken silah boyunda değil göğsün altında, belin önünde durur; koşarken ve çömelirken payı azalır, nişanda ve ateşte hiç yoktur
+                float r = (1f - wn) * (1f - ym) * (1f - _wr) * (1f - _wh) * (1f - .6f * _wk) * (1f - .55f * g.com) * (tur == "agir" ? .6f : 1f); if (r > .001f) for (int i = 0; i < 6; i++) _h[i] += s_Rahat[i] * r;
+            }
             float ads = (float)g.ust.Ads; _h[0] += .012f * ads * (1f - ym); _h[1] += (dipcik ? .028f : .045f) * ads * (1f - ym) * (1f - _wr); if (ym > 0f) _h[5] -= .22f * _wr * ym;
             float k = _mVar ? 1f - Mathf.Exp(-dt / (g.nisan > .5f ? .03f : .05f)) : 1f; for (int i = 0; i < 8; i++) _p[i] += (_h[i] - _p[i]) * k;
             float dik = 1f - ym; _faz = g.evre * 2f * Mathf.PI; _ad = (_wy * .35f + _wk * .5f + _wd * .55f) * dik * (1f - wn * .6f) * (1f - _wh); _nefT += dt;

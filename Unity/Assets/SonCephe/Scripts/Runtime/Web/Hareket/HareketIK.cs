@@ -92,7 +92,7 @@ namespace SonCephe.Web.Hareket
             float hiz = _a.GidisHizi, yat = (float)d.yerdelik, nis = Mathf.SmoothStep(0f, 1f, _a.NisanPay), ev = _a.SilahIsEvresi; string s = _a.SilahIsAdi; var z = _a.zipla.hal; Vector3 bak = OyuncuHareket.Yon(d.yaw, d.pitch * _solEg(d));
             if (detay >= 2 && yat < .5f)
             {   // duvar: namlu yüzeye gelince silah gövdeye doğru çekilir
-                Vector3 om = _k[SagKol].position, yon = nis > .5f ? bak : namlu.forward; float uz = Mathf.Max(.3f, _silah.namlu.z - (_silah.dipcikVar ? _silah.dipcik.z : _silah.kabza.z - .45f) + .08f), h = 0f; if (Physics.Raycast(om, yon, out var v, uz, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore)) h = Mathf.Min(uz - v.distance, .42f); _cek += (h - _cek) * (1f - Mathf.Exp(-dt * (h > _cek ? 26f : 9f))); if (_cek < .001f) _cek = 0f;
+                Vector3 om = _k[SagKol].position, yon = nis > .5f ? bak : namlu.forward; float uz = Mathf.Max(.3f, _silah.namlu.z - (_silah.dipcikVar ? _silah.dipcik.z : _silah.kabza.z - .45f) + .08f), h = 0f; if (Physics.Raycast(om, yon, out var v, uz, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore)) h = DuvarPay(v, uz, nis); _cek += (h - _cek) * (1f - Mathf.Exp(-dt * (h > _cek ? 26f : 9f))); if (_cek < .001f) _cek = 0f;
             }
             else _cek = 0f;
             return new LobiTutus.MacGirdi
@@ -114,13 +114,15 @@ namespace SonCephe.Web.Hareket
             // duvar: namlu yüzeye gelince silah gövdeye doğru çekilir, el ve namlu içinden geçmez
             if (detay >= 2)
             {
-                float boy = Vector3.Dot(namlu.position - el, namlu.forward), uz = Mathf.Max(.3f, boy + Vector3.Dot(p - om, bak) + .06f), h = 0f; if (Physics.Raycast(om, bak, out var v, uz, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore)) h = Mathf.Min(uz - v.distance, .42f); _cek += (h - _cek) * (1f - Mathf.Exp(-dt * (h > _cek ? 26f : 9f))); if (_cek < .001f) _cek = 0f;
+                float boy = Vector3.Dot(namlu.position - el, namlu.forward), uz = Mathf.Max(.3f, boy + Vector3.Dot(p - om, bak) + .06f), h = 0f; if (Physics.Raycast(om, bak, out var v, uz, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore)) h = DuvarPay(v, uz, nis); _cek += (h - _cek) * (1f - Mathf.Exp(-dt * (h > _cek ? 26f : 9f))); if (_cek < .001f) _cek = 0f;
             }
             if (_cek > 0f) { float a = Mathf.Min(_cek, .22f); p -= bak * a; float k = Mathf.Clamp01((_cek - .22f) / .2f) * 38f; if (k > 0f) { var q = Quaternion.AngleAxis(k, _govde.right); p = om + q * (p - om); r = q * r; } }
             IkiKemik(SagKol, p, 1f); _k[SagKol + 2].rotation = r;
             // sol el kundakta
             float w = solEl != null ? _a.ElPay * pay : 0f; _solPay = w; if (w > 0f) { Vector3 h = solEl.position; var hr = solEl.rotation; IkiKemik(SolKol, h, w); var e = _k[SolKol + 2]; e.rotation = Quaternion.Slerp(e.rotation, hr, w); }
         }
+        /// <summary>Silahın duvarda geri çekilmesi (m). Yer, basamak ve yokuş duvar sayılmaz. Nişanda ve ateşte silah yalnız geri çekilir (en çok .22): .22'yi aşan pay namluyu yukarı kaldırır, o zaman silah nişan alınan yere bakmaz.</summary>
+        internal static float DuvarPay(in RaycastHit v, float uz, float nis) => v.normal.y > .5f ? 0f : Mathf.Min(uz - v.distance, Mathf.Lerp(.34f, .22f, Mathf.Clamp01(nis * 3f)));
         // yerde namlu yere ve göğe sınırlı döner (aliUst.js NISAN)
         static double _solEg(in HareketDurumu d) => d.yerdelik <= 0 ? 1 : d.pitch == 0 ? 1 : 1 + (HM.Kis(d.pitch, UstGovde.YatAsagi, UstGovde.YatYukari) / d.pitch - 1) * d.yerdelik;
 

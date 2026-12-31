@@ -23,7 +23,8 @@ namespace SonCephe.Web.Savas
     /// </summary>
     public sealed class ToplamaSirasi
     {
-        public const double SilahMs = 700, EsyaMs = 450, AraSilahMs = 1100, AraMs = 650, AlSn = 1, AlSilahSn = 1.2, AlAn = .5, IstekMs = 900; public const float Yakin = 2.2f, Uzak = 3.8f;
+        // web'den çok daha çabuk (kullanıcı isteği): dokununca eşya hemen alınır, kendiliğinden toplama saniyede 6–7 eşyaya çıkar
+        public const double SilahMs = 150, EsyaMs = 60, AraSilahMs = 260, AraMs = 110, AlSn = .14, AlSilahSn = .22, AlAn = .25, SilahIstekMs = 320, IstekMs = 900; public const float Yakin = 2.2f, Uzak = 3.8f;
         sealed class Is { public YerdekiEsya e; public bool elle, bitti; public double t, sure; }
         public bool Otomatik = true, OtoKask = true;
         /// <summary>Çevrim içi maç: eşyayı ilk alanı sunucu belirler; önce sorulur (<see cref="Sor"/>), onay gelince <see cref="Onay"/> çağrılır.</summary>
@@ -51,7 +52,7 @@ namespace SonCephe.Web.Savas
             for (int i = 0; i < Y.Count; i++)
             {
                 var l = Y[i]; if (l.masa || l.istekMs > 0 && ms - l.istekMs < IstekMs) continue;
-                if (l.Silah) { if (ms - _sonIstek >= 900 && (sil == null || l.uzak < sil.uzak) && _c.SilahOto(l.tur)) sil = l; }
+                if (l.Silah) { if (ms - _sonIstek >= SilahIstekMs && (sil == null || l.uzak < sil.uzak) && _c.SilahOto(l.tur)) sil = l; }
                 else if (!l.alindi && !l.dolu && (OtoKask || !l.tur.StartsWith("helmet", StringComparison.Ordinal)) && ms - l.gorIlk >= EsyaMs && (es == null || l.uzak < es.uzak) && _c.OtoAlinir(l.tur)) es = l;
             }
             bool s = sil != null && ms - sil.gorIlk >= SilahMs; var k = s ? sil : es; if (k == null) return;

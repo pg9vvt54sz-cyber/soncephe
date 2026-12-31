@@ -21,7 +21,8 @@ namespace SonCephe.Web.Savas
             toplama.Var = l => l.sandik != null ? S.sandik.Bul(l.id) == l : S.yer.Bul(l.id) == l && (l.yer - Yer).sqrMagnitude < ToplamaSirasi.Uzak * ToplamaSirasi.Uzak; toplama.Hareket = AlHareketi; toplama.Al = Aldim;
             toplama.Sor = (l, elle) => { l.yuva = canta.ElYuva == 1 ? 1 : 0; if (Net) Mac.EsyaAl(l.id, elle || l.sandik != null, l.yuva); };
         }
-        void AlHareketi(YerdekiEsya l, double sure) { if (H.animator != null && El != ElIsi.Bomba) H.animator.Eylem("Al", (float)sure); }
+        // eşya hemen alınır; uzanma hareketi arka arkaya toplarken her eşyada baştan başlamaz
+        double _alHareket = -9e9; void AlHareketi(YerdekiEsya l, double sure) { if (H.animator == null || El == ElIsi.Bomba || S.Ms - _alHareket < 380) return; _alHareket = S.Ms; H.animator.Eylem("Al", .5f); }
 
         /// <summary>Eşya çantaya girer: çevrim dışında kendi kuralıyla, çevrim içinde sunucu verince (EsyaKalkti).</summary>
         void Aldim(YerdekiEsya l, bool elle)
@@ -29,7 +30,7 @@ namespace SonCephe.Web.Savas
             elle |= l.sandik != null; string k = l.tur; int kask = canta.KaskSeviye, kam = canta.Kamuflaj; double kap = canta.Kapasite; if (l.Silah)
             {
                 string ad = k.Substring(2); if (Bicakta) BicakAl(false, false); var r = canta.SilahAl(ad, l.yuva, elle, S.cnk && l.id.Length > 0 && l.id[0] == 'h'); l.yuva = -1;
-                if (r.eski != null && !S.egitim) YereBirak("w_" + r.eski, 1); if (r.ele) { SilahSecildi(.16); _hizliAl = .4f; if (r.yuva >= 0) tasiyici.Ele(r.yuva, true); } _silahYaz = true;
+                if (r.eski != null && !S.egitim) YereBirak("w_" + r.eski, 1); if (r.ele) { SilahSecildi(.12); _hizliAl = .4f; if (r.yuva >= 0) tasiyici.Ele(r.yuva, true); } _silahYaz = true;
             }
             else if (!canta.Ekle(k, l.adet, elle, Net)) return;
             if (canta.Kapasite != kap) S.yer.DoluSifirla(); if (canta.KaskSeviye != kask && !H.baglam.fpp && !K.Ates && !K.nisanIstek && El != ElIsi.Bomba && H.animator != null) H.animator.Eylem("Kask_Tak", 1.15f);
@@ -41,7 +42,7 @@ namespace SonCephe.Web.Savas
         void ToplaKare(float dt)
         {
             S.yer.Kare(Yer, Havada, _yakin); if (yarali) _yakin.Clear(); bool olur = Yaya && !Suda; toplama.Cevrimici = Net; toplama.Otomatik = SavasAyari.OtoAl; toplama.OtoKask = SavasAyari.OtoKask; toplama.Kare(dt, S.Ms, _yakin, olur, K.Ates || K.nisanIstek || bomba.Hal != BombaHali.Yok || Kaldiriyor);
-            if ((_yakinT -= dt) > 0f) return; _yakinT = .12f; YakinYaz();
+            if ((_yakinT -= dt) > 0f) return; _yakinT = .06f; YakinYaz();
         }
         void YakinYaz()
         {
@@ -63,7 +64,13 @@ namespace SonCephe.Web.Savas
         {
             var f = H.Bakis; f.y = 0f; var y = Yer + f.normalized * .8f; if (Net) { Mac.EsyaBirak(SavasCantasi.AgAdi(tur), adet, y); return; } y.y = SavasDunyasi.Aktif.Zemin(y.x, y.z, y.y + .5f); var l = S.yer.Ekle(S.yer.YeniNo(), tur, adet, y); if (l != null) l.gorIlk = S.Ms;
         }
-        public void Birak(string id, int adet) { if (!sag || S.egitim) return; int n = canta.Birak(id, adet); if (n > 0) { YereBirak(id, n); Ses("esya_al", .4f, .8f); S.CantaDegisti(); } }
+        public void Birak(string id, int adet)
+        {
+            if (!sag || S.egitim) return; bool gy = SavasCantasi.Giyili(id), kask = gy && id == canta.UstKask, zirh = kask || gy && id == canta.UstYelek;
+            if (gy && yarali) return; if (gy && !zirh && id == canta.UstCanta && !canta.CantaCikar) { S.Duyur("Önce çantadaki eşyaları azalt", 1.8f); return; }
+            if (zirh && Net && (Mac.Baslangic == null || !Mac.Baslangic.ZirhAtilir)) { S.Duyur("Kask ve yelek atma sunucu güncellenince açılır", 2.2f); return; }
+            int n = canta.Birak(id, adet); if (n <= 0) return; if (zirh && Net) { var f = H.Bakis; f.y = 0f; Mac.ZirhBirak(id, Yer + f.normalized * .8f); } else YereBirak(id, n); if (gy) { S.GiyimYaz(); S.yer.DoluSifirla(); } Ses("esya_al", .4f, .8f); S.CantaDegisti();
+        }
         public void YuvaBirak(int yuva)
         {
             if (!sag || yarali || yuva < 0 || yuva > 2) return; string ad = canta.YuvaBirak(yuva, out bool elde); if (ad == null) return; if (!S.egitim) YereBirak("w_" + ad, 1); if (elde) { atis.SilahDegisti(0); K.NisanBirak(); if (canta.Elde != null) SilahSecildi(.4); else Sirtta = true; } _silahYaz = true; Ses("silah_cek", .5f, .8f); S.CantaDegisti();

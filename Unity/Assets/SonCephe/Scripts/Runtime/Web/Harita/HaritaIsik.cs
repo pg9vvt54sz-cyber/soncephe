@@ -46,10 +46,15 @@ namespace SonCephe.Web.Harita
         void Update()
         {
             _zaman += Time.deltaTime; if (_zaman >= 3600f) _zaman -= 3600f; Saat = _zaman; Shader.SetGlobalFloat(Zaman, _zaman);
-            _t -= Time.deltaTime; if (_t > 0f && Math.Abs(_oncekiKoyu - TunelKoyu) < .004 && Math.Abs(_oncekiBuyut - Buyut) < .01) return;
+            float ah = AcikHedef(), a0 = _acik; _acik = ah > _acik ? ah : Mathf.MoveTowards(_acik, ah, Time.deltaTime * .8f); // havada açılır, inince yumuşakça yerdeki görüşe döner
+            _t -= Time.deltaTime; if (_t > 0f && Mathf.Abs(_acik - a0) < .0005f && Math.Abs(_oncekiKoyu - TunelKoyu) < .004 && Math.Abs(_oncekiBuyut - Buyut) < .01) return;
             _t = .25f; Yaz();
         }
 
+        // Büyük haritada uçakta, düşerken ve paraşütte hava açıktır: pus evleri örtmez, bütün ada görünür. 0 yer · 1 yüksek
+        float _acik; const float AcikUzak = 6000f; float AcikHedef() => Hesap != null && Havada && Yagmur <= 0 && Hesap.Tur != IsikHesap.Kubbe.Kucuk && _kam != null ? Mathf.Clamp01((_kam.transform.position.y - 30f) / 170f) : 0f;
+        /// <summary>Nesnelerin çizildiği en büyük uzaklık (m).</summary>
+        public float CizimUzak { get; private set; } = 660f;
         static Vector4 V(double[] r, float w = 0) => new Vector4((float)r[0], (float)r[1], (float)r[2], w);
 
         void Yaz()
@@ -60,7 +65,9 @@ namespace SonCephe.Web.Harita
             if (_kendiGunes) { _gunes.transform.rotation = Quaternion.LookRotation(-new Vector3((float)-h.Yon[0], (float)h.Yon[1], (float)h.Yon[2])); Renk(_gunes, h.Gun, h.GunG); }
             // yarım küre: ışınım = karışım(alt, üst, n.y·½+½) × güç / π; sonda sabit + y terimiyle birebir yazılır
             var s = new SphericalHarmonicsL2(); for (int i = 0; i < 3; i++) { double u = h.Ust[i] * h.HemiG / Math.PI, a = h.Alt[i] * h.HemiG / Math.PI; s[i, 0] = (float)((u + a) * .5); s[i, 1] = (float)((u - a) * .5); if (_dagin != null) for (int k = 0; k < 9; k++) s[i, k] += (float)(_dagin[k] * .28); } RenderSettings.ambientProbe = s;
-            RenderSettings.fogColor = RenkYonetici.SisRengi(new Color((float)h.Sis[0], (float)h.Sis[1], (float)h.Sis[2]).gamma); RenderSettings.fogStartDistance = (float)h.SisYakin; RenderSettings.fogEndDistance = (float)h.SisUzak;
+            RenderSettings.fogColor = RenkYonetici.SisRengi(new Color((float)h.Sis[0], (float)h.Sis[1], (float)h.Sis[2]).gamma); // Karayel'de sis web'de 106 m'de başlar ve uzaktaki kişileri örter: açık havada yarı görüşe kadar hava berrak
+            float sb = (float)h.SisUzak, sa = h.Tur == IsikHesap.Kubbe.Foto && Yagmur <= 0 ? Mathf.Max((float)h.SisYakin, sb * .55f) : (float)h.SisYakin; if (_acik > 0f) { sb = Mathf.Lerp(sb, Mathf.Max(sb, AcikUzak), _acik); sa = Mathf.Lerp(sa, Mathf.Max(sa, sb * .7f), _acik); }
+            RenderSettings.fogStartDistance = sa; RenderSettings.fogEndDistance = sb; CizimUzak = Mathf.Max((float)h.KameraUzak, _acik > 0f ? sb + 90f : 0f); Kirpma(sb);
             if (_gok != null)
             {
                 _gok.SetVector(Pus, V(h.Sis));
@@ -75,7 +82,13 @@ namespace SonCephe.Web.Harita
         /// <summary>Oyuncu kamerasının kırpma uzaklıkları (web: ufuk = görüş + 20 m; büyük haritada uzak katmanla birlikte sis sonuna kadar).</summary>
         public void KameraAyarla(Camera k)
         {
-            if (k == null || Hesap == null) return; _kam = k; k.nearClipPlane = (float)Hesap.KameraYakin; k.farClipPlane = _d.Bilgi.Buyuk ? Mathf.Max((float)Hesap.SisUzak + 60f, (float)Hesap.KameraUzak) : (float)Hesap.KameraUzak + 200f; k.clearFlags = CameraClearFlags.Skybox; RenkYonetici.KameraHazirla(k);
+            if (k == null || Hesap == null) return; _kam = k; _oyuncuKam = k; k.nearClipPlane = .1f; Kirpma(Mathf.Max(RenderSettings.fogEndDistance, (float)Hesap.SisUzak)); k.clearFlags = CameraClearFlags.Skybox; RenkYonetici.KameraHazirla(k);
+        }
+
+        // Web'de her kare güncellenir (updateSky): uçakta görüş uzamazsa ada kırpılır, yalnız pus görünür
+        Camera _oyuncuKam; bool _yakinUzak; void Kirpma(float sis)
+        {
+            if (_oyuncuKam == null) return; float u = _d.Bilgi.Buyuk ? Mathf.Max(sis + 60f, CizimUzak) : (float)Hesap.KameraUzak + 200f; if (Mathf.Abs(_oyuncuKam.farClipPlane - u) > 1f) _oyuncuKam.farClipPlane = u; if (_acik <= 0f && !_yakinUzak) return; _yakinUzak = _acik > 0f; _oyuncuKam.nearClipPlane = Mathf.Lerp(.1f, .5f, _acik); // yerde dokunulmaz: birinci şahıs silahı kendi yakın sınırını yazar
         }
 
         void OnDestroy()

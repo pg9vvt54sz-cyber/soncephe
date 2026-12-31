@@ -52,7 +52,7 @@ public sealed class Dokum : ICizici
         if (d.donme != 0 || d.olcek != 1) { float a = d.donme * (float)Math.PI / 180, c = (float)Math.Cos(a) * d.olcek, n = (float)Math.Sin(a) * d.olcek, w = d.w / 2, h = d.h / 2; M = Carp(M, new[] { c, n, -n, c, w - c * w + n * h, h - n * w - c * h }); }
         A.Temizle(); Sekil.Kutu(d, A, px, sd); Ag(null, M, k);
         if (d.resim != null) { var r = Resim(d.resim); A.Temizle(); float rw = r.w, rh = r.h; if (d.kesit != null) { rw *= d.kesit[2]; rh *= d.kesit[3]; } if (r.yol != null) { Sekil.Resim(d, A, rw, rh, px, sd); Ag(r.yol, M, k, d.gri, d.parlak); } }
-        if (d.cizim != null) { string yol = null; if (d.cizimResim != null) yol = Resim(d.cizimResim).yol; if (d.cizimResim == null || yol != null) { A.Temizle(); d.cizim(d, A, px); if (sd < 1) for (int i = 0; i < A.nokta.Count; i++) { var n = A.nokta[i]; n.c = n.c.Alfa(sd); A.nokta[i] = n; } Ag(yol, M, k); } }
+        if (d.cizim != null) { string yol = null; if (d.cizimResim != null) yol = Resim(d.cizimResim).yol; if (d.cizimResim == null || yol != null) { A.Temizle(); Dugum.gecis = !d.onden; d.cizim(d, A, px); Dugum.gecis = false; if (sd < 1) for (int i = 0; i < A.nokta.Count; i++) { var n = A.nokta[i]; n.c = n.c.Alfa(sd); A.nokta[i] = n; } Ag(yol, M, k); } }
         if (d.simge != null)
         {
             if (Simgeler.Al(d.simge, out var q)) { var e = d.sigdir; d.sigdir = Sigdir.Icer; d.kesit = new[] { (float)q.x / Simgeler.En(q.atlas), (float)q.y / Simgeler.Boy(q.atlas), (float)q.w / Simgeler.En(q.atlas), (float)q.h / Simgeler.Boy(q.atlas) }; A.Temizle(); Sekil.Resim(d, A, q.w, q.h, px, sd); d.sigdir = e; Ag(kok + "/Assets/SonCephe/Resources/" + Simgeler.Dosya(q.atlas) + ".png", M, k); } else eksik.Add("simge:" + d.simge);

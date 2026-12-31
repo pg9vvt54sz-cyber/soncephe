@@ -24,7 +24,8 @@ namespace SonCephe.Web.Hareket
         /// <summary>Kipin izin vermediği düğmeler (araçta zıpla, çömel…) hem çizilmez hem dokunulmaz; null: hepsi. cubukYok: joystik bu kipte yok.</summary>
         public Func<string, bool> izin; public bool cubukYok;
         /// <summary>Düzenleyici açık: parmaklar düğmeleri taşır.</summary>
-        public bool Duzenleme { get; private set; }
+        public bool Duzenleme { get; private set; } /// <summary>Düzenleyicide yaya yerine araç düğmeleri taşınıyor.</summary>
+        public bool AracDuzenleme; HudDuzeni Dz => AracDuzenleme ? _ayar.aracDuzen : _ayar.duzen;
         int _edP = -1, _edP2 = -1; double _edX, _edY, _edL, _edS; Vector2 _p1, _p2;
 
         public DokunmatikGiris(DokunmaMotoru m, KontrolAyari a)
@@ -86,11 +87,11 @@ namespace SonCephe.Web.Hareket
         readonly List<int> _gorulen = new List<int>(18);
 
         // ---- düzenleyici: tek parmak taşır, ikinci parmak açılıp kapanarak boyutlandırır
-        public void DuzenlemeAc() { motor.Hepsi(); Duzenleme = true; _ayar.duzen.Ac(); _edP = _edP2 = -1; }
-        public void DuzenlemeKapat(bool kaydet) { if (!Duzenleme) return; Duzenleme = false; if (kaydet) { _ayar.duzen.Kaydet(); KontrolAyarlari.Kaydet(); } else _ayar.duzen.Vazgec(); }
+        public void DuzenlemeAc() { motor.Hepsi(); Duzenleme = true; AracDuzenleme = false; _ayar.duzen.Ac(); _ayar.aracDuzen.Ac(); _edP = _edP2 = -1; }
+        public void DuzenlemeKapat(bool kaydet) { if (!Duzenleme) return; Duzenleme = AracDuzenleme = false; if (kaydet) { _ayar.duzen.Kaydet(); _ayar.aracDuzen.Kaydet(); KontrolAyarlari.Kaydet(); } else { _ayar.duzen.Vazgec(); _ayar.aracDuzen.Vazgec(); } }
         void Duzenle(int id, Vector2 p, double x, double y, bool ilk, bool son)
         {
-            var d = _ayar.duzen; var E = Ekran; if (ilk)
+            var d = Dz; var E = Ekran; if (ilk)
             {
                 if (_edP < 0) { if (Engel(p)) return; string h = d.Vur(x, y, E, Guvenli, null); if (h.Length == 0) return; d.secili = h; _edP = id; _p1 = p; d.YerBul(h, E, Guvenli, out double mx, out double my, out _edS, out _); _edX = mx - x; _edY = my - y; }
                 else if (_edP2 < 0 && id != _edP) { _edP2 = id; _p2 = p; _edL = Math.Max(20, Vector2.Distance(_p1, _p2)); d.YerBul(d.secili, E, Guvenli, out _, out _, out _edS, out _); }
@@ -100,9 +101,9 @@ namespace SonCephe.Web.Hareket
             if (son) { if (id == _edP) _edP = _edP2 = -1; else if (id == _edP2) _edP2 = -1; }
         }
         /// <summary>Düzenleyici panelindeki kaydırıcılar.</summary>
-        public void SeciliBoy(float s) { var E = Ekran; if (_ayar.duzen.secili != null) _ayar.duzen.Boy(_ayar.duzen.secili, s, E.en, E.boy); }
-        public void SeciliSaydam(float a) { var E = Ekran; if (_ayar.duzen.secili != null) _ayar.duzen.Saydam(_ayar.duzen.secili, a, E.en, E.boy); }
-        public bool SeciliGizle() { var E = Ekran; return _ayar.duzen.secili != null && _ayar.duzen.Gizle(_ayar.duzen.secili, E.en, E.boy); }
+        public void SeciliBoy(float s) { var E = Ekran; if (Dz.secili != null) Dz.Boy(Dz.secili, s, E.en, E.boy); }
+        public void SeciliSaydam(float a) { var E = Ekran; if (Dz.secili != null) Dz.Saydam(Dz.secili, a, E.en, E.boy); }
+        public bool SeciliGizle() { var E = Ekran; return Dz.secili != null && Dz.Gizle(Dz.secili, E.en, E.boy); }
 
         // ---- klavye ve fare (tuslar.js varsayılanları): bilgisayarda deneme ve editör için
         /// <summary>Dönen: hareket yönü (sağ, ileri) ve depar.</summary>

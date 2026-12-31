@@ -134,6 +134,8 @@ namespace SonCephe.Web.Ag
             ag.Gonder(i);
         }
         public void EsyaBirak(string tur, int adet, Vector3 yer) => ag.Gonder(YerEk(M("at").Ek("e", tur).Ek("n", adet), yer));
+        /// <summary>Üstündeki kaskı ya da yeleği yere atar.</summary>
+        public void ZirhBirak(string tur, Vector3 yer) => ag.Gonder(YerEk(M("at").Ek("e", tur).Ek("n", 1).Ek("zt", 1), yer));
         /// <summary>İyileşme bitti: med, bandaj ya da enerji. Canı sunucu artırır.</summary>
         public void Iyiles(string esya) => ag.Gonder(M("iyi").Ek("e", esya));
         public void KaldirmayaBasla(int kisi) => ag.Gonder(M("kal").Ek("i", kisi));

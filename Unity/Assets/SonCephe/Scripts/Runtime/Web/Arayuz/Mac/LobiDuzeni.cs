@@ -29,7 +29,7 @@ namespace SonCephe.Web.Arayuz
         void Kur()
         {
             var a = KontrolAyarlari.Ayar; var y = ArayuzCizici.Al().Yonetici; _g = new DokunmatikGiris(new DokunmaMotoru(), a); MacArayuzu.AyarlariBagla();
-            _h = Hud(y, a, out _z); _h.AyarKaydet = KontrolAyarlari.Kaydet; _h.DuzenBasla = _g.DuzenlemeAc; _h.DuzenBitti = k => { _kaydet = k; _g.DuzenlemeKapat(k); }; _h.DuzenAc();
+            _h = Hud(y, a, out _z); _h.AyarKaydet = KontrolAyarlari.Kaydet; _h.DuzenBasla = _g.DuzenlemeAc; _h.DuzenArac = v => _g.AracDuzenleme = v; _h.DuzenBitti = k => { _kaydet = k; _g.DuzenlemeKapat(k); }; _h.DuzenAc();
         }
         /// <summary>Örnek oyuncunun göstergeleri: her düğme dolu görünsün diye üç silahı, sargısı ve bombası vardır.</summary>
         public static MacHud Hud(ArayuzYonetici y, KontrolAyari a, out DuzenZemini z)

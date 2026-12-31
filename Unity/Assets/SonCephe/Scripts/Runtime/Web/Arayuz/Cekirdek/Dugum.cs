@@ -178,24 +178,28 @@ namespace SonCephe.Web.Arayuz
 
         // -------------------------------------------------------------- yerinde güncelleme (yalnız çizilmiş düğümde; ağacın yerleşimi değişmez)
         public Dugum Cizim(Action<Dugum, SekilAgi, float> f, string resim = null) { cizim = f; cizimResim = resim; return this; }
+        /// <summary>Çizimi başka düğümleri de değiştiriyorsa (haritadaki yazılar): ağ, Unity'nin çizim geçişinden önce hesaplanır.</summary>
+        public Dugum Onden() { onden = true; return this; } public bool onden;
+        /// <summary>Sınama: çizim geçişi sürerken yapılan düğüm değişiklikleri (motorda kaybolur).</summary>
+        public static bool gecis; public static int gecisKaybi; static void Bak() { if (gecis) gecisKaybi++; }
         /// <summary>Renk, yazı, resim değişti: yazı kutusunun içinde yeniden dizilir.</summary>
-        public void Tazele() { if (yazi != null) Yerlesim.YaziYenile(this); if (gor != null) gor.Tazele(); }
+        public void Tazele() { Bak(); if (yazi != null) Yerlesim.YaziYenile(this); if (gor != null) gor.Tazele(); }
         /// <summary>Yalnız yer, dönme, ölçek ya da görünürlük değişti.</summary>
-        public void Tasi() { if (gor != null) gor.Tasi(); }
+        public void Tasi() { Bak(); if (gor != null) gor.Tasi(); }
         /// <summary>Serbest çizimi yeniler.</summary>
-        public void CizimYenile() { cizimSurumu++; if (gor != null) gor.Tazele(); }
+        public void CizimYenile() { Bak(); cizimSurumu++; if (gor != null) gor.Tazele(); }
         public Dugum Solar(float a) { solma = a; return this; }
         public void SolmaKoy(float a) { a = a < 0 ? 0 : a > 1 ? 1 : a; if (solma == a) return; solma = a; if (gor != null) gor.Tasi(); }
-        public void Gorun(bool g) { if (sonuk != g) return; sonuk = !g; if (gor != null) gor.Tasi(); }
+        public void Gorun(bool g) { if (sonuk != g) return; Bak(); sonuk = !g; if (gor != null) gor.Tasi(); }
         /// <summary>Tek parçalı yazıyı değiştirir; aynıysa iş yapmaz.</summary>
-        public void YaziKoy(string s) { if (ReferenceEquals(yazi[0].yazi, s) || yazi[0].yazi == s) return; yazi[0].yazi = s;
+        public void YaziKoy(string s) { if (ReferenceEquals(yazi[0].yazi, s) || yazi[0].yazi == s) return; Bak(); yazi[0].yazi = s;
             // eni içerikten gelen tek satırlık kutu uzayan yazıyla büyür (kesilmez): ortalıysa iki yana, değilse sağa
             if (tek && yazi.Length == 1 && !en.var && !enCok.var && buyu == 0 && !(mutlak && sag.var && sol.var) && satirlar != null) { float g = YaziOlcu.En(s ?? "", tip, yaziBoy, harfAra) + icS + icR + kS + kR; if (g > w + .5f) { if (yaziHiza == 1) x -= (g - w) / 2; else if (yaziHiza == 2) x -= g - w; w = g; if (gor != null) gor.Tasi(); } }
             Tazele(); }
-        public void RenkKoy(Renk r) { if (renk.Ayni(r)) return; renk = r; if (gor != null) gor.Tazele(); }
+        public void RenkKoy(Renk r) { if (renk.Ayni(r)) return; Bak(); renk = r; if (gor != null) gor.Tazele(); }
         public void BoyaKoy(Renk r) { if (boya.Ayni(r)) return; boya = r; if (gor != null) gor.Tazele(); }
         /// <summary>Kutunun yerini değiştirir (üst kutunun sol üstünden px).</summary>
-        public void YerKoy(float yx, float yy) { if (x == yx && y == yy) return; x = yx; y = yy; if (gor != null) gor.Tasi(); }
+        public void YerKoy(float yx, float yy) { if (x == yx && y == yy) return; Bak(); x = yx; y = yy; if (gor != null) gor.Tasi(); }
         public void EnKoy(float v) { if (w == v) return; w = v; if (gor != null) { gor.Tasi(); gor.Tazele(); } }
 
         // -------------------------------------------------------------- etkileşim

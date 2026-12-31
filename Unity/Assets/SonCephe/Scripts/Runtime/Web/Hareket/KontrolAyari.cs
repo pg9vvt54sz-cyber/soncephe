@@ -13,7 +13,7 @@ namespace SonCephe.Web.Hareket
     public sealed class KontrolAyari
     {
         public const double FovT = 75, FovF = 90, DugmeSaydam = .9, JoyOlu = .08;
-        public readonly Hassasiyet hassas = new Hassasiyet(); public readonly HudDuzeni duzen = new HudDuzeni();
+        public readonly Hassasiyet hassas = new Hassasiyet(); public readonly HudDuzeni duzen = new HudDuzeni(), aracDuzen = new HudDuzeni(AracOge.Ogeler, "arac");
         /// <summary>gyroMode: kapali | nisan | her · aimMode, egMod: dokun | tut | karma · joyTur: sabit | serbest | kayan · startCam: tpp | fpp</summary>
         public string gyroMode = "kapali", aimMode = "dokun", egMod = "tut", joyTur = "serbest", startCam = "tpp";
         public bool leanAds = true, egKam = true, nisKam = true, tirman = true, gozB = true, dikiz = true, vibrate = true, aimAssist = true; public double tppUz = 1, fareHiz = 1, zoomX6 = 6, zoomX8 = 8, ts;
@@ -38,7 +38,7 @@ namespace SonCephe.Web.Hareket
                     else if (v is List<object> L && L.Count == 2 && Sayi(L[0], out double q0) && Sayi(L[1], out double q1)) { hassas.sx[i, 0] = q0; hassas.sx[i, 1] = q1; }
                 }
             if (SCJson.O(A("gx")) is Dictionary<string, object> G) for (int i = 0; i < 10; i++) if (G.TryGetValue(AyarKodu.GX[i], out var v) && Sayi(v, out double q)) hassas.gx[i] = q;
-            duzen.Oku(s);
+            duzen.Oku(s); aracDuzen.Oku(s);
         }
 
         /// <summary>Web'in ayar nesnesindeki kontrol alanları.</summary>
@@ -49,7 +49,7 @@ namespace SonCephe.Web.Hareket
             b.Append("\",\"leanAds\":").Append(T(leanAds)).Append(",\"egKam\":").Append(T(egKam)).Append(",\"nisKam\":").Append(T(nisKam)).Append(",\"tirman\":").Append(T(tirman)).Append(",\"gozB\":").Append(T(gozB)).Append(",\"dikiz\":").Append(T(dikiz)).Append(",\"vibrate\":").Append(T(vibrate)).Append(",\"aimAssist\":").Append(T(aimAssist));
             b.Append(",\"tppUz\":").Append(N(tppUz)).Append(",\"fareHiz\":").Append(N(fareHiz)).Append(",\"zoomS\":{\"x6\":").Append(N(zoomX6)).Append(",\"x8\":").Append(N(zoomX8)).Append("},\"sx\":{");
             for (int i = 0; i < 12; i++) { if (i > 0) b.Append(','); b.Append('"').Append(AyarKodu.SX[i]).Append("\":"); if (i < 4) b.Append(N(hassas.sx[i, 0])); else b.Append('[').Append(N(hassas.sx[i, 0])).Append(',').Append(N(hassas.sx[i, 1])).Append(']'); }
-            b.Append("},\"gx\":{"); for (int i = 0; i < 10; i++) { if (i > 0) b.Append(','); b.Append('"').Append(AyarKodu.GX[i]).Append("\":").Append(N(hassas.gx[i])); } b.Append('}'); duzen.Yaz(b); return b.Append('}').ToString();
+            b.Append("},\"gx\":{"); for (int i = 0; i < 10; i++) { if (i > 0) b.Append(','); b.Append('"').Append(AyarKodu.GX[i]).Append("\":").Append(N(hassas.gx[i])); } b.Append('}'); duzen.Yaz(b); if (aracDuzen.Dokunulmus) aracDuzen.Yaz(b); return b.Append('}').ToString();
         }
 
         /// <summary>SCH1 hassasiyet kodu (kod118.js). Geçersizse hiçbir şey değişmez.</summary>
@@ -70,7 +70,12 @@ namespace SonCephe.Web.Hareket
         /// <summary>Düzenleyicideki taslak; KAYDET'e kadar kalıcı değildir.</summary>
         public Dictionary<string, AyarKodu.Yer> taslak; public string secili; Dictionary<string, AyarKodu.Yer> _geri;
         static readonly HashSet<string> _kal = new HashSet<string>(); static readonly Dictionary<string, HudOge> _oge = new Dictionary<string, HudOge>();
-        static HudDuzeni() { foreach (var o in HudVeri.Ogeler) { _oge[o.id] = o; if (o.gizlenmez) _kal.Add(o.id); } }
+        static HudDuzeni() { foreach (var L in new[] { HudVeri.Ogeler, AracOge.Ogeler }) foreach (var o in L) { _oge[o.id] = o; if (o.gizlenmez) _kal.Add(o.id); } }
+        readonly HudOge[] _L; readonly string _on;
+        public HudDuzeni() : this(HudVeri.Ogeler, "hud") { }
+        /// <summary>on: ayar kaydındaki alanların ön eki (hud: hudP, hudSon…; arac: aracP, aracSon…).</summary>
+        public HudDuzeni(HudOge[] ogeler, string on) { _L = ogeler; _on = on; }
+        public HudOge[] Ogeler => _L; public bool Dokunulmus => kullanilan != null || son != null || onceki != null || sifir;
         public static HudOge Oge(string id) => _oge.TryGetValue(id, out var o) ? o : null; public static ICollection<string> Kalanlar => _kal;
 
         public static void Kenar(double v, double L, out char k, out double d) { if (v < L * .36) { k = 'b'; d = v; } else if (v > L * .64) { k = 's'; d = L - v; } else { k = 'o'; d = v - L / 2; } }
@@ -90,7 +95,7 @@ namespace SonCephe.Web.Hareket
         public string Vur(double px, double py, Kutu ekran, Kutu guvenli, Func<string, bool> gorunur)
         {
             string en = ""; double ed = 1;
-            foreach (var o in HudVeri.Ogeler)
+            foreach (var o in _L)
             {
                 if (o.id == "joy" && gorunur != null || gorunur != null && !gorunur(o.id)) continue; bool v = YerBul(o.id, ekran, guvenli, out double x, out double y, out double s, out _); if (!v && taslak == null) continue;
                 double dx = Math.Abs(px - x) / (o.en * s / 2), dy = Math.Abs(py - y) / (o.boy * s / 2), u = o.en == o.boy ? HM.Boy(dx, dy) : Math.Max(dx, dy); if (u < ed) { ed = u; en = o.id; }
@@ -140,10 +145,10 @@ namespace SonCephe.Web.Hareket
             k = 'o'; d = 0; if (!(o is List<object> L) || L.Count < 2 || !(L[0] is string s) || s != "b" && s != "s" && s != "o" || L[1] is string || L[1] is bool || !(L[1] is IConvertible c)) return false; k = s[0]; d = c.ToDouble(CultureInfo.InvariantCulture); return !double.IsNaN(d) && !double.IsInfinity(d);
         }
         static double San(Dictionary<string, object> c, string k, double a, double b) { double v = c.TryGetValue(k, out var o) && o is IConvertible q && !(o is string) && !(o is bool) ? q.ToDouble(CultureInfo.InvariantCulture) : 0; return HM.Kis(v == 0 || double.IsNaN(v) ? 1 : v, a, b); }
-        static Dictionary<string, AyarKodu.Yer> Duz(object o)
+        Dictionary<string, AyarKodu.Yer> Duz(object o)
         {
             var L = SCJson.O(o); if (L == null) return null; Dictionary<string, AyarKodu.Yer> S = null;
-            foreach (var e in HudVeri.Ogeler)
+            foreach (var e in _L)
             {
                 if (!L.TryGetValue(e.id, out var h) || !(SCJson.O(h) is Dictionary<string, object> c)) continue; var y = new AyarKodu.Yer(); if (!c.TryGetValue("x", out var qx) || !c.TryGetValue("y", out var qy) || !Kose(qx, out y.kx, out y.x) || !Kose(qy, out y.ky, out y.y)) continue;
                 y.s = San(c, "s", .5, 2); y.a = San(c, "a", .15, 1); y.g = c.TryGetValue("g", out var g) && g != null && !(g is bool b && !b) && !(g is IConvertible i && !(g is string) && i.ToDouble(CultureInfo.InvariantCulture) == 0); (S ??= new Dictionary<string, AyarKodu.Yer>())[e.id] = y;
@@ -152,7 +157,7 @@ namespace SonCephe.Web.Hareket
         }
         public void Oku(Dictionary<string, object> s)
         {
-            if (s.TryGetValue("hudP", out var p)) kullanilan = Duz(p); if (s.TryGetValue("hudSon", out p)) son = Duz(p) ?? son; if (s.TryGetValue("hudOnc", out p)) onceki = Duz(p) ?? onceki; if (s.TryGetValue("hudSf", out p)) sifir = p is bool b && b; Kurtar();
+            if (s.TryGetValue(_on + "P", out var p)) kullanilan = Duz(p); if (s.TryGetValue(_on + "Son", out p)) son = Duz(p) ?? son; if (s.TryGetValue(_on + "Onc", out p)) onceki = Duz(p) ?? onceki; if (s.TryGetValue(_on + "Sf", out p)) sifir = p is bool b && b; Kurtar();
         }
         static void Yaz(StringBuilder b, string ad, Dictionary<string, AyarKodu.Yer> L)
         {
@@ -160,6 +165,6 @@ namespace SonCephe.Web.Hareket
             foreach (var q in L) { if (!ilk) b.Append(','); ilk = false; var c = q.Value; b.Append('"').Append(q.Key).Append("\":{\"x\":[\"").Append(c.kx).Append("\",").Append(N(c.x)).Append("],\"y\":[\"").Append(c.ky).Append("\",").Append(N(c.y)).Append("],\"s\":").Append(N(c.s)).Append(",\"a\":").Append(N(c.a)); if (c.g) b.Append(",\"g\":1"); b.Append('}'); }
             b.Append('}');
         }
-        public void Yaz(StringBuilder b) { Yaz(b, "hudP", kullanilan); if (son != null) Yaz(b, "hudSon", son); if (onceki != null) Yaz(b, "hudOnc", onceki); b.Append(",\"hudSf\":").Append(sifir ? "true" : "false"); }
+        public void Yaz(StringBuilder b) { Yaz(b, _on + "P", kullanilan); if (son != null) Yaz(b, _on + "Son", son); if (onceki != null) Yaz(b, _on + "Onc", onceki); b.Append(",\"").Append(_on).Append("Sf\":").Append(sifir ? "true" : "false"); }
     }
 }

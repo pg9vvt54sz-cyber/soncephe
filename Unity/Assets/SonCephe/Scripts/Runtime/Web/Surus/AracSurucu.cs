@@ -21,7 +21,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Bindi, indi ya da koltuk değişti.</summary>
         public event Action Degisti;
 
-        internal AracSurucu(AracYonetici y) { Y = y; kontrol = new AracKontrol(y.oyuncu.Dokunmatik.motor); kontrol.gorunur = Gorunur; kontrol.Bas += DugmeBas; oturus = new AracOturus(y.oyuncu.animator); }
+        internal AracSurucu(AracYonetici y) { Y = y; kontrol = new AracKontrol(y.oyuncu.Dokunmatik.motor); kontrol.duzen = KontrolAyarlari.Ayar.aracDuzen; kontrol.gorunur = Gorunur; kontrol.Bas += DugmeBas; oturus = new AracOturus(y.oyuncu.animator); }
 
         // ---- başkalarının sorduğu
         public bool Aracta => arac != null; public bool Sofor => arac != null && koltuk <= 0; public bool Yolcu => arac != null && koltuk > 0; public bool Kilitli => arac != null && Binis.Kilitli(arac.d, koltuk); public bool Silahli => arac != null && Binis.Silahli(arac.d, koltuk);
@@ -75,7 +75,7 @@ namespace SonCephe.Web.Surus
         void Haber() { Y.gostergeT = 0f; var e = Degisti; if (e != null) e(); }
 
         /// <summary>Rahat bakış eğimi (arac.js onP).</summary>
-        public double OnP() { var d = arac.d; if (!O.baglam.fpp) return -.24; return d.Siper ? -.05 : d.Motor ? d.olcu.goz != null && d.olcu.goz.Length > 2 ? d.olcu.goz[2] : -.27 : d.olcu.kok ? -.25 : d.Agir ? -.17 : -.15; }
+        public double OnP() { var d = arac.d; if (!O.baglam.fpp) return -.2; return d.Siper ? -.05 : d.Motor ? d.olcu.goz != null && d.olcu.goz.Length > 2 ? d.olcu.goz[2] : -.27 : d.olcu.kok ? -.25 : d.Agir ? -.17 : -.15; }
         public void KameraDegis() { O.baglam.fpp = !O.baglam.fpp; if (Sofor) O.Govde.pitch = OnP(); }
         public void Korna()
         {
@@ -87,7 +87,7 @@ namespace SonCephe.Web.Surus
         // ---- düğmeler
         bool Gorunur(string id)
         {
-            if (Y.agir != null && Y.agir.Var) return id == "hCik" || id == "aKoltuk" && Y.agir.Obuste; var v = arac; if (v == null || id == "hCik") return false; var d = v.d; bool sof = koltuk <= 0, kara = sof && !d.Hava, dir = kontrol.Bicim == SurusBicimi.Direksiyon, yonsuz = dir || kontrol.Bicim == SurusBicimi.Cubuk || kontrol.Bicim == SurusBicimi.Jiroskop;
+            if (Y.agir != null && Y.agir.Var) return id == "hCik" || id == "aKoltuk" && Y.agir.Obuste; var v = arac; if (v == null || id == "hCik") return false; var d = v.d; bool sof = koltuk <= 0, kara = sof && !d.Hava, dir = kontrol.Bicim == SurusBicimi.Direksiyon, yonsuz = dir || kontrol.Bicim == SurusBicimi.Cubuk;
             switch (id) { case "aIleri": case "aGeri": return kara && kontrol.Bicim != SurusBicimi.Cubuk; case "aFren": case "aKorna": case "aOto": return kara; case "aSol": case "aSag": return kara && !yonsuz; case "aDir": return kara && dir; case "aTurbo": return kara && !d.Motor; case "hvYuk": case "hvAl": return sof && d.Hava; case "hvBom": return sof && d.bil.jet; case "bTar": return d.bil.makineli && koltuk <= 1; case "aKoltuk": return d.bil.koltuk.Length > 1; default: return true; }
         }
         void DugmeBas(string id)
@@ -109,8 +109,8 @@ namespace SonCephe.Web.Surus
             else if (sof)
             {
                 var g = kontrol.Kara(o.Girdi, dt, d.can > 0); bool sh = AracKontrol.Tus(1); if (sh != _shift) { _shift = sh; kontrol.turbo = sh; } Y.kara.TurboTut(d, kontrol.turbo); gaz = Math.Abs(g.y); if (AracSilahi && o.Kontrol.Ates) _bakT = 5; Y.kara.Sur(d, dt, g, true); sarkma.Adim(dt, false, false, false, false, false); if (arac != v) return;
-                double dy = HM.Sar(d.yaw - (double.IsNaN(_vYaw) ? d.yaw : _vYaw)); if (!double.IsNaN(_sonYaw) && (Math.Abs(HM.Sar(p.yaw - _sonYaw)) > .002 || Math.Abs(p.pitch - _sonP) > .002)) _bakT = 1.6; p.yaw += dy; _bakT = Math.Max(0, _bakT - dt); // dokunmayınca bakış yavaşça öne toplanır
-                if (_bakT == 0 && Math.Abs(d.speed) > 1.5) { double k = HM.Pay(dt, 2.6); p.yaw += HM.Sar(d.yaw + HM.PI - p.yaw) * k; p.pitch += (OnP() - p.pitch) * k; } _sonYaw = p.yaw; _sonP = p.pitch; _vYaw = d.yaw;
+                double dy = HM.Sar(d.yaw - (double.IsNaN(_vYaw) ? d.yaw : _vYaw)); if (!double.IsNaN(_sonYaw) && (Math.Abs(HM.Sar(p.yaw - _sonYaw)) > .002 || Math.Abs(p.pitch - _sonP) > .002)) _bakT = 1.0; p.yaw += dy; _bakT = Math.Max(0, _bakT - dt); // dokunmayınca bakış yavaşça öne toplanır
+                if (_bakT == 0 && Math.Abs(d.speed) > 1.5) { double k = HM.Pay(dt, 3.4); p.yaw += HM.Sar(d.yaw + HM.PI - p.yaw) * k; p.pitch += (OnP() - p.pitch) * k; } _sonYaw = p.yaw; _sonP = p.pitch; _vYaw = d.yaw;
             }
             else
             {

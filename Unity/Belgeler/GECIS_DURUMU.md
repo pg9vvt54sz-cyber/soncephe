@@ -118,3 +118,19 @@ Kullanıcının 31.12.2026'da bildirdiği hatalar ve isteklerin hepsi `claude/gi
 | Öldürme satırı | Sunucu bota ad vermiyor: istemci maça göre sabit ad verir. Bayıltılanı bitirenin kill alması `sunucu/mac.js` içinde hazır, **canlıda değil** | `Ag/BotAdlari.cs`, `sunucu/testler/bitiren.cjs` |
 
 Web'den yeniden aktarım yapılırsa bu üreticiler yeniden koşulur; yoksa web'in eski hâli geri gelir.
+
+## 31.12.2026: üçüncü telefon listesi (kod hazır, telefonda denenmedi)
+| İstek | Yapılan | Yer |
+|---|---|---|
+| Haritada evler ve adlar net değil | Harita görüntüleri yeniden üretildi, evlerin dış hattı yakınlaşınca çizilir, adlar kenarlı | `is_harita_net.mjs`, `HaritaCizimi.cs` |
+| Karayel'de adamlar ve ateş eden görünmüyor | Ateş eden ya da gerçekten görülen düşman haritada işaretlenir (duvar arkası değil; sunucu düşmanı en çok 440 m'den, nişanda 640 m'den yollar) | `UzakSavas.cs`, `MacHudOlay.cs` |
+| Uçakta ve atlarken evler sis altında | Asıl neden kameranın uzak kırpmasıydı (yaklaşık 700 m, yüklemede bir kez yazılıyordu); havada sis ve kırpma açılır, inince yumuşakça döner | `HaritaIsik.cs` |
+| Ateşte dönüş, nişanda namlu, boşta tutuş | Hızlı dönüş, namlu bakılan yere, silah göğüs hizasında | `HareketHizi.cs`, `HareketIK.cs`, `LobiTutus.Mac.cs` |
+| Yerden alma yavaş | Silah, eşya, mermi üçü 0,53 sn (web'den bilerek farklı) | `ToplamaSirasi.cs` |
+| Araç butonları, jiroskop, bakışlar | Butonlar düzenleyicide; araç yalnız butonla döner; 1. ve 3. şahıs bakışı yeni | `AracOge.cs`, `DuzenEkrani.cs`, `AracKamera.cs` |
+| Çanta | Silah kartı sürüklenip yer değişir, doluluk göstergesi, kask/yelek/çanta seviyesi yazar ve atılır | `CantaEkrani.cs` |
+| RP günlük görevleri | Dar ve uzun, hep açık panel: çantanın ve büyük haritanın solunda | `GorevPaneli.cs` |
+| Silah sesleri | Kendi ve CC0 seslerden; PUBG dosyası kullanılmadı, dinlenmedi | `ses_silah.py` |
+
+**Kask ve yelek atma sunucu ister:** `sunucu/mac.js` (`ustunden`, `zt`, `basla.zat`) bu dalda hazır, **canlıda değil**. Canlı sunucu `zat` yollamadıkça uygulama atmayı açmaz ve bunu yazar; çanta atma şimdi de çalışır. Sınama: `sunucu/testler/zirh_at.cjs`.
+Yeni kuruluştaki Android derlemesi #1, kullanıcının Unity hesabından silindi; yeniden başlatılmadı.

@@ -66,8 +66,8 @@ namespace SonCephe.Web.Arayuz
         {
             Bitir(); if (b == null || b.oyuncu == null || b.oyuncu.Kontrol == null || b.durum == null || b.islem == null) { Debug.LogError("[SonCephe] MacArayuzu.Basla: eksik bağ"); return; }
             AyarlariBagla(); SavasAyari.Oku(MacAyarlari.Sozluk()); Bag = b; _kontrol = b.oyuncu.Kontrol; _motor = _kontrol.dokunma; var g = b.oyuncu.Dokunmatik; var ayar = KontrolAyarlari.Ayar;
-            var h = Hud = new MacHud(ArayuzCizici.Al().Yonetici, ayar.duzen) { Istemci = b.istemci, Ayar = ayar, AyarKaydet = KontrolAyarlari.Kaydet, Ek = b.islem as IMacEkIslem, Poligon = b.poligon, Surus = b.surus, YerSaglayici = b.kisiYeri, LobiyeDon = b.lobi, Ekrana = Ekrana };
-            if (b.zaferToreni != null) h.ZaferToreni += b.zaferToreni; h.K.basili = _motor.Dokunulan; h.DuzenBasla = g.DuzenlemeAc; h.DuzenBitti = g.DuzenlemeKapat; if (b.harita != null) HaritaKoy(b.harita); KonusmaYaz(); KameraOku();
+            var h = Hud = new MacHud(ArayuzCizici.Al().Yonetici, ayar.duzen) { Istemci = b.istemci, Ayar = ayar, AyarKaydet = KontrolAyarlari.Kaydet, Ek = b.islem as IMacEkIslem, Poligon = b.poligon, Surus = b.surus, YerSaglayici = b.kisiYeri, LobiyeDon = b.lobi, Ekrana = Ekrana, Gorur = SonCephe.Web.Savas.SavasDunyasi.Gorur };
+            if (b.zaferToreni != null) h.ZaferToreni += b.zaferToreni; h.K.basili = _motor.Dokunulan; h.DuzenBasla = g.DuzenlemeAc; h.DuzenArac = v => g.AracDuzenleme = v; h.DuzenBitti = g.DuzenlemeKapat; if (b.harita != null) HaritaKoy(b.harita); KonusmaYaz(); KameraOku();
             h.Basla(b.durum, b.mac, b.islem); _izin = h.Gorunur; g.izin = _izin; for (int i = 0; i < Oyunun.Length; i++) { _gor[i] = h.Gorunur(Oyunun[i]); g.Goster(Oyunun[i], _gor[i]); }
             _kontrol.Dugme += h.Dugme; _kontrol.DugmeBirak += h.DugmeBirak; _motor.Titre += Titre;
         }
@@ -85,7 +85,12 @@ namespace SonCephe.Web.Arayuz
         {
             var y = d.Bolgeler; var ob = d.Veri.L("OBUS"); var a = new HaritaBilgisi.Ad[y.Length + ob.Count]; for (int i = 0; i < y.Length; i++) a[i] = new HaritaBilgisi.Ad { ad = y[i].ad, x = -y[i].nokta.x, z = y[i].nokta.z };
             for (int i = 0; i < ob.Count; i++) { var q = HaritaPaketi.Dizi(ob[i]); a[y.Length + i] = new HaritaBilgisi.Ad { ad = "TOPÇU MEVZİSİ", x = (float)q[0], z = (float)q[1], uzak = true }; } // buyuk.js ETIKET
-            Hud.HD.harita = new HaritaBilgisi { resim = d.MiniHarita, dunya = d.Bilgi.Dunya, yariZ = d.Bilgi.YariZ, zemin = HaritaBilgisi.Zemin(d.Bilgi.Anahtar), adlar = a }; if (d.Bilgi.Buyuk && d.Carpisma.Arazi != null) Hud.Kara = d.Carpisma.Arazi.Karada;
+            Hud.HD.harita = new HaritaBilgisi { resim = d.MiniHarita, dunya = d.Bilgi.Dunya, yariZ = d.Bilgi.YariZ, zemin = HaritaBilgisi.Zemin(d.Bilgi.Anahtar), adlar = a }; EvlerOku(d.Bilgi.Anahtar, Hud.HD.harita); if (d.Bilgi.Buyuk && d.Carpisma.Arazi != null) Hud.Kara = d.Carpisma.Arazi.Karada;
+        }
+
+        static async void EvlerOku(string ad, HaritaBilgisi h)
+        {
+            if (ad != "ada") return; string adres = "Veri/harita_" + ad + "_ev"; try { var t = await Icerik.Al<TextAsset>(adres); if (t == null) return; var L = SonCephe.Map.SCJson.L(SonCephe.Map.SCJson.Get(SonCephe.Map.SCJson.O(SonCephe.Map.SCJson.Parse(t.text)), "kutu")); Icerik.Birak<TextAsset>(adres); var e = new float[L.Count]; for (int i = 0; i < e.Length; i++) e[i] = SonCephe.Map.SCJson.F(L[i]); h.evler = e; } catch (System.Exception x) { Debug.LogException(x); }
         }
 
         Camera Kam() { if (Kamera != null && Kamera.isActiveAndEnabled) return Kamera; var k = Bag.oyuncu.kamera; if (k != null && k.Kamera != null && k.Kamera.isActiveAndEnabled) return k.Kamera; return KareYonetici.Kamera; }

@@ -402,7 +402,7 @@ namespace SonCephe.Web.Savas
             if (!onay && Alinir(k, n, elle) != AlSonuc.Olur) return false;
             if (k == "ammo") { foreach (var g in Yuva) if (g != null) { var s = SilahVeri.Bul(g); if (!s.fuze) Mermi.Al(g).Yedek += (int)Math.Ceiling(s.sarjor * (g == "M249" ? .5 : 2)); } }
             else if (MermiMi(k)) { var m = MermiEkle(k.Substring(2), 0, n); MermiKirp(k, elle, m.Yedek - n); }
-            else if (k == "armor") Yelek = 50; else if (k == "armor3") Yelek = 100;
+            else if (k == "armor") { Yelek = 50; _zirhEn = 50; } else if (k == "armor3") { Yelek = 100; _zirhEn = 100; }
             else if (EsyaVeri.Bul(k) != null && !DurbunMu(k))
             {
                 int v = Esya.Al(k), si = EsyaVeri.Kendiliginden(k); Esya.Koy(k, Math.Max(v, Math.Min(elle || si == 0 ? Tavan : si, v + n))); string y = Ganimet.EkYuva(k);
@@ -449,10 +449,17 @@ namespace SonCephe.Web.Savas
         }
 
         // ---------------------------------------------------------------- bırakma, kullanma
+        /// <summary>Üstte taşınan: kask, yelek, büyük çanta.</summary>
+        public static bool Giyili(string k) => k != null && (k.StartsWith("helmet", StringComparison.Ordinal) || k == "armor" || k == "armor3" || CantaKap(k) > 0);
+        public string UstKask => KaskSeviye > 0 && KaskDayanim > 0 ? "helmet" + KaskSeviye : null; public string UstYelek => YelekSeviye == 0 ? null : YelekSeviye >= 3 ? "armor3" : "armor"; public string UstCanta => CantaSeviye >= 2 ? "canta" + CantaSeviye : null;
+        /// <summary>Çanta çıkınca kalan yük küçük çantaya sığar mı.</summary>
+        public bool CantaCikar => Yuk <= CiplakKap;
+        const double CiplakKap = 150;
+        int GiyiliBirak(string k) { if (k == UstKask) { KaskSeviye = 0; KaskDayanim = 0; } else if (k == UstYelek) Yelek = 0; else if (k == UstCanta && CantaCikar) Kapasite = CiplakKap; else return 0; Bildir(); return 1; }
         /// <summary>Çantadan yere atılacak adet; çantadan düşülür. 0: yok (web/game.js CANTA.at).</summary>
         public int Birak(string id, int n)
         {
-            ElleYaz(id);
+            ElleYaz(id); if (Giyili(id)) return GiyiliBirak(id);
             if (MermiMi(id)) { var a = KalibreKaydi(id.Substring(2)); if (a == null) return 0; n = Math.Min(n, a.Yedek); a.Yedek -= n; }
             else if (DurbunMu(id)) { int i = Bosta.IndexOf(id); if (i < 0) return 0; Bosta.RemoveAt(i); n = 1; }
             else { n = Math.Min(n, Esya.Al(id)); if (n > 0) Artir(id, -n); }

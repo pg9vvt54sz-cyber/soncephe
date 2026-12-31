@@ -77,7 +77,7 @@ namespace SonCephe.Web.Savas
         void Atis(SilahBilgi b, Ag.AgKisi d)
         {
             _ibre = d.Egim; _atisGecen = 0f; if (Govde != null) Govde.atisOldu = true; if (!tasiyici.Namlu(out var n)) n = Yer + Vector3.up * (d.Durus == 2 ? .35f : d.Durus == 1 ? 1f : 1.4f) + Quaternion.Euler(0f, Yon, 0f) * new Vector3(.12f, 0f, .6f); var k = S.KameraYeri; if ((k - n).sqrMagnitude < 640f * 640f) EfektYonetici.UzakAtis(n, Bak(UnityEngine.Random.Range(-.014f, .014f)), b.id, _desen, d.Susturucu);
-            S.oyuncuSavas.ses.Uzak(b, n, d.Susturucu); if (!d.Susturucu) S.durum.SesYaz(new Oyun.SesIzi { tur = "mermi", konum = Yer, siddet = 1f });
+            S.oyuncuSavas.ses.Uzak(b, n, d.Susturucu); if (!d.Susturucu) S.durum.SesYaz(new Oyun.SesIzi { tur = "mermi", konum = Yer, siddet = 1f, kisi = No + 1 });
         }
         /// <summary>Bombayı attı (BombaAtildi).</summary>
         internal void BombaAtti() { _bombaCik = .9f; if (Govde != null && Govde.animator != null) Govde.animator.Eylem("Bomba_At", .74f); }

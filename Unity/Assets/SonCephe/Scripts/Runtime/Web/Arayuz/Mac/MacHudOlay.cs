@@ -75,7 +75,7 @@ namespace SonCephe.Web.Arayuz
         void HasarGeldi(float n, float yonu) { Serit.Hasar(yonu); if (Ayar.vibrate) Y.Cihaz.Titret(Mathf.Clamp((int)(n * 3), 20, 120)); } int kaskOnce;
         void CanGeldi(CanOlayi c) { if (kaskOnce > 0 && c.KaskSeviyesi == 0 && c.Hasar > 0) Mesaj("Kask kırıldı!", 1.5f); kaskOnce = c.KaskSeviyesi; }
         void AtesEngel(bool yeni) { if (Zaman - engelT < 3) return; engelT = Zaman; Mesaj(yeni ? "Bu oyuncu maça yeni girdi, birkaç saniye korunuyor" : "Ateşkes sürüyor · henüz kimse yaralanmaz", 1.8f); } float engelT = -9;
-        void SesGeldi(SesIzi s) => HD.SesEkle(s, GorusYeri, Zaman); void DusmanGeldi(KisiNoktasi k) => HD.DusmanEkle(k.Kisi, k.Ek, k.Konum, Zaman); void AlindiGeldi(string id, int n) => Serit.Alindi(id, n);
+        void SesGeldi(SesIzi s) { HD.SesEkle(s, GorusYeri, Zaman); if (s.kisi > 0 && M != null && M.Faz != "bekle" && M.Dusman(s.kisi - 1)) HD.AdamEkle(s.kisi - 1, s.konum, Zaman, true); } void DusmanGeldi(KisiNoktasi k) => HD.DusmanEkle(k.Kisi, k.Ek, k.Konum, Zaman); void AlindiGeldi(string id, int n) => Serit.Alindi(id, n);
         void YardimYolda(YardimUcagi u) => Mesaj("Yardım uçağı geliyor · gökyüzüne bak", 3); void YardimIndi(MacSandigi s, float yas) { HD.sandiklar.Add(new MacHaritaDurumu.Sandik { id = s.Id, yer = s.Konum, t = Zaman, yerde = true }); if (yas < 5) Mesaj("Yardım sandığı indi · haritadaki kırmızı işarete git", 3); }
         /// <summary>Yardım sandığı boşaldı: haritada soluk kalır.</summary>
         public void YardimBosaldi(string id) { foreach (var s in HD.sandiklar) if (s.id == id) s.bos = true; }
@@ -99,7 +99,7 @@ namespace SonCephe.Web.Arayuz
         // ---------------------------------------------------------------- her kare
         void Akis(float dt)
         {
-            SonKare(); if (D == null) return; UzunBasma(); HD.Eskit(Zaman); if (AgdanDoldur && M != null) Doldur_(); if (D == null) return;
+            SonKare(); if (D == null) return; UzunBasma(); HD.Eskit(Zaman); AdamBak(dt); if (AgdanDoldur && M != null) Doldur_(); if (D == null) return;
             if (kirmizi != null) { float g = kirmizi.GecenSn + Zaman - kirmiziT; if (g > kirmizi.UyariSn + kirmizi.SureSn) { kirmizi = null; if (AgdanDoldur) D.kirmiziBolge = default; } else { if (AgdanDoldur) D.kirmiziBolge = new Vector3(kirmizi.Merkez.x, kirmizi.Merkez.z, kirmizi.Yaricap); bool ic = D.sag && !Ucus && KirmiziIcinde(); if (ic && !kirmiziIcte) Mesaj("KIRMIZI BÖLGEDESİN · Buradan uzaklaş ya da bir eve gir", 3.6f); kirmiziIcte = ic; } }
             // ortadaki geri sayım: bekleme alanı, sonra ateşkes
             if (M != null && M.Faz == "bekle" && !Arena) { int sn = (int)Math.Ceiling(-M.SavasSn); if (sn > 0) { beklemede = true; Serit.GeriSay(sn, "saniye sonra uçağa bineceksiniz", "Silahları dene · atışlar can ve istatistiklere sayılmaz"); } else if (beklemede) { beklemede = false; Serit.GeriSay(0, "", ""); } }
@@ -107,6 +107,15 @@ namespace SonCephe.Web.Arayuz
             else if (ateskesVar || beklemede) { Serit.GeriSay(0, "", ""); if (ateskesVar) Mesaj(ateskesHerkesti ? "Ateşkes bitti · savaş başladı!" : "Koruman bitti", 2.4f); ateskesVar = beklemede = false; }
             if (D.yarali && D.sag && !Izle) { int k = M != null ? M.Kaldiran : -1; if (k >= 0) { if (k != sonKaldiran) { sonKaldiran = k; kaldirT = Zaman; } Mesaj(KisiAdi(k) + " seni kaldırıyor · %" + Mathf.Min(99, (int)((Zaman - kaldirT) / 4 * 100)), .4f); } else { sonKaldiran = -1; if (Zaman - yaraliT > 3 && D.kanSn > 0) Mesaj("YARALI · kaldırılmazsan " + Sayilar.Al(Mathf.CeilToInt(D.kanSn)) + " sn", .4f); } if (!yaraliydi) yaraliT = Zaman; } else sonKaldiran = -1; yaraliydi = D.yarali;
         }
+        /// <summary>Oyuncunun gözüyle gördüğü rakip haritada da görünür; duvarın arkasındaki görünmez. Karede en çok iki kişi yoklanır.</summary>
+        void AdamBak(float dt)
+        {
+            if (M == null || Izle || !D.sag || M.Faz == "bekle" || Gorur == null) return; var L = M.Anlik; if (L.Count == 0) return; for (int n = 0, isin = 0; n < L.Count && isin < 2 && n < 24; n++)
+            {
+                if (++adamSira >= L.Count) adamSira = 0; var k = L[adamSira]; if (k == null || !k.Sag || !M.Dusman(k.No) || !KisiYeri(k.No, out var y, out _)) continue; if ((y - KameraYer).sqrMagnitude > 420f * 420f) continue; var g = y + new Vector3(0, k.Durus == 2 || k.Yarali ? .35f : 1.2f, 0); if (!Ekrana(g, out float ex, out float ey) || ex < 0 || ey < 0 || ex > Y.En || ey > Y.Boy) continue; isin++; if (Gorur(KameraYer, g)) HD.AdamEkle(k.No, y, Zaman, false);
+            }
+        }
+        int adamSira; public Func<Vector3, Vector3, bool> Gorur;
         int sonKaldiran = -1; float kaldirT, yaraliT; bool ateskesHerkesti;
         void Doldur_()
         {
@@ -116,7 +125,9 @@ namespace SonCephe.Web.Arayuz
 
         // ---------------------------------------------------------------- menü istekleri
         /// <summary>Düğme düzenleyicisini açar (Ayarlar › Kontroller).</summary>
-        public void DuzenAc() { if (D == null || Duzenleniyor) return; PencereleriKapat(); Pencere(new DuzenEkrani()); }
+        public void DuzenAc() => DuzenAc(false);
+        /// <summary>arac: düzenleyici araç düğmeleriyle açılır.</summary>
+        public void DuzenAc(bool arac) { if (D == null || Duzenleniyor) return; PencereleriKapat(); Pencere(new DuzenEkrani { arac = arac }); }
         /// <summary>Maçtan ayrılır; onay menüde alınır.</summary>
         public void MactanAyril() { if (ayrildim) return; ayrildim = true; if (Islem != null) Islem.MactanCik(); }
     }

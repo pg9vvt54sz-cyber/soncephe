@@ -34,7 +34,9 @@ namespace SonCephe.Web.Arayuz
         public float Zaman { get; private set; }
         readonly List<HudEkrani> L = new List<HudEkrani>(); public IReadOnlyList<HudEkrani> Ekranlar => L;
         /// <summary>Düğme düzenleyici açık.</summary>
-        public bool Duzenleniyor { get; internal set; }
+        public bool Duzenleniyor { get; internal set; } /// <summary>Düzenleyicide yaya yerine araç düğmeleri var.</summary>
+        public bool AracDuzenleniyor { get; internal set; } HudDuzeni _aracD; /// <summary>Araç düğmelerinin düzeni.</summary>
+        public HudDuzeni AracDuzeni => Ayar != null ? Ayar.aracDuzen : _aracD ?? (_aracD = new HudDuzeni(AracOge.Ogeler, "arac"));
         /// <summary>Öldüm ya da ayrıldım: revir paneli, maç sonu, maç töreni açıkken HUD gizlenir.</summary>
         public bool Revirde, MacBitti;
 
@@ -56,7 +58,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Düğme şu an görünür mü: index.html ve stillerdeki display kurallarının dokunmatik hâli. Oyuncunun gizlediği düğme burada sayılmaz (HudDuzeni).</summary>
         public bool Gorunur(string id)
         {
-            if (Duzenleniyor) return id != "pick" && id != "bAct" && id != "bChute";
+            if (AracDuzenleniyor) return id == "mm" || id == "compass"; if (Duzenleniyor) return id != "pick" && id != "bAct" && id != "bChute";
             if (MacBitti) return false; if (HaritaAcik && (id == "mm" || id == "compass" || id == "pauseBtn" || id == "bBil" || id == "pick")) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
             if (id == "compass") return !(Obuste && D.havan.durbunde); if (ust) return true;
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
@@ -95,7 +97,7 @@ namespace SonCephe.Web.Arayuz
         {
             Bitir(); D = d; M = m; Islem = islem; Zaman = 0; Revirde = MacBitti = false; KipBul(); EkranlariKur(); foreach (var e in L) Y.Ac(e); OlaylariBagla();
         }
-        public void Bitir() { if (D == null) return; OlaylariCoz(); for (int i = L.Count - 1; i >= 0; i--) if (L[i].Acik) L[i].Kapat(); L.Clear(); PencereleriKapat(); D = null; M = null; Islem = null; Duzenleniyor = false; }
+        public void Bitir() { if (D == null) return; OlaylariCoz(); for (int i = L.Count - 1; i >= 0; i--) if (L[i].Acik) L[i].Kapat(); L.Clear(); PencereleriKapat(); D = null; M = null; Islem = null; Duzenleniyor = AracDuzenleniyor = false; }
         /// <summary>Karede bir kez, ArayuzYonetici.Guncelle'den önce.</summary>
         public void Guncelle(float dt)
         {

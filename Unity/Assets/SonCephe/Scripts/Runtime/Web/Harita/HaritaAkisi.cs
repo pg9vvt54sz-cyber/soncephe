@@ -87,7 +87,7 @@ namespace SonCephe.Web.Harita
         }
         void Planla(Vector3 p, double x, double y, double z, AraziVeri a)
         {
-            float hava = (float)Math.Max(0, y - a.Zem(x, z)), gorus = (float)_d.Isik.Hesap.KameraUzak + 60f, q = Mathf.Clamp(QualitySettings.lodBias, .6f, 6f); bool tam = true, gizli = false;
+            float hava = (float)Math.Max(0, y - a.Zem(x, z)), gorus = _d.Isik.CizimUzak + 60f, q = Mathf.Clamp(QualitySettings.lodBias, .6f, 6f); bool tam = true, gizli = false;
             if (_tunel != null) { tam &= _tunel.Planla(x, y, z, hava); gizli = _tunel.Icerde && _tunel.Derinde(x, z); }
             tam &= _arazi.Planla(x, z, hava); if (_siper != null) tam &= _siper.Planla(x, z, hava, gorus, gizli); _nesne.Planla(p.x, p.z, hava, gorus, q, gizli); if (_ot != null) { _ot.Planla(x, z, (float)y, hava, q, gizli); tam &= _ot.Hazir; } if (_duman != null) _duman.Planla((float)x, (float)z, gorus, gizli, _tunel != null && _tunel.Icerde); if (_yakin != null) _yakin.Planla(x, z, hava, q, gizli, _tunel != null && _tunel.Icerde); if (_ada != null) tam &= _ada.Planla(x, y, z, hava, gorus, q);
             _tam = tam; Shader.SetGlobalFloat(HavaNo, (float)Yum(130, 420, hava)); var h = _d.Isik.Hesap; Shader.SetGlobalVector(GokNo, Renk(h.Ust, h.HemiG * .34, h.Gun, 0)); Shader.SetGlobalVector(GunNo, Renk(h.Ust, h.HemiG * .42, h.Gun, h.GunG * .16)); Shader.SetGlobalVector(SekNo, Renk(h.Ust, h.HemiG * .10, h.Gun, h.GunG * .085));
