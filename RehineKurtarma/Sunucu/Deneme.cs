@@ -8,7 +8,7 @@ namespace Rehine.Sunucu
     /// <summary>Oyun kurallarını insan olmadan deneyen basit oyuncu: rehineleri bulur, çözer, kurtarma yerine götürür.</summary>
     static class Deneme
     {
-        sealed class Bot
+        internal sealed class Bot
         {
             public Kisi k; readonly Mac m; readonly List<V3> yol = new List<V3>(); float plan, tak; uint no; Random r; public Bot(Mac m, Kisi k, int t) { this.m = m; this.k = k; r = new Random(t); }
             public Girdi Karar(float dt)

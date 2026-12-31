@@ -1,0 +1,28 @@
+{
+    "name": "Rehine.Oyun",
+    "rootNamespace": "Rehine",
+    "references": [
+        "Rehine.Cekirdek",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "UnityEngine.UI",
+        "LiveKit"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "io.livekit.livekit-sdk",
+            "expression": "2.2.0",
+            "define": "REHINE_LIVEKIT"
+        }
+    ],
+    "noEngineReferences": false
+}
