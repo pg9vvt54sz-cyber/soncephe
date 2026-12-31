@@ -134,3 +134,5 @@ Web'den yeniden aktarım yapılırsa bu üreticiler yeniden koşulur; yoksa web'
 
 **Kask ve yelek atma sunucu ister:** `sunucu/mac.js` (`ustunden`, `zt`, `basla.zat`) `claude/oyun` dalına gönderildi (31.12.2026, kullanıcı onayıyla); kullanıcı VPS komutunu çalıştırınca canlıya geçer. Canlı sunucu `zat` yollamadıkça uygulama atmayı açmaz ve bunu yazar; çanta atma şimdi de çalışır. Sınama: `sunucu/testler/zirh_at.cjs`.
 Yeni kuruluştaki Android derlemesi #1, kullanıcının Unity hesabından silindi; yeniden başlatılmadı.
+
+**`son-cephe-ios` #2 başarılı** (31.12.2026, commit `279850c0`, 17 Mac dakikası, 582.570.041 bayt, imzasız): üçüncü telefon listesi içinde, `aa/paket_listesi.json` pakete girdi (derleme günlüğünden). Telefonda denenmedi. Ardından `sc-android-apk` #2 başlatıldı.
