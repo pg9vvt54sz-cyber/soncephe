@@ -55,7 +55,7 @@ Tutmazsa: imzasız yapılandırmada iOS dışa aktarma (2. yol); önce Unity des
 ## Rehine Kurtarma ile ortak yeni yol (31.12.2026)
 Eski iki yapılandırmaya (`son-cephe-android`, `son-cephe-ios`) dokunulmadı. Yanlarına `claude/gifted-keller-gatrln` dalını derleyen iki yenisi eklendi: **`SC Android APK`** (`sc-android-apk`) ve **`SC iOS Xcode`** (`sc-ios-xcode`). Otomatik derleme kapalı.
 
-- iOS: anahtar gerekmez. Xcode projesini Unity Cloud'un kendi `uploadXcodeProject` ayarı yapıya ekler (`SCXcodeAktar.Yerlesik`; dört `SC_` değişkeni boşken geçerli). İmza bilgisi olmadığından yapının kırmızı bitmesi beklenir.
+- iOS: anahtar gerekmez. Xcode projesini Unity Cloud'un kendi `uploadXcodeProject` ayarı yapıya ekler (`SCXcodeAktar.Yerlesik`; dört `SC_` değişkeni boşken geçerli). Unity Cloud imza kaydı bağlanmadan iOS derlemesini başlatmıyor (HTTP 409, Rehine'de görüldü); kayıt bağlanmalı. Bağlansa da imzalamanın başarısız olması, yapının kırmızı bitmesi beklenir.
 - IPA: o dalda `unity-xcode-ipa.yml`, `oyun` = `SonCephe`, `baglanti` = yapının Xcode ZIP bağlantısı. Çıktı `SonCephe_imzasiz_ipa`. Paket kimliği yanlışsa iş durur.
 - İki oyun aynı anda derlenmez; Unity Cloud'da biri bitmeden öteki başlatılmaz, GitHub'da ortak sıra vardır.
 - **Durum: SON CEPHE için henüz çalıştırılmadı.**

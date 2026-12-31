@@ -1,6 +1,6 @@
 # APK ve IPA alma
 
-**Durum: bu projeyle henüz hiçbir Unity derlemesi yapılmadı.** C# kodu Unity'nin derleyicisiyle Android ve iOS için hatasız derleniyor; paket, telefon ve FPS denenmedi.
+**Durum (31.12.2026):** Android derlemesi #1 başarılı (Unity Cloud, 21,3 dakika, APK 120 MB). Telefonda denenmedi. iOS derlemesi başlatılamadı: Unity Cloud, yapılandırmaya bir imza kaydı bağlanmadan iOS derlemesini kabul etmiyor (HTTP 409 "not linked to any signing credentials").
 
 Unity Cloud → Son Cephe projesi → Build Automation → Configurations → yeni yapılandırma. SON CEPHE'nin yapılandırmaları olduğu gibi kalır.
 
