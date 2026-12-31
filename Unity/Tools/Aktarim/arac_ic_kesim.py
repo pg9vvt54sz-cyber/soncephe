@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Araç modellerine 1. şahıs gövdesini ekler: Kasa/Govde_Ic. Web gövdeyi içeriden bakarken ön ve arka cam arasında çizmez (arac.js uIcS: discard);
 Unity'de aynı bölge ağdan kesilir, böylece ek gölgelendirici türevi ve piksel atma maliyeti olmaz. Yeniden çalıştırılabilir (eski Govde_Ic silinip yeniden kurulur).
-  python3 arac_ic_kesim.py            (numpy gerekir)"""
+  python3 arac_ic_kesim.py [araç…]    (numpy gerekir)"""
 import json, os, struct, sys, numpy as np
 KOK = os.path.abspath(os.path.join(os.path.dirname(__file__), '../../Assets/SonCephe/Art/Web')); AD = 'Govde_Ic'
 DISI = {'Onarkacam', 'Kokpit', 'Direksiyon', 'Kabin', 'Gosterge', 'Kule', 'Kule_Taban', 'Oturak', AD}
@@ -74,5 +74,6 @@ def main():
     D = json.load(open(KOK + '/Veri/araclar.json')); L = D['araclar']; L = list(L.values()) if isinstance(L, dict) else L; bit = set()
     for a in L:
         if not a.get('ic') or a.get('rp') or a.get('hava') or a.get('siper') or a['model'] in bit: continue
+        if sys.argv[1:] and os.path.basename(a['model']) not in sys.argv[1:]: continue
         bit.add(a['model']); y = f"{KOK}/{a['model']}.glb"; r = isle(y, a['ic'], a['kapali']); print(f"{a['model']:22} z0 {a['ic']['z0']:.2f} za {a['ic'].get('za', 0):.2f} {'kapalı' if a['kapali'] else ''}", 'gövde yok' if r is None else f'{r[0]} → {r[1]} üçgen')
-main()
+if __name__ == '__main__': main()
