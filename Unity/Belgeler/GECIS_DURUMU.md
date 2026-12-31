@@ -129,7 +129,7 @@ Web'den yeniden aktarım yapılırsa bu üreticiler yeniden koşulur; yoksa web'
 | Yerden alma yavaş | Silah, eşya, mermi üçü 0,53 sn (web'den bilerek farklı) | `ToplamaSirasi.cs` |
 | Araç butonları, jiroskop, bakışlar | Butonlar düzenleyicide; araç yalnız butonla döner; 1. ve 3. şahıs bakışı yeni | `AracOge.cs`, `DuzenEkrani.cs`, `AracKamera.cs` |
 | Çanta | Silah kartı sürüklenip yer değişir, doluluk göstergesi, kask/yelek/çanta seviyesi yazar ve atılır | `CantaEkrani.cs` |
-| RP günlük görevleri | Dar ve uzun, hep açık panel: çantada seviyelerin sağında, büyük haritanın solunda | `GorevPaneli.cs` |
+| RP günlük görevleri | Dar ve uzun panel, başlığından kapanır ve açılır (seçim saklanır): çantada seviyelerin sağında, büyük haritanın solunda | `GorevPaneli.cs` |
 | Silah sesleri | Kendi ve CC0 seslerden; PUBG dosyası kullanılmadı, dinlenmedi | `ses_silah.py` |
 
 **Kask ve yelek atma sunucu ister:** `sunucu/mac.js` (`ustunden`, `zt`, `basla.zat`) bu dalda hazır, **canlıda değil**. Canlı sunucu `zat` yollamadıkça uygulama atmayı açmaz ve bunu yazar; çanta atma şimdi de çalışır. Sınama: `sunucu/testler/zirh_at.cjs`.
