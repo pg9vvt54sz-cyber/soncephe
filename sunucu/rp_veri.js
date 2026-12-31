@@ -66,9 +66,12 @@ const HAFTALIK = [
 // Sezon: 20 görev × 150 RP
 const SEZON = [G.rakip(100), G.mac(50), G.ilk10(10), G.ilk5(5), G.arac(20000), G.esya(500), G.sure(300), G.kaldir(20), G.kafa(25), G.sl('M416', 40), G.saglik(30), G.gunGiris(10), G.gunluk(50), G.haftalik(15), G.takim(15), G.kos(10000), G.inis(20), G.silah(50), G.kazan(3), G.gunGiris(20)].map(x => [...x, 150]);
 
-const SEZONLAR = { 1: { no: 1, ad: 'PEMBE KRALİÇE', set: 'PEMBE KRALİÇE SETİ', gun: 30, fiyat: 660, enSv: 100, svRp: 100, tema: 'pembe', odul: odulKur(ANA1, PREMIUM1, UCRETSIZ1, 100), gunluk: GUNLUK, haftalik: HAFTALIK, haftaGun: [1, 8, 15, 22], sezon: SEZON } };
+const SEZONLAR = { 1: { no: 1, ad: 'PEMBE KRALİÇE', set: 'PEMBE KRALİÇE SETİ', gun: 30, fiyat: 660, enSv: 100, svRp: 100, svUc: 50, tema: 'pembe', odul: odulKur(ANA1, PREMIUM1, UCRETSIZ1, 100), gunluk: GUNLUK, haftalik: HAFTALIK, haftaGun: [1, 8, 15, 22], sezon: SEZON } };
+
+// svUc: UC ile alınan bir seviyenin fiyatı. Kullanıcının kararı (29.12.2026): seviye başına 50 UC, hafta beklenmeden 100'e kadar.
 
 // ---- açılışta denetim: tablo elle bozulursa sunucu yanlış puanla çalışmaz
 for (const S of Object.values(SEZONLAR)) { const top = L => L.reduce((t, x) => t + x[4], 0); if (S.gunluk.reduce((t, k) => t + k.rp, 0) !== 150 || S.gunluk.length !== 5) throw new Error('RP günlük görev toplamı 150 olmalı'); if (new Set(S.gunluk.flatMap(k => k.L.map(x => x[0] + x[1]))).size < 40) throw new Error('RP günlük görev havuzu en az 40 olmalı'); if (S.haftalik.length !== 4 || S.haftalik.some(h => h.length !== 10 || top(h) !== 1250)) throw new Error('RP haftalık görev tablosu hatalı'); if (S.sezon.length !== 20 || top(S.sezon) !== 3000) throw new Error('RP sezon görev tablosu hatalı');
   const g = new Set(); for (const x of [...S.odul.P, ...S.odul.U]) if (x && !x.uc) for (const a of x.k) { if (g.has(a)) throw new Error('RP ödülü iki kez yazılmış: ' + a); g.add(a); } }
+for (const S of Object.values(SEZONLAR)) if (!Number.isInteger(S.svUc) || S.svUc * S.enSv <= [...S.odul.P, ...S.odul.U].reduce((t, o) => t + (o?.uc || 0), 0)) throw new Error('RP seviye fiyatı geçersiz: seviye almak UC kazandırmamalı');
 module.exports = { SEZONLAR };
