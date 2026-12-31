@@ -18,7 +18,7 @@ namespace Rehine.EditorTools
     public sealed class RehineKurulum : IPreprocessBuildWithReport
     {
         const string URP = "Assets/Rehine/Ayar/Rehine_URP.asset", CIZICI = "Assets/Rehine/Ayar/Rehine_URP_Cizici.asset", SAHNE = "Assets/Rehine/Sahne/Oyun.unity"; public int callbackOrder => -50;
-        public static void OnExport() { Hazirla(); }
+        public static void OnExport() { RehineXcode.OnDenetim(); Hazirla(); }
         public void OnPreprocessBuild(BuildReport r) { Denetle(); }
         [MenuItem("Rehine/Hazırla")] static void Hazirla()
         {
