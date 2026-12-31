@@ -52,6 +52,15 @@ static class MacArayuzTesti
         o.H.DuzenAc(); o.Kare(2); o.H.Duzen.secili = "bFire"; o.Kare(2); o.Cek("m_duzen"); D("düzenleyici", o.Var("KODU KOPYALA") && o.Var("Ateş")); o.H.Duzen.Boy("bFire", 1.4, 844, 390); o.Kare(2); D("boy yazısı", o.Var("140%")); o.Bas("edKop"); D("kod kopyalandı", o.c.pano.Length > 5, o.c.pano); o.Bas("edSave"); D("düzen kaydedildi", !o.H.Duzenleniyor && o.H.Duzen.kullanilan != null && o.H.Duzen.kullanilan.ContainsKey("bFire"));
         o.H.Poligon = new SonCephe.Web.Savas.Poligon(); o.Kare(4); D("eğitim sayacı", o.Var("Atış ")); o.Bas("egY"); D("yenile isteği", o.I.Al_() == "egitim:yenile"); o.Cek("m_egitim");
     }
+    sealed class BosEkran : Ekran { public int ciz; public override Dugum Ciz() { ciz++; return Dugum.Yaz("LOBİ SAYFASI", 20, Tip.B7, "#fff"); } }
+    /// <summary>Ayarlar › Kontroller lobide: örnek göstergeler, düzenleyici, kaydedip dönüş.</summary>
+    static void Bolum_lobiduzen()
+    {
+        var dok = new Dokum(kok); var Y = new ArayuzYonetici(dok, new SinamaCihaz()); dok.Y = Y; Y.Boyut(896, 414, 0, 44, 21, 44); MacAyarlari.Bagla(new SinamaCihaz()); var b = Y.Ac(new BosEkran()); Y.Guncelle(.03f); int c0 = b.ciz; var a = new KontrolAyari();
+        var h = LobiDuzeni.Hud(Y, a, out var z); bool bit = false, kay = false; h.DuzenBasla = () => a.duzen.Ac(); h.DuzenBitti = k => { bit = true; kay = k; if (k) a.duzen.Kaydet(); else a.duzen.Vazgec(); }; h.DuzenAc(); void K() { for (int i = 0; i < 3; i++) { h.Guncelle(.03f); Y.Guncelle(.03f); } } K();
+        a.duzen.secili = "bFire"; K(); dok.Kaydet(cikti + "/m_lobiduzen.json"); bool Var(string ad) => Y.Yigin.Any(e => e.Kok != null && e.Kok.Bul(ad) != null); D("lobide düzenleyici", Var("edSave") && Var("bFire") && Var("s1")); b.Yenile(); K(); D("lobi sayfası gizli", b.ciz == c0 && b.Acik);
+        a.duzen.Boy("bFire", 1.4, 896, 414); K(); Dokun.Tikla(Y, "edSave"); D("kaydedildi", bit && kay && !h.Duzenleniyor && a.duzen.kullanilan != null); LobiDuzeni.Kaldir(h, z); Y.Guncelle(.03f); D("lobi geri geldi", b.ciz > c0 && Y.Ust == b && Y.Yigin.Count == 1, Y.Yigin.Count);
+    }
     static void Bolum_arac()
     {
         var o = new Oyun("egitim"); Donat(o.D); var a = o.D.arac; a.no = 3; a.ad = "Dağ Aracı"; a.tur = "araba"; a.surucu = true; a.hizKmS = 64; a.can = .72f; a.koltukSayisi = 4; a.tekerler = new[] { new Vector2(.8f, 1.4f), new Vector2(-.8f, 1.4f), new Vector2(.8f, -1.3f), new Vector2(-.8f, -1.3f) }; a.patlakLastik = 2; var g = new HashSet<string> { "aIleri", "aGeri", "aSol", "aSag", "aFren", "aTurbo", "aKorna", "aIn", "aKam", "aKoltuk", "aOto" }; o.H.AracDugmesi = g.Contains; o.Basla(); o.Cek("m_arac"); D("hız", o.Var("64")); D("araç adı", o.Var("Dağ Aracı")); a.hizKmS = 71; o.Kare(2); D("hız yenilenir", o.Var("71"));

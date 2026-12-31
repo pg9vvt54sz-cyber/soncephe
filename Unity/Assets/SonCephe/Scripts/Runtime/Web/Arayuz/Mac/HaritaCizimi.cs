@@ -89,12 +89,10 @@ namespace SonCephe.Web.Arayuz
         {
             K = kalem; Y = havuz; ox = merkezX; oy = merkezY; olcek = birim; s = Mathf.Sin(aci); c = Mathf.Cos(aci); k = mm ? 1 : .8f; Y.Bas(); K.KirpDaire(mm ? hw : Mathf.Sqrt(hw * hw + hh * hh) + 2); var D = H.D; var hd = H.HD; float zaman = H.Zaman; var ben = H.GorusYeri; float bx = -ben.x, bz = ben.z;
             if (hd.harita != null && (mm || simgeler)) { var A = hd.harita.adlar; for (int i = 0; i < A.Length; i++) { if (A[i].uzak && !mm && sx * 200 < yazi * 5) continue; if (mm && (13 * sx < 9 || (A[i].x - bx) * (A[i].x - bx) + (A[i].z - bz) * (A[i].z - bz) > 22500)) continue; P(A[i].x, A[i].z, out float X, out float Z); if (Mathf.Abs(X) < hw && Mathf.Abs(Z) < hh) Yaz(A[i].ad, X, Z, yazi, Yer); } }
-            if (mm ? sx > .25f : simgeler) Araclar(H); Bolge(D, bx, bz); Kirmizi(H, D, zaman); Noktalar(D, false); Rota(D); Sandiklar(hd, zaman); Takimlar(H, D, hd, zaman, bx, bz); Noktalar(D, true);
+            Bolge(D, bx, bz); Kirmizi(H, D, zaman); Noktalar(D, false); Rota(D); Sandiklar(hd, zaman); Takimlar(H, D, hd, zaman, bx, bz); Noktalar(D, true);
             if (mm || H.Haritada(ben)) { P(bx, bz, out float X, out float Z); Numara(X, Z, H.GorulenNo, D.yarali && !D.izliyor, mm ? 27 : 12, H.GorusYonu); } Dusmanlar(hd, zaman, bx, bz); K.Yer(0, 0); Y.Bit();
         }
 
-        void Araclar(MacHud H) { var L = H.M != null ? H.M.Araclar : null; if (L == null) return; float v = 3.5f * k; Renk m = "#2f8bff"; for (int i = 0; i < L.Count; i++) { var a = L[i]; if (a == null) continue; Kare(-a.Konum.x, a.Konum.z, v, m); } }
-        void Kare(float x, float z, float v, Renk m) { P(x, z, out float X, out float Z); if (Disari(X, Z)) return; K.Yer(X, Z); K.Dik(-v - k / 2, -v - k / 2, 2 * v + k, 2 * v + k, Beyaz); K.Dik(-v + k / 2, -v + k / 2, 2 * v - k, 2 * v - k, m); K.Yer(0, 0); }
         bool Disari(float X, float Z) => mm ? X * X + Z * Z > hw * hw * .94f : Mathf.Abs(X) > hw || Mathf.Abs(Z) > hh;
 
         // dışarısı mavi gölgeli, sıradaki daire beyaz, içeri girene kadar oyuncudan daireye kalın beyaz çizgi (bolgeciz.js harita)
@@ -140,7 +138,7 @@ namespace SonCephe.Web.Arayuz
                 var n = L[i]; bool u = n.tur == "kale"; if (u != ust) continue; P(-n.konum.x, n.konum.z, out float X, out float Z); float f = n.sonuk ? .45f : 1; Renk koyu = ((Renk)"rgba(14,16,12,.9)").Alfa(f);
                 switch (n.tur)
                 {
-                    case "tasit": if (mm ? sx > .25f : simgeler) Kare(-n.konum.x, n.konum.z, 3.5f * k, "#2f8bff"); break;
+                    case "tasit": break; // araçların mavi kutuları kullanıcının isteğiyle kaldırıldı (31.12.2026)
                     case "sandik": break;
                     case "kalkan": { float r = n.yon * sx, rz = n.yon * sz, q2 = mm ? 1 : .7f; K.AlanDaire(X, Z, r, rz, true, "rgba(80,170,255,.22)"); K.Elips(X, Z, r, rz, (mm ? 4 : 3) * q2, "#8fd0ff"); break; } // kale56ui.js harita
                     case "ortak": if (Disari(X, Z)) break; K.Daire(X, Z, mm ? 10 : 6, "#0c1a10"); K.Daire(X, Z, mm ? 9 : 5, "#62e57a"); break;

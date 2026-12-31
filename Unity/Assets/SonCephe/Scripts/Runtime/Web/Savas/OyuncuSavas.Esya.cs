@@ -101,7 +101,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Duruma göre çıkan düğmeler (web findAct).</summary>
         internal void Eylemler(List<EylemDugmesi> L)
         {
-            if (!sag || !S.Sahada && !S.egitim) return; if (yarali) { if (Net && !_kaldirildim && Time.time - _yardimT > 6f && AyaktaVar()) L.Add(new EylemDugmesi { id = "yardim", yazi = "YARDIM İSTE", simge = "yardim" }); return; } if (!Yaya) return;
+            if (!sag || !S.Sahada && !S.egitim) return; if (yarali) { if (Net && !_kaldirildim && Time.time - _yardimT > 6f && AyaktaVar()) L.Add(new EylemDugmesi { id = "yardim", yazi = "YARDIM İSTE", simge = "yardim" }); return; } if (!Yaya || Agirda) return;
             if (Kaldiriyor) { L.Add(new EylemDugmesi { id = "kaldir", yazi = "İLK YARDIM", simge = "kaldir" }); return; } if (KaldirAday() != null) L.Add(new EylemDugmesi { id = "kaldir", yazi = "İLK YARDIM", simge = "kaldir" }); else if (S.sandik.Acik == null && S.sandik.Yakin(Yer) != null) L.Add(new EylemDugmesi { id = "sandik", yazi = "SANDIĞI AÇ", simge = "sandik" });
         }
         bool AyaktaVar() { foreach (var u in Mac.Uyeler) { if (u.No == Mac.Ben) continue; var a = Mac.AnlikKisi(u.No); if (a != null && a.Sag && !a.Yarali) return true; } return false; }

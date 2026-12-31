@@ -78,8 +78,8 @@ namespace SonCephe.Web.Oyun
 #else
         static bool JiroskopVar => Input.gyro.enabled && Input.gyro.rotationRateUnbiased != Vector3.zero;
 #endif
-        /// <summary>Düğme düzeni maçın kendi ekranında düzenlenir; lobide açılacak ekran yoktur.</summary>
-        public Action DugmeDuzenle { get { var m = MacArayuzu.Aktif; if (m == null || m.Hud == null || !Makine.Oyunda) return null; return m.Hud.DuzenAc; } }
+        /// <summary>Düğme düzeni: maçta kendi göstergeleriyle, lobide örnek göstergelerle açılır.</summary>
+        public Action DugmeDuzenle { get { var m = MacArayuzu.Aktif; if (m != null && m.Hud != null && Makine.Oyunda) return m.Hud.DuzenAc; return LobiDuzeni.Ac; } }
         public float Pil => SystemInfo.batteryStatus == BatteryStatus.Unknown ? -1f : SystemInfo.batteryLevel; public bool Bilgisayar => !PerfState.Mobile;
         public void MacaGir(MacBaslangic b) { if (b != null) Makine.MacBasladi(b.MacNo, !string.IsNullOrEmpty(b.Izlenen)); } public void EgitimeGir() => Makine.EgitimIste();
         public void OyundanCik() { _kapaniyor = true; Application.Quit(); }

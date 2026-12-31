@@ -18,6 +18,8 @@ namespace SonCephe.Web.Oyun
     /// </summary>
     public sealed class AskerSesleri
     {
+        /// <summary>Kullanıcının isteği (31.12.2026): Çanakkale'de yalnız "Düşman vuruldu" sesi kalır; ötekiler ne çalar ne yazar.</summary>
+        const string Kalan = "bayilt";
         const float Adim = .25f, YaziSn = 2.6f; readonly MacSahnesi S; readonly Dictionary<string, AudioClip> _klip = new Dictionary<string, AudioClip>(); readonly Dictionary<string, double> _son = new Dictionary<string, double>(); readonly Dictionary<string, int> _sira = new Dictionary<string, int>();
         struct Bekleyen { public string t, ek; public double z; } struct Dusen { public Vector3 yer; public float r; public double son; } struct Hucum { public HavaHucumu h; public double bas; }
         readonly List<Bekleyen> _bek = new List<Bekleyen>(); readonly List<Dusen> _dus = new List<Dusen>(); readonly List<Hucum> _huc = new List<Hucum>(); AudioSource _a; bool _kapandi, _yatS, _oncVar, _oncYere, _oncDol, _gorVar; float _t; double _z, _bitti = -99, _bit, _ar, _arT, _uc, _gorZ; string _kon, _oncSilah; int _oncMermi; float _oncCan, _yur; Vector3 _gor, _ey; bool _eyVar; double _konO;
@@ -29,7 +31,7 @@ namespace SonCephe.Web.Oyun
         }
         async Task Yukle()
         {
-            foreach (var d in SesVeri.Haykiris.Values) foreach (var ad in d.sesler) { if (_kapandi) return; try { var c = await Icerik.Al<AudioClip>("Ses/" + ad); if (c == null) continue; if (_kapandi) { Icerik.Birak<AudioClip>("Ses/" + ad); return; } _klip[ad] = c; } catch (Exception e) { Debug.LogException(e); } }
+            if (!SesVeri.Haykiris.TryGetValue(Kalan, out var d)) return; foreach (var ad in d.sesler) { if (_kapandi) return; try { var c = await Icerik.Al<AudioClip>("Ses/" + ad); if (c == null) continue; if (_kapandi) { Icerik.Birak<AudioClip>("Ses/" + ad); return; } _klip[ad] = c; } catch (Exception e) { Debug.LogException(e); } }
         }
         public void Kapat()
         {
@@ -47,7 +49,7 @@ namespace SonCephe.Web.Oyun
         double Son(string t, double yoksa = -999) => _son.TryGetValue(t, out double v) ? v : yoksa;
         bool De(string t, string ek = null)
         {
-            if (!SesVeri.Haykiris.TryGetValue(t, out var T) || _z - Son(t) < T.yine) return false; double o = T.oncelik;
+            if (t != Kalan || !SesVeri.Haykiris.TryGetValue(t, out var T) || _z - Son(t) < T.yine) return false; double o = T.oncelik;
             if (_kon != null && (o < 5 || o <= _konO)) { if (o >= 4 && !Sirada(t)) _bek.Add(new Bekleyen { t = t, ek = ek, z = _z }); return false; } if (o < 4 && _z - _bitti < 4.5) return false;
             _son[t] = _z; int n = T.sesler.Length, i = 0; if (n > 1) { _sira.TryGetValue(t, out i); _sira[t] = (i + 1) % n; } _kon = t; _konO = o; _bit = _z + 3.6; if (i < T.metin.Length) S.durum.DuyuruYaz("“" + T.metin[i] + "”", YaziSn);
             for (int j = _bek.Count - 1; j >= 0; j--) if (_bek[j].t == t) _bek.RemoveAt(j); if (ek != null) _bek.Add(new Bekleyen { t = ek, z = _z + 2.5 });

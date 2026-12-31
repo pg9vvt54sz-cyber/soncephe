@@ -64,6 +64,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
             float wn = g.nisan * (1f - _ws), c = g.com * (1f - g.yat), sal = _faz * 2f, il = _wk * (1f - wn * .75f) * (1f - _wh) * (1f - c) * Mathf.Max(0f, Mathf.Cos(g.yon));
             tx = Mathf.Clamp(x, -.3f, .55f) * .82f + .03f + .05f * _wk - .06f * wn + il * (.12f + .04f * _wd + .028f * Mathf.Cos(sal)) + .014f * _wy * (1f - wn) * (1f + Mathf.Cos(sal)); ty = _p[7] * (1f - .35f * Mathf.Abs(Mathf.Sin(g.yon)) * _wk) + Mathf.Clamp(y, -.6f, .6f) * (.34f + .1f * _wd + .22f * il) + .10f * Mathf.Sin(_faz) * _ad; tz = Mathf.Clamp(z, -.4f, .4f) * (.3f + .25f * il) - .05f * Mathf.Sin(_faz) * _ad;
         }
+        /// <summary>Silah eldeyken baş hafifçe öne eğiktir (rad, + aşağı); nişanda, yatarken ve yukarı bakarken kalkar.</summary>
+        public static float BasEgik(in MacGirdi g, float w) => w * (1f - g.yat) * (1f - .8f * g.nisan) * (.21f - .05f * Yum(2.2f, 3.3f, g.hiz)) * (1f - Yum(.1f, .5f, g.bak.y));
         /// <summary>2. adım: omurga döndü, bakışa uyma daha uygulanmadı.</summary>
         public void GogusSon() { Coz(Quaternion.Inverse(_kok.rotation) * _gogus.rotation * Quaternion.Inverse(_o.cepDonus), out float x, out float y, out float z); _gd = Cerceve(x * .55f, y, z * .5f); }
 
@@ -79,7 +81,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
             // yeri: dipçik omuz çukurunda, dipçiksizde kabza göğsün önünde. Gövdenin sarsıntısını kollar karşılar
             var uc = Yerel(_gogus.position); if (!_mVar) _uc = uc; else _uc += (uc - _uc) * (1f - Mathf.Exp(-dt / (.012f + .05f * dik * Mathf.Max(_wy, _wk)))); var gf = kt * ek * kq * _gd; float dz = t.sag.yer.z - b.dipcik.z, kisa = dip ? Mathf.Max(0f, .32f - dz) : 0f; var bag = dip ? b.dipcik : b.kabza;
             var y0 = gf * (dip ? _o.cep + new Vector3(-_p[0], _p[1], _p[2] + kisa * .4f) : new Vector3(-_p[0], _p[1] + .02f, _p[2] + .10f)) + _uc;
-            if (ym > .001f) { var om = Yerel(_sag.U.position); var c = new Vector3(om.x - .015f - _p[0], om.y + _p[1], om.z + _p[2] + (dip ? .02f + Mathf.Max(0f, .30f - (dz + .07f)) : -.02f)); if (dip) c.y -= Mathf.Clamp(t.sag.yer.y + .01f, 0f, .08f); y0 = Vector3.Lerp(y0, c, ym); }
+            if (ym > .001f) { var om = Yerel(_sag.U.position); var c = new Vector3(om.x - .015f - _p[0], om.y + _p[1], om.z + _p[2] + (dip ? .02f + Mathf.Max(0f, .37f - (dz + .07f)) : -.02f)); if (dip) c.y -= Mathf.Clamp(t.sag.yer.y + .01f, 0f, .08f); y0 = Vector3.Lerp(y0, c, ym); }
             y0.y += -.008f * Mathf.Cos(2f * _faz) * _ad + .003f * nef; var yer = y0 - q * bag + q * new Vector3(0f, 0f, -(float)u.geri);
             // sürünürken ve tabancayla deparda silah hareket eden sağ eli izler
             float kol1 = b.Tabanca ? _wd * (1f - wn) * dik * (1f - _wh) : 0f, sur = _ws * ym, serbest = Mathf.Max(kol1, sur) * (1f - _wr);
@@ -100,18 +102,53 @@ namespace SonCephe.Web.Arayuz.Sahneler
             if (t.sol != null && solW > .5f) for (int i = 0; i < 3; i++) { float e = dol ? 0f : Kisa(_sol, Dunya(yer + q * t.sol.yer), s, kol, out var y1); if (e > 0f) yer += kt * YonSol() * (e / s); float k = Kisa(_sag, Dunya(yer + q * t.sag.yer), s, kol, out var y2); if (k > 0f) yer += kt * y2 * (k / s); if (e <= 0f && k <= 0f) break; }
             Vector3 YonSol() { Kisa(_sol, Dunya(yer + q * t.sol.yer), s, kol, out var y1); return y1; }
             float nw = Mathf.Max(wn, g.com * .5f); var ds = Vector3.Lerp(new Vector3(.80f, -.58f, -.22f + .3f * nw), new Vector3(.26f, -.85f, -.5f), ym); var dl = Vector3.Lerp(new Vector3(-.62f + .1f * nw, -.45f - .4f * nw, -.62f + .5f * nw), new Vector3(-.85f, -.52f, -.1f), ym);
-            El(_sag, Dunya(yer + q * t.sag.yer), kq * q * t.sag.donus, t.sag, sagW, s, kol, true, !g.tetik, kq * ds);
+            _sag.zemin = _sol.zemin = ym > .3f ? 0f : -9f; _rahatK = 1f - Mathf.Exp(-dt / .06f); Vector3 sh0 = Dunya(yer + q * t.sag.yer), gh = sh0; Quaternion sq = kq * q * t.sag.donus, gq = sq; float gev = Yum(.6f, 1f, sagW);
+            SilahEkDonus = Quaternion.identity; SilahEkYer = Vector3.zero;
+            if (gev > 0f)
+            {   // bilek hâlâ çok kırıksa el kabzanın çevresinde döner, silah yerinde kalır
+                Quaternion r0 = _sag.S != null ? _sag.S.rotation : default, r1 = _sag.U.rotation, r2 = _sag.F.rotation, r3 = _sag.H.rotation; El(_sag, sh0, sq, t.sag, 1f, s, kol, true, !g.tetik, kq * ds); gq = Gevset(_sag, sq, .62f, .75f, .5f * gev); if (_sag.S != null) _sag.S.rotation = r0; _sag.U.rotation = r1; _sag.F.rotation = r2; _sag.H.rotation = r3;
+                var kb = Dunya(yer + q * b.kabza); gh = kb + gq * Quaternion.Inverse(sq) * (sh0 - kb); var hq = Quaternion.Inverse(gq); SilahEkDonus = hq * sq; SilahEkYer = hq * (sh0 - gh);
+            }
+            El(_sag, gh, gq, t.sag, sagW, s, kol, true, !g.tetik, kq * ds);
             if (t.sol != null && solW > .002f)
             {
                 var lp = t.sol.yer; var lq = t.sol.donus; if (b.parca > 1) lp.z -= SilahHareket.Pompa(g.atisGecen); if (ym > 0f && dip) lp.z -= Mathf.Clamp(t.sol.yer.z - t.sag.yer.z - .21f, 0f, .17f) * ym; var E = default(DolumEgrisi); if (dol) { E = DolumEgrisi.Al(b, g.dolum); lp = Vector3.Lerp(lp, t.sarjor.yer + DolumEgrisi.Cekme(b, E.d), E.a); lq = Quaternion.Slerp(lq, t.sarjor.donus, E.a); }
                 var h = yer + q * lp; var hq = q * lq; if (dol && E.k > 0f) { var kem = ym > .3f ? _uc + gf * new Vector3(-.20f, .02f, .10f) : Yerel(_kalca.position) + new Vector3(-.17f, .02f, .17f); h = Vector3.Lerp(h, kem, E.k) + new Vector3(0f, 0f, E.k * (1f - E.k) * .10f); }
-                El(_sol, Dunya(h), kq * hq, dol && E.a > .5f ? t.sarjor : t.sol, solW, s, kol, false, false, kq * dl);
+                var lh = Dunya(h); var ld = kq * hq; El(_sol, lh, ld, dol && E.a > .5f ? t.sarjor : t.sol, solW, s, kol, false, false, kq * dl);
+                if (solW > .999f) { float ser = dol ? Mathf.Max(E.k, E.a * .6f) : 0f; var gd = Gevset(_sol, ld, Mathf.Lerp(.7f, .3f, ser), Mathf.Lerp(.7f, 1f, ser), Mathf.Lerp(.45f, 1.7f, ser)); El(_sol, lh, gd, dol && E.a > .5f ? t.sarjor : t.sol, 1f, s, kol, false, false, kq * dl); }
             }
             _mVar = true;
         }
 
         /// <summary>Silahın kök uzayındaki dönüşü (bakış sapması hariç). eg: namlunun yukarı açısı.</summary>
         internal Quaternion SilahDonus(float eg, float nef, float ag, float yana, float egri) => Euler(_p[3] - eg + (.03f * Mathf.Cos(2f * _faz) * _ad + .010f * nef) * ag, _p[4] + .06f * Mathf.Sin(_faz) * _ad * ag + yana, _p[5] + .035f * Mathf.Sin(_faz + .5f) * _ad + egri);
+        const int DonN = 24; const float DonA = 10f * Mathf.Deg2Rad;
+        /// <summary>Dirsek omuz–el ekseni çevresinde bileğin en az kırıldığı yere döner; istenen yönden, gövdeden ve yerden uzak durmanın bedeli birlikte tartılır.</summary>
+        void Rahat(Kol e, Quaternion don, bool sag, float s)
+        {
+            Vector3 a = e.U.position, ek = e.H.position - a, b = e.F.position - a; float L = ek.magnitude; if (L < 1e-4f) return; ek /= L; var d = e.H.localPosition.normalized; var f0 = Quaternion.Inverse(e.F.rotation); var h0 = Quaternion.Inverse(e.h0); var sagY = _kok.right; Vector3 om = a - _kok.position; float omx = Vector3.Dot(om, sagY) * (sag ? 1f : -1f), en = float.MaxValue, o1 = 0f, o2 = 0f, once = 0f, so = 0f; int eni = 0;
+            float Bedel(float p)
+            {
+                var q = f0 * (Quaternion.AngleAxis(-p * Mathf.Rad2Deg, ek) * don) * h0; if (q.w < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w); float k = Mathf.Acos(Mathf.Clamp(Vector3.Dot(q * d, d), -1f, 1f)), t = 2f * Mathf.Atan2(q.x * d.x + q.y * d.y + q.z * d.z, q.w); var y = Quaternion.AngleAxis(p * Mathf.Rad2Deg, ek) * b + om; k = Mathf.Max(0f, k - .3f);
+                float ic = Mathf.Max(0f, omx - .01f * s - Vector3.Dot(y, sagY) * (sag ? 1f : -1f)) / s, yer = Mathf.Max(0f, e.zemin + .05f - y.y / s), yuk = Mathf.Max(0f, (y.y - om.y) / s + .08f); return k * k + .3f * t * t + .11f * p * p + ic * ic * 30f + yer * yer * 160f + yuk * yuk * 45f;
+            }
+            for (int i = 0; i <= DonN; i++) { float c = Bedel((i - DonN / 2) * DonA); if (i == eni + 1 && i > 0 && en < float.MaxValue) so = c; if (c < en) { en = c; eni = i; once = o1; so = c; } o2 = o1; o1 = c; }
+            float r = 0f; if (eni > 0 && eni < DonN) { float n = once + so - 2f * en; if (n > 1e-6f) r = Mathf.Clamp(.5f * (once - so) / n, -.5f, .5f); } float h = (eni - DonN / 2 + r) * DonA; e.don = e.dVar && _mVar ? e.don + (h - e.don) * _rahatK : h; e.dVar = true; e.U.rotation = Quaternion.AngleAxis(e.don * Mathf.Rad2Deg, ek) * e.U.rotation;
+        }
+        float _rahatK = 1f;
+        /// <summary>Kırılma sınırı aşan eli silahtaki yerinden oynatmadan ön kola doğru çevirir (en çok enCok rad).</summary>
+        static Quaternion Gevset(Kol e, Quaternion don, float sinir, float pay, float enCok)
+        {
+            var q = Quaternion.Inverse(e.F.rotation) * don * Quaternion.Inverse(e.h0); Vector3 d = e.H.localPosition.normalized, y = q * d; float k = Mathf.Acos(Mathf.Clamp(Vector3.Dot(y, d), -1f, 1f)); if (k <= sinir) return don; var ek = Vector3.Cross(y, d); if (ek.sqrMagnitude < 1e-8f) return don; float a = Mathf.Min((k - sinir) * pay, enCok); return e.F.rotation * Quaternion.AngleAxis(a * Mathf.Rad2Deg, ek.normalized) * Quaternion.Inverse(e.F.rotation) * don;
+        }
+        /// <summary>Sağ el gevşeyince silahın elin içindeki payı: elin yerel uzayında dönüş ve ötelenme (m, dünya ölçeğinde). HareketIK silaha yazar.</summary>
+        public Quaternion SilahEkDonus { get; private set; } = Quaternion.identity; public Vector3 SilahEkYer { get; private set; }
         internal float[] Poz => _p;
+        /// <summary>Bileğin ön kola göre kırılması ve burulması (derece): sınama ölçer.</summary>
+        internal Vector2 Bilek(bool sag) { var e = sag ? _sag : _sol; Olc(e, e.H.localRotation, out float k, out float b); return new Vector2(k * Mathf.Rad2Deg, b * Mathf.Rad2Deg); }
+        static void Olc(Kol e, Quaternion yerel, out float kir, out float bur)
+        {
+            Vector3 d = e.H.localPosition.normalized; var q = yerel * Quaternion.Inverse(e.h0); if (q.w < 0f) q = new Quaternion(-q.x, -q.y, -q.z, -q.w); kir = Mathf.Acos(Mathf.Clamp(Vector3.Dot(q * d, d), -1f, 1f)); bur = 2f * Mathf.Atan2(q.x * d.x + q.y * d.y + q.z * d.z, q.w);
+        }
     }
 }

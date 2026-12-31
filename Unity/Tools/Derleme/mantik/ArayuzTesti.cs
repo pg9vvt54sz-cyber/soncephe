@@ -14,7 +14,7 @@ public sealed class SinamaUygulamasi : IUygulama
 {
     public AgIstemci Istemci { get; private set; } public string Neden { get; private set; } = ""; public string Adres { get; private set; } = ""; public bool Gelistirme { get; set; } = true; public event Action IstemciDegisti; public string Surum => "sınama"; public int yenidenAc; public MacBaslangic Mac;
     public readonly BellekDepo Kasa = new BellekDepo(), Yerel = new BellekDepo(); public readonly SinamaCihaz Cihaz = new SinamaCihaz(); public readonly Dokum Cizim; public readonly ArayuzYonetici Y; public readonly Oturum O; double t = AgSaat.Ms;
-    public SinamaUygulamasi(string adres, string kok, float en = 844, float boy = 390) { Cizim = new Dokum(kok); Y = new ArayuzYonetici(Cizim, Cihaz); Cizim.Y = Y; Y.Boyut(en, boy, 0, 0, 0, 0); Kur(adres); O = new Oturum(this, Y); }
+    public SinamaUygulamasi(string adres, string kok, float en = 844, float boy = 390) { var ek = Environment.GetEnvironmentVariable("AR_EKRAN"); /* "896,414,0,44,21,44": en, boy, üst, sağ, alt, sol pay (çentikli telefon) */ var q = string.IsNullOrEmpty(ek) ? new[] { en, boy, 0, 0, 0, 0 } : ek.Split(',').Select(float.Parse).ToArray(); Cizim = new Dokum(kok); Y = new ArayuzYonetici(Cizim, Cihaz); Cizim.Y = Y; Y.Boyut(q[0], q[1], q[2], q[3], q[4], q[5]); Kur(adres); O = new Oturum(this, Y); }
     public void AdresYaz(string a) => Kur(a);
     void Kur(string a) { Istemci?.Dispose(); Istemci = null; Adres = a; if (AgAdres.Coz(a, true, out var c, out var n)) { Istemci = new AgIstemci(c, Kasa, Yerel, null); Neden = ""; } else Neden = n; IstemciDegisti?.Invoke(); }
     public void YenidenAc() => yenidenAc++; public void MacaGir(MacBaslangic b) => Mac = b;
@@ -51,7 +51,7 @@ static partial class ArayuzTesti
 
     static int Main(string[] a)
     {
-        adres = "http://127.0.0.1:" + a[0]; kok = a[1]; cikti = a[2]; Directory.CreateDirectory(cikti); var ana = new AnaDongu(); SynchronizationContext.SetSynchronizationContext(ana);
+        adres = "http://127.0.0.1:" + a[0]; kok = a[1]; cikti = a[2]; Directory.CreateDirectory(cikti); { string v = kok + "/Assets/SonCephe/Art/Web/Veri/"; SonCephe.Web.Silah.SilahVeri.Kur(File.ReadAllText(v + "silahlar.json")); } var ana = new AnaDongu(); SynchronizationContext.SetSynchronizationContext(ana);
         var B = typeof(ArayuzTesti).GetMethods(BindingFlags.Static | BindingFlags.NonPublic).Where(m => m.Name.StartsWith("Bolum_")).OrderBy(m => m.MetadataToken).Where(m => a.Length < 4 || a.Skip(3).Contains(m.Name.Substring(6))).ToArray();
         async Task Hepsi() { foreach (var m in B) { Console.WriteLine("== " + m.Name.Substring(6)); await (Task)m.Invoke(null, null); foreach (var u in hepsi) u.Istemci?.Dispose(); hepsi.Clear(); } }
         var t = Hepsi(); double son = AgSaat.Ms + 88000; while (!t.IsCompleted && AgSaat.Ms < son) { foreach (var u in hepsi.ToArray()) u.Kare(); ana.Kos(); Thread.Sleep(4); }

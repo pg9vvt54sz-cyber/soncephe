@@ -122,7 +122,7 @@ namespace SonCephe.Web.Arayuz
         public void Kapat(Ekran e)
         {
             int i = L.IndexOf(e); if (i < 0) return; L.RemoveAt(i); e.Acik = false; ciz.OdakBirak(); ciz.Kaldir(e); e.Kok = null; e.Kapandi(); Gorunurluk();
-            var u = Ust; if (u != null && e.Kat < 100) u.Dondu(); if (Degisti != null) Degisti();
+            var u = Ust; if (u != null && e.Kat < 100 && !Perdeli(u)) u.Dondu(); if (Degisti != null) Degisti();
         }
         /// <summary>Verilen türde açık ekran, yoksa null.</summary>
         public T Bul<T>() where T : Ekran { for (int i = L.Count - 1; i >= 0; i--) if (L[i] is T t) return t; return null; }
@@ -130,8 +130,12 @@ namespace SonCephe.Web.Arayuz
         public void Geri() { for (int i = L.Count - 1; i >= 0; i--) if (L[i].Kat < 200) { L[i].Geri(); return; } }
         public void HepsiniKapat(Predicate<Ekran> hangi = null) { for (int i = L.Count - 1; i >= 0; i--) if (i < L.Count && (hangi == null || hangi(L[i]))) Kapat(L[i]); }
 
-        void Gorunurluk() { bool ortulu = false; for (int i = L.Count - 1; i >= 0; i--) { ciz.Goster(L[i], !ortulu); if (L[i].Kaplar) ortulu = true; } }
-        bool Ortulu(int i) { for (i++; i < L.Count; i++) if (L[i].Kaplar) return true; return false; }
+        Predicate<Ekran> perde;
+        /// <summary>Verilen ekranlar kapanmadan gizlenir ve altındakini örtmez (lobide düğme düzeni açıkken lobi sayfaları). null: hepsi geri gelir.</summary>
+        public void Perdele(Predicate<Ekran> hangi) { perde = hangi; Gorunurluk(); }
+        bool Perdeli(Ekran e) => perde != null && perde(e);
+        void Gorunurluk() { bool ortulu = false; for (int i = L.Count - 1; i >= 0; i--) { bool p = Perdeli(L[i]); ciz.Goster(L[i], !ortulu && !p); if (L[i].Kaplar && !p) ortulu = true; } }
+        bool Ortulu(int i) { if (Perdeli(L[i])) return true; for (i++; i < L.Count; i++) if (L[i].Kaplar && !Perdeli(L[i])) return true; return false; }
 
         /// <summary>Her karede bir kez. Yalnız kirli ve görünen ekranları yeniden kurar.</summary>
         public void Guncelle(double sn)

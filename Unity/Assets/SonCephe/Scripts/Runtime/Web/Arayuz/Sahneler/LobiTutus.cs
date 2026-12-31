@@ -14,7 +14,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
     /// </summary>
     public sealed partial class LobiTutus
     {
-        sealed class Kol { public Transform S, U, F, H; public readonly Transform[] g = new Transform[15]; public Quaternion h0; }
+        sealed class Kol { public Transform S, U, F, H; public readonly Transform[] g = new Transform[15]; public Quaternion h0; public float don, zemin = -9f; public bool dVar; }
         sealed class Yuzey { public float x0, y0, a; public int n, m; public float[] z; }
         static readonly string[] Par = { "Thumb", "Index", "Middle", "Ring", "Pinky" }, Bog = { "Proximal", "Intermediate", "Distal" };
         static readonly Dictionary<string, Yuzey> s_Yuz = new Dictionary<string, Yuzey>(); static Task s_Is;
@@ -75,7 +75,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         {
             Quaternion u0 = e.U.rotation, f0 = e.F.rotation, h0 = e.H.rotation; var s0 = e.S != null ? e.S.rotation : default; Vector3 a = e.U.position; float uz = Vector3.Distance(a, h) / s - kol * .9f;
             if (uz > 0f && e.S != null) { Vector3 b = e.S.position, c = a - b, ek = Vector3.Cross(c, h - b); float l = c.magnitude / s; if (l > .02f && ek.sqrMagnitude > 1e-8f) e.S.rotation = Quaternion.AngleAxis(Mathf.Clamp(uz * 1.3f / l, 0f, .62f) * Mathf.Rad2Deg, ek.normalized) * e.S.rotation; }
-            Ik(e, h); Dirsek(e, dirsek != Vector3.zero ? dirsek : _kok.rotation * (sag ? new Vector3(.62f, -1f, -.18f) : new Vector3(-.3f, -1f, -.18f))); Ik(e, h); e.H.rotation = don; Bukum(e);
+            Ik(e, h); Dirsek(e, dirsek != Vector3.zero ? dirsek : _kok.rotation * (sag ? new Vector3(.62f, -1f, -.18f) : new Vector3(-.3f, -1f, -.18f))); Ik(e, h); Rahat(e, don, sag, s); e.H.rotation = don; Bukum(e);
             if (w < .999f)
             {   // geçiş: klibin pozu ile tutuş arasında
                 Quaternion u1 = e.U.rotation, f1 = e.F.rotation, h1 = e.H.rotation; if (e.S != null) e.S.rotation = Quaternion.Slerp(s0, e.S.rotation, w); e.U.rotation = Quaternion.Slerp(u0, u1, w); e.F.rotation = Quaternion.Slerp(f0, f1, w); e.H.rotation = Quaternion.Slerp(h0, h1, w);

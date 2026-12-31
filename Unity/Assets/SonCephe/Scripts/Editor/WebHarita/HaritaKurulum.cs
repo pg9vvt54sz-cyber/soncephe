@@ -59,7 +59,7 @@ namespace SonCephe.EditorTools
                 bool buyuk = a == "canakkale" || a == "ada";
                 foreach (string f in new[] { "Veri/harita_" + a + ".bytes", "Harita/mini_" + a + ".jpg", "Harita/kart_" + a + ".jpg", buyuk ? "Harita/malzemeler_" + a + ".asset" : "Harita/" + a + ".glb" }) if (AssetDatabase.LoadMainAssetAtPath(Kok + f) == null) sorunlar.Add(Kok + f + ": harita dosyası yok (Tools/Aktarim/is_harita*.mjs)");
             }
-            foreach (string f in new[] { "canakkale_nesne", "canakkale_bitki", "canakkale_yangin", "ada_nesne", "ada_bitki" }) if (AssetDatabase.LoadMainAssetAtPath(Kok + "Veri/harita_" + f + ".bytes") == null) sorunlar.Add(Kok + "Veri/harita_" + f + ".bytes: büyük haritanın akış paketi yok (is_canakkale.mjs, is_ada.mjs)");
+            foreach (string f in new[] { "canakkale_nesne", "canakkale_bitki", "canakkale_yangin", "ada_nesne", "ada_bitki", "ada_uzak" }) if (AssetDatabase.LoadMainAssetAtPath(Kok + "Veri/harita_" + f + ".bytes") == null) sorunlar.Add(Kok + "Veri/harita_" + f + ".bytes: büyük haritanın akış paketi yok (is_canakkale.mjs, is_ada.mjs)");
             if (Directory.GetFiles(Kok + "Veri", "harita_ada_e*_*.bytes").Length == 0) sorunlar.Add("Karayel Adası'nın ev hücreleri yok (is_ada.mjs)");
             foreach (string f in new[] { "Veri/ortam_oda.bytes", "Veri/harita_kapi.bytes", "Veri/harita_katalog.json", "Harita/malzemeler_ortak.asset" }) if (AssetDatabase.LoadMainAssetAtPath(Kok + f) == null) sorunlar.Add(Kok + f + ": haritaların ortak dosyası yok");
             foreach (string id in AssetDatabase.FindAssets("t:HaritaMalzemeleri", new[] { SCPaths.Root + "/Art/Web/Harita" }))

@@ -67,7 +67,7 @@ namespace SonCephe.Web.Savas
             if (t.g == null || !_kuruldu) return; var n = t.g.transform; bool ilk = !t.yerlesti || !yumusak; Vector3 w = n.position; Quaternion q = n.rotation; t.elde = yuva == _el; t.g.gameObject.SetActive(!_gizli); if (t.sarjor != 0) SarjorTak(t);
             if (t.elde) { t.g.EleTak(_sag, _kar); if (_ik != null) { _ik.SilahKoy(t.g.Namlu, t.g.SolEl, t.g.Bilgi); _ikNamlu = t.g.Namlu; } }
             else { if (_ikNamlu == t.g.Namlu && _ik != null) { _ik.SilahKoy(null, null); _ikNamlu = null; } SirtaTak(t, yuva); }
-            t.hp = n.localPosition; t.hq = n.localRotation; t.yerlesti = true; t.gec = 1f; if (ilk) return; var e = n.parent; t.bp = e.InverseTransformPoint(w); t.bq = Quaternion.Inverse(e.rotation) * q; t.gec = 0f; n.SetPositionAndRotation(w, q);
+            t.hp = n.localPosition; t.hq = n.localRotation; if (t.elde && _ik != null) _ik.SilahKok(n); t.yerlesti = true; t.gec = 1f; if (ilk) return; var e = n.parent; t.bp = e.InverseTransformPoint(w); t.bq = Quaternion.Inverse(e.rotation) * q; t.gec = 0f; n.SetPositionAndRotation(w, q);
         }
 
         /// <summary>
@@ -111,7 +111,7 @@ namespace SonCephe.Web.Savas
             if (!_kuruldu) return; float ck = SirtEk != null ? SirtEk() : 0f; if (Mathf.Abs(ck - _ck) > .002f) { _ck = ck; for (int i = 0; i < 3; i++) if (_t[i].g != null && !_t[i].elde) Yerlestir(_t[i], i, false); } if (_gizli) return;
             for (int i = 0; i < 3; i++)
             {
-                var t = _t[i]; if (t.g == null) continue; if (t.gec < 1f) { t.gec = Mathf.Min(1f, t.gec + dt / GecisSn); float k = t.gec * t.gec * (3f - 2f * t.gec); var n = t.g.transform; n.localPosition = Vector3.Lerp(t.bp, t.hp, k); n.localRotation = Quaternion.Slerp(t.bq, t.hq, k); }
+                var t = _t[i]; if (t.g == null) continue; if (t.gec < 1f) { t.gec = Mathf.Min(1f, t.gec + dt / GecisSn); float k = t.gec * t.gec * (3f - 2f * t.gec); var n = t.g.transform; n.localPosition = Vector3.Lerp(t.bp, t.hp, k); n.localRotation = Quaternion.Slerp(t.bq, t.hq, k); if (_ik != null) _ik.SilahYer(n); }
                 if (!t.elde) continue; int s = 0; if (dolum >= 0f && dolum < 1f) { var e = DolumEgrisi.Al(t.g.Bilgi, dolum); s = t.g.Bilgi.ustenDolum || t.g.Bilgi.parca > 1 ? e.fisek ? 1 : 0 : e.tak ? 0 : e.gor ? 1 : 2; }
                 if (s != t.sarjor) { if (s == 0) SarjorTak(t); else { t.sarjor = s; t.g.SarjorCikar(s == 1 ? _sol : null, _kar); } } if (t.g.Bilgi.parca > 1 && atisGecen < 1.2f) t.g.PompaKoy(atisGecen);
             }

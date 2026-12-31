@@ -23,12 +23,14 @@ namespace SonCephe.Web.Harita
         // çimen (0) ve yakın bitkiler (1–4)
         readonly Mesh[] _ag = new Mesh[5]; readonly Material[] _bm = new Material[5]; readonly OrnekListesi[] _l = new OrnekListesi[5]; readonly OrnekSecimi[] _s = new OrnekSecimi[5]; static readonly int[] EnCok = { 9000, 1500, 2200, 260, 420 };
         byte[] _cm, _ot; int[] _ob; int _cb, _cn, _ot0, _otn; readonly Dictionary<int, float[]> _kare = new Dictionary<int, float[]>(256); readonly List<double> _t = new List<double>(2048); double _bx = 1e9, _bz; float _bq; bool _eksik, _yeni, _bitkiVar;
+        // uçaktan ve uzaktan görünen ev kabukları (ada_uzak.py)
+        const float KabukHava = 260; NesneAkisi _uzak; readonly Dictionary<int, Hucre> _hn = new Dictionary<int, Hucre>(128);
 
         internal AdaAkisi(HaritaDunyasi d, Transform kok, HaritaMalzemeleri m) { _d = d; _a = d.Carpisma.Arazi; _kok = kok; _m = m; _katman = kok.gameObject.layer; for (int i = 0; i < Iz; i++) _iz[i] = new Vector4(0, 0, 9, 0); }
 
         internal async Task Yukle(IReadOnlyList<Vector2Int> hucreler)
         {
-            foreach (var c in hucreler) _h.Add(new Hucre { I = c.x, J = c.y }); var a = _a;
+            foreach (var c in hucreler) _h.Add(new Hucre { I = c.x, J = c.y }); foreach (var h in _h) _hn[h.J * 64 + h.I] = h; var a = _a; _uzak = new NesneAkisi(_m, _katman) { HucreAcik = (i, j) => _hn.TryGetValue(j * 64 + i, out var h) && h.N != null && h.N.Hazir }; await _uzak.Yukle("Veri/harita_ada_uzak"); if (_bitti) return;
             // derinlik dokusu (deniz.js suVeri.kur): karekökle saklanır, sığ yer ince
             var v = await Task.Run(() => { var b = new byte[Derin * Derin]; double k = a.W / Derin; Parallel.For(0, Derin, j => { for (int i = 0; i < Derin; i++) { double h = -a.Al((i + .5) * k - a.Y, (j + .5) * k - a.Y); b[j * Derin + i] = h <= -1 ? (byte)0 : (byte)Math.Min(255, Math.Round(Math.Sqrt((h + 1) / 15) * 255)); } }); return b; }); if (_bitti) return;
             _derin = new Texture2D(Derin, Derin, TextureFormat.R8, false, true) { name = "su derinliği", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.DontSave }; _derin.LoadRawTextureData(v); _derin.Apply(false, true); SuKur();
@@ -52,8 +54,8 @@ namespace SonCephe.Web.Harita
             if (!_hazir) return false; bool tam = true; float ac = Mathf.Min(AcUz, gorus + 60) * Mathf.Max(1, q * .9f); int aciliyor = 0; foreach (var h in _acik) if (h.Is != null && !h.Is.IsCompleted) aciliyor++;
             foreach (var h in _h) { double x0 = h.I * Eh, z0 = h.J * Eh, dx = Math.Max(Math.Max(x0 - x, 0), x - x0 - Eh), dz = Math.Max(Math.Max(z0 - z, 0), z - z0 - Eh); h.U = (float)Math.Sqrt(dx * dx + dz * dz + hava * hava * .25); }
             for (int i = _acik.Count - 1; i >= 0; i--) { var h = _acik[i]; if (h.U <= ac + BirakUz - AcUz) continue; h.N.Bosalt(); h.N = null; h.Is = null; _acik.RemoveAt(i); }
-            while (aciliyor < EnCokAcilan) { Hucre e = null; foreach (var h in _h) if (h.N == null && h.U < ac && (e == null || h.U < e.U)) e = h; if (e == null) break; e.N = new NesneAkisi(_m, _katman); e.Is = e.N.Yukle(Adres(e)); _acik.Add(e); aciliyor++; }
-            foreach (var h in _h) if (h.U < 200 && (h.N == null || !h.N.Hazir)) tam = false; foreach (var h in _acik) h.N.Planla((float)-x, (float)z, hava, gorus, q, false);
+            while (aciliyor < EnCokAcilan) { Hucre e = null; foreach (var h in _h) if (h.N == null && h.U < ac && (e == null || h.U < e.U)) e = h; if (e == null) break; e.N = new NesneAkisi(_m, _katman) { KabukHava = KabukHava }; e.Is = e.N.Yukle(Adres(e)); _acik.Add(e); aciliyor++; }
+            foreach (var h in _h) if (h.U < 200 && (h.N == null || !h.N.Hazir)) tam = false; _uzak.Planla((float)-x, (float)z, hava, gorus, q, false); foreach (var h in _acik) h.N.Planla((float)-x, (float)z, hava, gorus, q, false);
             // su: yüksekten bakınca yüzey ufka kadar uzar, güneş parıltısı denizi beyaza boyamaz (buyuk.js havadanBak)
             float s = hava > 60 ? Mathf.Max(1, 32000f / (float)(_a.W * 2.2)) : 1; if (s != _olcek) { _olcek = s; _su.transform.localScale = new Vector3(s, 1, s); } _suM.SetColor(ParlaNo, new Color(.5776f, .6724f, .7157f) * (hava > 300 ? .06f : 1)); bool alt = y < 0 && _a.Al(x, z) < 0; if (alt != _altta) { _altta = alt; Shader.SetGlobalFloat(AltNo, alt ? 1 : 0); }
             Bitki(x, z, hava, q); return tam && !_eksik;
@@ -78,13 +80,13 @@ namespace SonCephe.Web.Harita
 
         internal void Ciz(KameraSuzgeci f, bool kamera)
         {
-            for (int i = 0; i < _acik.Count; i++) _acik[i].N.Ciz(f, kamera); if (_bitkiVar) for (int k = 0; k < 5; k++) { if (kamera || _yeni) _s[k].Sec(f, _l[k]); _l[k].Ciz(f.Sinir, _katman, _ag[k], _bm[k], ShadowCastingMode.Off, k == 0); } _yeni = false;
+            _uzak.Ciz(f, kamera); for (int i = 0; i < _acik.Count; i++) _acik[i].N.Ciz(f, kamera); if (_bitkiVar) for (int k = 0; k < 5; k++) { if (kamera || _yeni) _s[k].Sec(f, _l[k]); _l[k].Ciz(f.Sinir, _katman, _ag[k], _bm[k], ShadowCastingMode.Off, k == 0); } _yeni = false;
             if (!_izVar || !GorunurlukKapisi.Acik("su")) return; bool var_ = false; for (int i = 0; i < Iz; i++) if (_iz[i].z < 3) { _iz[i].z += Time.deltaTime; var_ = true; } _izVar = var_; Shader.SetGlobalVectorArray(IzNo, _iz); Shader.SetGlobalFloat(IzN, var_ ? 1 : 0);
         }
 
         internal void Bosalt()
         {
-            _bitti = true; _hazir = _bitkiVar = false; foreach (var h in _acik) h.N.Bosalt(); _acik.Clear(); _h.Clear(); _kare.Clear(); for (int i = 0; i < 5; i++) if (_ag[i] != null) UnityEngine.Object.Destroy(_ag[i]); if (_suAg != null) UnityEngine.Object.Destroy(_suAg); if (_suM != null) UnityEngine.Object.Destroy(_suM); if (_derin != null) UnityEngine.Object.Destroy(_derin); if (_su != null) UnityEngine.Object.Destroy(_su); Shader.SetGlobalFloat(AltNo, 0); Shader.SetGlobalFloat(IzN, 0);
+            _bitti = true; _hazir = _bitkiVar = false; if (_uzak != null) _uzak.Bosalt(); foreach (var h in _acik) h.N.Bosalt(); _acik.Clear(); _h.Clear(); _kare.Clear(); for (int i = 0; i < 5; i++) if (_ag[i] != null) UnityEngine.Object.Destroy(_ag[i]); if (_suAg != null) UnityEngine.Object.Destroy(_suAg); if (_suM != null) UnityEngine.Object.Destroy(_suM); if (_derin != null) UnityEngine.Object.Destroy(_derin); if (_su != null) UnityEngine.Object.Destroy(_su); Shader.SetGlobalFloat(AltNo, 0); Shader.SetGlobalFloat(IzN, 0);
         }
     }
 }

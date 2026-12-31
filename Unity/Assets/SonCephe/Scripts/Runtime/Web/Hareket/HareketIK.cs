@@ -28,7 +28,16 @@ namespace SonCephe.Web.Hareket
             for (int i = 0; i < N; i++) if (_k[i] == null && i != Chest && i != Upper && i != Neck && i < 18) return; _omurga = 1 + (_k[Chest] != null ? 1 : 0) + (_k[Upper] != null ? 1 : 0); _hazir = true; _var = false; _taban = A.leftFeetBottomHeight;
         }
         /// <summary>Silah değişince. silah verilirse tutuş web'deki duruşlardan hesaplanır (LobiTutus.Mac); null: silah yok.</summary>
-        public void SilahKoy(Transform namluUcu, Transform solElYeri, SilahBilgi silah = null) { namlu = namluUcu; solEl = solElYeri; _cek = 0f; _silah = silah; _tutus = silah != null ? TutusVeri.Bul(_kar, silah.id) : null; if (_tutus != null && _tutus.sag == null) _tutus = null; _atisT = 9f; }
+        public void SilahKoy(Transform namluUcu, Transform solElYeri, SilahBilgi silah = null) { namlu = namluUcu; solEl = solElYeri; _cek = 0f; _silah = silah; _tutus = silah != null ? TutusVeri.Bul(_kar, silah.id) : null; if (_tutus != null && _tutus.sag == null) _tutus = null; _atisT = 9f; _silT = null; }
+        /// <summary>Silahın kökü ve eldeki yerel yeri: bilek gevşeyince silah elin içinde ters yönde düzeltilir (LobiTutus.SilahEk…).</summary>
+        public void SilahKok(Transform kok) { _silT = kok; _silP = kok.localPosition; _silQ = kok.localRotation; _silEk = false; } Transform _silT; Vector3 _silP; Quaternion _silQ; bool _silEk;
+        void SilahEkle(bool tut)
+        {
+            if (_silT == null) return; if (!tut) { if (_silEk) { _silT.localPosition = _silP; _silT.localRotation = _silQ; _silEk = false; } return; } 
+            var c = _tut.SilahEkDonus; float s = Mathf.Max(1e-4f, _silT.parent.lossyScale.x); _silT.localRotation = c * _silQ; _silT.localPosition = c * _silP + _tut.SilahEkYer / s; _silEk = true;
+        }
+        /// <summary>Silah sırttan ele geçerken yerel yeri her karede değişir (SilahTasiyici).</summary>
+        public void SilahYer(Transform n) { if (n != _silT) return; _silP = n.localPosition; _silQ = n.localRotation; if (_silEk) SilahEkle(true); }
         /// <summary>Maç gövdesinin kemikleri (SilahTasiyici.Kur).</summary>
         public void TutusKur(string karakter, System.Func<string, Transform> kemik) { _kar = karakter ?? ""; if (_govde != null) _tut.Kur(_kar, _govde, kemik); }
         readonly LobiTutus _tut = new LobiTutus(); string _kar = ""; SilahBilgi _silah; SilahTutus _tutus; float _atisT = 9f;
@@ -64,18 +73,18 @@ namespace SonCephe.Web.Hareket
             if (tut)
             {
                 var g = Girdi(dt, detay, d, u, sp); var q = _tut.Gogus(_silah, g, sp); Quaternion h0 = _k[Head].rotation, p = Quaternion.Slerp(Quaternion.identity, q, 1f / _omurga); Dondur(Spine, p); Dondur(Chest, p); Dondur(Upper, p); if (_k[Neck] != null) Dondur(Neck, Quaternion.Slerp(Quaternion.identity, h0 * Quaternion.Inverse(_k[Head].rotation), .5f)); _k[Head].rotation = h0;   // baş bakılan yönde kalır
-                _tut.GogusSon(); var ek = Omurga(u, yuk, ile, sag); _tut.Mac(_silah, _tutus, g, sp, ek); _solPay = sp;
+                _tut.GogusSon(); var ek = Omurga(u, yuk, ile, sag, LobiTutus.BasEgik(g, sp)); _tut.Mac(_silah, _tutus, g, sp, ek); _solPay = sp; SilahEkle(true);
             }
-            else { Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) Eller(dt, detay, d, u); else _solPay = 0f; }
+            else { SilahEkle(false); Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) Eller(dt, detay, d, u); else _solPay = 0f; }
             if (ayak) Ayaklar(dt, f0, f1, q0, q1); else { _pel = Mathf.MoveTowards(_pel, 0f, dt); if (egri) { IkiKemik(SolBacak, f0, 1f); _k[SolBacak + 2].rotation = q0; IkiKemik(SagBacak, f1, 1f); _k[SagBacak + 2].rotation = q1; } }
             YazAl();
         }
 
         // aliSilah.js ustEk: eğim omurgaya eşit bölünür, kalanını boyun ve baş alır
-        Quaternion Omurga(UstGovde u, Vector3 yuk, Vector3 ile, Vector3 sag)
+        Quaternion Omurga(UstGovde u, Vector3 yuk, Vector3 ile, Vector3 sag, float egik = 0f)
         {
             float n = 1f / _omurga; var top = Aci(-u.yan, ile) * Aci(-u.donus, yuk) * Aci(-u.gov + u.oneri, sag); var q = Quaternion.Slerp(Quaternion.identity, top, n); Dondur(Spine, q); Dondur(Chest, q); Dondur(Upper, q);
-            double x = -(u.bas - u.gov) - u.oneri * .5 + .10 * u.Ads, y = -u.donus * .7, z = -u.yan * .45 + .13 * u.Ads; float m = _k[Neck] != null ? .5f : 1f; q = Quaternion.Slerp(Quaternion.identity, Aci(-z, ile) * Aci(-y, yuk) * Aci(x, sag), m); Dondur(Neck, q); Dondur(Head, q); return top;
+            double x = -(u.bas - u.gov) - u.oneri * .5 + .10 * u.Ads + egik, y = -u.donus * .7, z = -u.yan * .45 + .13 * u.Ads; float m = _k[Neck] != null ? .5f : 1f; q = Quaternion.Slerp(Quaternion.identity, Aci(-z, ile) * Aci(-y, yuk) * Aci(x, sag), m); Dondur(Neck, q); Dondur(Head, q); return top;
         }
 
         LobiTutus.MacGirdi Girdi(float dt, int detay, in HareketDurumu d, UstGovde u, float sp)

@@ -69,7 +69,7 @@ namespace SonCephe.Web.Arayuz
             var L = Dugum.Sutun().Bosluk(1).Ic(5, 12, 5, 7).Zemin("linear-gradient(90deg,rgba(10,13,16,.66),rgba(10,13,16,.4) 75%,rgba(10,13,16,0))").Mutlak(float.NaN, float.NaN, 0, 0);
             void S(string ad, float w, float hh, Func<Dugum, Dugum> f) => L.Ekle(Dugum.Satir(new Dugum().En(16).Boy(14).Kucul(0).Ekle(f(new Dugum()).Mutlak((14 - hh) / 2, float.NaN, float.NaN, (16 - w) / 2).En(w).Boy(hh)), Dugum.Yaz(ad, 12, Tip.C6, "#fff").Tek().Lh(16 / 12f).YGolge("0 1px 2px #000")).Bosluk(7).Diz(Hiza.Orta));
             if (H.Arena) S("Sen ve takımın", 13, 13, d => d.Zemin("#f2c230").Kenar(2, "#fff").Kose(6.5f));
-            else { if (D.harita != "canakkale") S("Uçak yolu", 16, 2.5f, d => d.Zemin("#fff").Golge("0 0 0 1px rgba(0,0,0,.6)")); S("Güvenli alan", 12, 12, d => d.Kenar(2, "#fff").Kose(6)); S("Kırmızı bölge", 12, 12, d => d.Zemin("rgba(255,45,30,.55)").Kenar(1.5f, "#ff4a36").Kose(6)); S("Yardım sandığı", 12, 11, d => d.Zemin("linear-gradient(#2f6fc8 45%,#c93a2c 45%)").Kenar(1, "#fff")); S("Araç", 9, 9, d => d.Zemin("#2f8bff").Kenar(1, "#fff")); }
+            else { if (D.harita != "canakkale") S("Uçak yolu", 16, 2.5f, d => d.Zemin("#fff").Golge("0 0 0 1px rgba(0,0,0,.6)")); S("Güvenli alan", 12, 12, d => d.Kenar(2, "#fff").Kose(6)); S("Kırmızı bölge", 12, 12, d => d.Zemin("rgba(255,45,30,.55)").Kenar(1.5f, "#ff4a36").Kose(6)); S("Yardım sandığı", 12, 11, d => d.Zemin("linear-gradient(#2f6fc8 45%,#c93a2c 45%)").Kenar(1, "#fff")); }
             S("İşaret", 10, 10, d => d.Zemin("#f2c230").Kenar(1, "#111").Kose(5, 5, 5, 0).Don(-45)); return L;
         }
 

@@ -76,8 +76,12 @@ namespace SonCephe.Web.Arayuz
         public bool AracGorunumuVar;
 
         /// <summary>kaldir: arkadaşı kaldır, topa geç gibi ortadaki düğme (bAct); öteki: kapı, bin (bUse).</summary>
-        public EylemDugmesi? EylemVar(bool kaldir) { for (int i = 0; i < D.eylemler.Count; i++) if (Bactmi(D.eylemler[i].id) == kaldir) return D.eylemler[i]; return null; }
-        static bool Bactmi(string id) => !(id.StartsWith("kapi", StringComparison.Ordinal) || id.StartsWith("bin", StringComparison.Ordinal));
+        public EylemDugmesi? EylemVar(bool kaldir)
+        {
+            if (Havanda) { if (kaldir) for (int i = 0; i < D.eylemler.Count; i++) if (D.eylemler[i].id == Web.Surus.AgirSilahlar.EylemAdi) return D.eylemler[i]; return null; } // topun başında yalnız BIRAK
+            for (int i = 0; i < D.eylemler.Count; i++) if (Bactmi(D.eylemler[i].id) == kaldir) return D.eylemler[i]; return null;
+        }
+        static bool Bactmi(string id) => !(id.StartsWith("kapi", StringComparison.Ordinal) || id.StartsWith("bin", StringComparison.Ordinal) || id == Web.Surus.AracYonetici.BinEylemi);
 
         /// <summary>Düğmenin ekrandaki ortası (px, y aşağı), ölçeği ve saydamlığı. Dönen: oyuncu gizlemedi.</summary>
         public bool YerBul(string id, out float x, out float y, out float s, out float a)
@@ -149,6 +153,11 @@ namespace SonCephe.Web.Arayuz
             kalibre = new Dictionary<string, string> { { "5.56 mm", "556" }, { "7.62 mm", "762" }, { ".300 Magnum", "300" }, { "9 mm", "9" }, { ".45 ACP", "45" }, { "12 kalibre", "12" }, { "Füze", "fuze" } }; static readonly Dictionary<string, string> yol = new Dictionary<string, string>();
         static string Y(string ad) { if (yol.TryGetValue(ad, out var y)) return y; return yol[ad] = "Arayuz/Esya/" + ad; }
         public static string Silah(string id) => string.IsNullOrEmpty(id) ? null : Y(silah.TryGetValue(id, out var a) ? a : "tufek_" + id);
+        // silahın 384 × 192'lik resimdeki yeri (sol, üst, sağ, alt): dar yuvada boş pay kırpılır, silah yuvayı doldurur
+        static readonly Dictionary<string, int[]> yer = new Dictionary<string, int[]> { { "M249", new[] { 14, 46, 371, 146 } }, { "R870", new[] { 33, 69, 357, 121 } }, { "UMP", new[] { 13, 18, 371, 176 } }, { "Uzi", new[] { 74, 8, 309, 184 } }, { "AWM", new[] { 5, 70, 380, 120 } }, { "Kar98", new[] { 14, 68, 371, 124 } }, { "M24", new[] { 14, 70, 371, 123 } }, { "M1911", new[] { 80, 15, 309, 175 } },
+            { "AKM", new[] { 13, 44, 370, 148 } }, { "AUG", new[] { 13, 29, 371, 163 } }, { "Groza", new[] { 26, 9, 358, 182 } }, { "M16", new[] { 13, 44, 371, 146 } }, { "M416", new[] { 13, 40, 371, 153 } } };
+        /// <summary>Boş payı kırpılmış silah resmi; kutuya sığdırılır.</summary>
+        public static Dugum SilahKirpik(string id) { var d = Dugum.Res(Silah(id), Sigdir.Icer); if (id != null && yer.TryGetValue(id, out var q)) d.Kesit((q[0] - 2) / 384f, (q[1] - 2) / 192f, (q[2] - q[0] + 4) / 384f, (q[3] - q[1] + 4) / 192f); return d; }
         public static string Mermi(string kal) => Y("mermi_" + (kal != null && kalibre.TryGetValue(kal, out var a) ? a : "762"));
         public static string Arac(string gorunum) => Y("arac_" + gorunum);
         /// <summary>Çanta ve yer kimliği: w_ silah, m_ mermi (silah kimliğiyle), mermi:kalibre, kask, yelek, çanta, eklenti.</summary>

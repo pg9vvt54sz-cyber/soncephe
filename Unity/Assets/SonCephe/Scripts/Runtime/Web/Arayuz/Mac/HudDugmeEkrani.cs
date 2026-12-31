@@ -102,11 +102,11 @@ namespace SonCephe.Web.Arayuz
         Dugum Silah(int i)
         {
             string id = i == 0 ? "s1" : i == 1 ? "s2" : "s3"; float w = i == 2 ? 38 : 81, h = i == 2 ? 29 : 43; var d = Oge(id, w, h, 1, false); if (d == null) return null; var y = D.yuvalar[i]; bool dolu = y.Dolu, sec = dolu && D.secili == i; float so = sec || H.Duzenleniyor ? 1 : .75f;
-            var wp = new Dugum().Mutlak(float.NaN, 0, 0, 0).Boy(29).Zemin(sec ? "rgba(13,16,20,.58)" : "rgba(13,16,20,.5)").KenarA(1, sec ? Alt : "rgba(255,255,255,.16)");
+            var wp = new Dugum().Mutlak(float.NaN, 0, 0, 0).Boy(29).Kirp().Zemin(sec ? "linear-gradient(180deg,rgba(70,60,30,.55),rgba(16,18,21,.72))" : "linear-gradient(180deg,rgba(38,43,48,.5),rgba(13,16,20,.62))").KenarA(sec ? 2 : 1, sec ? Alt : "rgba(255,255,255,.16)"); // PUBG Mobile: silah yuvayı boydan boya doldurur, mermi sağ altta üstüne yazılır
             if (dolu)
             {
-                var r = Dugum.Res(MacResim.Silah(y.id), Sigdir.Icer).Mutlak(2, float.NaN, float.NaN, 4).En(w - 8).Boy(i == 2 ? 16 : 19).Saydam(so); r.parlak = true;
-                mermi[i] = Dugum.Yaz(11, Tip.C6, "#fff", Dugum.P(Sayilar.Al(y.mermi)), Dugum.P(" / "), Dugum.P(Sayilar.Al(y.yedek))).Tek().Lh(1).YGolge("0 1px 2px #000,0 0 3px #000").Saydam(so); if (i == 2) mermi[i].YOrta().Mutlak(float.NaN, 0, 2, 0); else mermi[i].YSag().Mutlak(float.NaN, 4, 2, 0);
+                var r = MacResim.SilahKirpik(y.id).Mutlak(1, float.NaN, float.NaN, i == 2 ? 4 : 2).En(i == 2 ? w - 8 : w - 5).Boy(i == 2 ? 17 : 23).Saydam(so); r.parlak = true;
+                mermi[i] = Dugum.Yaz(i == 2 ? 11 : 12.5f, Tip.C7, "#fff", Dugum.P(Sayilar.Al(y.mermi)), Dugum.P(" / "), Dugum.P(Sayilar.Al(y.yedek))).Tek().Lh(1).YGolge("0 1px 2px #000,0 0 3px #000").Saydam(so); if (i == 2) mermi[i].YOrta().Mutlak(float.NaN, 0, 2, 0); else mermi[i].YSag().Mutlak(float.NaN, 4, 3, 0);
                 wp.Ekle(r, mermi[i]);
             }
             else wp.Ekle(Dugum.Yaz("Boş", 13, Tip.C6, "rgba(255,255,255,.55)").Tek().YOrta().Lh(1).Mutlak(8, 0, float.NaN, 0));

@@ -83,7 +83,8 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Mini harita ve büyük harita: kuşbakışı doku, boyutlar, yer adları, bölge dairelerinin kara denetimi.</summary>
         public void HaritaKoy(HaritaDunyasi d)
         {
-            var y = d.Bolgeler; var a = new HaritaBilgisi.Ad[y.Length]; for (int i = 0; i < y.Length; i++) a[i] = new HaritaBilgisi.Ad { ad = y[i].ad, x = -y[i].nokta.x, z = y[i].nokta.z };
+            var y = d.Bolgeler; var ob = d.Veri.L("OBUS"); var a = new HaritaBilgisi.Ad[y.Length + ob.Count]; for (int i = 0; i < y.Length; i++) a[i] = new HaritaBilgisi.Ad { ad = y[i].ad, x = -y[i].nokta.x, z = y[i].nokta.z };
+            for (int i = 0; i < ob.Count; i++) { var q = HaritaPaketi.Dizi(ob[i]); a[y.Length + i] = new HaritaBilgisi.Ad { ad = "TOPÇU MEVZİSİ", x = (float)q[0], z = (float)q[1], uzak = true }; } // buyuk.js ETIKET
             Hud.HD.harita = new HaritaBilgisi { resim = d.MiniHarita, dunya = d.Bilgi.Dunya, yariZ = d.Bilgi.YariZ, zemin = HaritaBilgisi.Zemin(d.Bilgi.Anahtar), adlar = a }; if (d.Bilgi.Buyuk && d.Carpisma.Arazi != null) Hud.Kara = d.Carpisma.Arazi.Karada;
         }
 
