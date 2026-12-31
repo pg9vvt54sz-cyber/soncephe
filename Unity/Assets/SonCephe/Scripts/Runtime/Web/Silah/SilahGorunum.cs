@@ -91,37 +91,39 @@ namespace SonCephe.Web.Silah
         {
             desen = desen ?? "";
             if (Bilgi == null || desen == Desen) return;
-            int sira = ++_sira;
-            await DesenVeri.Yukle();
-            var b = DesenVeri.Bul(desen);
-            if (b == null) desen = "";
-            Desen = desen;
-            if (_kral != null) Kaldir(ref _kral, "Desen/Silah_M416_6");
-            if (_ek != null) Kaldir(ref _ek, _ekAdres);
-            _kralSarjor = null;
-            bool kral = desen == "M416.6", ozelK = false;
-            if (kral)
+            int sira = ++_sira; Desen = desen;
+            await DesenVeri.Yukle(); if (sira != _sira || this == null) return;
+            var b = DesenVeri.Bul(desen); if (b == null) Desen = desen = "";
+            // önce her parça hazırlanır, sonra hepsi birden takılır: arada kesilen yükleme silahı yarım ya da gövdesiz bırakmaz
+            string kralA = "Desen/Silah_M416_6", ekA = System.Array.IndexOf(Vitrin, desen) >= 0 ? "Desen/Ek_" + desen.Replace('.', '_') : null; GameObject kral = null, ek = null;
+            if (desen == "M416.6") { kral = await Koy(kralA, transform); if (sira != _sira || this == null) { if (kral != null) Kaldir(ref kral, kralA); return; } if (kral != null) kral.SetActive(false); }
+            Vector4 k = default; bool sinirVar = kral == null && b != null && DesenVeri.Sinir(Bilgi.id, out k); var yeni = new Material[_asil.Count][];
+            for (int i = 0; i < yeni.Length; i++)
             {
-                var g = await Koy("Desen/Silah_M416_6", transform);
-                if (sira != _sira || this == null) { if (g != null) Kaldir(ref g, "Desen/Silah_M416_6"); return; }
-                _kral = g; ozelK = g != null;
-                if (ozelK) _kralSarjor = WebTablo.Bul(g.transform, "Sarjor");
+                yeni[i] = (Material[])_asil[i].Clone(); if (!sinirVar) continue;
+                for (int j = 0; j < yeni[i].Length; j++) { var m = await DesenUygula.Al(yeni[i][j], desen, k); if (m != null) yeni[i][j] = m; if (sira != _sira || this == null) { if (kral != null) Kaldir(ref kral, kralA); return; } }
             }
-            Vector4 k = default;
-            bool sinirVar = b != null && DesenVeri.Sinir(Bilgi.id, out k);
+            if (ekA != null) { ek = await Koy(ekA, transform); if (sira != _sira || this == null) { if (ek != null) Kaldir(ref ek, ekA); if (kral != null) Kaldir(ref kral, kralA); return; } }
+            if (_kral != null) Kaldir(ref _kral, kralA); if (_ek != null) Kaldir(ref _ek, _ekAdres); _kralSarjor = null;
+            if (kral != null) { kral.SetActive(true); _kral = kral; _kralSarjor = WebTablo.Bul(kral.transform, "Sarjor"); }
+            if (ek != null) { _ek = ek; _ekAdres = ekA; }
+            _giyilen = yeni; for (int i = 0; i < _govde.Count; i++) if (_govde[i] != null) { _govde[i].sharedMaterials = yeni[i]; _govde[i].enabled = _kral == null; }
+        }
+        Material[][] _giyilen;
+
+        /// <summary>
+        /// Silahın gövdesi çizilebilir durumda mı bakar, değilse düzeltir (lobi yarım saniyede bir çağırır). false: ağ ya da malzeme kaybolmuş, silah yeniden kurulmalı.
+        /// </summary>
+        public bool Onar()
+        {
+            if (Bilgi == null || _model == null) return Bilgi == null; if (!_model.activeSelf) _model.SetActive(true);
             for (int i = 0; i < _govde.Count; i++)
             {
-                var m = (Material[])_asil[i].Clone();
-                if (sinirVar && !ozelK) for (int j = 0; j < m.Length; j++) { m[j] = await DesenUygula.Al(m[j], desen, k); if (sira != _sira || this == null) return; }
-                if (_govde[i] == null) continue;
-                _govde[i].sharedMaterials = m; _govde[i].enabled = !ozelK;
+                var r = _govde[i]; if (r == null) return false; bool ac = _kral == null; if (r.enabled != ac) r.enabled = ac; if (r.forceRenderingOff) r.forceRenderingOff = false; if (!ac) continue;
+                if (r is MeshRenderer) { var f = r.GetComponent<MeshFilter>(); if (f == null || f.sharedMesh == null) return false; }
+                var m = r.sharedMaterials; for (int j = 0; j < m.Length; j++) if (m[j] == null) { if (_giyilen == null || i >= _giyilen.Length || j >= _giyilen[i].Length || _giyilen[i][j] == null) return false; r.sharedMaterials = _giyilen[i]; break; }
             }
-            if (System.Array.IndexOf(Vitrin, desen) >= 0)
-            {
-                string a = "Desen/Ek_" + desen.Replace('.', '_'); var g = await Koy(a, transform);
-                if (sira != _sira || this == null) { if (g != null) Kaldir(ref g, a); return; }
-                _ek = g; _ekAdres = a;
-            }
+            return true;
         }
         string _ekAdres;
         /// <summary>Silahın üstünde gerçek 3B parçaları ve öldürme sahnesi olan desenler (desenek50.js, vitrin50.js).</summary>

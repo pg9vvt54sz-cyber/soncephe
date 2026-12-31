@@ -12,7 +12,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
     /// Lobi duruşunda silahın tutuluşu (web/kavrama.js tutus, 'lobi' pozu): silah omuz cebine göre yerleşir, göğse girmez, iki el silaha uzanır, parmaklar kavrar.
     /// Animator pozundan sonra, karakter başına bir kez çağrılır. Silah sağ ele bağlı olduğundan (SilahGorunum.EleTak) sağ el yerine oturunca silah da oturur.
     /// </summary>
-    public sealed class LobiTutus
+    public sealed partial class LobiTutus
     {
         sealed class Kol { public Transform S, U, F, H; public readonly Transform[] g = new Transform[15]; public Quaternion h0; }
         sealed class Yuzey { public float x0, y0, a; public int n, m; public float[] z; }
@@ -32,17 +32,17 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public void Kur(KarakterGorunum g)
         {
             _kar = g.Karakter; _kok = g.Kok; _hazir = false; _o = TutusVeri.Olcu(_kar) ?? TutusVeri.Olcu("Erkek"); if (!s_Yuz.TryGetValue(_kar, out _yz)) s_Yuz.TryGetValue("Erkek", out _yz);
-            _gogus = g.Kemik("UpperChest"); _bas = g.Kemik("Head"); _boyun = g.Kemik("Neck"); _hazir = Bagla(_sol, g, "Left_") & Bagla(_sag, g, "Right_") && _kok != null && _gogus != null && _bas != null && _boyun != null && _o != null;
+            _gogus = g.Kemik("UpperChest"); _bas = g.Kemik("Head"); _boyun = g.Kemik("Neck"); _hazir = Bagla(_sol, g.Kemik, "Left_") & Bagla(_sag, g.Kemik, "Right_") && _kok != null && _gogus != null && _bas != null && _boyun != null && _o != null;
         }
-        static bool Bagla(Kol k, KarakterGorunum g, string y)
+        static bool Bagla(Kol k, Func<string, Transform> kemik, string y)
         {
-            k.S = g.Kemik(y + "Shoulder"); k.U = g.Kemik(y + "UpperArm"); k.F = g.Kemik(y + "LowerArm"); k.H = g.Kemik(y + "Hand"); for (int i = 0; i < 15; i++) k.g[i] = g.Kemik(y + Par[i / 3] + Bog[i % 3]); if (k.U == null || k.F == null || k.H == null) return false; k.h0 = k.H.localRotation; return true;
+            k.S = kemik(y + "Shoulder"); k.U = kemik(y + "UpperArm"); k.F = kemik(y + "LowerArm"); k.H = kemik(y + "Hand"); for (int i = 0; i < 15; i++) k.g[i] = kemik(y + Par[i / 3] + Bog[i % 3]); if (k.U == null || k.F == null || k.H == null) return false; k.h0 = k.H.localRotation; return true;
         }
 
         /// <summary>pay: silahın eldeliği 0-1 (sırttan ele geçerken artar). solPay: sol elin silahta kalma payı (şarjör değiştirirken 0).</summary>
         public void Kare(string silah, float pay, float solPay = 1f)
         {
-            if (!_hazir || pay <= .002f) return; var b = SilahVeri.Bul(silah); var t = TutusVeri.Bul(_kar == "Ali" ? "Erkek" : _kar, silah); if (b == null || t == null || t.sag == null) return; var pr = TutusVeri.Profil(b.tur); if (pr == null || !pr.Poz("lobi", out var p)) return;
+            if (!_hazir || pay <= .002f) return; var b = SilahVeri.Bul(silah); var t = TutusVeri.Bul(_kar, silah); if (b == null || t == null || t.sag == null) return; var pr = TutusVeri.Profil(b.tur); if (pr == null || !pr.Poz("lobi", out var p)) return;
             float s = _kok.lossyScale.x; var kq = _kok.rotation; var kt = Quaternion.Inverse(kq); Vector3 Yerel(Vector3 d) => kt * (d - _kok.position) / s; Vector3 Dunya(Vector3 y) => _kok.position + kq * (y * s);
             // silahın kök uzayındaki dönüşü ve yeri
             var q = Euler(p.egim, p.yon, p.yatis); Vector3 yer; var gq = kt * _gogus.rotation * Quaternion.Inverse(_o.cepDonus); var gp = Yerel(_gogus.position); float kol = _o.ustKol + _o.onKol;
@@ -71,11 +71,11 @@ namespace SonCephe.Web.Arayuz.Sahneler
 
         static float Kisa(Kol e, Vector3 h, float s, float kol, out Vector3 yon) { Vector3 a = e.U.position, d = a - h; float uz = d.magnitude, en = (Vector3.Distance(a, e.F.position) + Vector3.Distance(e.F.position, e.H.position)) * .9985f + (e.S != null ? .05f * s : 0f); yon = uz > 1e-4f ? d / uz : Vector3.zero; return uz - en; }
 
-        void El(Kol e, Vector3 h, Quaternion don, ElTutus t, float w, float s, float kol, bool sag, bool duz)
+        void El(Kol e, Vector3 h, Quaternion don, ElTutus t, float w, float s, float kol, bool sag, bool duz, Vector3 dirsek = default)
         {
             Quaternion u0 = e.U.rotation, f0 = e.F.rotation, h0 = e.H.rotation; var s0 = e.S != null ? e.S.rotation : default; Vector3 a = e.U.position; float uz = Vector3.Distance(a, h) / s - kol * .9f;
             if (uz > 0f && e.S != null) { Vector3 b = e.S.position, c = a - b, ek = Vector3.Cross(c, h - b); float l = c.magnitude / s; if (l > .02f && ek.sqrMagnitude > 1e-8f) e.S.rotation = Quaternion.AngleAxis(Mathf.Clamp(uz * 1.3f / l, 0f, .62f) * Mathf.Rad2Deg, ek.normalized) * e.S.rotation; }
-            Ik(e, h); Dirsek(e, _kok.rotation * (sag ? new Vector3(.62f, -1f, -.18f) : new Vector3(-.3f, -1f, -.18f))); Ik(e, h); e.H.rotation = don; Bukum(e);
+            Ik(e, h); Dirsek(e, dirsek != Vector3.zero ? dirsek : _kok.rotation * (sag ? new Vector3(.62f, -1f, -.18f) : new Vector3(-.3f, -1f, -.18f))); Ik(e, h); e.H.rotation = don; Bukum(e);
             if (w < .999f)
             {   // geçiş: klibin pozu ile tutuş arasında
                 Quaternion u1 = e.U.rotation, f1 = e.F.rotation, h1 = e.H.rotation; if (e.S != null) e.S.rotation = Quaternion.Slerp(s0, e.S.rotation, w); e.U.rotation = Quaternion.Slerp(u0, u1, w); e.F.rotation = Quaternion.Slerp(f0, f1, w); e.H.rotation = Quaternion.Slerp(h0, h1, w);

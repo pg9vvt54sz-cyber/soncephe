@@ -1,4 +1,6 @@
 using SonCephe.Core;
+using SonCephe.Web.Arayuz.Sahneler;
+using SonCephe.Web.Silah;
 using UnityEngine;
 
 namespace SonCephe.Web.Hareket
@@ -15,18 +17,22 @@ namespace SonCephe.Web.Hareket
         public bool yerel; HareketAnimator _a; Transform _govde;
         /// <summary>Namlu ucu (ileri: atış yönü) ve sol bileğin silahtaki yeri. Silah değişince SilahKoy.</summary>
         public Transform namlu, solEl;
-        const int Hips = 0, Spine = 1, Chest = 2, Upper = 3, Neck = 4, Head = 5, SolKol = 6, SagKol = 9, SolBacak = 12, SagBacak = 15, N = 18;
-        static readonly HumanBodyBones[] Kemikler = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot };
+        const int Hips = 0, Spine = 1, Chest = 2, Upper = 3, Neck = 4, Head = 5, SolKol = 6, SagKol = 9, SolBacak = 12, SagBacak = 15, N = 20; // 18, 19: köprücükler
+        static readonly HumanBodyBones[] Kemikler = { HumanBodyBones.Hips, HumanBodyBones.Spine, HumanBodyBones.Chest, HumanBodyBones.UpperChest, HumanBodyBones.Neck, HumanBodyBones.Head, HumanBodyBones.LeftUpperArm, HumanBodyBones.LeftLowerArm, HumanBodyBones.LeftHand, HumanBodyBones.RightUpperArm, HumanBodyBones.RightLowerArm, HumanBodyBones.RightHand, HumanBodyBones.LeftUpperLeg, HumanBodyBones.LeftLowerLeg, HumanBodyBones.LeftFoot, HumanBodyBones.RightUpperLeg, HumanBodyBones.RightLowerLeg, HumanBodyBones.RightFoot, HumanBodyBones.LeftShoulder, HumanBodyBones.RightShoulder };
         readonly Transform[] _k = new Transform[N]; readonly Quaternion[] _ham = new Quaternion[N], _yaz = new Quaternion[N]; Vector3 _hamP, _yazP; bool _var, _hazir; int _omurga; float _taban;
         readonly float[] _ay = new float[2]; readonly Vector3[] _nr = { Vector3.up, Vector3.up }; float _pel, _cek, _solPay; static readonly RaycastHit[] s_H = new RaycastHit[4];
 
         internal void Kur(HareketAnimator a)
         {
             _a = a; _govde = a.transform; _hazir = false; var A = a.Anim; if (A == null || !A.isHuman) return; for (int i = 0; i < N; i++) _k[i] = A.GetBoneTransform(Kemikler[i]);
-            for (int i = 0; i < N; i++) if (_k[i] == null && i != Chest && i != Upper && i != Neck) return; _omurga = 1 + (_k[Chest] != null ? 1 : 0) + (_k[Upper] != null ? 1 : 0); _hazir = true; _var = false; _taban = A.leftFeetBottomHeight;
+            for (int i = 0; i < N; i++) if (_k[i] == null && i != Chest && i != Upper && i != Neck && i < 18) return; _omurga = 1 + (_k[Chest] != null ? 1 : 0) + (_k[Upper] != null ? 1 : 0); _hazir = true; _var = false; _taban = A.leftFeetBottomHeight;
         }
-        public void SilahKoy(Transform namluUcu, Transform solElYeri) { namlu = namluUcu; solEl = solElYeri; _cek = 0f; }
-        public void Sifirla() { _var = false; _pel = _cek = _solPay = 0f; _ay[0] = _ay[1] = 0f; _nr[0] = _nr[1] = Vector3.up; }
+        /// <summary>Silah değişince. silah verilirse tutuş web'deki duruşlardan hesaplanır (LobiTutus.Mac); null: silah yok.</summary>
+        public void SilahKoy(Transform namluUcu, Transform solElYeri, SilahBilgi silah = null) { namlu = namluUcu; solEl = solElYeri; _cek = 0f; _silah = silah; _tutus = silah != null ? TutusVeri.Bul(_kar, silah.id) : null; if (_tutus != null && _tutus.sag == null) _tutus = null; _atisT = 9f; }
+        /// <summary>Maç gövdesinin kemikleri (SilahTasiyici.Kur).</summary>
+        public void TutusKur(string karakter, System.Func<string, Transform> kemik) { _kar = karakter ?? ""; if (_govde != null) _tut.Kur(_kar, _govde, kemik); }
+        readonly LobiTutus _tut = new LobiTutus(); string _kar = ""; SilahBilgi _silah; SilahTutus _tutus; float _atisT = 9f;
+        public void Sifirla() { _var = false; _tut.MacSifirla(); _pel = _cek = _solPay = 0f; _ay[0] = _ay[1] = 0f; _nr[0] = _nr[1] = Vector3.up; }
         void OnEnable() { _var = false; HareketYonetici.Ekle(this); } void OnDisable() => HareketYonetici.Cikar(this);
 
         // Animator bu karede yazmadıysa (seyrek güncelleme) düzeltme üst üste binmesin: kemik hâlâ bizim yazdığımız yerdeyse önce ham poz geri konur
@@ -54,16 +60,37 @@ namespace SonCephe.Web.Hareket
             if (ayak || egri) { f0 = _k[SolBacak + 2].position; f1 = _k[SagBacak + 2].position; q0 = _k[SolBacak + 2].rotation; q1 = _k[SagBacak + 2].rotation; }
             if (egri) { kal.position += sag * (float)(.075 * u.kalca) - yuk * (float)(.018 * System.Math.Abs(u.kalca)); Dondur(Hips, Aci(-.10 * u.kalca, ile)); }
 
-            Omurga(u, yuk, ile, sag); if (detay >= 1 && yer) Eller(dt, detay, d, u); else _solPay = 0f;
+            _atisT = d.atis ? 0f : _atisT + dt; float sp = Mathf.SmoothStep(0f, 1f, _a.SilahPay); bool tut = detay >= 1 && yer && d.el == ElHali.Silah && sp > 0f && _silah != null && _tutus != null && _tut.Hazir;
+            if (tut)
+            {
+                var g = Girdi(dt, detay, d, u, sp); var q = _tut.Gogus(_silah, g, sp); Quaternion h0 = _k[Head].rotation, p = Quaternion.Slerp(Quaternion.identity, q, 1f / _omurga); Dondur(Spine, p); Dondur(Chest, p); Dondur(Upper, p); if (_k[Neck] != null) Dondur(Neck, Quaternion.Slerp(Quaternion.identity, h0 * Quaternion.Inverse(_k[Head].rotation), .5f)); _k[Head].rotation = h0;   // baş bakılan yönde kalır
+                _tut.GogusSon(); var ek = Omurga(u, yuk, ile, sag); _tut.Mac(_silah, _tutus, g, sp, ek); _solPay = sp;
+            }
+            else { Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) Eller(dt, detay, d, u); else _solPay = 0f; }
             if (ayak) Ayaklar(dt, f0, f1, q0, q1); else { _pel = Mathf.MoveTowards(_pel, 0f, dt); if (egri) { IkiKemik(SolBacak, f0, 1f); _k[SolBacak + 2].rotation = q0; IkiKemik(SagBacak, f1, 1f); _k[SagBacak + 2].rotation = q1; } }
             YazAl();
         }
 
         // aliSilah.js ustEk: eğim omurgaya eşit bölünür, kalanını boyun ve baş alır
-        void Omurga(UstGovde u, Vector3 yuk, Vector3 ile, Vector3 sag)
+        Quaternion Omurga(UstGovde u, Vector3 yuk, Vector3 ile, Vector3 sag)
         {
-            float n = 1f / _omurga; var q = Quaternion.Slerp(Quaternion.identity, Aci(-u.yan, ile) * Aci(-u.donus, yuk) * Aci(-u.gov + u.oneri, sag), n); Dondur(Spine, q); Dondur(Chest, q); Dondur(Upper, q);
-            double x = -(u.bas - u.gov) - u.oneri * .5 + .10 * u.Ads, y = -u.donus * .7, z = -u.yan * .45 + .13 * u.Ads; float m = _k[Neck] != null ? .5f : 1f; q = Quaternion.Slerp(Quaternion.identity, Aci(-z, ile) * Aci(-y, yuk) * Aci(x, sag), m); Dondur(Neck, q); Dondur(Head, q);
+            float n = 1f / _omurga; var top = Aci(-u.yan, ile) * Aci(-u.donus, yuk) * Aci(-u.gov + u.oneri, sag); var q = Quaternion.Slerp(Quaternion.identity, top, n); Dondur(Spine, q); Dondur(Chest, q); Dondur(Upper, q);
+            double x = -(u.bas - u.gov) - u.oneri * .5 + .10 * u.Ads, y = -u.donus * .7, z = -u.yan * .45 + .13 * u.Ads; float m = _k[Neck] != null ? .5f : 1f; q = Quaternion.Slerp(Quaternion.identity, Aci(-z, ile) * Aci(-y, yuk) * Aci(x, sag), m); Dondur(Neck, q); Dondur(Head, q); return top;
+        }
+
+        LobiTutus.MacGirdi Girdi(float dt, int detay, in HareketDurumu d, UstGovde u, float sp)
+        {
+            float hiz = _a.GidisHizi, yat = (float)d.yerdelik, nis = Mathf.SmoothStep(0f, 1f, _a.NisanPay), ev = _a.SilahIsEvresi; string s = _a.SilahIsAdi; var z = _a.zipla.hal; Vector3 bak = OyuncuHareket.Yon(d.yaw, d.pitch * _solEg(d));
+            if (detay >= 2 && yat < .5f)
+            {   // duvar: namlu yüzeye gelince silah gövdeye doğru çekilir
+                Vector3 om = _k[SagKol].position, yon = nis > .5f ? bak : namlu.forward; float uz = Mathf.Max(.3f, _silah.namlu.z - (_silah.dipcikVar ? _silah.dipcik.z : _silah.kabza.z - .45f) + .08f), h = 0f; if (Physics.Raycast(om, yon, out var v, uz, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore)) h = Mathf.Min(uz - v.distance, .42f); _cek += (h - _cek) * (1f - Mathf.Exp(-dt * (h > _cek ? 26f : 9f))); if (_cek < .001f) _cek = 0f;
+            }
+            else _cek = 0f;
+            return new LobiTutus.MacGirdi
+            {
+                dt = dt, hiz = hiz, yon = _a.GidisYonu, evre = (float)_a.adim.evre, com = (float)d.com, yat = yat, surun = d.hal == GovdeHali.Yat ? LobiTutus.Yum(.08f, .3f, hiz) * LobiTutus.Yum(.6f, .95f, yat) : 0f, hava = z == ZiplaHali.Ucus || z == ZiplaHali.Cokus ? 1f : 0f, nisan = nis, depar = _a.DeparPay,
+                dolum = s == "Doldur" ? ev : -1f, cek = s == "Cek" ? ev : -1f, koy = s == "Koy" ? ev : -1f, incele = s == "Incele" ? ev : -1f, eylem = _a.EylemPay, duvar = _cek, atisGecen = _atisT, tetik = d.nisan || _atisT < .3f, ust = u, bak = bak
+            };
         }
 
         void Eller(float dt, int detay, in HareketDurumu d, UstGovde u)

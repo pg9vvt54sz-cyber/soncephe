@@ -15,6 +15,8 @@ namespace SonCephe.Web.Hareket
         public readonly YurumeEvresi adim = new YurumeEvresi(); public readonly DonusTakibi donus = new DonusTakibi(); public readonly ZiplamaEvresi zipla = new ZiplamaEvresi(); public readonly UstGovde ust = new UstGovde();
         /// <summary>IK katmanının payları (aliKatman.js): ayak yalnız yerde, el silahtayken.</summary>
         public float AyakPay { get; private set; } public float ElPay { get; private set; } public HareketDurumu Son { get; private set; } public float SilahPay { get; private set; } public float NisanPay { get; private set; }
+        /// <summary>Yumuşatılmış gidiş hızı (m/sn) ve yönü (rad, 0 ileri), depar payı, süren kol eyleminin payı.</summary>
+        public float GidisHizi => (float)_hiz; public float GidisYonu => _hiz > .05 ? (float)Math.Atan2(_sag, _ileri) : 0f; public float DeparPay { get; private set; } public float EylemPay => _eyAg;
         /// <summary>Animator'ın bastığı ayak: 1 sol, 2 sağ (uzak oyuncunun adım sesi).</summary>
         public event Action<int> AyakBasti; public event Action<string> IsBitti;
 
@@ -37,7 +39,8 @@ namespace SonCephe.Web.Hareket
         /// <summary>Doldur, Cek, Koy, Incele: verilen sürede baştan sona oynar.</summary>
         public bool SilahIsi(string ad, float sure) { int i = Array.IndexOf(HareketAdlari.SilahIs, ad); if (i < 0 || sure <= 0f || Son.el != ElHali.Silah || Son.sinif == SilahSinifi.Fuze && ad == "Incele") return false; _is = i; _isT = 0f; _isS = sure; _s = ""; return true; }
         public void SilahIsiBirak() { if (_is >= 0) { _is = -1; _s = ""; } }
-        public bool SilahIsinde => _is >= 0; /// <summary>Süren silah işinin evresi 0–1.</summary>
+        public bool SilahIsinde => _is >= 0; /// <summary>Süren silah işi ("" yok) ve evresi 0–1.</summary>
+        public string SilahIsAdi => _is < 0 ? "" : HareketAdlari.SilahIs[_is];
         public float SilahIsEvresi => _is < 0 ? 1f : _isT / _isS;
         /// <summary>Kol ve gövde eylemi (Bomba_Ger, Bomba_At, Knife_Attack, Punch_Jab, Heal_Use, Al, Kask_Tak…). tut: sonunda bekler, EylemBirak'a kadar kalır.</summary>
         public void Eylem(string ad, float sure, bool tut = false) { if (m_Anim == null) return; _e = ad; _eyT = 0f; _eyS = Mathf.Max(.05f, sure); _eyTut = tut; Gec(HareketAdlari.Eylem, ad, .06f); }
@@ -133,7 +136,7 @@ namespace SonCephe.Web.Hareket
 
             bool ucus = zipla.hal == ZiplaHali.Ucus; AyakPay = Mathf.MoveTowards(AyakPay, d.hal == GovdeHali.Yer && d.yerde && !ucus && _jest.Length == 0 ? 1f : 0f, dt / (d.yerde && !ucus ? .10f : .045f));
             ElPay = Mathf.MoveTowards(ElPay, sil && _is < 0 && _eyAg <= 0f ? 1f : 0f, dt / (sil && _is < 0 ? .10f : .045f)); // şarjör değiştirirken, çekerken ve bomba atarken kolu klip sürer
-            var g = new UstGovde.Girdi { pitch = d.pitch, egil = d.egil, nis = Mathf.SmoothStep(0f, 1f, NisanPay), el = SilahPay, yat = d.yerdelik, dep = HM.Yum(YuruyusHareketi.Kosu + .05, YuruyusHareketi.HizliKosu, _hiz) * (1 - d.com), com = d.com, ads = d.ads, kapali = !yer || _jest.Length > 0 || d.yarali, ben = d.ben, atis = d.atis, sinif = d.sinif }; ust.Kare(dt, g);
+            DeparPay = (float)(HM.Yum(YuruyusHareketi.Kosu + .05, YuruyusHareketi.HizliKosu, _hiz) * (1 - d.com)); var g = new UstGovde.Girdi { pitch = d.pitch, egil = d.egil, nis = Mathf.SmoothStep(0f, 1f, NisanPay), el = SilahPay, yat = d.yerdelik, dep = DeparPay, com = d.com, ads = d.ads, kapali = !yer || _jest.Length > 0 || d.yarali, ben = d.ben, atis = d.atis, sinif = d.sinif }; ust.Kare(dt, g);
         }
     }
 }

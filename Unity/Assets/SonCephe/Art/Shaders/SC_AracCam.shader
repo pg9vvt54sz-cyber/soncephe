@@ -45,10 +45,10 @@ Shader "SonCephe/AracCam"
             half k = abs(dot(V, y.n)); half3 r = reflect(-V, y.n); half fr = .04 + .96 * pow(1 - k, 4);
             half3 g = r.y > 0 ? lerp(half3(.86, .92, .96), half3(.20, .38, .60), pow(abs(r.y), .55)) : lerp(half3(.80, .84, .86), half3(.16, .13, .10), smoothstep(0, -.10, r.y));
             y.duzPay = 1;
-            if (_Duz > .5) { half s = saturate(fr + .09), a = y.alfa + s * (1 - y.alfa); y.duz = (y.renk * y.alfa + g * s) / max(a, .02); y.alfa = a; return; }
-            float2 u = float2(i.uv.x, 1 - i.uv.y), e = min(u, 1 - u); float t = i.uv2.x, dy = max(fwidth(u.y), .0006); half3 c = half3(.05, .075, .08); half a = lerp(.05, .20, _Dis);
-            if (t < .5) { half b = smoothstep(.86, 1, u.y); c = lerp(c, half3(.03, .10, .14), b); a = lerp(a, max(a, .42), b); }   // güneş bandı
-            half q = clamp((fr + .09 * _Dis) * lerp(.16, 1, _Dis), 0, .85), A = a + q * (1 - a); c = (c * a + g * q) / max(A, .02); a = A;
+            if (_Duz > .5) { half s = saturate(fr + .09) * lerp(.10, 1, _Dis), t0 = y.alfa * lerp(.30, 1, _Dis), a = t0 + s * (1 - t0); y.duz = (y.renk * t0 + g * s) / max(a, .02); y.alfa = a; return; }
+            float2 u = float2(i.uv.x, 1 - i.uv.y), e = min(u, 1 - u); float t = i.uv2.x, dy = max(fwidth(u.y), .0006); half3 c = half3(.05, .075, .08); half a = lerp(.02, .20, _Dis);   // içeriden bakınca neredeyse saydam
+            if (t < .5) { half b = smoothstep(.86, 1, u.y); c = lerp(c, half3(.03, .10, .14), b); a = lerp(a, max(a, lerp(.16, .42, _Dis)), b); }   // güneş bandı
+            half q = clamp((fr + .09 * _Dis) * lerp(.08, 1, _Dis), 0, .85), A = a + q * (1 - a); c = (c * a + g * q) / max(A, .02); a = A;
             if (t > .5 && t < 1.5) { float s = u.y * 13; half h = 1 - smoothstep(.4, 1.3, abs(frac(s) - .5) / max(fwidth(s), .012)); h *= smoothstep(.05, .06, e.x) * step(.10, u.y) * step(u.y, .90); a = lerp(a, max(a, .42), h * lerp(.55, .25, _Dis)); c = lerp(c, half3(.10, .06, .04), h * .6); }   // ısıtıcı telleri
             if (t < 1.5)   // siyah emaye çerçeve ve noktaları
             {

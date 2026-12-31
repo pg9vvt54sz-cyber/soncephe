@@ -12,6 +12,8 @@ namespace SonCephe.Web.Silah
     {
         /// <summary>Bu uzaklıktan sonra (metre) sandık oynatılmaz; duruşu kalır.</summary>
         const float OYNAT = 70f;
+        /// <summary>Lobide ve önizlemede: kameranın uzaklığına bakmadan oynar.</summary>
+        public bool Vitrin;
         public string Id { get; private set; } = "";
         public bool Bos { get; private set; }
         KutuBilgi _b; Transform _g, _kapak, _ek, _amblem; Vector3 _mil; float _t; string _adres; bool _kral, _bitti, _heykel; const string HEYKEL = "Esya/Heykel";
@@ -83,7 +85,7 @@ namespace SonCephe.Web.Silah
         {
             if (Bos || _bitti) return false;
             _t += dt;
-            if (!isActiveAndEnabled || (kamera - transform.position).sqrMagnitude > OYNAT * OYNAT) return true;
+            if (!isActiveAndEnabled || !Vitrin && (kamera - transform.position).sqrMagnitude > OYNAT * OYNAT) return true;
             Yerlestir();
             return true;
         }

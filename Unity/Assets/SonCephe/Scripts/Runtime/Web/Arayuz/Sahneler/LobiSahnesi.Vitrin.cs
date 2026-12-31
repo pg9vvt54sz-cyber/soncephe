@@ -72,13 +72,13 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public async void Arac(string ad)
         {
             if (string.IsNullOrEmpty(ad)) ad = null; if (ad == _aracAd) return; _aracAd = ad; int s = ++_aracS; if (_arac != null) Destroy(_arac.gameObject); _arac = null; BenYaz(); if (ad == null) return; var a = await AracGorunum.Olustur(ad, null); if (a == null) { if (this != null && s == _aracS) { _aracAd = null; BenYaz(); } return; }   // modeli bu cihazda yok: karakter görünür kalır
-            if (this == null || s != _aracS) { Destroy(a.gameObject); return; } _arac = a; var t = a.transform; t.SetParent(_ben.Yer, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.62f), 0f); t.localScale = Vector3.one * (a.Bilgi.tip == "motor" ? .82f : .5f);
+            if (this == null || s != _aracS) { Destroy(a.gameObject); return; } _arac = a; a.Vitrin(); var t = a.transform; t.SetParent(_ben.Yer, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.62f), 0f); t.localScale = Vector3.one * (a.Bilgi.tip == "motor" ? .82f : .5f);
         }
 
         public async void Kutu(string id, bool yalnizKutu)
         {
             id = id ?? ""; if (_yalniz != yalnizKutu) { _yalniz = yalnizKutu; _ben.Goster(_aracAd == null && !yalnizKutu); } if (id == _kutuId) return; _kutuId = id; int s = ++_kutuS; if (_kutu != null) Destroy(_kutu.gameObject); _kutu = null; if (id.Length == 0) return; if (!yalnizKutu) { _efHazir = false; EfektHazirla(id, s); }
-            var k = await KutuGorunum.Olustur(id, null); if (k == null) return; if (this == null || s != _kutuS) { Destroy(k.gameObject); return; } _kutu = k; var t = k.transform; t.SetParent(_ben.Yer, false); t.localScale = Vector3.one * .6f; t.localPosition = WebKoordinat.Nokta(.74f, 0f, .3f); t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.25f), 0f);
+            var k = await KutuGorunum.Olustur(id, null); if (k == null) return; if (this == null || s != _kutuS) { Destroy(k.gameObject); return; } _kutu = k; k.Vitrin = true; var t = k.transform; t.SetParent(_ben.Yer, false); t.localScale = Vector3.one * .6f; t.localPosition = WebKoordinat.Nokta(.74f, 0f, .3f); t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.25f), 0f);
         }
         async void EfektHazirla(string id, int s) { await EfektYonetici.Hazirla(null, new[] { id }); if (this != null && s == _kutuS) { _efHazir = true; _efT = .4f; } }
 

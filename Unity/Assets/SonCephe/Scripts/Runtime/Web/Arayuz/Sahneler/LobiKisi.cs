@@ -57,9 +57,11 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public void Uyut(bool u) { if (G.Animator != null) G.Animator.enabled = !u; _uyku = u; }
         public void SilahSakla(bool g) { SilahGizli = g; T.Gizle(_gizli || g); }
 
+        float _onar = .5f;
         public void Kare(float dt)
         {
             if (!Hazir || _gizli) return; A.Kare(dt); if (_hareket != null) { _kalan -= dt; if (_firavun >= 0f) { _firavun += dt; G.FiravunSelami(_firavun, _sure); } if (_kalan <= 0f) Dur(); }
+            if ((_onar -= dt) <= 0f) { _onar = .5f; T.Onar(); }
             bool elde = T.Eldeki == 0; _elde = Mathf.MoveTowards(_elde, elde ? 1f : 0f, dt / .34f);
         }
         public void SonKare(float dt)

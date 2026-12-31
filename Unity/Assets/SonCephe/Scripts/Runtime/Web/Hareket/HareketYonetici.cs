@@ -30,10 +30,11 @@ namespace SonCephe.Web.Hareket
         void LateUpdate()
         {
             float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; var k = Performans.KareYonetici.Kamera; bool kv = k != null; Vector3 g = kv ? k.transform.position : Vector3.zero;
-            for (int i = 0; i < s_IK.Count; i++) { var u = s_IK[i]; u.Kare(dt, u.yerel ? 2 : !kv ? 1 : Detay((u.transform.position - g).sqrMagnitude, u.transform.position)); }
+            float zm = Mathf.Max(1f, Performance.PerfState.Zoom); // dürbünle bakılan uzaktaki kişi yakındaki gibi ayrıntılıdır
+            for (int i = 0; i < s_IK.Count; i++) { var u = s_IK[i]; u.Kare(dt, u.yerel ? 2 : !kv ? 1 : Detay((u.transform.position - g).sqrMagnitude / (zm * zm), u.transform.position)); }
             if (s_Oyuncu != null) s_Oyuncu.KareSonu(dt);
         }
-        // 14 m'ye kadar ayak zemine basar, 45 m'ye kadar eller silahta; ekran dışında ve uzakta yalnız Animator pozu
-        static int Detay(float d2, Vector3 yer) => !Performans.AnimatorEleme.Ekranda(yer) ? 0 : d2 < 196f ? 2 : d2 < 2025f ? 1 : 0;
+        // 14 m'ye kadar ayak zemine basar, 90 m'ye kadar eller silahta; ekran dışında ve uzakta yalnız Animator pozu
+        static int Detay(float d2, Vector3 yer) => !Performans.AnimatorEleme.Ekranda(yer) ? 0 : d2 < 196f ? 2 : d2 < 8100f ? 1 : 0;
     }
 }

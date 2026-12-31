@@ -250,7 +250,8 @@ namespace SonCephe.EditorTools
                 bool d = SCMobilIceAktarma.Doku(ti, k, max);
                 if (ti.isReadable) { ti.isReadable = false; d = true; }
                 // doku akışı yalnızca mipmap'i olan 3B dokularda; arayüz dokuları her zaman tam boy kalır
-                if (!arayuz && ti.mipmapEnabled && !ti.streamingMipmaps) { ti.streamingMipmaps = true; d = true; }
+                // silah deseni ağın UV'sinden değil yerinden okunur: akış hangi düzeyin gerektiğini bilemez ve deseni bulanık tek renge düşürür
+                bool akis = !p.StartsWith(SCWebSilahIceAktarma.Desen); if (!arayuz && ti.mipmapEnabled && ti.streamingMipmaps != akis) { ti.streamingMipmaps = akis; d = true; }
                 if (d) { ti.SaveAndReimport(); yeni++; } else ok++;
             }
             log.AppendLine($"Dokular: {ok} doğru, {yeni} düzeltildi (iOS ASTC; Android ASTC, AAB'de ETC2 yedeği).");

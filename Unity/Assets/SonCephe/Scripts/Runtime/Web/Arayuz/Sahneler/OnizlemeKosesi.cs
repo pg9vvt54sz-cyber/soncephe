@@ -69,7 +69,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         {
             if (!await Veri()) return null; var n = new Model { cy = 1f, boy = 2.42f, p = .1f, yer = true, yaw = .16f, ox = -.62f }; var e = new KarakterEq(); Set(e); var k = Kisi(_kok, n); k.Yaz("Elif", e, "M416", "M416.6", ""); n.don = k.Yer; float t = 0f;
             n.kare += d => { t += d; float g = Mathf.Sin(t * .8f); k.Yer.localPosition = W(-.62f + .012f * g, 0f, 1.75f); k.Yer.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(_y), 0f) * Quaternion.Euler(0f, 0f, -.006f * g * Mathf.Rad2Deg); };
-            if (EfektYonetici.Az) return n; var v = await AracGorunum.Olustur("PembeCabrio", _kok); if (v == null) return n; if (_bitti) { UnityEngine.Object.Destroy(v.gameObject); return n; } v.transform.localPosition = W(1.35f, 0f, -2.3f); v.transform.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.92f), 0f); n.ox = .62f; return n;
+            if (EfektYonetici.Az) return n; var v = await AracGorunum.Olustur("PembeCabrio", _kok); if (v == null) return n; if (_bitti) { UnityEngine.Object.Destroy(v.gameObject); return n; } v.Vitrin(); v.transform.localPosition = W(1.35f, 0f, -2.3f); v.transform.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.92f), 0f); n.ox = .62f; return n;
         }
 
         // hazır bir nesneyi ortalar, boyunu ölçer
@@ -82,9 +82,9 @@ namespace SonCephe.Web.Arayuz.Sahneler
             if (!await Veri()) return null; string k = haklar.Substring(haklar.LastIndexOf(',') + 1); var L = k.Split('.'); if (L.Length < 2) return null; string a = L[1], b = L.Length > 2 ? L[2] : "", ds = k.Substring(2); switch (L[0])
             {
                 case "o": case "d": { var t = Kap(); var g = await SilahGorunum.Olustur(L[0] == "o" ? a : "M416", t, L[0] == "o" ? ds : a); return g == null || _bitti ? null : Nesne(t, g.gameObject, Mathf.PI / 2f, .04f, .35f); }
-                case "k": { var t = Kap(); var g = await KutuGorunum.Olustur(ds, t); return g == null || _bitti ? null : Nesne(t, g.gameObject, .5f, .22f, .3f); }
+                case "k": { var t = Kap(); var g = await KutuGorunum.Olustur(ds, t); if (g != null) g.Vitrin = true; return g == null || _bitti ? null : Nesne(t, g.gameObject, .5f, .22f, .3f); }
                 case "b": { var t = Kap(); var g = await EldeGorunum.Bicak(a, t, ""); return g == null || _bitti ? null : Nesne(t, g.gameObject, .4f, .05f, .5f); }
-                case "a": { var t = Kap(); var g = await AracGorunum.Olustur(a, t); if (g == null || _bitti) return null; return new Model { don = t, cy = g.Bilgi.yuk * .46f, boy = g.Bilgi.yuk * 1.25f, en = g.Bilgi.boy * .92f, yaw = -.75f, p = .16f, yer = true, otom = .18f }; }
+                case "a": { var t = Kap(); var g = await AracGorunum.Olustur(a, t); if (g == null || _bitti) return null; g.Vitrin(); return new Model { don = t, cy = g.Bilgi.yuk * .46f, boy = g.Bilgi.yuk * 1.25f, en = g.Bilgi.boy * .92f, yaw = -.75f, p = .16f, yer = true, otom = .18f }; }
                 case "y" when a == "parasut":
                 {
                     var t = Kap(); var o = new GameObject("Parasut"); o.transform.SetParent(t, false); var g = o.AddComponent<ParasutGorunum>(); if (!await g.Kur(b) || _bitti) return null; g.Acil(); for (int i = 0; i < 60; i++) g.Guncelle(1f / 30f); if (!LobiSahnesi.Sinir(o, out var q)) return null;

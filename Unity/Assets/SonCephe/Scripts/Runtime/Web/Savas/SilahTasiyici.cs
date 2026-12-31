@@ -26,7 +26,7 @@ namespace SonCephe.Web.Savas
         public void Kur(string karakter, Func<string, Transform> kemik, HareketIK ik)
         {
             Ayir(); _kar = karakter ?? ""; _ik = ik; _sag = kemik("Right_Hand"); _sol = kemik("Left_Hand"); var o = TutusVeri.Olcu(_kar) ?? TutusVeri.Olcu("Erkek"); var c = kemik("UpperChest"); var u = kemik("Right_UpperLeg"); if (_sag == null || c == null || u == null || o == null) { _kuruldu = false; return; }
-            _sirtZ = o.sirt.z; _sirt = Yuva("SilahSirt", c, o.cepDonus, Vector3.zero); _kilif = Yuva("SilahKilif", u, o.kalcaDonus, o.kalca + new Vector3(.018f, 0f, .01f)); _kuruldu = true;
+            if (_ik != null) _ik.TutusKur(_kar, kemik); _sirtZ = o.sirt.z; _sirt = Yuva("SilahSirt", c, o.cepDonus, Vector3.zero); _kilif = Yuva("SilahKilif", u, o.kalcaDonus, o.kalca + new Vector3(.018f, 0f, .01f)); _kuruldu = true;
             for (int i = 0; i < 3; i++) if (_t[i].g != null) Yerlestir(_t[i], i, false); BicakYerlestir(); BombaYerlestir();
         }
         // kemiğin altında, bağlama duruşunda karakterin eksenlerinde duran yer
@@ -56,13 +56,16 @@ namespace SonCephe.Web.Savas
             t.g = g; if (t.desen != d) _ = g.DesenKoy(t.desen); if (t.durbun != u || t.yan != y) _ = g.DurbunTak(t.durbun, t.yan ? "yan" : ""); if (t.ek != e) _ = g.NamluTak(t.ek); t.yerlesti = false; t.sarjor = 0; if (_kuruldu) Yerlestir(t, yuva, false); else g.gameObject.SetActive(false);
         }
 
+        /// <summary>Eldeki ve sırttaki silahlar çizilebilir durumda mı; bozulan yeniden kurulur (lobi arada bir çağırır).</summary>
+        public void Onar() { if (_gizli || !_kuruldu) return; for (int i = 0; i < 3; i++) { var t = _t[i]; if (t.g == null || t.id == null) continue; if (!t.g.gameObject.activeSelf) t.g.gameObject.SetActive(true); if (t.g.Onar()) continue; string id = t.id; t.id = null; Debug.LogWarning("[SonCephe] silah yeniden kuruluyor: " + id); Yaz(i, id, t.desen, t.durbun, t.yan, t.ek); } }
+
         /// <summary>Bu yuva ele gelir (-1: hepsi sırta). hizli: yerden alınan silah doğrudan eldedir.</summary>
         public void Ele(int yuva, bool hizli = false) { if (_el == yuva) return; int o = _el; _el = yuva; if (!_kuruldu) return; if (o >= 0) Yerlestir(_t[o], o, true); if (yuva >= 0) Yerlestir(_t[yuva], yuva, !hizli); }
 
         void Yerlestir(Tas t, int yuva, bool yumusak)
         {
             if (t.g == null || !_kuruldu) return; var n = t.g.transform; bool ilk = !t.yerlesti || !yumusak; Vector3 w = n.position; Quaternion q = n.rotation; t.elde = yuva == _el; t.g.gameObject.SetActive(!_gizli); if (t.sarjor != 0) SarjorTak(t);
-            if (t.elde) { t.g.EleTak(_sag, _kar); if (_ik != null) { _ik.SilahKoy(t.g.Namlu, t.g.SolEl); _ikNamlu = t.g.Namlu; } }
+            if (t.elde) { t.g.EleTak(_sag, _kar); if (_ik != null) { _ik.SilahKoy(t.g.Namlu, t.g.SolEl, t.g.Bilgi); _ikNamlu = t.g.Namlu; } }
             else { if (_ikNamlu == t.g.Namlu && _ik != null) { _ik.SilahKoy(null, null); _ikNamlu = null; } SirtaTak(t, yuva); }
             t.hp = n.localPosition; t.hq = n.localRotation; t.yerlesti = true; t.gec = 1f; if (ilk) return; var e = n.parent; t.bp = e.InverseTransformPoint(w); t.bq = Quaternion.Inverse(e.rotation) * q; t.gec = 0f; n.SetPositionAndRotation(w, q);
         }

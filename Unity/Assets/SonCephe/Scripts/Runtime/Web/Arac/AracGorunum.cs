@@ -31,7 +31,7 @@ namespace SonCephe.Web.Arac
         Transform _yatma, _simit, _gidon, _rotor, _kuyruk, _pervane, _kokpitHava, _model, _namlu; readonly List<Transform> _kapak = new List<Transform>(3); /* her ayrıntı düzeyinde bir kapak */ Vector3 _gidonYer, _namluYer; Quaternion _gidonDon, _direkDon;
         Teker[] _teker = new Teker[0]; Transform[] _inis = new Transform[0]; Renderer _rotorDisk, _kuyrukDisk, _perDisk;
         readonly List<GameObject> _iceride = new List<GameObject>(), _disarida = new List<GameObject>(), _yakin = new List<GameObject>(), _tekerG = new List<GameObject>();
-        readonly List<Renderer> _hepsi = new List<Renderer>(), _onCam = new List<Renderer>(); readonly List<Material[]> _asil = new List<Material[]>();
+        readonly List<Renderer> _hepsi = new List<Renderer>(), _onCam = new List<Renderer>(), _govdeCam = new List<Renderer>(); readonly List<Material[]> _asil = new List<Material[]>();
         readonly List<KeyValuePair<Renderer, bool>> _palet = new List<KeyValuePair<Renderer, bool>>(); readonly List<KeyValuePair<Transform, bool>> _tankTeker = new List<KeyValuePair<Transform, bool>>();
         readonly AracSallanma _sal = new AracSallanma(); MaterialPropertyBlock _mpb;
         float _solYol, _sagYol, _simitAci, _rotorAci, _kuyrukAci, _perAci, _inisS; int _uzak = -1; string _adres, _boya = "", _boyaAdres; bool _bitti;
@@ -88,6 +88,7 @@ namespace SonCephe.Web.Arac
             {
                 string ad = r.name, ml = r.sharedMaterial != null ? r.sharedMaterial.name : "", sh = r.sharedMaterial != null && r.sharedMaterial.shader != null ? r.sharedMaterial.shader.name : "";
                 if (ml.StartsWith("OnArkaCam", StringComparison.Ordinal)) _onCam.Add(r);
+                else if (ad == "Cam" || sh == "SonCephe/AracCam") _govdeCam.Add(r);
                 else if (sh == "SonCephe/Palet") _palet.Add(new KeyValuePair<Renderer, bool>(r, ad.Contains("_sag")));
                 else if (ad.StartsWith("teker_on", StringComparison.Ordinal) || ad.StartsWith("teker_arka", StringComparison.Ordinal)) _tankTeker.Add(new KeyValuePair<Transform, bool>(r.transform, ad.Contains("_sag")));
             }
@@ -120,14 +121,20 @@ namespace SonCephe.Web.Arac
                 int d = ad[ad.IndexOf("_LOD", StringComparison.Ordinal) + 4] - '0'; if (d < 0 || d > 2) continue;
                 L[d].Add(r); var = true;
             }
-            if (!var || L[1].Count == 0) return;
-            // uzak düzeyi olmayan parça (namlu, palet) en son düzeyinde kalır
-            foreach (var r in L[1]) { string k = r.transform.parent.name.Replace("_LOD1", "_LOD2"); if (!L[2].Exists(q => q.transform.parent.name == k)) L[2].Add(r); }
+            if (!var || L[0].Count == 0 || L[1].Count == 0) return; // tek düzeyli araç (helikopter, zırhlı, nakliye uçağı yalnız _LOD1 taşır) her uzaklıkta aynı ağla çizilir
+            // yakın düzeyi olmayan parça yakında da, uzak düzeyi olmayan parça (namlu, palet) uzakta da eldeki düzeyiyle kalır
+            foreach (var r in L[1])
+            {
+                string k = DuzeyAdi(r.transform, m); if (!L[0].Exists(q => DuzeyAdi(q.transform, m) == k)) L[0].Add(r); if (!L[2].Exists(q => DuzeyAdi(q.transform, m) == k)) L[2].Add(r);
+            }
             float u0 = b.jet ? 75f : 30f, u1 = b.jet ? 230f : b.makineli ? 90f : 126f, t2 = 2f * Mathf.Tan(30f * Mathf.Deg2Rad);
             var g = m.gameObject.AddComponent<LODGroup>(); g.fadeMode = LODFadeMode.None;
             g.SetLODs(new[] { new LOD(.5f, L[0].ToArray()), new LOD(.2f, L[1].ToArray()), new LOD(.004f, L[2].ToArray()) }); g.RecalculateBounds();
             float s = g.size; g.SetLODs(new[] { new LOD(Mathf.Min(.95f, s / (u0 * t2)), L[0].ToArray()), new LOD(Mathf.Min(.9f, s / (u1 * t2)), L[1].ToArray()), new LOD(.002f, L[2].ToArray()) });
         }
+
+        // parçanın düzeysiz adı: "namlu_LOD1" → "namlu"
+        static string DuzeyAdi(Transform t, Transform kok) { for (; t != null && t != kok; t = t.parent) { int i = t.name.IndexOf("_LOD", StringComparison.Ordinal); if (i >= 0) return t.name.Substring(0, i); } return ""; }
 
         // ---- boya ve enkaz
         /// <summary>Boya dokusunu değiştirir ("" özgün). Aynı boya bütün araçlarda tek malzemedir.</summary>
@@ -220,6 +227,13 @@ namespace SonCephe.Web.Arac
             {
                 r.gameObject.SetActive(ic || !Bilgi.kapali && (!_camli || _acik));
                 r.GetPropertyBlock(_mpb); _mpb.SetFloat(Dis, ic ? 0f : 1f); r.SetPropertyBlock(_mpb); _mpb.Clear();
+            }
+            // içeriden bakarken gövdenin kendi (gökyüzünü yansıtan, renkli) camı çizilmez; ön ve arkada yalnız saydam cam kalır (arac.js iceri)
+            bool onVar = _onCam.Count > 0 && Bilgi.rp <= 0;
+            foreach (var r in _govdeCam)
+            {
+                if (r == null) continue; r.forceRenderingOff = ic && onVar;
+                if (ic) { _mpb.SetFloat(Dis, 0f); r.SetPropertyBlock(_mpb); _mpb.Clear(); } else r.SetPropertyBlock(null);
             }
             if (_kokpitHava != null) { _kokpitHava.gameObject.SetActive(ic); if (_model != null) _model.gameObject.SetActive(!ic); }
             _uzak = -1;
@@ -359,6 +373,13 @@ namespace SonCephe.Web.Arac
         // three.js XYZ sırası, x işareti çevrilmiş
         static Quaternion WebDon(float x, float y, float z) => WebKoordinat.Donus(Quaternion.AngleAxis(x * Mathf.Rad2Deg, Vector3.right) * Quaternion.AngleAxis(y * Mathf.Rad2Deg, Vector3.up) * Quaternion.AngleAxis(z * Mathf.Rad2Deg, Vector3.forward));
 
+        /// <summary>Lobide, profil garajında ve önizlemede: araç maç kamerasının uzaklığına bakmadan tam ayrıntıyla çizilir (o sahneler dünyada yüzlerce metre ötede durur).</summary>
+        public void Vitrin()
+        {
+            _vitrin = true; _uzak = -1; foreach (var g in GetComponentsInChildren<LODGroup>(true)) g.ForceLOD(0);
+        }
+        bool _vitrin;
+
         // ---- uzaklık: 70 m'den sonra direksiyon, 260 m'den sonra tekerler, 500 m'den sonra aracın tamamı çizilmez
         int _say;
         bool IGorunumKare.Kare(float dt, Vector3 kamera)
@@ -368,6 +389,7 @@ namespace SonCephe.Web.Arac
             float m = (kamera - transform.position).sqrMagnitude; float p = _uzak < 0 ? 1f : 1.06f;   // sınırda gidip gelmesin
             int u = m < 70f * 70f * (_uzak == 0 ? p : 1f) ? 0 : m < 260f * 260f * (_uzak == 1 ? p : 1f) ? 1 : m < 500f * 500f * (_uzak == 2 ? p : 1f) ? 2 : 3;
             if (Bilgi.hava > 0 && u == 3) u = 2;   // hava araçları uzaktan da görünür
+            if (_vitrin) u = 0;
             if (u == _uzak) return true;
             _uzak = u;
             if (_yatma.gameObject.activeSelf != u < 3) _yatma.gameObject.SetActive(u < 3);

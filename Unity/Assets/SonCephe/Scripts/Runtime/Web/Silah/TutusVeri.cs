@@ -57,15 +57,19 @@ namespace SonCephe.Web.Silah
         public static Task Yukle() => Hazir ? Task.CompletedTask : s_Is ??= YukleIc();
         static async Task YukleIc() { string t = await WebTablo.Metin("Veri/tutus"); if (t != null) Kur(t); else s_Is = null; }
 
-        /// <summary>karakter: Erkek, Askim, Can, Elif, Ahu, Aysun, Kumru. Ali'nin eli kendi animasyonundadır (null döner).</summary>
-        /// <summary>Karaktere özel tutuş; yoksa web'deki gibi ortak ("Erkek") tutuş (kavrama.js elVeri).</summary>
-        public static SilahTutus Bul(string karakter, string silah) => karakter == "Ali" ? null : s_T.TryGetValue(karakter + "|" + silah, out var t) || s_T.TryGetValue("Erkek|" + silah, out t) ? t : null;
+        /// <summary>karakter: Erkek, Askim, Can, Elif, Ahu, Aysun, Kumru… Karaktere özel tutuş; yoksa (Ali dahil) web'deki gibi ortak ("Erkek") tutuş (kavrama.js elVeri).</summary>
+        public static SilahTutus Bul(string karakter, string silah) => s_T.TryGetValue(karakter + "|" + silah, out var t) || s_T.TryGetValue("Erkek|" + silah, out t) ? t : null;
         public static ElTutus Bicak(string karakter, string tur) => s_B.TryGetValue(karakter + "|" + tur, out var t) ? t : null;
         /// <summary>tur: SilahBilgi.tur ("taarruz", "keskin", "smg"…), "bicak" ya da "bomba".</summary>
         public static TutusProfili Profil(string tur) => s_P.TryGetValue(tur, out var t) ? t : null;
         public static KarakterOlcu Olcu(string karakter) => s_K.TryGetValue(karakter, out var t) ? t : null;
         /// <summary>durum: bekle, yuru, kos, depar, comel, hava, nisan, yat, surun.</summary>
         public static bool Ali(string tur, string durum, out AliDurus d) { d = default; return s_A.TryGetValue(tur, out var t) && t.TryGetValue(durum, out d); }
+
+        /// <summary>Şarjör değiştirirken silahın duruşu (aliSilah.js DOLDUR); türün kendi duruşu yoksa ortak olan.</summary>
+        public static bool AliDoldur(string tur, out AliDurus d) => s_D.TryGetValue(tur, out d) || s_D.TryGetValue("hep", out d);
+        static readonly Dictionary<string, AliDurus> s_D = new Dictionary<string, AliDurus>();
+        static AliDurus AliOku(object o) { var f = WebTablo.Sayilar(o); return new AliDurus { poz = new SilahPoz(f), el = f.Length > 6 ? f[6] : 0f, bas = f.Length > 7 ? f[7] : 0f }; }
 
         static Quaternion Q(object o) { var d = WebTablo.Sayilar(o); return d.Length == 4 ? WebKoordinat.Donus(d[0], d[1], d[2], d[3]) : Quaternion.identity; }
         static Quaternion[] QL(object o) { var l = SCJson.L(o); if (l.Count == 0) return null; var r = new Quaternion[l.Count]; for (int i = 0; i < r.Length; i++) r[i] = Q(l[i]); return r; }
@@ -96,8 +100,9 @@ namespace SonCephe.Web.Silah
             foreach (var kv in WebTablo.Alt(WebTablo.Alt(j, "ali"), "durus"))
             {
                 var t = s_A[kv.Key] = new Dictionary<string, AliDurus>();
-                foreach (var x in SCJson.O(kv.Value)) { var f = WebTablo.Sayilar(x.Value); t[x.Key] = new AliDurus { poz = new SilahPoz(f), el = f.Length > 6 ? f[6] : 0f, bas = f.Length > 7 ? f[7] : 0f }; }
+                foreach (var x in SCJson.O(kv.Value)) t[x.Key] = AliOku(x.Value);
             }
+            s_D.Clear(); foreach (var kv in WebTablo.Alt(WebTablo.Alt(j, "ali"), "doldur")) s_D[kv.Key] = AliOku(kv.Value);
             foreach (var s in WebTablo.Yazilar(SCJson.Get(j, "sirtKlip"))) SirtKlip.Add(s);
             foreach (var s in WebTablo.Yazilar(SCJson.Get(j, "sagElKlip"))) SagElKlip.Add(s);
             foreach (var kv in WebTablo.Alt(j, "elEsya")) ElEsya[kv.Key] = SCJson.S(kv.Value);
