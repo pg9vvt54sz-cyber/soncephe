@@ -152,7 +152,7 @@ Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi o
 ## 31.12.2026: iOS #3 ve Android #3
 `son-cephe-ios` #3 ve `sc-android-apk` #3 başarılı (commit `625ec9cb`): Karayel düzeltmesi, zıplarken baş ve 11 silahın yeni sesi içinde; güncelleme listesi iki pakette de var (derleme günlüğünden). IPA 582.582.472 bayt, imzasız. GitHub'a taşındı (7 gün durur). Telefonda denenmedi.
 
-## 31.12.2026: dördüncü telefon listesi (iOS #4'te, telefonda denenmedi)
+## 31.12.2026: dördüncü telefon listesi (iOS #4 ve Android #4'te, telefonda denenmedi)
 | İstek | Yapılan | Yer |
 |---|---|---|
 | Mikrofon açılınca yankı | Hoparlöre giden karışım mikrofondan çıkarılır, kalanı bölge bölge kısılır. İlk açılışta yankı yolu öğrenilene kadar (en çok 5 sn) hoparlör konuşurken mikrofon susar. Benzetimde 40-42 dB; gerçek telefonda ölçülmedi. Yankıyı **konuşanın** telefonu siler: arkadaşlarda da yeni sürüm olmalı | `YankiSuzgeci.cs`, `SesAygiti.cs`, `SesSikistirici.cs`, `YankiTesti.cs` |
@@ -168,4 +168,6 @@ Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi o
 
 **Sunucu kısmı canlıda** (31.12.2026): `bot.js` ve RP seviyesi kullanıcı onayıyla `claude/oyun` dalına gönderildi (`2a75f866`), kullanıcı VPS komutunu çalıştırdı ("HEPSI KURULDU"); öldürme hakkı ile kask ve yelek atma da böylece canlıda. Ağ sınamaları: 110/110 ve Karayel 46/46. Sunucu benzetimi: düzeltmeden önce Karayel'de 36 kutudan 6'sı bozuk, sonra 89 kutuda 0.
 
-**`son-cephe-ios` #4 başarılı** (31.12.2026, commit `94caa62c`, 20 Mac dakikası, 582.592.691 bayt, imzasız): bu liste ve güncelleme listesi içinde (derleme günlüğünden), GitHub'a taşındı. Telefonda denenmedi. Bu liste Android'de derlenmedi.
+**`son-cephe-ios` #4 başarılı** (31.12.2026, commit `94caa62c`, 20 Mac dakikası, 582.592.691 bayt, imzasız): bu liste ve güncelleme listesi içinde (derleme günlüğünden), GitHub'a taşındı. Telefonda denenmedi.
+
+**`sc-android-apk` #4 başarılı** (31.12.2026, commit `ddfbfb2a`, oyun kodu iOS #4 ile aynı, 54 Windows dakikası, 645.378.432 bayt): güncelleme listesi pakette, GitHub'a taşındı. Telefonda denenmedi. Kalan ücretsiz süre (kayıtlardan hesap): Windows yaklaşık 13, Mac yaklaşık 25 dakika.
