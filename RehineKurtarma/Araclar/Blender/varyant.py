@@ -1,5 +1,5 @@
 # Ali/Gurbet dokusundan terorist ve rehine dokusu: her dokunun 3B yeri bulunur, bolge bolge boyanir
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import numpy as np
 from PIL import Image, ImageFilter, ImageDraw, ImageFont
 bpy.ops.wm.open_mainfile(filepath=W+'kar.blend'); N=2048

@@ -1,6 +1,6 @@
 from yukle import *
 from PIL import Image
-R='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Ikon/'; os.makedirs(R,exist_ok=True)
+R=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Ikon/'; os.makedirs(R,exist_ok=True)
 J=json.load(open(W+'dn/poz.json'))['kisi']
 bos(); sc=bpy.context.scene; sc.render.film_transparent=True; m=bpy.data.materials.new('b'); m.use_nodes=True; t=m.node_tree; [t.nodes.remove(n) for n in list(t.nodes)]; e=t.nodes.new('ShaderNodeEmission'); o=t.nodes.new('ShaderNodeOutputMaterial'); g=t.nodes.new('ShaderNodeNewGeometry'); 
 # hafif sekil golgesi: kenar koyu, yuz acik

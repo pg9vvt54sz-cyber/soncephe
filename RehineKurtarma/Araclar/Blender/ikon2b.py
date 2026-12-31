@@ -1,6 +1,6 @@
 from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
 import math,os,shutil
-R='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Ikon/'; N=768; B=255
+R=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Ikon/'; N=768; B=255
 def yeni(): i=Image.new('L',(N,N),0); return i,ImageDraw.Draw(i)
 def kay(ad,i,s=128,golge=True): a=i.resize((s,s),Image.LANCZOS); o=Image.new('RGBA',(s,s),(255,255,255,0)); o.putalpha(a); o.save(R+ad+'.png')
 def c(d,x,y,r,f=B,w=0): d.ellipse((x-r,y-r,x+r,y+r),fill=f if not w else None,outline=f if w else None,width=w)

@@ -1,6 +1,6 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 from PIL import Image; import numpy as np, shutil, glob
-D='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Doku/'; os.makedirs(D,exist_ok=True)
+D=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Doku/'; os.makedirs(D,exist_ok=True)
 Y='Siva1 Siva2 Siva3 Kesit Beton BetonZemin Ic Moloz Moloz2 Ahsap Pas Oluklu Cuval Karo Tugla Asfalt Asfalt2 Toprak Kaldirim Boya'.split()
 for a in Y:
     for t in('Renk','Normal'):

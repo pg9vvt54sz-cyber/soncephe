@@ -1,6 +1,6 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import struct, numpy as np, time
-bpy.ops.wm.open_mainfile(filepath=W+'sehir.blend'); K='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Model/'; t0=time.time()
+bpy.ops.wm.open_mainfile(filepath=W+'sehir.blend'); K=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Model/'; t0=time.time()
 UB=np.array(((-1,0,0),(0,0,1),(0,-1,0)),float); mats=[]; obs=[o for o in bpy.data.objects if o.type=='MESH']; b=b''; NV=NT=0; parca=[]
 for o in obs:
     me=o.data; me.calc_loop_triangles(); L=len(me.loops); co=np.empty(len(me.vertices)*3,np.float32); me.vertices.foreach_get('co',co); co=co.reshape(-1,3); vi=np.empty(L,np.int32); me.loops.foreach_get('vertex_index',vi)

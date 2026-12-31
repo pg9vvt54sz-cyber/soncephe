@@ -1,6 +1,6 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import struct, numpy as np
-bpy.ops.wm.open_mainfile(filepath=W+'son.blend'); K='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Model/'; os.makedirs(K,exist_ok=True)
+bpy.ops.wm.open_mainfile(filepath=W+'son.blend'); K=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Model/'; os.makedirs(K,exist_ok=True)
 MR=Matrix(((-1,0,0,0),(0,0,1,0),(0,-1,0,0),(0,0,0,1))); MI=MR.inverted()
 def yz(s): b=s.encode(); return struct.pack('<B',len(b))+b
 def ag(o,bones=None):

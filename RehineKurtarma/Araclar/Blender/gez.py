@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortam import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortam import *
 bpy.ops.wm.open_mainfile(filepath=W+'sehir.blend'); hava(gun=3.6); oyunisigi()
 V=dict(a=((2.5,1.8,-100),(0,3,-40),24),b=((95,62,-112),(0,0,0),30),c=((-3,1.7,-34),(6,3.5,10),24),e=((-40,1.8,-10),(-15,2.5,30),22),d=None)
 for k in sys.argv[1:]:

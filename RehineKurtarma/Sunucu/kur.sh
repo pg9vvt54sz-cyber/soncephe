@@ -4,6 +4,7 @@
 # Yaptıkları: /opt/rehine, /var/lib/rehine, "rehine" kullanıcısı, "rehine" servisi, UFW açıksa tek kural (oyun kapısı).
 # Yapmadıkları: SON CEPHE, veritabanı, Caddy, LiveKit ve SSH ayarlarına dokunmaz; hiçbir servisi durdurmaz, dosya silmez.
 set -euo pipefail
+kur() {
 DEPO="${REHINE_DEPO:-https://github.com/pg9vvt54sz-cyber/soncephe.git}"; DAL="${REHINE_DAL:-claude/gifted-keller-gatrln}"; KAPI="${REHINE_KAPI:-7777}"
 K=/opt/rehine; V=/var/lib/rehine; Y=/var/backups/rehine; S=/etc/systemd/system/rehine.service; T=$(date +%Y%m%d-%H%M%S)
 de() { echo "[rehine] $*"; }; dur() { echo "[rehine] DURDU: $*" >&2; exit 1; }
@@ -86,3 +87,5 @@ if command -v ufw >/dev/null && ufw status | grep -q '^Status: active'; then ufw
 SES="kapalı (LiveKit anahtarı bulunamadı)"; sleep 1; journalctl -u rehine -n 30 --no-pager 2>/dev/null | grep -q 'sesli sohbet açık' && SES="anahtar bulundu, açık"
 echo; de "TAMAM. Sürüm $SURUM, kapı $KAPI, sesli sohbet: $SES."
 de "Dışarıdan bağlanılamıyorsa VPS firmasının panelindeki güvenlik duvarında da $KAPI/tcp açılmalı."
+}
+kur </dev/null   # borudan çalışırken alt komutlar betiğin kalanını yutmasın

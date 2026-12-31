@@ -1,5 +1,5 @@
 import pickle,struct,sys
-D=pickle.load(open('sehir.pkl','rb')); W='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/'
+D=pickle.load(open('sehir.pkl','rb')); W=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/'
 import os; os.makedirs(W,exist_ok=True)
 n=D['nokta']; import math
 def pen(o):

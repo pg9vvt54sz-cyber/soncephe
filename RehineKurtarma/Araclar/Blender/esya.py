@@ -1,5 +1,5 @@
 # Helikopter ve bombalar: sifirdan Blender'da kurulur
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import struct, numpy as np, bmesh
 from PIL import Image, ImageDraw, ImageFilter
 bos(); C=bpy.context; UB=np.array(((-1,0,0),(0,0,1),(0,-1,0)),float)
@@ -80,7 +80,7 @@ for k in ad:
     me.calc_loop_triangles(); L=len(me.loops); vi=np.array([l.vertex_index for l in me.loops]); co=np.array([v.co[:] for v in me.vertices]); nr=np.array([c.vector[:] for c in me.corner_normals]); cl=np.array([c.color[:] for c in ca.data]); uu=np.array([x.uv[:] for x in uv.data]); key=np.c_[vi,(nr*60).round(),(cl*500).round(),(uu*2000).round()].astype(np.int64); _,ix,inv=np.unique(key,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); tri=inv[np.array([t.loops[:] for t in me.loop_triangles])][:,::-1]
     N=len(ix); p=(co[vi[ix]]@UB.T).astype('<f4'); n=np.c_[(nr[ix]@UB.T)*127,np.zeros(N)].round().astype(np.int8); c=(np.clip(cl[ix]*np.array((.5,.5,.5,1)),0,1)*255).round().astype(np.uint8); t=uu[ix].astype('<f4')
     nm=k.encode(); b+=struct.pack('<B',len(nm))+nm+struct.pack('<2i',N,1)+np.rec.fromarrays([p[:,0],p[:,1],p[:,2],*[n[:,i] for i in range(4)],*[c[:,i] for i in range(4)],t[:,0],t[:,1]],dtype=[(str(i),x) for i,x in enumerate(['<f4']*3+['i1']*4+['u1']*4+['<f4']*2)]).tobytes()+struct.pack('<2i',0,tri.size)+tri.astype('<u2').tobytes(); yz.append((k,N,len(tri)))
-open('/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Model/Esya.bytes','wb').write(struct.pack('<2i',0x31484152,1)+b'\x04Boya'+struct.pack('<i',len(ad))+b); print(yz)
+open(__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Model/Esya.bytes','wb').write(struct.pack('<2i',0x31484152,1)+b'\x04Boya'+struct.pack('<i',len(ad))+b); print(yz)
 bpy.data.objects['Pervane'].location=tuple(UB.T@np.array((0,2.6,.05))); bpy.data.objects['KuyrukP'].location=tuple(UB.T@np.array((.16,2.75,-9.35)))
 bpy.ops.wm.save_as_mainfile(filepath=W+'esya.blend')
 for i,k in enumerate(('ElBomba','SisBomba','Molotof')): o=bpy.data.objects[k]; o.location=tuple(UB.T@np.array((1.4+i*1.3,-2.2,6.2))); o.scale=(7,7,7)

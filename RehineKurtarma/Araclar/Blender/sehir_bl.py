@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import pickle, numpy as np, time
 bos(); D=pickle.load(open(W+'sehir.pkl','rb')); C=bpy.context
 def malz(ad):

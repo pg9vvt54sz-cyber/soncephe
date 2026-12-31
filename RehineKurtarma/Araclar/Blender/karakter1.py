@@ -1,5 +1,5 @@
 # 1) kanonik iskelet + Ali'ye iskelet; sonuc: kar.blend (Ali, Gurbet ayni yonelimli iskelet, metre, yuz -Y)
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import numpy as np
 from mathutils.bvhtree import BVHTree
 from mathutils.geometry import barycentric_transform
@@ -16,7 +16,7 @@ gj={n:(m.to_translation()*k) for n,m in gw.items()}; ROT={n:m.to_3x3().normalize
 a=[o for o in fbx(M+'ali/tripo_convert_fc853af2-96d0-480f-9ce2-ece078a8e43c.fbx') if o.type=='MESH'][0]; apply(a)
 k=H/max(v.co.z for v in a.data.vertices); a.data.transform(Matrix.Scale(k,4))
 # iskelet olcusu: ayni govdenin onceki iskelet verisi (yalniz eklem yeri ve agirlik)
-v0=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath='/home/user/soncephe/Unity/Assets/SonCephe/Art/Web/Karakter/Ali.glb'); ns=[o for o in bpy.data.objects if o not in v0]
+v0=set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=__import__('os').environ.get('REHINE_DEPO','.')+'/Unity/Assets/SonCephe/Art/Web/Karakter/Ali.glb'); ns=[o for o in bpy.data.objects if o not in v0]
 oa=[o for o in ns if o.type=='ARMATURE'][0]; om=max([o for o in ns if o.type=='MESH' and 'cosph' not in o.name],key=lambda o:len(o.data.vertices))
 aj={b.name:oa.matrix_world@b.head_local for b in oa.data.bones}
 omw=[om.matrix_world@v.co for v in om.data.vertices]; tri=[tuple(p.vertices) for p in om.data.polygons]; tree=BVHTree.FromPolygons(omw,tri)

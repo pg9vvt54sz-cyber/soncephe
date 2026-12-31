@@ -1,6 +1,6 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import json, numpy as np
-R0='/home/user/soncephe/Unity/'; KUT=R0+'Assets/SonCephe/Art/Animations/Kutuphane/'
+R0=__import__('os').environ.get('REHINE_DEPO','.')+'/Unity/'; KUT=R0+'Assets/SonCephe/Art/Animations/Kutuphane/'
 bpy.ops.wm.open_mainfile(filepath=W+'kar.blend'); hed=bpy.data.objects['Ali_I']; bpy.context.scene.render.fps=30
 for a in list(bpy.data.actions): bpy.data.actions.remove(a)
 TR={b.name:b.matrix_local.to_3x3() for b in hed.data.bones}; TH={b.name:b.matrix_local.to_translation() for b in hed.data.bones}; TP={b.name:b.parent.name if b.parent else None for b in hed.data.bones}; SIRA=[b.name for b in hed.data.bones]

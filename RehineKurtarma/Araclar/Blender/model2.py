@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 bpy.ops.wm.open_mainfile(filepath=W+'har.blend'); C=bpy.context
 def tri(m): m.calc_loop_triangles(); return len(m.loop_triangles)
 def seyrelt(o,ad,hedef):

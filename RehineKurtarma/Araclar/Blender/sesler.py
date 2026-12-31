@@ -1,6 +1,6 @@
 # Butun sesler burada sentezlenir (hazir kayit yok)
 import numpy as np, wave, os
-K='/home/user/soncephe/RehineKurtarma/Assets/Rehine/Resources/Ses/'; os.makedirs(K,exist_ok=True); H=32000; R=np.random.default_rng(9)
+K=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/Resources/Ses/'; os.makedirs(K,exist_ok=True); H=32000; R=np.random.default_rng(9)
 def t(s): return np.arange(int(s*H))/H
 def gur(s): return R.normal(0,1,int(s*H))
 def alt(x,f,q=1):

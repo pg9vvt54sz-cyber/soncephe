@@ -1,7 +1,7 @@
 # Oyunun .bytes dosyalarini ve C# durus ciktisini Blender'a kurar (dogrulama + onizleme)
-import sys; sys.path.insert(0,'/tmp/claude-0/s/959901333792/scratchpad/w'); from ortak import *
+import sys; sys.path.insert(0,__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')); from ortak import *
 import struct,json,numpy as np
-A='/home/user/soncephe/RehineKurtarma/Assets/Rehine/'; MR=np.array(((-1,0,0),(0,0,1),(0,-1,0)),float); UB=MR.T # unity->blender
+A=__import__('os').environ.get('REHINE_DEPO','.')+'/RehineKurtarma/Assets/Rehine/'; MR=np.array(((-1,0,0),(0,0,1),(0,-1,0)),float); UB=MR.T # unity->blender
 def qm(q): x,y,z,w=q; return np.array(((1-2*(y*y+z*z),2*(x*y-z*w),2*(x*z+y*w)),(2*(x*y+z*w),1-2*(x*x+z*z),2*(y*z-x*w)),(2*(x*z-y*w),2*(y*z+x*w),1-2*(x*x+y*y))))
 _c={}
 def oku(ad,lod=0):

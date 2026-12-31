@@ -1,5 +1,7 @@
 # SON CEPHE: geliştirme kuralları
 
+> **Ayrı oyun:** `RehineKurtarma/` (dal `claude/gifted-keller-gatrln`) SON CEPHE'den bağımsız, yalnız Android/iOS bir Unity projesidir. Orada SON CEPHE'nin modeli ve içeriği kullanılmaz, yalnız birinci şahıstır, web sürümü yapılmaz. Bilgi: `RehineKurtarma/BENIOKU.md`, paket alma: `RehineKurtarma/DERLEME.md`. Aşağıdaki kurallar SON CEPHE içindir.
+
 Kullanıcı Türkçe konuşur, bilgisayarı yoktur; her işi iPhone, GitHub ve bulut üzerinden yapar.
 
 ## Ana platform: Unity 6

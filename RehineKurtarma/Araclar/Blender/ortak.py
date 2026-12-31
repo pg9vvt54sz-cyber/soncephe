@@ -1,6 +1,6 @@
 import bpy,math,sys,os
 from mathutils import Vector,Matrix,Quaternion,Euler
-W='/tmp/claude-0/s/959901333792/scratchpad/w/'; M=W+'m/'
+W=__import__('os').environ.get('REHINE_IS','/tmp/rehine-is')+'/'; M=W+'m/'
 def bos(): bpy.ops.wm.read_factory_settings(use_empty=True)
 def fbx(f):
     v=set(bpy.data.objects); bpy.ops.import_scene.fbx(filepath=f,use_anim=False); return [o for o in bpy.data.objects if o not in v]
