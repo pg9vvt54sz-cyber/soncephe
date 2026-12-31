@@ -20,7 +20,7 @@ AYAR = {
 }
 AYAR['Taksi'] = AYAR['Toros']
 # eski dokuda kirli, ezik görünen ama düz boya olması gereken bölgeler: |x|, y, z aralığı
-TEMIZ = {'SporAraba': [((.6, 2), (.42, .82), (-.2, .72)), ((0, .75), (.86, 2), (-2.05, -1.70)), ((0, .80), (.70, 2), (1.25, 1.95))], 'UstuAcikGun': [((0, .58), (.70, 2), (.98, 1.75)), ((.6, 2), (.45, .86), (-.5, .7))], 'Hatchback': [((.6, 2), (.35, 1.0), (-1.3, .75))], 'UstuAcikBuz': [((0, .75), (.70, 2), (1.15, 2.15))], 'TaksiLuks': [((.24, .9), (1.33, 2), (-1.6, .9)), ((0, .9), (1.33, 2), (-1.6, .15))], 'Toros': [((0, .72), (.72, 2), (1.25, 1.98)), ((0, .72), (.78, 2), (-2.05, -1.40))]}
+TEMIZ = {'SporAraba': [((.6, 2), (.42, .82), (-.2, .72)), ((0, .75), (.86, 2), (-2.05, -1.70)), ((0, .80), (.70, 2), (1.25, 1.95))], 'UstuAcikGun': [((0, .58), (.70, 2), (.98, 1.75)), ((.6, 2), (.45, .86), (-.5, .7))], 'Hatchback': [((.6, 2), (.35, 1.0), (-1.3, .75))], 'UstuAcikBuz': [((0, .75), (.70, 2), (1.15, 2.15))], 'TaksiLuks': [((.24, .9), (1.33, 2), (-1.6, .9)), ((0, .9), (1.33, 2), (-1.6, .15))], 'Toros': [((0, .72), (.72, 2), (1.25, 1.98)), ((0, .72), (.78, 2), (-2.05, -1.40)), ((.6, 2), (.36, .62), (1.32, 1.72))]}
 TEMIZ['Taksi'] = TEMIZ['Toros']
 
 def temel(yol):
@@ -224,13 +224,28 @@ KAPI = {
 KAPAK = {'Toros': ((.60, 1.24, 2.10), (.58, -1.42, -2.06)), 'TaksiKlasik': ((.52, 1.16, 1.98), (.50, -1.52, -2.02)), 'Hatchback': ((.62, 1.30, 1.88), None), 'TaksiLuks': ((.68, 1.58, 2.42), (.62, -1.74, -2.42)), 'SporAraba': ((.66, 1.34, 1.86), None), 'UstuAcikBuz': ((.66, 1.18, 2.02), (.64, -1.42, -2.00)), 'UstuAcikGun': ((.60, 1.04, 1.72), None)}
 JANT = {'Toros': ('celik', 0, (.62, .63, .65), .3), 'TaksiKlasik': ('klasik', 0, (.80, .81, .83), .12), 'Hatchback': ('cift', 5, (.60, .62, .65), .22), 'TaksiLuks': ('cift', 7, (.80, .52, .16), .2), 'SporAraba': ('cift', 5, (.035, .036, .04), .22), 'UstuAcikBuz': ('tek', 10, (.55, .57, .60), .2), 'UstuAcikGun': ('cift', 5, (.05, .05, .055), .2)}
 for q in (KAPI, KAPAK, JANT): q['Taksi'] = q['Toros']
+def delik(V, L, acik):
+    """Ön ve arka camın çevresinde sacın yırtık yerleri (kaput, bagaj ve tavan ucu): üstten bakan yükseklik haritasındaki çukurlar boyalı sacla dolar."""
+    h = .01; R = DON['ust']; CIK = []; I = PR.Izgara(V[:, :, :3] @ R.T, (-1.1, 1.1, -2.6, 2.6), h); D0 = np.where(I.dolu, I.D, -1.)
+    for et, Rc, W in L:
+        X, Y = np.meshgrid(np.arange(W['xs'][0], W['xs'][-1], h / 2), np.arange(W['ys'][0], W['ys'][-1], h / 2)); k = W['G'](X, Y) > -.02; p = np.stack([X[k], Y[k], W['S'](X[k], Y[k])], 1) @ Rc @ R.T; i, j = ((p[:, 0] - I.x0) / h).astype(int), ((p[:, 1] - I.y0) / h).astype(int); k = (i >= 0) & (i < D0.shape[1]) & (j >= 0) & (j < D0.shape[0]); i, j, y = i[k], j[k], p[k, 2]; D = D0.copy(); np.maximum.at(D, (j, i), y); cm = np.zeros(D.shape, bool); cm[j, i] = True; cm = nd.binary_closing(cm, iterations=2)
+        bol = nd.binary_dilation(cm, iterations=24) & ~nd.binary_erosion(cm, iterations=1); gx = I.x0 + (np.arange(D.shape[1]) + .5) * h; gz = -(I.y0 + (np.arange(D.shape[0]) + .5) * h); bol &= np.abs(gx)[None] < np.abs(gx[cm.any(0)]).max() + .01
+        if acik: bol &= gz[:, None] > gz[cm.any(1)].max() - .03
+        cuk = bol & (nd.grey_closing(D, size=(27, 27)) - D > .03); cuk = nd.binary_opening(cuk, iterations=1)
+        if cuk.sum() < 6: continue
+        ge = nd.binary_dilation(cuk, iterations=3); say = nd.binary_dilation(cuk, iterations=2) | nd.binary_dilation(cuk, iterations=14) & (nd.grey_closing(D, size=(27, 27)) - D > .10); H = np.where(cuk, 0, D); ix = nd.distance_transform_edt(say, return_distances=False, return_indices=True); H = np.where(say, D[ix[0], ix[1]], D)
+        for _ in range(260): Q = (np.roll(H, 1, 0) + np.roll(H, -1, 0) + np.roll(H, 1, 1) + np.roll(H, -1, 1)) / 4; H = np.where(say, Q, H)
+        ge &= cuk | (np.abs(D - H) < .05); H = np.where(cuk, H - .004, np.minimum(H, D) - np.where(cm, .022, .006)); Hs = nd.gaussian_filter(np.where(ge, H, D), 1.5); a = ge[:-1, :-1] & ge[1:, :-1] & ge[:-1, 1:] & ge[1:, 1:]; b, c = np.nonzero(a); gy = -np.gradient(Hs, h)[0]; gx_ = np.gradient(Hs, h)[1]
+        K_ = lambda b, c: np.concatenate([np.stack([gx[c], H[b, c], gz[b]], 1), (lambda n: n / np.linalg.norm(n, axis=1, keepdims=True))(np.stack([-gx_[b, c], np.ones(len(b)), -gy[b, c]], 1)), np.zeros((len(b), 2))], 1)
+        A_, B_, C_, D_ = K_(b, c), K_(b + 1, c), K_(b + 1, c + 1), K_(b, c + 1); T = np.concatenate([np.stack([A_, B_, C_], 1), np.stack([A_, C_, D_], 1)]); n = np.cross(T[:, 1, :3] - T[:, 0, :3], T[:, 2, :3] - T[:, 0, :3]); t = n[:, 1] < 0; T[t] = T[t][:, ::-1]; CIK.append(T); print(f'     {et} cam çevresinde {cuk.sum()} cm2 yırtık kapandı')
+    return CIK
 def pencereler(ad, a, V, saf, kim, bilgi, lum, eski, ks, ol, pv):
     def tasi(m): m = m.copy(); m[:, :, :3] = m[:, :, :3] / ol - ks; return m
     ic = bilgi['ic']; hw, yb, yt, za, z0, zt = (ic[k] for k in ('hw', 'yb', 'yt', 'za', 'z0', 'zt')); C, F, EK, KN = [], [], {}, [*pv]; ara = lambda p, q: (lambda y: np.interp(y, [yb, yt], [p, q])); acik = bilgi.get('acik'); L = [('on', (-hw - .16, hw + .16, yb - .2, yt + .16), ara(z0, zt), 1), ('arka', (-hw - .16, hw + .16, yb - .25, yt + .16), ara(-za, -za - .235), 1)]
     if acik:   # üstü açık: tırtıklı ön cam çerçevesi sökülür, yerine düzgün çerçeve ve saydam cam gelir
         rx = hw - .115; my = V[:, :, :3].mean(1); S = lambda x, y: (lambda v, k: z0 + .02 + (zt - z0 - .02) * v + k * (.085 - .071 * v))(np.clip((np.asarray(y) - yb + .015) / (yt - yb + .019), 0, 1.1), 1 - np.clip(np.abs(x) / hw, 0, 1.2) ** 2)
         t = (np.abs(my[:, 2] - S(my[:, 0], my[:, 1])) < .16) & (my[:, 1] > yb + .035) & (np.abs(my[:, 0]) < hw + .07); t |= (lum < 95) & (np.abs(my[:, 2] - S(my[:, 0], my[:, 1])) < .10) & (my[:, 1] > yb - .02) & (np.abs(my[:, 0]) < hw - .02); t |= (my[:, 1] > yb + .05) & (np.abs(my[:, 0]) < hw + .05) & (my[:, 2] > zt - .35) & (my[:, 2] < z0 + .3); V, saf, kim, lum = V[~t], saf[~t], kim[~t], lum[~t]
-        h = .01; xs, ys = np.arange(-hw - .16, hw + .16, h), np.arange(yb - .2, yt + .16, h); X, Q = np.meshgrid(xs, ys); v = (Q - yb + .015) / (yt - yb + .019); g = nd.gaussian_filter(((np.abs(X) < hw + .036 + (rx - hw - .036) * v) & (v > 0) & (Q < yt + .004 + .016 * (1 - (X / hw) ** 2))).astype(float), 2.6) - .5; W = dict(g=g, xs=xs, ys=ys, S=S); C.append((cam(W, DON['on']), W, DON['on'])); EK['parlak'] = fitil(W, DON['on'], .021); q = []
+        h = .01; xs, ys = np.arange(-hw - .16, hw + .16, h), np.arange(yb - .2, yt + .16, h); X, Q = np.meshgrid(xs, ys); v = (Q - yb + .015) / (yt - yb + .019); g = nd.gaussian_filter(((np.abs(X) < hw + .036 + (rx - hw - .036) * v) & (v > 0) & (Q < yt + .004 + .016 * (1 - (X / hw) ** 2))).astype(float), 2.6) - .5; W = dict(g=g, xs=xs, ys=ys, S=S, G=lambda x, y, g=g, xs=xs, ys=ys: nd.map_coordinates(g, [(np.asarray(y) - ys[0]) / .01, (np.asarray(x) - xs[0]) / .01], order=1, mode='constant', cval=-.36)); C.append((cam(W, DON['on']), W, DON['on'])); EK['parlak'] = fitil(W, DON['on'], .021); q = []
         for s in (1, -1):   # cam direğinin dibindeki üçgen sac: iç döşemenin göründüğü boşluğu kapatır
             f = lambda x, y, z: [s * x, y, z]; b0 = float(S(np.array([hw]), np.array([yb]))[0]); y2 = yb + .42 * (yt - yb); u = np.array([f(hw + .040, yb - .10, b0 + .20), f(hw + .046, yb - .08, b0 - .52), f(hw + .040, yb + .015, b0 - .50), f(hw + .012, y2, float(S(np.array([hw]), np.array([y2]))[0]) - .01)]); T = np.array([u[[0, 1, 2]], u[[0, 2, 3]]]); n = np.array([s, .12, 0]); n = n / np.linalg.norm(n)
             for w_ in (1, -1): q.append(PR.yonelt(PR.yuz(T, np.broadcast_to(n * w_, (2, 3, 3)))))
@@ -278,7 +293,11 @@ def pencereler(ad, a, V, saf, kim, bilgi, lum, eski, ks, ol, pv):
         for gor, y in PLK.get(ad, ()): EK = PR.kat(EK, PR.plaka(ad, *PR.plaka_yeri(P, gor, 0, y)))
         EK = PR.kat(EK0, {k: [tasi(m) for m in v] for k, v in EK.items()})
     if ad == 'Hatchback':   # arka camın üstündeki rüzgârlık: yırtık tavan ucunu örter
-        P = (V[:, :, :3] + ks) * ol; k = (np.abs(P[:, :, 0]).max(1) < .62) & (P[:, :, 1].min(1) > 1.78) & (P[:, :, 2].max(1) < -1.2); q = P[k].reshape(-1, 3); zu = np.percentile(q[:, 2], 3); yu = np.percentile(q[q[:, 2] < zu + .05, 1], 80); print(f'     rüzgârlık y {yu:.2f} z {zu:.2f}'); c, s_ = np.cos(.16), np.sin(.16); KN.append(tasi(PR.kutu(np.array([0, yu + .004, zu + .06]), (.022, .69, .10), np.array([[0, 1, 0], [c, 0, s_], [-s_, 0, c]]), .8)))
+        P = (V[:, :, :3] + ks) * ol; I = PR.Izgara(P @ DON['ust'].T, (-1., 1., .8, 2.4)); y = lambda x, z: float(I.al(np.array([x]), np.array([-z]))[0]); k = (np.abs(P[:, :, 0]).max(1) < .6) & (P[:, :, 1].min(1) > 1.74) & (P[:, :, 2].max(1) < -1.2); zu = np.percentile(P[k][:, :, 2], 2); q = []
+        for x, dz, ek_y in ((0, 0, .004), (.36, .02, .003), (.60, .05, -.002)):
+            for i in ((1, -1) if x else (1,)): yo, ya = y(i * x * .95, zu + .20 + dz), y(i * x * .95, zu + .08 + dz); q += [(i * x, yo + .002, zu + .20 + dz), (i * x, yo - .05, zu + .20 + dz), (i * x, ya + .006 + ek_y, zu + .06 + dz), (i * x, ya - .012 + ek_y, zu - .10 + dz), (i * x, ya - .035 + ek_y, zu - .095 + dz), (i * x, ya - .055, zu + .06 + dz)]
+        import arac_zirh as ZR; KN.append(tasi(ZR.zirh(q, .008)))
+    KN += delik(np.concatenate([V, *[k_ for k_ in KN if k_ is not None]]), [(e, R, W) for e, R, W, _ in BUL if W is not None and e in ('on', 'arka')] + ([('on', C[0][2], C[0][1])] if acik else []), acik)
     if KN:   # pervaz ve kapaklar en yakın boyalı sacın dokusunu alır (kaplamalı Toros'ta desen sürer)
         Q = np.concatenate(KN); adn = saf if saf.any() else np.ones(len(V), bool); o = V[adn][:, :, :3].mean(1); i = cKDTree(o).query(Q[:, :, :3].mean(1))[1]; Q[:, :, 6:8] = V[adn][i][:, :1, 6:8]; EK = PR.kat(EK, {'parlak' if a else 'kenar': Q})
     EK = {k: np.concatenate(v) if isinstance(v, list) else v for k, v in EK.items()}
@@ -287,10 +306,10 @@ def pencereler(ad, a, V, saf, kim, bilgi, lum, eski, ks, ol, pv):
 CEVRE = {'Toros': .15, 'Taksi': .15, 'TaksiLuks': .13, 'TaksiKlasik': .10}   # pencere çevresinde düz boya olacak pay (m)
 # yan ve arka cephenin baştan kurulan sacı (camlar oyulur): eski yırtık çerçeve sökülür
 SAC = {
-    'Toros': {'yan': [(0.792, 1.255), (0.681, 1.421), (0.418, 1.738), (-0.184, 1.752), (-0.911, 1.738), (-1.097, 1.677), (-1.679, 1.352), (-1.222, 1.324), (-1.194, 1.255)]},
+    'Toros': {'yan': [(0.792, 1.255), (0.681, 1.421), (0.418, 1.738), (-0.184, 1.752), (-0.911, 1.738), (-1.097, 1.677), (-1.679, 1.352), (-1.66, 1.30), (-1.42, 1.255)]},
     'Hatchback': {'yan': [(0.875, 1.331), (0.619, 1.643), (0.183, 1.843), (-0.336, 1.892), (-1.097, 1.857), (-1.703, 1.76), (-1.748, 1.649), (-1.582, 1.476), (-0.717, 1.373), (0.46, 1.317)]},
     'TaksiKlasik': {'yan': [(0.854, 1.421), (0.826, 1.515), (0.629, 1.836), (0.474, 1.912), (-0.184, 1.926), (-0.876, 1.885), (-1.187, 1.739), (-1.378, 1.566), (-1.402, 1.407)]},
-    'TaksiLuks': {'yan': [(1.166, 1.241), (1.1, 1.463), (0.84, 1.629), (0.425, 1.705), (0.148, 1.726), (-0.751, 1.726), (-1.305, 1.649), (-1.582, 1.532), (-1.693, 1.272), (-1.582, 1.241)]},
+    'TaksiLuks': {'yan': [(1.166, 1.241), (1.1, 1.463), (0.84, 1.629), (0.425, 1.705), (0.148, 1.726), (-0.751, 1.726), (-1.305, 1.649), (-1.66, 1.545), (-1.82, 1.275), (-1.80, 1.225)]},
     'SporAraba': {'yan': [(0.743, 1.165), (0.723, 1.234), (0.387, 1.428), (0.197, 1.542), (-0.184, 1.566), (-0.703, 1.497), (-1.014, 1.4), (-1.201, 1.276), (-1.187, 1.234), (-0.738, 1.172)]},
 }
 KAPA = {'SporAraba': [('siyah', [(-0.738, 1.442), (-1.014, 1.359), (-1.153, 1.283), (-1.014, 1.265), (-0.717, 1.234)])]}
@@ -443,6 +462,9 @@ def kaplama(M, SEC, tk):   # Toros kaplamaları: boya parçasının kenarında k
         if f == 'TorosAy': z = q.astype(float); q = np.where((D & (z[..., 0] > z[..., 1] * 1.9))[..., None], np.array([206, 8, 18]), q).astype('u1')   # tek ve canlı kırmızı
         ix = nd.distance_transform_edt(~D, return_distances=False, return_indices=True); q = np.where((G & ~D)[..., None], q[ix[0], ix[1]], q); Image.fromarray(q).save(y, quality=94, subsampling=0)
 
+def sade(sec):
+    """Yüz sayısını düşürür ve uzak görünümü (_LOD1) ekler: arac_sade.mjs"""
+    subprocess.check_call(['node', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'arac_sade.mjs'), *[A + a + '.glb' for a in sec]])
 def main():
     PR.plaka_dokusu(KOK + '/Dokular/plakalar.jpg')
     L = json.load(open(KOK + '/Veri/araclar.json'))['araclar']; bilgi = {os.path.basename(a['model']): a for a in L.values() if a.get('model')}; DOKU = {}; sec = sys.argv[1:] or [*AYAR, 'Uaz']
@@ -451,5 +473,5 @@ def main():
     for u, (tur, v) in DOKU.items():
         y = os.path.normpath(A + u); g = Image.fromarray(v.clip(0, 255).round().astype('u1')); g.save(y, **({'quality': 94, 'subsampling': 0} if y.endswith('.jpg') else {'optimize': True}))
     if M is not None: kaplama(M, next(u for u, (t, _) in DOKU.items() if t == 'renk'), TK)
-    sys.argv = [sys.argv[0], *sec]; K.main()
+    sys.argv = [sys.argv[0], *sec]; K.main(); sade(sec)
 if __name__ == '__main__': main()

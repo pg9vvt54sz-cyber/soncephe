@@ -33,6 +33,7 @@ def kirp(P, isaret, sinir):
         for i in range(1, len(L) - 1): C.append(np.stack([L[0], L[i], L[i + 1]])[None])
     return np.concatenate(C)
 
+SINIR = {'ZirhliArac': (None, 1.45), 'AskeriKamyon': (1.985, 2.09)}   # sıfırdan kurulan araçlar: ön kesim z, en yüksek y (ön levha içeriden bakılınca ardını gösterir)
 def isle(yol, ic, kapali):
     J, B = oku(yol); N = J['nodes']; ka = next(i for i, n in enumerate(N) if n['name'] == 'Kasa')
     if any(n['name'] == AD for n in N):   # eskisi: her zaman sona eklenir
@@ -59,8 +60,9 @@ def isle(yol, ic, kapali):
         while len(B) % 4: B.append(0)
         J['accessors'].append({'bufferView': len(J['bufferViews']) - 1, 'componentType': ct, 'count': len(a) if tip != 'SCALAR' else a.size, 'type': tip, **k}); return len(J['accessors']) - 1
     on, arka = ic['z0'] + (.19 if kapali else .13), ic['za'] - .05
+    z1, y1 = SINIR.get(os.path.basename(yol)[:-4], (None, None)); on = z1 or on
     for (mt, ad), L in K.items():
-        V = np.concatenate(L); once += len(V); P = kirp(V, 1, on)
+        V = np.concatenate(L); once += len(V); V = V if y1 is None else V[V[:, :, 1].max(1) < y1]; P = kirp(V, 1, on)
         if not kapali: P = np.concatenate([P, kirp(V, -1, arka)])
         al = np.linalg.norm(np.cross(P[:, 1, :3] - P[:, 0, :3], P[:, 2, :3] - P[:, 0, :3]), axis=1) > 1e-9; P = P[al]; son += len(P)
         if not len(P): continue
