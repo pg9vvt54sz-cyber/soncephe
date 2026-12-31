@@ -1,6 +1,6 @@
 {
-    "fastfile": "Unity/Tools/Derleme/iOS/Fastfile",
-    "gymfile": "Unity/Tools/Derleme/iOS/Gymfile",
+    "fastfile": "Tools/Derleme/iOS/Fastfile",
+    "gymfile": "Tools/Derleme/iOS/Gymfile",
     "lanes": {
         "post_build": "imzasiz_ipa"
     }
