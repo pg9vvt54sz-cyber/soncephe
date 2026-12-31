@@ -26,6 +26,12 @@ namespace Rehine.EditorTools
         static string Ortam(string ad) => (Environment.GetEnvironmentVariable(ad) ?? "").Trim();
         static bool Imzala => Ortam("SC_IMZALA") == "1";
 
+        /// <summary>
+        /// Hiç anahtar girilmemişse aktarım kapalıdır: Xcode projesini Unity Cloud'un kendi "uploadXcodeProject" ayarı yapıya ekler.
+        /// Biri girilmiş, öteki unutulmuşsa bu kural işlemez; ön denetim eksik olanı söyleyip durur.
+        /// </summary>
+        static bool Yerlesik { get { foreach (var ad in Degerler) if (Ortam(ad) != "") return false; return true; } }
+
         public static bool Bulutta => Ortam("UCB_BUILD_NUMBER") != "" || Ortam("TARGET_ID") != "";
 
         /// <summary>Değişkenlerin yalnız dolu/boş oldukları yazılır, değerleri asla.</summary>
@@ -40,6 +46,7 @@ namespace Rehine.EditorTools
         public static void OnDenetim()
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.iOS || !Bulutta) return;
+            if (Yerlesik) { Debug.Log("[Rehine] Anahtar yok: Xcode projesini Unity Cloud'un kendi ayarı (uploadXcodeProject) yükleyecek."); return; }
             Debug.Log("[Rehine] Xcode aktarımı ön denetimi. " + Durum());
             if (Ortam("SC_ON_DENETIM") == "1") { Debug.Log("[Rehine] Ön denetim derleme başlamadan geçti."); return; }   // xcode_on_denetim.sh yazar
             if (Imzala && Ortam("SC_UNITY_KEY_ID") == "") return;
@@ -56,6 +63,7 @@ namespace Rehine.EditorTools
 
         internal static void Aktar(string yol)
         {
+            if (Yerlesik) return;
             Debug.Log("[Rehine] Xcode aktarımı çağrıldı: " + yol + ". " + Durum());
             if (Imzala && Ortam("SC_UNITY_KEY_ID") == "") return;
 
