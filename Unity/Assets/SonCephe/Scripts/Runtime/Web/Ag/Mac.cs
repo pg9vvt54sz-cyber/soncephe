@@ -222,6 +222,9 @@ namespace SonCephe.Web.Ag
             foreach (var k in l) en = Math.Max(en, k.No + 1);
             if (en > kisiler.Length) Array.Resize(ref kisiler, en);
             foreach (var k in l) if (k.No >= 0) kisiler[k.No] = k;
+            // sonradan gelenler (Karayel'de botlar 'savas' iletisiyle, bekleme alanında oyuncular 'kisi' ile) başlangıç listesine de girer: savaş, kıyafet ve desen yüklemesi oraya bakar
+            var L = Baslangic != null ? Baslangic.Kisiler : null; if (L == null || ReferenceEquals(L, l)) return;
+            foreach (var k in l) { int i = L.FindIndex(q => q.No == k.No); if (i >= 0) L[i] = k; else L.Add(k); }
         }
 
         void UyeYaz(JsonDeger l)

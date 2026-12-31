@@ -178,6 +178,7 @@ namespace SonCephe.Web.Ag
                     if (m["uk"].Var) Baslangic.Giris.UcakKarti = m["uk"].Kopya() as Dictionary<string, object>;
                     if (m["un"].SayiMi) Ucakta = m["un"].Tam();
                     SavasAl(s);
+                    if (ek.Count > 0) KisilerDegisti?.Invoke(ek); // Karayel: botlar bu iletiyle gelir
                     SavasBasladi?.Invoke(s);
                     return;
                 }

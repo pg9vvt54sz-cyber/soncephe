@@ -16,7 +16,7 @@ static class MacTesti
     static async Task Hepsi(string[] a)
     {
         string ne = a.Length > 4 ? a[4] : "hepsi"; bool S(string b) => ne == "hepsi" || ne == b;
-        if (S("savas")) await Savas(); if (S("ada")) await Ada(); if (S("arena")) await Arena(); if (S("hat")) await Hat();
+        if (S("savas")) await Savas(); if (S("ada")) { await AdaBot(); await Ada(); } if (S("arena")) await Arena(); if (S("hat")) await Hat();
     }
 
     // ---------------------------------------------------------------- yardımcılar
@@ -263,6 +263,26 @@ static class MacTesti
         bolum = "Karayel/ "; var v = new Vekil(int.Parse(kapi)); var A = await Kisi("AdA"); var B = await Kisi("AdB", v.Kapi); var C = await Kisi("AdC"); var L = new[] { A, B, C }; A.Durak = B.Durak = C.Durak = MacYeri.Ucak;
         await OdaMaci("ada", "ikili", false, (A, 0), (B, 0), (C, 1)); foreach (var o in L) o.Durak = MacYeri.Ucak; var m = A.C.Mac; long mi = Mi(A);
         await Bol("Karayel uçak", () => UcakAtlama(mi, A, B, C)); await Bol("Karayel kapı ve cam", () => KapiCam(v, mi, A, B, C)); await Bol("Karayel araç", () => AdaArac(mi, A, B, C)); await Bol("Karayel yardım", () => Yardim(mi, A, B, C)); await Bol("Karayel kırmızı bölge", () => Kirmizi(mi, A, B, C)); await Bol("Karayel bölge", () => BolgeSina(mi, A, B, C)); foreach (var o in L) o.C.Mac.Ayril(); await Uyu(300); await Bitir(L);
+    }
+    // Botlu Karayel maçı: botlar uçakla sonradan gelir, inince konumları ve atış sayaçları gelir
+    static async Task AdaBot()
+    {
+        await Bol("Karayel bot", async () =>
+        {
+            var A = await Kisi("BoA"); var B = await Kisi("BoB"); A.Durak = B.Durak = MacYeri.Ucak; await OdaMaci("ada", "ikili", true, (A, 0), (B, 0)); A.Durak = B.Durak = MacYeri.Ucak; var m = A.C.Mac; foreach (var o in new[] { A, B }) { o.C.Mac.SahneHazir(); o.Yer = o.C.Mac.Baslangic.Giris.BeklemeYeri; }
+            var sv = SavasSahte(m); int once = sv.Kisiler.Count, duyuru = 0; m.KisilerDegisti += l => duyuru += l.Count(q => q.Bot); D("savaş başladı", await Bekle(() => m.Faz == "savas", 30000)); SavasBotlari(m, sv, once, duyuru); m.Ayril(); B.C.Mac.Ayril(); await Uyu(300); await Bitir(new[] { A, B });
+        });
+    }
+    /// <summary>Savaş sistemi, sahnesiz: yalnız kişi listesi çalışır (SavasYonetici.EkleKisiler, KisilerDegisti).</summary>
+    static SonCephe.Web.Savas.SavasYonetici SavasSahte(Mac m)
+    {
+        const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public; var t = typeof(SonCephe.Web.Savas.SavasYonetici); var s = (SonCephe.Web.Savas.SavasYonetici)System.Runtime.CompilerServices.RuntimeHelpers.GetUninitializedObject(t);
+        t.GetField("mac", F).SetValue(s, m); var k = t.GetField("_kisi", F); k.SetValue(s, Activator.CreateInstance(k.FieldType)); t.GetMethod("EkleKisiler", F).Invoke(s, null); m.KisilerDegisti += (Action<IReadOnlyList<MacKisi>>)Delegate.CreateDelegate(typeof(Action<IReadOnlyList<MacKisi>>), s, t.GetMethod("KisilerDegisti", F)); return s;
+    }
+    // Karayel'de botlar 'savas' iletisiyle gelir: savaş sistemine girmezlerse gövdeleri, atışları ve haritadaki ateş simgeleri oluşmaz (görünmez adam)
+    static void SavasBotlari(Mac m, SonCephe.Web.Savas.SavasYonetici s, int once, int duyuru)
+    {
+        int hepsi = m.Kisiler.Count(q => q != null && q.No != m.Ben), bot = m.Kisiler.Count(q => q != null && q.Bot); D("savaş başlayınca gelen botlar duyuruldu", bot > 0 && duyuru == bot, $"{bot} bot, duyurulan {duyuru}"); D("bütün botlar savaş sisteminde: gövdesi ve ateş izi olur", s.Kisiler.Count == hepsi && hepsi > once, $"önce {once}, sonra {s.Kisiler.Count} / {hepsi}"); D("başlangıç listesi güncel", m.Baslangic.Kisiler.Count == hepsi + 1, m.Baslangic.Kisiler.Count);
     }
     static async Task UcakAtlama(long mi, Oyuncu A, Oyuncu B, Oyuncu C)
     {

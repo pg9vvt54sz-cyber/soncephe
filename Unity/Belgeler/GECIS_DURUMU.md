@@ -136,3 +136,7 @@ Web'den yeniden aktarım yapılırsa bu üreticiler yeniden koşulur; yoksa web'
 Yeni kuruluştaki Android derlemesi #1, kullanıcının Unity hesabından silindi; yeniden başlatılmadı.
 
 **`son-cephe-ios` #2 başarılı** (31.12.2026, commit `279850c0`, 17 Mac dakikası, 582.570.041 bayt, imzasız): üçüncü telefon listesi içinde, `aa/paket_listesi.json` pakete girdi (derleme günlüğünden). Telefonda denenmedi. Ardından `sc-android-apk` #2 başlatıldı.
+
+## 31.12.2026: Karayel'de görünmez adam (düzeltildi, pakette değil)
+Kullanıcı bildirdi: Karayel'de adam karşıda ama görünmüyor, ateş edince mini haritada simge çıkmıyor. **Neden:** Karayel'de botlar maça `savas` iletisiyle sonradan gelir; istemci onları listeye yazıyor ama savaş sistemine duyurmuyordu. 98 bottan hiçbirinin gövdesi, atışı, simgesi ve vurulacak hedefi oluşmuyordu. Çanakkale'de botlar baştan listede olduğu için görünüyorlardı. Yukarıdaki listede yazan "haritada işaretlenir" satırı bu yüzden Karayel'de çalışmıyordu. Bekleme alanına sonradan gelen oyuncular da aynı nedenle görünmüyordu.
+**Düzeltme:** `Mac.KisileriAl`, `MacOlaylari` (`savas`), `SavasYonetici.KisilerDegisti` (numarası başkasına geçen kişi baştan kurulur); araçta otururken bırakılan gövdenin kayması da sıfırlanır (`AracYonetici.GovdeSil`). Sınama: `MacTesti` → "Karayel bot" (gerçek sunucu, botlu maç: önce 1, sonra 99 / 99). iOS #2 ve Android #2 bu düzeltmeyi içermez.

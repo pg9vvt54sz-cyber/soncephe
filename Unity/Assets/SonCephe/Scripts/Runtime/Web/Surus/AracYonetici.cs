@@ -131,7 +131,7 @@ namespace SonCephe.Web.Surus
         // ---- araçta oturan başka gövdeler
         /// <summary>Uzak oyuncunun gövdesi kurulunca (Karakter/Maç kolu). Araçtayken kökünü ve kemiklerini bu sınıf yazar.</summary>
         public void GovdeKaydet(int kisi, UzakGovde u, string karakter = "Erkek") { if (u == null || u.animator == null) return; GovdeSil(kisi); _oturan.Add(new Oturan { no = kisi, u = u, a = u.animator, kar = karakter, o = new AracOturus(u.animator) { karakter = karakter } }); }
-        public void GovdeSil(int kisi) { for (int i = _oturan.Count - 1; i >= 0; i--) if (_oturan[i].no == kisi) { Gizle(_oturan[i], false); _oturan.RemoveAt(i); } }
+        public void GovdeSil(int kisi) { for (int i = _oturan.Count - 1; i >= 0; i--) if (_oturan[i].no == kisi) { var o = _oturan[i]; Gizle(o, false); if (o.o.arac != null) { o.o.Birak(); if (o.u != null) o.u.aracta = false; } /* gövde havuza koltuk kaymasıyla dönmesin */ _oturan.RemoveAt(i); } }
         void Gizle(Oturan o, bool g) { if (o.gizli == g) return; o.gizli = g; if (o.u == null) return; if (g) o.r = o.u.GetComponentsInChildren<Renderer>(); if (o.r != null) foreach (var r in o.r) if (r != null) r.forceRenderingOff = g; }
         void Doluluk()
         {

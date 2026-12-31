@@ -95,7 +95,7 @@ namespace SonCephe.Web.Savas
         }
 
         // kişiler
-        void KisilerDegisti(IReadOnlyList<Ag.MacKisi> l) { foreach (var k in l) { var u = Kisi(k.No); if (u != null) u.DesenYaz(k.Desen); } EkleKisiler(); }
+        void KisilerDegisti(IReadOnlyList<Ag.MacKisi> l) { foreach (var k in l) { var u = Kisi(k.No); if (u == null) continue; if (u.Gid != k.Gid) KisiSil(k.No); /* numara başkasına geçti (bot yerine oyuncu): görünümü baştan kurulur */ else u.DesenYaz(k.Desen); } EkleKisiler(); }
         void EkleKisiler()
         {
             if (mac.Baslangic == null) return; foreach (var k in mac.Baslangic.Kisiler) if (k.No != mac.Ben && !_kisi.ContainsKey(k.No)) { var u = new UzakSavas(this, k.No); u.hedef.dusman = mac.Dusman(k.No); _kisi[k.No] = u; if (KisiGeldi != null) KisiGeldi(u); }

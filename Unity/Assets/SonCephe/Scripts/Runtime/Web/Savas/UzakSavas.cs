@@ -13,13 +13,13 @@ namespace SonCephe.Web.Savas
     /// </summary>
     public sealed class UzakSavas
     {
-        readonly SavasYonetici S; public readonly int No; public readonly SavasHedefi hedef; public readonly SilahTasiyici tasiyici = new SilahTasiyici(); public UzakGovde Govde { get; private set; }
+        readonly SavasYonetici S; public readonly int No; internal readonly string Gid = ""; public readonly SavasHedefi hedef; public readonly SilahTasiyici tasiyici = new SilahTasiyici(); public UzakGovde Govde { get; private set; }
         string _desen = "", _kar = "", _silah, _klip = ""; int _sayac = -1, _kalan, _yumruk = -1, _kod = -1; float _atT, _adT, _atisGecen = 9f, _dol = -1f, _dolSure = 2.2f, _leg, _bombaCik; bool _bot, _bomTut, _bomNis, _goruldu; double _efekt = -9e9; Vector3 _once; float _ibre;
         /// <summary>Ekranda gösterilen yer, bakış (Unity y açısı) ve hız (m/sn).</summary>
         public Vector3 Yer { get; private set; } public float Yon { get; private set; } public float Hiz { get; private set; } public bool Olu { get; private set; } /// <summary>Öldüğünden bu yana (sn); web gövdeyi 7 sn sonra kaldırır.</summary>
         public float OluSn { get; private set; } public string Silah => _silah; public string DesenKodu => _desen;
 
-        internal UzakSavas(SavasYonetici s, int no) { S = s; No = no; hedef = new SavasHedefi { no = no }; var k = s.mac.Kisi(no); if (k != null) { hedef.ad = s.mac.Ad(no); _bot = hedef.bot = k.Bot; _desen = k.Desen; _kar = k.Karakter; } SavasHedefi.Hepsi.Add(hedef); }
+        internal UzakSavas(SavasYonetici s, int no) { S = s; No = no; hedef = new SavasHedefi { no = no }; var k = s.mac.Kisi(no); if (k != null) { hedef.ad = s.mac.Ad(no); _bot = hedef.bot = k.Bot; _desen = k.Desen; _kar = k.Karakter; Gid = k.Gid; } SavasHedefi.Hepsi.Add(hedef); }
 
         /// <summary>Çizilen gövde: kok iskeletin kökü, kemik web kemik adından dönüşüm (KarakterGorunum.Kemik). null: gövde bırakılır.</summary>
         public void GovdeBagla(UzakGovde g, Transform kok, Func<string, Transform> kemik, string karakter, Func<float> sirtEk = null)
