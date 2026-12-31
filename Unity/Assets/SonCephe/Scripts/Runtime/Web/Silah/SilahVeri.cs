@@ -96,16 +96,17 @@ namespace SonCephe.Web.Silah
         public static BicakVurus Bicak(string vurus) => s_B.TryGetValue(vurus, out var b) ? b : default;
 
         // ---- atış hızı
-        /// <summary>Gerçek silah hızları kullanılır (saniyede 7–14 mermi). Web tablosuyla karşılaştıran sınamalar kapatır.</summary>
+        /// <summary>Oyunun atış hızı ve tepmesi kullanılır. Web tablosuyla karşılaştıran sınamalar kapatır.</summary>
         public static bool GercekHiz = true;
-        // iki mermi arası (sn). Sunucu her oyuncuya 8 vuruşluk pay verir ve payı kendi hızında doldurur (sunucu/mac.js atisHak): bu hızlarda dolu bir şarjörün vuruşları sayılır.
-        static readonly Dictionary<string, float> s_Hiz = new Dictionary<string, float> { ["M416"] = .086f, ["M16"] = .086f, ["AUG"] = .085f, ["AKM"] = .100f, ["Groza"] = .080f, ["M249"] = .078f, ["Uzi"] = .058f, ["UMP"] = .092f, ["M1911"] = .120f, ["R870"] = .85f };
-        /// <summary>Hızlanan silahın mermi başına tepmesi küçülür: saniyedeki tırmanış biraz artar, şarjör boyunca denetlenebilir kalır.</summary>
+        // İki mermi arası web tablosundakinin 1,2'de biridir (M416: 0,125 sn). Sunucu vuruş payını kendi hızının 1,15 katıyla doldurur (sunucu/mac.js atisHak): bu hızda dolu şarjörün her vuruşu sayılır.
+        // 0,086 sn (gerçek M416) denendi: kullanıcı çok hızlı buldu, sunucu da uzun serilerin bir bölümünü saymıyordu.
+        static readonly HashSet<string> s_Seri = new HashSet<string> { "M416", "M16", "AUG", "AKM", "Groza", "M249", "Uzi", "UMP", "M1911" };
+        const float HizOrani = 1.2f, Tirmanma = 1.25f, Savrulma = 1.35f, Itme = 1.2f;
+        /// <summary>Tırmanma dürbüne bakılırken aşağı çekilerek karşılanır; kabza, kompansatör ve dipçik üçte birinden çoğunu alır.</summary>
         static void HizKoy(SilahBilgi s)
         {
-            if (!s_Hiz.TryGetValue(s.id, out float a) || s.aralik <= 0f || a >= s.aralik) return;
-            float o = a / s.aralik, d = Mathf.Pow(o, .72f), y = Mathf.Pow(o, .60f), g = Mathf.Pow(o, .45f); s.aralik = a;
-            var t = s.tepme; t.dikey *= d; t.yatay *= y; t.surukle *= y; t.geri *= g; s.tepme = t;
+            if (!s_Seri.Contains(s.id) || s.aralik <= 0f) return; s.aralik /= HizOrani;
+            var t = s.tepme; t.dikey *= Tirmanma; t.yatay *= Savrulma; t.surukle *= Savrulma; t.geri *= Itme; s.tepme = t;
         }
 
         public static void Kur(string json)

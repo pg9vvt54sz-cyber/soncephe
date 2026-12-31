@@ -80,10 +80,18 @@ namespace SonCephe.Web.Arayuz
             if (TouchScreenKeyboard.visible) kl = TouchScreenKeyboard.area.height;
 #endif
             if (kl != klavye) { klavye = kl; KlavyeKaydir(); }
-            if (Screen.width == sonEn && Screen.height == sonBoy && g == sonGuvenli || Screen.width <= 0) return;
+            if (Screen.width == sonEn && Screen.height == sonBoy && g == sonGuvenli && Screen.orientation == sonYon || Screen.width <= 0) return; sonYon = Screen.orientation;
             sonEn = Screen.width; sonBoy = Screen.height; sonGuvenli = g; olcek = OlcekBul(sonEn, sonBoy, Screen.dpi);
             foreach (var y in Y.Values) y.c.scaleFactor = olcek; SurukleEsigi();
-            Yonetici.Boyut(sonEn / olcek, sonBoy / olcek, (sonBoy - g.yMax) / olcek, (sonEn - g.xMax) / olcek, g.yMin / olcek, g.xMin / olcek);
+            Yonetici.Boyut(sonEn / olcek, sonBoy / olcek, (sonBoy - g.yMax) / olcek, (sonEn - g.xMax) / olcek, g.yMin / olcek, g.xMin / olcek, SolCentik(g) / olcek);
+        }
+
+        ScreenOrientation sonYon;
+        /// <summary>Çentik sol kenardaysa derinliği (piksel). Kesikler bildirilmiyorsa yöne bakılır: LandscapeLeft'te telefonun üstü soldadır.</summary>
+        static float SolCentik(Rect g)
+        {
+            if (g.xMin <= 0f) return 0f; var k = Screen.cutouts; float d = 0f; bool var_ = false; if (k != null) foreach (var r in k) { if (r.width <= 0f || r.height <= 0f) continue; var_ = true; if (r.center.x < Screen.width * .25f) d = Mathf.Max(d, r.xMax); }
+            return var_ ? Mathf.Min(d, g.xMin) : Screen.orientation == ScreenOrientation.LandscapeRight ? 0f : g.xMin * .84f;
         }
 
         /// <summary>Parmak basarken bir iki nokta kayar: varsayılan 10 piksel yoğun ekranda dokunuşu kaydırma sayardı.</summary>

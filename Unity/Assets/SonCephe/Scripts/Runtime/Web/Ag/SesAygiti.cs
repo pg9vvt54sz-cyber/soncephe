@@ -19,13 +19,13 @@ namespace SonCephe.Web.Ag
         }
 
         readonly Dictionary<string, Calan> calanlar = new Dictionary<string, Calan>();
-        readonly float[] parca = new float[SesKodek.Parca];
+        readonly YankiHatti yanki = new YankiHatti(); readonly Seyreltici seyrelt = new Seyreltici();
         Action<float[]> alici;
         AudioClip mik;
         float[] ham;
-        int okunan, parcaN;
-        double kesir, toplam;
-        int toplamN;
+        int okunan;
+        // süzgeç ana iş parçacığını meşgul etmez: gelen örnekler arka planda temizlenir, sonraki karede gönderilir
+        readonly List<float> gelen = new List<float>(4096); readonly Queue<float[]> hazir = new Queue<float[]>(); Task isi; Action isle;
 
         public async Task<bool> IzinIste()
         {
@@ -55,15 +55,16 @@ namespace SonCephe.Web.Ag
             mik = Microphone.Start(null, true, 1, hz);
             if (mik == null) return false;
             alici = a;
-            okunan = parcaN = toplamN = 0;
-            kesir = toplam = 0;
+            okunan = 0;
+            seyrelt.Kur(mik.frequency); gelen.Clear(); hazir.Clear(); yanki.Basla(); HoparlorKaydi.Acik = true; if (isle == null) isle = () => yanki.Isle(p => hazir.Enqueue((float[])p.Clone()));
             enabled = true;
             return true;
         }
 
         public void MikrofonKapat()
         {
-            alici = null;
+            alici = null; HoparlorKaydi.Acik = false;
+            if (isi != null) { try { isi.Wait(500); } catch (AggregateException) { } isi = null; }
             if (mik == null) return;
             Microphone.End(null);
             Destroy(mik);
@@ -72,29 +73,25 @@ namespace SonCephe.Web.Ag
 
         void Awake() { enabled = false; }
 
-        // Yalnız mikrofon açıkken çalışır: aygıtın hızından 16 kHz'e ortalamayla indirir (web/ses.js sc-mik)
+        // Yalnız mikrofon açıkken çalışır: aygıtın hızından 16 kHz'e indirir, yankıyı siler
         void Update()
         {
             if (mik == null || alici == null) { enabled = false; return; }
             int yer = Microphone.GetPosition(null), boy = mik.samples;
             int n = (yer - okunan + boy) % boy;
+            if (isi == null || isi.IsCompleted)
+            {
+                if (isi != null && isi.IsFaulted) { Debug.LogException(isi.Exception); yanki.Basla(); }
+                while (hazir.Count > 0 && alici != null) alici(hazir.Dequeue());
+                if (alici == null) return; // gönderirken kapandı
+                for (int i = 0; i < gelen.Count; i++) yanki.Ekle(gelen[i]); isi = gelen.Count > 0 ? Task.Run(isle) : null; gelen.Clear();
+            }
             if (n == 0) return;
             if (ham == null || ham.Length != n * mik.channels) ham = new float[Mathf.Min(n, boy) * mik.channels];
             if (!mik.GetData(ham, okunan)) return;
             int kn = mik.channels;
-            double oran = mik.frequency / (double)SesKodek.Hz;
             okunan = yer;
-            for (int k = 0; k < n; k++)
-            {
-                toplam += ham[k * kn]; toplamN++; kesir++;
-                if (kesir < oran) continue;
-                kesir -= oran;
-                parca[parcaN++] = (float)(toplam / toplamN);
-                toplam = 0; toplamN = 0;
-                if (parcaN < SesKodek.Parca) continue;
-                parcaN = 0;
-                if (alici != null) alici(parca);
-            }
+            for (int k = 0; k < n; k++) if (seyrelt.Ver(ham[k * kn], out float v)) gelen.Add(v);
         }
 
         public void Cal(string gid, SesKuyrugu kuyruk)

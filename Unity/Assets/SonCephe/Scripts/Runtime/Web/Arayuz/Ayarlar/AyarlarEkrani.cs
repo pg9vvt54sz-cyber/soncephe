@@ -66,7 +66,7 @@ namespace SonCephe.Web.Arayuz
         static Dugum Pm(string s, Action a, string ad, float en = 32) => Dugum.Yaz(s, 18, Tip.O7, "#eef0f2").Tek().YOrta().Lh(28 / 18f).En(en).Boy(30).Kucul(0).Kose(6).Zemin(Tema.DugmeZemin).Kenar(1, Tema.Cizgi).Tikla(a).Ad(ad);
 
         // ---------------------------------------------------------------- Grafikler | Ses
-        static readonly (string k, string ad, string kutu, bool y)[] SES = { ("vol", "Ana Ses", "aVol", false), ("efVol", "Efektler", "aEf", false), ("sfxVol", "Silah", "aSilah", true), ("aracVol", "Araç", "aArac", true), ("adimVol", "Ayak ve Hareket", "aAdim", true), ("ambVol", "Çevre", "aCevre", true), ("uiVol", "Arayüz", "aUi", false), ("muzikVol", "Fon Müziği", "aMz", false), ("sesDuzey", "Sesli Konuşma", "aKs", false), ("mikDuzey", "Mikrofon", "", true) };
+        static readonly (string k, string ad, string kutu, bool y)[] SES = { ("vol", "Ana Ses", "aVol", false), ("efVol", "Efektler", "aEf", false), ("sfxVol", "Silah", "aSilah", true), ("aracVol", "Araç", "aArac", true), ("adimVol", "Ayak ve Hareket", "aAdim", true), ("uiVol", "Arayüz", "aUi", false), ("muzikVol", "Fon Müziği", "aMz", false), ("sesDuzey", "Sesli Konuşma", "aKs", false), ("mikDuzey", "Mikrofon", "", true) };
         static Dugum Sira() => Dugum.Satir().Bosluk(6).Dis(0, 0, 10, 0).Kucul(0);
         void Grafik(Dugum g)
         {

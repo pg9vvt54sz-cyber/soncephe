@@ -24,10 +24,13 @@ namespace SonCephe.Web.Savas
         /// <summary>Ekran yatması (rad) ve 3. şahıs kamerasının geri itilmesi (m).</summary>
         public double Roll { get; private set; }
         public double Geri { get; private set; }
+        /// <summary>Atışta görüntünün yukarı sekmesi (rad): sonraki mermiden önce söner, merminin gittiği yeri değiştirmez.</summary>
+        public double Sekme { get; private set; }
+        double _sv;
         /// <summary>Geri inecek dikey tepme (web player.kick).</summary>
         public double Kick;
 
-        public void Sifirla() { _bp = _by = _yk = _rv = Roll = Geri = 0; _n = 0; T = 9; _son = double.NaN; }
+        public void Sifirla() { _bp = _by = _yk = _rv = _sv = Roll = Geri = Sekme = 0; _n = 0; T = 9; _son = double.NaN; }
 
         /// <param name="ek">Kabza, kompansatör ve dipçik çarpanı.</param>
         public void Atis(in SilahTepme t, double ek, bool nisan, double zoom, int durus, bool arac)
@@ -39,7 +42,7 @@ namespace SonCephe.Web.Savas
             _bp += SilahDegeri.Tam(t.dikey) * dik * c * (.93 + Zar.Al() * .14);
             _by -= (SilahDegeri.Tam(t.yatay) * yan * (Math.Sin(n * .62 + _faz) * .75 + (Zar.Al() - .5) * .9) + SilahDegeri.Tam(t.surukle) * yan * .5) * c;
             _rv += (Zar.Al() < .5 ? -1 : 1) * Math.Min(.34, .13 * g) * (nisan ? .55 : 1);
-            Geri = Math.Min(.16, Geri + .035 * g); T = 0;
+            Geri = Math.Min(.16, Geri + .035 * g); T = 0; _sv += Math.Min(1.7, .62 * g) * (durus == 2 ? .6 : 1) / (nisan ? 1 + Math.Max(0, zoom - 1) * .4 : 1);
         }
 
         /// <summary>Her karede, bakış girdisinden sonra. basili: seri ateş sürüyor.</summary>
@@ -65,6 +68,12 @@ namespace SonCephe.Web.Savas
                 double n = Math.Min(4, Math.Ceiling(dt / .012)), d = dt / Math.Max(1, n);
                 for (int i = 0; i < n; i++) { _rv += (-Roll * 460 - _rv * 27) * d; Roll += _rv * d; }
                 if (Math.Abs(Roll) < 1e-5 && Math.Abs(_rv) < 1e-3) Roll = _rv = 0;
+            }
+            if (Sekme != 0 || _sv != 0)
+            {
+                double n = Math.Min(6, Math.Ceiling(dt / .008)), d = dt / Math.Max(1, n);
+                for (int i = 0; i < n; i++) { _sv += (-Sekme * 1450 - _sv * 58) * d; Sekme += _sv * d; }
+                if (Math.Abs(Sekme) < 1e-5 && Math.Abs(_sv) < 1e-3) Sekme = _sv = 0;
             }
             Geri *= Math.Exp(-dt * 14); if (Geri < .001) Geri = 0;
         }

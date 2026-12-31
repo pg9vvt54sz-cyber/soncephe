@@ -10,6 +10,8 @@ namespace SonCephe.Web.Savas
         public string id, tur, desen = ""; public int adet = 1; public Vector3 yer; public float yon;
         /// <summary>Eğitim masasındaki eşya: alınca bitmez, kendiliğinden toplanmaz. sandik: ait olduğu ölüm/yardım sandığı.</summary>
         public bool masa; public string sandik;
+        /// <summary>Maçta birinin yere attığı eşya: yeri zemine göre ölçülür.</summary>
+        public bool dustu;
         /// <summary>Alınması istenen yuva (yardım sandığında silah değiştirirken); -1 yok.</summary>
         public int yuva = -1;
         internal double gorIlk, doluMs, istekMs; internal int gorKare = -9; internal bool alindi, dolu, zorla; internal float uzak;

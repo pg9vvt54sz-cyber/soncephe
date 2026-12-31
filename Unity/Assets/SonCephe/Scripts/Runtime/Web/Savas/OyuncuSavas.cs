@@ -275,7 +275,7 @@ namespace SonCephe.Web.Savas
         {
             var b = H.baglam; var el = El; string tur = Durbun; b.elDurbunu = elDurbunu.Acik; b.optikAcik = optik.Nisanda && optik.K > .3; b.durbun = tur; b.yavasla = _yavas; bool deg = OptikMotoru.Degisken(tur, out _, out double en) && (tur == "x6" || tur == "x8"); b.buyutmeOran = optik.Nisanda && deg ? en / Math.Max(1, optik.BuyutmeSu(tur)) : 1; H.baglam = b;
             H.el = el == ElIsi.Silah ? ElHali.Silah : el == ElIsi.Bicak ? ElHali.Bicak : el == ElIsi.Bomba ? ElHali.Bomba : ElHali.Bos; var s = Silah; if (s != null) H.sinif = Sinif(s); H.iyilesiyor = iyi.Esya != null; H.bombaAtiyor = bomba.Hal != BombaHali.Yok; H.silahHazir = el == ElIsi.Silah && (atis.NisT > 0 || atis.AtisT > 0); H.enerji = iyi.Enerji; H.kilitli = S.donmus;
-            if (H.kamera != null) { H.kamera.tepme = tepme.Geri; H.kamera.tepmeYatis = tepme.Roll; H.kamera.buyutme = elDurbunu.Acik ? elDurbunu.Buyut : optik.Nisanda ? optik.BuyutmeSu(tur) : 1; H.kamera.atisBekleme = Math.Max(0, atis.AtisT); }
+            if (H.kamera != null) { H.kamera.tepme = tepme.Geri; H.kamera.tepmeYatis = tepme.Roll; H.kamera.tepmeSekme = tepme.Sekme; H.kamera.buyutme = elDurbunu.Acik ? elDurbunu.Buyut : optik.Nisanda ? optik.BuyutmeSu(tur) : 1; H.kamera.atisBekleme = Math.Max(0, atis.AtisT); }
         }
         public static SilahSinifi Sinif(SilahBilgi s) => s.fuze ? SilahSinifi.Fuze : s.Tabanca ? SilahSinifi.Tabanca : s.tur == "pompali" ? SilahSinifi.Pompali : s.tur == "agir" ? SilahSinifi.Agir : s.tur == "keskin" || s.keskin ? SilahSinifi.Keskin : s.tur == "smg" ? SilahSinifi.Smg : s.tur == "hafif" ? SilahSinifi.Hafif : SilahSinifi.Taarruz;
 

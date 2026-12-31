@@ -151,3 +151,19 @@ Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi o
 
 ## 31.12.2026: iOS #3 ve Android #3
 `son-cephe-ios` #3 ve `sc-android-apk` #3 başarılı (commit `625ec9cb`): Karayel düzeltmesi, zıplarken baş ve 11 silahın yeni sesi içinde; güncelleme listesi iki pakette de var (derleme günlüğünden). IPA 582.582.472 bayt, imzasız. GitHub'a taşındı (7 gün durur). Telefonda denenmedi.
+
+## 31.12.2026: dördüncü telefon listesi (yazıldı, pakette değil, telefonda denenmedi)
+| İstek | Yapılan | Yer |
+|---|---|---|
+| Mikrofon açılınca yankı | Hoparlöre giden karışım mikrofondan çıkarılır, kalanı bölge bölge kısılır. İlk açılışta yankı yolu öğrenilene kadar (en çok 5 sn) hoparlör konuşurken mikrofon susar. Benzetimde 40-42 dB; gerçek telefonda ölçülmedi. Yankıyı **konuşanın** telefonu siler: arkadaşlarda da yeni sürüm olmalı | `YankiSuzgeci.cs`, `SesAygiti.cs`, `SesSikistirici.cs`, `YankiTesti.cs` |
+| Arabada nişangâh | Camdan sarkıp nişan alınca silah yayadaki gibi göz önünde | `OyuncuSavas.Gorunum.cs` |
+| Lobi | Alt butonlar, BAŞLAT ve harita kutusu aşağıda; BAŞLAT ve profil sol kenarda (yalnız çentik kadar pay); mikrofon ve hoparlör yazışma satırının üstünde, en sağda, kutusuz simge; kendi bayrağı görünür; 3-4 kişide çıkış düğmesi kutunun köşesinde | `LobiEkrani.cs`, `Ekran.cs` (`CentikS`), `ArayuzCizici.cs` |
+| Maç ekranı | Öldürme iletileri en solda, sağlık çubuğu en altta | `SeritEkrani.cs`, `HudDugmeEkrani.cs` |
+| Çevre sesi | Kuş, rüzgâr, uzak ateş ve paraşüt rüzgârı kaldırıldı; ayarlardan "Çevre" satırı çıktı | `HaritaBaglari.cs`, `AyarlarEkrani.cs`, `MacMenusu.cs` |
+| Profil şeridi | Kısaldı, ada göre genişler, sağı söner | `ProfilEkrani.cs` |
+| Atış hızı | Web tablosunun 1,2 katı (M416: 0,086 → 0,125 sn); sunucu dolu şarjörün her vuruşunu sayar | `SilahVeri.cs` |
+| Geri tepme | Tırmanma ×1,25, yana savrulma ×1,35, her atışta görüntü ve silah seker. Mermi yine nişangâhın gösterdiği yere gider | `TepmeMotoru.cs`, `KameraKontrol.cs`, `GozSilahi.cs` |
+| Havada kalan kutu, vurulmayan bot | Asıl neden sunucuda: siperi olmayan haritalarda bayılan bot zemine uymuyordu (3,5 m'ye kadar toprağın içinde ya da 1 m havada). Telefonda da kutu dört köşesi basan yere konur, yaklaşınca yeniden ölçülür, yamaca yatar | `sunucu/bot.js`, `OlumSandigi.cs`, `YardimSandigi.cs`, `YerEsyalari.cs` |
+| UC ile RP seviyesi | Unity ekranı hazırdı; canlı dalda sunucu kısmı eksikti (`rp.js`, `rp_veri.js`: seviye başına 50 UC, 100'e kadar) | `sunucu/` |
+
+**Sunucu kısmı canlıda değil:** `bot.js` ve RP seviyesi `claude/oyun` dalına kullanıcı onayıyla gider, VPS komutuyla canlıya geçer. Sunucu benzetimi: düzeltmeden önce Karayel'de 36 kutudan 6'sı bozuk, sonra 89 kutuda 0.

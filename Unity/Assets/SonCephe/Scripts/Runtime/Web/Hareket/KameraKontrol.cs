@@ -12,7 +12,7 @@ namespace SonCephe.Web.Hareket
     {
         Camera _k; readonly KameraTakip _tk = new KameraTakip(); double _goz = double.NaN, _gec, _sT, _sA, _dep; float _fov = 60f; bool _gizli;
         /// <summary>Omuz kamerası sol omuzda · geri tepmenin kamerayı itişi (m) ve yatması (rad) · nişan büyütmesi (1: yok) · atış sonrası bekleme (sn).</summary>
-        public bool omuzSol; public double tepme, tepmeYatis, buyutme = 1, atisBekleme;
+        public bool omuzSol; public double tepme, tepmeYatis, tepmeSekme, buyutme = 1, atisBekleme;
         /// <summary>Karakterin gövdesi çizilmesin (birinci şahıs, dürbün ya da kamera gövdenin içinde).</summary>
         public event Action<bool> GovdeGizle; public bool GovdeGizli => _gizli;
         public double NisanGecis => _gec; /// <summary>Nişanın çıktığı yer ve yön: serbest bakışta da karakterin baktığı yer (mermi buradan hesaplanır).</summary>
@@ -57,6 +57,7 @@ namespace SonCephe.Web.Hareket
                 K.Kare(_tk.Kare(p, Y, dt, _gec, b.fpp, hava, M.parasut, M.egil, omuzSol, o.Kontrol.ayar.tppUz, tepme, atisBekleme, yz, M.havaDurus.dal), dt);
                 double ky = K.poz.y; if (suda) ky = Math.Min(ky, DalisMotoru.KameraUst(p)); yer = new Vector3(-(float)K.poz.x, (float)ky, (float)K.poz.z); don = Bakis(K.yaw, K.pitch); NisanYeri = new Vector3(-(float)K.asil.x, (float)K.asil.y, (float)K.asil.z); NisanYonu = bak * Vector3.forward;
             }
+            if (tepmeSekme != 0) don *= Quaternion.AngleAxis((float)(-tepmeSekme * Mathf.Rad2Deg), Vector3.right); if (!icinde && tepmeYatis != 0) don *= Quaternion.AngleAxis((float)(tepmeYatis * .6 * Mathf.Rad2Deg), Vector3.forward);
             double l = M.egilS; if (Math.Abs(l) >= .01)
             {   // eğilme: kamera yana kayar ve yatar, duvara girmez
                 Vector3 yn = bak * Vector3.right * Math.Sign(l); yn.y = 0f; yn.Normalize(); float oda = Physics.Raycast(yer, yn, out var v, 1.1f, o.Fizik.kameraMaske, QueryTriggerInteraction.Ignore) ? v.distance : 1.1f; Vector3 ek = yn * Mathf.Max(0f, Mathf.Min((float)(Math.Abs(l) * Gorus.EgilmeKay), oda - .2f)); yer += ek; NisanYeri += ek; don *= Quaternion.AngleAxis((float)(-l * Gorus.EgilmeYat * Mathf.Rad2Deg), Vector3.forward);

@@ -149,7 +149,7 @@ namespace SonCephe.Web.Savas
         internal void Kaldirildim() { if (yarali) { can = Mathf.Max(can, 30f); Kalktim(); } }
         /// <summary>Tırmanma ve zıplama doldurmayı ve iyileşmeyi keser.</summary>
         internal void IsBirak() { atis.DolumIptal(); IyilesmeKes("zıplama"); }
-        internal void Kapat() { tasiyici.Kapat(); goz.Kapat(); ses.Temizle(); if (H != null && H.kamera != null) { H.kamera.tepme = H.kamera.tepmeYatis = 0; H.kamera.buyutme = 1; } }
+        internal void Kapat() { tasiyici.Kapat(); goz.Kapat(); ses.Temizle(); if (H != null && H.kamera != null) { H.kamera.tepme = H.kamera.tepmeYatis = H.kamera.tepmeSekme = 0; H.kamera.buyutme = 1; } }
         void Yaralan() { yarali = true; kan = kan > 0 ? kan : 60; atis.DolumIptal(); if (iyi.Esya != null) IyilesmeKes("yaralandın"); iyi.Enerji = 0; K.NisanBirak(); KaldirmaBirak(); if (bomba.Hal != BombaHali.Yok) BombaBirak(false); if (Bicakta) { Bicakta = false; yakin.Birak(); } elDurbunu.Ayar(false, false); S.sandik.PencereKapat(); toplama.Sil(); G.durus = 2; _silahYaz = true; }
         void Kalktim() { yarali = false; kan = 0; G.durus = 0; _kaldirildim = true; S.Duyur("Kaldırıldın! Ayağa kalk", 2f); _silahYaz = true; }
         /// <summary>Çevrim dışı hasar (Eğitim'de can düşmez) ve düşme; çevrim içinde sunucuya bildirilir.</summary>

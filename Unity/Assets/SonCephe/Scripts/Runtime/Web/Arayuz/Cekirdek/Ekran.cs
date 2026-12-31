@@ -93,7 +93,8 @@ namespace SonCephe.Web.Arayuz
         public object Baglam;
         public float En { get; private set; } = 844; public float Boy { get; private set; } = 390;
         /// <summary>Güvenli alan boşlukları: üst, sağ, alt, sol (px).</summary>
-        public float GU, GR, GA, GS;
+        public float GU, GR, GA, GS; /// <summary>Sol kenardaki çentiğin derinliği; çentik sağdaysa ya da yoksa 0 (iPhone iki yana da aynı güvenli payı verir).</summary>
+        public float CentikS { get; private set; }
         /// <summary>Web'deki --u birimi.</summary>
         public float U => Math.Min(Boy / 461f, En / 1000f);
         /// <summary>Açılıştan beri geçen süre (sn).</summary>
@@ -107,10 +108,10 @@ namespace SonCephe.Web.Arayuz
 
         public ArayuzYonetici(ICizici c, IArayuzCihaz cihaz) { ciz = c; Cihaz = cihaz; }
 
-        public void Boyut(float en, float boy, float gu, float gr, float ga, float gs)
+        public void Boyut(float en, float boy, float gu, float gr, float ga, float gs, float centikS = 0)
         {
-            if (en == En && boy == Boy && gu == GU && gr == GR && ga == GA && gs == GS) return;
-            En = en; Boy = boy; GU = gu; GR = gr; GA = ga; GS = gs; foreach (var e in L) e.Yenile();
+            if (en == En && boy == Boy && gu == GU && gr == GR && ga == GA && gs == GS && centikS == CentikS) return;
+            En = en; Boy = boy; GU = gu; GR = gr; GA = ga; GS = gs; CentikS = centikS; foreach (var e in L) e.Yenile();
         }
 
         public T Ac<T>(T e) where T : Ekran

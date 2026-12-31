@@ -136,7 +136,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Zırh, can, kask ve yelek (#altBar).</summary>
         Dugum AltCubuk()
         {
-            if (!H.AltCubuk) return null; float x = (H.Y.En - H.Y.GS - H.Y.GR) / 2 + H.Y.GS - 103, y = H.Y.Boy - H.Y.GA - 21;
+            if (!H.AltCubuk) return null; float x = (H.Y.En - H.Y.GS - H.Y.GR) / 2 + H.Y.GS - 103, y = H.Y.Boy - 16; // ekranın en altı
             kask = Dugum.Yaz("0", 11, Tip.C6, "#fff").Tek().Lh(1).YGolge(YG).Mutlak(1, float.NaN, float.NaN, 15).En(24); yelek = Dugum.Yaz("0", 11, Tip.C6, "#fff").Tek().Lh(1).YGolge(YG).Mutlak(1, float.NaN, float.NaN, 15).En(24);
             return Kutu(x, y, 206, 13).Ekle(new Dugum().Mutlak(0, float.NaN, float.NaN, 0).En(136).Boy(2.5f).Zemin("rgba(0,0,0,.4)").Ekle(zirh = new Dugum().Mutlak(0, float.NaN, float.NaN, 0).En(136).Boy(2.5f).Zemin("#6db4ff")),
                 new Dugum().Mutlak(6.5f, float.NaN, float.NaN, 0).En(136).Boy(7).Zemin("rgba(0,0,0,.45)").Ekle(can = new Dugum().Mutlak(0, float.NaN, float.NaN, 0).En(136).Boy(7).Zemin(D.can < 30 ? "#e5483b" : "#eef0f2")),

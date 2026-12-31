@@ -34,15 +34,15 @@ namespace SonCephe.Web.Savas
         /// <summary>Animasyon, IK ve kameradan sonra.</summary>
         internal void Son(float dt)
         {
-            if (_silahYaz) SilahYaz(); bool fpp = H.baglam.fpp, vm = sag && !Havada && !Aracta && optik.SilahGorunur(fpp) && !elDurbunu.Acik && !Suda && (El != ElIsi.Silah || !Fuzede || !optik.Nisanda); bool gizle = H.kamera != null && H.kamera.GovdeGizli || govdeYok || Aracta && (aracKilitli || silahGizli); if (gizle != _gizle) { _gizle = gizle; tasiyici.Gizle(gizle); }
-            tasiyici.Kare(dt, DolumEvre, _shotGecen); var k = KareYonetici.Kamera; if (k == null) return; if (vm && fpp) BicakKamera(k.transform); var m = Mermi; bool silah = El == ElIsi.Silah; var an = H.animator; double hz = G.hiz; bool rahat = !Nisan && !atis.Dolduruyor && !(atis.NisT > 0) && !K.Ates;
+            if (_silahYaz) SilahYaz(); bool fpp = H.baglam.fpp, camda = Aracta && aracSilah && sarkma > .55f && El == ElIsi.Silah /* camdan sarkıp nişan alan yolcu: silahı yayadaki gibi gözünün önündedir */, vm = sag && !Havada && (!Aracta || camda) && optik.SilahGorunur(fpp) && !elDurbunu.Acik && !Suda && (El != ElIsi.Silah || !Fuzede || !optik.Nisanda); bool gizle = H.kamera != null && H.kamera.GovdeGizli || govdeYok || Aracta && (aracKilitli || silahGizli); if (gizle != _gizle) { _gizle = gizle; tasiyici.Gizle(gizle); }
+            tasiyici.Kare(dt, DolumEvre, _shotGecen); var k = KareYonetici.Kamera; if (k == null) return; if (vm && fpp) BicakKamera(k.transform); var m = Mermi; bool silah = El == ElIsi.Silah; var an = H.animator; double hz = Aracta ? 0 : G.hiz; bool rahat = !Nisan && !atis.Dolduruyor && !(atis.NisT > 0) && !K.Ates;
             var y = yakin.Su; var yu = yakin.Yumruk; string g = canta.Elde; var gg = new GozGirdi
             {
                 gorunur = vm, silah = g, desen = g != null ? DesenVeri.Silah(S.desenKodu, g) : "", durbun = g != null ? canta.AnaDurbun(g) : "kirmizi", namluEki = g != null ? canta.Ek(g, "namlu") ?? "" : "", yanVar = g != null && canta.YanVar(g), yanAcik = g != null && canta.Etkin == "yan",
                 kinda = Sirtta, bicakta = Bicakta, iyilesiyor = iyi.Esya != null, bicakTur = BicakTuru, bicakDesen = DesenVeri.BicakDeseni(S.desenKodu), su = y == Vurus.Sag ? "sag" : y == Vurus.Sol ? "sol" : y == Vurus.Agir ? "agir" : y == Vurus.Cek ? "cek" : y == Vurus.Bak ? "bak" : null, suT = (float)yakin.T,
                 yumruk = El == ElIsi.Yumruk, gard = (float)yakin.Gard, yumrukVar = yu != Vurus.Yok, bomba = bomba.Hal, sis = bomba.Sis, bombaCikti = bomba.Hal == BombaHali.At && bomba.T > BombaEli.CikisSn, bombaDesen = DesenVeri.Bomba(S.desenKodu, bomba.Sis),
                 nisan = (float)optik.K, dolum = silah ? DolumEvre : -1f, atisGecen = _shotGecen, incele = silah ? (float)_inc : -1f, bosDolum = atis.BosDolum, sarjorBos = silah && m != null && m.sarjor <= 0, tetik = atis.Tetik, demir = Durbun == "demir", hizliAl = _hizliAl > 0f,
-                kosu = rahat && hz > 3.4 ? 1f : 0f, depar = rahat && G.yerde && G.durus == 0 ? G.kosu && hz > 4 ? 1f : hz > 3.4 ? .42f : 0f : 0f, rahat = rahat, yerde = G.yerde, hareketli = hz > .3, hiz = (float)hz, vy = (float)G.vy, yan = hz > .1 ? (float)(H.Durum.sag / hz) : 0f, adim = an != null ? (float)an.adim.evre : -1f
+                kosu = rahat && hz > 3.4 ? 1f : 0f, depar = rahat && G.yerde && G.durus == 0 ? G.kosu && hz > 4 ? 1f : hz > 3.4 ? .42f : 0f : 0f, rahat = rahat, yerde = Aracta || G.yerde, hareketli = hz > .3, hiz = (float)hz, vy = Aracta ? 0f : (float)G.vy, yan = hz > .1 ? (float)(H.Durum.sag / hz) : 0f, adim = an != null && !Aracta ? (float)an.adim.evre : -1f
             };
             goz.Kare(gg, k, dt);
             DurumYaz();

@@ -64,7 +64,7 @@ namespace SonCephe.Web.Savas
             int.TryParse(id.Length > 1 ? id.Substring(1) : "0", out int no); Sandik d = null; foreach (var x in L) if (x.no == no) d = x; double son = Ganimet.YardimGel + Ganimet.YardimIn;
             if (d == null) L.Add(d = new Sandik { no = no, yer = yer, yon = -no * Mathf.Rad2Deg, t = son + 20 + gecen }); if (d.indi) return;
             d.t = Math.Max(d.t, son); d.indi = true; d.yer = new Vector3(yer.x, SavasDunyasi.Aktif.Zemin(yer.x, yer.z, yer.y + .3f), yer.z); d.yas = gecen; KutuKur(d);
-            if (d.g != null) { d.g.transform.SetPositionAndRotation(d.yer, Quaternion.Euler(0f, d.yon, 0f)); if (d.kutu != null) { var c = d.g.AddComponent<BoxCollider>(); c.center = new Vector3(0f, .41f, 0f); c.size = new Vector3(1.44f, 1.22f, 1.44f); } if (gecen > 3f) KubbeSil(d); }
+            if (d.g != null) { OlumSandiklari.Basan(d.yer.x, d.yer.z, d.yer.y, .72f * Buyutme, .72f * Buyutme, out var egim); d.g.transform.SetPositionAndRotation(d.yer, Quaternion.FromToRotation(Vector3.up, egim) * Quaternion.Euler(0f, d.yon, 0f)); /* yamaçta bir yanı havada kalmaz */ if (d.kutu != null) { var c = d.g.AddComponent<BoxCollider>(); c.center = new Vector3(0f, .41f, 0f); c.size = new Vector3(1.44f, 1.22f, 1.44f); } if (gecen > 3f) KubbeSil(d); }
             var l = new List<(string, int)>(); foreach (var (t, n) in icerik) l.Add((OlumSandiklari.Gecer(t) ? t : null, n)); d.icerik = _sandik.Ekle(id, d.yer, "Yardım sandığı", l, "", true);
             if (gecen < DUMAN_SN && !d.Bos) { d.duman = true; SesCalar.Cal("sis_bomba", d.yer, .8f, .8f, 80f, 6f); } if (gecen < 5f && Duyuru != null) Duyuru("Yardım sandığı indi · haritadaki kırmızı işarete git", 3f);
         }

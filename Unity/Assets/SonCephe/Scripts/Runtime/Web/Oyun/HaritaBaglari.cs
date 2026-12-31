@@ -19,17 +19,16 @@ namespace SonCephe.Web.Oyun
     public sealed class HaritaBaglari
     {
         readonly HaritaDunyasi H; readonly SavasYonetici S; readonly YerelOyuncu Y; readonly AracYonetici A; readonly Mac M; readonly OyunDurumu D; readonly HaritaCarpismaKoprusu K;
-        readonly Vector3[] _ben = new Vector3[1]; int _secili = -1; float _secT, _basT = -1f, _camT, _ortT; bool _benim, _bitti, _boguk; readonly List<int> _yol = new List<int>(16), _gidecek = new List<int>(6); readonly Dictionary<int, Vector3> _once = new Dictionary<int, Vector3>(); Vector3 _suYer, _onceYer; float _suYol, _suT; bool _suSag;
+        readonly Vector3[] _ben = new Vector3[1]; int _secili = -1; float _secT, _basT = -1f, _camT; bool _benim, _bitti; readonly List<int> _yol = new List<int>(16), _gidecek = new List<int>(6); readonly Dictionary<int, Vector3> _once = new Dictionary<int, Vector3>(); Vector3 _suYer, _onceYer; float _suYol, _suT; bool _suSag;
         /// <summary>Kapı düğmesi araç düğmesinin yerini almasın: araç yakındaysa kapı gösterilmez (web KAPI.dugme).</summary>
         public Func<bool> AracYakin; /// <summary>Maçın ışık saati (sn): bekleme alanında 0.</summary>
         public Func<double> Saat;
-        SesDongu _ruzgar, _gunduz, _savasSesi, _parasut, _atesSesi; float[] _ates;
 
         public HaritaBaglari(HaritaDunyasi h, HaritaCarpismaKoprusu k, SavasYonetici s, YerelOyuncu y, AracYonetici a, Mac m, OyunDurumu d)
         {
             H = h; K = k; S = s; Y = y; A = a; M = m; D = d; _suYer = _onceYer = y.Yer; S.Zemin = Zemin; S.EylemTopla += KapiDugmesi; S.mermi.DunyaVuruldu += DunyaVuruldu; S.mermi.Gecti += MermiGecti; S.bomba.Bitti += YerelBomba; S.fuze.CevrimdisiPatladi += YerelFuze; y.hareket.Ses += SesYaz; y.hareket.Ayak += Ayak; y.hareket.Ileti += Ileti; SesCalar.Icerde = Icerde;
             if (H.Kapilar != null) { H.Kapilar.Cevrimici = m != null; H.Kapilar.Istendi += KapiIstendi; H.Kapilar.Dondu += KapiDondu; } if (H.Camlar != null) { H.Camlar.Kirildi += CamKirildi; H.Camlar.Ses += CamSesi; }
-            if (H.Bilgi.Anahtar == "canakkale") _ = AtesOku(); if (M == null) return; M.TelEzildi += TelEzildi; M.KapiDegisti += KapiDegisti; M.KapilarSifirlandi += KapilarSifirlandi; M.CamKirildi += CamAgdan; M.CamlarSifirlandi += CamlarSifirlandi; M.GeriDonuldu += Yaz; M.Patladi += Patladi; M.FuzePatladi += Patladi; if (M.Baslangic != null) Yaz(M.Baslangic);
+            if (M == null) return; M.TelEzildi += TelEzildi; M.KapiDegisti += KapiDegisti; M.KapilarSifirlandi += KapilarSifirlandi; M.CamKirildi += CamAgdan; M.CamlarSifirlandi += CamlarSifirlandi; M.GeriDonuldu += Yaz; M.Patladi += Patladi; M.FuzePatladi += Patladi; if (M.Baslangic != null) Yaz(M.Baslangic);
         }
 
         void Yaz(MacBaslangic b) { if (H.Kapilar != null && b.Kapilar != null) H.Kapilar.HepsiniYaz(b.Kapilar.Veri); if (H.Camlar != null && b.Camlar != null) H.Camlar.AgKirik(b.Camlar.Veri, true); if (b.Savas != null) Tel(b.Savas.EzilenTeller, true); }
@@ -101,7 +100,7 @@ namespace SonCephe.Web.Oyun
             if (H.Bolge != null) { var b = D.bolge; if (b.var && p.z < HaritaCarpismaKoprusu.BekZ) H.Bolge.Goster(new Vector3(b.merkez.x, 0f, b.merkez.y), b.yaricap); else H.Bolge.Gizle(); }
             if (H.Kapilar != null && Uygun && Y.hareket.Govde.durus == 0 && MacAyarlari.Acik("otoKapi")) { var hz = (p - _onceYer) / Mathf.Max(dt, .001f); if (Y.hareket.Govde.hiz > 2.7 && hz.sqrMagnitude < 400f) { _benim = true; H.Kapilar.OtoAc(p, hz); _benim = false; } } _onceYer = p;
             if (H.Camlar != null && H.Camlar.Sayi > 0) { CamGecis(p, aracta, sag); if (_yol.Count > 0 && (_camT -= dt) <= 0f) { _camT = .06f; int n = Mathf.Min(6, _yol.Count); _gidecek.Clear(); for (int i = 0; i < n; i++) _gidecek.Add(_yol[i]); _yol.RemoveRange(0, n); M.CamKir(_gidecek); } }
-            if (H.Bilgi.Buyuk && H.Akis != null) SuIzi(p, dt); if ((_ortT -= dt) <= 0f) { _ortT = .25f; Ortam(p); }
+            if (H.Bilgi.Buyuk && H.Akis != null) SuIzi(p, dt);
         }
         void CamGecis(Vector3 p, bool aracta, bool sag)
         {
@@ -113,31 +112,11 @@ namespace SonCephe.Web.Oyun
             float m = new Vector2(p.x - _suYer.x, p.z - _suYer.z).magnitude; _suYer = p; _suT -= dt; if (p.y > .1f || p.y < -2.1f || p.z > HaritaCarpismaKoprusu.BekZ || !H.Suda(p) || m > 3f || Y.hareket.baglam.aracta) return; bool yuz = Y.hareket.Govde.suda; _suYol += m;
             if (_suYol > (yuz ? .85f : 1.05f)) { _suYol = 0; _suT = 1.1f; var i = Ileri; float k = (_suSag = !_suSag) ? .28f : -.28f; H.Akis.SuIzi(p + new Vector3(-i.z, 0, i.x) * k + i * (yuz ? .5f : .1f), yuz ? 1f : .8f); if (!yuz) SesCalar.Cal("su_kulac", .16f, UnityEngine.Random.Range(1.15f, 1.4f)); } else if (_suT <= 0f && p.y < -.3f) { _suT = 1.3f; H.Akis.SuIzi(p, .45f); }
         }
-        // game.js ortamSes; Çanakkale'de sürekli ortam sesi yoktur, oyunda gece olmadığı için gece sesi de çalmaz
-        void Ortam(Vector3 p)
-        {
-            bool hv = D.atlayis.ucakta || D.atlayis.dususte || D.atlayis.parasutte, bek = M != null && M.Faz == "bekle", ic = Icerde(p); if (H.Bilgi.Anahtar != "canakkale")
-            {
-                Calsin(ref _ruzgar, "ruzgar", hv ? .3f : Y.hareket.baglam.aracta ? 0f : ic ? .06f : .14f, 1f); Calsin(ref _gunduz, "gunduz_ortam", hv ? 0f : .24f * (ic ? .4f : 1f), 1f); Calsin(ref _savasSesi, "uzak_savas", hv || bek ? 0f : .12f, 1f);
-                if (ic != _boguk) { _boguk = ic; if (_ruzgar != null) _ruzgar.Boguk(ic); if (_gunduz != null) _gunduz.Boguk(ic); if (_savasSesi != null) _savasSesi.Boguk(ic); }
-            }
-            bool par = D.atlayis.parasutte, dus = D.atlayis.dususte; Calsin(ref _parasut, "parasut_ruzgar", par ? .4f : dus ? .7f : 0f, par ? .9f : 1.15f); AtesSesi(p, bek || p.z > HaritaCarpismaKoprusu.BekZ);
-        }
-        // yanan yıkıntıların yerleri [x, y, z, büyüklük] (web)
-        async Task AtesOku()
-        {
-            const string y = "Veri/harita_canakkale_yangin"; try { var t = await Icerik.Al<TextAsset>(y); if (t == null) return; if (!_bitti) _ates = new HaritaPaketi(t.bytes).F4("ates"); Icerik.Birak<TextAsset>(y); } catch (Exception e) { Debug.LogException(e); }
-        }
-        void AtesSesi(Vector3 p, bool bek)
-        {
-            if (_ates == null) return; int en = -1; float m = 34f * 34f; if (!bek) for (int i = 0; i + 3 < _ates.Length; i += 4) { float a = -_ates[i] - p.x, b = _ates[i + 2] - p.z, d = a * a + b * b; if (d < m) { m = d; en = i; } }
-            if (en < 0) { if (_atesSesi != null) _atesSesi.Ayarla(0f); return; } var yer = new Vector3(-_ates[en], _ates[en + 1] + 1f, _ates[en + 2]); if (_atesSesi == null || !_atesSesi.Caliyor) { _atesSesi = SesCalar.Dongu("ates_yanma", 0f, true, 5f, SesGrubu.Ortam); if (_atesSesi == null) return; } _atesSesi.Ayarla(yer, .7f);
-        }
-        static void Calsin(ref SesDongu d, string ad, float v, float hiz) { if (d == null || !d.Caliyor) { if (v <= .005f) return; d = SesCalar.Dongu(ad, 0f, false, 5f, SesGrubu.Ortam); if (d == null) return; } d.Ayarla(v, hiz); }
+        // Çevre sesi yoktur (kuş, rüzgâr, uzak savaş, yangın, atlayış rüzgârı): kullanıcı 31.12.2026'da hepsini kaldırttı.
 
         public void Kapat()
         {
-            if (_bitti) return; _bitti = true; if (SesCalar.Icerde == (Func<Vector3, bool>)Icerde) SesCalar.Icerde = null; if (_ruzgar != null) _ruzgar.Dur(); if (_gunduz != null) _gunduz.Dur(); if (_savasSesi != null) _savasSesi.Dur(); if (_parasut != null) _parasut.Dur(); if (_atesSesi != null) _atesSesi.Dur();
+            if (_bitti) return; _bitti = true; if (SesCalar.Icerde == (Func<Vector3, bool>)Icerde) SesCalar.Icerde = null;
             S.EylemTopla -= KapiDugmesi; S.mermi.DunyaVuruldu -= DunyaVuruldu; S.mermi.Gecti -= MermiGecti; S.bomba.Bitti -= YerelBomba; S.fuze.CevrimdisiPatladi -= YerelFuze; if (Y.hareket != null) { Y.hareket.Ses -= SesYaz; Y.hareket.Ayak -= Ayak; Y.hareket.Ileti -= Ileti; }
             if (H != null) { if (H.Kapilar != null) { H.Kapilar.Istendi -= KapiIstendi; H.Kapilar.Dondu -= KapiDondu; } if (H.Camlar != null) { H.Camlar.Kirildi -= CamKirildi; H.Camlar.Ses -= CamSesi; } }
             if (M == null) return; M.TelEzildi -= TelEzildi; M.KapiDegisti -= KapiDegisti; M.KapilarSifirlandi -= KapilarSifirlandi; M.CamKirildi -= CamAgdan; M.CamlarSifirlandi -= CamlarSifirlandi; M.GeriDonuldu -= Yaz; M.Patladi -= Patladi; M.FuzePatladi -= Patladi;

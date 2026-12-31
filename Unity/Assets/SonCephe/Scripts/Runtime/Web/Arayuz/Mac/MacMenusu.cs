@@ -65,7 +65,7 @@ namespace SonCephe.Web.Arayuz
         }
 
         // ---------------------------------------------------------------- Grafikler ve Ses
-        static readonly (string k, string ad, string kutu, bool yuzde)[] Sesler = { ("vol", "Ana Ses", "aVol", false), ("efVol", "Efektler", "aEf", false), ("sfxVol", "Silah", "aSilah", true), ("aracVol", "Araç", "aArac", true), ("adimVol", "Ayak ve Hareket", "aAdim", true), ("ambVol", "Çevre", "aCevre", true), ("uiVol", "Arayüz", "aUi", false), ("muzikVol", "Fon Müziği", "aMz", false), ("sesDuzey", "Sesli Konuşma", "aKs", false), ("mikDuzey", "Mikrofon", "", true) };
+        static readonly (string k, string ad, string kutu, bool yuzde)[] Sesler = { ("vol", "Ana Ses", "aVol", false), ("efVol", "Efektler", "aEf", false), ("sfxVol", "Silah", "aSilah", true), ("aracVol", "Araç", "aArac", true), ("adimVol", "Ayak ve Hareket", "aAdim", true), ("uiVol", "Arayüz", "aUi", false), ("muzikVol", "Fon Müziği", "aMz", false), ("sesDuzey", "Sesli Konuşma", "aKs", false), ("mikDuzey", "Mikrofon", "", true) };
         static string Yuzde1(float v) => "%" + (v * 100).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
         void Grafik(Dugum g)
         {

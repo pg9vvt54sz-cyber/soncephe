@@ -49,11 +49,13 @@ namespace SonCephe.Web.Arayuz
         {
             if (s_Ayar) return; s_Ayar = true; MacAyarlari.Bagla(ArayuzCizici.Al()); if (MacAyarlari.Grafik == null) MacAyarlari.Grafik = new GrafikAyarBagi(); MacAyarlari.Degisti += AyarDegisti; SesleriYaz();
         }
+        /// <summary>Kapı ve köpek sesi. Ayarda "Çevre" satırı yoktur: çevre sesleri kaldırıldı.</summary>
+        const float OrtamDuzeyi = .8f;
         static void SesleriYaz()
         {
             // web/sesler.js duzey: grup düzeyi, efekt grubu ve ana ses çarpılır; kutusu kapalı olan 0'dır
             SesCalar.Genel(MacAyarlari.Ses("vol", "aVol"), MacAyarlari.Ses("efVol", "aEf"), false); SesCalar.Duzey(SesGrubu.Silah, MacAyarlari.Ses("sfxVol", "aSilah")); SesCalar.Duzey(SesGrubu.Adim, MacAyarlari.Ses("adimVol", "aAdim")); SesCalar.Duzey(SesGrubu.Arac, MacAyarlari.Ses("aracVol", "aArac"));
-            SesCalar.Duzey(SesGrubu.Ortam, MacAyarlari.Ses("ambVol", "aCevre")); SesCalar.Duzey(SesGrubu.Arayuz, MacAyarlari.Ses("uiVol", "aUi")); SesCalar.Duzey(SesGrubu.Muzik, MacAyarlari.Ses("muzikVol", "aMz"));
+            SesCalar.Duzey(SesGrubu.Ortam, OrtamDuzeyi); SesCalar.Duzey(SesGrubu.Arayuz, MacAyarlari.Ses("uiVol", "aUi")); SesCalar.Duzey(SesGrubu.Muzik, MacAyarlari.Ses("muzikVol", "aMz"));
         }
         static void AyarDegisti(string ad)
         {

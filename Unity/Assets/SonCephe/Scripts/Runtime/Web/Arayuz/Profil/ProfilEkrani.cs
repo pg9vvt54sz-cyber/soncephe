@@ -119,10 +119,25 @@ namespace SonCephe.Web.Arayuz
             if (baska == null || baska.Karakter != null) { float kb = 640 * u; K.Ekle(Dugum.Res("Arayuz/Esya/kar_" + (EsyaKatalogu.Bul("c:" + (baska != null ? baska.Karakter : P.Karakter))?.Bolum ?? "asker"), Sigdir.Icer).En(kb * .6f).Boy(kb).Mutlak((GarajDuzen.KarY - y0) * u - kb, float.NaN, float.NaN, (G.KarakterX - G.X) * u - kb * .3f)); }
             for (int i = 0; i < R.Count && i < 4; i++) { var s = GarajDuzen.Silahlar[i]; float w = s.En * G.SilahKat * u; K.Ekle(RafResim(R[i]).En(w).Boy(w * .42f).Mutlak((s.Y - y0) * u - w * .21f, float.NaN, float.NaN, (G.SilahX(i) - G.X) * u - w / 2).Don(s.Yon > 0 ? -s.Egim : s.Egim)); }
         }
+        // süs resmi (2:1) kutuyu doldurur, soldan hafif karartılır; son üçte biri saydamlaşır
+        static void SusCiz(Dugum d, SekilAgi A, float px)
+        {
+            float w = d.w, h = d.h; if (w <= 0 || h <= 0) return; float dv = Math.Min(1, h / w * 2), du = Math.Min(1, w / h / 2), v0 = (1 - dv) * .42f, u0 = (1 - du) * .5f; int n = A.nokta.Count; const int N = 12;
+            for (int i = 0; i <= N; i++)
+            {
+                float t = i / (float)N, k = .62f + .3f * Math.Min(1, t / .6f), a = t < .62f ? 1 : 1 - (t - .62f) / .38f; if (i == 0) a = 0; var c = new Renk((int)(255 * k), (int)(248 * k), (int)(255 * k)).Alfa(a); float x = i == 0 ? 0 : t * w;
+                if (i == 1) { var s = c; int q = A.nokta.Count; A.N(px, 0, s, u0, v0); A.N(px, h, s, u0, v0 + dv); A.U(q - 2, q, q + 1); A.U(q - 2, q + 1, q - 1); }
+                int b = A.nokta.Count; A.N(x, 0, c, u0 + du * t, v0); A.N(x, h, c, u0 + du * t, v0 + dv); if (i > 0) { A.U(b - 2, b, b + 1); A.U(b - 2, b + 1, b - 1); }
+            }
+        }
         void Kimlik(Dugum K)
         {
             float x0 = Y.GS; string ark = ArkaGor, un = UnvanGor; string ulke = baska != null ? baska.Ulke : A.Hesap.Bilgi.Ulke; Action ac = baska != null ? () => O.KartAc(baska.Gid) : (Action)(() => Ac("duzen"));
-            if (ark.Length > 0) K.Ekle(Dugum.Res("Arayuz/Rp/ar_" + ark, Sigdir.Kapla).ResimYer(.5f, .42f).En(x0 + 720 * u).Boy(176 * u).Mutlak(0, float.NaN, float.NaN, 0), new Dugum().En(x0 + 720 * u).Boy(176 * u).Mutlak(0, float.NaN, float.NaN, 0).Zemin("linear-gradient(90deg,rgba(38,8,38,.50),rgba(38,8,38,.16) 60%,transparent)"));
+            if (ark.Length > 0)
+            {   // süs yalnız çerçeveyi, adı ve numarayı kaplar; sağı solarak biter
+                float ay = Math.Max(15, 38 * u), sy = Math.Max(12, 29 * u), iy = Math.Max(11.5f, 27 * u), ad = YaziOlcu.En(Ad, Tip.C7, ay) + YaziOlcu.En("Sv. " + Sv, Tip.C7, sy) + 80 * u, no = YaziOlcu.En("ID " + Gid + "Çevrim dışı", Tip.C6, iy) + 24 * u, sus = Math.Min(134 * u + Math.Max(ad, no) + 60 * u, 640 * u);
+                K.Ekle(new Dugum().En(sus).Boy(112 * u).Mutlak(11 * u, float.NaN, float.NaN, x0 + 16 * u).Cizim(SusCiz, "Arayuz/Rp/ar_" + ark));
+            }
             else K.Ekle(new Dugum().En(x0 + 560 * u).Boy(190 * u).Mutlak(0, float.NaN, float.NaN, 0).Zemin("radial-gradient(100% 100% at 0 0,rgba(6,8,12,.62),rgba(6,8,12,.28) 55%,transparent 78%)"));
             K.Ekle(new Dugum().En(102 * u).Boy(106 * u).Mutlak(14 * u, float.NaN, float.NaN, x0 + 22 * u).Ekle(Dugum.Sim("pf_cerceve", 106 * u).Mutlak(0, float.NaN, float.NaN, 0), Dugum.Satir(Oge.Rozet(Kd, 66 * u)).Ortala().Yer(new Olcu(0, 18), new Olcu(0, 16), new Olcu(0, 17), new Olcu(0, 16))).Tikla(ac).Ad("rozet"));
             float ab = Math.Max(15, 38 * u); var by = Oge.Bayrak(ulke, Math.Max(11, 25 * u)); if (by != null && baska == null) by.Tikla(() => Ac("bayrak")).Ad("bayrak");

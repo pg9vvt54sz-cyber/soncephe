@@ -14,7 +14,7 @@ namespace SonCephe.Web.Savas
         public string id = "", ad = "", desen = ""; public Vector3 yer; public float yon; public readonly List<YerdekiEsya> esya = new List<YerdekiEsya>();
         /// <summary>Yardım sandığının modeli YardimSandigi'ndadır; burada yalnız içindekiler durur.</summary>
         public bool bos, yardim;
-        internal double t0; internal float isik = 1f, uzak; internal bool istendi; internal GameObject uzakModel; internal KutuGorunum yakinModel;
+        internal double t0; internal float isik = 1f, uzak, olcum = 1e9f; internal Quaternion don = Quaternion.identity; internal bool istendi; internal GameObject uzakModel; internal KutuGorunum yakinModel;
     }
 
     /// <summary>
@@ -86,10 +86,28 @@ namespace SonCephe.Web.Savas
             for (int i = 0; i < L.Count; i++) if (L[i].id == id) return null;
             var s = new OlumSandigi { id = id, ad = ad, yer = yer, desen = desen ?? "", yardim = yardim, t0 = _t, yon = -Mathf.Repeat(-yer.x * 7.3f + yer.z * 3.1f, 6.28f) * Mathf.Rad2Deg };
             for (int i = 0; i < icerik.Count; i++) { var (tur, adet) = icerik[i]; string e = id + "_" + i; if (string.IsNullOrEmpty(tur) || _alinan.Contains(e)) continue; s.esya.Add(new YerdekiEsya { id = e, tur = SavasCantasi.YerelAd(tur), adet = adet, yer = yer, sandik = id }); }
-            L.Add(s); if (yardim) { s.isik = 0f; } else UzakModel(s); if (s.esya.Count == 0) Bosalt(s); return s;
+            L.Add(s); if (yardim) { s.isik = 0f; } else { Oturt(s); UzakModel(s); } if (s.esya.Count == 0) Bosalt(s); return s;
         }
         /// <summary>Sahibinin öldüğü yere göre sandığın yeri: yanına, zemine (web/mac.js sandik: x+0,7 z+0,3).</summary>
-        public static Vector3 SahibindenYer(Vector3 y) { float x = y.x - .7f, z = y.z + .3f, h = SavasDunyasi.Aktif.Zemin(x, z, y.y); return new Vector3(x, h, z); }
+        public static Vector3 SahibindenYer(Vector3 y)
+        {
+            // çatı, balkon ve duvar kenarında kutunun yarısı boşlukta kalmasın: dört köşesi de basan ilk yer
+            var en = Vector3.zero; int enN = -1; for (int i = 0; i < Yan.Length; i++) { float x = y.x + Yan[i].x, z = y.z + Yan[i].y, h = SavasDunyasi.Aktif.Zemin(x, z, y.y); int n = Basan(x, z, h, .42f, .26f, out _); if (n == 4) return new Vector3(x, h, z); if (n > enN) { enN = n; en = new Vector3(x, h, z); } }
+            return en;
+        }
+        static readonly Vector2[] Yan = { new Vector2(-.7f, .3f), new Vector2(0f, 0f), new Vector2(.7f, -.3f), new Vector2(.3f, .7f), new Vector2(-.3f, -.7f), new Vector2(-1.2f, 0f), new Vector2(1.2f, 0f), new Vector2(0f, 1.2f), new Vector2(0f, -1.2f) };
+        /// <summary>Kutunun köşelerinden kaçı zemine basıyor ve zeminin eğimi. en, boy: yarım ölçü (m).</summary>
+        internal static int Basan(float x, float z, float y, float en, float boy, out Vector3 normal)
+        {
+            float a = SavasDunyasi.Aktif.Zemin(x - en, z, y), b = SavasDunyasi.Aktif.Zemin(x + en, z, y), c = SavasDunyasi.Aktif.Zemin(x, z - boy, y), e = SavasDunyasi.Aktif.Zemin(x, z + boy, y), p = en * .75f, q = boy * .75f; int n = 0; if (Mathf.Abs(a - y) < p) n++; if (Mathf.Abs(b - y) < p) n++; if (Mathf.Abs(c - y) < q) n++; if (Mathf.Abs(e - y) < q) n++;
+            normal = n == 4 ? new Vector3((a - b) / (2f * en), 1f, (c - e) / (2f * boy)).normalized : Vector3.up; return n;
+        }
+        /// <summary>Kutuyu zemine oturtur ve yamaca yatırır. Uzaktayken konan kutu, yanına gelinirken yeniden ölçülür: havada ya da toprağın içinde kalmaz.</summary>
+        void Oturt(OlumSandigi s)
+        {
+            float h = SavasDunyasi.Aktif.Zemin(s.yer.x, s.yer.z, s.yer.y); if (h > s.yer.y - 200f) s.yer.y = h; Basan(s.yer.x, s.yer.z, s.yer.y, .42f, .26f, out var n); s.don = Quaternion.FromToRotation(Vector3.up, n) * Quaternion.Euler(0f, s.yon, 0f);
+            if (s.uzakModel != null) s.uzakModel.transform.SetPositionAndRotation(s.yer, s.don); if (s.yakinModel != null) s.yakinModel.transform.SetPositionAndRotation(s.yer, s.don);
+        }
 
         /// <summary>Oyunda karşılığı olan eşya türü mü (web/game.js esyaGecer).</summary>
         public static bool Gecer(string k) => k == "fuze" || (SavasCantasi.SilahMi(k) || SavasCantasi.MermiMi(k) ? SilahVeri.Bul(k.Substring(2)) != null : Esya.EsyaVeri.Yer(k) != null);
@@ -106,7 +124,7 @@ namespace SonCephe.Web.Savas
 
         void UzakModel(OlumSandigi s)
         {
-            if (_uzakM == null) return; var g = new GameObject("Sandik " + s.id); g.transform.SetParent(_kok, false); g.transform.SetPositionAndRotation(s.yer, Quaternion.Euler(0f, s.yon, 0f)); g.AddComponent<MeshFilter>().sharedMesh = s.desen.Length > 0 ? _sade : _renkli; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = _uzakM; s.uzakModel = g;
+            if (_uzakM == null) return; var g = new GameObject("Sandik " + s.id); g.transform.SetParent(_kok, false); g.transform.SetPositionAndRotation(s.yer, s.don); g.AddComponent<MeshFilter>().sharedMesh = s.desen.Length > 0 ? _sade : _renkli; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = _uzakM; s.uzakModel = g;
             if (s.desen.Length > 0) { Renkler(s.desen, out var a, out var b, out _); _mpb.Clear(); _mpb.SetColor(Renk, Color.Lerp(b, a, .45f)); r.SetPropertyBlock(_mpb); }
         }
         void Renkler(string desen, out Color a, out Color b, out float tur)
@@ -146,6 +164,7 @@ namespace SonCephe.Web.Savas
             for (int i = 0; i < L.Count; i++)
             {
                 var s = L[i]; float d = Yatay(s, oyuncu); s.uzak = d; if (s.yardim) continue; bool g = d < (s.bos ? 60f : 260f), yakin = s.yakinModel != null && d < 38f;
+                if (d < 90f && d < s.olcum * .5f) { s.olcum = d; Oturt(s); }
                 if (d < 34f && !s.istendi) { s.istendi = true; YakinKur(s); }
                 if (s.uzakModel != null && s.uzakModel.activeSelf != (g && !yakin)) s.uzakModel.SetActive(g && !yakin); if (s.yakinModel != null && s.yakinModel.gameObject.activeSelf != yakin) s.yakinModel.gameObject.SetActive(yakin);
                 if (s.isik <= 0f) continue; s.isik = Mathf.Clamp01((float)(ISIK_SN - _t + s.t0) / 1.2f); if (s.isik <= 0f || !g || n >= ISIK || _isik == null) continue;
@@ -156,7 +175,7 @@ namespace SonCephe.Web.Savas
             if (_acik == null) return; if (!uygun) { PencereKapat(); return; } if ((_bak -= dt) > 0f) return; _bak = .3f; bool uz = true; for (int i = 0; i < _ac.Count; i++) if (_ac[i].uzak <= PencereUzak) { uz = false; break; }
             if (uz) { PencereKapat(); return; } if (_acik.uzak > PencereUzak && _ac.Count > 1) _acik = _ac[1]; Pencere(false);
         }
-        async void YakinKur(OlumSandigi s) { var k = await KutuGorunum.Olustur(s.desen, _kok); if (k == null) return; if (_kapandi || !L.Contains(s)) { UnityEngine.Object.Destroy(k.gameObject); return; } k.transform.SetPositionAndRotation(s.yer, Quaternion.Euler(0f, s.yon, 0f)); s.yakinModel = k; if (s.bos) k.Bosalt(); }
+        async void YakinKur(OlumSandigi s) { var k = await KutuGorunum.Olustur(s.desen, _kok); if (k == null) return; if (_kapandi || !L.Contains(s)) { UnityEngine.Object.Destroy(k.gameObject); return; } k.transform.SetPositionAndRotation(s.yer, s.don); s.yakinModel = k; if (s.bos) k.Bosalt(); }
 
         public void Temizle() { foreach (var s in L) { if (s.uzakModel != null) UnityEngine.Object.Destroy(s.uzakModel); if (s.yakinModel != null) UnityEngine.Object.Destroy(s.yakinModel.gameObject); } L.Clear(); _alinan.Clear(); PencereKapat(); if (_isik != null) _isik.Acik = false; _isikli = false; }
         /// <summary>Maça dönüşte: önceden alınmış eşyalar.</summary>

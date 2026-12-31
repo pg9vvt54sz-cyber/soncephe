@@ -28,16 +28,16 @@ namespace SonCephe.Web.Savas
         /// <summary>Kendi (çevrim dışı) eşya numarası.</summary>
         public string YeniNo() => "y" + ++_no;
         public YerdekiEsya Bul(string id) => id != null && _id.TryGetValue(id, out var l) ? l : null;
-        public YerdekiEsya Ekle(string id, string tur, int adet, Vector3 yer, string desen = "", bool masa = false, float yon = float.NaN)
+        public YerdekiEsya Ekle(string id, string tur, int adet, Vector3 yer, string desen = "", bool masa = false, float yon = float.NaN, bool dustu = false)
         {
             id = id ?? YeniNo(); if (_id.ContainsKey(id)) return null; tur = SavasCantasi.YerelAd(tur); if (!OlumSandiklari.Gecer(tur)) return null;
-            var l = new YerdekiEsya { id = id, tur = tur, adet = SavasCantasi.SilahMi(tur) ? 1 : adet, yer = yer, desen = desen ?? "", masa = masa, yon = float.IsNaN(yon) ? UnityEngine.Random.Range(0f, 360f) : yon }; _id.Add(id, l);
+            var l = new YerdekiEsya { id = id, tur = tur, adet = SavasCantasi.SilahMi(tur) ? 1 : adet, yer = yer, desen = desen ?? "", masa = masa, dustu = dustu, yon = float.IsNaN(yon) ? UnityEngine.Random.Range(0f, 360f) : yon }; _id.Add(id, l);
             long k = Anahtar(yer.x, yer.z); if (!_h.TryGetValue(k, out var g)) _h.Add(k, g = new List<YerdekiEsya>()); g.Add(l); return l;
         }
         /// <summary>Maçın tohumlu eşyaları (Ganimet.Mac).</summary>
         public void Ekle(List<GanimetEsyasi> l) { for (int i = 0; i < l.Count; i++) { var e = l[i]; Ekle(e.Id, e.Tur, e.Adet, new Vector3(-(float)e.X, (float)e.Y, (float)e.Z)); } }
         /// <summary>Yere bırakılan eşya (Mac.EsyaDustu). desenHarfi: bırakanın silah deseni.</summary>
-        public YerdekiEsya Dustu(string id, string tur, int adet, Vector3 yer, string desenHarfi) => Ekle(id, tur, adet, yer, SavasCantasi.SilahMi(tur) && !string.IsNullOrEmpty(desenHarfi) ? DesenVeri.HarfDeseni(desenHarfi, tur.Substring(2)) : "");
+        public YerdekiEsya Dustu(string id, string tur, int adet, Vector3 yer, string desenHarfi) => Ekle(id, tur, adet, yer, SavasCantasi.SilahMi(tur) && !string.IsNullOrEmpty(desenHarfi) ? DesenVeri.HarfDeseni(desenHarfi, tur.Substring(2)) : "", dustu: true);
         public bool Sil(string id)
         {
             if (id == null || !_id.TryGetValue(id, out var l)) return false; _id.Remove(id); long k = Anahtar(l.yer.x, l.yer.z); if (_h.TryGetValue(k, out var g)) { g.Remove(l); if (g.Count == 0) _h.Remove(k); }
@@ -48,7 +48,7 @@ namespace SonCephe.Web.Savas
         static string Model(string tur) => SavasCantasi.SilahMi(tur) ? tur.Substring(2) : SavasCantasi.MermiMi(tur) ? "mermi:" + SavasCantasi.Kalibre(tur.Substring(2)) : tur;
         async void Kur(YerdekiEsya l)
         {
-            string m = Model(l.tur); float y = l.yer.y; if (AkanHarita && !l.masa) { float kat = SavasDunyasi.Aktif.Zemin(l.yer.x, l.yer.z, l.yer.y - .34f); if (kat >= l.yer.y - 2.4f) y = kat; }
+            string m = Model(l.tur); float y = l.yer.y; if ((AkanHarita || l.dustu) && !l.masa) { float kat = SavasDunyasi.Aktif.Zemin(l.yer.x, l.yer.z, l.yer.y - .34f); if (kat >= l.yer.y - 2.4f) y = kat; }
             var yer = new Vector3(l.yer.x, y, l.yer.z); Gorunum g = null; if (_bos.TryGetValue(m, out var h) && h.Count > 0) g = h.Pop();
             if (g == null)
             {
