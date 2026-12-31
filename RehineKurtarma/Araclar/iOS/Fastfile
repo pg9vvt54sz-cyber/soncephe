@@ -2,6 +2,8 @@
 require 'fileutils'
 require 'tmpdir'
 
+KIMLIK = 'com.soncephe.rehine'.freeze
+
 lane :imzasiz_ipa do |options|
   cikti = options[:output_directory].to_s
   UI.user_error!('Çıktı klasörü bildirilmedi.') if cikti.empty?
@@ -17,6 +19,15 @@ lane :imzasiz_ipa do |options|
     FileUtils.mkdir_p(File.join(g, 'Payload'))
     sh('cp', '-R', uygulama, File.join(g, 'Payload'))
     FileUtils.rm_f(File.join(g, 'Payload', File.basename(uygulama), 'embedded.mobileprovision'))
+    bilgi = File.join(g, 'Payload', File.basename(uygulama), 'Info.plist')
+    pb = '/usr/libexec/PlistBuddy'
+    if File.exist?(pb)
+      kimlik = sh(pb, '-c', 'Print CFBundleIdentifier', bilgi).strip
+      sh(pb, '-c', "Set :CFBundleIdentifier #{KIMLIK}", bilgi) if kimlik != KIMLIK
+      calisan = sh(pb, '-c', 'Print CFBundleExecutable', bilgi).strip
+      sh('lipo', '-archs', File.join(g, 'Payload', File.basename(uygulama), calisan))
+      UI.message("Paket kimliği: Xcode'dan #{kimlik}, pakette #{KIMLIK}")
+    end
     sh("cd #{g.shellescape} && zip -qry paket.ipa Payload")
     FileUtils.mkdir_p(File.dirname(hedef))
     FileUtils.mv(File.join(g, 'paket.ipa'), hedef, force: true)
