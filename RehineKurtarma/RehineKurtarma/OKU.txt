@@ -1,0 +1,1 @@
+Unity Cloud, Fastlane yolunu depo köküne göre mi proje köküne göre mi okuduğunu açık yazmıyor. İki durumda da bulunsun diye ../../Araclar/iOS dosyalarının kopyasıdır; ikisi birlikte değiştirilir.

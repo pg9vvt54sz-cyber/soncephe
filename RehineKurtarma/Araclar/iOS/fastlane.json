@@ -1,0 +1,7 @@
+{
+    "fastfile": "RehineKurtarma/Araclar/iOS/Fastfile",
+    "gymfile": "RehineKurtarma/Araclar/iOS/Gymfile",
+    "lanes": {
+        "post_build": "imzasiz_ipa"
+    }
+}
