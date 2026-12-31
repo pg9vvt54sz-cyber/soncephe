@@ -68,3 +68,13 @@ Aynı kod Android'i de durdururdu. iOS eklentilerinin çerçeveleri (Foundation,
 - 29.12.2026, kapsamlı düzeltmeden sonra: 50/50 C# derlemesi temiz (Editor 20, Android 15, iOS 15), kaynak denetimi 0 sorun (206 betik, 311 doku, 253 model, 53 klip). Bozuk kopyada kaynak denetimi yerleştirilen hataların hepsini yakaladı. Unity Editor bu ortamda yok: `SCDenetim`, EditMode testleri, sahne üretimi ve paket **çalıştırılmadı**; performans ölçülmedi.
 - 29.12.2026, GitHub'da `Unity Kod Denetimi` (522a827): 50/50 C# derlemesi temiz, 959 varlığın tamamında `.meta` var, yinelenen GUID yok.
 - Bilerek hatalı dosya eklenen kopyada denetim hatayı yakaladı (CS0029).
+
+## 31.12.2026: Android #8 ve ilk imzasız IPA
+
+Dal `claude/gifted-keller-gatrln`. İki paket de derlendi, bozuk olmadıkları denetlendi, **telefonda denenmedi**.
+
+- Android: `son-cephe-android` #8 (yapılandırma değişmedi, yalnız dal başlatırken verildi). `com.soncephe.unity`, arm64, 42,4 Windows dakikası.
+- iOS: `sc-ios-xcode` #2. İmzasız, profil yok, arm64, iOS 15+, 15,6 Mac dakikası. #1 imzada durdu: `customFastlaneConfigPath` depo köküne değil **proje klasörüne** göre yazılır (`Tools/Derleme/iOS/fastlane.json`).
+- GitHub'ın Mac'i iki kez denendi, 15 dakikada makine verilmedi; o yol sınanmadı.
+- Unity'nin indirme bağlantısı 5 dakika geçerlidir, saklanmaz. Telefona vermek için `unity-xcode-ipa.yml` işi `tasima` ve `acik_ad` ile çalıştırılır; dosya GitHub'da 7 gün durur.
+- Kalan ücretsiz süre (kullanıcının verdiği 78/83 dakikadan hesaplandı): Windows yaklaşık 14, Mac yaklaşık 41 dakika.
