@@ -201,6 +201,27 @@ namespace SonCephe.EditorTools
             if (r is AddressablesPlayerBuildResult o && string.IsNullOrEmpty(o.Error) && o.AssetBundleBuildResults.Count > 0) IcerikListesiUretici.Yaz(o, Adres, BagOku());
         }
 
+        /// <summary>
+        /// Oyuncu paketine giren liste yerinde mi; değilse üretilen paketlerden kurar. Listenin yolunu döndürür (paket yoksa null).
+        /// Unity Cloud derlemesinde (iOS, 31.12.2026) buildCompleted çağrılmadı ve uygulama listesiz çıktı: güncelleme sessizce kapalı kaldı.
+        /// </summary>
+        public static string ListeHazirla(DateTime baslangic)
+        {
+            string y = Path.Combine(UnityEngine.AddressableAssets.Addressables.BuildPath, PaketListesi.DosyaAdi);
+            if (File.Exists(y)) return y;
+            var s = AddressableAssetSettingsDefaultObject.Settings;
+            if (s == null || !File.Exists(Path.Combine(UnityEngine.AddressableAssets.Addressables.BuildPath, "catalog.bin"))) return null;
+            var k = new List<string> { UnityEngine.AddressableAssets.Addressables.BuildPath };
+            if (!HepsiIcte) k.Add(s.RemoteCatalogBuildPath.GetValue(s));
+            var l = IcerikListesiUretici.Bul(k, s.groups.Where(g => g != null).Select(g => g.Name));
+            // uzak klasör önceki derlemeden kalmış olabilir: eskisi listeye girmez
+            if (!HepsiIcte) { string ic = Path.GetFullPath(k[0]); l.RemoveAll(p => !Path.GetFullPath(p.yol).StartsWith(ic, StringComparison.OrdinalIgnoreCase) && File.GetLastWriteTimeUtc(p.yol) < baslangic); }
+            if (l.Count == 0) return null;
+            Debug.LogWarning("[SonCephe] İçerik listesi Addressables kancasından gelmedi; " + l.Count + " paketten kuruluyor");
+            IcerikListesiUretici.Yaz(l, null, Adres, BagOku());
+            return File.Exists(y) ? y : null;
+        }
+
         static Dictionary<string, List<string>> BagOku()
         {
             var d = new Dictionary<string, List<string>>();
