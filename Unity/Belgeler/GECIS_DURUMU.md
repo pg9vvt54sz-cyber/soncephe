@@ -166,4 +166,6 @@ Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi o
 | Havada kalan kutu, vurulmayan bot | Asıl neden sunucuda: siperi olmayan haritalarda bayılan bot zemine uymuyordu (3,5 m'ye kadar toprağın içinde ya da 1 m havada). Telefonda da kutu dört köşesi basan yere konur, yaklaşınca yeniden ölçülür, yamaca yatar | `sunucu/bot.js`, `OlumSandigi.cs`, `YardimSandigi.cs`, `YerEsyalari.cs` |
 | UC ile RP seviyesi | Unity ekranı hazırdı; canlı dalda sunucu kısmı eksikti (`rp.js`, `rp_veri.js`: seviye başına 50 UC, 100'e kadar) | `sunucu/` |
 
-**Sunucu kısmı canlıda değil:** `bot.js` ve RP seviyesi `claude/oyun` dalına kullanıcı onayıyla gider, VPS komutuyla canlıya geçer. Sunucu benzetimi: düzeltmeden önce Karayel'de 36 kutudan 6'sı bozuk, sonra 89 kutuda 0.
+**Sunucu kısmı canlıda** (31.12.2026): `bot.js` ve RP seviyesi kullanıcı onayıyla `claude/oyun` dalına gönderildi (`2a75f866`), kullanıcı VPS komutunu çalıştırdı ("HEPSI KURULDU"); öldürme hakkı ile kask ve yelek atma da böylece canlıda. Ağ sınamaları: 110/110 ve Karayel 46/46. Sunucu benzetimi: düzeltmeden önce Karayel'de 36 kutudan 6'sı bozuk, sonra 89 kutuda 0.
+
+`son-cephe-ios` #4 bu listeyle başlatıldı (commit `94caa62c`); Android başlatılmadı.
