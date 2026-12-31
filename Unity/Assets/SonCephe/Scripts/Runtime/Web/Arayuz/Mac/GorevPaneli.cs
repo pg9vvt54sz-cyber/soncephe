@@ -26,7 +26,7 @@ namespace SonCephe.Web.Arayuz
             if (rp == null || rp.Durum != RpDurumu.Acik || rp.Gunluk.Length == 0 || sag - En < H.Y.GU) return null; var L = new List<RpGorev>(rp.Gunluk); int S(RpGorev g) => g.Durum == 1 ? 0 : g.Durum == 0 ? 1 : 2; L.Sort((a, b) => S(a) != S(b) ? S(a) - S(b) : Array.IndexOf(rp.Gunluk, a) - Array.IndexOf(rp.Gunluk, b)); int bit = 0, al = 0; foreach (var g in L) { if (g.Durum > 0) bit++; if (g.Durum == 1) al++; }
             string sayi = bit + "/" + L.Count, sr = al > 0 ? "#ffd45e" : "#dfe4e8";
             if (!acik) return Dugum.Satir(Rozet(), Dugum.Yaz(sayi, 13, Tip.C7, sr).Tek().Lh(1)).Ortala().Bosluk(5).Mutlak(ust, float.NaN, float.NaN, sag - En).En(En).Boy(34).Kose(3).Zemin("rgba(18,22,26,.92)").KenarA(2, "#f0b232").Tikla(AcKapa).Ad("fmRp");
-            var bas = Dugum.Satir(Rozet(), Dugum.Yaz("Günlük görev", 12, Tip.C7, "#fff").Tek().Lh(1).Esne().EnAz(0), Dugum.Yaz(sayi, 12, Tip.C7, sr).Tek().Lh(1).Kucul(0), Dugum.Satir(Dugum.Sim("hr_kapat", 15, "#fff")).Ortala().En(24).Boy(32).Kucul(0)).Diz(Hiza.Orta).Bosluk(4).Ic(0, 1, 0, 6).Boy(32).Kucul(0).Zemin("rgba(18,22,26,.92)").KenarA(2, "#f0b232").Tikla(AcKapa).Ad("fmRp");
+            var bas = Dugum.Satir(Rozet(), Dugum.Yaz("Görevler", 13, Tip.C7, "#fff").Tek().Lh(1).Esne().EnAz(0), Dugum.Yaz(sayi, 12, Tip.C7, sr).Tek().Lh(1).Kucul(0), Dugum.Satir(Dugum.Sim("hr_kapat", 15, "#fff")).Ortala().En(24).Boy(32).Kucul(0)).Diz(Hiza.Orta).Bosluk(4).Ic(0, 1, 0, 6).Boy(32).Kucul(0).Zemin("rgba(18,22,26,.92)").KenarA(2, "#f0b232").Tikla(AcKapa).Ad("fmRp");
             var li = Dugum.Sutun().Esne().BoyAz(0).Kaydir(ad).Zemin("rgba(18,22,26,.76)");
             foreach (var g in L)
             {
