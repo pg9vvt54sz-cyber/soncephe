@@ -44,10 +44,10 @@ namespace SonCephe.Web.Arayuz
             var g = Dugum.Satir().Diz(Hiza.Esnet).Mutlak(0, 0, 0).En(en).Ic(0, H.Y.GR, 0, 0).Zemin("linear-gradient(90deg,rgba(11,14,15,.965),rgba(9,11,12,.98))").Tikla(() => { if (sec != null) { sec = null; Yenile(); } }, true);
             var w = Dugum.Sutun(SilahKarti(0), SilahKarti(1), Dugum.Satir(BicakKarti(), SilahKarti(2)).Diz(Hiza.Esnet).Esne(.5f)).Esne().EnAz(0);
             if (D.yuvalar[0].Dolu || D.yuvalar[1].Dolu) w.Ekle(Dugum.Satir(new Dugum().Cizim((d, A, px) => { K.Bas(A, 0, 0, 1, px); K.Cizgi(7, 18, 7, 5, 2.2f, "#fff", true); K.Cizgi(3, 9, 7, 5, 2.2f, "#fff", true); K.Cizgi(11, 9, 7, 5, 2.2f, "#fff", true); K.Cizgi(15, 4, 15, 17, 2.2f, "#fff", true); K.Cizgi(11, 13, 15, 17, 2.2f, "#fff", true); K.Cizgi(19, 13, 15, 17, 2.2f, "#fff", true); }).Kare(22).Olcek(.8f)).Ortala().Mutlak(H.Y.Boy / 2.5f - 11, float.NaN, float.NaN, 72).Kare(28).Kose(14).Zemin("rgba(20,24,27,.95)").Kenar(1.5f, "#f1b62c").Tikla(() => { YerDegis(); Yenile(); }).Ad("ckTakas"));
-            g.Ekle(w, Canta(), Sutun()); hayalet = new Dugum().Mutlak(0, float.NaN, float.NaN, 0).En(64).Boy(44).Saydam(.9f).Ad("ckHay"); hayalet.sonuk = true; var k = Yuzey(Ustundeki(en), g, rp.Ciz(H.Y.En - en - 8 - UstEn - 6, 14 + H.Y.GU, H.Y.Boy - 28 - H.Y.GU - H.Y.GA)); var x = S_.Find(q => q.anahtar == sec); if (sec != null && x.id != null) k.Ekle(Acilir(x)); return k.Ekle(hayalet);
+            g.Ekle(w, Canta(), Sutun()); hayalet = new Dugum().Mutlak(0, float.NaN, float.NaN, 0).En(64).Boy(44).Saydam(.9f).Ad("ckHay"); hayalet.sonuk = true; var gp = rp.Ciz(H.Y.En - en - 6, 14 + H.Y.GU, H.Y.Boy - 28 - H.Y.GU - H.Y.GA); var k = Yuzey(Ustundeki(gp != null ? en + GorevPaneli.En + 4 : en), g, gp); var x = S_.Find(q => q.anahtar == sec); if (sec != null && x.id != null) k.Ekle(Acilir(x)); return k.Ekle(hayalet);
         }
 
-        // kask, yelek, çanta (adı, seviyesi, sağlamlığı) ve kamuflaj: düğmesine basınca ya da dışarı sürükleyince yere atılır; solunda RP günlük görevleri
+        // kask, yelek, çanta (adı, seviyesi, sağlamlığı) ve kamuflaj: düğmesine basınca ya da dışarı sürükleyince yere atılır; sağında RP günlük görevleri, sonra çanta
         const float UstEn = 66, UstBoy = 54; GorevPaneli rp; public override void Acildi() { rp = new GorevPaneli(H, "ckrp"); rp.Ac(); } public override void Kapandi() { if (rp != null) rp.Kapat(); }
         Dugum Ustundeki(float en)
         {
