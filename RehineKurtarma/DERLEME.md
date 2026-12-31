@@ -1,6 +1,6 @@
 # APK ve IPA alma
 
-**Durum (31.12.2026):** Android derlemesi #1 başarılı (Unity Cloud, 21,3 dakika, APK 120 MB). Telefonda denenmedi. iOS derlemesi #1 5,2 dakikada durdu: LiveKit paketindeki kamera kodu yüzünden iOS kamera açıklaması istiyordu, eklendi. Unity Cloud, imza kaydı bağlı olmayan iOS yapılandırmasını derlemiyor; bu yüzden SON CEPHE'nin kaydı bağlı ve yapılandırmada `com.soncephe.unity` yazıyor. Paket yine `com.soncephe.rehine` kimliğiyle çıkar (`RehineKurulum.Kimlik`), Xcode adımı imzalamaz (`Araclar/iOS`).
+**Durum (31.12.2026):** Android derlemesi #1 başarılı (Unity Cloud, 21,3 dakika, APK 120 MB). Telefonda denenmedi. **iOS derlemesi #2 başarılı (31.12.2026, 7,7 Mac dakikası): Unity Cloud imzasız `build.ipa` verdi** (113.168.850 bayt, arm64, iOS 15+, `com.soncephe.rehine`, imza ve profil yok); telefonda denenmedi. iOS derlemesi #1 5,2 dakikada durdu: LiveKit paketindeki kamera kodu yüzünden iOS kamera açıklaması istiyordu, eklendi. Unity Cloud, imza kaydı bağlı olmayan iOS yapılandırmasını derlemiyor; bu yüzden SON CEPHE'nin kaydı bağlı ve yapılandırmada `com.soncephe.unity` yazıyor. Paket yine `com.soncephe.rehine` kimliğiyle çıkar (`RehineKurulum.Kimlik`), Xcode adımı imzalamaz (`Araclar/iOS`).
 
 Unity Cloud → Son Cephe projesi → Build Automation → Configurations → yeni yapılandırma. SON CEPHE'nin yapılandırmaları olduğu gibi kalır.
 

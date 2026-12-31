@@ -1,3 +1,0 @@
-# Unity Cloud'un Xcode adımı: hiç imzalamadan arşivler. IPA'yı "imzasiz_ipa" paketler, kullanıcı Siboot ile kendisi imzalar.
-skip_codesigning(true)
-skip_package_ipa(true)
