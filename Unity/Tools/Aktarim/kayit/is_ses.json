@@ -1,9 +1,8 @@
 {
  "is": {
   "ses": {
-   "o": "ad3e3169d128ae0b",
+   "o": "2fd878f383f5dbd4",
    "c": [
-    "Veri/LISANSLAR.md",
     "Ses/SES_LISANS.md",
     "Ses/SES_LISANS_EK.md",
     "Ses/ad_asfalt_1.mp3",
@@ -246,6 +245,7 @@
     "Ses/yumruk_savur.mp3",
     "Ses/zipla.mp3",
     "Ses/zirhli_motor.mp3",
+    "Veri/LISANSLAR.md",
     "Veri/sesler.json"
    ]
   }
