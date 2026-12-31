@@ -97,6 +97,10 @@ Kullanıcı canlı hesabıyla girdi, maç oynadı, araç sürdü. Bildirdiği ha
 Ayrıca: "Unity" açılış görüntüsü kapalı, uygulama adı "Son Cephe", girişte Eğitim düğmesi yok (lobide duruyor), yükleme ekranında yazı yerine altta çubuk.
 
 iOS `sc-ios-xcode` #4 başarılı (commit `ee6d84d0`, 16,8 Mac dakikası, 512.833.818 bayt): bu düzeltmeler ve oyun içi güncelleme adresi içinde. Telefonda denenmedi. Kalan ücretsiz süre (hesap): Windows yaklaşık 14, Mac yaklaşık 8 dakika. APK aylık hak yenilenince derlenir (Android #8 42 dakika sürdü).
+
+**iOS: yeni kuruluşta `son-cephe-ios` #1 başarılı** (31.12.2026, commit `a6215fee`, 18,0 Mac dakikası, 569.909.155 bayt, imzasız). Kullanıcı yeni kuruluşu, Unity desteğinden olumlu yanıt aldığını bildirerek kullandırdı; yanıtın kendisi görülmedi. Ayar, eski `sc-ios-xcode` ile aynı yapıldı. İkinci telefon listesinin düzeltmeleri içinde. Telefonda denenmedi.
+
+**Açık sorun: oyun içi güncelleme bu pakette çalışmaz.** IPA'da `aa/paket_listesi.json` yok (katalog ve paketler var). `IcerikGuncelleyici.Acilis` liste yoksa güncellemeyi atlar; oyun eldeki içerikle açılır. Günlükte `IcerikListesiUretici` satırı da "Addressable content successfully built" de geçmiyor; neden **bilinmiyor**. iOS #4'te listenin olup olmadığına bakılamadı. Sonraki derlemeden önce düzeltilmeli, paket çıkınca listenin içinde olduğu denetlenmeli.
 **Ücretsiz dakika bir kez bile aşılırsa** derleme kilitlenir ve yeni ayda da açılmaz, ödeme yöntemi ister ([Unity destek](https://support.unity.com/hc/en-us/articles/56054026379540)). Yetmeyeceği belli olan derleme başlatılmaz.
 
 ## 31.12.2026: ikinci telefon listesi (kod hazır, paket yok, telefonda denenmedi)
