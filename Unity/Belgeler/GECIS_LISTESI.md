@@ -192,7 +192,7 @@ Kaynak: `dokun` `dokunma` `tuslar` `pencere` `gosterge` `pusula` `harita` `dusma
 
 - [~] Ses motoru (A2 temel, A4): gruplar, 3B konum, uzaklık gecikmesi, duvar boğukluğu, bina yankısı, eşzamanlı ses sınırı.
 - [~] Gerçek kayıtlar (A4): her silahın kendi atışı (2-3 çeşit), uzak atış, şarjör ve sürgü, 8 zeminde ayak sesi, su, kapı, cam, devir devir motor sesleri. Unity'deki 40 ses eskidir.
-- [~] Kullanıcının silah sesleri (31.12.2026): M416, AKM, M16, AUG, Groza, M249, UMP, Uzi, M24, Kar98, AWM atışları Unity'de web kayıtlarının yerini aldı. Unity'de dinlenmedi. Lisansı doğrulanmadı, **mağazadan önce bakılacak** (`Art/Web/Ses/SES_LISANS_KULLANICI.md`).
+- [~] Kullanıcının silah sesleri (31.12.2026): M416, AKM, M16, AUG, Groza, M249, UMP, Uzi, M24, Kar98, AWM atışları Unity'de web kayıtlarının yerini aldı. Unity'de dinlenmedi. Kullanıcı kayıtların kendisine ait olduğunu bildirdi (`Art/Web/Ses/SES_LISANS_KULLANICI.md`).
 - [~] Türkçe sesler (A5): telsiz, asker sözleri, "Düşman vuruldu", "İlk yardım", uçakta "Kazamız mübarek olsun"; lobi müziği, Çanakkale türküsü.
 - [~] Her sesin lisansı `web/s/SES_LISANS.md` ve `SES_LISANS_EK.md` ile birlikte taşınır (A4).
 
