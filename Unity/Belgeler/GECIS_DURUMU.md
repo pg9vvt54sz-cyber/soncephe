@@ -77,7 +77,8 @@ Dal `claude/gifted-keller-gatrln`. İki paket de derlendi, bozuk olmadıkları d
 - iOS: `sc-ios-xcode` #2. İmzasız, profil yok, arm64, iOS 15+, 15,6 Mac dakikası. #1 imzada durdu: `customFastlaneConfigPath` depo köküne değil **proje klasörüne** göre yazılır (`Tools/Derleme/iOS/fastlane.json`).
 - GitHub'ın Mac'i iki kez denendi, 15 dakikada makine verilmedi; o yol sınanmadı.
 - Unity'nin indirme bağlantısı 5 dakika geçerlidir, saklanmaz. Telefona vermek için `unity-xcode-ipa.yml` işi `tasima` ve `acik_ad` ile çalıştırılır; dosya GitHub'da 7 gün durur.
-- Kalan ücretsiz süre (kullanıcının verdiği 78/83 dakikadan hesaplandı): Windows yaklaşık 14, Mac yaklaşık 41 dakika.
+- Kalan ücretsiz süre (kullanıcının verdiği 78/83 dakikadan hesaplandı): Windows yaklaşık 14, Mac yaklaşık 25 dakika (iOS #3 sonrası).
 - **IPA telefonda açıldı** (kullanıcı, 31.12.2026): giriş ekranı geldi, "Sunucu adresi yok" yazdı. Kullanıcı kararı: Unity sürümü canlı oyuna bağlanır, kendi hesabıyla ve arkadaşlarıyla oynar. Adres depoda durmaz; Unity Cloud yapılandırmasındaki `SC_SUNUCU` ortam değişkeninden `SCAgKurulum` yazar (`sc-ios-xcode`, `sc-android-apk`). Canlı sunucuda bir şey değiştirilmedi.
 - Canlı sunucunun kodunda "UC ile seviye al" yok; Unity'deki düğme bu durumda gizlenir.
 - Unity dakikası yetmeyince adres hazır pakete sonradan yazılır: `unity-xcode-ipa.yml`, `apk_adres` (adres), `apk_is` (dosyayı taşıyan iş), IPA için `acik_ad=SonCephe.ipa`. Yalnız adres değişir (`paket_adres.py`); kod değişiklikleri bu yolla pakete girmez.
+- iOS `sc-ios-xcode` #3 başarılı (16 Mac dakikası, 512.907.995 bayt): sunucu adresi, giriş ekranı ve RP düzeltmeleri içinde. Telefonda denenmedi. Oyun içi içerik güncellemesi kapalı (`SC_ICERIK_ADRES` boş).
