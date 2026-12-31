@@ -47,13 +47,15 @@ namespace SonCephe.Web.Hareket
     public sealed class YuruyusHareketi : HareketMotoru.IDunya
     {
         // ali103.js HIZ103 (m/sn)
-        public const double Kosu = 24 / 3.6, KosuBos = 25 / 3.6, HizliKosu = 25.5 / 3.6, HizliBos = 26.5 / 3.6, GeriHiz = 5.7, GeriBos = 6, Ates = 4.1, Nisan = 2.2, Yarali = .9,
-            ComelHiz = 2.3, ComelBos = 2.5, ComelHizli = 3.1, ComelHizliBos = 3.3, ComelAtes = 1.9, ComelNisan = 1.4;
+        public const double Kosu = 24 / 3.6, KosuBos = 25 / 3.6, HizliKosu = 25.5 / 3.6, HizliBos = 26.5 / 3.6, GeriHiz = 5.7, GeriBos = 6, Yarali = .9;
+        public static double Ates => HareketHizi.Ates; public static double Nisan => HareketHizi.Nisan; public static double ComelHiz => HareketHizi.Comel; public static double ComelBos => HareketHizi.ComelBos; public static double ComelHizli => HareketHizi.ComelHizli;
+        public static double ComelHizliBos => HareketHizi.ComelHizliBos; public static double ComelAtes => HareketHizi.ComelAtes; public static double ComelNisan => HareketHizi.ComelNisan;
         // COMEL, YATAK
         public const double ComelAlt = 1.78, ComelAltC = 1.36, YatAlt = .73;
         static readonly double[] DaireU = { .77, .22, -.36, -.86 }, DaireR = { .22, .3, .24, .17 };
         // ZIPLA
-        public const double ZDur = .1, ZYuru = .07, ZKos = .05, ZIleri = 2.4, ZYan = 2.1, ZGeri = 1.8, ZAra = .18, ZSert = .5, ZBekle = .9;
+        public static double ZDur => HareketHizi.ZipDur; public static double ZYuru => HareketHizi.ZipYuru; public static double ZKos => HareketHizi.ZipKos; public static double ZAra => HareketHizi.ZipAra;
+        public const double ZIleri = 2.4, ZYan = 2.1, ZGeri = 1.8, ZSert = .5, ZBekle = .9;
         const double Boy = 2, Su = 1.15, HasarEsik = 11;
         // aliZip.js INIS
         public const double InisHafif = 4.2, InisSert = 8.8;
@@ -115,7 +117,7 @@ namespace SonCephe.Web.Hareket
         {
             if (!tirmanAcik || p.yarali) return false;
             double b = S.BakVar ? S.bak : p.yaw + HM.PI; bool git = S.hiz > .6; double yon = git ? Math.Atan2(S.vx, S.vz) : b;
-            if (git && Math.Abs(HM.Sar(yon - b)) > (yanG ? 1.9 : 1.05)) return false; // ateşte ve nişanda gittiği yöndeki engele tırmanır
+            if (git && Math.Abs(HM.Sar(yon - b)) > (yanG || !HareketHizi.Web ? 1.9 : 1.05)) return false; // ateşte ve nişanda gittiği yöndeki engele tırmanır
             var o = _engel.Ali(p.pos, yon - HM.PI, S.hiz, p.radius);
             if (o == null || Math.Abs(HM.Sar(o.yaw + HM.PI - yon)) > TirmanPlani.Aci) return false;
             if (o.yuz - p.radius > Math.Min(TirmanPlani.EnUzak, TirmanPlani.Uzak + TirmanPlani.UzakHiz * S.hiz)) return false;
@@ -182,7 +184,7 @@ namespace SonCephe.Web.Hareket
             // yerde: depar ayağa kaldırmaz, yalnız daha hızlı süründürür. Yatarken ve kalkarken gövde yer değiştirmez, hız yerdeliğe göre açılır
             if (yat && !p.yarali)
             {
-                double s = L < .05 ? 0 : k * yavas * DurusGecisi.SurunHizi(yon, hizli && !ates && !nisan) * (ates || nisan ? .7 : 1);
+                double s = L < .05 ? 0 : k * yavas * HareketHizi.Surun * DurusGecisi.SurunHizi(yon, hizli && !ates && !nisan) * (ates || nisan ? .7 : 1);
                 if (yatik) G.hiz = s * HM.Kis((yd - .75) / .25, 0, 1); else G.hiz *= HM.Kis((.45 - yd) / .45, 0, 1);
                 G.zipla = 0;
             }

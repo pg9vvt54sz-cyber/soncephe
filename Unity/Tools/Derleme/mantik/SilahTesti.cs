@@ -24,7 +24,7 @@ static class SilahTesti
     static int Main(string[] a)
     {
         var w = O(SCJson.Parse(File.ReadAllText(a[0]))); string kok = a[1]; string V(string ad) => File.ReadAllText(Path.Combine(kok, "Veri", ad + ".json"));
-        SilahVeri.Kur(V("silahlar")); DesenVeri.Kur(V("desenler"), V("desen_sinir")); AracVeri.Kur(V("araclar")); SesVeri.Kur(V("sesler"));
+        SilahVeri.GercekHiz = false; SilahVeri.Kur(V("silahlar")); DesenVeri.Kur(V("desenler"), V("desen_sinir")); AracVeri.Kur(V("araclar")); SesVeri.Kur(V("sesler"));
 
         float eb = 0f; string yer = ""; int n = 0;
         foreach (var o in SCJson.L(w["kutu"]))

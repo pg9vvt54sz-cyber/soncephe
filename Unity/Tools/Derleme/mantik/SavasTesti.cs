@@ -38,7 +38,8 @@ static class SavasTesti
 
     static int Main(string[] a)
     {
-        var w = O(SCJson.Parse(File.ReadAllText(a[0]))); SilahVeri.Kur(File.ReadAllText(Path.Combine(a[1], "silahlar.json"))); EsyaVeri.Kur(File.ReadAllText(Path.Combine(a[1], "esyalar.json")), File.ReadAllText(Path.Combine(a[1], "esya_yer.json")));
+        var w = O(SCJson.Parse(File.ReadAllText(a[0]))); SilahVeri.GercekHiz = false; // web tablosuyla karşılaştırılır
+        SilahVeri.Kur(File.ReadAllText(Path.Combine(a[1], "silahlar.json"))); EsyaVeri.Kur(File.ReadAllText(Path.Combine(a[1], "esyalar.json")), File.ReadAllText(Path.Combine(a[1], "esya_yer.json")));
         TutusVeri.Kur(File.ReadAllText(Path.Combine(a[1], "tutus.json"))); Yagma(w); Dolum(w); Isabet(w); Bomba(w); Tepme(w); Canta(w); Atis(w); Diger(w); Efektler(w, a[1]); Kurallar();
         Console.WriteLine(s_Kotu == 0 ? "SAVAŞ: hepsi geçti" : "SAVAŞ: " + s_Kotu + " bölüm KALDI"); return s_Kotu == 0 ? 0 : 1;
     }

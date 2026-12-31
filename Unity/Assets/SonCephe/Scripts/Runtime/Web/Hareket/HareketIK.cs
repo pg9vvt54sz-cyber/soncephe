@@ -97,7 +97,7 @@ namespace SonCephe.Web.Hareket
             else _cek = 0f;
             return new LobiTutus.MacGirdi
             {
-                dt = dt, hiz = hiz, yon = _a.GidisYonu, evre = (float)_a.adim.evre, com = (float)d.com, yat = yat, surun = d.hal == GovdeHali.Yat ? LobiTutus.Yum(.08f, .3f, hiz) * LobiTutus.Yum(.6f, .95f, yat) : 0f, hava = z == ZiplaHali.Ucus || z == ZiplaHali.Cokus ? 1f : 0f, nisan = nis, depar = _a.DeparPay,
+                dt = dt, hiz = hiz, yon = _a.GidisYonu, evre = (float)_a.adim.evre, com = (float)d.com, yat = yat, surun = d.hal == GovdeHali.Yat ? LobiTutus.Yum(.08f, .3f, hiz) * LobiTutus.Yum(.6f, .95f, yat) : 0f, hava = z == ZiplaHali.Ucus || z == ZiplaHali.Cokus ? 1f : z == ZiplaHali.Inis ? .6f : 0f, nisan = nis, depar = _a.DeparPay,
                 dolum = s == "Doldur" ? ev : -1f, cek = s == "Cek" ? ev : -1f, koy = s == "Koy" ? ev : -1f, incele = s == "Incele" ? ev : -1f, eylem = _a.EylemPay, duvar = _cek, atisGecen = _atisT, tetik = d.nisan || _atisT < .3f, ust = u, bak = bak
             };
         }

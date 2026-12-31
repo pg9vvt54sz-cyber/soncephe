@@ -1,0 +1,27 @@
+namespace SonCephe.Web.Hareket
+{
+    /// <summary>
+    /// Yaya hareketinin çevikliği: hızlanma, duruş geçişi, ateş ederken ve çömelikken gidiş, zıplama hazırlığı, tırmanma payı.
+    /// Web'den daha çabuktur (kullanıcı isteği). Web = true: web oyunuyla birebir değerler; yalnız karşılaştırma sınamaları (HareketTesti) açar.
+    /// Üst sınır sunucunun yaya denetimidir (10 m/sn); buradaki hiçbir hız 7,4'ü geçmez.
+    /// </summary>
+    public static class HareketHizi
+    {
+        public static bool Web;
+        static double S(double oyun, double web) => Web ? web : oyun;
+        // gidiş (m/sn)
+        public static double Ates => S(4.9, 4.1); public static double Nisan => S(3.1, 2.2);
+        public static double Comel => S(3.1, 2.3); public static double ComelBos => S(3.3, 2.5); public static double ComelHizli => S(4.1, 3.1); public static double ComelHizliBos => S(4.3, 3.3);
+        public static double ComelAtes => S(2.7, 1.9); public static double ComelNisan => S(2.1, 1.4); public static double Surun => S(1.3, 1);
+        // ivme (m/sn²) ve gövdenin dönüşü
+        public static double Ivme => S(64, 36); public static double DonIvme => S(98, 58); public static double Fren => S(64, 42); public static double Don => S(40, 32); public static double EnDon => S(30, 24);
+        // duruş geçişi (süre çarpanı), yerde dönüş (rad/sn), eğilme
+        public static double Gecis => S(.62, 1); public static double YerDonus => S(3.6, 2.3); public static double Egil => S(17, 10); public static double EgilYay => S(24, 17);
+        // zıplama: çöküş ve iki zıplama arası (sn)
+        public static double ZipDur => S(.05, .1); public static double ZipYuru => S(.035, .07); public static double ZipKos => S(.025, .05); public static double ZipAra => S(.09, .18);
+        // çubuk: yürümenin bittiği ve tam koşunun başladığı itiş; öne sonuna kadar itince depar
+        public static double YuruSon => S(.22, .32); public static double KosTam => S(.40, .55); public static double DeparItis => S(1.12, 99); public static double KilitItis => S(2.1, 99); public const double DeparAci = .75;
+        // tırmanma
+        public static double TirCok => S(2.75, 2.3); public static double TirUzak => S(.85, .5); public static double TirEnUzak => S(1.45, 1.25); public static double TirAci => S(.95, .7);
+    }
+}

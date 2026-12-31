@@ -288,24 +288,31 @@
    "kanal": 1,
    "onyuk": false
   },
+  "arac_yol": {
+   "grup": "arac",
+   "onem": 1,
+   "sn": 4,
+   "kanal": 1,
+   "onyuk": false
+  },
   "ates_akm": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1,
+   "sn": 1.097,
    "kanal": 1,
    "onyuk": true
   },
   "ates_akm_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1,
+   "sn": 1.097,
    "kanal": 1,
    "onyuk": true
   },
   "ates_akm_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1,
+   "sn": 1.097,
    "kanal": 1,
    "onyuk": true
   },
@@ -333,84 +340,84 @@
   "ates_awm": {
    "grup": "silah",
    "onem": 3,
-   "sn": 2.1,
+   "sn": 2.429,
    "kanal": 1,
    "onyuk": true
   },
   "ates_awm_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 2.1,
+   "sn": 2.429,
    "kanal": 1,
    "onyuk": true
   },
   "ates_groza": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.136,
+   "sn": 1.045,
    "kanal": 1,
    "onyuk": true
   },
   "ates_groza_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.136,
+   "sn": 1.045,
    "kanal": 1,
    "onyuk": true
   },
   "ates_groza_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.136,
+   "sn": 1.045,
    "kanal": 1,
    "onyuk": true
   },
   "ates_kar98": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.727,
+   "sn": 1.933,
    "kanal": 1,
    "onyuk": true
   },
   "ates_kar98_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.727,
+   "sn": 1.933,
    "kanal": 1,
    "onyuk": true
   },
   "ates_keskin": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.9,
+   "sn": 1.933,
    "kanal": 1,
    "onyuk": false
   },
   "ates_keskin_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.9,
+   "sn": 1.933,
    "kanal": 1,
    "onyuk": false
   },
   "ates_m16": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.1,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m16_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.1,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m16_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.1,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
@@ -424,21 +431,21 @@
   "ates_m249": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.95,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m249_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.95,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m249_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.95,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
@@ -452,98 +459,98 @@
   "ates_m416": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.05,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m416_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.05,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_m416_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.05,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_makineli": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 1.202,
    "kanal": 1,
    "onyuk": false
   },
   "ates_makineli_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 1.202,
    "kanal": 1,
    "onyuk": false
   },
   "ates_makineli_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.15,
+   "sn": 1.202,
    "kanal": 1,
    "onyuk": false
   },
   "ates_pompali": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.4,
+   "sn": 1.437,
    "kanal": 1,
    "onyuk": true
   },
   "ates_pompali_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.4,
+   "sn": 1.437,
    "kanal": 1,
    "onyuk": true
   },
   "ates_tabanca": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.95,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_tabanca_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.95,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_tabanca_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 0.95,
+   "sn": 0.993,
    "kanal": 1,
    "onyuk": true
   },
   "ates_ump": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.105,
+   "sn": 0.94,
    "kanal": 1,
    "onyuk": true
   },
   "ates_ump_2": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.105,
+   "sn": 0.94,
    "kanal": 1,
    "onyuk": true
   },
   "ates_ump_3": {
    "grup": "silah",
    "onem": 3,
-   "sn": 1.105,
+   "sn": 0.94,
    "kanal": 1,
    "onyuk": true
   },
@@ -571,7 +578,7 @@
   "ates_yanma": {
    "grup": "ortam",
    "onem": 3,
-   "sn": 8.6,
+   "sn": 8.647,
    "kanal": 1,
    "onyuk": false
   },
@@ -1621,7 +1628,7 @@
   "uzak_m416": {
    "grup": "silah",
    "onem": 1,
-   "sn": 1.5,
+   "sn": 1.541,
    "kanal": 1,
    "onyuk": false
   },

@@ -18,7 +18,7 @@ namespace SonCephe.Web.Surus
         public float kapak, cik; public float kapakT;
         internal string istenen; internal bool yukleniyor; internal double sesDur, duranSn; internal int uyku; internal float enkazSn, dumanT, tozT, egzozT, izT; internal bool topToz;
         internal readonly YerIzleri.Uc solUc = new YerIzleri.Uc(), sagUc = new YerIzleri.Uc();
-        MotorSesi _motor; SesDongu _ses, _palet; string _sesGor; Transform _ust; bool _bitti;
+        MotorSesi _motor; SesDongu _ses, _palet, _yol; string _sesGor; Transform _ust; bool _bitti;
 
         public int No => d.no; public Vector3 Konum => new Vector3(-(float)d.pos.x, (float)d.pos.y, (float)d.pos.z); public Quaternion Donus => Quaternion.Euler(0f, -(float)d.yaw * Mathf.Rad2Deg, 0f);
         public bool Bozuk => d.bozuk;
@@ -51,7 +51,7 @@ namespace SonCephe.Web.Surus
         void EnkazEgim() { var y = gor.Yatma; if (y == null) return; float cg = (float)HavaSurus.AgirlikY(d); y.localRotation = Quaternion.AngleAxis(-(float)d.pi * Mathf.Rad2Deg, Vector3.right) * Quaternion.AngleAxis(-(float)d.ro * Mathf.Rad2Deg, Vector3.forward); var m = new Vector3(0f, cg, 0f); y.localPosition = m - y.localRotation * m; }
 
         // ---- sesler
-        internal void SesSus() { if (_motor != null) { _motor.Dur(); _motor = null; } if (_ses != null) { _ses.Dur(); _ses = null; } if (_palet != null) { _palet.Dur(); _palet = null; } }
+        internal void SesSus() { if (_motor != null) { _motor.Dur(); _motor = null; } if (_ses != null) { _ses.Dur(); _ses = null; } if (_palet != null) { _palet.Dur(); _palet = null; } if (_yol != null) { _yol.Dur(); _yol = null; } }
         /// <summary>Motor sesi (arac.js A.ses, tank52.js K.ses, hava51.js H.ses). gaz: 0–1; surucu: direksiyonda biri var.</summary>
         internal void SesKare(float dt, double gaz, bool ben, bool iceride, bool surucu, float uzak)
         {
@@ -61,13 +61,15 @@ namespace SonCephe.Web.Surus
                 MotorDevri.Hava(d, ben, out double s, out double p); if (d.rot < .03) { if (_ses != null) { _ses.Dur(); _ses = null; } return; } if (uzak > 520f && !ben) { if (_ses != null) _ses.Ayarla(yer, 0f); return; }
                 if (_ses == null || !_ses.Caliyor) _ses = SesCalar.Dongu(d.bil.ses, 0f, true, HavaRef(d.bil)); if (_ses != null) _ses.Ayarla(yer, (float)s, (float)p); return;
             }
-            if (!surucu || !ben && uzak > 420f) { if (_motor != null || _ses != null) { sesDur += dt; if (_motor != null) _motor.Ayarla(yer, 0f, .5f, 0f); if (_ses != null) _ses.Ayarla(yer, 0f); if (_palet != null) _palet.Ayarla(yer, 0f); if (sesDur > 1.0) SesSus(); } return; } sesDur = 0;
+            if (!surucu || !ben && uzak > 420f) { if (_motor != null || _ses != null) { sesDur += dt; if (_motor != null) _motor.Ayarla(yer, 0f, .5f, 0f); if (_ses != null) _ses.Ayarla(yer, 0f); if (_palet != null) _palet.Ayarla(yer, 0f); if (_yol != null) _yol.Ayarla(yer, 0f); if (sesDur > 1.0) SesSus(); } return; } sesDur = 0;
             if (d.Siper)
             {
                 MotorDevri.Tank(d, dt, gaz, ben, iceride, out double s, out double p, out double pp, out double ps); if (_ses == null || !_ses.Caliyor) _ses = SesCalar.Dongu(d.bil.makineli ? "motor_sipertankimg" : "siper_motor", 0f, true, 13f); if (_palet == null || !_palet.Caliyor) _palet = SesCalar.Dongu("siper_palet", 0f, true, 11f);
                 if (_ses != null) _ses.Ayarla(yer, (float)s, (float)p); if (_palet != null) _palet.Ayarla(yer, (float)ps, (float)pp); return;
             }
-            var aile = AracVeri.Motor(d.bil.motorAile); MotorDevri.Kara(d, dt, gaz, aile != null ? aile.vites : 5, ben); if (_motor == null || !_motor.Caliyor) _motor = SesCalar.Motor(d.bil); if (_motor != null) _motor.Ayarla(yer, 1f, (float)d.devir, (float)d.yuk);
+            var aile = AracVeri.Motor(d.bil.motorAile); MotorDevri.Kara(d, dt, gaz, aile != null ? aile.vites : 5, ben); if (_motor == null || !_motor.Caliyor) _motor = SesCalar.Motor(d.bil); if (_motor != null) { _motor.ben = ben; _motor.Ayarla(yer, 1f, (float)d.devir, (float)d.yuk); }
+            // yol ve rüzgâr: hızla artar, havadayken kesilir
+            float hz = Mathf.Abs((float)d.speed), yv = d.havaT > .12 ? 0f : Mathf.Clamp01((hz - 2f) / 24f); if (_yol == null || !_yol.Caliyor) { if (yv > .02f && uzak < 90f) _yol = SesCalar.Dongu("arac_yol", 0f, true, 7f, SonCephe.Web.Performans.SesGrubu.Arac); } else _yol.Ayarla(yer, (ben ? .42f : .30f) * yv * (.35f + .65f * yv), .72f + .5f * yv);
         }
         static float HavaRef(AracBilgi b) => b.hava == 1 ? 26f : b.jet ? 60f : 20f;
 

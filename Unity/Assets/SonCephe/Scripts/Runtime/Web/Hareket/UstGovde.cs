@@ -50,7 +50,7 @@ namespace SonCephe.Web.Hareket
             dt = HM.Kis(dt, 1e-4, .1); double K(double t) => on ? 1 - Math.Exp(-dt / t) : 1;
             double ym = g.yat, dep = g.kapali ? 0 : g.dep * (1 - ym), p = g.kapali ? 0 : HM.Kis(g.pitch, Asagi, Yukari); p += (HM.Kis(p, YatAsagi, YatYukari) - p) * ym;
             pit += (p - pit) * K(g.kapali ? .12 : g.ben ? .022 : .055); ads += ((g.ads && !g.kapali && g.el > 0 ? 1 : 0) - ads) * K(g.ads ? .055 : .08); Ads = ads;
-            eh = g.kapali ? 0 : g.egil * (1 - .9 * dep); if (on) egil.Kare(17, dt, eh); else { egil.y = eh; egil.v = 0; }
+            eh = g.kapali ? 0 : g.egil * (1 - .9 * dep); if (on) egil.Kare(HareketHizi.EgilYay, dt, eh); else { egil.y = eh; egil.v = 0; }
             int s = (int)g.sinif; double w = TEPKI[s, 4], b = TEPKI[s, 5];
             if (g.atis && !g.kapali) { double c = 1 - .25 * ym; Art(ref tg, TEPKI[s, 0] * c, b, w); Art(ref tp, TEPKI[s, 1] * c, b, w); Art(ref tv, TEPKI[s, 3] * c, b, w); yanTaraf = -yanTaraf; ty.It(TEPKI[s, 2] * yanTaraf * (.6 + .4 * Rastgele()), w); }
             tg.Kare(w, dt); tp.Kare(w * .8, dt); ty.Kare(w * .7, dt); tv.Kare(w * .75, dt);

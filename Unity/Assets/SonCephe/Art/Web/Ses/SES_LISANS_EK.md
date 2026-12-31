@@ -204,3 +204,8 @@ su_sicrama, su_kulac_1 ve su_kulac_2 bu oyun için kodla üretildi (süzülmüş
 
 ### Sürüm 138: Çanakkale asker sesleri (hk_*)
 hk_hucum, hk_dayanin, hk_bomba, hk_hava, hk_dusman_1, hk_dusman_2, hk_mermi, hk_sarjor, hk_siper, hk_yat, hk_vuruldum, hk_yardim, hk_bayilt (sürüm 140), hk_kazamiz (sürüm 141): oyunun sahibinin verdiği kendi kayıtlarıdır. Baş ve sondaki sessizlik kesildi, ses düzeyleri eşitlendi; sözlere dokunulmadı. Sürüm 126'daki hk_dayan_1..2 kaldırıldı.
+
+## Unity düzenlemesi (31.12.2026)
+- `ates_*`, `uzak_m416`, `uzak_akm`: yukarıdaki aynı CC0 kayıtlar yeniden karıştırıldı (Tools/Aktarim/ses_silah.py): göğüs vuruşu, çatlak ve açık hava yankısı eklendi. Başka bir oyundan ses alınmadı.
+- `motor_*`, `siper_motor`: aynı CC0 kayıtlar telefonda duyulacak biçimde dengelendi (Tools/Aktarim/ses_motor.py).
+- `arac_yol.wav`: lastik ve rüzgâr sesi, kendi üretimimiz.

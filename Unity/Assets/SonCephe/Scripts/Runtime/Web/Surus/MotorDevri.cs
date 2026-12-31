@@ -6,14 +6,17 @@ namespace SonCephe.Web.Surus
     /// <summary>Motor sesinin devri ve yükü (web/arac.js A.ses, tank52.js K.ses, hava51.js H.ses). Sesi çalan taraf devir ve yük değerlerini okur.</summary>
     public static class MotorDevri
     {
-        /// <summary>Vites %92 devirde büyür, alt vites %76'nın altında kalacaksa küçülür; vites değişirken gaz kesilir. ben: gaz pedalı bilinir; başkasında hızlanmadan çıkarılır.</summary>
+        /// <summary>Vites oranları gerçek kutudaki gibi sıklaşır: büyürken devir üçte bir düşer, motor boğulmaz. %94 devirde büyür, alt vites %74'ün altında kalacaksa küçülür; geçişte gaz kısacık gevşer. ben: gaz pedalı bilinir; başkasında hızlanmadan çıkarılır.</summary>
         public static void Kara(AracDurum v, double dt, double gaz, int vites, bool ben)
         {
-            double hv = Math.Abs(v.speed), en = v.enHiz > 0 ? v.enHiz : 20, h = Math.Min(1.12, hv / en); int n = vites, g = Math.Min(n - 1, v.vites); double vk = Math.Max(0, v.vitesT - dt); double Pay(int q) => h * n / (q + 1);
-            if (v.speed < -.3) g = 0; else if (Pay(g) > .92 && g < n - 1) { g++; vk = .22; } else while (g > 0 && Pay(g - 1) < .76) { g--; vk = .10; } v.vites = g; v.vitesT = vk;
+            double hv = Math.Abs(v.speed), en = v.enHiz > 0 ? v.enHiz : 20, h = Math.Min(1.12, hv / en); int n = vites, g = Math.Min(n - 1, v.vites); double vk = Math.Max(0, v.vitesT - dt); double Pay(int q) => h / Oran(q, n);
+            if (v.speed < -.3) g = 0; else if (Pay(g) > .94 && g < n - 1) { g++; vk = .13; } else while (g > 0 && Pay(g - 1) < .74) { g--; vk = .06; } v.vites = g; v.vitesT = vk;
             if (!ben) { double iv = (v.speed - (double.IsNaN(v.sh) ? v.speed : v.sh)) / Math.Max(dt, .008); v.gz += (HM.Kis(iv / 3.2 + (hv > 1.5 ? .22 + h * .4 : 0), 0, 1) - v.gz) * Math.Min(1, dt * 4); gaz = v.gz; } v.sh = v.speed;
-            bool bos = v.havaT > .15; double hed = HM.Kis(Math.Max(Pay(g) * .94, gaz * (bos ? .92 : hv < 3 ? .30 : .12)) + (v.tur ? .06 : 0), 0, 1.06), d0 = v.devir; v.devir = d0 + (hed - d0) * Math.Min(1, dt * (vk > 0 ? 13 : hed > d0 ? 7 : 4.5)); double yuk = vk > 0 ? .12 : HM.Kis(gaz + (v.tur ? .2 : 0), 0, 1); v.yuk += (yuk - v.yuk) * Math.Min(1, dt * 12);
+            bool bos = v.havaT > .15; double hed = HM.Kis(Math.Max(Pay(g) * .94, gaz * (bos ? .92 : hv < 3 ? .42 : .30)) + (v.tur ? .06 : 0), 0, 1.06), d0 = v.devir; v.devir = d0 + (hed - d0) * Math.Min(1, dt * (vk > 0 ? 11 : hed > d0 ? 8 : 3.2)); double yuk = HM.Kis((gaz > .05 ? .55 + .45 * gaz : .12 + .22 * h) + (v.tur ? .2 : 0), 0, 1); if (vk > 0) yuk *= .72;   // çubuk yarım basılıyken de motor çeker
+            v.yuk += (yuk - v.yuk) * Math.Min(1, dt * 12);
         }
+        /// <summary>Vitesin en yüksek hızı (aracın en yüksek hızına oranı).</summary>
+        static double Oran(int q, int n) => Math.Pow(.70, n - 1 - q);
         /// <summary>Tank: ses ve palet sesinin şiddeti ve perdesi.</summary>
         public static void Tank(AracDurum v, double dt, double gaz, bool ben, bool iceride, out double ses, out double perde, out double paletPerde, out double paletSes)
         {

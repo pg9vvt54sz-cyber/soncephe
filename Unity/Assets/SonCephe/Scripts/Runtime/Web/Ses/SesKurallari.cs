@@ -35,9 +35,9 @@ namespace SonCephe.Web.Ses
             return (float)f;
         }
         /// <summary>Motorun sesi: rölantiden tam yüke.</summary>
-        public static float MotorSes(float az, float cok, float devir, float yuk) => az + (cok - az) * (.35f * devir + .65f * yuk);
+        public static float MotorSes(float az, float cok, float devir, float yuk) => az + (cok - az) * (.45f * devir + .55f * yuk);
         /// <summary>Motorun süzgeci: gaz açıldıkça parlar (Hz).</summary>
-        public static float MotorKesim(float az, float cok, float devir, float yuk) => az * (float)Math.Pow(cok / az, Math.Min(1f, .3f * devir + .7f * yuk));
+        public static float MotorKesim(float az, float cok, float devir, float yuk) => Math.Max(2600f, az * 1.6f) * (float)Math.Pow(cok * 1.15f / Math.Max(2600f, az * 1.6f), Math.Min(1f, .45f * devir + .55f * yuk));
     }
 
     /// <summary>

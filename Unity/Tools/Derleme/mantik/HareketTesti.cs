@@ -64,7 +64,7 @@ static class HareketTesti
     }
 
     static int Main(string[] a)
-    {
+    { HareketHizi.Web = true; /* web ile birebir ölçülür */
         var O = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); foreach (var s in L(O["yuruyus"])) Yuruyus(SCJson.O(s));
         Bak("kamera takibi (aliKamera)", kamHata == 0, $"{kamKare} kare, en büyük fark {kamEn:E1}, sapan {kamHata}");
         Bak("zıplama evreleri (aliZip)", zipHata == 0, $"{zipKare} kare, en büyük fark {zipEn:E1}, sapan {zipHata}");

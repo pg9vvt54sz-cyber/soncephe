@@ -9,8 +9,9 @@ namespace SonCephe.Web.Hareket
     public sealed class HareketMotoru
     {
         // hareketMotoru.js MOTOR
-        public const double Adim = 1.0 / 120, EnDt = .1, Ivme = 36, DonIvme = 58, Fren = 42, HavaIvme = 5, HavaSap = 1.6, HavaDon = 3.2, G = 14, EnDusus = 55, Zipla = 5.2,
-            Basamak = .45, Egim = 50, Kay = 9, Yokla = .4, Don = 32, EnDon = 24, Gor = 16;
+        public const double Adim = 1.0 / 120, EnDt = .1, HavaIvme = 5, HavaSap = 1.6, HavaDon = 3.2, G = 14, EnDusus = 55, Zipla = 5.2,
+            Basamak = .45, Egim = 50, Kay = 9, Yokla = .4, Gor = 16;
+        static double Ivme => HareketHizi.Ivme; static double DonIvme => HareketHizi.DonIvme; static double Fren => HareketHizi.Fren; static double Don => HareketHizi.Don; static double EnDon => HareketHizi.EnDon;
         static readonly double KosEgim = Math.Cos(Egim * Math.PI / 180);
 
         public interface IDunya

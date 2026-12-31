@@ -109,7 +109,7 @@ namespace SonCephe.Web.Hareket
 
         public void Bitir(int id)
         {
-            var p = Bul(id); if (p == null) return; P.Remove(p); if (p == J) CubukBirak(); string t = p.tut; p.tut = null; p.rol = Rol.Yok; _bos.Push(p); if (t != null && !Basili(t) && Birak != null) Birak(t);
+            var p = Bul(id); if (p == null) return; P.Remove(p); if (p == J) { bool kil = _kip == CubukKipi.Yaya && cubuk.KilitHazir; CubukBirak(); if (kil) { cubuk.Dugme(false); if (Titre != null) Titre(); } } string t = p.tut; p.tut = null; p.rol = Rol.Yok; _bos.Push(p); if (t != null && !Basili(t) && Birak != null) Birak(t);
         }
 
         /// <summary>Bitişi duyulmamış parmakları kapatır. var(id): parmak hâlâ ekranda mı.</summary>

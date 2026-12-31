@@ -95,6 +95,19 @@ namespace SonCephe.Web.Silah
         /// <summary>vurus: "sag", "sol", "agir", "cek", "bak".</summary>
         public static BicakVurus Bicak(string vurus) => s_B.TryGetValue(vurus, out var b) ? b : default;
 
+        // ---- atış hızı
+        /// <summary>Gerçek silah hızları kullanılır (saniyede 7–14 mermi). Web tablosuyla karşılaştıran sınamalar kapatır.</summary>
+        public static bool GercekHiz = true;
+        // iki mermi arası (sn). Sunucu her oyuncuya 8 vuruşluk pay verir ve payı kendi hızında doldurur (sunucu/mac.js atisHak): bu hızlarda dolu bir şarjörün vuruşları sayılır.
+        static readonly Dictionary<string, float> s_Hiz = new Dictionary<string, float> { ["M416"] = .086f, ["M16"] = .086f, ["AUG"] = .085f, ["AKM"] = .100f, ["Groza"] = .080f, ["M249"] = .078f, ["Uzi"] = .058f, ["UMP"] = .092f, ["M1911"] = .120f, ["R870"] = .85f };
+        /// <summary>Hızlanan silahın mermi başına tepmesi küçülür: saniyedeki tırmanış biraz artar, şarjör boyunca denetlenebilir kalır.</summary>
+        static void HizKoy(SilahBilgi s)
+        {
+            if (!s_Hiz.TryGetValue(s.id, out float a) || s.aralik <= 0f || a >= s.aralik) return;
+            float o = a / s.aralik, d = Mathf.Pow(o, .72f), y = Mathf.Pow(o, .60f), g = Mathf.Pow(o, .45f); s.aralik = a;
+            var t = s.tepme; t.dikey *= d; t.yatay *= y; t.surukle *= y; t.geri *= g; s.tepme = t;
+        }
+
         public static void Kur(string json)
         {
             s_S.Clear(); s_D.Clear(); s_E.Clear(); s_B.Clear(); Hepsi.Clear(); Durbunler.Clear(); Eklentiler.Clear();
@@ -116,6 +129,7 @@ namespace SonCephe.Web.Silah
                     dipcikVar = WebTablo.Var(n, "dipcik"), kovanVar = WebTablo.Var(n, "kovan"), surguVar = WebTablo.Var(n, "surgu"), gez = WebTablo.F(n, "gez"),
                     kutu = Kutu(SCJson.Get(n, "kutu")), sarjorKutu = Kutu(SCJson.Get(n, "sarjorKutu")), sunucu = WebTablo.Var(sun, kv.Key) ? WebTablo.Sayilar(sun[kv.Key]) : null,
                 };
+                if (GercekHiz) HizKoy(s);
                 var r = SCJson.O(SCJson.Get(d, "ray"));
                 if (r != null)
                 {

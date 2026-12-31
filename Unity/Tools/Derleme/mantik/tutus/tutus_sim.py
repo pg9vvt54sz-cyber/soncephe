@@ -47,6 +47,10 @@ def poz(govde, silah, t):
 TUR = json.load(open(ART + '/Veri/silahlar.json'))['silahlar'][SIL]['tur']; S = 'silah_' + TUR; kare = []
 def ekle(ad, govde, silah, t, tekrar=1, **k): q, h = poz(govde, silah and (S, silah), t); [kare.append(dict(k, ad=ad, q=q, hip=h, evre=t)) for _ in range(tekrar)]
 if 'lobi' in sys.argv: ekle('lobi', ('ali', 'Bekle'), None, 0)
+elif 'zip' in sys.argv: # silahla zıplama: çöküş, uçuş, iniş (tutus_ciz.py zip)
+    for ad, u in (('Dur_K', (.6,)), ('Dur_U', (.05, .35, .6, .9)), ('In_Normal', (.15, .4))):
+        for t in u: ekle(f'zip_{ad[:3]}{ad[-1]}{int(t * 100)}', ('zip', ad), 'Bekle', t, 20, hava=1 if ad != 'In_Normal' else .6)
+    for t in (.2, .5, .8): ekle(f'zipkos{int(t * 100)}', ('zip', 'Kos_S_U'), 'Kos', t, 20, hava=1, hiz=5)
 else:
     ekle('bekle', ('ali', 'Bekle'), 'Bekle', .3, 30)
     for i in range(24): ekle(f'yuru{i:02}', ('ali', 'Yuru_I'), 'Yuru', i / 24, hiz=1.6, dt=.045)

@@ -12,7 +12,7 @@ namespace SonCephe.Web.Hareket
     public sealed class DurusGecisi
     {
         // aliAnim.js COMSUR, aliYat.js SURUNME
-        public const double ComelSure = .2, KalkSure = .22, Donus = 2.3;
+        public static double ComelSure => .2 * HareketHizi.Gecis; public static double KalkSure => .22 * HareketHizi.Gecis; public static double Donus => HareketHizi.YerDonus;
         static readonly double[] YatSure = { .75, .92, .78, .95 };
         static readonly double[][] YatEgri = { HareketVeri.YatCom, HareketVeri.YatDik, HareketVeri.KalkCom, HareketVeri.KalkDik };
         static readonly double[] Normal = { 1, .86, .72, .7, .72 }, Hizli = { 1.55, 1.32, 1.06, 1, 1.1 };
@@ -86,7 +86,7 @@ namespace SonCephe.Web.Hareket
             if (hal != YatHali.Yerde)
             {
                 var k = YatEgri[(int)kayit]; int n = k.Length;
-                _u = Math.Min(n - 1, _u + dt * (n - 1) / YatSure[(int)kayit]); _c = Oku(k, _u);
+                _u = Math.Min(n - 1, _u + dt * (n - 1) / (YatSure[(int)kayit] * HareketHizi.Gecis)); _c = Oku(k, _u);
                 if (hal == YatHali.Yatiyor && _u >= n - 1) { hal = YatHali.Yerde; _c = 0; }
             }
             m += (1 - _c - m) * (_ilk ? 1 : HM.Pay(dt, 1 / .04)); _ilk = false;

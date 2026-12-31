@@ -23,7 +23,8 @@ namespace SonCephe.Web.Ses
     /// <summary>Araç motoru: ailesinin 3-4 devir kaydı birbirine karışarak çalar (motorses.js).</summary>
     public sealed class MotorSesi
     {
-        internal AudioSource[] a; internal AudioLowPassFilter[] f; internal MotorAilesi aile; internal float perde, refU, vol, volH, kes = 2000f, kesH = 2000f, duvar = 1f, duvarT; internal float[] pay, hiz, payS, hizS; internal bool bitti; internal Vector3 yer;
+        internal AudioSource[] a; internal AudioLowPassFilter[] f; internal MotorAilesi aile; internal float perde, refU, vol, volH, kes = 2000f, kesH = 2000f, duvar = 1f, duvarT; internal float[] pay, hiz, payS, hizS; internal bool bitti; internal Vector3 yer; /// <summary>Oyuncunun içinde olduğu araç: kamerayla arasına giren duvar motoru boğuklaştırmaz.</summary>
+        public bool ben;
         public bool Caliyor => !bitti;
         /// <summary>vol: uzaktan ya da içeriden dinleme payı; devir ve yuk 0..1.</summary>
         public void Ayarla(Vector3 konum, float ses, float devir, float yuk)
@@ -201,7 +202,7 @@ namespace SonCephe.Web.Ses
                 var m = _m[i];
                 if (m.bitti && m.vol < .002f) { foreach (var a in m.a) Koy(a); _m.RemoveAt(i); continue; }
                 float u = Vector3.Distance(c, m.yer);
-                if ((m.duvarT -= dt) <= 0f) { m.duvarT = .35f; m.duvar = u < 200f && u > 4f && SesHavuzu.Engel != null && SesHavuzu.Engel(c, m.yer) ? .35f : 1f; }
+                if ((m.duvarT -= dt) <= 0f) { m.duvarT = .35f; m.duvar = !m.ben && u < 200f && u > 4f && SesHavuzu.Engel != null && SesHavuzu.Engel(c, m.yer) ? .35f : 1f; }
                 m.vol = SesKurallari.Yaklas(m.vol, m.volH, dt, .06f); m.kes = SesKurallari.Yaklas(m.kes, m.kesH * m.duvar, dt, .08f); float s = m.vol * SesKurallari.DonguAzalma(u, m.refU) * GrupSes(SesGrubu.Arac);
                 for (int j = 0; j < m.a.Length; j++)
                 {

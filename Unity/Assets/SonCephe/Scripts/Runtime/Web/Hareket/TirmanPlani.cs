@@ -10,7 +10,8 @@ namespace SonCephe.Web.Hareket
     public sealed class TirmanPlani
     {
         // aliTir.js H0, TIR
-        public const double H0 = 1, Uzak = .5, UzakHiz = .12, EnUzak = 1.25, Aci = .7, GecisH = 1.4, AlcakH = .8, OrtaH = 1.15, TirAlcak = .95, TirOrta = 1.5;
+        public static double Uzak => HareketHizi.TirUzak; public static double EnUzak => HareketHizi.TirEnUzak; public static double Aci => HareketHizi.TirAci;
+        public const double H0 = 1, UzakHiz = .12, GecisH = 1.4, AlcakH = .8, OrtaH = 1.15, TirAlcak = .95, TirOrta = 1.5;
 
         public Engel o; public EngelTipi tip;
         public double h, w, s, g, psi, nx, nz, lx, lz, x, z, U, yuz, hiz, e0, e1, sure, kalk;

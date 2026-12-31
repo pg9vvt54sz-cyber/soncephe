@@ -152,7 +152,7 @@ namespace SonCephe.Web.Hareket
                 yuruyus.tirmanAcik = tirmanAcik; yuruyus.Kare(p, dt, simdi, i);
             }
             if (depar && egil != 0) { EgilYap(egil); egilKilit = false; EgilKapa(); }
-            egilS += (egil - egilS) * Math.Min(1, dt * 10);
+            egilS += (egil - egilS) * Math.Min(1, dt * HareketHizi.Egil);
         }
 
         void MerdivenKare(double dt, double simdi, double my, double L, bool hizli)

@@ -28,7 +28,8 @@ namespace SonCephe.Web.Hareket
     public sealed class EngelBul
     {
         // tirman.js YUK
-        public const double Az = .5, Cok = 2.3, Gecis = 1.06, Ayakta = 1.62, Kalin = .95, Yari = .26;
+        public static double Cok => HareketHizi.TirCok;
+        public const double Az = .5, Gecis = 1.06, Ayakta = 1.62, Kalin = .95, Yari = .26;
         const double Uzak = 1e9;
         struct K { public double d0, d1, u0, u1, a, h; }
 
@@ -75,7 +76,7 @@ namespace SonCephe.Web.Hareket
                 while (d) { d = false; for (int i = 0; i < _s.Count; i++) { var k = _s[i]; if (k.d0 <= son + .06 && k.d1 > son + .001 && k.h >= s - .3 && k.h <= s + .05) { son = k.d1; d = true; } } }
                 double h = s - y, bd = Math.Max(0, yuz - .3);
                 if (!(Math.Abs(u) < .03 || Bos(Dx(bd, u), y, Dz(bd, u), Math.Min(R, Math.Max(.2, yuz - bd - .02))))) continue;
-                double acik = Ust(s, .05, Ayakta), cAcik = bas > 0 ? Ust(s, bas, Ayakta + bas) : acik; // bas: üstündeki bu kadarlık basamak engel sayılmaz (kaya)
+                double acik = Ust(s, .05, Ayakta), cAcik = bas > 0 ? Ust(s, bas, Ayakta + bas) : acik; if (!HareketHizi.Web) cAcik = Math.Max(cAcik, acik); // alçak tavanlı odada masaya, dolaba da çıkılır // bas: üstündeki bu kadarlık basamak engel sayılmaz (kaya)
                 for (int q = son > ilk ? 0 : 1; q < 2; q++)
                 {
                     double uc = q == 0 ? ilk : son;
