@@ -100,12 +100,12 @@ namespace SonCephe.Web.Arac
             if (!b.kapali && Direksiyon != null) _yakin.Add(Direksiyon.gameObject);
             Koltuk = new Transform[b.koltuk.Length];
             for (int i = 0; i < Koltuk.Length; i++) { var t = new GameObject("Koltuk_" + i).transform; t.SetParent(Kasa, false); t.localPosition = b.koltuk[i].yer; Koltuk[i] = t; }
-            _acik = b.acik; _camli = CamVar(); _direkDon = _simit != null ? _simit.localRotation : Quaternion.identity;
+            _camli = CamVar(); _direkDon = _simit != null ? _simit.localRotation : Quaternion.identity;
             Lod(m, b); Icine(false, true); if (_kokpitHava != null) _kokpitHava.gameObject.SetActive(false);
             if (b.hava > 0) Ucus(0f, 0f, 0f, 0f, 0f);
             GorunumKaresi.Ekle(this);
         }
-        bool _acik, _camli;
+        bool _camli;
 
         // Tools/Aktarim/arac_ic_kesim.py: ön ve arka cam arası (tavan, direkler, gövdeye boyalı camlar) kesilmiş gövde. İçeriden bakarken asıl gövde yalnız gölge düşürür.
         readonly List<KeyValuePair<Renderer, ShadowCastingMode>> _kesilen = new List<KeyValuePair<Renderer, ShadowCastingMode>>();
@@ -176,10 +176,11 @@ namespace SonCephe.Web.Arac
                     m = (Material[])m.Clone();
                     for (int j = 0; j < m.Length; j++)
                     {
-                        if (m[j] == null || !m[j].name.StartsWith("govde", StringComparison.Ordinal) && !m[j].name.StartsWith("NakliyeUcagi_M", StringComparison.Ordinal)) continue;
+                        if (m[j] == null || !m[j].name.StartsWith("govde", StringComparison.Ordinal) && !m[j].name.StartsWith("NakliyeUcagi_M", StringComparison.Ordinal) || m[j].name.StartsWith("govde_fitil", StringComparison.Ordinal) || m[j].name.StartsWith("govde_kamo", StringComparison.Ordinal)) continue;
                         var k = (m[j].GetInstanceID(), _boya);
                         if (!s_Boya.TryGetValue(k, out var y) || y == null) { y = new Material(m[j]) { name = m[j].name + "+" + d.name }; s_Boya[k] = y; }
-                        y.SetTexture(BaseMap, d); m[j] = y;
+                        y.SetTexture(BaseMap, d); if (y.name.StartsWith("govde_parlak", StringComparison.Ordinal) && y.HasProperty(BaseColor)) y.SetColor(BaseColor, Color.white);   // düz boyalı gövdede rengi desen dokusu verir
+                        m[j] = y;
                     }
                 }
                 _hepsi[i].sharedMaterials = m;
@@ -242,7 +243,7 @@ namespace SonCephe.Web.Arac
             foreach (var g in _tekerG) g.SetActive(!ic || rp || Bilgi.Motosiklet);
             foreach (var r in _onCam)
             {
-                r.gameObject.SetActive(ic || !Bilgi.kapali && (!_camli || _acik));
+                r.gameObject.SetActive(ic || !Bilgi.kapali && !_camli);
                 r.GetPropertyBlock(_mpb); _mpb.SetFloat(Dis, ic ? 0f : 1f); r.SetPropertyBlock(_mpb); _mpb.Clear();
             }
             foreach (var k in _kesilen) if (k.Key != null) k.Key.shadowCastingMode = ic ? ShadowCastingMode.ShadowsOnly : k.Value;
@@ -297,7 +298,7 @@ namespace SonCephe.Web.Arac
                 if (t.on) t.kol.localRotation = Quaternion.Euler(0f, aci * Mathf.Rad2Deg, 0f);
             }
             if (_simit != null) { _simitAci += (simit * 1.9f - _simitAci) * Mathf.Min(1f, dt * 10f); if (_uzak <= 0) _simit.localRotation = _direkDon * Quaternion.Euler(0f, 0f, -_simitAci * Mathf.Rad2Deg); }
-            if (sp) { AracSallanma.PaletHizi(hiz, yawHizi, 1.02f, out float a, out float b); if (Mathf.Abs(a) + Mathf.Abs(b) > .01f) { _solYol += a * dt; _sagYol += b * dt; PaletKoy(); } }
+            if (sp || _palet.Count > 0) { AracSallanma.PaletHizi(hiz, yawHizi, sp ? 1.02f : 1.15f, out float a, out float b); if (Mathf.Abs(a) + Mathf.Abs(b) > .01f) { _solYol += a * dt; _sagYol += b * dt; PaletKoy(); } }
         }
 
         /// <summary>
@@ -323,6 +324,10 @@ namespace SonCephe.Web.Arac
             }
             if (_simit != null && _uzak <= 0) _simit.localRotation = _direkDon * Quaternion.Euler(0f, 0f, -(float)v.simit * Mathf.Rad2Deg);
             if (Bilgi.siper && (_solYol != (float)v.palet[0] || _sagYol != (float)v.palet[1])) { _solYol = (float)v.palet[0]; _sagYol = (float)v.palet[1]; if (_uzak < 2) PaletKoy(); }
+            else if (!Bilgi.siper && _palet.Count > 0)
+            {   // paletli kara aracı (TankCol): sürüş çekirdeği palet yolu tutmaz, gövdenin hızından bulunur
+                float h = (float)(v.vx * Math.Sin(v.yaw) + v.vz * Math.Cos(v.yaw)); AracSallanma.PaletHizi(h, (float)v.yawV, 1.15f, out float a, out float b); if (Mathf.Abs(a) + Mathf.Abs(b) > .01f) { _solYol += a * dt; _sagYol += b * dt; if (_uzak < 2) PaletKoy(); }
+            }
             if (KuleT != null)
             {   // geri tepme: namlu hızla geri gider, yavaş döner (top51.js 0,42 m · tarama83.js 0,035 m)
                 float g = (float)v.geri, a = Bilgi.makineli ? .7f : .72f; g = g > a ? (1f - g) / (1f - a) : g / a; Kule((float)v.ky, (float)(v.kp - v.olcu.kuleDin), g * (Bilgi.makineli ? .035f : .42f));

@@ -113,7 +113,7 @@ def yuvarlak(P, gor, x, y, r, tur='far', ileri=0.):
         for et, v in L: v = v.copy(); v[:, :, :3] += [x * s * g, y, z]; EK.setdefault(et, []).append(dondur(v, R0.T))
     return EK
 PLAKA = {}   # araç -> (sıra no, yazı, tür)
-for i, (a, y, t) in enumerate([('Toros', '34 TRS 71', 's'), ('Taksi', '34 TAK 06', 's'), ('SporAraba', '34 SC 001', 's'), ('Hatchback', '35 HB 458', 's'), ('UstuAcikBuz', '07 BUZ 77', 's'), ('UstuAcikGun', '48 GUN 48', 's'), ('TaksiKlasik', '34 TKL 58', 's'), ('TaksiLuks', '06 LUX 34', 's'), ('PembeCabrio', '34 PMB 14', 's'), ('Uaz', '230 571', 'a'), ('ZirhliArac', '182 306', 'a'), ('TankCol', '195 042', 'a'), ('AskeriKamyon', '224 819', 'a'), ('SiperTanki', '191 503', 'a'), ('Motosiklet', '34 MT 19', 'm'), ('MotoSpor', '34 RR 01', 'm'), ('MotoKafe', '35 KF 65', 'm'), ('MotoKros', '16 KX 45', 'm')]): PLAKA[a] = (i, y, t)
+for i, (a, y, t) in enumerate([('Toros', '34 TRS 71', 's'), ('Taksi', '34 TAK 06', 's'), ('SporAraba', '34 SC 001', 's'), ('Hatchback', '35 HB 458', 's'), ('UstuAcikBuz', '07 BUZ 77', 's'), ('UstuAcikGun', '48 GUN 48', 's'), ('TaksiKlasik', '34 TKL 58', 's'), ('TaksiLuks', '06 LUX 34', 's'), ('PembeCabrio', '34 PMB 14', 's'), ('Uaz', '230 571', 'a'), ('ZirhliArac', '182 306', 'a'), ('TankCol', '195 042', 'a'), ('AskeriKamyon', '224 819', 'a'), ('SiperTanki', '191 503', 'a'), ('Motosiklet', '34 MT 19', 'm'), ('MotoSpor', '34 RR 01', 'm'), ('MotoKafe', '35 KF 65', 'm'), ('MotoKros', '16 KX 45', 'm'), ('SiperTankiMG', '208 377', 'a')]): PLAKA[a] = (i, y, t)
 def plaka_dokusu(yol):
     """Bütün plakalar tek dokuda: 4 sütun, 8 satır; motosiklet plakası kareye yakın."""
     from PIL import Image, ImageDraw, ImageFont
