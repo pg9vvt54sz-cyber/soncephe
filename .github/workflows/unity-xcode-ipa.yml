@@ -18,6 +18,9 @@ on:
         description: "Yalnız dosya taşıma: bağlantıdaki APK/IPA şifrelenip bir günlüğüne saklanır"
         type: boolean
         default: false
+      acik_ad:
+        description: "Taşımada: yazılırsa dosya şifrelenmeden bu adla konur (ör. SonCephe.ipa)"
+        type: string
       baglanti:
         description: "Unity günlüğündeki XCODE ZIP BAĞLANTISI"
         type: string
@@ -73,7 +76,9 @@ jobs:
           ref: claude/gifted-keller-gatrln
           sparse-checkout: RehineKurtarma/Araclar/Derleme
           persist-credentials: false
-      - name: İndir ve şifrele
+      - name: İndir, şifrele
+        env:
+          ACIK_AD: ${{ inputs.acik_ad }}
         run: |
           python3 - "$RUNNER_TEMP/ayar" <<'PY'
           import json, os, sys
@@ -84,15 +89,20 @@ jobs:
           PY
           curl -sS --fail --retry 3 --max-time 600 -K "$RUNNER_TEMP/ayar" -o "$RUNNER_TEMP/dosya"
           stat -c 'Boyut: %s' "$RUNNER_TEMP/dosya"; sha256sum "$RUNNER_TEMP/dosya" | cut -d' ' -f1
-          openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -in "$RUNNER_TEMP/dosya" -out "$RUNNER_TEMP/dosya.cms" RehineKurtarma/Araclar/Derleme/alici.pem
-          rm "$RUNNER_TEMP/dosya"
+          mkdir "$RUNNER_TEMP/cikti"
+          if [ -n "$ACIK_AD" ]; then
+            [[ "$ACIK_AD" =~ ^[A-Za-z0-9_]+\.(ipa|apk)$ ]] || { echo "::error::Dosya adı geçersiz"; exit 1; }
+            unzip -tq "$RUNNER_TEMP/dosya"; mv "$RUNNER_TEMP/dosya" "$RUNNER_TEMP/cikti/$ACIK_AD"
+          else
+            openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -in "$RUNNER_TEMP/dosya" -out "$RUNNER_TEMP/cikti/dosya.cms" RehineKurtarma/Araclar/Derleme/alici.pem
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: sifreli_dosya
-          path: ${{ runner.temp }}/dosya.cms
+          name: ${{ inputs.acik_ad || 'sifreli_dosya' }}
+          path: ${{ runner.temp }}/cikti
           if-no-files-found: error
           compression-level: 0
-          retention-days: 1
+          retention-days: ${{ inputs.acik_ad && 7 || 1 }}
 
   ipa:
     name: İmzasız ${{ inputs.oyun || 'Rehine' }}.ipa
