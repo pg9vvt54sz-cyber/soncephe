@@ -46,8 +46,11 @@ namespace SonCephe.Web.Harita
             float F(string k, float y = 0) { var v = SCJson.Get(o, k); return v == null ? y : SCJson.F(v); }
             var kl = SCJson.L(o["K"]); var g = new Grup { Ad = SCJson.S(o["ad"]), Olc = (int)F("olc"), N0 = (int)F("n0"), N = (int)F("n"), H0 = (int)F("h0"), Hn = (int)F("hn"), Yari = F("yari"), Hx = F("hx"), Hz = F("hz"), Hava = F("hava", 1e6f), HavaAlt = F("havaAlt", -1), HavaPay = F("hp", 6), Enuz = F("enuz", 1e6f), R = F("r"), K = new Kademe[kl.Count] }; g.Kabuk = g.Ad.Length > 1 && g.Ad[0] == 'k' && char.IsDigit(g.Ad[1]); var hc = SCJson.Get(o, "hucre"); if (hc != null) { var hl = SCJson.L(hc); g.Hi = SCJson.I(hl[0]); g.Hj = SCJson.I(hl[1]); } var dn = SCJson.Get(o, "don"); if (dn != null) g.Don = Array.ConvertAll(HaritaPaketi.Dizi(dn), v => (float)v);
             for (int i = 0; i < g.K.Length; i++) { var l = SCJson.L(kl[i]); var pr = SCJson.L(l[3]); var k = g.K[i] = new Kademe { D0 = SCJson.F(l[0]), D1 = SCJson.F(l[1]), Golge = SCJson.I(l[2]) > 0, YalnizGolge = SCJson.I(l[2]) == 2, AgNo = new int[pr.Count], Ag = new Mesh[pr.Count], M = new Material[pr.Count] }; for (int j = 0; j < pr.Count; j++) { var q = SCJson.L(pr[j]); k.AgNo[j] = SCJson.I(q[0]); k.M[j] = M[SCJson.I(q[1])]; } }
+            // Kaybolma uzaklığı: web'in sayısı (140-700 m) büyük nesneyi göz önünde siler. En az boyunun 22 katı uzaktan görünür (en çok 900 m); ağaç, çalı, çukur, kaya, merdiven ve ev kabuğunun kendi geçişi vardır.
+            if (!g.Kabuk && g.Enuz >= 100 && g.Enuz < 2000 && g.K.Length > 0 && Array.FindIndex(s_kendi, a => g.Ad.StartsWith(a, StringComparison.Ordinal)) < 0) { var son = g.K[g.K.Length - 1]; if (son.D1 >= g.Enuz * .99f) { son.D1 = 1e6f; g.Enuz = Mathf.Max(g.Enuz, Mathf.Min(900, 2 * g.R / .045f)); } }
             return g;
         }
+        static readonly string[] s_kendi = { "agac", "cali", "cukur", "merdiven", "kaya" };
         // yerler: konum mm (64 m hücre içinde artışlı), dönüş i16, ölçek f4; web → Unity burada
         void Coz(HaritaPaketi p)
         {
@@ -67,7 +70,7 @@ namespace SonCephe.Web.Harita
             if (_h == null) return; _degisti = true;
             foreach (var g in _g)
             {
-                foreach (var k in g.K) { k.N = 0; k.Kos.Clear(); } g.Uygun = !gizli && hava < (g.Kabuk ? Mathf.Min(g.Hava, KabukHava) : g.Hava) && hava >= g.HavaAlt; bool bos = g.Hi != int.MinValue && HucreAcik != null && !HucreAcik(g.Hi, g.Hj); if (!g.Uygun) continue; float hv = Mathf.Max(0, hava - g.HavaPay), en = g.Enuz * (g.Enuz < 2000 ? carpan : 1); float lim = Mathf.Min(gorus + 30, en);
+                foreach (var k in g.K) { k.N = 0; k.Kos.Clear(); } g.Uygun = !gizli && hava < (g.Kabuk ? Mathf.Min(g.Hava, KabukHava) : g.Hava) && hava >= g.HavaAlt; bool bos = g.Hi != int.MinValue && HucreAcik != null && !HucreAcik(g.Hi, g.Hj); if (!g.Uygun) continue; float hv = Mathf.Max(0, hava - g.HavaPay), en = g.Enuz * (g.Enuz < 2000 ? Mathf.Max(1, carpan) : 1); /* düşük grafik yalnız ayrıntıyı kısar, nesneyi silmez */ float lim = Mathf.Min(gorus + 30, en);
                 for (int h = g.H0; h < g.H0 + g.Hn; h++)
                 {
                     var c = _hk[h]; float hs = _hs[h], pay = c.w + g.Yari + g.Hx + g.Hz, dx = c.x - x, dz = c.z - z, ym = Mathf.Sqrt(dx * dx + dz * dz) - pay, sl = g.Olc == 1 ? Mathf.Min(gorus + 30, en * Mathf.Max(.6f, hs)) : lim; if (ym > sl) continue;
