@@ -6,7 +6,7 @@ namespace SonCephe.Web.Hareket
     public static class Titresim
     {
 #if UNITY_ANDROID && !UNITY_EDITOR
-        static AndroidJavaObject s_V; static bool s_Yok;
+        static AndroidJavaObject s_V; static AndroidJavaClass s_E; static bool s_Yok;
 #elif UNITY_IOS && !UNITY_EDITOR
         [System.Runtime.InteropServices.DllImport("__Internal")] static extern void SCTitret(int guc);
         static float s_Son = -1; static int s_Guc;
@@ -18,7 +18,7 @@ namespace SonCephe.Web.Hareket
             try
             {
                 if (s_V == null) using (var u = new AndroidJavaClass("com.unity3d.player.UnityPlayer")) using (var a = u.GetStatic<AndroidJavaObject>("currentActivity")) s_V = a.Call<AndroidJavaObject>("getSystemService", "vibrator");
-                using (var e = new AndroidJavaClass("android.os.VibrationEffect")) using (var b = e.CallStatic<AndroidJavaObject>("createOneShot", (long)ms, 90)) s_V.Call("vibrate", b);
+                if (s_E == null) s_E = new AndroidJavaClass("android.os.VibrationEffect"); using (var b = s_E.CallStatic<AndroidJavaObject>("createOneShot", (long)ms, 90)) s_V.Call("vibrate", b);
             }
             catch (System.Exception h) { s_Yok = true; Debug.LogWarning("[SonCephe] titreşim yok: " + h.Message); }
 #elif UNITY_IOS && !UNITY_EDITOR

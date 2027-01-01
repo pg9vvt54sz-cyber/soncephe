@@ -8,7 +8,8 @@ namespace SonCephe.Web.Arayuz
     {
         static readonly (string k, string ad, string alt)[] Sekmeler = {
             ("klasik", "Klasik Mod", "Aynı maç türünü ve bakışı seçen oyuncular aynı maça girer."), ("ambar", "Ambar", "Küçük haritalarda sınıf ve silah maç içinde seçilir, ölen yeniden doğar."), ("egitim", "Eğitim", "Tek kişiliktir, sunucuya bağlanmadan da oynanır. Kazanım verilmez.") };
-        static readonly string[] TurAlt = { "Tek başına 51 rakibe karşı", "İki kişilik 26 takım", "Dört kişilik 13 takım" };
+        /// <summary>Seçili büyük haritanın oyuncu sayısına göre: Karayel 100, Çanakkale 52 kişi.</summary>
+        string TurAlt(int i) { int n = O.HaritaAdi == "ada" ? 100 : O.HaritaAdi == "canakkale" ? 52 : 0; return i == 0 ? n > 0 ? $"Tek başına {n - 1} rakibe karşı" : "Tek başına" : i == 1 ? n > 0 ? $"İki kişilik {n / 2} takım" : "İki kişilik takımlar" : n > 0 ? $"Dört kişilik {n / 4} takım" : "Dört kişilik takımlar"; }
         string sek; bool liste;
         public override Konu Konular => Konu.Lobi | Konu.Rutbe | Konu.Hesap;
         public override void Acildi() { sek = O.Harita.Grup; Is(A.Rutbe.Yenile, _ => { }); }
@@ -46,7 +47,7 @@ namespace SonCephe.Web.Arayuz
             if (liste && buyuk)
             {
                 var L = Dugum.Sutun().En(Math.Min(330, Y.En * .6f)).Mutlak(Y.GU + 58 + 46, 14 + Y.GR).Zemin("#23282e").Kenar(1, "rgba(255,255,255,.25)").Golge("0 10px 30px rgba(0,0,0,.6)").Tikla(() => { }, true);
-                for (int i = 0; i < 3; i++) { int j = i; L.Ekle(Dugum.Satir(Dugum.Yaz(Oturum.TurunAdi(i), 18, Tip.C7, i == tur ? "#ffd777" : "#eef1f3").Lh(1.2f).Ara(.3f).EnAz(44).Tek(), Dugum.Yaz(TurAlt[i], 13, Tip.B5, "#aab2ba").Lh(1.2f).Ara(.3f)).Diz(Hiza.Orta).Bosluk(12).Ic(0, 14).Boy(46).KenarA(1, "rgba(255,255,255,.1)").Tikla(() => { O.TurSec(j); liste = false; Yenile(); })); }
+                for (int i = 0; i < 3; i++) { int j = i; L.Ekle(Dugum.Satir(Dugum.Yaz(Oturum.TurunAdi(i), 18, Tip.C7, i == tur ? "#ffd777" : "#eef1f3").Lh(1.2f).Ara(.3f).EnAz(44).Tek(), Dugum.Yaz(TurAlt(i), 13, Tip.B5, "#aab2ba").Lh(1.2f).Ara(.3f)).Diz(Hiza.Orta).Bosluk(12).Ic(0, 14).Boy(46).KenarA(1, "rgba(255,255,255,.1)").Tikla(() => { O.TurSec(j); liste = false; Yenile(); })); }
                 bool tek = Oturum.TurunBoyu(tur) < 2, oto = O.OtoTakim;
                 L.Ekle(Dugum.Satir(Dugum.Sutun(Dugum.Yaz("OTOMATİK TAKIM", 18, Tip.O7, "#eef1f3").Lh(1.2f).Ara(.4f).Tek(), Dugum.Yaz(tek ? "Tekli maçta herkes tek başına oynar." : oto ? "Aynı türü arayan gerçek oyuncular takımındaki boş yerlere gelir." : "Yalnız davet ettiğin arkadaşlarla oynarsın; boş yer açık kalır.", 12.5f, Tip.B5, "#aab3ba").Lh(1.3f).Dis(2, 0, 0, 0)).Esne(),
                     tek ? null : Dugum.Yaz(oto ? "AÇIK" : "KAPALI", 15, Tip.C7, oto ? "#7fe596" : "#ff9a8f").Lh(1).Ara(.3f).YSag().EnAz(52).Kucul(0).Tek(),
