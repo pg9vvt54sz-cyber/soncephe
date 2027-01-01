@@ -64,6 +64,13 @@ def isaret(ad, d, renk, kenar, kk, isik):   # d: şeklin dışına uzaklık; kk:
     ic = np.clip(.5 - d / b, 0, 1); k = np.clip(.5 - (d - kk) / b, 0, 1) * (1 - ic) * kenar[3]; g = np.exp(-(np.maximum(d, 0) / isik[0]) ** 2) * isik[1] * (1 - ic) * (1 - k) if isik[1] else 0 * ic
     al = ic + k + g; o = np.maximum(al, 1e-5); ak = np.clip(-d / .004, 0, 1) * renk[3]; r = [((ic * (c + (1 - c) * ak) + g * c) + k * kc) / o for c, kc in zip(renk[:3], kenar[:3])]
     Image.fromarray((np.clip(np.dstack(r + [al]), 0, 1) * 255 + .5).astype('u1'), 'RGBA').save(f'{C}/{ad}.png', optimize=True)
-nk = np.hypot(x, y) - .0044; isaret('nisan_kirmizi', nk, (1, .07, .05, .55), (0, 0, 0, .0), 0, (.0042, .40)); isaret('nisan_beyaz', nk, (1, 1, 1, 0), (.02, .02, .03, .85), .0016, (1, 0)); isaret('nisan_siyah', nk, (.02, .02, .03, 0), (1, 1, 1, .85), .0016, (1, 0))
-# üçgen: tepesi tam nişan noktasındadır, hedef üstünde açık kalır
-t = .0155; e = .0092; u = np.hypot(t, e); uc = np.maximum((np.abs(x) * t + y * e) / u, -(y + t)); isaret('nisan_ucgen', uc, (.10, 1, .28, .25), (0, .12, .02, .75), .0013, (.0035, .28))
+nk = np.hypot(x, y) - .0044; isaret('nisan_kirmizi', nk, (1, .07, .05, .55), (0, 0, 0, .0), 0, (.0042, .40)); isaret('nisan_beyaz', nk, (1, 1, 1, 0), (.02, .02, .03, .85), .0016, (1, 0))
+def dogru(x0, y0, x1, y1): u, v = x1 - x0, y1 - y0; w = np.clip(((x - x0) * u + (y - y0) * v) / (u * u + v * v), 0, 1); return np.hypot(x - x0 - w * u, y - y0 - w * v)
+# yeşil üçgen: içi boş, altı açık iki çizgi; tepesi tam nişan noktasındadır, hedef altında görünür
+kal = .0016; isaret('nisan_ucgen', np.minimum(dogru(0, -kal * 1.25, -.0115, -.0185), dogru(0, -kal * 1.25, .0115, -.0185)) - kal, (.10, 1, .28, .25), (0, .12, .02, .75), .0011, (.0035, .28))
+# siyah kare: kesik çizgili çerçeve, ortası boş; nişan noktası karenin ortasıdır
+h, bo, kal = .0145, .0030, .00125; kare = np.full_like(x, 9.)
+for s_ in (1, -1):
+    for a0, a1 in ((-h, -bo), (bo, h)):
+        for d_ in ((np.maximum(np.maximum(a0 - kal * (a0 == -h) - x, x - a1 - kal * (a1 == h)), np.abs(y - s_ * h) - kal)), (np.maximum(np.maximum(a0 - kal * (a0 == -h) - y, y - a1 - kal * (a1 == h)), np.abs(x - s_ * h) - kal))): kare = np.minimum(kare, d_)
+isaret('nisan_siyah', kare, (.02, .02, .03, 0), (1, 1, 1, .70), .0009, (1, 0))
