@@ -40,8 +40,13 @@ namespace SonCephe.Web.Savas
 
         public static double KurmaSn(string g) => g == "R870" ? .3 : g == "Kar98" ? .5 : g == "M24" ? .45 : g == "AWM" ? .5 : 0;
 
-        /// <summary>Silah değişti ya da kınına girdi.</summary>
-        public void SilahDegisti(double cek) { DolumKalan = 0; AtisT = 0; CekKalan = cek; _tkB = false; }
+        // her silahın atış arası kendinedir: Kar98 atıp tabancaya geçen beklemez, Kar98'e dönen sürgüsünü bekler
+        readonly System.Collections.Generic.Dictionary<string, double> _hazir = new System.Collections.Generic.Dictionary<string, double>(); double _saat; string _silah;
+        /// <summary>Silah değişti ya da kınına girdi. yeni: ele gelen silah; null: aynı silah.</summary>
+        public void SilahDegisti(double cek, string yeni = null)
+        {
+            DolumKalan = 0; AtisT = 0; CekKalan = cek; _tkB = false; if (yeni == null || yeni == _silah) return; if (_silah != null) _hazir[_silah] = _saat + Math.Max(0, Bekleme); _silah = yeni; Bekleme = _hazir.TryGetValue(yeni, out double h) ? Math.Max(0, h - _saat) : 0;
+        }
         public void DolumIptal() => DolumKalan = 0;
 
         /// <summary>Şarjör değiştirmeyi başlatır; dolu şarjörde ve yedek yokken başlamaz.</summary>
@@ -63,7 +68,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Her karede. Ates dönerse mermi düşülmüş, bekleme yazılmıştır; Bos: tetik çekildi, şarjör boş (şarjör değiştirilir).</summary>
         public AtisSonuc Kare(double dt, SilahDegeri d, SilahMermisi m, in AtisGirdi i, out bool dolumBitti)
         {
-            dolumBitti = false; Bekleme -= dt; Dagilma = Math.Max(0, Dagilma - dt * 3);
+            dolumBitti = false; _saat += dt; Bekleme -= dt; if (d != null && _silah == null) _silah = d.Bilgi.id; Dagilma = Math.Max(0, Dagilma - dt * 3);
             if (DolumKalan > 0)
             {
                 DolumKalan -= dt;

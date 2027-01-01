@@ -94,7 +94,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Ele yeni silah geldi (yuva değişti, yerden alındı).</summary>
         void SilahSecildi(double cek)
         {
-            Sirtta = canta.Elde == null; atis.SilahDegisti(cek); _inc = -1; canta.YanAcik = false; _shotGecen = 9f; _silahYaz = true; if (H.animator != null && !Sirtta && cek > .2) H.animator.SilahIsi("Cek", (float)cek); S.CantaDegisti();
+            Sirtta = canta.Elde == null; atis.SilahDegisti(cek, canta.Elde); _inc = -1; canta.YanAcik = false; _shotGecen = 9f; _silahYaz = true; if (H.animator != null && !Sirtta && cek > .2) H.animator.SilahIsi("Cek", (float)cek); S.CantaDegisti();
         }
         public void Doldur()
         {
