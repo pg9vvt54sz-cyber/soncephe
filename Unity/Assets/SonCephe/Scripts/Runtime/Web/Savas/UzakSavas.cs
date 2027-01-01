@@ -45,8 +45,13 @@ namespace SonCephe.Web.Savas
             }
             if (d.AtisSayaci != _sayac) { if (_sayac >= 0) _kalan = Mathf.Min(6, _kalan + ((d.AtisSayaci - _sayac) & 255)); _sayac = d.AtisSayaci; }
             _atT -= dt; _atisGecen += dt; if (_kalan > 0 && _atT <= 0f) { _kalan--; var b = g != null ? SilahVeri.Bul(g) : null; _atT = Mathf.Min(.12f, (b != null ? b.aralik : .1f) * .9f); if (mac && b != null) Atis(b, d); }
-            if ((_adT -= dt) <= 0f && Hiz > 1.8f && d.Yer == Ag.MacYeri.Yer && !arac) { _adT = Hiz > 5f ? .3f : Hiz > 3f ? .38f : .52f; SesCalar.Adim(yer, S.ZeminTuru(yer), d.Durus > 0 ? 0 : Hiz > 6f ? 3 : Hiz > 4f ? 2 : 1, false); }
+            if ((_adT -= dt) <= 0f && Hiz > 1.8f && d.Yer == Ag.MacYeri.Yer && !arac) { _adT = Hiz > 5f ? .3f : Hiz > 3f ? .38f : .52f; int at = d.Durus > 0 ? 0 : Hiz > 6f ? 3 : Hiz > 4f ? 2 : 1; SesCalar.Adim(yer, S.ZeminTuru(yer), at, false); AdimIzi(yer, at); }
             tasiyici.Kare(dt, _dol, _atisGecen);
+        }
+        /// <summary>Duyulan düşman adımı haritada ve nişangâhın çevresinde görünür (web game.js 325, gosterge.js iz): çömelen ses çıkarmaz, sesin yetmediği yerden iz gelmez.</summary>
+        void AdimIzi(Vector3 yer, int tur)
+        {
+            if (tur <= 0 || S.durum == null || S.oyuncu == null || !S.mac.Dusman(No)) return; SesKurallari.Adim(tur, false, 0f, out _, out _, out float uzak); if ((yer - S.oyuncu.transform.position).sqrMagnitude < uzak * uzak) S.durum.SesYaz(new Oyun.SesIzi { tur = "adim", konum = yer, siddet = 1f }); // kisi yazılmaz: yazılırsa ateş etmiş gibi haritada yeri görünür
         }
         void SilahYaz(Ag.AgKisi d, string g, bool arac)
         {
