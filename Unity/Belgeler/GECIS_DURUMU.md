@@ -225,3 +225,5 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Yalnız Kumru adlı hesap seçebilir (sunucudaki kural değişmedi), herkes görür. Web sürümü değişmedi.
 - Modelin dokusundaki bayrakların ay yıldızı bozuk çizilmiş; kullanıcının gönderdiği gibi bırakıldı.
 - Yeniden üretmek: `Tools/Aktarim/kumru/BENIOKU.md`
+
+**`son-cephe-ios` #5 başarılı** (1.1.2027, commit `2033196e`, 19 Mac dakikası, 593.868.684 bayt, imzasız): 1.1.2027 başlıklarındaki bütün düzeltmeler ve yeni Kumru içinde, güncelleme listesi pakette (derleme günlüğünden), GitHub'a taşındı. Telefonda denenmedi. Android'de bu düzeltmeler yok (son APK #4). Sunucu değişikliği gerekmedi.
