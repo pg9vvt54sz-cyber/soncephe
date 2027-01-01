@@ -40,6 +40,18 @@ static class AtisGezTesti
             var u = new GovdeOlcu { konum = UnityEngine.Vector3.zero, olcek = 1 }; bool V(float kac, string h) { IsabetHesabi.Pay = IsabetHesabi.HesapPayi(h); bool r0 = IsabetHesabi.Govde(u, new UnityEngine.Vector3(.235f + kac, 1f, -10f), UnityEngine.Vector3.forward, 400, out _, out _); IsabetHesabi.Pay = 0; return r0; }
             Bak(V(-.01f, "") && !V(.015f, "") && V(.015f, "Ali") && V(.015f, "Askim") && !V(.03f, "Ali") && !V(.03f, ""), "isabet payı 2 cm değil"); Console.WriteLine("  isabet payı: 1,5 cm yandan herkes " + V(.015f, "") + ", Ali " + V(.015f, "Ali") + ", 3 cm yandan Ali " + V(.03f, "Ali"));
         }
+        // yarım şarjörde dolum: şarjörlüde ×0,88; Kar98, M24 ve R870'te girecek fişek kadar. Sunucuya en seyrek aralıkta (78 ms) giden evre %55'i mutlaka geçer, yoksa atış sayacı sıfırlanmaz
+        foreach (var id in new[] { "M416", "AWM", "M1911", "M249", "Kar98", "M24", "R870" })
+        {
+            var d = SilahDegeri.Hesapla(SilahVeri.Bul(id), _ => null); bool tek = id == "Kar98" || id == "M24" || id == "R870"; string satir = $"dolum {id,-6} boş {d.Dolum:F2}"; double once = 0;
+            foreach (int kalan in new[] { d.Sarjor - 1, d.Sarjor / 2, 0 }) foreach (int yedek in new[] { 200, 1 })
+            {
+                var m = new SilahMermisi { sarjor = kalan, kutu = new YedekKutu { n = yedek } }; var A = new AtisMotoru(); int gir = Math.Min(d.Sarjor - kalan, yedek); double bek = d.Dolum * (tek ? .35 + .65 * gir / d.Sarjor : kalan > 0 ? .88 : 1), s = 0, ag = 0, sonAg = 0; bool bit = false; Bak(A.DolumBasla(d, m) && A.DolumFisek == gir, $"{id} {kalan}: dolum başlamadı");
+                while (!bit && s < 10) { s += 1.0 / 60; A.Kare(1.0 / 60, d, m, new AtisGirdi { yerde = true }, out bit); if (!bit && s - ag >= .078) { ag = s; sonAg = 1 - A.DolumKalan / A.DolumSuresi; } }
+                Bak(Math.Abs(s - bek) < .035, $"{id} {kalan}: {s:F2} sn, olması gereken {bek:F2}"); Bak(m.sarjor == kalan + gir && m.Yedek == yedek - gir, $"{id} {kalan}: mermi sayısı {m.sarjor}+{m.Yedek}"); Bak(sonAg > .8, $"{id} {kalan}: ağa giden son evre {sonAg:F2}"); if (yedek == 200) { satir += $" | {kalan} varken {s:F2}"; Bak(s >= once - .02, id + " az eksikte daha uzun"); once = s; }
+            }
+            Console.WriteLine(satir);
+        }
         Console.WriteLine(kotu == 0 ? "ATIŞ: hepsi geçti" : $"ATIŞ: {kotu} KALDI"); return kotu == 0 ? 0 : 1;
     }
 }

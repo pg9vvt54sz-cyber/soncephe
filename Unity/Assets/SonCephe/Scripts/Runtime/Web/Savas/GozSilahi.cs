@@ -15,7 +15,7 @@ namespace SonCephe.Web.Savas
         public bool yumruk; public float gard; public bool yumrukVar;
         public BombaHali bomba; public bool sis, bombaCikti; public string bombaDesen;
         /// <summary>Optiğin nişan payı 0–1 · dolumun evresi (−1 yok) · son atıştan bu yana (sn) · incelemenin süresi (−1 yok).</summary>
-        public float nisan, dolum, atisGecen, incele; public bool bosDolum, sarjorBos, tetik, demir, hizliAl;
+        public float nisan, dolum, atisGecen, incele; public int fisek; public bool bosDolum, sarjorBos, tetik, demir, hizliAl;
         public float kosu, depar; /// <summary>rahat: ateş, nişan, dolum yok.</summary>
         public bool rahat, yerde, hareketli; public float hiz, vy, yan, adim;
     }
@@ -150,7 +150,7 @@ namespace SonCephe.Web.Savas
             if (t == null || t.sol == null) return;
             // sol el: kundak → şarjör → kemer
             var y = t.sol.yer; var d = t.sol.donus; float a = 0f; var E = default(DolumEgrisi); bool dol = g.dolum >= 0f && t.sarjor != null && b != null; if (b != null && b.parca > 1) y.z -= SilahHareket.Pompa(g.atisGecen);
-            if (dol) { E = DolumEgrisi.Al(b, g.dolum); a = E.a; y = Vector3.Lerp(y, t.sarjor.yer + DolumEgrisi.Cekme(b, E.d), a); d = Quaternion.Slerp(d, t.sarjor.donus, a); } Vector3 W = w + wq * y; var Q = wq * d; if (dol && E.k > 0f) W = Vector3.Lerp(W, Kok.TransformPoint(GozVeri.Yer(-.16f, -.52f, -.22f)), E.k);
+            if (dol) { E = DolumEgrisi.Al(b, g.dolum, g.fisek); a = E.a; y = Vector3.Lerp(y, t.sarjor.yer + DolumEgrisi.Cekme(b, E.d), a); d = Quaternion.Slerp(d, t.sarjor.donus, a); } Vector3 W = w + wq * y; var Q = wq * d; if (dol && E.k > 0f) W = Vector3.Lerp(W, Kok.TransformPoint(GozVeri.Yer(-.16f, -.52f, -.22f)), E.k);
             float ic = Mathf.Max(_bcK, g.kinda ? 1f : 0f); if (ic > .01f) W = Vector3.Lerp(W, Kok.TransformPoint(GozVeri.Yer(-.2f, -.62f, -.16f)), DolumEgrisi.Yum(0f, 1f, ic)); if (dol) { float kw = DolumEgrisi.Kurma(b, g.bosDolum, g.dolum, out var ky); if (kw > 0f) { W = Vector3.Lerp(W, w + wq * ky, kw); Q = Quaternion.Slerp(Q, _kol.KurmaDon(wq, pis), kw); } }
             _kol.El(false, W, Q, t.sol, t.sarjor, a, false); if (dol) SarjorYaz(E, _kol.SolEl); else SarjorGeri();
         }

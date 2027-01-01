@@ -114,7 +114,7 @@ namespace SonCephe.Web.Hareket
         }
 
         // ---- sıkışma: iki kayanın ya da kutunun arasına düşen oyuncu joystiği iter ama kıpırdayamazsa zıplama düğmesi onu en yakın boş yere çıkarır. Önünde yalnız duvar olan oyuncuya dokunmaz: hiçbir yöne yol yoksa çalışır
-        double _sikT, _kurT, _kurS; readonly Nokta _sikY = new Nokta(), _kurA = new Nokta(), _kurB = new Nokta();
+        double _sikT, _kurT, _kurS; public bool KurtulSuruyor => _kurT > 0; readonly Nokta _sikY = new Nokta(), _kurA = new Nokta(), _kurB = new Nokta();
         void Sikisma(double dt, double L)
         {
             if (L < .3 || hal != HareketHali.Yer || p.suda || HM.Boy(p.pos.x - _sikY.x, p.pos.z - _sikY.z) > .3) { _sikY.Al(p.pos); _sikT = 0; return; }
@@ -129,10 +129,11 @@ namespace SonCephe.Web.Hareket
         bool Kurtul()
         {
             var P = p.pos; if (!yuruyus.S.dik) for (int i = 0; i < 8; i++) { double a = i * HM.PI / 4, x = P.x + Math.Sin(a) * .45, z = P.z + Math.Cos(a) * .45, g = C.Zemin(x, z, P.y); if (Math.Abs(g - P.y) <= .45 && Sigar(x, Math.Max(g, P.y), z, p.radius)) return false; }
+            for (int duz = 1; duz >= 0; duz--) // önce durulabilen yer: dik yamaca çıkarılan oyuncu aynı çukura geri kayıyordu
             for (double u = .5; u < 3.1; u += .2) for (double k = 0; k < 2.7; k += .5) for (int i = 0; i < 16; i++)
             {
                 double a = p.yaw + HM.PI + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * HM.PI / 8, x = P.x + Math.Sin(a) * u, z = P.z + Math.Cos(a) * u, g = C.Zemin(x, z, P.y + k); if (g > P.y + 2.7 || g < P.y - 3 || C.Derin(x, z) > 1.1 || !Sigar(x, g, z, p.radius) || C.Tavan(x, z, g) < g + 1.75 || C.AltiDar(x, g, z, 1.78) || Math.Abs(C.Zemin(x + .15, z, g) - C.Zemin(x - .15, z, g)) > .32 || Math.Abs(C.Zemin(x, z + .15, g) - C.Zemin(x, z - .15, g)) > .32) continue;
-                double ust = Math.Max(g, P.y) + .32; if (C.Tavan(P.x, P.z, P.y) < ust + 1.6) continue; bool yol = true; for (double t = .1; t < 1 && yol; t += .1) yol = Sigar(P.x + (x - P.x) * t, ust, P.z + (z - P.z) * t, .16); if (!yol) continue;
+                double ust = Math.Max(g, P.y) + .32; if (C.Tavan(P.x, P.z, P.y) < ust + 1.6) continue; bool yol = true; for (double t = .1; t < 1 && yol; t += .1) yol = Sigar(P.x + (x - P.x) * t, ust, P.z + (z - P.z) * t, .16); if (!yol) continue; if (duz == 1) { _q.x = x; _q.y = g; _q.z = z; if (yuruyus.S.Kayar(_q)) continue; }
                 _kurA.Al(P); _kurB.x = x; _kurB.y = g; _kurB.z = z; _kurT = _kurS = .35 + .16 * Math.Abs(g - P.y) + .06 * u; _sikT = 0; p.durus = 0; p.Birak(); O.Ses("tirman", .5); return true;
             }
             return false;
@@ -140,7 +141,7 @@ namespace SonCephe.Web.Hareket
         void KurtulKare(double dt)
         {
             _kurT = Math.Max(0, _kurT - dt); double t = 1 - _kurT / _kurS, y = HM.Yum(0, .6, t), h = HM.Yum(.25, 1, t); double ust = Math.Max(_kurA.y, _kurB.y) + .12; var P = p.pos;
-            P.x = _kurA.x + (_kurB.x - _kurA.x) * h; P.z = _kurA.z + (_kurB.z - _kurA.z) * h; P.y = t < .7 ? _kurA.y + (ust - _kurA.y) * y : ust + (_kurB.y - ust) * HM.Yum(.7, 1, t); p.hiz = 0; p.yerde = true; p.vy = 0; if (_kurT <= 0) { P.Al(_kurB); yuruyus.S.Tasindi(P); _sikY.Al(P); }
+            P.x = _kurA.x + (_kurB.x - _kurA.x) * h; P.z = _kurA.z + (_kurB.z - _kurA.z) * h; P.y = t < .7 ? _kurA.y + (ust - _kurA.y) * y : ust + (_kurB.y - ust) * HM.Yum(.7, 1, t); p.hiz = 0; p.yerde = true; p.vy = 0; if (_kurT <= 0) { double b = yuruyus.S.bak; P.Al(_kurB); yuruyus.S.Tasindi(P); yuruyus.S.bak = b; _sikY.Al(P); }
         }
 
         void Tutun(Merdiven m, bool ustten) { merdiven.Basla(m, ustten, p.pos, yuruyus.S.BakVar ? yuruyus.S.bak : p.yaw + HM.PI); hal = HareketHali.Merdiven; p.hiz = 0; p.kosu = false; p.Birak(); }

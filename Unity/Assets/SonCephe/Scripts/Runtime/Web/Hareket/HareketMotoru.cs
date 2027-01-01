@@ -10,7 +10,7 @@ namespace SonCephe.Web.Hareket
     {
         // hareketMotoru.js MOTOR
         public const double Adim = 1.0 / 120, EnDt = .1, HavaIvme = 5, HavaSap = 1.6, HavaDon = 3.2, G = 14, EnDusus = 55, Zipla = 5.2,
-            Basamak = .45, Egim = 50, Kay = 9, Yokla = .4, Gor = 16;
+            Basamak = .45, Egim = 50, Kay = 9, Yokla = .4, Gor = 16, CikHiz = 4.5;
         static double Ivme => HareketHizi.Ivme; static double DonIvme => HareketHizi.DonIvme; static double Fren => HareketHizi.Fren; static double Don => HareketHizi.Don; static double EnDon => HareketHizi.EnDon;
         static readonly double KosEgim = Math.Cos(Egim * Math.PI / 180);
 
@@ -55,6 +55,8 @@ namespace SonCephe.Web.Hareket
             return i && g ? (u + s) / 2 : i ? u : g ? s : 0;
         }
 
+        /// <summary>Orada durulamaz mı: dik yamaç, kayar.</summary>
+        public bool Kayar(Nokta p) { Normal(p, p.y); nx = double.NaN; return !Nbas && Ny < KosEgim; }
         void Normal(Nokta p, double y)
         {
             Nbas = false; double gx = Eks(p, y, 1, 0), gz = Eks(p, y, 0, 1), l = Math.Sqrt(gx * gx + 1 + gz * gz);
@@ -75,13 +77,41 @@ namespace SonCephe.Web.Hareket
             return g;
         }
 
+        // Koşarken tek adımda 12-45 cm yükselten yer basamak mı, yoksa kesintisiz dik yamaç mı (65-83°)? Basamağın önü de üstü de düzdür, yamaç adımın ortasında ve ilerisinde aynı eğimle sürer; yamaca koşarak çıkılmaz
+        bool Ucurum(Nokta p, double x0, double z0, double y1)
+        {
+            if (y1 - p.y < .01) return false; double y0 = yerde ? p.y : D.Zemin(x0, z0, p.y), cik = y1 - y0, dx = p.x - x0, dz = p.z - z0, l = HM.Boy(dx, dz); if (cik < (yerde ? .1 : .02) || l < 1e-5 || cik < l * 1.8) return false;
+            if (Math.Abs(D.Zemin(x0 + dx * .5, z0 + dz * .5, p.y) - y0 - cik * .5) > cik * .2) return false; double k = .1 / l, ileri = D.Zemin(p.x + dx * k, p.z + dz * k, y1) - y1, e = cik / l * .1; return ileri > e * .5 && ileri < e * 2;
+        }
+
         // Yarım metreden dik yükselen arazi duvardır: koşarak ya da zıplayarak içinden tepesine çıkılmaz, boyunca kayılır (kutu ve döşeme Zemin'de zaten bir basamağı aşamaz)
         void Yamac(Nokta p, double x0, double z0)
         {
-            double y1 = D.Zemin(p.x, p.z, p.y); if (y1 - p.y <= Basamak) return; const double a = .15;
+            double y1 = D.Zemin(p.x, p.z, p.y); if (y1 - p.y <= Basamak && !Ucurum(p, x0, z0, y1)) return; _degdi = true; const double a = .15;
             double gx = D.Zemin(p.x + a, p.z, p.y) - D.Zemin(p.x - a, p.z, p.y), gz = D.Zemin(p.x, p.z + a, p.y) - D.Zemin(p.x, p.z - a, p.y), l = HM.Boy(gx, gz); if (l < 1e-6) { p.x = x0; p.z = z0; return; }
             gx /= l; gz /= l; double q = (p.x - x0) * gx + (p.z - z0) * gz; if (q > 0) { p.x -= gx * q; p.z -= gz * q; double w = vx * gx + vz * gz; if (w > 0) { vx -= gx * w; vz -= gz * w; } if (!yerde && (w = kx * gx + kz * gz) > 0) { kx -= gx * w; kz -= gz * w; } }
             if (D.Zemin(p.x, p.z, p.y) - p.y > Basamak) { p.x = x0; p.z = z0; }
+        }
+
+        // Basamağın üstünde baş sığmıyorsa (alçak pencere, kiriş altı) çıkılmaz, önünde durulur. Yoksa gövde çıkar, üstteki duvar geri iter, yine çıkar: yerinde titrerdi
+        double BasSigar(Nokta p, double r, double g0)
+        {
+            D0.x = p.x; D0.y = g0; D0.z = p.z; D.It(D0, r, g0); double ix = D0.x - p.x, iz = D0.z - p.z, l = HM.Boy(ix, iz); if (l < .01) return g0; D0.y = p.y; if (Yer(D0, r) > g0 - .05) return g0; // itilen yer de basamağın üstünde: yana kayarak çıkar
+            ix /= l; iz /= l; double q = (p.x - once.x) * ix + (p.z - once.z) * iz, w = vx * ix + vz * iz; if (q < 0) { p.x -= ix * q; p.z -= iz * q; } if (w < 0) { vx -= ix * w; vz -= iz * w; }
+            double g = Yer(p, r); if (g - p.y > .05) { p.x = once.x; p.z = once.z; g = Yer(p, r); } return g;
+        }
+
+        // Dar köşeye dayanan gövde iki duvarın arasında gidip gelmesin: çubuk aynıyken bir önceki karenin tersine dönen küçük adım atılmaz.
+        // Oyuncu tutulmaz: istenen yön son atılan adımdan beri döndüyse (duvarda yavaşça bakış çevirmek) ya da ters yön 0,12 sn sürerse adım atılır; yine geri dönüyorsa titremedir, bekleme iki katına çıkar
+        bool _degdi, _degdiO; double _adX, _adZ, _gdX, _gdZ, _gdH, _geriT, _geriEn = .12; readonly Nokta _kare = new Nokta();
+        void Durul(Nokta p, Girdi g, double dt, bool yerdeydi)
+        {
+            double dx = p.x - _kare.x, dz = p.z - _kare.z; bool ayni = g.hiz > 0 && Math.Abs(g.x - _gdX) + Math.Abs(g.z - _gdZ) < .03 && Math.Abs(g.hiz - _gdH) < .3, degdi = _degdi || _degdiO; _degdiO = _degdi; if (!ayni) { _geriT = 0; _geriEn = .12; }
+            if (ayni && degdi && yerde && yerdeydi && dx * _adX + dz * _adZ < 0 && HM.Boy(dx, dz) < Math.Min(.06, 3 * dt))
+            {
+                _geriT += dt; if (_geriT < _geriEn) { p.Al(_kare); nx = double.NaN; gorY *= .5; vx *= .5; vz *= .5; return; } _geriEn = Math.Min(4, _geriEn * 2);
+            }
+            _geriT = 0; _adX = dx; _adZ = dz; _gdX = g.x; _gdZ = g.z; _gdH = g.hiz;
         }
 
         void IcAdim(Nokta p, Girdi g, double r, double h)
@@ -147,7 +177,14 @@ namespace SonCephe.Web.Hareket
                     }
                 }
                 // engelin içinde kalan gövde (siperin kıyısından düşme, kutunun kenarına iniş) tek karede metrelerce atılmaz, en çok 9 m/sn ile dışarı kayar
-                if (!HareketHizi.Web) { double bx = p.x - hx, bz = p.z - hz, bl = HM.Boy(bx, bz), en = Math.Max(9 * h, m / parca * 1.6); if (bl > en) { p.x = hx + bx / bl * en; p.z = hz + bz / bl * en; } }
+                if (!HareketHizi.Web)
+                {
+                    double bx = p.x - hx, bz = p.z - hz, bl = HM.Boy(bx, bz);
+                    if (bl > 1e-6)
+                    {   // kutudan inerken gövdenin kenarda kalan yarısı kutunun içindedir: duvara doğru gidilen yol geri alınır, gerisi yumuşak çıkar (bir karede 30 cm yana atlama olmaz)
+                        _degdi = true; double q = -((hx - x0) * bx + (hz - z0) * bz) / bl, en = Math.Max(0, q) * 1.05 + CikHiz * h; if (bl > en) { p.x = hx + bx / bl * en; p.z = hz + bz / bl * en; }
+                    }
+                }
                 // itilme yönündeki hız silinir: duvara sürtünerek gidilir, duvarda hız birikmez
                 double ix = p.x - hx, iz = p.z - hz, il = HM.Boy(ix, iz);
                 if (il > 1e-6)
@@ -158,7 +195,7 @@ namespace SonCephe.Web.Hareket
                 }
             }
             // düşey
-            double g0 = Yer(p, r);
+            double g0 = Yer(p, r); if (yerde && !HareketHizi.Web && g0 - p.y > .05 && g0 - p.y <= Basamak) g0 = BasSigar(p, r, g0);
             if (!yerde)
             {
                 double vy0 = vy; vy = Math.Max(-EnDusus, vy - G * h); p.y += (vy0 + vy) / 2 * h;
@@ -192,8 +229,9 @@ namespace SonCephe.Web.Hareket
         {
             dt = Math.Min(EnDt, Math.Max(0, dt)); kalkti = false; inis = 0;
             if (!(dt > 0)) return;
-            int n = (int)Math.Max(1, Math.Ceiling(dt / Adim - 1e-6)); double h = dt / n;
+            int n = (int)Math.Max(1, Math.Ceiling(dt / Adim - 1e-6)); double h = dt / n; bool yerdeydi = yerde; _kare.Al(p); _degdi = false;
             for (int i = 0; i < n; i++) IcAdim(p, g, r, h);
+            if (!HareketHizi.Web) Durul(p, g, dt, yerdeydi);
             g.zipla = 0;
             hiz = HM.Boy(vx, vz);
             if (hiz < .02 && !(g.hiz > 0 && (g.x != 0 || g.z != 0))) vx = vz = hiz = 0;

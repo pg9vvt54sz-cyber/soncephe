@@ -131,7 +131,7 @@ namespace SonCephe.Web.Hareket
             if (o == null || Math.Abs(HM.Sar(o.yaw + HM.PI - yon)) > TirmanPlani.Aci) return false;
             if (o.yuz - p.radius > Math.Min(TirmanPlani.EnUzak, TirmanPlani.Uzak + TirmanPlani.UzakHiz * S.hiz)) return false;
             double v = Math.Max(0, -S.vx * Math.Sin(o.yaw) - S.vz * Math.Cos(o.yaw));
-            tir = TirmanPlani.Yap(o, p.pos, v, faz > .5); tirT = 0; Birak(); p.Birak(); O.Ses("tirman", .55); return true;
+            if (!S.BakVar) S.bak = b; /* doğar doğmaz ya da sıkışmadan kurtulur kurtulmaz tırmanan: yön yoktu, gövdenin açısı NaN oluyordu */ tir = TirmanPlani.Yap(o, p.pos, v, faz > .5); tirT = 0; Birak(); p.Birak(); O.Ses("tirman", .55); return true;
         }
 
         // tırmanırken gövde plandaki yolu izler; joystick yolu bozmaz. Bitince hız ve denetim aynı karede motora döner
@@ -253,7 +253,7 @@ namespace SonCephe.Web.Hareket
         public void Devral(HareketGovde p, double vx, double vz, double yon, double simdi)
         {
             var P = p.pos; kim = p; sonT = simdi; Birak(); tir = null; S.Sifirla(); S.vx = vx; S.vz = vz; S.hiz = HM.Boy(vx, vz); S.bak = yon;
-            P.y = Math.Max(P.y, ZeminSu(P.x, P.z, P.y + .4)); yer.Al(P); havada = false;
+            double y0 = P.y; P.y = Math.Max(P.y, ZeminSu(P.x, P.z, P.y + .4)); if (!HareketHizi.Web) S.gorY = Math.Max(-.59, y0 - P.y); yer.Al(P); havada = false; // dipten doğrulan gövde yarım metre sıçramaz, yükselir
         }
 
         /// <summary>Yüzerken motorun bildiği yer güncel kalır.</summary>

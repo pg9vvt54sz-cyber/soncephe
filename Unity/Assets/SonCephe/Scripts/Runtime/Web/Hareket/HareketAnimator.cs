@@ -38,6 +38,10 @@ namespace SonCephe.Web.Hareket
         // ---- dışarıdan istenen işler
         /// <summary>Doldur, Cek, Koy, Incele: verilen sürede baştan sona oynar.</summary>
         public bool SilahIsi(string ad, float sure) { int i = Array.IndexOf(HareketAdlari.SilahIs, ad); if (i < 0 || sure <= 0f || Son.el != ElHali.Silah || Son.sinif == SilahSinifi.Fuze && ad == "Incele") return false; _is = i; _isT = 0f; _isS = sure; _s = ""; return true; }
+        /// <summary>Tek tek dolan silahta bu dolumda girecek fişek (0: dolu takım).</summary>
+        public int dolumFisek;
+        /// <summary>Uzaktaki oyuncunun dolumu: süresi bilinmez, evresi ağdan gelir. Eksi: dolum bitti ya da kesildi.</summary>
+        public void DolumEvresi(float e) { if (_is < 0 || HareketAdlari.SilahIs[_is] != "Doldur") return; if (e < 0f) SilahIsiBirak(); else _isT = Mathf.Min(e, .995f) * _isS; }
         public void SilahIsiBirak() { if (_is >= 0) { _is = -1; _s = ""; } }
         public bool SilahIsinde => _is >= 0; /// <summary>Süren silah işi ("" yok) ve evresi 0–1.</summary>
         public string SilahIsAdi => _is < 0 ? "" : HareketAdlari.SilahIs[_is];
