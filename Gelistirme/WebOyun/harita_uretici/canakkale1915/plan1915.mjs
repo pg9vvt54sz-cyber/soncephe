@@ -21,6 +21,7 @@ export function planla() {
   siper(2, [[-622, -270], [-604, -236], [-560, -222], [-500, -246]]);
   siper(2, [[-470, -196], [-462, -140], [-420, -80], [-370, -30], [-318, 18], [-250, 34], [-186, 46]], { uc: 'br' }); // köprüye giden bağlantı
   siper(2, [[-404, -268], [-398, -300], [-396, -340], [-396, -376]], { uc: 'rb' });
+  siper(2, [[KX + 7, KZ + 6.25], [KX + 7, KZ + 13.6]], { duz: 1, uc: 'br' }); // geniş merdivenin yarığı
   // ---- 2 Krater Sırtı
   siper(1, [[-742, 250], [-716, 268], [-690, 274], [-662, 280], [-640, 287], [-618, 276], [-612, 260]], { uc: 'rr', yan: 0 });
   siper(1, [[-690, 274], [-706, 306], [-700, 340], [-668, 362], [-622, 366], [-580, 352], [-554, 332]], { uc: 'br' }); // değirmene korunaklı yol
@@ -61,7 +62,7 @@ export function planla() {
   const bos0 = []; const PROP = yapilar({ A, al, R, rr, sipD, yolD, kiyiD, dereD, egim, KX, KZ }); for (const p of PROP) bos0.push([p[1], p[2], p[5] || 2]);
   const bos = (x, z, r) => !bos0.some(q => hyp(q[0] - x, q[1] - z) < q[2] + r);
   // ---- kraterler: [x, z, r, derinlik]
-  const KRATER = [[-640, 308, 9.5, 2.6], [-600, 320, 5, 1.5], [-655, 334, 6.5, 1.8], [-672, 302, 3.4, 1.1], [-594, 262, 6, 1.7], [-562, 276, 4.4, 1.3], [-530, 300, 5.5, 1.6], [-540, 356, 4, 1.2], [-478, -318, 2.6, .8], [-524, -284, 3, .9], [-10, 66, 5, 1.5], [-20, -598, 6, 1.5], [60, -586, 4.6, 1.3], [352, -226, 3, .7]], KSU = [0, 2, 4]; // KSU: yağmur suyu birikenler
+  const KRATER = [[-640, 308, 9.5, 2.6], [-600, 320, 5, 1.5], [-655, 334, 6.5, 1.8], [-672, 302, 3.4, 1.1], [-594, 262, 6, 1.7], [-562, 276, 4.4, 1.3], [-530, 300, 5.5, 1.6], [-540, 356, 4, 1.2], [-478, -318, 2.6, .8], [-524, -284, 3, .9], [-10, 66, 5, 1.5], [14, -588, 5.4, 1.5], [74, -588, 4.2, 1.2], [352, -247, 2.2, .5]], KSU = [0, 2, 4]; // KSU: yağmur suyu birikenler
   const krOk = (x, z, r) => al(x, z) > 2.5 && kiyiD(x, z) > r + 12 && dereD(x, z) > r + 16 && sipD(x, z) > r * 1.35 + 1.4 && yolD(x, z) > r * 1.35 + .6 && bos(x, z, r * 1.35) && !KRATER.some(k => hyp(k[0] - x, k[1] - z) < (k[2] + r) * 1.25) && !TUN.some(t => t.P.some((p, i) => hyp(p[0] - x, p[1] - z) < r + 6 && al(x, z) - t.y[i] - TH < 4)) && Math.abs(x) < Y - 40 && Math.abs(z) < Y - 40;
   const krSerp = (cx, cz, yr, n) => { for (let i = 0, k = 0; k < n && i < n * 40; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * yr, x = cx + cos(a) * d, z = cz + sin(a) * d, r = 1.8 + R() * R() * 4.6; if (!krOk(x, z, r)) continue; KRATER.push([y2(x), y2(z), y2(r), y2(Math.min(r * .32, 1.9))]); k++; } }; krSerp(-630, 300, 180, 120); krSerp(-500, -300, 190, 40); krSerp(-250, 180, 260, 44); krSerp(90, -560, 260, 16); krSerp(200, 420, 260, 30); krSerp(300, -100, 260, 18); krSerp(0, 0, 900, 90);
   // ---- dikenli tel: cephe siperlerinin önünde, 4 m'lik kazık aralığı
