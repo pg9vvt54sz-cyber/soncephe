@@ -68,7 +68,7 @@ namespace SonCephe.Web.Oyun
             var M = hareket.Mantik; var p = M.p; if (M.hal == HareketHali.Hava) return M.parasut ? "Parachute" : "Freefall"; if (M.hal == HareketHali.Merdiven) return "Merdiven_Tirman"; if (p.suda) return M.yuzme.Durum(p);
             if (!p.yarali && M.yuruyus.tir == null && o != null)
             {
-                var v = o.yakin.Su; if (v == Vurus.Sag) return "Knife_Attack"; if (v == Vurus.Sol) return "Knife_Slash_L"; if (v == Vurus.Agir) return "Knife_Stab"; if (o.Kaldiriyor) return "Revive_Kneel"; if (o.iyi.Esya != null) return o.iyi.Esya == "enerji" ? "Icecek" : "Heal_Use"; if (Time.timeAsDouble < _inceSon) { if (o.El == ElIsi.Silah && !o.Nisan && !o.atis.Dolduruyor) return "Silah_Incele"; _inceSon = 0; }
+                var v = o.yakin.Su; if (v == Vurus.Sag) return "Knife_Attack"; if (v == Vurus.Sol) return "Knife_Slash_L"; if (v == Vurus.Agir) return "Knife_Stab"; if (o.Kaldiriyor) return "Revive_Kneel"; if (o.iyi.Esya != null && !hareket.baglam.aracta) return o.iyi.Esya == "enerji" ? "Icecek" : "Heal_Use"; if (Time.timeAsDouble < _inceSon) { if (o.El == ElIsi.Silah && !o.Nisan && !o.atis.Dolduruyor) return "Silah_Incele"; _inceSon = 0; }
                 if (_jest.Length > 0) { if (hareket.animator.JestVar) return _jest; _jest = ""; }
             }
             return M.yuruyus.Durum(p, o == null || o.Sirtta);

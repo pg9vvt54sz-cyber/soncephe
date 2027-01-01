@@ -80,16 +80,17 @@ namespace SonCephe.Web.Savas
         /// <summary>Çantadaki sargı, ilk yardım ya da enerji içeceği (web kullan); kullanılamıyorsa nedeni yazılır.</summary>
         public void Kullan(string k)
         {
-            if (iyi.Esya != null) { IyilesmeDur(); return; } if (!Yaya || Suda || Tirman) return; if (!(canta.Esya.Al(k) > 0)) { S.Duyur("İyileştirme malzemen yok", 1.2f); return; }
+            if (iyi.Esya != null) { IyilesmeDur(); return; } if (!sag || yarali || Havada || Agirda || !Aracta && Tirman) return; if (Suda && !Aracta) { S.Duyur("Suda kullanılamaz", 1.2f); return; } // araçta şoför de yolcu da kullanır (web kullanilir)
+            if (!(canta.Esya.Al(k) > 0)) { S.Duyur("İyileştirme malzemen yok", 1.2f); return; }
             if (!IyilesmeMotoru.Yarar(k, can, iyi.Enerji)) { EsyaVeri.Iyilestir(k, out var i); S.Duyur(k == "enerji" ? "Enerjin zaten dolu" : can >= 100 ? "Canın dolu" : SavasCantasi.EsyaAdi(k) + " en çok " + i.tavan.ToString("0") + " cana kadar doldurur", 1.4f); return; }
-            if (!iyi.Basla(k)) return; atis.DolumIptal(); _inc = -1; Ses("iyiles", .6f); var a = H.animator; if (a != null) { a.icecek = k == "enerji"; a.Eylem("Heal_Use", (float)iyi.Sure, true); } S.CantaDegisti();
+            if (!iyi.Basla(k)) return; atis.DolumIptal(); _inc = -1; Ses("iyiles", .6f); if (Aracta) K.NisanBirak(); var a = H.animator; if (a != null && !Aracta) { a.icecek = k == "enerji"; a.Eylem("Heal_Use", (float)iyi.Sure, true); } S.CantaDegisti(); // araçta oturuş bozulmaz: yalnız çubuk dolar
         }
         public void IyilesmeDur() { if (iyi.Esya == null) { KaldirmaBirak(); return; } IyilesmeSil(); S.Duyur("İyileşme iptal edildi", 1f); }
         void IyilesmeKes(string neden) { if (iyi.Esya == null) return; IyilesmeSil(); S.Duyur("İyileşme iptal: " + neden, 1f); }
         void IyilesmeSil() { iyi.Iptal(); if (H.animator != null) { H.animator.JestBirak(); H.animator.EylemBirak(); } }
         void IyilesmeKare(float dt)
         {
-            if (iyi.Esya == null) { if (!Kaldiriyor) S.durum.islem = default; return; } string ip = yarali || !sag ? "yaralandın" : K.Ates && !Sirtta && !Aracta ? "ateş" : bomba.Mesgul > 0 ? "bomba" : yakin.Bekleme > 0 || yakin.YumrukBekleme > 0 ? "vuruş" : G.vy > 2 ? "zıplama" : null; if (ip != null) { IyilesmeKes(ip); return; }
+            if (iyi.Esya == null) { if (!Kaldiriyor) S.durum.islem = default; return; } string ip = yarali || !sag ? "yaralandın" : K.Ates && !Sirtta && (!Aracta || aracSilah) ? "ateş" : bomba.Mesgul > 0 ? "bomba" : yakin.Bekleme > 0 || yakin.YumrukBekleme > 0 ? "vuruş" : G.vy > 2 && !Aracta ? "zıplama" : null; if (ip != null) { IyilesmeKes(ip); return; }
             string e = iyi.Esya; double s = iyi.Sure; string b = iyi.Kare(dt); if (b != null)
             {
                 canta.Kullan(b); if (Net && S.Sahada) Mac.Iyiles(b); if (b == "enerji") iyi.Enerji = 100; else if (!Net || !S.Sahada) can = (float)IyilesmeMotoru.Uygula(b, can); if (H.animator != null) { H.animator.JestBirak(); H.animator.EylemBirak(); } S.durum.islem = default; S.CantaDegisti(); return;
