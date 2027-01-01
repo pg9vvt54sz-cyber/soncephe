@@ -172,7 +172,8 @@ namespace SonCephe.Web.Ag
             if (!string.IsNullOrEmpty(gorunum)) i.Ek("g", gorunum);
             ag.Gonder(i);
         }
-        public void AractanIn() => ag.Gonder(M("bin").Ek("i", -1));
+        /// <summary>Aracın son yeri önce bildirilir: sunucuda ve ötekilerde bıraktığım yerde durur.</summary>
+        public void AractanIn() { if (sonDurumVar && sonDurum.Arac >= 0) Yolla(AgSaat.Ms, true); ag.Gonder(M("bin").Ek("i", -1)); }
         public void TopAt(Vector3 yon) => ag.Gonder(YonEk(M("top"), yon));
         /// <param name="kisi">Vurulan kişi; yoksa -1.</param>
         /// <param name="arac">Vurulan araç; yoksa -1.</param>

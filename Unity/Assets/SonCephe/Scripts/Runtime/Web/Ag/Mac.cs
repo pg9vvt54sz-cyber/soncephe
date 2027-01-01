@@ -28,6 +28,7 @@ namespace SonCephe.Web.Ag
     public sealed partial class Mac
     {
         readonly AgBaglanti ag;
+        public AgBaglanti Baglanti => ag;
         readonly Profil profil;
         readonly AgKisi[] anlik = new AgKisi[256];
         readonly List<AgKisi> gorunen = new List<AgKisi>(128);
