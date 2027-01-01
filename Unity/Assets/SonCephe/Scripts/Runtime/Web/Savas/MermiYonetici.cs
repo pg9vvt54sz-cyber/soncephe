@@ -36,11 +36,11 @@ namespace SonCephe.Web.Savas
             s.uc = o + d * s.t; return s;
         }
 
-        /// <summary>Bir mermi: yolu, izi ve çarpması. d saçılmış birim yön; iz: izin başladığı yer (namlu).</summary>
-        public MermiSonucu At(Vector3 o, Vector3 d, float menzil, string silah, Vector3 iz, SavasHedefi atan, int haricArac = -1)
+        /// <summary>Bir mermi: yolu, izi ve çarpması. d saçılmış birim yön; iz: izin başladığı yer (namlu); izli: uçan iz çizilsin.</summary>
+        public MermiSonucu At(Vector3 o, Vector3 d, float menzil, string silah, Vector3 iz, SavasHedefi atan, int haricArac = -1, bool izli = true)
         {
             var s = Coz(o, d, menzil, atan, haricArac); bool ben = atan != null && atan.ben; if (ben && s.dunya && s.t < menzil - .001f && DunyaVuruldu != null) DunyaVuruldu(s.vurus, o, d);
-            var k = KareYonetici.Kamera; if (ben || k != null && (o - k.transform.position).sqrMagnitude < 28900f) EfektYonetici.MermiIzi(iz, s.uc, silah); if (Gecti != null) Gecti(o, s.uc, ben);
+            var k = KareYonetici.Kamera; if (izli && (ben || k != null && (o - k.transform.position).sqrMagnitude < 28900f)) EfektYonetici.MermiIzi(iz, s.uc, silah); if (Gecti != null) Gecti(o, s.uc, ben);
             if (s.kisi != null) EfektYonetici.Carpma(s.uc, "et"); else if (s.hedefVar) EfektYonetici.Carpma(s.uc, s.hedef.h.tur == "daire" ? "beton" : "metal"); else if (s.arac >= 0) EfektYonetici.Carpma(s.uc, "metal"); else if (s.dunya && s.t < menzil - .5f) EfektYonetici.Carpma(s.uc, string.IsNullOrEmpty(s.vurus.malzeme) ? "beton" : s.vurus.malzeme);
             return s;
         }

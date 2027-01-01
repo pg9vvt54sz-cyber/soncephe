@@ -49,11 +49,12 @@ namespace SonCephe.Web.Arayuz
         Dugum Sr(double v, double a, double b, double adim, Action<double, bool> f, string ad) { double Y_(float t) => Math.Round((a + (b - a) * t) / adim) * adim; return Kit.Surgu((float)((v - a) / (b - a)), t => { f(Y_(t), false); Yenile(); }, t => { f(Y_(t), true); Yenile(); }).Ad(ad); }
 
         // ---------------------------------------------------------------- Genel
-        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") };
+        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") }, NI = { ("nokta", "Kırmızı Nokta"), ("ucgen", "Yeşil Üçgen"), ("beyaz", "Beyaz Nokta"), ("siyah", "Siyah Nokta") };
         void Genel(Dugum g)
         {
             g.Ekle(Kutu().Ekle(An("aimAssist", "Nişan Yardımı", "Nişangâh düşmanın üstündeyken bakış yavaşlar. Mermiyi yönlendirmez."), An("duvarE", "Duvar Engellemesi", "Silahının önü duvarla kapalıysa nişangâhta kırmızı çarpı çıkar."),
-                Se("kurAtes", "Kurmalı Tüfek Atış Modu", DB, "Kar98k, M24, AWM. Dokun: basınca ateş eder. Bırak: basılıyken nişan alırsın, parmağını kaldırınca ateş eder."), Se("pomAtes", "Pompalı Atış Modu", DB, "Dokun: basınca ateş eder. Bırak: parmağını kaldırınca ateş eder.")));
+                Se("kurAtes", "Kurmalı Tüfek Atış Modu", DB, "Kar98k, M24, AWM. Dokun: basınca ateş eder. Bırak: basılıyken nişan alırsın, parmağını kaldırınca ateş eder."), Se("pomAtes", "Pompalı Atış Modu", DB, "Dokun: basınca ateş eder. Bırak: parmağını kaldırınca ateş eder."),
+                Se("nisIsr", "Nişan İşareti", NI, "Silahta dürbün yokken nişan alınca ekranın ortasında görünen işaret. 3x, 4x, 6x ve 8x dürbünlerin çizgisi değişmez.", true)));
             g.Ekle(Kutu().Ekle(An("leanAds", "Eğil & Dürbün Aç", "Sağa ya da sola eğilince dürbün de açılır."), An("dikiz", "Dikiz & Ateş", "Kapatırsan sağa ve sola eğilme düğmeleri kalkar."),
                 Se("egMod", "Eğilme Modu", UC, "Dokun: dokununca eğilir, yeniden dokununca doğrulur. Basılı Tut: basılıyken eğilir. Karma: kısa dokunursan kalır, basılı tutarsan bırakınca doğrulur."), An("egKam", "Eğilirken Kamera Dönüşü", "Eğilme düğmesine basan parmağını sürükleyerek kamerayı da çevirirsin."),
                 Se("aimMode", "Dürbün Modu", UC, "Dokun: dokununca açılır, yeniden dokununca kapanır. Basılı Tut: basılıyken açıktır. Karma: kısa dokunursan açık kalır, basılı tutarsan bırakınca kapanır."), An("nisKam", "Nişan Alırken Kamera Dönüşü", "Nişan düğmesine basan parmağını sürükleyerek kamerayı da çevirirsin.")));

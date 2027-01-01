@@ -49,12 +49,13 @@ namespace SonCephe.Web.Arayuz
         static string Yuzde(float v) => Math.Round(v * 100) + "%";
 
         // ---------------------------------------------------------------- Genel
-        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") };
+        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") }, NI = { ("nokta", "Kırmızı Nokta"), ("ucgen", "Yeşil Üçgen"), ("beyaz", "Beyaz Nokta"), ("siyah", "Siyah Nokta") };
         Dugum AM(string k, string ad, string not = null) => A(ad, MacAyarlari.Acik(k), v => MacAyarlari.Yaz(k, v), not);
         void Genel(Dugum g)
         {
             var S = Ayar; g.Ekle(Kutu(A("Nişan Yardımı", S.aimAssist, v => S.aimAssist = v, "Nişangâh düşmanın üstündeyken bakış yavaşlar. Mermiyi yönlendirmez."), AM("duvarE", "Duvar Engellemesi", "Silahının önü duvarla kapalıysa nişangâhta kırmızı çarpı çıkar."),
-                B("Kurmalı Tüfek Atış Modu", MacAyarlari.Secim("kurAtes"), DB, v => MacAyarlari.Yaz("kurAtes", v), "Kar98k, M24, AWM. Dokun: basınca ateş eder. Bırak: basılıyken nişan alırsın, parmağını kaldırınca ateş eder."), B("Pompalı Atış Modu", MacAyarlari.Secim("pomAtes"), DB, v => MacAyarlari.Yaz("pomAtes", v), "Dokun: basınca ateş eder. Bırak: parmağını kaldırınca ateş eder.")),
+                B("Kurmalı Tüfek Atış Modu", MacAyarlari.Secim("kurAtes"), DB, v => MacAyarlari.Yaz("kurAtes", v), "Kar98k, M24, AWM. Dokun: basınca ateş eder. Bırak: basılıyken nişan alırsın, parmağını kaldırınca ateş eder."), B("Pompalı Atış Modu", MacAyarlari.Secim("pomAtes"), DB, v => MacAyarlari.Yaz("pomAtes", v), "Dokun: basınca ateş eder. Bırak: parmağını kaldırınca ateş eder."),
+                B("Nişan İşareti", MacAyarlari.Secim("nisIsr"), NI, v => MacAyarlari.Yaz("nisIsr", v), "Silahta dürbün yokken nişan alınca ekranın ortasında görünen işaret. 3x, 4x, 6x ve 8x dürbünlerin çizgisi değişmez.", true)),
             Kutu(A("Eğil & Dürbün Aç", S.leanAds, v => S.leanAds = v, "Sağa ya da sola eğilince dürbün de açılır."), A("Dikiz & Ateş", S.dikiz, v => S.dikiz = v, "Kapatırsan sağa ve sola eğilme düğmeleri kalkar."),
                 B("Eğilme Modu", S.egMod, UC, v => S.egMod = v, "Dokun: dokununca eğilir, yeniden dokununca doğrulur. Basılı Tut: basılıyken eğilir. Karma: kısa dokunursan kalır, basılı tutarsan bırakınca doğrulur."), A("Eğilirken Kamera Dönüşü", S.egKam, v => S.egKam = v, "Eğilme düğmesine basan parmağını sürükleyerek kamerayı da çevirirsin."),
                 B("Dürbün Modu", S.aimMode, UC, v => S.aimMode = v, "Dokun: dokununca açılır, yeniden dokununca kapanır. Basılı Tut: basılıyken açıktır. Karma: kısa dokunursan açık kalır, basılı tutarsan bırakınca kapanır."), A("Nişan Alırken Kamera Dönüşü", S.nisKam, v => S.nisKam = v, "Nişan düğmesine basan parmağını sürükleyerek kamerayı da çevirirsin.")));

@@ -51,7 +51,7 @@ namespace SonCephe.Web.Arayuz
         public override void Kare(float dt)
         {
             if (xh == null) return; if (hitBit >= 0) { float t = H.Zaman - hitBit; if (t > 0) { hit.SolmaKoy(1 - t / .15f); if (t > .15f) hitBit = -1; } } if (vurBit >= 0) { float t = H.Zaman - vurBit; if (t > 0) { vur.SolmaKoy(1 - t / .25f); if (t > .25f) vurBit = -1; } }
-            bool gor = !(H.Izle || H.Ucus || H.Revirde || H.MacBitti || H.Duzenleniyor || !D.sag || D.yarali || H.Havanda || H.Kilitli || H.Top || H.Taramali || H.Sofor || H.K.goz || D.elDurbunu || D.durbunde || D.nisanda && H.K.fpp); xh.Gorun(gor);
+            bool gor = !(H.Izle || H.Ucus || H.Revirde || H.MacBitti || H.Duzenleniyor || !D.sag || D.yarali || H.Havanda || H.Kilitli || H.Top || H.Taramali || H.Sofor || H.K.goz || D.elDurbunu || D.durbunde || D.nisanda); xh.Gorun(gor);
             if (gor)
             {
                 float sp = float.IsNaN(D.nisangahAcikligi) ? D.sacilma : D.nisangahAcikligi; if (!D.nisanda && !H.K.fpp) sp *= .85f; acilma *= Mathf.Exp(-Mathf.Min(.1f, dt) * 9); int g = Mathf.RoundToInt(8 + Mathf.Clamp(sp * (H.Y.Boy / 2) / Mathf.Tan((D.nisanda ? H.KameraFov : 58) * Mathf.PI / 360), 3, 56) + acilma);

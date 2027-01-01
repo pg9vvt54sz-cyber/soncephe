@@ -15,8 +15,8 @@ namespace SonCephe.Web.Savas
         public static string Ad(string k) => k == "kirmizi" ? "Refleks nişangâh" : k == "yan" ? "Yan nişangâh" : k == "x3" ? "3x dürbün" : k == "x4" ? "4x dürbün" : k == "x6" ? "6x dürbün" : k == "x8" ? "8x dürbün" : k == "fuze" ? "Füzeatar dürbünü" : "Demir nişangâh";
         public static bool Buyuten(string k) => k == "x3" || k == "x4" || k == "x6" || k == "x8";
         public static bool Degisken(string k, out double a, out double b) { a = k == "x6" ? 3 : 4; b = k == "x6" ? 6 : 8; return k == "x6" || k == "x8"; }
-        /// <summary>3x ve 4x ekranda ötekilerden biraz küçüktür.</summary>
-        public static double Boyu(string k) => k == "x3" ? .8 : k == "x4" ? .86 : 1;
+        /// <summary>Dürbünün ekrandaki boyu: gövdenin halkası üstte ve altta ekrandan taşmaz.</summary>
+        public static double Boyu(string k) => k == "x3" ? .71 : k == "x4" ? .73 : k == "x6" ? .76 : .78;
 
         /// <summary>0–1 göze geliş; Tp: üçüncü şahıstan geçiş.</summary>
         public double K { get; private set; } public double Tp { get; private set; } public bool Nisanda { get; private set; } public string Tur { get; private set; } = "demir";

@@ -34,6 +34,12 @@ static class AtisGezTesti
             // sunucu/mac.js atisHak: en hızlı ateşte ve her boşalışta dolumla hiçbir vuruş reddedilmez (sa: web'in atış arası)
             double sa = id == "Kar98" ? 1.25 : id == "M24" ? 1.05 : id == "AWM" ? 1.4 : .95; foreach (int doldur in new[] { 5, 1, 2 }) { A = new AtisMotoru(); m = Dolu(); double hak = 3, son = 0, t = 0; int atis = 0, red = 0; bool b = false; while (t < 60) { t += dt; b = !b; if (A.Kare(dt, d, m, G(b), out _) == AtisSonuc.Ates) { hak = Math.Min(3, hak + (t - son) / sa * 1.15); son = t; atis++; if (hak < 1) red++; else hak--; } if (d.Sarjor - m.sarjor >= doldur && !A.Dolduruyor) A.DolumBasla(d, m); m.kutu.n = 99; } Bak(red == 0, $"{id} {fps} fps, {doldur} mermide bir dolum: sunucu {atis} atışın {red} tanesini saymaz"); if (fps == 60) Console.WriteLine($"  {id} {doldur} mermide dolum: 60 sn'de {atis} atış, sunucunun reddettiği {red}"); }
         }
+        // isabet payı: yalnız Ali ve Esma (Askim) hesabında 2 cm; yandan 1,5 cm kaçan mermi değer, 3 cm kaçan değmez
+        {
+            Bak(IsabetHesabi.HesapPayi("Ali") == .02 && IsabetHesabi.HesapPayi("Askim") == .02 && IsabetHesabi.HesapPayi("") == 0 && IsabetHesabi.HesapPayi("Ahu") == 0 && IsabetHesabi.HesapPayi(null) == 0, "isabet payı hesapları"); Bak(IsabetHesabi.Pay == 0, "pay baştan açık");
+            var u = new GovdeOlcu { konum = UnityEngine.Vector3.zero, olcek = 1 }; bool V(float kac, string h) { IsabetHesabi.Pay = IsabetHesabi.HesapPayi(h); bool r0 = IsabetHesabi.Govde(u, new UnityEngine.Vector3(.235f + kac, 1f, -10f), UnityEngine.Vector3.forward, 400, out _, out _); IsabetHesabi.Pay = 0; return r0; }
+            Bak(V(-.01f, "") && !V(.015f, "") && V(.015f, "Ali") && V(.015f, "Askim") && !V(.03f, "Ali") && !V(.03f, ""), "isabet payı 2 cm değil"); Console.WriteLine("  isabet payı: 1,5 cm yandan herkes " + V(.015f, "") + ", Ali " + V(.015f, "Ali") + ", 3 cm yandan Ali " + V(.03f, "Ali"));
+        }
         Console.WriteLine(kotu == 0 ? "ATIŞ: hepsi geçti" : $"ATIŞ: {kotu} KALDI"); return kotu == 0 ? 0 : 1;
     }
 }

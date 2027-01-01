@@ -15,22 +15,22 @@ namespace SonCephe.Web.Savas
     [DisallowMultipleComponent]
     public sealed class SavasEkrani : MonoBehaviour
     {
-        public const int Sira = -20; const float R = .515f, EN = 1.56f;
+        public const int Sira = -20; const float R = .515f, EN = 2f * 1.62f * R; static readonly string[] BUYUTEN = { "x3", "x4", "x6", "x8" };
         public OptikMotoru optik; public ElDurbunu elDurbunu; public BulaniklikMotoru bulanik; public FuzeKilidi kilit; public FuzeYonetici fuze; public DusmanIsaretleri isaret;
         /// <summary>fuzeGoster: füzeatar elde ve arıyor ya da dürbünde; fuzeSayi: bütün füzeler; duvar: namlunun önü kapalı.</summary>
         public bool fpp, fuzeGoster, fuzeDurbun, fuzeDoluyor, duvar, gizli; public int fuzeSayi; public double an; public Vector3 oyuncu;
 
-        Canvas _tuval; RectTransform _k; CanvasGroup _boruG, _cizgiG; RectTransform _boru, _boruC, _cizgi, _nokta, _yan, _el, _duvar, _fz, _fzD, _fzK, _fzU; RawImage _cam, _catlak; HalkaGrafik _isi, _kara, _perde, _sis; Text _elYazi, _elKat, _fzYazi, _fzUyari; Image _uyariZemin; Graphic[] _kose, _noktaG, _yanG; Image[] _elYan;
+        Canvas _tuval; RectTransform _k; CanvasGroup _boruG, _cizgiG; RectTransform _boru, _boruC, _cizgi, _nokta, _yan, _el, _duvar, _fz, _fzD, _fzK, _fzU; RawImage _cam, _catlak; HalkaGrafik _golge, _kara, _perde, _sis; Text _elYazi, _elKat, _fzYazi, _fzUyari; Image _uyariZemin; Graphic[] _kose, _noktaG, _yanG; Image[] _elYan; RawImage _govde, _cz; readonly Texture2D[] _govdeD = new Texture2D[4], _czD = new Texture2D[4]; int _tur = -1, _isaretNo; Texture2D[] _isaretD; RawImage _noktaR;
         readonly List<Isaret> _is = new List<Isaret>(); sealed class Isaret { public GameObject g; public RectTransform t; public Text m; public int metre = -1; public CanvasGroup a; }
         readonly List<string> _adres = new List<string>(); Font _yazi; float _h = -1f, _w, _olcek = 1f, _yan1; int _elM = -9, _elZ = -9, _uy = -1; string _fy; bool _bitti;
 
         public static async Task<SavasEkrani> Olustur()
         {
-            var g = new GameObject("SavasEkrani"); DontDestroyOnLoad(g); var e = g.AddComponent<SavasEkrani>(); var a = new[] { "keskin_govde", "keskin_cam", "keskin_catlak", "keskin_cizgi", "nisan_kirmizi", "nisan_yan", "el_durbunu" }; var d = new Texture2D[a.Length];
+            var g = new GameObject("SavasEkrani"); DontDestroyOnLoad(g); var e = g.AddComponent<SavasEkrani>(); var a = new[] { "keskin_cam", "keskin_catlak", "nisan_kirmizi", "nisan_yan", "el_durbunu", "govde_x3", "govde_x4", "govde_x6", "govde_x8", "cizgi_x3", "cizgi_x4", "cizgi_x6", "cizgi_x8", "nisan_ucgen", "nisan_beyaz", "nisan_siyah" }; var d = new Texture2D[a.Length];
             for (int i = 0; i < a.Length; i++) { string y = "Silah/Optik/" + a[i]; d[i] = await Icerik.Al<Texture2D>(y); if (e == null) { if (d[i] != null) Icerik.Birak<Texture2D>(y); return null; } if (d[i] != null) e._adres.Add(y); else Debug.LogError("Dürbün katmanı yok: " + y); }
             e.Kur(d); return e;
         }
-        void OnDestroy() { _bitti = true; foreach (var y in _adres) Icerik.Birak<Texture2D>(y); _adres.Clear(); }
+        void OnDestroy() { _bitti = true; BulaniklikGecisi.Durbun = Vector4.zero; foreach (var y in _adres) Icerik.Birak<Texture2D>(y); _adres.Clear(); }
 
         // ------------------------------------------------------------------ kurulum
         static RectTransform Kutu(string ad, Transform e) { var t = new GameObject(ad, typeof(RectTransform)).GetComponent<RectTransform>(); t.SetParent(e, false); t.anchorMin = t.anchorMax = t.pivot = new Vector2(.5f, .5f); return t; }
@@ -47,12 +47,14 @@ namespace SonCephe.Web.Savas
             _yazi = Resources.Load<Font>("Arayuz/Yazi/BarlowCondensed-700"); if (_yazi == null) _yazi = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             _tuval = gameObject.AddComponent<Canvas>(); _tuval.renderMode = RenderMode.ScreenSpaceOverlay; _tuval.sortingOrder = Sira; _k = (RectTransform)transform;
             _sis = Halka("Sis", _k, new[] { 0f, 1f }, C(0xb9, 0xbf, 0xc3, 1f), C(0x8f, 0x97, 0x9c, 1f)); _perde = Halka("Bulanik", _k, new[] { 0f, .25f, 1f }, C(20, 8, 4, .18f), C(20, 8, 4, .18f), C(18, 4, 2, .92f));
-            // dürbün borusu: karartılmış çevre, gövde, cam, çatlak, ısı parlaması, siyahlık; çizgi ayrı durur
-            _boru = Kutu("Boru", _k); _boruG = _boru.gameObject.AddComponent<CanvasGroup>(); Halka("Cevre", _boru, new[] { .56f, 8f }, C(4, 5, 7, .58f), C(4, 5, 7, .58f)); _boruC = Kutu("Cam", _boru); _cam = Resim("Kaplama", _boruC, d[1]); _catlak = Resim("Catlak", _boruC, d[2]);
-            _isi = Halka("Isi", _boruC, new[] { 0f, .55f, 1f }, C(214, 190, 150, .95f), C(150, 126, 92, .85f), C(60, 48, 34, .9f)); _kara = Halka("Kara", _boruC, new[] { 0f, 1f }, C(5, 6, 7, 1f), C(5, 6, 7, 1f)); Boy(Resim("Govde", _boru, d[0]).rectTransform, EN, EN); Boy(_cam.rectTransform, 2f, 2f); Boy(_catlak.rectTransform, 2f, 2f); _boruC.localScale = Vector3.one * R;
-            var cz = Resim("Cizgi", _k, d[3]); _cizgi = cz.rectTransform; Boy(_cizgi, 2f * R, 2f * R); _cizgiG = _cizgi.gameObject.AddComponent<CanvasGroup>();
-            var n = Resim("Nokta", _k, d[4]); _nokta = n.rectTransform; _noktaG = new Graphic[] { n }; var y = Resim("Yan", _k, d[5]); _yan = y.rectTransform; _yanG = new Graphic[] { y };
-            _el = Kutu("ElDurbunu", _k); _elYan = new Image[4]; for (int i = 0; i < 4; i++) _elYan[i] = Dolgu("Dis" + i, _el, C(5, 6, 7, 1f)); var el = Resim("Cam", _el, d[6]); Boy(el.rectTransform, 1520f / 920f, 1f); _elYazi = Yazi("Metre", _k, Color.white); _elKat = Yazi("Kat", _k, C(0xff, 0xe9, 0xae, 1f));
+            // dürbün borusu: karartılmış çevre, gövde, cam, çatlak, gölge, siyahlık; çizgi ayrı durur
+            _boru = Kutu("Boru", _k); _boruG = _boru.gameObject.AddComponent<CanvasGroup>(); Halka("Cevre", _boru, new[] { R * 1.02f, R * 1.45f, 1.6f, 8f }, C(4, 5, 7, .72f), C(4, 5, 7, .50f), C(4, 5, 7, .62f), C(4, 5, 7, .62f)); _boruC = Kutu("Cam", _boru); _cam = Resim("Kaplama", _boruC, d[0]); _catlak = Resim("Catlak", _boruC, d[1]); for (int i = 0; i < 4; i++) { _govdeD[i] = d[5 + i]; _czD[i] = d[9 + i]; } _isaretD = new[] { d[2], d[13], d[14], d[15] };
+            // gözün kaymasıyla camın kenarına giren gölge: dönerken ve atışta bir yana kayar, dışını gövde örter
+            _golge = Halka("Golge", _boruC, new[] { .90f, 1.0f, 1.05f, 1.10f }, C(3, 4, 5, 0f), C(3, 4, 5, .55f), C(3, 4, 5, .97f), C(3, 4, 5, .97f));
+            _kara = Halka("Kara", _boruC, new[] { 0f, 1f }, C(5, 6, 7, 1f), C(5, 6, 7, 1f)); _govde = Resim("Govde", _boru, d[5]); Boy(_govde.rectTransform, EN, EN); Boy(_cam.rectTransform, 2f, 2f); Boy(_catlak.rectTransform, 2f, 2f); _boruC.localScale = Vector3.one * R;
+            _cz = Resim("Cizgi", _k, d[9]); _cizgi = _cz.rectTransform; Boy(_cizgi, 2f * R, 2f * R); _cizgiG = _cizgi.gameObject.AddComponent<CanvasGroup>();
+            var n = Resim("Nokta", _k, d[2]); _nokta = n.rectTransform; _noktaG = new Graphic[] { n }; _noktaR = n; var y = Resim("Yan", _k, d[3]); _yan = y.rectTransform; _yanG = new Graphic[] { y };
+            _el = Kutu("ElDurbunu", _k); _elYan = new Image[4]; for (int i = 0; i < 4; i++) _elYan[i] = Dolgu("Dis" + i, _el, C(5, 6, 7, 1f)); var el = Resim("Cam", _el, d[4]); Boy(el.rectTransform, 1520f / 920f, 1f); _elYazi = Yazi("Metre", _k, Color.white); _elKat = Yazi("Kat", _k, C(0xff, 0xe9, 0xae, 1f));
             // füze: dürbün, köşeli çerçeve, yazı, uyarı
             _fz = Kutu("Fuze", _k); _fzD = Kutu("Durbun", _fz); Halka("Zemin", _fzD, new[] { 0f, .39f, .454f, .464f, 4f }, C(20, 60, 20, .10f), C(10, 30, 10, .16f), C(4, 10, 4, .6f), C(3, 5, 3, 1f), C(3, 5, 3, 1f)); Halka("Cember", _fzD, new[] { .457f, .460f, .4601f, .465f }, C(110, 130, 90, .35f), C(110, 130, 90, .35f), C(0x10, 0x14, 0x0e, 1f), C(0x10, 0x14, 0x0e, 1f));
             const float s = .62f / 200f; Color z = C(0xd8, 0xf3, 0xc8, .8f); Halka("Halka62", _fzD, new[] { 61.4f * s, 62.6f * s }, new Color(z.r, z.g, z.b, .44f), new Color(z.r, z.g, z.b, .44f));
@@ -71,21 +73,28 @@ namespace SonCephe.Web.Savas
         void Kenar(int i, float x, float y, float w, float h) { var t = _elYan[i].rectTransform; t.anchoredPosition = new Vector2(x, y); t.sizeDelta = new Vector2(w, h); }
         static void Yaz(Text t, float boy, float y) { t.fontSize = Mathf.RoundToInt(boy); t.rectTransform.anchoredPosition = new Vector2(0f, y); }
         static void Ac(Component c, bool a) { if (c.gameObject.activeSelf != a) c.gameObject.SetActive(a); }
+        static void Tak(RawImage r, Texture2D d) { r.texture = d; r.enabled = d != null; }
         static void Saydam(Graphic g, float a) { bool v = a > .004f; Ac(g, v); if (v) g.canvasRenderer.SetAlpha(a); }
 
         // ------------------------------------------------------------------ kare
         /// <summary>Kameradan sonra, karede bir kez.</summary>
         public void Kare(float dt)
         {
-            if (_bitti || _k == null) return; var kam = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; if (_tuval.enabled == (gizli || kam == null)) _tuval.enabled = !(gizli || kam == null); if (!_tuval.enabled) return; Olcule(); float H = _h; bool el = elDurbunu != null && elDurbunu.Acik;
+            if (_bitti || _k == null) return; var kam = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; if (_tuval.enabled == (gizli || kam == null)) _tuval.enabled = !(gizli || kam == null); if (!_tuval.enabled) { BulaniklikGecisi.Durbun = Vector4.zero; return; } Olcule(); float H = _h; bool el = elDurbunu != null && elDurbunu.Acik;
             Saydam(_sis, SisYonetici.Perde); Saydam(_perde, bulanik != null ? (float)bulanik.Perde : 0f);
             float a = optik != null && !el ? (float)optik.Gorunur(fpp) : 0f; bool boru = a > 0f && OptikMotoru.Buyuten(optik.Tur), nok = a > 0f && optik.Tur == "kirmizi", yan = a > 0f && optik.Tur == "yan"; Ac(_boru, boru); Ac(_cizgi, boru); Ac(_nokta, nok); Ac(_yan, yan);
-            if (nok) _noktaG[0].canvasRenderer.SetAlpha(a); if (yan) _yanG[0].canvasRenderer.SetAlpha(a);
-            if (boru)
+            if (nok && _isaretNo != SavasAyari.NisanIsareti) { _isaretNo = SavasAyari.NisanIsareti; Tak(_noktaR, _isaretD[_isaretNo]); } if (nok) _noktaG[0].canvasRenderer.SetAlpha(a); if (yan) _yanG[0].canvasRenderer.SetAlpha(a);
+            Vector4 cevre = Vector4.zero; if (boru)
             {
+                int tr = System.Array.IndexOf(BUYUTEN, optik.Tur); if (tr != _tur && tr >= 0) { _tur = tr; Tak(_govde, _govdeD[tr]); Tak(_cz, _czD[tr]); }
                 optik.Boru(out double x, out double y, out double don, out double ol, out double kr); float kb = (float)OptikMotoru.Boyu(optik.Tur); var p = new Vector2((float)x, -(float)y) * H; var q = Quaternion.Euler(0f, 0f, -(float)don); var s = Vector3.one * ((float)ol * H * kb);
-                _boru.anchoredPosition = _cizgi.anchoredPosition = p; _boru.localRotation = _cizgi.localRotation = q; _boru.localScale = _cizgi.localScale = s; _boruG.alpha = a; _cizgiG.alpha = a * (1f - (float)kr); Saydam(_kara, (float)kr); Saydam(_isi, (float)optik.Isi); Saydam(_catlak, (float)optik.Catlak);
+                _boru.anchoredPosition = p; _boru.localRotation = q; _boru.localScale = _cizgi.localScale = s;
+                // çizginin ortası merminin gittiği yerdir: göze gelince ekranın ortasında durur, dönerken ve atışta yalnız gövde oynar
+                _cizgi.anchoredPosition = p - new Vector2((float)(optik.Tx * .6 + optik.Ox * .5), -(float)(optik.Ty * .6 + optik.Oy * .5)) * H; _cizgi.localRotation = Quaternion.identity; _golge.rectTransform.anchoredPosition = Vector2.ClampMagnitude(new Vector2((float)(-optik.Ox * 1.2 - optik.Tx * 2), (float)(optik.Oy * 1.2 + optik.Ty * 2)), .05f);
+                cevre = new Vector4(p.x / H, p.y / H, R * (float)ol * kb * 1.02f, a * (1f - (float)kr)); _boruG.alpha = a; _cizgiG.alpha = a * (1f - (float)kr); Saydam(_kara, (float)kr); Saydam(_catlak, (float)optik.Catlak);
             }
+            // en düşük düzeyde bulanıklık yoktur, çevre yalnız kararır
+            var mp = PerfState.Mobile ? MobilePerformanceManager.Instance : null; BulaniklikGecisi.Durbun = mp != null && mp.Quality.Level <= 0 ? Vector4.zero : cevre;
             Ac(_el, el); Ac(_elYazi, el); Ac(_elKat, el); if (el) { if (elDurbunu.Metre != _elM) { _elM = elDurbunu.Metre; _elYazi.text = _elM > 0 ? _elM + " m" : ElDurbunu.EnUzak + "+ m"; } if (elDurbunu.Sira != _elZ) { _elZ = elDurbunu.Sira; _elKat.text = ElDurbunu.Kademe[_elZ] + "x"; } }
             Ac(_duvar, duvar && !el); FuzeCiz(kam, dt); IsaretCiz(kam);
         }

@@ -59,7 +59,7 @@ namespace SonCephe.Web.Arayuz
         }
         static void AyarDegisti(string ad)
         {
-            switch (ad) { case "autoPick": case "autoHelmet": case "duvarE": case "kurAtes": case "pomAtes": SavasAyari.Oku(MacAyarlari.Sozluk()); break; case "sesDuzey": case "aKs": case "mikDuzey": if (s_Ben != null) s_Ben.KonusmaYaz(); break; default: if (ad.EndsWith("Vol", StringComparison.Ordinal) || ad == "vol" || ad[0] == 'a' && ad.Length > 1 && char.IsUpper(ad[1])) SesleriYaz(); break; }
+            switch (ad) { case "autoPick": case "autoHelmet": case "duvarE": case "kurAtes": case "pomAtes": case "nisIsr": SavasAyari.Oku(MacAyarlari.Sozluk()); break; case "sesDuzey": case "aKs": case "mikDuzey": if (s_Ben != null) s_Ben.KonusmaYaz(); break; default: if (ad.EndsWith("Vol", StringComparison.Ordinal) || ad == "vol" || ad[0] == 'a' && ad.Length > 1 && char.IsUpper(ad[1])) SesleriYaz(); break; }
         }
         void KonusmaYaz() { var s = Bag != null && Bag.istemci != null ? Bag.istemci.Ses : null; if (s == null) return; s.Duzey = MacAyarlari.Ses("sesDuzey", "aKs"); s.MikrofonDuzeyi = MacAyarlari.Sayi("mikDuzey"); }
 
