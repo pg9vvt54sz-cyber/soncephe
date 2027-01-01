@@ -10,12 +10,12 @@ namespace SonCephe.Web.Surus
     public sealed class KaraSurus
     {
         public const double TurboHiz = 1.28, TurboIvme = 2.1;
-        readonly ISurusDunyasi d; public readonly GovdeYer yer; public readonly TankSurus tank; public ISurusOlay olay; readonly Nokta _n = new Nokta();
+        readonly ISurusDunyasi d; public readonly GovdeYer yer; public readonly TankSurus tank; public readonly SurusYardim yardim; public ISurusOlay olay; readonly Nokta _n = new Nokta();
         /// <summary>Saat (ms; web performance.now) ve maçın sunucuda oynanıp oynanmadığı. Çevrim içinde yakıtı ve hasarı yalnız sunucu yazar.</summary>
         public double simdi; public bool cevrimici;
         /// <summary>Yerel sürücünün turbosu: ac çalışıyor, tut düğme basılı.</summary>
         public bool turboAc, turboTut;
-        public KaraSurus(ISurusDunyasi dunya, ISurusOlay o = null) { d = dunya; olay = o; yer = new GovdeYer(dunya); tank = new TankSurus(dunya, this); }
+        public KaraSurus(ISurusDunyasi dunya, ISurusOlay o = null) { d = dunya; olay = o; yer = new GovdeYer(dunya); yardim = new SurusYardim(dunya); tank = new TankSurus(dunya, this); }
 
         // ---- turbo: düğme basılı tutulduğu sürece gaza gerek kalmadan hızlı gider; frende ve geri çekerken kesilir
         public void TurboTut(AracDurum v, bool ac) { if (turboTut == ac) return; turboTut = ac; Turbo(v, ac); }
@@ -61,6 +61,9 @@ namespace SonCephe.Web.Surus
             v.speed = v.vx = v.vz = v.yawV = 0; v.turU = v.tur = false; if (ben) { TurboTut(v, false); olay?.Yazi("Benzin yok", 2); }
         }
 
+        double _ex, _ez;
+        // kurtulurken: gövde yere oturur
+        void Otur(AracDurum v, double dt) { double x = v.pos.x, z = v.pos.z, y = v.pos.y, hy; if (v.Motor) hy = MotorY(x, z, y + .5); else { yer.Zemin(v, x, z, y + .5); hy = yer.hy; GovdeYer.Egil(v, dt, yer.eg, yer.yan, 11); yer.Teker(v, dt, true); } v.vy = 0; v.havaT = 0; v.pos.y += (hy - y) * Math.Min(1, dt * 20); v.speed = 0; Goruntu(v, dt, true); }
         double MotorY(double x, double z, double y) => Math.Max(d.Zemin(x, z, y), d.KutuUstu(x, z, y + .2));
 
         /// <summary>Bir kare sürüş. ben: sürücü yerel oyuncu (ses, sarsıntı, hasar ve yakıt yalnız onda işlenir).</summary>
@@ -69,20 +72,21 @@ namespace SonCephe.Web.Surus
             if (v.bozuk || v.yakit == 0) return; var o = v.olcu; bool motor = v.Motor, araba = v.Araba; double T0max = v.max;
             int las = o.tek.Length > 0 ? v.las : 0; bool yolda = LastikSay(las) >= 2; if (yolda && v.tur) { if (ben) Turbo(v, false); v.tur = false; } // iki lastik patlaksa araç gitmez
             double gaz = v.can > 0 && !yolda ? i.y : 0; bool tb = !yolda && TurboAdim(v, i, ben); if (v.Siper) { tank.Sur(v, dt, i, tb, ben); return; } if (tb) gaz = 1; bool LEv = las != 0; var LE = LEv ? LastikEtki(v) : default;
-            double EN = (LEv ? LE.hiz : 1) * T0max * (tb ? (araba ? 1.10 : TurboHiz) : 1), sn = Math.Sin(v.yaw), cs = Math.Cos(v.yaw), f = v.vx * sn + v.vz * cs, l = v.vx * cs - v.vz * sn, f0 = f; bool hb = i.fren; var D = v.direk;
-            if (gaz > .05) f += (f < -.4 ? v.fren : v.ivme * (tb ? (araba ? 1.35 : TurboIvme) : 1) * gaz * Math.Max(0, 1 - Math.Pow(Math.Max(0, f) / EN, 1.7))) * dt;
-            else if (gaz < -.05) { if (f > .4) f = Math.Max(0, f + v.fren * gaz * dt); else f = Math.Max(-7 * (motor ? .4 : 1), f + v.ivme * .55 * gaz * dt); }
+            double r = Math.Max(.32, o.wid * .48), uc = Math.Max(0, o.len / 2 - r), yaw0 = v.yaw; if (ben && yardim.Kurtar(v, dt, gaz, r, uc, GovdeYer.Tirman)) { Otur(v, dt); return; }
+            double EN = (LEv ? LE.hiz : 1) * T0max * (tb ? (araba ? 1.10 : TurboHiz) : 1), sn = Math.Sin(v.yaw), cs = Math.Cos(v.yaw), f = v.vx * sn + v.vz * cs, l = v.vx * cs - v.vz * sn, f0 = f; bool hb = i.fren; var D = v.direk; double guc = yardim.Yokus(v, f, gaz, out double cek);
+            if (gaz > .05) f += (f < -.4 ? v.fren : v.ivme * (tb ? (araba ? 1.35 : TurboIvme) : 1) * guc * gaz * Math.Max(0, 1 - Math.Pow(Math.Max(0, f) / EN, 1.7))) * dt;
+            else if (gaz < -.05) { if (f > .4) f = Math.Max(0, f + v.fren * gaz * dt); else f = Math.Max(-7 * (motor ? .4 : 1), f + v.ivme * .55 * guc * gaz * dt); }
             else f = Yavasla(f, (.7 + Math.Abs(f) * .11) * dt);
-            if (hb) f = Yavasla(f, 6.5 * dt); if (f > EN) f += (EN - f) * Math.Min(1, dt * .9);
+            f += cek * dt; if (hb) f = Yavasla(f, 6.5 * dt); if (f > EN) f += (EN - f) * Math.Min(1, dt * .9);
             if (yolda) { f = Yavasla(f, (2.6 + Math.Abs(f) * .3) * dt); if (ben && Math.Abs(i.y) > .3 && f == 0 && !(v.lasU > simdi)) { v.lasU = simdi + 4000; olay?.Yazi("İki lastik patlak · araç gitmiyor", 1.8); } }
             double h = Math.Abs(f), hed = HM.Kis(i.x - (LEv ? LE.cek * Math.Min(1, h / 5) * (f == 0 ? 1 : HM.Isaret(f)) : 0), -1, 1);
             { double k = h / T0max, hz = Math.Abs(hed) < Math.Abs(v.dir) || hed * v.dir < 0 ? D[4] : D[3] * (1 - .15 * Math.Min(1, k)); v.dir += (hed - v.dir) * (1 - Math.Exp(-dt * hz)); }
             if (Math.Abs(v.dir) < .002) v.dir = 0; // direksiyon: bırakınca çabuk toplar, hızlıyken yavaş kırar
             double ac = D[0] + (D[1] - D[0]) * Math.Pow(HM.Kis(h / T0max, 0, 1), D[2]); v.aci = v.dir * ac; double w = -f / o.taban * Math.Tan(v.aci) * (hb ? 1.35 : 1), en = D[5] / Math.Max(1, h); w = HM.Kis(w, -en, en); v.yawV += (w - v.yawV) * (1 - Math.Exp(-dt * 16)); v.yaw = HM.Sar(v.yaw + v.yawV * dt);
             l *= Math.Exp(-dt * (hb ? 1.9 : D[6]) * (LEv ? LE.tut : 1)); double s2 = Math.Sin(v.yaw), c2 = Math.Cos(v.yaw); // hız dünyada kalır, yanal kısmı tutunmayla söner
-            v.vx = sn * f + cs * l; v.vz = cs * f - sn * l; double x = v.pos.x + v.vx * dt, z = v.pos.z + v.vz * dt, vur = 0, y = v.pos.y;
+            v.vx = sn * f + cs * l; v.vz = cs * f - sn * l; double vur = yardim.Engel(v, dt), x = v.pos.x + v.vx * dt, z = v.pos.z + v.vz * dt, y = v.pos.y;
             // çarpışma: boy boyunca üç daire (motosiklette iki). Küçük taş ve alçak engel durdurmaz, üstünden geçilir
-            double r = Math.Max(.32, o.wid * .48), uc = Math.Max(0, o.len / 2 - r), ix = 0, iz = 0, don = 0, yT = y + GovdeYer.Tirman;
+            double ix = 0, iz = 0, don = 0, yT = y + GovdeYer.Tirman;
             for (int q = 0; q < 3; q++)
             {
                 if (motor && q == 1) continue; double of = q == 0 ? uc : q == 1 ? 0 : -uc; _n.x = x + s2 * of; _n.y = y; _n.z = z + c2 * of; double ax = _n.x, az = _n.z; d.Carp(_n, r, yT, v); double dx = _n.x - ax, dz = _n.z - az; if (dx * dx + dz * dz < 1e-6) continue;
@@ -90,25 +94,26 @@ namespace SonCephe.Web.Surus
             }
             if (ix != 0 || iz != 0)
             {
-                double L = HM.Boy(ix, iz), nx = ix / L, nz = iz / L, vn = v.vx * nx + v.vz * nz; x += HM.Kis(ix, -.5, .5); z += HM.Kis(iz, -.5, .5);
+                double L = HM.Boy(ix, iz), nx = ix / L, nz = iz / L, vn = v.vx * nx + v.vz * nz; double it = yardim.Itme(v, dt); x += HM.Kis(ix, -it, it); z += HM.Kis(iz, -it, it);
                 if (vn < 0) { vur = -vn; double g = vur > 5 ? 1.22 : 1.02; v.vx -= nx * vn * g; v.vz -= nz * vn * g; v.vx *= 1 - Math.Min(.5, vur * .03); v.vz *= 1 - Math.Min(.5, vur * .03); }
-                v.yaw += HM.Kis(don, -.3, .3) * .35 * Math.Min(1, h / 3 + .2);
+                v.yaw += HM.Kis(don, -.3, .3) * .35 * Math.Min(1, h / 3 + .2); yardim.Sabitle(v, ref x, ref z, yaw0, r, uc, yT);
             }
             // tam depo 5 km. Çevrim içi miktarı yalnız sunucu bildirir
             if (ben && v.yakit >= 0 && !cevrimici) { Yakit(v, v.yakit - HM.Boy(x - v.pos.x, z - v.pos.z) * (tb ? .03 : .02), ben); if (v.yakit == 0) { olay?.YakitBitti(v); return; } }
-            v.pos.x = x; v.pos.z = z; f = v.vx * s2 + v.vz * c2; v.speed = f;
+            _ex = v.pos.x; _ez = v.pos.z; v.pos.x = x; v.pos.z = z; f = v.vx * s2 + v.vz * c2; v.speed = f;
             if (vur > 5.5 && ben && !(v.crT > simdi)) { v.crT = simdi + 450; olay?.Ses(vur > 11 ? "carpma_arac" : "carpma", v.pos.x, v.pos.y, v.pos.z, Math.Min(1, vur / 16), 1, 0); olay?.Sars(Math.Min(.5, .1 + vur * .02), .3); olay?.CarpmaHasari(v, CarpHasar(v, vur)); if (v.bozuk) return; }
             // zemin: dört teker ayrı basar, gövdenin altı değmez; yokuşun ucunda dikey hız korunur, araç düz durarak uçar
             double hy, hzx, hzz; if (!motor) { yer.Zemin(v, x, z, y); hy = yer.hy; hzx = yer.eg; hzz = yer.yan; }
             else { double b = o.taban / 2, yo = MotorY(x + s2 * b, z + c2 * b, y), ya = MotorY(x - s2 * b, z - c2 * b, y); hy = Math.Max((yo + ya) / 2, MotorY(x, z, y) - .12); hzx = Math.Atan2(ya - yo, o.taban); hzz = 0; }
+            double yIlk = y; if (y < hy) y = Math.Min(hy, y + yardim.Egim * HM.Boy(x - _ex, z - _ez)); // dik yokuşta gövde yerin gerisinde kalmaz
             double yHv = HM.Kis(v.yH, -9, 7) - 12 * dt; bool ucar = Math.Abs(f) > 5 && y + yHv * dt > hy + .16;
             if (y > hy + .30 || ucar)
             {
                 if (v.vy == 0) { double m = Math.Min(0, yHv); v.vy = m != 0 ? m : ucar ? yHv : 0; } v.vy -= 12 * dt; v.havaT += dt; v.pos.y = Math.Max(hy, y + v.vy * dt);
                 if (v.pos.y == hy) { if (v.vy < -5 && ben && !(v.crT > simdi)) { v.crT = simdi + 650; olay?.Ses("carpma", v.pos.x, v.pos.y, v.pos.z, .4, 1, 0); olay?.Sars(.2, .25); } v.egVx += v.vy * .05; v.vy = 0; v.havaT = 0; }
             }
-            else { v.vy = 0; v.havaT = 0; v.pos.y += (hy - y) * Math.Min(1, dt * (hy > y ? 26 : 16)); }
-            v.yH += ((v.pos.y - y) / Math.Max(dt, .001) - v.yH) * Math.Min(1, dt * 12);
+            else { v.vy = 0; v.havaT = 0; v.pos.y = y + (hy - y) * Math.Min(1, dt * (hy > y ? 26 : 16)); }
+            v.yH += ((v.pos.y - yIlk) / Math.Max(dt, .001) - v.yH) * Math.Min(1, dt * 12);
             GovdeYer.Egil(v, dt, hzx, hzz, 11); if (!motor) yer.Teker(v, dt, true);
             v.ivm = (f - f0) / Math.Max(dt, .001); Goruntu(v, dt, ben);
             if (!ben) return;

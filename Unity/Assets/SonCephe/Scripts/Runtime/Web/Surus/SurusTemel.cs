@@ -60,7 +60,7 @@ namespace SonCephe.Web.Surus
         public AracBilgi sur, bil; public SurusOlcu olcu;
         /// <summary>Sürüş sayıları (T0 ve DIREK); enHiz: görünümün en yüksek hızı (v.max, ses ve kamera için).</summary>
         public double max = 27, ivme = 5.2, fren = 12, enHiz = 27; public double[] direk = { .80, .21, .8, 17, 18, 25, 15 };
-        public readonly Nokta pos = new Nokta();
+        public readonly Nokta pos = new Nokta(); public readonly SikismaDurumu sik = new SikismaDurumu();
         public double yaw, vx, vy, vz, yawV, speed, dir, aci, can = 1000, canM = 1000;
         /// <summary>Depo %; −1: yakıtsız çalışan araç.</summary>
         public double yakit = -1;
@@ -93,7 +93,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Yeniden gelen araç temiz kurulur (arac56.js yeni).</summary>
         public void Sifirla(double x, double y, double z, double yon)
         {
-            pos.x = x; pos.y = y; pos.z = z; yaw = yon; vx = vy = vz = yawV = speed = dir = aci = 0; can = canM; bozuk = patladi = havada = alcak = tur = turU = dolu = false; kon = true; las = 0; lasY = lasX = lasZ = lasU = 0; egX = egZ = egVx = egVz = zx = zz = ivm = havaT = yH = crT = frT = carT = simit = 0; yaw0 = f0 = hizU = kyH = sh = double.NaN;
+            sik.Sifirla(x, z); pos.x = x; pos.y = y; pos.z = z; yaw = yon; vx = vy = vz = yawV = speed = dir = aci = 0; can = canM; bozuk = patladi = havada = alcak = tur = turU = dolu = false; kon = true; las = 0; lasY = lasX = lasZ = lasU = 0; egX = egZ = egVx = egVz = zx = zz = ivm = havaT = yH = crT = frT = carT = simit = 0; yaw0 = f0 = hizU = kyH = sh = double.NaN;
             rot = pi = ro = gaz = zp = zr = zk = yzS = tkS = tkT = suT = guc = ezT = ky = kp = geri = dolum = 0; mermi = -1; vites = 0; vitesT = devir = yuk = gz = 0; Array.Clear(tekSus, 0, tekSus.Length); if (sur != null && sur.yakitli) yakit = 100;
             if (sur != null && sur.hava == 2) pi = HavaSurus.Ucus(this).yp;
         }

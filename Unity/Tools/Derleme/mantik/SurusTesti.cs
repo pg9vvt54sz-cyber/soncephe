@@ -64,7 +64,7 @@ static class SurusTesti
 
     static int Main(string[] a)
     {
-        AracVeri.Kur(File.ReadAllText(Path.Combine(a[1], "araclar.json"))); SurusVeri.Kur(File.ReadAllText(Path.Combine(a[1], "surus.json"))); var w = O(SCJson.Parse(File.ReadAllText(a[0])));
+        SurusYardim.Web = true; AracVeri.Kur(File.ReadAllText(Path.Combine(a[1], "araclar.json"))); SurusVeri.Kur(File.ReadAllText(Path.Combine(a[1], "surus.json"))); var w = O(SCJson.Parse(File.ReadAllText(a[0])));
         foreach (var o in SCJson.L(G(w, "kos"))) Kos(o);
         foreach (var o in SCJson.L(G(w, "uzak")))
         {

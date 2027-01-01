@@ -35,9 +35,21 @@ static class HaritaGorunTesti
     // Görüneni olup çarpışması olmayan yer için kutu: yerden kesintisiz yükselen kütle (asılı bez, lento sayılmaz). En çok 5,4 m: sunucu yerden 6 m yüksekte tırmananı geri çeker.
     static void Uret(List<Kova> T, string cikti)
     {
-        var S = new Dictionary<(int, int), (double g, double u)>(); var say = new Dictionary<string, int>(); foreach (var k in T) foreach (var e in k.Hc) { var h = e.Value; if (h.Gec < 2 || h.Ad.StartsWith("ev/") || h.Ad.StartsWith("kale") || h.Ad.StartsWith("Cadir") || h.Ad == "AskeriCadir") continue; int b = 0, son = -1, bosluk = 0; for (; b < 30; b++) if ((h.Bit >> b & 1) != 0) { son = b; bosluk = 0; } else if (++bosluk > 3) break; if (son < 3) continue; double u = Math.Min(5.4, (son + 1) * .2); int hx = (int)(e.Key / 20000), hz = (int)(e.Key % 20000); say.TryGetValue(h.Ad, out int n); say[h.Ad] = n + 1; if (!S.TryGetValue((hx, hz), out var o) || o.g + o.u < h.G + u) S[(hx, hz)] = (h.G, u); }
-        var L = new List<float>(); foreach (var h in S.Keys.OrderBy(q => q.Item1).ThenBy(q => q.Item2).ToList()) { if (!S.TryGetValue(h, out var o)) continue; double ust = o.g + o.u, alt = o.g; int zn = h.Item2, xn = h.Item1; S.Remove(h); bool Uy(int x, int z) => S.TryGetValue((x, z), out var q) && Math.Abs(q.g + q.u - ust) < .3; while (zn - h.Item2 < 7 && Uy(xn, zn + 1)) { zn++; alt = Math.Min(alt, S[(xn, zn)].g); S.Remove((xn, zn)); } while (xn - h.Item1 < 7) { bool tam = true; for (int z = h.Item2; z <= zn; z++) tam &= Uy(xn + 1, z); if (!tam) break; xn++; for (int z = h.Item2; z <= zn; z++) { alt = Math.Min(alt, S[(xn, z)].g); S.Remove((xn, z)); } }
-            L.Add((float)(h.Item1 * Kn - 3000)); L.Add((float)((xn + 1) * Kn - 3000)); L.Add((float)(h.Item2 * Kn - 3000)); L.Add((float)((zn + 1) * Kn - 3000)); L.Add((float)(alt - .4)); L.Add((float)ust); }
+        // yerden yükselen kütle + (alt > .5 m) havada başlayan ama gövdeye değen parça: düşmüş kanat, eğik blok. Çadır bezi ve bariyer kolu sayılmaz: girişi kapatmasın
+        var S = new Dictionary<(int, int), (double g, double u, double a)>(); var say = new Dictionary<string, int>(); foreach (var k in T) foreach (var e in k.Hc)
+        {
+            var h = e.Value; if (h.Gec < 2 || h.Ad.StartsWith("Cadir") || h.Ad == "AskeriCadir" || h.Ad == "Nobetci" || h.Ad.StartsWith("ev/") || h.Ad.StartsWith("kale") || h.Ad == "Istasyon" || h.Ad == "Gozetleme" || h.Ad.StartsWith("merdiven") || h.Ad.StartsWith("torba") || h.Ad.EndsWith("bayrak") || h.Ad.StartsWith("es_") || h.Ad.StartsWith("don_")) continue;
+            int b = 0, son = -1, bosluk = 0; for (; b < 30; b++) if ((h.Bit >> b & 1) != 0) { son = b; bosluk = 0; } else if (++bosluk > 3) break; double alt = 0;
+            if (son < 3) { son = -1; for (b = 2; b < 8 && (h.Bit >> b & 1) == 0; b++) { } if (b > 7) continue; alt = b * .2; bosluk = 0; for (; b < 30; b++) if ((h.Bit >> b & 1) != 0) { son = b; bosluk = 0; } else if (++bosluk > 3) break; if (son < 3) continue; }
+            double u = Math.Min(5.4, (son + 1) * .2); int hx = (int)(e.Key / 20000), hz = (int)(e.Key % 20000); string ad = alt > 0 ? h.Ad + "*" : h.Ad; say.TryGetValue(ad, out int n); say[ad] = n + 1; if (!S.TryGetValue((hx, hz), out var o)) S[(hx, hz)] = (h.G, u, alt); else S[(hx, hz)] = (Math.Min(o.g, h.G), Math.Max(o.g + o.u, h.G + u) - Math.Min(o.g, h.G), o.a == 0 || alt == 0 ? 0 : Math.Min(o.g + o.a, h.G + alt) - Math.Min(o.g, h.G));
+        }
+        var L = new List<float>(); foreach (var h in S.Keys.OrderBy(q => q.Item1).ThenBy(q => q.Item2).ToList())
+        {
+            if (!S.TryGetValue(h, out var o)) continue; double A(double g, double al) => al > 0 ? g + al : g - .4; double ust = o.g + o.u, alt = A(o.g, o.a); int zn = h.Item2, xn = h.Item1; S.Remove(h); bool Uy(int x, int z) => S.TryGetValue((x, z), out var q) && Math.Abs(q.g + q.u - ust) < .3 && (q.a > 0) == (o.a > 0) && (o.a == 0 || Math.Abs(q.g + q.a - alt) < .3);
+            while (zn - h.Item2 < 7 && Uy(xn, zn + 1)) { zn++; var q = S[(xn, zn)]; alt = Math.Min(alt, A(q.g, q.a)); S.Remove((xn, zn)); }
+            while (xn - h.Item1 < 7) { bool tam = true; for (int z = h.Item2; z <= zn; z++) tam &= Uy(xn + 1, z); if (!tam) break; xn++; for (int z = h.Item2; z <= zn; z++) { var q = S[(xn, z)]; alt = Math.Min(alt, A(q.g, q.a)); S.Remove((xn, z)); } }
+            L.Add((float)(h.Item1 * Kn - 3000)); L.Add((float)((xn + 1) * Kn - 3000)); L.Add((float)(h.Item2 * Kn - 3000)); L.Add((float)((zn + 1) * Kn - 3000)); L.Add((float)alt); L.Add((float)ust);
+        }
         var by = new byte[L.Count * 4]; Buffer.BlockCopy(L.ToArray(), 0, by, 0, by.Length); File.WriteAllBytes(cikti, by); Console.WriteLine($"== ek kutu {L.Count / 6}: " + string.Join(", ", say.OrderByDescending(e => e.Value).Select(e => e.Key + " " + e.Value)));
     }
     static int Main(string[] a)

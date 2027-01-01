@@ -21,6 +21,7 @@ namespace SonCephe.Web.Surus
 
         public void Sur(AracDurum v, double dt, SurusGirdi i, bool tb, bool ben)
         {
+            double r = v.olcu.wid * .48, uc = v.olcu.len / 2 - r, yaw0 = v.yaw; if (ben && kara.yardim.Kurtar(v, dt, v.can > 0 ? tb ? 1 : i.y : 0, r, uc, 0)) { v.guc = 0; v.pos.y += (Otur(v, dt, v.pos.y + .5, 7) - v.pos.y) * Math.Min(1, dt * 14); v.vy = 0; Goruntu(v, dt, true); return; }
             bool sag = v.can > 0; double gaz = sag ? tb ? 1 : HM.Kis(i.y, -1, 1) : 0, hed = sag ? HM.Kis(i.x, -1, 1) : 0, s0 = Math.Sin(v.yaw), c0 = Math.Cos(v.yaw), f = v.vx * s0 + v.vz * c0, l = v.vx * c0 - v.vz * s0, f0 = f, eg = v.zx; var olay = kara.olay; double simdi = kara.simdi, max = v.max;
             v.dir += (hed - v.dir) * HM.Pay(dt, 11); v.guc += (gaz - v.guc) * HM.Pay(dt, Math.Abs(gaz) < Math.Abs(v.guc) || gaz * v.guc < 0 ? 7 : 1.9); double g = v.guc;
             double EH = max * (tb ? KaraSurus.TurboHiz : 1) * (1 - .3 * Math.Abs(v.dir)) * (1 - HM.Kis(-eg * 1.3, 0, .55)); const double GH = 4.6; // yokuşta ve dönerken yavaşlar
@@ -28,13 +29,13 @@ namespace SonCephe.Web.Surus
             else if (g < -.04) { if (f > .3) f = Math.Max(0, f + v.fren * g * dt); else f = Math.Min(f, Math.Max(-GH, f + v.ivme * .8 * g * (1 - Math.Min(1, -f / GH)) * dt)); }
             double su = (Math.Abs(gaz) < .05 ? 2.3 + Math.Abs(f) * .30 : 0) + (i.fren ? 6 : 0); if (su != 0) f = KaraSurus.Yavasla(f, su * dt); if (f > EH) f += (EH - f) * HM.Pay(dt, 1.4); if (Math.Abs(f) > .05 && !i.fren) f += 9.8 * Math.Sin(eg) * .22 * dt;
             double h = Math.Abs(f), w = -v.dir * (1.15 + (.72 - 1.15) * HM.Kis(h / max, 0, 1)); v.yawV += (w - v.yawV) * HM.Pay(dt, 6); if (Math.Abs(v.yawV) < .002 && hed == 0) v.yawV = 0; v.yaw = HM.Sar(v.yaw + v.yawV * dt); l *= Math.Exp(-dt * 9);
-            double s2 = Math.Sin(v.yaw), c2 = Math.Cos(v.yaw); v.vx = s2 * f + c2 * l; v.vz = c2 * f - s2 * l; double x = v.pos.x + v.vx * dt, z = v.pos.z + v.vz * dt, vur = 0, y = v.pos.y; // palet yana kaymaz: hız gövdeyle birlikte döner
-            double r = v.olcu.wid * .48, uc = v.olcu.len / 2 - r, ix = 0, iz = 0, don = 0;
+            double s2 = Math.Sin(v.yaw), c2 = Math.Cos(v.yaw); v.vx = s2 * f + c2 * l; v.vz = c2 * f - s2 * l; double vur = kara.yardim.Engel(v, dt), x = v.pos.x + v.vx * dt, z = v.pos.z + v.vz * dt, y = v.pos.y; // palet yana kaymaz: hız gövdeyle birlikte döner
+            double ix = 0, iz = 0, don = 0;
             for (int q = 0; q < 3; q++) { double o = q == 0 ? uc : q == 1 ? 0 : -uc; _n.x = x + s2 * o; _n.y = y; _n.z = z + c2 * o; double ax = _n.x, az = _n.z; d.Carp(_n, r, y, v); double dx = _n.x - ax, dz = _n.z - az; if (dx * dx + dz * dz < 1e-6) continue; if (Math.Abs(dx) > Math.Abs(ix)) ix = dx; if (Math.Abs(dz) > Math.Abs(iz)) iz = dz; don += (dx * c2 - dz * s2) * HM.Isaret(o); }
             if (ix != 0 || iz != 0)
             {
-                double L = HM.Boy(ix, iz), nx = ix / L, nz = iz / L, vn = v.vx * nx + v.vz * nz; x += HM.Kis(ix, -.5, .5); z += HM.Kis(iz, -.5, .5); if (vn < 0) { vur = -vn; v.vx -= nx * vn * 1.02; v.vz -= nz * vn * 1.02; v.vx *= 1 - Math.Min(.4, vur * .04); v.vz *= 1 - Math.Min(.4, vur * .04); }
-                v.yaw += HM.Kis(don, -.3, .3) * .3 * Math.Min(1, h / 3 + .25);
+                double L = HM.Boy(ix, iz), nx = ix / L, nz = iz / L, vn = v.vx * nx + v.vz * nz; double it = kara.yardim.Itme(v, dt); x += HM.Kis(ix, -it, it); z += HM.Kis(iz, -it, it); if (vn < 0) { vur = -vn; v.vx -= nx * vn * 1.02; v.vz -= nz * vn * 1.02; v.vx *= 1 - Math.Min(.4, vur * .04); v.vz *= 1 - Math.Min(.4, vur * .04); }
+                v.yaw += HM.Kis(don, -.3, .3) * .3 * Math.Min(1, h / 3 + .25); kara.yardim.Sabitle(v, ref x, ref z, yaw0, r, uc, y);
             }
             v.pos.x = x; v.pos.z = z; f = v.vx * s2 + v.vz * c2; v.speed = f;
             if (vur > 5 && ben && !(v.crT > simdi)) { v.crT = simdi + 500; olay?.Ses("carpma", x, y, z, Math.Min(1, vur / 12), .8, 0); olay?.Sars(Math.Min(.45, .12 + vur * .025), .3); olay?.CarpmaHasari(v, (int)HM.Yuvarla((vur - 4) * 8)); }

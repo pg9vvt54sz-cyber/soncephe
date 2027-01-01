@@ -92,6 +92,11 @@ namespace SonCephe.Web.Oyun
                 for (int t = 0; t < 2; t++) { double h = t == 0 ? a : b; _q.x = X ? x : h; _q.y = p.y; _q.z = X ? h : z; Carp(_q, .3, p.y, 0); if (Math.Abs((X ? _q.z : _q.x) - h) < .35 && !Yasak(i, _q.x, p.y, _q.z, boy)) { double ix = _q.x - p.x, iz = _q.z - p.z, l = Math.Sqrt(ix * ix + iz * iz), k = o != null && l > .05 ? .05 / l : 1; p.x += ix * k; p.z += iz * k; break; } } // yürürken bir adımda en çok 5 cm: gövde metrelerce yana atılmaz
             }
         }
+        readonly Nokta _sg = new Nokta();
+        /// <summary>Ayakta duran gövde oraya sığıyor mu.</summary>
+        public bool Sigar(double x, double y, double z) { _sg.x = x; _sg.y = y; _sg.z = z; Carp(_sg, .28, y, 1.6); return Math.Abs(_sg.x - x) + Math.Abs(_sg.z - z) < .03; }
+        /// <summary>Boydan derin suda mı.</summary>
+        public bool Derinde(double x, double z) => Derin(x, z) > 1.1;
         public bool AltiDar(double x, double y, double z, double boy)
         {
             if (Bek(z)) return bekleme != null && bekleme.AltiDar(x, y, z, boy); _f.Clear(); C.KatlariAl(x, z, x, z, _f); foreach (int i in _f) if ((C.Eksen[i] & 3) != 0 && Yasak(i, x, y, z, boy)) return true; return false;
