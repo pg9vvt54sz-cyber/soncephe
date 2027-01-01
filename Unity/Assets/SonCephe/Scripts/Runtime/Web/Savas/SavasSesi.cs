@@ -34,7 +34,7 @@ namespace SonCephe.Web.Savas
             if (d > 125f && !susturucu) { SesCalar.Cal(oz ? Kayit(g) : string.IsNullOrEmpty(g.sesUzak) ? "uzak_ates" : g.sesUzak, namlu, 1.1f, R(.92f, 1.08f), 460f, 26f); return; }
             SesCalar.Cal(Kayit(g), namlu, susturucu ? .25f : .9f, (oz ? R(.975f, 1.025f) : R(.93f, 1.05f)) * (susturucu ? 1.35f : 1f), susturucu ? 45f : 260f, 6f); if (d < 24f) Surgu(g, namlu, false);
         }
-        void Surgu(SilahBilgi g, Vector3 yer, bool ben) { if (g.atis != "tek") return; _b.Add(new Bekleyen { silah = g.id, yer = yer, ben = ben, t = g.parca > 1 ? .26f : .38f }); }
+        void Surgu(SilahBilgi g, Vector3 yer, bool ben) { if (g.atis != "tek") return; _b.Add(new Bekleyen { silah = g.id, yer = yer, ben = ben, t = (g.parca > 1 ? .26f : .38f) / DolumEgrisi.SurguHizi(g) }); }
         /// <summary>Şarjör değiştirme sesi, klip süresine göre hızlanır.</summary>
         public static void Dolum(SilahBilgi g, float sure, Vector3? yer = null)
         {

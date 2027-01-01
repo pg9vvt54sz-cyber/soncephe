@@ -29,9 +29,11 @@ namespace SonCephe.Web.Savas
             g.Tabanca ? new Vector3(0f, -.115f * d, -.041f * d) : g.ustenDolum ? new Vector3(-.012f * d, .055f * d, -.01f * d) : g.tur == "pompali" ? new Vector3(0f, -.05f * d, 0f) : g.tur == "agir" ? new Vector3(-.05f * d, -.12f * d, 0f) : new Vector3(0f, -.15f * d, 0f);
 
         /// <summary>Sürgülü tüfek: atıştan t sn sonra sağ el kabzadan sürgü topuzuna gider, geri çeker, iter ve döner. false: el kabzada.</summary>
+        /// <summary>Sürgü hareketi ve sesi sonraki atıştan önce biter: atış arası kısaysa o kadar hızlanır.</summary>
+        public static float SurguHizi(SilahBilgi g) => g.atis == "tek" && g.aralik > 0f ? Mathf.Max(1f, 1.05f / g.aralik) : 1f;
         public static bool Surgu(SilahBilgi g, float t, out Vector3 v)
         {
-            v = Vector3.zero; if (!g.surguVar || !(t < .98f)) return false; float a = Yum(.1f, .3f, t) * (1f - Yum(.74f, .96f, t)), k = Yum(.3f, .37f, t) * (1f - Yum(.66f, .73f, t)), c = Yum(.37f, .5f, t) * (1f - Yum(.52f, .65f, t)); if (a < .002f) return false;
+            t *= SurguHizi(g); v = Vector3.zero; if (!g.surguVar || !(t < .98f)) return false; float a = Yum(.1f, .3f, t) * (1f - Yum(.74f, .96f, t)), k = Yum(.3f, .37f, t) * (1f - Yum(.66f, .73f, t)), c = Yum(.37f, .5f, t) * (1f - Yum(.52f, .65f, t)); if (a < .002f) return false;
             v = new Vector3((g.surgu.x + .028f - g.kabza.x) * a, (g.surgu.y - .012f - g.kabza.y) * a + .028f * k, (g.surgu.z - .012f - g.kabza.z) * a - .075f * c); return true;
         }
 

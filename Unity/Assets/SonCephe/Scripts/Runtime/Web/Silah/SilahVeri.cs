@@ -101,10 +101,13 @@ namespace SonCephe.Web.Silah
         // İki mermi arası web tablosundakinin 1,2'de biridir (M416: 0,125 sn). Sunucu vuruş payını kendi hızının 1,15 katıyla doldurur (sunucu/mac.js atisHak): bu hızda dolu şarjörün her vuruşu sayılır.
         // 0,086 sn (gerçek M416) denendi: kullanıcı çok hızlı buldu, sunucu da uzun serilerin bir bölümünü saymıyordu.
         static readonly HashSet<string> s_Seri = new HashSet<string> { "M416", "M16", "AUG", "AKM", "Groza", "M249", "Uzi", "UMP", "M1911" };
+        // Kurmalı keskin nişancıda bekleme kısadır: basınca geç ateş etme duygusunu sürgü beklemesi veriyordu (web: 1,25 / 1,05 / 1,4 sn). Sunucunun vuruş payı beş fişeklik şarjörün hepsine yeter (AtisGezTesti).
+        static readonly Dictionary<string, float> s_Kurmali = new Dictionary<string, float> { { "Kar98", .9f }, { "M24", .8f }, { "AWM", 1f } };
         const float HizOrani = 1.2f, Tirmanma = 1.25f, Savrulma = 1.35f, Itme = 1.2f;
         /// <summary>Tırmanma dürbüne bakılırken aşağı çekilerek karşılanır; kabza, kompansatör ve dipçik üçte birinden çoğunu alır.</summary>
         static void HizKoy(SilahBilgi s)
         {
+            if (s_Kurmali.TryGetValue(s.id, out float k)) { s.aralik = Mathf.Min(s.aralik, k); return; }
             if (!s_Seri.Contains(s.id) || s.aralik <= 0f) return; s.aralik /= HizOrani;
             var t = s.tepme; t.dikey *= Tirmanma; t.yatay *= Savrulma; t.surukle *= Savrulma; t.geri *= Itme; s.tepme = t;
         }

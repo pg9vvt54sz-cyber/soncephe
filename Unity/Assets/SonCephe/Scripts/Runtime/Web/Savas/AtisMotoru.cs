@@ -34,7 +34,9 @@ namespace SonCephe.Web.Savas
         /// <summary>Silah omuzda kalma ve atış hareketinin süreleri.</summary>
         public double NisT, AtisT;
         public bool Dolduruyor => DolumKalan > 0;
-        double _brkB; string _brkP = ""; bool _tkB, _tetikOnce;
+        double _brkB, _erken; string _brkP = ""; bool _tkB, _tetikOnce;
+        /// <summary>Sürgü bitmeden bu kadar erken dokunulursa atış kaybolmaz, silah hazır olur olmaz çıkar (sn).</summary>
+        public const double ErkenDokunus = .35;
         /// <summary>Seri ateşte tetik basılı mı: tepme toparlanmasını durdurur.</summary>
         public bool Basili { get; private set; }
 
@@ -45,7 +47,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Silah değişti ya da kınına girdi. yeni: ele gelen silah; null: aynı silah.</summary>
         public void SilahDegisti(double cek, string yeni = null)
         {
-            DolumKalan = 0; AtisT = 0; CekKalan = cek; _tkB = false; if (yeni == null || yeni == _silah) return; if (_silah != null) _hazir[_silah] = _saat + Math.Max(0, Bekleme); _silah = yeni; Bekleme = _hazir.TryGetValue(yeni, out double h) ? Math.Max(0, h - _saat) : 0;
+            DolumKalan = 0; AtisT = 0; CekKalan = cek; _tkB = false; _erken = 0; _brkB = 0; if (yeni == null || yeni == _silah) return; if (_silah != null) _hazir[_silah] = _saat + Math.Max(0, Bekleme); _silah = yeni; Bekleme = _hazir.TryGetValue(yeni, out double h) ? Math.Max(0, h - _saat) : 0;
         }
         public void DolumIptal() => DolumKalan = 0;
 
@@ -77,14 +79,21 @@ namespace SonCephe.Web.Savas
             if (CekKalan > 0) CekKalan -= dt;
             var g = d != null ? d.Bilgi : null; bool tet = i.tetik && g != null && !(CekKalan > 0), brk = false;
             if (g != null) { var q = i; q.tetik = tet; brk = Birak(g, q, dt); }
-            bool trig = brk ? _brkB > 0 : tet, tek = g != null && g.atis != "seri", ates = trig && DolumKalan <= 0 && !i.engel;
+            bool trig = brk ? _brkB > 0 : tet, tek = g != null && g.atis != "seri";
+            if (SilahVeri.GercekHiz && !brk && g != null && !g.fuze && (tek || i.tekli))
+            {   // erken dokunuş: parmak kalksa da sürgü bitince ateş edilir; silah değişir, dolum başlar ya da el başka işe geçerse unutulur
+                if (tet && !_tetikOnce && DolumKalan <= 0 && Bekleme > 0 && Bekleme <= ErkenDokunus) _erken = Bekleme + .05;
+                else if (!tet && _erken > 0) { _erken -= dt; if (!i.kaldirildi || i.engel || DolumKalan > 0 || _erken <= 0) _erken = 0; else trig = true; }
+            }
+            else _erken = 0;
+            bool ates = trig && DolumKalan <= 0 && !i.engel;
             if (ates && (tek || i.tekli)) ates = _tkB = brk || _tkB || !_tetikOnce;
             if (!trig) _tkB = false;
             if (trig || tet) NisT = .9;
             if (AtisT > 0) AtisT -= dt; if (NisT > 0) NisT -= dt;
             _tetikOnce = trig; Basili = trig && !(g != null && g.atis == "tek"); Tetik = trig;
             if (g == null || g.fuze || !ates || Bekleme > 0) return AtisSonuc.Yok;
-            _tkB = false; _brkB = 0;
+            _tkB = false; _brkB = 0; _erken = 0;
             if (m == null || m.sarjor <= 0) { Bekleme = .3; return AtisSonuc.Bos; }
             m.sarjor--; Bekleme = Math.Max(Bekleme, -Math.Min(dt, .04)) + SilahDegeri.Tam(g.aralik); AtisT = .45; return AtisSonuc.Ates;
         }
