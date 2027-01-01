@@ -14,7 +14,7 @@ namespace SonCephe.Web.Savas
     public sealed class UzakSavas
     {
         readonly SavasYonetici S; public readonly int No; internal readonly string Gid = ""; public readonly SavasHedefi hedef; public readonly SilahTasiyici tasiyici = new SilahTasiyici(); public UzakGovde Govde { get; private set; }
-        string _desen = "", _kar = "", _silah, _klip = ""; int _sayac = -1, _kalan, _yumruk = -1, _kod = -1; float _atT, _adT, _atisGecen = 9f, _dol = -1f, _dolSure = 2.2f, _leg, _bombaCik; bool _bot, _bomTut, _bomNis, _goruldu; double _efekt = -9e9; Vector3 _once; float _ibre;
+        string _desen = "", _kar = "", _silah, _klip = ""; int _sayac = -1, _kalan, _yumruk = -1, _kod = -1; float _atT, _adT, _atisGecen = 9f, _dol = -1f, _dolSure = 2.2f, _leg, _egim, _bombaCik; bool _bot, _bomTut, _bomNis, _goruldu; double _efekt = -9e9; Vector3 _once; float _ibre;
         /// <summary>Ekranda gösterilen yer, bakış (Unity y açısı) ve hız (m/sn).</summary>
         public Vector3 Yer { get; private set; } public float Yon { get; private set; } public float Hiz { get; private set; } public bool Olu { get; private set; } /// <summary>Öldüğünden bu yana (sn); web gövdeyi 7 sn sonra kaldırır.</summary>
         public float OluSn { get; private set; } public string Silah => _silah; public string DesenKodu => _desen;
@@ -41,7 +41,7 @@ namespace SonCephe.Web.Savas
             if (Govde != null)
             {
                 bool yat = kl.StartsWith("Prone", StringComparison.Ordinal); float hd = _bot && !yat ? 0f : Mathf.Clamp(d.BacakYonu, -97f, 97f); _leg += (hd - _leg) * Mathf.Min(1f, dt * 9f); var u = Govde; bool eli = !d.SilahSirtta && g != null; u.el = d.BombaElde ? ElHali.Bomba : d.BicakElde ? ElHali.Bicak : eli ? ElHali.Silah : ElHali.Bos; if (g != null) u.sinif = OyuncuSavas.Sinif(SilahVeri.Bul(g));
-                u.nisan = d.Nisan && !d.BombaElde; u.ads = d.Nisan && !d.BombaElde; u.yarali = d.Yarali; u.yasiyor = d.Sag; u.aracta = arac; u.egil = d.Egilme; u.Yaz(yer, yon - _leg, yon, d.Egim, kl);
+                u.nisan = d.Nisan && !d.BombaElde; u.ads = d.Nisan && !d.BombaElde; u.yarali = d.Yarali; u.yasiyor = d.Sag; u.aracta = arac; u.egil = d.Egilme; _egim += (d.Egim - _egim) * (1f - Mathf.Exp(-dt * 16f)); u.Yaz(yer, yon - _leg, yon, _egim, kl); /* yukarı/aşağı bakış paket paket sıçramaz */
             }
             if (d.AtisSayaci != _sayac) { if (_sayac >= 0) _kalan = Mathf.Min(6, _kalan + ((d.AtisSayaci - _sayac) & 255)); _sayac = d.AtisSayaci; }
             _atT -= dt; _atisGecen += dt; if (_kalan > 0 && _atT <= 0f) { _kalan--; var b = g != null ? SilahVeri.Bul(g) : null; _atT = Mathf.Min(.12f, (b != null ? b.aralik : .1f) * .9f); if (mac && b != null) Atis(b, d); }

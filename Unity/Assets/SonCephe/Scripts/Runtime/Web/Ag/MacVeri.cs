@@ -126,7 +126,28 @@ namespace SonCephe.Web.Ag
         public float KuleYonu, KuleEgim;
         /// <summary>Son paketin varış anı (AgSaat.Ms); hiç gelmediyse 0.</summary>
         public double SonPaket;
-        internal readonly Ara Ara = new Ara();
+        internal readonly Oynatim Ara = new Oynatim();
+        /// <summary>Sürücünün kişi kaydı aracın yerini de verir: daha sıktır ve anı doğrudur (aracın kendi kaydı 160 ms'de bir, anı sunucunun adımıdır). Koltuğun araca göre yeri iki kayıt aynı pakette gelince ölçülür.</summary>
+        double kx, kz, surYas = 20, surT = -1, surAn = double.NegativeInfinity; double surX, surZ; bool kVar;
+        internal void SurucuKaydi(double t, double yas, double x, double z, double r, double simdi)
+        {
+            surT = t; surYas += (yas - surYas) * .2; surX = x; surZ = z; surYasi = yas; if (!kVar || Hava) return;
+            double s = Math.Sin(r), c = Math.Cos(r); Ara.Ekle(t - yas, x - (kx * c + kz * s), 0, z - (-kx * s + kz * c), r, simdi); surAn = t;
+        }
+        double surYasi;
+        internal void SurucuDegisti() { kVar = false; surT = -1; surAn = double.NegativeInfinity; surYas = 20; }
+        /// <summary>Aracın kendi kaydı.</summary>
+        internal void YerKaydi(double t, double x, double y, double z, double r, double simdi)
+        {
+            bool ayni = surT == t; if (ayni && !Hava)
+            {
+                double s = Math.Sin(r), c = Math.Cos(r), dx = surX - x, dz = surZ - z, qx = dx * c - dz * s, qz = dx * s + dz * c, k = kVar ? .15 : 1; if (Math.Abs(qx) + Math.Abs(qz) < 9) { kx += (qx - kx) * k; kz += (qz - kz) * k; kVar = true; }
+            }
+            if (!Hava && t - surAn < 450) return; Ara.Ekle(t - (Surucu < 0 ? 0 : ayni ? surYasi : surYas), x, y, z, r, simdi);
+        }
+
+        /// <summary>Aracı ben sürüyordum, bıraktım: sunucunun ilk kaydı gelene kadar burada durur, binmeden önceki yerine dönmez.</summary>
+        public void YerelBirak(Vector3 yer, float yon) { Ara.Sifirla(); SurucuDegisti(); Konum = yer; Yon = yon; }
 
         /// <summary>Aracın ara değerle bulunan yeri. Kendi kullandığımız araçta çağrılmaz. Kara aracında yükseklik zeminden bulunur (y = 0 döner).</summary>
         public bool Oku(double ms, double dt, out Vector3 yer, out float yon)
@@ -157,9 +178,9 @@ namespace SonCephe.Web.Ag
         /// <summary>Son paketin varış anı (AgSaat.Ms).</summary>
         public double SonPaket;
         internal bool YerVar;
-        internal Ara Ara = new Ara();
+        internal readonly Oynatim Ara = new Oynatim();
 
-        /// <summary>Ekranda gösterilecek yer: iki paketin arası doldurulur (web/ara.js). Her karede en çok bir kez çağrılır.</summary>
+        /// <summary>Ekranda gösterilecek yer: iki paketin arası doldurulur (<see cref="Oynatim"/>). Her karede en çok bir kez çağrılır.</summary>
         public bool Oku(double ms, double dt, out Vector3 yer, out float yon)
         {
             if (!Ara.Oku(ms, dt)) { yer = Konum; yon = Yon; return false; }
