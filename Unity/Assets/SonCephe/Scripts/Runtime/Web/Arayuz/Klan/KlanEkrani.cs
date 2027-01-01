@@ -80,8 +80,8 @@ namespace SonCephe.Web.Arayuz
         void Katil(string id) => Yap(async () => { await A.Klan.Katil(id); if (A.Klan.Benim != null) Y.Uyari(A.Klan.Benim.Ad + " klanına katıldın"); else { Y.Uyari("İstek gönderildi. Yönetici onaylayınca katılırsın."); bak = null; bul = null; } }, null);
         Dugum Kisi(KlanUyesi u, Dugum alt, Dugum[] sag, bool sec = false)
         {
-            var o = u.Kisi; bool ben = o.Gid == O.Ben; float ab = 94 * this.u; return Dugum.Satir(Dugum.Satir(ben ? Oge.Benim(A, ab) : Oge.Avatar(ab, null, o.Gid, o.Ad, o.Cerceve)).Ortala().En(102 * this.u).Kucul(0), Dugum.Sutun(Dugum.Satir(Oge.Rozet(o.Kademe, 42 * this.u, false), Oge.Bayrak(o.Ulke, 24 * this.u), T(o.Ad, 36).Kucul(1),
-                u.Rol > 0 ? T(Oge.RolAdi(u.Rol), 25, u.Rol == 2 ? "#1b1305" : "#fff").YOrta().Ic(4 * this.u, 13 * this.u).Kose(5 * this.u).Kucul(0).Zemin(u.Rol == 2 ? "#ffbf36" : "#2f6fe8") : null).Diz(Hiza.Orta).Bosluk(13 * this.u), alt).Esne()).Diz(Hiza.Orta).Bosluk(20 * this.u).BoyAz(103 * this.u).Ic(2 * this.u, 8 * this.u).Kucul(0).KenarA(1, Ayrac).Zemin(sec ? "rgba(255,181,42,.1)" : null).Ekle(sag);
+            var o = u.Kisi; bool ben = o.Gid == O.Ben; float ab = 94 * this.u; return Dugum.Satir(Dugum.Satir(ben ? Oge.Benim(A, ab) : Oge.Avatar(ab, null, o.Gid, o.Ad, o.Cerceve)).Ortala().En(102 * this.u).Kucul(0).Tikla(() => O.ProfilAc(o.Gid)).Ad("pr:" + o.Gid), Dugum.Sutun(Dugum.Satir(Oge.Rozet(o.Kademe, 42 * this.u, false), Oge.Bayrak(o.Ulke, 24 * this.u), T(o.Ad, 36).Kucul(1),
+                u.Rol > 0 ? T(Oge.RolAdi(u.Rol), 25, u.Rol == 2 ? "#1b1305" : "#fff").YOrta().Ic(4 * this.u, 13 * this.u).Kose(5 * this.u).Kucul(0).Zemin(u.Rol == 2 ? "#ffbf36" : "#2f6fe8") : null).Diz(Hiza.Orta).Bosluk(13 * this.u), alt).Esne().Tikla(() => O.ProfilAc(o.Gid)).Ad("pa:" + o.Gid)).Diz(Hiza.Orta).Bosluk(20 * this.u).BoyAz(103 * this.u).Ic(2 * this.u, 8 * this.u).Kucul(0).KenarA(1, Ayrac).Zemin(sec ? "rgba(255,181,42,.1)" : null).Ekle(sag);
         }
         /// <summary>Sol pano: sancak, ad, seviye, sayılar, ayrıl.</summary>
         void Sol(Dugum K, KlanTam a, float x, float son)
@@ -105,7 +105,7 @@ namespace SonCephe.Web.Arayuz
                 string g = u.Kisi.Gid; bool ben = g == O.Ben, sec = uye == g && !ben; int on = u.Kisi.Cevrimici;
                 var alt = Dugum.Yaz(29 * this.u, Tip.C6, "#c9ccc6", Dugum.P(on == 2 ? "Maçta" : on > 0 ? "Lobide" : u.SonGorulme > 0 ? Oge.Once(A.Baglanti.SunucuSaati, u.SonGorulme) : "Çevrim dışı", on == 2 ? "#ffb65c" : on > 0 ? "#4fe04a" : null), Dugum.P($"  •  {Kit.Sayi(u.Xp)} puan  •  {Kit.Sayi(u.Oldurme)} etkisiz")).Lh(1.3f).Tek();
                 G.Ekle(Kisi(u, alt, new[] { ben ? T("Sen", 31).Kucul(0).Ic(0, 28 * this.u) : Dugum.Satir(new Dugum().En(27 * this.u).Boy(14 * this.u).Zemin("#ffc52e").Cokgen((w, h) => new[] { 0, 0, w, 0, w / 2, h }).Don(sec ? 180 : 0)).Ortala().En(Math.Max(40, 86 * this.u)).Boy(Math.Max(40, 90 * this.u)).Kucul(0).Tikla(() => { uye = sec ? null : g; Yenile(); }).Ad("ac:" + g) }, sec)); if (!sec) continue;
-                G.Ekle(Dugum.Satir(D("PROFİL", () => O.KartAc(g), "kart"), on == 1 ? Altin("TAKIMA DAVET ET", () => Yap(async () => { if (A.Lobi.TakimKodu == null) A.Lobi.TakimaKatil(AgArac.TakimKodu(), O.Ben); await A.Klan.TakimaDavet(g); }, "Takım daveti gönderildi"), "takim") : null,
+                G.Ekle(Dugum.Satir(D("PROFİL", () => O.ProfilAc(g), "kart"), on == 1 ? Altin("TAKIMA DAVET ET", () => Yap(async () => { if (A.Lobi.TakimKodu == null) A.Lobi.TakimaKatil(AgArac.TakimKodu(), O.Ben); await A.Klan.TakimaDavet(g); }, "Takım daveti gönderildi"), "takim") : null,
                     a.Rolum == 2 ? D(u.Rol > 0 ? "YÖNETİCİLİĞİ AL" : "YÖNETİCİ YAP", () => Yap(() => A.Klan.RolVer(g, u.Rol > 0 ? 0 : 1), u.Rol > 0 ? "Yöneticilik alındı" : "Yönetici yapıldı"), "rol") : null, a.Rolum == 2 ? D("SAHİPLİĞİ DEVRET", () => Sor($"Klan sahipliği {u.Kisi.Ad} adlı oyuncuya geçsin mi? Sen yönetici olarak kalırsın.", "Devret", () => A.Klan.Devret(g), "Sahiplik devredildi"), "dev") : null,
                     a.Rolum > u.Rol ? D("ÇIKAR", () => Sor(u.Kisi.Ad + " klandan çıkarılsın mı?", "Çıkar", () => A.Klan.Cikar(g), "Üye çıkarıldı"), "cik", "kir") : null).Sar().Bosluk(12 * this.u).Ic(12 * this.u, 10 * this.u).Kucul(0).Zemin("rgba(255,181,42,.1)").KenarA(1, Ayrac));
             }
@@ -126,7 +126,7 @@ namespace SonCephe.Web.Arayuz
         void Istekler(Dugum G, KlanTam a)
         {
             G.Ekle(H("KATILMA İSTEKLERİ")); if (a.Istekler.Length == 0) G.Ekle(Bos("Bekleyen istek yok"));
-            foreach (var u in a.Istekler) { string g = u.Kisi.Gid; u.Rol = 0; G.Ekle(Kisi(u, Y1($"{Kit.Sayi(u.Mac)} maç · {Kit.Sayi(u.Oldurme)} etkisiz · {Oge.Once(A.Baglanti.SunucuSaati, u.Katilma)}", 13).Tek(), new[] { D("PROFİL", () => O.KartAc(g), "kart:" + g), Altin("KABUL ET", () => Yap(() => A.Klan.IstekKabul(g), "Üye kabul edildi"), "kabul:" + g), D("REDDET", () => Yap(() => A.Klan.IstekReddet(g), "İstek reddedildi"), "ret:" + g) })); }
+            foreach (var u in a.Istekler) { string g = u.Kisi.Gid; u.Rol = 0; G.Ekle(Kisi(u, Y1($"{Kit.Sayi(u.Mac)} maç · {Kit.Sayi(u.Oldurme)} etkisiz · {Oge.Once(A.Baglanti.SunucuSaati, u.Katilma)}", 13).Tek(), new[] { D("PROFİL", () => O.ProfilAc(g), "kart:" + g), Altin("KABUL ET", () => Yap(() => A.Klan.IstekKabul(g), "Üye kabul edildi"), "kabul:" + g), D("REDDET", () => Yap(() => A.Klan.IstekReddet(g), "İstek reddedildi"), "ret:" + g) })); }
             G.Ekle(H("GÖNDERİLEN DAVETLER")); if (a.Davetler.Length == 0) G.Ekle(Bos("Yanıt bekleyen davet yok"));
             foreach (var u in a.Davetler) { string g = u.Kisi.Gid; G.Ekle(Dugum.Satir(Dugum.Sutun(T(u.Kisi.Ad, 35), Y1(Oge.Once(A.Baglanti.SunucuSaati, u.Katilma), 13)).Esne(), D("GERİ ÇEK", () => Yap(() => A.Klan.DavetGeriAl(g), "Davet geri çekildi"), "dgeri:" + g)).Diz(Hiza.Orta).Bosluk(16 * this.u).BoyAz(103 * this.u).Ic(4 * this.u, 8 * this.u).Kucul(0).KenarA(1, Ayrac)); }
         }
@@ -171,7 +171,7 @@ namespace SonCephe.Web.Arayuz
         void Bak(Dugum G)
         {
             var b = bak; G.Ekle(Dugum.Satir(Dugum.Sim("so_sol", 26 * u, Sari), T("LİSTEYE DÖN", 28, Sari)).Diz(Hiza.Orta).Bosluk(8 * u).Ic(0, 12 * u).Boy(70 * u).Kendi(Hiza.Bas).Kucul(0).Tikla(Geri).Ad("listeye"), KartUst(b, Y1($"Seviye {b.Seviye} · {Kit.Sayi(b.Xp)} puan · {b.Sira}. sıra · {b.Uye}/{b.EnCokUye} üye · {TurAdi(b.Tur)}", 13).YOrta(), b.Aciklama.Length > 0 ? Y1(b.Aciklama, 14, "#eef1f4").YOrta().Dis(4, 0) : null, KatilD(b)).Ic(4, 0), H("ÜYELER"));
-            foreach (var u in b.Uyeler) { string g = u.Kisi.Gid; G.Ekle(Kisi(u, Y1(Kit.Sayi(u.Xp) + " puan", 13), g == O.Ben ? null : new[] { D("PROFİL", () => O.KartAc(g), "kart:" + g) })); }
+            foreach (var u in b.Uyeler) { string g = u.Kisi.Gid; G.Ekle(Kisi(u, Y1(Kit.Sayi(u.Xp) + " puan", 13), g == O.Ben ? null : new[] { D("PROFİL", () => O.ProfilAc(g), "kart:" + g) })); }
         }
     }
 

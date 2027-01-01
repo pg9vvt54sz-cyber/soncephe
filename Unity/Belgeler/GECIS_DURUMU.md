@@ -237,3 +237,14 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - **Sayımda çıkma (sunucu):** Çanakkale'de uçak yoktur; ilk 60 saniyelik sayımda çıkan maçtan kaçmış sayılıp puan kaybediyordu. Artık yazılmaz. Sayımda bağlantısı kopup dönmeyen de eksi almaz. Uçak kalkınca ya da sayım bitince çıkan kaybeder. Sınama: `node sunucu/testler/sayim_cikis.cjs`.
 
 **`son-cephe-ios` #6** (22,6 dakika, 593.872.084 bayt, imzasız) ve **`sc-android-apk` #5 başarılı** (55,4 dakika, 657.227.349 bayt, 1.1.2027, commit `530742b3`): yukarıdaki düzeltmeler içinde, güncelleme listesi ikisinde de pakette (derleme günlüğünden). Telefonda denenmedi. Sayımda çıkma kuralı sunucudadır: `claude/oyun` `d1221456`, kullanıcı 1.1.2027'de canlıya kurdu (kurulumun bittiğini kullanıcı bildirdi; canlıda oynanarak denenmedi).
+
+## 1.1.2027: yeni tasarım, tek harita (kod hazır, paket yok, telefonda denenmedi)
+
+- **Ekranlar kullanıcının görsellerine göre yeniden çizildi:** açılış, giriş/kayıt, lobi, harita seçimi, klan, karakter, sıralama, envanter, ayarlar, kendi profilim, başkasının profili, maç geçmişi, arkadaşlar ve mesajlar. Ortak parçalar `Arayuz/Ortak/Tasarim.cs`; resimler `Art/Web/Arayuz/Lobi/tas_*` ve `Resources/Arayuz/acilis.jpg`.
+- **Açılış:** oyun yüklenirken ve oturum açılırken yalnız görsel (yüklemede altta ince çubuk) görünür; logo ve form ancak giriş gerekirse gelir.
+- **Arkadaşlar ve mesajlar:** panel lobideki profil kısmından global mesaj satırının altına kadar uzanır; genişliği görselin oranıyla boydan gelir. Çevrim dışı arkadaşta mesaj, çevrim içi olanda davet simgesi vardır; satıra dokununca bütün işlemler açılır.
+- **Envanter:** sütunda her silah, her bıçak ve her araç ayrı düğmedir; ızgarada yalnız seçilenin desenleri görünür. Karışık silah/araç listesi kalktı.
+- **Sıralama ve klan:** oyuncuya dokununca doğrudan profil lobisi açılır (eski kart ekranı atlanır).
+- **Haritalar:** Karayel, Ambar, Kum Kale (8v8) ve Eğitim Alanı oyundan kalktı; yalnız Çanakkale var. Web sürümünde bu haritalar duruyor.
+- **Bulunan hata:** `LobiSahnesi.cs` içinde bir yorum satırı kurulum kodunu yutuyordu (3B sahne açılmazdı); düzeltildi.
+- **Denetim:** C# üç hedefte temiz, kaynak denetimi sorunsuz, arayüz bölümleri 844×390, 667×375, 932×430 ve 1024×768'de, bütün mantık sınamaları geçti. 3B karakter ve aracın ekrandaki yeri burada yalnız Blender önizlemesiyle görüldü.

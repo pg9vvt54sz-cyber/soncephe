@@ -78,8 +78,8 @@ namespace SonCephe.Web.Arayuz
         public override Dugum Ciz()
         {
             Olc(); float yan = Math.Max(olcu.Sol / u + 8, 65), alt = Math.Max(Y.GA / u + 4, 48);
-            var d = new Dugum().Dolu().Zemin("#0c0e10").Ekle(Dugum.Res("yerel:acilis").Dolu(),
-                Dugum.Satir(Dugum.Res("yerel:logo", Sigdir.Icer).En(252 * u).Boy(143 * u).Kucul(0), Dugum.Yaz("SON CEPHE", 121 * u, Tip.C7, Krem).Italik().Lh(1).Tek().YGolge("0 3px 12px rgba(0,0,0,.7)").Dis(0, 0, 0, 2 * u)).Diz(Hiza.Orta).Boy(137 * u).Mutlak(float.NaN, float.NaN, alt * u, yan * u));
+            var d = new Dugum().Dolu().Zemin("#0c0e10").Ekle(Dugum.Res("yerel:acilis").Dolu()); if (form == KapiFormu.Yok && hataYazi == null) return d; // oyuna girerken yalnız görsel (tasarım)
+            d.Ekle(Dugum.Satir(Dugum.Res("yerel:logo", Sigdir.Icer).En(252 * u).Boy(143 * u).Kucul(0), Dugum.Yaz("SON CEPHE", 121 * u, Tip.C7, Krem).Italik().Lh(1).Tek().YGolge("0 3px 12px rgba(0,0,0,.7)").Dis(0, 0, 0, 2 * u)).Diz(Hiza.Orta).Boy(137 * u).Mutlak(float.NaN, float.NaN, alt * u, yan * u));
             if (hataYazi != null) d.Ekle(Kart(Dugum.Yaz(hataYazi, 31 * u, Tip.C6, "#ffb4a4").Lh(1.4f).YOrta().Dis(6 * u, 0, 26 * u, 0), AnaDugme(hataDugme, null, 48, hataIsi).Boy(98 * u).Dis(0, -6 * u), O.Uygulama.Gelistirme ? Dugum.Satir(Baglanti("Sunucuyu Değiştir", () => Form(KapiFormu.Sunucu, ""))).Ortala().Dis(20 * u, 0, 0, 0) : null));
             if (form != KapiFormu.Yok) d.Ekle(FormCiz()); return d;
         }

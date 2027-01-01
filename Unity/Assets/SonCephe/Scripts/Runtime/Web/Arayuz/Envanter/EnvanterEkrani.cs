@@ -34,15 +34,18 @@ namespace SonCephe.Web.Arayuz
             sekme = AnaBul(kat);
         }
         Esya ilk;
-        public override void Acildi() { if (ilk == null) SilahIlk(); KatKaydir(); Bakis(); Onizle_(); }
+        public override void Acildi() { if (ilk == null) SilahIlk(); IlkAc(); KatKaydir(); Bakis(); Onizle_(); }
         public override void Dondu() { Bakis(); Onizle_(); }
         public override void Kapandi() { if (V != null) V.Bakis(null, false); }
         /// <summary>Alt bölüm sütunu seçili düğme görünecek kadar kayar.</summary>
-        void KatKaydir() { int n = 0; foreach (var k in Kat_) { if (k.k == kat) break; if (k.ana == sekme) n++; } kayma["kat"] = Math.Max(0, n * 86 * Y.Boy / 853 - 200 * Y.Boy / 853); }
+        void KatKaydir() { float y = 0; foreach (var x in KatListe()) { if (x.on) break; y += KatBoy(x.ad) + 2 * Ol; } kayma["kat"] = Math.Max(0, y - 200 * Ol); }
+        float Ol => new LobiOlcu(Y).K;
+        /// <summary>Silahlar ve araçlar tek tek açılır: bölüme girince kuşanılan silah ya da binilen araç seçilidir, ızgarada yalnız onun desenleri görünür.</summary>
+        void IlkAc() { if (bit) return; if (kat == "arac") { if (sinif.Length == 0) { sinif = Garaj[0].sinif; foreach (var g in Garaj) if (D.Arac(g.sinif).Length > 0) { sinif = g.sinif; break; } } if (arac.Length == 0) arac = AracTakili(sinif); } else if (kat == "bicak") { des = "Bicak"; if (desTur.Length == 0) desTur = D.Bicak; } else if (sec != null && sec.Tur == 's' && des.Length == 0) des = DesenAdi(sec); }
         void Bakis() { if (V != null) V.Bakis("inv:" + kat, sirt); }
         void Birak() { if (V == null) return; V.Giy(null); V.Silah(null); V.Desen(null, null); V.Bicak(null); V.Arac(null); V.Kutu("", false); }
         void SilahIlk() { if (sec != null || !Uzun(kat) && kat != "tabanca") return; var L = EsyaKatalogu.Bolum("s:" + kat); foreach (var e in L) if (e.Id == P.Silah) { sec = e; return; } foreach (var e in L) if (e.Id == P.Silah2) { sec = e; return; } if (L.Count > 0) sec = L[0]; }
-        void Bolum(string yeni) { kat = yeni; sekme = AnaBul(yeni); Temiz(); SilahIlk(); Bakis(); Onizle_(); kayma["iz"] = 0; if (Ana_(yeni)) KatKaydir(); Yenile(); }
+        void Bolum(string yeni) { kat = yeni; sekme = AnaBul(yeni); Temiz(); SilahIlk(); IlkAc(); Bakis(); Onizle_(); kayma["iz"] = 0; if (Ana_(yeni)) KatKaydir(); Yenile(); }
         static bool Ana_(string k) { foreach (var a in Ana) if (a.ilk == k) return true; return false; }
         void Temiz() { ara = sinif = des = desTur = arac = ""; sec = null; desSec = ozSec = null; bit = false; Birak(); }
 
@@ -95,18 +98,16 @@ namespace SonCephe.Web.Arayuz
         Dugum Sekmeler()
         {
             string iki = ""; foreach (var a in Ana) if (a.k == sekme) iki = a.iki; var d = Dugum.Satir().Diz(Hiza.Esnet);
-            Dugum S(string yz, bool on, bool v) => new Dugum().Esne().EnAz(0).Ekle(Dugum.Satir(T(yz, 33, on ? Krem : "#a3a49c")).Ortala().Dolu(), on ? AltCizgi(26, 26, 1) : null).Tikla(() => { if (v == bit && des.Length == 0) return; Temiz(); bit = v; if (!v) SilahIlk(); kayma["iz"] = 0; Yenile(); }).Ad(v ? "iki" : "bir");
-            return d.Ekle(S(KatAdi(kat), !bit, false), iki.Length > 0 ? S(iki, bit, true) : new Dugum().Esne()).KenarA(1, "rgba(217,176,106,.4)");
+            Dugum S(string yz, bool on, bool v) => new Dugum().Esne().EnAz(0).Ekle(Dugum.Satir(T(yz, 33, on ? Krem : "#a3a49c")).Ortala().Dolu(), on ? AltCizgi(26, 26, 1) : null).Tikla(() => { if (v == bit) return; Temiz(); bit = v; if (!v) { SilahIlk(); IlkAc(); } Bakis(); Onizle_(); kayma["iz"] = 0; Yenile(); }).Ad(v ? "iki" : "bir");
+            return d.Ekle(S(bit || ara.Length > 0 && sekme == "giysi" ? KatAdi(kat) : kat == "arac" && sinif.Length > 0 ? GarajAdi(sinif) : DesAd.Length > 0 ? DesIsim() : KatAdi(kat), !bit, false), iki.Length > 0 ? S(iki, bit, true) : new Dugum().Esne()).KenarA(1, "rgba(217,176,106,.4)");
         }
         Dugum Suzgec()
         {
-            string geri = null; if (!bit && kat == "arac" && sinif.Length > 0) geri = GarajAdi(sinif) + " · " + EsyaKatalogu.Bolum("a:" + sinif).Count + " desen"; else if (DesAd.Length > 0) geri = DesIsim() + " · " + DesSay(DesAd) + " desen"; bool dus = kat != "bomba" && kat != "sis"; var d = Dugum.Satir().Diz(Hiza.Orta).Bosluk(20 * u);
-            if (geri != null) d.Ekle(Dugum.Satir(dus ? Dugum.Sim("so_sol", 26 * u, Sari) : null, T(geri, 29)).Diz(Hiza.Orta).Bosluk(10 * u).Ic(0, 16 * u).Boy(46 * u).Kose(6 * u).Zemin(Cam).Kenar(1, Ince).Tikla(dus ? GeriListe : (Action)null).Ad("dsGeri"));
+            string adet = bit ? null : kat == "arac" && sinif.Length > 0 ? EsyaKatalogu.Bolum("a:" + sinif).Count + " desen" : DesAd.Length > 0 ? DesSay(DesAd) + " desen" : null; var d = Dugum.Satir().Diz(Hiza.Orta).Bosluk(20 * u);
+            if (adet != null) d.Ekle(Dugum.Satir(T(adet, 29)).Diz(Hiza.Orta).Ic(0, 18 * u).Boy(46 * u).Kose(6 * u).Zemin(Cam).Kenar(1, Ince).Ad("adet"));
             else d.Ekle(Dugum.Satir(Dugum.Satir(tar ? Dugum.Sim("onay", 24 * u, "#1a1206") : null).Ortala().Kare(32 * u).Kucul(0).Kose(3 * u).Kenar(Math.Max(1.2f, 2.2f * u), tar ? "#ffd277" : Krem).Zemin(tar ? SariZemin : "rgba(0,0,0,.35)"), T("Alınma Tarihine Göre", 27.5f, Krem, Tip.C6)).Diz(Hiza.Orta).Bosluk(17 * u).Boy(new Olcu(0, 100)).Ic(0, 2 * u).Tikla(() => { tar = !tar; Yenile(); }).Ad("tarih"));
             if (araAc || ara.Length > 0) d.Ekle(new Dugum().Esne(), AlanKutu(new GirisAlani { deger = ara, yer = "Eşya ara", degisti = s => { ara = s.Trim(); bit = false; Yenile(); }, enCok = 24 }, "ara", null, 46, false, false, null, 27).En(300 * u)); return d;
         }
-        void GeriListe() { if (kat == "arac") { sinif = arac = ""; } else { des = desTur = ""; desSec = null; } kayma["iz"] = 0; Onizle_(); Yenile(); }
-        public override void Geri() { if (!bit && (kat == "arac" && sinif.Length > 0 || des.Length > 0)) GeriListe(); else Kapat(); }
         static string GarajAdi(string s) { foreach (var g in Garaj) if (g.sinif == s) return EsyaKatalogu.Bul("a:" + g.arac).Ad; return ""; }
         string DesIsim() { string ad = DesAd; if (ad == "Bicak") return EsyaKatalogu.Bul("b:" + BicakTur).Ad; if (ad == "Bomba") return "El bombası"; if (ad == "Sis") return "Sis bombası"; var e = EsyaKatalogu.Bul("s:" + ad); return e != null ? e.Ad : ad; }
         int DesSay(string ad) { int n = 1; foreach (var e in EsyaKatalogu.Desenler(ad)) if (D.Acik(e)) n++; return n; }
@@ -191,10 +192,26 @@ namespace SonCephe.Web.Arayuz
             return Dugum.Sutun(Dugum.Satir(Dugum.Sutun(T(ad, 31), Dugum.Yaz(ac, M(10.5f, .0265f), Tip.C6, "#cfc9ba").Lh(1.15f).Satirlar(2)).Bosluk(2 * u).Esne().EnAz(0), dg.cocuk.Count > 0 ? dg : null).Diz(Hiza.Orta).Bosluk(16 * u), gucu != null ? GucTablosu(gucu) : null).Bosluk(4 * u).Ic(9 * u, 12 * u).Dis(8 * u, 0, 0, 0).Kose(8 * u).Zemin("rgba(9,20,24,.95)").Kenar(1, "rgba(217,176,106,.7)").Kucul(0).Ad("altPano");
         }
         // ---------------------------------------------------------------- bölümler
+        /// <summary>Sütundaki bölümler: giyside eşya türü; silahlarda her silah ve bıçak, araçlarda her araç ayrı bir düğmedir.</summary>
+        List<(string ad, string kimlik, bool on, Func<float, float, Dugum> resim, Action a)> KatListe()
+        {
+            var L = new List<(string, string, bool, Func<float, float, Dugum>, Action)>();
+            if (sekme == "arac") { foreach (var g in Garaj) { string sn = g.sinif; L.Add((GarajAdi(sn), "v:" + sn, !bit && sinif == sn, (en, b) => EsyaResim.Hak("a." + AracTakili(sn), en, b), () => { sinif = sn; arac = AracTakili(sn); kayma["iz"] = 0; Onizle_(); Yenile(); })); } return L; }
+            if (sekme == "muhimmat")
+            {
+                foreach (var k in new[] { "tufek", "keskin", "diger", "tabanca" }) foreach (var e0 in EsyaKatalogu.Bolum("s:" + k)) { var e = e0; if (e.Tur != 's' || !D.Acik(e)) continue; L.Add((e.Ad, "w:" + e.Id, !bit && des == e.Id, (en, b) => { var r = MacResim.SilahKirpik(e.Id).Kare(en * 1.05f).Kucul(0).Don(-30); r.parlak = true; return r; }, () => { bit = false; kat = e.Bolum; desTur = ""; Bakis(); Dokun(e); })); }
+                foreach (var e0 in EsyaKatalogu.Bolum("b:")) { var e = e0; if (!D.Acik(e)) continue; L.Add((e.Ad, "w:" + e.Id, !bit && des == "Bicak" && BicakTur == e.Id, (en, b) => EsyaResim.Desen("b_" + e.Id, D.Desen("Bicak")).Kare(en * 1.1f).Kucul(0).Don(-36), () => { Bolum("bicak"); desTur = e.Id; desSec = null; Onizle_(); Yenile(); })); }
+            }
+            foreach (var k in Kat_) { string kk = k.k; if (k.ana != sekme || sekme == "muhimmat" && (Uzun(kk) || kk == "tabanca" || kk == "bicak")) continue; L.Add((sekme == "muhimmat" ? kk == "bomba" ? "El bombası" : kk == "sis" ? "Sis" : "Eldiven" : "", "k:" + kk, kat == kk && !bit, (en, b) => KatResim(kk, en, b), () => Bolum(kk))); } return L;
+        }
+        float KatBoy(string ad) => Math.Max(34, 84 * Ol) + (ad.Length > 0 ? YaziB * 1.25f : 0); float YaziB => Math.Max(8.5f, 21 * Ol);
         Dugum Katlar()
         {
             float b = Math.Max(34, 84 * u); var s = Dugum.Sutun().Bosluk(2 * u).Ic(2 * u, 3 * u).Kaydir("kat").Dolu(); int n = 0;
-            foreach (var k in Kat_) if (k.ana == sekme) { string kk = k.k; bool on = kat == kk && !bit; s.Ekle(Dugum.Satir(KatResim(kk, 84 * u, b)).Ortala().Boy(b).Kucul(0).Kirp().Kose(4 * u).KenarU(!on && n++ > 0 ? 1 : 0, "rgba(217,176,106,.28)").Zemin(on ? "radial-gradient(70% 70% at 50% 60%,rgba(190,110,20,.55),rgba(40,26,10,.6))" : null).Tikla(() => Bolum(kk)).Ad("k:" + kk).Ekle(on ? new Dugum().Dolu().Dis(-1).Kose(4 * u).Kenar(Math.Max(1.6f, 3.4f * u), "#ffa53a").Golge("0 0 7px rgba(255,140,30,.7)") : null)); }
+            foreach (var x in KatListe())
+            {
+                bool on = x.on; var r = Dugum.Satir(x.resim(84 * u, b)).Ortala().Boy(b).Kucul(0).Kirp(); s.Ekle(Dugum.Sutun(r, x.ad.Length > 0 ? Dugum.Yaz(x.ad, YaziB, Tip.C7, on ? "#ffd277" : Krem).Lh(1.1f).Tek().YOrta().Dis(0, 1, 0, 1) : null).Boy(KatBoy(x.ad)).Kucul(0).Kirp().Kose(4 * u).KenarU(!on && n++ > 0 ? 1 : 0, "rgba(217,176,106,.28)").Zemin(on ? "radial-gradient(70% 70% at 50% 60%,rgba(190,110,20,.55),rgba(40,26,10,.6))" : null).Tikla(x.a).Ad(x.kimlik).Ekle(on ? new Dugum().Dolu().Dis(-1).Kose(4 * u).Kenar(Math.Max(1.6f, 3.4f * u), "#ffa53a").Golge("0 0 7px rgba(255,140,30,.7)") : null));
+            }
             return new Dugum().Kose(8 * u).Zemin("rgba(4,12,16,.55)").Kenar(1, "rgba(217,176,106,.65)").Ekle(s);
         }
         /// <summary>Alt bölümün küçük resmi: o bölümde kuşandığın (yoksa ilk sahip olduğun) eşya.</summary>
