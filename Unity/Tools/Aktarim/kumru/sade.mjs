@@ -1,0 +1,4 @@
+import fs from 'node:fs'; import { createRequire } from 'node:module';
+const { MeshoptSimplifier: S } = await import(process.env.MESHOPT || new URL('../npm/node_modules/meshoptimizer/index.js', import.meta.url)); await S.ready; const g = process.argv[2], oku = (e, C) => { const b = fs.readFileSync(g + e); return new C(b.buffer, b.byteOffset, b.length / C.BYTES_PER_ELEMENT); };
+const [n, t, k] = oku('.h', Uint32Array), p = oku('.p', Float32Array), a = oku('.a', Float32Array), T = oku('.t', Uint32Array), H = oku('.k', Float32Array);
+H.forEach((h, i) => { const [o, e] = S.simplifyWithAttributes(Uint32Array.from(T), p, 3, a, 5, [.6, .6, .6, 1.2, 1.2], null, h * 3, 1, h < 8000 ? ['Permissive'] : []); fs.writeFileSync(`${g}.o${i}`, Buffer.from(o.buffer, o.byteOffset, o.byteLength)); console.log('hedef', h, 'çıkan', o.length / 3, 'hata', e.toFixed(5)); });

@@ -218,3 +218,10 @@ Botlar canlı sunucu koduyla 200-240 sn izlendi: gömülen ya da vurulamayan bot
 | Yeni | Araçta iyileşme; 12 m içindeki el bombasının yönü; 8 hazır söz; işaret düğmesi (`bIsr`; özel düzende boş yere konur); düşman adımı 25 m, araç 120 m mini haritada; motosiklet 149 km/sa |
 
 Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11 zor durum), `yer_denetimi.cjs` (yürüyüş izlerini sunucunun yaya kuralından geçirir: 335 bin konumda ret 0). Sunucu değişikliği isteyenler yapılmadı: pim bekletme, alçak atış, yaralıyı taşıma, ölen arkadaşı geri çağırma.
+
+## 1.1.2027: yeni Kumru (kod hazır, pakette değil, telefonda denenmedi)
+- Kumru'nun modeli kullanıcının gönderdiğiyle değişti (uzun dalgalı saç, 32.000 üçgen, normal haritası); eski model ve dokusu silindi. Eski iskelete oturtuldu: hareketler, silah tutuşu ve kıyafetler değişmedi.
+- Kraliçe, Buz Perisi ve sivil kıyafette yeni baş ve saç var; menüdeki resmi yenilendi.
+- Yalnız Kumru adlı hesap seçebilir (sunucudaki kural değişmedi), herkes görür. Web sürümü değişmedi.
+- Modelin dokusundaki bayrakların ay yıldızı bozuk çizilmiş; kullanıcının gönderdiği gibi bırakıldı.
+- Yeniden üretmek: `Tools/Aktarim/kumru/BENIOKU.md`

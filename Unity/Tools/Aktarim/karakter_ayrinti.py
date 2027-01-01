@@ -8,7 +8,7 @@ from PIL import Image, ImageFilter
 D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../Assets/SonCephe/Art/Web/Dokular/')
 # ad: kaynak, hedef, kumaşın orta parlaklığı (sRGB 0–1; 0: dokunma), renk yumuşatma
 T = {'Ahu': ('Ahu_0.png', '995431ed392f626f', .305, .35), 'Ali': ('Erkek_u.jpg', 'f0cb952ddaad6ba3', .305, .35), 'Askim': ('Askim_u.jpg', '03e5fd5bdb262721', .305, .35), 'Aysun': ('Aysun_0.png', '5e1e26fae445ff7c', .305, .35),
-     'Kumru': ('Kumru_0.png', '58ef47be1728be6a', .305, .35), 'Can': ('45ed1f1fd220e5ce_Renk.jpg', '066add21504df89b', 0, 0), 'Elif': ('Elif_1.png', '9825dd2bb8e9f2e6', 0, 0)}
+     'Can': ('45ed1f1fd220e5ce_Renk.jpg', '066add21504df89b', 0, 0), 'Elif': ('Elif_1.png', '9825dd2bb8e9f2e6', 0, 0)}
 LUM = np.array([.299, .587, .114])
 
 def bul(a, r): return np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype('u1')).filter(ImageFilter.GaussianBlur(r)), float) / 255

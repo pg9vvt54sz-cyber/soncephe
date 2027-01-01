@@ -50,7 +50,8 @@
   "karakter|Kumru": {
    "o": "f1cf7b4600567315",
    "c": [
-    "Dokular/58ef47be1728be6a_Renk.jpg",
+    "Dokular/8bb5b7ba7e581322_Normal.jpg",
+    "Dokular/b4c681cf3c09aaaf_Renk.jpg",
     "Karakter/Kumru.glb"
    ]
   },
@@ -381,7 +382,9 @@
   "kostum|kralice|Kumru": {
    "o": "f1cf7b4600567315",
    "c": [
-    "Dokular/58ef47be1728be6a_Renk.jpg",
+    "Dokular/8bb5b7ba7e581322_Normal.jpg",
+    "Dokular/8c593df6f0028729_Renk.jpg",
+    "Dokular/b4c681cf3c09aaaf_Renk.jpg",
     "Kostum/kralice_Kumru.glb"
    ]
   },
@@ -425,6 +428,9 @@
   "kostum|buzperisi|Kumru": {
    "o": "f1cf7b4600567315",
    "c": [
+    "Dokular/15c84bea27220fa0_Renk.jpg",
+    "Dokular/8bb5b7ba7e581322_Normal.jpg",
+    "Dokular/b4c681cf3c09aaaf_Renk.jpg",
     "Kostum/buzperisi_Kumru.glb"
    ]
   },
@@ -473,7 +479,10 @@
   "sivil|Kumru": {
    "o": "440c3ca67f97b8af",
    "c": [
-    "Dokular/58ef47be1728be6a_Renk.jpg",
+    "Dokular/7096d5e7bb865265_Ham.png",
+    "Dokular/8bb5b7ba7e581322_Normal.jpg",
+    "Dokular/b4c681cf3c09aaaf_Renk.jpg",
+    "Dokular/d9828ed3d8927066_Renk.jpg",
     "Kostum/sivil_Kumru.glb"
    ]
   },

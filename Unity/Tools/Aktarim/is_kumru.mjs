@@ -1,0 +1,12 @@
+// SON CEPHE – yalnız Kumru'nun dosyalarını yeniden üretir: kendi modeli, başı ve eli görünen kıyafetler, sivil gövde, kamuflaj, üniforma, çanta askısı.
+// SC_WEB=<içinde yeni mj/Kumru.glb, lod.bin ve img/kostum/sivil_Kumru.bin olan web kopyası> SC_HEDEF=<çıktı> node is_kumru.mjs [iş süzgeci]     (ayrıntı: kumru/BENIOKU.md)
+import { oyunAc } from './tarayici.mjs';
+import { bagla, yaz, png, sayac } from './yaz.mjs';
+const TEN = process.env.KUMRU_TEN || '.66, .74, .76', K = 'Kumru', isler = [['karakter', K], ...['firavun', 'kuzgun', 'mumya_mavi', 'mumya_sari', 'mumya_beyaz', 'kopekbaligi', 'kralice', 'buzperisi'].map(i => ['kostum', i, K]), ['sivil', K], ['uniforma', K], ['askilar', K, false]].filter(i => !process.argv[2] || new RegExp(process.argv[2]).test(i.join('|')));
+const deg = (s, a, b) => { if (!s.includes(a)) throw Error('kaynakta yok: ' + a); return s.replace(a, b); }, degistir = {
+  'sivil61.js': s => deg(s, "Kumru: { tur: 'k', ten: [.72, .92, 1.2]", "Kumru: { tur: 'k', ten: [" + TEN + "]"), // kol, bacak ve boyun teni yeni yüze uyar
+  // uzun saç (_sac = 1) baş ve el ayrılırken bütünüyle kalır, çene (_sac = .3) yaka sanılıp kesilmez; başörtüsü olmadığı için eski üniformanın yakası Ahu'daki gibi kesilir
+  'kostum50.js': s => deg(deg(deg(s, 'v[i] = t > .45 ? 1 : 0; if (O && v[i])', 'const sac = g.attributes._sac?.getX(i) || 0; v[i] = sac > .5 || t > .45 ? 1 : 0; if (O && v[i] && sac < .5)'), 'else if (O.boyun &&', 'else if (sac < .2 && O.boyun &&'), '/^(Aysun|Kumru)$/', '/^Aysun$/') }, A = await oyunAc({ degistir }), D = await bagla(A.p); await A.p.exposeFunction('scTekDoku', (ad, w, h, ham) => { const f = `KarakterDoku/${ad}.png`; D.push(f); yaz(f, png(w, h, Buffer.from(ham, 'base64'))); });
+await A.p.evaluate(async () => { window.__K = await import('/__aktar/karakter.js'); await __K.yukle(); }); const sonuc = {};
+for (const [f, ...a] of isler) { const r = await A.p.evaluate(async ([f, a]) => { try { return { v: await __K[f](...a) }; } catch (e) { return { hata: e.stack || e.message }; } }, [f, a]); if (r.hata) { console.log('HATA', f, a, r.hata.slice(0, 600)); process.exitCode = 1; continue; } sonuc[[f, ...a].slice(0, 3).join('|')] = r.v; console.log(f, a.join(' '), JSON.stringify(r.v)?.slice(0, 260)); }
+if (A.hata.length) console.log('sayfa hataları', A.hata.length, A.hata.slice(0, 3)); await A.kapat(); yaz((process.argv[2] || 'hepsi').replace(/\W+/g, '_') + '.sonuc.json', Buffer.from(JSON.stringify(sonuc))); console.log('dosya', sayac.yeni, sayac.degisen, sayac.ayni);

@@ -38,7 +38,7 @@ Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır
 - Karşılaştırma: `node mantik/silah_web.mjs web.json`, sonra `mantik_calistir.py mantik/SilahTesti.cs web.json <Art/Web>` (Tools/Derleme içinde).
 
 ## Aktarımdan sonra koşulan düzeltmeler
-Web'deki hâlinden bilerek ayrılan içerik. İlgili `is_*.mjs` yeniden koşulursa bunlar da yeniden koşulur: karakter `karakter_ayrinti.py`, `uniforma_yaka.py` · araç `arac_parlat.py`, `arac_zirh.py`, `arac_moto.py`, `arac_plaka.py`, `arac_kaplama.py` · ses `ses_silah.py`, `ses_motor.py` · büyük harita `harita_onar.py`. Kullanımları dosyaların başındadır.
+Web'deki hâlinden bilerek ayrılan içerik. İlgili `is_*.mjs` yeniden koşulursa bunlar da yeniden koşulur: karakter `karakter_ayrinti.py`, `uniforma_yaka.py`, `kumru/uret.sh` · araç `arac_parlat.py`, `arac_zirh.py`, `arac_moto.py`, `arac_plaka.py`, `arac_kaplama.py` · ses `ses_silah.py`, `ses_motor.py` · büyük harita `harita_onar.py`. Kullanımları dosyaların başındadır.
 
 ## Kurallar
 - Çıktı `Assets/SonCephe/Art/Web/<Klasör>/<ad>.glb`, dokular `Art/Web/Dokular` (adları içerik özeti + `_Renk`, `_Normal`, `_MetallicSmoothness`, `_Isima`), tablolar `Art/Web/Veri/<ad>.json`, sesler `Art/Web/Ses`.
