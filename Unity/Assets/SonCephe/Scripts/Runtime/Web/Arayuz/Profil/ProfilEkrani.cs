@@ -109,7 +109,7 @@ namespace SonCephe.Web.Arayuz
         public override Dugum Ciz()
         {
             if (A == null || A.Hesap.Bilgi == null) return new Dugum(); G = new GarajDuzen(Y.En, Y.Boy); u = G.U; G.Kart(KartX); var K = new Dugum().Dolu(); if (S3 == null) Resim(K); K.Ekle(new Dugum().Dolu().Cek(Sahne).Ad("sahne")); if (pn == "foto") return K.Ekle(FotoCubugu()); if (pn == "fotoGor") return K.Ekle(FotoPencere());
-            Kimlik(K); Kart(K); if (baska != null) Dip(K); else AltDugmeler(K); Unvan(K); if (pn == "sec") K.Ekle(Serit()); else if (pn.Length > 0) K.Ekle(Pencereler()); return K;
+            Kimlik(K); Kart(K); if (pn == "sec") { } /* seçim şeridi altta durur, düğmeler altından görünmesin */ else if (baska != null) Dip(K); else AltDugmeler(K); Unvan(K); if (pn == "sec") K.Ekle(Serit()); else if (pn.Length > 0) K.Ekle(Pencereler()); return K;
         }
         /// <summary>3B sahne yokken: çizilmiş garaj ve küçük resimler aynı yerlerde.</summary>
         void Resim(Dugum K)

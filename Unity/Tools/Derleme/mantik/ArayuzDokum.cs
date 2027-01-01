@@ -70,7 +70,27 @@ public sealed class Dokum : ICizici
         if (d.yaziGolge != null) { s.Append(",\"g\":["); for (int i = 0; i < d.yaziGolge.Length; i++) { var g = d.yaziGolge[i]; if (i > 0) s.Append(','); s.Append('[').Append(F(g.x)).Append(',').Append(F(g.y)).Append(',').Append(F(g.bulanik)).Append(",\"rgba(").Append(g.renk.r).Append(',').Append(g.renk.g).Append(',').Append(g.renk.b).Append(',').Append(F(g.renk.a / 255f * sd)).Append(")\"]"); } s.Append(']'); }
         s.Append('}');
     }
-    public void Kaydet(string yol, float olcek = 1.5f) => File.WriteAllText(yol, Json(olcek));
+    public void Kaydet(string yol, float olcek = 1.5f) { File.WriteAllText(yol, Json(olcek)); if (Environment.GetEnvironmentVariable("AR_UST") != null) Ustuste(Path.GetFileNameWithoutExtension(yol)); }
+
+    // ---- üst üste binen ve çentiğin altında kalan düğmeler (AR_UST=1)
+    sealed class Yer { public Dugum d; public float x0, y0, x1, y1; public List<Dugum> ust; public string Ad => (d.ad ?? "") + "«" + Kisa(d.Metin().Trim()) + "»"; static string Kisa(string m) => m.Length > 22 ? m.Substring(0, 22) : m; public float Alan => (x1 - x0) * (y1 - y0); }
+    static readonly HashSet<string> s_Yazilan = new HashSet<string>();
+    void Ustuste(string sahne)
+    {
+        var L = new List<Yer>(); foreach (var e in Y.Yigin) if (!gizli.Contains(e) && e.Kok != null) { var l = new List<Yer>(); Topla(e.Kok, 0, 0, new float[] { 0, 0, Y.En, Y.Boy }, new List<Dugum>(), l); bool perde = e.Kok.tikla != null && e.Kok.w * e.Kok.h > Y.En * Y.Boy * .8f; if (perde) L.Clear(); L.AddRange(l); }
+        void Yazdir(string s) { if (s_Yazilan.Add(s)) Console.WriteLine("  ÜST " + sahne + ": " + s); }
+        for (int i = 0; i < L.Count; i++)
+        {
+            var a = L[i]; if (a.Alan > Y.En * Y.Boy * .2f) continue; if (a.x0 < Y.GS - 9 || a.x1 > Y.En - Y.GR + 9 || a.y0 < -3 || a.y1 > Y.Boy + 3) Yazdir($"{a.Ad} kenarda [{a.x0:F0},{a.y0:F0}–{a.x1:F0},{a.y1:F0}]");
+            for (int j = i + 1; j < L.Count; j++) { var b = L[j]; if (b.Alan > Y.En * Y.Boy * .2f || b.ust.Contains(a.d) || a.ust.Contains(b.d)) continue; float w = Math.Min(a.x1, b.x1) - Math.Max(a.x0, b.x0), h = Math.Min(a.y1, b.y1) - Math.Max(a.y0, b.y0); if (w > 3 && h > 3 && w * h > .12f * Math.Min(a.Alan, b.Alan)) Yazdir($"{a.Ad} ile {b.Ad} %{100 * w * h / Math.Min(a.Alan, b.Alan):F0} [{a.x0:F0},{a.y0:F0}–{a.x1:F0},{a.y1:F0}] [{b.x0:F0},{b.y0:F0}–{b.x1:F0},{b.y1:F0}]"); }
+        }
+    }
+    static void Topla(Dugum d, float ox, float oy, float[] k, List<Dugum> ust, List<Yer> L)
+    {
+        if (d.gizli || d.sonuk || d.saydam <= .02f) return; float x = ox + d.x + d.oteX * .01f * d.w + d.otePx, y = oy + d.y + d.oteY * .01f * d.h + d.otePy; float m = d.w * (1 - d.olcek) / 2, n = d.h * (1 - d.olcek) / 2; var kk = k;
+        if (d.tikla != null || d.basili != null) { var r = new Yer { d = d, x0 = Math.Max(k[0], x + m), y0 = Math.Max(k[1], y + n), x1 = Math.Min(k[2], x + d.w - m), y1 = Math.Min(k[3], y + d.h - n), ust = new List<Dugum>(ust) }; if (r.x1 - r.x0 > 2 && r.y1 - r.y0 > 2) L.Add(r); }
+        if (d.kirp) kk = new[] { Math.Max(k[0], x), Math.Max(k[1], y), Math.Min(k[2], x + d.w), Math.Min(k[3], y + d.h) }; ust.Add(d); float sx = d.kaydir == 2 ? d.kayma : 0, sy = d.kaydir == 1 ? d.kayma : 0; foreach (var c in d.cocuk) Topla(c, x - sx, y - sy, kk, ust, L); ust.RemoveAt(ust.Count - 1);
+    }
 }
 
 /// <summary>Sınamada dokunma: adı ya da yazısı verilen en üstteki dokunulur düğümü bulur ve çalıştırır.</summary>

@@ -21,14 +21,14 @@ namespace SonCephe.Web.Arayuz
             var bas = Dugum.Satir(Dugum.Satir(Dugum.Sim("so_sol", 26)).Ortala().Kare(44).Tikla(Geri).Ad("geri"),
                 Dugum.Satir(Oge.Rozet(kad, 46), Dugum.Sutun(Dugum.Yaz(18, Tip.C7, "#eef1f3", Dugum.P(Kademe.Ad(kad) + " "), Dugum.P(kalan > 0 && kad < Kademe.Fatih ? $"({puan} / {puan + kalan})" : $"({puan})", "#d6dbdf")).Lh(1.05f).Ara(.3f).Tek(),
                     Dugum.Yaz(kad >= Kademe.Fatih ? "En yüksek rütbe" : $"Sonraki rütbeye {kalan} puan", 13, Tip.B5, "#aab2ba").Lh(1.1f).Ara(.3f), Kit.Cubuk((float)oran, 4, "#ffc94d", "rgba(255,255,255,.18)", 2).En(170)).Bosluk(2)).Diz(Hiza.Orta).Bosluk(10).Ic(0, 10, 0, 4).Boy(54).Tikla(() => O.Sayfa("rutbe"))).Diz(Hiza.Orta).Bosluk(6).Boy(58).Kucul(0);
-            var cub = Dugum.Satir().Boy(44).Kucul(0).KenarA(1, "rgba(255,255,255,.2)").Diz(Hiza.Esnet).Ustte();
-            foreach (var x in Sekmeler) { string k = x.k; bool s = k == sek; cub.Ekle(Dugum.Yaz(x.ad, 18, Tip.C7, s ? "#d8fff2" : "#a4acb4").Lh(1.2f).Ara(.4f).YOrta().Tek().Ic(0, 20).EnAz(120).Zemin(s ? "linear-gradient(rgba(120,220,190,.05),rgba(120,220,190,.3))" : null).KenarA(3, s ? "#a9f0dc" : "transparent").Tikla(() => { sek = k; liste = false; kayma.Remove("hrt"); Yenile(); })); }
+            bool dar = Y.En - Y.GS - Y.GR < 790; /* çentikli ve küçük telefonlarda üst sıra ekrana sığsın */ var cub = Dugum.Satir().Boy(44).Kucul(0).KenarA(1, "rgba(255,255,255,.2)").Diz(Hiza.Esnet).Ustte();
+            foreach (var x in Sekmeler) { string k = x.k; bool s = k == sek; cub.Ekle(Dugum.Yaz(x.ad, 18, Tip.C7, s ? "#d8fff2" : "#a4acb4").Lh(1.2f).Ara(.4f).YOrta().Tek().Ic(0, dar ? 10 : 20).EnAz(dar ? 88 : 120).Zemin(s ? "linear-gradient(rgba(120,220,190,.05),rgba(120,220,190,.3))" : null).KenarA(3, s ? "#a9f0dc" : "transparent").Tikla(() => { sek = k; liste = false; kayma.Remove("hrt"); Yenile(); })); }
             cub.Ekle(new Dugum().Esne());
             if (buyuk)
             {
-                Dugum B(string y, bool s, bool b) => Dugum.Yaz(y, 16, Tip.C7, s ? "#15181c" : "#eef1f3").Lh(1.2f).Tek().Ara(.3f).YOrta().Ic(0, 15).Zemin(s ? "#ffc94d" : null).Tikla(() => O.BakisSec(b));
+                Dugum B(string y, bool s, bool b) => Dugum.Yaz(y, 16, Tip.C7, s ? "#15181c" : "#eef1f3").Lh(1.2f).Tek().Ara(.3f).YOrta().Ic(0, dar ? 10 : 15).Zemin(s ? "#ffc94d" : null).Tikla(() => O.BakisSec(b));
                 cub.Ekle(Dugum.Satir(B("3. Şahıs", !O.Fpp, false), B("1. Şahıs", O.Fpp, true)).Boy(38).Kendi(Hiza.Orta).Diz(Hiza.Esnet).Zemin("rgba(18,21,25,.7)").Kenar(1, "rgba(255,255,255,.45)").Kucul(0));
-                cub.Ekle(Dugum.Satir(Dugum.Sim("takim", 20), Dugum.Yaz(Oturum.TurunAdi(tur), 16, Tip.C7, "#eef1f3").Lh(1.2f).Ara(.3f).Tek(), Oturum.TurunBoyu(tur) > 1 ? Dugum.Yaz(O.OtoTakim ? "Otomatik Eşleme" : "Eşleme kapalı", 16, Tip.C7, "#c7ced4").Lh(1.2f).Ara(.3f).Tek() : null, Dugum.Sim("ok_ince", 16).Don(liste ? -90 : 90))
+                cub.Ekle(Dugum.Satir(Dugum.Sim("takim", 20), Dugum.Yaz(Oturum.TurunAdi(tur), 16, Tip.C7, "#eef1f3").Lh(1.2f).Ara(.3f).Tek(), Oturum.TurunBoyu(tur) > 1 ? Dugum.Yaz(O.OtoTakim ? dar ? "Otomatik" : "Otomatik Eşleme" : dar ? "Kapalı" : "Eşleme kapalı", 16, Tip.C7, "#c7ced4").Lh(1.2f).Ara(.3f).Tek() : null, Dugum.Sim("ok_ince", 16).Don(liste ? -90 : 90))
                     .Diz(Hiza.Orta).Bosluk(8).Ic(0, 12).Boy(38).Kendi(Hiza.Orta).Dis(0, 0, 0, 10).Zemin("rgba(18,21,25,.7)").Kenar(1, "rgba(255,255,255,.45)").Kucul(0).Tikla(() => { liste = !liste; Yenile(); }).Ad("tur"));
             }
             var kart = new Dugum().Izgara(2).Bosluk(10).Ic(10, 0).Dis(6, 0); int n = 0; foreach (var h in HaritaBilgi.Hepsi) if (h.Grup == sek) n++;
