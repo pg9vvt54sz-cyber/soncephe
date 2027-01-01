@@ -48,7 +48,7 @@ namespace SonCephe.Web.Arayuz
         {
             D_.Clear(); anahtar = Anahtar(); var k = Yuzey(); System.Array.Clear(mermi, 0, 3); can = zirh = kask = yelek = iyi = bomba = null;
             foreach (var (id, sim, oran) in Yuvarlak) k.Ekle(Daire(id, sim, oran)); k.Ekle(Kamera(), Durbun());
-            foreach (var (id, sim) in Kucuk) k.Ekle(Ust(id, sim, 30, 18)); k.Ekle(Ust("bElD", "eldurbun", 34, 22), Ust("bGoz", "serbest", 34, 22));
+            foreach (var (id, sim) in Kucuk) k.Ekle(Ust(id, sim, 30, 18)); k.Ekle(Ust("bElD", "eldurbun", 34, 22), Ust("bGoz", "serbest", 34, 22), Ust("bIsr", "hr_isr", 34, 21));
             k.Ekle(Silah(0), Silah(1), Silah(2), Kap("sMed", H.Iyi(), true), Kap("sNade", H.BombaTuru(), false), AltCubuk(), Eylem(true), Eylem(false), Yakinlastir()); return k;
         }
 
@@ -189,7 +189,7 @@ namespace SonCephe.Web.Arayuz
         {
             var k = H.K; if (H.Duzenleniyor) return false; if (k.basili(id)) return id != "bMic" && id != "bSpk"; switch (id)
             {
-                case "bFire": return k.ates && !k.basili("bFire2"); case "bAim": return k.nisan; case "bCrouch": return k.durus == 1 && !H.Suda; case "bProne": return k.durus == 2 && !H.Suda; case "bLeanL": return k.egil < 0; case "bLeanR": return k.egil > 0; case "bKos": return k.kos; case "bGoz": return k.goz; case "bElD": return D.elDurbunu; case "bMic": return H.MikAcik; case "aGor": return H.Secim.GarajAcik; default: return false;
+                case "bFire": return k.ates && !k.basili("bFire2"); case "bAim": return k.nisan; case "bCrouch": return k.durus == 1 && !H.Suda; case "bProne": return k.durus == 2 && !H.Suda; case "bLeanL": return k.egil < 0; case "bLeanR": return k.egil > 0; case "bKos": return k.kos; case "bGoz": return k.goz; case "bElD": return D.elDurbunu; case "bIsr": return H.Isaretim.HasValue; case "bMic": return H.MikAcik; case "aGor": return H.Secim.GarajAcik; default: return false;
             }
         }
     }

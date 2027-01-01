@@ -197,7 +197,7 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Dünyadaki takım etiketleri ve harita işaretleri (gosterge.js etiket): numara, ad, uzaklık, can. Görüş dışındakiler kenara dayanır.</summary>
     public sealed class HudEtiketEkrani : HudEkrani
     {
-        sealed class Et { public Dugum kok, no, ad, mt, can, durum, yardim; public int kisi = -1, metre = -1, tno = -1; public string sonAd; public bool yarali, isaret; }
+        sealed class Et { public Dugum kok, no, ad, mt, can, durum, yardim; public int kisi = -1, metre = -1, tno = -1; public string sonAd; public bool yarali, isaret; public Vector3 isV = Vector3.down * 9999; public float isY; }
         public override int Kat => -12; readonly Et[] L = new Et[8]; int n; readonly (Dugum d, int kisi, float bit)[] em = new (Dugum, int, float)[4];
         /// <summary>Kişinin başının üstünde 3 sn duran emoji (web/emoji.js).</summary>
         public void Emoji(int kisi, int no) { int s = 0; for (int i = 0; i < em.Length; i++) { if (em[i].kisi == kisi && em[i].bit > H.Zaman) { s = i; break; } if (em[i].bit < em[s].bit) s = i; } em[s].kisi = kisi; em[s].bit = H.Zaman + 3; var d = em[s].d; if (d == null) return; d.resim = EsyaResim.EmojiAdres(no); d.Tazele(); }
@@ -225,6 +225,6 @@ namespace SonCephe.Web.Arayuz
             }
             for (; n < 4; n++) L[n].kok.Gorun(false); for (; k < 8; k++) L[k].kok.Gorun(false);
         }
-        void Isr(Et e, Vector3 v, int no, Vector3 ben) { if (e.tno != no) { e.tno = no; e.no.RenkKoy(HaritaCizimi.TakimRengi(no)); } float dx = v.x - ben.x, dz = v.z - ben.z; int m = Mathf.RoundToInt(Mathf.Sqrt(dx * dx + dz * dz)); if (m != e.metre) { e.metre = m; e.mt.YaziKoy(Sayilar.Metre(m)); } Yer(e, new Vector3(v.x, v.y != 0 ? v.y + 2.4f : 2.4f, v.z)); }
+        void Isr(Et e, Vector3 v, int no, Vector3 ben) { if (e.tno != no) { e.tno = no; e.no.RenkKoy(HaritaCizimi.TakimRengi(no)); } float dx = v.x - ben.x, dz = v.z - ben.z; int m = Mathf.RoundToInt(Mathf.Sqrt(dx * dx + dz * dz)); if (m != e.metre) { e.metre = m; e.mt.YaziKoy(Sayilar.Metre(m)); } if (v != e.isV) { e.isV = v; e.isY = v.y != 0 ? v.y : H.YerY != null ? H.YerY(v) : 0; } /* haritadan ve takımdan gelen işaretin yüksekliği yoktur: tepede yerin altına çizilmesin */ Yer(e, new Vector3(v.x, e.isY + 2.4f, v.z)); }
     }
 }

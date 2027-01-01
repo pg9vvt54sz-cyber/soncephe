@@ -122,7 +122,7 @@ namespace SonCephe.Web.Arayuz
                 case "sNade": { string k = BombaTuru(); if (Adet(k) == 0) Mesaj(EsyaAd(k) + " yok", 1.2f); else Islem.YuvaSec(D.secili == 4 || D.secili == 5 ? -1 : k == "sis" ? 5 : 4); break; }
                 case "bReload": Islem.Doldur(); break; case "bChute": Islem.ParasutAc(); break; case "bAct": { var e = EylemVar(true); if (e.HasValue) Islem.Eylem(e.Value.id); break; } case "bUse": { var e = EylemVar(false); if (e.HasValue) Islem.Eylem(e.Value.id); break; }
                 case "bBag": AcKapa<CantaEkrani>(); break; case "bJest": AcKapa<JestCarki>(); break; case "mm": AcKapa<BuyukHaritaEkrani>(); break; case "pauseBtn": Y.Ac(new MacMenusu { H = this }); break; case "yazB": AcKapa<YazismaEkrani>(); break; case "bBil": AcKapa<BildirEkrani>(); break;
-                case "bSpk": Secim.SesAc(false); break; case "bMic": break; case "aGor": Secim.GarajAc(); break; case "bDur": Secim.DurbunAc(); break; case "bElD": if (Ek != null) Ek.ElDurbunu(); break;
+                case "bIsr": Isaretle(); break; case "bSpk": Secim.SesAc(false); break; case "bMic": break; case "aGor": Secim.GarajAc(); break; case "bDur": Secim.DurbunAc(); break; case "bElD": if (Ek != null) Ek.ElDurbunu(); break;
                 case "aKoltuk": Islem.KoltukDegis(SonrakiKoltuk()); break; case "aIn": Islem.AracIn(); break; case "aKorna": Islem.Korna(true); break; case "aTurbo": Islem.Turbo(true); break;
             }
         }
@@ -158,6 +158,15 @@ namespace SonCephe.Web.Arayuz
 
         // ---------------------------------------------------------------- harita işareti
         public void IsaretKoy(Vector3? v) { Isaretim = v; if (Islem != null) Islem.HaritaIsareti(v); }
+        /// <summary>Nişanın değdiği yer (en çok 500 m); gökyüzüyse null. YerY: işaretin dünyadaki etiketi için o noktanın yüksekliği.</summary>
+        public Func<Vector3?> BakilanYer; public Func<Vector3, float> YerY;
+        /// <summary>İşaret düğmesi: bakılan yere takım işareti koyar; işaretin durduğu yere bakarken basılırsa kaldırır.</summary>
+        void Isaretle()
+        {
+            var v = BakilanYer != null ? BakilanYer() : null; if (!v.HasValue || !Haritada(v.Value)) { Mesaj("İşaret koymak için bir yere bak", 1.4f); return; } var p = v.Value;
+            if (Isaretim.HasValue) { float x = Isaretim.Value.x - p.x, z = Isaretim.Value.z - p.z, ux = p.x - D.konum.x, uz = p.z - D.konum.z; if (Mathf.Sqrt(x * x + z * z) < Mathf.Max(5f, .07f * Mathf.Sqrt(ux * ux + uz * uz))) { IsaretKoy(null); Mesaj("İşaret kaldırıldı", 1.2f); return; } }
+            IsaretKoy(new Vector3(Mathf.Round(p.x), p.y, Mathf.Round(p.z)));
+        }
 
         // ---------------------------------------------------------------- araç görünümü (aracsec.js)
         public static readonly List<AracBilgi> GarajBos = new List<AracBilgi>(); readonly List<AracBilgi> garaj = new List<AracBilgi>(); string garajAnahtar;

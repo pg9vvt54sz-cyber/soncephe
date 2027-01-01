@@ -48,7 +48,8 @@ namespace SonCephe.Web.Hareket
             new HudOge("pick", "Yerdeki eşyalar", 's', 310, 'b', 70, 152, 60, true, true),
             new HudOge("bAct", "Kaldır (arkadaş)", 'o', 0, 's', 151, 62, 62, true, true),
             new HudOge("bChute", "Atla / Paraşüt", 's', 63, 's', 65, 74, 74, true, true),
-            new HudOge("compass", "Pusula", 'o', 0, 'b', 18, 320.7, 30, false, false)
+            new HudOge("compass", "Pusula", 'o', 0, 'b', 18, 320.7, 30, false, false),
+            new HudOge("bIsr", "İşaretle", 's', 35, 's', 240, 34, 34, false, false)
         };
     }
 }
