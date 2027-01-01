@@ -177,9 +177,9 @@ namespace SonCephe.Web.Surus
 
         void Gorunumler(float dt)
         {
-            var g = SurusEfekt.KameraYeri; var E = SurusEfekt.Al(); for (int i = 0; i < araclar.Count; i++)
+            var g = SurusEfekt.KameraYeri; var E = SurusEfekt.Al(); bool kurdu = false; for (int i = 0; i < araclar.Count; i++)
             {
-                var v = araclar[i]; if (v == null) continue; var d = v.d; float u = (v.Konum - g).magnitude; bool benim = surucu.arac == v, sof = v.kisi[0] >= 0; if (v.gor == null) { if ((u < AracNesne.Kur_ || benim) && !v.yukleniyor) v.Yukle(); } else if (u > AracNesne.Birak_ && !benim) { if (E != null) E.turbo.Isaret(d, null, false); v.GorunumBirak(); }
+                var v = araclar[i]; if (v == null) continue; var d = v.d; float u = (v.Konum - g).magnitude; bool benim = surucu.arac == v, sof = v.kisi[0] >= 0; if (v.gor == null) { if ((benim || u < AracNesne.Kur_ && !kurdu) && !v.yukleniyor) { v.Yukle(); if (v.yukleniyor || v.gor != null) kurdu = true; } } /* karede en çok bir araç kurulur: köye inerken kare takılmaz */ else if (u > AracNesne.Birak_ && !benim) { if (E != null) E.turbo.Isaret(d, null, false); v.GorunumBirak(); }
                 v.Ciz(dt); v.SesKare(dt, benim && sof ? surucu.gaz : HM.Kis(Math.Abs(d.speed) / Math.Max(1, d.max), 0, 1), benim, benim && oyuncu.baglam.fpp, sof, u); if (E != null && v.gor != null) { bool tb = (d.tur || d.turU) && !d.bozuk && u < 260f; E.turbo.Isaret(d, v.gor.Yatma != null ? v.gor.Yatma : v.gor.transform, tb); } if (u < 330f) AracEfekti.Kare(v, dunya, dt, u, sof, benim && surucu.koltuk <= 0, simdi);
             }
         }
