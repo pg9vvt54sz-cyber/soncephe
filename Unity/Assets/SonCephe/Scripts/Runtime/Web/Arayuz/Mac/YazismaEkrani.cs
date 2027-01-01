@@ -32,7 +32,7 @@ namespace SonCephe.Web.Arayuz
     public sealed class YazismaEkrani : HudEkrani
     {
         public override int Kat => -3; int sek; string kanal; string yazi = ""; public MacYazismasi V => H.Yazisma; string kartGid; OyuncuKarti kart; string kartHata; int surum = -1;
-        public YazismaEkrani() { } public YazismaEkrani(string gid) { sek = 1; kanal = gid; }
+        /* hazir: hazır sözler açık · kisa: düğme basılı tutularak açıldı, söz seçilince kapanır */ public bool hazir, kisa; public YazismaEkrani() { } public YazismaEkrani(string gid) { sek = 1; kanal = gid; }
         public bool TakimGorunuyor => sek == 0;
         public override void Acildi() { if (H.Istemci != null) H.Istemci.Sohbet.Degisti += Yenile; } public override void Kapandi() { if (H.Istemci != null) H.Istemci.Sohbet.Degisti -= Yenile; }
         public override void Geri() { if (kanal != null) Gec(1, null); else Kapat(); }
@@ -52,10 +52,15 @@ namespace SonCephe.Web.Arayuz
         {
             surum = V.surum; if (sek == 0) V.yeni = 0; else if (sek == 1 && kanal != null) V.Okundu(kanal); float w = 252, h = Math.Min(264, H.Y.Boy - 12); var p = new Dugum().Mutlak(6 + H.Y.GU, 160 + H.Y.GR).En(w).Boy(h).Zemin("rgba(18,25,33,.93)").Tikla(() => { }, true);
             var nav = Dugum.Sutun().Mutlak(0, float.NaN, 38, 0).En(46).Zemin("rgba(40,52,64,.55)"); int[] say = { V.yeni, V.OzelYeni(), V.Izleyenler().Count }; for (int i = 0; i < 3; i++) { int s = i; bool on = sek == i; nav.Ekle(Dugum.Satir(Dugum.Sim("yz_s" + i, 25, on ? "#14181c" : "#8fa0ad")).Ortala().Esne().Zemin(on ? "linear-gradient(90deg,#fffaf0 0px,#fffaf0 4px,#efd596 4px,#c99d4c)" : null).Tikla(() => Gec(s, null)).Ad("yzSek" + i).Ekle(Rozet(say[i])?.Mutlak(6, 4))); }
-            var L = Dugum.Sutun().Mutlak(0, 0, 38, 46).Kaydir("yz" + sek + kanal); Govde(L); if (sek == 0 || kanal != null) kayma["yz" + sek + kanal] = 1e6f;
+            bool hz = hazir && sek == 0; float hb = hz ? 4 * 31 + 9 : 0; var L = Dugum.Sutun().Mutlak(0, 0, 38 + hb, 46).Kaydir("yz" + sek + kanal); Govde(L); if (sek == 0 || kanal != null) kayma["yz" + sek + kanal] = 1e6f;
             bool oz = sek == 1, kapali = oz && kanal == null; var f = Dugum.Satir(Dugum.Satir(Dugum.Yaz(oz ? "Özel" : "Takım", 14, Tip.C7, "#f1f4f6").Tek()).Ortala().En(46).Kucul(0).Zemin("rgba(255,255,255,.09)"), kapali ? Dugum.Yaz("Önce bir kişi seç", 16, Tip.C6, "#8c98a2").Tek().Esne().Ic(9, 10) : Kit.Alan("yazi", yazi, "Yazmak için dokun", v => { bool on = v.Trim().Length > 0; bool eski = yazi.Trim().Length > 0; yazi = v; if (on != eski) Yenile(); }, 120, GirisTuru.Yazi, _ => Gonder()).Esne().Zemin(null).Kenar(0, "#000").Ic(0, 10),
-                yazi.Trim().Length > 0 ? Dugum.Satir(Dugum.Sim("yz_yolla", 21, "#ffcf57")).Ortala().En(42).Kucul(0).Tikla(Gonder).Ad("yzY") : null).Mutlak(float.NaN, 0, 0, 0).Boy(38).Zemin("rgba(9,13,17,.75)");
-            p.Ekle(nav, L, f, Dugum.Satir(Dugum.Sim("carpi", 18)).Ortala().Mutlak(92, float.NaN, float.NaN, w + 8).Kare(40).Kose(20).Zemin("rgba(20,26,32,.82)").Tikla(Kapat).Ad("yzX")); if (sek == 2 && kartGid != null) p.Ekle(KisiKarti.Ciz(kart, kartHata).Mutlak(140, float.NaN, float.NaN, w + 8).Tikla(() => { kartGid = null; Yenile(); })); return Yuzey(p);
+                yazi.Trim().Length > 0 ? Dugum.Satir(Dugum.Sim("yz_yolla", 21, "#ffcf57")).Ortala().En(42).Kucul(0).Tikla(Gonder).Ad("yzY") : sek == 0 ? Dugum.Satir(Dugum.Yaz("Hazır", 13, Tip.C7, hazir ? "#14181c" : "#ffcf57").Tek()).Ortala().En(46).Kucul(0).Zemin(hazir ? "#e5bd6c" : "rgba(255,207,87,.12)").Tikla(() => { hazir = !hazir; Yenile(); }).Ad("yzHz") : null).Mutlak(float.NaN, 0, 0, 0).Boy(38).Zemin("rgba(9,13,17,.75)");
+            p.Ekle(nav, L, hz ? Hazirlar(hb) : null, f, Dugum.Satir(Dugum.Sim("carpi", 18)).Ortala().Mutlak(92, float.NaN, float.NaN, w + 8).Kare(40).Kose(20).Zemin("rgba(20,26,32,.82)").Tikla(Kapat).Ad("yzX")); if (sek == 2 && kartGid != null) p.Ekle(KisiKarti.Ciz(kart, kartHata).Mutlak(140, float.NaN, float.NaN, w + 8).Tikla(() => { kartGid = null; Yenile(); })); return Yuzey(p);
+        }
+        Dugum Hazirlar(float b)
+        {
+            var g = new Dugum().Izgara(2).Bosluk(4).Mutlak(float.NaN, 0, 38, 46).Boy(b).Ic(5, 6).Zemin("rgba(9,13,17,.55)").KenarU(1, "rgba(255,255,255,.1)"); var S = MacHud.HazirSozler;
+            for (int i = 0; i < S.Length; i++) { int n = i; g.Ekle(Dugum.Satir(Dugum.Yaz(S[i], 14, Tip.C7, "#f1f4f6").Tek()).Ortala().Boy(27).Kose(2).Zemin("rgba(255,255,255,.1)").Tikla(() => { if (H.HazirYolla(n) && kisa) Kapat(); }).Ad("yzH" + i)); } return g;
         }
         void Govde(Dugum L)
         {
@@ -70,7 +75,7 @@ namespace SonCephe.Web.Arayuz
         void Gonder()
         {
             string t = string.Join(" ", yazi.Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries)); if (t.Length == 0) return; if (sek == 1) { if (kanal == null) return; string g = kanal, m = t; yazi = ""; Yenile(); Is(() => H.Istemci.Sohbet.OzelYaz(g, m), h => { H.Y.Uyari(h); if (yazi.Length == 0) { yazi = m; Yenile(); } }); return; }
-            if (H.M == null || !H.M.Acik || H.Izle && H.M.Baslangic.Izlenen != null) { H.Mesaj("Takım mesajı maçta çalışır", 1.8f); return; } H.M.YaziYaz(t); yazi = ""; if (sek != 0) sek = 0; Yenile();
+            if (!H.TakimaYazilir) { H.Mesaj("Takım mesajı maçta çalışır", 1.8f); return; } H.M.YaziYaz(t); yazi = ""; if (sek != 0) sek = 0; Yenile();
         }
         public override void Kare(float dt) { if (H.MacBitti) { Kapat(); return; } if (surum != V.surum) { surum = V.surum; Yenile(); } }
     }

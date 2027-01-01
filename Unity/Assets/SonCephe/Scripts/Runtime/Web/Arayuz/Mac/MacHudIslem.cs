@@ -98,14 +98,15 @@ namespace SonCephe.Web.Arayuz
 
         // ---------------------------------------------------------------- düğmeler
         readonly Dictionary<string, float> basma = new Dictionary<string, float>(); string yutulan;
-        /// <summary>Basılı tutunca başka iş yapan düğmeler: yuva 420 ms (silahı incele), mikrofon 600 ms (susturma menüsü) ya da bas-konuş 170 ms.</summary>
-        static readonly string[] UzunDugme = { "s1", "s2", "s3", "bMic" };
+        /// <summary>Basılı tutunca başka iş yapan düğmeler: yuva 420 ms (silahı incele), yazışma 350 ms (hazır sözler), mikrofon 600 ms (susturma menüsü) ya da bas-konuş 170 ms.</summary>
+        static readonly string[] UzunDugme = { "s1", "s2", "s3", "bMic", "yazB" };
         void UzunBasma()
         {
             foreach (var id in UzunDugme)
             {
                 if (!K.basili(id)) { if (basma.TryGetValue(id, out float t0)) { basma.Remove(id); if (id == "bMic" && t0 < 0 && Ses != null && Ses.BasKonusKipi) Ses.Bas(false); } continue; }
                 if (!basma.TryGetValue(id, out float t)) { basma[id] = Zaman; continue; } if (t < 0) continue; float s = Zaman - t; if (id == "bMic") { bool bas = Ses != null && Ses.BasKonusKipi; if (s < (bas ? .17f : .6f)) continue; if (bas) Ses.Bas(true); else Secim.SesMenusu(); }
+                else if (id == "yazB") { if (s < .35f) continue; var e = Y.Bul<YazismaEkrani>(); if (e != null) e.Kapat(); Pencere(new YazismaEkrani { hazir = true, kisa = true }); }
                 else { int y = id[1] - '1'; if (s < .42f || D.secili != y || !D.yuvalar[y].Dolu) continue; Islem.Jest("Silah_Incele"); }
                 basma[id] = -1; yutulan = id;
             }
@@ -144,6 +145,16 @@ namespace SonCephe.Web.Arayuz
         public void GeriTusu() { for (int i = pencereler.Count - 1; i >= 0; i--) if (pencereler[i].Acik && pencereler[i].Kat >= -6 && pencereler[i].GeriKapatir) { pencereler[i].Kapat(); return; } if (!MacBitti) Y.Ac(new MacMenusu { H = this }); }
         /// <summary>Boş yere dokunuldu (düğme ve pencere dışı): küçük seçimler kapanır.</summary>
         public void BosDokunus() { if (Secim != null) Secim.Kapa(); var a = Ekran<ArenaEkrani>(); if (a != null) a.BosDokunus(); }
+
+        // ---------------------------------------------------------------- hazır takım sözleri
+        /// <summary>Tek dokunuşla takıma yazılan sözler. Sunucu 10 saniyede 6 yazıya izin verir; burada 5'te durur ki elle yazmaya yer kalsın.</summary>
+        public static readonly string[] HazirSozler = { "Düşman gördüm", "Yardım lazım", "Yanıma gelin", "Burada bekle", "Mermi lazım", "Sargı lazım", "Araç buldum", "Tamam" };
+        readonly float[] hazirT = { -99, -99, -99, -99, -99 }; int hazirN; public bool TakimaYazilir => M != null && M.Acik && !(Izle && M.Baslangic.Izlenen != null);
+        public bool HazirYolla(int i)
+        {
+            if (!TakimaYazilir) { Mesaj("Takım mesajı maçta çalışır", 1.8f); return false; } float e = hazirT[hazirN]; if (Zaman >= e && Zaman - e < 10) { CokHizli(); return false; }
+            hazirT[hazirN] = Zaman; hazirN = (hazirN + 1) % hazirT.Length; M.YaziYaz(HazirSozler[i]); return true;
+        }
 
         // ---------------------------------------------------------------- harita işareti
         public void IsaretKoy(Vector3? v) { Isaretim = v; if (Islem != null) Islem.HaritaIsareti(v); }
