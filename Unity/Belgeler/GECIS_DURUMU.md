@@ -257,3 +257,9 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - **Kaldırılan kıyafetler:** Firavun X, Mavi, Sarı ve Beyaz Mumya (katalog, veri, mumya modelleri, selam hareketleri). Zümrüt Firavun aynı modeli kullandığı için `Kostum/firavun_*.glb` durur. Kaydında bu kıyafet olan oyuncu normal giysisiyle görünür. Web sürümünde ve sunucuda duruyorlar.
 - **Bulunan hata:** `LobiSahnesi.cs` içinde bir yorum satırı kurulum kodunu yutuyordu (3B sahne açılmazdı); düzeltildi.
 - **Denetim:** C# üç hedefte temiz, kaynak denetimi sorunsuz, arayüz bölümleri 844×390, 667×375, 932×430 ve 1024×768'de, bütün mantık sınamaları geçti. 3B karakter ve aracın ekrandaki yeri burada yalnız Blender önizlemesiyle görüldü.
+
+## Web sürümü yeni tasarımda (152.0-1, 1.1.2027)
+- Kullanıcı yeni tasarımı önce tarayıcıda (agsohbet.app) görmek istedi; uygulamadaki ekranların aynısı web sürümüne taşındı ve onayıyla `claude/oyun` dalına gönderildi (`a3db6352`).
+- Canlı site, kullanıcı Termius komutunu çalıştırınca değişir; çalıştırıldığı henüz doğrulanmadı.
+- Web'de nişan işareti seçimi yoktur. `testler/joystick.mjs` ve `testler/mobil-koruma.mjs` bu işten önce de takılıyordu (dokunulmayan dosyalar).
+- Yeni IPA ve APK derlenmedi; kullanıcı önce web'e bakacak.
