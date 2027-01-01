@@ -77,10 +77,17 @@ namespace SonCephe.Web.Hareket
             return g;
         }
 
+        // Koşarken tek adımda 12-45 cm yükselten yer basamak mı, yoksa kesintisiz dik yamaç mı (65-83°)? Basamağın önü de üstü de düzdür, yamaç adımın ortasında ve ilerisinde aynı eğimle sürer; yamaca koşarak çıkılmaz
+        bool Ucurum(Nokta p, double x0, double z0, double y1)
+        {
+            if (y1 - p.y < .01) return false; double y0 = yerde ? p.y : D.Zemin(x0, z0, p.y), cik = y1 - y0, dx = p.x - x0, dz = p.z - z0, l = HM.Boy(dx, dz); if (cik < (yerde ? .1 : .02) || l < 1e-5 || cik < l * 1.8) return false;
+            if (Math.Abs(D.Zemin(x0 + dx * .5, z0 + dz * .5, p.y) - y0 - cik * .5) > cik * .2) return false; double k = .1 / l, ileri = D.Zemin(p.x + dx * k, p.z + dz * k, y1) - y1, e = cik / l * .1; return ileri > e * .5 && ileri < e * 2;
+        }
+
         // Yarım metreden dik yükselen arazi duvardır: koşarak ya da zıplayarak içinden tepesine çıkılmaz, boyunca kayılır (kutu ve döşeme Zemin'de zaten bir basamağı aşamaz)
         void Yamac(Nokta p, double x0, double z0)
         {
-            double y1 = D.Zemin(p.x, p.z, p.y); if (y1 - p.y <= Basamak) return; _degdi = true; const double a = .15;
+            double y1 = D.Zemin(p.x, p.z, p.y); if (y1 - p.y <= Basamak && !Ucurum(p, x0, z0, y1)) return; _degdi = true; const double a = .15;
             double gx = D.Zemin(p.x + a, p.z, p.y) - D.Zemin(p.x - a, p.z, p.y), gz = D.Zemin(p.x, p.z + a, p.y) - D.Zemin(p.x, p.z - a, p.y), l = HM.Boy(gx, gz); if (l < 1e-6) { p.x = x0; p.z = z0; return; }
             gx /= l; gz /= l; double q = (p.x - x0) * gx + (p.z - z0) * gz; if (q > 0) { p.x -= gx * q; p.z -= gz * q; double w = vx * gx + vz * gz; if (w > 0) { vx -= gx * w; vz -= gz * w; } if (!yerde && (w = kx * gx + kz * gz) > 0) { kx -= gx * w; kz -= gz * w; } }
             if (D.Zemin(p.x, p.z, p.y) - p.y > Basamak) { p.x = x0; p.z = z0; }
