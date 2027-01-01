@@ -114,7 +114,7 @@ namespace SonCephe.Web.Hareket
         }
 
         // ---- sıkışma: iki kayanın ya da kutunun arasına düşen oyuncu joystiği iter ama kıpırdayamazsa zıplama düğmesi onu en yakın boş yere çıkarır. Önünde yalnız duvar olan oyuncuya dokunmaz: hiçbir yöne yol yoksa çalışır
-        double _sikT, _kurT, _kurS; readonly Nokta _sikY = new Nokta(), _kurA = new Nokta(), _kurB = new Nokta();
+        double _sikT, _kurT, _kurS; public bool KurtulSuruyor => _kurT > 0; readonly Nokta _sikY = new Nokta(), _kurA = new Nokta(), _kurB = new Nokta();
         void Sikisma(double dt, double L)
         {
             if (L < .3 || hal != HareketHali.Yer || p.suda || HM.Boy(p.pos.x - _sikY.x, p.pos.z - _sikY.z) > .3) { _sikY.Al(p.pos); _sikT = 0; return; }
@@ -140,7 +140,7 @@ namespace SonCephe.Web.Hareket
         void KurtulKare(double dt)
         {
             _kurT = Math.Max(0, _kurT - dt); double t = 1 - _kurT / _kurS, y = HM.Yum(0, .6, t), h = HM.Yum(.25, 1, t); double ust = Math.Max(_kurA.y, _kurB.y) + .12; var P = p.pos;
-            P.x = _kurA.x + (_kurB.x - _kurA.x) * h; P.z = _kurA.z + (_kurB.z - _kurA.z) * h; P.y = t < .7 ? _kurA.y + (ust - _kurA.y) * y : ust + (_kurB.y - ust) * HM.Yum(.7, 1, t); p.hiz = 0; p.yerde = true; p.vy = 0; if (_kurT <= 0) { P.Al(_kurB); yuruyus.S.Tasindi(P); _sikY.Al(P); }
+            P.x = _kurA.x + (_kurB.x - _kurA.x) * h; P.z = _kurA.z + (_kurB.z - _kurA.z) * h; P.y = t < .7 ? _kurA.y + (ust - _kurA.y) * y : ust + (_kurB.y - ust) * HM.Yum(.7, 1, t); p.hiz = 0; p.yerde = true; p.vy = 0; if (_kurT <= 0) { double b = yuruyus.S.bak; P.Al(_kurB); yuruyus.S.Tasindi(P); yuruyus.S.bak = b; _sikY.Al(P); }
         }
 
         void Tutun(Merdiven m, bool ustten) { merdiven.Basla(m, ustten, p.pos, yuruyus.S.BakVar ? yuruyus.S.bak : p.yaw + HM.PI); hal = HareketHali.Merdiven; p.hiz = 0; p.kosu = false; p.Birak(); }
