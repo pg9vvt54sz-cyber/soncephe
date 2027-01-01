@@ -253,6 +253,7 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - **Bağlantı:** "Çevrim içi" yazısı yok. Bağlantısı kopan kişi, kartı ve adı hafif kırmızı olur (`LobiKisi.Kizart`; 3B görünüşü telefonda denenmedi).
 - **Kişi menüsü:** karta basınca takımın ya da özel odanın sahibi Profil, Devret, Odadan at görür; öbür oyuncular yalnız Profil. Kendi kartında Profil ve Ayrıl. Arkası boştur, yalnız yazı görünür; kapı simgesi kalktı.
 - **Sunucu:** çerçeve kodları `sunucu/kademe.js` ve `rank.js`, sınaması `testler/cerceve.cjs`. Web sürümü eskisi gibi görür. Canlıya alınmadan da uygulama çalışır, ama başkalarının yeni çerçevesi tam görünmez.
+- **Web önizlemesi:** `Belgeler/onizleme.tar.gz`; uygulamanın ekran resimleri, düğmeleri basılabilir. VPS'te `/opt/soncephe/web/unity-icerik/onizleme/` klasörüne açılır, `agsohbet.app/unity-icerik/onizleme/` adresinde görünür. Oyun değildir; web oyununa dokunmaz.
 - **Kaldırılan kıyafetler:** Firavun X, Mavi, Sarı ve Beyaz Mumya (katalog, veri, mumya modelleri, selam hareketleri). Zümrüt Firavun aynı modeli kullandığı için `Kostum/firavun_*.glb` durur. Kaydında bu kıyafet olan oyuncu normal giysisiyle görünür. Web sürümünde ve sunucuda duruyorlar.
 - **Bulunan hata:** `LobiSahnesi.cs` içinde bir yorum satırı kurulum kodunu yutuyordu (3B sahne açılmazdı); düzeltildi.
 - **Denetim:** C# üç hedefte temiz, kaynak denetimi sorunsuz, arayüz bölümleri 844×390, 667×375, 932×430 ve 1024×768'de, bütün mantık sınamaları geçti. 3B karakter ve aracın ekrandaki yeri burada yalnız Blender önizlemesiyle görüldü.
