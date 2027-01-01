@@ -15,13 +15,14 @@ namespace SonCephe.Web.Savas
         /// <summary>Üçüncü şahıs gövdesi kuruldu (karakter ya da giysi değişti).</summary>
         public void GovdeKur(string karakter, System.Func<string, Transform> kemik, HareketIK ik, Animator an, Transform kok) { tasiyici.Kur(karakter, kemik, ik); hedef.Kur(kok, an); _elYuva = -2; _silahYaz = true; }
 
+        bool _ikiEl; // iyileşirken, tırmanırken, selam verirken silah sırttadır
         void SilahYaz()
         {
             _silahYaz = false; for (int i = 0; i < 3; i++)
             {
                 string g = canta.Yuva[i]; if (g == null) { tasiyici.Yaz(i, null); continue; } var z = canta.Bekleyen(i); var t = z != null ? z.durbun : canta.Takili.Al(g); string ek = z != null ? z.ekler.Al("namlu") : canta.Ek(g, "namlu"); tasiyici.Yaz(i, g, DesenVeri.Silah(S.desenKodu, g), t != null && t.ana != null ? t.ana : "kirmizi", t != null && t.yan, ek ?? "");
             }
-            var e = El; int y = e == ElIsi.Silah ? canta.ElYuva : -1; if (y != _elYuva) { _elYuva = y; tasiyici.Ele(y); } tasiyici.Bicak(e == ElIsi.Bicak, BicakTuru, DesenVeri.BicakDeseni(S.desenKodu)); bool cik = bomba.Hal == BombaHali.At && bomba.T > BombaEli.CikisSn; tasiyici.Bomba(e == ElIsi.Bomba && !cik, bomba.Sis, DesenVeri.Bomba(S.desenKodu, bomba.Sis));
+            var e = El; int y = e == ElIsi.Silah && !_ikiEl ? canta.ElYuva : -1; if (y != _elYuva) { bool hemen = _elYuva == -1 && K.Ates; _elYuva = y; tasiyici.Ele(y, hemen); } tasiyici.Bicak(e == ElIsi.Bicak, BicakTuru, DesenVeri.BicakDeseni(S.desenKodu)); bool cik = bomba.Hal == BombaHali.At && bomba.T > BombaEli.CikisSn; tasiyici.Bomba(e == ElIsi.Bomba && !cik, bomba.Sis, DesenVeri.Bomba(S.desenKodu, bomba.Sis));
         }
         float DolumEvre => atis.Dolduruyor && atis.DolumSuresi > 0 ? (float)(1 - atis.DolumKalan / atis.DolumSuresi) : -1f;
 
@@ -34,7 +35,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Animasyon, IK ve kameradan sonra.</summary>
         internal void Son(float dt)
         {
-            if (_silahYaz) SilahYaz(); bool fpp = H.baglam.fpp, camda = Aracta && aracSilah && sarkma > .55f && El == ElIsi.Silah /* camdan sarkıp nişan alan yolcu: silahı yayadaki gibi gözünün önündedir */, vm = sag && !Havada && (!Aracta || camda) && optik.SilahGorunur(fpp) && !elDurbunu.Acik && !Suda && (El != ElIsi.Silah || !Fuzede || !optik.Nisanda); bool gizle = H.kamera != null && H.kamera.GovdeGizli || govdeYok || Aracta && (aracKilitli || silahGizli); if (gizle != _gizle) { _gizle = gizle; tasiyici.Gizle(gizle); }
+            bool iki = H.animator != null && H.animator.IkiEl; if (iki != _ikiEl) { _ikiEl = iki; _silahYaz = true; } if (_silahYaz) SilahYaz(); bool fpp = H.baglam.fpp, camda = Aracta && aracSilah && sarkma > .55f && El == ElIsi.Silah /* camdan sarkıp nişan alan yolcu: silahı yayadaki gibi gözünün önündedir */, vm = sag && !Havada && (!Aracta || camda) && optik.SilahGorunur(fpp) && !elDurbunu.Acik && !Suda && (El != ElIsi.Silah || !Fuzede || !optik.Nisanda); bool gizle = H.kamera != null && H.kamera.GovdeGizli || govdeYok || Aracta && (aracKilitli || silahGizli); if (gizle != _gizle) { _gizle = gizle; tasiyici.Gizle(gizle); }
             tasiyici.Kare(dt, DolumEvre, _shotGecen); var k = KareYonetici.Kamera; if (k == null) return; if (vm && fpp) BicakKamera(k.transform); var m = Mermi; bool silah = El == ElIsi.Silah; var an = H.animator; double hz = Aracta ? 0 : G.hiz; bool rahat = !Nisan && !atis.Dolduruyor && !(atis.NisT > 0) && !K.Ates;
             var y = yakin.Su; var yu = yakin.Yumruk; string g = canta.Elde; var gg = new GozGirdi
             {

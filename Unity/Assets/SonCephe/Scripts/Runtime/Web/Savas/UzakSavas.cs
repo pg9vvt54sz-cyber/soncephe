@@ -53,7 +53,7 @@ namespace SonCephe.Web.Savas
             if (g == null && _silah != null) { tasiyici.Yaz(0, null); _silah = null; _kod = -1; } if (g == null) { tasiyici.Ele(-1); } else
             {
                 int kod = _bot ? 1000 : d.Durbun & 15; if (g != _silah || kod != _kod) { bool degisti = _silah != null && g != _silah; _silah = g; _kod = kod; string du = _bot ? Ganimet.BotDurbun(No, g, S.cnk) ?? "kirmizi" : SavasCantasi.KodAna(kod, g); tasiyici.Yaz(0, g, DesenVeri.Silah(_desen, g), du, !_bot && (kod & 8) != 0, d.Susturucu ? "susturucu" : ""); if (degisti && Govde != null && Govde.animator != null && !d.SilahSirtta) Govde.animator.SilahIsi("Cek", .34f); }
-                tasiyici.Ele(d.SilahSirtta || d.BicakElde || d.BombaElde ? -1 : 0);
+                tasiyici.Ele(d.SilahSirtta || d.BicakElde || d.BombaElde || Govde != null && Govde.animator != null && Govde.animator.IkiEl ? -1 : 0);
             }
             tasiyici.Bicak(d.BicakElde && !d.BombaElde, DesenVeri.BicakTuru(_desen), DesenVeri.BicakDeseni(_desen)); if (_bombaCik > 0f) _bombaCik -= Time.deltaTime; tasiyici.Bomba(d.BombaElde && !(_bombaCik > 0f), S.Atilan(No), DesenVeri.Bomba(_desen, S.Atilan(No)));
         }
@@ -64,8 +64,8 @@ namespace SonCephe.Web.Savas
             _dol = r <= 0f ? -1f : _dol < 0f || Mathf.Abs(_dol - r) > .25f ? r : Mathf.Min(1f, _dol + dt / _dolSure);
             if (kl != _klip)
             {
-                bool agir = kl == "Knife_Stab"; if (agir || kl == "Knife_Attack" || kl == "Knife_Slash_L") { SesCalar.Cal("bicak", yer, agir ? .75f : .6f, agir ? .78f : 1.06f); if (an != null) an.Eylem(kl, (float)YakinDovus.Bilgi(agir ? Vurus.Agir : kl == "Knife_Attack" ? Vurus.Sag : Vurus.Sol).sure * (agir ? YakinDovus.AgirCarpan(DesenVeri.BicakTuru(_desen)) : 1f)); }
-                else if (kl == "Silah_Incele") { if (an != null) an.SilahIsi("Incele", GozVeri.InceSure); if (EfektYonetici.KelebekMi(_desen, g)) EfektYonetici.KelebekSilah(NamluFn, 1.9f); } else if (an != null) { if (kl == "Heal_Use" || kl == "Kask_Tak" || kl == "Kask_Cikar") an.Eylem(kl, kl == "Heal_Use" ? 4f : 1.15f); else if (kl == "Pickup") an.Eylem("Al", 1f); else if (HareketAdlari.Sosyal(kl)) an.Jest(kl); else if (HareketAdlari.Sosyal(_klip)) an.JestBirak(); else if (_klip == "Heal_Use") an.EylemBirak(); }
+                if (an != null && (_klip == "Heal_Use" || _klip == "Revive_Kneel")) an.EylemBirak(); bool agir = kl == "Knife_Stab"; if (agir || kl == "Knife_Attack" || kl == "Knife_Slash_L") { SesCalar.Cal("bicak", yer, agir ? .75f : .6f, agir ? .78f : 1.06f); if (an != null) an.Eylem(kl, (float)YakinDovus.Bilgi(agir ? Vurus.Agir : kl == "Knife_Attack" ? Vurus.Sag : Vurus.Sol).sure * (agir ? YakinDovus.AgirCarpan(DesenVeri.BicakTuru(_desen)) : 1f)); }
+                else if (kl == "Silah_Incele") { if (an != null) an.SilahIsi("Incele", GozVeri.InceSure); if (EfektYonetici.KelebekMi(_desen, g)) EfektYonetici.KelebekSilah(NamluFn, 1.9f); } else if (an != null) { if (kl == "Heal_Use" || kl == "Revive_Kneel") an.Eylem(kl == "Heal_Use" ? kl : "Kaldir", 4f, true); else if (kl == "Kask_Tak" || kl == "Kask_Cikar") an.Eylem(kl, 1.15f); else if (kl == "Pickup") an.Eylem("Al", 1f); else if (HareketAdlari.Sosyal(kl)) an.Jest(kl); else if (HareketAdlari.Sosyal(_klip)) an.JestBirak(); }
                 _klip = kl;
             }
             // yumruk biti her vuruşta değişir, 1: sağ (yumruk.js uzak)

@@ -270,6 +270,11 @@ if os.path.exists(HA):
         for m in re.finditer(r'\b(?:an|[aA]nimator)\.(Eylem|AracPozu)\(([^;]*?)\)', yazili):
             for k in re.findall(r'"([A-Z]\w+)"', m[2]):
                 if k not in (gecer if m[1] == 'Eylem' else liste['Serbest']): sorun(f, satir(yazili, m.start()), k, 'hareket denetleyicisinde böyle bir ' + ('eylem' if m[1] == 'Eylem' else 'duruş') + ' yok')
+    g = {}                                       # yinelenen eylemin turu klibin süresiyle aynı olmalı; değilse hareket atlar
+    for ail in ('el', 'eski_temel', 'eski_anim51'):
+        with open(os.path.join(KL, ail + '.glb'), 'rb') as d: n = struct.unpack('<5I', d.read(20))[3]; g.update({x['name']: x.get('extras', {}).get('sc', {}) for x in json.loads(d.read(n))['animations']})
+    for k, s in re.findall(r'ad == "(\w+)" \? ([\d.]+)f', re.search(r'float EylemTuru.*', kod)[0]):
+        if not g[k].get('dongu') or abs(g[k]['sure'] - float(s)) > .005: sorun(HA, 0, k, f'eylem turu {s} sn, klip {g[k]}')
     with open(os.path.join(SC, 'Art', 'Web', 'Veri', 'silahlar.json'), encoding='utf-8') as g:
         for k in json.load(g)['bicakKlip'].values():
             if k not in gecer: sorun(HA, 0, k, 'bıçak vuruşunun hareketi yok')

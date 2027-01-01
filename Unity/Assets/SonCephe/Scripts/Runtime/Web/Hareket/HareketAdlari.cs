@@ -50,6 +50,13 @@ namespace SonCephe.Web.Hareket
         /// <summary>Denetleyicide olmayan bir ad istenirse kol boşa düşmesin diye eylem hiç başlatılmaz.</summary>
         public static bool EylemVar(string ad) { for (int i = 0; i < Eylemler.Length; i++) for (int j = 1; j < Eylemler[i].Length; j++) if (Eylemler[i][j] == ad) return true; return false; }
 
+        /// <summary>Süresi boyunca kendi hızında yinelenen eylemlerin bir turu (sn, klip süresi); 0: verilen sürede bir kez oynar.</summary>
+        public static float EylemTuru(string ad) => ad == "Heal_Use" ? 1.3333f : ad == "Kaldir" ? 1.2903f : ad == "Bomba_Tut" ? 3.8f : ad == "Bomba_Ger" ? 1.9f : 0f;
+
+        /// <summary>İki el başka iştedir, silah sırta gider (web/kavrama.js SIRT): iyileşme, arkadaşını kaldırma, kask. Engelden atlarken silah elde kalır.</summary>
+        public static bool IkiElli(string eylem) => eylem == "Heal_Use" || eylem == "Kaldir" || eylem == "Kask_Tak" || eylem == "Kask_Cikar";
+        public static bool IkiElliTirman(string kayit) => kayit != null && (kayit.StartsWith("Tir_", System.StringComparison.Ordinal) || kayit.StartsWith("Duvar_", System.StringComparison.Ordinal));
+
         /// <summary>SilahSinifi sırasıyla klip aileleri: Klip/silah_*.glb.</summary>
         public static readonly string[] SilahAile = { "taarruz", "keskin", "smg", "hafif", "pompali", "agir", "fuze", "tabanca" };
         /// <summary>Zamanı silT'den gelen silah işleri: durum adı "aile_iş".</summary>

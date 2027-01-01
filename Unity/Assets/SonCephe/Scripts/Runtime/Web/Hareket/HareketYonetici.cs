@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -13,7 +14,7 @@ namespace SonCephe.Web.Hareket
         public static OyuncuHareket Oyuncu => s_Oyuncu;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { s_O = null; s_Oyuncu = null; s_Uzak.Clear(); s_IK.Clear(); }
+        static void Sifirla() { s_O = null; s_Oyuncu = null; s_Uzak.Clear(); s_IK.Clear(); s_Hata.Clear(); }
         static void Uyandir() { if (s_O != null || !Application.isPlaying) return; var g = new GameObject("HareketYonetici"); DontDestroyOnLoad(g); s_O = g.AddComponent<HareketYonetici>(); }
 
         internal static void OyuncuKoy(OyuncuHareket o) { s_Oyuncu = o; Uyandir(); }
@@ -25,13 +26,16 @@ namespace SonCephe.Web.Hareket
 
         void Update()
         {
-            float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; if (s_Oyuncu != null) s_Oyuncu.Kare(dt); for (int i = 0; i < s_Uzak.Count; i++) s_Uzak[i].Kare(dt);
+            float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; if (s_Oyuncu != null) s_Oyuncu.Kare(dt); for (int i = 0; i < s_Uzak.Count; i++) { var u = s_Uzak[i]; try { u.Kare(dt); } catch (Exception e) { Hata(u, e); } }
         }
+        // bir kişinin gövdesindeki hata ötekileri ve kamerayı durdurmaz; her gövde için bir kez yazılır
+        static readonly HashSet<int> s_Hata = new HashSet<int>();
+        static void Hata(Component c, Exception e) { if (s_Hata.Add(c == null ? 0 : c.GetInstanceID())) Debug.LogException(e, c); }
         void LateUpdate()
         {
             float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f) return; var k = Performans.KareYonetici.Kamera; bool kv = k != null; Vector3 g = kv ? k.transform.position : Vector3.zero;
             float zm = Mathf.Max(1f, Performance.PerfState.Zoom); // dürbünle bakılan uzaktaki kişi yakındaki gibi ayrıntılıdır
-            for (int i = 0; i < s_IK.Count; i++) { var u = s_IK[i]; u.Kare(dt, u.yerel ? 2 : !kv ? 1 : Detay((u.transform.position - g).sqrMagnitude / (zm * zm), u.transform.position)); }
+            for (int i = 0; i < s_IK.Count; i++) { var u = s_IK[i]; try { u.Kare(dt, u.yerel ? 2 : !kv ? 1 : Detay((u.transform.position - g).sqrMagnitude / (zm * zm), u.transform.position)); } catch (Exception e) { Hata(u, e); } }
             if (s_Oyuncu != null) s_Oyuncu.KareSonu(dt);
         }
         // 14 m'ye kadar ayak zemine basar, 90 m'ye kadar eller silahta; ekran dışında ve uzakta yalnız Animator pozu

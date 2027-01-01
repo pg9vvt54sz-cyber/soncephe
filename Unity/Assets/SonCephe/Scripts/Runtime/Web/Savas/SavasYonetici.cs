@@ -206,10 +206,12 @@ namespace SonCephe.Web.Savas
         public string CantaTuru = "";
 
         // ------------------------------------------------------------------ kare
+        readonly HashSet<int> _kisiHata = new HashSet<int>();
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, .05f); if (dt <= 0f || oyuncu == null || oyuncu.Mantik == null || !_bagli) return; _kareSn += (Time.unscaledDeltaTime - _kareSn) * .05f; double ms = Ms;
-            foreach (var kv in _kisi) kv.Value.Kare(dt, ms); oyuncuSavas.Kare(dt); bomba.Kare(dt); fuze.Kare(dt); yardim.Kare(dt); if (egitimSavas != null) egitimSavas.Kare(dt); isaret.Kare(An); AteskesKare(dt); dusen.Kare(dt); sandik.Kare(dt, oyuncu.transform.position, oyuncuSavas.sag && !oyuncuSavas.yarali && !oyuncu.baglam.aracta); if ((_eyT -= dt) <= 0f) { _eyT = .1f; EylemYaz(); }
+            foreach (var kv in _kisi) try { kv.Value.Kare(dt, ms); } catch (Exception e) { if (_kisiHata.Add(kv.Key)) Debug.LogException(e, this); } // bir kişideki hata savaşın geri kalanını durdurmaz
+            oyuncuSavas.Kare(dt); bomba.Kare(dt); fuze.Kare(dt); yardim.Kare(dt); if (egitimSavas != null) egitimSavas.Kare(dt); isaret.Kare(An); AteskesKare(dt); dusen.Kare(dt); sandik.Kare(dt, oyuncu.transform.position, oyuncuSavas.sag && !oyuncuSavas.yarali && !oyuncu.baglam.aracta); if ((_eyT -= dt) <= 0f) { _eyT = .1f; EylemYaz(); }
         }
         void LateUpdate()
         {
