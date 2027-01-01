@@ -171,3 +171,22 @@ Kullanıcı 11 silah için YouTube ekran kaydı verdi; çoğu PUBG Mobile sesi o
 **`son-cephe-ios` #4 başarılı** (31.12.2026, commit `94caa62c`, 20 Mac dakikası, 582.592.691 bayt, imzasız): bu liste ve güncelleme listesi içinde (derleme günlüğünden), GitHub'a taşındı. Telefonda denenmedi.
 
 **`sc-android-apk` #4 başarılı** (31.12.2026, commit `ddfbfb2a`, oyun kodu iOS #4 ile aynı, 54 Windows dakikası, 645.378.432 bayt): güncelleme listesi pakette, GitHub'a taşındı. Telefonda denenmedi. Kalan ücretsiz süre (kayıtlardan hesap): Windows yaklaşık 13, Mac yaklaşık 25 dakika.
+
+## 1.1.2027: baştan sona hata taraması (kod hazır, pakette değil, telefonda denenmedi)
+Kullanıcı isteği: bütün haritalar, silahlar, araçlar, evler, kayalar, lobi, ayarlar, karakter ve animasyon. Unity burada açılamadığı için oyunun gerçek kodu, haritaları ve canlı sunucunun kodu otomatik oyuncularla koşturuldu; bulunan hatalar:
+
+| Alan | Düzeltilen |
+|---|---|
+| Hareket | Merdiven altında zıplayınca atılma, yatarken duvardan geçme, yamaçta gömülme, kayanın içine yürüme, dar yerde sıkışma (sıkışan oyuncu kendiliğinden kurtulur) |
+| Haritalar | İçinden geçilen uçak kanadı, enkaz, kule ve kayalar katı; gömülü ve havada kalan eşyalar yerde (`GanimetKurucu.Duzelt`) |
+| Araçlar | Dik yamaç, derin su, iki engel arasında titreme, sıkışan araç (`SurusYardim.cs`); inince duvarın öte yanına çıkma (`Binis.AcikYer`) |
+| Silahlar | Atış arası her silahın kendisinde: Kar98 ya da AWM'den sonra öteki silah hemen ateş eder (`AtisMotoru.SilahDegisti`) |
+| Lobi | Küçük ve çentikli telefonlarda üst üste binen ya da taşan düğmeler: harita üst sırası, RP ödül kutusu, mağaza oranları, oda oyuncu menüsü, profil seçim şeridi |
+| Bıçak | Sol savuruş ve ağır saplamada kol hiç oynamıyordu (klip adı denetleyicide yoktu). Üç vuruşun web'deki kol yolu aktarıldı (`BicakYolu.cs`, `HareketIK.Bicak`); bıçak ve bomba tutan elin parmakları kapanır |
+| İyileşme, arkadaşını kaldırma | Hareket bütün süreye yayılıp ağır çekimde oynuyordu, artık kendi hızında yinelenir; kaldıran oyuncunun kol hareketi ötekilerde de görünür |
+| Silah sırta | İyileşirken, kaldırırken, tırmanırken, merdivende, selamda ve kask takarken silah elde sallanmaz, sırta gider (`HareketAnimator.IkiEl`) |
+| Donma | Bir oyuncunun gövdesindeki hata bütün kareyi durdurabiliyordu; her oyuncu ayrı korunur, hata bir kez yazılır (`HareketYonetici`, `SavasYonetici`) |
+
+Yeni sınamalar (`Tools/Derleme/mantik`): `GezginTesti` (yürüyen oyuncular), `SurusGezTesti` (sürülen araçlar), `GanimetTesti` (her eşyanın yeri), `AtisGezTesti` (13 silah × 4 kare hızı). `AR_UST=1` arayüz dökümünde üst üste binen düğmeleri yazar. `tutus/tutus_sim.py <klasör> Elif Bicak_komando` bıçak vuruşlarını çizer. `kaynak_denetimi.py` artık oynatılan her hareket adının denetleyicide ve klip dosyasında olduğuna bakar.
+
+Botlar canlı sunucu koduyla 200-240 sn izlendi: gömülen ya da vurulamayan bot yok. Görülüp bırakılan: `PembeCabrio` sunucudaki vitrin listesinde (`sunucu/salon.js`) yok (sunucu değişikliği ister).
