@@ -190,3 +190,16 @@ Kullanıcı isteği: bütün haritalar, silahlar, araçlar, evler, kayalar, lobi
 Yeni sınamalar (`Tools/Derleme/mantik`): `GezginTesti` (yürüyen oyuncular), `SurusGezTesti` (sürülen araçlar), `GanimetTesti` (her eşyanın yeri), `AtisGezTesti` (13 silah × 4 kare hızı). `AR_UST=1` arayüz dökümünde üst üste binen düğmeleri yazar. `tutus/tutus_sim.py <klasör> Elif Bicak_komando` bıçak vuruşlarını çizer. `kaynak_denetimi.py` artık oynatılan her hareket adının denetleyicide ve klip dosyasında olduğuna bakar.
 
 Botlar canlı sunucu koduyla 200-240 sn izlendi: gömülen ya da vurulamayan bot yok. Görülüp bırakılan: `PembeCabrio` sunucudaki vitrin listesinde (`sunucu/salon.js`) yok (sunucu değişikliği ister).
+
+## 1.1.2027: PUBG Mobile'a yakın hareket, kamera ve araç (kod hazır, pakette değil, telefonda denenmedi)
+
+| Konu | Yapılan |
+|---|---|
+| Hareketler | Duruştan duruşa keskin geçişler yumuşadı (`PozAtalet.cs`); alçak engelde dizin ters bükülmesi düzeldi (`HareketIK._diz`) |
+| El işleri | Sargı sarma, içecek içme, kask takma ve arkadaşını kaldırma kollarla gerçekten yapılır (`ElIsleri.cs`), sargı ve kutu elde görünür; öteki oyuncularda da |
+| Koşu hızı | Silahın sınıfına göre: tabanca boş el kadar hızlı, hafif makineli biraz hızlı, pompalı biraz ağır (`HareketHizi.Silah`) |
+| Kamera | İnişte çöker, vurulunca itilir ve yatar, koşuda geride kalır (`KameraHissi.cs`); bakış ekseni oynamaz, mermi nişangâhın gösterdiği yere gider |
+| Araç hızı | Otomobil 120 (turboyla 133), jip 103/116, motosiklet 140, zırhlı 90/103, kamyon 77/87 km/sa (`SurusHizi.cs`). Hepsi sunucunun `mac.js ARAC_T hv` ve `arac56.js` sınırlarının altındadır; sunucu değişmeden artırılmaz |
+| Araç sürüşü | Hızlı giderken kare bölünür, ince engel atlanmaz (`KaraSurus.Sur`); hızla dik yamaca tırmanma kapandı (`SurusYardim.Engel`); hızlı aracın arkasında hafif toz |
+
+`Tools/Derleme/mantik/film/film.py <klasör> <film,film*|hepsi> [karakter] [silah]`: karakterin hareketini kare kare hesaplar ve çizer, kare arası sıçramayı ölçer (`YALNIZ=1` yalnız ölçüm). `SurusGezTesti` için `ESKI=1`: web hızlarıyla karşılaştırma.

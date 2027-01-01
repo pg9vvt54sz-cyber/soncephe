@@ -10,6 +10,8 @@ static class SurusGezTesti
     {
         var h = new HashSet<int>(); C.KutulariAl(x - r, z - r, x + r, z + r, h); var b = new System.Text.StringBuilder(); foreach (int i in h) { int j = i * 6; if (C.B[j + 5] < y + .3 || C.B[j + 4] > y + 2 || C.B[j] > x + r || C.B[j + 1] < x - r || C.B[j + 2] > z + r || C.B[j + 3] < z - r) continue; b.Append($" [{(i < asil ? "" : "EK ")}x{C.B[j] - x:F1}..{C.B[j + 1] - x:F1} z{C.B[j + 2] - z:F1}..{C.B[j + 3] - z:F1} y{C.B[j + 4] - y:F1}..{C.B[j + 5] - y:F1} ray{C.Ray[i]} {C.MalzemeAdlari[C.Mat[i]]}]"); } return b.ToString();
     }
+    // sunucunun araç hızı sınırı (mac.js ARAC_T hv, arac56.js, hava51.js); durumAl ve denetim.js dikey ile aynı hesap, saniyede 20 konum
+    static double Hv(string ad) => ad == "Uaz" ? 38 : ad == "Motosiklet" ? 44 : ad == "ZirhliArac" ? 32 : ad == "AskeriKamyon" ? 26 : ad.StartsWith("SiperTanki") ? 17 : 39;
     static int Main(string[] a)
     {
         SurusHizi.Web = Environment.GetEnvironmentVariable("ESKI") == "1"; // web hızlarıyla karşılaştırma
@@ -22,13 +24,14 @@ static class SurusGezTesti
             for (int n; (n = TEK >= 0 ? Interlocked.Increment(ref no) == 0 ? TEK : N : Interlocked.Increment(ref no)) < N;)
             {
                 var r = new Random(toh * 100000 + n); var b = bas[n % bas.Length]; var o = new Olay(); var K = new KaraSurus(D, o); var v = new AracDurum(); string tur = n < bas.Length ? b.ad : turler[r.Next(turler.Length)]; if (tur == "HiperAraba") tur = "Toros"; /* sunucu da böyle yapar */ if (!SurusKara(tur)) tur = "ZirhliArac"; v.Kur(tur, null); double y0 = C.Buyuk ? C.Yer(b.x, b.z) : 0; v.Sifirla(b.x, H.Zemin(b.x, b.z, y0 + .3), b.z, b.yaw); v.yakit = 100;
-                double dt = 1 / 60.0, t = 0, hed = r.NextDouble() * 6.28, hedT = 0, geriT = 0, durT = 0, don = 1, bx = v.pos.x, bz = v.pos.z, bt = 0; int sik = 0; bool rap = false; string iz = "";
+                double dt = 1 / 60.0, t = 0, hed = r.NextDouble() * 6.28, hedT = 0, geriT = 0, durT = 0, don = 1, bx = v.pos.x, bz = v.pos.z, bt = 0, sx = v.pos.x, sy = v.pos.y, sz = v.pos.z, sHv = Hv(tur), sHak = sHv * 2, yHak = 24; int sik = 0; bool rap = false; string iz = "";
                 for (int c = 0; c < sn * 60; c++)
                 {
                     t += dt; K.simdi = t * 1000; v.yakit = 100; if (t > hedT) { hed = r.NextDouble() * 6.28; hedT = t + 3 + r.NextDouble() * 9; K.TurboTut(v, r.Next(4) == 0); }
                     double f = HM.Sar(hed - v.yaw); var g = new SurusGirdi(HM.Kis(-f * 1.6, -1, 1), 1, r.Next(400) == 0); if (geriT > 0) { geriT -= dt; g = new SurusGirdi(don, -1); } else if (Math.Abs(v.speed) < .6) { durT += dt; if (durT > .8) { durT = 0; geriT = .8 + r.NextDouble() * 1.6; don = r.Next(2) * 2 - 1; } } else durT = 0;
                     double ox = v.pos.x, oy = v.pos.y, oz = v.pos.z, hv = HM.Boy(v.vx, v.vz), oyaw = v.yaw; K.Sur(v, dt, g, true); double dx = v.pos.x - ox, dz = v.pos.z - oz, dh = HM.Boy(dx, dz), dy = v.pos.y - oy; string nr = $"{v.ad} {ox:F1},{oy:F1},{oz:F1} n{n} t{t:F1} hız {v.speed:F1}";
                     if (double.IsNaN(v.pos.x + v.pos.y + v.pos.z + v.yaw)) { Yaz("NaN", nr); break; }
+                    if (c % 3 == 2) { double sd = HM.Boy(v.pos.x - sx, v.pos.z - sz), yk = v.pos.y - sy; sHak = Math.Min(sHv * 2, sHak + sHv * .05); yHak = Math.Min(24, yHak + 24 * .05); if (sd > sHak + 1.5 || yk > 4.2 || yk > yHak + .3) Yaz("sunucu geri çeker", $"{nr} {sd:F2} m, hak {sHak:F1}, yukarı {yk:F2}"); else { sHak -= sd; if (yk > 0) yHak -= yk; } sx = v.pos.x; sy = v.pos.y; sz = v.pos.z; }
                     if (dh > hv * dt + .62) Yaz("ışınlanma", $"{nr} {dh:F2} m |" + Kutular(C, asil, ox, oz, 3, oy)); if (dy > .3 + 1.3 * dh) Yaz("yukarı sıçrama", $"{nr} {dy:F2} m |" + Kutular(C, asil, v.pos.x, v.pos.z, 2, v.pos.y)); if (Math.Abs(HM.Sar(v.yaw - oyaw)) > .2) Yaz("savrulma", $"{nr} {HM.Sar(v.yaw - oyaw):F2} rad");
                     if (C.Buyuk) { double yer = C.Arazi.YerY(v.pos.x, v.pos.z, v.pos.y + .5); if (v.pos.y < yer - .9) { Yaz("yerin altı", $"{nr} zemin {yer:F1}"); break; } if (Math.Min(-v.pos.y, H.Derin(v.pos.x, v.pos.z)) > 1.5) { lock (S) suda += dt; if (!rap) { rap = true; Yaz("suyun altında sürüş", nr + $" derin {H.Derin(v.pos.x, v.pos.z):F1}"); } break; } } if (v.havaT > 4) { Yaz("uzun süre havada", nr); v.havaT = 0; }
                     if (c % 90 == 0 && HM.Boy(v.vx, v.vz) < 4)
