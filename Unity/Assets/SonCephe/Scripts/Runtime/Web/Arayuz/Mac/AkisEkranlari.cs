@@ -6,15 +6,12 @@ using UnityEngine;
 namespace SonCephe.Web.Arayuz
 {
     /// <summary>
-    /// Harita yükleme ekranı (web/index.html #load, game.js yukSahne ve yukTakim): haritanın görüntüsü, adı, takım kartları, ilerleme yazısı ve hata düğmeleri. Maç başlamadan açıldığı için MacHud'a bağlı değildir.
+    /// Yükleme ekranı (web/index.html #load): oyun açılırken ve maça girerken aynı görsel, ilerleme çubuğu ve hata düğmeleri. Maç başlamadan açıldığı için MacHud'a bağlı değildir.
     /// </summary>
     public sealed class YuklemeEkrani : Ekran
     {
-        public sealed class Kisi { public string gid = "", ad = "", ulke = "", cerceve = ""; public int kademe; }
-        /// <summary>Boş: açılış görüntüsü.</summary>
-        public string harita = ""; public readonly List<Kisi> takim = new List<Kisi>(); public Action yeniden, lobi, kayit; string yazi = ""; bool hata; float oran; Dugum cubuk;
+        public Action yeniden, lobi, kayit; string yazi = ""; bool hata; float oran; Dugum cubuk;
         public override int Kat => 95; public override Canli Giris => Canli.Yok; public override void Geri() { if (hata && lobi != null) lobi(); }
-        static float Kis(float a, float v, float b) => Mathf.Clamp(v, a, b);
 
         /// <summary>İlerleme (0-1): alttaki çubuk dolar. Yazı yalnız hata kaydı içindir, ekranda görünmez (kullanıcı kararı).</summary>
         public void Ilerle(string t, float o)
@@ -26,13 +23,7 @@ namespace SonCephe.Web.Arayuz
         public void Hata(string t) { hata = true; yazi = t; Yenile(); }
         public override Dugum Ciz()
         {
-            cubuk = null; float W = Y.En, H = Y.Boy; bool ilk = harita.Length == 0; var h = ilk ? null : HaritaBilgi.Al(harita); var k = new Dugum().Zemin("#0b0d10").Ekle(ilk ? Dugum.Res("yerel:acilis").Dolu() : Dugum.Res(h.Yukleme, Sigdir.Doldur).ResimYer(.5f, .35f).Dolu());
-            if (!ilk) // açılışta yalnız görsel ve alttaki çubuk (tasarım)
-            {
-                k.Ekle(new Dugum().Dolu().Zemin("linear-gradient(0deg,rgba(8,10,12,.82),rgba(8,10,12,0) 46%)"), new Dugum().Dolu().Zemin("linear-gradient(90deg,rgba(8,10,12,.72),rgba(8,10,12,.12) 52%,rgba(8,10,12,0))"));
-                k.Ekle(Dugum.Sutun(Dugum.Yaz(h.Ad, Kis(34, H * .13f, 62), Tip.O7, "#fff").Lh(1).Ara(.8f).YGolge("0 3px 24px rgba(0,0,0,.6)"), Dugum.Yaz(h.Boy, 17, Tip.C6, "#e3e7ea").Lh(1.2f).Dis(8, 0, 0, 0)).EnCok(W * .56f).Mutlak(float.NaN, float.NaN, Mathf.Max(Y.GA + 24, H * .09f), Mathf.Max(Y.GS + 26, W * .05f)));
-            }
-            if (!ilk && takim.Count > 0) { var s = Dugum.Satir().Bosluk(12).Mutlak(float.NaN, Mathf.Max(Y.GR + 22, W * .04f), Mathf.Max(Y.GA + 22, H * .08f), float.NaN); for (int i = 0; i < takim.Count && i < 8; i++) { var u = takim[i]; s.Ekle(Dugum.Sutun(Dugum.Satir(Oge.Bayrak(u.ulke, 10), Dugum.Yaz(u.ad, 13, Tip.C6, "#fff").Tek().Lh(1.2f).EnAz(0).YGolge("0 1px 6px #000")).Diz(Hiza.Orta).Bosluk(3).EnCok(104), Dugum.Satir(Oge.Rozet(u.kademe, 20, false), Dugum.Yaz(Kademe.Ad(u.kademe), 11.5f, Tip.B5, "rgba(255,255,255,.88)").Tek().YGolge("0 1px 6px #000")).Diz(Hiza.Orta).Bosluk(3)).Diz(Hiza.Orta).Bosluk(1).En(104)); } k.Ekle(s); }
+            cubuk = null; float W = Y.En, H = Y.Boy; var k = new Dugum().Zemin("#0b0d10").Ekle(Dugum.Res("yerel:acilis").Dolu()); // açılışta ve maça girerken aynı görsel, altında çubuk (tasarım)
             if (!hata) k.Ekle(new Dugum().Ekle(cubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(Dolu()).Kose(CBoy / 2).Zemin("#ffcf57")).Mutlak(float.NaN, Yan, Mathf.Max(Y.GA + 6, 12), Yan).Boy(CBoy).Kose(CBoy / 2).Zemin("rgba(255,255,255,.2)"));
             else k.Ekle(Dugum.Satir(Dugum.Yaz(yazi, 16, Tip.C6, "#fff").YOrta().Lh(1.35f).EnCok(Mathf.Min(560, W * .84f)).Ic(10, 18).Kose(4).Zemin("rgba(10,13,16,.82)")).Dagit(Dagit.Orta).Mutlak(Mathf.Max(Y.GU + 18, H * .12f), 0, float.NaN, 0));
             if (hata) { Dugum Dg(string t, bool altin, Action e) => Dugum.Yaz(t, 16, Tip.C7, altin ? "#15120a" : "#fff").Tek().YOrta().Ara(.64f).Lh(44 / 16f).EnAz(150).Kose(8).Kenar(1, altin ? "#e8b23a" : "rgba(255,255,255,.35)").Zemin(altin ? "#e8b23a" : "rgba(20,24,28,.8)").Tikla(e); k.Ekle(Dugum.Satir(yeniden != null ? Dg("TEKRAR DENE", true, yeniden).Ad("loadBtn") : null, lobi != null ? Dg("LOBİYE DÖN", false, lobi).Ad("loadLobi") : null, kayit != null ? Dg("KAYDI PAYLAŞ", false, kayit).Ad("loadKayit") : null).Bosluk(12).Dagit(Dagit.Orta).Mutlak(H * .46f, 0, float.NaN, 0)); } return k;

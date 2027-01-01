@@ -260,6 +260,11 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 
 ## Web sürümü yeni tasarımda (152.0-1, 1.1.2027)
 - Kullanıcı yeni tasarımı önce tarayıcıda (agsohbet.app) görmek istedi; uygulamadaki ekranların aynısı web sürümüne taşındı ve onayıyla `claude/oyun` dalına gönderildi (`a3db6352`).
-- Canlı site, kullanıcı Termius komutunu çalıştırınca değişir; çalıştırıldığı henüz doğrulanmadı.
+- Kullanıcı Termius komutunu çalıştırdı; canlı site 152.0-1 (1.1.2027, `paket.json` ile görüldü).
 - Web'de nişan işareti seçimi yoktur. `testler/joystick.mjs` ve `testler/mobil-koruma.mjs` bu işten önce de takılıyordu (dokunulmayan dosyalar).
 - Yeni IPA ve APK derlenmedi; kullanıcı önce web'e bakacak.
+
+## Yükleme ekranı (web 153.0-1 ve uygulama)
+- Oyun açılırken ve maça girerken aynı görsel durur (hangar, asker, köpek); harita resmi, harita adı ve takım adları kalktı. Uygulamada alttaki ilerleme çubuğu kaldı. Görselin sağındaki birleşme çizgisi temizlendi.
+- Uygulama: `YuklemeEkrani`, `HaritaBilgi.Yukleme` ve `yuk_canakkale.jpg` kaldırıldı; C# üç hedefte temiz, maç arayüzü sınaması 113/113. Yeni IPA ve APK derlenmedi.
+- Web: `Unity/Belgeler/WebYedek/web153.bundle` (`a3db6352` üstüne bir commit); `claude/oyun` dalına gönderilince bu klasör silinir.

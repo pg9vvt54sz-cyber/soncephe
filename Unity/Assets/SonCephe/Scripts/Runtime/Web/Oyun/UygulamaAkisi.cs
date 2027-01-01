@@ -93,9 +93,9 @@ namespace SonCephe.Web.Oyun
         void IAkisIsleri.LobiAc(string yazi) { LobiSahnesineGec(); if (Y.Bul<LobiEkrani>() == null) Y.Ac(new LobiEkrani()); Soyle(yazi); }
         void IAkisIsleri.MacBirak() { var a = Istemci; if (a != null && a.Mac.Durum != MacDurumu.Yok) a.Mac.Birak(); if (a != null) a.Izleme.Birak(); }
         async void IAkisIsleri.MacaDon() { try { await Istemci.Eslesme.Don(); } catch (AgHata h) { KayitliMac = 0; if (h.Kod != "iptal") Soyle("Maçına dönülemedi: " + Ekran.Hata(h)); } catch (Exception e) { Debug.LogException(e, this); } }
-        void IAkisIsleri.HataGoster(string yazi) { if (_yuk == null || !_yuk.Acik) YuklemeAc(HaritaAdi()); _yuk.yeniden = Makine.TekrarDene; _yuk.lobi = () => Makine.LobiyeDon(null); _yuk.kayit = HataEkrani.Ac; _yuk.Hata(yazi); HataEkrani.Adim("hata: " + yazi); }
+        void IAkisIsleri.HataGoster(string yazi) { if (_yuk == null || !_yuk.Acik) YuklemeAc(); _yuk.yeniden = Makine.TekrarDene; _yuk.lobi = () => Makine.LobiyeDon(null); _yuk.kayit = HataEkrani.Ac; _yuk.Hata(yazi); HataEkrani.Adim("hata: " + yazi); }
         void IAkisIsleri.OyunBasladi() { YuklemeKapat(); IcerikGuncelleyici.Hazir(); }
-        void IAkisIsleri.SahneKur(int nesil, bool egitim) { Y.HepsiniKapat(e => e.Kat < 200 && !(e is YuklemeEkrani)); YuklemeAc(egitim ? MacSahnesi.EgitimHaritasi : HaritaAdi()); Sirala(() => OyunKur(nesil, egitim)); }
+        void IAkisIsleri.SahneKur(int nesil, bool egitim) { Y.HepsiniKapat(e => e.Kat < 200 && !(e is YuklemeEkrani)); YuklemeAc(); Sirala(() => OyunKur(nesil, egitim)); }
         string HaritaAdi() { var a = Istemci; return !Makine.Egitim && a != null && a.Mac.Baslangic != null ? a.Mac.Baslangic.Harita : MacSahnesi.EgitimHaritasi; }
         void Soyle(string yazi) { if (string.IsNullOrEmpty(yazi)) return; _yazi = yazi; _yaziT = .15f; }
 
@@ -105,9 +105,9 @@ namespace SonCephe.Web.Oyun
         }
 
         // ------------------------------------------------------------ yükleme ekranı
-        void YuklemeAc(string harita)
+        void YuklemeAc()
         {
-            YuklemeKapat(); _yuk = new YuklemeEkrani { harita = harita }; var m = Istemci != null && !Makine.Egitim ? Istemci.Mac : null; if (m != null && m.Baslangic != null) foreach (var u in m.Uyeler) _yuk.takim.Add(new YuklemeEkrani.Kisi { gid = u.Gid, ad = u.Ad, ulke = u.Ulke }); Y.Ac(_yuk); Ilerle("Yükleniyor…", 0f);
+            YuklemeKapat(); _yuk = new YuklemeEkrani(); Y.Ac(_yuk); Ilerle("Yükleniyor…", 0f);
         }
         void YuklemeKapat() { if (_yuk != null && _yuk.Acik) Y.Kapat(_yuk); _yuk = null; }
         void Ilerle(string yazi, float o) { HataEkrani.Adim(yazi); if (_yuk != null && _yuk.Acik) _yuk.Ilerle(yazi, o); }
