@@ -25,11 +25,12 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public const double Gorus = 30; static readonly double T = Math.Tan(Math.PI / 12);
 
         /// <summary>Ekranın web pikseli cinsinden boyu ve sahnedeki kişi sayısı (kendin dahil), karakterin boyu.</summary>
-        public double W = 844, H = 390, Boy = 1.8; public int Kisi = 1;
+        public double W = 844, H = 390, Boy = 1.8; public int Kisi = 1; /// <summary>Kendi başımın üstünde ünvan kartı var: tek kişiyken biraz geride durulur.</summary>
+        public bool Unvan;
         /// <summary>Kişilere ayrılan yer: soldaki kartların sağı ile harita kartının solu (0-1) ve tek kişinin yatay yeri, başı ve ayağı. Ekran ölçüsünden (LobiOlcu) gelir.</summary>
-        public double SolPay = .279, SagPay = .75; double _tekX = .382, _tekUst = .123, _sX = .255, _sUst = .121, _sAlt = .884;
+        public double SolPay = .279, SagPay = .75; double _tekX = .382, _tekUst = .123, _tekUnvan = .2, _sX = .255, _sUst = .121, _sAlt = .884;
         /// <summary>Ekran ölçüsü değişti.</summary>
-        public void Ekran(in LobiOlcu o) { W = o.En; H = o.Boy; SolPay = o.RpSag / o.En; SagPay = o.KartSol / o.En; _tekX = (o.Sol + 679 * o.K) / o.En; _tekUst = TekAlt - Math.Min(.767, 786 * o.K / o.Boy); _sX = o.SayfaX / o.En; _sUst = o.SayfaBas / o.Boy; _sAlt = o.SayfaAyak / o.Boy; }
+        public void Ekran(in LobiOlcu o) { W = o.En; H = o.Boy; SolPay = o.RpSag / o.En; SagPay = o.KartSol / o.En; _tekX = (o.Sol + 679 * o.K) / o.En; _tekUnvan = (o.UnvanBas + .035 * o.Boy) / o.Boy; _tekUst = TekAlt - Math.Min(.767, 786 * o.K / o.Boy); _sX = o.SayfaX / o.En; _sUst = o.SayfaBas / o.Boy; _sAlt = o.SayfaAyak / o.Boy; }
         const double TekAlt = .89;
 
         int N => Math.Max(1, Math.Min(4, Kisi));
@@ -39,7 +40,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         double Alt => H < 340 ? .775 : H < 400 ? .795 : .805;
 
         /// <summary>Lobinin kendi görünümü: tek kişi ortada ve büyük, 2-4 kişide herkes geride.</summary>
-        public Bakis Lobi => N == 1 ? new Bakis(_tekX, _tekUst, TekAlt) : new Bakis(DizX(0), Ust, Alt);
+        public Bakis Lobi => N == 1 ? new Bakis(_tekX, Unvan ? Math.Max(_tekUst, _tekUnvan) : _tekUst, TekAlt) : new Bakis(DizX(0), Ust, Alt);
 
         /// <summary>i. kişinin (0: kendin) yeri.</summary>
         public Yer Diz(int i)

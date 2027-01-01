@@ -108,7 +108,7 @@ namespace SonCephe.Web.Arayuz
             var s = new System.Text.StringBuilder(25); string D(string ad) { string id = Desen(ad); return id.Length > 0 ? DesenBul(ad, id).Harf : "-"; } string E(char t, string id) { var e = EsyaKatalogu.Bul(t + ":" + id); return e != null && e.Harf.Length > 0 ? e.Harf : "-"; } var S = EsyaKatalogu.Silahlar;
             for (int i = 0; i < 8; i++) s.Append(D(S[i])); s.Append(E('k', Kasa)); string c = Kademe.CerceveGor(P); int n = c.IndexOf('.'); s.Append(CerceveHarfi(n < 0 ? c : c.Substring(0, n))); s.Append(Bicak == "komando" ? "-" : E('b', Bicak)).Append(D("Bicak")).Append(E('e', Eldiven)); for (int i = 8; i < 16; i++) s.Append(D(S[i])); return s.Append(D("Bomba")).Append(D("Sis")).Append("--").ToString();
         }
-        static string CerceveHarfi(string c) { switch (c) { case "elmas": return "e"; case "tac": return "t"; case "ashakim": return "h"; case "fatih": return "f"; case "kelebek": return "k"; case "ractac": return "r"; case "sezon1": return "s"; } return "-"; }
+        static string CerceveHarfi(string c) { switch (c) { case "bronz": return "b"; case "gumus": return "g"; case "altin": return "a"; case "platin": return "p"; case "as": return "x"; case "asusta": return "u"; case "elmas": return "e"; case "tac": return "t"; case "ashakim": return "h"; case "fatih": return "f"; case "kelebek": return "k"; case "ractac": return "r"; case "sezon1": return "s"; } return "-"; }
     }
 
     public sealed partial class Oturum

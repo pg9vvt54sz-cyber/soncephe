@@ -22,7 +22,7 @@ namespace SonCephe.Web.Arayuz
         public static List<(string k, char h, string ad)> Esyalar()
         {
             if (esya != null) return esya; var L = new List<(string, char, string)>(); foreach (var x in EsyaKatalogu.Hepsi) if (x.Sn > 0 && x.Rp == 0 && x.Hak.Length > 0 && (x.Tur == 'd' && x.Bolum.Length == 0 || x.Tur == 'k' || x.Tur == 'b' || x.Tur == 'e' || x.Tur == 'a' || x.Tur == 'y')) L.Add((x.Hak, x.Tur, x.Ad));
-            foreach (var c in new[] { "elmas", "tac", "ashakim", "fatih" }) L.Add(("c." + c, 'c', Kademe.CerceveAdi(c))); L.Add(("ozel", 'o', "Özel hesap")); return esya = L;
+            foreach (var c in new[] { "bronz", "gumus", "altin", "platin", "elmas", "tac", "as", "asusta", "ashakim", "fatih" }) L.Add(("c." + c, 'c', Kademe.CerceveAdi(c))); L.Add(("ozel", 'o', "Özel hesap")); return esya = L;
         }
         bool Var(string k) => k == "ozel" ? D.Ozel : D.Haklar.Contains(k) || D.Ozel && k[0] != 'c' || k[0] == 'c' && Kademe.CerceveCoz(k.Substring(2), out _, out int g, out _) && g < 10 && Kademe.Grup(D.Kisi.Kademe) >= g;
         internal static string Kalan(double ms) { int d = (int)Math.Max(1, Math.Ceiling(ms / 60000)), g = d / 1440, s = d % 1440 / 60; return g > 0 ? g + " gün" + (s > 0 ? " " + s + " saat" : "") : s > 0 ? s + " saat " + d % 60 + " dk" : d + " dk"; }

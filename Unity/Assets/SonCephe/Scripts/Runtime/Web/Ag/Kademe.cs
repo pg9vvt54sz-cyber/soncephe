@@ -68,26 +68,37 @@ namespace SonCephe.Web.Ag
             ["seri"] = "arka arkaya kısa maç", ["gunluk"] = "günlük kazanç sınırı", ["terk"] = "maçtan erken ayrıldın"
         };
 
-        // ---- profil çerçeveleri: '' otomatik, 'yok' çerçevesiz, 'tac' rütbe çerçevesi, 'tac.2' 2. sezonun damgalı çerçevesi
+        // ---- profil çerçeveleri: '' otomatik ('yok': web'deki çerçevesiz; burada otomatik sayılır), 'tac' rütbe çerçevesi, 'tac.2' 2. sezonun damgalı çerçevesi
         static int CerceveGrubu(string a)
         {
             switch (a)
             {
+                case "bronz": return 0;
+                case "gumus": return 1;
+                case "altin": return 2;
+                case "platin": return 3;
                 case "elmas": return 4;
                 case "tac": return 5;
+                case "as": return 6;
+                case "asusta": return 7;
                 case "ashakim": return 8;
                 case "fatih": return 9;
                 case "kelebek": case "ractac": case "sezon1": return 99; // yalnız RP ödülüyle
                 default: return -1;
             }
         }
-        static string OtomatikCerceve(int grup) => grup < 4 ? "" : grup == 6 || grup == 7 ? "tac" : GrupKodu[grup];
+        static string OtomatikCerceve(int grup) => GrupKodu[grup]; // her rütbenin kendi çerçevesi vardır
+        /// <summary>Başın üstünde ünvan kartı olan rütbeler: Fırtına Tacı, Boğazın Hâkimi, Geçilmez.</summary>
+        public static bool UnvanVar(int k) => Grup(k) >= 7;
 
         public static bool CerceveCoz(string c, out string ad, out int grup, out int sezon)
         {
             ad = ""; grup = -1; sezon = 0;
             if (string.IsNullOrEmpty(c)) return false;
             int n = c.IndexOf('.');
+            // sunucu, web sürümü de tanısın diye bu iki çerçeveyi sezonsuz "tac" gibi yollar (sunucu/kademe.js, CER_YOL)
+            if (c.Length == 4 && c.StartsWith("oto", StringComparison.Ordinal) && c[3] >= '0' && c[3] <= '9') { grup = c[3] - '0'; ad = GrupKodu[grup]; return true; } // web'de "çerçevesiz" seçmiş oyuncu: orada boş, burada rütbesinin çerçevesi
+            if (c == "tac.0") { ad = "as"; grup = 6; return true; } if (c == "tac.00") { ad = "asusta"; grup = 7; return true; }
             ad = n < 0 ? c : c.Substring(0, n);
             grup = CerceveGrubu(ad);
             if (grup < 0) return false;
@@ -108,13 +119,11 @@ namespace SonCephe.Web.Ag
         public static string CerceveGor(Profil p)
         {
             var c = p.Cerceve;
-            if (c == "yok") return "";
-            return c.Length > 0 && CerceveAcik(c, p) ? c : OtomatikCerceve(Grup(p.Kademe));
+            return c.Length > 0 && c != "yok" && CerceveAcik(c, p) ? c : OtomatikCerceve(Grup(p.Kademe));
         }
 
         public static string CerceveAdi(string c)
         {
-            if (c == "yok") return "Çerçevesiz";
             if (!CerceveCoz(c, out var a, out int g, out int s)) return "Otomatik";
             switch (a) { case "kelebek": return "Kristal Kelebek"; case "ractac": return "Rose Gold Taç"; case "sezon1": return "RP 1. Sezon"; }
             return GrupAdi[g] + (s > 0 ? " · " + s + ". Sezon" : "");

@@ -9,16 +9,18 @@ namespace SonCephe.Web.Arayuz
     {
         public const float TasEn = 1844, TasBoy = 853, KartEn = 422, RpEn = 458;
         /// <summary>K: ölçek; Sol, Sag: düğmelerin ekran kenarına uzaklığı (çentik ve köşe payı içinde).</summary>
-        public readonly float En, Boy, K, Sol, Sag;
-        public LobiOlcu(ArayuzYonetici y) : this(y.En, y.Boy, y.GS, y.GR, y.CentikS) { }
-        public LobiOlcu(float en, float boy, float gs, float gr, float centikS)
+        public readonly float En, Boy, K, Sol, Sag, Ust;
+        public LobiOlcu(ArayuzYonetici y) : this(y.En, y.Boy, y.GS, y.GR, y.CentikS, y.GU) { }
+        public LobiOlcu(float en, float boy, float gs, float gr, float centikS, float gu = 0)
         {
-            En = en; Boy = boy; K = Math.Min(boy / TasBoy, en / 1640f);
+            En = en; Boy = boy; Ust = gu; K = Math.Min(boy / TasBoy, en / 1640f);
             // iPhone iki yana da aynı payı verir: çentik yalnız bir yandadır, öteki yanda köşenin yuvarlağı kadar içeride durmak yeter
             bool ikiYan = gs > 0 && Math.Abs(gs - gr) < 1;
             Sol = gs <= 0 ? 12 : centikS > 0 ? Math.Min(centikS + 4, gs + 6) : ikiYan ? Math.Min(18, gs) : gs + 4;
             Sag = gr <= 0 ? 12 : ikiYan ? centikS > 0 ? Math.Min(18, gr) : gr * .84f + 4 : gr + 4;
         }
+        /// <summary>Tek kişinin başının üstündeki ünvan kartının eni; kart üst çubuğun altına sığsın diye başın en yukarı çıkabileceği yer (px).</summary>
+        public float UnvanEn => 310 * K; public float UnvanBas => Ust + 80 * K + UnvanEn * Oge.UnvanOran * Oge.UnvanAlt;
         /// <summary>Harita kartının sol kenarı ve RP kartının sağ kenarı.</summary>
         public float KartSol => En - Sag - KartEn * K;
         public float RpSag => Sol + RpEn * K;

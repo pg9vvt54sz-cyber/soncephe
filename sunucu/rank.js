@@ -43,7 +43,7 @@ class Rank {
   al(a) { const R = tam(a.rank ||= yeni(this.s.no)); while (R.sz < this.s.no) this.kapatSezon(a, R); return R; }
   kapatSezon(a, R) { const no = R.sz, E = this.s.eski[no], mac = MODLAR.reduce((t, m) => t + R.m[m].mac, 0), [, kn] = enIyi(R);
     if (mac) { const k = { no, en: R.sen, kn, bas: E?.bas, bit: E?.bit, m: {} }; for (const m of MODLAR) { const q = R.m[m]; if (!q.mac) continue; const i = E?.ust?.[m]?.findIndex(x => x[0] === a.gid) ?? -1; k.m[m] = { kp: q.kp, kn: modKn(q), en: q.en, mac: q.mac, win: q.win, kill: q.kill, olum: q.olum, ...(i >= 0 ? { sira: i + 1 } : {}) }; }
-      R.gs = [k, ...R.gs].slice(0, GECMIS); const ca = KDM.CER_AD[grup(R.sen)], c = ca + '.' + no; if (ca && !R.cv.includes(c)) R.cv.push(c); }
+      R.gs = [k, ...R.gs].slice(0, GECMIS); const c = KDM.CER_GRUP[grup(R.sen)] + '.' + no; if (!R.cv.includes(c)) R.cv.push(c); }
     for (const m of MODLAR) R.m[m] = modYeni(); R.sz = no + 1; R.sen = enIyi(R)[1]; this.yansit(a); this.C.H?.kirli.add(a); if (this.C.H) this.aday(a); }
   // profildeki gösterim alanları
   yansit(a) { const p = a.prof; if (!p) return; const R = tam(a.rank ||= yeni(this.s.no)), [m, kn] = enIyi(R); R.en = Math.max(R.en, kn); p.kp = R.m[m].kp; p.kpEn = Math.max(say(p.kpEn), p.kp); p.kn = kn; p.enk = R.en; p.cv = KDM.cvGor(R.cv); }

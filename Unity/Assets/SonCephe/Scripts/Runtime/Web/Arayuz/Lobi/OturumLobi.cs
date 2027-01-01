@@ -20,14 +20,14 @@ namespace SonCephe.Web.Arayuz
             a.OzelOda.DavetGeldi += d => { if (a == Istemci) Soru(new DavetKutusu { baslik = "ÖZEL ODA DAVETİ", kim = d.Ad, yazi = " seni odasına çağırıyor · " + HaritaBilgi.AdBul(d.Harita) + " · " + d.Kisi + "/" + d.EnCok, evet = "GİR", hayir = "REDDET", yanit = async k => { if (!k) return; if (!Ag.Lobi.HaritaMi(d.Harita)) { Y.Uyari(HaritaBilgi.AdBul(d.Harita) + " bu sürümde yok"); return; } await a.OzelOda.Gir(d.No); OdaAc(); } }); };
             a.OzelOda.Kapandi += s => { if (a == Istemci) Y.Uyari(s); };
             a.Mac.DonusOnerisi += m => { if (a == Istemci) Y.Ac(new OnayPenceresi { baslik = "MAÇIN DEVAM EDİYOR", alt = HaritaBilgi.AdBul(m.Harita) + " maçından çıktın ama maç hâlâ sürüyor. Kaldığın yerden devam edebilirsin. Lobiyi seçersen maçtan ayrılırsın.", hayir = "LOBİ", hayirIsi = () => a.Mac.DonmeyiBirak(), evet = "MAÇA TEKRAR GİR", isi = async () => { await a.Eslesme.Don(); } }); };
-            a.Profil.Yazildi += SecimYolla; a.Hesap.Degisti += SecimYolla; SecimYolla();
+            a.Profil.Yazildi += SecimYolla; a.Hesap.Degisti += SecimYolla; a.Rutbe.Degisti += () => a.Lobi.RutbeYolla(); SecimYolla();
             BaglanSosyal(a); BaglanOdul(a); BaglanYonetim(a);
         }
         /// <summary>Takıma ve maça gösterilen ad, karakter, silah, kıyafet ve desen kodları.</summary>
         void SecimYolla()
         {
             var a = Istemci; if (a == null || a.Hesap.Bilgi == null) return; var p = a.Profil; var s = new KisiSecimi { Ad = p.Ad, Karakter = p.Karakter, Silah = p.Silah, Bilgisayar = Uygulama.Bilgisayar }; KodYaz(p, s);
-            var e = a.Lobi.Secim; if (e != null && e.Ad == s.Ad && e.Karakter == s.Karakter && e.Silah == s.Silah && e.Kusam == s.Kusam && e.Desen == s.Desen && e.Bilgisayar == s.Bilgisayar) return; a.Lobi.SecimYaz(s);
+            var e = a.Lobi.Secim; if (e != null && e.Ad == s.Ad && e.Karakter == s.Karakter && e.Silah == s.Silah && e.Kusam == s.Kusam && e.Desen == s.Desen && e.Bilgisayar == s.Bilgisayar) { a.Lobi.RutbeYolla(); return; } a.Lobi.SecimYaz(s);
         }
         partial void KodYaz(Profil p, KisiSecimi s);
         partial void BaglanSosyal(AgIstemci a);

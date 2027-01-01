@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using SonCephe.Web.Karakter;
 using SonCephe.Web.Savas;
@@ -21,6 +22,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public string Hareket => _hareket; public float HareketZamani => _hareket == null ? 0f : _sure - _kalan;
         /// <summary>Boş durma klibi; null: lobi duruşu.</summary>
         public string Bekleme = LobiKlipleri.Bekle; public bool SilahGizli;
+        /// <summary>Bağlantısı koptu: kişi hafif kırmızı görünür.</summary>
+        public bool Kopuk; bool _kirmizi; MaterialPropertyBlock _kb; static readonly List<Renderer> s_r = new List<Renderer>(); static readonly List<Material> s_m = new List<Material>(); static readonly int TabanRenk = Shader.PropertyToID("_BaseColor");
         public event Action Degisti;
 
         public LobiKisi(Transform ust, string ad) { Yer = new GameObject(ad).transform; Yer.SetParent(ust, false); var o = new GameObject("Karakter"); o.transform.SetParent(Yer, false); G = o.AddComponent<KarakterGorunum>(); G.SabitDuzey = 0; G.AnimatorSeyrek = false; G.MacBoyu = false; T.SirtEk = () => G.SirtEk; }
@@ -64,9 +67,23 @@ namespace SonCephe.Web.Arayuz.Sahneler
             if ((_onar -= dt) <= 0f) { _onar = .5f; T.Onar(); }
             bool elde = T.Eldeki == 0; _elde = Mathf.MoveTowards(_elde, elde ? 1f : 0f, dt / .34f);
         }
+        /// <summary>Renk, giysinin kendi ayarlarının (parça başına blok) üstüne malzeme başına blokla yazılır; bağlantı gelince o bloklar kalkar.</summary>
+        void Kizart()
+        {
+            if (!Kopuk && !_kirmizi || G.Kok == null) return; _kirmizi = Kopuk; if (_kb == null) _kb = new MaterialPropertyBlock(); G.GetComponentsInChildren(true, s_r);
+            foreach (var r in s_r)
+            {
+                r.GetSharedMaterials(s_m); for (int i = 0; i < s_m.Count; i++)
+                {
+                    var m = s_m[i]; if (m == null || !m.HasProperty(TabanRenk)) continue; if (!Kopuk) { r.SetPropertyBlock(null, i); continue; }
+                    r.GetPropertyBlock(_kb); var c = _kb.HasColor(TabanRenk) || _kb.HasVector(TabanRenk) ? (Color)_kb.GetVector(TabanRenk) : m.GetColor(TabanRenk).linear; _kb.SetVector(TabanRenk, new Vector4(c.r * 1.25f, c.g * .42f, c.b * .4f, c.a)); r.SetPropertyBlock(_kb, i);
+                }
+            }
+            s_r.Clear(); s_m.Clear();
+        }
         public void SonKare(float dt)
         {
-            if (!Hazir || _gizli) return; bool dol = _hareket == "Reload_Rifle"; float t = dol ? Mathf.Clamp01(HareketZamani / Mathf.Max(.5f, _sure - .3f)) : -1f; T.Kare(dt, t, _hareket == "Fire_Rifle" ? HareketZamani % .12f : 9f); if (_silah.Length == 0 || SilahGizli || _elde <= 0f) return;
+            if (!Hazir || _gizli) return; Kizart(); bool dol = _hareket == "Reload_Rifle"; float t = dol ? Mathf.Clamp01(HareketZamani / Mathf.Max(.5f, _sure - .3f)) : -1f; T.Kare(dt, t, _hareket == "Fire_Rifle" ? HareketZamani % .12f : 9f); if (_silah.Length == 0 || SilahGizli || _elde <= 0f) return;
             float w = _elde * _elde * (3f - 2f * _elde), sol = dol ? Mathf.Max(1f - Mathf.Clamp01(t / .12f), Mathf.Clamp01((t - .88f) / .12f)) : 1f; _tut.Kare(_silah, w, sol);
         }
         public void Kapat() { _bitti = true; _s++; Hazir = false; A.Kapat(); T.Kapat(); if (Yer != null) UnityEngine.Object.Destroy(Yer.gameObject); }

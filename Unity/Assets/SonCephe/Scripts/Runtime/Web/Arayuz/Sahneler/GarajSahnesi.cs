@@ -84,7 +84,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         void Kir(int n = 6) { if (n > _kirli) _kirli = n; }
         void Olcul()
         {
-            if (!_acik) return; _g = new GarajDuzen(_y, _kim != null); for (int i = 0; i < 4; i++) Yerles(i); _kisi.Yer.localPosition = WebKoordinat.Nokta(Yer(_g.KarakterX, GarajDuzen.KarY)); ResimKoy(_dolap, 40f + _g.SolKay, 104f, 508f, 690f);
+            if (!_acik) return; _g = new GarajDuzen(_y, _kim != null, Unvanli); for (int i = 0; i < 4; i++) Yerles(i); _kisi.Yer.localPosition = WebKoordinat.Nokta(Yer(_g.KarakterX, _g.KarY)); ResimKoy(_dolap, 40f + _g.SolKay, 104f, 508f, 690f);
             for (int i = 0; i < 2; i++) { bool v = i < _g.Araclar.Length; _kaide[i].Goster(v); if (!v) continue; var a = _g.Araclar[i]; ResimKoy(_kaide[i], a.Kx - 361f * a.Kk, a.Ky - 47f * a.Kk, 722f * a.Kk, 116f * a.Kk); AracYer(i); } Kam(); Kir(8);
         }
         /// <summary>Resmi tasarım pikseliyle verilen dikdörtgene koyar; kamera kayınca onunla birlikte kayar.</summary>
@@ -105,7 +105,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
 
         void Update()
         {
-            if (!_acik) return; float dt = Mathf.Min(Time.deltaTime, .1f); _t += dt; if (_g == null || (_bak -= dt) <= 0f) { _bak = .5f; var e = new GarajDuzen(_y, _kim != null); if (_g == null || e.En != _g.En || e.Boy != _g.Boy || e.U != _g.U || e.SolKay != _g.SolKay || e.SagKay != _g.SagKay) Olcul(); if (_kim == null) KisiYaz(); }
+            if (!_acik) return; float dt = Mathf.Min(Time.deltaTime, .1f); _t += dt; if (_g == null || (_bak -= dt) <= 0f) { _bak = .5f; var e = new GarajDuzen(_y, _kim != null, Unvanli); if (_g == null || e.En != _g.En || e.KarY != _g.KarY || e.Boy != _g.Boy || e.U != _g.U || e.SolKay != _g.SolKay || e.SagKay != _g.SagKay) Olcul(); if (_kim == null) KisiYaz(); }
             if (Mathf.Abs(_ist - _kay) > .3f) { _kay += (_ist - _kay) * Mathf.Min(1f, dt * 9f); Kam(); Kir(2); }
             for (int i = 0; i < 4; i++)
             {
@@ -198,6 +198,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         {
             tur = '\0'; i = 0; yok = false; if (!_acik) return false; float en = 1e9f; for (int j = 0; j < 6; j++) { char t = j < 4 ? 's' : 'a'; int n = j < 4 ? j : j - 4; if (!Alan(t, n, out var r, out bool k) || x < r.x - 6f || x > r.xMax + 6f || y < r.y - 6f || y > r.yMax + 6f) continue; float m = new Vector2((x - r.center.x) / r.width, (y - r.center.y) / r.height).magnitude + (t == 'a' ? .15f : 0f); if (m < en) { en = m; tur = t; i = n; yok = k; } } return tur != '\0';
         }
+        bool Unvanli => Kademe.UnvanVar(_kim != null ? _kim.Kademe : _o != null && _o.Istemci != null ? _o.Istemci.Profil.Kademe : 0);
         public bool Kafa(out float x, out float y) { x = y = 0f; if (!Hazir || _g == null) return false; float h = 1.8f; if (KarakterKatalog.Hazir.kisiler.TryGetValue(_kisi.G.Karakter, out var k) && k.boy > .5f) h = k.boy; _g.Kafa(h, _kay, out x, out y); return true; }
 
         // ---------------------------------------------------------------- fotoğraf

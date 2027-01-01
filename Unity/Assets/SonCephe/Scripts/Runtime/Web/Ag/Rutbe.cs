@@ -83,6 +83,7 @@ namespace SonCephe.Web.Ag
             var p = hesap.Profil;
             if (d["cv"].Var) p.SezonCercevesiYaz(d["cv"]);
             p.CerceveYaz(d["cr"].Metin());
+            if (d["kn"].Var) p.Ham["kn"] = (double)EnIyiKademe;   // sıralamayla gelen Geçilmez hemen görünür
             Degisti?.Invoke();
         }
 

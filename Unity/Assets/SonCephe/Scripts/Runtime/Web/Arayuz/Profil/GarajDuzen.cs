@@ -18,17 +18,22 @@ namespace SonCephe.Web.Arayuz
         public static readonly SilahYeri[] Silahlar = { new SilahYeri { Y = 262, En = 370, Boy = 118, Uzak = 7 }, new SilahYeri { Y = 413, En = 370, Boy = 118, Uzak = 7 }, new SilahYeri { Y = 562, En = 370, Boy = 118, Uzak = 7 }, new SilahYeri { Y = 701, En = 370, Boy = 108, Uzak = 7 } };
         // öndeki araç, arkadaki araç; Kx, Ky, Kk: kaidenin ortası ve ölçeği
         static readonly AracYeri[] Benim = { new AracYeri { X = 1482, Y = 697, Don = -.72f, En = 700, Boy = 232, Motor = .62f, Kx = 1463, Ky = 702, Kk = 1.114f } }, Baskasi = { new AracYeri { X = 1500, Y = 680, Don = -.72f, En = 660, Boy = 214, Motor = .6f, Kx = 1481, Ky = 683, Kk = 1 }, new AracYeri { X = 1118, Y = 578, Don = -.72f, En = 340, Boy = 142, Motor = .5f, Kx = 1107, Ky = 582, Kk = .44f } };
-        const float SilahX0 = 302, KarY0 = 755; public const float KarY = KarY0;
+        const float SilahX0 = 302;
+        /// <summary>Karakterin bastığı yer; başının üstünde ünvan kartı varsa biraz geride durur, kart üst çubuğun altına sığar.</summary>
+        public readonly float KarY = 755; public const float UnvanEn = 270;
 
         public readonly float X, Y, En, Boy, U, SolKay, SagKay, KarakterX; public readonly bool Baska; public readonly AracYeri[] Araclar;
-        public GarajDuzen(ArayuzYonetici y, bool baska) : this(new LobiOlcu(y), baska) { }
-        public GarajDuzen(in LobiOlcu o, bool baska)
+        public GarajDuzen(ArayuzYonetici y, bool baska, bool unvan) : this(new LobiOlcu(y), baska, unvan) { }
+        public GarajDuzen(in LobiOlcu o, bool baska, bool unvan)
         {
+            if (unvan) KarY = 700;
             U = o.K; Baska = baska; En = o.En / U; Boy = o.Boy / U; X = Cx - En / 2; Y = -(Boy - 853) * .5f; SolKay = X + o.Sol / U - 42; SagKay = X + En - Math.Max(o.Sag / U, 46) - 1776;
             float a = 544 + SolKay, b = 1240 + SagKay; KarakterX = a + (b - a) * (baska ? .37f : .42f); var s = baska ? Baskasi : Benim; Araclar = new AracYeri[s.Length]; for (int i = 0; i < s.Length; i++) { var v = s[i]; float k = i == 0 ? SagKay : Math.Max(SagKay, KarakterX + 300 - v.X); v.X += k; v.Kx += k; Araclar[i] = v; }
         }
         /// <summary>Seçim şeridi altta açılınca seçilen yer görünsün diye görüntü yukarı kayar.</summary>
         public static float SecimKaymasi(char tur, int i) => tur == 's' ? i == 2 ? 130 : i == 3 ? 275 : 0 : tur == 'a' ? i == 0 ? 245 : 120 : 0;
+        /// <summary>Resimle çizilen karakterin boyu (sahne yokken).</summary>
+        public float KarBoy => 655 * (KarY - Cy) / (755 - Cy);
         public float YKaydir(float kay) => Y + kay;
         public float SilahX => SilahX0 + SolKay;
         /// <summary>Boyu verilen karakterin tepesinin ekrandaki yeri.</summary>

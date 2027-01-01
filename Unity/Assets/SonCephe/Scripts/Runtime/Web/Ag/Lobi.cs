@@ -235,12 +235,16 @@ namespace SonCephe.Web.Ag
             ["n"] = Profil.AdTemiz(secim.Ad), ["ch"] = secim.Karakter, ["w"] = secim.Silah, ["eq"] = secim.Kusam, ["ds"] = secim.Desen, ["pc"] = secim.Bilgisayar ? 1 : 0
         };
 
+        int kademeSon = -1;
+        /// <summary>Takımdayken rütbe değişince arkadaşların gördüğü rozet, çerçeve ve ünvan da yenilenir.</summary>
+        internal void RutbeYolla() { if (gid != null && kademeSon != hesap.Profil.Kademe) TakimYayin(); }
+
         void KisiYolla()
         {
             var k = KisiVeri();
-            var s = JsonYaz.Yaz(k);
+            var s = JsonYaz.Yaz(k) + "|" + hesap.Profil.Kademe;   // rütbe değişince de yollanır: sunucu takıma bu iletideki anın rütbesini gösterir
             if (s == kisiSon || !ag.Bagli) return;
-            kisiSon = s;
+            kisiSon = s; kademeSon = hesap.Profil.Kademe;
             var i = Ileti.Yeni("kisi");
             foreach (var x in k) i.Nesne(x.Key, x.Value);
             ag.Gonder(i);

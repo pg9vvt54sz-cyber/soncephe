@@ -63,11 +63,11 @@ namespace SonCephe.Web.Arayuz.Sahneler
         void Kisiler()
         {
             var a = Is; if (a == null || a.Hesap.Bilgi == null) return; BenYaz(); _uye.Clear(); foreach (var u in a.Lobi.Uyeler) if (_uye.Count < 3) _uye.Add(u); foreach (var u in a.Lobi.KopukUyeler) if (_uye.Count < 3 && !_uye.Exists(x => x.Gid == u.Gid)) _uye.Add(u);
-            _fk.Liste(a.Lobi.TakimKodu, a.Lobi.BenLider, a.Profil.Kademe, g => _uye.Exists(x => x.Gid == g), Time.unscaledTimeAsDouble); bool degis = _d.Kisi != _uye.Count + 1; _d.Kisi = _uye.Count + 1;
+            _fk.Liste(a.Lobi.TakimKodu, a.Lobi.BenLider, a.Profil.Kademe, g => _uye.Exists(x => x.Gid == g), Time.unscaledTimeAsDouble); bool unv = Kademe.UnvanVar(a.Profil.Kademe), degis = _d.Kisi != _uye.Count + 1 || _d.Unvan != unv; _d.Kisi = _uye.Count + 1; _d.Unvan = unv; _ben.Kopuk = !a.Baglanti.Bagli;
             _sil.Clear(); foreach (var g in _es.Keys) if (!_uye.Exists(x => x.Gid == g)) _sil.Add(g); foreach (var g in _sil) { var e = _es[g]; _fatih.RemoveAll(f => { if (f.Kisi != e.k) return false; f.Kapat(); return true; }); e.k.Kapat(); _es.Remove(g); degis = true; }
             for (int i = 0; i < _uye.Count; i++)
             {
-                var u = _uye[i]; if (!_es.TryGetValue(u.Gid, out var e)) { e = new Es { k = new LobiKisi(_kok, "Es_" + i), ilk = true }; e.k.Degisti += () => { _yenile = true; Duyur(); }; _es[u.Gid] = e; degis = true; } var y = _d.Diz(i + 1); e.arka = y.arka; e.yon = (float)y.yon; if (!Giriste(e.k)) Koy(e.k.Yer, y);
+                var u = _uye[i]; if (!_es.TryGetValue(u.Gid, out var e)) { e = new Es { k = new LobiKisi(_kok, "Es_" + i), ilk = true }; e.k.Degisti += () => { _yenile = true; Duyur(); }; _es[u.Gid] = e; degis = true; } var y = _d.Diz(i + 1); e.arka = y.arka; e.k.Kopuk = u.Koptu; e.yon = (float)y.yon; if (!Giriste(e.k)) Koy(e.k.Yer, y);
                 e.k.Yaz(u.Karakter, u.Kusam, u.Silah, DesenVeri.Hazir ? DesenVeri.Silah(u.Desen, u.Silah) : "", DesenVeri.Hazir ? DesenVeri.Eldiven(u.Desen) : "");
                 if (u.Jest != null && u.Jest.Length > 1 && u.Jest[1] != e.jest) { bool oynat = !e.ilk || u.Jest[1] <= 1; e.jest = u.Jest[1]; if (oynat && !Ortulu) JestYap(e.k, u.Jest[0]); } e.ilk = false;
                 if (e.k.Hazir && !e.duyuruldu) { e.duyuruldu = true; if (_fk.Geldi(u.Gid, u.Kademe, u.Koptu, a.Lobi.BenLider, Time.unscaledTimeAsDouble) && !Ortulu) FatihBasla(e.k, false, u.Ad); }
@@ -120,8 +120,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
         // ---------------------------------------------------------------- ILobiSahne
         public bool Yer(string gid, bool bas, out float x, out float y)
         {
-            x = y = 0f; if (_bolum != null || !_gor || _o == null) return false; Transform t; bool arka = false; if (gid == _o.Ben) t = _ben.Yer; else if (_es.TryGetValue(gid, out var e)) { t = e.k.Yer; arka = e.arka; } else return false;
-            var p = t.localPosition; _k = _d.KameraYeri(_v); _d.Yansit(_k, -p.x, _d.Boy * (bas ? 1.017 : arka ? .57 : .285), p.z, out x, out y); return true;
+            x = y = 0f; if (_bolum != null || !_gor || _o == null) return false; Transform t; LobiKisi kim; bool arka = false; if (gid == _o.Ben) kim = _ben; else if (_es.TryGetValue(gid, out var e)) { kim = e.k; arka = e.arka; } else return false; t = kim.Yer; double boy = _d.Boy; if (bas && KarakterKatalog.Hazir != null && kim.G.Karakter != null && KarakterKatalog.Hazir.kisiler.TryGetValue(kim.G.Karakter, out var kb) && kb.boy > .5f) boy = kb.boy;
+            var p = t.localPosition; _k = _d.KameraYeri(_v); _d.Yansit(_k, -p.x, bas ? boy + .05 : _d.Boy * (arka ? .57 : .285), p.z, out x, out y); return true;
         }
         public void Tazele() { _yenile = true; }
         public void Dondur(float dx) { if (dx == 0f || Giriste(_ben)) return; _rot += dx * .012f; _bos = 0f; }

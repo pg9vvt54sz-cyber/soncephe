@@ -35,36 +35,43 @@ namespace SonCephe.Web.Arayuz
 
         // ---------------------------------------------------------------- avatar ve çerçeve
         static readonly string[] HarfRenk = { "#3f6f9e", "#8a5a2c", "#4d7a48", "#8b3f3a", "#5b5394", "#2f7f7a", "#96702a", "#6a6f78" };
-        static int KareYeri(string c) { switch (c) { case "elmas": return 0; case "tac": return 1; case "ashakim": return 2; case "fatih": return 3; } return -1; }
+        static int KareYeri(string c) => Array.IndexOf(Kademe.GrupKodu, c);
         static int RpYeri(string c) { switch (c) { case "kelebek": return 0; case "ractac": return 1; case "sezon1": return 2; } return -1; }
         /// <summary>Yuvarlak (çerçevesiz) ya da kare çerçeveli avatar. foto boşsa baş harfi yazar. tam: büyük gösterimde ışıklı.</summary>
         public static Dugum Avatar(float b, string foto, string gid, string ad, string cerceve, int sezonNo = 0, bool tam = false)
         {
-            string cAd = "", ck = cerceve ?? ""; int damga = 0, yer = -1; bool rp = false; { int n = ck.IndexOf('.'); if (n > 0) { int.TryParse(ck.Substring(n + 1), out damga); cAd = ck.Substring(0, n); } else cAd = ck; yer = KareYeri(cAd); if (yer < 0) { yer = RpYeri(cAd); rp = yer >= 0; } }
+            int yer = -1; bool rp = false; if (Kademe.CerceveCoz(cerceve, out string cAd, out _, out int damga)) { yer = KareYeri(cAd); if (yer < 0) { yer = RpYeri(cAd); rp = true; } }
             var d = new Dugum().Kare(b).Kucul(0); bool c = yer >= 0; float f = c ? b * .68f * 1.07f : b * .92f, o = (b - f) / 2; Dugum yuz;
             if (!string.IsNullOrEmpty(foto)) yuz = Dugum.Res(foto).ResimYer(.5f, c ? .12f : .15f);
             else { int h = 7; foreach (char x in gid ?? "") h = unchecked(h * 31 + x); yuz = Dugum.Satir(Dugum.Yaz(Kit.Buyuk(string.IsNullOrEmpty(ad) ? "?" : ad.Substring(0, 1)), f * .5f, Tip.O7, "#fff").Lh(1).Tek()).Ortala().Zemin(HarfRenk[(int)((uint)h % 8)]); }
             d.Ekle(yuz.Kare(f).Mutlak(o, float.NaN, float.NaN, o).Kose(c ? f * .04f : f / 2)); if (!c) { yuz.Golge("0 0 0 2px #7d8893"); return d; }
-            float q = b * .68f * 1.768f, p = (b - q) / 2; string isik = cAd == "tac" ? "#a64bff" : cAd == "ashakim" ? "#ff3a2c" : cAd == "fatih" ? "#ffb52e" : rp ? "#ff6cc0" : "#58d6ff";
-            var cer = new Dugum().Kare(q).Mutlak(p, float.NaN, float.NaN, p); if (tam) cer.Ekle(new Dugum().Yer(new Olcu(0, 17), new Olcu(0, 17), new Olcu(0, 17), new Olcu(0, 17)).Kose(q * .05f).Golge($"0 0 {F(q * .08f)}px {F(q * .02f)}px {isik}").Saydam(.35f).Canlandir(Canli.Nabiz, 3));
-            cer.Ekle(Dugum.Res(rp ? tam ? "Arayuz/Rp/cer" : "Arayuz/Rp/cerk" : tam ? "Arayuz/Rutbe/cer4" : "Arayuz/Rutbe/cer4k", Sigdir.Doldur).Kesit(yer % 2 * .5f, yer / 2 * .5f, .5f, .5f).Dolu());
-            int no = damga > 0 ? damga : cAd == "fatih" ? sezonNo : 0; if (no > 0) cer.Ekle(Plaka(cAd, no, q * (tam ? .42f : .7f)).Yer(new Olcu(0, 83.9f), default, default, new Olcu(0, 50)).Otele(-50, -50));
-            return d.Ekle(cer);
+            // rütbe çerçevesinin açıklığı hücrenin %61'i, RP çerçevesininki %62'sidir; fotoğrafın kenarı çerçevenin altında kalır
+            float q = rp ? b * .68f * 1.768f : b * 1.14f, p = (b - q) / 2; if (!rp) { f = q * .625f; o = (b - f) / 2; yuz.Kare(f).Mutlak(o, float.NaN, float.NaN, o).Kose(0); }
+            var cer = new Dugum().Kare(q).Mutlak(p, float.NaN, float.NaN, p); if (tam) cer.Ekle(new Dugum().Yer(new Olcu(0, 17), new Olcu(0, 17), new Olcu(0, 17), new Olcu(0, 17)).Kose(q * .05f).Golge($"0 0 {F(q * .08f)}px {F(q * .02f)}px {(rp ? "#ff6cc0" : GrupRenk[yer])}").Saydam(.35f).Canlandir(Canli.Nabiz, 3));
+            return d.Ekle(CerceveCiz(cer, yer, rp, q, tam, damga > 0 ? damga : sezonNo));
         }
         /// <summary>Yalnız çerçeve ("tac.1"); yoksa null.</summary>
         public static Dugum Cerceve(string c, float b, int sezonNo = 0)
         {
-            if (!Kademe.CerceveCoz(c, out string a, out _, out int s)) return null; int y = KareYeri(a); bool rp = y < 0; if (rp) y = RpYeri(a); if (y < 0) return null;
-            var d = new Dugum().Kare(b).Kucul(0).Ekle(Dugum.Res(rp ? "Arayuz/Rp/cerk" : "Arayuz/Rutbe/cer4k", Sigdir.Doldur).Kesit(y % 2 * .5f, y / 2 * .5f, .5f, .5f).Dolu()); if (s == 0 && a == "fatih") s = sezonNo;
-            return s > 0 ? d.Ekle(Plaka(a, s, b * .7f).Yer(new Olcu(0, 83.9f), default, default, new Olcu(0, 50)).Otele(-50, -50)) : d;
+            if (!Kademe.CerceveCoz(c, out string a, out _, out int s)) return null; int y = KareYeri(a); bool rp = y < 0; if (rp) y = RpYeri(a); return y < 0 ? null : CerceveCiz(new Dugum().Kare(b).Kucul(0), y, rp, b, false, s > 0 ? s : sezonNo);
         }
-        static string F(float v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        static readonly string[] Plk = { "bronz", "gumus", "altin", "platin", "elmas", "tac", "ashakim", "fatih" };
-        static Dugum Plaka(string a, int n, float en)
+        static Dugum CerceveCiz(Dugum d, int y, bool rp, float q, bool tam, int sezon)
         {
-            int i = Math.Max(0, Array.IndexOf(Plk, a)), l = n.ToString().Length; float f = (l < 2 ? 23 : l < 3 ? 22 : l < 4 ? 19.5f : 16.5f) * en / 95;
-            return Dugum.Satir(Dugum.Yaz("S" + n, f, Tip.O7, "#ffe9ad").Lh(1).Tek().YGolge("0 0 1px #120800,0 1px 1px #120800").Ustte()).Ortala().En(en).Boy(en * 31.6f / 95).Basa(Dugum.Res("Arayuz/Rutbe/plaka", Sigdir.Doldur).Kesit(0, i * .125f, 1, .125f).Dolu());
+            bool iri = tam || q > 100; if (rp) return d.Ekle(Dugum.Res(iri ? "Arayuz/Rp/cer" : "Arayuz/Rp/cerk", Sigdir.Doldur).Kesit(y % 2 * .5f, y / 2 * .5f, .5f, .5f).Dolu());
+            d.Ekle(Dugum.Res(iri ? "Arayuz/Rutbe/cer4" : "Arayuz/Rutbe/cer4k", Sigdir.Doldur).Kesit(y % 5 * .2f, y / 5 * .5f, .2f, .5f).Dolu()); return y == 9 ? d.Ekle(Sezon(Math.Max(1, sezon), q)) : d;
         }
+        // Geçilmez çerçevesinin alttaki plakasında sezon: S1, S2 … (sezon.png: 0-9 ve S, 11 göz)
+        static readonly float[] RakamEn = { 117, 90, 117, 117, 117, 117, 117, 117, 117, 117, 121 };
+        static Dugum Sezon(int n, float q)
+        {
+            string s = n.ToString(); float top = RakamEn[10]; foreach (char c in s) top += RakamEn[c - '0'] - 6; float h = Math.Min(.0673f, .131f * 128 / top) * q; var r = Dugum.Satir();
+            void Ek(int i) => r.Ekle(Dugum.Res("Arayuz/Rutbe/sezon", Sigdir.Doldur).Kesit((i * 128) / 1408f, 0, RakamEn[i] / 1408f, 1).En(h * RakamEn[i] / 128).Boy(h).Kucul(0).Dis(0, 0, 0, i == 10 ? 0 : -h * 6 / 128));
+            Ek(10); foreach (char c in s) Ek(c - '0'); return r.Ortala().Yer(new Olcu(-h / 2, 84.44f), 0, default, 0);
+        }
+        /// <summary>Başın üstünde duran ünvan kartı; rütbesi yetmeyende null. Plakanın altı kartın boyunun %76'sındadır (UnvanAlt), rozetin ucu soldan sarkar.</summary>
+        public static Dugum UnvanKarti(int k, float en) => !Kademe.UnvanVar(k) ? null : Dugum.Res("Arayuz/Rutbe/unvan_" + (Kademe.Grup(k) == 9 ? "gecilmez" : Kademe.Grup(k) == 8 ? "bogaz" : "firtina"), Sigdir.Doldur).En(en).Boy(en * UnvanOran).Kucul(0);
+        public const float UnvanOran = 328f / 1020, UnvanAlt = .76f;
+        static string F(float v) => v.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
         /// <summary>Kendi avatarın: fotoğraf ve seçili çerçeve profilden.</summary>
         public static Dugum Benim(AgIstemci a, float b, bool tam = false) => Avatar(b, Foto(a.Profil.Metin("foto")), a.Hesap.Bilgi.Gid, a.Profil.Ad, Kademe.CerceveGor(a.Profil), a.Rutbe.SezonNo, tam);
 

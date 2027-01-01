@@ -26,7 +26,7 @@ namespace SonCephe.Web.Arayuz
         internal static readonly Dictionary<string, string> RpArka = new Dictionary<string, string> { ["gul"] = "Gül Kristali", ["inci"] = "İnci Beyazı", ["lavanta"] = "Lavanta Gecesi", ["saray"] = "Kristal Saray", ["kralice"] = "Pembe Kraliçe", ["tomurcuk"] = "Pembe Tomurcuk" };
 
         // ---------------------------------------------------------------- açılış ve veriler
-        public override void Acildi() { G = new GarajDuzen(Y, baska != null); Diz(); Cek(); }
+        public override void Acildi() { G = new GarajDuzen(Y, baska != null, Kademe.UnvanVar(Kd)); Diz(); Cek(); }
         public override void Dondu() { Diz(); Cek(); }
         public override void Kapandi() { if (S3 != null) S3.Kapat(); }
         public override void Geri() { if (pn == "duzen" && !AdYaz(false)) { AdYaz(true); return; } if (pn.Length > 0) { Kapa(); return; } Kapat(); }
@@ -110,15 +110,15 @@ namespace SonCephe.Web.Arayuz
         static Func<float, float, float[]> Kesik(float a) => (w, h) => new[] { a, 0, w - a, 0, w, a, w, h - a, w - a, h, a, h, 0, h - a, 0, a };
         public override Dugum Ciz()
         {
-            if (A == null || A.Hesap.Bilgi == null) return new Dugum(); G = new GarajDuzen(Y, baska != null); u = G.U; var K = new Dugum().Dolu(); if (S3 == null) Resim(K); K.Ekle(new Dugum().Dolu().Cek(Sahne).Ad("sahne")); if (pn == "foto") return K.Ekle(FotoCubugu()); if (pn == "fotoGor") return K.Ekle(FotoPencere());
-            Dolap_(K); Kimlik(K); Unvan(K); if (baska != null && pn != "sec") Dip(K); K.Ekle(UstCubuk()); if (pn == "sec") K.Ekle(Serit()); else if (pn.Length > 0) K.Ekle(Pencereler()); return K;
+            if (A == null || A.Hesap.Bilgi == null) return new Dugum(); G = new GarajDuzen(Y, baska != null, Kademe.UnvanVar(Kd)); u = G.U; var K = new Dugum().Dolu(); if (S3 == null) Resim(K); K.Ekle(new Dugum().Dolu().Cek(Sahne).Ad("sahne")); if (pn == "foto") return K.Ekle(FotoCubugu()); if (pn == "fotoGor") return K.Ekle(FotoPencere());
+            UnvanKarti(K); Dolap_(K); Kimlik(K); Unvan(K); if (baska != null && pn != "sec") Dip(K); K.Ekle(UstCubuk()); if (pn == "sec") K.Ekle(Serit()); else if (pn.Length > 0) K.Ekle(Pencereler()); return K;
         }
         /// <summary>3B sahne yokken: aynı yerlerde resimler.</summary>
         void Resim(Dugum K)
         {
             Dugum Koy(Dugum d, float x, float y, float w, float h) => d.En(w * u).Boy(h * u).Mutlak(Dy(y), float.NaN, float.NaN, Dx(x, 0)); K.Ekle(Dugum.Res("Arayuz/Lobi/profil_hangar").Dolu(), Koy(Dugum.Res("Arayuz/Lobi/profil_dolap"), 40 + G.SolKay, 104, 508, 690)); var C = Araclar(); var R = Raflar();
             for (int i = G.Araclar.Length - 1; i >= 0; i--) { var a = G.Araclar[i]; K.Ekle(Koy(Dugum.Res("Arayuz/Lobi/profil_kaide"), a.Kx - 361 * a.Kk, a.Ky - 47 * a.Kk, 722 * a.Kk, 116 * a.Kk)); if (C[i].Length > 0) K.Ekle(Koy(Dugum.Res("Arayuz/Esya/arac_" + C[i], Sigdir.Icer), a.X - a.En / 2, a.Y - a.Boy, a.En, a.Boy * 1.08f)); }
-            if (baska == null || baska.Karakter != null) K.Ekle(Koy(Dugum.Res("Arayuz/Esya/kar_" + (EsyaKatalogu.Bul("c:" + (baska != null ? baska.Karakter : P.Karakter))?.Bolum ?? "asker"), Sigdir.Icer), G.KarakterX - 200, GarajDuzen.KarY - 655, 400, 655));
+            if (baska == null || baska.Karakter != null) K.Ekle(Koy(Dugum.Res("Arayuz/Esya/kar_" + (EsyaKatalogu.Bul("c:" + (baska != null ? baska.Karakter : P.Karakter))?.Bolum ?? "asker"), Sigdir.Icer), G.KarakterX - 200, G.KarY - G.KarBoy, 400, G.KarBoy));
             for (int i = 0; i < R.Count && i < 4; i++) { var s = GarajDuzen.Silahlar[i]; K.Ekle(Koy(RafResim(R[i]), G.SilahX - s.En / 2, s.Y - 62, s.En, 124)); }
         }
         // süs resmi (2:1) kutuyu doldurur, soldan hafif karartılır; son üçte biri saydamlaşır
@@ -189,6 +189,12 @@ namespace SonCephe.Web.Arayuz
         {
             string g = baska.Gid; foreach (var m in A.Lobi.Uyeler) if (m.Gid == g) { Y.Uyari("Bu oyuncu zaten takımında"); return; } if (baska.Cevrimici != 1) { Y.Uyari(baska.Cevrimici == 2 ? "Oyuncu şu an maçta, bitince davet edebilirsin" : "Oyuncu çevrim dışı, davet gönderilemez"); return; }
             Is(async () => { await A.Lobi.DavetEt(g); O.davetli[g] = Y.Zaman; Y.Uyari("Takım daveti gönderildi"); });
+        }
+        /// <summary>Fırtına Tacı ve üstünün kartı, karakterin başının üstünde.</summary>
+        void UnvanKarti(Dugum K)
+        {
+            float en = GarajDuzen.UnvanEn * u; var d = Oge.UnvanKarti(Kd, en); if (d == null) return; if (S3 == null || !S3.Kafa(out float x, out float y)) G.Kafa(1.8f, kay, out x, out y);
+            K.Ekle(d.Mutlak(y - en * Oge.UnvanOran * Oge.UnvanAlt, float.NaN, float.NaN, x - en / 2).Ad("unvanKarti").Canlandir(Canli.SolukBelir, .3f));
         }
         /// <summary>RP'den kazanılan ünvan: karakterin ayağının altında.</summary>
         void Unvan(Dugum K)
