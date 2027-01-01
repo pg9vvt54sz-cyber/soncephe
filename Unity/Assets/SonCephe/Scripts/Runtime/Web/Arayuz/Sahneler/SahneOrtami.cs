@@ -103,6 +103,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
             _o.transform.localScale = new Vector3(w, h, 1f);
             Vector4 d; if (Kesim.HasValue) d = Kesim.Value; else { float r = k.aspect / ((float)_t.width / _t.height); d = r > 1f ? new Vector4(0f, (1f - 1f / r) / 2f, 1f, 1f / r) : new Vector4((1f - r) / 2f, 0f, r, 1f); } _m.SetVector(Dik, d); _m.SetFloat(Poz, 1.15f * RenkYonetici.Parlaklik);
         }
+        public void Goster(bool v) { if (_o.activeSelf != v) _o.SetActive(v); }
         public void Kapat() { if (_bitti) return; _bitti = true; if (_t != null) Icerik.Birak<Texture2D>(_adres); _t = null; if (_m != null) UnityEngine.Object.Destroy(_m); if (_o != null) UnityEngine.Object.Destroy(_o); }
     }
 

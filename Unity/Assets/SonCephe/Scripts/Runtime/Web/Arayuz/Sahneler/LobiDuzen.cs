@@ -27,9 +27,9 @@ namespace SonCephe.Web.Arayuz.Sahneler
         /// <summary>Ekranın web pikseli cinsinden boyu ve sahnedeki kişi sayısı (kendin dahil), karakterin boyu.</summary>
         public double W = 844, H = 390, Boy = 1.8; public int Kisi = 1;
         /// <summary>Kişilere ayrılan yer: soldaki kartların sağı ile harita kartının solu (0-1) ve tek kişinin yatay yeri, başı ve ayağı. Ekran ölçüsünden (LobiOlcu) gelir.</summary>
-        public double SolPay = .279, SagPay = .75; double _tekX = .382, _tekUst = .123;
+        public double SolPay = .279, SagPay = .75; double _tekX = .382, _tekUst = .123, _sX = .255, _sUst = .121, _sAlt = .884;
         /// <summary>Ekran ölçüsü değişti.</summary>
-        public void Ekran(in LobiOlcu o) { W = o.En; H = o.Boy; SolPay = o.RpSag / o.En; SagPay = o.KartSol / o.En; _tekX = (o.Sol + 679 * o.K) / o.En; _tekUst = TekAlt - Math.Min(.767, 786 * o.K / o.Boy); }
+        public void Ekran(in LobiOlcu o) { W = o.En; H = o.Boy; SolPay = o.RpSag / o.En; SagPay = o.KartSol / o.En; _tekX = (o.Sol + 679 * o.K) / o.En; _tekUst = TekAlt - Math.Min(.767, 786 * o.K / o.Boy); _sX = o.SayfaX / o.En; _sUst = o.SayfaBas / o.Boy; _sAlt = o.SayfaAyak / o.Boy; }
         const double TekAlt = .89;
 
         int N => Math.Max(1, Math.Min(4, Kisi));
@@ -62,10 +62,10 @@ namespace SonCephe.Web.Arayuz.Sahneler
         /// <summary>
         /// Sayfanın görünümü ve karakterin yönü (radyan). bolum: "inv:kategori", "char"; sirt: arkasını döner. Küçük eşya kategorilerinde kamera o bölgeye yaklaşır.
         /// </summary>
-        public static Bakis Sayfa(string bolum, bool sirt, out double yon)
+        public Bakis Sayfa(string bolum, bool sirt, out double yon)
         {
-            yon = 0; if (bolum == null || !bolum.StartsWith("inv:", StringComparison.Ordinal)) return new Bakis(.24, .17, .9);
-            string kat = bolum.Substring(4); yon = kat == "canta" ? Math.PI * .86 : kat == "parasut" ? Math.PI * .8 : kat == "aksesuar" ? -1.1 : kat == "bicak" ? .42 : 0; if (sirt) yon = Math.PI * .86; return kat == "eldd" ? new Bakis(.3, .14, .9, 2.3, .68) : new Bakis(.3, .14, .9);
+            yon = 0; if (bolum == null || !bolum.StartsWith("inv:", StringComparison.Ordinal)) return new Bakis(_sX, _sUst, _sAlt);
+            string kat = bolum.Substring(4); yon = kat == "canta" ? Math.PI * .86 : kat == "parasut" ? Math.PI * .8 : kat == "aksesuar" ? -1.1 : kat == "bicak" ? .42 : 0; if (sirt) yon = Math.PI * .86; return kat == "eldd" ? new Bakis(_sX, _sUst, _sAlt, 2.3, .68) : new Bakis(_sX, _sUst, _sAlt);
         }
     }
 }

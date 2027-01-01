@@ -13,7 +13,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
     /// <summary>Lobi sahnesinin vitrin yüzü (web/game.js gorunum, kutuGoster, bicakGoster; sayfalar.js BAKIS): envanterde denenen kıyafet, silah, desen, bıçak, bomba, sandık ve araç. Denemeler hesaba yazılmaz.</summary>
     public sealed partial class LobiSahnesi
     {
-        string _bolum, _dSilah, _dDesenAd, _dDesen, _dBicak, _kutuId = "", _aracAd, _buyukAd; Dictionary<string, object> _dEq; OyuncuProfili _oyuncu; bool _yalniz, _bomba, _sis; KutuGorunum _kutu; Transform _buyuk; AracGorunum _arac; int _kutuS, _buyukS, _aracS; float _efT, _yakin = 1f; bool _efHazir;
+        string _bolum, _dSilah, _dDesenAd, _dDesen, _dBicak, _kutuId = "", _aracAd, _buyukAd; Dictionary<string, object> _dEq; OyuncuProfili _oyuncu; bool _yalniz, _bomba, _sis; KutuGorunum _kutu; Transform _buyuk; AracGorunum _arac; int _kutuS, _buyukS, _aracS; float _efT, _kistirma = -1f; bool _efHazir;
 
         /// <summary>Kendi karakterim: kuşanılan + denenen.</summary>
         void BenYaz()
@@ -45,9 +45,9 @@ namespace SonCephe.Web.Arayuz.Sahneler
         // ---------------------------------------------------------------- IVitrinSahne
         public void Bakis(string bolum, bool sirt)
         {
-            bool ac = bolum != null && _bolum == null; _bolum = bolum; _yakin = 1f;
+            bool ac = bolum != null && _bolum == null; _bolum = bolum; _kistirma = -1f; if (ac && _arkaS == null) _arkaS = new SahneArkasi(kamera, "Arayuz/Lobi/tas_hangar");
             if (bolum == null) { VitrinBirak(); _oyuncu = null; _dEq = null; _dSilah = _dDesenAd = _dDesen = _dBicak = null; _yalniz = false; _rot = 0f; _rotH = float.NaN; Duzen(true); foreach (var e in _es.Values) { e.k.Goster(true); e.k.Uyut(!_gor); } LobiAracGoster(); _yenile = true; _kipir = .3f; return; }
-            _hv = LobiDuzen.Sayfa(bolum, sirt, out double yon); _rotH = (float)yon; if (ac) { _ben.Dur(0f); foreach (var e in _es.Values) e.k.Goster(false); foreach (var f in _fatih) f.Kapat(); LobiAracGoster(); } _yenile = true;
+            _hv = _d.Sayfa(bolum, sirt, out double yon); _rotH = (float)yon; if (ac) { _ben.Dur(0f); foreach (var e in _es.Values) e.k.Goster(false); foreach (var f in _fatih) f.Kapat(); LobiAracGoster(); } _yenile = true;
         }
         public void Cevir(float dx) { if (dx == 0f) return; _rotH = float.NaN; _rot += dx * .012f; }
         public void Yakin(float kat) { if (_bolum == null) return; if (kat <= 0f) { _hv.z = 1; _hv.odak = .5; _rotH = 0f; return; } _hv.z = Math.Max(.8, Math.Min(3.6, _hv.z * kat)); }
@@ -71,7 +71,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
 
         public async void Arac(string ad)
         {
-            if (string.IsNullOrEmpty(ad)) ad = null; if (ad == _aracAd) return; _aracAd = ad; int s = ++_aracS; if (_arac != null) Destroy(_arac.gameObject); _arac = null; BenYaz(); if (ad == null) return; var a = await AracGorunum.Olustur(ad, null); if (a == null) { if (this != null && s == _aracS) { _aracAd = null; BenYaz(); } return; }   // modeli bu cihazda yok: karakter görünür kalır
+            if (string.IsNullOrEmpty(ad)) ad = null; if (ad == _aracAd) return; _aracAd = ad; LobiAracGoster(); int s = ++_aracS; if (_arac != null) Destroy(_arac.gameObject); _arac = null; BenYaz(); if (ad == null) return; var a = await AracGorunum.Olustur(ad, null); if (a == null) { if (this != null && s == _aracS) { _aracAd = null; LobiAracGoster(); BenYaz(); } return; }   // modeli bu cihazda yok: karakter görünür kalır
             if (this == null || s != _aracS) { Destroy(a.gameObject); return; } _arac = a; a.Vitrin(); var t = a.transform; t.SetParent(_ben.Yer, false); t.localPosition = Vector3.zero; t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(-.62f), 0f); t.localScale = Vector3.one * (a.Bilgi.tip == "motor" ? .82f : .5f);
         }
 
@@ -82,8 +82,17 @@ namespace SonCephe.Web.Arayuz.Sahneler
         }
         async void EfektHazirla(string id, int s) { await EfektYonetici.Hazirla(null, new[] { id }); if (this != null && s == _kutuS) { _efHazir = true; _efT = .4f; } }
 
+        /// <summary>İki parmakla yakınlaştırma.</summary>
+        void Kistir()
+        {
+#if ENABLE_INPUT_SYSTEM
+            var t = UnityEngine.InputSystem.Touchscreen.current; if (_bolum == null || t == null) { _kistirma = -1f; return; } int n = 0; Vector2 a = default, b = default; foreach (var p in t.touches) if (p.press.isPressed) { if (n == 0) a = p.position.ReadValue(); else if (n == 1) b = p.position.ReadValue(); n++; }
+            if (n != 2 || Mathf.Max(a.x, b.x) > Screen.width * .5f) { _kistirma = -1f; return; } float u = (a - b).magnitude; if (_kistirma > 1f && u > 1f) Yakin(Mathf.Clamp(u / _kistirma, .8f, 1.25f)); _kistirma = u;
+#endif
+        }
         void VitrinKare(float dt)
         {
+            Kistir();
             if (_buyuk != null) _buyuk.localRotation *= Quaternion.AngleAxis(WebKoordinat.Yon(.9f * dt), Vector3.up);
             // seçili desenin öldürme efekti sandığın önünde yinelenir
             if (_efHazir && _kutuId.Length > 0 && !_yalniz && (_efT -= dt) <= 0f) { _efT = 3.2f; EfektYonetici.Oldurme(_ben.Yer.TransformPoint(WebKoordinat.Nokta(-.95f, .05f, .2f)), _kutuId); }

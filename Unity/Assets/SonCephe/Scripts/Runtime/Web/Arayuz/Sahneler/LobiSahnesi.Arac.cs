@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 
 namespace SonCephe.Web.Arayuz.Sahneler
 {
-    /// <summary>Lobide karakterin solunda duran araç: oyuncunun seçtiği (Oturum.LobiArac). Yeri ve boyu ekran ölçüsünden (LobiOlcu) gelir; envanter ve karakter sayfasında gizlenir.</summary>
+    /// <summary>Lobide karakterin solunda duran araç: oyuncunun seçtiği (Oturum.LobiArac). Yeri ve boyu ekran ölçüsünden (LobiOlcu) gelir; envanter ve karakter sayfasında da solda, kamera yaklaşsa bile ekranın aynı yerinde durur.</summary>
     public sealed partial class LobiSahnesi
     {
         const float LobiAracYon = .98f; string _lobiArac = ""; AracGorunum _lobiAracG; int _lobiAracS; double _lobiAracT; Transform _lobiGolge; Mesh _lobiGolgeAg; Material _lobiGolgeM; Texture2D _lobiGolgeD;
@@ -14,7 +14,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         /// <summary>Seçim değiştiyse yenisini yükler. Araç paketi inmemişse model gelmez; 10 saniyede bir yeniden denenir.</summary>
         void LobiAracBak()
         {
-            if (_o == null || Is == null || Is.Hesap.Bilgi == null || !KarakterKatalogHazir || _bolum != null) return; string ad = _o.LobiArac;
+            if (_o == null || Is == null || Is.Hesap.Bilgi == null || !KarakterKatalogHazir) return; string ad = _o.LobiArac;
             if (ad == _lobiArac && (_lobiAracG != null || Time.unscaledTimeAsDouble < _lobiAracT)) return; LobiAracKoy(ad);
         }
         static bool KarakterKatalogHazir => Karakter.KarakterKatalog.Hazir != null;
@@ -24,14 +24,15 @@ namespace SonCephe.Web.Arayuz.Sahneler
             _lobiAracG = a; a.Vitrin(); a.transform.SetParent(_kok, false); GolgeKur(); LobiAracYer(); LobiAracGoster(); Duyur();
         }
         void LobiAracBirak() { _lobiAracS++; if (_lobiAracG != null) Destroy(_lobiAracG.gameObject); _lobiAracG = null; if (_lobiGolge != null) _lobiGolge.gameObject.SetActive(false); }
-        void LobiAracGoster() { bool v = _gor && _bolum == null; if (_lobiAracG != null && _lobiAracG.gameObject.activeSelf != v) _lobiAracG.gameObject.SetActive(v); if (_lobiGolge != null) _lobiGolge.gameObject.SetActive(v && _lobiAracG != null); }
+        void LobiAracGoster() { bool v = _gor && (_bolum == null || _aracAd == null); if (_lobiAracG != null && _lobiAracG.gameObject.activeSelf != v) _lobiAracG.gameObject.SetActive(v); if (_lobiGolge != null) _lobiGolge.gameObject.SetActive(v && _lobiAracG != null); }
         /// <summary>Kişi sayısı ya da ekran değişince araç ekranın aynı yerinde kalır.</summary>
         void LobiAracYer()
         {
-            if (_lobiAracG == null || _y == null) return; var o = new LobiOlcu(_y); var b = _lobiAracG.Bilgi; _d.Zemin(_d.KameraYeri(_hv), o.AracX, o.AracY, out double x, out double z, out double m);
-            float c = Mathf.Abs(Mathf.Cos(LobiAracYon)), s = Mathf.Abs(Mathf.Sin(LobiAracYon)), en = b.boy * s + b.en * c, ol = Mathf.Min(o.AracEn / ((float)m * en), o.AracBoy / ((float)m * b.yuk)); if (b.tip == "motor") ol *= .9f;
-            var t = _lobiAracG.transform; t.localScale = Vector3.one * ol; t.localPosition = WebKoordinat.Nokta((float)x, 0f, (float)z); t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(LobiAracYon), 0f);
-            if (_lobiGolge != null) { _lobiGolge.localPosition = WebKoordinat.Nokta((float)x, .006f, (float)z); _lobiGolge.localRotation = t.localRotation; _lobiGolge.localScale = new Vector3(b.en * ol * 1.34f, 1f, b.boy * ol * 1.16f); }
+            if (_lobiAracG == null || _y == null) return; var o = new LobiOlcu(_y); var b = _lobiAracG.Bilgi; bool sf = _bolum != null; var k = _d.KameraYeri(sf ? _v : _hv); _d.Zemin(k, sf ? o.SayfaAracX : o.AracX, sf ? o.SayfaAracY : o.AracY, out double x, out double z, out double m);
+            float c = Mathf.Abs(Mathf.Cos(LobiAracYon)), s = Mathf.Abs(Mathf.Sin(LobiAracYon)), en = b.boy * s + b.en * c, ol = Mathf.Min((sf ? o.SayfaAracEn : o.AracEn) / ((float)m * en), (sf ? o.SayfaAracBoy : o.AracBoy) / ((float)m * b.yuk)), y0 = 0f; if (b.tip == "motor") ol *= .9f;
+            if (sf) { float q = Mathf.Min(1f, 7.5f / (float)(k.z - z)); x = k.x + (x - k.x) * q; z = k.z + (z - k.z) * q; y0 = (float)k.y * (1f - q); ol *= q; }   // uzaktaki araç kamera yönünde yaklaştırılır: ekrandaki görüntüsü aynı kalır, çizim uzaklığının dışına düşmez
+            var t = _lobiAracG.transform; t.localScale = Vector3.one * ol; t.localPosition = WebKoordinat.Nokta((float)x, y0, (float)z); t.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(LobiAracYon), 0f);
+            if (_lobiGolge != null) { _lobiGolge.localPosition = WebKoordinat.Nokta((float)x, y0 + .006f, (float)z); _lobiGolge.localRotation = t.localRotation; _lobiGolge.localScale = new Vector3(b.en * ol * 1.34f, 1f, b.boy * ol * 1.16f); }
         }
         /// <summary>Gövdenin altındaki yumuşak temas gölgesi (ıslak zeminde araç havada durmasın).</summary>
         void GolgeKur()

@@ -22,6 +22,11 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Harita kartının sol kenarı ve RP kartının sağ kenarı.</summary>
         public float KartSol => En - Sag - KartEn * K;
         public float RpSag => Sol + RpEn * K;
+        /// <summary>Karakter ve envanter sayfasında içeriğin sol kenarı (tasarımda x 118); karakterin yatay ortası, başı ve ayağı (px).</summary>
+        public float SayfaSol => Math.Max(Sol + 12 * K, En * .05f);
+        public float SayfaX => SayfaSol + 352 * K; public float SayfaAyak => Boy * .884f; public float SayfaBas => SayfaAyak - 651 * K;
+        /// <summary>O sayfalarda karakterin solundaki araç.</summary>
+        public float SayfaAracX => SayfaSol + 77 * K; public float SayfaAracY => Boy * .607f; public float SayfaAracEn => 352 * K; public float SayfaAracBoy => 132 * K;
         /// <summary>Lobideki araç: tekerlerinin bastığı yer, görünen eni ve en çok boyu (px).</summary>
         public float AracX => Sol + 236 * K; public float AracY => Boy * .686f; public float AracEn => 600 * K; public float AracBoy => 226 * K;
     }

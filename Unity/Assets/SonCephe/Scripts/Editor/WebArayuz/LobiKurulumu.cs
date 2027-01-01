@@ -15,7 +15,7 @@ namespace SonCephe.EditorTools
     {
         const string Prefab = "Assets/SonCephe/Prefabs/Web/WebLobi.prefab", Web = "Assets/SonCephe/Art/Web/";
         static readonly string[] Malzemeler = { "Lobi_Arka", "Lobi_Golge", "Lobi_Isilti", "Garaj_Hale", "Garaj_Yansima", "Onizleme_Ton", "Rozet_Resim" };
-        static readonly string[] Resimler = { "Arayuz/Lobi/lobi_hangar", "Arayuz/Lobi/profil_hangar", "Arayuz/Lobi/profil_dolap", "Arayuz/Lobi/profil_kaide", "Arayuz/Rutbe/rozet4" };
+        static readonly string[] Resimler = { "Arayuz/Lobi/lobi_hangar", "Arayuz/Lobi/tas_hangar", "Arayuz/Lobi/profil_hangar", "Arayuz/Lobi/profil_dolap", "Arayuz/Lobi/profil_kaide", "Arayuz/Rutbe/rozet4" };
         static readonly string[] Modeller = { "Rozet_bronz", "Rozet_gumus", "Rozet_altin", "Rozet_platin", "Rozet_asusta", "Rozet_ashakim", "Rozet_kanat" };
 
         [WebKurulum(800, "Lobi prefabı")]
