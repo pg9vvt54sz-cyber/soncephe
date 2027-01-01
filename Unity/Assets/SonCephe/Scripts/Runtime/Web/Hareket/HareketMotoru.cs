@@ -94,13 +94,17 @@ namespace SonCephe.Web.Hareket
             double g = Yer(p, r); if (g - p.y > .05) { p.x = once.x; p.z = once.z; g = Yer(p, r); } return g;
         }
 
-        // Dar köşeye dayanan gövde iki duvarın arasında gidip gelmesin: çubuk aynıyken bir önceki karenin tersine dönen küçük adım atılmaz
-        bool _degdi, _degdiO; double _adX, _adZ, _gdX, _gdZ, _gdH; readonly Nokta _kare = new Nokta();
+        // Dar köşeye dayanan gövde iki duvarın arasında gidip gelmesin: çubuk aynıyken bir önceki karenin tersine dönen küçük adım atılmaz.
+        // Oyuncu tutulmaz: istenen yön son atılan adımdan beri döndüyse (duvarda yavaşça bakış çevirmek) ya da ters yön 0,12 sn sürerse adım atılır; yine geri dönüyorsa titremedir, bekleme iki katına çıkar
+        bool _degdi, _degdiO; double _adX, _adZ, _gdX, _gdZ, _gdH, _geriT, _geriEn = .12; readonly Nokta _kare = new Nokta();
         void Durul(Nokta p, Girdi g, double dt, bool yerdeydi)
         {
-            double dx = p.x - _kare.x, dz = p.z - _kare.z; bool ayni = g.hiz > 0 && Math.Abs(g.x - _gdX) + Math.Abs(g.z - _gdZ) < .03 && Math.Abs(g.hiz - _gdH) < .3; _gdX = g.x; _gdZ = g.z; _gdH = g.hiz;
-            bool once_ = _degdiO; _degdiO = _degdi; if (ayni && (_degdi || once_) && yerde && yerdeydi && dx * _adX + dz * _adZ < 0 && HM.Boy(dx, dz) < Math.Min(.06, 3 * dt)) { p.Al(_kare); nx = double.NaN; gorY *= .5; vx *= .5; vz *= .5; return; }
-            _adX = dx; _adZ = dz;
+            double dx = p.x - _kare.x, dz = p.z - _kare.z; bool ayni = g.hiz > 0 && Math.Abs(g.x - _gdX) + Math.Abs(g.z - _gdZ) < .03 && Math.Abs(g.hiz - _gdH) < .3, degdi = _degdi || _degdiO; _degdiO = _degdi; if (!ayni) { _geriT = 0; _geriEn = .12; }
+            if (ayni && degdi && yerde && yerdeydi && dx * _adX + dz * _adZ < 0 && HM.Boy(dx, dz) < Math.Min(.06, 3 * dt))
+            {
+                _geriT += dt; if (_geriT < _geriEn) { p.Al(_kare); nx = double.NaN; gorY *= .5; vx *= .5; vz *= .5; return; } _geriEn = Math.Min(4, _geriEn * 2);
+            }
+            _geriT = 0; _adX = dx; _adZ = dz; _gdX = g.x; _gdZ = g.z; _gdH = g.hiz;
         }
 
         void IcAdim(Nokta p, Girdi g, double r, double h)
