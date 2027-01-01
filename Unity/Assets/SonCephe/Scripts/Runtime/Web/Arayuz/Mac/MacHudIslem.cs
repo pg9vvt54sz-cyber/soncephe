@@ -29,6 +29,9 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Kişinin dünyadaki yeri ve yönü. false: görünmüyor.</summary>
     public delegate bool KisiYeriBul(int no, out Vector3 yer, out float yon);
 
+    /// <summary>Patlamak üzere olan yakın bomba: yeri ve kalan süresi (sn). false: yok.</summary>
+    public delegate bool TehlikeBul(out Vector3 yer, out float kalan);
+
     // MacHud'un istek yolları: düğme → iş, küçük seçim pencereleri, harita işareti, ses.
     public sealed partial class MacHud
     {
@@ -159,7 +162,8 @@ namespace SonCephe.Web.Arayuz
         // ---------------------------------------------------------------- harita işareti
         public void IsaretKoy(Vector3? v) { Isaretim = v; if (Islem != null) Islem.HaritaIsareti(v); }
         /// <summary>Nişanın değdiği yer (en çok 500 m); gökyüzüyse null. YerY: işaretin dünyadaki etiketi için o noktanın yüksekliği.</summary>
-        public Func<Vector3?> BakilanYer; public Func<Vector3, float> YerY;
+        public Func<Vector3?> BakilanYer; /// <summary>12 m içindeki canlı el bombası (BombaYonetici.YakinTehlike).</summary>
+        public TehlikeBul Tehlike; public Func<Vector3, float> YerY;
         /// <summary>İşaret düğmesi: bakılan yere takım işareti koyar; işaretin durduğu yere bakarken basılırsa kaldırır.</summary>
         void Isaretle()
         {

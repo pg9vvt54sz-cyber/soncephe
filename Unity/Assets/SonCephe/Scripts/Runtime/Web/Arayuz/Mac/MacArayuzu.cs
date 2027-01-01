@@ -68,7 +68,7 @@ namespace SonCephe.Web.Arayuz
         {
             Bitir(); if (b == null || b.oyuncu == null || b.oyuncu.Kontrol == null || b.durum == null || b.islem == null) { Debug.LogError("[SonCephe] MacArayuzu.Basla: eksik bağ"); return; }
             AyarlariBagla(); SavasAyari.Oku(MacAyarlari.Sozluk()); Bag = b; _kontrol = b.oyuncu.Kontrol; _motor = _kontrol.dokunma; var g = b.oyuncu.Dokunmatik; var ayar = KontrolAyarlari.Ayar;
-            var h = Hud = new MacHud(ArayuzCizici.Al().Yonetici, ayar.duzen) { Istemci = b.istemci, Ayar = ayar, AyarKaydet = KontrolAyarlari.Kaydet, Ek = b.islem as IMacEkIslem, Poligon = b.poligon, Surus = b.surus, YerSaglayici = b.kisiYeri, LobiyeDon = b.lobi, Ekrana = Ekrana, Gorur = SonCephe.Web.Savas.SavasDunyasi.Gorur, BakilanYer = BakilanYer, YerY = YerY };
+            var h = Hud = new MacHud(ArayuzCizici.Al().Yonetici, ayar.duzen) { Istemci = b.istemci, Ayar = ayar, AyarKaydet = KontrolAyarlari.Kaydet, Ek = b.islem as IMacEkIslem, Poligon = b.poligon, Surus = b.surus, YerSaglayici = b.kisiYeri, LobiyeDon = b.lobi, Ekrana = Ekrana, Gorur = SonCephe.Web.Savas.SavasDunyasi.Gorur, BakilanYer = BakilanYer, YerY = YerY, Tehlike = Tehlike };
             if (b.zaferToreni != null) h.ZaferToreni += b.zaferToreni; h.K.basili = _motor.Dokunulan; h.DuzenBasla = g.DuzenlemeAc; h.DuzenArac = v => g.AracDuzenleme = v; h.DuzenBitti = g.DuzenlemeKapat; if (b.harita != null) HaritaKoy(b.harita); KonusmaYaz(); KameraOku();
             h.Basla(b.durum, b.mac, b.islem); _izin = h.Gorunur; g.izin = _izin; for (int i = 0; i < Oyunun.Length; i++) { _gor[i] = h.Gorunur(Oyunun[i]); g.Goster(Oyunun[i], _gor[i]); }
             _kontrol.Dugme += h.Dugme; _kontrol.DugmeBirak += h.DugmeBirak; _motor.Titre += Titre;
@@ -110,6 +110,7 @@ namespace SonCephe.Web.Arayuz
             var k = Bag.oyuncu.kamera; Vector3 o, d; if (!Hud.Aracta && k != null && k.NisanYeri != Vector3.zero) { o = k.NisanYeri; d = k.NisanYonu; } else { if (_k == null) return null; o = _k.transform.position; d = _k.transform.forward; if (Hud.Aracta) o += d * (Vector3.Distance(o, Bag.oyuncu.transform.position) + 3f); }
             return SavasDunyasi.Aktif.Isin(o, d, 500f, out var v) ? v.nokta : (Vector3?)null;
         }
+        bool Tehlike(out Vector3 yer, out float kalan) { var s = SavasYonetici.Aktif; if (s == null || s.bomba == null) { yer = default; kalan = 0; return false; } return s.bomba.YakinTehlike(Bag.oyuncu.transform.position + Vector3.up, out yer, out kalan); }
         static float YerY(Vector3 v) { float y = SavasDunyasi.Aktif.Zemin(v.x, v.z, 300f); return y > -40f && y < 299f ? Mathf.Max(0f, y) : 0f; }
 
         void GirisOku()

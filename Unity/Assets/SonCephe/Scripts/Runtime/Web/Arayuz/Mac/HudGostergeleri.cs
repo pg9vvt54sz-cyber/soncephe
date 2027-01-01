@@ -29,15 +29,24 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Nişangâh, isabet işareti, vuruş uzaklığı, ayak izi yönleri ve iyileşme halkası (game.js xhGap, .hit, #vurM; gosterge.js adimHalka; enerji.js halka).</summary>
     public sealed class HudNisanEkrani : HudEkrani
     {
-        public override int Kat => -10; readonly Dugum[] cizgi = new Dugum[4]; readonly Dugum[] ayak = new Dugum[4]; Dugum xh, hit, hitA, hitB, vur, halka, halkaYay, halkaSn, halkaAd; float cx, cy, acilma, hitBit = -1, vurBit = -1, oran; string islemAd; int sonGap = -1; bool kirmizi; static readonly string[] Onda = new string[200];
+        public override int Kat => -10; readonly Dugum[] cizgi = new Dugum[4]; readonly Dugum[] ayak = new Dugum[4]; Dugum xh, hit, hitA, hitB, vur, halka, halkaYay, halkaSn, halkaAd, bomba, bombaOk, bombaMt; int bombaM = -1; bool bombaYakin; float cx, cy, acilma, hitBit = -1, vurBit = -1, oran; string islemAd; int sonGap = -1; bool kirmizi; static readonly string[] Onda = new string[200];
         public override Dugum Ciz()
         {
             cx = H.Y.En / 2; cy = H.Y.Boy / 2; sonGap = -1; Dugum C(float x, float y, float w, float h) => Kutu(x, y, w, h).Kose(.5f).Zemin("#fff").Golge("0 0 1px rgba(0,0,0,.95)"); xh = new Dugum().Dolu(); for (int i = 0; i < 4; i++) xh.Ekle(cizgi[i] = i < 2 ? C(cx - .75f, cy, 1.5f, 10) : C(cx, cy - .75f, 10, 1.5f)); kirmizi = false;
             isilti = 0; hit = Kutu(cx - 20, cy - 20, 40, 40).Don(45).Solar(0).Ekle(hitA = new Dugum().Mutlak(5, float.NaN, float.NaN, 19).En(2).Boy(30).Zemin("#fff"), hitB = new Dugum().Mutlak(19, float.NaN, float.NaN, 5).En(30).Boy(2).Zemin("#fff")); vur = Dugum.Yaz("", 13, Tip.C6, "#fff").Tek().Lh(1).YGolge("0 1px 2px #000,0 0 3px #000").Mutlak(cy + 10, float.NaN, float.NaN, cx + 24).En(60).Solar(0);
             var y = Yuzey(xh, hit, vur); for (int i = 0; i < 4; i++) y.Ekle(ayak[i] = Kutu(cx - 15, cy - 15, 30, 30).Solar(0).Ekle(new Dugum().Mutlak(0, 0, 0, 0).Cizim(AyakCiz)));
+            bombaM = -1; bombaYakin = false; y.Ekle(bomba = Kutu(cx - 30, cy - 30, 60, 60).Solar(0).Ekle(bombaOk = new Dugum().Mutlak(0, 0, 0, 0).Cizim(BombaOkCiz), new Dugum().Mutlak(13, float.NaN, float.NaN, 13).Kare(34).Kose(17).Zemin("rgba(30,8,6,.78)").Kenar(1.5f, "#ff4a30"), Dugum.Sim("bomba", 20).Mutlak(14.5f, float.NaN, float.NaN, 20), bombaMt = Dugum.Yaz("", 11, Tip.C7, "#fff").Tek().YOrta().Lh(1).YGolge("0 1px 2px #000,0 0 3px #000").Mutlak(35, 0, float.NaN, 0)));
             string ad = D.islem.Acik ? D.islem.yazi : ""; islemAd = ad; oran = -1; halka = new Dugum { sonuk = !D.islem.Acik }.Mutlak(H.Y.Boy * .56f, float.NaN, float.NaN, cx - 150).En(300).Boy(76).Ekle(halkaYay = new Dugum().Mutlak(0, float.NaN, float.NaN, 121).Kare(58).Cizim(HalkaCiz), halkaSn = Dugum.Yaz("", 16, Tip.B5, "#fff").Tek().YOrta().Lh(1).YGolge("0 1px 3px #000").Mutlak(21, 0, float.NaN, 0), halkaAd = Dugum.Yaz(ad.Length > 0 ? ad + " · vazgeçmek için tekrar bas" : "", 11, Tip.B5, "#fff").Tek().YOrta().Lh(1.2f).YGolge("0 1px 3px #000").Mutlak(61, 0, float.NaN, 0)); return y.Ekle(halka);
         }
         static readonly Kalem K = new Kalem(); static void AyakCiz(Dugum d, SekilAgi A, float px) { K.Bas(A, 0, 0, 1, px); Renk g = "rgba(0,0,0,.5)", c = Renk.Beyaz; for (int i = 0; i < 2; i++) { float e = i == 0 ? 2.4f : 0; var r = i == 0 ? g : c; K.Cizgi(10, 8.6f, 10, 13.4f, 7.2f + e, r, true); K.Daire(10, 20.5f, 2.9f + e / 2, r); K.Cizgi(20, 5.6f, 20, 10.4f, 7.2f + e, r, true); K.Daire(20, 17.5f, 2.9f + e / 2, r); } }
+        static readonly float[] BombaUc = { 0, -28.5f, 9, -19.5f, -9, -19.5f }; static void BombaOkCiz(Dugum d, SekilAgi A, float px) { K.Bas(A, 30, 30, 1, px); K.Cokgen(BombaUc, "#ff3b2a", 0, -22); }
+        /// <summary>Yakındaki canlı el bombası: yönü gösteren ok, simge ve uzaklık; son saniyede hızlı yanıp söner.</summary>
+        void BombaUyar()
+        {
+            if (!(D.sag && !H.Izle && !H.MacBitti && !H.Ucus && !H.Duzenleniyor && H.Tehlike != null && H.Tehlike(out var yer, out float kalan))) { bomba.SolmaKoy(0); return; }
+            float x = yer.x - D.konum.x, z = yer.z - D.konum.z, u = Mathf.Sqrt(x * x + z * z), a = (Mathf.Atan2(x, z) * Mathf.Rad2Deg - H.KameraYon) * Mathf.Deg2Rad; bomba.x = cx - 30 + Mathf.Sin(a) * 112; bomba.y = cy - 30 - Mathf.Cos(a) * 112; bomba.solma = Mathf.Repeat(H.Zaman * (kalan < 1 ? 8 : 3), 1) < .62f ? 1 : kalan < 1 ? .3f : .72f; bomba.Tasi();
+            bombaOk.donme = a * Mathf.Rad2Deg; bombaOk.Tasi(); int m = Mathf.RoundToInt(u); if (m != bombaM) { bombaM = m; bombaMt.YaziKoy(Sayilar.Metre(m)); } bool yk = u <= 8; if (yk != bombaYakin) { bombaYakin = yk; bombaMt.RenkKoy(yk ? "#ff8a78" : "#fff"); }
+        }
         void HalkaCiz(Dugum d, SekilAgi A, float px) { K.Bas(A, 29, 29, 58 / 64f, px); K.Daire(0, 0, 27, "rgba(8,12,18,.42)"); K.Cember(0, 0, 27, 4, "rgba(255,255,255,.22)"); if (oran > 0) K.Yay(0, 0, 27, -Mathf.PI / 2, -Mathf.PI / 2 + 6.2831853f * Mathf.Min(1, oran), 4, "#ffc94d"); }
 
         /// <summary>Her atışta nişangâh açılır (game.js xhAc); kick silahın tepme değeridir.</summary>
@@ -58,7 +67,7 @@ namespace SonCephe.Web.Arayuz
                 if (g != sonGap) { sonGap = g; cizgi[0].YerKoy(cx - .75f, cy - g - 10); cizgi[1].YerKoy(cx - .75f, cy + g); cizgi[2].YerKoy(cx - g - 10, cy - .75f); cizgi[3].YerKoy(cx + g, cy - .75f); } if (D.dusmanUstunde != kirmizi) { kirmizi = D.dusmanUstunde; var z = new[] { new Katman { duz = kirmizi ? "#ff4a3a" : "#fff" } }; foreach (var c in cizgi) { c.zemin = z; c.Tazele(); } }
             }
             int n = 0; if (D.sag && !H.Izle && !H.MacBitti) { float yaw = WebKoordinat.WebYon(D.yon) + Mathf.PI, sy = Mathf.Sin(yaw), cyw = Mathf.Cos(yaw); foreach (var q in H.HD.izler) { if (n > 3) break; if (q.tur != MacHaritaDurumu.IzTuru.Adim) continue; float o = (H.Zaman - q.t) / .9f; if (o < 0 || o >= 1) continue; float X = Mathf.Cos(q.aci), Z = Mathf.Sin(q.aci), a = Mathf.Atan2(X * cyw - Z * sy, -X * sy - Z * cyw); var e = ayak[n++]; e.x = cx - 15 + Mathf.Sin(a) * 84; e.y = cy - 15 - Mathf.Cos(a) * 84; e.donme = a * Mathf.Rad2Deg; e.solma = 1 - o * o; e.cocuk[0].BoyaKoy(q.d < 5 ? "#ff5a3c" : "#ffb43a"); e.Tasi(); } }
-            for (; n < 4; n++) ayak[n].SolmaKoy(0);
+            for (; n < 4; n++) ayak[n].SolmaKoy(0); BombaUyar();
             var i = D.islem; if (i.Acik) { if (i.yazi != islemAd) { Yenile(); return; } halka.Gorun(true); float o = i.gecen / i.sure; if (Mathf.Abs(o - oran) > .004f) { oran = o; halkaYay.CizimYenile(); } int k = Mathf.Clamp(Mathf.RoundToInt(Mathf.Max(0, i.sure - i.gecen) * 10), 0, 199); halkaSn.YaziKoy(Onda[k] ?? (Onda[k] = k / 10 + "." + k % 10)); } else halka.Gorun(false);
         }
     }
