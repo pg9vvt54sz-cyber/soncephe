@@ -24,6 +24,6 @@ namespace SonCephe.Web.Arayuz.Sahneler
         /// <summary>Silahın ele alınmış kaldığı klipler; ötekilerde sırta gider (iki el gerekir).</summary>
         public static bool SilahElde(string ad) => ad == Bekle || ad == "Reload_Rifle" || ad == "Fire_Rifle";
         /// <summary>Şahsa özel durumlar: yalnız bu kostümde oynar.</summary>
-        public static bool Uygun(int no, string kostum) => no == Firavun ? kostum == "firavun" : no != Mumya || kostum != null && kostum.StartsWith("mumya", System.StringComparison.Ordinal);
+        public static bool Uygun(int no) => no != Firavun && no != Mumya;   // kıyafetleri oyundan kaldırıldı; sıra numaraları sunucuyla ortaktır
     }
 }

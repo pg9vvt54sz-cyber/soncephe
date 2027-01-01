@@ -2,7 +2,7 @@
 // SC_WEB=<içinde yeni mj/Kumru.glb, lod.bin ve img/kostum/sivil_Kumru.bin olan web kopyası> SC_HEDEF=<çıktı> node is_kumru.mjs [iş süzgeci]     (ayrıntı: kumru/BENIOKU.md)
 import { oyunAc } from './tarayici.mjs';
 import { bagla, yaz, png, sayac } from './yaz.mjs';
-const TEN = process.env.KUMRU_TEN || '.66, .74, .76', K = 'Kumru', isler = [['karakter', K], ...['firavun', 'kuzgun', 'mumya_mavi', 'mumya_sari', 'mumya_beyaz', 'kopekbaligi', 'kralice', 'buzperisi'].map(i => ['kostum', i, K]), ['sivil', K], ['uniforma', K], ['askilar', K, false]].filter(i => !process.argv[2] || new RegExp(process.argv[2]).test(i.join('|')));
+const TEN = process.env.KUMRU_TEN || '.66, .74, .76', K = 'Kumru', isler = [['karakter', K], ...['firavun', 'kuzgun', 'kopekbaligi', 'kralice', 'buzperisi'].map(i => ['kostum', i, K]), ['sivil', K], ['uniforma', K], ['askilar', K, false]].filter(i => !process.argv[2] || new RegExp(process.argv[2]).test(i.join('|')));
 const deg = (s, a, b) => { if (!s.includes(a)) throw Error('kaynakta yok: ' + a); return s.replace(a, b); }, degistir = {
   'sivil61.js': s => deg(s, "Kumru: { tur: 'k', ten: [.72, .92, 1.2]", "Kumru: { tur: 'k', ten: [" + TEN + "]"), // kol, bacak ve boyun teni yeni yüze uyar
   // uzun saç (_sac = 1) baş ve el ayrılırken bütünüyle kalır, çene (_sac = .3) yaka sanılıp kesilmez; başörtüsü olmadığı için eski üniformanın yakası Ahu'daki gibi kesilir

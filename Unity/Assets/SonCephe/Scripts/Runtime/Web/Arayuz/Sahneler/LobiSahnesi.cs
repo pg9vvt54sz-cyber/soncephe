@@ -126,10 +126,9 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public void Tazele() { _yenile = true; }
         public void Dondur(float dx) { if (dx == 0f || Giriste(_ben)) return; _rot += dx * .012f; _bos = 0f; }
         public void Jest(string gid, int hareket) { LobiKisi k = null; if (_o != null && gid == _o.Ben) k = _ben; else if (_es.TryGetValue(gid ?? "", out var e)) k = e.k; if (k != null) JestYap(k, hareket); }
-        void JestYap(LobiKisi k, int no) { if (Giriste(k) || !LobiKlipleri.Jest(no, out var ad, out float sure)) return; if (LobiKlipleri.Uygun(no, Kostum(k))) _ = k.Oyna(ad, sure); }
-        static string Kostum(LobiKisi k) => k.G.Eq != null ? k.G.Eq[KarakterEq.Kostum] : "";
-        /// <summary>Karaktere dokunma: o an hareket yoksa rastgele biri; Firavun ve Mumya kendi selamını verir.</summary>
-        public void Dokun() { if (_bolum != null || _ben.Hareket != null || Giriste(_ben)) return; string ks = Kostum(_ben); if (LobiKlipleri.Uygun(LobiKlipleri.Firavun, ks)) JestYap(_ben, LobiKlipleri.Firavun); else if (LobiKlipleri.Uygun(LobiKlipleri.Mumya, ks)) JestYap(_ben, LobiKlipleri.Mumya); else { var d = LobiKlipleri.Dokunus[_r.Next(LobiKlipleri.Dokunus.Length)]; _ = _ben.Oyna(d.ad, d.sure); } }
+        void JestYap(LobiKisi k, int no) { if (Giriste(k) || !LobiKlipleri.Jest(no, out var ad, out float sure)) return; if (LobiKlipleri.Uygun(no)) _ = k.Oyna(ad, sure); }
+        /// <summary>Karaktere dokunma: o an hareket yoksa rastgele biri.</summary>
+        public void Dokun() { if (_bolum != null || _ben.Hareket != null || Giriste(_ben)) return; var d = LobiKlipleri.Dokunus[_r.Next(LobiKlipleri.Dokunus.Length)]; _ = _ben.Oyna(d.ad, d.sure); }
 
         // ---------------------------------------------------------------- Fatih girişi
         void KendiGirisim() { var a = Is; if (a == null || !_ben.Hazir || a.Profil.Kademe != 100) return; var u = _y.Ust; if (_fk.Kendim(100, u is LobiEkrani && _bolum == null && _y.Yigin[_y.Yigin.Count - 1] is LobiEkrani)) { _rot = 0f; FatihBasla(_ben, true, a.Profil.Ad); } }

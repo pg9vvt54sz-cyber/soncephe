@@ -19,13 +19,16 @@ namespace SonCephe.Web.Arayuz
         public static string Foto(string prof) { string a = Img(prof); return a.Length > 0 ? a : VarsayilanFoto; }
 
         // ---------------------------------------------------------------- rütbe rozeti
-        static readonly string[] GrupRenk = { "#d08a55", "#d3dbe6", "#ffc84a", "#5fa8ff", "#58d6ff", "#ffb53a", "#ff7a3d", "#b46bff", "#ff4050", "#ffd76a" };
+        static readonly string[] GrupRenk = { "#d98a4e", "#d3dbe6", "#ffc84a", "#6fd8ff", "#3fd878", "#b877ff", "#ff5a3c", "#4f9dff", "#ffb02e", "#ff4a4a" };
+        static readonly string[] KurdeleRenk = { "#7c4a26", "#59636f", "#8a6410", "#17748f", "#157040", "#6a35a3", "#9d2f1b", "#285a9e", "#94600c", "#8d1a24" };
+        /// <summary>Rozetin altındaki ad kurdelesinin rengi.</summary>
+        public static string RutbeKurdele(int k) => KurdeleRenk[Kademe.Grup(k)];
         public static string RutbeRengi(int k) => GrupRenk[Kademe.Grup(k)];
         /// <summary>Küçük rozet; 34 px ve üstünde altında kademe sayısı yazar.</summary>
         public static Dugum Rozet(int k, float b, bool yazili = true)
         {
             int g = Kademe.Grup(k); string n = Kademe.AltNo(k);
-            var d = new Dugum().Kare(b).Kucul(0).Ekle(Dugum.Res("Arayuz/Rutbe/" + (b > 44 ? "rozetb" : "rozet"), Sigdir.Doldur).Kesit(g % 5 * .2f, g / 5 * .5f, .2f, .5f).Dolu());
+            var d = new Dugum().Kare(b).Kucul(0).Ekle(Dugum.Res("Arayuz/Rutbe/" + (b > 110 ? "rozet4" : b > 44 ? "rozetb" : "rozet"), Sigdir.Doldur).Kesit(g % 5 * .2f, g / 5 * .5f, .2f, .5f).Dolu());
             if (yazili && b >= 34 && n.Length > 0) { bool y = n[0] == '★'; float f = Math.Max(9, b * .17f); d.Ekle(Dugum.Satir(y ? Dugum.Sim("yildiz", f * .95f, "#fff3cf") : null, Dugum.Yaz(y ? n.Substring(1) : n, f, Tip.O7, "#fff3cf").Lh(1.35f).Tek()).Ortala().Bosluk(1).Ic(0, f * .4f).EnAz(b * .34f).Zemin("linear-gradient(#2b323b,#11151a)").Kenar(1, "rgba(255,220,140,.6)").Kose(3).Yer(default, default, -b * .04f, new Olcu(0, 50)).Otele(-50, 0)); }
             return d;
         }

@@ -12,7 +12,6 @@ namespace SonCephe.Web.Arayuz
     public sealed class SosyalEkrani : OyunEkrani
     {
         static readonly string[] Hizli = { "Takım olalım mı?", "Hazırım", "Bekle, geliyorum", "Maça giriyoruz", "İyi oyundu" }, Yuzler = { "👍", "😂", "🔥", "❤️", "😎", "🎯", "💪", "🙏" };
-        static readonly string[] GrupRenk = { "#7c4a26", "#59636f", "#8a6410", "#285a9e", "#17748f", "#94600c", "#9d431b", "#6a35a3", "#8d2230", "#8d2230" };
         const string Soluk = "#a5a5a0";
         string tab = "ark", mod, kanal = "global", yazi = "", aranan = "", araMesaj = "", acikKisi; bool msj, menu, ara, emo, ariyor; long acikIleti = -1; OyuncuOzet bulunan; double sonListe; string dipKanal;
         readonly List<LobiKisi> gelen = new List<LobiKisi>(); readonly List<SohbetIletisi> gun = new List<SohbetIletisi>();
@@ -138,7 +137,7 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Rozet ve ucu çatallı şerit.</summary>
         Dugum Rutbe(int k)
         {
-            int g = Kademe.Grup(k); string ad = Kademe.Ad(k), z = g == 9 ? "linear-gradient(#b8231b,#7d100c)" : $"linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.28)),{GrupRenk[g]}"; float f = ad.Length > 10 ? 33 : ad.Length > 7 ? 38 : 46;
+            int g = Kademe.Grup(k); string ad = Kademe.GrupAdi[g], z = g == 9 ? "linear-gradient(#b8231b,#7d100c)" : $"linear-gradient(rgba(255,255,255,.1),rgba(0,0,0,.28)),{Oge.RutbeKurdele(k)}"; float f = Math.Min(46, 350f / ad.Length);
             return new Dugum().En(268 * v).Boy(112 * v).Kucul(0).Ekle(Dugum.Satir(Dugum.Yaz(ad, f * v, Tip.C7, "#fff").Italik().Lh(1).Tek().YGolge("0 1px 2px rgba(0,0,0,.7)")).Ortala().Ic(0, 22 * v, 0, 46 * v).Boy(66 * v).Mutlak(24 * v, 0, float.NaN, 54 * v).Zemin(z).Cokgen((w, h) => new[] { 0, 0, w, 0, w - h * .33f, h / 2, w, h, 0, h }), Oge.Rozet(k, 112 * v, false).Mutlak(0, float.NaN, float.NaN, 0));
         }
 

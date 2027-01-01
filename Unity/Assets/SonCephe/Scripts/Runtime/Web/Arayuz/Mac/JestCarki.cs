@@ -8,11 +8,11 @@ namespace SonCephe.Web.Arayuz
     public sealed class JestCarki : HudEkrani
     {
         struct Jest { public string id, ad, simge, kosul; }
-        static readonly Jest[] Hepsi = { J("Asker_Selami", "Asker selamı", "selam"), J("El_Salla", "El salla", "el_salla"), J("Zafer", "Zafer", "zafer"), J("Emote_Yes", "Onayla", "onayla"), J("Emote_Dance", "Dans", "dans"), J("Dans_Tavuk", "Tavuk dansı", "tavuk"), J("Dans_Salsa", "Salsa", "salsa"), J("Perende", "Perende", "perende"), J("Firavun_Selami", "Firavun Selamı", "firavun", "firavun"), J("Silah_Incele", "Silahı incele", "silah_incele"), J("Kask", "Kask tak / çıkar", "kask_tak"), J("Mumya_Selami", "Mumya", "mumya", "mumya"), J("Dans_Kelebek", "Kelebek Dansı", "kelebek", "rp") };
+        static readonly Jest[] Hepsi = { J("Asker_Selami", "Asker selamı", "selam"), J("El_Salla", "El salla", "el_salla"), J("Zafer", "Zafer", "zafer"), J("Emote_Yes", "Onayla", "onayla"), J("Emote_Dance", "Dans", "dans"), J("Dans_Tavuk", "Tavuk dansı", "tavuk"), J("Dans_Salsa", "Salsa", "salsa"), J("Perende", "Perende", "perende"), J("Silah_Incele", "Silahı incele", "silah_incele"), J("Kask", "Kask tak / çıkar", "kask_tak"), J("Dans_Kelebek", "Kelebek Dansı", "kelebek", "rp") };
         static Jest J(string id, string ad, string simge, string kosul = null) => new Jest { id = id, ad = ad, simge = "jest_" + simge, kosul = kosul };
         public override int Kat => -3; readonly List<int> em = new List<int>();
-        // kıyafete özel hareket yalnız o kıyafet giyiliyken (web uygun: eq.kostum), kelebek dansı RP ödülüyle açılır
-        bool Uygun(Jest j) { if (j.kosul == null) return true; var a = H.Istemci; if (j.kosul == "rp") return a != null && a.Profil.HakVar("j." + j.id); string k = a != null && a.Profil.Kusam.TryGetValue("kostum", out var o) ? o as string : null; return k != null && (j.kosul == "mumya" ? k.StartsWith("mumya", StringComparison.Ordinal) : k == j.kosul); }
+        // kelebek dansı RP ödülüyle açılır
+        bool Uygun(Jest j) => j.kosul == null || H.Istemci != null && H.Istemci.Profil.HakVar("j." + j.id);
         public override Dugum Ciz()
         {
             em.Clear(); if (H.Istemci != null && H.M != null) for (int i = 0; i < EsyaResim.EmojiSayisi; i++) if (H.Istemci.Profil.HakVar("m." + EsyaResim.EmojiKodu(i))) em.Add(i); var L = new List<Jest>(); foreach (var j in Hepsi) if (Uygun(j)) L.Add(j); float b = Mathf.Min(300, H.Y.Boy * .86f);

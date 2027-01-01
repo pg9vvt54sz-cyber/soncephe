@@ -17,7 +17,7 @@ namespace SonCephe.Web.Arayuz
             var zemin = new Dugum().Mutlak(7, 0, 7, 0).Zemin("linear-gradient(90deg,rgba(59,31,0,0),#3b1f00 6%,#a35c06 26%,#e9a21c 52%,#a35c06 78%,#3b1f00 94%,rgba(59,31,0,0))").KenarU(2, alt).KenarA(2, alt);
             var parla = new Dugum().Mutlak(7, float.NaN, 7, 0).En(90).Zemin("linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%)").Canlandir(Canli.SoldanGel, 1.5f, .5f);
             return new Dugum().Dolu().Ekle(Dugum.Satir(Dugum.Satir(zemin, parla, Dugum.Satir(Oge.Rozet(100, r * .82f, false)).Ortala().Kare(r).Kucul(0).Canlandir(Canli.Buyu, .7f, .25f),
-                Dugum.Sutun(Dugum.Yaz(ad, b, Tip.O7, "#fff").Lh(1.08f).Tek().YGolge("0 2px 0 #5a2c00,0 0 12px rgba(255,220,120,.8)").EnCok(Y.En * .62f - r - 104), Dugum.Satir(Dugum.Yaz("FATİH", k, Tip.C7, "#fff6c9").Lh(1.35f).Tek().YGolge("0 1px 2px #4a2200"), Dugum.Yaz("LOBİYE GİRDİ", k, Tip.C7, "#3a1c00").Lh(1.35f).Tek()).Bosluk(5)).Lh(1)).Diz(Hiza.Orta).Bosluk(10).Boy(h).EnAz(buyuk ? 360 * u : 300).Ic(0, 54, 0, 40)).Dagit(Dagit.Orta).Mutlak(System.Math.Max(Y.Boy * .15f, 54), 0, float.NaN, 0));
+                Dugum.Sutun(Dugum.Yaz(ad, b, Tip.O7, "#fff").Lh(1.08f).Tek().YGolge("0 2px 0 #5a2c00,0 0 12px rgba(255,220,120,.8)").EnCok(Y.En * .62f - r - 104), Dugum.Satir(Dugum.Yaz("GEÇİLMEZ", k, Tip.C7, "#fff6c9").Lh(1.35f).Tek().YGolge("0 1px 2px #4a2200"), Dugum.Yaz("LOBİYE GİRDİ", k, Tip.C7, "#3a1c00").Lh(1.35f).Tek()).Bosluk(5)).Lh(1)).Diz(Hiza.Orta).Bosluk(10).Boy(h).EnAz(buyuk ? 360 * u : 300).Ic(0, 54, 0, 40)).Dagit(Dagit.Orta).Mutlak(System.Math.Max(Y.Boy * .15f, 54), 0, float.NaN, 0));
         }
         public override void Kare(double sn)
         {

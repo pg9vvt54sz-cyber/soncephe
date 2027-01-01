@@ -5,19 +5,19 @@ namespace SonCephe.Web.Ag
 {
     /// <summary>
     /// Rütbe tabloları (web/kademe.js, sunucu/kademe.js ile aynı). Yalnız gösterim içindir: puanı ve rütbeyi sunucu belirler.
-    /// Numara: 0-29 Bronz…Taç (I…V), 30-34 As, 35-39 As Ustası, 40-89 As Hâkimi (yıldız), 100 Fatih.
+    /// Numara: 0-29 Tunç Çapa…Gece Avcısı (I…V), 30-34 Kızıl Anka, 35-39 Fırtına Tacı, 40-89 Boğazın Hâkimi (yıldız), 100 Geçilmez. Kodlar ve puanlar sunucudakiyle aynıdır, yalnız görünen adlar yenidir.
     /// </summary>
     public static class Kademe
     {
         public const int Fatih = 100;
-        public static readonly string[] GrupAdi = { "Bronz", "Gümüş", "Altın", "Platin", "Elmas", "Taç", "As", "As Ustası", "As Hâkimi", "Fatih" };
+        public static readonly string[] GrupAdi = { "Tunç Çapa", "Gümüş Pençe", "Altın Kanat", "Kutup Yıldızı", "Zümrüt Hisar", "Gece Avcısı", "Kızıl Anka", "Fırtına Tacı", "Boğazın Hâkimi", "Geçilmez" };
         /// <summary>Resim ve çerçeve adları (web/kademe.js AD).</summary>
         public static readonly string[] GrupKodu = { "bronz", "gumus", "altin", "platin", "elmas", "tac", "as", "asusta", "ashakim", "fatih" };
-        public static readonly uint[] GrupRengi = { 0xd08a55, 0xd3dbe6, 0xffc84a, 0x5fa8ff, 0x58d6ff, 0xffb53a, 0xff7a3d, 0xb46bff, 0xff4050, 0xffd76a };
+        public static readonly uint[] GrupRengi = { 0xd98a4e, 0xd3dbe6, 0xffc84a, 0x6fd8ff, 0x3fd878, 0xb877ff, 0xff5a3c, 0x4f9dff, 0xffb02e, 0xff4a4a };
         static readonly int[] Genislik = { 80, 100, 120, 150, 180, 200, 120, 140 };
         static readonly string[] Roma = { "I", "II", "III", "IV", "V" };
         static readonly int[] Esik = new int[41];
-        /// <summary>As Hâkimi'nin başladığı puan.</summary>
+        /// <summary>Boğazın Hâkimi'nin başladığı puan.</summary>
         public static int Hakim => Esik[40];
 
         static Kademe()
@@ -37,7 +37,7 @@ namespace SonCephe.Web.Ag
         public static int Duz(double v) => v == Math.Floor(v) && (v >= 0 && v < 90 || v == Fatih) ? (int)v : 0;
         public static int Grup(int k) => k >= Fatih ? 9 : k >= 40 ? 8 : Math.Max(0, k / 5);
         public static string AltNo(int k) => k >= Fatih ? "" : k >= 40 ? "★" + (k - 39) : k >= 30 ? "★" + (k % 5 + 1) : Roma[Math.Max(0, k) % 5];
-        public static string Ad(int k) => k >= Fatih ? "Fatih" : GrupAdi[Grup(k)] + " " + AltNo(k);
+        public static string Ad(int k) => k >= Fatih ? GrupAdi[9] : GrupAdi[Grup(k)] + " " + AltNo(k);
         public static int Taban(int k) => k >= Fatih ? Hakim : k >= 40 ? Hakim + (k - 40) * 150 : Esik[Math.Max(0, k)];
 
         /// <summary>Kademe içindeki oran (0-1) ve sonrakine kalan puan.</summary>

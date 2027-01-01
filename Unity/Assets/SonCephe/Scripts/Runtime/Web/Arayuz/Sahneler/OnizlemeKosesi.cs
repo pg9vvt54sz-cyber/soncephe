@@ -45,7 +45,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
                 var tm = await Mal("Malzeme/Onizleme_Ton"); if (_bitti) return; if (tm != null)
                 {
                     _ton = new Material(tm) { hideFlags = HideFlags.DontSave }; _at.Add(_ton);
-                    if (_rozet) { var P = kimlik.Split(':'); int.TryParse(P[1], out int g); _r = await RozetModeli.Kur(_kok, g, P.Length > 2 && P[2] == "giris"); if (_bitti) { if (_r != null) _r.Kapat(); return; } if (_r != null) { _ortam.Studyo(_r.Kup, _r.Isik); ol = true; } }
+                    if (_rozet) { var P = kimlik.Split(':'); int.TryParse(P[1], out int g); _r = await RozetModeli.Kur(_kok, g, P.Length > 2 && P[2] == "giris"); if (_bitti) { if (_r != null) _r.Kapat(); return; } if (_r != null) { _ortam.Studyo(null, default); ol = true; } }
                     else
                     {
                         _n = kimlik.StartsWith("odul:", StringComparison.Ordinal) ? await Odul(kimlik.Substring(5)) : await Kahraman(); if (_bitti) { ModelBirak(); return; } if (_n != null) { ol = true; _y = _n.yaw; _p = _n.p; if (_n.yer) await YerKoy(); await EfektYonetici.Hazirla(); if (_bitti) return; Kelebekler(); }
