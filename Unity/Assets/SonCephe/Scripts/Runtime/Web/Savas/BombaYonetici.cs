@@ -21,6 +21,14 @@ namespace SonCephe.Web.Savas
         public int Sayi => _l.Count;
         /// <summary>Başkasının attığı el bombası yakına düştü mü; her bomba bir kez sayılır (asker sesleri).</summary>
         public bool YeniYakin(Vector3 p, float r) { bool v = false; for (int i = 0; i < _l.Count; i++) { var b = _l[i]; if (b.sis || b.yerel || b.duyuldu || (b.p - p).sqrMagnitude > r * r) continue; b.duyuldu = v = true; } return v; }
+        /// <summary>Uyarının menzili (m). Patlama 8 m'ye kadar yaralar (sunucu); pay, yuvarlanan bombaya ve kaçmaya yeter.</summary>
+        public const float TehlikeUzak = 12f;
+        /// <summary>Menzildeki en yakın canlı el bombası (kendiminki de sayılır, sis sayılmaz): yeri ve patlamasına kalan süre (sn). Salt okunur, bellek ayırmaz; HUD her karede sorabilir.</summary>
+        public bool YakinTehlike(Vector3 goz, out Vector3 yer, out float kalan)
+        {
+            float en = TehlikeUzak * TehlikeUzak; int k = -1; yer = default; kalan = 0f; for (int i = 0; i < _l.Count; i++) { var b = _l[i]; if (b.sis || b.bitti || b.t <= 0f) continue; float u = (b.p - goz).sqrMagnitude; if (u < en) { en = u; k = i; } }
+            if (k < 0) return false; yer = _l[k].p; kalan = _l[k].t; return true;
+        }
         public BombaYonetici(Transform kok) { _kok = kok; }
 
         /// <summary>Yükleme ekranında: çizginin malzemesi ve bomba modelleri.</summary>
