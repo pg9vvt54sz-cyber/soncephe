@@ -43,8 +43,8 @@ namespace SonCephe.Web.Oyun
         // ------------------------------------------------------------ ağ olayları (savaş kolundan sonra çalışır)
         void MacOlaylari(bool bagla)
         {
-            if (bagla) { mac.ArenadaDogdum += ArenadaDogdum; mac.YenidenDogdu += Dogdu; mac.RevirdenKalktim += Kalktim; mac.KisiselUcagaBindim += Kisisel; mac.GeriDonuldu += GeriDonuldu; mac.ArenaDegisti += ArenaDegisti; mac.Kapandi += MacKapandi; mac.SavasBasladi += SavasBasladi; mac.KisilerDegisti += Kisiler; }
-            else { mac.ArenadaDogdum -= ArenadaDogdum; mac.YenidenDogdu -= Dogdu; mac.RevirdenKalktim -= Kalktim; mac.KisiselUcagaBindim -= Kisisel; mac.GeriDonuldu -= GeriDonuldu; mac.ArenaDegisti -= ArenaDegisti; mac.Kapandi -= MacKapandi; mac.SavasBasladi -= SavasBasladi; mac.KisilerDegisti -= Kisiler; }
+            if (bagla) { mac.ArenadaDogdum += ArenadaDogdum; mac.YenidenDogdu += Dogdu; mac.RevirdenKalktim += Kalktim; mac.KisiselUcagaBindim += Kisisel; mac.GeriDonuldu += GeriDonuldu; mac.ArenaDegisti += ArenaDegisti; mac.Kapandi += MacKapandi; mac.SavasBasladi += SavasBasladi; mac.KisilerDegisti += Kisiler; arac.YayaDuzeltildi += Duzeltildi; }
+            else { mac.ArenadaDogdum -= ArenadaDogdum; mac.YenidenDogdu -= Dogdu; mac.RevirdenKalktim -= Kalktim; mac.KisiselUcagaBindim -= Kisisel; mac.GeriDonuldu -= GeriDonuldu; mac.ArenaDegisti -= ArenaDegisti; mac.Kapandi -= MacKapandi; mac.SavasBasladi -= SavasBasladi; mac.KisilerDegisti -= Kisiler; if (arac != null) arac.YayaDuzeltildi -= Duzeltildi; }
         }
         void Kisiler(IReadOnlyList<MacKisi> l) => GiyimTazele(); void SavasBasladi(SavasBilgisi b) => GiyimTazele();
         // Çanakkale'de taraf ve rol savaş başlarken belli olur
@@ -55,6 +55,9 @@ namespace SonCephe.Web.Oyun
         /// <summary>Aynı maça yeniden bağlanıldı: yer sunucunun bildirdiğidir; araç ve çanta kendi kollarında yerleşir.</summary>
         void GeriDonuldu(MacBaslangic b) { var d = b.Donus; if (d == null || Seyirci) return; if (d.Sag && d.Yer == MacYeri.Yer && d.Arac < 0 && Vector3.Distance(oyuncu.Yer, d.Konum) > 12f) YereKoy(d.Konum, d.Yon); if (d.Sag && durum.izliyor) Canlandi(); else if (!d.Sag && _olumT < 0f) _olumT = Time.time + .2f; }
         void MacKapandi(MacKapanisi n) { if (n == MacKapanisi.IzlemeKoptu && durum != null) durum.DuyuruYaz("Bağlantı koptu, izleme kapandı", 2f); }
+
+        /// <summary>Yayayken sunucu yerimi kabul etmedi (web/mac.js duz): kabul ettiği son yere konurum. Yapılmazsa sunucu beni orada sanmayı sürdürür: mermim, topladığım eşya ve ötekilerin gördüğü yer ona göredir. Bakış ve kamera değişmez.</summary>
+        void Duzeltildi(Vector3 p) { if (!Hazir || Seyirci || mac == null || mac.Faz == "bekle" || !savas.oyuncuSavas.sag || ucak != null && ucak.Faz == UcusFazi.Ucak) return; oyuncu.hareket.YerDuzelt(p); }
 
         void YereKoy(Vector3 p, float yon) { var y = Yerde(p); if ((y - p).sqrMagnitude > 1e-4f || (oyuncu.Yer - y).sqrMagnitude > .25f) oyuncu.hareket.Isinlan(y, yon); }
         void Canlandi() { _olumT = -1f; if (durum.izliyor) IzlemeBitir(); GovdeGizle(false); oyuncu.hareket.kilitli = ucak != null && ucak.Faz == UcusFazi.Ucak; if (oyuncu.hareket.animator != null) oyuncu.hareket.animator.Sifirla(); savas.ceset.Sil(oyuncu.hareket.animator != null ? oyuncu.hareket.animator.transform : null); if (oyuncu.kamera != null) oyuncu.kamera.Sifirla(); }

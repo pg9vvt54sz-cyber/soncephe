@@ -33,7 +33,9 @@ namespace SonCephe.Web.Arayuz
         public void AdamEkle(int no, Vector3 yer, float zaman, bool atis) { Adam a = null; for (int i = 0; i < adamlar.Count; i++) if (adamlar[i].no == no) a = adamlar[i]; if (a == null) adamlar.Add(a = new Adam { no = no }); a.yer = yer; if (atis) { if (zaman - a.sira > .45f) a.sira = zaman; a.atis = zaman; } else a.gor = zaman; }
         public static float AdamSolma(Adam a, float zaman) => Mathf.Clamp01(Mathf.Max(AtisSure - (zaman - a.atis), GorSure - (zaman - a.gor)) / AdamSonuk);
         public sealed class Sandik { public string id; public Vector3 yer; public float t; public bool yerde, bos; }
-        public static readonly float[] Omur = { 1.6f, .9f, 1.1f }, Menzil = { 210, 10, 120 }; // gosterge.js OMUR, MES
+        public static readonly float[] Omur = { 1.6f, .9f, 1.1f }, Menzil = { 210, 25, 120 }; // gosterge.js OMUR, MES; adım PUBG Mobile'daki gibi 25 m (web 10)
+        /// <summary>Nişangâhın çevresindeki ayak izleri ve büyük haritadaki ayak yalnız bu kadar yakında.</summary>
+        public const float AdimYakin = 10;
         public const float DusmanSure = 8, DusmanSonuk = 1.4f; const int EnCok = 3; // dusman.js
 
         public readonly Iz[] izler = new Iz[24]; public readonly List<Dusman> dusmanlar = new List<Dusman>(); public readonly List<Sandik> sandiklar = new List<Sandik>();
@@ -198,7 +200,7 @@ namespace SonCephe.Web.Arayuz
         }
         void Takimlar(MacHud H, OyunDurumu D, MacHaritaDurumu hd, float zaman, float bx, float bz)
         {
-            if (!mm) foreach (var q in hd.izler) { float y = zaman - q.t; if (q.tur == MacHaritaDurumu.IzTuru.Adim && y < .9f) { P(bx + Mathf.Cos(q.aci) * q.d, bz + Mathf.Sin(q.aci) * q.d, out float X, out float Z); K.Yer(X, Z); AyakIzi(K, "#ffb43a"); K.Yer(0, 0); } }
+            if (!mm) foreach (var q in hd.izler) { float y = zaman - q.t; if (q.tur == MacHaritaDurumu.IzTuru.Adim && y < .9f && q.d <= MacHaritaDurumu.AdimYakin) { P(bx + Mathf.Cos(q.aci) * q.d, bz + Mathf.Sin(q.aci) * q.d, out float X, out float Z); K.Yer(X, Z); AyakIzi(K, "#ffb43a"); K.Yer(0, 0); } }
             var is_ = H.Isaretim; int bn = H.GorulenNo; float bB = mm ? 25 : 11; bool kendi = is_.HasValue && D.sag && Mathf.Abs(bz) < 1000; float mX = 0, mZ = 0, X0 = 0, Z0 = 0;
             if (kendi) { P(bx, bz, out X0, out Z0); IsaretYeri(is_.Value, out mX, out mZ); K.Cizgi(X0, Z0, mX, mZ, mm ? 11 : 5.4f, "rgba(8,11,14,.8)", true); K.Cizgi(X0, Z0, mX, mZ, mm ? 5.5f : 2.6f, TakimRengi(bn), true); }
             var U = H.M != null ? H.M.Uyeler : null; if (U != null) for (int i = 0; i < U.Count; i++) { var u = U[i]; if (u.No == H.GorulenKisi || !u.Sag || !H.KisiYeri(u.No, out var yer, out float yon)) continue; if (yer.z > 5000 != bz > 5000) continue; P(-yer.x, yer.z, out float X, out float Z); Kenar(ref X, ref Z); Numara(X, Z, u.TakimNo, u.Yarali, bB, yon); }

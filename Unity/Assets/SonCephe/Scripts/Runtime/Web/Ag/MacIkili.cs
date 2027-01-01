@@ -28,15 +28,17 @@ namespace SonCephe.Web.Ag
                 if (a == null) continue;
                 double x = MacPaket.S20(b, q + 1, b[q + 9] & 15), z = MacPaket.S20(b, q + 3, b[q + 9] >> 4), r = MacPaket.Aci(b, q + 5);
                 a.Hiz = MacPaket.S8(b, q + 7) / 4f;
-                a.Surucu = b[q + 8] == 255 ? -1 : b[q + 8];
+                SurucuYaz(a, b[q + 8]);
                 a.SonPaket = simdi;
                 a.Konum = MacCevir.Yer(x, a.Konum.y, z);
                 a.Yon = MacCevir.Aci(r);
-                a.Ara.Ekle(t, x, 0, z, r, simdi);
+                a.YerKaydi(t, x, 0, z, r, simdi);
             }
             if (q + 1 < uz && b[q] == 0x51) HavaOku(b, q + 1, uz, t, simdi);
             GoruntuGeldi?.Invoke();
         }
+
+        static void SurucuYaz(MacAraci a, int no) { if (no == 255) no = -1; if (a.Surucu == no) return; a.Surucu = no; a.SurucuDegisti(); }
 
         void KisiOku(byte[] b, int q, double t, double simdi)
         {
@@ -46,7 +48,7 @@ namespace SonCephe.Web.Ag
             if (d == null) { anlik[i] = d = new AgKisi { No = i }; gorunen.Add(d); }
             int f = b[q + 2], f3 = b[q + 3], h = b[q + 22], s20 = b[q + 20], k21 = b[q + 21];
             int once = d.YerVar ? (int)d.Yer : -1;
-            double zaman = t - b[q + 1] * 4;
+            double yas = b[q + 1] * 4, zaman = t - yas; bool oncekiSag = d.Sag;
             d.Sag = (f & 1) != 0; d.Yarali = (f & 2) != 0; d.Lamba = (f & 4) != 0; d.Nisan = (f & 8) != 0; d.Parasut = (f & 16) != 0; d.GeceGorusu = (f & 32) != 0; d.Kaldirildi = (f & 64) != 0; d.Susturucu = (f & 128) != 0;
             d.SilahSirtta = (s20 & 1) != 0; d.Durbun = s20 >> 1 & 15; d.BicakElde = (s20 & 32) != 0; d.YumrukModu = (s20 & 64) != 0; d.BombaElde = (s20 & 128) != 0;
             d.Yer = (MacYeri)(f3 & 3); d.Durus = f3 >> 2;
@@ -63,8 +65,10 @@ namespace SonCephe.Web.Ag
             d.Egilme = e == 1 ? 1 : e == 2 ? -1 : 0;
             d.SonPaket = simdi;
             if (once == 0 && d.Yer != MacYeri.Bekleme) { d.Ara.Sifirla(); d.YerVar = false; } // uçağa binince yol sıfırdan başlar
+            if (!oncekiSag && d.Sag && d.YerVar) { d.Ara.Sifirla(); d.YerVar = false; } // yeniden doğdu: eski yerinden kayarak gelmesin
             if (d.Sag || !d.YerVar) d.Ara.Ekle(zaman, x, y, z, r, simdi);
             d.YerVar = true;
+            if (d.Sag && d.Arac >= 0 && d.Koltuk == 0) { var a = Arac(d.Arac); if (a != null && a.Surucu == i) a.SurucuKaydi(t, yas, x, z, r - Math.PI, simdi); }
         }
 
         void HavaOku(byte[] b, int q, int uz, double t, double simdi)
@@ -87,10 +91,10 @@ namespace SonCephe.Web.Ag
                         a.Egim = MacCevir.Egim(MacPaket.S8(b, q + 16) / 80.0);
                         a.Yatis = MacCevir.Aci(MacPaket.S8(b, q + 17) / 80.0);
                         a.Hiz = MacPaket.S16(b, q + 18) / 50f;
-                        a.Surucu = b[q + 20] == 255 ? -1 : b[q + 20];
+                        SurucuYaz(a, b[q + 20]);
                         a.Rotor = b[q + 21] / 255f;
                         a.SonPaket = simdi;
-                        a.Ara.Ekle(t, x, y, z, r, simdi);
+                        a.YerKaydi(t, x, y, z, r, simdi);
                     }
                     q += 22;
                 }

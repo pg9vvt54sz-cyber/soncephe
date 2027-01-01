@@ -64,7 +64,7 @@ namespace SonCephe.Web.Arayuz
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
             if (id == "bChute") return !Arena && !Ucakta && Ucus && D.atlayis.acilabilir;
             if (id == "joy") return !Ucakta && (!Aracta || Sofor && (Hava || Surus != null && Surus.Bicim == Web.Surus.SurusBicimi.Cubuk)) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
-            if (id == "aGor") return Aracta && AracGorunumuVar; if (id == "bGoz") return !Havanda && !Aracta; if (id == "bElD") return !Aracta && !Havanda; if (id == "bAct") return EylemVar(true) != null; if (id == "bUse") return !Aracta && !Havanda && EylemVar(false) != null; if (id == "pick") return !Aracta && !Havanda && D.yakinda.Count > 0;
+            if (id == "bIsr") return !Ambar && !Sofor && !Kilitli && !Havanda && D.sag && BakilanYer != null; if (id == "aGor") return Aracta && AracGorunumuVar; if (id == "bGoz") return !Havanda && !Aracta; if (id == "bElD") return !Aracta && !Havanda; if (id == "bAct") return EylemVar(true) != null; if (id == "bUse") return !Aracta && !Havanda && EylemVar(false) != null; if (id == "pick") return !Aracta && !Havanda && D.yakinda.Count > 0;
             if (Havanda) return id == "bFire"; bool tb = id[0] == 'b';
             if (id == "zmK") return D.buyutme.var && Elindeki == Elde.Silah; if (id == "bDur") return Ambar && Elindeki == Elde.Silah; if (id == "sMed") return !Arena;
             if (id == "bBag" && Arena && !Ambar) return false; if (id == "bAim" && Elindeki == Elde.Yumruk && !Top) return false;

@@ -10,7 +10,7 @@ namespace SonCephe.Web.Hareket
     public static class AyarKodu
     {
         /// <summary>Sıra değişmez, yeni düğme yalnız sona eklenir.</summary>
-        public static readonly string[] Dugmeler = { "joy", "bFire", "bFire2", "bAim", "bYan", "bDur", "zmK", "bReload", "bJump", "bCrouch", "bProne", "bLeanL", "bLeanR", "bKnife", "bKos", "bJest", "bUse", "bCam", "bGoz", "bOmuz", "bElD", "bBag", "bSpk", "bMic", "sMed", "sNade", "s1", "s2", "s3", "yazB", "mm", "pauseBtn", "bBil", "aGor", "pick", "bAct", "bChute", "compass" };
+        public static readonly string[] Dugmeler = { "joy", "bFire", "bFire2", "bAim", "bYan", "bDur", "zmK", "bReload", "bJump", "bCrouch", "bProne", "bLeanL", "bLeanR", "bKnife", "bKos", "bJest", "bUse", "bCam", "bGoz", "bOmuz", "bElD", "bBag", "bSpk", "bMic", "sMed", "sNade", "s1", "s2", "s3", "yazB", "mm", "pauseBtn", "bBil", "aGor", "pick", "bAct", "bChute", "compass", "bIsr" };
         public static readonly string[] SX = { "tpp", "fpp", "tppOmuz", "fppOmuz", "demir", "kirmizi", "yan", "x2", "x3", "x4", "x6", "x8" };
         public static readonly string[] GX = { "tpp", "fpp", "demir", "kirmizi", "yan", "x2", "x3", "x4", "x6", "x8" };
         const string Kenar = "bso", On64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";

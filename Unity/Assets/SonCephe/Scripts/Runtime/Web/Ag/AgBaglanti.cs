@@ -45,8 +45,11 @@ namespace SonCephe.Web.Ag
         public string Adres { get; private set; }
         public BaglantiDurumu Durum { get; private set; } = BaglantiDurumu.Kapali;
         public bool Bagli => Durum == BaglantiDurumu.Bagli;
-        /// <summary>Gidiş-dönüş süresi: son üç ölçümün ortancası; ölçüm yoksa -1.</summary>
-        public int PingMs { get; private set; } = -1;
+        /// <summary>Gidiş-dönüş süresi: son üç ölçümün ortancası; ölçüm yoksa -1. Hat takıldıysa yanıtı gelmeyen ölçümün şimdiye kadar beklediği süre: gösterge takılmayı o an gösterir.</summary>
+        public int PingMs { get { if (pingOrta < 0 || yolda < 0) return pingOrta; double b = AgSaat.Ms - yolda; return b > pingOrta + 250 ? (int)Math.Min(9999, b) / 50 * 50 : pingOrta; } }
+        int pingOrta = -1;
+        /// <summary>Yanıtı beklenen en eski ölçümün anı; yoksa -1.</summary>
+        double yolda = -1;
         /// <summary>Sunucu saati - cihaz saati (ms).</summary>
         public double SaatFarki { get; private set; }
         public bool SaatVar => enAz >= 0;
@@ -55,6 +58,10 @@ namespace SonCephe.Web.Ag
         public int BekleyenBayt => hat == null ? 0 : hat.Bekleyen;
         public string SonKapanis { get; private set; } = "";
         public long GelenPaket { get; private set; }
+        /// <summary>Hattın en son takılıp açıldığı an (<see cref="AgSaat.Ms"/>): önceki paketten en az 0,9 sn sonra gelen ilk paket.</summary>
+        public double SonTakilma { get; private set; } = -1e9;
+        void Geldi(double ms) { if (Bagli && ms - sonGelen > 900) SonTakilma = ms; sonGelen = sonGel = ms; }
+        double sonGelen;
 
         /// <summary>Geçerli erişim anahtarını verir, gerekirse yeniler. 401 hatası oturumun bittiğini söyler.</summary>
         public Func<Task<string>> ErisimAnahtari;
@@ -215,7 +222,7 @@ namespace SonCephe.Web.Ag
                 case AgGelen.Tur.Ikili:
                     if (bu)
                     {
-                        sonGel = g.Ms;
+                        Geldi(g.Ms);
                         GelenPaket++;
                         try { Ikili?.Invoke(g.Bayt, g.Uz, g.Ms); } catch (Exception e) { Gunluk?.Invoke("ikili paket: " + e); }
                     }
@@ -225,7 +232,7 @@ namespace SonCephe.Web.Ag
                     bool sakla = false;
                     if (bu)
                     {
-                        sonGel = g.Ms;
+                        Geldi(g.Ms);
                         GelenPaket++;
                         try { sakla = Yazi(g.Belge.Kok, g.Ms); } catch (Exception e) { Gunluk?.Invoke("ileti: " + e); }
                     }
@@ -245,11 +252,11 @@ namespace SonCephe.Web.Ag
                 b.S.TrySetException(new AgHata(m["code"].Metin("invalid_argument"), m["msg"].Metin()));
                 return false;
             }
-            if (t.Esit("pong")) { MsYaz(ms - m["c"].Sayi(), m["s"]); return false; }
+            if (t.Esit("pong")) { double c = m["c"].Sayi(); yolda = c < pingMs - .5 ? Math.Min(pingMs, c + 1000) : -1; MsYaz(ms - c, m["s"]); return false; }
             if (t.Esit("welcome"))
             {
                 Durum = BaglantiDurumu.Bagli;
-                kurN = 0; olcumN = 0; PingMs = -1; backoff = 400; kurMs = double.MaxValue;
+                kurN = 0; olcumN = 0; pingOrta = -1; yolda = -1; backoff = 400; kurMs = double.MaxValue;
                 if (!SaatVar && m["s"].SayiMi) SaatFarki = Math.Round(m["s"].Sayi() - AgSaat.Simdi);
                 Pingle(ms);
                 Hosgeldin?.Invoke(m);
@@ -296,7 +303,7 @@ namespace SonCephe.Web.Ag
             hat = null;
             kurMs = double.MaxValue;
             SonKapanis = neden;
-            PingMs = -1;
+            pingOrta = -1; yolda = -1;
             if (e != null) { e.Kapat(); Gunluk?.Invoke("ağ: hat kapandı: " + neden); }
             if (!bitti) Durum = BaglantiDurumu.Bekliyor; else Durum = BaglantiDurumu.Kapali;
             if (istekler.Count > 0)
@@ -321,6 +328,7 @@ namespace SonCephe.Web.Ag
         void Pingle(double sm)
         {
             pingMs = sm;
+            if (yolda < 0) yolda = sm;
             Yolla(Ileti.Yeni("ping").Ek("c", sm));
         }
 
@@ -329,7 +337,7 @@ namespace SonCephe.Web.Ag
             if (!(g >= 0 && g < 60000)) return;
             if (olcumN < 3) olcum[olcumN++] = g; else { olcum[0] = olcum[1]; olcum[1] = olcum[2]; olcum[2] = g; }
             double a = olcum[0], b = olcumN > 1 ? olcum[1] : a, c = olcumN > 2 ? olcum[2] : Math.Max(a, b);
-            PingMs = (int)Math.Round(olcumN < 3 ? Math.Max(a, b) : Math.Max(Math.Min(a, b), Math.Min(Math.Max(a, b), c)));
+            pingOrta = (int)Math.Round(olcumN < 3 ? Math.Max(a, b) : Math.Max(Math.Min(a, b), Math.Min(Math.Max(a, b), c)));
             if (!s.SayiMi || enAz >= 0 && !(g < enAz + 5)) return;
             enAz = enAz < 0 ? g : Math.Min(enAz, g);
             // Yanıt kuyrukta beklemiş olabilir: varış anına (sonGel) göre düzeltilir

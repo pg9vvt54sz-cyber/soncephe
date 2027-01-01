@@ -45,6 +45,8 @@ namespace SonCephe.Web.Hareket
 
         /// <summary>Unity konumu ve bakılan yön (derece, Unity y açısı).</summary>
         public void Isinlan(Vector3 yer, float yon) { Mantik.Sifirla(-yer.x, yer.y, yer.z, HM.PI - yon * Mathf.Deg2Rad); Govde.pitch = 0; Govde.kok = Govde.yaw + HM.PI; KameraM.Sifirla(); if (animator != null) animator.Sifirla(); if (kamera != null) kamera.Sifirla(); Yaz(); }
+        /// <summary>Sunucunun yer düzeltmesi (web/mac.js duz): yalnız yer değişir, bakış, duruş ve kamera kalır; tırmanma ve merdiven bırakılır.</summary>
+        public void YerDuzelt(Vector3 yer) { var p = Govde; p.pos.x = -yer.x; p.pos.y = yer.y; p.pos.z = yer.z; p.vy = 0; Mantik.yuruyus.tir = null; if (Mantik.hal == HareketHali.Merdiven) { Mantik.merdiven.Birak(); Mantik.hal = HareketHali.Yer; } Yaz(); }
         /// <summary>Bakılan yön (Unity): nişan ve mermi buradan.</summary>
         public Vector3 Bakis => Yon(Govde.yaw, Govde.pitch);
         public static Vector3 Yon(double yaw, double pitch) { double c = Math.Cos(pitch); return new Vector3((float)(Math.Sin(yaw) * c), (float)Math.Sin(pitch), (float)(-Math.Cos(yaw) * c)); }

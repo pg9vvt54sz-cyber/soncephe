@@ -22,7 +22,7 @@ namespace SonCephe.Web.Arayuz
 
         void EkranlariKur()
         {
-            Yazisma = new MacYazismasi(Istemci); bildirilen.Clear(); HD.Temizle(); yardim.Clear(); ayrildim = false; kirmizi = null; hucum = null; bolge.B = null; bolge.belli = false; yaraliydi = ateskesVar = beklemede = false; oldurmem = 0; Isaretim = null; IzlenenKisi = -1;
+            Yazisma = new MacYazismasi(Istemci); bildirilen.Clear(); HD.Temizle(); yardim.Clear(); ayrildim = false; kirmizi = null; hucum = null; bolge.B = null; bolge.belli = false; yaraliydi = ateskesVar = beklemede = false; oldurmem = 0; Isaretim = null; yaraliYaz = 0; IzlenenKisi = -1;
             Serit = Ekle(new SeritEkrani()); Secim = Ekle(new HudSecimEkrani()); Ekle(new HudEtiketEkrani()); Ekle(new HudNisanEkrani()); Ekle(new HudPusulaEkrani()); Ekle(new HudMiniHaritaEkrani()); Ekle(new HudSayacEkrani()); Ekle(new HudTakimEkrani()); Ekle(new HudCubukEkrani()); Ekle(new HudDugmeEkrani()); Ekle(new YerEkrani()); Ekle(new AracEkrani()); Ekle(new AgirSilahEkrani()); Ekle(new IzleEkrani()); if (M != null) Ekle(new KopukEkrani());
             if (D.harita == "canakkale") Ekle(new KaleEkrani()); if (Arena) Ekle(new ArenaEkrani()); else if (D.harita != "egitim") Ekle(new UcakEkrani()); if (D.harita == "egitim") Ekle(new EgitimEkrani());
             var b = M != null ? M.Baslangic : null; if (b == null) return; if (b.Donus != null) { oldurmem = b.Donus.Oldurme; if (b.Donus.GeriDonus) Mesaj("Maça geri bağlandın", 1.6f); } if (b.Savas != null) SavasAl(b.Savas); if (Bolge.Var(b.Harita) && HD.harita != null) bolge.B = new Bolge(b.Harita, b.Tohum, HD.harita.YariX, HD.harita.yariZ, Kara);
@@ -96,6 +96,7 @@ namespace SonCephe.Web.Arayuz
         void DevirIstedi(TakipDevri d) { var u = Ekran<UcakEkrani>(); if (u != null) u.DevirGeldi(d); } string GidAd(string gid) { if (M != null) foreach (var u in M.Uyeler) if (u.Gid == gid) return u.Ad; return "Takım arkadaşın"; }
         void DevirSonuc(TakipDevri d) { string a = GidAd(d.Gid); Mesaj(d.Oldu ? "Takip liderliği " + a + " oyuncusuna geçti" : d.Durum == "bekle" ? a + " onayı bekleniyor" : d.Durum == "red" ? a + " devralmayı reddetti" : d.Durum == "sure" ? a + " yanıt vermedi" : d.Durum == "iptal" ? "Devretme iptal edildi" : "Devretme isteği artık geçerli değil", 1.8f); }
 
+        float yaraliYaz; // yaralı yazısı karede değil 0,15 sn'de bir kurulur
         // ---------------------------------------------------------------- her kare
         void Akis(float dt)
         {
@@ -105,7 +106,7 @@ namespace SonCephe.Web.Arayuz
             if (M != null && M.Faz == "bekle" && !Arena) { int sn = (int)Math.Ceiling(-M.SavasSn); if (sn > 0) { beklemede = true; Serit.GeriSay(sn, "saniye sonra uçağa bineceksiniz", "Silahları dene · atışlar can ve istatistiklere sayılmaz"); } else if (beklemede) { beklemede = false; Serit.GeriSay(0, "", ""); } }
             else if (D.ateskesSn > 0) { ateskesVar = true; bool h = D.ateskesHerkes; ateskesHerkesti = h; Serit.GeriSay(Mathf.CeilToInt(D.ateskesSn), h ? "ATEŞKES" : "KORUMA", h ? "Kimse kimseyi vuramaz · silahını topla" : "Şimdilik vurulmazsın, sen de vuramazsın"); }
             else if (ateskesVar || beklemede) { Serit.GeriSay(0, "", ""); if (ateskesVar) Mesaj(ateskesHerkesti ? "Ateşkes bitti · savaş başladı!" : "Koruman bitti", 2.4f); ateskesVar = beklemede = false; }
-            if (D.yarali && D.sag && !Izle) { int k = M != null ? M.Kaldiran : -1; if (k >= 0) { if (k != sonKaldiran) { sonKaldiran = k; kaldirT = Zaman; } Mesaj(KisiAdi(k) + " seni kaldırıyor · %" + Mathf.Min(99, (int)((Zaman - kaldirT) / 4 * 100)), .4f); } else { sonKaldiran = -1; if (Zaman - yaraliT > 3 && D.kanSn > 0) Mesaj("YARALI · kaldırılmazsan " + Sayilar.Al(Mathf.CeilToInt(D.kanSn)) + " sn", .4f); } if (!yaraliydi) yaraliT = Zaman; } else sonKaldiran = -1; yaraliydi = D.yarali;
+            if (D.yarali && D.sag && !Izle) { int k = M != null ? M.Kaldiran : -1; if (k >= 0) { if (k != sonKaldiran) { sonKaldiran = k; kaldirT = Zaman; yaraliYaz = 0; } if (Zaman >= yaraliYaz) Mesaj(KisiAdi(k) + " seni kaldırıyor · %" + Mathf.Min(99, (int)((Zaman - kaldirT) / 4 * 100)), .4f); } else { sonKaldiran = -1; if (Zaman - yaraliT > 3 && D.kanSn > 0 && Zaman >= yaraliYaz) Mesaj("YARALI · kaldırılmazsan " + Sayilar.Al(Mathf.CeilToInt(D.kanSn)) + " sn", .4f); } if (Zaman >= yaraliYaz) yaraliYaz = Zaman + .15f; if (!yaraliydi) yaraliT = Zaman; } else sonKaldiran = -1; yaraliydi = D.yarali;
         }
         /// <summary>Oyuncunun gözüyle gördüğü rakip haritada da görünür; duvarın arkasındaki görünmez. Karede en çok iki kişi yoklanır.</summary>
         void AdamBak(float dt)

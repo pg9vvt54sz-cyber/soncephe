@@ -29,6 +29,9 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Kişinin dünyadaki yeri ve yönü. false: görünmüyor.</summary>
     public delegate bool KisiYeriBul(int no, out Vector3 yer, out float yon);
 
+    /// <summary>Patlamak üzere olan yakın bomba: yeri ve kalan süresi (sn). false: yok.</summary>
+    public delegate bool TehlikeBul(out Vector3 yer, out float kalan);
+
     // MacHud'un istek yolları: düğme → iş, küçük seçim pencereleri, harita işareti, ses.
     public sealed partial class MacHud
     {
@@ -98,14 +101,15 @@ namespace SonCephe.Web.Arayuz
 
         // ---------------------------------------------------------------- düğmeler
         readonly Dictionary<string, float> basma = new Dictionary<string, float>(); string yutulan;
-        /// <summary>Basılı tutunca başka iş yapan düğmeler: yuva 420 ms (silahı incele), mikrofon 600 ms (susturma menüsü) ya da bas-konuş 170 ms.</summary>
-        static readonly string[] UzunDugme = { "s1", "s2", "s3", "bMic" };
+        /// <summary>Basılı tutunca başka iş yapan düğmeler: yuva 420 ms (silahı incele), yazışma 350 ms (hazır sözler), mikrofon 600 ms (susturma menüsü) ya da bas-konuş 170 ms.</summary>
+        static readonly string[] UzunDugme = { "s1", "s2", "s3", "bMic", "yazB" };
         void UzunBasma()
         {
             foreach (var id in UzunDugme)
             {
                 if (!K.basili(id)) { if (basma.TryGetValue(id, out float t0)) { basma.Remove(id); if (id == "bMic" && t0 < 0 && Ses != null && Ses.BasKonusKipi) Ses.Bas(false); } continue; }
                 if (!basma.TryGetValue(id, out float t)) { basma[id] = Zaman; continue; } if (t < 0) continue; float s = Zaman - t; if (id == "bMic") { bool bas = Ses != null && Ses.BasKonusKipi; if (s < (bas ? .17f : .6f)) continue; if (bas) Ses.Bas(true); else Secim.SesMenusu(); }
+                else if (id == "yazB") { if (s < .35f) continue; var e = Y.Bul<YazismaEkrani>(); if (e != null) e.Kapat(); Pencere(new YazismaEkrani { hazir = true, kisa = true }); }
                 else { int y = id[1] - '1'; if (s < .42f || D.secili != y || !D.yuvalar[y].Dolu) continue; Islem.Jest("Silah_Incele"); }
                 basma[id] = -1; yutulan = id;
             }
@@ -121,7 +125,7 @@ namespace SonCephe.Web.Arayuz
                 case "sNade": { string k = BombaTuru(); if (Adet(k) == 0) Mesaj(EsyaAd(k) + " yok", 1.2f); else Islem.YuvaSec(D.secili == 4 || D.secili == 5 ? -1 : k == "sis" ? 5 : 4); break; }
                 case "bReload": Islem.Doldur(); break; case "bChute": Islem.ParasutAc(); break; case "bAct": { var e = EylemVar(true); if (e.HasValue) Islem.Eylem(e.Value.id); break; } case "bUse": { var e = EylemVar(false); if (e.HasValue) Islem.Eylem(e.Value.id); break; }
                 case "bBag": AcKapa<CantaEkrani>(); break; case "bJest": AcKapa<JestCarki>(); break; case "mm": AcKapa<BuyukHaritaEkrani>(); break; case "pauseBtn": Y.Ac(new MacMenusu { H = this }); break; case "yazB": AcKapa<YazismaEkrani>(); break; case "bBil": AcKapa<BildirEkrani>(); break;
-                case "bSpk": Secim.SesAc(false); break; case "bMic": break; case "aGor": Secim.GarajAc(); break; case "bDur": Secim.DurbunAc(); break; case "bElD": if (Ek != null) Ek.ElDurbunu(); break;
+                case "bIsr": Isaretle(); break; case "bSpk": Secim.SesAc(false); break; case "bMic": break; case "aGor": Secim.GarajAc(); break; case "bDur": Secim.DurbunAc(); break; case "bElD": if (Ek != null) Ek.ElDurbunu(); break;
                 case "aKoltuk": Islem.KoltukDegis(SonrakiKoltuk()); break; case "aIn": Islem.AracIn(); break; case "aKorna": Islem.Korna(true); break; case "aTurbo": Islem.Turbo(true); break;
             }
         }
@@ -145,8 +149,28 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Boş yere dokunuldu (düğme ve pencere dışı): küçük seçimler kapanır.</summary>
         public void BosDokunus() { if (Secim != null) Secim.Kapa(); var a = Ekran<ArenaEkrani>(); if (a != null) a.BosDokunus(); }
 
+        // ---------------------------------------------------------------- hazır takım sözleri
+        /// <summary>Tek dokunuşla takıma yazılan sözler. Sunucu 10 saniyede 6 yazıya izin verir; burada 5'te durur ki elle yazmaya yer kalsın.</summary>
+        public static readonly string[] HazirSozler = { "Düşman gördüm", "Yardım lazım", "Yanıma gelin", "Burada bekle", "Mermi lazım", "Sargı lazım", "Araç buldum", "Tamam" };
+        readonly float[] hazirT = { -99, -99, -99, -99, -99 }; int hazirN; public bool TakimaYazilir => M != null && M.Acik && !(Izle && M.Baslangic.Izlenen != null);
+        public bool HazirYolla(int i)
+        {
+            if (!TakimaYazilir) { Mesaj("Takım mesajı maçta çalışır", 1.8f); return false; } float e = hazirT[hazirN]; if (Zaman >= e && Zaman - e < 10) { CokHizli(); return false; }
+            hazirT[hazirN] = Zaman; hazirN = (hazirN + 1) % hazirT.Length; M.YaziYaz(HazirSozler[i]); return true;
+        }
+
         // ---------------------------------------------------------------- harita işareti
         public void IsaretKoy(Vector3? v) { Isaretim = v; if (Islem != null) Islem.HaritaIsareti(v); }
+        /// <summary>Nişanın değdiği yer (en çok 500 m); gökyüzüyse null. YerY: işaretin dünyadaki etiketi için o noktanın yüksekliği.</summary>
+        public Func<Vector3?> BakilanYer; /// <summary>12 m içindeki canlı el bombası (BombaYonetici.YakinTehlike).</summary>
+        public TehlikeBul Tehlike; public Func<Vector3, float> YerY;
+        /// <summary>İşaret düğmesi: bakılan yere takım işareti koyar; işaretin durduğu yere bakarken basılırsa kaldırır.</summary>
+        void Isaretle()
+        {
+            var v = BakilanYer != null ? BakilanYer() : null; if (!v.HasValue || !Haritada(v.Value)) { Mesaj("İşaret koymak için bir yere bak", 1.4f); return; } var p = v.Value;
+            if (Isaretim.HasValue) { float x = Isaretim.Value.x - p.x, z = Isaretim.Value.z - p.z, ux = p.x - D.konum.x, uz = p.z - D.konum.z; if (Mathf.Sqrt(x * x + z * z) < Mathf.Max(5f, .07f * Mathf.Sqrt(ux * ux + uz * uz))) { IsaretKoy(null); Mesaj("İşaret kaldırıldı", 1.2f); return; } }
+            IsaretKoy(new Vector3(Mathf.Round(p.x), p.y, Mathf.Round(p.z)));
+        }
 
         // ---------------------------------------------------------------- araç görünümü (aracsec.js)
         public static readonly List<AracBilgi> GarajBos = new List<AracBilgi>(); readonly List<AracBilgi> garaj = new List<AracBilgi>(); string garajAnahtar;

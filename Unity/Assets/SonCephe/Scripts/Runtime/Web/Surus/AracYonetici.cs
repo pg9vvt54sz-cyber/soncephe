@@ -80,8 +80,11 @@ namespace SonCephe.Web.Surus
         void AgMermi(AracMermisi m) { var v = Bul(m.Arac); if (v != null) { v.d.mermi = m.Mermi; v.d.dolum = simdi + m.DolmaMs; } } void AgBomba(AracDegeri m) { } // bomba sınırsızdır (arac56.js hbM boş)
         void AgPatladi(AracYeri m) { var v = Bul(m.Arac); if (v == null || v.d.patladi) return; HavaSurus.Patla(v.d, -m.Konum.x, m.Konum.y, m.Konum.z, WebKoordinat.WebYon(m.Yon)); v.SesSus(); Enkaz(v); }
         void AgYeni(AracYeri m) { var v = Bul(m.Arac); if (v != null) Yenile(v, m.Konum, m.Yon); } void AgKorna(int i) { var v = Bul(i); if (v != null && v != surucu.arac) KornaSesi(v); } void AgIndir() { if (surucu.Aracta) surucu.In(true); }
-        /// <summary>Yerel yer düzeltmesi araçta burada işlenir; yayada hareket katmanına bırakılır (Duzeltildi).</summary>
-        public event Action<Vector3> YayaDuzeltildi; void AgDuzelt(Vector3 y) { if (agir != null && agir.Var) return; if (surucu.Duzelt(y)) return; var e = YayaDuzeltildi; if (e != null) e(y); }
+        /// <summary>Yerel yer düzeltmesi araçta burada işlenir; yayada maç sahnesine bırakılır (MacSahnesi.Duzeltildi).</summary>
+        public event Action<Vector3> YayaDuzeltildi; readonly YerDuzeltme _duz = new YerDuzeltme(); void AgDuzelt(Vector3 y)
+        {
+            if (agir != null && agir.Var) return; bool sof = surucu.Sofor; var ben = surucu.Aracta ? surucu.arac.Konum : oyuncu.transform.position; var B = mac.Baglanti; if (!_duz.Uygula(AgSaat.Ms, Vector3.Distance(ben, y), sof ? 14f : 8f, B.SonTakilma, B.PingMs)) return; if (surucu.Duzelt(y)) return; var e = YayaDuzeltildi; if (e != null) e(y);
+        }
         void AgDonus(MacBaslangic b) { if (b.Donus == null) return; AgdanKur(); KoltugaDon(b.Donus.Arac, b.Donus.Koltuk); }
         /// <summary>Yeniden bağlanınca koltuk korunur (mac.js koltugaDon). arac −1: yayadır.</summary>
         public void KoltugaDon(int arac, int koltuk) { var v = Bul(arac); if (v != null) { if (surucu.arac != v || surucu.koltuk != koltuk) surucu.Bindi(v, koltuk); } else if (surucu.Aracta) surucu.Birak(); }
@@ -163,7 +166,7 @@ namespace SonCephe.Web.Surus
         {
             _sira = (_sira + 1) % 9000; var g = SurusEfekt.KameraYeri; double ms = AgSaat.Ms; for (int i = 0; i < araclar.Count; i++)
             {
-                var v = araclar[i]; if (v == null) continue; var d = v.d; var a = v.ag; bool ben = surucu.arac == v && surucu.koltuk <= 0 && (!d.Hava || d.can > 0); if (a != null && a.KuleVar) { d.kyH = HM.Sar(WebKoordinat.WebYon(a.KuleYonu)); d.kpH = a.KuleEgim * Mathf.Deg2Rad; } AracSilah.Dinlen(d, dt, surucu.arac == v && surucu.AracSilahi); if (ben) { v.uyku = 0; continue; }
+                var v = araclar[i]; if (v == null) continue; var d = v.d; var a = v.ag; bool ben = surucu.arac == v && surucu.koltuk <= 0 && (!d.Hava || d.can > 0); if (a != null && a.KuleVar) { d.kyH = HM.Sar(WebKoordinat.WebYon(a.KuleYonu)); d.kpH = a.KuleEgim * Mathf.Deg2Rad; } AracSilah.Dinlen(d, dt, surucu.arac == v && surucu.AracSilahi); if (ben) { v.uyku = 0; v.bendeydi = true; continue; } if (v.bendeydi) { v.bendeydi = false; if (a != null) a.YerelBirak(v.Konum, WebKoordinat.Yon((float)d.yaw)); }
                 Vector3 y = default; float yn = 0f; bool var_ = a != null && a.SonPaket > 0 && a.Oku(ms, dt, out y, out yn);
                 if (d.Hava) { if (d.patladi) continue; if (var_) { d.pos.x = -y.x; d.pos.y = y.y; d.pos.z = y.z; d.yaw = WebKoordinat.WebYon(yn); } if (a != null) hava.Uzak(d, dt, a.Egim * Mathf.Deg2Rad, -a.Yatis * Mathf.Deg2Rad, a.Rotor, a.Hiz, a.SonPaket > 0); else hava.Uzak(d, dt, 0, 0, 0, 0, false); continue; }
                 if (d.bozuk && !d.Siper) { d.speed = 0; continue; } if (var_) { d.pos.x = -y.x; d.pos.z = y.z; d.yaw = WebKoordinat.WebYon(yn); } bool sur = a != null && a.Surucu >= 0 && a.SonPaket > 0; d.speed = sur && ms - a.SonPaket < 1200 ? a.Hiz : a == null && surucu.arac != v ? d.speed * Math.Exp(-dt * 1.4) : 0; if (Math.Abs(d.speed) < .05) d.speed = 0; if (!sur) d.turU = false;
@@ -174,10 +177,10 @@ namespace SonCephe.Web.Surus
 
         void Gorunumler(float dt)
         {
-            var g = SurusEfekt.KameraYeri; var E = SurusEfekt.Al(); for (int i = 0; i < araclar.Count; i++)
+            var g = SurusEfekt.KameraYeri; var E = SurusEfekt.Al(); bool kurdu = false; for (int i = 0; i < araclar.Count; i++)
             {
-                var v = araclar[i]; if (v == null) continue; var d = v.d; float u = (v.Konum - g).magnitude; bool benim = surucu.arac == v, sof = v.kisi[0] >= 0; if (v.gor == null) { if ((u < AracNesne.Kur_ || benim) && !v.yukleniyor) v.Yukle(); } else if (u > AracNesne.Birak_ && !benim) { if (E != null) E.turbo.Isaret(d, null, false); v.GorunumBirak(); }
-                v.Ciz(dt); v.SesKare(dt, benim && sof ? surucu.gaz : HM.Kis(Math.Abs(d.speed) / Math.Max(1, d.max), 0, 1), benim, benim && oyuncu.baglam.fpp, sof, u); if (E != null && v.gor != null) { bool tb = (d.tur || d.turU) && !d.bozuk && u < 260f; E.turbo.Isaret(d, v.gor.Yatma != null ? v.gor.Yatma : v.gor.transform, tb); } if (u < 330f) AracEfekti.Kare(v, dunya, dt, u, sof, benim && surucu.koltuk <= 0, simdi);
+                var v = araclar[i]; if (v == null) continue; var d = v.d; float u = (v.Konum - g).magnitude; bool benim = surucu.arac == v, sof = v.kisi[0] >= 0; if (v.gor == null) { if ((benim || u < AracNesne.Kur_ && !kurdu) && !v.yukleniyor) { v.Yukle(); if (v.yukleniyor || v.gor != null) kurdu = true; } } /* karede en çok bir araç kurulur: köye inerken kare takılmaz */ else if (u > AracNesne.Birak_ && !benim) { if (E != null) E.turbo.Isaret(d, null, false); v.GorunumBirak(); }
+                v.Ciz(dt); v.SesKare(dt, benim && sof ? surucu.gaz : HM.Kis(Math.Abs(d.speed) / Math.Max(1, d.max), 0, 1), benim, benim && oyuncu.baglam.fpp, sof, u); if (E != null && v.gor != null) { bool tb = (d.tur || d.turU) && !d.bozuk && u < 260f; E.turbo.Isaret(d, v.gor.Yatma != null ? v.gor.Yatma : v.gor.transform, tb); } if (sof && !benim && !d.bozuk && u < 140f && durum != null && (v.sesIzT -= dt) <= 0f) { v.sesIzT = .4f; if (mac == null || mac.Dusman(v.kisi[0])) durum.SesYaz(new SesIzi { tur = "arac", konum = v.Konum, siddet = 1f }); } /* duyulan araç mini haritada yönüyle görünür (arac.js 241) */ if (u < 330f) AracEfekti.Kare(v, dunya, dt, u, sof, benim && surucu.koltuk <= 0, simdi);
             }
         }
 
