@@ -55,6 +55,8 @@ namespace SonCephe.Web.Hareket
             return i && g ? (u + s) / 2 : i ? u : g ? s : 0;
         }
 
+        /// <summary>Orada durulamaz mı: dik yamaç, kayar.</summary>
+        public bool Kayar(Nokta p) { Normal(p, p.y); nx = double.NaN; return !Nbas && Ny < KosEgim; }
         void Normal(Nokta p, double y)
         {
             Nbas = false; double gx = Eks(p, y, 1, 0), gz = Eks(p, y, 0, 1), l = Math.Sqrt(gx * gx + 1 + gz * gz);

@@ -129,10 +129,11 @@ namespace SonCephe.Web.Hareket
         bool Kurtul()
         {
             var P = p.pos; if (!yuruyus.S.dik) for (int i = 0; i < 8; i++) { double a = i * HM.PI / 4, x = P.x + Math.Sin(a) * .45, z = P.z + Math.Cos(a) * .45, g = C.Zemin(x, z, P.y); if (Math.Abs(g - P.y) <= .45 && Sigar(x, Math.Max(g, P.y), z, p.radius)) return false; }
+            for (int duz = 1; duz >= 0; duz--) // önce durulabilen yer: dik yamaca çıkarılan oyuncu aynı çukura geri kayıyordu
             for (double u = .5; u < 3.1; u += .2) for (double k = 0; k < 2.7; k += .5) for (int i = 0; i < 16; i++)
             {
                 double a = p.yaw + HM.PI + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2) * HM.PI / 8, x = P.x + Math.Sin(a) * u, z = P.z + Math.Cos(a) * u, g = C.Zemin(x, z, P.y + k); if (g > P.y + 2.7 || g < P.y - 3 || C.Derin(x, z) > 1.1 || !Sigar(x, g, z, p.radius) || C.Tavan(x, z, g) < g + 1.75 || C.AltiDar(x, g, z, 1.78) || Math.Abs(C.Zemin(x + .15, z, g) - C.Zemin(x - .15, z, g)) > .32 || Math.Abs(C.Zemin(x, z + .15, g) - C.Zemin(x, z - .15, g)) > .32) continue;
-                double ust = Math.Max(g, P.y) + .32; if (C.Tavan(P.x, P.z, P.y) < ust + 1.6) continue; bool yol = true; for (double t = .1; t < 1 && yol; t += .1) yol = Sigar(P.x + (x - P.x) * t, ust, P.z + (z - P.z) * t, .16); if (!yol) continue;
+                double ust = Math.Max(g, P.y) + .32; if (C.Tavan(P.x, P.z, P.y) < ust + 1.6) continue; bool yol = true; for (double t = .1; t < 1 && yol; t += .1) yol = Sigar(P.x + (x - P.x) * t, ust, P.z + (z - P.z) * t, .16); if (!yol) continue; if (duz == 1) { _q.x = x; _q.y = g; _q.z = z; if (yuruyus.S.Kayar(_q)) continue; }
                 _kurA.Al(P); _kurB.x = x; _kurB.y = g; _kurB.z = z; _kurT = _kurS = .35 + .16 * Math.Abs(g - P.y) + .06 * u; _sikT = 0; p.durus = 0; p.Birak(); O.Ses("tirman", .5); return true;
             }
             return false;
