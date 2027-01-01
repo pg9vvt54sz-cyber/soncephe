@@ -14,13 +14,13 @@ static class SurusGezTesti
     {
         AracVeri.Kur(File.ReadAllText(Path.Combine(a[0], "araclar.json"))); SurusVeri.Kur(File.ReadAllText(Path.Combine(a[0], "surus.json"))); string ad = a[1]; int N = int.Parse(a[2]), toh = a.Length > 4 ? int.Parse(a[4]) : 1; double sn = double.Parse(a[3]);
         var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(a[0], "harita_" + ad + ".bytes"))); int asil = P.U1("mat").Length; var bas = P.L("arac").Select(o => (List<object>)o).Select(l => (ad: (string)l[0], x: Convert.ToDouble(l[1]), z: Convert.ToDouble(l[2]), yaw: Convert.ToDouble(l[3]))).ToArray();
-        var turler = new[] { "Toros", "Taksi", "Uaz", "Motosiklet", "ZirhliArac", "SiperTankiMG", "SporAraba", "AskeriKamyon" }; int no = -1; double yol = 0, suda = 0; int carp = 0; var enHiz = new Dictionary<string, double>();
+        var turler = new[] { "Toros", "Taksi", "Uaz", "Motosiklet", "ZirhliArac", "SiperTankiMG", "SporAraba", "AskeriKamyon" }; int no = -1; double yol = 0, suda = 0; int inis = 0; int carp = 0; var enHiz = new Dictionary<string, double>();
         var T = Enumerable.Range(0, 4).Select(t => Task.Run(() =>
         {
             var C = new HaritaCarpisma(P); var H = new HaritaCarpismaKoprusu(C, P); var D = new SurusDunyasi(H, H, new List<AracDurum>()) { SinirX = C.X, SinirZ = C.Z }; if (C.Buyuk) { var A = C.Arazi; D.disari = (x, z) => A.Sinir(x, z); D.icte = p => { double x = p.x, z = p.z; if (!A.SinirIcine(ref x, ref z)) return false; p.x = x; p.z = z; return true; }; var tt = typeof(SurusBaglari).GetNestedType("Taslar", BindingFlags.NonPublic); var to = Activator.CreateInstance(tt, A); D.taslar = (Action<double, double, double, List<SurusTasi>>)Delegate.CreateDelegate(typeof(Action<double, double, double, List<SurusTasi>>), to, tt.GetMethod("Al")); }
             for (int n; (n = TEK >= 0 ? Interlocked.Increment(ref no) == 0 ? TEK : N : Interlocked.Increment(ref no)) < N;)
             {
-                var r = new Random(toh * 100000 + n); var b = bas[n % bas.Length]; var o = new Olay(); var K = new KaraSurus(D, o); var v = new AracDurum(); string tur = n < bas.Length ? b.ad : turler[r.Next(turler.Length)]; if (!SurusKara(tur)) tur = "ZirhliArac"; v.Kur(tur, null); double y0 = C.Buyuk ? C.Yer(b.x, b.z) : 0; v.Sifirla(b.x, H.Zemin(b.x, b.z, y0 + .3), b.z, b.yaw); v.yakit = 100;
+                var r = new Random(toh * 100000 + n); var b = bas[n % bas.Length]; var o = new Olay(); var K = new KaraSurus(D, o); var v = new AracDurum(); string tur = n < bas.Length ? b.ad : turler[r.Next(turler.Length)]; if (tur == "HiperAraba") tur = "Toros"; /* sunucu da böyle yapar */ if (!SurusKara(tur)) tur = "ZirhliArac"; v.Kur(tur, null); double y0 = C.Buyuk ? C.Yer(b.x, b.z) : 0; v.Sifirla(b.x, H.Zemin(b.x, b.z, y0 + .3), b.z, b.yaw); v.yakit = 100;
                 double dt = 1 / 60.0, t = 0, hed = r.NextDouble() * 6.28, hedT = 0, geriT = 0, durT = 0, don = 1, bx = v.pos.x, bz = v.pos.z, bt = 0; int sik = 0; bool rap = false; string iz = "";
                 for (int c = 0; c < sn * 60; c++)
                 {
@@ -30,13 +30,17 @@ static class SurusGezTesti
                     if (double.IsNaN(v.pos.x + v.pos.y + v.pos.z + v.yaw)) { Yaz("NaN", nr); break; }
                     if (dh > hv * dt + .62) Yaz("ışınlanma", $"{nr} {dh:F2} m |" + Kutular(C, asil, ox, oz, 3, oy)); if (dy > .3 + 1.3 * dh) Yaz("yukarı sıçrama", $"{nr} {dy:F2} m |" + Kutular(C, asil, v.pos.x, v.pos.z, 2, v.pos.y)); if (Math.Abs(HM.Sar(v.yaw - oyaw)) > .2) Yaz("savrulma", $"{nr} {HM.Sar(v.yaw - oyaw):F2} rad");
                     if (C.Buyuk) { double yer = C.Arazi.YerY(v.pos.x, v.pos.z, v.pos.y + .5); if (v.pos.y < yer - .9) { Yaz("yerin altı", $"{nr} zemin {yer:F1}"); break; } if (Math.Min(-v.pos.y, H.Derin(v.pos.x, v.pos.z)) > 1.5) { lock (S) suda += dt; if (!rap) { rap = true; Yaz("suyun altında sürüş", nr + $" derin {H.Derin(v.pos.x, v.pos.z):F1}"); } break; } } if (v.havaT > 4) { Yaz("uzun süre havada", nr); v.havaT = 0; }
+                    if (c % 90 == 0 && HM.Boy(v.vx, v.vz) < 4)
+                    {   // inilen yer: duvarın içinde ya da öte yanında olmasın
+                        var q = new Nokta(); Binis.InisYeri(D, v, r.Next(Math.Max(1, v.bil.koltuk.Length)), q); double L = HM.Boy(q.x - v.pos.x, q.z - v.pos.z), ix = q.x, iz2 = q.z, yy = q.y; inis++; H.Carp(q, .3, q.y, 1.6); if (HM.Boy(q.x - ix, q.z - iz2) > .12) Yaz("inince duvarın içinde", $"{nr} → {ix:F1},{yy:F1},{iz2:F1}"); else if (D.Isin(v.pos.x, v.pos.y + 1.2, v.pos.z, (ix - v.pos.x) / L, 0, (iz2 - v.pos.z) / L, L) < L - .1) Yaz("inince duvarın öte yanında", $"{nr} → {ix:F1},{yy:F1},{iz2:F1}"); if (Math.Abs(yy - v.pos.y) > 2.5) Yaz("inince düşüyor", $"{nr} → {ix:F1},{yy:F1},{iz2:F1}");
+                    }
                     lock (o) yol += dh; lock (enHiz) { enHiz.TryGetValue(v.ad, out double eh); if (v.speed > eh) enHiz[v.ad] = v.speed; }
                     if (t - bt > 5) { double u = HM.Boy(v.pos.x - bx, v.pos.z - bz); if (u < 2) { if (++sik == 5) Yaz("takıldı (25 sn)", $"{v.ad} {v.pos.x:F1},{v.pos.y:F1},{v.pos.z:F1} n{n} başlangıç {HM.Boy(v.pos.x - b.x, v.pos.z - b.z):F0} m yaw {v.yaw:F2} |" + Kutular(C, asil, v.pos.x, v.pos.z, v.olcu.len / 2, v.pos.y)); } else { if (sik >= 5) Yaz("  sonradan kurtulan", nr); sik = 0; } bx = v.pos.x; bz = v.pos.z; bt = t; if (sik > 9) break; }
                 }
                 lock (S) carp += o.carpma;
             }
         })).ToArray(); Task.WaitAll(T);
-        Console.WriteLine($"{ad}: {N} sürüş × {sn} sn, {yol / 1000:F0} km, {carp} çarpma, en yüksek hız " + string.Join(" ", enHiz.Select(e => $"{e.Key} {e.Value * 3.6:F0}"))); int kotu = 0; foreach (var s in S) { if (!s.Key.StartsWith(" ")) kotu += s.Value.Count; Console.WriteLine($"  {s.Key}: {s.Value.Count}"); foreach (var l in s.Value.Where((q, i) => i % Math.Max(1, s.Value.Count / 12) == 0).Take(14)) Console.WriteLine("      " + l); } return kotu == 0 ? 0 : 1;
+        Console.WriteLine($"{ad}: {N} sürüş × {sn} sn, {yol / 1000:F0} km, {carp} çarpma, {inis} iniş, en yüksek hız " + string.Join(" ", enHiz.Select(e => $"{e.Key} {e.Value * 3.6:F0}"))); int kotu = 0; foreach (var s in S) { if (!s.Key.StartsWith(" ")) kotu += s.Value.Count; Console.WriteLine($"  {s.Key}: {s.Value.Count}"); foreach (var l in s.Value.Where((q, i) => i % Math.Max(1, s.Value.Count / 12) == 0).Take(14)) Console.WriteLine("      " + l); } return kotu == 0 ? 0 : 1;
     }
     static bool SurusKara(string a) { var v = new AracDurum(); v.Kur(a, null); return !v.Hava; }
 }

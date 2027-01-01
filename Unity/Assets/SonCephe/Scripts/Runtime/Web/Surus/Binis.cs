@@ -31,12 +31,23 @@ namespace SonCephe.Web.Surus
         /// </summary>
         public static void InisYeri(ISurusDunyasi d, AracDurum v, int koltuk, Nokta o)
         {
-            var K = v.bil.koltuk; var k = K[koltuk >= 0 && koltuk < K.Length ? koltuk : 0]; double kx = -SurusVeri.Tam(k.yer.x), kz = SurusVeri.Tam(k.yer.z), s = Math.Sin(v.yaw), c = Math.Cos(v.yaw), y = v.pos.y, hx = v.olcu.hx, hz = v.olcu.hz; int yan = kx >= 0 ? 1 : -1;
+            var K = v.bil.koltuk; var k = K[koltuk >= 0 && koltuk < K.Length ? koltuk : 0]; double kx = -SurusVeri.Tam(k.yer.x), kz = SurusVeri.Tam(k.yer.z), s = Math.Sin(v.yaw), c = Math.Cos(v.yaw), y = v.pos.y, hx = v.olcu.hx, hz = v.olcu.hz; int yan = kx >= 0 ? 1 : -1; if (!SurusYardim.Web && AcikYer(d, v, yan, kz, hx, hz, o)) return;
             for (int i = 0; i < 5; i++)
             {
                 double dx = i == 0 ? yan * (hx + .65) : i == 1 ? -yan * (hx + .65) : i == 4 ? yan * (hx + 1.4) : 0, dz = i < 2 ? kz : i == 2 ? -hz - .8 : i == 3 ? hz + .8 : 0; o.x = v.pos.x + dx * c + dz * s; o.y = y; o.z = v.pos.z - dx * s + dz * c; double x = o.x, z = o.z; d.Carp(o, .4, y, null); if (HM.Boy(o.x - x, o.z - z) < .3) break;
             }
             o.y = d.Zemin(o.x, o.z, y + .6);
+        }
+        // Araçla arasında duvar olmayan, ayakta durulabilen, yerden çok yüksekte ya da çukurda kalmayan ilk yer: ince duvarın öte yanına inilmez.
+        static bool AcikYer(ISurusDunyasi d, AracDurum v, int yan, double kz, double hx, double hz, Nokta o)
+        {
+            double s = Math.Sin(v.yaw), c = Math.Cos(v.yaw), y = v.pos.y; for (int i = 0; i < 14; i++)
+            {
+                double u = i < 4 ? .65 : i < 8 ? 1.1 : 2, dx, dz; int q = i < 8 ? i % 4 : i - 8; if (q == 0) { dx = yan * (hx + u); dz = kz; } else if (q == 1) { dx = -yan * (hx + u); dz = kz; } else if (q == 2) { dx = 0; dz = -hz - u; } else if (q == 3) { dx = 0; dz = hz + u; } else { dx = yan * (hx + 1); dz = q == 4 ? -hz - 1 : hz + 1; }
+                double x = v.pos.x + dx * c + dz * s, z = v.pos.z - dx * s + dz * c, g = d.Zemin(x, z, y + .6); if (Math.Abs(g - y) > 1.2) continue; o.x = x; o.y = g; o.z = z; d.Carp(o, .36, g, null); if (HM.Boy(o.x - x, o.z - z) > .12) continue;
+                double L = HM.Boy(x - v.pos.x, z - v.pos.z); if (d.Isin(v.pos.x, y + 1.2, v.pos.z, (x - v.pos.x) / L, (g - y) / L, (z - v.pos.z) / L, L) < L - .05) continue; o.y = d.Zemin(o.x, o.z, g + .3); return true;
+            }
+            return false;
         }
         /// <summary>Hızlı giden araçtan inmenin hasarı: 9 m/sn'nin üstünde her m/sn 3 can, en çok 55.</summary>
         public static double InisHasari(double hiz) { hiz = Math.Abs(hiz); return hiz > 9 ? Math.Min(55, (hiz - 9) * 3) : 0; }

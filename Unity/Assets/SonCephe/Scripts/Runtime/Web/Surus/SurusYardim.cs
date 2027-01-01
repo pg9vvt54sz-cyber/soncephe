@@ -64,22 +64,22 @@ namespace SonCephe.Web.Surus
         {
             if (Web) return false; var k = v.sik; if (k.t > 0)
             {
-                double q = Math.Min(1, dt / k.t); k.t -= dt; v.pos.x += (k.hx - v.pos.x) * q; v.pos.z += (k.hz - v.pos.z) * q; v.yaw = HM.Sar(v.yaw + HM.Sar(k.hyaw - v.yaw) * q); v.vx = v.vz = v.yawV = v.speed = 0; if (k.t <= 0) k.Sifirla(v.pos.x, v.pos.z); return true;
+                double q = Math.Min(1, dt / k.t); k.t -= dt; v.pos.x += (k.hx - v.pos.x) * q; v.pos.z += (k.hz - v.pos.z) * q; v.pos.y += (k.hy - v.pos.y) * q; v.yaw = HM.Sar(v.yaw + HM.Sar(k.hyaw - v.yaw) * q); v.vx = v.vz = v.yawV = v.speed = 0; if (k.t <= 0) k.Sifirla(v.pos.x, v.pos.z); return true;
             }
             if (HM.Boy(v.pos.x - k.ux, v.pos.z - k.uz) > 3.5) { k.ux = v.pos.x; k.uz = v.pos.z; k.uI = k.uG = 0; } if (gaz > .3) k.uI += dt; else if (gaz < -.3) k.uG += dt; bool uzun = k.uI > 4 && k.uG > 4; // bir iki metrelik çukurda gidip geliyor
             if (!uzun && HM.Boy(v.pos.x - k.x, v.pos.z - k.z) > .8) { k.Sifirla(v.pos.x, v.pos.z); return false; } if (gaz > .3) k.ileri += dt; else if (gaz < -.3) k.geri += dt; if (!uzun && (k.ileri < .9 || k.geri < .9 || k.ileri + k.geri < 2.6)) return false; k.ileri = k.geri = k.uI = k.uG = 0;
-            k.tekrar = HM.Boy(v.pos.x - k.sx, v.pos.z - k.sz) < 4.5 ? Math.Min(4, k.tekrar + 1) : 0; if (uzun && k.tekrar < 2) k.tekrar = 2; // aynı yerde yine sıkıştıysa daha uzağa bakılır
-            double y = v.pos.y, acik = k.tekrar > 0 ? 4 : 2.4; for (double u = .4 + k.tekrar * 1.3; u < 4.3 + k.tekrar * 1.3; u += .35) for (int i = 0; i < 16; i++) for (int j = 0; j < 5; j++)
+            k.tekrar = HM.Boy(v.pos.x - k.sx, v.pos.z - k.sz) < 4.5 ? Math.Min(6, k.tekrar + 1) : 0; if (uzun && k.tekrar < 2) k.tekrar = 2; // aynı yerde yine sıkıştıysa daha uzağa bakılır
+            double y = v.pos.y, acik = k.tekrar > 0 ? 4 : 2.4; for (double u = .4 + Math.Min(3, k.tekrar) * 1.3; u < 4.3 + k.tekrar * 1.3; u += .35) for (int i = 0; i < 16; i++) for (int j = 0; j < 5; j++)
                     {
-                        double a = v.yaw + i * Math.PI / 8, x = v.pos.x + Math.Sin(a) * u, z = v.pos.z + Math.Cos(a) * u, w = v.yaw + (j == 0 ? 0 : j == 1 ? .4 : j == 2 ? -.4 : j == 3 ? .9 : -.9), g = d.Zemin(x, z, y); if (Math.Abs(g - y) > 1.3 || d.Derin(x, z) > .8 && g < 0) continue;
+                        double a = v.yaw + i * Math.PI / 8, x = v.pos.x + Math.Sin(a) * u, z = v.pos.z + Math.Cos(a) * u, w = v.yaw + (j == 0 ? 0 : j == 1 ? .4 : j == 2 ? -.4 : j == 3 ? .9 : -.9), g = d.Zemin(x, z, y); if (Math.Abs(g - y) > 1.3 + k.tekrar * .4 || d.Derin(x, z) > .8 && g < 0) continue;
                         if (Girinti(v, x, z, g, w, r + .06, uc, g + tirman) > .001) continue; double s = Math.Sin(w), c = Math.Cos(w); bool yol = false; // önü ya da arkası da açık olmalı
                         for (int m = -1; m < 2 && !yol; m += 2) { yol = true; for (double q = acik * .5; q <= acik && yol; q += acik * .5) { double X = x + s * q * m, Z = z + c * q * m, G = d.Zemin(X, Z, g); yol = G - g < q * .7 && Girinti(v, X, Z, G, w, r, uc, G + tirman) < .001; } } if (!yol) continue;
-                        k.hx = k.sx = x; k.hz = k.sz = z; k.hyaw = w; k.t = Math.Max(.25, u / 7); return true;
+                        k.hx = k.sx = x; k.hz = k.sz = z; k.hy = g; k.hyaw = w; k.t = Math.Max(.25, u / 7); return true;
                     }
-            return false;
+            k.sx = v.pos.x; k.sz = v.pos.z; return false; // bulunamadı: sonraki denemede daha uzağa bakılır
         }
     }
 
     /// <summary>Aracın sıkışma sayacı ve kurtulurken gideceği yer.</summary>
-    public sealed class SikismaDurumu { public double x, z, ileri, geri, hx, hz, hyaw, t, sx = 1e9, sz = 1e9, ux, uz, uI, uG; public int tekrar; public void Sifirla(double X, double Z) { x = X; z = Z; ileri = geri = t = 0; } }
+    public sealed class SikismaDurumu { public double x, z, ileri, geri, hx, hy, hz, hyaw, t, sx = 1e9, sz = 1e9, ux, uz, uI, uG; public int tekrar; public void Sifirla(double X, double Z) { x = X; z = Z; ileri = geri = t = 0; } }
 }
