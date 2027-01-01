@@ -39,7 +39,7 @@ function sinirKur(H, W, N) { const e = DUZ * 64 | 0, A = 2, n = (N - 1) / A + 1,
 export function araziAc(J, buf) {
   const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf), { W, N } = J, Y = W / 2, B = W / (N - 1), NN = N * N, H = new Int16Array(NN), MN = J.MN, mac = new Uint8Array(MN * MN * 4); let o = 0;
   for (let j = 0, k = 0; j < N; j++) for (let i = 0, p = 0; i < N; i++, k++) { p = (p + (u8[k] | u8[NN + k] << 8)) << 16 >> 16; H[k] = p; } o = NN * 2;
-  const SN = J.SIP ? sinirKur(H, W, N) : null; if (SN) { const e = DUZ * 64 | 0; for (let k = 0; k < NN; k++) if (H[k] < e) H[k] = e; /* suyun yeri düz topraktır; kıyıya konmuş tekne, iskele ve sudaki kayalar çıkar */ J.ESYA = J.ESYA.filter(q => !/^(Tekne|Iskele)$/.test(J.ESAD[q[0]]) && SN.u(q[1], q[2]) < -PAY + 1); }
+  const SN = J.SIP && !J.DENIZ ? sinirKur(H, W, N) : null; /* DENIZ (Çanakkale 1915): deniz gerçek sudur, harita sınırı karenin kenarıdır */ if (SN) { const e = DUZ * 64 | 0; for (let k = 0; k < NN; k++) if (H[k] < e) H[k] = e; /* suyun yeri düz topraktır; kıyıya konmuş tekne, iskele ve sudaki kayalar çıkar */ J.ESYA = J.ESYA.filter(q => !/^(Tekne|Iskele)$/.test(J.ESAD[q[0]]) && SN.u(q[1], q[2]) < -PAY + 1); }
    if (J.HARABE) duzle126(J, H, W, N); // harabelerin altı düz
   for (let q = 0; q < 4; q++) for (let j = 0; j < MN; j++) for (let i = 0, p = 0; i < MN; i++, o++) mac[(j * MN + i) * 4 + q] = p = p + u8[o] & 255;
   const DN = Math.ceil(W / DOG), say = new Uint32Array(DN * DN + 1); for (let i = 0; i < DN * DN; i++, o++) say[i + 1] = say[i] + u8[o]; const AG0 = say[DN * DN], T = [0, 1, 2, 3].map(q => u8.slice(o + q * AG0, o + (q + 1) * AG0)), AG = seyrelt(DN, say, T, AG0);
