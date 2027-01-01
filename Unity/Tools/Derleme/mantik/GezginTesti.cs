@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 static class GezginTesti
 {
     sealed class Olay : IHareketOlay { public double hasar; public void Ses(string a, double s) { } public void Hasar(double n) { hasar += n; } public void Ayak(Nokta p, double h) { } }
-    static readonly int IZ = int.Parse(Environment.GetEnvironmentVariable("IZ") ?? "4"); static readonly int TEK = int.Parse(Environment.GetEnvironmentVariable("TEK") ?? "-1"); static readonly object K = new object(); static readonly SortedDictionary<string, List<string>> S = new SortedDictionary<string, List<string>>();
+    static readonly int IZ = int.Parse(Environment.GetEnvironmentVariable("IZ") ?? "4"); static readonly int TEK = int.Parse(Environment.GetEnvironmentVariable("TEK") ?? "-1"); static readonly object K = new object(); static readonly BinaryWriter IZYAZ = Environment.GetEnvironmentVariable("IZYAZ") is string iy && iy != "" ? new BinaryWriter(File.Create(iy)) : null; /* yürüyüş izleri 20 Hz: yer_denetimi.cjs bunları sunucunun kuralından geçirir */ static readonly SortedDictionary<string, List<string>> S = new SortedDictionary<string, List<string>>();
     static void Yaz(string tur, double x, double y, double z, string ek) { lock (K) { if (!S.TryGetValue(tur, out var l)) S[tur] = l = new List<string>(); l.Add($"{x:F1},{y:F1},{z:F1} {ek}"); } }
     static string Kutular(HaritaCarpisma C, double x, double z, double r, double y)
     {
@@ -28,7 +28,7 @@ static class GezginTesti
                     if (G.Count > 0 && n % 2 == 0) { var g = HaritaPaketi.Dizi(G[r.Next(G.Count)]); x = g[0]; y = g[1] + .1; z = g[2]; y = H.Zemin(x, z, y); } else { x = (r.NextDouble() - .5) * 2 * (C.X - 6); z = (r.NextDouble() - .5) * 2 * (C.Z - 6); y = C.Buyuk ? C.Yer(x, z) : 0; y = H.Zemin(x, z, y); if (H.Derin(x, z) > 1) continue; }
                     q.x = x; q.y = y; q.z = z; H.Carp(q, .3, y, 1.6); bool alt = Math.Abs(q.x - x) + Math.Abs(q.z - z) < .01; H.Alti(q, 1.78, null); ok = alt && Math.Abs(q.x - x) + Math.Abs(q.z - z) < .01 && H.Tavan(x, z, y) > y + 1.7;
                 }
-                if (!ok) continue; m.Sifirla(x, y, z, r.NextDouble() * 6.28); var gr = new OyuncuGirdi { cubukY = 1, bos = n % 3 == 0, silahli = n % 3 != 0, depar = n % 4 != 0 }; double t = 0, ax = x, az = z, at = 0, dt = 1 / 60.0, yonT = 0; int tit = 0, sik = 0; double sx = x, sy = y, sz = z; bool rap = false; int tirOnce = 0; var iz5 = new Queue<string>();
+                if (!ok) continue; m.Sifirla(x, y, z, r.NextDouble() * 6.28); var gr = new OyuncuGirdi { cubukY = 1, bos = n % 3 == 0, silahli = n % 3 != 0, depar = n % 4 != 0 }; double t = 0, ax = x, az = z, at = 0, dt = 1 / 60.0, yonT = 0; int tit = 0, sik = 0; double sx = x, sy = y, sz = z; bool rap = false; int tirOnce = 0; var iz20 = new List<float>(); var iz5 = new Queue<string>();
                 for (int c = 0; c < sn * 60; c++)
                 {
                     t += dt; if ((c & 7) == 0) for (int bi = -1; bi < 2; bi++) for (int bj = -1; bj < 2; bj++) if (iz.TryGetValue(((int)Math.Floor(p.pos.x / 16) + bi, (int)Math.Floor(p.pos.z / 16) + bj), out var L)) foreach (int i in L) if (kd[i] == 0 && Math.Abs(KP[i].X - p.pos.x) < 1.55 && Math.Abs(KP[i].Z - p.pos.z) < 1.55 && Math.Abs(KP[i].Yb - p.pos.y) < 1.5) { KY(i, KP[i].AcYonu(p.pos.x, p.pos.z)); Interlocked.Increment(ref kapiAcilan); }
@@ -39,7 +39,7 @@ static class GezginTesti
                     if (double.IsNaN(p.pos.x + p.pos.y + p.pos.z)) { Yaz("NaN", ox, oy, oz, ""); break; }
                     if (dh > .55 && tirOnce == 0) Yaz("ışınlanma", ox, oy, oz, $"{dh:F2} m → {p.pos.x:F1},{p.pos.y:F1},{p.pos.z:F1} n{n} duruş {d0}→{p.durus} hız {m.yuruyus.S.hiz:F1} t{c} | " + Kutular(C, ox, oz, .3, oy) + " << " + string.Join(" ", iz5));
                     if (dy > .5 && tirOnce == 0) Yaz("yukarı sıçrama", ox, oy, oz, $"{dy:F2} m n{n} t{c} duruş {p.durus} | " + Kutular(C, p.pos.x, p.pos.z, .3, p.pos.y) + " << " + string.Join(" ", iz5));
-                    double yer = C.Buyuk ? C.Arazi.YerY(p.pos.x, p.pos.z, p.pos.y + (C.Arazi.Siper != null ? 0 : .5)) : 0; if (tirOnce == 0 && p.pos.y < yer - .6 && H.Derin(p.pos.x, p.pos.z) < 1) { Yaz("yerin altı", ox, oy, oz, $"n{n} t{c} zemin {yer:F1} y {p.pos.y:F2} arazi {(C.Buyuk ? C.Arazi.Al(p.pos.x, p.pos.z) : 0):F2} " + Kutular(C, p.pos.x, p.pos.z, .3, p.pos.y) + " << " + string.Join(" ", iz5)); break; }
+                    if (IZYAZ != null && c % 3 == 0) iz20.AddRange(new[] { (float)p.pos.x, (float)p.pos.y, (float)p.pos.z }); double yer = C.Buyuk ? C.Arazi.YerY(p.pos.x, p.pos.z, p.pos.y + (C.Arazi.Siper != null ? 0 : .5)) : 0; if (tirOnce == 0 && p.pos.y < yer - .6 && H.Derin(p.pos.x, p.pos.z) < 1) { Yaz("yerin altı", ox, oy, oz, $"n{n} t{c} zemin {yer:F1} y {p.pos.y:F2} arazi {(C.Buyuk ? C.Arazi.Al(p.pos.x, p.pos.z) : 0):F2} " + Kutular(C, p.pos.x, p.pos.z, .3, p.pos.y) + " << " + string.Join(" ", iz5)); break; }
                     if (t - at > 3) { double u = Math.Sqrt((p.pos.x - ax) * (p.pos.x - ax) + (p.pos.z - az) * (p.pos.z - az)); if (u < .9) { if (++sik >= 6 && !rap) { rap = true; Yaz("sıkışma (18+ sn)", p.pos.x, p.pos.y, p.pos.z, $"duruş {p.durus} n{n} hal {m.hal} tavan {H.Tavan(p.pos.x, p.pos.z, p.pos.y) - p.pos.y:F1} |" + Kutular(C, p.pos.x, p.pos.z, .5, p.pos.y)); } } else { if (rap) Yaz("  sonradan kurtulan", p.pos.x, p.pos.y, p.pos.z, ""); sik = 0; rap = false; } ax = p.pos.x; az = p.pos.z; at = t; if (sik >= 14) break; }
                     if (c % 900 == 899)
                     {   // durur: titriyor mu, duvarın içinde mi
@@ -50,8 +50,9 @@ static class GezginTesti
                     }
                     lock (o) yol += dh;
                 }
+                if (IZYAZ != null) lock (K) { IZYAZ.Write(n); IZYAZ.Write(iz20.Count / 3); foreach (float f in iz20) IZYAZ.Write(f); }
             }
-        })).ToArray(); Task.WaitAll(T);
+        })).ToArray(); Task.WaitAll(T); if (IZYAZ != null) IZYAZ.Dispose();
         Console.WriteLine($"{ad}: {N} oyuncu × {sn} sn, {kare} kare, {yol / 1000:F0} km, {kapiAcilan} kapı, {tirSay} tırmanma"); int kotu = 0; foreach (var s in S) { if (!s.Key.StartsWith(" ")) kotu += s.Value.Count; Console.WriteLine($"  {s.Key}: {s.Value.Count}"); foreach (var l in s.Value.Take(14)) Console.WriteLine("      " + l); }
         return kotu == 0 ? 0 : 1;
     }

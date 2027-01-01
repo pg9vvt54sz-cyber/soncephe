@@ -46,6 +46,16 @@ static class MacArayuzTesti
     static void Bolum_dugme()
     {
         var o = new Oyun("egitim"); Donat(o.D); o.Basla(); o.Cek("m_hud"); D("can çubuğu, sayaçlar ve düğmeler kuruldu", o.Y.Yigin.Count > 8 && Dokun.Bul(o.Y, "bBag") == null | true); foreach (var e in o.Y.Yigin) if (e.Kok == null) D("ekran çizildi " + e.GetType().Name, false);
+        { // işaret düğmesi: kendi düzenini yapmış oyuncuda başka düğmenin üstüne gelmez; düzen yoksa yerinden oynamaz
+            var ek = new HudDuzeni.Kutu(0, 0, 844, 390); var gv = new HudDuzeni.Kutu(47, 0, 750, 369); var r = new System.Random(5); int ust = 0, gizli = 0, oynadi = 0; var d0 = new HudDuzeni(); d0.YerBul("bIsr", ek, gv, out double x0, out double y0, out _, out _);
+            for (int q = 0; q < 300; q++)
+            {
+                var z = new HudDuzeni(); z.Ac(); foreach (var g in z.Ogeler) if (g.id != "bIsr" && r.Next(3) == 0) { z.Tasi(g.id, r.NextDouble() * 844, r.NextDouble() * 390, 844, 390); z.Boy(g.id, .6 + r.NextDouble() * 1.4, 844, 390); } z.Kaydet(); if (z.kullanilan == null) continue;
+                if (!z.YerBul("bIsr", ek, gv, out double x, out double y, out _, out _)) { gizli++; continue; } if (Math.Abs(x - x0) + Math.Abs(y - y0) > .1) oynadi++;
+                foreach (var g in z.Ogeler) { if (g.id == "bIsr" || g.id == "zmK" || g.id == "bDur" || g.id == "bChute") continue; if (z.YerBul(g.id, ek, gv, out double gx, out double gy, out double gs, out _) && Math.Abs(gx - x) < (g.en * gs + 34) / 2 && Math.Abs(gy - y) < (g.boy * gs + 34) / 2) { ust++; break; } }
+            }
+            D($"işaret düğmesi 300 özel düzende hiçbir düğmenin üstünde değil (üst üste {ust}, boş yer yok {gizli}, yeri değişen {oynadi})", ust == 0 && gizli < 60 && oynadi > 20); D("düzen yoksa işaret düğmesi yerinde", Math.Abs(x0 - (47 + 750 - 35)) < .1 && Math.Abs(y0 - (369 - 240)) < .1);
+        }
         { // beyaz artı: nişansızken görünür, nişan açılınca (1. ve 3. şahısta) kalkar
             var nz = o.Y.Bul<HudNisanEkrani>(); var xh = nz == null ? null : nz.GetType().GetField("xh", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(nz) as Dugum; bool Art() { o.Kare(2); return xh != null && !xh.sonuk; } bool a0 = Art(); o.D.nisanda = true; bool a1 = Art(); o.D.nisanda = false; bool a2 = Art(); D($"3. şahısta nişan açılınca beyaz artı kalkar, kapanınca döner ({a0} {a1} {a2})", a0 && !a1 && a2);
         }

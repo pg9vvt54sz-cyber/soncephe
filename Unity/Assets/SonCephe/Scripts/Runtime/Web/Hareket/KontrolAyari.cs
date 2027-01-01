@@ -105,7 +105,19 @@ namespace SonCephe.Web.Hareket
         public struct Kutu { public double x, y, en, boy; public Kutu(double x, double y, double en, double boy) { this.x = x; this.y = y; this.en = en; this.boy = boy; } }
         public bool YerBul(string id, Kutu ekran, Kutu guvenli, out double x, out double y, out double s, out double a)
         {
-            if (Ozel(id)) return YerBul(id, ekran.en, ekran.boy, out x, out y, out s, out a); bool v = YerBul(id, guvenli.en, guvenli.boy, out x, out y, out s, out a); x += guvenli.x; y += guvenli.y; return v;
+            if (Ozel(id)) return YerBul(id, ekran.en, ekran.boy, out x, out y, out s, out a); bool v = YerBul(id, guvenli.en, guvenli.boy, out x, out y, out s, out a); x += guvenli.x; y += guvenli.y;
+            if (v && id == "bIsr" && kullanilan != null) { if (!ReferenceEquals(_bosL, kullanilan) || _bosE != ekran.en || _bosB != ekran.boy) { _bosL = kullanilan; _bosE = ekran.en; _bosB = ekran.boy; _bosVar = BosYer(id, ekran, guvenli, x, y, out _bosX, out _bosY); } x = _bosX; y = _bosY; return _bosVar || taslak != null; }
+            return v;
+        }
+        Dictionary<string, AyarKodu.Yer> _bosL; double _bosE, _bosB, _bosX, _bosY; bool _bosVar;
+        /// <summary>Sonradan eklenen düğme, düğmelerini kendi yerleştirmiş oyuncuda hiçbir düğmenin üstüne gelmez: varsayılan yerine en yakın boş yere konur, boş yer yoksa çıkmaz (düzenleyiciden konabilir).</summary>
+        bool BosYer(string id, Kutu ekran, Kutu guvenli, double x0, double y0, out double bx, out double by)
+        {
+            var ben = Oge(id); double yar = ben.en / 2 + 4; var E = new List<Kutu> { new Kutu(0, 0, guvenli.x + 180, guvenli.y + 125), new Kutu(ekran.en / 2 - 110, ekran.boy / 2 - 90, 220, 180) }; // takım listesi, nişangâhın çevresi
+            foreach (var o in _L) { if (o.id == id || o.id == "zmK" || o.id == "bDur" || o.id == "bChute") continue; if (!YerBul(o.id, ekran, guvenli, out double x, out double y, out double s, out _)) continue; double w = o.en * s, h = o.boy * s; E.Add(new Kutu(x - w / 2, y - h / 2, w, h)); }
+            bool Bos(double x, double y) { if (x < guvenli.x + yar || y < guvenli.y + yar || x > guvenli.x + guvenli.en - yar || y > guvenli.y + guvenli.boy - yar) return false; foreach (var k in E) if (x + yar > k.x && x - yar < k.x + k.en && y + yar > k.y && y - yar < k.y + k.boy) return false; return true; }
+            for (double r = 0; r <= 420; r += 10) for (int i = 0, n = r == 0 ? 1 : (int)(r * .63) + 4; i < n; i++) { double q = Math.PI * 2 * i / n; bx = x0 + Math.Cos(q) * r; by = y0 + Math.Sin(q) * r; if (Bos(bx, by)) return true; }
+            bx = x0; by = y0; return false;
         }
 
         // ---- düzenleyici
