@@ -38,5 +38,5 @@
 #lobUst:has(#lobSes:not(.yok)){width:calc(var(--u)*300)}
 @supports not selector(:has(*)){#lobUst{width:calc(var(--u)*300)}}
 @media (max-height:399px){#lobUst:has(#lobSes:not(.yok)){width:calc(var(--u)*300 + 60px)}#lobUst:has(#lobSes:not(.yok))>#sohSat>span{display:none}#lobUst:has(#lobSes:not(.yok))>#sohSat>b{flex:1}}
-@media (max-height:379px){#lbAd.kalabalik .lbA{max-width:92px;font-size:12.5px;padding:0 2px 0 3px}}
-@media (max-height:339px){#lbAd.kalabalik .lbA{max-width:66px;font-size:10px;height:17px}#lbAd.kalabalik .lbA.ben{margin-top:15px}#lobby{--bh:40px}}
+
+@media (max-height:339px){#lobby{--bh:40px}}
