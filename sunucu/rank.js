@@ -60,7 +60,8 @@ class Rank {
         if (kisi && kisi < 30) { d *= kisi / 30; kis.push('az'); } if (g >= 4 && s.dusman != null && r < 1) { d *= g >= 6 ? .35 + .65 * r : .6 + .4 * r; kis.push('bot'); } }
       if (d > 0) { if (s.won && s.surv < 180) { d = Math.min(d, 3); kis.push('kisa'); } else if (!s.won && s.surv < 60) { d = 0; kis.push('kisa'); } G.ard = s.surv < 300 ? G.ard + 1 : 0; if (G.ard >= 3) { d *= .25; kis.push('seri'); } }
       if (d > 0 && G.poz >= 400) { d *= G.poz >= 900 ? 0 : G.poz >= 600 ? .2 : .5; kis.push('gunluk'); }
-      if (s.terk) { G.terk++; d = Math.min(d, 0) - (3 + g * 2) * Math.min(2, 1 + (G.terk - 1) * .25); kis.push('terk'); }
+      if (s.muaf) d = Math.max(d, 0); // bağlantısı maç başlamadan koptu ve dönmedi
+      else if (s.terk) { G.terk++; d = Math.min(d, 0) - (3 + g * 2) * Math.min(2, 1 + (G.terk - 1) * .25); kis.push('terk'); }
       d = Math.max(-Math.round(q.kp), Math.round(d)); if (d > 0) G.poz += d; }
     q.kp = Math.max(0, q.kp + d); q.en = Math.max(q.en, q.kp); q.t = now; q.mac++; if (s.won) q.win++; else q.olum++; q.kill += say(s.kills); q.dmg += Math.round(say(s.dmg)); q.sure += Math.round(say(s.surv));
     if (q.kp < HAKIM) delete q.ft; s.kpd = d; s.kp1 = q.kp; s.kn1 = modKn(q); R.sen = Math.max(R.sen, s.kn1); this.yansit(a); if (kis.length && !s.puansiz) s.kis = kis; if (KDM.CER_AD[grup(R.en)] !== KDM.CER_AD[grup(enk0)] && grup(R.en) > grup(enk0)) s.cy = KDM.CER_AD[grup(R.en)]; // yeni açılan çerçeve
