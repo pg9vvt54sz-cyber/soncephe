@@ -29,7 +29,7 @@ body{--sl:max(12px,calc(var(--sal,0px)*.84 + 4px));--sr:max(12px,calc(var(--sar,
 .g0{--k:#d98a4e}.g1{--k:#d3dbe6}.g2{--k:#ffc84a}.g3{--k:#6fd8ff}.g4{--k:#3fd878}.g5{--k:#b877ff}.g6{--k:#ff5a3c}.g7{--k:#4f9dff}.g8{--k:#ffb02e}.g9{--k:#ff4a4a}
 
 /* ---------------------------------------------------------------- açılış, giriş, kayıt */
-#kapi .ark,#kapi.bas .ark{inset:0;background:url(img/y/acilis.webp) 50%/cover;animation:none}#kapi .ark:after,#kapi.bas .ark:after{display:none}
+#kapi .ark,#kapi.bas .ark{inset:0;background:url(img/y/acilis.webp) 50%/cover;animation:none;opacity:1;transition:none}#kapi .ark:after,#kapi.bas .ark:after{display:none}
 #kapi .kpLogo,#kapi.bas .kpLogo{left:calc(max(var(--sl) + var(--d)*8,var(--d)*65));bottom:max(calc(var(--sab,0px) + var(--d)*4),calc(var(--d)*48));height:calc(var(--d)*137);gap:calc(var(--d)*2);transform:none;transition:opacity .3s}#kapi .kpLogo{opacity:0}#kapi.form .kpLogo,#kapi.hataV .kpLogo{opacity:1}
 #kapi .kpLogo img{width:calc(var(--d)*252);height:calc(var(--d)*143);filter:none}#kapi .kpLogo h1{margin:0;font:italic 700 calc(var(--d)*121)/1 var(--bc);letter-spacing:0;color:var(--krem);text-shadow:0 3px 12px rgba(0,0,0,.7)}
 #kapi .kpForm,#kapi .kpHk{right:max(calc(var(--sr) + var(--d)*19),4.8%);width:calc(var(--d)*645);top:0;bottom:max(var(--sab,0px),calc(var(--d)*30))}

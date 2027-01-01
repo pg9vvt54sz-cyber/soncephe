@@ -114,15 +114,8 @@ body:has(#yazP.on) #yazL,body:has(#yazP.on) #hud #yazO{visibility:hidden}
 .kkK .ikR{font-size:14px;line-height:16px;font-weight:700;color:var(--altin,#ffcf57);white-space:nowrap}.kkK .ikR small{display:none}.kkK .ikI{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;padding-top:5px;border-top:1px solid rgba(255,255,255,.12)}.kkK .ikI b{display:block;font-size:15px;line-height:16px;font-weight:700}
 #izleP .izK{margin:0 0 6px auto}@media (max-height:369px){#izleP .izK{position:absolute;right:0;bottom:0;margin:0;z-index:2}}#yazP .yzC{position:absolute;left:calc(100% + 8px);top:140px}
 /* (121) yükleme ekranı: çubuksuz ve yazısız, tam ekran görsel */
-#load{display:none;background:#0b0d10;overflow:hidden;padding:0}#load.on{display:block}
-#load .ykR{position:absolute;inset:0;background:50% 35%/cover no-repeat;animation:ykYak 26s ease-out both}#load #ykR1{opacity:0;transition:opacity .5s}#load #ykR1.var{opacity:1}#load.ilk #ykR0{background-image:url(img/acilis.jpg);background-position:50% 40%}@keyframes ykYak{from{transform:scale(1)}to{transform:scale(1.1)}}
-#load::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,10,12,.72),rgba(8,10,12,.12) 52%,transparent),linear-gradient(0deg,rgba(8,10,12,.82),transparent 46%)}
-#load .ykY{position:absolute;z-index:1;left:max(calc(var(--sal) + 26px),5%);bottom:max(calc(var(--sab) + 24px),9%);max-width:56%;color:#fff;animation:ykGir .7s cubic-bezier(.2,.7,.2,1) both}@keyframes ykGir{from{opacity:0;transform:translateY(14px)}}
-#load .ykY i{display:block;width:54px;height:3px;margin-bottom:12px;background:var(--altin,#ffcf57)}#load .ykY h1{font:700 clamp(34px,calc(var(--vh)*13),62px)/1 Oswald,sans-serif;letter-spacing:.02em;text-shadow:0 3px 24px rgba(0,0,0,.6)}#load .ykY p{margin:8px 0 0;font:600 17px/1.2 "Barlow Condensed",sans-serif;color:#e3e7ea}#load .ykY p:empty{display:none}
-#load.ilk .ykY h1{color:#f1c65c}#load #yukTk{position:absolute;z-index:1;right:max(calc(var(--sar) + 22px),4%);bottom:max(calc(var(--sab) + 22px),8%);margin:0;color:#fff;text-shadow:0 1px 6px #000}#load.ilk #yukTk{display:none}
+#load{display:none;background:#0b0d10 url(img/y/acilis.webp) 50%/cover no-repeat;overflow:hidden;padding:0}#load.on{display:block}
 #load #loadTxt{display:none;position:absolute;z-index:2;left:50%;top:max(calc(var(--sat) + 18px),12%);transform:translateX(-50%);width:max-content;max-width:min(560px,84%);padding:10px 18px;border-radius:4px;background:rgba(10,13,16,.82);color:#fff;font:600 16px/1.35 "Barlow Condensed",sans-serif;text-align:center}#load.yazi #loadTxt{display:block}#load #loadHata{position:absolute;z-index:2;left:0;right:0;top:46%;justify-content:center}
-@media (prefers-reduced-motion:reduce){#load .ykR,#load .ykY{animation:none}}
-#load .ykR{will-change:transform}#load #yukTk .avK,#load #yukTk .ykA{display:none}
 /* (121) lobide gülen yüz: Global mesaj kutusunun hemen sağında, aynı hizada */
 #lobby{--jesE:44px}body #lobby>#sohSat{right:calc(var(--sr) + var(--u)*8 + var(--jesE))}
 #lobby>#lbJest{position:absolute;z-index:3;right:calc(var(--sr) + var(--u)*8 - 4px);bottom:calc(var(--bb) + var(--bh) + var(--u)*6 + var(--sohY)/2 - 20px);width:var(--jesE);height:40px;padding:0;display:grid;place-items:center;color:#fff;cursor:pointer}#lobby>#lbJest svg{width:28px;height:28px}#lobby>#lbJest span{display:none}
