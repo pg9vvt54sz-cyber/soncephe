@@ -11,13 +11,13 @@ namespace SonCephe.Web.Savas
         public bool gor, tak, fisek;
         public static float Yum(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
 
-        /// <summary>t: 0–1.</summary>
-        public static DolumEgrisi Al(SilahBilgi g, float t)
+        /// <summary>t: 0–1 · fisek: tek tek dolan silahta girecek fişek (0: dolu takım).</summary>
+        public static DolumEgrisi Al(SilahBilgi g, float t, int fisek = 0)
         {
             var o = new DolumEgrisi { gor = true, tak = true }; string tip = g.ustenDolum ? "mermi" : Tip(g.tur);
             if (tip == "fisek" || tip == "mermi")
             {   // her fişek: kemer → yükleme ağzı → içeri
-                int N = tip == "mermi" ? 5 : 4; float u = Mathf.Clamp((t - .06f) / .86f, 0f, .9999f) * N, s = u % 1f; int i = (int)u; o.a = Yum(0f, .12f, t) * (1f - Yum(.92f, 1f, t));
+                int N = tip == "mermi" ? 5 : 4; if (fisek > 0 && fisek < N) N = fisek; float u = Mathf.Clamp((t - .06f) / .86f, 0f, .9999f) * N, s = u % 1f; int i = (int)u; o.a = Yum(0f, .12f, t) * (1f - Yum(.92f, 1f, t));
                 o.k = (i == 0 ? Yum(0f, .34f, s) : 1f) * (1f - Yum(.42f, .74f, s)); if (i > 0 && s < .3f) o.k = Yum(0f, .28f, s); o.d = 1f - Yum(.72f, .92f, s); o.fisek = s > .36f && s < .93f && t > .06f && t < .92f; o.tak = false; return o;
             }
             o.a = Yum(.02f, .15f, t) * (1f - Yum(.8f, .93f, t)); o.d = Yum(.18f, .3f, t) * (1f - Yum(.64f, .75f, t)); o.k = Yum(.26f, .42f, t) * (1f - Yum(.5f, .66f, t)); o.tak = t < .18f || t > .75f; o.gor = !(t > .39f && t < .53f); return o;

@@ -61,7 +61,7 @@ namespace SonCephe.Web.Savas
         {
             var an = Govde != null ? Govde.animator : null; var b = g != null ? SilahVeri.Bul(g) : null; float r = d.Sarjor > 0f ? d.Sarjor : -1f;
             if (r > 0f && !(_dol > 0f) && b != null) { _dolSure = Mathf.Max(.3f, b.dolum); SavasSesi.Dolum(b, _dolSure, yer); if (an != null) an.SilahIsi("Doldur", _dolSure); if (EfektYonetici.KelebekMi(_desen, g)) EfektYonetici.KelebekSilah(NamluFn, _dolSure); }
-            _dol = r <= 0f ? -1f : _dol < 0f || Mathf.Abs(_dol - r) > .25f ? r : Mathf.Min(1f, _dol + dt / _dolSure);
+            if (r <= 0f) { if (_dol > 0f && an != null) an.DolumEvresi(-1f); _dol = -1f; } else { float s = dt / _dolSure; _dol = _dol < 0f || Mathf.Abs(_dol - r) > .25f ? r : Mathf.Clamp(_dol + s + (r - _dol) * Mathf.Min(1f, dt * 5f), _dol, 1f); if (an != null) an.DolumEvresi(_dol); } // süre eksik fişeğe ve şarjöre göre değişir: ağdan gelen evreye yumuşak yetişir
             if (kl != _klip)
             {
                 if (an != null && (_klip == "Heal_Use" || _klip == "Icecek" || _klip == "Revive_Kneel")) an.EylemBirak(); bool agir = kl == "Knife_Stab"; if (agir || kl == "Knife_Attack" || kl == "Knife_Slash_L") { SesCalar.Cal("bicak", yer, agir ? .75f : .6f, agir ? .78f : 1.06f); if (an != null) an.Eylem(kl, (float)YakinDovus.Bilgi(agir ? Vurus.Agir : kl == "Knife_Attack" ? Vurus.Sag : Vurus.Sol).sure * (agir ? YakinDovus.AgirCarpan(DesenVeri.BicakTuru(_desen)) : 1f)); }

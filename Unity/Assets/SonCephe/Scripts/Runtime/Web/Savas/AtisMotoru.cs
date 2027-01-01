@@ -53,8 +53,12 @@ namespace SonCephe.Web.Savas
         public bool DolumBasla(SilahDegeri d, SilahMermisi m)
         {
             if (d == null || m == null || DolumKalan > 0 || m.sarjor >= d.Sarjor || m.Yedek <= 0) return false;
-            BosDolum = m.sarjor <= 0; DolumKalan = DolumSuresi = d.Dolum; return true;
+            BosDolum = m.sarjor <= 0; int n = d.Sarjor - Math.Max(0, m.sarjor); DolumFisek = Math.Min(n, m.Yedek); DolumKalan = DolumSuresi = d.Dolum * Kisalma(d, m.sarjor, DolumFisek); return true;
         }
+        /// <summary>Bu dolumda girecek fişek.</summary>
+        public int DolumFisek { get; private set; }
+        /// <summary>Tek tek dolan silahta (Kar98, M24, R870) süre girecek fişek kadardır; şarjörlüde içinde mermi varken sürgü çekilmez, biraz kısa sürer. Boş silahta web'in süresi. Dolum hep sonuna varır: sunucunun atış sayacı %55'i görmeden sıfırlanmaz.</summary>
+        static double Kisalma(SilahDegeri d, int sarjor, int fisek) { var g = d.Bilgi; return g != null && (g.ustenDolum || g.parca > 1) ? .35 + .65 * Math.Min(1, (double)fisek / Math.Max(1, d.Sarjor)) : sarjor > 0 ? .88 : 1; }
 
         /// <summary>Parmak kalkınca ateş ayarı: basılıyken yalnız nişan alınır. true: bu silahta geçerli.</summary>
         bool Birak(SilahBilgi g, in AtisGirdi i, double dt)

@@ -117,6 +117,8 @@ namespace SonCephe.Web.Savas
         /// <summary>Birinci şahısta, dürbünde ya da kapalı araçta hiçbiri çizilmez.</summary>
         public void Gizle(bool g) { if (_gizli == g) return; _gizli = g; if (_esyaG != null) _esyaG.SetActive(!g); for (int i = 0; i < 3; i++) if (_t[i].g != null) _t[i].g.gameObject.SetActive(!g && _kuruldu); if (_bicak != null) _bicak.gameObject.SetActive(_bicakVar && !g && _kuruldu); if (_bomba != null) _bomba.gameObject.SetActive(_bombaVar && !g && _kuruldu); }
 
+        /// <summary>Tek tek dolan silahta bu dolumda girecek fişek (0: dolu takım).</summary>
+        public int fisek;
         /// <summary>Her karede (animasyondan önce de olur): elden sırta geçiş, şarjör ve pompa. dolum: 0–1, sürmüyorsa −1 · atisGecen: son atıştan bu yana sn.</summary>
         public void Kare(float dt, float dolum, float atisGecen)
         {
@@ -124,7 +126,7 @@ namespace SonCephe.Web.Savas
             for (int i = 0; i < 3; i++)
             {
                 var t = _t[i]; if (t.g == null) continue; if (t.gec < 1f) { t.gec = Mathf.Min(1f, t.gec + dt / GecisSn); float k = t.gec * t.gec * (3f - 2f * t.gec); var n = t.g.transform; n.localPosition = Vector3.Lerp(t.bp, t.hp, k); n.localRotation = Quaternion.Slerp(t.bq, t.hq, k); if (_ik != null) _ik.SilahYer(n); }
-                if (!t.elde) continue; int s = 0; if (dolum >= 0f && dolum < 1f) { var e = DolumEgrisi.Al(t.g.Bilgi, dolum); s = t.g.Bilgi.ustenDolum || t.g.Bilgi.parca > 1 ? e.fisek ? 1 : 0 : e.tak ? 0 : e.gor ? 1 : 2; }
+                if (!t.elde) continue; int s = 0; if (dolum >= 0f && dolum < 1f) { var e = DolumEgrisi.Al(t.g.Bilgi, dolum, fisek); s = t.g.Bilgi.ustenDolum || t.g.Bilgi.parca > 1 ? e.fisek ? 1 : 0 : e.tak ? 0 : e.gor ? 1 : 2; }
                 if (s != t.sarjor) { if (s == 0) SarjorTak(t); else { t.sarjor = s; t.g.SarjorCikar(s == 1 ? _sol : null, _kar); } } if (t.g.Bilgi.parca > 1 && atisGecen < 1.2f) t.g.PompaKoy(atisGecen);
             }
         }

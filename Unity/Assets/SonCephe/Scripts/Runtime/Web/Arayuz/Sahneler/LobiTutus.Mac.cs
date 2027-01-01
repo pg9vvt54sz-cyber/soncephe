@@ -13,7 +13,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
     public sealed partial class LobiTutus
     {
         /// <summary>Bir karenin girdisi. evre: adım çevrimi 0–1 · yon: gidiş yönü (rad, 0 ileri) · dolum, cek, koy, incele: işin evresi 0–1, sürmüyorsa −1 · cekme: duvarda geri çekilme (m).</summary>
-        public struct MacGirdi { public float dt, hiz, yon, evre, com, yat, surun, hava, nisan, depar, dolum, cek, koy, incele, eylem, duvar, atisGecen; public bool tetik; public UstGovde ust; public Vector3 bak; }
+        public struct MacGirdi { public int fisek; public float dt, hiz, yon, evre, com, yat, surun, hava, nisan, depar, dolum, cek, koy, incele, eylem, duvar, atisGecen; public bool tetik; public UstGovde ust; public Vector3 bak; }
 
         static readonly string[] s_Durus = { "yuru", "kos", "depar", "comel", "hava", "nisan", "yat", "surun" };
         static readonly float[] s_Rahat = { -.035f, -.13f, .02f, -.16f, .16f, -.06f };
@@ -121,7 +121,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
             El(_sag, gh, gq, t.sag, sagW, s, kol, true, !g.tetik, kq * ds);
             if (t.sol != null && solW > .002f)
             {
-                var lp = t.sol.yer; var lq = t.sol.donus; if (b.parca > 1) lp.z -= SilahHareket.Pompa(g.atisGecen); if (ym > 0f && dip) lp.z -= Mathf.Clamp(t.sol.yer.z - t.sag.yer.z - .21f, 0f, .17f) * ym; var E = default(DolumEgrisi); if (dol) { E = DolumEgrisi.Al(b, g.dolum); lp = Vector3.Lerp(lp, t.sarjor.yer + DolumEgrisi.Cekme(b, E.d), E.a); lq = Quaternion.Slerp(lq, t.sarjor.donus, E.a); }
+                var lp = t.sol.yer; var lq = t.sol.donus; if (b.parca > 1) lp.z -= SilahHareket.Pompa(g.atisGecen); if (ym > 0f && dip) lp.z -= Mathf.Clamp(t.sol.yer.z - t.sag.yer.z - .21f, 0f, .17f) * ym; var E = default(DolumEgrisi); if (dol) { E = DolumEgrisi.Al(b, g.dolum, g.fisek); lp = Vector3.Lerp(lp, t.sarjor.yer + DolumEgrisi.Cekme(b, E.d), E.a); lq = Quaternion.Slerp(lq, t.sarjor.donus, E.a); }
                 var h = yer + q * lp; var hq = q * lq; if (dol && E.k > 0f) { var kem = ym > .3f ? _uc + gf * new Vector3(-.20f, .02f, .10f) : Yerel(_kalca.position) + new Vector3(-.17f, .02f, .17f); h = Vector3.Lerp(h, kem, E.k) + new Vector3(0f, 0f, E.k * (1f - E.k) * .10f); }
                 var lh = Dunya(h); var ld = kq * hq; El(_sol, lh, ld, dol && E.a > .5f ? t.sarjor : t.sol, solW, s, kol, false, false, kq * dl);
                 if (solW > .999f) { float ser = dol ? Mathf.Max(E.k, E.a * .6f) : 0f; var gd = Gevset(_sol, ld, Mathf.Lerp(.7f, .3f, ser), Mathf.Lerp(.7f, 1f, ser), Mathf.Lerp(.45f, 1.7f, ser)); El(_sol, lh, gd, dol && E.a > .5f ? t.sarjor : t.sol, 1f, s, kol, false, false, kq * dl); }

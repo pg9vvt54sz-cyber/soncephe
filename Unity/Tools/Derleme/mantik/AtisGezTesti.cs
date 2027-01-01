@@ -22,6 +22,18 @@ static class AtisGezTesti
         }
         // Kar98 atıp tabancaya geçen hemen ateş eder; Kar98'e dönen beklemeyi atlatamaz
         { var A = new AtisMotoru(); var k = SilahDegeri.Hesapla(SilahVeri.Bul("Kar98"), _ => null); var t = SilahDegeri.Hesapla(SilahVeri.Bul("M416"), _ => null); var mk = new SilahMermisi { sarjor = 5, kutu = new YedekKutu { n = 9 } }; var mt = new SilahMermisi { sarjor = 30, kutu = new YedekKutu { n = 9 } }; var bas = new AtisGirdi { tetik = true, yerde = true }; var bos = new AtisGirdi { yerde = true }; A.SilahDegisti(0, "Kar98"); A.Kare(.016, k, mk, bas, out _); Bak(mk.sarjor == 4, "Kar98 atmadı"); A.SilahDegisti(.4, "M416"); double s = 0; while (mt.sarjor == 30 && s < 3) { s += .016; A.Kare(.016, t, mt, bas, out _); } Bak(s < .45, $"silah değişince {s:F2} sn ateş etmiyor"); A.SilahDegisti(.4, "Kar98"); double s2 = 0; while (mk.sarjor == 4 && s2 < 3) { s2 += .016; A.Kare(.016, k, mk, s2 % .05 < .025 ? bas : bos, out _); } Bak(s + s2 > 1.2, $"Kar98 {s + s2:F2} sn'de ikinci kez attı"); Console.WriteLine($"silah değiştirme: M416 {s:F2} sn sonra, Kar98 {s + s2:F2} sn sonra"); }
+        // yarım şarjörde dolum: şarjörlüde ×0,88; Kar98, M24 ve R870'te girecek fişek kadar. Sunucuya en seyrek aralıkta (78 ms) giden evre %55'i mutlaka geçer, yoksa atış sayacı sıfırlanmaz
+        foreach (var id in new[] { "M416", "AWM", "M1911", "M249", "Kar98", "M24", "R870" })
+        {
+            var d = SilahDegeri.Hesapla(SilahVeri.Bul(id), _ => null); bool tek = id == "Kar98" || id == "M24" || id == "R870"; string satir = $"dolum {id,-6} boş {d.Dolum:F2}"; double once = 0;
+            foreach (int kalan in new[] { d.Sarjor - 1, d.Sarjor / 2, 0 }) foreach (int yedek in new[] { 200, 1 })
+            {
+                var m = new SilahMermisi { sarjor = kalan, kutu = new YedekKutu { n = yedek } }; var A = new AtisMotoru(); int gir = Math.Min(d.Sarjor - kalan, yedek); double bek = d.Dolum * (tek ? .35 + .65 * gir / d.Sarjor : kalan > 0 ? .88 : 1), s = 0, ag = 0, sonAg = 0; bool bit = false; Bak(A.DolumBasla(d, m) && A.DolumFisek == gir, $"{id} {kalan}: dolum başlamadı");
+                while (!bit && s < 10) { s += 1.0 / 60; A.Kare(1.0 / 60, d, m, new AtisGirdi { yerde = true }, out bit); if (!bit && s - ag >= .078) { ag = s; sonAg = 1 - A.DolumKalan / A.DolumSuresi; } }
+                Bak(Math.Abs(s - bek) < .035, $"{id} {kalan}: {s:F2} sn, olması gereken {bek:F2}"); Bak(m.sarjor == kalan + gir && m.Yedek == yedek - gir, $"{id} {kalan}: mermi sayısı {m.sarjor}+{m.Yedek}"); Bak(sonAg > .8, $"{id} {kalan}: ağa giden son evre {sonAg:F2}"); if (yedek == 200) { satir += $" | {kalan} varken {s:F2}"; Bak(s >= once - .02, id + " az eksikte daha uzun"); once = s; }
+            }
+            Console.WriteLine(satir);
+        }
         Console.WriteLine(kotu == 0 ? "ATIŞ: hepsi geçti" : $"ATIŞ: {kotu} KALDI"); return kotu == 0 ? 0 : 1;
     }
 }
