@@ -31,7 +31,7 @@ namespace SonCephe.Web.Surus
         public double Engel(AracDurum v, double dt)
         {
             if (Web) return 0; double h = HM.Boy(v.vx, v.vz), vur = 0; if (h < .05) return 0; double ux = v.vx / h, uz = v.vz / h, x = v.pos.x, z = v.pos.z, y = v.pos.y;
-            double y0 = d.Zemin(x, z, y); if (y < y0 + 1.2 && d.Zemin(x + ux * Bak, z + uz * Bak, y) - y0 > Duvar * Bak)
+            double y0 = d.Zemin(x, z, y); if ((v.vy == 0 && v.havaT == 0 || y < y0 + 1.2) /* tekeri yerdeyken gövdenin ortası dik yamaçta yerden yüksek kalır */ && d.Zemin(x + ux * Bak, z + uz * Bak, y) - y0 > Duvar * Bak)
             {
                 double ox = x + ux * Bak * .5, oz = z + uz * Bak * .5, gx = d.Zemin(ox + 1, oz, y) - d.Zemin(ox - 1, oz, y), gz = d.Zemin(ox, oz + 1, y) - d.Zemin(ox, oz - 1, y), g = HM.Boy(gx, gz);
                 if (g > 1.2) { gx /= g; gz /= g; double n = v.vx * gx + v.vz * gz; if (n > 0) { vur = n * .8; v.vx -= gx * n; v.vz -= gz * n; } } else { vur = h * .8; v.vx = v.vz = 0; }

@@ -59,7 +59,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Sürüş değerleri (aracın kendisi) ve görünümün değerleri. Ölçüler görünümden gelir.</summary>
         public AracBilgi sur, bil; public SurusOlcu olcu;
         /// <summary>Sürüş sayıları (T0 ve DIREK); enHiz: görünümün en yüksek hızı (v.max, ses ve kamera için).</summary>
-        public double max = 27, ivme = 5.2, fren = 12, enHiz = 27; public double[] direk = { .80, .21, .8, 17, 18, 25, 15 };
+        public double max = 27, ivme = 5.2, fren = 12, enHiz = 27, turboHiz, turboIvme; public double[] direk = { .80, .21, .8, 17, 18, 25, 15 };
         public readonly Nokta pos = new Nokta(); public readonly SikismaDurumu sik = new SikismaDurumu();
         public double yaw, vx, vy, vz, yawV, speed, dir, aci, can = 1000, canM = 1000;
         /// <summary>Depo %; −1: yakıtsız çalışan araç.</summary>
@@ -88,7 +88,8 @@ namespace SonCephe.Web.Surus
         {
             ad = arac; sur = AracVeri.Bul(arac); bil = AracVeri.Bul(string.IsNullOrEmpty(gorunum) ? arac : gorunum) ?? sur; gor = bil != null ? bil.id : arac; olcu = SurusVeri.Bul(gor) ?? SurusVeri.Bul(arac) ?? SurusOlcu.Bilgiden(bil);
             if (sur != null) { max = SurusVeri.Tam(sur.max); ivme = SurusVeri.Tam(sur.ivme); fren = SurusVeri.Tam(sur.fren); if (sur.direk.dur > 0) { var q = sur.direk; direk = new[] { SurusVeri.Tam(q.dur), SurusVeri.Tam(q.son), SurusVeri.Tam(q.egri), SurusVeri.Tam(q.kir), SurusVeri.Tam(q.topla), SurusVeri.Tam(q.yanIvme), SurusVeri.Tam(q.yanTut) }; } }
-            enHiz = bil != null && bil.max > 0 ? SurusVeri.Tam(bil.max) : max; canM = sur != null && sur.can > 0 ? sur.can : 1000; int n = Math.Max(8, olcu.tek.Length); if (tekSus.Length < n) { tekSus = new double[n]; tekDon = new double[n]; }
+            enHiz = bil != null && bil.max > 0 ? SurusVeri.Tam(bil.max) : max; turboHiz = Araba ? 1.10 : KaraSurus.TurboHiz; turboIvme = Araba ? 1.35 : KaraSurus.TurboIvme; if (SurusHizi.Al(this, out var hz)) { max = enHiz = hz.max; ivme = hz.ivme; turboHiz = hz.turbo; turboIvme = hz.turboIvme; }
+            canM = sur != null && sur.can > 0 ? sur.can : 1000; int n = Math.Max(8, olcu.tek.Length); if (tekSus.Length < n) { tekSus = new double[n]; tekDon = new double[n]; }
         }
         /// <summary>Yeniden gelen araç temiz kurulur (arac56.js yeni).</summary>
         public void Sifirla(double x, double y, double z, double yon)

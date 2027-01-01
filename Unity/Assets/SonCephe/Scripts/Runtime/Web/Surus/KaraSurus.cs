@@ -69,12 +69,17 @@ namespace SonCephe.Web.Surus
         /// <summary>Bir kare sürüş. ben: sürücü yerel oyuncu (ses, sarsıntı, hasar ve yakıt yalnız onda işlenir).</summary>
         public void Sur(AracDurum v, double dt, SurusGirdi i, bool ben)
         {
-            if (v.bozuk || v.yakit == 0) return; var o = v.olcu; bool motor = v.Motor, araba = v.Araba; double T0max = v.max;
+            // hızlı giderken kare ikiye üçe bölünür: bir adımda yarım metreden çok yol alınmaz, ince duvar ve direk atlanmaz
+            int n = SurusYardim.Web || v.Siper ? 1 : (int)HM.Kis(Math.Ceiling(HM.Boy(v.vx, v.vz) * dt / .5), 1, 4); double ivm = 0; for (int q = 0; q < n && !v.bozuk; q++) { Adim(v, dt / n, i, ben); ivm += v.ivm; } if (n > 1) v.ivm = ivm / n;
+        }
+        void Adim(AracDurum v, double dt, SurusGirdi i, bool ben)
+        {
+            if (v.bozuk || v.yakit == 0) return; var o = v.olcu; bool motor = v.Motor; double T0max = v.max;
             int las = o.tek.Length > 0 ? v.las : 0; bool yolda = LastikSay(las) >= 2; if (yolda && v.tur) { if (ben) Turbo(v, false); v.tur = false; } // iki lastik patlaksa araç gitmez
             double gaz = v.can > 0 && !yolda ? i.y : 0; bool tb = !yolda && TurboAdim(v, i, ben); if (v.Siper) { tank.Sur(v, dt, i, tb, ben); return; } if (tb) gaz = 1; bool LEv = las != 0; var LE = LEv ? LastikEtki(v) : default;
             double r = Math.Max(.32, o.wid * .48), uc = Math.Max(0, o.len / 2 - r), yaw0 = v.yaw; if (ben && yardim.Kurtar(v, dt, gaz, r, uc, GovdeYer.Tirman)) { Otur(v, dt); return; }
-            double EN = (LEv ? LE.hiz : 1) * T0max * (tb ? (araba ? 1.10 : TurboHiz) : 1), sn = Math.Sin(v.yaw), cs = Math.Cos(v.yaw), f = v.vx * sn + v.vz * cs, l = v.vx * cs - v.vz * sn, f0 = f; bool hb = i.fren; var D = v.direk; double guc = yardim.Yokus(v, f, gaz, out double cek);
-            if (gaz > .05) f += (f < -.4 ? v.fren : v.ivme * (tb ? (araba ? 1.35 : TurboIvme) : 1) * guc * gaz * Math.Max(0, 1 - Math.Pow(Math.Max(0, f) / EN, 1.7))) * dt;
+            double EN = (LEv ? LE.hiz : 1) * T0max * (tb ? v.turboHiz : 1), sn = Math.Sin(v.yaw), cs = Math.Cos(v.yaw), f = v.vx * sn + v.vz * cs, l = v.vx * cs - v.vz * sn, f0 = f; bool hb = i.fren; var D = v.direk; double guc = yardim.Yokus(v, f, gaz, out double cek);
+            if (gaz > .05) f += (f < -.4 ? v.fren : v.ivme * (tb ? v.turboIvme : 1) * guc * gaz * Math.Max(0, 1 - Math.Pow(Math.Max(0, f) / EN, 1.7))) * dt;
             else if (gaz < -.05) { if (f > .4) f = Math.Max(0, f + v.fren * gaz * dt); else f = Math.Max(-7 * (motor ? .4 : 1), f + v.ivme * .55 * guc * gaz * dt); }
             else f = Yavasla(f, (.7 + Math.Abs(f) * .11) * dt);
             f += cek * dt; if (hb) f = Yavasla(f, 6.5 * dt); if (f > EN) f += (EN - f) * Math.Min(1, dt * .9);

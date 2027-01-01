@@ -141,7 +141,7 @@ namespace SonCephe.Web.Savas
         void Vuruldum(float n, Vector3? yer, string tur)
         {
             float yon = float.NaN; if (yer.HasValue) { var d = yer.Value - Yer; yon = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg; if (H.animator != null) H.animator.Vurul(Yan(Mathf.DeltaAngle(H.transform.eulerAngles.y, yon)), n); bulanik.Isabet(n, S.KareHizi); }
-            else if (tur == "mermi") bulanik.Isabet(n, S.KareHizi); optik.Vuruldu(); if (n > 8f) Titret(); S.durum.HasarYaz(n, yon);
+            else if (tur == "mermi") bulanik.Isabet(n, S.KareHizi); optik.Vuruldu(); if (n > 8f) Titret(); if (yer.HasValue && H.kamera != null) H.kamera.Vuruldu(n, Mathf.DeltaAngle(YonY, yon)); S.durum.HasarYaz(n, yon);
         }
         /// <summary>Yerel oyuncuya göre açı (derece) → vurulan yan.</summary>
         public static VurusYonu Yan(float aci) => Mathf.Abs(aci) < 45f ? VurusYonu.On : Mathf.Abs(aci) > 135f ? VurusYonu.Arka : aci < 0f ? VurusYonu.Sol : VurusYonu.Sag;

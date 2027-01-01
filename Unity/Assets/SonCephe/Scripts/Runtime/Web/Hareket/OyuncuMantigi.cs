@@ -15,7 +15,8 @@ namespace SonCephe.Web.Hareket
         /// <summary>depar: Shift ya da çubuğun/KOŞ'un deparı.</summary>
         public bool depar, ates, nisan, inTus, cikTus;
         /// <summary>Silahın hâli: silahli elde silah; bos: eller boş, silah sırtta ya da bıçak; iyi: iyileştirme sürüyor; bombaAt: bomba atışı.</summary>
-        public bool silahli, bos, iyi, bombaAt, silahHazir;
+        public bool silahli, bos, iyi, bombaAt, silahHazir; /// <summary>Koşu çarpanı (HareketHizi.Silah); 0: yok.</summary>
+        public double silahHiz;
         public double enerji;
         /// <summary>Tur başı gibi: yer değiştirilemez.</summary>
         public bool kilitli;
@@ -182,7 +183,7 @@ namespace SonCephe.Web.Hareket
             if (p.durus != 0 && (p.yarali || DerinSuda)) p.durus = 0;
             if (!yuzme.Kare(p, dt, simdi, my, mx, yuruyus, depar, g.inTus, g.cikTus, !p.yarali && yuruyus.tir == null))
             {
-                bool bos = g.bos; var i = new HareketIstek { ileri = my, sag = mx, hizli = depar, ates = g.ates, nisan = g.nisan, dik = g.ates || g.nisan || g.silahHazir || g.bombaAt, bos = bos, silahli = !bos && g.silahli && !g.iyi, yavas = (g.iyi ? .55 : 1) * EnerjiHiz(g.enerji) };
+                bool bos = g.bos; var i = new HareketIstek { ileri = my, sag = mx, hizli = depar, ates = g.ates, nisan = g.nisan, dik = g.ates || g.nisan || g.silahHazir || g.bombaAt, bos = bos, silahli = !bos && g.silahli && !g.iyi, yavas = (g.iyi ? .55 : 1) * EnerjiHiz(g.enerji) * (g.silahHiz > 0 && g.silahli && !bos && !g.ates && !g.nisan && p.durus == 0 ? g.silahHiz : 1) };
                 yuruyus.tirmanAcik = tirmanAcik; yuruyus.Kare(p, dt, simdi, i);
             }
             if (depar && egil != 0) { EgilYap(egil); egilKilit = false; EgilKapa(); }

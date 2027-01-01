@@ -13,6 +13,8 @@ namespace SonCephe.Web.Hareket
         public static double Ates => S(5.3, 4.1); public static double Nisan => S(3.4, 2.2);
         public static double Comel => S(3.1, 2.3); public static double ComelBos => S(3.3, 2.5); public static double ComelHizli => S(4.1, 3.1); public static double ComelHizliBos => S(4.3, 3.3);
         public static double ComelAtes => S(2.7, 1.9); public static double ComelNisan => S(2.1, 1.4); public static double Surun => S(1.3, 1);
+        /// <summary>Eldeki silahın sınıfına göre ayakta koşu çarpanı: tabanca boş el kadar hızlıdır, pompalı biraz ağırdır. Nişan ve ateş hızını değiştirmez.</summary>
+        public static double Silah(SilahSinifi s) => Web ? 1 : s == SilahSinifi.Tabanca ? 1.04 : s == SilahSinifi.Smg ? 1.02 : s == SilahSinifi.Pompali ? .985 : 1;
         // ivme (m/sn²) ve gövdenin dönüşü
         public static double Ivme => S(110, 36); public static double DonIvme => S(190, 58); public static double Fren => S(90, 42); public static double Don => S(48, 32); public static double EnDon => S(36, 24);
         // duruş geçişi (süre çarpanı), yerde dönüş (rad/sn), eğilme

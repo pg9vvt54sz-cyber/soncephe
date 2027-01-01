@@ -12,6 +12,7 @@ static class SurusGezTesti
     }
     static int Main(string[] a)
     {
+        SurusHizi.Web = Environment.GetEnvironmentVariable("ESKI") == "1"; // web hızlarıyla karşılaştırma
         AracVeri.Kur(File.ReadAllText(Path.Combine(a[0], "araclar.json"))); SurusVeri.Kur(File.ReadAllText(Path.Combine(a[0], "surus.json"))); string ad = a[1]; int N = int.Parse(a[2]), toh = a.Length > 4 ? int.Parse(a[4]) : 1; double sn = double.Parse(a[3]);
         var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(a[0], "harita_" + ad + ".bytes"))); int asil = P.U1("mat").Length; var bas = P.L("arac").Select(o => (List<object>)o).Select(l => (ad: (string)l[0], x: Convert.ToDouble(l[1]), z: Convert.ToDouble(l[2]), yaw: Convert.ToDouble(l[3]))).ToArray();
         var turler = new[] { "Toros", "Taksi", "Uaz", "Motosiklet", "ZirhliArac", "SiperTankiMG", "SporAraba", "AskeriKamyon" }; int no = -1; double yol = 0, suda = 0; int inis = 0; int carp = 0; var enHiz = new Dictionary<string, double>();

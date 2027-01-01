@@ -22,7 +22,10 @@ namespace SonCephe.Web.Hareket
 
         void Awake() { _k = GetComponent<Camera>(); _k.nearClipPlane = .05f; Performans.RenkYonetici.KameraHazirla(_k); _fov = _k.fieldOfView; }
         void OnEnable() { Performans.KareYonetici.Kamera = _k; } void OnDisable() { if (ReferenceEquals(Performans.KareYonetici.Kamera, _k)) Performans.KareYonetici.Kamera = null; }
-        public void Sifirla() { _tk.Sifirla(); _goz = double.NaN; _gec = _dep = 0; _sT = _sA = 0; }
+        readonly KameraHissi _his = new KameraHissi();
+        /// <summary>Vuruldum: kamera merminin geldiği yana irkilir. yon: bakışa göre derece (0 ön, + sağ); NaN: bilinmiyor.</summary>
+        public void Vuruldu(float hasar, float yon) => _his.Vuruldu(hasar, yon * Mathf.Deg2Rad);
+        public void Sifirla() { _his.Sifirla(); _tk.Sifirla(); _goz = double.NaN; _gec = _dep = 0; _sT = _sA = 0; }
         /// <summary>Patlama ve ağır silah sarsıntısı. a: 0–1, t: sn.</summary>
         public void Sars(float a, float t) { _sA = Math.Max(_sA, a); _sT = Math.Max(_sT, t); }
         /// <summary>game.js explosion: 60 m'ye kadar uzaklıkla azalır.</summary>
@@ -42,6 +45,7 @@ namespace SonCephe.Web.Hareket
             var b = o.baglam; if (disKamera || b.aracta && !yayaKamerasi) return; var M = o.Mantik; var p = M.p; var Y = M.yuruyus; var d = o.Durum; bool nis = o.Kontrol.Nisan, hava = b.havada, suda = p.suda && !hava, kapanik = !p.yasiyor || p.yarali;
             _dep += ((!hava && !nis && p.yasiyor && p.hiz > 4.6 && p.durus == 0 ? 1 : 0) - _dep) * HM.Pay(dt, 6); // hareket.js deparKam: koşarken görüş açısı az açılır
             _gec = HM.Kis(_gec + (nis ? dt / .10 : -dt / .15), 0, 1); double taban = Gorus.TabanFov(b.fpp, KontrolAyari.FovT, KontrolAyari.FovF), fh = Gorus.OptikFov(taban, nis || b.elDurbunu ? buyutme : 1) + (b.fpp ? 2.5 * _dep : 0) + (hava ? M.havaDurus.dal * 9 + M.havaDurus.il * 3 : 0); _fov += ((float)fh - _fov) * (float)HM.Pay(dt, Gorus.FovGecis); _k.fieldOfView = _fov; o.baglam.fovOran = _fov / taban;
+            bool yaya = !hava && !suda && M.hal == HareketHali.Yer && Y.tir == null && p.yasiyor; _his.Kare(dt, yaya ? -Y.S.vx * Math.Sin(p.yaw) - Y.S.vz * Math.Cos(p.yaw) : 0, !yaya || Y.S.yerde, p.vy, yaya && !b.fpp && !nis && !p.yarali);
             double gw = suda ? (p.dalD > 0 ? DalisMotoru.Goz(p) : .75) - p.pos.y : M.hal == HareketHali.Merdiven ? 1.6 : Gorus.Goz[p.durus]; _goz = double.IsNaN(_goz) ? gw : _goz + (gw - _goz) * HM.Pay(dt, 17);
             Vector3 yer; Quaternion bak = Bakis(p.yaw, p.pitch), don = bak; bool icinde = (b.fpp || b.elDurbunu || nis && _gec >= .6) && !hava && p.yasiyor;
             if (icinde)
@@ -54,9 +58,10 @@ namespace SonCephe.Web.Hareket
             else
             {
                 var K = o.KameraM; if (K.d == 0) K.Sifirla(); double yz = hava ? o.Fizik.Zemin(p.pos.x, p.pos.z, p.pos.y) : p.pos.y;
-                K.Kare(_tk.Kare(p, Y, dt, _gec, b.fpp, hava, M.parasut, M.egil, omuzSol, o.Kontrol.ayar.tppUz, tepme, atisBekleme, yz, M.havaDurus.dal), dt);
+                K.Kare(_tk.Kare(p, Y, dt, _gec, b.fpp, hava, M.parasut, M.egil, omuzSol, o.Kontrol.ayar.tppUz, tepme - _his.Geri, atisBekleme, yz, M.havaDurus.dal), dt);
                 double ky = K.poz.y; if (suda) ky = Math.Min(ky, DalisMotoru.KameraUst(p)); yer = new Vector3(-(float)K.poz.x, (float)ky, (float)K.poz.z); don = Bakis(K.yaw, K.pitch); NisanYeri = new Vector3(-(float)K.asil.x, (float)K.asil.y, (float)K.asil.z); NisanYonu = bak * Vector3.forward;
             }
+            if (_his.Y != 0) { yer.y += (float)_his.Y; NisanYeri += Vector3.up * (float)_his.Y; } if (_his.Yatis != 0) don *= Quaternion.AngleAxis((float)(_his.Yatis * Mathf.Rad2Deg), Vector3.forward);
             if (tepmeSekme != 0) don *= Quaternion.AngleAxis((float)(-tepmeSekme * Mathf.Rad2Deg), Vector3.right); if (!icinde && tepmeYatis != 0) don *= Quaternion.AngleAxis((float)(tepmeYatis * .6 * Mathf.Rad2Deg), Vector3.forward);
             double l = M.egilS; if (Math.Abs(l) >= .01)
             {   // eğilme: kamera yana kayar ve yatar, duvara girmez

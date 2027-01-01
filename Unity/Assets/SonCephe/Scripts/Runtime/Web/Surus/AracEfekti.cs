@@ -10,7 +10,7 @@ namespace SonCephe.Web.Surus
     /// </summary>
     internal static class AracEfekti
     {
-        static readonly Color[] TOZ = { new Color(.62f, .47f, .32f), new Color(.70f, .55f, .39f), new Color(.55f, .42f, .29f) }, DUM = { new Color(.11f, .10f, .10f), new Color(.17f, .16f, .15f) }; static readonly Color CEgzoz = new Color(.42f, .42f, .44f), CLastik = new Color(.66f, .65f, .63f);
+        static readonly Color[] TOZ = { new Color(.62f, .47f, .32f), new Color(.70f, .55f, .39f), new Color(.55f, .42f, .29f) }, DUM = { new Color(.11f, .10f, .10f), new Color(.17f, .16f, .15f) }; static readonly Color CEgzoz = new Color(.42f, .42f, .44f), CLastik = new Color(.66f, .65f, .63f), CSurat = new Color(.64f, .58f, .49f);
         static float R(float a, float b) => Random.Range(a, b);
         // aracın kendi eksenindeki nokta (web x sol, z ileri) → Unity
         static Vector3 W(AracDurum d, float s, float c, float x, float y, float z) => new Vector3(-(float)(d.pos.x + x * c + z * s), (float)d.pos.y + y, (float)(d.pos.z - x * s + z * c));
@@ -19,7 +19,7 @@ namespace SonCephe.Web.Surus
         {
             var E = SurusEfekt.Al(); if (E == null) return; var d = v.d; float s = (float)Math.Sin(d.yaw), c = (float)Math.Cos(d.yaw); Hasar(v, E, dt, u, s, c); if (d.bozuk || d.Hava) return;
             if (d.Siper) { if (u < 150f) Palet(v, D, E, dt, u, s, c, surucu); if (u < 110f && Math.Abs(d.paletV[0]) + Math.Abs(d.paletV[1]) > .05) { Iz(E, v.solUc, D, d, s, c, (float)TankSurus.IzX, -.3f, .2f, 1f); Iz(E, v.sagUc, D, d, s, c, -(float)TankSurus.IzX, -.3f, .2f, 1f); } return; }
-            if (d.Motor || u > 70f) { v.solUc.var_ = v.sagUc.var_ = false; return; } double kay = Math.Abs(d.vx * c - d.vz * s); bool ize = ben && !d.havada && Math.Abs(d.speed) > 4 && kay > 2.4;
+            Surat(v, E, dt, u, s, c); if (d.Motor || u > 70f) { v.solUc.var_ = v.sagUc.var_ = false; return; } double kay = Math.Abs(d.vx * c - d.vz * s); bool ize = ben && !d.havada && Math.Abs(d.speed) > 4 && kay > 2.4;
             if (ize && d.olcu.tek.Length >= 4)
             {
                 var a = d.olcu.tek[2]; float k = (float)d.olcu.olcek, x = Mathf.Abs((float)a[0]) * k, z = (float)a[2] * k, g = Mathf.Clamp01((float)(kay - 2.4) / 4f); Iz(E, v.solUc, D, d, s, c, x, z, .10f, .35f + g * .4f); Iz(E, v.sagUc, D, d, s, c, -x, z, .10f, .35f + g * .4f);
@@ -27,6 +27,12 @@ namespace SonCephe.Web.Surus
             }
             else v.solUc.var_ = v.sagUc.var_ = false;
             if (surucu && u < 40f && Math.Abs(d.speed) < 9 && (v.egzozT -= dt) <= 0f) { v.egzozT = .28f; E.Toz(W(d, s, c, (float)d.olcu.hx * .45f, (float)d.olcu.hgt * .17f, -(float)d.olcu.hz - .05f), new Vector3(s * .5f, .25f, -c * .5f), .05f, .32f, .7f, .07f, CEgzoz); }
+        }
+        // hızlı giden aracın arka tekerlerinden kalkan hafif toz
+        static void Surat(AracNesne v, SurusEfekt E, float dt, float u, float s, float c)
+        {
+            var d = v.d; float h = Mathf.Abs((float)d.speed); if (h < 9f || d.havada || d.havaT > .1 || d.pos.y < -.1 || u > 90f || (v.surTozT -= dt) > 0f) return; v.surTozT = SurusEfekt.Az ? .16f : .09f; float g = Mathf.Clamp01((h - 9f) / 22f), x = d.Motor ? 0f : (float)d.olcu.hx * .72f, z = -(float)d.olcu.hz * .8f, ar = (v.surTozSag = !v.surTozSag) ? 1f : -1f;
+            float q = Mathf.Sign((float)d.speed) * h * .16f; E.Toz(W(d, s, c, ar * x + R(-.12f, .12f), .12f, z), new Vector3(-s * q + R(-.5f, .5f), R(.35f, .9f), c * q + R(-.5f, .5f)), .22f + g * .16f, 1.1f + g * 1.2f, R(.7f, 1.25f), .05f + g * .09f, CSurat);
         }
         static void Iz(SurusEfekt E, YerIzleri.Uc uc, ISurusDunyasi D, AracDurum d, float s, float c, float x, float z, float yari, float koyu) => E.izler.Uzat(uc, D, d.pos.x + x * c + z * s, d.pos.y, d.pos.z - x * s + z * c, c, -s, yari, koyu);
 
