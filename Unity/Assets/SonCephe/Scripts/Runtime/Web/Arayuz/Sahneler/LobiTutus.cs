@@ -73,12 +73,14 @@ namespace SonCephe.Web.Arayuz.Sahneler
 
         void El(Kol e, Vector3 h, Quaternion don, ElTutus t, float w, float s, float kol, bool sag, bool duz, Vector3 dirsek = default)
         {
-            Quaternion u0 = e.U.rotation, f0 = e.F.rotation, h0 = e.H.rotation; var s0 = e.S != null ? e.S.rotation : default; Vector3 a = e.U.position; float uz = Vector3.Distance(a, h) / s - kol * .9f;
+            Quaternion u0 = e.U.rotation, f0 = e.F.rotation, h0 = e.H.rotation; var s0 = e.S != null ? e.S.rotation : default; Vector3 a = e.U.position, hk = e.H.position, dk = Dir(e); float uz = Vector3.Distance(a, h) / s - kol * .9f;
             if (uz > 0f && e.S != null) { Vector3 b = e.S.position, c = a - b, ek = Vector3.Cross(c, h - b); float l = c.magnitude / s; if (l > .02f && ek.sqrMagnitude > 1e-8f) e.S.rotation = Quaternion.AngleAxis(Mathf.Clamp(uz * 1.3f / l, 0f, .62f) * Mathf.Rad2Deg, ek.normalized) * e.S.rotation; }
             Ik(e, h); Dirsek(e, dirsek != Vector3.zero ? dirsek : _kok.rotation * (sag ? new Vector3(.62f, -1f, -.18f) : new Vector3(-.3f, -1f, -.18f))); Ik(e, h); Rahat(e, don, sag, s); e.H.rotation = don; Bukum(e);
             if (w < .999f)
-            {   // geçiş: klibin pozu ile tutuş arasında
-                Quaternion u1 = e.U.rotation, f1 = e.F.rotation, h1 = e.H.rotation; if (e.S != null) e.S.rotation = Quaternion.Slerp(s0, e.S.rotation, w); e.U.rotation = Quaternion.Slerp(u0, u1, w); e.F.rotation = Quaternion.Slerp(f0, f1, w); e.H.rotation = Quaternion.Slerp(h0, h1, w);
+            {   // geçiş: el klipteki yerinden tutuşa düz gider, dirsek birlikte döner. Dönüşler ayrı ayrı karıştırılsa kol iki poz ters düşünce bir karede öbür yandan geçerdi
+                Quaternion u1 = e.U.rotation, f1 = e.F.rotation, h1 = e.H.rotation; var d1 = Dir(e); var hh = Vector3.Lerp(hk, h, w); var dd = Vector3.Slerp(dk, d1, w); if (e.S != null) e.S.rotation = Quaternion.Slerp(s0, e.S.rotation, w);
+                void Kur(Quaternion u, Quaternion f) { e.U.rotation = u; e.F.rotation = f; Ik(e, hh); if (dd.sqrMagnitude > 1e-6f) Dirsek(e, dd); Ik(e, hh); }
+                Kur(u0, f0); u0 = e.U.rotation; f0 = e.F.rotation; Kur(u1, f1); u1 = e.U.rotation; f1 = e.F.rotation; e.U.rotation = Quaternion.Slerp(u0, u1, w); e.F.rotation = Quaternion.Slerp(f0, f1, w); e.H.rotation = Quaternion.Slerp(h0, h1, w);
             }
             if (t.parmak == null) return; for (int i = 0; i < 15 && i < t.parmak.Length; i++) { if (e.g[i] == null) continue; var q = duz && t.tetikDisi != null && i > 2 && i < 6 && i - 3 < t.tetikDisi.Length ? t.tetikDisi[i - 3] : t.parmak[i]; e.g[i].localRotation = w < .999f ? Quaternion.Slerp(e.g[i].localRotation, q, w) : q; }
         }
@@ -89,6 +91,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
             float c0 = Mathf.Acos(Mathf.Clamp(Vector3.Dot((a - b).normalized, (c - b).normalized), -1f, 1f)), c1 = Mathf.Acos(Mathf.Clamp((ab * ab + bc * bc - L * L) / (2f * ab * bc), -1f, 1f)); var ek = Vector3.Cross(c - a, b - a); if (ek.sqrMagnitude < 1e-10f) ek = Vector3.right; e.F.rotation = Quaternion.AngleAxis((c1 - c0) * Mathf.Rad2Deg, ek.normalized) * e.F.rotation;
             Vector3 d = (e.H.position - a).normalized, y = (h - a).normalized; ek = Vector3.Cross(d, y); if (ek.sqrMagnitude > 1e-12f) e.U.rotation = Quaternion.AngleAxis(Mathf.Acos(Mathf.Clamp(Vector3.Dot(d, y), -1f, 1f)) * Mathf.Rad2Deg, ek.normalized) * e.U.rotation;
         }
+        // dirseğin omuz–el çizgisinden dışa yönü
+        static Vector3 Dir(Kol e) { Vector3 a = e.U.position, d = (e.H.position - a).normalized, b = e.F.position - a; return (b - d * Vector3.Dot(b, d)).normalized; }
         static void Dirsek(Kol e, Vector3 yon)
         {
             Vector3 a = e.U.position, d = e.H.position - a; float L = d.magnitude; if (L < 1e-4f) return; d /= L; Vector3 b = e.F.position - a; b -= d * Vector3.Dot(b, d); Vector3 f = yon - d * Vector3.Dot(yon, d); if (b.sqrMagnitude < 1e-7f || f.sqrMagnitude < 1e-7f) return; e.U.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(b, f, d), d) * e.U.rotation;

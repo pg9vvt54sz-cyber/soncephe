@@ -21,8 +21,8 @@ namespace SonCephe.Web.Hareket
         public static double ZipDur => S(.05, .1); public static double ZipYuru => S(.035, .07); public static double ZipKos => S(.025, .05); public static double ZipAra => S(.09, .18);
         // çubuk: yürümenin bittiği ve tam koşunun başladığı itiş; öne sonuna kadar itince depar
         public static double YuruSon => S(.22, .32); public static double KosTam => S(.40, .55); public static double DeparItis => S(1.12, 99); public static double KilitItis => S(2.1, 99); public const double DeparAci = .75;
-        /// <summary>Animasyonun gidiş yönüne uyma hızı (1/sn): yerel ve uzak oyuncu; silahın omuza kalkma süresi (sn).</summary>
-        public const double AnimBen = 34, AnimUzak = 16; public const float Omuzla = .065f;
+        /// <summary>Bacakların koşuya, duruşa ve yeni yöne uyma hızı (1/sn, kritik sönümlü: geçiş 4,7/hız sn sürer): yerel ve uzak oyuncu; silahın omuza kalkma süresi (sn).</summary>
+        public const double AnimBen = 26, AnimUzak = 22; public const float Omuzla = .065f;
         // tırmanma
         public static double TirCok => S(2.75, 2.3); public static double TirUzak => S(.85, .5); public static double TirEnUzak => S(1.45, 1.25); public static double TirAci => S(.95, .7);
     }

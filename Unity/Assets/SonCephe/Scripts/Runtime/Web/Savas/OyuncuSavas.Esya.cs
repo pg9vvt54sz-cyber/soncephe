@@ -82,7 +82,7 @@ namespace SonCephe.Web.Savas
         {
             if (iyi.Esya != null) { IyilesmeDur(); return; } if (!Yaya || Suda || Tirman) return; if (!(canta.Esya.Al(k) > 0)) { S.Duyur("İyileştirme malzemen yok", 1.2f); return; }
             if (!IyilesmeMotoru.Yarar(k, can, iyi.Enerji)) { EsyaVeri.Iyilestir(k, out var i); S.Duyur(k == "enerji" ? "Enerjin zaten dolu" : can >= 100 ? "Canın dolu" : SavasCantasi.EsyaAdi(k) + " en çok " + i.tavan.ToString("0") + " cana kadar doldurur", 1.4f); return; }
-            if (!iyi.Basla(k)) return; atis.DolumIptal(); _inc = -1; Ses("iyiles", .6f); var a = H.animator; if (a != null) { if (k == "bandaj" || G.hiz > .3 || !a.Jest(k == "med" ? "Revive_Kneel" : "Icecek")) a.Eylem("Heal_Use", (float)iyi.Sure, true); } S.CantaDegisti();
+            if (!iyi.Basla(k)) return; atis.DolumIptal(); _inc = -1; Ses("iyiles", .6f); var a = H.animator; if (a != null) { a.icecek = k == "enerji"; a.Eylem("Heal_Use", (float)iyi.Sure, true); } S.CantaDegisti();
         }
         public void IyilesmeDur() { if (iyi.Esya == null) { KaldirmaBirak(); return; } IyilesmeSil(); S.Duyur("İyileşme iptal edildi", 1f); }
         void IyilesmeKes(string neden) { if (iyi.Esya == null) return; IyilesmeSil(); S.Duyur("İyileşme iptal: " + neden, 1f); }

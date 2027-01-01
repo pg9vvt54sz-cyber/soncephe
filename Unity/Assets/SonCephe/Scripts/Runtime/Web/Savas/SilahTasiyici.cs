@@ -25,7 +25,7 @@ namespace SonCephe.Web.Savas
         /// <summary>İskelete bağlanır. kemik: web kemik adıyla dönüşüm (KarakterGorunum.Kemik).</summary>
         public void Kur(string karakter, Func<string, Transform> kemik, HareketIK ik)
         {
-            Ayir(); _kar = karakter ?? ""; _ik = ik; _sag = kemik("Right_Hand"); _sol = kemik("Left_Hand"); var o = TutusVeri.Olcu(_kar) ?? TutusVeri.Olcu("Erkek"); var c = kemik("UpperChest"); var u = kemik("Right_UpperLeg"); if (_sag == null || c == null || u == null || o == null) { _kuruldu = false; return; }
+            Ayir(); _kar = karakter ?? ""; _ik = ik; _kemik = kemik; _sag = kemik("Right_Hand"); _sol = kemik("Left_Hand"); var o = TutusVeri.Olcu(_kar) ?? TutusVeri.Olcu("Erkek"); var c = kemik("UpperChest"); var u = kemik("Right_UpperLeg"); if (_sag == null || c == null || u == null || o == null) { _kuruldu = false; return; }
             if (_ik != null) _ik.TutusKur(_kar, kemik); _sirtZ = o.sirt.z; _sirt = Yuva("SilahSirt", c, o.cepDonus, Vector3.zero); _kilif = Yuva("SilahKilif", u, o.kalcaDonus, o.kalca + new Vector3(.018f, 0f, .01f)); _kuruldu = true;
             for (int i = 0; i < 3; i++) if (_t[i].g != null) Yerlestir(_t[i], i, false); BicakYerlestir(); BombaYerlestir();
         }
@@ -36,7 +36,7 @@ namespace SonCephe.Web.Savas
         {
             for (int i = 0; i < 3; i++) if (_t[i].g != null) { SarjorTak(_t[i]); _t[i].g.transform.SetParent(null, false); _t[i].g.gameObject.SetActive(false); _t[i].yerlesti = false; }
             if (_bicak != null) { _bicak.transform.SetParent(null, false); _bicak.gameObject.SetActive(false); } if (_bomba != null) { _bomba.transform.SetParent(null, false); _bomba.gameObject.SetActive(false); }
-            if (_sirt != null) UnityEngine.Object.Destroy(_sirt.gameObject); if (_kilif != null) UnityEngine.Object.Destroy(_kilif.gameObject); _sirt = _kilif = null; if (_ik != null && _ikNamlu != null) _ik.SilahKoy(null, null); _ikNamlu = null; _kuruldu = false;
+            Esya(null); if (_sirt != null) UnityEngine.Object.Destroy(_sirt.gameObject); if (_kilif != null) UnityEngine.Object.Destroy(_kilif.gameObject); _sirt = _kilif = null; if (_ik != null && _ikNamlu != null) _ik.SilahKoy(null, null); _ikNamlu = null; _kuruldu = false;
         }
         public void Kapat()
         {
@@ -94,7 +94,7 @@ namespace SonCephe.Web.Savas
         async Task BicakAl() { int s = ++_bicakS; var g = await EldeGorunum.Bicak(_bicakId, null, _bicakDesen); if (g == null) return; if (s != _bicakS) { UnityEngine.Object.Destroy(g.gameObject); return; } if (_bicak != null) UnityEngine.Object.Destroy(_bicak.gameObject); _bicak = g; BicakYerlestir(); }
         void BicakYerlestir() { if (_bicak == null) return; var t = TutusVeri.Bicak(_kar, _bicakId) ?? TutusVeri.Bicak("Erkek", _bicakId); Ele(_bicak, t, _bicakVar); _bicTut = t; if (_ik != null) _ik.BicakKoy(t, _bicakId == "karambit"); Kavrat(); }
         // parmaklar elde görüneni kavrar
-        ElTutus _bicTut, _bomTut; void Kavrat() { if (_ik != null) _ik.Kavra(_bicakVar && _bicak != null ? _bicTut : _bombaVar && _bomba != null ? _bomTut : null); }
+        ElTutus _bicTut, _bomTut; void Kavrat() { if (_ik != null) _ik.Kavra(_esya != null ? TutusVeri.Bul(_kar, "ElBombasi")?.sag : _bicakVar && _bicak != null ? _bicTut : _bombaVar && _bomba != null ? _bomTut : null); }
         void Ele(EldeGorunum g, ElTutus t, bool acik) { if (!_kuruldu) { g.gameObject.SetActive(false); return; } g.transform.SetParent(_sag, false); if (t != null) { var q = Quaternion.Inverse(t.donus); g.transform.localRotation = q; g.transform.localPosition = q * -t.yer; } g.gameObject.SetActive(acik && !_gizli); }
         /// <summary>Eldeki bomba; elden çıkınca var_ false yazılır.</summary>
         public void Bomba(bool var_, bool sis = false, string desen = "")
@@ -104,13 +104,23 @@ namespace SonCephe.Web.Savas
         async Task BombaAl() { int s = ++_bombaS; var g = await EldeGorunum.Bomba(_sis, null, _bombaDesen); if (g == null) return; if (s != _bombaS) { UnityEngine.Object.Destroy(g.gameObject); return; } if (_bomba != null) UnityEngine.Object.Destroy(_bomba.gameObject); _bomba = g; BombaYerlestir(); }
         void BombaYerlestir() { if (_bomba == null) return; var t = TutusVeri.Bul(_kar, "ElBombasi"); _bomTut = t != null ? t.sag : null; Ele(_bomba, _bomTut, _bombaVar); Kavrat(); }
 
+        // ------------------------------------------------------------ iyileşirken sağ avuçta duran sargı ya da kutu (HareketIK söyler)
+        string _esya; GameObject _esyaG; int _esyaS; Func<string, Transform> _kemik;
+        void Esya(string t) { if (_esya == t) return; if (_esyaG != null) { UnityEngine.Object.Destroy(_esyaG); _esyaG = null; Icerik.Birak<GameObject>("Esya/" + _esya); } _esya = t; _esyaS++; if (t != null) _ = EsyaAl(t); Kavrat(); }
+        async Task EsyaAl(string t)
+        {
+            int s = _esyaS; var p = await Icerik.Al<GameObject>("Esya/" + t); if (p == null) return; bool kutu = t == "enerji"; float r = kutu ? Hareket.ElIsleri.KutuR : Hareket.ElIsleri.RuloR;
+            if (s != _esyaS || _sag == null || !_kuruldu || !Hareket.ElIsleri.Avuc(_sag, _kemik("Right_MiddleProximal"), _kemik("Right_IndexProximal"), _kemik("Right_PinkyProximal"), r, !kutu, out var y, out var q)) { Icerik.Birak<GameObject>("Esya/" + t); if (s == _esyaS) _esya = null; return; }
+            float e = 1f / Mathf.Max(1e-4f, _sag.lossyScale.x), o = kutu ? .40f : .32f; _esyaG = UnityEngine.Object.Instantiate(p, _sag, false); var n = _esyaG.transform; n.localRotation = q; n.localScale = Vector3.one * (o * e); n.localPosition = (y - q * new Vector3(0f, (kutu ? .139f : .0575f) * o, 0f)) * e; _esyaG.SetActive(!_gizli);
+        }
+
         /// <summary>Birinci şahısta, dürbünde ya da kapalı araçta hiçbiri çizilmez.</summary>
-        public void Gizle(bool g) { if (_gizli == g) return; _gizli = g; for (int i = 0; i < 3; i++) if (_t[i].g != null) _t[i].g.gameObject.SetActive(!g && _kuruldu); if (_bicak != null) _bicak.gameObject.SetActive(_bicakVar && !g && _kuruldu); if (_bomba != null) _bomba.gameObject.SetActive(_bombaVar && !g && _kuruldu); }
+        public void Gizle(bool g) { if (_gizli == g) return; _gizli = g; if (_esyaG != null) _esyaG.SetActive(!g); for (int i = 0; i < 3; i++) if (_t[i].g != null) _t[i].g.gameObject.SetActive(!g && _kuruldu); if (_bicak != null) _bicak.gameObject.SetActive(_bicakVar && !g && _kuruldu); if (_bomba != null) _bomba.gameObject.SetActive(_bombaVar && !g && _kuruldu); }
 
         /// <summary>Her karede (animasyondan önce de olur): elden sırta geçiş, şarjör ve pompa. dolum: 0–1, sürmüyorsa −1 · atisGecen: son atıştan bu yana sn.</summary>
         public void Kare(float dt, float dolum, float atisGecen)
         {
-            if (!_kuruldu) return; float ck = SirtEk != null ? SirtEk() : 0f; if (Mathf.Abs(ck - _ck) > .002f) { _ck = ck; for (int i = 0; i < 3; i++) if (_t[i].g != null && !_t[i].elde) Yerlestir(_t[i], i, false); } if (_gizli) return;
+            if (!_kuruldu) return; Esya(_ik != null ? _ik.EldeEsya : null); float ck = SirtEk != null ? SirtEk() : 0f; if (Mathf.Abs(ck - _ck) > .002f) { _ck = ck; for (int i = 0; i < 3; i++) if (_t[i].g != null && !_t[i].elde) Yerlestir(_t[i], i, false); } if (_gizli) return;
             for (int i = 0; i < 3; i++)
             {
                 var t = _t[i]; if (t.g == null) continue; if (t.gec < 1f) { t.gec = Mathf.Min(1f, t.gec + dt / GecisSn); float k = t.gec * t.gec * (3f - 2f * t.gec); var n = t.g.transform; n.localPosition = Vector3.Lerp(t.bp, t.hp, k); n.localRotation = Quaternion.Slerp(t.bq, t.hq, k); if (_ik != null) _ik.SilahYer(n); }
