@@ -23,7 +23,7 @@ namespace SonCephe.Web.Ag
         Action<float[]> alici;
         AudioClip mik;
         float[] ham;
-        int okunan;
+        int okunan; long an = -1, atla; // son okunuşta hoparlöre yazılan örnek · uzun takılmada geçilen mikrofon örnekleri (16 kHz)
         // süzgeç ana iş parçacığını meşgul etmez: gelen örnekler arka planda temizlenir, sonraki karede gönderilir
         readonly List<float> gelen = new List<float>(4096); readonly Queue<float[]> hazir = new Queue<float[]>(); Task isi; Action isle;
 
@@ -52,10 +52,10 @@ namespace SonCephe.Web.Ag
             if (Microphone.devices.Length == 0) return false;
             Microphone.GetDeviceCaps(null, out int enAz, out int enCok);
             int hz = enAz == 0 && enCok == 0 ? SesKodek.Hz : Mathf.Clamp(SesKodek.Hz, enAz, enCok);
-            mik = Microphone.Start(null, true, 1, hz);
+            mik = Microphone.Start(null, true, 4, hz);
             if (mik == null) return false;
             alici = a;
-            okunan = 0;
+            okunan = 0; an = -1; atla = 0;
             seyrelt.Kur(mik.frequency); gelen.Clear(); hazir.Clear(); yanki.Basla(); HoparlorKaydi.Acik = true; if (isle == null) isle = () => yanki.Isle(p => hazir.Enqueue((float[])p.Clone()));
             enabled = true;
             return true;
@@ -84,10 +84,11 @@ namespace SonCephe.Web.Ag
                 if (isi != null && isi.IsFaulted) { Debug.LogException(isi.Exception); yanki.Basla(); }
                 while (hazir.Count > 0 && alici != null) alici(hazir.Dequeue());
                 if (alici == null) return; // gönderirken kapandı
-                for (int i = 0; i < gelen.Count; i++) yanki.Ekle(gelen[i]); isi = gelen.Count > 0 ? Task.Run(isle) : null; gelen.Clear();
+                if (atla > 0) { yanki.Atla((int)atla); atla = 0; } yanki.An = an; for (int i = 0; i < gelen.Count; i++) yanki.Ekle(gelen[i]); isi = gelen.Count > 0 ? Task.Run(isle) : null; gelen.Clear();
             }
-            if (n == 0) return;
-            if (ham == null || ham.Length != n * mik.channels) ham = new float[Mathf.Min(n, boy) * mik.channels];
+            if (n == 0) return; an = HoparlorKaydi.Yazilan;
+            int enCok = mik.frequency / 2; if (n > enCok) { int g = n - enCok; okunan = (okunan + g) % boy; n = enCok; atla += gelen.Count + (long)g * SesKodek.Hz / mik.frequency; gelen.Clear(); } // oyun yarım saniyeden uzun takıldı: eskisi gönderilmez, zamanı sayılır
+            if (ham == null || ham.Length != n * mik.channels) ham = new float[n * mik.channels];
             if (!mik.GetData(ham, okunan)) return;
             int kn = mik.channels;
             okunan = yer;

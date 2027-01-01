@@ -84,4 +84,17 @@ namespace SonCephe.Web.Surus
         }
         public bool Disari => disT > 0; public bool AtesHazir => sark > .8;
     }
+
+    /// <summary>
+    /// Uzaktaki yolcu sarkıyor mu. Oturuş klibi gelmese de (1.1.2027 öncesi sürümler yolcudayken ayakta duruşu bildirir) nişan, ateş ya da şarjör yokken koltukta oturur.
+    /// </summary>
+    public struct UzakSarkma
+    {
+        int _atis; bool _var; double _t;
+        public bool Kare(double dt, bool oturusKlibi, bool nisan, bool sarjor, int atis)
+        {
+            bool at = _var && atis != _atis; _var = true; _atis = atis; if (at || nisan || sarjor) _t = 2.2; else if (_t > 0) _t -= dt; if (oturusKlibi) _t = 0; return _t > 0;
+        }
+        public void Sifirla() { _var = false; _t = 0; }
+    }
 }

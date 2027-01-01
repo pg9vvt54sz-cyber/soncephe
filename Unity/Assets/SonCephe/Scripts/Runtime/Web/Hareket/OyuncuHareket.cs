@@ -68,6 +68,9 @@ namespace SonCephe.Web.Hareket
             transform.SetPositionAndRotation(new Vector3(-(float)p.pos.x, (float)p.pos.y, (float)p.pos.z), Quaternion.Euler(0f, -(float)p.kok * Mathf.Rad2Deg, 0f));
         }
 
+        /// <summary>Araçtayken kök de koltukla gider: harita, bölge uyarısı, yakındaki ayrıntılar ve vuruş yönü oyuncunun yerini kökten okur. Oturan gövde bundan sonra dünyada yazılır.</summary>
+        internal void AracYeriYaz() => Yaz();
+
         void IHareketOlay.Ses(string ad, double s) { var o = Ses; if (o != null) o(ad, (float)s); }
         void IHareketOlay.Hasar(double n) { var o = Hasar; if (o != null) o((float)n); }
         void IHareketOlay.Ayak(Nokta p, double h) { var o = Ayak; if (o != null) o(new Vector3(-(float)p.x, (float)p.y, (float)p.z), (float)h); }

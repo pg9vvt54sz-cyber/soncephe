@@ -56,6 +56,13 @@ static class YankiTesti
     static int Main()
     {
         Dene("iPhone hoparlörü (90 ms, küçük oda)", 1440, .18, .5f, false, 10); var h = new YankiHatti(); Dene("Android hoparlörü (220 ms, bozuk ses, büyük oda)", 3520, .3, .8f, true, 40, h); Dene("aynı telefonda mikrofon kapanıp açılınca", 3900, .3, .8f, true, 40, h, true); Dene("kulaklık (sızıntı yok)", 1440, .05, .0005f, false, 10);
+        {   // ses kapısı: insan sesi geçer, ayak sesi ve silah geçmez
+            Console.WriteLine("ses kapısı"); var rk = new Random(9); float[] Uret(int n, Func<int, double> f) { var o = new float[n]; for (int i = 0; i < n; i++) o[i] = (float)f(i); return o; }
+            int Say(float[] v) { var k = new SesKapisi(); int c = 0; var p = new float[640]; for (int i = 0; i + 640 <= v.Length; i += 640) { Array.Copy(v, i, p, 0, 640); k.Ver(p, _ => c++); } return c; }
+            double f1 = 0; var adim = Uret(160000, i => { int t = i % 5600; double g = Math.Exp(-t / 420.0); f1 += (rk.NextDouble() - .5 - f1) * .4; return g * (f1 * .5 + .18 * Math.Sin(2 * Math.PI * 85 * t / 16000)) + (rk.NextDouble() - .5) * .002; }); int a1 = Say(adim); D("ayak sesi gönderilmez", a1 == 0, a1 + " / 250");
+            var ates = Uret(160000, i => { int t = i % 1600; return i % 24000 > 8000 ? 0 : (rk.NextDouble() - .5) * 1.6 * Math.Exp(-t / 500.0); }); int a2 = Say(ates); D("silah sesi gönderilmez", a2 == 0, a2 + " / 250");
+            foreach (double hz in new[] { 95.0, 140, 220, 330 }) { double y1 = 0, y2 = 0, faz = 0; var ben = Uret(160000, i => { bool ac = i % 32000 < 20000; faz += hz * (1 + .04 * Math.Sin(i / 2400.0)) / 16000; double x = 0; if (faz >= 1) { faz -= 1; x = ac ? .5 : 0; } double y = x + 1.72 * y1 - .81 * y2; y2 = y1; y1 = y; return y * .2 + (rk.NextDouble() - .5) * .004; }); int b = Say(ben); D("konuşma gönderilir, susunca kesilir (" + hz + " Hz)", b >= 156 && b <= 225, b + " / 250"); }
+        }
         Console.WriteLine($"{gecti} geçti, {kaldi} kaldı"); return kaldi == 0 ? 0 : 1;
     }
 }

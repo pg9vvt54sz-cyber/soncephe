@@ -156,13 +156,19 @@ namespace SonCephe.Web.Surus
             ElKoy(e, ot, ileri.normalized, ust, poz);
         }
         // simidin yarıçapı ağın kendi ölçüsünden (kokpit.js K.R)
-        AracNesne _rA; string _rG; double _r; double SimitR(AracGorunum g) { if (_rA == arac && _rG == g.Bilgi.id) return _r; _rA = arac; _rG = g.Bilgi.id; _r = 0; if (g.Simit == null) return 0; var f = g.Simit.GetComponentsInChildren<MeshFilter>(true); foreach (var m in f) if (m.sharedMesh != null) { var b = m.sharedMesh.bounds; var e = Vector3.Scale(b.extents, m.transform.localScale); _r = Math.Max(_r, Math.Max(e.x, e.y)); } if (_r > 0) _r -= .014; return _r; }
+        AracNesne _rA; string _rG; double _r; double SimitR(AracGorunum g) { if (_rA == arac && _rG == g.Bilgi.id) return _r; _rA = arac; _rG = g.Bilgi.id; _r = 0; if (g.Simit == null) return 0; var f = g.Simit.GetComponentsInChildren<MeshFilter>(true); foreach (var m in f) if (m.sharedMesh != null) { var b = m.sharedMesh.bounds; var e = b.extents; for (var t = m.transform; t != null && t != g.Simit; t = t.parent) e = Vector3.Scale(e, t.localScale); /* ortadaki amblem 1 m'lik ağdır, küçültmesi üst düğümdedir */ _r = Math.Max(_r, Math.Max(Mathf.Abs(e.x), Mathf.Abs(e.y))); } if (_r > 0) _r -= .014; return _r; }
         Quaternion[] Parmak(Kol e) { if (!TutusVeri.Hazir) return null; var t = TutusVeri.Bul(karakter, "M416"); if (t == null) return e.kavra; var k = e.y > 0 ? t.sol : t.sag; return k != null ? k.parmak : e.kavra; }
 
         void ElKoy(Kol e, Vector3 hedef, Vector3 ileri, Vector3 ust, Quaternion[] poz)
         {
-            if (e.g[6] == null || e.g[3] == null || e.g[12] == null) return; float boy = Vector3.Distance(e.H.position, e.g[6].position); var bil = hedef - ileri * (boy * .92f); KolIK(e, bil, _kok.rotation * V(e.y * .55, -1, -.25));
+            if (e.g[6] == null || e.g[3] == null || e.g[12] == null) return; float boy = Vector3.Distance(e.H.position, e.g[6].position); var bil = hedef - ileri * (boy * .92f); OmuzUzat(e, bil); KolIK(e, bil, _kok.rotation * V(e.y * .55, -1, -.25));
             Vector3 a = (e.g[6].position - e.H.position).normalized, b = e.g[3].position - e.g[12].position; if (Vector3.Cross(a, b).sqrMagnitude < 1e-10f || Vector3.Cross(ileri, ust).sqrMagnitude < 1e-8f) return; e.H.rotation = Quaternion.LookRotation(ileri, ust) * Quaternion.Inverse(Quaternion.LookRotation(a, b)) * e.H.rotation; Parmaklar(e, poz);
+        }
+        // kol yetişmezse (Lüks Taksi'nin direksiyonu uzaktır) omuz öne uzanır; yetişiyorsa dokunmaz
+        static void OmuzUzat(Kol e, Vector3 p)
+        {
+            var o = e.U.parent; if (o == null) return; float boy = (Vector3.Distance(e.U.position, e.F.position) + Vector3.Distance(e.F.position, e.H.position)) * .985f; var y = p - e.U.position; float ek = y.magnitude - boy; if (ek <= 0f || ek > .25f) return;
+            var k = e.U.position - o.position; float r = k.magnitude; if (r < .03f || r > .35f) return; var h = k + y.normalized * (ek * 1.25f); Yonelt(o, e.U, Vector3.RotateTowards(k, h, .6f, 0f));
         }
         static void Parmaklar(Kol e, Quaternion[] poz) { if (poz == null || poz.Length < 15) return; for (int i = 0; i < 15; i++) if (e.g[i] != null) e.g[i].localRotation = poz[i]; }
         // iki kemikli kol; dirsek kutup yönüne bakar

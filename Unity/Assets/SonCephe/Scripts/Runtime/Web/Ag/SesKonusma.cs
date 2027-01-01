@@ -244,7 +244,12 @@ namespace SonCephe.Web.Ag
 
         void Parca(float[] f)
         {
-            if (Susuyor || !kodek.Konusuyor(f, 0)) return;
+            if (Susuyor) { kapi.Sifirla(); return; }
+            if (yolla == null) yolla = Yolla; kapi.Ver(f, yolla); // yalnız insan sesi gider: ayak sesi, silah ve tıkırtı gitmez
+        }
+        readonly SesKapisi kapi = new SesKapisi(); Action<float[]> yolla;
+        void Yolla(float[] f)
+        {
             if (mikDuzeyi < 1) for (int k = 0; k < SesKodek.Parca; k++) f[k] *= mikDuzeyi;
             benMs = AgSaat.Ms;
             giden[0] = 1;

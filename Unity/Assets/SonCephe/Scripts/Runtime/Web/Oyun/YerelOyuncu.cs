@@ -79,7 +79,7 @@ namespace SonCephe.Web.Oyun
         {
             var p = hareket.Govde; var M = hareket.Mantik; var o = _savas != null ? _savas.oyuncuSavas : null; double yaw = M.hal == HareketHali.Merdiven && M.merdiven.m != null ? M.merdiven.m.yaw : p.yaw; const float D = Mathf.Rad2Deg;
             var y = new YerelDurum { Yer = MacYeri.Yer, Konum = new Vector3(-(float)p.pos.x, (float)p.pos.y, (float)p.pos.z), Yon = Mathf.DeltaAngle(0f, 180f - (float)yaw * D), Egim = (float)p.pitch * D, BacakYonu = Mathf.DeltaAngle(0f, -(float)p.legYaw * D), Silah = -1, Arac = -1, Egilme = M.egil, GeceGorusu = gorunum.GeceGozlugu };
-            if (o != null) o.AgYaz(ref y); y.Klip = AgTablo.KlipNo(KlipAdi(o)); if (ucus != null) ucus.DurumDoldur(ref y); if (arac != null) arac.surucu.DurumDoldur(ref y); if (y.Arac >= 0 && y.Surucu) y.Klip = AgTablo.KlipNo("Vehicle_Driver"); return y;
+            if (o != null) o.AgYaz(ref y); y.Klip = AgTablo.KlipNo(KlipAdi(o)); if (ucus != null) ucus.DurumDoldur(ref y); if (arac != null) arac.surucu.DurumDoldur(ref y); if (y.Arac >= 0 && (y.Surucu || arac.surucu.Oturuyor)) y.Klip = AgTablo.KlipNo("Vehicle_Driver"); return y;
         }
 
         /// <summary>Uçakta, ölünce ve izlerken gövde ile elindekiler hiç çizilmez.</summary>

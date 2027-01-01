@@ -29,6 +29,8 @@ namespace SonCephe.Web.Surus
         public bool AtesHazir => arac == null || Silahli && sarkma.AtesHazir;
         /// <summary>İlk yardım, sargı ve enerji: araçta her koltukta kullanılır; silah kullanan yolcu sarkmaz.</summary>
         public bool IyilesmeOlur => arac == null || !arac.d.bozuk;
+        /// <summary>Koltukta oturuyor; camdan sarkmıyor, araç silahını kullanmıyor. Ötekilere oturuş klibi gider: gitmezse yolcuyu kapının üstünde görürler.</summary>
+        public bool Oturuyor => arac != null && !sarkma.Disari && !AracSilahi;
         /// <summary>Tank topu, taret ya da uçak makinelisi bu koltukta mı.</summary>
         public bool AracSilahi => arac != null && AracSilah.Kullanir(arac.d, koltuk, Y.TopcuVar(arac));
         /// <summary>Mantıksal konum: ayakta duran birinin kökü gibi (kalça 0,95 m yukarıda).</summary>
@@ -120,7 +122,7 @@ namespace SonCephe.Web.Surus
             AracUzay.Konum(d, koltuk, sarkma.sark, _n); p.pos.x = _n.x; p.pos.y = _n.y; p.pos.z = _n.z;
         }
         /// <summary>Gövdeyi koltuğa koyar; kasa pozu yazıldıktan sonra.</summary>
-        internal void Oturt(float dt) { if (arac == null) return; var p = O.Govde; oturus.Kok(arac, koltuk, p.yaw, p.pitch, sarkma.Disari, true, O.baglam.fpp, dt); p.kok = oturus.KokYaw; p.legYaw = oturus.BacakYonu; }
+        internal void Oturt(float dt) { if (arac == null) return; var p = O.Govde; O.AracYeriYaz(); oturus.Kok(arac, koltuk, p.yaw, p.pitch, sarkma.Disari, true, O.baglam.fpp, dt); p.kok = oturus.KokYaw; p.legYaw = oturus.BacakYonu; }
 
         /// <summary>Sunucu yeri düzeltti (arac.js duz, hava51.js duz). true: araçta işlendi.</summary>
         internal bool Duzelt(Vector3 y) { if (arac == null) return false; if (koltuk > 0) return true; var d = arac.d; if (d.Hava) { HavaSurus.Duzelt(d, -y.x, y.y, y.z); return true; } d.pos.x = -y.x; d.pos.z = y.z; d.vx *= .3; d.vz *= .3; d.speed *= .3; return true; }

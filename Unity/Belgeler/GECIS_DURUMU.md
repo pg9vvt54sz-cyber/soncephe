@@ -227,3 +227,11 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Yeniden üretmek: `Tools/Aktarim/kumru/BENIOKU.md`
 
 **`son-cephe-ios` #5 başarılı** (1.1.2027, commit `2033196e`, 19 Mac dakikası, 593.868.684 bayt, imzasız): 1.1.2027 başlıklarındaki bütün düzeltmeler ve yeni Kumru içinde, güncelleme listesi pakette (derleme günlüğünden), GitHub'a taşındı. Telefonda denenmedi. Android'de bu düzeltmeler yok (son APK #4). Sunucu değişikliği gerekmedi.
+
+## 1.1.2027: araç, mermi payı, konuşma ve sayımda çıkma (kod hazır, pakette değil, telefonda denenmedi)
+- **Direksiyon:** eller direksiyondan yaklaşık 30 cm dışarıdaydı, çünkü yarıçap ortadaki amblemin 1 metrelik ağından ölçülüyordu. Artık gerçek çemberden ölçülür; 13 araçta modelin kendi ölçüsüyle karşılaştırıldı (0,17–0,22 m). Kol yetişmezse omuz öne uzanır.
+- **Yolcu:** oturan yolcu başkalarına ayakta duruyor bildiriliyordu, o yüzden kapının üstünde görünüyordu. Artık koltukta oturur; yalnız nişan alır, ateş eder ya da şarjör değiştirirken dışarı çıkar.
+- **Harita:** araçtayken oyuncunun yeri koltuğu izler; haritadaki işaret, bölge uyarısı ve yakın ayrıntılar arabayla birlikte ilerler.
+- **Ali ve Esma:** mermi payı 2 cm'den 5 cm'ye çıktı, 200 m'ye kadar geçerli. Sunucu değişmedi.
+- **Konuşma:** yalnız insan sesi gönderilir (ses telinin titreşimi aranır); ayak sesi, silah ve tıkırtı gitmez. Telefon takılınca kayan yankı süzgeci yeniden hizalanır, hizalanana kadar hoparlörden gelen ses gönderilmez. Kulaklıkta konuşma kesilmez. Fısıltı gönderilmez. Hoparlör çok açık ve ses bozuksa, arkadaş konuşurken kendi sesin yer yer kesilebilir.
+- **Sayımda çıkma (sunucu, canlıda değil):** Çanakkale'de uçak yoktur; ilk 60 saniyelik sayımda çıkan maçtan kaçmış sayılıp puan kaybediyordu. Artık yazılmaz. Sayımda bağlantısı kopup dönmeyen de eksi almaz. Uçak kalkınca ya da sayım bitince çıkan kaybeder. Sınama: `node sunucu/testler/sayim_cikis.cjs`.

@@ -30,7 +30,7 @@ namespace SonCephe.Web.Surus
         public Action<int, bool> silahGorunsun; /// <summary>Araç kullanılamaz oldu (Eğitim, görevler).</summary>
         public event Action<AracNesne> AracBozuldu;
         public double simdi { get; private set; } internal float gostergeT; public bool Cevrimici => mac != null; public int BenNo => mac != null ? mac.Ben : 0;
-        sealed class Oturan { public int no; public HareketAnimator a; public UzakGovde u; public AracOturus o; public bool gizli; public Renderer[] r; public string kar; public AgirEller el; } readonly List<Oturan> _oturan = new List<Oturan>(); readonly List<MacAraci> _ag = new List<MacAraci>(); int _sira; Action<Nokta, Nokta, double> _eskiKenar; FizikDunyasi _fizik; bool _bagli; AracOturus _kendi; AgirEller _kendiEl; float _haritaT;
+        sealed class Oturan { public int no; public HareketAnimator a; public UzakGovde u; public AracOturus o; public bool gizli; public Renderer[] r; public string kar; public AgirEller el; public UzakSarkma sarkma; } readonly List<Oturan> _oturan = new List<Oturan>(); readonly List<MacAraci> _ag = new List<MacAraci>(); int _sira; Action<Nokta, Nokta, double> _eskiKenar; FizikDunyasi _fizik; bool _bagli; AracOturus _kendi; AgirEller _kendiEl; float _haritaT;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Baslat() => Aktif = null;
 
@@ -146,7 +146,7 @@ namespace SonCephe.Web.Surus
             for (int i = _oturan.Count - 1; i >= 0; i--)
             {
                 var o = _oturan[i]; if (o.u == null) { _oturan.RemoveAt(i); continue; } var k = mac != null ? mac.AnlikKisi(o.no) : null; var v = k != null && k.Sag && k.Arac >= 0 ? Bul(k.Arac) : null; if (v == null) { if (o.o.arac != null) { if (k != null && k.Sag) o.o.InisBasla(); o.o.Birak(); o.u.aracta = false; Gizle(o, false); if (silahGorunsun != null) silahGorunsun(o.no, true); } continue; }
-                bool dis = k.Koltuk > 0 && AgTablo.KlipAdi(k.Klip) != "Vehicle_Driver"; bool once = o.o.SilahGorunur, ilk = o.o.arac == null; o.o.Kok(v, k.Koltuk, HM.Sar(WebKoordinat.WebYon(k.Yon) - HM.PI), k.Egim * Mathf.Deg2Rad, dis, false, false, dt); o.u.aracta = o.o.sark < .35f; Gizle(o, !Binis.Gorunur(v.d, k.Koltuk, o.o.sark, o.o.Binme)); if (silahGorunsun != null && (ilk || once != o.o.SilahGorunur)) silahGorunsun(o.no, o.o.SilahGorunur);
+                if (o.o.arac == null) o.sarkma.Sifirla(); bool dis = o.sarkma.Kare(dt, k.Koltuk <= 0 || AgTablo.KlipAdi(k.Klip) == "Vehicle_Driver", k.Nisan, k.Sarjor > 0f, k.AtisSayaci); bool once = o.o.SilahGorunur, ilk = o.o.arac == null; o.o.Kok(v, k.Koltuk, HM.Sar(WebKoordinat.WebYon(k.Yon) - HM.PI), k.Egim * Mathf.Deg2Rad, dis, false, false, dt); o.u.aracta = o.o.sark < .35f; Gizle(o, !Binis.Gorunur(v.d, k.Koltuk, o.o.sark, o.o.Binme)); if (silahGorunsun != null && (ilk || once != o.o.SilahGorunur)) silahGorunsun(o.no, o.o.SilahGorunur);
             }
         }
 

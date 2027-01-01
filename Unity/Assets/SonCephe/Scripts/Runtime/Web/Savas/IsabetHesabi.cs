@@ -45,15 +45,15 @@ namespace SonCephe.Web.Savas
             return en;
         }
 
-        /// <summary>Kendi mermimin gövdeye isabet payı (m). Oyun sahibinin istediği iki hesapta (sunucunun doğruladığı Ali ve Esma) 2 cm, herkeste 0; MacSahnesi yazar.</summary>
-        public static double Pay;
-        public static double HesapPayi(string ozelKarakter) => ozelKarakter == "Ali" || ozelKarakter == "Askim" ? .02 : 0;
+        /// <summary>Kendi mermimin gövdeye isabet payı (m). Oyun sahibinin istediği iki hesapta (sunucunun doğruladığı Ali ve Esma) 5 cm, 200 m'ye kadar; herkeste 0. MacSahnesi yazar.</summary>
+        public static double Pay; public const double PayMenzil = 200;
+        public static double HesapPayi(string ozelKarakter) => ozelKarakter == "Ali" || ozelKarakter == "Askim" ? .05 : 0;
         /// <summary>Düşman gövdesine isabet. d birim yön; best: o ana kadarki en yakın engel. t: girişteki uzaklık.</summary>
         public static bool Govde(GovdeOlcu u, Vector3 o, Vector3 d, double best, out double t, out bool kafa)
         {
             t = -1; kafa = false; var p = u.konum; double x = (double)p.x - o.x, y = (double)p.y + .85 - o.y, z = (double)p.z - o.z, tt = x * d.x + y * d.y + z * d.z;
             if (tt < -1.6 || tt > best + 1.6 || x * x + y * y + z * z - tt * tt > 2.6) return false;
-            double bk = u.olcek, pay = Math.Min(.04, Math.Max(0, tt) * .0005) + Pay;
+            double bk = u.olcek, pay = Math.Min(.04, Math.Max(0, tt) * .0005) + (tt <= PayMenzil ? Pay : 0);
             if (u.kemikVar && Hypot(u.kalca.x - p.x, u.kalca.z - p.z) < 1.5 && Math.Abs(u.kalca.y - p.y) < 2)
             {
                 var P = SilahVeri.Isabet;
