@@ -42,9 +42,11 @@ namespace SonCephe.Web.Hareket
         public bool SilahIsinde => _is >= 0; /// <summary>Süren silah işi ("" yok) ve evresi 0–1.</summary>
         public string SilahIsAdi => _is < 0 ? "" : HareketAdlari.SilahIs[_is];
         public float SilahIsEvresi => _is < 0 ? 1f : _isT / _isS;
-        /// <summary>Kol ve gövde eylemi (Bomba_Ger, Bomba_At, Knife_Attack, Punch_Jab, Heal_Use, Al, Kask_Tak…). tut: sonunda bekler, EylemBirak'a kadar kalır.</summary>
-        public void Eylem(string ad, float sure, bool tut = false) { if (m_Anim == null) return; _e = ad; _eyT = 0f; _eyS = Mathf.Max(.05f, sure); _eyTut = tut; Gec(HareketAdlari.Eylem, ad, .06f); }
-        public void EylemBirak() { _eyS = 0f; }
+        /// <summary>Kol ve gövde eylemi (Bomba_Ger, Bomba_At, Knife_Attack, Punch_Jab, Heal_Use, Al, Kask_Tak…). tut: sonunda bekler, EylemBirak'a kadar kalır. Üç bıçak vuruşu aynı klibi kullanır, kolun yolu BicakYolu'ndadır.</summary>
+        public void Eylem(string ad, float sure, bool tut = false) { if (m_Anim == null) return; _bic = BicakYolu.No(ad); if (_bic > 0) ad = BicakYolu.Klip; if (!HareketAdlari.EylemVar(ad)) return; _e = ad; _eyT = 0f; _eyS = Mathf.Max(.05f, sure); _eyTut = tut; Gec(HareketAdlari.Eylem, ad, .06f); }
+        public void EylemBirak() { _eyS = 0f; } int _bic;
+        /// <summary>Süren bıçak vuruşu (BicakYolu.No; 0: yok) ve evresi 0–1.</summary>
+        public int BicakVurusu => _bic > 0 && _e.Length > 0 && _eyS > 0f && _eyT < _eyS ? _bic : 0; public float EylemEvresi => _eyS > 0f ? Mathf.Clamp01(_eyT / _eyS) : 1f;
         /// <summary>Selam, dans: durunca oynar, yürüyünce, ateşte ya da zıplayınca kesilir.</summary>
         public bool Jest(string ad) { if (!HareketAdlari.Sosyal(ad) || Son.hal != GovdeHali.Yer || Son.hiz > .3 || Son.com > .1 || !Son.yerde || _olu) return false; _jest = ad; _jestT = 0f; _jestYer = false; return true; }
         public void JestBirak() => _jest = ""; public bool JestVar => _jest.Length > 0;
@@ -132,7 +134,7 @@ namespace SonCephe.Web.Hareket
             }
             else { _is = -1; if (_s.Length > 0 && SilahPay <= 0f) { _s = ""; A.Play(s_Bos, HareketAdlari.Silah, 0f); } }
             if (_e.Length > 0) { _eyT += dt; A.SetFloat(pEyl, _eyS > 0f ? Mathf.Clamp01(_eyT / _eyS) : 1f); }
-            bool ey = _e.Length > 0 && _eyS > 0f && yer && (_eyTut || _eyT < _eyS); _eyAg = Mathf.MoveTowards(_eyAg, ey ? 1f : 0f, dt / (ey ? .08f : .16f)); A.SetLayerWeight(HareketAdlari.Eylem, _eyAg); if (!ey && _eyAg <= 0f && _e.Length > 0) { string b = _e; _e = ""; A.Play(s_Bos, HareketAdlari.Eylem, 0f); if (IsBitti != null) IsBitti(b); }
+            bool ey = _e.Length > 0 && _eyS > 0f && yer && (_eyTut || _eyT < _eyS); _eyAg = Mathf.MoveTowards(_eyAg, ey ? _bic > 0 ? .4f : 1f : 0f, dt / (ey ? .08f : .16f)); A.SetLayerWeight(HareketAdlari.Eylem, _eyAg); if (!ey && _eyAg <= 0f && _e.Length > 0) { string b = _e; _e = ""; A.Play(s_Bos, HareketAdlari.Eylem, 0f); if (IsBitti != null) IsBitti(b); }
 
             bool ucus = zipla.hal == ZiplaHali.Ucus; AyakPay = Mathf.MoveTowards(AyakPay, d.hal == GovdeHali.Yer && d.yerde && !ucus && _jest.Length == 0 ? 1f : 0f, dt / (d.yerde && !ucus ? .10f : .045f));
             ElPay = Mathf.MoveTowards(ElPay, sil && _is < 0 && _eyAg <= 0f ? 1f : 0f, dt / (sil && _is < 0 ? .10f : .045f)); // şarjör değiştirirken, çekerken ve bomba atarken kolu klip sürer

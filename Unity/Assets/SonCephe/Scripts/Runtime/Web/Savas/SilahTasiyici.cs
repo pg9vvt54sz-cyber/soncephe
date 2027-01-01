@@ -89,18 +89,20 @@ namespace SonCephe.Web.Savas
 
         public void Bicak(bool var_, string tur = null, string desen = "")
         {
-            _bicakVar = var_; if (var_ && tur != null && (_bicakId != tur || _bicakDesen != desen)) { bool yeni = _bicakId != tur; _bicakId = tur; _bicakDesen = desen; if (yeni || _bicak == null) _ = BicakAl(); else _ = _bicak.DesenKoy(desen); } if (_bicak != null) _bicak.gameObject.SetActive(var_ && !_gizli && _kuruldu);
+            _bicakVar = var_; if (var_ && tur != null && (_bicakId != tur || _bicakDesen != desen)) { bool yeni = _bicakId != tur; _bicakId = tur; _bicakDesen = desen; if (yeni || _bicak == null) _ = BicakAl(); else _ = _bicak.DesenKoy(desen); } if (_bicak != null) _bicak.gameObject.SetActive(var_ && !_gizli && _kuruldu); Kavrat();
         }
         async Task BicakAl() { int s = ++_bicakS; var g = await EldeGorunum.Bicak(_bicakId, null, _bicakDesen); if (g == null) return; if (s != _bicakS) { UnityEngine.Object.Destroy(g.gameObject); return; } if (_bicak != null) UnityEngine.Object.Destroy(_bicak.gameObject); _bicak = g; BicakYerlestir(); }
-        void BicakYerlestir() { if (_bicak != null) Ele(_bicak, TutusVeri.Bicak(_kar, _bicakId) ?? TutusVeri.Bicak("Erkek", _bicakId), _bicakVar); }
+        void BicakYerlestir() { if (_bicak == null) return; var t = TutusVeri.Bicak(_kar, _bicakId) ?? TutusVeri.Bicak("Erkek", _bicakId); Ele(_bicak, t, _bicakVar); _bicTut = t; if (_ik != null) _ik.BicakKoy(t, _bicakId == "karambit"); Kavrat(); }
+        // parmaklar elde görüneni kavrar
+        ElTutus _bicTut, _bomTut; void Kavrat() { if (_ik != null) _ik.Kavra(_bicakVar && _bicak != null ? _bicTut : _bombaVar && _bomba != null ? _bomTut : null); }
         void Ele(EldeGorunum g, ElTutus t, bool acik) { if (!_kuruldu) { g.gameObject.SetActive(false); return; } g.transform.SetParent(_sag, false); if (t != null) { var q = Quaternion.Inverse(t.donus); g.transform.localRotation = q; g.transform.localPosition = q * -t.yer; } g.gameObject.SetActive(acik && !_gizli); }
         /// <summary>Eldeki bomba; elden çıkınca var_ false yazılır.</summary>
         public void Bomba(bool var_, bool sis = false, string desen = "")
         {
-            _bombaVar = var_; if (var_ && (_bomba == null || _sis != sis || _bombaDesen != desen)) { _sis = sis; _bombaDesen = desen; _ = BombaAl(); } if (_bomba != null) _bomba.gameObject.SetActive(var_ && !_gizli && _kuruldu);
+            _bombaVar = var_; if (var_ && (_bomba == null || _sis != sis || _bombaDesen != desen)) { _sis = sis; _bombaDesen = desen; _ = BombaAl(); } if (_bomba != null) _bomba.gameObject.SetActive(var_ && !_gizli && _kuruldu); Kavrat();
         }
         async Task BombaAl() { int s = ++_bombaS; var g = await EldeGorunum.Bomba(_sis, null, _bombaDesen); if (g == null) return; if (s != _bombaS) { UnityEngine.Object.Destroy(g.gameObject); return; } if (_bomba != null) UnityEngine.Object.Destroy(_bomba.gameObject); _bomba = g; BombaYerlestir(); }
-        void BombaYerlestir() { if (_bomba == null) return; var t = TutusVeri.Bul(_kar, "ElBombasi"); Ele(_bomba, t != null ? t.sag : null, _bombaVar); }
+        void BombaYerlestir() { if (_bomba == null) return; var t = TutusVeri.Bul(_kar, "ElBombasi"); _bomTut = t != null ? t.sag : null; Ele(_bomba, _bomTut, _bombaVar); Kavrat(); }
 
         /// <summary>Birinci şahısta, dürbünde ya da kapalı araçta hiçbiri çizilmez.</summary>
         public void Gizle(bool g) { if (_gizli == g) return; _gizli = g; for (int i = 0; i < 3; i++) if (_t[i].g != null) _t[i].g.gameObject.SetActive(!g && _kuruldu); if (_bicak != null) _bicak.gameObject.SetActive(_bicakVar && !g && _kuruldu); if (_bomba != null) _bomba.gameObject.SetActive(_bombaVar && !g && _kuruldu); }

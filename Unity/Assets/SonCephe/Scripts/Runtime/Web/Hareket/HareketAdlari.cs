@@ -47,6 +47,9 @@ namespace SonCephe.Web.Hareket
             new[] { "eski_anim51", "Kask_Tak", "Kask_Cikar" }
         };
 
+        /// <summary>Denetleyicide olmayan bir ad istenirse kol boşa düşmesin diye eylem hiç başlatılmaz.</summary>
+        public static bool EylemVar(string ad) { for (int i = 0; i < Eylemler.Length; i++) for (int j = 1; j < Eylemler[i].Length; j++) if (Eylemler[i][j] == ad) return true; return false; }
+
         /// <summary>SilahSinifi sırasıyla klip aileleri: Klip/silah_*.glb.</summary>
         public static readonly string[] SilahAile = { "taarruz", "keskin", "smg", "hafif", "pompali", "agir", "fuze", "tabanca" };
         /// <summary>Zamanı silT'den gelen silah işleri: durum adı "aile_iş".</summary>

@@ -75,7 +75,7 @@ namespace SonCephe.Web.Hareket
                 var g = Girdi(dt, detay, d, u, sp); BasDuz(sag, LobiTutus.BasEgik(g, sp), sp); var q = _tut.Gogus(_silah, g, sp); Quaternion h0 = _k[Head].rotation, p = Quaternion.Slerp(Quaternion.identity, q, 1f / _omurga); Dondur(Spine, p); Dondur(Chest, p); Dondur(Upper, p); if (_k[Neck] != null) Dondur(Neck, Quaternion.Slerp(Quaternion.identity, h0 * Quaternion.Inverse(_k[Head].rotation), .5f)); _k[Head].rotation = h0;   // baş bakılan yönde kalır
                 _tut.GogusSon(); var ek = Omurga(u, yuk, ile, sag, LobiTutus.BasEgik(g, sp)); _tut.Mac(_silah, _tutus, g, sp, ek); _solPay = sp; SilahEkle(true);
             }
-            else { SilahEkle(false); if (yer && d.el == ElHali.Silah) BasDuz(sag, 0f, sp); Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) Eller(dt, detay, d, u); else _solPay = 0f; }
+            else { SilahEkle(false); if (yer && d.el == ElHali.Silah) BasDuz(sag, 0f, sp); Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) { if (d.el == ElHali.Bicak) Bicak(); Eller(dt, detay, d, u); } else _solPay = 0f; _kavPay = Mathf.MoveTowards(_kavPay, _kavra != null && yer && d.el != ElHali.Silah ? 1f : 0f, dt * 9f); if (detay >= 1) _tut.Kavra(_kavra, _kavPay); }
             if (ayak) Ayaklar(dt, f0, f1, q0, q1); else { _pel = Mathf.MoveTowards(_pel, 0f, dt); if (egri) { IkiKemik(SolBacak, f0, 1f); _k[SolBacak + 2].rotation = q0; IkiKemik(SagBacak, f1, 1f); _k[SagBacak + 2].rotation = q1; } }
             YazAl();
         }
@@ -93,6 +93,23 @@ namespace SonCephe.Web.Hareket
             float n = 1f / _omurga; var top = Aci(-u.yan, ile) * Aci(-u.donus, yuk) * Aci(-u.gov + u.oneri, sag); var q = Quaternion.Slerp(Quaternion.identity, top, n); Dondur(Spine, q); Dondur(Chest, q); Dondur(Upper, q);
             double x = -(u.bas - u.gov) - u.oneri * .5 + .10 * u.Ads + egik, y = -u.donus * .7, z = -u.yan * .45 + .13 * u.Ads; float m = _k[Neck] != null ? .5f : 1f; q = Quaternion.Slerp(Quaternion.identity, Aci(-z, ile) * Aci(-y, yuk) * Aci(x, sag), m); Dondur(Neck, q); Dondur(Head, q); return top;
         }
+
+        /// <summary>Eldeki bıçağın tutuşu (SilahTasiyici); ters: karambit.</summary>
+        public void BicakKoy(ElTutus t, bool ters) { _bicTut = t; _bicTers = ters; } ElTutus _bicTut, _kavra; bool _bicTers; float _kavPay;
+        /// <summary>Elde görünen bıçak ya da bomba: parmaklar kapanır; null: bırakıldı, atıldı.</summary>
+        public void Kavra(ElTutus t) => _kavra = t;
+        // kavrama.js bicakSavur: gövde klibin üstüne döner, sağ kol bıçağın yolunu izler. Vuruş yokken bıçak bacağa girmesin diye kol hafif açılır, bilek dışa döner
+        void Bicak()
+        {
+            if (_bicTut == null) return; int no = _a.BicakVurusu; float w = 0f; if (no > 0)
+            {
+                Transform A = _k[SagKol], B = _k[SagKol + 1], C = _k[SagKol + 2]; BicakYolu.Poz(no, _a.EylemEvresi, _bicTers, Vector3.Distance(A.position, B.position) + Vector3.Distance(B.position, C.position), out var yer, out var don, out float g, out w);
+                var q = Aci(g * w / _omurga, Vector3.up); Dondur(Spine, q); Dondur(Chest, q); Dondur(Upper, q); Dondur(Head, Aci(-g * .8f * w, Vector3.up)); Yana(1f - w);
+                yer = A.position + _govde.rotation * yer; yer.y = Mathf.Max(yer.y, _govde.position.y + .05f); BicakYolu.El(_bicTut, yer, _govde.rotation * don, out var el, out var ed); IkiKemik(SagKol, el, w); C.rotation = Quaternion.Slerp(C.rotation, ed, w);
+            }
+            else Yana(1f);
+        }
+        void Yana(float w) { w *= Mathf.Lerp(1f, .6f, Mathf.InverseLerp(2f, 4f, _a.GidisHizi)); if (w <= 0f) return; Dondur(SagKol, Aci(.17 * w, _govde.forward)); Dondur(SagKol + 2, Aci(.55 * w, Vector3.up)); }
 
         LobiTutus.MacGirdi Girdi(float dt, int detay, in HareketDurumu d, UstGovde u, float sp)
         {

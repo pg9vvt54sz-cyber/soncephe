@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Silahlı duruşun görsel sınaması (Unity gerekmez): web klipleri + LobiTutus.Mac → resim.
   python3 tutus_sim.py <cikti klasörü> [karakter] [silah]     sayılar ve kare.npz
+  python3 tutus_sim.py <klasör> Elif Bicak_komando             bıçak vuruşları
   bpy'li python tutus_ciz.py <cikti klasörü>                  resimler
 Gövde klibi klip iskeletinden karaktere dünya dönüşü farkıyla taşınır (Unity'nin insansı aktarımının yaklaşığı)."""
 import json, os, struct, subprocess, sys, glob
@@ -44,9 +45,20 @@ def poz(govde, silah, t):
     for i, b in enumerate(KL):
         u = W[b['ust']] if b['ust'] >= 0 else np.array([0, 0, 0, 1.]); n = AAD.get(b['ad']); w = qm(u, b['q']) if n is None else qm(qm(G[n], qi(AG[n])), KG[i]); w = w / np.linalg.norm(w); W.append(w); r.append(qm(qi(u), w).tolist())
     h = a.get(('Hips', 'translation'), np.array(ALI[0]['p'])); d = (h - np.array(ALI[0]['p'])) * (KL[0]['p'][1] / ALI[0]['p'][1]); return r, (np.array(KL[0]['p']) + d).tolist()
-TUR = json.load(open(ART + '/Veri/silahlar.json'))['silahlar'][SIL]['tur']; S = 'silah_' + TUR; kare = []; ZIP = 0 if 'basham' in sys.argv else 1 # basham: baş düzeltmesi kapalı (eski hâl)
+def karis(a, b, w, uz=UST): # üst gövde katmanı: kemik kemik, yerel dönüşte
+    return [nlerp(np.array(x), np.array(y), w).tolist() if KL[i]['ad'] in uz or any(s in KL[i]['ad'] for s in ('Index', 'Middle', 'Ring', 'Pinky', 'Thumb')) else x for i, (x, y) in enumerate(zip(a, b))]
+def eski(ad, t): # eski_temel klipleri kendi iskeletinden taşınır
+    L = iskelet(Glb(f'{ART}/Klip/eski_temel.glb')); a = oku('eski_temel', ad, t); A0 = {b['ad']: i for i, b in enumerate(L)}; G0 = dunya(L, [b['q'] for b in L]); G = dunya(L, [a.get((b['ad'], 'rotation'), np.array(b['q'])) for b in L]); W = []; r = []
+    for i, b in enumerate(KL):
+        u = W[b['ust']] if b['ust'] >= 0 else np.array([0, 0, 0, 1.]); n = A0.get(b['ad']); w = qm(u, b['q']) if n is None else qm(qm(G[n], qi(G0[n])), KG[i]); w = w / np.linalg.norm(w); W.append(w); r.append(qm(qi(u), w).tolist())
+    return r
+BIC = SIL.startswith('Bicak_'); TUR = '' if BIC else json.load(open(ART + '/Veri/silahlar.json'))['silahlar'][SIL]['tur']; S = 'silah_' + TUR; kare = []; ZIP = 0 if 'basham' in sys.argv else 1 # basham: baş düzeltmesi kapalı (eski hâl)
 def ekle(ad, govde, silah, t, tekrar=1, **k): q, h = poz(govde, silah and (S, silah), t); [kare.append(dict(k, ad=ad, q=q, hip=h, evre=t)) for _ in range(tekrar)]
-if 'lobi' in sys.argv: ekle('lobi', ('ali', 'Bekle'), None, 0)
+if BIC: # bıçak: bekleme ve üç vuruş (tutus_ciz.py sag | sol | sap)
+    for no, n in ((0, 'dur'), (1, 'sag'), (2, 'sol'), (3, 'sap')):
+        for t in ((0,) if no == 0 else (.1, .2, .3, .38, .5, .7, .95)):
+            q, h = poz(('ali', 'Bekle'), None, .3); kare.append(dict(ad=f'{n}{int(t * 100):02}', q=q if no == 0 else karis(q, eski('Knife_Attack', t), .4), hip=h, no=no, evre=t))
+elif 'lobi' in sys.argv: ekle('lobi', ('ali', 'Bekle'), None, 0)
 elif 'zip' in sys.argv: # silahla zıplama: çöküş, uçuş, iniş (tutus_ciz.py zip)
     for ad, u in (('Dur_K', (.6,)), ('Dur_U', (.05, .35, .6, .9)), ('In_Normal', (.15, .4))):
         for t in u: ekle(f'zip_{ad[:3]}{ad[-1]}{int(t * 100)}', ('zip', ad), 'Bekle', t, 20, hava=1 if ad != 'In_Normal' else .6, zip=ZIP)
@@ -66,7 +78,7 @@ else:
 json.dump(dict(kar=KAR, silah=SIL, lobi='lobi' in sys.argv, kemik=[dict(ad=b['ad'], ust=b['ust'], p=b['p'], q=b['q']) for b in KL], kare=kare), open(CIK + '/girdi.json', 'w'))
 # derle ve koş
 D = os.environ['SC_UNITY'] + '/Data/'; rt = sorted(glob.glob(D + 'NetCoreRuntime/shared/Microsoft.NETCore.App/*'))[-1]; ref = [f for f in glob.glob(rt + '/*.dll') if os.path.basename(f).startswith(('System', 'mscorlib', 'netstandard'))]
-W = KOD + '/Web/'; src = [BU + '/UnityTaklit.cs', BU + '/TutusSim.cs', KOD + '/Map/SCJson.cs'] + [W + x for x in ('WebKoordinat.cs', 'Silah/TutusVeri.cs', 'Silah/SilahVeri.cs', 'Silah/SilahHareket.cs', 'Savas/DolumEgrisi.cs', 'Hareket/HareketTemel.cs', 'Hareket/HareketHizi.cs', 'Hareket/UstGovde.cs', 'Arayuz/Sahneler/LobiTutus.cs', 'Arayuz/Sahneler/LobiTutus.Mac.cs')] + [subprocess.run(['grep', '-rl', 'static class WebTablo$', W], capture_output=True, text=True).stdout.split()[0]]
+W = KOD + '/Web/'; src = [BU + '/UnityTaklit.cs', BU + '/TutusSim.cs', KOD + '/Map/SCJson.cs'] + [W + x for x in ('WebKoordinat.cs', 'Silah/TutusVeri.cs', 'Silah/SilahVeri.cs', 'Silah/SilahHareket.cs', 'Savas/DolumEgrisi.cs', 'Hareket/HareketTemel.cs', 'Hareket/HareketHizi.cs', 'Hareket/UstGovde.cs', 'Hareket/BicakYolu.cs', 'Arayuz/Sahneler/LobiTutus.cs', 'Arayuz/Sahneler/LobiTutus.Mac.cs')] + [subprocess.run(['grep', '-rl', 'static class WebTablo$', W], capture_output=True, text=True).stdout.split()[0]]
 r = subprocess.run([D + 'NetCoreRuntime/dotnet', D + 'DotNetSdkRoslyn/csc.dll', '-noconfig', '-nologo', '-nostdlib+', '-langversion:9.0', '-nowarn:1701,1702,0436,0660,0661', f'-out:{CIK}/sim.dll'] + ['-r:' + f for f in ref] + src, capture_output=True, text=True)
 if r.returncode: sys.exit(r.stdout)
 json.dump({'runtimeOptions': {'tfm': 'net' + os.path.basename(rt)[:3], 'framework': {'name': 'Microsoft.NETCore.App', 'version': os.path.basename(rt)}}}, open(CIK + '/sim.runtimeconfig.json', 'w'))
@@ -82,6 +94,6 @@ V = [K.al(p['attributes']['POSITION']) for p in PR]; JO = [K.al(p['attributes'][
 g = Glb(f'{ART}/Silah/{SIL}.glb'); sp = [p for n in g.j['nodes'] if 'mesh' in n and n['name'] not in ('Drb_Kapak', 'Fisek', 'Drb_RayTak') for p in g.j['meshes'][n['mesh']]['primitives']]; SV = [g.al(p['attributes']['POSITION']) for p in sp]; of = np.cumsum([0] + [len(v) for v in SV]); out['syuz'] = np.concatenate([g.al(p['indices']).astype(int).reshape(-1, 3) + o for p, o in zip(sp, of)]); SV = np.concatenate(SV); SV4 = np.c_[SV, np.ones(len(SV))]
 for i, k in enumerate(kare):
     if i + 1 < len(kare) and kare[i + 1]['ad'] == k['ad']: continue
-    if k['ad'][-2:].isdigit() and int(k['ad'][-2:]) % 6 and not k['ad'].startswith('doldur') and 'hepsi' not in sys.argv: continue
+    if not BIC and k['ad'][-2:].isdigit() and int(k['ad'][-2:]) % 6 and not k['ad'].startswith('doldur') and 'hepsi' not in sys.argv: continue
     c = C[i]; M = np.stack([web(c['k'][dugum[n]]) @ IB[q] if n in dugum else np.eye(4) for q, n in enumerate(sk['joints'])]); out['g_' + k['ad']] = np.einsum('nk,nkij,nj->ni', WE, M[JO], V4)[:, :3]; out['s_' + k['ad']] = (web(c['silah']) @ SV4.T).T[:, :3]
 np.savez(CIK + '/kare.npz', **out)

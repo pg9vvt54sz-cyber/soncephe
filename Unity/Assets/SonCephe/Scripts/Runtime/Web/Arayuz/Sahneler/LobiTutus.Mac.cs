@@ -27,6 +27,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
             _gogus = kemik("UpperChest"); _bas = kemik("Head"); _boyun = kemik("Neck"); _kalca = kemik("Hips"); _hazir = Bagla(_sol, kemik, "Left_") & Bagla(_sag, kemik, "Right_") && _kok != null && _gogus != null && _bas != null && _kalca != null && _o != null;
         }
         public void MacSifirla() { _mVar = false; }
+        /// <summary>Sağ elin parmakları bıçağın ya da bombanın çevresine kapanır (kavrama.js parmak).</summary>
+        public void Kavra(ElTutus t, float w) { if (!_hazir || t == null || t.parmak == null || w <= 0f) return; for (int i = 0; i < 15 && i < t.parmak.Length; i++) if (_sag.g[i] != null) _sag.g[i].localRotation = w < .999f ? Quaternion.Slerp(_sag.g[i].localRotation, t.parmak[i], w) : t.parmak[i]; }
 
         internal static float Yum(float a, float b, float x) { x = Mathf.Clamp01((x - a) / (b - a)); return x * x * (3f - 2f * x); }
         void Yak(ref float v, float h, float dt, float t) => v = _mVar ? v + (h - v) * (1f - Mathf.Exp(-dt / t)) : h;

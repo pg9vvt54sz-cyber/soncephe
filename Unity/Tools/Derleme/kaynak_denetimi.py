@@ -248,6 +248,32 @@ for f, (_, yazili) in TEMIZ.items():
 for f in dosyalar(SC, '.fbx', '.png', '.jpg', '.wav', '.ogg', '.asset', '.prefab', '.controller', '.mat'):
     if KALDIRILAN.search(os.path.basename(f)): sorun(f, 0, '', 'oyundan kaldırılan karakterin dosyası')
 
+# ------------------------------------------------------------------ oynatılan hareket adları: denetleyicide olmayan ad sessizce hiçbir şey oynatmaz
+import json, struct
+HA = os.path.join(SC, 'Scripts', 'Runtime', 'Web', 'Hareket', 'HareketAdlari.cs'); KL = os.path.join(SC, 'Art', 'Web', 'Klip'); liste = {}
+def klipler(aile, _m={}):
+    if aile not in _m:
+        y = os.path.join(KL, aile + '.glb'); _m[aile] = set()
+        if os.path.exists(y):
+            with open(y, 'rb') as g: n = struct.unpack('<5I', g.read(20))[3]; _m[aile] = {x['name'] for x in json.loads(g.read(n)).get('animations', [])}
+    return _m[aile]
+if os.path.exists(HA):
+    kod = TEMIZ[HA][1]
+    for ad, bas in (('Zamanli', 1), ('Serbest', 0), ('Eylemler', 0)):
+        g = re.search(r'string\[\]\[\] ' + ad + r' =\s*\{(.*?)\n        \};', kod, re.S); liste[ad] = set()
+        for s in re.findall(r'new\[\] \{([^}]*)\}', g[1]):
+            x = re.findall(r'"([^"]+)"', s); aile, adlar = x[0], x[1:]; liste[ad] |= set(adlar); sayim['hareket'] = sayim.get('hareket', 0) + len(adlar)
+            for k in adlar:
+                if k not in klipler(aile): sorun(HA, 0, aile + '|' + k, 'klip dosyasında yok')
+    BIC = set(re.findall(r'ad == "(Knife_\w+)"', TEMIZ[os.path.join(os.path.dirname(HA), 'BicakYolu.cs')][1])); gecer = liste['Eylemler'] | BIC
+    for f, (_, yazili) in TEMIZ.items():
+        for m in re.finditer(r'\b(?:an|[aA]nimator)\.(Eylem|AracPozu)\(([^;]*?)\)', yazili):
+            for k in re.findall(r'"([A-Z]\w+)"', m[2]):
+                if k not in (gecer if m[1] == 'Eylem' else liste['Serbest']): sorun(f, satir(yazili, m.start()), k, 'hareket denetleyicisinde böyle bir ' + ('eylem' if m[1] == 'Eylem' else 'duruş') + ' yok')
+    with open(os.path.join(SC, 'Art', 'Web', 'Veri', 'silahlar.json'), encoding='utf-8') as g:
+        for k in json.load(g)['bicakKlip'].values():
+            if k not in gecer: sorun(HA, 0, k, 'bıçak vuruşunun hareketi yok')
+
 print('Denetlenen: ' + ', '.join(f'{v} {k}' for k, v in sayim.items()))
 for s in sorunlar: print('SORUN', s)
 print('SONUÇ:', f'{len(sorunlar)} sorun' if sorunlar else 'sorun yok')

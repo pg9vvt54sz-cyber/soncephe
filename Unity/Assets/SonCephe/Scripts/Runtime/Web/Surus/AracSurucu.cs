@@ -58,7 +58,7 @@ namespace SonCephe.Web.Surus
             {
                 Cik(v); O.Mantik.Sifirla(_n.x, _n.y, _n.z, O.Govde.yaw); O.Mantik.HavayaBirak(_h.x, -4, _h.z); O.Govde.pitch = -.35; if (Y.Cevrimici) Y.mac.AractanIn(); if (sof) { d.hizU = double.NaN; d.gaz = 0; } SesCalar.Cal("arac_kapi", v.Konum, .7f, .9f, 30f); Haber(); return;
             }
-            Binis.InisYeri(Y.dunya, d, s, _n); Cik(v); double p = O.Govde.pitch; O.Mantik.Sifirla(_n.x, _n.y, _n.z, O.Govde.yaw); O.Govde.pitch = p; O.Govde.kok = O.Govde.yaw + HM.PI; O.KameraM.Sifirla(); if (h < 3 && O.Govde.yasiyor && O.animator != null) O.animator.Eylem("Seat_Exit", .44f);
+            Binis.InisYeri(Y.dunya, d, s, _n); Cik(v); double p = O.Govde.pitch; O.Mantik.Sifirla(_n.x, _n.y, _n.z, O.Govde.yaw); O.Govde.pitch = p; O.Govde.kok = O.Govde.yaw + HM.PI; O.KameraM.Sifirla();
             SesCalar.Cal("arac_kapi", v.Konum, .8f, .95f, 30f); if (Y.Cevrimici) Y.mac.AractanIn(); if (sof) { d.speed = d.vx = d.vz = d.yawV = 0; } double n = sessiz ? 0 : Binis.InisHasari(h); if (n > 0) Y.InisHasari(n); Haber();
         }
         void Bosalt() { Y.kara.TurboTut(arac.d, false); for (int i = 0; i < arac.kisi.Length; i++) if (arac.kisi[i] == Y.BenNo) arac.kisi[i] = -1; }
