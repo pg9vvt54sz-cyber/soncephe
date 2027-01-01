@@ -46,8 +46,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
         public void Bakis(string bolum, bool sirt)
         {
             bool ac = bolum != null && _bolum == null; _bolum = bolum; _yakin = 1f;
-            if (bolum == null) { VitrinBirak(); _oyuncu = null; _dEq = null; _dSilah = _dDesenAd = _dDesen = _dBicak = null; _yalniz = false; _rot = 0f; _rotH = float.NaN; Duzen(true); foreach (var e in _es.Values) { e.k.Goster(true); e.k.Uyut(!_gor); } _yenile = true; _kipir = .3f; return; }
-            _hv = LobiDuzen.Sayfa(bolum, sirt, out double yon); _rotH = (float)yon; if (ac) { _ben.Dur(0f); foreach (var e in _es.Values) e.k.Goster(false); foreach (var f in _fatih) f.Kapat(); } _yenile = true;
+            if (bolum == null) { VitrinBirak(); _oyuncu = null; _dEq = null; _dSilah = _dDesenAd = _dDesen = _dBicak = null; _yalniz = false; _rot = 0f; _rotH = float.NaN; Duzen(true); foreach (var e in _es.Values) { e.k.Goster(true); e.k.Uyut(!_gor); } LobiAracGoster(); _yenile = true; _kipir = .3f; return; }
+            _hv = LobiDuzen.Sayfa(bolum, sirt, out double yon); _rotH = (float)yon; if (ac) { _ben.Dur(0f); foreach (var e in _es.Values) e.k.Goster(false); foreach (var f in _fatih) f.Kapat(); LobiAracGoster(); } _yenile = true;
         }
         public void Cevir(float dx) { if (dx == 0f) return; _rotH = float.NaN; _rot += dx * .012f; }
         public void Yakin(float kat) { if (_bolum == null) return; if (kat <= 0f) { _hv.z = 1; _hv.odak = .5; _rotH = 0f; return; } _hv.z = Math.Max(.8, Math.Min(3.6, _hv.z * kat)); }

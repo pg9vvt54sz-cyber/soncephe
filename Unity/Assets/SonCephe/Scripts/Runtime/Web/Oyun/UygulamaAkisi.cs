@@ -81,7 +81,7 @@ namespace SonCephe.Web.Oyun
         /// <summary>Düğme düzeni: maçta kendi göstergeleriyle, lobide örnek göstergelerle açılır.</summary>
         public Action DugmeDuzenle { get { var m = MacArayuzu.Aktif; if (m != null && m.Hud != null && Makine.Oyunda) return m.Hud.DuzenAc; return LobiDuzeni.Ac; } }
         public float Pil => SystemInfo.batteryStatus == BatteryStatus.Unknown ? -1f : SystemInfo.batteryLevel; public bool Bilgisayar => !PerfState.Mobile;
-        public void MacaGir(MacBaslangic b) { if (b != null) Makine.MacBasladi(b.MacNo, !string.IsNullOrEmpty(b.Izlenen)); } public void EgitimeGir() => Makine.EgitimIste();
+        public void MacaGir(MacBaslangic b) { if (b != null) Makine.MacBasladi(b.MacNo, !string.IsNullOrEmpty(b.Izlenen)); }
         public void OyundanCik() { _kapaniyor = true; Application.Quit(); }
         /// <summary>Yeni içerik ya da sürüm: uygulama kapanır; açılışta güncelleyici yeniden bakar. Mobil sistemde kendini yeniden açma yolu yoktur.</summary>
         public void YenidenAc() => OyundanCik();

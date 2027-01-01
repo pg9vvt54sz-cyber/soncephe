@@ -5,7 +5,7 @@ static partial class ArayuzTesti
 {
     static async Task Bolum_etkinlik()
     {
-        var a = await Oyuncu("etk"); var E = a.Istemci.Etkinlik; await Cek(a, "etk0"); await Bas(a, "Etkinlikler"); D("lobi kartı sayfayı açtı", a.Ust is EtkinlikEkrani); await a.Istemci.Sans.Yenile(); await Ver(a.O.Ben, "\"sans.uc\":600"); await E.Yenile(); D("durum geldi", await Bekle(() => Metin(a).Contains("araba için 10 adım kaldı"))); await Cek(a, "etk1", 300);
+        var a = await Oyuncu("etk"); var E = a.Istemci.Etkinlik; await Cek(a, "etk0"); await Bas(a, "sonraki"); await Bas(a, "etkinlik"); D("lobi kartı sayfayı açtı", a.Ust is EtkinlikEkrani); await a.Istemci.Sans.Yenile(); await Ver(a.O.Ben, "\"sans.uc\":600"); await E.Yenile(); D("durum geldi", await Bekle(() => Metin(a).Contains("araba için 10 adım kaldı"))); await Cek(a, "etk1", 300);
         async Task<bool> At() { int n = E.Durum.Atis; await Bas(a, "at"); return await Bekle(() => E.Durum.Atis == n + 1 && (Metin(a).Contains($"{n + 2}. atış") || Metin(a).Contains("TEBRİKLER")), 9000); }
         await Bas(a, "at", 700); await Cek(a, "etk2"); D("ilk atış bitti", await Bekle(() => Metin(a).Contains("2. atış"), 9000)); D("500 UC düştü", a.Istemci.Cuzdan.Uc == 100, a.Istemci.Cuzdan.Uc); D("1 ya da 2 adım", E.Durum.Adim == 1 || E.Durum.Adim == 2); D("sıradaki 1.000", E.Durum.Fiyat == 1000); await Cek(a, "etk3");
         await Bas(a, "at"); D("UC yetmeyince atılmaz", Metin(a).Contains("Yetersiz UC") && E.Durum.Atis == 1); await Uyu(300);

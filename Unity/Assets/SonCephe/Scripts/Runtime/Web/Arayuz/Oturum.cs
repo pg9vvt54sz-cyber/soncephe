@@ -29,7 +29,6 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Maç sahnesine geçer.</summary>
         void MacaGir(MacBaslangic b);
         /// <summary>Sunucusuz, tek kişilik eğitim alanı.</summary>
-        void EgitimeGir();
         /// <summary>Sonradan inen içerik (büyük haritalar, araçlar).</summary>
         IPaketler Paketler { get; }
         /// <summary>Lobinin 3B sahnesi; null: yalnız arka plan resmi gösterilir.</summary>
@@ -102,6 +101,8 @@ namespace SonCephe.Web.Arayuz
         void Oyuncu(OyuncuProfili p);
     }
 
+    /// <summary>Lobideki araç 3B olarak duruyor mu; değilse ekran küçük resmini gösterir (araç paketi inmemişse).</summary>
+    public interface ILobiArac { bool AracHazir { get; } }
     /// <summary>Lobideki 3B sahne: karakterler, köpek, araç. Ekran yalnız kimin nerede durduğunu sorar.</summary>
     public interface ILobiSahne
     {

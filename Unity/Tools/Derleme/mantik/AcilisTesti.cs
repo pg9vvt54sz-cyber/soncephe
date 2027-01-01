@@ -1,4 +1,4 @@
-// Paketin ilk açılışından Eğitim'e kadar olan yolun motorsuz sınanabilen parçaları: hata kaydı, çizilemeyen ekran, sunucu adresi yokken giriş formu, Eğitim'in başlangıç yerleri ve ilk hareketler, havadaki araçtan inişte ilk durum.
+// Paketin ilk açılışından oyuna kadar olan yolun motorsuz sınanabilen parçaları: hata kaydı, çizilemeyen ekran, sunucu adresi yokken giriş formu, başlangıç yerleri ve ilk hareketler, havadaki araçtan inişte ilk durum.
 //   mantik_calistir.py AcilisTesti.cs ArayuzDokum.cs <Unity klasörü>
 using System; using System.IO; using System.Linq; using System.Threading; using SonCephe.Map; using SonCephe.Web; using SonCephe.Web.Arayuz; using SonCephe.Web.Hareket; using SonCephe.Web.Harita; using SonCephe.Web.Oyun; using SonCephe.Web.Savas; using UnityEngine;
 static class AcilisTesti
@@ -10,7 +10,7 @@ static class AcilisTesti
 
     static int Main(string[] a)
     {
-        Kayit(); Ekranlar(a[0]); string v = Path.Combine(a[0], "Assets/SonCephe/Art/Web/Veri"); foreach (var h in new[] { "egitim", "arena", "ambar" }) Yerler(h, v); Egitim(v); Console.WriteLine($"SONUÇ: {gec} geçti, {kal} kaldı"); return kal == 0 ? 0 : 1;
+        Kayit(); Ekranlar(a[0]); string v = Path.Combine(a[0], "Assets/SonCephe/Art/Web/Veri"); Yerler("canakkale", v); Hareket(v); Console.WriteLine($"SONUÇ: {gec} geçti, {kal} kaldı"); return kal == 0 ? 0 : 1;
     }
 
     static void Kayit()
@@ -36,17 +36,15 @@ static class AcilisTesti
         foreach (var o in P.L("inis")) { var q = HaritaPaketi.Dizi(o); Bak(q[0], q[1]); } foreach (var l in P.L("dogus")) foreach (var o in SCJson.L(l)) { var q = HaritaPaketi.Dizi(o); Bak(q[0], q[1]); } D(ad + ": başlangıç yerleri yerin altında ya da engelin içinde değil", n > 0 && alt == 0 && engel == 0, $"{n} yer, altta {alt}, engelde {engel}");
     }
 
-    static void Egitim(string v)
+    static void Hareket(string v)
     {
-        var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(v, "harita_egitim.bytes"))); var C = new HaritaCarpisma(P); var K = new HaritaCarpismaKoprusu(C, P); var ol = new Sessiz(); var M = new OyuncuMantigi(K, ol, new HareketGovde()); HaritaCarpismaKoprusu.Merdivenler(C, P, M.merdiven.liste); M.p.yasiyor = true; var b = HaritaPaketi.Dizi(P.L("inis")[0]); double t = 10; OyuncuGirdi G = default; G.bos = true;
+        var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(v, "harita_canakkale.bytes"))); var C = new HaritaCarpisma(P); var K = new HaritaCarpismaKoprusu(C, P); var ol = new Sessiz(); var M = new OyuncuMantigi(K, ol, new HareketGovde()); HaritaCarpismaKoprusu.Merdivenler(C, P, M.merdiven.liste); M.p.yasiyor = true; double[] b = null; var rs = new System.Random(3); double Fark(double x, double z) { double en = 0, y = C.Yer(x, z); for (int i = -6; i <= 6; i += 3) for (int j = -6; j <= 24; j += 3) { double v = C.Yer(x + i, z - j); en = Math.Max(en, Math.Max(Math.Abs(v - y), C.Engel(x + i, z - j, .5, v) ? 9 : 0)); } return en; } for (int i = 0; i < 200000 && b == null; i++) { double x = (rs.NextDouble() * 2 - 1) * 600, z = (rs.NextDouble() * 2 - 1) * 600; if (Fark(x, z) < .12) b = new[] { x, z, 0 }; } D("düz ve boş deneme yeri bulundu", b != null); if (b == null) return; double t = 10; OyuncuGirdi G = default; G.bos = true;
         void Kos(double s, Action her = null) { for (double u = 0; u < s; u += 1 / 60.0) { t += 1 / 60.0; M.Kare(1 / 60.0, t, G); if (her != null) her(); } }
-        float yon = b.Length > 2 ? WebKoordinat.Yon((float)b[2]) : 0f; double y0 = C.Yer(b[0], b[1]); M.Sifirla(b[0], y0, b[1], HM.PI - yon * Mathf.Deg2Rad); Kos(2); D("Eğitim'de 2 sn durunca düşmez, kaymaz, hasar almaz", Math.Abs(M.p.pos.y - y0) < .02 && HM.Boy(M.p.pos.x - b[0], M.p.pos.z - b[1]) < .02 && ol.hasar == 0 && M.hal == HareketHali.Yer, $"y {y0:0.00} → {M.p.pos.y:0.00}");
+        float yon = b.Length > 2 ? WebKoordinat.Yon((float)b[2]) : 0f; double y0 = C.Yer(b[0], b[1]); M.Sifirla(b[0], y0, b[1], HM.PI - yon * Mathf.Deg2Rad); Kos(2); D("2 sn durunca düşmez, kaymaz, hasar almaz", Math.Abs(M.p.pos.y - y0) < .02 && HM.Boy(M.p.pos.x - b[0], M.p.pos.z - b[1]) < .02 && ol.hasar == 0 && M.hal == HareketHali.Yer, $"y {y0:0.00} → {M.p.pos.y:0.00}, kayma {HM.Boy(M.p.pos.x - b[0], M.p.pos.z - b[1]):0.000}, hasar {ol.hasar}, {M.hal}");
         double Git(double sn, bool depar, double cubuk = 1) { M.Sifirla(b[0], y0, b[1], HM.PI - yon * Mathf.Deg2Rad); double x = M.p.pos.x, z = M.p.pos.z; G.cubukY = cubuk; G.depar = depar; Kos(sn); G.cubukY = 0; G.depar = false; return HM.Boy(M.p.pos.x - x, M.p.pos.z - z); }
         double yr = Git(2, false, .5), ks = Git(2, false), dp = Git(2, true); D("yarım çubukla yürür, tam çubukla koşar, deparda en hızlı", yr > 1 && ks > yr * 1.1 && dp > ks, $"{yr:0.0} m, {ks:0.0} m, {dp:0.0} m"); Kos(1); double en = 0; M.Zipla(); Kos(1.5, () => en = Math.Max(en, M.p.pos.y - y0)); D("zıplar ve yere iner", en > .4 && Math.Abs(M.p.pos.y - C.Zemin(M.p.pos.x, M.p.pos.z, M.p.pos.y)) < .02, $"{en:0.00} m");
         D("çömelir, sürünür, kalkar", M.DurusDugmesi(1) && M.p.durus == 1 && M.DurusDugmesi(2) && M.p.durus == 2 && M.DurusDugmesi(2) && M.p.durus == 0);
-        // eğitim araçları ve hedef askerler
-        int ar = 0, kt = 0; foreach (var o in P.L("arac")) { var l = SCJson.L(o); double x = HaritaPaketi.Sayi(l[1]), z = HaritaPaketi.Sayi(l[2]); ar++; if (C.Zemin(x, z, C.Yer(x, z)) > C.Yer(x, z) + .3) kt++; } D("araçlar yerin üstünde", ar > 0 && kt == 0, ar); int kn = 0; foreach (var (y, _) in Poligon.Kuklalar) if (Math.Abs(C.Zemin(-y.x, y.z, y.y + .3) - y.y) > .05) kn++; D("hedef askerler yerde", Poligon.Kuklalar.Length > 0 && kn == 0, Poligon.Kuklalar.Length + ", havada/altta " + kn); foreach (var e in Poligon.Masalar()) if (e.yer.y < C.Yer(-e.yer.x, e.yer.z)) kn++; D("masadaki eşyalar yerin üstünde", kn == 0);
         // havadaki araçtan iniş: AracSurucu.In → Sifirla + HavayaBirak. Sunucuya giden ilk paket (UcakAtlayis.Yer) bu hâle bakar: 'hava' olmazsa sunucu düşüşü atlar
-        M.Sifirla(b[0], 60, b[1], 0); M.HavayaBirak(3, -4, 2); D("havada araçtan inince ilk durum: hava", M.hal == HareketHali.Hava && !M.parasut); G = default; Kos(1 / 60.0); D("ilk kareden sonra da hava", M.hal == HareketHali.Hava && M.p.pos.y > 55, M.p.pos.y.ToString("0.0")); Kos(12); D("sonunda iner", M.hal == HareketHali.Yer && M.p.pos.y < 5, M.p.pos.y.ToString("0.0"));
+        M.Sifirla(b[0], y0 + 60, b[1], 0); M.HavayaBirak(3, -4, 2); D("havada araçtan inince ilk durum: hava", M.hal == HareketHali.Hava && !M.parasut); G = default; Kos(1 / 60.0); D("ilk kareden sonra da hava", M.hal == HareketHali.Hava && M.p.pos.y > y0 + 55, M.p.pos.y.ToString("0.0")); Kos(12); D("sonunda iner", M.hal == HareketHali.Yer && Math.Abs(M.p.pos.y - C.Zemin(M.p.pos.x, M.p.pos.z, M.p.pos.y)) < .05, M.p.pos.y.ToString("0.0"));
     }
 }

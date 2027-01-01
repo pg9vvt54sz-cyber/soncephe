@@ -10,7 +10,7 @@ static class HaritaTesti
     { HaritaCarpisma.Web = true;
         var J = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); int kotu = 0;
         foreach (var kv in J)
-        {
+        { if (!File.Exists(Path.Combine(a[1], "harita_" + kv.Key + ".bytes"))) continue;   // soru dosyasında kaldırılan haritalar da olabilir
             F.Clear(); var sw = System.Diagnostics.Stopwatch.StartNew(); var H = new HaritaCarpisma(new HaritaPaketi(File.ReadAllBytes(Path.Combine(a[1], "harita_" + kv.Key + ".bytes")))); long ms = sw.ElapsedMilliseconds; var d = SCJson.O(kv.Value); int say = 0;
             foreach (var o in SCJson.L(d["q"]))
             {

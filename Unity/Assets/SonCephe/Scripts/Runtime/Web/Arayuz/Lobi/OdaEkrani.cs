@@ -43,12 +43,11 @@ namespace SonCephe.Web.Arayuz
         Dugum Kartlar(string h, Action<string> sec, int kolon)
         {
             var g = new Dugum().Izgara(kolon).Bosluk(6).Kucul(0);
-            foreach (var b in HaritaBilgi.Hepsi) { if (b.Yerel) continue; string k = b.Anahtar; bool s = k == h; g.Ekle(Dugum.Sutun(Dugum.Res(b.Gorsel).Oran(1.5f), Dugum.Yaz(b.Ad, 15.5f, Tip.C7, "#eef1f3").Lh(1.1f).Ara(.3f).Tek().Ic(4, 7, 0, 7), Dugum.Yaz((k == "arena" ? "8’e 8 · " : k == "ambar" ? "4’e 4 · " : "") + Kisi(k) + " kişi", 12.5f, Tip.C7, "#aab2b8").Lh(1.12f).Ara(.3f).Tek().Ic(0, 7)).Ic(0, 0, 5, 0).Zemin(s ? "#33290f" : "#1d2327").Kenar(1, s ? "#e8b23a" : "rgba(255,255,255,.16)").Kose(4).Kirp().Tikla(() => sec(k)).Ad("oh_" + k)); }
+            foreach (var b in HaritaBilgi.Hepsi) { string k = b.Anahtar; bool s = k == h; g.Ekle(Dugum.Sutun(Dugum.Res(b.Gorsel).Oran(1.5f), Dugum.Yaz(b.Ad, 15.5f, Tip.C7, "#eef1f3").Lh(1.1f).Ara(.3f).Tek().Ic(4, 7, 0, 7), Dugum.Yaz(Kisi(k) + " kişi", 12.5f, Tip.C7, "#aab2b8").Lh(1.12f).Ara(.3f).Tek().Ic(0, 7)).Ic(0, 0, 5, 0).Zemin(s ? "#33290f" : "#1d2327").Kenar(1, s ? "#e8b23a" : "rgba(255,255,255,.16)").Kose(4).Kirp().Tikla(() => sec(k)).Ad("oh_" + k)); }
             return g;
         }
         Dugum[] TurDugme(string h, string m, Action<string> sec)
         {
-            if (h == "ambar" || h == "arena") return new[] { Not(h == "ambar" ? "Ölen üssünde yeniden doğar. İlk 30 öldürme kazanır." : "Sekize sekiz, iki takım. 8 el; 4. elden sonra taraflar değişir.") };
             var a = Dugum.Satir().Bosluk(6).Kucul(0); for (int i = 0; i < 3; i++) { string t = Turler[i] + (Bir(m) ? "1" : ""); a.Ekle(D(Oturum.TurunAdi(i), () => sec(t), Turler[i] == Kok1(m))); }
             return new[] { a, Dugum.Satir(D("3. Şahıs", () => sec(Kok1(m)), !Bir(m)), D("1. Şahıs", () => sec(Kok1(m) + "1"), Bir(m))).Bosluk(6).Kucul(0) };
         }
@@ -60,13 +59,13 @@ namespace SonCephe.Web.Arayuz
                 Dugum.Satir(Alan("sifre", sifre, "Şifre (istersen)", v => sifre = v, 12), Bot(bot, () => { bot = !bot; Yenile(); })).Bosluk(7).Kucul(0), Sari("ODAYI KUR", () => Iste(() => A.OzelOda.Kur(hr, mod, bot, sifre))).Etkin(!Mesgul).Saydam(Mesgul ? .55f : 1).Ad("kur")).Bosluk(7).Kaydir("kur");
             var L = Dugum.Sutun().Bosluk(5).Kaydir("odalar").Esne();
             if (liste == null) L.Ekle(Not("Odalar getiriliyor…")); else if (!A.Baglanti.Bagli) L.Ekle(Not("Özel oda için sunucuya bağlı olman gerekir.")); else if (liste.Length == 0) L.Ekle(Not("Şu an açık oda yok. İlk odayı sen kur."));
-            else foreach (var x in liste) { var y = x; L.Ekle(Satir(y.Kuran, HaritaBilgi.AdBul(y.Harita) + " · " + TurAd(y.Harita, y.Mod) + (y.Kilitli ? " · şifreli" : ""), y.Kisi + "/" + y.EnCok, () => { if (y.Kilitli) { no = y.No; Yenile(); Y.Uyari("Bu oda şifreli. Şifreyi yazıp GİR’e dokun."); } else Gir(y.No, ""); }).Ad("oda_" + y.No)); }
+            else foreach (var x in liste) { var y = x; if (!Ag.Lobi.HaritaMi(y.Harita)) continue; L.Ekle(Satir(y.Kuran, HaritaBilgi.AdBul(y.Harita) + " · " + TurAd(y.Harita, y.Mod) + (y.Kilitli ? " · şifreli" : ""), y.Kisi + "/" + y.EnCok, () => { if (y.Kilitli) { no = y.No; Yenile(); Y.Uyari("Bu oda şifreli. Şifreyi yazıp GİR’e dokun."); } else Gir(y.No, ""); }).Ad("oda_" + y.No)); }
             var sag = Dugum.Sutun(H("Odaya gir"), Dugum.Satir(Alan("no", no, "Oda numarası", v => no = v, 6, GirisTuru.Sayi, _ => Gir(no, girSifre)), Alan("gsif", girSifre, "Şifre", v => girSifre = v, 12, GirisTuru.Yazi, _ => Gir(no, girSifre)), Sari("GİR", () => Gir(no, girSifre), 36, 15).Ad("gir")).Bosluk(7).Kucul(0),
                 Dugum.Satir(H("Açık odalar"), new Dugum().Esne(), Gri("YENİLE", Listele, 28)).Diz(Hiza.Orta).Kucul(0), L).Bosluk(7);
             return new[] { Bas(Dugum.Yaz("ÖZEL ODA", 22, Tip.O7, "#eef1f3").Lh(1.05f).Tek()), Dugum.Satir(sol.Esne(1.25f), sag.Esne(1)).Diz(Hiza.Esnet).Bosluk(16).Ic(7, 0, 0, 0).Esne().BoyAz(0) };
         }
         static Dugum Satir(string ad, string alt, string sag, Action a) => Dugum.Satir(Dugum.Sutun(Dugum.Yaz(ad, 15.5f, Tip.C7, "#eef1f3").Lh(1.15f).Tek(), Dugum.Yaz(alt, 13, Tip.C6, "#aab2b8").Lh(1.15f).Tek()).Esne().Kucul(1), Dugum.Yaz(sag, 14.5f, Tip.C7, "#ffd97a").Lh(1.2f).Tek().Kucul(0)).Diz(Hiza.Orta).Bosluk(8).Ic(0, 10).BoyAz(42).Kucul(0).Zemin("#1d2327").Kenar(1, "rgba(255,255,255,.16)").Kose(4).Tikla(a);
-        void Gir(string n, string s) { n = (n ?? "").Trim(); if (n.Length != 6) { Y.Uyari("Oda numarası 6 rakamdır"); return; } Iste(async () => { try { await A.OzelOda.Gir(n, s ?? ""); no = girSifre = ""; } catch (AgHata h) when (h.Kod == "sifre") { no = n; Yenile(); throw; } }); }
+        void Gir(string n, string s) { n = (n ?? "").Trim(); if (n.Length != 6) { Y.Uyari("Oda numarası 6 rakamdır"); return; } Iste(async () => { try { await A.OzelOda.Gir(n, s ?? ""); no = girSifre = ""; var q = Od; if (q != null && !Ag.Lobi.HaritaMi(q.Harita)) { await A.OzelOda.Ayril(); Y.Uyari(HaritaBilgi.AdBul(q.Harita) + " bu sürümde yok"); } } catch (AgHata h) when (h.Kod == "sifre") { no = n; Yenile(); throw; } }); }
 
         // ---------------------------------------------------------------- odanın içi
         Dugum[] Oda(OdaDurumu o)

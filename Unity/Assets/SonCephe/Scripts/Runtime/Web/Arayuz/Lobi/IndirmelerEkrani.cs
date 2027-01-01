@@ -7,7 +7,7 @@ namespace SonCephe.Web.Arayuz
     public sealed class IndirmelerEkrani : OyunEkrani
     {
         static readonly (string birim, string ad, string alt, string gorsel)[] Satirlar = {
-            ("Harita_Canakkale", "Çanakkale", "Harita", "Arayuz/Kart/harita_canakkale"), ("Harita_Ada", "Karayel Adası", "Harita", "Arayuz/Kart/harita_ada"), ("Arac", "Araçlar", "Arabalar, motosikletler, zırhlı, tanklar, uçaklar", "Arayuz/Kart/pk_arac") };
+            ("Harita_Canakkale", "Çanakkale", "Harita", "Arayuz/Kart/harita_canakkale"), ("Arac", "Araçlar", "Arabalar, motosikletler, zırhlı, tanklar, uçaklar", "Arayuz/Kart/pk_arac") };
         public override bool Kaplar => false; public override int Kat => 105;
         IPaketler P => O.Uygulama.Paketler;
         public override void Saniye() { if (P != null && P.Iniyor) Yenile(); }
@@ -26,7 +26,7 @@ namespace SonCephe.Web.Arayuz
             return Oge.Kutu(Y, "İNDİRMELER", Kapat, 430, "ind",
                 Dugum.Yaz(eksik == 0 ? "Bütün paketler cihazında" : iniyor ? "İniyor · " + B(P.Inen) + " / " + B(P.Toplam) : B(eksik) + " indirilmeyi bekliyor", 14, Tip.B7).Lh(1.4f),
                 Dugum.Yaz("Paket bir kez iner, cihazında kalır. İndirmediğin haritaya giremezsin; güncelleme çıkınca yalnız değişen dosyalar iner.", 12.5f, Tip.B5, "rgba(238,240,242,.65)").Lh(1.35f).Dis(6, 0),
-                eksik == 0 ? null : Kit.AltinDugme(iniyor ? "DURDUR" : "HEPSİNİ İNDİR · " + B(eksik), () => { if (P.Iniyor) P.Dur(); else Indir("Harita_Canakkale", "Harita_Ada", "Arac"); }, 40), L);
+                eksik == 0 ? null : Kit.AltinDugme(iniyor ? "DURDUR" : "HEPSİNİ İNDİR · " + B(eksik), () => { if (P.Iniyor) P.Dur(); else Indir("Harita_Canakkale", "Arac"); }, 40), L);
         }
     }
 }

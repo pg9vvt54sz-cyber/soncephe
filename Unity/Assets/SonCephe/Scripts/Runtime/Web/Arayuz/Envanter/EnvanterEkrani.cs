@@ -171,7 +171,7 @@ namespace SonCephe.Web.Arayuz
             if (bit && sec == null) return null;
             if (!bit && kat == "arac")
             {
-                if (sinif.Length == 0) { ad = "Araçlar"; ac = "Bir araca dokun: bütün desenleri açılır"; } else { var e = EsyaKatalogu.Bul("a:" + arac); bool k = D.Acik(e), t = D.Arac(sinif) == arac; string nr = ""; foreach (var g in Garaj) if (g.sinif == sinif) nr = g.binince; ad = e.Ad; ac = !k ? e.Rp > 0 ? e.Sart : e.Hak == Etkinlik.Odul ? "Kızıl GT etkinliğinde kazanılır" : e.Sart : $"{e.Koltuk} kişilik · {nr} binince {(t ? "araç buna dönüşür" : "kullanılabilir")} · ezince bu efekt ve kutu çıkar"; if (!k) Kilit(e); else B(t ? "KALDIR" : "KULLAN", () => { D.AracYaz(sinif, t ? "" : arac); Yenile(); }, !t); }
+                if (sinif.Length == 0) { ad = "Araçlar"; ac = "Bir araca dokun: bütün desenleri açılır"; } else { var e = EsyaKatalogu.Bul("a:" + arac); bool k = D.Acik(e), t = D.Arac(sinif) == arac; string nr = ""; foreach (var g in Garaj) if (g.sinif == sinif) nr = g.binince; ad = e.Ad; ac = !k ? e.Rp > 0 ? e.Sart : e.Hak == Etkinlik.Odul ? "Kızıl GT etkinliğinde kazanılır" : e.Sart : $"{e.Koltuk} kişilik · {nr} binince {(t ? "araç buna dönüşür" : "kullanılabilir")} · ezince bu efekt ve kutu çıkar"; if (!k) Kilit(e); else B(t ? "KALDIR" : "KULLAN", () => { D.AracYaz(sinif, t ? "" : arac); if (!t) O.LobiAracSec(arac); Yenile(); }, !t); }
             }
             else if (!bit && (kat == "kasa" || kat == "eldd"))
             {

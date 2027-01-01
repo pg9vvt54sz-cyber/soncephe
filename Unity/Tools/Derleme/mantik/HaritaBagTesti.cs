@@ -5,7 +5,7 @@ static class HaritaBagTesti
     static int kal; static void D(string ad, bool ok, string ek) { if (!ok) kal++; Console.WriteLine((ok ? "GEÇTİ " : "KALDI ") + ad + ": " + ek); }
     static int Main(string[] a)
     {
-        foreach (var ad in new[] { "egitim", "ambar", "arena", "ada", "canakkale" })
+        foreach (var ad in new[] { "canakkale" })
         {
             var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(a[0], "harita_" + ad + ".bytes"))); var C = new HaritaCarpisma(P); var H = new HaritaCarpismaKoprusu(C, P); var r = new Random(3);
             // kutunun iki yanı birbirini görmez, aynı yandaki iki nokta görür

@@ -4,7 +4,7 @@ static class TorenTesti
 {
     static int Main(string[] a)
     {
-        int kal = 0; foreach (var ad in new[] { "ambar", "arena", "ada", "canakkale" })
+        int kal = 0; foreach (var ad in new[] { "canakkale" })
         {
             var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(a[0], "harita_" + ad + ".bytes"))); var C = new HaritaCarpisma(P); var H = new HaritaCarpismaKoprusu(C, P); bool kap = !C.Buyuk; var r = new Random(5); int n = 0, duz = 0, acik = 0, kuru = 0, yayli = 0, engelsiz = 0, tamYay = 0; double enUzak = 0, enCokMs = 0, topMs = 0;
             for (int i = 0; i < 60; i++)

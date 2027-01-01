@@ -54,7 +54,9 @@ namespace SonCephe.Web.Ag
     public sealed class Lobi
     {
         public const int TakimBoyu = 4;
-        public static readonly string[] Haritalar = { "canakkale", "ada", "arena", "ambar" }; // web/haritalar.js
+        public static readonly string[] Haritalar = { "canakkale" };
+        /// <summary>Yalnız web sürümünde duran haritalar: takım lideri ya da oda bunları gösterebilir, bu uygulamada oynanmaz.</summary>
+        static readonly string[] Kaldirilan = { "ada", "arena", "ambar" };
         static readonly HashSet<string> Uzun = new HashSet<string> { "M416", "AKM", "M16", "AUG", "Groza", "M249", "Uzi", "UMP", "Kar98", "M24", "AWM", "R870" }; // web/silahlar.js UZUN
         static readonly Regex ModKural = new Regex("^(tekli|ikili|manga)1?$", RegexOptions.CultureInvariant);
         const double TakimSuresi = 15 * 60000, KopukSuresi = 200000, IstekSuresi = 25000;
@@ -98,7 +100,6 @@ namespace SonCephe.Web.Ag
         }
 
         public static bool HaritaMi(string h) => Array.IndexOf(Haritalar, h) >= 0;
-        public static bool KucukHarita(string h) => h == "arena" || h == "ambar";
 
         // ---------------------------------------------------------------- seçimler
         public string Harita { get => harita; set { if (HaritaMi(value) && value != harita) { harita = value; TakimYayin(); Degisti?.Invoke(); } } }
@@ -338,7 +339,7 @@ namespace SonCephe.Web.Ag
                 {
                     Gid = g, Ad = Profil.AdTemiz(M(u, "n")), Seviye = (int)AgArac.Kistir(S(u, "lv"), 1, 999), Karakter = M(u, "ch"), Silah = Uzun.Contains(w) ? w : "M416",
                     Kusam = eq.Length > 200 ? eq.Substring(0, 200) : eq, Desen = M(u, "ds"), Kademe = Kademe.Duz(S(u, "kd")), Klan = KlanEtiketi.Coz(SCJson.Get(u, "kl")), Bilgisayar = S(u, "pc") != 0,
-                    Ulke = LobiKisi.UlkeDuz(M(u, "ul")), Harita = HaritaMi(hr) ? hr : "canakkale", Mod = ModKural.IsMatch(md) ? md : "", Doldur = S(u, "ot") != 0, Hazir = S(u, "hd") != 0,
+                    Ulke = LobiKisi.UlkeDuz(M(u, "ul")), Harita = HaritaMi(hr) || Array.IndexOf(Kaldirilan, hr) >= 0 ? hr : "canakkale", Mod = ModKural.IsMatch(md) ? md : "", Doldur = S(u, "ot") != 0, Hazir = S(u, "hd") != 0,
                     MacaHazir = S(e.Veri, "hz") != 0, Jest = je
                 });
             }

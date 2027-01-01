@@ -50,13 +50,12 @@ namespace SonCephe.EditorTools
         }
 
         /// <summary>
-        /// Harita dosyaları (Harita/&lt;ad&gt;*, Veri/harita_&lt;ad&gt;*). paketler.js: arena dışındaki haritalar araç paketini de ister; ambar ve eğitim küçüktür, uygulamayla gelir.
+        /// Harita dosyaları (Harita/&lt;ad&gt;*, Veri/harita_&lt;ad&gt;*). Harita araç paketini de ister.
         /// Küçük harita resimleri (mini_*) seçim ekranı için hep uygulamadadır.
         /// </summary>
         public static readonly Harita[] Haritalar =
         {
-            new Harita("arena", Yer.Yerel), new Harita("ambar", Yer.Yerel), new Harita("egitim", Yer.Yerel),
-            new Harita("canakkale", Yer.Uzak, "Arac"), new Harita("ada", Yer.Uzak, "Arac"),
+            new Harita("canakkale", Yer.Uzak, "Arac"),
         };
 
         /// <summary>Yalnız uzak birimlerin paylaştığı kaynaklar burada toplanır; onları kullanan birimle birlikte iner.</summary>

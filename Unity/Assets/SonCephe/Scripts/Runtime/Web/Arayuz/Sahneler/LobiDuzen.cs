@@ -26,14 +26,20 @@ namespace SonCephe.Web.Arayuz.Sahneler
 
         /// <summary>Ekranın web pikseli cinsinden boyu ve sahnedeki kişi sayısı (kendin dahil), karakterin boyu.</summary>
         public double W = 844, H = 390, Boy = 1.8; public int Kisi = 1;
+        /// <summary>Kişilere ayrılan yer: soldaki kartların sağı ile harita kartının solu (0-1) ve tek kişinin yatay yeri, başı ve ayağı. Ekran ölçüsünden (LobiOlcu) gelir.</summary>
+        public double SolPay = .279, SagPay = .75; double _tekX = .382, _tekUst = .123;
+        /// <summary>Ekran ölçüsü değişti.</summary>
+        public void Ekran(in LobiOlcu o) { W = o.En; H = o.Boy; SolPay = o.RpSag / o.En; SagPay = o.KartSol / o.En; _tekX = (o.Sol + 679 * o.K) / o.En; _tekUst = TekAlt - Math.Min(.767, 786 * o.K / o.Boy); }
+        const double TekAlt = .89;
 
         int N => Math.Max(1, Math.Min(4, Kisi));
-        double DizX(int i) { int n = N; if (n == 1) return .478; double k = Math.Max(.74, Math.Min(1.08, W / H / 2)); return .525 + Dizilis[n - 1][i][0] * k * H / W; }
+        // kişiler ayrılan yerin ortasına dizilir; dar ekranda sıra sıkışır, kimse harita kartının altında kalmaz
+        double DizX(int i) { int n = N; if (n == 1) return _tekX; double k = Math.Max(.6, Math.Min(Math.Min(1.08, W / H / 2), ((SagPay - SolPay) / 2 - .064) * W / H / .37)); return (SolPay + SagPay) / 2 + Dizilis[n - 1][i][0] * k * H / W; }
         double Ust => H < 340 ? .215 : H < 400 ? .2 : .185;
         double Alt => H < 340 ? .775 : H < 400 ? .795 : .805;
 
         /// <summary>Lobinin kendi görünümü: tek kişi ortada ve büyük, 2-4 kişide herkes geride.</summary>
-        public Bakis Lobi => N == 1 ? new Bakis(.475, .09, .875) : new Bakis(DizX(0), Ust, Alt);
+        public Bakis Lobi => N == 1 ? new Bakis(_tekX, _tekUst, TekAlt) : new Bakis(DizX(0), Ust, Alt);
 
         /// <summary>i. kişinin (0: kendin) yeri.</summary>
         public Yer Diz(int i)
@@ -49,6 +55,9 @@ namespace SonCephe.Web.Arayuz.Sahneler
         }
         /// <summary>Dünya noktasının ekrandaki yeri (web pikseli).</summary>
         public void Yansit(in Kamera k, double x, double y, double z, out float ex, out float ey) { double d = k.z - z; ex = (float)(((x - k.x) / (d * T * (W / H)) + 1) / 2 * W); ey = (float)((1 - (y - k.y) / (d * T)) / 2 * H); }
+
+        /// <summary>Ekrandaki bir noktanın (ufkun altında) yerdeki karşılığı ve orada bir metrenin ekrandaki boyu (px).</summary>
+        public void Zemin(in Kamera k, double ex, double ey, out double x, out double z, out double metre) { double d = k.y / (T * Math.Max(.02, 2 * ey / H - 1)); x = k.x + (2 * ex / W - 1) * d * T * (W / H); z = k.z - d; metre = H / (2 * T * d); }
 
         /// <summary>
         /// Sayfanın görünümü ve karakterin yönü (radyan). bolum: "inv:kategori", "char"; sirt: arkasını döner. Küçük eşya kategorilerinde kamera o bölgeye yaklaşır.

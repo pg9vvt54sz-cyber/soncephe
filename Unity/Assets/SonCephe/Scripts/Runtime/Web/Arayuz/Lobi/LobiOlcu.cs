@@ -1,0 +1,28 @@
+using System;
+
+namespace SonCephe.Web.Arayuz
+{
+    /// <summary>
+    /// Lobinin yerleşimi: tasarım 1844 × 853 pikseldir, K bir tasarım pikselinin ekrandaki boyudur. Arayüz (LobiEkrani) ve 3B sahne (LobiSahnesi) aynı ölçüyü kullanır; kişiler ve araç düğmelerin altına girmez. Motor kullanmaz.
+    /// </summary>
+    public readonly struct LobiOlcu
+    {
+        public const float TasEn = 1844, TasBoy = 853, KartEn = 422, RpEn = 458;
+        /// <summary>K: ölçek; Sol, Sag: düğmelerin ekran kenarına uzaklığı (çentik ve köşe payı içinde).</summary>
+        public readonly float En, Boy, K, Sol, Sag;
+        public LobiOlcu(ArayuzYonetici y) : this(y.En, y.Boy, y.GS, y.GR, y.CentikS) { }
+        public LobiOlcu(float en, float boy, float gs, float gr, float centikS)
+        {
+            En = en; Boy = boy; K = Math.Min(boy / TasBoy, en / 1640f);
+            // iPhone iki yana da aynı payı verir: çentik yalnız bir yandadır, öteki yanda köşenin yuvarlağı kadar içeride durmak yeter
+            bool ikiYan = gs > 0 && Math.Abs(gs - gr) < 1;
+            Sol = gs <= 0 ? 12 : centikS > 0 ? Math.Min(centikS + 4, gs + 6) : ikiYan ? Math.Min(18, gs) : gs + 4;
+            Sag = gr <= 0 ? 12 : ikiYan ? centikS > 0 ? Math.Min(18, gr) : gr * .84f + 4 : gr + 4;
+        }
+        /// <summary>Harita kartının sol kenarı ve RP kartının sağ kenarı.</summary>
+        public float KartSol => En - Sag - KartEn * K;
+        public float RpSag => Sol + RpEn * K;
+        /// <summary>Lobideki araç: tekerlerinin bastığı yer, görünen eni ve en çok boyu (px).</summary>
+        public float AracX => Sol + 236 * K; public float AracY => Boy * .686f; public float AracEn => 600 * K; public float AracBoy => 226 * K;
+    }
+}

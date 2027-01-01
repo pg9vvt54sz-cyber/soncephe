@@ -5,7 +5,7 @@ static class TirmanTesti
     sealed class Sus : IHareketOlay { public void Ses(string a, double s) { } public void Hasar(double n) { } public void Ayak(Nokta p, double h) { } }
     static int Main(string[] a)
     {
-        int kal = 0; foreach (var ad in new[] { "egitim", "ambar", "arena", "ada", "canakkale" })
+        int kal = 0; foreach (var ad in new[] { "canakkale" })
         {
             var P = new HaritaPaketi(File.ReadAllBytes(Path.Combine(a[0], "harita_" + ad + ".bytes"))); var C = new HaritaCarpisma(P); var H = new HaritaCarpismaKoprusu(C, P);
             foreach (bool sil in new[] { false, true })

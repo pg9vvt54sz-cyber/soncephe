@@ -15,7 +15,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
     /// Veri yalnız Web/Ag'dan okunur. Kamerası sahnenin ana kamerasıdır. Sahnede elle konmamışsa Web_Lobi / WebLobi açılınca kendisi kurulur.
     /// </summary>
     [DefaultExecutionOrder(900)]
-    public sealed partial class LobiSahnesi : MonoBehaviour, ILobiSahne, ILobiDokunus, IVitrinSahne
+    public sealed partial class LobiSahnesi : MonoBehaviour, ILobiSahne, ILobiDokunus, ILobiArac, IVitrinSahne
     {
         public Camera kamera;
         sealed class Es { public LobiKisi k; public int jest; public bool ilk, duyuruldu, arka; public float yon; }
@@ -39,7 +39,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
             if (kamera == null) kamera = Camera.main; if (kamera == null) { var o = new GameObject("LobiKamerasi") { tag = "MainCamera" }; o.transform.SetParent(transform, false); kamera = o.AddComponent<Camera>(); if (FindAnyObjectByType<AudioListener>() == null) o.AddComponent<AudioListener>(); }
             kamera.fieldOfView = (float)LobiDuzen.Gorus; kamera.nearClipPlane = .05f; kamera.farClipPlane = 30f; kamera.clearFlags = CameraClearFlags.SolidColor; kamera.backgroundColor = new Color(.02f, .03f, .035f); RenkYonetici.KameraHazirla(kamera);
             _kok = new GameObject("Sahne").transform; _kok.SetParent(transform, false); _ortam = new SahneOrtami(kamera, transform).Yarimkure(Rk(0xc9dcf5), Rk(0x5b5140), 1.45f).OdaIsigi().Dolgu(Rk(0xd8e6ff), .9f, new Vector3(-6f, 2.5f, 6f), new Vector3(1f, .9f, -1f));
-            _ortam.Yon(Rk(0xfff0dc), 3.5f, new Vector3(5.6f, 5.2f, 6.9f), new Vector3(1f, .6f, -1.2f), true); _ortam.Yon(Rk(0xbcd6ff), 2.4f, new Vector3(-3.5f, 4f, -7f), new Vector3(1f, .9f, -1f)); _arka = new SahneArkasi(kamera, "Arayuz/Lobi/lobi_us"); Zemin(); _ben = new LobiKisi(_kok, "Ben"); _ben.Degisti += () => { _yenile = true; Duyur(); };
+            _ortam.Yon(Rk(0xfff0dc), 3.5f, new Vector3(5.6f, 5.2f, 6.9f), new Vector3(1f, .6f, -1.2f), true); _ortam.Yon(Rk(0xffa564), 3.4f, new Vector3(4.2f, 3.2f, -8f), new Vector3(0f, .9f, 0f));   // batan güneş arkadan, sağdan vurur _arka = new SahneArkasi(kamera, "Arayuz/Lobi/lobi_hangar"); Zemin(); _ben = new LobiKisi(_kok, "Ben"); _ben.Degisti += () => { _yenile = true; Duyur(); };
         }
         internal static Color Rk(int h) => new Color32((byte)(h >> 16), (byte)(h >> 8), (byte)h, 255);
         async void Zemin()
@@ -51,7 +51,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
         void OnDisable() { if (ReferenceEquals(SahneBaglari.Lobi, this)) SahneBaglari.Lobi = null; if (ReferenceEquals(SahneBaglari.Vitrin, this)) SahneBaglari.Vitrin = null; KareYonetici.LobiOrtulu = false; }
         void OnDestroy()
         {
-            foreach (var f in _fatih) f.Kapat(); _fatih.Clear(); foreach (var e in _es.Values) e.k.Kapat(); _es.Clear(); VitrinBirak(); _ben?.Kapat(); _arka?.Kapat(); _ortam?.Kapat(); if (_golge != null) Icerik.Birak<Material>("Malzeme/Lobi_Golge"); if (_zeminAg != null) Destroy(_zeminAg); KarakterYonetici.Mac = true;
+            LobiGolgeBirak();
+            foreach (var f in _fatih) f.Kapat(); _fatih.Clear(); foreach (var e in _es.Values) e.k.Kapat(); _es.Clear(); VitrinBirak(); LobiAracBirak(); _ben?.Kapat(); _arka?.Kapat(); _ortam?.Kapat(); if (_golge != null) Icerik.Birak<Material>("Malzeme/Lobi_Golge"); if (_zeminAg != null) Destroy(_zeminAg); KarakterYonetici.Mac = true;
         }
 
         // ---------------------------------------------------------------- kim, nerede
@@ -77,13 +78,13 @@ namespace SonCephe.Web.Arayuz.Sahneler
         bool Ortulu => _bolum != null || !_gor;
 
         /// <summary>Ekran boyu ya da kişi sayısı değişti: hedef görünüm yeniden hesaplanır; hemen: kamera beklemeden oturur.</summary>
-        void Duzen(bool hemen) { var y = _y; if (y != null) { _d.W = y.En; _d.H = y.Boy; } if (_bolum == null) { _hv = _d.Lobi; if (hemen) _v = _hv; } }
+        void Duzen(bool hemen) { var y = _y; if (y != null) _d.Ekran(new LobiOlcu(y)); if (_bolum == null) { _hv = _d.Lobi; if (hemen) _v = _hv; LobiAracYer(); } }
 
         void Update()
         {
             float dt = Mathf.Min(Time.deltaTime, .1f); if (_y == null) { _y = ArayuzCizici.Al().Yonetici; if (_y == null) return; } if (_o != _y.Baglam as Oturum) { _o = _y.Baglam as Oturum; _yenile = true; } Gorunurluk();
             if (_w != Screen.width || _h != Screen.height || (float)_d.W != _y.En || (float)_d.H != _y.Boy) { _w = Screen.width; _h = Screen.height; Duzen(true); _kipir = .3f; _yenile = true; } if (_ilk && _o != null) { _ilk = false; Duzen(true); if (!DesenVeri.Hazir) DesenVeri.Yukle().ContinueWith(_ => _yenile = true); }
-            if ((_bak -= dt) <= 0f || _yenile) { _bak = .12f; _yenile = false; Kisiler(); } if (!_gor) return;
+            if ((_bak -= dt) <= 0f || _yenile) { _bak = .12f; _yenile = false; Kisiler(); LobiAracBak(); } if (!_gor) return;
             _bos += dt; if (_bolum == null) { if (_bos > 3f && Mathf.Abs(_rot) > .001f) { _rot += (0f - _rot) * (1f - Mathf.Exp(-1.5f * dt)); } } else if (!float.IsNaN(_rotH)) _rot += (_rotH - _rot) * (1f - Mathf.Exp(-5f * dt));
             if (_v.Yaklas(_hv, 1 - Math.Exp(-7 * dt)) > .0008) _kipir = .1f; var y = _bolum == null ? _d.Diz(0) : default; if (!Giriste(_ben)) { y.yon += _rot; Koy(_ben.Yer, y); }
             KendiGirisim(); for (int i = _fatih.Count - 1; i >= 0; i--) { var f = _fatih[i]; _kipir = .1f; if (Ortulu) f.Kapat(); var h = _d.Diz(f.Ben ? 0 : _uye.FindIndex(u => _es.TryGetValue(u.Gid, out var e) && e.k == f.Kisi) + 1); if (!f.Kare(dt, (float)h.x, (float)h.z, (float)h.yon, kamera.transform)) { Koy(f.Kisi.Yer, h); _fatih.RemoveAt(i); } }
@@ -104,7 +105,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         }
         void Uyut(bool u)
         {
-            kamera.cullingMask = u ? 0 : ~0; _ben.Uyut(u); foreach (var e in _es.Values) e.k.Uyut(u || _bolum != null); if (_kopekO != null) _kopekO.SetActive(!u && KopekVar); _kipir = .2f;
+            kamera.cullingMask = u ? 0 : ~0; _ben.Uyut(u); foreach (var e in _es.Values) e.k.Uyut(u || _bolum != null); LobiAracGoster(); if (_kopekO != null) _kopekO.SetActive(!u && KopekVar); _kipir = .2f;
         }
         public void Goster(bool gorunur) { _gosterme = gorunur; }
 
@@ -112,7 +113,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         void Kopek()
         {
             bool v = KopekVar; if (_kopekO == null) { if (!v) return; _kopekO = new GameObject("Kopek"); _kopekO.transform.SetParent(_ben.Yer, false); _kopek = _kopekO.AddComponent<KopekGorunum>(); _kopek.Yakin = true; _ = _kopek.Kur(); } if (_kopekO.activeSelf != v) _kopekO.SetActive(v); if (!v) return;
-            bool tak = _bolum == null && _d.Kisi > 1; _kopekO.transform.localPosition = tak ? WebKoordinat.Nokta(-.85f, 0f, -1.3f) : WebKoordinat.Nokta(.92f, 0f, -.35f); _kopekO.transform.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(tak ? .5f : -.45f), 0f); if (_kopek.Hazir && _kopek.Klip != "Dog_Sit") _kopek.Oyna("Dog_Sit", 0f);
+            bool tak = _bolum == null && _d.Kisi > 1; _kopekO.transform.localPosition = tak ? WebKoordinat.Nokta(-.85f, 0f, -1.3f) : WebKoordinat.Nokta(.84f, 0f, -.15f); _kopekO.transform.localRotation = Quaternion.Euler(0f, WebKoordinat.Yon(tak ? .5f : -.45f), 0f); if (_kopek.Hazir && _kopek.Klip != "Dog_Sit") _kopek.Oyna("Dog_Sit", 0f);
         }
 
         // ---------------------------------------------------------------- ILobiSahne

@@ -9,16 +9,15 @@ namespace SonCephe.Web.Arayuz
     public sealed partial class Oturum
     {
         static readonly string[] TurAdi = { "tekli", "ikili", "manga" }, TurYazi = { "Tekli", "İkili", "4’lü" }; static readonly int[] TurBoy = { 1, 2, 4 };
-        bool egitim; double hazirUyari = -1e9;
+        double hazirUyari = -1e9;
         /// <summary>Maç aramasının başladığı an (Y.Zaman).</summary>
         public double AramaBasi { get; private set; }
 
         partial void Baglan(AgIstemci a)
         {
-            egitim = a.Lobi != null && Y.Cihaz.Oku("egitim", "") == "1";
             a.Lobi.DavetGeldi += d => { if (a == Istemci) Soru(new DavetKutusu { baslik = "TAKIM DAVETİ", kim = d.Ad, yazi = " seni takımına çağırıyor.", evet = "KATIL", hayir = "REDDET", yanit = k => { a.Lobi.DavetYanitla(d, k); return Task.CompletedTask; } }); };
             a.Lobi.IstekGeldi += i => { if (a == Istemci) Soru(new DavetKutusu { baslik = "TAKIMA KATILMA İSTEĞİ", kim = i.Ad, yazi = " takımına katılmak istiyor.", evet = "KABUL ET", hayir = "REDDET", yanit = k => a.Lobi.IstekYanitla(i, k) }); };
-            a.OzelOda.DavetGeldi += d => { if (a == Istemci) Soru(new DavetKutusu { baslik = "ÖZEL ODA DAVETİ", kim = d.Ad, yazi = " seni odasına çağırıyor · " + HaritaBilgi.AdBul(d.Harita) + " · " + d.Kisi + "/" + d.EnCok, evet = "GİR", hayir = "REDDET", yanit = async k => { if (!k) return; await a.OzelOda.Gir(d.No); OdaAc(); } }); };
+            a.OzelOda.DavetGeldi += d => { if (a == Istemci) Soru(new DavetKutusu { baslik = "ÖZEL ODA DAVETİ", kim = d.Ad, yazi = " seni odasına çağırıyor · " + HaritaBilgi.AdBul(d.Harita) + " · " + d.Kisi + "/" + d.EnCok, evet = "GİR", hayir = "REDDET", yanit = async k => { if (!k) return; if (!Ag.Lobi.HaritaMi(d.Harita)) { Y.Uyari(HaritaBilgi.AdBul(d.Harita) + " bu sürümde yok"); return; } await a.OzelOda.Gir(d.No); OdaAc(); } }); };
             a.OzelOda.Kapandi += s => { if (a == Istemci) Y.Uyari(s); };
             a.Mac.DonusOnerisi += m => { if (a == Istemci) Y.Ac(new OnayPenceresi { baslik = "MAÇIN DEVAM EDİYOR", alt = HaritaBilgi.AdBul(m.Harita) + " maçından çıktın ama maç hâlâ sürüyor. Kaldığın yerden devam edebilirsin. Lobiyi seçersen maçtan ayrılırsın.", hayir = "LOBİ", hayirIsi = () => a.Mac.DonmeyiBirak(), evet = "MAÇA TEKRAR GİR", isi = async () => { await a.Eslesme.Don(); } }); };
             a.Profil.Yazildi += SecimYolla; a.Hesap.Degisti += SecimYolla; SecimYolla();
@@ -40,7 +39,7 @@ namespace SonCephe.Web.Arayuz
         internal void SonrakiSoru() { while (sorular.Count > 0) { var k = sorular.Dequeue(); if (Y.Zaman - k.gelis > 25) continue; Y.Ac(k); return; } }
 
         // ---------------------------------------------------------------- harita ve tür
-        public string HaritaAdi => egitim && Istemci.Lobi.KisiSayisi < 2 ? "egitim" : Istemci.Lobi.GecerliHarita;
+        public string HaritaAdi => Istemci.Lobi.GecerliHarita;
         public HaritaBilgi Harita => HaritaBilgi.Al(HaritaAdi);
         public bool Takimda => Istemci.Lobi.TakimKodu != null;
         public bool Lider => Istemci.Lobi.BenLider;
@@ -56,7 +55,7 @@ namespace SonCephe.Web.Arayuz
         public void HaritaSec(string k)
         {
             if (!Lider) { Y.Uyari("Haritayı ve maç türünü takım lideri seçer."); return; }
-            egitim = k == "egitim"; Y.Cihaz.Yaz("egitim", egitim ? "1" : ""); if (!egitim) Istemci.Lobi.Harita = k; Y.Cihaz.Tik(); Duyur(Konu.Lobi);
+            Istemci.Lobi.Harita = k; Y.Cihaz.Tik(); Duyur(Konu.Lobi);
         }
         public void TurSec(int i)
         {
@@ -67,18 +66,20 @@ namespace SonCephe.Web.Arayuz
         public void BakisSec(bool birinci) { if (!Lider) { Y.Uyari("Bakışı takım lideri seçer."); return; } Istemci.Lobi.Fpp = birinci; Y.Cihaz.Tik(); }
         public void OtoDegis() { if (!Lider) { Y.Uyari("Otomatik takımı takım lideri seçer."); return; } Istemci.Lobi.Doldur = !Istemci.Lobi.Doldur; Y.Cihaz.Tik(); }
 
-        public string TurYazisi { get { var h = Harita; int n = Istemci.Lobi.KisiSayisi; return h.Yerel ? "Tek Kişilik" : h.Arena ? (h.Anahtar == "ambar" ? "Takım 4v4" : "Arena 8v8") + (Takimda ? $" ({n}/4)" : "") : TurYazi[Tur] + (Takimda ? $" ({n}/{TurBoy[Tur]})" : ""); } }
-        public string EtiketYazisi { get { var h = Harita; return h.Yerel ? "Serbest Çalışma" : h.Arena ? "Takım Savaşı" : $"Klasik - {(Fpp ? 1 : 3)}. Şahıs"; } }
-        public bool OtoGorunur { get { var h = Harita; return !h.Arena && !h.Yerel && TurBoy[Tur] > Istemci.Lobi.KisiSayisi; } }
-        public string BaslaYazisi => Harita.Yerel || Lider ? "BAŞLAT" : Istemci.Lobi.Hazir ? "HAZIR" : "HAZIR OL";
+        public string TurYazisi { get { int n = Istemci.Lobi.KisiSayisi; return TurYazi[Tur] + (Takimda ? $" ({n}/{TurBoy[Tur]})" : ""); } }
+        public string EtiketYazisi => $"Klasik - {(Fpp ? 1 : 3)}. Şahıs";
+        public bool OtoGorunur => TurBoy[Tur] > Istemci.Lobi.KisiSayisi;
+        public string BaslaYazisi => Lider ? "BAŞLAT" : Istemci.Lobi.Hazir ? "HAZIR" : "HAZIR OL";
 
         // ---------------------------------------------------------------- başlat
+        /// <summary>Takım lideri web sürümünden bu uygulamada olmayan bir haritayı seçebilir; o maça girilmez.</summary>
+        bool HaritaVar { get { if (Ag.Lobi.HaritaMi(HaritaAdi)) return true; Y.Uyari(HaritaBilgi.AdBul(HaritaAdi) + " bu sürümde yok · takım lideri Çanakkale'yi seçmeli"); return false; } }
         /// <summary>BAŞLAT / HAZIR OL düğmesi.</summary>
         public void Basla()
         {
             var l = Istemci.Lobi; if (Istemci.OzelOda.Oda != null) { OdaAc(); return; }
             if (Istemci.Eslesme.Durum != EslesmeDurumu.Yok) return;
-            if (Harita.Yerel) { if (l.KisiSayisi > 1) { Y.Uyari("Eğitim alanı tek kişilik · girmek için takımdan ayrıl ya da başka harita seç"); return; } HaritaHazirla(Uygulama.EgitimeGir); return; }
+            if (!HaritaVar) return;
             if (!Istemci.Baglanti.Bagli) { Y.Uyari("Sunucuya bağlı değilsin. Bağlantı gelince yeniden dene."); return; }
             if (Takimda && !Lider) { l.Hazir = !l.Hazir; Y.Uyari(l.Hazir ? "Hazırsın · maçı takım lideri başlatır" : "Hazır değilsin"); return; }
             bool zorla = false;

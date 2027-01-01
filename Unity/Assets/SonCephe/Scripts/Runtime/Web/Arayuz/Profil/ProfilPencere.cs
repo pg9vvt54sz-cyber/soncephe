@@ -106,7 +106,7 @@ namespace SonCephe.Web.Arayuz
         {
             var N = Dugum.Satir().Sar().Bosluk(6).Kucul(0); foreach (var x in BildirimNedenleri.Hepsi) { var n = x.n; bool on = neden == n; N.Ekle(Dugum.Yaz(x.ad, 15, Tip.C6).Lh(1).Tek().YOrta().Boy(40).Ic(12, 14).Kucul(0).Zemin(on ? "#a8322a" : "rgba(255,255,255,.08)").Tikla(() => { neden = n; Yenile(); }).Ad("nd:" + n)); }
             return Pencere("BİLDİR VE ENGELLE", 560, N, Dugum.Satir(Kit.Alan("bilnot", bilNot, "Kısa not (isteğe bağlı)", s => bilNot = s, Bildirme.NotUzunlugu).Boy(42).Esne().Zemin("#0f131d").Kenar(1, "rgba(160,178,226,.4)").Kose(0), Dg("BİLDİR", () => Is(async () => { bilDurum = ""; await A.Bildirme.Bildir(baska.Gid, neden.Value, bilNot.Trim()); bilOldu = true; bilDurum = "Bildirimin yönetime iletildi."; Y.Uyari("Bildirimin yönetime iletildi"); }, h => bilDurum = h), "bilyolla").Etkin(neden != null && !Mesgul && !bilOldu)).Bosluk(8).Kucul(0),
-                Not(bilDurum.Length > 0 ? bilDurum : "Yalnız aynı maçta oynadığın oyuncu bildirilebilir."), Dg("ENGELLE", () => Y.Onayla(baska.Ad + " engellensin mi? Arkadaşınsa listenden de çıkar.", "Engelle", async () => { await A.Sohbet.Engelle(baska.Gid); if (A.Arkadaslar.Arkadas(baska.Gid)) A.Arkadaslar.Cikar(baska.Gid); Y.Uyari("Engellendi"); Kapat(); }), "engelle", "#a8322a", "#fff"), Not("Engellenen oyuncu sana mesaj, davet ve istek gönderemez. Engeli Arkadaşlar sayfasından kaldırabilirsin."));
+                Not(bilDurum.Length > 0 ? bilDurum : "Yalnız aynı maçta oynadığın oyuncu bildirilebilir."), Dg("ENGELLE", Engelle, "engelle", "#a8322a", "#fff"), Not("Engellenen oyuncu sana mesaj, davet ve istek gönderemez. Engeli Arkadaşlar sayfasından kaldırabilirsin."));
         }
 
         // ---------------------------------------------------------------- başkasının rafı ve araçları
@@ -116,10 +116,10 @@ namespace SonCephe.Web.Arayuz
             return Pencere(Kit.Buyuk(AletAdi(a)), 380, Dugum.Satir(RafResim(pnDeger).En(w).Boy(w * .42f)).Ortala().Ic(8).Kucul(0).Zemin("linear-gradient(#ef5265,#c9293f)"), Dugum.Sutun(Dugum.Yaz(k.Length > 0 ? e != null ? e.Ad : "Desen" : "Standart", 14, Tip.C7, "#fff").Lh(1.35f).YOrta(), Not(bende ? "Bu görünüm sende de var." : "Bu görünüm sende yok.").YOrta()).Kucul(0),
                 bende ? Dg("ENVANTERİMDE AÇ", () => { Kapat(); O.EnvanterAc(a == "Bicak" ? k.Length > 0 ? "o.Bicak." + k : "b." + BicakTuru : k.Length > 0 && e != null ? e.Hak : "s." + a); }, "ev") : null);
         }
-        Dugum Sergi() => Pencere("SERGİDEKİ ARAÇLAR", 560, Dugum.Sutun(Dugum.Res("Arayuz/Esya/arac_" + pnDeger, Sigdir.Icer).En(200).Boy(80), Dugum.Yaz(EsyaResim.AracAdi(pnDeger), 13, Tip.C6).Lh(1.1f)).Diz(Hiza.Orta).Bosluk(4).Ic(6).Kucul(0).Zemin("rgba(255,255,255,.06)"));
+        Dugum Sergi() => Pencere("SERGİDEKİ ARAÇ", 560, Dugum.Sutun(Dugum.Res("Arayuz/Esya/arac_" + pnDeger, Sigdir.Icer).En(200).Boy(80), Dugum.Yaz(EsyaResim.AracAdi(pnDeger), 13, Tip.C6).Lh(1.1f)).Diz(Hiza.Orta).Bosluk(4).Ic(6).Kucul(0).Zemin("rgba(255,255,255,.06)"));
 
         // ---------------------------------------------------------------- fotoğraf
-        void FotoAc() { if (S3 == null || !S3.Hazir) { Y.Uyari("Garaj henüz açılıyor"); return; } pn = "foto"; Yenile(); }
+        void FotoAc() { if (S3 == null || !S3.Hazir) { Y.Uyari("Profil henüz açılıyor"); return; } pn = "foto"; Yenile(); }
         Dugum FotoCubugu() => Dugum.Satir(Dg("KAPAT", Kapa, "fkapat", "rgba(15,19,29,.85)", "#fff"), new Dugum().Kare(58).Kose(29).Kucul(0).Zemin("#fff").Kenar(1, "#222").Ekle(new Dugum().Mutlak(4, 4, 4, 4).Kose(25).Kenar(2, "#222")).Tikla(FotoCek).Ad("fcek"), Dugum.Yaz("Karakteri parmağınla çevir", 14, Tip.C6).Lh(1.15f).EnCok(130).YGolge("0 1px 3px #000")).Diz(Hiza.Orta).Bosluk(14).Mutlak(float.NaN, 0, Y.GA + 8, 0).Dagit(Dagit.Orta);
         async void FotoCek() { foto = await S3.Foto(P.Ad, $"{Kademe.Ad(P.Kademe)} · Seviye {P.Seviye}"); if (!Acik) return; if (foto == null) { Y.Uyari("Fotoğraf çekilemedi"); return; } pn = "fotoGor"; Yenile(); }
         Dugum FotoPencere()

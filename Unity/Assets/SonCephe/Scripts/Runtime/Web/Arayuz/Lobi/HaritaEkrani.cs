@@ -3,13 +3,13 @@ using SonCephe.Web.Ag;
 
 namespace SonCephe.Web.Arayuz
 {
-    /// <summary>Tam ekran harita sayfası (web/haritasayfa.js): rütbe, Klasik / Ambar / Eğitim sekmeleri, bakış, Tekli / İkili / 4’lü ve büyük harita kartları.</summary>
+    /// <summary>Tam ekran harita sayfası (web/haritasayfa.js): rütbe, bakış, Tekli / İkili / 4’lü ve büyük harita kartları.</summary>
     public sealed class HaritaEkrani : OyunEkrani
     {
         static readonly (string k, string ad, string alt)[] Sekmeler = {
-            ("klasik", "Klasik Mod", "Aynı maç türünü ve bakışı seçen oyuncular aynı maça girer."), ("ambar", "Ambar", "Küçük haritalarda sınıf ve silah maç içinde seçilir, ölen yeniden doğar."), ("egitim", "Eğitim", "Tek kişiliktir, sunucuya bağlanmadan da oynanır. Kazanım verilmez.") };
-        /// <summary>Seçili büyük haritanın oyuncu sayısına göre: Karayel 100, Çanakkale 52 kişi.</summary>
-        string TurAlt(int i) { int n = O.HaritaAdi == "ada" ? 100 : O.HaritaAdi == "canakkale" ? 52 : 0; return i == 0 ? n > 0 ? $"Tek başına {n - 1} rakibe karşı" : "Tek başına" : i == 1 ? n > 0 ? $"İki kişilik {n / 2} takım" : "İki kişilik takımlar" : n > 0 ? $"Dört kişilik {n / 4} takım" : "Dört kişilik takımlar"; }
+            ("klasik", "Klasik Mod", "Aynı maç türünü ve bakışı seçen oyuncular aynı maça girer.") };
+        const int Kisi = 52;
+        static string TurAlt(int i) => i == 0 ? $"Tek başına {Kisi - 1} rakibe karşı" : i == 1 ? $"İki kişilik {Kisi / 2} takım" : $"Dört kişilik {Kisi / 4} takım";
         string sek; bool liste;
         public override Konu Konular => Konu.Lobi | Konu.Rutbe | Konu.Hesap;
         public override void Acildi() { sek = O.Harita.Grup; Is(A.Rutbe.Yenile, _ => { }); }

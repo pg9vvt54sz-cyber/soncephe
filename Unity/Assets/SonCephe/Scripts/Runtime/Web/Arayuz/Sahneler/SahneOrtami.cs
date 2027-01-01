@@ -105,4 +105,19 @@ namespace SonCephe.Web.Arayuz.Sahneler
         }
         public void Kapat() { if (_bitti) return; _bitti = true; if (_t != null) Icerik.Birak<Texture2D>(_adres); _t = null; if (_m != null) UnityEngine.Object.Destroy(_m); if (_o != null) UnityEngine.Object.Destroy(_o); }
     }
+
+    /// <summary>Arka planın üstüne konan saydam resim (profildeki dolap, kaide): bütün 3B nesnelerin arkasında kalır, ışık almaz. Yeri çağıran verir.</summary>
+    public sealed class SahneResmi
+    {
+        readonly GameObject _o; readonly MeshRenderer _r; readonly string _adres; Material _m; Texture2D _t; bool _bitti; public Transform Yer => _o.transform; public bool Hazir => _m != null;
+        public SahneResmi(Transform ust, string adres, int sira) { _adres = adres; _o = new GameObject("Resim"); _o.transform.SetParent(ust, false); _o.AddComponent<MeshFilter>().sharedMesh = SahneArkasi.Kare; _r = _o.AddComponent<MeshRenderer>(); _r.shadowCastingMode = ShadowCastingMode.Off; _r.receiveShadows = false; _r.lightProbeUsage = LightProbeUsage.Off; _r.reflectionProbeUsage = ReflectionProbeUsage.Off; _r.enabled = false; _ = Al(sira); }
+        async Task Al(int sira)
+        {
+            var t = await Icerik.Al<Texture2D>(_adres); if (t == null) return; var m = await Icerik.Al<Material>("Malzeme/Lobi_Arka"); if (_bitti || m == null) { Icerik.Birak<Texture2D>(_adres); if (m != null) Icerik.Birak<Material>("Malzeme/Lobi_Arka"); return; }
+            _t = t; _m = new Material(m) { hideFlags = HideFlags.DontSave, renderQueue = (int)RenderQueue.Background + sira }; Icerik.Birak<Material>("Malzeme/Lobi_Arka"); _m.SetTexture("_BaseMap", t); _m.SetVector("_Dik", new Vector4(0f, 0f, 1f, 1f)); _m.SetFloat("_Kay", (float)BlendMode.SrcAlpha); _m.SetFloat("_Hed", (float)BlendMode.OneMinusSrcAlpha); Parlaklik(); _r.sharedMaterial = _m; _r.enabled = true;
+        }
+        public void Parlaklik() { if (_m != null) _m.SetFloat("_Poz", 1.15f * RenkYonetici.Parlaklik); }
+        public void Goster(bool v) { if (_o.activeSelf != v) _o.SetActive(v); }
+        public void Kapat() { if (_bitti) return; _bitti = true; if (_t != null) Icerik.Birak<Texture2D>(_adres); _t = null; if (_m != null) UnityEngine.Object.Destroy(_m); if (_o != null) UnityEngine.Object.Destroy(_o); }
+    }
 }
