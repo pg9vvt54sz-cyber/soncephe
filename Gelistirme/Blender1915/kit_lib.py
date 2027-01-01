@@ -154,7 +154,7 @@ class Ag:
     def torbaSira(s, a, b, kat=3, L=.62, R=None, renk=None):
         """a→b arasında şaşırtmalı torba duvarı (yer yüksekliği a[1]..b[1])"""
         a, b = np.array(a, float), np.array(b, float); T = np.linalg.norm(b - a); d = (b - a) / T; yaw = -atan2(d[2], d[0]); n = max(1, round(T / (L * .93))); l = T / n
-        if s.d == 2: s.kutu((a + b) / 2 + V(0, kat * .078, 0), (T, kat * .156, .34), 'cuval', .9, rot(yaw)); return
+        if s.d == 2: L *= 2; n = max(1, round(T / (L * .93))); l = T / n
         for k in range(kat):
             m = n if k % 2 == 0 else n - 1 if n > 1 else 1
             for i in range(m):

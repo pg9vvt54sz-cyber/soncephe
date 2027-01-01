@@ -1,6 +1,6 @@
 // Çanakkale 1915 planı: siperler, tüneller, kraterler, teller, doğuş ve ganimet yerleri. Yapılar yerlesim1915.mjs'tedir.
 import { arazi, YER, YOLLAR, DERE2, DERE_G, hatD, fbm, kar, rasgele, kis, yum, TOHUM, W, N, B, Y } from './arazi1915.mjs';
-import { yapilar, PAD } from './yerlesim1915.mjs';
+import { yapilar, PAD, AGIR } from './yerlesim1915.mjs';
 const hyp = Math.hypot, cos = Math.cos, sin = Math.sin, y2 = v => Math.round(v * 100) / 100, DER = 2.1, TH = 3.2;
 export const boyla = P => { const S = [0]; for (let i = 1; i < P.length; i++) S.push(S[i - 1] + hyp(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1])); return S; };
 export function planla() {
@@ -31,7 +31,7 @@ export function planla() {
   siper(4, [[-150, 84], [-132, 104], [-112, 112], [-97, 101], [-90, 86]], { uc: 'rr' });
   siper(4, [[6, 62], [22, 84], [20, 112], [44, 134]], { uc: 'rr' });
   // ---- 7 Hava Meydanı: pist boyunca
-  siper(6, [[-78, -538], [-40, -537], [0, -538], [44, -536], [104, -539]], { uc: 'rr', gen: 1.3 });
+  siper(6, [[-78, -543], [-40, -542], [0, -540], [44, -536], [104, -539]], { uc: 'rr', gen: 1.3 });
   siper(6, [[140, -538], [190, -536], [250, -542], [300, -556]], { uc: 'rr', gen: 1.5 });
   siper(6, [[44, -536], [52, -506], [70, -478], [66, -440]], { uc: 'br' });
   // ---- 1 Harabe Köy: kıyıya bakan savunma; 4 iskele: sahil yolu; 6 kale: kara kapısı
@@ -40,6 +40,12 @@ export function planla() {
   siper(3, [[448, 40], [432, 84], [416, 130], [410, 190], [420, 250], [432, 282]], { uc: 'rr' });
   siper(5, [[520, 536], [528, 560], [552, 584], [576, 588]], { uc: 'rr' });
 
+  // ---- havan cepleri: siperin yanında 3 m'lik geniş girinti; havan ortada durur, siperin geçişi açık kalır. Yerler birbirinden en uzak adaylardan seçilir
+  const HAVAN = []; { const AD = [], uzS = (x, z, n) => { let m = 99; SIP.forEach((h, k) => { if (k === n) return; for (let i = 0; i < h.P.length - 1; i++) { const [ax, az] = h.P[i], [bx, bz] = h.P[i + 1], dx = bx - ax, dz = bz - az, t = kis(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1); m = Math.min(m, hyp(x - ax - dx * t, z - az - dz * t)); } }); return m; };
+    SIP.forEach((h, n) => { if (h.t || h.cukur) return; for (let i = 1; i < h.P.length - 2; i++) { const [ax, az] = h.P[i], [bx, bz] = h.P[i + 1], L = hyp(bx - ax, bz - az); if (L < 7 || h.d[i] < 2 || h.d[i + 1] < 2) continue; for (const q of [1, -1]) { const nx = -(bz - az) / L * q, nz = (bx - ax) / L * q, cx = (ax + bx) / 2, cz = (az + bz) / 2, x = cx + nx * 3.1, z = cz + nz * 3.1; if (uzS(x + nx * 2, z + nz * 2, n) < 8 || uzS(cx, cz, n) < 8 || yolD(x + nx * 2, z + nz * 2) < 4 || al(x, z) < 5 || Math.abs(al(x + nx * 2, z + nz * 2) - al(cx, cz)) > 1.2) continue; AD.push({ x, z, cx, cz, nx, nz, b: h.b, n }); } } });
+    const yak = [[-572, -292], [-528, -362], [-480, -230], [-668, 281], [-702, 320], [-600, 360], [20, -537]], SC = []; for (const [x, z] of yak) { const a = AD.filter(a => !SC.some(s => hyp(s.x - a.x, s.z - a.z) < 20)).sort((p, q) => hyp(p.x - x, p.z - z) - hyp(q.x - x, q.z - z))[0]; if (a) SC.push(a); }
+    while (SC.length < 16) { let en = null, ed = 20; for (const a of AD) { const d = Math.min(...SC.map(s => hyp(s.x - a.x, s.z - a.z))); if (d > ed) { ed = d; en = a; } } if (!en) break; SC.push(en); }
+    for (const a of SC) { ekle({ t: 0, b: a.b, y: 0, k: 3, cukur: 2, P: [[y2(a.cx), y2(a.cz)], [y2(a.cx + a.nx * 3.3), y2(a.cz + a.nz * 3.3)]] }); HAVAN.push([y2(a.x), y2(a.z), y2(al(a.x, a.z) - DER), +Math.atan2(a.nx, a.nz).toFixed(3)]); } }
   // ---- tüneller. Ağız: siperden (ya da çukurdan) inen yarma; tavan üstünde en az 0,9 m toprak
   const ORT = .9; const tunel = (b, ad, P0, oda, bas, son, hedef) => { // P0: kaba çizgi; ilk ve son nokta siper tabanındadır. bas/son: yarma başlangıç kotu (yoksa arazi − DER)
     const Sk = [], S0 = boyla(P0), T = S0.at(-1), n = Math.round(T / 2); for (let k = 0; k <= n; k++) { const s = T * k / n; let i = 1; while (i < S0.length - 1 && S0[i] < s) i++; const u = (s - S0[i - 1]) / (S0[i] - S0[i - 1]); Sk.push([P0[i - 1][0] + (P0[i][0] - P0[i - 1][0]) * u, P0[i - 1][1] + (P0[i][1] - P0[i - 1][1]) * u]); }
@@ -59,10 +65,10 @@ export function planla() {
   tunel(5, 'KALE ALT GEÇİDİ', [[626, 420], [626, 440], [629, 480], [628, 526]], [.5], 5, 18); // sahilden avluya
 
   // ---- yapılar (kit1915 yerleri): [ad, x, z, yaw, y]
-  const bos0 = []; const PROP = yapilar({ A, al, R, rr, sipD, yolD, kiyiD, dereD, egim, KX, KZ }); for (const p of PROP) bos0.push([p[1], p[2], p[5] || 2]);
+  const bos0 = []; const PROP = yapilar({ A, al, R, rr, sipD, yolD, kiyiD, dereD, egim, KX, KZ }); for (const p of PROP) bos0.push([p[1], p[2], p[5] || 2]); for (const a of AGIR) bos0.push([a[0], a[1], 5]);
   const bos = (x, z, r) => !bos0.some(q => hyp(q[0] - x, q[1] - z) < q[2] + r);
   // ---- kraterler: [x, z, r, derinlik]
-  const KRATER = [[-640, 308, 9.5, 2.6], [-600, 320, 5, 1.5], [-655, 334, 6.5, 1.8], [-672, 302, 3.4, 1.1], [-594, 262, 6, 1.7], [-562, 276, 4.4, 1.3], [-530, 300, 5.5, 1.6], [-540, 356, 4, 1.2], [-478, -318, 2.6, .8], [-524, -284, 3, .9], [-10, 66, 5, 1.5], [14, -588, 5.4, 1.5], [74, -588, 4.2, 1.2], [352, -247, 2.2, .5]], KSU = [0, 2, 4]; // KSU: yağmur suyu birikenler
+  const KRATER = [[-640, 308, 9.5, 2.6], [-600, 320, 5, 1.5], [-655, 334, 6.5, 1.8], [-616, 296, 3.6, 1.1], [-604, 284, 2.6, .8], [-672, 302, 3.4, 1.1], [-594, 262, 6, 1.7], [-562, 276, 4.4, 1.3], [-530, 300, 5.5, 1.6], [-540, 356, 4, 1.2], [-478, -318, 2.6, .8], [-524, -284, 3, .9], [-10, 66, 5, 1.5], [14, -588, 5.4, 1.5], [74, -588, 4.2, 1.2], [352, -247, 2.2, .5]], KSU = [0, 2, 3, 6]; // KSU: yağmur suyu birikenler
   const krOk = (x, z, r) => al(x, z) > 2.5 && kiyiD(x, z) > r + 12 && dereD(x, z) > r + 16 && sipD(x, z) > r * 1.35 + 1.4 && yolD(x, z) > r * 1.35 + .6 && bos(x, z, r * 1.35) && !KRATER.some(k => hyp(k[0] - x, k[1] - z) < (k[2] + r) * 1.25) && !TUN.some(t => t.P.some((p, i) => hyp(p[0] - x, p[1] - z) < r + 6 && al(x, z) - t.y[i] - TH < 4)) && Math.abs(x) < Y - 40 && Math.abs(z) < Y - 40;
   const krSerp = (cx, cz, yr, n) => { for (let i = 0, k = 0; k < n && i < n * 40; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * yr, x = cx + cos(a) * d, z = cz + sin(a) * d, r = 1.8 + R() * R() * 4.6; if (!krOk(x, z, r)) continue; KRATER.push([y2(x), y2(z), y2(r), y2(Math.min(r * .32, 1.9))]); k++; } }; krSerp(-630, 300, 180, 120); krSerp(-500, -300, 190, 40); krSerp(-250, 180, 260, 44); krSerp(90, -560, 260, 16); krSerp(200, 420, 260, 30); krSerp(300, -100, 260, 18); krSerp(0, 0, 900, 90);
   // ---- dikenli tel: cephe siperlerinin önünde, 4 m'lik kazık aralığı
@@ -82,4 +88,4 @@ export function planla() {
   const INIS = []; const inOk = (x, z) => al(x, z) > 2.2 && egim(x, z, 5) < .24 && sipD(x, z) > 4 && bos(x, z, 2.5) && kiyiD(x, z) > 12 && dereD(x, z) > 20 && !KRATER.some(k => hyp(k[0] - x, k[1] - z) < k[2] * 1.3 + 2) && !TEL.some(t => t.some((v, i) => i % 2 === 0 && hyp(v - x, t[i + 1] - z) < 5)) && Math.abs(x) < 900 && Math.abs(z) < 900;
   for (const [ad, x, z, r] of YER) for (let i = 0, n = 0; i < 400 && n < 4; i++) { const a = R() * 6.283, d = r * (.35 + R() * .85), X = x + cos(a) * d, Z = z + sin(a) * d; if (!inOk(X, Z) || uz2(INIS, X, Z, 75)) continue; INIS.push([Math.round(X), Math.round(Z), y2(Math.atan2(X - x, Z - z))]); n++; }
   for (let i = 0; i < 3000 && INIS.length < 34; i++) { const X = rr(-860, 480), Z = rr(-860, 860); if (inOk(X, Z) && !uz2(INIS, X, Z, 210)) INIS.push([Math.round(X), Math.round(Z), y2(R() * 6.283)]); }
-  return { A, al, egim, kiyiD, yolD, dereD, SIP, TUN, sipD, SEG, R, rr, KX, KZ, bos, PROP, KRATER, KSU, TEL, SKOP, MERD, GAN, TGAN, TSIP, INIS }; }
+  return { A, al, egim, kiyiD, yolD, dereD, SIP, TUN, sipD, SEG, R, rr, KX, KZ, bos, PROP, KRATER, KSU, TEL, SKOP, MERD, GAN, TGAN, TSIP, INIS, HAVAN }; }
