@@ -324,7 +324,7 @@ static class MacTesti
 
     static async Task AdaArac(long mi, Oyuncu A, Oyuncu B, Oyuncu C)
     {
-        var m = A.C.Mac; var a = m.Araclar.FirstOrDefault(x => !x.Hava); D("adada araç var", a != null, m.Araclar.Count); var (cx, _, cz) = await Acik(mi, 13); await AracKoy(mi, a.No, cx, cz + 9, Math.PI / 2, ",\"yakit\":100"); await A.Koy(cx - 2.5, cz + 9); await B.Koy(cx - 2.5, cz + 7.5); await C.Koy(cx, cz); await Diri(A); await Diri(B); D("ikisi bindi", await Bindir(A, a.No) && await Bindir(B, a.No), $"{a.Ad}: {A.Koltuk},{B.Koltuk}"); var s = Sur(A, cx, cz, 9, 0, 80, 11); var g = await Izle(AracOku(C, a.No), Yerde(A), 14, s); D("sürüş kabul, karşıdan akıcı", s.Result.ok && g.Sicrama < .4f && g.Yol > 55, Yaz(g)); await Indir(A); await Indir(B);
+        var m = A.C.Mac; var a = m.Araclar.FirstOrDefault(x => !x.Hava); D("adada araç var", a != null, m.Araclar.Count); double cx = 0, cz = 0; for (int i = 0; i < 6; i++) { var (x, y, z) = await Acik(mi, 13); cx = x; cz = z; await AracKoy(mi, a.No, cx, cz + 9, Math.PI / 2, ",\"yakit\":100"); if (Math.Abs(aracY[a.No] - y) < 3) break; } /* iskele ve köprü seçilirse araç altındaki zemine konur, sürüş onun üstünden sorulur: sunucu haklı olarak geri çeker */ await A.Koy(cx - 2.5, cz + 9); await B.Koy(cx - 2.5, cz + 7.5); await C.Koy(cx, cz); await Diri(A); await Diri(B); D("ikisi bindi", await Bindir(A, a.No) && await Bindir(B, a.No), $"{a.Ad}: {A.Koltuk},{B.Koltuk}"); var s = Sur(A, cx, cz, 9, 0, 80, 11); var g = await Izle(AracOku(C, a.No), Yerde(A), 14, s); D("sürüş kabul, karşıdan akıcı", s.Result.ok && g.Sicrama < .4f && g.Yol > 55, Yaz(g)); await Indir(A); await Indir(B);
     }
 
     // ---------------------------------------------------------------- yardım sandığı, kırmızı bölge, alan
