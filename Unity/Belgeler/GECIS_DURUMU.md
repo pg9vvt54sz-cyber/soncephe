@@ -203,3 +203,18 @@ Botlar canlı sunucu koduyla 200-240 sn izlendi: gömülen ya da vurulamayan bot
 | Araç sürüşü | Hızlı giderken kare bölünür, ince engel atlanmaz (`KaraSurus.Sur`); hızla dik yamaca tırmanma kapandı (`SurusYardim.Engel`); hızlı aracın arkasında hafif toz |
 
 `Tools/Derleme/mantik/film/film.py <klasör> <film,film*|hepsi> [karakter] [silah]`: karakterin hareketini kare kare hesaplar ve çizer, kare arası sıçramayı ölçer (`YALNIZ=1` yalnız ölçüm). `SurusGezTesti` için `ESKI=1`: web hızlarıyla karşılaştırma.
+
+## 1.1.2027: dürbünler, nişan işareti, gecikme ve takılma (kod hazır, pakette değil, telefonda denenmedi)
+
+| Konu | Ne değişti |
+|---|---|
+| Keskin nişancı | Silah hazırken basılan karede ateş eder; erken dokunuş (0,35 sn) saklanır. Atış arası Kar98 0,9, M24 0,8, AWM 1,0 sn (`SilahVeri.s_Kurmali`); sunucunun atış hakkı hiçbir atışı reddetmez. "Kurmalı Tüfek Atış Modu" bir kereliğine "Dokun" yapılır (`sc.kurAtes.dokun`) |
+| Dürbünler | 3x, 4x, 6x, 8x'in kendi gövdesi ve çizgisi (`Silah/Optik/govde_*`, `cizgi_*`; çizen: `Tools/Aktarim/durbun_govde.py`, `durbun_cizgi.py`). Camın dışı bulanık (`SC_Bulaniklik` 4. geçiş; en düşük kalitede yok), üstte ve altta boşluk var (`OptikMotoru.Boyu`) |
+| Nişan | Nişan açıkken beyaz artı yok; kendi alevim, ışığı ve mermi izim çizilmez (başkaları görür). Ayar `nisIsr`: kırmızı nokta, yeşil üçgen, beyaz nokta, siyah çizgi (dört ayrı çizgi, ortası boş) |
+| İsabet payı | Sunucunun doğruladığı Ali ve Esma (Askim) hesabında 2 cm (`IsabetHesabi.Pay`), ötekilerde 0 |
+| Uzak oyuncu ve araç | Ayrı oynatma saati (`Ag/Oynatim.cs`): kayıpta ve kopmada ışınlanmaz; temiz hatta araç gecikmesi 248 → 120 ms. Sunucunun yer düzeltmesi yayaya da uygulanır (`YerDuzeltme`) |
+| Takılma | Kutudan inerken yana sıçrama, köşede ve alçak pencerede titreme, dik yamaçtaki çukur, sıkışmadan sonra NaN; uçuruma koşarak çıkma |
+| Dolum | Mermi varken ×0,88; Kar98, M24, R870 eksik fişek kadar sürer |
+| Yeni | Araçta iyileşme; 12 m içindeki el bombasının yönü; 8 hazır söz; işaret düğmesi (`bIsr`; özel düzende boş yere konur); düşman adımı 25 m, araç 120 m mini haritada; motosiklet 149 km/sa |
+
+Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11 zor durum), `yer_denetimi.cjs` (yürüyüş izlerini sunucunun yaya kuralından geçirir: 335 bin konumda ret 0). Sunucu değişikliği isteyenler yapılmadı: pim bekletme, alçak atış, yaralıyı taşıma, ölen arkadaşı geri çağırma.
