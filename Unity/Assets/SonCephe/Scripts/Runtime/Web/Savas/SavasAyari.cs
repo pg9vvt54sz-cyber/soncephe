@@ -10,7 +10,7 @@ namespace SonCephe.Web.Savas
     public static class SavasAyari
     {
         /// <summary>"nisIsr" ayarının seçenekleri; sıra NisanIsareti numarasıdır.</summary>
-        public static readonly string[] Isaretler = { "nokta", "ucgen", "beyaz", "siyah" }, IsaretAdlari = { "Kırmızı Nokta", "Yeşil Üçgen", "Beyaz Nokta", "Siyah Kare" };
+        public static readonly string[] Isaretler = { "nokta", "ucgen", "beyaz", "siyah" }, IsaretAdlari = { "Kırmızı Nokta", "Yeşil Üçgen", "Beyaz Nokta", "Siyah Çizgi" };
         /// <summary>Nişan açıkken görünen işaret (Isaretler sırası).</summary>
         public static int NisanIsareti { get { Yukle(); return s_Isr; } }
         static int s_Isr; const string Anahtar = "sc.web.savas"; static bool s_Okundu, s_Oto = true, s_Kask = true, s_Kur, s_Pom, s_Duvar = true;

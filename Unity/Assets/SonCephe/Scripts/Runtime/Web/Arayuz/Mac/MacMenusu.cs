@@ -49,7 +49,7 @@ namespace SonCephe.Web.Arayuz
         static string Yuzde(float v) => Math.Round(v * 100) + "%";
 
         // ---------------------------------------------------------------- Genel
-        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") }, NI = { ("nokta", "Kırmızı Nokta"), ("ucgen", "Yeşil Üçgen"), ("beyaz", "Beyaz Nokta"), ("siyah", "Siyah Kare") };
+        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") }, NI = { ("nokta", "Kırmızı Nokta"), ("ucgen", "Yeşil Üçgen"), ("beyaz", "Beyaz Nokta"), ("siyah", "Siyah Çizgi") };
         Dugum AM(string k, string ad, string not = null) => A(ad, MacAyarlari.Acik(k), v => MacAyarlari.Yaz(k, v), not);
         void Genel(Dugum g)
         {

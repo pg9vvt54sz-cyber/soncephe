@@ -49,7 +49,7 @@ namespace SonCephe.Web.Arayuz
         Dugum Sr(double v, double a, double b, double adim, Action<double, bool> f, string ad) { double Y_(float t) => Math.Round((a + (b - a) * t) / adim) * adim; return Kit.Surgu((float)((v - a) / (b - a)), t => { f(Y_(t), false); Yenile(); }, t => { f(Y_(t), true); Yenile(); }).Ad(ad); }
 
         // ---------------------------------------------------------------- Genel
-        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") }, NI = { ("nokta", "Kırmızı Nokta"), ("ucgen", "Yeşil Üçgen"), ("beyaz", "Beyaz Nokta"), ("siyah", "Siyah Kare") };
+        static readonly (string, string)[] DB = { ("dokun", "Dokun"), ("birak", "Bırak") }, UC = { ("dokun", "Dokun"), ("tut", "Basılı Tut"), ("karma", "Karma") }, NI = { ("nokta", "Kırmızı Nokta"), ("ucgen", "Yeşil Üçgen"), ("beyaz", "Beyaz Nokta"), ("siyah", "Siyah Çizgi") };
         void Genel(Dugum g)
         {
             g.Ekle(Kutu().Ekle(An("aimAssist", "Nişan Yardımı", "Nişangâh düşmanın üstündeyken bakış yavaşlar. Mermiyi yönlendirmez."), An("duvarE", "Duvar Engellemesi", "Silahının önü duvarla kapalıysa nişangâhta kırmızı çarpı çıkar."),
