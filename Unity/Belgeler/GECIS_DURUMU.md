@@ -340,5 +340,6 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 
 ## Derlemeler: iOS #7 durdu, iOS #8 başarılı (2.1.2027)
 - **`son-cephe-ios` #7** (18,2 dakika, `2174073e`) kurulum denetiminde durdu: `OyunSahneKurulumu.Gerekli` listesi kaldırılan Eğitim Alanı'nın üç adresini (`Veri/harita_egitim`, `Harita/egitim`, `Harita/mini_egitim`) istiyordu. Liste Çanakkale'ye çevrildi; `kaynak_denetimi.py` artık zorunlu adreslerin dosyasını derlemeden önce arar. Aynı hata Android'i de durdururdu.
-- **`son-cephe-ios` #8 başarılı** (22,9 dakika, 634.668.177 bayt, imzasız, `190de841`): #6'dan sonraki her şey (yeni tasarımlar, hareketler 01-18, araç boyu, Çanakkale 1915, 158.0-1) içindedir. Telefonda denenmedi. Android bu sürümde derlenmedi.
+- **`son-cephe-ios` #8 başarılı** (22,9 dakika, 634.668.177 bayt, imzasız, `190de841`): #6'dan sonraki her şey (yeni tasarımlar, hareketler 01-18, araç boyu, Çanakkale 1915, 158.0-1) içindedir. Telefonda denenmedi.
+- **`sc-android-apk` #6 kullanıcının isteğiyle iptal edildi** (`1cc9d0d9`, 49,7 dakika): kurulum denetimi 0 sorun, APK üretildi ama önbellek kaydedilirken durduruldu, paket teslim edilmedi. Kullanıcı oyunda hatalar gördü; düzeltilince yeniden derlenir. Ocak 2027 Windows süresi yaklaşık 105 / 200 dakika.
 - Ocak 2027'de yeni kuruluşta kullanılan Mac süresi yaklaşık 86 dakika (#5-#8 toplamı); ücretsiz sınır 100. Ay içinde bir iOS derlemesi daha sığmaz.
