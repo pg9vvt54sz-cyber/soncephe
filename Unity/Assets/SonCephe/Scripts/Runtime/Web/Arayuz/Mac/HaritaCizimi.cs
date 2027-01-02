@@ -183,7 +183,7 @@ namespace SonCephe.Web.Arayuz
                     case "gemi":
                         {   // gambotun kuşbakışı biçimi: yakınlaştırınca gerçek boyunda (gemi1915.js harita)
                             if (Disari(X, Z)) break; float w0 = WebKoordinat.WebYon(n.yon), dx = Mathf.Sin(w0) * sx, dz = Mathf.Cos(w0) * sz, bx = dx * c - dz * s, by = dx * s + dz * c, bl = Mathf.Sqrt(bx * bx + by * by) + 1e-5f, r = Math.Max(10 * q, 33 * sx), w = Math.Max(3.3f * q, 6.2f * sx), ux = bx / bl, uy = by / bl; float[] e = { 1, 0, .55f, 1, -.75f, 1, -1, .55f, -1, -.55f, -.75f, -1, .55f, -1 }; var g = new float[e.Length]; for (int j = 0; j < e.Length; j += 2) { float a = e[j] * r, b = e[j + 1] * w; g[j] = ux * a - uy * b; g[j + 1] = uy * a + ux * b; }
-                            K.Yer(X, Z); K.Yol(g, 3 * q, "rgba(14,16,12,.95)"); K.Cokgen(g, n.sonuk ? "#a8402c" : n.benim ? "#ffd45e" : n.dost ? "#8fd6a0" : "#e9eef0"); K.Yer(0, 0); if (!mm && sx > 1.1f) Yaz("GAMBOT", X, Z - w - 10 * q, 11 * q, Beyaz); break;
+                            K.Yer(X, Z); K.Yol(g, 3 * q, "rgba(14,16,12,.95)"); K.Cokgen(g, n.sonuk ? "#a8402c" : n.benim ? "#ffd45e" : n.dost ? "#8fd6a0" : "#e9eef0"); K.Yer(0, 0); if (!mm) Yaz("GAMBOT", X, Z - w - 10 * q, 11 * q, Beyaz); break;
                         }
                     case "roket":
                         {

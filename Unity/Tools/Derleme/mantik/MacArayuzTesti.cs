@@ -170,6 +170,11 @@ static class MacArayuzTesti
         o.Ileti("{\"k\":\"kalk55\",\"n\":0,\"x\":5,\"y\":2,\"z\":60,\"a\":1}"); o.Kare(3); D("silah gelmezse eski ileti", o.Var("Silahını yakından topla"), o.Yazi().Replace('\n', '|'));
         o = Mac_("canakkale", "takim"); o.D.haritaNoktalari.Add(new HaritaNoktasi { tur = "kale", konum = new Vector3(-185, 0, 90) }); o.Ileti("{\"k\":\"kale\",\"d\":1,\"sh\":-1,\"n\":0,\"s\":8}"); o.Kare(8, .06f); D("kalkansız kale baştan boş", o.Var("KALE BOŞ") && !o.Var("KALKAN"), o.Yazi().Replace('\n', '|'));
     }
+    // gemi büyük haritada yakınlaştırmadan adıyla görünür (web'de b > 1.1 ekran yoğunluğudur, telefonda hep doğru)
+    static void Bolum_gemiharita()
+    {
+        var o = Mac_("canakkale", "takim"); o.D.haritaNoktalari.Add(new HaritaNoktasi { tur = "gemi", konum = new Vector3(300, 0, 300) }); D("mini haritada gemi adı yazmaz", !o.Var("GAMBOT")); o.H.Dugme("mm"); o.Kare(4); o.Cek("m_gemiharita"); D("büyük haritada gemi adı yazar", o.Var("GAMBOT"));
+    }
     // mini harita: kuzey yukarıda durur, ok oyuncunun baktığı yöne döner (sola dönünce sola)
     static void Bolum_ok()
     {
