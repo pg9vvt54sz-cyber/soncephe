@@ -15,7 +15,7 @@ class Obus extends Kurulu {
   // [x, y, z, yaw, nişancı, doldurucu, mermi, dolum (0 boş, 1 dolu, 2 dolduruluyor), geçen süre, dolduran, tek mi, yön, yükseliş]
   bilgi() { return this.L.map(m => [y2(m.x), y2(m.y), y2(m.z), y3(m.yaw), m.b ? m.b.i : -1, m.y2 ? m.y2.i : -1, m.n, m.dol, m.dol === 2 ? y1(this.M.t - m.dT) : 0, m.dK ? m.dK.i : -1, m.dS === AY.tek ? 1 : 0, y3(m.a), y3(m.e)]); }
   durum(m, kime) { const o = { k: 'obs', i: m.i, b: m.b ? m.b.i : -1, y: m.y2 ? m.y2.i : -1, n: m.n, d: m.dol }; kime ? this.M.yolla(kime, o) : this.M.herkes(o); }
-  bin(u, i, now) { const m = Number.isInteger(i) ? this.L[i] : null; if (!m) return false; if (u.obs === m) return true; const y = m.b && !m.y2; if (u.obs || u.hvn || !this.uygun(u) || m.n <= 0 || m.b && (!y || !this.M.dost(m.b, u)) || Math.hypot(u.x - m.x, u.z - m.z) > AY.yakin || Math.abs(u.y - m.y) > 1.6) { if (!u.bot) this.durum(m, u); return false; }
+  bin(u, i, now) { const m = Number.isInteger(i) ? this.L[i] : null; if (!m) return false; if (u.obs === m) return true; const y = m.b && !m.y2; if (u.obs || u.hvn || u.rkt || !this.uygun(u) || m.n <= 0 || m.b && (!y || !this.M.dost(m.b, u)) || Math.hypot(u.x - m.x, u.z - m.z) > AY.yakin || Math.abs(u.y - m.y) > 1.6) { if (!u.bot) this.durum(m, u); return false; }
     if (y) { m.y2 = u; } else { m.b = u; m.nT = now; } u.obs = m; u.obT = this.M.t; this.durum(m); return true; }
   // nişancı ayrılırsa doldurucu nişancı olur; dolduran ayrılırsa mermi sürülmemiş sayılır
   in(u) { const m = u.obs; if (!m) return; u.obs = null; if (m.dK === u && m.dol === 2) { m.dol = 0; m.dK = null; } if (m.y2 === u) m.y2 = null; else if (m.b === u) { m.b = m.y2; m.y2 = null; m.nT = Date.now(); } this.durum(m); }
