@@ -35,9 +35,10 @@ static class SahneDokumu
         }
         Nesneler(Oku($"{v}/harita_{ad}_nesne.bytes"), x, z); foreach (string f in Directory.GetFiles(v, $"harita_{ad}_e*_*.bytes")) { var hc = Path.GetFileNameWithoutExtension(f).Substring($"harita_{ad}_e".Length).Split('_'); if (Uz((int.Parse(hc[0]) - 16) * 128, (int.Parse(hc[1]) - 16) * 128, 128) < 560) Nesneler(Oku(f), x, z); }
         using (var w = new BinaryWriter(File.Create(a[4]))) { var h = new StringBuilder("["); foreach (var k in Y) { if (h.Length > 1) h.Append(','); h.Append($"[\"{k.Key}\",{k.Value.N},{k.Value.I.Count}]"); } h.Append(']'); while ((h.Length + 4) % 4 != 0) h.Append(' '); var hb = Encoding.ASCII.GetBytes(h.ToString()); w.Write(hb.Length); w.Write(hb); foreach (var k in Y) { foreach (float e in k.Value.V) w.Write(e); foreach (int e in k.Value.I) w.Write(e); } }
-        foreach (var k in Y) Console.WriteLine($"{k.Key}: {k.Value.N} köşe, {k.Value.I.Count / 3} üçgen"); return 0;
+        foreach (var k in Y) Console.WriteLine($"{k.Key}: {k.Value.N} köşe, {k.Value.I.Count / 3} üçgen"); if (s_kit > 0) Console.WriteLine(s_kit + " yapı takımı parçası atlandı"); return 0;
     }
     // NesneAkisi.Coz + Planla ile aynı seçim (telefon ayrıntısı, çarpan 1)
+    static int s_kit;
     static void Nesneler(HaritaPaketi p, double x, double z)
     {
         var P = SiperPaketi.Sutun(p.I4("ny"), 3); var Q = p.I2("nq"); var O = p.F4("no"); var C = p.F4("nr"); var ap = p.F4("ay"); var ab = p.U1("ab"); var au = p.F4("au"); var a1 = p.F4("au1"); var i2 = p.U2("ai"); var i4 = p.U4("ai4"); var ag = p.L("ag"); var ml = p.L("mal");
@@ -52,7 +53,7 @@ static class SahneDokumu
                 {
                     var k = SCJson.L(kk); if (SCJson.I(k[2]) == 2 || u < SCJson.F(k[0]) * m || u >= SCJson.F(k[1]) * m) continue; foreach (var pp in SCJson.L(k[3]))
                     {
-                        var pr = SCJson.L(pp); var A = SCJson.L(ag[SCJson.I(pr[0])]); int v0 = SCJson.I(A[1]), vn = SCJson.I(A[2]), i0 = SCJson.I(A[3]), tn = SCJson.I(A[4]), u1 = SCJson.I(A[5]); var y = Al(SCJson.S(ml[SCJson.I(pr[1])])); int b = y.N;
+                        var pr = SCJson.L(pp); var A = SCJson.L(ag[SCJson.I(pr[0])]); int v0 = SCJson.I(A[1]), vn = SCJson.I(A[2]), i0 = SCJson.I(A[3]), tn = SCJson.I(A[4]), u1 = SCJson.I(A[5]); if (u1 == -2) { s_kit++; continue; } /* 1915 yapı takımının sıkışık köşeleri burada çizilmez: yalnız arazi, siper, kaya ve yol karşılaştırılır */ var y = Al(SCJson.S(ml[SCJson.I(pr[1])])); int b = y.N;
                         for (int e = v0; e < v0 + vn; e++) { Don(ap[e * 3] * O[i * 3], ap[e * 3 + 1] * O[i * 3 + 1], ap[e * 3 + 2] * O[i * 3 + 2], out double rx, out double ry, out double rz); Don(S(ab[e * 8]) / O[i * 3], S(ab[e * 8 + 1]) / O[i * 3 + 1], S(ab[e * 8 + 2]) / O[i * 3 + 2], out double nx, out double ny, out double nz); double l = Math.Sqrt(nx * nx + ny * ny + nz * nz) + 1e-9; int e1 = u1 < 0 ? 0 : (u1 + e - v0) * 2; y.Ekle(px - rx, py + ry, pz + rz, -nx / l, ny / l, nz / l, au[e * 2], au[e * 2 + 1], u1 < 0 ? 0 : a1[e1], u1 < 0 ? 0 : a1[e1 + 1], ab[e * 8 + 4] / 255f * C[i * 4], ab[e * 8 + 5] / 255f * C[i * 4 + 1], ab[e * 8 + 6] / 255f * C[i * 4 + 2], ab[e * 8 + 7] / 255f); }
                         for (int e = i0; e < i0 + tn; e += 3) { int f(int w) => b + (vn > 65535 ? (int)i4[w] : i2[w]); y.I.Add(f(e)); y.I.Add(f(e + 2)); y.I.Add(f(e + 1)); }
                     }

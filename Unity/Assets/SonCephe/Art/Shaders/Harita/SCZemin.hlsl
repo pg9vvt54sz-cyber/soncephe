@@ -50,14 +50,14 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
     #endif
     { // Çanakkale 1915 (zemin52.js YES15): çimen, kumsal, ıslak kıyı ve çamur
         half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * smoothstep(.45, .61, gk15(g * .043 + 3) * .55 + gk15(g * .17 + 9) * .45), l0 = dot(c, half3(.3, .5, .2));
-        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.150, .158, .078), yb * .85) * (.30 + l0 * 2.1), kr * .88);
+        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.092, .146, .052), yb * .85) * (.30 + l0 * 2.1), kr * .88);
         UNITY_BRANCH if (ot > .01)
         {
             float gk = dot(ZGRAD(_Cim, sampler_B3, uo * .045, uox * .06, uoy * .06).rgb, half3(.333, .333, .333)), gl = 0.110; // uzakta dokunun ortalaması
             #ifndef _UZAK
                 gl = dot(ZGRAD(_Cim, sampler_B3, ut * .38, utx * .507, uty * .507).rgb, half3(.333, .333, .333));
             #endif
-            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.128, .165, .058), half3(.285, .245, .128), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
+            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.088, .150, .046), half3(.145, .200, .070), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
         }
         float km = (1 - smoothstep(2, 3.7, w.y + od * 1.3)) * (1 - kr); c = lerp(c, half3(.52, .415, .27) * (.55 + l0 * 1.6), km * .85); c *= lerp(1, .52, 1 - smoothstep(.10, .75, w.y + od * .35)); float cm = smoothstep(.30, .8, Mk.r) * (1 - km); c *= lerp(1, .86, cm);
         // ıslak çamur: çimen olmayan her yer. Renk ve kabartma gerçek çamur taramasından (2,6 m ve 11 m'lik iki kat; _CamurN: eğim RG, yükseklik B); su önce alçak ayak izlerine dolar, geniş düzlüklerde birikintiye dönüşür

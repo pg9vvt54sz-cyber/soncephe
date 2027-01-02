@@ -1,5 +1,5 @@
 // SON CEPHE – Çanakkale 1915'in dumanı, ateşi ve düşen mermileri (cnk1915.js DV/DF): her kare kameraya döner, kendi yükselir. _OrnekRenk: x tür (0 koyu duman, 1 ateş, 2 açık duman, 3 denizde su sütunu, 4 karada toprak), y faz, z ve w rastgele; kopyanın ölçeği boydur.
-// _HALE: fenerin ışık halkası, _OrnekRenk.x menzil. Renkler web'de ekran rengidir; ton eşlemenin tersi alınır.
+// _HALE: fenerin ışık halkası, _OrnekRenk.x menzil. _HUZME: kale burçlarından göğü tarayan ışıldak (cnk1915.js iM); köşe: yer = burç, uv = yan, boy oranı, boy, evre, uv1 = orta yön, salınım, yükseliş; _OrnekRenk.x parlaklık. Renkler web'de ekran rengidir; ton eşlemenin tersi alınır.
 Shader "SonCephe/HaritaDuman1915"
 {
     Properties { _OrnekRenk("", Vector) = (0,0,.5,.5) }
@@ -14,7 +14,7 @@ Shader "SonCephe/HaritaDuman1915"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
-            #pragma shader_feature_local _ _HALE
+            #pragma shader_feature_local _ _HALE _HUZME
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Assets/SonCephe/Art/Shaders/Harita/SCHaritaTon.hlsl"
             float3 _FenerRenk, _Pus15, _Duman15; float4 _Sis15; // pus ve dumanın aldığı ışık; sis: başlangıç, bitiş (Sahne1915.cs)
@@ -27,11 +27,19 @@ Shader "SonCephe/HaritaDuman1915"
                 float4 _OrnekRenk;
                 #define ORNEK _OrnekRenk
             #endif
-            struct G { float4 yer : POSITION; UNITY_VERTEX_INPUT_INSTANCE_ID }; struct A { float4 cs : SV_POSITION; float3 u : TEXCOORD0; float4 b : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
+            struct G { float4 yer : POSITION;
+            #if defined(_HUZME)
+                float4 aA : TEXCOORD0; float4 aB : TEXCOORD1;
+            #endif
+            UNITY_VERTEX_INPUT_INSTANCE_ID }; struct A { float4 cs : SV_POSITION; float3 u : TEXCOORD0; float4 b : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
             A vert(G i)
             {
                 A o = (A)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); float4 q = ORNEK, M = float4(GetObjectToWorldMatrix()._m03_m13_m23, GetObjectToWorldMatrix()._m00); float3 y = HWeb(M.xyz); float2 p = i.yer.xy; float t = _HaritaZaman; o.u.xy = p;
-                #if defined(_HALE)
+                #if defined(_HUZME)
+                    float px = i.aA.x, py = i.aA.y, a = i.aB.x + i.aB.y * sin(t * .16 + i.aA.w), e = i.aB.z + .1 * sin(t * .11 + i.aA.w * 2);
+                    float3 d = float3(sin(a) * cos(e), sin(e), cos(a) * cos(e)), w = HWeb(i.yer.xyz), n = normalize(cross(d, HWeb(_WorldSpaceCameraPos) - w)); o.u.xy = float2(px, py); o.b.x = q.x;
+                    o.cs = mul(UNITY_MATRIX_VP, float4(HWeb(w + d * py * i.aA.z + n * px * (.5 + py * 11)), 1));
+                #elif defined(_HALE)
                     float3 v = mul(UNITY_MATRIX_V, float4(M.xyz, 1)).xyz; float d = -v.z, e = (.42 + q.x * .05) * (1 + .05 * sin(t * 9 + y.x * 7)); v.z += .25; v.xy += p * e; o.b.x = smoothstep(.5, 2.5, d) * (1 - smoothstep(150, 260, d)); o.cs = o.b.x > 0 ? mul(UNITY_MATRIX_P, float4(v, 1)) : float4(0, 0, -2, 1);
                 #else
                     float b = length(GetObjectToWorldMatrix()._m00_m10_m20), tur = q.x, r = q.z, k = frac(t / (tur > .5 && tur < 1.5 ? .9 : tur > 1.5 ? 9 : 15) + q.y), en, a = r * 6.28 + k * (r - .5) * 2.5;
@@ -47,11 +55,14 @@ Shader "SonCephe/HaritaDuman1915"
             float gu(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(h2(i), h2(i + float2(1, 0)), f.x), lerp(h2(i + float2(0, 1)), h2(i + 1), f.x), f.y); }
             half4 frag(A i) : SV_Target
             {
-                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); float r = length(i.u.xy); clip(.999 - r);
-                #if defined(_HALE)
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); float r = length(i.u.xy);
+                #if defined(_HUZME)
+                    float k = 1 - abs(i.u.x); return half4(HTonTersi(HDogrusal(float3(.80, .88, 1) * (k * k * (3 - 2 * k) * pow(saturate(1 - i.u.y), 1.5) * .34 * i.b.x))), 0);
+                #elif defined(_HALE)
+                    clip(.999 - r);
                     float a = pow(1 - r, 2.6) * .55, m = max(0, 1 - r * 3); return half4(HTonTersi(HDogrusal(saturate(_FenerRenk * (a + m * m * .5) * i.b.x))), 0);
                 #else
-                    float2 u = i.u.xy; float ke = 1 - smoothstep(.62, 1, r), n = gu(u * 2.1 + i.b.z * 19 + float2(0, -_HaritaZaman * .15)) * .6 + gu(u * 4.7 - i.b.z * 7) * .3 + gu(u * 9.3 + i.b.z * 3) * .1, a; float3 c;
+                    clip(.999 - r); float2 u = i.u.xy; float ke = 1 - smoothstep(.62, 1, r), n = gu(u * 2.1 + i.b.z * 19 + float2(0, -_HaritaZaman * .15)) * .6 + gu(u * 4.7 - i.b.z * 7) * .3 + gu(u * 9.3 + i.b.z * 3) * .1, a; float3 c;
                     if (i.b.x > .5 && i.b.x < 1.5) { float2 q = u; q.y += .25; float e = 1 - smoothstep(.1, .75 + .25 * n, length(q * float2(1.25 + q.y * .5, .9)) + (n - .5) * .9); a = e * i.b.w * ke * .85; c = lerp(float3(1, .22, .03), float3(1, .78, .30), smoothstep(.25, .9, e * (1.1 - i.b.y) + n * .25)) * 1.5; }
                     else
                     {

@@ -29,7 +29,7 @@ namespace SonCephe.Web.Harita
         internal async Task Yukle()
         {
             await _su.Kur(_a, _kok, _m.Al("deniz15"), 9000); if (_bitti) return;
-            const string ya = "Veri/harita_canakkale_yangin"; var t = await Icerik.Al<TextAsset>(ya); if (_bitti) return; if (t != null) { var p = new HaritaPaketi(t.bytes); Icerik.Birak<TextAsset>(ya); TunelLamba = p.F4("tunel"); FenerKur(p.F4("fener")); DumanKur(p.F4("duman")); }
+            const string ya = "Veri/harita_canakkale_yangin"; var t = await Icerik.Al<TextAsset>(ya); if (_bitti) return; if (t != null) { var p = new HaritaPaketi(t.bytes); Icerik.Birak<TextAsset>(ya); TunelLamba = p.F4("tunel"); FenerKur(p.F4("fener")); DumanKur(p.F4("duman")); if (p.Var("isildak")) IsildakKur(p.F4("isildak")); }
             const string ba = "Veri/harita_canakkale_bitki"; t = await Icerik.Al<TextAsset>(ba); if (_bitti) return; if (t != null) { var b = t.bytes; Icerik.Birak<TextAsset>(ba); var p = await Task.Run(() => { var q = new HaritaPaketi(b); _om = q.U1("om"); _om8 = q.U1("om8"); return q; }); if (_bitti) return; OtKur(p); }
             Isik(); _hazir = true;
         }
@@ -64,6 +64,19 @@ namespace SonCephe.Web.Harita
         {
             int n = 0; for (int i = 0; i < e.Length; i += 5) n += e[i + 3] == 1 ? 8 : Tn; _dumanL = new OrnekListesi(_kare, _m.Al("duman15"), Mathf.Max(1, n)); var z = new WebSayi.Zar(1915);
             for (int i = 0; i < e.Length; i += 5) { int k = e[i + 3] == 1 ? 8 : Tn; var x = Matrix4x4.TRS(new Vector3(-e[i], e[i + 1], e[i + 2]), Quaternion.identity, Vector3.one * e[i + 4]); for (int j = 0; j < k; j++) _dumanL.Ekle(x, new Vector4(e[i + 3], (float)((j + z.Sonraki() * .5) / k), (float)z.Sonraki(), (float)z.Sonraki())); }
+        }
+
+        // ışıldaklar (cnk1915.js iM): kaynak başına 8 dilimli şerit, hepsi tek ağdadır; yönü ve genişliği köşe gölgelendiricisi verir
+        Mesh _isildak; Material _isildakM; MaterialPropertyBlock _isildakB;
+        void IsildakKur(float[] e)
+        {
+            const int D = 8; int n = e.Length / 8; if (n == 0) return; var v = new List<Vector3>(); var a = new List<Vector4>(); var b = new List<Vector4>(); var t = new List<int>();
+            for (int i = 0; i < n; i++) for (int j = 0; j <= D; j++) for (int k = -1; k <= 1; k += 2)
+                    {
+                        int o = i * 8, c = v.Count; v.Add(new Vector3(-e[o], e[o + 1], e[o + 2])); a.Add(new Vector4(k, j / (float)D, e[o + 6], e[o + 7])); b.Add(new Vector4(e[o + 3], e[o + 4], e[o + 5], 0));
+                        if (j < D && k > 0) { t.Add(c - 1); t.Add(c); t.Add(c + 1); t.Add(c); t.Add(c + 2); t.Add(c + 1); }
+                    }
+            _isildak = new Mesh { name = "isildak", hideFlags = HideFlags.DontSave }; _isildak.SetVertices(v); _isildak.SetUVs(0, a); _isildak.SetUVs(1, b); _isildak.SetTriangles(t, 0); _isildak.UploadMeshData(true); _isildakM = _m.Al("isildak15"); _isildakB = new MaterialPropertyBlock();
         }
 
         internal void Birak(float x, float z, float guc) => _su.Birak(x, z, guc);
@@ -114,8 +127,9 @@ namespace SonCephe.Web.Harita
             if (!_hazir) return; float t = HaritaIsik.Saat; Shader.SetGlobalVector(FenerRenk, new Vector4(1, .58f, .24f, 0) * ((.25f + .95f * _kip) * (1 + .045f * Mathf.Sin(t * 11) + .035f * Mathf.Sin(t * 17.3f + 1)))); _su.Kare(); if (_gizli) return;
             if (_om != null) for (int i = 0; i < OtTur; i++) for (int k = 0; k < Kademe; k++) { var o = _ot[i]; if (kamera || _yeni) o.Sec[k].Sec(f, o.L[k]); o.L[k].Ciz(f.Sinir, _katman, o.Ag[k], i < IlkTas ? _otM : _tasM, ShadowCastingMode.Off, true); } _yeni = false;
             if (_dumanL != null) _dumanL.Ciz(f.Sinir, _katman); if (_haleL != null) _haleL.Ciz(f.Sinir, _katman);
+            if (_isildak != null && _isildakM != null && _kip > .3f) { _isildakB.SetVector(OrnekRenk, new Vector4(_kip, 0, 0, 0)); Graphics.RenderMesh(new RenderParams(_isildakM) { worldBounds = f.Sinir, matProps = _isildakB, layer = _katman, receiveShadows = false, shadowCastingMode = ShadowCastingMode.Off }, _isildak, 0, Matrix4x4.identity); }
         }
 
-        internal void Bosalt() { _bitti = true; _hazir = false; _su.Bosalt(); if (_kare != null) UnityEngine.Object.Destroy(_kare); _otK.Clear(); Shader.SetGlobalVectorArray(FenerNo, new Vector4[Fener]); }
+        internal void Bosalt() { _bitti = true; _hazir = false; _su.Bosalt(); if (_kare != null) UnityEngine.Object.Destroy(_kare); if (_isildak != null) UnityEngine.Object.Destroy(_isildak); _otK.Clear(); Shader.SetGlobalVectorArray(FenerNo, new Vector4[Fener]); }
     }
 }
