@@ -43,6 +43,7 @@ export function buyukHarita(ad, cek) {
   // siper ve yeraltı tüneli: game.js kancaları (öbür haritalarda hiçbir şey yapmaz). arac: araç nesnesi (tank teli ezer)
   let TEL = []; M.telAl = (L, tam) => { TEL = tam ? [...L || []] : TEL.concat(L || []); A?.SP?.telAl(L, tam); }; // sunucunun bildirdiği ezilmiş teller (harita sonra kurulursa oradan okunur)
   M.telEzik = () => { const L = []; A?.SP?.telEz.forEach((x, i) => x && L.push(i)); return L; };
+  M.siperYer = (p, r, y) => A?.SP?.it(p, r, y); // yalnız siper ve tünel duvarı (kamera)
   M.siperIt = (p, r, y, arac) => { const s = A?.SP; if (!s) return; if (arac?.T) { s.itArac(p, r, y); s.engelIt(p, r, y, arac.T.tip === 'agir'); } else { s.it(p, r, y); s.engelIt(p, r, y); } };
   M.ucak1915 = () => C15?.tek('Ucak') || null; /* hava saldırısının çift kanatlısı */
   const gokYap = () => { GK = gokKur({ T: GT, yon: K15 ? 62 * PI / 180 : -2.2, kip: K15 ? KIP : null, zemin: (x, z) => A.zem(x, z) }); G.add(GK.grup); M.isik = GK.isik; };

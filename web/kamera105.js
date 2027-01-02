@@ -8,6 +8,7 @@ export const KAMERA = Object.freeze({
   asagi: -1.15, yukari: 1,             // rad: dikey sınır (-66° / +57°)
   dikey: .85,                          // dikey hassasiyetin yataya oranı
   yakinAsagi: .25,                     // aşağı bakarken kamera bu oranda yaklaşır
+  kure: .18,                           // m: kameranın çevresinde boş kalan küre (yakın düzlemin köşesi .15-.18 uzakta)
   pay: .2, enX: .17, enY: .13,         // m: yüzeye bırakılan boşluk, yakın düzlemin yarı eni ve boyu
   acil: 9, yanAcil: 11,                // 1/sn: engel kalkınca uzaklaşma, omuza geri açılma
   omuzHiz: 12, gozHiz: 11, havaHiz: 5, // 1/sn: omuz değişimi, yatma/kalkma, paraşüte geçiş
@@ -16,7 +17,7 @@ export const KAMERA = Object.freeze({
 });
 const K = KAMERA, sar = a => Math.atan2(Math.sin(a), Math.cos(a)), sin = (v, a, b) => v < a ? a : v > b ? b : v, yum = (h, dt) => 1 - Math.exp(-h * dt);
 
-// D: { isin(o, d, en) → ilk engelin uzaklığı, kat?(a, b) → a'dan b'ye giderken kesilen döşemeye kadar oran (0-1), zemin(x, z, y) → altındaki yer }
+// D: { isin(o, d, en) → ilk engelin uzaklığı, kat?(a, b) → a'dan b'ye giderken kesilen döşemeye kadar oran (0-1), zemin(x, z, y) → altındaki yer, it?(p, r) → p'yi duvardan ve siper toprağından r kadar açığa iter }
 export function kamera105(D) {
   const O = { x: 0, y: 0, z: 0 }, Y = { x: 0, y: 0, z: 0 }, A = { x: 0, y: 0, z: 0 }, B = { x: 0, y: 0, z: 0 }, C = { x: 0, y: 0, z: 0 };
   const S = { poz: { x: 0, y: 0, z: 0 }, yaw: 0, pitch: 0, asil: { x: 0, y: 0, z: 0 }, gizli: false, d: K.uzak, serbest: false, gy: 0, gp: 0, tut: false };
@@ -35,14 +36,14 @@ export function kamera105(D) {
     A.x = g.x; A.z = g.z; A.y = g.y + goz; const tb = g.taban || K.tabanY; /* (129) taban: pencerede pervazın üstünden ölçülür */ if (goz > tb) { O.x = g.x; O.z = g.z; O.y = g.y + tb; const h = goz - tb + .1, t = isin(O, 0, 1, 0, h + K.pay); A.y = Math.min(A.y, O.y + Math.max(0, t - K.pay)); }
     // omuz
     const gec = 1 - .6 * g.gec, yan = K.omuz * om * gec * (1 - hava), ust = (K.ust + .28 * sin((-pitch - .2) / .6, 0, 1) * (1 - g.gec)) * (1 - hava) + hava * 1.15, bx = rx * yan, by = ust, bz = rz * yan, bl = Math.hypot(bx, by, bz);
-    let b = 1; if (bl > .01) { const t = isin(A, bx / bl, by / bl, bz / bl, bl + K.pay); b = Math.max(0, Math.min(1, (t - K.pay) / bl)); } s.y = b < s.y ? b : s.y + (b - s.y) * yum(K.yanAcil, dt); if (b - s.y < .002) s.y = b;
-    B.x = A.x + bx * s.y; B.y = A.y + by * s.y; B.z = A.z + bz * s.y;
+    let b = 1; if (bl > .01) { const t = isin(A, bx / bl, by / bl, bz / bl, bl + K.pay); b = Math.max(0, Math.min(1, (t - K.pay) / bl)); if (D.kat) { C.x = A.x + bx * b; C.y = A.y + by * b; C.z = A.z + bz * b; b *= D.kat(A, C); } } s.y = b < s.y ? b : s.y + (b - s.y) * yum(K.yanAcil, dt); if (b - s.y < .002) s.y = b;
+    B.x = A.x + bx * s.y; B.y = A.y + by * s.y; B.z = A.z + bz * s.y; D.it?.(B, K.kure);
     // arka: ortadan ve yakın düzlemin dört köşesinden
     const uzak = (K.uzak * g.uzak * (1 - K.yakinAsagi * sin((-pitch - .2) / .6, 0, 1) * (1 - g.gec)) - g.geri) * (1 - .72 * Math.min(1, g.gec / .6)) * (1 - hava) + hava * g.havaUzak; let t = isin(B, -fx, -fy, -fz, uzak + K.pay);
     for (let i = 0; i < 4; i++) { const a = i & 1 ? K.enX : -K.enX, e = i & 2 ? K.enY : -K.enY; O.x = B.x + rx * a + ux * e; O.y = B.y + uy * e; O.z = B.z + rz * a + uz * e; t = Math.min(t, isin(O, -fx, -fy, -fz, uzak + K.pay)); }
     let k = Math.max(0, Math.min(uzak, t - K.pay)) / uzak; if (D.kat) { C.x = B.x - fx * uzak * k; C.y = B.y - fy * uzak * k; C.z = B.z - fz * uzak * k; k *= D.kat(B, C); }
     s.k = k < s.k ? k : s.k + (k - s.k) * yum(K.acil, dt); if (k - s.k < .002) s.k = k; const d = uzak * s.k; // engelde hemen yaklaşır, açılınca yumuşak uzaklaşır
-    c.x = B.x - fx * d; c.y = B.y - fy * d; c.z = B.z - fz * d; const z = D.zemin(c.x, c.z, c.y) + K.pay; if (c.y < z) c.y = z; return d;
+    c.x = B.x - fx * d; c.y = B.y - fy * d; c.z = B.z - fz * d; D.it?.(c, K.kure); const z = D.zemin(c.x, c.z, c.y) + K.pay; if (c.y < z) c.y = z; return d;
   }
   // g: { x, y, z: ayak, yaw, pitch, omuz: ±1, uzak: ayar oranı, gec: nişana geçiş 0-1, geri: tepme (m), comel: çömelme miktarı 0-1 (gövdeyle birlikte, sıçramasız), surun: yerdelik 0-1 (109), yat, hava: 0/1, havaUzak, acele: (129) pencereden geçerken omuzdan ortaya hızlı geçiş 0-1 }
   S.kare = (g, dt) => { const gw = g.yat ? K.gozYat : K.goz - (K.goz - K.gozComel) * (g.comel || 0) + (K.gozSurun - (K.goz - (K.goz - K.gozComel) * (g.comel || 0))) * (g.surun || 0); goz = goz === null ? gw : goz + (gw - goz) * yum(K.gozHiz, dt); om = om === null ? g.omuz : om + (g.omuz - om) * yum(K.omuzHiz * (1 + 2.5 * (g.acele || 0)), dt); if (Math.abs(g.omuz - om) < .001) om = g.omuz; hava += (g.hava - hava) * yum(K.havaHiz, dt); if (Math.abs(g.hava - hava) < .001) hava = g.hava;
