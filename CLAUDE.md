@@ -47,7 +47,7 @@ Android derlemeleri #3 ve #4 (29.12.2026) proje kurulumunda durdu; pre-export y�
 
 ## Teknik notlar
 - **"Devam et" denince:** `Unity/Belgeler/ILERLEME.md` → "Devam et" bölümü. Yarım işler `calisma/<kol>` dallarındadır (ara kayıt; doğrudan birleştirilmez), ortamı `Unity/Tools/Devam/devam_kur.sh` kurar.
-- Toplu aktarım: `Unity/Tools/Aktarim/BENIOKU.md`. Kaynak web sürümü `claude/oyun` dalındaki 150.0-1'dir (toplu aktarım onunla yapıldı; 2.1.2027'den beri bu daldaki `web/` ve `sunucu/` canlı daldaki 155.0-1 ile aynıdır).
+- Toplu aktarım: `Unity/Tools/Aktarim/BENIOKU.md`. Kaynak web sürümü `claude/oyun` dalındaki 150.0-1'dir (toplu aktarım onunla yapıldı; 2.1.2027'den beri bu daldaki `web/` ve `sunucu/` canlı daldaki 156.0-1 ile aynıdır).
 - Durum ve derleme yolları: `Unity/Belgeler/GECIS_DURUMU.md`
 - Unity sürümü: `Unity/ProjectSettings/ProjectVersion.txt`
 - `Unity/Assets` altına dosya ekledikten sonra: `python3 Unity/Tools/Derleme/meta_uret.py`
