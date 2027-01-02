@@ -218,6 +218,9 @@ namespace SonCephe.Web.Ag
         public void GemiSur(double gaz, double dumen) => ag.Gonder(M("gm").Ek("is", "sur").Ek("g", Y2(gaz)).Ek("d", Y2(dumen)));
         public void GemiNisanla(double yon, double egim) => ag.Gonder(M("gm").Ek("is", "nis").Ek("y", Y4(yon)).Ek("u", Y4(egim)));
         public void GemiAt(double yon, double egim) => ag.Gonder(M("gm").Ek("is", "at").Ek("y", Y4(yon)).Ek("u", Y4(egim)));
+        /// <summary>Haritadan hedef (web ekseni, m): boştaki ya da benim kulem oraya döner ve atar. En az 400 ms arayla.</summary>
+        public void GemiHedef(double x, double z) => ag.Gonder(M("gmH").Ek("x", Math.Round(x * 10) / 10).Ek("z", Math.Round(z * 10) / 10));
+        public void GemiHedefBirak() => ag.Gonder(M("gmH"));
         public void RoketeGec(int no) => ag.Gonder(M("rkt").Ek("is", "bin").Ek("i", no));
         public void RokettenCik() => ag.Gonder(M("rkt").Ek("is", "in"));
         public void RoketDoldur() => ag.Gonder(M("rkt").Ek("is", "dol"));

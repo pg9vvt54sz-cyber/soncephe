@@ -36,14 +36,16 @@ namespace SonCephe.Web.Surus
     public sealed class Gemi
     {
         public struct Iz { public double x, z, yx, yz, t, v; }
-        public int i, can = 100, hal, bc; public bool s; public double x, z, yaw, v, w, hx, hz, hyaw, hv, hw, g, d, bt, u = 1e9, dT, yT, sT; public int[] kol = Array.Empty<int>(); public readonly GemiKulesi[] K = { new GemiKulesi(), new GemiKulesi() }; public Donusum m; public readonly List<Iz> iz = new List<Iz>();
+        public int i, can = 100, hal, bc; public bool s; public double x, z, yaw, v, w, hx, hz, hyaw, hv, hw, g, d, bt, u = 1e9, dT, sT; public int[] kol = Array.Empty<int>(); public readonly GemiKulesi[] K = { new GemiKulesi(), new GemiKulesi() }; public Donusum m; public readonly List<Iz> iz = new List<Iz>();
+        /// <summary>Aldığı isabet ve yanan yerler, gemi ekseninde [x, y, z, boy] · yb: alevlerin çizilen boyu · yat: vurulan yana yatış · gorunur: üstündeki yazı görülebilir.</summary>
+        public int isabet; public double[][] yanan = Array.Empty<double[]>(); public readonly double[] yb = new double[GemiHesap.Isabet]; public double yat; public bool gorunur;
 
-        public static Gemi Kur(MacGemisi o) { var q = new Gemi { i = o.No, can = o.Can, hal = o.Hal, bt = o.BatmaSn, g = o.Gaz, d = o.Dumen, kol = o.Koltuk }; q.Koy(o.X, o.Z, o.Yon, o.Hiz, o.Donus); for (int t = 0; t < 2; t++) { var k = q.K[t]; k.a = k.ca = o.KuleYon[t]; k.e = k.ce = o.KuleEgim[t]; k.n = o.KuleMermi[t]; } q.Matris(0); return q; }
+        public static Gemi Kur(MacGemisi o) { var q = new Gemi { i = o.No, can = o.Can, hal = o.Hal, bt = o.BatmaSn, g = o.Gaz, d = o.Dumen, kol = o.Koltuk, isabet = o.Isabet, yanan = o.Yanan }; q.Koy(o.X, o.Z, o.Yon, o.Hiz, o.Donus); for (int t = 0; t < 2; t++) { var k = q.K[t]; k.a = k.ca = o.KuleYon[t]; k.e = k.ce = o.KuleEgim[t]; k.n = o.KuleMermi[t]; } q.Matris(0); return q; }
         void Koy(double X, double Z, double Yon, double V, double W) { x = hx = X; z = hz = Z; yaw = hyaw = Yon; v = hv = V; w = hw = W; }
         /// <summary>gmS: sunucunun yeni durumu.</summary>
         public void Durum(GemiDurumu m) { hx = m.X; hz = m.Z; hyaw = m.Yon; hv = m.Hiz; hw = m.Donus; g = m.Gaz; d = m.Dumen; can = m.Can; s = m.Sig; if (m.Hal != hal) { hal = m.Hal; if (hal == 2) iz.Clear(); } if (m.BatmaSn >= 0 && Math.Abs(m.BatmaSn - bt) > 1) bt = m.BatmaSn; }
         /// <summary>gmG: gemi bağlama yerinde yeniden doğdu.</summary>
-        public void Yenile(GemiDurumu m) { Koy(m.X, m.Z, m.Yon, 0, 0); g = d = bt = 0; hal = 0; can = 100; s = false; iz.Clear(); foreach (var k in K) { k.a = k.ca = 0; k.e = k.ce = 4 * GemiHesap.D2; k.n = GemiHesap.Mermi; k.hz = -99; } }
+        public void Yenile(GemiDurumu m) { Koy(m.X, m.Z, m.Yon, 0, 0); g = d = bt = 0; hal = isabet = 0; can = 100; yanan = Array.Empty<double[]>(); s = false; iz.Clear(); foreach (var k in K) { k.a = k.ca = 0; k.e = k.ce = 4 * GemiHesap.D2; k.n = GemiHesap.Mermi; k.hz = -99; } }
         /// <summary>Yerin yumuşatılması. kule: yerel oyuncunun çevirdiği kule (0, 1); yoksa -1.</summary>
         public void Kare(double dt, double zaman, int kule)
         {
@@ -55,7 +57,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Gemi matrisi: yalpa, baş-kıç ve batma yatışı içinde.</summary>
         public void Matris(double zaman)
         {
-            double t = zaman + i * 7, h = Math.Min(1, Math.Abs(v) / 6), b = hal == 1 ? HM.Yum(2, 40, bt) : 0; m = Donusum.Yxz(x, Math.Sin(t * .55) * .07 - Cokme, z, Math.Sin(t * .62) * (.004 + .004 * h) - b * .13 - h * .006 * (v < 0 ? -1 : 1), yaw, Math.Sin(t * .47 + 1) * .010 - w * v * .05 + b * .42);
+            double t = zaman + i * 7, h = Math.Min(1, Math.Abs(v) / 6), b = hal == 1 ? HM.Yum(2, 40, bt) : 0, tp = 0; foreach (var q in yanan) tp += q[0] * q[3]; double yn = tp < 0 ? 1 : -1; /* vurulan yana yatar */ yat += ((hal != 0 ? 0 : Math.Max(0, isabet - 2) * .014) - yat) * .02; m = Donusum.Yxz(x, Math.Sin(t * .55) * .07 - Cokme, z, Math.Sin(t * .62) * (.004 + .004 * h) - b * .13 - h * .006 * (v < 0 ? -1 : 1), yaw, Math.Sin(t * .47 + 1) * .010 - w * v * .05 + yn * (b * .42 + yat));
         }
         public Donusum KuleM(int t) => m * Donusum.Yxz(0, GemiHesap.KuleY[t], GemiHesap.KuleZ[t], 0, GemiHesap.KuleW[t] + K[t].ca, 0);
         /// <summary>Namlunun dönüşümü; atıştan sonra geri teper.</summary>
@@ -69,7 +71,7 @@ namespace SonCephe.Web.Surus
     /// <summary>Savaş gemilerinin sayıları ve hesabı (web/gemi1915.js; sunucu/gemi1915.js ile aynı).</summary>
     public static class GemiHesap
     {
-        public const double D2 = Math.PI / 180, V = 150, G = 12, Yon = 135 * D2, Az = -4 * D2, En = 18 * D2, Don = 18 * D2, Dol = 8, Yaricap = 9, Bin = 11; public const int Mermi = 60, KoltukSayisi = 9;
+        public const double D2 = Math.PI / 180, V = 150, G = 12, Yon = 135 * D2, Az = -4 * D2, En = 18 * D2, Don = 18 * D2, Dol = 8, Yaricap = 9, Bin = 11, /* duran gemiye kıyıdan sandalla */ Sandal = 50, /* haritadan atışın menzili */ HedefAz = 120, HedefEn = 1500; public const int Mermi = 60, KoltukSayisi = 9, /* bu kadar isabette kullanılmaz */ Isabet = 6;
         /// <summary>Dokuz yer: [x iskele +, ayak y, z pruva +, tür 0 dümen / 1 top / 2 yolcu].</summary>
         public static readonly double[][] Kol = { new[] { 0, 8.29, 7.95, 0 }, new[] { 0, 4.7, 18.1, 1 }, new[] { 0, 4.2, -20.6, 1 }, new[] { 3.9, 8.29, 7.4, 2 }, new[] { -3.9, 8.29, 7.4, 2 }, new[] { 3.3, 5.71, 10.2, 2 }, new[] { -3.3, 5.71, 10.2, 2 }, new[] { 1.6, 3.34, -26.4, 2 }, new[] { -1.6, 3.34, -26.4, 2 } };
         public static int Tur(int k) => (int)Kol[k][3];

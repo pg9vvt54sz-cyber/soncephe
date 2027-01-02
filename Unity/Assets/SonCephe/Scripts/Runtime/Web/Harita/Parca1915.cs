@@ -12,7 +12,7 @@ namespace SonCephe.Web.Harita
     /// </summary>
     internal sealed class Parca1915
     {
-        const int EnCok = 64, AtesEn = 640, Tohum = 64;
+        const int EnCok = 64, AtesEn = 1440, Tohum = 64;
         sealed class Model { internal float S, Su; internal Mesh[] Ag; internal OrnekListesi[] L, LU; }
         readonly Dictionary<string, Model> _k = new Dictionary<string, Model>(); readonly Material _m, _mu, _kopuk; readonly OrnekListesi _ates; readonly Vector4[] _z; readonly int _katman; Mesh _kopukAg;
 

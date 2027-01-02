@@ -204,7 +204,7 @@ namespace SonCephe.Web.Surus
 #endif
         }
         // düğme tek: önce başında olunan, sonra roketatar ve sandık, havan ve obüs, en son gemi (web/game.js)
-        string AgirYazi() { if (agir == null) return null; if (gemi.Var) return "GEMİDEN İN"; if (roket.Var || agir.Var) return "BIRAK"; string s = roket.DugmeYazisi(); if (s == null && !agir.Bos) s = agir.DugmeYazisi(); return s ?? (gemi.Yakin() != null ? "GEMİYE BİN" : null); }
+        string AgirYazi() { if (agir == null) return null; if (gemi.Var) return "GEMİDEN İN"; if (roket.Var || agir.Var) return "BIRAK"; string s = roket.DugmeYazisi(); if (s == null && !agir.Bos) s = agir.DugmeYazisi(); return s != null ? s : gemi.BinYazisi(); }
         void AgirKullan() { if (agir == null) return; if (gemi.Var) gemi.Kullan(); else if (roket.Var) roket.Kullan(); else if (agir.Var) agir.Kullan(); else if (roket.DugmeYazisi() != null) roket.Kullan(); else if (!agir.Bos && agir.DugmeYazisi() != null) agir.Kullan(); else gemi.Kullan(); }
         static void EylemYaz(OyunDurumu D, string id, string yazi, string simge)
         {
@@ -213,7 +213,7 @@ namespace SonCephe.Web.Surus
         // haritada araçlar, havanlar, obüsler ve nişan (D.haritaNoktalari'ndaki yalnız bu türler)
         void Harita()
         {
-            var D = durum; if (D == null) return; var L = D.haritaNoktalari; for (int i = L.Count - 1; i >= 0; i--) { string t = L[i].tur; if (t == "tasit" || t == "havan" || t == "obus" || t == "nisan" || t == "gemi" || t == "roket") L.RemoveAt(i); }
+            var D = durum; if (D == null) return; var L = D.haritaNoktalari; for (int i = L.Count - 1; i >= 0; i--) { string t = L[i].tur; if (t == "tasit" || t == "havan" || t == "obus" || t == "nisan" || t == "gemi" || t == "gemimenzil" || t == "gemihedef" || t == "roket") L.RemoveAt(i); }
             for (int i = 0; i < araclar.Count; i++) { var v = araclar[i]; if (v != null) L.Add(new HaritaNoktasi { tur = "tasit", konum = v.Konum, yon = WebKoordinat.Yon((float)v.d.yaw), sonuk = v.d.bozuk }); } if (agir != null) { gemi.Haritaya(L); roket.Haritaya(L); agir.Harita(L); } D.haritaSurumu++;
         }
         /// <summary>IOyunIslem.Eylem: araçla ilgiliyse işler ve true döner.</summary>

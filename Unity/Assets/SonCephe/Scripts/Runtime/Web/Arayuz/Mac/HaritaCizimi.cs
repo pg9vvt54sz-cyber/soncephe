@@ -13,7 +13,8 @@ namespace SonCephe.Web.Arayuz
             public bool uzak; }
         /// <summary>Görüntünün adresi, doğu-batı genişliği ve kuzey-güney yarı boyu (m).</summary>
         public string resim; public float dunya = 100, yariZ = 50; public Ad[] adlar = Array.Empty<Ad>(); /// <summary>Evler: tür (0 ev, 1 büyük yapı), x, z, en, boy (m, web). Yakınlaşınca şekil olarak çizilir, bulanmaz.</summary>
-        public float[] evler = Array.Empty<float>(); public Renk zemin = "#20241f";
+        public float[] evler = Array.Empty<float>(); public Renk zemin = "#20241f"; /// <summary>Çanakkale 1915 yapıları (büyük haritada üstte yeniden çizilir).</summary>
+        public HaritaYapilari.Yapi[] yapilar = Array.Empty<HaritaYapilari.Yapi>();
         public float YariX => dunya / 2;
         /// <summary>Haritanın dışındaki renk (web/game.js drawMap, haritalar.js zemin).</summary>
         public static Renk Zemin(string harita) { switch (harita) { case "ambar": return "#23282b"; case "egitim": return "#5f7446"; case "canakkale": return "#705f4a"; case "arena": return "rgb(52,118,150)"; default: return "#20241f"; } }
@@ -97,7 +98,7 @@ namespace SonCephe.Web.Arayuz
         public void Ciz(MacHud H, Kalem kalem, YaziHavuzu havuz, float merkezX, float merkezY, float birim)
         {
             K = kalem; Y = havuz; ox = merkezX; oy = merkezY; olcek = birim; s = Mathf.Sin(aci); c = Mathf.Cos(aci); k = mm ? 1 : .8f; Y.Bas(); K.KirpDaire(mm ? hw : Mathf.Sqrt(hw * hw + hh * hh) + 2); var D = H.D; var hd = H.HD; float zaman = H.Zaman; var ben = H.GorusYeri; float bx = -ben.x, bz = ben.z;
-            if (!mm && hd.harita != null) Evler(hd.harita.evler);
+            if (!mm && hd.harita != null) { Evler(hd.harita.evler); Yapilar(hd.harita.yapilar); }
             if (hd.harita != null && (mm || simgeler)) { konan.Clear(); var A = hd.harita.adlar; for (int i = 0; i < A.Length; i++) { if (A[i].uzak && !mm && sx * 200 < yazi * 5) continue; if (mm && (13 * sx < 9 || (A[i].x - bx) * (A[i].x - bx) + (A[i].z - bz) * (A[i].z - bz) > 22500)) continue; P(A[i].x, A[i].z, out float X, out float Z); if (Mathf.Abs(X) < hw && Mathf.Abs(Z) < hh) { if (!mm) Ayir(A[i].ad, ref X, ref Z); Yaz(A[i].ad, X, Z, yazi, Yer); } } }
             Bolge(D, bx, bz); Kirmizi(H, D, zaman); Noktalar(D, false); Rota(D); Sandiklar(hd, zaman); Takimlar(H, D, hd, zaman, bx, bz); Noktalar(D, true); Adamlar(H, hd, zaman);
             if (mm || H.Haritada(ben)) { P(bx, bz, out float X, out float Z); Numara(X, Z, H.GorulenNo, D.yarali && !D.izliyor, mm ? 27 : 12, H.GorusYonu); } Dusmanlar(hd, zaman, bx, bz); K.Yer(0, 0); Y.Bit();
@@ -115,6 +116,17 @@ namespace SonCephe.Web.Arayuz
         {
             if (E.Length == 0 || sx < .3f) return; float f = Mathf.Clamp01((sx - .3f) / .15f), kn = Mathf.Clamp(.45f * sx, .6f, 1.6f); Renk ev = ((Renk)"#e06a4c").Alfa(f), cati = ((Renk)"#f08a68").Alfa(f), yapi = ((Renk)"#b9c1c8").Alfa(f), koyu = ((Renk)"#2a1c16").Alfa(.85f * f);
             for (int i = 0; i + 4 < E.Length; i += 5) { P(E[i + 1], E[i + 2], out float X, out float Z); float w = E[i + 3] * sx, h = E[i + 4] * sz; if (X + w < -hw || X > hw || Z + h < -hh || Z > hh) continue; float x0 = Mathf.Max(X, -hw), z0 = Mathf.Max(Z, -hh), x1 = Mathf.Min(X + w, hw), z1 = Mathf.Min(Z + h, hh); K.Dik(x0, z0, x1 - x0, z1 - z0, koyu); x0 = Mathf.Max(X + kn, -hw); z0 = Mathf.Max(Z + kn, -hh); x1 = Mathf.Min(X + w - kn, hw); z1 = Mathf.Min(Z + h - kn, hh); if (x1 <= x0 || z1 <= z0) continue; K.Dik(x0, z0, x1 - x0, z1 - z0, E[i] > .5f ? yapi : ev); if (E[i] > .5f) continue; float o = Mathf.Min(z1, Z + h * .5f); if (o > z0) K.Dik(x0, z0, x1 - x0, o - z0, cati); }
+        }
+
+        // web tuvali düğümün iki katı pikseldir: en küçük boy oradaki gibi kalır. Görüntü yeterince keskinken ve büyütme gerekmezken hiçbir şey çizilmez
+        void Yapilar(HaritaYapilari.Yapi[] L)
+        {
+            if (L.Length == 0) return; float kw = sx * 2; bool keskin = sx > .9f; Renk cizgi = "rgba(38,28,20,.7)"; for (int i = 0; i < L.Length; i++)
+            {
+                ref var y = ref L[i]; float kat = HaritaYapilari.Kat(y.tur, kw); if (kat <= 1 && !keskin || kw < y.tur.enK) continue; P(y.x, y.z, out float X, out float Z); float w = y.tur.en * sx * kat, h = y.tur.boy * sz * kat, e = (h > 0 ? (w + h) * .5f : w) + .5f; if (Mathf.Abs(X) + e > hw || Mathf.Abs(Z) + e > hh) continue;
+                if (h <= 0) { K.Daire(X, Z, w, y.tur.renk); continue; } K.Yer(X, Z, aci - y.yon); if (kat > 1) K.Dik(-w / 2 - .35f, -h / 2 - .35f, w + .7f, h + .7f, cizgi); K.Dik(-w / 2, -h / 2, w, h, y.tur.renk);
+            }
+            K.Yer(0, 0);
         }
 
         /// <summary>Rakipler: ateş edenin yeri kırmızı kişi simgesi ve genişleyen halkayla, görülen rakip yalnız simgeyle. Mini haritada çerçevenin dışında kalan ateş kenarda durur (yönü belli olur).</summary>
@@ -182,8 +194,15 @@ namespace SonCephe.Web.Arayuz
                     case "obus": { if (Disari(X, Z)) break; float r = 6.5f * q, w0 = WebKoordinat.WebYon(n.yon), dx = Mathf.Sin(w0) * sx, dz = Mathf.Cos(w0) * sz, bx = dx * c - dz * s, by = dx * s + dz * c, bl = Mathf.Sqrt(bx * bx + by * by) + 1e-5f, x = bx / bl * r, y = by / bl * r; Renk a = ((Renk)(n.benim ? "#ffd45e" : "#ffe9b0")).Alfa(f); K.Yer(X, Z - (!mm && sx < 1.5f ? 11 * q : 0)); for (int j = 0; j < 2; j++) { float w = (j == 0 ? 4.2f : 2.1f) * q; var cc = j == 0 ? koyu : a; K.Cizgi(-x * .5f, -y * .5f, x * 1.25f, y * 1.25f, w, cc, true); K.Cizgi(-y * .6f, x * .6f, y * .6f, -x * .6f, w, cc, true); K.Cizgi(-x * .3f, -y * .3f, -x * .9f - y * .5f, -y * .9f + x * .5f, w, cc, true); K.Cizgi(-x * .3f, -y * .3f, -x * .9f + y * .5f, -y * .9f - x * .5f, w, cc, true); } K.Yer(0, 0); break; }
                     case "gemi":
                         {   // gambotun kuşbakışı biçimi: yakınlaştırınca gerçek boyunda (gemi1915.js harita)
-                            if (Disari(X, Z)) break; float w0 = WebKoordinat.WebYon(n.yon), dx = Mathf.Sin(w0) * sx, dz = Mathf.Cos(w0) * sz, bx = dx * c - dz * s, by = dx * s + dz * c, bl = Mathf.Sqrt(bx * bx + by * by) + 1e-5f, r = Math.Max(10 * q, 33 * sx), w = Math.Max(3.3f * q, 6.2f * sx), ux = bx / bl, uy = by / bl; float[] e = { 1, 0, .55f, 1, -.75f, 1, -1, .55f, -1, -.55f, -.75f, -1, .55f, -1 }; var g = new float[e.Length]; for (int j = 0; j < e.Length; j += 2) { float a = e[j] * r, b = e[j + 1] * w; g[j] = ux * a - uy * b; g[j + 1] = uy * a + ux * b; }
-                            K.Yer(X, Z); K.Yol(g, 3 * q, "rgba(14,16,12,.95)"); K.Cokgen(g, n.sonuk ? "#a8402c" : n.benim ? "#ffd45e" : n.dost ? "#8fd6a0" : "#e9eef0"); K.Yer(0, 0); if (!mm) Yaz("GAMBOT", X, Z - w - 10 * q, 11 * q, Beyaz); break;
+                            if (mm && n.kenarda) GemiKenarda(X, Z, n.dusman); if (Disari(X, Z)) break; float w0 = WebKoordinat.WebYon(n.yon), dx = Mathf.Sin(w0) * sx, dz = Mathf.Cos(w0) * sz, bx = dx * c - dz * s, by = dx * s + dz * c, bl = Mathf.Sqrt(bx * bx + by * by) + 1e-5f, r = Math.Max(10 * q, 33 * sx), w = Math.Max(3.3f * q, 6.2f * sx), ux = bx / bl, uy = by / bl; float[] e = { 1, 0, .55f, 1, -.75f, 1, -1, .55f, -1, -.55f, -.75f, -1, .55f, -1 }; var g = new float[e.Length]; for (int j = 0; j < e.Length; j += 2) { float a = e[j] * r, b = e[j + 1] * w; g[j] = ux * a - uy * b; g[j + 1] = uy * a + ux * b; }
+                            K.Yer(X, Z); K.Yol(g, 3 * q, "rgba(14,16,12,.95)"); K.Cokgen(g, n.sonuk ? "#7a2c20" : n.benim ? "#ffd45e" : n.dost ? "#8fd6a0" : n.dusman ? "#ff4a3a" : "#e9eef0"); K.Yer(0, 0);
+                            if (!mm) Yaz(n.sonuk ? "BATIYOR" : n.benim ? "GEMİN" : n.dusman ? "DÜŞMAN GEMİSİ" : n.dost ? "DOST GEMİ" : "GEMİ", X, Z - Math.Max(w, Math.Abs(ux * w) + Math.Abs(uy * r)) - 10 * q, 11 * q, n.dusman ? "#ff6a58" : n.benim ? "#ffe08a" : n.dost ? "#a5f0b4" : "#cfeaff"); else if (n.dusman && X * X + Z * Z < hw * hw * .7056f) Yaz("DÜŞMAN GEMİSİ", X, Z - 31, 22, "#ff6a58"); break;
+                        }
+                    case "gemimenzil": if (!mm) GemiMenzili(X, Z, n); break;
+                    case "gemihedef":
+                        {
+                            if (Disari(X, Z)) break; float r = Math.Max(9 * q, 21 * Math.Min(sx, sz)); Renk a = n.dusman ? "#ff4a34" : "#ffd45e"; K.Cember(X, Z, r, 4.4f * q, "rgba(14,16,12,.85)"); K.Yay(X, Z, r, -Mathf.PI / 2, -Mathf.PI / 2 + 2 * Mathf.PI * Mathf.Clamp(1 - n.kalan / Math.Max(.01f, n.sure), .02f, 1), 2.4f * q, a); for (int j = 0; j < 4; j++) { float ex = j == 0 ? 1 : j == 1 ? -1 : 0, ey = j == 2 ? 1 : j == 3 ? -1 : 0; K.Cizgi(X + ex * r * .45f, Z + ey * r * .45f, X + ex * r * 1.35f, Z + ey * r * 1.35f, 2.4f * q, a); }
+                            if (!mm && n.benim) { string t = Mathf.CeilToInt(n.kalan) + " sn"; Yaz(t, X + r * 1.35f + 8 + YaziOlcu.En(t, Tip.B7, 13) / 2, Z, 13, n.dusman ? "#ff8a74" : "#ffe08a"); } break; // altında işaretin uzaklığı yazar
                         }
                     case "roket":
                         {
@@ -194,6 +213,24 @@ namespace SonCephe.Web.Arayuz
                     case "kale": { float X0 = X, Z0 = Z; if (mm) { float M = hw * 2 * .40f, u0 = Mathf.Sqrt(X * X + Z * Z); if (u0 > M) { X *= M / u0; Z *= M / u0; } } float r = mm ? 15 : 9; if (X == X0 && Z == Z0) Z -= r * (mm ? 2.7f : 1.9f); Renk a = n.yon > 0 ? "#7cc8ff" : n.benim ? "#62e57a" : n.sonuk ? "#ffd24a" : "#ff6a55"; K.Yer(X, Z, 0, r); K.Yol(Kale, .42f, "rgba(8,11,14,.9)"); KaleDoldur(a); K.Cokgen(KaleKapi, "rgba(8,11,14,.9)", 0, .6f); K.Yer(0, 0); if (!mm && !string.IsNullOrEmpty(n.yazi)) Yaz(n.yazi, X, Z + r * 2.75f + 6, 11.5f, a); break; }
                 }
             }
+        }
+        // mini haritanın dışındaki geminin yönü: tekne, köprü ve baca simgesi (gemi1915.js kenar)
+        static readonly float[] GemiSimge = { -9, 1, -4, 1, -4, -3, -1, -3, -1, -7, 2, -7, 2, -3, 5, -3, 5, 1, 9, 1, 6, 6, -7, 6 };
+        void GemiKenarda(float X, float Z, bool dusman)
+        {
+            float M = hw * .8f, u = Mathf.Sqrt(X * X + Z * Z); if (u <= M) return; X *= M / u; Z *= M / u; Renk a = dusman ? "#ff4a3a" : "#cfeaff"; K.Yer(X, Z, 0, 2.1f); K.Yol(GemiSimge, 3.4f, "rgba(14,16,12,.95)"); K.Dik(-4, -3, 9, 4, a); K.Dik(-1, -7, 3, 4, a); K.Cokgen(Tekne, a, 0, 3); K.Yer(0, 0);
+        }
+        static readonly float[] Tekne = { -9, 1, 9, 1, 6, 6, -7, 6 };
+        /// <summary>Gemi toplarının menzili (gemi1915.js menzil): en uzak ve en yakın halka, tek kulenin dönemediği dilim.</summary>
+        void GemiMenzili(float X, float Z, in HaritaNoktasi n)
+        {
+            const float En = (float)Surus.GemiHesap.HedefEn, Az = (float)Surus.GemiHesap.HedefAz; float rx = En * sx, rz = En * sz; K.AlanDaire(X, Z, rx, rz, true, "rgba(255,196,90,.07)"); KesikHalka(X, Z, rx, rz, "rgba(255,206,110,.9)"); KesikHalka(X, Z, Az * sx, Az * sz, "rgba(255,90,60,.8)");
+            if (n.benim) { float w = WebKoordinat.WebYon(n.yon); for (int i = 0; i < 12; i++) { float a = w - Mathf.PI / 4 + i / 12f * Mathf.PI / 2, b = a + Mathf.PI / 24; K.Ucgen(X, Z, X + Mathf.Sin(a) * rx, Z + Mathf.Cos(a) * rz, X + Mathf.Sin(b) * rx, Z + Mathf.Cos(b) * rz, "rgba(200,40,20,.20)"); } }
+            float y = Math.Min(Z + rz, hh - 12); if (y > Z) Yaz("MENZİL", X, y, 10.5f, "#ffd98a");
+        }
+        void KesikHalka(float X, float Z, float rx, float rz, Renk r)
+        {
+            float cev = Mathf.PI * (rx + rz); int n = Mathf.Clamp(Mathf.RoundToInt(cev / 12), 8, 240); float ad = 2 * Mathf.PI / n, p0 = ad * 7 / 12; for (int i = 0; i < n; i++) { float a = i * ad, x0 = X + Mathf.Cos(a) * rx, y0 = Z + Mathf.Sin(a) * rz, x1 = X + Mathf.Cos(a + p0) * rx, y1 = Z + Mathf.Sin(a + p0) * rz; if (Math.Max(x0, x1) < -hw || Math.Min(x0, x1) > hw || Math.Max(y0, y1) < -hh || Math.Min(y0, y1) > hh) continue; K.Cizgi(x0, y0, x1, y1, 1.6f, r); }
         }
         void KaleDoldur(Renk a) { K.Dik(-1, -.45f, 2, 1.4f, a); K.Dik(-1, -.95f, .45f, .5f, a); K.Dik(-.18f, -.95f, .36f, .5f, a); K.Dik(.55f, -.95f, .45f, .5f, a); }
 

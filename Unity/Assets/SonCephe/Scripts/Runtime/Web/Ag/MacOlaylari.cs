@@ -93,9 +93,12 @@ namespace SonCephe.Web.Ag
         public event Action<GemiDolumu> GemiKuleDolumu;
         public event Action<GemiAtisi> GemiAtti;
         public event Action<MermiPatladi> GemiMermisiPatladi;
-        public event Action<int> GemiBatiyor;
-        /// <summary>Binme isteği geri çevrildi: batik, dolu, uzak.</summary>
-        public event Action<string> GemiReddi;
+        /// <summary>Gemi ve batıran kişi (-1: yok).</summary>
+        public event Action<int, int> GemiBatiyor;
+        /// <summary>İstek geri çevrildi: binme batik, dolu, uzak · hedef hUzak, hYakin, hAci, hDolu, hMuh (ikinci sayı hedefin uzaklığı, m).</summary>
+        public event Action<string, int> GemiReddi;
+        public event Action<GemiHedefi> GemiHedefiDegisti;
+        public event Action<GemiYangini> GemiYandi;
         public event Action<GemidenInis> GemidenIndi;
         public event Action<GemiIsabeti> GemiVuruldu;
         public event Action<int> GemiCarpti;
@@ -344,7 +347,7 @@ namespace SonCephe.Web.Ag
                 {
                     var p = m["p"]; bool yeni = m["k"].Esit("gmG"); var o = new GemiDurumu { No = i, X = p[0].Sayi(), Z = p[1].Sayi(), Yon = p[2].Sayi(), Hiz = p[3].Sayi(), Donus = p[4].Sayi(), Gaz = p[5].Sayi(), Dumen = p[6].Sayi(), Can = yeni ? 100 : m["c"].Tam(), Hal = m["h"].Tam(), Sig = m["s"].Evet, BatmaSn = m["b"].Sayi(-1) };
                     var g = Gemi(i);
-                    if (g != null) { g.X = o.X; g.Z = o.Z; g.Yon = o.Yon; g.Hiz = o.Hiz; g.Donus = o.Donus; g.Gaz = o.Gaz; g.Dumen = o.Dumen; g.Can = o.Can; g.Hal = o.Hal; if (o.BatmaSn >= 0) g.BatmaSn = o.BatmaSn; if (yeni) for (int t = 0; t < 2; t++) { g.KuleYon[t] = 0; g.KuleEgim[t] = 4 * Math.PI / 180; g.KuleMermi[t] = 60; } }
+                    if (g != null) { g.X = o.X; g.Z = o.Z; g.Yon = o.Yon; g.Hiz = o.Hiz; g.Donus = o.Donus; g.Gaz = o.Gaz; g.Dumen = o.Dumen; g.Can = o.Can; g.Hal = o.Hal; if (o.BatmaSn >= 0) g.BatmaSn = o.BatmaSn; if (yeni) { g.Isabet = 0; g.Yanan = Array.Empty<double[]>(); } if (yeni) for (int t = 0; t < 2; t++) { g.KuleYon[t] = 0; g.KuleEgim[t] = 4 * Math.PI / 180; g.KuleMermi[t] = 60; } }
                     if (yeni) GemiYenilendi?.Invoke(o); else GemiDegisti?.Invoke(o);
                     return;
                 }
@@ -375,10 +378,12 @@ namespace SonCephe.Web.Ag
                     return;
                 }
                 case "gmP": GemiMermisiPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
-                case "gmB": { var g = Gemi(i); if (g != null) { g.Hal = 1; g.BatmaSn = 0; } GemiBatiyor?.Invoke(i); return; }
-                case "gmR": GemiReddi?.Invoke(m["n"].Metin()); return;
+                case "gmB": { var g = Gemi(i); if (g != null) { g.Hal = 1; g.BatmaSn = 0; } GemiBatiyor?.Invoke(i, m["b"].Tam(-1)); return; }
+                case "gmR": GemiReddi?.Invoke(m["n"].Metin(), m["m"].Tam()); return;
+                case "gmH": { int d = m["d"].Tam(); GemiHedefiDegisti?.Invoke(new GemiHedefi { No = i, Durum = d, X = m["x"].Sayi(), Z = m["z"].Sayi(), Sn = m["sn"].Sayi(), Veren = m["b"].Tam(-1), Kalan = d > 0 ? m["n"].Tam() : 0, Neden = d > 0 ? null : m["n"].Metin() }); return; }
+                case "gmY": { var o = new GemiYangini { No = i, Isabet = m["n"].Tam(), Can = m["c"].Tam(), Yanan = MacGemisi.YananCoz(m["Y"]) }; var g = Gemi(i); if (g != null) { g.Isabet = o.Isabet; g.Yanan = o.Yanan; g.Can = o.Can; } GemiYandi?.Invoke(o); return; }
                 case "gmI": GemidenIndi?.Invoke(new GemidenInis { No = i, Konum = MacCevir.Yer(m), Neden = m["n"].Metin() }); return;
-                case "gmV": { var g = Gemi(i); if (g != null) g.Can = m["c"].Tam(); GemiVuruldu?.Invoke(new GemiIsabeti { No = i, Hasar = m["n"].Tam(), Can = m["c"].Tam() }); return; }
+                case "gmV": { var g = Gemi(i); if (g != null) g.Can = m["c"].Tam(); GemiVuruldu?.Invoke(new GemiIsabeti { No = i, Isabet = m["n"].Tam(), EnCok = m["e"].Tam(6), Can = m["c"].Tam() }); return; }
                 case "gmC": GemiCarpti?.Invoke(i); return;
                 case "rkt":
                 {

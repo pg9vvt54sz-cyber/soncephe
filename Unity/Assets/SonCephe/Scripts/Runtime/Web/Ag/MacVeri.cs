@@ -328,9 +328,14 @@ namespace SonCephe.Web.Ag
         /// <summary>İki kulenin yönü, yükselişi ve mermisi.</summary>
         public double[] KuleYon = new double[2], KuleEgim = new double[2];
         public int[] KuleMermi = new int[2];
+        /// <summary>Aldığı isabet; altıncıda kullanılmaz olur.</summary>
+        public int Isabet;
+        /// <summary>Yanan yerler, gemi ekseninde [x, y, z, boy]; en çok 6.</summary>
+        public double[][] Yanan = Array.Empty<double[]>();
+        internal static double[][] YananCoz(JsonDeger y) { var o = new double[y.Adet][]; for (int i = 0; i < o.Length; i++) { var q = y[i]; o[i] = new[] { q[0].Sayi(), q[1].Sayi(), q[2].Sayi(), q[3].Sayi() }; } return o; }
         internal static MacGemisi Coz(JsonDeger h, int no)
         {
-            var g = new MacGemisi { No = no, X = h[0].Sayi(), Z = h[1].Sayi(), Yon = h[2].Sayi(), Hiz = h[3].Sayi(), Donus = h[4].Sayi(), Gaz = h[5].Sayi(), Dumen = h[6].Sayi(), Can = h[7].Tam(), Hal = h[8].Tam(), BatmaSn = h[9].Sayi(), Koltuk = h[10].Tamlar() };
+            var g = new MacGemisi { No = no, X = h[0].Sayi(), Z = h[1].Sayi(), Yon = h[2].Sayi(), Hiz = h[3].Sayi(), Donus = h[4].Sayi(), Gaz = h[5].Sayi(), Dumen = h[6].Sayi(), Can = h[7].Tam(), Hal = h[8].Tam(), BatmaSn = h[9].Sayi(), Koltuk = h[10].Tamlar(), Isabet = h[12].Tam(), Yanan = YananCoz(h[13]) };
             for (int t = 0; t < 2; t++) { var k = h[11][t]; g.KuleYon[t] = k[0].Sayi(); g.KuleEgim[t] = k[1].Sayi(); g.KuleMermi[t] = k[2].Tam(); }
             return g;
         }

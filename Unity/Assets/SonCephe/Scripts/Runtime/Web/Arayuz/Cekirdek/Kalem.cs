@@ -90,6 +90,8 @@ namespace SonCephe.Web.Arayuz
         {
             float e1 = x - ax, e2 = y - ay, l = (float)Math.Sqrt(e1 * e1 + e2 * e2) + 1e-6f, n1 = e2 / l * yon, n2 = -e1 / l * yon; e1 = dx - x; e2 = dy - y; l = (float)Math.Sqrt(e1 * e1 + e2 * e2) + 1e-6f; float m1 = e2 / l * yon, m2 = -e1 / l * yon, bx = n1 + m1, by = n2 + m2, bl = (float)Math.Sqrt(bx * bx + by * by); if (bl < .1f) { nx = n1; ny = n2; return; } bx /= bl; by /= bl; float c = bx * n1 + by * n2; c = Math.Max(.35f, c); nx = bx / c; ny = by / c;
         }
+        /// <summary>Kenarı yumuşatılmayan üçgen: saydam dilimler birleşim yerinde iki kez boyanmaz.</summary>
+        public void Ucgen(float x0, float y0, float x1, float y1, float x2, float y2, Renk c) { D(ref x0, ref y0); D(ref x1, ref y1); D(ref x2, ref y2); int a = N(x0, y0, c); N(x1, y1, c); N(x2, y2, c); A.U(a, a + 1, a + 2); }
         /// <summary>Kapalı ya da açık yol çizgisi; birleşimler yuvarlaktır.</summary>
         public void Yol(float[] p, float en, Renk c, bool kapali = true)
         {

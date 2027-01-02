@@ -39,7 +39,7 @@ namespace SonCephe.Web.Arayuz
         }
         internal void Isaretle(float X, float Y)
         {
-            var d = Dunya(X, Y); if (Mathf.Abs(d.x) > yarX || Mathf.Abs(d.y) > yarZ) return; var m = H.Isaretim; if (m.HasValue) { float ex = W / 2 + (-m.Value.x - cx) * OlX - X, ey = W / 2 + (m.Value.z - cz) * OlZ - 10 - Y; if (ex * ex + ey * ey < 484) { H.IsaretKoy(null); Kirli(); return; } }
+            var d = Dunya(X, Y); if (Mathf.Abs(d.x) > yarX || Mathf.Abs(d.y) > yarZ) return; var gh = D.gemi.var ? D.gemi.haritaHedef : null; if (gh != null && gh(new Vector3(-d.x, 0, d.y))) { H.IsaretKoy(new Vector3(-Mathf.Round(d.x), 0, Mathf.Round(d.y))); Kirli(); return; } /* gemide: toplar oraya döner ve atar */ var m = H.Isaretim; if (m.HasValue) { float ex = W / 2 + (-m.Value.x - cx) * OlX - X, ey = W / 2 + (m.Value.z - cz) * OlZ - 10 - Y; if (ex * ex + ey * ey < 484) { H.IsaretKoy(null); Kirli(); return; } }
             if (!isr) { H.Y.Uyari("İşaret koyma kapalı: alttaki işaret butonuyla aç"); return; } H.IsaretKoy(new Vector3(-Mathf.Round(d.x), 0, Mathf.Round(d.y))); Kirli();
         }
         // takım arkadaşının işareti: her basışta sıradaki arkadaşınki benim olur

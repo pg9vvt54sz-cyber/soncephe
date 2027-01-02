@@ -55,7 +55,12 @@ namespace SonCephe.Web.Ag
     public struct GemiAtisi { public int No, Kule, Atan, Mermi; public double Yon, Egim; public string[] Kimlik; public double[][] Yol; }
     public struct GemidenInis { public int No; public Vector3 Konum; /// <summary>bat: gemi battı, dustu: düştü, boş: kendi indi.</summary>
         public string Neden; }
-    public struct GemiIsabeti { public int No, Hasar, Can; }
+    /// <summary>Vurduğun gemi: aldığı isabet, kullanılmaz olduğu sayı ve kalan gövde (%).</summary>
+    public struct GemiIsabeti { public int No, Isabet, EnCok, Can; }
+    /// <summary>Geminin yanan yerleri (gmY): gemi ekseninde [x, y, z, boy].</summary>
+    public struct GemiYangini { public int No, Isabet, Can; public double[][] Yanan; }
+    /// <summary>Haritadan verilen hedef (gmH, yalnız mürettebata). Durum 1: kule dönüyor ya da doluyor, Sn atışa kalan · 2: atıldı, Sn varışa kalan, Kalan ikiz atış · 0: bitti, Neden bitti, iptal, aci, muh ya da sure.</summary>
+    public struct GemiHedefi { public int No, Durum, Kalan, Veren; public double X, Z, Sn; public string Neden; }
     public struct RoketDurumu { public int No, Kullanan, Mermi, Dolu; }
     public struct RoketNisani { public int No; public double Yon, Egim; }
     public struct RoketAtisi { public int No, Kullanan, Mermi; public string Kimlik; public double[] Yol; }

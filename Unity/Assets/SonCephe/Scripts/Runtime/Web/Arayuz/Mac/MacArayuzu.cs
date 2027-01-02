@@ -85,11 +85,17 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Mini harita ve büyük harita: kuşbakışı doku, boyutlar, yer adları, bölge dairelerinin kara denetimi.</summary>
         public void HaritaKoy(HaritaDunyasi d)
         {
-            var y = d.Bolgeler; var ob = d.Veri.L("OBUS"); var a = new HaritaBilgisi.Ad[y.Length + ob.Count]; for (int i = 0; i < y.Length; i++) a[i] = new HaritaBilgisi.Ad { ad = y[i].ad, x = -y[i].nokta.x, z = y[i].nokta.z };
-            for (int i = 0; i < ob.Count; i++) { var q = HaritaPaketi.Dizi(ob[i]); a[y.Length + i] = new HaritaBilgisi.Ad { ad = "TOPÇU MEVZİSİ", x = (float)q[0], z = (float)q[1], uzak = true }; } // buyuk.js ETIKET
-            Hud.HD.harita = new HaritaBilgisi { resim = d.MiniHarita, dunya = d.Bilgi.Dunya, yariZ = d.Bilgi.YariZ, zemin = HaritaBilgisi.Zemin(d.Bilgi.Anahtar), adlar = a }; EvlerOku(d.Bilgi.Anahtar, Hud.HD.harita); if (d.Bilgi.Buyuk && d.Carpisma.Arazi != null) Hud.Kara = d.Carpisma.Arazi.Karada;
+            var y = d.Bolgeler; var ob = ObusAdlari(d.Veri); var a = new HaritaBilgisi.Ad[y.Length + ob.Count]; for (int i = 0; i < y.Length; i++) a[i] = new HaritaBilgisi.Ad { ad = y[i].ad, x = -y[i].nokta.x, z = y[i].nokta.z };
+            for (int i = 0; i < ob.Count; i++) { var q = ob[i]; a[y.Length + i] = new HaritaBilgisi.Ad { ad = "TOPÇU MEVZİSİ", x = (float)q[0], z = (float)q[1], uzak = true }; } // buyuk.js ETIKET
+            Hud.HD.harita = new HaritaBilgisi { resim = d.MiniHarita, dunya = d.Bilgi.Dunya, yariZ = d.Bilgi.YariZ, zemin = HaritaBilgisi.Zemin(d.Bilgi.Anahtar), adlar = a, yapilar = d.Bilgi.Anahtar == "canakkale" ? HaritaYapilari.Oku(d.Veri) : Array.Empty<HaritaYapilari.Yapi>() }; EvlerOku(d.Bilgi.Anahtar, Hud.HD.harita); if (d.Bilgi.Buyuk && d.Carpisma.Arazi != null) Hud.Kara = d.Carpisma.Arazi.Karada;
         }
 
+        /// <summary>Adı yazılacak topçu mevzileri: ortadaki kalenin 110 m yakınındakiler yazılmaz, kalenin adını kapatır (buyuk.js ETIKET).</summary>
+        public static System.Collections.Generic.List<double[]> ObusAdlari(HaritaPaketi v)
+        {
+            var L = new System.Collections.Generic.List<double[]>(); var kale = SonCephe.Map.SCJson.Get(v.Bilgi, "KALE15"); var k = kale == null ? null : SonCephe.Map.SCJson.O(kale); float kx = 0, kz = 0; if (k != null) { kx = SonCephe.Map.SCJson.F(SonCephe.Map.SCJson.Get(k, "x")); kz = SonCephe.Map.SCJson.F(SonCephe.Map.SCJson.Get(k, "z")); }
+            foreach (var o in v.L("OBUS")) { var q = HaritaPaketi.Dizi(o); if (k == null || Math.Sqrt((q[0] - kx) * (q[0] - kx) + (q[1] - kz) * (q[1] - kz)) > 110) L.Add(q); } return L;
+        }
         static async void EvlerOku(string ad, HaritaBilgisi h)
         {
             if (ad != "ada") return; string adres = "Veri/harita_" + ad + "_ev"; try { var t = await Icerik.Al<TextAsset>(adres); if (t == null) return; var L = SonCephe.Map.SCJson.L(SonCephe.Map.SCJson.Get(SonCephe.Map.SCJson.O(SonCephe.Map.SCJson.Parse(t.text)), "kutu")); Icerik.Birak<TextAsset>(adres); var e = new float[L.Count]; for (int i = 0; i < e.Length; i++) e[i] = SonCephe.Map.SCJson.F(L[i]); h.evler = e; } catch (System.Exception x) { Debug.LogException(x); }

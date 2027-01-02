@@ -16,7 +16,7 @@ namespace SonCephe.Web.Arayuz
         const string Dost = "#62e57a", Rakip = "#ff6a55", Bos = "#ffd24a", Kalkan = "#7cc8ff"; const int Destek = 8; public override int Kat => -9;
         /// <summary>Kalenin ortası; haritadaki "kale" noktasından okunur, yoksa harita bilgisinden.</summary>
         public Vector3? Yer; KaleBilgisi k => H.M != null ? H.M.Kale : null; float acT, bitT = -1, gost = -99, bek = -9, istek = -9, uyT = -9, sozBit = -9, seritT = -9, seritBas, ucT, yt, desT = -99, halkaG; string soz = ""; bool sozUy; int uyKat; float uyYon; bool uyBek; KaleAlinma halka = new KaleAlinma { Takim = -1 }; KaleIstegi[] istekler = new KaleIstegi[0]; KaleDaveti? davet; float davetT; KaleCagrisi? cagri; string imza = "", altImza = "";
-        struct Duyuru { public string bas, alt, renk; public float sn; } readonly List<Duyuru> kuyruk = new List<Duyuru>(); Duyuru? acik; Dugum kap, yazi, sayi, yay, yuzde, sozD, davSn, revCubuk, revYol; float sonYay = -1; int eskiSahip = -1; bool eskiBiz;
+        struct Duyuru { public string bas, alt, renk; public float sn; } readonly List<Duyuru> kuyruk = new List<Duyuru>(); Duyuru? acik; Dugum kap, yazi, sayi, yay, yuzde, sozD, davSn, revCubuk, revYol; float sonYay = -1; int eskiSahip = -1; bool eskiBiz, basD;
         // revir
         public sealed class Yatan { public RevirKaydi r; public float t; } readonly Dictionary<int, Yatan> yatan = new Dictionary<int, Yatan>(); public int Hak = 1; public bool Kapali; float revirT = -1; readonly Dictionary<int, string> rol = new Dictionary<int, string>();
         static readonly Dictionary<string, string> RolAd = new Dictionary<string, string> { { "komutan", "Komutan" }, { "cavus", "Çavuş" }, { "asker", "Asker" }, { "tankci", "Tankçı" } };
@@ -39,7 +39,7 @@ namespace SonCephe.Web.Arayuz
         }
         void Savas(SavasBilgisi s)
         {
-            if (s.Kale != null) { Sureler(s.Kale); eskiSahip = s.Kale.Sahip; eskiBiz = Biz(s.Kale); } if (s.Roller.Count > 0) { rol.Clear(); foreach (var r in s.Roller) rol[r.Key] = r.Value; if (rol.TryGetValue(H.M.Ben, out var b) && RolAd.ContainsKey(b)) H.Mesaj("Rolün: " + RolAd[b], 3.5f); } if (s.DogmaHakki > 0) Hak = s.DogmaHakki; foreach (var r in s.Revir) Yatti(r); Yenile();
+            if (s.Kale != null) { if (!basD && s.Kale.Durum == KaleDurumu.Acik && !(H.M.SavasSn > 90)) Duyur("Ortadaki kaleyi ele geçir!", "Kalede 15 saniye rakipsiz kalan takım alır", Bos, 6); basD = true; Sureler(s.Kale); eskiSahip = s.Kale.Sahip; eskiBiz = Biz(s.Kale); } if (s.Roller.Count > 0) { rol.Clear(); foreach (var r in s.Roller) rol[r.Key] = r.Value; if (rol.TryGetValue(H.M.Ben, out var b) && RolAd.ContainsKey(b)) H.Mesaj("Rolün: " + RolAd[b], 3.5f); } if (s.DogmaHakki > 0) Hak = s.DogmaHakki; foreach (var r in s.Revir) Yatti(r); Yenile();
         }
         void Sureler(KaleBilgisi b) { if (b.Durum == KaleDurumu.Kilitli) acT = H.Zaman + b.AcilisSn; bitT = b.SonSn >= 0 ? H.Zaman + b.SonSn : -1; }
 
@@ -134,7 +134,7 @@ namespace SonCephe.Web.Arayuz
         {
             if (!Yer.HasValue) return; var L = D.haritaNoktalari; for (int i = L.Count - 1; i >= 0; i--) if (L[i].tur == "kale" || L[i].tur == "kalkan" || L[i].tur == "ortak") L.RemoveAt(i); if (b.Durum == KaleDurumu.Kilitli) L.Add(new HaritaNoktasi { tur = "kalkan", konum = Yer.Value, yon = 62 });
             if (Biz(b) && Taraf(b) > 1) foreach (var q in H.M.Kisiler) if (q != null && q.Sag && q.Takim != H.M.Baslangic.Takim && Tarafta(b, q.Takim) && H.KisiYeri(q.No, out var y, out _)) L.Add(new HaritaNoktasi { tur = "ortak", konum = y });
-            L.Add(new HaritaNoktasi { tur = "kale", konum = Yer.Value, sonuk = b.Durum == KaleDurumu.Acik, benim = Biz(b), yon = b.Durum == KaleDurumu.Kilitli ? 1 : 0, yazi = b.Durum == KaleDurumu.Kilitli ? "" : b.Durum == KaleDurumu.Acik ? "Sahipsiz" : b.SahipAd });
+            L.Add(new HaritaNoktasi { tur = "kale", konum = Yer.Value, sonuk = b.Durum == KaleDurumu.Acik, benim = Biz(b), yon = b.Durum == KaleDurumu.Kilitli ? 1 : 0, yazi = b.Durum == KaleDurumu.Kilitli ? "" : b.Durum == KaleDurumu.Acik ? "KALE · sahipsiz" : "KALE · " + b.SahipAd });
         }
     }
 }
