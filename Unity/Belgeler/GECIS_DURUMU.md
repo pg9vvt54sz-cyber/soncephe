@@ -289,7 +289,11 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Kalan: bazı RP görev yazıları hâlâ kaldırılan Karayel'i anıyor (`sunucu/rp_veri.js`).
 
 ## Mağaza sonucu, RP seviye alma ve UC talebi pencereleri (web 154.0-1 ve uygulama, 2.1.2027)
-- Dört pencere kullanıcının dört görselindeki tasarımla yenilendi. Web: `pencere153.js` (ortak düzen), `sans.js`, `rpui.js`, `uc.js`, `stil152s.css` (`.pn`). Uygulama: `Arayuz/Uc/Pencere.cs` (ortak düzen), `SansEkrani.Sonuc`, `UcEkrani.Kart`, `Rp/RpSeviyeEkrani`. Çerçeve ve süsler tek resimdir (`pn_*`), yazı, eşya ve düğmeler canlıdır. Kesilmiş resmi olan dokuz eşya tasarımdaki gibi, ötekiler nadirlik renginde kartta küçük resmiyle durur.
+- Dört pencere kullanıcının dört görselindeki tasarımla yenilendi. Web: `pencere153.js` (ortak düzen), `sans.js`, `rpui.js`, `uc.js`, `stil152s.css` (`.mzW`; 154.0-1'de `.pn` idi). Uygulama: `Arayuz/Uc/Pencere.cs` (ortak düzen), `SansEkrani.Sonuc`, `UcEkrani.Kart`, `Rp/RpSeviyeEkrani`. Çerçeve ve süsler tek resimdir (`pn_*`), yazı, eşya ve düğmeler canlıdır. Kesilmiş resmi olan dokuz eşya tasarımdaki gibi, ötekiler nadirlik renginde kartta küçük resmiyle durur.
 - 10'lu açılış kalktı, 5'li geldi: 250 UC (birim fiyat aynı). Sunucu 10'luyu yalnız önceki uygulama sürümleri için kabul eder.
 - Sınama: uygulamada `magaza` 28, `rp` 22, `uc` 8 (üç ekran boyu); C# editor 28/28, ios 21/21, android 21/21. Web'de mağaza 15, UC 5, araba 14, RP 9; sunucu sınamaları temiz. Telefonda denenmedi; yeni IPA ve APK derlenmedi.
-- `unity-migration` dalı 2.1.2027'de güncellendi: uygulama, web (154.0-1) ve sunucunun son hâli aynı daldadır.
+- `unity-migration` dalı 2.1.2027'de güncellendi: uygulama, web (155.0-1) ve sunucunun son hâli aynı daldadır.
+
+## Maç geçmişi geri tuşu ve boş ayarlar (web 155.0-1, 2.1.2027)
+- Neden: 154.0-1'deki pencerelerin sınıf adı `pn`, panoların eski `pn` sınıfıyla aynıydı; pencere stili maç geçmişi, ayarlar, klan, sıralama, envanter gibi ekranları kaplıyordu. Pencere sınıfı `mzW` oldu; `cerceve.cjs` aynı hatayı arar.
+- Sınama (web): 17 ekran üç ekran boyunda eski stille öğe öğe karşılaştırıldı, fark 0; mağaza 15, UC 5, RP 9, çerçeve 155. Uygulamada bu hata yoktu: maç geçmişinde geri tuşu ve ayarların bütün sekmeleri yerinde (`profil` 22, `ayar` 18).
