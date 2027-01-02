@@ -17,7 +17,7 @@ def icKale(k):
     k.kutu((0, 5.05, d / 2 + .06), (w + .2, .26, .24), 'blok', .96, None, .04, 0); k.kutu((-w / 2 - .06, 5.05, 0), (.24, .26, d), 'blok', .96, None, .04, 2); k.kutu((-3, 5.05, -d / 2 - .06), (w - 6, .26, .24), 'blok', .96, None, .04, 0)
     # katlar: ahşap ara kat (batı merdiveni), taş teras (doğu merdiveni); ortada taş ayaklar
     KR = Polygon(puruzlu([(6.4, -9), (5.6, -6.6), (7.2, -4.4), (9.2, -3.4), (11, -3.2), (11, -9), (6.4, -9)], .25, .5, 4)).buffer(0)
-    P = box(-w / 2 + .9, -d / 2 + .9, w / 2 - .9, d / 2 - .9); K1 = P.difference(box(-9.85, -1.3, -8.0, 5.7)).difference(KR); K2 = P.difference(box(8.0, -1.3, 9.85, 5.7)).difference(KR.buffer(.5))
+    P = box(-w / 2 + .9, -d / 2 + .9, w / 2 - .9, d / 2 - .9); K1 = P.difference(box(-9.85, -1.3, -8.0, 5.7)).difference(KR); K2 = P.difference(box(8.0, -1.3, 9.85, 5.7)).difference(KR.buffer(.5)); K1, K2 = (max(q.geoms, key=lambda g: g.area) if hasattr(q, 'geoms') else q for q in (K1, K2))
     k.levha(K1, (0, h1 - .05, 0), (1, 0, 0), (0, 0, 1), .1, 'tahta', 'tahta', 'kalas', (.86, .78, .7), 1.5, n_ters=True); k.levha(K2, (0, h2 - .17, 0), (1, 0, 0), (0, 0, 1), .34, 'doseme', 'kalas', 'moloz', .95, 1.5, n_ters=True)
     for a, b, c, e in izgaraB(K1, .5): kat(k, a, b, c, e, h1); kutuB(k, a, b, h1 - .2, h1 - .05, c, e, 'tahta')
     for a, b, c, e in izgaraB(K2, .5): kat(k, a, b, c, e, h2); kutuB(k, a, b, h2 - .34, h2 - .05, c, e)
@@ -85,7 +85,7 @@ def disKapi(k):
     for s in (-1, 1):
         y = -.4; i = 0
         while y < 5.6: b = .48; g = 2.0 if i % 2 else 2.14; k.kutu((s * 4.3, y + b / 2, 0), (g, b - .02, g), 'blok', k.tonla(.1), None, .05, 0, .01); y += b; i += 1
-        k.kutu((s * 4.3, 5.95, 0), (2.5, .3, 2.5), 'blok', 1.02, None, .06, 0); loft(k, [[(s * 4.3 + a * e, y0, b * e) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y0, e in ((6.1, 1.05), (6.9, .1))], 'blok', .98, False, False, False); kutuB(k, s * 4.3 - 1.07, s * 4.3 + 1.07, 0, 6.9, -1.07, 1.07)
+        k.kutu((s * 4.3, 5.95, 0), (2.5, .3, 2.5), 'blok', 1.02, None, .06, 0); loft(k, [[(s * 4.3 + a * e, y0, b * e) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for y0, e in ((6.1, 1.05), (6.9, .1))], 'moloz', .98, False, False, False); kutuB(k, s * 4.3 - 1.07, s * 4.3 + 1.07, 0, 6.9, -1.07, 1.07)
         k.levha(box(0, -.6, .75, 4.1), (s * 5.35 if s > 0 else -6.1, 0, 0), (1, 0, 0), (0, 1, 0), 1.3, 'moloz', 'moloz', 'moloz', 1, 1.35); kutuB(k, min(s * 5.3, s * 6), max(s * 5.3, s * 6), 0, 4.2, -.65, .65)
         R = (.58, .47, .38); k.kutu((s * 3.28, 2.1, -2.2), (.14, 3.9, 2.9), 'tahta', R, None, .01, 1); [k.kutu((s * 3.2, yy, -2.2), (.05, .14, 2.8), 'pas', .8, None, .004, 2) for yy in (.6, 2.1, 3.6)] if k.d < 2 else None; kutuB(k, min(s * 3.2, s * 3.38), max(s * 3.2, s * 3.38), 0, 4, -3.6, -.9, 'tahta')
         k.kalas((s * 3.2, 3.3, 1.0), (s * 3.2, 3.3, 1.55), .07); fener(k, (s * 3.2, 2.75, 1.46), 1.2, 0, True, 7)
@@ -116,15 +116,20 @@ def kopruYikik(k, L=40, W=5.2):
     for a, b, c, d in izgaraB(G, .8): kutuB(k, a, b, c, min(d, -.06), -W / 2, W / 2)
     for x in (-L / 2 + .35, L / 2 - .35): [k.kutu((x, .5, s * (W / 2 - .2)), (.7, 1.3, .62), 'blok', 1, None, .06, 0) for s in (-1, 1)]
     k.blokMoloz((-1.2, -8.6, .6), 3.4, 26, bo=(.5, 1.5), yuk=1.6); k.blokMoloz((2.4, -8.6, -1.8), 2.6, 16, bo=(.4, 1.2), yuk=1.0); [k.tas((x, -8.1, z), (1.9, 1.5, 1.6), 'blok') for x, z in ((.4, 3), (-3, -2.4), (3.4, 1.4))]
-def yanikKalaslar(k, w, d, y, tohum, dus=3):
+def yanikKalaslar(k, w, d, y, tohum, dus=3, sag=1.2):
     """kömürleşmiş çatı makasları: bir kısmı ayakta, bir kısmı içeri düşmüş"""
     r = random.Random(tohum); hy = d * .30; k.kalas((-w / 2 + .2, y + hy, 0), (w * r.uniform(-.05, .2), y + hy - .15, 0), .17, .2, renk=KARA)
     for i in range(7):
         x = -w / 2 + .3 + i * (w - .6) / 6
-        if i > 4 and r.random() < .7: continue
+        if x > sag: continue
         for s in (-1, 1):
-            b = r.choice([1, 1, .55, .35]); k.kalas((x, y - .05, s * (d / 2 - .1)), (x, y - .05 + hy * b, s * (d / 2 - .1) * (1 - b)), .12, .15, renk=KARA)
+            b = r.choice([1, 1, 1, .5]) if s > 0 else r.choice([1, .6]); k.kalas((x, y - .05, s * (d / 2 - .1)), (x, y - .05 + hy * b, s * (d / 2 - .1) * (1 - b)), .12, .15, renk=KARA)
     for i in range(dus): x = r.uniform(-w * .3, w * .3); z = r.uniform(-1.6, 1.6); a = r.random() * 6.3; l = r.uniform(1.6, 2.6); k.kalas((x - cos(a) * l, .16, z - sin(a) * l), (x + cos(a) * l * .8, r.uniform(.8, 2.0), z + sin(a) * l * .8), .15, .18, renk=KARA)
+def is_(k, w, d, L, t=0):
+    """pencere ve kapı üstlerinde is lekeleri: [yüz, x, y, en, boy]"""
+    if k.d == 2: return
+    for i, (yz, x, y, e, b) in enumerate(L):
+        P = leke(x, y, e, b, 90 + i + t, 22, .35).union(leke(x + .1, y + b * .8, e * .6, b * .7, 50 + i + t, 18, .35)); o, u = {'o': ((-w / 2, 0, d / 2 + .035), (1, 0, 0)), 's': ((w / 2 + .035, 0, d / 2), (0, 0, -1)), 'a': ((w / 2, 0, -d / 2 - .035), (-1, 0, 0)), 'l': ((-w / 2 - .035, 0, -d / 2), (0, 0, 1))}[yz]; k.levha(P, o, u, (0, 1, 0), .012, 'siva', None, 'siva', (.13, .12, .115), 1.3)
 def isliEv(k, *a):
     e = m_koy.SV; m_koy.SV = ISLI
     try: evGovde(k, *a)
@@ -134,13 +139,13 @@ def yanikEv1(k):
     w, d, h1, h2 = 8.4, 7.2, 2.95, 2.75; k.levha(box(-w / 2 - .06, -d / 2 - .06, w / 2 + .06, d / 2 + .06), (0, -.15, 0), (1, 0, 0), (0, 0, 1), .5, 'doseme', None, 'moloz', (.34, .31, .29), 1.5, n_ters=True); kat(k, -w / 2, w / 2, -d / 2, d / 2, .1)
     isliEv(k, w, d, h1, h2, {'o': [(3.5, 4.8, .1, 2.5, 'k')], 'a': [(5.6, 6.7, .1, 2.25)]}, {'o': [(1.0, 2.0, .95, 2.25), (6.3, 7.3, .95, 2.25), (1.0, 2.0, h1 + .7, h1 + 2.1), (3.65, 4.65, h1 + .7, h1 + 2.1)], 's': [(1.0, 1.9, h1 + .7, h1 + 2.1), (4.4, 5.3, .95, 2.2)], 'l': [(1.2, 2.1, h1 + .7, h1 + 2.1), (4.6, 5.5, h1 + .7, h1 + 2.1)]}, {'o': [[(5.6, 5.8), (6.1, 4.2), (7.2, 3.4), (8.5, 3.0), (8.5, 5.8)]], 's': [[(-.1, 2.9), (1.4, 3.6), (2.6, 2.5), (4.2, 3.2), (5.4, 4.6), (6.0, 5.8), (-.1, 5.8)]], 'a': [[(2.2, 5.8), (2.8, 4.4), (4.4, 3.9), (5.2, 5.8)]]}, 61, .75)
     for x, z, yy in ((-w / 2, d / 2, 5.5), (w / 2, d / 2, 2.8), (w / 2, -d / 2, 5.4), (-w / 2, -d / 2, 5.5)): kose(k, x - np.sign(x) * .22, z - np.sign(z) * .22, .1, yy, renk=None)
-    yanikKalaslar(k, w, d, h1 + h2, 3, 5); [k.kalas((x, h1 - .1, -3.1), (x, h1 - .1 if x < -1 else h1 - 1.4, 3.1 if x < -1 else 0), .14, .18, renk=KARA) for x in (-3.4, -2.5, -1.6, .8, 2.4)]
+    is_(k, w, d, [('o', 1.5, 2.7, .7, .55), ('o', 1.5, 5.35, .6, .22), ('o', 4.15, 2.75, .8, .25), ('l', 1.7, 5.3, .6, .25), ('l', 5, 5.3, .6, .25), ('s', 4.85, 2.35, .5, .2), ('a', 6.1, 2.75, .8, .5)], 3); yanikKalaslar(k, w, d, h1 + h2, 3, 5, 0); [k.kalas((x, h1 - .1, -3.1), (x, h1 - .1 if x < -1 else h1 - 1.4, 3.1 if x < -1 else 0), .14, .18, renk=KARA) for x in (-3.4, -2.5, -1.6, .8, 2.4)]
     k.moloz((2.6, .1, 1.4), 2.0, 54, yuk=.8); k.moloz((w / 2 + .9, 0, 1.6), 1.9, 46, yuk=.8); k.moloz((-1.5, .1, -1.2), 1.6, 30, kat='kiremit', bo=(.1, .3), yuk=.3); kutuB(k, 2, 3.8, 0, .6, .8, 2.6); k.G += [[-2, .12, 1], [-1, .12, -2], [1, .12, 0]]
 def yanikEv2(k):
     """tek katlı ev: çatısı yanmış, makasları kömür"""
     w, d = 8, 6.4; k.levha(box(-w / 2 - .06, -d / 2 - .06, w / 2 + .06, d / 2 + .06), (0, -.15, 0), (1, 0, 0), (0, 0, 1), .5, 'doseme', None, 'moloz', (.34, .31, .29), 1.5, n_ters=True); kat(k, -w / 2, w / 2, -d / 2, d / 2, .1)
     isliEv(k, w, d, 2.2, 1.0, {'o': [(3.3, 4.6, .1, 2.45, 'k')], 's': [(2.4, 3.4, .1, 2.2)]}, {'o': [(1.0, 2.0, 1, 2.2), (5.9, 6.9, 1, 2.2)], 'l': [(2.6, 3.6, 1, 2.2)], 'a': [(1.6, 2.6, 1, 2.2), (5.2, 6.2, 1, 2.2)]}, {'a': [[(2.9, 3.3), (3.4, 2.0), (4.3, 1.5), (4.9, 3.3)]], 'l': [[(-.1, 3.3), (-.1, 2.3), (1.1, 2.6), (1.7, 3.3)]]}, 71, .6)
-    yanikKalaslar(k, w, d, 3.2, 8, 3); k.moloz((1.2, .1, -.6), 1.8, 40, kat='kiremit', bo=(.1, .32), yuk=.35); k.moloz((-2, .1, 1.2), 1.4, 26, yuk=.35); k.boru([(2.6, .4, 1.6), (3.3, .4, 1.9)], .3, 'kalas', KARA, 9); k.G += [[-2, .12, 0], [1, .12, 2], [2, .12, -2]]
+    is_(k, w, d, [('o', 1.5, 2.6, .75, .4), ('o', 6.4, 2.6, .75, .4), ('l', 3.1, 2.6, .8, .4), ('a', 2.1, 2.6, .7, .4), ('s', 2.9, 2.7, .8, .35)], 9); yanikKalaslar(k, w, d, 3.2, 8, 3, 1.5); k.moloz((1.2, .1, -.6), 1.8, 40, kat='kiremit', bo=(.1, .32), yuk=.35); k.moloz((-2, .1, 1.2), 1.4, 26, yuk=.35); k.boru([(2.6, .4, 1.6), (3.3, .4, 1.9)], .3, 'kalas', KARA, 9); k.G += [[-2, .12, 0], [1, .12, 2], [2, .12, -2]]
 def evEnkaz(k, th=3):
     """tamamen çökmüş ev: köşe parçaları ayakta, ortada çatı ve duvar yığını"""
     for (a, b, W_, kr) in (((-4, 3.1), (-.6, 3.1), 2.6, [(1.0, 2.7), (1.6, 1.6), (2.4, .9), (3.5, .5), (3.5, 2.7)]), ((-4, -3.1), (-4, 3.3), 2.9, [(1.5, 3), (2.2, 1.9), (3.6, 1.4), (4.4, 2.2), (5, 3)]), ((4, 3.2), (4, -.4), 1.7, [(-.1, 1.8), (.9, .8), (2.4, 1.3), (3.7, .6), (3.7, 1.8)]), ((3.2, -3.1), (-.8, -3.1), 1.5, [(-.1, 1.6), (.8, .9), (2.2, 1.1), (4.1, .4), (4.1, 1.6)])): duvar(k, a, b, 0, W_, [], [kr], .46, tohum=th + int(W_ * 10), dok=.7, renk=(.8, .76, .7))
