@@ -1,10 +1,12 @@
-// Maç girişi: 40 sn'lik bekleme alanı → nakliye uçağı haritayı baştan sona geçer → istediğin yerde atla. Süreler gerçek saate bağlıdır, takımda aynı anda ilerler.
+// Maç girişi: bekleme alanı (40 sn, Çanakkale'de 30) → nakliye uçağı haritayı baştan sona geçer → istediğin yerde atla. Süreler gerçek saate bağlıdır, takımda aynı anda ilerler.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { IMG } from './doku.js';
-import { desenNo, desenYukle, desenUygula, desenBirak } from './ucakui.js';
+import { ASKERI, desenNo, desenYukle, desenUygula, desenBirak } from './ucakui.js';
 export const BEKLE = 40, ALAN = { x: 0, z: 6000, r: 44 };
 const ATLA = 6, HIZ = 58, IRTIFA = 1500; // sunucudaki mac.js ile aynı sayılar
+// (158) orta bölgeden geçen ve iki ucu karada olan yol (Çanakkale, sunucusuz deneme; çevrim içinde aynı hesabı sunucu yapar: sunucu/buyukharita.js karaRota)
+export function karaRota(X, Z, su, [ox, oz]) { let en = null, ep = -1; for (let i = 0; i < 40; i++) { const r = 420 * Math.sqrt(Math.random()), b = Math.random() * 6.283, a = Math.random() * 6.283, px = ox + Math.cos(b) * r, pz = oz + Math.sin(b) * r, sx = Math.sin(a), sz = Math.cos(a), uz = (p, q, E) => Math.abs(q) < 1e-6 ? 1e9 : (E - Math.sign(q) * p) / Math.abs(q), g = Math.min(uz(px, -sx, X - 30), uz(pz, -sz, Z - 30)), L = g + Math.min(uz(px, sx, X - 30), uz(pz, sz, Z - 30)), x0 = px - sx * g, z0 = pz - sz * g; let ilk = -1, son = 0, n = 0; for (let k = 0; k <= L; k += 50) if (!su(x0 + sx * k, z0 + sz * k)) { if (ilk < 0) ilk = k; son = k; n++; } if (ilk < 0) continue; const k0 = Math.max(0, ilk - 100), k1 = Math.min(L, son + 100), u = k1 - k0, p = Math.min(1, n * 50 / u / .8) + Math.min(1, u / 2600); if (p > ep) { ep = p; en = [x0 + sx * k0, z0 + sz * k0, a, u]; } if (p >= 2) break; } return en || rota(X, Z); }
 // uçuş çizgisi [giriş x, giriş z, yön, uzunluk] (çevrim içinde sunucu yollar)
 export function rota(X, Z, R = Math.random) { const rn = (a, b) => a + R() * (b - a); let en = null; const enaz = Math.hypot(X, Z); for (let i = 0; i < 40; i++) { const px = rn(-.45, .45) * X, pz = rn(-.35, .35) * Z, a = rn(0, 6.283), sx = Math.sin(a), sz = Math.cos(a), k = (s, p, E) => Math.abs(s) < 1e-6 ? 1e9 : (E - Math.sign(s) * p) / Math.abs(s), ileri = Math.min(k(sx, px, X), k(sz, pz, Z)), geri = Math.min(k(-sx, px, X), k(-sz, pz, Z)), L = ileri + geri; if (!en || L > en[3]) en = [px - sx * geri, pz - sz * geri, a, L]; if (en[3] >= enaz) break; } return en; }
 const V = THREE.Vector3, v = (x, y, z) => new V(x, y, z), kar = (a, b, t) => { t = Math.min(1, Math.max(0, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -34,13 +36,14 @@ export class Giris {
     // silah masaları
     this.masa = []; const ma = []; ['M416', 'AKM', 'M16', 'AUG', 'Groza', 'M249', 'Uzi', 'UMP', 'R870', 'Kar98', 'M24'].forEach((s, i) => { const x = -13 + i * 2.6, z = -8, q = new THREE.BoxGeometry(2.2, .06, .8); q.translate(X + x, .82, Z + z); ma.push(q); for (const a of [-1, 1]) { const b = new THREE.BoxGeometry(.06, .8, .7); b.translate(X + x + a * 1, .4, Z + z); ma.push(b); } C.pushBox({ x0: X + x - 1.1, x1: X + x + 1.1, z0: Z + z - .4, z1: Z + z + .4, h: .85, mat: 'ahsap' }); this.masa.push([s, X + x, Z + z]); });
     const mM = new THREE.Mesh(mergeGeometries(ma), new THREE.MeshStandardMaterial({ map: doku('ahsap_zemin', 1, 1), color: 0x8d7a5c, roughness: .85 })); mM.castShadow = mM.receiveShadow = true; G.add(mM); C.scene.add(G); }
+  desen(go) { return this.C.askeri?.() ? ASKERI : desenNo(go); }
   basla(hedef, si) { // hedef {x,z,y}: iniş noktası ve uçuş yönü (herkeste aynı)
-    this.irt = 0; /* kişisel uçakta (can55.js) daha alçak */ this.kur(); const C = this.C, p = C.player(); this.hedef = hedef; this.ds = desenNo(hedef); this.uk = hedef.uk || null; desenYukle(this.ds); this.r = hedef.r || C.rota(); this.hiz = C.hiz?.() || HIZ; this.oto = ATLA + this.r[3] / this.hiz; this.g.visible = true; C.worldGroup.visible = false; for (const u of C.units.bots) u.rig.root.visible = false;
+    this.irt = 0; /* kişisel uçakta (can55.js) daha alçak */ this.kur(); const C = this.C, p = C.player(); this.hedef = hedef; this.ds = this.desen(hedef); this.uk = hedef.uk || null; desenYukle(this.ds); this.r = hedef.r || C.rota(); this.hiz = C.hiz?.() || HIZ; this.oto = ATLA + this.r[3] / this.hiz; this.g.visible = true; C.worldGroup.visible = false; for (const u of C.units.bots) u.rig.root.visible = false;
     this.faz = 'bekle'; this.t0 = performance.now(); this.sn = -1; p.state = 'ground'; p.pos.set(ALAN.x - 4.5 + si * 3, 0, ALAN.z + 6); p.yaw = 0; p.pitch = -0.04;
     this.deneme = []; const n0 = C.loot.length; for (const [s, x, z] of this.masa) if (C.ASSETS[s]) C.spawnLoot('w_' + s, x, z, .82); for (const l of C.loot.slice(n0)) { l.deneme = 1; l.m.userData.halka && (l.m.userData.halka.visible = false); } }
   // süren maça dönüş: uçak bölümü bittiyse doğrudan şehre
   atlaGec() { this.bitirBekle(); this.C.el('geri').classList.remove('on'); this.C.el('karart').style.opacity = 0; this.faz = 'savas'; }
-  // (145) uçaksız harita (Çanakkale): bekleme alanı ve uçak kurulmaz, oyuncu doğrudan haritadaki yerindedir
+  // (145) süren maça yerden katılma (Çanakkale): bekleme alanı ve uçak kurulmaz, oyuncu doğrudan haritadaki yerindedir
   yerde() { const C = this.C; this.r = null; this.uk = null; this.hedef = null; this.iste = false; this.tut = false; this.faz = 'savas'; this.t0 = performance.now(); if (this.g) this.g.visible = false; C.worldGroup.visible = true; C.el('geri').classList.remove('on', 'uc'); C.el('karart').style.opacity = 0; C.birak(); }
   // maça ait eşyalar beklerken görünmez/alınmaz: updateLoot yalnız deneme eşyalarına bakar
   bitirBekle() { const C = this.C; for (let i = C.loot.length - 1; i >= 0; i--) if (C.loot[i].deneme) { C.lootSil(C.loot[i]); C.loot.splice(i, 1); } this.g.visible = false; C.worldGroup.visible = true; for (const u of C.units.bots) u.rig.root.visible = true; C.birak(); }
@@ -63,7 +66,7 @@ export class Giris {
     cam.position.copy(o1).lerp(o2, k); cam.up.set(0, 1, 0); cam.lookAt(P.clone().addScaledVector(b, L * 1.2 * k)); if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); } return true; }
   // lobiden izleyen: arkadaşı henüz atlamadıysa uçağı çevreden görür; atlayınca oyuncu kamerasına geçilir
   seyirUcak(cam, B, t0, u, kok) { const t = (performance.now() - t0) / 1000 - B.bek; if (!B.go?.r || u?.durum !== 1 || t < 0) { if (this.uc && this.faz === 'savas') this.bitir(); return false; }
-    if (!this.uc) { this.r = B.go.r; this.ds = desenNo(B.go); this.uk = B.go.uk || null; this.hiz = this.C.hiz?.() || HIZ; this.oto = ATLA + this.r[3] / this.hiz; this.ucakKur(); }
+    if (!this.uc) { this.r = B.go.r; this.ds = this.desen(B.go); this.uk = B.go.uk || null; this.hiz = this.C.hiz?.() || HIZ; this.oto = ATLA + this.r[3] / this.hiz; this.ucakKur(); }
     const P = this.konum(Math.min(t, this.oto), this.uc.position), y = this.yon, L = this.uc.userData.size.z; this.uc.rotation.set(0, this.r[2], Math.sin(t * .5) * .018); this.sesU?.set(P, .75, 1); if (kok) kok.visible = false;
     cam.position.copy(P).addScaledVector(y, -L * 1.4); cam.position.y += L * .5; cam.up.set(0, 1, 0); cam.lookAt(P.clone().addScaledVector(y, L * 1.2)); if (cam.fov !== 62) { cam.fov = 62; cam.updateProjectionMatrix(); } return true; }
   bitir() { const C = this.C; this.kamHazir = false; if (this.uc) { C.scene.remove(this.uc); if (this.uc.userData.desen != null) this.uc.traverse(o => o.isMesh && o.material.dispose()); desenBirak(); } this.uc = null; this.sesU?.stop(); this.sesU = null; this.faz = 'savas'; }
