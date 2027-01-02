@@ -49,7 +49,7 @@ class Gemiler {
   konum(g) { return [y2(g.x), y2(g.z), y3(aci(g.yaw)), y2(g.v), y3(g.w), y2(g.g), y2(g.d)]; }
   yay(g) { this.M.yayin3({ k: 'gmS', i: g.i, p: this.konum(g), c: Math.ceil(g.can / AY.can * 100), h: g.hal, s: g.sig, b: g.hal ? y1(this.M.t - g.bt) : undefined }, g.x, g.z, 3200); }
   koltuk(g) { this.M.herkes({ k: 'gmK', i: g.i, K: g.kol.map(u => u ? u.i : -1) }); }
-  muh(g, t, u) { const k = g.K[t]; for (const q of u ? [u] : g.kol) if (q && !q.bot) this.M.yolla(q, { k: 'gmM', i: g.i, t, n: k.n, d: y2(Math.max(0, k.hz - this.M.t)) }); }
+  muh(g, t, u) { const k = g.K[t]; for (const q of u ? [u] : g.kol) if (q && !q.bot) this.M.yolla(q, { k: 'gmM', i: g.i, ku: t, n: k.n, d: y2(Math.max(0, k.hz - this.M.t)) }); }
 
   // ---- binme, koltuk, inme
   bin(u, i, s) { const M = this.M, g = Number.isInteger(i) ? this.L[i] : null, yok = n => { if (!u.bot) M.yolla(u, { k: 'gmR', n }); return false; }; if (!g || u.gm) return false; if (g.hal) return yok('batik'); if (!u.al || u.dn || u.durum !== 3 || u.vh >= 0 || u.obs || u.hvn || u.rkt || u.kaldiran || M.faz !== 'savas' || u.y > 9 || this.uzak(g, u.x, u.z) > AY.bin) return yok('uzak'); if (g.kol.some(q => q && !M.dost(q, u))) return yok('dolu');
@@ -70,7 +70,7 @@ class Gemiler {
   at(u, a, e, now) { const M = this.M, q = u.gm; if (!q || M.faz !== 'savas' || M.bitti || !u.al || u.dn) return false; const g = q.g, t = q.k - 1, k = this.nisan(u, a, e, now); if (!k) return false; if (k.n <= 0 || M.t < k.hz) { this.muh(g, t, u); return false; }
     const T = KULE[t], A = []; k.hz = M.t + AY.dol; for (const s of [1, -1]) { if (k.n <= 0) break; k.n--; const w = g.yaw + T.w + k.a + rnd(-AY.sap, AY.sap), el = k.e + rnd(-AY.sap, AY.sap) * .7, ce = Math.cos(el), dx = Math.sin(w) * ce, dy = Math.sin(el), dz = Math.cos(w) * ce, w0 = g.yaw + T.w + k.a, s0 = Math.sin(w0), c0 = Math.cos(w0), [kx, kz] = this.yerel(g, 0, T.z), x = kx + s0 * NAM.z + c0 * NAM.a * s + dx * NAM.L, z = kz + c0 * NAM.z - s0 * NAM.a * s + dz * NAM.L;
       const f = this.top.firlat({ i: g.i, by: u, t: s > 0 ? 0 : -.22, T: 30, g: AY.g, x0: x, y0: T.y + NAM.y + dy * NAM.L, z0: z, vx: dx * AY.v + Math.sin(g.yaw) * g.v, vy: dy * AY.v, vz: dz * AY.v + Math.cos(g.yaw) * g.v }); A.push([f.id, y2(f.x0), y2(f.y0), y2(f.z0), y2(f.vx), y2(f.vy), y2(f.vz)]); }
-    u.atT = M.t; M.herkes({ k: 'gmA', i: g.i, t, b: u.i, a: y3(k.a), e: y3(k.e), A, n: k.n }); this.muh(g, t); return true; }
+    u.atT = M.t; M.herkes({ k: 'gmA', i: g.i, ku: t, b: u.i, a: y3(k.a), e: y3(k.e), A, n: k.n }); this.muh(g, t); return true; }
 
   // ---- hasar
   // patlama noktası gövdeye yakınsa gemi yaralanır. Ateşkeste, korunan oyuncudan ve kendi arkadaşından hasar almaz
@@ -95,7 +95,7 @@ class Gemiler {
       const yuva = Math.hypot(g.x - g.x0, g.z - g.z0) < 50 && Math.abs(g.v) < .5; if (yuva && tik % 12 === 0) { if (t - g.vurT > 20 && g.can < AY.can) g.can = Math.min(AY.can, g.can + AY.tamir); if (t - g.dolT > 5) { g.dolT = t; g.K.forEach((k, i) => { if (k.n < AY.mermi) { k.n = Math.min(AY.mermi, k.n + 2); this.muh(g, i); } }); } } // bağlama yerinde cephane alır, onarılır
       if (!dolu && !yuva && t - g.bosT > AY.bos && tik % 12 === 0 && this.yerBos(g) && !M.gercek.some(u => u.al && Math.hypot(u.x - g.x, u.z - g.z) < 120)) { this.sifirla(g); continue; }
       const c = Math.ceil(g.can / AY.can * 100); if (yurudu ? tik % 3 === 0 : c !== g.canY && tik % 3 === 0 || g.sonYur || tik % 75 === g.i) this.yay(g); g.canY = c; g.sonYur = yurudu;
-      if (tik % 3 === 0) g.K.forEach((k, i) => { const q = Math.round(k.a * 300) * 1000 + Math.round(k.e * 300); if (q !== k.yay) { k.yay = q; M.yayin3({ k: 'gmN', i: g.i, t: i, a: y3(k.a), e: y3(k.e) }, g.x, g.z, 900); } }); } }
+      if (tik % 3 === 0) g.K.forEach((k, i) => { const q = Math.round(k.a * 300) * 1000 + Math.round(k.e * 300); if (q !== k.yay) { k.yay = q; M.yayin3({ k: 'gmN', i: g.i, ku: i, a: y3(k.a), e: y3(k.e) }, g.x, g.z, 900); } }); } }
   yerBos(g) { return !this.L.some(o => o !== g && o.hal !== 2 && Math.hypot(o.x - g.x0, o.z - g.z0) < 70) && !this.M.birim.some(u => u.al && !u.gm && Math.hypot(u.x - g.x0, u.z - g.z0) < 40 && u.y < 1 && this.H0.suda(u.x, u.z)); }
   sifirla(g) { Object.assign(g, { x: g.x0, z: g.z0, yaw: g.w0, v: 0, w: 0, g: 0, d: 0, can: AY.can, hal: 0, bt: 0, sig: 0, bosT: this.M.t }); for (const k of g.K) Object.assign(k, { a: 0, e: 4 * D2, n: AY.mermi, hz: 0 }); this.M.herkes({ k: 'gmG', i: g.i, p: this.konum(g) }); }
 
