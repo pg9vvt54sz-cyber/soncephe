@@ -312,3 +312,11 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Oturan kişinin ayağı döşemenin altına inmez (alçak arabalarda aracın altından görünüyordu).
 - Web artık `HareketHizi.Web` dalıyla birebir aynı değildir (tırmanma planı, iniş uzaklığı, gecikmeli başlama): `HareketTesti` verisi yeni web'den üretilmez, eskisi kullanılır.
 - Sınama: web'de bütün karakterlerle film, sekiz kapılı araçta biniş ve iniş, botlu maç ve deneme sunucusuna bağlı maç hatasız; C# editor 28/28, ios 21/21, android 21/21 ve mantık sınamaları temiz. Gerçek Unity motorunda ve telefonda görülmedi.
+
+## Çanakkale 1915 baştan (web 157.0-1 ve uygulama, 2.1.2027; pakette değil, telefonda denenmedi)
+- Eski Çanakkale kalktı (Git'te `f0c59dff` ve öncesi). Yeni harita 4 × 4 km, 100 kişi, yedi referans bölgesi + Çanakkale şehri ve kaleler. Kaynaklar: yerleşim `Gelistirme/WebOyun/harita_uretici/canakkale1915/pisir1915.mjs`, Blender modelleri `Gelistirme/Blender1915/`, web çizimi `cnk1915.js`, `kit1915.js`, `zemin52.js`. Uygulamaya aktarım tek komut: `Unity/Tools/Aktarim/canakkale1915.sh`.
+- Oynanış: binilen 6 gambot, doldurulan havan ve toplar, tünel ağzında roketatar ve bomba sandığı, yakınlaştırma, 8 tank (4 top, 4 taramalı), rastgele doğuş, doğunca 10 sn vurulmazlık, herkese 2 can, maçların %75'i alacakaranlık (oran `sunucu/buyukharita.js` içinde ortam değişkeniyle değişir).
+- `gmN`, `gmM`, `gmA` iletilerinde kule numarası `ku` alanındadır; `t` maç iletisinin zarfıdır, iletinin içinde kullanılmaz.
+- Telefonda ıslak zemin (web): çamurun dört dokusu tek dokuda birleşir, gürültü dokudan okunur. Yazılımla çizimde aynı kare 2016 ms'den 871 ms'ye indi; gerçek telefon ölçümü yoktur. Uygulamadaki zemin gölgelendiricisi gürültüyü yalnız gereken yerde hesaplar, tek dokulu çamur orada yoktur.
+- Sınama: sonuçlar `GECIS_LISTESI.md` ve commit iletilerinde. Unity Editor'de, telefonda ve pakette hiç çalıştırılmadı.
+- Bilinen sınırlar: gemide koltuktan koltuğa geçilir, güvertede yürünmez; maçın son bölümünde yeniden doğuş kapanır; web'de haritanın indirme paketi yaklaşık 111 MB (eskisi 33 MB).
