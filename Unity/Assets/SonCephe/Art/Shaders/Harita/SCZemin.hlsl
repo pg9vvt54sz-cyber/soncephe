@@ -50,7 +50,7 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
     #endif
     { // Çanakkale 1915 (zemin52.js YES15): çimen, kumsal, ıslak kıyı ve çamur
         half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * smoothstep(.45, .61, gk15(g * .043 + 3) * .55 + gk15(g * .17 + 9) * .45), l0 = dot(c, half3(.3, .5, .2));
-        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); c = lerp(c, half3(.38, .30, .205) * (.35 + l0 * 1.9), kr * .75);
+        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.150, .158, .078), yb * .85) * (.30 + l0 * 2.1), kr * .88);
         UNITY_BRANCH if (ot > .01)
         {
             float gk = dot(ZGRAD(_Cim, sampler_B3, uo * .045, uox * .06, uoy * .06).rgb, half3(.333, .333, .333)), gl = 0.110; // uzakta dokunun ortalaması

@@ -33,12 +33,14 @@ Shader "SonCephe/Harita1915"
     }
     void HYuzey(Ara i, inout Yuzey y)
     {
-        float2 u = i.uv.xy; float kn = floor(i.uv.z + .5); half3 v = i.renk.rgb * 1.59375, kd = SAMPLE_TEXTURE2D_ARRAY(_Dizi, sampler_Dizi, u, kn).rgb; kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .92); if (kn > 9.5 && kn < 10.5) kd *= .8; kd *= v;
+        float2 u = i.uv.xy; float kn = floor(i.uv.z + .5); half3 v = i.renk.rgb * 1.59375, kd = SAMPLE_TEXTURE2D_ARRAY(_Dizi, sampler_Dizi, u, kn).rgb; kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .92); if (kn > 9.5 && kn < 10.5) kd *= .8; if (kn > 2.5 && kn < 3.5) kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .62) * half3(.94, .92, .88); kd *= v;
+        // ıslak taş: iri lekeler hâlinde su birikintisi (gBk). Doku adımı daldan önce alınır
+        float gBk = 0; float2 bx = ddx(u), by = ddy(u); UNITY_BRANCH if (kn > 6.5 && kn < 7.5) { float ac = smoothstep(.62, .88, v.g); gBk = ac * smoothstep(.46, .53, SAMPLE_TEXTURE2D_ARRAY_GRAD(_Dizi, sampler_Dizi, u * .173 + .31, 12, bx * .173, by * .173).g * .62 + SAMPLE_TEXTURE2D_ARRAY_GRAD(_Dizi, sampler_Dizi, u.yx * .067 + .17, 12, bx.yx * .067, by.yx * .067).g * .62); kd *= lerp(1, lerp(.74, .42, gBk), ac); }
         bool cam = kn > 14.5 && u.x > .292 && u.x < .392 && u.y > .421 && u.y < .520; half3 fn = i.fener; y.renk = kd; y.isima = kd * (_FenerRenk * pow(abs(i.renk.a), 1.25) * 1.9 + fn);
         #ifndef _UZAK
-            half3 g = SAMPLE_TEXTURE2D_ARRAY(_DiziN, sampler_DiziN, u, kn).xyz; half3 nk = HNormal(i.ws, y.normal, u, half3((g.xy * 2 - 1) * 1.15, 1)); y.normal = kn < 14.5 ? nk : y.normal;
+            half3 g = SAMPLE_TEXTURE2D_ARRAY(_DiziN, sampler_DiziN, u, kn).xyz; half3 nk = HNormal(i.ws, y.normal, u, half3((g.xy * 2 - 1) * (1.15 * (1 - .85 * gBk)), 1)); y.normal = kn < 14.5 ? nk : y.normal;
             half3 V = GetWorldSpaceNormalizeViewDir(i.ws); float fr = pow(1 - saturate(dot(y.normal, V)), 4), up = saturate(reflect(-V, y.normal).y * .5 + .5), isl = kn > 6.5 && kn < 7.5 ? 1 : 0;
-            y.isima += _Gok15 * (up * (1 - g.z) * (.035 + .45 * fr) * dot(v, half3(.36, .36, .36)) * (1 + 1.6 * isl)) + fn * (isl * (.10 + 2.2 * fr) * g.x);
+            y.isima += _Gok15 * (up * (1 - g.z * (1 - .9 * gBk)) * (.035 + .45 * fr) * dot(v, half3(.36, .36, .36)) * (1 + 1.6 * isl - 1.5 * gBk)) + fn * (isl * (.10 + 2.2 * fr) * (g.x + gBk));
         #endif
         if (cam) { y.ham = 1; y.renk = half3(1, .66, .30) * (.55 + 1.5 * min(1, _FenerRenk.r)); }
     }
