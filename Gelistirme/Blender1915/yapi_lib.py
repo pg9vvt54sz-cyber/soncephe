@@ -95,6 +95,15 @@ def catiKirma(k, x0, x1, z0, z1, y, egim=.48, delik=(), renk=(1, 1, 1), tohum=1,
                 p, q = a + (b - a) * i / n, a + (b - a) * (i + 1.08) / n; e = (p + q) / 2
                 if U is not None and U.contains(Point(e[0], e[2])): continue
                 k.boru([p + V(0, .02, 0), q + V(0, .0, 0)], [.125, .11], 'kiremit', k.tonla(.14), 6, False)
+    if k.d == 0: # çarpışma: basamaklı halkalar (kamera ve mermi çatıdan geçmez). Çökük yerler açık kalır
+        a = 0
+        while a < m - .05:
+            g = min(1.0 if a > .1 else sacak + .35, m - a); ic = box(x0 + a, z0 + a, x1 - a, z1 - a); ya = y + a * egim; dis = [(x0 + a, x1 - a, z0 + a, z0 + a + g), (x0 + a, x1 - a, z1 - a - g, z1 - a), (x0 + a, x0 + a + g, z0 + a + g, z1 - a - g), (x1 - a - g, x1 - a, z0 + a + g, z1 - a - g)]
+            for p, q, r_, t in dis:
+                if q - p < .05 or t - r_ < .05: continue
+                P = box(p, r_, q, t); P = P.difference(U) if U is not None else P
+                for e in ([(p, q, r_, t)] if U is None or P.area > .995 * (q - p) * (t - r_) else izgaraB(P, .5) if not P.is_empty else []): kutuB(k, e[0], e[1], ya - .06, ya + g * egim + .04, e[2], e[3], 'kiremit')
+            a += g
     return hy
 def merdivenIc(k, x0, x1, z0, z1, y0, y1, yon='z', kat_='tahta', korkuluk=True, carp=True, mal='tahta'):
     """düz tahta merdiven; yon eksen boyunca y0 → y1"""

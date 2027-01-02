@@ -3,7 +3,7 @@ import sys, os, json, time, pickle, importlib, numpy as np, multiprocessing as m
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 KOK, CIK = sys.argv[1], sys.argv[2]; SEC = [a for a in sys.argv[3:] if not a.startswith('-')]; ONB = CIK + '/kit_onbellek'; os.makedirs(ONB, exist_ok=True)
 import bpy; from kit_lib import *; import yapi_lib
-MOD = ['m_ortak', 'm_koy', 'm_kale', 'm_iskele', 'm_kopru', 'm_meydan', 'm_siper', 'm_doga', 'm_sehir', 'm_gemi']
+MOD = ['m_ortak', 'm_koy', 'm_kale', 'm_iskele', 'm_kopru', 'm_meydan', 'm_siper', 'm_doga', 'm_sehir', 'm_gemi', 'm_merkez']
 def topla():
     M = {}
     for m in MOD:
@@ -52,6 +52,10 @@ def yaz(M):
             v['p'] = np.round(A['P'] / s); v['k'] = A['K']; v['n'][:, :3] = np.round(A['N'] * 127); v['u'] = np.round(A['U'] / su); v['c'][:, :3] = np.clip(A['C'] * 160, 0, 255); v['c'][:, 3] = np.clip(A['L'] * 255, 0, 255); i = A['I'].astype('<u2' if n < 65536 else '<u4').reshape(-1)
             while len(bin_) % 4: bin_.append(0)
             o = len(bin_); bin_ += v.tobytes() + i.tobytes(); G.append([ad, d, n, len(i), s, su, o])
+    TK = KOK + '/Gelistirme/WebOyun/harita_uretici/canakkale1915/tas_kutu.json'  # taş ve molozların çarpışma kutuları: ağlarından ölçülür, mermi ve oyuncu içinden geçmez
+    if os.path.exists(TK): [J[a].__setitem__('B', B) for a, B in json.load(open(TK)).items() if a in J]
+    EK = os.path.dirname(TK) + '/kutu_ek.json'  # elle ölçülen ekler: çadırın kemer biçimi, kule ve dükkân çatısı (kamera ve mermi içinden geçmesin)
+    if os.path.exists(EK): [J[a].__setitem__('B', v.get('yerine') or J[a]['B'] + v['ekle']) for a, v in json.load(open(EK)).items() if a in J]
     yol = KOK + '/web/harita/c1915/'; open(yol + 'kit.bin', 'wb').write(bin_); json.dump(dict(G=G, uz={a: m.get('uz', 240) for a, m in J.items()}, L={a: m['L'] for a, m in J.items() if m.get('L')}), open(yol + 'kit.json', 'w')); json.dump(J, open(KOK + '/Gelistirme/WebOyun/harita_uretici/canakkale1915/kit1915.json', 'w')); import gzip; print('kit', len(J), 'model', len(bin_) >> 10, 'KB, gz', len(gzip.compress(bytes(bin_), 6)) >> 10)
 if __name__ == '__main__':
     M = topla(); HM.update(M); W = [a for a in M if not SEC or any(s in a for s in SEC)]
