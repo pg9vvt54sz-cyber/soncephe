@@ -3,7 +3,7 @@
 // Sonradan katılma: ilk GEC sn içinde gelen parti, uzaktaki botların yerine geçer (toplam kişi değişmez) ya da "eksikleri tamamla" açık bir takıma girer.
 'use strict';
 const C55 = require('./can55.js'), SS = require('./malzeme52.js');
-const say = (v, y) => v != null && v !== '' && Number.isFinite(+v) ? +v : y, ATES = say(process.env.ATES_SN, 60), KORU = Math.min(45, ATES), GEC = say(process.env.GEC_SN, 240), YUK = 150; // YUK: oyunu hiç açılmayan oyuncu en çok bu kadar korunur
+const say = (v, y) => v != null && v !== '' && Number.isFinite(+v) ? +v : y, ATES = say(process.env.ATES_SN, 10), KORU = Math.min(45, ATES), GEC = say(process.env.GEC_SN, 240), YUK = 150; // YUK: oyunu hiç açılmayan oyuncu en çok bu kadar korunur
 const rnd = (a, b) => a + Math.random() * (b - a), y2 = v => Math.round(v * 100) / 100;
 const acik = hr => hr === 'canakkale';
 
@@ -25,10 +25,10 @@ function yerlestir(M) { M.ates = ATES; for (const u of M.gercek) hazirla(M, u); 
 const hazirla = (M, u) => { u.kor = M.t + YUK; u.geldi = 0; u.katT = M.t; };
 
 // ---- ateşkes
-const korumali = (M, u) => M.t < M.ates || !u.bot && M.t < (u.kor || 0);
+const korumali = (M, u) => M.t < M.ates || M.t < (u.kor || 0);
 // hasar işlenmeden sorulur: korunan yaralanmaz, korunan başkasını da yaralayamaz. Düşme ve bölge dışı hasarı sürer
 function korur(M, u, by, tur) { if (tur === 'dusme' || tur === 'bolge' || tur === 'terk') return false; if (korumali(M, u)) { if (by && by !== u && !by.bot && by.conn && M.t - (by.atkT || -9) > 4 && !M.dost(by, u)) { by.atkT = M.t; M.yolla(by, { k: 'atk', r: korumali(M, by) ? 0 : 1 }); } return true; } if (by && by !== u && by.tk != null && korumali(M, by)) { if (!by.bot && M.t - (by.atkT || -9) > 4) { by.atkT = M.t; M.yolla(by, { k: 'atk', r: 0 }); } return true; } return false; }
-const aracKorur = (M, a, by) => M.t < M.ates || a.kol.some(u => u && !u.bot && korumali(M, u)) || !!by && by.tk != null && korumali(M, by);
+const aracKorur = (M, a, by) => M.t < M.ates || a.kol.some(u => u && korumali(M, u)) || !!by && by.tk != null && korumali(M, by);
 const ates = (M, u) => { const s = Math.max(M.ates, u.kor || 0) - M.t; M.yolla(u, { k: 'ats', s: s > 0 && u.al ? y2(s) : 0, g: M.t < M.ates ? 1 : 0 }); }; // s: kalan koruma, g: herkes için ateşkes sürüyor
 // oyuncunun ilk konum paketi: ekranı açıldı, koruma süresi buradan işler
 function geldi(M, u) { u.geldi = 1; u.kor = Math.max(M.ates, M.t + KORU); ates(M, u); }
