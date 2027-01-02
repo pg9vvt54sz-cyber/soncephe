@@ -204,7 +204,7 @@ class Mac {
     case 'bin': return this.bin(u, m, now);
     case 'kale': return this.kale?.mesaj(u, m, now); // karargâh ortaklığı
     case 'top': return HV.top(this, u, m, now);
-    case 'obs': return this.obus?.mesaj(u, m, now); case 'hvn': return this.havan?.mesaj(u, m, now); case 'gm': return this.gemi?.mesaj(u, m, now); case 'rkt': return this.roket?.mesaj(u, m, now);
+    case 'obs': return this.obus?.mesaj(u, m, now); case 'hvn': return this.havan?.mesaj(u, m, now); case 'gm': return this.gemi?.mesaj(u, m, now); case 'gmH': return this.gemi?.hedef(u, m, now); case 'rkt': return this.roket?.mesaj(u, m, now);
     case 'hb': return A56.bomba(this, u, m, now); // savaş uçağının bombası
     case 'fz': return FZ.at(this, u, m, now);
     case 'fzK': return FZ.kilit(this, u, m, now);
