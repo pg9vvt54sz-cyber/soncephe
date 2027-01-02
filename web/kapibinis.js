@@ -7,14 +7,14 @@ const V3 = THREE.Vector3, Q4 = THREE.Quaternion, M4 = THREE.Matrix4, lerp = (a, 
 const YON = 3, EGIM = 4, BAS = 5, AYAK_A = 6, AYAK_B = 10, EL_A = 14, EL_B = 17, KAP = 20, OTUR = 21, KANAL = 22;
 export const BIN_SN = 1.15, IN_SN = 1.05, GERI = .10; const AC = 1.15, BILEK = .10, KOL = .19;
 // binme: kapıyı açar, ilk adım, oturur ve kapıyı çeker, direksiyon başı
-function bin(o) { const b = Math.max(1, o.boy), bl = BILEK * b, zk = o.za + KOL, s = Math.min(o.ya + .03, .62) + bl, z1 = kis(zk + .10, o.kz - .55, o.kz + .05), yk = Math.max(0, o.ya - .62), e = o.hx, kx = lerp(o.kx, e, .60); return [
+function bin(o) { const b = Math.max(1, o.boy), bl = BILEK * b, zk = o.za + KOL, s = Math.min(o.ya + .03, .62) + bl, z1 = kis(zk + .10, o.kz - .55, o.kz + .05), yk = Math.max(0, o.ya - .62), e = o.hx, kx = lerp(o.kx, e, .60), ic = o.kx - .04, zi = o.kz + .50; return [
   [0, e + .46, .94 * b, zk - .36, .42, .10, .15, e + .34, bl, zk - .10, 1, e + .56, bl, zk - .62, 1, 1, 0, 0, 0, 0, 1, 0, 0],
   [.15, e + .45, .94 * b, zk - .36, .42, .14, .15, e + .34, bl, zk - .10, 1, e + .56, bl, zk - .62, 1, 1, 0, 0, 0, 0, 1, .22, 0],
   [.29, e + .38, .95 * b, zk - .22, .32, .46, .10, e + .28, bl + .32, zk + .06, 1, e + .46, bl, zk - .22, 1, .10, 0, .90, 0, 0, 1, .92, 0],
   [.45, e + .18, .95 * b + yk * .35, z1, .26, 1.08, .05, e - .16, s, z1 + .40, 1, e + .34, bl, z1 - .06, 1, 0, 0, .35, 0, 0, 1, AC, .15],
-  [.66, kx, o.ky + .13, o.kz, -.50, .34, -.20, o.kx, s, o.kz + .55, 0, e + .16, bl, o.kz + .22, 1, 0, 0, 0, .7, 0, 0, .86, .8],
-  [.75, lerp(kx, o.kx, .5), o.ky + .09, o.kz, -.34, .24, -.16, o.kx, s, o.kz + .55, 0, e + .06, Math.max(bl + .14, s - .10), o.kz + .32, 1, 0, 0, 0, 1, 0, 0, .62, .95],
-  [.84, o.kx + .03, o.ky, o.kz, -.12, .10, -.10, o.kx, s, o.kz + .55, 0, e - .24, s + .10, o.kz + .50, .6, 0, 0, 0, .95, 0, 0, .28, 1],
+  [.66, kx, o.ky + .13, o.kz, -.50, .34, -.20, ic, s, zi, 1, e + .16, bl, o.kz + .22, 1, 0, 0, 0, .7, 0, 0, .86, .8],
+  [.75, lerp(kx, o.kx, .5), o.ky + .09, o.kz, -.34, .24, -.16, ic, s, zi, 1, e + .06, Math.max(bl + .14, s - .10), o.kz + .32, 1, 0, 0, 0, 1, 0, 0, .62, .95],
+  [.84, o.kx + .03, o.ky, o.kz, -.12, .10, -.10, ic, s, zi, .7, e - .24, s + .10, o.kz + .50, .6, 0, 0, 0, .25, 0, 0, .28, 1],
   [1, o.kx, o.ky, o.kz, 0, 0, 0, o.kx, s, o.kz + .55, 0, e - .28, s, o.kz + .50, 0, 0, 0, 0, 0, 0, 0, 0, 1]]; }
 // inme: kapıyı aralar, yere basar, doğrulur; son pozdan yürüyüşe geçer
 function inme(o) { const b = Math.max(1, o.boy), bl = BILEK * b, s = Math.min(o.ya + .03, .62) + bl, e = o.hx, z = Math.max(o.kz, o.za + .18), ust = Math.max(0, o.ky - 1), zs = o.za - GERI; return [
@@ -73,7 +73,7 @@ export function kapiBasla(v, s, ad, x, y, z, eg, boy, inis) { const no = kapiBul
 const dunya = (E, x, y, z, out) => { const k = E.v.root.scale.x || 1; return E.v.kasa.localToWorld(out.set(x * E.tr / k, y / k, z / k)); };
 /** u: 0–1. Kalçanın yerini (h) ve gövdenin yönünü (q) verir, kapıyı koyar. */
 export function kapiYer(E, u) { const c = E.c; ornek(E.A, u, c); E.v.root.updateMatrixWorld(true); dunya(E, c[0], c[1], c[2], E.h); wq(E.v.kasa, E.q).multiply(_q.setFromAxisAngle(Y1, -c[YON] * E.tr)).multiply(_q2.identity().slerp(E.eg, kis(c[OTUR], 0, 1))); kapiAc(E.v, E.no, c[KAP]); E.kok.position.copy(E.h); E.kok.position.y -= .95 * E.boy; E.kok.quaternion.copy(E.q); E.kok.scale.setScalar(E.boy); E.kok.updateMatrixWorld(true); }
-function ayak(E, B, y, k) { const w = kis(E.c[k + 3], 0, 1); if (w < .01) return; const a = y > 0 ? 'Left_' : 'Right_', U = B[a + 'UpperLeg'], L = B[a + 'LowerLeg'], F = B[a + 'Foot'], P = B[a + 'Toes'] || B[a + 'Toe'], u = U.quaternion.clone(), l = L.quaternion.clone(), f = F.quaternion.clone(), ile = new V3(0, 0, 1).applyQuaternion(E.q), kut = new V3(y * (k === AYAK_B ? .6 : .22), .55, 0).applyQuaternion(E.q).add(ile);
+function ayak(E, B, y, k) { const w = kis(E.c[k + 3], 0, 1); if (w < .01) return; const a = y > 0 ? 'Left_' : 'Right_', U = B[a + 'UpperLeg'], L = B[a + 'LowerLeg'], F = B[a + 'Foot'], P = B[a + 'Toes'] || B[a + 'Toe'], u = U.quaternion.clone(), l = L.quaternion.clone(), f = F.quaternion.clone(), ile = new V3(0, 0, 1).applyQuaternion(E.q), kut = new V3(y * (k === AYAK_B ? .6 * kis(E.c[KAP] / .9, .1, 1) : .22), .55, 0).applyQuaternion(E.q).add(ile);
   ikiKemik(U, L, F, dunya(E, E.c[k], E.c[k + 1], E.c[k + 2], new V3()), kut); ile.y = 0; if (P) yonelt(F, P, ile.normalize().multiplyScalar(.86).add(_c.set(0, -.5, 0))); U.quaternion.slerpQuaternions(u, U.quaternion.clone(), w); L.quaternion.slerpQuaternions(l, L.quaternion.clone(), w); F.quaternion.slerpQuaternions(f, F.quaternion.clone(), w); U.updateMatrixWorld(true); }
 /** Oturanın ayağı döşemenin altına inmez: bilek eşikten 5 cm yukarıda kalır (alçak arabalarda topuk aracın altından görünüyordu). */
 const ESIK = {}; export function ayakTaban(v, ad, B, q) { if (!KAPI[ad] || v.T.kapali) return; const y0 = (ESIK[ad] ??= Math.min(...KAPI[ad][0].map(p => p[1]))) + .05; for (const a of ['Left_', 'Right_']) { const F = B[a + 'Foot']; if (!F) continue; const p = v.kasa.worldToLocal(F.getWorldPosition(new V3())); if (p.y >= y0 - .002) continue; const don = F.getWorldQuaternion(new Q4()); p.y = y0; ikiKemik(B[a + 'UpperLeg'], B[a + 'LowerLeg'], F, v.kasa.localToWorld(p), new V3(0, 1, .3).applyQuaternion(q)); yaz(F, don); } }
