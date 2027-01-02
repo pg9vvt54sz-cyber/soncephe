@@ -1,9 +1,9 @@
 """4 Ateş İskelesi: rıhtım, taş ambar, vinç, baba, sandal, tahta iskele, deniz feneri, zırhlı, batık."""
 from yapi_lib import *; from m_ortak import M, sandik, fici, fener, halatKangal, bayrak, direk
-SV = (.93, .91, .88)
+SV = (.84, .92, 1.0)
 def rihtim(k, kenar=True):
     """12 × 11 m ıslak taş döşeme; kenar: +z yüzü denize"""
-    k.levha(box(-6, -5.5, 6, 5.5), (0, -.02, 0), (1, 0, 0), (0, 0, 1), .08, 'doseme', None, None, (.62, .64, .68), 1.5, n_ters=True)
+    k.levha(box(-6, -5.5, 6, 5.5), (0, -.02, 0), (1, 0, 0), (0, 0, 1), .08, 'doseme', None, None, (.42, .44, .50), 1.5, n_ters=True); k.U[-1] = k.U[-1] * .416 # iri kapak taşı: 1,25 × 0,62 m
     if not kenar: return
     for i in range(12 if k.d == 0 else 6 if k.d == 1 else 1): n = 12 if k.d == 0 else 6 if k.d == 1 else 1; g = 12 / n; k.kutu((-6 + g * (i + .5), -.06 + k.j(.012), 5.35), (g - .03, .32, 1.1), 'blok', tuple(np.array(k.tonla(.1)) * (.7, .71, .74)), None, .05, 0, .015)
     k.levha(box(-6, -4, 6, -.1), (0, 0, 5.6), (1, 0, 0), (0, 1, 0), .1, 'blok', None, None, (.62, .6, .56), 1.5)
@@ -11,11 +11,11 @@ def ambar(k, D=10.5, yuk=False):
     """kemerli taş ambar: 11 m cephe (+z), açık çatı delikleri, içi fenerli"""
     w = 11; h = 4.6 if not yuk else 7.4; k.levha(box(-w / 2, -D / 2, w / 2, D / 2), (0, -.13, 0), (1, 0, 0), (0, 0, 1), .5, 'doseme', None, None, .8, 1.5, n_ters=True); kat(k, -w / 2, w / 2, -D / 2, D / 2, .12); x, z = w / 2 - .25, D / 2 - .25
     KA = (2.9, 7.6, .12, 4.0, 'k') if not yuk else (3.6, 7.0, .12, 3.9, 'k'); g = lambda p: [[(a, b) for a, b in q] for q in p]
-    ak = [KA] + ([(4.7, 5.8, 5.1, 6.6)] if yuk else []); o, u, W = duvar(k, (-x - .25, z), (x + .25, z), 0, h, ak, g([[(9.2, h + .1), (9.6, h - 1.0), (11.2, h - 1.5), (11.2, h + .1)]]) if not yuk else None, .5, 'blok', None, ic='moloz', tohum=3, renk=SV); sove(k, o, u, KA, .5)
+    ak = [KA] + ([(4.7, 5.8, 5.1, 6.6)] if yuk else []); o, u, W = duvar(k, (-x - .25, z), (x + .25, z), 0, h, ak, g([[(9.2, h + .1), (9.6, h - 1.0), (11.2, h - 1.5), (11.2, h + .1)]]) if not yuk else None, .5, 'blok', 'siva', dok=.42, ic='moloz', tohum=3, renk=SV); sove(k, o, u, KA, .5)
     o2, u2, _ = duvar(k, (x + .25, -z), (-x - .25, -z), 0, h, [(2, 3.2, .12, 2.3), (6.6, 7.7, 1.6, 2.9)], None, .5, 'moloz', None, ic='moloz', tohum=5, renk=SV); sove(k, o2, u2, (2, 3.2, .12, 2.3), .5)
     hc = 2.5; [kose(k, a * (w / 2 - .22), b * (D / 2 - .22), .05, h - .05, .5, None, .06) for a in (-1, 1) for b in (-1, 1)]
     for s in (-1, 1):
-        a, b = ((x, z + .25), (x, -z - .25)) if s > 0 else ((-x, -z - .25), (-x, z + .25)); duvar(k, a, b, 0, h, [(D / 2 - 1.2, D / 2 + 1.2, .12, 3.1, 'k')], None, .5, 'blok', None, ic='moloz', tohum=7 + s, renk=SV)
+        a, b = ((x, z + .25), (x, -z - .25)) if s > 0 else ((-x, -z - .25), (-x, z + .25)); duvar(k, a, b, 0, h, [(D / 2 - 1.2, D / 2 + 1.2, .12, 3.1, 'k')], None, .5, 'blok', 'siva', dok=.5, ic='moloz', tohum=7 + s, renk=SV)
         P = Polygon([(-D / 2, h), (D / 2, h), (0, h + hc)]); P = P.difference(Polygon(puruzlu([(-.3, h + hc + 1), (.2, h + 1.2), (2.2, h + .5), (4, h + 3), (-.3, h + hc + 1)], .2, .4, 4)).buffer(0)) if (s > 0 and not yuk) else P; k.levha(P, (s * x, 0, 0), (0, 0, -s), (0, 1, 0), .5, 'blok', 'moloz', 'moloz', SV, 1.5)
     L = sqrt((D / 2 + .5) ** 2 + (hc * (D / 2 + .5) / (D / 2)) ** 2); e = hc / (D / 2); dl = unary_union([leke(3.0, 2.6, 1.7, 1.3, 3), leke(8.2, 3.6, 1.5, 1.2, 4), leke(6, .9, 1, .6, 5)]); dl2 = unary_union([leke(5, 2.4, 1.6, 1.4, 6), leke(9.6, 1.5, 1.2, 1, 7)])
     k.kiremit(V(-w / 2 - .25, h - .5 * e, D / 2 + .5), (1, 0, 0), birim(V(0, e, -1)), w + .5, L, lambda a, b: dl.contains(Point(a, b))); k.kiremit(V(w / 2 + .25, h - .5 * e, -D / 2 - .5), (-1, 0, 0), birim(V(0, e, 1)), w + .5, L, lambda a, b: dl2.contains(Point(a, b)))
