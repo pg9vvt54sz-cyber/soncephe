@@ -3,7 +3,7 @@
 // Sonradan katılma: ilk GEC sn içinde gelen parti, botların yerine geçer (toplam kişi değişmez) ya da "eksikleri tamamla" açık bir takıma girer. Uçak daha uzun süre havadaysa uçakta, değilse yerde başlar.
 'use strict';
 const C55 = require('./can55.js'), SS = require('./malzeme52.js');
-const say = (v, y) => v != null && v !== '' && Number.isFinite(+v) ? +v : y, KORU = say(process.env.ATES_SN, 10), GEC = say(process.env.GEC_SN, 300), YUK = 150, UCPAY = 14; // YUK: yerden katılıp oyunu hiç açılmayan oyuncu en çok bu kadar korunur; UCPAY: uçağın bitmesine en az bu kadar varsa (oyun açılırken geçen süre) yeni gelen uçağa biner
+const say = (v, y) => v != null && v !== '' && Number.isFinite(+v) ? +v : y, KORU = say(process.env.ATES_SN, 10), GEC = say(process.env.GEC_SN, 300), YUK = 150, UCPAY = 14, SESSIZ = 12; // YUK: yerden katılıp oyunu hiç açılmayan oyuncu en çok bu kadar korunur; UCPAY: uçağın bitmesine en az bu kadar varsa (oyun açılırken geçen süre) yeni gelen uçağa biner
 const rnd = (a, b) => a + Math.random() * (b - a), y2 = v => Math.round(v * 100) / 100;
 const acik = hr => hr === 'canakkale';
 
@@ -24,6 +24,10 @@ function koy(M, L, p) { const T = M.takim[L[0].tk], D = T.uye.filter(q => !L.inc
 const hazirla = (M, L) => { for (const u of L) { u.geldi = 0; u.kor = 1e9; } };
 // botların inişi (gerçek oyuncununki ilk yer paketinde: geldi)
 function inenler(M) { for (const b of M.birim) if (b.bot && !b.geldi && b.durum === 3) { b.geldi = 1; b.kor = M.t + KORU; } }
+
+// telefonu arka planda kalan (bağlı ama konum yollamayan) oyuncu uçakta ya da paraşütte asılı kalmaz: uçuş bitince yere indirilir. Havadaki vurulamaz, alan da işlemez; böyle biri bütün maçı 1500 m'de bekleyip kazanabiliyordu
+function sessizIndir(M, now) { if (M.faz !== 'savas' || M.t < M.OTO + SESSIZ) return; for (const u of M.gercek) { if (!u.al || u.durum > 2 || u.uc55 || u.rv55 || now - u.sonT < SESSIZ * 1000) continue; const H = M.H, h = M.blg ? { x: M.blD.hx, z: M.blD.hz } : { x: 0, z: 0 }; let p = null; for (let k = 0; k <= 1 && !p; k += .02) { const x = u.x + (h.x - u.x) * k, z = u.z + (h.z - u.z) * k; if (!H.suda?.(x, z)) p = H.yakinBos ? H.yakinBos(x, z, 14) : { x, z }; } if (!p) continue;
+  u.x = p.x; u.z = p.z; u.y = H.yer(p.x, p.z); u.durum = 3; u.hak = 40; u.gec.length = 0; if (!u.geldi) u.kor = Math.min(u.kor || 0, M.t + YUK); M.yolla(u, { k: 'duz', x: y2(u.x), y: y2(u.y), z: y2(u.z) }); } }
 
 // ---- koruma
 const korumali = (M, u) => u.durum < 3 || M.t < (u.kor || 0);
@@ -46,4 +50,4 @@ function botAl(M, n) { const S = uzakBot(M).sort((a, b) => M.takim[a.tk].uye.len
 function katil(M, P, doldur) { let T = doldur && P.length < M.boy ? takimBul(M, P.length) : null; const eski = T ? T.uye.filter(u => u.al && !u.bot) : [], no = botAl(M, P.length); if (!T) { T = { id: M.takim.length, uye: [], doldur: false, bitti: false }; M.takim.push(T); } T.doldur = !!doldur;
   const L = P.map((c, j) => M.oyuncu(c, T, no[j])); const hv = ucakta(M); for (const u of L) { M.donat(u); u.yl = hv ? 2 : 1; u.geldi = 0; u.kor = hv ? 1e9 : M.t + YUK; u.katT = Math.max(M.t, 6); for (const q of M.alici) q.bes.delete(u.i); } M.gercekBas = M.gercek.length; const h = eski.find(u => !u.dn && u.durum === 3 && u.vh < 0) || eski[0]; SS.verKisi(M, L); C55.katil(M, T, L); if (hv) { const p = M.ucak(M.t); for (const u of L) { u.x = p.x; u.y = p.y; u.z = p.z; } } else koy(M, L, h && acikYer(M, h.x, h.z, 12) || bolge(M, 200));
   for (const u of L) M.basla(u); const K = L.map(u => M.kart(u)); for (const u of M.alici) if (!L.includes(u) && u.conn) M.yolla(u, { k: 'kisi', L: K, c55: C55.roller(T), uye: u.tk === T.id ? M.uyeler(T) : undefined }); M.S.C.basladi?.(M); M.sayim(); M.takimBilgi(); M.S.gunluk(`maç ${M.id} sürerken ${L.length} oyuncu katıldı (${Math.round(M.t)}. sn), takım ${T.id}`); }
-module.exports = { KORU, GEC, acik, bolge, koy, acikYer, silahSay, hazirla, inenler, korumali, korur, aracKorur, ates, geldi, yerVar, takimBul, katil };
+module.exports = { KORU, GEC, acik, bolge, koy, acikYer, silahSay, hazirla, inenler, sessizIndir, korumali, korur, aracKorur, ates, geldi, yerVar, takimBul, katil };
