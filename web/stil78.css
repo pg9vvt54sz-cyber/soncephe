@@ -45,7 +45,7 @@ body.cantaAc #pick,body.cantaAc #durSec{display:none!important}
 @media (min-height:560px){.ckW>.ckS>.dsR{width:92%;height:auto}.ckI{height:46px}.ckI img{height:42px}.ckI b{font-size:14px}.ckB span,.ckH{font-size:15px}.ckK{width:50px;height:38px}.ckK img{width:44px;height:32px}.ckK.drb{width:54px;height:42px}.ckK.drb img{height:28px}.ckR{max-width:210px}}
 
 /* 3. Şahıs / 1. Şahıs seçimi: harita sayfası, sıralama, sezon, oyuncu kartı (sürüm 55) */
-.hsB{margin-left:auto;display:flex;align-self:center;height:38px;border:1px solid rgba(255,255,255,.45);background:rgba(18,21,25,.7)}.hsB button{padding:0 15px;background:none;border:0;font-weight:700;font-size:16px;color:#c7ced4;white-space:nowrap}.hsB button+button{border-left:1px solid rgba(255,255,255,.28)}.hsB .sel{background:#ffc94d;color:#1b1305}.hsB button:disabled:not(.sel){opacity:.5}#hrS .hsB+.hsM{margin-left:10px}
-.rkIk{display:flex;flex-wrap:wrap;gap:6px 14px}.rkUst .rkBk{margin-right:10px}
+.hsB{margin-left:auto;display:flex;align-self:center;height:38px;border:1px solid rgba(255,255,255,.45);background:rgba(18,21,25,.7)}.hsB button{padding:0 15px;background:none;border:0;font-weight:700;font-size:16px;color:#c7ced4;white-space:nowrap}.hsB button+button{border-left:1px solid rgba(255,255,255,.28)}.hsB .sel{background:#ffc94d;color:#1b1305}.hsB button:disabled:not(.sel){opacity:.5}
+
 .okB{display:flex;gap:4px}.okB button{min-height:30px;padding:0 12px;font:600 13px/1 "Barlow Condensed",sans-serif;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}.okB .on{background:#ffc94d;color:#1b1305}.okM[hidden]{display:none}
 body.bakis1:not(.editing) #bCam,body.bakis1:not(.editing) #aKam,body.bakis1:not(.editing) #bOmuz{display:none!important}

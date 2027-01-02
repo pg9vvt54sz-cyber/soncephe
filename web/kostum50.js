@@ -1,4 +1,4 @@
-// SON CEPHE – destansı kıyafetler (Firavun X, Kuzgun X, üç mumya, kapüşonlu takım). Karakterin kendi iskeletine takılan ayrı bir giysi ağıdır:
+// SON CEPHE – destansı kıyafetler. (152) Firavun X ve üç mumya oyundan kaldırıldı; kaydında duran oyuncu normal giysisiyle görünür, firavunx ağını Zümrüt Firavun kullanır. Karakterin kendi iskeletine takılan ayrı bir giysi ağıdır:
 // giyilince eski kıyafetin ağı çizilmez, bütün hareketler (silah tutuşu, çömelme, sürünme, araç, paraşüt) aynı kemiklerden gelir.
 // Dosyalar: img/kostum/<ad>.bin (uv, ağırlık, 4 ayrıntı düzeyi) · <ad>_<Karakter>.bin (o karaktere oturtulmuş köşeler) · <ad>_r.webp (renk; alfa = parıltı) · <ad>_n.webp (kabartma; mavi = metal).
 // Üretim: v51/kostum/*.py (temel gövde MakeHuman, CC0; desenler ve parçalar kendi yapımımız) · Firavun X ve Kuzgun X: Unity/Tools/Kostum86/uret86.py (kullanıcının verdiği modeller oyun iskeletine bağlanır; cift: tüy ve kumaş iki yüzlü çizilir).
@@ -11,11 +11,7 @@ import { coz, rpMalzeme } from './rpmodel.js';
 // kask: 1 = kask görünür (sargının üstüne oturur), 0 = başlık/kapüşon kaskın yerini alır. İsabet ve koruma kuralı değişmez, yalnız görünüştür.
 // ruf pürüz · met metal gücü (dokunun mavi kanalıyla çarpılır) · isi parıltı gücü · nab parıltının nefes alması
 export const KOSTUM = {
-  firavun: { ad: 'Firavun X', dosya: 'firavunx', kask: 0, ruf: .58, met: .40, isi: 1.5, nab: .25, sal: 1, cift: 1 }, // (86) eski Firavun'un yerine geçti; kimlik aynı kaldı, giyenler yenisini görür
   kuzgun: { ad: 'Kuzgun X', dosya: 'kuzgunx', kask: 0, ruf: .66, met: .35, isi: 1.5, nab: .35, sal: 1, cift: 1 },
-  mumya_mavi: { ad: 'Mavi Mumya', dosya: 'mumya_mavi', kask: 1, ruf: .66, met: 0, isi: .95, nab: .35 },
-  mumya_sari: { ad: 'Sarı Mumya', dosya: 'mumya_sari', kask: 1, ruf: .74, met: 0, isi: 0, nab: 0 },
-  mumya_beyaz: { ad: 'Beyaz Mumya', dosya: 'mumya_beyaz', kask: 1, ruf: .9, met: 0, isi: 0, nab: 0 },
   kopekbaligi: { ad: 'Köpekbalığı Takımı', dosya: 'kopekbaligi', kask: 0, ruf: .86, met: .55, isi: 0, nab: 0 },
   kralice: { ad: 'Pembe Kraliçe Seti', dosya: 'kiyafet_kralice', kask: 1, rp: 1, sal: 1 }, // RP Sezon 01, seviye 100. rp: dosyaları img/rp'de, malzemesi rpmodel.js; karakterin kendi başı ve elleri görünür kalır (Üretim: Unity/Tools/RP1/kiyafet*.py)
   buzperisi: { ad: 'Buz Perisi Kıyafeti', dosya: 'kiyafet_buzperisi', kask: 1, rp: 1, sal: 1, etek: 1, eld: 'buzperisi' }, // RP Sezon 01, ücretsiz satır, seviye 20 (Üretim: Unity/Tools/RP1/kis*.py). etek: kumaş kalçayı çepeçevre sarar, katlar bacaktan birlikte itilir (sal.w: kat uzaklığı)

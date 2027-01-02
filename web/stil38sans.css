@@ -1,6 +1,6 @@
 /* Mağaza sandığı: ödül sayfası, açılış sahnesi (sans.js) */
 .n0{--n:#8d99a4}.n1{--n:#a9bac8}.n2{--n:#4fb3ff}.n3{--n:#c77dff}.n4{--n:#ffb02e}.n5{--n:#ff3b3b}.sgUc{width:15px;height:15px;flex:none}
-.sng{cursor:pointer}#sayfa .esya i.sng:not(.kl){right:3px;top:3px;padding:0 5px;border-radius:3px;background:rgba(0,0,0,.72);color:#ffc36b;font:700 11px/16px Barlow,sans-serif;opacity:1}
+.sng{cursor:pointer}
 /* sayfa */
 #sayfa .sgBk{display:flex;align-items:center;gap:5px;padding:0 12px;height:32px;border-radius:16px;background:rgba(255,201,77,.14);color:#ffe2a0;font:700 16px/1 "Barlow Condensed",Oswald,sans-serif}
 #sayfa.sf-sans .sfGov{gap:12px}.sgSol{flex:none;width:clamp(178px,27%,290px);padding:0 8px 8px 0}.sgVit{display:grid;place-items:center;height:92px;border-radius:6px;background:radial-gradient(circle at 50% 60%,rgba(255,176,46,.38),transparent 68%)}.sgVit .sgSan{height:74px;filter:drop-shadow(0 5px 9px rgba(0,0,0,.6))}

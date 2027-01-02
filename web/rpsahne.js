@@ -16,8 +16,8 @@ export const ucBoyutlu = o => !!o && !/^([vgumc]|uc)\./.test(o.k[0]);
 export function rpSahneKur(C) {
   const { EK } = C; let s = null, no = 0; const A = { get acik() { return !!s; }, get S() { return s; } };
   const isik = (x, r, g, a, b, c) => { const l = new THREE.DirectionalLight(r, g); l.position.set(a, b, c); x.add(l, l.target); return l; };
-  A.ac = () => { if (s) return; const S = new THREE.Scene(); S.environment = C.ortam(); s = { S, k: new THREE.PerspectiveCamera(FOV, 1, .05, 90), t: 0, son: 0, n: null, y: 0, p: .06, z: 1, zh: 1, bos: 0, kutu: null, L: [] };
-    const a = isik(S, 0xfff1ea, 3.1, 3.2, 5, 6); s.L.push(a, isik(S, 0xff9fd6, 2.2, -5, 3.4, -4), isik(S, 0xc9b6ff, 1.9, 5, 3, -4.5), isik(S, 0xffe3f2, .8, -5, 1.5, 5)); S.add(new THREE.HemisphereLight(0xfff0fa, 0x6a4a78, .95));
+  A.ac = sade => { if (s) return; const S = new THREE.Scene(); S.environment = C.ortam(); s = { S, k: new THREE.PerspectiveCamera(FOV, 1, .05, 90), t: 0, son: 0, n: null, y: 0, p: .06, z: 1, zh: 1, bos: 0, kutu: null, sade, L: [] };
+    const a = isik(S, 0xfff1ea, 3.1, 3.2, 5, 6); s.L.push(a, isik(S, sade ? 0x8fd0ff : 0xff9fd6, 2.2, -5, 3.4, -4), isik(S, sade ? 0xbfe0ff : 0xc9b6ff, 1.9, 5, 3, -4.5), isik(S, sade ? 0xe6f2ff : 0xffe3f2, .8, -5, 1.5, 5)); S.add(new THREE.HemisphereLight(sade ? 0xf4f9ff : 0xfff0fa, sade ? 0x4a5a70 : 0x6a4a78, .95)); // sade: mağaza (beyaz-mavi ışık, kelebek yok)
     if (!C.az()) { a.castShadow = true; a.shadow.mapSize.set(1024, 1024); Object.assign(a.shadow.camera, { left: -3.4, right: 3.4, top: 3.2, bottom: -2.4, near: 1, far: 18 }); a.shadow.bias = -.0005; a.shadow.normalBias = .012; }
     s.yer = new THREE.Mesh(new THREE.PlaneGeometry(18, 12), new THREE.ShadowMaterial({ opacity: .42, depthWrite: false })); s.yer.rotation.x = -Math.PI / 2; s.yer.receiveShadow = true; S.add(s.yer);
     s.kl = new KelebekSuru(C.az() ? 4 : 9); S.add(s.kl.m); };
@@ -53,6 +53,6 @@ export function rpSahneKur(C) {
     k.aspect = W / H; const p = s.p; k.position.set(m.x, m.y + Math.sin(p) * D, Math.cos(p) * D); k.near = Math.max(.02, D * .12); k.far = D * 3 + 16; k.lookAt(m); k.setViewOffset(W, H, W / 2 - cx, H / 2 - cyp, W, H); k.updateProjectionMatrix(); }
   // oyun döngüsünden: sayfa açıkken lobi yerine bu sahne çizilir
   A.kare = dt => { if (!s) return false; if (A.gizli) return true; s.son += dt; const n = s.n, hiz = s.bos < 1.2 || Math.abs(s.z - s.zh) > .004; if (s.son < (hiz ? 0 : 1 / 31) - .004 && !s.ciz) return true; const d = Math.min(.1, s.son); s.son = 0; s.ciz = 0; s.t += d; s.bos += d; s.z += (s.zh - s.z) * Math.min(1, d * 10);
-    if (n) { if (n.otom && s.bos > 2.5) s.y += n.otom * d; if (n.don) n.don.rotation.y = s.y; else n.kok.rotation.y = s.y; n.kare?.(d); yerles(); s.kl.m.visible = true; const g = n.yer ? n.boy * .42 : Math.max(n.boy, n.en) * .5; s.kl.m.matrixAutoUpdate = true; s.kl.m.position.set(n.ox ? n.ox * .4 : 0, n.yer ? n.cy - n.boy * .12 : -g * .15, 0); halka(s.kl, s.t, g, 0, g * .085); } else s.kl.m.visible = false;
+    if (n) { if (n.otom && s.bos > 2.5) s.y += n.otom * d; if (n.don) n.don.rotation.y = s.y; else n.kok.rotation.y = s.y; n.kare?.(d); yerles(); s.kl.m.visible = !s.sade; const g = n.yer ? n.boy * .42 : Math.max(n.boy, n.en) * .5; s.kl.m.matrixAutoUpdate = true; s.kl.m.position.set(n.ox ? n.ox * .4 : 0, n.yer ? n.cy - n.boy * .12 : -g * .15, 0); halka(s.kl, s.t, g, 0, g * .085); } else s.kl.m.visible = false;
     C.zaman(d); C.renderer.render(s.S, s.k); return true; };
   return A; }
