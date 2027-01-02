@@ -36,7 +36,7 @@ namespace SonCephe.Web.Ag
         /// <summary>İsabet efekti: vurulan kişi ve vuranın aletinin efekt kodu.</summary>
         public event Action<KisiMetni> IsabetEfekti;
         public event Action<AteskesOlayi> Ateskes;
-        /// <summary>Atışım işlemedi: true karşıdaki maça yeni girdi ve korunuyor, false ateşkes sürüyor (web/ates145.js vur).</summary>
+        /// <summary>Atışım işlemedi: true karşıdaki yeni indi ve korunuyor, false benim korumam sürüyor (web/ates145.js vur).</summary>
         public event Action<bool> AtesEngellendi;
         /// <summary>Düşman dürbünde görüldü/işaretlendi: kişi, işaretleyen (Ek), yer.</summary>
         public event Action<KisiNoktasi> DusmanIsareti;

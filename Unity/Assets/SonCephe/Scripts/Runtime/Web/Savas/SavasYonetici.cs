@@ -129,7 +129,7 @@ namespace SonCephe.Web.Savas
         // ates145.js: süreyi sunucu bildirir; durum.ateskesSn'yi arayüz sayaç olarak gösterir
         void Ateskes(Ag.AteskesOlayi o) { durum.ateskesSn = Mathf.Max(0f, o.KalanSn); durum.ateskesHerkes = !o.AtisSerbest; }
         void AteskesKare(float dt) { if (!(durum.ateskesSn > 0f)) return; durum.ateskesSn -= dt; if (durum.ateskesSn > 0f) return; durum.ateskesSn = 0f; Duyur(durum.ateskesHerkes ? "Ateşkes bitti · savaş başladı!" : "Koruman bitti", 2.4f); }
-        double _engelT = -9e9; void AtesEngellendi(bool karsi) { if (Ms - _engelT < 3000) return; _engelT = Ms; Duyur(karsi ? "Bu oyuncu maça yeni girdi, birkaç saniye korunuyor" : "Ateşkes sürüyor · henüz kimse yaralanmaz", 1.8f); }
+        double _engelT = -9e9; void AtesEngellendi(bool karsi) { if (Ms - _engelT < 3000) return; _engelT = Ms; Duyur(karsi ? "Bu oyuncu yeni indi, birkaç saniye korunuyor" : "Koruman sürüyor · henüz kimseyi vuramazsın", 1.8f); }
         void DusmanIsareti(Ag.KisiNoktasi o) => isaret.Ekle(o.Kisi, o.Ek, o.Konum, An);
         void Vizilti(Vector3 v) => SesCalar.Cal("mermi_vizilti", oyuncu.transform.position + new Vector3(UnityEngine.Random.Range(-1.5f, 1.5f), 1.6f, UnityEngine.Random.Range(-1.5f, 1.5f)), .6f);
 

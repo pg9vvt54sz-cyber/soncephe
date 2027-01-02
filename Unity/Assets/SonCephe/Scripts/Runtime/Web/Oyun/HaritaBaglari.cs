@@ -85,7 +85,7 @@ namespace SonCephe.Web.Oyun
         {
             float kz = Mathf.Max(0, Ab(z + 60) - 70), d = Mathf.Sqrt((x - 122) * (x - 122) + kz * kz); return Ab(x + 150) < 12 && Ab(z) < 190 || Ab(x) < 72 && z > 86 && z < 146 || d > 36 && d < 48 || x > 72 && x < 86 && z > 96 && z < 110 || x > 78 && x < 90 && z > -10 && z < 110 || x < -72 && x > -150 && z > 104 && z < 116 || Ab(x) < 22 && z > 40 && z < 70;
         }
-        void Ayak(Vector3 p, float hiz) { int tur = hiz > 6f ? 3 : hiz > 3.2f ? 2 : 1; SesCalar.Adim(p, Zemin(p), tur, true); if (H.Akis != null) H.Akis.AyakIzi(p, tur); }
+        void Ayak(Vector3 p, float hiz) { int tur = hiz > 6f ? 3 : hiz > 3.2f ? 2 : 1; SesCalar.Adim(p, Zemin(p), tur, true); if (H.Akis != null && p.z < HaritaCarpismaKoprusu.BekZ) H.Akis.AyakIzi(p, tur); }
         void Ileti(string s) => S.Duyur(s, 1.4f);
         void SesYaz(string ad, float v)
         {

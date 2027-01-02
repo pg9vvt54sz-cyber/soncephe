@@ -320,3 +320,9 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Telefonda ıslak zemin (web): çamurun dört dokusu tek dokuda birleşir, gürültü dokudan okunur. Yazılımla çizimde aynı kare 2016 ms'den 871 ms'ye indi; gerçek telefon ölçümü yoktur. Uygulamadaki zemin gölgelendiricisi gürültüyü yalnız gereken yerde hesaplar, tek dokulu çamur orada yoktur.
 - Sınama: sonuçlar `GECIS_LISTESI.md` ve commit iletilerinde. Unity Editor'de, telefonda ve pakette hiç çalıştırılmadı.
 - Bilinen sınırlar: gemide koltuktan koltuğa geçilir, güvertede yürünmez; maçın son bölümünde yeniden doğuş kapanır; web'de haritanın indirme paketi yaklaşık 111 MB (eskisi 33 MB).
+
+## Çanakkale'de bekleme, askerî uçak ve paraşüt; yükleme çubuğu (158, 2.1.2027; pakette değil, telefonda denenmedi)
+- Çanakkale'de maç 30 sn bekleme alanıyla başlar, askerî nakliye uçağından (92 m/sn) askerî paraşütle atlanır. Rastgele yerde doğma yalnız süren maça katılanda (`yd`), havadaki uçağa katılma `hv` iledir. Bölge takvimi 60 sn kaydı (`Bolge.cs`). Askerî boya ve paraşüt dolapta ve mağazada yoktur (`UcusHesap.Askeri`, `kiyafet.json` yalnız `parasutDesen`).
+- Düşüş: çubuğa dokunmadan dik aşağı bakınca da dalınır (`HavaHareketi.cs`, web `havaSur.js` ile aynı). Bekleme alanında haritanın deniz düzlemi gizlenir (`Sahne1915.cs`).
+- Yükleme çubuğu bütün haritalarda sol üstünde "NN/100" yazar, geri gitmez; payları web ile aynıdır (`YuklemeOrani.cs`, `MacSahnesi.cs`). Ana iş parçacığı uzun bir işle doluyken çubuk durur.
+- Sınama: `YuklemeTesti` (web `YUK` ile 3.076 kare aynı), `UcusTesti` (24 düşüş aynı), `AgSayi` (960 bölge anı aynı), `MacArayuzTesti` 136/136. Unity Editor'de, pakette ve telefonda çalıştırılmadı.

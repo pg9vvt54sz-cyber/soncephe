@@ -87,7 +87,7 @@ namespace SonCephe.Web.Harita
         /// <summary>Web koordinatı. true: yakındaki otlar hazır.</summary>
         internal bool Planla(double x, double y, double z, float hava, float q, bool gizli)
         {
-            if (!_hazir) return false; _gizli = gizli; Isik(); _su.Altta(y < 0 && _a.Al(x, z) < 0);
+            if (!_hazir) return false; bool bek = z > SonCephe.Web.Oyun.HaritaCarpismaKoprusu.BekZ; /* bekleme alanı haritanın dışında, uçak yolunun da ötesinde; deniz düzleminin üstündedir: deniz betonun üstünü örterdi */ _su.Gor(!bek); if (bek) gizli = true; _gizli = gizli; Isik(); _su.Altta(y < 0 && _a.Al(x, z) < 0);
             _sira.Clear(); for (int i = 0; i < _fener.Length; i++) { var f = _fener[i]; double dx = f.x + x, dy = f.y - y, dz = f.z - z, u = dx * dx + dy * dy + dz * dz; if (u < 4900) _sira.Add(new Vector2((float)u, i)); } _sira.Sort(Yakindan);
             for (int i = 0; i < Fener; i++) if (i < _sira.Count) { var f = _fener[(int)_sira[i].y]; f.w *= 1.25f * Mathf.Clamp01((4900 - _sira[i].x) / 1800); _yakin[i] = f; } else _yakin[i] = Vector4.zero; Shader.SetGlobalVectorArray(FenerNo, _yakin);
             Otlar(x, y, z, gizli ? 1e3f : hava, q); return !_eksik;

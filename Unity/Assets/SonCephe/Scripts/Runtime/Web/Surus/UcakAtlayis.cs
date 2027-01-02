@@ -27,7 +27,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Haritanın kenarı (AracYonetici.dunya verilir); null: çekme yok.</summary>
         public SurusDunyasi sinir; /// <summary>Takılı paraşüt deseni; boşsa karakterin "parasut" yuvası.</summary>
         public Func<string> parasutDeseni; /// <summary>Uzak kişinin paraşüt deseni (kişi numarası).</summary>
-        public Func<int, string> uzakDesen; /// <summary>Uçağın boyası 0–4; verilmezse maçtan.</summary>
+        public Func<int, string> uzakDesen; /// <summary>Uçağın boyası 0–5; verilmezse maçtan.</summary>
         public Func<int> boya; /// <summary>Sunucusuz oyunda uçaktaki bot sayısı.</summary>
         public Func<int> kalanBot;
         /// <summary>Ekran kararmışken: çanta ve silahlar maçın başlangıcına döner, bekleme alanının eşyası kalkar (giris.js birak).</summary>
@@ -67,7 +67,9 @@ namespace SonCephe.Web.Surus
             if (b.Donus != null && b.Donus.Yer >= MacYeri.Hava) { if (Faz != UcusFazi.Savas) Bitir(); return; } if (Faz != UcusFazi.Savas) return; // aynı maça yeniden bağlandı: saat zaten sunucunun
             Bekle(b.Donus != null ? (Vector3?)null : b.Yerim);
         }
-        int BoyaNo(MacBaslangic b) { if (boya != null) return Mathf.Clamp(boya(), 0, UcusHesap.DesenSayisi - 1); int d = b != null && b.Giris.Ham.Var ? b.Giris.Ham["ds"].Tam(-1) : -1; return d >= 0 && d < UcusHesap.DesenSayisi ? d : b != null ? (int)(Math.Abs(b.MacNo) % UcusHesap.DesenSayisi) : UnityEngine.Random.Range(0, UcusHesap.DesenSayisi); }
+        int BoyaNo(MacBaslangic b) { if (boya != null) return Mathf.Clamp(boya(), 0, UcusHesap.Askeri); return b != null ? UcusHesap.Desen(b.Harita, b.Giris.Ham.Var ? b.Giris.Ham["ds"].Tam(-1) : -1, b.MacNo) : UnityEngine.Random.Range(0, UcusHesap.DesenSayisi); }
+        /// <summary>Haritanın herkese taktığı paraşüt (parasut.js askeri): Çanakkale'de kuşanılan yerine askerî kanat. Yoksa null.</summary>
+        string HaritaParasutu => mac != null && mac.Baslangic != null && mac.Baslangic.Harita == "canakkale" ? "askeri" : null;
         /// <summary>Sunucusuz oyun: haritanın yarı ölçüleri (m) ve uçak hızı.</summary>
         public void BaslaYerel(double X, double Z, double hiz = UcusHesap.OlaganHiz) { ucus = new UcusHesap(UcusHesap.Rota(X, Z, () => UnityEngine.Random.value), hiz); _boya = BoyaNo(null); _t0 = Time.realtimeSinceStartupAsDouble + BeklemeVeri.Sure; Bekle(null); }
 
@@ -128,7 +130,7 @@ namespace SonCephe.Web.Surus
         // ---- paraşüt görünümü
         async void KanatHazirla()
         {
-            var a = oyuncu.animator; if (a == null || _kanatKuruluyor) return; string d = parasutDeseni != null ? parasutDeseni() : null; if (string.IsNullOrEmpty(d)) { var g = a.GetComponentInParent<KarakterGorunum>(); if (g == null) g = a.GetComponentInChildren<KarakterGorunum>(); if (g != null && g.Eq != null) d = g.Eq["parasut"]; } if (_kanat != null && _kanatDesen == d) return;
+            var a = oyuncu.animator; if (a == null || _kanatKuruluyor) return; string d = HaritaParasutu; if (d == null && parasutDeseni != null) d = parasutDeseni(); if (string.IsNullOrEmpty(d)) { var g = a.GetComponentInParent<KarakterGorunum>(); if (g == null) g = a.GetComponentInChildren<KarakterGorunum>(); if (g != null && g.Eq != null) d = g.Eq["parasut"]; } if (_kanat != null && _kanatDesen == d) return;
             _kanatKuruluyor = true; try { if (_kanat == null) _kanat = a.gameObject.AddComponent<ParasutGorunum>(); _kanatDesen = d; await _kanat.Kur(d); if (_kanat != null && oyuncu != null && oyuncu.Mantik.hal == HareketHali.Hava && oyuncu.Mantik.parasut && _kanat.Durum == ParasutHesap.Hal.Kapali) _kanat.Acil(); } catch (Exception e) { Debug.LogException(e); } _kanatKuruluyor = false;
         }
         void KanatKare(float dt)
@@ -143,7 +145,7 @@ namespace SonCephe.Web.Surus
                 if (u.k != null && !u.k.Guncelle(dt) && !u.acik && !u.kuruluyor) { Destroy(u.k); u.k = null; }
             }
         }
-        async void UzakKur(Uzak u) { if (u.kuruluyor) return; u.kuruluyor = true; try { u.k = u.kok.gameObject.AddComponent<ParasutGorunum>(); if (u.acik) u.k.Acil(); await u.k.Kur(uzakDesen != null ? uzakDesen(u.no) : null); } catch (Exception e) { Debug.LogException(e); } u.kuruluyor = false; }
+        async void UzakKur(Uzak u) { if (u.kuruluyor) return; u.kuruluyor = true; try { u.k = u.kok.gameObject.AddComponent<ParasutGorunum>(); if (u.acik) u.k.Acil(); await u.k.Kur(HaritaParasutu ?? (uzakDesen != null ? uzakDesen(u.no) : null)); } catch (Exception e) { Debug.LogException(e); } u.kuruluyor = false; }
         /// <summary>Uzak oyuncunun gövdesi: paraşütü ağdaki hâline göre açılıp kapanır.</summary>
         public void GovdeKaydet(int kisi, Transform kok) { GovdeSil(kisi); _uzak.Add(new Uzak { no = kisi, kok = kok }); }
         public void GovdeSil(int kisi) { for (int i = _uzak.Count - 1; i >= 0; i--) if (_uzak[i].no == kisi) { if (_uzak[i].k != null) Destroy(_uzak[i].k); _uzak.RemoveAt(i); } }

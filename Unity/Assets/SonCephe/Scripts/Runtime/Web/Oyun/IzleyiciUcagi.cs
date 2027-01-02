@@ -11,7 +11,7 @@ namespace SonCephe.Web.Oyun
     public sealed class IzleyiciUcagi
     {
         const double SonraSn = 20; readonly UcusHesap _u; readonly Transform _kok; readonly Nokta _p = new Nokta(); NakliyeUcagi _g; float _boy = 30f; bool _bitti;
-        public IzleyiciUcagi(Transform ust, MacBaslangic b) { _u = new UcusHesap(b.Giris.Yol, BeklemeVeri.UcakHizi(b.Harita)); _kok = new GameObject("IzlenenUcak").transform; _kok.SetParent(ust, false); int d = b.Giris.Ham.Var ? b.Giris.Ham["ds"].Tam(-1) : -1; Yukle(d >= 0 && d < UcusHesap.DesenSayisi ? d : (int)(Math.Abs(b.MacNo) % UcusHesap.DesenSayisi)); }
+        public IzleyiciUcagi(Transform ust, MacBaslangic b) { _u = new UcusHesap(b.Giris.Yol, BeklemeVeri.UcakHizi(b.Harita)); _kok = new GameObject("IzlenenUcak").transform; _kok.SetParent(ust, false); Yukle(UcusHesap.Desen(b.Harita, b.Giris.Ham.Var ? b.Giris.Ham["ds"].Tam(-1) : -1, b.MacNo)); }
         async void Yukle(int boya)
         {
             try { var g = await NakliyeUcagi.Olustur(_kok, boya); if (g == null) return; if (_bitti || _kok == null) { UnityEngine.Object.Destroy(g.gameObject); return; } _g = g; float en = 0f; foreach (var r in g.GetComponentsInChildren<Renderer>()) en = Mathf.Max(en, r.bounds.size.x, r.bounds.size.z); if (en > 5f) _boy = en; g.gameObject.SetActive(false); }

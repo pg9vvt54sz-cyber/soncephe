@@ -26,6 +26,8 @@ namespace SonCephe.Web.Harita
         }
         /// <summary>Suda hareket edenin bıraktığı halka (web koordinatı).</summary>
         internal void Birak(float x, float z, float guc) { _iz[_sira] = new Vector4(x, z, 0, guc); _sira = (_sira + 1) % Iz; _izVar = true; }
+        /// <summary>Su yüzü çizilsin mi.</summary>
+        internal void Gor(bool g) { if (G != null && G.activeSelf != g) G.SetActive(g); }
         /// <summary>Kamera su yüzünün altında mı.</summary>
         internal void Altta(bool alt) { if (alt == _altta) return; _altta = alt; Shader.SetGlobalFloat(AltNo, alt ? 1 : 0); }
         internal void Kare()

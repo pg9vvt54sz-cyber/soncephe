@@ -10,7 +10,7 @@ namespace SonCephe.Web.Ag
     public sealed class Bolge
     {
         // [daralma başlangıcı, daralma süresi, yeni yarıçap, dışarıda saniyede can]
-        static readonly double[][] Canakkale = { new double[] { 540, 260, 1050, 0.3 }, new double[] { 880, 150, 620, 0.7 }, new double[] { 1110, 110, 350, 1.2 }, new double[] { 1290, 95, 190, 2.2 }, new double[] { 1455, 85, 100, 3.5 }, new double[] { 1605, 70, 50, 5.5 }, new double[] { 1740, 60, 22, 8.5 }, new double[] { 1890, 80, 0.1, 12 } };
+        static readonly double[][] Canakkale = { new double[] { 600, 260, 1050, 0.3 }, new double[] { 940, 150, 620, 0.7 }, new double[] { 1170, 110, 350, 1.2 }, new double[] { 1350, 95, 190, 2.2 }, new double[] { 1515, 85, 100, 3.5 }, new double[] { 1665, 70, 50, 5.5 }, new double[] { 1800, 60, 22, 8.5 }, new double[] { 1950, 80, 0.1, 12 } };
         static readonly double[][] Ada = { new double[] { 420, 230, 1050, 0.3 }, new double[] { 760, 150, 620, 0.7 }, new double[] { 1000, 110, 350, 1.4 }, new double[] { 1190, 90, 190, 2.6 }, new double[] { 1350, 70, 95, 4.5 }, new double[] { 1480, 60, 42, 7 }, new double[] { 1595, 50, 16, 10 }, new double[] { 1690, 50, 0.1, 12 } };
 
         /// <summary>Son alanın kapandığı yer [x, z] (web/bolge.js BITIS.canakkale): her maç ortadaki kalenin avlusu. Sunucudaki sabitle aynı olmalıdır.</summary>

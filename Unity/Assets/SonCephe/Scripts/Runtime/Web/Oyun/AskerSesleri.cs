@@ -22,7 +22,7 @@ namespace SonCephe.Web.Oyun
         const string Kalan = "bayilt";
         const float Adim = .25f, YaziSn = 2.6f; readonly MacSahnesi S; readonly Dictionary<string, AudioClip> _klip = new Dictionary<string, AudioClip>(); readonly Dictionary<string, double> _son = new Dictionary<string, double>(); readonly Dictionary<string, int> _sira = new Dictionary<string, int>();
         struct Bekleyen { public string t, ek; public double z; } struct Dusen { public Vector3 yer; public float r; public double son; } struct Hucum { public HavaHucumu h; public double bas; }
-        readonly List<Bekleyen> _bek = new List<Bekleyen>(); readonly List<Dusen> _dus = new List<Dusen>(); readonly List<Hucum> _huc = new List<Hucum>(); AudioSource _a; bool _kapandi, _yatS, _oncVar, _oncYere, _oncDol, _gorVar; float _t; double _z, _bitti = -99, _bit, _ar, _arT, _uc, _gorZ; string _kon, _oncSilah; int _oncMermi; float _oncCan, _yur; Vector3 _gor, _ey; bool _eyVar; double _konO;
+        readonly List<Bekleyen> _bek = new List<Bekleyen>(); readonly List<Dusen> _dus = new List<Dusen>(); readonly List<Hucum> _huc = new List<Hucum>(); AudioSource _a; bool _kapandi, _yatS, _oncVar, _oncYere, _oncDol, _gorVar; float _t; double _z, _acildi = -1, _bitti = -99, _bit, _ar, _arT, _uc, _gorZ; string _kon, _oncSilah; int _oncMermi; float _oncCan, _yur; Vector3 _gor, _ey; bool _eyVar; double _konO;
 
         public AskerSesleri(MacSahnesi s)
         {
@@ -67,7 +67,7 @@ namespace SonCephe.Web.Oyun
         {
             if ((_t += dt) < Adim || _kapandi) return; float d = Mathf.Min(1.5f, _t); _t = 0f; _z += d; if (_kon != null && _z > _bit + .6) { _kon = null; _bitti = _z; } for (int i = _dus.Count - 1; i >= 0; i--) if (_dus[i].son < _z) _dus.RemoveAt(i);
             var o = S.savas.oyuncuSavas; if (!S.Hazir || S.mac.PerdeAcik || S.mac.Sonuc != null) { Sifirla(); return; } if (o.sag && o.yarali) { if (_oncVar && !_oncYere) { _bek.Clear(); De("yardim"); } _oncVar = _oncYere = true; _gorVar = _eyVar = false; return; }
-            bool ucakta = S.ucak != null && S.ucak.Faz == UcusFazi.Ucak || S.mac.Baslangic != null && S.mac.Baslangic.YerdeDogma && S.mac.SavasSn < 25; if (ucakta && _uc >= 0) { _uc += d; if (_uc > 1.5 && (_klip.ContainsKey("hk_kazamiz") || _uc > 8)) { _uc = -1; De("kazamiz"); } }
+            if (_acildi < 0) _acildi = _z; /* ekran açıldı: süren maça yerden katılanda açılış sözü bu andan sayılır */ bool ucakta = S.ucak != null && S.ucak.Faz == UcusFazi.Ucak || S.mac.Baslangic != null && S.mac.Baslangic.YerdeDogma && _z - _acildi < 25; if (ucakta && _uc >= 0) { _uc += d; if (_uc > 1.5 && (_klip.ContainsKey("hk_kazamiz") || _uc > 8)) { _uc = -1; De("kazamiz"); } }
             bool on = o.sag && o.arac < 0 && !o.Havada && (S.ucak == null || S.ucak.Faz == UcusFazi.Savas) && S.mac.Faz == "savas"; if (!on) { Sifirla(); return; }
             var q = S.oyuncu.Yer; string g = o.canta.Elde; var M = o.canta.MermiAl(g); int mermi = M != null ? M.sarjor : -1; bool dol = o.atis.Dolduruyor; if (_oncYere) _oncVar = _oncYere = false; if (_arT <= 0) _arT = _z + UnityEngine.Random.Range(14f, 26f);
             if (_oncVar) { if (o.can > 0 && o.can <= 50 && _oncCan > 50) De("vuruldum"); if (g == _oncSilah && mermi == 0 && _oncMermi > 0) De("mermi"); if (dol && !_oncDol && _z - Son("mermi", -99) > 5) De("sarjor"); } _oncVar = true; _oncCan = o.can; _oncSilah = g; _oncMermi = mermi; _oncDol = dol;

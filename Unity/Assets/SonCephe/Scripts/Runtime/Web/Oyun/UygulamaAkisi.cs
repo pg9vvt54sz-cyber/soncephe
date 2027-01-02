@@ -36,7 +36,7 @@ namespace SonCephe.Web.Oyun
         {
             try
             {
-                Y = ArayuzCizici.Al().Yonetici; Y.CizimHatasi = Cizilemedi; if (_yuk == null || !_yuk.Acik) _yuk = Y.Ac(new YuklemeEkrani()); _yuk.Ilerle("", -1f); await Icerik.Hazirlik; if (_kapaniyor) return; await Tablolar(); if (_kapaniyor) return;
+                Y = ArayuzCizici.Al().Yonetici; Y.CizimHatasi = Cizilemedi; if (_yuk == null || !_yuk.Acik) _yuk = Y.Ac(new YuklemeEkrani()); _yuk.Ilerle(0, 30); await Icerik.Hazirlik; if (_kapaniyor) return; await Tablolar(); if (_kapaniyor) return;
                 MacArayuzu.AyarlariBagla(); try { if (_ag == null) { _ag = AgSurucu.Al(); _ag.IstemciDegisti += IstemciYenilendi; } } catch (Exception e) { Debug.LogException(e, this); } // ağ kurulamasa da ekranlar ve çevrim dışı Eğitim açılır
                 Oturum = new Oturum(this, Y) { Anasayfa = Anasayfa }; if (_ag != null) IstemciYenilendi(); // ayarlar (AyarKoprusu) burada bağlanır: giriş yapılmış olması gerekmez
             }
@@ -44,15 +44,15 @@ namespace SonCephe.Web.Oyun
             {
                 Debug.LogException(e, this); if (!_kapaniyor) HataEkrani.Goster("Oyun açılırken bir sorun oldu: " + e.Message, "TEKRAR DENE'ye bas. Düzelmezse kaydı paylaş, uygulamayı kapatıp yeniden aç.", Hazirla); return; // oturum yokken giriş ekranı açılamaz: boş ekran kalırdı
             }
-            if (!_kapaniyor) Makine.HazirlikBitti();
+            if (_kapaniyor) return; YuklemeBitir(); Makine.HazirlikBitti();
         }
         /// <summary>Ekran hiç çizilemediyse oyuncu boş görüntüye bakıyordur: nedeni yazılır. Önceki çizimi duran ekranda yalnız kayda geçer.</summary>
         void Cizilemedi(Ekran e, Exception h) { Debug.LogException(h, this); if (e.Kok == null) HataEkrani.Goster("Ekran çizilemedi (" + e.GetType().Name + "): " + h.Message, "Kaydı paylaş, uygulamayı kapatıp yeniden aç.", e.Yenile); }
         /// <summary>Giriş ekranını bekletmeden önce açılan veri tabloları. Biri açılamazsa oyun yine açılır; eksik tablo sahne kurulurken yeniden istenir.</summary>
-        static async Task Tablolar()
+        async Task Tablolar()
         {
             var L = new Func<Task>[] { HaritaKatalog.Yukle, SesVeri.Yukle, SilahVeri.Yukle, DesenVeri.Yukle, () => KarakterKatalog.Yukle() };
-            foreach (var f in L) try { await f(); } catch (Exception e) { Debug.LogException(e); }
+            for (int i = 0; i < L.Length; i++) { try { await L[i](); } catch (Exception e) { Debug.LogException(e); } if (_yuk != null && _yuk.Acik) _yuk.Ilerle(30, 92, (i + 1f) / L.Length); }
         }
         void OnDestroy() { if (Aktif != this) return; _kapaniyor = true; Aktif = null; if (_ag != null) _ag.IstemciDegisti -= IstemciYenilendi; Birak(_bagli); if (Oturum != null) Oturum.Birak(); }
         void OnApplicationQuit() => _kapaniyor = true;
@@ -90,11 +90,11 @@ namespace SonCephe.Web.Oyun
         public long KayitliMac { get => long.TryParse(PlayerPrefs.GetString(KMac, "0"), out long v) ? v : 0; set { PlayerPrefs.SetString(KMac, value.ToString()); PlayerPrefs.Save(); } }
         void IAkisIsleri.KapiAc(string yazi) { YuklemeKapat(); LobiSahnesineGec(); Kapi(); Soyle(yazi); }
         void Kapi() { if (Y.Bul<AcilisEkrani>() == null) Y.Ac(new AcilisEkrani()); }
-        void IAkisIsleri.LobiAc(string yazi) { LobiSahnesineGec(); if (Y.Bul<LobiEkrani>() == null) Y.Ac(new LobiEkrani()); Soyle(yazi); }
+        void IAkisIsleri.LobiAc(string yazi) { YuklemeKapat(); LobiSahnesineGec(); if (Y.Bul<LobiEkrani>() == null) Y.Ac(new LobiEkrani()); Soyle(yazi); }
         void IAkisIsleri.MacBirak() { var a = Istemci; if (a != null && a.Mac.Durum != MacDurumu.Yok) a.Mac.Birak(); if (a != null) a.Izleme.Birak(); }
         async void IAkisIsleri.MacaDon() { try { await Istemci.Eslesme.Don(); } catch (AgHata h) { KayitliMac = 0; if (h.Kod != "iptal") Soyle("Maçına dönülemedi: " + Ekran.Hata(h)); } catch (Exception e) { Debug.LogException(e, this); } }
         void IAkisIsleri.HataGoster(string yazi) { if (_yuk == null || !_yuk.Acik) YuklemeAc(); _yuk.yeniden = Makine.TekrarDene; _yuk.lobi = () => Makine.LobiyeDon(null); _yuk.kayit = HataEkrani.Ac; _yuk.Hata(yazi); HataEkrani.Adim("hata: " + yazi); }
-        void IAkisIsleri.OyunBasladi() { YuklemeKapat(); IcerikGuncelleyici.Hazir(); }
+        void IAkisIsleri.OyunBasladi() { YuklemeBitir(); IcerikGuncelleyici.Hazir(); }
         void IAkisIsleri.SahneKur(int nesil, bool egitim) { Y.HepsiniKapat(e => e.Kat < 200 && !(e is YuklemeEkrani)); YuklemeAc(); Sirala(() => OyunKur(nesil, egitim)); }
         string HaritaAdi() { var a = Istemci; return !Makine.Egitim && a != null && a.Mac.Baslangic != null ? a.Mac.Baslangic.Harita : MacSahnesi.EgitimHaritasi; }
         void Soyle(string yazi) { if (string.IsNullOrEmpty(yazi)) return; _yazi = yazi; _yaziT = .15f; }
@@ -107,10 +107,12 @@ namespace SonCephe.Web.Oyun
         // ------------------------------------------------------------ yükleme ekranı
         void YuklemeAc()
         {
-            YuklemeKapat(); _yuk = new YuklemeEkrani(); Y.Ac(_yuk); Ilerle("Yükleniyor…", 0f);
+            YuklemeKapat(); _yuk = new YuklemeEkrani(); Y.Ac(_yuk); Ilerle("Yükleniyor…", 0f, 4f, 0f);
         }
         void YuklemeKapat() { if (_yuk != null && _yuk.Acik) Y.Kapat(_yuk); _yuk = null; }
-        void Ilerle(string yazi, float o) { HataEkrani.Adim(yazi); if (_yuk != null && _yuk.Acik) _yuk.Ilerle(yazi, o); }
+        /// <summary>Yükleme bitti: çubuk 100/100 görünür, ekran kendisi kapanır.</summary>
+        void YuklemeBitir() { var y = _yuk; _yuk = null; if (y != null && y.Acik) y.Bitir(); }
+        void Ilerle(string yazi, float bas, float son, float k) { HataEkrani.Adim(yazi); if (_yuk != null && _yuk.Acik) _yuk.Ilerle(bas, son, k); }
 
         // ------------------------------------------------------------ sahneler
         void Sirala(Func<Task> f) { int no = ++_gecNo; _gecis = Sirada(_gecis, f, no); }
@@ -123,13 +125,13 @@ namespace SonCephe.Web.Oyun
         {
             if (nesil != Makine.Nesil) return; MobilePerformanceManager.LoadingScreen(); if (MacSahnesi.Aktif != null) MacSahnesi.Aktif.Kapat(); if (!await SahneAc(SCOyunAyar.Mac)) { Makine.Kuruldu(nesil, "Oyun sahnesi açılamadı. Uygulamayı kapatıp yeniden aç."); return; }
             await Temizle(); if (_kapaniyor || nesil != Makine.Nesil) return; var s = MacSahnesi.Aktif; if (s == null) { Makine.Kuruldu(nesil, "Oyun sahnesi eksik. Uygulamayı yeniden kur."); return; }
-            s.Bitti += Makine.LobiyeDon; string h; try { h = await s.Kur(Istemci, egitim, Istemci != null ? Istemci.Lobi.Secim : null, (y, o) => { if (nesil == Makine.Nesil) Ilerle(y, o); }); } catch (Exception e) { Debug.LogException(e, this); h = "Oyun kurulamadı: " + e.Message; } if (_kapaniyor) return; if (h != null && s != null) s.Kapat(); GC.Collect(); /* haritanın açılan paketleri (100 MB'ı aşar) yükleme ekranı kalkmadan toplanır: ilk dakikada toplama takılması olmaz */ if (nesil == Makine.Nesil) Makine.Kuruldu(nesil, h);
+            s.Bitti += Makine.LobiyeDon; string h; try { h = await s.Kur(Istemci, egitim, Istemci != null ? Istemci.Lobi.Secim : null, (y, x, z, k) => { if (nesil == Makine.Nesil) Ilerle(y, x, z, k); }); } catch (Exception e) { Debug.LogException(e, this); h = "Oyun kurulamadı: " + e.Message; } if (_kapaniyor) return; if (h != null && s != null) s.Kapat(); GC.Collect(); /* haritanın açılan paketleri (100 MB'ı aşar) yükleme ekranı kalkmadan toplanır: ilk dakikada toplama takılması olmaz */ if (nesil == Makine.Nesil) Makine.Kuruldu(nesil, h);
         }
         /// <summary>Sahneyi tek başına açar; eskisi bellekten çıkar.</summary>
         async Task<bool> SahneAc(string ad)
         {
             if (!Application.CanStreamedLevelBeLoaded(ad)) { Debug.LogError("[SonCephe] sahne derleme listesinde yok: " + ad); return false; }
-            var i = SceneManager.LoadSceneAsync(ad, LoadSceneMode.Single); if (i == null) return false; while (!i.isDone) { if (_kapaniyor) return false; await Task.Yield(); } return !_kapaniyor;
+            var i = SceneManager.LoadSceneAsync(ad, LoadSceneMode.Single); if (i == null) return false; while (!i.isDone) { if (_kapaniyor) return false; if (ad == SCOyunAyar.Mac && _yuk != null && _yuk.Acik) _yuk.Ilerle(0, 4, i.progress); await Task.Yield(); } return !_kapaniyor;
         }
         /// <summary>Önceki haritadan kalan ağ, doku ve sesler bırakılır; bir haritadan ötekine bellek birikmez.</summary>
         async Task Temizle() { var i = Resources.UnloadUnusedAssets(); while (!i.isDone) { if (_kapaniyor) return; await Task.Yield(); } GC.Collect(); }

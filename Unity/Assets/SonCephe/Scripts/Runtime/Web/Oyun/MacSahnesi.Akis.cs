@@ -27,7 +27,7 @@ namespace SonCephe.Web.Oyun
         }
         void IlkMesaj(MacBaslangic b)
         {
-            if (b == null) durum.DuyuruYaz("Eğitim alanı: silah ve malzemeyi masalardan al, araçlar arkada", 4f); else if (Seyirci || b.Donus != null) return; else if (ucak != null && ucak.Faz == UcusFazi.Bekleme) durum.DuyuruYaz("Bekleme alanı: silahları masalardan al ve dene", 4f); else if (!b.Arena) durum.DuyuruYaz("Maç başladı · silahını çevrenden topla", 3.5f);
+            if (b == null) durum.DuyuruYaz("Eğitim alanı: silah ve malzemeyi masalardan al, araçlar arkada", 4f); else if (Seyirci || b.Donus != null && b.Donus.GeriDonus) return; else if (b.YerdeDogma) durum.DuyuruYaz("Süren maça katıldın · silahını çevrenden topla", 4f); else if (b.Donus != null) return; else if (ucak != null && ucak.Faz == UcusFazi.Bekleme) durum.DuyuruYaz("Bekleme alanı: silahları masalardan al ve dene", 4f); else if (!b.Arena) durum.DuyuruYaz("Maç başladı · silahını çevrenden topla", 3.5f);
         }
         /// <summary>Haritanın ışık saati: bekleme alanında 0, sonra maç saniyesi.</summary>
         double IsikSaati() { if (mac == null) return _isikSn; return mac.Faz == "bekle" ? 0 : Math.Max(0, mac.SavasSn); }

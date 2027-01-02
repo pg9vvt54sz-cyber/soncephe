@@ -5,7 +5,7 @@ globalThis.window ??= globalThis; globalThis.document ??= { createElement: () =>
 const al = f => import(path.join(WEB, f)), THREE = await al('lib/three.module.js'), GM = await al('giris.js'), { havaSur } = await al('havaSur.js'), U = await al('ucakui.js'), V3 = THREE.Vector3, src = fs.readFileSync(path.join(WEB, 'game.js'), 'utf8');
 const kes = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw Error('game.js değişmiş: ' + a); return src.slice(i, j); }, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const rast = t => { let s = t >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let x = Math.imul(s ^ s >>> 15, 1 | s); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; }; };
-const O = { rota: [], ucus: [], dusus: [], desen: U.UCAK_DESEN.length, sabit: [GM.BEKLE, GM.ALAN.x, GM.ALAN.z] };
+const O = { rota: [], ucus: [], dusus: [], desen: U.UCAK_DESEN.length, askeri: U.ASKERI ?? -1, sabit: [GM.BEKLE, GM.ALAN.x, GM.ALAN.z] };
 for (let i = 1; i <= 40; i++) O.rota.push([i, ...GM.rota(i % 3 ? 2048 : 1024, i % 2 ? 2048 : 1024, rast(i))]);
 let anlik = 0; performance.now = () => anlik;
 for (let n = 1; n <= 6; n++) { // uçağın yeri, salınımı ve kamerası

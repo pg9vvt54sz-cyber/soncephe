@@ -79,7 +79,7 @@ namespace SonCephe.Web.Arayuz
         void Yatti(RevirKaydi r) { yatan[r.Kisi] = new Yatan { r = r, t = H.Zaman - r.GecenSn }; if (r.Kisi == H.M.Ben) { Hak = r.KalanCan; H.Revirde = true; Yenile(); } }
         void Iptal(int i) { if (!yatan.Remove(i) || i != H.M.Ben) return; Yenile(); }
         void Dogdu(DogmaOlayi d) { yatan.Remove(d.Kisi); if (d.Kisi == H.M.Ben) return; if (H.M.Uye(d.Kisi) != null) H.Serit.Olay(H.KisiAdi(d.Kisi) + (d.Yerde ? " yeniden doğdu" : " revirden çıktı, yeniden atlıyor")); }
-        void Kalktim(RevirdenCikis c) { Cik(c.KalanCan); string s = string.IsNullOrEmpty(c.Silah) || SilahVeri.Bul(c.Silah) == null ? null : SavasCantasi.EsyaAdi("w_" + c.Silah); bool son = !Kapali && Hak <= 0; H.Mesaj((son ? "Son canın!" : HakYazi(Hak)) + (s != null ? (son ? " " : " · ") + s + " elinde" : son ? " Silahını yakından topla" : ""), 3.5f); }
+        void Kalktim(RevirdenCikis c) { Cik(c.KalanCan); string s = string.IsNullOrEmpty(c.Silah) || SilahVeri.Bul(c.Silah) == null ? null : SavasCantasi.EsyaAdi("w_" + c.Silah); H.Mesaj((Kapali || Hak > 0 ? HakYazi(Hak) : "Son canın!") + (s != null ? " Elinde " + s + " var" : " Silahını yakından topla"), 3.5f); }
         void Ucaga(int n, KisiselUcak u) { Cik(n); H.Mesaj(Kapali || Hak > 0 ? HakYazi(Hak) : "Son canın! Yeniden canlanma hakkın kalmadı", 3.5f); }
         void Cik(int n) { Hak = n; H.Revirde = false; revirT = -1; yatan.Remove(H.M.Ben); Yenile(); }
         /// <summary>Öldüm ama hakkım var: yeniden doğana kadar panel açık kalır (web can55 oldum; süreyi sunucu/can55.js DOG belirler, 6 sn).</summary>

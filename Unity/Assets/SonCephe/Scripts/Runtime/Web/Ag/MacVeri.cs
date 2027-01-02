@@ -524,12 +524,14 @@ namespace SonCephe.Web.Ag
         /// <summary>Haritanın ışığı (Çanakkale): 1 alacakaranlık, 0 gündüz. Maç başında sunucu seçer; sonradan giren aynısını alır.</summary>
         public int Isik = 1;
         public double BeklemeSn, Baslangic, SunucuSaati;
-        /// <summary>Uçaksız harita: herkes yerde doğar.</summary>
+        /// <summary>Süren maça yerden katıldım: bekleme alanı ve uçak yoktur, yerim <see cref="Yerim"/>.</summary>
         public bool YerdeDogma;
+        /// <summary>Süren maça uçak havadayken katıldım: bekleme alanı atlanır, doğrudan uçaktayım.</summary>
+        public bool HavadaKatildi;
         /// <summary>Sunucu üstteki kask ve yeleğin atılmasını biliyor.</summary>
         public bool ZirhAtilir;
         public MacGiris Giris = new MacGiris();
-        /// <summary>Haritadaki kendi yerimiz. Yerde doğulan haritalarda (Çanakkale) ve dönüşte yükseklik de doğrudur; uçaklı haritada y = 0'dır, giriş <see cref="Giris"/> ile yapılır.</summary>
+        /// <summary>Haritadaki kendi yerimiz. Süren maça katılınca ve dönüşte yükseklik de doğrudur; bekleme alanında y = 0'dır, giriş <see cref="Giris"/> ile yapılır.</summary>
         public Vector3 Yerim;
         public MacDegisen Kapilar, Camlar;
         public List<MacKisi> Kisiler = new List<MacKisi>();
@@ -563,9 +565,9 @@ namespace SonCephe.Web.Ag
             var o = new MacBaslangic
             {
                 MacNo = mi, Harita = m["hr"].Metin(), Mod = m["mod"].Metin(), Faz = m["faz"].Metin(), TakimBoyu = m["boy"].Tam(4), Ben = m["ben"].Tam(), Takim = m["tk"].Tam(), TakimNo = m["no"].Tam(1), Tohum = unchecked((uint)m["tohum"].Uzun()),
-                BeklemeSn = m["bek"].Sayi(40), Baslangic = m["t0"].Sayi(), SunucuSaati = m["sn"].Sayi(), YerdeDogma = m["yd"].Evet, Isik = m["isk"].Tam(1), ZirhAtilir = m["zat"].Evet, Yerim = MacCevir.Yer(m["yer"][0].Sayi(), 0, m["yer"][1].Sayi()),
+                BeklemeSn = m["bek"].Sayi(40), Baslangic = m["t0"].Sayi(), SunucuSaati = m["sn"].Sayi(), YerdeDogma = m["yd"].Evet, HavadaKatildi = m["hv"].Evet, Isik = m["isk"].Tam(1), ZirhAtilir = m["zat"].Evet, Yerim = MacCevir.Yer(m["yer"][0].Sayi(), 0, m["yer"][1].Sayi()),
                 Kapilar = MacDegisen.Coz(m["kp"]), Camlar = MacDegisen.Coz(m["cm"]), Izlenen = m["sey"].Metin(null),
-                Giris = new MacGiris { UcusHizi = m["hr"].Esit("ada") ? 92 : 58, BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object>, Boya = go["ds"].Tam(-1), Ham = JsonBelge.Coz("{\"ds\":" + go["ds"].Tam(-1) + "}").Kok }
+                Giris = new MacGiris { UcusHizi = m["hr"].Esit("ada") || m["hr"].Esit("canakkale") ? 92 : 58, BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object>, Boya = go["ds"].Tam(-1), Ham = JsonBelge.Coz("{\"ds\":" + go["ds"].Tam(-1) + "}").Kok }
             };
             foreach (var k in m["kisi"]) o.Kisiler.Add(MacKisi.Coz(k));
             if (m["arac"].Var) o.Savas = SavasBilgisi.Coz(m);

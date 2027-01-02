@@ -9,7 +9,10 @@ namespace SonCephe.Web.Surus
     /// </summary>
     public sealed class UcusHesap
     {
-        public const double Bekle = 40, Atla = 6, OlaganHiz = 58, Irtifa = 1500, Kalkis = 14; public const int DesenSayisi = 5;
+        public const double Bekle = 40, Atla = 6, OlaganHiz = 58, Irtifa = 1500, Kalkis = 14; /// <summary>Rastgele seçilen boya sayısı; askerî boya bunların dışındadır.</summary>
+        public const int DesenSayisi = 5, Askeri = 5;
+        /// <summary>Uçağın boyası (giris.js desen): Çanakkale'de hep askerî, ötekilerde sunucunun seçtiği; yoksa maç numarasından.</summary>
+        public static int Desen(string harita, int sunucu, long macNo) => harita == "canakkale" ? Askeri : sunucu >= 0 && sunucu < DesenSayisi ? sunucu : (int)(Math.Abs(macNo) % DesenSayisi);
         /// <summary>r: giriş x, giriş z, yön, uzunluk · oto: atlamayanın atıldığı saniye · bakis0: uçaktaki ilk bakış yönü.</summary>
         public readonly double[] r; public readonly double hiz, irtifa, oto, yonX, yonZ, bakis0;
 

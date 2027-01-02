@@ -5,7 +5,7 @@ static partial class ArayuzTesti
     static async Task<SinamaUygulamasi> Adli(string ad) { var u = Yeni(844, 390); await u.Istemci.Kayit(ad, "sifre123", "sifre123", true); u.O.Anasayfa = () => new LobiEkrani(); u.O.Girildi(); await Uyu(250); return u; }
     static async Task Bolum_galeri()
     {
-        var z = Yeni(844, 390); var yk = new YuklemeEkrani(); z.Y.Ac(yk); yk.Ilerle("", .62f); await Cek(z, "00_acilis", 300);
+        var z = Yeni(844, 390); var yk = new YuklemeEkrani(); z.Y.Ac(yk); yk.Ilerle(60, 66, 1); for (int i = 0; i < 40; i++) yk.Oran.Kare(.05); await Cek(z, "00_acilis", 300);
         var g = Yeni(844, 390); g.Y.Ac(new AcilisEkrani()); await Uyu(300); await Cek(g, "01_giris", 200); await Bas(g, "Kayıt Ol"); await Cek(g, "01b_kayit", 200);
         var a = await Adli("Ali"); string[] ad = { "heli", "tvertugrul", "Esma", "deniz", "Poyraz" }; var L = new SinamaUygulamasi[5]; for (int i = 0; i < 5; i++) L[i] = await Adli(ad[i]);
         await Ver(a.O.Ben, "\"name\":\"Ali\",\"uk\":\"tr\"," + RutbeAlan(6240, 295, 135)); int[] rp = { 4300, 3950, 5600, 2400, 1700 }; for (int i = 0; i < 5; i++) await Ver(L[i].O.Ben, "\"name\":\"" + ad[i] + "\",\"uk\":\"tr\"," + RutbeAlan(rp[i], 40 + i * 9, 9 + i));

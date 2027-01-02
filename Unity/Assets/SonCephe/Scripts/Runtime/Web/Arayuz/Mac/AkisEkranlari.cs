@@ -10,21 +10,29 @@ namespace SonCephe.Web.Arayuz
     /// </summary>
     public sealed class YuklemeEkrani : Ekran
     {
-        public Action yeniden, lobi, kayit; string yazi = ""; bool hata; float oran; Dugum cubuk;
+        public Action yeniden, lobi, kayit; string yazi = ""; bool hata; Dugum cubuk, sayi; int yazilan = -1; float kapanT = -1;
+        /// <summary>Çubuğun sayısı; aşama payları çağırandadır.</summary>
+        public readonly YuklemeOrani Oran = new YuklemeOrani();
         public override int Kat => 95; public override Canli Giris => Canli.Yok; public override void Geri() { if (hata && lobi != null) lobi(); }
 
-        /// <summary>İlerleme (0-1): alttaki çubuk dolar. Yazı yalnız hata kaydı içindir, ekranda görünmez (kullanıcı kararı).</summary>
-        public void Ilerle(string t, float o)
-        {
-            float y = o >= 0 ? Mathf.Clamp01(o) : oran; if (!hata && cubuk != null && y == oran) return; bool kur = hata || cubuk == null; hata = false; oran = y; yazi = ""; if (!Acik) return; if (kur) { Yenile(); return; } cubuk.EnKoy(Dolu());
-        }
-        /// <summary>Alt çubuk: ekranın iki yanından eşit boşluk, en altta.</summary>
-        float Yan => Mathf.Max(Mathf.Max(Y.GS, Y.GR) + 14, Y.En * .05f); float Dolu() => Mathf.Max(CBoy, (Y.En - Yan * 2) * oran); const float CBoy = 6;
-        public void Hata(string t) { hata = true; yazi = t; Yenile(); }
+        /// <summary>İlerleme: aşamanın çubuktaki payı (bas–son, 0–100) ve aşamanın ne kadarının bittiği (0–1). Çubuk geri gitmez.</summary>
+        public void Ilerle(float bas, float son, float k = 0) { Oran.Bildir(bas, son, k); if (hata) { hata = false; yazi = ""; Yenile(); } }
+        /// <summary>Çubuk 100/100 olur ve kısa süre görünür, sonra ekran kapanır. Hata yazısı duruyorsa hemen kapanır.</summary>
+        public void Bitir() { if (!Acik) return; if (hata) { Kapat(); return; } Oran.Bitti(); Yaz(); kapanT = BitisSn; }
+        const float BitisSn = .16f;
+        public override void Kare(double sn) { Oran.Kare(sn); Yaz(); if (kapanT >= 0 && (kapanT -= (float)Math.Min(sn, .05)) < 0) Kapat(); }
+        void Yaz() { if (hata || cubuk == null) return; cubuk.EnKoy(Dolu()); int n = Oran.Sayi; if (n != yazilan) { yazilan = n; sayi.YaziKoy(n + "/100"); } }
+        float Dolu() => Mathf.Max(1, Mathf.Round((Y.En - YanS - YanR) * (float)Oran.Deger * .02f) * .5f); float YanS => Mathf.Max(Y.GS + 18, Y.En * .05f); float YanR => Mathf.Max(Y.GR + 18, Y.En * .05f); const float CBoy = 7;
+        public void Hata(string t) { hata = true; yazi = t; kapanT = -1; Yenile(); }
         public override Dugum Ciz()
         {
-            cubuk = null; float W = Y.En, H = Y.Boy; var k = new Dugum().Zemin("#0b0d10").Ekle(Dugum.Res("yerel:acilis").Dolu()); // açılışta ve maça girerken aynı görsel, altında çubuk (tasarım)
-            if (!hata) k.Ekle(new Dugum().Ekle(cubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(Dolu()).Kose(CBoy / 2).Zemin("#ffcf57")).Mutlak(float.NaN, Yan, Mathf.Max(Y.GA + 6, 12), Yan).Boy(CBoy).Kose(CBoy / 2).Zemin("rgba(255,255,255,.2)"));
+            cubuk = sayi = null; float W = Y.En, H = Y.Boy; var k = new Dugum().Zemin("#0b0d10").Ekle(Dugum.Res("yerel:acilis").Dolu()); // açılışta ve maça girerken aynı görsel, altında çubuk (tasarım)
+            if (!hata)
+            {
+                yazilan = Oran.Sayi; sayi = Dugum.Yaz(yazilan + "/100", 20, Tip.C7, "#fff").Tek().Ara(.6f).Lh(1).YGolge("0 1px 3px rgba(0,0,0,.9),0 0 12px rgba(0,0,0,.7)").Dis(0, 0, 7, 1).Kendi(Hiza.Bas).EnAz(80).Ad("yukSayi");
+                cubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(Dolu()).Kose(2).Zemin("linear-gradient(90deg,#d08a1e,#ffd36b)").Ad("yukDolu");
+                k.Ekle(Dugum.Sutun(sayi, new Dugum().Boy(CBoy).Kose(2).Zemin("rgba(8,10,12,.62)").Golge("0 0 0 1px rgba(255,255,255,.2)").Ekle(cubuk).Ad("yukYol")).Mutlak(float.NaN, YanR, Mathf.Max(Y.GA + 14, H * .06f), YanS));
+            }
             else k.Ekle(Dugum.Satir(Dugum.Yaz(yazi, 16, Tip.C6, "#fff").YOrta().Lh(1.35f).EnCok(Mathf.Min(560, W * .84f)).Ic(10, 18).Kose(4).Zemin("rgba(10,13,16,.82)")).Dagit(Dagit.Orta).Mutlak(Mathf.Max(Y.GU + 18, H * .12f), 0, float.NaN, 0));
             if (hata) { Dugum Dg(string t, bool altin, Action e) => Dugum.Yaz(t, 16, Tip.C7, altin ? "#15120a" : "#fff").Tek().YOrta().Ara(.64f).Lh(44 / 16f).EnAz(150).Kose(8).Kenar(1, altin ? "#e8b23a" : "rgba(255,255,255,.35)").Zemin(altin ? "#e8b23a" : "rgba(20,24,28,.8)").Tikla(e); k.Ekle(Dugum.Satir(yeniden != null ? Dg("TEKRAR DENE", true, yeniden).Ad("loadBtn") : null, lobi != null ? Dg("LOBİYE DÖN", false, lobi).Ad("loadLobi") : null, kayit != null ? Dg("KAYDI PAYLAŞ", false, kayit).Ad("loadKayit") : null).Bosluk(12).Dagit(Dagit.Orta).Mutlak(H * .46f, 0, float.NaN, 0)); } return k;
         }
