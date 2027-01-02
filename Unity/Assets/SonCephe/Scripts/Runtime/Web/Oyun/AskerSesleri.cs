@@ -27,7 +27,7 @@ namespace SonCephe.Web.Oyun
         public AskerSesleri(MacSahnesi s)
         {
             S = s; var o = new GameObject("AskerSesleri"); o.transform.SetParent(s.transform, false); _a = o.AddComponent<AudioSource>(); _a.playOnAwake = false; _a.spatialBlend = 0f; _a.priority = 40;
-            var m = s.mac; m.SahraAtesi += Sahra; m.HavanAtti += Havan; m.ObusAtti += Obus; m.KirmiziBomba += Kirmizi; m.HavaHucumuBasladi += Hava; m.Isabet += Isabet; _ = Yukle();
+            var m = s.mac; m.SahraAtesi += Sahra; m.HavanAtti += Havan; m.ObusAtti += Obus; m.KirmiziBomba += Kirmizi; m.HavaHucumuBasladi += Hava; m.Isabet += Isabet; m.Oldu += Oldu; _ = Yukle();
         }
         async Task Yukle()
         {
@@ -35,7 +35,7 @@ namespace SonCephe.Web.Oyun
         }
         public void Kapat()
         {
-            if (_kapandi) return; _kapandi = true; var m = S.mac; if (m != null) { m.SahraAtesi -= Sahra; m.HavanAtti -= Havan; m.ObusAtti -= Obus; m.KirmiziBomba -= Kirmizi; m.HavaHucumuBasladi -= Hava; m.Isabet -= Isabet; } if (_a != null) { _a.Stop(); _a.clip = null; UnityEngine.Object.Destroy(_a.gameObject); } foreach (var ad in _klip.Keys) Icerik.Birak<AudioClip>("Ses/" + ad); _klip.Clear();
+            if (_kapandi) return; _kapandi = true; var m = S.mac; if (m != null) { m.SahraAtesi -= Sahra; m.HavanAtti -= Havan; m.ObusAtti -= Obus; m.KirmiziBomba -= Kirmizi; m.HavaHucumuBasladi -= Hava; m.Isabet -= Isabet; m.Oldu -= Oldu; } if (_a != null) { _a.Stop(); _a.clip = null; UnityEngine.Object.Destroy(_a.gameObject); } foreach (var ad in _klip.Keys) Icerik.Birak<AudioClip>("Ses/" + ad); _klip.Clear();
         }
         public void Sus() { if (_a != null) _a.Stop(); _kon = null; Sifirla(); }
 
@@ -43,7 +43,10 @@ namespace SonCephe.Web.Oyun
         void Ekle(Vector3 y, float r) { if (_dus.Count > 60) _dus.RemoveAt(0); _dus.Add(new Dusen { yer = y, r = r, son = _z + 12 }); }
         void Sahra(SahraMermisi o) => Ekle(o.Hedef, 16f); void Kirmizi(DusenBomba o) => Ekle(o.Konum, 26f); void Hava(HavaHucumu h) => _huc.Add(new Hucum { h = h, bas = _z - h.GecenSn });
         void Havan(HavanAtisi o) { var a = S.arac != null ? S.arac.agir : null; if (a != null && o.Kullanan != S.mac.Ben && a.MermiHedefi(o.MermiNo, out var h)) Ekle(h, 20f); } void Obus(ObusAtisi o) { var a = S.arac != null ? S.arac.agir : null; if (a != null && o.Nisanci != S.mac.Ben && a.MermiHedefi(o.MermiNo, out var h)) Ekle(h, 20f); }
-        void Isabet(IsabetOlayi i) { if (!i.Bayiltti || S.savas == null) return; var o = S.savas.oyuncuSavas; if (o.sag && !o.yarali) De("bayilt"); }
+        void Isabet(IsabetOlayi i) { if (i.Bayiltti) Vuruldu(); }
+        // "Düşman vuruldu!": bayılmadan ölende de (mac.js olum)
+        void Oldu(OlumOlayi o) { var m = S.mac; if (o.Olduren == m.Ben && o.Kisi != m.Ben && m.Uye(o.Kisi) == null) Vuruldu(); }
+        void Vuruldu() { if (S.savas == null) return; var o = S.savas.oyuncuSavas; if (o.sag && !o.yarali) De("bayilt"); }
 
         // ---- söz
         double Son(string t, double yoksa = -999) => _son.TryGetValue(t, out double v) ? v : yoksa;

@@ -49,7 +49,9 @@ Shader "SonCephe/HaritaSu"
         Light g = GetMainLight(TransformWorldToShadowCoord(i.ws)); half3 h = normalize(g.direction + V); float nl = saturate(dot(n, g.direction)), nh = saturate(dot(n, h)), vh = saturate(dot(V, h)); half3 F = _Parla.rgb + (1 - _Parla.rgb) * exp2((-5.55473 * vh - 6.98316) * vh);
         y.normal = n; y.renk = c; y.alfa = a; y.isima = g.color * g.shadowAttenuation * nl * F * (.25 * 71) * pow(nh, 140);
         #ifdef _GOK1915 // uzakta dip görünmez; renk büyük ölçüde yansımadır
-            float uz = smoothstep(380, 460, mes); c = lerp(c, lerp((_Ufuk15 + _Tepe15) * float3(.30, .25, .17), c, a), uz); y.alfa = lerp(a, 1, uz); y.renk = c * .18; y.isima = y.isima * .18 + c * .82;
+            float uz = smoothstep(380, 460, mes); c = lerp(c, lerp((_Ufuk15 + _Tepe15) * float3(.30, .25, .17), c, a), uz); y.alfa = lerp(a, 1, uz);
+            if (ud < -.97) { c = float3(.10, .075, .055) * dot(_Ufuk15 + _Tepe15, float3(.33, .33, .33)); y.alfa = 1; } // karanın altı: siperin ağı gelmeden açılan boşluktan deniz değil çamur görünür
+             y.renk = c * .18; y.isima = y.isima * .18 + c * .82;
         #endif
     }
     void HKes(float4 uv, half4 renk, float3 ws) { }

@@ -212,7 +212,7 @@ namespace SonCephe.Web.Ag
     {
         public string Id = "", Ad = "", Desen = "";
         public SandikTuru Tur;
-        /// <summary>Sahibinin numarası (bot ve oyuncu sandığı); yardımda -1.</summary>
+        /// <summary>Sahibinin numarası (bot ve oyuncu sandığı; botun ikinci canındaki sandıkta + 1000); yardımda -1.</summary>
         public int Kisi = -1;
         public Vector3 Konum;
         /// <summary>Bot sandığında botun silahı.</summary>

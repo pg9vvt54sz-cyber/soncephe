@@ -33,7 +33,7 @@ static class AgSayi
         en = 0; n = 0; int yanlis = 0; Func<double, double, bool> kara = (x, z) => Math.Sin(x / 170) + Math.Cos(z / 210) > -.9;
         foreach (var b in k["bolge"])
         {
-            bool ada = b[0].Tam() == 1; double L = ada ? 2000 : 1000;
+            bool ada = b[0].Tam() == 1; const double L = 2000;
             var q = new Bolge(ada ? "ada" : "canakkale", (uint)b[1].Uzun(), L, L, b[2].Tam() == 1 ? kara : null).An(b[3].Sayi());
             if (q.Asama != b[4].Tam() || q.Daraliyor != b[5].Evet || q.Belli != b[6].Evet || q.Bitti != b[7].Evet) yanlis++;
             double[] v = { q.X, q.Z, q.R, q.SiradakiX, q.SiradakiZ, q.SiradakiR, q.Kalan, q.Hasar };

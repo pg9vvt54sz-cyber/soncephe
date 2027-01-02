@@ -213,14 +213,14 @@ namespace SonCephe.Web.Ag
                     int kim = m["kim"].Tam(-1);
                     var d = AnlikKisi(i);
                     if (d != null) d.Sag = false;
-                    var o = new OlumOlayi { Kisi = i, Olduren = kim, Silah = m["s"].Tam(-1), Tur = m["tur"].Metin(), Kafadan = m["kf"].Evet, Konum = MacCevir.Yer(m), SandikSilahi = m["g"].Tam(-1), SandikDeseni = m["sk"].Metin(), Efekt = m["ef"].Metin(), Donecek = m["rv"].Evet };
+                    var o = new OlumOlayi { Kisi = i, Olduren = kim, Silah = m["s"].Tam(-1), Tur = m["tur"].Metin(), Kafadan = m["kf"].Evet, Konum = MacCevir.Yer(m), SandikSilahi = m["g"].Tam(-1), SandikDeseni = m["sk"].Metin(), Efekt = m["ef"].Metin(), Donecek = m["rv"].Evet, SandikNo = m["sn"].Tam(i) };
                     var q = Kisi(kim);
                     if (i == Ben && kim != i && q != null && q.Gid.Length > 0) SonOlduren = q.Gid;
                     Oldu?.Invoke(o);
                     // Bot ölünce sandığı ayrıca bildirilmez (web/mac.js olum)
                     var olen = Kisi(i);
                     if (olen != null && olen.Bot && !Baslangic.Arena)
-                        SandikKondu?.Invoke(new MacSandigi { Id = "s" + i, Tur = SandikTuru.Bot, Kisi = i, Konum = o.Konum, Silah = o.SandikSilahi, Desen = o.SandikDeseni, IcerikTohumu = MacSandigi.Tohum(Baslangic.MacNo, i) });
+                        SandikKondu?.Invoke(new MacSandigi { Id = "s" + o.SandikNo, Tur = SandikTuru.Bot, Kisi = o.SandikNo, Konum = o.Konum, Silah = o.SandikSilahi, Desen = o.SandikDeseni, IcerikTohumu = MacSandigi.Tohum(Baslangic.MacNo, o.SandikNo) });
                     return;
                 }
                 case "isb": { int o = m["o"].Tam(); Isabet?.Invoke(new IsabetOlayi { Hasar = m["n"].F(), Kafadan = m["kf"].Evet, Oldurdu = o == 1, Bayiltti = o == 2, Metre = m["m"].Tam() }); return; }

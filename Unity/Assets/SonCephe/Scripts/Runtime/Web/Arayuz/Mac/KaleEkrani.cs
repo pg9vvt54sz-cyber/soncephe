@@ -72,15 +72,15 @@ namespace SonCephe.Web.Arayuz
         bool Canli_() => D.sag && !D.izliyor && !H.Revirde && !H.Ucus;
 
         // ---------------------------------------------------------------- revir ve haklar
-        string HakYazi(int n) => Kapali ? "Son aşama: yeniden doğma kapandı" : n > 0 ? "Bir kez canlanma hakkın var" : "Son canın: bir daha düşersen elenirsin";
+        string HakYazi(int n) => Kapali ? "Son aşama: yeniden doğma kapandı" : n > 0 ? "Bir doğma hakkın daha var" : "Son canın: bir daha ölürsen elenirsin";
         void CanSayi(CanSayisi c) { Hak = c.Kalan; if (c.Kapandi && !Kapali) { Kapali = true; H.Mesaj("Son aşama: artık yeniden doğulmaz", 3.5f); } }
         void Yatti(RevirKaydi r) { yatan[r.Kisi] = new Yatan { r = r, t = H.Zaman - r.GecenSn }; if (r.Kisi == H.M.Ben) { Hak = r.KalanCan; H.Revirde = true; Yenile(); } }
         void Iptal(int i) { if (!yatan.Remove(i) || i != H.M.Ben) return; Yenile(); }
-        void Dogdu(DogmaOlayi d) { yatan.Remove(d.Kisi); if (d.Kisi == H.M.Ben) return; if (H.M.Uye(d.Kisi) != null) H.Serit.Olay(H.KisiAdi(d.Kisi) + (d.Yerde ? " revirden çıktı, maça döndü" : " revirden çıktı, yeniden atlıyor")); }
+        void Dogdu(DogmaOlayi d) { yatan.Remove(d.Kisi); if (d.Kisi == H.M.Ben) return; if (H.M.Uye(d.Kisi) != null) H.Serit.Olay(H.KisiAdi(d.Kisi) + (d.Yerde ? " yeniden doğdu" : " revirden çıktı, yeniden atlıyor")); }
         void Kalktim(RevirdenCikis c) { Cik(c.KalanCan); H.Mesaj(Kapali || Hak > 0 ? HakYazi(Hak) : "Son canın! Silahını yakından topla", 3.5f); }
         void Ucaga(int n, KisiselUcak u) { Cik(n); H.Mesaj(Kapali || Hak > 0 ? HakYazi(Hak) : "Son canın! Yeniden canlanma hakkın kalmadı", 3.5f); }
         void Cik(int n) { Hak = n; H.Revirde = false; revirT = -1; yatan.Remove(H.M.Ben); Yenile(); }
-        /// <summary>Öldüm ama hakkım var: revire götürülürken panel hemen açılır (web can55 donecek).</summary>
+        /// <summary>Öldüm ama hakkım var: yeniden doğana kadar panel açık kalır (web can55 oldum; süreyi sunucu/can55.js DOG belirler, 6 sn).</summary>
         public void RevireGotur() { H.Revirde = true; revirT = H.Zaman; Yenile(); }
 
         // ---------------------------------------------------------------- çizim
@@ -111,8 +111,8 @@ namespace SonCephe.Web.Arayuz
         }
         Dugum Revir()
         {
-            bool y = yatan.TryGetValue(H.M.Ben, out var h); float o = y ? (H.Zaman - h.t) / Mathf.Max(.1f, h.r.IyilesmeSn) : 0; float g = H.Zaman - revirT; string alt = y ? o < .3f ? "Doktor yanına geliyor" : "Doktor seni iyileştiriyor" : g > 4.5f ? "Revirde yatak boşalması bekleniyor" : "Revire götürülüyorsun";
-            return new Dugum().Dolu().Ekle(Dugum.Satir(Dugum.Sutun(Dugum.Yaz(y ? "REVİR" : "YARALANDIN", 19, Tip.C7, "#f4f1e6").Tek().YOrta().Ara(.76f).Lh(1.1f), Dugum.Yaz(alt, 15, Tip.C6, "#f4f1e6").Tek().YOrta().Lh(1.25f).Dis(2, 0, 7, 0), revYol = new Dugum().Boy(5).Zemin("rgba(255,255,255,.18)").Ekle(revCubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(238).Zemin("#7fd07a")), Dugum.Yaz(HakYazi(Hak), 13, Tip.C6, "#f0d79a").Tek().YOrta().Lh(1.25f).Dis(6, 0, 0, 0)).EnAz(270).Ic(9, 16, 10, 16).KenarU(3, "#c8372d").Zemin("rgba(16,18,16,.72)")).Dagit(Dagit.Orta).Mutlak(float.NaN, 0, Mathf.Max(16, H.Y.GA), 0),
+            bool y = yatan.TryGetValue(H.M.Ben, out var h); float o = y ? (H.Zaman - h.t) / Mathf.Max(.1f, h.r.IyilesmeSn) : 0; string alt = y ? o < .3f ? "Doktor yanına geliyor" : "Doktor seni iyileştiriyor" : "Haritanın rasgele bir yerinde doğacaksın";
+            return new Dugum().Dolu().Ekle(Dugum.Satir(Dugum.Sutun(Dugum.Yaz(y ? "REVİR" : "YENİDEN DOĞUYORSUN", 19, Tip.C7, "#f4f1e6").Tek().YOrta().Ara(.76f).Lh(1.1f), Dugum.Yaz(alt, 15, Tip.C6, "#f4f1e6").Tek().YOrta().Lh(1.25f).Dis(2, 0, 7, 0), revYol = new Dugum().Boy(5).Zemin("rgba(255,255,255,.18)").Ekle(revCubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).En(238).Zemin("#7fd07a")), Dugum.Yaz(HakYazi(Hak), 13, Tip.C6, "#f0d79a").Tek().YOrta().Lh(1.25f).Dis(6, 0, 0, 0)).EnAz(270).Ic(9, 16, 10, 16).KenarU(3, "#c8372d").Zemin("rgba(16,18,16,.72)")).Dagit(Dagit.Orta).Mutlak(float.NaN, 0, Mathf.Max(16, H.Y.GA), 0),
                 Dugum.Satir(Dugum.Sim("so_sol", 18), Dugum.Yaz("Lobi", 17, Tip.C7, "#fff").Tek().Lh(1)).Ortala().Bosluk(7).Boy(44).Ic(0, 20).Kose(5).Kenar(1, "rgba(255,207,87,.55)").Zemin("linear-gradient(rgba(33,38,43,.92),rgba(14,17,20,.92))").Mutlak(float.NaN, float.NaN, 26 + H.Y.GA, Mathf.Max(16, H.Y.GS + 6)).Tikla(H.Lobi).Ad("rvLobi"));
         }
 
@@ -121,7 +121,7 @@ namespace SonCephe.Web.Arayuz
         public override void Kare(float dt)
         {
             if (H.M == null) return; if (dt > 0) { if (halka.Takim >= 0) halkaG += (halka.Oran - halkaG) * Mathf.Min(1, dt * 6); if (acik.HasValue && (H.Zaman > seritT || kuyruk.Count > 0 && H.Zaman > seritBas + 2.6f)) { acik = null; ucT = H.Zaman + .26f; Yenile(); } if (!acik.HasValue && kuyruk.Count > 0 && H.Zaman > ucT) { acik = kuyruk[0]; kuyruk.RemoveAt(0); seritBas = H.Zaman; seritT = H.Zaman + acik.Value.sn; Yenile(); } }
-            if (yay != null && Mathf.Abs(halkaG - sonYay) > .004f) { sonYay = halkaG; yay.CizimYenile(); } if (revCubuk != null) { float o = yatan.TryGetValue(H.M.Ben, out var h) ? (H.Zaman - h.t) / Mathf.Max(.1f, h.r.IyilesmeSn) : Mathf.Min(1, (H.Zaman - revirT) / 2.4f); revCubuk.EnKoy(revYol.w * Mathf.Clamp01(o)); }
+            if (yay != null && Mathf.Abs(halkaG - sonYay) > .004f) { sonYay = halkaG; yay.CizimYenile(); } if (revCubuk != null) { float o = yatan.TryGetValue(H.M.Ben, out var h) ? (H.Zaman - h.t) / Mathf.Max(.1f, h.r.IyilesmeSn) : Mathf.Min(1, (H.Zaman - revirT) / 6f); revCubuk.EnKoy(revYol.w * Mathf.Clamp01(o)); }
             if ((yt -= dt) > 0) return; yt = .12f; if (!Yer.HasValue) foreach (var n in D.haritaNoktalari) if (n.tur == "kale") { Yer = n.konum; break; } var b = k; if (b == null) return; if (davet.HasValue) { int sn = Mathf.CeilToInt(davetT - H.Zaman); if (sn <= 0) { davet = null; Yenile(); return; } if (davSn != null) davSn.YaziKoy(Sayilar.Al(sn) + " sn"); }
             // düşmanın yönü 1,5 sn sonra, oyuncunun o andaki bakışına göre söylenir
             if (uyBek && H.Zaman - uyT > 1.5f) { uyBek = false; if (uyKat != 0) Soz("Düşman " + (uyKat > 0 ? "yukarıda" : "aşağıda"), 2.6f, true); else { float f = Mathf.DeltaAngle(H.KameraYon, uyYon); int q = Mathf.RoundToInt(f / 90) & 3; Soz("Düşman " + YonAd[q], 2.6f, true); } }

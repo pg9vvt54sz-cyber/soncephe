@@ -35,7 +35,7 @@ Shader "SonCephe/Harita1915"
     {
         float2 u = i.uv.xy; float kn = floor(i.uv.z + .5); half3 v = i.renk.rgb * 1.59375, kd = SAMPLE_TEXTURE2D_ARRAY(_Dizi, sampler_Dizi, u, kn).rgb; kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .92); if (kn > 9.5 && kn < 10.5) kd *= .8; if (kn > 2.5 && kn < 3.5) kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .62) * half3(.94, .92, .88); kd *= v;
         // ıslak taş: iri lekeler hâlinde su birikintisi (gBk). Doku adımı daldan önce alınır
-        float gBk = 0; float2 bx = ddx(u), by = ddy(u); UNITY_BRANCH if (kn > 6.5 && kn < 7.5) { float ac = smoothstep(.48, .74, v.g); gBk = ac * smoothstep(.46, .53, SAMPLE_TEXTURE2D_ARRAY_GRAD(_Dizi, sampler_Dizi, u * .173 + .31, 12, bx * .173, by * .173).g * .62 + SAMPLE_TEXTURE2D_ARRAY_GRAD(_Dizi, sampler_Dizi, u.yx * .067 + .17, 12, bx.yx * .067, by.yx * .067).g * .62); kd *= lerp(1, lerp(.74, .42, gBk), ac); }
+        float gBk = 0; float2 bx = ddx(u), by = ddy(u); UNITY_BRANCH if (kn > 6.5 && kn < 7.5) { float ac = smoothstep(.26, .42, v.g); gBk = ac * smoothstep(.45, .53, SAMPLE_TEXTURE2D_ARRAY_GRAD(_Dizi, sampler_Dizi, u * .173 + .31, 12, bx * .173, by * .173).g * .62 + SAMPLE_TEXTURE2D_ARRAY_GRAD(_Dizi, sampler_Dizi, u.yx * .067 + .17, 12, bx.yx * .067, by.yx * .067).g * .62); kd *= lerp(1, lerp(.74, .42, gBk), ac); }
         bool cam = kn > 14.5 && u.x > .292 && u.x < .392 && u.y > .421 && u.y < .520; half3 fn = i.fener; y.renk = kd; y.isima = kd * (_FenerRenk * pow(abs(i.renk.a), 1.25) * 1.9 + fn);
         #ifndef _UZAK
             half3 g = SAMPLE_TEXTURE2D_ARRAY(_DiziN, sampler_DiziN, u, kn).xyz; half3 nk = HNormal(i.ws, y.normal, u, half3((g.xy * 2 - 1) * (1.15 * (1 - .85 * gBk)), 1)); y.normal = kn < 14.5 ? nk : y.normal;

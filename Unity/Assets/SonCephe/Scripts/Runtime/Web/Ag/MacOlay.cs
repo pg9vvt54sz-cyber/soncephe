@@ -22,8 +22,10 @@ namespace SonCephe.Web.Ag
         public int Kisi, Olduren, Silah, SandikSilahi; public string Tur; public bool Kafadan; public Vector3 Konum;
         /// <summary>Ölenin sandığının deseni ve öldürenin efekt kodu.</summary>
         public string SandikDeseni, Efekt;
-        /// <summary>Çanakkale: ölen revirden dönecek.</summary>
+        /// <summary>Çanakkale: ölen ben isem yeniden doğacağım (sunucu/can55.js).</summary>
         public bool Donecek;
+        /// <summary>Ölen botun sandık numarası: ikinci canında kişi numarası + 1000 (mac.js olum sn).</summary>
+        public int SandikNo;
     }
     /// <summary>Kendi atışımın sunucuca onaylanan sonucu.</summary>
     public struct IsabetOlayi { public float Hasar; public bool Kafadan, Oldurdu, Bayiltti; public int Metre; }

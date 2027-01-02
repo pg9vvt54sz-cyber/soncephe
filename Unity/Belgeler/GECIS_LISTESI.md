@@ -138,15 +138,17 @@ Kaynak: `arac` `aracsec` `arabacam` `kokpit` `kokpit51` `turboiz` `takla145` `mo
   - siperler, yeraltı tünelleri, gözetleme kuleleri, dikenli tel ve demir engeller, bunların üstünden atlama;
   - yıkık kaleler, kışlalar, kerpiç burçlar, çukurlar, kayalıklar, at arabaları, bitki örtüsü, ayak izleri;
   - karargâh: kalkan, ele geçirme, ortaklık, duyuru, komutan uyarıları;
-  - 16 havan, 6 obüs, hava saldırısı, siperden bomba, tanklar;
-  - yerden başlama, 60 sn ateşkes, bir kez canlanma, revir ve doktor, takım rolleri;
+  - 30 havan, 20 obüs, hava saldırısı, siperden bomba, tanklar;
+  - yerden başlama, ateşkes (1915'te 10 sn), bir kez yeniden doğma, revir ve doktor (1915'te yok), takım rolleri;
   - gökyüzü ve toz, telsiz, asker sesleri, türkü. "Allah Allah" sesi **eklenmez**.
 - [~] **Karayel Adası** 4 × 4 km, 100 oyuncu (A5): 19 bölge, içine girilen 319 ev, liman, askerî üs, deniz, köprü, kırılan camlar.
 - [~] **Çanakkale 1915, 4 × 4 km** (A5): web'in yeni haritası. Kod ve veri taşındı, sayısal sınamalar web ile aynı sonucu verir; **Unity'de açılıp görülmedi, telefonda ölçülmedi**. Web dosyaları değişince bütün veri tek komutla yeniden çıkar: `Unity/Tools/Aktarim/canakkale1915.sh` (sonunda elle taşınan gölgelendiricilerden hangisinin değiştiğini yazar).
   - Veri: 2 m ızgara (2001 × 2001), 1536'lık zemin haritası, 16 × 16 siper bölgesi (`harita_canakkale_b00`…`bff`), 5 tünel, yeni yapı takımı (`kit15`, kullanılmayan modeller pakete girmez), taş döşeli şehir sokakları ve kale meydanı (`kaldirim`, `kaldirim1`), yanık ağaçlar, 20 obüs, 30 havan, 78 iniş yeri.
   - Islak çamur (`zemin52.js` → `SCZemin.hlsl`, `SC_HaritaArazi`, `SC_HaritaSiper`): gerçek çamur dokusu, birikinti, gökyüzünün yansıması, kabartma; 100 m'den ötede ince kat okunmaz.
   - Islak taş döşemede su birikintisi, yosunlu kaya, soluk kiremit, yeşil yaprak ve ot (`cnk1915.js`, `zemin52.js` → `SC_Harita1915`, `SC_HaritaYaprak1915`, `SCZemin.hlsl`). Kullanıcının isteğiyle bütün bitkiler yeşildir; renk `yaprak.png`'den gelir. Kale burçlarından göğü tarayan ışıldaklar: `SC_HaritaDuman1915` (`_HUZME`), `Sahne1915`.
-  - Fırtınalı alacakaranlık (`gok52.js` → `SC_HaritaGok`, `IsikHesap`), yerdeki taşlar (`cnk1915.js` otKare → `Ot1915`, `Sahne1915`), üç dakika kalan derin ayak izi (`ayakizi126.js` → `SC_HaritaToz`, `YakinAkisi`; telefonda en çok 420 iz), yeni bölge takvimi (`sunucu/bolge.mjs` → `Bolge`).
+  - Fırtınalı alacakaranlık (`gok52.js` → `SC_HaritaGok`, `IsikHesap`), yerdeki taşlar (`cnk1915.js` otKare → `Ot1915`, `Sahne1915`), üç dakika kalan derin ayak izi (`ayakizi126.js` → `SC_HaritaToz`, `YakinAkisi`; telefonda en çok 420 iz), yeni bölge takvimi; son alan 15 bölgeden birinde biter (`sunucu/bolge.mjs` → `Bolge`).
+  - Maç kuralları (sunucu yönetir, `yerde145.js`, `can55.js`): ilk 10 sn ateşkes; botlar da içinde herkesin iki canı var, ölen 6 sn sonra rastgele bir yerde silahsız doğar ve 10 sn korunur, ikinci ölüm kesindir; revir bu haritada yok (`KaleEkrani`, `MacSahnesi.Akis`). Botun ikinci sandığı ayrı numaralıdır (`sn` → `MacOlaylari`). "Düşman vuruldu!" bayıltmadan öldürünce de duyulur (`AskerSesleri`).
+  - 22 siper tankı (topçu ve makineli): yerleri sunucu bildirir, modelleri `Art/Web/Arac/SiperTanki*.glb`.
 - [~] Ortak harita sistemleri (A5): açılan kapılar, kırılan camlar, yollar, ağaç, kaya ve çimen kademeleri, su yüzeyi, duman ve yangın.
 - [~] Çarpışma verisinin sunucuyla aynı olması (A3): `web/harita/canakkale`, `web/harita/ada`, `sunucu/ambar.json.gz`, `sunucu/arena.json.gz`.
 
