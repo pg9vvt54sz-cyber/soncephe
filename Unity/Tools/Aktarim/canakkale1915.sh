@@ -3,7 +3,7 @@
 #   bash Unity/Tools/Aktarim/canakkale1915.sh [--hepsi]
 # SC_WEB: web klasörü (varsayılan: bu deponun web/'i; yanında sunucu/ durur) · SC_OLCUM=olcum.json: mantik/ sınamalarının (SiperTesti, OtTesti) web tarafı da yazılır
 # Sıra: çarpışma ve arazi verisi, katalog satırı, taramalı tankın boyası → tüneller, nesneler ve dokular, siper bölgeleri, mini harita → 4096 piksellik büyük harita → artık dosyalar silinir → .meta → kaynak denetimi.
-# ~10 dk sürer (başsız tarayıcı). Sayı ayarı değişen gölgelendiriciler (zemin52.js, gok52.js, siperciz52.js, cnk1915.js, ayakizi126.js) aktarılmaz; elle taşınır: betik sonunda hangilerinin değiştiği yazılır.
+# ~10 dk sürer (başsız tarayıcı). Sayı ayarı değişen gölgelendiriciler (zemin52.js, gok52.js, siperciz52.js, cnk1915.js, ayakizi126.js) ve oynanış (gemi1915.js, roket1915.js, nisan15.js, havan56.js, obus56.js) aktarılmaz; elle taşınır: betik sonunda hangilerinin değiştiği yazılır.
 set -euo pipefail
 { # bütün betik önce okunur: koşarken dosyası değişirse bozulmaz
 BU="$(cd "$(dirname "$0")" && pwd)"; UNITY="$(cd "$BU/../.." && pwd)"; DEPO="$(cd "$UNITY/.." && pwd)"; export SC_WEB="${SC_WEB:-$DEPO/web}"; HEPSI="${1:-}"
@@ -12,7 +12,8 @@ BU="$(cd "$(dirname "$0")" && pwd)"; UNITY="$(cd "$BU/../.." && pwd)"; DEPO="$(c
 for u in json bin; do cmp -s "$SC_WEB/harita/canakkale.$u" "$SC_WEB/../sunucu/buyuk/canakkale.$u" || { echo "HATA: canakkale.$u web ile sunucuda farklı"; exit 1; }; done
 elle() { python3 - "$SC_WEB" "$BU/kayit/canakkale1915_elle.json" "$1" <<'P'
 import hashlib, json, os, sys
-K = {'zemin52.js': 'SCZemin.hlsl, SC_HaritaArazi', 'siperciz52.js': 'SC_HaritaSiper, SC_HaritaSiperKesme, SC_HaritaTel', 'gok52.js': 'SC_HaritaGok, SC_HaritaToz, IsikHesap.cs', 'cnk1915.js': 'SC1915.hlsl, SC_Harita*1915, Sahne1915.cs, Ot1915.cs', 'deniz.js': 'SC_HaritaSu', 'ayakizi126.js': 'SC_HaritaToz (_AYAK), YakinAkisi.cs', 'bolge.js': 'Ag/Bolge.cs, SC_BolgeDuvari'}
+K = {'zemin52.js': 'SCZemin.hlsl, SC_HaritaArazi', 'siperciz52.js': 'SC_HaritaSiper, SC_HaritaSiperKesme, SC_HaritaTel', 'gok52.js': 'SC_HaritaGok, SC_HaritaToz, IsikHesap.cs', 'cnk1915.js': 'SC1915.hlsl, SC_Harita*1915, Sahne1915.cs, Ot1915.cs', 'deniz.js': 'SC_HaritaSu', 'ayakizi126.js': 'SC_HaritaToz (_AYAK), YakinAkisi.cs', 'bolge.js': 'Ag/Bolge.cs, SC_BolgeDuvari',
+     'gemi1915.js': 'Surus/Gemiler.cs, GemiHesap.cs, GemiKopugu.cs, SC_HaritaKopuk1915, Arayuz/Mac/GemiEkrani.cs', 'parca15.js': 'Harita/Parca1915.cs', 'roket1915.js': 'Surus/Roketler.cs, RoketHesap.cs, AgirEller.cs', 'nisan15.js': 'Surus/Nisan15.cs, Arayuz/Mac/DurbunEkrani.cs', 'havan56.js': 'Surus/AgirSilahlar.cs, AgirHesap.cs', 'obus56.js': 'Surus/AgirSilahlar.cs, AgirHesap.cs'}
 y = {a: hashlib.sha1(open(os.path.join(sys.argv[1], a), 'rb').read()).hexdigest()[:16] for a in K if os.path.exists(os.path.join(sys.argv[1], a))}
 if sys.argv[3] == 'yaz': json.dump(y, open(sys.argv[2], 'w'), indent=1); print('özetler kaydedildi'); sys.exit()
 e = json.load(open(sys.argv[2])) if os.path.exists(sys.argv[2]) else {}; d = [a for a in y if e.get(a) != y[a]]

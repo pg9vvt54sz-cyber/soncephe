@@ -26,7 +26,7 @@ Shader "SonCephe/HaritaYaprak1915"
     void HYuzey(Ara i, inout Yuzey y)
     {
         float2 u = i.uv.xy; half4 d = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, u); clip(d.a * (1 + max(0, log2(max(length(fwidth(u)) * 1024, 1e-6))) * .32) - _Cutoff); // uzakta yaprak incelip yok olmaz
-        half3 kd = d.rgb; if (kd.g * 1.12 > kd.r) kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .62) * half3(.88, .87, .68);
+        half3 kd = d.rgb; if (kd.g * 1.12 > kd.r) kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .52) * half3(.90, .84, .66);
         y.renk = kd * i.renk.rgb * 1.59375; y.isima = y.renk * (_Yap15 + i.fener);
     }
     void HKes(float4 uv, half4 renk, float3 ws) { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv.xy).a - .45); }
