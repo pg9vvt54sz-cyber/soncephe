@@ -8,7 +8,7 @@ def govde(k, w, d, H, kapilar, pencereler, kir, th, dok=.3, renk=(1, 1, 1), cek=
         K = kapilar.get(y, []); P_ = pencereler.get(y, []); o, u, W = duvar(k, a, b, y0, H, K + P_, kir.get(y), kalin, cek, siva, dok, tohum=th + ord(y), renk=renk); r[y] = (o, u, W)
         for q in P_:
             if W.buffer(.1).contains(box(q[0], q[2], q[1], q[3]).exterior): pencere(k, o, u, q, kalin, kepenk=kepenk if q[2] > h1 else None); sv and sove(k, o, u, q, kalin)
-        for q in K: sove(k, o, u, q, kalin); kapi(k, o, u, q, 1.9 if len(q) > 4 else 1.5, kanat=2 if q[1] - q[0] > 1.6 else 1)
+        for q in K: sove(k, o, u, q, kalin); kapi(k, o, u, q, 1.9 if len(q) > 4 else 1.5, kanat=2 if q[1] - q[0] > 1.6 else 1, dis=-1 if y == 'l' else 1) # yan kapı dışa açılır: içeride merdiven var
     return r
 def silme(k, w, d, y, t=.18, h=.22, kat_='blok', renk=1.02):
     """yapıyı çepeçevre dolanan profilli silme"""
