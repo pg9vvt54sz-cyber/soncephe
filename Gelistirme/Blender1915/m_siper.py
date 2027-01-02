@@ -56,9 +56,9 @@ def degirmen(k):
             m = 2 if y0 == 0 else 1
             for q, s in ((i, 1), (i + m, -1)): t = 2 * pi * q / N; d_ = V(cos(t), 0, sin(t)); e = V(-sin(t), 0, cos(t)) * s; k.kutu(d_ * ((ri(y0) + G(y0)) / 2 + .03) + V(0, (y0 + y1) / 2, 0), (.62, y1 - y0, .22), 'blok', 1, np.column_stack([d_, V(0, 1, 0), np.cross(d_, V(0, 1, 0))]), .02, 1)
             t = 2 * pi * (i + m / 2) / N; d_ = V(cos(t), 0, sin(t)); R = np.column_stack([np.cross(V(0, 1, 0), d_), V(0, 1, 0), d_]); k.kutu(d_ * ((ri(y1) + G(y1)) / 2 + .04) + V(0, y1 + .1, 0), (.95 * m + .5, .3, .66), 'blok', 1, R, .03, 0)
-    k.torna([(0, .05), (3.1, .05)], 'doseme', .9, 24); kat(k, -3, 3, -3, 3, .05); F = Point(0, 0).buffer(2.95, 10).difference(box(-2.6, -1.9, -1.5, 1.4)); k.levha(F, (0, 3.6, 0), (1, 0, 0), (0, 0, 1), .08, 'tahta', 'tahta', 'kalas', .9, n_ters=True)
+    k.torna([(0, .05), (3.1, .05)], 'doseme', .9, 24); kat(k, -3, 3, -3, 3, .05); F = Point(0, 0).buffer(2.95, 10).difference(box(-1.95, -1.77, -.85, 1.5)); k.levha(F, (0, 3.6, 0), (1, 0, 0), (0, 0, 1), .08, 'tahta', 'tahta', 'kalas', .9, n_ters=True)
     for a, b, c, d in izgaraB(F, .4): kat(k, a, b, c, d, 3.64); kutuB(k, a, b, 3.4, 3.58, c, d, 'tahta')
-    merdivenIc(k, -2.55, -1.55, 1.5, -1.9, .05, 3.64)
+    merdivenIc(k, -1.9, -.9, 2.0, -1.77, .05, 3.64)
     # çatı: kırık koni, açıkta mertekler
     M_ = 16 if k.d == 0 else 9
     for i in range(M_): a = i / M_ * 2 * pi; k.kalas((cos(a) * 3.0, 8.3, sin(a) * 3.0), (cos(a) * .15, 11.0, sin(a) * .15), .11, .13)

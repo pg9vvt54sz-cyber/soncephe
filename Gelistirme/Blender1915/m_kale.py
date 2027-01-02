@@ -65,27 +65,28 @@ def tonoz(k, c, u, w, r, g, D, a0=0, a1=pi, delik=None, n=20, kat_='moloz', ek=N
 def buyukTonoz(k):
     """kemerli büyük top salonu: 20 × 17 m; ön (+z) dev kemerle Boğaz'a açılır; sağda avluya açık; tavanı yarı yıkık"""
     D = 15; R = 8.2; yk = 2.6; Z0 = -D / 2; k.levha(box(-10.4, -D / 2 - .4, 10.4, D / 2 + 2.2), (0, -.55, 0), (1, 0, 0), (0, 0, 1), 1.3, 'doseme', None, 'moloz', .92, 1.5, n_ters=True); kat(k, -10.4, 10.4, -D / 2 - .4, D / 2 + 2.2, .1)
-    delik = lambda a, s: (abs(a - .68) < .07 + .035 * sin(s * 17) and .12 < s < .42) or (abs(a - .30) < .15 + .05 * sin(s * 13) and .25 < s < .98) or (abs(a - .5) < .06 and .5 < s < .7)
+    delik = lambda a, s: (abs(a - .68) < .07 + .035 * sin(s * 17) and .12 < s < .42) or (.02 < a < .46 + .05 * sin(s * 13) and .1 < s < .97) or (abs(a - .5) < .06 and .5 < s < .7)
     c = V(0, yk, Z0); tonoz(k, c, V(1, 0, 0), V(0, 0, 1), R, .8, D, delik=delik, n=26) # a = 0 sağ
-    kemerTas(k, V(0, yk, D / 2 + .5), V(1, 0, 0), R - .06, 1.15, 1.1, n=31); kemerTas(k, V(0, yk, Z0 + .5), V(1, 0, 0), R - .06, 1.0, .9, n=27, atla=((.75, 1.1),)); kemerTas(k, V(0, yk, .3), V(1, 0, 0), R - .16, .5, .8, n=27, atla=((.62, 1.5),))
+    kemerTas(k, V(0, yk, D / 2 + .5), V(1, 0, 0), R - .06, 1.15, 1.1, n=31); kemerTas(k, V(0, yk, Z0 + .5), V(1, 0, 0), R - .06, 1.0, .9, n=27, atla=((.75, 1.1),)); kemerTas(k, V(0, yk, .3), V(1, 0, 0), R - .16, .5, .8, n=27, atla=((-.1, 1.5),))
     # ayaklar ve yan duvarlar
     for s in (-1, 1):
         for z in (Z0 + .5, .3, D / 2 + .5):
+            if s > 0 and z == .3: continue # sağ orta ayak yıkık: avlu ve sur merdiveni görünür
             y = 0.1
             while y < yk: b = .42; k.kutu((s * (R + .35), y + b / 2, z), (1.3, b - .012, 1.3 if z > 1 else 1.1), 'blok', k.tonla(.08), None, .03, 0); y += b
             k.kutu((s * (R + .3), yk + .03, z), (1.5, .22, 1.5), 'blok', 1.03, None, .05, 0); kutuB(k, s * R - .3 * (s < 0) - (1 if s < 0 else .3), s * R + (1 if s > 0 else .3), 0, yk + 2.2, z - .65, z + .65)
     o, u, W = duvar(k, (-R - .5, D / 2), (-R - .5, -D / 2), 0, yk + 1.2, [(8.4, 11.6, .1, 3.3, 'k')], None, .9, 'blok', None, ic='blok', tohum=3); sove(k, o, u, (8.4, 11.6, .1, 3.3, 'k'), .9, -1)
     # arka duvar: kemerli kapı + yıkık üst
     AW = unary_union([box(-R - .9, 0, R + .9, yk), Point(0, yk).buffer(R + .7)]).intersection(box(-10, 0, 10, 20)); AW = AW.difference(Polygon(puruzlu([(1.5, 12), (1.9, 8.8), (3.4, 7), (5.4, 5.6), (8, 5.2), (10, 6), (10, 12), (1.5, 12)], .3, .5, 3)).buffer(0)).difference(unary_union([kemerP(-1.5, 1.5, .1, 2.6), kemerP(-6.3, -4.3, 1.4, 2.8), kemerP(4.3, 6.3, 1.4, 2.8)])); k.levha(AW, (0, 0, Z0 - .2), (1, 0, 0), (0, 1, 0), .8, 'blok', 'moloz', 'moloz', 1, 1.5); [kutuB(k, a, b, c_, d, Z0 - .6, Z0 + .2) for a, b, c_, d in izgaraB(AW, .5)]; sove(k, V(0, 0, Z0 - .2), V(1, 0, 0), (-1.5, 1.5, .1, 4.1, 'k'), .8, 1)
-    k.moloz((5.2, .1, -1.5), 3, 60, bo=(.25, .95), yuk=.8); [k.tas((x, .25, z), (b, b * .7, b * .8), 'blok') for x, z, b in ((7, 2.4, 1.2), (5.8, 4.6, .9), (3.2, -3.6, .8), (6.6, -4.6, 1.4), (7.4, .2, 1))]; kutuB(k, 4.4, 7.8, 0, .8, -2.9, 2.9)
+    k.moloz((5.2, .1, -1.5), 3, 60, bo=(.25, .95), yuk=.8); [k.tas((x, .25, z), (b, b * .7, b * .8), 'kaya', (1.12, .98, .8)) for x, z, b in ((7, 2.4, 1.2), (5.8, 4.6, .9), (3.2, -3.6, .8), (6.6, -4.6, 1.4), (7.4, .2, 1))]; kutuB(k, 4.4, 7.8, 0, .8, -2.9, 2.9)
     k.torbaSira((-4.6, .1, D / 2 - .1), (4.4, .1, D / 2 - .1), 5); k.torbaSira((-4.6, .1, D / 2 - .45), (4.4, .1, D / 2 - .45), 3); kutuB(k, -4.7, 4.5, 0, .9, D / 2 - .7, D / 2 + .2)
     for x, y, z, w in ((-.4, .1, 6, .06), (.9, .1, 6.1, -.1), (3.3, .1, 6.1, .1), (-8, .1, 2.6, 1.5), (-7.9, .1, 3.9, 1.6), (-7.95, .62, 3.2, 1.5)): sandik(k, 1.05, .52, .6, (x, y, z), w)
     kutuB(k, -1, 3.9, 0, .65, 5.7, 6.5, 'tahta'); kutuB(k, -8.4, -7.5, 0, 1.1, 2, 4.5, 'tahta'); halatKangal(k, (2.4, .1, 5), .42); sandik(k, .9, .5, .6, (-6.6, .1, -4.4), .3); fener(k, (-6.6, .63, -4.4), 1.25, 0, False, 6); kutuB(k, -7.1, -6.1, 0, .6, -4.8, -4, 'tahta'); k.kalas((-7.3, 2.2, .3), (-6.6, 2.2, .3), .07); fener(k, (-6.65, 1.66, .3), 1, 0, True, 6); k.G += [[0, .12, 3], [-3, .12, -3], [2, .12, -5], [-6, .12, 5]]
 def surMerdiven(k, L=10.8, w=2.6):
     """avludan sur yoluna taş merdiven: x− dan x+ ya çıkar; arkası dolu"""
     n = 30 if k.d == 0 else 12 if k.d == 1 else 6
-    for i in range(n): x0 = -L / 2 + L * i / n; h = SH * (i + 1) / n; k.kutu((x0 + L / n / 2, h / 2 - .1, 0), (L / n + .005, h + .2, w - .5), 'blok', k.tonla(.07), None, .02, 2); (k.kutu((x0 + L / n / 2, h - .06, w / 2 - .18), (L / n + .01, .5, .36), 'blok', k.tonla(.1), None, .03, 0, .01) if k.r.random() < .8 else None)
-    P = Polygon([(-L / 2, -.5), (L / 2, -.5), (L / 2, SH - .1), (-L / 2, 0)]); k.levha(P, (0, 0, w / 2 - .02), (1, 0, 0), (0, 1, 0), .04, 'blok', None, None, 1, 1.5); k.levha(P, (0, 0, -w / 2 + .1), (1, 0, 0), (0, 1, 0), .04, 'blok', 'blok', None, 1, 1.5); kat(k, -L / 2, L / 2, -w / 2, w / 2, 'x', 0, SH)
+    for i in range(n): x0 = -L / 2 + L * i / n; h = SH * (i + 1) / n; k.kutu((x0 + L / n / 2, h / 2 - .1, 0), (L / n + .005, h + .2, w - .5), 'blok', k.tonla(.07), None, .02, 2)
+    P = Polygon([(-L / 2, -.5), (L / 2, -.5), (L / 2, SH - .1), (-L / 2, 0)]); PB = Polygon([(-L / 2, -.5), (L / 2, -.5)] + [q for i in range(n - 1, -1, -1) for q in ((-L / 2 + L * (i + 1) / n, SH * (i + 1) / n), (-L / 2 + L * i / n, SH * (i + 1) / n))]); [k.levha(PB, (0, 0, q), (1, 0, 0), (0, 1, 0), .3, 'blok', 'blok', 'blok', 1, 1.5) for q in (-w / 2 + .15, w / 2 - .15)]; kat(k, -L / 2, L / 2, -w / 2, w / 2, 'x', 0, SH)
     for i in range(12): a, b = -L / 2 + L * i / 12, -L / 2 + L * (i + 1) / 12; (kutuB(k, a, b, 0, SH * i / 12 - .35, -w / 2 + .1, w / 2 - .05) if i else None)
     kat(k, L / 2 - .01, L / 2 + 1.4, -w / 2, w / 2, SH); k.kutu((L / 2 + .7, SH / 2 - .1, 0), (1.4, SH + .2, w - .1), 'blok', 1, None, .03, 1); kutuB(k, L / 2, L / 2 + 1.4, 0, SH, -w / 2, w / 2)
 def kemerliGecit(k, L=12):
