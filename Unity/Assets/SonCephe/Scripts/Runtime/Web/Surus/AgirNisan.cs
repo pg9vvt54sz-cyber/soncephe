@@ -19,7 +19,7 @@ namespace SonCephe.Web.Surus
         async Task Yukle() { var m = await Icerik.Al<Material>("Malzeme/Surus_Nisan"); if (m == null || _yr == null) return; _hr.sharedMaterial = m; _m = new Material(m) { name = "Surus_NisanYay" }; _m.SetFloat("_ZTest", (float)CompareFunction.LessEqual); _yr.sharedMaterial = _m; }
         public void Sil() { if (_m != null) Object.Destroy(_m); Object.Destroy(_yay); Object.Destroy(_hal); Object.Destroy(_g); Icerik.Birak<Material>("Malzeme/Surus_Nisan"); }
         public void Gizle() { _yr.enabled = _hr.enabled = false; }
-        public void HalkaGizle() => _hr.enabled = false;
+        public void HalkaGizle() => _hr.enabled = false; public void YayGizle() => _yr.enabled = false;
 
         /// <summary>Yayın i. noktası: p yer, t gidiş yönü, k kamera.</summary>
         public void Nokta(int i, Vector3 p, Vector3 t, Vector3 k) { float f = i / (N - 1f); var e = k - p; float uz = e.magnitude; var y = Vector3.Cross(t, e).normalized * (Mathf.Min(.55f, .014f + uz * .0042f) * (.42f + .58f * f)); _yp[i * 2] = p + y; _yp[i * 2 + 1] = p - y; }

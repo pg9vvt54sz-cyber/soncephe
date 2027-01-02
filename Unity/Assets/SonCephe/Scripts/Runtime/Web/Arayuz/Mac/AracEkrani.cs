@@ -80,12 +80,12 @@ namespace SonCephe.Web.Arayuz
     /// <summary>Tank topu ve taret (#topH), kasadaki taramalı (#mgK, #mgN), havan (#hvH) ve obüs (#obH) göstergeleri.</summary>
     public sealed class AgirSilahEkrani : HudEkrani
     {
-        public override int Kat => -9; const string Golge = "0 1px 2px #000"; readonly Kalem K = new Kalem(); int tur = -1; Dugum namlu, mermi, cubuk, alt, mg, mgSim, mgCub, mgAd, mgN, isr, isrYz, uz, yk, dur; string sM, sA; int iU = -99999, iY, iN = -99999, iS = -99999; float sC = -1, dK = -999, dE = -999; bool sH, topSifir;
-        int Tur() => H.Izle || H.MacBitti || H.Revirde || H.Duzenleniyor ? 0 : D.havan.var ? D.havan.obus ? D.havan.rol == 1 ? 6 : D.havan.durbunde ? 5 : 4 : 3 : D.taramali.var ? 2 : D.top.var ? 1 : 0;
+        public override int Kat => -9; const string Golge = "0 1px 2px #000"; readonly Kalem K = new Kalem(); int tur = -1; Dugum namlu, mermi, cubuk, alt, mg, mgSim, mgCub, mgAd, mgN, isr, isrYz, uz, yk; string sM, sA; int iU = -99999, iY, iN = -99999, iS = -99999; float sC = -1; bool sH, topSifir;
+        int Tur() => H.Izle || H.MacBitti || H.Revirde || H.Duzenleniyor ? 0 : D.havan.var ? D.havan.Gemide ? 0 : D.havan.tur == AgirTuru.Roket ? 7 : D.havan.obus ? D.havan.rol == 1 ? 6 : D.havan.durbunde ? 5 : 4 : 3 : D.taramali.var ? 2 : D.top.var ? 1 : 0;
 
         public override Dugum Ciz()
         {
-            tur = Tur(); namlu = mermi = cubuk = alt = mg = mgSim = mgCub = mgAd = mgN = isr = isrYz = uz = yk = dur = null; sM = sA = null; iU = iN = iS = -99999; iY = -99999; sC = -1; dK = dE = -999; var y = Yuzey(); switch (tur) { case 1: Top(y); break; case 2: Mg(y); break; case 3: Havan(y, false); break; case 4: case 5: case 6: Havan(y, true); break; } return y;
+            tur = Tur(); namlu = mermi = cubuk = alt = mg = mgSim = mgCub = mgAd = mgN = isr = isrYz = uz = yk = null; sM = sA = null; iU = iN = iS = -99999; iY = -99999; sC = -1; var y = Yuzey(); switch (tur) { case 1: Top(y); break; case 2: Mg(y); break; case 3: Havan(y, false); break; case 4: case 5: case 6: case 7: Havan(y, true); break; } return y;
         }
         // ---- tank topu: ortada nişan, namlunun gerçekten baktığı yerde halka, altta doldurma çubuğu
         void Top(Dugum y)
@@ -102,27 +102,13 @@ namespace SonCephe.Web.Arayuz
         // ---- havan ve obüs: işaretin uzaklığı, mermi, doldurma
         void Havan(Dugum y, bool ob)
         {
-            if (tur == 5) { y.Ekle(dur = new Dugum().Dolu().Cizim(DurbunCiz)); Olcek_(y); } float b = ob ? 19 : 22; isr = new Dugum { sonuk = true }.Mutlak(0, float.NaN, float.NaN, 0).En(90).Boy(32).Ekle(isrYz = Dugum.Yaz("", b, Tip.C7, "#fff").Tek().YOrta().Lh(ob ? 20 / 19f : 1).YGolge(Golge).Mutlak(0, 0, float.NaN, 0), new Dugum().Mutlak(b + 3, float.NaN, float.NaN, 39).En(12).Boy(8).Cizim(OkCiz)); y.Ekle(isr);
+            float b = ob ? 19 : 22; isr = new Dugum { sonuk = true }.Mutlak(0, float.NaN, float.NaN, 0).En(90).Boy(32).Ekle(isrYz = Dugum.Yaz("", b, Tip.C7, "#fff").Tek().YOrta().Lh(ob ? 20 / 19f : 1).YGolge(Golge).Mutlak(0, 0, float.NaN, 0), new Dugum().Mutlak(b + 3, float.NaN, float.NaN, 39).En(12).Boy(8).Cizim(OkCiz)); y.Ekle(isr);
             Dugum Yz(string t, float f, float lh, string r, Tip tip) => Dugum.Yaz(t, f, tip, r).Tek().Lh(lh / f).YGolge(Golge); var yol = new Dugum().Boy(4).Dis(5, 0, 0, 0).Kirp().Zemin("rgba(255,255,255,.2)").Ekle(cubuk = new Dugum().Mutlak(0, float.NaN, 0, 0).Zemin("#f4d27a")); alt = yol; Dugum k;
-            if (ob) { Dugum St(ref Dugum n, string t) => Dugum.Sutun(n = Yz("", 21, 23, "#fff", Tip.C7).YOrta().EnAz(52), Yz(t, 13, 14, "#e2d9c0", Tip.C6).YOrta()); k = Dugum.Sutun(Dugum.Satir(St(ref uz, "Mesafe"), St(ref yk, "Yükseliş"), St(ref mermi, "Mermi")).Bosluk(18), yol).Ic(5, 14, 7, 14); }
+            if (ob) { Dugum St(ref Dugum n, string t) => Dugum.Sutun(n = Yz("", 21, 23, "#fff", Tip.C7).YOrta().EnAz(52), Yz(t, 13, 14, "#e2d9c0", Tip.C6).YOrta()); k = Dugum.Sutun(Dugum.Satir(St(ref uz, "Mesafe"), St(ref yk, "Yükseliş"), St(ref mermi, tur == 7 ? "Roket" : "Mermi")).Bosluk(18), yol).Ic(5, 14, 7, 14); }
             else k = Dugum.Sutun(Dugum.Satir(uz = Yz("", 23, 25, "#fff", Tip.C7), Dugum.Bos(), mermi = Yz("", 23, 25, "#fff", Tip.C7).YSag()).Bosluk(16), Dugum.Satir(Yz("Uzaklık", 13, 14, "#e2d9c0", Tip.C6), Dugum.Bos(), Yz("Mermi", 13, 14, "#e2d9c0", Tip.C6)), yol).EnAz(H.Y.En <= 820 ? 160 : 178).Ic(6, 14, 8, 14);
             y.Ekle(Dugum.Satir(k.Zemin("rgba(16,18,16,.66)").KenarA(3, "#d9a441")).Dagit(Dagit.Orta).Mutlak(float.NaN, 0, (ob ? 12 : 16) + H.Y.GA, 0));
         }
         static readonly float[] s_Ok = { 0, 0, 12, 0, 6, 8 }; void OkCiz(Dugum d, SekilAgi A, float px) { K.Bas(A, 0, 0, 1, px); K.Cokgen(s_Ok, "#ff3a2a", 6, 3); }
-
-        // ---- obüs dürbünü (obus56.js durbun): yuvarlak karartma, artı, derece taksimatı, üstte dönen yön şeridi
-        void DurbunCiz(Dugum d, SekilAgi A, float px)
-        {
-            float W = d.w, He = d.h, R = Mathf.Max(He * .62f, W * .4f), g = He / Mathf.Max(2, H.KameraFov); K.Bas(A, W / 2, He / 2, 1, px); Renk koyu = "rgba(10,10,8,.92)"; const int N = 64; int i0 = A.nokta.Count; float en = Mathf.Sqrt(W * W + He * He); // karartma halkaları: R*.8 saydam, ortası yarı, R*1.06 siyah
-            float[] r = { R * .8f, R * .943f, R * 1.06f, en }; Renk[] c = { "rgba(6,6,4,0)", "rgba(6,6,4,.55)", "rgba(4,4,3,.985)", "rgba(4,4,3,.985)" }; for (int j = 0; j <= N; j++) { float a = j * Mathf.PI * 2 / N, s = Mathf.Sin(a), k = Mathf.Cos(a); for (int q = 0; q < 4; q++) A.N(W / 2 + k * r[q], He / 2 + s * r[q], c[q]); } for (int j = 0; j < N; j++) for (int q = 0; q < 3; q++) { int a = i0 + j * 4 + q, b = a + 4; A.U(a, a + 1, b); A.U(a + 1, b + 1, b); }
-            K.Dik(-W / 2, -He / 2, W, He, "rgba(70,52,24,.07)"); K.Dik(-.6f, -He / 2, 1.2f, He, koyu); K.Dik(-R, -.6f, 2 * R, 1.2f, koyu); K.Dik(-3, Mathf.Max(-He / 2, -R), 6, R * .3f, koyu); K.Dik(-R, -3, R * .3f, 6, koyu); K.Dik(R * .7f, -3, R * .3f, 6, koyu);
-            int nx = Mathf.FloorToInt(R * .68f / g); for (int i = 1; i <= nx * 2; i++) { float x = i * .5f * g, u = i % 2 != 0 ? 5 : i % 10 != 0 ? 9 : 14; K.Dik(-x - .6f, 0, 1.2f, u, koyu); K.Dik(x - .6f, 0, 1.2f, u, koyu); } int ny = Mathf.FloorToInt(He * .36f / g) * 2; for (int i = 1; i <= ny; i++) { float q = i * .5f * g, u = i % 2 != 0 ? 4 : i % 10 != 0 ? 7 : 12; K.Dik(-u, -q - .6f, 2 * u, 1.2f, koyu); K.Dik(-u, q - .6f, 2 * u, 1.2f, koyu); }
-            float yb = (74 / 414f * He < 60 ? He * .17f : 74) - He / 2, y0 = -D.havan.yon, gen = Mathf.Min(150, R * .5f), Q = 9; Renk f = "rgba(240,226,186,.95)"; K.Dik(-gen, yb - 2, gen * 2, 32, "rgba(12,12,10,.42)"); for (int i = Mathf.CeilToInt(y0 - gen / Q); i <= y0 + gen / Q; i++) { float x = -(i - y0) * Q, u = i % 5 != 0 ? 7 : 13; K.Dik(x - .6f, yb + 28 - u, 1.2f, u, f); } K.Dik(-1, yb + 13, 2, 17, "#ff4a34");
-        }
-
-        readonly Dugum[] serit = new Dugum[7]; Dugum No(int n, float x, float y, string r, bool orta) => Dugum.Yaz(Sayilar.Al(n), 12, Tip.C6, r).Tek().Lh(1).YOrta().Mutlak(y, float.NaN, float.NaN, orta ? x - 20 : x).En(orta ? 40 : 20);
-        void Olcek_(Dugum y) { float W = H.Y.En, He = H.Y.Boy, R = Mathf.Max(He * .62f, W * .4f), g = He / Mathf.Max(2, H.KameraFov); for (int i = 5; i <= Mathf.FloorToInt(R * .68f / g); i += 5) y.Ekle(No(i, W / 2 - i * g, He / 2 + 16, "#0a0a08", true), No(i, W / 2 + i * g, He / 2 + 16, "#0a0a08", true)); for (int i = 5; i <= Mathf.FloorToInt(He * .36f / g); i += 5) y.Ekle(No(i, W / 2 + 16, He / 2 - i * g - 6, "#0a0a08", false), No(i, W / 2 + 16, He / 2 + i * g - 6, "#0a0a08", false)); for (int i = 0; i < 7; i++) y.Ekle(serit[i] = No(0, 0, 74 / 414f * He < 60 ? He * .17f : 74, "rgba(240,226,186,.95)", true)); }
-        void SeritKare() { float y0 = -D.havan.yon, gen = Mathf.Min(150, Mathf.Max(H.Y.Boy * .62f, H.Y.En * .4f) * .5f), yb = 74 / 414f * H.Y.Boy < 60 ? H.Y.Boy * .17f : 74; int a = Mathf.CeilToInt((y0 - gen / 9) / 5) * 5; for (int i = 0; i < 7; i++) { int n = a + i * 5; bool v = n <= y0 + gen / 9; serit[i].Gorun(v); if (!v) continue; serit[i].YaziKoy(Sayilar.Al(((180 - n) % 360 + 360) % 360)); serit[i].YerKoy(H.Y.En / 2 - (n - y0) * 9 - 20, yb); } }
 
         public override void Kare(float dt)
         {
@@ -136,7 +122,7 @@ namespace SonCephe.Web.Arayuz
             else
             {
                 var h = D.havan; int u = Mathf.RoundToInt(h.uzaklik); if (u != iU) { iU = u; string m = Sayilar.Metre(u); uz.YaziKoy(m); isrYz.YaziKoy(m); } int n = h.mermi * 4096 + h.enCok; if (n != iN) { iN = n; mermi.YaziKoy(h.mermi + " / " + h.enCok); } if (yk != null) { int e = Mathf.RoundToInt(h.yukselis * 10); if (e != iY) { iY = e; yk.YaziKoy((e / 10f).ToString("0.0", Kit.Tr) + "°"); } } if (alt.w > 0) Cub(h.dolum, alt.w); if (h.hazir != sH || dt <= 0) { sH = h.hazir; cubuk.BoyaKoy(sH ? "#7fd07a" : "#f4d27a"); }
-                bool g = h.isaretVar && tur != 6 && H.Ekrana(h.isaret, out _, out _); if (g) { H.Ekrana(h.isaret, out float x, out float y); bool ob = tur >= 4; if (ob && tur == 5) { x = H.Y.En / 2; y = Mathf.Clamp(y, 74, H.Y.Boy - 96); } x = Mathf.Clamp(x, ob ? 40 : 60, H.Y.En - (ob ? 40 : 60)); y = Mathf.Clamp(y, ob ? 40 : 74, H.Y.Boy - (ob ? 96 : 110)); isr.YerKoy(x - 45, y - 34); } isr.Gorun(g); if (dur != null && (Mathf.Abs(Mathf.DeltaAngle(h.yon, dK)) > .05f || Mathf.Abs(h.yukselis - dE) > .05f)) { dK = h.yon; dE = h.yukselis; dur.CizimYenile(); SeritKare(); }
+                bool g = h.isaretVar && tur != 6 && H.Ekrana(h.isaret, out _, out _); if (g) { H.Ekrana(h.isaret, out float x, out float y); bool ob = tur >= 4; if (tur == 5) { y = Mathf.Clamp(y, 74, H.Y.Boy - 96); } x = Mathf.Clamp(x, ob ? 40 : 60, H.Y.En - (ob ? 40 : 60)); y = Mathf.Clamp(y, ob ? 40 : 74, H.Y.Boy - (ob ? 96 : 110)); isr.YerKoy(x - 45, y - 34); } isr.Gorun(g);
             }
         }
         void Cub(float o, float w) { o = Mathf.Clamp01(o); if (Mathf.Abs(o - sC) < .004f) return; sC = o; cubuk.EnKoy(w * o); }

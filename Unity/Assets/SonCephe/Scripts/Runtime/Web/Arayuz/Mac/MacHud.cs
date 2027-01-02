@@ -60,12 +60,12 @@ namespace SonCephe.Web.Arayuz
         {
             if (AracDuzenleniyor) return id == "mm" || id == "compass"; if (Duzenleniyor) return id != "pick" && id != "bAct" && id != "bChute";
             if (MacBitti) return false; if (HaritaAcik && (id == "mm" || id == "compass" || id == "pauseBtn" || id == "bBil" || id == "pick")) return false; bool ust = id == "mm" || id == "pauseBtn" || id == "compass" || id == "bSpk" || id == "bMic";
-            if (id == "compass") return !(Obuste && D.havan.durbunde); if (ust) return true;
+            if (id == "compass") return !(D.nisan != null && D.nisan.Acik); if (ust) return true;
             if (id == "yazB" || id == "bBil") return !Ucus; if (Revirde || Izle) return false;
             if (id == "bChute") return !Arena && !Ucakta && Ucus && D.atlayis.acilabilir;
-            if (id == "joy") return !Ucakta && (!Aracta || Sofor && (Hava || Surus != null && Surus.Bicim == Web.Surus.SurusBicimi.Cubuk)) && !Havanda || Ucus && !Ucakta; if (Ucus) return false;
+            if (id == "joy") return !Ucakta && (!Aracta || Sofor && (Hava || Surus != null && Surus.Bicim == Web.Surus.SurusBicimi.Cubuk)) && (!Havanda || !D.gemi.var || D.gemi.tur == 0) || Ucus && !Ucakta; if (Ucus) return false;
             if (id == "bIsr") return !Ambar && !Sofor && !Kilitli && !Havanda && D.sag && BakilanYer != null; if (id == "aGor") return Aracta && AracGorunumuVar; if (id == "bGoz") return !Havanda && !Aracta; if (id == "bElD") return !Aracta && !Havanda; if (id == "bAct") return EylemVar(true) != null; if (id == "bUse") return !Aracta && !Havanda && EylemVar(false) != null; if (id == "pick") return !Aracta && !Havanda && D.yakinda.Count > 0;
-            if (Havanda) return id == "bFire"; bool tb = id[0] == 'b';
+            if (Havanda) return id == "bFire" && !D.havan.AtesYok; bool tb = id[0] == 'b';
             if (id == "zmK") return D.buyutme.var && Elindeki == Elde.Silah; if (id == "bDur") return Ambar && Elindeki == Elde.Silah; if (id == "sMed") return !Arena;
             if (id == "bBag" && Arena && !Ambar) return false; if (id == "bAim" && Elindeki == Elde.Yumruk && !Top) return false;
             if (id == "bFire" && Top) return true; if (id == "bAim" && Top && Siper) return true;

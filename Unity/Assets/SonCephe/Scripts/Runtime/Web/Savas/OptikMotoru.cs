@@ -14,7 +14,7 @@ namespace SonCephe.Web.Savas
         public static double Buyutme(string k) => k == "kirmizi" ? 1.35 : k == "yan" ? 1.25 : k == "x3" || k == "fuze" ? 3 : k == "x4" ? 4 : k == "x6" ? 6 : k == "x8" ? 8 : 1.2;
         public static string Ad(string k) => k == "kirmizi" ? "Refleks nişangâh" : k == "yan" ? "Yan nişangâh" : k == "x3" ? "3x dürbün" : k == "x4" ? "4x dürbün" : k == "x6" ? "6x dürbün" : k == "x8" ? "8x dürbün" : k == "fuze" ? "Füzeatar dürbünü" : "Demir nişangâh";
         public static bool Buyuten(string k) => k == "x3" || k == "x4" || k == "x6" || k == "x8";
-        public static bool Degisken(string k, out double a, out double b) { a = k == "x6" ? 3 : 4; b = k == "x6" ? 6 : 8; return k == "x6" || k == "x8"; }
+        public static bool Degisken(string k, out double a, out double b) { bool f = k == "x6" || k == "fuze"; /* füzeatar: açılışta 3x, istenirse 6x'e kadar */ a = f ? 3 : 4; b = f ? 6 : 8; return f || k == "x8"; }
         /// <summary>Dürbünün ekrandaki boyu: gövdenin halkası üstte ve altta ekrandan taşmaz.</summary>
         public static double Boyu(string k) => k == "x3" ? .71 : k == "x4" ? .73 : k == "x6" ? .76 : .78;
 
@@ -22,10 +22,10 @@ namespace SonCephe.Web.Savas
         public double K { get; private set; } public double Tp { get; private set; } public bool Nisanda { get; private set; } public string Tur { get; private set; } = "demir";
         /// <summary>Gövdenin salınımı ve sarsıntısı (ekran yüksekliğinin oranı).</summary>
         public double Ox { get; private set; } public double Oy { get; private set; } public double Tx { get; private set; } public double Ty { get; private set; }
-        double _vx, _vy; double _py = double.NaN, _pp; readonly double[] _hedef = { 6, 8 }, _su = { 6, 8 };
+        double _vx, _vy; double _py = double.NaN, _pp; readonly double[] _hedef = { 6, 8, 3 }, _su = { 6, 8, 3 };
         /// <summary>Atışta camın kızarması ve vurulunca çatlak: kalan görünürlük 0–1.</summary>
         public double Isi { get; private set; } public double Catlak { get; private set; } double _isiT = 9, _catT = 9;
-        static int Yer(string k) => k == "x6" ? 0 : k == "x8" ? 1 : -1;
+        static int Yer(string k) => k == "x6" ? 0 : k == "x8" ? 1 : k == "fuze" ? 2 : -1;
         /// <summary>O anki büyütme.</summary>
         public double BuyutmeSu(string k) { int i = Yer(k); return i < 0 ? Buyutme(k) : _su[i]; }
         public double Hedef(string k) { int i = Yer(k); return i < 0 ? Buyutme(k) : _hedef[i]; }
@@ -39,7 +39,7 @@ namespace SonCephe.Web.Savas
         public void Kare(double dt, bool nisan, string tur, double yaw, double pitch)
         {
             if (nisan) Tur = tur; Nisanda = nisan; K += ((nisan ? 1 : 0) - K) * (1 - Math.Exp(-dt * 12)); if (nisan && K > .998) K = 1; if (!nisan && K < .002) K = 0; Tp = HM.Kis(Tp + (nisan ? dt / .1 : -dt / .15), 0, 1);
-            for (int i = 0; i < 2; i++) { double h = _hedef[i], c = _su[i]; _su[i] = Math.Abs(Math.Log(h / c)) < .0004 ? h : c * Math.Pow(h / c, 1 - Math.Exp(-dt * 13)); }
+            for (int i = 0; i < _su.Length; i++) { double h = _hedef[i], c = _su[i]; _su[i] = Math.Abs(Math.Log(h / c)) < .0004 ? h : c * Math.Pow(h / c, 1 - Math.Exp(-dt * 13)); }
             double dy = double.IsNaN(_py) ? 0 : (yaw - _py + 9.4248) % 6.2832 - 3.1416, dp = double.IsNaN(_py) ? 0 : pitch - _pp; _py = yaw; _pp = pitch;
             double z = Math.Min(8, BuyutmeSu(Tur)), q = 1 - Math.Exp(-dt * 10); Ox += (HM.Kis(dy / Math.Max(dt, .004) * z * .01, -.045, .045) - Ox) * q; Oy += (HM.Kis(dp / Math.Max(dt, .004) * z * .01, -.045, .045) - Oy) * q;
             int n = (int)Math.Min(4, Math.Ceiling(dt / .012)); double d = dt / Math.Max(1, n);
