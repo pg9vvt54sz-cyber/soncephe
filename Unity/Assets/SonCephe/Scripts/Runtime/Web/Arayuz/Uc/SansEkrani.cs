@@ -5,7 +5,7 @@ using SonCephe.Web.Ag;
 namespace SonCephe.Web.Arayuz
 {
     /// <summary>
-    /// Mağaza (web/sans.js): solda seçili eşyanın büyük görünümü (Buz Diyarı tasarımdaki resmiyle, ötekiler 3B), sağda eşya kartları, olasılıklar, 1 (60 UC) ve 10 (500 UC) açma, ışığın dolaştığı sahne ve sonuç. Çıkan eşya sunucudan gelir.
+    /// Mağaza (web/sans.js): solda seçili eşyanın büyük görünümü (Buz Diyarı tasarımdaki resmiyle, ötekiler 3B), sağda eşya kartları, olasılıklar, 1 (60 UC) ve 5 (250 UC) açma, ışığın dolaştığı sahne ve sonuç. Çıkan eşya sunucudan gelir.
     /// Lobideki alışveriş arabası, "Mağaza" kartı ve envanterdeki "MAĞAZAYA GİT" açar.
     /// </summary>
     public sealed class SansEkrani : MagazaTabani
@@ -26,7 +26,7 @@ namespace SonCephe.Web.Arayuz
         string Yuz(double p) => "%" + (p * 100 / S.Pay).ToString("0.###", Kit.Tr);
         List<(Esya e, int sn, double p)> Esyalar() { var L = new List<(Esya, int, double)>(); foreach (var x in S.Liste) if (x is List<object> l && l.Count > 1) { var e = EsyaKatalogu.Hak(l[0] as string); if (e != null) L.Add((e, (int)Say(l[1]), l.Count > 2 ? Say(l[2]) : 0)); } return L; }
         int Adet(int sn) { int n = 0; foreach (var x in S.Liste) if (x is List<object> l && l.Count > 1 && (int)Say(l[1]) == sn) n++; return n; }
-        int Fiyat(int n) => n == 1 ? S.TekFiyat : S.OnFiyat;
+        int Fiyat(int n) => n == 1 ? S.TekFiyat : S.BesFiyat;
 
         // tasarımdaki kart resimleri ve adları: eşya anahtarı → Arayuz/Magaza/e_<ad>; sıraları da tasarımdaki gibidir
         static readonly (string k, string r, string ad)[] Kart = { (Buz, "buzdiyari", "Buz Diyarı"), ("o.M416.5", "maskara", "Maskara"), ("y.canta.turk", "turk", "Ay Yıldız Çantası"), ("y.kostum.atesperisi", "atesperisi", "Ateş Perisi"), ("y.kostum.gecekralicesi", "gecekralicesi", "Gece Kraliçesi"), ("y.kostum.zumrutfiravun", "zumrutfiravun", "Zümrüt Firavun"), ("y.kostum.buzkuzgunu", "buzkuzgunu", "Buz Kuzgunu"), ("e.fatih", "fatih", "Fatih Eldiven") };
@@ -83,7 +83,7 @@ namespace SonCephe.Web.Arayuz
             var nav = Dugum.Satir().Diz(Hiza.Orta).Ic(0, 22 * u, 0, 18 * u); for (int i = 0; i < Kat_.Length; i++) { string kk = Kat_[i].k; bool on = kat == kk; if (i > 0) nav.Ekle(Dikme(26, "#9a7a45")); nav.Ekle(Dugum.Satir(Dugum.Sim(KatSim[i], (i == 1 ? 62 : 33) * u, "#f2cf86").Boy(33 * u), T(Kat_[i].ad, 31, "#f4e7c8", Tip.C6).Lh(1)).Ortala().Bosluk(15 * u).Boy(62 * u).Esne().Tikla(() => { kat = kk; kayma["iz"] = 0; Yenile(); }).Ad("kat-" + kk).Ekle(on ? new Dugum().Boy(Math.Max(2, 6 * u)).Kose(3 * u).Zemin("linear-gradient(#ffd84f,#ffab17)").Golge("0 0 6px #ff9d00").Mutlak(float.NaN, 30 * u, -1, 38 * u) : null)); }
             float ce = (910 - 24) / 4f; var iz = new Dugum().Izgara(ce * u, ce * u, ce * u, ce * u).Bosluk(8 * u, 10 * u).Ic(4 * u, 4 * u, 8 * u, 4 * u).Kaydir("iz"); foreach (var x in l) iz.Ekle(EsyaKarti(x.e, x.sn, ce, 231));
             var ilerleme = new Dugum().Ekle(Dugum.Satir(Dugum.Sim("mz_yigin", 39 * u, "#f2cb7c"), T($"{var}/{hep.Count} eşya sende", 34, "#fff2d4", Tip.C6).Lh(1)).Diz(Hiza.Orta).Bosluk(19 * u).Boy(39 * u), new Dugum().Boy(24 * u).Kose(12 * u).Kenar(Math.Max(1, 2 * u), "#c29145").Zemin("#131824").Mutlak(float.NaN, 0, 0, 0).Ekle(var == 0 ? null : new Dugum().Mutlak(2 * u, float.NaN, 2 * u, 2 * u).En(Math.Max(16, 346 * (float)var / Math.Max(1, hep.Count)) * u).Kose(8 * u).Zemin("linear-gradient(#ffd873,#f5a21c)")));
-            return R(new Dugum().Kenar(1, "rgba(160,186,216,.28)").Kose(20 * u).Zemin("linear-gradient(rgba(9,19,34,.78),rgba(7,15,27,.5))").Ekle(P(nav, 0, 0, 940, 62), new Dugum().Mutlak(62 * u, 0, float.NaN, 0).Boy(1).Zemin("rgba(160,186,216,.22)"), P(iz, 4, 78, 918, 488), P(KaydirmaCubugu(iz), 925, 82, 7, 480), P(ilerleme, 8, 611, 354, 80), P(AcDugme(1), 384, 597, 264, 108), P(AcDugme(10), 665, 597, 264, 108)), 16, 94, 940, 727);
+            return R(new Dugum().Kenar(1, "rgba(160,186,216,.28)").Kose(20 * u).Zemin("linear-gradient(rgba(9,19,34,.78),rgba(7,15,27,.5))").Ekle(P(nav, 0, 0, 940, 62), new Dugum().Mutlak(62 * u, 0, float.NaN, 0).Boy(1).Zemin("rgba(160,186,216,.22)"), P(iz, 4, 78, 918, 488), P(KaydirmaCubugu(iz), 925, 82, 7, 480), P(ilerleme, 8, 611, 354, 80), P(AcDugme(1), 384, 597, 264, 108), P(AcDugme(5), 665, 597, 264, 108)), 16, 94, 940, 727);
         }
         Dugum EsyaKarti(Esya e, int sn, float w, float h)
         {
@@ -93,7 +93,7 @@ namespace SonCephe.Web.Arayuz
         }
         Dugum AcDugme(int n)
         {
-            bool az = A.Cuzdan.Uc < Fiyat(n) && S.Belirsiz != n, on = n == 10; var d = Dugum.Sutun(T(n + " AÇ", 42, "#fff3d6").Italik().Lh(1), Dugum.Satir(Dugum.Sim("uc_yildiz", 34 * u), T(Kit.Sayi(Fiyat(n)) + " UC", 34, "#fff3d6", Tip.C6).Lh(1)).Diz(Hiza.Orta).Bosluk(10 * u)).Ortala().Bosluk(10 * u).Saydam(az ? .62f : 1);
+            bool az = A.Cuzdan.Uc < Fiyat(n) && S.Belirsiz != n, on = n == 5; var d = Dugum.Sutun(T(n + " AÇ", 42, "#fff3d6").Italik().Lh(1), Dugum.Satir(Dugum.Sim("uc_yildiz", 34 * u), T(Kit.Sayi(Fiyat(n)) + " UC", 34, "#fff3d6", Tip.C6).Lh(1)).Diz(Hiza.Orta).Bosluk(10 * u)).Ortala().Bosluk(10 * u).Saydam(az ? .62f : 1);
             return Ks(Dugum.Sutun(d).Ortala(), 14, on ? "linear-gradient(160deg,#c9281b,#8d0d0d 52%,#b81c12)" : "linear-gradient(#1a2434,#0c131f)", on ? "#ffbf6c" : "#dfb469", 2.8f).Golge(on ? "0 0 8px rgba(255,50,20,.65)" : "").Tikla(() => Cevir(n)).Ad("cevir" + n);
         }
 
@@ -138,11 +138,38 @@ namespace SonCephe.Web.Arayuz
             for (int i = 0; i < 14; i++) k.Ekle(new Dugum().Mutlak(ky[i] * (h + 7), float.NaN, float.NaN, kx[i] * (g + 7)).En(g).Boy(h).Solar(i == isik ? 1 : .6f).Ad("h" + i).Ekle(Kutu(halka[i].e, halka[i].uc, halka[i].e != null ? halka[i].e.Sn : 0, g, h), new Dugum().Dolu().Kenar(3, "#ffe08a").Kose(12 * u).Ad("hy" + i).Sonuk(i != isik)));
             k.Ekle(Dugum.Sutun(Dugum.Sim("sans_sandik", Math.Min(h * 1.1f, 150)), Dugum.Yaz("Geçmek için dokun", 12, Tip.B5, "#cfd5da").Lh(1)).Ortala().Bosluk(4).Mutlak(h + 7, g + 7, h + 7, g + 7)); return Dugum.Sutun(k).Ortala().Dolu().Zemin("radial-gradient(60% 75% at 50% 46%,rgba(28,58,96,.94),rgba(4,9,18,.98) 74%)").Tikla(() => atla = true, true).Ad("sahne");
         }
+        // ---------------------------------------------------------------- sonuç penceresi: 1 AÇ'ta ödül kürsünün üstünde, 5 AÇ'ta beş kart
+        /// <summary>Kesilmiş resmi olan eşyalar ve tasarımdaki kart renkleri; ötekiler nadirlik renginde kartta küçük resmiyle durur.</summary>
+        static (string r, int kart) Kesilmis(string h) => h switch { Buz => ("buzdiyari", 2), "o.M416.5" => ("maskara", 5), "y.canta.turk" => ("turk", 4), "y.kostum.atesperisi" => ("atesperisi", 4), "y.kostum.gecekralicesi" => ("gecekralicesi", 3), "y.kostum.zumrutfiravun" => ("zumrutfiravun", 6), "y.kostum.buzkuzgunu" => ("buzkuzgunu", 2), "e.fatih" => ("fatih", 3), "y.pantolon.bordo" => ("bordo", 2), _ => (null, 0) };
+        /// <summary>Ödülün resmi: w × h kutusunda, altı kürsüye oturur.</summary>
+        static Dugum OdulResmi(Esya e, float w, float h, bool kart)
+        {
+            var d = Dugum.Satir().Dagit(Dagit.Orta).Diz(Hiza.Son).En(w).Boy(h); if (e == null) return d.Ekle(Pencere.R("para", Sigdir.Icer).En(kart ? w * .56f : w).Boy(kart ? h * .62f : h).Dis(0, 0, kart ? h * .09f : 0, 0)); var (r, _) = Kesilmis(e.Hak);
+            return d.Ekle(r != null ? Pencere.R("k_" + r, Sigdir.Icer).ResimYer(.5f, 1).En(w).Boy(h) : EsyaResim.Hak(e.Hak, kart ? w * .84f : w, kart ? h * .88f : h).Dis(0, 0, kart ? h * .04f : 0, 0));
+        }
+        Dugum SonucKarti(Pencere d, SansSonucu r, int i)
+        {
+            var e = r.Esya != null ? EsyaKatalogu.Hak(r.Esya) : null; int z = e == null ? 1 : Kesilmis(e.Hak).kart; if (z == 0) z = Math.Max(1, Math.Min(5, r.Sinif)); float p = d.p, w = 266 * p, h = 354 * p;
+            return new Dugum().Canlandir(Canli.Buyu, .28f, i * .08f).Ekle(Pencere.R("kart" + z).Dolu(), OdulResmi(e, w, h * .76f, true).Mutlak(h * .02f, float.NaN, float.NaN, 0), Dugum.Satir(d.T(e != null ? Adi(e) : r.Uc + " UC", 38, "#fff6e4", Tip.C6)).Ortala().Boy(h * .14f).Mutlak(float.NaN, w * .04f, h * .05f, w * .04f),
+                e == null ? null : r.Iade > 0 ? Dugum.Satir(d.T("SENDE VAR", 25, "#fff").Lh(1)).Ortala().Boy(36 * p).Ic(0, 14 * p, 0, 18 * p).Zemin("linear-gradient(#64748a,#3a4657)").Cokgen((a, c) => new[] { 16 * p, 0, a, 0, a - 10 * p, c, 0, c, 0, 16 * p }).Mutlak(h * .02f, float.NaN, float.NaN, w * .025f) : Pencere.R("kurdele", Sigdir.Icer).En(w * .46f).Boy(w * .46f * .7213f).ResimYer(0, 0).Mutlak(-h * .014f, float.NaN, float.NaN, -w * .015f));
+        }
         Dugum Sonuc()
         {
-            int yeni = 0, top = 0; foreach (var r in sonuc) { top += r.Esya == null ? r.Uc : r.Iade; if (r.Esya != null && r.Iade == 0) yeni++; } bool tek = sonuc.Length == 1; var g = tek ? Dugum.Satir().Dagit(Dagit.Orta) : new Dugum().Izgara(5).Bosluk(8).En(Math.Min(692, Y.En - 24)); float kb = tek ? 160 : Math.Min(104, (Y.Boy - 170) / 2);
-            for (int i = 0; i < sonuc.Length; i++) { var r = sonuc[i]; var e = r.Esya != null ? EsyaKatalogu.Hak(r.Esya) : null; g.Ekle(Kutu(e, r.Uc, r.Esya != null ? r.Sinif : 0, tek ? 220 : (Math.Min(692, Y.En - 24) - 32) / 5, kb, r.Esya == null ? null : r.Iade > 0 ? $"SENDE VAR · +{r.Iade} UC" : "YENİ", r.Iade > 0 ? "#4a5561" : "#ffc94d", r.Iade > 0 ? "#fff" : "#241703", tek ? 17 : 12).Canlandir(Canli.Buyu, .28f, i * .07f)); } int n = adet; bool az = A.Cuzdan.Uc < Fiyat(n);
-            return Dugum.Sutun(Dugum.Yaz(yeni > 0 ? yeni + " YENİ EŞYA KAZANDIN" : "BU SEFER EŞYA ÇIKMADI", 24, Tip.C7, "#ffe2a0").Lh(1).Ara(1), g, Dugum.Yaz((top > 0 ? $"Toplam +{Kit.Sayi(top)} UC geri geldi · " : "") + $"Bakiye {Kit.Sayi(A.Cuzdan.Uc)} UC", 14, Tip.B5, "#d5dade").Lh(1.2f), Dugum.Satir(Ks(T("TAMAM", 32, "#fff3d6").Lh(1).YOrta(), 12, "linear-gradient(#1a2434,#0c131f)").En(Math.Max(118, 250 * u)).Boy(48).Tikla(Geri), Ks(T($"{n} AÇ · {Kit.Sayi(Fiyat(n))} UC", 32, "#fff3d6").Lh(1).YOrta(), 12, "linear-gradient(160deg,#c9281b,#8d0d0d 52%,#b81c12)", "#ffbf6c").En(Math.Max(150, 290 * u)).Boy(48).Tikla(() => Cevir(n)).Saydam(az ? .55f : 1)).Bosluk(12)).Ortala().Bosluk(10).Dolu().Zemin("radial-gradient(60% 75% at 50% 46%,rgba(28,58,96,.94),rgba(4,9,18,.98) 74%)").Tikla(() => { }, true);
+            int yeni = 0, top = 0; foreach (var x in sonuc) { top += x.Esya == null ? x.Uc : x.Iade; if (x.Esya != null && x.Iade == 0) yeni++; } bool tek = sonuc.Length == 1; int n = adet; var d = new Pencere(Y, tek ? "s1" : "s10"); float p = d.p; bool az = A.Cuzdan.Uc < Fiyat(n);
+            if (tek)
+            {
+                var r = sonuc[0]; var e = r.Esya != null ? EsyaKatalogu.Hak(r.Esya) : null; d.Koy(d.Sira(0, d.Krem(e == null ? "BU SEFER EŞYA ÇIKMADI" : r.Iade > 0 ? "BU EŞYA SENDE VAR" : "YENİ EŞYA KAZANDIN", 77)), 480, 104, 884, 92);
+                if (e == null) d.Koy(OdulResmi(null, 268 * p, 254 * p, false), 780, 184, 268, 254); else d.Koy(OdulResmi(e, 420 * p, 246 * p, false), 703, 190, 420, 246);
+                d.Koy(e != null && r.Iade == 0 ? d.Sira(20, d.Altin(Adi(e), 64), d.Krem(EsyaKatalogu.Nadirlik[r.Sinif], 48)) : d.Sira(20, d.Altin(Kit.Sayi(top) + " UC", 98), d.Krem("iade edildi", 78)), 480, 480, 884, 92); d.Koy(d.Bakiye(A.Cuzdan.Uc, 52), 700, 576, 428, 56);
+            }
+            else
+            {
+                d.Koy(d.Sira(0, yeni > 0 ? d.Altin(yeni + " YENİ EŞYA KAZANDIN", 96) : d.Krem("BU SEFER EŞYA ÇIKMADI", 96)), 440, 94, 964, 100); for (int i = 0; i < sonuc.Length && i < 5; i++) d.Koy(SonucKarti(d, sonuc[i], i), 242 + i * 274.4f, 211, 266, 354);
+                d.Koy(d.Sira(14, d.Resim("parak", 54, 54), d.T(top > 0 ? Kit.Sayi(top) + " UC iade edildi" : "UC iadesi yok", 44, "#fdf3d8", Tip.C6)), 490, 574, 424, 62); d.Koy(d.Bakiye(A.Cuzdan.Uc, 58), 936, 574, 424, 62);
+            }
+            d.Koy(d.Sira(18, d.Sim("mz_tik", 48, "#f3deb0"), d.Krem("TAMAM", 52)).Kose(12 * p).Tikla(Geri), tek ? 528 : 468, 654, tek ? 357 : 427, 114);
+            d.Koy(Dugum.Sutun(d.T(n + " AÇ", 49).Italik().Lh(1), d.Sira(14, d.Resim("parak", 48, 48), d.T(Kit.Sayi(Fiyat(n)) + " UC", 42).Lh(1))).Ortala().Bosluk(3 * p).Kose(12 * p).Saydam(az ? .62f : 1).Tikla(() => Cevir(n)), tek ? 956 : 948, 654, tek ? 360 : 425, 114).Ad("yeniden" + n);
+            return d.Bitir("#04101f", () => { });
         }
     }
 }

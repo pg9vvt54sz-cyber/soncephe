@@ -9,7 +9,7 @@ static partial class ArayuzTesti
     static async Task Bolum_uc()
     {
         var a = await Oyuncu("uca"); a.O.Sayfa("uc"); D("UC paketleri geldi", await Bekle(() => a.Istemci.Uc.Paketler.Length > 0)); await Cek(a, "uc1", 400); D("bonus yazısı", Metin(a).Contains("SATIN ALMA BONUSU") && Metin(a).Contains("₺"));
-        await Bas(a, "paket2"); await Cek(a, "uc2"); D("paket kartı", Metin(a).Contains("Oyunun içinden ödeme alınmaz")); await Bas(a, "talep"); D("talep açıldı", await Bekle(() => a.Istemci.Uc.Talepler.Any(t => t.Durum == UcTalepDurumu.Bekliyor)) && Metin(a).Contains("Talep kodun")); await Cek(a, "uc3", 300); var uc0 = a.Istemci.Cuzdan.Uc; D("talep UC vermez", uc0 == a.Istemci.Cuzdan.Uc); await Bas(a, "TAMAM"); D("onay bekliyor", Metin(a).Contains("ONAY BEKLİYOR"));
+        await Bas(a, "paket2"); await Cek(a, "uc2"); D("paket kartı", Metin(a).Contains("Oyun içinde ödeme alınmaz")); await Bas(a, "talep"); D("talep açıldı", await Bekle(() => a.Istemci.Uc.Talepler.Any(t => t.Durum == UcTalepDurumu.Bekliyor)) && Metin(a).Contains("Talep kodun")); await Cek(a, "uc3", 300); var uc0 = a.Istemci.Cuzdan.Uc; D("talep UC vermez", uc0 == a.Istemci.Cuzdan.Uc); await Bas(a, "TAMAM"); D("onay bekliyor", Metin(a).Contains("ONAY BEKLİYOR"));
         await Bas(a, "paket2"); await Bas(a, "VAZGEÇ"); D("talepten vazgeçildi", await Bekle(() => !Metin(a).Contains("ONAY BEKLİYOR"))); await Bas(a, "geri"); D("lobi", a.Ust is LobiEkrani);
     }
     static async Task Bolum_envanter()

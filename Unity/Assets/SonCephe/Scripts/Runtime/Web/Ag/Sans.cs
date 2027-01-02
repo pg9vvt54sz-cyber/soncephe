@@ -31,7 +31,7 @@ namespace SonCephe.Web.Ag
         int adet;
 
         public int TekFiyat { get; private set; }
-        public int OnFiyat { get; private set; }
+        public int BesFiyat { get; private set; }
         /// <summary>Sunucunun oran, teselli ve iade tabloları (ekranda gösterilir).</summary>
         public Dictionary<string, object> Tablolar { get; private set; } = new Dictionary<string, object>();
         /// <summary>Payların tamamı: bir eşyanın şansı kendi payı / Pay.</summary>
@@ -56,14 +56,14 @@ namespace SonCephe.Web.Ag
             var d = await ag.Istek(Ileti.Yeni("sa").Ek("is", "al"));
             Giris(d);
             TekFiyat = d["fiyat"]["1"].Tam();
-            OnFiyat = d["fiyat"]["10"].Tam();
+            BesFiyat = d["fiyat"]["5"].Tam(250);
             Pay = Math.Max(1, d["pay"].Tam(100000));
             foreach (var k in new[] { "oran", "teselli", "iade", "kazanc" }) Tablolar[k] = d[k].Kopya();
             Liste = d["L"].Kopya() as List<object> ?? new List<object>();
             Degisti?.Invoke();
         }
 
-        /// <param name="n">1 ya da 10.</param>
+        /// <param name="n">1 ya da 5.</param>
         public async Task<SansSonucu[]> Cevir(int n)
         {
             if (no == null || adet != n) { no = AgArac.YeniNo(); adet = n; }

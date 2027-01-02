@@ -287,3 +287,9 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Sınama: uygulamada `magaza` 24, `etkinlik` 16, `rp` 22, `uc` 8 (üç ekran boyu), öteki arayüz bölümleri ve maç arayüzü temiz; C# editor 28/28, ios 21/21, android 21/21. Web'de mağaza 15, UC 5, araba 15, RP 9; sunucu sınamaları temiz. 3B önizleme telefonda denenmedi.
 - Canlı site, kullanıcı Termius komutunu çalıştırınca yenilenir. Yeni IPA ve APK derlenmedi.
 - Kalan: bazı RP görev yazıları hâlâ kaldırılan Karayel'i anıyor (`sunucu/rp_veri.js`).
+
+## Mağaza sonucu, RP seviye alma ve UC talebi pencereleri (web 154.0-1 ve uygulama, 2.1.2027)
+- Dört pencere kullanıcının dört görselindeki tasarımla yenilendi. Web: `pencere153.js` (ortak düzen), `sans.js`, `rpui.js`, `uc.js`, `stil152s.css` (`.pn`). Uygulama: `Arayuz/Uc/Pencere.cs` (ortak düzen), `SansEkrani.Sonuc`, `UcEkrani.Kart`, `Rp/RpSeviyeEkrani`. Çerçeve ve süsler tek resimdir (`pn_*`), yazı, eşya ve düğmeler canlıdır. Kesilmiş resmi olan dokuz eşya tasarımdaki gibi, ötekiler nadirlik renginde kartta küçük resmiyle durur.
+- 10'lu açılış kalktı, 5'li geldi: 250 UC (birim fiyat aynı). Sunucu 10'luyu yalnız önceki uygulama sürümleri için kabul eder.
+- Sınama: uygulamada `magaza` 28, `rp` 22, `uc` 8 (üç ekran boyu); C# editor 28/28, ios 21/21, android 21/21. Web'de mağaza 15, UC 5, araba 14, RP 9; sunucu sınamaları temiz. Telefonda denenmedi; yeni IPA ve APK derlenmedi.
+- `unity-migration` dalı 2.1.2027'de güncellendi: uygulama, web (154.0-1) ve sunucunun son hâli aynı daldadır.

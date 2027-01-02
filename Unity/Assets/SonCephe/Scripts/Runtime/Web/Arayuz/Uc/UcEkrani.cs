@@ -25,7 +25,7 @@ namespace SonCephe.Web.Arayuz
                 for (int i = 0; i < M.Bonuslar.Length && i < 3; i++) b.Ekle(Bonus(i, M.Bonuslar[i]).Mutlak(102 * u, float.NaN, float.NaN, (7 + i * 207) * u)); k.Ekle(b); for (int i = 0; i < M.Paketler.Length && i < 6; i++) k.Ekle(R(Paket(i, M.Paketler[i]), 32 + (2 - i % 3) * 354.5f, i < 3 ? 97 : 448, 332, i < 3 ? 336 : 358));
             }
             else k.Ekle(Bekle(hata, Cek));
-            k.Ekle(Serit_(bas, UcKutu(3, Tazele))); if (sec >= 0 && sec < M.Paketler.Length) k.Ekle(Kart(sec, M.Paketler[sec], Y.Boy / 100)); return k;
+            k.Ekle(Serit_(bas, UcKutu(3, Tazele))); if (sec >= 0 && sec < M.Paketler.Length) k.Ekle(Kart(sec, M.Paketler[sec])); return k;
         }
         async void Tazele() { hata = ""; try { await M.Yenile(); if (Acik) Y.Uyari("Bakiyen güncellendi"); } catch (AgHata h) { if (Acik) Y.Uyari(Hata(h)); } if (Acik) Yenile(); }
         Dugum Bonus(int i, UcBonusu b)
@@ -49,14 +49,17 @@ namespace SonCephe.Web.Arayuz
             Dugum Uc_(bool sol, bool alt2) => new Dugum().En(34 * u).Boy(42 * u).Mutlak(12 * u, sol ? float.NaN : 11 * u, float.NaN, sol ? 11 * u : float.NaN).Zemin("#8d1010").Cokgen((a, c) => { float o = c * .5f, n = sol ? a * .3f : a * .7f; return sol ? alt2 ? new[] { n, o, a, o, a, c, 0, c } : new[] { 0, 0, a, 0, a, o, n, o } : alt2 ? new[] { 0, o, n, o, a, c, 0, c } : new[] { 0, 0, a, 0, n, o, 0, o }; });
             return k.Ekle(Uc_(true, false), Uc_(true, true), Uc_(false, false), Uc_(false, true), Dugum.Satir(T(et, 30, "#fff4dc", Tip.C6).Italik().Lh(1)).Ortala().Boy(42 * u).Mutlak(3 * u, 29 * u, float.NaN, 29 * u).Zemin("linear-gradient(#d42720,#a51214)").Golge("0 1px 3px rgba(0,0,0,.5)"));
         }
-        Dugum Kart(int i, UcPaketi p, float v)
+        /// <summary>UC talebi penceresi; talep gönderildiyse kodu ve vazgeçme düğmesi durur.</summary>
+        Dugum Kart(int i, UcPaketi k)
         {
-            float H(float az, float c, float cok) => Math.Max(az, Math.Min(cok, c)); var b = Bekleyen(i); float en = Math.Min(600, Y.En * .82f), y = H(13, 3.5f * v, 18), ic = H(10, 3.4f * v, 24); Dugum P(string s) => Dugum.Yaz(s, y, Tip.C6, "#dbe2e6").Lh(1.32f);
-            Dugum D(string s, Action a, bool altin) => Dugum.Yaz(s, H(14, 3.8f * v, 19), Tip.C7, altin ? "#171003" : "#fff").Lh(1).Tek().YOrta().Boy(42).Esne().Zemin(altin ? "linear-gradient(#ffd75a,#f5a81f)" : "#25303f").Kenar(1, altin ? "#ffe39b" : "rgba(160,186,216,.35)").Tikla(a).Etkin(!Mesgul);
-            var s2 = Dugum.Sutun(Dugum.Yaz(H(21, 7 * v, 40), Tip.C7, "#fff", p.Hediye > 0 ? new[] { Dugum.P(Kit.Sayi(p.Uc) + " + "), Dugum.P(Kit.Sayi(p.Hediye), "#ffc53a"), Dugum.P(" UC") } : new[] { Dugum.P(Kit.Sayi(p.Uc) + " UC") }).Italik().Lh(1), Dugum.Yaz(Fiyat(p.Kurus), y * 1.3f, Tip.C7, "#ffe53a").Italik().Lh(1.2f).Dis(3, 0, 5, 0)).Ic(ic).Esne(1.2f).EnAz(0);
-            if (b != null) s2.Ekle(Dugum.Yaz(y, Tip.C6, "#dbe2e6", Dugum.P("Talebin yöneticide, onay bekliyor. Talep kodun: "), Dugum.P(b.No, "#ffe03a", 0, Tip.C7)).Lh(1.32f), P("Onaylanınca UC hesabına kendiliğinden yüklenir.").Dis(4, 0, 0, 0)); else s2.Ekle(P("Oyunun içinden ödeme alınmaz ve kart bilgisi istenmez. Talebin yöneticiye gider; ödemeyi onunla yaparsın, onaylayınca UC hesabına yüklenir."));
-            s2.Ekle(Dugum.Satir(b != null ? D("VAZGEÇ", () => Is(async () => { await M.TalepGeriAl(b.No); sec = -1; Y.Uyari("Talepten vazgeçtin"); }, h => Y.Uyari(h)), false) : D("KAPAT", Geri, false), b != null ? D("TAMAM", Geri, true) : D("TALEP GÖNDER", () => Is(async () => { await M.TalepAc(i); Y.Uyari("Talebin yöneticiye gönderildi"); }, h => Y.Uyari(h)), true).Ad("talep")).Bosluk(8).Dis(y * .7f, 0, 0, 0));
-            return Dugum.Sutun(Ks(Dugum.Satir(PaketResmi(i, en * .38f, en * .38f * .62f, "#0d1625", "rgba(13,22,37,0)", 12 * u).Kucul(0).Dis(0, 0, 0, 24 * u), s2).Diz(Hiza.Orta).En(en).BoyCok(Y.Boy * .92f), 20, "linear-gradient(#111c2e,#0a111d)", Cer, 2.6f).Tikla(() => { }, true)).Ortala().Dolu().Zemin("rgba(6,9,13,.74)").Tikla(Geri, true);
+            var b = Bekleyen(i); var d = new Pencere(Y, "tl"); float p = d.p; string top = Kit.Sayi(k.Uc + k.Hediye) + " UC"; Dugum Sol(Dugum c) => Dugum.Satir(c).Diz(Hiza.Orta);
+            d.Koy(d.Sira(0, d.Krem("UC SATIN ALMA TALEBİ", 77)), 574, 144, 696, 88); d.Koy(Pencere.R("pk" + (i + 1), Sigdir.Icer), 330, 254, 484, 298); d.Koy(d.Sira(14, d.T("Toplam", 44).Italik(), d.T(top, 48, "#ffc53a").Italik()), 340, 556, 460, 58);
+            d.Koy(Sol(d.Krem(Kit.Sayi(k.Uc) + " UC", 82).Italik()).Ekle(k.Hediye > 0 ? d.Sira(10, d.Sim("mz_hediye", 44, "#ffc53a"), d.T($"+ {Kit.Sayi(k.Hediye)} UC BONUS", 42, "#ffc53a").Italik().Lh(1)).Boy(64 * p).Ic(0, 24 * p).Dis(0, 0, 0, 38 * p).Kose(16 * p).Zemin("rgba(24,20,10,.55)").Kenar(Math.Max(1, 2.4f * p), "#f0bd5e").Golge("0 0 6px rgba(255,170,40,.45)").Kucul(0) : null), 852, 240, 660, 84); d.Koy(Sol(d.Altin(Fiyat(k.Kurus), 68).Italik()), 858, 322, 640, 70);
+            Dugum Yz(string s) => d.T(s, 31.5f, "#f4f1e8", Tip.C6); d.Koy(Sol(Yz(b != null ? "Talebin yöneticide, onay bekliyor." : "Oyun içinde ödeme alınmaz, kart bilgisi istenmez.")), 945, 411, 585, 52);
+            d.Koy(Sol(Yz(b != null ? "Talep kodun: " : "Talebin yöneticiye iletilir. Ödemeyi onunla yaparsın.")).Ekle(b != null ? Dugum.Satir(Dugum.Yaz(b.No, 33 * p, Tip.C7, "#1a1400").Lh(1).Ara(2).Tek()).Ortala().Ic(0, 10 * p).Boy(40 * p).Dis(0, 0, 0, 10 * p).Zemin("#ffe03a").Kose(4 * p).Kucul(0) : null), 945, 463, 585, 52); d.Koy(Sol(Yz($"{(b != null ? "Onaylanınca" : "Onaydan sonra")} hesabına {top} yüklenir.")), 945, 516, 585, 52);
+            Action vaz = () => Is(async () => { await M.TalepGeriAl(b.No); sec = -1; Y.Uyari("Talepten vazgeçtin"); }, h => Y.Uyari(h)), iste = () => Is(async () => { await M.TalepAc(i); Y.Uyari("Talebin yöneticiye gönderildi"); }, h => Y.Uyari(h));
+            d.Koy(d.Sira(22, d.Sim("carpi", 50, "#f3deb0"), d.Krem(b != null ? "VAZGEÇ" : "KAPAT", 54)).Kose(12 * p).Tikla(b != null ? vaz : Geri).Etkin(!Mesgul), 373, 636, 528, 95); d.Koy(d.Sira(20, d.Sim(b != null ? "mz_tik" : "mz_ucak", 58, "#171003"), d.T(b != null ? "TAMAM" : "TALEP GÖNDER", 56, "#171003").Italik().YGolge("")).Kose(12 * p).Tikla(b != null ? Geri : iste).Etkin(!Mesgul), 931, 633, 546, 99).Ad(b != null ? null : "talep");
+            return d.Bitir(Gece, Geri, Geri, Dugum.Satir(Oge.UcSimge(36 * p), d.T(A.Cuzdan.Biliniyor ? Kit.Sayi(A.Cuzdan.Uc) : "–", 43, "#fff")).Diz(Hiza.Orta).Bosluk(12 * p));
         }
     }
 
