@@ -47,6 +47,20 @@ namespace SonCephe.Web.Ag
     public struct ObusDurumu { public int No, Nisanci, Doldurucu, Mermi, Dolu; }
     public struct ObusNisani { public int No; public float Yon, Egim; }
     public struct ObusAtisi { public int No, Nisanci, Mermi; public string MermiNo; public float Yon, Egim; }
+    /// <summary>Geminin anlık hâli; web ekseni, radyan (web/gemi1915.js gmS, gmG). BatmaSn eksiyse bu iletide yoktur.</summary>
+    public struct GemiDurumu { public int No, Can, Hal; public bool Sig; public double X, Z, Yon, Hiz, Donus, Gaz, Dumen, BatmaSn; }
+    public struct GemiNisani { public int No, Kule; public double Yon, Egim; }
+    public struct GemiDolumu { public int No, Kule, Mermi; public double DolmaSn; }
+    /// <summary>Kule salvosu: kimlikler ve her merminin çıkış yeri ile hızı [x, y, z, vx, vy, vz] (web ekseni).</summary>
+    public struct GemiAtisi { public int No, Kule, Atan, Mermi; public double Yon, Egim; public string[] Kimlik; public double[][] Yol; }
+    public struct GemidenInis { public int No; public Vector3 Konum; /// <summary>bat: gemi battı, dustu: düştü, boş: kendi indi.</summary>
+        public string Neden; }
+    public struct GemiIsabeti { public int No, Hasar, Can; }
+    public struct RoketDurumu { public int No, Kullanan, Mermi, Dolu; }
+    public struct RoketNisani { public int No; public double Yon, Egim; }
+    public struct RoketAtisi { public int No, Kullanan, Mermi; public string Kimlik; public double[] Yol; }
+    /// <summary>Sandıktan bomba: Adet 0 ise neden dolu, bos, bekle ya da uzak.</summary>
+    public struct BombaAlindi { public int Sandik, Adet, Stok; public string Neden; }
     public struct MermiPatladi { public string MermiNo; public Vector3 Konum; public float Yaricap; }
     public struct FuzeAtisi { public int No, Atan, HedefArac; public Vector3 Konum, Yon; }
     public struct AracAtisi { public int Arac, Atan; public Vector3 Konum, Yon; }

@@ -45,6 +45,8 @@ namespace SonCephe.Web.Hareket
         static bool DokunmaAninda(string h) => h != "bFire" && h != "bFire2" && h != "bAim" && h != "bLeanL" && h != "bLeanR" && h != "bGoz" && h != "bMic";
         public bool Basili(string ad) { for (int i = 0; i < P.Count; i++) if (P[i].tut == ad) return true; return false; }
         /// <summary>Düğmenin üstüne basmış parmak sürüyor mu (çizim: basılı hâl). İki ateş düğmesini ayırır.</summary>
+        /// <summary>Çubuğa ve düğmelere değmeyen iki parmağın arası (px); iki parmak yoksa -1 (web/nisan15.js yakınlaştırma).</summary>
+        public double IkiParmak() { Parmak a = null; for (int i = 0; i < P.Count; i++) { var p = P[i]; if (p.hedef != "" || p.cubukta || p.avuc) continue; if (a == null) a = p; else return Math.Sqrt((p.x - a.x) * (p.x - a.x) + (p.y - a.y) * (p.y - a.y)); } return -1; }
         public bool Dokunulan(string id) { for (int i = 0; i < P.Count; i++) if (P[i].hedef == id) return true; return false; }
         Parmak Bul(int id) { for (int i = 0; i < P.Count; i++) if (P[i].id == id) return P[i]; return null; }
 

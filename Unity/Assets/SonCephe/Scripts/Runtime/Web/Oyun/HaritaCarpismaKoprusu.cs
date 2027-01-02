@@ -22,6 +22,8 @@ namespace SonCephe.Web.Oyun
         public Action<Nokta, Nokta, double> kenarEk;
         /// <summary>Karargâhın kalkanı (Çanakkale); yoksa null.</summary>
         public KalkanHesabi kalkan;
+        /// <summary>Savaş gemileri (Çanakkale): gövdeleri yürüyeni, yüzeni, kamerayı ve mermiyi geçirmez; yoksa null.</summary>
+        public List<Gemi> gemiler;
 
         public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; Cevre = new KameraCevresi(this, this, this); }
 
@@ -42,13 +44,13 @@ namespace SonCephe.Web.Oyun
         public void Carp(Nokta p, double r, double y, double boy)
         {
             if (Bek(p.z)) { if (bekleme != null) bekleme.Carp(p, r, y, boy); return; }
-            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, boy > 0 ? boy : 1.6); if (C.Buyuk && C.Arazi.SinirIcine(ref x, ref z) && SinirdaDurdu != null) SinirdaDurdu(); p.x = x; p.z = z; if (kalkan != null) kalkan.It(p, r, y, true);
+            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, boy > 0 ? boy : 1.6); if (C.Buyuk && C.Arazi.SinirIcine(ref x, ref z) && SinirdaDurdu != null) SinirdaDurdu(); p.x = x; p.z = z; if (kalkan != null) kalkan.It(p, r, y, true); if (gemiler != null) GemiHesap.It(gemiler, p, r, y);
         }
         /// <summary>Araç siper duvarına takılmaz; ağır olanı dikenli teli ezer (buyuk.js siperIt).</summary>
         public void AracCarp(Nokta p, double r, double y, bool agir)
         {
             if (Bek(p.z)) { if (bekleme != null) bekleme.Carp(p, r, y, 0); return; }
-            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, 1.6, false, agir ? 2 : 1); if (C.Buyuk) C.Arazi.SinirIcine(ref x, ref z); p.x = x; p.z = z; if (kalkan != null) kalkan.It(p, r, y, false);
+            double x = p.x, z = p.z; C.It(ref x, ref z, r, y, 1.6, false, agir ? 2 : 1); if (C.Buyuk) C.Arazi.SinirIcine(ref x, ref z); p.x = x; p.z = z; if (kalkan != null) kalkan.It(p, r, y, false); if (gemiler != null) GemiHesap.It(gemiler, p, r, y);
         }
 
         // ---- siper duvarı, dikenli tel ve demir engel (buyuk.js siperTirman; siper52.js tirman, engelTir)
@@ -120,7 +122,8 @@ namespace SonCephe.Web.Oyun
         }
 
         // ---- kamera ve araç ışını
-        double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Bek(o.z) ? beklemeKamera != null ? beklemeKamera.Isin(o, dx, dy, dz, en) : dy < 0 ? Math.Min(en, o.y / -dy) : en : kalkan != null ? kalkan.Isin(o.x, o.y, o.z, dx, dy, dz, C.Isin(o.x, o.y, o.z, dx, dy, dz, en)) : C.Isin(o.x, o.y, o.z, dx, dy, dz, en);
+        double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Bek(o.z) ? beklemeKamera != null ? beklemeKamera.Isin(o, dx, dy, dz, en) : dy < 0 ? Math.Min(en, o.y / -dy) : en : KatiIsin(o.x, o.y, o.z, dx, dy, dz, en);
+        double KatiIsin(double x, double y, double z, double dx, double dy, double dz, double en) { en = Math.Min(en, C.Isin(x, y, z, dx, dy, dz, en)); if (kalkan != null) en = kalkan.Isin(x, y, z, dx, dy, dz, en); return gemiler != null ? GemiHesap.Isin(gemiler, x, y, z, dx, dy, dz, en) : en; }
         double IKameraDunyasi.Kat(Nokta a, Nokta b, double pay) => Cevre.Kat(a, b, pay);
         double IKameraDunyasi.Zemin(double x, double z, double y) => Bek(z) ? beklemeKamera != null ? beklemeKamera.Zemin(x, z, y) : 0 : C.Zemin(x, z, y - .3);
         bool IKameraDunyasi.KatYer(Nokta a, Nokta b, double h, out double kay) => Cevre.KatYer(a, b, h, out kay); void IKameraDunyasi.It(Nokta p, double r) => Cevre.It(p, r); double IKameraDunyasi.BasEgik(Nokta c, double ayak) => Cevre.BasEgik(c, ayak);

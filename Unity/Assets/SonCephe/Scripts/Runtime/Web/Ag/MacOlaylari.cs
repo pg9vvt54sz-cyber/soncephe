@@ -83,6 +83,28 @@ namespace SonCephe.Web.Ag
         public event Action<int, int, bool> ObusDolduruluyor;
         public event Action<ObusAtisi> ObusAtti;
         public event Action<MermiPatladi> ObusPatladi;
+        // savaş gemileri (web/gemi1915.js) ve roketatar (web/roket1915.js)
+        public event Action<GemiDurumu> GemiDegisti;
+        /// <summary>Gemi bağlama yerinde yeniden doğdu.</summary>
+        public event Action<GemiDurumu> GemiYenilendi;
+        /// <summary>Koltuklar değişti: gemi, dokuz yerin kişi numaraları.</summary>
+        public event Action<int, int[]> GemiKoltuklari;
+        public event Action<GemiNisani> GemiKuleNisani;
+        public event Action<GemiDolumu> GemiKuleDolumu;
+        public event Action<GemiAtisi> GemiAtti;
+        public event Action<MermiPatladi> GemiMermisiPatladi;
+        public event Action<int> GemiBatiyor;
+        /// <summary>Binme isteği geri çevrildi: batik, dolu, uzak.</summary>
+        public event Action<string> GemiReddi;
+        public event Action<GemidenInis> GemidenIndi;
+        public event Action<GemiIsabeti> GemiVuruldu;
+        public event Action<int> GemiCarpti;
+        public event Action<RoketDurumu> RoketDegisti;
+        public event Action<RoketNisani> RoketNisanDegisti;
+        public event Action<int> RoketDolduruluyor;
+        public event Action<RoketAtisi> RoketAtti;
+        public event Action<MermiPatladi> RoketPatladi;
+        public event Action<BombaAlindi> BombaSandigi;
         public event Action<FuzeAtisi> FuzeAtildi;
         public event Action<PatlamaOlayi> FuzePatladi;
         /// <summary>Aracıma füze kilitlendi (1 kilitlendi, 2 füze geliyor, 0 bitti; web/fuzeatar52ui.js).</summary>
@@ -318,6 +340,66 @@ namespace SonCephe.Web.Ag
                     if (Obus(i) != null) { Obus(i).Dolu = 0; Obus(i).Mermi = m["n"].Tam(); }
                     ObusAtti?.Invoke(new ObusAtisi { No = i, Nisanci = m["b"].Tam(-1), Mermi = m["n"].Tam(), MermiNo = m["id"].Metin(), Yon = MacCevir.Aci(m["a"].Sayi()), Egim = MacCevir.Egim(m["e"].Sayi()) }); return;
                 case "obsP": ObusPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
+                case "gmS": case "gmG":
+                {
+                    var p = m["p"]; bool yeni = m["k"].Esit("gmG"); var o = new GemiDurumu { No = i, X = p[0].Sayi(), Z = p[1].Sayi(), Yon = p[2].Sayi(), Hiz = p[3].Sayi(), Donus = p[4].Sayi(), Gaz = p[5].Sayi(), Dumen = p[6].Sayi(), Can = yeni ? 100 : m["c"].Tam(), Hal = m["h"].Tam(), Sig = m["s"].Evet, BatmaSn = m["b"].Sayi(-1) };
+                    var g = Gemi(i);
+                    if (g != null) { g.X = o.X; g.Z = o.Z; g.Yon = o.Yon; g.Hiz = o.Hiz; g.Donus = o.Donus; g.Gaz = o.Gaz; g.Dumen = o.Dumen; g.Can = o.Can; g.Hal = o.Hal; if (o.BatmaSn >= 0) g.BatmaSn = o.BatmaSn; if (yeni) for (int t = 0; t < 2; t++) { g.KuleYon[t] = 0; g.KuleEgim[t] = 4 * Math.PI / 180; g.KuleMermi[t] = 60; } }
+                    if (yeni) GemiYenilendi?.Invoke(o); else GemiDegisti?.Invoke(o);
+                    return;
+                }
+                case "gmK": { var K = m["K"].Tamlar(); var g = Gemi(i); if (g != null) g.Koltuk = K; GemiKoltuklari?.Invoke(i, K); return; }
+                case "gmN":
+                {
+                    var o = new GemiNisani { No = i, Kule = m["t"].Tam(), Yon = m["a"].Sayi(), Egim = m["e"].Sayi() };
+                    var g = Gemi(i);
+                    if (g != null && o.Kule >= 0 && o.Kule < 2) { g.KuleYon[o.Kule] = o.Yon; g.KuleEgim[o.Kule] = o.Egim; }
+                    GemiKuleNisani?.Invoke(o);
+                    return;
+                }
+                case "gmM":
+                {
+                    var o = new GemiDolumu { No = i, Kule = m["t"].Tam(), Mermi = m["n"].Tam(), DolmaSn = m["d"].Sayi() };
+                    var g = Gemi(i);
+                    if (g != null && o.Kule >= 0 && o.Kule < 2) g.KuleMermi[o.Kule] = o.Mermi;
+                    GemiKuleDolumu?.Invoke(o);
+                    return;
+                }
+                case "gmA":
+                {
+                    var A = m["A"]; var o = new GemiAtisi { No = i, Kule = m["t"].Tam(), Atan = m["b"].Tam(-1), Mermi = m["n"].Tam(), Yon = m["a"].Sayi(), Egim = m["e"].Sayi(), Kimlik = new string[A.Adet], Yol = new double[A.Adet][] };
+                    for (int q = 0; q < A.Adet; q++) { var d = A[q]; o.Kimlik[q] = d[0].Metin(); o.Yol[q] = new[] { d[1].Sayi(), d[2].Sayi(), d[3].Sayi(), d[4].Sayi(), d[5].Sayi(), d[6].Sayi() }; }
+                    var g = Gemi(i);
+                    if (g != null && o.Kule >= 0 && o.Kule < 2) { g.KuleMermi[o.Kule] = o.Mermi; g.KuleYon[o.Kule] = o.Yon; g.KuleEgim[o.Kule] = o.Egim; }
+                    GemiAtti?.Invoke(o);
+                    return;
+                }
+                case "gmP": GemiMermisiPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
+                case "gmB": { var g = Gemi(i); if (g != null) { g.Hal = 1; g.BatmaSn = 0; } GemiBatiyor?.Invoke(i); return; }
+                case "gmR": GemiReddi?.Invoke(m["n"].Metin()); return;
+                case "gmI": GemidenIndi?.Invoke(new GemidenInis { No = i, Konum = MacCevir.Yer(m), Neden = m["n"].Metin() }); return;
+                case "gmV": { var g = Gemi(i); if (g != null) g.Can = m["c"].Tam(); GemiVuruldu?.Invoke(new GemiIsabeti { No = i, Hasar = m["n"].Tam(), Can = m["c"].Tam() }); return; }
+                case "gmC": GemiCarpti?.Invoke(i); return;
+                case "rkt":
+                {
+                    var o = new RoketDurumu { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), Dolu = m["d"].Tam() };
+                    var h = Roketatar(i);
+                    if (h != null) { h.Kullanan = o.Kullanan; h.Mermi = o.Mermi; h.Dolu = o.Dolu; }
+                    RoketDegisti?.Invoke(o);
+                    return;
+                }
+                case "rktN":
+                {
+                    var o = new RoketNisani { No = i, Yon = m["a"].Sayi(), Egim = m["e"].Sayi() };
+                    var h = Roketatar(i);
+                    if (h != null) { h.NisanYonu = o.Yon; h.NisanEgimi = o.Egim; }
+                    RoketNisanDegisti?.Invoke(o);
+                    return;
+                }
+                case "rktD": { var h = Roketatar(i); if (h != null) h.Dolu = 2; RoketDolduruluyor?.Invoke(i); return; }
+                case "rktA": { var h = Roketatar(i); if (h != null) { h.Mermi = m["n"].Tam(); h.Dolu = 0; } RoketAtti?.Invoke(new RoketAtisi { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), Kimlik = m["id"].Metin(), Yol = m["p"].Sayilar() }); return; }
+                case "rktP": RoketPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
+                case "rktB": { var B = Baslangic != null && Baslangic.Savas != null ? Baslangic.Savas.BombaSandiklari : null; if (B != null && i >= 0 && i < B.Length) B[i] = m["s"].Tam(); BombaSandigi?.Invoke(new BombaAlindi { Sandik = i, Adet = m["n"].Tam(), Stok = m["s"].Tam(), Neden = m["r"].Metin() }); return; }
                 case "fzA": FuzeAtildi?.Invoke(new FuzeAtisi { No = m["n"].Tam(), Atan = i, HedefArac = m["h"].Tam(-1), Konum = MacCevir.Yer(m), Yon = MacCevir.Yon(m) }); return;
                 case "fzP": FuzePatladi?.Invoke(new PatlamaOlayi { No = m["n"].Tam(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;
                 case "fzU": FuzeUyarisi?.Invoke(m["s"].Tam()); return;

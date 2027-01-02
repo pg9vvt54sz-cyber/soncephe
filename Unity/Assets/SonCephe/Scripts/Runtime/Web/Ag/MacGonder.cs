@@ -209,6 +209,23 @@ namespace SonCephe.Web.Ag
         public void ObusNisanla(float yon, float egim) => ag.Gonder(M("obs").Ek("is", "nis").Ek("y", Y4(WebKoordinat.WebYon(yon))).Ek("u", Y4(egim * Mathf.Deg2Rad)));
         public void ObusAt(float yon, float egim) => ag.Gonder(M("obs").Ek("is", "at").Ek("y", Y4(WebKoordinat.WebYon(yon))).Ek("u", Y4(egim * Mathf.Deg2Rad)));
 
+        // ---- savaş gemisi ve roketatar (web/gemi1915.js, roket1915.js). Açılar web radyanı: kule ve kızağın kendi yönüne göredir
+        static double Y2(double v) => AgArac.Yuvarla(v * 100) / 100;
+        public void GemiyeBin(int no) => ag.Gonder(M("gm").Ek("is", "bin").Ek("i", no));
+        public void GemidenIn() => ag.Gonder(M("gm").Ek("is", "in"));
+        /// <summary>koltuk: 0 dümen, 1 baş topu, 2 kıç topu, -1 sıradaki boş güverte yeri.</summary>
+        public void GemiKoltugu(int koltuk) => ag.Gonder(M("gm").Ek("is", "kol").Ek("s", koltuk));
+        public void GemiSur(double gaz, double dumen) => ag.Gonder(M("gm").Ek("is", "sur").Ek("g", Y2(gaz)).Ek("d", Y2(dumen)));
+        public void GemiNisanla(double yon, double egim) => ag.Gonder(M("gm").Ek("is", "nis").Ek("y", Y4(yon)).Ek("u", Y4(egim)));
+        public void GemiAt(double yon, double egim) => ag.Gonder(M("gm").Ek("is", "at").Ek("y", Y4(yon)).Ek("u", Y4(egim)));
+        public void RoketeGec(int no) => ag.Gonder(M("rkt").Ek("is", "bin").Ek("i", no));
+        public void RokettenCik() => ag.Gonder(M("rkt").Ek("is", "in"));
+        public void RoketDoldur() => ag.Gonder(M("rkt").Ek("is", "dol"));
+        public void RoketNisanla(double yon, double egim) => ag.Gonder(M("rkt").Ek("is", "nis").Ek("y", Y4(yon)).Ek("u", Y4(egim)));
+        public void RoketAt(double yon, double egim) => ag.Gonder(M("rkt").Ek("is", "at").Ek("y", Y4(yon)).Ek("u", Y4(egim)));
+        /// <summary>Siper bombası sandığından bomba ister.</summary>
+        public void BombaAl(int sandik) => ag.Gonder(M("rkt").Ek("is", "bomba").Ek("i", sandik));
+
         // ---------------------------------------------------------------- harita
         /// <param name="durum">0 kapat, 1 ya da 2 aç (açılma yönü).</param>
         public void KapiYaz(int kapi, int durum) => ag.Gonder(M("kapi").Ek("i", kapi).Ek("d", durum));

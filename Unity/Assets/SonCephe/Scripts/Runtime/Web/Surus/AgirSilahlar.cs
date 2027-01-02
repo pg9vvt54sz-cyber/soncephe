@@ -126,7 +126,7 @@ namespace SonCephe.Web.Surus
         void ObsA(ObusAtisi m) { var h = B(m.No); if (h == null) return; h.n = m.Mermi; h.dol = 0; h.t = 99f; double a = WebKoordinat.WebYon(m.Yon), e = m.Egim * Mathf.Deg2Rad; if (!(h == obus && Rol == 0)) { h.a = a; h.e = e; } h.at = 0f; h.tep = 1f; var s = new AgirMermi { kimlik = m.MermiNo, bol = 40, perde = .72 }; ObusHesap.Yol(Y.dunya, s, h.x, h.y, h.z, h.yaw, a, e); if (_uo.Count > 30) _uo.RemoveAt(0); _uo.Add(s); ObusAtis(h, s); if (h == obus && Rol == 0) { _gT = 0; _otoDol = Simdi + 1.1; } }
 
         // ---- kullanma
-        bool Uygun() { var p = O.Govde; return p.yasiyor && !p.yarali && !Y.surucu.Aracta && O.Mantik.hal == HareketHali.Yer && O.Mantik.yuruyus.tir == null && !p.suda; }
+        bool Uygun() { var p = O.Govde; return !Y.gemi.Var && !Y.roket.Var && p.yasiyor && !p.yarali && !Y.surucu.Aracta && O.Mantik.hal == HareketHali.Yer && O.Mantik.yuruyus.tir == null && !p.suda; }
         /// <summary>Yakındaki kullanılabilir silahın düğme yazısı; yoksa null. Başındayken "BIRAK".</summary>
         public string DugmeYazisi()
         {
@@ -147,8 +147,6 @@ namespace SonCephe.Web.Surus
             if (!Var) return; int ben = Y.BenNo; var p = O.Govde; double yon; bool h = havan != null; _cikT = Simdi; if (h) { yon = havan.yaw + _A; if (havan.b == ben) havan.b = -1; if (!sunucudan) M.HavandanCik(); } else { yon = obus.yaw + obus.ca; if (obus.b == ben) obus.b = -1; if (obus.g == ben) obus.g = -1; if (!sunucudan) M.ObustenCik(); }
             bool ayakta = p.yasiyor && !p.yarali && !Y.surucu.Aracta; Kapa(ayakta); if (ayakta) { if (h && p.durus == 1) p.durus = 0; p.yaw = yon + HM.PI; p.pitch = 0; } if (yazi.Length > 0) Yazi(yazi, 1.8f);
         }
-        /// <summary>Koltuk değiştirme düğmesi: obüste iki rolü sunucu kendi verir, istemcinin isteği yoktur.</summary>
-        internal void RolDegis() { }
 
         // ---- yerel oyuncunun karesi (OyuncuHareket.tutulu): yürüme ve silah işlenmez
         HareketDurumu Tut(float dt, HareketDurumu d)
@@ -232,7 +230,9 @@ namespace SonCephe.Web.Surus
         }
         static void Kapat(Transform t) { if (t != null && t.gameObject.activeSelf) t.gameObject.SetActive(false); }
         void Mermi(Transform[] D, int i, GameObject k, Vector3 p, Quaternion q, float b) { if (i >= D.Length || k == null) return; if (D[i] == null) D[i] = UnityEngine.Object.Instantiate(k, Y.transform, false).transform; if (!D[i].gameObject.activeSelf) D[i].gameObject.SetActive(true); D[i].SetPositionAndRotation(p, q); D[i].localScale = Vector3.one * b; }
-        int Ucus(List<AgirMermi> L, Transform[] D, int n, GameObject k, float dt)
+        /// <summary>Gemi topunun mermisi obüsünküdür.</summary>
+        internal GameObject ObusMermisi => _kMO;
+        internal int Ucus(List<AgirMermi> L, Transform[] D, int n, GameObject k, float dt)
         {
             var c = SurusEfekt.KameraYeri; for (int i = L.Count - 1; i >= 0; i--)
             {
@@ -241,7 +241,7 @@ namespace SonCephe.Web.Surus
             }
             return n;
         }
-        void Dustu(List<AgirMermi> L, MermiPatladi m, bool buyuk)
+        internal void Dustu(List<AgirMermi> L, MermiPatladi m, bool buyuk)
         {
             for (int i = 0; i < L.Count; i++) if (L[i].kimlik == m.MermiNo) { L.RemoveAt(i); break; } var v = m.Konum; float d = Vector3.Distance(v, SurusEfekt.KameraYeri); var T = SurusEfekt.Toprak; if (T != null) { T(v); if (d < 260f) T(v + new Vector3(-1.2f, 0f, -.9f)); if (buyuk && d < 700f) { T(v + new Vector3(2f, 0f, 1.4f)); T(v + new Vector3(-.6f, 0f, 2.4f)); T(v + new Vector3(-1.8f, 0f, -2f)); } }
             v.y += .2f; if (d < (buyuk ? 1500f : 620f)) { var e = SurusEfekt.Al(); if (e != null) e.Patlama(v, d < (buyuk ? 160f : 110f) ? 3 : 0); } else SesCalar.Cal("patlama", v, 1f, .8f, 1400f, 50f);

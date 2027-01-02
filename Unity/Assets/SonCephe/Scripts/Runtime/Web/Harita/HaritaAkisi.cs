@@ -69,12 +69,23 @@ namespace SonCephe.Web.Harita
         /// <summary>Çanakkale 1915'in çift kanatlı uçağını verilen köke kurar; başka haritada ya da yükleme bitmeden false.</summary>
         public bool UcakKoy(Transform ata, float koyu = 1f) => _s15 != null && !_bitti && _s15.UcakKoy(ata, koyu);
 
+        // ---- hareketli parçalar (web/parca15.js): her karede LateUpdate'ten önce yeniden konur, bu sınıfın LateUpdate'inde çizilir
+        Parca1915 Parcalar => _hazir && !_bitti && _s15 != null ? _s15.Parca : null;
+        /// <summary>Takımda bu parça var ve çizilmeye hazır.</summary>
+        public bool ParcaVar(string ad) { var P = Parcalar; return P != null && P.Var(ad); }
+        /// <summary>Parçayı bu kare için koyar. d: ayrıntı düzeyi; m: metre ölçekli dönüşüm; uzak: düz ışıklı uzak malzeme.</summary>
+        public void ParcaKoy(string ad, int d, Matrix4x4 m, bool uzak = false) { var P = Parcalar; if (P != null) P.Koy(ad, d, m, uzak); }
+        /// <summary>Ateş (1), duman (0) ya da su sütunu (3) kaynağını bu kare için koyar.</summary>
+        public void AtesKoy(Vector3 p, int tur, float boy, int tohum) { var P = Parcalar; if (P != null) P.Ates(p, tur, boy, tohum); }
+        /// <summary>Gemilerin köpüğü: dünya koordinatlı ağ, bu kare için.</summary>
+        public void KopukKoy(Mesh m) { var P = Parcalar; if (P != null) P.Kopuk(m); }
+
         void LateUpdate()
         {
             if (!_hazir || _bitti) return; _k.Kare(); var p = Bakis(); double x = -p.x, y = p.y, z = p.z; var a = _d.Carpisma.Arazi;
             if ((_t -= Time.unscaledDeltaTime) <= 0) { _t = .3f; Planla(p, x, y, z, a); }
             if (_tunel != null) { var f = _kam != null ? _kam.transform.forward : Vector3.forward; double l = Math.Max(1e-6, Math.Sqrt(f.x * f.x + f.z * f.z)); _tunel.Kare(x, y, z, -f.x / l, f.z / l); bool g = !_tunel.Kapali; if (_disKok.activeSelf != g) { _disKok.SetActive(g); _siperKok.SetActive(g); } _d.Isik.TunelKoyu = (float)_tunel.Losluk(x, y - .2, z); }
-            if (_kam == null) return; bool k = _suz.Yenile(_kam); GolgeSinir(); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_s15 != null) _s15.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz);
+            if (_kam == null) return; bool k = _suz.Yenile(_kam); GolgeSinir(); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_s15 != null) _s15.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz); var P = Parcalar; if (P != null) P.Ciz(_suz.Sinir); /* sandıklar ve roketatarlar tünel ağzındadır: tünelde de çizilir */
         }
         // Güneş ve gölge mesafesi yavaş değişir; seçim en geç bir sonraki planlamada (0,3 sn) yenilenir
         void GolgeSinir()

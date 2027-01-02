@@ -96,7 +96,7 @@ namespace SonCephe.Web.Oyun
         public void Kare(float dt)
         {
             if (_bitti || H == null) return; var p = Y.Yer; bool aracta = Y.hareket.baglam.aracta, sag = S.oyuncuSavas.sag;
-            if (H.Isik != null) { H.Isik.MacSn = Saat != null ? Saat() : 0; if (M != null && M.Baslangic != null && H.Isik.Hesap != null) H.Isik.Hesap.Kip = M.Baslangic.Isik; /* ışığı sunucu seçer */ H.Isik.Havada = D.atlayis.ucakta || D.atlayis.dususte || D.atlayis.parasutte; H.Isik.Buyut = Y.kamera != null ? Mathf.Max(1f, (float)Y.kamera.buyutme) : 1f; }
+            if (H.Isik != null) { H.Isik.MacSn = Saat != null ? Saat() : 0; if (M != null && M.Baslangic != null && H.Isik.Hesap != null) H.Isik.Hesap.Kip = M.Baslangic.Isik; /* ışığı sunucu seçer */ H.Isik.Havada = D.atlayis.ucakta || D.atlayis.dususte || D.atlayis.parasutte; H.Isik.Buyut = A != null && A.nisan.Acik ? Mathf.Max(1f, (float)A.nisan.b) : Y.kamera != null ? Mathf.Max(1f, (float)Y.kamera.buyutme) : 1f; }
             if (H.Bolge != null) { var b = D.bolge; if (b.var && p.z < HaritaCarpismaKoprusu.BekZ) H.Bolge.Goster(new Vector3(b.merkez.x, 0f, b.merkez.y), b.yaricap); else H.Bolge.Gizle(); }
             if (H.Kapilar != null && Uygun && Y.hareket.Govde.durus == 0 && MacAyarlari.Acik("otoKapi")) { var hz = (p - _onceYer) / Mathf.Max(dt, .001f); if (Y.hareket.Govde.hiz > 2.7 && hz.sqrMagnitude < 400f) { _benim = true; H.Kapilar.OtoAc(p, hz); _benim = false; } } _onceYer = p;
             if (H.Camlar != null && H.Camlar.Sayi > 0) { CamGecis(p, aracta, sag); if (_yol.Count > 0 && (_camT -= dt) <= 0f) { _camT = .06f; int n = Mathf.Min(6, _yol.Count); _gidecek.Clear(); for (int i = 0; i < n; i++) _gidecek.Add(_yol[i]); _yol.RemoveRange(0, n); M.CamKir(_gidecek); } }

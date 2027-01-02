@@ -12,7 +12,7 @@ namespace SonCephe.Web.Oyun
         public HaritaSavasKoprusu(HaritaDunyasi h, HaritaCarpismaKoprusu k) { _h = h; _k = k; }
         public bool Isin(Vector3 o, Vector3 d, float enCok, out SavasVurus v)
         {
-            if (o.z > HaritaCarpismaKoprusu.BekZ) return _f.Isin(o, d, enCok, out v); v = default; bool var_ = _h.Isin(o, d, enCok, out var w); float en = var_ ? w.Uzaklik : enCok; var K = _k.kalkan;
+            if (o.z > HaritaCarpismaKoprusu.BekZ) return _f.Isin(o, d, enCok, out v); v = default; bool var_ = _h.Isin(o, d, enCok, out var w); float en = var_ ? w.Uzaklik : enCok; var K = _k.kalkan; if (_k.gemiler != null) { float t = (float)GemiHesap.Isin(_k.gemiler, -o.x, o.y, o.z, -d.x, d.y, d.z, en); if (t < en) { bool kl = K != null && K.Kapali && (float)K.Isin(-o.x, o.y, o.z, -d.x, d.y, d.z, t) < t; if (!kl) { v.t = t; v.nokta = o + d * t; v.normal = -d; v.malzeme = "metal"; return true; } } }
             if (K != null && K.Kapali) { float t = (float)K.Isin(-o.x, o.y, o.z, -d.x, d.y, d.z, en); if (t < en) { v.t = t; v.nokta = o + d * t; v.normal = (v.nokta - new Vector3(-(float)K.X, (float)K.Y, (float)K.Z)).normalized; if (Vector3.Dot(v.normal, d) > 0f) v.normal = -v.normal; v.malzeme = "metal"; return true; } } if (!var_) return false;
             v.t = w.Uzaklik; v.nokta = w.Nokta; v.normal = w.Normal; v.malzeme = w.Malzeme; v.sahip = w.Sahip; return true;
         }

@@ -41,13 +41,17 @@ namespace SonCephe.Web.Oyun
     /// <summary>Araç üstü taramalı (web/tarama83.js mgK). dolum: şerit değişirken 0-1, değilse -1.</summary>
     public struct TaramaliGostergesi { public bool var, nisanda; public int mermi; public float dolum; }
     /// <summary>Havan ya da obüs başında (web/havan56.js, obus56.js). rol: obüste 0 nişancı, 1 doldurucu · dugme: ateş düğmesinin yazısı.</summary>
-    public struct HavanGostergesi { public bool var, obus, durbunde, hazir, isaretVar; public int rol, mermi, enCok; public float uzaklik, yukselis, dolum, yon; public Vector3 isaret; public string dugme; }
+    /// <summary>Başında olunan ağır silahın türü; gösterge ve düğmeler buna göre çizilir.</summary>
+    public enum AgirTuru : byte { Havan, Obus, Roket, GemiTopu, GemiDumen, GemiGuverte }
+    /// <summary>Savaş gemisindeki oyuncunun göstergesi (web/gemi1915.js gosterge). yol: makine telgrafının sırası, dolu: ilk üç yerin doluluk bitleri, dumen: derece (eksi iskele).</summary>
+    public sealed class GemiGostergesi { public bool var, dis; public int koltuk, tur, can, hiz, rota, dumen, yol, dolu; public string uyari = ""; public System.Action<int> koltukSec, gazVer; public System.Action disDegis; }
+    public struct HavanGostergesi { public AgirTuru tur; public bool Gemide => var && tur >= AgirTuru.GemiTopu; public bool AtesYok => var && tur >= AgirTuru.GemiDumen; public bool var, obus, durbunde, hazir, isaretVar; public int rol, mermi, enCok; public float uzaklik, yukselis, dolum, yon; public Vector3 isaret; public string dugme; }
     /// <summary>Omuz füzesi (web/fuzeatar52.js). ilerleme: kilitlenme 0-1 · koni: arama açısı (radyan) · uyari: 1 bize kilitlendi, 2 füze geliyor.</summary>
     public struct FuzeGostergesi { public bool acik, durbunde, kilitli, hedefVar, doluyor; public int mermi, uyari; public float ilerleme, koni, uzaklik; public Vector3 hedef; }
     /// <summary>Büyütmesi ayarlanan dürbünün sürgüsü (web/optik.js zmK).</summary>
     public struct BuyutmeAyari { public bool var; public float az, cok, simdi; }
     /// <summary>Haritada gösterilecek nokta: havan, obus, sandik, tasit, kale, hedef… yon Unity y açısıdır.</summary>
-    public struct HaritaNoktasi { public string tur, yazi; public Vector3 konum; public float yon; public bool sonuk, benim; }
+    public struct HaritaNoktasi { public string tur, yazi; public Vector3 konum, kaynak; public float yon; public bool sonuk, benim, dost, kaynakVar; } // kaynak: nişan çizgisinin başladığı yer
     public struct AtlayisGostergesi
     {
         public bool ucakta, dususte, parasutte, atlayabilir; public float irtifa, hizKmS; public int ucaktakiler;
@@ -89,7 +93,8 @@ namespace SonCephe.Web.Oyun
         public readonly AracGostergesi arac = new AracGostergesi(); public AtlayisGostergesi atlayis; public BolgeGostergesi bolge;
         public int sagKalan, oldurme; public double sureSn;
         public Vector3 konum; public float yon;
-        public TopGostergesi top; public TaramaliGostergesi taramali; public HavanGostergesi havan; public FuzeGostergesi fuze; public BuyutmeAyari buyutme;
+        public TopGostergesi top; public TaramaliGostergesi taramali; public HavanGostergesi havan; /// <summary>Savaş gemisi; kurulu silahların ortak dürbünü (null: yok).</summary>
+        public readonly GemiGostergesi gemi = new GemiGostergesi(); public SonCephe.Web.Surus.Nisan15 nisan; public FuzeGostergesi fuze; public BuyutmeAyari buyutme;
         /// <summary>Kırmızı bölge ya da hava hücumu: merkez (x, z), yarıçap; yaricap 0: yok.</summary>
         public Vector3 kirmiziBolge;
         /// <summary>El dürbünü açık · suda: çömel/yat dalar, zıpla çıkar · yumrukta: elde silah yok.</summary>

@@ -26,7 +26,8 @@ namespace SonCephe.Web.Harita
         static readonly int Poz = Shader.PropertyToID("_HaritaPoz"), Zaman = Shader.PropertyToID("_HaritaZaman"), Ust = Shader.PropertyToID("_Ust"), Orta = Shader.PropertyToID("_Orta"), Alt = Shader.PropertyToID("_Alt"), GunesYon = Shader.PropertyToID("_GunesYon"), GunesRenk = Shader.PropertyToID("_GunesRenk"), Pus = Shader.PropertyToID("_Pus"), Dag = Shader.PropertyToID("_Dag"), Dag2 = Shader.PropertyToID("_Dag2"), Huz = Shader.PropertyToID("_Huz"), Ck = Shader.PropertyToID("_CK"), Yon = Shader.PropertyToID("_Yon"), Br = Shader.PropertyToID("_Br"), Bk = Shader.PropertyToID("_Bk"), Ton = Shader.PropertyToID("_Ton");
 
         /// <summary>Harita gölgelendiricilerinin saati (sn, 3600'de başa döner; _HaritaZaman).</summary>
-        internal static float Saat { get; private set; }
+        internal static float Saat { get; private set; } /// <summary>Gölgelendiricilerin saati (_HaritaZaman, sn).</summary>
+        public static float Zaman15 => Saat;
         public Light Gunes => _gunes;
 
         double[] _dagin; // küçük haritada oda ortamının dağınık ışığı

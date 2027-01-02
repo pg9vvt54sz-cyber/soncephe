@@ -316,6 +316,35 @@ namespace SonCephe.Web.Ag
         public Vector3 Konum;
     }
 
+    /// <summary>Savaş gemisi (web/gemi1915.js). Sayılar web ekseninde ve radyandır: gemi hesabı (Surus/GemiHesap.cs) aynı eksende yürür.</summary>
+    public sealed class MacGemisi
+    {
+        public int No, Can = 100;
+        /// <summary>0 yüzer, 1 batıyor, 2 yok.</summary>
+        public int Hal;
+        public double X, Z, Yon, Hiz, Donus, Gaz, Dumen, BatmaSn;
+        /// <summary>Dokuz yerin kişi numaraları (0 dümen, 1 baş topu, 2 kıç topu, 3–8 güverte); boşsa -1.</summary>
+        public int[] Koltuk = Array.Empty<int>();
+        /// <summary>İki kulenin yönü, yükselişi ve mermisi.</summary>
+        public double[] KuleYon = new double[2], KuleEgim = new double[2];
+        public int[] KuleMermi = new int[2];
+        internal static MacGemisi Coz(JsonDeger h, int no)
+        {
+            var g = new MacGemisi { No = no, X = h[0].Sayi(), Z = h[1].Sayi(), Yon = h[2].Sayi(), Hiz = h[3].Sayi(), Donus = h[4].Sayi(), Gaz = h[5].Sayi(), Dumen = h[6].Sayi(), Can = h[7].Tam(), Hal = h[8].Tam(), BatmaSn = h[9].Sayi(), Koltuk = h[10].Tamlar() };
+            for (int t = 0; t < 2; t++) { var k = h[11][t]; g.KuleYon[t] = k[0].Sayi(); g.KuleEgim[t] = k[1].Sayi(); g.KuleMermi[t] = k[2].Tam(); }
+            return g;
+        }
+    }
+
+    /// <summary>Tünel ağzındaki roketatar (web/roket1915.js); web ekseni, radyan.</summary>
+    public sealed class MacRoketatari
+    {
+        public int No, Kullanan = -1, Mermi;
+        /// <summary>0 boş, 1 dolu, 2 dolduruluyor.</summary>
+        public int Dolu;
+        public double X, Y, Z, Yon, NisanYonu, NisanEgimi;
+    }
+
     public enum KaleDurumu { Kilitli, Acik, Alindi }
 
     /// <summary>Karargâh (web/kale56.js, sunucu/kale56.js bilgi).</summary>
@@ -391,6 +420,12 @@ namespace SonCephe.Web.Ag
         public MacAraci[] Araclar = Array.Empty<MacAraci>();
         public MacHavani[] Havanlar = Array.Empty<MacHavani>();
         public MacObusu[] Obusler = Array.Empty<MacObusu>();
+        public MacGemisi[] Gemiler = Array.Empty<MacGemisi>();
+        public MacRoketatari[] Roketatarlar = Array.Empty<MacRoketatari>();
+        /// <summary>Siper bombası sandıklarında kalan bomba; yerleri haritadadır (BOMBA15). Roketatarsız haritada boştur.</summary>
+        public int[] BombaSandiklari = Array.Empty<int>();
+        /// <summary>Haritada roketatar ya da bomba sandığı var (web B.rkt).</summary>
+        public bool RoketVar;
         public KirmiziBolge Kirmizi;
         public HavaHucumu Hucum;
         public KaleBilgisi Kale;
@@ -427,6 +462,13 @@ namespace SonCephe.Web.Ag
                 No = n++, Konum = MacCevir.Yer(h[0].Sayi(), h[1].Sayi(), h[2].Sayi()), Yon = MacCevir.Aci(h[3].Sayi()), Nisanci = h[4].Tam(-1), Doldurucu = h[5].Tam(-1), Mermi = h[6].Tam(), Dolu = h[7].Tam(), DolmaSn = h[8].F(),
                 SonDolduran = h[9].Tam(-1), TekDolduruyor = h[10].Evet, NisanYonu = MacCevir.Aci(h[11].Sayi()), NisanEgimi = MacCevir.Egim(h[12].Sayi())
             });
+            n = 0;
+            o.Gemiler = b["gmi"].Liste(h => MacGemisi.Coz(h, n++));
+            n = 0;
+            var rk = b["rkt"];
+            o.RoketVar = rk.Var;
+            o.Roketatarlar = rk["L"].Liste(h => new MacRoketatari { No = n++, X = h[0].Sayi(), Y = h[1].Sayi(), Z = h[2].Sayi(), Yon = h[3].Sayi(), Kullanan = h[4].Tam(-1), Mermi = h[5].Tam(), Dolu = h[6].Tam(), NisanYonu = h[7].Sayi(), NisanEgimi = h[8].Sayi() });
+            o.BombaSandiklari = rk["B"].Tamlar();
             o.Kirmizi = KirmiziCoz(b);
             if (b["hc"].Var) o.Hucum = HavaHucumu.Coz(b["hc"], b["hcy"].Sayi());
             o.Kale = KaleBilgisi.Coz(b["kale"]);

@@ -14,7 +14,7 @@ namespace SonCephe.Web.Harita
     internal sealed class Sahne1915
     {
         const int Fener = 8, Tn = 12, OtTur = 6, IlkTas = 3, Kademe = 2, OtKare = 400; const float OtR = 34; static readonly string[] Adlar = { "Ot", "Gelincik", "SariCicek", "Tas1", "Tas2", "Tas3" }; static readonly int[] EnCok = { 5000, 1200, 800, 1200, 800, 1200 };
-        static readonly int FenerNo = Shader.PropertyToID("_Fener"), FenerRenk = Shader.PropertyToID("_FenerRenk"), Yap = Shader.PropertyToID("_Yap15"), Gok = Shader.PropertyToID("_Gok15"), Ufuk = Shader.PropertyToID("_Ufuk15"), Tepe = Shader.PropertyToID("_Tepe15"), Gun = Shader.PropertyToID("_Gun15"), Yon = Shader.PropertyToID("_Yon15"), Pus = Shader.PropertyToID("_Pus15"), Duman = Shader.PropertyToID("_Duman15"), Sis = Shader.PropertyToID("_Sis15");
+        static readonly int FenerNo = Shader.PropertyToID("_Fener"), FenerRenk = Shader.PropertyToID("_FenerRenk"), Yap = Shader.PropertyToID("_Yap15"), Gok = Shader.PropertyToID("_Gok15"), Ufuk = Shader.PropertyToID("_Ufuk15"), Tepe = Shader.PropertyToID("_Tepe15"), Gun = Shader.PropertyToID("_Gun15"), Yon = Shader.PropertyToID("_Yon15"), Pus = Shader.PropertyToID("_Pus15"), Duman = Shader.PropertyToID("_Duman15"), Sis = Shader.PropertyToID("_Sis15"), Kopuk = Shader.PropertyToID("_Kopuk15");
         readonly HaritaDunyasi _d; readonly AraziVeri _a; readonly Transform _kok; readonly HaritaMalzemeleri _m; readonly NesneAkisi _n; readonly int _katman; readonly SuYuzeyi _su = new SuYuzeyi(); bool _bitti, _hazir, _gizli; float _kip = 1;
         // fener ve duman
         Vector4[] _fener = Array.Empty<Vector4>(); readonly Vector4[] _yakin = new Vector4[Fener]; readonly List<Vector2> _sira = new List<Vector2>(96); static readonly Comparison<Vector2> Yakindan = (a, b) => a.x.CompareTo(b.x); Mesh _kare; OrnekListesi _dumanL, _haleL;
@@ -22,6 +22,8 @@ namespace SonCephe.Web.Harita
         sealed class Tur { internal float S, Su, R; internal Mesh[] Ag = new Mesh[Kademe]; internal OrnekListesi[] L = new OrnekListesi[Kademe]; internal OrnekSecimi[] Sec = new OrnekSecimi[Kademe]; }
         readonly Tur[] _ot = new Tur[OtTur]; byte[] _om, _om8; int _b, _an, _an8; Material _otM, _tasM; readonly Dictionary<int, float[]> _otK = new Dictionary<int, float[]>(256); readonly List<double> _t = new List<double>(1200); double _ox = 1e9, _oz; float _oq; int _ilk; bool _eksik, _yeni;
 
+        /// <summary>Gemi, roketatar, sandık ve havan parçaları; yükleme bitene kadar null.</summary>
+        internal Parca1915 Parca { get; private set; }
         /// <summary>Tünel lambaları [x, y, z, menzil] (web).</summary>
         internal float[] TunelLamba { get; private set; } = Array.Empty<float>();
         internal Sahne1915(HaritaDunyasi d, Transform kok, HaritaMalzemeleri m, NesneAkisi n) { _d = d; _a = d.Carpisma.Arazi; _kok = kok; _m = m; _n = n; _katman = kok.gameObject.layer; }
@@ -37,6 +39,7 @@ namespace SonCephe.Web.Harita
         void OtKur(HaritaPaketi p)
         {
             if (SCJson.Get(SCJson.O(SCJson.Get(p.Bilgi, "kit")), "Ucak") is Dictionary<string, object> u) { var L = SCJson.L(SCJson.Get(u, "ag")); string Ad(int i) { var g = L[Mathf.Min(i, L.Count - 1)]; return SCJson.S(g is List<object> q ? q[0] : g); } var a = new[] { _n.Ag(Ad(0)), _n.Ag(Ad(1)) }; if (a[0] != null && a[1] != null) _ucak = a; _ucakS = SCJson.F(u["s"]); _ucakSu = SCJson.F(u["su"]); }
+            Parca = new Parca1915(SCJson.O(SCJson.Get(p.Bilgi, "kit")), _n.Ag, _m, _kare, _katman);
             _an = (int)p.S("n"); _an8 = (int)p.S("n8"); _b = (int)p.S("b"); _otM = _m.Al("kit15_ot"); _tasM = _m.Al("kit15"); var kit = SCJson.O(SCJson.Get(p.Bilgi, "kit"));
             for (int i = 0; i < OtTur; i++)
             {
@@ -95,7 +98,7 @@ namespace SonCephe.Web.Harita
         void Isik()
         {
             var h = _d.Isik.Hesap; bool a = h.Kip > 0; _kip = a ? 1 : 0; double k = h.HemiG * .62; Shader.SetGlobalVector(Ufuk, C(h.Sis, k * (a ? .8 : 1.1))); Shader.SetGlobalVector(Tepe, C(h.Ust, k * (a ? .34 : .62))); Shader.SetGlobalVector(Gun, C(h.Gun, h.GunG * .34)); var y = new Vector3((float)h.Yon[0], (float)h.Yon[1] * (a ? .25f : 1f), (float)h.Yon[2]).normalized; Shader.SetGlobalVector(Yon, y);
-            Shader.SetGlobalVector(Yap, C(h.Gun, h.GunG * .085)); Shader.SetGlobalVector(Gok, C(h.Ust, h.HemiG * .8)); Shader.SetGlobalVector(Pus, C(h.Sis, 1)); Shader.SetGlobalVector(Duman, C(h.Ust, h.HemiG * .75) + C(h.Gun, h.GunG * .18)); Shader.SetGlobalVector(Sis, new Vector4((float)h.SisYakin, (float)h.SisUzak, 0, 0));
+            Shader.SetGlobalVector(Yap, C(h.Gun, h.GunG * .085)); Shader.SetGlobalVector(Gok, C(h.Ust, h.HemiG * .8)); Shader.SetGlobalVector(Pus, C(h.Sis, 1)); Shader.SetGlobalVector(Kopuk, C(h.Sis, h.HemiG * .30) + C(h.Ust, h.HemiG * .32)); /* gemi köpüğü (gemi1915.js uR) */ Shader.SetGlobalVector(Duman, C(h.Ust, h.HemiG * .75) + C(h.Gun, h.GunG * .18)); Shader.SetGlobalVector(Sis, new Vector4((float)h.SisYakin, (float)h.SisUzak, 0, 0));
         }
 
         float[] Kare(int i, int j)

@@ -105,6 +105,9 @@ namespace SonCephe.Web.Ag
         /// <summary>Havanın ve obüsün güncel durumu (kullanan, mermi, nişan, dolum): <see cref="SavasBilgisi"/> listesi gelen iletilerle güncel tutulur. Yoksa null.</summary>
         public MacHavani Havan(int i) => Baslangic?.Savas != null && i >= 0 && i < Baslangic.Savas.Havanlar.Length ? Baslangic.Savas.Havanlar[i] : null;
         public MacObusu Obus(int i) => Baslangic?.Savas != null && i >= 0 && i < Baslangic.Savas.Obusler.Length ? Baslangic.Savas.Obusler[i] : null;
+        /// <summary>Savaş gemisi ve roketatar; yoksa null.</summary>
+        public MacGemisi Gemi(int i) => Baslangic?.Savas != null && i >= 0 && i < Baslangic.Savas.Gemiler.Length ? Baslangic.Savas.Gemiler[i] : null;
+        public MacRoketatari Roketatar(int i) => Baslangic?.Savas != null && i >= 0 && i < Baslangic.Savas.Roketatarlar.Length ? Baslangic.Savas.Roketatarlar[i] : null;
         /// <summary>Benim takımım ya da karargâhtaki ortağım değilse düşmandır (web/kale56ui.js dost).</summary>
         public bool Dusman(int i) => i != Ben && Uye(i) == null && !KaleDostu(i);
         bool KaleDostu(int i)

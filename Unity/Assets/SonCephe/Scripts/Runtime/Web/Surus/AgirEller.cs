@@ -9,8 +9,8 @@ namespace SonCephe.Web.Surus
     internal sealed class AgirEller
     {
         sealed class Kol { public Transform S; public AracOturus.Kol k; public float boy; public Quaternion[] poz; }
-        public readonly Transform kok; readonly Transform _bas, _boyun; readonly Transform[] _bel = new Transform[3]; static readonly float[] Pay = { .4f, .35f, .25f }; readonly Kol _sol, _sag; float _hw, _ow; Havan _h; Obus _o; readonly string _kar; bool _poz;
-        public bool Bos => _hw <= 0f && _ow <= 0f;
+        public readonly Transform kok; readonly Transform _bas, _boyun; readonly Transform[] _bel = new Transform[3]; static readonly float[] Pay = { .4f, .35f, .25f }; readonly Kol _sol, _sag; float _hw, _ow, _rw; Havan _h; Obus _o; Roketatar _r; readonly string _kar; bool _poz;
+        public bool Bos => _hw <= 0f && _ow <= 0f; public bool RoketteMi => _rw > 0f;
 
         public AgirEller(HareketAnimator a, string karakter)
         {
@@ -58,5 +58,15 @@ namespace SonCephe.Web.Surus
             var h1 = p + us * Mathf.Lerp(-.17f, -.33f, yak); h1.y -= .07f * (1f - yak); var h2 = p + us * .16f; h2.y -= .075f; float kol = Mathf.Max(SS(E[2] - .1f, E[2] + .15f, t) * (1f - SS(E[3] - .1f, E[3] + .15f, t)), kap); h2 = Vector3.Lerp(h2, h.Ns(.345 + h.km * .27, .10, -1.10), kol); if (kap > 0f) h1 = Vector3.Lerp(h1, h.Don(-.36, 1.15, -1.15), kap);
             El(_sag, h1, Vector3.Lerp(us, yk, .1f), ag); El(_sol, h2, Vector3.Lerp(us, yk, kol), ag);
         }
+
+        /// <summary>roket1915.js poz: nişanda sağ el dürbünde, sol el yükseliş kolunda; dolumda roketi sandıktan alır, kızağa sürer.</summary>
+        public void RoketPoz(Roketatar m, float dt, float uz)
+        {
+            if (m == null && _rw <= 0f) return; _rw = Mathf.Clamp01(_rw + (m != null ? dt * 4f : -dt * 5f)); var h = m ?? _r; _r = h; if (_rw <= 0f || h == null || uz > 50f || _bas == null || _sol == null || _sag == null) return; if ((kok.position - h.Yer).sqrMagnitude > 16f) { _rw = 0f; return; } PozAl(); float k = _rw * _rw * (3f - 2f * _rw), t = h.dol == 2 ? h.t : -1f; Vector3 f = kok.forward, sg = kok.right, sl = -sg, yk = Vector3.up;
+            void Eg(float a) { for (int i = 0; i < 3; i++) Don(_bel[i], sg, a * Pay[i] * k); Don(_bas, sg, -a * .3f * k); } void El(Kol e, Vector3 hd, float ag) { if (ag <= .01f) return; var il = hd - e.k.U.position; il.y *= .5f; ElKoy(e, hd, il, yk, ag); } var R = h.Ray; Vector3 N(double x, double y, double z) { R.Nokta(x, y, z, s_n); return new Vector3(-(float)s_n.x, (float)s_n.y, (float)s_n.z); }
+            if (t < 0f) { Eg(.22f); El(_sag, N(-.17, .33, -.32), k); El(_sol, N(.24, .03, -.06), k); return; }
+            float al = SS(.9f, 1.5f, t), kal = SS(1.5f, 2.1f, t), sur = SS(2.9f, 3.6f, t), son = SS(3.7f, 4.2f, t); if (al <= 0f || son >= 1f) return; Eg(.55f * al * (1f - kal)); var p = kok.position + f * .55f; p.y += Mathf.Lerp(.5f, 1.15f, kal); float ya = SS(2.5f, 2.9f, t); p = Vector3.Lerp(p, N(0, .36, Mathf.Lerp(-1.1f, .38f, sur) - .3f), ya); float ag = k * al * (1f - son); El(_sag, p - sl * (.13f * (1f - ya)) - f * (.15f * ya), ag); El(_sol, p + sl * (.15f * (1f - ya)) + f * (.15f * ya), ag);
+        }
+        static readonly Nokta s_n = new Nokta();
     }
 }
