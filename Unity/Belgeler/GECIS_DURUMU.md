@@ -238,7 +238,7 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 
 **`son-cephe-ios` #6** (22,6 dakika, 593.872.084 bayt, imzasız) ve **`sc-android-apk` #5 başarılı** (55,4 dakika, 657.227.349 bayt, 1.1.2027, commit `530742b3`): yukarıdaki düzeltmeler içinde, güncelleme listesi ikisinde de pakette (derleme günlüğünden). Telefonda denenmedi. Sayımda çıkma kuralı sunucudadır: `claude/oyun` `d1221456`, kullanıcı 1.1.2027'de canlıya kurdu (kurulumun bittiğini kullanıcı bildirdi; canlıda oynanarak denenmedi).
 
-## 1.1.2027: yeni tasarım, tek harita (kod hazır, paket yok, telefonda denenmedi)
+## 1.1.2027: yeni tasarım, tek harita (kod hazır, iOS #8'de, telefonda denenmedi)
 
 - **Ekranlar kullanıcının görsellerine göre yeniden çizildi:** açılış, giriş/kayıt, lobi, harita seçimi, klan, karakter, sıralama, envanter, ayarlar, kendi profilim, başkasının profili, maç geçmişi, arkadaşlar ve mesajlar. Ortak parçalar `Arayuz/Ortak/Tasarim.cs`; resimler `Art/Web/Arayuz/Lobi/tas_*` ve `Resources/Arayuz/acilis.jpg`.
 - **Açılış:** oyun yüklenirken ve oturum açılırken yalnız görsel (yüklemede altta ince çubuk) görünür; logo ve form ancak giriş gerekirse gelir.
@@ -298,7 +298,7 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Neden: 154.0-1'deki pencerelerin sınıf adı `pn`, panoların eski `pn` sınıfıyla aynıydı; pencere stili maç geçmişi, ayarlar, klan, sıralama, envanter gibi ekranları kaplıyordu. Pencere sınıfı `mzW` oldu; `cerceve.cjs` aynı hatayı arar.
 - Sınama (web): 17 ekran üç ekran boyunda eski stille öğe öğe karşılaştırıldı, fark 0; mağaza 15, UC 5, RP 9, çerçeve 155. Uygulamada bu hata yoktu: maç geçmişinde geri tuşu ve ayarların bütün sekmeleri yerinde (`profil` 22, `ayar` 18).
 
-## Ali'nin hareketleri, sayfa 01-08 (2.1.2027, kod hazır, pakette değil, telefonda denenmedi)
+## Ali'nin hareketleri, sayfa 01-08 (2.1.2027, kod hazır, iOS #8'de, telefonda denenmedi)
 - Kullanıcının sekiz poz sayfası ve ölçü notu: duruş ve nişan, yana eğilme, çömelme, yatma, zıplama, pencereden atlama, duvara tırmanma. Bütün karakterler aynı klipleri kullanır.
 - Klipleri `Tools/Animasyon/ali_hareket/uret.py` yazar (pozlar `hareketler.py`): `tir`, `comel`, `yat`, `zip` GLB'leri. Ölçüler: pencerede 0,75 m'de başlar, 0,80 m ileriye iner; duvarda 0,55 m'de başlar. Düğmeye erken basılırsa o uzaklığa kadar beklenir (en çok 0,6 sn). Üst yüzeyde 0,90 m derinlik varsa oraya çıkılır, yoksa eskisi gibi.
 - Nişan duruşu ve bacakları açarak eğilme `HareketIK.Durus` içindedir; yalnız dururken işler. Eller kenara `HareketIK.Kenar` ile oturur (uzaktaki oyuncuda yalnız klip).
@@ -313,7 +313,7 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Web 156 yatma kayıtlarını ve tırmanma planını uygulamadan aldı; `HareketHizi.Web` dalındaki eski web değerleri kaldırıldı. `HareketTesti` verisi artık yeni web'den üretilir.
 - Sınama: web'de bütün karakterlerle film, sekiz kapılı araçta biniş ve iniş, botlu maç ve deneme sunucusuna bağlı maç hatasız; C# editor 28/28, ios 21/21, android 21/21 ve mantık sınamaları temiz. Gerçek Unity motorunda ve telefonda görülmedi.
 
-## Çanakkale 1915 baştan (web 157.0-1 ve uygulama, 2.1.2027; pakette değil, telefonda denenmedi)
+## Çanakkale 1915 baştan (web 157.0-1 ve uygulama, 2.1.2027; iOS #8'de, telefonda denenmedi)
 - Eski Çanakkale kalktı (Git'te `f0c59dff` ve öncesi). Yeni harita 4 × 4 km, 100 kişi, yedi referans bölgesi + Çanakkale şehri ve kaleler. Kaynaklar: yerleşim `Gelistirme/WebOyun/harita_uretici/canakkale1915/pisir1915.mjs`, Blender modelleri `Gelistirme/Blender1915/`, web çizimi `cnk1915.js`, `kit1915.js`, `zemin52.js`. Uygulamaya aktarım tek komut: `Unity/Tools/Aktarim/canakkale1915.sh`.
 - Oynanış: binilen 6 gambot, doldurulan havan ve toplar, tünel ağzında roketatar ve bomba sandığı, yakınlaştırma, 8 tank (4 top, 4 taramalı), rastgele doğuş, doğunca 10 sn vurulmazlık, herkese 2 can, maçların %75'i alacakaranlık (oran `sunucu/buyukharita.js` içinde ortam değişkeniyle değişir).
 - `gmN`, `gmM`, `gmA` iletilerinde kule numarası `ku` alanındadır; `t` maç iletisinin zarfıdır, iletinin içinde kullanılmaz.
@@ -321,13 +321,13 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Sınama: sonuçlar `GECIS_LISTESI.md` ve commit iletilerinde. Unity Editor'de, telefonda ve pakette hiç çalıştırılmadı.
 - Bilinen sınırlar: gemide koltuktan koltuğa geçilir, güvertede yürünmez; maçın son bölümünde yeniden doğuş kapanır; web'de haritanın indirme paketi yaklaşık 111 MB (eskisi 33 MB).
 
-## Çanakkale'de bekleme, askerî uçak ve paraşüt; yükleme çubuğu (158, 2.1.2027; pakette değil, telefonda denenmedi)
+## Çanakkale'de bekleme, askerî uçak ve paraşüt; yükleme çubuğu (158, 2.1.2027; iOS #8'de, telefonda denenmedi)
 - Çanakkale'de maç 30 sn bekleme alanıyla başlar, askerî nakliye uçağından (92 m/sn) askerî paraşütle atlanır. Rastgele yerde doğma yalnız süren maça katılanda (`yd`), havadaki uçağa katılma `hv` iledir. Bölge takvimi 60 sn kaydı (`Bolge.cs`). Askerî boya ve paraşüt dolapta ve mağazada yoktur (`UcusHesap.Askeri`, `kiyafet.json` yalnız `parasutDesen`).
 - Düşüş: çubuğa dokunmadan dik aşağı bakınca da dalınır (`HavaHareketi.cs`, web `havaSur.js` ile aynı). Bekleme alanında haritanın deniz düzlemi gizlenir (`Sahne1915.cs`).
 - Yükleme çubuğu bütün haritalarda sol üstünde "NN/100" yazar, geri gitmez; payları web ile aynıdır (`YuklemeOrani.cs`, `MacSahnesi.cs`). Ana iş parçacığı uzun bir işle doluyken çubuk durur.
 - Sınama: `YuklemeTesti` (web `YUK` ile 3.076 kare aynı), `UcusTesti` (24 düşüş aynı), `AgSayi` (960 bölge anı aynı), `MacArayuzTesti` 136/136. Unity Editor'de, pakette ve telefonda çalıştırılmadı.
 
-## Gemi ateşi, harita, kapalı yer kamerası, gövde (158, üçüncü bölüm, 2.1.2027; pakette değil, telefonda denenmedi)
+## Gemi ateşi, harita, kapalı yer kamerası, gövde (158, üçüncü bölüm, 2.1.2027; iOS #8'de, telefonda denenmedi)
 - Gemi: haritaya dokununca top oraya döner ve atar (`gmH`, `gmR`), isabet yerinde yangın ve duman, 6 isabette batma (`gmY`, `gmV`, `gmB`), düşman gemisinde kırmızı "DÜŞMAN GEMİSİ" ve uzaklık, menzil halkası, HEDEFİ BIRAK. Kod: `GemiHesap.cs`, `Gemiler.cs`, `GemiEkrani.cs`, `BuyukHaritaEkrani.cs`.
 - Harita: yapılar uzaktan en küçük boyun altına inmez (`HaritaYapilari.cs`). Derenin çizgisi ve yapı renkleri harita resmiyle gelir.
 - Gökten bakınca büyük yapılar daha uzaktan çizilir (`NesneAkisi.GoktenKat`); zeminin dokusu 110–480 m arasında ortalamaya söner (`SCZemin.hlsl`).
@@ -337,3 +337,8 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - .35 m'lik taşların ve çadırların çarpışması, çadır içinde ot bitmemesi harita aktarımıyla geldi; kod değişikliği yoktur. Harita verisi web 158.0-1'den aktarıldı (Komuta Kalesi, doldurulan arazi, yeni çarpışmalar).
 - Aktarım sonrası sınama: `HaritaTesti` 3.000 soruda web ile sıfır fark; `HaritaBagTesti` 914 merdiven; `MerdivenKameraTesti` 2.439 çıkış ve 1.455 iniş tamam, 1 inişte 59 cm'lik basamak atlama (137.6, 63.9), 1.500 alçak engelde 3 içinden geçme ve 2 ani sıçrama (açık kusur); `GanimetTesti` 14.966 eşyadan 1'ine ulaşılamıyor (1089.5, -1262.6).
 - Sınama: `HareketTesti` 12 senaryo × 1.200 kare temiz; `GovdeTesti` (yeni) 400 kare ve 2.000 eğim aynı; `KameraWebTesti` 108.000 kamera karesinin %0,38'i ayrı (sınır içinde); `MacTesti` gemi 44, `MacArayuzTesti` 149, `PerformansTesti` 324 denetim, hepsi geçti; C# editor 28/28, ios 21/21, android 21/21, gölgelendirici 755 çeşit hatasız. Unity Editor'de, pakette ve telefonda çalıştırılmadı.
+
+## Derlemeler: iOS #7 durdu, iOS #8 başarılı (2.1.2027)
+- **`son-cephe-ios` #7** (18,2 dakika, `2174073e`) kurulum denetiminde durdu: `OyunSahneKurulumu.Gerekli` listesi kaldırılan Eğitim Alanı'nın üç adresini (`Veri/harita_egitim`, `Harita/egitim`, `Harita/mini_egitim`) istiyordu. Liste Çanakkale'ye çevrildi; `kaynak_denetimi.py` artık zorunlu adreslerin dosyasını derlemeden önce arar. Aynı hata Android'i de durdururdu.
+- **`son-cephe-ios` #8 başarılı** (22,9 dakika, 634.668.177 bayt, imzasız, `190de841`): #6'dan sonraki her şey (yeni tasarımlar, hareketler 01-18, araç boyu, Çanakkale 1915, 158.0-1) içindedir. Telefonda denenmedi. Android bu sürümde derlenmedi.
+- Ocak 2027'de yeni kuruluşta kullanılan Mac süresi yaklaşık 86 dakika (#5-#8 toplamı); ücretsiz sınır 100. Ay içinde bir iOS derlemesi daha sığmaz.
