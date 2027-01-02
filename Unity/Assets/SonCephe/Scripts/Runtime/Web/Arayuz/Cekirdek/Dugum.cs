@@ -48,7 +48,8 @@ namespace SonCephe.Web.Arayuz
         public Func<float, float, float[]> cokgen;
         public string resim, simge; public Sigdir sigdir; public Renk boya = Renk.Beyaz; public float resimX = .5f, resimY = .5f; public float[] kesit; public bool ayna, gri, parlak;
         // ---- yazı
-        public Parca[] yazi; public Tip tip = Tip.B5; public float yaziBoy = 16, satirYuk, harfAra; public Renk renk = "#eef0f2"; public int yaziHiza; public bool tek, italik, ustte; public int satirCok; public Golge[] yaziGolge;
+        public Parca[] yazi; public Tip tip = Tip.B5; public float yaziBoy = 16, satirYuk, harfAra; public Renk renk = "#eef0f2"; /// <summary>Yazı yukarıdan aşağı bu renge geçer (YGecis).</summary>
+        public Renk renkAlt; public bool yaziGecis; public int yaziHiza; public bool tek, italik, ustte; public int satirCok; public Golge[] yaziGolge;
         // ---- etkileşim
         public Action tikla, basili, birakildi, uzunBas; public Action<Cekme> cek; public bool etkin = true, sessiz; public GirisAlani giris; public string ad;
         // ---- özel
@@ -174,6 +175,8 @@ namespace SonCephe.Web.Arayuz
         public Dugum YSag() { yaziHiza = 2; return this; }
         /// <summary>Kutu yazıdan yüksekse yazı ortaya değil üste oturur.</summary>
         public Dugum Ustte() { ustte = true; return this; }
+        /// <summary>Yazının rengi yukarıdan aşağı geçişlidir: üstte renk, altta bu renk.</summary>
+        public Dugum YGecis(string alt) { renkAlt = alt; yaziGecis = true; return this; }
         public Dugum YGolge(string css) { yaziGolge = Css.Golge(css); return this; }
 
         // -------------------------------------------------------------- yerinde güncelleme (yalnız çizilmiş düğümde; ağacın yerleşimi değişmez)

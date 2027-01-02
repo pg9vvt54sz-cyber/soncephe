@@ -191,7 +191,7 @@ namespace SonCephe.Web.Arayuz
         }
         static int YaziOz(Dugum d, float s)
         {
-            int h = K(K(K(K(19, d.w), d.h), s), R(d.renk)); h = K(h, d.italik ? 1 : 0); h = K(h, d.harfAra); if (d.yaziGolge != null) h = K(h, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(d.yaziGolge));
+            int h = K(K(K(K(19, d.w), d.h), s), R(d.renk)); h = K(h, d.italik ? 1 : 0); h = K(h, d.yaziGecis ? R(d.renkAlt) : 0); h = K(h, d.harfAra); if (d.yaziGolge != null) h = K(h, System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(d.yaziGolge));
             var L = d.satirlar; if (L != null) for (int i = 0; i < L.Count; i++) { var p = L[i]; h = K(K(K(K(K(h, p.yazi.GetHashCode()), p.x), p.taban), p.boy), (int)p.tip); if (p.renkli) h = K(h, R(p.renk)); }
             return h;
         }

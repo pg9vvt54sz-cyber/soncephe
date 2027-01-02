@@ -267,7 +267,7 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 ## Yükleme ekranı (web 153.0-1 ve uygulama)
 - Oyun açılırken ve maça girerken aynı görsel durur (hangar, asker, köpek); harita resmi, harita adı ve takım adları kalktı. Uygulamada alttaki ilerleme çubuğu kaldı. Görselin sağındaki birleşme çizgisi temizlendi.
 - Uygulama: `YuklemeEkrani`, `HaritaBilgi.Yukleme` ve `yuk_canakkale.jpg` kaldırıldı; C# üç hedefte temiz, maç arayüzü sınaması 113/113. Yeni IPA ve APK derlenmedi.
-- Web: `Unity/Belgeler/WebYedek/web153.bundle` (`a3db6352` üstüne iki commit); `claude/oyun` dalına gönderilince bu klasör silinir.
+- Web: 2.1.2027'de `claude/oyun` dalına gönderildi (153.0-1).
 
 ## Mesajların iki kez gitmesi (global ve özel)
 - Neden (uygulama): telefon klavyesinin "gönder"i `InputField`'da önce `onSubmit`'i, hemen ardından `onEndEdit`'i çağırıyor; `Gorunum.cs` ikisinde de yolluyordu. Özel mesaj iki kez gidiyor, globalde ikincisi reddedilip yazı kutuya geri dönüyordu.
@@ -278,4 +278,12 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Oda kurma ve oda lobisi kullanıcının iki görselindeki tasarımla yenilendi: `web/odaui.js` + `stil152s.css`, `Arayuz/Lobi/OdaEkrani.cs`. Resimler `tas_oda*` adlıdır, görsellerden ayrıldı; harita boyu ve oyuncu sayısı tasarımdaki 4 × 4 km / 100 değil, gerçek değerlerdir (2 × 2 km / 52).
 - Takımlar sayfalıdır: dörtlüde 4 takım, ikilide 8 takım, teklide dörder oyuncu. Oyuncu seçenekleri (Profil, Devret, Odadan at, Ayrıl) yandaki satırın yerinde, zeminsiz çıkar.
 - Sınama: web'de iki gerçek oyuncuyla 35 denetim (kurma, şifre, liste, yer, davet, devretme, atma, maç başlatma), 5 ekran boyu; uygulamada `oda` bölümü 15/0 (4 ekran boyu), `lobi` 26/0, C# editor 28/28, ios 21/21, android 21/21. Gerçek telefonda denenmedi.
-- Web yayın dalına (`claude/oyun`) gönderilmedi; yedeği `WebYedek/web153.bundle` içindedir.
+- Web yayın dalına (`claude/oyun`) 2.1.2027'de gönderildi.
+
+## Mağaza, araba, RP ve UC sayfaları (web 153.0-1 ve uygulama, 2.1.2027)
+- Dört sayfa kullanıcının dört görselindeki tasarımla yenilendi. Web: `sans.js`, `etkinlik.js`, `rpui.js`, `uc.js`, `stil152s.css` (`.mz`). Uygulama: `Arayuz/Uc/MagazaTabani.cs` (ortak düzen), `SansEkrani`, `EtkinlikEkrani`, `UcEkrani`, `Rp/RpEkrani`. Resimler görsellerden ayrıldı: `web/img/y/mz_*`, `Art/Web/Arayuz/Magaza/`. Fiyat, sayı, oran ve ödüller gerçek değerlerdir.
+- Araba atışı: 2 adım (kırmızı) şansı %50'den %10'a indi (`sunucu/etkinlik.js` `KIRMIZI`); her atış yine en az 1 adımdır, yol 5–10 atışta biter (ortalama 9,15 atış, 23.400 UC). Işık dönerken ekranın kenarları o renkte yanar, araba ışık durmadan ilerlemez.
+- Yazıya dikey renk geçişi geldi (`Dugum.YGecis`). Mağazanın 3B önizlemesi doğal ışıktadır (`sade:` kimliği).
+- Sınama: uygulamada `magaza` 24, `etkinlik` 16, `rp` 22, `uc` 8 (üç ekran boyu), öteki arayüz bölümleri ve maç arayüzü temiz; C# editor 28/28, ios 21/21, android 21/21. Web'de mağaza 15, UC 5, araba 15, RP 9; sunucu sınamaları temiz. 3B önizleme telefonda denenmedi.
+- Canlı site, kullanıcı Termius komutunu çalıştırınca yenilenir. Yeni IPA ve APK derlenmedi.
+- Kalan: bazı RP görev yazıları hâlâ kaldırılan Karayel'i anıyor (`sunucu/rp_veri.js`).

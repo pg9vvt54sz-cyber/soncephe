@@ -68,6 +68,7 @@ public sealed class Dokum : ICizici
     {
         if (y.Length == 0) return; if (!ilk) s.Append(','); ilk = false; s.Append("{\"k\":\"t\",\"s\":").Append(T(y)).Append(",\"m\":[").Append(string.Join(",", Array.ConvertAll(M, F))).Append("],\"x\":").Append(F(x)).Append(",\"y\":").Append(F(t)).Append(",\"b\":").Append(F(boy)).Append(",\"f\":").Append((int)tip).Append(",\"a\":").Append(F(d.harfAra)).Append(d.italik ? ",\"i\":1" : "").Append(",\"r\":[").Append(r.r).Append(',').Append(r.g).Append(',').Append(r.b).Append(',').Append(F(r.a / 255f * sd)).Append("],\"c\":[").Append(string.Join(",", Array.ConvertAll(k, F))).Append(']');
         if (d.yaziGolge != null) { s.Append(",\"g\":["); for (int i = 0; i < d.yaziGolge.Length; i++) { var g = d.yaziGolge[i]; if (i > 0) s.Append(','); s.Append('[').Append(F(g.x)).Append(',').Append(F(g.y)).Append(',').Append(F(g.bulanik)).Append(",\"rgba(").Append(g.renk.r).Append(',').Append(g.renk.g).Append(',').Append(g.renk.b).Append(',').Append(F(g.renk.a / 255f * sd)).Append(")\"]"); } s.Append(']'); }
+        if (d.yaziGecis) s.Append(",\"r2\":[").Append(d.renkAlt.r).Append(',').Append(d.renkAlt.g).Append(',').Append(d.renkAlt.b).Append(',').Append(F(d.renkAlt.a / 255f * sd)).Append(']');
         s.Append('}');
     }
     public void Kaydet(string yol, float olcek = 1.5f) { File.WriteAllText(yol, Json(olcek)); if (Environment.GetEnvironmentVariable("AR_UST") != null) Ustuste(Path.GetFileNameWithoutExtension(yol)); }
