@@ -1,6 +1,6 @@
 // SON CEPHE – (115) Ali'nin vurulup düşmesi. Kayıtlar projede zaten vardı (anim51klip.js: CMU Graphics Lab Motion Capture Database 90_16, 90_18, 140_03…, ticari kullanım serbest).
 // Kurşunun geldiği yöne göre geri, öne, sağa ya da sola düşer; çömelikken kayıt alçaldığı yerden başlar, yerdeyken yığılır, havadayken önce yere iner. Son duruş zemine ve yamaca oturur, duvarın içinde kalmaz.
-import * as THREE from './lib/three.module.js';
+import * as THREE from 'three';
 import { ISK } from './aliSilah.js';
 import { KEMIK } from './aliKlip.js';
 import { klip51Kur } from './anim51klip.js';
@@ -15,7 +15,7 @@ export function olumSil(rig) { if (rig.anim) rig.anim.O = null; rig.olY = null; 
 
 // her kare; ilk çağrıda o anki duruş saklanır ve kayda karışır. o: { zemin, duvar(v, r, y), ani: ölü bulundu (sonradan görüldü) }
 export function olumKare(rig, dt, o = {}) { const A = rig.anim, { L, G, P, fk, UST } = ISK, NK = KEMIK.length, kok = rig.root.position; dt = kis(dt, 1e-4, .1); let O = A.O;
-  if (!O) { const y = rig.olY || {}, yat = !!y.yatik || (A.Y?.hal ? A.Y.m > .6 : false), ad = yat ? 'yat' : olumSec(y); O = A.O = { ad, t: 0, u: 0, q0: A.kemik.map(b => b.quaternion.clone()), h0: A.kemik[0].position.clone(), dy: 0, dus: 0, v: 0, ex: 0, ez: 0, kx: 0, kz: 0, bit: false, yy: kok.y, kal: 0 };
+  if (!O) { const y = rig.olY || {}, yat = !!y.yatik || A.EK?.yT > .8 || (A.Y?.hal ? A.Y.m > .6 : false), ad = yat ? 'yat' : olumSec(y); O = A.O = { ad, t: 0, u: 0, q0: A.kemik.map(b => b.quaternion.clone()), h0: A.kemik[0].position.clone(), dy: 0, dus: 0, v: 0, ex: 0, ez: 0, kx: 0, kz: 0, bit: false, yy: kok.y, kal: 0 };
     if (!yat) { const k = klip(ad); let i = 0; const h = O.h0.y; while (i < k.n * .55 && k.h[i * 3 + 1] > h + .015) i++; O.u = Math.max(i / (k.n - 1) * k.s, .04); O.hx = k.h[Math.floor(O.u / k.s * (k.n - 1)) * 3]; O.hz = k.h[Math.floor(O.u / k.s * (k.n - 1)) * 3 + 2]; const g = o.zemin?.(kok.x, kok.z, kok.y + .2); O.dus = Number.isFinite(g) && kok.y - g > .35 && kok.y - g < 200 ? kok.y - g : 0; } if (o.ani) O.t = O.u = 9; }
   if (O.bit) { if (O.kok && Math.hypot(kok.x - O.kok[0], kok.y - O.kok[1], kok.z - O.kok[2]) > .02) O.bit = false; else return O; }
   O.t += dt; const U = A.U * (rig.boyS || 1), w = O.ani ? 1 : yum(0, O.ad === 'yat' ? .45 : .22, O.t);

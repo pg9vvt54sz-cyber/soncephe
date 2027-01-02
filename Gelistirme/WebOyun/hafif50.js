@@ -12,6 +12,7 @@ export function kumele(g, h) { const P = g.attributes.position, N = g.attributes
 // g'nin s düzeyi (0 tam). Bir karede en çok bir yeni hesap yapılır; sırası gelmeyen parça için undefined döner
 function duzey(g, s, o) { if (!s) return g; if (turevVar(g)) return turev(g, s); let e = KUM.get(g); if (!e) { KUM.set(g, e = [g]); g.addEventListener('dispose', () => { KUM.delete(g); for (const y of new Set(e)) if (y && y !== g) y.dispose(); }); } if (e[s]) return e[s]; const t = performance.now(); if (t - sonK < 14) return undefined; sonK = t; return e[s] = kumele(g, HUCRE[s] / (o.matrixWorld.getMaxScaleOnAxis() || 1)) || (s > 1 && e[s - 1]) || g; }
 function uygula(kok, s) { let tamam = true; kok.traverse(o => { if (o.userData.dsEk) { o.visible = s < 2; return; } if (!o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material)) return; let e = TABAN.get(o); if (!e || e.u !== o.geometry) TABAN.set(o, e = { g: o.geometry, u: o.geometry }); const y = duzey(e.g, s, o); if (y === undefined) { tamam = false; return; } if (o.geometry !== y) o.geometry = e.u = y; }); return tamam; }
+export const lodDuzey = kok => DURUM.get(kok) || 0;
 export function nesneLod(kok, tam) { const boy = tam ? 1e6 : pikselBoy(kok.position); let s = DURUM.get(kok) || 0; const s0 = s; while (s < 3 && boy < ESIK[s]) s++; while (s > 0 && boy > ESIK[s - 1] * PAY) s--; if (s !== s0 && uygula(kok, s)) DURUM.set(kok, s); }
 // karakterin elindeki, hazır düzeyi olmayan silah/parça
 YEDEK.f = (g, s, o) => o.isSkinnedMesh || Array.isArray(o.material) ? g : duzey(g, s, o);

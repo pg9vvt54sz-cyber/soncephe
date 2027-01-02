@@ -2,7 +2,7 @@
 // Duruş olarak ayakta gidiş, çömelme (108), yere yatma ve sürünme (109), zıplama ve iniş (110), engelden geçme ve tırmanma (111) vardır; yüzme sonraki aşamalara aittir. Girdi: cubuk104.js.
 import { hareketMotoru } from './hareketMotoru.js';
 import { INIS } from './aliZip.js';
-import { TIR, tirPlan, tirYer } from './aliTir.js';
+import { TIR, tirBasla, tirPlan, tirYer } from './aliTir.js';
 import { surunHizi, yerdelik, SURUNME } from './aliYat.js';
 // m/sn. Sunucunun yaya sınırı 10 m/sn (V/mac.js durumAl)
 export const HIZ103 = Object.freeze({ kosu: 24 / 3.6, kosuBos: 25 / 3.6, hizli: 25.5 / 3.6, hizliBos: 26.5 / 3.6, geri: 5.7, geriBos: 6, /* (129) normal koşu eski KOŞ hızındadır; KOŞ biraz daha hızlıdır. geri: bakışa dönük giderken (geri geri, ateşin hemen ardından yan adım) */ ates: 4.1, nisan: 2.2, yarali: .9,
@@ -25,11 +25,12 @@ export function ali103Kur(C) {
     zemin(x, z, y) { const g = Math.max(C.groundAt(x, z, y), C.boxTopAt(x, z, y)), d = C.derin(x, z); return d > SU ? Math.max(g, -SU) : g; }, // derin suda omza kadar batar, dibe inmez
     siper: C.siper, it: (p, r, y) => yatK > .02 ? yatIt(p, gvd, COMEL.boyC - (COMEL.boyC - YATAK.boy) * yatK) : C.collide(p, r, y, boyK ? COMEL.boy - (COMEL.boy - COMEL.boyC) * boyK : 0), tavan: (x, z, y) => C.tavan(x, z, y) - BOY - .1, /* (110) sıçrarken gövde uzar */
     son(p, once, dt) { C.kenar(p, once, dt); if (S.yerde) C.alti(p, yatK > .02 ? COMEL.altC - (COMEL.altC - YATAK.alt) * yatK : COMEL.alt - (COMEL.alt - COMEL.altC) * boyK, once); } });
-  const A = { S, hazir: 0, tir: null, tirB: 0 }, birak = () => { hzT = sure = bek = tusT = A.hazir = 0; hzD = false; };
+  const A = { S, hazir: 0, tir: null, tirB: 0 }, birak = () => { tirBek = hzT = sure = bek = tusT = A.hazir = 0; hzD = false; }; let tirBek = 0;
   // (110) düğme: önce kısa çöküş, sonra kalkış. Havadayken, çökerken ve inişin hemen ardından basmak bir şey yapmaz (çift zıplama yoktur). kalkarak: çömelikten; gövde doğrulunca kendiliğinden zıplar
   const pay = P => C.ziplaTavan(P.x, P.z, P.y) - P.y;
   // (111) önünde uygun engel varsa düğme zıplatmaz: üstünden geçer, pencereden geçer ya da tırmanır. Gövde ve gidiş engele dönük olmalı, engel yakın olmalı
   const tirman = p => { if (!C.engel || p.downed) return false; const P = p.pos, b = S.bak ?? p.yaw + Math.PI, git = S.hiz > .6, yon = git ? Math.atan2(S.vx, S.vz) : b; if (git && Math.abs(sar(yon - b)) > (yanG ? 1.9 : 1.05)) return false; /* (118) ateşte ve nişanda gövde kameraya dönüktür: yana ya da çapraz yürürken de gittiği yöndeki engele tırmanır */ const o = C.engel(P, yon - Math.PI, S.hiz, p.radius); if (!o || Math.abs(sar(o.yaw + Math.PI - yon)) > TIR.aci) return false; if (o.yuz - p.radius > Math.min(TIR.enUzak, TIR.uzak + TIR.uzakHiz * S.hiz)) return false;
+    if (!p.su && S.hiz > 2.6 && o.yuz > tirBasla(o) + S.hiz * .02) { tirBek = Math.max(tirBek, .01); return true; } // (156) koşarken erken basıldı: engele o kadar yaklaşınca başlar
     const v = Math.max(0, -S.vx * Math.sin(o.yaw) - S.vz * Math.cos(o.yaw)), f = p.rig.anim?.faz ?? 0; A.tir = { T: tirPlan(o, P, v, f > .5), t: 0 }; birak(); p.reload = 0; p.heal = null; C.ses('tirman', .55); return true; };
   // tırmanırken gövde plandaki yolu izler; joystick yolu bozmaz. Bitince hız ve denetim aynı karede motora döner
   const tirKare = (p, dt, L) => { const P = p.pos, Q = A.tir, T = Q.T, x = P.x, z = P.z, yy = P.y; Q.t = Math.min(T.sure, Q.t + dt); tirYer(T, Q.t, P); const son = Q.t >= T.sure || !T.dus && L > .05 && Q.t > T.sure - .12 && Math.abs(P.y - T.g) < .03; { const f = sar(T.psi - S.bak), a = Math.abs(f); S.bak = sar(S.bak + Math.sign(f) * Math.min(a, a * (1 - Math.exp(-dt * 18)))); } S.yon8 = -1; S.gorY = 0; S.inis = 0; S.kalkti = false; S.yerde = true; S.vy = 0;
@@ -54,6 +55,7 @@ export function ali103Kur(C) {
     araT = Math.max(0, araT - dt); if (sertT > 0) { sertT = Math.max(0, sertT - dt); G.hiz *= 1 - .7 * Math.min(1, sertT / (ZIPLA.sert * .6)); }
     if ((sure > 0 || bek > 0) && (p.downed || comel || yatik || !S.yerde || S.dik || suda)) birak();
     if (tusT > 0 && (tusT -= dt) > -dt && araT <= 0) { tusT = 0; if (!comel && !yatik && !p.downed) A.zipla(p); }
+    if (tirBek > 0 && !A.tir) { tirBek += dt; if (tirBek > .6 || !S.yerde || L < .05 || !tirman(p)) tirBek = 0; if (A.tir) return tirKare(p, dt, L); }
     if (bek > 0) { bek -= dt; if (c < .22) { bek = 0; A.zipla(p); } else if (bek <= 0) bek = 0; }
     if (sure > 0) { hzT += dt; if (hzD) G.hiz = 0; A.hazir = Math.min(1, hzT / sure); if (hzT >= sure) { const t = pay(P), d = hzD, h = sure; birak(); if (t >= .1) { G.zipla = t > .97 ? 5.2 : Math.sqrt(28 * t); if (d && L > .05) { const a = Math.abs(sar(yon - sapK)), v = k * yavas * (a < 1.571 ? ZIPLA.ileri + (ZIPLA.yan - ZIPLA.ileri) * a / 1.571 : ZIPLA.yan + (ZIPLA.geri - ZIPLA.yan) * (a - 1.571) / 1.571); G.it = { x: G.x * v, z: G.z * v }; } sapK = sar(p.yaw + Math.PI - S.bak); } } }
     // yatan gövde bakışa kendi hızıyla döner (kollar ve dizler çevrede adım atar). Duvara değecekse kök kayar; dar yerde dönüş durur, titremez
