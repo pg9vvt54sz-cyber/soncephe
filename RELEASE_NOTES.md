@@ -1,3 +1,17 @@
+# SON CEPHE 157.0-1 – Çanakkale 1915 baştan kuruldu
+
+**Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir. Uygulama ve sunucu birlikte güncellenmeli.**
+
+- 4 × 4 km yeni harita: Harabe Köy, Krater Sırtı, Çamlık Siperleri, Ateş İskelesi, Taş Köprü, Boğaz Kalesi, Hava Meydanı; Çanakkale şehri ve yarı yıkık kaleler.
+- Islak çamur zemin, ayak izleri, birbirine bağlanan hendekler, tüneller, dere ve kraterler. Ağaçların yarısı yanmış, ötekiler yeşil.
+- Maçların %75'i gün batımı sonrası, %25'i gündüz; seçimi sunucu yapar (`ISIK` ayarı).
+- Binilebilen 6 savaş gemisi (dümen, baş ve kıç topu), 30 havan, sahra topları, 10 roketatar, 20 bomba sandığı, yakınlaştırmalı nişan.
+- En çok 8 tank: 4 top atan, 4 taramalı.
+- Yalnız Çanakkale'de: rastgele yerde doğma, ilk 10 saniye hasar yok, herkese 2 can (botlar dahil). Maçın son bölümünde yeniden doğma kapanır.
+- Merdiven çıkma, tırmanma ve kamera düzeltmeleri: kamera duvarın içine girmez.
+- Çanakkale'nin indirme paketi 33 MB'tan 111 MB'a çıktı (sunucudan sıkıştırılmış iner).
+- Eski Çanakkale Git geçmişindedir: `claude/oyun` dalında 156.0-1 (f0c59dff).
+
 # SON CEPHE 150.0-1 – Buz Perisi kıyafeti; üç ödül RP'nin ücretsiz sırasında
 
 **Önce sunucu güncellenir; uygulamalar açılışta yeni dosyaları kendisi indirir.**

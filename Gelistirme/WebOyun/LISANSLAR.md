@@ -445,3 +445,9 @@ CC0, gerçek yüzeylerin fotoğraf taramaları (`harita/ada/`):
 - Harabeler, Poly Haven dokuları (CC0): rustic_stone_wall, old_stone_wall, rocks_ground_01, cobblestone_05, clay_roof_tiles_02, brown_planks_03, medieval_blocks_02, hessian_230, rusty_metal_02, rocky_trail
 - Harabelerdeki eşyalar, Poly Haven modelleri (CC0): wine_barrel_01, wooden_military_crate, cannon_01, dead_tree_trunk_02; üçgenleri azaltıldı, dokuları tek dosyada birleştirildi
 - Çanakkale türküsü ve nidalar: `s/SES_LISANS_EK.md` (freesound 115227, xserra, CC BY 4.0; Common Voice / MSWC, CC BY 4.0; ötekiler CC0)
+
+## Çanakkale 1915 haritası (157.0-1)
+
+- Yapılar, siperler, gemiler, toplar, havanlar, uçaklar, at ve arabalar: SON CEPHE için Blender'da yapılan özgün modeller (kaynak: `Gelistirme/Blender1915/`).
+- Dokular Poly Haven'dan (CC0, https://polyhaven.com/textures): brown_mud_03, red_mud_stones, cobblestone_floor_08, green_metal_rust, hessian_230, hessian_380, medieval_blocks_05, old_planks_02, pine_bark, rock_boulder_dry, rock_tile_floor, rough_plaster_broken, rough_wood, rust_coarse_01, thatch_roof_angled, yellow_stone_wall.
+- Ağaç, çalı ve ot resimleri Poly Haven modellerinden çizildi (CC0, https://polyhaven.com/models): flower_ursinia, grass_medium_02, pine_sapling_small, searsia_lucida, shrub_04, wild_rooibos_bush.
