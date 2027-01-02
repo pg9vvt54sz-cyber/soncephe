@@ -55,7 +55,7 @@ function bot(M, b, dt) { if (!b.al) return; const H = M.H; b.dus -= dt; b.cool -
   if (b.sen > 0) { b.sen -= dt; return; } if (b.dus <= 0) { b.araD = b.yakin < 90 ? .16 : b.yakin < 220 ? .45 : 1.1; b.dus = b.araD; dusun(M, b); }
   if (b.hvB && b.hvB.K.bot(b, dt)) return; // siper havanında ya da topta (kurulu56.js)
   if (!b.silah) { // uçaktan silahsız inilir: önce silah bulur, o zamana kadar ateş edemez
-    if (M.t < (M.yerde ? 4 + b.i * 7 % 18 : (b.inT || 0) + 58)) { /* (145) uçaksız haritada ateşkes sürerken sırayla silah aramaya çıkarlar */ b.klip = 'Idle'; b.rl = 0; return; } // uzaktakiler de paraşütle iniyormuş kadar bekler; kimse erken silahlanmaz
+    if (M.t < (b.inT || 0) + 58) { b.klip = 'Idle'; b.rl = 0; return; } // uzaktakiler de paraşütle iniyormuş kadar bekler; kimse erken silahlanmaz
     b.silT = (b.silT || 0) + dt; b.pitch = 0; b.durus = 0; b.rl = 0; if (b.hal === 'catisma') { b.hal = 'devriye'; b.hedef = null; }
     if (b.git?.tur !== 'silah') { if (M.t >= (b.silB || 0)) { const l = M.botSilahBul(b); b.silB = M.t + 3; b.git = l ? { x: l.x, z: l.z, y: b.yakin < 260 || H.SP ? l.y : undefined, tur: 'silah', id: l.id } : null; b.yol = null; } }
     else if (!M.ganimet.has(b.git.id)) b.git = null; else { const q = b.git, kal = yuru(M, b, q.x, q.z, 2.6, dt, true, q.y); if (b.atl) return; if (b.git) { b.klip = 'Run_F'; if (kal < 1.6 || (kal < 6 && M.t - (q.t ||= M.t) > 25)) { if (M.botSilahAl(b, q.id)) M.klip(b, 'Pickup', .7); return; } if (M.t - (q.t ||= M.t) > 60) { b.git = null; b.silB = M.t + 1; } } return; }

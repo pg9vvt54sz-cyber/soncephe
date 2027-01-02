@@ -1,14 +1,14 @@
 // SON CEPHE – sürüm 55, Çanakkale: bir kez canlanma hakkı, revir, kişiye özel uçak (uçaksız haritada yürüyerek) ve takım rolleri. Bütün yetki sunucuda; telefon yalnız gösterir.
-// Akış: ölüm → (2,2 sn) → revirde boş bir yatak, doktor 8 sn iyileştirir → kısa uçuş (~12 sn), ATLA ya da kendiliğinden → maça devam. (145) Uçaksız maçta (M.yerde) revire yakın, silahı olan güvenli bir yerde ayağa kalkar.
+// Akış: ölüm → (2,2 sn) → revirde boş bir yatak, doktor 8 sn iyileştirir → kısa uçuş (~12 sn), ATLA ya da kendiliğinden → maça devam. (145) M.yerde olan maçta revire yakın, silahı olan güvenli bir yerde ayağa kalkar.
 // Revirdeki oyuncu al=0'dır: vurulamaz, ateş edemez. u.rv55 doluyken takım sayımlarında "yaşıyor" sayılır (YAS).
-// 1915: herkesin (botların da) iki canı vardır. Yerden başlanan maçta revir yoktur; ölen DOG sn sonra haritanın rasgele bir yerinde doğar, ikinci ölümünde elenir.
+// 1915: herkesin (botların da) iki canı vardır. Maç uçaktan atlayarak başlar; ölen için revir ve ikinci uçuş yoktur (M.yerde): DOG sn sonra haritanın rasgele bir yerinde, yerde doğar, ikinci ölümünde elenir.
 'use strict';
 const HAK = 1 /* ilk doğuştan sonraki doğma hakkı */, DOG = +process.env.DOG_SN || 6, DUSME = 2.2, IYI = 8, UC = { bas: 4.5, atla: 6, irt: 620, sn: 12, pay: 9 }; // UC.bas/atla: istemci giris.js saatinin başladığı an ve atlamanın açıldığı an
 const YATAK = [[-2, -3], [2, -3], [-2, -.4], [2, -.4], [-2, 2.2], [2, 2.2]], ROL = ['komutan', 'cavus', 'tankci', 'asker'];
 const rnd = (a, b) => a + Math.random() * (b - a), y2 = v => Math.round(v * 100) / 100, YAS = u => !!(u.al || u.rv55);
 const acik = M => M.hr === 'canakkale' && !M.AY;
 // son aşama (en küçük alan ya da son iki dakika): yeniden doğma kapanır, maç asılı kalmaz
-function kapali(M) { const D = M.blD, S = M.H.maxSn || 1970; return !!(D && (D.bit || D.var_ && D.hr < 20)) || M.t > S - 120; }
+function kapali(M) { const D = M.blD, S = M.H.maxSn || 2030; return !!(D && (D.bit || D.var_ && D.hr < 20)) || M.t > S - 120; }
 const son = (M, u) => acik(M) && (!(u.can55 > 0) || kapali(M)); // hakkı bitmiş oyuncu bayılmadan ölür
 const kendi = (M, u, ek) => M.yolla(u, { k: 'c55', n: u.can55 | 0, kp: M.kap55 ? 1 : undefined, ...ek });
 // uçağa binerken: haklar ve roller
