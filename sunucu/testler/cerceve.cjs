@@ -12,5 +12,6 @@ let ok = 0, kal = 0; const D = (ad, v, ek) => { if (v) ok++; else { kal++; conso
   }
   D('harfler tek', new Set(Object.values(K.CERCEVE).map(x => x[0])).size === Object.keys(K.CERCEVE).length); { const p = P(7, { cr: 'as' }); K.temizle(p); D('seçim silinmez', p.cr === 'as'); const q = P(2, { cr: 'fatih' }); K.temizle(q); D('kilitli seçim silinir', q.cr === ''); }
   D('sezon damgası', K.cerGecer('bronz.1', { ...P(3), cv: ['bronz.1'] }) && !K.cerGecer('bronz.2', { ...P(3), cv: ['bronz.1'] }) && K.cvGor(['bronz.1', 'as.2', 'as.2', 'olmaz.1']).join() === 'bronz.1,as.2');
+  { const css = fs.readFileSync(path.join(S, '../web/stil152s.css'), 'utf8'); D('pano sınıfı (pn) ekranı kaplamaz: maç geçmişinde geri, ayarlarda sayfa görünür', !/#sayfa \.pn[.{][^}]*inset:0/.test(css)); }
   console.log(`${ok} geçti, ${kal} kaldı`); process.exit(kal ? 1 : 0);
 })();
