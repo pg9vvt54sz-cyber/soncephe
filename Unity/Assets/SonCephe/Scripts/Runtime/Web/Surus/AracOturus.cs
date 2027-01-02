@@ -107,7 +107,12 @@ namespace SonCephe.Web.Surus
         public void Kemik(bool eller)
         {
             if (!_hazir || arac == null) return; if (_mg) { Taramaci(eller); return; }
-            _kalca.position = _hedef; Bacak(1, _uL, _lL, _fL); Bacak(-1, _uR, _lR, _fR); if (_kp) { KapiPoz(eller); return; } if (SilahGorunur || !eller) return; if (_bw > .02f && !arac.d.Motor) { KapiTut(); return; } El(_sol); El(_sag);
+            _kalca.position = _hedef; Bacak(1, _uL, _lL, _fL); Bacak(-1, _uR, _lR, _fR); if (_sk < .1f && _bw < .1f) { AyakTaban(_uL, _lL, _fL); AyakTaban(_uR, _lR, _fR); } if (_kp) { KapiPoz(eller); return; } if (SilahGorunur || !eller) return; if (_bw > .02f && !arac.d.Motor) { KapiTut(); return; } El(_sol); El(_sag);
+        }
+        // oturanın ayağı döşemenin altına inmez: bilek eşikten 5 cm yukarıda kalır (alçak arabalarda topuk aracın altından görünüyordu)
+        void AyakTaban(Transform U, Transform L, Transform F)
+        {
+            var d = arac.d; if (d.Motor || d.bil.kapali || arac.gor == null || arac.gor.KapiSayi == 0) return; double y0 = arac.gor.KapiOlcu(0).ya + .05; var M = AracUzay.Kasa(d); var p = F.position; M.TersNokta(-p.x, p.y, p.z, d.olcu.olcek, _n); if (_n.y >= y0 - .002) return; var q = F.rotation; M.Nokta(_n.x, y0, _n.z, _n); IkiKemik(U, L, F, V(_n.x, _n.y, _n.z), _kokDon * new Vector3(0f, 1f, .3f)); F.rotation = q;
         }
         // binerken kapıya yakın el kolu tutar; oturdukça iki el de yerine gider
         void KapiTut()
