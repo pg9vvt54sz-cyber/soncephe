@@ -93,12 +93,12 @@ namespace SonCephe.Web.Harita
             var g = _d.Isik.Gunes; bool tek = g != null && g.type == LightType.Directional && !_kam.orthographic; _suz.Golge(tek ? Performance.UrpAccess.ShadowDistance : -1f, tek ? g.transform.forward : Vector3.zero, _kam.fieldOfView * .5f, _kam.aspect);
         }
         // Seçim üç kareye bölünür (arazi ve siper · nesneler · ot, duman, yakın ayrıntı): saniyede üç kez tek karede toplanan yük takılma yapmasın. Üçü de aynı kamera yerinden hesaplanır.
-        int _faz; bool _fTam, _fGizli; Vector3 _fP; double _fY; float _fHava, _fGorus, _fQ;
+        const float InisH = 150f; int _faz; bool _fTam, _fGizli; Vector3 _fP; double _fY; float _fHava, _fGorus, _fQ;
         void Planla(Vector3 p, double x, double y, double z, AraziVeri a)
         {
             float hava = (float)Math.Max(0, y - a.Zem(x, z)), gorus = _d.Isik.CizimUzak + 60f, q = Mathf.Clamp(QualitySettings.lodBias, .6f, 6f); bool tam = true, gizli = false;
             if (_tunel != null) { tam &= _tunel.Planla(x, y, z, hava); gizli = _tunel.Icerde && _tunel.Derinde(x, z); }
-            tam &= _arazi.Planla(x, z, hava); if (_siper != null) tam &= _siper.Planla(x, z, hava, gorus, gizli); 
+            float yh = _siper != null && hava < InisH ? 0f : hava; /* paraşütle inilirken ineceğin yer önceden hazırlanır (buyuk.js INIS_H) */ tam &= _arazi.Planla(x, z, yh); if (_siper != null) tam &= _siper.Planla(x, z, yh, gorus, gizli);
             _fTam = tam; _fGizli = gizli; _fP = p; _fY = y; _fHava = hava; _fGorus = gorus; _fQ = q; _faz = 1; Shader.SetGlobalFloat(AzNo, QualitySettings.lodBias < .8f ? 1f : 0f); Shader.SetGlobalFloat(HavaNo, (float)Yum(130, 420, hava)); var h = _d.Isik.Hesap; Shader.SetGlobalVector(GokNo, Renk(h.Ust, h.HemiG * .34, h.Gun, 0)); Shader.SetGlobalVector(GunNo, Renk(h.Ust, h.HemiG * .42, h.Gun, h.GunG * .16)); Shader.SetGlobalVector(SekNo, Renk(h.Ust, h.HemiG * .10, h.Gun, h.GunG * .085));
         }
         void PlanlaSonra()

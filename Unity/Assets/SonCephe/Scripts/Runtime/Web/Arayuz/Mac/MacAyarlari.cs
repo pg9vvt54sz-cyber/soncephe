@@ -16,7 +16,7 @@ namespace SonCephe.Web.Arayuz
     /// </summary>
     public static class MacAyarlari
     {
-        static readonly Dictionary<string, object> bas = new Dictionary<string, object> { { "duvarE", true }, { "kurAtes", "dokun" }, { "pomAtes", "dokun" }, { "nisIsr", "nokta" }, { "otoKapi", true }, { "autoPick", true }, { "autoHelmet", true }, { "hideHelmet", false }, { "rotMap", true }, { "sesKal", "yuksek" }, { "vol", .8f }, { "efVol", 1f }, { "sfxVol", 1f }, { "aracVol", .9f }, { "adimVol", .9f }, { "ambVol", .8f }, { "uiVol", .7f }, { "muzikVol", .5f }, { "sesDuzey", 1f }, { "mikDuzey", 1f }, { "aVol", true }, { "aEf", true }, { "aSilah", true }, { "aArac", true }, { "aAdim", true }, { "aCevre", true }, { "aUi", true }, { "aMz", true }, { "aKs", true } };
+        static readonly Dictionary<string, object> bas = new Dictionary<string, object> { { "duvarE", true }, { "kurAtes", "dokun" }, { "pomAtes", "dokun" }, { "nisIsr", "nokta" }, { "otoKapi", true }, { "autoPick", true }, { "autoHelmet", true }, { "hideHelmet", false }, { "rotMap", false }, { "sesKal", "yuksek" }, { "vol", .8f }, { "efVol", 1f }, { "sfxVol", 1f }, { "aracVol", .9f }, { "adimVol", .9f }, { "ambVol", .8f }, { "uiVol", .7f }, { "muzikVol", .5f }, { "sesDuzey", 1f }, { "mikDuzey", 1f }, { "aVol", true }, { "aEf", true }, { "aSilah", true }, { "aArac", true }, { "aAdim", true }, { "aCevre", true }, { "aUi", true }, { "aMz", true }, { "aKs", true } };
         static readonly Dictionary<string, object> v = new Dictionary<string, object>(); static IArayuzCihaz c;
         /// <summary>Değişen ayarın adı.</summary>
         public static event Action<string> Degisti; public static IGrafikAyari Grafik;

@@ -68,7 +68,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Koltuk değişince görünen yazı (arac.js koltukOl).</summary>
         public static string KoltukYazisi(AracDurum v, int s) => s == 1 && v.bil.makineli ? "Taramalının başındasın" : s == 1 && (v.TopVar || v.bil.hava == 1) ? "Topçu koltuğu" : s > 0 ? "Yolcu koltuğu " + s : v.Hava ? "Pilot koltuğu" : "Şoför koltuğu";
         /// <summary>Sunucunun binmeyi reddetme nedeni (arac.js sonuc).</summary>
-        public static string RetYazisi(string neden) => neden == "yakit" ? "Benzin yok" : neden == "kale" ? "Önce karargâhı ele geçirin · yalnız tutan takım ve ortakları biner" : neden == "dolu" ? "Boş koltuk yok" : "Bu araç dolu ya da uzakta";
+        public static string RetYazisi(string neden) => neden == "yakit" ? "Benzin yok" : neden == "kale" ? "Önce kaleyi ele geçirin · yalnız tutan takım ve ortakları biner" : neden == "dolu" ? "Boş koltuk yok" : "Bu araç dolu ya da uzakta";
     }
 
     /// <summary>

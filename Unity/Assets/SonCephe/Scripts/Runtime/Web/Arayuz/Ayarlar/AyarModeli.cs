@@ -11,7 +11,7 @@ namespace SonCephe.Web.Arayuz
     {
         static readonly Dictionary<string, object> bas = new Dictionary<string, object>
         {
-            { "aimAssist", true }, { "duvarE", true }, { "leanAds", true }, { "dikiz", true }, { "egKam", true }, { "nisKam", true }, { "gozB", true }, { "tirman", true }, { "otoKapi", true }, { "autoPick", true }, { "autoHelmet", true }, { "hideHelmet", false }, { "rotMap", true }, { "vibrate", true }, { "bellek", false },
+            { "aimAssist", true }, { "duvarE", true }, { "leanAds", true }, { "dikiz", true }, { "egKam", true }, { "nisKam", true }, { "gozB", true }, { "tirman", true }, { "otoKapi", true }, { "autoPick", true }, { "autoHelmet", true }, { "hideHelmet", false }, { "rotMap", false }, { "vibrate", true }, { "bellek", false },
             { "kurAtes", "dokun" }, { "pomAtes", "dokun" }, { "nisIsr", "nokta" }, { "aimMode", "dokun" }, { "gyroMode", "kapali" }, { "stil", "renkli" }, { "sesKal", "yuksek" }, { "gtab", "savas" }, { "startCam", "tpp" }, { "tppUz", 1.0 }, { "vertMul", 1.0 }, { "gfxS", -1.0 }, { "gfxL", -1.0 }, { "fpsS", 60.0 }, { "fpsL", 60.0 }, { "fpsSO", false }, { "fpsLO", false }, { "fpsElle", false },
             { "vol", .8 }, { "efVol", 1.0 }, { "sfxVol", 1.0 }, { "aracVol", .9 }, { "adimVol", .9 }, { "ambVol", .8 }, { "uiVol", .7 }, { "muzikVol", .5 }, { "sesDuzey", 1.0 }, { "mikDuzey", 1.0 }, { "aVol", true }, { "aEf", true }, { "aSilah", true }, { "aArac", true }, { "aAdim", true }, { "aCevre", true }, { "aUi", true }, { "aMz", true }, { "aKs", true }
         };

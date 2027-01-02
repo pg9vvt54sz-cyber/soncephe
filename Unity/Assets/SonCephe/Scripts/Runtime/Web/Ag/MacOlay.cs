@@ -82,7 +82,8 @@ namespace SonCephe.Web.Ag
     // ---- Çanakkale: yeniden doğma
     public struct CanSayisi { public int Kalan; public bool Kapandi; }
     public struct DogmaOlayi { public int Kisi; public Vector3 Konum; public bool Yerde; }
-    public struct RevirdenCikis { public int KalanCan; public Vector3 Konum; public float Yon; }
+    public struct RevirdenCikis { public int KalanCan; public Vector3 Konum; public float Yon; /// <summary>Elinde doğduğu silah ("UMP", "Uzi"; yoksa boş), şarjörü ve yedeği.</summary>
+        public string Silah; public int Sarjor, Yedek; }
 
     // ---- Çanakkale: karargâh
     public struct KaleAlinma { public int Takim; public float Oran; public bool Cekisme; }

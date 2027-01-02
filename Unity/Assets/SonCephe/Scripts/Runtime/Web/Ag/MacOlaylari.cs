@@ -440,7 +440,7 @@ namespace SonCephe.Web.Ag
                 case "rv": RevireYatti?.Invoke(RevirKaydi.Coz(m)); return;
                 case "rvc": RevirIptal?.Invoke(i); return;
                 case "dog55": { var o = new DogmaOlayi { Kisi = i, Konum = MacCevir.Yer(m), Yerde = m["yd"].Evet }; Dirildi(i, o.Konum); YenidenDogdu?.Invoke(o); return; }
-                case "kalk55": RevirdenKalktim?.Invoke(new RevirdenCikis { KalanCan = m["n"].Tam(), Konum = MacCevir.Yer(m), Yon = MacCevir.Bakis(m["a"].Sayi()) }); return;
+                case "kalk55": RevirdenKalktim?.Invoke(new RevirdenCikis { KalanCan = m["n"].Tam(), Konum = MacCevir.Yer(m), Yon = MacCevir.Bakis(m["a"].Sayi()), Silah = m["sl"].Metin(), Sarjor = m["mr"].Tam(), Yedek = m["yd"].Tam() }); return;
                 case "uc55": KisiselUcagaBindim?.Invoke(m["n"].Tam(), KisiselUcak.Coz(m)); return;
                 case "kale": Kale = KaleBilgisi.Coz(m); KaleDegisti?.Invoke(Kale); return;
                 case "kaleH": KaleAlinmasi?.Invoke(new KaleAlinma { Takim = m["tk"].Tam(-1), Oran = m["p"].F(), Cekisme = m["c"].Evet }); return;

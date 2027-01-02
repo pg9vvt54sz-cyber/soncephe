@@ -32,7 +32,7 @@ namespace SonCephe.Web.Arayuz
         {
             if (_yaziyor) return; _yaziyor = true; try
             {
-                var A = _o.Ayar; KurmaliDokun(A); foreach (var p in MacAyarlari.Sozluk()) { if (!A.Var(p.Key)) continue; if (p.Value is bool b) MacAyarlari.Yaz(p.Key, A.Acik(p.Key, b)); else if (p.Value is float f) MacAyarlari.Yaz(p.Key, (float)A.Sayi(p.Key, f)); else { string s = A.Metin(p.Key); if (s.Length > 0) MacAyarlari.Yaz(p.Key, s); } }
+                var A = _o.Ayar; KurmaliDokun(A); HaritaKuzey(A); foreach (var p in MacAyarlari.Sozluk()) { if (!A.Var(p.Key)) continue; if (p.Value is bool b) MacAyarlari.Yaz(p.Key, A.Acik(p.Key, b)); else if (p.Value is float f) MacAyarlari.Yaz(p.Key, (float)A.Sayi(p.Key, f)); else { string s = A.Metin(p.Key); if (s.Length > 0) MacAyarlari.Yaz(p.Key, s); } }
                 // kontrol kaydı yalnız ayar gerçekten yazılınca değişir; sürgü çekilirken her karede kaydedilmez
                 if (A.Zaman > 0 && A.Zaman != _ts) { _ts = A.Zaman; KontrolAyarlari.HesaptanAl(Math.Max(A.Zaman, KontrolAyarlari.Ayar.ts + 1), JsonYaz.Yaz(A.Ham)); }
                 int st = Array.IndexOf(AyarModeli.Stiller, _m.Secim("stil")); if (st >= 0 && st != RenkYonetici.StilNo) RenkYonetici.StilNo = st; Kalite(); ArayuzCizici.TitresimAcik = _m.Acik("vibrate"); GrafikYaz();
@@ -44,6 +44,11 @@ namespace SonCephe.Web.Arayuz
         {
             const string K = "sc.kurAtes.dokun"; if (PlayerPrefs.GetInt(K, 0) == 1) return; if (A.Zaman > 0) { PlayerPrefs.SetInt(K, 1); PlayerPrefs.Save(); }
             if (A.Metin("kurAtes") == "birak") A.Yaz("kurAtes", "dokun"); if (MacAyarlari.Secim("kurAtes") == "birak") MacAyarlari.Yaz("kurAtes", "dokun");
+        }
+        /// <summary>Bir kez (158, web rotMap158): mini haritada kuzey hep yukarıda durur, ok oyuncunun baktığı yöne döner. Yalnız bellekte değişir: kayıt zamanı ilerlemez, hesaptaki daha yeni ayarın üstüne yazılmaz. Sonradan açan oyuncunun seçimi işaretle birlikte saklanır.</summary>
+        static void HaritaKuzey(AyarKaydi A)
+        {
+            const string K = "rotMap158"; if (A.Acik(K)) return; A.Ham[K] = 1.0; if (A.Var("rotMap")) A.Ham["rotMap"] = false; MacAyarlari.Yaz("rotMap", false);
         }
         static void Kalite() { string k = MacAyarlari.Secim("sesKal"); SesHavuzu.Kalite = k == "dusuk" ? 0 : k == "asiri" ? 2 : 1; }
 

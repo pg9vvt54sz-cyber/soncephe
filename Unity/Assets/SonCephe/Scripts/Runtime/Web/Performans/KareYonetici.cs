@@ -23,6 +23,8 @@ namespace SonCephe.Web.Performans
         public static bool LobiDuran;
         /// <summary>Yükleme ekranı açık: iş kuyruğuna karede 14 ms verilir.</summary>
         public static bool Yukleniyor;
+        /// <summary>Oyuncunun dibindeki hendek ya da arazi henüz çizilmedi (ışınlanma, iniş, hızlı araç): o tamamlanana dek iş kuyruğuna karede en az 8 ms (bilgisayarda 10) verilir.</summary>
+        public static bool Acil;
         /// <summary>Sesin ve ayrıntı kararlarının alındığı kamera; boşsa Camera.main.</summary>
         public static Camera Kamera;
 
@@ -36,7 +38,7 @@ namespace SonCephe.Web.Performans
         static KareKuyrugu Kuyruk { get { if (s_Kuyruk == null) s_Kuyruk = new KareKuyrugu(() => s_Saat.Elapsed.TotalMilliseconds, Debug.LogException); return s_Kuyruk; } }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { s_Ben = null; s_Savas = s_Kapaniyor = false; s_Kuyruk = null; s_SonDokunus = 0f; LobiOrtulu = LobiDuran = Yukleniyor = false; Kamera = null; }
+        static void Sifirla() { s_Ben = null; s_Savas = s_Kapaniyor = false; s_Kuyruk = null; s_SonDokunus = 0f; LobiOrtulu = LobiDuran = Yukleniyor = Acil = false; Kamera = null; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         internal static void Uyandir()
@@ -86,7 +88,7 @@ namespace SonCephe.Web.Performans
             if (Kuyruk.Bekleyen == 0) return;
             var m = MobilePerformanceManager.Instance;
             float kare = 1000f / Mathf.Max(30, Application.targetFrameRate), is_ = m != null ? Mathf.Max(m.Monitor.CpuMs, m.Monitor.GpuMs) : 0f;
-            Butce(kare, is_, Yukleniyor, out double ms, out bool bos);
+            Butce(kare, is_, Yukleniyor, out double ms, out bool bos); if (Acil) ms = Math.Max(ms, PerfState.Mobile ? 8 : 10);
             Kuyruk.Calistir(ms, bos);
         }
 

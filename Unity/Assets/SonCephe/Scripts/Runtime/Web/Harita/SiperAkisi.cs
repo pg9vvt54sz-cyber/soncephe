@@ -12,7 +12,8 @@ namespace SonCephe.Web.Harita
     /// </summary>
     internal sealed class SiperAkisi
     {
-        internal const int Y = 2000, Bn = 16; /* haritanın yarısı (m) ve 256 m'lik bölge sayısı (canakkale.json W) */ const float R0 = 1.5f, R1 = 24f, R2 = 140f;
+        internal const int Y = 2000, Bn = 16; /* haritanın yarısı (m) ve 256 m'lik bölge sayısı (canakkale.json W) */ const float R0 = 1.5f, R1 = 24f, R2 = 140f; /// <summary>Bu uzaklıkta eksik olan hendek ve kesilmiş arazi bütün işlerin önüne geçer.</summary>
+        internal const float AcilUz = 70f;
 
         internal sealed class Kare : AkisIsi
         {
@@ -99,7 +100,7 @@ namespace SonCephe.Web.Harita
         internal SiperBolgesi Bolge(double x, double z) { int i = (int)Math.Floor((x + Y) / 256), j = (int)Math.Floor((z + Y) / 256); if (i < 0 || j < 0 || i >= Bn || j >= Bn) return null; var b = _b[j * Bn + i]; b.Son = _sira; b.Ac(); return b; }
         float Uz(double boy, int i, int j) { double x0 = i * boy - Y, z0 = j * boy - Y, dx = Math.Max(Math.Max(x0 - _x, 0), _x - x0 - boy), dz = Math.Max(Math.Max(z0 - _z, 0), _z - z0 - boy); return (float)Math.Sqrt(dx * dx + dz * dz); }
         Kare Al(int tur, int i, int j) { int k = tur << 28 | i << 14 | j; if (!_d.TryGetValue(k, out var n)) _d[k] = n = new Kare { S = this, Tur = tur, I = i, J = j }; n.Son = _sira; return n; }
-        bool Iste(Kare n, float u) { if (n.Durum == AkisIsi.Hazir) return true; if (n.B == null) { double b = n.Boy; n.B = Bolge(n.I * b - Y + .5, n.J * b - Y + .5); } if (n.B == null) return true; n.B.Son = _sira; if (n.B.Paket != null) _k.Iste(n, u * .3f + (n.Tur == 0 ? 0 : n.Tur == 1 ? 3 : 14)); else n.B.Ac(); return false; }
+        bool Iste(Kare n, float u) { if (n.Durum == AkisIsi.Hazir) return true; if (n.B == null) { double b = n.Boy; n.B = Bolge(n.I * b - Y + .5, n.J * b - Y + .5); } if (n.B == null) return true; n.B.Son = _sira; if (n.B.Paket != null) _k.Iste(n, n.Tur == 2 && Uz(128, n.I, n.J) < AcilUz ? u * .05f - 5 : u * .3f + (n.Tur == 0 ? 0 : n.Tur == 1 ? 3 : 14)); /* 128 m'lik kare yoksa hendek kaba arazinin altında kalır: 70 m içinde en öne alınır. İnce kareler ancak o hazırken istenir, acil değildir (siperciz52.js acik) */ else n.B.Ac(); return false; }
 
         /// <summary>Kamera (web), havadan yükseklik, görüş. gizli: tünelin içinde, dışarısı görünmüyor. true: yakındaki her şey hazır.</summary>
         internal bool Planla(double x, double z, float hava, float gorus, bool gizli)

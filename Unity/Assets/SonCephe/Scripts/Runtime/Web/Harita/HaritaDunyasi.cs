@@ -135,7 +135,8 @@ namespace SonCephe.Web.Harita
             else v.Normal = YerNormali(v.Nokta);
             return true;
         }
-        string Ad(int m) => m < Carpisma.MalzemeAdlari.Length ? Carpisma.MalzemeAdlari[m] : "beton";
+        // çatı kiremidi: mermi izi, sekme ve adım sesi betonunkidir
+        string Ad(int m) { if (m >= Carpisma.MalzemeAdlari.Length) return "beton"; string a = Carpisma.MalzemeAdlari[m]; return a == "kiremit" ? "beton" : a; }
         static Vector3 KutuNormal(Vector3 u, double x0, double x1, double z0, double z1, double y0, double h)
         {
             double x = -u.x, en = 1e9; var n = Vector3.up; void B(double f, Vector3 q) { f = Math.Abs(f); if (f < en) { en = f; n = q; } }

@@ -14,7 +14,7 @@ namespace SonCephe.Web.Harita
         const int Taban = 512;
         sealed class Parca : AkisIsi
         {
-            internal AraziAkisi S; internal int D, I, J; internal Parca[] Alt; internal Mesh Ag; internal MeshRenderer R; internal GameObject G; internal bool Gorunur; internal SiperBolgesi B; internal int Kesik = -1;
+            internal AraziAkisi S; internal int D, I, J; internal Parca[] Alt; internal Parca Ust; internal Mesh Ag; internal MeshRenderer R; internal GameObject G; internal bool Gorunur; internal SiperBolgesi B; internal int Kesik = -1;
             internal double X0 => I * (double)(Taban >> D) - S._w / 2; internal double Z0 => J * (double)(Taban >> D) - S._w / 2;
             internal override void Hesapla() { T.Arazi.Kur(X0, Z0, (Taban >> D) / (double)AraziOrucu.N, B != null ? B.Paket : null, Kesik); }
             internal override bool Yukle()
@@ -34,7 +34,7 @@ namespace SonCephe.Web.Harita
             _k = k; _kok = kok; _yakin = yakin; _uzakM = uzak; _w = a.W; _n = Mathf.CeilToInt((float)(_w / Taban)); _esik = esik; _enIyi = esik.Length; _bolge = bolge; _kokler = new Parca[_n * _n];
             for (int j = 0; j < _n; j++) for (int i = 0; i < _n; i++) _kokler[j * _n + i] = Yap(0, i, j);
         }
-        Parca Yap(int d, int i, int j) { var p = new Parca { S = this, D = d, I = i, J = j }; _hepsi.Add(p); return p; }
+        Parca Yap(int d, int i, int j, Parca ust = null) { var p = new Parca { S = this, D = d, I = i, J = j, Ust = ust }; _hepsi.Add(p); return p; }
 
         /// <summary>Web koordinatında kamera. true: istenen her parça hazır.</summary>
         internal bool Planla(double x, double z, float hava)
@@ -55,7 +55,12 @@ namespace SonCephe.Web.Harita
         bool Hazirla(Parca p)
         {
             p.Son = _sira; if (p.Durum == AkisIsi.Hazir) return true; if (p.Durum == AkisIsi.Bos && _bolge != null && p.D >= 2 && p.B == null) { p.B = _bolge(p.X0 + 1, p.Z0 + 1); if (p.B != null) { if (!p.B.HazirMi) { p.B = null; _eksik++; return false; } p.Kesik = p.B.KesikBul(p.D == 3 ? 2 : 4, p.X0, p.Z0); } }
-            _k.Iste(p, Uz(p) * .3f + (3 - p.D) * 2); _eksik++; return false;
+            _k.Iste(p, AcilMi(p) ? p.D == 1 ? Uz(p) * .01f - 9 : Uz(p) * .02f - 7 : Uz(p) * .3f + (3 - p.D) * 2); _eksik++; return false;
+        }
+        /// <summary>Çanakkale: hendek yalnız 128 m ve daha ince parçada kesiktir. Dört kardeş birden hazır olmadan kaba parça kalkmadığı için, üstü oyuncunun 70 m yakınında olan 256 ve 128 m'lik parçalar öne alınır; yerinde ince parçalar duruyorsa acil değildir.</summary>
+        bool AcilMi(Parca p)
+        {
+            if (_bolge == null || p.D < 1 || p.D > 2 || p.Ust == null || Uz(p.Ust) >= SiperAkisi.AcilUz) return false; if (p.Alt == null) return true; foreach (var c in p.Alt) if (c == null || c.Durum != AkisIsi.Hazir) return true; return false;
         }
         bool Sec(Parca p, bool ciz)
         {
@@ -63,7 +68,7 @@ namespace SonCephe.Web.Harita
             if (p.D < _enIyi && u < _esik[p.D])
             {
                 if (p.Alt == null) p.Alt = new Parca[4]; bool tam = true;
-                for (int q = 0; q < 4; q++) { if (p.Alt[q] == null) p.Alt[q] = Yap(p.D + 1, p.I * 2 + (q & 1), p.J * 2 + (q >> 1)); if (!DalHazir(p.Alt[q])) tam = false; }
+                for (int q = 0; q < 4; q++) { if (p.Alt[q] == null) p.Alt[q] = Yap(p.D + 1, p.I * 2 + (q & 1), p.J * 2 + (q >> 1), p); if (!DalHazir(p.Alt[q])) tam = false; }
                 if (tam) { p.Son = _sira; bool h = true; for (int q = 0; q < 4; q++) h &= Sec(p.Alt[q], ciz); return h; }
                 Hazirla(p); if (p.Durum == AkisIsi.Hazir) { p.Gorunur = true; return true; }
                 return false;

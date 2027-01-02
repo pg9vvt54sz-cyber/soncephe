@@ -166,6 +166,14 @@ static class MacArayuzTesti
     static void Bolum_kale()
     {
         var o = Mac_("canakkale", "takim"); o.D.haritaNoktalari.Add(new HaritaNoktasi { tur = "kale", konum = new Vector3(-60, 0, 300) }); o.Ileti("{\"k\":\"kale\",\"d\":0,\"ac\":125,\"sh\":-1,\"n\":0,\"s\":8,\"ol\":\"k60\"}"); o.Kare(8, .06f); o.Cek("m_kale0"); D("kalkan sayacı", o.Var("KALKAN"), o.Yazi().Replace('\n', '|')); o.Ileti("{\"k\":\"kale\",\"d\":2,\"sh\":1,\"ad\":\"Rakip\",\"ko\":5,\"n\":4,\"s\":8,\"ol\":\"aldi\"}"); o.Kare(8, .06f); o.Kare(20, .3f); o.Cek("m_kale1"); D("ortak ol düğmesi", o.Var("ORTAK OL"), o.Yazi().Replace('\n', '|')); o.H.Revirde = true; o.Kare(3); o.Cek("m_revir"); D("yeniden doğma paneli", o.Var("YENİDEN DOĞUYORSUN"));
+        o.Ileti("{\"k\":\"kalk55\",\"n\":0,\"sl\":\"Uzi\",\"mr\":30,\"yd\":30,\"x\":5,\"y\":2,\"z\":60,\"a\":1}"); o.Kare(3); D("son can iletisi silahın adını söyler", !o.H.Revirde && o.Var("Son canın! ") && o.Var(" elinde"), o.Yazi().Replace('\n', '|'));
+        o.Ileti("{\"k\":\"kalk55\",\"n\":0,\"x\":5,\"y\":2,\"z\":60,\"a\":1}"); o.Kare(3); D("silah gelmezse eski ileti", o.Var("Silahını yakından topla"), o.Yazi().Replace('\n', '|'));
+        o = Mac_("canakkale", "takim"); o.D.haritaNoktalari.Add(new HaritaNoktasi { tur = "kale", konum = new Vector3(-185, 0, 90) }); o.Ileti("{\"k\":\"kale\",\"d\":1,\"sh\":-1,\"n\":0,\"s\":8}"); o.Kare(8, .06f); D("kalkansız kale baştan boş", o.Var("KALE BOŞ") && !o.Var("KALKAN"), o.Yazi().Replace('\n', '|'));
+    }
+    // mini harita: kuzey yukarıda durur, ok oyuncunun baktığı yöne döner (sola dönünce sola)
+    static void Bolum_ok()
+    {
+        var o = Mac_("canakkale", "takim"); D("mini harita kendiliğinden dönmez", !o.H.Yerel.HaritaDoner); foreach (int y in new[] { 180, 90, 0, 270 }) { o.D.yon = y; o.Kare(4); o.Cek("m_ok" + y); }
     }
     static void Bolum_yukleme() { var o = new Oyun("canakkale"); var e = o.Y.Ac(new YuklemeEkrani()); e.Ilerle("Çanakkale yükleniyor…", .42f); o.Y.Guncelle(.03); D("yüklemede yazı yok, çubuk dolar", !o.Var("yükleniyor") && !o.Var("%")); o.dok.Kaydet(cikti + "/m_yukleme.json"); e.lobi = e.yeniden = () => { }; e.Hata("Bağlantı kurulamadı"); o.Y.Guncelle(.03); D("hata düğmeleri", o.Var("TEKRAR DENE")); }
 

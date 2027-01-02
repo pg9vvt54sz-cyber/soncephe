@@ -66,9 +66,10 @@ namespace SonCephe.Web.Savas
             if (mac != null) { EkleKisiler(); var d = mac.Baslangic != null ? mac.Baslangic.Donus : null; if (d != null) Don(d); } GiyimYaz(); CantaDegisti();
         }
         /// <summary>Uçaktan silahsız atlanır: can malzemesi ve bıçak kalır, bomba yoktur. Çanakkale'de birer bomba da verilir (sunucu/mac.js başlangıç).</summary>
-        public void Silahsiz()
+        public void Silahsiz() => Donat(null);
+        void Donat(string silah)
         {
-            var e = new Dictionary<string, int>(); foreach (var kv in EsyaVeri.Baslangic) e[kv.Key] = kv.Key == "nade" ? cnk ? 2 : 0 : kv.Key == "sis" ? cnk ? 1 : 0 : cnk && kv.Key == "med" ? 1 : kv.Value; oyuncuSavas.Basla(e, EsyaVeri.Kapasite("")); GiyimYaz();
+            var e = new Dictionary<string, int>(); foreach (var kv in EsyaVeri.Baslangic) e[kv.Key] = kv.Key == "nade" ? cnk ? 2 : 0 : kv.Key == "sis" ? cnk ? 1 : 0 : cnk && kv.Key == "med" ? 1 : kv.Value; if (silah != null) oyuncuSavas.Basla(e, EsyaVeri.Kapasite(""), silah); else oyuncuSavas.Basla(e, EsyaVeri.Kapasite("")); GiyimYaz();
         }
         // hat kopup aynı maça dönülünce (web/mac.js geriDon): kaçırılan eşya, sandık ve ölümler işlenir, çanta sunucudaki kayıttan gelir
         void GeriDonuldu(Ag.MacBaslangic b) { if (b.Donus == null) return; EkleKisiler(); Don(b.Donus); GiyimYaz(); CantaDegisti(); }
@@ -186,7 +187,11 @@ namespace SonCephe.Web.Savas
         {
             var l = yer.Bul(o.Id); if (l != null) { oyuncuSavas.Verildi(l, o.Adet, true); if (l.Silah) { ArenaDoldur(l.tur.Substring(2)); CantaDegisti(); } }
         }
-        void RevirdenKalktim(Ag.RevirdenCikis o) { oyuncuSavas.Dirilt(); Silahsiz(); oyuncu.Isinlan(o.Konum, o.Yon); }
+        /// <summary>Yeniden doğdum: sunucu silah verdiyse o silah şarjörü ve yedeğiyle elimdedir (web/can55.js kalk55), vermediyse silahsız başlarım.</summary>
+        void RevirdenKalktim(Ag.RevirdenCikis o)
+        {
+            string g = !string.IsNullOrEmpty(o.Silah) && SilahVeri.Bul(o.Silah) != null ? o.Silah : null; oyuncuSavas.Dirilt(); Donat(g); var m = g != null ? oyuncuSavas.canta.MermiAl(g) : null; if (m != null) { m.sarjor = o.Sarjor; m.Yedek = o.Yedek; CantaDegisti(); } oyuncu.Isinlan(o.Konum, o.Yon);
+        }
 
         // ------------------------------------------------------------------ oyuncudan gelenler
         void Dustu(float n) => oyuncuSavas.HasarAl(n, "dusme"); void IsBirak() => oyuncuSavas.IsBirak();

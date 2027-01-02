@@ -12,20 +12,20 @@ using UnityEngine.Rendering;
 namespace SonCephe.Web.Oyun
 {
     /// <summary>
-    /// Çanakkale karargâhının kalkanı (web/kale56ui.js): kubbenin görüntüsü, kalkışı ve engeli. Durum sunucudan gelir; yazılar ve düğmeler HUD'dadır (KaleEkrani).
+    /// Çanakkale'de ele geçirilen kalenin yeri ve kalkanı (web/kale56ui.js). Kalkansız kalede (KALE15, sunucu d=1 ile başlar) yalnız yer bilgisi kullanılır; kubbenin görüntüsü, kalkışı ve engeli sunucu kilitli derse çalışır. Durum sunucudan gelir; yazılar ve düğmeler HUD'dadır (KaleEkrani).
     /// </summary>
     public sealed class KaleKalkani
     {
-        const string Adres = "Malzeme/Kalkan"; const float KalkSn = 2.6f; public readonly KalkanHesabi hesap; readonly HaritaDunyasi H; readonly Mac M; readonly OyunDurumu D; readonly Vector3 _o; Material _m; Mesh _ag; float _kalk; double _acT; bool _bitti; static readonly int Uz = Shader.PropertyToID("_Uz"), K = Shader.PropertyToID("_K"), Uy = Shader.PropertyToID("_Uy");
-        /// <summary>Haritada karargâh yoksa null.</summary>
+        const string Adres = "Malzeme/Kalkan"; const float KalkSn = 2.6f; public readonly KalkanHesabi hesap; readonly HaritaDunyasi H; readonly Mac M; readonly OyunDurumu D; readonly Vector3 _o; Material _m; Mesh _ag; float _kalk; double _acT; bool _bitti, _istendi; static readonly int Uz = Shader.PropertyToID("_Uz"), K = Shader.PropertyToID("_K"), Uy = Shader.PropertyToID("_Uy");
+        /// <summary>Haritada kale yoksa (KALE15, eski adıyla kale) null.</summary>
         public static KaleKalkani Kur(HaritaDunyasi h, Mac m, OyunDurumu d)
         {
-            var o = m != null ? SCJson.Get(h.Veri.Bilgi, "kale") : null; if (o == null) return null; var k = SCJson.O(o); double r = HaritaPaketi.Sayi(SCJson.Get(k, "r")); return new KaleKalkani(h, m, d, new KalkanHesabi(HaritaPaketi.Sayi(k["x"]), HaritaPaketi.Sayi(k["y"]), HaritaPaketi.Sayi(k["z"]), r > 0 ? r : 62));
+            var o = m != null ? SCJson.Get(h.Veri.Bilgi, "KALE15") : null; if (o == null && m != null) o = SCJson.Get(h.Veri.Bilgi, "kale"); if (o == null) return null; var k = SCJson.O(o); double r = HaritaPaketi.Sayi(SCJson.Get(k, "r")); return new KaleKalkani(h, m, d, new KalkanHesabi(HaritaPaketi.Sayi(k["x"]), HaritaPaketi.Sayi(k["y"]), HaritaPaketi.Sayi(k["z"]), r > 0 ? r : 62));
         }
         KaleKalkani(HaritaDunyasi h, Mac m, OyunDurumu d, KalkanHesabi k)
         {
-            H = h; M = m; D = d; hesap = k; _o = new Vector3(-(float)k.X, (float)k.Y, (float)k.Z); D.haritaNoktalari.Add(new HaritaNoktasi { tur = "kale", konum = _o }); // KaleEkrani yeri buradan öğrenir
-            M.KaleDegisti += Degisti; if (M.Kale != null) Degisti(M.Kale); SavasDunyasi.BombaSek = Sek; _ = Yukle();
+            H = h; M = m; D = d; hesap = k; _o = new Vector3(-(float)k.X, (float)k.Y, (float)k.Z); D.haritaNoktalari.Add(new HaritaNoktasi { tur = "kale", konum = _o, sonuk = true }); // KaleEkrani yeri buradan öğrenir
+            M.KaleDegisti += Degisti; if (M.Kale != null) Degisti(M.Kale); SavasDunyasi.BombaSek = Sek;
         }
         async Task Yukle()
         {
@@ -33,7 +33,7 @@ namespace SonCephe.Web.Oyun
         }
         void Degisti(KaleBilgisi b)
         {
-            bool once = hesap.Kapali; hesap.Kapali = b.Durum == KaleDurumu.Kilitli; _acT = Time.unscaledTimeAsDouble + b.AcilisSn; if (b.Olay == "acildi" && once) { _kalk = 1f; SesCalar.Cal("fuze_islik", _o, .9f, .55f, 900f, 60f); }
+            bool once = hesap.Kapali; hesap.Kapali = b.Durum == KaleDurumu.Kilitli; _acT = Time.unscaledTimeAsDouble + b.AcilisSn; if (hesap.Kapali && !_istendi) { _istendi = true; _ = Yukle(); } if (b.Olay == "acildi" && once) { _kalk = 1f; SesCalar.Cal("fuze_islik", _o, .9f, .55f, 900f, 60f); }
         }
         public void Kare(float dt)
         {
