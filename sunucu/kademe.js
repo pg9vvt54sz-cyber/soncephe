@@ -23,6 +23,10 @@ const AYAR = [[10, .60, .20, 30, 4], [16, .56, .30, 28, 6], [30, .50, .50, 24, 1
 function puan(s, kp) { if (s.arena) return 0; const k = kademe(kp), g = grup(k), A = AYAR[Math.min(8, g)], B = AYAR[Math.min(8, g + 1)], u = g < 8 ? (k % 5) / 5 : 0, a = i => A[i] + (B[i] - A[i]) * u, f = basari(s) - a(0);
   const d = f >= 0 ? Math.min(a(3), f * a(1)) : -Math.min(a(4), -f * a(2)); return Math.max(-Math.round(kp), Math.round(d)); }
 
+// (158, kullanıcı isteği) Çok etkisiz hale getirenin en az kazancı: rütbe grubu → 5, 10 ve 15 kişide verilen puan (botlar sayılır, arada doğrusal artar). Bot ve az kişi kesintisi bunun altına indirmez; kısa maç, art arda terk, günlük sınır ve terk cezası yine uygulanır (rank.js › mac).
+const KILL_TABAN = [[18, 30, 34], [18, 30, 34], [16, 30, 33], [14, 28, 32], [12, 24, 29], [10, 20, 26], [7, 14, 18], [5, 10, 14], [0, 5, 8], [0, 5, 8]];
+function killTaban(kill, kp) { const T = KILL_TABAN[grup(kademe(kp))], k = Math.floor(+kill || 0); if (k < 5 || k < 10 && !T[0]) return 0; if (k >= 15) return T[2]; const i = k < 10 ? 0 : 1; return Math.round(T[i] + (T[i + 1] - T[i]) * (k - 5 - i * 5) / 5); }
+
 // ---------------------------------------------------------------- görünüm kilitleri
 // Kural: {} = herkese açık; sn = yalnız Mağaza sandığından çıkar (sans.js), nadirliği: 1 Sıradan, 2 Nadir, 3 Destansı, 4 Efsane, 5 Kızıl Efsane. Seviye ya da rütbe şartı yoktur. Özel hesapta hepsi açıktır.
 const GUN = ['M416', 'AKM', 'M1911', 'M16', 'KSR29', 'R870', 'M60', 'VZ61', 'AUG', 'Groza', 'AWM', 'M249', 'Uzi', 'UMP', 'Kar98', 'M24'], dsYer = ad => { const i = GUN.indexOf(ad); return i < 0 ? -1 : i < 8 ? i : i + 5; }; // koddaki yer: ilk 8 silah 0-7, sonradan gelenler 13 ve sonrası
@@ -86,4 +90,4 @@ const efektli = id => EFEKTSIZ.has(id) ? '' : id;
 const efektKimlik = (ds, silah, tur, arac) => tur === 'arac' ? (arac ? 'a.' + arac : '') : tur === 'mermi' ? efektli(kodId(ds, dsYer(silah))) : tur === 'bicak' ? kodId(ds, 11) : tur === 'yumruk' ? efektli(kodId(ds, 12)) : tur === 'patlama' || tur === 'bomba' ? kodId(ds, BOMBA_YER) : '';
 // ölüm kutusunun tasarımı: öldüren aletin kutusu; yoksa ölenin elindeki silahın deseni, ölenin ve öldürenin sandık deseni; '' = desensiz sandık
 const kutuKimlik = (ef, ds, silah, kimDs) => ef || efektli(kodId(ds, dsYer(silah))) || kodId(ds, 8) || kodId(kimDs, 8);
-module.exports = { lobiHareket, RP_LOBI, AVATAR, ARKA, UNVAN, EMOJI, RP_JEST, OZEL_RP, OZEL_SN, ozelGecer, dsYer, efektKimlik, kutuKimlik, kodId, OZEL, YER, GRUP, ESIK, HAKIM, FATIH, ESKI_FATIH, KILIT, CER_AD, CER_GRUP, kademe, grup, rutbe, enGrup, goc, cerGecer, cerGor, cvGor, basari, puan, DESEN, KASA, CERCEVE, BICAK, ELDIVEN, ARAC, GIYSI, GUN, hak, hakEkle, temizle, kodTemiz, eqTemiz, ORTAK, ortakYeni, ortakGoc };
+module.exports = { lobiHareket, RP_LOBI, AVATAR, ARKA, UNVAN, EMOJI, RP_JEST, OZEL_RP, OZEL_SN, ozelGecer, dsYer, efektKimlik, kutuKimlik, kodId, OZEL, YER, GRUP, ESIK, HAKIM, FATIH, ESKI_FATIH, KILIT, CER_AD, CER_GRUP, kademe, grup, rutbe, enGrup, goc, cerGecer, cerGor, cvGor, basari, puan, killTaban, DESEN, KASA, CERCEVE, BICAK, ELDIVEN, ARAC, GIYSI, GUN, hak, hakEkle, temizle, kodTemiz, eqTemiz, ORTAK, ortakYeni, ortakGoc };

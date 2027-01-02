@@ -11,6 +11,7 @@
 - Mini haritada kuzey sabittir, ok oyuncunun döndüğü yöne döner. Haritada evler, surlar ve dere görünür. Yakındaki hendek önce yüklenir.
 - Kamera çadır, tünel, sığınak ve çatı katında içeride kalır. Karakter silahlı ve silahsız daha dik durur ve koşar.
 - Krater kenarındaki taşlardan ve molozdan mermi ve oyuncu geçmez.
+- Rütbe puanı (bütün haritalar): 10 ve üstü kişi vuran en az şu kadar kazanır: As Hâkimi ve Fatih +5, As Ustası +10, As +14, Taç +20, Elmas +24, Platin +28, Altın ve altı +30. 15 kişide biraz daha fazla.
 - Zemin uçaktan kareli görünmez; kaleler ve evler gökten uzaktan görünür.
 
 # SON CEPHE 157.0-1 – Çanakkale 1915 baştan kuruldu

@@ -58,6 +58,7 @@ class Rank {
     if (!s.puansiz) { d = KDM.puan(o, q.kp); const g = grup(kademe(q.kp));
       if (d > 0) { const kisi = say(s.g) + say(s.b), r = Math.min(1, say(s.dusman) / 8); // gerçek rakip azsa üst rütbelerde kazanç küçülür: botlarla As'a kadar çıkılabilir ama yavaşlar
         if (kisi && kisi < 30) { d *= kisi / 30; kis.push('az'); } if (g >= 4 && s.dusman != null && r < 1) { d *= g >= 6 ? .35 + .65 * r : .6 + .4 * r; kis.push('bot'); } }
+      const kt = KDM.killTaban(o.kills, q.kp); if (kt > d) { d = kt; for (const k of ['az', 'bot']) { const i = kis.indexOf(k); if (i >= 0) kis.splice(i, 1); } } // (158) çok etkisiz hale getiren rütbesine göre en az bu kadar kazanır
       if (d > 0) { if (s.won && s.surv < 180) { d = Math.min(d, 3); kis.push('kisa'); } else if (!s.won && s.surv < 60) { d = 0; kis.push('kisa'); } G.ard = s.surv < 300 ? G.ard + 1 : 0; if (G.ard >= 3) { d *= .25; kis.push('seri'); } }
       if (d > 0 && G.poz >= 400) { d *= G.poz >= 900 ? 0 : G.poz >= 600 ? .2 : .5; kis.push('gunluk'); }
       if (s.muaf) d = Math.max(d, 0); // bağlantısı maç başlamadan koptu ve dönmedi
