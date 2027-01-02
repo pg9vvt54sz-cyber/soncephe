@@ -14,7 +14,7 @@ namespace SonCephe.Web.Harita
 
         internal async void Ac()
         {
-            if (_aciliyor || HazirMi) return; _aciliyor = true; string a = $"Veri/harita_canakkale_b{Bi}{Bj}";
+            if (_aciliyor || HazirMi) return; _aciliyor = true; string a = $"Veri/harita_canakkale_b{Bi:x}{Bj:x}"; // onaltılık sıra (is_canakkale.mjs)
             try
             {
                 var t = await Icerik.Al<TextAsset>(a); if (t == null) { _yok = true; Debug.LogError("[SonCephe] siper bölgesi yok: " + a); return; } var b = t.bytes; Icerik.Birak<TextAsset>(a);

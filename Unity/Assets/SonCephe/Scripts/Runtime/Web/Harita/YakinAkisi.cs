@@ -6,10 +6,10 @@ using UnityEngine.Rendering;
 
 namespace SonCephe.Web.Harita
 {
-    /// <summary>Çanakkale'nin yakın ayrıntısı: kameranın çevresindeki çakıllar (harabeciz126.js), kumda bir dakikadan uzun kalan ayak izleri (ayakizi126.js), havadaki toz zerreleri ve sürüklenen toz bulutları (gok52.js). Hepsi havuzludur; duran veri yeniden yazılmaz.</summary>
+    /// <summary>Çanakkale'nin yakın ayrıntısı: kameranın çevresindeki çakıllar (harabeciz126.js), çamurda üç dakika kalan ayak izleri (ayakizi126.js), havadaki toz zerreleri ve sürüklenen toz bulutları (gok52.js). Hepsi havuzludur; duran veri yeniden yazılmaz.</summary>
     internal sealed class YakinAkisi
     {
-        const int IzN = 260, N0 = 84, N1 = 20; const float CakilR = 30, Omur = 75;
+        const int IzN = 420, N0 = 84, N1 = 20; const float CakilR = 30, Omur = 180;
         static readonly int Aq = Shader.PropertyToID("_IzEgim"), RenkNo = Shader.PropertyToID("_OrnekRenk"), RastNo = Shader.PropertyToID("_Rast"), RenkR = Shader.PropertyToID("_Kum"), TabanNo = Shader.PropertyToID("_BaseMap");
         readonly HaritaDunyasi _d; readonly AraziVeri _a; readonly int _katman; readonly Mesh[] _ag; readonly Material _tas, _izM, _tozM; readonly double[][] _harabe; readonly double[] _avlu, _bina; readonly OrnekListesi[] _c = new OrnekListesi[3]; readonly List<double> _t = new List<double>(64); readonly List<double[]> _yk = new List<double[]>(16); double _tx = 1e9, _tz; float _tq;
         // ayak izi

@@ -9,22 +9,22 @@ static class SahneDokumu
     static int Main(string[] a)
     {
         string v = a[0], ad = a[1]; double x = double.Parse(a[2]), z = double.Parse(a[3]); var c = new HaritaCarpisma(Oku($"{v}/harita_{ad}.bytes")); var t = c.Arazi; double W = t.W / 2;
-        var B = new Dictionary<int, SiperPaketi>(); SiperPaketi Bol(double px, double pz) { int i = (int)Math.Floor((px + 1000) / 256), j = (int)Math.Floor((pz + 1000) / 256), k = j * 100 + i; if (!B.TryGetValue(k, out var p)) { string f = $"{v}/harita_{ad}_b{i}{j}.bytes"; B[k] = p = File.Exists(f) ? new SiperPaketi(Oku(f)) : null; } return p; }
+        var B = new Dictionary<int, SiperPaketi>(); SiperPaketi Bol(double px, double pz) { int i = (int)Math.Floor((px + W) / 256), j = (int)Math.Floor((pz + W) / 256), k = j * 100 + i; if (!B.TryGetValue(k, out var p)) { string f = $"{v}/harita_{ad}_b{i:x}{j:x}.bytes"; B[k] = p = File.Exists(f) ? new SiperPaketi(Oku(f)) : null; } return p; }
         double Uz(double px, double pz, double b) { double dx = Math.Max(Math.Max(px - x, 0), x - px - b), dz = Math.Max(Math.Max(pz - z, 0), z - pz - b); return Math.Sqrt(dx * dx + dz * dz); }
         // arazi: dörtlü ağaç, C# AraziOrucu
         var o = new AraziOrucu(t); void Parca(int d, int i, int j)
         {
             double b = 512 >> d, x0 = i * b - W, z0 = j * b - W, u = Uz(x0, z0, b); if (u > 1500 || x0 >= W || z0 >= W) return; double[] es = ad == "ada" ? new double[] { 900, 170 } : new double[] { 1000, 170, 30 }; if (d < es.Length && u < es[d]) { for (int k = 0; k < 4; k++) Parca(d + 1, i * 2 + (k & 1), j * 2 + (k >> 1)); return; }
-            var p = ad == "canakkale" && d >= 2 ? Bol(x0 + 1, z0 + 1) : null; int ks = -1; if (p != null) for (int k = 0; k < p.Kesik.Length / 8; k++) { int adm = p.Kesik[k * 8], ka = p.Kesik[k * 8 + 1], kb = p.Kesik[k * 8 + 2]; if (adm == (d == 3 ? 2 : 4) && ka == (int)Math.Round((x0 + 1000 - p.Bi * 256) / b) && kb == (int)Math.Round((z0 + 1000 - p.Bj * 256) / b)) ks = k; }
+            var p = ad == "canakkale" && d >= 2 ? Bol(x0 + 1, z0 + 1) : null; int ks = -1; if (p != null) for (int k = 0; k < p.Kesik.Length / 8; k++) { int adm = p.Kesik[k * 8], ka = p.Kesik[k * 8 + 1], kb = p.Kesik[k * 8 + 2]; if (adm == (d == 3 ? 2 : 4) && ka == (int)Math.Round((x0 + W - p.Bi * 256) / b) && kb == (int)Math.Round((z0 + W - p.Bj * 256) / b)) ks = k; }
             o.Kur(x0, z0, b / AraziOrucu.N, p, ks); var y = Al(u > 100 ? "arazi_uzak" : "arazi"); int n0 = y.N; for (int k = 0; k < o.Nv; k++) y.Ekle(o.Cx - o.P[k * 3], o.P[k * 3 + 1] + o.Cy, o.P[k * 3 + 2] + o.Cz, -o.Nr[k * 4] / 32767.0, o.Nr[k * 4 + 1] / 32767.0, o.Nr[k * 4 + 2] / 32767.0, 0, 0, 0, 0, 1, 1, 1, 1); for (int k = 0; k < o.Ni; k += 3) { y.I.Add(n0 + o.I[k]); y.I.Add(n0 + o.I[k + 2]); y.I.Add(n0 + o.I[k + 1]); }
         }
         int kn = (int)Math.Ceiling(t.W / 512.0); for (int j = 0; j < kn; j++) for (int i = 0; i < kn; i++) Parca(0, i, j);
         if (ad == "canakkale")
         {
             var q = new SiperOrucu(new SiperParcalari(Oku($"{v}/harita_{ad}_parca.bytes")), t); string[] km = { "siper", "siper_kesme", "siper_tel" };
-            for (int j = 0; j < 8; j++) for (int i = 0; i < 8; i++)
+            for (int j = 0; j < kn * 2; j++) for (int i = 0; i < kn * 2; i++)
                 {
-                    if (Uz(i * 256 - 1000, j * 256 - 1000, 256) > 140) continue; var p = Bol(i * 256 - 999, j * 256 - 999); if (p == null) continue;
+                    if (Uz(i * 256 - W, j * 256 - W, 256) > 140) continue; var p = Bol(i * 256 - W + 1, j * 256 - W + 1); if (p == null) continue;
                     for (int d = 0; d < p.DilimSayi; d++)
                     {
                         int tur = p.Dilim[d * 23 + 2]; var K = tur == SiperPaketi.L2 ? p.Kare2 : p.Kare; int k = p.Dilim[d * 23] * 4; double b = tur == SiperPaketi.L2 ? 128 : 32, u = Uz(K[k] - b / 2, K[k + 2] - b / 2, b); bool yakin = u < 6; // 32 m'lik kare

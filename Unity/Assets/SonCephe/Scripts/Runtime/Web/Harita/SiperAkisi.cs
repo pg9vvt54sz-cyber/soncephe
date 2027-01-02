@@ -12,7 +12,7 @@ namespace SonCephe.Web.Harita
     /// </summary>
     internal sealed class SiperAkisi
     {
-        internal const int Y = 1000, Bn = 8; const float R0 = 1.5f, R1 = 24f, R2 = 140f;
+        internal const int Y = 2000, Bn = 16; /* haritanın yarısı (m) ve 256 m'lik bölge sayısı (canakkale.json W) */ const float R0 = 1.5f, R1 = 24f, R2 = 140f;
 
         internal sealed class Kare : AkisIsi
         {

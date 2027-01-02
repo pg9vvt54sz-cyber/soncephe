@@ -8,19 +8,19 @@ using UnityEngine.Rendering;
 namespace SonCephe.Web.Harita
 {
     /// <summary>
-    /// Çanakkale 1915'in yapı takımı dışındaki parçaları (cnk1915.js kur1915): deniz, fenerlerin ışığı ve halesi, duman, ateş ve denize düşen mermiler, kameranın çevresindeki ot ve çiçekler.
+    /// Çanakkale 1915'in yapı takımı dışındaki parçaları (cnk1915.js kur1915): deniz, fenerlerin ışığı ve halesi, duman, ateş ve denize düşen mermiler, kameranın çevresindeki ot, çiçek ve taşlar.
     /// Yapılar, ağaçlar ve gemiler NesneAkisi'ndedir. Duman, hale ve sallanma gölgelendiricide yürür; işlemci yalnız yakındaki fenerleri ve otları seçer.
     /// </summary>
     internal sealed class Sahne1915
     {
-        const int Fener = 8, Tn = 11, OtTur = 3, Kademe = 2, OtKare = 400; const float OtR = 34; static readonly string[] Adlar = { "Ot", "Gelincik", "SariCicek" }; static readonly int[] EnCok = { 5000, 1200, 800 };
+        const int Fener = 8, Tn = 12, OtTur = 6, IlkTas = 3, Kademe = 2, OtKare = 400; const float OtR = 34; static readonly string[] Adlar = { "Ot", "Gelincik", "SariCicek", "Tas1", "Tas2", "Tas3" }; static readonly int[] EnCok = { 5000, 1200, 800, 1200, 800, 1200 };
         static readonly int FenerNo = Shader.PropertyToID("_Fener"), FenerRenk = Shader.PropertyToID("_FenerRenk"), Yap = Shader.PropertyToID("_Yap15"), Gok = Shader.PropertyToID("_Gok15"), Ufuk = Shader.PropertyToID("_Ufuk15"), Tepe = Shader.PropertyToID("_Tepe15"), Gun = Shader.PropertyToID("_Gun15"), Yon = Shader.PropertyToID("_Yon15"), Pus = Shader.PropertyToID("_Pus15"), Duman = Shader.PropertyToID("_Duman15"), Sis = Shader.PropertyToID("_Sis15");
         readonly HaritaDunyasi _d; readonly AraziVeri _a; readonly Transform _kok; readonly HaritaMalzemeleri _m; readonly NesneAkisi _n; readonly int _katman; readonly SuYuzeyi _su = new SuYuzeyi(); bool _bitti, _hazir, _gizli; float _kip = 1;
         // fener ve duman
         Vector4[] _fener = Array.Empty<Vector4>(); readonly Vector4[] _yakin = new Vector4[Fener]; readonly List<Vector2> _sira = new List<Vector2>(96); static readonly Comparison<Vector2> Yakindan = (a, b) => a.x.CompareTo(b.x); Mesh _kare; OrnekListesi _dumanL, _haleL;
         // ot
         sealed class Tur { internal float S, Su, R; internal Mesh[] Ag = new Mesh[Kademe]; internal OrnekListesi[] L = new OrnekListesi[Kademe]; internal OrnekSecimi[] Sec = new OrnekSecimi[Kademe]; }
-        readonly Tur[] _ot = new Tur[OtTur]; byte[] _om; int _b, _an; Material _otM; readonly Dictionary<int, float[]> _otK = new Dictionary<int, float[]>(256); readonly List<double> _t = new List<double>(1200); double _ox = 1e9, _oz; float _oq; int _ilk; bool _eksik, _yeni;
+        readonly Tur[] _ot = new Tur[OtTur]; byte[] _om, _om8; int _b, _an, _an8; Material _otM, _tasM; readonly Dictionary<int, float[]> _otK = new Dictionary<int, float[]>(256); readonly List<double> _t = new List<double>(1200); double _ox = 1e9, _oz; float _oq; int _ilk; bool _eksik, _yeni;
 
         /// <summary>Tünel lambaları [x, y, z, menzil] (web).</summary>
         internal float[] TunelLamba { get; private set; } = Array.Empty<float>();
@@ -30,18 +30,18 @@ namespace SonCephe.Web.Harita
         {
             await _su.Kur(_a, _kok, _m.Al("deniz15"), 9000); if (_bitti) return;
             const string ya = "Veri/harita_canakkale_yangin"; var t = await Icerik.Al<TextAsset>(ya); if (_bitti) return; if (t != null) { var p = new HaritaPaketi(t.bytes); Icerik.Birak<TextAsset>(ya); TunelLamba = p.F4("tunel"); FenerKur(p.F4("fener")); DumanKur(p.F4("duman")); }
-            const string ba = "Veri/harita_canakkale_bitki"; t = await Icerik.Al<TextAsset>(ba); if (_bitti) return; if (t != null) { var b = t.bytes; Icerik.Birak<TextAsset>(ba); var p = await Task.Run(() => { var q = new HaritaPaketi(b); _om = q.U1("om"); return q; }); if (_bitti) return; OtKur(p); }
+            const string ba = "Veri/harita_canakkale_bitki"; t = await Icerik.Al<TextAsset>(ba); if (_bitti) return; if (t != null) { var b = t.bytes; Icerik.Birak<TextAsset>(ba); var p = await Task.Run(() => { var q = new HaritaPaketi(b); _om = q.U1("om"); _om8 = q.U1("om8"); return q; }); if (_bitti) return; OtKur(p); }
             Isik(); _hazir = true;
         }
 
         void OtKur(HaritaPaketi p)
         {
             if (SCJson.Get(SCJson.O(SCJson.Get(p.Bilgi, "kit")), "Ucak") is Dictionary<string, object> u) { var L = SCJson.L(SCJson.Get(u, "ag")); string Ad(int i) { var g = L[Mathf.Min(i, L.Count - 1)]; return SCJson.S(g is List<object> q ? q[0] : g); } var a = new[] { _n.Ag(Ad(0)), _n.Ag(Ad(1)) }; if (a[0] != null && a[1] != null) _ucak = a; _ucakS = SCJson.F(u["s"]); _ucakSu = SCJson.F(u["su"]); }
-            _an = (int)p.S("n"); _b = (int)p.S("b"); _otM = _m.Al("kit15_ot"); var kit = SCJson.O(SCJson.Get(p.Bilgi, "kit"));
+            _an = (int)p.S("n"); _an8 = (int)p.S("n8"); _b = (int)p.S("b"); _otM = _m.Al("kit15_ot"); _tasM = _m.Al("kit15"); var kit = SCJson.O(SCJson.Get(p.Bilgi, "kit"));
             for (int i = 0; i < OtTur; i++)
             {
                 var k = SCJson.O(SCJson.Get(kit, Adlar[i])); var ag = SCJson.L(SCJson.Get(k, "ag")); var q = _ot[i] = new Tur { S = SCJson.F(k["s"]), Su = SCJson.F(k["su"]), R = SCJson.F(k["R"]) };
-                for (int j = 0; j < Kademe; j++) { var g = ag[Mathf.Min(j, ag.Count - 1)]; q.Ag[j] = _n.Ag(SCJson.S(g is List<object> l ? l[0] : g)); if (q.Ag[j] == null) Debug.LogError("[SonCephe] ot ağı yok: " + Adlar[i]); q.L[j] = new OrnekListesi(q.Ag[j], _otM, EnCok[i]); q.Sec[j] = new OrnekSecimi(EnCok[i]); }
+                for (int j = 0; j < Kademe; j++) { var g = ag[Mathf.Min(j, ag.Count - 1)]; q.Ag[j] = _n.Ag(SCJson.S(g is List<object> l ? l[0] : g)); if (q.Ag[j] == null) Debug.LogError("[SonCephe] ot ağı yok: " + Adlar[i]); q.L[j] = new OrnekListesi(q.Ag[j], i < IlkTas ? _otM : _tasM, EnCok[i]); q.Sec[j] = new OrnekSecimi(EnCok[i]); }
             }
         }
 
@@ -59,7 +59,7 @@ namespace SonCephe.Web.Harita
         {
             _kare = KareAg(); int n = f.Length / 4; _fener = new Vector4[n]; _haleL = new OrnekListesi(_kare, _m.Al("hale15"), Mathf.Max(1, n)); for (int i = 0; i < n; i++) { var v = _fener[i] = new Vector4(-f[i * 4], f[i * 4 + 1], f[i * 4 + 2], f[i * 4 + 3]); _haleL.Ekle(Matrix4x4.Translate(v), new Vector4(v.w, 0, 0, 0)); }
         }
-        // kaynak başına alevde 8, dumanda 11 kare; sayı ve rastgelelik sabittir, liste bir kez yazılır
+        // kaynak başına alevde 8, dumanda 12 kare; sayı ve rastgelelik sabittir, liste bir kez yazılır
         void DumanKur(float[] e)
         {
             int n = 0; for (int i = 0; i < e.Length; i += 5) n += e[i + 3] == 1 ? 8 : Tn; _dumanL = new OrnekListesi(_kare, _m.Al("duman15"), Mathf.Max(1, n)); var z = new WebSayi.Zar(1915);
@@ -87,9 +87,9 @@ namespace SonCephe.Web.Harita
 
         float[] Kare(int i, int j)
         {
-            _t.Clear(); Ot1915.Uret(i, j, _b, _an, _ilk, _om, _t); int n = _t.Count / Ot1915.Boy; var o = new float[n * 8]; for (int k = 0; k < n; k++) { int a = k * 8; double x = _t[a + 1], z = _t[a + 2]; o[a] = (float)_t[a]; o[a + 1] = (float)x; o[a + 2] = (float)_a.Al(x, z) - .04f; o[a + 3] = (float)z; o[a + 4] = (float)_t[a + 3]; o[a + 5] = (float)_t[a + 4]; o[a + 6] = (float)_t[a + 5]; o[a + 7] = (float)_t[a + 6]; } return o;
+            _t.Clear(); bool sik = _ilk > _an8; Ot1915.Uret(i, j, _b, sik ? _an : _an8, sik ? 5 : 8, sik ? _om : _om8, _t); int n = _t.Count / Ot1915.Boy; var o = new float[n * 8]; for (int k = 0; k < n; k++) { int a = k * 8; double x = _t[a + 1], z = _t[a + 2]; o[a] = (float)_t[a]; o[a + 1] = (float)x; o[a + 2] = (float)_a.Al(x, z) - (_t[a] < IlkTas ? .04f : .03f); o[a + 3] = (float)z; o[a + 4] = (float)_t[a + 3]; o[a + 5] = (float)_t[a + 4]; o[a + 6] = (float)_t[a + 5]; o[a + 7] = (float)_t[a + 6]; } return o;
         }
-        static Vector4 Renk(int t, float w, float su) { float e = t == 0 ? .62f : 1; return new Vector4(w * e * (t == 0 ? .70f + (w - .98f) * .7f : 1 + (w - 1) * .3f), w * e * (t == 0 ? .88f : 1), w * e * (t == 0 ? 1.12f : .96f), su); }
+        static Vector4 Renk(int t, float w, float su) { if (t >= IlkTas) return new Vector4(1, 1, 1, su); /* katı parça ton almaz */ float e = t == 0 ? .62f : 1; return new Vector4(w * e * (t == 0 ? .70f + (w - .98f) * .7f : 1 + (w - 1) * .3f), w * e * (t == 0 ? .88f : 1), w * e * (t == 0 ? 1.12f : .96f), su); }
         void Otlar(double x, double y, double z, float hava, float q)
         {
             if (_om == null) { _eksik = false; return; } q = Mathf.Clamp(q, .6f, 1.7f);
@@ -112,7 +112,7 @@ namespace SonCephe.Web.Harita
         internal void Ciz(KameraSuzgeci f, bool kamera)
         {
             if (!_hazir) return; float t = HaritaIsik.Saat; Shader.SetGlobalVector(FenerRenk, new Vector4(1, .58f, .24f, 0) * ((.25f + .95f * _kip) * (1 + .045f * Mathf.Sin(t * 11) + .035f * Mathf.Sin(t * 17.3f + 1)))); _su.Kare(); if (_gizli) return;
-            if (_om != null) for (int i = 0; i < OtTur; i++) for (int k = 0; k < Kademe; k++) { var o = _ot[i]; if (kamera || _yeni) o.Sec[k].Sec(f, o.L[k]); o.L[k].Ciz(f.Sinir, _katman, o.Ag[k], _otM, ShadowCastingMode.Off, true); } _yeni = false;
+            if (_om != null) for (int i = 0; i < OtTur; i++) for (int k = 0; k < Kademe; k++) { var o = _ot[i]; if (kamera || _yeni) o.Sec[k].Sec(f, o.L[k]); o.L[k].Ciz(f.Sinir, _katman, o.Ag[k], i < IlkTas ? _otM : _tasM, ShadowCastingMode.Off, true); } _yeni = false;
             if (_dumanL != null) _dumanL.Ciz(f.Sinir, _katman); if (_haleL != null) _haleL.Ciz(f.Sinir, _katman);
         }
 

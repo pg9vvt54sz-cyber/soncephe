@@ -5,8 +5,8 @@ Shader "SonCephe/HaritaSiper"
     Properties
     {
         [NoScaleOffset] _Kit("Atlas", 2D) = "gray" {} [NoScaleOffset][Normal] _KitN("Atlas normali", 2D) = "bump" {} [NoScaleOffset] _Kt("Siper toprağı", 2D) = "gray" {} [NoScaleOffset][Normal] _KtN("Toprak normali", 2D) = "bump" {} [NoScaleOffset] _Met("Metal", 2D) = "gray" {} [NoScaleOffset] _Top("Kahverengi toprak", 2D) = "gray" {} [NoScaleOffset] _Okr("Okra toprak", 2D) = "gray" {}
-        [NoScaleOffset] _B1("", 2D) = "gray" {} [NoScaleOffset] _B2("", 2D) = "gray" {} [NoScaleOffset] _B3("", 2D) = "gray" {} [NoScaleOffset] _Kir("", 2D) = "gray" {} [NoScaleOffset] _Mac("", 2D) = "black" {} [NoScaleOffset] _Hav("", 2D) = "gray" {} [NoScaleOffset] _Cim("", 2D) = "gray" {}
-        _En("Harita boyu", Float) = 2000 _Cull("", Float) = 2 _KayF("Derinlik eğimi", Float) = 0 _KayU("Derinlik birimi", Float) = 0
+        [NoScaleOffset] _B1("", 2D) = "gray" {} [NoScaleOffset] _B2("", 2D) = "gray" {} [NoScaleOffset] _B3("", 2D) = "gray" {} [NoScaleOffset] _Kir("", 2D) = "gray" {} [NoScaleOffset] _Mac("", 2D) = "black" {} [NoScaleOffset] _Cim("", 2D) = "gray" {} [NoScaleOffset] _CamurD("", 2D) = "gray" {} [NoScaleOffset] _CamurN("", 2D) = "gray" {}
+        _En("Harita boyu", Float) = 4000 _Cull("", Float) = 2 _KayF("Derinlik eğimi", Float) = 0 _KayU("Derinlik birimi", Float) = 0
     }
     HLSLINCLUDE
     #pragma target 3.5
@@ -16,10 +16,12 @@ Shader "SonCephe/HaritaSiper"
     #define _OrnekRenk float4(1, 1, 1, 1)
     #endif
     #include "Assets/SonCephe/Art/Shaders/Harita/SCHarita.hlsl"
+    #include "Assets/SonCephe/Art/Shaders/Harita/SCGok15.hlsl"
     TEXTURE2D(_Kit); SAMPLER(sampler_Kit); TEXTURE2D(_KitN); TEXTURE2D(_Kt); SAMPLER(sampler_Kt); TEXTURE2D(_KtN); TEXTURE2D(_Met); TEXTURE2D(_Top); TEXTURE2D(_Okr);
     CBUFFER_START(UnityPerMaterial)
         float _En;
     CBUFFER_END
+    #define HZEMIN_YAKIN
     #include "Assets/SonCephe/Art/Shaders/Harita/SCZemin.hlsl"
     float4 _HaritaAgiz[6]; float3 _HaritaGun, _HaritaGok; // en yakın altı tünel ağzı (Unity dünyası, w: açık), gün ve gök payı (siperciz52.js GUN, GOK)
     #define HTEK_NORMAL true
@@ -32,7 +34,7 @@ Shader "SonCephe/HaritaSiper"
     }
     void HYuzey(Ara i, inout Yuzey y)
     {
-        float2 u = i.uv.xy, ux = ddx(u), uy = ddy(u); float3 w = HWeb(i.ws), wx = ddx(w), wy = ddy(w); half a = i.renk.a, ms = a * 3, su = 0, zH = 0; half3 dk, isik = 0;
+        float2 u = i.uv.xy, ux = ddx(u), uy = ddy(u); float3 w = HWeb(i.ws), wx = ddx(w), wy = ddy(w); half a = i.renk.a, ms = a * 3, su = 0, zH = 0; half3 dk, isik = 0; Camur m = (Camur)0;
         UNITY_BRANCH if (ms < .5) { dk = ZGRAD(_Kit, sampler_Kit, u, ux, uy).rgb * 1.06; if (u.y > .959 && u.y < .983) dk = lerp(dot(dk, half3(.3, .59, .11)).xxx, dk, .30) * half3(.62, .57, .52); }
         else if (ms < 1.25)
         {
@@ -41,7 +43,7 @@ Shader "SonCephe/HaritaSiper"
         }
         else if (ms < 1.75) dk = ZGRAD(_Met, sampler_Kit, u, ux, uy).rgb;
         else if (ms < 2.3) { dk = half3(1, .74, .40); isik = dk * 2.6; }
-        else { half r = saturate((ms - 2.553) / .447); dk = HZemin(w, float3(0, 1, 0), _En, ms < 2.48 ? .45 : 0, wx, wy, zH); su = smoothstep(.06, .30, r * 1.15 - zH * .55); dk *= lerp(1, .58, smoothstep(0, .5, r)) * lerp(1, .40, su); }
+        else { half r = saturate((ms - 2.553) / .447); dk = HZemin(w, float3(0, 1, 0), _En, ms < 2.48 ? .45 : 0, wx, wy, zH, m); su = smoothstep(.06, .30, r * 1.15 - zH * .55); dk *= lerp(1, .58, smoothstep(0, .5, r)) * lerp(1, .40, su); }
         half3 v = i.renk.rgb;
         #ifdef _IC
             y.ham = 1; y.renk = dk * (v * 2 + _HaritaGun * i.ek.w) + isik + (v + _HaritaGun * i.ek.w * .5) * su * pow(1 - saturate(GetWorldSpaceNormalizeViewDir(i.ws).y), 2.5) * .20;
@@ -49,9 +51,10 @@ Shader "SonCephe/HaritaSiper"
             y.renk = dk * v;
             #ifdef _YAKIN
                 half3 t = half3(0, 0, 1); UNITY_BRANCH if (a < .16) t = UnpackNormalScale(ZGRAD(_KitN, sampler_Kit, u, ux, uy), 1.1); else if (a < .42) t = UnpackNormalScale(ZGRAD(_KtN, sampler_Kt, u, ux, uy), 1.1);
-                half3 nk = HNormal(i.ws, y.normal, u, t), nz = HKabart(i.ws, y.normal, zH, (1 - smoothstep(8, 46, distance(_WorldSpaceCameraPos, i.ws))) * .055 * (1 - su), .75); y.normal = a > .78 ? nz : a < .42 ? nk : y.normal;
+                half3 nk = HNormal(i.ws, y.normal, u, t), nz = HKabart(i.ws, HKabar15(y.normal, m), zH, (1 - smoothstep(5, 26, distance(_WorldSpaceCameraPos, i.ws))) * .026 * (1 - m.pay) * (1 - su), .75); y.normal = a > .78 ? nz : a < .42 ? nk : y.normal;
             #endif
             y.isima = isik + (ms < 2.3 ? y.renk * _HaritaSek : 0) + _HaritaGok * su * (.05 + .62 * pow(1 - saturate(dot(y.normal, GetWorldSpaceNormalizeViewDir(i.ws))), 3)) * min(1, dot(v, half3(.45, .45, .45)));
+            UNITY_BRANCH if (ms > 2.3 && su < .5) HIslak15(i.ws, y.normal, m, y.renk, y.isima);
         #endif
     }
     void HKes(float4 uv, half4 renk, float3 ws) { }

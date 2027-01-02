@@ -38,7 +38,7 @@ Shader "SonCephe/HaritaGok"
             #define ADIM(a, b, x) smoothstep(a, b, x)
             // azalan sınırlı smoothstep (GLSL'de kullanılan biçim)
             float AZ(float a, float b, float x) { float t = saturate((x - a) / (b - a)); return t * t * (3 - 2 * t); }
-            // Çanakkale 1915 (gok52.js KF): iki resim alacakaranlığa boyanır, doku bulutları, yıldız, dağlar; gündüz uzaktaki cephenin dumanları
+            // Çanakkale 1915 (gok52.js KF): iki resim; alacakaranlıkta kurşuni fırtına göğü ve güneşin battığı yerde altın sarısı açıklık, doku bulutları, yıldız, dağlar; gündüz uzaktaki cephenin dumanları
             float BUL(float2 u) { return SAMPLE_TEXTURE2D_LOD(_Bulut, sampler_Bulut, float2(u.x, -u.y), 0).r; }
             float3 Canakkale(float3 d)
             {
@@ -49,16 +49,16 @@ Shader "SonCephe/HaritaGok"
                 c = lerp(SAMPLE_TEXTURE2D_LOD(_GokA, sampler_GokA, uv, 0).rgb, SAMPLE_TEXTURE2D_LOD(_GokB, sampler_GokB, uv, 0).rgb, uK);
                 if (uYl > 0.)
                 {
-                    float L = dot(c, LU), ys = ADIM(0., 62., e), gy = exp(-(az / 62.) * (az / 62.)); c = lerp(L.xxx, c, .74) * lerp(1, lerp(_Ton.rgb, lerp(_Ton.rgb, float3(.98, .70, .55), .72), gy * (1. - ys)), uYl); float uf = gy * exp(-max(el, 0.) / 13.); c *= lerp(1, lerp(float3(.60, .60, .68), float3(1.22, .86, .62), uf), uYl);
+                    float L = dot(c, LU), g30 = az / 30., gz = exp(-g30 * g30), g17 = az / 17., g7 = (el - 5.) / 7.; float3 zk = lerp(float3(.135, .150, .185), float3(.032, .044, .072), ADIM(1., 42., el)); zk = lerp(zk, float3(.80, .42, .17), gz * exp(-max(el, 0.) / 7.) * .85); zk = lerp(zk, float3(1.15, .80, .42), exp(-g17 * g17 - g7 * g7) * .9); c = zk * (.82 + .5 * min(L, .6));
                     float sy = e > 7. ? h1(floor(az * 5.3) + floor(el * 5.3) * 719.) : 0.; if (sy > .9975) { float2 yp = frac(float2(az, el) * 5.3) - .5; c += float3(.75, .8, .95) * AZ(.20, .02, length(yp * float2(cos(radians(el)), 1.))) * (sy - .9975) * 400. * (.75 + .25 * sin(uT * 2. + sy * 9e4)) * ADIM(7., 26., el) * (1. - ADIM(.10, .30, L)) * uYl; }
                 }
                 float2 q = float2(az * cos(radians(el)), el - uSg); float r = length(q), th = atan2(q.x, -q.y); c += uHuz * (exp(-r * r / 3.2) * .9 + exp(-r / 7.) * .32) * ADIM(-1., 1.5, el);
                 if (el > .4)
                 {
                     float2 b = d.xz / (d.y + .16), ky = float2(uT * .0011, uT * .0005), gk = float2(sin(radians(_Yon)), cos(radians(_Yon))) * .22; float n = BUL(b * .115 + ky) * .68 + BUL(b * .41 - ky * 1.7 + .37) * .32, n2_ = BUL((b - gk) * .115 + ky) * .68 + .16;
-                    float k = smoothstep(.50 - .05 * uYl, .66, n) * ADIM(.4, 6., el), is = saturate((n - n2_) * 5. + .35), g48 = az / 48., y2 = exp(-g48 * g48) * exp(-el / 26.); c *= lerp(1., lerp(1., .60, ADIM(4., 46., el)) * lerp(.80, 1., y2), uYl);
+                    float k = smoothstep(.50 - .24 * uYl, .66 - .13 * uYl, n) * ADIM(.4, 6., el), is = saturate((n - n2_) * 5. + .35), g48 = az / 48., y2 = exp(-g48 * g48) * exp(-el / 26.);
                     if (uYl < .5) { float ly = dot(c, LU); c = lerp(c, float3(.30, .50, .80) * (.35 + .75 * ly), ADIM(3., 42., el) * .62); c *= 1. - .22 * ADIM(.75, 1.1, ly); }
-                    float g34 = az / 34., mv = uYl * ADIM(3., 22., el) * (1. - .5 * exp(-g34 * g34 - el / 40.)); c = lerp(c, float3(.028, .05, .125) + c * float3(.16, .2, .3), mv * .82); y2 *= exp(-el / 30.); float3 bc = lerp(_Bk.rgb, _Br.rgb, is * lerp(1., .10 + y2, uYl)); c = lerp(c, bc, k * lerp(.86, .78, uYl));
+                    y2 *= exp(-el / 30.); float g15 = az / 15., g6 = (el - 6.) / 6.; float3 bc = lerp(_Bk.rgb, _Br.rgb, is * lerp(1., .012 + 1.25 * y2, uYl)) + float3(.060, .070, .092) * (uYl * n * n * (.5 + is)); c = lerp(c, bc, k * lerp(.86, .93 - .45 * exp(-g15 * g15 - g6 * g6), uYl));
                 }
                 if (abs(th) < 1.5 && r < 80.) { float hz = ADIM(.34, .78, g1(th * 7. + uT * .012) * .62 + g1(th * 19. - uT * .02) * .38) * AZ(1.5, .45, abs(th)) * ADIM(1.2, 5., r) * exp(-r / 17.); c += uHuz * hz * uHz; }
                 if (el < 7.)

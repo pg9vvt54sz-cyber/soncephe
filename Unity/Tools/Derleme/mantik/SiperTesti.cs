@@ -5,7 +5,7 @@ static class SiperTesti
     static HaritaPaketi Oku(string y) => new HaritaPaketi(File.ReadAllBytes(y));
     static int Main(string[] a)
     {
-        var J = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); string v = a[1]; int bi = SCJson.I(J["bi"]), bj = SCJson.I(J["bj"]); var c = new HaritaCarpisma(Oku(v + "/harita_canakkale.bytes")); var p = new SiperPaketi(Oku($"{v}/harita_canakkale_b{bi}{bj}.bytes")); var o = new SiperOrucu(new SiperParcalari(Oku(v + "/harita_canakkale_parca.bytes")), c.Arazi);
+        var J = SCJson.O(SCJson.Parse(File.ReadAllText(a[0]))); string v = a[1]; int bi = SCJson.I(J["bi"]), bj = SCJson.I(J["bj"]); var c = new HaritaCarpisma(Oku(v + "/harita_canakkale.bytes")); var p = new SiperPaketi(Oku($"{v}/harita_canakkale_b{bi:x}{bj:x}.bytes")); var o = new SiperOrucu(new SiperParcalari(Oku(v + "/harita_canakkale_parca.bytes")), c.Arazi);
         var yer = new Dictionary<int, float[]>(); for (int d = 0; d < p.DilimSayi; d++) { int j = d * SiperPaketi.Dn, tur = p.Dilim[j + 2]; var kr = tur == SiperPaketi.L2 ? p.Kare2 : p.Kare; int k = p.Dilim[j] * 4; for (int i = 0; i < p.Dilim[j + 4]; i++) yer[p.Dilim[j + 3] + i] = new[] { kr[k], kr[k + 1], kr[k + 2] }; }
         double fp = 0, fu = 0; int fn = 0, fc = 0, kose = 0, fark = 0, ky = 0; foreach (var x in SCJson.L(J["OL"]))
         {

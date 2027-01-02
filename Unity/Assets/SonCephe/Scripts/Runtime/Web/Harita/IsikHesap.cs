@@ -66,9 +66,9 @@ namespace SonCephe.Web.Harita
         // gok52.js gokKur(kip): güneş 9. dakikadan 25. dakikaya çok yavaş iner, 30 sn'lik adımlarla
         void Canakkale(double sn)
         {
-            bool a = Kip > 0; double s = Math.Floor(sn / 30), k = Yum(540, 1500, s * 30), e = (a ? 15 : L(36, 28, k)) * Math.PI / 180; Aksam = a ? 1 : 0; GunesGor = a ? L(1.4, .4, k) : L(24, 17, k); GunesRes = a ? 2.2 : 11.9; HuzmeG = .10;
+            bool a = Kip > 0; double s = Math.Floor(sn / 30), k = Yum(540, 1500, s * 30), e = (a ? 17 : L(36, 28, k)) * Math.PI / 180; Aksam = a ? 1 : 0; GunesGor = a ? L(2.2, .9, k) : L(24, 17, k); GunesRes = a ? 3.0 : 11.9; HuzmeG = a ? .30 : .10;
             void A(double[] o, int g, int h) { Hex(o, g); Karis(o, h, k); }
-            if (a) { A(Sis, 0x756f86, 0x69647f); A(Gun, 0xffc39a, 0xffb692); A(Ust, 0xb3b9cd, 0xb3b9cd); A(Alt, 0x94785c, 0x94785c); A(Dag, 0x3c4060, 0x3c4060); A(Dag2, 0x3f394a, 0x3f394a); A(Huzme, 0xff9a5a, 0xff9a5a); A(Ton, 0x6f7fae, 0x6a76a8); Hex(Br, 0xe0764c); Hex(Bk, 0x161c33); GunG = L(1.75, 1.3, k); HemiG = 1.6; }
+            if (a) { A(Sis, 0x7b7f8c, 0x6b6e80); A(Gun, 0xffd6a6, 0xffc096); A(Ust, 0xbcc6d4, 0xbcc6d4); A(Alt, 0x857c70, 0x857c70); A(Dag, 0x39435a, 0x39435a); A(Dag2, 0x3a3f49, 0x3a3f49); A(Huzme, 0xffb060, 0xffb060); A(Ton, 0x7388a8, 0x6b7da2); Hex(Br, 0xffb868); Hex(Bk, 0x2b3340); GunG = L(2.3, 1.5, k); HemiG = 1.66; }
             else { A(Sis, 0xcfd6da, 0xdacdb8); A(Gun, 0xfff0d8, 0xffe3bd); A(Ust, 0xc6d8ee, 0xc6d8ee); A(Alt, 0x8c8264, 0x8c8264); A(Dag, 0x7f93aa, 0x7f93aa); A(Dag2, 0x8f9a90, 0x8f9a90); A(Huzme, 0x8a7a60, 0x8a7a60); Hex(Ton, 0xffffff); Hex(Br, 0xeef0f2); Hex(Bk, 0xa9b6c8); GunG = L(2.9, 2.8, k); HemiG = 1.12; }
             Yon[0] = Math.Sin(CanakkaleYon) * Math.Cos(e); Yon[1] = Math.Sin(e); Yon[2] = Math.Cos(CanakkaleYon) * Math.Cos(e);
         }

@@ -9,7 +9,7 @@ namespace SonCephe.Web.Arayuz
 
         /// <summary>Oyundaki haritalar. Karayel Adası, Kum Kale (8v8), Ambar ve Eğitim Alanı kaldırıldı.</summary>
         public static readonly HaritaBilgi[] Hepsi = {
-            new HaritaBilgi { Anahtar = "canakkale", Grup = "klasik", Ad = "Çanakkale", Boy = "2 × 2 km", Kisa = "100 oyuncu · yaklaşık 33 dakika · 1915: siperler, tüneller, kale, köy, iskele, hava meydanı", Birimler = new[] { "Arac", "Harita_Canakkale" } } };
+            new HaritaBilgi { Anahtar = "canakkale", Grup = "klasik", Ad = "Çanakkale", Boy = "4 × 4 km", Kisa = "100 oyuncu · yaklaşık 33 dakika · 1915: siperler, tüneller, kale, köy, iskele, hava meydanı", Birimler = new[] { "Arac", "Harita_Canakkale" } } };
         HaritaBilgi() { }
         static HaritaBilgi() { foreach (var h in Hepsi) { h.Gorsel = "Arayuz/Kart/harita_" + h.Anahtar; h.Kart = "Arayuz/Lobi/lobi_harita_" + h.Anahtar; } }
         /// <summary>Bilinmeyen ad Çanakkale sayılır.</summary>
