@@ -43,6 +43,14 @@ def cumbaliEv(k, th=61, renk=(1.02, .84, .58), kirik=False, w=9.2):
 def masa_(k, x, z):
     with k.it(x, .1, z, .3): masa(k)
     kutuB(k, x - 1.0, x + 1.0, .1, .9, z - .6, z + .6, 'tahta')
+def boslukKor(k, x0, x1, z1, y, yan, z0=-3.3):
+    """merdiven boşluğunun tahta korkuluğu: önü (z1) kapalı, yan: 0 sol, 1 sağ; merdiven başı (−z) açık kalır"""
+    R = (.62, .54, .46)
+    for a, b in [((x0, z1), (x1, z1))] + [((x, z0), (x, z1)) for x in [(x0, x1)[i] for i in yan]]:
+        for h in (.48, .9): k.kalas((a[0], y + h, a[1]), (b[0], y + h, b[1]), .06, .09, renk=R)
+        n = max(1, round(np.hypot(b[0] - a[0], b[1] - a[1]) / 1.2))
+        for i in range(n + 1): u = i / n; k.kalas((a[0] + (b[0] - a[0]) * u, y, a[1] + (b[1] - a[1]) * u), (a[0] + (b[0] - a[0]) * u, y + .95, a[1] + (b[1] - a[1]) * u), .08, .08, renk=R)
+        kutuB(k, min(a[0], b[0]) - .05, max(a[0], b[0]) + .05, y, y + .95, min(a[1], b[1]) - .05, max(a[1], b[1]) + .05, 'tahta')
 # ------------------------------------------------------------------ taş konak: iki yüksek kat + yürünen teras
 def konak(k, kirik=False, th=71):
     w, d, h1, h2 = 13, 10, 3.9, 3.7; H = h1 + h2; zeminKat(k, w, d); R = (1.05, 1.0, .92); P1 = lambda a: (a, a + 1.05, 1.0, 3.0, 'k'); P2 = lambda a: (a, a + 1.05, h1 + .8, h1 + 2.8)
@@ -52,8 +60,8 @@ def konak(k, kirik=False, th=71):
     if not kirik: silme(k, w, d, h1 - .1); silme(k, w, d, H - .1, .32, .36)
     else: [k.kutu((x, y, d / 2 + .1), (L, .22, .22), 'blok', 1, None, .02, 0) for x, y, L in ((0, h1, w), (-.5, H, w - 1))]
     K = Polygon(puruzlu([(6.3, -4.8), (6.3, 1.6), (4.6, .8), (3.0, -1.4), (1.9, -4.8), (6.3, -4.8)], .25, .5, th)).buffer(0) if kirik else None
-    doseme(k, w, d, h1, (-w / 2 + .6, -4.2, -w / 2 + 1.9, 1.6), K); merdivenIc(k, -w / 2 + .62, -w / 2 + 1.88, 1.55, -4.15, .1, h1)
-    doseme(k, w, d, H, (-w / 2 + 2.1, -4.2, -w / 2 + 3.4, 1.6), K); merdivenIc(k, -w / 2 + 2.12, -w / 2 + 3.38, 1.55, -4.15, h1, H)
+    doseme(k, w, d, h1, (-w / 2 + .6, -4.2, -w / 2 + 1.9, 1.6), K); merdivenIc(k, -w / 2 + .62, -w / 2 + 1.88, 1.55, -4.15, .1, h1); boslukKor(k, -w / 2 + .6, -w / 2 + 1.95, 1.65, h1, [1])
+    doseme(k, w, d, H, (-w / 2 + 2.1, -4.2, -w / 2 + 3.4, 1.6), K); merdivenIc(k, -w / 2 + 2.12, -w / 2 + 3.38, 1.55, -4.15, h1, H); boslukKor(k, -w / 2 + 2.05, -w / 2 + 3.45, 1.65, H, [0, 1])
     k.levha(box(-w / 2 + .2, -d / 2 + .2, w / 2 - .2, d / 2 - .2).difference(box(-w / 2 + 2.1, -4.2, -w / 2 + 3.4, 1.6)).difference(K if K is not None else Polygon()), (0, H + .01, 0), (1, 0, 0), (0, 0, 1), .05, 'doseme', None, 'doseme', .9, 1.5, n_ters=True)
     for a, b, yon in ((-w / 2, w / 2, 'o'), (-w / 2, w / 2, 'a'), (-d / 2, d / 2, 's'), (-d / 2, d / 2, 'l')): # teras korkuluğu
         if kirik and yon in 'as': continue
