@@ -5,6 +5,7 @@ Shader "SonCephe/HaritaYaprak1915"
     HLSLINCLUDE
     #pragma target 3.5
     #define HFENER
+    #define HYESIL
     #include "Assets/SonCephe/Art/Shaders/Harita/SCHarita.hlsl"
     #include "Assets/SonCephe/Art/Shaders/Harita/SC1915.hlsl"
     TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
@@ -27,7 +28,7 @@ Shader "SonCephe/HaritaYaprak1915"
     {
         float2 u = i.uv.xy; half4 d = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, u); clip(d.a * (1 + max(0, log2(max(length(fwidth(u)) * 1024, 1e-6))) * .32) - _Cutoff); // uzakta yaprak incelip yok olmaz
         half3 kd = d.rgb; if (kd.g * 1.12 > kd.r) kd = lerp(dot(kd, half3(.3, .59, .11)).xxx, kd, .52) * half3(.90, .84, .66);
-        y.renk = kd * i.renk.rgb * 1.59375; y.isima = y.renk * (_Yap15 + i.fener);
+        y.renk = kd * i.renk.rgb * 1.59375; y.isima = y.renk * (_Yap15 + i.fener); y.yesil = kd.g * 1.12 > kd.r;
     }
     void HKes(float4 uv, half4 renk, float3 ws) { clip(SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv.xy).a - .45); }
     ENDHLSL

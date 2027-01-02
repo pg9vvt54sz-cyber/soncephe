@@ -20,7 +20,7 @@ Ara HVert(Giris i)
 half4 HFrag(Ara i, FRONT_FACE_TYPE yuz : FRONT_FACE_SEMANTIC) : SV_Target
 {
     UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-    Yuzey y; y.renk = 1; y.alfa = 1; y.isima = 0; y.ham = 0; y.normal = normalize(i.nW.xyz) * (HTEK_NORMAL ? 1.0 : IS_FRONT_VFACE(yuz, 1.0, -1.0));
+    Yuzey y; y.renk = 1; y.alfa = 1; y.isima = 0; y.ham = 0; y.yesil = 0; y.normal = normalize(i.nW.xyz) * (HTEK_NORMAL ? 1.0 : IS_FRONT_VFACE(yuz, 1.0, -1.0));
     HYuzey(i, y);
     #ifdef HHAM
         half3 d = y.renk;
@@ -28,6 +28,9 @@ half4 HFrag(Ara i, FRONT_FACE_TYPE yuz : FRONT_FACE_SEMANTIC) : SV_Target
         InputData g = (InputData)0; g.positionWS = i.ws; g.positionCS = i.cs; g.normalWS = y.normal; g.viewDirectionWS = GetWorldSpaceNormalizeViewDir(i.ws); g.shadowCoord = TransformWorldToShadowCoord(i.ws); g.fogCoord = i.nW.w;
         g.vertexLighting = i.isik; g.bakedGI = SampleSH(y.normal); g.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); g.shadowMask = half4(1, 1, 1, 1);
         half3 d = UniversalFragmentBlinnPhong(g, y.renk, half4(0, 0, 0, 1), 0, y.isima, y.alfa, half3(0, 0, 1)).rgb; d = lerp(d, y.renk, y.ham);
+        #ifdef HYESIL // gün batımının kızıl ışığında da yeşil kalır
+            if (y.yesil > 0) d.rb = min(d.rb, d.gg * half2(.68, .60));
+        #endif
     #endif
     #ifdef HONCARP // önceden çarpılmış saydamlık
         return half4(MixFog(d, i.nW.w) * y.alfa, y.alfa);

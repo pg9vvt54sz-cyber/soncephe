@@ -1,0 +1,11 @@
+// web/nisan15.js'in verdiği değerler (Nisan15Testi.cs karşılaştırır).  SC_WEB=<web klasörü> node nisan15_web.mjs cikti.json
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+const W = process.env.SC_WEB, el = () => ({ style: {}, classList: { add() { }, remove() { }, toggle() { } }, prepend() { }, append() { }, appendChild() { }, addEventListener() { }, set innerHTML(v) { this.h = v; }, get firstChild() { return el(); } });
+globalThis.document = { createElement: el, head: el(), body: el(), getElementById: () => null }; const din = {}; globalThis.addEventListener = (a, f) => (din[a] = f); globalThis.window = globalThis;
+const gec = fs.mkdtempSync(path.join(process.env.TMPDIR || '/tmp', 'nz-')); fs.writeFileSync(gec + '/package.json', '{"type":"module"}');
+// kurulu56.js'ten yalnız üç yardımcı gerekir; three.js yüklenmesin
+fs.writeFileSync(gec + '/kurulu56.js', 'export const PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), stilEkle = () => {};'); fs.copyFileSync(W + '/nisan15.js', gec + '/nisan15.js');
+const { nisan15, mesafeTablosu } = await import(pathToFileURL(gec + '/nisan15.js')); fs.rmSync(gec, { recursive: true });
+const K = nisan15({ $: el, play() { } }), O = []; let r = 7; const R = () => (r = r * 16807 % 2147483647) / 2147483647;
+for (let n = 0; n < 40; n++) { const b = 1 + Math.floor(R() * 4), en = R() < .5 ? 8 : 6; din.touchend?.({ touches: [] }); K.ac(b, en); const D = []; for (let i = 0; i < 60; i++) { const q = R(), is = q < .06 ? 'dugme' : q < .2 ? 'teker' : q < .5 ? 'iki' : 'yok', dy = R() < .5 ? -1 : 1, ara = 60 + R() * 300, dt = .008 + R() * .03, e = (R() - .2) * .9, a = -R() * .5; const t = x => ({ target: { closest: () => null }, clientX: x, clientY: 0 }); if (is === 'dugme') K.sonraki(); if (is === 'teker') din.wheel({ deltaY: dy }); is === 'iki' ? din.touchmove({ touches: [t(0), t(ara)] }) : din.touchend({ touches: [] }); const f = K.kare(dt); D.push([is, dy, ara, dt, e, a, f, K.b, K.hb, K.duy(), K.egim(e, a)]); } O.push({ b, en, D }); }
+fs.writeFileSync(process.argv[2], JSON.stringify({ O, T: [[150, 12, 1000, 50, 6], [88, 10, 700, 50, 1.4], [120, 14, 900, 50, 1]].map(a => ({ a, L: mesafeTablosu(...a) })) }));

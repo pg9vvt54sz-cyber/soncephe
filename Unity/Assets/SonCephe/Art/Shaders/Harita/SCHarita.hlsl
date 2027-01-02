@@ -21,7 +21,7 @@ struct Ara
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO
 };
-struct Yuzey { half3 renk; half alfa; half3 isima; half3 normal; half ham; }; // ham 1: ışık hesabı yapılmaz, renk ton eşlemeden önceki hazır değerdir
+struct Yuzey { half3 renk; half alfa; half3 isima; half3 normal; half ham; half yesil; }; // ham 1: ışık hesabı yapılmaz, renk ton eşlemeden önceki hazır değerdir
 #ifdef INSTANCING_ON
 UNITY_INSTANCING_BUFFER_START(Ornek)
     UNITY_DEFINE_INSTANCED_PROP(float4, _OrnekRenk)
