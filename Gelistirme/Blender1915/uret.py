@@ -54,6 +54,8 @@ def yaz(M):
             o = len(bin_); bin_ += v.tobytes() + i.tobytes(); G.append([ad, d, n, len(i), s, su, o])
     TK = KOK + '/Gelistirme/WebOyun/harita_uretici/canakkale1915/tas_kutu.json'  # taş ve molozların çarpışma kutuları: ağlarından ölçülür, mermi ve oyuncu içinden geçmez
     if os.path.exists(TK): [J[a].__setitem__('B', B) for a, B in json.load(open(TK)).items() if a in J]
+    EK = os.path.dirname(TK) + '/kutu_ek.json'  # elle ölçülen ekler: çadırın kemer biçimi, kule ve dükkân çatısı (kamera ve mermi içinden geçmesin)
+    if os.path.exists(EK): [J[a].__setitem__('B', v.get('yerine') or J[a]['B'] + v['ekle']) for a, v in json.load(open(EK)).items() if a in J]
     yol = KOK + '/web/harita/c1915/'; open(yol + 'kit.bin', 'wb').write(bin_); json.dump(dict(G=G, uz={a: m.get('uz', 240) for a, m in J.items()}, L={a: m['L'] for a, m in J.items() if m.get('L')}), open(yol + 'kit.json', 'w')); json.dump(J, open(KOK + '/Gelistirme/WebOyun/harita_uretici/canakkale1915/kit1915.json', 'w')); import gzip; print('kit', len(J), 'model', len(bin_) >> 10, 'KB, gz', len(gzip.compress(bytes(bin_), 6)) >> 10)
 if __name__ == '__main__':
     M = topla(); HM.update(M); W = [a for a in M if not SEC or any(s in a for s in SEC)]
