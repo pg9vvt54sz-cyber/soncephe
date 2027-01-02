@@ -22,7 +22,7 @@ Shader "SonCephe/BolgeDuvari"
             half4 frag(A i) : SV_Target
             {
                 float d = distance(i.w, GetCameraPositionWS()), s = .5 + .5 * sin(i.w.y * .9 - _HaritaZaman * 1.6), a = (.34 - .22 * i.y) * (.75 + .25 * s) * (1 - smoothstep(_Uz * .45, _Uz * .95, d)) * (1 - smoothstep(.72, 1, i.y));
-                a += .35 * exp(-i.w.y * 1.4) * (1 - smoothstep(_Uz * .4, _Uz * .9, d)); return half4(HTonTersi(HDogrusal(float3(.24, .62, 1))), saturate(a));
+                a += .35 * exp(-i.w.y * 1.4) * (1 - smoothstep(_Uz * .4, _Uz * .9, d)); a = saturate(a); return half4(HSaydam(float3(.24, .62, 1), a), a);
             }
             ENDHLSL
         }

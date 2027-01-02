@@ -12,6 +12,11 @@ float3 HTonTersi(float3 c)
     float3 r = HEgri(float3(dot(c, float3(.643038, .311187, .045775)), dot(c, float3(.059269, .931436, .009295)), dot(c, float3(.005962, .063929, .930118))));
     return max(0, float3(dot(r, float3(1.764741, -.675778, -.088963)), dot(r, float3(-.147028, 1.160252, -.013224)), dot(r, float3(-.036337, -.162436, 1.198773)))) * (.6 / max(.01, _HaritaPoz));
 }
+// Yarı saydam yüzey: c ekranda görünecek sRGB renk, a payı. Doygun bir rengin ton öncesi değeri çok büyüktür (mavi 4,1); düz karıştırılınca %10'u bile neon mor-mavi görünür. Karışım ekran renginde yapılmış gibi olsun diye rengin değeri, orta parlaklıkta bir arka plana (gri gök, toprak) göre geri hesaplanır; a = 1'de rengin kendisidir.
+float3 HSaydam(float3 c, float a)
+{
+    const float3 z = float3(.34, .36, .40); a = max(a, .02); return max(0, (HTonTersi(HDogrusal(lerp(z, c, a))) - HTonTersi(HDogrusal(z)) * (1 - a)) / a);
+}
 // web dünyasında yön/nokta (x ters)
 float3 HWeb(float3 u) { return float3(-u.x, u.y, u.z); }
 #endif

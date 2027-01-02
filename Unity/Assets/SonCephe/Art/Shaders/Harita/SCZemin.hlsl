@@ -60,7 +60,8 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
         UNITY_BRANCH if (ds < 30 && _HaritaAz < .5) c *= 1 + clamp((ZGRAD(_B3, sampler_B3, ut * 1.45 + .37, utx * 1.45, uty * 1.45).r * 2.5 - 1) * .32, -.4, .5) * (1 - smoothstep(7, 30, ds)); // yakın toprakta ince taş ve kum ayrıntısı
     #endif
     { // Çanakkale 1915 (zemin52.js YES15): çimen, kumsal, ıslak kıyı ve çamur
-        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * HOT, l0 = dot(c, half3(.3, .5, .2)); UNITY_BRANCH if (ot > .001) ot *= smoothstep(.45, .61, gk15(HD1(g) * .043 + 3) * .47 + gk15(HD2(g) * .171 + 9) * .33 + gk15(HD1(g) * .0127 + 5) * .20); // gürültü yalnız sonucu değiştirdiği yerde hesaplanır; döndürülmüş ve farklı adımlı: gökten bakınca karelenmez
+        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * HOT, l0 = dot(c, half3(.3, .5, .2)); float uzA = smoothstep(45, 140, ds), ayk = sqrt(length(dx) * length(dy)), kum = (gk15(HD2(g) * .37 + 17) - .5) * .55 * (1 - smoothstep(.7, 2.4, ayk)) + (gk15(HD1(g) * 1.13 + 31) - .5) * .75 * (1 - smoothstep(.25, .8, ayk)); /* öbek: lekenin kenarını bozar, uzaktaki çimen ve çamura doku verir */
+        UNITY_BRANCH if (ot > .001) ot *= smoothstep(.33, .62, gk15(HD1(g) * .043 + 3) * .47 + gk15(HD2(g) * .171 + 9) * .33 + gk15(HD1(g) * .0127 + 5) * .20 + kum * .22); // gürültü yalnız sonucu değiştirdiği yerde hesaplanır; döndürülmüş ve farklı adımlı: gökten bakınca karelenmez
         c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); UNITY_BRANCH if (kr > .004) { float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.092, .146, .052), yb * .85) * (.30 + l0 * 2.1), kr * .88); }
         float uzk = 1 + 15 * smoothstep(110, 480, ds); // uzakta tekrar eden doku ortalamasına iner
         UNITY_BRANCH if (ot > .01)
@@ -69,7 +70,7 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
             #ifndef _UZAK
                 gl = dot(ZGRAD(_Cim, sampler_B3, ut * .38, utx * .507, uty * .507).rgb, half3(.333, .333, .333));
             #endif
-            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.104, .142, .056), half3(.172, .194, .088), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
+            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.104, .142, .056), half3(.172, .194, .088), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7) * (1 + kum * .95 * uzA); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
         }
         float km = (1 - smoothstep(2, 3.7, w.y + od * 1.3)) * (1 - kr); c = lerp(c, half3(.52, .415, .27) * (.55 + l0 * 1.6), km * .85); c *= lerp(1, .52, 1 - smoothstep(.10, .75, w.y + od * .35)); float cm = smoothstep(.30, .8, Mk.r) * (1 - km); c *= lerp(1, .86, cm);
         // ıslak çamur: çimen olmayan her yer. Renk ve kabartma gerçek çamur taramasından (2,6 m ve 11 m'lik iki kat; _CamurN: eğim RG, yükseklik B); su önce alçak ayak izlerine dolar, geniş düzlüklerde birikintiye dönüşür
@@ -83,8 +84,8 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
             #else
                 half3 N1 = ZGRAD(_CamurN, sampler_B3, ut * .385, utx * .51333, uty * .51333).rgb, C1 = ZGRAD(_CamurD, sampler_B3, ut * .385, utx * .51333, uty * .51333).rgb;
             #endif
-            float hh = lerp(.5, N1.b, yc * .9 + .1) * .62 + N2.b * .38, nem = smoothstep(.30, .62, pn); half3 cc = lerp(C2, C1, yc * .62 + .2); cc = lerp(dot(cc, half3(.3, .5, .2)).xxx, cc, .50); cc *= half3(.98, 1.04, .93); cc = cc * (.55 + dot(C2, half3(1.6, 1.6, 1.6)) * 1.15) * lerp(half3(1.12, 1.02, .92), half3(.60, .55, .53), nem) * (.62 + hh * .76); c = lerp(c, cc * .92, ca * smoothstep(.0, .30, ca + (hh - .4) * .5));
-            float sv = lerp(.19, .47, smoothstep(.38, .70, pn)), gPu = smoothstep(.0, .035, sv - hh) * du * smoothstep(.35, .7, ca); cm_.su = gPu; cm_.isl = ca * gDz * (.22 + .78 * nem) * (1 - .75 * smoothstep(.62, .80, hh));
+            float hh = lerp(.5, N1.b, yc * .9 + .1) * .62 + N2.b * .38, nem = smoothstep(.30, .62, pn); half3 cc = lerp(C2, C1, yc * .62 + .2); cc = lerp(dot(cc, half3(.3, .5, .2)).xxx, cc, .50); cc *= half3(.98, 1.04, .93); cc = cc * (.55 + dot(C2, half3(1.6, 1.6, 1.6)) * 1.15) * lerp(half3(1.12, 1.02, .92), half3(.60, .55, .53), nem) * (.62 + hh * .76); cc = lerp(cc, half3(.118, .108, .060), .42 * uzA) * (1 + kum * .85 * uzA); /* uzakta çamur çimene yaklaşır: keskin renk farkı gözü yoruyordu */ c = lerp(c, cc * .92, ca * smoothstep(.0, .30, ca + (hh - .4) * .5));
+            float sv = lerp(.19, .47, smoothstep(.38, .70, pn)), gPu = smoothstep(.0, .035, sv - hh) * du * smoothstep(.35, .7, ca); cm_.su = gPu; cm_.isl = ca * (1 - .55 * uzA) * gDz * (.22 + .78 * nem) * (1 - .75 * smoothstep(.62, .80, hh));
             float2 m1 = N1.rg * 2 - 1, m2 = N2.rg * 2 - 1; cm_.eg = float2(.829 * m1.x + .559 * m1.y, -.559 * m1.x + .829 * m1.y) * (.55 * yc) + float2(.454 * m2.x - .891 * m2.y, .891 * m2.x + .454 * m2.y) * .34; cm_.eg *= ca * (1 - gPu) * (1 - .75 * smoothstep(40, 190, ds)); cm_.pay = ca; c *= lerp(1, .34, gPu); zH = lerp(zH, .5, ca);
         }
     }
