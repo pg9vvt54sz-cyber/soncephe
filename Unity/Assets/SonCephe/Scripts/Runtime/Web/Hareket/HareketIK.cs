@@ -14,7 +14,8 @@ namespace SonCephe.Web.Hareket
     public sealed class HareketIK : MonoBehaviour
     {
         /// <summary>Yerel oyuncu: her karede tam ayrıntı.</summary>
-        public bool yerel; HareketAnimator _a; Transform _govde;
+        public bool yerel; /// <summary>Kendi gözünden bakıyor: gövde basamakta yükseltilmez, göz oynamaz.</summary>
+        public bool birinciSahis; HareketAnimator _a; Transform _govde;
         /// <summary>Namlu ucu (ileri: atış yönü) ve sol bileğin silahtaki yeri. Silah değişince SilahKoy.</summary>
         public Transform namlu, solEl;
         const int Hips = 0, Spine = 1, Chest = 2, Upper = 3, Neck = 4, Head = 5, SolKol = 6, SagKol = 9, SolBacak = 12, SagBacak = 15, N = 20; // 18, 19: köprücükler
@@ -63,13 +64,13 @@ namespace SonCephe.Web.Hareket
         {
             if (!_hazir || _a == null || _a.Anim == null) return; bool yeni = HamAl(); if (detay >= 1) _atalet.Kare(_k, yeni, dt); else _atalet.Sifirla(); var d = _a.Son; var u = _a.ust; Vector3 yuk = Vector3.up, ile = _govde.forward, sag = _govde.right; bool yer = d.hal == GovdeHali.Yer || d.hal == GovdeHali.Yat;
             if (d.hal == GovdeHali.Olu) { KolGecis(false, dt); YazAl(); return; }
-            var kal = _k[Hips]; float bas = yer ? (float)d.basamak : 0f; if (bas != 0f) kal.position += yuk * bas;
+            var kal = _k[Hips]; float bas = yer ? (float)d.basamak : 0f, mer = 0f; if (detay >= 2 && yer && !birinciSahis && _a.AyakPay > 0f && Basamaklar.Aktif != null) { var kp = _govde.position; mer = _a.AyakPay * (float)Basamaklar.Aktif.BasamakPayi(-kp.x, kp.y, kp.z); bas += mer; /* merdivende gövde yarım basamak yukarıda: diz çökük kalmaz */ } if (bas != 0f) kal.position += yuk * bas;
             if (d.hal == GovdeHali.Yuzme && d.yuzRo != 0) Dondur(Hips, Aci(-d.yuzRo, ile));
 
             // bacaklar yerinde kalırken gövde döner (aliAnim.js bir)
             double b = d.hal == GovdeHali.Yer ? _a.donus.Bacak : 0; if (System.Math.Abs(b) > .002) { var q = Aci(-b, yuk); Dondur(Hips, q); Dondur(Spine, Quaternion.Inverse(q)); }
             bool ayak = detay >= 2 && _a.AyakPay > 0f && Time.timeScale > 0f; Vector3 f0 = default, f1 = default; Quaternion q0 = default, q1 = default; bool egri = System.Math.Abs(u.kalca) > .003;
-            if (ayak || egri) { f0 = _k[SolBacak + 2].position; f1 = _k[SagBacak + 2].position; q0 = _k[SolBacak + 2].rotation; q1 = _k[SagBacak + 2].rotation; }
+            if (ayak || egri) { f0 = _k[SolBacak + 2].position; f1 = _k[SagBacak + 2].position; q0 = _k[SolBacak + 2].rotation; q1 = _k[SagBacak + 2].rotation; f0.y -= mer; f1.y -= mer; }
             if (egri) { kal.position += sag * (float)(.075 * u.kalca) - yuk * (float)(.018 * System.Math.Abs(u.kalca)); Dondur(Hips, Aci(-.10 * u.kalca, ile)); }
 
             _atisT = d.atis ? 0f : _atisT + dt; _zip = Mathf.MoveTowards(_zip, d.hal == GovdeHali.Yer && _a.zipla.hal != ZiplaHali.Yok ? 1f : 0f, dt / (_a.zipla.hal != ZiplaHali.Yok ? .1f : .3f)); bool atla = _a.AtlaSilahla; float sp = atla ? 1f : Mathf.SmoothStep(0f, 1f, _a.SilahPay); bool tut = detay >= 1 && (yer || atla) && d.el == ElHali.Silah && sp > 0f && _silah != null && _tutus != null && _tut.Hazir;
@@ -174,7 +175,7 @@ namespace SonCephe.Web.Hareket
         }
         float Zemin(int i, Vector3 f, float y, float dt)
         {
-            float h = 0f; Vector3 n = Vector3.up; if (Physics.Raycast(new Vector3(f.x, y + .5f, f.z), Vector3.down, out var v, 1f, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore) && v.normal.y > .7f) { h = Mathf.Clamp(v.point.y - y, -.4f, .4f); n = v.normal; }
+            float h = 0f; Vector3 n = Vector3.up; if (Physics.Raycast(new Vector3(f.x, y + .5f, f.z), Vector3.down, out var v, 1f, SCLayers.EnvironmentMask, QueryTriggerInteraction.Ignore) && v.normal.y > .7f) { float u = v.point.y; n = v.normal; var b = Basamaklar.Aktif; if (b != null) { float q = (float)b.BasamakUstu(-f.x, f.z, u); if (q != u) { u = q; n = Vector3.up; } } /* çarpışma düz rampadır, ayak görünen basamağa basar */ h = Mathf.Clamp(u - y, -.4f, .4f); }
             float k = 1f - Mathf.Exp(-dt * 18f); _ay[i] += (h - _ay[i]) * k; _nr[i] = Vector3.Slerp(_nr[i], n, k); return Mathf.Abs(_ay[i]) < .002f ? 0f : _ay[i];
         }
         void Bas(int k, Vector3 f, Quaternion q, float h, Vector3 n, float w)

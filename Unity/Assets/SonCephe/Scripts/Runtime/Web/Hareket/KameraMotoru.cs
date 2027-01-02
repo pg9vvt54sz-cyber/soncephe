@@ -2,12 +2,18 @@ using System;
 
 namespace SonCephe.Web.Hareket
 {
-    /// <summary>Kameranın dünyaya sorduğu: ışın (ilk engelin uzaklığı; yoksa en), döşeme kesişimi (a→b yolunun açık oranı 0–1) ve altındaki yer.</summary>
+    /// <summary>Kameranın dünyaya sorduğu: ışın (ilk engelin uzaklığı; yoksa en), döşeme kesişimi (a→b yolunun açık oranı 0–1) ve altındaki yer. Döşemeli ve siperli dünyalar bunları KameraCevresi ile yanıtlar.</summary>
     public interface IKameraDunyasi
     {
         double Isin(Nokta o, double dx, double dy, double dz, double en);
-        double Kat(Nokta a, Nokta b);
+        double Kat(Nokta a, Nokta b, double pay);
         double Zemin(double x, double z, double y);
+        /// <summary>Yolu döşeme ya da kiriş kesiyorsa b'yi açığa çıkaran düşey kayma (h: şimdiki); yoksa false.</summary>
+        bool KatYer(Nokta a, Nokta b, double h, out double kay);
+        /// <summary>p'yi duvardan ve siper toprağından r kadar açığa iter.</summary>
+        void It(Nokta p, double r);
+        /// <summary>Birinci şahısta alçak tavanda gözün ineceği yükseklik; gerekmezse c.y.</summary>
+        double BasEgik(Nokta c, double ayak);
     }
 
     /// <summary>
@@ -17,20 +23,21 @@ namespace SonCephe.Web.Hareket
     public sealed class KameraMotoru
     {
         // KAMERA
-        public const double Uzak = 3.6, Omuz = .56, Ust = .3, Goz = 1.66, GozComel = 1.18, GozSurun = .66, GozYat = .7, TabanY = 1.15, Asagi = -1.15, Yukari = 1, Dikey = .85, YakinAsagi = .25, PayY = .2, EnX = .17, EnY = .13,
-            Acil = 9, YanAcil = 11, OmuzHiz = 12, GozHiz = 11, HavaHiz = 5, Donus = 15, DonusEn = 2.2, Gizle = .4, Goster = .5;
+        public const double Uzak = 3.6, Omuz = .56, Ust = .3, Goz = 1.66, GozComel = 1.18, GozSurun = .66, GozYat = .7, TabanY = 1.15, Asagi = -1.15, Yukari = 1, Dikey = .85, YakinAsagi = .25, /* m: kameranın çevresinde boş kalan küre (yakın düzlemin köşesi .15-.18 uzakta) */ Kure = .18, PayY = .2, EnX = .17, EnY = .13,
+            /* 1/sn: döşemenin öbür yanına kayma */ KatHiz = 26, Acil = 9, YanAcil = 11, OmuzHiz = 12, GozHiz = 11, HavaHiz = 5, Donus = 15, DonusEn = 2.2, Gizle = .4, Goster = .5;
 
         /// <summary>Karenin girdisi (web'deki g).</summary>
         public sealed class Girdi { public double x, y, z, yaw, pitch, omuz = 1, uzak = 1, gec, geri, comel, surun, hava, havaUzak = 3.9, acele, taban; public bool yat; }
-        sealed class Hafiza { public double k = 1, y = 1; }
+        sealed class Hafiza { public double k = 1, y = 1, h; }
 
-        readonly IKameraDunyasi D; readonly Nokta O = new Nokta(), A = new Nokta(), B = new Nokta(), C = new Nokta(); readonly Hafiza s1 = new Hafiza(), s0 = new Hafiza();
+        readonly IKameraDunyasi D; public IKameraDunyasi Dunya => D; readonly Nokta O = new Nokta(), A = new Nokta(), B = new Nokta(), C = new Nokta(); readonly Hafiza s1 = new Hafiza(), s0 = new Hafiza();
         /// <summary>poz: çizilen kamera; asil: serbest bakış olmasa duracağı yer (nişan ve mermi hep buradan).</summary>
-        public readonly Nokta poz = new Nokta(), asil = new Nokta();
+        public readonly Nokta poz = new Nokta(), asil = new Nokta(); /// <summary>Dönülen nokta (baş).</summary>
+        public readonly Nokta bas = new Nokta();
         public double yaw, pitch, d = Uzak, gy, gp; public bool gizli, serbest, tut; double om = double.NaN, goz = double.NaN, hava;
 
         public KameraMotoru(IKameraDunyasi dunya) { D = dunya; }
-        public void Sifirla() { om = goz = double.NaN; hava = 0; s1.k = s1.y = s0.k = s0.y = 1; tut = serbest = false; gy = gp = 0; gizli = false; }
+        public void Sifirla() { om = goz = double.NaN; hava = 0; s1.k = s1.y = s0.k = s0.y = 1; s1.h = s0.h = 0; tut = serbest = false; gy = gp = 0; gizli = false; }
 
         /// <summary>Her dokunuş aynı anda ve tam uygulanır (piksel başına açı; kare hızıyla ilgisi yoktur).</summary>
         public static void Bak(HareketGovde p, double dyaw, double dpitch) { p.yaw += dyaw; p.pitch = HM.Kis(p.pitch + dpitch * Dikey, Asagi, Yukari); }
@@ -46,20 +53,31 @@ namespace SonCephe.Web.Hareket
             if (goz > tb) { O.x = g.x; O.z = g.z; O.y = g.y + tb; double h = goz - tb + .1, u = D.Isin(O, 0, 1, 0, h + PayY); A.y = Math.Min(A.y, O.y + Math.Max(0, u - PayY)); }
             // omuz
             double gec = 1 - .6 * g.gec, yan = Omuz * om * gec * (1 - hava), ust = (Ust + .28 * HM.Kis((-pt - .2) / .6, 0, 1) * (1 - g.gec)) * (1 - hava) + hava * 1.15, bx = rx * yan, by = ust, bz = rz * yan, bl = Math.Sqrt(bx * bx + by * by + bz * bz);
-            double b = 1; if (bl > .01) { double u = D.Isin(A, bx / bl, by / bl, bz / bl, bl + PayY); b = Math.Max(0, Math.Min(1, (u - PayY) / bl)); }
+            double b = 1; if (bl > .01) { double u = D.Isin(A, bx / bl, by / bl, bz / bl, bl + PayY); b = Math.Max(0, Math.Min(1, (u - PayY) / bl)); C.x = A.x + bx * b; C.y = A.y + by * b; C.z = A.z + bz * b; b *= D.Kat(A, C, PayY); }
             s.y = b < s.y ? b : s.y + (b - s.y) * HM.Pay(dt, YanAcil); if (b - s.y < .002) s.y = b;
-            B.x = A.x + bx * s.y; B.y = A.y + by * s.y; B.z = A.z + bz * s.y;
+            B.x = A.x + bx * s.y; B.y = A.y + by * s.y; B.z = A.z + bz * s.y; D.It(B, Kure);
             // arka: ortadan ve yakın düzlemin dört köşesinden
             double uzak = (Uzak * g.uzak * (1 - YakinAsagi * HM.Kis((-pt - .2) / .6, 0, 1) * (1 - g.gec)) - g.geri) * (1 - .72 * Math.Min(1, g.gec / .6)) * (1 - hava) + hava * g.havaUzak, t = D.Isin(B, -fx, -fy, -fz, uzak + PayY);
             for (int i = 0; i < 4; i++)
-            {
-                double a = (i & 1) != 0 ? EnX : -EnX, e = (i & 2) != 0 ? EnY : -EnY; O.x = B.x + rx * a + ux * e; O.y = B.y + uy * e; O.z = B.z + rz * a + uz * e;
-                t = Math.Min(t, D.Isin(O, -fx, -fy, -fz, uzak + PayY));
+            {   // köşe duvarın ya da kirişin içinden başlamaz: yoksa kamera karaktere yapışır
+                double a = (i & 1) != 0 ? EnX : -EnX, e = (i & 2) != 0 ? EnY : -EnY, kx = rx * a + ux * e, ky = uy * e, kz = rz * a + uz * e, kl = Math.Sqrt(kx * kx + ky * ky + kz * kz), q = Math.Max(0, Math.Min(1, (D.Isin(B, kx / kl, ky / kl, kz / kl, kl + .02) - .02) / kl));
+                O.x = B.x + kx * q; O.y = B.y + ky * q; O.z = B.z + kz * q; t = Math.Min(t, D.Isin(O, -fx, -fy, -fz, uzak + PayY));
             }
-            double k = Math.Max(0, Math.Min(uzak, t - PayY)) / uzak; C.x = B.x - fx * uzak * k; C.y = B.y - fy * uzak * k; C.z = B.z - fz * uzak * k; k *= D.Kat(B, C);
+            double k = Math.Max(0, Math.Min(uzak, t - PayY)) / uzak, ek = 0; C.x = B.x - fx * uzak * k; C.y = B.y - fy * uzak * k; C.z = B.z - fz * uzak * k;
+            { double q = D.Kat(B, C, PayY), u = 0; bool var_ = false; if (k * q < .999) { C.x = B.x - fx * uzak; C.y = B.y - fy * uzak; C.z = B.z - fz * uzak; var_ = D.KatYer(A, C, s.h, out u); } if (!var_) k *= q; else { k = 1; ek = u; } }
+            s.h += (ek - s.h) * HM.Pay(dt, ek != 0 ? KatHiz : YanAcil); if (Math.Abs(ek - s.h) < .002) s.h = ek; if (s.h != ek && !Acik(fx, fy, fz, uzak * k, k > 0 ? s.h : 0)) s.h = ek; // ara yer duvarın içindeyse beklemeden geçer
             s.k = k < s.k ? k : s.k + (k - s.k) * HM.Pay(dt, Acil); if (k - s.k < .002) s.k = k; double m = uzak * s.k; // engelde hemen yaklaşır, açılınca yumuşak uzaklaşır
-            c.x = B.x - fx * m; c.y = B.y - fy * m; c.z = B.z - fz * m; double z = D.Zemin(c.x, c.z, c.y) + PayY; if (c.y < z) c.y = z; return m;
+            c.x = B.x - fx * m; c.y = B.y - fy * m; c.z = B.z - fz * m; if (s.h != 0) c.y += s.h * Math.Min(1, m / Math.Max(.01, uzak * k)); D.It(c, Kure); double z = D.Zemin(c.x, c.z, c.y) + PayY; if (c.y < z) c.y = z;
+            if (s == s1) bas.Al(A);
+            {   // baş ile kamera arasında duvar köşesi, kiriş kalmaz: görüş kesiliyorsa kamera kesildiği yerin önüne gelir, açılınca yumuşak geri gider
+                double x = c.x - A.x, y = c.y - A.y, v = c.z - A.z, l = Math.Sqrt(x * x + y * y + v * v); if (l > .05)
+                {
+                    double u = D.Isin(A, x / l, y / l, v / l, l + .05), q = u < l + .05 ? Math.Max(0, Math.Min(1, (u - PayY) / l)) : 1; if (!HareketHizi.Web) q = Math.Min(q, D.Kat(A, c, .12)); /* merdivenin yan kenarının arkasında da kalmaz */ if (q < 1 || u < l + .05) { c.x = A.x + x * q; c.y = A.y + y * q; c.z = A.z + v * q; s.k *= q; s.h *= q; D.It(c, Kure); return m * q; }
+                }
+            }
+            return m;
         }
+        bool Acik(double fx, double fy, double fz, double u, double h) { double x = B.x - fx * u - A.x, y = B.y - fy * u + h - A.y, z = B.z - fz * u - A.z, l = Math.Sqrt(x * x + y * y + z * z); if (l < .01) return true; if (D.Isin(A, x / l, y / l, z / l, l + .05) < l + .05) return false; if (HareketHizi.Web) return true; O.x = A.x + x; O.y = A.y + y; O.z = A.z + z; return D.Kat(A, O, .05) >= 1; } // geçerken döşemenin arkasında da kalmaz
 
         public void Kare(Girdi g, double dt)
         {
@@ -67,7 +85,7 @@ namespace SonCephe.Web.Hareket
             goz = double.IsNaN(goz) ? gw : goz + (gw - goz) * HM.Pay(dt, GozHiz); om = double.IsNaN(om) ? g.omuz : om + (g.omuz - om) * HM.Pay(dt, OmuzHiz * (1 + 2.5 * g.acele)); if (Math.Abs(g.omuz - om) < .001) om = g.omuz;
             hava += (g.hava - hava) * HM.Pay(dt, HavaHiz); if (Math.Abs(g.hava - hava) < .001) hava = g.hava;
             if (!tut && (gy != 0 || gp != 0)) { double u = HM.Boy(gy, gp), a = Math.Min(u, Math.Max(u * HM.Pay(dt, Donus), DonusEn * dt)), o = u - a < .002 ? 0 : 1 - a / u; gy *= o; gp *= o; }
-            bool sb = gy != 0 || gp != 0; if (sb && !serbest) { s0.k = s1.k; s0.y = s1.y; }
+            bool sb = gy != 0 || gp != 0; if (sb && !serbest) { s0.k = s1.k; s0.y = s1.y; s0.h = s1.h; }
             serbest = sb; yaw = g.yaw + gy; pitch = g.pitch + gp;
             d = Yerles(yaw, pitch, g, s1, dt, poz); if (sb) Yerles(g.yaw, g.pitch, g, s0, dt, asil); else asil.Al(poz);
             double e2 = HM.Boy(poz.x - g.x, poz.z - g.z); bool ic = poz.y > g.y - .1 && poz.y < g.y + goz + .35; gizli = ic && e2 < (gizli ? Goster : Gizle);
@@ -117,7 +135,12 @@ namespace SonCephe.Web.Hareket
             g.comel = hava ? 0 : Math.Max(Y.durus.com, c); g.surun = hava ? 0 : Y.durus.Yerdelik;
             if (p > 0 && W != null) h = HM.Kis(W.s + .5 - (g.y + 1.96 - .48 * g.comel), -.8, .4);
             if (p > 0) g.y += h * p;
-            g.acele = W != null ? 1 : 0; g.taban = W != null ? Math.Max(1.15, W.s + .15 - g.y) : 0; g.yat = o.yarali || !o.yasiyor; g.hava = hava ? 1 : 0;
+            g.acele = W != null ? 1 : 0; g.taban = W != null ? Math.Max(1.15, W.s + .15 - g.y) : 0;
+            if (tr != null)
+            {   // duvarı aşarken dönülen nokta duvarın içinde kalmaz
+                double d = (P.x - tr.x) * tr.nx + (P.z - tr.z) * tr.nz, w = tr.w < 5 ? tr.w : 0, e = HM.Kis(1 - Math.Max(Math.Max(-d, d - w), 0) / .45, 0, 1), v = tr.s + .3; if (e > 0) { g.y += Math.Max(0, v - 1.66 + .48 * g.comel - g.y) * e * e * (3 - 2 * e); g.taban = Math.Max(g.taban != 0 ? g.taban : 1.15, v - .15 - g.y); }
+            }
+            g.yat = o.yarali || !o.yasiyor; g.hava = hava ? 1 : 0;
             { double q = hava && !parasut ? 1 : 0; u += (q - u) * HM.Pay(dt, 4); if (!hava) u = 0; g.y -= .95 * u; double c0 = hava && parasut ? HM.Kis((P.y - yerY - 6) / 20, 0, 1) : 0; pr = hava ? pr + (c0 - pr) * HM.Pay(dt, 2) : 0; g.y += 2.45 * pr; }
             if (!hava && o.suda && o.dalD > 0) g.y -= 1.05 * HM.Kis(o.dalD / .9, 0, 1);
             g.havaUzak = parasut ? 6.4 + 3.9 * pr : 4.5 + .7 * havaDal; return g;

@@ -87,6 +87,7 @@ namespace SonCephe.Web.Hareket
         double ZeminSu(double x, double z, double y) { double g = C.Zemin(x, z, y), d = C.Derin(x, z); return d > Su ? Math.Max(g, -Su) : g; } // derin suda omza kadar batar
         double HareketMotoru.IDunya.Zemin(double x, double z, double y) => ZeminSu(x, z, y);
         void HareketMotoru.IDunya.It(Nokta p, double r, double y) { if (yatK > .02) YatIt(p, gvd); else C.Carp(p, r, y, GovdeBoy); }
+        void HareketMotoru.IDunya.Siper(Nokta p, double r, double y) => C.Siper(p, r, y);
         double HareketMotoru.IDunya.Tavan(double x, double z, double y) => C.Tavan(x, z, y) - Boy - .1; // sıçrarken gövde uzar
         void HareketMotoru.IDunya.Son(Nokta p, Nokta once, double dt) { C.Kenar(p, once, dt); double boy = yatK > .02 ? ComelAltC - (ComelAltC - YatAlt) * yatK : ComelAlt - (ComelAlt - ComelAltC) * boyK; if (S.yerde) C.Alti(p, boy, once); else if (!HareketHizi.Web) HavaAlti(p, boy, once); }
 

@@ -58,7 +58,7 @@ namespace SonCephe.Web.Hareket
             var g = new OyuncuGirdi { silahli = el == ElHali.Silah, bos = el != ElHali.Silah, iyi = iyilesiyor, bombaAt = bombaAtiyor, silahHazir = silahHazir, enerji = enerji, kilitli = kilitli, silahHiz = HareketHizi.Silah(sinif) }; Kontrol.Kare(dt, _t, tus.x, tus.y, sh, ref g); if (baglam.aracta) { g.cubukX = Dokunmatik.motor.cubuk.x; g.cubukY = Dokunmatik.motor.cubuk.y; g.tusX = tus.x; g.tusY = tus.y; } Girdi = g; if (tutulu != null) { g.cubukX = g.cubukY = g.tusX = g.tusY = 0; g.ates = g.nisan = false; g.kilitli = true; }
             if (!baglam.aracta && p.yasiyor) { Mantik.Kare(dt, _t, g); if (tutulu == null) Yaz(); }
             var d = HareketDurumu.Yerel(Mantik); if (tutulu != null) { d = tutulu(dt, d); Yaz(); } if (baglam.aracta && !aracSilahli) d.hal = GovdeHali.Arac; d.el = el; d.sinif = sinif; d.nisan = Kontrol.Nisan || el == ElHali.Silah && (g.ates || silahHazir); d.ads = Kontrol.Nisan; d.atis = atisOldu; Durum = d;
-            if (animator != null) animator.Kare(d, dt);
+            if (animator != null) { if (animator.ik != null) animator.ik.birinciSahis = baglam.fpp; animator.Kare(d, dt); }
         }
         internal void KareSonu(float dt) { if (!_kuruldu) return; if (kamera != null) kamera.Kare(this, dt); atisOldu = false; Kontrol.KareSonu(); }
 

@@ -19,8 +19,8 @@ namespace SonCephe.Web.Harita
         public readonly string[] MalzemeAdlari;
         /// <summary>Kutular: x0, x1, z0, z1, y0, h (6'lı).</summary>
         public readonly float[] B; public readonly byte[] Mat, Ray; public readonly int Sayi;
-        /// <summary>Döşeme ve rampalar: x0, x1, z0, z1, y0, y1 (6'lı); Eksen & 3: 0 düz, 1 x, 2 z rampası.</summary>
-        public readonly double[] Kat; public readonly byte[] Eksen;
+        /// <summary>Döşeme ve rampalar: x0, x1, z0, z1, y0, y1 (6'lı); Eksen & 3: 0 düz, 1 x, 2 z rampası; & 4: merdiven (yanından düşülmez), & 8: yanında döşeme varsa oradan çıkılır. Bas: görünen basamak sayısı (0: düz rampa), yoksa null.</summary>
+        public readonly double[] Kat; public readonly byte[] Eksen, Bas;
         readonly byte[] _yok;
         readonly int _gw, _gh; readonly double _ox, _oz;
         readonly int[] _kb, _kl, _fb, _fl;
@@ -38,7 +38,7 @@ namespace SonCephe.Web.Harita
             Ad = p.Yazi("ad"); Buyuk = p.Yazi("tur") == "buyuk"; X = p.S("X"); Z = p.S("Z");
             var m = p.L("mat"); MalzemeAdlari = new string[m.Count]; for (int i = 0; i < m.Count; i++) MalzemeAdlari[i] = SCJson.S(m[i]);
             B = p.F4("kutu"); Mat = p.U1("mat"); Ray = p.U1("ray"); _yok = p.Var("yok") ? p.U1("yok") : null; _asil = Mat.Length; if (!Web && p.Var("ekKutu")) EkKutular(p.F4("ekKutu"), ref B, ref Mat, ref Ray, ref _yok, MalzemeAdlari); Sayi = Mat.Length;
-            Kat = p.F8("kat"); Eksen = p.U1("eksen");
+            Kat = p.F8("kat"); Eksen = p.U1("eksen"); Bas = p.Var("bas") ? p.U1("bas") : null;
             if (Buyuk) Arazi = new AraziVeri(p);
             _ox = X + 40; _oz = Z + 40; _gw = (int)Math.Ceiling((2 * X + 80) / Ho); _gh = (int)Math.Ceiling((2 * Z + 80) / Ho);
             Izgara(Sayi, false, out _kb, out _kl); Izgara(Eksen.Length, true, out _fb, out _fl);

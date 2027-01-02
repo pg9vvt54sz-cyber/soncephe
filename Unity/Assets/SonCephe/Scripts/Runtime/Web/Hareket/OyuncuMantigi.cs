@@ -144,7 +144,7 @@ namespace SonCephe.Web.Hareket
             P.x = _kurA.x + (_kurB.x - _kurA.x) * h; P.z = _kurA.z + (_kurB.z - _kurA.z) * h; P.y = t < .7 ? _kurA.y + (ust - _kurA.y) * y : ust + (_kurB.y - ust) * HM.Yum(.7, 1, t); p.hiz = 0; p.yerde = true; p.vy = 0; if (_kurT <= 0) { double b = yuruyus.S.bak; P.Al(_kurB); yuruyus.S.Tasindi(P); yuruyus.S.bak = b; _sikY.Al(P); }
         }
 
-        void Tutun(Merdiven m, bool ustten) { merdiven.Basla(m, ustten, p.pos, yuruyus.S.BakVar ? yuruyus.S.bak : p.yaw + HM.PI); hal = HareketHali.Merdiven; p.hiz = 0; p.kosu = false; p.Birak(); }
+        void Tutun(Merdiven m, bool ustten) { yuruyus.tir = null; /* engele tırmanırken merdivene tutunan: yarım kalan plan merdivenden sonra sürüyor, gövdenin açısı NaN oluyordu */ merdiven.Basla(m, ustten, p.pos, yuruyus.S.BakVar ? yuruyus.S.bak : p.yaw + HM.PI); hal = HareketHali.Merdiven; p.hiz = 0; p.kosu = false; p.Birak(); }
 
         // ---- eğilme
         void EgilYap(int d) { egil = egil == d ? 0 : d; }

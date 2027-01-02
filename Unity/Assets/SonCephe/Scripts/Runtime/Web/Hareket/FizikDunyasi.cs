@@ -59,7 +59,7 @@ namespace SonCephe.Web.Hareket
         public double Derin(double x, double z) => derin != null ? derin(x, z) : 0;
         public void Kenar(Nokta p, Nokta once, double dt) { if (kenar != null) kenar(p, once, dt); }
         public void Alti(Nokta p, double boy, Nokta once) { if (alti != null) alti(p, boy, once); }
-        public bool AltiDar(double x, double y, double z, double boy) => false;
+        public bool AltiDar(double x, double y, double z, double boy) => false; public void Siper(Nokta p, double r, double y) { }
 
         /// <summary>
         /// Çevredeki engeller. Eksene paralel kutu çarpıştırıcıları olduğu gibi; dönük kutular ve ağlar 20 cm'lik hücrelerle ölçülür (üst yüz, pencere boşluğu ve lento ayrı ayrı). Yalnız zıplama düğmesine basılınca çağrılır.
@@ -94,10 +94,32 @@ namespace SonCephe.Web.Hareket
 
         // ---- kamera
         double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Isin(U(o.x, o.y, o.z), new Vector3(-(float)dx, (float)dy, (float)dz), (float)en, kameraMaske, out var h) ? h.distance : en;
-        double IKameraDunyasi.Kat(Nokta a, Nokta b)
+        double IKameraDunyasi.Kat(Nokta a, Nokta b, double pay)
         {   // döşeme ve engebeli zemin: a yüzeyin hangi yanındaysa kamera o yanda kalır
-            Vector3 u = U(a.x, a.y, a.z), v = U(b.x, b.y, b.z) - u; float l = v.magnitude; if (l < .01f || !Isin(u, v / l, l + .2f, kameraMaske, out var h)) return 1; return Mathf.Clamp01((h.distance - .2f) / l);
+            Vector3 u = U(a.x, a.y, a.z), v = U(b.x, b.y, b.z) - u; float l = v.magnitude; if (l < .01f || !Isin(u, v / l, l + (float)pay, kameraMaske, out var h)) return 1; return Mathf.Clamp01((h.distance - (float)pay) / l);
         }
         double IKameraDunyasi.Zemin(double x, double z, double y) => Isin(U(x, y + .15, z), Vector3.down, 8f, kameraMaske, out var h) ? h.point.y : -1e6;
+        // yolu kesen ince yüzey (döşeme, kiriş): b'nin 1,1 m üstünden ve altından inilip çıkılarak yüzey bulunur
+        bool IKameraDunyasi.KatYer(Nokta a, Nokta b, double h, out double kay)
+        {
+            kay = 0; bool v = false; var o = U(b.x, b.y, b.z); for (int i = 0; i < 2; i++)
+            {
+                Vector3 yon = i == 0 ? Vector3.down : Vector3.up; if (!Isin(o - yon * 1.3f, yon, 2.4f, kameraMaske, out var q)) continue; double d = q.point.y - b.y + (i == 0 ? .21 : -.21); if (Math.Abs(d) > 1.1 || v && Math.Abs(d - h) >= Math.Abs(kay - h)) continue;
+                Vector3 s = U(a.x, a.y, a.z), w = o + Vector3.up * (float)d - s; float l = w.magnitude; if (l > .01f && !Isin(s, w / l, l + .1f, kameraMaske, out q)) { kay = d; v = true; }
+            }
+            return v;
+        }
+        static SphereCollider _kure;
+        void IKameraDunyasi.It(Nokta p, double r)
+        {
+            if (_kure == null) { var g = new GameObject("KameraKure") { hideFlags = HideFlags.HideAndDontSave, layer = 2 }; g.transform.position = new Vector3(0f, -5000f, 0f); _kure = g.AddComponent<SphereCollider>(); _kure.isTrigger = true; } _kure.radius = (float)r;
+            for (int t = 0; t < 3; t++)
+            {
+                var m = U(p.x, p.y, p.z); bool itti = false; int n = Physics.OverlapSphereNonAlloc(m, (float)r, _c, kameraMaske, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++) { var c = _c[i]; if (kendi != null && c.transform.IsChildOf(kendi) || !Physics.ComputePenetration(_kure, m, Quaternion.identity, c, c.transform.position, c.transform.rotation, out var d, out float u) || u < 1e-4f || u > r) continue; m += d * u; itti = true; }
+                if (!itti) return; p.x = -m.x; p.y = m.y; p.z = m.z;
+            }
+        }
+        double IKameraDunyasi.BasEgik(Nokta c, double ayak) { if (!Isin(U(c.x, ayak + 1.2, c.z), Vector3.up, (float)(c.y - ayak - 1.2 + .17), kameraMaske, out var h)) return c.y; return Math.Min(c.y, h.point.y - .17); }
     }
 }

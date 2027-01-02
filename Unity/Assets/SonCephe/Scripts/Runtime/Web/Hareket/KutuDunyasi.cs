@@ -7,10 +7,14 @@ namespace SonCephe.Web.Hareket
     /// Kutulardan ve döşemelerden oluşan dünya: web oyununun çarpışma kuralları (web/game.js groundAt, boxTopAt, collide, ustEngel) aynen.
     /// Karşılaştırma testleri, eğitim alanı ve Unity fiziği olmayan yerler bunu kullanır.
     /// </summary>
-    public sealed class KutuDunyasi : IHareketDunyasi
+    public sealed class KutuDunyasi : IHareketDunyasi, IKameraDunyasi, IDosemeKaynagi
     {
-        /// <summary>Yatay ya da eğimli döşeme. eksen 0: düz (y0), 1: x boyunca, 2: z boyunca y0→y1.</summary>
-        public struct Doseme { public double x0, x1, z0, z1, y0, y1; public int eksen; }
+        /// <summary>Yatay ya da eğimli döşeme. eksen 0: düz (y0), 1: x boyunca, 2: z boyunca y0→y1. mer: yanından düşülmeyen merdiven · yan: yanında döşeme varsa oradan çıkılır · bas: görünen basamak sayısı (0: düz rampa).</summary>
+        public struct Doseme
+        {
+            public double x0, x1, z0, z1, y0, y1; public int eksen, bas; public bool mer, yan;
+            public double Ust(double x, double z) => eksen == 0 ? y0 : y0 + (y1 - y0) * HM.Kis(eksen == 1 ? (x - x0) / (x1 - x0) : (z - z0) / (z1 - z0), 0, 1); public bool Icinde(double x, double z) => x >= x0 && x <= x1 && z >= z0 && z <= z1;
+        }
         // web'deki 40 m'lik ızgara (bgrid): çok hücreye taşan kutu birden çok kez itilebilir, sıra da ızgaradan gelir; sonuç kare kare aynı kalsın diye korunur
         const double BG = 40; readonly List<HareketKutu> _hep = new List<HareketKutu>(); readonly Dictionary<long, List<int>> _iz = new Dictionary<long, List<int>>(); readonly List<int> _y = new List<int>(64);
         public IReadOnlyList<HareketKutu> kutular => _hep; public readonly List<Doseme> dosemeler = new List<Doseme>();
@@ -83,10 +87,23 @@ namespace SonCephe.Web.Hareket
         public double Derin(double x, double z) => derin != null ? derin(x, z) : 0;
         public void Kenar(Nokta p, Nokta once, double dt) { if (kenar != null) kenar(p, once, dt); }
         public void Alti(Nokta p, double boy, Nokta once) { if (alti != null) alti(p, boy, once); }
-        public bool AltiDar(double x, double y, double z, double boy) => false;
+        public bool AltiDar(double x, double y, double z, double boy) => false; public Action<Nokta, double, double> siper; public void Siper(Nokta p, double r, double y) { if (siper != null) siper(p, r, y); }
         public void Kutular(double x, double z, double r, List<HareketKutu> L)
         {
             Yakin(x, z, r); for (int i = 0; i < _y.Count; i++) L.Add(_hep[_y[i]]);
         }
+
+        // ---- kamera (game.js rayBoxes, kamIt, katKes, katYer)
+        KameraCevresi _cev; public KameraCevresi Cevre => _cev ?? (_cev = new KameraCevresi(this, this, this)); public Func<double, double, double> toprak;
+        public double Isin(Nokta o, double dx, double dy, double dz, double en)
+        {
+            double t = en; for (int i = 0; i < _hep.Count; i++) { var b = _hep[i]; double a = 0, c = t; if (Dilim(o.x, dx, b.x0, b.x1, ref a, ref c) && Dilim(o.y, dy, b.Asili ? b.y0 : -1, b.h, ref a, ref c) && Dilim(o.z, dz, b.z0, b.z1, ref a, ref c) && a < t) t = a; }
+            if (dy < 0 && taban == null) t = Math.Min(t, Math.Max(0, -o.y / dy)); return t;
+        }
+        static bool Dilim(double q, double v, double n, double m, ref double a, ref double c) { if (Math.Abs(v) < 1e-8) return !(q < n || q > m); double i = (n - q) / v, j = (m - q) / v; if (i > j) { var w = i; i = j; j = w; } a = Math.Max(a, i); c = Math.Min(c, j); return a <= c; }
+        double IKameraDunyasi.Kat(Nokta a, Nokta b, double pay) => Cevre.Kat(a, b, pay); bool IKameraDunyasi.KatYer(Nokta a, Nokta b, double h, out double kay) => Cevre.KatYer(a, b, h, out kay); void IKameraDunyasi.It(Nokta p, double r) => Cevre.It(p, r); double IKameraDunyasi.BasEgik(Nokta c, double ayak) => Cevre.BasEgik(c, ayak);
+        double IKameraDunyasi.Zemin(double x, double z, double y) => Doseme1(x, z, y - .3);
+        public void Dosemeler(double x0, double z0, double x1, double z1, List<Doseme> L) { for (int i = 0; i < dosemeler.Count; i++) { var f = dosemeler[i]; if (f.x1 >= x0 && f.x0 <= x1 && f.z1 >= z0 && f.z0 <= z1) L.Add(f); } }
+        public double Toprak(double x, double z) => toprak != null ? toprak(x, z) : double.NaN;
     }
 }

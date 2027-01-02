@@ -13,7 +13,7 @@ static class HareketTesti
             double t = en; foreach (var b in k) { double a = 0, c = t; if (Dilim(o.x, dx, b.x0, b.x1, ref a, ref c) && Dilim(o.y, dy, b.Asili ? b.y0 : -5, b.h, ref a, ref c) && Dilim(o.z, dz, b.z0, b.z1, ref a, ref c) && a > 0 && a < t) t = a; } return t;
         }
         static bool Dilim(double q, double v, double n, double m, ref double a, ref double c) { if (Math.Abs(v) < 1e-12) return !(q < n || q > m); double i = (n - q) / v, j = (m - q) / v; if (i > j) { var w = i; i = j; j = w; } a = Math.Max(a, i); c = Math.Min(c, j); return a <= c; }
-        public double Kat(Nokta a, Nokta b) => 1; public double Zemin(double x, double z, double y) => 0;
+        public double Kat(Nokta a, Nokta b, double pay) => 1; public bool KatYer(Nokta a, Nokta b, double h, out double kay) { kay = 0; return false; } public void It(Nokta p, double r) { } public double BasEgik(Nokta c, double ayak) => c.y; public double Zemin(double x, double z, double y) => 0;
     }
     static HareketKutu Kutu(List<object> b) => new HareketKutu { x0 = D(b[0]), x1 = D(b[1]), z0 = D(b[2]), z1 = D(b[3]), h = D(b[4]), y0 = b[5] == null ? double.NaN : D(b[5]) };
     static readonly string[] AD = { "x", "y", "z", "yön", "hız", "dikey hız", "basamak yumuşatma", "çömelme", "yerdelik", "dalış", "durum", "çöküş", "nefes", "yüzme eğim", "yüzme yatış", "hasar" };

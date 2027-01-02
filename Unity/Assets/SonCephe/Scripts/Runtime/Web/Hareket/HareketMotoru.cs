@@ -18,6 +18,8 @@ namespace SonCephe.Web.Hareket
         {
             double Zemin(double x, double z, double y);
             void It(Nokta p, double r, double y);
+            /// <summary>Yalnız siper ve tünel duvarı.</summary>
+            void Siper(Nokta p, double r, double y);
             double Tavan(double x, double z, double y);
             void Son(Nokta p, Nokta once, double dt);
         }
@@ -63,7 +65,7 @@ namespace SonCephe.Web.Hareket
             Nx = -gx / l; Ny = 1 / l; Nz = -gz / l;
         }
 
-        // merkez yakın yer bulamazsa (dar aralık, kenar) çevrede dört nokta yoklanır: iki tahta arasından düşülmez
+        // merkez yakın yer bulamazsa (dar aralık, kenar) çevrede dört nokta yoklanır: iki tahta arasından düşülmez; yürürken boşluğun öbür yanı bir basamak yüksekse ona basar
         double Yer(Nokta p, double r)
         {
             double g = D.Zemin(p.x, p.z, p.y);
@@ -72,7 +74,7 @@ namespace SonCephe.Web.Hareket
             for (int i = 0; i < 4; i++)
             {
                 double h = D.Zemin(p.x + (i == 0 ? k : i == 1 ? -k : 0), p.z + (i == 2 ? k : i == 3 ? -k : 0), p.y);
-                if (h > g && h <= p.y + .05) g = h;
+                if (h > g && h <= p.y + (yerde ? Basamak : .05)) g = h;
             }
             return g;
         }
@@ -83,6 +85,8 @@ namespace SonCephe.Web.Hareket
             if (y1 - p.y < .01) return false; double y0 = yerde ? p.y : D.Zemin(x0, z0, p.y), cik = y1 - y0, dx = p.x - x0, dz = p.z - z0, l = HM.Boy(dx, dz); if (cik < (yerde ? .1 : .02) || l < 1e-5 || cik < l * 1.8) return false;
             if (Math.Abs(D.Zemin(x0 + dx * .5, z0 + dz * .5, p.y) - y0 - cik * .5) > cik * .2) return false; double k = .1 / l, ileri = D.Zemin(p.x + dx * k, p.z + dz * k, y1) - y1, e = cik / l * .1; return ileri > e * .5 && ileri < e * 2;
         }
+
+        bool Yarda(double x, double z, double y) => D.Zemin(x, z, y) - y > Basamak;
 
         // Yarım metreden dik yükselen arazi duvardır: koşarak ya da zıplayarak içinden tepesine çıkılmaz, boyunca kayılır (kutu ve döşeme Zemin'de zaten bir basamağı aşamaz)
         void Yamac(Nokta p, double x0, double z0)
@@ -166,16 +170,21 @@ namespace SonCephe.Web.Hareket
                 if (m > 0 && !HareketHizi.Web) Yamac(p, x0, z0);
                 double hx = p.x, hz = p.z; D.It(p, r, p.y);
                 // engel basamak mı: bir basamak yukarıdan yol açıksa ve gidilen yönde basılacak yüzey varsa geçilir
-                if (yerde && m > 0 && HM.Boy(p.x - hx, p.z - hz) > 1e-4)
+                double it = HM.Boy(p.x - hx, p.z - hz); if (yerde && m > 0 && it > 1e-4)
                 {
-                    double ux = mx / m, uz = mz / m, bas = Basamak; bool v = false;
-                    for (int j = 1; j <= 2 && !v; j++) { double c = D.Zemin(hx + ux * r * j * .55, hz + uz * r * j * .55, p.y) - p.y; v = c > .02 && c <= Basamak; if (v && !HareketHizi.Web) bas = c + .02; } // yalnız basılacak yüzey kadar yükselir: yokuşta yarım metrelik kayanın içine girilmez
-                    if (v)
-                    {
-                        D0.x = hx; D0.y = p.y; D0.z = hz; D.It(D0, r, p.y + bas);
-                        if (HM.Boy(D0.x - hx, D0.z - hz) < HM.Boy(p.x - hx, p.z - hz) - 1e-4) { p.x = D0.x; p.z = D0.z; }
+                    double ux = mx / m, uz = mz / m, c = 0; for (int j = 1; j <= 2; j++) { double q = D.Zemin(hx + ux * r * j * .55, hz + uz * r * j * .55, p.y) - p.y; if (q > c && q <= Basamak) c = q; }
+                    if (c > .02)
+                    {   // iten şeyin üstü, aradaki basamaktan bir basamaktan fazla yüksekse (fıçı, sandık, alçak duvar) basamak değildir: içinden geçilmez
+                        double k = (r + .02) / it, t = D.Zemin(p.x + (hx - p.x) * k, p.z + (hz - p.z) * k, p.y + .3) - p.y; if (t <= c + Basamak)
+                        {
+                            D0.x = hx; D0.y = p.y; D0.z = hz; D.It(D0, r, p.y + (HareketHizi.Web ? Basamak : c + .02)); // yalnız basılacak yüzey kadar yükselir: yokuşta yarım metrelik kayanın içine girilmez
+                            D.Siper(D0, r, p.y); // siper ve tünel duvarı basamak değildir: yukarıdan bakınca yok sayılmaz
+                            if (HM.Boy(D0.x - hx, D0.z - hz) < it - 1e-4) { p.x = D0.x; p.z = D0.z; }
+                        }
                     }
                 }
+                // dik toprak (uçurum, krater yarı): bir adımda basamaktan çok yükseliyorsa duvardır, içine girilip tepesine ışınlanılmaz; kenarı boyunca kayılır
+                if (m > 0 && Yarda(p.x, p.z, p.y) && !Yarda(x0, z0, p.y)) { if (!Yarda(p.x, z0, p.y)) p.z = z0; else if (!Yarda(x0, p.z, p.y)) p.x = x0; else { p.x = x0; p.z = z0; } }
                 // engelin içinde kalan gövde (siperin kıyısından düşme, kutunun kenarına iniş) tek karede metrelerce atılmaz, en çok 9 m/sn ile dışarı kayar
                 if (!HareketHizi.Web)
                 {
@@ -199,7 +208,6 @@ namespace SonCephe.Web.Hareket
             if (!yerde)
             {
                 double vy0 = vy; vy = Math.Max(-EnDusus, vy - G * h); p.y += (vy0 + vy) / 2 * h;
-                if (vy > 0 && g0 > p.y && !HareketHizi.Web) p.y = Math.Min(g0, p.y + 9 * h); // yokuş yukarı zıplarken ayak toprağın altında kalmaz
                 if (vy > 0) { double t = D.Tavan(p.x, p.z, p.y); if (p.y > t) { p.y = Math.Max(g0, t); vy = 0; } }
                 double g1 = Math.Max(g0, Yer(p, r));
                 if (vy <= 0 && p.y <= g1)
@@ -208,6 +216,7 @@ namespace SonCephe.Web.Hareket
                     double b = g1 - p.y + vy * h; if (b > .03) gorY -= b; // basamak payıyla üste çıktı: görüntü ve kamera sıçramaz
                     p.y = g1; vy = 0; yerde = true;
                 }
+                else if (vy > 0 && p.y < g1) { double b = g1 - p.y, v = vy * vy - 2 * G * b; gorY -= b; p.y = g1; if (v > 0) vy = Math.Sqrt(v); else { vy = 0; yerde = true; } } // yokuş yukarı zıplayan toprağa gömülmez; çıkabileceği yükseklik artmaz
             }
             else if (p.y - g0 > Basamak) { yerde = false; vy = 0; kx = vx; kz = vz; } // kenardan çıktı
             else if (g0 - p.y > Basamak + .15 && !HareketHizi.Web) p.y += Math.Min(g0 - p.y, 7 * h); // siper içindeki yüksek sete itildi: bir karede bir metre zıplamaz, çıkar

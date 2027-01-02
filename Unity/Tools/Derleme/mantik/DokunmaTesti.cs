@@ -7,7 +7,7 @@ static class DokunmaTesti
 {
     static int hata; static void Bak(string ad, bool iyi, string ek = "") { Console.WriteLine($"  {(iyi ? "tamam" : "HATA ")}  {ad}{(ek.Length > 0 ? " · " + ek : "")}"); if (!iyi) hata++; }
     sealed class Olay : IHareketOlay { public void Hasar(double n) { } public void Ses(string ad, double s) { } public void Ayak(Nokta p, double h) { } }
-    sealed class Kam : IKameraDunyasi { public double Isin(Nokta o, double x, double y, double z, double en) => en; public double Kat(Nokta a, Nokta b) => 1; public double Zemin(double x, double z, double y) => 0; }
+    sealed class Kam : IKameraDunyasi { public double Isin(Nokta o, double x, double y, double z, double en) => en; public double Kat(Nokta a, Nokta b, double pay) => 1; public bool KatYer(Nokta a, Nokta b, double h, out double kay) { kay = 0; return false; } public void It(Nokta p, double r) { } public double BasEgik(Nokta c, double ayak) => c.y; public double Zemin(double x, double z, double y) => 0; }
 
     sealed class Oyun
     {

@@ -14,7 +14,7 @@ namespace SonCephe.Web.Hareket
         public static OyuncuHareket Oyuncu => s_Oyuncu;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Sifirla() { s_O = null; s_Oyuncu = null; s_Uzak.Clear(); s_IK.Clear(); s_Hata.Clear(); }
+        static void Sifirla() { s_O = null; s_Oyuncu = null; s_Uzak.Clear(); s_IK.Clear(); s_Hata.Clear(); Basamaklar.Aktif = null; }
         static void Uyandir() { if (s_O != null || !Application.isPlaying) return; var g = new GameObject("HareketYonetici"); DontDestroyOnLoad(g); s_O = g.AddComponent<HareketYonetici>(); }
 
         internal static void OyuncuKoy(OyuncuHareket o) { s_Oyuncu = o; Uyandir(); }

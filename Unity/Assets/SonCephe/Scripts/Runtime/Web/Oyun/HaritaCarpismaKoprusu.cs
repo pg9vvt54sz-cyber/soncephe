@@ -10,7 +10,7 @@ namespace SonCephe.Web.Oyun
     /// Haritanın çarpışmasını (HaritaCarpisma: sunucunun kullandığı kutu, döşeme, arazi, siper verisi) hareketin, kameranın ve sürüşün sorduğu biçime çevirir. Motor bağımsızdır; web koordinatında çalışır.
     /// Kurallar web/game.js groundAt, boxTopAt, collide, ustEngel, suDerin, merdivenAlti ve web/merdiven56.js ile aynıdır. z &gt; 5000 bekleme alanıdır (BEK_Z), orada <see cref="bekleme"/> yanıtlar.
     /// </summary>
-    public class HaritaCarpismaKoprusu : IHareketDunyasi, IKameraDunyasi, IAracDunyasi, IEngelDunyasi
+    public class HaritaCarpismaKoprusu : IHareketDunyasi, IKameraDunyasi, IDosemeKaynagi, IAracDunyasi, IEngelDunyasi
     {
         public const double BekZ = 5000;
         public readonly HaritaCarpisma C; readonly HashSet<int> _k = new HashSet<int>(), _f = new HashSet<int>(); readonly List<HaritaCarpisma.EkKutu> _e = new List<HaritaCarpisma.EkKutu>(); readonly byte[] _yok;
@@ -23,9 +23,18 @@ namespace SonCephe.Web.Oyun
         /// <summary>Karargâhın kalkanı (Çanakkale); yoksa null.</summary>
         public KalkanHesabi kalkan;
 
-        public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; }
+        public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; Cevre = new KameraCevresi(this, this, this); }
 
         static bool Bek(double z) => z > BekZ;
+        /// <summary>Kameranın katı dünyası ve basamaklı merdivenler.</summary>
+        public readonly KameraCevresi Cevre;
+        public void Siper(Nokta p, double r, double y) { if (Bek(p.z) || !C.Buyuk || C.Arazi.Siper == null) return; double x = p.x, z = p.z; C.Arazi.Siper.It(ref x, ref z, r, y); p.x = x; p.z = z; }
+        public double Toprak(double x, double z) => Bek(z) || !C.Buyuk || C.Arazi.Siper == null ? double.NaN : C.Arazi.Al(x, z);
+        readonly HashSet<int> _dk = new HashSet<int>();
+        public void Dosemeler(double x0, double z0, double x1, double z1, List<KutuDunyasi.Doseme> L)
+        {
+            if (Bek(z0)) return; _dk.Clear(); C.KatlariAl(x0, z0, x1, z1, _dk); var K = C.Kat; foreach (int i in _dk) { int j = i * 6, e = C.Eksen[i]; L.Add(new KutuDunyasi.Doseme { x0 = K[j], x1 = K[j + 1], z0 = K[j + 2], z1 = K[j + 3], y0 = K[j + 4], y1 = K[j + 5], eksen = e & 3, mer = (e & 4) != 0, yan = (e & 8) != 0, bas = C.Bas != null ? C.Bas[i] : 0 }); }
+        }
         public double Zemin(double x, double z, double y)
         {
             if (Bek(z)) return bekleme != null ? bekleme.Zemin(x, z, y) : 0; double g = C.Zemin(x, z, y), t = C.KutuTepe(x, z, y, 0); return t > g ? t : g;
@@ -71,15 +80,17 @@ namespace SonCephe.Web.Oyun
         // ---- merdiven yanları ve altı (merdiven56.js; yalnız 'mer' işaretli rampalar)
         const double MPay = .3, MAlcak = .2, MUst = 1.15;
         public void Kenar(Nokta p, Nokta o, double dt) { HaritaKenari(p, o, dt); if (kenarEk != null) kenarEk(p, o, dt); }
+        // 'yan' işaretli merdivenin o yanında basılacak döşeme var mı (sahanlık, üst kat): varsa oradan çıkılır
+        bool YanAcik(bool X, double k, int s, Nokta o, double y) => Zemin(X ? o.x : k + s * .1, X ? k + s * .1 : o.z, y) > y - .45 || Zemin(X ? o.x : k + s * .25, X ? k + s * .25 : o.z, y) > y - .45;
         void HaritaKenari(Nokta p, Nokta o, double dt)
         {
             if (Bek(p.z)) { if (bekleme != null) bekleme.Kenar(p, o, dt); return; } if (!C.Buyuk) return; _f.Clear(); C.KatlariAl(o.x, o.z, o.x, o.z, _f); var K = C.Kat; foreach (int i in _f)
             {
                 if ((C.Eksen[i] & 4) == 0 || !KatIci(i, o.x, o.z)) continue; int j = i * 6; double y = KatY(i, o.x, o.z); if (o.y < y - .35 || o.y > y + MUst || y - Math.Min(K[j + 4], K[j + 5]) < MAlcak) continue; bool X = (C.Eksen[i] & 3) == 1;
-                double e0 = K[X ? j + 2 : j] + MPay, e1 = K[X ? j + 3 : j + 1] - MPay, v = X ? o.z : o.x, q = X ? p.z : p.x; if (v < e0) q = Math.Min(e0, Math.Max(q, v + 1.6 * dt)); else if (v > e1) q = Math.Max(e1, Math.Min(q, v - 1.6 * dt)); else q = q < e0 ? e0 : q > e1 ? e1 : q; if (X) p.z = q; else p.x = q; return;
+                double e0 = K[X ? j + 2 : j] + MPay, e1 = K[X ? j + 3 : j + 1] - MPay; if ((C.Eksen[i] & 8) != 0) { if (YanAcik(X, e0 - MPay, -1, o, y)) e0 = -1e9; if (YanAcik(X, e1 + MPay, 1, o, y)) e1 = 1e9; } double v = X ? o.z : o.x, q = X ? p.z : p.x; if (v < e0) q = Math.Min(e0, Math.Max(q, v + 1.6 * dt)); else if (v > e1) q = Math.Max(e1, Math.Min(q, v - 1.6 * dt)); else q = q < e0 ? e0 : q > e1 ? e1 : q; if (X) p.z = q; else p.x = q; return;
             }
         }
-        bool Yasak(int i, double x, double y, double z, double boy) { if (!KatIci(i, x, z)) return false; double t = KatY(i, x, z); int j = i * 6; return y <= t - .5 && y + boy >= t - .36 && y >= Math.Min(C.Kat[j + 4], C.Kat[j + 5]) - 1; }
+        bool Yasak(int i, double x, double y, double z, double boy) { if (!KatIci(i, x, z)) return false; double t = KatY(i, x, z); int j = i * 6; return y <= t - .5 && y + boy >= t - ((C.Eksen[i] & 8) != 0 ? .5 : .36) && y >= Math.Min(C.Kat[j + 4], C.Kat[j + 5]) - 1; }
         readonly Nokta _q = new Nokta(); readonly List<int> _al = new List<int>();
         public void Alti(Nokta p, double boy, Nokta o)
         {
@@ -89,7 +100,7 @@ namespace SonCephe.Web.Oyun
                 int i = _al[n], j = i * 6; var K = C.Kat; if (!Yasak(i, p.x, p.y, p.z, boy)) continue;
                 if (o != null && !Yasak(i, o.x, p.y, o.z, boy)) { if (!Yasak(i, o.x, p.y, p.z, boy)) p.x = o.x; else if (!Yasak(i, p.x, p.y, o.z, boy)) p.z = o.z; else { p.x = o.x; p.z = o.z; } continue; }
                 bool X = (C.Eksen[i] & 3) == 1; double a = K[X ? j + 2 : j] - .06, b = K[X ? j + 3 : j + 1] + .06, v = X ? p.z : p.x, x = p.x, z = p.z; if (Math.Abs(b - v) < Math.Abs(a - v)) { double w = a; a = b; b = w; }
-                for (int t = 0; t < 2; t++) { double h = t == 0 ? a : b; _q.x = X ? x : h; _q.y = p.y; _q.z = X ? h : z; Carp(_q, .3, p.y, 0); if (Math.Abs((X ? _q.z : _q.x) - h) < .35 && !Yasak(i, _q.x, p.y, _q.z, boy)) { double ix = _q.x - p.x, iz = _q.z - p.z, l = Math.Sqrt(ix * ix + iz * iz), k = o != null && l > .05 ? .05 / l : 1; p.x += ix * k; p.z += iz * k; break; } } // yürürken bir adımda en çok 5 cm: gövde metrelerce yana atılmaz
+                for (int t = 0; t < 2; t++) { double h = t == 0 ? a : b; _q.x = X ? x : h; _q.y = p.y; _q.z = X ? h : z; Carp(_q, .3, p.y, 0); if (Math.Abs((X ? _q.z : _q.x) - h) < .35 && !Yasak(i, _q.x, p.y, _q.z, boy)) { double ix = _q.x - p.x, iz = _q.z - p.z, l = Math.Sqrt(ix * ix + iz * iz), k = o != null && l > .05 && !HareketHizi.Web ? .05 / l : 1; p.x += ix * k; p.z += iz * k; break; } } // yürürken bir adımda en çok 5 cm: gövde metrelerce yana atılmaz
             }
         }
         readonly Nokta _sg = new Nokta();
@@ -110,11 +121,9 @@ namespace SonCephe.Web.Oyun
 
         // ---- kamera ve araç ışını
         double IKameraDunyasi.Isin(Nokta o, double dx, double dy, double dz, double en) => Bek(o.z) ? beklemeKamera != null ? beklemeKamera.Isin(o, dx, dy, dz, en) : dy < 0 ? Math.Min(en, o.y / -dy) : en : kalkan != null ? kalkan.Isin(o.x, o.y, o.z, dx, dy, dz, C.Isin(o.x, o.y, o.z, dx, dy, dz, en)) : C.Isin(o.x, o.y, o.z, dx, dy, dz, en);
-        double IKameraDunyasi.Kat(Nokta a, Nokta b)
-        {
-            if (Bek(a.z)) return beklemeKamera != null ? beklemeKamera.Kat(a, b) : 1; double x = b.x - a.x, y = b.y - a.y, z = b.z - a.z, l = Math.Sqrt(x * x + y * y + z * z); if (l < .01) return 1; double t = C.Isin(a.x, a.y, a.z, x / l, y / l, z / l, l + .2); if (t >= l + .2) return 1; return HM.Kis((t - .2) / l, 0, 1);
-        }
-        double IKameraDunyasi.Zemin(double x, double z, double y) { if (Bek(z)) return beklemeKamera != null ? beklemeKamera.Zemin(x, z, y) : 0; double g = Zemin(x, z, y - .3); return g < y - 8 ? -1e6 : g; }
+        double IKameraDunyasi.Kat(Nokta a, Nokta b, double pay) => Cevre.Kat(a, b, pay);
+        double IKameraDunyasi.Zemin(double x, double z, double y) => Bek(z) ? beklemeKamera != null ? beklemeKamera.Zemin(x, z, y) : 0 : C.Zemin(x, z, y - .3);
+        bool IKameraDunyasi.KatYer(Nokta a, Nokta b, double h, out double kay) => Cevre.KatYer(a, b, h, out kay); void IKameraDunyasi.It(Nokta p, double r) => Cevre.It(p, r); double IKameraDunyasi.BasEgik(Nokta c, double ayak) => Cevre.BasEgik(c, ayak);
 
         // ---- merdivenler
         /// <summary>Haritanın dik merdivenleri. Küçük haritalarda verinin içindedir; Ada'nınkiler web/merdiven95.js ADA, Çanakkale'ninkiler siper merdivenleridir (SiperSorgu.Merdivenler).</summary>
