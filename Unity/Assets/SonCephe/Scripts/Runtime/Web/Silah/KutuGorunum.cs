@@ -45,9 +45,9 @@ namespace SonCephe.Web.Silah
                 var h = await Icerik.Al<GameObject>(HEYKEL);
                 if (h == null) return true;
                 if (_bitti || this == null) { Icerik.Birak<GameObject>(HEYKEL); return false; }
-                _heykel = true; var mf = o.GetComponentInChildren<MeshFilter>(); float ust = 0f;
+                _heykel = true; _acilir = WebTablo.Bul(o.transform, "Kapak"); var mf = _acilir != null ? _acilir.GetComponent<MeshFilter>() : o.GetComponentInChildren<MeshFilter>(); float ust = 0f;
                 if (mf != null && mf.sharedMesh != null) { var k0 = mf.sharedMesh.bounds; ust = o.transform.InverseTransformPoint(mf.transform.TransformPoint(new Vector3(k0.center.x, k0.max.y, k0.center.z))).y; }
-                Instantiate(h, o.transform, false).transform.localPosition = new Vector3(0f, ust, 0f);
+                var hy = Instantiate(h, o.transform, false).transform; hy.localPosition = new Vector3(0f, ust, 0f); if (_acilir != null) hy.SetParent(_acilir, true); // heykel kapakla birlikte devrilir
                 return true;
             }
             if (kral) { _g = o.transform; GorunumKaresi.Ekle(this); return true; }
@@ -67,6 +67,13 @@ namespace SonCephe.Web.Silah
             }
             _t = Random.value * 20f; Yerlestir(); GorunumKaresi.Ekle(this);
             return true;
+        }
+
+        // askerî sandığın kapağı: başında biri diz çökünce kalkar, kimse kalmayınca iner
+        Transform _acilir; float _acik; const float ACIK_ACI = 100f, AC_SN = .45f;
+        public void KapakKare(float dt, bool ac)
+        {
+            if (_acilir == null || _acik == (ac ? 1f : 0f)) return; _acik = Mathf.MoveTowards(_acik, ac ? 1f : 0f, dt / AC_SN); _acilir.localRotation = Quaternion.Euler(0f, 0f, -ACIK_ACI * Mathf.SmoothStep(0f, 1f, _acik)); // web +z dönüşü Unity'de −z
         }
 
         /// <summary>Sandık boşaldı: hareket durur, amblem söner.</summary>

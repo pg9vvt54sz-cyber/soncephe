@@ -14,7 +14,7 @@ namespace SonCephe.Web.Savas
         public string id = "", ad = "", desen = ""; public Vector3 yer; public float yon; public readonly List<YerdekiEsya> esya = new List<YerdekiEsya>();
         /// <summary>Yardım sandığının modeli YardimSandigi'ndadır; burada yalnız içindekiler durur.</summary>
         public bool bos, yardim;
-        internal double t0; internal float isik = 1f, uzak, olcum = 1e9f; internal Quaternion don = Quaternion.identity; internal bool istendi; internal GameObject uzakModel; internal KutuGorunum yakinModel;
+        internal double t0, acT, acikT = -1; /* kapağı bu ana kadar açık durur */ internal float isik = 1f, uzak, olcum = 1e9f; internal Quaternion don = Quaternion.identity; internal bool istendi; internal GameObject uzakModel; internal KutuGorunum yakinModel;
     }
 
     /// <summary>
@@ -149,6 +149,10 @@ namespace SonCephe.Web.Savas
         public OlumSandigi Yakin(Vector3 p, float d = AcUzak) { OlumSandigi b = null; for (int i = 0; i < L.Count; i++) { var s = L[i]; if (s.bos || Mathf.Abs(s.yer.y - p.y) > 2f) continue; float q = Yatay(s, p); if (q < d) { d = q; b = s; } } return b; }
         public void Ac(OlumSandigi s) { if (s == null || s.bos) return; _acik = s; Pencere(true); }
         public void PencereKapat() { if (_acik == null) return; _acik = null; _ac.Clear(); _imza = 0; if (Degisti != null) Degisti(); }
+        /// <summary>Başında biri var: kapak el değdiği anda kalkar, o gidince iner.</summary>
+        void Acil(OlumSandigi s) { if (_t >= s.acikT) s.acT = _t + .32; s.acikT = _t + .3; }
+        /// <summary>Uzaktaki oyuncu bir sandığın başında diz çöktü.</summary>
+        internal void UzakAcik(Vector3 p) { OlumSandigi b = null; float d = AcUzak; for (int i = 0; i < L.Count; i++) { var s = L[i]; if (Mathf.Abs(s.yer.y - p.y) > 2f) continue; float q = Yatay(s, p); if (q < d) { d = q; b = s; } } if (b != null) Acil(b); }
         Vector3 _oyuncu;
         void Pencere(bool zorla)
         {
@@ -160,13 +164,14 @@ namespace SonCephe.Web.Savas
         /// <param name="uygun">Oyuncu sağ, ayakta ve araçsız; değilse açık pencere kapanır.</param>
         public void Kare(float dt, Vector3 oyuncu, bool uygun)
         {
-            _oyuncu = oyuncu; if (L.Count == 0) return; _t += dt; int n = 0;
+            _oyuncu = oyuncu; if (L.Count == 0) return; _t += dt; if (_acik != null) Acil(_acik); int n = 0;
             for (int i = 0; i < L.Count; i++)
             {
                 var s = L[i]; float d = Yatay(s, oyuncu); s.uzak = d; if (s.yardim) continue; bool g = d < (s.bos ? 60f : 260f), yakin = s.yakinModel != null && d < 38f;
                 if (d < 90f && d < s.olcum * .5f) { s.olcum = d; Oturt(s); }
                 if (d < 34f && !s.istendi) { s.istendi = true; YakinKur(s); }
                 if (s.uzakModel != null && s.uzakModel.activeSelf != (g && !yakin)) s.uzakModel.SetActive(g && !yakin); if (s.yakinModel != null && s.yakinModel.gameObject.activeSelf != yakin) s.yakinModel.gameObject.SetActive(yakin);
+                if (s.yakinModel != null) s.yakinModel.KapakKare(dt, _t < s.acikT && _t > s.acT);
                 if (s.isik <= 0f) continue; s.isik = Mathf.Clamp01((float)(ISIK_SN - _t + s.t0) / 1.2f); if (s.isik <= 0f || !g || n >= ISIK || _isik == null) continue;
                 Renkler(s.desen, out var a, out var b, out float tur); float e = d > 60f ? Mathf.Min(2.6f, d / 60f) : 1f; Vector4 A = a.linear, B = b.linear; A.w = tur; B.w = e; var y = new Vector4(s.yer.x, s.yer.y, s.yer.z, s.isik);
                 for (int j = n * 100, w = j + 100; j < w; j++) { ref var k = ref _isik.K[j]; k.a = y; k.b = A; k.c = B; } _isik.Degisti(n++);

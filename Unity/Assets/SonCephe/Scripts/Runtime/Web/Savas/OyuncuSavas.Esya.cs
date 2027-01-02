@@ -22,7 +22,11 @@ namespace SonCephe.Web.Savas
             toplama.Sor = (l, elle) => { l.yuva = canta.ElYuva == 1 ? 1 : 0; if (Net) Mac.EsyaAl(l.id, elle || l.sandik != null, l.yuva); };
         }
         // eşya hemen alınır; uzanma hareketi arka arkaya toplarken her eşyada baştan başlamaz
-        double _alHareket = -9e9; void AlHareketi(YerdekiEsya l, double sure) { if (H.animator == null || El == ElIsi.Bomba || S.Ms - _alHareket < 380) return; _alHareket = S.Ms; H.animator.Eylem("Al", .5f); }
+        double _alHareket = -9e9; void AlHareketi(YerdekiEsya l, double sure)
+        {
+            bool dur = G.hiz < .3 && G.durus == 0; if (H.animator == null || El == ElIsi.Bomba || H.animator.SandikVar || S.Ms - _alHareket < (dur ? 800 : 380)) return; _alHareket = S.Ms; // dururken çömelip alır, yürürken eğilmeden uzanır
+            bool ele = l.Silah && (Sirtta || canta.Elde == null || canta.Yuva[0] != null && canta.Yuva[1] != null); H.animator.Eylem(ele ? "Al_Silah" : "Al", dur ? ele ? 1f : .9f : .5f);
+        }
 
         /// <summary>Eşya çantaya girer: çevrim dışında kendi kuralıyla, çevrim içinde sunucu verince (EsyaKalkti).</summary>
         void Aldim(YerdekiEsya l, bool elle)
@@ -100,7 +104,8 @@ namespace SonCephe.Web.Savas
 
         // ------------------------------------------------------------------ kaldırma
         int _kal = -1; float _kalT; Vector3 _kalYer; float _yardimT = -99f; bool _kaldirildim; const float KaldirSn = 4f, KaldirUzak = 2.6f;
-        public bool Kaldiriyor => _kal >= 0; /// <summary>Beni kaldıran kişi; −1 yok.</summary>
+        public bool Kaldiriyor => _kal >= 0; /// <summary>Kaldırdığım kişi; −1 yok.</summary>
+        internal int Kaldirilan => _kal; /// <summary>Beni kaldıran kişi; −1 yok.</summary>
         public int Kaldiran => Net ? Mac.Kaldiran : -1;
         SavasHedefi KaldirAday()
         {
@@ -119,7 +124,7 @@ namespace SonCephe.Web.Savas
             {
                 case "yardim": if (!Net || !yarali || Time.time - _yardimT <= 6f) return true; _yardimT = Time.time; Mac.YardimIste(); S.Duyur("Takımına yardım çağrısı gitti", 1.6f); Ses("ui_onay", .6f); return true;
                 case "sandik": S.sandik.Ac(S.sandik.Yakin(Yer)); return true; case "sandik_kapat": S.sandik.PencereKapat(); return true;
-                case "kaldir": if (Kaldiriyor) return true; var h = KaldirAday(); if (h == null) return true; _kal = h.no; _kalT = 0f; _kalYer = Yer; Mac.KaldirmayaBasla(_kal); K.NisanBirak(); atis.DolumIptal(); if (G.durus == 0) H.Mantik.DurusDugmesi(1); if (H.animator != null && !H.animator.Jest("Revive_Kneel")) H.animator.Eylem("Kaldir", KaldirSn, true); return true;
+                case "kaldir": if (Kaldiriyor) return true; var h = KaldirAday(); if (h == null) return true; _kal = h.no; _kalT = 0f; _kalYer = Yer; Mac.KaldirmayaBasla(_kal); K.NisanBirak(); atis.DolumIptal(); if (G.durus == 2) H.Mantik.DurusYap(1); if (H.animator != null) H.animator.Eylem("Kaldir", KaldirSn, true); return true;
             }
             return false;
         }

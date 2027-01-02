@@ -51,6 +51,7 @@ namespace SonCephe.Web.Savas
         /// <summary>Elde ne var (web elHal).</summary>
         public ElIsi El => bomba.Hal != BombaHali.Yok ? ElIsi.Bomba : Bicakta ? ElIsi.Bicak : Sirtta || canta.Elde == null ? ElIsi.Yumruk : ElIsi.Silah;
         public bool Havada => H.baglam.havada; bool Suda => G.suda; bool Aracta => H.baglam.aracta; bool Tirman => H.Mantik.yuruyus.tir != null || H.Mantik.hal == HareketHali.Merdiven;
+        bool _sandikAcik;
         bool Yaya => sag && !yarali && !Aracta && !Havada;
         /// <summary>Havan ya da obüs başında: ateş ve nişan düğmeleri o silahındır; yumruk, bıçak, bomba ve el dürbünü çalışmaz (game.js: HAVAN.oyuncu true dönünce silah işlenmez).</summary>
         bool Agirda => H.tutulu != null;
@@ -248,7 +249,7 @@ namespace SonCephe.Web.Savas
         /// <summary>HareketYonetici.Update'ten sonra, animasyondan önce.</summary>
         internal void Kare(float dt)
         {
-            _kare++; var g = G; var bg = H.baglam; g.yasiyor = sag; if (g.yarali != yarali) { g.yarali = yarali; if (yarali) g.durus = 2; } hedef.konum = Yer; hedef.durus = g.durus; hedef.yasiyor = sag; hedef.yarali = yarali; hedef.arac = arac; hedef.yon = H.transform.eulerAngles.y;
+            _kare++; var g = G; var bg = H.baglam; g.yasiyor = sag; if (g.yarali != yarali) { g.yarali = yarali; if (yarali) g.durus = 2; } if (H.animator != null) { H.animator.kaldiriliyor = yarali && Kaldiran >= 0; bool sa = S.sandik.Acik != null; if (sa != _sandikAcik) { _sandikAcik = sa; if (!H.baglam.fpp || !sa) H.animator.Sandik(sa); } } hedef.konum = Yer; hedef.durus = g.durus; hedef.yasiyor = sag; hedef.yarali = yarali; hedef.arac = arac; hedef.yon = H.transform.eulerAngles.y;
             if (!sag) { K.NisanBirak(); if (bomba.Hal != BombaHali.Yok) BombaBirak(false); elDurbunu.Ayar(false, false); optik.Kare(dt, false, Durbun, g.yaw, g.pitch); bulanik.Kare(dt); ses.Kare(dt); Baglam(dt); return; }
             // su: silah sırta gider, çıkınca geri gelir (girdiğin andaki silah)
             if (Suda != _suda) { _suda = Suda; if (_suda) { _suSilah = !Sirtta && canta.Elde != null; IyilesmeKes("suya girdin"); atis.DolumIptal(); K.NisanBirak(); if (bomba.Hal != BombaHali.Yok) BombaBirak(false); if (Bicakta) { Bicakta = false; yakin.Birak(); } Sirtta = true; _silahYaz = true; S.CantaDegisti(); } else if (_suSilah && canta.Elde != null) { _suSilah = false; Kina(false); } }

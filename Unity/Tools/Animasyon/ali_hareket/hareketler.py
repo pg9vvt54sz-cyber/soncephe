@@ -124,13 +124,112 @@ def kosu_hava(ad):
     """Koşarak zıplama: kalkış ve iniş eski klibindir, havada çizimdeki duruşa geçer (ön diz yukarıda, arka baldır geride, kollar açık)."""
     t, h, q = eski('zip', ad); n = 30; x = np.linspace(0, t[-1], n); h, q = ornekle((t, h, q), x); sol = '_S_' in ad; p = HAVA if sol else ayna(HAVA); _, H, Q, *_ = klip([(0, p), (t[-1], p)], t[-1], 2); s = x / x[-1]; w = .9 * yum(.06, .34, s) * (1 - yum(.56, .9, s)); h, q = karistir((h, q), (np.tile(H[0], (n, 1)), np.tile(Q[0], (n, 1, 1))), w)
     return x, h, q, np.array([eklem(a, b) for a, b in zip(h, q)]), {}, {}
-def ayna(k):
+def ayna(k, tam=True):
     r = {}
-    for a, v in {**VAR, **k}.items():
+    for a, v in ({**VAR, **k} if tam else k).items():
         if a[-1] in 'LR': v = list(v) if isinstance(v, (list, tuple)) else v; r[a[:-1] + 'LR'['RL'.index(a[-1])]] = ([v[0], -v[1], -v[2]] if a[0] == 'f' else [-v[0], *v[1:]]) if isinstance(v, list) and len(v) == 3 else v
         else: r[a] = [v[0], -v[1], -v[2]] if a in ('gov', 'gog', 'bas') else [-v[0], *v[1:]]
     return r
-KLIP = dict(Pencere_Kos=lambda: pencere(5), Pencere_Dur=lambda: pencere(0), Tir_Yuksek_Dur=lambda: tirman(0, 1.8), Tir_Yuksek_Kos=lambda: tirman(4.5, 1.8), Tir_Orta_Dur=lambda: tirman(0, 1.25), Tir_Orta_Kos=lambda: tirman(4.5, 1.25), Duvar_Dur=lambda: tirman(0, 1.6, True), Duvar_Kos=lambda: tirman(4.5, 1.6, True),
+def ters(R): return np.degrees([np.arcsin(np.clip(-R[1, 2], -1, 1)), np.arctan2(R[0, 2], R[2, 2]), np.arctan2(R[1, 0], R[1, 1])]) # eul'un tersi
+def depar(ad):
+    """Depar (çizim 09-10): basan ayağın yolu eskisidir (hız ölçüsü değişmez); gövde öne yatar, öndeki diz kalçaya çıkar, arkadaki bacak tam açılır, kollar karşılıklı savrulur."""
+    t, h, q = eski('ali', ad); n = len(t); H, Q, E = [], [], []
+    for i in range(n):
+        u = i / (n-1); P = eklem(h[i], q[i]); G = K.dunya(L, q[i]); R = {a: ters(qR(G[NO[a]]) @ G0[NO[a]].T) for a in ('Hips', 'UpperChest', 'Head', 'Left_Foot', 'Right_Foot')}
+        k = {a: np.asarray(v, float) for a, v in VAR.items()}; k.update(kal=h[i] + [0, .02 + .025*np.cos(4*np.pi*(u - .30)), -.03], gov=R['Hips']*[0, 1, 1] + [37, 0, 0], gog=R['UpperChest']*[0, 1.5, 1] + [47, 0, 0], bas=R['Head']*[0, 1, 1] + [4, 0, 0])
+        for s, o, y in (('L', .86, 1), ('R', .36, -1)):
+            d = (u - o + .5) % 1 - .5; a = P[NO[('Left_' if y > 0 else 'Right_') + 'Foot']].copy(); f = R[('Left_' if y > 0 else 'Right_') + 'Foot'].copy(); w = np.exp(-((d + .06) / .095)**2) # ön diz: ayağın öne çıkışından hemen önce
+            a += [0, .17*w, .01*w]; k['ay'+s] = a; k['f'+s] = f; k['z'+s] = np.array([.12*y, .25, 1]); k['t'+s] = np.array([26 * yum(.16, .30, a[1]) * (a[2] < -.1)])
+            c = .5 - .5*np.cos(2*np.pi*(u - o)); c = c - .12*np.sin(2*np.pi*c)/2 # 1: bu yandaki kol önde (öteki ayakla birlikte)
+            S = np.array([.27, .93, -.16]); M = np.array([.34, .78, .28]); F = np.array([.15, 1.17, .70]); e = (1-c)**2*S + 2*c*(1-c)*M + c*c*F; k['el'+s] = e*[y, 1, 1] + [h[i][0], h[i][1]-.81, 0]
+            pb, pf = np.array([.75, .75, -.55]), np.array([.35, -1, -.25]); k['p'+s] = (pb + (pf - pb)*yum(.25, .8, c))*[y, 1, 1]; k['w'+s] = np.array([.6]); k['k'+s] = np.array([.14]); k['d'+s] = (1-c)*np.array([.05*y, -.9, -.1]) + c*np.array([-.05*y, .85, .55]); k['a'+s] = np.array([-.9*y, -.15, .1]) # açık el, avuç içe
+        q_, p, _ = coz(k); Q.append(q_); E.append(p); H.append(k['kal'])
+    Q = np.array(Q); Q[-1], H[-1], E[-1] = Q[0], H[0], E[0]
+    for i in range(1, n): Q[i] *= np.where((Q[i]*Q[i-1]).sum(1, keepdims=True) < 0, -1, 1)
+    return t, np.array(H), Q, np.array(E), {}, {}
+# ---- tam gövdeyle oynayan eylemler (çizim 11-15, 18): dururken bacaklar da oynar, yürürken yalnız belden yukarısı
+DUR = dict(DURUS, elL=[.25, .90, .05], elR=[-.25, .90, .04])
+def NOKTA(s, yon=-1): return {'d'+s: [0, yon, .25], 'a'+s: [-.2 if s == 'L' else .2, -.1, -1], 'w'+s: .7, 'k'+s: .35} # parmaklar aşağı, avuç geriye
+COMEL = dict(kal=[0, .46, -.17], gov=[34, 0, 0], gog=[64, 0, 0], bas=[30, 0, 0], ayL=[.22, Y, .10], ayR=[-.20, Y+.02, -.10], fL=[0, 14, 0], fR=[10, -14, 0], tR=10, zL=[.45, .3, 1], zR=[-.45, .3, 1]) # geniş, derin çömelme
+KESE = dict(kal=[0, .95, -.01], gov=[3, 0, 0], gog=[14, 0, 0], bas=[36, 0, 0], ayL=[.20, Y, .06], ayR=[-.19, Y, -.04], fL=[0, 10, 0], fR=[0, -12, 0], tR=0, zL=[.3, 0, 1], zR=[-.3, 0, 1], elL=[.10, 1.00, .27], elR=[-.10, 1.02, .25], pL=[.9, -.5, -.4], pR=[-.9, -.5, -.4], dL=[-.75, -.35, .35], dR=[.75, -.5, .2], aL=[0, -.2, -1], aR=[0, -.2, -1], wL=.8, wR=.8, kL=.5, kR=.55) # iki el beldeki kesede
+def al(sol=False):
+    S = .9
+    k = [(0, DUR), (.12*S, dict(DUR, bas=[30, 0, 0], gog=[10, 0, 0], kal=[0, .94, -.02])),
+         (.26*S, dict(COMEL, kal=[0, .72, -.14], gov=[22, 0, 0], gog=[58, -6, 0], bas=[40, 0, 0], ayR=[-.17, Y+.04, -.16], fR=[20, -8, 0], tR=18, elL=[.18, .38, .40], elR=[-.27, .66, .14], pL=[.6, .2, -1], pR=[-.8, .2, -.8], **NOKTA('L'))),
+         (.42*S, dict(COMEL, elR=[-.08, .13, .36], elL=[.28, .54, .24], pR=[-.7, .3, -.9], pL=[.9, .2, -.5], dL=[-.3, -.5, .9], aL=[0, -1, -.3], wL=.6, kL=.35, **NOKTA('R'))),
+         (.52*S, dict(kal=[0, .49, -.17], elR=[-.08, .17, .35], kR=.75)),
+         (.74*S, dict(KESE, kal=[0, .84, -.06], gov=[12, 0, 0], gog=[26, 0, 0], elL=[.11, .86, .30], elR=[-.10, .88, .28], ayR=[-.19, Y+.02, -.06])),
+         (.88*S, KESE), (S, DUR)]
+    if sol: k = [(t, ayna(v, False)) for t, v in k] # sağ elde silah varken sol el alır
+    return yerde(k, S, 46)
+def al_silah():
+    S = 1.
+    alcak = dict(kal=[0, .70, -.16], gov=[22, 0, 0], gog=[42, 0, 0], bas=[20, 0, 0], ayL=[.20, Y, .22], ayR=[-.19, Y, -.20], fL=[0, 10, 0], fR=[6, -16, 0], tR=4, elR=[-.16, .55, .26], elL=[.06, .44, .58], pR=[-.7, .1, -1], pL=[.7, -.3, -.6], dR=[.1, -.5, 1], aR=[1, -.1, .1], dL=[-.3, -.3, 1], aL=[0, .9, .3], wR=.8, wL=.8, kR=.8, kL=.6)
+    k = [(0, DUR), (.10*S, dict(DUR, bas=[26, 0, 0], gog=[10, 0, 0], kal=[0, .94, -.02])),
+         (.34*S, dict(COMEL, kal=[0, .46, -.17], elR=[-.10, .15, .44], elL=[.28, .58, .26], pR=[-.7, .3, -.9], pL=[.9, .2, -.5], dL=[-.3, -.5, .9], aL=[0, -1, -.3], wL=.6, kL=.35, dR=[.1, -.4, 1], aR=[.4, -1, .1], wR=.9, kR=.25)),
+         (.44*S, dict(elR=[-.10, .17, .42], elL=[.10, .26, .56], kR=.85, dL=[-.2, -.5, 1], aL=[0, -1, .2], wL=.8, kL=.5)),
+         (.66*S, alcak),
+         (.86*S, dict(alcak, kal=[0, .92, -.03], gov=[6, 0, 0], gog=[16, 0, 0], bas=[8, 0, 0], ayR=[-.17, Y, -.12], elR=[-.17, .96, .20], elL=[.10, .84, .42])),
+         (S, dict(DUR, elR=[-.15, 1.02, .22], elL=[.14, .88, .36], dR=[.3, -.5, .8], aR=[1, 0, .1], dL=[-.3, -.1, 1], aL=[0, .9, .3], wR=.8, wL=.8, kR=.8, kL=.6))]
+    return yerde(k, S, 50)
+TEK = dict(kal=[0, .50, -.14], gov=[10, 0, 0], gog=[26, 0, 0], bas=[20, 0, 0], ayL=[.17, Y, .20], fL=[0, 6, 0], zL=[.25, .3, 1], ayR=[-.15, .17, -.54], fR=[80, 0, 0], tR=42, zR=[-.22, -.3, 1]) # sağ diz yerde
+RIM = .42 # sandığın ağzı
+def sandik_ac():
+    S = 1.; k = [(0, DUR), (.22*S, dict(DUR, kal=[0, .78, -.10], gov=[16, 0, 0], gog=[30, 0, 0], bas=[26, 0, 0], ayR=[-.14, .20, -.30], fR=[44, 0, 0], tR=34, ayL=[.16, Y+.02, .14], elL=[.26, .74, .34], elR=[-.26, .72, .30])),
+        (.46*S, dict(TEK, elL=[.24, RIM, .50], elR=[-.24, RIM, .50], pL=[.9, -.1, -.6], pR=[-.9, -.1, -.6], dL=[-.1, .1, 1], dR=[.1, .1, 1], aL=[0, .9, .4], aR=[0, .9, .4], wL=.8, wR=.8, kL=.55, kR=.55)),
+        (.78*S, dict(gog=[20, 0, 0], bas=[16, 0, 0], elL=[.26, .74, .56], elR=[-.26, .74, .56], dL=[-.1, .8, .6], dR=[.1, .8, .6], aL=[0, .5, 1], aR=[0, .5, 1])), (S, SEC(0))]
+    return yerde(k, S, 50)
+def SEC(u): a = 2*np.pi*u; return dict(TEK, gog=[52 + 3*np.sin(a), 4*np.sin(2*a), 0], bas=[38, 4*np.sin(2*a), 0], kal=[0, .50, -.10], elL=[.28, RIM+.05, .42], pL=[.9, .1, -.6], dL=[-.5, -.1, 1], aL=[0, -1, .1], wL=.9, kL=.5, elR=[-.06 + .09*np.sin(2*a), .33 + .07*np.cos(a), .52 + .05*np.sin(a)], pR=[-.8, .3, -.8], dR=[.1, -1, .5], aR=[.3, -.2, -1], wR=.7, kR=.4 + .25*np.sin(a))
+def sandik_sec(): S = 2.4; return yerde([(S*u/8, SEC(u/8)) for u in range(9)], S, 49)
+def sandik_koy():
+    S = .8; yari = dict(KESE, kal=[0, .74, -.12], gov=[18, 0, 0], gog=[34, 0, 0], bas=[40, 0, 0], ayL=[.20, Y, .16], ayR=[-.19, Y, -.22], fR=[6, -12, 0], tR=4, elL=[.11, .78, .30], elR=[-.10, .80, .28])
+    return yerde([(0, SEC(0)), (.34*S, dict(yari, kal=[0, .60, -.14], ayR=[-.17, .17, -.36], fR=[40, -8, 0], tR=30)), (.56*S, yari), (.84*S, KESE), (S, DUR)], S, 40)
+# bomba: 01 hazırlık, 02 geri açılma, 03 bırakma, 04 toparlanma (sol ayak önde, sağ el atar)
+BT = dict(kal=[0, .955, 0], gov=[2, 0, 0], gog=[8, 0, 0], bas=[22, 0, 0], ayL=[.19, Y, .05], ayR=[-.18, Y, -.05], fL=[0, 12, 0], fR=[0, -14, 0], tR=0, tL=0, zL=[.3, 0, 1], zR=[-.3, 0, 1], elR=[-.07, 1.16, .27], elL=[.06, 1.18, .30], pR=[-.9, -.6, -.3], pL=[.9, -.6, -.3], dR=[.6, .6, .5], dL=[-.6, .6, .4], aR=[.5, 0, -1], aL=[-.5, 0, -1], wR=.8, wL=.8, kR=.75, kL=.55)
+BG = dict(kal=[0, .76, -.08], gov=[6, -38, 0], gog=[-2, -62, 0], bas=[2, -6, 0], ayL=[.13, Y, .42], ayR=[-.15, .19, -.60], fL=[0, 4, 0], fR=[28, -42, 0], tR=26, zL=[.15, .2, 1], zR=[-.6, .1, .8], elR=[-.34, 1.50, -.44], pR=[-.5, -.7, -.5], dR=[.1, 1, .1], aR=[.3, .1, 1], wR=.7, kR=.75, elL=[.16, 1.38, .62], pL=[.8, -.5, .1], dL=[-.1, .25, 1], aL=[-.1, -1, .1], wL=.8, kL=.2)
+BB = dict(kal=[0, .80, .14], gov=[14, 6, 0], gog=[24, 24, -4], bas=[-4, 0, 0], ayL=[.13, Y, .42], fL=[0, 4, 0], ayR=[-.14, .30, -.52], fR=[62, -14, 0], tR=30, zR=[-.25, 0, 1], elR=[-.16, 1.66, .66], pR=[-.7, -.4, .1], dR=[0, .6, 1], aR=[0, -.8, .6], wR=.8, kR=.15, elL=[.40, .98, -.16], pL=[.8, .1, -1], dL=[.2, -1, -.2], aL=[-1, 0, 0], wL=.5, kL=.3)
+BS = dict(BB, kal=[0, .74, .12], gov=[28, 12, 0], gog=[48, 30, 0], bas=[4, 0, 0], ayR=[-.13, .22, -.40], fR=[46, -10, 0], elR=[.04, .62, .62], pR=[-.8, .2, -.6], dR=[.2, -.9, .5], aR=[.9, -.1, -.3], wR=.5, elL=[.40, .86, -.24])
+def bomba_tut():
+    S = 3.8; n = lambda g: dict(BT, kal=[0, .955 + .003*g, 0], gog=[8 - g, 0, 0], bas=[22 - g, 3*g, 0]); return yerde([(S*u/4, n([0, 1, 0, -1, 0][u])) for u in range(5)], S, 77)
+def bomba_ger(): # ilk .23 sn adım ve açılma, sonra bekleme (kod evreyi böyle sürer)
+    S = 1.9; n = lambda g: dict(BG, kal=[0, .76 + .004*g, -.08], gog=[-2 - g, -62, 0]); return yerde([(S*u/4, n([0, 1, 0, -1, 0][u])) for u in range(5)], S, 39)
+def bomba_ac(): # hazırlıktan geri açılmaya: sol ayak öne adım atar
+    S = .26; ara = dict(BG, kal=[0, .87, -.06], gov=[4, -22, 0], gog=[2, -40, 0], ayL=[.16, .22, .26], ayR=[-.17, .15, -.30], fR=[10, -30, 0], tR=8, elR=[-.34, 1.24, -.16], elL=[.16, 1.28, .48]); return yerde([(0, BT), (.5*S, ara), (S, BG)], S, 20)
+def bomba_at():
+    S = .74; itis = dict(BG, kal=[0, .78, .05], gov=[10, -8, 0], gog=[8, -14, 0], bas=[-2, 0, 0], ayR=[-.15, .24, -.58], fR=[44, -26, 0], elR=[-.38, 1.70, .02], pR=[-.9, -.2, .3], elL=[.34, 1.20, .30])
+    return yerde([(0, BG), (.15*S, itis), (.28*S, BB), (.52*S, BS), (.68*S, dict(BS, kal=[0, .80, .08], gog=[36, 20, 0], gov=[20, 8, 0])), (.86*S, dict(DUR, kal=[0, .92, .02], gog=[10, 4, 0], ayL=[.15, Y, .20], ayR=[-.13, .20, -.16], fR=[24, 0, 0], tR=20)), (S, DUR)], S, 46)
+# ---- bayılma, yaralı sürünme (çizim 11) ve kaldırma (çizim 15)
+DIRSEK = lambda s: {'d'+s: [0, .02, 1], 'a'+s: [0, -1, 0], 'w'+s: .9, 'k'+s: .15, 'p'+s: [.55 if s == 'L' else -.55, -1, -.9]} # ön kol yerde
+def SUR(u): # evre 0: sol diz öne basar
+    R = .45; k = dict(kal=[0, .40 + .012*np.cos(4*np.pi*u), -.16], gov=[72, 0, 0], gog=[95, 7*np.sin(2*np.pi*u), 0], bas=[8, 0, 0])
+    for s, y, o in (('L', 1, 0), ('R', -1, .5)):
+        for uz, o2 in (('ay', o), ('el', o + .5)):
+            f = (u - o2) % 1; ile = 1 - f/.56 if f < .56 else yum(.56, 1, f); kalk = 0 if f < .56 else np.sin(np.pi*(f-.56)/.44)
+            if uz == 'ay': k['ay'+s] = [y*(.15 + .05*ile), .158 + .05*kalk, -.84 + R*ile]; k['f'+s] = [80, -6*y, 0]; k['t'+s] = 42; k['z'+s] = [.25*y, -.45 + .5*ile, 1]
+            else: k['el'+s] = [y*(.23 + .03*kalk), .055 + .10*kalk, .22 + R*ile]; w = yum(.35, .8, ile); k['p'+s] = [y*(.9 - .35*w), .3 - 1.3*w, -1]; k['d'+s] = [-.1*y, .02, 1]; k['a'+s] = [0, -1, 0]; k['w'+s] = .9 - .5*kalk; k['k'+s] = .15 + .5*w
+    return k
+def yarali_surun(): S = 1.; return yerde([(S*u/24, SUR(u/24)) for u in range(25)], S, 41)
+def yarali_bekle(): S = 3.; return yerde([(S*u/4, (lambda g: dict(SUR(.14), kal=[0, .40 + .006*g, -.16], gog=[95 - 1.5*g, 5, 0], bas=[6 + 2*g, 5*g, 0]))([0, 1, 0, -1, 0][u])) for u in range(5)], S, 46)
+DIZLER = dict(kal=[0, .50, -.16], gov=[30, 0, 0], gog=[50, 0, 0], bas=[36, 0, 0], ayL=[.16, .15, -.52], fL=[80, 0, 0], tL=40, zL=[.2, -.3, 1], ayR=[-.16, .15, -.54], fR=[80, 0, 0], tR=40, zR=[-.2, -.3, 1], elL=[.24, .24, .44], elR=[-.26, .22, .34], pL=[.8, .1, -1], pR=[-.8, .1, -1], dL=[.1, -.9, .6], dR=[-.1, -.9, .6], aL=[0, -.4, -1], aR=[0, -.4, -1], wL=.7, wR=.7, kL=.25, kR=.25)
+KAPAN = dict(DIZLER, kal=[0, .50, -.30], gov=[76, 0, 0], gog=[110, 0, 0], bas=[62, 0, 0], ayL=[.17, .15, -.60], ayR=[-.17, .15, -.62], elL=[.22, .06, .42], elR=[-.22, .06, .36], **DIRSEK('L'), **DIRSEK('R'))
+def bayil():
+    S = 1.25; denge = dict(DUR, kal=[0, .76, -.10], gov=[30, 0, 0], gog=[54, -8, 4], bas=[34, 0, 0], ayL=[.15, Y, .14], ayR=[-.14, .20, -.34], fR=[42, 0, 0], tR=34, zL=[.15, .2, 1], elL=[.26, .58, .56], pL=[.6, -.3, -1], elR=[-.42, .82, -.34], pR=[-.5, .5, -.6], dL=[0, -.9, .5], aL=[-.2, -.3, -1], wL=.6, kL=.2, kR=.2)
+    return yerde([(0, DUR), (.24*S, denge), (.48*S, DIZLER), (.72*S, KAPAN), (.84*S, dict(KAPAN, kal=[0, .46, -.26], bas=[40, 0, 0], gog=[100, 0, 0])), (S, SUR(.14))], S, 64)
+DESTEK = dict(kal=[0, .50, -.14], gov=[6, 0, 0], gog=[22, -6, 0], bas=[4, 0, 0], ayR=[-.16, Y, .22], fR=[0, -6, 0], tR=0, zR=[-.22, .3, 1], ayL=[.15, .17, -.52], fL=[80, 0, 0], tL=42, zL=[.2, -.3, 1], elL=[.14, .98, .62], pL=[.7, -.8, -.2], dL=[-.1, .05, 1], aL=[0, -1, .2], wL=.8, kL=.3, elR=[-.16, .60, .36], pR=[-.9, .1, -.4], wR=.3, kR=.35)
+def kaldir():
+    S = 4.; yak = dict(DUR, kal=[0, .80, -.02], gov=[22, 0, 0], gog=[42, 0, 0], bas=[8, 0, 0], ayR=[-.14, Y, .18], ayL=[.15, .26, -.38], fL=[52, 0, 0], tL=36, zR=[-.15, .2, 1], elL=[.22, .78, .62], elR=[-.22, .70, .48], pL=[.7, -.5, -.6], pR=[-.7, -.5, -.6], kL=.15, kR=.15)
+    cek = dict(kal=[0, .76, -.18], gov=[14, 0, 0], gog=[32, 0, 0], bas=[10, 0, 0], ayR=[-.24, Y, .10], fR=[0, -20, 0], ayL=[.26, Y, -.06], fL=[0, 20, 0], tL=0, zL=[.45, .2, 1], zR=[-.45, .2, 1], elL=[.16, 1.12, .58], pL=[.9, -.4, -.3], elR=[-.06, .98, .46], pR=[-.9, -.5, -.2], dR=[.3, .5, 1], aR=[1, 0, -.2], wR=.8, kR=.75, dL=[-.2, 0, 1], aL=[0, -1, .1], wL=.8, kL=.35)
+    yan = dict(DUR, kal=[0, .95, 0], gog=[9, 8, 0], bas=[6, 20, 0], ayL=[.15, Y, -.08], ayR=[-.15, Y, .10], elL=[.44, 1.02, .22], pL=[.9, -.5, -.6], wL=.4, elR=[-.30, .90, .06])
+    return yerde([(0, DUR), (.35, yak), (.85, DESTEK), (1.5, dict(DESTEK, gog=[24, -6, 0], bas=[8, 4, 0])), (2.15, DESTEK), (2.65, dict(cek, kal=[0, .66, -.18], elL=[.16, .96, .60], elR=[-.06, .78, .50])), (3.15, cek), (3.6, yan), (4., yan)], S, 101)
+def yarali_kalk(): # kaldırılan kişi
+    S = 4.; dik = dict(DIZLER, kal=[0, .46, -.28], gov=[2, 0, 0], gog=[8, 0, 0], bas=[6, 20, 0], elL=[.20, .48, .06], elR=[-.20, .48, .06], pL=[.9, .1, -.5], pR=[-.9, .1, -.5], dL=[-.2, -.5, 1], dR=[.2, -.5, 1], aL=[0, -1, -.3], aR=[0, -1, -.3])
+    tek = dict(kal=[0, .52, -.16], gov=[8, 0, 0], gog=[26, 0, 0], bas=[-4, 8, 0], ayR=[-.16, Y, .22], fR=[0, -6, 0], tR=0, zR=[-.25, .3, 1], ayL=[.15, .17, -.54], fL=[80, 0, 0], tL=42, elR=[-.06, .92, .44], pR=[-.9, -.4, -.3], dR=[.2, .7, .8], aR=[1, 0, -.2], wR=.8, kR=.75, elL=[.28, .46, .16], pL=[.9, 0, -.6], wL=.2, kL=.3)
+    son = dict(DUR, kal=[0, .93, 0], gog=[14, 0, -4], bas=[12, -14, 0], ayL=[.15, Y, .08], ayR=[-.15, Y, -.06], elR=[-.46, 1.34, .16], pR=[-.4, -.6, -.8], wR=.3, elL=[.30, .88, .08])
+    dort = dict(DORT, kal=[0, .47, -.24], bas=[66, 0, 0])
+    return yerde([(0, SUR(.14)), (.55, dort), (.9, dort), (1.45, dik), (2.2, dik), (2.75, tek), (3.1, dict(tek, kal=[0, .66, -.10], ayL=[.15, .19, -.46], fL=[66, 0, 0], elR=[-.06, 1.02, .42])), (3.6, son), (4., dict(DUR, kal=[0, .965, 0], gog=[6, 0, 0], elR=[-.27, .96, .08]))], S, 101)
+KLIP = dict(Bayil=bayil, Yarali_Surun=yarali_surun, Yarali_Bekle=yarali_bekle, Yarali_Kalk=yarali_kalk, Kaldir=kaldir, Al=al, Al_Sol=lambda: al(True), Al_Silah=al_silah, Sandik_Ac=sandik_ac, Sandik_Sec=sandik_sec, Sandik_Koy=sandik_koy, Bomba_Tut=bomba_tut, Bomba_Ac=bomba_ac, Bomba_Ger=bomba_ger, Bomba_At=bomba_at, **{a: (lambda ad: lambda: depar(ad))(a) for a in ('Depar_I', 'Depar_IS', 'Depar_IL')}, Pencere_Kos=lambda: pencere(5), Pencere_Dur=lambda: pencere(0), Tir_Yuksek_Dur=lambda: tirman(0, 1.8), Tir_Yuksek_Kos=lambda: tirman(4.5, 1.8), Tir_Orta_Dur=lambda: tirman(0, 1.25), Tir_Orta_Kos=lambda: tirman(4.5, 1.25), Duvar_Dur=lambda: tirman(0, 1.6, True), Duvar_Kos=lambda: tirman(4.5, 1.6, True),
             ComBekle=combekle, YatDik=lambda: yat(False), YatCom=lambda: yat(True), KalkDik=lambda: kalk(False), KalkCom=lambda: kalk(True), Dur_K=zip_k, Dur_U=zip_u, Ileri_K=zip_k, Ileri_U=zip_u, In_Normal=lambda: inis('In_Normal', .85, .68), In_Hafif=lambda: inis('In_Hafif', .55, .80),
             **{f'{a}_{y}_U': (lambda ad: lambda: kosu_hava(ad))(f'{a}_{y}_U') for a in ('Yuru', 'Kos', 'Depar') for y in 'SL'})
-DOSYA = dict(tir=[a for a in KLIP if a.split('_')[0] in ('Pencere', 'Tir', 'Duvar')], comel=['ComBekle'], yat=['YatDik', 'YatCom', 'KalkDik', 'KalkCom'], zip=[a for a in KLIP if a[-2:] in ('_U', '_K') or a[:3] == 'In_'])
+DOSYA = dict(el=['Al', 'Al_Sol', 'Al_Silah', 'Sandik_Ac', 'Sandik_Sec', 'Sandik_Koy', 'Bomba_Tut', 'Bomba_Ac', 'Bomba_Ger', 'Bomba_At', 'Bayil', 'Yarali_Surun', 'Yarali_Bekle', 'Yarali_Kalk', 'Kaldir'], ali=['Depar_I', 'Depar_IS', 'Depar_IL'], tir=[a for a in KLIP if a.split('_')[0] in ('Pencere', 'Tir', 'Duvar')], comel=['ComBekle'], yat=['YatDik', 'YatCom', 'KalkDik', 'KalkCom'], zip=[a for a in KLIP if a[-2:] in ('_U', '_K') or a[:3] == 'In_'])
+
+DONGU = ('Sandik_Sec', 'Bomba_Tut', 'Bomba_Ger', 'Yarali_Surun', 'Yarali_Bekle') # kendi üstüne dönen klipler

@@ -58,9 +58,9 @@ namespace SonCephe.Web.Hareket
         /// <summary>ad: ağdaki durum adı ("Run_F", "Crouch_Idle", "Jump_Air", "Swim_F"…). Konum web koordinatında; kok: gövdenin yönü, yaw/pitch: bakış.</summary>
         public HareketDurumu Kare(double dt, double nx, double ny, double nz, double kok, double yaw, double pitch, string ad, bool yarali, bool yasiyor)
         {
-            if (ad == null) ad = ""; dt = Math.Max(dt, 1e-4); if (ilk || HM.Boy(nx - x, nz - z) > Math.Max(1.3, dt * 40)) { vx = vy = vz = 0; if (ilk) durus.Sifirla(yarali || Bas(ad, "Prone") ? 2 : Bas(ad, "Crouch") ? 1 : 0); ilk = false; }
+            if (ad == null) ad = ""; dt = Math.Max(dt, 1e-4); if (ilk || HM.Boy(nx - x, nz - z) > Math.Max(1.3, dt * 40)) { vx = vy = vz = 0; if (ilk) durus.Sifirla(!yarali && Bas(ad, "Prone") ? 2 : Bas(ad, "Crouch") ? 1 : 0); ilk = false; }
             else { double e = HM.Pay(dt, 14); vx += ((nx - x) / dt - vx) * e; vz += ((nz - z) / dt - vz) * e; vy += ((ny - y) / dt - vy) * e; }
-            x = nx; y = ny; z = nz; bool yatik = yarali || Bas(ad, "Prone"), comel = Bas(ad, "Crouch") || Bas(ad, "Revive"); durus.Kare(dt, yatik ? 2 : comel ? 1 : 0);
+            x = nx; y = ny; z = nz; bool yatik = !yarali && Bas(ad, "Prone"), comel = Bas(ad, "Crouch"); durus.Kare(dt, yatik ? 2 : comel ? 1 : 0);
             var d = new HareketDurumu { kok = kok, yaw = yaw, pitch = pitch, yerde = ad != "Jump_Air", yarali = yarali, dikeyHiz = double.NaN, hedefHiz = double.NaN, com = durus.com, yerdelik = durus.Yerdelik, yat = durus.hal, yatKayit = durus.kayit, yatEvre = durus.KayitEvresi }; d.HizYaz(vx, vz);
             string t = ad == "Climb_1m" ? "Engel_Dur" : ad == "Pencere_Gec" ? "Pencere_Dur" : ad == "Kenar_Cik" ? "Tir_Orta_Dur" : "";
             if (t.Length > 0) { if (ad0 != ad) { tirT = 0; kayit = d.hiz > 3 && ad != "Kenar_Cik" ? t.Replace("Dur", ad == "Climb_1m" ? "Kos_S" : "Kos") : t; } tirT += dt / HareketVeri.Sure["tir|" + kayit]; tirAd = kayit; } else tirAd = ""; ad0 = ad;

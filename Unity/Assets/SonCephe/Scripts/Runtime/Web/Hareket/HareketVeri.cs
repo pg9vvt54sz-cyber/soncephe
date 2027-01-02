@@ -55,7 +55,7 @@ namespace SonCephe.Web.Hareket
             new Halka("ali|Agir", new[] { 2.2, 2.19995, 2.2, 2.19995, 2.2, 2.19995, 2.2, 2.19995 }, new[] { 0.8097, 0.7094, 0.6748, 0.686, 0.7041, 0.686, 0.6748, 0.7094 }),
             new Halka("ali|Tempo", new[] { 4.1, 4.09995, 4.1, 4.09995, 4.1, 4.09995, 4.1, 4.09995 }, new[] { 0.726, 0.5688, 0.605, 0.5053, 0.6313, 0.5195, 0.605, 0.5582 }),
             new Halka("ali|Kos", new[] { 6.9444, 6.9445, 5.7, 5.99994, 6, 5.99994, 5.7, 6.9445 }, new[] { 0.4535, 0.3973, 0.4988, 0.3453, 0.4945, 0.355, 0.4988, 0.3973 }),
-            new Halka("ali|Depar", new[] { 7.3611, 7.36112, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, 7.36112 }, new[] { 0.4426, 0.3877, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, 0.3877 })
+            new Halka("ali|Depar", new[] { 7.0833, 7.0833, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, 7.0833 }, new[] { 0.4599, 0.4029, double.NaN, double.NaN, double.NaN, double.NaN, double.NaN, 0.4029 }) /* silahla deparın hızı (25,5 km/s): depar çevrimi silahla da tam oynar; adımın boyu aynıdır */
         };
         /// <summary>Çömelik hız halkaları: gidiş açısına göre (0°, sağa 45° adımla) klibin gerçek hızı (m/sn) ve süresi (sn).</summary>
         public static readonly Halka[] Com =

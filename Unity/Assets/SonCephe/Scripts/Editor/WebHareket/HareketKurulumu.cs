@@ -14,7 +14,7 @@ namespace SonCephe.EditorTools.WebHareket
     /// </summary>
     public static class HareketKurulumu
     {
-        const string KlipKok = "Assets/SonCephe/Art/Web/Klip/", Surum = "2";
+        const string KlipKok = "Assets/SonCephe/Art/Web/Klip/", Surum = "3";
         static readonly string[] Dosyalar = { "ali", "comel", "yat", "zip", "tir", "yuz", "hava", "dans", "olum", "el", "eski_temel", "eski_sosyal", "eski_anim51" };
         static readonly string[] Yon = { "I", "IS", "S", "GS", "G", "GL", "L", "IL" };
 
@@ -122,6 +122,7 @@ namespace SonCephe.EditorTools.WebHareket
             var par = Agac("Parasut", BlendTreeType.FreeformCartesian2D, HareketAdlari.HavaX, HareketAdlari.HavaY); foreach (var (k, x, y) in new[] { ("Parasut", 0f, 0f), ("Parasut_Fren", 0f, -1f), ("Parasut_Sag", 1f, 0f), ("Parasut_Sol", -1f, 0f) }) Ekle(par, Klip("hava", k), new Vector2(x, y)); Durum(m, HareketAdlari.Parasut, par);
             Durum(m, HareketAdlari.Merdiven, Klip("tir", "Merdiven"), HareketAdlari.MerT);
 
+            var yar = Agac("Yarali", BlendTreeType.Simple1D, HareketAdlari.Hiz); Ekle(yar, Klip("el", "Yarali_Bekle"), 0f); Ekle(yar, Klip("el", "Yarali_Surun"), .35f); Durum(m, HareketAdlari.Yarali, yar, HareketAdlari.Evre);
             foreach (var g in HareketAdlari.Zamanli) for (int i = 2; i < g.Length; i++) Durum(m, g[i], Klip(g[1], g[i]), g[0]);
             foreach (var g in HareketAdlari.Serbest) for (int i = 1; i < g.Length; i++) Durum(m, g[i], Klip(g[0], g[i]), null, g[0] == "olum" ? 1.12f : 1f); // aliOlum.js HIZ
         }

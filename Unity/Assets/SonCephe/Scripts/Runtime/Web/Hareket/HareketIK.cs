@@ -84,7 +84,7 @@ namespace SonCephe.Web.Hareket
             _atisT = d.atis ? 0f : _atisT + dt; _zip = Mathf.MoveTowards(_zip, d.hal == GovdeHali.Yer && _a.zipla.hal != ZiplaHali.Yok ? 1f : 0f, dt / (_a.zipla.hal != ZiplaHali.Yok ? .1f : .3f)); bool atla = _a.AtlaSilahla; float sp = atla ? 1f : Mathf.SmoothStep(0f, 1f, _a.SilahPay); bool tut = detay >= 1 && (yer || atla) && d.el == ElHali.Silah && sp > 0f && _silah != null && _tutus != null && _tut.Hazir;
             if (tut)
             {
-                var g = Girdi(dt, detay, d, u, sp); BasDuz(sag, LobiTutus.BasEgik(g, sp), sp); var q = _tut.Gogus(_silah, g, sp); Quaternion h0 = _k[Head].rotation, p = Quaternion.Slerp(Quaternion.identity, q, 1f / _omurga); Dondur(Spine, p); Dondur(Chest, p); Dondur(Upper, p); if (_k[Neck] != null) Dondur(Neck, Quaternion.Slerp(Quaternion.identity, h0 * Quaternion.Inverse(_k[Head].rotation), .5f)); _k[Head].rotation = h0;   // baş bakılan yönde kalır
+                var g = Girdi(dt, detay, d, u, sp); BasDuz(sag, LobiTutus.BasEgik(g, sp), sp); var q = _tut.Gogus(_silah, g, sp * (1f - _a.TamPay)); Quaternion h0 = _k[Head].rotation, p = Quaternion.Slerp(Quaternion.identity, q, 1f / _omurga); Dondur(Spine, p); Dondur(Chest, p); Dondur(Upper, p); if (_k[Neck] != null) Dondur(Neck, Quaternion.Slerp(Quaternion.identity, h0 * Quaternion.Inverse(_k[Head].rotation), .5f)); _k[Head].rotation = h0;   // baş bakılan yönde kalır
                 _tut.GogusSon(); var ek = Omurga(u, yuk, ile, sag, LobiTutus.BasEgik(g, sp)); _tut.Mac(_silah, _tutus, g, sp, ek); _solPay = sp; SilahEkle(true); if (atla) SolDayan((float)d.tirEvre);
             }
             else { SilahEkle(false); if (yer && d.el == ElHali.Silah) BasDuz(sag, 0f, sp); Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) { if (d.el == ElHali.Bicak) Bicak(); Eller(dt, detay, d, u); } else _solPay = 0f; _kavPay = Mathf.MoveTowards(_kavPay, _kavra != null && yer && (d.el != ElHali.Silah || _silah == null) ? 1f : 0f, dt * 9f); if (detay >= 1) _tut.Kavra(_kavra, _kavPay); }
@@ -169,7 +169,7 @@ namespace SonCephe.Web.Hareket
             return new LobiTutus.MacGirdi
             {
                 dt = dt, hiz = hiz, yon = _a.GidisYonu, evre = (float)_a.adim.evre, com = (float)d.com, yat = yat, surun = d.hal == GovdeHali.Yat ? LobiTutus.Yum(.08f, .3f, hiz) * LobiTutus.Yum(.6f, .95f, yat) : 0f, hava = z == ZiplaHali.Ucus || z == ZiplaHali.Cokus ? 1f : z == ZiplaHali.Inis ? .6f : 0f, nisan = nis, depar = _a.DeparPay,
-                dolum = s == "Doldur" ? ev : -1f, fisek = _a.dolumFisek, cek = s == "Cek" ? ev : -1f, koy = s == "Koy" ? ev : -1f, incele = s == "Incele" ? ev : -1f, eylem = _a.EylemPay, duvar = _cek, atisGecen = _atisT, savas = Mathf.SmoothStep(0f, 1f, _sav), tetik = d.nisan || _atisT < .3f, ust = u, bak = bak
+                dolum = s == "Doldur" ? ev : -1f, fisek = _a.dolumFisek, cek = s == "Cek" ? ev : -1f, koy = s == "Koy" ? ev : -1f, incele = s == "Incele" ? ev : -1f, eylem = _a.ElPayi(false), eylemSag = _a.ElPayi(true), duvar = _cek, atisGecen = _atisT, savas = Mathf.SmoothStep(0f, 1f, _sav), tetik = d.nisan || _atisT < .3f, ust = u, bak = bak
             };
         }
 

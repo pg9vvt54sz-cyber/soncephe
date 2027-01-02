@@ -111,17 +111,18 @@ def karistir(a, b, w): # a: (kalça, dönüş) → b, kare kare w
     h = a[0] + (b[0] - a[0]) * w[:, None]; q = np.stack([np.stack([slerp(a[1][i, j], b[1][i, j], w[i]) for j in range(len(L))]) for i in range(len(w))])
     for i in range(1, len(q)): q[i] *= np.where((q[i] * q[i-1]).sum(1, keepdims=True) < 0, -1, 1)
     return h, q
-def yaz(dosya, yeni):
+def yaz(dosya, yeni, dongu=()):
     """yeni: {klip adı: (zaman, kalça, dönüş)}; dosyadaki aynı adlı kliplerin verisi değişir, kalanı bayt bayt korunur."""
     f = f'{ART}/Klip/{dosya}.glb'; g = K.Glb(f); J = g.j; ad = {i: n.get('name') for i, n in enumerate(J['nodes'])}; B = bytearray(); acc, bv = [], []
     def ekle(v, tur, ek_=None): b = np.asarray(v, '<f4').tobytes() if not isinstance(v, bytes) else v; bv.append(dict(buffer=0, byteOffset=len(B), byteLength=len(b))); B.extend(b); acc.append(dict(bufferView=len(bv)-1, **tur)); return len(acc)-1
     def eski(i): a = J['accessors'][i]; v = J['bufferViews'][a['bufferView']]; o = v.get('byteOffset', 0); return ekle(g.b[o:o+v['byteLength']], {k: x for k, x in a.items() if k != 'bufferView'})
+    for a in [x for x in yeni if x not in {b['name'] for b in J['animations']}]: b = json.loads(json.dumps(J['animations'][0])); b['name'] = a; b['extras'] = {'sc': {}}; J['animations'].append(b) # dosyada olmayan klip sona eklenir
     for a in J['animations']:
         y = yeni.get(a['name'])
         for c in a['channels']:
             s = a['samplers'][c['sampler']]
             if y is None: s['input'], s['output'] = eski(s['input']), eski(s['output']); continue
             t, h, q = y; n = len(t); don = c['target']['path'] == 'rotation'; s['input'] = ekle(t, dict(componentType=5126, count=n, type='SCALAR', min=[0], max=[float(np.float32(t[-1]))])); s['output'] = ekle(q[:, NO[ad[c['target']['node']]]] if don else h, dict(componentType=5126, count=n, type='VEC4' if don else 'VEC3'))
-        if y is not None: sc = a.setdefault('extras', {}).setdefault('sc', {}); sc['sure'] = round(float(y[0][-1]), 4); sc['kare'] = round((len(y[0])-1) / float(y[0][-1]), 4); sc.pop('evre', None); sc['kaynak'] = 'ali_hareket'
+        if y is not None: sc = a.setdefault('extras', {}).setdefault('sc', {}); sc['sure'] = round(float(y[0][-1]), 4); sc['kare'] = round((len(y[0])-1) / float(y[0][-1]), 4); sc.pop('evre', None); sc['kaynak'] = 'ali_hareket'; sc.pop('dongu', None); sc.update({'dongu': True} if a['name'] in dongu or sc.get('hiz') else {}); ol = sc.get('olaylar'); sc.update({'olaylar': [o for o in ol if o[0] <= sc['sure']]} if ol else {})
     J['accessors'], J['bufferViews'], J['buffers'] = acc, bv, [dict(byteLength=len(B))]; j = json.dumps(J, separators=(',', ':'), ensure_ascii=False).encode(); j += b' ' * (-len(j) % 4); B.extend(b'\0' * (-len(B) % 4))
     open(f, 'wb').write(struct.pack('<III', 0x46546C67, 2, 28 + len(j) + len(B)) + struct.pack('<II', len(j), 0x4E4F534A) + j + struct.pack('<II', len(B), 0x004E4942) + bytes(B))
