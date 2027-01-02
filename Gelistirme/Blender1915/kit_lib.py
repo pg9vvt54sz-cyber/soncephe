@@ -166,9 +166,10 @@ class Ag:
         for _ in range(9 if s.d < 2 else 4): d = birim(V(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))); k = r.uniform(.62, .88); u = P @ d; P -= np.outer(np.maximum(0, u - k), d) # düz yüzler keser
         P *= (1 + fbm3(P * 1.7 + t, 3) * .22)[:, None]; P *= np.array(b) / 2; R = rot(r.random() * 6.3, r.uniform(-.2, .2), r.uniform(-.2, .2)) if don else np.eye(3); P = P @ R.T
         if alt is not None: P[:, 1] = np.maximum(P[:, 1], alt)
-        o = OLC[kat]; X = P[T].reshape(-1, 3); T2 = np.arange(len(X)).reshape(-1, 3); fn = np.cross(X[1::3] - X[::3], X[2::3] - X[::3]); k = np.einsum('ij,ij->i', fn, X.reshape(-1, 3, 3).mean(1)) < 0; T2[k] = T2[k][:, ::-1]; fn[k] *= -1; fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9
-        VN = np.zeros_like(P); [np.add.at(VN, T[:, q], fn) for q in range(3)]; VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-9; N = np.repeat(fn, 3, 0) * .55 + VN[T].reshape(-1, 3) * .45; a = np.abs(fn); U = np.empty((len(X), 2))
-        for i in range(len(fn)): U[i * 3:i * 3 + 3] = X[i * 3:i * 3 + 3][:, [0, 2] if a[i, 1] >= max(a[i, 0], a[i, 2]) else [2, 1] if a[i, 0] > a[i, 2] else [0, 1]] / o + t
+        # köşeler yüz yönüne (üstten, yandan, önden) göre ayrılır, aynı yöndeki komşu üçgenler köşe paylaşır: köşe sayısı düz yüzlü kayanın dörtte biri
+        o = OLC[kat]; T = T.copy(); G = P[T]; fn = np.cross(G[:, 1] - G[:, 0], G[:, 2] - G[:, 0]); k = np.einsum('ij,ij->i', fn, G.mean(1)) < 0; T[k] = T[k][:, ::-1]; fn[k] *= -1; VN = np.zeros_like(P); [np.add.at(VN, T[:, q], fn) for q in range(3)]; VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-9
+        a = np.abs(fn); e = np.where(a[:, 1] >= np.maximum(a[:, 0], a[:, 2]), 0, np.where(a[:, 0] > a[:, 2], 1, 2)); H, T2 = np.unique(T * 3 + e[:, None], return_inverse=True); T2 = T2.reshape(-1, 3); X = P[H // 3]; gn = np.zeros_like(X); [np.add.at(gn, T2[:, q], fn) for q in range(3)]; gn /= np.linalg.norm(gn, axis=1, keepdims=True) + 1e-9
+        N = gn * .7 + VN[H // 3] * .3; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; E = np.array([[0, 2], [2, 1], [0, 1]])[H % 3]; U = np.take_along_axis(X, E, 1) / o + t
         s.ham(X + np.array(c, float), N, U, T2, kat, s.tonla(.1) if renk is None else renk)
     def moloz(s, c, r, n, kat='blok', bo=(.12, .42), yuk=.5, yer=None):
         """döküntü yığını"""

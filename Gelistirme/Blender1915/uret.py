@@ -55,6 +55,6 @@ def yaz(M):
     yol = KOK + '/web/harita/c1915/'; open(yol + 'kit.bin', 'wb').write(bin_); json.dump(dict(G=G, uz={a: m.get('uz', 240) for a, m in J.items()}, L={a: m['L'] for a, m in J.items() if m.get('L')}), open(yol + 'kit.json', 'w')); json.dump(J, open(KOK + '/Gelistirme/WebOyun/harita_uretici/canakkale1915/kit1915.json', 'w')); import gzip; print('kit', len(J), 'model', len(bin_) >> 10, 'KB, gz', len(gzip.compress(bytes(bin_), 6)) >> 10)
 if __name__ == '__main__':
     M = topla(); HM.update(M); W = [a for a in M if not SEC or any(s in a for s in SEC)]
-    with mp.get_context('fork').Pool(4) as p:
+    with mp.get_context('fork').Pool(int(os.environ.get("SC_IS", 4))) as p:
         for r in p.imap_unordered(yap, W, 1): print(*r)
     yaz(M)
