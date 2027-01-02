@@ -15,7 +15,7 @@ namespace SonCephe.Web.Harita
     public sealed class HaritaAkisi : MonoBehaviour
     {
         HaritaDunyasi _d; AkisKuyrugu _k; AraziAkisi _arazi; SiperAkisi _siper; TunelAkisi _tunel; NesneAkisi _nesne; Sahne1915 _s15; DumanAkisi _duman; AdaAkisi _ada; YakinAkisi _yakin; readonly KameraSuzgeci _suz = new KameraSuzgeci(); GameObject _disKok, _siperKok, _tunelKok; Camera _kam; float _t, _kamT; bool _hazir, _bitti, _tam; Vector3 _merkez;
-        static readonly int HavaNo = Shader.PropertyToID("_HaritaHava"), GunNo = Shader.PropertyToID("_HaritaGun"), GokNo = Shader.PropertyToID("_HaritaGok"), SekNo = Shader.PropertyToID("_HaritaSek");
+        static readonly int HavaNo = Shader.PropertyToID("_HaritaHava"), GunNo = Shader.PropertyToID("_HaritaGun"), GokNo = Shader.PropertyToID("_HaritaGok"), SekNo = Shader.PropertyToID("_HaritaSek"), AzNo = Shader.PropertyToID("_HaritaAz");
 
         /// <summary>Hedefin çevresindeki her parça hazır (iniş ekranı bunu bekler).</summary>
         public bool Hazir => _hazir && _tam;
@@ -55,9 +55,9 @@ namespace SonCephe.Web.Harita
         Vector3 Bakis() { _kamT -= Time.unscaledDeltaTime; if (_kam == null || !_kam.isActiveAndEnabled || _kamT <= 0) { _kamT = 1f; _kam = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; } return _hazir && _kam != null && !_yukleme ? _kam.transform.position : _merkez; }
         bool _yukleme = true;
         /// <summary>Yükleme bitti: artık kamera izlenir (HaritaDunyasi çağırır).</summary>
-        internal void Basla() { _yukleme = false; _t = 0; }
+        internal void Basla() { _yukleme = false; _t = 0; _faz = 0; }
         /// <summary>Uzak bir noktayı önceden hazırlar (iniş yeri, izlenen kişi değişirken). Hazir true olunca kamera oraya taşınabilir.</summary>
-        public void OncedenHazirla(Vector3 nokta) { _merkez = nokta; _yukleme = true; _tam = false; _t = 0; }
+        public void OncedenHazirla(Vector3 nokta) { _merkez = nokta; _yukleme = true; _tam = false; _t = 0; _faz = 0; /* yarım seçim eski yere aittir */ }
         /// <summary>Önceden hazırlama biter, kamera yeniden izlenir.</summary>
         public void KamerayiIzle() => Basla();
 
@@ -83,7 +83,7 @@ namespace SonCephe.Web.Harita
         void LateUpdate()
         {
             if (!_hazir || _bitti) return; _k.Kare(); var p = Bakis(); double x = -p.x, y = p.y, z = p.z; var a = _d.Carpisma.Arazi;
-            if ((_t -= Time.unscaledDeltaTime) <= 0) { _t = .3f; Planla(p, x, y, z, a); }
+            _t -= Time.unscaledDeltaTime; if (_faz > 0) PlanlaSonra(); else if (_t <= 0) { _t = .3f; Planla(p, x, y, z, a); }
             if (_tunel != null) { var f = _kam != null ? _kam.transform.forward : Vector3.forward; double l = Math.Max(1e-6, Math.Sqrt(f.x * f.x + f.z * f.z)); _tunel.Kare(x, y, z, -f.x / l, f.z / l); bool g = !_tunel.Kapali; if (_disKok.activeSelf != g) { _disKok.SetActive(g); _siperKok.SetActive(g); } _d.Isik.TunelKoyu = (float)_tunel.Losluk(x, y - .2, z); }
             if (_kam == null) return; bool k = _suz.Yenile(_kam); GolgeSinir(); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_s15 != null) _s15.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz); var P = Parcalar; if (P != null) P.Ciz(_suz.Sinir); /* sandıklar ve roketatarlar tünel ağzındadır: tünelde de çizilir */
         }
@@ -92,12 +92,19 @@ namespace SonCephe.Web.Harita
         {
             var g = _d.Isik.Gunes; bool tek = g != null && g.type == LightType.Directional && !_kam.orthographic; _suz.Golge(tek ? Performance.UrpAccess.ShadowDistance : -1f, tek ? g.transform.forward : Vector3.zero, _kam.fieldOfView * .5f, _kam.aspect);
         }
+        // Seçim üç kareye bölünür (arazi ve siper · nesneler · ot, duman, yakın ayrıntı): saniyede üç kez tek karede toplanan yük takılma yapmasın. Üçü de aynı kamera yerinden hesaplanır.
+        int _faz; bool _fTam, _fGizli; Vector3 _fP; double _fY; float _fHava, _fGorus, _fQ;
         void Planla(Vector3 p, double x, double y, double z, AraziVeri a)
         {
             float hava = (float)Math.Max(0, y - a.Zem(x, z)), gorus = _d.Isik.CizimUzak + 60f, q = Mathf.Clamp(QualitySettings.lodBias, .6f, 6f); bool tam = true, gizli = false;
             if (_tunel != null) { tam &= _tunel.Planla(x, y, z, hava); gizli = _tunel.Icerde && _tunel.Derinde(x, z); }
-            tam &= _arazi.Planla(x, z, hava); if (_siper != null) tam &= _siper.Planla(x, z, hava, gorus, gizli); _nesne.Planla(p.x, p.z, hava, gorus, q, gizli); if (_s15 != null) tam &= _s15.Planla(x, y, z, hava, q, gizli); if (_duman != null) _duman.Planla((float)x, (float)z, gorus, gizli, _tunel != null && _tunel.Icerde); if (_yakin != null) _yakin.Planla(x, z, hava, q, gizli, _tunel != null && _tunel.Icerde); if (_ada != null) tam &= _ada.Planla(x, y, z, hava, gorus, q);
-            _tam = tam; Shader.SetGlobalFloat(HavaNo, (float)Yum(130, 420, hava)); var h = _d.Isik.Hesap; Shader.SetGlobalVector(GokNo, Renk(h.Ust, h.HemiG * .34, h.Gun, 0)); Shader.SetGlobalVector(GunNo, Renk(h.Ust, h.HemiG * .42, h.Gun, h.GunG * .16)); Shader.SetGlobalVector(SekNo, Renk(h.Ust, h.HemiG * .10, h.Gun, h.GunG * .085));
+            tam &= _arazi.Planla(x, z, hava); if (_siper != null) tam &= _siper.Planla(x, z, hava, gorus, gizli); 
+            _fTam = tam; _fGizli = gizli; _fP = p; _fY = y; _fHava = hava; _fGorus = gorus; _fQ = q; _faz = 1; Shader.SetGlobalFloat(AzNo, QualitySettings.lodBias < .8f ? 1f : 0f); Shader.SetGlobalFloat(HavaNo, (float)Yum(130, 420, hava)); var h = _d.Isik.Hesap; Shader.SetGlobalVector(GokNo, Renk(h.Ust, h.HemiG * .34, h.Gun, 0)); Shader.SetGlobalVector(GunNo, Renk(h.Ust, h.HemiG * .42, h.Gun, h.GunG * .16)); Shader.SetGlobalVector(SekNo, Renk(h.Ust, h.HemiG * .10, h.Gun, h.GunG * .085));
+        }
+        void PlanlaSonra()
+        {
+            double x = -_fP.x, y = _fY, z = _fP.z; if (_faz == 1) { _faz = 2; _nesne.Planla(_fP.x, _fP.z, _fHava, _fGorus, _fQ, _fGizli); return; } _faz = 0; bool ic = _tunel != null && _tunel.Icerde;
+            if (_s15 != null) _fTam &= _s15.Planla(x, y, z, _fHava, _fQ, _fGizli); if (_duman != null) _duman.Planla((float)x, (float)z, _fGorus, _fGizli, ic); if (_yakin != null) _yakin.Planla(x, z, _fHava, _fQ, _fGizli, ic); if (_ada != null) _fTam &= _ada.Planla(x, y, z, _fHava, _fGorus, _fQ); _tam = _fTam;
         }
         static Vector4 Renk(double[] a, double ka, double[] b, double kb) => new Vector4((float)(a[0] * ka + b[0] * kb), (float)(a[1] * ka + b[1] * kb), (float)(a[2] * ka + b[2] * kb), 0); // siperciz52.js guncelle
 

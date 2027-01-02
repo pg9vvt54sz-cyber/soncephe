@@ -25,7 +25,7 @@ namespace SonCephe.Web.Harita
             }
             internal override void Sil() { if (Ag != null) UnityEngine.Object.Destroy(Ag); if (G != null) UnityEngine.Object.Destroy(G); Ag = null; G = null; R = null; Gorunur = false; }
         }
-        static readonly VertexAttributeDescriptor[] Duzen = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3, 0), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm16, 4, 1) };
+        internal static readonly VertexAttributeDescriptor[] Duzen = { new VertexAttributeDescriptor(VertexAttribute.Position, VertexAttributeFormat.Float32, 3, 0), new VertexAttributeDescriptor(VertexAttribute.Normal, VertexAttributeFormat.SNorm16, 4, 1) };
 
         readonly AkisKuyrugu _k; readonly Transform _kok; readonly Material _yakin, _uzakM; readonly double _w; readonly int _n, _enIyi; readonly Parca[] _kokler; readonly List<Parca> _hepsi = new List<Parca>(256); readonly Func<double, double, SiperBolgesi> _bolge; readonly float[] _esik; int _sira; double _x, _z; float _hava; int _eksik;
         /// <param name="esik">Kademe d+1'e bölünme uzaklıkları (m): 512→256, 256→128, 128→64.</param>

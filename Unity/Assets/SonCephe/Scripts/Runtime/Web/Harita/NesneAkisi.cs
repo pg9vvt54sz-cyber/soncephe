@@ -22,7 +22,6 @@ namespace SonCephe.Web.Harita
         /// <summary>Paketteki adlı ağ (sahibi bu sınıftır; yoksa null).</summary>
         internal Mesh Ag(string ad) { if (_agAd == null) return null; int i = Array.IndexOf(_agAd, ad); if (i < 0) return null; if (_aglar[i] == null) _aglar[i] = _ap.Olustur(_ap.Aglar[i]); return _aglar[i]; }
         string[] _agAd;
-        internal HaritaPaketi Paket { get; private set; }
         /// <summary>Ağların hepsi ekran kartında.</summary>
         internal bool Hazir => _aglar != null && _kurulan >= _aglar.Length;
 
@@ -35,7 +34,7 @@ namespace SonCephe.Web.Harita
         internal async Task Yukle(string adres)
         {
             var t = await Icerik.Al<TextAsset>(adres); if (t == null || _bitti) return; var b = t.bytes; Icerik.Birak<TextAsset>(adres);
-            var p = await Task.Run(() => { var q = new HaritaPaketi(b); Coz(q); _ap = new AgPaketi(q); return q; }); if (_bitti) return; Paket = p;
+            var p = await Task.Run(() => { var q = new HaritaPaketi(b); Coz(q); _ap = new AgPaketi(q); return q; }); if (_bitti) return;
             var hc = SCJson.Get(p.Bilgi, "hucre"); if (hc != null) { var hl = SCJson.L(hc); Hucreler = new Vector2Int[hl.Count]; for (int i = 0; i < hl.Count; i++) { var h = SCJson.L(hl[i]); Hucreler[i] = new Vector2Int(SCJson.I(h[0]), SCJson.I(h[1])); } } var ml = p.L("mal"); var M = new Material[ml.Count]; for (int i = 0; i < M.Length; i++) { M[i] = _m.Al(SCJson.S(ml[i])); if (M[i] == null) Debug.LogError("[SonCephe] harita malzemesi yok: " + ml[i]); }
             foreach (var o in p.L("grup")) _g.Add(GrupOku(SCJson.O(o), M)); _aglar = new Mesh[_ap.Aglar.Count]; _agAd = _ap.Aglar.ConvertAll(a => a.Ad).ToArray(); KareYonetici.Ekle(new Kurucu { S = this }, IsOnceligi.Yuksek);
         }

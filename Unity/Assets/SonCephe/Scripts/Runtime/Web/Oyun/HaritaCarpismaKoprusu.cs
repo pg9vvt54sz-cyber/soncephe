@@ -25,7 +25,7 @@ namespace SonCephe.Web.Oyun
         /// <summary>Savaş gemileri (Çanakkale): gövdeleri yürüyeni, yüzeni, kamerayı ve mermiyi geçirmez; yoksa null.</summary>
         public List<Gemi> gemiler;
 
-        public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = veri != null && veri.Var("yok") ? veri.U1("yok") : null; Cevre = new KameraCevresi(this, this, this); }
+        public HaritaCarpismaKoprusu(HaritaCarpisma c, HaritaPaketi veri) { C = c; _yok = c.Yok; Cevre = new KameraCevresi(this, this, this); }
 
         static bool Bek(double z) => z > BekZ;
         /// <summary>Kameranın katı dünyası ve basamaklı merdivenler.</summary>

@@ -35,7 +35,8 @@ namespace SonCephe.Web.Surus
             if (!Var || a < 0) { _iz = _kis = false; return; } if (!_iz) { _iz = true; _izA = a; _izB = hb; return; } if (!_kis && Math.Abs(a - _izA) <= 14) return; _kis = true; double y = HM.Kis(_izB * a / Math.Max(20, _izA), 1, en); if (y != hb) { hb = y; Bildir(); }
         }
         /// <summary>Düğmedeki yazı.</summary>
-        public string Yazi => (hb >= 9.95 || Math.Abs(hb - HM.Yuvarla(hb)) < .06 ? ((int)HM.Yuvarla(hb)).ToString() : hb.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')) + "x";
+        public string Yazi { get { if (_yz == null || _yzB != hb) { _yzB = hb; _yz = Yaziya(hb); } return _yz; } } string _yz; double _yzB;
+        static string Yaziya(double hb) => (hb >= 9.95 || Math.Abs(hb - HM.Yuvarla(hb)) < .06 ? ((int)HM.Yuvarla(hb)).ToString() : hb.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',')) + "x";
         /// <summary>Büyütme istenene yaklaşır; görüş açısını (derece) döndürür.</summary>
         public double Kare(double dt) { if (parmak != null) IkiParmak(parmak()); b += (hb - b) * (1 - Math.Exp(-dt * 12)); if (Math.Abs(b - hb) < .004) b = hb; return Fov; }
         public double Fov => 2 * Math.Atan(Tan / b) / D2;

@@ -5,6 +5,7 @@ using SonCephe.Map;
 using SonCephe.Web.Guncelleme;
 using SonCephe.Web.Performans;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace SonCephe.Web.Harita
 {
@@ -62,13 +63,13 @@ namespace SonCephe.Web.Harita
             string birim = "Harita_" + char.ToUpperInvariant(ad[0]) + ad.Substring(1); // IcerikTablosu.Haritalar
             if (!IcerikGuncelleyici.PaketHazir(birim) && !await IcerikGuncelleyici.PaketIndir(birim)) return null; if (no != s_No) return null;
             string va = "Veri/harita_" + ad; var t = await Icerik.Al<TextAsset>(va); if (t == null) return null; var ham = t.bytes; Icerik.Birak<TextAsset>(va); if (no != s_No) return null; ilerleme?.Report(.1f);
-            var (p, c) = await Task.Run(() => { var q = new HaritaPaketi(ham); return (q, new HaritaCarpisma(q)); }); if (no != s_No) return null; ilerleme?.Report(.25f);
+            var (p, c) = await Task.Run(() => { var q = new HaritaPaketi(ham); var w = new HaritaCarpisma(q); q.DizileriBirak(); return (q, w); }); ham = null; /* açılmış paket (20 MB) maç boyunca tutulmaz; Veri'de yalnız Bilgi kalır */ if (no != s_No) return null; ilerleme?.Report(.25f);
             var g = new GameObject("Harita_" + ad); var d = g.AddComponent<HaritaDunyasi>(); d._no = no; d.Bilgi = b; d.Veri = p; d.Carpisma = c; d.VeriOku(); Aktif = d;
             string ma = "Harita/malzemeler_" + (b.Buyuk ? ad : "ortak"); d.Malzemeler = await Icerik.Al<HaritaMalzemeleri>(ma); if (d.Malzemeler != null) d._malzemeAdres = ma; if (no != s_No) return null;
             double[] dagin = null; var oda = await Icerik.Al<TextAsset>(OrtamAdres); if (oda != null) { d._yansima = OrtamKubu.Kur(oda.bytes); if (!b.Buyuk) dagin = OrtamKubu.Dagin(oda.bytes); Icerik.Birak<TextAsset>(OrtamAdres); } if (no != s_No) return null; ilerleme?.Report(.35f);
             d.Isik = g.AddComponent<HaritaIsik>(); d.Isik.Kur(d, b, d.Malzemeler != null ? d.Malzemeler.Al("gok") : null, d._yansima, dagin);
             d.Havuz = g.AddComponent<CarpismaHavuzu>(); d.Havuz.Kur(d);
-            if (b.Buyuk) { d.Akis = g.AddComponent<HaritaAkisi>(); if (!await d.Akis.Kur(d, merkez ?? (d.Inis.Length > 0 ? d.Inis[0].nokta : Vector3.zero), ilerleme) || no != s_No) return null; if (d.Malzemeler != null) { bool Kit(Material k) => k != null && k.name.StartsWith("kit15", StringComparison.Ordinal); var tum = d.Malzemeler.malzemeler; await GolgelendiriciIsitma.Isit(Array.FindAll(tum, k => !Kit(k)), AgPaketi.D1); if (no != s_No) return null; await GolgelendiriciIsitma.Isit(Array.FindAll(tum, Kit), AgPaketi.D15); } if (no != s_No) return null; }
+            if (b.Buyuk) { d.Akis = g.AddComponent<HaritaAkisi>(); if (!await d.Akis.Kur(d, merkez ?? (d.Inis.Length > 0 ? d.Inis[0].nokta : Vector3.zero), ilerleme) || no != s_No) return null; if (d.Malzemeler != null) { var gr = new Dictionary<VertexAttributeDescriptor[], List<Material>>(); foreach (var k in d.Malzemeler.malzemeler) { if (k == null) continue; var z = AgPaketi.Duzen(k.name); if (!gr.TryGetValue(z, out var l)) gr[z] = l = new List<Material>(); l.Add(k); } foreach (var e in gr) { await GolgelendiriciIsitma.Isit(e.Value.ToArray(), e.Key); if (no != s_No) return null; } } }
             else
             {
                 string a = "Harita/" + ad; var pf = await Icerik.Al<GameObject>(a); if (no != s_No) { if (pf != null) Icerik.Birak<GameObject>(a); return null; } if (pf == null) { Bosalt(); return null; }
@@ -97,7 +98,7 @@ namespace SonCephe.Web.Harita
         void OnDestroy() { if (Aktif == this) { Aktif = null; Birak(); Kapandi?.Invoke(); } }
 
         // haritanın kendi ağları ışık almaz/vermez ayarı prefabda gelir; burada yalnız duran çizim bayrakları tamamlanır
-        static void Hazirla(GameObject g) { foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) { r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.allowOcclusionWhenDynamic = false; } }
+        static void Hazirla(GameObject g) { foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true)) { r.lightProbeUsage = LightProbeUsage.Off; r.allowOcclusionWhenDynamic = false; } }
 
         void VeriOku()
         {

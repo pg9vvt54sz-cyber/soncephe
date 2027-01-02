@@ -22,6 +22,8 @@ namespace SonCephe.Web.Harita
         /// <summary>Döşeme ve rampalar: x0, x1, z0, z1, y0, y1 (6'lı); Eksen & 3: 0 düz, 1 x, 2 z rampası; & 4: merdiven (yanından düşülmez), & 8: yanında döşeme varsa oradan çıkılır. Bas: görünen basamak sayısı (0: düz rampa), yoksa null.</summary>
         public readonly double[] Kat; public readonly byte[] Eksen, Bas;
         readonly byte[] _yok;
+        /// <summary>Kutu başına: altı tanımsız (web y0 yok); hiç yoksa null. Ek kutuları da kapsar.</summary>
+        internal byte[] Yok => _yok;
         readonly int _gw, _gh; readonly double _ox, _oz;
         readonly int[] _kb, _kl, _fb, _fl;
         readonly uint[] _damga; uint _dn;

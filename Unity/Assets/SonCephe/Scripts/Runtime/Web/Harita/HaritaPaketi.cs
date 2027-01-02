@@ -11,7 +11,7 @@ namespace SonCephe.Web.Harita
     public sealed class HaritaPaketi
     {
         public readonly Dictionary<string, object> Bilgi;
-        readonly byte[] _b;
+        byte[] _b;
         readonly int _bas;
         readonly Dictionary<string, object> _dizi;
 
@@ -35,11 +35,21 @@ namespace SonCephe.Web.Harita
 
         public bool Var(string ad) => _dizi.ContainsKey(ad);
 
+        /// <summary>Dizinin paketteki ham baytları, kopyasız: bas ilk baytın yeri. Dizi yoksa boş.</summary>
+        internal byte[] Ham(string ad, out int bas)
+        {
+            var d = SCJson.L(SCJson.Get(_dizi, ad)); if (d.Count != 3) { bas = 0; return Array.Empty<byte>(); }
+            if (_b == null) throw new InvalidOperationException(ad + ": paketin dizileri bırakıldı"); bas = _bas + SCJson.I(d[1]); return _b;
+        }
+        /// <summary>Diziler okunup yerlerine dağıtıldı: açılmış paketin belleği geri verilir. Bilgi (JSON) durur; bundan sonra dizi istenirse hata verir.</summary>
+        public void DizileriBirak() => _b = null;
+
         T[] Al<T>(string ad, string tur, int boy) where T : struct
         {
             var d = SCJson.L(SCJson.Get(_dizi, ad));
             if (d.Count != 3) return Array.Empty<T>();
             if (SCJson.S(d[0]) != tur) throw new FormatException(ad + ": beklenen tür " + tur + ", gelen " + d[0]);
+            if (_b == null) throw new InvalidOperationException(ad + ": paketin dizileri bırakıldı");
             var o = new T[SCJson.I(d[2])];
             Buffer.BlockCopy(_b, _bas + SCJson.I(d[1]), o, 0, o.Length * boy);
             return o;

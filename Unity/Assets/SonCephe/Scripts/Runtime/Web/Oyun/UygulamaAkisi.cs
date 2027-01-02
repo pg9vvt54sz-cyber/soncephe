@@ -123,7 +123,7 @@ namespace SonCephe.Web.Oyun
         {
             if (nesil != Makine.Nesil) return; MobilePerformanceManager.LoadingScreen(); if (MacSahnesi.Aktif != null) MacSahnesi.Aktif.Kapat(); if (!await SahneAc(SCOyunAyar.Mac)) { Makine.Kuruldu(nesil, "Oyun sahnesi açılamadı. Uygulamayı kapatıp yeniden aç."); return; }
             await Temizle(); if (_kapaniyor || nesil != Makine.Nesil) return; var s = MacSahnesi.Aktif; if (s == null) { Makine.Kuruldu(nesil, "Oyun sahnesi eksik. Uygulamayı yeniden kur."); return; }
-            s.Bitti += Makine.LobiyeDon; string h; try { h = await s.Kur(Istemci, egitim, Istemci != null ? Istemci.Lobi.Secim : null, (y, o) => { if (nesil == Makine.Nesil) Ilerle(y, o); }); } catch (Exception e) { Debug.LogException(e, this); h = "Oyun kurulamadı: " + e.Message; } if (_kapaniyor) return; if (h != null && s != null) s.Kapat(); if (nesil == Makine.Nesil) Makine.Kuruldu(nesil, h);
+            s.Bitti += Makine.LobiyeDon; string h; try { h = await s.Kur(Istemci, egitim, Istemci != null ? Istemci.Lobi.Secim : null, (y, o) => { if (nesil == Makine.Nesil) Ilerle(y, o); }); } catch (Exception e) { Debug.LogException(e, this); h = "Oyun kurulamadı: " + e.Message; } if (_kapaniyor) return; if (h != null && s != null) s.Kapat(); GC.Collect(); /* haritanın açılan paketleri (100 MB'ı aşar) yükleme ekranı kalkmadan toplanır: ilk dakikada toplama takılması olmaz */ if (nesil == Makine.Nesil) Makine.Kuruldu(nesil, h);
         }
         /// <summary>Sahneyi tek başına açar; eskisi bellekten çıkar.</summary>
         async Task<bool> SahneAc(string ad)

@@ -35,9 +35,9 @@ namespace SonCephe.Web.Harita
                     int ana = ni(0); yaz(SiperPaketi.TelG, 16); int tg = ni(0); for (int g = 0; g < 16; g++) { q[g][6] = ni(0); yaz(SiperPaketi.L1G, g); q[g][7] = ni(0); _ara[g] = q[g]; } _ara[16] = new[] { tk, ts, ana, tg };
                 }
                 else { _ara = new int[16][]; for (int g = 0; g < 16; g++) { int a = ni(0), b = ni(1); yaz(SiperPaketi.L2, g); _ara[g] = new[] { a, ni(0), b, ni(1) }; } }
-                _dilim = d; if (Tur != 0) { Ayir(o.K[0], out _ik16, out _ik32); Ayir(o.K[1], out _is16, out _is32); } _adim = 0;
+                _dilim = d; o.Bitir(); if (Tur != 0) { Ayir(o.K[0], out _ik16, out _ik32); Ayir(o.K[1], out _is16, out _is32); } _adim = 0;
             }
-            static void Ayir(SiperOrucu.Katman w, out ushort[] a, out int[] b) { a = null; b = null; if (w.Nv < 65536) { a = new ushort[w.Ni]; for (int i = 0; i < w.Ni; i++) a[i] = (ushort)w.I[i]; } else { b = new int[w.Ni]; Array.Copy(w.I, b, w.Ni); } }
+            static void Ayir(SiperOrucu.Katman w, out ushort[] a, out int[] b) { a = null; b = null; if (w.KisaMi) { a = new ushort[w.Ni]; Array.Copy(w.Kisa, a, w.Ni); } else { b = new int[w.Ni]; Array.Copy(w.I, b, w.Ni); } }
 
             internal override bool Yukle()
             {
@@ -68,15 +68,13 @@ namespace SonCephe.Web.Harita
             internal void Goster(bool g) { if (G != null && G.activeSelf != g) G.SetActive(g); }
         }
 
-        /// <summary>Örülmüş katmandan ağ: çalışırken dizini değiştiği için okunur tutulmaz ama güncellenebilir bırakılır.</summary>
+        /// <summary>Örülmüş katmandan ağ (dizin ve sınır SiperOrucu.Bitir'de hazırlanmıştır): çalışırken dizini değiştiği için okunur tutulmaz ama güncellenebilir bırakılır.</summary>
         internal Mesh AgYap(SiperOrucu.Katman w, string ad)
         {
             var m = new Mesh { name = ad, hideFlags = HideFlags.DontSave }; m.SetVertexBufferParams(w.Nv, AgPaketi.D1); m.SetVertexBufferData(w.P, 0, 0, w.Nv * 3, 0, AgPaketi.Hizli); m.SetVertexBufferData(w.B, 0, 0, w.Nv * 8, 1, AgPaketi.Hizli); m.SetVertexBufferData(w.U, 0, 0, w.Nv * 2, 2, AgPaketi.Hizli);
-            bool kisa = w.Nv < 65536; m.SetIndexBufferParams(w.Ni, kisa ? IndexFormat.UInt16 : IndexFormat.UInt32); if (kisa) { if (_kisa.Length < w.Ni) _kisa = new ushort[w.Ni * 5 / 4]; for (int i = 0; i < w.Ni; i++) _kisa[i] = (ushort)w.I[i]; m.SetIndexBufferData(_kisa, 0, 0, w.Ni, AgPaketi.Hizli); } else m.SetIndexBufferData(w.I, 0, 0, w.Ni, AgPaketi.Hizli);
-            Vector3 a = new Vector3(1e9f, 1e9f, 1e9f), b = -a; for (int i = 0; i < w.Nv; i++) { float x = w.P[i * 3], y = w.P[i * 3 + 1], z = w.P[i * 3 + 2]; if (x < a.x) a.x = x; if (x > b.x) b.x = x; if (y < a.y) a.y = y; if (y > b.y) b.y = y; if (z < a.z) a.z = z; if (z > b.z) b.z = z; }
-            m.bounds = new Bounds((a + b) / 2, b - a); m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, w.Ni) { bounds = m.bounds, vertexCount = w.Nv }, AgPaketi.Hizli); return m;
+            bool kisa = w.KisaMi; m.SetIndexBufferParams(w.Ni, kisa ? IndexFormat.UInt16 : IndexFormat.UInt32); if (kisa) m.SetIndexBufferData(w.Kisa, 0, 0, w.Ni, AgPaketi.Hizli); else m.SetIndexBufferData(w.I, 0, 0, w.Ni, AgPaketi.Hizli);
+            m.bounds = new Bounds((w.EnAz + w.EnCok) / 2, w.EnCok - w.EnAz); m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, w.Ni) { bounds = m.bounds, vertexCount = w.Nv }, AgPaketi.Hizli); return m;
         }
-        ushort[] _kisa = new ushort[65536];
 
         readonly AkisKuyrugu _k; readonly Transform _kok; readonly SiperBolgesi[] _b = new SiperBolgesi[Bn * Bn]; readonly Dictionary<int, Kare> _d = new Dictionary<int, Kare>(256); readonly List<int> _at = new List<int>(); readonly Material[] _kati, _yakin; internal readonly Material Kesme, Tel, UzakM, YakinM; int _sira; double _x, _z; float _hv;
         sealed class Uzak { internal GameObject G; internal Mesh[] Ag; } readonly Uzak[] _uzak = new Uzak[Bn * Bn];
@@ -92,7 +90,7 @@ namespace SonCephe.Web.Harita
             const string ad = "Veri/harita_canakkale_uzak"; var t = await Icerik.Al<TextAsset>(ad); if (t == null) return; var b = t.bytes; Icerik.Birak<TextAsset>(ad); var p = await Task.Run(() => new SiperPaketi(new HaritaPaketi(b))); var o = new SiperOrucu(q, a);
             for (int d = 0; d < p.DilimSayi && _kok != null; d++)
             {
-                await Task.Run(() => { o.Sifir(); o.Yaz(p, d, p.Kare); }); if (_kok == null) return; int kn = p.Dilim[d * 23]; float cx = p.Kare[kn * 4], cy = p.Kare[kn * 4 + 1], cz = p.Kare[kn * 4 + 2]; int i = (int)Math.Floor((cx + Y) / 256), j = (int)Math.Floor((cz + Y) / 256); var g = new GameObject("siper uzak") { hideFlags = HideFlags.DontSave }; g.transform.SetParent(_kok, false); g.transform.localPosition = new Vector3(-cx, cy, cz); g.SetActive(false); var u = new Uzak { G = g, Ag = new Mesh[3] };
+                await Task.Run(() => { o.Sifir(); o.Yaz(p, d, p.Kare); o.Bitir(); }); if (_kok == null) return; int kn = p.Dilim[d * 23]; float cx = p.Kare[kn * 4], cy = p.Kare[kn * 4 + 1], cz = p.Kare[kn * 4 + 2]; int i = (int)Math.Floor((cx + Y) / 256), j = (int)Math.Floor((cz + Y) / 256); var g = new GameObject("siper uzak") { hideFlags = HideFlags.DontSave }; g.transform.SetParent(_kok, false); g.transform.localPosition = new Vector3(-cx, cy, cz); g.SetActive(false); var u = new Uzak { G = g, Ag = new Mesh[3] };
                 for (int k = 0; k < 3; k++) { var w = o.K[k]; if (w.Ni == 0) continue; var m = u.Ag[k] = AgYap(w, "siper uzak"); m.UploadMeshData(true); var h = new GameObject("k" + k) { hideFlags = HideFlags.DontSave }; h.transform.SetParent(g.transform, false); h.AddComponent<MeshFilter>().sharedMesh = m; var r = h.AddComponent<MeshRenderer>(); r.sharedMaterial = k == 0 ? UzakM : k == 1 ? Kesme : Tel; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off; }
                 _uzak[j * Bn + i] = u;
             }

@@ -42,8 +42,11 @@ namespace SonCephe.Web.Harita
                 var g = new GameObject("tunel " + q.No) { hideFlags = HideFlags.DontSave }; g.transform.SetParent(_kok, false); g.transform.localPosition = new Vector3((float)-o[0], (float)o[1], (float)o[2]); g.SetActive(false);
                 foreach (var k in K)
                 {
-                    var m = new Mesh { name = "tunel", hideFlags = HideFlags.DontSave }; m.SetVertexBufferParams(k.Nv, AgPaketi.D1); m.SetVertexBufferData(k.P, 0, 0, k.Nv * 3, 0, AgPaketi.Hizli); m.SetVertexBufferData(k.B, 0, 0, k.Nv * 8, 1, AgPaketi.Hizli); m.SetVertexBufferData(k.U, 0, 0, k.Nv * 2, 2, AgPaketi.Hizli);
-                    m.SetIndexBufferParams(k.Ni, IndexFormat.UInt32); m.SetIndexBufferData(k.I, 0, 0, k.Ni, AgPaketi.Hizli); m.bounds = k.Sinir; m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, k.Kes ? k.Ni : q.Ana) { bounds = k.Sinir, vertexCount = k.Nv }, AgPaketi.Hizli); q.Ag.Add(m); if (!k.Kes) q.Tam = k.Sinir;
+                    var m = new Mesh { name = "tunel", hideFlags = HideFlags.DontSave }; q.Ag.Add(m); m.SetVertexBufferParams(k.Nv, AgPaketi.D1); m.SetVertexBufferData(k.P, 0, 0, k.Nv * 3, 0, AgPaketi.Hizli);
+                    await Task.Yield(); if (_bitti || _kok == null) return; // büyük tünel 268 bin köşe (10 MB): yükleme karelere bölünür
+                    m.SetVertexBufferData(k.B, 0, 0, k.Nv * 8, 1, AgPaketi.Hizli); m.SetVertexBufferData(k.U, 0, 0, k.Nv * 2, 2, AgPaketi.Hizli);
+                    await Task.Yield(); if (_bitti || _kok == null) return;
+                    m.SetIndexBufferParams(k.Ni, IndexFormat.UInt32); m.SetIndexBufferData(k.I, 0, 0, k.Ni, AgPaketi.Hizli); m.bounds = k.Sinir; m.subMeshCount = 1; m.SetSubMesh(0, new SubMeshDescriptor(0, k.Kes ? k.Ni : q.Ana) { bounds = k.Sinir, vertexCount = k.Nv }, AgPaketi.Hizli); if (!k.Kes) q.Tam = k.Sinir;
                     var h = new GameObject(k.Kes ? "kesme" : "kati") { hideFlags = HideFlags.DontSave }; h.transform.SetParent(g.transform, false); h.AddComponent<MeshFilter>().sharedMesh = m; var r = h.AddComponent<MeshRenderer>(); r.sharedMaterial = k.Kes ? _icKes : _ic; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
                 }
                 q.G = g; q.ilk = q.say = -1;

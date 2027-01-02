@@ -4,6 +4,7 @@
 // w: WEB dünyasında nokta (x ters). Aktarılan dokuların ilk satırı v=0'dır: örnekleme v'yi çevirir.
 TEXTURE2D(_B1); SAMPLER(sampler_B1); TEXTURE2D(_B2); TEXTURE2D(_B3); SAMPLER(sampler_B3); TEXTURE2D(_Kir); SAMPLER(sampler_Kir); TEXTURE2D(_Mac); TEXTURE2D(_Hav); TEXTURE2D(_Cim); TEXTURE2D(_CamurD); TEXTURE2D(_CamurN);
 float _HaritaHava; // 0…1: kuşbakışı görüntüsünün payı (HaritaAkisi yazar)
+float _HaritaAz;   // 1: zayıf telefon (Akıcı), ek ayrıntı okuması yapılmaz (web AZ_AYRINTI; HaritaAkisi yazar)
 #define HV(u) float2((u).x, 1 - (u).y)
 #define ZGRAD(t, s, u, dx, dy) SAMPLE_TEXTURE2D_GRAD(t, s, HV(u), dx, dy)
 float2 HD1(float2 g) { return float2(.829 * g.x - .559 * g.y, .559 * g.x + .829 * g.y); }
@@ -56,11 +57,11 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
     UNITY_BRANCH if (_HaritaHava > .004) { half3 h = ZGRAD(_Hav, sampler_B1, mu, mx, my).rgb * (.70 + n1 * .35 + n2 * .25); h = lerp(dot(h, half3(.3, .5, .2)).xxx, h, .50) * half3(1.27, 1.17, 1.02); c = lerp(c, h, _HaritaHava * (1 - kr * .7)); }
     #endif
     #ifndef _UZAK
-        UNITY_BRANCH if (ds < 30) c *= 1 + clamp((ZGRAD(_B3, sampler_B3, ut * 1.45 + .37, utx * 1.45, uty * 1.45).r * 2.5 - 1) * .32, -.4, .5) * (1 - smoothstep(7, 30, ds)); // yakın toprakta ince taş ve kum ayrıntısı
+        UNITY_BRANCH if (ds < 30 && _HaritaAz < .5) c *= 1 + clamp((ZGRAD(_B3, sampler_B3, ut * 1.45 + .37, utx * 1.45, uty * 1.45).r * 2.5 - 1) * .32, -.4, .5) * (1 - smoothstep(7, 30, ds)); // yakın toprakta ince taş ve kum ayrıntısı
     #endif
     { // Çanakkale 1915 (zemin52.js YES15): çimen, kumsal, ıslak kıyı ve çamur
-        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * HOT * smoothstep(.45, .61, gk15(g * .043 + 3) * .55 + gk15(g * .17 + 9) * .45), l0 = dot(c, half3(.3, .5, .2));
-        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.092, .146, .052), yb * .85) * (.30 + l0 * 2.1), kr * .88);
+        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * HOT, l0 = dot(c, half3(.3, .5, .2)); UNITY_BRANCH if (ot > .001) ot *= smoothstep(.45, .61, gk15(g * .043 + 3) * .55 + gk15(g * .17 + 9) * .45); // gürültü yalnız sonucu değiştirdiği yerde hesaplanır
+        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); UNITY_BRANCH if (kr > .004) { float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.092, .146, .052), yb * .85) * (.30 + l0 * 2.1), kr * .88); }
         UNITY_BRANCH if (ot > .01)
         {
             float gk = dot(ZGRAD(_Cim, sampler_B3, uo * .045, uox * .06, uoy * .06).rgb, half3(.333, .333, .333)), gl = 0.110; // uzakta dokunun ortalaması

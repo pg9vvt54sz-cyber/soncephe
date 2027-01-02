@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 namespace SonCephe.Web.Harita
 {
@@ -12,6 +13,14 @@ namespace SonCephe.Web.Harita
         public sealed class Katman
         {
             public float[] P = new float[3 * 4096], U = new float[2 * 4096]; public byte[] B = new byte[8 * 4096]; public int[] I = new int[3 * 8192]; public int Nv, Ni;
+            /// <summary>Bitir'in hazırladığı: 16 bitlik dizinler (köşe 65536'dan azsa) ve sınır kutusu. Ana iş parçacığında yalnız yükleme kalır.</summary>
+            public ushort[] Kisa = Array.Empty<ushort>(); public Vector3 EnAz, EnCok; public bool KisaMi => Nv < 65536;
+            public void Bitir()
+            {
+                if (Ni == 0) return; if (KisaMi) { if (Kisa.Length < Ni) Kisa = new ushort[Ni * 5 / 4]; for (int i = 0; i < Ni; i++) Kisa[i] = (ushort)I[i]; }
+                float x0 = 1e9f, y0 = 1e9f, z0 = 1e9f, x1 = -1e9f, y1 = -1e9f, z1 = -1e9f; for (int i = 0, n = Nv * 3; i < n; i += 3) { float x = P[i], y = P[i + 1], z = P[i + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+                EnAz = new Vector3(x0, y0, z0); EnCok = new Vector3(x1, y1, z1);
+            }
             internal void Sifir() { Nv = Ni = 0; }
             internal void Yer(int v, int i)
             {
@@ -24,6 +33,8 @@ namespace SonCephe.Web.Harita
 
         public SiperOrucu(SiperParcalari q, AraziVeri a) { _q = q; _a = a; _sp = a.Siper; }
         public void Sifir() { K[0].Sifir(); K[1].Sifir(); K[2].Sifir(); }
+        /// <summary>Örme bitti: dizinler ve sınırlar iş parçacığında hazırlanır.</summary>
+        public void Bitir() { K[0].Bitir(); K[1].Bitir(); K[2].Bitir(); }
 
         /// <summary>Paketteki d'inci dilimi yazar. kare: ait olduğu karenin merkezi (Kare ya da Kare2).</summary>
         public void Yaz(SiperPaketi p, int d, float[] kare)
