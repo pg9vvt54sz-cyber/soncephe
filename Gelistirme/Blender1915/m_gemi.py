@@ -20,10 +20,10 @@ def teknep(t, y):
     x = -L / 2 + L * t; s = yum(.84, 1, t); x += s * (1.25 * math.exp(-((y + 1.0) / 1.0) ** 2) - .16 * max(0, y)); s = max(0, (.17 - t) / .17) ** 1.4; x += s * max(0, 2.1 - y) * 1.35; return x, max(.035, B * p * u)
 def levhaSira(k, n, Y0, Y1, kay, renk, kat_='demir', s=1, t0=0., t1=1., yuk=None):
     """teknenin bir levha sırası (iki kenarı t'ye göre yükselir)"""
-    P = []; U = []; C = []; T = []
+    P = []; U = []; C = []; T = []; du = (Y1(.5) * 3.7 + s * 1.9) % 1; dv = (Y1(.5) * 1.3) % 1 # sıralar aynı hizada yinelenmesin
     for i in range(n + 1):
         t = t0 + (t1 - t0) * i / n
-        for j, yy in enumerate((Y0(t), Y1(t))): x, b = teknep(t, yy); P.append((x, yy, s * (b + kay))); U.append((x / 2.4 * .8, yy / 2.4 * .8)); C.append(renk(x, yy, j) if callable(renk) else renk)
+        for j, yy in enumerate((Y0(t), Y1(t))): x, b = teknep(t, yy); P.append((x, yy, s * (b + kay))); U.append((x / 5.2 + du, yy / 5.2 + dv)); C.append(renk(x, yy, j) if callable(renk) else renk)
     P = np.array(P)
     for i in range(n): a = i * 2; T += [(a, a + 1, a + 3), (a, a + 3, a + 2)]
     T = np.array(T); nn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); N = np.zeros_like(P); [np.add.at(N, T[:, c], nn) for c in range(3)]
@@ -140,9 +140,11 @@ def baca(k, x, y0, y1, r=1.18):
     if k.d == 0: # ızgara
         for a in range(4): q = a * pi / 4; k.boru([(x + cos(q) * r * .86, y1, sin(q) * r * .86), (x, y1 + .32, 0), (x - cos(q) * r * .86, y1, -sin(q) * r * .86)], .022, 'demir', SIY, 4, False)
 def projektor(k, c, yaw=0, s=1):
+    if k.d == 2: return k.kutu((c[0], c[1] + 1, c[2]), (.8, .9, .8), 'demir', KGRI, None, 0)
     with k.it(c[0], c[1], c[2], yaw, olc=s): k.torna([(.22, 0), (.2, .1), (.1, .16), (.09, .55)], 'demir', KGRI, 10); [k.boru([(0, .55, 0), (0, .72, z * .42), (0, 1.02, z * .44)], .035, 'demir', KGRI, 5) for z in (-1, 1)]; R = rot(0, 0, .12) @ taban(V(1, 0, 0)); k.torna([(0, -.34), (.2, -.33), (.34, -.2), (.37, .0), (.37, .24), (.33, .24)], 'demir', AGRI, 14, (0, 1.05, 0), R); b = len(k.P); k.torna([(.34, .2), (.18, .235), (0, .24)], 'atlas', (1.0, 1.05, 1.1), 14, (0, 1.05, 0), R); a = ATL['cam']; k.U[b][:] = (a[0] + .03, a[1] + .05)
 def hafifTop(k, c, yaw=0):
     """47 mm'lik seri ateşli top"""
+    if k.d == 2: return
     with k.it(c[0], c[1], c[2], yaw):
         k.torna([(.34, 0), (.34, .05), (.16, .12), (.11, .6), (.14, .85), (.14, .95)], 'demir', KGRI, 10); k.boru([(-.75, 1.08, 0), (-.7, 1.08, 0), (-.1, 1.1, 0), (-.08, 1.1, 0), (.6, 1.13, 0), (1.75, 1.18, 0), (1.78, 1.18, 0), (1.9, 1.185, 0)], [.06, .09, .1, .075, .06, .042, .056, .056], 'demir', KGRI, 8); k.boru([(-.6, 1.0, .1), (-.95, .9, .2)], .025, 'demir', PRC, 5)
         if k.d < 2: k.levha(Polygon([(-.55, .62), (.55, .62), (.48, 1.55), (-.48, 1.55)]), (.12, 0, 0), (0, 0, 1), (-.08, 1, 0), .02, 'demir', 'demir', None, GRI)

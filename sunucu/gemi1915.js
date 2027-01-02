@@ -4,7 +4,7 @@
 'use strict';
 const { Kurulu, say, sin, rnd, y1, y2, y3, aci } = require('./kurulu56.js');
 const YD = require('./yerde145.js'), D2 = Math.PI / 180;
-const AY = { can: 5200, hiz: 8.5, geri: 3, iv: .5, fren: .75, don: .105 /* rad/sn, tam yolda */, su: 6 /* derinlik basamağı: 3 m */, bin: 8, // m: bordadan bu kadar uzaktan binilir
+const AY = { can: 5200, hiz: 8.5, geri: 3, iv: .5, fren: .75, don: .105 /* rad/sn, tam yolda */, su: 6 /* derinlik basamağı: 3 m */, bin: 11, // m: bordadan bu kadar uzaktan binilir
   mermi: 60, dol: 8 /* sn */, v: 150, g: 12, r: 9, hasar: 170, kdon: 18 * D2 /* kule rad/sn */, yon: 135 * D2, az: -4 * D2, en: 18 * D2, sap: .3 * D2, bat: 45, geriSn: 240, bos: 240, tamir: 30 };
 // gemi ekseni: x iskele (+) sancak (−), z pruva (+). [x, ayak y, z, tür 0 dümen / 1 top / 2 yolcu]
 const KOL = [[0, 8.29, 7.95, 0], [0, 4.7, 18.1, 1], [0, 4.2, -20.6, 1], [3.9, 8.29, 7.4, 2], [-3.9, 8.29, 7.4, 2], [3.3, 5.71, 10.2, 2], [-3.3, 5.71, 10.2, 2], [1.6, 3.34, -26.4, 2], [-1.6, 3.34, -26.4, 2]];
