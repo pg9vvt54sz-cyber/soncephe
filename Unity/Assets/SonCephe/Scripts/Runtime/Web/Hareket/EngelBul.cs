@@ -78,7 +78,7 @@ namespace SonCephe.Web.Hareket
                 while (d) { d = false; for (int i = 0; i < _s.Count; i++) { var k = _s[i]; if (k.d0 <= son + .06 && k.d1 > son + .001 && k.h >= s - .3 && k.h <= s + .05) { son = k.d1; d = true; } } }
                 double h = s - y, bd = Math.Max(0, yuz - .3);
                 if (!(Math.Abs(u) < .03 || Bos(Dx(bd, u), y, Dz(bd, u), Math.Min(R, Math.Max(.2, yuz - bd - .02))))) continue;
-                double acik = Ust(s, .05, Ayakta), cAcik = bas > 0 ? Ust(s, bas, Ayakta + bas) : acik; if (!HareketHizi.Web) cAcik = Math.Max(cAcik, acik); // alçak tavanlı odada masaya, dolaba da çıkılır // bas: üstündeki bu kadarlık basamak engel sayılmaz (kaya)
+                double acik = Ust(s, .05, Ayakta), cAcik = bas > 0 ? Ust(s, bas, Ayakta + bas) : acik; cAcik = Math.Max(cAcik, acik); // alçak tavanlı odada masaya, dolaba da çıkılır // bas: üstündeki bu kadarlık basamak engel sayılmaz (kaya)
                 for (int q = son > ilk ? 0 : 1; q < 2; q++)
                 {
                     double uc = q == 0 ? ilk : son;
@@ -179,13 +179,13 @@ namespace SonCephe.Web.Hareket
                     }
                     break; // kayanın basamağı
                 }
-            if (!HareketHizi.Web && o.tip == EngelTipi.Pencere) // ardı boşsa 0,80 m ileriye inilir
+            if (o.tip == EngelTipi.Pencere) // ardı boşsa 0,80 m ileriye inilir
                 for (double d = .80; d > o.d2 - o.uc + .05; d -= .1)
                 {
                     double q = o.uc + d - o.d2, x = o.P3.x + nx * q, z = o.P3.z + nz * q, y = C.Zemin(x, z, o.s); if (Math.Abs(y - o.P3.y) > .25 || !Bos(x, y, z, r) || !Bos(o.P3.x + nx * q * .5, Math.Max(y, o.P3.y), o.P3.z + nz * q * .5, r)) continue;
                     o.inis = d; o.P3.y = y; break;
                 }
-            if (!HareketHizi.Web && o.tip == EngelTipi.Tirman && o.h > 1.5 && o.d2 - o.yuz < .55)
+            if (o.tip == EngelTipi.Tirman && o.h > 1.5 && o.d2 - o.yuz < .55)
             {   // yüksek duvarda üstü en az 0,90 m derinse ayaklar kenardan içeride doğrulur
                 double q = o.yuz + .6 - o.d2, x = o.P3.x + nx * q, z = o.P3.z + nz * q; if (Math.Abs(C.Zemin(x, z, o.s + .3) - o.P3.y) < .05 && Math.Abs(C.Zemin(x + nx * .3, z + nz * .3, o.s + .3) - o.P3.y) < .05 && Bos(x, o.P3.y, z, r)) { o.P3.x = x; o.P3.z = z; o.d2 += q; }
             }

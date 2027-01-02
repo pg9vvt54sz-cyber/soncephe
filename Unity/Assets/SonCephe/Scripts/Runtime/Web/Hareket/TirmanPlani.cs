@@ -41,7 +41,7 @@ namespace SonCephe.Web.Hareket
                 o = o, tip = o.tip, h = h, w = w, s = o.s, g = o.P3.y, psi = psi, nx = nx, nz = nz, lx = lx, lz = lz, x = P.x + nx * yuz, z = P.z + nz * yuz, U = (o.P3.x - P.x) * lx + (o.P3.z - P.z) * lz,
                 yuz = yuz, kos = kos, yuru = yuru, hiz = hiz, e0 = hiz, sag = sag, klip = pen ? "Pencere_Gec" : tirman && h > TirAlcak || h > GecisH ? "Kenar_Cik" : "Climb_1m"
             };
-            if (pen && h <= GecisH && !HareketHizi.Web)
+            if (pen && h <= GecisH)
             {   // pencere: 0,75 m kala başlar; bir el eşikte, bacaklar yandan geçer, duvarın öbür yüzünden 0,80 m ileride çömelerek iner
                 double v = kos ? HM.Kis(hiz * .65, 2.6, 3.3) : yuru ? 2.4 : 2.1, yc = Math.Max(.36, yb + .05), db = -Math.Min(D0, .75), d2 = Math.Max(db * .8, -.30), y2 = Math.Max(yb + .04, yc - .34), y3 = Math.Max(.42, yc + .05), dus = o.s - o.P3.y, inis = double.IsNaN(o.inis) ? .42 : o.inis; bool yer = dus <= 1.25;
                 double t1 = Math.Max(kos ? 0 : yuru ? .05 : .12, (D0 + db) / Math.Max(1.6, v)), t2 = t1 + Math.Max(Math.Max((d2 - db) / (v * .85), (y2 - yb) * (kos ? .3 : .4)), .1), t3 = t2 + Math.Max(Math.Max((w / 2 - d2) / v, (y3 - y2) * (kos ? .34 : .46)), .12), t4 = t3 + (w / 2 + .27) / (v * 1.1), d5 = w + inis - (yer ? .14 : 0), t5 = t4 + Math.Max((d5 - w - .27) / (v * 1.1), .1);
@@ -78,28 +78,8 @@ namespace SonCephe.Web.Hareket
             else
             {   // orta ve yüksek: kenara tutunur, kendini çeker, dizini koyar, doğrulur (dar duvarsa öbür yana aşar)
                 bool asil = h > TirOrta; double ya = Math.Max(asil ? -.86 : -.62, yb + .04), dA = asil ? -.42 : -.4, son = tirman ? o.d2 - yuz : 0, hz = kos ? .8 : 1;
-                if (!HareketHizi.Web) { T.Tirmanis(D0, yb, ya, dA, son, hz, asil, tirman, kos); goto Bit; }
-                double t1 = HM.Kis((D0 + dA) / 3, asil ? .22 : .17, .3), t2 = t1 + Math.Max(.12, Math.Sqrt(Math.Max(0, ya - yb)) * .36) * hz, t3 = t2 + (asil ? .14 : .03) * hz, t4 = t3 + Math.Max(kos ? .13 : .16, (.02 - ya) * (asil ? .52 : .42) * hz), t5 = t4 + .24 * hz;
-                T.Ek(0, -D0, yb); T.Ek(t1, Math.Max(-D0 + .001, dA - .06), yb - (asil ? .13 : .08)); T.Ek(t2, dA, ya); T.Ek(t3 + .001, dA + .005, ya + .01); T.Ek(t4, -.31, .02); T.Ek(t5, .0, .4);
-                double q = Math.Max(.17, t2 - (asil ? .01 : .05)), b = t5 + (tirman ? .04 : 0);
-                T.EL[0] = new ElTemasi { var = true, t0 = q, r = q, t1 = b, d = .1, asil = true };
-                T.EL[1] = new ElTemasi { var = true, t0 = q + .02, r = q + .02, t1 = b + .04, d = .1, asil = true };
-                T.kalk = t1 + (t2 - t1) * .35;
-                if (tirman)
-                {
-                    double t6 = t5 + .16 * hz, t7 = t6 + (kos ? .3 : .4);
-                    T.Ek(t6, .2, .56); T.Ek(t7, son, H0 + o.P3.y - o.s); T.sure = t7; T.e1 = kos ? 2 : .2;
-                    T.kayit = asil ? kos ? "Tir_Yuksek_Kos" : "Tir_Yuksek_Dur" : kos ? "Tir_Orta_Kos" : "Tir_Orta_Dur";
-                }
-                else
-                {
-                    double t6 = t5 + (w / 2 + .1) / 1.7, t7 = t6 + (w / 2 + .42) / 2.1;
-                    T.Ek(t6, w / 2 + .02, .5); T.Ek(t7, w + .42, .2); T.sure = t7; T.e1 = 1.8; T.dus = true;
-                    T.EL[0].t1 = t5 + .02; T.EL[1].t1 = t5 + .05;
-                    T.kayit = kos ? "Duvar_Kos" : "Duvar_Dur";
-                }
+                T.Tirmanis(D0, yb, ya, dA, son, hz, asil, tirman, kos);
             }
-            Bit:
             // çakışan anahtarlar atılır (karşılaştırma özgün listeyle yapılır)
             if (T.E != null) T._e.Add(T.E[0]); double once = T.T[0]; int n = T.T.Count, y = 1;
             for (int i = 1; i < n; i++) { double t = T.T[i]; if (t > once + 1e-4) { T.T[y] = t; T.D[y] = T.D[i]; T.Y[y] = T.Y[i]; if (T.E != null) T._e.Add(T.E[i]); y++; } once = t; }

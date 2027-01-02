@@ -68,7 +68,7 @@ namespace SonCephe.Web.Hareket
         public double faz;
 
         readonly HareketMotoru.Girdi G = new HareketMotoru.Girdi(); readonly Nokta yer = new Nokta(), D1 = new Nokta(), D2 = new Nokta(), _g = new Nokta();
-        double sure, hzT, bek, tusT, araT, sertT, sapK, adimT, boyK, yatK, gvd, dhiz, sonT = double.NegativeInfinity; bool hzD, havada, yanG, geri, donuk; HareketGovde kim, kimY;
+        double sure, hzT, bek, tusT, araT, sertT, sapK, adimT, boyK, yatK, gvd, dhiz, sonT = double.NegativeInfinity; bool hzD, havada, geri, donuk; HareketGovde kim, kimY;
 
         /// <summary>Zıplama çöküşünün evresi 0–1; hedef: istenen hız (animasyon yalnız bilir).</summary>
         public double hazir, hedef;
@@ -89,7 +89,7 @@ namespace SonCephe.Web.Hareket
         void HareketMotoru.IDunya.It(Nokta p, double r, double y) { if (yatK > .02) YatIt(p, gvd); else C.Carp(p, r, y, GovdeBoy); }
         void HareketMotoru.IDunya.Siper(Nokta p, double r, double y) => C.Siper(p, r, y);
         double HareketMotoru.IDunya.Tavan(double x, double z, double y) => C.Tavan(x, z, y) - Boy - .1; // sıçrarken gövde uzar
-        void HareketMotoru.IDunya.Son(Nokta p, Nokta once, double dt) { C.Kenar(p, once, dt); double boy = yatK > .02 ? ComelAltC - (ComelAltC - YatAlt) * yatK : ComelAlt - (ComelAlt - ComelAltC) * boyK; if (S.yerde) C.Alti(p, boy, once); else if (!HareketHizi.Web) HavaAlti(p, boy, once); }
+        void HareketMotoru.IDunya.Son(Nokta p, Nokta once, double dt) { C.Kenar(p, once, dt); double boy = yatK > .02 ? ComelAltC - (ComelAltC - YatAlt) * yatK : ComelAlt - (ComelAlt - ComelAltC) * boyK; if (S.yerde) C.Alti(p, boy, once); else HavaAlti(p, boy, once); }
 
         // zıplayan da merdivenin yanından altına giremez: girerse inişte 1–3 m yana atılıyordu. Yalnız geri alma sayılır; uzağa itme burada uygulanmaz
         void HavaAlti(Nokta p, double boy, Nokta once)
@@ -115,7 +115,7 @@ namespace SonCephe.Web.Hareket
                 top += it; if (it < 1e-4) break;
             }
             // iki yandan sıkışan gövde sığmıyorsa itmeler birbirini duvarın öbür yanına kadar taşırdı: yalnız kök duvarın dışında tutulur
-            if (!HareketHizi.Web && (it > .02 || HM.Boy(p.x - x0, p.z - z0) > .12)) { p.x = x0; p.z = z0; C.Carp(p, .25, p.y, GovdeBoy); return top + 1; }
+            if (it > .02 || HM.Boy(p.x - x0, p.z - z0) > .12) { p.x = x0; p.z = z0; C.Carp(p, .25, p.y, GovdeBoy); return top + 1; }
             return top;
         }
 
@@ -127,11 +127,11 @@ namespace SonCephe.Web.Hareket
         {
             if (!tirmanAcik || p.yarali) return false;
             double b = S.BakVar ? S.bak : p.yaw + HM.PI; bool git = S.hiz > .6; double yon = git ? Math.Atan2(S.vx, S.vz) : b;
-            if (git && Math.Abs(HM.Sar(yon - b)) > (yanG || !HareketHizi.Web ? 1.9 : 1.05)) return false; // ateşte ve nişanda gittiği yöndeki engele tırmanır
+            if (git && Math.Abs(HM.Sar(yon - b)) > 1.9) return false; // ateşte ve nişanda gittiği yöndeki engele tırmanır
             var o = _engel.Ali(p.pos, yon - HM.PI, S.hiz, p.radius);
             if (o == null || Math.Abs(HM.Sar(o.yaw + HM.PI - yon)) > TirmanPlani.Aci) return false;
             if (o.yuz - p.radius > Math.Min(TirmanPlani.EnUzak, TirmanPlani.Uzak + TirmanPlani.UzakHiz * S.hiz)) return false;
-            if (!HareketHizi.Web && !p.suda && S.hiz > 2.6 && o.yuz > TirmanPlani.Basla(o) + S.hiz * .02) { tirBek = Math.Max(tirBek, .01); return true; } // koşarken erken basıldı: engele o kadar yaklaşınca başlar
+            if (!p.suda && S.hiz > 2.6 && o.yuz > TirmanPlani.Basla(o) + S.hiz * .02) { tirBek = Math.Max(tirBek, .01); return true; } // koşarken erken basıldı: engele o kadar yaklaşınca başlar
             double v = Math.Max(0, -S.vx * Math.Sin(o.yaw) - S.vz * Math.Cos(o.yaw));
             if (!S.BakVar) S.bak = b; /* doğar doğmaz ya da sıkışmadan kurtulur kurtulmaz tırmanan: yön yoktu, gövdenin açısı NaN oluyordu */ tir = TirmanPlani.Yap(o, p.pos, v, faz > .5); tirT = 0; Birak(); p.Birak(); O.Ses("tirman", .55); return true;
         }
@@ -186,9 +186,9 @@ namespace SonCephe.Web.Hareket
             if (tirBek > 0 && tir == null) { tirBek += dt; if (tirBek > .6 || !S.yerde || L < .05 || !Tirman(p)) tirBek = 0; }
             if (tir != null) { if (!p.yarali && p.yasiyor) { TirKare(p, dt, L); return; } tir = null; S.Tasindi(P); }
             // gövde gittiği yöne döner; ateşte ve nişanda kameraya bakar. Geri giderken arkasını dönmez; geriye depar yoktur
-            double yon = L > .05 ? Math.Atan2(sag, ileri) : 0; geri = Math.Abs(yon) > (geri ? 1.65 : 1.8); if (geri && !yatik) hizli = false; yanG = g.silahli && dik;
+            double yon = L > .05 ? Math.Atan2(sag, ileri) : 0; geri = Math.Abs(yon) > (geri ? 1.65 : 1.8); if (geri && !yatik) hizli = false;
             double sap = dik || p.yarali || geri || yatik ? 0 : havada || hzD ? sapK : yon; // havada gövde kalkıştaki yönünü korur
-            double c = durus.com, yd = durus.Yerdelik; boyK = comel ? yd > 0 && !HareketHizi.Web ? 1 : c : yatik && !HareketHizi.Web ? c : 0; /* çömelikten yatarken ve yerden çömelmeye kalkarken gövde tam boy sayılmaz: merdiven altından atılmaz */ bool yat = yatik || yd > 0; yatK = yatik ? yd : 0; // kalkarken yer zaten denetlendiği için hemen tam boydur
+            double c = durus.com, yd = durus.Yerdelik; boyK = comel ? yd > 0 ? 1 : c : yatik ? c : 0; /* çömelikten yatarken ve yerden çömelmeye kalkarken gövde tam boy sayılmaz: merdiven altından atılmaz */ bool yat = yatik || yd > 0; yatK = yatik ? yd : 0; // kalkarken yer zaten denetlendiği için hemen tam boydur
             bool suda = C.Derin(P.x, P.z) > Su && P.y < -Su + .3;
             double hc = (nisan ? ComelNisan : ates ? ComelAtes : hizli ? bos ? ComelHizliBos : ComelHizli : bos ? ComelBos : ComelHiz) * (!geri && !dik ? 1 : 1 - .15 * Math.Min(1, Math.Abs(yon) / 1.571) - .07 * Math.Max(0, Math.Abs(yon) / 1.571 - 1));
             G.hiz = L < .05 ? 0 : k * yavas * (p.yarali ? Yarali : nisan ? Nisan : ates ? Ates : hizli ? bos ? HizliBos : HizliKosu : geri || dik ? bos ? GeriBos : GeriHiz : bos ? KosuBos : Kosu);

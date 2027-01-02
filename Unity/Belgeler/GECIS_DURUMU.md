@@ -310,7 +310,7 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Ganimet sandığının kapağı açılır ve kapanır.
 - Arabalar karaktere göre 1,21 yerine 1,08, motorlar 1,11 kat: kişi aracın yanında ve içinde küçük görünmez. Sunucudaki karşılığı `sunucu/mac.js`.
 - Oturan kişinin ayağı döşemenin altına inmez (alçak arabalarda aracın altından görünüyordu).
-- Web artık `HareketHizi.Web` dalıyla birebir aynı değildir (tırmanma planı, iniş uzaklığı, gecikmeli başlama): `HareketTesti` verisi yeni web'den üretilmez, eskisi kullanılır.
+- Web 156 yatma kayıtlarını ve tırmanma planını uygulamadan aldı; `HareketHizi.Web` dalındaki eski web değerleri kaldırıldı. `HareketTesti` verisi artık yeni web'den üretilir.
 - Sınama: web'de bütün karakterlerle film, sekiz kapılı araçta biniş ve iniş, botlu maç ve deneme sunucusuna bağlı maç hatasız; C# editor 28/28, ios 21/21, android 21/21 ve mantık sınamaları temiz. Gerçek Unity motorunda ve telefonda görülmedi.
 
 ## Çanakkale 1915 baştan (web 157.0-1 ve uygulama, 2.1.2027; pakette değil, telefonda denenmedi)
@@ -326,3 +326,13 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Düşüş: çubuğa dokunmadan dik aşağı bakınca da dalınır (`HavaHareketi.cs`, web `havaSur.js` ile aynı). Bekleme alanında haritanın deniz düzlemi gizlenir (`Sahne1915.cs`).
 - Yükleme çubuğu bütün haritalarda sol üstünde "NN/100" yazar, geri gitmez; payları web ile aynıdır (`YuklemeOrani.cs`, `MacSahnesi.cs`). Ana iş parçacığı uzun bir işle doluyken çubuk durur.
 - Sınama: `YuklemeTesti` (web `YUK` ile 3.076 kare aynı), `UcusTesti` (24 düşüş aynı), `AgSayi` (960 bölge anı aynı), `MacArayuzTesti` 136/136. Unity Editor'de, pakette ve telefonda çalıştırılmadı.
+
+## Gemi ateşi, harita, kapalı yer kamerası, gövde (158, üçüncü bölüm, 2.1.2027; pakette değil, telefonda denenmedi)
+- Gemi: haritaya dokununca top oraya döner ve atar (`gmH`, `gmR`), isabet yerinde yangın ve duman, 6 isabette batma (`gmY`, `gmV`, `gmB`), düşman gemisinde kırmızı "DÜŞMAN GEMİSİ" ve uzaklık, menzil halkası, HEDEFİ BIRAK. Kod: `GemiHesap.cs`, `Gemiler.cs`, `GemiEkrani.cs`, `BuyukHaritaEkrani.cs`.
+- Harita: yapılar uzaktan en küçük boyun altına inmez (`HaritaYapilari.cs`). Derenin çizgisi ve yapı renkleri harita resmiyle gelir.
+- Gökten bakınca büyük yapılar daha uzaktan çizilir (`NesneAkisi.GoktenKat`); zeminin dokusu 110–480 m arasında ortalamaya söner (`SCZemin.hlsl`).
+- Kapalı yerde kamera tavanın altında kalır (`KameraMotoru.cs`, web `kamera105.js`).
+- Gövde daha dik: bel–boyun eğiminin bir kısmı üç omurda geri alınır, baş baktığı yönde kalır (`LobiTutus.GovdeDik`, `HareketIK.cs`; web `aliAnim.js` DIK). Koşu, savaş duruşu ve deparda silahlı eğim azaldı. Klip aktarımı (`sayfa/klip.js`) DIK'i kapatır: kliplere işlenirse iki kez uygulanır.
+- `HareketTesti`'ndeki 6 hata: beklenen değerler eskiydi. Uygulamanın yatma eğrileri ve tırmanma planı web 156 ile aynıymış, sınama eski web değerleriyle çalışıyordu. Zıplamadaki tek kare web'in poz hızı sınırlayıcısıdır (ağırlığı 0). Webden gerçekten ayrı olan tek yer inerken çömelmeydi, eklendi.
+- .35 m'lik taşların ve çadırların çarpışması, çadır içinde ot bitmemesi harita aktarımıyla gelir; kod değişikliği yoktur. Harita verisi daha aktarılmadı.
+- Sınama: `HareketTesti` 12 senaryo × 1.200 kare temiz; `GovdeTesti` (yeni) 400 kare ve 2.000 eğim aynı; `KameraWebTesti` 108.000 kamera karesinin %0,38'i ayrı (sınır içinde); `MacTesti` gemi 44, `MacArayuzTesti` 149, `PerformansTesti` 324 denetim, hepsi geçti; C# editor 28/28, ios 21/21, android 21/21, gölgelendirici 755 çeşit hatasız. Unity Editor'de, pakette ve telefonda çalıştırılmadı.

@@ -2,7 +2,7 @@ namespace SonCephe.Web.Hareket
 {
     /// <summary>
     /// Yaya hareketinin çevikliği: hızlanma, duruş geçişi, ateş ederken ve çömelikken gidiş, zıplama hazırlığı, tırmanma payı.
-    /// Web'den daha çabuktur (kullanıcı isteği). Web = true: web oyunuyla birebir değerler; yalnız karşılaştırma sınamaları (HareketTesti) açar.
+    /// Web'den daha çabuktur (kullanıcı isteği). Web = true: web oyunuyla birebir değerler; yalnız karşılaştırma sınamaları (HareketTesti) açar. Tırmanma planı web 156'dan beri iki tarafta aynıdır.
     /// Üst sınır sunucunun yaya denetimidir (10 m/sn); buradaki hiçbir hız 7,4'ü geçmez.
     /// </summary>
     public static class HareketHizi
