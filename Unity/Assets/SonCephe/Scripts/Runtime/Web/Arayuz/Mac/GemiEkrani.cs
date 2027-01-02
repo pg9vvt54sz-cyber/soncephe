@@ -8,11 +8,12 @@ namespace SonCephe.Web.Arayuz
     {
         public override int Kat => -7; const string Golge = "0 1px 2px #000"; static readonly string[] Yer = { "DÜMEN", "BAŞ TOPU", "KIÇ TOPU", "GÜVERTE" }, Yol = { "TAM YOL", "YARIM YOL", "AĞIR YOL", "STOP", "TORNİSTAN" };
         int imza = -1; readonly Dugum[] b = new Dugum[4], s = new Dugum[4]; Dugum uyari, isr, isrYz, dol, cub; float sC = -1; bool sH;
-        bool Var => D.gemi.var && !H.MacBitti && !H.Izle && !H.Revirde && !H.Duzenleniyor && !H.HaritaAcik; int Imza() { var g = D.gemi; return !Var ? 0 : 1 | g.tur << 1 | g.koltuk << 3 | g.yol << 7 | (g.dis ? 1 : 0) << 10 | g.dolu << 11; }
+        bool Var => D.gemi.var && !H.MacBitti && !H.Izle && !H.Revirde && !H.Duzenleniyor && !H.HaritaAcik; int Imza() { var g = D.gemi; return !Var ? 0 : 1 | g.tur << 1 | g.koltuk << 3 | g.yol << 7 | (g.dis ? 1 : 0) << 10 | g.dolu << 11 | Takim << 15; }
+        int Takim => H.M != null ? H.M.Uyeler.Count + 1 : 1;
 
         public override Dugum Ciz()
         {
-            imza = Imza(); uyari = isr = isrYz = dol = cub = null; sC = -1; var y = Yuzey(); if (imza == 0) return y; var g = D.gemi; bool kisa = H.Y.Boy <= 450; float x0 = 14 + H.Y.GS, ky = kisa ? 54 : H.Y.Boy * .36f, kw = kisa ? 84 : 96, kh = kisa ? 38 : 40, ar = kisa ? 6 : 7;
+            imza = Imza(); uyari = isr = isrYz = dol = cub = null; sC = -1; var y = Yuzey(); if (imza == 0) return y; var g = D.gemi; bool kisa = H.Y.Boy <= 450; float x0 = 14 + H.Y.GS, ky = kisa ? Mathf.Max(54, 32 + H.Y.GU + 21 * Takim) /* web'de 54: takım kartlarının üstüne biniyordu */ : H.Y.Boy * .36f, kw = kisa ? 84 : 96, kh = kisa ? 38 : 40, ar = kisa ? 6 : 7;
             for (int i = 0; i < 4; i++)
             {
                 int k = i; bool ben = i < 3 ? g.koltuk == i : g.tur == 2, dolu = i < 3 && !ben && (g.dolu >> i & 1) != 0; var d = Kutu(x0 + (kisa ? i % 2 * (kw + ar) : 0), ky + (kisa ? i / 2 : i) * (kh + ar), kw, kh).Zemin(ben ? "rgba(70,56,22,.78)" : "rgba(16,18,16,.62)").KenarS(4, ben ? "#f4d27a" : "rgba(255,255,255,.35)").Ad("gmK" + i).Ekle(Dugum.Yaz(Yer[i], kisa ? 16 : 17, Tip.C7, "#fff").Tek().YOrta().Lh(1).YGolge(Golge).Mutlak((kh - (kisa ? 16 : 17)) / 2, 0, float.NaN, 0)).Tikla(() => { if (D.gemi.koltukSec != null) D.gemi.koltukSec(k); }); if (dolu) d.Saydam(.5f); y.Ekle(d);

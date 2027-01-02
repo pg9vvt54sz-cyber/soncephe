@@ -89,7 +89,7 @@ namespace SonCephe.Web.Surus
         // ---- düğmeler
         bool Gorunur(string id)
         {
-            if (Y.AgirVar) return id == "hCik" || id == "aKoltuk" && Y.agir.Obuste; var v = arac; if (v == null || id == "hCik") return false; var d = v.d; bool sof = koltuk <= 0, kara = sof && !d.Hava, dir = kontrol.Bicim == SurusBicimi.Direksiyon, yonsuz = dir || kontrol.Bicim == SurusBicimi.Cubuk;
+            if (Y.AgirVar) return id == "hCik" && !Y.gemi.Var /* gemide "GEMİDEN İN" düğmesi var; burası makine telgrafının yeri */ || id == "aKoltuk" && Y.agir.Obuste; var v = arac; if (v == null || id == "hCik") return false; var d = v.d; bool sof = koltuk <= 0, kara = sof && !d.Hava, dir = kontrol.Bicim == SurusBicimi.Direksiyon, yonsuz = dir || kontrol.Bicim == SurusBicimi.Cubuk;
             switch (id) { case "aIleri": case "aGeri": return kara && kontrol.Bicim != SurusBicimi.Cubuk; case "aFren": case "aKorna": case "aOto": return kara; case "aSol": case "aSag": return kara && !yonsuz; case "aDir": return kara && dir; case "aTurbo": return kara && !d.Motor; case "hvYuk": case "hvAl": return sof && d.Hava; case "hvBom": return sof && d.bil.jet; case "bTar": return d.bil.makineli && koltuk <= 1; case "aKoltuk": return d.bil.koltuk.Length > 1; default: return true; }
         }
         void DugmeBas(string id)
