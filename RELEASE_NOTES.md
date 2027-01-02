@@ -9,6 +9,7 @@
 - En çok 8 tank: 4 top atan, 4 taramalı.
 - Yalnız Çanakkale'de: rastgele yerde doğma, ilk 10 saniye hasar yok, herkese 2 can (botlar dahil). Maçın son bölümünde yeniden doğma kapanır.
 - Merdiven çıkma, tırmanma ve kamera düzeltmeleri: kamera duvarın içine girmez.
+- Telefonda ıslak zeminin çizim yükü yarıdan aza indi; görüntü aynı.
 - Çanakkale'nin indirme paketi 33 MB'tan 111 MB'a çıktı (sunucudan sıkıştırılmış iner).
 - Eski Çanakkale Git geçmişindedir: `claude/oyun` dalında 156.0-1 (f0c59dff).
 
