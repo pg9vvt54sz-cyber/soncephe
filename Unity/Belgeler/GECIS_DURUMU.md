@@ -273,3 +273,9 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Neden (uygulama): telefon klavyesinin "gönder"i `InputField`'da önce `onSubmit`'i, hemen ardından `onEndEdit`'i çağırıyor; `Gorunum.cs` ikisinde de yolluyordu. Özel mesaj iki kez gidiyor, globalde ikincisi reddedilip yazı kutuya geri dönüyordu.
 - Düzeltme: uygulama bir kez yollar; sunucu aynı kişiden aynı kanala 2 saniye içinde gelen aynı yazıyı tek sayar (yüklü eski uygulamada da işler); web ve uygulama aynı numaralı iletiyi bir kez gösterir. Sınama: `sunucu/testler/mesaj.cjs`.
 - Web'de tekrar görülmedi: iki gerçek oyuncuyla, düğme ve klavyeyle, sunucu yenilenirken de denendi.
+
+## Özel oda ekranları (web 153.0-1 ve uygulama, 2.1.2027)
+- Oda kurma ve oda lobisi kullanıcının iki görselindeki tasarımla yenilendi: `web/odaui.js` + `stil152s.css`, `Arayuz/Lobi/OdaEkrani.cs`. Resimler `tas_oda*` adlıdır, görsellerden ayrıldı; harita boyu ve oyuncu sayısı tasarımdaki 4 × 4 km / 100 değil, gerçek değerlerdir (2 × 2 km / 52).
+- Takımlar sayfalıdır: dörtlüde 4 takım, ikilide 8 takım, teklide dörder oyuncu. Oyuncu seçenekleri (Profil, Devret, Odadan at, Ayrıl) yandaki satırın yerinde, zeminsiz çıkar.
+- Sınama: web'de iki gerçek oyuncuyla 35 denetim (kurma, şifre, liste, yer, davet, devretme, atma, maç başlatma), 5 ekran boyu; uygulamada `oda` bölümü 15/0 (4 ekran boyu), `lobi` 26/0, C# editor 28/28, ios 21/21, android 21/21. Gerçek telefonda denenmedi.
+- Web yayın dalına (`claude/oyun`) gönderilmedi; yedeği `WebYedek/web153.bundle` içindedir.

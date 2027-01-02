@@ -36,12 +36,13 @@ namespace SonCephe.Web.Arayuz
         protected Dugum Dikme(float boy, string renk = Ince) => new Dugum().En(1).Boy(boy * u).Kucul(0).Zemin(renk);
 
         // ---------------------------------------------------------------- üst şerit
-        protected Dugum UstSerit(string baslik, Dugum sag = null)
+        /// <summary>altin: özel odadaki gibi altın marka (oda logosu) ve uzun başlık çizgisi.</summary>
+        protected Dugum UstSerit(string baslik, Dugum sag = null, bool altin = false)
         {
             float h = Serit * u; var d = new Dugum().Mutlak(0, 0, float.NaN, 0).Boy(Y.GU + h).Zemin("linear-gradient(#060b14,#0a101a)").KenarA(1, "rgba(243,234,216,.2)").Ekle(
-                Dugum.Satir(Dugum.Satir(Dugum.Sim("so_sol", 40 * u, Krem)).Ortala().En(Math.Max(40, 88 * u)).Boy(new Olcu(0, 100)).Kucul(0).Tikla(Geri).Ad("geri"), Dikme(28), Dugum.Res("yerel:logo", Sigdir.Icer).En(103 * u).Boy(58.6f * u).Kucul(0).Dis(0, 0, 0, 16 * u), T("SON CEPHE", 41).Italik().Kucul(0).Dis(0, 0, 0, 5 * u))
+                Dugum.Satir(Dugum.Satir(Dugum.Sim("so_sol", 40 * u, altin ? "#f0c368" : Krem)).Ortala().En(Math.Max(40, 88 * u)).Boy(new Olcu(0, 100)).Kucul(0).Tikla(Geri).Ad("geri"), Dikme(28), (altin ? Dugum.Res("Arayuz/Lobi/tas_oda_logo", Sigdir.Icer).En(112 * u).Boy(61 * u) : Dugum.Res("yerel:logo", Sigdir.Icer).En(103 * u).Boy(58.6f * u)).Kucul(0).Dis(0, 0, 0, 16 * u), T("SON CEPHE", 41, altin ? "#f2c57a" : Krem).Italik().Kucul(0).Dis(0, 0, 0, 5 * u))
                     .Diz(Hiza.Orta).Boy(h).Mutlak(Y.GU, float.NaN, float.NaN, Math.Max(2, olcu.Sol - Math.Max(40, 88 * u) * .5f - 18 * u)),
-                Dugum.Satir(new Dugum().Boy(h).Ekle(T(baslik, 35).YOrta().Boy(63 * u).EnAz(174 * u).Ic(0, 11 * u), AltCizgi(0, 0, 7))).Mutlak(Y.GU, float.NaN, float.NaN, Y.En / 2).Otele(-50, 0));
+                Dugum.Satir(new Dugum().Boy(h).Ekle(T(baslik, 35).YOrta().Boy(63 * u).EnAz((altin ? 232 : 174) * u).Ic(0, 11 * u), AltCizgi(0, 0, 7))).Mutlak(Y.GU, float.NaN, float.NaN, Y.En / 2).Otele(-50, 0));
             if (sag != null) d.Ekle(sag.Boy(h).Mutlak(Y.GU, Math.Max(10, olcu.Sag - 4), float.NaN)); return d.Canlandir(Canli.YukaridanGel, .3f);
         }
         /// <summary>Başlığın altındaki parlak turuncu çizgi.</summary>
