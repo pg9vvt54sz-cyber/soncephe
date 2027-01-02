@@ -57,9 +57,10 @@ namespace SonCephe.Web.Arayuz
             if (!A.Baglanti.Bagli) { araMesaj = "Arama için çevrim içi bağlantı gerekiyor."; Yenile(); return; }
             ariyor = true; araMesaj = "Aranıyor…"; Yenile(); try { bulunan = await A.Arkadaslar.Bul(v); araMesaj = bulunan == null ? "Oyuncu bulunamadı" : ""; } catch (AgHata h) { araMesaj = Hata(h); } finally { ariyor = false; Yenile(); }
         }
+        string sonGiden; double sonGidenZ = -9;
         async void Gonder(string t)
         {
-            t = (t ?? "").Trim(); if (t.Length == 0 || kanal.Length == 0) return; string k = kanal; yazi = ""; emo = false; Yenile();
+            t = (t ?? "").Trim(); if (t.Length == 0 || kanal.Length == 0) return; string k = kanal; yazi = ""; emo = false; Yenile(); if (sonGiden == k + "|" + t && Y.Zaman - sonGidenZ < 1) return; sonGiden = k + "|" + t; sonGidenZ = Y.Zaman; // aynı yazı aynı anda iki kez gitmez
             try { if (k == "global") await A.Sohbet.GenelYaz(t); else await A.Sohbet.OzelYaz(k, t); } catch (AgHata h) { Y.Uyari(Hata(h)); if (yazi.Length == 0 && kanal == k) { yazi = t; Yenile(); } }
         }
         void YazismaSil(string g) => Y.Onayla(g == null ? "Bütün özel mesajların silinsin mi?" : AdBul(g) + " ile yazışman silinsin mi?", "SİL", async () => { if (g == null) await A.Sohbet.HepsiniSil(); else await A.Sohbet.YazismaSil(g); if (kanal != "global") KanalAc(""); });

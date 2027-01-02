@@ -170,6 +170,7 @@ namespace SonCephe.Web.Ag
                 {
                     if (!ozel.TryGetValue(kime, out var o)) ozel[kime] = o = new OzelYazisma { Gid = kime };
                     o.Ad = Profil.AdTemiz(m["ad"].Metin());
+                    if (o.Iletiler.Exists(x => x.No == q.No)) return; // aynı ileti iki kez gelirse bir kez görünür
                     o.Iletiler.Add(q);
                     if (o.Iletiler.Count > Sakla) o.Iletiler.RemoveAt(0);
                     if (q.Gonderen != ben) { o.Okunmamis++; OzelGeldi?.Invoke(kime, q); }

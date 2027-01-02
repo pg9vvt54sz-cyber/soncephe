@@ -267,4 +267,9 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 ## Yükleme ekranı (web 153.0-1 ve uygulama)
 - Oyun açılırken ve maça girerken aynı görsel durur (hangar, asker, köpek); harita resmi, harita adı ve takım adları kalktı. Uygulamada alttaki ilerleme çubuğu kaldı. Görselin sağındaki birleşme çizgisi temizlendi.
 - Uygulama: `YuklemeEkrani`, `HaritaBilgi.Yukleme` ve `yuk_canakkale.jpg` kaldırıldı; C# üç hedefte temiz, maç arayüzü sınaması 113/113. Yeni IPA ve APK derlenmedi.
-- Web: `Unity/Belgeler/WebYedek/web153.bundle` (`a3db6352` üstüne bir commit); `claude/oyun` dalına gönderilince bu klasör silinir.
+- Web: `Unity/Belgeler/WebYedek/web153.bundle` (`a3db6352` üstüne iki commit); `claude/oyun` dalına gönderilince bu klasör silinir.
+
+## Mesajların iki kez gitmesi (global ve özel)
+- Neden (uygulama): telefon klavyesinin "gönder"i `InputField`'da önce `onSubmit`'i, hemen ardından `onEndEdit`'i çağırıyor; `Gorunum.cs` ikisinde de yolluyordu. Özel mesaj iki kez gidiyor, globalde ikincisi reddedilip yazı kutuya geri dönüyordu.
+- Düzeltme: uygulama bir kez yollar; sunucu aynı kişiden aynı kanala 2 saniye içinde gelen aynı yazıyı tek sayar (yüklü eski uygulamada da işler); web ve uygulama aynı numaralı iletiyi bir kez gösterir. Sınama: `sunucu/testler/mesaj.cjs`.
+- Web'de tekrar görülmedi: iki gerçek oyuncuyla, düğme ve klavyeyle, sunucu yenilenirken de denendi.

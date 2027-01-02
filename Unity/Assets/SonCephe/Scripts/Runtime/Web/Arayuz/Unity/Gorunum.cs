@@ -59,12 +59,13 @@ namespace SonCephe.Web.Arayuz
             Text T(string ad) { var o = new GameObject(ad, typeof(RectTransform)); var r = (RectTransform)o.transform; r.SetParent(rt, false); r.anchorMin = Vector2.zero; r.anchorMax = Vector2.one; var t = o.AddComponent<Text>(); t.raycastTarget = false; t.supportRichText = false; t.horizontalOverflow = HorizontalWrapMode.Overflow; return t; }
             var y = T("yer"); var m = T("metin"); f.placeholder = y; f.textComponent = m; f.shouldHideMobileInput = Application.platform == RuntimePlatform.IPhonePlayer; f.caretWidth = 2; f.selectionColor = new Color(.91f, .7f, .23f, .4f);
             f.onValueChanged.AddListener(s => { if (!girisYaz && d != null && d.giris != null) { d.giris.deger = s; if (d.giris.degisti != null) d.giris.degisti(s); } });
-            f.onSubmit.AddListener(s => { if (d != null && d.giris != null && d.giris.gonder != null) d.giris.gonder(s); });
+            int gonderildi = -9; // klavyenin 'gönder'i InputField'da onSubmit'i, hemen ardından onEndEdit'i çağırır: yazı bir kez yollanır
+            f.onSubmit.AddListener(s => { gonderildi = Time.frameCount; if (d != null && d.giris != null && d.giris.gonder != null) d.giris.gonder(s); });
             f.onEndEdit.AddListener(s =>
             {
                 if (d == null || d.giris == null) return; if (d.giris.odak != null) d.giris.odak(false);
 #if (UNITY_IOS || UNITY_ANDROID) && !UNITY_EDITOR
-                if (d.giris.gonder != null && f.touchScreenKeyboard != null && f.touchScreenKeyboard.status == TouchScreenKeyboard.Status.Done) d.giris.gonder(s);
+                if (Time.frameCount - gonderildi > 2 && d.giris.gonder != null && f.touchScreenKeyboard != null && f.touchScreenKeyboard.status == TouchScreenKeyboard.Status.Done) d.giris.gonder(s);
 #endif
             });
             return f;
