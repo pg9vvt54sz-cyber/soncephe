@@ -102,7 +102,7 @@ def bank(k): [k.kutu((0, .45, z), (1.9, .05, .17), 'kalas', k.tonla(.1), None, .
 def sehpaFener(k): sandik(k, .7, .48, .5); fener(k, (.05, .51, .02))
 def askiFener(k): k.kalas((0, -.4, 0), (0, 2.5, 0), .11); k.kalas((0, 2.35, 0), (.62, 2.35, 0), .08); k.kalas((0, 1.9, 0), (.42, 2.33, 0), .06); k.boru([(.55, 2.32, 0), (.55, 2.17, 0)], .006, 'demir', .8, 4); fener(k, (.55, 1.72, 0), 1, 0, True, 5.5)
 def yanikAgac(k, h=5.5, t=0):
-    c = (.34, .31, .3) if t == 0 else (.62, .56, .52)
+    c = (.34, .31, .3) if t == 0 else (.56, .51, .47)
     def dal(p, d, L, r, s):
         q = [p]; rr = [r]; x = p; v = d
         for i in range(4 if k.d == 0 else 2): v = birim(v + V(k.j(.3), k.j(.16) + .05, k.j(.3))); x = x + v * L / (4 if k.d == 0 else 2); q.append(x); rr.append(r * (1 - .72 * (i + 1) / (4 if k.d == 0 else 2)))
@@ -115,7 +115,8 @@ def yanikKutuk(k): k.boru([(0, -.3, 0), (.02, .8, 0), (.05, 1.7, .03)], [.34, .2
 def tahtaDokuntu(k):
     for _ in range(9 if k.d == 0 else 4): a = k.r.random() * 6.3; L = k.r.uniform(.8, 2.2); x, z = k.j(.9), k.j(.9); k.kalas((x - cos(a) * L / 2, .05 + k.r.random() * .1, z - sin(a) * L / 2), (x + cos(a) * L / 2, .06 + k.r.random() * .4, z + sin(a) * L / 2), .16, .04)
 def kayaGrup(k, n=4, b=1.5):
-    k.tas((0, b * .28, 0), (b * 1.5, b * 1.05, b * 1.2)); [k.tas((cos(a) * b * .85, q * .25, sin(a) * b * .85), (q * 1.3, q * .9, q)) for a, q in [(k.r.random() * 6.3, k.r.uniform(.35, .8) * b) for _ in range(n)]]
+    R = lambda: (lambda t: (1.20 * t, 1.07 * t, .90 * t))(k.r.uniform(.9, 1.12)); k.tas((0, b * .28, 0), (b * 1.5, b * 1.05, b * 1.2), 'kaya', R()); [k.tas((cos(a) * b * .85, q * .25, sin(a) * b * .85), (q * 1.3, q * .9, q), 'kaya', R()) for a, q in [(k.r.random() * 6.3, k.r.uniform(.35, .8) * b) for _ in range(n)]]
+    if k.d < 2: [k.tas((cos(a) * b * q, .04, sin(a) * b * q), (g * 1.3, g * .8, g), 'kaya', R()) for a, q, g in [(k.r.random() * 6.3, k.r.uniform(.9, 1.5), k.r.uniform(.12, .32)) for _ in range(7)]]
 T, H, Bt = 'tahta', 'metal', 'beton'
 MODEL = {
  'Sandik': M(lambda k: sandik(k), [(-.45, .45, 0, .53, -.28, .28, T)], [(0, 0, .8)], uz=90), 'SandikYigin': M(sandikYigin, [(-.85, 1.2, 0, .54, -.35, .42, T), (-.6, .6, .5, 1.05, -.32, .34, T)], [(.2, 0, .9), (-.5, 0, -.9)], uz=130),
