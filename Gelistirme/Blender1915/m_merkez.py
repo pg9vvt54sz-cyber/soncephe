@@ -114,6 +114,7 @@ def kopruYikik(k, L=40, W=5.2):
     for z in (-.55, .32): k.kalas((-5.6, .0, z), (5.7, .0, z), .2, .2)
     kat(k, -5.5, 5.7, -.82, .6, .17); kutuB(k, -5.4, 5.6, -.02, .12, -.78, .56, 'tahta')
     for a, b, c, d in izgaraB(G, .8): kutuB(k, a, b, c, min(d, -.06), -W / 2, W / 2)
+    for s in (-1, 1): kutuB(k, min(s * 12, s * 14.6), max(s * 12, s * 14.6), -12, -2.4, -W / 2, W / 2)  # kemerin yamaca değen dar dibi: giren başını kemere sıkıştırıp kalmasın
     for x in (-L / 2 + .35, L / 2 - .35): [k.kutu((x, .5, s * (W / 2 - .2)), (.7, 1.3, .62), 'blok', 1, None, .06, 0) for s in (-1, 1)]
     k.blokMoloz((-1.2, -8.6, .6), 3.4, 26, bo=(.5, 1.5), yuk=1.6); k.blokMoloz((2.4, -8.6, -1.8), 2.6, 16, bo=(.4, 1.2), yuk=1.0); [k.tas((x, -8.1, z), (1.9, 1.5, 1.6), 'blok') for x, z in ((.4, 3), (-3, -2.4), (3.4, 1.4))]
 def yanikKalaslar(k, w, d, y, tohum, dus=3, sag=1.2):
