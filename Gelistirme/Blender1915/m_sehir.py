@@ -68,7 +68,7 @@ def konak(k, kirik=False, th=71):
     if kirik: k.moloz((w / 2 - .5, 0, -3), 3.4, 130, yuk=1.5, bo=(.2, .7)); [k.kalas(a, b, .17, .2) for a, b in (((6, .2, -2), (1.9, 3.7, -3)), ((5.2, .2, -4), (2.6, 4.6, -1.6)), ((7.4, .1, -.6), (3.6, 3.9, .2)))]; kutuB(k, w / 2 - 1.6, w / 2 + 1.5, 0, .9, -4.6, -1.4)
 # ------------------------------------------------------------------ Saat Kulesi (1897): kesme taş, yukarı doğru daralan beş bölüm
 def saatKulesi(k):
-    K = [(5.2, 0, 5.6), (4.5, 5.6, 4.6), (4.0, 10.2, 4.2), (3.5, 14.4, 3.4)]; k.kutu((0, .2, 0), (6.6, .5, 6.6), 'doseme', .95, None, .06, 0); k.kutu((0, .55, 0), (5.9, .4, 5.9), 'blok', .98, None, .05, 0); kutuB(k, -3.3, 3.3, 0, .45, -3.3, 3.3); kat(k, -3.3, 3.3, -3.3, 3.3, .45)
+    K = [(5.2, 0, 5.6), (4.5, 5.6, 4.6), (4.0, 10.2, 4.2), (3.5, 14.4, 3.4)]; k.kutu((0, .2, 0), (6.6, .5, 6.6), 'doseme', .95, None, .06, 0); k.kutu((0, .55, 0), (5.9, .4, 5.9), 'blok', .98, None, .05, 0); kutuB(k, -3.3, 3.3, -.3, .2, -3.3, 3.3); kat(k, -3.3, 3.3, -3.3, 3.3, .45)
     for i, (w, y, h) in enumerate(K):
         for a in range(4):
             c, s = [(0, 1), (1, 0), (0, -1), (-1, 0)][a]; n = V(c, 0, s); u = np.cross(YK, n); W = box(-w / 2, 0, w / 2, h); q = kemerP(-.95, .95, .9, 2.7, 12 if k.d == 0 else 6) if i == 0 else kemerP(-.55, .55, 1.0, 2.5, 10 if k.d == 0 else 5) if i < 3 else None
@@ -162,12 +162,15 @@ def kaleKule(k, R=6.4, th=121, H=12.5, cok=2.2):
         if Y[i] > H * .9: k.kutu(p + (q - p) * .5 - dis * .35 + YK * (h + .5), (L * .55, 1.0, .7), 'blok', k.tonla(.1), np.column_stack([u, YK, np.cross(u, YK)]), .03, 0)
     k.torna([(R + .5, -1.2), (R + .2, 1.0), (R + .02, 1.2)], 'blok', .98, 36); k.levha(Point(0, 0).buffer(R - kl + .1), (0, .06, 0), (1, 0, 0), (0, 0, 1), .1, 'doseme', None, 'doseme', .85, 2, n_ters=True); kat(k, -3.4, 3.4, -3.4, 3.4, .1); kat(k, -1, 1, -R - .4, -3.3, .1)
     ri = R - kl; D = Point(0, 0).buffer(ri + .15).intersection(box(-9, -9, 9, 9)).difference(Polygon(puruzlu([(0, 0), (cos(cok - 1.25) * 9, sin(cok - 1.25) * 9), (cos(cok) * 14, sin(cok) * 14), (cos(cok + 1.25) * 9, sin(cok + 1.25) * 9), (0, 0)], .3, .5, th)).buffer(0)) # yarım ahşap kat
-    mx0, mx1, mz0, mz1 = 1.9, 3.1, 1.6, -3.0; D = D.difference(box(mx0 - .05, mz1, mx1 + .05, mz0)); k.levha(D, (0, y1 - .04, 0), (1, 0, 0), (0, 0, 1), .08, 'tahta', 'tahta', 'kalas', (.85, .78, .7), 2, n_ters=True)
-    for a, b, c, e in izgaraB(D, .5): kat(k, a, b, c, e, y1); kutuB(k, a, b, y1 - .22, y1 - .05, c, e, 'tahta')
-    merdivenIc(k, mx0, mx1, mz0, mz1, .1, y1); [k.kalas((-ri, y1 - .16, z), (ri if z < 0 else 1.6, y1 - .16, z), .2, .22) for z in (-3.6, -2.2, -.8)]
+    sol = sin(cok) < 0 # çökük yan −z'deyse merdiven öbür duvarın dibinden çıkar
+    mx0, mx1, mz0, mz1 = (-3.1, -1.9, 1.9, -2.5) if sol else (1.9, 3.1, 1.9, -2.5); D = D.difference(box(mx0 - .05, mz1, mx1 + .05, mz0)); k.levha(D, (0, y1 - .04, 0), (1, 0, 0), (0, 0, 1), .08, 'tahta', 'tahta', 'kalas', (.85, .78, .7), 2, n_ters=True)
+    for a, b, c, e in izgaraB(D, .5): kat(k, a, b, c, e, y1)
+    for a, b, c, e in izgaraB(D.difference(box(mx0 - .35, mz1 - .1, mx1 + .35, mz0 + .1)), .5): kutuB(k, a, b, y1 - .22, y1 - .05, c, e, 'tahta') # merdiven boşluğunda baş çarpmasın
+    kat(k, mx0 - .05, mx1 + .05, mz1 - .6, mz1 + .02, y1)
+    merdivenIc(k, mx0, mx1, mz0, mz1, .1, y1); [k.kalas((mx1 + .1 if sol and z > -3 else -ri, y1 - .16, z), (ri if z < -3 else 1.0 if sol else mx0 - .1, y1 - .16, z), .2, .22) for z in (-3.6, -2.2, -.8)]
     c = V(cos(cok), 0, sin(cok)); k.moloz(tuple(c * (R + 1.2)), 4.2, 170, bo=(.25, .95), yuk=1.9); k.moloz(tuple(c * (R - 2.6)), 2.0, 40, bo=(.2, .6), yuk=.7); [k.tas(tuple(c * q + V(k.j(1.8), .4, k.j(1.8))), (1.3, .9, 1.0), 'blok') for q in (R + .5, R + 2, R + 3.4)]; kutuB(k, c[0] * (R + .6) - 1.8, c[0] * (R + .6) + 1.8, 0, 1.0, c[2] * (R + .6) - 1.8, c[2] * (R + .6) + 1.8)
     for i in range(5 if k.d < 2 else 2): a = cok + pi + k.j(1.3); k.yaprak('sarmasik', V(cos(a) * (R + .06), k.r.uniform(3, 8), sin(a) * (R + .06)), V(-sin(a), 0, cos(a)), YK, 2.0, 2.2, .9)
-    k.G += [[0, .12, 0], [-1.5, .12, -1.5], [-2, y1, -2], [0, y1, -3]]
+    k.G += [[0, .12, 0], [-1.5, .12, -1.5], *([[.2, y1, 2.5], [-.9, y1, 3]] if sol else [[-2, y1, -2], [0, y1, -3]])]
 # ------------------------------------------------------------------ küçükler
 def mezar(k): # 1915 şehitliği: sade mezar taşları
     for i in range(6):
