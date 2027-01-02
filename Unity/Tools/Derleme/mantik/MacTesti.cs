@@ -22,7 +22,7 @@ static class MacTesti
     }
 
     // ---------------------------------------------------------------- yardımcılar
-    static readonly string sec = Environment.GetEnvironmentVariable("AG_BOLUM"); // yalnız adında bu geçen alt bölüm koşar
+    static readonly string sec = Environment.GetEnvironmentVariable("AG_BOLUM"); // yalnız adında bunlardan (virgülle) biri geçen alt bölüm koşar
     static readonly System.Random R = new System.Random();
     static string N(double v) => Denetim.S(v);
     /// <summary>Çanakkale'nin tankları: sunucunun okuduğu haritadaki ARAC listesi (AG_WEB/sunucu/buyuk/canakkale.json). En çok 8 (4 topçu, 4 taramalı).</summary>
@@ -32,7 +32,7 @@ static class MacTesti
     static float YonU(Vector3 a, Vector3 b) => Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
     static float Yatay(Vector3 a, Vector3 b) => new Vector2(a.x - b.x, a.z - b.z).magnitude;
     /// <summary>Bir bölüm hata verirse ötekiler yine koşar.</summary>
-    static async Task Bol(string ad, Func<Task> f) { if (sec != null && !ad.Contains(sec)) return; bolum = ad + "/ "; try { await f(); } catch (Exception h) { D("bölüm tamamlanamadı", false, h.GetType().Name + ": " + h.Message + " " + (h.StackTrace ?? "").Split('\n').FirstOrDefault(x => x.Contains("MacTesti"))?.Trim()); } }
+    static async Task Bol(string ad, Func<Task> f) { if (sec != null && !sec.Split(',').Any(ad.Contains)) return; bolum = ad + "/ "; try { await f(); } catch (Exception h) { D("bölüm tamamlanamadı", false, h.GetType().Name + ": " + h.Message + " " + (h.StackTrace ?? "").Split('\n').FirstOrDefault(x => x.Contains("MacTesti"))?.Trim()); } }
     static async Task<JsonDeger> Arac(long mi, int i) { var o = await Denetim.Mac("arac", mi); aracY[i] = o["L"][i]["y"].F(); return o["L"][i]; }
     static readonly Dictionary<int, float> aracY = new Dictionary<int, float>();
     /// <summary>Aracın bir istemcideki yeri. Kara aracının yüksekliği pakette yoktur (istemci zeminden bulur): burada sunucunun zemininden alınır.</summary>
@@ -154,6 +154,7 @@ static class MacTesti
         Vector3 Yon(Vector3 h) { var n = Kon(A, tk) + Vector3.up * 1.77f; var d = h - n; float t = d.magnitude / 120; return (d + Vector3.up * (6 * t * t)).normalized; }
         async Task Nisan(Vector3 h) { var d = Yon(h); A.KuleYonu = Mathf.DeltaAngle(A.Yon, Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg); A.KuleEgim = Mathf.Asin(d.y) * Mathf.Rad2Deg; await Uyu(1500); }
         await Nisan(C.Yer + Vector3.up); await Diri(C); await Uyu(200); long bas = Simdi; int isa = A.IsabetN; m.TopAt(Yon(C.Yer + Vector3.up)); D("top ateşi karşıda görülür", await Bekle(() => ta != null, 2000) && ta.Value.Arac == tk && ta.Value.Atan == m.Ben); D("patlama geldi", await Bekle(() => pt != null, 3000)); await Uyu(400); double cn = await SunCan(C);
+        if (cn > 790) { var sC = await C.Sunucuda(); var sA = await A.Sunucuda(); foreach (var z in await Izler("patla", mi, bas)) if (z["by"].Tam() == m.Ben) { Not($"top {z["tur"].Metin()} patladı {z["x"].Sayi():0.0} {z["y"].Sayi():0.0} {z["z"].Sayi():0.0}, r {z["r"].Sayi():0.0}; çevresi: " + string.Join(" · ", Enumerable.Range(0, z["L"].Adet).Select(i => $"{z["L"][i]["i"].Tam()} d {z["L"][i]["d"].Sayi():0.0} görüş {z["L"][i]["g"].Tam()} koruma {z["L"][i]["kor"].Sayi():0.0}"))); } var aY = await Arac(mi, tk); Not($"tank y {aY["y"].Sayi():0.00}, zemin {await Zemin(mi, cx, cz):0.00}, A {A.Yer.y:0.00}, sunucuda A {sA["y"].Sayi():0.00}"); Not($"C {sC["x"].Sayi():0.0} {sC["y"].Sayi():0.0} {sC["z"].Sayi():0.0} koruma {sC["kor"].Sayi():0.0}, tank {cx:0.0} {cz:0.0}, A koruma {sA["kor"].Sayi():0.0}, t {sA["t"].Sayi():0}"); }
         D("topun isabet hasarı", cn < 1000 - 210 && await CanAyni(C), $"1000 → {cn:0.0}; atana {A.IsabetN - isa} isabet bildirimi"); D("mermi sayısı", await Bekle(() => mm != null, 1500) && mm.Value.Mermi == 19, mm?.Mermi); ta = null; m.TopAt(Yon(C.Yer + Vector3.up)); await Uyu(1200); D("dolmadan atılmaz", ta == null, $"dolma {mm?.DolmaMs:0} ms");
         if (uaz >= 0)
         {
