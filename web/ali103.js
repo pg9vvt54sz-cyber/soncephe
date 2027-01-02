@@ -23,7 +23,7 @@ export function ali103Kur(C) {
   const zemin = (x, z, y) => { const g = Math.max(C.groundAt(x, z, y), C.boxTopAt(x, z, y)), d = C.derin(x, z); return d > SU ? Math.max(g, -SU) : g; };
   const S = hareketMotoru({
     zemin(x, z, y) { const g = Math.max(C.groundAt(x, z, y), C.boxTopAt(x, z, y)), d = C.derin(x, z); return d > SU ? Math.max(g, -SU) : g; }, // derin suda omza kadar batar, dibe inmez
-    it: (p, r, y) => yatK > .02 ? yatIt(p, gvd, COMEL.boyC - (COMEL.boyC - YATAK.boy) * yatK) : C.collide(p, r, y, boyK ? COMEL.boy - (COMEL.boy - COMEL.boyC) * boyK : 0), tavan: (x, z, y) => C.tavan(x, z, y) - BOY - .1, /* (110) sıçrarken gövde uzar */
+    siper: C.siper, it: (p, r, y) => yatK > .02 ? yatIt(p, gvd, COMEL.boyC - (COMEL.boyC - YATAK.boy) * yatK) : C.collide(p, r, y, boyK ? COMEL.boy - (COMEL.boy - COMEL.boyC) * boyK : 0), tavan: (x, z, y) => C.tavan(x, z, y) - BOY - .1, /* (110) sıçrarken gövde uzar */
     son(p, once, dt) { C.kenar(p, once, dt); if (S.yerde) C.alti(p, yatK > .02 ? COMEL.altC - (COMEL.altC - YATAK.alt) * yatK : COMEL.alt - (COMEL.alt - COMEL.altC) * boyK, once); } });
   const A = { S, hazir: 0, tir: null, tirB: 0 }, birak = () => { hzT = sure = bek = tusT = A.hazir = 0; hzD = false; };
   // (110) düğme: önce kısa çöküş, sonra kalkış. Havadayken, çökerken ve inişin hemen ardından basmak bir şey yapmaz (çift zıplama yoktur). kalkarak: çömelikten; gövde doğrulunca kendiliğinden zıplar
