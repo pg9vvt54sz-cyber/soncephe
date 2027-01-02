@@ -11,8 +11,8 @@ export const ASAMA_DEV = [[420, 330, 2300, 0.3], [780, 150, 1250, 0.7], [1050, 1
 // Çanakkale (2×2 km, 100 kişi, ~33 dk): ilk alan 9:00'da rastgele bir yerde belirir, son alan 32:50'de kapanır (sürüm 55)
 export const ASAMA_CANAKKALE = [[540, 260, 620, 0.3], [880, 130, 410, 0.7], [1095, 110, 265, 1.2], [1280, 95, 165, 2.2], [1450, 85, 95, 3.5], [1600, 70, 50, 5.5], [1740, 60, 22, 8.5], [1890, 80, 0.1, 12]], // Karayel Adası (4×4 km, 100 kişi, 29 dk): ilk alan 7:00'de belirir
   ASAMA_ADA = [[420, 230, 1050, 0.3], [760, 150, 620, 0.7], [1000, 110, 350, 1.4], [1190, 90, 190, 2.6], [1350, 70, 95, 4.5], [1480, 60, 42, 7], [1595, 50, 16, 10], [1690, 50, 0.1, 12]], TAKVIM = { canakkale: ASAMA_CANAKKALE, ada: ASAMA_ADA };
-// son alanın ortası belli olan harita: Çanakkale'de alan her zaman karargâh binasında biter (sürüm 55). İlk alanlar yine rastgele düşer ama karargâhı hep içinde tutar
-export const BITIS = { canakkale: [6, 0] };
+// son alanın ortası belli olan harita: { harita: [x, z] }. Çanakkale 1915'te karargâh yok: alan her maç başka bölgede biter
+export const BITIS = {};
 // kara(x, z): verilirse dairelerin ortası hep karada kalır (deniz ve göl olan haritalar)
 export function bolgeKur(tohum, X, Z, kara, takvim) { const ASAMA_ = typeof takvim === 'string' && TAKVIM[takvim] || (X > 2000 ? ASAMA_DEV : X > 700 ? ASAMA_ORTA : Z > X * 1.5 ? ASAMA_UZUN : ASAMA);
   const R = tohumla((tohum >>> 0) ^ 0x5bd1e995), C = [{ x: 0, z: 0, r: Math.hypot(X, Z) + 12 }], sin = (v, e) => Math.max(-e, Math.min(e, v)), ilk = (L, r) => Math.max(L * .4, L - r * .72); // ilk alan haritanın rastgele bir yerine düşer, büyük bölümü harita içinde kalır

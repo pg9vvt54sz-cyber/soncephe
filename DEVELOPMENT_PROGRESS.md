@@ -743,3 +743,5 @@ Unity (2026-12-29, `unity-migration`): Derleme #3'ün hataları giderildi (Missi
 Unity (2026-12-29, `unity-migration`): Derleme #4'ün hatası (okunamayan efekt dokusu) ve sıradaki malzemesiz uçak sorunu giderildi, PNG yazımı tek yere (`SCDokuYazici`) toplandı. Unity Editor'de çalıştırılmadı; 5. derlemeyi kullanıcı başlatacak.
 
 Unity (2026-12-29): Android derlemesi #5 başarılı (kullanıcı bildirdi). Telefonda denenmedi.
+
+150.0-1: Buz Perisi kıyafeti (`kis*.py`, `kostum50.js` buzperisi: `etek`, `eld`, GLSL `ortu`), RP saçı kaldırıldı (`rp.js` goc hakkı çevirir), ücretsiz sırada 20/22/82. `basEl` önbelleğindeki eksik el bölgesi (eldivenin yüze boyanması) ve 1. şahısta dirseği aşan üçgenlerin atılması düzeltildi. Sınama: `testler/v150/mac150.cjs`.

@@ -628,3 +628,8 @@ Bu testlerin bir kısmı son hareket ve bomba değişikliklerinden önce koştu.
 - APK sabit anahtarla imzalı; eski sürümün üstüne kurulur.
 - iOS sertifikası olmadığı için IPA imzasız.
 - Windows sertifikası olmadığı için EXE imzasız; Windows uyarı gösterebilir.
+
+## 150.0-1 (2026-12-29)
+- Sunucu RP: 184 geçti. Rütbe sezonu ve maç UC sınamaları geçti.
+- Gerçek sunucu + gerçek tarayıcı: RP ekranı (açılış, satın alma, toplu alma, önizleme, araba kalkışı, KULLAN), iki oyunculu lobi ve maç, Buz Perisi iki oyunculu maç (hak denetimi, öteki ekranda görünüş, eldiven, 1. şahıs, ateş) geçti.
+- Gerçek iPhone ve Android'de test edilmedi.
