@@ -23,6 +23,8 @@ static class MacTesti
     static readonly string sec = Environment.GetEnvironmentVariable("AG_BOLUM"); // yalnız adında bu geçen alt bölüm koşar
     static readonly System.Random R = new System.Random();
     static string N(double v) => Denetim.S(v);
+    /// <summary>Çanakkale'nin tankları: sunucunun okuduğu haritadaki ARAC listesi (AG_WEB/sunucu/buyuk/canakkale.json). En çok 8 (4 topçu, 4 taramalı).</summary>
+    static int TankN() { var j = SonCephe.Map.SCJson.O(SonCephe.Map.SCJson.Parse(System.IO.File.ReadAllText(System.IO.Path.Combine(Environment.GetEnvironmentVariable("AG_WEB"), "sunucu/buyuk/canakkale.json")))); int n = SonCephe.Map.SCJson.L(j["ARAC"]).Count; return n <= 8 ? n : -1; }
     static long Mi(Oyuncu o) => o.C.Mac.Baslangic.MacNo;
     static Vector3 W(Vector3 v) => WebKoordinat.Nokta(v);
     static float YonU(Vector3 a, Vector3 b) => Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg;
@@ -87,7 +89,7 @@ static class MacTesti
         bool cn = harita == "canakkale"; s_revir = cn; string ek = cn ? "" : "2"; bolum = "savaş " + harita + "/ "; var v = new Vekil(int.Parse(kapi)); var A = await Kisi("SvA" + ek, v.Kapi); var B = await Kisi("SvB" + ek); var C = await Kisi("SvC" + ek); var E = await Kisi("SvE" + ek); var L = new[] { A, B, C, E };
         await OdaMaci(harita, "ikili", false, (A, 0), (B, 0), (C, 1), (E, 2)); await Dogdur(L); await Bekle(() => A.C.Mac.Faz == "savas", 30000); await Uyu(800); long mi = Mi(A);
         foreach (var o in L) { await Diri(o); Silahlan(o, "M416"); } await Uyu(300);
-        D("dört istemci aynı maçta", L.All(o => Mi(o) == mi) && A.C.Mac.Araclar.Count == B.C.Mac.Araclar.Count && (cn ? A.C.Mac.Araclar.Count == 22 && A.C.Mac.Araclar.All(x => x.Ad.StartsWith("SiperTanki")) : A.C.Mac.Araclar.Count > 40), $"{A.C.Mac.Araclar.Count} araç, takımlar {string.Join(",", L.Select(o => o.C.Mac.Baslangic.Takim))}");
+        D("dört istemci aynı maçta", L.All(o => Mi(o) == mi) && A.C.Mac.Araclar.Count == B.C.Mac.Araclar.Count && (cn ? A.C.Mac.Araclar.Count == TankN() && A.C.Mac.Araclar.All(x => x.Ad.StartsWith("SiperTanki")) : A.C.Mac.Araclar.Count > 40), $"{A.C.Mac.Araclar.Count} araç, takımlar {string.Join(",", L.Select(o => o.C.Mac.Baslangic.Takim))}");
         bool Var(string a) { bool var_ = A.C.Mac.Araclar.Any(x => x.Ad == a); if (!var_ && !cn) Not("bu haritada " + a + " yok, bölümü atlandı"); return var_; }
         if (cn) { D("sunucu maçın ışığını bildirdi, dört ekranda aynı", L.All(o => o.C.Mac.Baslangic.Isik == A.C.Mac.Baslangic.Isik) && A.C.Mac.Baslangic.Isik is 0 or 1, A.C.Mac.Baslangic.Isik); await Bol("havan", () => HavanBolumu(mi, A, B, C, E)); await Bol("obüs", () => ObusBolumu(mi, A, B, C, E)); await Bol("tank", () => Tank(mi, A, B, C, E)); await Bol("revir ve izleme", () => RevirIzleme(mi, A, B, C, E)); }
         else { await Bol("araç", () => AracBolumu(v, mi, A, B, C, E)); if (Var("SiperTanki")) await Bol("tank", () => Tank(mi, A, B, C, E)); await Bol("füze", () => Fuze(mi, A, B, C, E)); if (A.C.Mac.Kale != null) await Bol("karargâh", () => Kale(mi, A, B, C, E)); if (Var("SavasUcagi")) await Bol("savaş uçağı", () => Ucak(mi, A, B, C, E)); }

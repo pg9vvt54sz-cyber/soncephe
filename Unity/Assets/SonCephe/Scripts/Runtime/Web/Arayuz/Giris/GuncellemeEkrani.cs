@@ -29,7 +29,7 @@ namespace SonCephe.Web.Arayuz
                 in_ ? Kit.Cubuk(Yuzde, 6, "linear-gradient(90deg,#d99a1e,#ffd36b)", "rgba(255,255,255,.16)", 3) : null,
                 in_ ? Dugum.Satir(Bilgi(Guncelleme.HizOlcer.BoyutYazi(b.Inen) + " / " + by), a == GuncellemeAsamasi.Indirme ? Bilgi(Guncelleme.HizOlcer.BoyutYazi(b.Hiz) + "/sn") : null, a == GuncellemeAsamasi.Indirme ? Bilgi("Kalan süre: " + Guncelleme.HizOlcer.SureYazi(b.KalanSn)) : null).Dagit(Dagit.Arasi) : alt.Length > 0 ? Dugum.Yaz(alt, 13, Tip.B5, a == GuncellemeAsamasi.Hata ? "#ffb4a4" : "#c9ced4").Lh(1.45f) : null,
                 Dugumler(a)).Bosluk(10).Yer(default, default, Math.Max(Y.GA + 24, Y.Boy * .09f), new Olcu(0, 50)).Otele(-50, 0).En(Math.Min(560, Y.En * .7f));
-            return Dugum.Sutun(Dugum.Res("yerel:yuk_canakkale").Dolu().ResimYer(.5f, .4f), new Dugum().Dolu().Zemin("linear-gradient(0deg,rgba(8,10,12,.94),rgba(8,10,12,.55) 45%,rgba(8,10,12,.15))"),
+            return Dugum.Sutun(Dugum.Res("yerel:acilis").Dolu(), new Dugum().Dolu().Zemin("linear-gradient(0deg,rgba(8,10,12,.94),rgba(8,10,12,.55) 45%,rgba(8,10,12,.15))"),
                 Dugum.Satir(Dugum.Res("yerel:amblem", Sigdir.Icer).Kare(40), Dugum.Yaz("SON CEPHE", 27, Tip.O7, "#f1c65c").Lh(1).Ara(1.9f).Tek()).Diz(Hiza.Orta).Bosluk(11).Mutlak(Math.Max(Y.GU + 18, 18), float.NaN, float.NaN, Math.Max(Y.GS + 26, Y.En * .05f)), kutu).Zemin("#0c0e10");
         }
         static Dugum Bilgi(string s) => Dugum.Yaz(s, 13, Tip.B5, "#dfe3e8").Lh(1.3f).Tek();

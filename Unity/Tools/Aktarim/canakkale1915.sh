@@ -2,7 +2,7 @@
 # SON CEPHE – Çanakkale 1915'in web'den Unity'ye bütün aktarımı, tek komut. Web dosyaları (web/ ve sunucu/) değiştikçe yeniden koşulur; kaynağı değişmeyen iş atlanır.
 #   bash Unity/Tools/Aktarim/canakkale1915.sh [--hepsi]
 # SC_WEB: web klasörü (varsayılan: bu deponun web/'i; yanında sunucu/ durur) · SC_OLCUM=olcum.json: mantik/ sınamalarının (SiperTesti, OtTesti) web tarafı da yazılır
-# Sıra: çarpışma ve arazi verisi, katalog satırı → tüneller, nesneler ve dokular, siper bölgeleri, mini harita → 4096 piksellik büyük harita → artık dosyalar silinir → .meta → kaynak denetimi.
+# Sıra: çarpışma ve arazi verisi, katalog satırı, taramalı tankın boyası → tüneller, nesneler ve dokular, siper bölgeleri, mini harita → 4096 piksellik büyük harita → artık dosyalar silinir → .meta → kaynak denetimi.
 # ~10 dk sürer (başsız tarayıcı). Sayı ayarı değişen gölgelendiriciler (zemin52.js, gok52.js, siperciz52.js, cnk1915.js, ayakizi126.js) aktarılmaz; elle taşınır: betik sonunda hangilerinin değiştiği yazılır.
 set -euo pipefail
 { # bütün betik önce okunur: koşarken dosyası değişirse bozulmaz
@@ -25,6 +25,7 @@ ESKI="$(mktemp)"; trap 'rm -f "$ESKI"' EXIT
 cd "$BU"
 node is_harita_veri.mjs canakkale $HEPSI
 node katalog.mjs canakkale
+node tank_haki.mjs
 node is_canakkale.mjs tunel nesne siper mini $HEPSI
 node is_harita_net.mjs canakkale
 python3 - "$ESKI" "$BU/kayit" "$UNITY/Assets/SonCephe/Art/Web" <<'P'
