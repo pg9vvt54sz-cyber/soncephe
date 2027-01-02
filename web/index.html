@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Son Cephe</title>
-<meta name="sc-surum" content="ee1617199bb19557">
+<meta name="sc-surum" content="bb9aa218ad924942">
 <script>/* Yalnız tarayıcı: sunucudaki sürüm değiştiyse eski kod kopyaları (tarayıcı önbelleği, CDN) kullanılmadan önce yenilenir, sonra sayfa bir kez yeniden açılır. Sürümü paket_uret.js yazar. */
 (function () { try {
   var s = document.querySelector('meta[name=sc-surum]').content, L = localStorage, O = sessionStorage, A = 'sc_kod'; if (!s || !/^https?:$/.test(location.protocol) || window.Capacitor || window.SC_KABUK || window.top !== window || /^\/(o|oyun)\//.test(location.pathname) || L.getItem(A) === s) return;
@@ -16,6 +16,7 @@
     var W = []; for (var j = 0; j < 12; j++) W.push(sira()); return Promise.all(W); }).then(function () { L.setItem(A, s); }).catch(function (e) { console.warn('yenileme', e); })
     .then(function () { var w = navigator.serviceWorker; if (!w) return; return Promise.race([w.getRegistration().then(function (r) { return r && r.update().then(function () { var k = r.installing || r.waiting; return k && new Promise(function (t) { k.addEventListener('statechange', function () { if (k.state === 'activated' || k.state === 'redundant') t(); }); }); }); }), new Promise(function (t) { setTimeout(t, 5000); })]); }).catch(function () {}).then(ac);
 } catch (e) { console.warn(e); } })()</script>
+<link rel="preload" as="image" href="img/y/acilis.webp">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14171b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -264,20 +265,20 @@ body.editing #teamBox{pointer-events:auto;background:rgba(0,0,0,.25)}
 <link rel="stylesheet" href="stil49.css">
 <link rel="stylesheet" href="stil50prof.css">
 <link rel="stylesheet" href="stil51.css">
-<link rel="stylesheet" href="stil55d.css"><link rel="stylesheet" href="stil56k.css"><link rel="stylesheet" href="stil92.css"><link rel="stylesheet" href="stil148.css"><link rel="stylesheet" href="stil149.css"><link rel="stylesheet" href="stil151etk.css"><link rel="stylesheet" href="stil93.css"><link rel="stylesheet" href="stil96.css"><link rel="stylesheet" href="stil57son.css">
+<link rel="stylesheet" href="stil55d.css"><link rel="stylesheet" href="stil56k.css"><link rel="stylesheet" href="stil92.css"><link rel="stylesheet" href="stil148.css"><link rel="stylesheet" href="stil149.css"><link rel="stylesheet" href="stil151etk.css"><link rel="stylesheet" href="stil93.css"><link rel="stylesheet" href="stil96.css"><link rel="stylesheet" href="stil57son.css"><link rel="stylesheet" href="stil152.css"><link rel="stylesheet" href="stil152s.css">
 </head>
 <body>
 <script>/* ilk kareden itibaren yatay: ayrıntı yatay.js */(function(){var w=innerWidth,h=innerHeight,d=(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)&&h>w*1.05,W=d?h:w,H=d?w:h,r=document.documentElement.style;r.setProperty('--vw',W/100+'px');r.setProperty('--vh',H/100+'px');r.setProperty('--ew',w+'px');var c=document.body.classList;if(d)c.add('don');if(H<=450)c.add('kisa');if(H<=450||W<=700)c.add('dar')})()</script>
 <div id="kapi" class="bas"><div class="ark"></div>
-<div class="kpLogo"><img src="img/amblem.png" alt=""><div><h1>SON CEPHE</h1></div></div>
-<div class="kpDur" role="status"><span id="kpYazi"></span></div>
+<div class="kpLogo"><img src="img/y/y_logo.webp" alt=""><div><h1>SON CEPHE</h1></div></div>
+<div class="kpDur" role="status"><i class="pnZ kes" aria-hidden="true"><u></u><u></u><u></u><u></u></i><span id="kpYazi"></span></div>
 <form class="kpForm" novalidate></form><div class="kpMetin"></div></div>
 <div id="lobiArka"></div>
 <canvas id="c"></canvas>
 <div id="lobiVig"></div>
 
 <div id="haykir126"></div><div id="bulan133"></div>
-<div id="load" class="scr on ilk"><div class="ykR" id="ykR0"></div><div class="ykR" id="ykR1"></div><div class="ykY"><i></i><h1>SON CEPHE</h1><p></p></div><div id="loadTxt" role="status"></div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div></div>
+<div id="load" class="scr on"><div id="loadTxt" role="status"></div><div id="loadHata"><button id="loadBtn">TEKRAR DENE</button><button id="loadLobi">LOBİYE DÖN</button></div></div>
 
 <div id="lobby" class="scr">
   <button class="lpan" id="indirBtn" aria-label="İndirmeler" style="display:none"><svg viewBox="0 0 24 24"><path d="M10.7 3h2.6v8.2h3.6L12 16.4l-4.9-5.2h3.6zM4 15.5h2.5V19h11v-3.5H20v6H4z"/></svg><u></u><i></i></button>

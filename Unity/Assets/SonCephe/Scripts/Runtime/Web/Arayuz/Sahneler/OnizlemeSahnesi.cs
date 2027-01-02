@@ -5,7 +5,7 @@ using UnityEngine;
 namespace SonCephe.Web.Arayuz.Sahneler
 {
     /// <summary>
-    /// Sayfalardaki 3B önizlemeler: RP karşılama sahnesi ("rp", "rpset"), ödüller ("odul:hak1,hak2"), rütbe rozeti ("rutbe:0-9", girişli: "rutbe:9:giris").
+    /// Sayfalardaki 3B önizlemeler: RP karşılama sahnesi ("rp", "rpset"), ödüller ("odul:hak1,hak2"), mağaza eşyası (kelebeksiz, doğal ışıkta: "sade:hak"), rütbe rozeti ("rutbe:0-9", girişli: "rutbe:9:giris").
     /// Her önizlemenin kendi köşesi, kamerası ve ışığı vardır; görüntü saydam zeminle dokuya çizilir. Sayfadan kalkınca model ve doku bırakılır.
     /// </summary>
     [DefaultExecutionOrder(910)]
@@ -23,7 +23,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         void OnDisable() { if (_c != null && ReferenceEquals(_c.Sahne, this)) _c.Sahne = null; if (ReferenceEquals(SahneBaglari.Onizleme, this)) SahneBaglari.Onizleme = null; foreach (var k in _l.Values) { k.Kapat(); SahneBaglari.BaskaSayisi--; } _l.Clear(); }
 
         // ---- IOnizleme
-        public bool Var(string kimlik) => !string.IsNullOrEmpty(kimlik) && !_yok.Contains(kimlik) && (kimlik == "rp" || kimlik == "rpset" || kimlik.StartsWith("odul:", StringComparison.Ordinal) || kimlik.StartsWith("rutbe:", StringComparison.Ordinal) || s_Sabit.ContainsKey(kimlik));
+        public bool Var(string kimlik) => !string.IsNullOrEmpty(kimlik) && !_yok.Contains(kimlik) && (kimlik == "rp" || kimlik == "rpset" || kimlik.StartsWith("odul:", StringComparison.Ordinal) || kimlik.StartsWith("sade:", StringComparison.Ordinal) || kimlik.StartsWith("rutbe:", StringComparison.Ordinal) || s_Sabit.ContainsKey(kimlik));
         public void Dondur(string kimlik, float dx, float dy) { if (_l.TryGetValue(kimlik, out var k)) k.Cevir(dx, dy); }
         public void Yakin(string kimlik, float kat) { if (_l.TryGetValue(kimlik, out var k)) k.Yakin(kat); }
 

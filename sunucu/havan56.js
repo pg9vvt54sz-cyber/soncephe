@@ -2,7 +2,7 @@
 // uzaklık sınırı, uçuş, patlama ve hasar burada hesaplanır; telefon yalnız ister ve çizer. Yerler haritadan (HAVAN), yoksa ateş siperlerinden seçilir. Ortak bölüm: kurulu56.js.
 'use strict';
 const { Kurulu, say, sin, rnd, y1, y2, y3, aci } = require('./kurulu56.js');
-const AY = { sayi: 16, n: 150, dol: 1.8 /* sn: sandıktan mermi alma; her atıştan sonra elle istenir */, ara: 2200, hazir: 700, birak: .5 /* elden bırakma → namludan çıkış */, aci: Math.PI / 3, en: 420, az: 40, r: 7, hasar: 110, arac: 450 /* tank topunun (900) yarısı */, yakin: 2.6, kop: 1.7, h: 1.12 };
+const AY = { sayi: 16 /* haritada yer yoksa seçilen */, enCok: 40 /* haritadan gelen (1915: 30) */, n: 150, dol: 1.8 /* sn: sandıktan mermi alma; her atıştan sonra elle istenir */, ara: 2200, hazir: 700, birak: .5 /* elden bırakma → namludan çıkış */, aci: Math.PI / 3, en: 420, az: 40, r: 7, hasar: 110, arac: 450 /* tank topunun (900) yarısı */, yakin: 2.6, kop: 1.7, h: 1.12 };
 // yay: istemcideki havan56.js ile aynı. d: yatay uzaklık → tepe yüksekliği ve uçuş süresi
 const tepe = d => Math.max(38, d * .45), sure = d => 2.6 + d / 85;
 const yay = (d, dy) => { const T = sure(d), h = tepe(d); return { T, g: 8 * h / T / T, vy: (dy + 4 * h) / T }; };
@@ -17,10 +17,11 @@ function gecici(H) { const SP = H.SP, L = []; if (!SP) return L; for (const s of
 
 class Havan extends Kurulu {
   constructor(M, L) { super(M, { kod: 'hvn', tur: 'havan', r: AY.r, hasar: AY.hasar, us: 1.2, ses: 260, araca: (a, k) => AY.arac * k, botEn: 3, botUzak: 320, botGel: 85, botAt: [2, 3], botAra: [35, 70] });
-    this.L = L.slice(0, AY.sayi).map((h, i) => { const m = { i, x: +h[0], z: +h[1], y: +h[2], yaw: +h[3] || 0, n: AY.n, b: null, a: 0, d: 160, t: -1e9, bt: 0, sus: 0, yay: 0, dol: 1 /* 0 boş, 1 dolu, 2 dolduruluyor */, dT: 0 }; const [s, sx, sy, sz] = yan(M.H, m); return Object.assign(m, { s, sx, sy, sz }); }); }
+    this.L = L.slice(0, 
+AY.enCok).map((h, i) => { const m = { i, x: +h[0], z: +h[1], y: +h[2], yaw: +h[3] || 0, n: AY.n, b: null, a: 0, d: 160, t: -1e9, bt: 0, sus: 0, yay: 0, dol: 1 /* 0 boş, 1 dolu, 2 dolduruluyor */, dT: 0 }; const [s, sx, sy, sz] = yan(M.H, m); return Object.assign(m, { s, sx, sy, sz }); }); }
   bilgi() { return this.L.map(m => [y2(m.x), y2(m.y), y2(m.z), y3(m.yaw), m.s, m.n, m.b ? m.b.i : -1, y2(m.a), Math.round(m.d), m.dol]); }
   durum(m, kime) { const o = { k: 'hvn', i: m.i, b: m.b ? m.b.i : -1, n: m.n, a: y2(m.a), d: Math.round(m.d), q: m.dol }; kime ? this.M.yolla(kime, o) : this.M.herkes(o); }
-  bin(u, i, now) { const m = Number.isInteger(i) ? this.L[i] : null; if (!m) return false; if (u.hvn === m) return true; if (u.hvn || u.obs || !this.uygun(u) || m.b || m.n <= 0 || Math.hypot(u.x - m.x, u.z - m.z) > AY.yakin || Math.abs(u.y - m.y) > 1.6) { if (!u.bot) this.durum(m, u); return false; }
+  bin(u, i, now) { const m = Number.isInteger(i) ? this.L[i] : null; if (!m) return false; if (u.hvn === m) return true; if (u.hvn || u.obs || u.rkt || !this.uygun(u) || m.b || m.n <= 0 || Math.hypot(u.x - m.x, u.z - m.z) > AY.yakin || Math.abs(u.y - m.y) > 1.6) { if (!u.bot) this.durum(m, u); return false; }
     m.b = u; u.hvn = m; m.bt = now; m.t0 = this.M.t; m.a = 0; m.d = 160; this.durum(m); return true; }
   in(u) { const m = u.hvn; if (!m) return; u.hvn = null; if (m.b === u) { m.b = null; if (m.dol === 2) m.dol = 0; /* yarım dolum sayılmaz; mermi eksilmemiştir */ this.durum(m); } }
   // her atıştan sonra mermi elle istenir; süre dolunca dolu sayılır, mermi yalnız atışta eksilir

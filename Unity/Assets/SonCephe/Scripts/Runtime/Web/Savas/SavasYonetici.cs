@@ -135,9 +135,11 @@ namespace SonCephe.Web.Savas
         // eşya
         void EsyaKalkti(Ag.EsyaAlindi o)
         {
-            if (o.Kisi == Ben) { var l = yer.Bul(o.Id) ?? sandik.Bul(o.Id); if (l != null) oyuncuSavas.Verildi(l, o.Adet, o.Elle); } else { var l = yer.Bul(o.Id); var u = Kisi(o.Kisi); if (l != null && u != null && u.Govde != null && u.Govde.animator != null) u.Govde.animator.Eylem("Al", 1f); }
+            if (o.Kisi == Ben) { var l = yer.Bul(o.Id) ?? sandik.Bul(o.Id); if (l != null) oyuncuSavas.Verildi(l, o.Adet, o.Elle); } else { var l = yer.Bul(o.Id); var u = Kisi(o.Kisi); if (l != null && u != null && u.Govde != null && u.Govde.animator != null) u.Govde.animator.Eylem(l.Silah ? "Al_Silah" : "Al", u.Hiz > .5f ? .5f : l.Silah ? 1f : .9f); }
             sandik.AlinanYaz(_tek(o.Id)); yer.Sil(o.Id); sandik.Cikar(o.Id);
         }
+        /// <summary>Yaralının başında onu kaldıran biri var mı (ağda yalnız kaldıranın hareketi bildirilir).</summary>
+        internal bool KaldiranVar(UzakSavas y) { if (oyuncuSavas.Kaldirilan == y.No) return true; foreach (var k in _kisi) { var u = k.Value; if (u != y && u.Kaldiriyor && (u.Yer - y.Yer).sqrMagnitude < 9f) return true; } return false; }
         readonly string[] _t1 = new string[1]; string[] _tek(string s) { _t1[0] = s; return _t1; }
         void EsyaAlinamadi(string id, bool yok) { var l = yer.Bul(id) ?? sandik.Bul(id); if (l != null) l.istekMs = 0; if (yok) { yer.Sil(id); sandik.Cikar(id); } }
         void EsyaDustu(Ag.MacEsyasi o) { string k = SavasCantasi.YerelAd(o.Tur); if (SavasCantasi.SilahMi(k) && SilahVeri.Bul(k.Substring(2)) == null) return; var l = yer.Dustu(o.Id, k, o.Adet, o.Konum, o.Desen); if (l != null) l.alindi = true; }

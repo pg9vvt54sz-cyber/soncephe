@@ -21,7 +21,7 @@ class Kurulu {
   patlat(s) { const M = this.M, H = M.H, by = s.by, O = this.o, { x, z } = s; let y = s.y; if (H.suda?.(x, z)) y = Math.max(y, 0); const kal = M.kale?.kapali ? (a, b, c) => M.kale.kapali(a, b, c) : () => false;
     for (const u of [...M.birim]) { if (!u.al || u.durum < 2 || u === by || M.dost(u, by)) continue; const d = Math.hypot(u.x - x, u.y + .4 - y, u.z - z); if (d > O.r || kal(u.x, u.y + .5, u.z) || !H.gorur(x, y + .6, z, u.x, u.y + (u.durus === 2 || u.dn ? .4 : 1), u.z)) continue; M.hasar(u, O.hasar * Math.pow(1 - d / O.r, O.us) * (by.bot && !u.bot ? .6 : 1), by, O.tur); }
     for (const a of [...M.arac]) { if (!(a.can > 0) || a.kol?.some(q => q && (q === by || M.dost(q, by))) || kal(a.x, a.y + 1, a.z)) continue; const r = O.r + (a.t.r || 2.4) * .5, d = a === s.vur ? 0 : Math.hypot(a.x - x, a.y + 1.2 - y, a.z - z); if (d < r && (a === s.vur || H.gorur(x, y + .5, z, a.x, a.y + 1.4, a.z, 2.6))) M.aracHasar(a, O.araca(a, Math.min(1, 1.25 * (1 - d / r))), by, 'top'); }
-    M.ses(x, z, O.sesUzak || 200, -1); M.yayin3({ k: O.kod + 'P', id: s.id, x: y2(x), y: y2(y), z: y2(z), r: O.r }, x, z, 1400); }
+    M.gemi?.patla(x, y, z, O.r, by, this.gemiTur || O.tur); M.ses(x, z, O.sesUzak || 200, -1); M.yayin3({ k: O.kod + 'P', id: s.id, x: y2(x), y: y2(y), z: y2(z), r: O.r }, x, z, 1400); }
 
   // ---- botlar: yakındaki boş silaha gider. K.botYer(m) → [x, y, z] durulacak yer, K.hedef(b, m) → hedef, K.bosMu(m), K.botEn aynı anda en çok bot
   botSec() { for (let i = 0; i < 4 && !this.botSec1(); i++); }

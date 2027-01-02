@@ -27,7 +27,29 @@ static class TirmanTesti
                 Console.Write($"{ad} {(sil ? "silahlı" : "boş")}: {ok}/{n} tırmandı, yarım {yarim}, engelin içinde kalan {icte} |"); foreach (var b in boy) Console.Write($" {b.Key / 4.0:F2}:{b.Value[0]}/{b.Value[1]}"); Console.WriteLine(); if (Environment.GetEnvironmentVariable("ORNEK") != null && sil) foreach (var o in ornek) Console.WriteLine("   " + o);
                 if (n > 0 && ok < n * .93 || icte > n * .01) kal++;
             }
+            Pencereler(ad, H, P, a, ref kal);
         }
         return kal == 0 ? 0 : 1;
+    }
+    // Pencere: haritada pencere diye tanınan açıklıklar; dururken ve koşarken düğmeye basılır. Öbür yana inmeli, kafa üst duvara ve gövde yanlara girmemeli.
+    static void Pencereler(string ad, HaritaCarpismaKoprusu H, HaritaPaketi P, string[] a, ref int kal)
+    {
+        var C = new HaritaCarpisma(P); var r = new Random(9); var nx = new double[] { 0, 1, 0, -1 }; var nz = new double[] { 1, 0, -1, 0 };
+        foreach (bool kos in new[] { false, true })
+        {
+            int n = 0, ok = 0, icte = 0; double inis = 0; var ornek = new List<string>();
+            for (int i = 0; i < 400000 && n < 300; i++)
+            {
+                int k = r.Next(C.Sayi), j = k * 6, yn = r.Next(4); double x0 = C.B[j], x1 = C.B[j + 1], z0 = C.B[j + 2], z1 = C.B[j + 3], ust = C.B[j + 5]; if (x1 - x0 > 6 || z1 - z0 > 6) continue;
+                double cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, uz = (kos ? 2.6 : .55) + (nx[yn] != 0 ? x1 - x0 : z1 - z0) / 2, x = cx - nx[yn] * uz, z = cz - nz[yn] * uz, y = H.Zemin(x, z, ust - .4), h = ust - y; if (h < .5 || h > 1.4 || C.B[j + 4] > y + .6) continue;
+                double tv = H.Tavan(cx, cz, ust - .05); if (tv > ust + 1.75 || tv < ust + 1.0) continue; var q = new Nokta { x = x, y = y, z = z }; H.Carp(q, .3, y, 1.6); if (Math.Abs(q.x - x) + Math.Abs(q.z - z) > .02) continue;
+                var p = new HareketGovde(); var m = new OyuncuMantigi(H, new Sus(), p); m.Sifirla(x, y, z, Math.Atan2(-nx[yn], -nz[yn])); var g = new OyuncuGirdi { cubukY = kos ? 1 : 0, depar = kos, bos = true }; double t = 0; bool pen = false; string tipi = "";
+                for (int c = 0; c < (kos ? 15 : 6); c++) m.Kare(1 / 60.0, t += 1 / 60.0, g); m.Zipla(); for (int c = 0; c < 150; c++) { m.Kare(1 / 60.0, t += 1 / 60.0, g); var T = m.yuruyus.tir; if (T != null) { tipi = T.o.tip.ToString(); pen |= T.o.tip == EngelTipi.Pencere; } else if (pen) break; }
+                if (!pen) { if (ornek.Count < 8) ornek.Add($"{x:F1},{y:F1},{z:F1} h{h:F2} açıklık{tv - ust:F2} {tipi}"); continue; } n++; g.cubukY = 0; g.depar = false; double ile = (p.pos.x - cx) * nx[yn] + (p.pos.z - cz) * nz[yn]; if (ile > .25) { ok++; inis += ile; }
+                q.x = p.pos.x; q.y = p.pos.y; q.z = p.pos.z; H.Carp(q, .25, p.pos.y, 1.0); if (Math.Abs(q.x - p.pos.x) + Math.Abs(q.z - p.pos.z) > .12) icte++;
+            }
+            Console.WriteLine($"{ad} pencere {(kos ? "koşarken" : "dururken")}: {ok}/{n} öbür yana indi, iniş ort {inis / Math.Max(1, ok):F2} m, duvarın içinde kalan {icte}"); if (Environment.GetEnvironmentVariable("ORNEK") != null) foreach (var o in ornek) Console.WriteLine("   " + o);
+            if (n > 0 && (ok < n * .9 || icte > n * .02)) kal++;
+        }
     }
 }

@@ -76,6 +76,7 @@ namespace SonCephe.Web.Arac
                 T.Add(new Teker { kol = k, don = k.Find("Tekerlek"), r = o.r, on = o.on }); _tekerG.Add(k.gameObject);
             }
             _teker = T.ToArray();
+            KapiKur();
             Direksiyon = Kasa.Find("Direksiyon"); _simit = Direksiyon != null ? Direksiyon.Find("Simit") : null;
             _gidon = Kasa.Find("Gidon"); if (_gidon != null) { _gidonYer = _gidon.localPosition; _gidonDon = _gidon.localRotation; }
             KuleT = WebTablo.Bul(m, "Kule"); NamluMil = WebTablo.Bul(m, "Namlu_Mil"); _namlu = NamluMil != null ? NamluMil.Find("Namlu") : null; foreach (var t in m.GetComponentsInChildren<Transform>(true)) if (t.name == "Kapak") _kapak.Add(t);
@@ -152,6 +153,30 @@ namespace SonCephe.Web.Arac
 
         // parçanın düzeysiz adı: "namlu_LOD1" → "namlu"
         static string DuzeyAdi(Transform t, Transform kok) { for (; t != null && t != kok; t = t.parent) { int i = t.name.IndexOf("_LOD", StringComparison.Ordinal); if (i >= 0) return t.name.Substring(0, i); } return ""; }
+
+        // ---- kapılar (Tools/Aktarim/is_arac_kapi.mjs): dururken hepsi tek ağdır (Kapilar), biri açılınca ayrı ayrı çizilir. Kapi_0 ön sol, 1 ön sağ, 2 arka sol, 3 arka sağ
+        /// <summary>Kapının ölçüsü (Kasa içinde): menteşe, arka kenar, eşik ve üst kenar.</summary>
+        public struct KapiBoy { public float mx, mz, za, ya, ust; }
+        Transform _kapilar; readonly Transform[] _kapi = new Transform[4], _bosluk = new Transform[4]; readonly KapiBoy[] _kapiBoy = new KapiBoy[4]; bool _kapiAcik; public int KapiSayi { get; private set; }
+        public KapiBoy KapiOlcu(int i) => _kapiBoy[i];
+        void KapiKur()
+        {
+            var k = _kapilar = Kasa.Find("Kapilar"); if (k == null) return;
+            for (int i = 0; i < 4; i++)
+            {
+                var t = Kasa.Find("Kapi_" + i); if (t == null) break; var p = t.localPosition; var o = new KapiBoy { mx = Mathf.Abs(p.x), mz = p.z, za = 1e3f, ya = 1e3f, ust = -1e3f };
+                foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) { if (f.sharedMesh == null || Icinde(f.transform, "_Bosluk", t)) continue; var b = f.sharedMesh.bounds; o.za = Mathf.Min(o.za, p.z + b.min.z); o.ya = Mathf.Min(o.ya, b.min.y); o.ust = Mathf.Max(o.ust, b.max.y); }
+                foreach (Transform c in t) if (c.name.Contains("_Bosluk")) { _bosluk[i] = c; break; } if (_bosluk[i] != null) { _bosluk[i].SetParent(Kasa, true); _bosluk[i].gameObject.SetActive(false); } // kasadaki boşluğun kenarı kapıyla dönmez
+                _kapi[i] = t; _kapiBoy[i] = o; t.gameObject.SetActive(false); KapiSayi = i + 1;
+            }
+        }
+        static bool Icinde(Transform t, string ad, Transform ust) { for (; t != null && t != ust; t = t.parent) if (t.name.Contains(ad)) return true; return false; }
+        /// <summary>Kapıların açısı (radyan).</summary>
+        public void KapiKoy(float[] a)
+        {
+            if (KapiSayi == 0) return; bool ac = false; if (!Enkaz) for (int i = 0; i < KapiSayi; i++) ac |= a[i] > .004f; if (!ac && !_kapiAcik) return; if (ac != _kapiAcik) { _kapiAcik = ac; _kapilar.gameObject.SetActive(!ac); for (int i = 0; i < KapiSayi; i++) _kapi[i].gameObject.SetActive(ac); }
+            for (int i = 0; i < KapiSayi; i++) { bool b = ac && a[i] > .004f; if (_bosluk[i] != null && _bosluk[i].gameObject.activeSelf != b) _bosluk[i].gameObject.SetActive(b); _kapi[i].localRotation = Quaternion.Euler(0f, (i & 1) == 0 ? a[i] * Mathf.Rad2Deg : -a[i] * Mathf.Rad2Deg, 0f); }
+        }
 
         // ---- boya ve enkaz
         /// <summary>Boya dokusunu değiştirir ("" özgün). Aynı boya bütün araçlarda tek malzemedir.</summary>

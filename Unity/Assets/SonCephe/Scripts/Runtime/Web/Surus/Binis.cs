@@ -29,12 +29,12 @@ namespace SonCephe.Web.Surus
         /// <summary>
         /// İnilecek yer: önce kendi yanı, sonra öteki yan, arka, ön, kendi yanının uzağı; 30 cm'den çok itilmeyen ilk yer seçilir, hiçbiri değilse son denenen yerin itilmiş hâli.
         /// </summary>
-        public static void InisYeri(ISurusDunyasi d, AracDurum v, int koltuk, Nokta o)
+        public static void InisYeri(ISurusDunyasi d, AracDurum v, int koltuk, Nokta o, double geri = 0)
         {
-            var K = v.bil.koltuk; var k = K[koltuk >= 0 && koltuk < K.Length ? koltuk : 0]; double kx = -SurusVeri.Tam(k.yer.x), kz = SurusVeri.Tam(k.yer.z), s = Math.Sin(v.yaw), c = Math.Cos(v.yaw), y = v.pos.y, hx = v.olcu.hx, hz = v.olcu.hz; int yan = kx >= 0 ? 1 : -1; if (!SurusYardim.Web && AcikYer(d, v, yan, kz, hx, hz, o)) return;
+            var K = v.bil.koltuk; var k = K[koltuk >= 0 && koltuk < K.Length ? koltuk : 0]; double kx = -SurusVeri.Tam(k.yer.x), kz = SurusVeri.Tam(k.yer.z), s = Math.Sin(v.yaw), c = Math.Cos(v.yaw), y = v.pos.y, hx = v.olcu.hx, hz = v.olcu.hz; int yan = kx >= 0 ? 1 : -1; if (!SurusYardim.Web && AcikYer(d, v, yan, kz - geri, hx, hz, o)) return;
             for (int i = 0; i < 5; i++)
             {
-                double dx = i == 0 ? yan * (hx + .65) : i == 1 ? -yan * (hx + .65) : i == 4 ? yan * (hx + 1.4) : 0, dz = i < 2 ? kz : i == 2 ? -hz - .8 : i == 3 ? hz + .8 : 0; o.x = v.pos.x + dx * c + dz * s; o.y = y; o.z = v.pos.z - dx * s + dz * c; double x = o.x, z = o.z; d.Carp(o, .4, y, null); if (HM.Boy(o.x - x, o.z - z) < .3) break;
+                double dx = i == 0 ? yan * (hx + .65) : i == 1 ? -yan * (hx + .65) : i == 4 ? yan * (hx + 1.4) : 0, dz = i < 2 ? kz - geri : i == 2 ? -hz - .8 : i == 3 ? hz + .8 : 0; o.x = v.pos.x + dx * c + dz * s; o.y = y; o.z = v.pos.z - dx * s + dz * c; double x = o.x, z = o.z; d.Carp(o, .4, y, null); if (HM.Boy(o.x - x, o.z - z) < .3) break;
             }
             o.y = d.Zemin(o.x, o.z, y + .6);
         }

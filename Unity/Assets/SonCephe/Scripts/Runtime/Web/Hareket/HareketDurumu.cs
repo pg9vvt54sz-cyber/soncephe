@@ -22,6 +22,8 @@ namespace SonCephe.Web.Hareket
         public double basamak, hazir;
         /// <summary>Tırmanma: klip adı ve evresi 0–1 · merdiven: basamak çevriminin evresi.</summary>
         public string tirKayit; public double tirEvre, merEvre;
+        /// <summary>Tırmanılan kenar (web ekseni): ön yüzde bir nokta, içeri yön, üst yükseklik, duvarın kalınlığı ve ellerin kenarda oluşu 0–1.</summary>
+        public double kenX, kenZ, kenNx, kenNz, kenY, kenW, kenSol, kenSag;
         /// <summary>Yüzme: gidiş hızı, dalış payı, dikey hız, kulaç evresi, eğim, yatış.</summary>
         public double yuzHiz, yuzDal, yuzDik, yuzEvre, yuzEg, yuzRo;
         /// <summary>Uçuş (HavaDurusu): dalış, ileri süzülme, fren, yana yatış −1…1, paraşüt açılalı geçen süre.</summary>
@@ -40,7 +42,7 @@ namespace SonCephe.Web.Hareket
             if (M.hal == HareketHali.Hava) { var h = M.havaDurus; d.hal = M.parasut ? GovdeHali.Parasut : GovdeHali.Dusus; d.hiz = p.hiz; d.havaDal = h.dal; d.havaIl = h.il; d.havaFr = h.fr; d.havaYan = h.yan; d.kanatSure = h.ac; return d; }
             if (M.hal == HareketHali.Merdiven && M.merdiven.Var) { d.hal = GovdeHali.Merdiven; double t = (p.pos.y - M.merdiven.m.y0) / (2 * M.merdiven.m.basamak); d.merEvre = t - Math.Floor(t); return d; }
             if (p.suda) { var y = M.yuzme.durum; d.hal = GovdeHali.Yuzme; d.HizYaz(M.yuzme.vx, M.yuzme.vz); d.yuzHiz = y.git * y.hz; d.yuzDal = y.dal; d.yuzDik = p.dalV; d.yuzEvre = y.f - Math.Floor(y.f); d.yuzEg = y.eg; d.yuzRo = y.ro; return d; }
-            if (Y.tir != null) { d.hal = GovdeHali.Tirman; d.tirKayit = Y.tir.kayit; d.tirEvre = Y.tir.sure > 0 ? Y.tirT / Y.tir.sure : 1; return d; }
+            if (Y.tir != null) { d.hal = GovdeHali.Tirman; d.tirKayit = Y.tir.kayit; d.tirEvre = Y.tir.Evre(Y.tirT); d.kenX = Y.tir.x; d.kenZ = Y.tir.z; d.kenNx = Y.tir.nx; d.kenNz = Y.tir.nz; d.kenY = Y.tir.s; d.kenW = Y.tir.w; d.kenSol = Y.tir.ElPayi(0, Y.tirT); d.kenSag = Y.tir.ElPayi(1, Y.tirT); return d; }
             d.HizYaz(Y.S.vx, Y.S.vz); d.basamak = Y.S.gorY; d.hazir = Y.hazir; d.hal = Y.durus.hal != YatHali.Yok || p.yarali ? GovdeHali.Yat : GovdeHali.Yer; return d;
         }
     }
@@ -56,9 +58,9 @@ namespace SonCephe.Web.Hareket
         /// <summary>ad: ağdaki durum adı ("Run_F", "Crouch_Idle", "Jump_Air", "Swim_F"…). Konum web koordinatında; kok: gövdenin yönü, yaw/pitch: bakış.</summary>
         public HareketDurumu Kare(double dt, double nx, double ny, double nz, double kok, double yaw, double pitch, string ad, bool yarali, bool yasiyor)
         {
-            if (ad == null) ad = ""; dt = Math.Max(dt, 1e-4); if (ilk || HM.Boy(nx - x, nz - z) > Math.Max(1.3, dt * 40)) { vx = vy = vz = 0; if (ilk) durus.Sifirla(yarali || Bas(ad, "Prone") ? 2 : Bas(ad, "Crouch") ? 1 : 0); ilk = false; }
+            if (ad == null) ad = ""; dt = Math.Max(dt, 1e-4); if (ilk || HM.Boy(nx - x, nz - z) > Math.Max(1.3, dt * 40)) { vx = vy = vz = 0; if (ilk) durus.Sifirla(!yarali && Bas(ad, "Prone") ? 2 : Bas(ad, "Crouch") ? 1 : 0); ilk = false; }
             else { double e = HM.Pay(dt, 14); vx += ((nx - x) / dt - vx) * e; vz += ((nz - z) / dt - vz) * e; vy += ((ny - y) / dt - vy) * e; }
-            x = nx; y = ny; z = nz; bool yatik = yarali || Bas(ad, "Prone"), comel = Bas(ad, "Crouch") || Bas(ad, "Revive"); durus.Kare(dt, yatik ? 2 : comel ? 1 : 0);
+            x = nx; y = ny; z = nz; bool yatik = !yarali && Bas(ad, "Prone"), comel = Bas(ad, "Crouch"); durus.Kare(dt, yatik ? 2 : comel ? 1 : 0);
             var d = new HareketDurumu { kok = kok, yaw = yaw, pitch = pitch, yerde = ad != "Jump_Air", yarali = yarali, dikeyHiz = double.NaN, hedefHiz = double.NaN, com = durus.com, yerdelik = durus.Yerdelik, yat = durus.hal, yatKayit = durus.kayit, yatEvre = durus.KayitEvresi }; d.HizYaz(vx, vz);
             string t = ad == "Climb_1m" ? "Engel_Dur" : ad == "Pencere_Gec" ? "Pencere_Dur" : ad == "Kenar_Cik" ? "Tir_Orta_Dur" : "";
             if (t.Length > 0) { if (ad0 != ad) { tirT = 0; kayit = d.hiz > 3 && ad != "Kenar_Cik" ? t.Replace("Dur", ad == "Climb_1m" ? "Kos_S" : "Kos") : t; } tirT += dt / HareketVeri.Sure["tir|" + kayit]; tirAd = kayit; } else tirAd = ""; ad0 = ad;
@@ -71,7 +73,7 @@ namespace SonCephe.Web.Hareket
                 bool par = ad == "Parachute"; double s = Math.Sin(kok), c = Math.Cos(kok), on = vx * s + vz * c, yan = -vx * c + vz * s, hd = d.hiz > 3 && on > -.35 * d.hiz ? HM.Kis(Math.Atan2(-yan, on), -1.5, 1.5) : 0, w = hd - yw; yw += w * HM.Pay(dt, 3.5);
                 hava.Kare(d.hiz, -vy, HM.Kis(-w * 14, -13, 13) + yan * .3, par, par ? (1 - HM.Yum(1, 3, d.hiz)) * .6 : 0, double.NaN, dt); d.hal = par ? GovdeHali.Parasut : GovdeHali.Dusus; d.havaDal = hava.dal; d.havaIl = hava.il; d.havaFr = hava.fr; d.havaYan = hava.yan; d.kanatSure = hava.ac;
             }
-            else d.hal = durus.hal != YatHali.Yok ? GovdeHali.Yat : GovdeHali.Yer;
+            else d.hal = yarali || durus.hal != YatHali.Yok ? GovdeHali.Yat : GovdeHali.Yer;
             if (d.hal != GovdeHali.Yuzme && yuz.var) yuz.Bitti(); if (d.hal != GovdeHali.Dusus && d.hal != GovdeHali.Parasut) hava.var = false; return d;
         }
         static bool Bas(string a, string b) => a.StartsWith(b, StringComparison.Ordinal);

@@ -73,7 +73,7 @@ namespace SonCephe.Web.Hareket
         /// <summary>Zıplama çöküşünün evresi 0–1; hedef: istenen hız (animasyon yalnız bilir).</summary>
         public double hazir, hedef;
         /// <summary>Süren tırmanma ve içindeki an (sn).</summary>
-        public TirmanPlani tir; public double tirT;
+        public TirmanPlani tir; public double tirT; double tirBek;
         /// <summary>Bu karede yere inildiyse düşüş hızı.</summary>
         public double Inis => S.inis;
         public bool Kalkti => S.kalkti;
@@ -119,7 +119,7 @@ namespace SonCephe.Web.Hareket
             return top;
         }
 
-        void Birak() { hzT = sure = bek = tusT = hazir = 0; hzD = false; }
+        void Birak() { tirBek = 0; hzT = sure = bek = tusT = hazir = 0; hzD = false; }
         double Pay(Nokta p) => C.ZiplaTavan(p.x, p.z, p.y) - p.y;
 
         /// <summary>Önünde uygun engel varsa üstünden geçer, pencereden geçer ya da tırmanır. Gövde ve gidiş engele dönük, engel yakın olmalı.</summary>
@@ -131,6 +131,7 @@ namespace SonCephe.Web.Hareket
             var o = _engel.Ali(p.pos, yon - HM.PI, S.hiz, p.radius);
             if (o == null || Math.Abs(HM.Sar(o.yaw + HM.PI - yon)) > TirmanPlani.Aci) return false;
             if (o.yuz - p.radius > Math.Min(TirmanPlani.EnUzak, TirmanPlani.Uzak + TirmanPlani.UzakHiz * S.hiz)) return false;
+            if (!HareketHizi.Web && !p.suda && S.hiz > 2.6 && o.yuz > TirmanPlani.Basla(o) + S.hiz * .02) { tirBek = Math.Max(tirBek, .01); return true; } // koşarken erken basıldı: engele o kadar yaklaşınca başlar
             double v = Math.Max(0, -S.vx * Math.Sin(o.yaw) - S.vz * Math.Cos(o.yaw));
             if (!S.BakVar) S.bak = b; /* doğar doğmaz ya da sıkışmadan kurtulur kurtulmaz tırmanan: yön yoktu, gövdenin açısı NaN oluyordu */ tir = TirmanPlani.Yap(o, p.pos, v, faz > .5); tirT = 0; Birak(); p.Birak(); O.Ses("tirman", .55); return true;
         }
@@ -182,6 +183,7 @@ namespace SonCephe.Web.Hareket
             bool comel = p.durus == 1, yatik = p.durus == 2, hizli = g.hizli, ates = g.ates, nisan = g.nisan, bos = g.bos, dik = g.dik; double yavas = g.yavas > 0 ? g.yavas : 1;
             double ileri = g.ileri, sag = g.sag, L = HM.Boy(ileri, sag), k = Math.Min(1, L), si = Math.Sin(p.yaw), co = Math.Cos(p.yaw);
             G.x = L > 0 ? (-si * ileri + co * sag) / L : 0; G.z = L > 0 ? (-co * ileri - si * sag) / L : 0;
+            if (tirBek > 0 && tir == null) { tirBek += dt; if (tirBek > .6 || !S.yerde || L < .05 || !Tirman(p)) tirBek = 0; }
             if (tir != null) { if (!p.yarali && p.yasiyor) { TirKare(p, dt, L); return; } tir = null; S.Tasindi(P); }
             // gövde gittiği yöne döner; ateşte ve nişanda kameraya bakar. Geri giderken arkasını dönmez; geriye depar yoktur
             double yon = L > .05 ? Math.Atan2(sag, ileri) : 0; geri = Math.Abs(yon) > (geri ? 1.65 : 1.8); if (geri && !yatik) hizli = false; yanG = g.silahli && dik;

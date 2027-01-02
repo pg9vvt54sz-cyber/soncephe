@@ -1,7 +1,7 @@
 // SON CEPHE – (110) Ali'nin zıplaması, düşmesi ve inişi. animKare'nin kurduğu iskeletin üstüne biner; ayaktaki, çömelik ve yatan motorlar değişmez.
 // · Kalkış ve uçuş, zamana değil gövdenin gerçek düşey hareketine bağlıdır: evre düşey hızdan, inişe hazırlık yere kalan süreden okunur. Bu yüzden başka oyuncularda da aynı çalışır.
 // · Kök fiziği izler; kalkışta bacaklar açılana kadar ayaklar yerde kalır. İnişte çöküş kaydı oynar; giderken inilirse ayakları hemen adım çevrimi alır, hareket kesilmez.
-import * as THREE from './lib/three.module.js';
+import * as THREE from 'three';
 import { KEMIK, SABIT } from './aliKlip.js'; import { olcuEkle } from './aliIsk.js';
 import { ZKLIP, ZKANAL, ZVERI } from './aliZipKlip.js';
 const NK = KEMIK.length, KY = NK * 4, PI = Math.PI, KN = {}, V = (() => { const s = atob(ZVERI), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Int16Array(b.buffer); })();
@@ -51,15 +51,15 @@ export function zipKare(rig, dt, o) {
   if (Z.hal < 3) {
     if (!Z.aile) { // iki ayakla: duruş, ileri, yan ve geri kayıtları gerçek gidiş yönüne göre karışır (çapraz = ileri/geri + yan)
       const m = yum(.25, 1.3, s), ile = Math.cos(th), yan = Math.abs(Math.sin(th)), tp = Math.abs(ile) + yan || 1, t = [1 - m, m * Math.max(0, ile) / tp, m * yan / tp, m * Math.max(0, -ile) / tp], h = Z.ilkW ? 1 : 1 - Math.exp(-dt / .09); for (let i = 0; i < 4; i++) Z.w[i] += (t[i] - Z.w[i]) * h; if (yan > .1) Z.yn = th > 0 ? 'S' : 'L'; Z.ilkW = false; }
-    const koy = (ek, u, a) => { if (Z.aile) ekle(KN[Z.ad + '_' + Z.ay + ek], u, a); else { ekle(KN['Dur' + ek], u, a * Z.w[0]); ekle(KN['Ileri' + ek], u, a * Z.w[1]); ekle(KN['Yan_' + (Z.yn || 'S') + ek], u, a * Z.w[2]); ekle(KN['Geri' + ek], u, a * Z.w[3]); } };
-    if (Z.hal === 1) { koy('_K', yum(.4, 1, hazir) * .5 * (KN.Dur_K.n - 1), 1); ayak = 1; Z.hareket = 'Kalkis'; }
+    const koy = (ek, f, a) => { const e = (ad, a) => { const k = KN[ad + ek]; ekle(k, f * (k.n - 1), a); }; /* kayıtların kare sayısı farklıdır: evre 0–1 verilir */ if (Z.aile) e(Z.ad + '_' + Z.ay, a); else { e('Dur', a * Z.w[0]); e('Ileri', a * Z.w[1]); e('Yan_' + (Z.yn || 'S'), a * Z.w[2]); e('Geri', a * Z.w[3]); } };
+    if (Z.hal === 1) { koy('_K', yum(.4, 1, hazir) * .5, 1); ayak = 1; Z.hareket = 'Kalkis'; }
     else { Z.ht += dt; if (o.vy === undefined && Z.ht < .3) { if (Z.zip && Z.ht > .09 && vy < .4 && P.y - Z.y0 < .05) { Z.zip = false; Z.kf = 1; } else if (!Z.zip && vy > 1.5) { Z.zip = true; Z.p = 0; } } /* ağdan gelen gövde: durum adı yükselişten önce ulaşabilir; zıplama sayılır, yükselmiyorsa düşmedir */
       Z.iv = Math.max(Z.iv, -vy); Z.tepe = Math.max(Z.tepe, P.y); if (Z.kf < 1) { Z.kf += kis((vy < 1 && (o.vy !== undefined || Z.ht > .12) ? 1 : kis((P.y - Z.y0) / KALK, 0, 1)) - Z.kf, 0, dt / .06); Z.kd = kis(P.y - Z.y0, 0, KALK); Z.p1 = .5 * (1 - kis(vy / Z.v0, 0, 1)); }
       // yere kalan süre: gidilen yöndeki zemine göre
       let tl = 9; if (o.zemin) { for (let i = 0; i < 2; i++) { const e = i ? Math.min(tl, .6) : Math.max(0, vy) / G0, g = o.zemin(P.x + A.wx * e, P.z + A.wz * e, P.y); const h = Math.max(0, P.y - g); tl = (vy + Math.sqrt(vy * vy + 2 * G0 * h)) / G0; } } else if (vy < 0) tl = Math.max(0, (vy + Math.sqrt(Math.max(0, vy * vy + 2 * G0 * (P.y - Z.y0)))) / G0);
       Z.tl = tl; if (vy > 0) Z.p += kis(.5 * (1 - vy / Z.v0 - Z.p1 * 2) / Math.max(.2, 1 - Z.p1 * 2) - Z.p, 0, dt * 6); else { const h = 1 - .5 * kis(tl / YERSN, 0, 1); Z.p += kis(h - Z.p, -dt * 1.2, dt * 5); } Z.p = kis(Z.p, 0, 1);
       const d = yum(5.4, 8.2, -vy) * yum(.1, .34, tl); Z.dus += (d - Z.dus) * (1 - Math.exp(-dt / .07)); Z.dfaz = (Z.dfaz + dt / KN.Dusme.T) % 1;
-      if (Z.kf < 1) { koy('_K', (.5 + .5 * Z.kf) * (KN.Dur_K.n - 1), 1); dy = -Z.kd / U; ayak = P.y - Z.y0 < KALK * 1.2 ? 2 : 0; } else { koy('_U', Z.p * (KN.Dur_U.n - 1), 1 - Z.dus); ekle(KN.Dusme, Z.dfaz * KN.Dusme.n, Z.dus, true); if (Z.zip) dy = -Z.kd / U * (1 - yum(0, .46, Z.p)); }
+      if (Z.kf < 1) { koy('_K', .5 + .5 * Z.kf, 1); dy = -Z.kd / U; ayak = P.y - Z.y0 < KALK * 1.2 ? 2 : 0; } else { koy('_U', Z.p, 1 - Z.dus); ekle(KN.Dusme, Z.dfaz * KN.Dusme.n, Z.dus, true); if (Z.zip) dy = -Z.kd / U * (1 - yum(0, .46, Z.p)); }
       Z.hareket = Z.dus > .5 ? 'Dusme' : vy > 1.4 || Z.zip && Z.kf < 1 ? 'Yukselme' : vy > -1.4 ? 'Tepe' : 'Alcalma'; } }
   else { // iniş
     Z.t += dt; const u = kis(Z.t / Z.T, 0, 1), git = s > (o.hedef < .3 ? 2.6 : .6) || o.hedef > .3 || o.comel; /* (115) kol bırakılmışsa kalan az hız gidiş sayılmaz: basan ayak yerinde kalır, gövde üstünde durur */ if (!Z.gid && git) { Z.gid = true; Z.kac = true; } if (Z.kac) { Z.gw *= Math.exp(-dt / .07); }

@@ -4,7 +4,8 @@
 // Hesap kaydı (a.sans): { uc, gun: son günlük hediyenin günü, mg/mk: 148 ve öncesinde maçlardan o gün kazanılan (artık kullanılmaz), n: toplam çevirme, son: { no, S, t } }. Çıkan eşya hesabın hk listesine yazılır (kademe.js › hakEkle).
 'use strict';
 const crypto = require('crypto'), KDM = require('./kademe.js');
-const FIYAT = { 1: 60, 10: 500 }, UST = 9999999, PAY = 100000;
+// 1 ve 5 açılış; 10'lu yalnız önceki uygulama sürümleri içindir, yeni sürümlerde düğmesi yoktur
+const FIYAT = { 1: 60, 5: 250, 10: 500 }, UST = 9999999, PAY = 100000;
 // Olasılıklar (yüz binde). Her eşyanın kendi payı vardır (LISTE: [anahtar, nadirlik, pay]); geri kalanı teselli UC'dir. İADE: aynı eşya yeniden çıkınca geri verilen UC. Hepsi telefona gider ve sayfada yazılır.
 // Kullanıcının isteği (30.12.2026): Buz Diyarı ve Maskara kırmızı ve çok az çıkar; dört kıyafet (iki kadın, iki erkek) biraz daha sık; asker tişörtü, şortu ve eteği sık. Sonradan Türk çantası (Ay Yıldız) eklendi.
 // Silah olarak yalnız o ikisi vardır; öteki silah desenleri, bıçaklar, araç ve ganimet sandığı desenleri Mağaza'da çıkmaz (sahip olanda ve yöneticinin gönderdiğinde açık kalır). Telefondaki eşi: web/desen.js › magazada
@@ -47,7 +48,7 @@ class Sans {
   // oyuna giriş: ilk giriş hediyesi (bir kez) ve günlük giriş (Türkiye gününe göre günde bir; saat geri alınırsa yeniden verilmez)
   girdi(a, now = Date.now()) { const S = this.al(a), K = [], g = gunNo(now); if (S.ilk) { delete S.ilk; this.ekle(a, KAZANC.ilk); K.push(['ilk', KAZANC.ilk]); } if (g > S.gun) { S.gun = g; this.ekle(a, KAZANC.gun); K.push(['gun', KAZANC.gun]); } return { uc: S.uc, K }; }
   // çevirme. no: isteğin telefonda üretilen numarası
-  cevir(a, n, no) { const f = n === 1 || n === 10 ? FIYAT[n] : 0; if (!f || typeof no !== 'string' || !/^[\w-]{8,40}$/.test(no)) return { hata: ['is', 'Geçersiz çevirme isteği'] }; const S = this.al(a);
+  cevir(a, n, no) { const f = n === 1 || n === 5 || n === 10 ? FIYAT[n] : 0; if (!f || typeof no !== 'string' || !/^[\w-]{8,40}$/.test(no)) return { hata: ['is', 'Geçersiz çevirme isteği'] }; const S = this.al(a);
     if (S.son?.no === no) return { uc: S.uc, S: S.son.S, hk: a.prof?.hk || [] }; if (S.uc < f) return { hata: ['uc', `Yeterli UC yok (${S.uc}/${f})`] };
     S.uc -= f; const oz = this.C.ozelMi?.(a.gid), p = a.prof ||= {}, L = []; for (let i = 0; i < n; i++) { const r = cek(); if (r.k) { if (oz || p.hk?.includes?.(r.k)) r.iade = IADE[r.sn]; else KDM.hakEkle(p, [r.k]); } S.uc = Math.min(UST, S.uc + (r.uc || r.iade || 0)); L.push(r); }
     S.n += n; S.son = { no, S: L, t: Date.now() }; this.C.H.kirli.add(a); return { uc: S.uc, S: L, hk: p.hk || [] }; }

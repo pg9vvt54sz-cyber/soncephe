@@ -17,7 +17,7 @@ export const hassasKodu = s => { const B = [(s.invert ? 4 : 0) | (s.gyroInvX ? 8
 export function hassasOku(kod) { const B = oku('SCH1.', kod); if (!B || B.length !== 2 + (4 + 16) * 2 + GX.length * 2) return null; let i = 2; const al = m => { const v = B[i] | B[i + 1] << 8; i += 2; return kis(v, 1, m); }, sx = {}, gx = {}; for (const k of SX) sx[k] = SX.indexOf(k) < 4 ? al(300) : [al(300), al(300)]; for (const k of GX) gx[k] = al(400);
   return { sx, gx, vertMul: kis(B[1] / 100, .5, 1.5), invert: !!(B[0] & 4), gyroInvX: !!(B[0] & 8), gyroInvY: !!(B[0] & 16) }; }
 
-export const kodKutu = () => `<div class="shead">KOD İLE PAYLAŞ</div><p class="mut">Kodda bütün hassasiyet ve jiroskop ayarların var. Arkadaşın yapıştırınca aynısını kullanır.</p>
-  <div class="row"><button class="gold" data-kodv style="flex:1">KODUMU KOPYALA</button></div><div class="srch"><input data-kodi placeholder="Kodu buraya yapıştır" aria-label="Paylaşım kodu" maxlength="1200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button data-kody>KODU YÜKLE</button></div>`;
+export const kodKutu = () => `<h4>Kod ile Paylaş</h4><p>Kodda bütün hassasiyet ve jiroskop ayarların var. Arkadaşın yapıştırınca aynısını kullanır.</p>
+  <div class="srch"><button class="gold" data-kodv>KODUMU KOPYALA</button><input data-kodi placeholder="Kodu buraya yapıştır" aria-label="Paylaşım kodu" maxlength="1200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button data-kody>KODU YÜKLE</button></div>`;
 // D: { oku() → kod, yukle(kod), kopyala(kod, ileti), toast }. Buton kodu düzenleme panelindedir (game.js edKop, edKodT)
 export function kodBagla(b, D) { const k = b.querySelector('[data-kodv]'); if (!k) return; k.onclick = () => D.kopyala(D.oku(), 'Kod kopyalandı'); b.querySelector('[data-kody]').onclick = () => { const v = b.querySelector('[data-kodi]').value.trim(); if (!v) return D.toast('Önce kodu yapıştır'); D.yukle(v); }; }

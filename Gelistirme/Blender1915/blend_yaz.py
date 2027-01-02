@@ -2,8 +2,8 @@
 Oyun bu dosyaları okumaz; web ve Unity aynı ikili takımı (web/harita/c1915/kit.bin) kullanır. Dosyalar elle düzenlemek ve başka yerde açmak içindir."""
 import sys, os, pickle, importlib, math, numpy as np, bpy
 D = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, D); ONB = sys.argv[1] + '/kit_onbellek'; CIK = D + '/cikti'; os.makedirs(CIK, exist_ok=True); DOK = os.path.normpath(D + '/../../web/harita/c1915')
-MOD = ['m_ortak', 'm_koy', 'm_kale', 'm_iskele', 'm_kopru', 'm_meydan', 'm_siper', 'm_doga']; KAT = ['blok', 'moloz', 'siva', 'kiremit', 'tahta', 'kalas', 'parke', 'doseme', 'pas', 'demir', 'cuval', 'branda', 'kaya', 'saz', 'kabuk', 'atlas']
-AD = {'m_ortak': '0_ortak', 'm_koy': '1_harabe_koy', 'm_siper': '2-3_krater_ve_camlik', 'm_iskele': '4_ates_iskelesi', 'm_kopru': '5_tas_kopru', 'm_kale': '6_bogaz_kalesi', 'm_meydan': '7_hava_meydani', 'm_doga': '8_doga'}
+MOD = ['m_ortak', 'm_koy', 'm_kale', 'm_iskele', 'm_kopru', 'm_meydan', 'm_siper', 'm_doga', 'm_sehir', 'm_gemi']; KAT = ['blok', 'moloz', 'siva', 'kiremit', 'tahta', 'kalas', 'parke', 'doseme', 'pas', 'demir', 'cuval', 'branda', 'kaya', 'saz', 'kabuk', 'atlas']
+AD = {'m_ortak': '0_ortak', 'm_koy': '1_harabe_koy', 'm_siper': '2-3_krater_ve_camlik', 'm_iskele': '4_ates_iskelesi', 'm_kopru': '5_tas_kopru', 'm_kale': '6_bogaz_kalesi', 'm_meydan': '7_hava_meydani', 'm_doga': '8_doga', 'm_sehir': '9_canakkale_sehri', 'm_gemi': '10_gemi_ve_silahlar'}
 def malzeme(i):
     m = bpy.data.materials.new('sc15_' + (KAT[i] if i < len(KAT) else 'yaprak')); m.use_nodes = True; n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']; t = n.new('ShaderNodeTexImage'); vc = n.new('ShaderNodeVertexColor'); vc.layer_name = 'renk'
     if i < 16:

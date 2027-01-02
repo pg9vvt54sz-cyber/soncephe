@@ -32,7 +32,8 @@ namespace SonCephe.Web.Arayuz.Sahneler
             if (_rozet) { _ortam.Yon(LobiSahnesi.Rk(0xfff3df), 1.6f, new Vector3(-3f, 5f, 6f), Vector3.zero); _kam.transform.localPosition = new Vector3(0f, 0f, 6.1f); _kam.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); _kam.nearClipPlane = .1f; _kam.farClipPlane = 40f; }
             else
             {
-                _ortam.Yarimkure(LobiSahnesi.Rk(0xfff0fa), LobiSahnesi.Rk(0x6a4a78), .95f).OdaIsigi().Dolgu(LobiSahnesi.Rk(0xffe3f2), .8f, new Vector3(-5f, 1.5f, 5f), Vector3.zero); _ortam.Yon(LobiSahnesi.Rk(0xfff1ea), 3.1f, new Vector3(3.2f, 5f, 6f), Vector3.zero, true); _ortam.Yon(LobiSahnesi.Rk(0xff9fd6), 2.2f, new Vector3(-5f, 3.4f, -4f), Vector3.zero); _ortam.Yon(LobiSahnesi.Rk(0xc9b6ff), 1.9f, new Vector3(5f, 3f, -4.5f), Vector3.zero);
+                bool sade = kimlik.StartsWith("sade:", StringComparison.Ordinal); // mağaza: pembe yerine doğal ışık
+                _ortam.Yarimkure(LobiSahnesi.Rk(sade ? 0xf4f9ff : 0xfff0fa), LobiSahnesi.Rk(sade ? 0x4a5a70 : 0x6a4a78), .95f).OdaIsigi().Dolgu(LobiSahnesi.Rk(sade ? 0xe6f2ff : 0xffe3f2), .8f, new Vector3(-5f, 1.5f, 5f), Vector3.zero); _ortam.Yon(LobiSahnesi.Rk(0xfff1ea), 3.1f, new Vector3(3.2f, 5f, 6f), Vector3.zero, true); _ortam.Yon(LobiSahnesi.Rk(sade ? 0x8fd0ff : 0xff9fd6), 2.2f, new Vector3(-5f, 3.4f, -4f), Vector3.zero); _ortam.Yon(LobiSahnesi.Rk(sade ? 0xbfe0ff : 0xc9b6ff), 1.9f, new Vector3(5f, 3f, -4.5f), Vector3.zero);
             }
             _ = Hazirla(kimlik);
         }
@@ -40,7 +41,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
         async Task<Material> Mal(string ad) { var m = await Icerik.Al<Material>(ad); if (m != null) { if (_bitti) { Icerik.Birak<Material>(ad); return null; } _mal.Add(ad); } return m; }
         async Task Hazirla(string kimlik)
         {
-            bool ol = false; try
+            bool ol = false, sade = kimlik.StartsWith("sade:", StringComparison.Ordinal); try
             {
                 var tm = await Mal("Malzeme/Onizleme_Ton"); if (_bitti) return; if (tm != null)
                 {
@@ -48,7 +49,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
                     if (_rozet) { var P = kimlik.Split(':'); int.TryParse(P[1], out int g); _r = await RozetModeli.Kur(_kok, g, P.Length > 2 && P[2] == "giris"); if (_bitti) { if (_r != null) _r.Kapat(); return; } if (_r != null) { _ortam.Studyo(null, default); ol = true; } }
                     else
                     {
-                        _n = kimlik.StartsWith("odul:", StringComparison.Ordinal) ? await Odul(kimlik.Substring(5)) : await Kahraman(); if (_bitti) { ModelBirak(); return; } if (_n != null) { ol = true; _y = _n.yaw; _p = _n.p; if (_n.yer) await YerKoy(); await EfektYonetici.Hazirla(); if (_bitti) return; Kelebekler(); }
+                        _n = kimlik.StartsWith("odul:", StringComparison.Ordinal) || sade ? await Odul(kimlik.Substring(5)) : await Kahraman(); if (_bitti) { ModelBirak(); return; } if (_n != null) { ol = true; _y = _n.yaw; _p = _n.p; if (_n.yer) await YerKoy(); await EfektYonetici.Hazirla(); if (_bitti) return; if (!sade) Kelebekler(); }
                     }
                 }
             }

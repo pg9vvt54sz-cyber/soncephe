@@ -23,7 +23,6 @@ namespace SonCephe.Web.Arayuz
         public static string AnaHak(RpOdulu o) => o.Uc > 0 ? "uc" : o.Anahtarlar.Length > 0 ? o.Anahtarlar[o.Anahtarlar.Length - 1] : "";
         public static Dugum Resim(RpOdulu o, float en, float boy, string foto) => EsyaResim.Hak(AnaHak(o), en, boy, o.Uc, foto);
         public static readonly Func<float, float, float[]> Altigen = (w, h) => new[] { w / 2, 0, w, h * .25f, w, h * .75f, w / 2, h, 0, h * .75f, 0, h * .25f };
-        public static Dugum Rozet(string yazi, float u) => Dugum.Satir(Dugum.Satir(Dugum.Yaz(yazi, 24 * u, Tip.C7, "#fff").Lh(1).Tek()).Ortala().En(45 * u).Boy(49 * u).Zemin("linear-gradient(#5a1a5c,#2c0c3a)").Cokgen(Altigen)).Ortala().En(50 * u).Boy(54 * u).Kucul(0).Zemin("linear-gradient(150deg,#fff0f8,#ffa9d6 32%,#d8468f 68%,#ffd9c8)").Cokgen(Altigen);
         /// <summary>Kazanılan ödül kartı: resim ve ad.</summary>
         public static Dugum Kart(RpOdulu o, float u, string foto, int seviye = 0) => Dugum.Sutun(Dugum.Satir(Resim(o, 90 * u, 58 * u, foto)).Ortala().Boy(62 * u), Dugum.Satir(Dugum.Yaz(o.Uc > 0 ? Kit.Sayi(o.Uc) + " UC" : o.Ad, 11.5f * u, Tip.C6, "#fff").Lh(1.05f).YOrta().Satirlar(2)).Ortala().Esne().Ic(0, 4)).En(104 * u).Boy(94 * u).Kucul(0).Kose(3 * u).Zemin(Kutu(o.Nadirlik)).KenarA(2.5f * u, Renk(o.Nadirlik)).Kirp().Ekle(seviye > 0 ? Dugum.Yaz(seviye.ToString(), 10 * u, Tip.C7, "#fff").Lh(1.3f).Tek().Ic(0, 4).Mutlak(3, float.NaN, float.NaN, 3).Kose(6).Zemin("#43204f") : null);
         /// <summary>UC ödülleri tek kartta toplanır.</summary>

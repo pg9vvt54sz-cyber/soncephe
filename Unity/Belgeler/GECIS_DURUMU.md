@@ -267,9 +267,48 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 ## Yükleme ekranı (web 153.0-1 ve uygulama)
 - Oyun açılırken ve maça girerken aynı görsel durur (hangar, asker, köpek); harita resmi, harita adı ve takım adları kalktı. Uygulamada alttaki ilerleme çubuğu kaldı. Görselin sağındaki birleşme çizgisi temizlendi.
 - Uygulama: `YuklemeEkrani`, `HaritaBilgi.Yukleme` ve `yuk_canakkale.jpg` kaldırıldı; C# üç hedefte temiz, maç arayüzü sınaması 113/113. Yeni IPA ve APK derlenmedi.
-- Web: `Unity/Belgeler/WebYedek/web153.bundle` (`a3db6352` üstüne iki commit); `claude/oyun` dalına gönderilince bu klasör silinir.
+- Web: 2.1.2027'de `claude/oyun` dalına gönderildi (153.0-1).
 
 ## Mesajların iki kez gitmesi (global ve özel)
 - Neden (uygulama): telefon klavyesinin "gönder"i `InputField`'da önce `onSubmit`'i, hemen ardından `onEndEdit`'i çağırıyor; `Gorunum.cs` ikisinde de yolluyordu. Özel mesaj iki kez gidiyor, globalde ikincisi reddedilip yazı kutuya geri dönüyordu.
 - Düzeltme: uygulama bir kez yollar; sunucu aynı kişiden aynı kanala 2 saniye içinde gelen aynı yazıyı tek sayar (yüklü eski uygulamada da işler); web ve uygulama aynı numaralı iletiyi bir kez gösterir. Sınama: `sunucu/testler/mesaj.cjs`.
 - Web'de tekrar görülmedi: iki gerçek oyuncuyla, düğme ve klavyeyle, sunucu yenilenirken de denendi.
+
+## Özel oda ekranları (web 153.0-1 ve uygulama, 2.1.2027)
+- Oda kurma ve oda lobisi kullanıcının iki görselindeki tasarımla yenilendi: `web/odaui.js` + `stil152s.css`, `Arayuz/Lobi/OdaEkrani.cs`. Resimler `tas_oda*` adlıdır, görsellerden ayrıldı; harita boyu ve oyuncu sayısı tasarımdaki 4 × 4 km / 100 değil, gerçek değerlerdir (2 × 2 km / 52).
+- Takımlar sayfalıdır: dörtlüde 4 takım, ikilide 8 takım, teklide dörder oyuncu. Oyuncu seçenekleri (Profil, Devret, Odadan at, Ayrıl) yandaki satırın yerinde, zeminsiz çıkar.
+- Sınama: web'de iki gerçek oyuncuyla 35 denetim (kurma, şifre, liste, yer, davet, devretme, atma, maç başlatma), 5 ekran boyu; uygulamada `oda` bölümü 15/0 (4 ekran boyu), `lobi` 26/0, C# editor 28/28, ios 21/21, android 21/21. Gerçek telefonda denenmedi.
+- Web yayın dalına (`claude/oyun`) 2.1.2027'de gönderildi.
+
+## Mağaza, araba, RP ve UC sayfaları (web 153.0-1 ve uygulama, 2.1.2027)
+- Dört sayfa kullanıcının dört görselindeki tasarımla yenilendi. Web: `sans.js`, `etkinlik.js`, `rpui.js`, `uc.js`, `stil152s.css` (`.mz`). Uygulama: `Arayuz/Uc/MagazaTabani.cs` (ortak düzen), `SansEkrani`, `EtkinlikEkrani`, `UcEkrani`, `Rp/RpEkrani`. Resimler görsellerden ayrıldı: `web/img/y/mz_*`, `Art/Web/Arayuz/Magaza/`. Fiyat, sayı, oran ve ödüller gerçek değerlerdir.
+- Araba atışı: 2 adım (kırmızı) şansı %50'den %10'a indi (`sunucu/etkinlik.js` `KIRMIZI`); her atış yine en az 1 adımdır, yol 5–10 atışta biter (ortalama 9,15 atış, 23.400 UC). Işık dönerken ekranın kenarları o renkte yanar, araba ışık durmadan ilerlemez.
+- Yazıya dikey renk geçişi geldi (`Dugum.YGecis`). Mağazanın 3B önizlemesi doğal ışıktadır (`sade:` kimliği).
+- Sınama: uygulamada `magaza` 24, `etkinlik` 16, `rp` 22, `uc` 8 (üç ekran boyu), öteki arayüz bölümleri ve maç arayüzü temiz; C# editor 28/28, ios 21/21, android 21/21. Web'de mağaza 15, UC 5, araba 15, RP 9; sunucu sınamaları temiz. 3B önizleme telefonda denenmedi.
+- Canlı site, kullanıcı Termius komutunu çalıştırınca yenilenir. Yeni IPA ve APK derlenmedi.
+- Kalan: bazı RP görev yazıları hâlâ kaldırılan Karayel'i anıyor (`sunucu/rp_veri.js`).
+
+## Mağaza sonucu, RP seviye alma ve UC talebi pencereleri (web 154.0-1 ve uygulama, 2.1.2027)
+- Dört pencere kullanıcının dört görselindeki tasarımla yenilendi. Web: `pencere153.js` (ortak düzen), `sans.js`, `rpui.js`, `uc.js`, `stil152s.css` (`.mzW`; 154.0-1'de `.pn` idi). Uygulama: `Arayuz/Uc/Pencere.cs` (ortak düzen), `SansEkrani.Sonuc`, `UcEkrani.Kart`, `Rp/RpSeviyeEkrani`. Çerçeve ve süsler tek resimdir (`pn_*`), yazı, eşya ve düğmeler canlıdır. Kesilmiş resmi olan dokuz eşya tasarımdaki gibi, ötekiler nadirlik renginde kartta küçük resmiyle durur.
+- 10'lu açılış kalktı, 5'li geldi: 250 UC (birim fiyat aynı). Sunucu 10'luyu yalnız önceki uygulama sürümleri için kabul eder.
+- Sınama: uygulamada `magaza` 28, `rp` 22, `uc` 8 (üç ekran boyu); C# editor 28/28, ios 21/21, android 21/21. Web'de mağaza 15, UC 5, araba 14, RP 9; sunucu sınamaları temiz. Telefonda denenmedi; yeni IPA ve APK derlenmedi.
+- `unity-migration` dalı 2.1.2027'de güncellendi: uygulama, web (155.0-1) ve sunucunun son hâli aynı daldadır.
+
+## Maç geçmişi geri tuşu ve boş ayarlar (web 155.0-1, 2.1.2027)
+- Neden: 154.0-1'deki pencerelerin sınıf adı `pn`, panoların eski `pn` sınıfıyla aynıydı; pencere stili maç geçmişi, ayarlar, klan, sıralama, envanter gibi ekranları kaplıyordu. Pencere sınıfı `mzW` oldu; `cerceve.cjs` aynı hatayı arar.
+- Sınama (web): 17 ekran üç ekran boyunda eski stille öğe öğe karşılaştırıldı, fark 0; mağaza 15, UC 5, RP 9, çerçeve 155. Uygulamada bu hata yoktu: maç geçmişinde geri tuşu ve ayarların bütün sekmeleri yerinde (`profil` 22, `ayar` 18).
+
+## Ali'nin hareketleri, sayfa 01-08 (2.1.2027, kod hazır, pakette değil, telefonda denenmedi)
+- Kullanıcının sekiz poz sayfası ve ölçü notu: duruş ve nişan, yana eğilme, çömelme, yatma, zıplama, pencereden atlama, duvara tırmanma. Bütün karakterler aynı klipleri kullanır.
+- Klipleri `Tools/Animasyon/ali_hareket/uret.py` yazar (pozlar `hareketler.py`): `tir`, `comel`, `yat`, `zip` GLB'leri. Ölçüler: pencerede 0,75 m'de başlar, 0,80 m ileriye iner; duvarda 0,55 m'de başlar. Düğmeye erken basılırsa o uzaklığa kadar beklenir (en çok 0,6 sn). Üst yüzeyde 0,90 m derinlik varsa oraya çıkılır, yoksa eskisi gibi.
+- Nişan duruşu ve bacakları açarak eğilme `HareketIK.Durus` içindedir; yalnız dururken işler. Eller kenara `HareketIK.Kenar` ile oturur (uzaktaki oyuncuda yalnız klip).
+- Sınama: haritada 600 pencere geçişinin 600'ü öbür yana indi, duvarda kalan 0 (önce 594 ve 11); tırmanma 496/500 (aynı); web'le birebir karşılaştırma, savaş, silah, karakter sınamaları geçti; C# editor 28/28, ios 21/21, android 21/21.
+
+## Hareketler 01-18 ve araç boyu (web 156.0-1 ve uygulama, 2.1.2027)
+- Gönderilen hareket sayfalarındaki pozlar bütün karakterlerde: duruş, eğilme, çömelme, yatma, zıplama, pencereden geçme, tırmanma, silahlı ve silahsız depar, bayılma ve sürünme, arkadaşını kaldırma, yerden eşya ve silah alma, bomba atma, sandıktan alma, araca binme ve inme.
+- Binek araçların kapısı menteşeden açılır (uygulamada `KapiBinis.cs`, web'de `kapibinis.js` + `arackapi.js`); binme 1,15 sn, inme 1,05 sn sürer ve oyuncuyu bekletmez. Kapısı olmayan araçlarda (motor, tank, zırhlı) eski geçiş durur. Birinci şahısta ve uzaktaki araçta kapı açılmaz.
+- Ganimet sandığının kapağı açılır ve kapanır.
+- Arabalar karaktere göre 1,21 yerine 1,08, motorlar 1,11 kat: kişi aracın yanında ve içinde küçük görünmez. Sunucudaki karşılığı `sunucu/mac.js`.
+- Oturan kişinin ayağı döşemenin altına inmez (alçak arabalarda aracın altından görünüyordu).
+- Web artık `HareketHizi.Web` dalıyla birebir aynı değildir (tırmanma planı, iniş uzaklığı, gecikmeli başlama): `HareketTesti` verisi yeni web'den üretilmez, eskisi kullanılır.
+- Sınama: web'de bütün karakterlerle film, sekiz kapılı araçta biniş ve iniş, botlu maç ve deneme sunucusuna bağlı maç hatasız; C# editor 28/28, ios 21/21, android 21/21 ve mantık sınamaları temiz. Gerçek Unity motorunda ve telefonda görülmedi.

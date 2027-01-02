@@ -6,7 +6,7 @@ import mapbox_earcut as earcut
 from shapely.geometry import Polygon, MultiPolygon, box, Point, LineString
 from shapely.ops import unary_union
 KAT = ['blok', 'moloz', 'siva', 'kiremit', 'tahta', 'kalas', 'parke', 'doseme', 'pas', 'demir', 'cuval', 'branda', 'kaya', 'saz', 'kabuk', 'atlas', 'yaprak']
-OLC = dict(blok=2.6, moloz=2.6, siva=3.2, kiremit=2.2, tahta=1.5, kalas=1.1, parke=2.6, doseme=2.6, pas=1.6, demir=2.4, cuval=.62, branda=1.4, kaya=2.6, saz=1.5, kabuk=1.1, atlas=1, yaprak=1)
+OLC = dict(blok=2.6, moloz=2.6, siva=3.2, kiremit=2.2, tahta=1.5, kalas=1.1, parke=2.6, doseme=3.4, pas=1.6, demir=2.4, cuval=.62, branda=1.4, kaya=2.6, saz=1.5, kabuk=1.1, atlas=1, yaprak=1)
 # atlas kutuları: u0, v0 (alttan), u1, v1
 _p = lambda x, y, w, h: (x / 1024, 1 - (y + h) / 1024, (x + w) / 1024, 1 - y / 1024)
 ATL = dict(bayrak=_p(2, 2, 668, 444), isaret=_p(706, 2, 188, 188), harita=_p(706, 226, 296, 220), cam=_p(2, 482, 252, 252), isik=_p(300, 492, 100, 100), duz=_p(456, 488, 240, 240), at=_p(744, 488, 240, 240), halat=(0, 8 / 1024, 1, 136 / 1024))
@@ -162,18 +162,38 @@ class Ag:
     # ---- taş / kaya
     def tas(s, c, b, kat='kaya', renk=None, tohum=None, don=True, alt=None):
         """b: (en, boy, derinlik) yaklaşık; köşeli doğal kaya"""
-        t = s.r.random() * 90 if tohum is None else tohum; n = (2 if max(b) > .75 else 1, 1 if max(b) > .75 else 0, 0 if max(b) < 1.6 else 1)[s.d]; P, T = _ico(n); P = P.copy(); r = random.Random(t)
-        for _ in range(9 if s.d < 2 else 4): d = birim(V(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))); k = r.uniform(.62, .88); u = P @ d; P -= np.outer(np.maximum(0, u - k), d) # düz yüzler keser
+        t = s.r.random() * 90 if tohum is None else tohum; n = (2 if max(b) > .75 else 1, 1 if max(b) > .75 else 0, 0 if max(b) < 1.6 else 1)[s.d]; P, T = _ico(n); P = P.copy(); r = random.Random(t); kk = kat == 'kaya' and max(b) < 1
+        for _ in range(9 if s.d < 2 else 4): d = birim(V(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))); k = r.uniform(*((.42, .82) if kk else (.62, .88))); u = P @ d; P -= np.outer(np.maximum(0, u - k), d) # düz yüzler keser
         P *= (1 + fbm3(P * 1.7 + t, 3) * .22)[:, None]; P *= np.array(b) / 2; R = rot(r.random() * 6.3, r.uniform(-.2, .2), r.uniform(-.2, .2)) if don else np.eye(3); P = P @ R.T
         if alt is not None: P[:, 1] = np.maximum(P[:, 1], alt)
-        o = OLC[kat]; X = P[T].reshape(-1, 3); T2 = np.arange(len(X)).reshape(-1, 3); fn = np.cross(X[1::3] - X[::3], X[2::3] - X[::3]); k = np.einsum('ij,ij->i', fn, X.reshape(-1, 3, 3).mean(1)) < 0; T2[k] = T2[k][:, ::-1]; fn[k] *= -1; fn /= np.linalg.norm(fn, axis=1, keepdims=True) + 1e-9
-        VN = np.zeros_like(P); [np.add.at(VN, T[:, q], fn) for q in range(3)]; VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-9; N = np.repeat(fn, 3, 0) * .55 + VN[T].reshape(-1, 3) * .45; a = np.abs(fn); U = np.empty((len(X), 2))
-        for i in range(len(fn)): U[i * 3:i * 3 + 3] = X[i * 3:i * 3 + 3][:, [0, 2] if a[i, 1] >= max(a[i, 0], a[i, 2]) else [2, 1] if a[i, 0] > a[i, 2] else [0, 1]] / o + t
+        # köşeler yüz yönüne (üstten, yandan, önden) göre ayrılır, aynı yöndeki komşu üçgenler köşe paylaşır: köşe sayısı düz yüzlü kayanın dörtte biri
+        o = OLC[kat]; T = T.copy(); G = P[T]; fn = np.cross(G[:, 1] - G[:, 0], G[:, 2] - G[:, 0]); k = np.einsum('ij,ij->i', fn, G.mean(1)) < 0; T[k] = T[k][:, ::-1]; fn[k] *= -1; VN = np.zeros_like(P); [np.add.at(VN, T[:, q], fn) for q in range(3)]; VN /= np.linalg.norm(VN, axis=1, keepdims=True) + 1e-9
+        a = np.abs(fn); e = np.where(a[:, 1] >= np.maximum(a[:, 0], a[:, 2]), 0, np.where(a[:, 0] > a[:, 2], 1, 2)); H, T2 = np.unique(T * 3 + e[:, None], return_inverse=True); T2 = T2.reshape(-1, 3); X = P[H // 3]; gn = np.zeros_like(X); [np.add.at(gn, T2[:, q], fn) for q in range(3)]; gn /= np.linalg.norm(gn, axis=1, keepdims=True) + 1e-9
+        N = gn * .7 + VN[H // 3] * .3; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9; E = np.array([[0, 2], [2, 1], [0, 1]])[H % 3]; U = np.take_along_axis(X, E, 1) / o + t
         s.ham(X + np.array(c, float), N, U, T2, kat, s.tonla(.1) if renk is None else renk)
     def moloz(s, c, r, n, kat='blok', bo=(.12, .42), yuk=.5, yer=None):
         """döküntü yığını"""
         n = n if s.d == 0 else n // 2 if s.d == 1 else max(3, n // 6)
         for _ in range(n): a = s.r.random() * 6.283; q = s.r.random() ** .7 * r; x, z = c[0] + cos(a) * q, c[2] + sin(a) * q; b = s.r.uniform(*bo) * (1.25 - .5 * q / r) * (1, 1.25, 1.9)[s.d]; h = yuk * max(0, 1 - q / r) ** 1.3 * s.r.random(); g = yer(x, z) if yer else 0; s.tas((x, c[1] + g + h + b * .22, z), (b * s.r.uniform(.9, 1.5), b * s.r.uniform(.6, .9), b * s.r.uniform(.8, 1.2)), kat if s.r.random() < .75 else 'moloz')
+    def kirikTas(s, c, b, kat='blok', renk=None, alt=-.05):
+        """yıkılan duvardan düşmüş kesme taş: düz yüzlü, köşeleri kopmuş, gelişigüzel yatık"""
+        n = (3, 2, 1)[s.d]; g = np.linspace(-1, 1, n + 1); r = s.r; P, T = [], []
+        for e in range(3):
+            for yn in (-1, 1):
+                o = len(P); a1, a2 = (e + 1) % 3, (e + 2) % 3
+                for i in range(n + 1):
+                    for j in range(n + 1): q = np.zeros(3); q[e] = yn; q[a1] = g[i]; q[a2] = g[j]; P.append(q)
+                for i in range(n):
+                    for j in range(n): x = [o + i * (n + 1) + j, o + (i + 1) * (n + 1) + j, o + (i + 1) * (n + 1) + j + 1, o + i * (n + 1) + j + 1]; x = x if yn > 0 else x[::-1]; T += [[x[0], x[1], x[2]], [x[0], x[2], x[3]]]
+        P = np.array(P); t = r.random() * 50; P += np.stack([fbm3(P * 1.1 + t + w * 9, 2) for w in range(3)], 1) * .16
+        for _ in range(3): d = birim(V(r.choice([-1, 1]) * r.uniform(.5, 1), r.choice([-1, 1]) * r.uniform(.4, 1), r.choice([-1, 1]) * r.uniform(.5, 1))); u = P @ d; P -= np.outer(np.maximum(0, u - r.uniform(.95, 1.25)), d)
+        X = P * np.array(b) / 2; R = rot(r.random() * 6.3, r.uniform(-.45, .45), r.uniform(-.4, .4)); X = X @ R.T; X[:, 1] = np.maximum(X[:, 1], alt - 0 * c[1] - b[1] * .32); T = np.array(T); G = X[T]; fn = np.cross(G[:, 1] - G[:, 0], G[:, 2] - G[:, 0]); N = np.zeros_like(X); [np.add.at(N, T[:, q], fn) for q in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+        e = np.repeat(np.arange(6) // 2, (n + 1) ** 2); E = np.array([[1, 2], [2, 0], [0, 1]])[e]; Y = P * np.array(b) / 2; U = np.take_along_axis(Y, E, 1) / OLC[kat] + t; s.ham(X + np.array(c, float), N, U, T, kat, s.tonla(.12) if renk is None else renk)
+    def blokMoloz(s, c, r, n, bo=(.35, .95), yuk=.9):
+        """kırık sur blokları + aralarında küçük döküntü"""
+        m = n if s.d == 0 else n * 2 // 3 if s.d == 1 else max(3, n // 3)
+        for i in range(m): a = i * 2.39996 + s.j(.5); q = sqrt((i + .2) / m) * r; b = s.r.uniform(*bo) * (1.2 - .5 * q / r); h = yuk * max(0, 1 - q / r) ** 1.2; f = s.r.uniform(.85, 1.15); s.kirikTas((c[0] + cos(a) * q, c[1] + h + b * .2, c[2] + sin(a) * q), (b * s.r.uniform(1.1, 1.6), b * s.r.uniform(.6, .85), b * s.r.uniform(.8, 1.1)), 'blok' if s.r.random() < .8 else 'kaya', (1.12 * f, .99 * f, .84 * f))
+        s.moloz(c, r * 1.25, n * 2, bo=(.06, .2), yuk=yuk * .6) if s.d < 2 else None
     # ---- kiremitli çatı yüzeyi: sol alt köşe o, en yönü u (saçak boyu), yukarı yönü v (eğim), ölçü w × h. delik(x, y) → True: kiremit yok
     def kiremit(s, o, u, v, w, h, delik=None, mertek=True, aks=.26, boy=.42, renk=(1, 1, 1), hx=None):
         o, u, v = (np.array(q, float) for q in (o, u, v)); n = np.cross(u, v); n = n * np.sign(n[1] if abs(n[1]) > 1e-6 else 1); aks, boy = aks * getattr(s, 'kirOl', 1), boy * getattr(s, 'kirOl', 1); nx = max(1, round(w / aks)); aks = w / nx; ny = max(1, round(h / boy)); boy = h / ny; ok = OLC['kiremit']

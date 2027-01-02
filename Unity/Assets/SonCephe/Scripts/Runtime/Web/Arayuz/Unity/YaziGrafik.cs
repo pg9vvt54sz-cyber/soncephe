@@ -64,7 +64,7 @@ namespace SonCephe.Web.Arayuz
             for (int i = 0; i < L.Count; i++)
             {
                 var s = L[i]; if (s.tip != tip) continue; int b = Boy(s.boy * k); float o = s.boy / b; // istenen boy / atlas boyu
-                Color32 c = golgeAlfa > 0 ? RenkUyum.Cevir(golge.Alfa(saydam * golgeAlfa)) : RenkUyum.Cevir((s.renkli ? s.renk : d.renk).Alfa(saydam)); if (c.a == 0) continue;
+                Color32 c = golgeAlfa > 0 ? RenkUyum.Cevir(golge.Alfa(saydam * golgeAlfa)) : RenkUyum.Cevir((s.renkli ? s.renk : d.renk).Alfa(saydam)); if (c.a == 0) continue; bool gecis = golgeAlfa == 0 && d.yaziGecis && !s.renkli; Color32 c2 = gecis ? RenkUyum.Cevir(d.renkAlt.Alfa(saydam)) : c; // büyük harfin boyu, yazı boyunun .7'sidir
                 float x = r.xMin + s.x + ox, y = r.yMax - s.taban - oy; if (golgeAlfa == 0) y = Mathf.Round(y * k) / k;
                 var t = s.yazi;
                 for (int j = 0; j < t.Length; j++)
@@ -74,7 +74,7 @@ namespace SonCephe.Web.Arayuz
                     {
                         float x0 = x + q.minX * o, x1 = x + q.maxX * o, y0 = y + q.minY * o, y1 = y + q.maxY * o, e0 = q.minY * o * eg, e1 = q.maxY * o * eg;
                         s_K[0].position = new Vector3(x0 + e0, y0); s_K[0].uv0 = q.uvBottomLeft; s_K[1].position = new Vector3(x0 + e1, y1); s_K[1].uv0 = q.uvTopLeft; s_K[2].position = new Vector3(x1 + e1, y1); s_K[2].uv0 = q.uvTopRight; s_K[3].position = new Vector3(x1 + e0, y0); s_K[3].uv0 = q.uvBottomRight;
-                        s_K[0].color = s_K[1].color = s_K[2].color = s_K[3].color = c; if (vh.currentVertCount > 64000) return; vh.AddUIVertexQuad(s_K);
+                        s_K[0].color = s_K[1].color = s_K[2].color = s_K[3].color = c; if (gecis) { s_K[0].color = s_K[3].color = Color32.Lerp(c2, c, (y0 - y) / (s.boy * .7f)); s_K[1].color = s_K[2].color = Color32.Lerp(c2, c, (y1 - y) / (s.boy * .7f)); } if (vh.currentVertCount > 64000) return; vh.AddUIVertexQuad(s_K);
                     }
                     x += w + d.harfAra;
                 }

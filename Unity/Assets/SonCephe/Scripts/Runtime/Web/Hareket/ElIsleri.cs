@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SonCephe.Web.Hareket
 {
-    public enum ElIs { Yok, Sargi, Icecek, Kask, Kaldir }
+    public enum ElIs { Yok, Sargi, Icecek, Kask }
 
     /// <summary>
     /// İki elin elle yaptığı işler (HareketIK çağırır): sargı sarma, içecek içme, kask takma ve çıkarma. Klip kolu havada sallıyordu; burada eller gövdenin ölçüsüne göre birbirine, ağza ve başa gider, hangi karakter olursa olsun değer. Yatarken aynı iş başın önünde, dirsekler yerde yapılır.
@@ -45,11 +45,6 @@ namespace SonCephe.Web.Hareket
                 Kol(k, 9, Bilek(Vector3.Lerp(on, agiz, a), p, av, KutuR), -yuk + sag * (.55f + .3f * a)); El(k[11], 3, p, av);
                 float s = Yum(.13f, .26f, e); Vector3 ac = on + (-sag * .13f + yuk * (.045f + .03f * Yum(.05f, .1f, e))) * o, bel = om + (-sag * .215f + ile * (.13f + .2f * yat) - yuk * (.40f - .2f * yat)) * o; Kol(k, 6, Vector3.Lerp(ac, bel, s), -yuk - sag * .7f - ile * (.5f * s));
                 El(k[8], 0, Vector3.Slerp((sag * .8f + ile * .3f).normalized, (sag * .35f + ile * .6f - yuk * .7f).normalized, s), Vector3.Slerp((-ile * .5f - yuk * .7f).normalized, (sag * .8f - ile * .3f).normalized, s)); // açan el sonra kemerin önüne iner
-            }
-            else if (is_ == ElIs.Kaldir)
-            {   // yaralının üstüne eğilir: sol el göğsünü tutar, sağ el ritimle bastırır
-                Cevir(boyun, .10f * w, sag); float b = .5f - .5f * Mathf.Cos(t * 6.4f); var m = om + (ile * .40f - yuk * .40f) * o;
-                Kol(k, 6, m + (-sag * .07f + yuk * (.02f - .035f * b)) * o, -sag - yuk * .2f); El(k[8], 0, ile * .75f - yuk * .45f + sag * .45f, -yuk - ile * .3f); Kol(k, 9, m + (sag * .06f + yuk * (.075f - .045f * b) + ile * .02f) * o, sag - yuk * .2f); El(k[11], 3, ile * .75f - yuk * .45f - sag * .45f, -yuk - ile * .3f);
             }
             else
             {   // kollar yandan kalkar, iki el kaskı yanlardan tutar: öne alır, başın üstüne kaldırır, oturtur, kollar yana iner

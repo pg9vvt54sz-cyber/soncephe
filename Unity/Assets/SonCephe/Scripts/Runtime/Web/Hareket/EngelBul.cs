@@ -16,6 +16,8 @@ namespace SonCephe.Web.Hareket
         public readonly Nokta P0 = new Nokta(), P1 = new Nokta(), P2 = new Nokta(), P3 = new Nokta();
         /// <summary>Kayanın üst yüzündeki basamak: uzaklığı ve yüksekliği.</summary>
         public double bas = double.NaN, basY;
+        /// <summary>Pencereden sonra inilen yerin duvarın dış yüzünden uzaklığı.</summary>
+        public double inis = double.NaN;
     }
 
     /// <summary>Kutulardan önce denenen engeller (siper kenarı, dikenli tel): dünya bunu da uyguluyorsa sorulur. yok: burada hiçbir engele tırmanılmaz (siperin içi).</summary>
@@ -177,6 +179,16 @@ namespace SonCephe.Web.Hareket
                     }
                     break; // kayanın basamağı
                 }
+            if (!HareketHizi.Web && o.tip == EngelTipi.Pencere) // ardı boşsa 0,80 m ileriye inilir
+                for (double d = .80; d > o.d2 - o.uc + .05; d -= .1)
+                {
+                    double q = o.uc + d - o.d2, x = o.P3.x + nx * q, z = o.P3.z + nz * q, y = C.Zemin(x, z, o.s); if (Math.Abs(y - o.P3.y) > .25 || !Bos(x, y, z, r) || !Bos(o.P3.x + nx * q * .5, Math.Max(y, o.P3.y), o.P3.z + nz * q * .5, r)) continue;
+                    o.inis = d; o.P3.y = y; break;
+                }
+            if (!HareketHizi.Web && o.tip == EngelTipi.Tirman && o.h > 1.5 && o.d2 - o.yuz < .55)
+            {   // yüksek duvarda üstü en az 0,90 m derinse ayaklar kenardan içeride doğrulur
+                double q = o.yuz + .6 - o.d2, x = o.P3.x + nx * q, z = o.P3.z + nz * q; if (Math.Abs(C.Zemin(x, z, o.s + .3) - o.P3.y) < .05 && Math.Abs(C.Zemin(x + nx * .3, z + nz * .3, o.s + .3) - o.P3.y) < .05 && Bos(x, o.P3.y, z, r)) { o.P3.x = x; o.P3.z = z; o.d2 += q; }
+            }
             double ux = o.P3.x - P.x - nx * o.d2, uz = o.P3.z - P.z - nz * o.d2, ust = o.s + (o.tip == EngelTipi.Pencere ? .95 : o.tip == EngelTipi.Atla ? 1.2 : 1.3);
             for (int i = 0; i < 3; i++)
             {
