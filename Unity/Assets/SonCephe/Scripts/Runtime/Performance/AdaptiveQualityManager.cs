@@ -32,7 +32,8 @@ namespace SonCephe.Performance
             QualitySettings.vSyncCount = 0;
             QualitySettings.streamingMipmapsActive = true;
             QualitySettings.streamingMipmapsMaxLevelReduction = 2;
-            if (UnityApi.TextureMipLimit != m_Base.textureMipLimit) UnityApi.TextureMipLimit = m_Base.textureMipLimit;
+            // Akıcı'yı belleği yeten telefonda seçen oyuncu dokuları bulanık görmez: yarım boy yalnız 4 GB'ın altında. Belleği doku akışının bütçesi (textureBudgetMb) sınırlar.
+            int mip = level == 1 && SystemInfo.systemMemorySize >= 3600 ? 0 : m_Base.textureMipLimit; if (UnityApi.TextureMipLimit != mip) UnityApi.TextureMipLimit = mip;
             QualitySettings.anisotropicFiltering = m_Base.anisotropic <= 0 ? AnisotropicFiltering.Disable : m_Base.anisotropic == 1 ? AnisotropicFiltering.Enable : AnisotropicFiltering.ForceEnable;
             QualitySettings.skinWeights = m_Base.skinBones >= 4 ? SkinWeights.FourBones : SkinWeights.TwoBones;
             QualitySettings.maximumLODLevel = m_Base.maximumLodLevel;

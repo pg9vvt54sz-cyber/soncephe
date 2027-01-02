@@ -51,27 +51,27 @@ namespace SonCephe.Performance
             new QualityRow   // Akıcı, zayıf telefon (duzey.js'de de ilk iki satır "Akıcı"dır) = Düşük profil
             {
                 name = "Akıcı", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 0f, shadowCascades = 1, shadowResolution = 512,
-                textureMipLimit = 1, textureBudgetMb = 160, anisotropic = 0, lodBias = 0.5f, maximumLodLevel = 0, decorDistance = 100f, treeDistance = 0.55f, terrainPixelError = 2f,
+                textureMipLimit = 1, textureBudgetMb = 160, anisotropic = 1, lodBias = 0.5f, maximumLodLevel = 0, decorDistance = 100f, treeDistance = 0.55f, terrainPixelError = 2f,
                 grassDensity = 0.15f, grassDistance = 0.6f, charNear = 14f, charMid = 35f, charFar = 80f, skinBones = 2, particles = 0.3f, softParticles = false,
                 additionalLights = 1, msaa = 1, fxaa = false, hdr = false, bloom = false, reflections = false, minimapHz = 5f,
             },
             new QualityRow   // Akıcı: Düşük ile Orta arası
             {
-                name = "Akıcı", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 30f, shadowCascades = 1, shadowResolution = 1024,
-                textureMipLimit = 1, textureBudgetMb = 192, anisotropic = 0, lodBias = 0.7f, decorDistance = 150f, treeDistance = 0.7f, terrainPixelError = 1.6f,
+                name = "Akıcı", scaleMin = 0.75f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 40f, shadowCascades = 1, shadowResolution = 1024,
+                textureMipLimit = 1, textureBudgetMb = 192, anisotropic = 1, lodBias = 0.7f, decorDistance = 150f, treeDistance = 0.7f, terrainPixelError = 1.6f,
                 grassDensity = 0.3f, grassDistance = 0.7f, charNear = 18f, charMid = 45f, charFar = 100f, skinBones = 2, particles = 0.45f,
-                additionalLights = 1, msaa = 1, fxaa = false, hdr = false, bloom = false, reflections = false, minimapHz = 6f,
+                additionalLights = 1, msaa = 1, fxaa = true, hdr = false, bloom = false, reflections = false, minimapHz = 6f,
             },
             new QualityRow   // Dengeli = Orta profil
             {
-                name = "Dengeli", scaleMin = 0.8f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 45f, shadowCascades = 1, shadowResolution = 1024,
+                name = "Dengeli", scaleMin = 0.8f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 60f, shadowCascades = 1, shadowResolution = 1024,
                 textureMipLimit = 0, textureBudgetMb = 320, anisotropic = 1, lodBias = 0.9f, decorDistance = 200f, treeDistance = 0.85f, terrainPixelError = 1.3f,
                 grassDensity = 0.5f, grassDistance = 0.8f, charNear = 22f, charMid = 60f, charFar = 130f, skinBones = 2, particles = 0.6f,
-                additionalLights = 2, msaa = 1, fxaa = true, hdr = false, bloom = false, reflections = false, minimapHz = 8f,
+                additionalLights = 2, msaa = 2, fxaa = true, hdr = false, bloom = false, reflections = false, minimapHz = 8f,
             },
             new QualityRow   // HD: Orta ile Yüksek arası
             {
-                name = "HD", scaleMin = 0.85f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 70f, shadowCascades = 2, shadowResolution = 2048,
+                name = "HD", scaleMin = 0.85f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 90f, shadowCascades = 2, shadowResolution = 2048,
                 textureMipLimit = 0, textureBudgetMb = 448, anisotropic = 1, lodBias = 1.2f, decorDistance = 300f, treeDistance = 1f, terrainPixelError = 1f,
                 grassDensity = 0.75f, grassDistance = 0.9f, charNear = 28f, charMid = 80f, charFar = 170f, skinBones = 4, particles = 0.8f, softParticles = true,
                 additionalLights = 3, msaa = 2, fxaa = true, hdr = false, bloom = true, reflections = true, minimapHz = 10f,

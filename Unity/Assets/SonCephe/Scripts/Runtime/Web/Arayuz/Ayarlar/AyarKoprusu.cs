@@ -35,7 +35,7 @@ namespace SonCephe.Web.Arayuz
                 var A = _o.Ayar; KurmaliDokun(A); HaritaKuzey(A); foreach (var p in MacAyarlari.Sozluk()) { if (!A.Var(p.Key)) continue; if (p.Value is bool b) MacAyarlari.Yaz(p.Key, A.Acik(p.Key, b)); else if (p.Value is float f) MacAyarlari.Yaz(p.Key, (float)A.Sayi(p.Key, f)); else { string s = A.Metin(p.Key); if (s.Length > 0) MacAyarlari.Yaz(p.Key, s); } }
                 // kontrol kaydı yalnız ayar gerçekten yazılınca değişir; sürgü çekilirken her karede kaydedilmez
                 if (A.Zaman > 0 && A.Zaman != _ts) { _ts = A.Zaman; KontrolAyarlari.HesaptanAl(Math.Max(A.Zaman, KontrolAyarlari.Ayar.ts + 1), JsonYaz.Yaz(A.Ham)); }
-                int st = Array.IndexOf(AyarModeli.Stiller, _m.Secim("stil")); if (st >= 0 && st != RenkYonetici.StilNo) RenkYonetici.StilNo = st; Kalite(); ArayuzCizici.TitresimAcik = _m.Acik("vibrate"); GrafikYaz();
+                int st = Array.IndexOf(AyarModeli.Stiller, _m.Secim("stil")); if (st >= 0 && st != RenkYonetici.StilNo) RenkYonetici.StilNo = st; float pr = (float)(_m.ParlakOran() * AyarModeli.ParlakBas); if (Mathf.Abs(pr - RenkYonetici.Parlaklik) > .0005f) RenkYonetici.Parlaklik = pr; Kalite(); ArayuzCizici.TitresimAcik = _m.Acik("vibrate"); GrafikYaz();
             }
             finally { _yaziyor = false; }
         }

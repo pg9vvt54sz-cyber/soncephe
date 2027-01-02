@@ -37,13 +37,13 @@ T.ShaderChunk.colorspace_pars_fragment += `
 #ifndef TONE_MAPPING
 uniform float toneMappingExposure;
 #endif
-vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); // 6..11: Akıcı maç görüntüsü. Soluk tonları güçlendir, zaten doygun renkleri koru.
+vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); // 6..11: maç görüntüsü (159): doygun renkler (çimen, toprak, deniz) doğal hâline iner, gölge derinleşir, orta tonlar aydınlanır.
   if ( k >= 6.0 ) {
     k -= 6.0;
     float gri = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
     float fark = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) );
-    float canli = 0.30 * ( 1.0 - smoothstep( 0.15, 0.68, fark ) );
-    c = clamp( c + ( c - vec3( gri ) ) * canli, 0.0, 1.0 );
+    float canli = 0.04 - 0.22 * smoothstep( 0.10, 0.45, fark );
+    c = clamp( c + ( c - vec3( gri ) ) * canli, 0.0, 1.0 ); c += c * ( 1.0 - c ) * ( 0.20 + 0.30 * ( 2.0 * c - 1.0 ) );
   }
   if ( k < 0.5 || k > 5.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
   if ( k < 1.5 ) { M = mat3( vec3(1.33922,-0.07828,-0.07828),vec3(-0.26276,1.15474,-0.26276),vec3(-0.02646,-0.02646,1.39104) ); o = vec3( -0.02500, -0.02500, -0.02500 ); ust = 1.00; } // renkli

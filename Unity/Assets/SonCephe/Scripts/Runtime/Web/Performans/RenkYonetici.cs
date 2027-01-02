@@ -42,7 +42,7 @@ namespace SonCephe.Web.Performans
         static readonly TonEgrisi.Stil[] s_Menu = { TonEgrisi.Stil.Klasik, TonEgrisi.Stil.Renkli, TonEgrisi.Stil.Gercekci, TonEgrisi.Stil.Yumusak, TonEgrisi.Stil.Sinematik };
         public static int StilNo { get => Mathf.Max(0, Array.IndexOf(s_Menu, RenkStili)); set => RenkStili = s_Menu[Mathf.Clamp(value, 0, s_Menu.Length - 1)]; }
 
-        /// <summary>Parlaklık ayarı (settings.bright; başlangıç 1,15).</summary>
+        /// <summary>Parlaklık ayarı (Ayarlar › Grafikler › Parlaklık; web settings.bright, başlangıç 1,15). AyarKoprusu yazar.</summary>
         public static float Parlaklik { get => PlayerPrefs.GetFloat(KParlak, 1.15f); set { PlayerPrefs.SetFloat(KParlak, value); PozlamaYaz(); } }
 
         /// <summary>Maç görüntüsü. buyukHarita: Renkli stil fotoğraf dokulu haritada daha ölçülüdür. gunduz: 0 gece, 1 öğle (pozlama 1,0-1,3).</summary>

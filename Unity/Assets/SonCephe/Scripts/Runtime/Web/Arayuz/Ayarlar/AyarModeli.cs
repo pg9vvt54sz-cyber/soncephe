@@ -12,7 +12,7 @@ namespace SonCephe.Web.Arayuz
         static readonly Dictionary<string, object> bas = new Dictionary<string, object>
         {
             { "aimAssist", true }, { "duvarE", true }, { "leanAds", true }, { "dikiz", true }, { "egKam", true }, { "nisKam", true }, { "gozB", true }, { "tirman", true }, { "otoKapi", true }, { "autoPick", true }, { "autoHelmet", true }, { "hideHelmet", false }, { "rotMap", false }, { "vibrate", true }, { "bellek", false },
-            { "kurAtes", "dokun" }, { "pomAtes", "dokun" }, { "nisIsr", "nokta" }, { "aimMode", "dokun" }, { "gyroMode", "kapali" }, { "stil", "renkli" }, { "sesKal", "yuksek" }, { "gtab", "savas" }, { "startCam", "tpp" }, { "tppUz", 1.0 }, { "vertMul", 1.0 }, { "gfxS", -1.0 }, { "gfxL", -1.0 }, { "fpsS", 60.0 }, { "fpsL", 60.0 }, { "fpsSO", false }, { "fpsLO", false }, { "fpsElle", false },
+            { "kurAtes", "dokun" }, { "pomAtes", "dokun" }, { "nisIsr", "nokta" }, { "aimMode", "dokun" }, { "gyroMode", "kapali" }, { "stil", "renkli" }, { "sesKal", "yuksek" }, { "gtab", "savas" }, { "startCam", "tpp" }, { "tppUz", 1.0 }, { "vertMul", 1.0 }, { "bright", 1.15 }, { "gfxS", -1.0 }, { "gfxL", -1.0 }, { "fpsS", 60.0 }, { "fpsL", 60.0 }, { "fpsSO", false }, { "fpsLO", false }, { "fpsElle", false },
             { "vol", .8 }, { "efVol", 1.0 }, { "sfxVol", 1.0 }, { "aracVol", .9 }, { "adimVol", .9 }, { "ambVol", .8 }, { "uiVol", .7 }, { "muzikVol", .5 }, { "sesDuzey", 1.0 }, { "mikDuzey", 1.0 }, { "aVol", true }, { "aEf", true }, { "aSilah", true }, { "aArac", true }, { "aAdim", true }, { "aCevre", true }, { "aUi", true }, { "aMz", true }, { "aKs", true }
         };
         readonly AyarKaydi K; readonly IUygulama u;
@@ -45,6 +45,11 @@ namespace SonCephe.Web.Arayuz
         public int Duzey(bool lobi) { int h = Ham(lobi); return Math.Min(h < 0 ? u.Bilgisayar ? u.UygunDuzey : Math.Min(4, u.UygunDuzey) : h, Sinir(Fps(lobi))); }
         public void DuzeySec(bool lobi, int d) => K.Yaz(lobi ? "gfxL" : "gfxS", (double)d);
         public void FpsSec(bool lobi, int f) { K.Ham[lobi ? "fpsLO" : "fpsSO"] = f == u.EnFps; if (!lobi) K.Ham["fpsElle"] = true; K.Yaz(lobi ? "fpsL" : "fpsS", (double)f); }
+
+        /// <summary>Parlaklık (web settings.bright): 1,15 oyunun kendi görünümüdür ve ekranda %100 yazar. Oran 0,6-1,8.</summary>
+        public const double ParlakBas = 1.15, ParlakAz = .6, ParlakCok = 1.8;
+        public double ParlakOran() => Math.Max(ParlakAz, Math.Min(ParlakCok, Math.Round(Sayi("bright") / ParlakBas, 2)));
+        public void ParlakYaz(double oran, bool bitti) { double v = Math.Round(Math.Max(ParlakAz, Math.Min(ParlakCok, oran)) * ParlakBas, 4); if (bitti) K.Yaz("bright", v); else K.Gecici("bright", v); }
 
         // ---------------------------------------------------------------- hassasiyet (sx, gx, vertMul)
         public Hassasiyet Hassas() { var k = new KontrolAyari(); k.Oku(K.Ham); return k.hassas; }

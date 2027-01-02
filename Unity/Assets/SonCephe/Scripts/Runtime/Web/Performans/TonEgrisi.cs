@@ -48,13 +48,14 @@ namespace SonCephe.Web.Performans
             new[] { 0.82799, 0.10315, 0.08880, 0.28708, 0.98654, 0.23846, 0.04646, 0.04274, 0.75284, -0.07575, -0.07385, -0.07044, 0.95 },
         };
 
-        /// <summary>sRGB ekran rengine stil. akici: soluk tonları güçlendiren maç görüntüsü (Akıcı düzeyler).</summary>
+        /// <summary>sRGB ekran rengine stil. akici: maç görüntüsü (Akıcı, Dengeli, HD): doygun renkler doğal hâline iner, gölge derinleşir, orta tonlar aydınlanır.</summary>
         public static void StilUygula(ref double r, ref double g, ref double b, Stil stil, bool akici)
         {
             if (akici)
             {
-                double gri = 0.2126 * r + 0.7152 * g + 0.0722 * b, fark = Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b)), c = 0.30 * (1 - Yumusak(0.15, 0.68, fark));
+                double gri = 0.2126 * r + 0.7152 * g + 0.0722 * b, fark = Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b)), c = 0.04 - 0.22 * Yumusak(0.10, 0.45, fark);
                 r = Kes(r + (r - gri) * c, 0, 1); g = Kes(g + (g - gri) * c, 0, 1); b = Kes(b + (b - gri) * c, 0, 1);
+                r += r * (1 - r) * (0.20 + 0.30 * (2 * r - 1)); g += g * (1 - g) * (0.20 + 0.30 * (2 * g - 1)); b += b * (1 - b) * (0.20 + 0.30 * (2 * b - 1));
             }
             var m = M[(int)stil]; if (m == null) return;
             double x = m[0] * r + m[3] * g + m[6] * b + m[9], y = m[1] * r + m[4] * g + m[7] * b + m[10], z = m[2] * r + m[5] * g + m[8] * b + m[11];
