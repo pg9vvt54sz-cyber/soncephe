@@ -79,7 +79,7 @@ namespace SonCephe.Performance
             new QualityRow   // HDR = Yüksek profil
             {
                 name = "HDR", scaleMin = 0.85f, scaleMax = 1f, scaleStart = 1f, shadowDistance = 100f, shadowCascades = 2, shadowResolution = 2048,
-                textureMipLimit = 0, textureBudgetMb = 512, anisotropic = 1, lodBias = 1.4f, decorDistance = 400f, treeDistance = 1f, terrainPixelError = 1f,
+                textureMipLimit = 0, textureBudgetMb = 512, anisotropic = 2, lodBias = 1.4f, decorDistance = 400f, treeDistance = 1f, terrainPixelError = 1f,
                 grassDensity = 1f, grassDistance = 1f, charNear = 32f, charMid = 100f, charFar = 220f, skinBones = 4, particles = 1f, softParticles = true,
                 additionalLights = 4, msaa = 2, fxaa = true, hdr = true, bloom = true, reflections = true, minimapHz = 12f,
             },

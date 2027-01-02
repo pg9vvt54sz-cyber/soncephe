@@ -343,3 +343,13 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - **`son-cephe-ios` #8 başarılı** (22,9 dakika, 634.668.177 bayt, imzasız, `190de841`): #6'dan sonraki her şey (yeni tasarımlar, hareketler 01-18, araç boyu, Çanakkale 1915, 158.0-1) içindedir. Telefonda denenmedi.
 - **`sc-android-apk` #6 kullanıcının isteğiyle iptal edildi** (`1cc9d0d9`, 49,7 dakika): kurulum denetimi 0 sorun, APK üretildi ama önbellek kaydedilirken durduruldu, paket teslim edilmedi. Kullanıcı oyunda hatalar gördü; düzeltilince yeniden derlenir. Ocak 2027 Windows süresi yaklaşık 105 / 200 dakika.
 - Ocak 2027'de yeni kuruluşta kullanılan Mac süresi yaklaşık 86 dakika (#5-#8 toplamı); ücretsiz sınır 100. Ay içinde bir iOS derlemesi daha sığmaz.
+
+## 2.1.2027: telefon listesi, RP dışındaki bütün eşyaların kaldırılması (web 159.0-1)
+
+- **Düzeltilen:** gemide ateş düğmesinin altına giren düğmeler; gemi topu karadaki kişiyi öldürür; gemi karaya ve iskeleye takılmadan yürür; araçta ateş ve dürbün düğmeleri ayarlandığı yerde kalır; zemin dokuları uzakta bulanmaz; Ayarlar > Grafik'te parlaklık.
+- **Grafik düzeyleri:** Akıcı → Dengeli → HD → HDR → Ultra HD sırasıyla netlik, renk ve belirginlik artar (`TonEgrisi.cs` `P` tablosu, web `gece.js`; iki sürüm arasındaki en büyük renk farkı 0,66/255).
+- **Kaldırılan (herkesten):** RP'den kazanılmayan bütün silah, bıçak, bomba, sandık ve eldiven desenleri, araç görünüşleri, paraşütler, köpek ve bütün kıyafetler. `sunucu/kademe.js` içinde `yok: 1` ile işaretlidir; hesap kaydı silinmez, satırlar kaldırılınca geri gelir. Duran: RP eşyaları, standart görünüşler, bıçak türleri, Kızıl GT (araba mağazasının ödülü).
+- **Sonucu:** Mağaza sandığında satılan eşya kalmadı; sayfa bunu yazar, çevirme `bos` hatasıyla reddedilir ve UC düşmez. UC mağazasındaki satın alma bonusu bölümü ve lobideki Mağaza kartı kalktı.
+- **Envanter:** yalnız sahip olunan görünür; yeni üyede her silah ve araç "0 desen".
+- **Bir kerelik sıfırlama:** `node yetki.js esyasifirla <korunacak adlar>`; sunucu sonraki açılışta uygular, önce `veri/esya_yedek_<t>.json` yazar; `esyageri` geri alır.
+- **Sınanan:** sunucu testleri, arayüz bölümleri (Unity), botlu web maçı, gerçek sunucuyla gemi, havan, obüs, roketatar ve tank bölümleri. `AgTesti.cs` eşleşme bölümleri kaldırılan Ambar haritasını aradığı için geçmez (oyunla ilgisi yok). Telefonda denenmedi.

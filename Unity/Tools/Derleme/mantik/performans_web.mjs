@@ -21,7 +21,7 @@ const sinir = [30, 45, 60, 90, 120].map(f => [f, F.duzeySinir(f)]);
 const g = oku('gece.js'), ton = g.match(/`(vec3 CustomToneMapping[\s\S]*?)`\);/)[1], stil = g.match(/vec3 stilHesap[\s\S]*?vec3 stilRenk[^\n]*/)[0];
 const uc = oku('lib/three.module.js'), rrt = uc.match(/vec3 RRTAndODTFit\( vec3 v \) \{.*?\\n\}/)[0].replace(/\\n/g, '\n').replace(/\\t/g, ' ');
 const nokta = []; for (let i = 0; i < 160; i++) { const p = Math.pow(10, -2.6 + rs() * 3.4); nokta.push([p * (.15 + rs()), p * (.15 + rs()), p * (.15 + rs())].map(x => +x.toFixed(6))); }
-const poz = []; for (const st of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) for (const [e, h, n] of [[1, 0, 0], [1.3, 1, 0], [1.05, 0, 1], [1.15, 1, .5]]) poz.push([st, h, n, e, st * 10000 + h * 2000 + e + 100 * Math.round(n * 10)]);
+const poz = []; for (let st = 0; st < 20; st++) for (const [e, h, n] of [[1, 0, 0], [1.3, 1, 0], [1.05, 0, 1], [1.15, 1, .5]]) poz.push([st, h, n, e, st * 4000 + h * 2000 + e + 100 * Math.round(n * 10)]);
 const pw = createRequire(execSync('npm root -g').toString().trim() + '/')('playwright'), b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), s = await b.newPage();
 const ton_ = await s.evaluate(({ ton, stil, rrt, nokta, poz }) => { const c = document.createElement('canvas'), gl = c.getContext('webgl2'); if (!gl || !gl.getExtension('EXT_color_buffer_float')) throw Error('WebGL2 float yok');
   const W = nokta.length, H = poz.length, k = (t, x) => { const o = gl.createShader(t); gl.shaderSource(o, x); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };

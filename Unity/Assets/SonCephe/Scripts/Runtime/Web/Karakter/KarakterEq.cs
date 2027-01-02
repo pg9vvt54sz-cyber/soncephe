@@ -13,7 +13,7 @@ namespace SonCephe.Web.Karakter
 
         readonly string[] _d = new string[Sira.Length];
         /// <summary>Savaş köpeği (kod dışında, ayrı ayar).</summary>
-        public bool kopek = true;
+        public bool kopek; // (159) köpek oyundan kalktı
 
         public KarakterEq() { for (int i = 0; i < _d.Length; i++) _d[i] = ""; }
         public KarakterEq(KarakterEq o) { Array.Copy(o._d, _d, _d.Length); kopek = o.kopek; }

@@ -83,14 +83,14 @@ namespace SonCephe.Web.Performans
         internal static void DuzeyDegisti(int duzey, bool hdr) { s_Duzey = duzey; s_Hdr = hdr; if (Application.isPlaying) Yenile(); }
 
         // ------------------------------------------------------------ karar (saf)
-        /// <summary>game.js applyQuality: uygulanacak stil ve "Akıcı maç görüntüsü".</summary>
-        public static void Sec(TonEgrisi.Stil secili, bool lobi, bool buyuk, int duzey, out TonEgrisi.Stil stil, out bool akici)
+        /// <summary>game.js applyQuality: uygulanacak stil ve maç görüntüsünün düzeyi (0 yok, 1 Akıcı … 5 Ultra HD).</summary>
+        public static void Sec(TonEgrisi.Stil secili, bool lobi, bool buyuk, int duzey, out TonEgrisi.Stil stil, out int mac)
         {
             stil = secili == TonEgrisi.Stil.Renkli && (buyuk || lobi) ? TonEgrisi.Stil.Savas : secili;
-            akici = !lobi && (duzey < 2 || (duzey <= 3 && secili == TonEgrisi.Stil.Renkli));
+            mac = !lobi && (duzey < 2 || secili == TonEgrisi.Stil.Renkli) ? Math.Min(5, Math.Max(1, duzey)) : 0;
         }
 
-        static int Anahtar() { Sec(RenkStili, s_Lobi, s_Buyuk, s_Duzey, out var st, out bool ak); return (int)st | (ak ? 8 : 0) | (s_Hdr ? 16 : 0); }
+        static int Anahtar() { Sec(RenkStili, s_Lobi, s_Buyuk, s_Duzey, out var st, out int mac); return (int)st | (s_Hdr ? 8 : 0) | mac << 4; }
 
         // ------------------------------------------------------------ tablo
         sealed class TabloIsi : IKareIsi
@@ -101,7 +101,7 @@ namespace SonCephe.Web.Performans
             {
                 if (m_A != s_Istenen) return true;   // bu arada başka stil istendi
                 bool gece = m_J >= B; int j = gece ? m_J - B : m_J;
-                TonEgrisi.Tablo(gece ? m_N : m_G, (TonEgrisi.Stil)(m_A & 7), (m_A & 8) != 0, (m_A & 16) != 0, gece ? 1 : 0, j, j + 1);
+                TonEgrisi.Tablo(gece ? m_N : m_G, (TonEgrisi.Stil)(m_A & 7), m_A >> 4, (m_A & 8) != 0, gece ? 1 : 0, j, j + 1);
                 if (++m_J < 2 * B) { if (m_J == B) { s_Gunduz = m_G; s_GunHazir = true; s_Hazir = m_A; s_GeceT = null; s_YazilanK = -1f; } return false; }
                 s_GeceT = m_N; s_YazilanK = -1f;
                 return true;

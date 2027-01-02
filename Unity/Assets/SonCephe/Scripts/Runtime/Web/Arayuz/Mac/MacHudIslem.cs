@@ -178,7 +178,7 @@ namespace SonCephe.Web.Arayuz
         public List<AracBilgi> GarajListesi()
         {
             if (!Sofor) return GarajBos; string g = D.arac.gorunum; int hak = Istemci != null ? Istemci.Profil.Haklar.Count : 0; string an = g + "|" + hak; if (an == garajAnahtar) return garaj; garajAnahtar = an; garaj.Clear(); AracBilgi b = null; foreach (var a in AracVeri.Hepsi) if (a.id == g) { b = a; break; } if (b == null) return garaj;
-            foreach (var a in AracVeri.Hepsi) if (a.sinif == b.sinif && (!a.ozel || D.harita == "egitim" || Istemci != null && Istemci.Profil.HakVar("a." + a.id))) garaj.Add(a); return garaj;
+            foreach (var a in AracVeri.Hepsi) if (a.sinif == b.sinif && EsyaKatalogu.Bul("a:" + a.id) != null && (!a.ozel || D.harita == "egitim" || Istemci != null && (Istemci.Profil.HakVar("a." + a.id) || a.rp == 0 && Istemci.Hesap.Bilgi != null && Istemci.Hesap.Bilgi.Ozel))) garaj.Add(a); return garaj;
         }
     }
 }

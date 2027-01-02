@@ -43,9 +43,9 @@ static class PerformansTesti
         var nk = L(w["nokta"]); var pz = L(w["poz"]); var rk = L(w["renk"]); double en = 0; int o = 0;
         foreach (var p in pz) foreach (var q in nk)
         {
-            var P = L(p); var Q = L(q); int k = (int)S(P[0]); bool akici = k >= 6; if (akici) k -= 6; double e = S(P[3]), r = S(Q[0]) * e, g = S(Q[1]) * e, b = S(Q[2]) * e;
+            var P = L(p); var Q = L(q); int k = (int)S(P[0]); int mac = k < 6 ? 0 : k < 12 ? 1 : 2 + (k - 12) / 2; k = k < 6 ? k : k < 12 ? k - 6 : 1 + (k - 12) % 2; double e = S(P[3]), r = S(Q[0]) * e, g = S(Q[1]) * e, b = S(Q[2]) * e;
             TonEgrisi.TonEsle(ref r, ref g, ref b, S(P[1]) > 0, S(P[2])); r = TonEgrisi.SrgbYap(r); g = TonEgrisi.SrgbYap(g); b = TonEgrisi.SrgbYap(b);
-            TonEgrisi.StilUygula(ref r, ref g, ref b, (TonEgrisi.Stil)k, akici);
+            TonEgrisi.StilUygula(ref r, ref g, ref b, (TonEgrisi.Stil)k, mac);
             en = Math.Max(en, Math.Max(Math.Abs(r - S(rk[o])), Math.Max(Math.Abs(g - S(rk[o + 1])), Math.Abs(b - S(rk[o + 2]))))); o += 3;
         }
         Console.WriteLine($"  ton+stil: {o / 3} renk, web'in GLSL'iyle en büyük fark {en * 255:0.00}/255"); Bak(en < 0.004, "ton eşleme ve stil web ile aynı");
@@ -60,7 +60,7 @@ static class PerformansTesti
     static void TabloBak()
     {
         const int B = TonEgrisi.Boy; var d = new ushort[B * B * B * 4]; var sw = Stopwatch.StartNew();
-        foreach (var (st, ak, hdr, gece) in new[] { (TonEgrisi.Stil.Renkli, false, false, 0.0), (TonEgrisi.Stil.Renkli, true, false, 0.0), (TonEgrisi.Stil.Savas, true, false, 0.0), (TonEgrisi.Stil.Savas, false, true, 0.0), (TonEgrisi.Stil.Sinematik, false, true, 0.0), (TonEgrisi.Stil.Klasik, false, false, 1.0) })
+        foreach (var (st, ak, hdr, gece) in new[] { (TonEgrisi.Stil.Renkli, 0, false, 0.0), (TonEgrisi.Stil.Renkli, 1, false, 0.0), (TonEgrisi.Stil.Savas, 2, false, 0.0), (TonEgrisi.Stil.Savas, 3, false, 0.0), (TonEgrisi.Stil.Savas, 4, true, 0.0), (TonEgrisi.Stil.Savas, 5, true, 0.0), (TonEgrisi.Stil.Sinematik, 0, true, 0.0), (TonEgrisi.Stil.Klasik, 0, false, 1.0) })
         {
             sw.Restart(); TonEgrisi.Tablo(d, st, ak, hdr, gece, 0, B); double sure = sw.Elapsed.TotalMilliseconds;
             var rs = new Random(5); double en = 0, top = 0; int n = 0; var hepsi = new List<double>();
@@ -77,7 +77,7 @@ static class PerformansTesti
                 }
             }
             hepsi.Sort(); double p99 = hepsi[(int)(hepsi.Count * .99)];
-            Console.WriteLine($"  tablo {st}{(ak ? "+akıcı" : "")}{(hdr ? "+hdr" : "")}{(gece > 0 ? "+gece" : "")}: ortalama {top / n * 255:0.00}, %99 {p99 * 255:0.0}, en çok {en * 255:0.0} /255, {sure:0} ms");
+            Console.WriteLine($"  tablo {st}{(ak > 0 ? "+maç" + ak : "")}{(hdr ? "+hdr" : "")}{(gece > 0 ? "+gece" : "")}: ortalama {top / n * 255:0.00}, %99 {p99 * 255:0.0}, en çok {en * 255:0.0} /255, {sure:0} ms");
             Bak(top / n * 255 < 1.0 && p99 * 255 < 8, "tablo doğruluğu " + st);
         }
     }
@@ -115,8 +115,8 @@ static class PerformansTesti
         foreach (var o in L(w["sinir"])) { var v = L(o); Bak(SonCephe.Profile.GraphicsManager.DuzeySinir((int)S(v[0])) == (int)S(v[1]), "duzeySinir"); }
         for (int d = 0; d < 6; d++) for (int s = 0; s < 6; s++)
         {
-            RenkYonetici.Sec((TonEgrisi.Stil)s, false, d % 2 == 0, d, out var st, out bool ak); bool re = s == 1;
-            Bak(st == (re && d % 2 == 0 ? TonEgrisi.Stil.Savas : (TonEgrisi.Stil)s) && ak == (d < 2 || (d <= 3 && re)), "stil seçimi"); RenkYonetici.Sec((TonEgrisi.Stil)s, true, false, d, out st, out ak); Bak(!ak && st == (re ? TonEgrisi.Stil.Savas : (TonEgrisi.Stil)s), "lobi stili");
+            RenkYonetici.Sec((TonEgrisi.Stil)s, false, d % 2 == 0, d, out var st, out int ak); bool re = s == 1;
+            Bak(st == (re && d % 2 == 0 ? TonEgrisi.Stil.Savas : (TonEgrisi.Stil)s) && ak == (d < 2 ? 1 : re ? d : 0), "stil seçimi"); RenkYonetici.Sec((TonEgrisi.Stil)s, true, false, d, out st, out ak); Bak(ak == 0 && st == (re ? TonEgrisi.Stil.Savas : (TonEgrisi.Stil)s), "lobi stili");
         }
         float y = 0; bool acik = GorunurlukKapisi.Karar(false, true, .1f, ref y); Bak(acik, "görününce hemen açılır"); int n = 0; while (acik && n < 50) { acik = GorunurlukKapisi.Karar(acik, false, .1f, ref y); n++; } Bak(n >= 5 && n <= 6, "yarım saniye sonra kapanır " + n); Bak(!GorunurlukKapisi.Karar(false, false, 1, ref y), "kapalı kalır");
         KareYonetici.Butce(16.7f, 8f, false, out double ms, out bool bos); Bak(ms == 4 && bos, "rahat kare bütçesi"); KareYonetici.Butce(16.7f, 16f, false, out ms, out bos); Bak(ms == .5 && !bos, "dolu kare bütçesi"); KareYonetici.Butce(16.7f, 16f, true, out ms, out bos); Bak(ms == 14 && bos, "yükleme bütçesi");

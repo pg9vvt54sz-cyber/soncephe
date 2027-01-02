@@ -15,7 +15,7 @@ namespace SonCephe.Web.Arayuz
         public string sec = ""; string kat = "", hata = ""; public override Konu Konular => Konu.Cuzdan | Konu.Hesap;
         // çevirme: 0 yok, 1 dönüyor, 2 yavaşlıyor, 3 sonuç
         int asama, isik, adet, kalanAdim, toplamAdim; double sonraki, bas; bool atla; SansSonucu[] sonuc; (Esya e, int uc)[] halka;
-        Sans S => A.Sans; bool Hazir => S.Liste.Count > 0;
+        Sans S => A.Sans; bool Hazir => S.TekFiyat > 0;
         public override void Acildi() => Cek();
         async void Cek() { hata = ""; if (!A.Baglanti.Bagli) hata = "Mağaza oyun sunucusuna bağlıyken çalışır."; else try { await S.Yenile(); } catch (AgHata h) { hata = Hata(h); } if (Acik) Yenile(); }
         public override void Geri() { if (asama == 1 || asama == 2) { atla = true; return; } if (asama == 3) { asama = 0; Yenile(); return; } if (olas) { olas = false; Yenile(); return; } if (tam) { tam = false; Yenile(); return; } Kapat(); }
@@ -45,7 +45,7 @@ namespace SonCephe.Web.Arayuz
         public override Dugum Ciz()
         {
             Hesapla(); var serit = Serit_(Bas_("MAĞAZA"), UcKutu(0, () => { if (asama == 0) O.Sayfa("uc"); })); if (!Hazir) return new Dugum().Dolu().Zemin(Gece).Ekle(hata.Length > 0 ? Bekle(hata, Cek) : Dugum.Sutun(Kit.Halka(30, "#ffcf6a"), T("Mağaza açılıyor…", 34, "#fff", Tip.C6)).Ortala().Bosluk(16 * u).Dolu(), serit);
-            var hep = Esyalar(); if (!hep.Exists(x => x.e.Hak == sec)) { var l = Sirali(); sec = l.Count > 0 ? l[0].e.Hak : ""; } if (ilk) { ilk = false; var l = Sirali(); Goster(Math.Max(0, l.FindIndex(x => x.e.Hak == sec)), l.Count); } var s = hep.Find(x => x.e.Hak == sec);
+            var hep = Esyalar(); if (hep.Count == 0) return new Dugum().Dolu().Zemin(Gece).Ekle(Zemin_("magaza", "#050d1a", "rgba(5,13,26,0)"), Dugum.Sutun(T("Mağazada şu an satılan eşya yok.", 38, "#fff", Tip.C6)).Ortala().Dolu(), serit); if (!hep.Exists(x => x.e.Hak == sec)) { var l = Sirali(); sec = l.Count > 0 ? l[0].e.Hak : ""; } if (ilk) { ilk = false; var l = Sirali(); Goster(Math.Max(0, l.FindIndex(x => x.e.Hak == sec)), l.Count); } var s = hep.Find(x => x.e.Hak == sec);
             var k = new Dugum().Dolu(); if (tam) k.Zemin("#050d1a").Ekle(Q(Rs("magaza").Kesit(0, 0, .472f, 1), 464, 0, 870, 853), Q(new Dugum().Zemin("linear-gradient(90deg,#050d1a,rgba(5,13,26,0))"), 463, 0, 170, 853), Q(new Dugum().Zemin("linear-gradient(90deg,rgba(5,13,26,0),#050d1a)"), 1165, 0, 170, 853)); else k.Ekle(Zemin_("magaza", "#050d1a", "rgba(5,13,26,0)"));
             if (s.e != null) Vitrin(k, s.e, s.sn); if (!tam) k.Ekle(Pano_(hep)); k.Ekle(serit); if (olas) k.Ekle(Olasilik(s)); if (asama == 1 || asama == 2) k.Ekle(Sahne_()); else if (asama == 3) k.Ekle(Sonuc()); return k;
         }

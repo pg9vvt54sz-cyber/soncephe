@@ -22,7 +22,7 @@ namespace SonCephe.Web.Arayuz
             if (var)
             {
                 var b = L(new Dugum(), 105, 500, 615, 340); b.Ekle(new Dugum().Mutlak(76 * u, -20 * u, float.NaN, -30 * u).Boy(Math.Max(2, 3 * u)).Zemin("linear-gradient(90deg,rgba(255,181,74,0),#ffb54a 6%,rgba(255,170,60,.35) 50%,#ffb54a 94%,rgba(255,181,74,0))").Golge("0 0 6px rgba(255,138,28,.7)"), T("SATIN ALMA BONUSU", 78, "#ffeebb").YGecis("#c58a37").Italik().Lh(1).YOrta().YGolge("0 2px 3px rgba(0,0,0,.8)").Mutlak(6 * u, -20 * u, float.NaN, -24 * u));
-                for (int i = 0; i < M.Bonuslar.Length && i < 3; i++) b.Ekle(Bonus(i, M.Bonuslar[i]).Mutlak(102 * u, float.NaN, float.NaN, (7 + i * 207) * u)); k.Ekle(b); for (int i = 0; i < M.Paketler.Length && i < 6; i++) k.Ekle(R(Paket(i, M.Paketler[i]), 32 + (2 - i % 3) * 354.5f, i < 3 ? 97 : 448, 332, i < 3 ? 336 : 358));
+                for (int i = 0; i < M.Bonuslar.Length && i < 3; i++) b.Ekle(Bonus(i, M.Bonuslar[i]).Mutlak(102 * u, float.NaN, float.NaN, (7 + i * 207) * u)); if (M.Bonuslar.Length > 0) k.Ekle(b); for (int i = 0; i < M.Paketler.Length && i < 6; i++) k.Ekle(R(Paket(i, M.Paketler[i]), 32 + (2 - i % 3) * 354.5f, i < 3 ? 97 : 448, 332, i < 3 ? 336 : 358));
             }
             else k.Ekle(Bekle(hata, Cek));
             k.Ekle(Serit_(bas, UcKutu(3, Tazele))); if (sec >= 0 && sec < M.Paketler.Length) k.Ekle(Kart(sec, M.Paketler[sec])); return k;
@@ -30,8 +30,8 @@ namespace SonCephe.Web.Arayuz
         async void Tazele() { hata = ""; try { await M.Yenile(); if (Acik) Y.Uyari("Bakiyen güncellendi"); } catch (AgHata h) { if (Acik) Y.Uyari(Hata(h)); } if (Acik) Yenile(); }
         Dugum Bonus(int i, UcBonusu b)
         {
-            bool hak = !b.Alindi && M.ToplamAlinan >= b.Esik; int no = i; float w = 184 * u, h = 182 * u, r = 9 * u; string[] bilinen = { "e.okyanus", "y.set.deniz", "d.okyanus" }; bool resimli = i < 3 && b.Esya == bilinen[i];
-            var k = new Dugum().En(w).Boy(h).Kose(r).Zemin("#0b1322").Golge(hak ? "0 0 8px rgba(255,190,60,.85)" : "").Ad("bonus" + i).Ekle(resimli ? Rs("b" + i, Sigdir.Kapla).En(w).Boy(139 * u).Kose(r, r, 0, 0) : Dugum.Satir(EsyaResim.Hak(b.Esya, w * .86f, 110 * u)).Ortala().En(w).Boy(139 * u).Kose(r, r, 0, 0).Zemin("radial-gradient(60% 60% at 50% 46%,#4a3a78,#151430)"),
+            bool hak = !b.Alindi && M.ToplamAlinan >= b.Esik; int no = i; float w = 184 * u, h = 182 * u, r = 9 * u; 
+            var k = new Dugum().En(w).Boy(h).Kose(r).Zemin("#0b1322").Golge(hak ? "0 0 8px rgba(255,190,60,.85)" : "").Ad("bonus" + i).Ekle(Dugum.Satir(EsyaResim.Hak(b.Esya, w * .86f, 110 * u)).Ortala().En(w).Boy(139 * u).Kose(r, r, 0, 0).Zemin("radial-gradient(60% 60% at 50% 46%,#4a3a78,#151430)"),
                 Dugum.Yaz("ÜCRETSİZ", 24 * u, Tip.C6, "#fff").Italik().Lh(1).Tek().YOrta().Ic(0, 20 * u, 0, 11 * u).Boy(32 * u).Mutlak(0, float.NaN, float.NaN, 0).Zemin("linear-gradient(#2c9c3c,#157327)").Cokgen((a, c) => new[] { r * .6f, 0, a, 0, a - 11 * u, c, 0, c, 0, r * .6f }),
                 Dugum.Satir(b.Alindi ? Dugum.Sim("mz_tik", 28 * u, "#6fdc4c") : null, T(b.Alindi ? "Alındı" : hak ? "AL" : Kit.Sayi(M.ToplamAlinan) + "/" + b.Esik, 28, hak ? "#1f1505" : b.Alindi ? "#fff1d2" : "#c9cdd4", hak ? Tip.C7 : Tip.C6).Lh(1)).Ortala().Bosluk(10 * u).Boy(43 * u).Mutlak(float.NaN, 0, 0, 0).Kose(0, 0, r, r).Zemin(hak ? "linear-gradient(#ffd24a,#f0a21c)" : "#0b1322").KenarU(1, "rgba(201,160,92,.5)"), new Dugum().Dolu().Kose(r).Kenar(Math.Max(1, 2 * u), hak ? "#ffd77a" : "#c9a05c"));
             if (hak) k.Tikla(() => Is(async () => { string y = await M.BonusAl(no); if (!string.IsNullOrEmpty(y)) { string ad = EsyaKatalogu.AdBul(y); Y.Uyari((ad.Length > 0 ? ad : "Bonus") + " envanterine eklendi"); } }, s => Y.Uyari(s)));

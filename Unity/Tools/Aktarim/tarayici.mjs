@@ -31,6 +31,6 @@ export async function oyunAc({ ara = '', en = 960, boy = 540, gunluk = false, de
   // giriş ekranı (kapi.js) yerine oyun doğrudan açılır: hesap ve sunucu gerekmez, web dosyaları değişmez
   await p.route('**/kapi.js', r => r.fulfill({ contentType: 'text/javascript', body: `import './yatay.js'; document.querySelector('#kapi')?.remove(); document.body.classList.remove('kapida'); import('./game.js');` }));
   for (const [ad, f] of Object.entries(degistir)) await p.route('**/' + ad, r => r.fulfill({ contentType: 'text/javascript', body: f(fs.readFileSync(path.join(WEB, ad), 'utf8')) })); // modülün iç işlevlerini döküme açar; dosya diskte değişmez
-  await p.goto(`${kok}/${ara}#test`); await p.waitForFunction(() => window.__scL?.state === 'lobby', null, { timeout: 100000 });
+  await p.goto(`${kok}/${ara}#test`); await p.waitForFunction(() => window.__scL?.state === 'lobby', null, { timeout: +(process.env.SC_SURE || 100000) });
   return { p, hata, kok, kapat: async () => { await b.close(); s.close(); } };
 }

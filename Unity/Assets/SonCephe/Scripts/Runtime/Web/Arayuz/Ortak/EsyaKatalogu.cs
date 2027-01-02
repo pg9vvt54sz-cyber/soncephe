@@ -8,14 +8,14 @@ namespace SonCephe.Web.Arayuz
     public sealed class Esya
     {
         public char Tur; public string Bolum, Id, Ad, Harf, Renk, Hak; public int Sn, Rp; string oz;
-        /// <summary>D destansı ya da parlak desen, V vitrin deseni, S sade desen ya da sivil giysi, E kısa etek, A ayrı aksesuar, O kişisel karakter.</summary>
+        /// <summary>D destansı ya da parlak desen, V vitrin deseni, K kilitli (Mağaza'da da yok), S sade desen ya da sivil giysi, E kısa etek, A ayrı aksesuar, O kişisel karakter.</summary>
         public bool Var(char c) => oz.IndexOf(c) >= 0;
         public int Koltuk => oz.Length > 0 && char.IsDigit(oz[0]) ? oz[0] - '0' : 0;
         /// <summary>Listeye başta eklenen "Standart" öğesi.</summary>
         public Esya Duz() { oz = ""; return this; }
         internal static Esya Coz(string s) { var p = s.Split(';'); return new Esya { Tur = p[0][0], Bolum = p[1], Id = p[2], Ad = p[3], Harf = p[4], Sn = int.Parse(p[5]), Rp = int.Parse(p[6]), Renk = p[7], oz = p[8], Hak = p[9] }; }
         /// <summary>Mağaza sandığından çıkan türler (web/desen.js magazada, sunucu/sans.js TUM): iki kırmızı silah deseni, eldivenler, giysiler.</summary>
-        public bool Magazada => Sn > 0 && Rp == 0 && Hak.Length > 1 && Hak[1] == '.' && (Hak[0] == 'o' || Hak[0] == 'e' || Hak[0] == 'y');
+        public bool Magazada => false; // (159) Mağaza'da satılan eşya kalmadı
         /// <summary>Nasıl açıldığı (web/desen.js sartYazi).</summary>
         public string Sart => Rp > 0 ? Tur == 'y' ? "RP Sezon 01 ödülü" : $"RP Sezon 01 · {Rp}. seviye ödülü" : Sn > 0 ? EsyaKatalogu.Nadirlik[Math.Min(5, Sn)] + (Magazada ? " · Mağaza sandığından çıkar" : " · şu an mağazada yok") : "Herkese açık";
     }
@@ -63,12 +63,12 @@ namespace SonCephe.Web.Arayuz
             if (e.Tur == 'y') return e.Rp == 0 && (e.Sn == 0 || Ozel || Kisisel); return e.Sn == 0 || Ozel && e.Rp == 0;
         }
         /// <summary>Kişisel karakter seçiliyken bütün giysiler sahibine açıktır.</summary>
-        bool Kisisel { get { var k = EsyaKatalogu.Bul("c:" + P.Karakter); return k != null && k.Var('O') && Acik(k); } }
+        bool Kisisel { get { var k = EsyaKatalogu.Bul("c:" + P.Karakter); return k != null && k.Id != "Kumru" && k.Var('O') && Acik(k); } }
         public bool Giyer(Esya e) => !e.Var('E') || P.Karakter != "Can" && P.Karakter != "Ali";
 
         // ---------------------------------------------------------------- giysi
         public string Eq(string k) => P.Kusam.TryGetValue(k, out var v) && v is string s ? s : EsyaKatalogu.KusamVarsayilan(k);
-        public bool KopekVar => !P.Kusam.TryGetValue("kopek", out var v) || v is double d && d != 0 || v is int i && i != 0 || v is bool b && b;
+        public bool KopekVar => false; // (159) köpek oyundan kalktı
         public bool Takili(Esya e)
         {
             if (e.Tur == 's') return P.Silah == e.Id || P.Silah2 == e.Id || e.Bolum == "tabanca" || e.Bolum == "bicak" || e.Bolum == "bomba"; if (e.Bolum == "set") { foreach (var b in Bolgeler) if (Eq(b) != e.Id) return false; return true; }

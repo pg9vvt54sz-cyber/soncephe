@@ -48,14 +48,17 @@ namespace SonCephe.Web.Performans
             new[] { 0.82799, 0.10315, 0.08880, 0.28708, 0.98654, 0.23846, 0.04646, 0.04274, 0.75284, -0.07575, -0.07385, -0.07044, 0.95 },
         };
 
-        /// <summary>sRGB ekran rengine stil. akici: maç görüntüsü (Akıcı, Dengeli, HD): doygun renkler doğal hâline iner, gölge derinleşir, orta tonlar aydınlanır.</summary>
-        public static void StilUygula(ref double r, ref double g, ref double b, Stil stil, bool akici)
+        // maç görüntüsü: düzey yükseldikçe renk canlanır, gölge ile ışık daha çok ayrılır; ortalama parlaklık aynı kalır. renk, doygun renkten inen pay, orta tonu aydınlatma, karşıtlık (gece.js stilHesap P)
+        static readonly double[][] P = { null, new[] { .04, .22, .20, .30 }, new[] { .10, .20, .20, .38 }, new[] { .17, .18, .20, .46 }, new[] { .12, .16, .42, .42 }, new[] { .19, .15, .44, .52 } };
+
+        /// <summary>sRGB ekran rengine stil. mac: 0 yalnız stil, 1 Akıcı, 2 Dengeli, 3 HD, 4 HDR, 5 Ultra HD maç görüntüsü.</summary>
+        public static void StilUygula(ref double r, ref double g, ref double b, Stil stil, int mac)
         {
-            if (akici)
+            if (mac > 0)
             {
-                double gri = 0.2126 * r + 0.7152 * g + 0.0722 * b, fark = Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b)), c = 0.04 - 0.22 * Yumusak(0.10, 0.45, fark);
+                var p = P[mac]; double gri = 0.2126 * r + 0.7152 * g + 0.0722 * b, fark = Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b)), c = p[0] - p[1] * Yumusak(0.10, 0.45, fark);
                 r = Kes(r + (r - gri) * c, 0, 1); g = Kes(g + (g - gri) * c, 0, 1); b = Kes(b + (b - gri) * c, 0, 1);
-                r += r * (1 - r) * (0.20 + 0.30 * (2 * r - 1)); g += g * (1 - g) * (0.20 + 0.30 * (2 * g - 1)); b += b * (1 - b) * (0.20 + 0.30 * (2 * b - 1));
+                r += r * (1 - r) * (p[2] + p[3] * (2 * r - 1)); g += g * (1 - g) * (p[2] + p[3] * (2 * g - 1)); b += b * (1 - b) * (p[2] + p[3] * (2 * b - 1));
             }
             var m = M[(int)stil]; if (m == null) return;
             double x = m[0] * r + m[3] * g + m[6] * b + m[9], y = m[1] * r + m[4] * g + m[7] * b + m[10], z = m[2] * r + m[5] * g + m[8] * b + m[11];
@@ -81,23 +84,23 @@ namespace SonCephe.Web.Performans
         }
 
         /// <summary>Tablonun bir gözü: Neutral'dan çıkmış sRGB renk → web oyununun ekrandaki sRGB rengi.</summary>
-        public static void Goz(ref double r, ref double g, ref double b, Stil stil, bool akici, bool hdr, double gece)
+        public static void Goz(ref double r, ref double g, ref double b, Stil stil, int mac, bool hdr, double gece)
         {
             r = NotrTers(SrgbCoz(r)); g = NotrTers(SrgbCoz(g)); b = NotrTers(SrgbCoz(b));
             TonEsle(ref r, ref g, ref b, hdr, gece);
             r = SrgbYap(r); g = SrgbYap(g); b = SrgbYap(b);
-            StilUygula(ref r, ref g, ref b, stil, akici);
+            StilUygula(ref r, ref g, ref b, stil, mac);
         }
 
         /// <summary>Şerit tabloyu (Boy²×Boy, satır başına mavi dilimler) yarım duyarlıkta doldurur: RGBA. d uzunluğu Boy³×4.</summary>
-        public static void Tablo(ushort[] d, Stil stil, bool akici, bool hdr, double gece, int satirBas, int satirSon)
+        public static void Tablo(ushort[] d, Stil stil, int mac, bool hdr, double gece, int satirBas, int satirSon)
         {
             for (int j = satirBas; j < satirSon; j++)
                 for (int k = 0; k < Boy; k++)
                     for (int i = 0; i < Boy; i++)
                     {
                         double r = i / (Boy - 1.0), g = j / (Boy - 1.0), b = k / (Boy - 1.0);
-                        Goz(ref r, ref g, ref b, stil, akici, hdr, gece);
+                        Goz(ref r, ref g, ref b, stil, mac, hdr, gece);
                         int o = (j * Boy * Boy + k * Boy + i) * 4;
                         d[o] = Yarim(r); d[o + 1] = Yarim(g); d[o + 2] = Yarim(b); d[o + 3] = 0x3C00;
                     }

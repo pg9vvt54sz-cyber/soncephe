@@ -37,13 +37,16 @@ export const KAMR = { orman: ['Orman', 0x565b3f, [0x2a2f20, 0x6f5d42], 1], col: 
 for (const [kat, tur, ad, o] of [['ust', 'k', 'kamuflaj tişört'], ['pantolon', 'k', 'kamuflaj şort'], ['pantolon', 'g', 'kamuflaj etek', { etek: 1 }]]) for (const [r, [a, renk, kam, sn]] of Object.entries(KAMR)) ekle(kat, tur + '_' + r, a + ' ' + ad, sn, { sivil: 1, tur, renk, kam, ...o });
 siv('ayakkabi', 'a', ['beyaz', 'siyah', 'kirmizi', 'mavi'], 'spor ayakkabı');
 export const giyerMi = (e, kar) => !e.etek || SKAR[kar]?.tur !== 'e'; // bütün giysiler bütün karakterlerde (sürüm 61); kısa etek yalnız kadın karakterlerde
+// (159, kullanıcının isteği) RP'den kazanılanlar dışındaki bütün kıyafetler, paraşütler ve köpek oyundan kalktı: listede yokturlar, herkes standart kıyafetle oynar (sunucu/kademe.js › yok)
+const DUZ = new Set(['set.std', 'ust.std', 'pantolon.std', 'ayakkabi.std', 'eldiven.std', 'kask.std', 'canta.kucuk_col', 'parasut.haki', 'aksesuar.ilkyardim']);
+for (let i = KATALOG.length - 1; i >= 0; i--) { const e = KATALOG[i]; if (!e.rp && !DUZ.has(e.kat + '.' + e.id)) KATALOG.splice(i, 1); }
 export function silahKatalogu(SILAH) { const K = { taarruz: 'tufek', keskin: 'keskin', tabanca: 'tabanca', bicak: 'bicak', bomba: 'bomba' };
   for (const [id, S] of Object.entries(SILAH)) if (id !== 'Fuzeatar' /* yalnız yardım sandığından çıkar */ && !KATALOG.some(e => e.silah === id)) ekle(K[S.tur] || 'diger', id, S.ad, 0, { silah: id }); }
-export const EQ0 = { ust: 'std', pantolon: 'std', ayakkabi: 'std', eldiven: 'std', kask: 'std', maske: '', gozluk: '', canta: 'kucuk_col', parasut: 'haki', aksesuar: 'ilkyardim', kopek: 1, kostum: '', tac: '', kanat: '' };
-let hakP = null, hakOz = () => false; export const hakKur = (p, ozel) => { hakP = p; hakOz = ozel; }; // p.hk: sandıktan çıkan ya da yöneticinin gönderdiği eşyalar (yonetim.js)
+export const EQ0 = { ust: 'std', pantolon: 'std', ayakkabi: 'std', eldiven: 'std', kask: 'std', maske: '', gozluk: '', canta: 'kucuk_col', parasut: 'haki', aksesuar: 'ilkyardim', kopek: 0, kostum: '', tac: '', kanat: '' };
+let hakP = null, hakOz = () => false; export const hakKur = (p, ozel) => { hakP = p; if (p?.eq) p.eq.kopek = 0; hakOz = ozel; }; // p.hk: sandıktan çıkan ya da yöneticinin gönderdiği eşyalar (yonetim.js)
 export const sahipMi = e => e.rp ? !!hakP?.hk?.includes(`y.${e.kat}.${e.id}`) || !window.SC_VPS : !e.sn || !!hakP?.hk?.includes(`y.${e.kat}.${e.id}`) || hakOz() || kisiselMi() || !window.SC_VPS;
-// kişisel karakter (Ali, Esma, Ahu, Aysun, Kumru) seçiliyken bütün giysiler sahibine açıktır; sunucu da aynı kuralı uygular (kademe.js)
-export const kisiselMi = () => !!hakP && !!KARLAR[hakP.char]?.ozel && secilebilir(hakP.char);
+// kişisel karakter (Ali, Esma, Ahu, Aysun) seçiliyken bütün giysiler sahibine açıktır; sunucu da aynı kuralı uygular (kademe.js)
+export const kisiselMi = () => !!hakP && hakP.char !== 'Kumru' && !!KARLAR[hakP.char]?.ozel && secilebilir(hakP.char);
 // ortak karaktere geçilince sahip olunmayan parça standarda döner
 export function eqDuzelt(eq) { for (const k of SIRA) { const e = KATALOG.find(x => x.kat === k && x.id === eq[k]); if (e && !sahipMi(e)) eq[k] = EQ0[k]; } return eq; }
 // ağ üzerinden kısa gösterim ("std,std,…") ve geri çözme (bilinmeyen değer standart sayılır)

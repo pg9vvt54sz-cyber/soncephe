@@ -95,7 +95,7 @@ namespace SonCephe.Web.Arayuz
         }
 
         // ---------------------------------------------------------------- sol alt: RP, etkinlik, mağaza, rütbe kartı
-        const int Slaytlar = 4;
+        const int Slaytlar = 3;
         Dugum RpKarti(float k)
         {
             float en = LobiOlcu.RpEn * k, boy = 112 * k; var rp = A.Rp; bool bekler = rp.Bekleyen > 0 || GorevBekler(); string ad, alt, zemin = null, yer, kenar = "#cfd9e8"; Dugum gor, rz = null; Action ac; int kad = A.Profil.Kademe;
@@ -103,7 +103,6 @@ namespace SonCephe.Web.Arayuz
             {
                 case 0: ad = "Buz Diyarı"; alt = "RP " + rp.Seviye; yer = "rp"; ac = () => O.Sayfa("rp"); gor = Dugum.Res("Arayuz/Lobi/lobi_kralice", Sigdir.Icer).En(204 * k).Boy(186 * k).Mutlak(float.NaN, float.NaN, 1.2f, 2 * k); rz = Dugum.Sim("lb_rp", 54 * k, "#e8eef6"); break;
                 case 1: ad = "Etkinlikler"; alt = "KIZIL GT"; yer = "etkinlik"; ac = () => O.Sayfa("etkinlik"); gor = Dugum.Res("Arayuz/Esya/arac_SporAraba", Sigdir.Icer).En(252 * k).Boy(126 * k).Mutlak(float.NaN, float.NaN, 8 * k, 4 * k); zemin = "linear-gradient(105deg,#3a1208,#a8321a 48%,#2a1512)"; kenar = "#ffc7a8"; break;
-                case 2: ad = "Mağaza"; alt = "MASKARA · BUZ DİYARI"; yer = "magaza"; ac = () => O.SansAc(""); gor = Dugum.Res("Arayuz/Esya/kostum_gecekralicesi", Sigdir.Icer).En(190 * k).Boy(190 * k).Mutlak(float.NaN, float.NaN, -60 * k, 20 * k).ResimYer(.5f, 0); gor = new Dugum().En(230 * k).Boy(176 * k).Kirp().Mutlak(float.NaN, float.NaN, 1.2f, 2 * k).Ekle(Dugum.Res("Arayuz/Esya/kostum_gecekralicesi", Sigdir.Icer).En(360 * k).Boy(360 * k).Mutlak(4 * k, float.NaN, float.NaN, -72 * k)); zemin = "linear-gradient(105deg,#1d1030,#5a2f96 50%,#1a1230)"; kenar = "#d8c7ff"; break;
                 default: ad = Kademe.Ad(kad); alt = "Rütbe · Sezon " + A.Rutbe.SezonNo; yer = "rutbe"; ac = () => O.Sayfa("rutbe"); gor = Oge.Rozet(kad, 150 * k).Mutlak(float.NaN, float.NaN, 12 * k, 26 * k); zemin = "linear-gradient(105deg,#15191f,#5c4317 50%,#1a1712)"; kenar = "#ffe0a0"; break;
             }
             var nokta = Dugum.Satir().Bosluk(7 * k).Mutlak(float.NaN, 28 * k, 11 * k); for (int i = 0; i < Slaytlar; i++) nokta.Ekle(new Dugum().En(21 * k).Boy(Math.Max(2, 5 * k)).Zemin(i == slayt ? Turuncu : "rgba(225,232,240,.5)"));

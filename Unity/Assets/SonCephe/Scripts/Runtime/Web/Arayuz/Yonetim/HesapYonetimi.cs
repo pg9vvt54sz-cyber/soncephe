@@ -11,8 +11,8 @@ namespace SonCephe.Web.Arayuz
     /// </summary>
     public sealed class HesapYonetimi
     {
-        static readonly (int gun, string ad)[] Gun = { (1, "1 GÜN"), (7, "7 GÜN"), (365, "1 YIL") }; static readonly (char k, string ad)[] Kat = { ('d', "Silah desenleri"), ('k', "Sandıklar"), ('b', "Bıçaklar"), ('e', "Eldivenler"), ('c', "Çerçeveler"), ('a', "Araçlar"), ('y', "Giysiler"), ('o', "Özel hesap") };
-        readonly OyunEkrani e; readonly Oturum O; readonly bool yalnizBan; readonly Action bitti; readonly string gid; HesapDurumu D; string hata = "", neden = ""; int gun; char kat = 'd'; readonly HashSet<string> sec = new HashSet<string>(); static List<(string k, char h, string ad)> esya;
+        static readonly (int gun, string ad)[] Gun = { (1, "1 GÜN"), (7, "7 GÜN"), (365, "1 YIL") }; static readonly (char k, string ad)[] Kat = { ('b', "Bıçaklar"), ('c', "Çerçeveler"), ('a', "Araçlar"), ('o', "Özel hesap") };
+        readonly OyunEkrani e; readonly Oturum O; readonly bool yalnizBan; readonly Action bitti; readonly string gid; HesapDurumu D; string hata = "", neden = ""; int gun; char kat = 'b'; readonly HashSet<string> sec = new HashSet<string>(); static List<(string k, char h, string ad)> esya;
         AgIstemci A => O.Istemci; ArayuzYonetici Y => e.Y;
         /// <param name="bitti">Ban ya da yetki değişti.</param>
         public HesapYonetimi(OyunEkrani e, string gid, bool yalnizBan = false, string neden = "", Action bitti = null) { this.e = e; this.gid = gid; this.yalnizBan = yalnizBan; this.neden = neden; this.bitti = bitti; O = (Oturum)e.Y.Baglam; Cek(); }
