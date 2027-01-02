@@ -43,7 +43,7 @@ Shader "SonCephe/HaritaSiper"
         }
         else if (ms < 1.75) dk = ZGRAD(_Met, sampler_Kit, u, ux, uy).rgb;
         else if (ms < 2.3) { dk = half3(1, .74, .40); isik = dk * 2.6; }
-        else { half r = saturate((ms - 2.553) / .447); dk = HZemin(w, float3(0, 1, 0), _En, ms < 2.48 ? .45 : 0, wx, wy, zH, m); su = smoothstep(.06, .30, r * 1.15 - zH * .55); dk *= lerp(1, .58, smoothstep(0, .5, r)) * lerp(1, .40, su); }
+        else { float3 yx = cross(wx, wy); gDz = smoothstep(.90, .985, abs(yx.y) / max(length(yx), 1e-9)); half r = saturate((ms - 2.553) / .447) * gDz; dk = HZemin(w, float3(0, 1, 0), _En, ms < 2.48 ? .45 : 0, wx, wy, zH, m); su = smoothstep(.06, .30, r * 1.15 - zH * .55); dk *= lerp(1, .58, smoothstep(0, .5, r)) * lerp(1, .40, su) * lerp(1.7, 1, gDz); }
         half3 v = i.renk.rgb;
         #ifdef _IC
             y.ham = 1; y.renk = dk * (v * 2 + _HaritaGun * i.ek.w) + isik + (v + _HaritaGun * i.ek.w * .5) * su * pow(1 - saturate(GetWorldSpaceNormalizeViewDir(i.ws).y), 2.5) * .20;

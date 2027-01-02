@@ -19,6 +19,16 @@ struct Camur { half isl, su, pay; float2 eg; }; // ıslaklık · birikinti · ç
 float hk15(float2 p) { float3 q = frac(p.xyx * .1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
 float gk15(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(hk15(i), hk15(i + float2(1, 0)), f.x), lerp(hk15(i + float2(0, 1)), hk15(i + 1), f.x), f.y); }
 // en: harita boyu (m); kz: siper kenarının kazılmış payı; dx, dy: w'nin ekran türevleri (dal içinden de çağrılır)
+#ifdef HZEMIN_YAKIN
+static half gDz = 1; // siper parçası: 1 gerçekten düz yüzey (siperciz52.js gDz). Birikinti ve ıslaklık yalnız orada durur, köşe normali hep yukarı bakar
+#else
+#define gDz 1
+#endif
+#ifdef _IC
+#define HOT 0 // yer altında çimen olmaz
+#else
+#define HOT 1
+#endif
 half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out half zH, out Camur cm_)
 {
     cm_ = (Camur)0;
@@ -49,7 +59,7 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
         UNITY_BRANCH if (ds < 30) c *= 1 + clamp((ZGRAD(_B3, sampler_B3, ut * 1.45 + .37, utx * 1.45, uty * 1.45).r * 2.5 - 1) * .32, -.4, .5) * (1 - smoothstep(7, 30, ds)); // yakın toprakta ince taş ve kum ayrıntısı
     #endif
     { // Çanakkale 1915 (zemin52.js YES15): çimen, kumsal, ıslak kıyı ve çamur
-        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * smoothstep(.45, .61, gk15(g * .043 + 3) * .55 + gk15(g * .17 + 9) * .45), l0 = dot(c, half3(.3, .5, .2));
+        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od) * HOT * smoothstep(.45, .61, gk15(g * .043 + 3) * .55 + gk15(g * .17 + 9) * .45), l0 = dot(c, half3(.3, .5, .2));
         c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); float yb = smoothstep(.40, .60, gk15(g * .11 + 21) * .58 + gk15(g * .57 + 4) * .42); c = lerp(c, lerp(half3(.300, .258, .200), half3(.092, .146, .052), yb * .85) * (.30 + l0 * 2.1), kr * .88);
         UNITY_BRANCH if (ot > .01)
         {
@@ -64,7 +74,7 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
         float ca = saturate(max(cm, 1 - ot * 1.2)) * (1 - km) * (1 - min(1, kr * 1.05));
         UNITY_BRANCH if (ca > .01)
         {
-            float yc = 1 - smoothstep(26, 70, ds), pn = gk15(g * .17) * .62 + gk15(g * .61 + 7) * .38, du = smoothstep(.90, .985, vn.y);
+            float yc = 1 - smoothstep(26, 70, ds), pn = gk15(g * .17) * .62 + gk15(g * .61 + 7) * .38, du = smoothstep(.90, .985, vn.y) * gDz;
             half3 N2 = ZGRAD(_CamurN, sampler_B3, uo * .091, uox * .12133, uoy * .12133).rgb, C2 = ZGRAD(_CamurD, sampler_B3, uo * .091, uox * .12133, uoy * .12133).rgb; // uox, utx: türev × .75
             #ifdef _UZAK
                 half3 N1 = half3(.5, .5, .5), C1 = C2; // 100 m'den ötede ince kat seçilmez (yc = 0)
@@ -72,7 +82,7 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
                 half3 N1 = ZGRAD(_CamurN, sampler_B3, ut * .385, utx * .51333, uty * .51333).rgb, C1 = ZGRAD(_CamurD, sampler_B3, ut * .385, utx * .51333, uty * .51333).rgb;
             #endif
             float hh = lerp(.5, N1.b, yc * .9 + .1) * .62 + N2.b * .38, nem = smoothstep(.30, .62, pn); half3 cc = lerp(C2, C1, yc * .62 + .2); cc = lerp(dot(cc, half3(.3, .5, .2)).xxx, cc, .50); cc *= half3(.98, 1.04, .93); cc = cc * (.55 + dot(C2, half3(1.6, 1.6, 1.6)) * 1.15) * lerp(half3(1.12, 1.02, .92), half3(.60, .55, .53), nem) * (.62 + hh * .76); c = lerp(c, cc * .92, ca * smoothstep(.0, .30, ca + (hh - .4) * .5));
-            float sv = lerp(.19, .47, smoothstep(.38, .70, pn)), gPu = smoothstep(.0, .035, sv - hh) * du * smoothstep(.35, .7, ca); cm_.su = gPu; cm_.isl = ca * (.22 + .78 * nem) * (1 - .75 * smoothstep(.62, .80, hh));
+            float sv = lerp(.19, .47, smoothstep(.38, .70, pn)), gPu = smoothstep(.0, .035, sv - hh) * du * smoothstep(.35, .7, ca); cm_.su = gPu; cm_.isl = ca * gDz * (.22 + .78 * nem) * (1 - .75 * smoothstep(.62, .80, hh));
             float2 m1 = N1.rg * 2 - 1, m2 = N2.rg * 2 - 1; cm_.eg = float2(.829 * m1.x + .559 * m1.y, -.559 * m1.x + .829 * m1.y) * (.55 * yc) + float2(.454 * m2.x - .891 * m2.y, .891 * m2.x + .454 * m2.y) * .34; cm_.eg *= ca * (1 - gPu) * (1 - .75 * smoothstep(40, 190, ds)); cm_.pay = ca; c *= lerp(1, .34, gPu); zH = lerp(zH, .5, ca);
         }
     }

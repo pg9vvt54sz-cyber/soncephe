@@ -31,8 +31,12 @@ namespace SonCephe.Web.Harita
         {
             double x = -p.x, z = p.z, y = _a.Yer(x, z); if (Math.Abs(p.y - y) > .3 || _bina.Length > 3 && x > _bina[0] - .3 && x < _bina[1] + .3 && z > _bina[2] - .3 && z < _bina[3] + .3 || _a.Siper != null && _a.Siper.Kopru(x, z) > -90) return; float t = HaritaIsik.Saat; int k = -1; double ku = 2.6;
             for (int i = 0; i < _adim.Count; i++) if (t - _adim[i].T < 1.4f) { double dx = _adim[i].X - x, dz = _adim[i].Z - z, u = Math.Sqrt(dx * dx + dz * dz); if (u < ku) { ku = u; k = i; } } if (k < 0) { _adim.Add(new Adim { X = x, Z = z, T = t, Y = 1 }); if (_adim.Count > 60) _adim.RemoveAt(0); return; } if (ku < .22) return;
-            var q = _adim[k]; q.A = Math.Atan2(x - q.X, z - q.Z); q.X = x; q.Z = z; q.T = t; q.Y = -q.Y; _adim[k] = q; double s = Math.Sin(q.A), c = Math.Cos(q.A), d = q.Y * (tur > 2 ? .07 : .1), ix = x + c * d, iz = z - s * d, h = _a.Yer(ix, iz); const double e = .12; double gx = (_a.Yer(ix + e, iz) - _a.Yer(ix - e, iz)) / (2 * e), gz = (_a.Yer(ix, iz + e) - _a.Yer(ix, iz - e)) / (2 * e); if (Math.Abs(h - y) > .2 || gx * gx + gz * gz > 1.44) return;
-            int n = _iz++ % IzN; float a = (float)(q.A + q.Y * .1 + Math.PI); _izX[n] = Matrix4x4.TRS(new Vector3((float)-ix, (float)h, (float)iz), Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), Vector3.one); _izQ[n] = new Vector4((float)-gx, (float)gz, t, q.Y * (tur > 2 ? 1f : .88f)); _izYeni = true;
+            var q = _adim[k]; q.A = Math.Atan2(x - q.X, z - q.Z); q.Y = -q.Y; if (ku > 1.5) { IzYaz((x + q.X) / 2, (z + q.Z) / 2, q, tur, t); q.Y = -q.Y; } /* koşuda uzun adım: arada öbür ayak */ q.X = x; q.Z = z; q.T = t; _adim[k] = q; IzYaz(x, z, q, tur, t);
+        }
+        void IzYaz(double x, double z, in Adim q, int tur, float t)
+        {
+            double s = Math.Sin(q.A), c = Math.Cos(q.A), d = q.Y * (tur > 2 ? .07 : .1), ix = x + c * d, iz = z - s * d, h = _a.Yer(ix, iz); const double e = .12; double gx = (_a.Yer(ix + e, iz) - _a.Yer(ix - e, iz)) / (2 * e), gz = (_a.Yer(ix, iz + e) - _a.Yer(ix, iz - e)) / (2 * e); if (Math.Abs(h - _a.Yer(x, z)) > .2 || gx * gx + gz * gz > 1.44) return;
+            int n = _iz++ % IzN; float a = (float)(q.A + q.Y * .1 + Math.PI); _izX[n] = Matrix4x4.TRS(new Vector3((float)-ix, (float)h, (float)iz), Quaternion.Euler(0, -a * Mathf.Rad2Deg, 0), Vector3.one); _izQ[n] = new Vector4((float)-gx, (float)gz, t, q.Y); _izYeni = true;
         }
 
         /// <summary>Web koordinatı.</summary>
