@@ -100,4 +100,5 @@ export function planla() {
   const INIS = []; const inOk = (x, z) => al(x, z) > 2.2 && egim(x, z, 5) < .24 && sipD(x, z) > 4 && bos(x, z, 2.5) && kiyiD(x, z) > 12 && dereD(x, z) > 20 && !KRATER.some(k => hyp(k[0] - x, k[1] - z) < k[2] * 1.3 + 2) && !TEL.some(t => t.some((v, i) => i % 2 === 0 && hyp(v - x, t[i + 1] - z) < 5)) && Math.abs(x) < 1840 && Math.abs(z) < 1840;
   for (const [ad, x, z, r] of YER) for (let i = 0, n = 0; i < 400 && n < 3; i++) { const a = R() * 6.283, d = r * (.35 + R() * .85), X = x + cos(a) * d, Z = z + sin(a) * d; if (!inOk(X, Z) || uz2(INIS, X, Z, 75)) continue; INIS.push([Math.round(X), Math.round(Z), y2(Math.atan2(X - x, Z - z))]); n++; }
   for (let i = 0; i < 6000 && INIS.length < 78; i++) { const X = rr(-1800, 1800), Z = rr(-1800, 1800); if (inOk(X, Z) && !uz2(INIS, X, Z, 230)) INIS.push([Math.round(X), Math.round(Z), y2(R() * 6.283)]); }
+  for (const [x, z, , w] of HAVAN) bos0.push([x + Math.sin(w) * 6, z + Math.cos(w) * 6, 5]); // havanın atış yönüne ağaç dikilmez
   return { A, al, egim, kiyiD, yolD, dereD, SIP, TUN, sipD, SEG, R, rr, KX, KZ, bos, PROP, KRATER, KSU, TEL, SKOP, MERD, GAN, TGAN, TSIP, INIS, HAVAN }; }

@@ -23,6 +23,7 @@ def kopru(k, L=58, W=6.4):
     k.moloz((8.9, -15.0, W / 2 + 2.6), 3.2, 46, bo=(.3, 1.05), yuk=1.6); [k.tas((x, .12, z), (.7, .45, .5), 'blok') for x, z in ((6.3, 2.3), (11.6, 2.35), (12.1, 1.9))]; [k.tas((x, -14.2, z), (1.7, 1.2, 1.3), 'blok') for x, z in ((6.5, 4.6), (10.8, 5), (8.2, 7))]
     kat(k, -L / 2, L / 2, -W / 2 + .4, 1.4, 0); kat(k, -L / 2, 6.9, 1.4, W / 2 - .4, 0); kat(k, 11.1, L / 2, 1.4, W / 2 - .4, 0)
     for a, b, c, d_ in izgaraB(G, 1.0 if 0 else .8): kutuB(k, a, b, c, min(d_, -.1), -W / 2, W / 2)
+    for s in (-1, 1): kutuB(k, s * 20.1, s * 21, -7, -1.7, -W / 2, W / 2) # kemerle yamacın arasındaki kama: içine girip sıkışılmasın
     for s in (-1, 1): [kutuB(k, a, b, -.2, .78, s * (W / 2 - .2) - .22, s * (W / 2 - .2) + .22) for a, b in (((-L / 2, L / 2),) if s < 0 else ((-L / 2, 5.6), (12.2, L / 2)))]
 def karakol(k):
     """köprü başı karakolu: 4,6 m kare, kırma kiremit çatı, üstünde bayrak"""

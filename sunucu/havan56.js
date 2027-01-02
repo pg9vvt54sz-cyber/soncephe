@@ -17,7 +17,7 @@ function gecici(H) { const SP = H.SP, L = []; if (!SP) return L; for (const s of
 
 class Havan extends Kurulu {
   constructor(M, L) { super(M, { kod: 'hvn', tur: 'havan', r: AY.r, hasar: AY.hasar, us: 1.2, ses: 260, araca: (a, k) => AY.arac * k, botEn: 3, botUzak: 320, botGel: 85, botAt: [2, 3], botAra: [35, 70] });
-    this.L = L.slice(0, AY.sayi).map((h, i) => { const m = { i, x: +h[0], z: +h[1], y: +h[2], yaw: +h[3] || 0, n: AY.n, b: null, a: 0, d: 160, t: -1e9, bt: 0, sus: 0, yay: 0, dol: 1 /* 0 boş, 1 dolu, 2 dolduruluyor */, dT: 0 }; const [s, sx, sy, sz] = yan(M.H, m); return Object.assign(m, { s, sx, sy, sz }); }); }
+    this.L = L.slice(0, 32).map((h, i) => { const m = { i, x: +h[0], z: +h[1], y: +h[2], yaw: +h[3] || 0, n: AY.n, b: null, a: 0, d: 160, t: -1e9, bt: 0, sus: 0, yay: 0, dol: 1 /* 0 boş, 1 dolu, 2 dolduruluyor */, dT: 0 }; const [s, sx, sy, sz] = yan(M.H, m); return Object.assign(m, { s, sx, sy, sz }); }); }
   bilgi() { return this.L.map(m => [y2(m.x), y2(m.y), y2(m.z), y3(m.yaw), m.s, m.n, m.b ? m.b.i : -1, y2(m.a), Math.round(m.d), m.dol]); }
   durum(m, kime) { const o = { k: 'hvn', i: m.i, b: m.b ? m.b.i : -1, n: m.n, a: y2(m.a), d: Math.round(m.d), q: m.dol }; kime ? this.M.yolla(kime, o) : this.M.herkes(o); }
   bin(u, i, now) { const m = Number.isInteger(i) ? this.L[i] : null; if (!m) return false; if (u.hvn === m) return true; if (u.hvn || u.obs || !this.uygun(u) || m.b || m.n <= 0 || Math.hypot(u.x - m.x, u.z - m.z) > AY.yakin || Math.abs(u.y - m.y) > 1.6) { if (!u.bot) this.durum(m, u); return false; }

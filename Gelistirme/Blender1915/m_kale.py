@@ -87,7 +87,7 @@ def surMerdiven(k, L=10.8, w=2.6):
     n = 30 if k.d == 0 else 12 if k.d == 1 else 6
     for i in range(n): x0 = -L / 2 + L * i / n; h = SH * (i + 1) / n; k.kutu((x0 + L / n / 2, h / 2 - .1, 0), (L / n + .005, h + .2, w - .5), 'blok', k.tonla(.07), None, .02, 2)
     P = Polygon([(-L / 2, -.5), (L / 2, -.5), (L / 2, SH - .1), (-L / 2, 0)]); PB = Polygon([(-L / 2, -.5), (L / 2, -.5)] + [q for i in range(n - 1, -1, -1) for q in ((-L / 2 + L * (i + 1) / n, SH * (i + 1) / n), (-L / 2 + L * i / n, SH * (i + 1) / n))]); [k.levha(PB, (0, 0, q), (1, 0, 0), (0, 1, 0), .3, 'blok', 'blok', 'blok', 1, 1.5) for q in (-w / 2 + .15, w / 2 - .15)]; kat(k, -L / 2, L / 2, -w / 2, w / 2, 'x', 0, SH)
-    for i in range(12): a, b = -L / 2 + L * i / 12, -L / 2 + L * (i + 1) / 12; (kutuB(k, a, b, 0, SH * i / 12 - .35, -w / 2 + .1, w / 2 - .05) if i else None)
+    for i in range(12): a, b = -L / 2 + L * i / 12, -L / 2 + L * (i + 1) / 12; (kutuB(k, a, b, 0, SH * i / 12 - .05, -w / 2 + .1, w / 2 - .05) if i else None)
     kat(k, L / 2 - .01, L / 2 + 1.4, -w / 2, w / 2, SH); k.kutu((L / 2 + .7, SH / 2 - .1, 0), (1.4, SH + .2, w - .1), 'blok', 1, None, .03, 1); kutuB(k, L / 2, L / 2 + 1.4, 0, SH, -w / 2, w / 2)
 def kemerliGecit(k, L=12):
     """avlu kenarında iç içe kemerli uzun geçit: x boyunca yürünür, 4,4 m geniş"""
