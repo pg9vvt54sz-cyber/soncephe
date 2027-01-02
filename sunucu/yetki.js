@@ -9,6 +9,8 @@
 //   Ad ya da ID yerine kar:Kumru yazılırsa o kişisel karakterin sahibi olan hesap bulunur (karakter-sahipleri.json)
 //   node yetki.js yonetici ver Ali   oyun içinden ban ve eşya gönderme yetkisi (geri: yonetici al Ali)
 //   node yetki.js yetkili ver Esma   yalnız bakabilir: bildirimleri ve ban listesini görür, maç izler; ban atamaz (geri: yetkili al Esma)
+//   node yetki.js esyasifirla Aysun Ahu Ertuğrul Esma Ali   bu hesaplar dışında HERKESİN eşyasını siler (sunucu yeniden başlayınca, bir kez). Biri bulunamazsa hiçbir şey yapmaz
+//   node yetki.js esyageri         son sıfırlamayı geri alır (sunucu yeniden başlayınca)
 // Kurulum betiği için (her kurulumda çalışabilir, bir kez etki eder; hesap yoksa sessizce geçer):
 //   node yetki.js gorsil           sürüm 55'te oyundan kalkan görme özelliğinin eski izin kaydını siler
 //   node yetki.js yoneticiilk Ali  yönetici yetkisi hiç yazılmadıysa verir
@@ -40,5 +42,9 @@ if (is === 'ozel') { const [ne, k] = [kim, ek[0]]; if (!['ver', 'al'].includes(n
 if (is === 'rp') { const R = require('./rp.js'), yazT = t => new Date(t).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }); let st = null; try { st = fs.statSync(VERI); } catch {}
   if (kim === 'baslat') { const r = R.baslat(VERI, { hemen: ek[0] === 'hemen' }); if (r.hata) { console.log(r.hata); process.exit(1); } if (st && process.getuid?.() === 0) fs.chownSync(path.join(VERI, 'rp_sezon.json'), st.uid, st.gid); console.log(`RP ${r.s.no}. sezon: ${yazT(r.s.bas)} – ${yazT(r.s.bit)}. Sunucu 5 saniye içinde görür`); process.exit(0); }
   if (kim === 'durum') { const s = R.oku(VERI); console.log(s ? `RP ${s.no}. sezon: ${yazT(s.bas)} – ${yazT(s.bit)} (${Date.now() < s.bas ? 'bekliyor' : Date.now() < s.bit ? 'açık' : 'bitti'})` : 'RP sezonu başlatılmadı'); process.exit(0); } console.log('Kullanım: node yetki.js rp baslat [hemen]  ·  node yetki.js rp durum'); process.exit(1); }
+if (is === 'esyasifirla') { const E = require('./esyasifir.js'), adlar = [kim, ...ek].filter(Boolean); if (!adlar.length) { console.log('Kullanım: node yetki.js esyasifirla <eşyası korunacak ad ya da ID…>'); process.exit(1); } const R = E.bul(VERI, adlar); if (R.hata.length) { console.log(R.hata.join('\n') + '\nHİÇBİR ŞEY DEĞİŞMEDİ. Doğru adı ya da ID numarasını yazıp yeniden çalıştır.'); process.exit(1); }
+  if (v.esyaSifir?.t && !fs.existsSync(path.join(VERI, `esya_yedek_${v.esyaSifir.t}.json`))) console.log('Bekleyen eski istek yenisiyle değiştirildi'); const kal = R.KAL.map(a => a.gid), cik = (v.ozel || []).filter(g => !kal.includes(g)); v.esyaSifir = { t: Date.now(), kal }; if (Array.isArray(v.ozel)) v.ozel = v.ozel.filter(g => kal.includes(g)); yaz(v);
+  console.log(`Eşyası KORUNACAK ${kal.length} hesap:\n` + R.KAL.map(a => '  ' + R.yz(a)).join('\n') + (R.not.length ? '\n' + R.not.join('\n') : '') + (cik.length ? `\nÖzel hesap listesinden çıkarılan: ${cik.join(', ')}` : '') + `\nÖteki ${R.n - kal.length} hesabın eşyaları, sunucu yeniden başlayınca sıfırlanacak`); process.exit(0); }
+if (is === 'esyageri') { const t = v.esyaSifir?.t; if (!t || !fs.existsSync(path.join(VERI, `esya_yedek_${t}.json`))) { console.log('Geri alınacak sıfırlama yok'); process.exit(1); } v.esyaGeri = { t }; yaz(v); console.log('Eşyalar sunucu yeniden başlayınca geri gelecek'); process.exit(0); }
 if (is === 'gorsil') { if ('gor' in v) { delete v.gor; yaz(v); console.log('Eski görme izinleri silindi'); } process.exit(0); }
 console.log(hata); process.exit(1);

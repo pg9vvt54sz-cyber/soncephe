@@ -5,10 +5,10 @@
 const crypto = require('crypto'), KDM = require('./kademe.js');
 // [UC, hediye UC, fiyat (kuruş)]
 const PAKET = [[60, 0, 2699], [300, 25, 13499], [600, 60, 26999], [1500, 300, 67499], [3000, 850, 134999], [6000, 2100, 269999]];
-// satın alma bonusu: [toplam alınan UC, eşya]
-const BONUS = [[60, 'e.okyanus'], [120, 'y.set.deniz'], [180, 'd.okyanus']];
+// satın alma bonusu: [toplam alınan UC, eşya]. (159) Bonus eşyaları oyundan kalktığı için liste boştur; boşken bölüm telefonda da görünmez
+const BONUS = [];
 const EN_BEKLEYEN = 3, SAKLA = 30, HARF = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', tam = v => Number.isSafeInteger(v) && v > 0 ? v : 0;
-{ const K = require('./kademe.js'), T = { e: K.ELDIVEN, d: K.DESEN, y: K.GIYSI }; for (const [, k] of BONUS) if (!Object.hasOwn(T[k[0]] || {}, k.slice(2))) throw new Error('UC bonus eşyası yok: ' + k); }
+{ const K = require('./kademe.js'), T = { y: K.GIYSI }; for (const [, k] of BONUS) if (!Object.hasOwn(T[k[0]] || {}, k.slice(2)) || T[k[0]][k.slice(2)].yok) throw new Error('UC bonus eşyası yok: ' + k); }
 
 class Uc {
   // C: H, SANS, SOS, acik (gid → bağlantı), send, kaydet(c, a, is, ek), arkadaslar(gid)

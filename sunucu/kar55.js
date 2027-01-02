@@ -23,6 +23,6 @@ function karTemiz(k, gid) {
   return genel.has(k) || (k && k === ozelKar(gid)) ? k : 'Can';
 }
 // Sahibi kendi kişisel karakteriyle oynarken bütün giysileri giyebilir (sürüm 61; silah desenleri bu kuralın dışındadır).
-const kisisel = (k, gid) => { const o = ozelKar(gid); return !!o && karTemiz(k, gid) === o; };
+const kisisel = (k, gid) => { const o = ozelKar(gid); return !!o && o !== 'Kumru' /* (159) yalnız Ali, Esma, Ahu, Aysun */ && karTemiz(k, gid) === o; };
 const fotoTemiz = f => typeof f === 'string' ? f.replace(/foto_erkek\./, 'foto_ali.').replace(/foto_(mert|can)\./, 'foto_asker.') : '';
 module.exports = { karTemiz, fotoTemiz, ozelKar, kisisel };

@@ -5,14 +5,14 @@ import * as T from './lib/three.module.js';
 
 // ---------------------------------------------------------------- ton eşleme: pozlama sayısının 100'lükleri gece görüşü oranını taşır (0..10 → %0..%100), 2000'liği HDR açık demektir
 T.ShaderChunk.tonemapping_pars_fragment = T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\( vec3 color \) \{ return color; \}/, `vec3 CustomToneMapping( vec3 color ) {
-  float pz = mod( toneMappingExposure, 10000.0 ), hd = step( 2000.0, pz ); pz -= hd * 2000.0; float nk = floor( pz / 100.0 ); float ex = pz - nk * 100.0; nk *= 0.1;
+  float pz = mod( toneMappingExposure, 4000.0 ), hd = step( 2000.0, pz ); pz -= hd * 2000.0; float nk = floor( pz / 100.0 ); float ex = pz - nk * 100.0; nk *= 0.1;
   const mat3 A = mat3( vec3( 0.59719, 0.07600, 0.02840 ), vec3( 0.35458, 0.90834, 0.13383 ), vec3( 0.04823, 0.01566, 0.83777 ) );
   const mat3 B = mat3( vec3( 1.60475, -0.10208, -0.00327 ), vec3( -0.53108, 1.10813, -0.07276 ), vec3( -0.07367, -0.00605, 1.07602 ) );
   color *= ex / 0.6; color = A * color; color = RRTAndODTFit( color ); color = clamp( B * color, 0.0, 1.0 );
   if ( hd > 0.5 ) { float hl = dot( color, vec3( 0.2126, 0.7152, 0.0722 ) ); color = mix( vec3( hl ), color, 1.20 ); color = clamp( mix( color, color * color * ( 3.0 - 2.0 * color ), 0.32 ) + 0.018 * smoothstep( 0.7, 1.0, hl ), 0.0, 1.0 ); }
   float l = dot( color, vec3( 0.34, 0.5, 0.16 ) ); l = pow( l, 0.82 ) * 1.18; vec3 y = vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l );
   return mix( color, clamp( y, 0.0, 1.0 ), nk ); }
-vec3 geceRenk( vec3 c ) { float pz = mod( toneMappingExposure, 10000.0 ), nk = floor( ( pz - step( 2000.0, pz ) * 2000.0 ) / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
+vec3 geceRenk( vec3 c ) { float pz = mod( toneMappingExposure, 4000.0 ), nk = floor( ( pz - step( 2000.0, pz ) * 2000.0 ) / 100.0 ) * 0.1, l = pow( max( 0.0, dot( c, vec3( 0.34, 0.5, 0.16 ) ) ), 0.82 ) * 1.18;
   return mix( c, clamp( vec3( 0.10, 0.86, 0.24 ) * l + vec3( 0.45, 0.55, 0.42 ) * smoothstep( 0.62, 1.15, l ), 0.0, 1.0 ), nk ); }`);
 // sis ton eşlemeden sonra karışır: gözlük takılıyken o da yeşile döner (uzak ağaç ve kişiler lila görünmez)
 T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );', `vec3 sisR = fogColor;
@@ -22,28 +22,30 @@ T.ShaderChunk.fog_fragment = T.ShaderChunk.fog_fragment.replace('gl_FragColor.rg
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, sisR, fogFactor );`) ;
 export const TON_VAR = /RRTAndODTFit\( color \); color = clamp\( B/.test(T.ShaderChunk.tonemapping_pars_fragment);
 export const TON = { hdr: 0, stil: 0 };
-export const pozlama = (e, k = 0) => TON.stil * 10000 + (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
+export const pozlama = (e, k = 0) => TON.stil * 4000 + (TON.hdr ? 2000 : 0) + Math.min(99, e) + 100 * Math.round(Math.max(0, Math.min(1, k)) * 10);
 
 // Doku netliği: bir üst ayrıntı basamağına kaydırılır. Çözünürlük düşse de kumaş, yüz ve zemin bulanık görünmez; ek çizim geçişi yoktur.
 T.ShaderChunk.map_fragment = T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -0.6 )').replace('diffuseColor *= sampledDiffuseColor;', `#if !defined( USE_ALPHATEST ) && !defined( AZ_AYRINTI )
-	sampledDiffuseColor.rgb = max( vec3( 0.0 ), sampledDiffuseColor.rgb * 1.32 - texture2D( map, vMapUv, 2.4 ).rgb * 0.32 ); /* (115) harita yüzeylerinde ayrıntı belirginliği: dokunun kendi bulanık basamağından farkı güçlendirilir; yapraklar değişmez; kişiler AZ_AYRINTI ile dışarıda kalır (karlod.js) */
+	float ayB = 0.32 + 0.05 * clamp( floor( ( floor( toneMappingExposure / 4000.0 ) - 10.0 ) * 0.5 ), 0.0, 4.0 ); // (159) düzey yükseldikçe doku daha belirgin: Akıcı 0,32 … Ultra HD 0,52
+	sampledDiffuseColor.rgb = max( vec3( 0.0 ), sampledDiffuseColor.rgb * ( 1.0 + ayB ) - texture2D( map, vMapUv, 2.4 ).rgb * ayB ); /* (115) harita yüzeylerinde ayrıntı belirginliği: dokunun kendi bulanık basamağından farkı güçlendirilir; yapraklar değişmez; kişiler AZ_AYRINTI ile dışarıda kalır (karlod.js) */
 #endif
 	diffuseColor *= sampledDiffuseColor;`);
 
 // ---------------------------------------------------------------- renk stili (Ayarlar › Grafik › Stil; 56 ve 57'de yalnız Renkli vardı, 58'de seçim geri geldi)
 // CSS filtresiyle aynı hesap, ekrana yazılan son renkte. Eskiden bütün ekrana filtre olarak uygulanıyordu: telefon her karede görüntüyü tam çözünürlükte bir kez daha işliyordu.
-// Numara, pozlama sayısının 10000'liğinde taşınır; doku hedefine çizerken (dürbün, gölge) sıfırlanır (stilBagla), yoksa renk iki kez uygulanırdı.
+// Numara, pozlama sayısının 4000'liğinde taşınır (0-5 yalnız stil, 6-11 Akıcı + stil, 12-19 Dengeli, HD, HDR, Ultra HD + Renkli'nin iki hâli); doku hedefine çizerken (dürbün, gölge) sıfırlanır (stilBagla), yoksa renk iki kez uygulanırdı.
 T.ShaderChunk.colorspace_pars_fragment += `
 #ifndef TONE_MAPPING
 uniform float toneMappingExposure;
 #endif
-vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 10000.0 ); // 6..11: Akıcı maç görüntüsü. Soluk tonları güçlendir, zaten doygun renkleri koru.
+vec3 stilHesap( vec3 c, float kay ) { float k = floor( toneMappingExposure / 4000.0 ); // 6..19: maç görüntüsü (159). Düzey yükseldikçe renk canlanır, gölge ile ışık daha çok ayrılır; ortalama parlaklık aynı kalır ki göz yorulmasın. P: renk, doygun renkten inen pay, orta tonu aydınlatma, karşıtlık
   if ( k >= 6.0 ) {
-    k -= 6.0;
+    vec4 P = vec4( 0.04, 0.22, 0.20, 0.30 ); if ( k < 12.0 ) k -= 6.0; else { float dz = floor( ( k - 12.0 ) * 0.5 ); k = k - 11.0 - dz * 2.0;
+      P = dz < 0.5 ? vec4( 0.10, 0.20, 0.20, 0.38 ) : dz < 1.5 ? vec4( 0.17, 0.18, 0.20, 0.46 ) : dz < 2.5 ? vec4( 0.12, 0.16, 0.42, 0.42 ) : vec4( 0.19, 0.15, 0.44, 0.52 ); }
     float gri = dot( c, vec3( 0.2126, 0.7152, 0.0722 ) );
     float fark = max( c.r, max( c.g, c.b ) ) - min( c.r, min( c.g, c.b ) );
-    float canli = 0.30 * ( 1.0 - smoothstep( 0.15, 0.68, fark ) );
-    c = clamp( c + ( c - vec3( gri ) ) * canli, 0.0, 1.0 );
+    float canli = P.x - P.y * smoothstep( 0.10, 0.45, fark );
+    c = clamp( c + ( c - vec3( gri ) ) * canli, 0.0, 1.0 ); c += c * ( 1.0 - c ) * ( P.z + P.w * ( 2.0 * c - 1.0 ) );
   }
   if ( k < 0.5 || k > 5.5 ) return c; mat3 M; vec3 o; float ust = 1.0;
   if ( k < 1.5 ) { M = mat3( vec3(1.33922,-0.07828,-0.07828),vec3(-0.26276,1.15474,-0.26276),vec3(-0.02646,-0.02646,1.39104) ); o = vec3( -0.02500, -0.02500, -0.02500 ); ust = 1.00; } // renkli
@@ -65,8 +67,9 @@ const STIL_SON = `
 T.ShaderChunk.fog_fragment += STIL_SON; // three'nin bütün hazır malzemeleri bu parçayla biter (sis kapalı olsa da)
 for (const k of ['background', 'backgroundCube']) T.ShaderLib[k].fragmentShader = T.ShaderLib[k].fragmentShader.replace('#include <colorspace_fragment>', '#include <colorspace_fragment>\n	gl_FragColor.rgb = stilRenk( gl_FragColor.rgb );');
 export const STIL_NO = { klasik: 0, renkli: 1, savas: 2, gercekci: 3, yumusak: 4, sinematik: 5 }; // savas: Renkli'nin büyük harita ve lobi hâli
-export const stilAyar = (R, no, akici = false) => { TON.stil = no + (akici ? 6 : 0); R.toneMappingExposure = R.toneMappingExposure % 10000 + (R.getRenderTarget() ? 0 : TON.stil * 10000); };
-export function stilBagla(R) { const sr = R.setRenderTarget; R.setRenderTarget = function (h, a, b) { if (TON.stil) R.toneMappingExposure = R.toneMappingExposure % 10000 + (h ? 0 : TON.stil * 10000); return sr.call(R, h, a, b); }; }
+// duzey: 0 yalnız stil, 1 Akıcı, 2 Dengeli, 3 HD, 4 HDR, 5 Ultra HD (2 ve üstü yalnız Renkli stilinde)
+export const stilAyar = (R, no, duzey = 0) => { TON.stil = duzey > 1 && (no === 1 || no === 2) ? 9 + duzey * 2 + no - 2 : no + (duzey ? 6 : 0); R.toneMappingExposure = R.toneMappingExposure % 4000 + (R.getRenderTarget() ? 0 : TON.stil * 4000); };
+export function stilBagla(R) { const sr = R.setRenderTarget; R.setRenderTarget = function (h, a, b) { if (TON.stil) R.toneMappingExposure = R.toneMappingExposure % 4000 + (h ? 0 : TON.stil * 4000); return sr.call(R, h, a, b); }; }
 
 // ---------------------------------------------------------------- maç saati: bütün haritalarda hep gündüz
 // t: uçağa binildiğinden beri geçen saniye (sunucudan; herkeste aynı): sabahtan öğleden sonraya

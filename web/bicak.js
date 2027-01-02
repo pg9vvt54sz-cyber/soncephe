@@ -5,7 +5,7 @@ import { mergeGeometries } from './lib/x/utils/BufferGeometryUtils.js';
 // k: kod harfi · sart: {} açık, sn = şans sandığındaki nadirliği (sunucu/kademe.js ile aynı) · boy: savuruş çarpanı (ağır bıçak yavaş başlar)
 export const BICAK = {
   komando: { k: 'k', ad: 'Komando', acik: 'Testere sırtlı komando bıçağı', sart: {}, agir: 1 },
-  karambit: { k: 'r', ad: 'Karambit', acik: 'Parmak halkalı, pençe gibi kıvrık · incelerken parmakta döner', sart: {}, agir: .92, ters: 1 },
+  karambit: { k: 'r', ad: 'Karambit', acik: 'Parmak halkalı, pençe gibi kıvrık · incelerken parmakta döner', sart: { sn: 1, kl: 1 }, agir: .92, ters: 1 },
   avci: { k: 'a', ad: 'Avcı', acik: 'Geniş karınlı av bıçağı, ahşap kabza', sart: { sn: 1 }, agir: 1 },
   kelebek: { k: 'b', ad: 'Kelebek', acik: 'İki kollu, açılıp kapanan bıçak', sart: { sn: 2 }, agir: .95 },
   pala: { k: 'p', ad: 'Pala', acik: 'Ucu genişleyen kıvrık pala', sart: { sn: 3 }, agir: 1.12 }

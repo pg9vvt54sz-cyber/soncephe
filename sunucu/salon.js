@@ -7,10 +7,10 @@ const GID = /^\d{9}$/, GUN = t => Math.floor((t + 10800000) / 86400000); // Tür
 const HEDIYE = { cicek: 10, kahve: 10, kupa: 10 }, HAK = 3 /* günde ücretsiz hediye */, BEGENI_GUN = 50, SAKLA = 30, RAF = 9, OY_MS = 180 * 86400000, OY_DUS = .4;
 const ARAC = new Set(['Uaz', 'UazKabak', 'UazUzay', 'Toros', 'TorosAlev', 'TorosBuz', 'TorosAy', 'TorosGalaksi', 'UstuAcikBuz', 'Hatchback', 'HiperAraba', 'HiperAltin', 'HiperLav', 'HiperNeon', 'UstuAcikGun', 'SporAraba', 'Taksi', 'TaksiKlasik', 'TaksiSpor', 'TaksiLuks', 'Motosiklet', 'MotoSpor', 'MotoKafe', 'MotoKros', 'ZirhliArac', 'TankCol', 'TankKutup', 'TankKizil']); // telefondaki arac.js ile aynı liste
 const ALET = new Set([...KDM.GUN, 'Bicak', 'Bomba', 'Sis']), say = v => Number.isFinite(v) && v > 0 ? Math.floor(v) : 0;
-const aracGecer = (a, p, oz) => typeof a === 'string' && ARAC.has(a) && (!KDM.ARAC[a]?.sn || !!oz || KDM.hak(p, 'a', a));
+const aracGecer = (a, p, oz) => typeof a === 'string' && ARAC.has(a) && !KDM.ARAC[a]?.yok && (!KDM.ARAC[a]?.sn || !!oz || KDM.hak(p, 'a', a));
 // raf: '<alet>|<desen>' – desen boşsa standart görünüm. Yalnız sahip olunan geçer
 function rafGecer(r, p, oz) { if (typeof r !== 'string' || r.length > 40) return false; const [g, d, x] = r.split('|'); if (x !== undefined || d === undefined || !ALET.has(g)) return false; if (d === '') return true;
-  if (d.startsWith(g + '.')) return KDM.ozelGecer(g, d, p, oz); /* kilitli desen (RP, Mağaza) yalnız sahibinde */ if (g === 'Bomba' || g === 'Sis' || !Object.hasOwn(KDM.DESEN, d)) return false; return !KDM.DESEN[d][1].sn || !!oz || KDM.hak(p, 'd', d); }
+  if (d.startsWith(g + '.')) return KDM.ozelGecer(g, d, p, oz); /* kilitli desen (RP, Mağaza) yalnız sahibinde */ if (g === 'Bomba' || g === 'Sis' || !Object.hasOwn(KDM.DESEN, d) || KDM.DESEN[d][1].yok) return false; return !KDM.DESEN[d][1].sn || !!oz || KDM.hak(p, 'd', d); }
 
 class Salon {
   // C: H, acik (gid → bağlantı), send, engelli(a, b), arkadas(a, b), ozelMi(g), ekip(g): yönetici ya da yetkili

@@ -8,7 +8,7 @@ const fs = require('fs'), path = require('path'), crypto = require('crypto');
 let argon = null, bcrypt = null; try { argon = require('@node-rs/argon2'); } catch { try { bcrypt = require('bcryptjs'); } catch {} }
 
 const KAR55 = require('./kar55.js');
-const KDM = require('./kademe.js'), RNK = require('./rank.js'), { eskiHak } = require('./sans.js');
+const KDM = require('./kademe.js'), RNK = require('./rank.js');
 const AD_RE = /^[A-Za-z0-9_]{3,20}$/, ERISIM_SN = 900, OTURUM_MS = 180 * 86400000, OTURUM_SAY = 8, PROF_BOY = 32768;
 const sha = s => crypto.createHash('sha256').update(s).digest('hex');
 const rast = n => crypto.randomBytes(n).toString('hex');
@@ -92,8 +92,8 @@ class Hesaplar {
     if (pw.length < 6 || pw.length > 72) return [400, { hata: 'sifre', msj: 'Şifre 6-72 karakter olmalı' }]; if (pw.toLowerCase() === ad.toLowerCase()) return [400, { hata: 'sifre', msj: 'Şifre kullanıcı adınla aynı olamaz' }]; if (b.sifre2 !== undefined && b.sifre2 !== pw) return [400, { hata: 'sifre2', msj: 'Şifreler birbiriyle aynı değil' }]; if (!b.kosul) return [400, { hata: 'kosul', msj: 'Kullanım koşullarını onaylamalısın' }];
     const k = ad.toLowerCase(); if (this.ad.has(k)) return [409, { hata: 'ad', msj: 'Bu kullanıcı adı alınmış' }]; if (this.dolu('k' + ip, this.sec.kayitSaat, 3600000)) return [429, { hata: 'sinir', msj: 'Bu bağlantıdan çok fazla kayıt yapıldı. Bir saat sonra tekrar dene.' }]; if (this.ad.size >= 200000) return [503, { hata: 'sinir', msj: 'Sunucu şu an yeni kayıt almıyor' }];
     let uid = null, prof = null; if (typeof b.eski === 'string' && /^[0-9a-f]{48}$/.test(b.eski)) { const u = uidOf(b.eski); if (this.eskiVar?.(u) && !this.uid.has(u) && !this.gid.has(gidOf(u))) { uid = u; if (profGecer(b.prof)) prof = profIlk(b.prof); } } // v21'de hesapsız oynayan: ID ve ilerleme korunur
-    if (!prof && b.prof?.ay && profGecer(b.prof.ay)) prof = { ay: b.prof.ay }; uid ||= this.bosUid(); if (prof) { KDM.hakEkle(prof, eskiHak(prof)); KDM.temizle(prof, false); }
-    const a = { ad, uid, gid: gidOf(uid), hash: '', prof, t: Date.now(), kt: Date.now(), oturum: [], rank: RNK.yeni(this.rk?.s.no || 1) }; this.dizin(a); this.art('k' + ip, 3600000);
+    if (!prof && b.prof?.ay && profGecer(b.prof.ay)) prof = { ay: b.prof.ay }; uid ||= this.bosUid(); if (prof) KDM.temizle(prof, false); // (159) yeni üye sıfır eşyayla başlar: seviye ya da rütbeyle eşya verilmez (hkg, hko)
+    const a = { ad, uid, gid: gidOf(uid), hash: '', prof, t: Date.now(), kt: Date.now(), oturum: [], rank: RNK.yeni(this.rk?.s.no || 1), hkg: 1, hko: 1 }; this.dizin(a); this.art('k' + ip, 3600000);
     try { a.hash = await parolaYaz(pw); } catch (e) { this.gerial('k' + ip); this.ad.delete(k); this.gid.delete(a.gid); this.uid.delete(uid); throw e; }
     const o = this.oturumAc(a, b.cihaz); this.yaz(); return [200, { ...o, hesap: this.ozet(a), yeni: true }]; }
   async giris(b, ip) { let k = String(b.ad || '').trim().toLowerCase(); const pw = String(b.sifre || ''), a = this.ad.get(k) || (/^\d{9}$/.test(k) ? this.gid.get(k) : null), h = 'g' + (a?.gid || k.slice(0, 20));

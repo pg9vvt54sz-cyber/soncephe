@@ -5,10 +5,10 @@
 const fs = require('fs'), path = require('path'), KDM = require('./kademe.js');
 const GID = /^\d{9}$/, SURE = { 1: 86400000, 7: 7 * 86400000, 365: 365 * 86400000 }, ADT = /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g;
 // Sandıktan çıkan kıyafetler (telefondaki kiyafet.js KATALOG'unda sn > 0 olanlar)
-const GIYSI = Object.keys(KDM.GIYSI).filter(k => !KDM.GIYSI[k].rp); // RP eşyaları elle gönderilemez: yalnız RP'den kazanılır
-const kural = T => Object.keys(T).filter(a => T[a][1].g !== 99 && !T[a][1].rp && Object.keys(T[a][1]).some(k => T[a][1][k] > 0));
+const GIYSI = Object.keys(KDM.GIYSI).filter(k => !KDM.GIYSI[k].rp && !KDM.GIYSI[k].yok); // RP eşyaları elle gönderilemez: yalnız RP'den kazanılır
+const kural = T => Object.keys(T).filter(a => T[a][1].g !== 99 && !T[a][1].rp && !T[a][1].yok && Object.keys(T[a][1]).some(k => T[a][1][k] > 0));
 // gönderilebilen bütün anahtarlar: d desen, k sandık, b bıçak, e eldiven, c çerçeve, a araç, y giysi
-const HEDIYE = new Set([...kural(KDM.DESEN).map(a => 'd.' + a), ...kural(KDM.KASA).map(a => 'k.' + a), ...kural(KDM.BICAK).map(a => 'b.' + a), ...kural(KDM.ELDIVEN).map(a => 'e.' + a), ...kural(KDM.CERCEVE).map(a => 'c.' + a), ...Object.keys(KDM.ARAC).filter(a => !KDM.ARAC[a].rp).map(a => 'a.' + a), ...GIYSI.map(a => 'y.' + a), ...Object.keys(KDM.OZEL_SN).map(a => 'o.' + a)]);
+const HEDIYE = new Set([...kural(KDM.DESEN).map(a => 'd.' + a), ...kural(KDM.KASA).map(a => 'k.' + a), ...kural(KDM.BICAK).map(a => 'b.' + a), ...kural(KDM.ELDIVEN).map(a => 'e.' + a), ...kural(KDM.CERCEVE).map(a => 'c.' + a), ...Object.keys(KDM.ARAC).filter(a => !KDM.ARAC[a].rp && !KDM.ARAC[a].yok).map(a => 'a.' + a), ...GIYSI.map(a => 'y.' + a), ...Object.keys(KDM.OZEL_SN).filter(a => !KDM.OZEL_SN[a].yok).map(a => 'o.' + a)]);
 const nedenTemiz = v => [...String(v ?? '').replace(ADT, ' ').replace(/\s+/g, ' ').trim()].slice(0, 120).join('');
 
 class Yonetim {
