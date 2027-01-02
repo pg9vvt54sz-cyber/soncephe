@@ -8,8 +8,8 @@ export const ASAMA_UZUN = [[240, 150, 560, 0.5], [540, 120, 360, 0.8], [780, 100
 // 2×2 km (Yeşil Vadi, yaklaşık 16 dk) ve 8×8 km (Yıkık Şehir, 30 dk). İki haritada da ilk alan 7. dakikada haritada belirir ve daralmaya başlar (o ana kadar kimse yerini görmez)
 export const ASAMA_ORTA = [[420, 130, 620, 0.5], [570, 70, 380, 1], [680, 60, 210, 2], [775, 50, 105, 3.5], [850, 45, 48, 6], [915, 35, 18, 9], [965, 40, 0.1, 12]];
 export const ASAMA_DEV = [[420, 330, 2300, 0.3], [780, 150, 1250, 0.7], [1050, 110, 650, 1.2], [1280, 90, 330, 2.5], [1455, 70, 160, 4.5], [1585, 60, 70, 7], [1690, 50, 25, 10], [1765, 40, 0.1, 12]];
-// Çanakkale (2×2 km, 100 kişi, ~33 dk): ilk alan 9:00'da rastgele bir yerde belirir, son alan 32:50'de kapanır (sürüm 55)
-export const ASAMA_CANAKKALE = [[540, 260, 620, 0.3], [880, 130, 410, 0.7], [1095, 110, 265, 1.2], [1280, 95, 165, 2.2], [1450, 85, 95, 3.5], [1600, 70, 50, 5.5], [1740, 60, 22, 8.5], [1890, 80, 0.1, 12]], // Karayel Adası (4×4 km, 100 kişi, 29 dk): ilk alan 7:00'de belirir
+// Çanakkale (4×4 km, 100 kişi, ~33 dk): ilk alan 9:00'da rastgele bir yerde belirir, son alan 32:50'de kapanır (sürüm 55)
+export const ASAMA_CANAKKALE = [[540, 260, 1050, 0.3], [880, 150, 620, 0.7], [1110, 110, 350, 1.2], [1290, 95, 190, 2.2], [1455, 85, 100, 3.5], [1605, 70, 50, 5.5], [1740, 60, 22, 8.5], [1890, 80, 0.1, 12]], // Karayel Adası (4×4 km, 100 kişi, 29 dk): ilk alan 7:00'de belirir
   ASAMA_ADA = [[420, 230, 1050, 0.3], [760, 150, 620, 0.7], [1000, 110, 350, 1.4], [1190, 90, 190, 2.6], [1350, 70, 95, 4.5], [1480, 60, 42, 7], [1595, 50, 16, 10], [1690, 50, 0.1, 12]], TAKVIM = { canakkale: ASAMA_CANAKKALE, ada: ASAMA_ADA };
 // son alanın ortası belli olan harita: { harita: [x, z] }. Çanakkale 1915'te karargâh yok: alan her maç başka bölgede biter
 export const BITIS = {};

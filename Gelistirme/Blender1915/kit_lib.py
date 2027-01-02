@@ -176,7 +176,7 @@ class Ag:
         for _ in range(n): a = s.r.random() * 6.283; q = s.r.random() ** .7 * r; x, z = c[0] + cos(a) * q, c[2] + sin(a) * q; b = s.r.uniform(*bo) * (1.25 - .5 * q / r) * (1, 1.25, 1.9)[s.d]; h = yuk * max(0, 1 - q / r) ** 1.3 * s.r.random(); g = yer(x, z) if yer else 0; s.tas((x, c[1] + g + h + b * .22, z), (b * s.r.uniform(.9, 1.5), b * s.r.uniform(.6, .9), b * s.r.uniform(.8, 1.2)), kat if s.r.random() < .75 else 'moloz')
     # ---- kiremitli çatı yüzeyi: sol alt köşe o, en yönü u (saçak boyu), yukarı yönü v (eğim), ölçü w × h. delik(x, y) → True: kiremit yok
     def kiremit(s, o, u, v, w, h, delik=None, mertek=True, aks=.26, boy=.42, renk=(1, 1, 1), hx=None):
-        o, u, v = (np.array(q, float) for q in (o, u, v)); n = np.cross(u, v); n = n * np.sign(n[1] if abs(n[1]) > 1e-6 else 1); nx = max(1, round(w / aks)); aks = w / nx; ny = max(1, round(h / boy)); boy = h / ny; ok = OLC['kiremit']
+        o, u, v = (np.array(q, float) for q in (o, u, v)); n = np.cross(u, v); n = n * np.sign(n[1] if abs(n[1]) > 1e-6 else 1); aks, boy = aks * getattr(s, 'kirOl', 1), boy * getattr(s, 'kirOl', 1); nx = max(1, round(w / aks)); aks = w / nx; ny = max(1, round(h / boy)); boy = h / ny; ok = OLC['kiremit']
         if mertek:
             m = max(2, round(w / .75)) + 1
             for i in range(m): x = .06 + (w - .12) * i / (m - 1); s.kalas(o + u * x - n * .13, o + u * x + v * (hx(x) if hx else h) - n * .13, .09, .13) if s.d < 2 and (not hx or hx(x) > .3) else None

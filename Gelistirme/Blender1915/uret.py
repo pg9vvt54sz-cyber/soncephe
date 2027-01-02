@@ -3,7 +3,7 @@ import sys, os, json, time, pickle, importlib, numpy as np, multiprocessing as m
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 KOK, CIK = sys.argv[1], sys.argv[2]; SEC = [a for a in sys.argv[3:] if not a.startswith('-')]; ONB = CIK + '/kit_onbellek'; os.makedirs(ONB, exist_ok=True)
 import bpy; from kit_lib import *; import yapi_lib
-MOD = ['m_ortak', 'm_koy', 'm_kale', 'm_iskele', 'm_kopru', 'm_meydan', 'm_siper', 'm_doga']
+MOD = ['m_ortak', 'm_koy', 'm_kale', 'm_iskele', 'm_kopru', 'm_meydan', 'm_siper', 'm_doga', 'm_sehir']
 def topla():
     M = {}
     for m in MOD:
