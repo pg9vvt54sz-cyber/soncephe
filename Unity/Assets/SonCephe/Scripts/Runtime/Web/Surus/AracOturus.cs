@@ -225,7 +225,7 @@ namespace SonCephe.Web.Surus
         void Ayak(int y, int k)
         {
             float w = Mathf.Clamp01(_c[k + 3]); if (w < .01f) return; Transform U = y > 0 ? _uL : _uR, L = y > 0 ? _lL : _lR, F = y > 0 ? _fL : _fR, P = y > 0 ? _pL : _pR; Quaternion u = U.rotation, l = L.rotation, f = F.rotation; var h = Dunya(_c[k], _c[k + 1], _c[k + 2]); var ile = _rQ * Vector3.forward;
-            IkiKemik(U, L, F, h, ile + _rQ * V(y * (k == KapiBinis.AyakB ? .6f : .22f), .55, 0)); ile.y = 0f; Quaternion u2 = U.rotation, l2 = L.rotation; if (P != null) Yonelt(F, P, ile.normalized * .86f + Vector3.down * .50f); var f2 = F.rotation; U.rotation = Quaternion.Slerp(u, u2, w); L.rotation = Quaternion.Slerp(l, l2, w); F.rotation = Quaternion.Slerp(f, f2, w);
+            IkiKemik(U, L, F, h, ile + _rQ * V(y * (k == KapiBinis.AyakB ? .6f * Mathf.Clamp(_c[KapiBinis.Kapi] / .9f, .1f, 1f) : .22f), .55, 0)); ile.y = 0f; Quaternion u2 = U.rotation, l2 = L.rotation; if (P != null) Yonelt(F, P, ile.normalized * .86f + Vector3.down * .50f); var f2 = F.rotation; U.rotation = Quaternion.Slerp(u, u2, w); L.rotation = Quaternion.Slerp(l, l2, w); F.rotation = Quaternion.Slerp(f, f2, w);
         }
         void KapiEl(Kol e, int k, bool a)
         {

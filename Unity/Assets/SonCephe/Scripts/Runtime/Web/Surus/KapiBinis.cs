@@ -19,16 +19,16 @@ namespace SonCephe.Web.Surus
         public static float[][] Bin(in Olcu o)
         {
             float b = Mathf.Max(1f, o.boy), bl = Bilek * b, zk = o.za + KolUzak, s = Mathf.Min(o.ya + .03f, .62f) + bl, z1 = Mathf.Clamp(zk + .10f, o.kz - .55f, o.kz + .05f), yk = Mathf.Max(0f, o.ya - .62f), e = o.hx;
-            float kx = Mathf.Lerp(o.kx, e, .60f);
+            float kx = Mathf.Lerp(o.kx, e, .60f), ic = o.kx - .04f, zi = o.kz + .50f;
             return new[]
             {
                 new[] { 0f,   e + .46f, .94f * b, zk - .36f, .42f, .10f, .15f,   e + .34f, bl, zk - .10f, 1f,   e + .56f, bl, zk - .62f, 1f,   1f, 0f, 0f,   0f, 0f, 1f,   0f, 0f },
                 new[] { .15f, e + .45f, .94f * b, zk - .36f, .42f, .14f, .15f,   e + .34f, bl, zk - .10f, 1f,   e + .56f, bl, zk - .62f, 1f,   1f, 0f, 0f,   0f, 0f, 1f,   .22f, 0f },
                 new[] { .29f, e + .38f, .95f * b, zk - .22f, .32f, .46f, .10f,   e + .28f, bl + .32f, zk + .06f, 1f,   e + .46f, bl, zk - .22f, 1f,   .10f, 0f, .90f,   0f, 0f, 1f,   .92f, 0f },
                 new[] { .45f, e + .18f, .95f * b + yk * .35f, z1, .26f, 1.08f, .05f,   e - .16f, s, z1 + .40f, 1f,   e + .34f, bl, z1 - .06f, 1f,   0f, 0f, .35f,   0f, 0f, 1f,   Ac, .15f },
-                new[] { .66f, kx, o.ky + .13f, o.kz, -.50f, .34f, -.20f,   o.kx, s, o.kz + .55f, .0f,   e + .16f, bl, o.kz + .22f, 1f,   0f, 0f, 0f,   .7f, 0f, 0f,   .86f, .8f },
-                new[] { .75f, Mathf.Lerp(kx, o.kx, .5f), o.ky + .09f, o.kz, -.34f, .24f, -.16f,   o.kx, s, o.kz + .55f, 0f,   e + .06f, Mathf.Max(bl + .14f, s - .10f), o.kz + .32f, 1f,   0f, 0f, 0f,   1f, 0f, 0f,   .62f, .95f },
-                new[] { .84f, o.kx + .03f, o.ky, o.kz, -.12f, .10f, -.10f,   o.kx, s, o.kz + .55f, 0f,   e - .24f, s + .10f, o.kz + .50f, .6f,   0f, 0f, 0f,   .95f, 0f, 0f,   .28f, 1f },
+                new[] { .66f, kx, o.ky + .13f, o.kz, -.50f, .34f, -.20f,   ic, s, zi, 1f,   e + .16f, bl, o.kz + .22f, 1f,   0f, 0f, 0f,   .7f, 0f, 0f,   .86f, .8f },
+                new[] { .75f, Mathf.Lerp(kx, o.kx, .5f), o.ky + .09f, o.kz, -.34f, .24f, -.16f,   ic, s, zi, 1f,   e + .06f, Mathf.Max(bl + .14f, s - .10f), o.kz + .32f, 1f,   0f, 0f, 0f,   1f, 0f, 0f,   .62f, .95f },
+                new[] { .84f, o.kx + .03f, o.ky, o.kz, -.12f, .10f, -.10f,   ic, s, zi, .7f,   e - .24f, s + .10f, o.kz + .50f, .6f,   0f, 0f, 0f,   .25f, 0f, 0f,   .28f, 1f },
                 new[] { 1f,   o.kx, o.ky, o.kz, 0f, 0f, 0f,   o.kx, s, o.kz + .55f, 0f,   e - .28f, s, o.kz + .50f, 0f,   0f, 0f, 0f,   0f, 0f, 0f,   0f, 1f },
             };
         }
