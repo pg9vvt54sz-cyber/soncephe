@@ -67,7 +67,7 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
             #ifndef _UZAK
                 gl = dot(ZGRAD(_Cim, sampler_B3, ut * .38, utx * .507, uty * .507).rgb, half3(.333, .333, .333));
             #endif
-            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.088, .150, .046), half3(.145, .200, .070), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
+            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.104, .142, .056), half3(.172, .194, .088), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
         }
         float km = (1 - smoothstep(2, 3.7, w.y + od * 1.3)) * (1 - kr); c = lerp(c, half3(.52, .415, .27) * (.55 + l0 * 1.6), km * .85); c *= lerp(1, .52, 1 - smoothstep(.10, .75, w.y + od * .35)); float cm = smoothstep(.30, .8, Mk.r) * (1 - km); c *= lerp(1, .86, cm);
         // ıslak çamur: çimen olmayan her yer. Renk ve kabartma gerçek çamur taramasından (2,6 m ve 11 m'lik iki kat; _CamurN: eğim RG, yükseklik B); su önce alçak ayak izlerine dolar, geniş düzlüklerde birikintiye dönüşür

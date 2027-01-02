@@ -42,14 +42,15 @@ Shader "SonCephe/HaritaSu"
         c = lerp(s0, gok, fr); a = max(.07 * smoothstep(-.12, .05, ud), sf); a = lerp(a, 1, fr * .9);
         half3 kpR = half3(.93, .97, .97);
         #ifdef _GOK1915
-            float ko2 = smoothstep(.62, .95, .5 + .5 * sin(q.x * .11 + sin(q.y * .07 + uR * .1) * 2.3 + uR * .35) * sin(q.y * .19 - uR * .28 + sin(q.x * .13) * 1.7)) * smoothstep(.55, .9, .5 + .5 * sin(q.x * 1.9 + sin(q.y * 1.3 + uR) * 1.8) * sin(q.y * 2.3 + q.x * .7 - uR * .9)) * smoothstep(1.5, 5, dr) * saturate(1 - mes / 420); c += (_Ufuk15 + _Tepe15) * .42 * ko2; kos *= dot(_Ufuk15, float3(.5, .5, .5)); kpR = (_Ufuk15 + _Tepe15) * .55 + .12;
+            float ko2 = smoothstep(.62, .95, .5 + .5 * sin(q.x * .11 + sin(q.y * .07 + uR * .1) * 2.3 + uR * .35) * sin(q.y * .19 - uR * .28 + sin(q.x * .13) * 1.7)) * smoothstep(.10, .55, suK(q * float2(1.25, .85) + dn * 5 + sin(q.yx * .9) * .5, uR * .55)) * smoothstep(1.5, 5, dr) * saturate(1 - mes / 420); c += (_Ufuk15 + _Tepe15) * .42 * ko2; kos *= dot(_Ufuk15, float3(.5, .5, .5)); kpR = (_Ufuk15 + _Tepe15) * .55 + .12;
         #endif
         c += half3(.75, .95, .85) * kos * .7; a = min(1, a + kos * .28); c = lerp(c, kpR, kp * .85); hal = smoothstep(.35, 1.5, hal) * .34; c = lerp(c, half3(.80, .93, .95), hal); a = max(a, hal); a = max(a, kp * .8 * saturate(1 - mes / 260));
         // MeshPhong parıltısı: Blinn-Phong, parlaklık 140 (güneşin Unity'deki rengi web şiddeti ÷ π'dir)
         Light g = GetMainLight(TransformWorldToShadowCoord(i.ws)); half3 h = normalize(g.direction + V); float nl = saturate(dot(n, g.direction)), nh = saturate(dot(n, h)), vh = saturate(dot(V, h)); half3 F = _Parla.rgb + (1 - _Parla.rgb) * exp2((-5.55473 * vh - 6.98316) * vh);
         y.normal = n; y.renk = c; y.alfa = a; y.isima = g.color * g.shadowAttenuation * nl * F * (.25 * 71) * pow(nh, 140);
         #ifdef _GOK1915 // uzakta dip görünmez; renk büyük ölçüde yansımadır
-            float uz = smoothstep(380, 460, mes); c = lerp(c, lerp((_Ufuk15 + _Tepe15) * float3(.30, .25, .17), c, a), uz); y.alfa = lerp(a, 1, uz);
+            float uz = smoothstep(380, 460, mes); c = lerp(c, lerp((_Ufuk15 + _Tepe15) * float3(.30, .25, .17) * exp(-dr * float3(.55, .17, .15)), c, min(1, a + .45 * smoothstep(.25, 2, dr))), uz); // dip derinleştikçe kararır
+            y.alfa = lerp(a, 1, uz);
             if (ud < -.97) { c = float3(.10, .075, .055) * dot(_Ufuk15 + _Tepe15, float3(.33, .33, .33)); y.alfa = 1; } // karanın altı: siperin ağı gelmeden açılan boşluktan deniz değil çamur görünür
              y.renk = c * .18; y.isima = y.isima * .18 + c * .82;
         #endif

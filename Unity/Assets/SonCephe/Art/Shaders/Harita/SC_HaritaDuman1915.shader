@@ -31,7 +31,7 @@ Shader "SonCephe/HaritaDuman1915"
             #if defined(_HUZME)
                 float4 aA : TEXCOORD0; float4 aB : TEXCOORD1;
             #endif
-            UNITY_VERTEX_INPUT_INSTANCE_ID }; struct A { float4 cs : SV_POSITION; float3 u : TEXCOORD0; float4 b : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
+            UNITY_VERTEX_INPUT_INSTANCE_ID }; struct A { float4 cs : SV_POSITION; float4 u : TEXCOORD0; /* w: su sütunu deniz yüzünde yumuşak biter */ float4 b : TEXCOORD1; UNITY_VERTEX_OUTPUT_STEREO };
             A vert(G i)
             {
                 A o = (A)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o); float4 q = ORNEK, M = float4(GetObjectToWorldMatrix()._m03_m13_m23, GetObjectToWorldMatrix()._m00); float3 y = HWeb(M.xyz); float2 p = i.yer.xy; float t = _HaritaZaman; o.u.xy = p;
@@ -46,7 +46,7 @@ Shader "SonCephe/HaritaDuman1915"
                     if (tur > .5 && tur < 1.5) { y += float3((r - .5) * b * 1.1, k * b * (1.1 + r * .8), (q.w - .5) * b * 1.1); en = b * (.62 - .42 * k) * (.7 + .6 * r); o.b = float4(1, k, r, smoothstep(0, .12, k) * (1 - smoothstep(.55, 1, k))); a = (r - .5) * .5; }
                     else if (tur > 2.5) { float g = frac(t / 13 + frac(y.x * .371 + y.z * .173)) * 5.2, h = .45 + .75 * q.y; y += float3((r - .5) * b * (.25 + .9 * g), b * h * (4.4 * g - 3.9 * g * g), (q.w - .5) * b * (.25 + .9 * g)); en = b * (.22 + .75 * g) * (.7 + .6 * r); o.b = float4(tur, g, r, smoothstep(0, .06, g) * (1 - smoothstep(.45, 1, g)) * .9); }
                     else { float c = k * b * (tur < .5 ? 9 : 6); y += float3(c * .34 + sin(k * 7 + r * 6) * b * .35 + (r - .5) * b * .8, c * (1 - k * .18), c * -.10 + (q.w - .5) * b * .8); en = b * (.65 + k * (tur < .5 ? 3.4 : 2.6)); o.b = float4(tur, k, r, smoothstep(0, .10, k) * (1 - smoothstep(.45, 1, k)) * (tur < .5 ? .78 : .34)); }
-                    float3 v = mul(UNITY_MATRIX_V, float4(HWeb(y), 1)).xyz; o.u.z = -v.z; float ca = cos(a), sa = sin(a); v.xy += float2(ca * p.x - sa * p.y, sa * p.x + ca * p.y) * en; o.cs = mul(UNITY_MATRIX_P, float4(v, 1));
+                    float3 v = mul(UNITY_MATRIX_V, float4(HWeb(y), 1)).xyz; o.u.z = -v.z; float ca = cos(a), sa = sin(a); float2 of = float2(ca * p.x - sa * p.y, sa * p.x + ca * p.y); o.u.w = tur > 2.5 && tur < 3.5 ? y.y / max(en, 1e-4) + of.y : 1; v.xy += of * en; o.cs = mul(UNITY_MATRIX_P, float4(v, 1));
                     if (o.b.w <= 0) o.cs = float4(0, 0, -2, 1); else if (o.u.z > 300) { float4 n = mul(UNITY_MATRIX_P, float4(v * (1 - min(.05, 14 / max(1, -v.z))), 1)); o.cs.z = n.z / n.w * o.cs.w; } // gemideki ateş güvertenin önünde kalır
                 #endif
                 return o;
@@ -66,7 +66,7 @@ Shader "SonCephe/HaritaDuman1915"
                     if (i.b.x > .5 && i.b.x < 1.5) { float2 q = u; q.y += .25; float e = 1 - smoothstep(.1, .75 + .25 * n, length(q * float2(1.25 + q.y * .5, .9)) + (n - .5) * .9); a = e * i.b.w * ke * .85; c = lerp(float3(1, .22, .03), float3(1, .78, .30), smoothstep(.25, .9, e * (1.1 - i.b.y) + n * .25)) * 1.5; }
                     else
                     {
-                        float w = 1 - saturate((r + (n - .5) * .95 - .1) / .9); a = w * w * (3 - 2 * w) * i.b.w * ke; c = (i.b.x < .5 ? float3(.05, .045, .045) : float3(.42, .40, .38)) * _Duman15 * (.55 + .9 * n + .25 * u.y); if (i.b.x > 2.5) c = (i.b.x < 3.5 ? float3(.80, .84, .86) : float3(.15, .11, .08)) * _Duman15 * (.6 + .7 * n);
+                        float w = 1 - saturate((r + (n - .5) * .95 - .1) / .9); a = w * w * (3 - 2 * w) * i.b.w * ke * smoothstep(0, .45, i.u.w); c = (i.b.x < .5 ? float3(.05, .045, .045) : float3(.42, .40, .38)) * _Duman15 * (.55 + .9 * n + .25 * u.y); if (i.b.x > 2.5) c = (i.b.x < 3.5 ? float3(.80, .84, .86) : float3(.15, .11, .08)) * _Duman15 * (.6 + .7 * n);
                         if (i.b.x < .5) c += float3(1, .36, .10) * _FenerRenk * .55 * (1 - smoothstep(0, .22, i.b.y)); float s = smoothstep(_Sis15.x, _Sis15.y, i.u.z); c = lerp(c, _Pus15, s * .75); a *= 1 - s * .3;
                     }
                     clip(a - .004); return half4(HTonTersi(saturate(c)) * a, a);

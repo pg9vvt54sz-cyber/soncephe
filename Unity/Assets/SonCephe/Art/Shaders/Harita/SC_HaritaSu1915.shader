@@ -18,8 +18,8 @@ Shader "SonCephe/HaritaSu1915"
     {
         float2 q = HWeb(i.ws).xz, yn = i.uv.xy; float ak = i.uv.w, t = _HaritaZaman; const float e = .06; float2 a = q * 1.1 - yn * t * 1.5 * ak, b = q * 2.7 - yn * t * 2.3 * ak, ex = float2(e, 0), ey = float2(0, e);
         float2 dn = float2(s1(a + ex + t * .2) - s1(a - ex + t * .2), s1(a + ey + t * .2) - s1(a - ey + t * .2)) / e * .5 * lerp(.006, .035, ak); dn += float2(s1(b + ex) - s1(b - ex), s1(b + ey) - s1(b - ey)) / e * .5 * lerp(.002, .022, ak);
-        float3 wn = normalize(float3(-dn.x, 1, -dn.y)), V = HWeb(GetWorldSpaceNormalizeViewDir(i.ws)), R = reflect(-V, wn); float fr = .05 + .95 * pow(1 - saturate(dot(V, wn)), lerp(2.9, 5, ak)), gy = pow(saturate(dot(normalize(R.xz + 1e-4), normalize(_Yon15.xz))), 5);
-        float3 gok = lerp(_Tepe15, lerp(_Ufuk15, _Gun15, gy), pow(1 - saturate(R.y), lerp(5, 3, ak))); if (ak < .5) gok *= .55 + 1.05 * smoothstep(.38, .72, s1(R.xz / (R.y + .25) * 1.6 + 4) * .31 + .5);
+        float3 wn = normalize(float3(-dn.x, 1, -dn.y)), V = HWeb(GetWorldSpaceNormalizeViewDir(i.ws)), R = reflect(-V, wn); float vn = saturate(dot(V, wn)), fr = lerp(.20 + .80 * pow(1 - vn, 2.3), .05 + .95 * pow(1 - vn, 5), ak), gy = pow(saturate(dot(normalize(R.xz + 1e-4), normalize(_Yon15.xz))), 5);
+        float3 gok = lerp(_Tepe15, lerp(_Ufuk15, _Gun15, gy), pow(1 - saturate(R.y), lerp(5, 3, ak))); if (ak < .5) { float bl = s1(R.xz / (R.y + .25) * 1.6 + 4) * .22 + s1(R.xz / (R.y + .25) * 4.3 + 9) * .10 + .5; gok *= .42 + 1.5 * smoothstep(.34, .70, bl); }
         float v = abs(i.uv.z), kop = ak * smoothstep(.55, 1.5, s1(float2(.8 * q.x - .6 * q.y, .6 * q.x + .8 * q.y) * 1.3 - yn * t * 1.9) * s1(q * .47 + 3)) * smoothstep(.25, .95, v) * .5, ken = 1 - smoothstep(.80, 1, v), m = min(.82, fr * 1.1 + .05);
         y.normal = half3(0, 1, 0); y.renk = lerp(half3(.07, .105, .105), half3(.07, .085, .07), ak) * (1 - m); y.isima = gok * lerp(.72, .9, ak) * m + half3(.5, .52, .5) * kop * (_Ufuk15 + _Tepe15) * .8; y.alfa = ken * lerp(.9, .72, ak) * saturate(.55 + fr * 1.4) + kop * ken;
     }
