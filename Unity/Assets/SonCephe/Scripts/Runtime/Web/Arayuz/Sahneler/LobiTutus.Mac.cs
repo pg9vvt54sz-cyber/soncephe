@@ -71,7 +71,14 @@ namespace SonCephe.Web.Arayuz.Sahneler
         internal void GogusHedef(float x, float y, float z, in MacGirdi g, out float tx, out float ty, out float tz)
         {
             float wn = g.nisan * (1f - _ws), c = g.com * (1f - g.yat), sal = _faz * 2f, il = _wk * (1f - wn * .75f) * (1f - _wh) * (1f - c) * Mathf.Max(0f, Mathf.Cos(g.yon));
-            tx = Mathf.Clamp(x, -.3f, .55f) * (.82f - .62f * _wh) + .03f + .05f * _wk - .06f * wn + il * (.12f + .04f * _wd + .028f * Mathf.Cos(sal)) + .014f * _wy * (1f - wn) * (1f + Mathf.Cos(sal)) + .20f * g.savas * (1f - c) - .13f * c * (1f - wn) + .25f * _wd * (1f - wn) * (1f - _wh) * (1f - c); ty = _p[7] * (1f - .35f * Mathf.Abs(Mathf.Sin(g.yon)) * _wk) + Mathf.Clamp(y, -.6f, .6f) * (.34f + .1f * _wd + .22f * il) + .10f * Mathf.Sin(_faz) * _ad; tz = Mathf.Clamp(z, -.4f, .4f) * (.3f + .25f * il) - .05f * Mathf.Sin(_faz) * _ad;
+            tx = Mathf.Clamp(x, -.3f, .55f) * (.82f - .62f * _wh) + .03f + .05f * _wk - .06f * wn + il * (.05f + .02f * _wd + .028f * Mathf.Cos(sal)) + .014f * _wy * (1f - wn) * (1f + Mathf.Cos(sal)) + .12f * g.savas * (1f - c) - .13f * c * (1f - wn) + .08f * _wd * (1f - wn) * (1f - _wh) * (1f - c); ty = _p[7] * (1f - .35f * Mathf.Abs(Mathf.Sin(g.yon)) * _wk) + Mathf.Clamp(y, -.6f, .6f) * (.34f + .1f * _wd + .22f * il) + .10f * Mathf.Sin(_faz) * _ad; tz = Mathf.Clamp(z, -.4f, .4f) * (.3f + .25f * il) - .05f * Mathf.Sin(_faz) * _ad;
+        }
+        /// <summary>(158, aliAnim.js DIK) gövde daha dik: bel–boyun çizgisinin öne eğimi bas'ı aşınca aşan kısmın pay kadarı omurlarda geri alınır; kalca: savaş duruşunda kalçanın öne yatması (rad).</summary>
+        public const float DikBas = .03f, DikPay = .58f, DikKalca = .09f;
+        /// <summary>Üç omurun toplam doğrulması (rad, + geriye). cizgi: belden boyuna, dünya; c: çömelme.</summary>
+        public static float GovdeDik(Vector3 cizgi, Vector3 yuk, Vector3 ile, float c)
+        {
+            float a = Mathf.Clamp(Mathf.Atan2(Vector3.Dot(cizgi, ile), Vector3.Dot(cizgi, yuk)) - DikBas, 0f, 1.2f) * (DikPay * (1f - .5f * c)) / 2.4f; return a > .002f ? a * 3f : 0f;
         }
         /// <summary>Silah eldeyken baş hafifçe öne eğiktir (rad, + aşağı); nişanda, yatarken ve yukarı bakarken kalkar.</summary>
         /// <summary>Zıplarken baş ileri bakar. Koşu tutuşu başı öne eğik gövdeye göre geri kaldırır; gövde zıplayınca dikleşir, baş 20-30° göğe bakıyordu. yuz: yüzün yönü, egik: sonradan eklenecek baş eğimi, w: ağırlık. Dönen: başın sağ eksende döneceği açı (radyan, artı: aşağı).</summary>

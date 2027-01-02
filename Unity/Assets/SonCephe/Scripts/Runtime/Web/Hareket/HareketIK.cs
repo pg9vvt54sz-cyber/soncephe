@@ -77,9 +77,15 @@ namespace SonCephe.Web.Hareket
             if (acik)
             {   // nişanda dizler kırık, gövde öne, sol ayak önde; eğilirken bacaklar iki yana açılır: kalça iner, ayaklar yeni yerine basar
                 float a = Mathf.SmoothStep(0f, 1f, _sav), c = (float)d.com, e = _ac * (1f - .5f * (1f - c)), s0 = _govde.lossyScale.y; kal.position += s0 * (yuk * -(.075f * a * (1f - c) + .035f * e * (1f - c)) - ile * (.035f * a * (1f - c)));
-                var q = Aci(.17 * a * (1f - .7f * c), sag); Dondur(Hips, q); q = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(q), .5f); Dondur(Neck, q); Dondur(Head, _k[Neck] != null ? q : q * q);
+                var q = Aci(LobiTutus.DikKalca * a * (1f - .7f * c), sag); Dondur(Hips, q); q = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(q), .5f); Dondur(Neck, q); Dondur(Head, _k[Neck] != null ? q : q * q);
                 float kalk = s0 * .035f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(Mathf.Max(Mathf.Abs(_savH - _sav), .6f * Mathf.Abs(_acH - _ac)))) * (1f - .5f * c); f0 += s0 * (ile * (.15f * a * (1f - c)) - sag * (.13f * _ac + .03f * a)) + yuk * kalk; f1 += s0 * (ile * (-.15f * a * (1f - c)) + sag * (.13f * _ac + .04f * a)) + yuk * kalk;
                 q0 = Aci(-.10 * _ac, yuk) * q0; q1 = Aci(.10 * _ac + .30 * a * (1f - c), yuk) * q1;
+            }
+
+            if (d.hal == GovdeHali.Yer && _zip < 1f)
+            {   // gövde daha dik (aliAnim.js DIK): öne eğimin bir kısmı omurlarda geri alınır, baş aynı açıyla geri döner. Yerde yürürken; zıplama, tırmanma, yüzme ve yatma kendi kliplerinde kalır
+                var ust = _k[Neck] != null ? _k[Neck] : _k[Head]; float gd = LobiTutus.GovdeDik(ust.position - _k[Spine].position, yuk, ile, (float)d.com) * (1f - Mathf.SmoothStep(0f, 1f, _zip));
+                if (gd > 0f) { var q = Aci(-gd / _omurga, sag); Dondur(Spine, q); Dondur(Chest, q); Dondur(Upper, q); q = Aci(_k[Neck] != null ? gd * .5f : gd, sag); Dondur(Neck, q); Dondur(Head, q); }
             }
 
             _atisT = d.atis ? 0f : _atisT + dt; _zip = Mathf.MoveTowards(_zip, d.hal == GovdeHali.Yer && _a.zipla.hal != ZiplaHali.Yok ? 1f : 0f, dt / (_a.zipla.hal != ZiplaHali.Yok ? .1f : .3f)); bool atla = _a.AtlaSilahla; float sp = atla ? 1f : Mathf.SmoothStep(0f, 1f, _a.SilahPay); bool tut = detay >= 1 && (yer || atla) && d.el == ElHali.Silah && sp > 0f && _silah != null && _tutus != null && _tut.Hazir;

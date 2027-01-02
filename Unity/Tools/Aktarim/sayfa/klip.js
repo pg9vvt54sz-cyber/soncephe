@@ -3,6 +3,7 @@
 import * as DK from '/__aktar/dok.js';
 import { sadePoz } from '/aliSade.js'; import { KEMIK, KLIP, KANAL, VERI, OLCEK, PARMAK } from '/aliKlip.js'; import { YKLIP, YKANAL, YVERI } from '/aliYatKlip.js'; import { ZKLIP, ZKANAL, ZVERI } from '/aliZipKlip.js'; import { SURUNME } from '/aliYat.js'; import { tirPlan, tirYer } from '/aliTir.js'; import { DANS } from '/aliDansKlip.js'; import { vurul } from '/aliUst.js';
 import { sarjorEgri, dolum, PROFIL } from '/kavrama.js'; import { SILAH } from '/tutus.js'; import { HIZ103 } from '/ali103.js'; import { yuzDurum } from '/aliYuz.js'; import { egilIn } from '/aliSilah.js';
+import * as AN from '/aliAnim.js'; if (AN.DIK) AN.DIK.pay = 0; // (158) gövdenin doğrulması Unity'de çalışırken eklenir (HareketIK, LobiTutus.GovdeDik): kliplere işlenirse iki kez uygulanır
 const T = __scL.THREE, PI = Math.PI, V3 = T.Vector3, Q4 = T.Quaternion, coz = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
 const PAD = Object.keys(PARMAK), SAHNE = new T.Scene(), DUZ = () => 0, D0 = new DK.Dokucu(), yuv = (x, n = 4) => +x.toFixed(n);
 
