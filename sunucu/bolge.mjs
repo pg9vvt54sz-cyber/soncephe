@@ -12,8 +12,8 @@ export const ASAMA_DEV = [[420, 330, 2300, 0.3], [780, 150, 1250, 0.7], [1050, 1
 export const ASAMA_CANAKKALE = [[540, 260, 1050, 0.3], [880, 150, 620, 0.7], [1110, 110, 350, 1.2], [1290, 95, 190, 2.2], [1455, 85, 100, 3.5], [1605, 70, 50, 5.5], [1740, 60, 22, 8.5], [1890, 80, 0.1, 12]], // Karayel Adası (4×4 km, 100 kişi, 29 dk): ilk alan 7:00'de belirir
   ASAMA_ADA = [[420, 230, 1050, 0.3], [760, 150, 620, 0.7], [1000, 110, 350, 1.4], [1190, 90, 190, 2.6], [1350, 70, 95, 4.5], [1480, 60, 42, 7], [1595, 50, 16, 10], [1690, 50, 0.1, 12]], TAKVIM = { canakkale: ASAMA_CANAKKALE, ada: ASAMA_ADA };
 // son alanın yeri belli olan harita: { harita: [x, z] } ya da [[x, z, r]…]: her maç listeden biri, tohuma göre eşit olasılıkla seçilir.
-// Çanakkale 1915: alan her maç başka bölgede biter (şehir, kaleler ve köşeler de sıraya girer; yoksa bitişlerin beşte dördü boş kıra düşüyordu)
-export const BITIS = { canakkale: [[400, -235, 150], [-560, 310, 190], [-500, -310, 190], [620, -30, 120], [-60, 40, 110], [640, 500, 120], [90, -560, 210], [1150, -1275, 190], [1400, -1232, 90], [1745, -330, 110], [400, 1610, 140], [-1440, -230, 220], [-1280, 880, 130], [-480, 1240, 130], [-1150, -1270, 170]] };
+// Çanakkale 1915 (158): alan her maç ortadaki Boğaz Komuta Kalesi'nin avlusunda kapanır
+export const BITIS = { canakkale: [185, 90] };
 // kara(x, z): verilirse dairelerin ortası hep karada kalır (deniz ve göl olan haritalar)
 export function bolgeKur(tohum, X, Z, kara, takvim) { const ASAMA_ = typeof takvim === 'string' && TAKVIM[takvim] || (X > 2000 ? ASAMA_DEV : X > 700 ? ASAMA_ORTA : Z > X * 1.5 ? ASAMA_UZUN : ASAMA);
   const R = tohumla((tohum >>> 0) ^ 0x5bd1e995), C = [{ x: 0, z: 0, r: Math.hypot(X, Z) + 12 }], sin = (v, e) => Math.max(-e, Math.min(e, v)), ilk = (L, r) => Math.max(L * .4, L - r * .72); // ilk alan haritanın rastgele bir yerine düşer, büyük bölümü harita içinde kalır
