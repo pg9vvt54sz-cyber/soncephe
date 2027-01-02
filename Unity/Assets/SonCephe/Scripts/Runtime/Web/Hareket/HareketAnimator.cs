@@ -59,7 +59,9 @@ namespace SonCephe.Web.Hareket
         /// <summary>Yaralıyı biri kaldırıyor: emeklemeden diz üstüne, oradan ayağa kalkar.</summary>
         public bool kaldiriliyor; int _bic; float _eyTur;
         /// <summary>İki el de meşgul: silah elde değil sırtta çizilir (sosyal hareket, merdiven, tırmanma, iyileşme, kaldırma, kask).</summary>
-        public bool IkiEl => _jest.Length > 0 || Son.hal == GovdeHali.Merdiven || Son.hal == GovdeHali.Tirman && HareketAdlari.IkiElliTirman(Son.tirKayit) || _e.Length > 0 && _eyS > 0f && (_eyTut || _eyT < _eyS) && HareketAdlari.IkiElli(_e);
+        /// <summary>Araca binerken ve inerken silah sırttadır.</summary>
+        public bool sirtta;
+        public bool IkiEl => sirtta || Son.yarali || _jest.Length > 0 || Son.hal == GovdeHali.Merdiven || Son.hal == GovdeHali.Tirman && HareketAdlari.IkiElliTirman(Son.tirKayit) || _e.Length > 0 && _eyS > 0f && (_eyTut || _eyT < _eyS) && HareketAdlari.IkiElli(_e);
         /// <summary>Engelin üstünden silahla atlıyor: silah göğüste tutulur, sol el engele dayanır.</summary>
         public bool AtlaSilahla => Son.hal == GovdeHali.Tirman && Son.el == ElHali.Silah && !HareketAdlari.IkiElliTirman(Son.tirKayit);
         /// <summary>Süren bıçak vuruşu (BicakYolu.No; 0: yok) ve evresi 0–1.</summary>

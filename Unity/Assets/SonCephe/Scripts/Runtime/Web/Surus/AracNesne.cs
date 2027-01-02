@@ -41,10 +41,14 @@ namespace SonCephe.Web.Surus
         }
         internal void GorunumBirak() { if (gor != null) UnityEngine.Object.Destroy(gor.gameObject); gor = null; }
 
+        readonly float[] _kapi = new float[4]; readonly int[] _kapiKare = new int[4]; bool _kapiAcik;
+        /// <summary>Binen ya da inen her karede yazar (açı, radyan); yazan kalmayınca kapı kendisi kapanır.</summary>
+        internal void KapiAc(int i, float a) { if (i < 0 || i > 3) return; _kapi[i] = a; _kapiKare[i] = Time.frameCount; _kapiAcik = true; if (gor != null) gor.KapiKoy(_kapi); }
+        void KapiKare(float dt) { if (!_kapiAcik) return; bool ac = false; for (int i = 0; i < 4; i++) { if (_kapi[i] != 0f && Time.frameCount > _kapiKare[i] + 1) _kapi[i] = Mathf.MoveTowards(_kapi[i], 0f, dt * 4f); ac |= _kapi[i] > 0f; } _kapiAcik = ac; gor.KapiKoy(_kapi); }
         /// <summary>Hesaplanan pozu görünüme yazar.</summary>
         internal void Ciz(float dt)
         {
-            if (gor == null) return; gor.transform.SetPositionAndRotation(Konum, Donus); if (gor.Enkaz) { if (d.Hava) EnkazEgim(); return; } gor.Poz(d, dt);
+            if (gor == null) return; gor.transform.SetPositionAndRotation(Konum, Donus); if (gor.Enkaz) { if (d.Hava) EnkazEgim(); return; } gor.Poz(d, dt); KapiKare(dt);
             if (d.bil.makineli) { bool ac = kapakT > 0f || kisi.Length > 1 && kisi[1] >= 0; if (kapakT > 0f) kapakT -= dt; float h = ac ? 1f : 0f, e = Mathf.MoveTowards(kapak, h, dt / .7f); if (e != kapak) { kapak = e; gor.KapakKoy(kapak); } }
         }
         // düşmüş hava aracı yana yatık durur (hava51.js patla)

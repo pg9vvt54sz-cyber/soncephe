@@ -73,7 +73,7 @@ namespace SonCephe.Web.Hareket
                 bool par = ad == "Parachute"; double s = Math.Sin(kok), c = Math.Cos(kok), on = vx * s + vz * c, yan = -vx * c + vz * s, hd = d.hiz > 3 && on > -.35 * d.hiz ? HM.Kis(Math.Atan2(-yan, on), -1.5, 1.5) : 0, w = hd - yw; yw += w * HM.Pay(dt, 3.5);
                 hava.Kare(d.hiz, -vy, HM.Kis(-w * 14, -13, 13) + yan * .3, par, par ? (1 - HM.Yum(1, 3, d.hiz)) * .6 : 0, double.NaN, dt); d.hal = par ? GovdeHali.Parasut : GovdeHali.Dusus; d.havaDal = hava.dal; d.havaIl = hava.il; d.havaFr = hava.fr; d.havaYan = hava.yan; d.kanatSure = hava.ac;
             }
-            else d.hal = durus.hal != YatHali.Yok ? GovdeHali.Yat : GovdeHali.Yer;
+            else d.hal = yarali || durus.hal != YatHali.Yok ? GovdeHali.Yat : GovdeHali.Yer;
             if (d.hal != GovdeHali.Yuzme && yuz.var) yuz.Bitti(); if (d.hal != GovdeHali.Dusus && d.hal != GovdeHali.Parasut) hava.var = false; return d;
         }
         static bool Bas(string a, string b) => a.StartsWith(b, StringComparison.Ordinal);
