@@ -83,4 +83,20 @@ def kuruDuvar(k, L=6, h=1.05, kir=False):
             if kir and r_ * H > h * (.25 + .75 * abs(x / L * 2)): continue
             k.tas((x, r_ * H + H * .45, k.j(.05)), (L / m * 1.22, H * 1.35, .5 - r_ * .03), 'kaya' if k.r.random() < .6 else 'blok', don=False)
     kutuB(k, -L / 2, L / 2, 0, h * (.9 if not kir else .5), -.27, .27)
-MODEL = {'BalkonluEv': dict(f=balkonluEv, uz=620), 'SaglamEv': dict(f=saglamEv, uz=620), 'YikikEv': dict(f=lambda k: saglamEv(k, 33, True), uz=620), 'HarabeEv': dict(f=harabe, uz=560), 'Cesme': dict(f=cesme, uz=300), 'KuruDuvar': dict(f=kuruDuvar, uz=260), 'KuruDuvarYikik': dict(f=lambda k: kuruDuvar(k, 6, 1.05, True), uz=260)}
+def kiremitMoloz(k, R=2.1):
+    """çöken çatıdan dökülen yığın: kırık alaturka kiremitler, moloz ve üstüne devrilmiş kirişler"""
+    k.moloz((0, 0, 0), R, 34, yuk=.75); n = (74, 34, 12)[k.d]; m = (6, 4, 3)[k.d]
+    for i in range(n):
+        a = k.r.random() * 6.283; q = k.r.random() ** .62 * R * 1.15; s = (1, 1.2, 1.7)[k.d]; r0, L = .105 * s, k.r.uniform(.2, .44) * s; y = .78 * max(0, 1 - q / (R * 1.2)) ** 1.2 + .07
+        M_ = rot(k.r.random() * 6.3, k.j(.5), k.j(.6) + (pi if k.r.random() < .3 else 0)); c = V(cos(a) * q, y, sin(a) * q); P, N, U, I = [], [], [], []
+        for t, rr in ((-1, r0), (1, r0 * .8)):
+            for yz in (1, 0):
+                for j in range(m + 1): f = pi * j / m; d = V(cos(f), sin(f), 0); P.append(c + M_ @ (d * (rr - (0 if yz else .016)) + V(0, 0, t * L / 2))); N.append(M_ @ (d if yz else -d)); U.append((j / m * .14 + i * .037, t * L * .22 + i * .11))
+        g = m + 1
+        for j in range(m):
+            for o, ters in ((0, 0), (g, 1)): x = [o + j, o + j + 1, o + j + 1 + 2 * g, o + j + 2 * g]; x = x[::-1] if ters else x; I += [x[0], x[1], x[2], x[0], x[2], x[3]]
+        for o in (0, 2 * g): # kırık ağız kalınlığı
+            for j in range(m): x = [o + j, o + j + 1, o + g + j + 1, o + g + j]; I += [x[0], x[1], x[2], x[0], x[2], x[3], x[0], x[2], x[1], x[0], x[3], x[2]] if k.d < 2 else []
+        t = k.r.uniform(.82, 1.16); k.ham(np.array(P), np.array(N), U, I, 'kiremit', (t * 1.05, t, t * .96))
+    for i in range(7 if k.d < 2 else 4): a = -.5 + i * .33 + k.j(.2); L = k.r.uniform(2.0, 3.4); p = V(cos(a) * .3 + k.j(.5), .25 + .07 * i, sin(a) * .5 + k.j(.5)); d = birim(V(cos(a), .32 + k.j(.24), sin(a))); k.kalas(p - d * L * .42, p + d * L * .58, k.r.uniform(.12, .19), k.r.uniform(.1, .15), 'kalas', (.78, .7, .62))
+MODEL = {'KiremitMoloz': M(kiremitMoloz, [(-1.2, 1.2, 0, .6, -1.2, 1.2, 'tahta')], uz=240, tohum=7), 'BalkonluEv': dict(f=balkonluEv, uz=620), 'SaglamEv': dict(f=saglamEv, uz=620), 'YikikEv': dict(f=lambda k: saglamEv(k, 33, True), uz=620), 'HarabeEv': dict(f=harabe, uz=560), 'Cesme': dict(f=cesme, uz=300), 'KuruDuvar': dict(f=kuruDuvar, uz=260), 'KuruDuvarYikik': dict(f=lambda k: kuruDuvar(k, 6, 1.05, True), uz=260)}

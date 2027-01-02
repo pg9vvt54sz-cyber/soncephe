@@ -26,7 +26,7 @@ def kuru(k, h, r, c=(.21, .19, .18), ust=(.36, .33, .31), egri=.6, kol=7, yay=.9
     for i in range(kol if k.d < 2 else kol // 2 + 1): t = bas + (1 - bas) * (i + .5) / kol; j = min(len(G) - 2, int(t * (len(G) - 1))); a = a0 + i * 2.4 + k.j(.5); dal(G[j] + (G[j + 1] - G[j]) * (t * (len(G) - 1) - j), birim(V(cos(a) * yay, k.r.uniform(.25, .9), sin(a) * yay)), h * .42 * (1.15 - t * .6) * k.r.uniform(.75, 1.15), r * (1.02 - t * .72) * .62, 0)
     if k.d < 2: [k.boru([G[-1] + V(cos(a) * r * .15, -.1, sin(a) * r * .15), G[-1] + V(cos(a) * r * .25, k.r.uniform(.2, .6), sin(a) * r * .25)], [r * .16, .008], 'kabuk', (.62, .47, .33) if i % 2 else c, 4) for i, a in enumerate((.3, 1.6, 2.9, 4.4))] # kırık tepe kıymıkları
     if kok and k.d < 2: [k.boru([(0, r * .9, 0), (cos(a) * r * 1.5, .07, sin(a) * r * 1.5), (cos(a) * r * 3.2, -.14, sin(a) * r * 3.2)], [r * .6, r * .34, .03], 'kabuk', c, 5) for a in (.4, 1.7, 2.9, 4.1, 5.4)]
-    for i in range(min(yap, len(U))): e = U[(i * 5) % len(U)]; w = k.r.random() * 6.3; t = k.r.uniform(.5, .75); k.yaprak('cam', e, V(cos(w), k.j(.4), sin(w)), V(k.j(.4), .7, k.j(.5)), 1.5, 1.3, (t * 1.5, t * .62, t * .5), G[-1])
+    for i in range(min(yap, len(U))): e = U[(i * 5) % len(U)]; w = k.r.random() * 6.3; t = k.r.uniform(.5, .75); k.yaprak('cam', e, V(cos(w), k.j(.4), sin(w)), V(k.j(.4), .7, k.j(.5)), 1.5, 1.3, (t * .85, t * 1.0, t * .7), G[-1])
 def tasSerp(k, n, a, b, r, topr=0):
     """çamura gömülü soluk taşlar"""
     for i in range((n, max(2, n * 2 // 3), max(2, n // 3))[k.d]): w = i * 2.4 + k.j(.5); q = r * sqrt((i + .4) / n); g = k.r.uniform(a, b) * (1.5 if i == 0 else 1); t = k.r.uniform(.86, 1.16); k.tas((cos(w) * q, g * .16, sin(w) * q), (g * 1.35, g * .8, g), 'kaya', (1.22 * t, 1.08 * t, .9 * t))

@@ -175,6 +175,25 @@ class Ag:
         """döküntü yığını"""
         n = n if s.d == 0 else n // 2 if s.d == 1 else max(3, n // 6)
         for _ in range(n): a = s.r.random() * 6.283; q = s.r.random() ** .7 * r; x, z = c[0] + cos(a) * q, c[2] + sin(a) * q; b = s.r.uniform(*bo) * (1.25 - .5 * q / r) * (1, 1.25, 1.9)[s.d]; h = yuk * max(0, 1 - q / r) ** 1.3 * s.r.random(); g = yer(x, z) if yer else 0; s.tas((x, c[1] + g + h + b * .22, z), (b * s.r.uniform(.9, 1.5), b * s.r.uniform(.6, .9), b * s.r.uniform(.8, 1.2)), kat if s.r.random() < .75 else 'moloz')
+    def kirikTas(s, c, b, kat='blok', renk=None, alt=-.05):
+        """yıkılan duvardan düşmüş kesme taş: düz yüzlü, köşeleri kopmuş, gelişigüzel yatık"""
+        n = (3, 2, 1)[s.d]; g = np.linspace(-1, 1, n + 1); r = s.r; P, T = [], []
+        for e in range(3):
+            for yn in (-1, 1):
+                o = len(P); a1, a2 = (e + 1) % 3, (e + 2) % 3
+                for i in range(n + 1):
+                    for j in range(n + 1): q = np.zeros(3); q[e] = yn; q[a1] = g[i]; q[a2] = g[j]; P.append(q)
+                for i in range(n):
+                    for j in range(n): x = [o + i * (n + 1) + j, o + (i + 1) * (n + 1) + j, o + (i + 1) * (n + 1) + j + 1, o + i * (n + 1) + j + 1]; x = x if yn > 0 else x[::-1]; T += [[x[0], x[1], x[2]], [x[0], x[2], x[3]]]
+        P = np.array(P); t = r.random() * 50; P += np.stack([fbm3(P * 1.1 + t + w * 9, 2) for w in range(3)], 1) * .16
+        for _ in range(3): d = birim(V(r.choice([-1, 1]) * r.uniform(.5, 1), r.choice([-1, 1]) * r.uniform(.4, 1), r.choice([-1, 1]) * r.uniform(.5, 1))); u = P @ d; P -= np.outer(np.maximum(0, u - r.uniform(.95, 1.25)), d)
+        X = P * np.array(b) / 2; R = rot(r.random() * 6.3, r.uniform(-.45, .45), r.uniform(-.4, .4)); X = X @ R.T; X[:, 1] = np.maximum(X[:, 1], alt - 0 * c[1] - b[1] * .32); T = np.array(T); G = X[T]; fn = np.cross(G[:, 1] - G[:, 0], G[:, 2] - G[:, 0]); N = np.zeros_like(X); [np.add.at(N, T[:, q], fn) for q in range(3)]; N /= np.linalg.norm(N, axis=1, keepdims=True) + 1e-9
+        e = np.repeat(np.arange(6) // 2, (n + 1) ** 2); E = np.array([[1, 2], [2, 0], [0, 1]])[e]; Y = P * np.array(b) / 2; U = np.take_along_axis(Y, E, 1) / OLC[kat] + t; s.ham(X + np.array(c, float), N, U, T, kat, s.tonla(.12) if renk is None else renk)
+    def blokMoloz(s, c, r, n, bo=(.35, .95), yuk=.9):
+        """kırık sur blokları + aralarında küçük döküntü"""
+        m = n if s.d == 0 else n * 2 // 3 if s.d == 1 else max(3, n // 3)
+        for i in range(m): a = i * 2.39996 + s.j(.5); q = sqrt((i + .2) / m) * r; b = s.r.uniform(*bo) * (1.2 - .5 * q / r); h = yuk * max(0, 1 - q / r) ** 1.2; f = s.r.uniform(.85, 1.15); s.kirikTas((c[0] + cos(a) * q, c[1] + h + b * .2, c[2] + sin(a) * q), (b * s.r.uniform(1.1, 1.6), b * s.r.uniform(.6, .85), b * s.r.uniform(.8, 1.1)), 'blok' if s.r.random() < .8 else 'kaya', (1.12 * f, .99 * f, .84 * f))
+        s.moloz(c, r * 1.25, n * 2, bo=(.06, .2), yuk=yuk * .6) if s.d < 2 else None
     # ---- kiremitli çatı yüzeyi: sol alt köşe o, en yönü u (saçak boyu), yukarı yönü v (eğim), ölçü w × h. delik(x, y) → True: kiremit yok
     def kiremit(s, o, u, v, w, h, delik=None, mertek=True, aks=.26, boy=.42, renk=(1, 1, 1), hx=None):
         o, u, v = (np.array(q, float) for q in (o, u, v)); n = np.cross(u, v); n = n * np.sign(n[1] if abs(n[1]) > 1e-6 else 1); aks, boy = aks * getattr(s, 'kirOl', 1), boy * getattr(s, 'kirOl', 1); nx = max(1, round(w / aks)); aks = w / nx; ny = max(1, round(h / boy)); boy = h / ny; ok = OLC['kiremit']

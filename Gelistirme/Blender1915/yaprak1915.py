@@ -55,4 +55,12 @@ def birles(D, KOK):
         if h: M_ = (c * al[..., None]).sum((0, 1)) / al.sum(); c = np.clip(c * (np.array(h) * 1.15 / M_), 0, 255)
         k = 3; al[:k] = al[-k // 2 * 0 - 1:] = 0; al[:, :k] = al[:, -k:] = 0; al = np.clip(al * 1.35, 0, 1); d_, ix = nd.distance_transform_edt(al < .5, return_indices=True); c = c[ix[0], ix[1]]; O[y:y + g, x:x + g, :3] = c; O[y:y + g, x:x + g, 3] = al * 255
     im = Image.fromarray(O.astype(np.uint8), 'RGBA'); im.save(KOK + '/web/harita/c1915/yaprak.png', optimize=True); z = Image.new('RGBA', (1024, 1024), (150, 165, 190, 255)); z.alpha_composite(im); z.convert('RGB').save(D + '/yaprak_bak.jpg'); print(os.path.getsize(KOK + '/web/harita/c1915/yaprak.png') >> 10, 'KB')
-if __name__ == '__main__': (hucre if sys.argv[1] == 'hucre' else birles)(*sys.argv[2:])
+def yesil(KOK):
+    """Kullanıcı isteği: bütün bitkiler yeşil. Atlasın pembe, kırmızı ve sarı hücreleri yaprağa ve yeşil ota çevrilir (dal ve sap kahverengisi kalır)"""
+    from PIL import Image
+    f = KOK + '/web/harita/c1915/yaprak.png'; im = Image.open(f).convert('RGBA'); z = im.crop((512, 0, 1024, 512)).resize((256, 256), Image.LANCZOS).transpose(Image.FLIP_LEFT_RIGHT); im.paste(z, (512, 768)); a = np.asarray(im, float).copy()
+    def boya(x, y, g, hd, esik=None, kar=1.0): # parlaklık deseni korunur, renk yeşile çekilir
+        c = a[y:y + g, x:x + g, :3]; l = c @ np.array([.3, .55, .15]); m = (a[y:y + g, x:x + g, 3] > 128) & (l > 0); M_ = esik(c) if esik else np.ones(l.shape, bool); o = l[m & M_].mean() if (m & M_).any() else 1; n = np.clip(np.array(hd, float) * (1 + (l / o - 1) * kar)[..., None], 0, 255); c[M_] = n[M_]
+    boya(0, 768, 256, (78, 128, 44), lambda c: c[..., 0] > c[..., 1] * 1.1, .8); boya(256, 768, 256, (88, 132, 46), None, .9); boya(512, 768, 256, (74, 116, 44), lambda c: c[..., 1] > c[..., 2] * 1.06, 1); boya(512, 512, 256, (84, 124, 44), None, .9); boya(768, 512, 256, (72, 108, 42), None, .95); boya(512, 0, 512, (82, 118, 56), lambda c: c[..., 1] > c[..., 2] * 1.10, 1)
+    Image.fromarray(a.astype(np.uint8), 'RGBA').save(f, optimize=True)
+if __name__ == '__main__': {'hucre': hucre, 'birles': birles, 'yesil': yesil}[sys.argv[1]](*sys.argv[2:])
