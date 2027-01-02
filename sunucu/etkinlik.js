@@ -5,7 +5,7 @@
 'use strict';
 const crypto = require('crypto'), KDM = require('./kademe.js');
 const ODUL = 'a.SporAraba', YOL = 10, FIYAT = [500, 1000, 1500, 2000, 2500, 3000, 3500, 4000, 4500, 5000]; // n. atışın fiyatı. Her atış en az 1 adım olduğundan yol en çok YOL atışta biter
-const KIRMIZI = 50; // yüzde: 2 adım gelme olasılığı; geri kalanı mavi, 1 adım. Telefona gider ve ekranda yazılır
+const KIRMIZI = 10; // yüzde: 2 adım gelme olasılığı (02.01.2027, kullanıcının isteği: zor çıksın; önceden 50); geri kalanı mavi, 1 adım. Telefona gider ve ekranda yazılır
 if (FIYAT.length !== YOL || !KDM.ARAC[ODUL.slice(2)] || !(KIRMIZI > 0 && KIRMIZI < 100)) throw new Error('etkinlik tablosu hatalı');
 const tam = (v, ust) => Number.isSafeInteger(v) && v > 0 ? Math.min(v, ust) : 0;
 

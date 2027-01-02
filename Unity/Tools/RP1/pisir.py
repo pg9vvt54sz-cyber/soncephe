@@ -6,7 +6,7 @@ def _dug(nt,t,**k):
     n=nt.nodes.new(t)
     for a,b in k.items(): setattr(n,a,b)
     return n
-def pisir(s,yol,hedef=.4,hata=.002,en=1024,ornek=10,ao=.10,kenar=.006,resim=None,kalite=88,isik=(-.38,.80,.46),tane=700.,aci=66,yogun=1.,buyut=2.2):
+def pisir(s,yol,hedef=.4,hata=.002,en=1024,ornek=10,ao=.10,kenar=.006,resim=None,kalite=88,isik=(-.38,.80,.46),tane=700.,aci=66,yogun=1.,buyut=2.2,isikli=0.):
     """s: Mod. resim: (dosya) → doku ağırlığı 1 olan köşeler bu görseli kendi uv'siyle taşır. Döner: yeni diziler (P,N,C,M,S,U,T)"""
     P,N,C,M,S_,U,T=s.normal(); O=np.c_[N*.25,C*.5,M*.3,U*S_[:,4:5]*.5]; T=sade(P,O,T,[[hedef,hata]])[0] if hedef<1 else T
     k=np.unique(T); y=np.full(len(P),-1); y[k]=np.arange(len(k)); P,N,C,M,S_,U=[a[k] for a in(P,N,C,M,S_,U)]; T=y[T]; T=T[(T[:,0]!=T[:,1])&(T[:,1]!=T[:,2])&(T[:,0]!=T[:,2])]
@@ -31,8 +31,8 @@ def pisir(s,yol,hedef=.4,hata=.002,en=1024,ornek=10,ao=.10,kenar=.006,resim=None
         n=D('ShaderNodeMix',data_type='RGBA',clamp_factor=True); [L(x,n.inputs[i]) if hasattr(x,'is_linked') else setattr(n.inputs[i],'default_value',x) for i,x in((0,t),(6,a),(7,b))]; return n.outputs[2]
     def carp(a,f): n=D('ShaderNodeVectorMath',operation='SCALE'); L(a,n.inputs[0]); L(f,n.inputs['Scale']); return n.outputs[0]
     at=lambda ad:D('ShaderNodeVertexColor',layer_name=ad).outputs[0]; ayir=lambda c:(lambda n:(L(c,n.inputs[0]),n.outputs)[1])(D('ShaderNodeSeparateColor'))
-    renk=at('renk'); ml=ayir(at('mal')); ek=ayir(at('ek')); met,pur=ml[0],ml[1]; geo=D('ShaderNodeNewGeometry'); bv=D('ShaderNodeBevel',samples=4); bv.inputs[0].default_value=kenar; nb=bv.outputs[0]; nd_=geo.outputs['Normal']
-    if resim: im=D('ShaderNodeTexImage',image=bpy.data.images.load(resim)); uvn=D('ShaderNodeUVMap',uv_map='ref'); L(uvn.outputs[0],im.inputs[0]); renk=kars(ek[0],renk,im.outputs[0])
+    renk=at('renk'); ml=ayir(at('mal')); ek=ayir(at('ek')); met,pur=ml[0],ml[1]; ekr=ek[0]; ek=[mat('MULTIPLY',ek[0],1.-isikli) if isikli else ek[0],ek[1],ek[2]]; geo=D('ShaderNodeNewGeometry'); bv=D('ShaderNodeBevel',samples=4); bv.inputs[0].default_value=kenar; nb=bv.outputs[0]; nd_=geo.outputs['Normal']
+    if resim: im=D('ShaderNodeTexImage',image=bpy.data.images.load(resim)); uvn=D('ShaderNodeUVMap',uv_map='ref'); L(uvn.outputs[0],im.inputs[0]); renk=kars(ekr,renk,im.outputs[0])
     A=D('ShaderNodeAmbientOcclusion',samples=6); A.inputs['Distance'].default_value=ao; g=mat('POWER',A.outputs['AO'],1.25*yogun); g2=D('ShaderNodeAmbientOcclusion',samples=4); g2.inputs['Distance'].default_value=ao*.18; gi=g2.outputs['AO']
     I=np.array(isik,float); I/=np.linalg.norm(I); H=I+V(0,.15,1.); H/=np.linalg.norm(H); d=vec('DOT_PRODUCT',nb,tuple(I)); wr=mat('MULTIPLY_ADD',d,.5,.5); nx=D('ShaderNodeSeparateXYZ'); L(nb,nx.inputs[0]); on=mat('ADD',mat('MULTIPLY',mat('MAXIMUM',nx.outputs[2],0.),.62),mat('MULTIPLY',mat('MAXIMUM',mat('MULTIPLY',nx.outputs[2],-1.),0.),.40)); isk=mat('MINIMUM',mat('ADD',mat('ADD',.38,on),mat('MULTIPLY',mat('MAXIMUM',nx.outputs[1],-.25),.88)),1.30) # görseldeki ışık: üst açık, ön orta, yanlar koyu
     # kenar parlaması: bevel normali ışığa yüz normalinden daha çok dönüyorsa açık, az dönüyorsa koyu

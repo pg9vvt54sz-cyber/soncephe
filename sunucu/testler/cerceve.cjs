@@ -7,7 +7,7 @@ let ok = 0, kal = 0; const D = (ad, v, ek) => { if (v) ok++; else { kal++; conso
   for (let g = 0; g < 10; g++) {
     const p = P(g), c = K.cerGor(p), bek = g === 6 ? 'tac.0' : g === 7 ? 'tac.00' : AD[g]; D('otomatik ' + AD[g], c === bek, [c, K.grup(K.rutbe(p))]);
     for (let h = 0; h < 10; h++) D(`${AD[g]} rütbesinde ${AD[h]} seçimi`, K.cerGecer(AD[h], p) === (h <= g)); D('çerçevesiz', K.cerGor({ ...p, cr: 'yok' }) === 'oto' + g);
-    if (W) { const z = W.cerCoz(c), eski = K.CER_AD[g]; D('web eskisi gibi görür ' + AD[g], (z ? z.a : '') === eski && (!z || !z.s), [c, z]); D('web çerçevesiz', W.cerCoz('oto' + g) === null && W.cerceve('oto' + g) === ''); }
+    if (W) { const z = W.cerCoz(c), o = W.cerCoz('oto' + g); D('web doğru çerçeveyi görür ' + AD[g], z && z.g === g && !z.s, [c, z]); D('web’de çerçevesiz yok', o && o.g === g && W.cerceve('oto' + g) !== '', [g, o]); }
     D('kısa kod', K.kodTemiz('-'.repeat(13), p)[9] === { 6: 't', 7: 't' }[g] || K.kodTemiz('-'.repeat(13), p)[9] === K.CERCEVE[AD[g]][0], K.kodTemiz('-'.repeat(13), p));
   }
   D('harfler tek', new Set(Object.values(K.CERCEVE).map(x => x[0])).size === Object.keys(K.CERCEVE).length); { const p = P(7, { cr: 'as' }); K.temizle(p); D('seçim silinmez', p.cr === 'as'); const q = P(2, { cr: 'fatih' }); K.temizle(q); D('kilitli seçim silinir', q.cr === ''); }

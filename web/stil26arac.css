@@ -20,6 +20,6 @@ body:not(.touch):not(.edArac) .arc{display:none!important}
 body.editing:not(.edArac) #hud .arc{display:none!important}body.editing.edArac #hud .arc{display:grid!important}body.editing.edArac #aGos{display:flex}body.editing.edArac #hud .tb:not(.arc),body.editing.edArac #joy,body.editing.edArac #hud .qs,body.editing.edArac #hud .tr,body.editing.edArac #hud .ws,body.editing.edArac #pick,body.editing.edArac #feed,body.editing.edArac #sayac{display:none!important}
 #edArac{white-space:nowrap}body.edArac #edArac{background:var(--altin,#f2b632);color:#1c1605}
 /* garaj */
-.esya.arac img{object-fit:contain;padding:2px}.esya .kldt{position:absolute;right:6px;top:6px;width:18px;height:18px;color:#ffd98a;filter:drop-shadow(0 1px 2px #000)}.esya.kilit.arac i{color:#ffb7a8}
+
 /* araçta öldürme yazıları sol okların üstünde durur */
 body.aracta:not(.editing) .feed{left:calc(118px + var(--sal,0px));bottom:calc(266px + var(--sab))}

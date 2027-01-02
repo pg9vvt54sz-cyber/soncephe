@@ -48,7 +48,6 @@ Hepsi gerçek 3B geometridir; şekil ve renk verilen görsellerden ölçülerek 
 | Eşya | Üçgen | Dosya |
 |---|---|---|
 | Taç | 14.592 / 6.566 / 2.248 / 458 | 532 KB |
-| Saç | 66.394 / 23.901 / 9.808 / 680 | 2,0 MB |
 | Ayı çantası (3 boy) | 28.620–38.448 → 1.426–1.602 | 1,0–1,4 MB |
 | Çanta askısı (kolçak) | 49.112 / 17.679 / 7.548 / 1.785 | 1,3 MB |
 | M416 + şarjör | 20.354 / 7.886 / 2.289 / 793 | 0,8 MB |
@@ -93,10 +92,16 @@ RP ekranı beş kez açılıp kapatıldı: birikme yok (kapalıyken her seferind
 Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç, genel ayarlar, ses, düzen kodları, araçta oturuş, araçların devrilmemesi, tırmanma ve eski kostümler geçti.
 `v118/desen118` 7 adımda, `v51/efekt_ayri` 6 adımda kalıyor; ikisi de RP öncesi sürümde (147.0-1) aynı adımlarda kalıyor.
 
+## 150: Buz Perisi ve ücretsiz ödüller
+- 20. seviyedeki saç kalktı, yerine 3B "Buz Perisi" kıyafeti geldi; 20 Buz Perisi, 22 AKM - Gül Kurusu ve 82 Pembe Takım ücretsiz sıradadır. UC toplamı 600 kaldı.
+- Saç hakkı olan hesap ilk girişte Buz Perisi hakkını alır, saç silinir (`rp.js` goc).
+- Kıyafet projede sıfırdan çizildi (`Unity/Tools/RP1/kis.py`, `kis_doku.py`, `kis_giy.py`); başka oyunun dosyası kullanılmadı. Etek bacak kemiklerine bağlı gerçek kumaş hareketi yapar, çömelince uyluğa oturur.
+- Eldiveni kıyafetle birlikte gelir; oyuncu kendi eldivenini seçtiyse o görünür.
+
 ## Bilinen sınırlar
 - Kelebek Dansı için görsel gelmedi; metindeki sıra uygulandı. Kalp hareketinin hazır kaydı bulunmadığından o bölümde kollar elle yerleştirildi; dansın geri kalanı gerçek hareket kaydıdır.
-- Başörtülü karakterlerde RP saçı gösterilmez, taç örtünün üstünde durur.
-- Taç takılıyken kask görünmez, koruması aynıdır. Çanakkale üniformasında taç, saç ve kanat görünmez.
+- Başörtülü karakterlerde taç örtünün üstünde durur.
+- Taç takılıyken kask görünmez, koruması aynıdır. Çanakkale üniformasında taç ve kanat görünmez.
 - Avatar, çerçeve, arka plan, ünvan ve emoji önizlemesi 2 boyutludur (eşyanın kendisi de öyle).
 - Gerçek iPhone ve Android'de denenmedi.
 
@@ -122,9 +127,9 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | 17 | 5 UC |  |
 | 18 | 5 UC |  |
 | 19 | 10 UC |  |
-| **20** | **Kelebek Prenses Saçı** | Pembe Tomurcuk Profil Arka Planı |
+| **20** | Pembe Tomurcuk Profil Arka Planı | **Buz Perisi Kıyafeti** |
 | 21 | Taç Emojisi |  |
-| 22 | AKM - Gül Kurusu |  |
+| 22 | 5 UC | AKM - Gül Kurusu |
 | 23 | 5 UC |  |
 | 24 | Pembe Ayı Avatarı |  |
 | 25 | 25 UC | 5 UC |
@@ -155,13 +160,13 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | **50** | **M416 - Kelebek Kraliçesi** | 5 UC |
 | 51 | 5 UC |  |
 | 52 | Lavanta Gecesi Profil Arka Planı |  |
-| 53 | 10 UC |  |
+| 53 | 5 UC |  |
 | 54 | 5 UC |  |
 | 55 | 5 UC | Üzgün Emojisi |
 | 56 | 25 UC |  |
 | 57 | Yıldız Emojisi |  |
 | 58 | Kristal Gül Avatarı |  |
-| 59 | 10 UC |  |
+| 59 | 5 UC |  |
 | **60** | **Kelebek Dansı** | 5 UC |
 | 61 | 5 UC |  |
 | 62 | 10 UC |  |
@@ -184,7 +189,7 @@ Eski sistemler: Karayel, Çanakkale ve Ambar genel denemesi, iki oyunculu araç,
 | 79 | 5 UC |  |
 | 80 | 25 UC | 5 UC |
 | 81 | 5 UC |  |
-| 82 | Pembe Takım |  |
+| 82 | 5 UC | Pembe Takım |
 | 83 | 5 UC |  |
 | 84 | 10 UC |  |
 | 85 | Pembe Ateş Emojisi | Kupa Emojisi |
