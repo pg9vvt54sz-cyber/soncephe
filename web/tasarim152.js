@@ -15,4 +15,6 @@ export function cubuk(kutu, kap = kutu?.parentElement) { if (!kutu || !kap) retu
 export const SIKKE = '<svg class="sgUc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11.300" fill="#a8690c"/><circle cx="12" cy="12" r="10" fill="#ffd24d"/><circle cx="12" cy="12" r="7.800" fill="#f2a81d"/><path d="M12 5.600l1.900 4.100 4.500.5-3.300 3 .9 4.400-4-2.200-4 2.200.9-4.400-3.300-3 4.500-.5z" fill="#5a3206"/></svg>', LEVHA = '<img class="ucI" src="img/uc/uc.webp" alt="UC">';
 export const ucKutu = (deger, tur = 'l', cls = '', id = '') => `<button class="mzU ${cls}" data-ucac aria-label="UC al">${cls === 'acik' ? '' : '<i class="odZ kes"></i>'}${tur === 'c' ? SIKKE + '<u>UC</u>' : LEVHA}<b ${id ? `id="${id}"` : ''}>${deger}</b><em>+</em></button>`;
 /** Mağaza sayfalarının kesik köşeli düğme zemini */
+/** UC levhası simgesi */
+export const UCL = LEVHA;
 export const KZ = '<i class="odZ kes"></i>';
