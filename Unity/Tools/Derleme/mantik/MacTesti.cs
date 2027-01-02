@@ -78,13 +78,17 @@ static class MacTesti
     static async Task Sarjor(Oyuncu a) { int s = a.Silah; a.Silah = AgTablo.SilahNo("M1911"); await Uyu(300); a.Silah = s; await Uyu(200); }
 
     // ================================================================ Çanakkale
-    static async Task Savas()
+    // Çanakkale 1915'te motorlu araç ve karargâh yoktur: araç, füze, tank, uçak bölümleri, aracı olan haritada (ada) ayrı maçta koşar; haritada bulunmayan aracın bölümü atlanır ve yazılır
+    static async Task Savas() { await SavasMaci("canakkale"); await SavasMaci("ada"); }
+    static async Task SavasMaci(string harita)
     {
-        bolum = "savaş/ "; var v = new Vekil(int.Parse(kapi)); var A = await Kisi("SvA", v.Kapi); var B = await Kisi("SvB"); var C = await Kisi("SvC"); var E = await Kisi("SvE"); var L = new[] { A, B, C, E };
-        await OdaMaci("canakkale", "ikili", false, (A, 0), (B, 0), (C, 1), (E, 2)); await Dogdur(L); await Bekle(() => A.C.Mac.Faz == "savas", 30000); await Uyu(800); long mi = Mi(A);
+        bool cn = harita == "canakkale"; string ek = cn ? "" : "2"; bolum = "savaş " + harita + "/ "; var v = new Vekil(int.Parse(kapi)); var A = await Kisi("SvA" + ek, v.Kapi); var B = await Kisi("SvB" + ek); var C = await Kisi("SvC" + ek); var E = await Kisi("SvE" + ek); var L = new[] { A, B, C, E };
+        await OdaMaci(harita, "ikili", false, (A, 0), (B, 0), (C, 1), (E, 2)); await Dogdur(L); await Bekle(() => A.C.Mac.Faz == "savas", 30000); await Uyu(800); long mi = Mi(A);
         foreach (var o in L) { await Diri(o); Silahlan(o, "M416"); } await Uyu(300);
-        D("dört istemci aynı maçta", L.All(o => Mi(o) == mi) && A.C.Mac.Araclar.Count == B.C.Mac.Araclar.Count && A.C.Mac.Araclar.Count > 40, $"{A.C.Mac.Araclar.Count} araç, takımlar {string.Join(",", L.Select(o => o.C.Mac.Baslangic.Takim))}");
-        await Bol("araç", () => AracBolumu(v, mi, A, B, C, E)); await Bol("tank", () => Tank(mi, A, B, C, E)); await Bol("havan", () => HavanBolumu(mi, A, B, C, E)); await Bol("obüs", () => ObusBolumu(mi, A, B, C, E)); await Bol("füze", () => Fuze(mi, A, B, C, E)); await Bol("karargâh", () => Kale(mi, A, B, C, E)); await Bol("savaş uçağı", () => Ucak(mi, A, B, C, E)); await Bol("revir ve izleme", () => RevirIzleme(mi, A, B, C, E));
+        D("dört istemci aynı maçta", L.All(o => Mi(o) == mi) && A.C.Mac.Araclar.Count == B.C.Mac.Araclar.Count && (cn ? A.C.Mac.Araclar.Count == 0 : A.C.Mac.Araclar.Count > 40), $"{A.C.Mac.Araclar.Count} araç, takımlar {string.Join(",", L.Select(o => o.C.Mac.Baslangic.Takim))}");
+        bool Var(string a) { bool var_ = A.C.Mac.Araclar.Any(x => x.Ad == a); if (!var_ && !cn) Not("bu haritada " + a + " yok, bölümü atlandı"); return var_; }
+        if (cn) { D("sunucu maçın ışığını bildirdi, dört ekranda aynı", L.All(o => o.C.Mac.Baslangic.Isik == A.C.Mac.Baslangic.Isik) && A.C.Mac.Baslangic.Isik is 0 or 1, A.C.Mac.Baslangic.Isik); await Bol("havan", () => HavanBolumu(mi, A, B, C, E)); await Bol("obüs", () => ObusBolumu(mi, A, B, C, E)); await Bol("revir ve izleme", () => RevirIzleme(mi, A, B, C, E)); }
+        else { await Bol("araç", () => AracBolumu(v, mi, A, B, C, E)); if (Var("SiperTanki")) await Bol("tank", () => Tank(mi, A, B, C, E)); await Bol("füze", () => Fuze(mi, A, B, C, E)); if (A.C.Mac.Kale != null) await Bol("karargâh", () => Kale(mi, A, B, C, E)); if (Var("SavasUcagi")) await Bol("savaş uçağı", () => Ucak(mi, A, B, C, E)); }
         foreach (var o in L) o.C.Mac.Ayril(); await Uyu(300); await Bitir(L);
     }
 
@@ -168,6 +172,11 @@ static class MacTesti
         HavanAtisi? at = null; MermiPatladi? mp = null; C.C.Mac.HavanAtti += x => { if (x.No == no) at = x; }; C.C.Mac.HavanPatladi += x => { if (at != null && x.MermiNo == at.Value.MermiNo) mp = x; }; int dogru = 0; double sapma = 0, uzk = 0;
         for (int k = 0; k < 3; k++)
         {
+            if (k > 0)
+            { // elle doldurma: boş namlu ateş etmez; yarıda bırakılan dolum mermi yemez; biten dolum namluyu doldurur
+                int mr = at.Value.Mermi; if (k == 1) { at = null; m.HavanAt(yon, uz); await Uyu(700); D("boş havan ateş etmez", at == null); m.HavanDoldur(); await Uyu(500); m.HavandanCik(); await Uyu(500); m.HavanaGec(no); await Bekle(() => hd?.Kullanan == m.Ben, 2000); at = null; m.HavanAt(yon, uz); await Uyu(700); D("yarıda bırakılan dolum sayılmaz, mermi eksilmez", at == null && hd.Value.Mermi == mr, $"{mr} → {hd.Value.Mermi}"); m.HavanNisanla(yon, uz); await Uyu(300); }
+                int dl = 0; Action<int> gd = x => { if (x == no) dl++; }; C.C.Mac.HavanDolduruluyor += gd; m.HavanDoldur(); await Uyu(2600); C.C.Mac.HavanDolduruluyor -= gd; if (k == 1) D("dolum karşı ekranda görülür", dl == 1, dl);
+            }
             await Diri(C); await Diri(E); at = null; mp = null; await Uyu(400); long bas = Simdi; double t0 = AgSaat.Ms; m.HavanAt(yon, uz); if (!await Bekle(() => at != null, 3000)) { D("atış karşıda görüldü", false); break; } if (k == 0) D("atış karşıda görüldü", at.Value.Kullanan == m.Ben && Mathf.Abs(at.Value.Uzaklik - uz) < .2f, $"{at.Value.Uzaklik:0.0} m, mermi {at.Value.Mermi}");
             if (!await Bekle(() => mp != null, 14000)) { D("havan patlaması geldi", false); break; } double sn = (AgSaat.Ms - t0) / 1000; await Uyu(400); var p = W(mp.Value.Konum); bool ok = true; foreach (var o in new[] { C, E }) { var w = W(o.Yer); double d = Math.Sqrt((w.x - p.x) * (w.x - p.x) + (w.y + .4 - p.y) * (w.y + .4 - p.y) + (w.z - p.z) * (w.z - p.z)), bk = Kural(d, 7, 110, 1.2), al = 1000 - await SunCan(o); sapma = Math.Max(sapma, Math.Abs(bk - al)); if (Math.Abs(bk - al) > 3 || !await CanAyni(o)) { ok = false; Not($"uzaklık {d:0.00}, beklenen {bk:0.0}, alınan {al:0.0}"); } }
             uzk = Math.Max(uzk, Yatay(mp.Value.Konum, tu)); if (ok) dogru++; if (k == 0) D("uçuş süresi", Math.Abs(sn - (2.6 + uz / 85 + .5)) < .8, $"{sn:0.00} sn, hesap {2.6 + uz / 85 + .5:0.00}"); await Uyu(500);
