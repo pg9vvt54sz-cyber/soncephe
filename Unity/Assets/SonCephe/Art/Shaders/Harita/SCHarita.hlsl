@@ -15,6 +15,9 @@ struct Ara
     float4 ek : TEXCOORD3;   // gölgelendiriciye özel
     half3 isik : TEXCOORD4;  // köşede hesaplanan ek ışıklar
     half4 renk : COLOR;
+    #ifdef HFENER
+    half3 fener : TEXCOORD5; // Çanakkale 1915: en yakın sekiz fenerin ışığı
+    #endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
     UNITY_VERTEX_OUTPUT_STEREO
 };

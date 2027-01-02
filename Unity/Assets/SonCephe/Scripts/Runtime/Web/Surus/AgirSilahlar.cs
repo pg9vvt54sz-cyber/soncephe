@@ -25,7 +25,7 @@ namespace SonCephe.Web.Surus
     /// <summary>Siper havanı. s: nişancının durduğu yan, d: hedef uzaklığı.</summary>
     public sealed class Havan : AgirSilah
     {
-        public int s, b = -1; public double d = 160, sx, sz; public float tep;
+        public int s, b = -1, dol = 1; public double d = 160, sx, sz; public float tep;
         public Vector3 Agiz(double k) => Yerel(0, .115, -.30) + Eksen * (float)(1 + k);
         internal override void Ciz(Transform[] p)
         {
@@ -77,11 +77,11 @@ namespace SonCephe.Web.Surus
 
         internal AgirSilahlar(AracYonetici y)
         {
-            Y = y; if (M == null) return; M.SavasBasladi += Savas; M.HavanDegisti += Hvn; M.HavanNisani += HvnN; M.HavanAtti += HvnA; M.HavanPatladi += HvnP; M.ObusDegisti += Obs; M.ObusNisanDegisti += ObsN; M.ObusDolduruluyor += ObsD; M.ObusAtti += ObsA; M.ObusPatladi += ObsP; M.GeriDonuldu += Dondu; if (M.Baslangic != null && M.Baslangic.Savas != null) Savas(M.Baslangic.Savas);
+            Y = y; if (M == null) return; M.SavasBasladi += Savas; M.HavanDegisti += Hvn; M.HavanNisani += HvnN; M.HavanAtti += HvnA; M.HavanDolduruluyor += HvnD; M.HavanPatladi += HvnP; M.ObusDegisti += Obs; M.ObusNisanDegisti += ObsN; M.ObusDolduruluyor += ObsD; M.ObusAtti += ObsA; M.ObusPatladi += ObsP; M.GeriDonuldu += Dondu; if (M.Baslangic != null && M.Baslangic.Savas != null) Savas(M.Baslangic.Savas);
         }
         internal void Sil()
         {
-            if (M != null) { M.SavasBasladi -= Savas; M.HavanDegisti -= Hvn; M.HavanNisani -= HvnN; M.HavanAtti -= HvnA; M.HavanPatladi -= HvnP; M.ObusDegisti -= Obs; M.ObusNisanDegisti -= ObsN; M.ObusDolduruluyor -= ObsD; M.ObusAtti -= ObsA; M.ObusPatladi -= ObsP; M.GeriDonuldu -= Dondu; }
+            if (M != null) { M.SavasBasladi -= Savas; M.HavanDegisti -= Hvn; M.HavanNisani -= HvnN; M.HavanAtti -= HvnA; M.HavanDolduruluyor -= HvnD; M.HavanPatladi -= HvnP; M.ObusDegisti -= Obs; M.ObusNisanDegisti -= ObsN; M.ObusDolduruluyor -= ObsD; M.ObusAtti -= ObsA; M.ObusPatladi -= ObsP; M.GeriDonuldu -= Dondu; }
             Temizle(); _silindi = true; if (_nisan != null) _nisan.Sil(); foreach (var t in _mh) if (t != null) UnityEngine.Object.Destroy(t.gameObject); foreach (var t in _mo) if (t != null) UnityEngine.Object.Destroy(t.gameObject); if (_kH != null) Icerik.Birak<GameObject>("Agir/Havan"); if (_kO != null) Icerik.Birak<GameObject>("Agir/Obus"); if (_kK != null) Icerik.Birak<GameObject>("Agir/Obus_Kasa"); if (_kMH != null) Icerik.Birak<GameObject>("Agir/Havan_Mermi"); if (_kMO != null) Icerik.Birak<GameObject>("Agir/Obus_Mermi");
         }
 
@@ -93,7 +93,7 @@ namespace SonCephe.Web.Surus
         }
         void Savas(SavasBilgisi s)
         {
-            Temizle(); int ben = Y.BenNo; foreach (var h in s.Havanlar) { var m = new Havan { i = h.No, s = h.Yan == 0 ? 1 : h.Yan, n = h.Mermi, b = h.Kullanan, a = WebKoordinat.WebYon(h.NisanYonu), d = h.Uzaklik > 0 ? h.Uzaklik : 160 }; Koy(m, h.Konum, h.Yon); m.ca = m.a; m.ce = HavanHesap.Yukselis(m.d); double sn = Math.Sin(m.yaw), c = Math.Cos(m.yaw), X = -m.s * .5; m.sx = m.x + X * c - .24 * sn; m.sz = m.z - X * sn - .24 * c; if (m.b == ben) { M.HavandanCik(); m.b = -1; } havanlar.Add(m); }
+            Temizle(); int ben = Y.BenNo; foreach (var h in s.Havanlar) { var m = new Havan { i = h.No, s = h.Yan == 0 ? 1 : h.Yan, n = h.Mermi, b = h.Kullanan, a = WebKoordinat.WebYon(h.NisanYonu), d = h.Uzaklik > 0 ? h.Uzaklik : 160, dol = h.Dolu }; Koy(m, h.Konum, h.Yon); m.ca = m.a; m.ce = HavanHesap.Yukselis(m.d); double sn = Math.Sin(m.yaw), c = Math.Cos(m.yaw), X = -m.s * .5; m.sx = m.x + X * c - .24 * sn; m.sz = m.z - X * sn - .24 * c; if (m.b == ben) { M.HavandanCik(); m.b = -1; } havanlar.Add(m); }
             foreach (var h in s.Obusler) { var m = new Obus { i = h.No, n = h.Mermi, b = h.Nisanci, g = h.Doldurucu, dol = h.Dolu, kim = h.SonDolduran, tek = h.TekDolduruyor, a = WebKoordinat.WebYon(h.NisanYonu), e = h.NisanEgimi * Mathf.Deg2Rad, t = h.Dolu == 2 ? h.DolmaSn : 99f }; Koy(m, h.Konum, h.Yon); m.ca = m.a; m.ce = m.e; m.kasa = kasaYeri != null ? kasaYeri(m.i) : null; if (m.b == ben || m.g == ben) { M.ObustenCik(); if (m.b == ben) m.b = -1; else m.g = -1; } obusler.Add(m); }
             _sonL = 0f; if ((havanlar.Count > 0 || obusler.Count > 0) && !_yukleniyor) { _yukleniyor = true; _ = Yukle(); } else if (_kMO != null) ModelKoy();
         }
@@ -106,11 +106,13 @@ namespace SonCephe.Web.Surus
         Havan H(int i) => i >= 0 && i < havanlar.Count ? havanlar[i] : null; Obus B(int i) => i >= 0 && i < obusler.Count ? obusler[i] : null; void Yazi(string s, float t) { if (Y.durum != null) Y.durum.DuyuruYaz(s, t); }
         void Hvn(HavanDurumu m)
         {
-            var h = H(m.No); if (h == null) return; h.n = m.Mermi; int e = h.b; h.b = m.Kullanan; if (h != havan) { h.a = WebKoordinat.WebYon(m.NisanYonu); h.d = m.Uzaklik; } if (e != h.b && h.b >= 0) h.t = 99f; int ben = Y.BenNo;
+            var h = H(m.No); if (h == null) return; h.n = m.Mermi; if (m.Dolu >= 0 && m.Dolu != h.dol) { h.dol = m.Dolu; if (h.dol == 1) { h.t = 99f; if (h == havan) Yazi("Havan dolu – ateşe hazır", 1.2f); } } int e = h.b; h.b = m.Kullanan; if (h != havan) { h.a = WebKoordinat.WebYon(m.NisanYonu); h.d = m.Uzaklik; } if (e != h.b && h.b >= 0) h.t = h.dol == 1 ? 99f : HavanHesap.Bos; int ben = Y.BenNo;
             if (h.b == ben) { if (havan == h) return; if (Simdi - _cikT < 1.2 || !Uygun()) { M.HavandanCik(); return; } HavanaGir(h); } else if (havan == h) Ayril(h.b >= 0 ? "Havanı başkası aldı" : h.n <= 0 ? "Havanın mermisi bitti" : "Havandan ayrıldın", true); else if (!_isteObus && _iste == m.No) { _iste = -1; Yazi(h.n <= 0 ? "Bu havanın mermisi bitti" : h.b >= 0 ? "Havanı başkası kullanıyor" : "Havan kullanılamadı", 1.6f); }
         }
         void HvnN(HavanDurumu m) { var h = H(m.No); if (h != null && h != havan) { h.a = WebKoordinat.WebYon(m.NisanYonu); h.d = m.Uzaklik; } }
-        void HvnA(HavanAtisi m) { var h = H(m.No); if (h == null) return; h.n = m.Mermi; double a = WebKoordinat.WebYon(m.NisanYonu); if (h != havan) { h.a = a; h.d = m.Uzaklik; } if (h != havan || h.t > .5f) h.t = 0f; var s = new AgirMermi { kimlik = m.MermiNo }; HavanHesap.At(s, h.x, h.y, h.z, h.yaw, a, m.Uzaklik, m.HedefY); if (_uh.Count > 40) _uh.RemoveAt(0); _uh.Add(s); }
+        // dolum başladı: sandığa uzanma evresi (.85 → Al) burada çalışır
+        void HvnD(int no) { var h = H(no); if (h == null) return; h.dol = 2; h.t = HavanHesap.Bos + .01f; if (h.uz < 60f) SesCalar.Cal("ekipman_1", h.Yerel(-h.s * .62f, .3f, .42f), .6f, .9f, 40f, 4f); }
+        void HvnA(HavanAtisi m) { var h = H(m.No); if (h == null) return; h.n = m.Mermi; h.dol = 0; double a = WebKoordinat.WebYon(m.NisanYonu); if (h != havan) { h.a = a; h.d = m.Uzaklik; } if (h != havan || h.t > .5f) h.t = 0f; var s = new AgirMermi { kimlik = m.MermiNo }; HavanHesap.At(s, h.x, h.y, h.z, h.yaw, a, m.Uzaklik, m.HedefY); if (_uh.Count > 40) _uh.RemoveAt(0); _uh.Add(s); }
         void HvnP(MermiPatladi m) => Dustu(_uh, m, false); void ObsP(MermiPatladi m) => Dustu(_uo, m, true);
         // ---- obüs
         void Obs(ObusDurumu m)
@@ -136,7 +138,8 @@ namespace SonCephe.Web.Surus
         public void Kullan() { if (Var) { Cik(); return; } if (Simdi - _basT < .5 || !Uygun()) return; var p = O.Govde.pos; var h = YakinHavan(p); if (h != null) { _basT = Simdi; _iste = h.i; _isteObus = false; M.HavanaGec(h.i); return; } var o = YakinObus(p); if (o != null) { _basT = Simdi; _iste = o.i; _isteObus = true; M.ObuseGec(o.i); } }
         public void Cik() => Ayril("", false);
         void Gir() { _iste = -1; _otoDol = -1; _t0 = Simdi; _basili = O.Kontrol.Ates; _gT = 0; _sonC = 0; _cyVar = false; _sVar = false; var p = O.Govde; _eskiSirt = sirtta != null && sirtta(); if (!_eskiSirt && sirtla != null) sirtla(true); O.Kontrol.Birakti(); _x0 = p.pos.x; _z0 = p.pos.z; _fov = O.kamera != null ? O.kamera.Fov : 60f; _kb = SurusEfekt.KameraYeri; if (O.kamera != null) O.kamera.disKamera = true; if (_nisan == null) _nisan = new AgirNisan(Y.transform); O.tutulu = Tut; Y.gostergeT = 0f; SesCalar.Cal("ekipman_1", .5f); }
-        void HavanaGir(Havan m) { Gir(); havan = m; _A = 0; _D = m.d = 160; m.a = 0; m.t = 99f; _gA = _gD = 9e9; _atT = 0; _sonYaw = O.Govde.yaw; _sonP = O.Govde.pitch; _son = 1f; _zs = 0f; Yazi(Application.isMobilePlatform ? "Sürükle: yön ve uzaklık · Ateş: mermiyi bırak" : "Fare: yön ve uzaklık · Sol tık: mermiyi bırak · F: ayrıl", 3.2f); }
+        double _bk; // doldurma isteğinden sonra aynı basışla ateş edilmesin
+        void HavanaGir(Havan m) { Gir(); havan = m; _A = 0; _D = m.d = 160; m.a = 0; m.t = 99f; _gA = _gD = 9e9; _atT = 0; _sonYaw = O.Govde.yaw; _sonP = O.Govde.pitch; _son = 1f; _zs = 0f; Yazi(Application.isMobilePlatform ? "Sürükle: yön ve uzaklık · Ateş et, sonra Doldur" : "Fare: yön ve uzaklık · Sol tık: ateş et / doldur · F: ayrıl", 3.2f); }
         void ObuseGir(Obus m, int r) { Gir(); obus = m; Rol = r; _ha = _A = m.ca = m.a; _he = _D = m.ce = m.e; _cp = m.e; _gA = _gD = 9; _atT = 0; _sonYaw = O.Govde.yaw; O.Govde.pitch = 0; _or = 0; _hz = 0; _kpVar = _dd = false; _ilkYn = true; _es = 0f; Yazi(r == 1 ? "Doldurucusun · Ateş: mermiyi al ve sür" : Application.isMobilePlatform ? "Sürükle: namluyu çevir · Ateş: at / doldur" : "Fare: namluyu çevir · Sol tık: at / doldur · F: ayrıl", 3.4f); }
         void Kapa(bool geri) { havan = null; obus = null; Durbunde = false; if (_nisan != null) _nisan.Gizle(); O.tutulu = null; if (O.kamera != null) O.kamera.disKamera = false; Y.surucu.oturus.BasGizle(false); O.KameraM.Sifirla(); if (geri && !_eskiSirt && sirtla != null) sirtla(false); if (Y.durum != null) Y.durum.havan = default; Y.gostergeT = 0f; }
         void Ayril(string yazi, bool sunucudan)
@@ -159,7 +162,14 @@ namespace SonCephe.Web.Surus
             var m = havan; var p = O.Govde; double n = Simdi, dy = HM.Sar(p.yaw - _sonYaw), dp = p.pitch - _sonP; _A = HM.Kis(_A + HM.Kis(dy, -.6, .6) * .6, -HavanHesap.Aci, HavanHesap.Aci); _D = HM.Kis(_D + HM.Kis(dp, -.6, .6) * (80 + _D * .75), HavanHesap.Az, HavanHesap.En); p.yaw = _sonYaw = m.yaw + _A + HM.PI; p.pitch = _sonP = 0; m.a = _A; m.d = _D;
             if (n - _gT > .16 && (Math.Abs(_A - _gA) > .004 || Math.Abs(_D - _gD) > .6)) { _gT = n; _gA = _A; _gD = _D; M.HavanNisanla(WebKoordinat.Yon((float)_A), (float)_D); }
             double k = HM.Yum(0, .38, n - _t0); Yerlestir(_x0 + (m.sx - _x0) * k, _z0 + (m.sz - _z0) * k); p.durus = 1; p.kok = m.yaw + _A; p.hiz = 0; d.HizYaz(0, 0); d.kok = p.kok; d.yaw = p.yaw; d.pitch = 0; d.com = Math.Max(d.com, k);
-            bool bas = O.Kontrol.Ates; if (!bas) _basili = false; if (bas && !_basili && m.t >= HavanHesap.Ara && n - _t0 > .85) { if (m.n > 0) { m.t = 0f; M.HavanAt(WebKoordinat.Yon((float)_A), (float)_D); } else { _basili = true; SesCalar.Cal("bos_tetik", .5f); Yazi("Havanın mermisi bitti", 1.4f); } } return d;
+            bool bas = O.Kontrol.Ates; if (!bas) _basili = false; if (bas && !_basili && n - _t0 > .85 && n > _bk)
+            {
+                if (m.dol == 0 && m.n > 0) { if (m.t >= HavanHesap.Bos) { _basili = true; _bk = n + .5; M.HavanDoldur(); } }
+                else if (m.dol == 2) { _basili = true; Yazi("Mermi alınıyor", .8f); }
+                else if (m.n > 0) { if (m.t >= HavanHesap.Ara) { _basili = true; m.t = 0f; m.dol = 0; M.HavanAt(WebKoordinat.Yon((float)_A), (float)_D); } }
+                else { _basili = true; SesCalar.Cal("bos_tetik", .5f); Yazi("Havanın mermisi bitti", 1.4f); }
+            }
+            return d;
         }
         bool Yurur => obus != null && obus.dol == 2 && obus.kim == Y.BenNo; bool DurbunVar => obus != null && Rol == 0 && !Yurur && Simdi - _t0 > .35;
         HareketDurumu ObusKare(float dt, HareketDurumu d)
@@ -188,7 +198,7 @@ namespace SonCephe.Web.Surus
             for (int i = _ses.Count - 1; i >= 0; i--) { var s = _ses[i]; s.t -= dt; if (s.t > 0f) _ses[i] = s; else { _ses.RemoveAt(i); ObusSes(s.p, s.d); } } if (havanlar.Count == 0 && obusler.Count == 0) return; var c = SurusEfekt.KameraYeri; bool sec = (_sonL -= dt) <= 0f; if (sec) _sonL = .25f;
             for (int i = 0; i < havanlar.Count; i++)
             {
-                var m = havanlar[i]; bool deg = false; if (sec) { m.uz = Vector3.Distance(m.Yer, c); int l = m.uz < 42f ? 0 : m.uz < 320f ? 1 : 2; if (l != m.l && m.kok != null) { m.l = l; m.Goster(); deg = true; } } if (m.t < 9f) { float e = m.t; m.t += dt; if (e < HavanHesap.Birak && m.t >= HavanHesap.Birak) HavanAtis(m); } if (m.tep > 0f) { m.tep = Mathf.Max(0f, m.tep - dt * 5f); deg = true; }
+                var m = havanlar[i]; bool deg = false; if (sec) { m.uz = Vector3.Distance(m.Yer, c); int l = m.uz < 42f ? 0 : m.uz < 320f ? 1 : 2; if (l != m.l && m.kok != null) { m.l = l; m.Goster(); deg = true; } } if (m.t < 9f) { float e = m.t; m.t += m.dol == 2 ? dt * HavanHesap.DolHiz : dt; if (m.dol == 0 && m.t > HavanHesap.Bos) m.t = HavanHesap.Bos; /* yeni mermi istenene kadar bekler */ if (e < HavanHesap.Birak && m.t >= HavanHesap.Birak) HavanAtis(m); } if (m.tep > 0f) { m.tep = Mathf.Max(0f, m.tep - dt * 5f); deg = true; }
                 double te = HavanHesap.Yukselis(m.d); if (Math.Abs(m.a - m.ca) > .0005 || Math.Abs(te - m.ce) > .0005) { double k = 1 - Math.Exp(-dt * (m == havan ? 16 : 7)); m.ca += (m.a - m.ca) * k; m.ce += (te - m.ce) * k; deg = true; } if (deg && m.kok != null && m.l < 2) m.Ciz(m.l == 0 ? m.yakin : m.uzak);
             }
             for (int i = 0; i < obusler.Count; i++) ObusCiz(obusler[i], dt, c, sec);
@@ -277,7 +287,7 @@ namespace SonCephe.Web.Surus
         {
             var m = havan; double w = m.yaw + _A, T = HavanHesap.Tepe(_D); _s.x0 = m.x + Math.Sin(w) * .2; _s.z0 = m.z + Math.Cos(w) * .2; _s.y0 = m.y + HavanHesap.AgizY; _s.tx = m.x + Math.Sin(w) * _D; _s.tz = m.z + Math.Cos(w) * _D; if ((_zs -= dt) <= 0f || !_sVar) { _sVar = true; _zs = .1f; _ty = (float)Y.dunya.Zemin(_s.tx, _s.tz, 400); _s.ty = _ty; _son = (float)HavanHesap.Kesme(Y.dunya, _s, T, _p, _q); } else { _ty = (float)Y.dunya.Zemin(_s.tx, _s.tz, 400); _s.ty = _ty; }
             var c = SurusEfekt.KameraYeri; for (int i = 0; i < AgirNisan.N; i++) { double k = i / (AgirNisan.N - 1.0) * _son; HavanHesap.Yay(_s, T, k, _p); HavanHesap.Yay(_s, T, k + .01, _q); var a = U(_p); _nisan.Nokta(i, a, U(_q) - a, c); } _nisan.YayBitti(); HavanHesap.Yay(_s, T, _son, _p); var h = U(_p); h.y = _son < 1f ? h.y + .2f : _ty + .15f; float uz = _nisan.Halka(h, c, _fov, (float)HavanHesap.Yaricap, dt);
-            if (Y.durum != null) Y.durum.havan = new HavanGostergesi { var = true, mermi = m.n, enCok = HavanHesap.Mermi, hazir = m.t >= HavanHesap.Ara, dolum = Mathf.Clamp01(m.t / (float)HavanHesap.Ara), uzaklik = _son < 1f ? (float)HM.Boy(-h.x - m.x, h.z - m.z) : (float)_D, yon = WebKoordinat.Yon((float)w), yukselis = (float)m.ce * Mathf.Rad2Deg, dugme = "ATEŞ", isaretVar = true, isaret = h + Vector3.up * (uz * .035f + 1f) };
+            if (Y.durum != null) Y.durum.havan = new HavanGostergesi { var = true, mermi = m.n, enCok = HavanHesap.Mermi, hazir = m.dol == 1 && m.t >= HavanHesap.Ara, dolum = m.dol == 1 ? 1f : m.dol == 2 ? Mathf.Clamp01((m.t - HavanHesap.Bos) / ((float)HavanHesap.Ara - HavanHesap.Bos)) : 0f, uzaklik = _son < 1f ? (float)HM.Boy(-h.x - m.x, h.z - m.z) : (float)_D, yon = WebKoordinat.Yon((float)w), yukselis = (float)m.ce * Mathf.Rad2Deg, dugme = m.n <= 0 ? "BİTTİ" : m.dol == 1 ? "ATEŞ" : m.dol == 2 ? "DOLUYOR" : "DOLDUR", isaretVar = true, isaret = h + Vector3.up * (uz * .035f + 1f) };
         }
         void ObusNisan(float dt)
         {

@@ -5,7 +5,7 @@ Shader "SonCephe/HaritaSiper"
     Properties
     {
         [NoScaleOffset] _Kit("Atlas", 2D) = "gray" {} [NoScaleOffset][Normal] _KitN("Atlas normali", 2D) = "bump" {} [NoScaleOffset] _Kt("Siper toprağı", 2D) = "gray" {} [NoScaleOffset][Normal] _KtN("Toprak normali", 2D) = "bump" {} [NoScaleOffset] _Met("Metal", 2D) = "gray" {} [NoScaleOffset] _Top("Kahverengi toprak", 2D) = "gray" {} [NoScaleOffset] _Okr("Okra toprak", 2D) = "gray" {}
-        [NoScaleOffset] _B1("", 2D) = "gray" {} [NoScaleOffset] _B2("", 2D) = "gray" {} [NoScaleOffset] _B3("", 2D) = "gray" {} [NoScaleOffset] _Kir("", 2D) = "gray" {} [NoScaleOffset] _Mac("", 2D) = "black" {} [NoScaleOffset] _Hav("", 2D) = "gray" {}
+        [NoScaleOffset] _B1("", 2D) = "gray" {} [NoScaleOffset] _B2("", 2D) = "gray" {} [NoScaleOffset] _B3("", 2D) = "gray" {} [NoScaleOffset] _Kir("", 2D) = "gray" {} [NoScaleOffset] _Mac("", 2D) = "black" {} [NoScaleOffset] _Hav("", 2D) = "gray" {} [NoScaleOffset] _Cim("", 2D) = "gray" {}
         _En("Harita boyu", Float) = 2000 _Cull("", Float) = 2 _KayF("Derinlik eğimi", Float) = 0 _KayU("Derinlik birimi", Float) = 0
     }
     HLSLINCLUDE

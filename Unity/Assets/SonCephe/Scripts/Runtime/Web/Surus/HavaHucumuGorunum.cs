@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using SonCephe.Web.Ag;
 using SonCephe.Web.Arac;
 using SonCephe.Web.Hareket;
+using SonCephe.Web.Harita;
 using SonCephe.Web.Oyun;
 using SonCephe.Web.Ses;
 using UnityEngine;
@@ -18,9 +19,9 @@ namespace SonCephe.Web.Surus
     /// </summary>
     public sealed class HavaHucumuGorunum
     {
-        const int FN = 12, PF = 16, YUVA = 14, B = 28; const float Gir = 10.5f, Yan = 45f; const string Jet = "SavasUcagi";
+        const int FN = 12, PF = 16, YUVA = 14, B = 28; const float Gir = 11f, Yan = 45f; const string Jet = "SavasUcagi";
         struct IzKose { public Vector3 p, q; public Vector4 a, b; } struct TpKose { public Vector3 p; public Vector2 q; public Vector4 a, r; }
-        sealed class Ucak { public Transform g; public AracGorunum gor; public SesDongu ses; public Vector3 onceki; public float d0; public bool bos, yandi; }
+        sealed class Ucak { public Transform g; public AracGorunum gor; public SesDongu ses; public Vector3 onceki; public float d0; public bool bos, yandi, cift; }
         sealed class Hucum { public HavaHucumu h; public double x, z, yon; public float t, bit, son, dumT; public Ucak[] uc = Array.Empty<Ucak>(); public byte[] d; public int dus; public bool bitti; public float egim, donus; public double vx, vz; }
         readonly AracYonetici Y; readonly List<Hucum> L = new List<Hucum>(); readonly Nokta _n = new Nokta(), _m = new Nokta(); GameObject _iz, _tp; Mesh _izA, _tpA; readonly IzKose[] _izK = new IzKose[FN * ((B + 1) * 2 + 4)]; readonly TpKose[] _tpK = new TpKose[YUVA * PF * 4]; MeshRenderer _izR, _tpR; Material _izM, _tpM; float _saat, _sonIz = -99f, _sonTp = -99f; int _fz, _yv; readonly Transform[] _fuze = new Transform[FN], _bomba = new Transform[FN]; GameObject _fuzeK, _bombaK; bool _kuruldu, _silindi; static readonly int Saat = Shader.PropertyToID("_Saat");
         public bool Suruyor => L.Count > 0;
@@ -70,8 +71,12 @@ namespace SonCephe.Web.Surus
         }
         void UcakKoy(Hucum s)
         {
-            s.uc = new Ucak[Mathf.Min(s.h.UcakSayisi, HucumHesap.Kol.Length)]; for (int i = 0; i < s.uc.Length; i++) { var g = new GameObject("HucumUcagi"); g.transform.SetParent(Y.transform, false); g.SetActive(false); var u = s.uc[i] = new Ucak { g = g.transform, ses = i < 2 ? SesCalar.Dongu("jet_motor", 0f, true, 80f) : null }; _ = Model(s, u); }
+            s.uc = new Ucak[Mathf.Min(s.h.UcakSayisi, HucumHesap.Kol.Length)]; for (int i = 0; i < s.uc.Length; i++) { var g = new GameObject("HucumUcagi"); g.transform.SetParent(Y.transform, false); g.SetActive(false); var u = s.uc[i] = new Ucak { g = g.transform, cift = Cift(g.transform, 1f) }; if (i < 2) u.ses = SesCalar.Dongu(u.cift ? "ucak_motor" : "jet_motor", 0f, true, 80f); if (!u.cift) _ = Model(s, u); }
         }
+        // Çanakkale 1915: haritanın kendi çift kanatlısı
+        static bool Cift(Transform ata, float koyu) { var h = HaritaDunyasi.Aktif; return h != null && h.Akis != null && h.Akis.UcakKoy(ata, koyu); }
+        static void CiftYak(Ucak u) { if (!u.cift) return; for (int i = u.g.childCount - 1; i >= 0; i--) { var r = u.g.GetChild(i).GetComponent<MeshRenderer>(); if (r == null) continue; var b = new MaterialPropertyBlock(); r.GetPropertyBlock(b); var v = b.GetVector(OrnekRenk); b.SetVector(OrnekRenk, new Vector4(.16f, .16f, .16f, v.w)); r.SetPropertyBlock(b); } }
+        static readonly int OrnekRenk = Shader.PropertyToID("_OrnekRenk");
         async Task Model(Hucum s, Ucak u)
         {
             var a = await AracGorunum.Olustur(Jet, u.g); if (a == null) return; if (_silindi || u.g == null) { UnityEngine.Object.Destroy(a.gameObject); return; } u.gor = a; a.transform.localPosition = Vector3.zero; a.transform.localRotation = Quaternion.identity; a.Ucus(3f, 1f, 1f, 0f, 0f); foreach (var r in a.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = ShadowCastingMode.Off; if (u.bos) YukGizle(u); if (u.yandi) a.EnkazYap();
@@ -126,7 +131,7 @@ namespace SonCephe.Web.Surus
             else
             {
                 double z0 = Y.dunya.Zemin(-h.DususYeri.x, h.DususYeri.z, h.DususYeri.y + 6); p = new Vector3(h.DususYeri.x, Mathf.Max(h.DususYeri.y, (float)z0 - .5f) + .55f, h.DususYeri.z); d = Vector3.Distance(p, c);
-                if (s.dus == 1) { s.dus = 2; u.yandi = true; if (u.ses != null) { u.ses.Dur(); u.ses = null; } if (u.gor != null) u.gor.EnkazYap(); if (y - T < 1.5f) { var v = h.DususYeri; Toprak(v); Toprak(v + new Vector3(-3f, 0f, 1f)); Toprak(v + new Vector3(2f, 0f, 3f)); if (E != null) E.Patlama(v + Vector3.up * .8f, d < 130f ? 2 : 0, false, 0f); SesCalar.Cal("patlama", v, 1.6f, .7f, 1600f, 90f); } }
+                if (s.dus == 1) { s.dus = 2; u.yandi = true; if (u.ses != null) { u.ses.Dur(); u.ses = null; } if (u.gor != null) u.gor.EnkazYap(); CiftYak(u); if (y - T < 1.5f) { var v = h.DususYeri; Toprak(v); Toprak(v + new Vector3(-3f, 0f, 1f)); Toprak(v + new Vector3(2f, 0f, 3f)); if (E != null) E.Patlama(v + Vector3.up * .8f, d < 130f ? 2 : 0, false, 0f); SesCalar.Cal("patlama", v, 1.6f, .7f, 1600f, 90f); } }
                 Koy(u, p, Don(.34, s.donus, .42), c); if (E != null && y - T < Yan - 5f && d < 620f && s.dumT <= 0f) { s.dumT = .12f; var o = new Vector3(Random.Range(-1.2f, 1.2f), .3f, Random.Range(-1.2f, 1.2f)); E.Duman(SurusGoz.Alev, p + o, Random.Range(1.8f, 3f), .5f, new Color(1f, .62f, .28f), .3f, 2.4f, .9f, true); if (Random.value < .6f) E.Duman(SurusGoz.Duman, p + o + Vector3.up * 1.6f, 2.2f, 3.4f, new Color(.03f, .028f, .025f), .7f, 2.4f, .85f); }
             }
             if (!u.bos) YukGizle(u); if (u.ses != null) u.ses.Ayarla(p, d < 1400f ? 3f : 0f, 1.3f + k * .7f);

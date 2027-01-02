@@ -200,6 +200,8 @@ namespace SonCephe.Web.Ag
         public void HavanaGec(int no) => ag.Gonder(M("hvn").Ek("is", "bin").Ek("i", no));
         public void HavandanCik() => ag.Gonder(M("hvn").Ek("is", "in"));
         public void HavanNisanla(float yon, float uzaklik) => ag.Gonder(M("hvn").Ek("is", "nis").Ek("y", Y4(WebKoordinat.WebYon(yon))).Ek("u", Y1(uzaklik)));
+        /// <summary>Sandıktan yeni mermi ister; süreyi sunucu tutar.</summary>
+        public void HavanDoldur() => ag.Gonder(M("hvn").Ek("is", "dol"));
         public void HavanAt(float yon, float uzaklik) => ag.Gonder(M("hvn").Ek("is", "at").Ek("y", Y4(WebKoordinat.WebYon(yon))).Ek("u", Y1(uzaklik)));
         public void ObuseGec(int no) => ag.Gonder(M("obs").Ek("is", "bin").Ek("i", no));
         public void ObustenCik() => ag.Gonder(M("obs").Ek("is", "in"));

@@ -66,7 +66,7 @@ namespace SonCephe.Web.Oyun
             if (Bek(z)) return bekleme != null ? bekleme.ZiplaTavan(x, z, y) : y + 9; double s = C.Buyuk && C.Arazi.Siper != null ? C.Arazi.Siper.ZiplaTavan(x, z, y) : y + 9; return Math.Min(s, Tavan(x, z, y) - 1.93);
         }
         /// <summary>Su derinliği: deniz yüzü y = 0 (buyuk.js derin = −arazi).</summary>
-        public double Derin(double x, double z) => Bek(z) || !C.Buyuk || C.Ad != "ada" ? 0 : -C.Arazi.Al(x, z);
+        public double Derin(double x, double z) => Bek(z) || !C.Buyuk || !C.Arazi.DenizVar ? 0 : -C.Arazi.Al(x, z);
 
         // ---- merdiven yanları ve altı (merdiven56.js; yalnız 'mer' işaretli rampalar)
         const double MPay = .3, MAlcak = .2, MUst = 1.15;

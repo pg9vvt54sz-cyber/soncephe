@@ -16,6 +16,8 @@ namespace SonCephe.Web.Surus
     {
         public const double Ara = 2.2, Aci = Math.PI / 3, En = 420, Az = 40, Yaricap = 7, AgizY = 1.12, Birak = .5, El = .28, Al = 1.42, Yakin = 2.1; public const int Mermi = 150;
         public static double Tepe(double d) => Math.Max(38, d * .45); public static double Sure(double d) => 2.6 + d / 85; public static double Yukselis(double d) => Math.Atan2(4 * Tepe(d), d);
+        /// <summary>Atıştan sonra, mermi istenene kadar beklenen an (sn) ve dolum hareketinin hızı.</summary>
+        public const float Bos = .84f, DolHiz = .74f;
         /// <summary>Atılan mermi: h havanın yeri ve yönü, a yana açı, u uzaklık, hedefY düşeceği yerin yüksekliği.</summary>
         public static void At(AgirMermi s, double hx, double hy, double hz, double yaw, double a, double u, double hedefY)
         {
@@ -64,7 +66,7 @@ namespace SonCephe.Web.Surus
     /// <summary>Hava saldırısının uçakları ve füzeleri (hucum52.js; rota ve füze listesi sunucudan 'hc' ile gelir).</summary>
     public static class HucumHesap
     {
-        public const double Hiz = 105, Ust = 42, FuzeHiz = 235, Bas = 330, Uyari = 7.5, G = 9.81, DusSure = 4.6, Cik = 11; public const int Adet = 4;
+        public const double Hiz = 52, Ust = 42, FuzeHiz = 235, Bas = 170, Uyari = 7.5, G = 9.81, DusSure = 4.6, Cik = 14; public const int Adet = 4;
         public static readonly double[][] Kol = { new[] { 0.0, 0 }, new[] { -34.0, 42 }, new[] { 34.0, 42 } };
         /// <summary>i. uçağın t anındaki yeri. (x, z) hedef, yon uçuş yönü, Y uçuş yüksekliği, tg hedefin üstünden geçiş anı.</summary>
         public static void Ucak(double x, double z, double yon, double Y, double tg, int i, double t, Nokta o) { double sx = Math.Sin(yon), sz = Math.Cos(yon), l = Kol[i][0], k = Hiz * (t - tg) - Kol[i][1]; o.x = x + sx * k + sz * l; o.y = Y; o.z = z + sz * k - sx * l; }

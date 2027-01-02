@@ -118,8 +118,8 @@ namespace SonCephe.Web.Harita
         }
 
         public bool Suda(double x, double z) => Buyuk && Arazi.Suda(x, z) && Arazi.KopruY(x, z) < -90;
-        /// <summary>Su yüzeyi: büyük haritada deniz y = 0 (Çanakkale'de su yoktur: -∞).</summary>
-        public double SuYuksekligi(double x, double z) => Ad == "ada" && Arazi.Al(x, z) < 0 ? 0 : double.NegativeInfinity;
+        /// <summary>Su yüzeyi: büyük haritada deniz y = 0.</summary>
+        public double SuYuksekligi(double x, double z) => Buyuk && Arazi.DenizVar && Arazi.Al(x, z) < 0 ? 0 : double.NegativeInfinity;
         /// <summary>Tünel tavanı ya da başın üstündeki ilk kutunun altı.</summary>
         public double Tavan(double x, double z, double y, double r = .25)
         {

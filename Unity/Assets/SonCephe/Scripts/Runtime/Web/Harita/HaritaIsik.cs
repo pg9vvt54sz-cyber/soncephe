@@ -23,7 +23,7 @@ namespace SonCephe.Web.Harita
 
         Light _gunes; Material _gok; Camera _kam; HaritaDunyasi _d; float _t, _zaman; bool _kendiGunes; double _oncekiKoyu = -1, _oncekiBuyut = -1;
         Material _eskiGok; AmbientMode _eskiOrtam; bool _eskiSis; Color _eskiSisR; float _eskiSisA, _eskiSisB; FogMode _eskiSisM; SphericalHarmonicsL2 _eskiSonda; Light _eskiGunes; DefaultReflectionMode _eskiYm; Texture _eskiYt; float _eskiYg;
-        static readonly int Poz = Shader.PropertyToID("_HaritaPoz"), Zaman = Shader.PropertyToID("_HaritaZaman"), Ust = Shader.PropertyToID("_Ust"), Orta = Shader.PropertyToID("_Orta"), Alt = Shader.PropertyToID("_Alt"), GunesYon = Shader.PropertyToID("_GunesYon"), GunesRenk = Shader.PropertyToID("_GunesRenk"), Pus = Shader.PropertyToID("_Pus"), Dag = Shader.PropertyToID("_Dag"), Dag2 = Shader.PropertyToID("_Dag2"), Huz = Shader.PropertyToID("_Huz"), Ck = Shader.PropertyToID("_CK"), Yon = Shader.PropertyToID("_Yon");
+        static readonly int Poz = Shader.PropertyToID("_HaritaPoz"), Zaman = Shader.PropertyToID("_HaritaZaman"), Ust = Shader.PropertyToID("_Ust"), Orta = Shader.PropertyToID("_Orta"), Alt = Shader.PropertyToID("_Alt"), GunesYon = Shader.PropertyToID("_GunesYon"), GunesRenk = Shader.PropertyToID("_GunesRenk"), Pus = Shader.PropertyToID("_Pus"), Dag = Shader.PropertyToID("_Dag"), Dag2 = Shader.PropertyToID("_Dag2"), Huz = Shader.PropertyToID("_Huz"), Ck = Shader.PropertyToID("_CK"), Yon = Shader.PropertyToID("_Yon"), Br = Shader.PropertyToID("_Br"), Bk = Shader.PropertyToID("_Bk"), Ton = Shader.PropertyToID("_Ton");
 
         /// <summary>Harita gölgelendiricilerinin saati (sn, 3600'de başa döner; _HaritaZaman).</summary>
         internal static float Saat { get; private set; }
@@ -71,7 +71,7 @@ namespace SonCephe.Web.Harita
             if (_gok != null)
             {
                 _gok.SetVector(Pus, V(h.Sis));
-                if (h.Tur == IsikHesap.Kubbe.Canakkale) { _gok.SetVector(Dag, V(h.Dag)); _gok.SetVector(Dag2, V(h.Dag2)); _gok.SetVector(Huz, V(h.Huzme)); _gok.SetVector(Ck, new Vector4((float)h.Aksam, (float)h.GunesGor, (float)h.GunesRes, (float)h.HuzmeG)); _gok.SetFloat(Yon, (float)(IsikHesap.CanakkaleYon * 180 / Math.PI)); }
+                if (h.Tur == IsikHesap.Kubbe.Canakkale) { _gok.SetVector(Dag, V(h.Dag)); _gok.SetVector(Dag2, V(h.Dag2)); _gok.SetVector(Huz, V(h.Huzme)); _gok.SetVector(Ck, new Vector4((float)h.Aksam, (float)h.GunesGor, (float)h.GunesRes, (float)h.HuzmeG)); _gok.SetVector(Br, V(h.Br)); _gok.SetVector(Bk, V(h.Bk)); _gok.SetVector(Ton, V(h.Ton, h.Kip)); _gok.SetFloat(Yon, (float)(IsikHesap.CanakkaleYon * 180 / Math.PI)); }
                 else { _gok.SetVector(Ust, V(h.GokUst)); _gok.SetVector(Orta, V(h.GokOrta)); _gok.SetVector(Alt, V(h.GokAlt)); _gok.SetVector(GunesYon, V(h.GunesYon, (float)h.Yildiz)); _gok.SetVector(GunesRenk, V(h.GunesRenk)); }
             }
         }

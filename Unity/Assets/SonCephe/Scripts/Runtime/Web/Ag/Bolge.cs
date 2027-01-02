@@ -42,29 +42,6 @@ namespace SonCephe.Web.Ag
             asama = harita == "ada" ? Ada : Canakkale;
             var R = Tohumla(tohum ^ 0x5bd1e995);
             C.Add((0, 0, Math.Sqrt(X * X + Z * Z) + 12));
-            if (harita == "canakkale") // alan her zaman karargâhta biter
-            {
-                const double Sx = 6, Sz = 0;
-                for (int i = 0; i < asama.Length; i++)
-                {
-                    double r = asama[i][2];
-                    var o = C[i];
-                    if (r < 1) { C.Add((Sx, Sz, r)); continue; }
-                    double P = r * .7, D = i > 0 ? o.r - r : 0, ux = Sx - o.x, uz = Sz - o.z, L = Math.Sqrt(ux * ux + uz * uz);
-                    if (L == 0) L = 1;
-                    bool bulundu = false;
-                    double nx = 0, nz = 0;
-                    for (int t = 0; t < 60 && !bulundu; t++)
-                    {
-                        double a = R() * 6.283185, k = Math.Sqrt(R());
-                        double qx = i > 0 ? o.x + Math.Cos(a) * D * k : Sx + Math.Cos(a) * P * k, qz = i > 0 ? o.z + Math.Sin(a) * D * k : Sz + Math.Sin(a) * P * k;
-                        if (Math.Sqrt((qx - Sx) * (qx - Sx) + (qz - Sz) * (qz - Sz)) <= P && (kara == null || kara(qx, qz))) { nx = qx; nz = qz; bulundu = true; }
-                    }
-                    double m = Math.Min(L, D);
-                    C.Add(bulundu ? (nx, nz, r) : (o.x + ux / L * m, o.z + uz / L * m, r));
-                }
-                return;
-            }
             for (int i = 0; i < asama.Length; i++)
             {
                 double r = asama[i][2], nx = 0, nz = 0;

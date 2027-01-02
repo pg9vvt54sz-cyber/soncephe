@@ -3,12 +3,18 @@
 #ifndef HORNEK // köşe rengi ile kopya renginin birleşimi
 #define HORNEK(c, o) ((c) * half4((o).rgb, 1))
 #endif
+#ifndef HUV // köşenin uv'si: sıkışık köşe düzeninde çarpan kopya rengindedir (SC1915.hlsl)
+#define HUV(i) float4((i).uv, (i).uv1)
+#endif
 Ara HVert(Giris i)
 {
     Ara o = (Ara)0; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
     float3 ws = TransformObjectToWorld(i.yer.xyz), n = TransformObjectToWorldNormal(i.normal); float4 ek = 0;
     HKose(i, ws, n, ek);
-    o.ws = ws; o.cs = TransformWorldToHClip(ws); o.nW = half4(n, ComputeFogFactor(o.cs.z)); o.uv = float4(i.uv, i.uv1); o.ek = ek; o.isik = VertexLighting(ws, n); o.renk = HORNEK(i.renk, ORNEK_RENK);
+    o.ws = ws; o.cs = TransformWorldToHClip(ws); o.nW = half4(n, ComputeFogFactor(o.cs.z)); o.uv = HUV(i); o.ek = ek; o.isik = VertexLighting(ws, n); o.renk = HORNEK(i.renk, ORNEK_RENK);
+    #ifdef HFENER
+        o.fener = HFenerIsik(ws, n);
+    #endif
     return o;
 }
 half4 HFrag(Ara i, FRONT_FACE_TYPE yuz : FRONT_FACE_SEMANTIC) : SV_Target
@@ -35,7 +41,7 @@ struct AraD { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float4 uv : TEXCOO
 AraD HDerinVert(Giris i)
 {
     AraD o; UNITY_SETUP_INSTANCE_ID(i); UNITY_TRANSFER_INSTANCE_ID(i, o); float3 ws = TransformObjectToWorld(i.yer.xyz), n = TransformObjectToWorldNormal(i.normal); float4 ek = 0; HKose(i, ws, n, ek);
-    o.ws = ws; o.n = n; o.uv = float4(i.uv, i.uv1); o.renk = i.renk;
+    o.ws = ws; o.n = n; o.uv = HUV(i); o.renk = i.renk;
     #ifdef HGOLGE
         #if _CASTING_PUNCTUAL_LIGHT_SHADOW
             float3 l = normalize(_LightPosition - ws);

@@ -14,7 +14,7 @@ namespace SonCephe.Web.Harita
     [DefaultExecutionOrder(500), DisallowMultipleComponent]
     public sealed class HaritaAkisi : MonoBehaviour
     {
-        HaritaDunyasi _d; AkisKuyrugu _k; AraziAkisi _arazi; SiperAkisi _siper; TunelAkisi _tunel; NesneAkisi _nesne; OtAkisi _ot; DumanAkisi _duman; AdaAkisi _ada; YakinAkisi _yakin; readonly KameraSuzgeci _suz = new KameraSuzgeci(); GameObject _disKok, _siperKok, _tunelKok; Mesh _halka; Camera _kam; float _t, _kamT; bool _hazir, _bitti, _tam; Vector3 _merkez;
+        HaritaDunyasi _d; AkisKuyrugu _k; AraziAkisi _arazi; SiperAkisi _siper; TunelAkisi _tunel; NesneAkisi _nesne; Sahne1915 _s15; DumanAkisi _duman; AdaAkisi _ada; YakinAkisi _yakin; readonly KameraSuzgeci _suz = new KameraSuzgeci(); GameObject _disKok, _siperKok, _tunelKok; Camera _kam; float _t, _kamT; bool _hazir, _bitti, _tam; Vector3 _merkez;
         static readonly int HavaNo = Shader.PropertyToID("_HaritaHava"), GunNo = Shader.PropertyToID("_HaritaGun"), GokNo = Shader.PropertyToID("_HaritaGok"), SekNo = Shader.PropertyToID("_HaritaSek");
 
         /// <summary>Hedefin çevresindeki her parça hazır (iniş ekranı bunu bekler).</summary>
@@ -32,12 +32,13 @@ namespace SonCephe.Web.Harita
                 _disKok = Kok("dis"); _siperKok = Kok("siper"); _tunelKok = Kok("tunel"); SiperParcalari q = null;
                 if (cnk) { const string pa = "Veri/harita_canakkale_parca"; var t = await Icerik.Al<TextAsset>(pa); if (t == null) return false; var b = t.bytes; Icerik.Birak<TextAsset>(pa); q = await Task.Run(() => new SiperParcalari(new HaritaPaketi(b))); if (_bitti) return false; }
                 _k = new AkisKuyrugu(() => new AkisTezgahi { Arazi = new AraziOrucu(a), Siper = q != null ? new SiperOrucu(q, a) : null });
-                if (cnk) { _siper = new SiperAkisi(_k, _siperKok.transform, m); _tunel = new TunelAkisi(a.Siper, _tunelKok.transform, m); a.Siper.Ezildi += TelEzildi; HalkaKur(m.Al("arazi_uzak"), a.W); }
+                if (cnk) { _siper = new SiperAkisi(_k, _siperKok.transform, m); _tunel = new TunelAkisi(a.Siper, _tunelKok.transform, m); a.Siper.Ezildi += TelEzildi; }
                 _arazi = new AraziAkisi(_k, _disKok.transform, m.Al("arazi"), m.Al("arazi_uzak"), a, cnk ? new[] { 1000f, 170f, 30f } : new[] { 900f, 170f }, cnk ? (x, z) => _siper.Bolge(x, z) : (Func<double, double, SiperBolgesi>)null);
                 _nesne = new NesneAkisi(m, gameObject.layer); string na = "Veri/harita_" + ad + "_nesne"; await _nesne.Yukle(na); if (_bitti) return false; ilerleme?.Report(.45f);
                 if (cnk)
                 {
-                    _ot = new OtAkisi(a, gameObject.layer); await _ot.Yukle("Veri/harita_canakkale_bitki", m); if (_bitti) return false; const string ya = "Veri/harita_canakkale_yangin"; var t = await Icerik.Al<TextAsset>(ya); if (t != null) { var p = new HaritaPaketi(t.bytes); Icerik.Birak<TextAsset>(ya); _duman = new DumanAkisi(m, p.F4("ates"), p.F4("enkaz"), p.F4("lamba"), p.F4("tunel"), gameObject.layer); } var np = _nesne.Paket; if (np != null) { var al = np.L("harabeAlan"); var ha = new double[al.Count][]; for (int i = 0; i < ha.Length; i++) ha[i] = HaritaPaketi.Dizi(al[i]); _yakin = new YakinAkisi(d, m, _nesne, ha, HaritaPaketi.Dizi(SCJson.Get(np.Bilgi, "kaleBina")), gameObject.layer); }
+                    _s15 = new Sahne1915(d, _disKok.transform, m, _nesne); await _s15.Yukle(); if (_bitti) return false; _duman = new DumanAkisi(m, Array.Empty<float>(), Array.Empty<float>(), Array.Empty<float>(), _s15.TunelLamba, gameObject.layer);
+                    _yakin = new YakinAkisi(d, m, _nesne, Array.Empty<double[]>(), Array.Empty<double>(), gameObject.layer);
                     await _siper.UzakKur(q, a); if (_bitti) return false;
                 }
                 else { _ada = new AdaAkisi(d, _disKok.transform, m); await _ada.Yukle(_nesne.Hucreler); if (_bitti) return false; }
@@ -49,14 +50,6 @@ namespace SonCephe.Web.Harita
         }
         GameObject Kok(string ad) { var g = new GameObject(ad); g.transform.SetParent(transform, false); return g; }
         void TelEzildi(int i) { var e = _d.Carpisma.Arazi.Siper.E[i]; _siper.Ezildi((e.Ax + e.Bx) / 2, (e.Az + e.Bz) / 2); }
-
-        // harita dışı: kenar yüksekliğinde boş, geçilmez toprak (zemin52.js halka); sisin bittiği yere kadar
-        void HalkaKur(Material m, double w)
-        {
-            float ic = (float)w / 2 - 1, dis = 9000, y = .58f; var v = new Vector3[16]; var ix = new int[24]; int n = 0, t = 0; void K(float x0, float x1, float z0, float z1) { v[n] = new Vector3(x0, y, z0); v[n + 1] = new Vector3(x0, y, z1); v[n + 2] = new Vector3(x1, y, z1); v[n + 3] = new Vector3(x1, y, z0); foreach (int i in new[] { 0, 1, 2, 0, 2, 3 }) ix[t++] = n + i; n += 4; }
-            K(-dis, dis, -dis, -ic); K(-dis, dis, ic, dis); K(-dis, -ic, -ic, ic); K(ic, dis, -ic, ic); _halka = new Mesh { name = "halka", hideFlags = HideFlags.DontSave, vertices = v, triangles = ix }; var nr = new Vector3[16]; for (int i = 0; i < 16; i++) nr[i] = Vector3.up; _halka.normals = nr; _halka.RecalculateBounds(); _halka.UploadMeshData(true);
-            var g = new GameObject("halka"); g.transform.SetParent(_disKok.transform, false); g.AddComponent<MeshFilter>().sharedMesh = _halka; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = m; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.lightProbeUsage = LightProbeUsage.Off;
-        }
 
         static double Yum(double a, double b, double v) { double t = WebSayi.Kis((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
         Vector3 Bakis() { _kamT -= Time.unscaledDeltaTime; if (_kam == null || !_kam.isActiveAndEnabled || _kamT <= 0) { _kamT = 1f; _kam = KareYonetici.Kamera != null ? KareYonetici.Kamera : Camera.main; } return _hazir && _kam != null && !_yukleme ? _kam.transform.position : _merkez; }
@@ -71,14 +64,17 @@ namespace SonCephe.Web.Harita
         /// <summary>Bir ayak yere bastı: kumda iz bırakır (Çanakkale). tur: 0 çömelme, 1 yürüme, 2 koşu, 3 depar.</summary>
         public void AyakIzi(Vector3 p, int tur) { if (_yakin != null) _yakin.Bas(p, tur); }
         /// <summary>Yüzen, koşan ya da suya düşenin su yüzünde bıraktığı halka (deniz.js birak).</summary>
-        public void SuIzi(Vector3 p, float guc = 1f) { if (_ada != null) _ada.Birak(-p.x, p.z, guc); }
+        public void SuIzi(Vector3 p, float guc = 1f) { if (_ada != null) _ada.Birak(-p.x, p.z, guc); if (_s15 != null) _s15.Birak(-p.x, p.z, guc); }
+
+        /// <summary>Çanakkale 1915'in çift kanatlı uçağını verilen köke kurar; başka haritada ya da yükleme bitmeden false.</summary>
+        public bool UcakKoy(Transform ata, float koyu = 1f) => _s15 != null && !_bitti && _s15.UcakKoy(ata, koyu);
 
         void LateUpdate()
         {
             if (!_hazir || _bitti) return; _k.Kare(); var p = Bakis(); double x = -p.x, y = p.y, z = p.z; var a = _d.Carpisma.Arazi;
             if ((_t -= Time.unscaledDeltaTime) <= 0) { _t = .3f; Planla(p, x, y, z, a); }
             if (_tunel != null) { var f = _kam != null ? _kam.transform.forward : Vector3.forward; double l = Math.Max(1e-6, Math.Sqrt(f.x * f.x + f.z * f.z)); _tunel.Kare(x, y, z, -f.x / l, f.z / l); bool g = !_tunel.Kapali; if (_disKok.activeSelf != g) { _disKok.SetActive(g); _siperKok.SetActive(g); } _d.Isik.TunelKoyu = (float)_tunel.Losluk(x, y - .2, z); }
-            if (_kam == null) return; bool k = _suz.Yenile(_kam); GolgeSinir(); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_ot != null) _ot.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz);
+            if (_kam == null) return; bool k = _suz.Yenile(_kam); GolgeSinir(); bool dis = _tunel == null || !_tunel.Kapali; if (dis) { _nesne.Ciz(_suz, k); if (_s15 != null) _s15.Ciz(_suz, k); } if (_duman != null) _duman.Ciz(_suz); if (_ada != null) _ada.Ciz(_suz, k); if (_yakin != null && dis) _yakin.Ciz(_suz);
         }
         // Güneş ve gölge mesafesi yavaş değişir; seçim en geç bir sonraki planlamada (0,3 sn) yenilenir
         void GolgeSinir()
@@ -89,14 +85,14 @@ namespace SonCephe.Web.Harita
         {
             float hava = (float)Math.Max(0, y - a.Zem(x, z)), gorus = _d.Isik.CizimUzak + 60f, q = Mathf.Clamp(QualitySettings.lodBias, .6f, 6f); bool tam = true, gizli = false;
             if (_tunel != null) { tam &= _tunel.Planla(x, y, z, hava); gizli = _tunel.Icerde && _tunel.Derinde(x, z); }
-            tam &= _arazi.Planla(x, z, hava); if (_siper != null) tam &= _siper.Planla(x, z, hava, gorus, gizli); _nesne.Planla(p.x, p.z, hava, gorus, q, gizli); if (_ot != null) { _ot.Planla(x, z, (float)y, hava, q, gizli); tam &= _ot.Hazir; } if (_duman != null) _duman.Planla((float)x, (float)z, gorus, gizli, _tunel != null && _tunel.Icerde); if (_yakin != null) _yakin.Planla(x, z, hava, q, gizli, _tunel != null && _tunel.Icerde); if (_ada != null) tam &= _ada.Planla(x, y, z, hava, gorus, q);
+            tam &= _arazi.Planla(x, z, hava); if (_siper != null) tam &= _siper.Planla(x, z, hava, gorus, gizli); _nesne.Planla(p.x, p.z, hava, gorus, q, gizli); if (_s15 != null) tam &= _s15.Planla(x, y, z, hava, q, gizli); if (_duman != null) _duman.Planla((float)x, (float)z, gorus, gizli, _tunel != null && _tunel.Icerde); if (_yakin != null) _yakin.Planla(x, z, hava, q, gizli, _tunel != null && _tunel.Icerde); if (_ada != null) tam &= _ada.Planla(x, y, z, hava, gorus, q);
             _tam = tam; Shader.SetGlobalFloat(HavaNo, (float)Yum(130, 420, hava)); var h = _d.Isik.Hesap; Shader.SetGlobalVector(GokNo, Renk(h.Ust, h.HemiG * .34, h.Gun, 0)); Shader.SetGlobalVector(GunNo, Renk(h.Ust, h.HemiG * .42, h.Gun, h.GunG * .16)); Shader.SetGlobalVector(SekNo, Renk(h.Ust, h.HemiG * .10, h.Gun, h.GunG * .085));
         }
         static Vector4 Renk(double[] a, double ka, double[] b, double kb) => new Vector4((float)(a[0] * ka + b[0] * kb), (float)(a[1] * ka + b[1] * kb), (float)(a[2] * ka + b[2] * kb), 0); // siperciz52.js guncelle
 
         internal void Bosalt()
         {
-            if (_bitti) return; _bitti = true; if (_k != null) _k.Kapat(); if (_arazi != null) _arazi.Bosalt(); if (_siper != null) { _siper.Bosalt(); _d.Carpisma.Arazi.Siper.Ezildi -= TelEzildi; } if (_tunel != null) _tunel.Bosalt(); if (_nesne != null) _nesne.Bosalt(); if (_ot != null) _ot.Bosalt(); if (_duman != null) _duman.Bosalt(); if (_ada != null) _ada.Bosalt(); if (_yakin != null) _yakin.Bosalt(); if (_halka != null) Destroy(_halka); Shader.SetGlobalVector(SekNo, Vector4.zero); Shader.SetGlobalFloat(HavaNo, 0);
+            if (_bitti) return; _bitti = true; if (_k != null) _k.Kapat(); if (_arazi != null) _arazi.Bosalt(); if (_siper != null) { _siper.Bosalt(); _d.Carpisma.Arazi.Siper.Ezildi -= TelEzildi; } if (_tunel != null) _tunel.Bosalt(); if (_nesne != null) _nesne.Bosalt(); if (_s15 != null) _s15.Bosalt(); if (_duman != null) _duman.Bosalt(); if (_ada != null) _ada.Bosalt(); if (_yakin != null) _yakin.Bosalt(); Shader.SetGlobalVector(SekNo, Vector4.zero); Shader.SetGlobalFloat(HavaNo, 0);
         }
     }
 }

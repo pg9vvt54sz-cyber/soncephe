@@ -74,6 +74,8 @@ namespace SonCephe.Web.Ag
         public event Action<HavanDurumu> HavanDegisti;
         public event Action<HavanDurumu> HavanNisani;
         public event Action<HavanAtisi> HavanAtti;
+        /// <summary>Kullanan kişi sandıktan yeni mermi almaya başladı (havanın no'su).</summary>
+        public event Action<int> HavanDolduruluyor;
         public event Action<MermiPatladi> HavanPatladi;
         public event Action<ObusDurumu> ObusDegisti;
         public event Action<ObusNisani> ObusNisanDegisti;
@@ -260,15 +262,15 @@ namespace SonCephe.Web.Ag
                 }
                 case "hvn":
                 {
-                    var o = new HavanDurumu { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() };
+                    var o = new HavanDurumu { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), Dolu = m["q"].Tam(-1), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() };
                     var h = Havan(i);
-                    if (h != null) { h.Kullanan = o.Kullanan; h.Mermi = o.Mermi; h.NisanYonu = o.NisanYonu; h.Uzaklik = o.Uzaklik; }
+                    if (h != null) { h.Kullanan = o.Kullanan; h.Mermi = o.Mermi; if (o.Dolu >= 0) h.Dolu = o.Dolu; h.NisanYonu = o.NisanYonu; h.Uzaklik = o.Uzaklik; }
                     HavanDegisti?.Invoke(o);
                     return;
                 }
                 case "hvnN":
                 {
-                    var o = new HavanDurumu { No = i, Kullanan = -1, Mermi = -1, NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() };
+                    var o = new HavanDurumu { No = i, Kullanan = -1, Mermi = -1, Dolu = -1, NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F() };
                     var h = Havan(i);
                     if (h != null) { h.NisanYonu = o.NisanYonu; h.Uzaklik = o.Uzaklik; }
                     HavanNisani?.Invoke(o);
@@ -277,8 +279,15 @@ namespace SonCephe.Web.Ag
                 case "hvnA":
                 {
                     var h = Havan(i);
-                    if (h != null) h.Mermi = m["n"].Tam();
+                    if (h != null) { h.Mermi = m["n"].Tam(); h.Dolu = 0; }
                     HavanAtti?.Invoke(new HavanAtisi { No = i, Kullanan = m["b"].Tam(-1), Mermi = m["n"].Tam(), MermiNo = m["id"].Metin(), NisanYonu = MacCevir.Aci(m["a"].Sayi()), Uzaklik = m["d"].F(), HedefY = m["y"].F() });
+                    return;
+                }
+                case "hvnD":
+                {
+                    var h = Havan(i);
+                    if (h != null) h.Dolu = 2;
+                    HavanDolduruluyor?.Invoke(i);
                     return;
                 }
                 case "hvnP": HavanPatladi?.Invoke(new MermiPatladi { MermiNo = m["id"].Metin(), Konum = MacCevir.Yer(m), Yaricap = m["r"].F() }); return;

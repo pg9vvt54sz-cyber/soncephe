@@ -13,7 +13,9 @@ namespace SonCephe.Web.Harita
         public double GunG, HemiG, SisYakin, SisUzak, KameraUzak, KameraYakin, Pozlama, Gunduz, Karanlik, Yildiz, Saat;
         public Kubbe Tur { get; private set; }
         // Çanakkale kubbesi (gok52.js U)
-        public double Aksam, GunesGor, GunesRes, HuzmeG; public readonly double[] Dag = new double[3], Dag2 = new double[3], Huzme = new double[3]; public const double CanakkaleYon = -2.2;
+        public double Aksam, GunesGor, GunesRes, HuzmeG; public readonly double[] Dag = new double[3], Dag2 = new double[3], Huzme = new double[3], Br = new double[3], Bk = new double[3], Ton = new double[3]; public const double CanakkaleYon = 62 * Math.PI / 180;
+        /// <summary>Çanakkale 1915'in ışığı: 1 gün batımından sonraki alacakaranlık, 0 gündüz. Maç başında sunucu seçer, maç boyunca değişmez.</summary>
+        public int Kip = 1;
 
         readonly string _ad; readonly double _sis, _gorus; readonly bool _gunduz;
         public IsikHesap(string ad, double sis, double gorus, bool gunduz) { _ad = ad; _sis = sis; _gorus = gorus > 0 ? gorus : 480; _gunduz = gunduz; Tur = ad == "canakkale" ? Kubbe.Canakkale : ad == "ada" ? Kubbe.Foto : Kubbe.Kucuk; }
@@ -57,17 +59,18 @@ namespace SonCephe.Web.Harita
             KameraUzak = yerde ? Math.Min(_gorus + 20, uz + 90) : uz + 90; KameraYakin = yerde ? .1 : K((d.OyuncuY - 60) / 260, .1, 1.2);
             double yk = d.Yagmur > 0 ? 20 : Math.Min(190, uz * .34); if (yerde && buyut > 1.6) yk += (uz * .86 - yk) * Math.Min(1, (buyut - 1.6) / 1.4);
             if (foto) yk = yerde ? Math.Min(120, uz * .22) : Math.Min(120, uz * .22) + K((d.OyuncuY - 200) / 900, 0, 1) * 1500;
-            if (Tur == Kubbe.Canakkale) { double y = yerde ? 0 : Math.Max(0, d.OyuncuY - 40); yk = 26 + y * 1.2; uz = 1250 + y * 14; if (yerde && buyut > 1.6) uz *= 1 + Math.Min(1, (buyut - 1.6) / 1.4) * 1.2; }
+            if (Tur == Kubbe.Canakkale) { double y = yerde ? 0 : Math.Max(0, d.OyuncuY - 40); yk = (Kip > 0 ? 40 : 60) + y * 1.2; uz = (Kip > 0 ? 1500 : 2100) + y * 14; if (yerde && buyut > 1.6) uz *= 1 + Math.Min(1, (buyut - 1.6) / 1.4) * 1.2; }
             SisYakin = yk; SisUzak = uz; Pozlama = 1 + .3 * day;
         }
 
-        // gok52.js: 9. dakikadan 25. dakikaya gün batımına döner, 30 sn'lik adımlarla
+        // gok52.js gokKur(kip): güneş 9. dakikadan 25. dakikaya çok yavaş iner, 30 sn'lik adımlarla
         void Canakkale(double sn)
         {
-            double s = Math.Floor(sn / 30), k = Yum(540, 1500, s * 30), e = L(31, 15, k) * Math.PI / 180; Aksam = k; GunesGor = L(21, 7.5, k); GunesRes = L(11.9, 2.2, k); HuzmeG = L(.30, .34, k);
-            void A(double[] o, int g, int a) { Hex(o, g); Karis(o, a, k); }
-            A(Sis, 0xd8c8a8, 0xd3ab98); A(Gun, 0xffeace, 0xffd8b0); A(Ust, 0xcfdcec, 0xc9c4d6); A(Alt, 0x9a8468, 0x94806a); A(Dag, 0x8b9db0, 0x85789a); A(Dag2, 0xa89c78, 0x9b7f82); A(Huzme, 0xffe9c4, 0xffb877);
-            GunG = L(2.95, 2.75, k); HemiG = L(1.02, 1.12, k); Yon[0] = Math.Sin(CanakkaleYon) * Math.Cos(e); Yon[1] = Math.Sin(e); Yon[2] = Math.Cos(CanakkaleYon) * Math.Cos(e);
+            bool a = Kip > 0; double s = Math.Floor(sn / 30), k = Yum(540, 1500, s * 30), e = (a ? 15 : L(36, 28, k)) * Math.PI / 180; Aksam = a ? 1 : 0; GunesGor = a ? L(1.4, .4, k) : L(24, 17, k); GunesRes = a ? 2.2 : 11.9; HuzmeG = .10;
+            void A(double[] o, int g, int h) { Hex(o, g); Karis(o, h, k); }
+            if (a) { A(Sis, 0x756f86, 0x69647f); A(Gun, 0xffc39a, 0xffb692); A(Ust, 0xb3b9cd, 0xb3b9cd); A(Alt, 0x94785c, 0x94785c); A(Dag, 0x3c4060, 0x3c4060); A(Dag2, 0x3f394a, 0x3f394a); A(Huzme, 0xff9a5a, 0xff9a5a); A(Ton, 0x6f7fae, 0x6a76a8); Hex(Br, 0xe0764c); Hex(Bk, 0x161c33); GunG = L(1.75, 1.3, k); HemiG = 1.6; }
+            else { A(Sis, 0xcfd6da, 0xdacdb8); A(Gun, 0xfff0d8, 0xffe3bd); A(Ust, 0xc6d8ee, 0xc6d8ee); A(Alt, 0x8c8264, 0x8c8264); A(Dag, 0x7f93aa, 0x7f93aa); A(Dag2, 0x8f9a90, 0x8f9a90); A(Huzme, 0x8a7a60, 0x8a7a60); Hex(Ton, 0xffffff); Hex(Br, 0xeef0f2); Hex(Bk, 0xa9b6c8); GunG = L(2.9, 2.8, k); HemiG = 1.12; }
+            Yon[0] = Math.Sin(CanakkaleYon) * Math.Cos(e); Yon[1] = Math.Sin(e); Yon[2] = Math.Cos(CanakkaleYon) * Math.Cos(e);
         }
     }
 }

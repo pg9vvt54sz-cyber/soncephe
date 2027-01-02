@@ -296,6 +296,8 @@ namespace SonCephe.Web.Ag
     public sealed class MacHavani
     {
         public int No, Mermi, Kullanan = -1;
+        /// <summary>0 boş, 1 dolu, 2 dolduruluyor. Her atıştan sonra mermi elle istenir.</summary>
+        public int Dolu = 1;
         /// <summary>Nişancının durduğu yan: -1 ya da 1.</summary>
         public int Yan;
         public Vector3 Konum;
@@ -418,7 +420,7 @@ namespace SonCephe.Web.Ag
                 l.Add(new MacAraci { No = a[0].Tam(), Ad = a[1].Metin(), Konum = MacCevir.Yer(a[2].Sayi(), a[5].Sayi(), a[3].Sayi()), Yon = MacCevir.Aci(a[4].Sayi()), Can = a[6].SayiMi ? a[6].Tam() : (int?)null, Patladi = a[7].Evet, Hava = true });
             o.Araclar = l.ToArray();
             n = 0;
-            o.Havanlar = b["hvn"].Liste(h => new MacHavani { No = n++, Konum = MacCevir.Yer(h[0].Sayi(), h[1].Sayi(), h[2].Sayi()), Yon = MacCevir.Aci(h[3].Sayi()), Yan = h[4].Tam(), Mermi = h[5].Tam(), Kullanan = h[6].Tam(-1), NisanYonu = MacCevir.Aci(h[7].Sayi()), Uzaklik = h[8].F() });
+            o.Havanlar = b["hvn"].Liste(h => new MacHavani { No = n++, Konum = MacCevir.Yer(h[0].Sayi(), h[1].Sayi(), h[2].Sayi()), Yon = MacCevir.Aci(h[3].Sayi()), Yan = h[4].Tam(), Mermi = h[5].Tam(), Kullanan = h[6].Tam(-1), NisanYonu = MacCevir.Aci(h[7].Sayi()), Uzaklik = h[8].F(), Dolu = h[9].Tam(1) });
             n = 0;
             o.Obusler = b["obs"].Liste(h => new MacObusu
             {
@@ -477,6 +479,8 @@ namespace SonCephe.Web.Ag
         public int TakimBoyu, Ben, Takim, TakimNo;
         public uint Tohum;
         /// <summary>Bekleme alanının süresi (sn) ve başladığı an (sunucu saati, ms).</summary>
+        /// <summary>Haritanın ışığı (Çanakkale): 1 alacakaranlık, 0 gündüz. Maç başında sunucu seçer; sonradan giren aynısını alır.</summary>
+        public int Isik = 1;
         public double BeklemeSn, Baslangic, SunucuSaati;
         /// <summary>Uçaksız harita: herkes yerde doğar.</summary>
         public bool YerdeDogma;
@@ -517,7 +521,7 @@ namespace SonCephe.Web.Ag
             var o = new MacBaslangic
             {
                 MacNo = mi, Harita = m["hr"].Metin(), Mod = m["mod"].Metin(), Faz = m["faz"].Metin(), TakimBoyu = m["boy"].Tam(4), Ben = m["ben"].Tam(), Takim = m["tk"].Tam(), TakimNo = m["no"].Tam(1), Tohum = unchecked((uint)m["tohum"].Uzun()),
-                BeklemeSn = m["bek"].Sayi(40), Baslangic = m["t0"].Sayi(), SunucuSaati = m["sn"].Sayi(), YerdeDogma = m["yd"].Evet, ZirhAtilir = m["zat"].Evet, Yerim = MacCevir.Yer(m["yer"][0].Sayi(), 0, m["yer"][1].Sayi()),
+                BeklemeSn = m["bek"].Sayi(40), Baslangic = m["t0"].Sayi(), SunucuSaati = m["sn"].Sayi(), YerdeDogma = m["yd"].Evet, Isik = m["isk"].Tam(1), ZirhAtilir = m["zat"].Evet, Yerim = MacCevir.Yer(m["yer"][0].Sayi(), 0, m["yer"][1].Sayi()),
                 Kapilar = MacDegisen.Coz(m["kp"]), Camlar = MacDegisen.Coz(m["cm"]), Izlenen = m["sey"].Metin(null),
                 Giris = new MacGiris { UcusHizi = m["hr"].Esit("ada") ? 92 : 58, BeklemeYeri = MacCevir.Yer(go), Yol = go["r"].Sayilar(), UcakKarti = go["uk"].Kopya() as Dictionary<string, object>, Boya = go["ds"].Tam(-1), Ham = JsonBelge.Coz("{\"ds\":" + go["ds"].Tam(-1) + "}").Kok }
             };

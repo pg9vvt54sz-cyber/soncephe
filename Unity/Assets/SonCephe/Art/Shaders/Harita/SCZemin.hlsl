@@ -2,7 +2,7 @@
 #define SC_ZEMIN
 // SON CEPHE – Çanakkale toprağı: zemin52.js HAZIR(). Yavaş değişen bütün hesap web'de olduğu gibi üç hazır haritadadır (_B1 renk + kaya payı, _B2 lekeler + ton, _B3 üç toprağın ince ayrıntısı); piksel başına en çok 6 okuma.
 // w: WEB dünyasında nokta (x ters). Aktarılan dokuların ilk satırı v=0'dır: örnekleme v'yi çevirir.
-TEXTURE2D(_B1); SAMPLER(sampler_B1); TEXTURE2D(_B2); TEXTURE2D(_B3); SAMPLER(sampler_B3); TEXTURE2D(_Kir); SAMPLER(sampler_Kir); TEXTURE2D(_Mac); TEXTURE2D(_Hav);
+TEXTURE2D(_B1); SAMPLER(sampler_B1); TEXTURE2D(_B2); TEXTURE2D(_B3); SAMPLER(sampler_B3); TEXTURE2D(_Kir); SAMPLER(sampler_Kir); TEXTURE2D(_Mac); TEXTURE2D(_Hav); TEXTURE2D(_Cim);
 float _HaritaHava; // 0…1: kuşbakışı görüntüsünün payı (HaritaAkisi yazar)
 #define HV(u) float2((u).x, 1 - (u).y)
 #define ZGRAD(t, s, u, dx, dy) SAMPLE_TEXTURE2D_GRAD(t, s, HV(u), dx, dy)
@@ -41,6 +41,19 @@ half3 HZemin(float3 w, float3 vn, float en, float kz, float3 dx, float3 dy, out 
     #ifndef _UZAK
         UNITY_BRANCH if (ds < 30) c *= 1 + clamp((ZGRAD(_B3, sampler_B3, ut * 1.45 + .37, utx * 1.45, uty * 1.45).r * 2.5 - 1) * .32, -.4, .5) * (1 - smoothstep(7, 30, ds)); // yakın toprakta ince taş ve kum ayrıntısı
     #endif
+    { // Çanakkale 1915 (zemin52.js YES15): çimen, kumsal, ıslak kıyı ve çamur
+        half4 Mk = ZGRAD(_Mac, sampler_B1, mu, mx, my); float od = n2 * .55 + n1 * .25, ot = (1 - smoothstep(.30, .72, Mk.g + (od - .4) * .55)) * (1 - saturate(kr * 1.3)) * (1 - smoothstep(.16, .55, Mk.r)) * smoothstep(1.9, 3.4, w.y + od), l0 = dot(c, half3(.3, .5, .2));
+        c = lerp(l0.xxx, c, .86) * half3(1.06, .99, .86); c = lerp(c, half3(.38, .30, .205) * (.35 + l0 * 1.9), kr * .75);
+        UNITY_BRANCH if (ot > .01)
+        {
+            float gk = dot(ZGRAD(_Cim, sampler_B3, uo * .045, uox * .06, uoy * .06).rgb, half3(.333, .333, .333)), gl = 0.110; // uzakta dokunun ortalaması
+            #ifndef _UZAK
+                gl = dot(ZGRAD(_Cim, sampler_B3, ut * .38, utx * .507, uty * .507).rgb, half3(.333, .333, .333));
+            #endif
+            float ku = smoothstep(.30, .75, n1 * .55 + Mk.b * .6 + n2 * .2 - .05); half3 cg = lerp(half3(.128, .165, .058), half3(.285, .245, .128), ku) * (.62 + gl * 3.4) * (.70 + gk * 1.7); c = lerp(c, cg, ot * smoothstep(-.05, .35, ot + (gl - .25) * .9));
+        }
+        float km = (1 - smoothstep(2, 3.7, w.y + od * 1.3)) * (1 - kr); c = lerp(c, half3(.52, .415, .27) * (.55 + l0 * 1.6), km * .85); c *= lerp(1, .52, 1 - smoothstep(.10, .75, w.y + od * .35)); c *= lerp(1, .72, smoothstep(.30, .8, Mk.r) * (1 - km));
+    }
     return c;
 }
 // yükseklikten kabartma (normal haritası yerine): egim sınırı yakında kara nokta bırakmaz

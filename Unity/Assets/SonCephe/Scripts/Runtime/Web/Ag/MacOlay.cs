@@ -39,7 +39,8 @@ namespace SonCephe.Web.Ag
     public struct DusenBomba { public Vector3 Konum; public float Sn; }
     /// <summary>Çanakkale uzak top ateşi: yay başı, ilk hız, uçuş süresi ve düştüğü yer.</summary>
     public struct SahraMermisi { public int No; public Vector3 Baslangic, Hiz, Hedef; public float Sn; }
-    public struct HavanDurumu { public int No, Kullanan, Mermi; public float NisanYonu, Uzaklik; }
+    /// <summary>Dolu: 0 boş (mermi elle istenir), 1 dolu, 2 dolduruluyor; -1 bu iletide yok.</summary>
+    public struct HavanDurumu { public int No, Kullanan, Mermi, Dolu; public float NisanYonu, Uzaklik; }
     public struct HavanAtisi { public int No, Kullanan, Mermi; public string MermiNo; public float NisanYonu, Uzaklik, HedefY; }
     public struct ObusDurumu { public int No, Nisanci, Doldurucu, Mermi, Dolu; }
     public struct ObusNisani { public int No; public float Yon, Egim; }

@@ -23,7 +23,7 @@ namespace SonCephe.Web.Arayuz
 
         static bool Bir(string m) => m.EndsWith("1", StringComparison.Ordinal);
         static string Kok1(string m) => Bir(m) ? m.Substring(0, m.Length - 1) : m;
-        static int Kisi(string h) => h == "canakkale" ? 52 : h == "ada" ? 100 : h == "arena" ? 16 : 8;
+        static int Kisi(string h) => h == "canakkale" || h == "ada" ? 100 : h == "arena" ? 16 : 8;
         static string TurAd(string h, string m) => h == "arena" ? "8’e 8" : h == "ambar" ? "4’e 4" : Oturum.TurunAdi(Math.Max(0, Array.IndexOf(Turler, Kok1(m)))) + (Bir(m) ? " · 1. Şahıs" : "");
 
         public override Dugum Ciz()
