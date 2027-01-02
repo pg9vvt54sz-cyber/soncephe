@@ -32,8 +32,8 @@ def tasSerp(k, n, a, b, r, topr=0):
     for i in range((n, max(2, n * 2 // 3), max(2, n // 3))[k.d]): w = i * 2.4 + k.j(.5); q = r * sqrt((i + .4) / n); g = k.r.uniform(a, b) * (1.5 if i == 0 else 1); t = k.r.uniform(.86, 1.16); k.tas((cos(w) * q, g * .16, sin(w) * q), (g * 1.35, g * .8, g), 'kaya', (1.22 * t, 1.08 * t, .9 * t))
 def kraterKenar(k, tahta=0, torba_=0):
     """çukur ağzının 2,4 m'lik parçası (+z dışarı): kabaran kesekli toprak, gömülü taşlar; istenirse parçalanmış kalas ve patlamış torba"""
-    T = (.40, .262, .175)
-    for i in range((6, 4, 3)[k.d]): x = -1.15 + 2.3 * (i + .5) / (6, 4, 3)[k.d]; g = k.r.uniform(.5, .95) * (1, 1.2, 1.5)[k.d]; t = k.r.uniform(.8, 1.15); k.tas((x, .10 + k.j(.06), k.j(.22)), (g * 1.45, g * .86, g * 1.05), 'kaya', tuple(np.array(T) * t))
+    T = (.31, .215, .15)
+    for i in range((6, 4, 3)[k.d]): x = -1.15 + 2.3 * (i + .5) / (6, 4, 3)[k.d]; g = k.r.uniform(.5, .95) * (1, 1.2, 1.5)[k.d]; t = k.r.uniform(.8, 1.15); k.tas((x, k.j(.09), k.j(.3)), (g * 1.5, g * .84, g * 1.1), 'kaya', tuple(np.array(T) * t))
     for i in range((6, 4, 2)[k.d]): x, q = k.r.uniform(-1.2, 1.2), k.r.uniform(.35, 1.25); g = k.r.uniform(.4, .8) * (1, 1.15, 1.6)[k.d]; t = k.r.uniform(.7, 1.05); k.tas((x, .02 - q * .62, -q), (g * 1.4, g * .8, g), 'kaya', tuple(np.array(T) * t)) # iç yamaçtaki kopmuş kesekler
     for i in range((8, 5, 3)[k.d]): x, z = k.r.uniform(-1.25, 1.25), k.r.uniform(-1.0, .9); g = k.r.uniform(.18, .56) * (1, 1.15, 1.5)[k.d]; t = k.r.uniform(.85, 1.15); k.tas((x, (.24 if z > -.3 else .24 + (z + .3) * .62) + g * .1, z), (g * 1.3, g * .9, g), 'kaya', (1.24 * t, 1.09 * t, .9 * t))
     if k.d == 0: [k.tas((k.r.uniform(-1.3, 1.3), .10, k.r.uniform(.1, 1.1)), (g, g * .8, g), 'kaya', tuple(np.array(T) * 1.2)) for g in [k.r.uniform(.08, .2) for _ in range(9)]]

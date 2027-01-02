@@ -6,7 +6,7 @@ import mapbox_earcut as earcut
 from shapely.geometry import Polygon, MultiPolygon, box, Point, LineString
 from shapely.ops import unary_union
 KAT = ['blok', 'moloz', 'siva', 'kiremit', 'tahta', 'kalas', 'parke', 'doseme', 'pas', 'demir', 'cuval', 'branda', 'kaya', 'saz', 'kabuk', 'atlas', 'yaprak']
-OLC = dict(blok=2.6, moloz=2.6, siva=3.2, kiremit=2.2, tahta=1.5, kalas=1.1, parke=2.6, doseme=2.6, pas=1.6, demir=2.4, cuval=.62, branda=1.4, kaya=2.6, saz=1.5, kabuk=1.1, atlas=1, yaprak=1)
+OLC = dict(blok=2.6, moloz=2.6, siva=3.2, kiremit=2.2, tahta=1.5, kalas=1.1, parke=2.6, doseme=3.4, pas=1.6, demir=2.4, cuval=.62, branda=1.4, kaya=2.6, saz=1.5, kabuk=1.1, atlas=1, yaprak=1)
 # atlas kutuları: u0, v0 (alttan), u1, v1
 _p = lambda x, y, w, h: (x / 1024, 1 - (y + h) / 1024, (x + w) / 1024, 1 - y / 1024)
 ATL = dict(bayrak=_p(2, 2, 668, 444), isaret=_p(706, 2, 188, 188), harita=_p(706, 226, 296, 220), cam=_p(2, 482, 252, 252), isik=_p(300, 492, 100, 100), duz=_p(456, 488, 240, 240), at=_p(744, 488, 240, 240), halat=(0, 8 / 1024, 1, 136 / 1024))
