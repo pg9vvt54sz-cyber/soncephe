@@ -44,6 +44,7 @@ export const DUZ = [
   [100, -560, 320, 46, 22, 110, 1], [100, -560, 290, 16, 22, 50], // pist
   [-40, -632, 110, 60, 22.6, 70, 1], [200, -632, 130, 56, 22.3, 70, 1], // hangar ve çadır yeri
   [KALE.x, KALE.z, 52, 62, KALE.ust, 26], [584, 505, 20, 34, 17.4, 30], // kale avlusu, kara kapısı önü
+  [734, 500, 22, 40, 9, 14], // kemerin önünde alçalan burun: avludan deniz görünür
   [626, 412, 52, 9, KALE.alt - 3.5, 7], // kalenin alt geçidinin önündeki sahil şeridi
   [640, -23, 68, 33, 2.6, 1.9], [577, -26, 14, 30, 2.7, 16], // rıhtım ve dolgusu
   [326, -244, 26, 24, 25.5, 12], // köy meydanı
