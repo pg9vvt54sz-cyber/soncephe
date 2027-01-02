@@ -351,7 +351,7 @@ namespace SonCephe.Web.Ag
                 case "gmK": { var K = m["K"].Tamlar(); var g = Gemi(i); if (g != null) g.Koltuk = K; GemiKoltuklari?.Invoke(i, K); return; }
                 case "gmN":
                 {
-                    var o = new GemiNisani { No = i, Kule = m["t"].Tam(), Yon = m["a"].Sayi(), Egim = m["e"].Sayi() };
+                    var o = new GemiNisani { No = i, Kule = m["ku"].Tam(m["t"].Tam()), Yon = m["a"].Sayi(), Egim = m["e"].Sayi() };
                     var g = Gemi(i);
                     if (g != null && o.Kule >= 0 && o.Kule < 2) { g.KuleYon[o.Kule] = o.Yon; g.KuleEgim[o.Kule] = o.Egim; }
                     GemiKuleNisani?.Invoke(o);
@@ -359,7 +359,7 @@ namespace SonCephe.Web.Ag
                 }
                 case "gmM":
                 {
-                    var o = new GemiDolumu { No = i, Kule = m["t"].Tam(), Mermi = m["n"].Tam(), DolmaSn = m["d"].Sayi() };
+                    var o = new GemiDolumu { No = i, Kule = m["ku"].Tam(m["t"].Tam()), Mermi = m["n"].Tam(), DolmaSn = m["d"].Sayi() };
                     var g = Gemi(i);
                     if (g != null && o.Kule >= 0 && o.Kule < 2) g.KuleMermi[o.Kule] = o.Mermi;
                     GemiKuleDolumu?.Invoke(o);
@@ -367,7 +367,7 @@ namespace SonCephe.Web.Ag
                 }
                 case "gmA":
                 {
-                    var A = m["A"]; var o = new GemiAtisi { No = i, Kule = m["t"].Tam(), Atan = m["b"].Tam(-1), Mermi = m["n"].Tam(), Yon = m["a"].Sayi(), Egim = m["e"].Sayi(), Kimlik = new string[A.Adet], Yol = new double[A.Adet][] };
+                    var A = m["A"]; var o = new GemiAtisi { No = i, Kule = m["ku"].Tam(m["t"].Tam()), Atan = m["b"].Tam(-1), Mermi = m["n"].Tam(), Yon = m["a"].Sayi(), Egim = m["e"].Sayi(), Kimlik = new string[A.Adet], Yol = new double[A.Adet][] };
                     for (int q = 0; q < A.Adet; q++) { var d = A[q]; o.Kimlik[q] = d[0].Metin(); o.Yol[q] = new[] { d[1].Sayi(), d[2].Sayi(), d[3].Sayi(), d[4].Sayi(), d[5].Sayi(), d[6].Sayi() }; }
                     var g = Gemi(i);
                     if (g != null && o.Kule >= 0 && o.Kule < 2) { g.KuleMermi[o.Kule] = o.Mermi; g.KuleYon[o.Kule] = o.Yon; g.KuleEgim[o.Kule] = o.Egim; }

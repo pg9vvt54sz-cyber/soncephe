@@ -267,7 +267,8 @@ namespace SonCephe.Web.Ag
             if (t.Esit("oturum_yok")) { AnahtarGecersiz?.Invoke(); return false; } // sunucu hattı kapatır; sıradaki denemede anahtar yenilenir
             if (t.Esit("baska")) { Son(BaglantiSonu.BaskaCihaz, "Hesabın başka bir cihazda açıldı"); return false; }
             if (t.Esit("eski_surum")) { Son(BaglantiSonu.EskiSurum, "Oyunun yeni sürümü var"); return false; }
-            var ad = t.Metin();
+            // gemi kulesi iletilerinde (gmN, gmM, gmA) "t" kule numarasıdır ve sunucunun sarmalındaki t:'m' alanının yerine geçer: maç iletisi sayılır
+            var ad = t.SayiMi && m["k"].Var ? "m" : t.Metin();
             saklanacak = false;
             if (dinleyen.TryGetValue(ad, out var f)) f(m);
             else Bilinmeyen?.Invoke(ad, m);

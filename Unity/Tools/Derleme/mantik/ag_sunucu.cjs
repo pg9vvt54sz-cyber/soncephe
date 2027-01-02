@@ -44,6 +44,11 @@ const IS = {
   kapi: (q, { m }) => m.kapi ? { n: m.kapi.s.n, h: String(m.kapi.s.h), L: m.kapi.s.K.filter(k => k.ilk <= 2 && !m.kapi.d[k.i]).slice(q.bas || 0, (q.bas || 0) + (q.n || 40)).map(k => ({ i: k.i, x: y3(k.x), y: y3(k.y ?? 0), yb: y3(k.yb), z: y3(k.z), eks: k.eks ? 1 : 0, w: k.w, h: k.h, iki: k.iki ? 1 : 0 })), d: [...m.kapi.degisen].map(i => [i, m.kapi.d[i]]) } : { n: 0, L: [], d: [] },
   cam: (q, { m }) => m.cam ? { n: m.cam.s.n, L: m.cam.s.C.slice(q.bas || 0, (q.bas || 0) + 20).map(c => ({ i: c.i, x: y3(c.x), z: y3(c.z), y0: y3(c.y0), y1: y3(c.y1) })), d: [...m.cam.kirik] } : { n: 0, L: [], d: [] },
   havan: (q, { m }) => ({ L: (m.havan?.L || []).map(h => ({ i: h.i, x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, b: h.b ? h.b.i : -1, sx: y3(h.sx), sy: y3(h.sy), sz: y3(h.sz) })) }),
+  // savaş gemileri ve tünel roketatarları: durum; gemiAyar: can, batma süresi; gemiVur: güvertede patlama (by: atan)
+  gemi: (q, { m }) => ({ L: (m.gemi?.L || []).map(g => ({ x: y3(g.x), z: y3(g.z), yaw: y3(g.yaw), v: y3(g.v), hal: g.hal, can: g.can, kol: g.kol.map(u => u ? u.i : -1), K: g.K.map(k => ({ a: k.a, e: k.e, n: k.n })) })) }),
+  gemiAyar: (q, { m }) => { const g = m.gemi.L[q.a]; if (q.can != null) g.can = q.can; if (q.bt != null) g.bt = m.t - q.bt; if (q.x != null) { g.x = q.x; g.z = q.z; g.yaw = q.yaw; } return { hal: g.hal }; },
+  gemiVur: (q, { m }) => { const g = m.gemi.L[q.a]; m.patla(g.x, 4, g.z, 9, 0, m.birim[q.by], 'obus'); return { can: g.can, hal: g.hal }; },
+  roket: (q, { m }) => ({ L: (m.roket?.L || []).map(h => ({ x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, dol: h.dol, b: h.b ? h.b.i : -1, a: h.a, e: h.e })), B: (m.roket?.B || []).map(h => ({ x: y3(h.x), y: y3(h.y), z: y3(h.z), n: h.n })) }),
   obus: (q, { m }) => ({ L: (m.obus?.L || []).map(h => { const e = m.obus.don(h, .86, -.98), d = m.obus.don(h, -.52, -1.62); return { i: h.i, x: y3(h.x), y: y3(h.y), z: y3(h.z), yaw: y3(h.yaw), n: h.n, dol: h.dol, b: h.b ? h.b.i : -1, y2: h.y2 ? h.y2.i : -1, a: h.a, e: h.e, nis: e.map(y3), kama: d.map(y3) }; }) }),
   kale: (q, { m }) => m.kale ? { d: m.kale.d, V: m.kale.V, R: m.kale.R, y: m.kale.y, sahip: m.kale.sahip, B: m.kale.bilgi() } : {},
   // maç saatini ileri ya da geri alır (alan, kırmızı bölge ve yardım sandığı için dakikalarca beklenmesin); istemci DurumuYenile ile öğrenir
