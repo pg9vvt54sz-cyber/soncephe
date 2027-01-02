@@ -256,7 +256,7 @@ class Mac {
     }
   }
   aracIn(u) { for (const a of this.arac) { const s = a.kol.indexOf(u); if (s < 0) continue; a.kol[s] = null; if (!s) { a.sur = null; if (!a.t.hava) a.hiz = 0; if (a.tur) { a.tur = 0; this.herkes({ k: 'aTur', i: a.i, a: 0 }); } } a.no++; if (u.y < a.y) u.y = a.y; HV.indi(this, u, a); } u.vh = -1; u.kol = 0; }
-  aracYer(a, u) { const [x, y, z] = a.t.k[u.kol] || a.t.k[0], s = Math.sin(a.yaw), c = Math.cos(a.yaw); const oto = ['Toros', 'Taksi', 'Uaz', 'HiperAraba'].includes(a.ad), k = oto ? 1.21 : a.ad === 'Motosiklet' ? 1.11 : 1; /* (118) istemci: arac.js › ARAC_BOY */
+  aracYer(a, u) { const [x, y, z] = a.t.k[u.kol] || a.t.k[0], s = Math.sin(a.yaw), c = Math.cos(a.yaw); const oto = ['Toros', 'Taksi', 'Uaz', 'HiperAraba'].includes(a.ad), k = oto ? 1.08 : a.ad === 'Motosiklet' ? 1.11 : 1; /* (118) istemci: arac.js › ARAC_BOY */
     u.x = a.x + (x * c + z * s) * k; u.z = a.z + (-x * s + z * c) * k; u.y = a.y + (y + .95 + (oto ? .085 : 0)) * k - .95; }
   aracHasar(a, n, by, tur) { if (!(a.can > 0) || a.kale && this.kale?.d === 0 /* kalkanın içinde */ || this.yerde && YD.aracKorur(this, a, by) || !((n = HV.zirhHasar(a, n, tur)) > 0)) return; if (by) { a.vuran = by; a.vurT = this.t; } a.can = Math.max(0, a.can - n); if (a.can > 0) { a.canD = 1; return; } a.no++; this.herkes({ k: 'aCan', i: a.i, h: 0 }); if (a.t.hava) return HV.bitti(this, a); if (a.t.siper) return HV.tankPat(this, a, by); a.hiz = 0;
     // ele() koltuk dizisini değiştirdiğinden herkesi önce kopyala.
