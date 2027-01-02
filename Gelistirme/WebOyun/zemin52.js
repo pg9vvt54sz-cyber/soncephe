@@ -87,6 +87,7 @@ diffuseColor.rgb*=c;`));
     if (ot) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', KABAR15 + '\n#include <normal_fragment_maps>');
     if (!uzak && !hafif) s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
 { float f=(1.-smoothstep(8.,46.,ds))*.016${ot ? '*(1.-gCa)' : ''}; if(f>.0005){ vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition), r1=cross(sy,normal), r2=cross(normal,sx); float dt=dot(sx,r1); vec3 gr=sign(dt)*(dFdx(zH)*r1+dFdy(zH)*r2)*f; gr*=min(1.,.42*abs(dt)/max(length(gr),1e-9)); /* eğim sınırı: yakın zeminde kara nokta olmasın */ normal=normalize(abs(dt)*normal-gr); } }`);
+    if (ot && !uzak) { s.uniforms.uKesD = uKes; s.fragmentShader = s.fragmentShader.replace('void main() {', 'uniform float uKesD;\nvoid main() {\nif(vW.y<-.02&&vFogDepth>uKesD) discard;'); } /* 1915: yakın deniz uKes'te biter; ötesindeki deniz dibi uzak denizin üstünü kum gibi örtmesin */
   }; m.customProgramCacheKey = () => 'zemin52' + (uzak ? 'u' : hafif ? 'h' : '') + (mob ? 'm' : '') + (ot ? 'y' : ''); return m; }
 
   // ------------------------------------------------------------ harita dışı: haritanın kenar yüksekliğinde (0,6 m) boş toprak halka; geçilmez, üstünde hiçbir şey yoktur
