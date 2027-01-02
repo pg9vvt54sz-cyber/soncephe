@@ -71,7 +71,7 @@ namespace SonCephe.Web.Surus
     /// <summary>Savaş gemilerinin sayıları ve hesabı (web/gemi1915.js; sunucu/gemi1915.js ile aynı).</summary>
     public static class GemiHesap
     {
-        public const double D2 = Math.PI / 180, V = 150, G = 12, Yon = 135 * D2, Az = -4 * D2, En = 18 * D2, Don = 18 * D2, Dol = 8, Yaricap = 9, Bin = 11, /* duran gemiye kıyıdan sandalla */ Sandal = 50, /* haritadan atışın menzili */ HedefAz = 120, HedefEn = 1500; public const int Mermi = 60, KoltukSayisi = 9, /* bu kadar isabette kullanılmaz */ Isabet = 6;
+        public const double D2 = Math.PI / 180, V = 150, G = 12, Yon = 135 * D2, Az = -4 * D2, En = 18 * D2, Don = 18 * D2, Dol = 8, Yaricap = 10, Bin = 11, /* duran gemiye kıyıdan sandalla */ Sandal = 50, /* haritadan atışın menzili */ HedefAz = 120, HedefEn = 1500; public const int Mermi = 60, KoltukSayisi = 9, /* bu kadar isabette kullanılmaz */ Isabet = 6;
         /// <summary>Dokuz yer: [x iskele +, ayak y, z pruva +, tür 0 dümen / 1 top / 2 yolcu].</summary>
         public static readonly double[][] Kol = { new[] { 0, 8.29, 7.95, 0 }, new[] { 0, 4.7, 18.1, 1 }, new[] { 0, 4.2, -20.6, 1 }, new[] { 3.9, 8.29, 7.4, 2 }, new[] { -3.9, 8.29, 7.4, 2 }, new[] { 3.3, 5.71, 10.2, 2 }, new[] { -3.3, 5.71, 10.2, 2 }, new[] { 1.6, 3.34, -26.4, 2 }, new[] { -1.6, 3.34, -26.4, 2 } };
         public static int Tur(int k) => (int)Kol[k][3];
@@ -124,7 +124,7 @@ namespace SonCephe.Web.Surus
         /// <summary>Makine kolu: çubuk ileri-geri itilince yürür ve orada kalır; 0'da, çubuk bırakılana kadar bekler. bek: beklenen yön.</summary>
         public static double Gaz(double gaz, double my, double dt, ref double bek)
         {
-            double il = Math.Abs(my) > .35 ? my : 0; if (il == 0) { bek = 0; return gaz; } if (gaz == 0 && bek == Math.Sign(il)) return gaz; double e = gaz; gaz = HM.Kis(gaz + il * dt * .7, -1, 1); if (e != 0 && Math.Sign(e) != Math.Sign(gaz)) { gaz = 0; bek = Math.Sign(il); } return gaz;
+            double il = Math.Abs(my) > .35 ? my : 0; if (il == 0) { bek = 0; return gaz; } if (gaz == 0 && bek == Math.Sign(il)) return gaz; double e = gaz; gaz = HM.Kis(gaz + il * dt * 1.2, -1, 1); if (e != 0 && Math.Sign(e) != Math.Sign(gaz)) { gaz = 0; bek = Math.Sign(il); } return gaz;
         }
         /// <summary>Pusula yönü (derece, kuzey 0).</summary>
         public static int Rota(double yaw) => (int)(((180 - HM.Yuvarla(yaw / D2)) % 360 + 360) % 360);

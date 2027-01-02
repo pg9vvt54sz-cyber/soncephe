@@ -56,8 +56,7 @@ namespace SonCephe.Web.Arayuz
         Dugum Daire(string id, string sim, float oran)
         {
             var o = HudDuzeni.Oge(id); float b = (float)o.en; bool ates = id == "bFire" || id == "bFire2"; if (id == "bFire" && H.Havanda) b = 84; var d = Oge(id, b, b, 0, true); if (d == null) return null; string renk = "#fff";
-            if (id == "bFire" && H.Top && H.Sofor && !H.Hava) { b = 68; d.Mutlak(H.Y.Boy - H.Y.GA - 188 - 34, float.NaN, float.NaN, H.Y.En - H.Y.GR - 214 - 34).Kare(b); } // body.a-top.a-sof #bFire
-            if (id == "bAim" && H.Top && H.Sofor) { b = 58; d.Mutlak(H.Y.Boy - H.Y.GA - 188 - 29, float.NaN, float.NaN, H.Y.En - H.Y.GR - 292 - 29).Kare(b); }
+            // araçtaki ve gemideki yerler: MacHud.KipYeri (MacHudYer.cs)
             if (id == "bLeanL" || id == "bLeanR") { } // iki yan aynı resmin aynasıdır
             if (!H.Duzenleniyor)
             {
@@ -147,7 +146,6 @@ namespace SonCephe.Web.Arayuz
         Dugum Eylem(bool orta)
         {
             var e = H.EylemVar(orta); if (e == null || !H.Gorunur(orta ? "bAct" : "bUse")) return null; var v = e.Value; bool kapi = v.id.StartsWith("kapi", System.StringComparison.Ordinal); float b = orta ? 62 : 54; var d = Oge(orta ? "bAct" : "bUse", b, b, 1, true); if (d == null) return null;
-            if (orta && H.Havanda) d.Mutlak(H.Y.Boy - H.Y.GA - 30 - b, float.NaN, float.NaN, H.Y.En - H.Y.GR - (H.Y.En <= 820 ? 204 : 212) - b); // body.havanda #bAct
             var g = new Dg { id = orta ? "bAct" : "bUse" }; D_.Add(g); string renk = orta || kapi ? "#ffe3a0" : "#fff"; g.acik = new Dugum { sonuk = true }.Dolu().Kose(b).Zemin("rgba(60,46,12,.5)");
             d.Ekle(new Dugum().Dolu().Kose(b).Zemin("rgba(13,16,20,.62)").Kenar(1.5f, orta || kapi ? "rgba(255,207,87,.85)" : "rgba(255,255,255,.55)"), g.acik);
             return d.Ekle(Dugum.Sutun(orta && string.IsNullOrEmpty(v.simge) ? null : Dugum.Sim(string.IsNullOrEmpty(v.simge) ? "kullan" : v.simge, 23, renk).Kendi(Hiza.Orta), Dugum.Yaz(v.yazi, orta ? 13 : kapi ? 10.5f : 12, Tip.C7, renk).Lh(1.05f).YOrta()).Bosluk(1).Dagit(Dagit.Orta).Dolu().Ic(0, 5));

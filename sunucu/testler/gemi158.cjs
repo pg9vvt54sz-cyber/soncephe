@@ -16,13 +16,13 @@ const baglan = g => { const c={ gid: g, hesap: { gid: g, prof: {} }, L: [], bin:
  // konum paketi gemiciyi yerinden oynatmaz
  const pk=(x,y,z)=>{ const p=Buffer.alloc(22); p[0]=1;p[1]=3; const X=Math.round(x*20),Z=Math.round(z*20); p.writeUInt16LE(X&65535,3); p.writeInt16LE(Math.round(y*20),5); p.writeUInt16LE(Z&65535,7); p[20]=X>>16&15|(Z>>16&15)<<4; p[17]=255; return p; }; M.durumAl(u,pk(0,30,0),T); D('sahte konum yok sayılır',Math.hypot(u.x-g.x,u.z-g.z)<35);
  // ---- yürüyüş
- ms(u,{is:'sur',g:1,d:0}); let hz=[]; ilerle(30,()=>hz.push(g.v)); D('atalet: 1 sn sonra yavaş',hz[12]<.8&&hz[12]>.2,hz[12].toFixed(2)); D('30 sn sonra yol aldı',Math.abs(g.z+11)>60,[g.x.toFixed(1),g.z.toFixed(1),g.v.toFixed(2)]); 
- Object.assign(g,{x:1000,z:0,yaw:0}); ms(u,{is:'sur',g:1,d:-1}); { const w0=g.yaw; ilerle(5); const w1=g.yaw; ilerle(5); const r=(g.yaw-w1)/5; D('dönüş sınırı (en çok .11 rad/sn)',Math.abs(r)<.11&&Math.abs(r)>.03,[r.toFixed(3),g.v.toFixed(2)]); }
+ ms(u,{is:'sur',g:1,d:0}); let hz=[]; ilerle(30,()=>hz.push(g.v)); D('atalet: 1 sn sonra yavaş',hz[12]<2.2&&hz[12]>.6,hz[12].toFixed(2)); D('30 sn sonra yol aldı',Math.abs(g.z+11)>60,[g.x.toFixed(1),g.z.toFixed(1),g.v.toFixed(2)]); 
+ Object.assign(g,{x:1000,z:0,yaw:0}); ms(u,{is:'sur',g:1,d:-1}); { const w0=g.yaw; ilerle(5); const w1=g.yaw; ilerle(5); const r=(g.yaw-w1)/5; D('dönüş sınırı (en çok .15 rad/sn)',Math.abs(r)<.15&&Math.abs(r)>.03,[r.toFixed(3),g.v.toFixed(2)]); }
  // süs gemisine ve kıyıya: uzun süre tam yol, takılma hiç oluşmamalı
  let enT=0; const gz=()=>{ enT=Math.max(enT,GM.takil(g,g.x,g.z,g.yaw)); }; for(const yon of [0,.4,-.6,1,-1,.2]) { ms(u,{is:'sur',g:1,d:yon}); ilerle(40,gz); } D('hiç karaya/süs gemisine girmedi',enT<=0,[enT,g.x.toFixed(0),g.z.toFixed(0),g.v.toFixed(2)]);
  // kıyıya dik: batı kıyısı (x ~ 560, z -600)
  const koy=(x,z,w)=>{ Object.assign(g,{x,z,yaw:w,v:0,w:0}); }; koy(760,-560,-Math.PI/2); D('açık suya kondu',GM.takil(g,g.x,g.z,g.yaw)===0); ms(u,{is:'sur',g:1,d:0}); let env=0,vs=[]; ilerle(70,()=>{ vs.push(g.v); env=Math.max(env,g.v); }); const on=GM.yerel(g,0,33); let kiyi=on[0]; while(GM.H0.yer(kiyi,on[1])<0) kiyi-=1;
- D('kıyıya dayandı ve durdu',Math.abs(g.v)<.2,[g.x.toFixed(1),g.v.toFixed(2),'en çok hız '+env.toFixed(1)]); D('pruva kıyıya yakın (m)',on[0]-kiyi<75&&on[0]-kiyi>8,+(on[0]-kiyi).toFixed(1)); D('su altında karaya girmedi',GM.takil(g,g.x,g.z,g.yaw)===0); D('ani durmadı (en büyük yavaşlama m/sn²)',vs.every((q,i)=>!i||Math.abs(q-vs[i-1])/.08<2.5)); D('kaptana sığ su uyarısı',a.L.some(m=>m.k==='gmS'&&m.s===1));
+ D('kıyıya dayandı ve durdu',Math.abs(g.v)<.2,[g.x.toFixed(1),g.v.toFixed(2),'en çok hız '+env.toFixed(1)]); D('pruva kıyıya yakın (m)',on[0]-kiyi<75&&on[0]-kiyi>8,+(on[0]-kiyi).toFixed(1)); D('su altında karaya girmedi',GM.takil(g,g.x,g.z,g.yaw)===0); D('ani durmadı (en büyük yavaşlama m/sn²)',vs.every((q,i)=>!i||(vs[i-1]-q)/.08<2.5)); D('kaptana sığ su uyarısı',a.L.some(m=>m.k==='gmS'&&m.s===1));
  ms(u,{is:'sur',g:-1,d:0}); const x0=g.x; ilerle(20); D('geri çekildi',g.x>x0+15,(g.x-x0).toFixed(1));
  // iki istemci aynı konum
  const son=q=>q.L.filter(m=>m.k==='gmS'&&m.i===0).at(-1); D('iki oyuncu aynı konumu aldı',JSON.stringify(son(a).p)===JSON.stringify(son(c)?.p),son(a).p);

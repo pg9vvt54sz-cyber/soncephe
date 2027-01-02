@@ -395,7 +395,7 @@ body.omuzB:not(.ucakta):not(.izle):not(.fppde):not(.aracta) #hud #bOmuz,.editing
 body:not(.a-hava):not(.edArac) .hvB,body.a-hava:not(.editing) #aIleri,body.a-hava:not(.editing) #aGeri,body.a-hava:not(.editing) #aSol,body.a-hava:not(.editing) #aSag,body.a-hava:not(.editing) #aFren,body.a-hava:not(.editing) #aTurbo,body.a-hava:not(.editing) #aKorna,body.a-hava:not(.editing) #aOto{display:none!important}
 body.a-kil:not(.editing) #hud .tb:not(.arc),body.a-kil:not(.editing) #hud .ws,body.a-kil:not(.editing) #hud .qs:not(#sMed){display:none!important}
 body.touch.a-hava.a-sof:not(.editing) #joy{display:block!important}body.touch.a-top:not(.editing) #hud #bFire{display:grid!important}
-body.a-top.a-sof:not(.a-hava):not(.editing) #hud #bFire{--x:214px!important;--y:188px!important;--sz:68px!important}
+body.a-top.a-sof:not(.a-hava):not(.editing) #hud #bFire{--x:92px!important;--y:228px!important;--sz:72px!important}
 body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}body.a-hava.a-sof:not(.editing) #aKoltuk{--x:236px!important;--y:110px!important}body.a-hava.a-sof:not(.editing) #aKam{--x:239px!important;--y:226px!important}
 /* (55) savaş uçağı: BOMBA düğmesi ateşin yanında, kalan sayı üstünde */body:not(.a-jet):not(.edArac) #hvBom{display:none!important}#hvBom b{display:inline-block;min-width:13px;margin-left:2px;font-weight:700;color:#ffd23c;font-variant-numeric:tabular-nums}#hvBom.bos{opacity:.55}#hvBom.bos b{color:#ff8a6a}
 /* kısa ekran: Korna ilk yardım kutusuna, çanta bölge sayacına değmesin */
@@ -412,7 +412,7 @@ body.a-hava.a-sof:not(.editing) #aIn{--x:236px!important;--y:172px!important}bod
 #tkD svg{position:absolute;left:50%;top:50%;width:var(--tk,240px);height:var(--tk,240px);transform:translate(-50%,-50%);filter:drop-shadow(0 0 .6px rgba(255,246,220,.55))}
 #tkD b{position:absolute;left:50%;top:calc(50% - 33vh);transform:translateX(-50%);font:700 15px/1 "Barlow Condensed",Oswald,sans-serif;letter-spacing:.5px;color:#ffe9b8;text-shadow:0 1px 2px #000,0 0 5px rgba(0,0,0,.9);font-variant-numeric:tabular-nums}
 body.tk-dur #topH .tN{display:none}body.tk-dur #topH .tB{top:calc(50% + 21vh)}
-body.touch.a-siper.a-top:not(.editing) #hud #bAim{display:grid!important}body.touch.a-siper.a-top.a-sof:not(.editing) #hud #bAim{--x:292px!important;--y:188px!important;--sz:58px!important}
+body.touch.a-siper.a-top:not(.editing) #hud #bAim{display:grid!important}body.touch.a-siper.a-top.a-sof:not(.editing) #hud #bAim{--x:168px!important;--y:222px!important;--sz:58px!important}
 
 /* (52) güdümlü füzeatar: arama ve kilit çerçevesi, dürbün, araçtakine uyarı */
 #fzH{position:absolute;inset:0;pointer-events:none;display:none;--r:#7dff6a;z-index:0}#fzH.on{display:block}#fzH.sar{--r:#ffd23c}#fzH.ok{--r:#ff3b2a}body.editing #fzH,body.izle #fzH,body.editing #fzU{display:none}

@@ -22,6 +22,12 @@ namespace SonCephe.Web.Arayuz
         static readonly Dictionary<string, string> RolAd = new Dictionary<string, string> { { "komutan", "Komutan" }, { "cavus", "Çavuş" }, { "asker", "Asker" }, { "tankci", "Tankçı" } };
         public string Rol(int no) => rol.TryGetValue(no, out var r) && RolAd.ContainsKey(r) ? r : null; public static string RolAdi(string r) => RolAd.TryGetValue(r, out var a) ? a : "";
 
+        /// <summary>Kale satırının sağdan uzaklığı; oyuncu mini haritayı ortaya koyduysa satır onun soluna kayar.</summary>
+        float KaleSag(float w)
+        {
+            float sag = H.Y.En / 2 + 30; if (!H.Gorunur("mm") || !H.YerBul("mm", out float x, out float y, out float s, out _)) return sag; float r = 52 * s, u = 34 + H.Y.GU; if (y - r > u + 62 || y + r < u) return sag; float bx = H.Y.En - sag; return bx > x - r - 6 && bx - w < x + r ? H.Y.En - (x - r - 6) : sag;
+        }
+
         bool Biz(KaleBilgisi b) => b != null && b.Durum == KaleDurumu.Alindi && Tarafta(b, H.M.Baslangic.Takim); static bool Tarafta(KaleBilgisi b, int tk) => tk == b.Sahip || System.Array.IndexOf(b.Ortaklar, tk) >= 0;
         bool Komutanim(KaleBilgisi b) => b.Durum == KaleDurumu.Alindi && b.Komutan == H.M.Ben; int Taraf(KaleBilgisi b) => b.Durum == KaleDurumu.Alindi ? 1 + b.Ortaklar.Length : 0;
         string RenkAl(KaleBilgisi b) => b.Durum == KaleDurumu.Kilitli ? Kalkan : b.Durum == KaleDurumu.Acik ? Bos : Biz(b) ? Dost : Rakip;
@@ -92,7 +98,7 @@ namespace SonCephe.Web.Arayuz
         {
             kap = yazi = sayi = yay = yuzde = sozD = davSn = revCubuk = null; sonYay = -1; var y = Yuzey(); if (H.M == null || H.MacBitti || H.Duzenleniyor) return y; if (H.Revirde) y.Ekle(Revir()); var b = k; bool oy = b != null && H.M.SavasSn >= 0; if (oy)
             {
-                float w = Mathf.Max(128, Mathf.Min(184, H.Y.En * .5f - 244)); string r = RenkAl(b); var s = Dugum.Sutun().Diz(Hiza.Son).Bosluk(4).En(w).Mutlak(34 + H.Y.GU, H.Y.En / 2 + 30); bool biz = Biz(b); int tf = Taraf(b); string ek = b.Durum == KaleDurumu.Kilitli ? Dk(Kalan()) : b.Durum == KaleDurumu.Acik ? "" : bitT > 0 ? "ortaklık " + Mathf.Max(0, Mathf.CeilToInt(bitT - H.Zaman)) + " sn" : biz ? b.TarafSayisi + "/" + b.Sinir : tf > 1 ? tf + " takım" : "";
+                float w = Mathf.Max(128, Mathf.Min(184, H.Y.En * .5f - 244)); string r = RenkAl(b); var s = Dugum.Sutun().Diz(Hiza.Son).Bosluk(4).En(w).Mutlak(34 + H.Y.GU, KaleSag(w)); bool biz = Biz(b); int tf = Taraf(b); string ek = b.Durum == KaleDurumu.Kilitli ? Dk(Kalan()) : b.Durum == KaleDurumu.Acik ? "" : bitT > 0 ? "ortaklık " + Mathf.Max(0, Mathf.CeilToInt(bitT - H.Zaman)) + " sn" : biz ? b.TarafSayisi + "/" + b.Sinir : tf > 1 ? tf + " takım" : "";
                 s.Ekle(kap = Dugum.Satir(Dugum.Sim(b.Durum == KaleDurumu.Kilitli ? "kalkan" : "kule", 13, r), yazi = Dugum.Yaz(b.Durum == KaleDurumu.Kilitli ? "KALKAN" : b.Durum == KaleDurumu.Acik ? "KALE BOŞ" : b.SahipAd, 13, Tip.C7, r).Tek().Ara(.39f).Lh(1.1f).EnAz(0), ek.Length > 0 ? sayi = Dugum.Yaz(ek, 13, Tip.C7, "#fff").Tek().Lh(1.1f) : null).Diz(Hiza.Orta).Bosluk(5).EnCok(w).Boy(21).Ic(0, 8, 0, 5).KenarS(3, r).Kose(2).Zemin("rgba(10,13,16,.62)"));
                 if (HalkaVar(b, out bool bizim, out bool dr)) { string h = halka.Cekisme ? "#ffd24a" : dr ? Dost : Rakip; halkaRenk = h; yay = new Dugum().Kare(42).Cizim(HalkaCiz).Kose(21).Zemin("rgba(10,13,16,.6)"); s.Ekle(Dugum.Satir(Dugum.Yaz(halka.Cekisme ? "ÇEKİŞME VAR" : bizim ? "ELE GEÇİRİYORSUN" : biz ? "KALE ALINIYOR!" : "RAKİP ALIYOR", 13, Tip.C7, dr ? Dost : Rakip).Tek().Ara(.39f).Lh(1.1f).Ic(3, 7).Kose(2).Zemin("rgba(10,13,16,.62)"), yay.Ekle(Dugum.Satir(Dugum.Sim("kule", 17, dr ? Dost : Rakip)).Ortala().Dolu())).Diz(Hiza.Orta).Bosluk(7)); }
                 if (sozBit > H.Zaman) s.Ekle(sozUy ? Dugum.Yaz(soz, 15, Tip.C7, "#ffd9d2").Tek().Lh(1.1f).Ic(4, 9).KenarS(3, Rakip).Kose(2).Zemin("rgba(70,14,8,.82)") : Dugum.Yaz(soz, 13, Tip.C6, "#fff").YSag().Lh(1.1f).Ic(3, 7).Kose(2).Zemin("rgba(10,13,16,.7)")); if (!H.Izle && !H.Revirde) Dugmeler(s, b, biz); y.Ekle(s);

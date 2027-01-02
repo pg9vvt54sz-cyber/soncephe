@@ -95,9 +95,9 @@ namespace SonCephe.Web.Arayuz
         /// <summary>Maç başladı: durumu bağlar, ekranları açar. m çevrim dışı eğitimde null olabilir.</summary>
         public void Basla(OyunDurumu d, Mac m, IOyunIslem islem)
         {
-            Bitir(); D = d; M = m; Islem = islem; Zaman = 0; Revirde = MacBitti = false; KipBul(); EkranlariKur(); foreach (var e in L) Y.Ac(e); OlaylariBagla();
+            Bitir(); D = d; M = m; Islem = islem; Zaman = 0; Revirde = MacBitti = false; KipBul(); YerBagla(); EkranlariKur(); foreach (var e in L) Y.Ac(e); OlaylariBagla();
         }
-        public void Bitir() { if (D == null) return; OlaylariCoz(); for (int i = L.Count - 1; i >= 0; i--) if (L[i].Acik) L[i].Kapat(); L.Clear(); PencereleriKapat(); D = null; M = null; Islem = null; Duzenleniyor = AracDuzenleniyor = false; }
+        public void Bitir() { if (D == null) return; YerCoz(); OlaylariCoz(); for (int i = L.Count - 1; i >= 0; i--) if (L[i].Acik) L[i].Kapat(); L.Clear(); PencereleriKapat(); D = null; M = null; Islem = null; Duzenleniyor = AracDuzenleniyor = false; }
         /// <summary>Karede bir kez, ArayuzYonetici.Guncelle'den önce.</summary>
         public void Guncelle(float dt)
         {

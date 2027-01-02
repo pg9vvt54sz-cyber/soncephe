@@ -103,7 +103,10 @@ namespace SonCephe.Web.Hareket
             return en;
         }
         public struct Kutu { public double x, y, en, boy; public Kutu(double x, double y, double en, double boy) { this.x = x; this.y = y; this.en = en; this.boy = boy; } }
-        public bool YerBul(string id, Kutu ekran, Kutu guvenli, out double x, out double y, out double s, out double a)
+        /// <summary>Araçta ve gemide düğmelerin yerini değiştiren (MacHud): çizim de dokunuş da buradan geçer. Düzenleyicide sorulmaz.</summary>
+        public delegate void KipYeri(string id, ref double x, ref double y, ref double s); public KipYeri kip;
+        public bool YerBul(string id, Kutu ekran, Kutu guvenli, out double x, out double y, out double s, out double a) { bool v = YerBul_(id, ekran, guvenli, out x, out y, out s, out a); if (kip != null && taslak == null) kip(id, ref x, ref y, ref s); return v; }
+        bool YerBul_(string id, Kutu ekran, Kutu guvenli, out double x, out double y, out double s, out double a)
         {
             if (Ozel(id)) return YerBul(id, ekran.en, ekran.boy, out x, out y, out s, out a); bool v = YerBul(id, guvenli.en, guvenli.boy, out x, out y, out s, out a); x += guvenli.x; y += guvenli.y;
             if (v && id == "bIsr" && kullanilan != null) { if (!ReferenceEquals(_bosL, kullanilan) || _bosE != ekran.en || _bosB != ekran.boy) { _bosL = kullanilan; _bosE = ekran.en; _bosB = ekran.boy; _bosVar = BosYer(id, ekran, guvenli, x, y, out _bosX, out _bosY); } x = _bosX; y = _bosY; return _bosVar || taslak != null; }
