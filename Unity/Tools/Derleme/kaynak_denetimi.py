@@ -279,6 +279,17 @@ if os.path.exists(HA):
         for k in json.load(g)['bicakKlip'].values():
             if k not in gecer: sorun(HA, 0, k, 'bıçak vuruşunun hareketi yok')
 
+# ------------------------------------------------------------------ paketin zorunlu saydığı içerik adresleri: dosyası olmayan adres derlemeyi kurulum denetiminde durdurur
+OK = os.path.join(SC, 'Scripts', 'Editor', 'WebOyun', 'OyunSahneKurulumu.cs'); AW = os.path.join(SC, 'Art', 'Web'); URETILEN = {'Performans/Varyantlar'}   # kurulumda üretilir
+if os.path.exists(OK):
+    with open(OK, encoding='utf-8') as g: kod = g.read()
+    g = re.search(r'string\[\] Gerekli =\s*\{(.*?)\};', kod, re.S)
+    if g is None: sorun(OK, 0, 'Gerekli', 'zorunlu adres listesi okunamadı')
+    else:
+        for y in re.findall(r'"([^"]+)"', g[1]):
+            k, ad = os.path.split(os.path.join(AW, y)); sayim['zorunlu adres'] = sayim.get('zorunlu adres', 0) + 1
+            if y not in URETILEN and not (os.path.isdir(k) and any(os.path.splitext(f)[0] == ad for f in os.listdir(k) if not f.endswith('.meta'))): sorun(OK, 0, y, 'zorunlu içerik adresinin dosyası yok; paket kurulum denetiminde durur')
+
 print('Denetlenen: ' + ', '.join(f'{v} {k}' for k, v in sayim.items()))
 for s in sorunlar: print('SORUN', s)
 print('SONUÇ:', f'{len(sorunlar)} sorun' if sorunlar else 'sorun yok')
