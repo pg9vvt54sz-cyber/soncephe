@@ -5,8 +5,8 @@ export const ACIK = {
   // toprak: telefonun yolu (hazır üç harita, piksel başına 5 okuma) kullanılır; Unity de aynı haritaları okur
   'buyuk.js': s => { s = tek(s, 'for (const a of Object.values(g.attributes)) a.onUpload(function () { this.array = null; });', ''); /* köşe dizileri dökülecek */ const i = s.lastIndexOf('return M; }'); s = s.slice(0, i) + `(window.__BH ??= {})[ad] = { M, ${AL.map(a => `get ${a}() { return ${a}; }`).join(', ')} }; ` + s.slice(i); return tek(s, 'hafif: D.TOUCH && uzakK < .9 ? 1 : 0, mob: D.TOUCH ? uzakK < .9 ? 1 : 2 : 0', 'hafif: 0, mob: 2'); },
   'zemin52.js': s => tek(s, 'return { U, uKes, mac, mob,', 'return { BH, pisir, halka, U, uKes, mac, mob,'),
-  // 1915 yapı takımı: yerleştirilmiş kopyalar, yangın listesi, çimen karesi ve su/kaldırım ağları. Çimen kaydına aday sırası eklenir (C# aynı zarı atar, yalnız kalanları bilir)
-  'cnk1915.js': s => { s = tek(s, '.78 + b * .4]); } return L; };', '.78 + b * .4, q]); } return L; };'); return tek(s, 'X.FEN = FEN;', 'X.FEN = FEN; X.ic = { C, E, otKare, sg, ADL, G, FEN };'); },
+  // 1915 yapı takımı: yerleştirilmiş kopyalar, yangın listesi, çimen karesi ve su/kaldırım ağları. Çimen ve taş kaydına aday sırası eklenir (C# aynı zarı atar, yalnız kalanları bilir); taş adayı telefonda her 8., bilgisayarda her 5. aday olduğu için ikisi ayrı dökülür (window.__tas15)
+  'cnk1915.js': s => { s = tek(s, '.78 + b * .4]); } return L; };', '.78 + b * .4, q]); } return L; };'); s = tek(s, '.5 + a * a * .9, .62 + b * .3]', '.5 + a * a * .9, .62 + b * .3, q]'); s = tek(s, 'q % (tel ? 8 : 5) === 0', 'q % (window.__tas15 || (tel ? 8 : 5)) === 0'); return tek(s, 'X.FEN = FEN;', 'X.FEN = FEN; X.ic = { C, E, otKare, OT, sg, ADL, G, FEN };'); },
   'kaleciz56.js': s => tek(s, 'return { G, mal, plan,', 'return { TL, torbaG, mT, mTi, malI, mC, mF, G, mal, plan,'),
   'hucum52.js': s => s + '\nexport { fuzeGeo as __fuze, bombaGeo as __bomba };',
   'ada89.js': s => tek(s, 'X.TUR = TUR;', 'X.TUR = TUR; Object.assign(X, { DK, MK, kitM, otM, esM, otKare });'),

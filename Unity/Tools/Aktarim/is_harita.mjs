@@ -1,7 +1,7 @@
 // SON CEPHE – harita aktarımı, küçük haritalar: Ambar, Kum Kale (arena), Eğitim. Oyunun kurduğu dünya tek GLB olur; çarpışma sunucunun dosyasından (yoksa oyundan), mini harita oyunun buildMapCanvas çıktısından.
 // node is_harita.mjs [ambar arena egitim] [--hepsi]
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib';
-import { oyunAc, WEB } from './tarayici.mjs'; import { bagla, sayac, kaynakOzet, guncelMi, isBitti, yaz } from './yaz.mjs';
+import { buyukSatir } from './katalog.mjs'; import { oyunAc, WEB } from './tarayici.mjs'; import { bagla, sayac, kaynakOzet, guncelMi, isBitti, yaz } from './yaz.mjs';
 const KAYNAK = { ambar: ['ambar.js', 'ambarplan.js'], arena: ['arena.js', 'arenaplan.js', 'kapiveri50.js'], egitim: ['egitim.js', 'ambar.js'] }, ORTAK = ['haritalar.js', 'merdiven95.js', 'game.js'], AD = process.argv.slice(2).filter(a => KAYNAK[a]), IS = AD.length ? AD : Object.keys(KAYNAK);
 const SUNUCU = path.join(WEB, '../sunucu'), yap = IS.filter(a => !guncelMi(a, kaynakOzet([...KAYNAK[a], ...ORTAK], ['is_harita.mjs', 'sayfa/harita.js']))); if (!yap.length) { console.log('güncel'); process.exit(0); }
 const { p, hata, kapat } = await oyunAc({}), dosyalar = await bagla(p); await p.addScriptTag({ type: 'module', content: `import * as D from '/__aktar/dok.js'; import * as H from '/__aktar/harita.js'; window.__D = D; window.__H = H; window.__dk = new D.Dokucu();` }); await p.waitForFunction(() => window.__dk);
@@ -14,5 +14,5 @@ for (const ad of yap) { const bas = dosyalar.length, sf = path.join(SUNUCU, ad +
     await D.gonder(`Veri/harita_${ad}.bytes`, H.paket(bilgi, { kutu: B, mat: bm, ray: br, yok, kat: F, eksen: fe })); const mh = await H.miniHarita(); await D.gonder(`Harita/mini_${ad}.jpg`, mh.u);
     return { glb: u.length, kutu: n, oyunKutu: cv, kat: kat.length, oyunKat: c.kat.length, mini: [mh.w, mh.h], anahtar: c.anahtar, ka: c.katAnahtar, mer: bilgi.merdiven.length }; }, { ad, sun });
   console.log(ad, JSON.stringify(r)); isBitti(ad, kaynakOzet([...KAYNAK[ad], ...ORTAK], ['is_harita.mjs', 'sayfa/harita.js']), dosyalar.slice(bas)); }
-const KT = await p.evaluate(() => __H.katalog()); yaz('Veri/harita_katalog.json', Buffer.from(JSON.stringify(KT))); for (const ad in KT) yaz(`Harita/kart_${ad}.jpg`, fs.readFileSync(path.join(WEB, `img/harita_${ad}.jpg`))); // lobideki harita kartları
+const KT = await p.evaluate(() => __H.katalog()); for (const ad of ['canakkale', 'ada']) if (KT[ad]) buyukSatir(KT, ad); yaz('Veri/harita_katalog.json', Buffer.from(JSON.stringify(KT))); for (const ad in KT) yaz(`Harita/kart_${ad}.jpg`, fs.readFileSync(path.join(WEB, `img/harita_${ad}.jpg`))); // lobideki harita kartları
 if (hata.length) console.log(hata.slice(0, 3)); console.log(sayac.yeni, 'yeni', sayac.degisen, 'değişen', sayac.ayni, 'aynı'); await kapat();

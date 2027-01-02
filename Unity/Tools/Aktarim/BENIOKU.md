@@ -24,6 +24,8 @@ Her konu kendi `is_<konu>.mjs` dosyasını yazar; dosya tek başına çalışır
 | Komut | Çıktı |
 |---|---|
 | `node is_harita.mjs` / `is_harita_veri.mjs` / `is_ortak.mjs` | Küçük haritaların GLB'si, katalog, mini harita; beş haritanın çarpışma verisi (`Veri/harita_<ad>.bytes`); kapı, cam ve gök malzemeleri |
+| `bash canakkale1915.sh [--hepsi]` | Çanakkale 1915'in **bütün** aktarımı sırasıyla: veri, katalog satırı, paketler, dokular, büyük harita, artık dosyaların silinmesi, `.meta`, kaynak denetimi (~10 dk). Elle taşınan gölgelendirici kaynaklarından değişeni yazar; sayılar taşınınca `--tasindi` ile kaydedilir |
+| `node katalog.mjs canakkale` | Haritanın katalog satırı (`Veri/harita_katalog.json`): boy ve iniş yerleri haritanın kendi verisinden, yazılar `haritalar.js`'ten |
 | `node is_harita_net.mjs` | Karayel ve Çanakkale'nin büyük harita görüntüsü (evler belirgin) ve evlerin yakınlaşınca çizilen dış hatları (`Veri/harita_ada_ev.json`). `is_harita.mjs`'ten sonra koşulur |
 | `node is_canakkale.mjs [siper] [tunel] [nesne] [mini]`, `node is_ada.mjs [hepsi] [mini]` | Büyük haritaların akış paketleri (`Veri/harita_<ad>_*.bytes`), malzemeleri (`harita_malzeme_<ad>.json`), mini harita. Ada ~10 dk sürer |
 | `node canakkale_kiyas.mjs <harita> <klasör> [sıra]` | Paketlerden C# ile kurulan sahneyi (`mantik/SahneDokumu.cs`) web'in aynı noktadaki görüntüsüyle yan yana çizer |
