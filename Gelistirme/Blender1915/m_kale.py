@@ -22,7 +22,7 @@ def surDuvar(k, L=12, kir=None, ic=True, h=SH, kalin=2.6, kirik=.15):
     """dış yüz +z; yürüyüş yolu y = SH. x boyunca L"""
     W = box(-L / 2, -1.2, L / 2, h); W = W.difference(unary_union([Polygon(puruzlu(q + [q[0]], .22, .5, 5 + i)).buffer(0) for i, q in enumerate(kir)])) if kir else W
     zc = 0; k.levha(W, (0, 0, zc), (1, 0, 0), (0, 1, 0), kalin, 'blok', 'moloz', 'moloz', (1, 1, 1), 1.5)
-    for a, b, c, d in izgaraB(W, .5): kutuB(k, a, b, c, d, -kalin / 2, kalin / 2); (kat(k, a, b, -kalin / 2, kalin / 2, d) if d > h - .01 else None)
+    for a, b, c, d in izgaraB(W, .5): kutuB(k, a, b, c, d, -kalin / 2, kalin / 2); (kat(k, a - .25 * (a < .01 - L / 2), b + .25 * (b > L / 2 - .01), -kalin / 2, kalin / 2, d) if d > h - .01 else None)
     k.levha(box(-L / 2, -kalin / 2, L / 2, kalin / 2).difference(box(*[q for q in (min(p[0] for p in kir[0]), -9, max(p[0] for p in kir[0]), 9)]) if kir else Polygon()), (0, h + .0, 0), (1, 0, 0), (0, 0, 1), .05, 'doseme', None, 'doseme', .95, 1.5, n_ters=True)
     dendan(k, -L / 2, L / 2, kalin / 2 - .35, h, .7, kirik) if not kir else [dendan(k, a, b, kalin / 2 - .35, h, .7, .5) for a, b in ((-L / 2, min(p[0] for p in kir[0]) - .6), (max(p[0] for p in kir[0]) + .6, L / 2)) if b - a > 1]
     k.kutu((0, 1.1, kalin / 2 + .12), (L, .3, .3), 'blok', .95, None, .05, 0) if not kir else None
