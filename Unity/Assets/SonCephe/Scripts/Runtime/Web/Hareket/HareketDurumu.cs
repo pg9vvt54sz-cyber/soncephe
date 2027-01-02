@@ -22,6 +22,8 @@ namespace SonCephe.Web.Hareket
         public double basamak, hazir;
         /// <summary>Tırmanma: klip adı ve evresi 0–1 · merdiven: basamak çevriminin evresi.</summary>
         public string tirKayit; public double tirEvre, merEvre;
+        /// <summary>Tırmanılan kenar (web ekseni): ön yüzde bir nokta, içeri yön, üst yükseklik, duvarın kalınlığı ve ellerin kenarda oluşu 0–1.</summary>
+        public double kenX, kenZ, kenNx, kenNz, kenY, kenW, kenSol, kenSag;
         /// <summary>Yüzme: gidiş hızı, dalış payı, dikey hız, kulaç evresi, eğim, yatış.</summary>
         public double yuzHiz, yuzDal, yuzDik, yuzEvre, yuzEg, yuzRo;
         /// <summary>Uçuş (HavaDurusu): dalış, ileri süzülme, fren, yana yatış −1…1, paraşüt açılalı geçen süre.</summary>
@@ -40,7 +42,7 @@ namespace SonCephe.Web.Hareket
             if (M.hal == HareketHali.Hava) { var h = M.havaDurus; d.hal = M.parasut ? GovdeHali.Parasut : GovdeHali.Dusus; d.hiz = p.hiz; d.havaDal = h.dal; d.havaIl = h.il; d.havaFr = h.fr; d.havaYan = h.yan; d.kanatSure = h.ac; return d; }
             if (M.hal == HareketHali.Merdiven && M.merdiven.Var) { d.hal = GovdeHali.Merdiven; double t = (p.pos.y - M.merdiven.m.y0) / (2 * M.merdiven.m.basamak); d.merEvre = t - Math.Floor(t); return d; }
             if (p.suda) { var y = M.yuzme.durum; d.hal = GovdeHali.Yuzme; d.HizYaz(M.yuzme.vx, M.yuzme.vz); d.yuzHiz = y.git * y.hz; d.yuzDal = y.dal; d.yuzDik = p.dalV; d.yuzEvre = y.f - Math.Floor(y.f); d.yuzEg = y.eg; d.yuzRo = y.ro; return d; }
-            if (Y.tir != null) { d.hal = GovdeHali.Tirman; d.tirKayit = Y.tir.kayit; d.tirEvre = Y.tir.sure > 0 ? Y.tirT / Y.tir.sure : 1; return d; }
+            if (Y.tir != null) { d.hal = GovdeHali.Tirman; d.tirKayit = Y.tir.kayit; d.tirEvre = Y.tir.Evre(Y.tirT); d.kenX = Y.tir.x; d.kenZ = Y.tir.z; d.kenNx = Y.tir.nx; d.kenNz = Y.tir.nz; d.kenY = Y.tir.s; d.kenW = Y.tir.w; d.kenSol = Y.tir.ElPayi(0, Y.tirT); d.kenSag = Y.tir.ElPayi(1, Y.tirT); return d; }
             d.HizYaz(Y.S.vx, Y.S.vz); d.basamak = Y.S.gorY; d.hazir = Y.hazir; d.hal = Y.durus.hal != YatHali.Yok || p.yarali ? GovdeHali.Yat : GovdeHali.Yer; return d;
         }
     }

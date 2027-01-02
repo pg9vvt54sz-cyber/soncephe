@@ -14,7 +14,8 @@ namespace SonCephe.Web.Hareket
         // aliAnim.js COMSUR, aliYat.js SURUNME
         public static double ComelSure => .2 * HareketHizi.Gecis; public static double KalkSure => .22 * HareketHizi.Gecis; public static double Donus => HareketHizi.YerDonus;
         static readonly double[] YatSure = { .75, .92, .78, .95 };
-        static readonly double[][] YatEgri = { HareketVeri.YatCom, HareketVeri.YatDik, HareketVeri.KalkCom, HareketVeri.KalkDik };
+        static readonly double[][] YeniEgri = { HareketVeri.YatCom, HareketVeri.YatDik, HareketVeri.KalkCom, HareketVeri.KalkDik }, WebEgri = { HareketVeri.WebYatCom, HareketVeri.WebYatDik, HareketVeri.WebKalkCom, HareketVeri.WebKalkDik };
+        static double[][] YatEgri => HareketHizi.Web ? WebEgri : YeniEgri;
         static readonly double[] Normal = { 1, .86, .72, .7, .72 }, Hizli = { 1.55, 1.32, 1.06, 1, 1.1 };
 
         /// <summary>Çömelme miktarı: 0 ayakta – 1 çömelik.</summary>

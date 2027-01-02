@@ -41,7 +41,7 @@ namespace SonCephe.Web.Hareket
         /// <summary>Maç gövdesinin kemikleri (SilahTasiyici.Kur).</summary>
         public void TutusKur(string karakter, System.Func<string, Transform> kemik) { _kar = karakter ?? ""; _elIs.Kur(kemik); if (_govde != null) _tut.Kur(_kar, _govde, kemik); }
         readonly ElIsleri _elIs = new ElIsleri(); readonly LobiTutus _tut = new LobiTutus(); string _kar = ""; SilahBilgi _silah; SilahTutus _tutus; float _atisT = 9f;
-        public void Sifirla() { _var = false; _atalet.Sifirla(); _kt = 0f; _tut.MacSifirla(); _zip = 0f; _pel = _cek = _solPay = 0f; _ay[0] = _ay[1] = 0f; _nr[0] = _nr[1] = Vector3.up; }
+        public void Sifirla() { _var = false; _atalet.Sifirla(); _kt = 0f; _tut.MacSifirla(); _zip = 0f; _pel = _cek = _solPay = _sav = _ac = 0f; _ay[0] = _ay[1] = 0f; _nr[0] = _nr[1] = Vector3.up; }
         void OnEnable() { _var = false; _atalet.Sifirla(); _kt = 0f; HareketYonetici.Ekle(this); } void OnDisable() => HareketYonetici.Cikar(this);
 
         // Animator bu karede yazmadıysa (seyrek güncelleme) düzeltme üst üste binmesin: kemik hâlâ bizim yazdığımız yerdeyse önce ham poz geri konur
@@ -69,8 +69,17 @@ namespace SonCephe.Web.Hareket
             // bacaklar yerinde kalırken gövde döner (aliAnim.js bir)
             double b = d.hal == GovdeHali.Yer ? _a.donus.Bacak : 0; if (System.Math.Abs(b) > .002) { var q = Aci(-b, yuk); Dondur(Hips, q); Dondur(Spine, Quaternion.Inverse(q)); }
             bool ayak = detay >= 2 && _a.AyakPay > 0f && Time.timeScale > 0f; Vector3 f0 = default, f1 = default; Quaternion q0 = default, q1 = default; bool egri = System.Math.Abs(u.kalca) > .003;
+            Durus(d, u, dt); bool acik = _sav > 0f || _ac > 0f; egri |= acik;
             if (ayak || egri) { f0 = _k[SolBacak + 2].position; f1 = _k[SagBacak + 2].position; q0 = _k[SolBacak + 2].rotation; q1 = _k[SagBacak + 2].rotation; }
             if (egri) { kal.position += sag * (float)(.075 * u.kalca) - yuk * (float)(.018 * System.Math.Abs(u.kalca)); Dondur(Hips, Aci(-.10 * u.kalca, ile)); }
+
+            if (acik)
+            {   // nişanda dizler kırık, gövde öne, sol ayak önde; eğilirken bacaklar iki yana açılır: kalça iner, ayaklar yeni yerine basar
+                float a = Mathf.SmoothStep(0f, 1f, _sav), c = (float)d.com, e = _ac * (1f - .5f * (1f - c)), s0 = _govde.lossyScale.y; kal.position += s0 * (yuk * -(.075f * a * (1f - c) + .035f * e * (1f - c)) - ile * (.035f * a * (1f - c)));
+                var q = Aci(.17 * a * (1f - .7f * c), sag); Dondur(Hips, q); q = Quaternion.Slerp(Quaternion.identity, Quaternion.Inverse(q), .5f); Dondur(Neck, q); Dondur(Head, _k[Neck] != null ? q : q * q);
+                float kalk = s0 * .035f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(Mathf.Max(Mathf.Abs(_savH - _sav), .6f * Mathf.Abs(_acH - _ac)))) * (1f - .5f * c); f0 += s0 * (ile * (.15f * a * (1f - c)) - sag * (.13f * _ac + .03f * a)) + yuk * kalk; f1 += s0 * (ile * (-.15f * a * (1f - c)) + sag * (.13f * _ac + .04f * a)) + yuk * kalk;
+                q0 = Aci(-.10 * _ac, yuk) * q0; q1 = Aci(.10 * _ac + .30 * a * (1f - c), yuk) * q1;
+            }
 
             _atisT = d.atis ? 0f : _atisT + dt; _zip = Mathf.MoveTowards(_zip, d.hal == GovdeHali.Yer && _a.zipla.hal != ZiplaHali.Yok ? 1f : 0f, dt / (_a.zipla.hal != ZiplaHali.Yok ? .1f : .3f)); bool atla = _a.AtlaSilahla; float sp = atla ? 1f : Mathf.SmoothStep(0f, 1f, _a.SilahPay); bool tut = detay >= 1 && (yer || atla) && d.el == ElHali.Silah && sp > 0f && _silah != null && _tutus != null && _tut.Hazir;
             if (tut)
@@ -80,11 +89,32 @@ namespace SonCephe.Web.Hareket
             }
             else { SilahEkle(false); if (yer && d.el == ElHali.Silah) BasDuz(sag, 0f, sp); Omurga(u, yuk, ile, sag); _tut.MacSifirla(); if (detay >= 1 && yer) { if (d.el == ElHali.Bicak) Bicak(); Eller(dt, detay, d, u); } else _solPay = 0f; _kavPay = Mathf.MoveTowards(_kavPay, _kavra != null && yer && (d.el != ElHali.Silah || _silah == null) ? 1f : 0f, dt * 9f); if (detay >= 1) _tut.Kavra(_kavra, _kavPay); }
             if (!tut && detay >= 1 && _a.ElIsi != ElIs.Yok) _elIs.Kare(_a.ElIsi, _k, _govde, _a.EylemSuresi, _a.EylemEvresi, Mathf.SmoothStep(0f, 1f, _a.EylemPay), (float)d.yerdelik);
-            KolGecis(tut, dt);
+            KolGecis(tut, dt); if (!tut && detay >= 1 && d.hal == GovdeHali.Tirman) Kenar(d);
             if (ayak) Ayaklar(dt, f0, f1, q0, q1); else { _pel = Mathf.MoveTowards(_pel, 0f, dt); if (egri) { IkiKemik(SolBacak, f0, 1f); _k[SolBacak + 2].rotation = q0; IkiKemik(SagBacak, f1, 1f); _k[SagBacak + 2].rotation = q1; } }
+            if (_ac > 0f) { DizAc(SolBacak, -_ac, (float)d.com); DizAc(SagBacak, _ac, (float)d.com); }
             YazAl();
         }
 
+        // dururken: savaş duruşu (nişan, ateş) ve eğilirken açılan bacaklar; yürüyünce, yatınca, zıplayınca klibin kendi bacakları kalır
+        float _sav, _savH, _ac, _acH;
+        void Durus(in HareketDurumu d, UstGovde u, float dt)
+        {
+            bool dur = d.hal == GovdeHali.Yer && d.yerde && d.hazir <= 0 && _a.zipla.hal == ZiplaHali.Yok && _a.AyakPay > 0f && !d.yarali; float k = dur ? (1f - LobiTutus.Yum(.25f, 1.3f, _a.GidisHizi)) * (1f - (float)d.yerdelik) : 0f;
+            _savH = k * (d.el == ElHali.Silah ? Mathf.SmoothStep(0f, 1f, _a.NisanPay) : 0f); _sav = Mathf.MoveTowards(_sav, _savH, dt / .14f); _acH = k * Mathf.Min(1f, (float)System.Math.Abs(u.kalca)); _ac = Mathf.MoveTowards(_ac, _acH, dt / .12f);
+        }
+        // ayak yerinden oynamadan diz dışa döner (kalça–bilek ekseni çevresinde)
+        void DizAc(int i, float y, float com) { var e = _k[i + 2]; var q = e.rotation; var x = (e.position - _k[i].position).normalized; _k[i].rotation = Quaternion.AngleAxis(-y * Mathf.Lerp(8f, 20f, com), x) * _k[i].rotation; e.rotation = q; }
+
+        // tırmanırken eller kenara oturur: klipteki yerinden yalnız yüksekliği ve kenara uzaklığı düzeltilir
+        void Kenar(in HareketDurumu d)
+        {
+            float s = _govde.lossyScale.y; var n = new Vector3(-(float)d.kenNx, 0f, (float)d.kenNz); var f = new Vector3(-(float)d.kenX, 0f, (float)d.kenZ); float en = Mathf.Max(.05f, (float)d.kenW - .06f);
+            for (int i = 0; i < 2; i++)
+            {
+                float w = (float)(i == 0 ? d.kenSol : d.kenSag); if (w <= 0f) continue; int k = i == 0 ? SolKol : SagKol; var e = _k[k + 2]; Vector3 p = e.position; var q = e.rotation; float ic = Vector3.Dot(p - f, n);
+                p += n * (Mathf.Clamp(ic, Mathf.Min(.045f, en), en) - ic); p.y = (float)d.kenY + .035f * s; IkiKemik(k, p, w); e.rotation = q;
+            }
+        }
         // engelin üstünden atlarken sol kol klipteki gibi engele uzanır, sonra kundağa döner
         void SolDayan(float e) { float w = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.04f, .2f, e)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.5f, .8f, e))); if (w <= 0f) return; for (int i = SolKol; i < SolKol + 3; i++) _k[i].localRotation = Quaternion.Slerp(_k[i].localRotation, _ham[i], w); }
         // silahın tutuşu başlarken ve biterken (tırmanma, merdiven, sosyal hareket, ölüm) gövde ve kollar bir karede değişmez: son çizilen poz .22 sn'de yenisine akar
@@ -139,7 +169,7 @@ namespace SonCephe.Web.Hareket
             return new LobiTutus.MacGirdi
             {
                 dt = dt, hiz = hiz, yon = _a.GidisYonu, evre = (float)_a.adim.evre, com = (float)d.com, yat = yat, surun = d.hal == GovdeHali.Yat ? LobiTutus.Yum(.08f, .3f, hiz) * LobiTutus.Yum(.6f, .95f, yat) : 0f, hava = z == ZiplaHali.Ucus || z == ZiplaHali.Cokus ? 1f : z == ZiplaHali.Inis ? .6f : 0f, nisan = nis, depar = _a.DeparPay,
-                dolum = s == "Doldur" ? ev : -1f, fisek = _a.dolumFisek, cek = s == "Cek" ? ev : -1f, koy = s == "Koy" ? ev : -1f, incele = s == "Incele" ? ev : -1f, eylem = _a.EylemPay, duvar = _cek, atisGecen = _atisT, tetik = d.nisan || _atisT < .3f, ust = u, bak = bak
+                dolum = s == "Doldur" ? ev : -1f, fisek = _a.dolumFisek, cek = s == "Cek" ? ev : -1f, koy = s == "Koy" ? ev : -1f, incele = s == "Incele" ? ev : -1f, eylem = _a.EylemPay, duvar = _cek, atisGecen = _atisT, savas = Mathf.SmoothStep(0f, 1f, _sav), tetik = d.nisan || _atisT < .3f, ust = u, bak = bak
             };
         }
 

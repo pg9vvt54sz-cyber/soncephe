@@ -40,5 +40,5 @@ for f in C:
             et, eo = c['esya'][:2]
             if et not in SL: h = K.Glb(f'{ART}/Esya/{et}.glb'); v, i = topla([(h.al(q['attributes']['POSITION']), h.al(q['indices']).astype(int).reshape(-1, 3)) for w in h.j['nodes'] if 'mesh' in w for q in h.j['meshes'][w['mesh']]['primitives']]); SL[et] = np.c_[v, np.ones(len(v))]; out['yuz_' + et] = i
             out['e|' + a] = (e @ web(c['esya'][2:]) @ np.diag([eo, eo, eo, 1.]) @ SL[et].T).T[:, :3].astype('f4')
-        ust.append(dict(esya=(c.get('esya') or [None])[0], a=a, t=c['t'], dur=c['dur'], y=c['kok'][1]))
+        ust.append(dict(esya=(c.get('esya') or [None])[0], a=a, t=c['t'], dur=c['dur'], y=c['kok'][1], kok=[-c['kok'][0], c['kok'][1], c['kok'][2]], tas=int(c['kok'][1] > 4)))
 out['bilgi'] = np.array(json.dumps(dict(kare=ust, silah={f['ad']: f['silah'] for f in C}, kutu={f['ad']: f.get('kutu') for f in F}))); np.savez(CIK + '/kare.npz', **out)

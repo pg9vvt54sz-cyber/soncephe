@@ -13,7 +13,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
     public sealed partial class LobiTutus
     {
         /// <summary>Bir karenin girdisi. evre: adım çevrimi 0–1 · yon: gidiş yönü (rad, 0 ileri) · dolum, cek, koy, incele: işin evresi 0–1, sürmüyorsa −1 · cekme: duvarda geri çekilme (m).</summary>
-        public struct MacGirdi { public int fisek; public float dt, hiz, yon, evre, com, yat, surun, hava, nisan, depar, dolum, cek, koy, incele, eylem, duvar, atisGecen; public bool tetik; public UstGovde ust; public Vector3 bak; }
+        public struct MacGirdi { public int fisek; public float dt, hiz, yon, evre, com, yat, surun, hava, nisan, depar, dolum, cek, koy, incele, eylem, duvar, atisGecen, savas; public bool tetik; public UstGovde ust; public Vector3 bak; }
 
         static readonly string[] s_Durus = { "yuru", "kos", "depar", "comel", "hava", "nisan", "yat", "surun" };
         static readonly float[] s_Rahat = { -.035f, -.13f, .02f, -.16f, .16f, -.06f };
@@ -47,6 +47,7 @@ namespace SonCephe.Web.Arayuz.Sahneler
                 float r = (1f - wn) * (1f - ym) * (1f - _wr) * (1f - _wh) * (1f - .6f * _wk) * (1f - .55f * g.com) * (tur == "agir" ? .6f : 1f); if (r > .001f) for (int i = 0; i < 6; i++) _h[i] += s_Rahat[i] * r;
             }
             float ads = (float)g.ust.Ads; _h[0] += .012f * ads * (1f - ym); _h[1] += (dipcik ? .028f : .045f) * ads * (1f - ym) * (1f - _wr); if (ym > 0f) _h[5] -= .22f * _wr * ym;
+            if (dipcik && tur != "fuze") { _h[1] += .05f * g.savas * (1f - _wr) + .07f * g.com * (1f - ym) * (1f - wn) * (1f - _wr) * (1f - _wk); _h[3] -= .10f * g.com * (1f - ym) * (1f - wn) * (1f - _wr); } // savaş duruşunda dipçik yanağa kalkar; çömelince silah göğüste durur
             float k = _mVar ? 1f - Mathf.Exp(-dt / (g.nisan > .5f ? .03f : .05f)) : 1f; for (int i = 0; i < 8; i++) _p[i] += (_h[i] - _p[i]) * k;
             float dik = 1f - ym; _faz = g.evre * 2f * Mathf.PI; _ad = (_wy * .35f + _wk * .5f + _wd * .55f) * dik * (1f - wn * .6f) * (1f - _wh); _nefT += dt;
         }
@@ -69,12 +70,12 @@ namespace SonCephe.Web.Arayuz.Sahneler
         internal void GogusHedef(float x, float y, float z, in MacGirdi g, out float tx, out float ty, out float tz)
         {
             float wn = g.nisan * (1f - _ws), c = g.com * (1f - g.yat), sal = _faz * 2f, il = _wk * (1f - wn * .75f) * (1f - _wh) * (1f - c) * Mathf.Max(0f, Mathf.Cos(g.yon));
-            tx = Mathf.Clamp(x, -.3f, .55f) * (.82f - .62f * _wh) + .03f + .05f * _wk - .06f * wn + il * (.12f + .04f * _wd + .028f * Mathf.Cos(sal)) + .014f * _wy * (1f - wn) * (1f + Mathf.Cos(sal)); ty = _p[7] * (1f - .35f * Mathf.Abs(Mathf.Sin(g.yon)) * _wk) + Mathf.Clamp(y, -.6f, .6f) * (.34f + .1f * _wd + .22f * il) + .10f * Mathf.Sin(_faz) * _ad; tz = Mathf.Clamp(z, -.4f, .4f) * (.3f + .25f * il) - .05f * Mathf.Sin(_faz) * _ad;
+            tx = Mathf.Clamp(x, -.3f, .55f) * (.82f - .62f * _wh) + .03f + .05f * _wk - .06f * wn + il * (.12f + .04f * _wd + .028f * Mathf.Cos(sal)) + .014f * _wy * (1f - wn) * (1f + Mathf.Cos(sal)) + .20f * g.savas * (1f - c) - .13f * c * (1f - wn); ty = _p[7] * (1f - .35f * Mathf.Abs(Mathf.Sin(g.yon)) * _wk) + Mathf.Clamp(y, -.6f, .6f) * (.34f + .1f * _wd + .22f * il) + .10f * Mathf.Sin(_faz) * _ad; tz = Mathf.Clamp(z, -.4f, .4f) * (.3f + .25f * il) - .05f * Mathf.Sin(_faz) * _ad;
         }
         /// <summary>Silah eldeyken baş hafifçe öne eğiktir (rad, + aşağı); nişanda, yatarken ve yukarı bakarken kalkar.</summary>
         /// <summary>Zıplarken baş ileri bakar. Koşu tutuşu başı öne eğik gövdeye göre geri kaldırır; gövde zıplayınca dikleşir, baş 20-30° göğe bakıyordu. yuz: yüzün yönü, egik: sonradan eklenecek baş eğimi, w: ağırlık. Dönen: başın sağ eksende döneceği açı (radyan, artı: aşağı).</summary>
         public static float BasDuz(Vector3 yuz, float egik, float w) => w <= 0f ? 0f : w * Mathf.Clamp(Mathf.Asin(Mathf.Clamp(yuz.y, -1f, 1f)) + .2f - egik, -.45f, .9f);
-        public static float BasEgik(in MacGirdi g, float w) => w * (1f - .85f * g.hava) * (1f - g.yat) * (1f - .8f * g.nisan) * (.21f - .05f * Yum(2.2f, 3.3f, g.hiz)) * (1f - Yum(.1f, .5f, g.bak.y));
+        public static float BasEgik(in MacGirdi g, float w) => w * (1f - .85f * g.hava) * (1f - g.yat) * (1f - .8f * g.nisan) * (.21f - .05f * Yum(2.2f, 3.3f, g.hiz)) * (1f - .8f * g.com) * (1f - Yum(.1f, .5f, g.bak.y));
         /// <summary>2. adım: omurga döndü, bakışa uyma daha uygulanmadı.</summary>
         public void GogusSon() { Coz(Quaternion.Inverse(_kok.rotation) * _gogus.rotation * Quaternion.Inverse(_o.cepDonus), out float x, out float y, out float z); _gd = Cerceve(x * .55f, y, z * .5f); }
 

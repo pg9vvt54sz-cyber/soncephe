@@ -297,3 +297,9 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 ## Maç geçmişi geri tuşu ve boş ayarlar (web 155.0-1, 2.1.2027)
 - Neden: 154.0-1'deki pencerelerin sınıf adı `pn`, panoların eski `pn` sınıfıyla aynıydı; pencere stili maç geçmişi, ayarlar, klan, sıralama, envanter gibi ekranları kaplıyordu. Pencere sınıfı `mzW` oldu; `cerceve.cjs` aynı hatayı arar.
 - Sınama (web): 17 ekran üç ekran boyunda eski stille öğe öğe karşılaştırıldı, fark 0; mağaza 15, UC 5, RP 9, çerçeve 155. Uygulamada bu hata yoktu: maç geçmişinde geri tuşu ve ayarların bütün sekmeleri yerinde (`profil` 22, `ayar` 18).
+
+## Ali'nin hareketleri, sayfa 01-08 (2.1.2027, kod hazır, pakette değil, telefonda denenmedi)
+- Kullanıcının sekiz poz sayfası ve ölçü notu: duruş ve nişan, yana eğilme, çömelme, yatma, zıplama, pencereden atlama, duvara tırmanma. Bütün karakterler aynı klipleri kullanır.
+- Klipleri `Tools/Animasyon/ali_hareket/uret.py` yazar (pozlar `hareketler.py`): `tir`, `comel`, `yat`, `zip` GLB'leri. Ölçüler: pencerede 0,75 m'de başlar, 0,80 m ileriye iner; duvarda 0,55 m'de başlar. Düğmeye erken basılırsa o uzaklığa kadar beklenir (en çok 0,6 sn). Üst yüzeyde 0,90 m derinlik varsa oraya çıkılır, yoksa eskisi gibi.
+- Nişan duruşu ve bacakları açarak eğilme `HareketIK.Durus` içindedir; yalnız dururken işler. Eller kenara `HareketIK.Kenar` ile oturur (uzaktaki oyuncuda yalnız klip).
+- Sınama: haritada 600 pencere geçişinin 600'ü öbür yana indi, duvarda kalan 0 (önce 594 ve 11); tırmanma 496/500 (aynı); web'le birebir karşılaştırma, savaş, silah, karakter sınamaları geçti; C# editor 28/28, ios 21/21, android 21/21.

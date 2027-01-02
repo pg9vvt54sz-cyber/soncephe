@@ -55,7 +55,7 @@ namespace SonCephe.Web.Hareket
 
         /// <summary>İki el başka iştedir, silah sırta gider (web/kavrama.js SIRT): iyileşme, arkadaşını kaldırma, kask. Engelden atlarken silah elde kalır.</summary>
         public static bool IkiElli(string eylem) => eylem == "Heal_Use" || eylem == "Kaldir" || eylem == "Kask_Tak" || eylem == "Kask_Cikar";
-        public static bool IkiElliTirman(string kayit) => kayit != null && (kayit.StartsWith("Tir_", System.StringComparison.Ordinal) || kayit.StartsWith("Duvar_", System.StringComparison.Ordinal));
+        public static bool IkiElliTirman(string kayit) => kayit != null && (kayit.StartsWith("Tir_", System.StringComparison.Ordinal) || kayit.StartsWith("Duvar_", System.StringComparison.Ordinal) || kayit.StartsWith("Pencere_", System.StringComparison.Ordinal));
 
         /// <summary>SilahSinifi sırasıyla klip aileleri: Klip/silah_*.glb.</summary>
         public static readonly string[] SilahAile = { "taarruz", "keskin", "smg", "hafif", "pompali", "agir", "fuze", "tabanca" };
