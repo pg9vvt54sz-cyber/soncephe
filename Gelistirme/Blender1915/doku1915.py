@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw, ImageFilter
 SRC, OUT = sys.argv[1], sys.argv[2]; N = 1024
 KAT = ['blok', 'moloz', 'siva', 'kiremit', 'tahta', 'kalas', 'parke', 'doseme', 'pas', 'demir', 'cuval', 'branda', 'kaya', 'saz', 'kabuk', 'atlas']
 # katman: (kaynak, hedef ortalama renk sRGB, doygunluk, karşıtlık)
-A = {'blok': ('yellow_stone_wall', (186, 164, 126), .8, 1.25), 'moloz': ('medieval_blocks_05', (160, 138, 108), .7, 1.1), 'siva': ('rough_plaster_broken', (200, 189, 166), .35, 1.0), 'kiremit': ('rust_coarse_01', (172, 92, 60), .55, .9),
+A = {'blok': ('yellow_stone_wall', (186, 164, 126), .8, 1.25), 'moloz': ('medieval_blocks_05', (160, 138, 108), .7, 1.1), 'siva': ('rough_plaster_broken', (226, 215, 193), .35, 1.05), 'kiremit': ('rust_coarse_01', (172, 92, 60), .55, .9),
      'tahta': ('old_planks_02', (126, 104, 82), .8, 1.35), 'kalas': ('rough_wood', (120, 99, 78), 1.2, 1.15), 'parke': ('cobblestone_floor_08', (158, 146, 124), .5, 1.1), 'doseme': ('rock_tile_floor', (132, 120, 101), .8, 1.3),
      'pas': ('rust_coarse_01', (96, 66, 50), .7, 1.0), 'demir': ('green_metal_rust', (104, 106, 106), .12, 1.2), 'cuval': ('hessian_230', (172, 146, 104), .9, 1.0), 'branda': ('hessian_380', (186, 172, 140), .6, .9), 'kaya': ('rock_boulder_dry', (168, 160, 146), .55, 1.2), 'saz': ('thatch_roof_angled', (150, 128, 90), .8, 1.3), 'kabuk': ('pine_bark', (112, 86, 68), .8, 1.1)}
 def ac(f): return np.asarray(Image.open(f).convert('RGB').resize((N, N), Image.LANCZOS), np.float32)

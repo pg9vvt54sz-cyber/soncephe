@@ -115,7 +115,7 @@ def yanikKutuk(k): k.boru([(0, -.3, 0), (.02, .8, 0), (.05, 1.7, .03)], [.34, .2
 def tahtaDokuntu(k):
     for _ in range(9 if k.d == 0 else 4): a = k.r.random() * 6.3; L = k.r.uniform(.8, 2.2); x, z = k.j(.9), k.j(.9); k.kalas((x - cos(a) * L / 2, .05 + k.r.random() * .1, z - sin(a) * L / 2), (x + cos(a) * L / 2, .06 + k.r.random() * .4, z + sin(a) * L / 2), .16, .04)
 def kayaGrup(k, n=4, b=1.5):
-    R = lambda: (lambda t: (1.20 * t, 1.07 * t, .90 * t))(k.r.uniform(.9, 1.12)); k.tas((0, b * .28, 0), (b * 1.5, b * 1.05, b * 1.2), 'kaya', R()); [k.tas((cos(a) * b * .85, q * .25, sin(a) * b * .85), (q * 1.3, q * .9, q), 'kaya', R()) for a, q in [(k.r.random() * 6.3, k.r.uniform(.35, .8) * b) for _ in range(n)]]
+    R = lambda: (lambda t: (1.02 * t, .91 * t, .76 * t))(k.r.uniform(.84, 1.12)); k.tas((0, b * .28, 0), (b * 1.5, b * 1.05, b * 1.2), 'kaya', R()); [k.tas((cos(a) * b * .85, q * .25, sin(a) * b * .85), (q * 1.3, q * .9, q), 'kaya', R()) for a, q in [(k.r.random() * 6.3, k.r.uniform(.35, .8) * b) for _ in range(n)]]
     if k.d < 2: [k.tas((cos(a) * b * q, .04, sin(a) * b * q), (g * 1.3, g * .8, g), 'kaya', R()) for a, q, g in [(k.r.random() * 6.3, k.r.uniform(.9, 1.5), k.r.uniform(.12, .32)) for _ in range(7)]]
 T, H, Bt = 'tahta', 'metal', 'beton'
 MODEL = {

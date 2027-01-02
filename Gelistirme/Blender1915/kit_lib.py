@@ -162,8 +162,8 @@ class Ag:
     # ---- taş / kaya
     def tas(s, c, b, kat='kaya', renk=None, tohum=None, don=True, alt=None):
         """b: (en, boy, derinlik) yaklaşık; köşeli doğal kaya"""
-        t = s.r.random() * 90 if tohum is None else tohum; n = (2 if max(b) > .75 else 1, 1 if max(b) > .75 else 0, 0 if max(b) < 1.6 else 1)[s.d]; P, T = _ico(n); P = P.copy(); r = random.Random(t)
-        for _ in range(9 if s.d < 2 else 4): d = birim(V(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))); k = r.uniform(.62, .88); u = P @ d; P -= np.outer(np.maximum(0, u - k), d) # düz yüzler keser
+        t = s.r.random() * 90 if tohum is None else tohum; n = (2 if max(b) > .75 else 1, 1 if max(b) > .75 else 0, 0 if max(b) < 1.6 else 1)[s.d]; P, T = _ico(n); P = P.copy(); r = random.Random(t); kk = kat == 'kaya' and max(b) < 1
+        for _ in range(9 if s.d < 2 else 4): d = birim(V(r.gauss(0, 1), r.gauss(0, 1), r.gauss(0, 1))); k = r.uniform(*((.42, .82) if kk else (.62, .88))); u = P @ d; P -= np.outer(np.maximum(0, u - k), d) # düz yüzler keser
         P *= (1 + fbm3(P * 1.7 + t, 3) * .22)[:, None]; P *= np.array(b) / 2; R = rot(r.random() * 6.3, r.uniform(-.2, .2), r.uniform(-.2, .2)) if don else np.eye(3); P = P @ R.T
         if alt is not None: P[:, 1] = np.maximum(P[:, 1], alt)
         # köşeler yüz yönüne (üstten, yandan, önden) göre ayrılır, aynı yöndeki komşu üçgenler köşe paylaşır: köşe sayısı düz yüzlü kayanın dörtte biri
