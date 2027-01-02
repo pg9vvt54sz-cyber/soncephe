@@ -303,3 +303,12 @@ Yeni sınamalar: `GecikmeTesti.cs` (hat oynaması ve kopma), `CetinTesti.cs` (11
 - Klipleri `Tools/Animasyon/ali_hareket/uret.py` yazar (pozlar `hareketler.py`): `tir`, `comel`, `yat`, `zip` GLB'leri. Ölçüler: pencerede 0,75 m'de başlar, 0,80 m ileriye iner; duvarda 0,55 m'de başlar. Düğmeye erken basılırsa o uzaklığa kadar beklenir (en çok 0,6 sn). Üst yüzeyde 0,90 m derinlik varsa oraya çıkılır, yoksa eskisi gibi.
 - Nişan duruşu ve bacakları açarak eğilme `HareketIK.Durus` içindedir; yalnız dururken işler. Eller kenara `HareketIK.Kenar` ile oturur (uzaktaki oyuncuda yalnız klip).
 - Sınama: haritada 600 pencere geçişinin 600'ü öbür yana indi, duvarda kalan 0 (önce 594 ve 11); tırmanma 496/500 (aynı); web'le birebir karşılaştırma, savaş, silah, karakter sınamaları geçti; C# editor 28/28, ios 21/21, android 21/21.
+
+## Hareketler 01-18 ve araç boyu (web 156.0-1 ve uygulama, 2.1.2027)
+- Gönderilen hareket sayfalarındaki pozlar bütün karakterlerde: duruş, eğilme, çömelme, yatma, zıplama, pencereden geçme, tırmanma, silahlı ve silahsız depar, bayılma ve sürünme, arkadaşını kaldırma, yerden eşya ve silah alma, bomba atma, sandıktan alma, araca binme ve inme.
+- Binek araçların kapısı menteşeden açılır (uygulamada `KapiBinis.cs`, web'de `kapibinis.js` + `arackapi.js`); binme 1,15 sn, inme 1,05 sn sürer ve oyuncuyu bekletmez. Kapısı olmayan araçlarda (motor, tank, zırhlı) eski geçiş durur. Birinci şahısta ve uzaktaki araçta kapı açılmaz.
+- Ganimet sandığının kapağı açılır ve kapanır.
+- Arabalar karaktere göre 1,21 yerine 1,08, motorlar 1,11 kat: kişi aracın yanında ve içinde küçük görünmez. Sunucudaki karşılığı `sunucu/mac.js`.
+- Oturan kişinin ayağı döşemenin altına inmez (alçak arabalarda aracın altından görünüyordu).
+- Web artık `HareketHizi.Web` dalıyla birebir aynı değildir (tırmanma planı, iniş uzaklığı, gecikmeli başlama): `HareketTesti` verisi yeni web'den üretilmez, eskisi kullanılır.
+- Sınama: web'de bütün karakterlerle film, sekiz kapılı araçta biniş ve iniş, botlu maç ve deneme sunucusuna bağlı maç hatasız; C# editor 28/28, ios 21/21, android 21/21 ve mantık sınamaları temiz. Gerçek Unity motorunda ve telefonda görülmedi.
