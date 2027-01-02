@@ -49,11 +49,11 @@ static class HareketTesti
     static int zipKare, zipHata; static double zipEn;
     static void Zipla(List<object> K, double no)
     {
-        ZiplamaEvresi Z = null; int say = 0; bool once = false; foreach (var k in K)
+        ZiplamaEvresi Z = null; int say = 0; double bek = 0; bool once = false; foreach (var k in K)
         {
             var q = L(k); if (q[1] == null) { Z = null; once = true; continue; } if (once) { once = false; continue; } /* yatmanın bittiği karede web zipKare'yi çağırmaz (aliSade.js yatKare true) */ if (Z == null) { if ((int)D(q[9]) != 0) continue; Z = new ZiplamaEvresi(); }
             Z.Kare(D(q[15]), D(q[1]), double.NaN, D(q[2]), D(q[3]), D(q[4]), D(q[5]) != 0, D(q[6]), D(q[7]), D(q[8])); zipKare++; double f = Math.Max(Math.Abs((int)Z.hal - D(q[9])), Z.hal == ZiplaHali.Ucus ? Math.Max(Math.Max(Math.Abs(Z.p - D(q[10])), Math.Abs(Z.kf - D(q[11]))), Math.Abs(Z.dus - D(q[12]))) : 0);
-            if (Z.hal == ZiplaHali.Inis && Z.inis != (string)q[13]) f = 9; if (f > zipEn) zipEn = f; if (f > 1e-4) { zipHata++; if (say++ < 1) Console.WriteLine($"    zıplama {no} kare {D(q[0])}: hal C# {Z.hal} web {q[9]} p {Z.p:F4}/{D(q[10]):F4} kf {Z.kf:F4}/{D(q[11]):F4} düşüş {Z.dus:F4}/{D(q[12]):F4} iniş {Z.inis}/{q[13]}"); Z = null; }
+            if (Z.hal == ZiplaHali.Inis && Z.inis != (string)q[13]) f = 9; if (Z.hal == ZiplaHali.Yok && (int)D(q[9]) == 3) { bek += D(q[15]); if (bek <= .11) f = 0; } else bek = 0; /* web poz hızını sınırlarken bitmiş inişi (ağırlığı 0) en çok .1 sn açık tutar (aliZip.js Z.hizli); Unity'de bu işi PozAtalet yapar */ if (f > zipEn) zipEn = f; if (f > 1e-4) { zipHata++; if (say++ < 1) Console.WriteLine($"    zıplama {no} kare {D(q[0])}: hal C# {Z.hal} web {q[9]} p {Z.p:F4}/{D(q[10]):F4} kf {Z.kf:F4}/{D(q[11]):F4} düşüş {Z.dus:F4}/{D(q[12]):F4} iniş {Z.inis}/{q[13]}"); Z = null; }
         }
     }
 

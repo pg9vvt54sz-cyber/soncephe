@@ -104,7 +104,7 @@ namespace SonCephe.Web.Hareket
             if (_ilk) { _sag = d.sag; _ileri = d.ileri; _vSag = _vIl = 0; } else Gidis(d, dt); _hiz = HM.Boy(_sag, _ileri); if (_hiz < .02 && d.hiz < .02) _sag = _ileri = _hiz = _vSag = _vIl = 0; double yon = _hiz > .05 ? Math.Atan2(_sag, _ileri) : 0;
 
             // zıplama ve iniş
-            if (yerHal) { zipla.Kare(dt, transform.position.y, double.NaN, _hiz, yon, adim.evre, d.yerde, d.hazir, d.dikeyHiz, d.hedefHiz); if (!double.IsNaN(zipla.yeniEvre)) adim.evre = zipla.yeniEvre; } else zipla.Sifirla();
+            if (yerHal) { zipla.Kare(dt, transform.position.y, double.NaN, _hiz, yon, adim.evre, d.yerde, d.hazir, d.dikeyHiz, d.hedefHiz, d.com > .02); if (!double.IsNaN(zipla.yeniEvre)) adim.evre = zipla.yeniEvre; } else zipla.Sifirla();
             bool ucus = yerHal && (zipla.hal == ZiplaHali.Ucus || zipla.hal == ZiplaHali.Cokus);
             // tam gövdeli eylem: yalnız ayakta dururken; diz üstü işler yürüyünce, zıplayınca ya da ateşte biter
             bool suruyor = _e.Length > 0 && _eyS > 0f && (_eyTut || _eyT < _eyS), dur = yerHal && d.yerde && _hiz < .3 && zipla.hal == ZiplaHali.Yok && !(d.hazir > 0) && d.yerdelik <= 0; Tam = suruyor && _tamAd && dur && (HareketAdlari.DizUstu(_e) || d.com < .3 && !d.nisan && !d.atis);

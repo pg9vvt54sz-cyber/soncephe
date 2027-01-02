@@ -101,7 +101,7 @@ namespace SonCephe.Web.Hareket
     public sealed class ZiplamaEvresi
     {
         const double Kalk = .2, YerSn = .35, G0 = 14;
-        public ZiplaHali hal; public double p, kf, dus, vi; double p1, v0 = 5.2, ht, y0, tepe, iv, vyO, yO = double.NaN, vo, yz = double.NaN, bk, gw = 1, bitT; bool zip, yerdeO = true, ilkW;
+        public ZiplaHali hal; public double p, kf, dus, vi; double p1, v0 = 5.2, ht, y0, tepe, iv, vyO, yO = double.NaN, vo, yz = double.NaN, bk, gw = 1; bool zip, yerdeO = true, ilkW;
         /// <summary>aile: koşuda tek ayakla kalkış; ad: Yuru, Kos, Depar; ayak: basan ayak S/L; w: durarak, ileri, yan, geri payları; yanS: yan zıplama sağa mı.</summary>
         public bool tekAyak, yanS = true; public string ad = "Yuru"; public char ayak = 'S'; public readonly double[] w = { 1, 0, 0, 0 };
         /// <summary>İniş: klip adı, süresi, zamanı, ağırlığı; giden: yürürken indi (adım çevrimi hemen sürer).</summary>
@@ -116,8 +116,8 @@ namespace SonCephe.Web.Hareket
 
         void Basla(double s, double ath, double evre) { tekAyak = s > 1 && ath < .7; ad = s < 2.7 ? "Yuru" : s < 6.2 ? "Kos" : "Depar"; ayak = evre > .42 && evre < .92 ? 'S' : 'L'; w[0] = 1; w[1] = w[2] = w[3] = 0; ilkW = true; dus = p = p1 = 0; }
 
-        /// <summary>y: gövdenin yüksekliği, yerY: altındaki yüzey (bilinmiyorsa NaN), s: hız, yon: gövdeye göre gidiş (rad), evre: adım evresi, hedef: istenen hız (NaN: bilinmiyor).</summary>
-        public void Kare(double dt, double y, double yerY, double s, double yon, double evre, bool yerde, double hazir, double vyG, double hedef)
+        /// <summary>y: gövdenin yüksekliği, yerY: altındaki yüzey (bilinmiyorsa NaN), s: hız, yon: gövdeye göre gidiş (rad), evre: adım evresi, hedef: istenen hız (NaN: bilinmiyor), comel: çömeliyor.</summary>
+        public void Kare(double dt, double y, double yerY, double s, double yon, double evre, bool yerde, double hazir, double vyG, double hedef, bool comel = false)
         {
             dt = HM.Kis(dt, 1e-4, .25); yeniEvre = double.NaN; bool uzak = double.IsNaN(vyG); double ath = Math.Abs(yon);
             if (uzak)
@@ -142,7 +142,7 @@ namespace SonCephe.Web.Hareket
                 if (vi >= YuruyusHareketi.InisSert) inis = "In_Sert";
                 else if (giden && s > 1 && ath < .9 && vi >= 2.2) { inis = s < 2.7 ? ayak == 'S' ? "In_Yuru_S" : "In_Yuru_L" : s < 6.2 ? ayak == 'S' ? "In_Kos_S" : "In_Kos_L" : ayak == 'S' ? "In_Depar_S" : "In_Depar_L"; yeniEvre = ayak == 'S' ? .03 : .53; }
                 else { if (giden) yeniEvre = evre > .25 && evre < .75 ? .53 : .03; inis = vi < YuruyusHareketi.InisHafif ? "In_Hafif" : "In_Normal"; }
-                inisSure = giden ? inis == "In_Sert" ? .7 : .34 : HareketVeri.Sure["zip|" + inis]; gw = 1; hal = ZiplaHali.Inis; bitT = 0;
+                inisSure = giden ? inis == "In_Sert" ? .7 : .34 : HareketVeri.Sure["zip|" + inis]; gw = 1; hal = ZiplaHali.Inis;
             }
             if (hal == ZiplaHali.Cokus || hal == ZiplaHali.Ucus)
             {
@@ -160,7 +160,7 @@ namespace SonCephe.Web.Hareket
             }
             else if (hal == ZiplaHali.Inis)
             {
-                inisT += dt; double u = HM.Kis(inisT / inisSure, 0, 1); bool git = s > (hedef < .3 ? 2.6 : .6) || hedef > .3;
+                inisT += dt; double u = HM.Kis(inisT / inisSure, 0, 1); bool git = s > (hedef < .3 ? 2.6 : .6) || hedef > .3 || comel; // inerken çömelince iniş kaydı beklenmez
                 if (!giden && git) { giden = true; kac = true; } if (kac) gw *= Math.Exp(-dt / .07);
                 inisW = (1 - (giden && inis != "In_Sert" ? HM.Yum(.12, 1, u) : HM.Yum(.55, 1, u))) * gw; if (u >= 1 || inisW < .01) { inisW = 0; hal = ZiplaHali.Yok; kac = false; }
             }
